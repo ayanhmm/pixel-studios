@@ -654,7 +654,9 @@ def main():
     proc = subprocess.Popen(SERVERS[a.server], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     passed, failed = [], []
     try:
-        wait(lambda: _up(), "server start", 120)
+        wait(lambda: _up() or proc.poll() is not None, "server start", 120)
+        if proc.poll() is not None:
+            raise SystemExit("The server stopped while starting:\n" + (tmp / "server.log").read_text()[-3000:])
         ctx = {"data": data.resolve(), "videos": videos, "extra_watch": extra}
         for g in groups:
             t0 = time.time()
@@ -666,7 +668,10 @@ def main():
                 failed.append(g)
                 print(f"  FAIL  {g}\n" + "".join("        " + l for l in traceback.format_exc().splitlines(True)))
     finally:
-        os.killpg(proc.pid, signal.SIGTERM)
+        try:
+            os.killpg(proc.pid, signal.SIGTERM)
+        except (ProcessLookupError, PermissionError):
+            pass   # it already stopped (for example a build error, shown in the log below)
         proc.wait(10)
         log.close()
         if failed:

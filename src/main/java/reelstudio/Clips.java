@@ -1,13 +1,153 @@
 package reelstudio;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** Routes under /api/reels/&lt;id&gt;/…: clips, order, build, reveal, publishing. (Filled in by the next steps.) */
+/** Routes under /api/reels/&lt;id&gt;/…: clips, order, build, reveal. Runs under Store.LOCK. */
 final class Clips {
     private Clips() {}
 
-    static Api.Resp route(Api.Req q, Map<String, Object> reel, List<String> sub) {
+    static Api.Resp route(Api.Req q, Map<String, Object> reel, List<String> sub) throws IOException {
+        Map<String, Object> body = q.body();
+        String m = q.method();
+        List<Map<String, Object>> clips = U.maps(reel.get("clips"));
+        if (sub.equals(List.of("clips")) && m.equals("POST")) {
+            Map<String, Object> clip = Api.newClip(U.str(body, "prompt"));
+            U.list(reel.get("clips")).add(clip);
+            Store.saveClip(reel, clip);
+            Store.saveReel(reel);
+            return Api.Resp.ok(Model.clipOut(reel, clip));
+        }
+        if (sub.equals(List.of("order")) && m.equals("POST")) {
+            List<String> order = new ArrayList<>();
+            for (Object o : U.list(body.get("clip_ids"))) order.add(String.valueOf(o));
+            List<String> have = new ArrayList<>();
+            for (Map<String, Object> c : clips) have.add(U.str(c, "id"));
+            List<String> a = new ArrayList<>(order), b = new ArrayList<>(have);
+            a.sort(null);
+            b.sort(null);
+            if (!a.equals(b)) return Api.Resp.err(400, "clip_ids must list every clip exactly once");
+            U.list(reel.get("clips")).sort((x, y) -> order.indexOf(U.str(U.map(x), "id")) - order.indexOf(U.str(U.map(y), "id")));
+            reel.put("final_stale", U.truthy(reel, "final"));
+            Store.saveReel(reel);
+            return Api.Resp.ok(Model.reelOut(reel));
+        }
+        if (sub.equals(List.of("build")) && m.equals("POST")) {
+            String fmt = Model.projectFormat(Model.project(reel));
+            List<Map<String, Object>> ready = new ArrayList<>();
+            for (Map<String, Object> c : clips) if (U.str(c, "status").equals("ready")) ready.add(c);
+            if (ready.isEmpty()) return Api.Resp.err(400, "No ready clips to build.");
+            for (Map<String, Object> c : ready) {
+                String cf = U.truthy(c, "cropped_format") ? U.str(c, "cropped_format") : "vertical";
+                if (!cf.equals(fmt)) return Api.Resp.err(400, "Some clips are still being cropped to the project's new shape. Wait a moment.");
+            }
+            Path out = Store.reelDir(reel).resolve("final.mp4");
+            List<Path> files = new ArrayList<>();
+            for (Map<String, Object> c : ready) files.add(Config.UD.resolve(U.str(c, "cropped")));
+            try {
+                Media.concat(files, out);
+            } catch (RuntimeException e) {
+                return Api.Resp.err(500, String.valueOf(e.getMessage()));
+            }
+            reel.put("final", Store.udRel(out));
+            reel.put("final_duration", Media.duration(out));
+            reel.put("final_built", U.stamp());
+            reel.put("final_stale", false);
+            reel.put("final_format", fmt);
+            Store.saveReel(reel);
+            return Api.Resp.ok(Model.reelOut(reel));
+        }
+        if (sub.equals(List.of("reveal")) && m.equals("POST")) {
+            String which = body.containsKey("what") ? U.str(body, "what") : "final";
+            Path target = switch (which) {
+                case "final" -> U.truthy(reel, "final") ? Config.UD.resolve(U.str(reel, "final")) : Store.reelDir(reel);
+                case "downloads" -> Store.downloadsDir(reel);
+                default -> Store.reelDir(reel);
+            };
+            if (which.equals("downloads")) Files.createDirectories(target);
+            if (Files.exists(target)) {
+                if (Files.isRegularFile(target)) U.run("open", "-R", target.toString());
+                else U.run("open", target.toString());
+            }
+            return Api.Resp.ok(U.obj("ok", true));
+        }
+        if (sub.size() >= 2 && sub.get(0).equals("clips")) return clip(q, reel, sub);
         return null;
+    }
+
+    // ------------------------------------------------------------ /reels/<id>/clips/<cid>[/action]
+    private static Api.Resp clip(Api.Req q, Map<String, Object> reel, List<String> sub) throws IOException {
+        Map<String, Object> body = q.body();
+        String m = q.method();
+        Map<String, Object> clip = Model.findClip(reel, sub.get(1));
+        if (clip == null) return Api.Resp.err(404, "Clip not found");
+        String action = sub.size() > 2 ? sub.get(2) : "";
+        switch (action) {
+            case "" -> {
+                if (m.equals("POST")) {
+                    for (String k : List.of("prompt", "crop")) if (body.containsKey(k)) clip.put(k, body.get(k));
+                    Store.saveClip(reel, clip);
+                    return Api.Resp.ok(Model.clipOut(reel, clip));
+                }
+                if (m.equals("DELETE")) {
+                    U.list(reel.get("clips")).remove(clip);
+                    Files.deleteIfExists(Store.clipPath(reel, U.str(clip, "id")));
+                    for (String k : List.of("original", "cropped"))
+                        if (U.truthy(clip, k)) Files.deleteIfExists(Config.UD.resolve(U.str(clip, k)));
+                    reel.put("final_stale", U.truthy(reel, "final"));
+                    Store.saveReel(reel);
+                    return Api.Resp.ok(U.obj("ok", true));
+                }
+            }
+            case "await" -> {
+                clip.put("status", "waiting");
+                clip.put("waiting_since", U.now());
+                clip.put("error", "");
+                Store.saveClip(reel, clip);
+                return Api.Resp.ok(Model.clipOut(reel, clip));
+            }
+            case "cancel" -> {
+                clip.remove("waiting_since");
+                clip.put("status", U.truthy(clip, "cropped") ? "ready" : "new");
+                Store.saveClip(reel, clip);
+                return Api.Resp.ok(Model.clipOut(reel, clip));
+            }
+            case "reprocess" -> {
+                if (!U.truthy(clip, "original")) return Api.Resp.err(400, "No video in this clip yet.");
+                Media.reprocess(reel, clip);
+                return Api.Resp.ok(Model.clipOut(reel, clip));
+            }
+            case "upload" -> {
+                String name = Path.of(q.filename()).getFileName().toString();
+                if (!Main.VIDEO_EXT.contains(Main.ext(Path.of(name))) || q.upload() == null) return Api.Resp.err(400, "Not a video file.");
+                markManual(clip, name);
+                Media.attachFile(reel, clip, q.upload(), true);
+                return Api.Resp.ok(Model.clipOut(reel, clip));
+            }
+            case "import" -> {
+                String p = U.str(body, "path");
+                if (p.startsWith("~")) p = System.getProperty("user.home") + p.substring(1);
+                Path src = Path.of(p.isEmpty() ? "." : p);
+                if (!Files.isRegularFile(src) || !Main.VIDEO_EXT.contains(Main.ext(src)))
+                    return Api.Resp.err(400, "path must be an existing video file");
+                markManual(clip, src.getFileName().toString());
+                Media.attachFile(reel, clip, src, U.truthy(body, "move"));
+                return Api.Resp.ok(Model.clipOut(reel, clip));
+            }
+            default -> { }
+        }
+        return null;
+    }
+
+    private static void markManual(Map<String, Object> clip, String name) {
+        clip.put("source_name", name);
+        clip.put("source_site", "");
+        clip.put("source_url", "");
+        clip.put("source_page", "");
+        clip.put("source_manual", true);
     }
 }

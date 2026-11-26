@@ -183,7 +183,7 @@ public final class Api {
         return U.obj("id", U.newId("c"), "prompt", prompt, "status", "new", "original", "", "cropped", "", "error", "");
     }
 
-    private static Resp reels(Req q) {
+    private static Resp reels(Req q) throws IOException {
         Map<String, Object> body = q.body();
         List<String> parts = q.parts();
         if (q.is("POST", "reels")) {

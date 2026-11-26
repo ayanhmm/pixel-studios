@@ -48,6 +48,11 @@ public final class Main {
         Store.seedDefaults();
         Config.UD = Config.UD.toRealPath();   // the true path (macOS /var is a link to /private/var)
         Store.loadAll();
+        synchronized (Store.LOCK) {
+            for (Map<String, Object> reel : Store.REELS.values())
+                for (Map<String, Object> clip : U.maps(reel.get("clips")))
+                    if (U.str(clip, "status").equals("processing") && U.truthy(clip, "original")) Media.reprocess(reel, clip);   // interrupted last time: redo
+        }
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", Config.PORT), 0);
         server.createContext("/", Main::handle);
         server.setExecutor(Executors.newFixedThreadPool(16, r -> { Thread t = new Thread(r); t.setDaemon(true); return t; }));
