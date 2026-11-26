@@ -1,4 +1,4 @@
-package reelstudio;
+package pixelstudios;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -151,7 +151,7 @@ final class Publish {
                         Map<String, Object> rec = U.map(e.getValue());
                         if (Model.isUploading(U.str(rec, "status"))) {
                             rec.put("status", "error");
-                            rec.put("error", "Reel Studio was closed while uploading. Check " + Connections.label(p, e.getKey()) + " before trying again.");
+                            rec.put("error", "Pixel Studios was closed while uploading. Check " + Connections.label(p, e.getKey()) + " before trying again.");
                             Store.savePublish(reel, p, e.getKey());
                         }
                     }

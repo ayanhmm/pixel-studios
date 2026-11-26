@@ -183,6 +183,10 @@ img.viewer { display: block; max-width: 100%; max-height: 72vh; margin: 10px aut
 .theme-toggle button.on { background: var(--panel2); color: var(--text); }
 body { transition: background-color .2s, color .2s; }
 
+/* Brand (top left) */
+.brand { display: inline-flex; align-items: center; gap: 9px; color: var(--text); text-decoration: none; flex: none; }
+.brand img { border-radius: 7px; display: block; }
+
 /* Instagram and YouTube marks */
 .pf-icon { flex: none; display: inline-block; vertical-align: middle; }
 .style-item .pf-icon { width: 26px; height: 26px; }

@@ -1,4 +1,4 @@
-package reelstudio;
+package pixelstudios;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -23,7 +23,7 @@ import java.util.Set;
 import java.util.concurrent.Executors;
 
 /**
- * Reel Studio: a small local web app for making AI videos from free sites and publishing them
+ * Pixel Studios: a small local web app for making AI videos from free sites and publishing them
  * to Instagram (Reels) and YouTube (Shorts and normal videos).
  *
  * <p>Run ./run.sh (builds on first start), then open http://127.0.0.1:&lt;port from settings.txt&gt;.
@@ -65,7 +65,7 @@ public final class Main {
         server.setExecutor(Executors.newFixedThreadPool(16, r -> { Thread t = new Thread(r); t.setDaemon(true); return t; }));
         server.start();
         String url = "http://127.0.0.1:" + Config.PORT;
-        System.out.println("Reel Studio running at " + url + "   user data: " + Config.UD + "   (Ctrl+C to stop)");
+        System.out.println("Pixel Studios running at " + url + "   user data: " + Config.UD + "   (Ctrl+C to stop)");
         if (List.of(args).contains("--open")) U.daemon(() -> { U.sleep(0.8); U.run("open", url); });
     }
 
@@ -166,7 +166,7 @@ public final class Main {
         return ("<!doctype html><meta charset=utf-8><title>YouTube sign-in</title>"
                 + "<body style='font:15px -apple-system,sans-serif;background:#111316;color:#e8eaed;padding:40px'>"
                 + "<h2 style='color:" + (ok ? "#4fbf7a" : "#e5604f") + "'>" + (ok ? "YouTube connected" : "YouTube sign-in failed") + "</h2>"
-                + "<p>" + msg + "</p><p><a style='color:#6aa8ff' href='/#/dash-youtube'>Back to Reel Studio</a></p>" + back)
+                + "<p>" + msg + "</p><p><a style='color:#6aa8ff' href='/#/dash-youtube'>Back to Pixel Studios</a></p>" + back)
                 .getBytes(StandardCharsets.UTF_8);
     }
 

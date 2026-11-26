@@ -1,6 +1,6 @@
-# Reel Studio settings: every outside address the app uses is here, not in the code.
+# Pixel Studios settings: every outside address the app uses is here, not in the code.
 # One setting per line:   name = value      Lines starting with # are notes.
-# Restart Reel Studio after changing this file.
+# Restart Pixel Studios after changing this file.
 
 # The port the studio runs on (http://127.0.0.1:<port>).
 port = 8765

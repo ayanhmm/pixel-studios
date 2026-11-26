@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Black-box tests for Reel Studio's HTTP API.
+"""Black-box tests for Pixel Studios's HTTP API.
 
 They start the studio on a throwaway data folder and port, with stand-in Instagram and Google/YouTube servers
 that behave the way Meta's and Google's docs describe, and check every feature through the API and the files.
@@ -287,7 +287,7 @@ def t_basics(ctx):
     kling = next(x for x in s["sites"] if x["id"] == "kling")
     assert kling["match_domains"] == ["klingai.com"] and kling["plan"] == "free + paid" and kling["custom"] is False
     st, html = call("GET", "/")
-    assert st == 200 and b"Reel Studio" in html
+    assert st == 200 and b"Pixel Studios" in html
     st, js = call("GET", "/app.js")
     assert st == 200 and b"function render" in js
     assert (ctx["data"] / "projects" / "cinematic-nature.json").exists() and (ctx["data"] / "settings.json").exists()
@@ -469,7 +469,7 @@ def t_settings_docs(ctx):
     c = ok("/api/settings", {"watch_folders": [str(ctx["extra_watch"]), " "], "accept_unknown_source": False, "ffmpeg_threads": 99})
     assert c["watch_folders"] == [str(ctx["extra_watch"])] and c["accept_unknown_source"] is False and c["ffmpeg_threads"] == 8
     ok("/api/settings", {"watch_folders": [], "accept_unknown_source": True, "ffmpeg_threads": 2})
-    for kind, needle in (("human", "# Reel Studio"), ("agents", "guide for AI agents")):
+    for kind, needle in (("human", "# Pixel Studios"), ("agents", "guide for AI agents")):
         d = ok(f"/api/docs/{kind}", method="GET")
         assert needle in d["text"] and d["name"].endswith(".md") and d["updated"]
     st, _ = call("GET", "/api/docs/secret")
@@ -907,8 +907,8 @@ def main():
     a = ap.parse_args()
     groups = a.groups or list(GROUPS)
     if _up():   # something else is on the test port: the tests would talk to it instead of their own server
-        sys.exit(f"Port {PORT} is already in use (another Reel Studio?). Stop it, then run the tests again.")
-    tmp = Path(tempfile.mkdtemp(prefix="reelstudio-test-"))
+        sys.exit(f"Port {PORT} is already in use (another Pixel Studios?). Stop it, then run the tests again.")
+    tmp = Path(tempfile.mkdtemp(prefix="pixelstudios-test-"))
     data, extra = tmp / "data", tmp / "watch"
     extra.mkdir()
     if "migration" in groups:
@@ -925,8 +925,8 @@ def main():
     Mock.reset()
     for port, h in ((IG_PORT, FakeInstagram), (G_PORT, FakeGoogle)):
         threading.Thread(target=ThreadingHTTPServer(("127.0.0.1", port), h).serve_forever, daemon=True).start()
-    env = {**os.environ, "REEL_STUDIO_DATA": str(data), "REEL_STUDIO_PORT": str(PORT),
-           "REEL_STUDIO_SETTINGS": str(tmp / "settings.txt"), "REEL_STUDIO_CHUNK": str(CHUNK)}
+    env = {**os.environ, "PIXEL_STUDIOS_DATA": str(data), "PIXEL_STUDIOS_PORT": str(PORT),
+           "PIXEL_STUDIOS_SETTINGS": str(tmp / "settings.txt"), "PIXEL_STUDIOS_CHUNK": str(CHUNK)}
     log = open(tmp / "server.log", "w")
     proc = subprocess.Popen(SERVERS[a.server], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     passed, failed = [], []

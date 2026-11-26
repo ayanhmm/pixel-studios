@@ -1,12 +1,13 @@
-// Reel Studio front end: plain JS, no build step.
+// Pixel Studios front end: plain JS, no build step.
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let S = { sites: [], projects: [], reels: [], connections: {}, config: {} };
 let lastJSON = "";
 let view = parseHash();
-const prefs = JSON.parse(localStorage.getItem("reelstudio-prefs") || "{}");   // only list sort/filter choices
-const savePrefs = () => localStorage.setItem("reelstudio-prefs", JSON.stringify(prefs));
+// Page choices only (sorting, filters, folded groups, theme). Carried over from the app's old name once.
+const prefs = JSON.parse(localStorage.getItem("pixelstudios-prefs") || localStorage.getItem("reelstudio-prefs") || "{}");
+const savePrefs = () => localStorage.setItem("pixelstudios-prefs", JSON.stringify(prefs));
 const openDetails = new Set();   // which "Edit details" boxes are open, kept across re-renders
 
 function parseHash() {
@@ -22,7 +23,7 @@ async function call(method, path, body, extraHeaders = {}) {
   else if (body !== undefined) { opts.body = JSON.stringify(body); opts.headers["Content-Type"] = "application/json"; }
   let res;
   try { res = await fetch("/api/" + path, opts); }
-  catch { S.offline = true; renderAlerts(); showError("Reel Studio didn't answer, so that wasn't done. Is it still running?"); throw new Error("offline"); }
+  catch { S.offline = true; renderAlerts(); showError("Pixel Studios didn't answer, so that wasn't done. Is it still running?"); throw new Error("offline"); }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) { showError(data.error || `Something went wrong (error ${res.status}).`); throw new Error(data.error); }
   await refresh(true);
@@ -566,7 +567,7 @@ function showError(msg) {
   renderAlerts();
 }
 
-function hiddenAlerts() { try { return JSON.parse(sessionStorage.getItem("reelstudio-hidden-alerts") || "[]"); } catch { return []; } }
+function hiddenAlerts() { try { return JSON.parse(sessionStorage.getItem("pixelstudios-hidden-alerts") || "[]"); } catch { return []; } }
 
 function reconnect(pl, acc) {
   openDash(pl, acc);
@@ -592,7 +593,7 @@ function renderAlerts() {
   const hidden = hiddenAlerts();
   const items = [];
   if (S.offline) items.push({ cls: "bad", key: "offline", sticky: true,
-    html: `<b>Reel Studio isn't responding.</b> It may have stopped, or your Mac was asleep. Start it again with <code>start.command</code> (or <code>./run.sh</code>); this page reconnects by itself. Changes made meanwhile aren't saved.` });
+    html: `<b>Pixel Studios isn't responding.</b> It may have stopped, or your Mac was asleep. Start it again with <code>start.command</code> (or <code>./run.sh</code>); this page reconnects by itself. Changes made meanwhile aren't saved.` });
   for (const pl of PLATFORMS()) {
     for (const c of accountsOf(pl)) {
       if (c.problem) items.push({ cls: "bad", key: `${c.id}:${c.problem.at}`, pl, acc: c.id,
@@ -614,7 +615,7 @@ function renderAlerts() {
     $$("[data-act]", el).forEach((b) => b.onclick = () => b.dataset.act === "reconnect" ? reconnect(i.pl, i.acc) : checkConnections());
     $(".alert-x", el)?.addEventListener("click", () => {
       if (i.err) { const at = errorsList.findIndex((e) => e.id === i.err); if (at >= 0) errorsList.splice(at, 1); }
-      else sessionStorage.setItem("reelstudio-hidden-alerts", JSON.stringify([...hidden, i.key]));
+      else sessionStorage.setItem("pixelstudios-hidden-alerts", JSON.stringify([...hidden, i.key]));
       renderAlerts();
     });
   });
@@ -1212,7 +1213,7 @@ function renderReel(r) {
       const latest = await call("POST", base, { prompt: $(".c-prompt", el).value });
       try { await navigator.clipboard.writeText(latest.full_prompt); toast("Prompt copied. Paste it into " + site.name); }
       catch { toast("Couldn't copy. Select the grey prompt text and copy it."); }
-      window.open(site.url, "reelstudio-" + site.id);
+      window.open(site.url, "pixelstudios-" + site.id);
       await call("POST", `${base}/await`);
     });
     $(".c-cancel", el)?.addEventListener("click", () => call("POST", `${base}/cancel`));
@@ -1310,10 +1311,10 @@ async function renderDocs(kind) {
   docsShown = kind;
   const doc = DOCS[kind];
   const agentPath = `${S.config.app_dir || ""}/AGENTS.md`;
-  const handoff = `Read ${agentPath} and follow it. Reel Studio runs at http://127.0.0.1:${location.port || 80}. Never post anything unless I ask for that specific video and platform.`;
+  const handoff = `Read ${agentPath} and follow it. Pixel Studios runs at http://127.0.0.1:${location.port || 80}. Never post anything unless I ask for that specific video and platform.`;
   $("#main").innerHTML = `
     <div class="card">
-      <div class="row between"><h2>${kind === "human" ? "How to use Reel Studio" : "Instructions for AI agents"}</h2>
+      <div class="row between"><h2>${kind === "human" ? "How to use Pixel Studios" : "Instructions for AI agents"}</h2>
         <span class="muted" style="font-size:12px">${esc(doc.name)} · updated ${esc(fmtDate(doc.updated))}</span></div>
       <div class="muted" style="margin-top:4px">${kind === "human"
         ? "The full guide, the same as <code>README.md</code> in the app folder."

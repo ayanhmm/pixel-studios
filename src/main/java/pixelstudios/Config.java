@@ -1,4 +1,4 @@
-package reelstudio;
+package pixelstudios;
 
 import java.io.IOException;
 import java.net.URI;
@@ -20,7 +20,7 @@ public final class Config {
 
     public static Path APP, STATIC, DEFAULTS, SETTINGS_TXT, UD;
     public static int PORT;
-    /** YouTube upload piece size: a multiple of 256 KB (REEL_STUDIO_CHUNK only for tests). */
+    /** YouTube upload piece size: a multiple of 256 KB (PIXEL_STUDIOS_CHUNK only for tests). */
     public static int CHUNK;
     private static final Map<String, String> VALUES = new LinkedHashMap<>();
     /** Built-in sites, in file order: id -> site. */
@@ -29,12 +29,12 @@ public final class Config {
     public static String get(String key) { return VALUES.getOrDefault(key, ""); }
 
     public static void load() {
-        APP = Path.of(env("REEL_STUDIO_APP", appFolder())).toAbsolutePath().normalize();
+        APP = Path.of(env("PIXEL_STUDIOS_APP", appFolder())).toAbsolutePath().normalize();
         STATIC = APP.resolve("static");
         DEFAULTS = APP.resolve("defaults");
-        SETTINGS_TXT = Path.of(env("REEL_STUDIO_SETTINGS", APP.resolve("settings.txt").toString()));   // override only for tests
-        UD = Path.of(env("REEL_STUDIO_DATA", APP.resolve("user-data").toString())).toAbsolutePath().normalize();
-        CHUNK = Integer.parseInt(env("REEL_STUDIO_CHUNK", String.valueOf(8 * 1024 * 1024)));
+        SETTINGS_TXT = Path.of(env("PIXEL_STUDIOS_SETTINGS", APP.resolve("settings.txt").toString()));   // override only for tests
+        UD = Path.of(env("PIXEL_STUDIOS_DATA", APP.resolve("user-data").toString())).toAbsolutePath().normalize();
+        CHUNK = Integer.parseInt(env("PIXEL_STUDIOS_CHUNK", String.valueOf(8 * 1024 * 1024)));
         if (!Files.exists(SETTINGS_TXT)) fail("Missing " + SETTINGS_TXT);
         List<String> lines;
         try { lines = Files.readAllLines(SETTINGS_TXT); } catch (IOException e) { throw new IllegalStateException(e); }
@@ -60,7 +60,7 @@ public final class Config {
                 VALUES.put(key, val);
             }
         }
-        String port = env("REEL_STUDIO_PORT", VALUES.getOrDefault("port", "8765"));
+        String port = env("PIXEL_STUDIOS_PORT", VALUES.getOrDefault("port", "8765"));
         PORT = Integer.parseInt(port.isEmpty() ? "8765" : port);
     }
 

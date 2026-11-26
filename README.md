@@ -1,10 +1,10 @@
-# Reel Studio
+# Pixel Studios
 
 A small website that runs only on your Mac. It brings your AI video sites (Kling, Seedance, PixVerse and 14 more, free or paid) into one place, and publishes the results to **Instagram Reels** and **YouTube** (Shorts and normal videos):
 
-1. Write your idea once. Reel Studio adds the project's fixed words around it, so every video in a project looks the same.
+1. Write your idea once. Pixel Studios adds the project's fixed words around it, so every video in a project looks the same.
 2. One click copies the full prompt and opens the video site. Paste it in, press Generate, then press Download.
-3. Reel Studio finds the new video by itself, checks which site it came from, and files it under that site and video. It cuts off the watermark strip and fits the clip to the project's shape: **vertical 9:16** (1080×1920) or **landscape 16:9** (1920×1080).
+3. Pixel Studios finds the new video by itself, checks which site it came from, and files it under that site and video. It cuts off the watermark strip and fits the clip to the project's shape: **vertical 9:16** (1080×1920) or **landscape 16:9** (1920×1080).
 4. Join the clips into one video. Then, in **Dashboards**, upload it to Instagram and YouTube and follow its stats.
 
 It's light: one small Java program (it keeps itself under 256 MB of memory and usually uses far less), plus ffmpeg for a few seconds while it crops or joins clips. It doesn't install anything else or run any AI on your Mac.
@@ -19,7 +19,7 @@ Double-click **`start.command`** in Finder. The studio opens in your browser at 
 Or from Terminal:
 
 ```bash
-cd ~/Desktop/"Dream of Power/Reel Studio" && ./run.sh --open
+cd ~/Desktop/"Dream of Power/Pixel Studios" && ./run.sh --open
 ```
 
 To stop it, close that Terminal window or press `Ctrl+C`.
@@ -87,7 +87,7 @@ user-data/
 - A video's folders are named after its title when it is made, and keep that name even if you rename it.
 - `.gitignore` keeps `user-data/` out of git.
 
-**App files** (not your data): `src/main/java/reelstudio/` (the server, in Java), `run.sh` and `start.command` (build and start), `static/` (the page), `defaults/projects/` (the example projects copied in on first start), `settings.txt`, `tests/` (the test suite), this README and `AGENTS.md`. `build/` holds the compiled app and can always be deleted.
+**App files** (not your data): `src/main/java/pixelstudios/` (the server, in Java), `run.sh` and `start.command` (build and start), `static/` (the page), `defaults/projects/` (the example projects copied in on first start), `settings.txt`, `tests/` (the test suite), this README and `AGENTS.md`. `build/` holds the compiled app and can always be deleted.
 
 ---
 
@@ -191,7 +191,7 @@ Stats are fetched when you press the button, not automatically, and kept in the 
 
 ## Connect Instagram (about 15 minutes per account)
 
-Instagram only lets outside apps post to **Business or Creator** accounts. That's free; switch in the Instagram app under Settings → Account type and tools. You do this setup yourself. Reel Studio never asks for your Instagram password.
+Instagram only lets outside apps post to **Business or Creator** accounts. That's free; switch in the Instagram app under Settings → Account type and tools. You do this setup yourself. Pixel Studios never asks for your Instagram password.
 
 1. In Instagram, switch to a **Creator** or **Business** account and **link it to a Facebook Page** (make a Page if you don't have one).
 2. Go to <https://developers.facebook.com> → **My Apps → Create app** → choose **Business** (or the "Instagram / content management" use case). For posting to your own account, the app can stay in *Development* mode. No review is needed.
@@ -199,7 +199,7 @@ Instagram only lets outside apps post to **Business or Creator** accounts. That'
    `instagram_basic`, `instagram_content_publish`, `pages_show_list`, `pages_read_engagement`, and `instagram_manage_insights` for stats. If your account is managed in Meta Business Manager, add `ads_read`.
 4. Still in the Explorer, run `me/accounts?fields=instagram_business_account{id,username}`. Copy the **instagram_business_account id**, a long number. That's your **Instagram user ID**.
 5. The Explorer token expires in about an hour. Open **Tools → Access Token Debugger**, paste the token, and click **Extend Access Token**. That gives a token that lasts about **60 days**.
-6. In Reel Studio: **Dashboards → Instagram → ＋ Add account** → a name (optional), the user ID and the token → **Add & test**. Its button turns green and the card says "connected · @yourname".
+6. In Pixel Studios: **Dashboards → Instagram → ＋ Add account** → a name (optional), the user ID and the token → **Add & test**. Its button turns green and the card says "connected · @yourname".
 
 For another account, repeat steps 1, 4 and 5 for it (the same Meta app can be used) and add it the same way. Each token is kept only in its `user-data/accounts/instagram/<account>.json`, readable only by your Mac user, and never shown on the page again. Replace each about every 60 days (paste the new one on the account's card → **Save & test**).
 
@@ -215,14 +215,14 @@ For another account, repeat steps 1, 4 and 5 for it (the same Meta app can be us
 
 ## Connect YouTube (about 15 minutes once, then a minute per channel)
 
-YouTube uploads go through Google's official YouTube Data API. You make a free "app" in Google Cloud that only you use, and sign in to it once. Reel Studio never sees your Google password: you sign in on Google's own page.
+YouTube uploads go through Google's official YouTube Data API. You make a free "app" in Google Cloud that only you use, and sign in to it once. Pixel Studios never sees your Google password: you sign in on Google's own page.
 
 1. Go to <https://console.cloud.google.com>, sign in with the Google account that owns your channel, and **create a project** (any name).
 2. **APIs & Services → Library**: search for **YouTube Data API v3** and press **Enable**.
 3. **APIs & Services → OAuth consent screen** (also called *Google Auth Platform*): choose **External**, fill in the app name and your email, and add yourself under **Test users**.
 4. **Publish the app** (*Audience → Publish app*, or *Publishing status → In production*). **This matters:** while it stays in *Testing*, Google ends the sign-in every 7 days. Once published, Google shows "Google hasn't verified this app" when you sign in. That's expected for an app only you use: click **Advanced → Go to (your app)**.
 5. **APIs & Services → Credentials → Create credentials → OAuth client ID → Application type: Desktop app**. Copy the **Client ID** and **Client secret**.
-6. In Reel Studio: **Dashboards → YouTube → ＋ Add channel** (the first time it asks for the **Google app**: paste both) → **Sign in with Google**. A Google tab opens: choose the account (or brand account) that owns the channel and allow. You come back to the studio, which says "connected to (your channel)".
+6. In Pixel Studios: **Dashboards → YouTube → ＋ Add channel** (the first time it asks for the **Google app**: paste both) → **Sign in with Google**. A Google tab opens: choose the account (or brand account) that owns the channel and allow. You come back to the studio, which says "connected to (your channel)".
 
 **More channels:** **＋ Add channel** again and choose the other channel's account. All channels share the one Google app (and its 100 uploads a day); add each Google account under **Test users** while the app is in Testing. Signing in to a channel that's already here just refreshes it. The Google app's secret is kept in `user-data/youtube-client.json` and each channel's sign-in in `user-data/accounts/youtube/<channel>.json`, readable only by your Mac user. **Remove channel** revokes its sign-in at Google and deletes it here.
 
@@ -244,7 +244,7 @@ Instagram and YouTube uploads, sign-in and stats were tested against stand-in se
 
 ## Why it can't use the sites' "free API" or your cookies
 
-The video sites' pages talk to private servers that only answer your logged-in browser. Pasting your cookies into Reel Studio would hand it a full login to your account (anyone who copies that file can use your account), and the sites also check that requests come from their own page and a real browser. Getting around that means defeating their bot protection, which breaks their terms; accounts get banned and lose their free credits, and it breaks whenever the site changes. So Reel Studio only uses the sites the normal way, in your browser, plus Instagram's and YouTube's official APIs.
+The video sites' pages talk to private servers that only answer your logged-in browser. Pasting your cookies into Pixel Studios would hand it a full login to your account (anyone who copies that file can use your account), and the sites also check that requests come from their own page and a real browser. Getting around that means defeating their bot protection, which breaks their terms; accounts get banned and lose their free credits, and it breaks whenever the site changes. So Pixel Studios only uses the sites the normal way, in your browser, plus Instagram's and YouTube's official APIs.
 
 ## When something expires or fails
 
@@ -254,7 +254,7 @@ Problems show as **boxes under the top bar**, on every page. They stay until you
 |---|---|---|
 | ⛔ **Instagram / YouTube needs reconnecting** | The sign-in expired or was removed (Instagram tokens last about 60 days; a password change or removed access ends them sooner; YouTube sign-ins end after 7 days while your Google Cloud app is in *Testing*). Uploading and stats are paused, so nothing half-posts. | **Reconnect** opens the dashboard's connection box. Paste a new Instagram token, or press *Sign in with Google*. **Check again** re-tests the sign-in. |
 | ⚠ **Your Instagram token is N days old** | It stops working at about 60 days. Shown from day 50. | **Renew token**: make a new one (Connect Instagram, steps 3 and 5) and paste it in. |
-| ⛔ **Reel Studio isn't responding** | The studio stopped, or the Mac was asleep. Changes can't be saved meanwhile. | Start it again with `start.command`; the box goes away by itself. |
+| ⛔ **Pixel Studios isn't responding** | The studio stopped, or the Mac was asleep. Changes can't be saved meanwhile. | Start it again with `start.command`; the box goes away by itself. |
 | ⛔ *anything else* (an upload refused, a bad file…) | The action didn't happen; the box says why. Repeats are counted (×2). | Fix what it says and try again. |
 
 The studio checks both sign-ins about 20 seconds after it starts and every 6 hours after, and also every time an upload or a stats fetch fails. So an expired sign-in usually shows up **before** you try to post. The dashboards show it too: the connection badge turns red ("needs reconnecting"), and the left column says "⚠ reconnect needed".
