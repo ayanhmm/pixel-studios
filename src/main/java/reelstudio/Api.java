@@ -44,6 +44,11 @@ public final class Api {
                 && Store.PLATFORMS.contains(p.get(3)) && p.get(4).equals("stats"))
             return Publish.refreshStats(p.get(3), List.of(p.get(1)));
         try {
+            if (q.is("POST", "youtube", "test")) return Resp.ok(YouTube.channel());
+            if (q.is("POST", "youtube", "disconnect")) {
+                YouTube.disconnect();
+                return Resp.ok(U.obj("ok", true));
+            }
             if (q.is("POST", "instagram", "test")) return Resp.ok(Instagram.test());
             if (q.is("POST", "instagram", "connect")) {
                 synchronized (Store.LOCK) {
@@ -119,6 +124,20 @@ public final class Api {
             if (body.containsKey("accept_unknown_source")) s.put("accept_unknown_source", U.truthy(body.get("accept_unknown_source")));
             Store.writeJson(Store.settingsPath(), s);
             return Resp.ok(U.map(publicState().get("config")));
+        }
+        if (q.is("POST", "youtube", "client")) {
+            String cid = U.str(body, "client_id").strip(), secret = U.str(body, "client_secret").strip();
+            if (!cid.endsWith(".apps.googleusercontent.com"))
+                return Resp.err(400, "That doesn't look like a Google OAuth client ID (it ends in .apps.googleusercontent.com).");
+            Map<String, Object> yt = Store.loadConnection("youtube");
+            if (!U.str(yt, "client_id").equals(cid)) yt = new LinkedHashMap<>();   // a different app: forget the old sign-in
+            yt.put("client_id", cid);
+            if (!secret.isEmpty()) yt.put("client_secret", secret);
+            Store.saveConnection("youtube", yt);
+            try { return Resp.ok(U.obj("auth_url", YouTube.authUrl())); } catch (Net.PubError e) { return Resp.err(400, e.getMessage()); }
+        }
+        if (q.is("POST", "youtube", "connect")) {
+            try { return Resp.ok(U.obj("auth_url", YouTube.authUrl())); } catch (Net.PubError e) { return Resp.err(400, e.getMessage()); }
         }
         if (q.is("POST", "instagram", "disconnect")) {
             Map<String, Object> ig = Store.loadConnection("instagram");

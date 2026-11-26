@@ -73,6 +73,8 @@ public final class Main {
             String path = decode(rawPath);
             if (path.startsWith("/api/")) { api(ex, method, rawPath); return; }
             if (!method.equals("GET") && !method.equals("HEAD")) { sendJson(ex, 404, U.obj("error", "Not found")); return; }
+            Map<String, String> query = query(uri.getRawQuery());
+            if (path.equals("/") && query.containsKey("state")) { oauthReturn(ex, query); return; }   // back from Google sign-in
             if (path.startsWith("/user-data/")) {
                 // only videos inside reels/ and downloads/ are ever served; never JSON, settings or tokens
                 if (!localOnly(ex)) { sendJson(ex, 403, U.obj("error", "Local use only.")); return; }
@@ -123,6 +125,40 @@ public final class Main {
         } finally {
             if (upload != null) Files.deleteIfExists(upload);
         }
+    }
+
+    private static Map<String, String> query(String raw) {
+        Map<String, String> q = new LinkedHashMap<>();
+        if (raw == null || raw.isEmpty()) return q;
+        for (String pair : raw.split("&")) {
+            int eq = pair.indexOf('=');
+            String k = URLDecoder.decode(eq < 0 ? pair : pair.substring(0, eq), StandardCharsets.UTF_8);
+            q.putIfAbsent(k, eq < 0 ? "" : URLDecoder.decode(pair.substring(eq + 1), StandardCharsets.UTF_8));
+        }
+        return q;
+    }
+
+    /** Google sends the browser back here after YouTube sign-in. */
+    private static void oauthReturn(HttpExchange ex, Map<String, String> q) throws IOException {
+        if (!localOnly(ex)) { sendJson(ex, 403, U.obj("error", "Local use only.")); return; }
+        if (q.containsKey("error")) { send(ex, 200, "text/html; charset=utf-8", oauthPage(false, "Google said: " + q.get("error") + ". Nothing was changed.")); return; }
+        try {
+            YouTube.finishSignIn(q.get("state"), q.getOrDefault("code", ""));
+            send(ex, 200, "text/html; charset=utf-8",
+                    oauthPage(true, "Signed in to the channel “" + U.str(Store.loadConnection("youtube"), "channel_title") + "”."));
+        } catch (Net.PubError e) {
+            send(ex, 200, "text/html; charset=utf-8", oauthPage(false, e.getMessage()));
+        }
+    }
+
+    private static byte[] oauthPage(boolean ok, String message) {
+        String msg = message.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+        String back = ok ? "<script>setTimeout(() => location.href = '/#/dash-youtube', 1500)</script>" : "";
+        return ("<!doctype html><meta charset=utf-8><title>YouTube sign-in</title>"
+                + "<body style='font:15px -apple-system,sans-serif;background:#111316;color:#e8eaed;padding:40px'>"
+                + "<h2 style='color:" + (ok ? "#4fbf7a" : "#e5604f") + "'>" + (ok ? "YouTube connected" : "YouTube sign-in failed") + "</h2>"
+                + "<p>" + msg + "</p><p><a style='color:#6aa8ff' href='/#/dash-youtube'>Back to Reel Studio</a></p>" + back)
+                .getBytes(StandardCharsets.UTF_8);
     }
 
     /** Refuse requests other websites could make through the browser (DNS rebinding / CSRF). */
