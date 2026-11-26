@@ -190,6 +190,27 @@ public final class Model {
         return out;
     }
 
+    /**
+     * A video for lists (GET /api/outline): clips as {id, status} only, no script (has_script instead), and publish
+     * records without their editable details (YouTube keeps privacy, shown before uploading). GET /api/reels/<id> has the rest.
+     */
+    public static Map<String, Object> reelLight(Map<String, Object> reel) {
+        Map<String, Object> out = reelOut(reel);
+        List<Object> clips = new ArrayList<>();
+        for (Map<String, Object> c : U.maps(out.get("clips"))) clips.add(U.obj("id", c.get("id"), "status", c.get("status")));
+        out.put("clips", clips);
+        out.put("has_script", !U.str(reel, "script").isBlank());
+        out.remove("script");
+        for (Object byAcc : U.map(out.get("publish")).values())
+            for (Object rec : U.map(byAcc).values()) {
+                Map<String, Object> r = U.map(rec);
+                Map<String, Object> d = U.map(r.get("details"));
+                r.put("details", d.containsKey("privacy") ? U.obj("privacy", d.get("privacy")) : U.obj());
+            }
+        out.put("light", true);
+        return out;
+    }
+
     public static Map<String, Object> findClip(Map<String, Object> reel, String cid) {
         for (Map<String, Object> c : U.maps(reel.get("clips"))) if (U.str(c, "id").equals(cid)) return c;
         return null;

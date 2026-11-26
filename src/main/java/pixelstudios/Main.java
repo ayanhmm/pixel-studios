@@ -60,6 +60,8 @@ public final class Main {
         Publish.markInterrupted();
         Connections.startHealthChecks();
         Watcher.start();
+        Store.startAutosave();
+        Runtime.getRuntime().addShutdownHook(new Thread(Store::flush));   // Ctrl+C or a normal stop saves what's waiting
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", Config.PORT), 0);
         server.createContext("/", Main::handle);
         server.setExecutor(Executors.newFixedThreadPool(16, r -> { Thread t = new Thread(r); t.setDaemon(true); return t; }));
@@ -129,7 +131,8 @@ public final class Main {
             }
         }
         try {
-            Api.Resp r = Api.handle(new Api.Req(method, parts, body, raw, upload, filename));
+            Api.Resp r = Api.handle(new Api.Req(method, parts, body, raw, upload, filename, query(ex.getRequestURI().getRawQuery()),
+                    "1".equals(ex.getRequestHeaders().getFirst("X-Defer"))));
             sendJson(ex, r.status(), r.body());
         } finally {
             if (upload != null) Files.deleteIfExists(upload);

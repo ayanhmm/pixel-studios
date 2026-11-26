@@ -3,7 +3,6 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let S = { sites: [], projects: [], reels: [], connections: {}, config: {} };
-let lastJSON = "";
 let view = parseHash();
 // Page choices only (sorting, filters, folded groups, theme). Carried over from the app's old name once.
 const prefs = JSON.parse(localStorage.getItem("pixelstudios-prefs") || localStorage.getItem("reelstudio-prefs") || "{}");
@@ -37,24 +36,110 @@ function toast(msg) {
 }
 
 const typing = () => ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName) || $("#modal").open;
+// The page keeps a light outline of everything (GET /api/outline) and asks only "what changed since <rev>?".
+// Heavy parts (a video's clips, script and publish details; an idea's full notes) are fetched when shown: see reelFull / ideaFull.
+let REV = 0;
 async function refresh(force = false) {
   try {
-    const r = await fetch("/api/state");
-    if (!r.ok) throw new Error("state " + r.status);
-    const txt = await r.text();
+    const r = await fetch("/api/outline?since=" + REV);   // force = redraw even while typing (after your own action)
+    if (!r.ok) throw new Error("outline " + r.status);
+    const d = await r.json();
     if (S.offline) { S.offline = false; renderAlerts(); }
-    if (!force && txt === lastJSON) return;
-    lastJSON = txt; S = JSON.parse(txt);
+    if (d.same) { if (force) render(); return; }
+    REV = d.rev;
+    const byId = new Map(d.full ? [] : S.reels.map((x) => [x.id, x]));
+    for (const x of d.reels) {
+      byId.set(x.id, x);
+      if (REELS_FULL.has(x.id)) staleReel(x.id);   // it changed: its full copy is out of date
+    }
+    if (d.full) for (const id of [...REELS_FULL.keys()]) staleReel(id);
+    const { reels, reel_ids, rev, full, ...rest } = d;
+    S = { ...rest, reels: reel_ids.map((id) => byId.get(id)).filter(Boolean) };
+    for (const id of [...IDEAS_FULL.keys()]) {   // an idea that changed or went away drops its full copy
+      const i = S.ideas.find((x) => x.id === id);
+      if (!i || i.updated !== IDEAS_FULL.get(id).updated) IDEAS_FULL.delete(id);
+    }
+    ideaHits = null;
     renderAlerts();
+    renderSaveState();
     if (!typing() || force) render(); else refresh.pending = true;   // don't wipe what the user is typing
   } catch {   // the studio isn't answering (stopped, or the Mac went to sleep)
     if (!S.offline) { S.offline = true; renderAlerts(); }
   }
 }
+
+// ---- full copies, fetched when needed and let go of when not used for a while (newest last)
+const REELS_FULL = new Map(), IDEAS_FULL = new Map(), loading = new Set();
+const KEEP_FULL = 12;
+function keep(map, id, v) {
+  map.delete(id); map.set(id, v);
+  for (const k of [...map.keys()]) if (map.size > KEEP_FULL && k !== view.reelId) map.delete(k);
+}
+// A video's full copy, or null (then it's fetched and the page redrawn when it arrives).
+function reelFull(id, fetchIt = true) {
+  const r = REELS_FULL.get(id);
+  if (r) { keep(REELS_FULL, id, r); return r; }
+  if (fetchIt) loadFull("reels", id, REELS_FULL);
+  return null;
+}
+function ideaFull(id, fetchIt = true) {
+  const i = IDEAS_FULL.get(id);
+  if (i) return i;
+  if (fetchIt) loadFull("ideas", id, IDEAS_FULL);
+  return null;
+}
+async function loadFull(kind, id, map) {
+  if (loading.has(kind + id)) return;
+  loading.add(kind + id);
+  try {
+    const r = await fetch(`/api/${kind}/${encodeURIComponent(id)}`);
+    if (r.ok) keep(map, id, await r.json());
+  } catch { /* shown as still loading; the next change tries again */ }
+  loading.delete(kind + id);
+  if (!typing()) render(); else refresh.pending = true;
+}
+const fetchFull = async (kind, id, map) => { map.delete(id); await loadFull(kind, id, map); return map.get(id); };
+// A changed video: refetch it if it's on screen (its page, or an open "Edit details" box), else just forget it.
+function staleReel(id) {
+  REELS_FULL.delete(id);
+  if (view.reelId === id || [...openDetails].some((k) => k.endsWith(id))) loadFull("reels", id, REELS_FULL);
+}
+
+// ---- saving: edits wait for Save / autosave; real actions save everything
+const edit = (path, body) => call("POST", path, body, { "X-Defer": "1" });
+async function saveNow() {
+  const r = await call("POST", "save").catch(() => null);
+  if (r) toast(r.saved ? `Saved ${r.saved} change${r.saved === 1 ? "" : "s"}` : "Nothing to save");
+}
+function renderSaveState() {
+  const n = S.config?.unsaved || 0, b = $("#btn-save");
+  if (!b) return;
+  b.disabled = !n;
+  b.classList.toggle("ghost", !n);
+  b.textContent = n ? `Save (${n})` : "Saved";
+  b.title = n ? `${n} change${n === 1 ? "" : "s"} not saved yet${S.config.autosave ? ` · autosave after ${autosaveLabel(S.config.autosave)}` : " · autosave is off"} (⌘S)`
+    : `Everything is saved${S.config?.saved_at ? ` (last save ${new Date(S.config.saved_at).toLocaleTimeString()})` : ""}`;
+  $$("[data-autosave]").forEach((x) => {
+    const on = Number(x.dataset.autosave) === Number(S.config?.autosave ?? 60);
+    x.setAttribute("aria-checked", String(on)); x.classList.toggle("on", on);
+  });
+}
+const autosaveLabel = (sec) => sec >= 60 ? `${sec / 60} min` : `${sec} s`;
 document.addEventListener("focusout", () => setTimeout(() => {
   if (refresh.pending && !typing()) { refresh.pending = false; render(); }
 }, 50));
-setInterval(refresh, 2000);
+// Ask every 2 s while you're using the page, every 10 s after 5 idle minutes, and not at all while the tab is hidden.
+let lastActive = Date.now();
+["pointerdown", "keydown", "wheel"].forEach((ev) => document.addEventListener(ev, () => { lastActive = Date.now(); }, { passive: true }));
+let lastPoll = 0;
+setInterval(() => {
+  if (document.hidden) return;
+  const every = Date.now() - lastActive > 5 * 60000 ? 10000 : 2000;
+  if (Date.now() - lastPoll < every - 100) return;
+  lastPoll = Date.now();
+  refresh();
+}, 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { lastActive = Date.now(); refresh(); } });
 
 const projectOf = (id) => S.projects.find((s) => s.id === id);
 const siteOf = (id) => S.sites.find((s) => s.id === id);
@@ -96,6 +181,20 @@ const PAGES = ["home", "all", "ideas", "sites", "dash-instagram", "dash-youtube"
 function render() {
   renderPage();
   foldCards();
+  lazyMedia();
+}
+
+// Previews (video frames) and pictures load only once they're near the screen.
+const mediaWatch = "IntersectionObserver" in window ? new IntersectionObserver((seen) => seen.forEach((e) => {
+  if (!e.isIntersecting) return;
+  const el = e.target;
+  mediaWatch.unobserve(el);
+  if (el.tagName === "VIDEO") el.preload = "metadata";
+  el.src = el.dataset.src;
+  el.removeAttribute("data-src");
+}), { rootMargin: "300px" }) : null;
+function lazyMedia() {
+  $$("#main [data-src]").forEach((el) => mediaWatch ? mediaWatch.observe(el) : (el.src = el.dataset.src));
 }
 function renderPage() {
   if (!PAGES.includes(view.page) && !projectOf(view.page)) view.page = "home";
@@ -275,7 +374,7 @@ function renderSidebar() {
 const PLATFORMS = () => Object.keys(PLAT);
 
 function thumb(r, w = 90) {
-  return r.final_file ? `<video src="/${esc(r.final_file)}#t=0.5" muted playsinline preload="metadata" style="width:${w}px;aspect-ratio:${r.final_format === "landscape" ? "16/9" : "9/16"}"></video>`
+  return r.final_file ? `<video data-src="/${esc(r.final_file)}#t=0.5" muted playsinline preload="none" style="width:${w}px;aspect-ratio:${r.final_format === "landscape" ? "16/9" : "9/16"}"></video>`
     : `<div class="placeholder" style="width:${w}px">${r.phase === "script" ? "Script" : "Not built"}</div>`;
 }
 
@@ -328,13 +427,29 @@ function listControls(key, sorts, filters, list) {
       <label style="margin:0 0 0 12px">Sort</label>
       <select class="f-sort" style="width:auto">${Object.entries(sorts).map(([k, [label]]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${label}</option>`).join("")}</select>
     </div>`;
-  const shown = list.filter(filters[filter][1]).filter((r) => !proj || r.project_id === proj).sort(sorts[sort][1]);
+  const all = list.filter(filters[filter][1]).filter((r) => !proj || r.project_id === proj).sort(sorts[sort][1]);
+  const { shown, more } = page(key, all, prefs[key + "focus"]);
   const wire = () => {
+    wireMore();
     $$("[data-filter]").forEach((b) => b.onclick = () => { prefs[key + "filter"] = b.dataset.filter; savePrefs(); render(); });
     $(".f-project").onchange = (e) => { prefs[key + "project"] = e.target.value; savePrefs(); render(); };
     $(".f-sort").onchange = (e) => { prefs[key + "sort"] = e.target.value; savePrefs(); render(); };
   };
-  return { html, shown, wire };
+  return { html, shown, more, wire };
+}
+
+// Long lists show PAGE items, then "Show more". The count is kept while you stay in the page (not saved).
+const PAGE = 50, LIMITS = {};
+function page(key, all, focusId) {
+  let limit = LIMITS[key] || PAGE;
+  const fi = focusId ? all.findIndex((x) => x.id === focusId) : -1;
+  if (fi >= limit) limit = LIMITS[key] = Math.ceil((fi + 1) / PAGE) * PAGE;   // a video you jumped to is always shown
+  const left = all.length - limit;
+  return { shown: all.slice(0, limit),
+    more: left > 0 ? `<button class="ghost small more-btn" data-more="${esc(key)}">Show ${Math.min(PAGE, left)} more (${left} not shown)</button>` : "" };
+}
+function wireMore() {
+  $$("[data-more]").forEach((b) => b.onclick = () => { LIMITS[b.dataset.more] = (LIMITS[b.dataset.more] || PAGE) + PAGE; render(); });
 }
 
 /** One small button per account a video goes to: "Instagram · @pixel: posted". */
@@ -366,7 +481,7 @@ function renderAll() {
             ${esc(p?.name || "?")} · ${esc(FORMATS[r.format])} · made ${esc(fmtDate(r.created))} · ${r.clips.length} clips${r.final_duration ? ` · ${esc(r.final_duration)} s` : ""}</div>
           <div class="row" style="margin-top:8px">${publishChips(r)}<button class="ghost small g-open">Open</button></div>
         </div></div>`;
-    }).join("") : `<div class="empty">Nothing here.</div>`}`;
+    }).join("") + c.more : `<div class="empty">Nothing here.</div>`}`;
   c.wire();
   $$("[data-gen]").forEach((row) => {
     const r = S.reels.find((x) => x.id === row.dataset.gen);
@@ -434,7 +549,7 @@ function renderDash(pl) {
       : `<div class="muted" style="font-size:12px;margin:-4px 0 12px">Vertical videos of 3 s–15 min, up to 300 MB. Landscape videos belong on YouTube. Stay under 50 posts a day per account.</div>`}
     ${linkedProjects.length ? c.html : ""}
     ${!linkedProjects.length && !list.length ? `<div class="empty">No project publishes to ${esc(a.label)} yet. Tick it under <b>Publish to</b> in a project (Edit project), or use the boxes above.</div>`
-      : c.shown.length ? c.shown.map((r) => dashRow(pl, acc, r)).join("") : `<div class="empty">Nothing here.</div>`}`;
+      : c.shown.length ? c.shown.map((r) => dashRow(pl, acc, r)).join("") + c.more : `<div class="empty">Nothing here.</div>`}`;
   if (linkedProjects.length) c.wire();
   wireDashMenu(pl);
   wireAccountCard(pl, a);
@@ -501,7 +616,7 @@ function wireAccountCard(pl, a) {
     const p = projectOf(cb.dataset.projLink);
     const links = { instagram: [...(p.accounts?.instagram || [])], youtube: [...(p.accounts?.youtube || [])] };
     links[pl] = cb.checked ? [...links[pl].filter((x) => x !== a.id), a.id] : links[pl].filter((x) => x !== a.id);
-    await call("POST", "projects", { id: p.id, accounts: links }).then(() => toast(`${p.name} ${cb.checked ? "now publishes to" : "no longer publishes to"} ${a.label}`)).catch(() => {});
+    await edit("projects", { id: p.id, accounts: links }).then(() => toast(`${p.name} ${cb.checked ? "now publishes to" : "no longer publishes to"} ${a.label}`)).catch(() => {});
   });
   $("#acc-save").onclick = async () => {
     const body = { name: $("#acc-name").value };
@@ -586,7 +701,8 @@ function statsLine(pl, x) {
 }
 
 function detailsEditor(pl, r) {
-  const d = r._x.details;
+  const d = reelFull(r.id, openDetails.has(pl + r._x.account + r.id))?.publish?.[pl]?.[r._x.account]?.details;
+  if (!d) return `<div class="muted" style="font-size:12px;margin-top:6px">Loading…</div>`;
   if (pl === "instagram") return `<label>Caption</label><textarea class="d-field" data-k="caption" rows="4">${esc(d.caption)}</textarea>`;
   const cats = { 1: "Film & Animation", 2: "Autos & Vehicles", 10: "Music", 15: "Pets & Animals", 17: "Sports", 19: "Travel & Events", 20: "Gaming", 22: "People & Blogs", 23: "Comedy", 24: "Entertainment", 25: "News & Politics", 26: "Howto & Style", 27: "Education", 28: "Science & Technology" };
   return `
@@ -640,9 +756,12 @@ function wireDashRow(pl, acc, r, row) {
   $(".d-stats", row)?.addEventListener("click", () => call("POST", `${base}/stats`).then(() => toast("Stats updated")).catch(() => {}));
   $(".d-forget", row)?.addEventListener("click", () => confirm(`Only do this if the post is gone from ${a?.label || PLAT[pl].name}. Forget it here so it can be posted again?`) && call("POST", `${base}/forget`));
   const box = $(".d-box", row);
-  box?.addEventListener("toggle", () => box.open ? openDetails.add(pl + acc + r.id) : openDetails.delete(pl + acc + r.id));
-  $$(".d-field", row).forEach((f) => f.onchange = () => call("POST", base, { [f.dataset.k]: f.type === "checkbox" ? f.checked : f.value }));
-  $(".d-reset", row)?.addEventListener("click", () => call("POST", base, { reset: true }));
+  box?.addEventListener("toggle", () => {
+    if (box.open) { openDetails.add(pl + acc + r.id); if (!REELS_FULL.has(r.id)) loadFull("reels", r.id, REELS_FULL); }
+    else openDetails.delete(pl + acc + r.id);
+  });
+  $$(".d-field", row).forEach((f) => f.onchange = () => edit(base, { [f.dataset.k]: f.type === "checkbox" ? f.checked : f.value }));
+  $(".d-reset", row)?.addEventListener("click", () => edit(base, { reset: true }));
   $(".d-upload", row)?.addEventListener("click", async () => {
     const d = r._x.details;
     const what = pl === "youtube" ? `${kindLabel(r)}, ${d.privacy}` : "public Reel";
@@ -839,6 +958,14 @@ function wireRich(id, onChange) {
 }
 
 const noteHtml = (i) => i.html ? cleanHtml(i.html) : linkify(i.text || "");
+// The list has a short plain preview of each note; the full note (with its fonts) is fetched on "Show all".
+let ideaHits = null;   // {q, ids}: server search over the full notes
+function ideaNote(i) {
+  const full = IDEAS_FULL.get(i.id);
+  if (full) return `<div class="idea-text ${full.html ? "formatted" : ""}">${noteHtml(full)}</div>`;
+  if (!i.text && !i.more) return "";
+  return `<div class="idea-text">${linkify(i.text || "")}${i.more ? `… <a href="#" class="i-more">Show all</a>` : ""}</div>`;
+}
 const plainToHtml = (t) => linkify(t || "").replace(/\n/g, "<br>");
 
 // ------------------------------------------------------------ Idea Board
@@ -881,8 +1008,14 @@ function renderIdeas() {
   const sort = IDEA_SORTS[prefs.ideaSort] ? prefs.ideaSort : "changed";
   const proj = prefs.ideaProject || "";
   const q = (prefs.ideaQuery || "").toLowerCase();
+  if (q && ideaHits?.q !== q && !loading.has("find" + q)) {   // search the full notes on the server, then show again
+    loading.add("find" + q);
+    fetch("/api/ideas?q=" + encodeURIComponent(q)).then((r) => r.json()).then((d) => { ideaHits = { q, ids: d.ids || [] }; })
+      .catch(() => {}).finally(() => { loading.delete("find" + q); if ((prefs.ideaQuery || "").toLowerCase() === q && view.page === "ideas" && !typing()) renderIdeas(); });
+  }
   const shown = ideas.filter(IDEA_FILTERS[filter][1]).filter((i) => !proj || i.project_id === proj)
-    .filter((i) => !q || `${i.title} ${i.text} ${(i.images || []).map((x) => x.caption).join(" ")}`.toLowerCase().includes(q))
+    .filter((i) => !q || (ideaHits?.q === q ? ideaHits.ids.includes(i.id)
+      : `${i.title} ${i.text} ${(i.images || []).map((x) => x.caption).join(" ")}`.toLowerCase().includes(q)))
     .sort(IDEA_SORTS[sort][1]).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
   $("#main").innerHTML = `
     <div class="card">
@@ -948,6 +1081,7 @@ function renderIdeas() {
   };
 
   foldCards();
+  lazyMedia();
 
   // ---- the list
   $("#idea-search").oninput = (e) => { prefs.ideaQuery = e.target.value; savePrefs(); clearTimeout(renderIdeas.t); renderIdeas.t = setTimeout(() => { renderIdeas(); $("#idea-search").focus(); const v = $("#idea-search").value; $("#idea-search").setSelectionRange(v.length, v.length); }, 250); };
@@ -956,8 +1090,9 @@ function renderIdeas() {
   $("#idea-sort").onchange = (e) => { prefs.ideaSort = e.target.value; savePrefs(); renderIdeas(); };
   $$("[data-idea]").forEach((card) => {
     const idea = ideas.find((i) => i.id === card.dataset.idea);
-    $(".i-pin", card).onclick = () => call("POST", `ideas/${idea.id}`, { pinned: !idea.pinned });
-    $(".i-edit", card).onclick = () => editIdea(idea);
+    $(".i-pin", card).onclick = () => edit(`ideas/${idea.id}`, { pinned: !idea.pinned });
+    $(".i-edit", card).onclick = async () => editIdea(ideaFull(idea.id, false) || await fetchFull("ideas", idea.id, IDEAS_FULL) || idea);
+    $(".i-more", card)?.addEventListener("click", (e) => { e.preventDefault(); ideaFull(idea.id); });
     $(".i-video", card).onclick = () => ideaToVideo(idea);
     $(".i-del", card).onclick = () => confirm(`Delete this idea${idea.images?.length ? ` and its ${idea.images.length} picture(s)` : ""}?`) && call("DELETE", `ideas/${idea.id}`);
     $$("[data-view]", card).forEach((img) => img.onclick = () => viewPictures(idea, Number(img.dataset.view)));
@@ -975,7 +1110,7 @@ function ideaCard(i) {
     </div>
     ${pics.length ? `<div class="idea-pics n${Math.min(pics.length, 4)}">${pics.slice(0, 4).map((x, n) => `<img src="${imgUrl(x.file)}" alt="${esc(x.caption)}" title="${esc(x.caption)}" data-view="${n}" loading="lazy">`).join("")}
       ${pics.length > 4 ? `<span class="more" data-view="4">+${pics.length - 4}</span>` : ""}</div>` : ""}
-    ${i.text || i.html ? `<div class="idea-text ${i.html ? "formatted" : ""}">${noteHtml(i)}</div>` : ""}
+    ${ideaNote(i)}
     <div class="muted" style="font-size:11px;margin-top:8px">${p ? `${avatar(p, 14)} ${esc(p.name)} · ` : ""}${esc(fmtDate(i.updated || i.created))}
       ${vids.length ? ` · videos: ${vids.map((r) => `<a href="#/${esc(r.project_id)}/${esc(r.id)}">${esc(r.title)}</a>`).join(", ")}` : ""}</div>
     <div class="row" style="margin-top:8px">
@@ -1005,7 +1140,7 @@ function editIdea(idea) {
   const note = { html: idea.html || "", text: idea.text || "" };
   const wire = () => {
     wireRich("ei-text", (html, text) => { note.html = html; note.text = text; });
-    $$("[data-cap]").forEach((c) => c.onchange = () => call("POST", `ideas/${idea.id}/images/${c.dataset.cap}`, { caption: c.value }));
+    $$("[data-cap]").forEach((c) => c.onchange = () => edit(`ideas/${idea.id}/images/${c.dataset.cap}`, { caption: c.value }));
     $$("[data-rm]").forEach((b) => b.onclick = async () => {
       if (!confirm("Remove this picture?")) return;
       const i = await call("DELETE", `ideas/${idea.id}/images/${b.dataset.rm}`).catch(() => null);
@@ -1183,12 +1318,13 @@ function renderProject(p) {
     </div>
     <div class="card">
       <h3>Videos in this project</h3>
-      ${reels.length ? reels.map((r) => `
+      ${reels.length ? page("proj" + p.id, reels).shown.map((r) => `
         <div class="reel-link" data-reel="${esc(r.id)}">
           <div><div>${esc(r.title)}</div><div class="muted" style="font-size:12px">${r.clips.length} clips · ${r.clips.filter((c) => c.status === "ready").length} ready</div></div>
           <span class="row">${PLATFORMS().flatMap((pl) => recsOf(r, pl).filter(([, x]) => x.state === "posted").map(([acc]) => `<span class="badge posted">${PLAT[pl].name} · ${esc(accLabel(pl, acc))}</span>`)).join("")}${phaseBadge(r)}</span>
-        </div>`).join("") : `<div class="empty">No videos yet.</div>`}
+        </div>`).join("") + page("proj" + p.id, reels).more : `<div class="empty">No videos yet.</div>`}
     </div>`;
+  wireMore();
   $("#edit-project").onclick = $("#proj-avatar").onclick = () => editProject(p);
   $$("[data-pdash]").forEach((b) => b.onclick = () => openDash(b.dataset.pdash, b.dataset.acc));
   $$("[data-reel]").forEach((el) => el.onclick = () => go(p.id, el.dataset.reel));
@@ -1241,7 +1377,9 @@ function clipHTML(c, i, n, site, scriptOnly, fmt) {
     </div>`;
 }
 
-function renderReel(r) {
+function renderReel(light) {
+  const r = reelFull(light.id);
+  if (!r) { $("#main").innerHTML = `<div class="empty">Loading “${esc(light.title)}”…</div>`; return; }
   const p = projectOf(r.project_id) || { id: "", name: "?" };
   const site = siteOf(p.site);
   const scriptOnly = r.stage === "script";
@@ -1293,13 +1431,13 @@ function renderReel(r) {
     </div>`}
     <button class="danger" id="del-reel">Delete video</button>`;
 
-  $("#r-title").onchange = (e) => call("POST", `reels/${r.id}`, { title: e.target.value });
-  $("#r-script").onchange = (e) => call("POST", `reels/${r.id}`, { script: e.target.value }).then(() => toast("Script saved"));
+  $("#r-title").onchange = (e) => edit(`reels/${r.id}`, { title: e.target.value });
+  $("#r-script").onchange = (e) => edit(`reels/${r.id}`, { script: e.target.value });
   $("#start-making")?.addEventListener("click", () => call("POST", `reels/${r.id}`, { stage: "making", script: $("#r-script").value }));
   $("#back-to-script")?.addEventListener("click", () => call("POST", `reels/${r.id}`, { stage: "script" }));
   $("#open-dl")?.addEventListener("click", () => call("POST", `reels/${r.id}/reveal`, { what: "downloads" }));
   $("#open-reel").onclick = () => call("POST", `reels/${r.id}/reveal`, { what: "reel" });
-  $("#add-clip").onclick = () => call("POST", `reels/${r.id}/clips`, { prompt: "" });
+  $("#add-clip").onclick = () => edit(`reels/${r.id}/clips`, { prompt: "" });
   $("#build")?.addEventListener("click", async (e) => { e.target.disabled = true; e.target.textContent = "Building…"; await call("POST", `reels/${r.id}/build`).catch(() => {}); });
   $("#reveal")?.addEventListener("click", () => call("POST", `reels/${r.id}/reveal`, { what: "final" }));
   $$("[data-dash]").forEach((b) => b.onclick = () => { prefs["dash" + b.dataset.dash + "filter"] = "all"; openDash(b.dataset.dash, b.dataset.acc, r.id); });
@@ -1307,13 +1445,13 @@ function renderReel(r) {
     if (confirm(`Delete "${r.title}"? Its folder and its downloads folder are deleted too (posts already on Instagram/YouTube stay there).`)) { await call("DELETE", `reels/${r.id}`); go(p.id); }
   };
   const order = r.clips.map((c) => c.id);
-  const move = (i, d) => { const o = [...order]; [o[i], o[i + d]] = [o[i + d], o[i]]; call("POST", `reels/${r.id}/order`, { clip_ids: o }); };
+  const move = (i, d) => { const o = [...order]; [o[i], o[i + d]] = [o[i + d], o[i]]; edit(`reels/${r.id}/order`, { clip_ids: o }); };
   $$("[data-clip]").forEach((el, i) => {
     const c = r.clips[i];
     const base = `reels/${r.id}/clips/${c.id}`;
     $(".c-up", el).onclick = () => move(i, -1);
     $(".c-down", el).onclick = () => move(i, 1);
-    $(".c-prompt", el).onchange = (e) => call("POST", base, { prompt: e.target.value });
+    $(".c-prompt", el).onchange = (e) => edit(base, { prompt: e.target.value });
     $(".c-go", el)?.addEventListener("click", async () => {
       const latest = await call("POST", base, { prompt: $(".c-prompt", el).value });
       try { await navigator.clipboard.writeText(latest.full_prompt); toast("Prompt copied. Paste it into " + site.name); }
@@ -1635,6 +1773,22 @@ function applyTheme(mode) {
 }
 $$("[data-theme-set]").forEach((b) => b.onclick = () => { prefs.theme = b.dataset.themeSet; savePrefs(); applyTheme(prefs.theme); });
 applyTheme(prefs.theme);
+
+// ------------------------------------------------------------ Save (⌘S) and autosave
+$("#btn-save").onclick = saveNow;
+document.addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {   // finish the field being typed in (it sends on change), then save
+    e.preventDefault();
+    document.activeElement?.blur?.();
+    setTimeout(saveNow, 150);
+  }
+});
+$$("[data-autosave]").forEach((b) => b.onclick = async () => {
+  setMenu(false);
+  const sec = Number(b.dataset.autosave);
+  await call("POST", "settings", { autosave: sec }).catch(() => null);
+  toast(sec ? `Autosave after ${autosaveLabel(sec)}` : "Autosave is off: press Save (⌘S) to save");
+});
 
 // ------------------------------------------------------------ the left menu can be folded away (☰ or ⌘\)
 // Wide windows remember whether the menu is shown. In narrow windows it floats over the page,

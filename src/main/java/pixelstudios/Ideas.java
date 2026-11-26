@@ -37,6 +37,36 @@ final class Ideas {
     static void save(Map<String, Object> idea) { Store.writeJson(path(U.str(idea, "id")), idea); }
 
     /** Pinned first, then the most recently changed. */
+    /** Ideas for the board's list: notes cut to a short plain preview (GET /api/ideas/<id> has them in full). */
+    static List<Object> light() {
+        List<Object> out = new ArrayList<>();
+        for (Object o : list()) {
+            Map<String, Object> i = new LinkedHashMap<>(U.map(o));
+            String text = U.str(i, "text");
+            boolean formatted = !U.str(i, "html").isBlank();
+            i.remove("html");
+            i.put("text", text.length() > PREVIEW ? text.substring(0, PREVIEW) : text);
+            i.put("more", text.length() > PREVIEW || formatted);
+            i.put("light", true);
+            out.add(i);
+        }
+        return out;
+    }
+    static final int PREVIEW = 280;
+
+    /** Ids of ideas whose title, notes or picture captions contain q (any case). */
+    static List<Object> find(String q) {
+        String needle = q.toLowerCase(java.util.Locale.ROOT).strip();
+        List<Object> ids = new ArrayList<>();
+        for (Object o : list()) {
+            Map<String, Object> i = U.map(o);
+            StringBuilder hay = new StringBuilder(U.str(i, "title")).append(' ').append(U.str(i, "text"));
+            for (Map<String, Object> img : U.maps(i.get("images"))) hay.append(' ').append(U.str(img, "caption"));
+            if (needle.isEmpty() || hay.toString().toLowerCase(java.util.Locale.ROOT).contains(needle)) ids.add(i.get("id"));
+        }
+        return ids;
+    }
+
     static List<Object> list() {
         List<Map<String, Object>> all = new ArrayList<>(Store.IDEAS.values());
         all.sort(Comparator.comparing((Map<String, Object> i) -> !U.truthy(i, "pinned"))

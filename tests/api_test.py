@@ -866,10 +866,113 @@ def _quick_vertical(ctx):
     return r["id"]
 
 
+DEFER = {"X-Defer": "1"}
+
+
+def outline(since=None):
+    return ok("/api/outline" + ("" if since is None else f"?since={since}"), method="GET")
+
+
+def t_saving(ctx):
+    """Page edits wait for Save, autosave or the next real action; everything else writes at once."""
+    ok("/api/settings", {"autosave": 0})
+    r = new_reel("cinematic-nature", "Save test", ("a", "b"))
+    folder = ctx["data"] / "reels" / r["folder"]
+    title_on_disk = lambda: json.loads((folder / "reel.json").read_text())["title"]
+    versions = ctx["data"] / "versions" / "reels" / r["folder"] / "reel.json"
+    nver = lambda: len(list(versions.glob("*"))) if versions.exists() else 0
+    before = nver()
+    # an edit sent the way the page sends it changes the model, not the file
+    st, d = call("POST", f"/api/reels/{r['id']}", {"title": "Waiting"}, headers=DEFER)
+    assert st == 200 and reel(r["id"])["title"] == "Waiting" and title_on_disk() == "Save test"
+    call("POST", f"/api/reels/{r['id']}", {"title": "Waiting 2"}, headers=DEFER)
+    assert outline()["config"]["unsaved"] == 1 and title_on_disk() == "Save test"
+    # Save writes it once, keeping one earlier version
+    d = ok("/api/save")
+    assert d["saved"] == 1 and d["saved_at"] and title_on_disk() == "Waiting 2" and nver() == before + 1
+    assert outline()["config"]["unsaved"] == 0 and ok("/api/save")["saved"] == 0
+    # a real action (adding a clip without the header) saves everything that was waiting first
+    call("POST", f"/api/reels/{r['id']}", {"script": "Hook: waiting"}, headers=DEFER)
+    assert (folder / "script.md").read_text() == ""
+    c = r["clips"][0]["id"]
+    call("POST", f"/api/reels/{r['id']}/clips/{c}", {"prompt": "changed idea"}, headers=DEFER)
+    ok(f"/api/reels/{r['id']}/clips", {"prompt": "c"})
+    assert (folder / "script.md").read_text() == "Hook: waiting"
+    assert json.loads((folder / "clips" / f"{c}.json").read_text())["prompt"] == "changed idea"
+    # a waiting edit never brings back a deleted video
+    gone = new_reel("cinematic-nature", "Delete me")
+    call("POST", f"/api/reels/{gone['id']}", {"title": "Edited then deleted"}, headers=DEFER)
+    ok(f"/api/reels/{gone['id']}", method="DELETE")
+    ok("/api/save")
+    assert not (ctx["data"] / "reels" / gone["folder"]).exists()
+    # autosave: after the set number of seconds
+    assert ok("/api/settings", {"autosave": 1})["autosave"] == 1
+    call("POST", f"/api/reels/{r['id']}", {"title": "Autosaved"}, headers=DEFER)
+    wait(lambda: title_on_disk() == "Autosaved", "autosave", timeout=8)
+    assert ok("/api/settings", {"autosave": 99999})["autosave"] == 3600
+    ok("/api/settings", {"autosave": 60})
+    # private files and calls without the header are never held back
+    ok(f"/api/reels/{r['id']}", {"title": "At once"})
+    assert title_on_disk() == "At once"
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+
+
+def t_outline(ctx):
+    """GET /api/outline: light lists, "nothing changed" answers, only changed videos, details per item."""
+    a = new_reel("cinematic-nature", "Outline A", ("first idea", "second idea"), script="A long script " * 50)
+    b = new_reel("cinematic-nature", "Outline B")
+    o = outline()
+    assert o["full"] is True and o["rev"] and a["id"] in o["reel_ids"] and b["id"] in o["reel_ids"]
+    la = next(x for x in o["reels"] if x["id"] == a["id"])
+    assert la["light"] is True and "script" not in la and la["has_script"] is True
+    assert all(set(c) == {"id", "status"} for c in la["clips"]) and len(la["clips"]) == 2
+    # nothing changed
+    again = outline(o["rev"])
+    assert again == {"same": True, "rev": o["rev"]}
+    # one video changed: only that one comes back, the id list still has all
+    ok(f"/api/reels/{a['id']}", {"title": "Outline A2"})
+    d = outline(o["rev"])
+    assert d["full"] is False and [x["id"] for x in d["reels"]] == [a["id"]] and d["reels"][0]["title"] == "Outline A2"
+    assert b["id"] in d["reel_ids"] and d["rev"] > o["rev"]
+    # a project change can change every video's publish state: everything again
+    ok("/api/projects", {"id": "cinematic-nature", "topic": "Nature, changed"})
+    assert outline(d["rev"])["full"] is True
+    # a page from an earlier run (unknown rev) gets everything
+    assert outline(1)["full"] is True
+    # a video in full
+    fa = ok(f"/api/reels/{a['id']}", method="GET")
+    assert fa["script"].startswith("A long script") and fa["clips"][0]["prompt"] == "first idea" and "full_prompt" in fa["clips"][0]
+    for pl, recs in fa["publish"].items():
+        for rec in recs.values():
+            assert "details" in rec and (pl != "youtube" or "title" in rec["details"])
+    st, _ = call("GET", "/api/reels/nope")
+    assert st == 404
+    # ideas: short plain preview in the list, full notes per idea, search over the full notes
+    long_text = "Start of the note. " + "filler words " * 40 + "the hidden-word at the end"
+    i = ok("/api/ideas", {"title": "Long note", "text": long_text})
+    f = ok("/api/ideas", {"title": "Formatted", "html": "<b>bold</b> idea"})
+    li = next(x for x in outline()["ideas"] if x["id"] == i["id"])
+    assert len(li["text"]) == 280 and li["more"] is True and "html" not in li
+    lf = next(x for x in outline()["ideas"] if x["id"] == f["id"])
+    assert lf["more"] is True and lf["text"] == "bold idea"
+    assert ok(f"/api/ideas/{i['id']}", method="GET")["text"] == long_text
+    assert ok(f"/api/ideas/{f['id']}", method="GET")["html"].startswith("<b>")
+    assert ok("/api/ideas?q=HIDDEN-WORD", method="GET")["ids"] == [i["id"]]
+    # a deleted video drops out of reel_ids
+    rev = outline()["rev"]
+    ok(f"/api/reels/{b['id']}", method="DELETE")
+    assert b["id"] not in outline(rev)["reel_ids"]
+    for x in (a, ):
+        ok(f"/api/reels/{x['id']}", method="DELETE")
+    for x in (i, f):
+        ok(f"/api/ideas/{x['id']}", method="DELETE")
+
+
 # run in this order: migration reads the old data before later groups change it
 GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, "projects": t_projects, "sites": t_sites,
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
-          "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry}
+          "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
+          "saving": t_saving, "outline": t_outline}
 
 
 # ================================================================ runner

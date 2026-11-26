@@ -11,9 +11,11 @@ import java.nio.file.attribute.PosixFilePermissions;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Stream;
 
 /**
@@ -31,6 +33,13 @@ import java.util.stream.Stream;
  *   downloads/&lt;site&gt;/&lt;reel-folder&gt;/          originals
  *   versions/&lt;path&gt;/&lt;time&gt;.json              earlier versions of each file
  * </pre>
+ *
+ * <p>Saving: a page edit sent with the header {@code X-Defer: 1} (typing a title, a caption, a clip idea, pinning…) changes the
+ * model at once but its files wait in {@link #PENDING} until the user presses Save, autosave runs, or any real action
+ * (create, build, upload, delete, …) arrives: that saves everything waiting first. Background work (downloads, uploads,
+ * sign-ins) and API calls without the header write straight away. Private files never wait.
+ *
+ * <p>Changes: every change bumps {@link #REV}; {@code GET /api/outline?since=<rev>} uses it to send only what changed.
  */
 public final class Store {
     private Store() {}
@@ -50,7 +59,7 @@ public final class Store {
 
     private static final DateTimeFormatter VERSION_NAME = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
     public static final Map<String, Object> DEFAULT_SETTINGS =
-            U.obj("watch_folders", new ArrayList<>(), "ffmpeg_threads", 2L, "accept_unknown_source", true);
+            U.obj("watch_folders", new ArrayList<>(), "ffmpeg_threads", 2L, "accept_unknown_source", true, "autosave", 60L);
 
     // ------------------------------------------------------------ paths
     public static Path ud() { return Config.UD; }
@@ -77,6 +86,84 @@ public final class Store {
     public static String udRel(Path p) { return ud().relativize(p.toAbsolutePath().normalize()).toString().replace('\\', '/'); }
 
     // ------------------------------------------------------------ files
+    // ------------------------------------------------------------ change counter (for GET /api/outline?since=)
+    /** Starts at the start time, so a page that saw an earlier run always gets everything again. */
+    public static final long START = System.currentTimeMillis() * 100;
+    public static final AtomicLong REV = new AtomicLong(START);
+    private static final Map<String, Long> TOUCHED = new HashMap<>();   // "reel:<folder>" -> rev of its last change
+    private static volatile long globalRev = START;                      // last change to projects, sites, accounts or settings
+
+    /** Note a change to this file: reels are tracked one by one, ideas are always sent whole, the rest means "send everything". */
+    public static void touch(Path p) {
+        synchronized (LOCK) {
+            long rev = REV.incrementAndGet();
+            String rel = udRel(p);
+            if (rel.startsWith("reels/")) {
+                String[] bits = rel.split("/");
+                if (bits.length > 1) TOUCHED.put("reel:" + bits[1], rev);
+            } else if (!rel.startsWith("ideas/") && !rel.startsWith("images/ideas/") && !rel.startsWith("versions/")) {
+                globalRev = rev;
+            }
+        }
+    }
+    public static void touchReel(Map<String, Object> reel) {
+        synchronized (LOCK) { TOUCHED.put("reel:" + U.str(reel, "folder"), REV.incrementAndGet()); }
+    }
+    public static long reelRev(Map<String, Object> reel) {
+        synchronized (LOCK) { return TOUCHED.getOrDefault("reel:" + U.str(reel, "folder"), START); }
+    }
+    public static long globalRev() { return globalRev; }
+
+    // ------------------------------------------------------------ saving now, or on Save / autosave
+    /** True while handling a page edit that should wait for Save (header X-Defer: 1). */
+    public static final ThreadLocal<Boolean> DEFER = ThreadLocal.withInitial(() -> false);
+    private record Pending(boolean json, Object body, long since) {}
+    private static final Map<Path, Pending> PENDING = new LinkedHashMap<>();   // guarded by LOCK
+    /** What each file last held (body without stamps), so unchanged writes are skipped without reading the file back. */
+    private static final Map<Path, String> LAST = new HashMap<>();
+    private static volatile String savedAt = "";
+
+    public static int unsaved() { synchronized (LOCK) { return PENDING.size(); } }
+    public static String savedAt() { return savedAt; }
+
+    /** Write every file that is waiting. Returns how many were written. */
+    public static int flush() {
+        synchronized (LOCK) {
+            if (PENDING.isEmpty()) return 0;
+            int n = 0;
+            for (var e : new ArrayList<>(PENDING.entrySet())) {
+                try {
+                    Pending pd = e.getValue();
+                    if (pd.json()) writeJsonNow(e.getKey(), U.map(pd.body()), false);
+                    else writeTextNow(e.getKey(), (String) pd.body());
+                    PENDING.remove(e.getKey());
+                    n++;
+                } catch (RuntimeException | IOException ex) {
+                    System.err.println("Couldn't save " + e.getKey() + ": " + ex.getMessage());   // stays waiting; tried again next save
+                }
+            }
+            savedAt = U.stamp();
+            REV.incrementAndGet();
+            return n;
+        }
+    }
+
+    /** Autosave: every second, save if the oldest waiting change is older than settings.autosave seconds (0 = off). */
+    public static void startAutosave() {
+        U.daemon(() -> {
+            while (true) {
+                U.sleep(1);
+                long oldest;
+                synchronized (LOCK) { oldest = PENDING.values().stream().mapToLong(Pending::since).min().orElse(0); }
+                if (oldest == 0) continue;
+                long every = autosaveSeconds();
+                if (every > 0 && System.currentTimeMillis() - oldest >= every * 1000) flush();
+            }
+        });
+    }
+    public static long autosaveSeconds() { return (long) U.num(loadSettings(), "autosave"); }
+
+    // ------------------------------------------------------------ reading
     public static Map<String, Object> readJson(Path p) {
         try {
             if (!Files.isRegularFile(p)) return null;
@@ -104,35 +191,69 @@ public final class Store {
 
     /** Atomic write with a stamp; the previous version goes to user-data/versions/ (never for private files). */
     public static void writeJson(Path p, Map<String, Object> obj, boolean priv) {
-        try {
+        synchronized (LOCK) {
             Map<String, Object> body = U.clean(obj);
-            Map<String, Object> old = readJson(p);
-            if (old != null && Json.write(U.clean(old)).equals(Json.write(body))) return;   // nothing changed
-            if (old != null && !priv) keepVersion(p, ".json");
-            Map<String, Object> out = new LinkedHashMap<>();
-            out.put("_v", (long) FORMAT);
-            out.put("_at", U.stamp());
-            out.putAll(body);
-            atomicWrite(p, Json.pretty(out), priv);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
+            touch(p);
+            if (DEFER.get() && !priv) {   // wait for Save: keep a copy as it is now
+                Pending old = PENDING.get(p);
+                PENDING.put(p, new Pending(true, Json.parse(Json.write(body)), old == null ? System.currentTimeMillis() : old.since()));
+                return;
+            }
+            PENDING.remove(p);   // this write already holds everything the waiting copy had
+            try {
+                writeJsonNow(p, body, priv);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
         }
+    }
+
+    private static void writeJsonNow(Path p, Map<String, Object> body, boolean priv) throws IOException {
+        String text = Json.write(body);
+        String last = LAST.get(p);
+        boolean exists = Files.isRegularFile(p);
+        if (last == null && exists) { Map<String, Object> old = readJson(p); if (old != null) last = Json.write(U.clean(old)); }
+        if (exists && text.equals(last)) return;   // nothing changed
+        if (exists && !priv) keepVersion(p, ".json");
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("_v", (long) FORMAT);
+        out.put("_at", U.stamp());
+        out.putAll(body);
+        atomicWrite(p, Json.pretty(out), priv);
+        LAST.put(p, text);
     }
 
     public static void writeJson(Path p, Map<String, Object> obj) { writeJson(p, obj, false); }
 
     /** Plain-text twin of writeJson: atomic, previous version kept in user-data/versions/. */
     public static void writeText(Path p, String text) {
-        try {
-            if (Files.exists(p)) {
-                if (Files.readString(p).equals(text)) return;
-                String name = p.getFileName().toString();
-                keepVersion(p, name.contains(".") ? name.substring(name.lastIndexOf('.')) : "");
+        synchronized (LOCK) {
+            touch(p);
+            if (DEFER.get()) {
+                Pending old = PENDING.get(p);
+                PENDING.put(p, new Pending(false, text, old == null ? System.currentTimeMillis() : old.since()));
+                return;
             }
-            atomicWrite(p, text, false);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
+            PENDING.remove(p);
+            try {
+                writeTextNow(p, text);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
         }
+    }
+
+    private static void writeTextNow(Path p, String text) throws IOException {
+        boolean exists = Files.isRegularFile(p);
+        String last = LAST.get(p);
+        if (last == null && exists) last = Files.readString(p);
+        if (exists && text.equals(last)) return;
+        if (exists) {
+            String name = p.getFileName().toString();
+            keepVersion(p, name.contains(".") ? name.substring(name.lastIndexOf('.')) : "");
+        }
+        atomicWrite(p, text, false);
+        LAST.put(p, text);
     }
 
     private static void atomicWrite(Path p, String text, boolean priv) throws IOException {
@@ -148,6 +269,11 @@ public final class Store {
     }
 
     public static void deleteTree(Path p) {
+        synchronized (LOCK) {   // nothing waiting may bring a deleted file back
+            PENDING.keySet().removeIf(k -> k.startsWith(p));
+            LAST.keySet().removeIf(k -> k.startsWith(p));
+            REV.incrementAndGet();
+        }
         if (!Files.exists(p)) return;
         try (Stream<Path> s = Files.walk(p)) {
             s.sorted((a, b) -> b.getNameCount() - a.getNameCount()).forEach(x -> {

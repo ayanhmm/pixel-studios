@@ -50,7 +50,7 @@ body.side-hidden aside { visibility: hidden; padding: 0; border: 0; }
 }
 
 /* Settings menu (top right) */
-.menu-wrap { position: relative; flex: none; margin-left: auto; }
+.menu-wrap { position: relative; flex: none; margin-left: 8px; }
 .menu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 230px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px; box-shadow: 0 12px 30px rgba(0,0,0,.3); z-index: 30; display: grid; }
 .menu[hidden] { display: none; }
 .menu button { background: transparent; color: var(--text); border: 0; text-align: left; padding: 7px 10px; font-weight: 500; border-radius: 6px; display: flex; align-items: baseline; gap: 8px; }
@@ -242,3 +242,7 @@ main, #sidebar, .modal, dialog { overflow-wrap: break-word; }
 .row > div, .between > div, .row > h2, .row > h3 { min-width: 0; }
 .md table.md-table { display: block; overflow-x: auto; }
 .md table.md-table code, .card code { overflow-wrap: anywhere; }
+
+/* Save button (top right): highlighted while changes wait to be saved */
+.save-btn { margin-left: auto; flex: none; min-width: 74px; }
+.save-btn:not(:disabled) { background: var(--accent); color: #fff; border-color: var(--accent); }

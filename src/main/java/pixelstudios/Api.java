@@ -18,18 +18,41 @@ public final class Api {
         static Resp err(int s, String m) { return new Resp(s, U.obj("error", m)); }
     }
 
-    /** One request. body = parsed JSON (or empty), raw = the bytes, upload = a streamed file for clip uploads. */
-    public record Req(String method, List<String> parts, Map<String, Object> body, byte[] raw, Path upload, String filename) {
+    /**
+     * One request. body = parsed JSON (or empty), raw = the bytes, upload = a streamed file for clip uploads,
+     * query = the ?a=b part, defer = the page's "wait for Save" edits (header X-Defer: 1).
+     */
+    public record Req(String method, List<String> parts, Map<String, Object> body, byte[] raw, Path upload, String filename,
+                      Map<String, String> query, boolean defer) {
+        Req(String method, List<String> parts, Map<String, Object> body, byte[] raw, Path upload, String filename) {
+            this(method, parts, body, raw, upload, filename, Map.of(), false);
+        }
         boolean is(String m, String... p) { return method.equals(m) && parts.equals(List.of(p)); }
     }
 
     public static Resp handle(Req q) throws IOException {
-        Resp r;
-        synchronized (Store.LOCK) { r = locked(q); }
-        if (r != null) return r;
-        r = network(q);
-        if (r != null) return r;
-        return Resp.err(404, "No route " + q.method() + " /api/" + String.join("/", q.parts()));
+        boolean change = !q.method().equals("GET");
+        if (q.is("POST", "save")) return Resp.ok(U.obj("saved", (long) Store.flush(), "saved_at", Store.savedAt()));
+        if (change && !q.defer()) Store.flush();   // a real action (create, build, upload, delete…) saves everything waiting first
+        Store.DEFER.set(change && q.defer());
+        try {
+            Resp r;
+            synchronized (Store.LOCK) { r = locked(q); }
+            if (r != null) return r;
+            r = network(q);
+            if (r != null) return r;
+            return Resp.err(404, "No route " + q.method() + " /api/" + String.join("/", q.parts()));
+        } finally {
+            Store.DEFER.set(false);
+            if (change) {   // memory may have changed without a file write: count it as a change
+                Store.REV.incrementAndGet();
+                if (q.parts().size() > 1 && q.parts().get(0).equals("reels")) {
+                    Map<String, Object> reel;
+                    synchronized (Store.LOCK) { reel = Store.REELS.get(q.parts().get(1)); }
+                    if (reel != null) Store.touchReel(reel);
+                }
+            }
+        }
     }
 
     /** Calls that go over the network: outside the lock, so the page stays responsive. */
@@ -109,7 +132,24 @@ public final class Api {
     }
 
     // ------------------------------------------------------------ state
+    /** Everything, in full (agents and tests use this; the page polls the lighter GET /api/outline). */
     public static Map<String, Object> publicState() {
+        Map<String, Object> st = baseState();
+        List<Object> reelsOut = new ArrayList<>();
+        for (Map<String, Object> r : reelsNewestFirst()) reelsOut.add(Model.reelOut(r));
+        st.put("reels", reelsOut);
+        st.put("ideas", Ideas.list());
+        return st;
+    }
+
+    private static List<Map<String, Object>> reelsNewestFirst() {
+        List<Map<String, Object>> reels = new ArrayList<>(Store.REELS.values());
+        reels.sort(Comparator.comparing((Map<String, Object> x) -> U.str(x, "created")).reversed());
+        return reels;
+    }
+
+    /** Sites, projects, accounts and settings: small, so always sent whole. */
+    private static Map<String, Object> baseState() {
         Map<String, Object> s = Store.loadSettings();
         List<Object> sites = new ArrayList<>();
         for (Map<String, Object> x : Config.allSites().values()) {
@@ -119,16 +159,41 @@ public final class Api {
         }
         List<Map<String, Object>> projects = new ArrayList<>(Store.PROJECTS.values());
         projects.sort(Comparator.comparing(p -> U.str(p, "created")));
-        List<Map<String, Object>> reels = new ArrayList<>(Store.REELS.values());
-        reels.sort(Comparator.comparing((Map<String, Object> x) -> U.str(x, "created")).reversed());
-        List<Object> reelsOut = new ArrayList<>();
-        for (Map<String, Object> r : reels) reelsOut.add(Model.reelOut(r));
-        return U.obj("sites", sites, "projects", projects, "reels", reelsOut, "ideas", Ideas.list(), "accounts", Accounts.allOut(),
-                "youtube_client", U.obj("has_client", U.truthy(Accounts.client(), "client_id"), "client_id", U.str(Accounts.client(), "client_id"),
-                        "redirect_uri", Config.redirectUri()),
-                "config", U.obj("watch_folders", s.get("watch_folders"), "ffmpeg_threads", s.get("ffmpeg_threads"),
-                        "accept_unknown_source", s.getOrDefault("accept_unknown_source", true),
-                        "inbox", Store.downloadsDir(null).toString(), "user_data", Config.UD.toString(), "app_dir", Config.APP.toString()));
+        Map<String, Object> st = new LinkedHashMap<>();
+        st.put("sites", sites);
+        st.put("projects", projects);
+        st.put("accounts", Accounts.allOut());
+        st.put("youtube_client", U.obj("has_client", U.truthy(Accounts.client(), "client_id"), "client_id", U.str(Accounts.client(), "client_id"),
+                "redirect_uri", Config.redirectUri()));
+        st.put("config", U.obj("watch_folders", s.get("watch_folders"), "ffmpeg_threads", s.get("ffmpeg_threads"),
+                "accept_unknown_source", s.getOrDefault("accept_unknown_source", true), "autosave", s.get("autosave"),
+                "unsaved", (long) Store.unsaved(), "saved_at", Store.savedAt(),
+                "inbox", Store.downloadsDir(null).toString(), "user_data", Config.UD.toString(), "app_dir", Config.APP.toString()));
+        return st;
+    }
+
+    /**
+     * What the page polls: everything it needs for lists, without the heavy parts (clips in full, scripts, publish
+     * details, idea notes), which it fetches per item. With since=<rev> it answers {same: true} when nothing changed,
+     * and otherwise only the videos that changed (reel_ids lists them all, in order, so the page can drop deleted ones).
+     */
+    static Map<String, Object> outline(String sinceText) {
+        long rev = Store.REV.get(), since;
+        try { since = sinceText == null ? 0 : Long.parseLong(sinceText); } catch (NumberFormatException e) { since = 0; }
+        if (since == rev) return U.obj("same", true, "rev", rev);
+        boolean full = since < Store.START || since > rev || since < Store.globalRev();
+        Map<String, Object> st = baseState();
+        List<Object> ids = new ArrayList<>(), out = new ArrayList<>();
+        for (Map<String, Object> r : reelsNewestFirst()) {
+            ids.add(r.get("id"));
+            if (full || Store.reelRev(r) > since) out.add(Model.reelLight(r));
+        }
+        st.put("rev", rev);
+        st.put("full", full);
+        st.put("reel_ids", ids);
+        st.put("reels", out);
+        st.put("ideas", Ideas.light());
+        return st;
     }
 
     /** For code already holding Store.LOCK (the Idea Board making a video). */
@@ -138,6 +203,16 @@ public final class Api {
     private static Resp locked(Req q) throws IOException {
         Map<String, Object> body = q.body();
         if (q.is("GET", "state")) return Resp.ok(publicState());
+        if (q.is("GET", "outline")) return Resp.ok(outline(q.query().get("since")));
+        if (q.method().equals("GET") && q.parts().size() == 2 && q.parts().get(0).equals("reels")) {   // one video in full
+            Map<String, Object> reel = Store.REELS.get(q.parts().get(1));
+            return reel == null ? Resp.err(404, "No such video.") : Resp.ok(Model.reelOut(reel));
+        }
+        if (q.method().equals("GET") && q.parts().size() == 2 && q.parts().get(0).equals("ideas")) {   // one idea in full
+            Map<String, Object> idea = Store.IDEAS.get(q.parts().get(1));
+            return idea == null ? Resp.err(404, "No such idea.") : Resp.ok(idea);
+        }
+        if (q.is("GET", "ideas")) return Resp.ok(U.obj("ids", Ideas.find(q.query().getOrDefault("q", ""))));   // search all the notes
 
         if (q.method().equals("GET") && q.parts().size() == 2 && q.parts().get(0).equals("docs")) {   // the guides shown in Instructions
             String name = switch (q.parts().get(1)) { case "human" -> "README.md"; case "agents" -> "AGENTS.md"; default -> null; };
@@ -160,6 +235,10 @@ public final class Api {
                 s.put("ffmpeg_threads", Math.max(1, Math.min(8, t)));
             }
             if (body.containsKey("accept_unknown_source")) s.put("accept_unknown_source", U.truthy(body.get("accept_unknown_source")));
+            if (body.containsKey("autosave")) {   // seconds; 0 = off
+                long a = body.get("autosave") instanceof Number n ? n.longValue() : Long.parseLong(body.get("autosave").toString());
+                s.put("autosave", Math.max(0, Math.min(3600, a)));
+            }
             Store.writeJson(Store.settingsPath(), s);
             return Resp.ok(U.map(publicState().get("config")));
         }

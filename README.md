@@ -53,7 +53,22 @@ Click a group's header (**Projects**, **Catalog**, **Dashboards**, **Instruction
 **⚙ Settings ▾** (top right) is a small menu:
 - **Storage…**: your data folder, the downloads inbox, extra folders to watch.
 - **Appearance**: **◐ Auto** follows your Mac's light or dark appearance (the default), **☀ Light** and **☾ Dark** fix it. Your choice is remembered in the browser.
+- **Autosave**: **Off**, or after **30 seconds**, **1 minute** (the default) or **5 minutes**.
 - **How to use**: opens this guide.
+
+### Saving
+
+Small edits don't go to disk straight away: typing a video's title or script, a clip idea, a caption or YouTube title in a dashboard, pinning an idea, a picture caption, moving or adding a clip, ticking which accounts a project publishes to. The studio uses them at once, but saves them together, so the files and their kept versions aren't rewritten on every keystroke.
+
+- **Save** (top right, or `⌘S`) shows how many changes are waiting, for example **Save (3)**, and turns into **Saved** once they're on disk.
+- **Autosave** saves by itself once the oldest waiting change is that old. Turn it off in **⚙ Settings ▾** if you'd rather only save by hand.
+- **Real actions save everything first**: *Create & start making clips*, *Save script for later*, *Save idea*, saving a project or site, building, uploading, importing a clip, deleting anything.
+- Stopping the studio normally (Ctrl+C, or closing its Terminal window) saves what's waiting. Only a crash or a forced quit loses unsaved edits.
+- Downloads being picked up, uploads, sign-ins and stats are always saved straight away.
+
+### Loading
+
+The page doesn't load everything at once. It keeps a short outline (titles, states, counts) and asks the studio every 2 seconds only *what changed*. The answer is tiny when nothing did. A video's clips, script and captions load when you open it (or open its **Edit** box in a dashboard), and an idea's full notes load when you press **Show all**. Searching the Idea Board searches the full notes. Long lists show 50 videos with **Show more**, and video previews load only when they scroll into view. The page checks less often after 5 idle minutes, and not at all while its tab is hidden.
 
 ---
 

@@ -18,6 +18,7 @@
   <header class="top">
     <button type="button" id="side-toggle" class="ghost icon-btn" title="Show or hide the menu (⌘\)" aria-label="Show or hide the menu" aria-controls="sidebar">☰</button>
     <a class="brand" href="#/home"><img src="/logo.svg" alt="" width="28" height="28"><h1>Pixel Studios</h1></a>
+    <button type="button" id="btn-save" class="ghost save-btn" disabled>Saved</button>
     <div class="menu-wrap">
       <button type="button" id="btn-settings" class="ghost" aria-haspopup="menu" aria-expanded="false" aria-controls="settings-menu">⚙ Settings ▾</button>
       <div class="menu" id="settings-menu" role="menu" hidden>
@@ -27,6 +28,12 @@
         <button type="button" role="menuitemradio" data-theme-set="auto">◐ Auto<span class="menu-hint">follow the Mac</span></button>
         <button type="button" role="menuitemradio" data-theme-set="light">☀ Light</button>
         <button type="button" role="menuitemradio" data-theme-set="dark">☾ Dark</button>
+        <div class="menu-sep"></div>
+        <div class="menu-label">Autosave</div>
+        <button type="button" role="menuitemradio" data-autosave="0">Off<span class="menu-hint">only when you press Save</span></button>
+        <button type="button" role="menuitemradio" data-autosave="30">After 30 seconds</button>
+        <button type="button" role="menuitemradio" data-autosave="60">After 1 minute</button>
+        <button type="button" role="menuitemradio" data-autosave="300">After 5 minutes</button>
         <div class="menu-sep"></div>
         <button type="button" role="menuitem" data-menu="help">❓ How to use</button>
       </div>
