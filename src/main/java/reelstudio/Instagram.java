@@ -49,6 +49,7 @@ final class Instagram {
             ig.put("checked", U.stamp());
             Store.saveConnection("instagram", ig);
         }
+        Connections.ok("instagram");
         return me;
     }
 

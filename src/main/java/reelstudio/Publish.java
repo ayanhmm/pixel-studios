@@ -43,6 +43,8 @@ final class Publish {
         } else if (!U.truthy(Store.loadConnection("youtube"), "refresh_token")) {
             return Api.Resp.err(400, "YouTube is not connected. Open Dashboards → YouTube and connect it.");
         }
+        if (Connections.problemOf(platform) != null)
+            return Api.Resp.err(409, Connections.name(platform) + " needs reconnecting first. " + Connections.advice(platform));
         Map<String, Object> rec = rec(reel, platform);
         rec.put("status", "queued");
         rec.put("error", "");
@@ -68,6 +70,7 @@ final class Publish {
                     Store.savePublish(r, platform);
                 }
             });
+            Connections.ok(platform);
             synchronized (Store.LOCK) {
                 rec.putAll(result);
                 rec.put("status", "posted");
@@ -77,9 +80,12 @@ final class Publish {
                 Store.savePublish(reel, platform);
             }
         } catch (Exception e) {
+            if (e instanceof Net.PubError pe) Connections.problem(platform, pe);
             synchronized (Store.LOCK) {
                 rec.put("status", "error");
-                rec.put("error", String.valueOf(e.getMessage()));
+                rec.put("error", e instanceof Net.PubError pe && pe.auth
+                        ? Connections.name(platform) + " sign-in expired: nothing was posted. Reconnect it, then try again. (" + e.getMessage() + ")"
+                        : String.valueOf(e.getMessage()));
                 Store.savePublish(reel, platform);
             }
         }
@@ -97,7 +103,13 @@ final class Publish {
         }
         if (recs.isEmpty()) return Api.Resp.err(400, "Nothing posted there yet.");
         Map<String, Map<String, Object>> stats;
-        try { stats = stats(platform).fetch(recs); } catch (Net.PubError e) { return Api.Resp.err(400, e.getMessage()); }
+        try {
+            stats = stats(platform).fetch(recs);
+            Connections.ok(platform);
+        } catch (Net.PubError e) {
+            Connections.problem(platform, e);
+            return Api.Resp.err(e.auth ? 409 : 400, e.auth ? Connections.advice(platform) : e.getMessage());
+        }
         synchronized (Store.LOCK) {
             for (var e : stats.entrySet()) {
                 Map<String, Object> reel = Store.REELS.get(e.getKey());

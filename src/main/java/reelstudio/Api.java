@@ -43,6 +43,11 @@ public final class Api {
         if (q.method().equals("POST") && p.size() == 5 && p.get(0).equals("reels") && p.get(2).equals("publish")
                 && Store.PLATFORMS.contains(p.get(3)) && p.get(4).equals("stats"))
             return Publish.refreshStats(p.get(3), List.of(p.get(1)));
+        if (q.is("POST", "connections", "check")) {
+            Map<String, Object> result = Connections.checkAll();
+            return Resp.ok(U.obj("result", result, "connections", connectionsOut()));
+        }
+        String platform = p.size() == 2 && Store.PLATFORMS.contains(p.get(0)) ? p.get(0) : null;
         try {
             if (q.is("POST", "youtube", "test")) return Resp.ok(YouTube.channel());
             if (q.is("POST", "youtube", "disconnect")) {
@@ -54,12 +59,17 @@ public final class Api {
                 synchronized (Store.LOCK) {
                     Map<String, Object> ig = Store.loadConnection("instagram");
                     ig.put("ig_user_id", (q.body().containsKey("ig_user_id") ? U.str(q.body(), "ig_user_id") : U.str(ig, "ig_user_id")).strip());
-                    if (U.truthy(q.body(), "access_token")) ig.put("access_token", U.str(q.body(), "access_token").strip());
+                    if (U.truthy(q.body(), "access_token")) {
+                        String tok = U.str(q.body(), "access_token").strip();
+                        if (!tok.equals(U.str(ig, "access_token"))) ig.put("token_saved", U.stamp());   // for the "expires soon" warning
+                        ig.put("access_token", tok);
+                    }
                     Store.saveConnection("instagram", ig);
                 }
                 return Resp.ok(Instagram.test());
             }
         } catch (Net.PubError e) {
+            if (platform != null) Connections.problem(platform, e);
             return Resp.err(400, e.getMessage());
         }
         return null;
@@ -90,10 +100,14 @@ public final class Api {
         Map<String, Object> ig = Store.loadConnection("instagram"), yt = Store.loadConnection("youtube");
         return U.obj(
                 "instagram", U.obj("connected", U.truthy(ig, "ig_user_id") && U.truthy(ig, "access_token"),
-                        "ig_user_id", U.str(ig, "ig_user_id"), "username", U.str(ig, "username"), "checked", U.str(ig, "checked")),
+                        "ig_user_id", U.str(ig, "ig_user_id"), "username", U.str(ig, "username"), "checked", U.str(ig, "checked"),
+                        "problem", ig.get("problem"), "token_saved", U.str(ig, "token_saved"),
+                        "token_age_days", Connections.tokenAgeDays(ig), "token_lifetime_days", (long) Connections.IG_LIFETIME_DAYS,
+                        "expires_soon", U.truthy(ig, "access_token") && Connections.tokenAgeDays(ig) >= Connections.IG_WARN_DAYS),
                 "youtube", U.obj("has_client", U.truthy(yt, "client_id"), "client_id", U.str(yt, "client_id"),
                         "connected", U.truthy(yt, "refresh_token"), "channel_title", U.str(yt, "channel_title"),
-                        "channel_id", U.str(yt, "channel_id"), "checked", U.str(yt, "checked"), "redirect_uri", Config.redirectUri()));
+                        "channel_id", U.str(yt, "channel_id"), "checked", U.str(yt, "checked"), "redirect_uri", Config.redirectUri(),
+                        "problem", yt.get("problem")));
     }
 
     /** For code already holding Store.LOCK (the Idea Board making a video). */
@@ -144,7 +158,7 @@ public final class Api {
         }
         if (q.is("POST", "instagram", "disconnect")) {
             Map<String, Object> ig = Store.loadConnection("instagram");
-            for (String k : List.of("access_token", "username", "checked")) ig.remove(k);
+            for (String k : List.of("access_token", "username", "checked", "problem", "token_saved")) ig.remove(k);
             Store.saveConnection("instagram", ig);
             return Resp.ok(U.obj("ok", true));
         }

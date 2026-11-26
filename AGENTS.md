@@ -84,6 +84,7 @@ Base URL: `http://127.0.0.1:8765/api`. Request bodies are JSON (`Content-Type: a
 | `POST /ideas/<iid>/to-video` | `{project_id?, prompts?:[...]}` | Make a **script-only** video from the idea (title = idea title, script = its text); the idea's `videos` lists it |
 | `POST /settings` | `{watch_folders?:[...], accept_unknown_source?, ffmpeg_threads?}` | General settings |
 | `POST /instagram/test`, `POST /youtube/test` | | Check the connection: `{username}` / `{channel_title}` |
+| `POST /connections/check` | | Test every connected sign-in now. Returns `{result: {instagram, youtube}, connections}`; each result is `ok`, `expired`, `not connected` or `unreachable: …`. |
 
 Connecting (`/instagram/connect`, `/youtube/client`, `/youtube/connect`) and disconnecting are for the owner, in the dashboards.
 
@@ -97,6 +98,8 @@ publish.instagram = { state, why_not, details: {caption}, status, error, media_i
 publish.youtube   = { state, why_not, kind: "short" | "video", details: {title, description, tags, privacy, category, made_for_kids, synthetic},
                       status, error, video_id, url, posted_at, stats: {views, likes, comments, privacy, upload_status, problem, fetched} }
 ```
+
+**Expired sign-ins:** `connections.<platform>.problem` is `{kind: "expired", message, detail, at}` when a sign-in expired or was removed (found by the checks 20 s after start and every 6 h, `POST /connections/check`, or a failed upload/stats call); otherwise `null`. While it's set, uploads answer **409** "needs reconnecting" and nothing is sent. **Don't try to fix it yourself:** tell the owner to reconnect in the dashboard (the problem clears by itself on the next working call). `connections.instagram` also has `token_age_days` and `expires_soon` (true from 50 days; tokens last about 60): pass that warning on.
 
 **`state`:** `not ready` (not built, or clips changed), `ready`, `not suitable` (see `why_not`), `uploading` (`status` shows the step, for YouTube with a %), `failed` (see `error`), `posted`.
 **YouTube `kind`:** `short` when the built video is vertical and at most 180 s, otherwise `video`. YouTube decides this itself from the file; there is no flag to send.

@@ -99,7 +99,7 @@ final class YouTube {
         Net.Res r = googleToken(f);
         if (r.status() == 400 && new String(r.body(), StandardCharsets.UTF_8).contains("invalid_grant"))
             throw new Net.PubError("Your YouTube sign-in has expired or was removed. Press Connect again. If this happens every "
-                    + "7 days, your Google Cloud app is still in Testing: publish it (README → Connect YouTube).");
+                    + "7 days, your Google Cloud app is still in Testing: publish it (README → Connect YouTube).", true);
         Map<String, Object> tok = Net.jsonOrError(r, "Google sign-in");
         synchronized (Store.LOCK) {
             yt = Store.loadConnection("youtube");
@@ -129,6 +129,7 @@ final class YouTube {
             yt.put("checked", U.stamp());
             Store.saveConnection("youtube", yt);
         }
+        Connections.ok("youtube");
         return U.obj("channel_id", id, "channel_title", title);
     }
 
@@ -142,7 +143,7 @@ final class YouTube {
         }
         synchronized (Store.LOCK) {
             yt = Store.loadConnection("youtube");
-            for (String k : List.of("refresh_token", "access_token", "access_expires", "channel_id", "channel_title", "connected", "checked")) yt.remove(k);
+            for (String k : List.of("refresh_token", "access_token", "access_expires", "channel_id", "channel_title", "connected", "checked", "problem")) yt.remove(k);
             Store.saveConnection("youtube", yt);
         }
     }

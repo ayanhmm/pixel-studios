@@ -11,6 +11,7 @@ They were written against the original Python backend and prove the Java rewrite
 Needs: Python 3.9+ (standard library), ffmpeg/ffprobe, macOS xattr. Never touches user-data/ or real accounts.
 """
 import argparse
+import datetime
 import base64
 import hashlib
 import json
@@ -43,6 +44,7 @@ class Mock:
     log = []
     yt = {}
     tokens = {}
+    flags = {"ig_expired": False, "yt_revoked": False}   # simulate an expired Instagram token / a revoked Google sign-in
 
     @classmethod
     def reset(cls):
@@ -76,6 +78,8 @@ class FakeInstagram(_Base):
         q = urllib.parse.parse_qs(u.query)
         f = q.get("fields", [""])[0]
         Mock.log.append(("ig GET", u.path, f))
+        if Mock.flags["ig_expired"]:
+            return self.send({"error": {"message": "Error validating access token: Session has expired.", "type": "OAuthException", "code": 190, "error_subcode": 463}}, 400)
         if q.get("access_token") != ["IGTOKEN"]:
             return self.send({"error": {"message": "Invalid OAuth access token", "code": 190}}, 400)
         if u.path.endswith("/insights"):
@@ -93,6 +97,8 @@ class FakeInstagram(_Base):
     def do_POST(self):
         b = self.body()
         p = urllib.parse.urlparse(self.path).path
+        if Mock.flags["ig_expired"]:
+            return self.send({"error": {"message": "Error validating access token: Session has expired.", "type": "OAuthException", "code": 190, "error_subcode": 463}}, 400)
         if p.endswith("/media"):
             form = dict(urllib.parse.parse_qsl(b.decode()))
             Mock.log.append(("ig media", form.get("media_type"), form.get("upload_type"), form.get("caption")))
@@ -121,7 +127,7 @@ class FakeGoogle(_Base):
                     return self.send({"error": "invalid_grant"}, 400)
                 return self.send({"access_token": "AT1", "refresh_token": "RT1", "expires_in": 3599})
             if f.get("grant_type") == "refresh_token":
-                if f.get("refresh_token") != "RT1":
+                if f.get("refresh_token") != "RT1" or Mock.flags["yt_revoked"]:
                     return self.send({"error": "invalid_grant"}, 400)
                 return self.send({"access_token": "AT2", "expires_in": 3599})
         if u.path == "/revoke":
@@ -687,6 +693,73 @@ def t_youtube(ctx):
     assert ("revoke", "RT1") in Mock.log and state()["connections"]["youtube"]["connected"] is False
 
 
+def t_expiry(ctx):
+    """Expired or revoked sign-ins are noticed, shown, block uploads with a clear message, and clear on reconnecting."""
+    vr = ctx.get("vertical_reel") or _quick_vertical(ctx)
+    for pl in ("instagram", "youtube"):   # start clean (earlier groups may have posted this video)
+        ok(f"/api/reels/{vr}/publish/{pl}/forget")
+    # ---- Instagram
+    ok("/api/instagram/connect", {"ig_user_id": "999", "access_token": "IGTOKEN"})
+    c = state()["connections"]["instagram"]
+    assert c["problem"] is None and c["token_saved"] and c["token_age_days"] == 0 and c["expires_soon"] is False
+    Mock.flags["ig_expired"] = True
+    r = ok("/api/connections/check")
+    assert r["result"]["instagram"] == "expired", r
+    p = state()["connections"]["instagram"]["problem"]
+    assert p["kind"] == "expired" and "Instagram sign-in" in p["message"] and "190" in p["detail"], p
+    st, d = call("POST", f"/api/reels/{vr}/publish/instagram/upload")
+    assert st == 409 and "needs reconnecting" in d["error"], d
+    st, d = call("POST", "/api/publish/instagram/stats")
+    assert st in (400, 409)
+    Mock.flags["ig_expired"] = False
+    ok("/api/instagram/connect", {"ig_user_id": "999", "access_token": "IGTOKEN"})   # reconnecting clears it
+    assert state()["connections"]["instagram"]["problem"] is None
+    # the token runs out in the middle of an upload: the video says so and the connection is marked
+    ok(f"/api/reels/{vr}/publish/instagram/upload")
+    Mock.flags["ig_expired"] = True
+    x = wait(lambda: reel(vr)["publish"]["instagram"] if reel(vr)["publish"]["instagram"]["state"] in ("failed", "posted") else None, "failed upload", 30)
+    Mock.flags["ig_expired"] = False
+    if x["state"] == "failed":   # (the expiry can only be seen if it happened before the upload finished)
+        assert "sign-in expired" in x["error"] and state()["connections"]["instagram"]["problem"], x
+        assert ok("/api/instagram/test")["username"] == "test_account"   # a working call clears the problem
+        assert state()["connections"]["instagram"]["problem"] is None
+    # an old token warns before it stops working
+    f = ctx["data"] / "instagram.json"
+    data = json.loads(f.read_text())
+    old = (datetime.datetime.now().astimezone() - datetime.timedelta(days=55)).isoformat(timespec="seconds")
+    f.write_text(json.dumps({**data, "token_saved": old}))
+    c = state()["connections"]["instagram"]
+    assert c["expires_soon"] is True and c["token_age_days"] == 55, c
+    ok("/api/instagram/disconnect")
+    c = state()["connections"]["instagram"]
+    assert c["connected"] is False and c["problem"] is None and c["expires_soon"] is False
+    # ---- YouTube
+    d = ok("/api/youtube/client", {"client_id": "123-abc.apps.googleusercontent.com", "client_secret": "SECRET"})
+    q = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(d["auth_url"]).query))
+    Mock.tokens["challenge"] = q["code_challenge"]
+    st, page = call("GET", f"/?state={urllib.parse.quote(q['state'])}&code=GOODCODE")
+    assert b"YouTube connected" in page
+    Mock.flags["yt_revoked"] = True
+    f = ctx["data"] / "youtube.json"
+    f.write_text(json.dumps({**json.loads(f.read_text()), "access_expires": 0}))   # make it ask Google for a new access token
+    r = ok("/api/connections/check")
+    assert r["result"]["youtube"] == "expired", r
+    p = state()["connections"]["youtube"]["problem"]
+    assert p and "YouTube sign-in" in p["message"] and "Testing" in p["message"]
+    st, d = call("POST", f"/api/reels/{vr}/publish/youtube/upload")
+    assert st == 409 and "needs reconnecting" in d["error"]
+    Mock.flags["yt_revoked"] = False
+    d = ok("/api/youtube/connect")   # sign in again
+    q = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(d["auth_url"]).query))
+    Mock.tokens["challenge"] = q["code_challenge"]
+    st, page = call("GET", f"/?state={urllib.parse.quote(q['state'])}&code=GOODCODE")
+    assert b"YouTube connected" in page and state()["connections"]["youtube"]["problem"] is None
+    ok("/api/youtube/disconnect")
+    # nothing connected: the check says so and marks nothing
+    r = ok("/api/connections/check")
+    assert r["result"] == {"instagram": "not connected", "youtube": "not connected"}
+
+
 def t_migration(ctx):
     r = next(r for r in state()["reels"] if r["id"] == "r-aaaaaa")
     x = r["publish"]["instagram"]
@@ -708,7 +781,7 @@ def _quick_vertical(ctx):
 
 # run in this order: migration reads the old data before later groups change it
 GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, "projects": t_projects, "sites": t_sites,
-          "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher, "instagram": t_instagram, "youtube": t_youtube}
+          "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry}
 
 
 # ================================================================ runner

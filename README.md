@@ -235,6 +235,23 @@ Instagram and YouTube uploads, sign-in and stats were tested against stand-in se
 
 The video sites' pages talk to private servers that only answer your logged-in browser. Pasting your cookies into Reel Studio would hand it a full login to your account (anyone who copies that file can use your account), and the sites also check that requests come from their own page and a real browser. Getting around that means defeating their bot protection, which breaks their terms; accounts get banned and lose their free credits, and it breaks whenever the site changes. So Reel Studio only uses the sites the normal way, in your browser, plus Instagram's and YouTube's official APIs.
 
+## When something expires or fails
+
+Problems show as **boxes under the top bar**, on every page. They stay until you close them (✕) or the problem is fixed:
+
+| Box | What it means | What to do |
+|---|---|---|
+| ⛔ **Instagram / YouTube needs reconnecting** | The sign-in expired or was removed (Instagram tokens last about 60 days; a password change or removed access ends them sooner; YouTube sign-ins end after 7 days while your Google Cloud app is in *Testing*). Uploading and stats are paused, so nothing half-posts. | **Reconnect** opens the dashboard's connection box. Paste a new Instagram token, or press *Sign in with Google*. **Check again** re-tests the sign-in. |
+| ⚠ **Your Instagram token is N days old** | It stops working at about 60 days. Shown from day 50. | **Renew token**: make a new one (Connect Instagram, steps 3 and 5) and paste it in. |
+| ⛔ **Reel Studio isn't responding** | The studio stopped, or the Mac was asleep. Changes can't be saved meanwhile. | Start it again with `start.command`; the box goes away by itself. |
+| ⛔ *anything else* (an upload refused, a bad file…) | The action didn't happen; the box says why. Repeats are counted (×2). | Fix what it says and try again. |
+
+The studio checks both sign-ins about 20 seconds after it starts and every 6 hours after, and also every time an upload or a stats fetch fails. So an expired sign-in usually shows up **before** you try to post. The dashboards show it too: the connection badge turns red ("needs reconnecting"), and the left column says "⚠ reconnect needed".
+
+**Video site logins expire too** (Kling, PixVerse…). The studio can't see those, but if a clip has waited **15 minutes or more** for its download, the clip shows how long it has waited. It also suggests signing in on the site again, checking that the browser saves into the studio's downloads folder, or adding the file by hand.
+
+---
+
 ## Problems
 
 | Problem | Fix |

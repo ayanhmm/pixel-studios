@@ -20,9 +20,11 @@ async function call(method, path, body, extraHeaders = {}) {
   const opts = { method, headers: { ...extraHeaders } };
   if (body instanceof Blob) opts.body = body;
   else if (body !== undefined) { opts.body = JSON.stringify(body); opts.headers["Content-Type"] = "application/json"; }
-  const res = await fetch("/api/" + path, opts);
+  let res;
+  try { res = await fetch("/api/" + path, opts); }
+  catch { S.offline = true; renderAlerts(); showError("Reel Studio didn't answer, so that wasn't done. Is it still running?"); throw new Error("offline"); }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) { toast(data.error || `Error ${res.status}`); throw new Error(data.error); }
+  if (!res.ok) { showError(data.error || `Something went wrong (error ${res.status}).`); throw new Error(data.error); }
   await refresh(true);
   return data;
 }
@@ -36,11 +38,17 @@ function toast(msg) {
 const typing = () => ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName) || $("#modal").open;
 async function refresh(force = false) {
   try {
-    const txt = await (await fetch("/api/state")).text();
+    const r = await fetch("/api/state");
+    if (!r.ok) throw new Error("state " + r.status);
+    const txt = await r.text();
+    if (S.offline) { S.offline = false; renderAlerts(); }
     if (!force && txt === lastJSON) return;
     lastJSON = txt; S = JSON.parse(txt);
+    renderAlerts();
     if (!typing() || force) render(); else refresh.pending = true;   // don't wipe what the user is typing
-  } catch { /* server stopped */ }
+  } catch {   // the studio isn't answering (stopped, or the Mac went to sleep)
+    if (!S.offline) { S.offline = true; renderAlerts(); }
+  }
 }
 document.addEventListener("focusout", () => setTimeout(() => {
   if (refresh.pending && !typing()) { refresh.pending = false; render(); }
@@ -103,7 +111,8 @@ function dashMeta(p) {
   const c = S.connections[p] || {};
   const ready = S.reels.filter((r) => ["ready", "failed"].includes(r.publish[p].state)).length;
   const posted = S.reels.filter((r) => r.publish[p].state === "posted").length;
-  return `${c.connected ? "connected" : "not connected"} · ${ready} to post · ${posted} posted`;
+  if (c.problem) return `⚠ reconnect needed · ${ready} to post`;
+  return `${c.connected ? (c.expires_soon ? "⚠ token expires soon" : "connected") : "not connected"} · ${ready} to post · ${posted} posted`;
 }
 
 // A collapsible group in the left column. Open/closed is remembered per group (prefs.sideClosed).
@@ -269,10 +278,27 @@ function renderDash(pl) {
   if (focus) { delete prefs["dash" + pl + "focus"]; savePrefs(); $(`[data-row="${focus}"]`)?.scrollIntoView({ block: "center" }); }
 }
 
+function connBadge(c, okText) {
+  if (c.problem) return `<span class="badge error">needs reconnecting</span>`;
+  if (c.connected && c.expires_soon) return `<span class="badge waiting">expires soon</span>`;
+  return c.connected ? `<span class="badge ready">${okText}</span>` : `<span class="badge">not connected</span>`;
+}
+
+function connProblem(pl, c) {
+  if (c.problem) return `<div class="alert bad" style="margin:10px 0 0">
+      <b>${PLAT[pl].name} sign-in expired.</b> ${esc(c.problem.message)}
+      <div class="muted" style="font-size:11px;margin-top:4px">Noticed ${esc(fmtDate(c.problem.at))}. ${esc(c.problem.detail || "")}</div></div>`;
+  if (pl === "instagram" && c.connected && c.expires_soon) return `<div class="alert warn" style="margin:10px 0 0">
+      <b>Your Instagram token is ${c.token_age_days} days old.</b> Long-lived tokens stop working after about ${c.token_lifetime_days} days.
+      Make a new one now (steps 3 and 5 of "Connect Instagram") and paste it below, so posting doesn't stop.</div>`;
+  return "";
+}
+
 function connectionCard(pl, c) {
   if (pl === "instagram") return `<div class="card" id="conn">
-    <div class="row between"><h3>Connection</h3>${c.connected ? `<span class="badge ready">connected${c.username ? " as @" + esc(c.username) : ""}</span>` : `<span class="badge">not connected</span>`}</div>
-    <details ${c.connected ? "" : "open"}><summary class="muted" style="cursor:pointer;margin-top:6px">${c.connected ? "Change or disconnect" : "Connect your Instagram (Business or Creator account linked to a Facebook Page)"}</summary>
+    <div class="row between"><h3>Connection</h3>${connBadge(c, `connected${c.username ? " as @" + esc(c.username) : ""}`)}</div>
+    ${connProblem("instagram", c)}
+    <details ${c.connected && !c.problem && !c.expires_soon ? "" : "open"}><summary class="muted" style="cursor:pointer;margin-top:6px">${c.connected ? "Change or disconnect" : "Connect your Instagram (Business or Creator account linked to a Facebook Page)"}</summary>
       <div class="muted" style="font-size:12px;margin-top:6px">Make an app at developers.facebook.com, generate a token in the Graph API Explorer with <code>instagram_basic</code>, <code>instagram_content_publish</code>, <code>pages_show_list</code>, <code>pages_read_engagement</code> and <code>instagram_manage_insights</code>, then extend it to 60 days. Full steps: README → "Connect Instagram".</div>
       <label>Instagram user ID (number)</label><input id="ig-id" value="${esc(c.ig_user_id)}">
       <label>Access token ${c.connected ? "(saved; leave empty to keep it)" : ""}</label><input id="ig-token" type="password" autocomplete="off" placeholder="${c.connected ? "••••••••" : "paste token"}">
@@ -280,8 +306,9 @@ function connectionCard(pl, c) {
         ${c.connected ? `<button class="ghost" id="ig-test">Test again</button><button class="danger" id="ig-off">Disconnect</button>` : ""}</div>
     </details></div>`;
   return `<div class="card" id="conn">
-    <div class="row between"><h3>Connection</h3>${c.connected ? `<span class="badge ready">connected to “${esc(c.channel_title)}”</span>` : `<span class="badge">not connected</span>`}</div>
-    <details ${c.connected ? "" : "open"}><summary class="muted" style="cursor:pointer;margin-top:6px">${c.connected ? "Change or disconnect" : "Connect your YouTube channel"}</summary>
+    <div class="row between"><h3>Connection</h3>${connBadge(c, `connected to “${esc(c.channel_title)}”`)}</div>
+    ${connProblem("youtube", c)}
+    <details ${c.connected && !c.problem ? "" : "open"}><summary class="muted" style="cursor:pointer;margin-top:6px">${c.connected ? "Change or disconnect" : "Connect your YouTube channel"}</summary>
       <ol class="muted" style="font-size:12px;margin:8px 0 0 18px;padding:0">
         <li>At console.cloud.google.com make a project and turn on <b>YouTube Data API v3</b>.</li>
         <li><b>OAuth consent screen</b>: External, add yourself as a test user, then <b>Publish app</b> (in Testing, sign-ins expire every 7 days).</li>
@@ -357,6 +384,7 @@ function dashRow(pl, r) {
       ${x.why_not ? `<div class="muted" style="font-size:12px;margin-top:4px">${esc(x.why_not)}</div>` : ""}
       ${x.state === "not ready" ? `<div class="muted" style="font-size:12px;margin-top:4px">${r.phase === "script" ? "Still a script." : r.final_stale ? "Clips changed since the last build." : `${ready} of ${r.clips.length} clips ready; not built yet.`}</div>` : ""}
       ${x.error && x.state !== "posted" ? `<div class="err">${esc(x.error)}</div>` : ""}
+      ${S.connections[pl]?.problem && ["ready", "failed"].includes(x.state) ? `<div class="err">${PLAT[pl].name} needs reconnecting before this can be uploaded. <a href="#" class="d-reconnect">Reconnect</a></div>` : ""}
       ${statsLine(pl, x)}
       ${canEdit ? `<details class="d-box" ${openDetails.has(key) ? "open" : ""}><summary style="cursor:pointer;font-size:12px;margin-top:8px">Edit ${pl === "instagram" ? "caption" : "title, description and settings"}</summary>
         ${detailsEditor(pl, r)}<button class="ghost small d-reset" style="margin-top:8px">Reset to the project's template</button></details>` : ""}
@@ -374,6 +402,7 @@ function dashRow(pl, r) {
 function wireDashRow(pl, r, row) {
   const base = `reels/${r.id}/publish/${pl}`;
   $(".d-open", row).onclick = () => go(r.project_id, r.id);
+  $(".d-reconnect", row)?.addEventListener("click", (e) => { e.preventDefault(); reconnect(pl); });
   $(".d-build", row)?.addEventListener("click", () => call("POST", `reels/${r.id}/build`).then(() => toast("Built")).catch(() => {}));
   $(".d-stats", row)?.addEventListener("click", () => call("POST", `${base}/stats`).then(() => toast("Stats updated")).catch(() => {}));
   $(".d-forget", row)?.addEventListener("click", () => confirm(`Only do this if the post is gone from ${PLAT[pl].name}. Forget it here so it can be posted again?`) && call("POST", `${base}/forget`));
@@ -388,6 +417,78 @@ function wireDashRow(pl, r, row) {
     await call("POST", `${base}/upload`).then(() => toast("Uploading…")).catch(() => {});
   });
 }
+
+// ------------------------------------------------------------ Alerts: error boxes that stay until closed
+// Expired sign-ins, the studio not answering, and anything that failed. Shown under the top bar on every page.
+const errorsList = [];   // [{id, msg, n, at}]
+let errorSeq = 0;
+const LONG_WAIT_MIN = 15;   // a clip waiting this long: the site may have signed the user out
+const waitedMinutes = (c) => c.waiting_since ? Math.floor((Date.now() / 1000 - c.waiting_since) / 60) : 0;
+
+function showError(msg) {
+  const same = errorsList.find((e) => e.msg === msg);
+  if (same) { same.n++; same.at = Date.now(); }
+  else errorsList.unshift({ id: ++errorSeq, msg, n: 1, at: Date.now() });
+  errorsList.length = Math.min(errorsList.length, 4);   // the 4 most recent
+  renderAlerts();
+}
+
+function hiddenAlerts() { try { return JSON.parse(sessionStorage.getItem("reelstudio-hidden-alerts") || "[]"); } catch { return []; } }
+
+function reconnect(pl) {
+  go("dash-" + pl);
+  setTimeout(() => {
+    $("#conn details")?.setAttribute("open", "");
+    $("#conn")?.scrollIntoView({ block: "center" });
+    (pl === "instagram" ? $("#ig-token") : $("#yt-signin"))?.focus();
+  }, 150);
+}
+
+async function checkConnections() {
+  toast("Checking your sign-ins…");
+  const r = await call("POST", "connections/check").catch(() => null);
+  if (!r) return;
+  const words = Object.entries(r.result).filter(([, v]) => v !== "not connected").map(([k, v]) => `${PLAT[k].name}: ${v}`);
+  toast(words.length ? words.join(" · ") : "Nothing is connected yet.");
+}
+
+function renderAlerts() {
+  const box = $("#alerts");
+  if (!box) return;
+  const hidden = hiddenAlerts();
+  const items = [];
+  if (S.offline) items.push({ cls: "bad", key: "offline", sticky: true,
+    html: `<b>Reel Studio isn't responding.</b> It may have stopped, or your Mac was asleep. Start it again with <code>start.command</code> (or <code>./run.sh</code>); this page reconnects by itself. Changes made meanwhile aren't saved.` });
+  for (const pl of PLATFORMS()) {
+    const c = (S.connections || {})[pl] || {};
+    if (c.problem) items.push({ cls: "bad", key: `${pl}:${c.problem.at}`, pl,
+      html: `<b>${PLAT[pl].name} needs reconnecting.</b> ${esc(c.problem.message)}`, actions: [["Reconnect", "reconnect"], ["Check again", "check"]] });
+    else if (pl === "instagram" && c.connected && c.expires_soon) items.push({ cls: "warn", key: `ig-soon:${c.token_saved}`, pl,
+      html: `<b>Your Instagram token is ${c.token_age_days} days old</b> and stops working after about ${c.token_lifetime_days} days. Renew it now so posting doesn't stop.`,
+      actions: [["Renew token", "reconnect"]] });
+  }
+  errorsList.forEach((e) => items.push({ cls: "bad", key: "err" + e.id, err: e.id,
+    html: `${esc(e.msg)}${e.n > 1 ? ` <span class="muted">(×${e.n})</span>` : ""} <span class="muted" style="font-size:11px">${new Date(e.at).toLocaleTimeString()}</span>` }));
+  const shown = items.filter((i) => !hidden.includes(i.key));
+  box.innerHTML = shown.map((i, n) => `<div class="alert ${i.cls}" role="alert" data-alert="${n}">
+      <span class="alert-icon">${i.cls === "warn" ? "⚠" : "⛔"}</span><div class="grow">${i.html}</div>
+      ${(i.actions || []).map(([label, act]) => `<button class="small ${act === "reconnect" ? "" : "ghost"}" data-act="${act}">${label}</button>`).join("")}
+      ${i.sticky ? "" : `<button class="ghost small alert-x" title="${i.err ? "Close" : "Hide until next time"}">✕</button>`}</div>`).join("");
+  $$("[data-alert]", box).forEach((el) => {
+    const i = shown[Number(el.dataset.alert)];
+    $$("[data-act]", el).forEach((b) => b.onclick = () => b.dataset.act === "reconnect" ? reconnect(i.pl) : checkConnections());
+    $(".alert-x", el)?.addEventListener("click", () => {
+      if (i.err) { const at = errorsList.findIndex((e) => e.id === i.err); if (at >= 0) errorsList.splice(at, 1); }
+      else sessionStorage.setItem("reelstudio-hidden-alerts", JSON.stringify([...hidden, i.key]));
+      renderAlerts();
+    });
+  });
+}
+
+// keep "waiting for N min" current on an open video
+setInterval(() => {
+  if (view.reelId && !typing() && S.reels.some((r) => r.id === view.reelId && r.clips.some((c) => c.status === "waiting"))) render();
+}, 60000);
 
 // ------------------------------------------------------------ Rich text (fonts) for Idea Board notes
 // Notes are kept as a small, filtered piece of HTML (html) plus a plain copy (text) for search, scripts and agents.
@@ -867,7 +968,7 @@ function sourceLine(c) {
 function clipHTML(c, i, n, site, scriptOnly, fmt) {
   const ar = fmt === "landscape" ? "aspect-ratio:16/9;width:220px" : "";
   const video = c.file ? `<video src="/${esc(c.file)}?d=${esc(c.duration)}" controls muted playsinline preload="metadata" style="${ar}"></video>`
-    : `<div class="placeholder" style="${ar}">${c.status === "waiting" ? "Waiting for a new video in your downloads…" : c.status === "processing" ? "Cropping…" : "No video yet"}</div>`;
+    : `<div class="placeholder" style="${ar}">${c.status === "waiting" ? `Waiting for a new video in your downloads…${waitedMinutes(c) >= 1 ? ` (${waitedMinutes(c)} min)` : ""}` : c.status === "processing" ? "Cropping…" : "No video yet"}</div>`;
   return `
     <div class="clip" data-clip="${esc(c.id)}" style="${fmt === "landscape" ? "grid-template-columns:1fr 220px" : ""}">
       <div>
@@ -886,6 +987,10 @@ function clipHTML(c, i, n, site, scriptOnly, fmt) {
         </div>
         ${c.original ? sourceLine(c) + `<div class="muted" style="font-size:12px">Original: ${esc(c.original)}</div>` : ""}
         ${c.error ? `<div class="err">${esc(c.error)}</div>` : ""}
+        ${c.status === "waiting" && waitedMinutes(c) >= LONG_WAIT_MIN ? `<div class="alert warn" style="margin-top:8px;font-size:12px">
+          <b>Still waiting after ${waitedMinutes(c)} minutes.</b> If ${esc(site?.name || "the site")} asked you to sign in again (logins expire),
+          sign in there, generate and download the video. Make sure your browser saves into the studio's downloads folder (Settings),
+          or use <b>or add a file…</b>. <b>Stop waiting</b> cancels.</div>` : ""}
       </div>
       <div>${video}</div>
     </div>`;

@@ -9,6 +9,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.StringJoiner;
 
@@ -19,8 +20,15 @@ final class Net {
     /** A publishing problem with a message meant for the user. */
     static final class PubError extends Exception {
         private static final long serialVersionUID = 1L;
+        /** True when the sign-in itself is the problem (expired, revoked, password changed): the user must reconnect. */
+        final boolean auth;
 
-        PubError(String m) { super(m); }
+        PubError(String m) { this(m, false); }
+
+        PubError(String m, boolean auth) {
+            super(m);
+            this.auth = auth;
+        }
     }
 
     record Res(int status, Map<String, String> headers, byte[] body) {
@@ -72,6 +80,9 @@ final class Net {
         if (r.status() >= 200 && r.status() < 300) return obj;
         Object err = obj.get("error");
         String msg;
+        // The sign-in is the problem: HTTP 401, Meta's code 190 (bad/expired token) or 102 (session), Google's invalid_grant.
+        boolean auth = r.status() == 401 || "invalid_grant".equals(String.valueOf(err))
+                || (err instanceof Map<?, ?> em && (List.of("190", "102").contains(String.valueOf(em.get("code")))));
         if (err instanceof Map<?, ?>) {
             Map<String, Object> e = U.map(err);
             msg = U.truthy(e, "message") ? U.str(e, "message") : Json.write(e);
@@ -84,6 +95,6 @@ final class Net {
         } else {
             msg = text.length() > 300 ? text.substring(0, 300) : text;
         }
-        throw new PubError(who + " " + r.status() + ": " + msg);
+        throw new PubError(who + " " + r.status() + ": " + msg, auth);
     }
 }

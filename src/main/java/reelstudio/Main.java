@@ -56,6 +56,7 @@ public final class Main {
                     if (U.str(clip, "status").equals("processing") && U.truthy(clip, "original")) Media.reprocess(reel, clip);   // interrupted last time: redo
         }
         Publish.markInterrupted();
+        Connections.startHealthChecks();
         Watcher.start();
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", Config.PORT), 0);
         server.createContext("/", Main::handle);
