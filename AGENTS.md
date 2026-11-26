@@ -208,7 +208,7 @@ ideas/<idea-id>.json   (the Idea Board)   images/ideas/<idea>-<random>.jpg|png
 sites/<site-id>.json   (the owner's own sites)
 reels/<title>--<id>/reel.json, script.md, clips/<clip-id>.json, cropped/<clip-id>.mp4, final.mp4,
                     publish/<platform>/<account-id>.json   (one record per account the video goes to)
-downloads/ (inbox: the browser saves here)   downloads/<site-id>/<title>--<id>/<clip-id>--<original name>
+downloads/ (inbox: the browser saves here)   downloads/<site-id>/<title>--<id>/<video title> - clip <n>.<ext>   (the clip's source_name keeps the site's file name)
 versions/<path>/<time>.json   (last 20 earlier versions of each file)
 ```
 

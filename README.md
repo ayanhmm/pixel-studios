@@ -100,7 +100,7 @@ user-data/
       publish/youtube/<channel>.json     per YouTube channel: its title, description, tags, visibility, upload state, link and stats
   downloads/                       inbox: set your browser to download here (see below)
   downloads/<site>/<title>--<id>/  the original downloads, by site, then by video
-      <clip>--<original name>.mp4
+      <video title> - clip <n>.mp4   (renamed when picked up; the site's own file name is kept in the clip's record)
   versions/<file path>/<time>.json the last 20 earlier versions of every file above (not the connection files)
 ```
 

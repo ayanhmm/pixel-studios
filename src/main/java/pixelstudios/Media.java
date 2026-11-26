@@ -80,18 +80,23 @@ final class Media {
     }
 
     // ------------------------------------------------------------ clips
-    /** Store a video as this clip's original (user-data/downloads/&lt;site&gt;/&lt;reel&gt;/) and crop it. Call under the lock. */
+    /**
+     * Store a video as this clip's original and crop it. Call under the lock. It's filed under a readable name:
+     * user-data/downloads/&lt;site&gt;/&lt;reel folder&gt;/&lt;video title&gt; - clip &lt;n&gt;.&lt;ext&gt; (the site's own file name is kept in source_name).
+     */
     static void attachFile(Map<String, Object> reel, Map<String, Object> clip, Path src, boolean move) throws IOException {
         Path destDir = Store.downloadsDir(reel);
         Files.createDirectories(destDir);
         String base = U.truthy(clip, "source_name") ? U.str(clip, "source_name") : src.getFileName().toString();
         String name = base.replaceAll("[^\\p{L}\\p{N}_.\\- ]+", "_");
         if (name.length() > 80) name = name.substring(0, 80);
-        Path dest = destDir.resolve(U.str(clip, "id") + "--" + name);
-        if (U.truthy(clip, "original")) {
+        if (U.truthy(clip, "original")) {   // a new video for this clip replaces its old one
             Path old = Config.UD.resolve(U.str(clip, "original"));
-            if (Files.exists(old) && !old.toAbsolutePath().normalize().equals(dest.toAbsolutePath().normalize())) Files.delete(old);
+            if (Files.exists(old) && !old.toAbsolutePath().normalize().equals(src.toAbsolutePath().normalize())) Files.delete(old);
         }
+        Path dest = destDir.resolve(readableName(reel, clip, name));
+        for (int n = 2; Files.exists(dest); n++)   // another clip already has this name (clips were reordered): add a number
+            dest = destDir.resolve(readableName(reel, clip, name).replaceFirst("(\\.[^.]*)?$", " (" + n + ")$1"));
         if (move) Files.move(src, dest, StandardCopyOption.REPLACE_EXISTING);
         else Files.copy(src, dest, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
         clip.put("original", Store.udRel(dest));
@@ -102,6 +107,18 @@ final class Media {
         Store.saveClip(reel, clip);
         String rid = U.str(reel, "id"), cid = U.str(clip, "id");
         U.daemon(() -> processWorker(rid, cid));
+    }
+
+    /** "Snow leopard at dawn - clip 2.mp4": the video's title (made safe for a file name) and the clip's place in it. */
+    static String readableName(Map<String, Object> reel, Map<String, Object> clip, String sourceName) {
+        String title = U.str(reel, "title").replaceAll("[/\\\\:*?\"<>|\\p{Cntrl}]+", " ").replaceAll("\\s+", " ").strip();
+        if (title.startsWith(".")) title = title.substring(1).strip();
+        if (title.length() > 60) title = title.substring(0, 60).strip();
+        if (title.isEmpty()) title = "Video";
+        int pos = U.maps(reel.get("clips")).indexOf(clip) + 1;
+        String ext = sourceName.contains(".") ? sourceName.substring(sourceName.lastIndexOf('.')).toLowerCase(java.util.Locale.ROOT) : ".mp4";
+        if (!ext.matches("\\.[a-z0-9]{1,5}")) ext = ".mp4";
+        return title + " - clip " + (pos > 0 ? pos : 1) + ext;
     }
 
     static void reprocess(Map<String, Object> reel, Map<String, Object> clip) {

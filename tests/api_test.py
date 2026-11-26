@@ -575,7 +575,8 @@ def t_watcher(ctx):
     drop("c_kling.mp4", v["tall"], "blob:https://app.klingai.com/abc")
     wait(lambda: all(reel(r["id"])["clips"][0]["status"] == "ready" for r in (k, p)), "kling and pixverse pick-up")
     kc, pc = reel(k["id"])["clips"][0], reel(p["id"])["clips"][0]
-    assert kc["source_site"] == "kling" and kc["original"] == f"downloads/kling/{k['folder']}/{kc['id']}--c_kling.mp4", kc
+    assert kc["source_site"] == "kling" and kc["original"] == f"downloads/kling/{k['folder']}/K reel - clip 1.mp4", kc
+    assert kc["source_name"] == "c_kling.mp4"
     assert pc["source_site"] == "pixverse" and pc["source_page"] == "https://app.pixverse.ai/create" and pc["source_manual"] is False
     assert (inbox / "b_canva.mp4").exists(), "a download from an unused site must be left alone"
     assert reel(a["id"])["clips"][0]["status"] == "waiting"
