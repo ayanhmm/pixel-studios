@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- "Idea Board": a light bulb. Built into the website, not user data. -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f2b93b"/><stop offset="1" stop-color="#e5793a"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="32" fill="url(#g)"/>
+  <path d="M32 13a14 14 0 0 0-8 25.5c1.4 1 2 2.3 2 3.8V44h12v-1.7c0-1.5.6-2.8 2-3.8A14 14 0 0 0 32 13z" fill="#fff"/>
+  <rect x="26" y="46" width="12" height="3.2" rx="1.6" fill="#fff"/>
+  <rect x="28" y="50.5" width="8" height="3" rx="1.5" fill="#fff"/>
+  <path d="M28 30l4 4 4-4" fill="none" stroke="#e5793a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

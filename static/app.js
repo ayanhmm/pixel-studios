@@ -170,12 +170,12 @@ function foldCards() {
   const kind = foldKind();
   const store = prefs.folded || {};
   $$("#main .card").forEach((card) => {
-    if (card.closest(".home-grid")) return;
+    if (card.closest(".home-grid") || card.classList.contains("fold")) return;
     const head = card.firstElementChild;
     // a project's own card folds too (its name and buttons stay in view); other page-heading cards don't
     const h3 = head?.matches("h3") ? head : head?.matches(".row") ? $("h3", head) || (kind === "project" ? $("h2", head) : null) : null;
     if (!h3 || card.children.length < 2) return;
-    const key = kind + ":" + h3.textContent.replace(/\s+/g, " ").trim().slice(0, 60);
+    const key = card.dataset.idea ? "idea:" + card.dataset.idea : kind + ":" + h3.textContent.replace(/\s+/g, " ").trim().slice(0, 60);
     const closed = key in store ? store[key] : FOLD_CLOSED_BY_DEFAULT.has(kind);
     card.classList.add("fold");
     card.classList.toggle("folded", closed);
@@ -243,9 +243,10 @@ function renderSidebar() {
   $("#sidebar").innerHTML = `
     ${navItem("home", "Home", "start here", "var(--accent)", pg === "home",
       `<img class="avatar" src="/logo.svg" alt="" style="width:26px;height:26px">`)}
-    ${navItem("all", "All generations", `${S.reels.length} videos · ${posted} posted`, "var(--accent)", pg === "all")}
+    ${navItem("all", "All generations", `${S.reels.length} videos · ${posted} posted`, "var(--accent)", pg === "all",
+      `<img class="avatar" src="/icons/all-generations.svg" alt="" style="width:26px;height:26px">`)}
     ${navItem("ideas", "Idea Board", `${(S.ideas || []).length} ideas${(S.ideas || []).some((i) => i.pinned) ? ` · ${(S.ideas || []).filter((i) => i.pinned).length} pinned` : ""}`, "var(--warn)", pg === "ideas",
-      `<span class="avatar letter" style="width:26px;height:26px;background:#6b5a1c;font-size:14px">💡</span>`)}
+      `<img class="avatar" src="/icons/idea-board.svg" alt="" style="width:26px;height:26px">`)}
     ${sideGroup("projects", "Projects", S.projects.length,
       S.projects.map((p) => navItem(p.id, p.name, `${siteName(p)} · ${reelsOf(p.id).length} videos`, p.color || "#888", p.id === pg, avatar(p))).join("")
         + `<button class="ghost small" id="new-project" style="margin:6px 10px">+ New project</button>`,
@@ -883,6 +884,9 @@ function renderIdeas() {
     <div class="card">
       <div class="row between"><h2>💡 Idea Board</h2><span class="muted">${ideas.length} idea${ideas.length === 1 ? "" : "s"}</span></div>
       <div class="muted">Keep anything for later: a title, notes, links and pictures. Pin the important ones, and turn one into a video when you're ready.</div>
+    </div>
+    <div class="card">
+      <h3>✏️ New idea</h3>
       <div class="new-idea" id="new-idea">
         <input id="ni-title" placeholder="Title (optional)" value="${esc(ideaDraft.title)}">
         ${richEditor("ni-text", ideaDraft.html || plainToHtml(ideaDraft.text), "Write the idea… (you can paste or drop pictures here too)")}
@@ -938,6 +942,8 @@ function renderIdeas() {
     toast("Idea saved");
     renderIdeas();
   };
+
+  foldCards();
 
   // ---- the list
   $("#idea-search").oninput = (e) => { prefs.ideaQuery = e.target.value; savePrefs(); clearTimeout(renderIdeas.t); renderIdeas.t = setTimeout(() => { renderIdeas(); $("#idea-search").focus(); const v = $("#idea-search").value; $("#idea-search").setSelectionRange(v.length, v.length); }, 250); };

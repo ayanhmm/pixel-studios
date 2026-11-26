@@ -140,7 +140,7 @@ curl -s -X POST $B/reels/<rid>/publish/instagram/<ig-account-id>/upload
 ```
 settings.json; accounts/<platform>/<account-id>.json, youtube-client.json (private: never read them)
 projects/<project-id>.json
-images/projects/<project>-<random>.jpg|png   (project pictures)
+images/projects/<project>-<random>.jpg|png   (project pictures: the only pictures the owner sets; the app's own logo and icons live in static/)
 ideas/<idea-id>.json   (the Idea Board)   images/ideas/<idea>-<random>.jpg|png
 sites/<site-id>.json   (the owner's own sites)
 reels/<title>--<id>/reel.json, script.md, clips/<clip-id>.json, cropped/<clip-id>.mp4, final.mp4,

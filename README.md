@@ -48,7 +48,7 @@ Click a group's header (**Projects**, **Catalog**, **Dashboards**, **Instruction
 
 **☰** (top left, or `⌘\`) hides the whole left column to give the page more room, and brings it back. On a wide window the studio remembers your choice; on a narrow one the column floats over the page and closes by itself once you pick a page.
 
-**Cards fold like dropdowns.** On most pages each box (a site in the catalog, **New video**, **Videos in this project**, a video's **Clips** and **Final video**, and so on) has a ▸ in its heading: click the heading to fold the box away or open it again. The studio remembers this per kind of page. Catalog sites start folded, so the list stays short; open one to read about it.
+**Cards fold like dropdowns.** On most pages each box (a site in the catalog, **New video**, **Videos in this project**, a video's **Clips** and **Final video**, the Idea Board's **New idea** box and each idea, and so on) has a ▸ in its heading: click the heading to fold the box away or open it again. The studio remembers this per kind of page. Catalog sites start folded, so the list stays short; open one to read about it.
 
 **⚙ Settings ▾** (top right) is a small menu:
 - **Storage…**: your data folder, the downloads inbox, extra folders to watch.
@@ -115,7 +115,7 @@ The 17 built-in sites: Kling, Seedance (Dreamina), PixVerse, Hailuo (MiniMax), G
 
 Three examples come built in: Cinematic Nature (Kling), Anime Shorts (Seedance) and Funny Animals (PixVerse). A project holds:
 
-- **Picture.** **Edit project → Choose a picture…** (or click the project's circle on its page). JPEG, PNG, HEIC from an iPhone, WebP or GIF; it's resized to 320 px and kept in `user-data/images/projects/`. It replaces the coloured dot in the left column. Without one, the project shows its first letter in its colour.
+- **Picture.** **Edit project → Choose a picture…** (or click the project's circle on its page). JPEG, PNG, HEIC from an iPhone, WebP or GIF; it's resized to 320 px and kept in `user-data/images/projects/`. It replaces the coloured dot in the left column. Without one, the project shows its first letter in its colour. Only project pictures are yours to set: the studio's own logo and the pictures for Home, All generations and the Idea Board are part of the app (in `static/`), not your data.
 - **Video site.** Where its clips are made.
 - **Shape.** **Vertical 9:16** goes to Instagram Reels, and to YouTube as a Short (if 3 minutes or less) or a normal video (if longer). **Landscape 16:9** goes to YouTube as a normal video. Changing the shape re-crops every clip in the project.
 - **Style words before and after every prompt.** Keep these the same and every video in the project shares a look. You only type the idea, like "a fox crossing a frozen river".
