@@ -1,0 +1,115 @@
+package reelstudio;
+
+import java.io.FileNotFoundException;
+import java.net.http.HttpRequest;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.function.Consumer;
+
+/** Instagram Reels through the official Graph API (Instagram API with Facebook Login), resumable upload. */
+final class Instagram {
+    private Instagram() {}
+
+    static final String METRICS = "views,reach,likes,comments,shares,saved,total_interactions,ig_reels_avg_watch_time";
+
+    record Conn(String userId, String token, String base) {}
+
+    static Conn settings() throws Net.PubError {
+        Map<String, Object> ig = Store.loadConnection("instagram");
+        if (!U.truthy(ig, "ig_user_id") || !U.truthy(ig, "access_token"))
+            throw new Net.PubError("Instagram is not connected. Open Dashboards → Instagram and connect it.");
+        if (Config.get("graphApi").isEmpty() || Config.get("graphVersion").isEmpty())
+            throw new Net.PubError("graphApi and graphVersion must be set in settings.txt.");
+        return new Conn(U.str(ig, "ig_user_id"), U.str(ig, "access_token"),
+                Config.get("graphApi").replaceAll("/+$", "") + "/" + Config.get("graphVersion"));
+    }
+
+    private static Map<String, Object> get(String url, Map<String, String> params) throws Net.PubError {
+        return Net.jsonOrError(Net.request("GET", url + (url.contains("?") ? "&" : "?") + Net.form(params), null, null, 60), "Instagram API");
+    }
+
+    private static Map<String, Object> post(String url, Map<String, String> params) throws Net.PubError {
+        return Net.jsonOrError(Net.request("POST", url, Map.of("Content-Type", "application/x-www-form-urlencoded"),
+                Net.bytes(Net.form(params).getBytes(java.nio.charset.StandardCharsets.UTF_8)), 60), "Instagram API");
+    }
+
+    private static Map<String, String> p(String... kv) {
+        Map<String, String> m = new LinkedHashMap<>();
+        for (int i = 0; i + 1 < kv.length; i += 2) m.put(kv[i], kv[i + 1]);
+        return m;
+    }
+
+    static Map<String, Object> test() throws Net.PubError {
+        Conn c = settings();
+        Map<String, Object> me = get(c.base() + "/" + c.userId(), p("fields", "username", "access_token", c.token()));
+        synchronized (Store.LOCK) {
+            Map<String, Object> ig = Store.loadConnection("instagram");
+            ig.put("username", U.str(me, "username"));
+            ig.put("checked", U.stamp());
+            Store.saveConnection("instagram", ig);
+        }
+        return me;
+    }
+
+    /** Publish the video's final.mp4 as a Reel with the resumable upload flow (no public URL needed). */
+    static Map<String, Object> upload(Map<String, Object> reel, Map<String, Object> details, Consumer<String> status) throws Net.PubError {
+        Conn c = settings();
+        Path path = Config.UD.resolve(U.str(reel, "final"));
+        status.accept("creating container");
+        Map<String, Object> created = post(c.base() + "/" + c.userId() + "/media", p("media_type", "REELS", "upload_type", "resumable",
+                "caption", U.str(details, "caption"), "access_token", c.token()));
+        String cid = U.str(created, "id");
+        String uploadUrl = U.truthy(created, "uri") ? U.str(created, "uri")
+                : Config.get("graphUpload").replaceAll("/+$", "") + "/" + Config.get("graphVersion") + "/" + cid;
+        status.accept("uploading video");
+        long size = path.toFile().length();
+        HttpRequest.BodyPublisher file;
+        try { file = HttpRequest.BodyPublishers.ofFile(path); } catch (FileNotFoundException e) { throw new Net.PubError("The video file is missing. Build it again."); }
+        Net.jsonOrError(Net.request("POST", uploadUrl, Map.of("Authorization", "OAuth " + c.token(), "offset", "0",
+                "file_size", String.valueOf(size)), file, 900), "Instagram API");
+        status.accept("instagram is processing");
+        // Meta asks for at most one status check a minute, for no more than 5 minutes; short reels are usually
+        // ready within seconds, so check after 10 s, then every 30 s, up to about 5 minutes.
+        U.sleep(10);
+        boolean done = false;
+        for (int i = 0; i < 10 && !done; i++) {
+            Map<String, Object> st = get(c.base() + "/" + cid, p("fields", "status_code,status", "access_token", c.token()));
+            String code = U.str(st, "status_code");
+            if (code.equals("FINISHED") || code.equals("PUBLISHED")) done = true;
+            else if (code.equals("ERROR") || code.equals("EXPIRED"))
+                throw new Net.PubError("Instagram rejected the video: " + (U.truthy(st, "status") ? U.str(st, "status") : code));
+            else U.sleep(30);
+        }
+        if (!done) throw new Net.PubError("Instagram is still processing the video after 5 minutes. Nothing was posted; try again later.");
+        status.accept("publishing");
+        String mediaId = U.str(post(c.base() + "/" + c.userId() + "/media_publish", p("creation_id", cid, "access_token", c.token())), "id");
+        String link = "";
+        try { link = U.str(get(c.base() + "/" + mediaId, p("fields", "permalink", "access_token", c.token())), "permalink"); }
+        catch (Net.PubError ignored) { /* the post is up; the link is a nicety */ }
+        return U.obj("media_id", mediaId, "permalink", link);
+    }
+
+    /** Numbers for posted reels. Likes/comments need only the posting permissions; views, reach, shares and saves need
+     *  'instagram_manage_insights' on the token as well. recs: reel id -> record; returns reel id -> stats. */
+    static Map<String, Map<String, Object>> stats(Map<String, Map<String, Object>> recs) throws Net.PubError {
+        Conn c = settings();
+        Map<String, Map<String, Object>> out = new LinkedHashMap<>();
+        for (var e : recs.entrySet()) {
+            String media = U.str(e.getValue(), "media_id");
+            Map<String, Object> basic = get(c.base() + "/" + media, p("fields", "like_count,comments_count,permalink", "access_token", c.token()));
+            Map<String, Object> st = U.obj("likes", basic.get("like_count"), "comments", basic.get("comments_count"), "fetched", U.stamp());
+            try {
+                Map<String, Object> ins = get(c.base() + "/" + media + "/insights", p("metric", METRICS, "access_token", c.token()));
+                for (Map<String, Object> m : U.maps(ins.get("data"))) {
+                    var vals = U.maps(m.get("values"));
+                    st.put(U.str(m, "name"), !vals.isEmpty() ? vals.get(0).get("value") : U.map(m.get("total_value")).get("value"));
+                }
+            } catch (Net.PubError ex) {
+                st.put("insights_error", ex.getMessage());
+            }
+            out.put(e.getKey(), st);
+        }
+        return out;
+    }
+}

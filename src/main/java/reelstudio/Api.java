@@ -27,7 +27,37 @@ public final class Api {
         Resp r;
         synchronized (Store.LOCK) { r = locked(q); }
         if (r != null) return r;
+        r = network(q);
+        if (r != null) return r;
         return Resp.err(404, "No route " + q.method() + " /api/" + String.join("/", q.parts()));
+    }
+
+    /** Calls that go over the network: outside the lock, so the page stays responsive. */
+    private static Resp network(Req q) {
+        List<String> p = q.parts();
+        if (q.method().equals("POST") && p.size() == 3 && p.get(0).equals("publish") && Store.PLATFORMS.contains(p.get(1)) && p.get(2).equals("stats")) {
+            List<String> ids = null;
+            if (q.body().get("reel_ids") instanceof List<?> l) { ids = new ArrayList<>(); for (Object o : l) ids.add(String.valueOf(o)); }
+            return Publish.refreshStats(p.get(1), ids);
+        }
+        if (q.method().equals("POST") && p.size() == 5 && p.get(0).equals("reels") && p.get(2).equals("publish")
+                && Store.PLATFORMS.contains(p.get(3)) && p.get(4).equals("stats"))
+            return Publish.refreshStats(p.get(3), List.of(p.get(1)));
+        try {
+            if (q.is("POST", "instagram", "test")) return Resp.ok(Instagram.test());
+            if (q.is("POST", "instagram", "connect")) {
+                synchronized (Store.LOCK) {
+                    Map<String, Object> ig = Store.loadConnection("instagram");
+                    ig.put("ig_user_id", (q.body().containsKey("ig_user_id") ? U.str(q.body(), "ig_user_id") : U.str(ig, "ig_user_id")).strip());
+                    if (U.truthy(q.body(), "access_token")) ig.put("access_token", U.str(q.body(), "access_token").strip());
+                    Store.saveConnection("instagram", ig);
+                }
+                return Resp.ok(Instagram.test());
+            }
+        } catch (Net.PubError e) {
+            return Resp.err(400, e.getMessage());
+        }
+        return null;
     }
 
     // ------------------------------------------------------------ state
@@ -89,6 +119,12 @@ public final class Api {
             if (body.containsKey("accept_unknown_source")) s.put("accept_unknown_source", U.truthy(body.get("accept_unknown_source")));
             Store.writeJson(Store.settingsPath(), s);
             return Resp.ok(U.map(publicState().get("config")));
+        }
+        if (q.is("POST", "instagram", "disconnect")) {
+            Map<String, Object> ig = Store.loadConnection("instagram");
+            for (String k : List.of("access_token", "username", "checked")) ig.remove(k);
+            Store.saveConnection("instagram", ig);
+            return Resp.ok(U.obj("ok", true));
         }
         if (q.is("POST", "reveal-data")) {
             U.run("open", Config.UD.toString());

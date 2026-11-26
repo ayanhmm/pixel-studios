@@ -1,0 +1,89 @@
+package reelstudio;
+
+import java.io.IOException;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.StringJoiner;
+
+/** Talking to Instagram and Google: one request at a time, no redirects followed, errors as PubError. */
+final class Net {
+    private Net() {}
+
+    /** A publishing problem with a message meant for the user. */
+    static final class PubError extends Exception {
+        private static final long serialVersionUID = 1L;
+
+        PubError(String m) { super(m); }
+    }
+
+    record Res(int status, Map<String, String> headers, byte[] body) {
+        String header(String name) { return headers.getOrDefault(name.toLowerCase(java.util.Locale.ROOT), ""); }
+    }
+
+    private static final HttpClient CLIENT = HttpClient.newBuilder()
+            .version(HttpClient.Version.HTTP_1_1)
+            .followRedirects(HttpClient.Redirect.NEVER)   // YouTube answers 308 while an upload is unfinished
+            .connectTimeout(Duration.ofSeconds(30))
+            .build();
+
+    static Res request(String method, String url, Map<String, String> headers, HttpRequest.BodyPublisher body, int timeoutSeconds)
+            throws PubError {
+        try {
+            HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(timeoutSeconds))
+                    .method(method, body == null ? HttpRequest.BodyPublishers.noBody() : body);
+            if (headers != null) headers.forEach(b::header);
+            HttpResponse<byte[]> r = CLIENT.send(b.build(), HttpResponse.BodyHandlers.ofByteArray());
+            Map<String, String> h = new LinkedHashMap<>();
+            r.headers().map().forEach((k, v) -> { if (!v.isEmpty()) h.put(k.toLowerCase(java.util.Locale.ROOT), v.get(0)); });
+            return new Res(r.statusCode(), h, r.body());
+        } catch (IOException | IllegalArgumentException e) {
+            throw new PubError("Network error: " + e.getMessage());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new PubError("Interrupted");
+        }
+    }
+
+    static HttpRequest.BodyPublisher bytes(byte[] b) { return HttpRequest.BodyPublishers.ofByteArray(b); }
+
+    static String form(Map<String, String> params) {
+        StringJoiner j = new StringJoiner("&");
+        params.forEach((k, v) -> j.add(enc(k) + "=" + enc(v)));
+        return j.toString();
+    }
+
+    static String enc(String s) { return URLEncoder.encode(s == null ? "" : s, StandardCharsets.UTF_8); }
+
+    /** The JSON answer, or a PubError saying what went wrong (with Meta's own error code when it gives one). */
+    static Map<String, Object> jsonOrError(Res r, String who) throws PubError {
+        String text = new String(r.body(), StandardCharsets.UTF_8);
+        Map<String, Object> obj = new LinkedHashMap<>();
+        try {
+            Object v = Json.parse(text.isBlank() ? "{}" : text);
+            if (v instanceof Map) obj = U.map(v);
+        } catch (IllegalArgumentException ignored) { /* not JSON */ }
+        if (r.status() >= 200 && r.status() < 300) return obj;
+        Object err = obj.get("error");
+        String msg;
+        if (err instanceof Map<?, ?>) {
+            Map<String, Object> e = U.map(err);
+            msg = U.truthy(e, "message") ? U.str(e, "message") : Json.write(e);
+            Object code = e.get("code");
+            if (code != null && !(code instanceof Number n && n.longValue() == r.status())) msg = "(code " + code + ") " + msg;   // e.g. 190 = bad token
+        } else if (U.truthy(obj, "error_description")) {
+            msg = U.str(obj, "error_description");
+        } else if (err != null) {
+            msg = err.toString();
+        } else {
+            msg = text.length() > 300 ? text.substring(0, 300) : text;
+        }
+        throw new PubError(who + " " + r.status() + ": " + msg);
+    }
+}
