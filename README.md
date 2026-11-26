@@ -36,6 +36,7 @@ Open the studio in **the browser where you're signed in to the video sites**, so
 
 | Section | What's there |
 |---|---|
+| **Home** | The front page (it opens first, and the logo at the top leads back to it): what the studio does, a few counts, and how to get started. |
 | **Idea Board** | Notes for later: a title, text, links and pictures. Pin, colour-tag, search, and turn an idea into a video. |
 | **All generations** | Every video from every project: where it is (script, in progress, built) and whether it's on Instagram and YouTube. Click a platform to jump to its dashboard. |
 | **Projects** | Your projects. Each has one video site, one shape and one look. Make new videos here. |
@@ -45,9 +46,14 @@ Open the studio in **the browser where you're signed in to the video sites**, so
 
 Click a group's header (**Projects**, **Catalog**, **Dashboards**, **Instructions**) to fold it away or open it again. The studio remembers which ones you closed. A closed header still shows its count, and a small blue dot when the page you're on is inside it.
 
-**Theme** (top right): **◐ Auto** follows your Mac's light or dark appearance (the default), **☀ Light** and **☾ Dark** fix it. Your choice is remembered in the browser.
+**☰** (top left, or `⌘\`) hides the whole left column to give the page more room, and brings it back. On a wide window the studio remembers your choice; on a narrow one the column floats over the page and closes by itself once you pick a page.
 
-**Settings** (top right) has only general things: your data folder, the downloads inbox, extra folders to watch.
+**Cards fold like dropdowns.** On most pages each box (a site in the catalog, **New video**, **Videos in this project**, a video's **Clips** and **Final video**, and so on) has a ▸ in its heading: click the heading to fold the box away or open it again. The studio remembers this per kind of page. Catalog sites start folded, so the list stays short; open one to read about it.
+
+**⚙ Settings ▾** (top right) is a small menu:
+- **Storage…**: your data folder, the downloads inbox, extra folders to watch.
+- **Appearance**: **◐ Auto** follows your Mac's light or dark appearance (the default), **☀ Light** and **☾ Dark** fix it. Your choice is remembered in the browser.
+- **How to use**: opens this guide.
 
 ---
 
@@ -136,14 +142,14 @@ Three examples come built in: Cinematic Nature (Kling), Anime Shorts (Seedance) 
 
 ### Where downloads go, and how the studio knows which site they're from
 
-**Set your browser to download into the studio's inbox, `user-data/downloads/`.** In Chrome: Settings → Downloads → Location → Change… (**Settings → Copy path** gives you the full path). Or turn on "Ask where to save each file" and pick that folder. You can add other folders to watch in **Settings**.
+**Set your browser to download into the studio's inbox, `user-data/downloads/`.** In Chrome: Settings → Downloads → Location → Change… (**Settings → Storage… → Copy path** gives you the full path). Or turn on "Ask where to save each file" and pick that folder. You can add other folders to watch in **Settings → Storage…**.
 
 **Each video is matched to its site.** Your Mac tags every downloaded file with where it came from (Finder → Get Info → "Where from"). When a new video lands in the inbox:
 
 1. The studio reads that tag and finds the **waiting clip whose site it is**. A Kling download goes to the Kling clip even if a PixVerse clip has been waiting longer.
 2. It moves the original to **`user-data/downloads/<site>/<video>/`**, and the clip shows *✓ Downloaded from Kling (app.klingai.com)*.
 3. A video from a site **no waiting clip uses** (say a Canva export) is **left alone** in the inbox.
-4. A video **with no tag** (rare) goes to the oldest waiting clip, marked *Source unknown, check it's the right video*. Turn that off in **Settings** to make the studio skip untagged videos.
+4. A video **with no tag** (rare) goes to the oldest waiting clip, marked *Source unknown, check it's the right video*. Turn that off in **Settings → Storage…** to make the studio skip untagged videos.
 
 It only looks while a clip is *waiting*, only at video files (`.mp4 .mov .webm .m4v`) that appeared after you clicked *Copy prompt & open*, and never inside subfolders. If a site's downloads stay *waiting*, its videos probably come from another domain: check "Where from" in Get Info and add that domain to the site.
 

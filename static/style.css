@@ -228,3 +228,19 @@ label.proj-link { background: var(--panel2); border: 1px solid var(--line); bord
 .home-grid p, .home-steps { margin: 6px 0 0; }
 .home-steps { padding-left: 20px; line-height: 1.6; }
 @media (max-width: 600px) { .home-hero { flex-direction: column; } .home-hero h2 { font-size: 20px; } }
+
+/* Cards that fold like dropdowns (foldCards in app.js) */
+.card.fold > .fold-head { cursor: pointer; user-select: none; border-radius: 6px; }
+.card.fold > .fold-head:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.card.fold > .fold-head .chev { display: inline-block; width: 14px; font-size: 10px; color: var(--muted); transition: transform .15s; }
+.card.fold:not(.folded) > .fold-head .chev { transform: rotate(90deg); }
+.card.fold:not(.folded) > .fold-head { margin-bottom: 8px; }
+.card.folded > :not(.fold-head) { display: none !important; }
+.card.folded { padding-top: 10px; padding-bottom: 10px; }
+
+/* Text wrapping: long names, paths and links break instead of pushing the page wider */
+main, #sidebar, .modal, dialog { overflow-wrap: break-word; }
+.style-item > div { min-width: 0; }
+.row > div, .between > div, .row > h2, .row > h3 { min-width: 0; }
+.md table.md-table { display: block; overflow-x: auto; }
+.md table.md-table code, .card code { overflow-wrap: anywhere; }

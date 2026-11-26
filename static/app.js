@@ -94,6 +94,10 @@ function platformIcon(pl, size = 18) {
 // ------------------------------------------------------------ rendering
 const PAGES = ["home", "all", "ideas", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
 function render() {
+  renderPage();
+  foldCards();
+}
+function renderPage() {
   if (!PAGES.includes(view.page) && !projectOf(view.page)) view.page = "home";
   renderSidebar();
   if (view.page === "help") return renderDocs("human");
@@ -151,6 +155,51 @@ function renderHome() {
     </div>`;
   $$("[data-go]", $("#main")).forEach((b) => b.onclick = () => go(b.dataset.go));
   $("#home-new").onclick = () => first ? go(first.id) : editProject(null);
+}
+
+// ------------------------------------------------------------ Folding cards
+// Every card on a page whose header is an h3 becomes a dropdown: click its header to fold it.
+// Page-heading cards (h2) stay open, except a project's own card. Open/closed is remembered per page kind and heading.
+const FOLD_CLOSED_BY_DEFAULT = new Set(["sites"]);   // long lists start folded
+function foldKind() {
+  if (view.reelId && S.reels.some((r) => r.id === view.reelId)) return "reel";
+  if (projectOf(view.page)) return "project";
+  return view.page;
+}
+function foldCards() {
+  const kind = foldKind();
+  const store = prefs.folded || {};
+  $$("#main .card").forEach((card) => {
+    if (card.closest(".home-grid")) return;
+    const head = card.firstElementChild;
+    // a project's own card folds too (its name and buttons stay in view); other page-heading cards don't
+    const h3 = head?.matches("h3") ? head : head?.matches(".row") ? $("h3", head) || (kind === "project" ? $("h2", head) : null) : null;
+    if (!h3 || card.children.length < 2) return;
+    const key = kind + ":" + h3.textContent.replace(/\s+/g, " ").trim().slice(0, 60);
+    const closed = key in store ? store[key] : FOLD_CLOSED_BY_DEFAULT.has(kind);
+    card.classList.add("fold");
+    card.classList.toggle("folded", closed);
+    head.classList.add("fold-head");
+    head.tabIndex = 0;
+    head.setAttribute("role", "button");
+    head.setAttribute("aria-expanded", String(!closed));
+    h3.insertAdjacentHTML("afterbegin", `<span class="chev" aria-hidden="true">▸</span>`);
+    const flip = () => {
+      const now = !card.classList.toggle("folded");
+      head.setAttribute("aria-expanded", String(now));
+      prefs.folded = { ...(prefs.folded || {}), [key]: !now };
+      savePrefs();
+    };
+    head.addEventListener("click", (e) => {
+      if (e.target.closest("button, a, input, select, textarea, label, [contenteditable], #proj-avatar")) return;
+      flip();
+    });
+    head.addEventListener("keydown", (e) => {
+      if (e.target !== head || (e.key !== "Enter" && e.key !== " ")) return;
+      e.preventDefault();
+      flip();
+    });
+  });
 }
 
 function navItem(id, label, meta, color, active, lead) {
@@ -1194,6 +1243,7 @@ function renderReel(r) {
       <div class="row between"><div><h3>Script only</h3><div class="muted" style="font-size:12px">Nothing is being generated yet. Edit the script and clip ideas, then start when you're ready.</div></div>
       <button id="start-making">Start making clips</button></div></div>` : ""}
     <div class="card">
+      <h3>Details</h3>
       <label>Title</label><input id="r-title" value="${esc(r.title)}">
       <label>Script: voiceover, on-screen text, notes (saved as <code>script.md</code>)</label>
       <textarea id="r-script" rows="${scriptOnly ? 8 : 4}">${esc(r.script)}</textarea>
@@ -1577,17 +1627,27 @@ $$("[data-theme-set]").forEach((b) => b.onclick = () => { prefs.theme = b.datase
 applyTheme(prefs.theme);
 
 // ------------------------------------------------------------ the left menu can be folded away (☰ or ⌘\)
+// Wide windows remember whether the menu is shown. In narrow windows it floats over the page,
+// so it always starts hidden there and closes again after you pick a page or tap outside it.
+const narrow = () => window.innerWidth < 760;
+let sideOpenNarrow = false;
 function applySide() {
-  // Narrow windows start with it folded; after that, the user's choice is remembered.
-  const hidden = prefs.sideHidden ?? window.innerWidth < 760;
+  const hidden = narrow() ? !sideOpenNarrow : !!prefs.sideHidden;
   document.body.classList.toggle("side-hidden", hidden);
   $("#side-toggle").setAttribute("aria-expanded", String(!hidden));
 }
 function toggleSide() {
-  prefs.sideHidden = !document.body.classList.contains("side-hidden");
-  savePrefs();
+  if (narrow()) sideOpenNarrow = !sideOpenNarrow;
+  else { prefs.sideHidden = !document.body.classList.contains("side-hidden"); savePrefs(); }
   applySide();
 }
+$("#sidebar").addEventListener("click", (e) => {
+  if (narrow() && e.target.closest("[data-nav], #new-project")) { sideOpenNarrow = false; applySide(); }
+});
+document.addEventListener("click", (e) => {
+  if (narrow() && sideOpenNarrow && !e.target.closest("#sidebar, #side-toggle")) { sideOpenNarrow = false; applySide(); }
+});
+window.addEventListener("resize", applySide);
 $("#side-toggle").onclick = toggleSide;
 document.addEventListener("keydown", (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key === "\\") { e.preventDefault(); toggleSide(); }
