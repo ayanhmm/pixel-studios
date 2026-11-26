@@ -633,6 +633,27 @@ def yt_signin(code="GOODCODE", account=None, name=""):
     return page, q
 
 
+def t_youtube_add(ctx):
+    """A YouTube channel is saved only after Google's sign-in works; failures and swaps save nothing."""
+    n = len(state()["accounts"]["youtube"])
+    page, _ = yt_signin("BADCODE", name="Never")
+    assert b"Nothing was changed" in page or b"invalid_grant" in page, page[:300]
+    d = ok("/api/accounts/youtube", {"name": "Abandoned"})   # sign-in started, never finished
+    assert "auth_url" in d and len(state()["accounts"]["youtube"]) == n
+    page, _ = yt_signin("GOODCODE", name="First")
+    yts = state()["accounts"]["youtube"]
+    uc1 = next(a for a in yts if a["channel_id"] == "UC1")
+    cnt = len(yts)
+    # signing UC1's card in with another channel is refused, and nothing changes
+    page, _ = yt_signin("GOODCODE2", account=uc1["id"])
+    assert b"Nothing was changed" in page, page[:400]
+    after = state()["accounts"]["youtube"]
+    assert len(after) == cnt and next(a for a in after if a["id"] == uc1["id"])["channel_id"] == "UC1"
+    # the same channel again updates it instead of adding a second one
+    yt_signin("GOODCODE")
+    assert len(state()["accounts"]["youtube"]) == cnt
+
+
 def account(platform, aid):
     return next(a for a in state()["accounts"][platform] if a["id"] == aid)
 
@@ -1039,7 +1060,8 @@ def t_inbox(ctx):
 GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, "projects": t_projects, "sites": t_sites,
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
-          "saving": t_saving, "outline": t_outline, "inbox": t_inbox}
+          "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
+          "youtube-add": t_youtube_add}
 
 
 # ================================================================ runner

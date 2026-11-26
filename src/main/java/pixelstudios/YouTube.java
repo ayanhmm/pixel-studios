@@ -64,6 +64,11 @@ final class YouTube {
 
     /** Google sent the browser back with ?state=…&code=…: swap the code for a lasting sign-in. Returns the channel's account.
      *  Signing in to a channel that's already here updates that account instead of adding a copy. */
+    /**
+     * Back from Google. Nothing is saved until Google has given a lasting sign-in AND said which channel it is:
+     * a new channel is added only then; a channel already here is updated instead of added twice; and signing a
+     * channel's card in again with a different channel is refused (that would quietly swap one channel for another).
+     */
     static Map<String, Object> finishSignIn(String state, String code) throws Net.PubError {
         Pending p;
         synchronized (PENDING) { p = PENDING.remove(state); }
@@ -89,6 +94,9 @@ final class YouTube {
         String channelId = U.str(items.get(0), "id"), title = U.str(U.map(items.get(0).get("snippet")), "title");
         synchronized (Store.LOCK) {
             Map<String, Object> acc = p.accountId() == null ? null : Accounts.get("youtube", p.accountId());
+            if (acc != null && U.truthy(acc, "channel_id") && !U.str(acc, "channel_id").equals(channelId))
+                throw new Net.PubError("You signed in to “" + title + "”, but this card is for “" + U.str(acc, "channel_title")
+                        + "”. Nothing was changed. Sign in again and pick “" + U.str(acc, "channel_title") + "”, or use ＋ Add channel for “" + title + "”.");
             if (acc == null) for (Map<String, Object> a : Accounts.list("youtube")) if (U.str(a, "channel_id").equals(channelId)) acc = a;
             boolean isNew = acc == null;
             if (isNew) acc = U.obj("id", Accounts.newId("youtube"), "name", p.name(), "created", U.stamp());
