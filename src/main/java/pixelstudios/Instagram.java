@@ -41,9 +41,37 @@ final class Instagram {
         return m;
     }
 
+    static final String WHERE_ID = " Use the Instagram account's own ID: in Graph API Explorer run "
+            + "me/accounts?fields=instagram_business_account{id,username} and copy instagram_business_account → id "
+            + "(it usually starts with 1784). The Facebook Page's ID or your Facebook user ID won't work.";
+
+    /** Does this ID + token reach an Instagram professional account? Returns {id, username}; a wrong kind of ID is explained. */
+    static Map<String, Object> check(String base, String userId, String token) throws Net.PubError {
+        Map<String, Object> me;
+        try {
+            me = get(base + "/" + userId, p("fields", "username", "access_token", token));
+        } catch (Net.PubError e) {
+            String m = String.valueOf(e.getMessage());
+            if (m.contains("(code 12)") || m.contains("username field is deprecated"))
+                throw new Net.PubError("That ID is a Facebook user, not an Instagram account." + WHERE_ID);
+            if (m.contains("(code 100)") && m.contains("does not exist"))
+                throw new Net.PubError("Instagram doesn't know that ID with this token." + WHERE_ID + " (" + m + ")");
+            throw e;
+        }
+        if (!U.truthy(me, "username"))   // a Facebook Page (or other object) answers without a username
+            throw new Net.PubError("That ID isn't an Instagram account (it's probably the Facebook Page)." + WHERE_ID);
+        return me;
+    }
+
+    static String base() throws Net.PubError {
+        if (Config.get("graphApi").isEmpty() || Config.get("graphVersion").isEmpty())
+            throw new Net.PubError("graphApi and graphVersion must be set in settings.txt.");
+        return Config.get("graphApi").replaceAll("/+$", "") + "/" + Config.get("graphVersion");
+    }
+
     static Map<String, Object> test(String accountId) throws Net.PubError {
         Conn c = settings(accountId);
-        Map<String, Object> me = get(c.base() + "/" + c.userId(), p("fields", "username", "access_token", c.token()));
+        Map<String, Object> me = check(c.base(), c.userId(), c.token());
         synchronized (Store.LOCK) {
             Map<String, Object> ig = Accounts.get("instagram", accountId);
             if (ig != null) {

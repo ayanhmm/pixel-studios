@@ -235,7 +235,7 @@ Instagram only lets outside apps post to **Business or Creator** accounts. That'
 2. Go to <https://developers.facebook.com> → **My Apps → Create app** → choose **Business** (or the "Instagram / content management" use case). For posting to your own account, the app can stay in *Development* mode. No review is needed.
 3. Open **Tools → Graph API Explorer**. Pick your app, click **Generate Access Token**, and allow these permissions:
    `instagram_basic`, `instagram_content_publish`, `pages_show_list`, `pages_read_engagement`, and `instagram_manage_insights` for stats. If your account is managed in Meta Business Manager, add `ads_read`.
-4. Still in the Explorer, run `me/accounts?fields=instagram_business_account{id,username}`. Copy the **instagram_business_account id**, a long number. That's your **Instagram user ID**.
+4. Still in the Explorer, run `me/accounts?fields=instagram_business_account{id,username}`. Copy the **instagram_business_account id**, a long number. That's your **Instagram user ID**. It usually starts with **1784**. Don't use the Facebook Page's own `id` or your Facebook user ID: the studio tells you if you did, and saves nothing until the ID and token work.
 5. The Explorer token expires in about an hour. Open **Tools → Access Token Debugger**, paste the token, and click **Extend Access Token**. That gives a token that lasts about **60 days**.
 6. In Pixel Studios: **Dashboards → Instagram → ＋ Add account** → a name (optional), the user ID and the token → **Add & test**. Its button turns green and the card says "connected · @yourname".
 

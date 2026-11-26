@@ -90,6 +90,10 @@ class FakeInstagram(_Base):
             return self.send({"like_count": 88, "comments_count": 5})
         if "permalink" in f:
             return self.send({"permalink": "https://www.instagram.com/reel/FAKE/"})
+        if u.path.endswith("/PAGEID"):   # a Facebook Page: answers, but has no username
+            return self.send({"id": "PAGEID"})
+        if u.path.endswith("/FBUSER"):   # a Facebook user
+            return self.send({"error": {"message": "(#12) username field is deprecated for versions v2.0 and higher", "code": 12}}, 400)
         if "username" in f:
             return self.send({"username": "test_account"})
         self.send({"error": {"message": "unknown"}}, 400)
@@ -656,11 +660,15 @@ def t_accounts(ctx):
     assert st == 400 and "already here" in d["error"]
     st, d = call("POST", "/api/accounts/instagram", {"ig_user_id": "333"})
     assert st == 400
+    # a new account is saved only when its ID and token work, so failed tries don't pile up
+    n = len(state()["accounts"]["instagram"])
     st, d = call("POST", "/api/accounts/instagram", {"name": "Broken", "ig_user_id": "444", "access_token": "WRONG"})
-    assert st == 400 and "190" in d["error"]
-    broken = next(x for x in state()["accounts"]["instagram"] if x["name"] == "Broken")
-    assert broken["problem"] and broken["connected"]
-    ok(f"/api/accounts/instagram/{broken['id']}", method="DELETE")
+    assert st == 400 and "190" in d["error"] and "Nothing was saved" in d["error"]
+    st, d = call("POST", "/api/accounts/instagram", {"name": "Page", "ig_user_id": "PAGEID", "access_token": "IGTOKEN"})
+    assert st == 400 and "Facebook Page" in d["error"] and "instagram_business_account" in d["error"], d
+    st, d = call("POST", "/api/accounts/instagram", {"name": "Me", "ig_user_id": "FBUSER", "access_token": "IGTOKEN"})
+    assert st == 400 and "Facebook user" in d["error"], d
+    assert len(state()["accounts"]["instagram"]) == n
     assert ok(f"/api/accounts/instagram/{b['id']}", {"name": "Second"})["account"]["label"] == "Second"
     # a project linked to one account only
     p = ok("/api/projects", {"name": "Linked", "site": "kling", "accounts": {"instagram": [b["id"]], "youtube": []}})

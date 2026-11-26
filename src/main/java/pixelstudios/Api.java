@@ -80,6 +80,7 @@ public final class Api {
             if (post && platform.equals("instagram") && (p.size() == 2 || (p.size() == 3 && (q.body().containsKey("ig_user_id")
                     || U.truthy(q.body(), "access_token"))))) {
                 String aid;
+                Map<String, Object> newIg = null;
                 synchronized (Store.LOCK) {
                     Map<String, Object> ig = id == null ? null : Accounts.get("instagram", id);
                     if (id != null && ig == null) return Resp.err(404, "No such Instagram account.");
@@ -97,9 +98,24 @@ public final class Api {
                     for (Map<String, Object> other : Accounts.list("instagram"))
                         if (!U.str(other, "id").equals(U.str(ig, "id")) && U.str(other, "ig_user_id").equals(U.str(ig, "ig_user_id")))
                             return Resp.err(400, "That Instagram account is already here (" + U.str(Accounts.out("instagram", other), "label") + "). Edit it instead.");
-                    Accounts.save("instagram", ig);
                     aid = U.str(ig, "id");
-                    if (isNew) Accounts.linkToUnlinkedProjects("instagram", aid);
+                    if (isNew) newIg = ig;   // a new account is saved only once its ID and token work (below)
+                    else Accounts.save("instagram", ig);
+                }
+                if (newIg != null) {
+                    Map<String, Object> me;
+                    try {
+                        me = Instagram.check(Instagram.base(), U.str(newIg, "ig_user_id"), U.str(newIg, "access_token"));
+                    } catch (Net.PubError e) {
+                        return Resp.err(400, e.getMessage() + " (Nothing was saved: fix it and press Add & test again.)");
+                    }
+                    synchronized (Store.LOCK) {
+                        newIg.put("username", U.str(me, "username"));
+                        newIg.put("checked", U.stamp());
+                        Accounts.save("instagram", newIg);
+                        Accounts.linkToUnlinkedProjects("instagram", aid);
+                    }
+                    return Resp.ok(U.obj("account", Accounts.out("instagram", Accounts.get("instagram", aid)), "username", me.get("username")));
                 }
                 Map<String, Object> me;
                 try {
