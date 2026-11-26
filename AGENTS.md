@@ -93,9 +93,11 @@ Run it in the background, and check it's up with `curl -s http://127.0.0.1:8765/
 For tests, point it at a throwaway data folder and port so you never touch the owner's data:
 `PIXEL_STUDIOS_DATA=/tmp/rs-test PIXEL_STUDIOS_PORT=8799 ./run.sh`.
 
-**Changing the code:** run `python3 tests/api_test.py` before every commit.
+**Changing the code:** run `python3 tests/api_test.py` before every commit. It starts the studio on a throwaway folder with stand-in Instagram and Google servers and checks every feature through the API (about a minute). Never push the repository anywhere.
 
-**Rule for the left menu:** every entry in it has a logo. `navItem(id, label, meta, active, logo)` takes the logo as its last argument and logs an error without one. Use `appIcon("<name>")` for the app's own pages (a new SVG in `static/icons/`, part of the website, never in `user-data/`), `avatar(project)` for projects (the only pictures the owner sets), and `platformIcon(platform)` for dashboards. It starts the studio on a throwaway folder with stand-in Instagram and Google servers and checks every feature through the API (about a minute). Never push the repository anywhere.
+**Rule for the left menu:** every entry in it has a logo. `navItem(id, label, meta, active, logo)` takes the logo as its last argument and logs an error without one. Use `appIcon("<name>")` for the app's own pages (a new SVG in `static/icons/`, part of the website, never in `user-data/`), `avatar(project)` for projects (the only pictures the owner sets), and `platformIcon(platform)` for dashboards.
+
+**Rule for files:** a file is named once, when it's saved (a download is filed as `<video title> - clip <n>.<ext>`, a video's folder as `<title>--<id>`), and **never renamed or moved afterwards**. When a title changes, clips are reordered or a project changes site, only the JSON changes: records hold each file's path (`clip.original`, `clip.cropped`, `reel.final`, `project.picture`), and the code always follows those paths instead of rebuilding names. Replacing a clip's video stores a new file (and deletes the old one); it doesn't rename.
 
 ## API
 

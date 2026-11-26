@@ -577,6 +577,15 @@ def t_watcher(ctx):
     kc, pc = reel(k["id"])["clips"][0], reel(p["id"])["clips"][0]
     assert kc["source_site"] == "kling" and kc["original"] == f"downloads/kling/{k['folder']}/K reel - clip 1.mp4", kc
     assert kc["source_name"] == "c_kling.mp4"
+    # files keep their names: renaming the video or reordering its clips only changes the records
+    ok(f"/api/reels/{k['id']}/clips", {"prompt": "second"})
+    ok(f"/api/reels/{k['id']}", {"title": "K reel renamed"})
+    k2 = reel(k["id"])
+    ok(f"/api/reels/{k['id']}/order", {"clip_ids": [k2["clips"][1]["id"], kc["id"]]})
+    moved = next(c for c in reel(k["id"])["clips"] if c["id"] == kc["id"])
+    assert moved["original"] == kc["original"] and moved["cropped"] == kc["cropped"], moved
+    assert (ctx["data"] / kc["original"]).exists() and reel(k["id"])["folder"] == k["folder"]
+    ok(f"/api/reels/{k['id']}/clips/{k2['clips'][1]['id']}", method="DELETE")
     assert pc["source_site"] == "pixverse" and pc["source_page"] == "https://app.pixverse.ai/create" and pc["source_manual"] is False
     assert (inbox / "b_canva.mp4").exists(), "a download from an unused site must be left alone"
     assert reel(a["id"])["clips"][0]["status"] == "waiting"
