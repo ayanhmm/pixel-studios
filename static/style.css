@@ -183,6 +183,10 @@ img.viewer { display: block; max-width: 100%; max-height: 72vh; margin: 10px aut
 .theme-toggle button.on { background: var(--panel2); color: var(--text); }
 body { transition: background-color .2s, color .2s; }
 
+/* Instagram and YouTube marks */
+.pf-icon { flex: none; display: inline-block; vertical-align: middle; }
+.style-item .pf-icon { width: 26px; height: 26px; }
+
 /* Dashboards: account menu */
 .acct-menu { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 .acct-tab { background: var(--panel2); color: var(--text); border: 1px solid var(--line); font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }

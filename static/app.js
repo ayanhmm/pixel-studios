@@ -76,8 +76,18 @@ const sumStat = (r, k) => PLATFORMS().reduce((n, pl) => n + Object.values((r.pub
 const totalViews = (r) => sumStat(r, "views");
 const totalLikes = (r) => sumStat(r, "likes");
 // The Instagram and YouTube marks, drawn here (no downloads), used to label their dashboards and accounts.
+let iconSeq = 0;   // each Instagram mark gets its own gradient id
 function platformIcon(pl, size = 18) {
-  return `<span class="dot" style="display:inline-block;width:${Math.round(size * 0.6)}px;height:${Math.round(size * 0.6)}px;background:${PLAT[pl].color}"></span>`;
+  if (pl === "youtube") return `<svg class="pf-icon" width="${size}" height="${size}" viewBox="0 0 24 24" role="img" aria-label="YouTube">
+    <rect x="1" y="4.5" width="22" height="15" rx="4.2" fill="#ff0033"/><path d="M9.75 8.6v6.8L15.6 12z" fill="#fff"/></svg>`;
+  const g = "igg" + (++iconSeq);
+  return `<svg class="pf-icon" width="${size}" height="${size}" viewBox="0 0 24 24" role="img" aria-label="Instagram">
+    <defs><radialGradient id="${g}" cx="0.28" cy="1.05" r="1.2">
+      <stop offset="0" stop-color="#fdd835"/><stop offset="0.25" stop-color="#fb8c00"/><stop offset="0.5" stop-color="#e91e63"/>
+      <stop offset="0.75" stop-color="#c2185b"/><stop offset="1" stop-color="#6a1b9a"/></radialGradient></defs>
+    <rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="url(#${g})"/>
+    <rect x="5.6" y="5.6" width="12.8" height="12.8" rx="3.8" fill="none" stroke="#fff" stroke-width="1.7"/>
+    <circle cx="12" cy="12" r="3.1" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="16.3" cy="7.7" r="0.95" fill="#fff"/></svg>`;
 }
 
 // ------------------------------------------------------------ rendering
@@ -148,7 +158,7 @@ function renderSidebar() {
     ${sideGroup("catalog", "Catalog", S.sites.length,
       navItem("sites", "Video sites", `${S.sites.length} sites`, "var(--muted)", pg === "sites"), pg === "sites")}
     ${sideGroup("dashboards", "Dashboards", toPost ? `${toPost} to post` : "",
-      PLATFORMS().map((p) => navItem("dash-" + p, PLAT[p].name, dashMeta(p), PLAT[p].color, pg === "dash-" + p)).join(""), pg.startsWith("dash-"))}
+      PLATFORMS().map((p) => navItem("dash-" + p, PLAT[p].name, dashMeta(p), PLAT[p].color, pg === "dash-" + p, platformIcon(p, 26))).join(""), pg.startsWith("dash-"))}
     ${sideGroup("instructions", "Instructions", "",
       navItem("help", "How to use", "step-by-step guide for you", "var(--ok)", pg === "help")
         + navItem("help-agents", "For AI agents", "rules and API for Claude Code & co.", "var(--warn)", pg === "help-agents"), pg.startsWith("help"))}`;
