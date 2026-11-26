@@ -25,7 +25,8 @@ import java.util.stream.Stream;
  *   projects/&lt;project-id&gt;.json
  *   sites/&lt;site-id&gt;.json                       the user's own video sites
  *   reels/&lt;reel-folder&gt;/reel.json, script.md, clips/&lt;clip-id&gt;.json, cropped/&lt;clip-id&gt;.mp4, final.mp4,
- *                         publish/instagram.json, publish/youtube.json
+ *                         publish/&lt;platform&gt;/&lt;account-id&gt;.json   (one per Instagram account / YouTube channel)
+ *   accounts/&lt;platform&gt;/&lt;account-id&gt;.json, youtube-client.json   (sign-ins: private, never versioned)
  *   downloads/                                 inbox (the browser saves here)
  *   downloads/&lt;site&gt;/&lt;reel-folder&gt;/          originals
  *   versions/&lt;path&gt;/&lt;time&gt;.json              earlier versions of each file
@@ -41,7 +42,7 @@ public final class Store {
     public static final Object LOCK = new Object();
 
     public static final Map<String, Map<String, Object>> PROJECTS = new LinkedHashMap<>();
-    /** id -> reel; reel.clips = list of clips in order, reel.publish = {platform: record}, plus folder and script. */
+    /** id -> reel; reel.clips = list of clips in order, reel.publish = {platform: {account id: record}}, plus folder and script. */
     public static final Map<String, Map<String, Object>> REELS = new LinkedHashMap<>();
     public static final Map<String, Map<String, Object>> CUSTOM_SITES = new LinkedHashMap<>();
     /** The Idea Board: id -> idea (user-data/ideas/<id>.json). */
@@ -54,12 +55,13 @@ public final class Store {
     // ------------------------------------------------------------ paths
     public static Path ud() { return Config.UD; }
     public static Path settingsPath() { return ud().resolve("settings.json"); }
-    public static Path connectionPath(String platform) { return ud().resolve(platform + ".json"); }
     public static Path projectPath(String id) { return ud().resolve("projects").resolve(id + ".json"); }
     public static Path customSitePath(String id) { return ud().resolve("sites").resolve(id + ".json"); }
     public static Path reelDir(Map<String, Object> reel) { return ud().resolve("reels").resolve(U.str(reel, "folder")); }
     public static Path clipPath(Map<String, Object> reel, String cid) { return reelDir(reel).resolve("clips").resolve(cid + ".json"); }
-    public static Path publishPath(Map<String, Object> reel, String p) { return reelDir(reel).resolve("publish").resolve(p + ".json"); }
+    public static Path publishPath(Map<String, Object> reel, String p, String accountId) {
+        return reelDir(reel).resolve("publish").resolve(p).resolve(accountId + ".json");
+    }
 
     public static String reelSiteId(Map<String, Object> reel) {
         String s = U.str(PROJECTS.getOrDefault(U.str(reel, "project"), Map.of()), "site");
@@ -161,9 +163,9 @@ public final class Store {
         return s;
     }
 
-    public static Map<String, Object> loadConnection(String platform) { return U.clean(readJson(connectionPath(platform), Map.of())); }
 
-    public static void saveConnection(String platform, Map<String, Object> data) { writeJson(connectionPath(platform), data, true); }
+
+
 
     // ------------------------------------------------------------ loading the model
     public static void loadAll() {
@@ -212,9 +214,14 @@ public final class Store {
             }
             r.putIfAbsent("stage", "making");
             Map<String, Object> publish = new LinkedHashMap<>();
-            for (String p : PLATFORMS) publish.put(p, U.clean(readJson(folder.resolve("publish").resolve(p + ".json"), Map.of())));
+            for (String p : PLATFORMS) {
+                Map<String, Object> byAcc = new LinkedHashMap<>();
+                for (Path f : sortedJson(folder.resolve("publish").resolve(p)))
+                    byAcc.put(f.getFileName().toString().replaceFirst("\\.json$", ""), U.clean(readJson(f, Map.of())));
+                publish.put(p, byAcc);
+            }
             r.put("publish", publish);
-            migrateOldInstagram(r, folder);
+            migrateOldPublish(r, folder);
             REELS.put(U.str(r, "id"), r);
         }
     }
@@ -226,22 +233,42 @@ public final class Store {
         return out;
     }
 
-    /** Before 2026-11-26 the Instagram post state sat in reel.json (+ stats.json). Move it to publish/instagram.json. */
-    private static void migrateOldInstagram(Map<String, Object> r, Path folder) {
+    /**
+     * Older layouts, moved to the per-account one:
+     * before 2026-11-26 (morning) the Instagram post state sat in reel.json (+ stats.json); until 2026-11-26 (evening) each
+     * platform had one record, publish/&lt;platform&gt;.json. Such a record goes to the account the old single connection became
+     * (or an "Earlier posts" placeholder account, so nothing posted is forgotten).
+     */
+    private static void migrateOldPublish(Map<String, Object> r, Path folder) {
         List<String> oldKeys = List.of("caption", "post_status", "post_error", "ig_media_id", "ig_permalink", "posted_at");
         Path statsFile = folder.resolve("stats.json");
-        if (oldKeys.stream().noneMatch(r::containsKey) && !Files.exists(statsFile)) return;
-        Map<String, Object> rec = U.map(U.map(r.get("publish")).get("instagram"));
-        if (U.truthy(r, "caption")) rec.putIfAbsent("caption", r.get("caption"));
-        String status = U.str(r, "post_status");
-        rec.putIfAbsent("status", status.equals("posted") ? "posted" : status.isEmpty() ? "" : "error");
-        String[][] pairs = {{"post_error", "error"}, {"ig_media_id", "media_id"}, {"ig_permalink", "permalink"}, {"posted_at", "posted_at"}};
-        for (String[] kv : pairs) if (U.truthy(r, kv[0])) rec.putIfAbsent(kv[1], r.get(kv[0]));
-        Map<String, Object> stats = U.clean(readJson(statsFile, Map.of()));
-        if (!stats.isEmpty()) rec.putIfAbsent("stats", stats);
-        oldKeys.forEach(r::remove);
-        writeJson(folder.resolve("publish").resolve("instagram.json"), rec);
-        saveReel(r);
+        boolean changedReel = false;
+        for (String p : PLATFORMS) {
+            Path legacy = folder.resolve("publish").resolve(p + ".json");
+            Map<String, Object> rec = U.clean(readJson(legacy, Map.of()));
+            if (p.equals("instagram") && (oldKeys.stream().anyMatch(r::containsKey) || Files.exists(statsFile))) {
+                if (U.truthy(r, "caption")) rec.putIfAbsent("caption", r.get("caption"));
+                String status = U.str(r, "post_status");
+                rec.putIfAbsent("status", status.equals("posted") ? "posted" : status.isEmpty() ? "" : "error");
+                String[][] pairs = {{"post_error", "error"}, {"ig_media_id", "media_id"}, {"ig_permalink", "permalink"}, {"posted_at", "posted_at"}};
+                for (String[] kv : pairs) if (U.truthy(r, kv[0])) rec.putIfAbsent(kv[1], r.get(kv[0]));
+                Map<String, Object> stats = U.clean(readJson(statsFile, Map.of()));
+                if (!stats.isEmpty()) rec.putIfAbsent("stats", stats);
+                oldKeys.forEach(r::remove);
+                changedReel = true;
+            }
+            boolean meaningful = rec.values().stream().anyMatch(U::truthy);
+            if (meaningful) {
+                String acc = Accounts.legacyTarget(p);
+                Map<String, Object> byAcc = U.map(U.map(r.get("publish")).get(p));
+                Map<String, Object> merged = new LinkedHashMap<>(rec);
+                merged.putAll(U.map(byAcc.get(acc)));
+                byAcc.put(acc, merged);
+                writeJson(folder.resolve("publish").resolve(p).resolve(acc + ".json"), merged);
+            }
+            try { Files.deleteIfExists(legacy); } catch (IOException ignored) { /* tried */ }
+        }
+        if (changedReel) saveReel(r);
         try { Files.deleteIfExists(statsFile); } catch (IOException ignored) { /* harmless */ }
     }
 
@@ -261,8 +288,8 @@ public final class Store {
 
     public static void saveClip(Map<String, Object> reel, Map<String, Object> clip) { writeJson(clipPath(reel, U.str(clip, "id")), clip); }
 
-    public static void savePublish(Map<String, Object> reel, String platform) {
-        writeJson(publishPath(reel, platform), U.map(U.map(reel.get("publish")).get(platform)));
+    public static void savePublish(Map<String, Object> reel, String platform, String accountId) {
+        writeJson(publishPath(reel, platform, accountId), U.map(U.map(U.map(reel.get("publish")).get(platform)).get(accountId)));
     }
 
     /** First run: create user-data/ with the example projects. */

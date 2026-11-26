@@ -48,6 +48,7 @@ public final class Main {
             }
         }
         Store.seedDefaults();
+        Accounts.migrateSingleConnections();   // one Instagram/YouTube connection each -> accounts
         Config.UD = Config.UD.toRealPath();   // the true path (macOS /var is a link to /private/var)
         Store.loadAll();
         synchronized (Store.LOCK) {
@@ -55,6 +56,7 @@ public final class Main {
                 for (Map<String, Object> clip : U.maps(reel.get("clips")))
                     if (U.str(clip, "status").equals("processing") && U.truthy(clip, "original")) Media.reprocess(reel, clip);   // interrupted last time: redo
         }
+        synchronized (Store.LOCK) { Accounts.linkMigrated(); }
         Publish.markInterrupted();
         Connections.startHealthChecks();
         Watcher.start();
@@ -150,9 +152,9 @@ public final class Main {
         if (!localOnly(ex)) { sendJson(ex, 403, U.obj("error", "Local use only.")); return; }
         if (q.containsKey("error")) { send(ex, 200, "text/html; charset=utf-8", oauthPage(false, "Google said: " + q.get("error") + ". Nothing was changed.")); return; }
         try {
-            YouTube.finishSignIn(q.get("state"), q.getOrDefault("code", ""));
+            Map<String, Object> acc = YouTube.finishSignIn(q.get("state"), q.getOrDefault("code", ""));
             send(ex, 200, "text/html; charset=utf-8",
-                    oauthPage(true, "Signed in to the channel “" + U.str(Store.loadConnection("youtube"), "channel_title") + "”."));
+                    oauthPage(true, "Signed in to the channel “" + U.str(acc, "channel_title") + "”."));
         } catch (Net.PubError e) {
             send(ex, 200, "text/html; charset=utf-8", oauthPage(false, e.getMessage()));
         }

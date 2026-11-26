@@ -123,13 +123,16 @@ class FakeGoogle(_Base):
             Mock.log.append(("token", f.get("grant_type"), f.get("redirect_uri", "")))
             if f.get("grant_type") == "authorization_code":
                 challenge = base64.urlsafe_b64encode(hashlib.sha256(f.get("code_verifier", "").encode()).digest()).rstrip(b"=").decode()
-                if f.get("code") != "GOODCODE" or challenge != Mock.tokens.get("challenge") or f.get("client_secret") != "SECRET":
+                codes = {"GOODCODE": ("AT1", "RT1"), "GOODCODE2": ("AT3", "RT2")}   # two Google accounts: two channels
+                if f.get("code") not in codes or challenge != Mock.tokens.get("challenge") or f.get("client_secret") != "SECRET":
                     return self.send({"error": "invalid_grant"}, 400)
-                return self.send({"access_token": "AT1", "refresh_token": "RT1", "expires_in": 3599})
+                at, rt = codes[f["code"]]
+                return self.send({"access_token": at, "refresh_token": rt, "expires_in": 3599})
             if f.get("grant_type") == "refresh_token":
-                if f.get("refresh_token") != "RT1" or Mock.flags["yt_revoked"]:
+                fresh = {"RT1": "AT2", "RT2": "AT4"}
+                if f.get("refresh_token") not in fresh or Mock.flags["yt_revoked"]:
                     return self.send({"error": "invalid_grant"}, 400)
-                return self.send({"access_token": "AT2", "expires_in": 3599})
+                return self.send({"access_token": fresh[f["refresh_token"]], "expires_in": 3599})
         if u.path == "/revoke":
             Mock.log.append(("revoke", dict(urllib.parse.parse_qsl(b.decode())).get("token")))
             return self.send({})
@@ -167,9 +170,11 @@ class FakeGoogle(_Base):
     def do_GET(self):
         u = urllib.parse.urlparse(self.path)
         q = urllib.parse.parse_qs(u.query)
-        if self.headers.get("Authorization") not in ("Bearer AT1", "Bearer AT2"):
+        if self.headers.get("Authorization") not in ("Bearer AT1", "Bearer AT2", "Bearer AT3", "Bearer AT4"):
             return self.send({"error": {"message": "bad token"}}, 401)
         if u.path == "/yt/channels":
+            if self.headers.get("Authorization") in ("Bearer AT3", "Bearer AT4"):
+                return self.send({"items": [{"id": "UC2", "snippet": {"title": "Second Channel"}}]})
             return self.send({"items": [{"id": "UC1", "snippet": {"title": "Test Channel"}}]})
         if u.path == "/yt/videos":
             ids = q["id"][0].split(",")
@@ -276,7 +281,8 @@ def t_basics(ctx):
     s = state()
     assert len(s["sites"]) == 17 and {"kling", "pixverse", "seedance-dreamina"} <= {x["id"] for x in s["sites"]}
     assert sorted(p["id"] for p in s["projects"]) == ["anime-shorts", "cinematic-nature", "funny-animals"]
-    assert s["connections"]["instagram"]["connected"] is False and s["connections"]["youtube"]["connected"] is False
+    assert set(s["accounts"]) == {"instagram", "youtube"} and "redirect_uri" in s["youtube_client"]
+    assert "access_token" not in json.dumps(s) and "refresh_token" not in json.dumps(s) and "client_secret" not in json.dumps(s)
     assert s["config"]["inbox"].endswith("downloads") and s["config"]["user_data"] == str(ctx["data"])
     kling = next(x for x in s["sites"] if x["id"] == "kling")
     assert kling["match_domains"] == ["klingai.com"] and kling["plan"] == "free + paid" and kling["custom"] is False
@@ -515,7 +521,7 @@ def t_reels(ctx):
     assert st == 400
     o = ok(f"/api/reels/{r['id']}/order", {"clip_ids": ids[::-1]})
     assert [x["id"] for x in o["clips"]] == ids[::-1] and o["final_stale"] is True and o["phase"] == "in progress"
-    assert o["publish"]["instagram"]["state"] == "not ready"
+    assert all(x["state"] == "not ready" for x in o["publish"]["instagram"].values())
     built(r)
     # add / delete clip
     nc = ok(f"/api/reels/{r['id']}/clips", {"prompt": "extra"})
@@ -536,8 +542,9 @@ def t_reels(ctx):
     wb = built(w)
     assert wb["final_format"] == "landscape" and wb["format"] == "landscape"
     check_spec(ctx["data"] / wb["final"], 1920, 1080)
-    assert wb["publish"]["instagram"]["state"] == "not suitable" and "Landscape" in wb["publish"]["instagram"]["why_not"]
-    assert wb["publish"]["youtube"]["state"] == "ready" and wb["publish"]["youtube"]["kind"] == "video"
+    assert wb["youtube_kind"] == "video"
+    for x in wb["publish"]["instagram"].values():
+        assert x["state"] == "not suitable" and "Landscape" in x["why_not"]
     ctx["landscape_reel"] = w["id"]
     # deleting a reel removes its folder and its downloads
     d = new_reel("anime-shorts", "Temp")
@@ -598,176 +605,256 @@ def t_watcher(ctx):
     ok("/api/settings", {"watch_folders": []})
 
 
-def t_instagram(ctx):
-    vr = ctx.setdefault("vertical_reel", None) or _quick_vertical(ctx)
-    st, d = call("POST", f"/api/reels/{vr}/publish/instagram/upload")
-    assert st == 400 and "not connected" in d["error"]
-    st, d = call("POST", "/api/instagram/connect", {"ig_user_id": "999", "access_token": "WRONG"})
-    assert st == 400 and "190" in d["error"]
-    me = ok("/api/instagram/connect", {"ig_user_id": "999", "access_token": "IGTOKEN"})
-    assert me["username"] == "test_account"
-    con = state()["connections"]["instagram"]
-    assert con["connected"] and con["username"] == "test_account" and "access_token" not in json.dumps(state())
-    assert oct((ctx["data"] / "instagram.json").stat().st_mode & 0o777) == "0o600"
-    r = ok(f"/api/reels/{vr}/publish/instagram", {"caption": "Custom caption #test"})
-    assert r["publish"]["instagram"]["details"]["caption"] == "Custom caption #test"
-    r = ok(f"/api/reels/{vr}/publish/instagram/upload")
-    assert r["publish"]["instagram"]["state"] == "uploading"
-    st, d = call("POST", f"/api/reels/{vr}/publish/instagram/upload")
+def ig_account(name, uid, token="IGTOKEN"):
+    return ok("/api/accounts/instagram", {"name": name, "ig_user_id": uid, "access_token": token})["account"]
+
+
+def yt_signin(code="GOODCODE", account=None, name=""):
+    """Sign a YouTube channel in through the stand-in Google, as the browser would. Returns the page."""
+    ok("/api/youtube/client", {"client_id": "123-abc.apps.googleusercontent.com", "client_secret": "SECRET"})
+    d = ok(f"/api/accounts/youtube/{account}/signin" if account else "/api/accounts/youtube", {"name": name})
+    q = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(d["auth_url"]).query))
+    Mock.tokens["challenge"] = q["code_challenge"]
+    st, page = call("GET", f"/?state={urllib.parse.quote(q['state'])}&code={code}")
+    return page, q
+
+
+def account(platform, aid):
+    return next(a for a in state()["accounts"][platform] if a["id"] == aid)
+
+
+def link(project, instagram=None, youtube=None):
+    p = next(x for x in state()["projects"] if x["id"] == project)
+    links = {"instagram": list(p.get("accounts", {}).get("instagram", [])), "youtube": list(p.get("accounts", {}).get("youtube", []))}
+    for pl, ids in (("instagram", instagram), ("youtube", youtube)):
+        if ids is not None:
+            links[pl] = ids
+    return ok("/api/projects", {"id": project, "accounts": links})
+
+
+def posted(rid, pl, aid, timeout=60):
+    return wait(lambda: reel(rid)["publish"][pl][aid] if reel(rid)["publish"][pl][aid]["state"] in ("posted", "failed") else None, f"{pl} upload", timeout)
+
+
+def t_accounts(ctx):
+    """Several Instagram accounts and YouTube channels; each project publishes only to the accounts linked to it."""
+    a = ig_account("Main page", "111")
+    assert a["label"] == "Main page" and a["connected"] and a["username"] == "test_account" and a["id"].startswith("ig-")
+    b = ig_account("Second page", "222")
+    assert oct((ctx["data"] / "accounts" / "instagram" / f"{a['id']}.json").stat().st_mode & 0o777) == "0o600"
+    st, d = call("POST", "/api/accounts/instagram", {"ig_user_id": "111", "access_token": "IGTOKEN"})
+    assert st == 400 and "already here" in d["error"]
+    st, d = call("POST", "/api/accounts/instagram", {"ig_user_id": "333"})
     assert st == 400
-    x = wait(lambda: reel(vr)["publish"]["instagram"] if reel(vr)["publish"]["instagram"]["state"] in ("posted", "failed") else None, "instagram post", 60)
+    st, d = call("POST", "/api/accounts/instagram", {"name": "Broken", "ig_user_id": "444", "access_token": "WRONG"})
+    assert st == 400 and "190" in d["error"]
+    broken = next(x for x in state()["accounts"]["instagram"] if x["name"] == "Broken")
+    assert broken["problem"] and broken["connected"]
+    ok(f"/api/accounts/instagram/{broken['id']}", method="DELETE")
+    assert ok(f"/api/accounts/instagram/{b['id']}", {"name": "Second"})["account"]["label"] == "Second"
+    # a project linked to one account only
+    p = ok("/api/projects", {"name": "Linked", "site": "kling", "accounts": {"instagram": [b["id"]], "youtube": []}})
+    assert p["accounts"] == {"instagram": [b["id"]], "youtube": []}
+    st, _ = call("POST", "/api/projects", {"id": p["id"], "accounts": {"instagram": ["ig-000000"]}})
+    assert st == 400
+    r = new_reel(p["id"], "Only second")
+    import_and_wait(r, 0, ctx["videos"]["tall"])
+    rr = built(r)
+    assert list(rr["publish"]["instagram"]) == [b["id"]] and rr["publish"]["youtube"] == {}
+    st, d = call("POST", f"/api/reels/{r['id']}/publish/instagram/{a['id']}/upload")
+    assert st == 400 and "isn't linked" in d["error"]
+    ok(f"/api/reels/{r['id']}/publish/instagram/{b['id']}/upload")
+    x = posted(r["id"], "instagram", b["id"])
+    assert x["state"] == "posted" and x["account"] == b["id"], x
+    assert a["id"] not in reel(r["id"])["publish"]["instagram"]
+    # two YouTube channels; signing the same channel in again updates it instead of adding a copy
+    page, _ = yt_signin("GOODCODE", name="Nature channel")
+    assert b"Test Channel" in page
+    page, _ = yt_signin("GOODCODE2")
+    assert b"Second Channel" in page
+    page, _ = yt_signin("GOODCODE")
+    yts = state()["accounts"]["youtube"]
+    assert sorted(c["channel_title"] for c in yts if c["connected"]) == ["Second Channel", "Test Channel"], yts
+    c1 = next(c for c in yts if c["channel_title"] == "Test Channel")
+    c2 = next(c for c in yts if c["channel_title"] == "Second Channel")
+    assert c1["label"] == "Nature channel" and c2["label"] == "Second Channel"
+    assert (ctx["data"] / "youtube-client.json").exists() and state()["youtube_client"]["has_client"]
+    link(p["id"], youtube=[c2["id"]])
+    assert list(reel(r["id"])["publish"]["youtube"]) == [c2["id"]]
+    ok(f"/api/reels/{r['id']}/publish/youtube/{c2['id']}/upload")
+    y = posted(r["id"], "youtube", c2["id"])
+    assert y["state"] == "posted", y
+    st, d = call("POST", f"/api/reels/{r['id']}/publish/youtube/{c1['id']}/upload")
+    assert st == 400 and "isn't linked" in d["error"]
+    # stats per account
+    assert ok(f"/api/publish/youtube/{c2['id']}/stats")["updated"] == 1
+    # removing an account unlinks it; the video keeps its record (history)
+    ok(f"/api/accounts/instagram/{b['id']}", method="DELETE")
+    assert next(x for x in state()["projects"] if x["id"] == p["id"])["accounts"]["instagram"] == []
+    assert reel(r["id"])["publish"]["instagram"][b["id"]]["state"] == "posted"
+    ok(f"/api/accounts/youtube/{c2['id']}", method="DELETE")
+    assert ("revoke", "RT2") in Mock.log
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    ok(f"/api/projects/{p['id']}", method="DELETE")
+    ctx["ig_main"], ctx["yt_main"] = a["id"], c1["id"]
+
+
+def t_instagram(ctx):
+    vr = ctx.get("vertical_reel") or _quick_vertical(ctx)
+    acc = ctx.get("ig_main") or ig_account("Main page", "111")["id"]
+    link("cinematic-nature", instagram=[acc])
+    r = ok(f"/api/reels/{vr}/publish/instagram/{acc}", {"caption": "Custom caption #test"})
+    assert r["publish"]["instagram"][acc]["details"]["caption"] == "Custom caption #test"
+    r = ok(f"/api/reels/{vr}/publish/instagram/{acc}/upload")
+    assert r["publish"]["instagram"][acc]["state"] == "uploading"
+    st, d = call("POST", f"/api/reels/{vr}/publish/instagram/{acc}/upload")
+    assert st == 400
+    x = posted(vr, "instagram", acc)
     assert x["state"] == "posted" and x["media_id"] == "MEDIA42" and x["permalink"].endswith("/FAKE/"), x
     assert ("ig media", "REELS", "resumable", "Custom caption #test") in Mock.log and any(e[0] == "ig upload" and e[2] for e in Mock.log)
-    st, d = call("POST", f"/api/reels/{vr}/publish/instagram/upload")
+    st, d = call("POST", f"/api/reels/{vr}/publish/instagram/{acc}/upload")
     assert st == 400 and "Already" in d["error"]
     if ctx.get("landscape_reel"):
-        st, d = call("POST", f"/api/reels/{ctx['landscape_reel']}/publish/instagram/upload")
+        lp = reel(ctx["landscape_reel"])["project_id"]
+        link(lp, instagram=[acc])
+        st, d = call("POST", f"/api/reels/{ctx['landscape_reel']}/publish/instagram/{acc}/upload")
         assert st == 400 and "Landscape" in d["error"]
     ok("/api/publish/instagram/stats")
-    stx = reel(vr)["publish"]["instagram"]["stats"]
+    stx = reel(vr)["publish"]["instagram"][acc]["stats"]
     assert stx["likes"] == 88 and stx["views"] == 1234 and stx["reach"] == 900 and stx["fetched"]
-    ok(f"/api/reels/{vr}/publish/instagram/stats")
-    pj = json.loads((ctx["data"] / "reels" / reel(vr)["folder"] / "publish" / "instagram.json").read_text())
+    ok(f"/api/reels/{vr}/publish/instagram/{acc}/stats")
+    pj = json.loads((ctx["data"] / "reels" / reel(vr)["folder"] / "publish" / "instagram" / f"{acc}.json").read_text())
     assert pj["status"] == "posted" and pj["sent"]["caption"] == "Custom caption #test"
-    f = ok(f"/api/reels/{vr}/publish/instagram/forget")
-    assert f["publish"]["instagram"]["state"] == "ready" and f["publish"]["instagram"]["details"]["caption"] == "Custom caption #test"
-    r = ok(f"/api/reels/{vr}/publish/instagram", {"reset": True})
-    assert r["publish"]["instagram"]["details"]["caption"].startswith(reel(vr)["title"])
-    assert ok("/api/instagram/test")["username"] == "test_account"
-    ok("/api/instagram/disconnect")
-    assert state()["connections"]["instagram"]["connected"] is False
+    f = ok(f"/api/reels/{vr}/publish/instagram/{acc}/forget")
+    assert f["publish"]["instagram"][acc]["state"] == "ready" and f["publish"]["instagram"][acc]["details"]["caption"] == "Custom caption #test"
+    r = ok(f"/api/reels/{vr}/publish/instagram/{acc}", {"reset": True})
+    assert r["publish"]["instagram"][acc]["details"]["caption"].startswith(reel(vr)["title"])
+    assert ok(f"/api/accounts/instagram/{acc}/test")["account"]["username"] == "test_account"
 
 
 def t_youtube(ctx):
     vr = ctx.get("vertical_reel") or _quick_vertical(ctx)
     st, d = call("POST", "/api/youtube/client", {"client_id": "nope", "client_secret": "x"})
     assert st == 400
-    st, d = call("POST", f"/api/reels/{vr}/publish/youtube/upload")
-    assert st == 400 and "not connected" in d["error"]
-    d = ok("/api/youtube/client", {"client_id": "123-abc.apps.googleusercontent.com", "client_secret": "SECRET"})
-    q = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(d["auth_url"]).query))
-    assert d["auth_url"].startswith(f"http://127.0.0.1:{G_PORT}/auth?") or d["auth_url"].startswith("https://accounts.google.com/")
+    page, q = yt_signin("GOODCODE")
     assert q["redirect_uri"] == f"http://127.0.0.1:{PORT}" and q["response_type"] == "code" and q["code_challenge_method"] == "S256"
-    assert q["access_type"] == "offline" and q["prompt"] == "consent" and "youtube.upload" in q["scope"] and len(q["code_challenge"]) == 43
-    Mock.tokens["challenge"] = q["code_challenge"]
-    st, page = call("GET", f"/?state=WRONG&code=GOODCODE")
-    assert st == 200 and b"failed" in page
-    st, page = call("GET", f"/?state={urllib.parse.quote(q['state'])}&code=GOODCODE")
-    assert st == 200 and b"YouTube connected" in page and b"Test Channel" in page, page[:300]
+    assert q["access_type"] == "offline" and "consent" in q["prompt"] and "youtube.upload" in q["scope"] and len(q["code_challenge"]) == 43
+    assert b"YouTube connected" in page and b"Test Channel" in page, page[:300]
     st, page = call("GET", f"/?state={urllib.parse.quote(q['state'])}&code=GOODCODE")
     assert b"failed" in page, "a sign-in link must work only once"
-    con = state()["connections"]["youtube"]
-    assert con["connected"] and con["channel_title"] == "Test Channel" and "SECRET" not in json.dumps(state()) and "RT1" not in json.dumps(state())
-    assert oct((ctx["data"] / "youtube.json").stat().st_mode & 0o777) == "0o600"
+    st, page = call("GET", "/?state=WRONG&code=GOODCODE")
+    assert b"failed" in page
     st, page = call("GET", "/?state=X&error=access_denied")
     assert b"access_denied" in page
-    # details: defaults from the project, edits, validation
-    yd = reel(vr)["publish"]["youtube"]["details"]
+    acc = next(c for c in state()["accounts"]["youtube"] if c["channel_title"] == "Test Channel")["id"]
+    assert oct((ctx["data"] / "accounts" / "youtube" / f"{acc}.json").stat().st_mode & 0o777) == "0o600"
+    link("cinematic-nature", youtube=[acc])
+    yd = reel(vr)["publish"]["youtube"][acc]["details"]
     assert yd["title"] == "Leopard dawn" and yd["category"] == "15" and yd["privacy"] == "public" and yd["synthetic"] is True, yd
-    st, _ = call("POST", f"/api/reels/{vr}/publish/youtube", {"privacy": "secret"})
+    st, _ = call("POST", f"/api/reels/{vr}/publish/youtube/{acc}", {"privacy": "secret"})
     assert st == 400
-    r = ok(f"/api/reels/{vr}/publish/youtube", {"privacy": "unlisted", "tags": "leopard, big cats, ai video", "title": "x" * 150})
-    assert r["publish"]["youtube"]["details"]["privacy"] == "unlisted" and len(r["publish"]["youtube"]["details"]["title"]) == 100
-    ok(f"/api/reels/{vr}/publish/youtube", {"title": "Leopard <b>dawn</b>"})
-    assert r["publish"]["youtube"]["kind"] == "short"
-    # upload in pieces, with one failure in the middle that must be resumed
-    ok(f"/api/reels/{vr}/publish/youtube/upload")
-    x = wait(lambda: reel(vr)["publish"]["youtube"] if reel(vr)["publish"]["youtube"]["state"] in ("posted", "failed") else None, "youtube upload", 60)
-    assert x["state"] == "posted" and x["video_id"] == "VID123" and x["url"].endswith("/shorts/VID123") and x["kind"] == "short", x
+    r = ok(f"/api/reels/{vr}/publish/youtube/{acc}", {"privacy": "unlisted", "tags": "leopard, big cats, ai video", "title": "x" * 150})
+    assert r["publish"]["youtube"][acc]["details"]["privacy"] == "unlisted" and len(r["publish"]["youtube"][acc]["details"]["title"]) == 100
+    ok(f"/api/reels/{vr}/publish/youtube/{acc}", {"title": "Leopard <b>dawn</b>"})
+    assert r["publish"]["youtube"][acc]["kind"] == "short"
+    ok(f"/api/reels/{vr}/publish/youtube/{acc}/upload")
+    x = posted(vr, "youtube", acc)
+    assert x["state"] == "posted" and x["video_id"].startswith("VID") and x["url"].endswith("/shorts/" + x["video_id"]) and x["kind"] == "short", x
     assert Mock.yt["meta"]["snippet"]["title"] == "Leopard bdawn/b" and Mock.yt["meta"]["snippet"]["tags"] == ["leopard", "big cats", "ai video"]
     assert Mock.yt["meta"]["status"] == {"privacyStatus": "unlisted", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}
     assert any(e[0] == "yt 503" for e in Mock.log) and any(e[0] == "yt status query" for e in Mock.log)
     assert Mock.yt["got"] == Mock.yt["total"] == (ctx["data"] / reel(vr)["final"]).stat().st_size
-    st, d = call("POST", f"/api/reels/{vr}/publish/youtube/upload")
-    assert st == 400
-    # a landscape video goes up as a normal video
     if ctx.get("landscape_reel"):
-        ok(f"/api/reels/{ctx['landscape_reel']}/publish/youtube/upload")
-        y = wait(lambda: reel(ctx["landscape_reel"])["publish"]["youtube"] if reel(ctx["landscape_reel"])["publish"]["youtube"]["state"] in ("posted", "failed") else None, "landscape upload", 60)
-        assert y["state"] == "posted" and y["kind"] == "video" and y["url"].endswith("watch?v=VID124"), y
+        lr = ctx["landscape_reel"]
+        link(reel(lr)["project_id"], youtube=[acc])
+        ok(f"/api/reels/{lr}/publish/youtube/{acc}/upload")
+        y = posted(lr, "youtube", acc)
+        assert y["state"] == "posted" and y["kind"] == "video" and "watch?v=" in y["url"], y
     ok("/api/publish/youtube/stats")
-    s = reel(vr)["publish"]["youtube"]["stats"]
+    s = reel(vr)["publish"]["youtube"][acc]["stats"]
     assert s["views"] == 5000 and s["likes"] == 300 and s["comments"] == 12 and s["privacy"] == "public"
-    assert ok("/api/youtube/test")["channel_title"] == "Test Channel"
-    ok("/api/youtube/disconnect")
-    assert ("revoke", "RT1") in Mock.log and state()["connections"]["youtube"]["connected"] is False
+    assert ok(f"/api/accounts/youtube/{acc}/test")["result"]["channel_title"] == "Test Channel"
+    ctx["yt_main"] = acc
 
 
 def t_expiry(ctx):
-    """Expired or revoked sign-ins are noticed, shown, block uploads with a clear message, and clear on reconnecting."""
+    """Expired or revoked sign-ins are noticed per account, block uploads with a clear message, and clear on reconnecting."""
     vr = ctx.get("vertical_reel") or _quick_vertical(ctx)
-    for pl in ("instagram", "youtube"):   # start clean (earlier groups may have posted this video)
-        ok(f"/api/reels/{vr}/publish/{pl}/forget")
-    # ---- Instagram
-    ok("/api/instagram/connect", {"ig_user_id": "999", "access_token": "IGTOKEN"})
-    c = state()["connections"]["instagram"]
+    ig = ig_account("Expiry test", "777")["id"]
+    link("cinematic-nature", instagram=[ig])
+    c = account("instagram", ig)
     assert c["problem"] is None and c["token_saved"] and c["token_age_days"] == 0 and c["expires_soon"] is False
     Mock.flags["ig_expired"] = True
     r = ok("/api/connections/check")
-    assert r["result"]["instagram"] == "expired", r
-    p = state()["connections"]["instagram"]["problem"]
-    assert p["kind"] == "expired" and "Instagram sign-in" in p["message"] and "190" in p["detail"], p
-    st, d = call("POST", f"/api/reels/{vr}/publish/instagram/upload")
+    assert r["result"][ig] == "expired", r
+    p = account("instagram", ig)["problem"]
+    assert p["kind"] == "expired" and "sign-in" in p["message"] and "190" in p["detail"], p
+    st, d = call("POST", f"/api/reels/{vr}/publish/instagram/{ig}/upload")
     assert st == 409 and "needs reconnecting" in d["error"], d
-    st, d = call("POST", "/api/publish/instagram/stats")
-    assert st in (400, 409)
     Mock.flags["ig_expired"] = False
-    ok("/api/instagram/connect", {"ig_user_id": "999", "access_token": "IGTOKEN"})   # reconnecting clears it
-    assert state()["connections"]["instagram"]["problem"] is None
-    # the token runs out in the middle of an upload: the video says so and the connection is marked
-    ok(f"/api/reels/{vr}/publish/instagram/upload")
+    ok(f"/api/accounts/instagram/{ig}", {"access_token": "IGTOKEN"})   # pasting a token again clears it
+    assert account("instagram", ig)["problem"] is None
+    ok(f"/api/reels/{vr}/publish/instagram/{ig}/upload")
     Mock.flags["ig_expired"] = True
-    x = wait(lambda: reel(vr)["publish"]["instagram"] if reel(vr)["publish"]["instagram"]["state"] in ("failed", "posted") else None, "failed upload", 30)
+    x = posted(vr, "instagram", ig, 30)
     Mock.flags["ig_expired"] = False
-    if x["state"] == "failed":   # (the expiry can only be seen if it happened before the upload finished)
-        assert "sign-in expired" in x["error"] and state()["connections"]["instagram"]["problem"], x
-        assert ok("/api/instagram/test")["username"] == "test_account"   # a working call clears the problem
-        assert state()["connections"]["instagram"]["problem"] is None
-    # an old token warns before it stops working
-    f = ctx["data"] / "instagram.json"
+    if x["state"] == "failed":
+        assert "sign-in expired" in x["error"] and account("instagram", ig)["problem"], x
+        ok(f"/api/accounts/instagram/{ig}/test")
+        assert account("instagram", ig)["problem"] is None
+    f = ctx["data"] / "accounts" / "instagram" / f"{ig}.json"
     data = json.loads(f.read_text())
     old = (datetime.datetime.now().astimezone() - datetime.timedelta(days=55)).isoformat(timespec="seconds")
     f.write_text(json.dumps({**data, "token_saved": old}))
-    c = state()["connections"]["instagram"]
+    c = account("instagram", ig)
     assert c["expires_soon"] is True and c["token_age_days"] == 55, c
-    ok("/api/instagram/disconnect")
-    c = state()["connections"]["instagram"]
-    assert c["connected"] is False and c["problem"] is None and c["expires_soon"] is False
-    # ---- YouTube
-    d = ok("/api/youtube/client", {"client_id": "123-abc.apps.googleusercontent.com", "client_secret": "SECRET"})
-    q = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(d["auth_url"]).query))
-    Mock.tokens["challenge"] = q["code_challenge"]
-    st, page = call("GET", f"/?state={urllib.parse.quote(q['state'])}&code=GOODCODE")
-    assert b"YouTube connected" in page
+    ok(f"/api/accounts/instagram/{ig}", method="DELETE")
+    # YouTube: a revoked sign-in on one channel
+    yt = ctx.get("yt_main") or next(c for c in state()["accounts"]["youtube"] if c["connected"])["id"] if any(
+        c["connected"] for c in state()["accounts"]["youtube"]) else None
+    if not yt:
+        yt_signin("GOODCODE")
+        yt = next(c for c in state()["accounts"]["youtube"] if c["channel_title"] == "Test Channel")["id"]
+    link("cinematic-nature", youtube=[yt])
+    ok(f"/api/reels/{vr}/publish/youtube/{yt}/forget")
     Mock.flags["yt_revoked"] = True
-    f = ctx["data"] / "youtube.json"
+    f = ctx["data"] / "accounts" / "youtube" / f"{yt}.json"
     f.write_text(json.dumps({**json.loads(f.read_text()), "access_expires": 0}))   # make it ask Google for a new access token
     r = ok("/api/connections/check")
-    assert r["result"]["youtube"] == "expired", r
-    p = state()["connections"]["youtube"]["problem"]
-    assert p and "YouTube sign-in" in p["message"] and "Testing" in p["message"]
-    st, d = call("POST", f"/api/reels/{vr}/publish/youtube/upload")
+    assert r["result"][yt] == "expired", r
+    p = account("youtube", yt)["problem"]
+    assert p and "sign-in" in p["message"] and "Testing" in p["message"]
+    st, d = call("POST", f"/api/reels/{vr}/publish/youtube/{yt}/upload")
     assert st == 409 and "needs reconnecting" in d["error"]
     Mock.flags["yt_revoked"] = False
-    d = ok("/api/youtube/connect")   # sign in again
-    q = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(d["auth_url"]).query))
-    Mock.tokens["challenge"] = q["code_challenge"]
-    st, page = call("GET", f"/?state={urllib.parse.quote(q['state'])}&code=GOODCODE")
-    assert b"YouTube connected" in page and state()["connections"]["youtube"]["problem"] is None
-    ok("/api/youtube/disconnect")
-    # nothing connected: the check says so and marks nothing
-    r = ok("/api/connections/check")
-    assert r["result"] == {"instagram": "not connected", "youtube": "not connected"}
+    page, _ = yt_signin("GOODCODE", account=yt)   # sign that channel in again
+    assert b"YouTube connected" in page and account("youtube", yt)["problem"] is None
 
 
 def t_migration(ctx):
-    r = next(r for r in state()["reels"] if r["id"] == "r-aaaaaa")
-    x = r["publish"]["instagram"]
+    """Older data: one Instagram/YouTube connection each, and one publish record per platform, become accounts."""
+    s = state()
+    igs = s["accounts"]["instagram"]
+    assert len(igs) == 1 and igs[0]["connected"] and igs[0]["username"] == "old_user", igs
+    ig = igs[0]["id"]
+    assert s["youtube_client"]["has_client"] and s["youtube_client"]["client_id"].startswith("123-")
+    yts = s["accounts"]["youtube"]
+    assert len(yts) == 1 and yts[0]["name"] == "Earlier posts" and not yts[0]["connected"], yts
+    for p in s["projects"]:   # the old single connection applied to every project
+        assert p["accounts"]["instagram"] == [ig], p
+    r = next(r for r in s["reels"] if r["id"] == "r-aaaaaa")
+    x = r["publish"]["instagram"][ig]
     assert x["state"] == "posted" and x["media_id"] == "MEDIA9" and x["details"]["caption"] == "Old caption" and x["stats"]["likes"] == 3
-    folder = ctx["data"] / "reels" / "old-one--aaaaaa"
-    assert (folder / "publish" / "instagram.json").exists() and not (folder / "stats.json").exists()
-    assert "post_status" not in json.loads((folder / "reel.json").read_text())
-    assert (ctx["data"] / "projects").exists() and not (ctx["data"] / "styles").exists()
+    r2 = next(r for r in s["reels"] if r["id"] == "r-bbbbbb")
+    y = r2["publish"]["youtube"][yts[0]["id"]]
+    assert y["state"] == "posted" and y["video_id"] == "VIDOLD" and y["linked"] is False
+    d = ctx["data"]
+    for gone in ("instagram.json", "youtube.json", "reels/old-one--aaaaaa/publish/instagram.json", "reels/old-one--aaaaaa/stats.json",
+                 "reels/old-two--bbbbbb/publish/youtube.json"):
+        assert not (d / gone).exists(), gone
+    assert (d / "reels" / "old-one--aaaaaa" / "publish" / "instagram" / f"{ig}.json").exists()
+    assert "post_status" not in json.loads((d / "reels" / "old-one--aaaaaa" / "reel.json").read_text())
+    assert (d / "projects").exists() and not (d / "styles").exists()
 
 
 def _quick_vertical(ctx):
@@ -781,7 +868,8 @@ def _quick_vertical(ctx):
 
 # run in this order: migration reads the old data before later groups change it
 GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, "projects": t_projects, "sites": t_sites,
-          "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry}
+          "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
+          "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry}
 
 
 # ================================================================ runner
@@ -799,6 +887,16 @@ def seed_old_layout(data):
                                                   "ig_permalink": "https://www.instagram.com/reel/OLD/", "posted_at": "2026-11-20T10:00:00+05:30",
                                                   "clip_order": []}))
     (folder / "stats.json").write_text(json.dumps({"_v": 1, "likes": 3, "fetched": "2026-11-21T10:00:00+05:30"}))
+    # the one-connection-per-platform layout (before accounts): a connected Instagram, a YouTube app without a channel,
+    # and a video with one YouTube record
+    (data / "instagram.json").write_text(json.dumps({"_v": 1, "ig_user_id": "999", "access_token": "IGTOKEN", "username": "old_user"}))
+    (data / "youtube.json").write_text(json.dumps({"_v": 1, "client_id": "123-abc.apps.googleusercontent.com", "client_secret": "SECRET"}))
+    two = data / "reels" / "old-two--bbbbbb"
+    (two / "publish").mkdir(parents=True)
+    (two / "reel.json").write_text(json.dumps({"_v": 1, "id": "r-bbbbbb", "project": "anime-shorts", "title": "Old two", "stage": "making",
+                                               "clip_order": []}))
+    (two / "publish" / "youtube.json").write_text(json.dumps({"_v": 1, "status": "posted", "video_id": "VIDOLD",
+                                                              "url": "https://www.youtube.com/shorts/VIDOLD"}))
 
 
 def main():

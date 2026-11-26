@@ -80,9 +80,9 @@ public final class Model {
     }
 
     /** The text that will be sent: the video's own edits, else the project's templates. */
-    public static Map<String, Object> publishDetails(Map<String, Object> reel, String platform) {
+    public static Map<String, Object> publishDetails(Map<String, Object> reel, String platform, String accountId) {
         Map<String, Object> project = project(reel);
-        Map<String, Object> rec = U.map(U.map(reel.get("publish")).get(platform));
+        Map<String, Object> rec = record(reel, platform, accountId);
         if (platform.equals("instagram")) {
             return U.obj("caption", rec.get("caption") != null ? U.str(rec, "caption")
                     : fill(project.containsKey("caption_template") ? U.str(project, "caption_template") : "{title}", reel));
@@ -130,12 +130,26 @@ public final class Model {
 
     public static boolean isUploading(String status) { return UPLOADING.contains(status) || status.startsWith("uploading"); }
 
-    /** not ready, ready, not suitable, uploading, failed, posted. */
-    public static String platformState(Map<String, Object> reel, String platform) {
-        Map<String, Object> rec = U.map(U.map(reel.get("publish")).get(platform));
+    /** The video's record for one account, without creating it ({} if none). */
+    public static Map<String, Object> record(Map<String, Object> reel, String platform, String accountId) {
+        return U.map(U.map(U.map(reel.get("publish")).get(platform)).get(accountId));
+    }
+
+    /** The accounts this video's project publishes to (that still exist), in the project's order. */
+    public static List<String> linked(Map<String, Object> reel, String platform) {
+        List<String> out = new ArrayList<>();
+        for (Object id : U.list(U.map(project(reel).get("accounts")).get(platform)))
+            if (Accounts.get(platform, String.valueOf(id)) != null && !out.contains(String.valueOf(id))) out.add(String.valueOf(id));
+        return out;
+    }
+
+    /** not linked, not ready, ready, not suitable, uploading, failed, posted. */
+    public static String platformState(Map<String, Object> reel, String platform, String accountId) {
+        Map<String, Object> rec = record(reel, platform, accountId);
         String st = U.str(rec, "status");
         if (st.equals("posted")) return "posted";
         if (isUploading(st)) return "uploading";
+        if (!linked(reel, platform).contains(accountId)) return "not linked";
         if (!phase(reel).equals("ready")) return st.equals("error") ? "failed" : "not ready";
         if (!unsuitable(reel, platform).isEmpty()) return "not suitable";
         return st.equals("error") ? "failed" : "ready";
@@ -152,16 +166,27 @@ public final class Model {
         out.put("clips", clips);
         out.put("final_file", U.truthy(reel, "final") ? "user-data/" + U.str(reel, "final") : "");
         out.put("downloads_folder", Store.udRel(Store.downloadsDir(reel)));
+        // publish.<platform>.<account id>: every linked account, plus any other account this video already has a record for
         Map<String, Object> pub = new LinkedHashMap<>();
         for (String p : Store.PLATFORMS) {
-            Map<String, Object> rec = new LinkedHashMap<>(U.map(U.map(reel.get("publish")).get(p)));
-            rec.put("state", platformState(reel, p));
-            rec.put("why_not", unsuitable(reel, p));
-            rec.put("details", publishDetails(reel, p));
-            if (p.equals("youtube")) rec.put("kind", youtubeKind(reel));
-            pub.put(p, rec);
+            List<String> ids = new ArrayList<>(linked(reel, p));
+            for (var e : U.map(U.map(reel.get("publish")).get(p)).entrySet())   // unlinked accounts only if there's something to show
+                if (!ids.contains(e.getKey()) && U.map(e.getValue()).values().stream().anyMatch(U::truthy)) ids.add(e.getKey());
+            Map<String, Object> byAcc = new LinkedHashMap<>();
+            for (String id : ids) {
+                Map<String, Object> rec = new LinkedHashMap<>(record(reel, p, id));
+                rec.put("account", id);
+                rec.put("linked", linked(reel, p).contains(id));
+                rec.put("state", platformState(reel, p, id));
+                rec.put("why_not", unsuitable(reel, p));
+                rec.put("details", publishDetails(reel, p, id));
+                if (p.equals("youtube")) rec.put("kind", youtubeKind(reel));
+                byAcc.put(id, rec);
+            }
+            pub.put(p, byAcc);
         }
         out.put("publish", pub);
+        out.put("youtube_kind", youtubeKind(reel));
         return out;
     }
 

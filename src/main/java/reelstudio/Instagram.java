@@ -15,10 +15,11 @@ final class Instagram {
 
     record Conn(String userId, String token, String base) {}
 
-    static Conn settings() throws Net.PubError {
-        Map<String, Object> ig = Store.loadConnection("instagram");
+    static Conn settings(String accountId) throws Net.PubError {
+        Map<String, Object> ig = Accounts.get("instagram", accountId);
+        if (ig == null) throw new Net.PubError("That Instagram account isn't in the studio any more.");
         if (!U.truthy(ig, "ig_user_id") || !U.truthy(ig, "access_token"))
-            throw new Net.PubError("Instagram is not connected. Open Dashboards → Instagram and connect it.");
+            throw new Net.PubError("This Instagram account isn't connected. Open Dashboards → Instagram and connect it.");
         if (Config.get("graphApi").isEmpty() || Config.get("graphVersion").isEmpty())
             throw new Net.PubError("graphApi and graphVersion must be set in settings.txt.");
         return new Conn(U.str(ig, "ig_user_id"), U.str(ig, "access_token"),
@@ -40,22 +41,25 @@ final class Instagram {
         return m;
     }
 
-    static Map<String, Object> test() throws Net.PubError {
-        Conn c = settings();
+    static Map<String, Object> test(String accountId) throws Net.PubError {
+        Conn c = settings(accountId);
         Map<String, Object> me = get(c.base() + "/" + c.userId(), p("fields", "username", "access_token", c.token()));
         synchronized (Store.LOCK) {
-            Map<String, Object> ig = Store.loadConnection("instagram");
-            ig.put("username", U.str(me, "username"));
-            ig.put("checked", U.stamp());
-            Store.saveConnection("instagram", ig);
+            Map<String, Object> ig = Accounts.get("instagram", accountId);
+            if (ig != null) {
+                ig.put("username", U.str(me, "username"));
+                ig.put("checked", U.stamp());
+                Accounts.save("instagram", ig);
+            }
         }
-        Connections.ok("instagram");
+        Connections.ok("instagram", accountId);
         return me;
     }
 
     /** Publish the video's final.mp4 as a Reel with the resumable upload flow (no public URL needed). */
-    static Map<String, Object> upload(Map<String, Object> reel, Map<String, Object> details, Consumer<String> status) throws Net.PubError {
-        Conn c = settings();
+    static Map<String, Object> upload(String accountId, Map<String, Object> reel, Map<String, Object> details, Consumer<String> status)
+            throws Net.PubError {
+        Conn c = settings(accountId);
         Path path = Config.UD.resolve(U.str(reel, "final"));
         status.accept("creating container");
         Map<String, Object> created = post(c.base() + "/" + c.userId() + "/media", p("media_type", "REELS", "upload_type", "resumable",
@@ -93,8 +97,8 @@ final class Instagram {
 
     /** Numbers for posted reels. Likes/comments need only the posting permissions; views, reach, shares and saves need
      *  'instagram_manage_insights' on the token as well. recs: reel id -> record; returns reel id -> stats. */
-    static Map<String, Map<String, Object>> stats(Map<String, Map<String, Object>> recs) throws Net.PubError {
-        Conn c = settings();
+    static Map<String, Map<String, Object>> stats(String accountId, Map<String, Map<String, Object>> recs) throws Net.PubError {
+        Conn c = settings(accountId);
         Map<String, Map<String, Object>> out = new LinkedHashMap<>();
         for (var e : recs.entrySet()) {
             String media = U.str(e.getValue(), "media_id");

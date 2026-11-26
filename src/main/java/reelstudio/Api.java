@@ -35,41 +35,74 @@ public final class Api {
     /** Calls that go over the network: outside the lock, so the page stays responsive. */
     private static Resp network(Req q) {
         List<String> p = q.parts();
-        if (q.method().equals("POST") && p.size() == 3 && p.get(0).equals("publish") && Store.PLATFORMS.contains(p.get(1)) && p.get(2).equals("stats")) {
+        boolean post = q.method().equals("POST");
+        // stats: /publish/<platform>/stats (every account), /publish/<platform>/<account>/stats, /reels/<id>/publish/<platform>/<account>/stats
+        if (post && p.size() >= 3 && p.get(0).equals("publish") && Store.PLATFORMS.contains(p.get(1)) && p.get(p.size() - 1).equals("stats")
+                && p.size() <= 4) {
             List<String> ids = null;
             if (q.body().get("reel_ids") instanceof List<?> l) { ids = new ArrayList<>(); for (Object o : l) ids.add(String.valueOf(o)); }
-            return Publish.refreshStats(p.get(1), ids);
+            return Publish.refreshStats(p.get(1), p.size() == 4 ? p.get(2) : null, ids);
         }
-        if (q.method().equals("POST") && p.size() == 5 && p.get(0).equals("reels") && p.get(2).equals("publish")
-                && Store.PLATFORMS.contains(p.get(3)) && p.get(4).equals("stats"))
-            return Publish.refreshStats(p.get(3), List.of(p.get(1)));
+        if (post && p.size() == 6 && p.get(0).equals("reels") && p.get(2).equals("publish") && Store.PLATFORMS.contains(p.get(3))
+                && p.get(5).equals("stats"))
+            return Publish.refreshStats(p.get(3), p.get(4), List.of(p.get(1)));
         if (q.is("POST", "connections", "check")) {
             Map<String, Object> result = Connections.checkAll();
-            return Resp.ok(U.obj("result", result, "connections", connectionsOut()));
+            return Resp.ok(U.obj("result", result, "accounts", Accounts.allOut()));
         }
-        String platform = p.size() == 2 && Store.PLATFORMS.contains(p.get(0)) ? p.get(0) : null;
+        if (p.isEmpty() || !p.get(0).equals("accounts") || p.size() < 2 || !Store.PLATFORMS.contains(p.get(1))) return null;
+        String platform = p.get(1), id = p.size() > 2 ? p.get(2) : null;
         try {
-            if (q.is("POST", "youtube", "test")) return Resp.ok(YouTube.channel());
-            if (q.is("POST", "youtube", "disconnect")) {
-                YouTube.disconnect();
-                return Resp.ok(U.obj("ok", true));
-            }
-            if (q.is("POST", "instagram", "test")) return Resp.ok(Instagram.test());
-            if (q.is("POST", "instagram", "connect")) {
+            // add an Instagram account, or change one's user ID / token (then test it)
+            if (post && platform.equals("instagram") && (p.size() == 2 || (p.size() == 3 && (q.body().containsKey("ig_user_id")
+                    || U.truthy(q.body(), "access_token"))))) {
+                String aid;
                 synchronized (Store.LOCK) {
-                    Map<String, Object> ig = Store.loadConnection("instagram");
-                    ig.put("ig_user_id", (q.body().containsKey("ig_user_id") ? U.str(q.body(), "ig_user_id") : U.str(ig, "ig_user_id")).strip());
+                    Map<String, Object> ig = id == null ? null : Accounts.get("instagram", id);
+                    if (id != null && ig == null) return Resp.err(404, "No such Instagram account.");
+                    boolean isNew = ig == null;
+                    if (isNew) ig = U.obj("id", Accounts.newId("instagram"), "name", U.str(q.body(), "name").strip(), "created", U.stamp());
+                    if (q.body().containsKey("ig_user_id")) ig.put("ig_user_id", U.str(q.body(), "ig_user_id").strip());
                     if (U.truthy(q.body(), "access_token")) {
                         String tok = U.str(q.body(), "access_token").strip();
                         if (!tok.equals(U.str(ig, "access_token"))) ig.put("token_saved", U.stamp());   // for the "expires soon" warning
                         ig.put("access_token", tok);
                     }
-                    Store.saveConnection("instagram", ig);
+                    if (q.body().containsKey("name")) ig.put("name", U.str(q.body(), "name").strip());
+                    if (!U.truthy(ig, "ig_user_id") || !U.truthy(ig, "access_token"))
+                        return Resp.err(400, "An Instagram account needs its user ID (a number) and an access token.");
+                    for (Map<String, Object> other : Accounts.list("instagram"))
+                        if (!U.str(other, "id").equals(U.str(ig, "id")) && U.str(other, "ig_user_id").equals(U.str(ig, "ig_user_id")))
+                            return Resp.err(400, "That Instagram account is already here (" + U.str(Accounts.out("instagram", other), "label") + "). Edit it instead.");
+                    Accounts.save("instagram", ig);
+                    aid = U.str(ig, "id");
+                    if (isNew) Accounts.linkToUnlinkedProjects("instagram", aid);
                 }
-                return Resp.ok(Instagram.test());
+                Map<String, Object> me;
+                try {
+                    me = Instagram.test(aid);
+                } catch (Net.PubError e) {
+                    Connections.problem("instagram", aid, e);
+                    return Resp.err(400, e.getMessage() + " (The account was saved; fix the token and press Save & test again.)");
+                }
+                return Resp.ok(U.obj("account", Accounts.out("instagram", Accounts.get("instagram", aid)), "username", me.get("username")));
+            }
+            if (post && p.size() == 4 && p.get(3).equals("test")) {
+                if (Accounts.get(platform, id) == null) return Resp.err(404, "No such account.");
+                Map<String, Object> r = platform.equals("instagram") ? Instagram.test(id) : YouTube.channel(id);
+                return Resp.ok(U.obj("account", Accounts.out(platform, Accounts.get(platform, id)), "result", r));
+            }
+            if (q.method().equals("DELETE") && p.size() == 3) {   // remove an account (YouTube: revoke the sign-in at Google first)
+                if (Accounts.get(platform, id) == null) return Resp.err(404, "No such account.");
+                if (platform.equals("youtube")) YouTube.revoke(id);
+                synchronized (Store.LOCK) {
+                    Accounts.unlinkEverywhere(platform, id);
+                    Accounts.delete(platform, id);
+                }
+                return Resp.ok(U.obj("ok", true));
             }
         } catch (Net.PubError e) {
-            if (platform != null) Connections.problem(platform, e);
+            if (id != null) Connections.problem(platform, id, e);
             return Resp.err(400, e.getMessage());
         }
         return null;
@@ -90,24 +123,12 @@ public final class Api {
         reels.sort(Comparator.comparing((Map<String, Object> x) -> U.str(x, "created")).reversed());
         List<Object> reelsOut = new ArrayList<>();
         for (Map<String, Object> r : reels) reelsOut.add(Model.reelOut(r));
-        return U.obj("sites", sites, "projects", projects, "reels", reelsOut, "ideas", Ideas.list(), "connections", connectionsOut(),
+        return U.obj("sites", sites, "projects", projects, "reels", reelsOut, "ideas", Ideas.list(), "accounts", Accounts.allOut(),
+                "youtube_client", U.obj("has_client", U.truthy(Accounts.client(), "client_id"), "client_id", U.str(Accounts.client(), "client_id"),
+                        "redirect_uri", Config.redirectUri()),
                 "config", U.obj("watch_folders", s.get("watch_folders"), "ffmpeg_threads", s.get("ffmpeg_threads"),
                         "accept_unknown_source", s.getOrDefault("accept_unknown_source", true),
                         "inbox", Store.downloadsDir(null).toString(), "user_data", Config.UD.toString(), "app_dir", Config.APP.toString()));
-    }
-
-    public static Map<String, Object> connectionsOut() {
-        Map<String, Object> ig = Store.loadConnection("instagram"), yt = Store.loadConnection("youtube");
-        return U.obj(
-                "instagram", U.obj("connected", U.truthy(ig, "ig_user_id") && U.truthy(ig, "access_token"),
-                        "ig_user_id", U.str(ig, "ig_user_id"), "username", U.str(ig, "username"), "checked", U.str(ig, "checked"),
-                        "problem", ig.get("problem"), "token_saved", U.str(ig, "token_saved"),
-                        "token_age_days", Connections.tokenAgeDays(ig), "token_lifetime_days", (long) Connections.IG_LIFETIME_DAYS,
-                        "expires_soon", U.truthy(ig, "access_token") && Connections.tokenAgeDays(ig) >= Connections.IG_WARN_DAYS),
-                "youtube", U.obj("has_client", U.truthy(yt, "client_id"), "client_id", U.str(yt, "client_id"),
-                        "connected", U.truthy(yt, "refresh_token"), "channel_title", U.str(yt, "channel_title"),
-                        "channel_id", U.str(yt, "channel_id"), "checked", U.str(yt, "checked"), "redirect_uri", Config.redirectUri(),
-                        "problem", yt.get("problem")));
     }
 
     /** For code already holding Store.LOCK (the Idea Board making a video). */
@@ -142,25 +163,36 @@ public final class Api {
             Store.writeJson(Store.settingsPath(), s);
             return Resp.ok(U.map(publicState().get("config")));
         }
+        // ---- the Google Cloud app all YouTube channels share
         if (q.is("POST", "youtube", "client")) {
             String cid = U.str(body, "client_id").strip(), secret = U.str(body, "client_secret").strip();
             if (!cid.endsWith(".apps.googleusercontent.com"))
                 return Resp.err(400, "That doesn't look like a Google OAuth client ID (it ends in .apps.googleusercontent.com).");
-            Map<String, Object> yt = Store.loadConnection("youtube");
-            if (!U.str(yt, "client_id").equals(cid)) yt = new LinkedHashMap<>();   // a different app: forget the old sign-in
-            yt.put("client_id", cid);
-            if (!secret.isEmpty()) yt.put("client_secret", secret);
-            Store.saveConnection("youtube", yt);
-            try { return Resp.ok(U.obj("auth_url", YouTube.authUrl())); } catch (Net.PubError e) { return Resp.err(400, e.getMessage()); }
+            Map<String, Object> c = Accounts.client();
+            boolean changed = !U.str(c, "client_id").equals(cid);
+            if (changed) c = new LinkedHashMap<>();
+            c.put("client_id", cid);
+            if (!secret.isEmpty()) c.put("client_secret", secret);
+            if (!U.truthy(c, "client_secret")) return Resp.err(400, "Paste the app's client secret too.");
+            Accounts.saveClient(c);
+            return Resp.ok(U.obj("ok", true, "changed", changed && !Accounts.list("youtube").isEmpty()));
         }
-        if (q.is("POST", "youtube", "connect")) {
-            try { return Resp.ok(U.obj("auth_url", YouTube.authUrl())); } catch (Net.PubError e) { return Resp.err(400, e.getMessage()); }
+        // ---- add a YouTube channel (or sign an existing one in again): returns Google's sign-in address
+        if (q.is("POST", "accounts", "youtube") || (q.method().equals("POST") && q.parts().size() == 4
+                && q.parts().get(0).equals("accounts") && q.parts().get(1).equals("youtube") && q.parts().get(3).equals("signin"))) {
+            String id = q.parts().size() == 4 ? q.parts().get(2) : null;
+            if (id != null && Accounts.get("youtube", id) == null) return Resp.err(404, "No such YouTube channel.");
+            try { return Resp.ok(U.obj("auth_url", YouTube.authUrl(id, U.str(body, "name").strip()))); }
+            catch (Net.PubError e) { return Resp.err(400, e.getMessage()); }
         }
-        if (q.is("POST", "instagram", "disconnect")) {
-            Map<String, Object> ig = Store.loadConnection("instagram");
-            for (String k : List.of("access_token", "username", "checked", "problem", "token_saved")) ig.remove(k);
-            Store.saveConnection("instagram", ig);
-            return Resp.ok(U.obj("ok", true));
+        // ---- rename an account (no network)
+        if (q.method().equals("POST") && q.parts().size() == 3 && q.parts().get(0).equals("accounts") && Store.PLATFORMS.contains(q.parts().get(1))
+                && !body.containsKey("ig_user_id") && !U.truthy(body, "access_token")) {
+            Map<String, Object> a = Accounts.get(q.parts().get(1), q.parts().get(2));
+            if (a == null) return Resp.err(404, "No such account.");
+            if (body.containsKey("name")) a.put("name", U.str(body, "name").strip());
+            Accounts.save(q.parts().get(1), a);
+            return Resp.ok(U.obj("account", Accounts.out(q.parts().get(1), a)));
         }
         if (q.is("POST", "reveal-data")) {
             U.run("open", Config.UD.toString());
@@ -211,7 +243,7 @@ public final class Api {
     // ------------------------------------------------------------ projects
     public static final List<String> PROJECT_FIELDS = List.of("name", "topic", "site", "format", "prompt_prefix", "prompt_suffix",
             "caption_template", "color", "crop", "yt_title_template", "yt_description_template", "yt_tags", "yt_privacy",
-            "yt_category", "yt_made_for_kids", "yt_synthetic");
+            "yt_category", "yt_made_for_kids", "yt_synthetic", "accounts");
     static final List<String> PRIVACY = List.of("public", "unlisted", "private");
 
     private static Resp projects(Req q) {
@@ -220,6 +252,18 @@ public final class Api {
             if (body.containsKey("site") && !Config.allSites().containsKey(U.str(body, "site"))) return Resp.err(400, "Unknown site '" + U.str(body, "site") + "'.");
             if (body.containsKey("format") && !Model.SIZES.containsKey(U.str(body, "format"))) return Resp.err(400, "format must be 'vertical' or 'landscape'");
             if (body.get("yt_privacy") != null && !PRIVACY.contains(U.str(body, "yt_privacy"))) return Resp.err(400, "yt_privacy must be public, unlisted or private");
+            if (body.containsKey("accounts")) {   // {"instagram": [ids], "youtube": [ids]}: where this project's videos may be published
+                Map<String, Object> links = new LinkedHashMap<>();
+                for (String pl : Store.PLATFORMS) {
+                    List<Object> ids = new ArrayList<>();
+                    for (Object o : U.list(U.map(body.get("accounts")).get(pl))) {
+                        if (Accounts.get(pl, String.valueOf(o)) == null) return Resp.err(400, "Unknown " + Connections.name(pl) + " account: " + o);
+                        if (!ids.contains(String.valueOf(o))) ids.add(String.valueOf(o));
+                    }
+                    links.put(pl, ids);
+                }
+                body.put("accounts", links);
+            }
             String pid = U.str(body, "id");
             Map<String, Object> p = pid.isEmpty() ? null : Store.PROJECTS.get(pid);
             if (p == null) {

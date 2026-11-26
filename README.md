@@ -40,7 +40,7 @@ Open the studio in **the browser where you're signed in to the video sites**, so
 | **All generations** | Every video from every project: where it is (script, in progress, built) and whether it's on Instagram and YouTube. Click a platform to jump to its dashboard. |
 | **Projects** | Your projects. Each has one video site, one shape and one look. Make new videos here. |
 | **Catalog → Video sites** | The 17 built-in sites plus your own. Add a site, mark it free or paid, or start a project from one. |
-| **Dashboards → Instagram / YouTube** | Everything to do with that platform: connecting your account, what's ready to post, captions and titles, uploading, and stats. |
+| **Dashboards → Instagram / YouTube** | Everything to do with that platform: an account menu at the top (as many accounts and channels as you like), connecting each one, what's ready to post, captions and titles, uploading, and stats. |
 | **Instructions → How to use / For AI agents** | This guide, and the guide for AI agents (`AGENTS.md`), inside the studio, with contents and search. The agents page has a ready message to hand the job to an AI agent such as Claude Code, and a button to copy the whole guide. |
 
 Click a group's header (**Projects**, **Catalog**, **Dashboards**, **Instructions**) to fold it away or open it again. The studio remembers which ones you closed. A closed header still shows its count, and a small blue dot when the page you're on is inside it.
@@ -60,8 +60,9 @@ Inside it, each thing has its own small file:
 ```
 user-data/
   settings.json                    your choices: which folders to pick up downloads from
-  instagram.json                   Instagram connection: user ID, token (readable only by you, never versioned)
-  youtube.json                     YouTube connection: Google client, sign-in token (readable only by you, never versioned)
+  accounts/instagram/<account>.json   one file per Instagram account: user ID, token, name (readable only by you, never versioned)
+  accounts/youtube/<channel>.json     one file per YouTube channel: its sign-in, channel, name (readable only by you, never versioned)
+  youtube-client.json              the Google Cloud app every channel signs in through (readable only by you, never versioned)
   projects/<project>.json          one file per project
   images/projects/                 project pictures (resized to 320 px, never versioned)
   ideas/<idea>.json                one file per idea on the Idea Board
@@ -73,8 +74,8 @@ user-data/
       clips/<clip>.json            one file per clip: its idea, status and which videos belong to it
       cropped/<clip>.mp4           the clip fitted to the project's shape
       final.mp4                    the joined video
-      publish/instagram.json       its caption, upload state, link and stats on Instagram
-      publish/youtube.json         its title, description, tags, visibility, upload state, link and stats on YouTube
+      publish/instagram/<account>.json   per Instagram account: its caption, upload state, link and stats there
+      publish/youtube/<channel>.json     per YouTube channel: its title, description, tags, visibility, upload state, link and stats
   downloads/                       inbox: set your browser to download here (see below)
   downloads/<site>/<title>--<id>/  the original downloads, by site, then by video
       <clip>--<original name>.mp4
@@ -169,16 +170,26 @@ Pictures are shrunk to at most 1600 px (never enlarged) and kept in `user-data/i
 
 Each platform has its own dashboard. **All publishing happens there.**
 
-- **Connection** at the top: connect, test, change or disconnect your account.
-- **Totals** for everything posted there (views, likes, comments, and for Instagram also reach, shares and saves) and **Refresh stats** for all of it.
+- **Account menu** at the top: one button per Instagram account or YouTube channel (a dot shows its state: green connected, amber token expiring, red needs reconnecting, grey not connected), plus **＋ Add account / ＋ Add channel**, and for YouTube **⚙ Google app**. Pick an account and the rest of the page is about that account.
+- **The account's card**: which projects publish to it (tick or untick them right there), its name in the studio, and (folded) its token or sign-in, **Test** and **Remove**.
+- **Totals** for everything posted to that account (views, likes, comments, and for Instagram also reach, shares and saves) and **Refresh stats** for all of it.
 - **The list**, with filters: *To post* (built and allowed there), *Posted*, *Uploading*, *Failed*, *Not built yet*, *Not suitable* (for example a landscape video on Instagram), *All*. You can filter by project and sort by newest, recently posted, most views, likes or comments, or title.
 - **On each video:** its state; **Edit caption** (Instagram) or **Edit title, description and settings** (YouTube), starting from the project's templates, with **Reset to the project's template**; **Upload to Instagram/YouTube**, or **Try again** after a failure; **Build** if it isn't built; **Stats** and **View on …** once posted; and **Deleted there? Allow posting again** if you removed the post on the platform.
 
-Stats are fetched when you press the button, not automatically, and kept in the video's `publish/<platform>.json`.
+Stats are fetched when you press the button, not automatically, and kept in the video's `publish/<platform>/<account>.json`.
+
+### Several accounts, and which videos go where
+
+- Add **as many Instagram accounts and YouTube channels as you like**, each from its dashboard's **＋ Add** button.
+- Each **project** chooses where its videos may go: **Edit project → Publish to** has a checkbox per account (or tick projects on the account's card in the dashboard). **A video can only be uploaded to the accounts its project is ticked for**; others refuse.
+- The first account you add on a platform is ticked for every project that has none yet. Later ones you tick yourself.
+- Captions, titles and settings can differ per account: each account's list has its own **Edit caption / Edit title…** on every video.
+- The video page and All generations show every account a video goes to, with its state; click one to open it in its dashboard.
+- Removing an account unticks it everywhere; videos already posted there stay posted (and stay listed under that account until you remove them).
 
 ---
 
-## Connect Instagram (one-time, about 15 minutes)
+## Connect Instagram (about 15 minutes per account)
 
 Instagram only lets outside apps post to **Business or Creator** accounts. That's free; switch in the Instagram app under Settings → Account type and tools. You do this setup yourself. Reel Studio never asks for your Instagram password.
 
@@ -188,9 +199,9 @@ Instagram only lets outside apps post to **Business or Creator** accounts. That'
    `instagram_basic`, `instagram_content_publish`, `pages_show_list`, `pages_read_engagement`, and `instagram_manage_insights` for stats. If your account is managed in Meta Business Manager, add `ads_read`.
 4. Still in the Explorer, run `me/accounts?fields=instagram_business_account{id,username}`. Copy the **instagram_business_account id**, a long number. That's your **Instagram user ID**.
 5. The Explorer token expires in about an hour. Open **Tools → Access Token Debugger**, paste the token, and click **Extend Access Token**. That gives a token that lasts about **60 days**.
-6. In Reel Studio: **Dashboards → Instagram → Connection** → paste the user ID and token → **Save & test**. It should say "connected as @yourname".
+6. In Reel Studio: **Dashboards → Instagram → ＋ Add account** → a name (optional), the user ID and the token → **Add & test**. Its button turns green and the card says "connected · @yourname".
 
-The token is kept only in `user-data/instagram.json`, readable only by your Mac user, and never shown on the page again. Replace it about every 60 days.
+For another account, repeat steps 1, 4 and 5 for it (the same Meta app can be used) and add it the same way. Each token is kept only in its `user-data/accounts/instagram/<account>.json`, readable only by your Mac user, and never shown on the page again. Replace each about every 60 days (paste the new one on the account's card → **Save & test**).
 
 **Rules Instagram sets (checked against Meta's docs, 26 Nov 2026):**
 - Up to 100 API posts per account in 24 hours (one part of Meta's docs still says 50, so stay under 50).
@@ -202,7 +213,7 @@ The token is kept only in `user-data/instagram.json`, readable only by your Mac 
 
 ---
 
-## Connect YouTube (one-time, about 15 minutes)
+## Connect YouTube (about 15 minutes once, then a minute per channel)
 
 YouTube uploads go through Google's official YouTube Data API. You make a free "app" in Google Cloud that only you use, and sign in to it once. Reel Studio never sees your Google password: you sign in on Google's own page.
 
@@ -211,9 +222,9 @@ YouTube uploads go through Google's official YouTube Data API. You make a free "
 3. **APIs & Services → OAuth consent screen** (also called *Google Auth Platform*): choose **External**, fill in the app name and your email, and add yourself under **Test users**.
 4. **Publish the app** (*Audience → Publish app*, or *Publishing status → In production*). **This matters:** while it stays in *Testing*, Google ends the sign-in every 7 days. Once published, Google shows "Google hasn't verified this app" when you sign in. That's expected for an app only you use: click **Advanced → Go to (your app)**.
 5. **APIs & Services → Credentials → Create credentials → OAuth client ID → Application type: Desktop app**. Copy the **Client ID** and **Client secret**.
-6. In Reel Studio: **Dashboards → YouTube → Connection** → paste both → **Sign in with Google**. A Google tab opens: choose your channel's account and allow. You come back to the studio, which says "connected to (your channel)".
+6. In Reel Studio: **Dashboards → YouTube → ＋ Add channel** (the first time it asks for the **Google app**: paste both) → **Sign in with Google**. A Google tab opens: choose the account (or brand account) that owns the channel and allow. You come back to the studio, which says "connected to (your channel)".
 
-The client secret and sign-in token are kept only in `user-data/youtube.json`, readable only by your Mac user. **Disconnect** revokes the sign-in at Google and deletes it here.
+**More channels:** **＋ Add channel** again and choose the other channel's account. All channels share the one Google app (and its 100 uploads a day); add each Google account under **Test users** while the app is in Testing. Signing in to a channel that's already here just refreshes it. The Google app's secret is kept in `user-data/youtube-client.json` and each channel's sign-in in `user-data/accounts/youtube/<channel>.json`, readable only by your Mac user. **Remove channel** revokes its sign-in at Google and deletes it here.
 
 **What YouTube does with your videos (checked against Google's docs, 26 Nov 2026):**
 - **Shorts or normal video:** YouTube decides this from the video itself. A square or vertical video **up to 3 minutes** becomes a **Short**; wider (16:9) or longer videos are **normal videos**. The dashboard shows which one each video will be.

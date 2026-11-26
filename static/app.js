@@ -71,9 +71,14 @@ const PLAT = {
 const STATE_CLASS = { "ready": "ready", "posted": "posted", "uploading": "uploading", "failed": "error", "not suitable": "", "not ready": "" };
 const stateBadge = (st, label) => `<span class="badge ${STATE_CLASS[st] ?? ""}">${esc(label || st)}</span>`;
 const phaseBadge = (r) => `<span class="badge ${r.phase === "ready" ? "ready" : r.phase === "in progress" ? "waiting" : ""}">${esc(r.phase === "ready" ? "built" : r.phase)}</span>`;
-const kindLabel = (r) => r.publish.youtube.kind === "short" ? "Short" : "Video";
-const totalViews = (r) => (r.publish.instagram.stats?.views || 0) + (r.publish.youtube.stats?.views || 0);
-const totalLikes = (r) => (r.publish.instagram.stats?.likes || 0) + (r.publish.youtube.stats?.likes || 0);
+const kindLabel = (r) => r.youtube_kind === "short" ? "Short" : "Video";
+const sumStat = (r, k) => PLATFORMS().reduce((n, pl) => n + Object.values((r.publish || {})[pl] || {}).reduce((m, x) => m + (Number(x.stats?.[k]) || 0), 0), 0);
+const totalViews = (r) => sumStat(r, "views");
+const totalLikes = (r) => sumStat(r, "likes");
+// The Instagram and YouTube marks, drawn here (no downloads), used to label their dashboards and accounts.
+function platformIcon(pl, size = 18) {
+  return `<span class="dot" style="display:inline-block;width:${Math.round(size * 0.6)}px;height:${Math.round(size * 0.6)}px;background:${PLAT[pl].color}"></span>`;
+}
 
 // ------------------------------------------------------------ rendering
 const PAGES = ["all", "ideas", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
@@ -108,11 +113,15 @@ function avatar(p, size = 26) {
 }
 
 function dashMeta(p) {
-  const c = S.connections[p] || {};
-  const ready = S.reels.filter((r) => ["ready", "failed"].includes(r.publish[p].state)).length;
-  const posted = S.reels.filter((r) => r.publish[p].state === "posted").length;
-  if (c.problem) return `⚠ reconnect needed · ${ready} to post`;
-  return `${c.connected ? (c.expires_soon ? "⚠ token expires soon" : "connected") : "not connected"} · ${ready} to post · ${posted} posted`;
+  const accs = accountsOf(p);
+  const ready = S.reels.reduce((n, r) => n + recsOf(r, p).filter(([, x]) => ["ready", "failed"].includes(x.state)).length, 0);
+  const posted = S.reels.reduce((n, r) => n + recsOf(r, p).filter(([, x]) => x.state === "posted").length, 0);
+  const word = p === "instagram" ? "account" : "channel";
+  if (!accs.length) return `no ${word}s yet`;
+  const count = `${accs.length} ${word}${accs.length === 1 ? "" : "s"}`;
+  if (accs.some((a) => a.problem)) return `⚠ reconnect needed · ${count} · ${ready} to post`;
+  if (accs.some((a) => a.expires_soon)) return `⚠ token expires soon · ${count}`;
+  return `${count} · ${ready} to post · ${posted} posted`;
 }
 
 // A collapsible group in the left column. Open/closed is remembered per group (prefs.sideClosed).
@@ -125,8 +134,8 @@ function sideGroup(id, title, count, inner, holdsActive) {
 }
 
 function renderSidebar() {
-  const posted = S.reels.filter((r) => PLATFORMS().some((p) => r.publish[p].state === "posted")).length;
-  const toPost = PLATFORMS().reduce((n, p) => n + S.reels.filter((r) => ["ready", "failed"].includes(r.publish[p].state)).length, 0);
+  const posted = S.reels.filter((r) => PLATFORMS().some((p) => recsOf(r, p).some(([, x]) => x.state === "posted"))).length;
+  const toPost = PLATFORMS().reduce((n, p) => n + S.reels.reduce((m, r) => m + recsOf(r, p).filter(([, x]) => ["ready", "failed"].includes(x.state)).length, 0), 0);
   const pg = view.page;
   $("#sidebar").innerHTML = `
     ${navItem("all", "All generations", `${S.reels.length} videos · ${posted} posted`, "var(--accent)", pg === "all")}
@@ -160,16 +169,36 @@ function thumb(r, w = 90) {
     : `<div class="placeholder" style="width:${w}px">${r.phase === "script" ? "Script" : "Not built"}</div>`;
 }
 
+// ------------------------------------------------------------ Accounts: several Instagram accounts and YouTube channels
+const accountsOf = (pl) => (S.accounts || {})[pl] || [];
+const accountOf = (pl, id) => accountsOf(pl).find((a) => a.id === id);
+const recsOf = (r, pl) => Object.entries((r.publish || {})[pl] || {});   // [[account id, record]]
+const accLabel = (pl, id) => accountOf(pl, id)?.label || "removed account";
+function selectedAccount(pl) {   // the account a dashboard shows (remembered)
+  const want = prefs["dashacc" + pl];
+  return accountOf(pl, want) ? want : accountsOf(pl)[0]?.id || "";
+}
+function accDot(a) {
+  const c = a.problem ? "var(--bad)" : a.expires_soon ? "var(--warn)" : a.connected ? "var(--ok)" : "var(--muted)";
+  return `<span class="dot" style="display:inline-block;background:${c}" title="${a.problem ? "needs reconnecting" : a.expires_soon ? "token expires soon" : a.connected ? "connected" : "not connected"}"></span>`;
+}
+function openDash(pl, acc, focusReel) {
+  if (acc) prefs["dashacc" + pl] = acc;
+  if (focusReel) prefs["dash" + pl + "focus"] = focusReel;
+  savePrefs();
+  go("dash-" + pl);
+}
+
 // ------------------------------------------------------------ All generations (overview; publishing happens in the dashboards)
 const SORTS = {
   newest: ["Newest first", (a, b) => (b.created || "").localeCompare(a.created || "")],
   oldest: ["Oldest first", (a, b) => (a.created || "").localeCompare(b.created || "")],
   title: ["Title A–Z", (a, b) => a.title.localeCompare(b.title)],
   project: ["Project", (a, b) => (projectOf(a.project_id)?.name || "").localeCompare(projectOf(b.project_id)?.name || "")],
-  views: ["Most views (all platforms)", (a, b) => totalViews(b) - totalViews(a)],
-  likes: ["Most likes (all platforms)", (a, b) => totalLikes(b) - totalLikes(a)],
+  views: ["Most views (all accounts)", (a, b) => totalViews(b) - totalViews(a)],
+  likes: ["Most likes (all accounts)", (a, b) => totalLikes(b) - totalLikes(a)],
 };
-const postedAnywhere = (r) => PLATFORMS().some((p) => r.publish[p].state === "posted");
+const postedAnywhere = (r) => PLATFORMS().some((p) => recsOf(r, p).some(([, x]) => x.state === "posted"));
 const FILTERS = {
   all: ["All", () => true], script: ["Scripts", (r) => r.phase === "script"], progress: ["In progress", (r) => r.phase === "in progress"],
   built: ["Built", (r) => r.phase === "ready"], posted: ["Posted somewhere", postedAnywhere], notposted: ["Not posted yet", (r) => !postedAnywhere(r)],
@@ -198,11 +227,25 @@ function listControls(key, sorts, filters, list) {
   return { html, shown, wire };
 }
 
+/** One small button per account a video goes to: "Instagram · @pixel: posted". */
+function publishChips(r) {
+  return PLATFORMS().map((pl) => {
+    const recs = recsOf(r, pl);
+    if (!recs.length) return `<span class="muted" style="font-size:12px">${PLAT[pl].name}: no account linked</span>`;
+    return recs.map(([acc, x]) => {
+      const extra = pl === "youtube" && r.phase === "ready" ? ` · ${kindLabel(r)}` : "";
+      const views = x.stats?.views != null ? ` · ${num(x.stats.views)} views` : "";
+      return `<button class="ghost small" data-dash="${pl}" data-acc="${esc(acc)}" title="Open this account in the ${PLAT[pl].name} dashboard">
+        ${platformIcon(pl, 14)} ${esc(accLabel(pl, acc))}: ${stateBadge(x.state)}${esc(extra + views)}</button>`;
+    }).join("");
+  }).join("");
+}
+
 function renderAll() {
   const c = listControls("all", SORTS, FILTERS, S.reels);
   $("#main").innerHTML = `
     <div class="card"><h2>All generations</h2>
-      <div class="muted">Every video from every project. Uploading, captions and stats live in <b>Dashboards</b>: click a platform below to go there.</div></div>
+      <div class="muted">Every video from every project. Uploading, captions and stats live in <b>Dashboards</b>: click an account below to go there.</div></div>
     ${c.html}
     ${c.shown.length ? c.shown.map((r) => {
       const p = projectOf(r.project_id);
@@ -211,26 +254,18 @@ function renderAll() {
           <div class="row between"><h3 class="g-title" style="cursor:pointer">${esc(r.title)}</h3>${phaseBadge(r)}</div>
           <div class="muted" style="font-size:12px;margin-top:2px">${avatar(p, 16)}
             ${esc(p?.name || "?")} · ${esc(FORMATS[r.format])} · made ${esc(fmtDate(r.created))} · ${r.clips.length} clips${r.final_duration ? ` · ${esc(r.final_duration)} s` : ""}</div>
-          <div class="row" style="margin-top:8px">
-            ${PLATFORMS().map((pl) => {
-              const x = r.publish[pl];
-              const extra = pl === "youtube" && r.phase === "ready" ? ` · ${kindLabel(r)}` : "";
-              const views = x.stats?.views != null ? ` · ${num(x.stats.views)} views` : "";
-              return `<button class="ghost small" data-dash="${pl}" title="Open the ${PLAT[pl].name} dashboard">${PLAT[pl].name}: ${stateBadge(x.state)}${esc(extra + views)}</button>`;
-            }).join("")}
-            <button class="ghost small g-open">Open</button>
-          </div>
+          <div class="row" style="margin-top:8px">${publishChips(r)}<button class="ghost small g-open">Open</button></div>
         </div></div>`;
     }).join("") : `<div class="empty">Nothing here.</div>`}`;
   c.wire();
   $$("[data-gen]").forEach((row) => {
     const r = S.reels.find((x) => x.id === row.dataset.gen);
     $(".g-open", row).onclick = $(".g-title", row).onclick = () => go(r.project_id, r.id);
-    $$("[data-dash]", row).forEach((b) => b.onclick = () => { prefs["dash" + b.dataset.dash + "focus"] = r.id; go("dash-" + b.dataset.dash); });
+    $$("[data-dash]", row).forEach((b) => b.onclick = () => openDash(b.dataset.dash, b.dataset.acc, r.id));
   });
 }
 
-// ------------------------------------------------------------ Dashboards
+// ------------------------------------------------------------ Dashboards: one per platform, an account menu at the top
 const DASH_SORTS = {
   newest: ["Newest first", (a, b) => (b.created || "").localeCompare(a.created || "")],
   posted: ["Recently posted", (a, b) => (b._x.posted_at || "").localeCompare(a._x.posted_at || "")],
@@ -246,100 +281,186 @@ const DASH_FILTERS = {
   all: ["All", () => true],
 };
 
+function accountMenu(pl, acc) {
+  return `<div class="acct-menu" role="tablist" aria-label="${PLAT[pl].name} accounts">
+    ${accountsOf(pl).map((x) => `<button class="acct-tab ${x.id === acc ? "on" : ""}" role="tab" data-acct="${esc(x.id)}" title="${esc(x.handle || x.label)}">
+      ${accDot(x)} ${esc(x.label)}</button>`).join("")}
+    <button class="acct-tab add" id="acct-add">＋ Add ${pl === "instagram" ? "account" : "channel"}</button>
+    ${pl === "youtube" ? `<button class="acct-tab plain" id="yt-app" title="The Google Cloud app all channels sign in through">⚙ Google app</button>` : ""}
+  </div>`;
+}
+
 function renderDash(pl) {
-  const P = PLAT[pl], conn = S.connections[pl] || {};
-  const list = S.reels.map((r) => ({ ...r, _x: r.publish[pl] }));
+  const P = PLAT[pl];
+  const acc = selectedAccount(pl), a = accountOf(pl, acc);
+  const head = `<div class="card dash-head">
+      <div class="row between"><h2 class="row" style="gap:8px">${platformIcon(pl, 24)} ${P.name}</h2>
+        ${a ? `<button class="ghost small" id="d-refresh">Refresh stats</button>` : ""}</div>
+      ${accountMenu(pl, acc)}
+    </div>`;
+  if (!a) {
+    $("#main").innerHTML = head + `<div class="card"><h3>No ${pl === "instagram" ? "Instagram accounts" : "YouTube channels"} yet</h3>
+      <div class="muted" style="margin-top:6px">Add as many as you like. Each project then chooses which of them its videos go to (Edit project → Publish to).</div>
+      ${pl === "youtube" && !S.youtube_client?.has_client ? `<div class="muted" style="margin-top:6px">First, set up the Google app that all your channels sign in through.</div>` : ""}
+      <div class="row" style="margin-top:12px"><button id="acct-add2">＋ Add ${pl === "instagram" ? "an Instagram account" : "a YouTube channel"}</button></div></div>`;
+    wireDashMenu(pl);
+    $("#acct-add2").onclick = () => addAccount(pl);
+    return;
+  }
+  const list = S.reels.filter((r) => (r.publish[pl] || {})[acc]).map((r) => ({ ...r, _x: r.publish[pl][acc] }));
   const posted = list.filter((r) => r._x.state === "posted");
   const totals = P.stats.map(([k, l]) => [l, posted.reduce((n, r) => n + (Number(r._x.stats?.[k]) || 0), 0)]);
   const c = listControls("dash" + pl, DASH_SORTS, DASH_FILTERS, list);
-  $("#main").innerHTML = `
+  const linkedProjects = S.projects.filter((p) => (p.accounts?.[pl] || []).includes(acc));
+  $("#main").innerHTML = head + `
     <div class="card">
-      <div class="row between"><h2><span class="dot" style="display:inline-block;background:${P.color}"></span> ${P.name}</h2>
-        <button class="ghost small" id="d-refresh" ${posted.length && conn.connected ? "" : "disabled"}>Refresh stats for ${posted.length} posted</button></div>
-      <div class="row" style="margin-top:10px;gap:18px">
+      <div class="row" style="gap:18px">
         ${totals.map(([l, v]) => `<div><div style="font-size:20px;font-weight:600">${num(v)}</div><div class="muted" style="font-size:12px">total ${l.toLowerCase()}</div></div>`).join("")}
         <div><div style="font-size:20px;font-weight:600">${posted.length}</div><div class="muted" style="font-size:12px">posted</div></div>
       </div>
     </div>
-    ${connectionCard(pl, conn)}
-    ${pl === "youtube" ? `<div class="muted" style="font-size:12px;margin:-4px 0 12px">Vertical videos up to 3 minutes become <b>Shorts</b>; landscape or longer ones become <b>normal videos</b>. YouTube decides this from the video itself. Daily limit: 100 uploads.</div>`
-      : `<div class="muted" style="font-size:12px;margin:-4px 0 12px">Vertical videos of 3 s–15 min, up to 300 MB. Landscape videos belong on YouTube. Stay under 50 posts a day.</div>`}
-    ${c.html}
-    ${c.shown.length ? c.shown.map((r) => dashRow(pl, r)).join("") : `<div class="empty">Nothing here.</div>`}`;
-  c.wire();
-  wireConnection(pl, conn);
+    ${accountCard(pl, a, linkedProjects)}
+    ${pl === "youtube" ? `<div class="muted" style="font-size:12px;margin:-4px 0 12px">Vertical videos up to 3 minutes become <b>Shorts</b>; landscape or longer ones become <b>normal videos</b>. YouTube decides this from the video itself. Daily limit: 100 uploads for all channels together (one Google app).</div>`
+      : `<div class="muted" style="font-size:12px;margin:-4px 0 12px">Vertical videos of 3 s–15 min, up to 300 MB. Landscape videos belong on YouTube. Stay under 50 posts a day per account.</div>`}
+    ${linkedProjects.length ? c.html : ""}
+    ${!linkedProjects.length && !list.length ? `<div class="empty">No project publishes to ${esc(a.label)} yet. Tick it under <b>Publish to</b> in a project (Edit project), or use the boxes above.</div>`
+      : c.shown.length ? c.shown.map((r) => dashRow(pl, acc, r)).join("") : `<div class="empty">Nothing here.</div>`}`;
+  if (linkedProjects.length) c.wire();
+  wireDashMenu(pl);
+  wireAccountCard(pl, a);
   $("#d-refresh").onclick = async (e) => {
     e.target.disabled = true; e.target.textContent = "Fetching…";
-    const res = await call("POST", `publish/${pl}/stats`).catch(() => null);
+    const res = await call("POST", `publish/${pl}/${acc}/stats`).catch(() => null);
     if (res) toast(`Stats updated for ${res.updated}`);
   };
-  $$("[data-row]").forEach((row) => wireDashRow(pl, S.reels.find((x) => x.id === row.dataset.row), row));
+  $$("[data-row]").forEach((row) => wireDashRow(pl, acc, S.reels.find((x) => x.id === row.dataset.row), row));
   const focus = prefs["dash" + pl + "focus"];
-  if (focus) { delete prefs["dash" + pl + "focus"]; savePrefs(); $(`[data-row="${focus}"]`)?.scrollIntoView({ block: "center" }); }
+  if (focus) { prefs["dash" + pl + "focus"] = ""; savePrefs(); $(`[data-row="${focus}"]`)?.scrollIntoView({ block: "center" }); }
 }
 
-function connBadge(c, okText) {
-  if (c.problem) return `<span class="badge error">needs reconnecting</span>`;
-  if (c.connected && c.expires_soon) return `<span class="badge waiting">expires soon</span>`;
-  return c.connected ? `<span class="badge ready">${okText}</span>` : `<span class="badge">not connected</span>`;
+function wireDashMenu(pl) {
+  $$("[data-acct]").forEach((b) => b.onclick = () => { prefs["dashacc" + pl] = b.dataset.acct; savePrefs(); render(); });
+  $("#acct-add").onclick = () => addAccount(pl);
+  $("#yt-app")?.addEventListener("click", () => googleAppDialog());
 }
 
-function connProblem(pl, c) {
-  if (c.problem) return `<div class="alert bad" style="margin:10px 0 0">
-      <b>${PLAT[pl].name} sign-in expired.</b> ${esc(c.problem.message)}
-      <div class="muted" style="font-size:11px;margin-top:4px">Noticed ${esc(fmtDate(c.problem.at))}. ${esc(c.problem.detail || "")}</div></div>`;
-  if (pl === "instagram" && c.connected && c.expires_soon) return `<div class="alert warn" style="margin:10px 0 0">
-      <b>Your Instagram token is ${c.token_age_days} days old.</b> Long-lived tokens stop working after about ${c.token_lifetime_days} days.
+function connBadge(a) {
+  if (a.problem) return `<span class="badge error">needs reconnecting</span>`;
+  if (a.connected && a.expires_soon) return `<span class="badge waiting">expires soon</span>`;
+  return a.connected ? `<span class="badge ready">connected${a.handle ? " · " + esc(a.handle) : ""}</span>` : `<span class="badge">not connected</span>`;
+}
+
+function connProblem(pl, a) {
+  if (a.problem) return `<div class="alert bad" style="margin:10px 0 0">
+      <b>${esc(a.label)}: sign-in expired.</b> ${esc(a.problem.message)}
+      <div class="muted" style="font-size:11px;margin-top:4px">Noticed ${esc(fmtDate(a.problem.at))}. ${esc(a.problem.detail || "")}</div></div>`;
+  if (pl === "instagram" && a.connected && a.expires_soon) return `<div class="alert warn" style="margin:10px 0 0">
+      <b>This token is ${a.token_age_days} days old.</b> Long-lived tokens stop working after about ${a.token_lifetime_days} days.
       Make a new one now (steps 3 and 5 of "Connect Instagram") and paste it below, so posting doesn't stop.</div>`;
   return "";
 }
 
-function connectionCard(pl, c) {
-  if (pl === "instagram") return `<div class="card" id="conn">
-    <div class="row between"><h3>Connection</h3>${connBadge(c, `connected${c.username ? " as @" + esc(c.username) : ""}`)}</div>
-    ${connProblem("instagram", c)}
-    <details ${c.connected && !c.problem && !c.expires_soon ? "" : "open"}><summary class="muted" style="cursor:pointer;margin-top:6px">${c.connected ? "Change or disconnect" : "Connect your Instagram (Business or Creator account linked to a Facebook Page)"}</summary>
-      <div class="muted" style="font-size:12px;margin-top:6px">Make an app at developers.facebook.com, generate a token in the Graph API Explorer with <code>instagram_basic</code>, <code>instagram_content_publish</code>, <code>pages_show_list</code>, <code>pages_read_engagement</code> and <code>instagram_manage_insights</code>, then extend it to 60 days. Full steps: README → "Connect Instagram".</div>
-      <label>Instagram user ID (number)</label><input id="ig-id" value="${esc(c.ig_user_id)}">
-      <label>Access token ${c.connected ? "(saved; leave empty to keep it)" : ""}</label><input id="ig-token" type="password" autocomplete="off" placeholder="${c.connected ? "••••••••" : "paste token"}">
-      <div class="row" style="margin-top:10px"><button id="ig-save">Save &amp; test</button>
-        ${c.connected ? `<button class="ghost" id="ig-test">Test again</button><button class="danger" id="ig-off">Disconnect</button>` : ""}</div>
-    </details></div>`;
+function accountCard(pl, a, linkedProjects) {
+  const needsWork = !a.connected || a.problem || a.expires_soon;
+  const projectBoxes = S.projects.length ? `<div class="row" style="gap:6px;margin-top:6px">${S.projects.map((p) => `<label class="check proj-link" style="margin:0">
+      <input type="checkbox" data-proj-link="${esc(p.id)}" ${(p.accounts?.[pl] || []).includes(a.id) ? "checked" : ""}> ${avatar(p, 16)} ${esc(p.name)}</label>`).join("")}</div>`
+    : `<div class="muted" style="font-size:12px">No projects yet.</div>`;
+  const ig = pl === "instagram";
   return `<div class="card" id="conn">
-    <div class="row between"><h3>Connection</h3>${connBadge(c, `connected to “${esc(c.channel_title)}”`)}</div>
-    ${connProblem("youtube", c)}
-    <details ${c.connected && !c.problem ? "" : "open"}><summary class="muted" style="cursor:pointer;margin-top:6px">${c.connected ? "Change or disconnect" : "Connect your YouTube channel"}</summary>
-      <ol class="muted" style="font-size:12px;margin:8px 0 0 18px;padding:0">
-        <li>At console.cloud.google.com make a project and turn on <b>YouTube Data API v3</b>.</li>
-        <li><b>OAuth consent screen</b>: External, add yourself as a test user, then <b>Publish app</b> (in Testing, sign-ins expire every 7 days).</li>
-        <li><b>Credentials → Create OAuth client ID → Desktop app</b>. Paste its client ID and secret here.</li>
-        <li>Press <b>Sign in with Google</b>, choose your channel, allow. You'll come back here. Full steps: README → "Connect YouTube".</li></ol>
-      <label>OAuth client ID</label><input id="yt-id" value="${esc(c.client_id)}" placeholder="…apps.googleusercontent.com">
-      <label>Client secret ${c.has_client ? "(saved; leave empty to keep it)" : ""}</label><input id="yt-secret" type="password" autocomplete="off">
-      <div class="row" style="margin-top:10px"><button id="yt-signin">Sign in with Google</button>
-        ${c.connected ? `<button class="ghost" id="yt-test">Test again</button><button class="danger" id="yt-off">Disconnect</button>` : ""}</div>
+    <div class="row between"><h3 class="row" style="gap:8px">${accDot(a)} ${esc(a.label)}</h3>${connBadge(a)}</div>
+    ${connProblem(pl, a)}
+    <label>Projects that publish here</label>${projectBoxes}
+    <details ${needsWork ? "open" : ""}><summary class="muted" style="cursor:pointer;margin-top:10px">${ig ? "Name, token, test or remove" : "Name, sign in again, test or remove"}</summary>
+      <label>Name in the studio (optional)</label><input id="acc-name" value="${esc(a.name)}" placeholder="${esc(a.handle || "")}">
+      ${ig ? `<label>Instagram user ID (number)</label><input id="ig-id" value="${esc(a.ig_user_id)}">
+      <label>Access token ${a.connected ? "(saved; paste a new one to replace it)" : ""}</label><input id="ig-token" type="password" autocomplete="off" placeholder="${a.connected ? "••••••••" : "paste token"}">
+      <div class="muted" style="font-size:12px;margin-top:4px">Token: Graph API Explorer with <code>instagram_basic</code>, <code>instagram_content_publish</code>, <code>pages_show_list</code>, <code>pages_read_engagement</code>, <code>instagram_manage_insights</code>, then extended to 60 days (README → "Connect Instagram").</div>`
+      : `<div class="muted" style="font-size:12px;margin-top:6px">Channel: <b>${esc(a.channel_title || "–")}</b>${a.channel_id ? ` (${esc(a.channel_id)})` : ""}. "Sign in again" opens Google; choose this channel's account.</div>`}
+      <div class="row" style="margin-top:10px">
+        <button id="acc-save">${ig ? "Save &amp; test" : "Save name"}</button>
+        ${ig ? "" : `<button class="ghost" id="yt-resign">Sign in again</button>`}
+        ${a.connected ? `<button class="ghost" id="acc-test">Test</button>` : ""}
+        <span class="grow"></span><button class="danger" id="acc-remove">Remove ${ig ? "account" : "channel"}</button>
+      </div>
     </details></div>`;
 }
 
-function wireConnection(pl, c) {
-  if (pl === "instagram") {
-    $("#ig-save").onclick = async () => {
-      const r = await call("POST", "instagram/connect", { ig_user_id: $("#ig-id").value, access_token: $("#ig-token").value }).catch(() => null);
-      if (r) toast("Connected as @" + r.username);
-    };
-    $("#ig-test")?.addEventListener("click", () => call("POST", "instagram/test").then((r) => toast("Connected as @" + r.username)).catch(() => {}));
-    $("#ig-off")?.addEventListener("click", () => confirm("Disconnect Instagram? The token is deleted from this Mac.") && call("POST", "instagram/disconnect"));
-    return;
-  }
-  $("#yt-signin").onclick = async () => {
-    const id = $("#yt-id").value.trim(), secret = $("#yt-secret").value.trim();
-    const r = id !== c.client_id || secret || !c.has_client
-      ? await call("POST", "youtube/client", { client_id: id, client_secret: secret }).catch(() => null)
-      : await call("POST", "youtube/connect").catch(() => null);
-    if (r?.auth_url) { window.open(r.auth_url, "_blank"); toast("Finish signing in in the new tab"); }
+function wireAccountCard(pl, a) {
+  const base = `accounts/${pl}/${a.id}`;
+  $$("[data-proj-link]").forEach((cb) => cb.onchange = async () => {
+    const p = projectOf(cb.dataset.projLink);
+    const links = { instagram: [...(p.accounts?.instagram || [])], youtube: [...(p.accounts?.youtube || [])] };
+    links[pl] = cb.checked ? [...links[pl].filter((x) => x !== a.id), a.id] : links[pl].filter((x) => x !== a.id);
+    await call("POST", "projects", { id: p.id, accounts: links }).then(() => toast(`${p.name} ${cb.checked ? "now publishes to" : "no longer publishes to"} ${a.label}`)).catch(() => {});
+  });
+  $("#acc-save").onclick = async () => {
+    const body = { name: $("#acc-name").value };
+    if (pl === "instagram") { body.ig_user_id = $("#ig-id").value; if ($("#ig-token").value) body.access_token = $("#ig-token").value; }
+    const r = await call("POST", base, body).catch(() => null);
+    if (r) toast(r.username ? `Connected as @${r.username}` : "Saved");
   };
-  $("#yt-test")?.addEventListener("click", () => call("POST", "youtube/test").then((r) => toast("Connected to " + r.channel_title)).catch(() => {}));
-  $("#yt-off")?.addEventListener("click", () => confirm("Disconnect YouTube? The sign-in is revoked at Google and deleted from this Mac.") && call("POST", "youtube/disconnect"));
+  $("#yt-resign")?.addEventListener("click", async () => {
+    const r = await call("POST", `${base}/signin`).catch(() => null);
+    if (r?.auth_url) { window.open(r.auth_url, "_blank"); toast("Finish signing in in the new tab, choosing this channel"); }
+  });
+  $("#acc-test")?.addEventListener("click", () => call("POST", `${base}/test`).then(() => toast(`${a.label}: sign-in works`)).catch(() => {}));
+  $("#acc-remove").onclick = async () => {
+    const what = pl === "instagram" ? "The token is deleted from this Mac." : "The sign-in is revoked at Google and deleted from this Mac.";
+    if (!confirm(`Remove ${a.label} from the studio? ${what} Projects stop publishing to it; videos already posted stay posted.`)) return;
+    await call("DELETE", base).then(() => { prefs["dashacc" + pl] = ""; savePrefs(); toast("Removed"); }).catch(() => {});
+  };
+}
+
+function addAccount(pl) {
+  if (pl === "youtube") {
+    if (!S.youtube_client?.has_client) return googleAppDialog(true);
+    return modal(`
+      <h2>Add a YouTube channel</h2>
+      <div class="muted">A Google tab opens: choose the account (or brand account) that owns the channel, and allow. You come back here and the channel is added. Do this once per channel.</div>
+      <label>Name in the studio (optional)</label><input name="name" placeholder="e.g. Nature channel">
+      <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Sign in with Google</button></div>`,
+    async (fd) => {
+      const r = await call("POST", "accounts/youtube", { name: fd.get("name") }).catch(() => null);
+      if (!r) return false;
+      window.open(r.auth_url, "_blank");
+      toast("Finish signing in in the new tab");
+    });
+  }
+  modal(`
+    <h2>Add an Instagram account</h2>
+    <div class="muted">A Business or Creator account linked to a Facebook Page. Get its user ID and a 60-day token as in README → "Connect Instagram" (one token per account).</div>
+    <label>Name in the studio (optional)</label><input name="name" placeholder="e.g. Main page">
+    <label>Instagram user ID (number)</label><input name="ig_user_id" required>
+    <label>Access token</label><input name="access_token" type="password" autocomplete="off" required>
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Add &amp; test</button></div>`,
+  async (fd) => {
+    const r = await call("POST", "accounts/instagram", Object.fromEntries(fd)).catch(() => null);
+    if (!r) return false;
+    prefs.dashaccinstagram = r.account.id; savePrefs();
+    toast(`Added ${r.account.label}`);
+    render();
+  });
+}
+
+function googleAppDialog(thenAdd) {
+  const c = S.youtube_client || {};
+  modal(`
+    <h2>Google app for YouTube</h2>
+    <div class="muted">All your channels sign in through one free app you make in Google Cloud. Set it up once:</div>
+    <ol class="muted" style="font-size:12px;margin:8px 0 0 18px;padding:0">
+      <li>At console.cloud.google.com make a project and turn on <b>YouTube Data API v3</b>.</li>
+      <li><b>OAuth consent screen</b>: External, add your Google accounts as test users, then <b>Publish app</b> (in Testing, sign-ins expire every 7 days).</li>
+      <li><b>Credentials → Create OAuth client ID → Desktop app</b>. Paste its client ID and secret here.</li></ol>
+    <label>OAuth client ID</label><input name="client_id" value="${esc(c.client_id || "")}" placeholder="…apps.googleusercontent.com" required>
+    <label>Client secret ${c.has_client ? "(saved; leave empty to keep it)" : ""}</label><input name="client_secret" type="password" autocomplete="off">
+    ${c.has_client && accountsOf("youtube").length ? `<div class="alert warn" style="margin-top:10px;font-size:12px">Changing to a <b>different</b> app means every channel must sign in again.</div>` : ""}
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Save</button></div>`,
+  async (fd) => {
+    const r = await call("POST", "youtube/client", Object.fromEntries(fd)).catch(() => null);
+    if (!r) return false;
+    toast(r.changed ? "Saved. Sign each channel in again (Sign in again)." : "Google app saved");
+    if (thenAdd) setTimeout(() => addAccount("youtube"), 50);
+  });
 }
 
 function statsLine(pl, x) {
@@ -370,10 +491,10 @@ function detailsEditor(pl, r) {
     <label class="check"><input type="checkbox" class="d-field" data-k="made_for_kids" ${d.made_for_kids ? "checked" : ""}> Made for kids</label>`;
 }
 
-function dashRow(pl, r) {
-  const x = r._x, p = projectOf(r.project_id);
+function dashRow(pl, acc, r) {
+  const x = r._x, p = projectOf(r.project_id), a = accountOf(pl, acc);
   const ready = r.clips.filter((c) => c.status === "ready").length;
-  const key = pl + r.id;
+  const key = pl + acc + r.id;
   const canEdit = x.state !== "posted" && x.state !== "uploading";
   return `<div class="card gen" data-row="${esc(r.id)}">${thumb(r)}
     <div class="grow">
@@ -383,13 +504,14 @@ function dashRow(pl, r) {
         ${esc(p?.name || "?")} · ${esc(FORMATS[r.final_format || r.format])}${r.final_duration ? ` · ${esc(r.final_duration)} s` : ""}${x.posted_at ? ` · posted ${esc(fmtDate(x.posted_at))}` : ""}</div>
       ${x.why_not ? `<div class="muted" style="font-size:12px;margin-top:4px">${esc(x.why_not)}</div>` : ""}
       ${x.state === "not ready" ? `<div class="muted" style="font-size:12px;margin-top:4px">${r.phase === "script" ? "Still a script." : r.final_stale ? "Clips changed since the last build." : `${ready} of ${r.clips.length} clips ready; not built yet.`}</div>` : ""}
+      ${x.state === "not linked" ? `<div class="muted" style="font-size:12px;margin-top:4px">Its project no longer publishes to ${esc(a?.label || "this account")}.</div>` : ""}
       ${x.error && x.state !== "posted" ? `<div class="err">${esc(x.error)}</div>` : ""}
-      ${S.connections[pl]?.problem && ["ready", "failed"].includes(x.state) ? `<div class="err">${PLAT[pl].name} needs reconnecting before this can be uploaded. <a href="#" class="d-reconnect">Reconnect</a></div>` : ""}
+      ${a?.problem && ["ready", "failed"].includes(x.state) ? `<div class="err">${esc(a.label)} needs reconnecting before this can be uploaded. <a href="#" class="d-reconnect">Reconnect</a></div>` : ""}
       ${statsLine(pl, x)}
-      ${canEdit ? `<details class="d-box" ${openDetails.has(key) ? "open" : ""}><summary style="cursor:pointer;font-size:12px;margin-top:8px">Edit ${pl === "instagram" ? "caption" : "title, description and settings"}</summary>
+      ${canEdit && x.state !== "not linked" ? `<details class="d-box" ${openDetails.has(key) ? "open" : ""}><summary style="cursor:pointer;font-size:12px;margin-top:8px">Edit ${pl === "instagram" ? "caption" : "title, description and settings"} for this ${pl === "instagram" ? "account" : "channel"}</summary>
         ${detailsEditor(pl, r)}<button class="ghost small d-reset" style="margin-top:8px">Reset to the project's template</button></details>` : ""}
       <div class="row" style="margin-top:8px">
-        ${["ready", "failed"].includes(x.state) ? `<button class="small d-upload">${x.state === "failed" ? "Try again" : "Upload to " + PLAT[pl].name}</button>` : ""}
+        ${["ready", "failed"].includes(x.state) ? `<button class="small d-upload">${x.state === "failed" ? "Try again" : `Upload to ${esc(a?.label || PLAT[pl].name)}`}</button>` : ""}
         ${x.state === "not ready" && r.phase !== "script" && ready ? `<button class="ghost small d-build">Build</button>` : ""}
         ${x.state === "posted" ? `<button class="ghost small d-stats">Stats</button>` : ""}
         ${x.permalink || x.url ? `<a href="${esc(x.permalink || x.url)}" target="_blank" rel="noopener" style="font-size:12px">View on ${PLAT[pl].name} ↗</a>` : ""}
@@ -399,21 +521,22 @@ function dashRow(pl, r) {
     </div></div>`;
 }
 
-function wireDashRow(pl, r, row) {
-  const base = `reels/${r.id}/publish/${pl}`;
+function wireDashRow(pl, acc, r, row) {
+  const base = `reels/${r.id}/publish/${pl}/${acc}`;
+  const a = accountOf(pl, acc);
   $(".d-open", row).onclick = () => go(r.project_id, r.id);
-  $(".d-reconnect", row)?.addEventListener("click", (e) => { e.preventDefault(); reconnect(pl); });
+  $(".d-reconnect", row)?.addEventListener("click", (e) => { e.preventDefault(); reconnect(pl, acc); });
   $(".d-build", row)?.addEventListener("click", () => call("POST", `reels/${r.id}/build`).then(() => toast("Built")).catch(() => {}));
   $(".d-stats", row)?.addEventListener("click", () => call("POST", `${base}/stats`).then(() => toast("Stats updated")).catch(() => {}));
-  $(".d-forget", row)?.addEventListener("click", () => confirm(`Only do this if the post is gone from ${PLAT[pl].name}. Forget it here so it can be posted again?`) && call("POST", `${base}/forget`));
+  $(".d-forget", row)?.addEventListener("click", () => confirm(`Only do this if the post is gone from ${a?.label || PLAT[pl].name}. Forget it here so it can be posted again?`) && call("POST", `${base}/forget`));
   const box = $(".d-box", row);
-  box?.addEventListener("toggle", () => box.open ? openDetails.add(pl + r.id) : openDetails.delete(pl + r.id));
+  box?.addEventListener("toggle", () => box.open ? openDetails.add(pl + acc + r.id) : openDetails.delete(pl + acc + r.id));
   $$(".d-field", row).forEach((f) => f.onchange = () => call("POST", base, { [f.dataset.k]: f.type === "checkbox" ? f.checked : f.value }));
   $(".d-reset", row)?.addEventListener("click", () => call("POST", base, { reset: true }));
   $(".d-upload", row)?.addEventListener("click", async () => {
-    const d = r.publish[pl].details;
+    const d = r._x.details;
     const what = pl === "youtube" ? `${kindLabel(r)}, ${d.privacy}` : "public Reel";
-    if (!confirm(`Upload "${r.title}" to ${PLAT[pl].name} now (${what})?`)) return;
+    if (!confirm(`Upload "${r.title}" to ${a?.label || PLAT[pl].name} now (${what})?`)) return;
     await call("POST", `${base}/upload`).then(() => toast("Uploading…")).catch(() => {});
   });
 }
@@ -435,12 +558,12 @@ function showError(msg) {
 
 function hiddenAlerts() { try { return JSON.parse(sessionStorage.getItem("reelstudio-hidden-alerts") || "[]"); } catch { return []; } }
 
-function reconnect(pl) {
-  go("dash-" + pl);
+function reconnect(pl, acc) {
+  openDash(pl, acc);
   setTimeout(() => {
     $("#conn details")?.setAttribute("open", "");
     $("#conn")?.scrollIntoView({ block: "center" });
-    (pl === "instagram" ? $("#ig-token") : $("#yt-signin"))?.focus();
+    (pl === "instagram" ? $("#ig-token") : $("#yt-resign"))?.focus();
   }, 150);
 }
 
@@ -448,7 +571,8 @@ async function checkConnections() {
   toast("Checking your sign-ins…");
   const r = await call("POST", "connections/check").catch(() => null);
   if (!r) return;
-  const words = Object.entries(r.result).filter(([, v]) => v !== "not connected").map(([k, v]) => `${PLAT[k].name}: ${v}`);
+  const words = Object.entries(r.result).filter(([, v]) => v !== "not connected")
+    .map(([id, v]) => `${accLabel(id.startsWith("ig-") ? "instagram" : "youtube", id)}: ${v}`);
   toast(words.length ? words.join(" · ") : "Nothing is connected yet.");
 }
 
@@ -460,12 +584,13 @@ function renderAlerts() {
   if (S.offline) items.push({ cls: "bad", key: "offline", sticky: true,
     html: `<b>Reel Studio isn't responding.</b> It may have stopped, or your Mac was asleep. Start it again with <code>start.command</code> (or <code>./run.sh</code>); this page reconnects by itself. Changes made meanwhile aren't saved.` });
   for (const pl of PLATFORMS()) {
-    const c = (S.connections || {})[pl] || {};
-    if (c.problem) items.push({ cls: "bad", key: `${pl}:${c.problem.at}`, pl,
-      html: `<b>${PLAT[pl].name} needs reconnecting.</b> ${esc(c.problem.message)}`, actions: [["Reconnect", "reconnect"], ["Check again", "check"]] });
-    else if (pl === "instagram" && c.connected && c.expires_soon) items.push({ cls: "warn", key: `ig-soon:${c.token_saved}`, pl,
-      html: `<b>Your Instagram token is ${c.token_age_days} days old</b> and stops working after about ${c.token_lifetime_days} days. Renew it now so posting doesn't stop.`,
-      actions: [["Renew token", "reconnect"]] });
+    for (const c of accountsOf(pl)) {
+      if (c.problem) items.push({ cls: "bad", key: `${c.id}:${c.problem.at}`, pl, acc: c.id,
+        html: `<b>${PLAT[pl].name} · ${esc(c.label)} needs reconnecting.</b> ${esc(c.problem.message)}`, actions: [["Reconnect", "reconnect"], ["Check again", "check"]] });
+      else if (pl === "instagram" && c.connected && c.expires_soon) items.push({ cls: "warn", key: `soon:${c.id}:${c.token_saved}`, pl, acc: c.id,
+        html: `<b>The Instagram token for ${esc(c.label)} is ${c.token_age_days} days old</b> and stops working after about ${c.token_lifetime_days} days. Renew it now so posting doesn't stop.`,
+        actions: [["Renew token", "reconnect"]] });
+    }
   }
   errorsList.forEach((e) => items.push({ cls: "bad", key: "err" + e.id, err: e.id,
     html: `${esc(e.msg)}${e.n > 1 ? ` <span class="muted">(×${e.n})</span>` : ""} <span class="muted" style="font-size:11px">${new Date(e.at).toLocaleTimeString()}</span>` }));
@@ -476,7 +601,7 @@ function renderAlerts() {
       ${i.sticky ? "" : `<button class="ghost small alert-x" title="${i.err ? "Close" : "Hide until next time"}">✕</button>`}</div>`).join("");
   $$("[data-alert]", box).forEach((el) => {
     const i = shown[Number(el.dataset.alert)];
-    $$("[data-act]", el).forEach((b) => b.onclick = () => b.dataset.act === "reconnect" ? reconnect(i.pl) : checkConnections());
+    $$("[data-act]", el).forEach((b) => b.onclick = () => b.dataset.act === "reconnect" ? reconnect(i.pl, i.acc) : checkConnections());
     $(".alert-x", el)?.addEventListener("click", () => {
       if (i.err) { const at = errorsList.findIndex((e) => e.id === i.err); if (at >= 0) errorsList.splice(at, 1); }
       else sessionStorage.setItem("reelstudio-hidden-alerts", JSON.stringify([...hidden, i.key]));
@@ -917,6 +1042,10 @@ function renderProject(p) {
         <div class="grow">
           <label>Shape</label>
           <div>${esc(FORMATS[fmt])} <span class="muted" style="font-size:12px">${fmt === "vertical" ? "→ Instagram Reels, and YouTube Shorts (up to 3 min) or videos" : "→ normal YouTube videos"}</span></div>
+          <label>Publishes to</label>
+          <div class="row" style="gap:6px">${PLATFORMS().flatMap((pl) => (p.accounts?.[pl] || []).filter((id) => accountOf(pl, id)).map((id) =>
+            `<button class="ghost small" data-pdash="${pl}" data-acc="${esc(id)}">${platformIcon(pl, 14)} ${esc(accLabel(pl, id))}</button>`)).join("")
+            || `<span class="muted" style="font-size:12px">No accounts yet: choose them in <b>Edit project → Publish to</b>.</span>`}</div>
           <label>Every prompt becomes</label>
           <div class="full-prompt"><b>${esc(p.prompt_prefix)}</b>, <i>your idea</i>, <b>${esc(p.prompt_suffix)}</b></div>
           <label>Watermark crop</label>
@@ -942,10 +1071,11 @@ function renderProject(p) {
       ${reels.length ? reels.map((r) => `
         <div class="reel-link" data-reel="${esc(r.id)}">
           <div><div>${esc(r.title)}</div><div class="muted" style="font-size:12px">${r.clips.length} clips · ${r.clips.filter((c) => c.status === "ready").length} ready</div></div>
-          <span class="row">${PLATFORMS().filter((pl) => r.publish[pl].state === "posted").map((pl) => `<span class="badge posted">${PLAT[pl].name}</span>`).join("")}${phaseBadge(r)}</span>
+          <span class="row">${PLATFORMS().flatMap((pl) => recsOf(r, pl).filter(([, x]) => x.state === "posted").map(([acc]) => `<span class="badge posted">${PLAT[pl].name} · ${esc(accLabel(pl, acc))}</span>`)).join("")}${phaseBadge(r)}</span>
         </div>`).join("") : `<div class="empty">No videos yet.</div>`}
     </div>`;
   $("#edit-project").onclick = $("#proj-avatar").onclick = () => editProject(p);
+  $$("[data-pdash]").forEach((b) => b.onclick = () => openDash(b.dataset.pdash, b.dataset.acc));
   $$("[data-reel]").forEach((el) => el.onclick = () => go(p.id, el.dataset.reel));
   const create = async (stage) => {
     const prompts = $("#nr-prompts").value.split("\n").map((x) => x.trim()).filter(Boolean);
@@ -1033,12 +1163,13 @@ function renderReel(r) {
             <div class="muted">${esc(r.final_duration)} s · ${r.final_format === "landscape" ? "1920×1080" : "1080×1920"}</div>
             <h3 style="margin-top:12px">Publish</h3>
             ${PLATFORMS().map((pl) => {
-              const x = r.publish[pl];
-              return `<div class="row" style="margin-top:6px"><b style="width:80px">${PLAT[pl].name}</b>${stateBadge(x.state)}
+              const recs = recsOf(r, pl);
+              if (!recs.length) return `<div class="row" style="margin-top:6px">${platformIcon(pl, 16)} <span class="muted" style="font-size:12px">${PLAT[pl].name}: this project isn't linked to any ${pl === "instagram" ? "account" : "channel"} (Edit project → Publish to).</span></div>`;
+              return recs.map(([acc, x]) => `<div class="row" style="margin-top:6px">${platformIcon(pl, 16)} <b>${esc(accLabel(pl, acc))}</b>${stateBadge(x.state)}
                 ${pl === "youtube" ? `<span class="badge">${kindLabel(r)}</span>` : ""}
-                <button class="ghost small" data-dash="${pl}">Open ${PLAT[pl].name} dashboard</button>
+                <button class="ghost small" data-dash="${pl}" data-acc="${esc(acc)}">Open in dashboard</button>
                 ${x.permalink || x.url ? `<a href="${esc(x.permalink || x.url)}" target="_blank" rel="noopener" style="font-size:12px">View ↗</a>` : ""}</div>
-                ${x.why_not ? `<div class="muted" style="font-size:12px">${esc(x.why_not)}</div>` : ""}`;
+                ${x.why_not ? `<div class="muted" style="font-size:12px">${esc(x.why_not)}</div>` : ""}`).join("");
             }).join("")}
             <div class="row" style="margin-top:12px"><button class="ghost" id="reveal">Show in Finder</button></div>
           </div>
@@ -1055,7 +1186,7 @@ function renderReel(r) {
   $("#add-clip").onclick = () => call("POST", `reels/${r.id}/clips`, { prompt: "" });
   $("#build")?.addEventListener("click", async (e) => { e.target.disabled = true; e.target.textContent = "Building…"; await call("POST", `reels/${r.id}/build`).catch(() => {}); });
   $("#reveal")?.addEventListener("click", () => call("POST", `reels/${r.id}/reveal`, { what: "final" }));
-  $$("[data-dash]").forEach((b) => b.onclick = () => { prefs["dash" + b.dataset.dash + "focus"] = r.id; prefs["dash" + b.dataset.dash + "filter"] = "all"; savePrefs(); go("dash-" + b.dataset.dash); });
+  $$("[data-dash]").forEach((b) => b.onclick = () => { prefs["dash" + b.dataset.dash + "filter"] = "all"; openDash(b.dataset.dash, b.dataset.acc, r.id); });
   $("#del-reel").onclick = async () => {
     if (confirm(`Delete "${r.title}"? Its folder and its downloads folder are deleted too (posts already on Instagram/YouTube stay there).`)) { await call("DELETE", `reels/${r.id}`); go(p.id); }
   };
@@ -1269,6 +1400,12 @@ function editProject(p, siteId = "") {
     <label>Style words after every prompt</label><textarea name="prompt_suffix" rows="2">${esc(st.prompt_suffix)}</textarea>
     <label>Watermark crop, % cut from each edge</label>
     <div class="crop-grid">${["top", "bottom", "left", "right"].map((k) => `<div><span class="muted" style="font-size:11px">${k}</span><input type="number" min="0" max="40" step="1" name="crop_${k}" value="${Number(cr[k] || 0)}"></div>`).join("")}</div>
+    <h3 style="margin-top:16px">Publish to</h3>
+    <div class="muted" style="font-size:12px">This project's videos can be uploaded only to the accounts ticked here.</div>
+    ${PLATFORMS().map((pl) => `<div class="row" style="gap:6px;margin-top:6px">${platformIcon(pl, 16)} <b style="width:70px">${PLAT[pl].name}</b>
+      ${accountsOf(pl).length ? accountsOf(pl).map((a) => `<label class="check proj-link" style="margin:0"><input type="checkbox" name="acc_${pl}" value="${esc(a.id)}"
+        ${(st.accounts?.[pl] || []).includes(a.id) ? "checked" : ""}> ${esc(a.label)}</label>`).join("")
+        : `<span class="muted" style="font-size:12px">No ${pl === "instagram" ? "accounts" : "channels"} yet (Dashboards → ${PLAT[pl].name} → Add)</span>`}</div>`).join("")}
     <h3 style="margin-top:16px">Instagram</h3>
     <label>Caption template ({title} = video title, {script} = its script)</label><textarea name="caption_template" rows="3">${esc(st.caption_template)}</textarea>
     <h3 style="margin-top:16px">YouTube</h3>
@@ -1289,6 +1426,8 @@ function editProject(p, siteId = "") {
     body.crop = Object.fromEntries(["top", "bottom", "left", "right"].map((k) => [k, Number(fd.get("crop_" + k) || 0)]));
     body.yt_synthetic = fd.get("yt_synthetic") === "on";
     body.yt_made_for_kids = fd.get("yt_made_for_kids") === "on";
+    body.accounts = Object.fromEntries(PLATFORMS().map((pl) => [pl, fd.getAll("acc_" + pl)]));
+    PLATFORMS().forEach((pl) => delete body["acc_" + pl]);
     if (p) body.id = p.id;
     const saved = await call("POST", "projects", body).catch(() => null);
     if (!saved) return false;
