@@ -61,6 +61,7 @@ public final class Main {
         Connections.startHealthChecks();
         Watcher.start();
         Store.startAutosave();
+        AgentScripts.startWatching();
         Runtime.getRuntime().addShutdownHook(new Thread(Store::flush));   // Ctrl+C or a normal stop saves what's waiting
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", Config.PORT), 0);
         server.createContext("/", Main::handle);

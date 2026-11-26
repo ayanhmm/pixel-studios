@@ -968,11 +968,60 @@ def t_outline(ctx):
         ok(f"/api/ideas/{x['id']}", method="DELETE")
 
 
+def t_inbox(ctx):
+    """Script inbox: agents hand in scripts (file or API); the owner edits, makes a video or sets it aside."""
+    inbox = ctx["data"] / "agent-scripts"
+    inbox.mkdir(exist_ok=True)
+    # an agent writes a file directly
+    (inbox / "leopard.json").write_text(json.dumps({
+        "title": "Snow leopards can't roar", "project": "cinematic-nature", "script": "Hook: no roar.",
+        "prompts": ["leopard on a ridge", "  ", "close-up of its eyes"], "caption": "No roar! #wildlife",
+        "youtube_title": "Why snow leopards can't roar", "youtube_tags": ["snow leopard", "facts"],
+        "notes": "Source: snowleopard.org", "by": "Test agent", "evil": "<script>"}))
+    (inbox / "broken.json").write_text("{not json")
+    # the page hears about new files without any API call
+    wait(lambda: outline()["config"]["agent_scripts"] == 2, "inbox count")
+    d = ok("/api/agent-scripts", method="GET")
+    by = {x["name"]: x for x in d["scripts"]}
+    a = by["leopard.json"]
+    assert a["ok"] and a["prompts"] == ["leopard on a ridge", "close-up of its eyes"] and a["youtube_tags"] == "snow leopard, facts"
+    assert "evil" not in a and a["by"] == "Test agent"
+    assert by["broken.json"]["ok"] is False and "JSON" in by["broken.json"]["error"]
+    # an agent hands one in through the API; an unknown project is kept for the owner to fix
+    b = ok("/api/agent-scripts", {"title": "Octopus hearts", "project": "no-such", "prompts": ["octopus swimming"]})
+    assert b["name"].startswith("octopus-hearts-") and b["project"] == "" and b["project_unknown"] == "no-such"
+    st, _ = call("POST", "/api/agent-scripts", {"notes": "only notes"})
+    assert st == 400
+    # the owner's changes stay in the file
+    e = ok(f"/api/agent-scripts/{b['name']}", {"title": "Octopus: three hearts", "project": "cinematic-nature", "prompts": ["one", "two"]})
+    assert e["title"] == "Octopus: three hearts" and e["project"] == "cinematic-nature" and e["prompts"] == ["one", "two"]
+    # create: a video in the project, script and clips from the (edited) script, file moved to done/
+    st, err = call("POST", "/api/agent-scripts/leopard.json/create", {"project_id": "nope"})
+    assert st == 400
+    v = ok("/api/agent-scripts/leopard.json/create", {"project_id": "cinematic-nature", "title": "Snow leopards: no roar", "stage": "script"})
+    full = ok(f"/api/reels/{v['id']}", method="GET")
+    assert full["title"] == "Snow leopards: no roar" and full["script"] == "Hook: no roar." and full["stage"] == "script"
+    assert [c["prompt"] for c in full["clips"]] == ["leopard on a ridge", "close-up of its eyes"]
+    done = json.loads((inbox / "done" / "leopard.json").read_text())
+    assert done["video"] == v["id"] and not (inbox / "leopard.json").exists()
+    st, _ = call("POST", "/api/agent-scripts/leopard.json/create", {"project_id": "cinematic-nature"})
+    assert st == 404
+    m = ok(f"/api/agent-scripts/{b['name']}/create", {"stage": "making"})
+    assert m["stage"] == "making" and len(m["clips"]) == 2
+    # set aside: moved, not deleted
+    ok("/api/agent-scripts/broken.json", method="DELETE")
+    assert (inbox / "discarded" / "broken.json").exists() and ok("/api/agent-scripts", method="GET")["scripts"] == []
+    st, _ = call("GET", "/api/agent-scripts/..%2Fsettings.json")
+    assert st == 404
+    for x in (v, m):
+        ok(f"/api/reels/{x['id']}", method="DELETE")
+
+
 # run in this order: migration reads the old data before later groups change it
 GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, "projects": t_projects, "sites": t_sites,
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
-          "saving": t_saving, "outline": t_outline}
+          "saving": t_saving, "outline": t_outline, "inbox": t_inbox}
 
 
 # ================================================================ runner

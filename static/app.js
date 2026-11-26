@@ -177,7 +177,7 @@ function platformIcon(pl, size = 18) {
 }
 
 // ------------------------------------------------------------ rendering
-const PAGES = ["home", "all", "ideas", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
+const PAGES = ["home", "all", "ideas", "inbox", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
 function render() {
   renderPage();
   foldCards();
@@ -205,6 +205,7 @@ function renderPage() {
   if (view.page === "home") return renderHome();
   if (view.page === "all") return renderAll();
   if (view.page === "ideas") return renderIdeas();
+  if (view.page === "inbox") return renderInbox();
   if (view.page === "sites") return renderSites();
   if (view.page === "dash-instagram") return renderDash("instagram");
   if (view.page === "dash-youtube") return renderDash("youtube");
@@ -304,6 +305,131 @@ function foldCards() {
 // RULE: every entry in the left menu has a logo. Pass one: appIcon("<name>") for the app's own pages
 // (a file in static/icons/, part of the website, never user data), avatar(project) for projects
 // (the only pictures the user sets), platformIcon(platform) for dashboards.
+// ------------------------------------------------------------ Script inbox: scripts AI agents wrote, for you to review
+// Files in user-data/agent-scripts/. Fetched only while this page is open; your changes stay in the form (inboxDraft)
+// until you press Save changes or Create.
+const inbox = { rev: -1, list: null, folder: "" };
+const inboxDraft = {};
+const INBOX_FIELDS = ["project", "title", "script", "prompts", "caption", "youtube_title", "youtube_description", "youtube_tags"];
+async function loadInbox() {
+  const want = REV;
+  inbox.rev = want;
+  try {
+    const d = await fetch("/api/agent-scripts").then((r) => r.json());
+    inbox.list = d.scripts || [];
+    inbox.folder = d.folder || "";
+  } catch { inbox.list = inbox.list || []; }
+  for (const k of Object.keys(inboxDraft)) if (!inbox.list.some((x) => x.name === k)) delete inboxDraft[k];
+  if (view.page === "inbox" && !typing()) renderInbox();
+}
+function inboxValue(x, k) {
+  const d = inboxDraft[x.name];
+  if (d && k in d) return d[k];
+  return k === "prompts" ? (x.prompts || []).join("\n") : x[k] || "";
+}
+function handoffText() {
+  const pid = prefs.inboxProject || S.projects[0]?.id || "";
+  const n = prefs.inboxCount || 5;
+  const p = projectOf(pid);
+  return `Read AGENTS.md in "${S.config?.app_dir || "the Pixel Studios folder"}", the part "Writing scripts for the owner to review". `
+    + `Then write ${n} video script${n === 1 ? "" : "s"} for my "${p ? p.name : "…"}" project${p ? ` (id ${p.id}: ${p.topic || ""})` : ""} into the script inbox. `
+    + `Give each a title, a short voiceover script, 3 to 6 clip ideas, an Instagram caption and YouTube text. `
+    + `Only write to the inbox: don't create videos, change anything else or upload.`;
+}
+
+function renderInbox() {
+  if (inbox.rev !== REV) loadInbox();
+  const list = inbox.list;
+  $("#main").innerHTML = `
+    <div class="card">
+      <div class="row between"><h2>📥 Script inbox</h2><span class="muted">${list ? `${list.length} to review` : "Loading…"}</span></div>
+      <div class="muted">AI agents (Claude Code and others) write video scripts here. Read each one, change what you like, pick a project, then make it a video.
+        Nothing is created until you press a Create button. Files live in <code>user-data/agent-scripts/</code>.</div>
+    </div>
+    <div class="card">
+      <h3>Ask an AI agent for scripts</h3>
+      <div class="row" style="margin-top:6px">
+        <label style="margin:0">Project</label>${projectSelect("ib-project", prefs.inboxProject || S.projects[0]?.id, "Choose a project…")}
+        <label style="margin:0 0 0 12px">How many</label><input id="ib-count" type="number" min="1" max="20" value="${esc(prefs.inboxCount || 5)}" style="width:70px">
+      </div>
+      <textarea id="ib-handoff" rows="4" readonly style="margin-top:8px">${esc(handoffText())}</textarea>
+      <div class="row" style="margin-top:8px"><button id="ib-copy">Copy message</button>
+        <span class="muted" style="font-size:12px">Paste it to your agent. Its scripts show up here by themselves.</span></div>
+    </div>
+    ${list === null ? `<div class="empty">Loading…</div>` : list.length ? list.map(inboxCard).join("")
+      : `<div class="empty">No scripts waiting. Ask an agent with the message above.</div>`}`;
+
+  $("#ib-project").onchange = (e) => { prefs.inboxProject = e.target.value; savePrefs(); $("#ib-handoff").value = handoffText(); };
+  $("#ib-count").onchange = (e) => { prefs.inboxCount = Math.max(1, Math.min(20, Number(e.target.value) || 5)); savePrefs(); $("#ib-handoff").value = handoffText(); };
+  $("#ib-copy").onclick = () => navigator.clipboard.writeText(handoffText()).then(() => toast("Copied: paste it to your agent"), () => toast("Couldn't copy"));
+  $$("[data-script]").forEach((card) => {
+    const x = list.find((y) => y.name === card.dataset.script);
+    $$("[data-f]", card).forEach((f) => f.oninput = f.onchange = () => { (inboxDraft[x.name] ||= {})[f.dataset.f] = f.value; });
+    const body = () => {
+      const b = {};
+      INBOX_FIELDS.forEach((k) => { b[k] = inboxValue(x, k); });
+      b.prompts = b.prompts.split("\n").map((t) => t.trim()).filter(Boolean);
+      return b;
+    };
+    $(".ib-save", card)?.addEventListener("click", async () => {
+      const r = await call("POST", `agent-scripts/${encodeURIComponent(x.name)}`, body()).catch(() => null);
+      if (r) { delete inboxDraft[x.name]; toast("Changes kept in the script file"); loadInbox(); }
+    });
+    $$(".ib-create", card).forEach((btn) => btn.addEventListener("click", async () => {
+      const b = body();
+      if (!b.project) return toast("Pick a project first.");
+      btn.disabled = true;
+      const r = await call("POST", `agent-scripts/${encodeURIComponent(x.name)}/create`, { ...b, project_id: b.project, stage: btn.dataset.stage }).catch(() => null);
+      btn.disabled = false;
+      if (!r) return;
+      delete inboxDraft[x.name];
+      toast(btn.dataset.stage === "making" ? "Video created: start making its clips" : "Saved as a script-only video");
+      go(r.project_id, r.id);
+    }));
+    $(".ib-discard", card).onclick = async () => {
+      if (!confirm(`Set "${x.title || x.name}" aside? It moves to agent-scripts/discarded/ (not deleted).`)) return;
+      await call("DELETE", `agent-scripts/${encodeURIComponent(x.name)}`).catch(() => null);
+      delete inboxDraft[x.name];
+      loadInbox();
+    };
+  });
+  foldCards();
+}
+
+function inboxCard(x) {
+  const head = `<div class="row between"><h3>${esc(x.title || (x.ok ? "Untitled script" : x.name))}</h3>
+    <span class="muted" style="font-size:12px">${x.by ? `by ${esc(x.by)} · ` : ""}${esc(fmtDate(x.modified))}</span></div>`;
+  if (!x.ok) return `<div class="card" data-script="${esc(x.name)}">${head}
+    <div class="err">${esc(x.error)}</div><div class="muted" style="font-size:12px;margin-top:4px">File: <code>${esc(x.name)}</code>. Ask the agent to fix it, or set it aside.</div>
+    <div class="row" style="margin-top:8px"><span class="grow"></span><button class="danger small ib-discard">Set aside</button></div></div>`;
+  const v = (k) => esc(inboxValue(x, k));
+  const pid = inboxValue(x, "project");
+  return `<div class="card" data-script="${esc(x.name)}">${head}
+    ${x.notes ? `<div class="agent-notes"><b>Agent's notes:</b> ${linkify(x.notes)}</div>` : ""}
+    ${x.project_unknown ? `<div class="err">The agent named a project that isn't here (“${esc(x.project_unknown)}”). Pick one below.</div>` : ""}
+    <div class="row" style="margin-top:6px"><label style="margin:0">Project</label>
+      <select data-f="project" style="width:auto"><option value="">Choose a project…</option>${S.projects.map((p) => `<option value="${esc(p.id)}" ${p.id === pid ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select></div>
+    <label>Title</label><input data-f="title" value="${v("title")}">
+    <label>Script: voiceover, on-screen text, notes</label><textarea data-f="script" rows="6">${v("script")}</textarea>
+    <label>Clip ideas, one per line (each becomes one generation on the project's site)</label><textarea data-f="prompts" rows="4">${v("prompts")}</textarea>
+    <details class="d-box"><summary style="cursor:pointer;font-size:12px;margin-top:8px">Instagram and YouTube text</summary>
+      <label>Instagram caption</label><textarea data-f="caption" rows="3">${v("caption")}</textarea>
+      <label>YouTube title (max 100 characters)</label><input data-f="youtube_title" maxlength="100" value="${v("youtube_title")}">
+      <label>YouTube description</label><textarea data-f="youtube_description" rows="3">${v("youtube_description")}</textarea>
+      <label>YouTube tags, comma-separated</label><input data-f="youtube_tags" value="${v("youtube_tags")}">
+      <div class="muted" style="font-size:12px;margin-top:4px">Used for every account the project posts to. Empty fields use the project's templates.</div>
+    </details>
+    <div class="row" style="margin-top:10px">
+      <button class="ib-create" data-stage="making">Create &amp; start making clips</button>
+      <button class="ghost ib-create" data-stage="script">Save as script for later</button>
+      <button class="ghost ib-save">Save changes</button>
+      <span class="grow"></span>
+      <button class="danger small ib-discard">Set aside</button>
+    </div>
+    <div class="muted" style="font-size:11px;margin-top:6px">File: <code>${esc(x.name)}</code></div>
+  </div>`;
+}
+
 function navItem(id, label, meta, active, logo) {
   if (!logo) console.error(`Left menu entry "${label}" has no logo. Every entry needs one (see navItem).`);
   return `<div class="style-item ${active ? "active" : ""}" data-nav="${esc(id)}">
@@ -350,6 +476,7 @@ function renderSidebar() {
     ${navItem("home", "Home", "start here", pg === "home", appIcon("logo"))}
     ${navItem("all", "All generations", `${S.reels.length} videos · ${posted} posted`, pg === "all", appIcon("all-generations"))}
     ${navItem("ideas", "Idea Board", `${(S.ideas || []).length} ideas${(S.ideas || []).some((i) => i.pinned) ? ` · ${(S.ideas || []).filter((i) => i.pinned).length} pinned` : ""}`, pg === "ideas", appIcon("idea-board"))}
+    ${navItem("inbox", "Script inbox", S.config?.agent_scripts ? `${S.config.agent_scripts} to review` : "scripts from AI agents", pg === "inbox", appIcon("script-inbox"))}
     ${sideGroup("projects", "Projects", S.projects.length,
       S.projects.map((p) => navItem(p.id, p.name, `${siteName(p)} · ${reelsOf(p.id).length} videos`, p.id === pg, avatar(p))).join("")
         + `<button class="ghost small" id="new-project" style="margin:6px 10px">+ New project</button>`,

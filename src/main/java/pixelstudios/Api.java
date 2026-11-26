@@ -167,7 +167,7 @@ public final class Api {
                 "redirect_uri", Config.redirectUri()));
         st.put("config", U.obj("watch_folders", s.get("watch_folders"), "ffmpeg_threads", s.get("ffmpeg_threads"),
                 "accept_unknown_source", s.getOrDefault("accept_unknown_source", true), "autosave", s.get("autosave"),
-                "unsaved", (long) Store.unsaved(), "saved_at", Store.savedAt(),
+                "unsaved", (long) Store.unsaved(), "saved_at", Store.savedAt(), "agent_scripts", (long) AgentScripts.count(),
                 "inbox", Store.downloadsDir(null).toString(), "user_data", Config.UD.toString(), "app_dir", Config.APP.toString()));
         return st;
     }
@@ -282,6 +282,7 @@ public final class Api {
         if (r == null) r = projects(q);
         if (r == null) r = reels(q);
         if (r == null) r = Ideas.route(q);
+        if (r == null) r = AgentScripts.route(q);
         return r;
     }
 

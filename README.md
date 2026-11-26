@@ -37,6 +37,7 @@ Open the studio in **the browser where you're signed in to the video sites**, so
 | Section | What's there |
 |---|---|
 | **Home** | The front page (it opens first, and the logo at the top leads back to it): what the studio does, a few counts, and how to get started. |
+| **Script inbox** | Video scripts written by an AI agent, waiting for you to read, change and turn into videos. |
 | **Idea Board** | Notes for later: a title, text, links and pictures. Pin, colour-tag, search, and turn an idea into a video. |
 | **All generations** | Every video from every project: where it is (script, in progress, built) and whether it's on Instagram and YouTube. Click a platform to jump to its dashboard. |
 | **Projects** | Your projects. Each has one video site, one shape and one look. Make new videos here. |
@@ -171,6 +172,22 @@ It only looks while a clip is *waiting*, only at video files (`.mp4 .mov .webm .
 **Tip:** for voiceover, music or on-screen captions, open `final.mp4` in the free CapCut app first, then add the edited file back to a clip.
 
 ---
+
+## Script inbox: scripts from an AI agent
+
+Let an AI agent (such as Claude Code) write scripts, then decide yourself which become videos.
+
+1. Open **Script inbox**. Under **Ask an AI agent for scripts**, pick the project and how many scripts you want, press **Copy message**, and paste it to your agent. It tells the agent where the rules are (`AGENTS.md`) and to only write into the inbox.
+2. The agent's scripts appear in the inbox by themselves (within a couple of seconds), one card each: title, script, clip ideas, Instagram caption and YouTube text, plus the agent's **notes** (sources, doubts, questions). The left menu shows how many are waiting.
+3. Read and change anything. Pick a **Project** if the agent didn't (or named one you don't have). **Save changes** keeps your edits in the script's file for later.
+4. Then:
+   - **Create & start making clips**: makes the video and starts it, like *Create & start making clips* in a project.
+   - **Save as script for later**: makes a script-only video you can start later.
+   - **Set aside**: you don't want it. Nothing is deleted: it moves to `user-data/agent-scripts/discarded/`.
+
+   Made videos open straight away. The caption and YouTube text go to every account the project posts to (you can still change them per account in the dashboards). Used scripts move to `user-data/agent-scripts/done/`.
+
+Nothing is created or posted until you press one of the Create buttons. An agent can also drop script files into `user-data/agent-scripts/` while the studio is closed; they'll be waiting next time.
 
 ## Idea Board
 

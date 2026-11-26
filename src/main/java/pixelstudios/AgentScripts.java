@@ -1,0 +1,216 @@
+package pixelstudios;
+
+import java.io.IOException;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
+
+/**
+ * The script inbox: AI agents write video scripts here for the owner to review, change and turn into videos.
+ *
+ * <pre>
+ *   user-data/agent-scripts/&lt;name&gt;.json            waiting for review (one script per file)
+ *   user-data/agent-scripts/done/&lt;name&gt;.json       made into a video ("video" = its id)
+ *   user-data/agent-scripts/discarded/&lt;name&gt;.json  set aside by the owner
+ * </pre>
+ *
+ * A script: {title, project?, script, prompts: [clip ideas], caption?, youtube_title?, youtube_description?, youtube_tags?,
+ * notes?, by?}. Agents may write the file themselves (the studio needn't be running) or POST /api/agent-scripts.
+ * Nothing becomes a video until the owner presses Create in the Script inbox.
+ */
+public final class AgentScripts {
+    private AgentScripts() {}
+
+    static final Pattern NAME = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._-]{0,120}\\.json");
+    static final long MAX_BYTES = 512 * 1024;
+    static final List<String> TEXT_FIELDS = List.of("title", "project", "script", "caption", "youtube_title", "youtube_description",
+            "youtube_tags", "notes", "by");
+
+    static Path dir() { return Config.UD.resolve("agent-scripts"); }
+
+    /** File names waiting for review, oldest first. */
+    static List<Path> files() {
+        List<Path> out = new ArrayList<>();
+        try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir(), "*.json")) {
+            for (Path f : ds) if (Files.isRegularFile(f) && NAME.matcher(f.getFileName().toString()).matches()) out.add(f);
+        } catch (IOException ignored) { /* no inbox yet */ }
+        out.sort((a, b) -> {
+            try { return Files.getLastModifiedTime(a).compareTo(Files.getLastModifiedTime(b)); } catch (IOException e) { return a.compareTo(b); }
+        });
+        return out;
+    }
+
+    static int count() { return files().size(); }
+
+    /** Every 2 s: if an agent added, changed or removed a file, count it as a change so the page's badge updates. */
+    static void startWatching() {
+        U.daemon(() -> {
+            String last = signature();
+            while (true) {
+                U.sleep(2);
+                String now = signature();
+                if (!now.equals(last)) { last = now; Store.REV.incrementAndGet(); }
+            }
+        });
+    }
+
+    /** A cheap fingerprint of the inbox (names, sizes and times), so the page hears about files an agent drops in. */
+    static String signature() {
+        StringBuilder sb = new StringBuilder();
+        for (Path f : files()) {
+            try { sb.append(f.getFileName()).append(Files.size(f)).append(Files.getLastModifiedTime(f).toMillis()).append(';'); }
+            catch (IOException ignored) { /* gone meanwhile */ }
+        }
+        return sb.toString();
+    }
+
+    /** One file as the page sees it: the cleaned script, or an error the owner can read. */
+    static Map<String, Object> read(Path f) {
+        String name = f.getFileName().toString();
+        Map<String, Object> out = U.obj("name", name);
+        try {
+            out.put("modified", U.stamp(Files.getLastModifiedTime(f).toMillis()));
+            if (Files.size(f) > MAX_BYTES) return err(out, "This file is too big (over 512 KB) to be a script.");
+            Object v = Json.parse(Files.readString(f));
+            if (!(v instanceof Map)) return err(out, "This file isn't a script: it should hold one JSON object {\"title\": …}.");
+            out.putAll(clean(U.map(v)));
+            out.put("ok", true);
+        } catch (IllegalArgumentException e) {
+            return err(out, "This file isn't valid JSON: " + e.getMessage());
+        } catch (IOException e) {
+            return err(out, "Couldn't read this file: " + e.getMessage());
+        }
+        return out;
+    }
+
+    private static Map<String, Object> err(Map<String, Object> out, String message) {
+        out.put("ok", false);
+        out.put("error", message);
+        return out;
+    }
+
+    /** Only the known fields, as text; prompts as a list of non-empty lines; an unknown project is dropped. */
+    static Map<String, Object> clean(Map<String, Object> in) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        for (String k : TEXT_FIELDS) out.put(k, in.get(k) == null ? "" : String.valueOf(in.get(k)).strip());
+        if (in.get("youtube_tags") instanceof List<?> tags) {   // a list is fine too
+            List<String> t = new ArrayList<>();
+            for (Object o : tags) t.add(String.valueOf(o).strip());
+            out.put("youtube_tags", String.join(", ", t));
+        }
+        List<Object> prompts = new ArrayList<>();
+        Object raw = in.get("prompts");
+        if (raw instanceof String s) raw = List.of((Object[]) s.split("\n"));
+        for (Object o : U.list(raw)) {
+            String p = o == null ? "" : String.valueOf(o).strip();
+            if (!p.isEmpty()) prompts.add(p);
+        }
+        out.put("prompts", prompts);
+        if (!Store.PROJECTS.containsKey(U.str(out, "project"))) {
+            if (!U.str(out, "project").isEmpty()) out.put("project_unknown", U.str(out, "project"));
+            out.put("project", "");
+        }
+        return out;
+    }
+
+    private static Path file(String name) {
+        if (!NAME.matcher(name).matches()) return null;
+        Path f = dir().resolve(name);
+        return Files.isRegularFile(f) ? f : null;
+    }
+
+    private static void moveTo(Path f, String where, Map<String, Object> extra) throws IOException {
+        Path dest = dir().resolve(where);
+        Files.createDirectories(dest);
+        Path target = dest.resolve(f.getFileName());
+        if (Files.exists(target)) target = dest.resolve(f.getFileName().toString().replaceFirst("\\.json$", "") + "-" + U.hex(2) + ".json");
+        if (extra != null) {
+            Map<String, Object> m = Store.readJson(f, new LinkedHashMap<>());
+            Map<String, Object> copy = new LinkedHashMap<>(m);
+            copy.putAll(extra);
+            Files.writeString(target, Json.pretty(copy));
+            Files.delete(f);
+        } else {
+            Files.move(f, target, StandardCopyOption.REPLACE_EXISTING);
+        }
+        Store.REV.incrementAndGet();
+    }
+
+    /** /api/agent-scripts routes (called under Store.LOCK). */
+    static Api.Resp route(Api.Req q) throws IOException {
+        List<String> p = q.parts();
+        if (p.isEmpty() || !p.get(0).equals("agent-scripts")) return null;
+        String m = q.method();
+        Map<String, Object> body = q.body();
+        if (p.size() == 1 && m.equals("GET")) {
+            List<Object> list = new ArrayList<>();
+            for (Path f : files()) list.add(read(f));
+            return Api.Resp.ok(U.obj("scripts", list, "folder", dir().toString()));
+        }
+        if (p.size() == 1 && m.equals("POST")) {   // an agent hands in a script through the API
+            Map<String, Object> s = clean(body);
+            if (U.str(s, "title").isEmpty() && U.str(s, "script").isEmpty() && U.list(s.get("prompts")).isEmpty())
+                return Api.Resp.err(400, "A script needs at least a title, a script or clip ideas.");
+            if (!U.str(body, "project").isEmpty() && U.str(s, "project").isEmpty())
+                s.put("project", U.str(body, "project"));   // kept as written; the owner picks a project if it's unknown
+            s.remove("project_unknown");
+            String name = U.slug(U.str(s, "title"), "script") + "-" + U.hex(2) + ".json";
+            Store.writeJson(dir().resolve(name), s);
+            return Api.Resp.ok(read(dir().resolve(name)));
+        }
+        if (p.size() < 2) return null;
+        Path f = file(p.get(1));
+        if (f == null) return Api.Resp.err(404, "That script isn't in the inbox any more.");
+        if (p.size() == 2 && m.equals("GET")) return Api.Resp.ok(read(f));
+        if (p.size() == 2 && m.equals("POST")) {   // the owner's changes, kept in the same file
+            Map<String, Object> was = Store.readJson(f, new LinkedHashMap<>());
+            Map<String, Object> merged = new LinkedHashMap<>(U.clean(was));
+            for (String k : TEXT_FIELDS) if (body.containsKey(k)) merged.put(k, body.get(k));
+            if (body.containsKey("prompts")) merged.put("prompts", body.get("prompts"));
+            Map<String, Object> s = clean(merged);
+            s.remove("project_unknown");
+            if (U.str(s, "project").isEmpty() && !body.containsKey("project")) s.put("project", U.str(was, "project"));
+            Store.writeJson(f, s);
+            return Api.Resp.ok(read(f));
+        }
+        if (p.size() == 2 && m.equals("DELETE")) {   // set aside, not deleted
+            moveTo(f, "discarded", null);
+            return Api.Resp.ok(U.obj("ok", true));
+        }
+        if (p.size() == 3 && p.get(2).equals("create") && m.equals("POST")) {
+            Map<String, Object> s = read(f);
+            if (!Boolean.TRUE.equals(s.get("ok"))) return Api.Resp.err(400, U.str(s, "error"));
+            for (String k : TEXT_FIELDS) if (body.containsKey(k)) s.put(k, U.str(body, k).strip());
+            if (body.containsKey("prompts")) s.put("prompts", clean(U.obj("prompts", body.get("prompts"))).get("prompts"));
+            String pid = U.truthy(body, "project_id") ? U.str(body, "project_id") : U.str(s, "project");
+            if (!Store.PROJECTS.containsKey(pid)) return Api.Resp.err(400, "Pick a project for this video.");
+            String stage = body.containsKey("stage") ? U.str(body, "stage") : "script";
+            Api.Resp r = Api.handleLocked(new Api.Req("POST", List.of("reels"), U.obj("project_id", pid, "title", s.get("title"),
+                    "script", s.get("script"), "prompts", s.get("prompts"), "stage", stage), new byte[0], null, ""));
+            if (r == null || r.status() != 200) return r;
+            String rid = U.str(U.map(r.body()), "id");
+            Map<String, Object> reel = Store.REELS.get(rid);
+            // the agent's caption and YouTube text go to every account the project posts to
+            for (String acc : Model.linked(reel, "instagram"))
+                if (!U.str(s, "caption").isEmpty())
+                    Api.handleLocked(new Api.Req("POST", List.of("reels", rid, "publish", "instagram", acc), U.obj("caption", s.get("caption")),
+                            new byte[0], null, ""));
+            Map<String, Object> yt = new LinkedHashMap<>();
+            if (!U.str(s, "youtube_title").isEmpty()) yt.put("title", U.str(s, "youtube_title"));
+            if (!U.str(s, "youtube_description").isEmpty()) yt.put("description", U.str(s, "youtube_description"));
+            if (!U.str(s, "youtube_tags").isEmpty()) yt.put("tags", U.str(s, "youtube_tags"));
+            if (!yt.isEmpty())
+                for (String acc : Model.linked(reel, "youtube"))
+                    Api.handleLocked(new Api.Req("POST", List.of("reels", rid, "publish", "youtube", acc), yt, new byte[0], null, ""));
+            moveTo(f, "done", U.obj("video", rid, "made", U.stamp()));
+            return Api.Resp.ok(Model.reelOut(reel));
+        }
+        return null;
+    }
+}
