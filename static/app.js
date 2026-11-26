@@ -1,0 +1,852 @@
+// Reel Studio front end: plain JS, no build step.
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let S = { sites: [], projects: [], reels: [], connections: {}, config: {} };
+let lastJSON = "";
+let view = parseHash();
+const prefs = JSON.parse(localStorage.getItem("reelstudio-prefs") || "{}");   // only list sort/filter choices
+const savePrefs = () => localStorage.setItem("reelstudio-prefs", JSON.stringify(prefs));
+const openDetails = new Set();   // which "Edit details" boxes are open, kept across re-renders
+
+function parseHash() {
+  const [, a = "", b = ""] = location.hash.split("/");
+  return { page: a, reelId: b };
+}
+function go(a, b = "") { location.hash = `#/${a}${b ? "/" + b : ""}`; }
+window.addEventListener("hashchange", () => { view = parseHash(); render(); });
+
+async function call(method, path, body, extraHeaders = {}) {
+  const opts = { method, headers: { ...extraHeaders } };
+  if (body instanceof Blob) opts.body = body;
+  else if (body !== undefined) { opts.body = JSON.stringify(body); opts.headers["Content-Type"] = "application/json"; }
+  const res = await fetch("/api/" + path, opts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { toast(data.error || `Error ${res.status}`); throw new Error(data.error); }
+  await refresh(true);
+  return data;
+}
+
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+const typing = () => ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName) || $("#modal").open;
+async function refresh(force = false) {
+  try {
+    const txt = await (await fetch("/api/state")).text();
+    if (!force && txt === lastJSON) return;
+    lastJSON = txt; S = JSON.parse(txt);
+    if (!typing() || force) render(); else refresh.pending = true;   // don't wipe what the user is typing
+  } catch { /* server stopped */ }
+}
+document.addEventListener("focusout", () => setTimeout(() => {
+  if (refresh.pending && !typing()) { refresh.pending = false; render(); }
+}, 50));
+setInterval(refresh, 2000);
+
+const projectOf = (id) => S.projects.find((s) => s.id === id);
+const siteOf = (id) => S.sites.find((s) => s.id === id);
+const reelsOf = (id) => S.reels.filter((r) => r.project_id === id);
+const siteName = (p) => siteOf(p.site)?.name || `missing site “${p.site}”`;
+const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "";
+const num = (v) => v == null ? "–" : Number(v).toLocaleString();
+const FORMATS = { vertical: "Vertical 9:16", landscape: "Landscape 16:9" };
+
+const PLAT = {
+  instagram: { name: "Instagram", color: "#d6609a",
+    stats: [["views", "Views"], ["reach", "Reach"], ["likes", "Likes"], ["comments", "Comments"], ["shares", "Shares"], ["saved", "Saves"]] },
+  youtube: { name: "YouTube", color: "#e5604f", stats: [["views", "Views"], ["likes", "Likes"], ["comments", "Comments"]] },
+};
+const STATE_CLASS = { "ready": "ready", "posted": "posted", "uploading": "uploading", "failed": "error", "not suitable": "", "not ready": "" };
+const stateBadge = (st, label) => `<span class="badge ${STATE_CLASS[st] ?? ""}">${esc(label || st)}</span>`;
+const phaseBadge = (r) => `<span class="badge ${r.phase === "ready" ? "ready" : r.phase === "in progress" ? "waiting" : ""}">${esc(r.phase === "ready" ? "built" : r.phase)}</span>`;
+const kindLabel = (r) => r.publish.youtube.kind === "short" ? "Short" : "Video";
+const totalViews = (r) => (r.publish.instagram.stats?.views || 0) + (r.publish.youtube.stats?.views || 0);
+const totalLikes = (r) => (r.publish.instagram.stats?.likes || 0) + (r.publish.youtube.stats?.likes || 0);
+
+// ------------------------------------------------------------ rendering
+const PAGES = ["all", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
+function render() {
+  if (!PAGES.includes(view.page) && !projectOf(view.page) && S.projects[0]) view.page = S.projects[0].id;
+  renderSidebar();
+  if (view.page === "help") return renderDocs("human");
+  if (view.page === "help-agents") return renderDocs("agents");
+  docsShown = "";
+  if (view.page === "all") return renderAll();
+  if (view.page === "sites") return renderSites();
+  if (view.page === "dash-instagram") return renderDash("instagram");
+  if (view.page === "dash-youtube") return renderDash("youtube");
+  const reel = S.reels.find((r) => r.id === view.reelId);
+  if (reel) renderReel(reel);
+  else if (projectOf(view.page)) renderProject(projectOf(view.page));
+  else $("#main").innerHTML = `<div class="empty">Create a project to start: pick a site from <a href="#/sites">the catalog</a>.</div>`;
+}
+
+function navItem(id, label, meta, color, active) {
+  return `<div class="style-item ${active ? "active" : ""}" data-nav="${esc(id)}">
+    <span class="dot" style="background:${esc(color)}"></span><div><div>${esc(label)}</div><div class="meta">${esc(meta)}</div></div></div>`;
+}
+
+function dashMeta(p) {
+  const c = S.connections[p] || {};
+  const ready = S.reels.filter((r) => ["ready", "failed"].includes(r.publish[p].state)).length;
+  const posted = S.reels.filter((r) => r.publish[p].state === "posted").length;
+  return `${c.connected ? "connected" : "not connected"} · ${ready} to post · ${posted} posted`;
+}
+
+function renderSidebar() {
+  const posted = S.reels.filter((r) => PLATFORMS().some((p) => r.publish[p].state === "posted")).length;
+  $("#sidebar").innerHTML = `
+    ${navItem("all", "All generations", `${S.reels.length} videos · ${posted} posted`, "var(--accent)", view.page === "all")}
+    <div class="side-title" style="margin-top:14px">Projects</div>
+    ${S.projects.map((p) => navItem(p.id, p.name, `${siteName(p)} · ${reelsOf(p.id).length} videos`, p.color || "#888", p.id === view.page)).join("")}
+    <button class="ghost small" id="new-project" style="margin:6px 10px">+ New project</button>
+    <div class="side-title" style="margin-top:14px">Catalog</div>
+    ${navItem("sites", "Video sites", `${S.sites.length} sites`, "var(--muted)", view.page === "sites")}
+    <div class="side-title" style="margin-top:14px">Dashboards</div>
+    ${PLATFORMS().map((p) => navItem("dash-" + p, PLAT[p].name, dashMeta(p), PLAT[p].color, view.page === "dash-" + p)).join("")}
+    <div class="side-title" style="margin-top:14px">Instructions</div>
+    ${navItem("help", "How to use", "step-by-step guide for you", "var(--ok)", view.page === "help")}
+    ${navItem("help-agents", "For AI agents", "rules and API for Claude Code & co.", "var(--warn)", view.page === "help-agents")}`;
+  $$("[data-nav]").forEach((el) => el.onclick = () => go(el.dataset.nav));
+  $("#new-project").onclick = () => editProject(null);
+}
+const PLATFORMS = () => Object.keys(PLAT);
+
+function thumb(r, w = 90) {
+  return r.final_file ? `<video src="/${esc(r.final_file)}#t=0.5" muted playsinline preload="metadata" style="width:${w}px;aspect-ratio:${r.final_format === "landscape" ? "16/9" : "9/16"}"></video>`
+    : `<div class="placeholder" style="width:${w}px">${r.phase === "script" ? "Script" : "Not built"}</div>`;
+}
+
+// ------------------------------------------------------------ All generations (overview; publishing happens in the dashboards)
+const SORTS = {
+  newest: ["Newest first", (a, b) => (b.created || "").localeCompare(a.created || "")],
+  oldest: ["Oldest first", (a, b) => (a.created || "").localeCompare(b.created || "")],
+  title: ["Title A–Z", (a, b) => a.title.localeCompare(b.title)],
+  project: ["Project", (a, b) => (projectOf(a.project_id)?.name || "").localeCompare(projectOf(b.project_id)?.name || "")],
+  views: ["Most views (all platforms)", (a, b) => totalViews(b) - totalViews(a)],
+  likes: ["Most likes (all platforms)", (a, b) => totalLikes(b) - totalLikes(a)],
+};
+const postedAnywhere = (r) => PLATFORMS().some((p) => r.publish[p].state === "posted");
+const FILTERS = {
+  all: ["All", () => true], script: ["Scripts", (r) => r.phase === "script"], progress: ["In progress", (r) => r.phase === "in progress"],
+  built: ["Built", (r) => r.phase === "ready"], posted: ["Posted somewhere", postedAnywhere], notposted: ["Not posted yet", (r) => !postedAnywhere(r)],
+};
+
+function listControls(key, sorts, filters, list) {
+  const sort = sorts[prefs[key + "sort"]] ? prefs[key + "sort"] : Object.keys(sorts)[0];
+  const filter = filters[prefs[key + "filter"]] ? prefs[key + "filter"] : Object.keys(filters)[0];
+  const proj = prefs[key + "project"] || "";
+  const html = `
+    <div class="row" style="margin-bottom:10px">
+      ${Object.entries(filters).map(([k, [label, f]]) => `<button class="small ${k === filter ? "" : "ghost"}" data-filter="${esc(k)}">${esc(label)} <span style="opacity:.7">${list.filter(f).length}</span></button>`).join("")}
+    </div>
+    <div class="row" style="margin-bottom:12px">
+      <label style="margin:0">Project</label>
+      <select class="f-project" style="width:auto"><option value="">All projects</option>${S.projects.map((p) => `<option value="${esc(p.id)}" ${p.id === proj ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>
+      <label style="margin:0 0 0 12px">Sort</label>
+      <select class="f-sort" style="width:auto">${Object.entries(sorts).map(([k, [label]]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${label}</option>`).join("")}</select>
+    </div>`;
+  const shown = list.filter(filters[filter][1]).filter((r) => !proj || r.project_id === proj).sort(sorts[sort][1]);
+  const wire = () => {
+    $$("[data-filter]").forEach((b) => b.onclick = () => { prefs[key + "filter"] = b.dataset.filter; savePrefs(); render(); });
+    $(".f-project").onchange = (e) => { prefs[key + "project"] = e.target.value; savePrefs(); render(); };
+    $(".f-sort").onchange = (e) => { prefs[key + "sort"] = e.target.value; savePrefs(); render(); };
+  };
+  return { html, shown, wire };
+}
+
+function renderAll() {
+  const c = listControls("all", SORTS, FILTERS, S.reels);
+  $("#main").innerHTML = `
+    <div class="card"><h2>All generations</h2>
+      <div class="muted">Every video from every project. Uploading, captions and stats live in <b>Dashboards</b>: click a platform below to go there.</div></div>
+    ${c.html}
+    ${c.shown.length ? c.shown.map((r) => {
+      const p = projectOf(r.project_id);
+      return `<div class="card gen" data-gen="${esc(r.id)}">${thumb(r)}
+        <div class="grow">
+          <div class="row between"><h3 class="g-title" style="cursor:pointer">${esc(r.title)}</h3>${phaseBadge(r)}</div>
+          <div class="muted" style="font-size:12px;margin-top:2px"><span class="dot" style="display:inline-block;background:${esc(p?.color || "#888")}"></span>
+            ${esc(p?.name || "?")} · ${esc(FORMATS[r.format])} · made ${esc(fmtDate(r.created))} · ${r.clips.length} clips${r.final_duration ? ` · ${esc(r.final_duration)} s` : ""}</div>
+          <div class="row" style="margin-top:8px">
+            ${PLATFORMS().map((pl) => {
+              const x = r.publish[pl];
+              const extra = pl === "youtube" && r.phase === "ready" ? ` · ${kindLabel(r)}` : "";
+              const views = x.stats?.views != null ? ` · ${num(x.stats.views)} views` : "";
+              return `<button class="ghost small" data-dash="${pl}" title="Open the ${PLAT[pl].name} dashboard">${PLAT[pl].name}: ${stateBadge(x.state)}${esc(extra + views)}</button>`;
+            }).join("")}
+            <button class="ghost small g-open">Open</button>
+          </div>
+        </div></div>`;
+    }).join("") : `<div class="empty">Nothing here.</div>`}`;
+  c.wire();
+  $$("[data-gen]").forEach((row) => {
+    const r = S.reels.find((x) => x.id === row.dataset.gen);
+    $(".g-open", row).onclick = $(".g-title", row).onclick = () => go(r.project_id, r.id);
+    $$("[data-dash]", row).forEach((b) => b.onclick = () => { prefs["dash" + b.dataset.dash + "focus"] = r.id; go("dash-" + b.dataset.dash); });
+  });
+}
+
+// ------------------------------------------------------------ Dashboards
+const DASH_SORTS = {
+  newest: ["Newest first", (a, b) => (b.created || "").localeCompare(a.created || "")],
+  posted: ["Recently posted", (a, b) => (b._x.posted_at || "").localeCompare(a._x.posted_at || "")],
+  views: ["Most views", (a, b) => (b._x.stats?.views ?? -1) - (a._x.stats?.views ?? -1)],
+  likes: ["Most likes", (a, b) => (b._x.stats?.likes ?? -1) - (a._x.stats?.likes ?? -1)],
+  comments: ["Most comments", (a, b) => (b._x.stats?.comments ?? -1) - (a._x.stats?.comments ?? -1)],
+  title: ["Title A–Z", (a, b) => a.title.localeCompare(b.title)],
+};
+const DASH_FILTERS = {
+  todo: ["To post", (r) => ["ready", "failed"].includes(r._x.state)], posted: ["Posted", (r) => r._x.state === "posted"],
+  uploading: ["Uploading", (r) => r._x.state === "uploading"], failed: ["Failed", (r) => r._x.state === "failed"],
+  notready: ["Not built yet", (r) => r._x.state === "not ready"], unsuitable: ["Not suitable", (r) => r._x.state === "not suitable"],
+  all: ["All", () => true],
+};
+
+function renderDash(pl) {
+  const P = PLAT[pl], conn = S.connections[pl] || {};
+  const list = S.reels.map((r) => ({ ...r, _x: r.publish[pl] }));
+  const posted = list.filter((r) => r._x.state === "posted");
+  const totals = P.stats.map(([k, l]) => [l, posted.reduce((n, r) => n + (Number(r._x.stats?.[k]) || 0), 0)]);
+  const c = listControls("dash" + pl, DASH_SORTS, DASH_FILTERS, list);
+  $("#main").innerHTML = `
+    <div class="card">
+      <div class="row between"><h2><span class="dot" style="display:inline-block;background:${P.color}"></span> ${P.name}</h2>
+        <button class="ghost small" id="d-refresh" ${posted.length && conn.connected ? "" : "disabled"}>Refresh stats for ${posted.length} posted</button></div>
+      <div class="row" style="margin-top:10px;gap:18px">
+        ${totals.map(([l, v]) => `<div><div style="font-size:20px;font-weight:600">${num(v)}</div><div class="muted" style="font-size:12px">total ${l.toLowerCase()}</div></div>`).join("")}
+        <div><div style="font-size:20px;font-weight:600">${posted.length}</div><div class="muted" style="font-size:12px">posted</div></div>
+      </div>
+    </div>
+    ${connectionCard(pl, conn)}
+    ${pl === "youtube" ? `<div class="muted" style="font-size:12px;margin:-4px 0 12px">Vertical videos up to 3 minutes become <b>Shorts</b>; landscape or longer ones become <b>normal videos</b>. YouTube decides this from the video itself. Daily limit: 100 uploads.</div>`
+      : `<div class="muted" style="font-size:12px;margin:-4px 0 12px">Vertical videos of 3 s–15 min, up to 300 MB. Landscape videos belong on YouTube. Stay under 50 posts a day.</div>`}
+    ${c.html}
+    ${c.shown.length ? c.shown.map((r) => dashRow(pl, r)).join("") : `<div class="empty">Nothing here.</div>`}`;
+  c.wire();
+  wireConnection(pl, conn);
+  $("#d-refresh").onclick = async (e) => {
+    e.target.disabled = true; e.target.textContent = "Fetching…";
+    const res = await call("POST", `publish/${pl}/stats`).catch(() => null);
+    if (res) toast(`Stats updated for ${res.updated}`);
+  };
+  $$("[data-row]").forEach((row) => wireDashRow(pl, S.reels.find((x) => x.id === row.dataset.row), row));
+  const focus = prefs["dash" + pl + "focus"];
+  if (focus) { delete prefs["dash" + pl + "focus"]; savePrefs(); $(`[data-row="${focus}"]`)?.scrollIntoView({ block: "center" }); }
+}
+
+function connectionCard(pl, c) {
+  if (pl === "instagram") return `<div class="card" id="conn">
+    <div class="row between"><h3>Connection</h3>${c.connected ? `<span class="badge ready">connected${c.username ? " as @" + esc(c.username) : ""}</span>` : `<span class="badge">not connected</span>`}</div>
+    <details ${c.connected ? "" : "open"}><summary class="muted" style="cursor:pointer;margin-top:6px">${c.connected ? "Change or disconnect" : "Connect your Instagram (Business or Creator account linked to a Facebook Page)"}</summary>
+      <div class="muted" style="font-size:12px;margin-top:6px">Make an app at developers.facebook.com, generate a token in the Graph API Explorer with <code>instagram_basic</code>, <code>instagram_content_publish</code>, <code>pages_show_list</code>, <code>pages_read_engagement</code> and <code>instagram_manage_insights</code>, then extend it to 60 days. Full steps: README → "Connect Instagram".</div>
+      <label>Instagram user ID (number)</label><input id="ig-id" value="${esc(c.ig_user_id)}">
+      <label>Access token ${c.connected ? "(saved; leave empty to keep it)" : ""}</label><input id="ig-token" type="password" autocomplete="off" placeholder="${c.connected ? "••••••••" : "paste token"}">
+      <div class="row" style="margin-top:10px"><button id="ig-save">Save &amp; test</button>
+        ${c.connected ? `<button class="ghost" id="ig-test">Test again</button><button class="danger" id="ig-off">Disconnect</button>` : ""}</div>
+    </details></div>`;
+  return `<div class="card" id="conn">
+    <div class="row between"><h3>Connection</h3>${c.connected ? `<span class="badge ready">connected to “${esc(c.channel_title)}”</span>` : `<span class="badge">not connected</span>`}</div>
+    <details ${c.connected ? "" : "open"}><summary class="muted" style="cursor:pointer;margin-top:6px">${c.connected ? "Change or disconnect" : "Connect your YouTube channel"}</summary>
+      <ol class="muted" style="font-size:12px;margin:8px 0 0 18px;padding:0">
+        <li>At console.cloud.google.com make a project and turn on <b>YouTube Data API v3</b>.</li>
+        <li><b>OAuth consent screen</b>: External, add yourself as a test user, then <b>Publish app</b> (in Testing, sign-ins expire every 7 days).</li>
+        <li><b>Credentials → Create OAuth client ID → Desktop app</b>. Paste its client ID and secret here.</li>
+        <li>Press <b>Sign in with Google</b>, choose your channel, allow. You'll come back here. Full steps: README → "Connect YouTube".</li></ol>
+      <label>OAuth client ID</label><input id="yt-id" value="${esc(c.client_id)}" placeholder="…apps.googleusercontent.com">
+      <label>Client secret ${c.has_client ? "(saved; leave empty to keep it)" : ""}</label><input id="yt-secret" type="password" autocomplete="off">
+      <div class="row" style="margin-top:10px"><button id="yt-signin">Sign in with Google</button>
+        ${c.connected ? `<button class="ghost" id="yt-test">Test again</button><button class="danger" id="yt-off">Disconnect</button>` : ""}</div>
+    </details></div>`;
+}
+
+function wireConnection(pl, c) {
+  if (pl === "instagram") {
+    $("#ig-save").onclick = async () => {
+      const r = await call("POST", "instagram/connect", { ig_user_id: $("#ig-id").value, access_token: $("#ig-token").value }).catch(() => null);
+      if (r) toast("Connected as @" + r.username);
+    };
+    $("#ig-test")?.addEventListener("click", () => call("POST", "instagram/test").then((r) => toast("Connected as @" + r.username)).catch(() => {}));
+    $("#ig-off")?.addEventListener("click", () => confirm("Disconnect Instagram? The token is deleted from this Mac.") && call("POST", "instagram/disconnect"));
+    return;
+  }
+  $("#yt-signin").onclick = async () => {
+    const id = $("#yt-id").value.trim(), secret = $("#yt-secret").value.trim();
+    const r = id !== c.client_id || secret || !c.has_client
+      ? await call("POST", "youtube/client", { client_id: id, client_secret: secret }).catch(() => null)
+      : await call("POST", "youtube/connect").catch(() => null);
+    if (r?.auth_url) { window.open(r.auth_url, "_blank"); toast("Finish signing in in the new tab"); }
+  };
+  $("#yt-test")?.addEventListener("click", () => call("POST", "youtube/test").then((r) => toast("Connected to " + r.channel_title)).catch(() => {}));
+  $("#yt-off")?.addEventListener("click", () => confirm("Disconnect YouTube? The sign-in is revoked at Google and deleted from this Mac.") && call("POST", "youtube/disconnect"));
+}
+
+function statsLine(pl, x) {
+  if (x.state !== "posted") return "";
+  const st = x.stats || {};
+  if (!st.fetched) return `<div class="muted" style="font-size:12px;margin-top:6px">No stats yet: press <b>Stats</b>.</div>`;
+  const cells = PLAT[pl].stats.map(([k, l]) => `<div><b>${num(st[k])}</b> <span class="muted">${l}</span></div>`).join("");
+  const watch = st.ig_reels_avg_watch_time != null ? `<div><b>${(st.ig_reels_avg_watch_time / 1000).toFixed(1)} s</b> <span class="muted">avg watch</span></div>` : "";
+  const ytInfo = pl === "youtube" && st.privacy ? ` · ${esc(st.privacy)}${st.upload_status && st.upload_status !== "processed" ? ", " + esc(st.upload_status) : ""}` : "";
+  return `<div class="row" style="gap:14px;font-size:12px;margin-top:6px">${cells}${watch}</div>
+    <div class="muted" style="font-size:11px;margin-top:2px">Updated ${esc(fmtDate(st.fetched))}${ytInfo}${st.insights_error ? " · views/reach need the <code>instagram_manage_insights</code> permission" : ""}</div>
+    ${st.problem ? `<div class="err">YouTube: ${esc(st.problem)}</div>` : ""}`;
+}
+
+function detailsEditor(pl, r) {
+  const d = r._x.details;
+  if (pl === "instagram") return `<label>Caption</label><textarea class="d-field" data-k="caption" rows="4">${esc(d.caption)}</textarea>`;
+  const cats = { 1: "Film & Animation", 2: "Autos & Vehicles", 10: "Music", 15: "Pets & Animals", 17: "Sports", 19: "Travel & Events", 20: "Gaming", 22: "People & Blogs", 23: "Comedy", 24: "Entertainment", 25: "News & Politics", 26: "Howto & Style", 27: "Education", 28: "Science & Technology" };
+  return `
+    <label>Title (max 100 characters)</label><input class="d-field" data-k="title" maxlength="100" value="${esc(d.title)}">
+    <label>Description</label><textarea class="d-field" data-k="description" rows="4">${esc(d.description)}</textarea>
+    <label>Tags, comma-separated</label><input class="d-field" data-k="tags" value="${esc(d.tags)}">
+    <div class="row">
+      <div><label>Visibility</label><select class="d-field" data-k="privacy">${["public", "unlisted", "private"].map((v) => `<option ${v === d.privacy ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+      <div><label>Category</label><select class="d-field" data-k="category">${Object.entries(cats).map(([k, v]) => `<option value="${k}" ${String(k) === String(d.category) ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+    </div>
+    <label class="check"><input type="checkbox" class="d-field" data-k="synthetic" ${d.synthetic ? "checked" : ""}> Disclose as altered or synthetic (realistic AI) content</label>
+    <label class="check"><input type="checkbox" class="d-field" data-k="made_for_kids" ${d.made_for_kids ? "checked" : ""}> Made for kids</label>`;
+}
+
+function dashRow(pl, r) {
+  const x = r._x, p = projectOf(r.project_id);
+  const ready = r.clips.filter((c) => c.status === "ready").length;
+  const key = pl + r.id;
+  const canEdit = x.state !== "posted" && x.state !== "uploading";
+  return `<div class="card gen" data-row="${esc(r.id)}">${thumb(r)}
+    <div class="grow">
+      <div class="row between"><h3>${esc(r.title)}</h3>
+        <span class="row">${pl === "youtube" && r.phase === "ready" ? `<span class="badge">${kindLabel(r)}</span>` : ""}${stateBadge(x.state, x.state === "uploading" ? x.status : x.state)}</span></div>
+      <div class="muted" style="font-size:12px;margin-top:2px"><span class="dot" style="display:inline-block;background:${esc(p?.color || "#888")}"></span>
+        ${esc(p?.name || "?")} · ${esc(FORMATS[r.final_format || r.format])}${r.final_duration ? ` · ${esc(r.final_duration)} s` : ""}${x.posted_at ? ` · posted ${esc(fmtDate(x.posted_at))}` : ""}</div>
+      ${x.why_not ? `<div class="muted" style="font-size:12px;margin-top:4px">${esc(x.why_not)}</div>` : ""}
+      ${x.state === "not ready" ? `<div class="muted" style="font-size:12px;margin-top:4px">${r.phase === "script" ? "Still a script." : r.final_stale ? "Clips changed since the last build." : `${ready} of ${r.clips.length} clips ready; not built yet.`}</div>` : ""}
+      ${x.error && x.state !== "posted" ? `<div class="err">${esc(x.error)}</div>` : ""}
+      ${statsLine(pl, x)}
+      ${canEdit ? `<details class="d-box" ${openDetails.has(key) ? "open" : ""}><summary style="cursor:pointer;font-size:12px;margin-top:8px">Edit ${pl === "instagram" ? "caption" : "title, description and settings"}</summary>
+        ${detailsEditor(pl, r)}<button class="ghost small d-reset" style="margin-top:8px">Reset to the project's template</button></details>` : ""}
+      <div class="row" style="margin-top:8px">
+        ${["ready", "failed"].includes(x.state) ? `<button class="small d-upload">${x.state === "failed" ? "Try again" : "Upload to " + PLAT[pl].name}</button>` : ""}
+        ${x.state === "not ready" && r.phase !== "script" && ready ? `<button class="ghost small d-build">Build</button>` : ""}
+        ${x.state === "posted" ? `<button class="ghost small d-stats">Stats</button>` : ""}
+        ${x.permalink || x.url ? `<a href="${esc(x.permalink || x.url)}" target="_blank" rel="noopener" style="font-size:12px">View on ${PLAT[pl].name} ↗</a>` : ""}
+        <button class="ghost small d-open">Open video</button>
+        ${x.state === "posted" ? `<button class="ghost small d-forget" title="If you deleted it on ${PLAT[pl].name}">Deleted there? Allow posting again</button>` : ""}
+      </div>
+    </div></div>`;
+}
+
+function wireDashRow(pl, r, row) {
+  const base = `reels/${r.id}/publish/${pl}`;
+  $(".d-open", row).onclick = () => go(r.project_id, r.id);
+  $(".d-build", row)?.addEventListener("click", () => call("POST", `reels/${r.id}/build`).then(() => toast("Built")).catch(() => {}));
+  $(".d-stats", row)?.addEventListener("click", () => call("POST", `${base}/stats`).then(() => toast("Stats updated")).catch(() => {}));
+  $(".d-forget", row)?.addEventListener("click", () => confirm(`Only do this if the post is gone from ${PLAT[pl].name}. Forget it here so it can be posted again?`) && call("POST", `${base}/forget`));
+  const box = $(".d-box", row);
+  box?.addEventListener("toggle", () => box.open ? openDetails.add(pl + r.id) : openDetails.delete(pl + r.id));
+  $$(".d-field", row).forEach((f) => f.onchange = () => call("POST", base, { [f.dataset.k]: f.type === "checkbox" ? f.checked : f.value }));
+  $(".d-reset", row)?.addEventListener("click", () => call("POST", base, { reset: true }));
+  $(".d-upload", row)?.addEventListener("click", async () => {
+    const d = r.publish[pl].details;
+    const what = pl === "youtube" ? `${kindLabel(r)}, ${d.privacy}` : "public Reel";
+    if (!confirm(`Upload "${r.title}" to ${PLAT[pl].name} now (${what})?`)) return;
+    await call("POST", `${base}/upload`).then(() => toast("Uploading…")).catch(() => {});
+  });
+}
+
+// ------------------------------------------------------------ Video sites
+function siteCard(x) {
+  const used = S.projects.filter((s) => s.site === x.id);
+  return `<div class="card">
+    <div class="row between"><h3>${esc(x.name)} <span class="badge ${x.plan === "paid" ? "waiting" : x.plan === "free" ? "ready" : ""}">${esc(x.plan || "free + paid")}</span> ${x.custom ? `<span class="badge">yours</span>` : ""}</h3>
+      <div class="row"><a href="${esc(x.url)}" target="_blank" rel="noopener">Open ↗</a>
+      ${x.custom ? `<button class="ghost small" data-edit-site="${esc(x.id)}">Edit</button>` : ""}
+      <button class="small" data-make="${esc(x.id)}">Make a project</button></div></div>
+    ${x.note ? `<div class="muted" style="margin-top:4px">${esc(x.note)}</div>` : ""}
+    <div class="muted" style="font-size:12px;margin-top:6px">Downloads recognised from: ${x.match_domains.map(esc).join(", ")}</div>
+    ${used.length ? `<div style="font-size:12px;margin-top:4px">Used by: ${used.map((s) => `<a href="#/${esc(s.id)}">${esc(s.name)}</a>`).join(", ")}</div>` : ""}
+  </div>`;
+}
+
+function renderSites() {
+  const mine = S.sites.filter((x) => x.custom), builtIn = S.sites.filter((x) => !x.custom);
+  $("#main").innerHTML = `
+    <div class="card">
+      <div class="row between"><h2>Video sites</h2><button id="add-site">+ Add your own site</button></div>
+      <div class="muted">The sites you can build a project on, free or paid. Free plans change often, so check each one.
+        Each download is matched to its site by where your Mac says it came from.</div>
+    </div>
+    ${mine.length ? `<div class="side-title">Your sites</div>${mine.map(siteCard).join("")}` : ""}
+    <div class="side-title">Built in <span style="text-transform:none;letter-spacing:0">(from settings.txt)</span></div>
+    ${builtIn.map(siteCard).join("")}`;
+  $("#add-site").onclick = () => editSite(null);
+  $$("[data-make]").forEach((b) => b.onclick = () => editProject(null, b.dataset.make));
+  $$("[data-edit-site]").forEach((b) => b.onclick = () => editSite(siteOf(b.dataset.editSite)));
+}
+
+function editSite(x) {
+  const st = x || { name: "", url: "https://", note: "", domains: [], plan: "free + paid" };
+  modal(`
+    <h2>${x ? "Edit your site" : "Add your own site"}</h2>
+    <div class="muted">Any website that makes videos you can download, free or paid. It's kept in <code>user-data/sites/</code>.</div>
+    <label>Name</label><input name="name" required value="${esc(st.name)}" ${x ? "readonly" : ""} placeholder="e.g. My favourite generator">
+    <label>Address the studio opens (the page where you make a video)</label><input name="url" required type="url" pattern="https?://.+" value="${esc(st.url)}">
+    <label>Plan</label>
+    <select name="plan">${["free", "free + paid", "paid"].map((p) => `<option ${p === (st.plan || "free + paid") ? "selected" : ""}>${p}</option>`).join("")}</select>
+    <label>Notes (price, credits, watermark, what it's good at)</label><textarea name="note" rows="2">${esc(st.note)}</textarea>
+    <label>Extra download domains (optional, comma-separated)</label><input name="domains" value="${esc((st.domains || []).join(", "))}" placeholder="e.g. cdn.example-video.com">
+    <div class="muted" style="font-size:12px">Only needed if the site's videos come from a different domain than its address, and downloads stay <i>waiting</i>. Open the video in Finder → Get Info → "Where from" shows it.</div>
+    <div class="row" style="margin-top:16px;justify-content:space-between">
+      <span>${x ? `<button type="button" class="danger" id="site-del">Remove site</button>` : ""}</span>
+      <span class="row"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Save</button></span>
+    </div>`, async (fd) => {
+    const body = Object.fromEntries(fd);
+    if (x) body.id = x.id;
+    const saved = await call("POST", "sites", body).catch(() => null);
+    if (!saved) return false;
+    toast(`${saved.name} saved`);
+    go("sites");
+  });
+  $("#site-del")?.addEventListener("click", async () => {
+    if (!confirm(`Remove "${x.name}"?`)) return;
+    await call("DELETE", `sites/${x.id}`).then(() => $("#modal").close()).catch(() => {});
+  });
+}
+
+// ------------------------------------------------------------ Project
+function cropBox(c = {}, fmt = "vertical") {
+  const v = (k) => Number(c[k] || 0);
+  return `<div class="crop-preview" title="Red = cut off" style="${fmt === "landscape" ? "width:140px;aspect-ratio:16/9" : ""}">
+    <div style="left:0;right:0;top:0;height:${v("top")}%"></div>
+    <div style="left:0;right:0;bottom:0;height:${v("bottom")}%"></div>
+    <div style="top:0;bottom:0;left:0;width:${v("left")}%"></div>
+    <div style="top:0;bottom:0;right:0;width:${v("right")}%"></div></div>`;
+}
+
+function renderProject(p) {
+  const reels = reelsOf(p.id);
+  const site = siteOf(p.site);
+  const fmt = p.format === "landscape" ? "landscape" : "vertical";
+  $("#main").innerHTML = `
+    <div class="card">
+      <div class="row between">
+        <div><h2>${esc(p.name)}</h2><div class="muted">${esc(p.topic)}</div></div>
+        <div class="row">${site ? `<a href="${esc(site.url)}" target="_blank" rel="noopener">Open ${esc(site.name)} ↗</a>` : `<span class="err">Site “${esc(p.site)}” is missing</span>`}
+          <button class="ghost small" id="edit-project">Edit project</button></div>
+      </div>
+      ${site ? `<div class="muted" style="font-size:12px;margin-top:6px">${esc(site.plan || "")}${site.note ? ": " + esc(site.note) : ""}</div>` : ""}
+      <div class="row" style="margin-top:12px;align-items:flex-start">
+        ${cropBox(p.crop, fmt)}
+        <div class="grow">
+          <label>Shape</label>
+          <div>${esc(FORMATS[fmt])} <span class="muted" style="font-size:12px">${fmt === "vertical" ? "→ Instagram Reels, and YouTube Shorts (up to 3 min) or videos" : "→ normal YouTube videos"}</span></div>
+          <label>Every prompt becomes</label>
+          <div class="full-prompt"><b>${esc(p.prompt_prefix)}</b>, <i>your idea</i>, <b>${esc(p.prompt_suffix)}</b></div>
+          <label>Watermark crop</label>
+          <div class="muted">top ${p.crop?.top || 0}% · bottom ${p.crop?.bottom || 0}% · left ${p.crop?.left || 0}% · right ${p.crop?.right || 0}%</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>New video</h3>
+      <label>Title / idea</label><input id="nr-title" placeholder="e.g. Snow leopard hunting at dawn">
+      <label>Script (optional): voiceover, on-screen text, notes</label>
+      <textarea id="nr-script" rows="4" placeholder="Hook: Did you know snow leopards can't roar?&#10;…"></textarea>
+      <label>Clip ideas, one per line (each becomes one ${esc(site?.name || "site")} generation)</label>
+      <textarea id="nr-prompts" rows="4" placeholder="snow leopard stalking across a ridge&#10;close-up of its eyes&#10;leap towards camera"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button id="nr-create">Create &amp; start making clips</button>
+        <button class="ghost" id="nr-script-only">Save script for later</button>
+      </div>
+      <div class="muted" style="font-size:12px;margin-top:6px">"Save script for later" keeps the title, script and clip ideas without starting any videos.</div>
+    </div>
+    <div class="card">
+      <h3>Videos in this project</h3>
+      ${reels.length ? reels.map((r) => `
+        <div class="reel-link" data-reel="${esc(r.id)}">
+          <div><div>${esc(r.title)}</div><div class="muted" style="font-size:12px">${r.clips.length} clips · ${r.clips.filter((c) => c.status === "ready").length} ready</div></div>
+          <span class="row">${PLATFORMS().filter((pl) => r.publish[pl].state === "posted").map((pl) => `<span class="badge posted">${PLAT[pl].name}</span>`).join("")}${phaseBadge(r)}</span>
+        </div>`).join("") : `<div class="empty">No videos yet.</div>`}
+    </div>`;
+  $("#edit-project").onclick = () => editProject(p);
+  $$("[data-reel]").forEach((el) => el.onclick = () => go(p.id, el.dataset.reel));
+  const create = async (stage) => {
+    const prompts = $("#nr-prompts").value.split("\n").map((x) => x.trim()).filter(Boolean);
+    const r = await call("POST", "reels", { project_id: p.id, title: $("#nr-title").value, script: $("#nr-script").value, prompts, stage });
+    if (stage === "script") toast("Script saved");
+    go(p.id, r.id);
+  };
+  $("#nr-create").onclick = () => create("making");
+  $("#nr-script-only").onclick = () => create("script");
+}
+
+// ------------------------------------------------------------ Reel
+function sourceLine(c) {
+  const host = (u) => { try { return new URL(u.replace(/^blob:/, "")).hostname; } catch { return ""; } };
+  if (c.source_manual) return `<div class="muted" style="font-size:12px;margin-top:6px">Source: added by hand</div>`;
+  if (c.source_site) return `<div style="font-size:12px;margin-top:6px;color:var(--ok)">✓ Downloaded from ${esc(siteOf(c.source_site)?.name || c.source_site)} (${esc(host(c.source_page || c.source_url))})</div>`;
+  return `<div class="err">Source unknown: your Mac didn't record where this came from. Check it's the right video.</div>`;
+}
+
+function clipHTML(c, i, n, site, scriptOnly, fmt) {
+  const ar = fmt === "landscape" ? "aspect-ratio:16/9;width:220px" : "";
+  const video = c.file ? `<video src="/${esc(c.file)}?d=${esc(c.duration)}" controls muted playsinline preload="metadata" style="${ar}"></video>`
+    : `<div class="placeholder" style="${ar}">${c.status === "waiting" ? "Waiting for a new video in your downloads…" : c.status === "processing" ? "Cropping…" : "No video yet"}</div>`;
+  return `
+    <div class="clip" data-clip="${esc(c.id)}" style="${fmt === "landscape" ? "grid-template-columns:1fr 220px" : ""}">
+      <div>
+        <div class="row between"><h3>Clip ${i + 1}</h3>
+          <span class="row"><button class="ghost small c-up" ${i ? "" : "disabled"} title="Move up">↑</button><button class="ghost small c-down" ${i < n - 1 ? "" : "disabled"} title="Move down">↓</button>
+          <span class="badge ${esc(c.status)}">${esc(c.status)}</span></span></div>
+        <label>Idea</label>
+        <textarea class="c-prompt" rows="2">${esc(c.prompt)}</textarea>
+        <div class="full-prompt" title="This exact text is copied">${esc(c.full_prompt)}</div>
+        <div class="row" style="margin-top:10px">
+          ${scriptOnly ? "" : c.status === "waiting" ? `<button class="ghost small c-cancel">Stop waiting</button>`
+            : `<button class="small c-go" ${site ? "" : "disabled"}>Copy prompt &amp; open ${esc(site?.name || "site")}</button>`}
+          ${scriptOnly ? "" : `<label class="small" style="margin:0;cursor:pointer;color:var(--accent)">or add a file…<input type="file" accept="video/*" class="c-file" hidden></label>`}
+          ${c.original ? `<button class="ghost small c-redo">Re-crop</button>` : ""}
+          <button class="danger small c-del">Delete</button>
+        </div>
+        ${c.original ? sourceLine(c) + `<div class="muted" style="font-size:12px">Original: ${esc(c.original)}</div>` : ""}
+        ${c.error ? `<div class="err">${esc(c.error)}</div>` : ""}
+      </div>
+      <div>${video}</div>
+    </div>`;
+}
+
+function renderReel(r) {
+  const p = projectOf(r.project_id) || { id: "", name: "?" };
+  const site = siteOf(p.site);
+  const scriptOnly = r.stage === "script";
+  const ready = r.clips.filter((c) => c.status === "ready").length;
+  const fmt = r.format;
+  $("#main").innerHTML = `
+    <div class="row between" style="margin-bottom:12px"><a href="#/${esc(p.id)}">← ${esc(p.name)}</a>${phaseBadge(r)}</div>
+    ${scriptOnly ? `<div class="card" style="border-color:var(--accent)">
+      <div class="row between"><div><h3>Script only</h3><div class="muted" style="font-size:12px">Nothing is being generated yet. Edit the script and clip ideas, then start when you're ready.</div></div>
+      <button id="start-making">Start making clips</button></div></div>` : ""}
+    <div class="card">
+      <label>Title</label><input id="r-title" value="${esc(r.title)}">
+      <label>Script: voiceover, on-screen text, notes (saved as <code>script.md</code>)</label>
+      <textarea id="r-script" rows="${scriptOnly ? 8 : 4}">${esc(r.script)}</textarea>
+      <div class="row" style="margin-top:10px">
+        ${scriptOnly ? "" : `<button class="ghost small" id="open-dl">Open this video's downloads folder</button>`}
+        <button class="ghost small" id="open-reel">Open this video's folder</button>
+        ${scriptOnly ? "" : `<button class="ghost small" id="back-to-script">Back to script only</button>`}
+      </div>
+    </div>
+    <div class="card">
+      <div class="row between"><h3>${scriptOnly ? "Clip ideas" : "Clips"} <span class="muted" style="font-weight:400;font-size:12px">${esc(FORMATS[fmt])}</span></h3><button class="ghost small" id="add-clip">+ Add clip</button></div>
+      ${scriptOnly ? "" : `<div class="muted" style="font-size:12px;margin:4px 0 6px">Click <b>Copy prompt &amp; open</b>, paste into ${esc(site?.name || "the site")}, generate${fmt === "landscape" ? " in 16:9" : " in 9:16"}, then download. The studio picks up the new video by itself and files it in <code>user-data/${esc(r.downloads_folder)}/</code>.</div>`}
+      ${r.clips.map((c, i) => clipHTML(c, i, r.clips.length, site, scriptOnly, fmt)).join("") || `<div class="empty">No clips. Add one.</div>`}
+    </div>
+    ${scriptOnly ? "" : `<div class="card">
+      <div class="row between"><h3>Final video</h3>
+        <button id="build" ${ready ? "" : "disabled"}>${r.final ? "Rebuild" : "Build"} from ${ready} ready clip${ready === 1 ? "" : "s"}</button></div>
+      ${r.final_stale ? `<div class="err">Clips changed since the last build. Rebuild before posting.</div>` : ""}
+      ${r.final ? `
+        <div class="final" style="margin-top:12px;${r.final_format === "landscape" ? "grid-template-columns:360px 1fr" : ""}">
+          <video src="/${esc(r.final_file)}?b=${esc(r.final_built)}" controls playsinline preload="metadata" style="${r.final_format === "landscape" ? "width:360px;aspect-ratio:16/9" : ""}"></video>
+          <div>
+            <div class="muted">${esc(r.final_duration)} s · ${r.final_format === "landscape" ? "1920×1080" : "1080×1920"}</div>
+            <h3 style="margin-top:12px">Publish</h3>
+            ${PLATFORMS().map((pl) => {
+              const x = r.publish[pl];
+              return `<div class="row" style="margin-top:6px"><b style="width:80px">${PLAT[pl].name}</b>${stateBadge(x.state)}
+                ${pl === "youtube" ? `<span class="badge">${kindLabel(r)}</span>` : ""}
+                <button class="ghost small" data-dash="${pl}">Open ${PLAT[pl].name} dashboard</button>
+                ${x.permalink || x.url ? `<a href="${esc(x.permalink || x.url)}" target="_blank" rel="noopener" style="font-size:12px">View ↗</a>` : ""}</div>
+                ${x.why_not ? `<div class="muted" style="font-size:12px">${esc(x.why_not)}</div>` : ""}`;
+            }).join("")}
+            <div class="row" style="margin-top:12px"><button class="ghost" id="reveal">Show in Finder</button></div>
+          </div>
+        </div>` : `<div class="muted" style="margin-top:8px">Build once your clips are ready. Clips join in the order shown.</div>`}
+    </div>`}
+    <button class="danger" id="del-reel">Delete video</button>`;
+
+  $("#r-title").onchange = (e) => call("POST", `reels/${r.id}`, { title: e.target.value });
+  $("#r-script").onchange = (e) => call("POST", `reels/${r.id}`, { script: e.target.value }).then(() => toast("Script saved"));
+  $("#start-making")?.addEventListener("click", () => call("POST", `reels/${r.id}`, { stage: "making", script: $("#r-script").value }));
+  $("#back-to-script")?.addEventListener("click", () => call("POST", `reels/${r.id}`, { stage: "script" }));
+  $("#open-dl")?.addEventListener("click", () => call("POST", `reels/${r.id}/reveal`, { what: "downloads" }));
+  $("#open-reel").onclick = () => call("POST", `reels/${r.id}/reveal`, { what: "reel" });
+  $("#add-clip").onclick = () => call("POST", `reels/${r.id}/clips`, { prompt: "" });
+  $("#build")?.addEventListener("click", async (e) => { e.target.disabled = true; e.target.textContent = "Building…"; await call("POST", `reels/${r.id}/build`).catch(() => {}); });
+  $("#reveal")?.addEventListener("click", () => call("POST", `reels/${r.id}/reveal`, { what: "final" }));
+  $$("[data-dash]").forEach((b) => b.onclick = () => { prefs["dash" + b.dataset.dash + "focus"] = r.id; prefs["dash" + b.dataset.dash + "filter"] = "all"; savePrefs(); go("dash-" + b.dataset.dash); });
+  $("#del-reel").onclick = async () => {
+    if (confirm(`Delete "${r.title}"? Its folder and its downloads folder are deleted too (posts already on Instagram/YouTube stay there).`)) { await call("DELETE", `reels/${r.id}`); go(p.id); }
+  };
+  const order = r.clips.map((c) => c.id);
+  const move = (i, d) => { const o = [...order]; [o[i], o[i + d]] = [o[i + d], o[i]]; call("POST", `reels/${r.id}/order`, { clip_ids: o }); };
+  $$("[data-clip]").forEach((el, i) => {
+    const c = r.clips[i];
+    const base = `reels/${r.id}/clips/${c.id}`;
+    $(".c-up", el).onclick = () => move(i, -1);
+    $(".c-down", el).onclick = () => move(i, 1);
+    $(".c-prompt", el).onchange = (e) => call("POST", base, { prompt: e.target.value });
+    $(".c-go", el)?.addEventListener("click", async () => {
+      const latest = await call("POST", base, { prompt: $(".c-prompt", el).value });
+      try { await navigator.clipboard.writeText(latest.full_prompt); toast("Prompt copied. Paste it into " + site.name); }
+      catch { toast("Couldn't copy. Select the grey prompt text and copy it."); }
+      window.open(site.url, "reelstudio-" + site.id);
+      await call("POST", `${base}/await`);
+    });
+    $(".c-cancel", el)?.addEventListener("click", () => call("POST", `${base}/cancel`));
+    $(".c-redo", el)?.addEventListener("click", () => call("POST", `${base}/reprocess`));
+    $(".c-del", el).onclick = () => confirm("Delete this clip and its video files?") && call("DELETE", base);
+    $(".c-file", el)?.addEventListener("change", async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      toast("Adding " + f.name + "…");
+      await call("POST", `${base}/upload`, f, { "X-Filename": encodeURIComponent(f.name) });
+    });
+  });
+}
+
+// ------------------------------------------------------------ Instructions (README.md for people, AGENTS.md for agents)
+const DOCS = {};          // kind -> {text, updated}
+let docsShown = "";       // what #main currently shows, so the 2-second refresh doesn't reset scroll or search
+const docQuery = { human: "", agents: "" };
+
+function inlineMd(t) {
+  const codes = [];
+  t = esc(t).replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`);
+  t = t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, txt, url) => `<a href="${url}" ${/^https?:/.test(url) ? 'target="_blank" rel="noopener"' : ""}>${txt}</a>`)
+    .replace(/&lt;(https?:\/\/[^\s&]+)&gt;/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
+    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>")
+    .replace(/(^|[\s(])_([^_\s][^_]*)_(?=[\s).,;:!?]|$)/g, "$1<i>$2</i>");
+  return t.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
+}
+
+const headingId = (t) => "h-" + t.toLowerCase().replace(/<[^>]+>/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+function mdToHtml(md) {
+  const lines = md.replace(/\r/g, "").split("\n");
+  const out = [];
+  let i = 0;
+  const listStack = [];   // [{type, indent}]
+  const closeLists = (indent = -1) => { while (listStack.length && listStack[listStack.length - 1].indent > indent) out.push(`</li></${listStack.pop().type}>`); };
+  while (i < lines.length) {
+    const line = lines[i];
+    if (/^```/.test(line)) {
+      closeLists();
+      const buf = [];
+      for (i++; i < lines.length && !/^```/.test(lines[i]); i++) buf.push(lines[i]);
+      out.push(`<pre class="md-code"><code>${esc(buf.join("\n"))}</code></pre>`);
+      i++; continue;
+    }
+    const h = line.match(/^(#{1,4})\s+(.*)$/);
+    if (h) { closeLists(); const html = inlineMd(h[2]); out.push(`<h${h[1].length} id="${headingId(html)}">${html}</h${h[1].length}>`); i++; continue; }
+    if (/^---+\s*$/.test(line)) { closeLists(); out.push("<hr>"); i++; continue; }
+    if (/^\|/.test(line) && /^\|[\s:|-]+\|\s*$/.test(lines[i + 1] || "")) {
+      closeLists();
+      const cells = (l) => l.replace(/^\||\|\s*$/g, "").split(/(?<!\\)\|/).map((c) => inlineMd(c.trim().replace(/\\\|/g, "|")));
+      const head = cells(line);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && /^\|/.test(lines[i])) rows.push(cells(lines[i++]));
+      out.push(`<table class="md-table"><thead><tr>${head.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`);
+      continue;
+    }
+    if (/^>\s?/.test(line)) {
+      closeLists();
+      const buf = [];
+      while (i < lines.length && /^>\s?/.test(lines[i])) buf.push(lines[i++].replace(/^>\s?/, ""));
+      out.push(`<blockquote>${inlineMd(buf.join(" "))}</blockquote>`);
+      continue;
+    }
+    const li = line.match(/^(\s*)([-*]|\d+\.)\s+(.*)$/);
+    if (li) {
+      const indent = li[1].length, type = /\d/.test(li[2]) ? "ol" : "ul";
+      const top = listStack[listStack.length - 1];
+      if (!top || indent > top.indent) { out.push(`<${type}>`); listStack.push({ type, indent }); }
+      else { closeLists(indent); out.push("</li>"); }
+      let text = li[3];
+      while (i + 1 < lines.length && /^\s{2,}\S/.test(lines[i + 1]) && !/^\s*([-*]|\d+\.)\s/.test(lines[i + 1])) text += " " + lines[++i].trim();
+      out.push(`<li>${inlineMd(text)}`);
+      i++; continue;
+    }
+    if (!line.trim()) { if (listStack.length && /^\s+([-*]|\d+\.)\s/.test(lines[i + 1] || "")) { i++; continue; } closeLists(); i++; continue; }
+    closeLists();
+    const buf = [line];
+    while (i + 1 < lines.length && lines[i + 1].trim() && !/^(#{1,4}\s|```|\||>|---|\s*([-*]|\d+\.)\s)/.test(lines[i + 1])) buf.push(lines[++i]);
+    out.push(`<p>${inlineMd(buf.join(" "))}</p>`);
+    i++;
+  }
+  closeLists();
+  return out.join("\n");
+}
+
+async function renderDocs(kind) {
+  if (!DOCS[kind] || docsShown === "") {
+    try { DOCS[kind] = await (await fetch(`/api/docs/${kind}`)).json(); }
+    catch { $("#main").innerHTML = `<div class="empty">Couldn't load the guide.</div>`; return; }
+  }
+  if (docsShown === kind) return;   // already on screen: keep scroll position and search
+  docsShown = kind;
+  const doc = DOCS[kind];
+  const agentPath = `${S.config.app_dir || ""}/AGENTS.md`;
+  const handoff = `Read ${agentPath} and follow it. Reel Studio runs at http://127.0.0.1:${location.port || 80}. Never post anything unless I ask for that specific video and platform.`;
+  $("#main").innerHTML = `
+    <div class="card">
+      <div class="row between"><h2>${kind === "human" ? "How to use Reel Studio" : "Instructions for AI agents"}</h2>
+        <span class="muted" style="font-size:12px">${esc(doc.name)} · updated ${esc(fmtDate(doc.updated))}</span></div>
+      <div class="muted" style="margin-top:4px">${kind === "human"
+        ? "The full guide, the same as <code>README.md</code> in the app folder."
+        : "What an AI agent (for example Claude Code) needs to run the studio for you: what it may and may not do, the API, and a recipe. The same as <code>AGENTS.md</code> in the app folder."}</div>
+      ${kind === "agents" ? `
+        <label>Paste this to your AI agent to hand it the job</label>
+        <div class="full-prompt" id="handoff">${esc(handoff)}</div>
+        <div class="row" style="margin-top:8px"><button class="small" id="copy-handoff">Copy this message</button>
+          <button class="ghost small" id="copy-guide">Copy the whole guide</button></div>` : ""}
+      <div class="row" style="margin-top:12px"><input id="doc-search" placeholder="Search this guide…" value="${esc(docQuery[kind])}" style="max-width:320px">
+        <span class="muted" style="font-size:12px" id="doc-count"></span></div>
+    </div>
+    <div class="docs-layout">
+      <nav class="card doc-toc" id="doc-toc"></nav>
+      <article class="card md" id="doc-body">${mdToHtml(doc.text)}</article>
+    </div>`;
+  const body = $("#doc-body");
+  // group the article into sections at each h2, so search can show only the matching ones
+  const sections = [];
+  let cur = null;
+  [...body.childNodes].forEach((n) => {
+    if (n.nodeName === "H2" || !cur) { cur = document.createElement("section"); body.insertBefore(cur, n); sections.push(cur); }
+    cur.appendChild(n);
+  });
+  $("#doc-toc").innerHTML = `<div class="side-title">Contents</div>` + [...body.querySelectorAll("h2, h3")]
+    .map((h) => `<a href="#" data-to="${h.id}" class="${h.tagName === "H3" ? "sub" : ""}">${h.textContent}</a>`).join("");
+  $$("[data-to]").forEach((a) => a.onclick = (e) => { e.preventDefault(); document.getElementById(a.dataset.to)?.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  const search = () => {
+    const q = $("#doc-search").value.trim().toLowerCase();
+    docQuery[kind] = q;
+    body.querySelectorAll("mark").forEach((m) => m.replaceWith(m.textContent));
+    body.normalize();
+    let shown = 0;
+    sections.forEach((s) => {
+      const hit = !q || s.textContent.toLowerCase().includes(q);
+      s.hidden = !hit;
+      if (hit) shown++;
+      if (hit && q) {
+        const walker = document.createTreeWalker(s, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        nodes.forEach((t) => {
+          const idx = t.textContent.toLowerCase().indexOf(q);
+          if (idx < 0) return;
+          const mid = t.splitText(idx); mid.splitText(q.length);
+          const m = document.createElement("mark"); m.textContent = mid.textContent; mid.replaceWith(m);
+        });
+      }
+    });
+    $("#doc-count").textContent = q ? `${shown} section${shown === 1 ? "" : "s"} match` : "";
+  };
+  $("#doc-search").oninput = search;
+  if (docQuery[kind]) search();
+  $("#copy-handoff")?.addEventListener("click", () => navigator.clipboard.writeText(handoff).then(() => toast("Copied: paste it to your agent"), () => toast("Couldn't copy")));
+  $("#copy-guide")?.addEventListener("click", () => navigator.clipboard.writeText(doc.text).then(() => toast("Whole guide copied"), () => toast("Couldn't copy")));
+}
+
+// ------------------------------------------------------------ modals
+function modal(html, onSubmit) {
+  const m = $("#modal");
+  $("#modal-body").innerHTML = html;
+  $("#modal-body").onsubmit = async (e) => {
+    if (e.submitter?.value === "cancel") return;
+    e.preventDefault();
+    if (await onSubmit(new FormData($("#modal-body"))) !== false) m.close();
+  };
+  m.showModal();
+}
+$("#modal").addEventListener("close", () => { if (refresh.pending) { refresh.pending = false; render(); } });
+
+function editProject(p, siteId = "") {
+  const st = p || { name: "", topic: "", site: siteId || S.sites[0]?.id, format: "vertical", prompt_prefix: "", prompt_suffix: "vertical 9:16 framing",
+    caption_template: "{title}\n\n#aivideo", color: "#6aa8ff", crop: {},
+    yt_title_template: "{title}", yt_description_template: "{title}\n\n{script}\n\n#aivideo", yt_tags: "ai video", yt_privacy: "public", yt_category: "22", yt_synthetic: true, yt_made_for_kids: false };
+  const cr = st.crop || {};
+  const cats = { 1: "Film & Animation", 10: "Music", 15: "Pets & Animals", 17: "Sports", 19: "Travel & Events", 20: "Gaming", 22: "People & Blogs", 23: "Comedy", 24: "Entertainment", 26: "Howto & Style", 27: "Education", 28: "Science & Technology" };
+  modal(`
+    <h2>${p ? "Edit project" : "New project"}</h2>
+    <div class="muted">One site and one shape per project, so every video in it looks the same.</div>
+    <label>Name</label><input name="name" required value="${esc(st.name)}">
+    <label>Topic</label><input name="topic" value="${esc(st.topic)}">
+    <div class="row"><div class="grow"><label>Video site</label>
+      <select name="site" required>${S.sites.map((x) => `<option value="${esc(x.id)}" ${x.id === st.site ? "selected" : ""}>${esc(x.name)}${x.custom ? " (yours)" : ""} · ${esc(x.plan || "")}</option>`).join("")}</select></div>
+      <div style="width:90px"><label>Colour</label><input type="color" name="color" value="${esc(st.color)}" style="height:34px;padding:2px"></div></div>
+    <label>Shape</label>
+    <select name="format">${Object.entries(FORMATS).map(([k, v]) => `<option value="${k}" ${k === (st.format || "vertical") ? "selected" : ""}>${v} ${k === "vertical" ? "(Reels, Shorts)" : "(normal YouTube videos)"}</option>`).join("")}</select>
+    ${p ? `<div class="muted" style="font-size:12px">Changing the shape re-crops every clip in this project.</div>` : ""}
+    <label>Style words before every prompt</label><textarea name="prompt_prefix" rows="2">${esc(st.prompt_prefix)}</textarea>
+    <label>Style words after every prompt</label><textarea name="prompt_suffix" rows="2">${esc(st.prompt_suffix)}</textarea>
+    <label>Watermark crop, % cut from each edge</label>
+    <div class="crop-grid">${["top", "bottom", "left", "right"].map((k) => `<div><span class="muted" style="font-size:11px">${k}</span><input type="number" min="0" max="40" step="1" name="crop_${k}" value="${Number(cr[k] || 0)}"></div>`).join("")}</div>
+    <h3 style="margin-top:16px">Instagram</h3>
+    <label>Caption template ({title} = video title, {script} = its script)</label><textarea name="caption_template" rows="3">${esc(st.caption_template)}</textarea>
+    <h3 style="margin-top:16px">YouTube</h3>
+    <label>Title template</label><input name="yt_title_template" value="${esc(st.yt_title_template || "{title}")}">
+    <label>Description template</label><textarea name="yt_description_template" rows="3">${esc(st.yt_description_template ?? "")}</textarea>
+    <label>Tags, comma-separated</label><input name="yt_tags" value="${esc(st.yt_tags ?? "")}">
+    <div class="row">
+      <div><label>Visibility</label><select name="yt_privacy">${["public", "unlisted", "private"].map((v) => `<option ${v === (st.yt_privacy || "public") ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+      <div><label>Category</label><select name="yt_category">${Object.entries(cats).map(([k, v]) => `<option value="${k}" ${String(k) === String(st.yt_category || "22") ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+    </div>
+    <label class="check"><input type="checkbox" name="yt_synthetic" ${st.yt_synthetic !== false ? "checked" : ""}> Disclose as altered or synthetic (realistic AI) content</label>
+    <label class="check"><input type="checkbox" name="yt_made_for_kids" ${st.yt_made_for_kids ? "checked" : ""}> Made for kids</label>
+    <div class="row" style="margin-top:16px;justify-content:space-between">
+      <span>${p ? `<button type="button" class="danger" id="project-del">Delete project</button>` : ""}</span>
+      <span class="row"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Save</button></span>
+    </div>`, async (fd) => {
+    const body = Object.fromEntries([...fd].filter(([k]) => !k.startsWith("crop_")));
+    body.crop = Object.fromEntries(["top", "bottom", "left", "right"].map((k) => [k, Number(fd.get("crop_" + k) || 0)]));
+    body.yt_synthetic = fd.get("yt_synthetic") === "on";
+    body.yt_made_for_kids = fd.get("yt_made_for_kids") === "on";
+    if (p) body.id = p.id;
+    const saved = await call("POST", "projects", body).catch(() => null);
+    if (!saved) return false;
+    if (saved.recropping) toast("New shape: re-cropping every clip in this project…");
+    else if (saved.crop_changed && p) toast("Crop changed: press Re-crop on clips to apply it.");
+    go(saved.id);
+  });
+  $("#project-del")?.addEventListener("click", async () => {
+    if (!confirm(`Delete project "${p.name}"?`)) return;
+    await call("DELETE", `projects/${p.id}`).then(() => { $("#modal").close(); go(""); }).catch(() => {});
+  });
+}
+
+function openSettings() {
+  const c = S.config;
+  modal(`
+    <h2>Settings</h2>
+    <label>Your data folder (everything you make is kept only here)</label>
+    <div class="row"><code class="grow" style="font-size:12px">${esc(c.user_data)}</code><button type="button" class="ghost small" id="open-ud">Open</button></div>
+    <label>Where to download your videos</label>
+    <div class="row"><code class="grow" style="font-size:12px">${esc(c.inbox)}</code><button type="button" class="ghost small" id="copy-inbox">Copy path</button></div>
+    <div class="muted" style="font-size:12px">Set your browser to save downloads here (or to ask each time, and pick this folder). The studio files each video into <code>downloads/&lt;site&gt;/&lt;video&gt;/</code>.</div>
+    <label>Other folders to pick up downloads from (optional, one per line)</label>
+    <textarea name="watch_folders" rows="2" placeholder="e.g. ~/Downloads">${esc((c.watch_folders || []).join("\n"))}</textarea>
+    <label class="check"><input type="checkbox" name="accept_unknown_source" ${c.accept_unknown_source ? "checked" : ""}>
+      Take videos whose source my Mac didn't record (given to the oldest waiting clip)</label>
+    <div class="muted" style="font-size:12px;margin-top:14px">Instagram and YouTube are connected in <b>Dashboards</b>.</div>
+    <div class="row" style="margin-top:16px;justify-content:flex-end">
+      <button value="cancel" class="ghost" formnovalidate>Close</button><button value="save">Save</button>
+    </div>`, async (fd) => {
+    const b = Object.fromEntries(fd);
+    b.watch_folders = String(b.watch_folders || "").split("\n").map((x) => x.trim()).filter(Boolean);
+    b.accept_unknown_source = fd.get("accept_unknown_source") === "on";
+    await call("POST", "settings", b);
+    toast("Saved");
+  });
+  $("#open-ud").onclick = () => call("POST", "reveal-data");
+  $("#copy-inbox").onclick = () => navigator.clipboard.writeText(c.inbox).then(() => toast("Path copied"), () => toast("Couldn't copy"));
+}
+$("#btn-settings").onclick = openSettings;
+
+refresh(true);

@@ -1,0 +1,24 @@
+{
+  "id": "funny-animals",
+  "name": "Funny Animals",
+  "topic": "Animals doing human things, comedy",
+  "site": "pixverse",
+  "prompt_prefix": "Funny realistic video",
+  "prompt_suffix": "bright natural lighting, handheld phone camera look, vertical 9:16 framing",
+  "crop": {
+    "top": 0,
+    "bottom": 0,
+    "left": 0,
+    "right": 10
+  },
+  "caption_template": "{title} 😂\n\n#funnyanimals #aivideo",
+  "color": "#d08a2e",
+  "format": "vertical",
+  "yt_title_template": "{title}",
+  "yt_privacy": "public",
+  "yt_made_for_kids": false,
+  "yt_synthetic": true,
+  "yt_tags": "funny animals, comedy, ai video",
+  "yt_category": "23",
+  "yt_description_template": "{title}\n\n{script}\n\n#funnyanimals #aivideo"
+}

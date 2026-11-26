@@ -1,0 +1,24 @@
+{
+  "id": "anime-shorts",
+  "name": "Anime Shorts",
+  "topic": "Short anime-style story moments",
+  "site": "seedance-dreamina",
+  "prompt_prefix": "2D anime style, clean cel shading, expressive characters, dynamic camera",
+  "prompt_suffix": "soft pastel palette, vertical 9:16 framing",
+  "crop": {
+    "top": 0,
+    "bottom": 0,
+    "left": 0,
+    "right": 0
+  },
+  "caption_template": "{title}\n\n#anime #animation #aivideo",
+  "color": "#c0578a",
+  "format": "vertical",
+  "yt_title_template": "{title}",
+  "yt_privacy": "public",
+  "yt_made_for_kids": false,
+  "yt_synthetic": true,
+  "yt_tags": "anime, animation, ai video",
+  "yt_category": "1",
+  "yt_description_template": "{title}\n\n{script}\n\n#anime #animation #aivideo"
+}

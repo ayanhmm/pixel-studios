@@ -1,0 +1,24 @@
+{
+  "id": "cinematic-nature",
+  "name": "Cinematic Nature",
+  "topic": "Wildlife and landscapes, documentary feel",
+  "site": "kling",
+  "prompt_prefix": "Cinematic documentary shot, shallow depth of field, golden hour light, slow camera push-in",
+  "prompt_suffix": "photorealistic, 35mm film grain, vertical 9:16 framing",
+  "crop": {
+    "top": 0,
+    "bottom": 8,
+    "left": 0,
+    "right": 0
+  },
+  "caption_template": "{title}\n\n#nature #wildlife #aivideo",
+  "color": "#4f9d69",
+  "format": "vertical",
+  "yt_title_template": "{title}",
+  "yt_privacy": "public",
+  "yt_made_for_kids": false,
+  "yt_synthetic": true,
+  "yt_tags": "nature, wildlife, ai video",
+  "yt_category": "15",
+  "yt_description_template": "{title}\n\n{script}\n\n#nature #wildlife #aivideo"
+}

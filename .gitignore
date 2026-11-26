@@ -1,0 +1,11 @@
+# Your own data never goes into git.
+user-data/
+
+# Build output and caches
+build/
+__pycache__/
+*.pyc
+*.tmp
+
+# macOS
+.DS_Store

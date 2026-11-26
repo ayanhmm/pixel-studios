@@ -1,0 +1,52 @@
+# Reel Studio settings: every outside address the app uses is here, not in the code.
+# One setting per line:   name = value      Lines starting with # are notes.
+# Restart Reel Studio after changing this file.
+
+# The port the studio runs on (http://127.0.0.1:<port>).
+port = 8765
+
+# Instagram's official API addresses (Instagram API with Facebook Login). Change them only if Meta moves them.
+# Each Graph API version stops working about two years after release: v26.0 came out 2026-07-29.
+# Check https://developers.facebook.com/docs/graph-api/changelog/versions once a year and raise it.
+graphApi = https://graph.facebook.com
+graphUpload = https://rupload.facebook.com/ig-api-upload
+graphVersion = v26.0
+
+# YouTube (YouTube Data API v3) and Google sign-in addresses. Change them only if Google moves them.
+googleAuth = https://accounts.google.com/o/oauth2/v2/auth
+googleToken = https://oauth2.googleapis.com/token
+googleRevoke = https://oauth2.googleapis.com/revoke
+youtubeScopes = https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly
+youtubeApi = https://www.googleapis.com/youtube/v3
+youtubeUpload = https://www.googleapis.com/upload/youtube/v3/videos
+# Links to a video once it is up ({id} = the video's id).
+youtubeWatchUrl = https://www.youtube.com/watch?v={id}
+youtubeShortsUrl = https://www.youtube.com/shorts/{id}
+
+# ---------------------------------------------------------------- site catalog
+# The built-in AI video sites you can pick for a project. One per line:
+#   site = Name | address the studio opens | what the free plan gives (shown in the app) | extra download domains | plan
+# The last two parts are optional. plan = free, free + paid (the default) or paid. Your Mac tags every download with the page it came from; a download is
+# matched to a site by the site's own domain (e.g. klingai.com) plus any extra domains listed here
+# (comma-separated), for sites that serve their videos from a different domain.
+# Your OWN sites are added in the app (Catalog > Video sites > Add your own site) and kept in user-data/sites/.
+# Free plans change often: the notes were true by late 2026 as far as review sites said; check each site.
+# Add your own the same way. A site's id is its name in lower case with dashes (e.g. "Google Flow" -> google-flow).
+
+site = Kling | https://app.klingai.com/global/ | About 66 free credits a day (about 6 five-second clips), 720p, watermark. Strong realism and image-to-video.
+site = Seedance (Dreamina) | https://dreamina.capcut.com/ | Daily free credits; reported 1080p with no watermark. ByteDance's model, top of several leaderboards.
+site = PixVerse | https://app.pixverse.ai/ | About 60 free credits a day plus a sign-up bonus, watermark, lower resolution. Native 9:16.
+site = Hailuo (MiniMax) | https://hailuoai.video/ | Some free clips (daily or one-time, sources disagree), watermark. Good physics, no sound.
+site = Google Flow (Veo) | https://labs.google/fx/tools/flow | 50 free credits a day; enough for Veo Fast clips, not the top Veo model. Can add sound.
+site = Google Vids | https://vids.google.com/ | About 6 free AI videos a month.
+site = Wan (Alibaba) | https://wan.video/ | Alibaba's own site for the Wan models; free credits (check the site).
+site = Vidu | https://www.vidu.com/ | Daily free credits (check the site). Good at anime and keeping characters consistent.
+site = Krea | https://www.krea.ai/video | 100 free units a day; runs several models (Kling, Wan, Hailuo and more) in one place.
+site = Leonardo | https://app.leonardo.ai/ | 150 free tokens a day, shared between images and video.
+site = Pika | https://pika.art/ | Small free allowance; playful effects (squish, explode, swap).
+site = Luma Dream Machine | https://dream-machine.lumalabs.ai/ | Limited free use; smooth camera moves, keyframes.
+site = Runway | https://app.runwayml.com/ | One-time trial credits only.
+site = Higgsfield | https://higgsfield.ai/ | Some free credits; camera-move presets (crash zoom, dolly) on top of other models.
+site = Grok Imagine | https://grok.com/imagine | Free use with limits (needs an X / Grok account).
+site = Meta AI | https://www.meta.ai/ | Free video generation in the Meta AI app and site, with limits.
+site = Hedra | https://www.hedra.com/ | Talking characters from a picture plus voice; small free allowance.
