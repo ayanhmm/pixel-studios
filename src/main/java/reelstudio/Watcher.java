@@ -1,0 +1,152 @@
+package reelstudio;
+
+import java.io.IOException;
+import java.net.URI;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.HexFormat;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/** Every 2 s, while a clip is waiting, takes new videos from the watched folders and gives each to the
+ *  waiting clip of the site it was downloaded from (by the macOS "where from" tag). */
+final class Watcher {
+    private Watcher() {}
+
+    record Waiting(Map<String, Object> reel, Map<String, Object> clip) {}
+
+    record Hit(Map<String, Object> reel, Map<String, Object> clip, String siteId) {}
+
+    static void start() { U.daemon(Watcher::loop); }
+
+    /** The inbox user-data/downloads/ plus any folders listed in settings. */
+    static List<Path> watchedFolders() {
+        List<Path> folders = new ArrayList<>(List.of(Store.downloadsDir(null)));
+        for (Object f : U.list(Store.loadSettings().get("watch_folders"))) {
+            String s = String.valueOf(f);
+            if (s.startsWith("~")) s = System.getProperty("user.home") + s.substring(1);
+            Path p = Path.of(s);
+            if (!Files.isDirectory(p)) continue;
+            boolean seen = false;
+            for (Path x : folders) {
+                try { if (Files.isSameFile(x, p)) seen = true; } catch (IOException ignored) { /* not the same */ }
+            }
+            if (!seen) folders.add(p);
+        }
+        return folders;
+    }
+
+    /** The addresses macOS recorded for a download (file address, then the page it came from). Empty if missing. */
+    static List<String> whereFrom(Path p) {
+        U.Run hex = U.run("xattr", "-px", "com.apple.metadata:kMDItemWhereFroms", p.toString());
+        if (hex.code() != 0) return List.of();
+        try {
+            byte[] plist = HexFormat.of().parseHex(new String(hex.out()).replaceAll("\\s+", ""));
+            U.Run json = U.run(List.of("plutil", "-convert", "json", "-o", "-", "-"), plist);
+            if (json.code() != 0) return List.of();
+            List<String> out = new ArrayList<>();
+            for (Object u : U.list(Json.parse(json.outText()))) if (u instanceof String s && !s.isEmpty()) out.add(s);
+            return out;
+        } catch (RuntimeException e) {
+            return List.of();
+        }
+    }
+
+    static Set<String> urlDomains(List<String> urls) {
+        Set<String> out = new LinkedHashSet<>();
+        for (String u : urls) {
+            if (u.startsWith("blob:")) u = u.substring(5);
+            String host = null;
+            try { host = URI.create(u).getHost(); } catch (IllegalArgumentException ignored) { /* not an address */ }
+            String d = U.baseDomain(host);
+            if (!d.isEmpty()) out.add(d);
+        }
+        return out;
+    }
+
+    /** Known source: the oldest waiting clip whose site matches. Unknown source (no tag): the oldest waiting clip,
+     *  if the settings allow it. Null when the download belongs to none of them. */
+    static Hit match(List<String> urls, List<Waiting> waiting) {
+        Set<String> domains = urlDomains(urls);
+        Map<String, Map<String, Object>> sites = Config.allSites();
+        if (!domains.isEmpty()) {
+            for (Waiting w : waiting) {
+                Map<String, Object> site = sites.get(Store.reelSiteId(w.reel()));
+                if (site == null) continue;
+                Set<String> both = new HashSet<>(Config.siteDomains(site));
+                both.retainAll(domains);
+                if (!both.isEmpty()) return new Hit(w.reel(), w.clip(), U.str(site, "id"));
+            }
+            return null;
+        }
+        Object accept = Store.loadSettings().getOrDefault("accept_unknown_source", true);
+        if (U.truthy(accept) && !waiting.isEmpty()) return new Hit(waiting.get(0).reel(), waiting.get(0).clip(), "");
+        return null;
+    }
+
+    private static void loop() {
+        Map<Path, Long> sizes = new HashMap<>();
+        Set<String> skipped = new HashSet<>();
+        while (true) {
+            U.sleep(2);
+            try {
+                synchronized (Store.LOCK) { tick(sizes, skipped); }
+            } catch (Exception e) {
+                System.err.println("watcher: " + e);
+            }
+        }
+    }
+
+    private static void tick(Map<Path, Long> sizes, Set<String> skipped) throws IOException {
+        List<Waiting> waiting = new ArrayList<>();
+        for (Map<String, Object> r : Store.REELS.values())
+            for (Map<String, Object> c : U.maps(r.get("clips")))
+                if (U.str(c, "status").equals("waiting")) waiting.add(new Waiting(r, c));
+        if (waiting.isEmpty()) { sizes.clear(); return; }
+        waiting.sort(Comparator.comparingDouble(w -> U.num(w.clip(), "waiting_since")));
+        double oldest = U.num(waiting.get(0).clip(), "waiting_since");
+        List<Path> ready = new ArrayList<>();
+        Map<Path, Long> mtimes = new HashMap<>();
+        for (Path folder : watchedFolders()) {
+            try (DirectoryStream<Path> ds = Files.newDirectoryStream(folder)) {
+                for (Path f : ds) {
+                    String n = f.getFileName().toString();
+                    if (!Files.isRegularFile(f) || n.startsWith(".") || !Main.VIDEO_EXT.contains(Main.ext(f))) continue;
+                    long mtime = Files.getLastModifiedTime(f).toMillis(), size = Files.size(f);
+                    if (mtime / 1000.0 < oldest - 1 || skipped.contains(f + "@" + mtime)) continue;
+                    if (sizes.containsKey(f) && sizes.get(f) == size && size > 0) {   // size stopped changing = download finished
+                        ready.add(f);
+                        mtimes.put(f, mtime);
+                    }
+                    sizes.put(f, size);
+                }
+            }
+        }
+        ready.sort(Comparator.comparingLong(mtimes::get));
+        for (Path f : ready) {
+            if (waiting.isEmpty()) break;
+            List<String> urls = whereFrom(f);
+            Hit hit = match(urls, waiting);
+            if (hit == null) {   // from a site no waiting clip uses: leave the file alone
+                skipped.add(f + "@" + mtimes.get(f));
+                continue;
+            }
+            waiting.removeIf(w -> w.clip() == hit.clip());
+            sizes.remove(f);
+            Map<String, Object> clip = hit.clip();
+            clip.put("source_name", f.getFileName().toString());
+            clip.put("source_site", hit.siteId());
+            clip.put("source_manual", false);
+            clip.put("source_url", urls.isEmpty() ? "" : urls.get(0));
+            clip.put("source_page", urls.size() > 1 ? urls.get(1) : "");
+            Media.attachFile(hit.reel(), clip, f, true);
+        }
+    }
+}
