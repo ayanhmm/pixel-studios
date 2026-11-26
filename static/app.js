@@ -92,13 +92,14 @@ function platformIcon(pl, size = 18) {
 }
 
 // ------------------------------------------------------------ rendering
-const PAGES = ["all", "ideas", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
+const PAGES = ["home", "all", "ideas", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
 function render() {
-  if (!PAGES.includes(view.page) && !projectOf(view.page) && S.projects[0]) view.page = S.projects[0].id;
+  if (!PAGES.includes(view.page) && !projectOf(view.page)) view.page = "home";
   renderSidebar();
   if (view.page === "help") return renderDocs("human");
   if (view.page === "help-agents") return renderDocs("agents");
   docsShown = "";
+  if (view.page === "home") return renderHome();
   if (view.page === "all") return renderAll();
   if (view.page === "ideas") return renderIdeas();
   if (view.page === "sites") return renderSites();
@@ -108,6 +109,48 @@ function render() {
   if (reel) renderReel(reel);
   else if (projectOf(view.page)) renderProject(projectOf(view.page));
   else $("#main").innerHTML = `<div class="empty">Create a project to start: pick a site from <a href="#/sites">the catalog</a>.</div>`;
+}
+
+// ------------------------------------------------------------ Home: the front page (kept short on purpose)
+function renderHome() {
+  const built = S.reels.filter((r) => r.final_file).length;
+  const posted = S.reels.filter((r) => PLATFORMS().some((p) => recsOf(r, p).some(([, x]) => x.state === "posted"))).length;
+  const first = S.projects[0];
+  $("#main").innerHTML = `
+    <section class="home-hero">
+      <img src="/logo.svg" alt="" width="72" height="72">
+      <div>
+        <h2>Make short AI videos, keep them in one place, post them everywhere.</h2>
+        <p class="muted">Use free AI video sites by hand, and Pixel Studios does the rest: it picks up your downloads, crops and joins the clips, and publishes to Instagram and YouTube.</p>
+        <div class="home-actions">
+          <button id="home-new">${first ? "+ New video" : "+ New project"}</button>
+          <button class="ghost" data-go="all">All generations</button>
+          <button class="ghost" data-go="ideas">Idea Board</button>
+        </div>
+      </div>
+    </section>
+    <div class="home-stats">
+      <div><b>${S.projects.length}</b><span>projects</span></div>
+      <div><b>${S.reels.length}</b><span>videos</span></div>
+      <div><b>${built}</b><span>built</span></div>
+      <div><b>${posted}</b><span>posted</span></div>
+    </div>
+    <div class="home-grid">
+      <div class="card"><h3>🎬 Make</h3><p class="muted">Each project keeps one site, one shape and one look, so its videos match.</p></div>
+      <div class="card"><h3>🗂 Organise</h3><p class="muted">Clips are filed by site and video. Ideas wait on the Idea Board until you use them.</p></div>
+      <div class="card"><h3>🚀 Publish</h3><p class="muted">Send finished videos to your Instagram accounts and YouTube channels from the dashboards.</p></div>
+    </div>
+    <div class="card">
+      <h3>Getting started</h3>
+      <ol class="home-steps">
+        <li>Pick a site in <a href="#/sites">Video sites</a> and make a project for it.</li>
+        <li>Add a video, copy each clip's prompt to the site, and download the result. It's picked up by itself.</li>
+        <li>Build the video, then post it from the <a href="#/dash-instagram">Instagram</a> or <a href="#/dash-youtube">YouTube</a> dashboard.</li>
+      </ol>
+      <p class="muted">More help: <a href="#/help">How to use</a>.</p>
+    </div>`;
+  $$("[data-go]", $("#main")).forEach((b) => b.onclick = () => go(b.dataset.go));
+  $("#home-new").onclick = () => first ? go(first.id) : editProject(null);
 }
 
 function navItem(id, label, meta, color, active, lead) {
@@ -149,6 +192,8 @@ function renderSidebar() {
   const toPost = PLATFORMS().reduce((n, p) => n + S.reels.reduce((m, r) => m + recsOf(r, p).filter(([, x]) => ["ready", "failed"].includes(x.state)).length, 0), 0);
   const pg = view.page;
   $("#sidebar").innerHTML = `
+    ${navItem("home", "Home", "start here", "var(--accent)", pg === "home",
+      `<img class="avatar" src="/logo.svg" alt="" style="width:26px;height:26px">`)}
     ${navItem("all", "All generations", `${S.reels.length} videos · ${posted} posted`, "var(--accent)", pg === "all")}
     ${navItem("ideas", "Idea Board", `${(S.ideas || []).length} ideas${(S.ideas || []).some((i) => i.pinned) ? ` · ${(S.ideas || []).filter((i) => i.pinned).length} pinned` : ""}`, "var(--warn)", pg === "ideas",
       `<span class="avatar letter" style="width:26px;height:26px;background:#6b5a1c;font-size:14px">💡</span>`)}
