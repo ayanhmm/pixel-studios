@@ -16,14 +16,22 @@
 </head>
 <body>
   <header class="top">
+    <button type="button" id="side-toggle" class="ghost icon-btn" title="Show or hide the menu (⌘\)" aria-label="Show or hide the menu" aria-controls="sidebar">☰</button>
     <a class="brand" href="#/all"><img src="/logo.svg" alt="" width="28" height="28"><h1>Pixel Studios</h1></a>
     <span class="sub">Free AI video sites → one place → Instagram &amp; YouTube</span>
-    <span class="theme-toggle" id="theme-toggle" role="group" aria-label="Theme">
-      <button type="button" data-theme-set="auto" title="Follow your Mac's appearance">◐ Auto</button>
-      <button type="button" data-theme-set="light" title="Light">☀ Light</button>
-      <button type="button" data-theme-set="dark" title="Dark">☾ Dark</button>
-    </span>
-    <button id="btn-settings" class="ghost">Settings</button>
+    <div class="menu-wrap">
+      <button type="button" id="btn-settings" class="ghost" aria-haspopup="menu" aria-expanded="false" aria-controls="settings-menu">⚙ Settings ▾</button>
+      <div class="menu" id="settings-menu" role="menu" hidden>
+        <button type="button" role="menuitem" data-menu="storage">🗂 Storage…<span class="menu-hint">data folder, downloads</span></button>
+        <div class="menu-sep"></div>
+        <div class="menu-label">Appearance</div>
+        <button type="button" role="menuitemradio" data-theme-set="auto">◐ Auto<span class="menu-hint">follow the Mac</span></button>
+        <button type="button" role="menuitemradio" data-theme-set="light">☀ Light</button>
+        <button type="button" role="menuitemradio" data-theme-set="dark">☾ Dark</button>
+        <div class="menu-sep"></div>
+        <button type="button" role="menuitem" data-menu="help">❓ How to use</button>
+      </div>
+    </div>
   </header>
   <div id="alerts" aria-live="assertive"></div>
   <div class="layout">

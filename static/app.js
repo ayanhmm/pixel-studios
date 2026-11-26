@@ -1470,7 +1470,8 @@ function editProject(p, siteId = "") {
 function openSettings() {
   const c = S.config;
   modal(`
-    <h2>Settings</h2>
+    <h2>Storage</h2>
+    <div class="muted">Where Pixel Studios keeps your work, and where it picks up downloaded videos.</div>
     <label>Your data folder (everything you make is kept only here)</label>
     <div class="row"><code class="grow" style="font-size:12px">${esc(c.user_data)}</code><button type="button" class="ghost small" id="open-ud">Open</button></div>
     <label>Where to download your videos</label>
@@ -1493,16 +1494,59 @@ function openSettings() {
   $("#open-ud").onclick = () => call("POST", "reveal-data");
   $("#copy-inbox").onclick = () => navigator.clipboard.writeText(c.inbox).then(() => toast("Path copied"), () => toast("Couldn't copy"));
 }
-$("#btn-settings").onclick = openSettings;
+// ------------------------------------------------------------ Settings menu (top right): Storage, Appearance, How to use
+const settingsMenu = $("#settings-menu"), settingsBtn = $("#btn-settings");
+function setMenu(open) {
+  settingsMenu.hidden = !open;
+  settingsBtn.setAttribute("aria-expanded", String(open));
+  if (open) (settingsMenu.querySelector(".on") || settingsMenu.querySelector("button"))?.focus();
+}
+settingsBtn.onclick = (e) => { e.stopPropagation(); setMenu(settingsMenu.hidden); };
+document.addEventListener("click", (e) => { if (!settingsMenu.hidden && !e.target.closest(".menu-wrap")) setMenu(false); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !settingsMenu.hidden) { setMenu(false); settingsBtn.focus(); }
+  if (!settingsMenu.hidden && ["ArrowDown", "ArrowUp"].includes(e.key)) {   // move between the menu's items
+    e.preventDefault();
+    const items = $$("button", settingsMenu), i = items.indexOf(document.activeElement);
+    items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus();
+  }
+});
+$$("[data-menu]").forEach((b) => b.onclick = () => {
+  setMenu(false);
+  if (b.dataset.menu === "storage") openSettings();
+  if (b.dataset.menu === "help") go("help");
+});
 
 // ------------------------------------------------------------ theme: auto (follow the Mac), light or dark
 function applyTheme(mode) {
   const root = document.documentElement;
   if (mode === "light" || mode === "dark") root.dataset.theme = mode;
   else root.removeAttribute("data-theme");
-  $$("[data-theme-set]").forEach((b) => b.classList.toggle("on", b.dataset.themeSet === (mode || "auto")));
+  $$("[data-theme-set]").forEach((b) => {
+    const on = b.dataset.themeSet === (mode || "auto");
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-checked", String(on));
+  });
 }
 $$("[data-theme-set]").forEach((b) => b.onclick = () => { prefs.theme = b.dataset.themeSet; savePrefs(); applyTheme(prefs.theme); });
 applyTheme(prefs.theme);
+
+// ------------------------------------------------------------ the left menu can be folded away (☰ or ⌘\)
+function applySide() {
+  // Narrow windows start with it folded; after that, the user's choice is remembered.
+  const hidden = prefs.sideHidden ?? window.innerWidth < 760;
+  document.body.classList.toggle("side-hidden", hidden);
+  $("#side-toggle").setAttribute("aria-expanded", String(!hidden));
+}
+function toggleSide() {
+  prefs.sideHidden = !document.body.classList.contains("side-hidden");
+  savePrefs();
+  applySide();
+}
+$("#side-toggle").onclick = toggleSide;
+document.addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === "\\") { e.preventDefault(); toggleSide(); }
+});
+applySide();
 
 refresh(true);
