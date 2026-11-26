@@ -29,7 +29,7 @@ public final class Config {
     public static String get(String key) { return VALUES.getOrDefault(key, ""); }
 
     public static void load() {
-        APP = Path.of(env("REEL_STUDIO_APP", System.getProperty("user.dir"))).toAbsolutePath().normalize();
+        APP = Path.of(env("REEL_STUDIO_APP", appFolder())).toAbsolutePath().normalize();
         STATIC = APP.resolve("static");
         DEFAULTS = APP.resolve("defaults");
         SETTINGS_TXT = Path.of(env("REEL_STUDIO_SETTINGS", APP.resolve("settings.txt").toString()));   // override only for tests
@@ -62,6 +62,16 @@ public final class Config {
         }
         String port = env("REEL_STUDIO_PORT", VALUES.getOrDefault("port", "8765"));
         PORT = Integer.parseInt(port.isEmpty() ? "8765" : port);
+    }
+
+    /** The folder holding settings.txt: found from where the compiled code lives (…/build/classes), so the studio
+     *  starts correctly from any working folder; else the working folder. */
+    private static String appFolder() {
+        try {
+            Path code = Path.of(Config.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+            for (Path p = code; p != null; p = p.getParent()) if (Files.exists(p.resolve("settings.txt"))) return p.toString();
+        } catch (Exception ignored) { /* fall back below */ }
+        return System.getProperty("user.dir");
     }
 
     private static String env(String k, String dflt) {

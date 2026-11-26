@@ -3,10 +3,9 @@
 
 They start the studio on a throwaway data folder and port, with stand-in Instagram and Google/YouTube servers
 that behave the way Meta's and Google's docs describe, and check every feature through the API and the files.
-The same tests run against any backend, so they prove a rewrite behaves like the original.
+They were written against the original Python backend and prove the Java rewrite behaves the same.
 
-    python3 tests/api_test.py                     # every group, against the Java backend
-    python3 tests/api_test.py --server python     # against the old Python backend (while it exists)
+    python3 tests/api_test.py                     # every group
     python3 tests/api_test.py basics projects     # only some groups
 
 Needs: Python 3.9+ (standard library), ffmpeg/ffprobe, macOS xattr. Never touches user-data/ or real accounts.
@@ -32,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SERVERS = {"python": ["python3", "server.py"], "java": ["./run.sh"]}
+SERVERS = {"java": ["./run.sh"]}
 PORT, IG_PORT, G_PORT = 8799, 8798, 8797
 B = f"http://127.0.0.1:{PORT}"
 CHUNK = 262144   # small upload pieces so a short test video needs several (and one can fail)

@@ -7,7 +7,7 @@ A small website that runs only on your Mac. It brings your AI video sites (Kling
 3. Reel Studio finds the new video by itself, checks which site it came from, and files it under that site and video. It cuts off the watermark strip and fits the clip to the project's shape: **vertical 9:16** (1080×1920) or **landscape 16:9** (1920×1080).
 4. Join the clips into one video. Then, in **Dashboards**, upload it to Instagram and YouTube and follow its stats.
 
-It uses almost no memory: one small Python program, plus ffmpeg for a few seconds while it crops or joins clips. It doesn't install anything else or run any AI on your Mac.
+It's light: one small Java program (it keeps itself under 256 MB of memory and usually uses far less), plus ffmpeg for a few seconds while it crops or joins clips. It doesn't install anything else or run any AI on your Mac.
 
 ---
 
@@ -19,12 +19,14 @@ Double-click **`start.command`** in Finder. The studio opens in your browser at 
 Or from Terminal:
 
 ```bash
-cd ~/Desktop/"Dream of Power/Reel Studio" && python3 server.py --open
+cd ~/Desktop/"Dream of Power/Reel Studio" && ./run.sh --open
 ```
 
 To stop it, close that Terminal window or press `Ctrl+C`.
 
-**Needs:** Python 3.9+ and ffmpeg. Both are already on this Mac. Elsewhere, run `brew install ffmpeg`.
+**Needs:** Java 21 or newer and ffmpeg. Both are already on this Mac. Elsewhere, install a JDK 21 (for example `brew install openjdk@21`) and `brew install ffmpeg`.
+
+The first start (and the first start after the Java code changes) builds the app into `build/`, which takes a few seconds. There's nothing else to install: no libraries, no Maven.
 
 Open the studio in **the browser where you're signed in to the video sites**, so they open with your account.
 
@@ -76,7 +78,7 @@ user-data/
 - A video's folders are named after its title when it is made, and keep that name even if you rename it.
 - `.gitignore` keeps `user-data/` out of git.
 
-**App files** (not your data): `server.py`, `static/` (the page), `defaults/projects/` (the example projects copied in on first start), `settings.txt`, this README and `AGENTS.md`.
+**App files** (not your data): `src/main/java/reelstudio/` (the server, in Java), `run.sh` and `start.command` (build and start), `static/` (the page), `defaults/projects/` (the example projects copied in on first start), `settings.txt`, `tests/` (the test suite), this README and `AGENTS.md`. `build/` holds the compiled app and can always be deleted.
 
 ---
 
@@ -225,5 +227,7 @@ The video sites' pages talk to private servers that only answer your logged-in b
 | YouTube: "quotaExceeded" | You've used today's 100 uploads. It resets at midnight Pacific time. |
 | A site is missing or moved | Edit its line in `settings.txt` and restart. |
 | Page won't load | Is the Terminal window still open? Start it again with `start.command`. |
+| Nothing starts, or "Operation not permitted" | macOS may ask whether Terminal (or java) may use files in your Desktop folder. Click **Allow**, or turn it on in System Settings → Privacy & Security → Files and Folders. |
+| "javac: command not found" or Java errors on start | Install a JDK 21 or newer (`brew install openjdk@21`), then start again. |
 
 Only this Mac can reach the studio (`127.0.0.1`). Requests from other websites are refused. The page can play your videos, but never reads your settings or connection files.

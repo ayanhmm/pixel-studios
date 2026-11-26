@@ -2,7 +2,7 @@
 
 This file is for AI coding agents (Claude Code and similar) that operate Reel Studio for its owner. Humans should read `README.md`. Both guides are also shown in the studio under **Instructions**, and `GET /api/docs/agents` (or `/api/docs/human`) returns them as `{name, text, updated}`.
 
-Reel Studio is a local HTTP app (`server.py`, Python standard library only, plus ffmpeg). It stores **projects** (one site from the catalog, one shape (`vertical` 9:16 or `landscape` 16:9), fixed prompt words, a watermark crop, and Instagram/YouTube text templates) and **reels** (videos: an ordered list of **clips**). It crops each clip to the project's shape, joins the clips into `final.mp4`, and publishes it to the owner's **Instagram** (Reels, official Graph API) and **YouTube** (Shorts or normal videos, YouTube Data API v3).
+Reel Studio is a local HTTP app (Java 21 standard library only, in `src/main/java/reelstudio/`, plus ffmpeg; `run.sh` builds it into `build/` and starts it). It stores **projects** (one site from the catalog, one shape (`vertical` 9:16 or `landscape` 16:9), fixed prompt words, a watermark crop, and Instagram/YouTube text templates) and **reels** (videos: an ordered list of **clips**). It crops each clip to the project's shape, joins the clips into `final.mp4`, and publishes it to the owner's **Instagram** (Reels, official Graph API) and **YouTube** (Shorts or normal videos, YouTube Data API v3).
 
 ## What you can and cannot automate
 
@@ -33,12 +33,14 @@ Reel Studio is a local HTTP app (`server.py`, Python standard library only, plus
 ## Starting the server
 
 ```bash
-cd ~/Desktop/"Dream of Power/Reel Studio" && python3 server.py      # port from settings.txt (8765)
+cd ~/Desktop/"Dream of Power/Reel Studio" && ./run.sh      # builds if the Java code changed; port from settings.txt (8765)
 ```
 
 Run it in the background, and check it's up with `curl -s http://127.0.0.1:8765/api/state`.
 For tests, point it at a throwaway data folder and port so you never touch the owner's data:
-`REEL_STUDIO_DATA=/tmp/rs-test REEL_STUDIO_PORT=8799 python3 server.py`.
+`REEL_STUDIO_DATA=/tmp/rs-test REEL_STUDIO_PORT=8799 ./run.sh`.
+
+**Changing the code:** run `python3 tests/api_test.py` before every commit. It starts the studio on a throwaway folder with stand-in Instagram and Google servers and checks every feature through the API (about a minute). Never push the repository anywhere.
 
 ## API
 
