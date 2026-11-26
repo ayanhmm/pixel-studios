@@ -1,0 +1,196 @@
+package reelstudio;
+
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.RandomAccessFile;
+import java.net.InetSocketAddress;
+import java.net.URI;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.Executors;
+
+/**
+ * Reel Studio: a small local web app for making AI videos from free sites and publishing them
+ * to Instagram (Reels) and YouTube (Shorts and normal videos).
+ *
+ * <p>Run ./run.sh (builds on first start), then open http://127.0.0.1:&lt;port from settings.txt&gt;.
+ * Needs only Java 21+ and ffmpeg/ffprobe (Homebrew). No libraries.
+ */
+public final class Main {
+    private Main() {}
+
+    public static final Set<String> VIDEO_EXT = Set.of(".mp4", ".mov", ".webm", ".m4v");
+    private static final Map<String, String> TYPES = Map.of(".html", "text/html", ".js", "text/javascript", ".css", "text/css",
+            ".json", "application/json", ".svg", "image/svg+xml", ".png", "image/png", ".mp4", "video/mp4",
+            ".mov", "video/quicktime", ".webm", "video/webm", ".m4v", "video/x-m4v");
+
+    public static void main(String[] args) throws Exception {
+        Config.load();
+        for (String tool : List.of("ffmpeg", "ffprobe")) {
+            if (U.run(tool, "-version").code() != 0) {
+                System.err.println(tool + " not found. Install it with:  brew install ffmpeg");
+                System.exit(1);
+            }
+        }
+        Store.seedDefaults();
+        Config.UD = Config.UD.toRealPath();   // the true path (macOS /var is a link to /private/var)
+        Store.loadAll();
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", Config.PORT), 0);
+        server.createContext("/", Main::handle);
+        server.setExecutor(Executors.newFixedThreadPool(16, r -> { Thread t = new Thread(r); t.setDaemon(true); return t; }));
+        server.start();
+        String url = "http://127.0.0.1:" + Config.PORT;
+        System.out.println("Reel Studio running at " + url + "   user data: " + Config.UD + "   (Ctrl+C to stop)");
+        if (List.of(args).contains("--open")) U.daemon(() -> { U.sleep(0.8); U.run("open", url); });
+    }
+
+    // ------------------------------------------------------------ requests
+    private static void handle(HttpExchange ex) {
+        try (ex) {
+            String method = ex.getRequestMethod().toUpperCase(Locale.ROOT);
+            URI uri = ex.getRequestURI();
+            String rawPath = uri.getRawPath() == null ? "/" : uri.getRawPath();
+            String path = decode(rawPath);
+            if (path.startsWith("/api/")) { api(ex, method, rawPath); return; }
+            if (!method.equals("GET") && !method.equals("HEAD")) { sendJson(ex, 404, U.obj("error", "Not found")); return; }
+            if (path.startsWith("/user-data/")) {
+                // only videos inside reels/ and downloads/ are ever served; never JSON, settings or tokens
+                if (!localOnly(ex)) { sendJson(ex, 403, U.obj("error", "Local use only.")); return; }
+                Path target = Config.UD.resolve(path.substring("/user-data/".length()));
+                if (!VIDEO_EXT.contains(ext(target))) { sendJson(ex, 403, U.obj("error", "Forbidden")); return; }
+                file(ex, target, List.of(Config.UD.resolve("reels"), Config.UD.resolve("downloads")));
+                return;
+            }
+            file(ex, Config.STATIC.resolve(path.equals("/") ? "index.html" : path.substring(1)), List.of(Config.STATIC));
+        } catch (Exception e) {
+            e.printStackTrace();
+            try { sendJson(ex, 500, U.obj("error", String.valueOf(e.getMessage()))); } catch (IOException ignored) { /* client gone */ }
+        }
+    }
+
+    private static void api(HttpExchange ex, String method, String rawPath) throws IOException {
+        if (!localOnly(ex)) { sendJson(ex, 403, U.obj("error", "Local use only.")); return; }
+        List<String> parts = new ArrayList<>();
+        for (String p : rawPath.split("/")) if (!p.isEmpty()) parts.add(decode(p));
+        parts = parts.subList(1, parts.size());
+        String ctype = String.valueOf(ex.getRequestHeaders().getFirst("Content-Type"));
+        byte[] raw = new byte[0];
+        Path upload = null;
+        String filename = decode(String.valueOf(ex.getRequestHeaders().getFirst("X-Filename")).equals("null") ? "upload.mp4"
+                : ex.getRequestHeaders().getFirst("X-Filename"));
+        boolean isUpload = method.equals("POST") && parts.size() == 5 && parts.get(0).equals("reels") && parts.get(2).equals("clips")
+                && parts.get(4).equals("upload");
+        if (isUpload) {   // stream big video files straight to disk instead of into memory
+            Path dir = Config.UD.resolve("downloads");
+            Files.createDirectories(dir);
+            upload = dir.resolve(".incoming-" + U.hex(6) + ".part");
+            try (InputStream in = ex.getRequestBody()) { Files.copy(in, upload, StandardCopyOption.REPLACE_EXISTING); }
+        } else {
+            try (InputStream in = ex.getRequestBody()) { raw = in.readAllBytes(); }
+        }
+        Map<String, Object> body = new LinkedHashMap<>();
+        if (raw.length > 0 && ctype.contains("json")) {
+            try {
+                body = Json.parseObject(new String(raw, StandardCharsets.UTF_8));
+            } catch (IllegalArgumentException e) {
+                sendJson(ex, 400, U.obj("error", "Bad JSON"));
+                return;
+            }
+        }
+        try {
+            Api.Resp r = Api.handle(new Api.Req(method, parts, body, raw, upload, filename));
+            sendJson(ex, r.status(), r.body());
+        } finally {
+            if (upload != null) Files.deleteIfExists(upload);
+        }
+    }
+
+    /** Refuse requests other websites could make through the browser (DNS rebinding / CSRF). */
+    static boolean localOnly(HttpExchange ex) {
+        String host = String.valueOf(ex.getRequestHeaders().getFirst("Host"));
+        int colon = host.lastIndexOf(':');
+        if (colon > 0 && !host.endsWith("]")) host = host.substring(0, colon);
+        if (!host.equals("127.0.0.1") && !host.equals("localhost")) return false;
+        String origin = ex.getRequestHeaders().getFirst("Origin");
+        if (origin == null) return true;
+        String oh = U.hostOf(origin);
+        return "127.0.0.1".equals(oh) || "localhost".equals(oh);
+    }
+
+    // ------------------------------------------------------------ responses
+    static void sendJson(HttpExchange ex, int status, Object body) throws IOException {
+        send(ex, status, "application/json", Json.write(body).getBytes(StandardCharsets.UTF_8));
+    }
+
+    static void send(HttpExchange ex, int status, String type, byte[] data) throws IOException {
+        ex.getResponseHeaders().set("Content-Type", type);
+        ex.getResponseHeaders().set("Cache-Control", "no-store");
+        ex.sendResponseHeaders(status, data.length == 0 ? -1 : data.length);
+        if (data.length > 0) try (OutputStream os = ex.getResponseBody()) { os.write(data); }
+    }
+
+    private static void file(HttpExchange ex, Path target, List<Path> bases) throws IOException {
+        Path t = target.toAbsolutePath().normalize();
+        boolean inside = false;
+        for (Path b : bases) if (t.startsWith(b.toAbsolutePath().normalize())) inside = true;
+        if (!inside) { sendJson(ex, 403, U.obj("error", "Forbidden")); return; }
+        if (!Files.isRegularFile(t)) { sendJson(ex, 404, U.obj("error", "Not found")); return; }
+        long size = Files.size(t), start = 0, end = size - 1;
+        String range = ex.getRequestHeaders().getFirst("Range");
+        int status = 200;
+        if (range != null && range.startsWith("bytes=") && size > 0) {
+            String[] ab = range.substring(6).split("-", 2);
+            if (!ab[0].isEmpty()) {
+                start = Long.parseLong(ab[0].strip());
+                if (ab.length > 1 && !ab[1].isBlank()) end = Long.parseLong(ab[1].strip());
+            } else if (ab.length > 1 && !ab[1].isBlank()) {
+                start = Math.max(0, size - Long.parseLong(ab[1].strip()));
+            }
+            end = Math.min(end, size - 1);
+            status = 206;
+            ex.getResponseHeaders().set("Content-Range", "bytes " + start + "-" + end + "/" + size);
+        }
+        ex.getResponseHeaders().set("Content-Type", TYPES.getOrDefault(ext(t), "application/octet-stream"));
+        ex.getResponseHeaders().set("Accept-Ranges", "bytes");
+        ex.getResponseHeaders().set("Cache-Control", "no-store");
+        long len = size == 0 ? 0 : end - start + 1;
+        ex.sendResponseHeaders(status, len == 0 ? -1 : len);
+        if (len == 0) return;
+        try (RandomAccessFile f = new RandomAccessFile(t.toFile(), "r"); OutputStream os = ex.getResponseBody()) {
+            f.seek(start);
+            byte[] buf = new byte[1 << 16];
+            long left = len;
+            while (left > 0) {
+                int n = f.read(buf, 0, (int) Math.min(buf.length, left));
+                if (n < 0) break;
+                os.write(buf, 0, n);
+                left -= n;
+            }
+        } catch (IOException ignored) {
+            // the browser stopped reading (normal when seeking a video)
+        }
+    }
+
+    static String ext(Path p) {
+        String n = p.getFileName() == null ? "" : p.getFileName().toString().toLowerCase(Locale.ROOT);
+        int dot = n.lastIndexOf('.');
+        return dot < 0 ? "" : n.substring(dot);
+    }
+
+    static String decode(String s) {
+        try { return URLDecoder.decode(s.replace("+", "%2B"), StandardCharsets.UTF_8); } catch (IllegalArgumentException e) { return s; }
+    }
+}
