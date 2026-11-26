@@ -225,10 +225,36 @@ public final class Api {
             String pid = q.parts().get(1);
             for (Map<String, Object> r : Store.REELS.values())
                 if (U.str(r, "project").equals(pid)) return Resp.err(400, "Delete this project's reels first.");
-            if (Store.PROJECTS.remove(pid) != null) {
+            Map<String, Object> gone = Store.PROJECTS.remove(pid);
+            if (gone != null) {
+                Images.delete(U.str(gone, "picture"));
                 try { Files.deleteIfExists(Store.projectPath(pid)); } catch (IOException ignored) { /* already gone */ }
             }
             return Resp.ok(U.obj("ok", true));
+        }
+        // ---- a project's picture: POST raw image bytes (header X-Filename), DELETE to remove
+        if (q.parts().size() == 3 && q.parts().get(0).equals("projects") && q.parts().get(2).equals("picture")) {
+            Map<String, Object> p = Store.PROJECTS.get(q.parts().get(1));
+            if (p == null) return Resp.err(404, "Project not found");
+            if (q.method().equals("POST")) {
+                if (q.upload() == null) return Resp.err(400, "Send the picture's bytes.");
+                String saved;
+                try {
+                    saved = Images.save(q.upload(), q.filename(), "projects", U.str(p, "id"), 320);
+                } catch (IllegalArgumentException | IOException e) {
+                    return Resp.err(400, e.getMessage());
+                }
+                Images.delete(U.str(p, "picture"));
+                p.put("picture", saved);
+                Store.saveProject(p);
+                return Resp.ok(p);
+            }
+            if (q.method().equals("DELETE")) {
+                Images.delete(U.str(p, "picture"));
+                p.remove("picture");
+                Store.saveProject(p);
+                return Resp.ok(p);
+            }
         }
         return null;
     }

@@ -85,9 +85,17 @@ function render() {
   else $("#main").innerHTML = `<div class="empty">Create a project to start: pick a site from <a href="#/sites">the catalog</a>.</div>`;
 }
 
-function navItem(id, label, meta, color, active) {
+function navItem(id, label, meta, color, active, lead) {
   return `<div class="style-item ${active ? "active" : ""}" data-nav="${esc(id)}">
-    <span class="dot" style="background:${esc(color)}"></span><div><div>${esc(label)}</div><div class="meta">${esc(meta)}</div></div></div>`;
+    ${lead || `<span class="dot" style="background:${esc(color)}"></span>`}<div><div>${esc(label)}</div><div class="meta">${esc(meta)}</div></div></div>`;
+}
+
+// A project's picture, or a coloured circle with its first letter when it has none.
+function avatar(p, size = 26) {
+  if (!p) return `<span class="avatar letter" style="width:${size}px;height:${size}px;background:#888;font-size:${Math.round(size * 0.48)}px">?</span>`;
+  if (p.picture) return `<img class="avatar" src="/user-data/${esc(p.picture)}" alt="" style="width:${size}px;height:${size}px">`;
+  const letter = ([...(p.name || "?").trim()][0] || "?").toUpperCase();
+  return `<span class="avatar letter" style="width:${size}px;height:${size}px;background:${esc(p.color || "#888")};font-size:${Math.round(size * 0.48)}px">${esc(letter)}</span>`;
 }
 
 function dashMeta(p) {
@@ -113,7 +121,7 @@ function renderSidebar() {
   $("#sidebar").innerHTML = `
     ${navItem("all", "All generations", `${S.reels.length} videos · ${posted} posted`, "var(--accent)", pg === "all")}
     ${sideGroup("projects", "Projects", S.projects.length,
-      S.projects.map((p) => navItem(p.id, p.name, `${siteName(p)} · ${reelsOf(p.id).length} videos`, p.color || "#888", p.id === pg)).join("")
+      S.projects.map((p) => navItem(p.id, p.name, `${siteName(p)} · ${reelsOf(p.id).length} videos`, p.color || "#888", p.id === pg, avatar(p))).join("")
         + `<button class="ghost small" id="new-project" style="margin:6px 10px">+ New project</button>`,
       !!projectOf(pg))}
     ${sideGroup("catalog", "Catalog", S.sites.length,
@@ -189,7 +197,7 @@ function renderAll() {
       return `<div class="card gen" data-gen="${esc(r.id)}">${thumb(r)}
         <div class="grow">
           <div class="row between"><h3 class="g-title" style="cursor:pointer">${esc(r.title)}</h3>${phaseBadge(r)}</div>
-          <div class="muted" style="font-size:12px;margin-top:2px"><span class="dot" style="display:inline-block;background:${esc(p?.color || "#888")}"></span>
+          <div class="muted" style="font-size:12px;margin-top:2px">${avatar(p, 16)}
             ${esc(p?.name || "?")} · ${esc(FORMATS[r.format])} · made ${esc(fmtDate(r.created))} · ${r.clips.length} clips${r.final_duration ? ` · ${esc(r.final_duration)} s` : ""}</div>
           <div class="row" style="margin-top:8px">
             ${PLATFORMS().map((pl) => {
@@ -341,7 +349,7 @@ function dashRow(pl, r) {
     <div class="grow">
       <div class="row between"><h3>${esc(r.title)}</h3>
         <span class="row">${pl === "youtube" && r.phase === "ready" ? `<span class="badge">${kindLabel(r)}</span>` : ""}${stateBadge(x.state, x.state === "uploading" ? x.status : x.state)}</span></div>
-      <div class="muted" style="font-size:12px;margin-top:2px"><span class="dot" style="display:inline-block;background:${esc(p?.color || "#888")}"></span>
+      <div class="muted" style="font-size:12px;margin-top:2px">${avatar(p, 16)}
         ${esc(p?.name || "?")} · ${esc(FORMATS[r.final_format || r.format])}${r.final_duration ? ` · ${esc(r.final_duration)} s` : ""}${x.posted_at ? ` · posted ${esc(fmtDate(x.posted_at))}` : ""}</div>
       ${x.why_not ? `<div class="muted" style="font-size:12px;margin-top:4px">${esc(x.why_not)}</div>` : ""}
       ${x.state === "not ready" ? `<div class="muted" style="font-size:12px;margin-top:4px">${r.phase === "script" ? "Still a script." : r.final_stale ? "Clips changed since the last build." : `${ready} of ${r.clips.length} clips ready; not built yet.`}</div>` : ""}
@@ -454,7 +462,8 @@ function renderProject(p) {
   $("#main").innerHTML = `
     <div class="card">
       <div class="row between">
-        <div><h2>${esc(p.name)}</h2><div class="muted">${esc(p.topic)}</div></div>
+        <div class="row" style="gap:14px"><span id="proj-avatar" style="cursor:pointer" title="Change the project's picture">${avatar(p, 52)}</span>
+          <div><h2>${esc(p.name)}</h2><div class="muted">${esc(p.topic)}</div></div></div>
         <div class="row">${site ? `<a href="${esc(site.url)}" target="_blank" rel="noopener">Open ${esc(site.name)} ↗</a>` : `<span class="err">Site “${esc(p.site)}” is missing</span>`}
           <button class="ghost small" id="edit-project">Edit project</button></div>
       </div>
@@ -492,7 +501,7 @@ function renderProject(p) {
           <span class="row">${PLATFORMS().filter((pl) => r.publish[pl].state === "posted").map((pl) => `<span class="badge posted">${PLAT[pl].name}</span>`).join("")}${phaseBadge(r)}</span>
         </div>`).join("") : `<div class="empty">No videos yet.</div>`}
     </div>`;
-  $("#edit-project").onclick = () => editProject(p);
+  $("#edit-project").onclick = $("#proj-avatar").onclick = () => editProject(p);
   $$("[data-reel]").forEach((el) => el.onclick = () => go(p.id, el.dataset.reel));
   const create = async (stage) => {
     const prompts = $("#nr-prompts").value.split("\n").map((x) => x.trim()).filter(Boolean);
@@ -797,6 +806,11 @@ function editProject(p, siteId = "") {
     <div class="muted">One site and one shape per project, so every video in it looks the same.</div>
     <label>Name</label><input name="name" required value="${esc(st.name)}">
     <label>Topic</label><input name="topic" value="${esc(st.topic)}">
+    <label>Picture (shown in the left column instead of the dot)</label>
+    <div class="row" style="gap:12px"><span id="pic-preview">${avatar(st.name ? st : { ...st, name: "?" }, 56)}</span>
+      <label class="small" style="margin:0;cursor:pointer;color:var(--accent)">Choose a picture…<input type="file" id="pic-file" accept="image/*,.heic,.heif" hidden></label>
+      ${st.picture ? `<button type="button" class="ghost small" id="pic-remove">Remove picture</button>` : ""}
+      <span class="muted" style="font-size:12px" id="pic-note"></span></div>
     <div class="row"><div class="grow"><label>Video site</label>
       <select name="site" required>${S.sites.map((x) => `<option value="${esc(x.id)}" ${x.id === st.site ? "selected" : ""}>${esc(x.name)}${x.custom ? " (yours)" : ""} · ${esc(x.plan || "")}</option>`).join("")}</select></div>
       <div style="width:90px"><label>Colour</label><input type="color" name="color" value="${esc(st.color)}" style="height:34px;padding:2px"></div></div>
@@ -823,16 +837,31 @@ function editProject(p, siteId = "") {
       <span>${p ? `<button type="button" class="danger" id="project-del">Delete project</button>` : ""}</span>
       <span class="row"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Save</button></span>
     </div>`, async (fd) => {
-    const body = Object.fromEntries([...fd].filter(([k]) => !k.startsWith("crop_")));
+    const body = Object.fromEntries([...fd].filter(([k, v]) => !k.startsWith("crop_") && !(v instanceof File)));
     body.crop = Object.fromEntries(["top", "bottom", "left", "right"].map((k) => [k, Number(fd.get("crop_" + k) || 0)]));
     body.yt_synthetic = fd.get("yt_synthetic") === "on";
     body.yt_made_for_kids = fd.get("yt_made_for_kids") === "on";
     if (p) body.id = p.id;
     const saved = await call("POST", "projects", body).catch(() => null);
     if (!saved) return false;
+    if (pic.file) await call("POST", `projects/${saved.id}/picture`, pic.file, { "X-Filename": encodeURIComponent(pic.file.name) }).catch(() => {});
+    else if (pic.remove) await call("DELETE", `projects/${saved.id}/picture`).catch(() => {});
     if (saved.recropping) toast("New shape: re-cropping every clip in this project…");
     else if (saved.crop_changed && p) toast("Crop changed: press Re-crop on clips to apply it.");
     go(saved.id);
+  });
+  const pic = { file: null, remove: false };
+  $("#pic-file").onchange = (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    pic.file = f; pic.remove = false;
+    const url = URL.createObjectURL(f);
+    $("#pic-preview").innerHTML = /\.(heic|heif)$/i.test(f.name) ? avatar({ ...st, name: st.name || "?" }, 56) : `<img class="avatar" src="${url}" alt="" style="width:56px;height:56px">`;
+    $("#pic-note").textContent = f.name + " (saved when you press Save)";
+  };
+  $("#pic-remove")?.addEventListener("click", () => {
+    pic.file = null; pic.remove = true;
+    $("#pic-preview").innerHTML = avatar({ ...st, picture: "" }, 56);
+    $("#pic-note").textContent = "Removed when you press Save";
   });
   $("#project-del")?.addEventListener("click", async () => {
     if (!confirm(`Delete project "${p.name}"?`)) return;

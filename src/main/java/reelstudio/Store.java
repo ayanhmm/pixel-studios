@@ -262,7 +262,7 @@ public final class Store {
     public static void seedDefaults() throws IOException {
         Path styles = ud().resolve("styles"), projects = ud().resolve("projects");
         if (Files.isDirectory(styles) && !Files.exists(projects)) Files.move(styles, projects);   // "styles" were renamed "projects"
-        for (String d : List.of("projects", "sites", "reels", "downloads", "versions")) Files.createDirectories(ud().resolve(d));
+        for (String d : List.of("projects", "sites", "reels", "downloads", "versions", "images")) Files.createDirectories(ud().resolve(d));
         if (!Files.exists(settingsPath())) writeJson(settingsPath(), DEFAULT_SETTINGS);
         if (sortedJson(projects).isEmpty()) {
             for (Path f : sortedJson(Config.DEFAULTS.resolve("projects"))) {

@@ -33,9 +33,11 @@ public final class Main {
     private Main() {}
 
     public static final Set<String> VIDEO_EXT = Set.of(".mp4", ".mov", ".webm", ".m4v");
-    private static final Map<String, String> TYPES = Map.of(".html", "text/html", ".js", "text/javascript", ".css", "text/css",
-            ".json", "application/json", ".svg", "image/svg+xml", ".png", "image/png", ".mp4", "video/mp4",
-            ".mov", "video/quicktime", ".webm", "video/webm", ".m4v", "video/x-m4v");
+    private static final Map<String, String> TYPES = Map.ofEntries(Map.entry(".html", "text/html"), Map.entry(".js", "text/javascript"),
+            Map.entry(".css", "text/css"), Map.entry(".json", "application/json"), Map.entry(".svg", "image/svg+xml"),
+            Map.entry(".png", "image/png"), Map.entry(".jpg", "image/jpeg"), Map.entry(".jpeg", "image/jpeg"),
+            Map.entry(".mp4", "video/mp4"), Map.entry(".mov", "video/quicktime"), Map.entry(".webm", "video/webm"),
+            Map.entry(".m4v", "video/x-m4v"));
 
     public static void main(String[] args) throws Exception {
         Config.load();
@@ -76,11 +78,12 @@ public final class Main {
             Map<String, String> query = query(uri.getRawQuery());
             if (path.equals("/") && query.containsKey("state")) { oauthReturn(ex, query); return; }   // back from Google sign-in
             if (path.startsWith("/user-data/")) {
-                // only videos inside reels/ and downloads/ are ever served; never JSON, settings or tokens
+                // only videos inside reels/ and downloads/, and pictures inside images/, are ever served; never JSON, settings or tokens
                 if (!localOnly(ex)) { sendJson(ex, 403, U.obj("error", "Local use only.")); return; }
                 Path target = Config.UD.resolve(path.substring("/user-data/".length()));
-                if (!VIDEO_EXT.contains(ext(target))) { sendJson(ex, 403, U.obj("error", "Forbidden")); return; }
-                file(ex, target, List.of(Config.UD.resolve("reels"), Config.UD.resolve("downloads")));
+                if (VIDEO_EXT.contains(ext(target))) file(ex, target, List.of(Config.UD.resolve("reels"), Config.UD.resolve("downloads")));
+                else if (Images.served(target)) file(ex, target, List.of(Config.UD.resolve("images")));
+                else sendJson(ex, 403, U.obj("error", "Forbidden"));
                 return;
             }
             file(ex, Config.STATIC.resolve(path.equals("/") ? "index.html" : path.substring(1)), List.of(Config.STATIC));
@@ -100,9 +103,12 @@ public final class Main {
         Path upload = null;
         String filename = decode(String.valueOf(ex.getRequestHeaders().getFirst("X-Filename")).equals("null") ? "upload.mp4"
                 : ex.getRequestHeaders().getFirst("X-Filename"));
-        boolean isUpload = method.equals("POST") && parts.size() == 5 && parts.get(0).equals("reels") && parts.get(2).equals("clips")
-                && parts.get(4).equals("upload");
-        if (isUpload) {   // stream big video files straight to disk instead of into memory
+        String last = parts.isEmpty() ? "" : parts.get(parts.size() - 1);
+        boolean isUpload = method.equals("POST") && (
+                (parts.size() == 5 && parts.get(0).equals("reels") && parts.get(2).equals("clips") && last.equals("upload"))   // a clip's video
+                || (parts.size() == 3 && parts.get(0).equals("projects") && last.equals("picture"))                          // a project's picture
+                || (parts.size() == 3 && parts.get(0).equals("ideas") && last.equals("images")));                            // an idea's picture
+        if (isUpload) {   // stream files straight to disk instead of into memory
             Path dir = Config.UD.resolve("downloads");
             Files.createDirectories(dir);
             upload = dir.resolve(".incoming-" + U.hex(6) + ".part");

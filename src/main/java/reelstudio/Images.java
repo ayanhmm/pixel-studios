@@ -1,0 +1,46 @@
+package reelstudio;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+
+/** Pictures the user adds (project pictures, Idea Board pictures), kept in user-data/images/.
+ *  Resized with macOS's built-in sips, which also reads HEIC and WebP; PNGs stay PNG (transparency), the rest become JPEG. */
+final class Images {
+    private Images() {}
+
+    static final Set<String> EXT = Set.of(".jpg", ".jpeg", ".png", ".gif", ".webp", ".heic", ".heif", ".tif", ".tiff", ".bmp");
+    static final Set<String> SERVED = Set.of(".jpg", ".jpeg", ".png");
+
+    /** Resize src into user-data/images/&lt;folder&gt;/&lt;name&gt;-&lt;random&gt;.jpg|png and return its path inside user-data/. */
+    static String save(Path src, String originalName, String folder, String name, int maxSide) throws IOException {
+        String ext = Main.ext(Path.of(originalName.isEmpty() ? "x" : originalName));
+        if (!EXT.contains(ext)) throw new IllegalArgumentException("That isn't a picture (use JPEG, PNG, HEIC, WebP or GIF).");
+        boolean png = ext.equals(".png");
+        Path dir = Config.UD.resolve("images").resolve(folder);
+        Files.createDirectories(dir);
+        Path out = dir.resolve(U.slug(name, "picture") + "-" + U.hex(3) + (png ? ".png" : ".jpg"));
+        List<String> cmd = png
+                ? List.of("sips", "-s", "format", "png", "-Z", String.valueOf(maxSide), src.toString(), "--out", out.toString())
+                : List.of("sips", "-s", "format", "jpeg", "-s", "formatOptions", "85", "-Z", String.valueOf(maxSide), src.toString(), "--out", out.toString());
+        U.Run r = U.run(cmd, null);
+        if (r.code() != 0 || !Files.isRegularFile(out) || Files.size(out) == 0) {
+            Files.deleteIfExists(out);
+            throw new IllegalArgumentException("That file couldn't be read as a picture.");
+        }
+        return Store.udRel(out);
+    }
+
+    /** Delete a picture this app saved (only ever inside user-data/images/). */
+    static void delete(String udPath) {
+        if (udPath == null || udPath.isEmpty()) return;
+        Path p = Config.UD.resolve(udPath).toAbsolutePath().normalize();
+        if (!p.startsWith(Config.UD.resolve("images"))) return;
+        try { Files.deleteIfExists(p); } catch (IOException ignored) { /* already gone */ }
+    }
+
+    static boolean served(Path p) { return SERVED.contains(Main.ext(p).toLowerCase(Locale.ROOT)); }
+}

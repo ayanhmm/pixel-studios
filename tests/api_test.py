@@ -348,6 +348,51 @@ def t_sites(ctx):
     assert not any(x["id"] == "my-gen" for x in state()["sites"])
 
 
+def make_image(path, w, h):
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"testsrc2=size={w}x{h}", "-frames:v", "1", str(path)], check=True)
+    return path
+
+
+def image_size(path):
+    out = subprocess.run(["sips", "-g", "pixelWidth", "-g", "pixelHeight", str(path)], capture_output=True, text=True).stdout
+    return tuple(int(l.split(":")[1]) for l in out.splitlines()[1:3])
+
+
+def t_pictures(ctx):
+    tmp = ctx["data"].parent
+    big = make_image(tmp / "photo.jpg", 1200, 900)
+    logo = make_image(tmp / "logo.png", 600, 600)
+    p = ok("/api/projects", {"name": "Pic Test", "site": "kling"})
+    st, d = call("POST", f"/api/projects/{p['id']}/picture", raw=big.read_bytes(), headers={"X-Filename": "photo.jpg"})
+    assert st == 200 and d["picture"].startswith("images/projects/pic-test-") and d["picture"].endswith(".jpg"), d
+    first = ctx["data"] / d["picture"]
+    assert first.exists() and max(image_size(first)) == 320, image_size(first)
+    assert next(x for x in state()["projects"] if x["id"] == p["id"])["picture"] == d["picture"]
+    st, body = call("GET", "/user-data/" + d["picture"])
+    assert st == 200 and body[:3] == b"\xff\xd8\xff", "a JPEG should be served"
+    # replacing keeps PNGs as PNG and removes the old file
+    st, d2 = call("POST", f"/api/projects/{p['id']}/picture", raw=logo.read_bytes(), headers={"X-Filename": "logo.png"})
+    assert st == 200 and d2["picture"].endswith(".png") and not first.exists() and (ctx["data"] / d2["picture"]).exists()
+    # not a picture
+    st, d3 = call("POST", f"/api/projects/{p['id']}/picture", raw=b"hello", headers={"X-Filename": "notes.txt"})
+    assert st == 400
+    st, d3 = call("POST", f"/api/projects/{p['id']}/picture", raw=b"not really", headers={"X-Filename": "fake.jpg"})
+    assert st == 400 and "picture" in d3["error"]
+    st, _ = call("POST", "/api/projects/nope/picture", raw=logo.read_bytes(), headers={"X-Filename": "logo.png"})
+    assert st == 404
+    # only pictures inside images/ are served
+    for path in ("/user-data/images/../settings.json", "/user-data/projects/" + p["id"] + ".json"):
+        out = subprocess.run(["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "--path-as-is", B + path], capture_output=True, text=True).stdout
+        assert out in ("403", "404"), (path, out)
+    # remove; and deleting a project removes its picture
+    d4 = ok(f"/api/projects/{p['id']}/picture", method="DELETE")
+    assert "picture" not in d4 and not (ctx["data"] / d2["picture"]).exists()
+    st, d6 = call("POST", f"/api/projects/{p['id']}/picture", raw=logo.read_bytes(), headers={"X-Filename": "logo.png"})
+    pic = ctx["data"] / d6["picture"]
+    ok(f"/api/projects/{p['id']}", method="DELETE")
+    assert not pic.exists()
+
+
 def t_settings_docs(ctx):
     c = ok("/api/settings", {"watch_folders": [str(ctx["extra_watch"]), " "], "accept_unknown_source": False, "ffmpeg_threads": 99})
     assert c["watch_folders"] == [str(ctx["extra_watch"])] and c["accept_unknown_source"] is False and c["ffmpeg_threads"] == 8
@@ -603,7 +648,7 @@ def _quick_vertical(ctx):
 
 # run in this order: migration reads the old data before later groups change it
 GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, "projects": t_projects, "sites": t_sites,
-          "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher, "instagram": t_instagram, "youtube": t_youtube}
+          "pictures": t_pictures, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher, "instagram": t_instagram, "youtube": t_youtube}
 
 
 # ================================================================ runner
@@ -630,6 +675,8 @@ def main():
     ap.add_argument("groups", nargs="*")
     a = ap.parse_args()
     groups = a.groups or list(GROUPS)
+    if _up():   # something else is on the test port: the tests would talk to it instead of their own server
+        sys.exit(f"Port {PORT} is already in use (another Reel Studio?). Stop it, then run the tests again.")
     tmp = Path(tempfile.mkdtemp(prefix="reelstudio-test-"))
     data, extra = tmp / "data", tmp / "watch"
     extra.mkdir()

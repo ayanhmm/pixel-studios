@@ -60,6 +60,7 @@ user-data/
   instagram.json                   Instagram connection: user ID, token (readable only by you, never versioned)
   youtube.json                     YouTube connection: Google client, sign-in token (readable only by you, never versioned)
   projects/<project>.json          one file per project
+  images/projects/                 project pictures (resized to 320 px, never versioned)
   sites/<site>.json                one file per video site you added yourself
   reels/<title>--<id>/             one folder per video
       reel.json                    title, project, stage, clip order, build details
@@ -102,6 +103,7 @@ The 17 built-in sites: Kling, Seedance (Dreamina), PixVerse, Hailuo (MiniMax), G
 
 Three examples come built in: Cinematic Nature (Kling), Anime Shorts (Seedance) and Funny Animals (PixVerse). A project holds:
 
+- **Picture.** **Edit project → Choose a picture…** (or click the project's circle on its page). JPEG, PNG, HEIC from an iPhone, WebP or GIF; it's resized to 320 px and kept in `user-data/images/projects/`. It replaces the coloured dot in the left column. Without one, the project shows its first letter in its colour.
 - **Video site.** Where its clips are made.
 - **Shape.** **Vertical 9:16** goes to Instagram Reels, and to YouTube as a Short (if 3 minutes or less) or a normal video (if longer). **Landscape 16:9** goes to YouTube as a normal video. Changing the shape re-crops every clip in the project.
 - **Style words before and after every prompt.** Keep these the same and every video in the project shares a look. You only type the idea, like "a fox crossing a frozen river".

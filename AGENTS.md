@@ -52,7 +52,9 @@ Base URL: `http://127.0.0.1:8765/api`. Request bodies are JSON (`Content-Type: a
 | `POST /sites` | `{id?, name, url, note?, plan?: "free" \| "free + paid" \| "paid", domains?: "a.com, b.net"}` | Add or edit one of the owner's own sites |
 | `DELETE /sites/<id>` | | Remove an own site (refused while a project uses it) |
 | `POST /projects` | `{id?, name, topic, site, format: "vertical" \| "landscape", prompt_prefix, prompt_suffix, color, crop:{top,bottom,left,right}, caption_template, yt_title_template, yt_description_template, yt_tags, yt_privacy, yt_category, yt_made_for_kids, yt_synthetic}` | Create, or update when `id` matches. Changing `format` re-crops every clip of the project. Templates use `{title}` and `{script}`. |
-| `DELETE /projects/<pid>` | | Only works when the project has no videos |
+| `DELETE /projects/<pid>` | | Only works when the project has no videos (its picture is deleted too) |
+| `POST /projects/<pid>/picture` | raw image bytes, header `X-Filename: name.jpg` | Set the project's picture (resized to 320 px into `images/projects/`; the old one is deleted). Field `picture` = path inside `user-data/`, served at `/user-data/<picture>`. |
+| `DELETE /projects/<pid>/picture` | | Remove it |
 | `POST /reels` | `{project_id, title, prompts:[...], script?, stage?: "making" \| "script"}` | Create a video, one clip per prompt |
 | `POST /reels/<rid>` | `{title?, script?, stage?}` | Edit. `stage: "making"` starts a script-only video. |
 | `DELETE /reels/<rid>` | | Delete it, its folder and its downloads (posts stay on the platforms) |
@@ -123,6 +125,7 @@ curl -s -X POST $B/reels/<rid>/publish/instagram/upload
 ```
 settings.json; instagram.json, youtube.json (private: never read them)
 projects/<project-id>.json
+images/projects/<project>-<random>.jpg|png   (project pictures)
 sites/<site-id>.json   (the owner's own sites)
 reels/<title>--<id>/reel.json, script.md, clips/<clip-id>.json, cropped/<clip-id>.mp4, final.mp4,
                     publish/instagram.json, publish/youtube.json
