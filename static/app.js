@@ -202,10 +202,17 @@ function foldCards() {
   });
 }
 
-function navItem(id, label, meta, color, active, lead) {
+// RULE: every entry in the left menu has a logo. Pass one: appIcon("<name>") for the app's own pages
+// (a file in static/icons/, part of the website, never user data), avatar(project) for projects
+// (the only pictures the user sets), platformIcon(platform) for dashboards.
+function navItem(id, label, meta, active, logo) {
+  if (!logo) console.error(`Left menu entry "${label}" has no logo. Every entry needs one (see navItem).`);
   return `<div class="style-item ${active ? "active" : ""}" data-nav="${esc(id)}">
-    ${lead || `<span class="dot" style="background:${esc(color)}"></span>`}<div><div>${esc(label)}</div><div class="meta">${esc(meta)}</div></div></div>`;
+    ${logo || avatar(null)}<div><div>${esc(label)}</div><div class="meta">${esc(meta)}</div></div></div>`;
 }
+// One of the app's built-in pictures, from static/icons/ (or the app logo).
+const appIcon = (name, size = 26) =>
+  `<img class="avatar" src="${name === "logo" ? "/logo.svg" : `/icons/${esc(name)}.svg`}" alt="" style="width:${size}px;height:${size}px">`;
 
 // A project's picture, or a coloured circle with its first letter when it has none.
 function avatar(p, size = 26) {
@@ -241,23 +248,20 @@ function renderSidebar() {
   const toPost = PLATFORMS().reduce((n, p) => n + S.reels.reduce((m, r) => m + recsOf(r, p).filter(([, x]) => ["ready", "failed"].includes(x.state)).length, 0), 0);
   const pg = view.page;
   $("#sidebar").innerHTML = `
-    ${navItem("home", "Home", "start here", "var(--accent)", pg === "home",
-      `<img class="avatar" src="/logo.svg" alt="" style="width:26px;height:26px">`)}
-    ${navItem("all", "All generations", `${S.reels.length} videos · ${posted} posted`, "var(--accent)", pg === "all",
-      `<img class="avatar" src="/icons/all-generations.svg" alt="" style="width:26px;height:26px">`)}
-    ${navItem("ideas", "Idea Board", `${(S.ideas || []).length} ideas${(S.ideas || []).some((i) => i.pinned) ? ` · ${(S.ideas || []).filter((i) => i.pinned).length} pinned` : ""}`, "var(--warn)", pg === "ideas",
-      `<img class="avatar" src="/icons/idea-board.svg" alt="" style="width:26px;height:26px">`)}
+    ${navItem("home", "Home", "start here", pg === "home", appIcon("logo"))}
+    ${navItem("all", "All generations", `${S.reels.length} videos · ${posted} posted`, pg === "all", appIcon("all-generations"))}
+    ${navItem("ideas", "Idea Board", `${(S.ideas || []).length} ideas${(S.ideas || []).some((i) => i.pinned) ? ` · ${(S.ideas || []).filter((i) => i.pinned).length} pinned` : ""}`, pg === "ideas", appIcon("idea-board"))}
     ${sideGroup("projects", "Projects", S.projects.length,
-      S.projects.map((p) => navItem(p.id, p.name, `${siteName(p)} · ${reelsOf(p.id).length} videos`, p.color || "#888", p.id === pg, avatar(p))).join("")
+      S.projects.map((p) => navItem(p.id, p.name, `${siteName(p)} · ${reelsOf(p.id).length} videos`, p.id === pg, avatar(p))).join("")
         + `<button class="ghost small" id="new-project" style="margin:6px 10px">+ New project</button>`,
       !!projectOf(pg))}
     ${sideGroup("catalog", "Catalog", S.sites.length,
-      navItem("sites", "Video sites", `${S.sites.length} sites`, "var(--muted)", pg === "sites"), pg === "sites")}
+      navItem("sites", "Video sites", `${S.sites.length} sites`, pg === "sites", appIcon("video-sites")), pg === "sites")}
     ${sideGroup("dashboards", "Dashboards", toPost ? `${toPost} to post` : "",
-      PLATFORMS().map((p) => navItem("dash-" + p, PLAT[p].name, dashMeta(p), PLAT[p].color, pg === "dash-" + p, platformIcon(p, 26))).join(""), pg.startsWith("dash-"))}
+      PLATFORMS().map((p) => navItem("dash-" + p, PLAT[p].name, dashMeta(p), pg === "dash-" + p, platformIcon(p, 26))).join(""), pg.startsWith("dash-"))}
     ${sideGroup("instructions", "Instructions", "",
-      navItem("help", "How to use", "step-by-step guide for you", "var(--ok)", pg === "help")
-        + navItem("help-agents", "For AI agents", "rules and API for Claude Code & co.", "var(--warn)", pg === "help-agents"), pg.startsWith("help"))}`;
+      navItem("help", "How to use", "step-by-step guide for you", pg === "help", appIcon("how-to-use"))
+        + navItem("help-agents", "For AI agents", "rules and API for Claude Code & co.", pg === "help-agents", appIcon("ai-agents")), pg.startsWith("help"))}`;
   $$("[data-nav]").forEach((el) => el.onclick = () => go(el.dataset.nav));
   $("#new-project").onclick = () => editProject(null);
   $$(".side-group").forEach((d) => d.addEventListener("toggle", () => {

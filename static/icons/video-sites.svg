@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- "Video sites" (catalog): a browser window with a play button. Built into the website, not user data. -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3fb6a8"/><stop offset="1" stop-color="#2d7fd3"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="32" fill="url(#g)"/>
+  <rect x="13" y="17" width="38" height="30" rx="4" fill="#fff"/>
+  <rect x="13" y="17" width="38" height="7" rx="3.5" fill="#d7eefb"/>
+  <circle cx="18" cy="20.5" r="1.4" fill="#2d7fd3"/><circle cx="22.5" cy="20.5" r="1.4" fill="#2d7fd3"/><circle cx="27" cy="20.5" r="1.4" fill="#2d7fd3"/>
+  <path d="M28.5 29.5v12l10-6z" fill="#2d9ac0"/>
+</svg>

@@ -41,7 +41,9 @@ Run it in the background, and check it's up with `curl -s http://127.0.0.1:8765/
 For tests, point it at a throwaway data folder and port so you never touch the owner's data:
 `PIXEL_STUDIOS_DATA=/tmp/rs-test PIXEL_STUDIOS_PORT=8799 ./run.sh`.
 
-**Changing the code:** run `python3 tests/api_test.py` before every commit. It starts the studio on a throwaway folder with stand-in Instagram and Google servers and checks every feature through the API (about a minute). Never push the repository anywhere.
+**Changing the code:** run `python3 tests/api_test.py` before every commit.
+
+**Rule for the left menu:** every entry in it has a logo. `navItem(id, label, meta, active, logo)` takes the logo as its last argument and logs an error without one. Use `appIcon("<name>")` for the app's own pages (a new SVG in `static/icons/`, part of the website, never in `user-data/`), `avatar(project)` for projects (the only pictures the owner sets), and `platformIcon(platform)` for dashboards. It starts the studio on a throwaway folder with stand-in Instagram and Google servers and checks every feature through the API (about a minute). Never push the repository anywhere.
 
 ## API
 
