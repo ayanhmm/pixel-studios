@@ -131,3 +131,18 @@ mark { background: #6b5a1c; color: inherit; border-radius: 2px; }
 .ei-pic img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; }
 dialog.wide { width: min(1000px, 94vw); }
 img.viewer { display: block; max-width: 100%; max-height: 72vh; margin: 10px auto 0; border-radius: 8px; }
+
+/* Rich text (fonts) for Idea Board notes */
+.rich { margin-top: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.rich-bar { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; border-bottom: 1px solid var(--line); }
+.rich-bar select { width: auto; padding: 3px 6px; font-size: 12px; }
+.rich-bar button, .rich-color { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: 2px 8px; font-size: 12px; font-weight: 500; min-width: 28px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; margin: 0; }
+.rich-color { position: relative; font-weight: 700; }
+.rich-color.hl { background: #6b5a1c; }
+.rich-color input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; padding: 0; }
+.rich-text { min-height: 80px; max-height: 360px; overflow: auto; padding: 8px 10px; outline: none; margin-top: 0; white-space: normal; }
+.rich-text:empty::before { content: attr(data-placeholder); color: var(--muted); }
+.idea-text.formatted { white-space: normal; }
+.idea-text ul, .idea-text ol { margin: 4px 0; padding-left: 20px; }
+.idea-text p, .idea-text div { margin: 0; }
+.idea-text a { color: var(--accent); }

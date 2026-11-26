@@ -401,6 +401,16 @@ def t_ideas(ctx):
     assert st == 400
     a = ok("/api/ideas", {"title": "Octopus facts", "text": "They have three hearts.\nhttps://example.com/octopus", "color": "#d6609a"})
     assert a["id"].startswith("i-") and a["pinned"] is False and a["images"] == [] and (ctx["data"] / "ideas" / f"{a['id']}.json").exists()
+    # formatted notes: the plain copy is worked out when only html is sent; plain text replaces formatting
+    h = ok("/api/ideas", {"title": "Fonts", "html": '<div><span style="font-family: Georgia">Big</span> <b>idea</b></div><ul><li>one</li><li>two &amp; three</li></ul>'})
+    assert h["html"].startswith("<div>") and h["text"] == "Big idea\n• one\n• two & three", repr(h["text"])
+    h2 = ok(f"/api/ideas/{h['id']}", {"html": "<script>evil()</script><style>p{}</style>safe <b>text</b>"})
+    assert h2["text"] == "safe text", repr(h2["text"])
+    h = ok(f"/api/ideas/{h['id']}", {"text": "just words"})
+    assert "html" not in h and h["text"] == "just words"
+    ok(f"/api/ideas/{h['id']}", method="DELETE")
+    st, _ = call("POST", "/api/ideas", {"title": "x", "html": "a" * 300_001})
+    assert st == 400
     st, _ = call("POST", "/api/ideas", {"title": "x", "color": "pink"})
     assert st == 400
     st, _ = call("POST", "/api/ideas", {"title": "x", "project_id": "nope"})

@@ -389,9 +389,125 @@ function wireDashRow(pl, r, row) {
   });
 }
 
+// ------------------------------------------------------------ Rich text (fonts) for Idea Board notes
+// Notes are kept as a small, filtered piece of HTML (html) plus a plain copy (text) for search, scripts and agents.
+const FONTS = {
+  "": ["Default", ""],
+  sans: ["Sans-serif", '-apple-system, "Helvetica Neue", Arial, sans-serif'],
+  serif: ["Serif", 'Georgia, "Times New Roman", serif'],
+  typewriter: ["Typewriter", '"American Typewriter", "Courier New", monospace'],
+  mono: ["Monospace", 'Menlo, Monaco, "Courier New", monospace'],
+  handwriting: ["Handwriting", '"Bradley Hand", "Segoe Print", "Comic Sans MS", cursive'],
+  marker: ["Marker", '"Marker Felt", "Chalkboard SE", fantasy'],
+  display: ["Display", 'Futura, "Avenir Next Condensed", "Trebuchet MS", sans-serif'],
+  rounded: ["Rounded", 'ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", sans-serif'],
+  elegant: ["Elegant", 'Didot, "Bodoni 72", "Palatino", serif'],
+};
+const SIZES = [["", "Size"], ["2", "Small"], ["3", "Normal"], ["5", "Large"], ["6", "Huge"], ["7", "Giant"]];   // an array: keeps this order
+const ALLOWED_TAGS = new Set(["B", "STRONG", "I", "EM", "U", "S", "STRIKE", "SPAN", "BR", "DIV", "P", "UL", "OL", "LI", "A", "H1", "H2", "H3", "BLOCKQUOTE"]);
+const ALLOWED_STYLE = ["font-family", "font-size", "color", "background-color", "font-weight", "font-style", "text-decoration", "text-decoration-line", "text-align"];
+
+/** Keep only harmless tags and styles; anything else (scripts, event handlers, other links) is dropped. */
+function cleanHtml(html) {
+  const tpl = document.createElement("template");
+  tpl.innerHTML = html || "";
+  const walk = (node) => {
+    [...node.childNodes].forEach((n) => {
+      if (n.nodeType === Node.TEXT_NODE) return;
+      if (n.nodeType !== Node.ELEMENT_NODE) { n.remove(); return; }
+      let el = n;
+      if (el.tagName === "FONT") {   // old-style <font face color size> → <span style>
+        const span = document.createElement("span");
+        if (el.getAttribute("face")) span.style.fontFamily = el.getAttribute("face");
+        if (el.getAttribute("color")) span.style.color = el.getAttribute("color");
+        const sz = { 1: "x-small", 2: "small", 3: "medium", 4: "large", 5: "x-large", 6: "xx-large", 7: "xxx-large" }[el.getAttribute("size")];
+        if (sz) span.style.fontSize = sz;
+        span.append(...el.childNodes);
+        el.replaceWith(span);
+        el = span;
+      }
+      if (!ALLOWED_TAGS.has(el.tagName)) {
+        if (["SCRIPT", "STYLE", "IFRAME", "OBJECT", "EMBED", "IMG", "VIDEO", "AUDIO", "SVG", "MATH", "TEMPLATE"].includes(el.tagName)) { el.remove(); return; }
+        const kids = [...el.childNodes];
+        el.replaceWith(...kids);
+        kids.forEach((k) => k.parentNode && walk(k.parentNode));
+        return;
+      }
+      const style = ALLOWED_STYLE.map((p) => [p, el.style.getPropertyValue(p)]).filter(([, v]) => v && !/url\(|expression/i.test(v));
+      const href = el.tagName === "A" ? el.getAttribute("href") : null;
+      [...el.attributes].forEach((a) => el.removeAttribute(a.name));
+      style.forEach(([p, v]) => el.style.setProperty(p, v));
+      if (href && /^https?:\/\//i.test(href)) { el.setAttribute("href", href); el.setAttribute("target", "_blank"); el.setAttribute("rel", "noopener"); }
+      walk(el);
+    });
+  };
+  walk(tpl.content);
+  return tpl.innerHTML;
+}
+
+function richEditor(id, html, placeholder) {
+  return `<div class="rich" data-rich="${id}">
+    <div class="rich-bar">
+      <select data-cmd="font" title="Font (with nothing selected: the whole note)">${Object.entries(FONTS).map(([k, [l, stack]]) => `<option value="${k}" style="font-family:${esc(stack)}">${l}</option>`).join("")}</select>
+      <select data-cmd="size" title="Size (with nothing selected: the whole note)">${SIZES.map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>
+      <button type="button" data-cmd="bold" title="Bold (⌘B)"><b>B</b></button>
+      <button type="button" data-cmd="italic" title="Italic (⌘I)"><i>I</i></button>
+      <button type="button" data-cmd="underline" title="Underline (⌘U)"><u>U</u></button>
+      <button type="button" data-cmd="strikeThrough" title="Strike through"><s>S</s></button>
+      <label class="rich-color" title="Text colour">A<input type="color" data-cmd="foreColor" value="#ff6b6b"></label>
+      <label class="rich-color hl" title="Highlight">ab<input type="color" data-cmd="hiliteColor" value="#6b5a1c"></label>
+      <button type="button" data-cmd="insertUnorderedList" title="Bulleted list">•</button>
+      <button type="button" data-cmd="insertOrderedList" title="Numbered list">1.</button>
+      <button type="button" data-cmd="link" title="Link the selected words">🔗</button>
+      <button type="button" data-cmd="removeFormat" title="Clear formatting from the selection">Tx</button>
+    </div>
+    <div class="rich-text idea-text" contenteditable="true" id="${id}" data-placeholder="${esc(placeholder)}">${cleanHtml(html)}</div>
+  </div>`;
+}
+
+/** Wire a rich editor's toolbar. onChange(html, text) runs after every change. */
+function wireRich(id, onChange) {
+  const ed = document.getElementById(id), box = ed.closest(".rich");
+  const changed = () => onChange?.(cleanHtml(ed.innerHTML), ed.innerText.trim());
+  const run = (cmd, value) => {
+    ed.focus();
+    document.execCommand("styleWithCSS", false, true);
+    const sel = getSelection();
+    const whole = ["fontName", "fontSize"].includes(cmd) && (!sel.rangeCount || sel.isCollapsed || !ed.contains(sel.anchorNode));
+    if (whole) { const r = document.createRange(); r.selectNodeContents(ed); sel.removeAllRanges(); sel.addRange(r); }
+    document.execCommand(cmd, false, value);
+    if (whole) sel.collapseToEnd();
+    changed();
+  };
+  $$("[data-cmd]", box).forEach((c) => {
+    c.addEventListener("mousedown", (e) => { if (c.tagName === "BUTTON") e.preventDefault(); });   // keep the selection
+    const cmd = c.dataset.cmd;
+    if (cmd === "font") c.onchange = () => { run("fontName", FONTS[c.value]?.[1] || "inherit"); c.value = ""; };
+    else if (cmd === "size") c.onchange = () => { if (c.value) run("fontSize", c.value); c.value = ""; };
+    else if (cmd === "foreColor" || cmd === "hiliteColor") c.oninput = () => run(cmd, c.value);
+    else if (cmd === "link") c.onclick = () => {
+      if (getSelection().isCollapsed) return toast("Select the words to link first.");
+      const url = prompt("Link to (https://…)");
+      if (url && /^https?:\/\//i.test(url.trim())) run("createLink", url.trim());
+      else if (url) toast("Links must start with https://");
+    };
+    else c.onclick = () => run(cmd);
+  });
+  ed.addEventListener("input", changed);
+  ed.addEventListener("paste", (e) => {
+    if (e.clipboardData?.files?.length) return;   // pictures: handled by the Idea Board
+    e.preventDefault();                           // paste words without the source's formatting
+    document.execCommand("insertText", false, e.clipboardData.getData("text/plain"));
+  });
+  return ed;
+}
+
+const noteHtml = (i) => i.html ? cleanHtml(i.html) : linkify(i.text || "");
+const plainToHtml = (t) => linkify(t || "").replace(/\n/g, "<br>");
+
 // ------------------------------------------------------------ Idea Board
 const IDEA_COLORS = ["", "#d6609a", "#e5604f", "#e0a33a", "#4fbf7a", "#6aa8ff", "#9b7ae0"];
-const ideaDraft = { title: "", text: "", color: "", project: "", files: [] };   // the "new idea" box survives re-renders
+const ideaDraft = { title: "", text: "", html: "", color: "", project: "", files: [] };   // the "new idea" box survives re-renders
 const IDEA_FILTERS = {
   all: ["All", () => true], pinned: ["Pinned", (i) => i.pinned], pictures: ["With pictures", (i) => (i.images || []).length > 0],
   videos: ["Made into videos", (i) => (i.videos || []).length > 0], open: ["Not used yet", (i) => !(i.videos || []).length],
@@ -438,7 +554,7 @@ function renderIdeas() {
       <div class="muted">Keep anything for later: a title, notes, links and pictures. Pin the important ones, and turn one into a video when you're ready.</div>
       <div class="new-idea" id="new-idea">
         <input id="ni-title" placeholder="Title (optional)" value="${esc(ideaDraft.title)}">
-        <textarea id="ni-text" rows="3" placeholder="Write the idea… (you can paste or drop pictures here too)">${esc(ideaDraft.text)}</textarea>
+        ${richEditor("ni-text", ideaDraft.html || plainToHtml(ideaDraft.text), "Write the idea… (you can paste or drop pictures here too)")}
         <div class="row" id="ni-pics">${ideaDraft.files.map((f, i) => `<span class="draft-pic"><img src="${f.url}" alt=""><button type="button" class="ghost small" data-unpick="${i}" title="Remove">✕</button></span>`).join("")}</div>
         <div class="row" style="margin-top:8px">
           ${colorPicker("ni-color", ideaDraft.color)}
@@ -464,7 +580,7 @@ function renderIdeas() {
   // ---- the "new idea" box
   const box = $("#new-idea");
   $("#ni-title").oninput = (e) => ideaDraft.title = e.target.value;
-  $("#ni-text").oninput = (e) => ideaDraft.text = e.target.value;
+  wireRich("ni-text", (html, text) => { ideaDraft.html = html; ideaDraft.text = text; });
   $$('input[name="ni-color"]').forEach((r) => r.onchange = () => ideaDraft.color = r.value);
   $("#ni-project").onchange = (e) => ideaDraft.project = e.target.value;
   const addFiles = (files) => {
@@ -483,10 +599,10 @@ function renderIdeas() {
     const files = ideaDraft.files.map((x) => x.file);
     if (!ideaDraft.title.trim() && !ideaDraft.text.trim() && !files.length) return toast("Write something or add a picture first.");
     e.target.disabled = true;
-    const idea = await call("POST", "ideas", { title: ideaDraft.title, text: ideaDraft.text, color: ideaDraft.color,
+    const idea = await call("POST", "ideas", { title: ideaDraft.title, text: ideaDraft.text, html: ideaDraft.html, color: ideaDraft.color,
       project_id: ideaDraft.project, expect_pictures: files.length > 0 }).catch(() => null);
     if (!idea) { e.target.disabled = false; return; }
-    Object.assign(ideaDraft, { title: "", text: "", color: "", project: "", files: [] });
+    Object.assign(ideaDraft, { title: "", text: "", html: "", color: "", project: "", files: [] });
     if (files.length) await uploadIdeaPictures(idea.id, files);
     toast("Idea saved");
     renderIdeas();
@@ -518,7 +634,7 @@ function ideaCard(i) {
     </div>
     ${pics.length ? `<div class="idea-pics n${Math.min(pics.length, 4)}">${pics.slice(0, 4).map((x, n) => `<img src="${imgUrl(x.file)}" alt="${esc(x.caption)}" title="${esc(x.caption)}" data-view="${n}" loading="lazy">`).join("")}
       ${pics.length > 4 ? `<span class="more" data-view="4">+${pics.length - 4}</span>` : ""}</div>` : ""}
-    ${i.text ? `<div class="idea-text">${linkify(i.text)}</div>` : ""}
+    ${i.text || i.html ? `<div class="idea-text ${i.html ? "formatted" : ""}">${noteHtml(i)}</div>` : ""}
     <div class="muted" style="font-size:11px;margin-top:8px">${p ? `${avatar(p, 14)} ${esc(p.name)} · ` : ""}${esc(fmtDate(i.updated || i.created))}
       ${vids.length ? ` · videos: ${vids.map((r) => `<a href="#/${esc(r.project_id)}/${esc(r.id)}">${esc(r.title)}</a>`).join(", ")}` : ""}</div>
     <div class="row" style="margin-top:8px">
@@ -534,7 +650,7 @@ function editIdea(idea) {
   const render = (i) => `
     <h2>Edit idea</h2>
     <label>Title</label><input name="title" value="${esc(i.title)}">
-    <label>Notes</label><textarea name="text" rows="7">${esc(i.text)}</textarea>
+    <label>Notes</label>${richEditor("ei-text", i.html || plainToHtml(i.text), "Notes…")}
     <div class="row" style="margin-top:10px">${colorPicker("color", i.color)}
       <span class="grow"></span><label class="check" style="margin:0"><input type="checkbox" name="pinned" ${i.pinned ? "checked" : ""}> Pinned</label></div>
     <label>For project</label>${projectSelect("ei-project", i.project_id, "Any project")}
@@ -545,7 +661,9 @@ function editIdea(idea) {
     <label class="small" style="cursor:pointer;color:var(--accent)">＋ Add pictures…<input type="file" id="ei-file" accept="image/*,.heic,.heif" multiple hidden></label>
     <div class="row" style="margin-top:16px;justify-content:flex-end">
       <button value="cancel" class="ghost" formnovalidate>Close</button><button value="save">Save</button></div>`;
+  const note = { html: idea.html || "", text: idea.text || "" };
   const wire = () => {
+    wireRich("ei-text", (html, text) => { note.html = html; note.text = text; });
     $$("[data-cap]").forEach((c) => c.onchange = () => call("POST", `ideas/${idea.id}/images/${c.dataset.cap}`, { caption: c.value }));
     $$("[data-rm]").forEach((b) => b.onclick = async () => {
       if (!confirm("Remove this picture?")) return;
@@ -559,12 +677,12 @@ function editIdea(idea) {
   };
   const refill = () => {   // keep what was typed, show the new pictures
     const fd = new FormData($("#modal-body"));
-    const kept = { ...idea, title: fd.get("title"), text: fd.get("text"), color: fd.get("color") ?? idea.color, pinned: fd.get("pinned") === "on", project_id: $("#ei-project").value };
+    const kept = { ...idea, title: fd.get("title"), text: note.text, html: note.html || plainToHtml(note.text), color: fd.get("color") ?? idea.color, pinned: fd.get("pinned") === "on", project_id: $("#ei-project").value };
     $("#modal-body").innerHTML = render(kept);
     wire();
   };
   modal(render(idea), async (fd) => {
-    const saved = await call("POST", `ideas/${idea.id}`, { title: fd.get("title"), text: fd.get("text"), color: fd.get("color") || "",
+    const saved = await call("POST", `ideas/${idea.id}`, { title: fd.get("title"), text: note.text, html: note.html, color: fd.get("color") || "",
       pinned: fd.get("pinned") === "on", project_id: $("#ei-project").value }).catch(() => null);
     if (!saved) return false;
     toast("Idea saved");

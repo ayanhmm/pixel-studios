@@ -76,7 +76,7 @@ Base URL: `http://127.0.0.1:8765/api`. Request bodies are JSON (`Content-Type: a
 | `POST /reels/<rid>/publish/<platform>/forget` | | Forget a post the owner deleted on the platform, so it can be posted again (ask first) |
 | `POST /publish/<platform>/stats` | | Fetch stats for everything posted there. Returns `{updated}`. |
 | `POST /reels/<rid>/reveal` | `{what: "final" \| "downloads" \| "reel"}` | Open it in Finder (for the human) |
-| `POST /ideas` | `{title?, text?, color?: "#rrggbb", pinned?, project_id?, expect_pictures?}` | Add an idea to the Idea Board (needs a title, text, or `expect_pictures: true` before uploading pictures) |
+| `POST /ideas` | `{title?, text?, html?, color?: "#rrggbb", pinned?, project_id?, expect_pictures?}` | Add an idea to the Idea Board (needs a title, text, or `expect_pictures: true` before uploading pictures) |
 | `POST /ideas/<iid>` | same fields | Edit |
 | `DELETE /ideas/<iid>` | | Delete it and its pictures (videos made from it stay) |
 | `POST /ideas/<iid>/images` | raw image bytes, header `X-Filename` | Add a picture (at most 20; shrunk to 1600 px) |
@@ -87,7 +87,7 @@ Base URL: `http://127.0.0.1:8765/api`. Request bodies are JSON (`Content-Type: a
 
 Connecting (`/instagram/connect`, `/youtube/client`, `/youtube/connect`) and disconnecting are for the owner, in the dashboards.
 
-**Idea fields (`/state` → `ideas`, pinned first, then most recently changed):** `id`, `title`, `text`, `color`, `pinned`, `project_id`, `images` (`[{id, file, caption}]`, `file` served at `/user-data/<file>`), `videos` (reel ids made from it), `created`, `updated`.
+**Idea fields (`/state` → `ideas`, pinned first, then most recently changed):** `id`, `title`, `text` (plain; always present, used for search and scripts), `html` (formatted notes with fonts, sizes, colours; optional, filtered to a safe set of tags and styles when shown; send only `text` to replace it with plain text), `color`, `pinned`, `project_id`, `images` (`[{id, file, caption}]`, `file` served at `/user-data/<file>`), `videos` (reel ids made from it), `created`, `updated`.
 
 **Video (reel) fields in `/state`:** `id`, `project_id`, `title`, `script`, `stage`, `format` (the project's shape), `phase` (`script`, `in progress`, `ready` = built and current), `clips`, `downloads_folder`, `final_file`, `final_format`, `final_duration`, `final_stale`, and `publish`:
 

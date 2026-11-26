@@ -17,6 +17,21 @@ final class Ideas {
     static final int MAX_PICTURES = 20;
     static final int PICTURE_SIDE = 1600;
 
+    static final int MAX_HTML = 300_000;
+
+    /** Plain text from formatted notes: line breaks kept, tags dropped, common entities decoded. */
+    static String htmlToText(String html) {
+        String t = html.replaceAll("(?is)<(script|style|template)\\b[^>]*>.*?</\\1\\s*>", "")   // never keep code as text
+                .replaceAll("(?i)<br\\s*/?>", "\n")
+                .replaceAll("(?i)<li[^>]*>", "• ")
+                .replaceAll("(?i)</(p|div|li|h[1-6]|ul|ol)>", "\n")
+                .replaceAll("<[^>]*>", "")
+                .replace("&nbsp;", " ").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&#39;", "'")
+                .replace("&amp;", "&")
+                .replaceAll("[ \\t]+\\n", "\n").replaceAll("\\n{3,}", "\n\n");
+        return t.strip();
+    }
+
     static Path path(String id) { return Config.UD.resolve("ideas").resolve(id + ".json"); }
 
     static void save(Map<String, Object> idea) { Store.writeJson(path(U.str(idea, "id")), idea); }
@@ -46,7 +61,14 @@ final class Ideas {
             idea.put("project_id", pid);
         }
         if (body.containsKey("title")) idea.put("title", U.str(body, "title").strip());
+        if (body.containsKey("html")) {   // formatted notes (fonts, sizes, colours…); the page filters it when shown
+            String html = U.str(body, "html");
+            if (html.length() > MAX_HTML) return Api.Resp.err(400, "Those notes are too long.");
+            idea.put("html", html);
+            if (!body.containsKey("text")) idea.put("text", htmlToText(html));
+        }
         if (body.containsKey("text")) idea.put("text", U.str(body, "text"));
+        if (body.containsKey("text") && !body.containsKey("html")) idea.remove("html");   // plain text replaces formatted notes
         if (body.containsKey("pinned")) idea.put("pinned", U.truthy(body.get("pinned")));
         if (U.str(idea, "title").isEmpty() && U.str(idea, "text").isBlank() && U.list(idea.get("images")).isEmpty() && !body.containsKey("_allow_empty"))
             return Api.Resp.err(400, "Give the idea a title, some text or a picture.");
