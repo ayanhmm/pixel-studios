@@ -5,11 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Reel Studio</title>
   <link rel="stylesheet" href="/style.css">
+  <script>
+    // Apply the saved theme before the page is drawn, so it never flashes the wrong one.
+    try {
+      const t = JSON.parse(localStorage.getItem("reelstudio-prefs") || "{}").theme;
+      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    } catch (e) { /* no saved choice */ }
+  </script>
 </head>
 <body>
   <header class="top">
     <h1>Reel Studio</h1>
     <span class="sub">Free AI video sites → one place → Instagram &amp; YouTube</span>
+    <span class="theme-toggle" id="theme-toggle" role="group" aria-label="Theme">
+      <button type="button" data-theme-set="auto" title="Follow your Mac's appearance">◐ Auto</button>
+      <button type="button" data-theme-set="light" title="Light">☀ Light</button>
+      <button type="button" data-theme-set="dark" title="Dark">☾ Dark</button>
+    </span>
     <button id="btn-settings" class="ghost">Settings</button>
   </header>
   <div class="layout">

@@ -45,6 +45,8 @@ Open the studio in **the browser where you're signed in to the video sites**, so
 
 Click a group's header (**Projects**, **Catalog**, **Dashboards**, **Instructions**) to fold it away or open it again. The studio remembers which ones you closed. A closed header still shows its count, and a small blue dot when the page you're on is inside it.
 
+**Theme** (top right): **◐ Auto** follows your Mac's light or dark appearance (the default), **☀ Light** and **☾ Dark** fix it. Your choice is remembered in the browser.
+
 **Settings** (top right) has only general things: your data folder, the downloads inbox, extra folders to watch.
 
 ---

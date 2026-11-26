@@ -455,7 +455,7 @@ function richEditor(id, html, placeholder) {
       <button type="button" data-cmd="underline" title="Underline (⌘U)"><u>U</u></button>
       <button type="button" data-cmd="strikeThrough" title="Strike through"><s>S</s></button>
       <label class="rich-color" title="Text colour">A<input type="color" data-cmd="foreColor" value="#ff6b6b"></label>
-      <label class="rich-color hl" title="Highlight">ab<input type="color" data-cmd="hiliteColor" value="#6b5a1c"></label>
+      <label class="rich-color hl" title="Highlight">ab<input type="color" data-cmd="hiliteColor" value="${getComputedStyle(document.documentElement).getPropertyValue("--mark").trim() || "#ffe58a"}"></label>
       <button type="button" data-cmd="insertUnorderedList" title="Bulleted list">•</button>
       <button type="button" data-cmd="insertOrderedList" title="Numbered list">1.</button>
       <button type="button" data-cmd="link" title="Link the selected words">🔗</button>
@@ -1239,5 +1239,15 @@ function openSettings() {
   $("#copy-inbox").onclick = () => navigator.clipboard.writeText(c.inbox).then(() => toast("Path copied"), () => toast("Couldn't copy"));
 }
 $("#btn-settings").onclick = openSettings;
+
+// ------------------------------------------------------------ theme: auto (follow the Mac), light or dark
+function applyTheme(mode) {
+  const root = document.documentElement;
+  if (mode === "light" || mode === "dark") root.dataset.theme = mode;
+  else root.removeAttribute("data-theme");
+  $$("[data-theme-set]").forEach((b) => b.classList.toggle("on", b.dataset.themeSet === (mode || "auto")));
+}
+$$("[data-theme-set]").forEach((b) => b.onclick = () => { prefs.theme = b.dataset.themeSet; savePrefs(); applyTheme(prefs.theme); });
+applyTheme(prefs.theme);
 
 refresh(true);
