@@ -1,0 +1,139 @@
+package reelstudio;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/** The Idea Board: notes with text and pictures for future videos. One file per idea in user-data/ideas/,
+ *  pictures in user-data/images/ideas/. Routes under /api/ideas; called under Store.LOCK. */
+final class Ideas {
+    private Ideas() {}
+
+    static final int MAX_PICTURES = 20;
+    static final int PICTURE_SIDE = 1600;
+
+    static Path path(String id) { return Config.UD.resolve("ideas").resolve(id + ".json"); }
+
+    static void save(Map<String, Object> idea) { Store.writeJson(path(U.str(idea, "id")), idea); }
+
+    /** Pinned first, then the most recently changed. */
+    static List<Object> list() {
+        List<Map<String, Object>> all = new ArrayList<>(Store.IDEAS.values());
+        all.sort(Comparator.comparing((Map<String, Object> i) -> !U.truthy(i, "pinned"))
+                .thenComparing(Comparator.comparing((Map<String, Object> i) -> U.str(i, "updated")).reversed()));
+        return new ArrayList<>(all);
+    }
+
+    private static String checkColor(Object c) {
+        String s = c == null ? "" : c.toString().strip();
+        return s.isEmpty() || s.matches("#[0-9a-fA-F]{6}") ? s : null;
+    }
+
+    private static Api.Resp apply(Map<String, Object> idea, Map<String, Object> body) {
+        if (body.containsKey("color")) {
+            String c = checkColor(body.get("color"));
+            if (c == null) return Api.Resp.err(400, "color must look like #a1b2c3 (or be empty)");
+            idea.put("color", c);
+        }
+        if (body.containsKey("project_id")) {
+            String pid = U.str(body, "project_id");
+            if (!pid.isEmpty() && !Store.PROJECTS.containsKey(pid)) return Api.Resp.err(400, "Unknown project_id");
+            idea.put("project_id", pid);
+        }
+        if (body.containsKey("title")) idea.put("title", U.str(body, "title").strip());
+        if (body.containsKey("text")) idea.put("text", U.str(body, "text"));
+        if (body.containsKey("pinned")) idea.put("pinned", U.truthy(body.get("pinned")));
+        if (U.str(idea, "title").isEmpty() && U.str(idea, "text").isBlank() && U.list(idea.get("images")).isEmpty() && !body.containsKey("_allow_empty"))
+            return Api.Resp.err(400, "Give the idea a title, some text or a picture.");
+        return null;
+    }
+
+    static Api.Resp route(Api.Req q) throws IOException {
+        List<String> p = q.parts();
+        Map<String, Object> body = q.body();
+        if (p.isEmpty() || !p.get(0).equals("ideas")) return null;
+        if (q.is("POST", "ideas")) {
+            Map<String, Object> idea = U.obj("id", U.newId("i"), "title", "", "text", "", "color", "", "pinned", false, "project_id", "",
+                    "images", new ArrayList<>(), "created", U.stamp(), "updated", U.stamp());
+            Map<String, Object> b = new LinkedHashMap<>(body);
+            if (U.truthy(body, "expect_pictures")) b.put("_allow_empty", true);   // pictures follow in the next requests
+            Api.Resp err = apply(idea, b);
+            if (err != null) return err;
+            Store.IDEAS.put(U.str(idea, "id"), idea);
+            save(idea);
+            return Api.Resp.ok(idea);
+        }
+        if (p.size() < 2) return null;
+        Map<String, Object> idea = Store.IDEAS.get(p.get(1));
+        if (idea == null) return Api.Resp.err(404, "Idea not found");
+        List<String> sub = p.subList(2, p.size());
+        String m = q.method();
+        if (sub.isEmpty() && m.equals("POST")) {
+            Map<String, Object> b = new LinkedHashMap<>(body);
+            b.put("_allow_empty", true);   // an edit may clear the text while pictures remain; checked below
+            Api.Resp err = apply(idea, b);
+            if (err != null) return err;
+            idea.put("updated", U.stamp());
+            save(idea);
+            return Api.Resp.ok(idea);
+        }
+        if (sub.isEmpty() && m.equals("DELETE")) {
+            for (Map<String, Object> img : U.maps(idea.get("images"))) Images.delete(U.str(img, "file"));
+            Store.IDEAS.remove(U.str(idea, "id"));
+            Files.deleteIfExists(path(U.str(idea, "id")));
+            return Api.Resp.ok(U.obj("ok", true));
+        }
+        if (sub.equals(List.of("images")) && m.equals("POST")) {
+            if (q.upload() == null) return Api.Resp.err(400, "Send the picture's bytes.");
+            List<Object> images = U.list(idea.get("images"));
+            if (images.size() >= MAX_PICTURES) return Api.Resp.err(400, "An idea can hold up to " + MAX_PICTURES + " pictures.");
+            String saved;
+            try {
+                saved = Images.save(q.upload(), q.filename(), "ideas", U.str(idea, "id"), PICTURE_SIDE);
+            } catch (IllegalArgumentException e) {
+                return Api.Resp.err(400, e.getMessage());
+            }
+            images.add(U.obj("id", U.newId("p"), "file", saved, "caption", ""));
+            idea.put("images", images);
+            idea.put("updated", U.stamp());
+            save(idea);
+            return Api.Resp.ok(idea);
+        }
+        if (sub.size() == 2 && sub.get(0).equals("images")) {
+            Map<String, Object> img = null;
+            for (Map<String, Object> x : U.maps(idea.get("images"))) if (U.str(x, "id").equals(sub.get(1))) img = x;
+            if (img == null) return Api.Resp.err(404, "Picture not found");
+            if (m.equals("POST")) {
+                if (body.containsKey("caption")) img.put("caption", U.str(body, "caption"));
+            } else if (m.equals("DELETE")) {
+                Images.delete(U.str(img, "file"));
+                U.list(idea.get("images")).remove(img);
+            } else return null;
+            idea.put("updated", U.stamp());
+            save(idea);
+            return Api.Resp.ok(idea);
+        }
+        if (sub.equals(List.of("to-video")) && m.equals("POST")) {   // a script-only video in a project, from this idea
+            String pid = U.truthy(body, "project_id") ? U.str(body, "project_id") : U.str(idea, "project_id");
+            if (!Store.PROJECTS.containsKey(pid)) return Api.Resp.err(400, "Pick a project for the video.");
+            Map<String, Object> rb = U.obj("project_id", pid,
+                    "title", U.str(idea, "title").isEmpty() ? "Idea from " + U.str(idea, "created").substring(0, 10) : U.str(idea, "title"),
+                    "script", U.str(idea, "text"), "stage", "script", "prompts", U.list(body.get("prompts")));
+            Api.Resp r = Api.handleLocked(new Api.Req("POST", List.of("reels"), rb, new byte[0], null, ""));
+            if (r == null || r.status() != 200) return r;
+            String rid = U.str(U.map(r.body()), "id");
+            List<Object> videos = U.list(idea.get("videos"));
+            videos.add(rid);
+            idea.put("videos", videos);
+            idea.put("updated", U.stamp());
+            save(idea);
+            return r;
+        }
+        return null;
+    }
+}

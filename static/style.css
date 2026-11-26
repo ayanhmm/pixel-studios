@@ -104,3 +104,30 @@ mark { background: #6b5a1c; color: inherit; border-radius: 2px; }
 .avatar { border-radius: 50%; object-fit: cover; flex: none; display: inline-block; vertical-align: middle; }
 .avatar.letter { display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
 .style-item .avatar { width: 26px; height: 26px; }
+
+/* Idea Board */
+.new-idea { margin-top: 12px; border: 1px dashed var(--line); border-radius: 10px; padding: 10px; }
+.new-idea.drop { border-color: var(--accent); background: rgba(106,168,255,.06); }
+.new-idea textarea { margin-top: 8px; }
+.draft-pic { position: relative; display: inline-block; margin-top: 8px; }
+.draft-pic img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; background: var(--bg); display: block; }
+.draft-pic button { position: absolute; top: -6px; right: -6px; padding: 0 5px; background: var(--panel2); }
+.swatches { display: inline-flex; gap: 4px; }
+.swatches input { display: none; }
+.swatch { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); cursor: pointer; font-size: 10px; color: var(--muted); }
+.swatches input:checked + .swatch { outline: 2px solid var(--text); outline-offset: 1px; }
+.idea-grid { columns: 3 260px; column-gap: 14px; }
+.idea-card { break-inside: avoid; display: inline-block; width: 100%; }
+.idea-card .pinned { color: var(--warn); }
+.idea-text { white-space: pre-wrap; word-break: break-word; margin-top: 8px; font-size: 13px; max-height: 260px; overflow: auto; }
+.idea-pics { display: grid; gap: 4px; margin-top: 8px; position: relative; }
+.idea-pics.n1 { grid-template-columns: 1fr; }
+.idea-pics.n2, .idea-pics.n3, .idea-pics.n4 { grid-template-columns: 1fr 1fr; }
+.idea-pics img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 6px; cursor: zoom-in; background: var(--bg); }
+.idea-pics.n1 img { aspect-ratio: auto; max-height: 260px; }
+.idea-pics .more { position: absolute; right: 6px; bottom: 6px; background: rgba(0,0,0,.65); padding: 2px 8px; border-radius: 99px; font-size: 12px; cursor: pointer; }
+.ei-pics { display: grid; gap: 8px; }
+.ei-pic { display: grid; grid-template-columns: 64px 1fr auto; gap: 8px; align-items: center; }
+.ei-pic img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; }
+dialog.wide { width: min(1000px, 94vw); }
+img.viewer { display: block; max-width: 100%; max-height: 72vh; margin: 10px auto 0; border-radius: 8px; }

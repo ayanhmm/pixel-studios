@@ -44,6 +44,8 @@ public final class Store {
     /** id -> reel; reel.clips = list of clips in order, reel.publish = {platform: record}, plus folder and script. */
     public static final Map<String, Map<String, Object>> REELS = new LinkedHashMap<>();
     public static final Map<String, Map<String, Object>> CUSTOM_SITES = new LinkedHashMap<>();
+    /** The Idea Board: id -> idea (user-data/ideas/<id>.json). */
+    public static final Map<String, Map<String, Object>> IDEAS = new LinkedHashMap<>();
 
     private static final DateTimeFormatter VERSION_NAME = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
     public static final Map<String, Object> DEFAULT_SETTINGS =
@@ -168,6 +170,11 @@ public final class Store {
         PROJECTS.clear();
         REELS.clear();
         CUSTOM_SITES.clear();
+        IDEAS.clear();
+        for (Path f : sortedJson(ud().resolve("ideas"))) {
+            Map<String, Object> i = readJson(f);
+            if (i != null && U.truthy(i, "id")) IDEAS.put(U.str(i, "id"), U.clean(i));
+        }
         for (Path f : sortedJson(ud().resolve("sites"))) {
             Map<String, Object> s = readJson(f);
             if (s != null && U.truthy(s, "id") && !Config.BUILTIN_SITES.containsKey(U.str(s, "id"))) {
@@ -262,7 +269,7 @@ public final class Store {
     public static void seedDefaults() throws IOException {
         Path styles = ud().resolve("styles"), projects = ud().resolve("projects");
         if (Files.isDirectory(styles) && !Files.exists(projects)) Files.move(styles, projects);   // "styles" were renamed "projects"
-        for (String d : List.of("projects", "sites", "reels", "downloads", "versions", "images")) Files.createDirectories(ud().resolve(d));
+        for (String d : List.of("projects", "sites", "reels", "downloads", "versions", "images", "ideas")) Files.createDirectories(ud().resolve(d));
         if (!Files.exists(settingsPath())) writeJson(settingsPath(), DEFAULT_SETTINGS);
         if (sortedJson(projects).isEmpty()) {
             for (Path f : sortedJson(Config.DEFAULTS.resolve("projects"))) {

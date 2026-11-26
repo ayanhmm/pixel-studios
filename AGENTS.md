@@ -8,6 +8,7 @@ Reel Studio is a local HTTP app (Java 21 standard library only, in `src/main/jav
 
 | Step | Automatic? | How |
 |---|---|---|
+| Keep ideas for later on the Idea Board, turn one into a script-only video | ✅ yes | `POST /api/ideas`, `POST /api/ideas/<id>/to-video` |
 | Plan topics, titles, scripts, clip ideas, captions, YouTube titles/descriptions/tags | ✅ yes | You write them, then call the API (`stage: "script"` to park a script without starting) |
 | Create projects and videos | ✅ yes | `POST /api/projects`, `POST /api/reels` |
 | **Generate the video on the video site** | ❌ **no, a human does this** | Sites only work in their own web page, behind the owner's login. Don't drive them with browser automation, call their private APIs, reuse the owner's session cookies, or bypass bot checks or CAPTCHAs: the owner chose not to, it breaks the sites' terms, and accounts get banned. |
@@ -75,10 +76,18 @@ Base URL: `http://127.0.0.1:8765/api`. Request bodies are JSON (`Content-Type: a
 | `POST /reels/<rid>/publish/<platform>/forget` | | Forget a post the owner deleted on the platform, so it can be posted again (ask first) |
 | `POST /publish/<platform>/stats` | | Fetch stats for everything posted there. Returns `{updated}`. |
 | `POST /reels/<rid>/reveal` | `{what: "final" \| "downloads" \| "reel"}` | Open it in Finder (for the human) |
+| `POST /ideas` | `{title?, text?, color?: "#rrggbb", pinned?, project_id?, expect_pictures?}` | Add an idea to the Idea Board (needs a title, text, or `expect_pictures: true` before uploading pictures) |
+| `POST /ideas/<iid>` | same fields | Edit |
+| `DELETE /ideas/<iid>` | | Delete it and its pictures (videos made from it stay) |
+| `POST /ideas/<iid>/images` | raw image bytes, header `X-Filename` | Add a picture (at most 20; shrunk to 1600 px) |
+| `POST /ideas/<iid>/images/<pid>` / `DELETE` | `{caption}` | Caption or remove a picture |
+| `POST /ideas/<iid>/to-video` | `{project_id?, prompts?:[...]}` | Make a **script-only** video from the idea (title = idea title, script = its text); the idea's `videos` lists it |
 | `POST /settings` | `{watch_folders?:[...], accept_unknown_source?, ffmpeg_threads?}` | General settings |
 | `POST /instagram/test`, `POST /youtube/test` | | Check the connection: `{username}` / `{channel_title}` |
 
 Connecting (`/instagram/connect`, `/youtube/client`, `/youtube/connect`) and disconnecting are for the owner, in the dashboards.
+
+**Idea fields (`/state` → `ideas`, pinned first, then most recently changed):** `id`, `title`, `text`, `color`, `pinned`, `project_id`, `images` (`[{id, file, caption}]`, `file` served at `/user-data/<file>`), `videos` (reel ids made from it), `created`, `updated`.
 
 **Video (reel) fields in `/state`:** `id`, `project_id`, `title`, `script`, `stage`, `format` (the project's shape), `phase` (`script`, `in progress`, `ready` = built and current), `clips`, `downloads_folder`, `final_file`, `final_format`, `final_duration`, `final_stale`, and `publish`:
 
@@ -126,6 +135,7 @@ curl -s -X POST $B/reels/<rid>/publish/instagram/upload
 settings.json; instagram.json, youtube.json (private: never read them)
 projects/<project-id>.json
 images/projects/<project>-<random>.jpg|png   (project pictures)
+ideas/<idea-id>.json   (the Idea Board)   images/ideas/<idea>-<random>.jpg|png
 sites/<site-id>.json   (the owner's own sites)
 reels/<title>--<id>/reel.json, script.md, clips/<clip-id>.json, cropped/<clip-id>.mp4, final.mp4,
                     publish/instagram.json, publish/youtube.json

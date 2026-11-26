@@ -80,7 +80,7 @@ public final class Api {
         reels.sort(Comparator.comparing((Map<String, Object> x) -> U.str(x, "created")).reversed());
         List<Object> reelsOut = new ArrayList<>();
         for (Map<String, Object> r : reels) reelsOut.add(Model.reelOut(r));
-        return U.obj("sites", sites, "projects", projects, "reels", reelsOut, "connections", connectionsOut(),
+        return U.obj("sites", sites, "projects", projects, "reels", reelsOut, "ideas", Ideas.list(), "connections", connectionsOut(),
                 "config", U.obj("watch_folders", s.get("watch_folders"), "ffmpeg_threads", s.get("ffmpeg_threads"),
                         "accept_unknown_source", s.getOrDefault("accept_unknown_source", true),
                         "inbox", Store.downloadsDir(null).toString(), "user_data", Config.UD.toString(), "app_dir", Config.APP.toString()));
@@ -95,6 +95,9 @@ public final class Api {
                         "connected", U.truthy(yt, "refresh_token"), "channel_title", U.str(yt, "channel_title"),
                         "channel_id", U.str(yt, "channel_id"), "checked", U.str(yt, "checked"), "redirect_uri", Config.redirectUri()));
     }
+
+    /** For code already holding Store.LOCK (the Idea Board making a video). */
+    static Resp handleLocked(Req q) throws IOException { return locked(q); }
 
     // ------------------------------------------------------------ routes that need no network
     private static Resp locked(Req q) throws IOException {
@@ -153,6 +156,7 @@ public final class Api {
         Resp r = sites(q);
         if (r == null) r = projects(q);
         if (r == null) r = reels(q);
+        if (r == null) r = Ideas.route(q);
         return r;
     }
 

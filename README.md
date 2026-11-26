@@ -36,6 +36,7 @@ Open the studio in **the browser where you're signed in to the video sites**, so
 
 | Section | What's there |
 |---|---|
+| **Idea Board** | Notes for later: a title, text, links and pictures. Pin, colour-tag, search, and turn an idea into a video. |
 | **All generations** | Every video from every project: where it is (script, in progress, built) and whether it's on Instagram and YouTube. Click a platform to jump to its dashboard. |
 | **Projects** | Your projects. Each has one video site, one shape and one look. Make new videos here. |
 | **Catalog → Video sites** | The 17 built-in sites plus your own. Add a site, mark it free or paid, or start a project from one. |
@@ -61,6 +62,8 @@ user-data/
   youtube.json                     YouTube connection: Google client, sign-in token (readable only by you, never versioned)
   projects/<project>.json          one file per project
   images/projects/                 project pictures (resized to 320 px, never versioned)
+  ideas/<idea>.json                one file per idea on the Idea Board
+  images/ideas/                    the Idea Board's pictures (at most 1600 px, never versioned)
   sites/<site>.json                one file per video site you added yourself
   reels/<title>--<id>/             one folder per video
       reel.json                    title, project, stage, clip order, build details
@@ -142,6 +145,20 @@ Three examples come built in: Cinematic Nature (Kling), Anime Shorts (Seedance) 
 It only looks while a clip is *waiting*, only at video files (`.mp4 .mov .webm .m4v`) that appeared after you clicked *Copy prompt & open*, and never inside subfolders. If a site's downloads stay *waiting*, its videos probably come from another domain: check "Where from" in Get Info and add that domain to the site.
 
 **Tip:** for voiceover, music or on-screen captions, open `final.mp4` in the free CapCut app first, then add the edited file back to a clip.
+
+---
+
+## Idea Board
+
+**Idea Board** (just under All generations) is a place for things you might make later.
+
+- **Write an idea** in the box at the top: an optional title, notes (links become clickable), a colour, and optionally the project it's for. **Add pictures** with the button, by **dropping** them on the box, or by **pasting** a screenshot (⌘V). Press **Save idea**. The box keeps what you typed if the page refreshes.
+- **Each idea is a card** showing its pictures (click one to see it large, with ← →), its notes, its project and date. **☆/★ pins** it to the top.
+- **Edit** changes the title, notes, colour, project and pin, adds pictures, gives them captions or removes them.
+- **Make a video** creates a **script-only** video in a project you pick: the idea's title becomes the video's title and its notes become the script. You can add clip ideas there too. Nothing is generated until you press **Start making clips** on the video. The card then links to the videos made from it.
+- **Find ideas** with the search box (titles, notes and captions), the filters (Pinned, With pictures, Made into videos, Not used yet), a project, and the sort (recently changed, newest, oldest, title).
+
+Pictures are shrunk to at most 1600 px (never enlarged) and kept in `user-data/images/ideas/`. HEIC from an iPhone works too. Deleting an idea deletes its pictures; videos made from it stay.
 
 ---
 

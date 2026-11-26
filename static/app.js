@@ -68,7 +68,7 @@ const totalViews = (r) => (r.publish.instagram.stats?.views || 0) + (r.publish.y
 const totalLikes = (r) => (r.publish.instagram.stats?.likes || 0) + (r.publish.youtube.stats?.likes || 0);
 
 // ------------------------------------------------------------ rendering
-const PAGES = ["all", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
+const PAGES = ["all", "ideas", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
 function render() {
   if (!PAGES.includes(view.page) && !projectOf(view.page) && S.projects[0]) view.page = S.projects[0].id;
   renderSidebar();
@@ -76,6 +76,7 @@ function render() {
   if (view.page === "help-agents") return renderDocs("agents");
   docsShown = "";
   if (view.page === "all") return renderAll();
+  if (view.page === "ideas") return renderIdeas();
   if (view.page === "sites") return renderSites();
   if (view.page === "dash-instagram") return renderDash("instagram");
   if (view.page === "dash-youtube") return renderDash("youtube");
@@ -120,6 +121,8 @@ function renderSidebar() {
   const pg = view.page;
   $("#sidebar").innerHTML = `
     ${navItem("all", "All generations", `${S.reels.length} videos · ${posted} posted`, "var(--accent)", pg === "all")}
+    ${navItem("ideas", "Idea Board", `${(S.ideas || []).length} ideas${(S.ideas || []).some((i) => i.pinned) ? ` · ${(S.ideas || []).filter((i) => i.pinned).length} pinned` : ""}`, "var(--warn)", pg === "ideas",
+      `<span class="avatar letter" style="width:26px;height:26px;background:#6b5a1c;font-size:14px">💡</span>`)}
     ${sideGroup("projects", "Projects", S.projects.length,
       S.projects.map((p) => navItem(p.id, p.name, `${siteName(p)} · ${reelsOf(p.id).length} videos`, p.color || "#888", p.id === pg, avatar(p))).join("")
         + `<button class="ghost small" id="new-project" style="margin:6px 10px">+ New project</button>`,
@@ -383,6 +386,228 @@ function wireDashRow(pl, r, row) {
     const what = pl === "youtube" ? `${kindLabel(r)}, ${d.privacy}` : "public Reel";
     if (!confirm(`Upload "${r.title}" to ${PLAT[pl].name} now (${what})?`)) return;
     await call("POST", `${base}/upload`).then(() => toast("Uploading…")).catch(() => {});
+  });
+}
+
+// ------------------------------------------------------------ Idea Board
+const IDEA_COLORS = ["", "#d6609a", "#e5604f", "#e0a33a", "#4fbf7a", "#6aa8ff", "#9b7ae0"];
+const ideaDraft = { title: "", text: "", color: "", project: "", files: [] };   // the "new idea" box survives re-renders
+const IDEA_FILTERS = {
+  all: ["All", () => true], pinned: ["Pinned", (i) => i.pinned], pictures: ["With pictures", (i) => (i.images || []).length > 0],
+  videos: ["Made into videos", (i) => (i.videos || []).length > 0], open: ["Not used yet", (i) => !(i.videos || []).length],
+};
+const IDEA_SORTS = {
+  changed: ["Recently changed", (a, b) => (b.updated || "").localeCompare(a.updated || "")],
+  newest: ["Newest first", (a, b) => (b.created || "").localeCompare(a.created || "")],
+  oldest: ["Oldest first", (a, b) => (a.created || "").localeCompare(b.created || "")],
+  title: ["Title A–Z", (a, b) => (a.title || a.text || "").localeCompare(b.title || b.text || "")],
+};
+const linkify = (t) => esc(t).replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+const imgUrl = (f) => "/user-data/" + f.split("/").map(encodeURIComponent).join("/");
+
+function colorPicker(name, current) {
+  return `<span class="swatches">${IDEA_COLORS.map((c) => `<label title="${c || "no colour"}"><input type="radio" name="${name}" value="${c}" ${c === (current || "") ? "checked" : ""}>
+    <span class="swatch" style="background:${c || "transparent"}">${c ? "" : "∅"}</span></label>`).join("")}</span>`;
+}
+
+function projectSelect(id, current, blank = "No project") {
+  return `<select id="${id}" style="width:auto"><option value="">${blank}</option>${S.projects.map((p) => `<option value="${esc(p.id)}" ${p.id === current ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>`;
+}
+
+async function uploadIdeaPictures(id, files) {
+  let idea = null;
+  for (const f of files) {
+    toast(`Adding ${f.name}…`);
+    idea = await call("POST", `ideas/${id}/images`, f, { "X-Filename": encodeURIComponent(f.name) }).catch(() => idea);
+  }
+  return idea;
+}
+
+function renderIdeas() {
+  const ideas = S.ideas || [];
+  const filter = IDEA_FILTERS[prefs.ideaFilter] ? prefs.ideaFilter : "all";
+  const sort = IDEA_SORTS[prefs.ideaSort] ? prefs.ideaSort : "changed";
+  const proj = prefs.ideaProject || "";
+  const q = (prefs.ideaQuery || "").toLowerCase();
+  const shown = ideas.filter(IDEA_FILTERS[filter][1]).filter((i) => !proj || i.project_id === proj)
+    .filter((i) => !q || `${i.title} ${i.text} ${(i.images || []).map((x) => x.caption).join(" ")}`.toLowerCase().includes(q))
+    .sort(IDEA_SORTS[sort][1]).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+  $("#main").innerHTML = `
+    <div class="card">
+      <div class="row between"><h2>💡 Idea Board</h2><span class="muted">${ideas.length} idea${ideas.length === 1 ? "" : "s"}</span></div>
+      <div class="muted">Keep anything for later: a title, notes, links and pictures. Pin the important ones, and turn one into a video when you're ready.</div>
+      <div class="new-idea" id="new-idea">
+        <input id="ni-title" placeholder="Title (optional)" value="${esc(ideaDraft.title)}">
+        <textarea id="ni-text" rows="3" placeholder="Write the idea… (you can paste or drop pictures here too)">${esc(ideaDraft.text)}</textarea>
+        <div class="row" id="ni-pics">${ideaDraft.files.map((f, i) => `<span class="draft-pic"><img src="${f.url}" alt=""><button type="button" class="ghost small" data-unpick="${i}" title="Remove">✕</button></span>`).join("")}</div>
+        <div class="row" style="margin-top:8px">
+          ${colorPicker("ni-color", ideaDraft.color)}
+          <label class="small" style="margin:0;cursor:pointer;color:var(--accent)">＋ Add pictures…<input type="file" id="ni-file" accept="image/*,.heic,.heif" multiple hidden></label>
+          ${projectSelect("ni-project", ideaDraft.project, "For any project")}
+          <span class="grow"></span>
+          <button id="ni-save">Save idea</button>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="margin-bottom:10px">
+      <input id="idea-search" placeholder="Search ideas…" value="${esc(prefs.ideaQuery || "")}" style="max-width:260px">
+      ${Object.entries(IDEA_FILTERS).map(([k, [label, f]]) => `<button class="small ${k === filter ? "" : "ghost"}" data-ifilter="${k}">${label} <span style="opacity:.7">${ideas.filter(f).length}</span></button>`).join("")}
+    </div>
+    <div class="row" style="margin-bottom:12px">
+      <label style="margin:0">Project</label>${projectSelect("idea-proj", proj, "All projects")}
+      <label style="margin:0 0 0 12px">Sort</label>
+      <select id="idea-sort" style="width:auto">${Object.entries(IDEA_SORTS).map(([k, [l]]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${l}</option>`).join("")}</select>
+      <span class="muted" style="font-size:12px">Pinned ideas stay on top.</span>
+    </div>
+    ${shown.length ? `<div class="idea-grid">${shown.map(ideaCard).join("")}</div>` : `<div class="empty">${ideas.length ? "No ideas match." : "No ideas yet. Write the first one above."}</div>`}`;
+
+  // ---- the "new idea" box
+  const box = $("#new-idea");
+  $("#ni-title").oninput = (e) => ideaDraft.title = e.target.value;
+  $("#ni-text").oninput = (e) => ideaDraft.text = e.target.value;
+  $$('input[name="ni-color"]').forEach((r) => r.onchange = () => ideaDraft.color = r.value);
+  $("#ni-project").onchange = (e) => ideaDraft.project = e.target.value;
+  const addFiles = (files) => {
+    const pics = [...files].filter((f) => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name));
+    if (!pics.length) return;
+    pics.forEach((f) => ideaDraft.files.push({ file: f, url: /\.(heic|heif)$/i.test(f.name) ? "" : URL.createObjectURL(f) }));
+    renderIdeas();
+  };
+  $("#ni-file").onchange = (e) => addFiles(e.target.files);
+  box.addEventListener("paste", (e) => { if (e.clipboardData?.files?.length) { e.preventDefault(); addFiles(e.clipboardData.files); } });
+  box.addEventListener("dragover", (e) => { e.preventDefault(); box.classList.add("drop"); });
+  box.addEventListener("dragleave", () => box.classList.remove("drop"));
+  box.addEventListener("drop", (e) => { e.preventDefault(); box.classList.remove("drop"); addFiles(e.dataTransfer.files); });
+  $$("[data-unpick]").forEach((b) => b.onclick = () => { ideaDraft.files.splice(Number(b.dataset.unpick), 1); renderIdeas(); });
+  $("#ni-save").onclick = async (e) => {
+    const files = ideaDraft.files.map((x) => x.file);
+    if (!ideaDraft.title.trim() && !ideaDraft.text.trim() && !files.length) return toast("Write something or add a picture first.");
+    e.target.disabled = true;
+    const idea = await call("POST", "ideas", { title: ideaDraft.title, text: ideaDraft.text, color: ideaDraft.color,
+      project_id: ideaDraft.project, expect_pictures: files.length > 0 }).catch(() => null);
+    if (!idea) { e.target.disabled = false; return; }
+    Object.assign(ideaDraft, { title: "", text: "", color: "", project: "", files: [] });
+    if (files.length) await uploadIdeaPictures(idea.id, files);
+    toast("Idea saved");
+    renderIdeas();
+  };
+
+  // ---- the list
+  $("#idea-search").oninput = (e) => { prefs.ideaQuery = e.target.value; savePrefs(); clearTimeout(renderIdeas.t); renderIdeas.t = setTimeout(() => { renderIdeas(); $("#idea-search").focus(); const v = $("#idea-search").value; $("#idea-search").setSelectionRange(v.length, v.length); }, 250); };
+  $$("[data-ifilter]").forEach((b) => b.onclick = () => { prefs.ideaFilter = b.dataset.ifilter; savePrefs(); renderIdeas(); });
+  $("#idea-proj").onchange = (e) => { prefs.ideaProject = e.target.value; savePrefs(); renderIdeas(); };
+  $("#idea-sort").onchange = (e) => { prefs.ideaSort = e.target.value; savePrefs(); renderIdeas(); };
+  $$("[data-idea]").forEach((card) => {
+    const idea = ideas.find((i) => i.id === card.dataset.idea);
+    $(".i-pin", card).onclick = () => call("POST", `ideas/${idea.id}`, { pinned: !idea.pinned });
+    $(".i-edit", card).onclick = () => editIdea(idea);
+    $(".i-video", card).onclick = () => ideaToVideo(idea);
+    $(".i-del", card).onclick = () => confirm(`Delete this idea${idea.images?.length ? ` and its ${idea.images.length} picture(s)` : ""}?`) && call("DELETE", `ideas/${idea.id}`);
+    $$("[data-view]", card).forEach((img) => img.onclick = () => viewPictures(idea, Number(img.dataset.view)));
+  });
+}
+
+function ideaCard(i) {
+  const p = projectOf(i.project_id);
+  const pics = i.images || [];
+  const vids = (i.videos || []).map((id) => S.reels.find((r) => r.id === id)).filter(Boolean);
+  return `<div class="card idea-card" data-idea="${esc(i.id)}" style="${i.color ? `border-top:4px solid ${esc(i.color)}` : ""}">
+    <div class="row between" style="align-items:flex-start">
+      <h3 style="flex:1">${esc(i.title) || `<span class="muted">Untitled</span>`}</h3>
+      <button class="ghost small i-pin ${i.pinned ? "pinned" : ""}" title="${i.pinned ? "Unpin" : "Pin to the top"}">${i.pinned ? "★" : "☆"}</button>
+    </div>
+    ${pics.length ? `<div class="idea-pics n${Math.min(pics.length, 4)}">${pics.slice(0, 4).map((x, n) => `<img src="${imgUrl(x.file)}" alt="${esc(x.caption)}" title="${esc(x.caption)}" data-view="${n}" loading="lazy">`).join("")}
+      ${pics.length > 4 ? `<span class="more" data-view="4">+${pics.length - 4}</span>` : ""}</div>` : ""}
+    ${i.text ? `<div class="idea-text">${linkify(i.text)}</div>` : ""}
+    <div class="muted" style="font-size:11px;margin-top:8px">${p ? `${avatar(p, 14)} ${esc(p.name)} · ` : ""}${esc(fmtDate(i.updated || i.created))}
+      ${vids.length ? ` · videos: ${vids.map((r) => `<a href="#/${esc(r.project_id)}/${esc(r.id)}">${esc(r.title)}</a>`).join(", ")}` : ""}</div>
+    <div class="row" style="margin-top:8px">
+      <button class="ghost small i-edit">Edit</button>
+      <button class="ghost small i-video">Make a video</button>
+      <span class="grow"></span>
+      <button class="danger small i-del">Delete</button>
+    </div>
+  </div>`;
+}
+
+function editIdea(idea) {
+  const render = (i) => `
+    <h2>Edit idea</h2>
+    <label>Title</label><input name="title" value="${esc(i.title)}">
+    <label>Notes</label><textarea name="text" rows="7">${esc(i.text)}</textarea>
+    <div class="row" style="margin-top:10px">${colorPicker("color", i.color)}
+      <span class="grow"></span><label class="check" style="margin:0"><input type="checkbox" name="pinned" ${i.pinned ? "checked" : ""}> Pinned</label></div>
+    <label>For project</label>${projectSelect("ei-project", i.project_id, "Any project")}
+    <label>Pictures</label>
+    <div class="ei-pics">${(i.images || []).map((x) => `<div class="ei-pic"><img src="${imgUrl(x.file)}" alt="">
+      <input data-cap="${esc(x.id)}" value="${esc(x.caption)}" placeholder="Caption">
+      <button type="button" class="danger small" data-rm="${esc(x.id)}">Remove</button></div>`).join("") || `<div class="muted" style="font-size:12px">No pictures.</div>`}</div>
+    <label class="small" style="cursor:pointer;color:var(--accent)">＋ Add pictures…<input type="file" id="ei-file" accept="image/*,.heic,.heif" multiple hidden></label>
+    <div class="row" style="margin-top:16px;justify-content:flex-end">
+      <button value="cancel" class="ghost" formnovalidate>Close</button><button value="save">Save</button></div>`;
+  const wire = () => {
+    $$("[data-cap]").forEach((c) => c.onchange = () => call("POST", `ideas/${idea.id}/images/${c.dataset.cap}`, { caption: c.value }));
+    $$("[data-rm]").forEach((b) => b.onclick = async () => {
+      if (!confirm("Remove this picture?")) return;
+      const i = await call("DELETE", `ideas/${idea.id}/images/${b.dataset.rm}`).catch(() => null);
+      if (i) { idea = i; refill(); }
+    });
+    $("#ei-file").onchange = async (e) => {
+      const i = await uploadIdeaPictures(idea.id, [...e.target.files]);
+      if (i) { idea = i; refill(); }
+    };
+  };
+  const refill = () => {   // keep what was typed, show the new pictures
+    const fd = new FormData($("#modal-body"));
+    const kept = { ...idea, title: fd.get("title"), text: fd.get("text"), color: fd.get("color") ?? idea.color, pinned: fd.get("pinned") === "on", project_id: $("#ei-project").value };
+    $("#modal-body").innerHTML = render(kept);
+    wire();
+  };
+  modal(render(idea), async (fd) => {
+    const saved = await call("POST", `ideas/${idea.id}`, { title: fd.get("title"), text: fd.get("text"), color: fd.get("color") || "",
+      pinned: fd.get("pinned") === "on", project_id: $("#ei-project").value }).catch(() => null);
+    if (!saved) return false;
+    toast("Idea saved");
+  });
+  wire();
+}
+
+function viewPictures(idea, start) {
+  const pics = idea.images || [];
+  let n = Math.min(start, pics.length - 1);
+  const show = () => {
+    const x = pics[n];
+    $("#modal-body").innerHTML = `
+      <div class="row between"><h3>${esc(idea.title || "Idea")} <span class="muted" style="font-weight:400">${n + 1} / ${pics.length}</span></h3>
+        <button value="cancel" class="ghost small">Close</button></div>
+      <img src="${imgUrl(x.file)}" alt="" class="viewer">
+      ${x.caption ? `<div class="muted" style="margin-top:6px">${esc(x.caption)}</div>` : ""}
+      ${pics.length > 1 ? `<div class="row" style="justify-content:center;margin-top:8px"><button type="button" class="ghost small" id="pv-prev">← Previous</button><button type="button" class="ghost small" id="pv-next">Next →</button></div>` : ""}`;
+    $("#pv-prev")?.addEventListener("click", () => { n = (n - 1 + pics.length) % pics.length; show(); });
+    $("#pv-next")?.addEventListener("click", () => { n = (n + 1) % pics.length; show(); });
+  };
+  modal("", () => {});
+  $("#modal").classList.add("wide");
+  $("#modal").addEventListener("close", () => $("#modal").classList.remove("wide"), { once: true });
+  show();
+}
+
+function ideaToVideo(idea) {
+  modal(`
+    <h2>Make a video from this idea</h2>
+    <div class="muted">Creates a <b>script-only</b> video: its title is the idea's title and its script is the idea's notes. Nothing is generated until you press <b>Start making clips</b> on it.</div>
+    <label>Project</label>${projectSelect("tv-project", idea.project_id || S.projects[0]?.id, "Choose a project…")}
+    <label>Clip ideas, one per line (optional; you can add them later)</label>
+    <textarea id="tv-prompts" rows="4"></textarea>
+    <div class="row" style="margin-top:16px;justify-content:flex-end">
+      <button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Create video</button></div>`, async () => {
+    const pid = $("#tv-project").value;
+    if (!pid) { toast("Choose a project."); return false; }
+    const prompts = $("#tv-prompts").value.split("\n").map((x) => x.trim()).filter(Boolean);
+    const r = await call("POST", `ideas/${idea.id}/to-video`, { project_id: pid, prompts }).catch(() => null);
+    if (!r) return false;
+    toast("Video created from the idea");
+    go(r.project_id, r.id);
   });
 }
 

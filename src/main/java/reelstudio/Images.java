@@ -23,15 +23,28 @@ final class Images {
         Path dir = Config.UD.resolve("images").resolve(folder);
         Files.createDirectories(dir);
         Path out = dir.resolve(U.slug(name, "picture") + "-" + U.hex(3) + (png ? ".png" : ".jpg"));
-        List<String> cmd = png
-                ? List.of("sips", "-s", "format", "png", "-Z", String.valueOf(maxSide), src.toString(), "--out", out.toString())
-                : List.of("sips", "-s", "format", "jpeg", "-s", "formatOptions", "85", "-Z", String.valueOf(maxSide), src.toString(), "--out", out.toString());
+        List<String> cmd = new java.util.ArrayList<>(List.of("sips", "-s", "format", png ? "png" : "jpeg"));
+        if (!png) cmd.addAll(List.of("-s", "formatOptions", "85"));
+        if (longestSide(src) > maxSide) cmd.addAll(List.of("-Z", String.valueOf(maxSide)));   // only ever shrink, never enlarge
+        cmd.addAll(List.of(src.toString(), "--out", out.toString()));
         U.Run r = U.run(cmd, null);
         if (r.code() != 0 || !Files.isRegularFile(out) || Files.size(out) == 0) {
             Files.deleteIfExists(out);
             throw new IllegalArgumentException("That file couldn't be read as a picture.");
         }
         return Store.udRel(out);
+    }
+
+    /** The picture's longest side in pixels (0 if sips can't tell, so it will be resized to be safe). */
+    static int longestSide(Path p) {
+        int best = 0;
+        for (String line : U.run("sips", "-g", "pixelWidth", "-g", "pixelHeight", p.toString()).outText().split("\n")) {
+            String t = line.strip();
+            if (t.startsWith("pixelWidth:") || t.startsWith("pixelHeight:")) {
+                try { best = Math.max(best, Integer.parseInt(t.substring(t.indexOf(':') + 1).strip())); } catch (NumberFormatException ignored) { /* skip */ }
+            }
+        }
+        return best == 0 ? Integer.MAX_VALUE : best;
     }
 
     /** Delete a picture this app saved (only ever inside user-data/images/). */

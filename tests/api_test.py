@@ -393,6 +393,56 @@ def t_pictures(ctx):
     assert not pic.exists()
 
 
+def t_ideas(ctx):
+    tmp = ctx["data"].parent
+    photo = make_image(tmp / "mood.jpg", 2400, 1600)
+    sketch = make_image(tmp / "sketch.png", 500, 500)
+    st, d = call("POST", "/api/ideas", {"title": "", "text": "  "})
+    assert st == 400
+    a = ok("/api/ideas", {"title": "Octopus facts", "text": "They have three hearts.\nhttps://example.com/octopus", "color": "#d6609a"})
+    assert a["id"].startswith("i-") and a["pinned"] is False and a["images"] == [] and (ctx["data"] / "ideas" / f"{a['id']}.json").exists()
+    st, _ = call("POST", "/api/ideas", {"title": "x", "color": "pink"})
+    assert st == 400
+    st, _ = call("POST", "/api/ideas", {"title": "x", "project_id": "nope"})
+    assert st == 400
+    # an idea that starts as pictures only
+    b = ok("/api/ideas", {"expect_pictures": True, "project_id": "cinematic-nature"})
+    st, b = call("POST", f"/api/ideas/{b['id']}/images", raw=photo.read_bytes(), headers={"X-Filename": "mood.jpg"})
+    assert st == 200 and len(b["images"]) == 1
+    st, b = call("POST", f"/api/ideas/{b['id']}/images", raw=sketch.read_bytes(), headers={"X-Filename": "sketch.png"})
+    pics = b["images"]
+    assert [p["file"].rsplit(".", 1)[1] for p in pics] == ["jpg", "png"] and all(p["file"].startswith("images/ideas/") for p in pics)
+    assert max(image_size(ctx["data"] / pics[0]["file"])) == 1600
+    assert image_size(ctx["data"] / pics[1]["file"]) == (500, 500), "small pictures must not be enlarged"
+    st, body = call("GET", "/user-data/" + pics[1]["file"])
+    assert st == 200 and body[:4] == b"\x89PNG"
+    st, _ = call("POST", f"/api/ideas/{b['id']}/images", raw=b"nope", headers={"X-Filename": "x.jpg"})
+    assert st == 400
+    b = ok(f"/api/ideas/{b['id']}/images/{pics[0]['id']}", {"caption": "colour mood"})
+    assert b["images"][0]["caption"] == "colour mood"
+    b = ok(f"/api/ideas/{b['id']}/images/{pics[0]['id']}", method="DELETE")
+    assert len(b["images"]) == 1 and not (ctx["data"] / pics[0]["file"]).exists()
+    # edit and pin; pinned ideas come first
+    b = ok(f"/api/ideas/{b['id']}", {"title": "Snow leopard series", "text": "Three parts: hunt, cubs, winter.", "pinned": True})
+    order = [i["id"] for i in state()["ideas"]]
+    assert order.index(b["id"]) < order.index(a["id"])
+    # turn into a script-only video
+    st, d = call("POST", f"/api/ideas/{a['id']}/to-video", {})
+    assert st == 400   # no project chosen, none linked
+    r = ok(f"/api/ideas/{b['id']}/to-video", {"prompts": ["cub in the snow"]})
+    assert r["phase"] == "script" and r["project_id"] == "cinematic-nature" and r["title"] == "Snow leopard series"
+    assert r["script"] == "Three parts: hunt, cubs, winter." and [c["prompt"] for c in r["clips"]] == ["cub in the snow"]
+    assert next(i for i in state()["ideas"] if i["id"] == b["id"])["videos"] == [r["id"]]
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    # delete removes the idea's file and pictures
+    left = ctx["data"] / b["images"][0]["file"]
+    ok(f"/api/ideas/{b['id']}", method="DELETE")
+    assert not left.exists() and not (ctx["data"] / "ideas" / f"{b['id']}.json").exists()
+    st, _ = call("POST", f"/api/ideas/{b['id']}", {"title": "x"})
+    assert st == 404
+    ok(f"/api/ideas/{a['id']}", method="DELETE")
+
+
 def t_settings_docs(ctx):
     c = ok("/api/settings", {"watch_folders": [str(ctx["extra_watch"]), " "], "accept_unknown_source": False, "ffmpeg_threads": 99})
     assert c["watch_folders"] == [str(ctx["extra_watch"])] and c["accept_unknown_source"] is False and c["ffmpeg_threads"] == 8
@@ -648,7 +698,7 @@ def _quick_vertical(ctx):
 
 # run in this order: migration reads the old data before later groups change it
 GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, "projects": t_projects, "sites": t_sites,
-          "pictures": t_pictures, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher, "instagram": t_instagram, "youtube": t_youtube}
+          "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher, "instagram": t_instagram, "youtube": t_youtube}
 
 
 # ================================================================ runner
