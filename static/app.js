@@ -97,22 +97,41 @@ function dashMeta(p) {
   return `${c.connected ? "connected" : "not connected"} · ${ready} to post · ${posted} posted`;
 }
 
+// A collapsible group in the left column. Open/closed is remembered per group (prefs.sideClosed).
+function sideGroup(id, title, count, inner, holdsActive) {
+  const closed = !!(prefs.sideClosed || {})[id];
+  return `<details class="side-group" data-group="${id}" ${closed ? "" : "open"}>
+    <summary class="side-title"><span class="chev">▸</span>${esc(title)}
+      <span class="side-count">${esc(count)}</span>${closed && holdsActive ? `<span class="side-here" title="The page you're on is in here"></span>` : ""}</summary>
+    <div class="side-body">${inner}</div></details>`;
+}
+
 function renderSidebar() {
   const posted = S.reels.filter((r) => PLATFORMS().some((p) => r.publish[p].state === "posted")).length;
+  const toPost = PLATFORMS().reduce((n, p) => n + S.reels.filter((r) => ["ready", "failed"].includes(r.publish[p].state)).length, 0);
+  const pg = view.page;
   $("#sidebar").innerHTML = `
-    ${navItem("all", "All generations", `${S.reels.length} videos · ${posted} posted`, "var(--accent)", view.page === "all")}
-    <div class="side-title" style="margin-top:14px">Projects</div>
-    ${S.projects.map((p) => navItem(p.id, p.name, `${siteName(p)} · ${reelsOf(p.id).length} videos`, p.color || "#888", p.id === view.page)).join("")}
-    <button class="ghost small" id="new-project" style="margin:6px 10px">+ New project</button>
-    <div class="side-title" style="margin-top:14px">Catalog</div>
-    ${navItem("sites", "Video sites", `${S.sites.length} sites`, "var(--muted)", view.page === "sites")}
-    <div class="side-title" style="margin-top:14px">Dashboards</div>
-    ${PLATFORMS().map((p) => navItem("dash-" + p, PLAT[p].name, dashMeta(p), PLAT[p].color, view.page === "dash-" + p)).join("")}
-    <div class="side-title" style="margin-top:14px">Instructions</div>
-    ${navItem("help", "How to use", "step-by-step guide for you", "var(--ok)", view.page === "help")}
-    ${navItem("help-agents", "For AI agents", "rules and API for Claude Code & co.", "var(--warn)", view.page === "help-agents")}`;
+    ${navItem("all", "All generations", `${S.reels.length} videos · ${posted} posted`, "var(--accent)", pg === "all")}
+    ${sideGroup("projects", "Projects", S.projects.length,
+      S.projects.map((p) => navItem(p.id, p.name, `${siteName(p)} · ${reelsOf(p.id).length} videos`, p.color || "#888", p.id === pg)).join("")
+        + `<button class="ghost small" id="new-project" style="margin:6px 10px">+ New project</button>`,
+      !!projectOf(pg))}
+    ${sideGroup("catalog", "Catalog", S.sites.length,
+      navItem("sites", "Video sites", `${S.sites.length} sites`, "var(--muted)", pg === "sites"), pg === "sites")}
+    ${sideGroup("dashboards", "Dashboards", toPost ? `${toPost} to post` : "",
+      PLATFORMS().map((p) => navItem("dash-" + p, PLAT[p].name, dashMeta(p), PLAT[p].color, pg === "dash-" + p)).join(""), pg.startsWith("dash-"))}
+    ${sideGroup("instructions", "Instructions", "",
+      navItem("help", "How to use", "step-by-step guide for you", "var(--ok)", pg === "help")
+        + navItem("help-agents", "For AI agents", "rules and API for Claude Code & co.", "var(--warn)", pg === "help-agents"), pg.startsWith("help"))}`;
   $$("[data-nav]").forEach((el) => el.onclick = () => go(el.dataset.nav));
   $("#new-project").onclick = () => editProject(null);
+  $$(".side-group").forEach((d) => d.addEventListener("toggle", () => {
+    const closed = !d.open;
+    if (!!(prefs.sideClosed || {})[d.dataset.group] === closed) return;   // the initial render, not a click
+    prefs.sideClosed = { ...(prefs.sideClosed || {}), [d.dataset.group]: closed };
+    savePrefs();
+    renderSidebar();   // update the "you are here" dot
+  }));
 }
 const PLATFORMS = () => Object.keys(PLAT);
 

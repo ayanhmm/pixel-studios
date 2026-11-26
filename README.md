@@ -42,6 +42,8 @@ Open the studio in **the browser where you're signed in to the video sites**, so
 | **Dashboards → Instagram / YouTube** | Everything to do with that platform: connecting your account, what's ready to post, captions and titles, uploading, and stats. |
 | **Instructions → How to use / For AI agents** | This guide, and the guide for AI agents (`AGENTS.md`), inside the studio, with contents and search. The agents page has a ready message to hand the job to an AI agent such as Claude Code, and a button to copy the whole guide. |
 
+Click a group's header (**Projects**, **Catalog**, **Dashboards**, **Instructions**) to fold it away or open it again. The studio remembers which ones you closed. A closed header still shows its count, and a small blue dot when the page you're on is inside it.
+
 **Settings** (top right) has only general things: your data folder, the downloads inbox, extra folders to watch.
 
 ---
