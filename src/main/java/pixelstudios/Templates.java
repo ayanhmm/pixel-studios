@@ -178,13 +178,19 @@ final class Templates {
         Map<String, Object> n = needs(withOverrides(t, U.map(clip.get("overrides"))));
         int chars = 0, places = 0;
         List<String> noPic = new ArrayList<>();
+        Map<String, Object> pics = U.map(clip.get("pictures"));   // the scene's own pictures take the place of the story's
+        boolean ownChars = !U.list(pics.get("characters")).isEmpty(), ownPlace = U.truthy(pics, "place");
         for (Object o : U.list(clip.get("story_refs"))) {
             Map<String, Object> x = Story.item(reel, String.valueOf(o));
             if (x == null) continue;
-            if (U.str(x, "kind").equals("character")) chars++;
-            if (U.str(x, "kind").equals("place")) places++;
-            if (!U.truthy(x, "image") && !U.str(x, "kind").equals("thing")) noPic.add(U.str(x, "name"));
+            String kind = U.str(x, "kind");
+            if ((kind.equals("character") && ownChars) || (kind.equals("place") && ownPlace)) continue;
+            if (kind.equals("character")) chars++;
+            if (kind.equals("place")) places++;
+            if (!U.truthy(x, "image") && !kind.equals("thing")) noPic.add(U.str(x, "name"));
         }
+        chars += U.list(pics.get("characters")).size();
+        if (ownPlace) places++;
         long need = (long) U.num(n, "characters");
         if (chars < need) out.add("needs " + need + " character" + (need == 1 ? "" : "s") + ", has " + chars);
         else if (chars > need) out.add(need == 0 ? "shows no characters (" + chars + " ticked)" : "shows only " + need + " character" + (need == 1 ? "" : "s") + " (" + chars + " ticked)");
@@ -258,7 +264,13 @@ final class Templates {
                 if (x != null && U.str(x, "kind").equals(kind))
                     xs.add(U.obj("name", U.str(x, "name"), "notes", U.str(x, "notes"), "picture", U.truthy(x, "image") ? "user-data/" + U.str(x, "image") : ""));
             }
-            scene.put(kind + (kind.equals("thing") ? "s" : kind.equals("place") ? "s" : "s"), xs);
+            List<Object> own = kind.equals("place") ? (U.truthy(clip, "pictures") && U.truthy(U.map(clip.get("pictures")), "place") ? List.of(U.map(clip.get("pictures")).get("place")) : List.of())
+                    : U.list(U.map(clip.get("pictures")).get(kind + "s"));
+            if (!own.isEmpty()) {   // the scene's own pictures (from your images) instead of the story's
+                xs.clear();
+                for (Object id : own) { Map<String, Object> img = Store.IMAGES.get(String.valueOf(id)); if (img != null) xs.add(U.obj("name", U.str(img, "name"), "notes", "", "picture", "user-data/" + U.str(img, "file"))); }
+            }
+            scene.put(kind + "s", xs);
         }
         Map<String, Object> out = U.obj("frame", U.obj("width", wide ? 1920 : 1080, "height", wide ? 1080 : 1920, "fps", 30), "scene", scene);
         if (t == null) { out.put("template", null); out.put("instructions", "No template: make this scene from its visual description."); return out; }
@@ -269,6 +281,30 @@ final class Templates {
         out.put("check", check(reel, clip, tid));
         out.put("instructions", "Make a " + (wide ? "1920×1080" : "1080×1920") + " scene, 30 fps, as long as its narration (or " + (clip.get("length") == null ? "about 5" : U.str(clip, "length")) + " s). "
                 + "Pictures come from the scene's characters, places and things; text from its on-screen text and narration.\n" + specText(slots));
+        return out;
+    }
+
+    /** Why a scene's own pictures can't be used, or null: {place?: image id, characters?: [ids] (at most 3), things?: [ids] (at most 4)}. */
+    static String picturesError(Object v) {
+        if (v == null) return null;
+        if (!(v instanceof Map)) return "pictures must be {place, characters, things}";
+        Map<String, Object> m = U.map(v);
+        for (String k : m.keySet()) if (!List.of("place", "characters", "things").contains(k)) return "unknown part '" + k + "' (place, characters or things)";
+        if (U.truthy(m, "place") && !Store.IMAGES.containsKey(U.str(m, "place"))) return "no image '" + U.str(m, "place") + "' in your images";
+        for (String k : List.of("characters", "things")) {
+            if (m.get(k) != null && !(m.get(k) instanceof List)) return k + " must be a list of image ids";
+            List<Object> ids = U.list(m.get(k));
+            if (ids.size() > (k.equals("characters") ? 3 : 4)) return "at most " + (k.equals("characters") ? 3 : 4) + " " + k;
+            for (Object id : ids) if (!Store.IMAGES.containsKey(String.valueOf(id))) return "no image '" + id + "' in your images";
+        }
+        return null;
+    }
+
+    /** The pictures as kept: empty parts left out. */
+    static Map<String, Object> cleanPictures(Object v) {
+        Map<String, Object> m = U.map(v), out = new LinkedHashMap<>();
+        if (U.truthy(m, "place")) out.put("place", U.str(m, "place"));
+        for (String k : List.of("characters", "things")) if (!U.list(m.get(k)).isEmpty()) out.put(k, new ArrayList<>(U.list(m.get(k))));
         return out;
     }
 

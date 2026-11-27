@@ -122,6 +122,15 @@ final class Story {
             return Api.Resp.ok(U.obj("ok", true));
         }
         if (action.equals("image") && q.method().equals("POST")) {
+            String fromImage = q.query().getOrDefault("from_image", U.str(body, "from_image"));
+            if (!fromImage.isEmpty()) {   // one of your images (Catalog → Images), copied: …/image?from_image=<id>
+                Map<String, Object> img = Store.IMAGES.get(fromImage);
+                if (img == null) return Api.Resp.err(400, "There's no such picture in your images.");
+                Path src = Config.UD.resolve(U.str(img, "file"));
+                if (!Files.isRegularFile(src)) return Api.Resp.err(400, "That picture's file is missing.");
+                setPicture(owner, x, src, src.getFileName().toString());
+                return Api.Resp.ok(out(x));
+            }
             if (q.upload() == null || !Images.EXT.contains(Main.ext(Path.of(q.filename())))) return Api.Resp.err(400, "Choose a picture.");
             setPicture(owner, x, q.upload(), q.filename());
             return Api.Resp.ok(out(x));

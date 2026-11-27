@@ -62,6 +62,7 @@ public final class Main {
         Publish.markInterrupted();
         Connections.startHealthChecks();
         Sites.startClock();
+        synchronized (Store.LOCK) { Library.writeIndex(); }   // user-data/media/image-index.json, up to date from the start
         LocalModels.load();
         LocalModels.startWatching();
         Extras.startScheduler();
@@ -257,6 +258,7 @@ public final class Main {
             ex.getResponseHeaders().set("Content-Range", "bytes " + start + "-" + end + "/" + size);
         }
         ex.getResponseHeaders().set("Content-Type", TYPES.getOrDefault(ext(t), "application/octet-stream"));
+        if (ext(t).equals(".svg")) ex.getResponseHeaders().set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src data:");   // drawn pictures never run anything
         ex.getResponseHeaders().set("Accept-Ranges", "bytes");
         ex.getResponseHeaders().set("Cache-Control", "no-store");
         long len = size == 0 ? 0 : end - start + 1;

@@ -33,7 +33,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SERVERS = {"java": ["./run.sh"]}
-PORT, IG_PORT, G_PORT, OV_PORT = 8799, 8798, 8797, 8796
+PORT, IG_PORT, G_PORT, OV_PORT, CM_PORT = 8799, 8798, 8797, 8796, 8795
 B = f"http://127.0.0.1:{PORT}"
 CHUNK = 262144   # small upload pieces so a short test video needs several (and one can fail)
 
@@ -70,6 +70,48 @@ class _Base(BaseHTTPRequestHandler):
     def body(self):
         n = int(self.headers.get("Content-Length") or 0)
         return self.rfile.read(n) if n else b""
+
+
+class FakeCommons(_Base):
+    """A stand-in for Wikimedia Commons' API: an SVG under CC0 (with a script to be cleaned out), a PNG under CC BY,
+    an SVG under CC BY-SA, one under GFDL only (never offered) and a wide JPEG; and their files."""
+    PNG = b""
+    FILES = {
+        "File:Moon drawing.svg": ("cc0", "CC0", "image/svg+xml", 200, 300, "moon.svg"),
+        "File:Red rocket.png": ("cc-by-4.0", "CC BY 4.0", "image/png", 300, 400, "rocket.png"),
+        "File:Share tree.svg": ("cc-by-sa-4.0", "CC BY-SA 4.0", "image/svg+xml", 200, 300, "tree.svg"),
+        "File:Gfdl thing.svg": ("", "GFDL", "image/svg+xml", 200, 300, "gfdl.svg"),
+        "File:Wide sea.jpg": ("pd", "Public domain", "image/jpeg", 800, 300, "sea.jpg"),
+        "File:Brand logo.svg": ("pd", "Public domain", "image/svg+xml", 200, 300, "logo.svg"),
+    }
+    SEEN = []
+
+    def page(self, i, title):
+        lic, short, mime, w, h, f = self.FILES[title]
+        meta = {"LicenseShortName": {"value": short}, "LicenseUrl": {"value": "https://creativecommons.org/"}, "Artist": {"value": '<a href="//x">Ana <b>Painter</b></a>'}}
+        if lic:
+            meta["License"] = {"value": lic}
+        if title == "File:Brand logo.svg":   # marked as a trademark on Commons
+            meta["Restrictions"] = {"value": "trademarked"}
+        return {"pageid": i, "ns": 6, "title": title, "index": i, "imageinfo": [{"url": f"http://127.0.0.1:{CM_PORT}/files/{f}", "thumburl": f"http://127.0.0.1:{CM_PORT}/files/{f}",
+                "descriptionurl": f"http://127.0.0.1:{CM_PORT}/wiki/{f}", "mime": mime, "width": w, "height": h, "size": 1000, "extmetadata": meta}]}
+
+    def do_GET(self):
+        FakeCommons.SEEN.append(self.path)
+        q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+        if self.path.startswith("/w/api.php") and "gsrsearch" in q:
+            want = q["gsrsearch"][0]
+            names = [t for t in self.FILES if ("svg+xml" not in want or t.endswith(".svg")) and ("image/png" not in want or t.endswith(".png"))]
+            return self.send({"batchcomplete": True, "continue": {"gsroffset": 40}, "query": {"pages": [self.page(i + 1, t) for i, t in enumerate(names)]}})
+        if self.path.startswith("/w/api.php") and "titles" in q:
+            t = q["titles"][0]
+            return self.send({"query": {"pages": [self.page(1, t)] if t in self.FILES else [{"title": t, "missing": True}]}})
+        if self.path.startswith("/files/"):
+            f = self.path.rsplit("/", 1)[1]
+            body = self.PNG if f.endswith(".png") or f.endswith(".jpg") else (b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><script>alert(1)</script><circle cx="5" cy="5" r="4" fill="#eee" onclick="x()"/></svg>')
+            self.send_response(200); self.send_header("Content-Length", str(len(body))); self.end_headers()
+            return self.wfile.write(body)
+        self.send({"error": "not found"}, 404)
 
 
 class FakeOpenverse(_Base):
@@ -593,13 +635,20 @@ def t_reels(ctx):
     rj = json.loads((folder / "reel.json").read_text())
     assert rj["clip_order"] == ids[::-1] and "publish" not in rj and "clips" not in rj
     ctx["vertical_reel"] = r["id"]
-    # landscape: changing the project's shape makes its built videos stale; the next build uses the new shape
+    # landscape: changing the project's shape is for its new videos; one already made keeps its shape (and isn't stale)
     p = ok("/api/projects", {"name": "Wide", "site": "pixverse"})
-    w = new_reel(p["id"], "Wide one")
+    old = new_reel(p["id"], "Wide one")
+    import_and_wait(old, 0, v["tall"])
+    built(old)
+    pp = ok("/api/projects", {"id": p["id"], "format": "landscape", "prompt_suffix": "wide shot"})
+    assert pp["videos_kept"] == 1 and pp["recropping"] is False
+    ro = reel(old["id"])
+    assert ro["format"] == "vertical" and ro["final_stale"] is False and ro["frozen"]["format"] == {"v": "vertical"}, ro
+    assert "wide shot" not in ro["clips"][0]["full_prompt"]   # its prompts keep the style words it had
+    assert built(old)["final_format"] == "vertical"
+    w = new_reel(p["id"], "Wide two")   # a new video gets the new shape
+    assert reel(w["id"])["format"] == "landscape" and "frozen" not in reel(w["id"]) and "wide shot" in reel(w["id"])["clips"][0]["full_prompt"]
     import_and_wait(w, 0, v["tall"])
-    built(w)
-    pp = ok("/api/projects", {"id": p["id"], "format": "landscape"})
-    assert pp["recropping"] is True and reel(w["id"])["final_stale"] is True
     # a clip's own crop wins over the project's, and makes the build stale
     wc = reel(w["id"])["clips"][0]
     st, _ = call("POST", f"/api/reels/{w['id']}/clips/{wc['id']}", {"crop": {"top": 95}})
@@ -1187,8 +1236,10 @@ def t_versions(ctx):
     assert p2["crops"][2]["width"] == 1600 and p2["crops"][2]["shape"] == "custom"
     new_id = p2["crops"][2]["id"]
     assert [v["id"] for v in p2["crops"][:2]] == [v["id"] for v in vs], "existing versions keep their ids"
-    assert "Feed" in reel(r["id"])["versions_missing"]
-    assert reel(r["id"])["final_stale"] is True
+    assert "Feed" not in reel(r["id"])["versions_missing"] and reel(r["id"])["final_stale"] is False   # the video already made keeps its formats
+    first = r
+    r = new_reel(p["id"], "Versions two")   # a new video gets the new format
+    import_and_wait(r, 0, ctx["videos"]["tall"])
     b = built(r)
     feed = next(v for v in b["final_versions"] if v["id"] == new_id)
     check_spec(ctx["data"] / feed["file"].removeprefix("user-data/"), 1600, 400)   # a custom size is made at exactly that size
@@ -1203,10 +1254,10 @@ def t_versions(ctx):
     check_spec(ctx["data"] / ec["file"], 1080, 1920)
     st_, _ = call("POST", f"/api/reels/{r['id']}/export", {"what": "nope", "quiet": True})
     assert st_ == 400
-    # removing a format deletes its finished file at the next build
+    # removing a format is for new videos too: one already made keeps its formats (and their files)
     ok("/api/projects", {"id": p["id"], "crops": []})
-    built(r)
-    assert not sq.exists()
+    b2 = built(r)
+    assert {v["name"] for v in b2["final_versions"]} == {"Square 1:1", "YouTube", "Feed"} and sq.exists(), b2["final_versions"]
     # watermark areas per site: own areas win over the defaults; reset goes back
     st0 = {x["id"]: x for x in state()["sites"]}
     assert st0["kapwing"]["watermarks"] and not st0["kapwing"]["watermarks_own"]
@@ -1218,6 +1269,7 @@ def t_versions(ctx):
     ok("/api/sites/kapwing/watermarks", {"reset": True})
     assert not next(x for x in state()["sites"] if x["id"] == "kapwing")["watermarks_own"]
     ok(f"/api/reels/{r['id']}", method="DELETE")
+    ok(f"/api/reels/{first['id']}", method="DELETE")
     ok(f"/api/projects/{p['id']}", method="DELETE")
 
 
@@ -1391,9 +1443,12 @@ def t_schedule(ctx):
     st_, pp = call("POST", f"/api/projects/{p['id']}/thumbnail", raw=tpl.read_bytes(), headers={"X-Filename": "tpl.png"})
     assert st_ == 200 and pp["yt_thumb"]["image"] and pp["yt_thumb"]["auto"] is True
     ok("/api/projects", {"id": p["id"], "yt_thumb_style": {"color": "#ffcc00", "place": "top"}})
-    ok(f"/api/reels/{r['id']}/thumbnail", {"project": True})
-    t2 = reel(r["id"])["thumb"]
-    assert t2["kind"] == "project" and not (ctx["data"] / t1["file"]).exists() and image_size(ctx["data"] / t2["file"]) == (1280, 720)
+    assert call("POST", f"/api/reels/{r['id']}/thumbnail", {"project": True})[0] == 400   # this video was made before the template: it keeps none
+    r_new = new_reel(p["id"], "Thumb later")
+    ok(f"/api/reels/{r_new['id']}/thumbnail", {"project": True})
+    t2 = reel(r_new["id"])["thumb"]
+    assert t2["kind"] == "project" and image_size(ctx["data"] / t2["file"]) == (1280, 720)
+    ok(f"/api/reels/{r_new['id']}", method="DELETE")
     # schedule: bad times refused; the studio posts it when it's due
     for bad in ({"at": "tomorrow"}, {"at": at(-60)}, {"at": at(60), "mode": "youtube-ish"}):
         st_, _ = call("POST", f"/api/reels/{r['id']}/publish/youtube/{acc}/schedule", bad)
@@ -1821,14 +1876,17 @@ def t_round4(ctx):
     assert reel(r["id"])["captions_off"] is False
     assert call("POST", "/api/projects", {"id": p["id"], "caption_site": "nope"})[0] == 400
     ok("/api/projects", {"id": p["id"], "caption_site": "none"})
-    assert reel(r["id"])["captions_off"] is True
+    assert reel(r["id"])["captions_off"] is False   # made before: keeps captions
+    r2 = new_reel(p["id"], "Capless two", ("a",))
+    assert reel(r2["id"])["captions_off"] is True   # new videos: none
+    ok(f"/api/reels/{r2['id']}", method="DELETE")
     assert call("POST", f"/api/reels/{r['id']}", {"captions": "maybe"})[0] == 400
     ok(f"/api/reels/{r['id']}", {"captions": "site"})
     assert reel(r["id"])["captions_off"] is False
     ok(f"/api/reels/{r['id']}", {"captions": "none"})
     assert reel(r["id"])["captions_off"] is True and reel(r["id"])["captions"] == "none"
     ok(f"/api/reels/{r['id']}", {"captions": None})
-    assert reel(r["id"])["captions_off"] is True and "captions" not in reel(r["id"])
+    assert reel(r["id"])["captions_off"] is False and "captions" not in reel(r["id"])   # back to what it had
     # a project's common characters, places and things, used by its story videos
     ok(f"/api/reels/{r['id']}", {"story": True})
     hero = ok(f"/api/projects/{p['id']}/story", {"kind": "character", "name": "Kai", "notes": "blue jacket"})
@@ -2043,6 +2101,7 @@ def t_openverse(ctx):
     assert call("POST", "/api/openverse/save", {"id": nc["id"]})[0] == 400   # limits: only when allowed
     a = ok("/api/openverse/save", {"id": "aaaaaaaa-1111-2222-3333-444444444444"})
     au = a["audio"]
+    assert au.get("tags") == ["openverse"], au   # tagged with where it came from
     assert not a["existing"] and au["license"] == "by" and au["source"] == "openverse" and "Test Artist" in au["credit"] and au["duration"] > 1.5, au
     assert call("GET", "/" + urllib.parse.quote(au["url"]))[0] == 200
     assert ok("/api/openverse/save", {"id": "aaaaaaaa-1111-2222-3333-444444444444"})["existing"]   # once only
@@ -2169,7 +2228,12 @@ def t_local_models(ctx):
     # every entry is also a site of its role's kind: a project can be made on a local renderer, which then can't be removed
     sites = {x["id"]: x for x in state()["sites"]}
     assert sites[re_["id"]]["kind"] == "generation" and sites[re_["id"]]["local"] and sites[ti["id"]]["kind"] == "caption" and sites[v["id"]]["kind"] == "audio"
+    # a local renderer's watermark areas and marked times, like a video site's: new projects on it start cropped and trimmed
+    ok(f"/api/sites/{re_['id']}/watermarks", {"areas": [{"label": "logo", "x": 80, "y": 90, "w": 20, "h": 10}], "times": [{"from": 0, "to": 0.5}]})
+    rs = next(x for x in state()["sites"] if x["id"] == re_["id"])
+    assert rs["watermarks_own"] and rs["watermarks"][0]["label"] == "logo" and rs["times"] and rs["trim_start"] == 0.5, rs
     lp = ok("/api/projects", {"name": "On my Mac", "topic": "t", "site": re_["id"], "format": "vertical"})
+    assert lp["crop"]["bottom"] >= 10 or lp["crop"]["right"] >= 20, lp["crop"]   # cut away from the start
     assert call("POST", "/api/projects", {"name": "Voice as site", "topic": "t", "site": v["id"], "format": "vertical"})[0] == 400   # a voice doesn't make videos
     st_, d = call("DELETE", f"/api/local-models/{re_['id']}")
     assert st_ == 400 and "On my Mac" in d["error"], d
@@ -2192,6 +2256,109 @@ def t_local_models(ctx):
     for x in (v, ti, re_):
         ok(f"/api/local-models/{x['id']}", method="DELETE")   # stops it; its folder stays
     assert (folder / "serve.py").exists() and not state()["local_models"]
+
+
+RIGGED = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 400"><g id="ps-leg-l" data-pivot="89 252"><rect x="79" y="248" width="20" height="130"/></g>'
+          '<g id="ps-head" data-pivot="100 146"><circle cx="100" cy="92" r="46" fill="url(#skin)"/><g id="ps-eyes"><circle cx="83" cy="95" r="5"/></g>'
+          '<path id="ps-mouth-closed" d="M89 119 Q100 128 111 119"/><g id="ps-mouth-open" style="opacity:0"><ellipse cx="100" cy="121" rx="9" ry="7"/></g></g>'
+          '<defs><linearGradient id="skin"><stop offset="0" stop-color="#e3ad78"/></linearGradient></defs></svg>')
+
+
+def t_svg_images(ctx):
+    """SVG and code images: pasted or uploaded SVG kept as it is but cleaned of anything that could run, tags, rigged
+    characters recognised, served with a no-scripts policy, and usable as a story item's picture."""
+    bad = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script><rect onclick="x()" width="5" height="5" fill="url(http://evil.example/x)"/><a href="javascript:alert(2)"><text>x</text></a><foreignObject><div>x</div></foreignObject></svg>'
+    for b in ({"name": "", "svg": RIGGED}, {"name": "x", "svg": "<html></html>"}, {"name": "x", "svg": RIGGED, "tags": ["a" * 31]}, {"name": "x", "svg": RIGGED, "tags": [str(i) for i in range(13)]}):
+        assert call("POST", "/api/images/code", b)[0] == 400, b
+    d = ok("/api/images/code", {"name": "Bad one", "svg": bad, "tags": "Thing,  prop , thing"})
+    text = (ctx["data"] / d["file"]).read_text()
+    for gone in ("<script", "onclick", "javascript:", "evil.example", "foreignObject"):
+        assert gone not in text, (gone, text)
+    assert d["kind"] == "svg" and d["tags"] == ["thing", "prop"] and not d.get("rig") and d["file"].startswith("media/images/library/") and d["file"].endswith(".svg"), d
+    r = urllib.request.urlopen(f"{B}/user-data/{d['file']}")
+    assert r.headers["Content-Type"] == "image/svg+xml" and "default-src 'none'" in r.headers["Content-Security-Policy"]
+    c = ok("/api/images/code", {"name": "Rigged one", "svg": RIGGED, "tags": ["character", "rigged"]})
+    assert c["rig"] == ["leg-l", "head", "eyes", "mouth-closed", "mouth-open"], c
+    kept = (ctx["data"] / c["file"]).read_text()
+    assert 'data-pivot="100 146"' in kept and "url(#skin)" in kept and 'style="opacity:0"' in kept, kept
+    ok(f"/api/images/{c['id']}", {"tags": "character, kid"})
+    assert next(x for x in state()["images"] if x["id"] == c["id"])["tags"] == ["character", "kid"]
+    # an uploaded .svg file is kept as SVG (never turned into a JPEG)
+    st_, up = call("POST", "/api/images/upload?name=Up&tags=place", raw=RIGGED.encode(), headers={"X-Filename": "up.svg"})
+    assert st_ == 200 and up["file"].endswith(".svg") and up["tags"] == ["place"] and up["rig"], up
+    # a story item takes one of your images as its picture (an SVG stays an SVG)
+    p = ok("/api/projects", {"name": "SVG story", "topic": "t", "site": "kling", "format": "vertical"})
+    rr = ok("/api/reels", {"project_id": p["id"], "title": "S", "prompts": [{"visual": "x", "characters": ["Meera"]}]})
+    item = reel(rr["id"])["story_items"][0]
+    assert call("POST", f"/api/reels/{rr['id']}/story/{item['id']}/image?from_image=nope", {})[0] == 400
+    ok(f"/api/reels/{rr['id']}/story/{item['id']}/image?from_image={c['id']}", {})
+    pic = reel(rr["id"])["story_items"][0]["image"]
+    assert pic.endswith(".svg") and "ps-mouth-open" in (ctx["data"] / pic).read_text(), pic
+    # a scene's own pictures (Clip tab → Pictures in this scene): checked, used by its template check and its spec
+    cid = reel(rr["id"])["clips"][0]["id"]
+    base = f"/api/reels/{rr['id']}/clips/{cid}"
+    for bad in ({"pictures": {"place": "img-nope"}}, {"pictures": {"characters": "x"}}, {"pictures": {"sky": c["id"]}},
+                {"pictures": {"characters": [c["id"]] * 4}}, {"pictures": {"things": ["img-nope"]}}, {"pictures": "x"}):
+        assert call("POST", base, bad)[0] == 400, bad
+    ok(base, {"template": "Talking character", "pictures": {"place": up["id"], "characters": [c["id"]], "things": [d["id"]]}})
+    cl = reel(rr["id"])["clips"][0]
+    assert cl["pictures"] == {"place": up["id"], "characters": [c["id"]], "things": [d["id"]]} and cl["template_check"] == [], cl
+    spec = ok(base + "/template-spec", method="GET")["scene"]
+    assert spec["characters"][0]["name"] == "Rigged one" and spec["places"][0]["picture"].endswith(".svg") and spec["things"][0]["name"] == "Bad one", spec
+    ok(base, {"pictures": {}})
+    assert "pictures" not in reel(rr["id"])["clips"][0]
+    ok(f"/api/reels/{rr['id']}", method="DELETE")
+    ok(f"/api/projects/{p['id']}", method="DELETE")
+    for x in (d, c, up):
+        ok(f"/api/images/{x['id']}", method="DELETE")
+    assert not (ctx["data"] / c["file"]).exists()
+    # the built-in character blocks that move a rigged character
+    BL = {b["id"]: b for b in state()["templates"]["blocks"]}
+    assert {"talking", "wave-hello", "walk-in"} <= set(BL) and all(BL[k]["instruction"] for k in ("talking", "wave-hello", "walk-in"))
+    assert any(t["id"] == "talking-character" for t in state()["templates"]["templates"])
+
+
+def t_commons(ctx):
+    """Wikimedia Commons: search by kind of file and shape, only free-to-use licences (share-alike only when asked),
+    save an SVG as its cleaned code and a picture as a picture, with licence and credit; the image index lists them."""
+    assert call("GET", "/api/commons/search?q=")[0] == 400
+    d = ok("/api/commons/search?q=moon&type=svg", method="GET")
+    assert [x["title"] for x in d["results"]] == ["File:Moon drawing.svg"] and d["hidden"] == 3 and d["next"] == 40, d   # BY-SA, GFDL and a trademarked logo left out
+    assert any("filemime%3Aimage%2Fsvg%2Bxml" in u or "filemime:image/svg+xml" in urllib.parse.unquote(u) for u in FakeCommons.SEEN), FakeCommons.SEEN[-1]
+    d = ok("/api/commons/search?q=moon&type=svg&sa=1", method="GET")
+    assert {x["title"] for x in d["results"]} == {"File:Moon drawing.svg", "File:Share tree.svg"} and next(x for x in d["results"] if x["license"] == "by-sa")["safe"] is False
+    FakeCommons.FILES["File:Old ROCKET logo.png"] = ("cc0", "CC0", "image/png", 300, 400, "rocket.png")   # a logo Commons didn't mark
+    assert not any("logo" in x["title"] for x in ok("/api/commons/search?q=rocket&type=png", method="GET")["results"])   # hidden unless asked
+    lg = next(x for x in ok("/api/commons/search?q=rocket&type=png&sa=1", method="GET")["results"] if "logo" in x["title"])
+    assert lg["safe"] is False and "logo" in lg["warning"], lg
+    assert call("POST", "/api/commons/save", {"title": "File:Old ROCKET logo.png"})[0] == 400   # asks first
+    del FakeCommons.FILES["File:Old ROCKET logo.png"]
+    # the licence filter: no credit needed, one licence, or all with share-alike
+    names = lambda q: sorted(x["title"] for x in ok("/api/commons/search?q=x&type=any&" + q, method="GET")["results"])
+    assert names("license=nocredit") == ["File:Moon drawing.svg", "File:Wide sea.jpg"]
+    assert names("license=by") == ["File:Red rocket.png"] and names("license=by-sa") == ["File:Share tree.svg"] and names("license=pd") == ["File:Wide sea.jpg"]
+    assert "File:Share tree.svg" in names("license=all") and "File:Share tree.svg" not in names("license=free")
+    d = ok("/api/commons/search?q=x&type=any&shape=wide", method="GET")
+    assert [x["title"] for x in d["results"]] == ["File:Wide sea.jpg"], d
+    m = ok("/api/commons/search?q=moon&type=svg", method="GET")["results"][0]
+    assert m["license"] == "cc0" and m["creator"] == "Ana Painter" and "via Wikimedia Commons" in m["credit"], m
+    for bad in ({"title": "Moon.svg"}, {"title": "File:Gfdl thing.svg"}, {"title": "File:Share tree.svg"}, {"title": "File:Moon drawing.svg", "tags": ["x" * 31]}):
+        assert call("POST", "/api/commons/save", bad)[0] == 400, bad
+    sv = ok("/api/commons/save", {"title": "File:Moon drawing.svg", "tags": "thing, space"})["image"]
+    text = (ctx["data"] / sv["file"]).read_text()
+    assert sv["kind"] == "svg" and sv["tags"] == ["thing", "space", "wikimedia commons"] and sv["license"] == "cc0" and sv["source"] == "commons" and "<script" not in text and "onclick" not in text, (sv, text)
+    assert ok("/api/commons/save", {"title": "File:Moon drawing.svg"})["existing"] is True
+    pic = ok("/api/commons/save", {"title": "File:Red rocket.png"})["image"]
+    assert pic["kind"] == "picture" and pic["file"].endswith(".png") and pic["license"] == "by" and "Ana Painter" in pic["credit"], pic
+    sa = ok("/api/commons/save", {"title": "File:Share tree.svg", "allow": True})["image"]
+    assert sa["license"] == "by-sa" and sa["license_warning"], sa
+    idx = json.loads((ctx["data"] / "media" / "image-index.json").read_text())
+    byid = {x["id"]: x for x in idx["images"]}
+    assert idx["count"] == len(idx["images"]) and sv["id"] in byid and byid[sv["id"]]["kind"] == "svg" and byid[pic["id"]]["license"] == "by" and byid[sv["id"]]["url"].startswith("/user-data/"), idx
+    for x in (sv, pic, sa):
+        ok(f"/api/images/{x['id']}", method="DELETE")
+    idx = json.loads((ctx["data"] / "media" / "image-index.json").read_text())
+    assert sv["id"] not in {x["id"] for x in idx["images"]}
 
 
 def t_template_spec(ctx):
@@ -2225,7 +2392,7 @@ GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, 
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "commons": t_commons}
 
 
 # ================================================================ runner
@@ -2279,7 +2446,8 @@ def main():
     for k, v in {"graphApi": f"http://127.0.0.1:{IG_PORT}", "graphUpload": f"http://127.0.0.1:{IG_PORT}/up",
                  "googleAuth": f"http://127.0.0.1:{G_PORT}/auth", "googleToken": f"http://127.0.0.1:{G_PORT}/token",
                  "googleRevoke": f"http://127.0.0.1:{G_PORT}/revoke", "youtubeApi": f"http://127.0.0.1:{G_PORT}/yt",
-                 "youtubeUpload": f"http://127.0.0.1:{G_PORT}/upload", "youtubeThumbnail": f"http://127.0.0.1:{G_PORT}/thumb", "openverseApi": f"http://127.0.0.1:{OV_PORT}/v1"}.items():
+                 "youtubeUpload": f"http://127.0.0.1:{G_PORT}/upload", "youtubeThumbnail": f"http://127.0.0.1:{G_PORT}/thumb", "openverseApi": f"http://127.0.0.1:{OV_PORT}/v1",
+                 "commonsApi": f"http://127.0.0.1:{CM_PORT}/w/api.php"}.items():
         settings = "\n".join(f"{k} = {v}" if line.split("=")[0].strip() == k else line for line in settings.splitlines())
     (tmp / "settings.txt").write_text(settings)
     videos = {"tall": make_video(tmp / "tall.mp4", 720, 1280, 3, audio=True, rate=24),
@@ -2291,7 +2459,10 @@ def main():
     aif = tmp / "ov.aif"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=660:duration=2", str(aif)], check=True)
     FakeOpenverse.AIFF = aif.read_bytes()
-    for port, h in ((IG_PORT, FakeInstagram), (G_PORT, FakeGoogle), (OV_PORT, FakeOpenverse)):
+    png = tmp / "cm.png"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=red:s=300x400", "-frames:v", "1", str(png)], check=True)
+    FakeCommons.PNG = png.read_bytes()
+    for port, h in ((IG_PORT, FakeInstagram), (G_PORT, FakeGoogle), (OV_PORT, FakeOpenverse), (CM_PORT, FakeCommons)):
         threading.Thread(target=ThreadingHTTPServer(("127.0.0.1", port), h).serve_forever, daemon=True).start()
     env = {**os.environ, "PIXEL_STUDIOS_DATA": str(data), "PIXEL_STUDIOS_PORT": str(PORT),
            "PIXEL_STUDIOS_SETTINGS": str(tmp / "settings.txt"), "PIXEL_STUDIOS_CHUNK": str(CHUNK), "PIXEL_STUDIOS_FAST_SCHEDULE": "1"}

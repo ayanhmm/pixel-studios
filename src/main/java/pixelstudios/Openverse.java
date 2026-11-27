@@ -149,7 +149,7 @@ final class Openverse {
                 Map<String, Object> a = U.obj("id", "aud-" + U.hex(3), "name", U.str(o, "title"), "kind", kind, "file", Store.udRel(dst), "duration", d,
                         "created", U.stamp(), "note", "", "source", "openverse", "openverse_id", id, "license", U.str(o, "license"),
                         "license_version", U.str(o, "license_version"), "license_url", U.str(o, "license_url"), "creator", U.str(o, "creator"),
-                        "creator_url", U.str(o, "creator_url"), "landing", U.str(o, "landing"), "credit", U.str(o, "attribution"), "license_warning", U.str(o, "warning"));
+                        "creator_url", U.str(o, "creator_url"), "landing", U.str(o, "landing"), "credit", U.str(o, "attribution"), "license_warning", U.str(o, "warning"), "tags", List.of("openverse"));   // tagged with where it came from
                 Store.AUDIO.put(U.str(a, "id"), a);
                 Store.writeJson(Library.audioDir().resolve(U.str(a, "id") + ".json"), a);
                 return Api.Resp.ok(U.obj("audio", Library.audioOut(a), "existing", false));

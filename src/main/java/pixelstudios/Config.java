@@ -16,7 +16,7 @@ public final class Config {
     private Config() {}
 
     public static final List<String> KEYS = List.of("graphApi", "graphUpload", "graphVersion", "googleAuth", "googleToken",
-            "googleRevoke", "youtubeScopes", "youtubeApi", "youtubeUpload", "youtubeWatchUrl", "youtubeShortsUrl", "openverseApi");
+            "googleRevoke", "youtubeScopes", "youtubeApi", "youtubeUpload", "youtubeWatchUrl", "youtubeShortsUrl", "openverseApi", "commonsApi");
 
     public static Path APP, STATIC, DEFAULTS, SETTINGS_TXT, UD;
     public static int PORT;

@@ -269,7 +269,7 @@ The video's page is laid out like an editor:
 
 **⑂ Split** (Clip tab) splits a scene into two clips: its idea is split at the sentence nearest the middle, you move text between the two boxes, and the second becomes a new clip right after it (its video, if any, stays with the first).
 
-**📖 Story** (generation videos): mark a video as a story to unlock the **Story** tab, where you keep its **characters, places and things**: each with a picture and a short description of how it looks. A project can keep **common** ones too (its page → **📖 Story: common characters, places & things**): every story video in it shows them in its Story tab and can tick them on its clips, next to its own. Upload a picture (🖼), or press ✨ to make it on an image site from the catalog: the prompt (from its name, description and the project's style words) is copied, the site opens, and the next picture you download from that site is used. On each clip, **In this scene** ticks who and what is in it, and their descriptions are added to its prompt, so they look the same in every clip. Pictures are kept in the video's folder (`story/`); a project's common ones in `user-data/media/images/story/<project>/`.
+**📖 Story** (generation videos): mark a video as a story to unlock the **Story** tab, where you keep its **characters, places and things**: each with a picture and a short description of how it looks. A project can keep **common** ones too (its page → **📖 Story: common characters, places & things**): every story video in it shows them in its Story tab and can tick them on its clips, next to its own. Each has three buttons: **📁** uploads a picture from your Mac, **🖼** opens your images in a pop-up to choose one (search, tag filter; ones tagged with its kind first), and **🎨** makes it on an image website from the catalog: the prompt (from its name, description and the project's style words) is copied, the site opens, and the next picture you download from that site is used. On each clip, **In this scene** ticks who and what is in it, and their descriptions are added to its prompt, so they look the same in every clip. Pictures are kept in the video's folder (`story/`); a project's common ones in `user-data/media/images/story/<project>/`.
 
 ![A story video's Story tab: its characters and places](/guide/editor-story.jpg)
 
@@ -296,14 +296,83 @@ Getting videos ready to be made by the studio itself, with a voice and a templat
 
 ## Templates: how scenes the studio makes look and move
 
-**Resources → Templates** is shared by every project. Its menu along the top has **Templates**, one page per kind of **block** (**Layouts**, **Backgrounds**, **Characters**, **Big text**, **Captions**, **Camera**, **Transitions** and **Sound**), and **Custom audios** and **Custom images**.
+**Resources → Templates** is shared by every project. Its menu along the top has four tabs: **Templates**, **Motion Instructions**, **Custom audios** and **Custom images**. **Motion Instructions** holds every **block**, in one folder per kind (**Layouts**, **Backgrounds**, **Characters**, **Big text**, **Captions**, **Camera**, **Transitions** and **Sound**), like AI Scripts' folders per project: open a folder to see its blocks as cards, yours first. Older links to a kind (`/templates/character`) open its folder.
 
 - **A block** is a style and a move, never a picture. For example, a background block makes the place picture slowly zoom in or pan, and a character block slides a character in and lets it gently bob. The pictures come from each scene's characters, places and things. Press **▶** on a card to play it in a sample scene (nothing is built or played until you do; **⏹** stops it).
 - **Built-in blocks and templates come with the studio** (the `templates/` folder in the app) and can't be changed. **⧉ Duplicate** one to make your own, with its own settings (speed, colours, font, size, position, volume). Yours are kept in `user-data/templates/`.
 - **A template** picks one block from each kind, and can set those blocks' settings for itself, so the same "Slow zoom in" can be slow in one template and quick in another. Click a template to open it on its own page: the blocks on the left (open one to change its settings), **▶** in the middle to play it, and on the right **what it needs** and its **Instructions**: exactly what a renderer or an AI model follows, each block's instruction with this template's values (for example "the place picture … scales smoothly from 100% to 112% of its size over 6 seconds, ease-in-out").
 - **What it needs** is worked out from its blocks: how many characters (from its layout), a place picture (from its background), on-screen text (needed by "Text only" layouts, not shown by "No big text").
 - **Custom audios** and **Custom images** are your files from Catalog → Audio and Catalog → Images (one library: adding a file in either place adds it to both). Add files there, or find free audio with **Openverse** (below). A **Sound** block can play one of your tracks (its **Track** setting; empty = one is picked by its mood), and a **background** block can show one of your pictures (its **Picture** setting; empty = the scene's place), for example a logo backdrop for a title card.
-- The studio starts with 6 templates: **Story card**, **Two characters**, **Caption punch**, **Place reveal**, **Dramatic moment** and **Title / end card**.
+- The studio starts with 7 templates: **Story card**, **Two characters**, **Caption punch**, **Place reveal**, **Dramatic moment**, **Title / end card** and **Talking character** (a rigged SVG character talking with the narration).
+- **Characters** has three blocks for **rigged SVG characters** (below): **Talking** (fades in, talks with the narration, blinks and nods), **Wave hello** (waves with its outer arm, then talks) and **Walk in** (walks in from the side with its legs and arms swinging, then talks). A picture character just fades or slides in with them.
+
+### Custom images: pictures, SVG and code images, tags
+
+**Templates → Custom images** (the same library as **Catalog → Images**) has two sections:
+
+- **Pictures**: photos and images you upload (**Add pictures or SVG files…**), or thumbnails you kept.
+- **SVG and code images**: drawings made in code. Add an `.svg` file the same way, or press **＋** (Make an SVG image) → **Paste SVG code** (its **🦴 Make it move (rig)** step turns a drawn character into a rigged one: point each part, head, eyes, mouths, arms, legs, at a layer of the drawing): from a design app (Figma, Inkscape, Illustrator: Export → SVG), from an AI agent, or written by hand. The dialog shows how it looks while you paste. They stay sharp at any size. Anything in an SVG that could run (scripts, click handlers, `javascript:` and outside links, embedded pages) is taken out when it's saved, and SVGs are served with a no-scripts rule.
+
+**Tags.** Every image can have tags (up to 12, each up to 30 characters), shown as chips under it; **✎** changes them. In the tag editor, type any tag and press **Enter** (or a comma), click a suggestion to add it, × takes one off, and Backspace in an empty box takes off the last. Suggestions include *character, place, thing, person, kid, elder, animal, vehicle, building, nature, city, village, space, sky, sea, night, day, indoor, outdoor, science, food, prop, background, rigged*, and you can use any word. The bar above the images filters by tag (with how many have it). A new image gets the tag you're filtering by.
+
+**Pictures in one scene:** a video's **Clip** tab has **Pictures in this scene**: pick the scene's **place**, its **characters** (as many as its template shows; the first one speaks) and up to two **things**, each a button with its picture that opens your images in a pop-up (ones tagged *place*, *character* or *thing* first; **From the story** clears it), with a small picture beside each. They're used for that scene only, instead of the story's; **↺ The story's pictures** goes back. Things are drawn as small props that pop in near the bottom corners. The template check and **Copy scene instructions** use them too.
+
+**Using them in a video:** each story character, place or thing (a video's or project's **📖 Story** tab) has **🖼**, which opens your images in a pop-up with the ones tagged with its kind first (*character*, *place*, *thing*). The picture is copied into the story, and a rigged SVG stays rigged. A template's background block can also show one of your images (its **Picture** setting).
+
+**Wikimedia Commons** (below your images, in **Catalog → Images** and **Templates → Custom images**): search the free media library behind Wikipedia (over 100 million files) and **Save** what you need into your images. Filters:
+- **Kind of file:** SVG drawings (the default), PNG pictures, photos (JPEG), or any picture.
+- **Shape:** any, **tall** (fits 9:16 backgrounds), wide or square-ish.
+- **Licence:** only free-to-use ones are ever shown, and the **Licence** list narrows them: **Free to use** (CC0, public domain and CC BY; the default), **No credit needed** (CC0 and public domain), **CC0 only**, **Public domain only**, **CC BY only** (credit the author), **Share-alike only** (CC BY-SA, marked; saving one asks first), or **All free, with share-alike**. **Logos too** also shows files that look like a brand's **logo** (a logo can be a trademark even when the file is free), marked; saving one asks first. Files Commons marks as trademarked are never shown.
+- **Tags for what you save:** set tags once (for example *place, night*) and every file you save gets them, plus **wikimedia commons** (where it came from).
+
+An SVG is saved as its **code** (cleaned like any other), never as a picture of it, so it stays sharp, shows in **SVG and code images**, and a drawn character can be rigged. Each saved file keeps its licence, author, **credit line** and source page. The thumbnails come straight from Wikimedia while you search.
+
+**One index of every image.** The studio keeps **`user-data/media/image-index.json`** up to date: every image with its name, kind (SVG or picture), tags, rig, file, licence and credit, in one file. AI agents read it first and use an image that's already here instead of searching online or making a new one.
+
+**Demo catalog on this Mac.** Your images include 23 SVG examples, all in `user-data/media/images/library/` (your data, not the app's):
+- **Characters** (rigged; tags *character, person, rigged*, plus *kid*, *elder*, *science* or *space*): Aarav (boy, blue t-shirt), Meera (girl, yellow kurta), Dadi (grandmother, saree), Dadaji (grandfather, kurta), Astronaut, Scientist (lab coat).
+- **Places** (540×960, full-frame backgrounds; tags *place, background*, plus where): Moonlit sea, Beach at low tide, Village at dusk, City street, Classroom, Outer space, Forest, Mountains at sunrise.
+- **Things** (tags *thing*, plus what): Moon, Rocket, Telescope, Book, Diya lamp, Tree, Earth, Light bulb, Moon mirror and laser.
+
+**＋ → Draw a character / Draw a scene / Draw an object** opens a drawing board, with a faint guide you can hide:
+- **Ready-made shapes** to start from, by category (click one to add it to its layer, then move, resize, flip or recolour it):
+  - **Character:** faces (round, oval, square, long, pointed chin), hair (short, spiky, side part, long, bob, braid, ponytail, bun, curly, bald on top, cap), eyes (dots, shiny, big, happy, sleepy), closed mouths (smile, straight, grin, smirk), open mouths for talking (open, big open, small o), face details (eyebrows, cross eyebrows, nose, button nose, round or square glasses, moustache, beard, bindi, rosy cheeks, freckles), bodies (t-shirt, kurta, dress, lab coat, hoodie, robot), both arms (short or long sleeves, bare, robot) and both legs (trousers, shorts, boots, robot).
+  - **Scene** (a 9:16 place): skies (day, sunset, night, a room's wall), sun, moon, cloud and birds, far away (mountains, hills, city skyline, the sea), the middle (tree, pine trees, house, hut, palm tree, street lamp), ground and water (grass, sand, sea, road, floor) and in front (bushes, flowers, fence, rocks).
+  - **Object** (a thing, 200 × 200): shapes (circle, square, triangle, star, heart, speech bubble, arrow) and things (ball, book, gift box, cup, apple, flower, key, bottle, light bulb).
+- **Layers:** a character's layers are its body parts (Hair behind, Leg left and right, Body, Arm left and right, Head and hair, Face details, Eyes, Mouth closed, Mouth open): whatever is on a layer moves as that part (🦴 marks the ones that move), and the open mouth only shows while talking (and while you draw on its layer). A scene's layers go from the back: Sky, Far away, Middle, Ground and water, In front. An object's: Behind, Main, Details, In front.
+- **Tools:** ↖ select and drag (Delete removes, arrow keys nudge, Shift for bigger steps), ◯ ellipse, ▭ rectangle, ▢ rounded box, ✎ freehand pen, ╱ line; fill colour, line colour and line width; for the selected shape **−/＋** smaller or bigger, **⇆** flip, ⧉ duplicate, ⤒ bring to front, 🗑 remove, and for a character **⇋ copy to the other side** (a left arm becomes the right arm, mirrored). A new colour changes the selected shape (for a ready-made one, its main colour). ↶ undo (⌘Z).
+- **Start from a built character** puts the quick builder's shapes on the right layers, to change from there.
+- **The preview** shows a character waving and talking, a scene being revealed as a place, and an object on its own. **Add to my images** saves it as SVG code: a character rigged (each layer becomes its part, turning where it joins the body), a scene tagged *place, background*, an object tagged *thing*.
+
+**＋ → Build a character** is the quick way: a ready body (always the same shape and pose) where your choices swap the colours, hair, clothes and extras. It makes a rigged character without drawing: choose its skin, hair (short, long, braid, bun, curly, bald on top), hair colour, clothes (t-shirt, kurta, lab coat, top with a vest, saree drape, space suit) and their colours, and extras (shorts, glasses, bindi, moustache, beard). The preview beside the choices shows it waving and talking as it would in a scene. **Add to my images** keeps it in SVG and code images, tagged *character, person, rigged* (change the tags if you like).
+
+### SVG characters: rigged, so they talk, blink, wave and walk
+
+A **rigged** SVG character is an SVG drawing whose moving parts are groups with these ids. The studio finds them (its card says *🦴 rigged: talks, blinks…*) and moves them in scenes made on this Mac; any part can be left out:
+
+| Part id | What it does | Turns around |
+|---|---|---|
+| `ps-head` | nods a little while talking | its bottom (the neck) |
+| `ps-eyes` (or `ps-eye-l` and `ps-eye-r`) | blinks every few seconds | its centre |
+| `ps-mouth-closed` | shown when it isn't speaking | |
+| `ps-mouth-open` | swapped with the closed mouth through each spoken word; give it `style="opacity:0"` so it's hidden in a still picture | |
+| `ps-arm-l`, `ps-arm-r` | wave, and swing while walking | its top (the shoulder) |
+| `ps-leg-l`, `ps-leg-r` | swing while walking | its top (the hip) |
+
+`-l` is the part on the **left of the picture**. To turn a part around another point, add `data-pivot="x y"` in the SVG's own units (for example `<g id="ps-arm-r" data-pivot="145 162">`). Draw the character standing, facing the viewer, with its feet at the bottom of the drawing; a tall shape works best (the demo ones are `viewBox="0 0 200 400"`). Ids inside are renamed when it's put in a scene, so two characters (or the same one twice) never mix.
+
+**The first character in a scene speaks.** Its mouth moves through each word of the scene's narration (spread over the scene for now; with word timings from a timing model, it will follow the voice). The second character of a two-character layout is drawn mirrored, facing the first.
+
+**Making your own:**
+1. **In the studio:** Custom images → **＋** → **Build a character** (quick) or **Draw a character** (from scratch), above.
+2. **In a design app:** draw the character in layers, name the layers (groups) `ps-head`, `ps-eyes`, `ps-mouth-closed`, `ps-mouth-open`, `ps-arm-l`, `ps-arm-r`, `ps-leg-l`, `ps-leg-r`, export as SVG with layer names as ids, and add the file in **Custom images**. Tag it *character*.
+3. **Ask an AI agent:** paste this into Claude Code, with your description:
+   > Read AGENTS.md in the Pixel Studios folder, the part "SVG characters". Draw a rigged SVG character for Pixel Studios: <who: age, clothes, colours, hair>. Follow the rig exactly (ids ps-head, ps-eyes, ps-mouth-closed, ps-mouth-open with opacity 0, ps-arm-l, ps-arm-r, ps-leg-l, ps-leg-r, with data-pivot), viewBox 0 0 200 400, flat colours, no scripts or outside links. Add it with POST /api/images/code, tagged character, person, rigged.
+4. **Copy a demo one:** open its file in `user-data/media/images/library/`, change the colours or shapes, and add it again with **＋ SVG code**.
+
+**🦴 means rigged:** the character's parts are named, so scenes can move them (a skeleton). Its card says what it can do (talks, blinks, waves, walks, nods). Make any drawn character rigged in **＋ → Paste SVG code → 🦴 Make it move (rig)**, or build one with **＋ → Build a character**.
+
+**Trying one:** pick the character in the scene's **Pictures in this scene** (or give a story character the picture with **🖼**), pick the **Talking character** template (or a template with the Talking, Wave hello or Walk in block) for the scene, and press **▶ Generate on this Mac**. The ▶ previews on Templates use two rigged sample characters, so they show the talking too.
 
 **Using them:**
 
@@ -382,7 +451,11 @@ Nothing is created or posted until you press one of the Create buttons. An agent
 
 ## Defaults for every video in a project
 
-On a project's page, **Defaults for every video** sets what each new video starts with; every video (and clip) can still change its own on its page:
+On a project's page, **Defaults for every video** sets what each new video starts with; every video (and clip) can still change its own on its page.
+
+**Changing a project changes its new videos only.** The videos it already has keep the settings they were made with (shape, crop, watermark, formats, cuts, sound, captions, voice & style, templates, prompt words, the thumbnail template and the posting texts), and the studio says how many kept theirs. To change one of them, change it on that video's page. (What isn't kept: the project's name, folder, picture, common story items and the accounts its videos may post to.)
+
+The defaults:
 - **Cuts**: the parts cut out of every new clip when its video arrives (several allowed, from the start or before the end). They start as the site's timed marks in the catalog (**↺** goes back to them).
 - **Sound**: 🎬 **the clips' own sound only**, 🎵 **music instead** (new clips start with 🔇 on), or 🎶 **music over the clips' sound**. Tick tracks from **Catalog → Audio**: they're **given out in turn** to new videos (round robin: 1st video the 1st track, 2nd the 2nd, …), with a volume, fades and 🔁 loop. Or choose an audio site to **make one for each video** (a link on each video's Sound). A video follows the project's sound until you change its own.
 - **Captions**: the caption site already chosen on each video's **Captions**.
@@ -438,7 +511,7 @@ In the dashboards, **⏰ Schedule…** next to Upload picks a day and time.
 ## YouTube thumbnails
 
 Under the finished video, **YouTube thumbnail** sets the picture YouTube shows:
-- **From your images**: any picture in **Catalog → Images** (upload your own there, or make one on an image site, download it and add it). **Make one on an image site ↗** goes there.
+- **🖼 From your images…**: opens your pictures in a pop-up (search and tag filter) to pick one from **Catalog → Images** (upload your own there, or make one on an image site, download it and add it). **Make one on an image site ↗** goes there.
 - **Keep in Images** saves the thumbnail you made (a frame, the template with the title) in Catalog → Images, to use again.
 - **A frame of the video**: slide to the moment (with the video loaded, it follows) and **Use this frame**.
 - **Upload a picture…** of your own.
@@ -452,7 +525,7 @@ It's sent right after the video. YouTube takes custom thumbnails only from **ver
 
 On a video's page, **Final video → Sound** mixes them in when it's built:
 - **The clips' own sound**: 0% (silent) to 200%.
-- **+ Add a sound** (up to 8, for music, voiceovers and effects): choose the file, its **volume**, **plays from … to …** (seconds into the video; empty to = until the end), its **fade in** and **fade out**, **from** where in the track, and **Loop** (for music shorter than the video).
+- **+ Add a sound** (up to 8, for music, voiceovers and effects) opens your audio in a pop-up as cards (▶ to listen first, filter music, voiceovers or effects). Each sound is then a card: **▶** plays it, **Change** picks another, × removes it, and below are its **volume**, **plays from … to …** (seconds into the video; empty to = until the end), its **fade in** and **fade out**, **from** where in the track, and **Loop** (for music shorter than the video).
 - The sound fades out over the last second. **Save**, then **Build**.
 
 **Licences matter:** free AI music (Suno's free plan, ElevenLabs' free plan) is non-commercial; YouTube Audio Library music is safest for Shorts; Pixabay tracks can draw a Content ID claim you dispute with its licence. The notes on each site say which.
@@ -539,6 +612,8 @@ user-data/models/goonj-voice/
 **On the card:** its status (stopped, starting, running, working, problem), **▶ Start** / **⏹ Stop**, **Test**, **Open ↗** for pages. Its **⋮** menu has Edit, Show its folder, Its log (what it printed: useful when it won't start) and Remove from the Catalog (its folder stays). The studio stops each model it started after its idle minutes, and all of them when the studio quits.
 
 **Safety:** the studio only connects to `127.0.0.1`, and only runs start commands you saved. It never writes into a model's folder. Only add commands you trust.
+
+**A renderer's watermark areas and times:** a local renderer's card has **⋮ → 🔲 Watermark areas & times**, the same editor as a video site's: if its videos carry a mark (a logo, an intro or an end card), set where and when, and new projects made on it start with a crop that cuts the areas away, and the marked parts of each clip are trimmed.
 
 **Choosing them elsewhere:** a renderer can be a **new project's site** (Video generation → *On this Mac*, after the online sites) and can make single scenes (**Scene → Made → Another video site or model…**). Voices from voice models are offered in **Voice & style → Voice**. Where the next step is *opening a site* (caption sites, “make one on” audio and image sites), only online sites and local tools of the **web page** kind are listed: a voice or word-timing service has no page to open. **In a video's Clip tab**, a scene made on this Mac shows **Copy scene instructions** (the frame, its words, story items and its template's instructions, ready for an AI model or agent) instead of *Copy prompt & open*, and says which model makes it. A model a project uses can't be removed, or have its role changed, until that project uses something else.
 

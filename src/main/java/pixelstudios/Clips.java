@@ -198,11 +198,19 @@ final class Clips {
                         if (!(body.get("story_refs") instanceof List)) return Api.Resp.err(400, "story_refs must be a list of ids.");
                         for (Object o : U.list(body.get("story_refs"))) if (Story.item(reel, String.valueOf(o)) == null) return Api.Resp.err(400, "No character or place '" + o + "' in this video.");
                     }
+                    if (body.containsKey("pictures")) {   // this scene's own pictures, from your images: {place, characters, things}
+                        String bad = Templates.picturesError(body.get("pictures"));
+                        if (bad != null) return Api.Resp.err(400, "Pictures: " + bad);
+                    }
                     String badScene = Scenes.sceneError(body);
                     if (badScene == null) badScene = Templates.tweaksError(reel, clip, body);   // its own settings for its template's parts
                     if (badScene != null) return Api.Resp.err(400, "Scene: " + badScene);
                     Scenes.applyScene(clip, body);   // narration, on-screen text, camera, length, maker
                     for (String k : List.of("prompt", "crop", "description", "brand", "edit", "name", "story_refs")) if (body.containsKey(k)) clip.put(k, body.get(k));
+                    if (body.containsKey("pictures")) {   // empty or null = the story's pictures again
+                        Map<String, Object> pics = Templates.cleanPictures(body.get("pictures"));
+                        if (pics.isEmpty()) clip.remove("pictures"); else clip.put("pictures", pics);
+                    }
                     if (body.containsKey("edit") && U.num(clip, "duration") > 0) {   // the end is never past the clip's length; no edit = the whole clip
                         double d = U.num(clip, "duration");
                         Map<String, Object> e = body.get("edit") == null ? U.obj("start", 0.0, "end", U.round3(d)) : U.map(clip.get("edit"));

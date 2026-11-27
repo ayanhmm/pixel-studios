@@ -100,7 +100,7 @@ public final class Store {
     }
 
     public static String reelSiteId(Map<String, Object> reel) {
-        String s = U.str(PROJECTS.getOrDefault(U.str(reel, "project"), Map.of()), "site");
+        String s = U.str(Model.project(reel), "site");   // the site this video was made on (kept if the project's changed later)
         return s.isEmpty() ? "unknown-site" : s;
     }
 

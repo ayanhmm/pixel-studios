@@ -46,7 +46,60 @@ final class Library {
     static Map<String, Object> imageOut(Map<String, Object> a) {
         Map<String, Object> o = new java.util.LinkedHashMap<>(a);
         o.put("url", "user-data/" + U.str(a, "file"));
+        o.put("kind", U.str(a, "file").toLowerCase(Locale.ROOT).endsWith(".svg") ? "svg" : "picture");   // drawn in code, or a picture
+        if (!o.containsKey("tags")) o.put("tags", List.of());
         return o;
+    }
+
+    /** Tags as given (a list, or text with commas): lower case, trimmed, at most 12 of at most 30 characters; null if bad. */
+    static List<Object> tags(Object v) {
+        List<Object> out = new ArrayList<>();
+        if (v == null) return out;
+        for (Object o : v instanceof String s ? List.of((Object[]) s.split(",")) : U.list(v)) {
+            String t = String.valueOf(o).strip().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
+            if (t.isEmpty() || out.contains(t)) continue;
+            if (t.length() > 30 || out.size() >= 12) return null;
+            out.add(t);
+        }
+        return out;
+    }
+
+    /** user-data/media/image-index.json: every image in one file (id, name, kind, tags, rig, file, licence, source), so
+     *  an AI agent (or anything else) finds an image that's already here with one read, before looking anywhere else.
+     *  Written again after every change; never versioned. */
+    static Path indexPath() { return Layout.dir("images").getParent().resolve("image-index.json"); }
+
+    static void writeIndex() {
+        try {
+            List<Object> all = new ArrayList<>();
+            for (Object o : list(Store.IMAGES)) {
+                Map<String, Object> x = U.map(o), e = new java.util.LinkedHashMap<>();
+                for (String k : List.of("id", "name", "tags", "rig", "file", "source", "license", "license_name", "creator", "credit", "landing", "created")) if (x.get(k) != null && !"".equals(x.get(k))) e.put(k, x.get(k));
+                e.put("kind", U.str(x, "file").toLowerCase(Locale.ROOT).endsWith(".svg") ? "svg" : "picture");
+                e.put("url", "/user-data/" + U.str(x, "file"));
+                all.add(e);
+            }
+            Map<String, Object> idx = U.obj("_note", "Every image in Pixel Studios (Catalog → Images), kept up to date by the studio. Check here first: use an image that's already here before searching online or making one.",
+                    "updated", U.stamp(), "count", (long) all.size(), "images", all);
+            Path p = indexPath(), tmp = p.resolveSibling(p.getFileName() + ".tmp");
+            Files.createDirectories(p.getParent());
+            Files.writeString(tmp, Json.pretty(idx));
+            Files.move(tmp, p, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException e) {
+            System.err.println("Couldn't write the image index: " + e.getMessage());
+        }
+    }
+
+    /** A new picture in the image library, from a file saved in user-data/; an SVG's rig parts are noted. */
+    static Map<String, Object> addImage(String title, String saved, String source, List<Object> tags) throws IOException {
+        Map<String, Object> e = U.obj("id", "img-" + U.hex(3), "name", title, "file", saved, "source", source, "tags", tags, "created", U.stamp());
+        if (saved.endsWith(".svg")) {
+            List<String> rig = Images.rigParts(Files.readString(Config.UD.resolve(saved)));
+            if (!rig.isEmpty()) e.put("rig", rig);
+        }
+        Store.IMAGES.put(U.str(e, "id"), e);
+        Store.writeJson(imageDir().resolve(U.str(e, "id") + ".json"), e);
+        return e;
     }
 
     /** A file name that's free in dir, readable, from the name the owner gave (never replacing a file). */
@@ -68,6 +121,8 @@ final class Library {
         Map<String, Object> e = U.obj("id", "img-" + U.hex(3), "name", name, "file", Store.udRel(dst), "source", source, "created", U.stamp());
         Store.IMAGES.put(U.str(e, "id"), e);
         Store.writeJson(imageDir().resolve(U.str(e, "id") + ".json"), e);
+        writeIndex();
+        writeIndex();
         return e;
     }
 
@@ -118,18 +173,35 @@ final class Library {
                 if (q.upload() == null || !Images.EXT.contains(Main.ext(Path.of(q.filename())))) return Api.Resp.err(400, "Choose a picture.");
                 String title = q.query().getOrDefault("name", "").strip();
                 if (title.isEmpty()) title = Path.of(q.filename()).getFileName().toString().replaceFirst("\\.[^.]*$", "");
-                String saved = Images.save(q.upload(), q.filename(), "library", title, 2048);
-                Map<String, Object> e = U.obj("id", "img-" + U.hex(3), "name", title, "file", saved, "source", "upload", "created", U.stamp());
-                Store.IMAGES.put(U.str(e, "id"), e);
-                Store.writeJson(imageDir().resolve(U.str(e, "id") + ".json"), e);
-                return Api.Resp.ok(imageOut(e));
+                List<Object> tags = tags(q.query().get("tags"));
+                if (tags == null) return Api.Resp.err(400, "At most 12 tags, each at most 30 characters.");
+                String saved;
+                try { saved = Images.save(q.upload(), q.filename(), "library", title, 2048); }
+                catch (IllegalArgumentException x) { return Api.Resp.err(400, x.getMessage()); }
+                return Api.Resp.ok(imageOut(addImage(title, saved, "upload", tags)));
+            }
+            if (q.is("POST", "images", "code")) {   // SVG drawn in code, pasted: {name, svg, tags?}
+                String title = U.str(body, "name").strip();
+                if (title.isEmpty() || title.length() > 80) return Api.Resp.err(400, "Give it a name of at most 80 characters.");
+                List<Object> tags = tags(body.get("tags"));
+                if (tags == null) return Api.Resp.err(400, "At most 12 tags, each at most 30 characters.");
+                String saved;
+                try { saved = Images.saveSvg(Layout.dir("images").resolve("library"), U.str(body, "svg"), title); }
+                catch (IllegalArgumentException x) { return Api.Resp.err(400, x.getMessage()); }
+                return Api.Resp.ok(imageOut(addImage(title, saved, "code", tags)));
             }
             if (parts.size() != 2) return null;
             Map<String, Object> e = Store.IMAGES.get(parts.get(1));
             if (e == null) return Api.Resp.err(404, "No such picture.");
             if (q.method().equals("POST")) {
                 if (!U.str(body, "name").isBlank()) e.put("name", U.str(body, "name").strip());
+                if (body.containsKey("tags")) {
+                    List<Object> tags = tags(body.get("tags"));
+                    if (tags == null) return Api.Resp.err(400, "At most 12 tags, each at most 30 characters.");
+                    e.put("tags", tags);
+                }
                 Store.writeJson(imageDir().resolve(U.str(e, "id") + ".json"), e);
+                writeIndex();
                 return Api.Resp.ok(imageOut(e));
             }
             if (q.method().equals("DELETE")) {
@@ -137,6 +209,7 @@ final class Library {
                 Images.delete(U.str(e, "file"));
                 Files.deleteIfExists(imageDir().resolve(U.str(e, "id") + ".json"));
                 Store.touch(imageDir().resolve(U.str(e, "id") + ".json"));
+                writeIndex();
                 return Api.Resp.ok(U.obj("ok", true));
             }
         }

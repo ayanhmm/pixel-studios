@@ -72,6 +72,8 @@ public final class Api {
         Resp lm = LocalModels.network(q);   // starting, stopping and testing local models: outside the lock
         if (lm != null) return lm;
         if (q.is("GET", "openverse", "search")) return Openverse.search(q.query());   // free, openly licensed audio (Catalog → Audio)
+        if (q.is("GET", "commons", "search")) return Commons.search(q.query());   // Wikimedia Commons pictures and SVGs (Catalog → Images)
+        if (q.is("POST", "commons", "save")) return Commons.save(q.body());   // free, openly licensed audio (Catalog → Audio)
         if (q.is("POST", "openverse", "save")) return Openverse.save(q.body());
         if (q.is("POST", "connections", "check")) {
             Map<String, Object> result = Connections.checkAll();
@@ -625,8 +627,7 @@ public final class Api {
                 Map<String, Object> bc = U.map(body.get("crop"));
                 if (bc.isEmpty() || List.of("top", "bottom", "left", "right").stream().allMatch(k -> U.num(bc, k) == 0)) body.remove("crop");
             }
-            String oldFmt = Model.projectFormat(p);
-            String oldCrop = Json.write(p.get("crop"));
+            Map<String, Object> before = U.map(Json.parse(Json.write(p)));   // what its existing videos have been using
             for (String k : PROJECT_FIELDS) if (body.containsKey(k)) p.put(k, body.get(k));
             Scenes.applyVideo(p, body);   // what its videos get by default: language, voice, subtitles, template, music mood, maker, camera
             Templates.applyLists(p, body, false);   // the templates it uses (its default among them)
@@ -650,11 +651,12 @@ public final class Api {
             }
             Store.PROJECTS.put(pid, p);
             Store.saveProject(p);
-            boolean recrop = !Model.projectFormat(p).equals(oldFmt);
-            if (recrop || !Json.write(p.get("crop")).equals(oldCrop) || body.containsKey("crops") || body.containsKey("brand")) Media.projectChanged(pid);   // built videos are out of date
+            int kept = before.containsKey("id") ? Model.freezeForVideos(before, p) : 0;   // existing videos keep their settings; new ones get the new defaults
+            boolean recrop = false;   // nothing already made changes: its videos kept the shape, crop and watermark they had
             Map<String, Object> out = new LinkedHashMap<>(p);
             out.put("recropping", recrop);
-            out.put("crop_changed", !Json.write(p.get("crop")).equals(oldCrop));
+            out.put("crop_changed", false);
+            out.put("videos_kept", kept);   // how many existing videos kept the settings they had
             return Resp.ok(out);
         }
         if (q.method().equals("DELETE") && q.parts().size() == 2 && q.parts().get(0).equals("projects")) {
@@ -676,13 +678,15 @@ public final class Api {
             Map<String, Object> img = Store.IMAGES.get(U.str(body, "image"));
             if (p == null || img == null) return Resp.err(404, "No such project or picture.");
             try {
+                Map<String, Object> before = U.map(Json.parse(Json.write(p)));   // its existing videos keep the template they had
                 Map<String, Object> tpl = U.map(p.get("yt_thumb"));
                 String saved = Images.save(Config.UD.resolve(U.str(img, "file")), U.str(img, "file"), "thumbs", U.str(p, "name") + " template", 1920);
-                Images.delete(U.str(tpl, "image"));
+                if (!Model.hasVideos(p)) Images.delete(U.str(tpl, "image"));
                 tpl.put("image", saved);
                 if (!tpl.containsKey("auto")) tpl.put("auto", true);
                 p.put("yt_thumb", tpl);
                 Store.saveProject(p);
+                Model.freezeForVideos(before, p);
                 return Resp.ok(p);
             } catch (IOException e) { return Resp.err(500, "Couldn't use that picture: " + e.getMessage()); }
         }

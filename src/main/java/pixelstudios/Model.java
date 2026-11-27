@@ -41,8 +41,52 @@ public final class Model {
             "instagram", List.of("caption"),
             "youtube", List.of("title", "description", "tags", "privacy", "category", "made_for_kids", "synthetic"));
 
+    /** A video's project, as that video sees it: the project's settings, except the ones that changed after the video was
+     *  made, which it keeps as they were then (reel.frozen = {field: {v: value}}). Read only: never save what this returns. */
     public static Map<String, Object> project(Map<String, Object> reel) {
-        return Store.PROJECTS.getOrDefault(U.str(reel, "project"), new LinkedHashMap<>());
+        Map<String, Object> p = Store.PROJECTS.getOrDefault(U.str(reel, "project"), new LinkedHashMap<>());
+        Map<String, Object> frozen = U.map(reel == null ? null : reel.get("frozen"));
+        if (frozen.isEmpty()) return p;
+        Map<String, Object> out = new LinkedHashMap<>(p);
+        for (Map.Entry<String, Object> e : frozen.entrySet()) {
+            Object v = U.map(e.getValue()).get("v");
+            if (v == null) out.remove(e.getKey()); else out.put(e.getKey(), v);
+        }
+        return out;
+    }
+
+    /** The project settings a video uses, which it keeps when the project's defaults change later (only new videos get
+     *  the new defaults). Not frozen: its name, folder, picture, story items and the accounts it may post to. */
+    public static final List<String> FROZEN = List.of("site", "format", "crop", "crops", "brand", "trim", "times", "prompt_prefix", "prompt_suffix", "credit",
+            "clip_length", "source_url", "audio", "caption_site", "caption_template", "thumb_mode", "yt_thumb", "yt_title_template", "yt_description_template",
+            "yt_tags", "yt_privacy", "yt_category", "yt_made_for_kids", "yt_synthetic", "templates",
+            "language", "voice", "subtitles", "template", "music_mood", "maker", "camera");
+
+    /** Whether the project has any videos (a picture they may still use isn't deleted then). */
+    public static boolean hasVideos(Map<String, Object> project) {
+        for (Map<String, Object> r : Store.REELS.values()) if (U.str(r, "project").equals(U.str(project, "id"))) return true;
+        return false;
+    }
+
+    /** The project changed from `before` to `after`: every existing video keeps the old value of each setting that
+     *  changed (unless it already kept one). Call under the lock. Returns how many videos kept something. */
+    public static int freezeForVideos(Map<String, Object> before, Map<String, Object> after) {
+        List<String> changed = new ArrayList<>();
+        for (String k : FROZEN) if (!Json.write(before.get(k)).equals(Json.write(after.get(k)))) changed.add(k);
+        if (changed.isEmpty()) return 0;
+        int n = 0;
+        for (Map<String, Object> r : Store.REELS.values()) {
+            if (!U.str(r, "project").equals(U.str(after, "id"))) continue;
+            Map<String, Object> frozen = new LinkedHashMap<>(U.map(r.get("frozen")));
+            boolean any = false;
+            for (String k : changed) if (!frozen.containsKey(k)) { frozen.put(k, U.obj("v", Json.parse(Json.write(before.get(k))))); any = true; }
+            if (!any) continue;
+            r.put("frozen", frozen);
+            Store.saveReel(r);
+            Store.touchReel(r);
+            n++;
+        }
+        return n;
     }
 
     public static String projectFormat(Map<String, Object> project) {

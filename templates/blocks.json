@@ -651,6 +651,156 @@
    "instruction": "Characters: each stays at its place and slowly grows and shrinks by {amount}% (one breath every 2.4 s), as if breathing."
   },
   {
+   "id": "talking",
+   "kind": "character",
+   "name": "Talking",
+   "motion": "talk",
+   "note": "Fades in and talks: a rigged SVG character's mouth moves with the narration, it blinks and nods. A picture just fades in.",
+   "settings": [
+    {
+     "key": "delay",
+     "label": "Starts after",
+     "type": "number",
+     "default": 0.3,
+     "min": 0,
+     "max": 5,
+     "step": 0.1,
+     "unit": "s"
+    },
+    {
+     "key": "nod",
+     "label": "Nods while talking",
+     "type": "number",
+     "default": 3,
+     "min": 0,
+     "max": 10,
+     "step": 0.5,
+     "unit": "°"
+    },
+    {
+     "key": "blink",
+     "label": "Blinks every",
+     "type": "number",
+     "default": 3.6,
+     "min": 1.5,
+     "max": 10,
+     "step": 0.1,
+     "unit": "s"
+    }
+   ],
+   "instruction": "Characters: each fades in at its place over 0.5 s, starting {delay} s in. A rigged SVG character blinks every {blink} s (eyes squeezed shut for a moment). The first character speaks the narration: while each word is said its mouth opens and closes about four times a second (ps-mouth-open shown, ps-mouth-closed hidden, alternating), and its head tilts up to {nod}° either way every 1.4 s. A picture character (not rigged) only fades in."
+  },
+  {
+   "id": "wave-hello",
+   "kind": "character",
+   "name": "Wave hello",
+   "motion": "wave",
+   "note": "Fades in, waves with its outer arm, then talks. Needs a rigged SVG character to wave; a picture just fades in.",
+   "settings": [
+    {
+     "key": "delay",
+     "label": "Starts after",
+     "type": "number",
+     "default": 0.3,
+     "min": 0,
+     "max": 5,
+     "step": 0.1,
+     "unit": "s"
+    },
+    {
+     "key": "wave_for",
+     "label": "Waves for",
+     "type": "number",
+     "default": 2.2,
+     "min": 0.8,
+     "max": 6,
+     "step": 0.1,
+     "unit": "s"
+    },
+    {
+     "key": "nod",
+     "label": "Nods while talking",
+     "type": "number",
+     "default": 3,
+     "min": 0,
+     "max": 10,
+     "step": 0.5,
+     "unit": "°"
+    },
+    {
+     "key": "blink",
+     "label": "Blinks every",
+     "type": "number",
+     "default": 3.6,
+     "min": 1.5,
+     "max": 10,
+     "step": 0.1,
+     "unit": "s"
+    }
+   ],
+   "instruction": "Characters: each fades in at its place over 0.5 s, starting {delay} s in, then raises the arm on the outer side of the picture to about 150° from hanging and waves it (between 122° and 155°) for {wave_for} s, then lowers it. A rigged character blinks every {blink} s; the first one speaks the narration with its mouth moving through each word and nods up to {nod}°. A picture character only fades in."
+  },
+  {
+   "id": "walk-in",
+   "kind": "character",
+   "name": "Walk in",
+   "motion": "walk-in",
+   "note": "Walks in from the side (legs and arms swinging, a small bounce in each step), stops at its place and talks. A picture slides in.",
+   "settings": [
+    {
+     "key": "delay",
+     "label": "Starts after",
+     "type": "number",
+     "default": 0.3,
+     "min": 0,
+     "max": 5,
+     "step": 0.1,
+     "unit": "s"
+    },
+    {
+     "key": "from",
+     "label": "Comes from",
+     "type": "select",
+     "default": "left",
+     "options": [
+      "left",
+      "right"
+     ]
+    },
+    {
+     "key": "walk",
+     "label": "Walking takes",
+     "type": "number",
+     "default": 1.8,
+     "min": 0.5,
+     "max": 5,
+     "step": 0.1,
+     "unit": "s"
+    },
+    {
+     "key": "nod",
+     "label": "Nods while talking",
+     "type": "number",
+     "default": 3,
+     "min": 0,
+     "max": 10,
+     "step": 0.5,
+     "unit": "°"
+    },
+    {
+     "key": "blink",
+     "label": "Blinks every",
+     "type": "number",
+     "default": 3.6,
+     "min": 1.5,
+     "max": 10,
+     "step": 0.1,
+     "unit": "s"
+    }
+   ],
+   "instruction": "Characters: each walks in from beyond the {from} edge to its place at an even pace over {walk} s, starting {delay} s in: its legs swing 22° forwards and back every half second, its arms swing the other way, and it bounces 1.5% of its height with every step. Then it stands; a rigged character blinks every {blink} s and the first one speaks the narration (mouth moving through each word, nodding up to {nod}°). A picture character slides in the same way without moving its legs."
+  },
+  {
    "id": "gold-fade",
    "kind": "big_text",
    "name": "Gold, fading in",
