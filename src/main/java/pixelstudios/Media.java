@@ -29,7 +29,7 @@ final class Media {
     static boolean hasAudio(Path p) { return !probe(p, "stream=index", "a").isEmpty(); }
 
     static double duration(Path p) {
-        try { return U.round2(Double.parseDouble(probe(p, "format=duration", null))); } catch (NumberFormatException e) { return 0.0; }
+        try { return U.round3(Double.parseDouble(probe(p, "format=duration", null))); } catch (NumberFormatException e) { return 0.0; }
     }
 
     // ------------------------------------------------------------ ffmpeg
@@ -66,7 +66,7 @@ final class Media {
 
     /** Join clips, re-encoded (not stream-copied) so the video has an even 30 fps and audio exactly in step. */
     /** One clip for {@link #build}: its original file, the crop to cut, and its length. */
-    record Part(Path src, Map<String, Object> crop, double duration, Map<String, Object> brand, Map<String, Object> edit) {
+    record Part(Path src, Map<String, Object> crop, double duration, List<Map<String, Object>> brand, Map<String, Object> edit) {
         /** Where the clip starts and ends (seconds into the original), and how fast it plays. */
         double start() { return Math.max(0, U.num(edit, "start")); }
         double end(double full) { double e = U.num(edit, "end"); return e > start() + 0.1 && e < full ? e : full; }
@@ -138,13 +138,14 @@ final class Media {
             }
             String cut = keepExpr == null ? String.format(Locale.ROOT, "trim=start=%.3f:end=%.3f,setpts=(PTS-STARTPTS)/%.4f,", s0, s1, sp)
                     : String.format(Locale.ROOT, "fps=30,select='%s',setpts=N/30/TB/%.4f,", keepExpr, sp);
-            if (p.brand() == null) f.append('[').append(i).append(":v:0]").append(cut).append(cropFilter(p.crop(), wh)).append(",setpts=PTS-STARTPTS[v").append(i).append("];");
-            else {   // crop and fit, then stamp the owner's watermark on the finished picture
+            if (p.brand() == null || p.brand().isEmpty()) f.append('[').append(i).append(":v:0]").append(cut).append(cropFilter(p.crop(), wh)).append(",setpts=PTS-STARTPTS[v").append(i).append("];");
+            else {   // crop and fit, then stamp the owner's watermarks on the finished picture
                 f.append('[').append(i).append(":v:0]").append(cut).append(cropFilter(p.crop(), wh)).append(",setpts=PTS-STARTPTS[c").append(i).append("];");
                 List<String> pic = new ArrayList<>();
                 try { f.append(Brand.filter(p.brand(), wh, "[c" + i + "]", "[v" + i + "]", pic, extra, temp)).append(';'); }
                 catch (IOException e) { throw new UncheckedIOException(e); }
-                if (!pic.isEmpty()) { silent.addAll(pic); extra++; }
+                silent.addAll(pic);
+                extra += java.util.Collections.frequency(pic, "-i");
             }
             String a;
             if (hasAudio(p.src()) && !p.mute())
@@ -299,17 +300,17 @@ final class Media {
                         if (b - a < 0.05) continue;
                         if (a <= 0.05) st = Math.max(st, b);
                         else if (b >= d - 0.05) en = Math.min(en, a);
-                        else cuts.add(U.obj("from", U.round2(a), "to", U.round2(b)));
+                        else cuts.add(U.obj("from", U.round3(a), "to", U.round3(b)));
                     }
                     if (en - st >= 0.5) {
-                        e.put("start", U.round2(st));
-                        e.put("end", U.round2(en));
+                        e.put("start", U.round3(st));
+                        e.put("end", U.round3(en));
                         if (!cuts.isEmpty()) e.put("cuts", cuts);
                         e.put("from_site", true);
                     }
                 }
                 // the end of the clip is its length unless trimmed: kept in the record, so it's there before anything is played
-                if (U.num(e, "end") <= U.num(e, "start") || U.num(e, "end") > d) e.put("end", U.round2(d));
+                if (U.num(e, "end") <= U.num(e, "start") || U.num(e, "end") > d) e.put("end", U.round3(d));
                 if (!e.containsKey("start")) e.put("start", 0.0);
                 if (!clip.containsKey("edit") && "music".equals(U.str(U.map(proj.get("audio")), "mode"))) e.put("mute", true);   // music instead of the clips' sound
                 clip.put("edit", e);

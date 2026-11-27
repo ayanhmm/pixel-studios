@@ -231,7 +231,7 @@ final class Extras {
             else if (body.get("frame") instanceof Number) {
                 if (!U.truthy(reel, "final")) return Api.Resp.err(400, "Build the video first, then pick a frame from it.");
                 double t = Math.min(U.num(body, "frame"), Math.max(0, U.num(reel, "final_duration") - 0.05));
-                setThumb(reel, frame(reel, t), "frame", U.round2(t));
+                setThumb(reel, frame(reel, t), "frame", U.round3(t));
             } else return Api.Resp.err(400, "Send {frame: seconds} or {project: true}.");
         } catch (IOException e) {
             return Api.Resp.err(400, e.getMessage());

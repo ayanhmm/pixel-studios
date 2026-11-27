@@ -70,6 +70,8 @@ public final class Store {
     public static final Map<String, Map<String, Object>> SITE_TRIMS = new LinkedHashMap<>();
     /** The owner's own watermarks (Brand): id -> {id, name, kind, image, text, color, created}. */
     public static final Map<String, Map<String, Object>> WATERMARKS = new LinkedHashMap<>();
+    /** The watermark folders in order, empty ones too (user-data/watermark-folders.json); the folder itself is on each watermark. */
+    public static final List<Object> WM_FOLDERS = new ArrayList<>();
     /** The caption &amp; hashtag library (Extras): id -> {id, kind, name, text}. */
     public static final Map<String, Map<String, Object>> LIBRARY = new LinkedHashMap<>();
     /** The owner's audio and pictures in the catalog (Library): id -> entry. */
@@ -324,6 +326,7 @@ public final class Store {
         SITE_MARKS.clear();
         SITE_TRIMS.clear();
         WATERMARKS.clear();
+        WM_FOLDERS.clear();
         LIBRARY.clear();
         AUDIO.clear();
         IMAGES.clear();
@@ -346,6 +349,8 @@ public final class Store {
                     SITE_TRIMS.put(U.str(m, "site"), U.obj("start", U.num(m, "trim_start"), "end", U.num(m, "trim_end")));
             }
         }
+        Map<String, Object> wmf = readJson(ud().resolve("watermark-folders.json"));
+        if (wmf != null) WM_FOLDERS.addAll(U.list(wmf.get("folders")));
         Map<String, Object> lay = readJson(layoutPath());
         if (lay != null) LAYOUT.putAll(U.clean(lay));
         for (Path f : sortedJson(ud().resolve("ideas"))) {

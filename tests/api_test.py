@@ -1199,9 +1199,27 @@ def t_brand(ctx):
     logo = ctx["data"].parent / "logo.png"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=red@0.9:s=200x100,format=rgba", "-frames:v", "1", str(logo)], check=True)
     st_, d = call("POST", f"/api/watermarks/{pm['id']}/image", raw=logo.read_bytes(), headers={"X-Filename": "logo.png"})
-    assert st_ == 200 and d["image"].startswith("images/watermarks/") and d["image"].endswith(".png"), d
-    marks = {w["id"]: w for w in state()["watermarks"]}
-    assert set(marks) >= {tm["id"], pm["id"]} and marks[pm["id"]]["file"].startswith("user-data/images/watermarks/")
+    assert st_ == 200 and d["image"].startswith("watermarks/pictures/") and d["image"].endswith(".png"), d   # apart from the image catalog
+    stt = state()
+    marks = {w["id"]: w for w in stt["watermarks"]}
+    assert set(marks) >= {tm["id"], pm["id"]} and marks[pm["id"]]["file"].startswith("user-data/watermarks/pictures/")
+    assert any(f["id"] == "arial-bold" for f in stt["watermark_fonts"])
+    assert call("GET", "/" + marks[pm["id"]]["file"])[0] == 200   # the picture is shown in the studio
+    # fonts, styles, a default place for every shape and its own place for one; folders
+    for bad in ({"font": "nope"}, {"style": "glow"}, {"places": {"round": {"x": 1}}}, {"place": {"x": 150}}):
+        st_, _ = call("POST", "/api/watermarks", {"id": tm["id"], **bad})
+        assert st_ == 400, bad
+    ok("/api/watermarks", {"id": tm["id"], "font": "impact", "style": "outline", "place": {"x": 50, "y": 10, "size": 5, "opacity": 100},
+                           "places": {"landscape": {"x": 20, "y": 20, "size": 8, "opacity": 90}}})
+    ok("/api/watermarks/folders", {"name": "Logos"})
+    st_, _ = call("POST", "/api/watermarks/folders", {"name": "Logos"})
+    assert st_ == 400
+    ok("/api/watermarks", {"id": pm["id"], "folder": "Logos"})
+    ok("/api/watermarks/folders", {"name": "Brand", "from": "Logos"})
+    stt = state()
+    assert stt["watermark_folders"] == ["Brand"] and next(w for w in stt["watermarks"] if w["id"] == pm["id"])["folder"] == "Brand"
+    ok("/api/watermarks/folders/Brand", method="DELETE")
+    assert next(w for w in state()["watermarks"] if w["id"] == pm["id"])["folder"] == ""
     st_, _ = call("POST", "/api/projects", {"name": "B bad", "topic": "t", "site": "kling", "brand": {"mark": "nope"}})
     assert st_ == 400
     st_, _ = call("POST", "/api/projects", {"name": "B bad", "topic": "t", "site": "kling", "brand": {"mark": pm["id"], "opacity": 150}})
@@ -1231,6 +1249,20 @@ def t_brand(ctx):
     assert "brand" not in reel(r["id"])["clips"][0]
     built(r)
     assert texted != region(final, 440, 920, 200, 80), "the text watermark should show in the middle"
+    # several watermarks on one video; one left without a place uses its own (the text's: top middle for this shape)
+    st_, _ = call("POST", f"/api/reels/{r['id']}", {"brand": {"marks": [{"mark": pm["id"]}] * 7}})
+    assert st_ == 400
+    ok(f"/api/reels/{r['id']}", {"brand": {"marks": [{"mark": pm["id"], "x": 85, "y": 90, "size": 20, "opacity": 100}, {"mark": tm["id"]}]}})
+    built(r)
+    assert region(final, 860, 1680, 60, 40) != plain, "the picture should be there"
+    top = region(final, 440, 150, 200, 80)
+    ok(f"/api/reels/{r['id']}", {"brand": {"marks": [{"mark": pm["id"], "x": 85, "y": 90, "size": 20, "opacity": 100}]}})
+    built(r)
+    assert top != region(final, 440, 150, 200, 80), "the text should sit at its own place (top middle)"
+    # a clip's own name
+    st_, _ = call("POST", f"/api/reels/{r['id']}/clips/{cid}", {"name": "x" * 61})
+    assert st_ == 400
+    assert ok(f"/api/reels/{r['id']}/clips/{cid}", {"name": "  Hook shot "})["name"] == "Hook shot"
     # one crop for every clip of the video: wins over the project's, loses to a clip's own
     st_, _ = call("POST", f"/api/reels/{r['id']}", {"crop": {"top": 95}})
     assert st_ == 400

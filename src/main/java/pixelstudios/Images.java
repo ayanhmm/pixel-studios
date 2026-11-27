@@ -17,10 +17,14 @@ final class Images {
 
     /** Resize src into user-data/images/&lt;folder&gt;/&lt;name&gt;-&lt;random&gt;.jpg|png and return its path inside user-data/. */
     static String save(Path src, String originalName, String folder, String name, int maxSide) throws IOException {
+        return saveTo(Config.UD.resolve("images").resolve(folder), src, originalName, name, maxSide);
+    }
+
+    /** The same, into any folder inside user-data/ (watermark pictures go to user-data/watermarks/pictures/). */
+    static String saveTo(Path dir, Path src, String originalName, String name, int maxSide) throws IOException {
         String ext = Main.ext(Path.of(originalName.isEmpty() ? "x" : originalName));
         if (!EXT.contains(ext)) throw new IllegalArgumentException("That isn't a picture (use JPEG, PNG, HEIC, WebP or GIF).");
         boolean png = ext.equals(".png");
-        Path dir = Config.UD.resolve("images").resolve(folder);
         Files.createDirectories(dir);
         Path out = dir.resolve(U.slug(name, "picture") + "-" + U.hex(3) + (png ? ".png" : ".jpg"));
         List<String> cmd = new java.util.ArrayList<>(List.of("sips", "-s", "format", png ? "png" : "jpeg"));
@@ -47,11 +51,11 @@ final class Images {
         return best == 0 ? Integer.MAX_VALUE : best;
     }
 
-    /** Delete a picture this app saved (only ever inside user-data/images/). */
+    /** Delete a picture this app saved (only ever inside user-data/images/ or user-data/watermarks/pictures/). */
     static void delete(String udPath) {
         if (udPath == null || udPath.isEmpty()) return;
         Path p = Config.UD.resolve(udPath).toAbsolutePath().normalize();
-        if (!p.startsWith(Config.UD.resolve("images"))) return;
+        if (!p.startsWith(Config.UD.resolve("images").toAbsolutePath().normalize()) && !p.startsWith(Brand.picturesDir().toAbsolutePath().normalize())) return;
         try { Files.deleteIfExists(p); } catch (IOException ignored) { /* already gone */ }
     }
 

@@ -197,6 +197,8 @@ public final class Api {
         List<Object> marks = new ArrayList<>();
         for (Object w : Brand.all()) marks.add(Brand.out(U.map(w)));
         st.put("watermarks", marks);
+        st.put("watermark_folders", Brand.folders());
+        st.put("watermark_fonts", Brand.fontsOut());
         st.put("library", Extras.library());
         List<Object> aud = new ArrayList<>(), imgs = new ArrayList<>();
         for (Object a : Library.list(Store.AUDIO)) aud.add(Library.audioOut(U.map(a)));

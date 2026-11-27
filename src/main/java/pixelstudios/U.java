@@ -87,6 +87,8 @@ public final class U {
     public static double now() { return System.currentTimeMillis() / 1000.0; }
 
     public static double round2(double v) { return Math.round(v * 100) / 100.0; }
+    /** To the millisecond: how times inside a video are kept. */
+    public static double round3(double v) { return Math.round(v * 1000) / 1000.0; }
 
     // ------------------------------------------------------------ names and domains
     public static String slug(String text, String fallback) {

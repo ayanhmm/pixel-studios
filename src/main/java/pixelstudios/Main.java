@@ -88,11 +88,11 @@ public final class Main {
             Map<String, String> query = query(uri.getRawQuery());
             if (path.equals("/") && query.containsKey("state")) { oauthReturn(ex, query); return; }   // back from Google sign-in
             if (path.startsWith("/user-data/")) {
-                // only videos inside reels/ and downloads/, and pictures inside images/, are ever served; never JSON, settings or tokens
+                // only videos inside reels/ and downloads/, and pictures inside images/ and watermarks/pictures/, are ever served; never JSON, settings or tokens
                 if (!localOnly(ex)) { sendJson(ex, 403, U.obj("error", "Local use only.")); return; }
                 Path target = Config.UD.resolve(path.substring("/user-data/".length()));
                 if (VIDEO_EXT.contains(ext(target))) file(ex, target, List.of(Config.UD.resolve("reels"), Config.UD.resolve("downloads")));
-                else if (Images.served(target)) file(ex, target, List.of(Config.UD.resolve("images")));
+                else if (Images.served(target)) file(ex, target, List.of(Config.UD.resolve("images"), Brand.picturesDir()));
                 else if (Library.AUDIO_EXT.contains(ext(target))) file(ex, target, List.of(Config.UD.resolve("audio").resolve("files")));
                 else sendJson(ex, 403, U.obj("error", "Forbidden"));
                 return;

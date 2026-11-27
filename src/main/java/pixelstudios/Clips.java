@@ -185,11 +185,16 @@ final class Clips {
                     if (badMark != null) return Api.Resp.err(400, "Watermark: " + badMark);
                     String badEdit = Media.editError(body.get("edit"));
                     if (badEdit != null) return Api.Resp.err(400, "Edit: " + badEdit);
-                    for (String k : List.of("prompt", "crop", "description", "brand", "edit")) if (body.containsKey(k)) clip.put(k, body.get(k));
+                    if (body.containsKey("name")) {   // its own name (double-click it on the video's page); empty = "Clip <n>" again
+                        String nm = U.str(body, "name").strip();
+                        if (nm.length() > 60) return Api.Resp.err(400, "Clip names are at most 60 characters.");
+                        body.put("name", nm);
+                    }
+                    for (String k : List.of("prompt", "crop", "description", "brand", "edit", "name")) if (body.containsKey(k)) clip.put(k, body.get(k));
                     if (body.containsKey("edit") && U.num(clip, "duration") > 0) {   // the end is never past the clip's length; no edit = the whole clip
                         double d = U.num(clip, "duration");
-                        Map<String, Object> e = body.get("edit") == null ? U.obj("start", 0.0, "end", U.round2(d)) : U.map(clip.get("edit"));
-                        if (U.num(e, "end") <= 0 || U.num(e, "end") > d) e.put("end", U.round2(d));
+                        Map<String, Object> e = body.get("edit") == null ? U.obj("start", 0.0, "end", U.round3(d)) : U.map(clip.get("edit"));
+                        if (U.num(e, "end") <= 0 || U.num(e, "end") > d) e.put("end", U.round3(d));
                         clip.put("edit", e);
                         body.put("edit", e);
                     }
