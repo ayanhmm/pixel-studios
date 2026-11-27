@@ -69,6 +69,8 @@ public final class Api {
         if (post && p.size() == 6 && p.get(0).equals("reels") && p.get(2).equals("publish") && Store.PLATFORMS.contains(p.get(3))
                 && p.get(5).equals("stats"))
             return Publish.refreshStats(p.get(3), p.get(4), List.of(p.get(1)));
+        Resp lm = LocalModels.network(q);   // starting, stopping and testing local models: outside the lock
+        if (lm != null) return lm;
         if (q.is("GET", "openverse", "search")) return Openverse.search(q.query());   // free, openly licensed audio (Catalog → Audio)
         if (q.is("POST", "openverse", "save")) return Openverse.save(q.body());
         if (q.is("POST", "connections", "check")) {
@@ -204,7 +206,8 @@ public final class Api {
         st.put("watermark_folders", Brand.folders());
         st.put("watermark_fonts", Brand.fontsOut());
         st.put("render_options", Scenes.options());
-        st.put("templates", Templates.out());   // blocks and templates (Resources → Templates)
+        st.put("templates", Templates.out());
+        st.put("local_models", LocalModels.list());   // blocks and templates (Resources → Templates)
         st.put("library", Extras.library());
         List<Object> aud = new ArrayList<>(), imgs = new ArrayList<>();
         for (Object a : Library.list(Store.AUDIO)) aud.add(Library.audioOut(U.map(a)));
@@ -361,6 +364,7 @@ public final class Api {
         if (r == null) r = Library.route(q);
         if (r == null) r = AgentScripts.route(q);
         if (r == null) r = Templates.route(q);
+        if (r == null) r = LocalModels.route(q);   // locally hosted tools and models (Catalog → Locally hosted)
         if (r == null) r = Backup.route(q);
         return r;
     }
@@ -465,7 +469,7 @@ public final class Api {
         return out.size() > 6 ? "At most 6 areas per site." : null;
     }
 
-    /** user-data/site-marks/&lt;site&gt;.json: its areas (all shapes), its areas per shape, its timed marks. */
+    /** user-data/catalog/site-marks/&lt;site&gt;.json: its areas (all shapes), its areas per shape, its timed marks. */
     static void saveSiteMarks(String sid) {
         Map<String, Object> f = U.obj("site", sid);   // only what the owner set: the rest keeps following the defaults
         if (Store.SITE_MARKS.containsKey(sid)) f.put("areas", Store.SITE_MARKS.get(sid));

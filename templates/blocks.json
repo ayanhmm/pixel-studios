@@ -62,6 +62,7 @@
      ]
     }
    ],
+   "instruction": "Frame: the place picture fills the whole frame edge to edge. No characters are drawn. The big text sits in the {text_at} third of the frame, centred, with 6% side margins; captions sit in their own zone (see Captions) and must not overlap the big text.",
    "needs": {
     "characters": 0
    }
@@ -95,6 +96,7 @@
      ]
     }
    ],
+   "instruction": "Frame: the place picture behind everything. One character (the scene's first character) stands centred horizontally, feet 3% above the bottom edge, its height {size}% of the frame height, keeping its own proportions. The big text sits in the {text_at} third, centred, never covering the character's face (the top 30% of the character).",
    "needs": {
     "characters": 1
    }
@@ -117,6 +119,7 @@
      "unit": "% of height"
     }
    ],
+   "instruction": "Frame: the place picture behind everything. One character (the scene's first character) stands with its centre at 28% of the frame width, feet 3% above the bottom edge, its height {size}% of the frame height. The big text sits to its right: left edge at 52% of the width, right margin 4%, top at 30% of the height, left-aligned.",
    "needs": {
     "characters": 1
    }
@@ -149,6 +152,7 @@
      "unit": "%"
     }
    ],
+   "instruction": "Frame: the place picture behind everything. Two characters face each other: the first on the left, the second on the right and mirrored horizontally so they face inward. Their centres are {gap}% of the frame width apart (each 10% further out from the middle than half of that), feet 3% above the bottom edge, each {size}% of the frame height tall.",
    "needs": {
     "characters": 2
    }
@@ -172,6 +176,7 @@
      ]
     }
    ],
+   "instruction": "Frame: no characters. The background (a colour, or a blurred place picture if the background block asks for one) fills the frame. The big text is the main subject: centred in the {text_at} third, large.",
    "needs": {
     "characters": 0,
     "text": true
@@ -191,6 +196,7 @@
      "default": ""
     }
    ],
+   "instruction": "Background: the scene's place picture (or the picture with id {picture} from the picture library, if set) covers the frame (cover-fit, centred) and does not move.",
    "needs": {
     "place": true
    }
@@ -239,6 +245,7 @@
      "unit": "s"
     }
    ],
+   "instruction": "Background: the scene's place picture (or library picture {picture}, if set) covers the frame and scales smoothly from {from}% to {to}% of its size over {duration} seconds, ease-in-out, centred; then it holds.",
    "needs": {
     "place": true
    }
@@ -287,6 +294,7 @@
      "unit": "s"
     }
    ],
+   "instruction": "Background: the scene's place picture (or library picture {picture}, if set) covers the frame and scales smoothly from {from}% to {to}% of its size over {duration} seconds, ease-in-out, centred; then it holds.",
    "needs": {
     "place": true
    }
@@ -335,6 +343,7 @@
      "unit": "s"
     }
    ],
+   "instruction": "Background: the scene's place picture (or library picture {picture}, if set) is scaled to 125% and glides horizontally towards the {direction} by {distance}% of the frame width over {duration} seconds, ease-in-out, never showing an edge.",
    "needs": {
     "place": true
    }
@@ -383,6 +392,7 @@
      "unit": "s"
     }
    ],
+   "instruction": "Background: the scene's place picture (or library picture {picture}, if set) is scaled to 125% and glides horizontally towards the {direction} by {distance}% of the frame width over {duration} seconds, ease-in-out, never showing an edge.",
    "needs": {
     "place": true
    }
@@ -421,6 +431,7 @@
      "unit": "%"
     }
    ],
+   "instruction": "Background: the scene's place picture (or library picture {picture}, if set) covers the frame, blurred by {blur} px (at 1080 px frame width) and darkened by {dim}%, so characters and text stand out. It does not move.",
    "needs": {
     "place": true
    }
@@ -445,6 +456,7 @@
      "default": "#3a1b3a"
     }
    ],
+   "instruction": "Background: a linear gradient at 160° from {colour} to {colour2} fills the frame. No place picture is used.",
    "needs": {
     "place": false
    }
@@ -486,7 +498,8 @@
      "step": 0.5,
      "unit": "% of height"
     }
-   ]
+   ],
+   "instruction": "Characters: each enters from beyond the left edge, sliding to its place in {enter} s (ease-out, slight overshoot), starting {delay} s into the scene; the second character starts 0.25 s after the first. Once in place it bobs gently up and down by {bob}% of its height, one bob every 1.6 s."
   },
   {
    "id": "slide-in-right",
@@ -525,7 +538,8 @@
      "step": 0.5,
      "unit": "% of height"
     }
-   ]
+   ],
+   "instruction": "Characters: each enters from beyond the right edge, sliding to its place in {enter} s (ease-out, slight overshoot), starting {delay} s into the scene; the second character starts 0.25 s after the first. Once in place it bobs gently by {bob}% of its height, one bob every 1.6 s."
   },
   {
    "id": "pop-in",
@@ -564,7 +578,8 @@
      "step": 0.5,
      "unit": "% of height"
     }
-   ]
+   ],
+   "instruction": "Characters: each pops in at its place, scaling from 0 to 110% and settling at 100% over {enter} s, starting {delay} s into the scene (the second 0.25 s later). Then it bobs gently by {bob}% of its height every 1.6 s."
   },
   {
    "id": "fade-in",
@@ -603,7 +618,8 @@
      "step": 0.5,
      "unit": "% of height"
     }
-   ]
+   ],
+   "instruction": "Characters: each fades from transparent to fully visible at its place over {enter} s, starting {delay} s into the scene (the second 0.25 s later). Then it bobs gently by {bob}% of its height every 1.6 s."
   },
   {
    "id": "still-character",
@@ -611,7 +627,8 @@
    "name": "Still",
    "motion": "still",
    "note": "Just there, no movement.",
-   "settings": []
+   "settings": [],
+   "instruction": "Characters: each is simply at its place for the whole scene, not moving."
   },
   {
    "id": "breathe",
@@ -630,7 +647,8 @@
      "step": 0.5,
      "unit": "%"
     }
-   ]
+   ],
+   "instruction": "Characters: each stays at its place and slowly grows and shrinks by {amount}% (one breath every 2.4 s), as if breathing."
   },
   {
    "id": "gold-fade",
@@ -671,7 +689,8 @@
      "step": 0.1,
      "unit": "s"
     }
-   ]
+   ],
+   "instruction": "Big text: the scene's on-screen text in font {font}, colour {colour}, height {size}% of the frame height, with a soft dark shadow. It fades in while rising 10% of its own height, over 0.8 s, starting {delay} s into the scene, and stays."
   },
   {
    "id": "typewriter",
@@ -712,7 +731,8 @@
      "step": 1,
      "unit": ""
     }
-   ]
+   ],
+   "instruction": "Big text: the scene's on-screen text in font {font}, colour {colour}, height {size}% of the frame height. It appears letter by letter at {speed} letters a second, starting 0.3 s into the scene, and stays."
   },
   {
    "id": "punch-centre",
@@ -749,7 +769,8 @@
      "step": 0.5,
      "unit": "% of height"
     }
-   ]
+   ],
+   "instruction": "Big text: the scene's on-screen text in font {font}, colour {colour}, outlined in {outline}, height {size}% of the frame height. It punches in from 240% size and transparent to 92% and then 100% over 0.6 s (a bounce), starting 0.2 s into the scene, and stays."
   },
   {
    "id": "lower-third",
@@ -786,7 +807,8 @@
      "step": 0.5,
      "unit": "% of height"
     }
-   ]
+   ],
+   "instruction": "Big text: a bar in {bar} starting at the left edge, 24% above the bottom, with the scene's on-screen text on it in font {font}, colour {colour}, height {size}% of the frame height, left-aligned. The bar slides in from the left over 0.6 s, starting 0.4 s into the scene."
   },
   {
    "id": "no-text",
@@ -795,6 +817,7 @@
    "motion": "none",
    "note": "No on-screen text, even if the scene has some.",
    "settings": [],
+   "instruction": "Big text: none. Do not show the scene's on-screen text, even if it has some.",
    "needs": {
     "text": false
    }
@@ -845,7 +868,8 @@
       "top"
      ]
     }
-   ]
+   ],
+   "instruction": "Captions: the narration, at the {position} of the frame (7% margin), centred, in font {font}, colour {colour}, height {size}% of the frame height, with a dark shadow. Show at most two lines at a time; each word turns {highlight} exactly while it is spoken (from the word timings)."
   },
   {
    "id": "karaoke-bar",
@@ -882,7 +906,8 @@
      "step": 0.5,
      "unit": "% of height"
     }
-   ]
+   ],
+   "instruction": "Captions: the narration on a dark translucent bar 7% above the bottom, in font {font}, colour {colour}, height {size}% of the frame height. A {fill} fill sweeps under the words in step with the voice (from the word timings)."
   },
   {
    "id": "two-line",
@@ -913,7 +938,8 @@
      "step": 0.5,
      "unit": "% of height"
     }
-   ]
+   ],
+   "instruction": "Captions: plain subtitles, at most two lines at a time, 6% above the bottom on a translucent dark box, in font {font}, colour {colour}, height {size}% of the frame height; each line shows while it is spoken."
   },
   {
    "id": "no-captions",
@@ -921,7 +947,8 @@
    "name": "No captions",
    "motion": "none",
    "note": "No words for the narration on screen.",
-   "settings": []
+   "settings": [],
+   "instruction": "Captions: none. Do not show the narration as text."
   },
   {
    "id": "camera-still",
@@ -929,7 +956,8 @@
    "name": "Still",
    "motion": "still",
    "note": "No camera move.",
-   "settings": []
+   "settings": [],
+   "instruction": "Camera: no move."
   },
   {
    "id": "push-in",
@@ -958,7 +986,8 @@
      "step": 0.5,
      "unit": "s"
     }
-   ]
+   ],
+   "instruction": "Camera: the whole scene (background, characters and big text, not the captions) slowly scales from 100% to {amount}% larger over {duration} seconds, ease-in-out, centred."
   },
   {
    "id": "pull-out",
@@ -987,7 +1016,8 @@
      "step": 0.5,
      "unit": "s"
     }
-   ]
+   ],
+   "instruction": "Camera: the whole scene (not the captions) starts {amount}% larger and slowly scales back to 100% over {duration} seconds, ease-in-out, centred."
   },
   {
    "id": "camera-pan",
@@ -1026,7 +1056,8 @@
      "step": 0.5,
      "unit": "s"
     }
-   ]
+   ],
+   "instruction": "Camera: the whole scene (not the captions), scaled to 115%, slides towards the {direction} by {distance}% of the frame width over {duration} seconds, ease-in-out."
   },
   {
    "id": "zoom-on-face",
@@ -1065,7 +1096,8 @@
      "step": 0.1,
      "unit": "s"
     }
-   ]
+   ],
+   "instruction": "Camera: at {delay} s into the scene, the whole scene (not the captions) zooms {amount}% closer over {duration} s, centred on the first character's face (its top 22%); then it holds."
   },
   {
    "id": "shake",
@@ -1104,7 +1136,8 @@
      "step": 0.1,
      "unit": "s"
     }
-   ]
+   ],
+   "instruction": "Camera: at {delay} s into the scene, the whole scene shakes for {duration} s, moving up to {strength}% of the frame size in quick alternating directions, then settles exactly where it was."
   },
   {
    "id": "cut",
@@ -1112,7 +1145,8 @@
    "name": "Cut",
    "motion": "cut",
    "note": "Straight to the next scene.",
-   "settings": []
+   "settings": [],
+   "instruction": "Transition: none; this scene cuts straight to the next."
   },
   {
    "id": "crossfade",
@@ -1131,7 +1165,8 @@
      "step": 0.1,
      "unit": "s"
     }
-   ]
+   ],
+   "instruction": "Transition: in the last {duration} s of this scene, crossfade into the next scene."
   },
   {
    "id": "dip-to-black",
@@ -1150,7 +1185,8 @@
      "step": 0.1,
      "unit": "s"
     }
-   ]
+   ],
+   "instruction": "Transition: in the last {duration} s of this scene, fade to black; the next scene fades in from black."
   },
   {
    "id": "flash",
@@ -1175,7 +1211,8 @@
      "type": "colour",
      "default": "#ffffff"
     }
-   ]
+   ],
+   "instruction": "Transition: over the last {duration} s of this scene, a full-frame {colour} flash rises to full and falls back as the next scene begins."
   },
   {
    "id": "whip",
@@ -1204,7 +1241,8 @@
      "step": 0.1,
      "unit": "s"
     }
-   ]
+   ],
+   "instruction": "Transition: over the last {duration} s, the whole scene whips out towards the {direction} with strong motion blur, and the next scene whips in from the opposite side."
   },
   {
    "id": "no-music",
@@ -1212,7 +1250,8 @@
    "name": "No music",
    "motion": "none",
    "note": "Only the voice.",
-   "settings": []
+   "settings": [],
+   "instruction": "Sound: no music; only the narration voice."
   },
   {
    "id": "soft-devotional",
@@ -1257,7 +1296,8 @@
      "step": 0.5,
      "unit": "s"
     }
-   ]
+   ],
+   "instruction": "Sound: music under the voice: the track with id {track} from the audio library if set, otherwise a Soft devotional track chosen by mood. Volume {volume}%; {duck} means lower it further while the voice speaks; fade it in and out over {fade} s; loop or trim it to the scene's length."
   },
   {
    "id": "calm",
@@ -1302,7 +1342,8 @@
      "step": 0.5,
      "unit": "s"
     }
-   ]
+   ],
+   "instruction": "Sound: music under the voice: the track with id {track} from the audio library if set, otherwise a Calm track chosen by mood. Volume {volume}%; {duck} means lower it further while the voice speaks; fade it in and out over {fade} s; loop or trim it to the scene's length."
   },
   {
    "id": "epic",
@@ -1347,7 +1388,8 @@
      "step": 0.5,
      "unit": "s"
     }
-   ]
+   ],
+   "instruction": "Sound: music under the voice: the track with id {track} from the audio library if set, otherwise a Epic track chosen by mood. Volume {volume}%; {duck} means lower it further while the voice speaks; fade it in and out over {fade} s; loop or trim it to the scene's length."
   },
   {
    "id": "tense",
@@ -1392,7 +1434,8 @@
      "step": 0.5,
      "unit": "s"
     }
-   ]
+   ],
+   "instruction": "Sound: music under the voice: the track with id {track} from the audio library if set, otherwise a Tense track chosen by mood. Volume {volume}%; {duck} means lower it further while the voice speaks; fade it in and out over {fade} s; loop or trim it to the scene's length."
   },
   {
    "id": "upbeat",
@@ -1437,7 +1480,8 @@
      "step": 0.5,
      "unit": "s"
     }
-   ]
+   ],
+   "instruction": "Sound: music under the voice: the track with id {track} from the audio library if set, otherwise a Upbeat track chosen by mood. Volume {volume}%; {duck} means lower it further while the voice speaks; fade it in and out over {fade} s; loop or trim it to the scene's length."
   }
  ]
 }

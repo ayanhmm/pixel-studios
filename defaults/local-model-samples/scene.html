@@ -1,0 +1,15 @@
+<!-- Pixel Studios: the sample scene a renderer is tested with (Catalog → Locally hosted → Test).
+     A scene for /render is plain HTML and CSS animations (no scripts needed), sized to the frame it's rendered at
+     (here 540 × 960) and lasting the given duration (here 2 s). A renderer host makes it into an MP4. -->
+<div class="ps-scene" style="position:absolute;inset:0;overflow:hidden;background:linear-gradient(160deg,#1b1f3a,#3a1b3a);font-family:-apple-system,Helvetica,Arial,sans-serif">
+  <style>
+    .ps-scene .sun { position:absolute; left:50%; top:30%; width:180px; height:180px; margin-left:-90px; border-radius:50%;
+      background:#f2c14e; animation: ps-rise 2s ease-in-out both; }
+    .ps-scene .title { position:absolute; left:8%; right:8%; top:62%; text-align:center; color:#fff; font-size:44px; font-weight:800;
+      animation: ps-in 1s ease-out 0.4s both; }
+    @keyframes ps-rise { from { transform: translateY(160px) scale(.7); } to { transform: translateY(0) scale(1); } }
+    @keyframes ps-in { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+  </style>
+  <div class="sun"></div>
+  <div class="title">Pixel Studios</div>
+</div>

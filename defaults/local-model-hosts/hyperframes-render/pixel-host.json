@@ -1,0 +1,13 @@
+{
+  "name": "HyperFrames renderer",
+  "role": "render",
+  "type": "service",
+  "start": "./start.sh --port {port}",
+  "port": 9104,
+  "health": "/health",
+  "idle_minutes": 10,
+  "start_timeout": 30,
+  "languages": [],
+  "voices": [],
+  "note": "HyperFrames (HeyGen, Apache 2.0) from npm, with its headless Chrome in ./cache. Needs Node 22+ and ffmpeg. Uses Google Chrome when installed, because HyperFrames' own Chrome 158 doesn't answer on this Mac."
+}

@@ -193,6 +193,7 @@ public final class Config {
     public static Map<String, Map<String, Object>> allSites() {
         Map<String, Map<String, Object>> all = new LinkedHashMap<>(BUILTIN_SITES);
         all.putAll(Store.CUSTOM_SITES);
+        all.putAll(LocalModels.asSites());   // models on this Mac, as sites of their role's kind (a project can use a local renderer)
         return all;
     }
 

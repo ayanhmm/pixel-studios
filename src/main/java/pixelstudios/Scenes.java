@@ -31,7 +31,7 @@ final class Scenes {
     static final List<String> SCENE_KEYS = List.of("narration", "on_screen_text", "camera", "length", "maker");
     static final List<String> LANGUAGES = List.of("en", "hi", "hinglish");
     static final List<String> MAKERS = List.of("site", "render", "custom");
-    static final Map<String, Object> DEFAULTS = U.obj("language", "", "voice", "", "subtitles", true, "template", "", "music_mood", "", "maker", "site", "camera", "");
+    static final Map<String, Object> DEFAULTS = U.obj("language", "", "voice", "", "subtitles", null, "template", "", "music_mood", "", "maker", "site", "camera", "");
 
     private static Map<String, Object> options;
 

@@ -84,10 +84,10 @@ final class Clips {
             return Api.Resp.ok(Model.reelOut(reel));
         }
         // ---- a copy to keep or share without posting: the finished video, one of its formats, or one clip cropped,
-        // saved in user-data/exports/ under a readable name and shown in Finder
+        // saved in user-data/work/exports/ under a readable name and shown in Finder
         if (sub.equals(List.of("export")) && m.equals("POST")) {
             String what = U.truthy(body, "what") ? U.str(body, "what") : "final";
-            Path dir = Config.UD.resolve("exports");
+            Path dir = Layout.dir("exports");
             Files.createDirectories(dir);
             String title = Media.readableName(reel, U.obj(), "x.mp4").replaceFirst(" - clip \\d+\\.mp4$", "");
             Path src = null, dst;
@@ -177,6 +177,7 @@ final class Clips {
         Map<String, Object> clip = Model.findClip(reel, sub.get(1));
         if (clip == null) return Api.Resp.err(404, "Clip not found");
         String action = sub.size() > 2 ? sub.get(2) : "";
+        if (action.equals("template-spec") && m.equals("GET")) return Api.Resp.ok(Templates.sceneSpec(reel, clip));   // what to make, exactly
         switch (action) {
             case "" -> {
                 if (m.equals("POST")) {
@@ -198,6 +199,7 @@ final class Clips {
                         for (Object o : U.list(body.get("story_refs"))) if (Story.item(reel, String.valueOf(o)) == null) return Api.Resp.err(400, "No character or place '" + o + "' in this video.");
                     }
                     String badScene = Scenes.sceneError(body);
+                    if (badScene == null) badScene = Templates.tweaksError(reel, clip, body);   // its own settings for its template's parts
                     if (badScene != null) return Api.Resp.err(400, "Scene: " + badScene);
                     Scenes.applyScene(clip, body);   // narration, on-screen text, camera, length, maker
                     for (String k : List.of("prompt", "crop", "description", "brand", "edit", "name", "story_refs")) if (body.containsKey(k)) clip.put(k, body.get(k));

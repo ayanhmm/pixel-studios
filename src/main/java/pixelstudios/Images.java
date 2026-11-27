@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-/** Pictures the user adds (project pictures, Idea Board pictures), kept in user-data/images/.
+/** Pictures the user adds (project pictures, Idea Board pictures), kept in user-data/media/images/.
  *  Resized with macOS's built-in sips, which also reads HEIC and WebP; PNGs stay PNG (transparency), the rest become JPEG. */
 final class Images {
     private Images() {}
@@ -15,12 +15,12 @@ final class Images {
     static final Set<String> EXT = Set.of(".jpg", ".jpeg", ".png", ".gif", ".webp", ".heic", ".heif", ".tif", ".tiff", ".bmp");
     static final Set<String> SERVED = Set.of(".jpg", ".jpeg", ".png");
 
-    /** Resize src into user-data/images/&lt;folder&gt;/&lt;name&gt;-&lt;random&gt;.jpg|png and return its path inside user-data/. */
+    /** Resize src into user-data/media/images/&lt;folder&gt;/&lt;name&gt;-&lt;random&gt;.jpg|png and return its path inside user-data/. */
     static String save(Path src, String originalName, String folder, String name, int maxSide) throws IOException {
-        return saveTo(Config.UD.resolve("images").resolve(folder), src, originalName, name, maxSide);
+        return saveTo(Layout.dir("images").resolve(folder), src, originalName, name, maxSide);
     }
 
-    /** The same, into any folder inside user-data/ (watermark pictures go to user-data/watermarks/pictures/). */
+    /** The same, into any folder inside user-data/ (watermark pictures go to user-data/branding/watermarks/pictures/). */
     static String saveTo(Path dir, Path src, String originalName, String name, int maxSide) throws IOException {
         String ext = Main.ext(Path.of(originalName.isEmpty() ? "x" : originalName));
         if (!EXT.contains(ext)) throw new IllegalArgumentException("That isn't a picture (use JPEG, PNG, HEIC, WebP or GIF).");
@@ -61,7 +61,7 @@ final class Images {
 
     /** Where the app keeps pictures: images/, watermark pictures, site icons, and story pictures inside a video's folder. */
     static List<Path> pictureRoots() {
-        return List.of(Config.UD.resolve("images"), Brand.picturesDir(), Sites.iconsDir(), Config.UD.resolve("reels"));
+        return List.of(Layout.dir("images"), Brand.picturesDir(), Sites.iconsDir(), Layout.dir("reels"));
     }
 
     static boolean served(Path p) { return SERVED.contains(Main.ext(p).toLowerCase(Locale.ROOT)); }

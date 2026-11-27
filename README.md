@@ -106,32 +106,50 @@ The page doesn't load everything at once. It keeps a short outline (titles, stat
 
 **Everything you make is kept in one folder, `user-data/`, and nowhere else.** The rest of this folder is the app. Back up or move `user-data/` and you have moved all your work. Delete it and the studio starts fresh with the example projects.
 
-Inside it, each thing has its own small file:
+Inside it, things are grouped into a few folders, and each thing has its own small file:
 
 ```
 user-data/
-  settings.json                    your choices: which folders to pick up downloads from
-  accounts/instagram/<account>.json   one file per Instagram account: user ID, token, name (readable only by you, never versioned)
-  accounts/youtube/<channel>.json     one file per YouTube channel: its sign-in, channel, name (readable only by you, never versioned)
-  youtube-client.json              the Google Cloud app every channel signs in through (readable only by you, never versioned)
-  projects/<project>.json          one file per project
-  images/projects/                 project pictures (resized to 320 px, never versioned)
-  ideas/<idea>.json                one file per idea on the Idea Board
-  images/ideas/                    the Idea Board's pictures (at most 1600 px, never versioned)
-  sites/<site>.json                one file per video site you added yourself
-  reels/<title>--<id>/             one folder per video
-      reel.json                    title, project, stage, clip order, build details
-      script.md                    its script (voiceover, on-screen text, notes), plain text
-      clips/<clip>.json            one file per clip: its idea, status and which videos belong to it
-      final.mp4                    the finished video: every clip cropped, fitted and joined (clips themselves are kept only as downloaded)
-      final--<format>.mp4          the same video in each of the project's other formats
-      publish/instagram/<account>.json   per Instagram account: its caption, upload state, link and stats there
-      publish/youtube/<channel>.json     per YouTube channel: its title, description, tags, visibility, upload state, link and stats
+  settings/                        your choices
+      settings.json                which folders to pick up downloads from, and other settings
+      project-layout.json          how projects are grouped in the left menu
+  work/                            what you make
+      projects/<project>.json      one file per project
+      reels/<title>--<id>/         one folder per video
+          reel.json                title, project, stage, clip order, build details
+          script.md                its script (voiceover, on-screen text, notes), plain text
+          clips/<clip>.json        one file per clip: its idea, status and which videos belong to it
+          final.mp4                the finished video: every clip cropped, fitted and joined
+          final--<format>.mp4      the same video in each of the project's other formats
+          publish/instagram/<account>.json   per Instagram account: its caption, upload state, link and stats
+          publish/youtube/<channel>.json     per YouTube channel: title, description, tags, visibility, upload state, link, stats
+      ideas/<idea>.json            one file per idea on the Idea Board
+      agent-scripts/               scripts AI agents hand you (done/ and discarded/ inside)
+      exports/                     exported clips and backups
+  branding/                        Branding in the left menu
+      library/<item>.json          your captions and hashtags
+      watermarks/<mark>.json       one file per watermark (pictures/ inside)
+      watermark-folders.json       how watermarks are sorted into folders
+  media/                           your files
+      audio/<id>.json, audio/files/   music and voiceovers (Catalog → Audio)
+      image-library/<id>.json      pictures in Catalog → Images
+      images/                      projects/ (pictures, 320 px), ideas/ (at most 1600 px), thumbs/, library/, story/ (never versioned)
+  catalog/                         the Catalog
+      sites/<site>.json            one file per video site you added yourself
+      site-marks/, site-settings/  watermark areas, start/end marks and settings per site
+      local-models/<id>.json       locally hosted entries, with logs/ and tests/ (their last Test results)
+  templates/                       your own blocks and templates
+  models/<name>/                   local models, one folder each (see Local models)
   downloads/                       inbox: set your browser to download here (see below)
   downloads/<site>/<title>--<id>/  the original downloads, by site, then by video
       <video title> - clip <n>.mp4   (renamed when picked up; the site's own file name is kept in the clip's record)
+  accounts/instagram/<account>.json   one file per Instagram account: user ID, token, name (readable only by you, never versioned)
+  accounts/youtube/<channel>.json     one file per YouTube channel: its sign-in, channel, name (readable only by you, never versioned)
+  youtube-client.json              the Google Cloud app every channel signs in through (readable only by you, never versioned)
   versions/<file path>/<time>.json the last 20 earlier versions of every file above (not the connection files)
 ```
+
+**Older user-data folders** (everything at the top: `projects/`, `reels/`, `images/`, `settings.json`…) are moved into these folders the first time the studio starts, and the paths saved inside their files are updated with them. Backups made before the move can still be brought back. `downloads/` stays where it was, so your browser's download folder keeps working.
 
 - Every JSON file carries `"_v"` (format version) and `"_at"` (when it was written). Ids are random (`r-3f9a2c`, `c-k3f9q2`), so names never clash.
 - Saving writes only the file that changed, and the old copy goes to `versions/` first. Get a version back by copying it over the file while the studio is stopped.
@@ -143,15 +161,33 @@ user-data/
 ---
 
 
+**Local models** live in `user-data/models/`, one folder each (see **Local models**). Their Catalog entries are in `user-data/catalog/local-models/`, with each one's log and last Test result. Backups don't include models: they're big, and you can download them again.
+
 ## Backups
 
 ![⚙ ▾ → Export & import…](/guide/backup.jpg)
 
-**⚙ ▾ → Export & import…** makes a backup zip in `user-data/exports/` (shown in Finder) and reads one back.
+**⚙ ▾ → Export & import…** makes a backup zip in `user-data/work/exports/` (shown in Finder) and reads one back.
 
 - **Export:** tick the projects (all, or some, grouped by folder). Each comes with its videos and their files. Untick **Videos and pictures too** for a small file with only the settings, scripts and texts. **The watermarks they use, your own sites, Captions & hashtags, your own templates and blocks, and your settings** come along unless you untick it.
 - **Sign-ins of every connection** (your Instagram accounts, YouTube channels and the Google app) come along only if you tick it and choose a **passphrase** (at least 8 characters). They're sealed in the zip (AES-256), so the zip alone can't be read for them; keep the passphrase somewhere safe, as the studio can't get it back.
 - **Import:** choose a backup. The studio shows what's in it first, and you tick what to add. It only **adds**: projects, videos, watermarks, sites, texts and sign-ins already here are skipped, never replaced. Your settings and menu layout aren't changed; imported projects are added to the menu.
+
+## The Catalog: sites, your files and local models
+
+**Resources → Catalog** is one page with a menu at the top for its five kinds. Each page has **Instructions ?** at the top (this guide), and **＋** to add your own site.
+
+| Page | What's on it |
+|---|---|
+| **Video Generation** | AI sites that make video from your words (17 built in, plus yours), and **Locally hosted** renderers and other tools |
+| **Video Clippings** | Sites that cut a long video into shorts (see **Clipping projects**) |
+| **Captions** | Sites that add animated captions to a finished video, and **Locally hosted** word-timing models |
+| **Audio** | **Your audio** (music and voiceovers, as cards), an **Openverse** search for free music and sounds, sites to find or make audio, and **Locally hosted** voices and music makers |
+| **Images** | **Your images**, sites that make pictures, and **Locally hosted** image makers |
+
+Every page lists sites in two groups: **Your sites** (ones you added, kept in `user-data/catalog/sites/`) and **Built in** (from `settings.txt`, below). Click a site's card for its pop-up: notes, limit and how much is used, where its downloads are recognised from, the projects that use it, and its watermark areas and start/end marks.
+
+**Locally hosted** lists tools and models running on your own Mac. The role you give one decides which page it's on: voices and music in **Audio**, word timing in **Captions**, image makers in **Images**, renderers and the rest in **Video Generation**. Its title has its own **Instructions ?**, for the **Local models** guide.
 
 ## settings.txt: the site catalog and outside addresses
 
@@ -167,13 +203,13 @@ The 17 built-in sites: Kling, Seedance (Dreamina), PixVerse, Hailuo (MiniMax), G
 
 ![A site's pop-up: its limit, how much is used, and where its watermark is](/guide/site-popup.jpg)
 
-**The catalog** shows each site as a small card with its logo (kept with the app in `static/site-logos/`), its plan and how much of its limit is used. Click a card to open the site in a pop-up: its notes, **Limit**, where downloads are recognised from, which projects use it, and its watermark marks. Click its icon to give it your own picture (**↺ icon** goes back to its logo; yours are kept in `user-data/site-icons/`).
+**The catalog** shows each site as a small card with its logo (kept with the app in `static/site-logos/`), its plan and how much of its limit is used. Click a card to open the site in a pop-up: its notes, **Limit**, where downloads are recognised from, which projects use it, and its watermark marks. Click its icon to give it your own picture (**↺ icon** goes back to its logo; yours are kept in `user-data/catalog/site-icons/`).
 
-**Limits:** every site has a limit, like *6 a day* or *2 a week*, so you know when to stop and switch sites. Defaults are estimates from each free plan (`defaults/site-limits.json`); change one in the site's pop-up if you pay for more (**Use the default** goes back; 0 = no limit; yours are kept in `user-data/site-settings/`). Everything that arrives from a site counts (videos, captioned versions, pictures); **− / +** correct the count for things made outside the studio, and **Already used … Set** sets it to a number you type (uses on another device, or before you started), so the limit counts them. The counts stay current by themselves: a download that arrives, or an hour or day going by, shows within half a minute, on the cards and in an open pop-up. Day and month counts start at midnight and on the 1st; hour and week counts are the last 60 minutes and 7 days. At the limit, its card turns red and **Copy prompt & open** asks before going on.
+**Limits:** every site has a limit, like *6 a day* or *2 a week*, so you know when to stop and switch sites. Defaults are estimates from each free plan (`defaults/site-limits.json`); change one in the site's pop-up if you pay for more (**Use the default** goes back; 0 = no limit; yours are kept in `user-data/catalog/site-settings/`). Everything that arrives from a site counts (videos, captioned versions, pictures); **− / +** correct the count for things made outside the studio, and **Already used … Set** sets it to a number you type (uses on another device, or before you started), so the limit counts them. The counts stay current by themselves: a download that arrives, or an hour or day going by, shows within half a minute, on the cards and in an open pop-up. Day and month counts start at midnight and on the 1st; hour and week counts are the last 60 minutes and 7 days. At the limit, its card turns red and **Copy prompt & open** asks before going on.
 
 **Watermark marks:** each video site's pop-up shows where it puts its watermark on downloads, drawn on a picture: drag an area to move it and its corner to resize it, **+ Add an area**, × removes one. The tabs above the picture are the shapes: **All shapes** is used for every shape, and when a site puts its watermark elsewhere on, say, landscape downloads, pick **16:9** and press **Give this shape its own** to mark it there (a dot shows on that tab; **↺ Same as all shapes** forgets it). Crop boxes show the areas for the downloaded clip's shape; then **Save** (**Use the default** forgets yours). **When in the video** lists the parts of a site's videos with a mark on the whole picture: an intro logo, an end card, or a logo that flashes in the middle. Add one per time it shows (**+ Add a time**), each **from … to … s**, counted **from the start** or **before the end** (2 to 0 before the end = the last 2 s). New clips from that site are trimmed or cut there by default. Researched in November 2026: only CapCut has one (its Ending clip, about 2 s); for the others the mark is constant (cropped, not cut) or unknown, and each site's **?** says which.
 
-**Adding your own site, free or paid:** **Catalog → Video Generation** (or **Video Clippings**) **→ ＋** (Add your own site), and choose its **kind**: generation or clipping. Once saved it shows under **Your sites** on the page for its kind (a clipping site in Video Clippings), and the studio takes you there. Give it a name and the address of the page where you make videos, and choose its **plan** (free, free + paid, or paid). A paid site works exactly like a free one; you just pay on the site itself. It's saved in `user-data/sites/`. The "extra download domains" box is only needed when a site serves its videos from a different domain than its address (see below). The free-plan notes come from late-2026 review sites; free plans change often, so check each site.
+**Adding your own site, free or paid:** **Catalog → Video Generation** (or **Video Clippings**) **→ ＋** (Add your own site), and choose its **kind**: generation or clipping. Once saved it shows under **Your sites** on the page for its kind (a clipping site in Video Clippings), and the studio takes you there. Give it a name and the address of the page where you make videos, and choose its **plan** (free, free + paid, or paid). A paid site works exactly like a free one; you just pay on the site itself. It's saved in `user-data/catalog/sites/`. The "extra download domains" box is only needed when a site serves its videos from a different domain than its address (see below). The free-plan notes come from late-2026 review sites; free plans change often, so check each site.
 
 ---
 
@@ -181,7 +217,7 @@ The 17 built-in sites: Kling, Seedance (Dreamina), PixVerse, Hailuo (MiniMax), G
 
 Three examples come built in: Cinematic Nature (Kling), Anime Shorts (Seedance) and Funny Animals (PixVerse). A project holds:
 
-- **Picture.** **Edit project → Choose a picture…** (or click the project's circle on its page). JPEG, PNG, HEIC from an iPhone, WebP or GIF; it's resized to 320 px and kept in `user-data/images/projects/`. It replaces the coloured dot in the left column. Without one, the project shows its first letter in its colour. Only project pictures are yours to set: the studio's own logo and the pictures for Home, All generations and the Idea Board are part of the app (in `static/`), not your data.
+- **Picture.** **Edit project → Choose a picture…** (or click the project's circle on its page). JPEG, PNG, HEIC from an iPhone, WebP or GIF; it's resized to 320 px and kept in `user-data/media/images/projects/`. It replaces the coloured dot in the left column. Without one, the project shows its first letter in its colour. Only project pictures are yours to set: the studio's own logo and the pictures for Home, All generations and the Idea Board are part of the app (in `static/`), not your data.
 - **Task and site.** First choose the **task**, video generation (AI sites make video from your words) or video clipping (cut shorts out of long videos); then the **Site** list shows only the sites for that task.
 - **Shape.** **Vertical 9:16** goes to Instagram Reels, and to YouTube as a Short (if 3 minutes or less) or a normal video (if longer). **Landscape 16:9** goes to YouTube as a normal video. Changing the shape applies when each video is built again.
 - **Style words before and after every prompt.** Keep these the same and every video in the project shares a look. You only type the idea, like "a fox crossing a frozen river".
@@ -233,7 +269,7 @@ The video's page is laid out like an editor:
 
 **⑂ Split** (Clip tab) splits a scene into two clips: its idea is split at the sentence nearest the middle, you move text between the two boxes, and the second becomes a new clip right after it (its video, if any, stays with the first).
 
-**📖 Story** (generation videos): mark a video as a story to unlock the **Story** tab, where you keep its **characters, places and things**: each with a picture and a short description of how it looks. A project can keep **common** ones too (its page → **📖 Story: common characters, places & things**): every story video in it shows them in its Story tab and can tick them on its clips, next to its own. Upload a picture (🖼), or press ✨ to make it on an image site from the catalog: the prompt (from its name, description and the project's style words) is copied, the site opens, and the next picture you download from that site is used. On each clip, **In this scene** ticks who and what is in it, and their descriptions are added to its prompt, so they look the same in every clip. Pictures are kept in the video's folder (`story/`); a project's common ones in `user-data/images/story/<project>/`.
+**📖 Story** (generation videos): mark a video as a story to unlock the **Story** tab, where you keep its **characters, places and things**: each with a picture and a short description of how it looks. A project can keep **common** ones too (its page → **📖 Story: common characters, places & things**): every story video in it shows them in its Story tab and can tick them on its clips, next to its own. Upload a picture (🖼), or press ✨ to make it on an image site from the catalog: the prompt (from its name, description and the project's style words) is copied, the site opens, and the next picture you download from that site is used. On each clip, **In this scene** ticks who and what is in it, and their descriptions are added to its prompt, so they look the same in every clip. Pictures are kept in the video's folder (`story/`); a project's common ones in `user-data/media/images/story/<project>/`.
 
 ![A story video's Story tab: its characters and places](/guide/editor-story.jpg)
 
@@ -253,7 +289,7 @@ Getting videos ready to be made by the studio itself, with a voice and a templat
 
 - **Each scene** (a clip) has, in its Clip tab → **Scene**: the **narration** (the words spoken in it, in Hindi, English or Hinglish: Hindi in Devanagari, English in English letters), **on-screen text**, a **camera** move (slow push-in, pan left…), a **length** hint, and how it's **made**: on the project's video site (as now), from a template, as a custom scene written by Claude, or on another video site. Its characters, places and things are the **In this scene** buttons.
 - **Each video** has a **Voice & style** tab: language, voice, words on the video (on or off), template, music mood, and the default maker and camera for its scenes. Anything left empty is the project's.
-- **Each project** sets them for all its videos in **Defaults for every video → Voice & style**.
+- **Each project** sets them for all its videos in **Defaults for every video → Voice & style**. Anything that needn't be decided ahead can stay **None: decided when it's made** (language, voice, words on the video, template, music mood, camera): whatever makes the video then chooses. Scenes are made on the project's video site unless you choose otherwise.
 - The camera move is also added to the prompt copied to a video site.
 - The lists are suggestions; you can type your own voice, template, mood or camera move. The voice engine and the studio's own renderer come later: these settings are kept now so scripts and videos are ready for them.
 - **AI Scripts** carry all of this: each scene with its narration, characters, places, things, text, camera, length and maker; the video's voice & style; and its characters, places and things with their descriptions. Open a script to change any of it. **Create** makes the video with it all: the characters, places and things become its story (names the project already has are used from there).
@@ -262,9 +298,9 @@ Getting videos ready to be made by the studio itself, with a voice and a templat
 
 **Resources → Templates** is shared by every project. Its menu along the top has **Templates**, one page per kind of **block** (**Layouts**, **Backgrounds**, **Characters**, **Big text**, **Captions**, **Camera**, **Transitions** and **Sound**), and **Custom audios** and **Custom images**.
 
-- **A block** is a style and a move, never a picture. For example, a background block makes the place picture slowly zoom in or pan, and a character block slides a character in and lets it gently bob. The pictures come from each scene's characters, places and things. **Point at a card** to play it in a sample scene.
+- **A block** is a style and a move, never a picture. For example, a background block makes the place picture slowly zoom in or pan, and a character block slides a character in and lets it gently bob. The pictures come from each scene's characters, places and things. Press **▶** on a card to play it in a sample scene (nothing is built or played until you do; **⏹** stops it).
 - **Built-in blocks and templates come with the studio** (the `templates/` folder in the app) and can't be changed. **⧉ Duplicate** one to make your own, with its own settings (speed, colours, font, size, position, volume). Yours are kept in `user-data/templates/`.
-- **A template** picks one block from each kind, and can set those blocks' settings for itself, so the same "Slow zoom in" can be slow in one template and quick in another. Click a template to open it on its own page: the blocks on the left (open one to change its settings), the template playing in the middle, and **what it needs** on the right.
+- **A template** picks one block from each kind, and can set those blocks' settings for itself, so the same "Slow zoom in" can be slow in one template and quick in another. Click a template to open it on its own page: the blocks on the left (open one to change its settings), **▶** in the middle to play it, and on the right **what it needs** and its **Instructions**: exactly what a renderer or an AI model follows, each block's instruction with this template's values (for example "the place picture … scales smoothly from 100% to 112% of its size over 6 seconds, ease-in-out").
 - **What it needs** is worked out from its blocks: how many characters (from its layout), a place picture (from its background), on-screen text (needed by "Text only" layouts, not shown by "No big text").
 - **Custom audios** and **Custom images** are your files from Catalog → Audio and Catalog → Images (one library: adding a file in either place adds it to both). Add files there, or find free audio with **Openverse** (below). A **Sound** block can play one of your tracks (its **Track** setting; empty = one is picked by its mood), and a **background** block can show one of your pictures (its **Picture** setting; empty = the scene's place), for example a logo backdrop for a title card.
 - The studio starts with 6 templates: **Story card**, **Two characters**, **Caption punch**, **Place reveal**, **Dramatic moment** and **Title / end card**.
@@ -273,7 +309,7 @@ Getting videos ready to be made by the studio itself, with a voice and a templat
 
 - **A project** picks the templates it uses and its default (its page → Defaults for every video → Voice & style), so its videos keep one look.
 - **A video** can choose another default, tick more templates for itself, and choose its own **music** (a Sound block) over the template's (its **Voice & style** tab).
-- **A scene** can pick its own template and **change a part of it** just for that scene, for example the camera "Zoom on face" for the dramatic line (Clip tab → Scene).
+- **A scene** can pick its own template and change it just for that scene (Clip tab → Scene → **Change the template for this scene only**): swap a block (for example the camera "Zoom on face" for the dramatic line), and change any block's settings (a slower zoom, another caption colour). **Save for this scene** keeps them; **↺ The template's settings** goes back. **▶** plays the scene's version, and **Instructions for this scene** shows exactly what a renderer would be given: the frame, the scene's words and pictures, and each part with this scene's values.
 - **Each scene is checked against its template:** "needs 2 characters, has 1", "needs a place", "needs on-screen text", or "Krishna has no picture yet". **AI Scripts** shows the same check for each scene before you create the video.
 - A template in use can't be deleted; neither can a block one of your templates uses.
 
@@ -294,7 +330,7 @@ Getting videos ready to be made by the studio itself, with a voice and a templat
    - **↑ ↓** change the clip order.
 5. When the clips are ready, click **Build**. Each clip is cropped and fitted to the project's shape and they're joined in order into `final.mp4`, in one go (plus the project's other formats). If you change clips or the crop afterwards, the page tells you to rebuild.
 
-**Resources → Branding → Watermarks** is where watermarks are made, edited and sorted. Each is a **card** with its preview; the bar above filters them (text, pictures, waiting), searches and sorts. **Click a card** to edit it on **a page of its own**, laid out like the video editor: what it is on the left, a large canvas in the middle (the shapes above it), and where it sits on the right; **Save watermark** keeps it, and changes not saved yet wait while you look elsewhere. **✨ Make on a site** describes a logo and has an image site from the catalog draw it: the prompt is copied, the site opens, and the first picture you download from it becomes the watermark (white made see-through if ticked). **Drag** a watermark onto a folder to move it in, or onto the list to take it out. **＋** opens the editor for a new one: a **picture** (a PNG with a see-through background works best; kept in `user-data/watermarks/pictures/`, apart from Catalog → Images) or a line of **text** with a **font** (the Mac's own fonts), **colour** and **style** (shadow, outline, dark box or plain), with a live preview. **Where it sits** sets its default place, size and opacity for every video shape: pick a shape (9:16, 4:5, 1:1, 16:9, 2:3, 4:3) to see it there, and tick **Only for this shape** to give that shape its own place. Folders (the folder button; rename or remove on hover) group them; each watermark's folder menu moves it.
+**Resources → Branding → Watermarks** is where watermarks are made, edited and sorted. Each is a **card** with its preview; the bar above filters them (text, pictures, waiting), searches and sorts. **Click a card** to edit it on **a page of its own**, laid out like the video editor: what it is on the left, a large canvas in the middle (the shapes above it), and where it sits on the right; **Save watermark** keeps it, and changes not saved yet wait while you look elsewhere. **✨ Make on a site** describes a logo and has an image site from the catalog draw it: the prompt is copied, the site opens, and the first picture you download from it becomes the watermark (white made see-through if ticked). **Drag** a watermark onto a folder to move it in, or onto the list to take it out. **＋** opens the editor for a new one: a **picture** (a PNG with a see-through background works best; kept in `user-data/branding/watermarks/pictures/`, apart from Catalog → Images) or a line of **text** with a **font** (the Mac's own fonts), **colour** and **style** (shadow, outline, dark box or plain), with a live preview. **Where it sits** sets its default place, size and opacity for every video shape: pick a shape (9:16, 4:5, 1:1, 16:9, 2:3, 4:3) to see it there, and tick **Only for this shape** to give that shape its own place. Folders (the folder button; rename or remove on hover) group them; each watermark's folder menu moves it.
 
 ![A watermark's own page: what it is, a large canvas, where it sits](/guide/watermark-editor.jpg)
 
@@ -302,7 +338,7 @@ Getting videos ready to be made by the studio itself, with a voice and a templat
 
 **A clip's own crop and watermark.** Each clip's preview shows the video as it was downloaded, with what the crop cuts off **greyed out**, the site's watermark areas marked, and your watermark drawn on it. Press **✎ Crop & mark** under it to drag the box for that clip alone (edges and corners resize, the middle moves) and to give it its own watermark (or none), then **Save**; **Reset** puts it back on the video's. The most specific one wins: a clip's own, else the video's, else the project's. Undo works for all of them.
 
-**Keeping a copy without posting.** **⬇ Export a copy** (under the finished video), **⬇ Export** next to each other format, and **⬇ Export** under each clip (that clip cropped and fitted on its own) save a copy in `user-data/exports/` and show it in Finder. Copies are named after the video and never replace an earlier copy ("… (2).mp4").
+**Keeping a copy without posting.** **⬇ Export a copy** (under the finished video), **⬇ Export** next to each other format, and **⬇ Export** under each clip (that clip cropped and fitted on its own) save a copy in `user-data/work/exports/` and show it in Finder. Copies are named after the video and never replace an earlier copy ("… (2).mp4").
 6. The video's page shows where it can go. Press **Open Instagram dashboard** or **Open YouTube dashboard** to post it.
 
 ### Where downloads go, and how the studio knows which site they're from
@@ -338,11 +374,11 @@ Let an AI agent (such as Claude Code) write scripts, then decide yourself which 
 4. Then:
    - **Create & start making clips**: makes the video and starts it, like *Create & start making clips* in a project.
    - **Save as script for later**: makes a script-only video you can start later.
-   - **Set aside**: you don't want it. Nothing is deleted: it moves to `user-data/agent-scripts/discarded/`.
+   - **Set aside**: you don't want it. Nothing is deleted: it moves to `user-data/work/agent-scripts/discarded/`.
 
-   Made videos open straight away. The caption and YouTube text go to every account the project posts to (you can still change them per account in the dashboards). Used scripts move to `user-data/agent-scripts/done/`.
+   Made videos open straight away. The caption and YouTube text go to every account the project posts to (you can still change them per account in the dashboards). Used scripts move to `user-data/work/agent-scripts/done/`.
 
-Nothing is created or posted until you press one of the Create buttons. An agent can also drop script files into `user-data/agent-scripts/` while the studio is closed; they'll be waiting next time.
+Nothing is created or posted until you press one of the Create buttons. An agent can also drop script files into `user-data/work/agent-scripts/` while the studio is closed; they'll be waiting next time.
 
 ## Defaults for every video in a project
 
@@ -412,7 +448,7 @@ It's sent right after the video. YouTube takes custom thumbnails only from **ver
 
 ## Sound: music and voiceovers
 
-**Catalog → Audio** keeps your **music and voiceovers** (**Add audio files…**: MP3, M4A, WAV, AAC, OGG or FLAC, in `user-data/audio/`), each with a name and a note for its licence, and lists sites to find or make them (free music libraries, AI music, AI voices), with what their free plans allow. A track only plays when you press play.
+**Catalog → Audio** keeps your **music and voiceovers** (**Add audio files…**: MP3, M4A, WAV, AAC, OGG or FLAC, in `user-data/media/audio/`), each with a name and a note for its licence, and lists sites to find or make them (free music libraries, AI music, AI voices), with what their free plans allow. A track only plays when you press play.
 
 On a video's page, **Final video → Sound** mixes them in when it's built:
 - **The clips' own sound**: 0% (silent) to 200%.
@@ -420,6 +456,322 @@ On a video's page, **Final video → Sound** mixes them in when it's built:
 - The sound fades out over the last second. **Save**, then **Build**.
 
 **Licences matter:** free AI music (Suno's free plan, ElevenLabs' free plan) is non-commercial; YouTube Audio Library music is safest for Shorts; Pixabay tracks can draw a Content ID claim you dispute with its licence. The notes on each site say which.
+
+## Local models: tools and models on your own Mac
+
+Pixel Studios comes with **no models**. You add the ones you want, and they run on your Mac only (at `127.0.0.1`). The studio doesn't know any particular model. It knows **roles** and what each role's address answers, so any model that answers the same way can be plugged in, and swapped later without changing the app.
+
+**Models set up on this Mac** (all free, all running locally):
+
+| Model | Role | What it is | Folder |
+|---|---|---|---|
+| **goonj-1-82M** | Voice | Kokoro-82M fine-tuned for Hindi, Indian English and Hinglish, 15 voices (BH-Builds, Apache 2.0). PyTorch on the CPU. | `user-data/models/goonj-voice/` (about 1.4 GB) |
+| **Kokoro-82M** (ONNX int8) | Voice | A small, fast voice, best in English, with four Hindi voices (hexgrad, Apache 2.0), run with onnxruntime and espeak-ng. | `user-data/models/kokoro-voice/` (about 300 MB) |
+| **whisper.cpp** + the *base* model | Word timing | Finds when each word is said, for captions and sound cues (ggml-org, MIT). Built from source with Metal. | `user-data/models/whisper-timing/` (about 250 MB) |
+| **HyperFrames** + its headless Chrome | Renderer | Turns an HTML scene into an MP4 (HeyGen, Apache 2.0). Needs Node 22+ and ffmpeg. | `user-data/models/hyperframes-render/` (about 340 MB) |
+
+The macOS voices (Lekha for Hindi; Rishi, Aman and Tara for Indian English) are also free and already on a Mac. They'd need a small host, like the others, to be added.
+
+### Roles and what they answer
+
+Every model is reached at `http://127.0.0.1:<its port>` and answers the same way for its role:
+
+| Role | Address | Gets | Gives back |
+|---|---|---|---|
+| All | `GET /health` | | `200` and `{"ok": true, …}` once it's ready |
+| **Voice** | `POST /speak` | JSON `{"text", "language": "hi" \| "en" \| "hinglish" \| "auto", "voice", "speed": 0.5–2}` | the audio (`audio/wav` or `audio/mpeg`) |
+| **Word timing** | `POST /timings` | the audio as the body, header `X-Language` | JSON `{"words": [{"word", "start", "end"}], "text"}`, times in seconds |
+| **Renderer** | `POST /render` | JSON `{"html", "width", "height", "fps", "duration"}`: the scene's HTML and CSS animations | the video (`video/mp4`) |
+| Image maker, Music maker, Other | `GET /health` | | for later roles; added and checked the same way |
+
+A model can also be a **web page** of its own (for example a local image tool with its own screen). Then the studio starts it, and **Open ↗** opens its page.
+
+### A model's folder
+
+Each model lives in **its own folder**, normally inside `user-data/models/`, with everything it needs:
+
+```
+user-data/models/goonj-voice/
+  pixel-host.json   ← describes it to the studio
+  serve.py          ← the small host: loads the model, answers its role's address
+  model/            ← the model's files
+  .venv/            ← its own Python packages (so models never clash)
+```
+
+`pixel-host.json`:
+
+```json
+{
+  "name": "goonj voice (Hindi, Indian English, Hinglish)",
+  "role": "voice",
+  "type": "service",
+  "start": "./.venv/bin/python serve.py --port {port}",
+  "port": 9103,
+  "health": "/health",
+  "idle_minutes": 10,
+  "start_timeout": 180,
+  "languages": ["hi", "en", "hinglish"],
+  "voices": ["hi_meera", "en_priya"],
+  "note": "Anything you want to remember about it"
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `role` | `voice`, `timing`, `render`, `image`, `music` or `other` |
+| `type` | `service` (answers the role's address) or `page` (has a web page; add `"page_path": "/"`) |
+| `start` | The command that starts it, run inside its folder. `{port}` is replaced with its port. Leave it empty if you start it yourself. |
+| `port` | Its port on `127.0.0.1` (1024–65535), fixed and yours to choose. If something else is using it, the card says so: change it here. |
+| `health` | The address that says it's ready, usually `/health` |
+| `idle_minutes` | Stop it after this long unused (0 = never) |
+| `start_timeout` | How long to wait for it to be ready, in seconds (big models take a while to load) |
+| `languages`, `voices` | What it offers, shown in the Catalog and in Try (voices) |
+
+**Rules for a host:** listen only on `127.0.0.1`, on the port it's given; answer `/health` quickly once it's ready; stop cleanly when told to; keep its packages inside its own folder; do one job at a time if it's heavy.
+
+### Adding one
+
+1. Put the model and its host in a folder (see the step-by-step setups below).
+2. **Catalog → Locally hosted → ＋** on the page for its role (voices and music in **Audio**, word timings in **Captions**, renderers in **Video Generation**, image makers in **Images**). Its **Role** decides that page.
+3. Type the folder (a name inside `user-data/models/`, or a full path), or press **📂 Choose…** to pick it in a Finder window. **Autofill** reads the folder's `pixel-host.json` and fills in the fields (name, role, port, start command, voices…); choosing a folder that has one fills them in straight away. Or fill them in yourself. **Start time limit** (with its **?**) is how long the studio waits for it to be ready after starting it. Press **Add**.
+4. Press **Test**. The studio starts it if needed and tries a tiny sample: a voice says a line (**Try** lets you pick the text, language and voice), word timing times a short recording, a renderer renders a 2-second scene. The result plays on the card.
+
+**On the card:** its status (stopped, starting, running, working, problem), **▶ Start** / **⏹ Stop**, **Test**, **Open ↗** for pages. Its **⋮** menu has Edit, Show its folder, Its log (what it printed: useful when it won't start) and Remove from the Catalog (its folder stays). The studio stops each model it started after its idle minutes, and all of them when the studio quits.
+
+**Safety:** the studio only connects to `127.0.0.1`, and only runs start commands you saved. It never writes into a model's folder. Only add commands you trust.
+
+**Choosing them elsewhere:** every model you add can be picked wherever its kind of site is picked, listed under **On this Mac** after the online sites: a renderer as a **new project's site** (Video generation → *On this Mac*) and in **Scenes are made → Another video site or model…**, a word-timing model as a **caption site**, a voice or music maker as an **audio site**, an image maker as an **image site**. Voices from voice models are offered in **Voice & style → Voice**. A model a project uses can't be removed, or have its role changed, until that project uses something else.
+
+**Not yet:** models are added and tested one by one. Choosing a model in those places records the choice; making the video with it comes with that step. Using them together (a scene's voice, then its word timings, then its render) comes later.
+
+### Setting up common models, step by step
+
+These are the exact steps used to set up the four models on this Mac. The small host for each one (the file that loads the model and answers the studio) **comes with the app**, in `defaults/local-model-hosts/<name>/`. The steps copy it into the model's own folder, install its packages there, download the model, check it by hand, and add it to the Catalog.
+
+**Before you start (once):**
+
+```bash
+xcode-select --install
+```
+
+```bash
+brew install ffmpeg cmake node
+```
+
+- **Apple's command-line tools** (git and the C/C++ compiler), **ffmpeg**, **cmake** (to build whisper) and **Node 22 or newer** (for HyperFrames; `node -v` shows yours). Node from nvm works too.
+- **Python 3.11** from [python.org](https://www.python.org/downloads/macos/) for the two voices (tested with 3.11; `python3.11 --version` shows yours).
+- **Google Chrome** in Applications, for HyperFrames.
+- **Disk space**: about 1.4 GB for goonj, 300 MB for Kokoro, 250 MB for whisper and 340 MB for HyperFrames, plus a little while installing. `df -h ~` shows what's free.
+
+Every block below starts from the **Pixel Studios folder** in Terminal:
+
+```bash
+cd ~/Desktop/"Dream of Power/Pixel Studios"
+```
+
+#### Voice: Kokoro-82M, ONNX (light, port 9101)
+
+A small, fast voice (hexgrad, Apache 2.0). Best in English; it has four Hindi voices (`hf_alpha`, `hf_beta`, `hm_omega`, `hm_psi`). espeak-ng comes inside its packages.
+
+1. Make its folder and copy its host:
+
+```bash
+mkdir -p user-data/models/kokoro-voice/model && cp defaults/local-model-hosts/kokoro-voice/* user-data/models/kokoro-voice/ && cd user-data/models/kokoro-voice
+```
+
+2. Install its packages inside the folder (about 2 minutes):
+
+```bash
+python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt
+```
+
+3. Download the model (about 90 MB) and its voices (about 27 MB):
+
+```bash
+curl -L -o model/kokoro-v1.0.int8.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx
+```
+
+```bash
+curl -L -o model/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+```
+
+4. Check it by hand: start it, wait until it's ready, say a line, play it, stop it:
+
+```bash
+.venv/bin/python serve.py --port 9101 & until curl -sf http://127.0.0.1:9101/health; do sleep 2; done; echo
+curl -s -o test.wav -H 'Content-Type: application/json' -d '{"text": "नमस्ते दोस्तों", "language": "hi", "voice": "hf_alpha"}' http://127.0.0.1:9101/speak && afplay test.wav
+kill $!; rm test.wav
+```
+
+5. Add it: **Catalog → Audio → Locally hosted → ＋**, type `kokoro-voice` (or **📂 Choose…** it in Finder), press **Autofill**, then **Add** and **Test**.
+
+#### Voice: goonj-1-82M (Hindi, Indian English, Hinglish; port 9103)
+
+Kokoro-82M fine-tuned for Hindi, Indian English and Hinglish, with 15 voices (BH-Builds, Apache 2.0). It runs PyTorch on the CPU, so it's bigger and slower to load (about 10 to 30 seconds) than Kokoro, but sounds more natural in Hindi. Its host reads Devanagari as Hindi, English letters as English, and romanised Hindi words from the model's own word list as Hindi.
+
+1. Make its folder and copy its host:
+
+```bash
+mkdir -p user-data/models/goonj-voice && cp defaults/local-model-hosts/goonj-voice/* user-data/models/goonj-voice/ && cd user-data/models/goonj-voice
+```
+
+2. Install its packages inside the folder (about 1.2 GB, 5 minutes; includes PyTorch and spaCy's small English model):
+
+```bash
+python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt
+```
+
+3. Download the model, its settings, its word list and its voices (about 330 MB):
+
+```bash
+.venv/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download('BH-Builds/goonj-1-82M', local_dir='model', allow_patterns=['kokoro_hindi_final.pth', 'config.json', 'hinglish_lexicon.py', 'voices/*'])"
+```
+
+4. Check it by hand:
+
+```bash
+.venv/bin/python serve.py --port 9103 & until curl -sf http://127.0.0.1:9103/health; do sleep 2; done; echo
+curl -s -o test.wav -H 'Content-Type: application/json' -d '{"text": "नमस्ते दोस्तों, aaj hum ek nayi kahani sunenge.", "language": "hinglish", "voice": "hi_meera"}' http://127.0.0.1:9103/speak && afplay test.wav
+kill $!; rm test.wav
+```
+
+5. Add it: **Catalog → Audio → Locally hosted → ＋**, type `goonj-voice` (or **📂 Choose…** it in Finder), press **Autofill**, then **Add**, **Test**.
+
+The model's own `kokoro_generate.py` doesn't run as published (it imports a file that isn't in its repository), so the host does that part itself.
+
+#### Word timing: whisper.cpp with the *base* model (port 9102)
+
+Finds when each word is said, for captions and sound cues (ggml-org, MIT). It's built from source for your Mac, with Metal. Its host uses only Python's standard library and ffmpeg, so it needs no packages.
+
+1. Make its folder and copy its host:
+
+```bash
+mkdir -p user-data/models/whisper-timing/models && cp defaults/local-model-hosts/whisper-timing/* user-data/models/whisper-timing/ && cd user-data/models/whisper-timing
+```
+
+2. Get the source and build the `whisper-cli` program (about 3 minutes):
+
+```bash
+git clone --depth 1 https://github.com/ggml-org/whisper.cpp.git src
+```
+
+```bash
+cmake -S src -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DCMAKE_CXX_FLAGS="-isystem $(xcrun --show-sdk-path)/usr/include/c++/v1"
+```
+
+```bash
+cmake --build build -j 4 --config Release --target whisper-cli
+```
+
+The `-isystem` part is needed on Macs where the command-line tools don't find the C++ headers (the build stops with `'array' file not found`).
+
+3. Download the *base* model (148 MB):
+
+```bash
+curl -L -o models/ggml-base.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin
+```
+
+4. Check it by hand with the studio's own sample recording:
+
+```bash
+python3 serve.py --port 9102 & until curl -sf http://127.0.0.1:9102/health; do sleep 1; done; echo
+curl -s --data-binary @../../../defaults/local-model-samples/hello.wav -H 'X-Language: en' http://127.0.0.1:9102/timings
+kill $!
+```
+
+It answers with each word and when it starts and ends, in seconds.
+
+5. Add it: **Catalog → Captions → Locally hosted → ＋**, type `whisper-timing` (or **📂 Choose…** it in Finder), press **Autofill**, then **Add**, **Test**.
+
+**For Hindi:** the base model gets English right but writes Hindi in Urdu script (the timings are still right). The *small* model (466 MB) writes Devanagari. Download it next to the base one and point `MODEL` near the top of `serve.py` at it:
+
+```bash
+curl -L -o models/ggml-small.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin
+```
+
+#### Renderer: HyperFrames (port 9104)
+
+Turns a scene's HTML and CSS animation into an MP4 (HeyGen, Apache 2.0). It starts through `start.sh`, which finds Node 22+ and ffmpeg on your PATH, in Homebrew or in nvm, so it also starts when the studio was opened from Finder.
+
+1. Make its folder and copy its host:
+
+```bash
+mkdir -p user-data/models/hyperframes-render && cp defaults/local-model-hosts/hyperframes-render/* user-data/models/hyperframes-render/ && cd user-data/models/hyperframes-render && chmod +x start.sh
+```
+
+2. Install HyperFrames inside the folder (about 2 minutes):
+
+```bash
+npm install
+```
+
+3. Check its setup (it lists anything missing):
+
+```bash
+node_modules/.bin/hyperframes doctor
+```
+
+HyperFrames can also download its own headless Chrome (`HYPERFRAMES_CACHE_DIR="$PWD/cache" node_modules/.bin/hyperframes browser ensure`, about 150 MB). On this Mac that one never answered its pages, so the host uses Google Chrome when it's installed; set `HYPERFRAMES_BROWSER_PATH` to choose another browser.
+
+4. Check it by hand: render a 2-second scene and play it:
+
+```bash
+./start.sh --port 9104 & until curl -sf http://127.0.0.1:9104/health; do sleep 1; done; echo
+curl -s -o test.mp4 -H 'Content-Type: application/json' -d '{"html": "<div style=\"width:100%;height:100%;background:linear-gradient(#123,#456)\"></div>", "width": 540, "height": 960, "fps": 30, "duration": 2}' http://127.0.0.1:9104/render && open test.mp4
+kill $!
+```
+
+5. Add it: **Catalog → Video Generation → Locally hosted → ＋**, type `hyperframes-render` (or **📂 Choose…** it in Finder), press **Autofill**, then **Add**, **Test**.
+
+#### If a step goes wrong
+
+| What you see | What to do |
+|---|---|
+| `python3.11: command not found` | Install Python 3.11 from python.org (or use another 3.10–3.12 you have, the same way). |
+| `pip` fails on `torch` | Your Python is too new for PyTorch. Use Python 3.11. |
+| `'array' file not found` while building whisper | Use the `cmake -S src …` line above exactly, with the `-isystem` part. |
+| The `until curl …` line never ends | The host stopped: run its start line without `&` to see what it printed. |
+| `Address already in use` | Something else has that port: change `port` in its `pixel-host.json` (and on the card). |
+| HyperFrames hangs on render | Install Google Chrome, or set `HYPERFRAMES_BROWSER_PATH` to a Chrome-based browser. |
+
+### Adding your own model
+
+Make a folder in `user-data/models/`, put the model in it, and write a host that answers its role's address. The hosts in `defaults/local-model-hosts/` are short, complete examples to copy: Python with only the standard library (`whisper-timing/serve.py`), Python with the model's packages (`kokoro-voice/serve.py`), and Node (`hyperframes-render/serve.js`).
+
+Or ask an AI agent. Paste this into Claude Code, with your folder and role:
+
+> Read AGENTS.md in the Pixel Studios folder, the part "Local models". Make a Pixel Studios host for the model in `user-data/models/<folder>/` with the role `<voice | timing | render>`: write `serve.py` (or `serve.js`) and `pixel-host.json` in that folder only, install its packages inside the folder, and test the address yourself. Don't add it to the Catalog; I'll do that.
+
+Then add it in the Catalog and press **Test**.
+
+### Moving models to another Mac
+
+Copy `user-data/models/` (and `user-data/catalog/local-models/`, which holds the Catalog cards) into the other Mac's `user-data/`. Cards keep their folder as a name inside `user-data/models/`, so they find them wherever Pixel Studios is. Tested by copying all four to another folder and starting each with no shell PATH, an empty home folder and no internet: all four worked.
+
+They work there as copied when the other Mac has:
+
+| Needs | Why |
+|---|---|
+| **Apple Silicon** (M1 or newer) and **macOS 26** or newer | whisper-cli was built here for this Mac; HyperFrames' image package and the Python packages are Apple Silicon builds |
+| **Python 3.11 from python.org** (`/Library/Frameworks/Python.framework/Versions/3.11`) | goonj's and Kokoro's `.venv` point to it. A different Python, or none: rebuild the venv inside the folder (below) |
+| **Node 22+** and **ffmpeg** | HyperFrames; whisper uses ffmpeg too (Homebrew or nvm are found automatically) |
+| **Google Chrome** in Applications | HyperFrames' renderer (its own downloaded Chrome hangs on this Mac) |
+
+**Rebuilding a Python model's packages** (if the other Mac has a different Python), inside its folder:
+
+```bash
+rm -rf .venv && python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt
+```
+
+Each Python model folder has a `requirements.txt` with the exact versions used here. For whisper on an older macOS or an Intel Mac, rebuild `build/` with the cmake lines above; for HyperFrames on another kind of Mac, run `npm install` again in its folder.
+
+**Note on goonj:** its phoneme tool (espeak-ng) can't read its data from a folder path longer than about 160 characters. When the folder is deeper than that, the host copies that data (19 MB) to the system's temporary folder once and uses it from there.
+
+**When something goes wrong:**
+- **"It stopped while starting"**: the card shows the last lines it printed (**⋮ → Its log** has more). Usually a missing package, or a path in `pixel-host.json`.
+- **"Port … is in use by something else"**: another program has that port. Change `port` in `pixel-host.json` and on the card (**⋮ → Edit**).
+- **"folder missing"**: the folder was moved or deleted. Edit the card's folder.
+- **Too slow or out of memory**: on an 8 GB Mac, run one big model at a time (the studio tests one at a time), and prefer small or quantised models.
 
 ## Openverse: free music and sounds
 
@@ -451,7 +803,7 @@ In **Resources → Branding**: **Hashtags** and **Captions** are two tabs of the
 
 ![Captions & hashtags as cards, each with a ⋮ menu](/guide/captions-hashtags.jpg)
 
-**Captions & hashtags** in the left menu keeps texts you reuse: **hashtag sets** and **captions or lines** (a sign-off, a call to follow). Each is a card; **＋** adds one (name, kind and text, with a count of characters and hashtags), and its **⋮** menu has **Copy**, **Edit** and **Delete**. The bar filters, searches and sorts them. The studio starts with a few **examples** (marked *example*); **Remove examples** takes them all away, and they don't come back. Every caption, description and tags box in the studio (dashboards and Edit project) has **＃ Insert ▾**, which adds one where the cursor is; in a tags box, a hashtag set is added as plain comma-separated tags. Kept in `user-data/library/`.
+**Captions & hashtags** in the left menu keeps texts you reuse: **hashtag sets** and **captions or lines** (a sign-off, a call to follow). Each is a card; **＋** adds one (name, kind and text, with a count of characters and hashtags), and its **⋮** menu has **Copy**, **Edit** and **Delete**. The bar filters, searches and sorts them. The studio starts with a few **examples** (marked *example*); **Remove examples** takes them all away, and they don't come back. Every caption, description and tags box in the studio (dashboards and Edit project) has **＃ Insert ▾**, which adds one where the cursor is; in a tags box, a hashtag set is added as plain comma-separated tags. Kept in `user-data/branding/library/`.
 
 ## Idea Board
 
@@ -466,7 +818,7 @@ In **Resources → Branding**: **Hashtags** and **Captions** are two tabs of the
 - **Make a video** creates a **script-only** video in a project you pick: the idea's title becomes the video's title and its notes become the script. You can add clip ideas there too. Nothing is generated until you press **Start making clips** on the video. The card then links to the videos made from it.
 - **Find ideas** with the search box (titles, notes and captions), the filters (Pinned, With pictures, Made into videos, Not used yet), a project, and the sort (recently changed, newest, oldest, title).
 
-Pictures are shrunk to at most 1600 px (never enlarged) and kept in `user-data/images/ideas/`. HEIC from an iPhone works too. Deleting an idea deletes its pictures; videos made from it stay.
+Pictures are shrunk to at most 1600 px (never enlarged) and kept in `user-data/media/images/ideas/`. HEIC from an iPhone works too. Deleting an idea deletes its pictures; videos made from it stay.
 
 ---
 

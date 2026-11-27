@@ -9,8 +9,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** The Idea Board: notes with text and pictures for future videos. One file per idea in user-data/ideas/,
- *  pictures in user-data/images/ideas/. Routes under /api/ideas; called under Store.LOCK. */
+/** The Idea Board: notes with text and pictures for future videos. One file per idea in user-data/work/ideas/,
+ *  pictures in user-data/media/images/ideas/. Routes under /api/ideas; called under Store.LOCK. */
 final class Ideas {
     private Ideas() {}
 
@@ -32,7 +32,7 @@ final class Ideas {
         return t.strip();
     }
 
-    static Path path(String id) { return Config.UD.resolve("ideas").resolve(id + ".json"); }
+    static Path path(String id) { return Layout.dir("ideas").resolve(id + ".json"); }
 
     static void save(Map<String, Object> idea) { Store.writeJson(path(U.str(idea, "id")), idea); }
 

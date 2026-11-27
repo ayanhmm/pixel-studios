@@ -11,7 +11,7 @@ import java.util.Map;
 
 /**
  * The owner's own watermarks (a picture, or a line of text such as "@pixel.studios"), made once in Resources → Watermarks
- * and saved in user-data/watermarks/&lt;id&gt;.json (pictures in user-data/watermarks/pictures/, apart from the image catalog).
+ * and saved in user-data/branding/watermarks/&lt;id&gt;.json (pictures in user-data/branding/watermarks/pictures/, apart from the image catalog).
  *
  * <p>A saved watermark has its own <b>place</b>: {x, y, size, opacity} where it sits by default (x, y = its centre in % of
  * the finished picture; size = a picture's width, or text's height, in %), and may have a different one per video shape in
@@ -25,10 +25,10 @@ import java.util.Map;
 final class Brand {
     private Brand() {}
 
-    static Path dir() { return Config.UD.resolve("watermarks"); }
+    static Path dir() { return Layout.dir("watermarks"); }
     static Path path(String id) { return dir().resolve(id + ".json"); }
     static Path picturesDir() { return dir().resolve("pictures"); }
-    static Path foldersPath() { return Config.UD.resolve("watermark-folders.json"); }
+    static Path foldersPath() { return Layout.dir("watermark-folders.json"); }
     static final int MAX_MARKS = 6;
 
     /** The fonts text watermarks can use: [id, name, CSS family, CSS weight, file]. Only those on this Mac are offered. */

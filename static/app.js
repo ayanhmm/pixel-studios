@@ -68,7 +68,7 @@ function toast(msg) {
 
 // (an unsaved crop on a project page counts too, so a background redraw never undoes the box you just dragged)
 const typing = () => ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName) || $("#modal").open
-  || ($("#crop-save") && !$("#crop-save").disabled) || !!$(".clip-ed.editing") || !!$("#reel-look.dirty") || !!$("#snd-ed.dirty") || !!$("#proj-defaults.dirty") || !!$("#video-style.dirty") || !!$(".mark-ed.dirty") || !!$(".wm-page.dirty") || !!$(".tpl-page.dirty") || !!$("#modal[open] .bk-ed") || !!DRAG;
+  || ($("#crop-save") && !$("#crop-save").disabled) || !!$(".clip-ed.editing") || !!$("#reel-look.dirty") || !!$("#snd-ed.dirty") || !!$("#proj-defaults.dirty") || !!$("#video-style.dirty") || !!$(".ct-box.dirty") || !!$(".mark-ed.dirty") || !!$(".wm-page.dirty") || !!$(".tpl-page.dirty") || !!$("#modal[open] .bk-ed") || !!DRAG;
 // The page keeps a light outline of everything (GET /api/outline) and asks only "what changed since <rev>?".
 // Heavy parts (a video's clips, script and publish details; an idea's full notes) are fetched when shown: see reelFull / ideaFull.
 let REV = 0;
@@ -274,7 +274,7 @@ function platformIcon(pl, size = 18) {
 }
 
 // ------------------------------------------------------------ rendering
-const PAGES = ["home", "all", "ideas", "library", "hashtags", "captions", "inbox", "watermarks", "templates", "template", "cap-sites", "audio", "images", "clip-sites", "help-clipping", "help-instagram", "help-ideas", "help-inbox", "help-templates", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
+const PAGES = ["home", "all", "ideas", "library", "hashtags", "captions", "inbox", "watermarks", "templates", "template", "cap-sites", "audio", "images", "clip-sites", "help-clipping", "help-instagram", "help-ideas", "help-inbox", "help-templates", "help-catalog", "help-local", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
 // The guides (⚙ ▾ → How to use) are a page of their own, without the left menu. The ← in the top bar goes to the
 // intro page everywhere else; on the guides it goes back to the page you were on before opening them.
 const isGuide = (pg) => pg === "help" || pg.startsWith("help-");
@@ -338,6 +338,8 @@ function renderPage() {
   if (view.page === "help-ideas") return renderDocs("ideas");
   if (view.page === "help-inbox") return renderDocs("inbox");
   if (view.page === "help-templates") return renderDocs("templates");
+  if (view.page === "help-local") return renderDocs("local");
+  if (view.page === "help-catalog") return renderDocs("catalog");
   if (view.page === "help-clipping") return renderDocs("clipping");
   docsShown = "";
   if (view.page === "home") return renderHome();
@@ -486,7 +488,7 @@ function foldCards() {
 // (a file in static/icons/, part of the website, never user data), avatar(project) for projects
 // (the only pictures the user sets), platformIcon(platform) for dashboards.
 // ------------------------------------------------------------ Script inbox: scripts AI agents wrote, for you to review
-// Files in user-data/agent-scripts/. Fetched only while this page is open; your changes stay in the form (inboxDraft)
+// Files in user-data/work/agent-scripts/. Fetched only while this page is open; your changes stay in the form (inboxDraft)
 // until you press Save changes or Create.
 const inbox = { rev: -1, list: null, folder: "" };
 const inboxDraft = {};
@@ -539,7 +541,7 @@ function renderInbox() {
   const ctl = list ? cardControls("inbox", INBOX_SORTS, INBOX_FILTERS, list, (x) => [x.title, x.name, x.script, x.by, x.notes, ...(x.prompts || []).map((p) => typeof p === "string" ? p : [p.visual, p.narration, p.on_screen_text].join(" "))].join(" ")) : null;
   $("#main").innerHTML = `
     <div class="card">
-      <div class="row between"><div class="row" style="gap:6px"><h2>📥 AI Scripts</h2>${help("AI agents (Claude Code and others) write video scripts here. Open one, change what you like, pick a project, then make it a video. Nothing is created until you press a Create button. Files live in user-data/agent-scripts/.")}</div>
+      <div class="row between"><div class="row" style="gap:6px"><h2>📥 AI Scripts</h2>${help("AI agents (Claude Code and others) write video scripts here. Open one, change what you like, pick a project, then make it a video. Nothing is created until you press a Create button. Files live in user-data/work/agent-scripts/.")}</div>
         <span class="row" style="gap:8px"><span class="muted">${list ? `${list.length} to review` : "Loading…"}</span>
           <button type="button" class="icon-only" id="ib-ask" data-tip="Ask an AI agent for scripts" aria-label="Ask an AI agent for scripts">＋</button></span></div>
     </div>
@@ -694,7 +696,7 @@ function inboxCard(x) {
           <label>On-screen text</label><input data-pi="${n}" data-pk="on_screen_text" maxlength="300" value="${esc(sc.on_screen_text || "")}">
           <label>Camera</label><input data-pi="${n}" data-pk="camera" maxlength="80" value="${esc(sc.camera || "")}" placeholder="e.g. slow push-in">
           <label>Length</label><input data-pi="${n}" data-pk="length" type="number" min="0.5" max="600" step="0.5" value="${sc.length ?? ""}" placeholder="auto" style="width:90px">
-          <label>Made</label><select data-pi="${n}" data-pk="maker"><option value="">Same as the video</option>${makerOptions(sc.maker)}</select>
+          <label>Made</label>${makerPick(`data-pi="${n}" data-pk="maker"`, sc.maker, "Same as the video")}
           <label>Template</label>${tplSelect(`data-pi="${n}" data-pk="template"`, sc.template, "Same as the video", projectOf(pid)?.templates || [])}
         </div>
         ${inboxNeeds(sc, x)}
@@ -770,7 +772,7 @@ function sideGroup(id, title, count, inner, holdsActive) {
 
 // Projects without a folder stay at the top; the rest sit in folders, which open and close like the other groups
 // (closed at first; SIDE_OPEN["folder:<name>"] while the page isn't reloaded). Drag projects to reorder them or move them in and
-// out of folders, and drag folders to reorder them; the order is saved in user-data/project-layout.json.
+// out of folders, and drag folders to reorder them; the order is saved in user-data/settings/project-layout.json.
 const folderOf = (p) => (p.folder || "").trim();
 const projectItem = (p, pg) => navItem(p.id, p.name, `${siteName(p)} · ${reelsOf(p.id).length} videos`, p.id === pg, avatar(p))
   .replace('<div class="style-item', `<div draggable="true" data-pid="${esc(p.id)}" ${p.name.length > 22 ? `data-tip="${esc(p.name)}"` : ""} class="style-item`);
@@ -1016,6 +1018,25 @@ function renderSidebar() {
   }));
 }
 const PLATFORMS = () => Object.keys(PLAT);
+
+// ------------------------------------------------------------ The picture behind a video that isn't loaded yet
+// Six versions (style.css, data-art 0–5). Each video gets one from a hash of what it shows, so cards next to each other
+// differ and a card keeps its look when the page is drawn again.
+const ART_SEL = ".video-slot, .tp-pv, .vcard-pic, .rb-thumb, video[preload=none]";
+function artFor(el) {
+  const key = el.dataset.video || el.dataset.src || el.getAttribute("src") || el.querySelector("video")?.dataset.src
+    || el.closest("[data-tpl], [data-id], [data-rid], [data-cid], .card, .tp-card, .vcard")?.textContent.slice(0, 60) || "";
+  let h = 7;
+  for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  el.dataset.art = String(h % 6);
+}
+new MutationObserver((list) => {
+  for (const m of list) for (const n of m.addedNodes) {
+    if (n.nodeType !== 1) continue;
+    if (n.matches(ART_SEL) && !n.dataset.art) artFor(n);
+    n.querySelectorAll?.(ART_SEL).forEach((x) => { if (!x.dataset.art) artFor(x); });
+  }
+}).observe(document.documentElement, { childList: true, subtree: true });
 
 // ------------------------------------------------------------ Videos load only when you ask
 // Every video shows a "▶ Load" button first; nothing is downloaded until it's pressed (like pictures in Scriptorium).
@@ -2198,27 +2219,163 @@ const KIND_INFO = {
   audio: ["Audio", "Your music and voiceovers, and sites to find or make them. Add any of them to a finished video in <b>Final video → Sound</b>; they're mixed in when it's built. Check each track's licence before posting, especially on a monetised account."],
   image: ["Images", "Your pictures, and sites that make them. A video's YouTube thumbnail can be picked from here, and thumbnails you make can be kept here for later."],
 };
+// Options for a list of sites: the online ones, then models on this Mac in their own group.
+const byPlace = (list, fn) => { const here = list.filter((x) => x.local); return list.filter((x) => !x.local).map(fn).join("") + (here.length ? `<optgroup label="On this Mac">${here.map(fn).join("")}</optgroup>` : ""); };
 const sitesOfKind = (k) => S.sites.filter((x) => siteKind(x) === k);
 const isClipping = (p) => siteKind(siteOf(p?.site)) === "clipping";
 function renderSites(kind = "generation") {
-  const list = sitesOfKind(kind), mine = list.filter((x) => x.custom), builtIn = list.filter((x) => !x.custom);
+  const list = sitesOfKind(kind), mine = list.filter((x) => x.custom), builtIn = list.filter((x) => !x.custom && !x.local);   // local models have their own section
   $("#main").innerHTML = `
     <div class="card">
-      <div class="row between"><h2>${KIND_INFO[kind][0]}</h2><button type="button" class="icon-only" id="add-site" data-tip="Add your own site" aria-label="Add your own site">＋</button></div>
+      <div class="row between"><h2>${KIND_INFO[kind][0]}</h2><span class="row" style="gap:8px">${guideLink("help-catalog", "How the Catalog works")}<button type="button" class="icon-only" id="add-site" data-tip="Add your own site" aria-label="Add your own site">＋</button></span></div>
       <div class="muted">${KIND_INFO[kind][1]}${["generation", "clipping", "caption"].includes(kind) ? " Each download is matched to its site by where your Mac says it came from." : ""}</div>
     </div>
     ${kind === "audio" ? audioLibrary() + openverseBox() : kind === "image" ? imageLibrary() : ""}
     ${mine.length ? `<div class="side-title">Your sites</div><div class="site-grid">${mine.map(siteCard).join("")}</div>` : ""}
     <div class="side-title">Built in <span style="text-transform:none;letter-spacing:0">(from settings.txt)</span></div>
-    <div class="site-grid">${builtIn.map(siteCard).join("")}</div>`;
+    <div class="site-grid">${builtIn.map(siteCard).join("")}</div>
+    ${localSection(kind)}`;
   pageTabs();
+  wireLocal(kind);
   $("#add-site").onclick = () => editSite(null, kind);
   $$("[data-site-tile]").forEach((b) => b.onclick = () => siteModal(siteOf(b.dataset.siteTile)));
   if (kind === "audio") { wireAudioLibrary(); wireOpenverse(); }
   if (kind === "image") wireImageLibrary();
 }
 
-// ---- Catalog → Audio: your music and voiceovers (user-data/audio/). They play only when you press play.
+// ---- Catalog → Locally hosted: tools and models running on this Mac (127.0.0.1), added by you. The studio knows no
+// particular model, only roles and the endpoints each role answers (How to use → Local models). Models live in their
+// own folders (user-data/models/<name>/ by default) with a small host and a pixel-host.json describing them.
+const LM_ROLES = { voice: ["🎙", "Voice"], timing: ["⏱", "Word timing"], render: ["🎬", "Renderer"], image: ["🖼", "Image maker"], music: ["🎵", "Music maker"], other: ["⚙", "Other"] };
+// Voices offered by locally hosted voice models, for the Voice suggestions ("hi_meera", …).
+const localVoices = () => [...new Set((S.local_models || []).filter((x) => x.role === "voice").flatMap((x) => x.voices || []))];
+const LM_SECTION = (role) => ({ voice: "audio", music: "audio", timing: "caption", image: "image" })[role] || "generation";   // the role decides where it's shown
+const LM_STATUS = { running: ["ready", "running"], starting: ["waiting", "starting…"], busy: ["waiting", "working…"], stopped: ["", "stopped"], error: ["error", "problem"] };
+const localList = (kind) => (S.local_models || []).filter((x) => x.show_in === kind);
+function localSection(kind) {
+  const list = localList(kind);
+  return `<div class="side-title row" style="gap:8px;align-items:center">Locally hosted <span style="text-transform:none;letter-spacing:0">(on this Mac)</span>
+      ${help("Tools and models running on your own Mac, at 127.0.0.1. A service (a voice, word timings, a renderer…) answers the studio's endpoints for its role; a page is a tool with its own web page. Put each model in its own folder (user-data/models/<name>/ is the place for them) with a small host and a pixel-host.json, then add it here: the studio starts it when needed, stops it when idle, and Test tries it. How to use → Local models explains it all, with the ones set up on this Mac as examples.")}
+      ${guideLink("help-local", "How to set up and add local models")}
+      <button type="button" class="icon-only" id="add-local" data-tip="Add a locally hosted tool or model" aria-label="Add a locally hosted tool or model">＋</button></div>
+    ${list.length ? `<div class="lm-grid">${list.map(localCard).join("")}</div>` : `<div class="muted" style="font-size:12px;margin:6px 0 14px">None here yet. Press ＋ to add one (models go in <code>user-data/models/</code>).</div>`}`;
+}
+function localCard(x) {
+  const [ic, role] = LM_ROLES[x.role] || LM_ROLES.other, [cls, word] = LM_STATUS[x.status] || LM_STATUS.stopped, t = x.last_test;
+  const up = ["running", "busy"].includes(x.status);
+  return `<div class="lm-card" data-lm="${esc(x.id)}">
+    <div class="row" style="gap:10px;align-items:flex-start"><span class="lm-ic">${ic}</span>
+      <div class="grow" style="min-width:0"><div class="lm-name">${esc(x.name)}</div>
+        <div class="muted lm-sub">${role} · ${x.type === "page" ? "web page" : "service"} · <code>127.0.0.1:${x.port}</code></div></div>
+      <span class="badge ${cls}">${word}</span>
+      ${kebab([["edit", "✎ Edit"], ["folder", "📂 Show its folder"], ["log", "📄 Its log"], ["del", "🗑 Remove from the Catalog", "danger"]])}</div>
+    ${x.folder ? `<div class="muted lm-sub" data-tip="${esc(x.folder_path)}">📁 ${esc(x.folder)}${x.folder_missing ? ` <span class="err">(folder missing)</span>` : ""}</div>` : ""}
+    ${(x.languages || []).length || (x.voices || []).length ? `<div class="muted lm-sub">${(x.languages || []).length ? `Languages: ${esc(x.languages.join(", "))}` : ""}${(x.voices || []).length ? `${(x.languages || []).length ? " · " : ""}${x.voices.length} voices` : ""}</div>` : ""}
+    ${x.error ? `<div class="err lm-err">${esc(x.error)}</div>` : ""}
+    <div class="row" style="gap:6px;margin-top:8px">
+      ${up ? `<button type="button" class="ghost small lm-stop" ${x.started_here ? "" : `disabled data-tip="Started outside the studio: stop it where it was started"`}>⏹ Stop</button>` : `<button type="button" class="ghost small lm-start" ${x.start ? "" : `data-tip="No start command: start it yourself, then press Check"`}>${x.start ? "▶ Start" : "↻ Check"}</button>`}
+      <button type="button" class="small lm-test" data-tip="${x.type === "page" ? "Check its page answers" : `Try it with a tiny sample (${x.role === "voice" ? "speaks a line" : x.role === "timing" ? "times the words of a short recording" : x.role === "render" ? "renders a 2-second scene" : "checks it answers"})`}">Test</button>
+      ${x.type === "page" ? `<button type="button" class="ghost small lm-open">Open ↗</button>` : ""}
+      <span class="grow"></span><span class="muted" style="font-size:11px">${x.idle_minutes ? `stops after ${x.idle_minutes} min idle` : "never stopped when idle"}</span></div>
+    ${t ? `<div class="lm-test-res ${t.ok ? "" : "bad"}"><div style="font-size:12px">${t.ok ? "✓" : "✗"} ${esc(t.message || "")} <span class="muted">· ${(t.ms / 1000).toFixed(1)} s</span></div>
+      ${t.kind === "audio" && t.file ? `<audio controls preload="none" src="/user-data/${esc(t.file)}?t=${esc(t.at)}"></audio>` : ""}
+      ${t.kind === "video" && t.file ? `<video controls preload="none" muted playsinline src="/user-data/${esc(t.file)}?t=${esc(t.at)}" style="max-height:220px"></video>` : ""}
+      ${t.kind === "words" ? `<div class="lm-words">${(t.words || []).slice(0, 14).map((w) => `<span>${esc(w.word)}<i>${Number(w.start).toFixed(2)}–${Number(w.end).toFixed(2)}</i></span>`).join("")}</div>` : ""}</div>` : ""}
+  </div>`;
+}
+function wireLocal(kind) {
+  $("#add-local")?.addEventListener("click", () => localDialog(null, kind));
+  $$("[data-lm]").forEach((card) => {
+    const x = (S.local_models || []).find((y) => y.id === card.dataset.lm);
+    const run = async (what, btn, body) => {
+      if (btn) { btn.disabled = true; btn.dataset.was = btn.textContent; btn.textContent = what === "test" ? "Testing…" : what === "start" ? "Starting…" : "…"; }
+      const d = await call("POST", `local-models/${x.id}/${what}`, body || {}).catch(() => null);
+      if (btn) { btn.disabled = false; btn.textContent = btn.dataset.was; }
+      refresh(true);
+      return d;
+    };
+    $(".lm-start", card)?.addEventListener("click", (e) => run(x.start ? "start" : "check", e.target));
+    $(".lm-stop", card)?.addEventListener("click", (e) => run("stop", e.target));
+    $(".lm-open", card)?.addEventListener("click", async (e) => { const d = await run("start", e.target); if (d) window.open(d.address, "pixelstudios-local-" + x.id); });
+    $(".lm-test", card).addEventListener("click", (e) => x.role === "voice" && x.type !== "page" ? voiceTestDialog(x, (body) => run("test", e.target, body)) : run("test", e.target));
+    card.addEventListener("kebab", (e) => {
+      if (e.detail === "edit") localDialog(x, kind);
+      if (e.detail === "folder") x.folder_path ? navigator.clipboard.writeText(x.folder_path).then(() => toast(`Copied its folder: ${x.folder_path}`)) : toast("It has no folder.");
+      if (e.detail === "log") fetch(`/api/local-models/${x.id}/log`).then((r) => r.json()).then((d) => modal(`<h2>${esc(x.name)}: log</h2><pre class="tp-instr" style="max-height:60vh">${esc(d.log || "Nothing yet.")}</pre>
+        <div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" formnovalidate>Close</button></div>`, () => {})).catch(() => toast("Couldn't read its log"));
+      if (e.detail === "del" && confirm(`Remove “${x.name}” from the Catalog? It's stopped if the studio started it. Its folder and model files stay where they are.`)) call("DELETE", `local-models/${x.id}`).catch(() => {});
+    });
+  });
+}
+// Try a voice: a line in a language and a voice of your choice.
+function voiceTestDialog(x, go) {
+  const langs = (x.languages || []).length ? x.languages : ["en"];
+  modal(`<h2>Try “${esc(x.name)}”</h2>
+    <label>Text</label><textarea name="text" rows="3" placeholder="Leave empty for a sample line">${esc(prefs.lmLine || "")}</textarea>
+    <div class="muted" style="font-size:12px">Hindi in Devanagari, English in English letters.</div>
+    <div class="row" style="gap:10px"><div><label>Language</label><select name="language">${langs.map((l) => `<option value="${esc(l)}">${esc(langName(l) || l)}</option>`).join("")}</select></div>
+      <div><label>Voice</label><select name="voice"><option value="">Its default</option>${(x.voices || []).map((v) => `<option>${esc(v)}</option>`).join("")}</select></div></div>
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Speak</button></div>`,
+  (fd) => { prefs.lmLine = String(fd.get("text") || ""); savePrefs(); go({ text: prefs.lmLine, language: String(fd.get("language")), voice: String(fd.get("voice") || "") }); });
+}
+// Add or change a locally hosted entry. "Read pixel-host.json" fills the fields from the model's folder.
+function localDialog(x, kind) {
+  const st = x || { name: "", role: kind === "audio" ? "voice" : kind === "caption" ? "timing" : kind === "image" ? "image" : "render", type: "service", folder: "", port: "", start: "", health: "/health", page_path: "/", idle_minutes: 10, start_timeout: 120, languages: [], voices: [], note: "" };
+  const m = $("#modal");
+  modal(`<h2>${x ? `Edit “${esc(x.name)}”` : "Add a locally hosted tool or model"}</h2>
+    <label>Folder <span class="muted" style="font-weight:400">(its own folder: a path, or a name inside user-data/models/)</span></label>
+    <div class="row" style="gap:6px"><input name="folder" value="${esc(st.folder || "")}" placeholder="e.g. goonj-voice  or  ~/my-models/piper" style="flex:1"><button type="button" class="ghost small lm-pick" data-tip="Choose the folder in a Finder window">📂 Choose…</button><button type="button" class="ghost small lm-read" data-tip="Read pixel-host.json in this folder and fill in the fields below">Autofill</button></div>
+    <div class="muted lm-read-note" style="font-size:12px"></div>
+    <label>Name</label><input name="name" maxlength="60" required value="${esc(st.name)}">
+    <div class="row" style="gap:10px;flex-wrap:wrap">
+      <div><label>Role ${help("What it does. This also decides where it's shown in the Catalog: voices and music in Audio, word timing in Captions, image makers in Images, renderers and others in Video Generation.")}</label><select name="role">${Object.entries(LM_ROLES).map(([k, [ic, l]]) => `<option value="${k}" ${k === st.role ? "selected" : ""}>${ic} ${l} · in ${esc(KIND_INFO[LM_SECTION(k)][0])}</option>`).join("")}</select></div>
+      <div><label>Kind</label><select name="type"><option value="service" ${st.type === "service" ? "selected" : ""}>Service (answers the endpoints)</option><option value="page" ${st.type === "page" ? "selected" : ""}>Web page (open it in the browser)</option></select></div></div>
+    <div class="row" style="gap:10px;flex-wrap:wrap">
+      <div><label>Port <span class="muted" style="font-weight:400">(on 127.0.0.1)</span></label><input name="port" type="number" min="1024" max="65535" required value="${esc(st.port)}" style="width:110px"></div>
+      <div><label>Health check</label><input name="health" value="${esc(st.health)}" style="width:120px"></div>
+      <div class="lm-pagepath" ${st.type === "page" ? "" : "hidden"}><label>Page</label><input name="page_path" value="${esc(st.page_path || "/")}" style="width:100px"></div>
+      <div><label>Stop when idle (min, 0 = never)</label><input name="idle_minutes" type="number" min="0" max="1440" value="${esc(st.idle_minutes)}" style="width:90px"></div>
+      <div><label>Start time limit (s) ${help("How long the studio waits for it to be ready after starting it (until its health check answers). Big models take a while to load; if it isn't ready by then, the card shows a problem and the last lines it printed.")}</label><input name="start_timeout" type="number" min="5" max="900" value="${esc(st.start_timeout)}" style="width:90px"></div></div>
+    <label>Start command <span class="muted" style="font-weight:400">(run in its folder; {port} is filled in; empty = you start it yourself)</span></label>
+    <input name="start" value="${esc(st.start || "")}" placeholder="e.g. ./.venv/bin/python serve.py --port {port}" style="font-family:ui-monospace,Menlo,monospace">
+    <div class="row" style="gap:10px"><div class="grow"><label>Languages</label><input name="languages" value="${esc((st.languages || []).join(", "))}" placeholder="e.g. hi, en, hinglish"></div>
+      <div class="grow"><label>Voices</label><input name="voices" value="${esc((st.voices || []).join(", "))}" placeholder="e.g. hi_meera, en_priya"></div></div>
+    <label>Note</label><input name="note" maxlength="500" value="${esc(st.note || "")}">
+    <div class="alert warn" style="font-size:12px;margin-top:10px">Only add commands you trust: the studio runs the start command on your Mac. It only ever connects to 127.0.0.1.</div>
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${x ? "Save" : "Add"}</button></div>`,
+  async (fd) => {
+    const b = Object.fromEntries([...fd]);
+    ["port", "idle_minutes", "start_timeout"].forEach((k) => { b[k] = Number(b[k]); });
+    const d = await call("POST", "local-models", x ? { id: x.id, ...b } : b).catch(() => null);
+    if (!d) return false;
+    toast(x ? "Saved" : `Added “${d.name}”: press Test to try it`);
+    if (d.show_in !== kind) go(KIND_PAGE[d.show_in]);
+  });
+  const root = $("#modal-body");
+  $("[name=type]", root).onchange = (e) => { $(".lm-pagepath", root).hidden = e.target.value !== "page"; };
+  $(".lm-pick", root).onclick = async (e) => {   // the Mac's own folder window; then fill in from its pixel-host.json
+    e.target.disabled = true;
+    $(".lm-read-note", root).textContent = "A Finder window is open: choose the model's folder there.";
+    const d = await call("POST", "local-models/pick-folder", { folder: $("[name=folder]", root).value }).catch(() => null);
+    e.target.disabled = false;
+    $(".lm-read-note", root).textContent = "";
+    if (!d || d.cancelled) return;
+    $("[name=folder]", root).value = d.folder;
+    MODAL.dirty = true;
+    if (d.has_manifest) $(".lm-read", root).click();
+    else $(".lm-read-note", root).textContent = "No pixel-host.json in that folder: fill in the fields yourself.";
+  };
+  $(".lm-read", root).onclick = async () => {
+    const d = await call("POST", "local-models/read-folder", { folder: $("[name=folder]", root).value }).catch(() => null);
+    if (!d) return;
+    for (const [k, v] of Object.entries(d)) { const f = $(`[name=${k}]`, root); if (f && k !== "folder") f.value = Array.isArray(v) ? v.join(", ") : v; }
+    $(".lm-pagepath", root).hidden = $("[name=type]", root).value !== "page";
+    $(".lm-read-note", root).textContent = `Filled in from ${d.folder_path}/pixel-host.json`;
+    MODAL.dirty = true;
+  };
+}
+
+// ---- Catalog → Audio: your music and voiceovers (user-data/media/audio/). They play only when you press play.
 const AUD_SORTS = { newest: ["Newest first", (a, b) => (b.created || "").localeCompare(a.created || "")], name: ["Name A–Z", (a, b) => a.name.localeCompare(b.name)],
   short: ["Shortest first", (a, b) => a.duration - b.duration], long: ["Longest first", (a, b) => b.duration - a.duration] };
 const AUD_FILTERS = { all: ["All", () => true], music: ["Music", (a) => (a.kind || "music") === "music"], effect: ["Sound effects", (a) => a.kind === "effect"],
@@ -2361,7 +2518,7 @@ function wireOpenverse() {
   wireRows();
 }
 
-// ---- Catalog → Images: your pictures (user-data/images/library/), for thumbnails
+// ---- Catalog → Images: your pictures (user-data/media/images/library/), for thumbnails
 function imageLibrary() {
   const list = S.images || [];
   return `<div class="card" id="img-lib"><div class="row between"><h3>Your images</h3><span class="muted" style="font-size:12px">${list.length} picture${list.length === 1 ? "" : "s"}</span></div>
@@ -2391,7 +2548,7 @@ function editSite(x, kind = "generation") {
   const st = x || { name: "", url: "https://", note: "", domains: [], plan: "free + paid", kind };
   modal(`
     <h2>${x ? "Edit your site" : "Add your own site"}</h2>
-    <div class="muted">Any website that makes videos you can download, free or paid. It's kept in <code>user-data/sites/</code>.</div>
+    <div class="muted">Any website that makes videos you can download, free or paid. It's kept in <code>user-data/catalog/sites/</code>.</div>
     <label>Name</label><input name="name" required value="${esc(st.name)}" ${x ? "readonly" : ""} placeholder="e.g. My favourite generator">
     <label>Address the studio opens (the page where you make a video)</label><input name="url" required type="url" pattern="https?://.+" value="${esc(st.url)}">
     <label>Kind</label>
@@ -2661,7 +2818,7 @@ function wireBrandPanel(panel, stageEd, initial, inherited, onChange = () => {})
 
 // ------------------------------------------------------------ Resources → Watermarks: make, edit and sort them
 // Each has its own place for every shape (and may have a different one per shape), used wherever it's added.
-// Pictures are kept in user-data/watermarks/pictures/, apart from the image catalog.
+// Pictures are kept in user-data/branding/watermarks/pictures/, apart from the image catalog.
 const WM_TABS = ["vertical", "portrait", "square", "landscape", "pin", "classic"];
 const WM_SORTS = { name: ["Name A–Z", (a, b) => a.name.localeCompare(b.name)], newest: ["Newest first", (a, b) => (b.created || "").localeCompare(a.created || "")],
   kind: ["Kind", (a, b) => (a.kind || "").localeCompare(b.kind || "") || a.name.localeCompare(b.name)] };
@@ -2681,7 +2838,7 @@ function renderWatermarks() {
   const loose = list.filter((m) => !folders.includes(m.folder || ""));
   const searching = ctl.searching;
   $("#main").innerHTML = `
-    <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Watermarks</h2>${help("Make your watermarks here: a picture (a PNG with a see-through background works best) or a line of text in a font, colour and style of your choice, with a live preview. Set where each sits for every video shape. Projects, videos and clips then add them in their Crop & watermark section (several at once if you like). Pictures are kept in user-data/watermarks/pictures/, apart from Catalog → Images.")}</div>
+    <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Watermarks</h2>${help("Make your watermarks here: a picture (a PNG with a see-through background works best) or a line of text in a font, colour and style of your choice, with a live preview. Set where each sits for every video shape. Projects, videos and clips then add them in their Crop & watermark section (several at once if you like). Pictures are kept in user-data/branding/watermarks/pictures/, apart from Catalog → Images.")}</div>
       <span class="row" style="gap:6px"><button type="button" class="icon-only" id="wm-new" data-tip="New watermark" aria-label="New watermark">＋</button>
         <button type="button" class="ghost" id="wm-gen" data-tip="Describe a logo and have an image site from the catalog draw it">✨ Make on a site</button>
         <button type="button" class="ghost icon-btn" id="wm-newfolder" data-tip="New folder" aria-label="New folder">${ICON.folderPlus}</button></span></div></div>
@@ -2748,7 +2905,7 @@ function markFromSite() {
   modal(`<h2>Make a watermark on a site</h2>
     <label>Name</label><input name="name" maxlength="40" required placeholder="e.g. Fox logo">
     <label>Describe it</label><textarea name="desc" rows="3" required placeholder="e.g. a minimal orange fox head, flat vector style"></textarea>
-    <label>Site</label><select name="site">${sites.map((x) => `<option value="${esc(x.id)}" ${atLimit(x) ? "" : ""}>${esc(x.name)}${limitOf(x) ? ` (${esc(limitText(x))})` : ""}</option>`).join("")}</select>
+    <label>Site</label><select name="site">${byPlace(sites, (x) => `<option value="${esc(x.id)}" ${atLimit(x) ? "" : ""}>${esc(x.name)}${limitOf(x) ? ` (${esc(limitText(x))})` : ""}</option>`)}</select>
     <label>Folder</label><select name="folder"><option value="">No folder</option>${(S.watermark_folders || []).map((f) => `<option>${esc(f)}</option>`).join("")}</select>
     <label class="check"><input type="checkbox" name="see_through" checked> Make white see-through (image sites rarely give a transparent background)</label>
     <div class="muted" style="font-size:12px;margin-top:6px">The prompt is copied and the site opens. Make the picture there and download it: the first picture downloaded from that site becomes this watermark.</div>
@@ -3273,13 +3430,13 @@ function newVideoDialog(p) {
   });
 }
 
-// A copy to keep or share without posting: saved in user-data/exports/ under a readable name and shown in Finder.
+// A copy to keep or share without posting: saved in user-data/work/exports/ under a readable name and shown in Finder.
 async function exportCopy(r, what, btn) {
   const label = btn?.textContent;
   if (btn) { btn.disabled = true; btn.textContent = "Exporting…"; }
   const d = await call("POST", `reels/${r.id}/export`, { what }).catch(() => null);
   if (btn?.isConnected) { btn.disabled = false; btn.textContent = label; }
-  if (d) toast(`Saved a copy: ${d.name} (in user-data/exports/)`);
+  if (d) toast(`Saved a copy: ${d.name} (in user-data/work/exports/)`);
 }
 
 // ------------------------------------------------------------ Reel
@@ -3310,7 +3467,7 @@ function clipView(c, project, fmt) {
       <span class="row" style="gap:4px"><button type="button" class="ghost small icon-only c-cropedit" data-tip="Crop and watermark for this clip (it then uses its own)" aria-label="Crop and watermark">✂</button>
         ${c.crop || c.brand !== undefined ? `<button type="button" class="ghost small icon-only c-cropreset" data-tip="Reset: use the video's (or project's) crop and watermark again" aria-label="Reset">↺</button>` : ""}
         <button type="button" class="small c-cropsave" hidden>Save</button><button type="button" class="ghost small c-cropcancel" hidden>Cancel</button>
-        <button type="button" class="ghost small icon-only c-export" data-tip="Export this clip, cropped and fitted, to user-data/exports/ (shown in Finder)" aria-label="Export">⬇</button></span>
+        <button type="button" class="ghost small icon-only c-export" data-tip="Export this clip, cropped and fitted, to user-data/work/exports/ (shown in Finder)" aria-label="Export">⬇</button></span>
     </div>
     <div class="clip-brand" hidden>${brandPanel(c.brand, "Same as the video")}</div></div>`;
 }
@@ -3406,14 +3563,14 @@ function defaultsCard(p) {
           <label class="b-range">Fade in <input type="number" class="pd-fi" min="0" max="10" step="0.5" value="${secs(a.fade_in || 0)}" style="width:56px"> s</label>
           <label class="b-range">Fade out <input type="number" class="pd-fo" min="0" max="10" step="0.5" value="${secs(a.fade_out ?? 1)}" style="width:56px"> s</label>
           <button type="button" class="tog pd-loop" aria-pressed="${a.loop !== false}" data-tip="Loop music shorter than the video" aria-label="Loop">🔁</button></div>
-        <label class="b-range">Or make one for each video on <select class="pd-asite"><option value="">—</option>${sitesOfKind("audio").map((x) => `<option value="${esc(x.id)}" ${x.id === a.site ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
+        <label class="b-range">Or make one for each video on <select class="pd-asite"><option value="">—</option>${byPlace(sitesOfKind("audio"), (x) => `<option value="${esc(x.id)}" ${x.id === a.site ? "selected" : ""}>${esc(x.name)}</option>`)}</select></label>
       </div></details>
     <details class="pd-sec" id="pd-cap"><summary>Captions<span class="ep-hint">${esc(p.caption_site === "none" ? "no captions" : siteOf(p.caption_site)?.name || "none chosen")}</span></summary>
-      <label class="b-range" style="margin-top:6px">Caption site for this project's videos <select class="pd-capsite"><option value="">—</option><option value="none" ${p.caption_site === "none" ? "selected" : ""}>No captions</option>${sitesOfKind("caption").map((x) => `<option value="${esc(x.id)}" ${x.id === p.caption_site ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label></details>
+      <label class="b-range" style="margin-top:6px">Caption site for this project's videos <select class="pd-capsite"><option value="">—</option><option value="none" ${p.caption_site === "none" ? "selected" : ""}>No captions</option>${byPlace(sitesOfKind("caption"), (x) => `<option value="${esc(x.id)}" ${x.id === p.caption_site ? "selected" : ""}>${esc(x.name)}</option>`)}</select></label></details>
     <details class="pd-sec" id="pd-style"><summary>Voice &amp; style<span class="ep-hint">${esc([langName(p.language), p.voice, p.template].filter(Boolean).join(" · ") || "how the studio makes its videos")}</span></summary>
       <div class="row" style="gap:6px;margin-top:6px"><span class="muted" style="font-size:12px">Every video starts with these; each video (and each scene's maker and camera) can change its own.</span>
         ${help("For videos the studio makes itself: the language and voice of the narration, words on the video, the template, the music's mood, and how scenes are made (on the video site, from a template, or a custom scene by Claude) with their camera move. The camera also goes into prompts copied to video sites.")}</div>
-      ${styleFields(p, SS_DEFAULTS, "the studio's default", p.templates || [])}
+      ${styleFields(p, SS_DEFAULTS, null, p.templates || [])}
       <div class="row" style="gap:6px;margin-top:10px"><b style="font-size:13px">Templates this project uses</b>${help("They're offered first in its videos and scenes, so the project keeps one look; the default (above) is always one of them. All templates are in Resources → Templates.")}</div>
       ${tplTicks("data-ptpl", p.templates || [])}</details>
     <details class="pd-sec" id="pd-thumb"><summary>Thumbnails<span class="ep-hint">${tmode === "pool" ? `${(p.thumb_pool || []).length} pictures in turn` : tmode === "none" ? "YouTube picks" : "the project's template"}</span></summary>
@@ -3523,11 +3680,11 @@ function wireSound(r) {
 // video's default), on a video (its own, else the project's) and partly on a scene (maker and camera). Any text is
 // allowed for voice, template, music mood and camera; the lists are only suggestions (defaults/render-options.json).
 const SS_KEYS = ["language", "voice", "subtitles", "template", "music_mood", "maker", "camera"];
-const SS_DEFAULTS = { language: "", voice: "", subtitles: true, template: "", music_mood: "", maker: "site", camera: "" };
+const SS_DEFAULTS = { language: "", voice: "", subtitles: null, template: "", music_mood: "", maker: "site", camera: "" };
 const RO = () => S.render_options || {};
 const langName = (v) => (RO().languages || []).find(([k]) => k === v)?.[1] || v || "";
 const makerName = (v) => v === "site" ? "on the project's site" : v === "render" ? "from a template" : v === "custom" ? "custom (Claude)" : String(v || "").startsWith("site:") ? `on ${siteOf(v.slice(5))?.name || v.slice(5)}` : v || "";
-const ssShow = (k, v) => k === "template" ? tplOf(v)?.name || "none" : k === "language" ? langName(v) || "not set" : k === "subtitles" ? (v === false ? "off" : "on") : k === "maker" ? makerName(v) : v || "not set";
+const ssShow = (k, v) => k === "template" ? tplOf(v)?.name || "none" : k === "language" ? langName(v) || "none" : k === "subtitles" ? (v === false ? "off" : v === true ? "on" : "none") : k === "maker" ? makerName(v) : v || "none";
 const projectSS = (p) => Object.fromEntries(SS_KEYS.map((k) => [k, p?.[k] ?? SS_DEFAULTS[k]]));
 // A template picker: the given ones first (a project's), then the rest, built in and yours. attr = its data attribute.
 function tplSelect(attr, cur, first, preferred = []) {
@@ -3544,24 +3701,38 @@ function overrideFields(attr, overrides = {}, tplId = "") {
 }
 let dlN = 0;
 const suggest = (list) => { const id = "dl-" + (++dlN); return [id, `<datalist id="${id}">${(list || []).map((x) => `<option value="${esc(x)}">`).join("")}</datalist>`]; };
-function makerOptions(cur) {
+// Who makes the scenes: one dropdown, and "Another video site…" opens a second one with the sites.
+// The value ("site", "render", "custom", "site:<id>" or empty) lives in a hidden field with the given attributes.
+function makerPick(attrs, cur, firstLabel) {
   const sites = S.sites.filter((x) => ["generation", "clipping"].includes(siteKind(x)));
-  return (RO().makers || [["site", "On the project's video site"], ["render", "Made by the studio from a template"], ["custom", "Custom scene written by Claude"]])
-    .map(([k, l]) => `<option value="${k}" ${cur === k ? "selected" : ""}>${esc(l)}</option>`).join("")
-    + `<optgroup label="Another video site">${sites.map((x) => `<option value="site:${esc(x.id)}" ${cur === "site:" + x.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</optgroup>`;
+  const other = String(cur || "").startsWith("site:");
+  const makers = RO().makers || [["site", "On the project's video site"], ["render", "Made by the studio from a template"], ["custom", "Custom scene written by Claude"]];
+  return `<span class="maker-pick"><select class="mk-main"><option value="">${esc(firstLabel)}</option>${makers.map(([k, l]) => `<option value="${k}" ${cur === k ? "selected" : ""}>${esc(l)}</option>`).join("")}
+      <option value="other" ${other ? "selected" : ""}>Another video site or model…</option></select>
+    <select class="mk-site" ${other ? "" : "hidden"}>${sites.length ? byPlace(sites, (x) => `<option value="site:${esc(x.id)}" ${cur === "site:" + x.id ? "selected" : ""}>${esc(x.name)}</option>`) : `<option value="" disabled selected>No video sites in the Catalog yet</option>`}</select>
+    <input type="hidden" ${attrs} value="${esc(cur || "")}"></span>`;
 }
+document.addEventListener("change", (e) => {
+  const box = e.target.closest?.(".maker-pick");
+  if (!box || !e.target.matches(".mk-main, .mk-site")) return;
+  const main = $(".mk-main", box), site = $(".mk-site", box), out = $("input[type=hidden]", box);
+  site.hidden = main.value !== "other";
+  out.value = main.value === "other" ? site.value : main.value;
+  ["input", "change"].forEach((ev) => out.dispatchEvent(new Event(ev, { bubbles: true })));
+});
 // The fields for a project's or video's settings. own = its own values; above = what applies when one is left empty
 // (the project's for a video, the studio's defaults for a project); aboveName = "the project" / "the studio's default".
+// aboveName = null: a project's own settings, where empty means "none: decided when it's made" (maker: the site).
 function styleFields(own = {}, above = SS_DEFAULTS, aboveName = "the project", preferred = []) {
-  const same = (k) => `Same as ${aboveName} (${esc(ssShow(k, above[k]))})`;
-  const txt = (k, list, ph) => { const [id, dl] = suggest(list); return `<input data-ss="${k}" list="${id}" maxlength="80" value="${esc(own[k] ?? "")}" placeholder="${above[k] ? esc(same(k)) : esc(ph)}">${dl}`; };
+  const same = (k) => aboveName === null ? (k === "maker" ? "On the project's video site (default)" : "None: decided when it's made") : `Same as ${aboveName} (${esc(ssShow(k, above[k]))})`;
+  const txt = (k, list, ph) => { const [id, dl] = suggest(list); return `<input data-ss="${k}" list="${id}" maxlength="80" value="${esc(own[k] ?? "")}" placeholder="${aboveName === null ? esc(same(k) + ", or pick or type one") : above[k] ? esc(same(k)) : esc(ph)}">${dl}`; };
   return `<div class="ss-grid">
     <label>Language</label><select data-ss="language"><option value="">${same("language")}</option>${(RO().languages || []).map(([k, l]) => `<option value="${k}" ${own.language === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>
-    <label>Voice</label>${txt("voice", RO().voices, "Pick or type a voice")}
+    <label>Voice</label>${txt("voice", [...(RO().voices || []), ...localVoices()], "Pick or type a voice")}
     <label>Words on the video</label><select data-ss="subtitles"><option value="">${same("subtitles")}</option><option value="on" ${own.subtitles === true ? "selected" : ""}>On: the narration is shown as it's spoken</option><option value="off" ${own.subtitles === false ? "selected" : ""}>Off</option></select>
-    <label>Template</label>${tplSelect('data-ss="template"', own.template, `Same as ${aboveName} (${ssShow("template", above.template)})`, preferred)}
+    <label>Template</label>${tplSelect('data-ss="template"', own.template, aboveName === null ? "None: decided when it's made" : `Same as ${aboveName} (${ssShow("template", above.template)})`, preferred)}
     <label>Music mood</label>${txt("music_mood", RO().music_moods, "Pick or type a mood")}
-    <label>Scenes are made</label><select data-ss="maker"><option value="">${same("maker")}</option>${makerOptions(own.maker)}</select>
+    <label>Scenes are made</label>${makerPick('data-ss="maker"', own.maker, same("maker"))}
     <label>Camera</label>${txt("camera", RO().cameras, "Pick or type a camera move")}
   </div>`;
 }
@@ -3580,12 +3751,28 @@ function sceneFields(c = {}, above = SS_DEFAULTS, preferred = []) {
     <label>On-screen text</label><input data-sc="on_screen_text" maxlength="300" value="${esc(c.on_screen_text || "")}" placeholder="Big words or a caption to show, if any">
     <label>Camera</label><input data-sc="camera" list="${id}" maxlength="80" value="${esc(c.camera || "")}" placeholder="${above.camera ? esc(`Same as the video (${above.camera})`) : "e.g. slow push-in"}">${dl}
     <label>Length</label><span class="row" style="gap:6px"><input data-sc="length" type="number" min="0.5" max="600" step="0.5" value="${c.length ?? ""}" style="width:90px" placeholder="auto"><span class="muted" style="font-size:12px">seconds (empty = as long as the narration)</span></span>
-    <label>Made</label><select data-sc="maker"><option value="">${esc(`Same as the video (${makerName(above.maker)})`)}</option>${makerOptions(c.maker)}</select>
+    <label>Made</label>${makerPick('data-sc="maker"', c.maker, `Same as the video (${makerName(above.maker)})`)}
     <label>Template</label>${tplSelect('data-sc="template"', c.template, `Same as the video (${ssShow("template", above.template)})`, preferred)}
   </div>
   ${(c.template_check || []).length ? `<div class="tp-check">⚠ ${esc(tplOf(c.template_effective)?.name || "The template")}: ${c.template_check.map(esc).join("; ")}</div>` : c.template_effective ? `<div class="tp-ok">✓ It has what “${esc(tplOf(c.template_effective)?.name || "")}” needs.</div>` : ""}
-  <details class="clip-prompt"><summary>Change a part of the template for this scene${Object.keys(c.overrides || {}).length ? ` (${Object.keys(c.overrides).map(kindName).join(", ")})` : ""}</summary>
-    ${overrideFields("data-ov", c.overrides || {}, c.template_effective)}</details>`;
+  <details class="clip-prompt"><summary>Change the template for this scene only${Object.keys({ ...(c.overrides || {}), ...(c.template_settings || {}) }).length ? ` (${[...new Set([...Object.keys(c.overrides || {}), ...Object.keys(c.template_settings || {})])].map(kindName).join(", ")})` : ""}</summary>
+    <div class="muted" style="font-size:12px;margin:4px 0">Start from the template, then swap a block or change its settings here: only this scene changes.</div>
+    ${overrideFields("data-ov", c.overrides || {}, c.template_effective)}
+    ${sceneTweaks(c)}</details>`;
+}
+// A scene's own settings for each part of its template (its blocks as the template sets them, then changed here).
+function sceneTweaks(c) {
+  const t = tplOf(c.template_effective);
+  if (!t) return `<div class="muted" style="font-size:12px;margin-top:6px">Pick a template (above, or for the video) to change its settings here.</div>`;
+  const ov = c.overrides || {};
+  return `<div class="ct-box"><div style="margin-top:10px"><b style="font-size:13px">Settings for this scene</b></div>
+    ${TPL_SLOTS.map((k) => { const b = blockOf(ov[k] || t.slots[k]); if (!b || !(b.settings || []).length) return "";
+      const vals = { ...(ov[k] ? {} : t.settings?.[k] || {}), ...(c.template_settings?.[k] || {}) };
+      return `<details class="tp-slot"><summary><span class="tp-k">${KIND_ICON[k]} ${esc(kindName(k))}</span><span class="ep-hint">${esc(b.name)}${c.template_settings?.[k] ? " · changed here" : ""}</span></summary>${blockSettingsFields(b, vals, `data-ct-${k}`)}</details>`; }).join("")}
+    <div class="row" style="gap:6px;margin-top:8px"><button type="button" class="small ct-save" data-save disabled>Save for this scene</button>
+      ${Object.keys(c.template_settings || {}).length ? `<button type="button" class="ghost small ct-reset" data-tip="Use the template's own settings again">↺ The template's settings</button>` : ""}</div>
+    <div style="margin-top:8px">${previewBox("tp-mid")}</div>
+    <details class="clip-prompt ct-spec-box"><summary>Instructions for this scene ${help("Exactly what a renderer (or an AI model) is given to make this scene: the frame, its words and pictures, and each part of the template with this scene's values.")}</summary><pre class="tp-instr ct-spec">Loading…</pre></details></div>`;
 }
 const readScene = (root) => Object.fromEntries($$("[data-sc]", root).map((f) => [f.dataset.sc, f.dataset.sc === "length" ? (f.value === "" ? null : Number(f.value)) : f.value.trim() || null]));
 const sceneSummary = (c) => [c.template ? tplOf(c.template)?.name : "", (c.template_check || []).length ? "⚠" : "", c.narration ? "narration" : "", c.on_screen_text ? "text" : "", c.camera ? c.camera : "", c.length ? `${c.length} s` : "", c.maker ? makerName(c.maker) : ""].filter(Boolean).join(" · ");
@@ -3612,7 +3799,7 @@ function captionSection(r) {
           ${c.stale ? `<div class="err">The video was rebuilt after this was made, so it's not posted. Caption the new build, or rebuild nothing and add it again.</div>` : ""}
           <label class="check" style="margin:0"><input type="checkbox" id="cap-use" ${c.use ? "checked" : ""} ${c.stale ? "disabled" : ""}> Post the captioned version (instead of the plain one)</label>
           <span><button type="button" class="ghost small" id="cap-del">Remove it</button></span></div></div>` : ""}
-      ${sites.length ? `<div class="row" style="gap:8px"><select id="cap-site">${sites.map((x) => `<option value="${esc(x.id)}" ${x.id === (c.site || projectOf(r.project_id)?.caption_site) ? "selected" : ""}>${esc(x.name)} · ${esc(x.plan || "")}</option>`).join("")}</select>
+      ${sites.length ? `<div class="row" style="gap:8px"><select id="cap-site">${byPlace(sites, (x) => `<option value="${esc(x.id)}" ${x.id === (c.site || projectOf(r.project_id)?.caption_site) ? "selected" : ""}>${esc(x.name)} · ${esc(x.plan || "")}</option>`)}</select>
         <button type="button" class="small" id="cap-go" data-tip="Saves a copy of the finished video (shown in Finder), opens the site, and waits for the captioned video in your downloads">Export &amp; open the site</button>
         ${help("Export & open saves a copy of the finished video (shown in Finder) and opens the site. Upload the copy there, add captions, and download the result: it's picked up by itself. The captioned version is then the one posted.")}</div>${c.status === "waiting" ? `<span class="badge waiting">waiting for it</span>` : ""}`
         : `<div class="muted" style="font-size:12px">Add caption sites in <a href="/cap-sites">Catalog → Captions</a>.</div>`}
@@ -3684,6 +3871,8 @@ function keepOpen() {
 }
 
 // ---- "?" buttons: the explanations live here instead of on the page. Hover shows it; click keeps it open as a small pop-up.
+// A link to a How to use page: "? Instructions".
+const guideLink = (page, tip) => `<a class="guide-link" href="/${page}" data-tip="${esc(tip)}"><span class="help-i" aria-hidden="true">?</span>Instructions</a>`;
 const help = (text) => `<button type="button" class="help-i" data-help="${esc(text)}" aria-label="How this works">?</button>`;
 const HELP_POP = document.createElement("div");
 HELP_POP.id = "help-pop"; HELP_POP.hidden = true;
@@ -3725,7 +3914,7 @@ const readTimes = (box) => $$(".t-row", box).map((r) => ({ from: Number($(".t-fr
 const timesText = (list) => (list || []).length ? list.map((t) => t.end ? (Number(t.to) ? `${secs(t.from)}–${secs(t.to)} s before the end` : `last ${secs(t.from)} s`) : `${secs(t.from)}–${secs(t.to)} s`).join(", ") : "none";
 const projectTimes = (p) => p.times || (p.trim ? [...(p.trim.start ? [{ from: 0, to: p.trim.start, end: false }] : []), ...(p.trim.end ? [{ from: p.trim.end, to: 0, end: true }] : [])] : siteOf(p.site)?.times || []);
 
-// ---- Captions & hashtags: texts you reuse (user-data/library/). Any caption, description or tags box has "＃ Insert ▾".
+// ---- Captions & hashtags: texts you reuse (user-data/branding/library/). Any caption, description or tags box has "＃ Insert ▾".
 const libList = () => S.library || [];
 const LIB_SORTS = { name: ["Name A–Z", (a, b) => a.name.localeCompare(b.name)], newest: ["Newest first", (a, b) => (b.created || b.updated || "").localeCompare(a.created || a.updated || "")] };
 const LIB_FILTERS = { all: ["All", () => true], mine: ["Yours", (x) => !x.demo], demo: ["Examples", (x) => !!x.demo] };
@@ -3740,7 +3929,7 @@ function renderLibrary(kind = "hashtags") {
     <div class="lib-text">${esc(x.text)}</div>
     </div>`;
   $("#main").innerHTML = `
-    <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>${kind === "hashtags" ? "Hashtags" : "Captions"}</h2>${help(kind === "hashtags" ? "Hashtag sets you reuse. Every caption, description and tags box in the studio has ＃ Insert ▾ to add one where the cursor is (in a tags box, as plain comma-separated tags). Kept in user-data/library/." : "Captions and lines you reuse: sign-offs, calls to follow, whole captions. Every caption and description box in the studio has ＃ Insert ▾ to add one where the cursor is. Kept in user-data/library/.")}</div>
+    <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>${kind === "hashtags" ? "Hashtags" : "Captions"}</h2>${help(kind === "hashtags" ? "Hashtag sets you reuse. Every caption, description and tags box in the studio has ＃ Insert ▾ to add one where the cursor is (in a tags box, as plain comma-separated tags). Kept in user-data/branding/library/." : "Captions and lines you reuse: sign-offs, calls to follow, whole captions. Every caption and description box in the studio has ＃ Insert ▾ to add one where the cursor is. Kept in user-data/branding/library/.")}</div>
       <span class="row" style="gap:6px">${demos.length ? `<button type="button" class="ghost small" id="l-undemo" data-tip="Remove the ${demos.length} example ${word}s the studio started with">Remove examples</button>` : ""}
         <button type="button" class="icon-only" id="l-new" data-tip="Add a ${word}" aria-label="Add a ${word}">＋</button></span></div></div>
     ${items.length ? ctl.html : ""}
@@ -3962,9 +4151,9 @@ function finalInfo(r) {
     ${(r.final_versions || []).length || (r.versions_missing || []).length ? `<h4 class="re-h4" style="margin-top:12px">Other versions</h4>
       ${(r.final_versions || []).map((v) => `<div class="row" style="margin-top:4px;gap:8px"><b>${esc(v.name)}</b><span class="badge">${esc(SHAPES[v.shape]?.[0] || (v.shape === "custom" ? "custom size" : v.shape))}</span>
         <a href="/${esc(v.file)}?b=${esc(v.built)}" target="_blank" rel="noopener">Open ↗</a>
-        <button class="ghost small icon-only" data-export="${esc(v.id)}" data-tip="Export a copy to user-data/exports/ (shown in Finder)" aria-label="Export">⬇</button></div>`).join("")}
+        <button class="ghost small icon-only" data-export="${esc(v.id)}" data-tip="Export a copy to user-data/work/exports/ (shown in Finder)" aria-label="Export">⬇</button></div>`).join("")}
       ${(r.versions_missing || []).length ? `<div class="muted" style="font-size:12px;margin-top:4px">Not made yet: ${esc(r.versions_missing.join(", "))}. Press <b>Rebuild</b> to make ${r.versions_missing.length === 1 ? "it" : "them"}.</div>` : ""}` : ""}
-    <div class="row" style="margin-top:12px"><button class="ghost icon-only" data-export="final" data-tip="Export a copy without posting it: saved to user-data/exports/ and shown in Finder" aria-label="Export a copy">⬇</button>
+    <div class="row" style="margin-top:12px"><button class="ghost icon-only" data-export="final" data-tip="Export a copy without posting it: saved to user-data/work/exports/ and shown in Finder" aria-label="Export a copy">⬇</button>
       <button class="ghost icon-only" id="reveal" data-tip="Show in Finder" aria-label="Show in Finder">📂</button></div></div>`;
 }
 function publishInfo(r) {
@@ -4246,6 +4435,31 @@ function renderReel(light) {
     const k = f.dataset.sc, v = readScene(el)[k];
     editStep(`Changed the ${k.replace(/_/g, " ")} of ${clipLabel(c, i)} in “${short(r.title)}”`, base, { [k]: v }, { [k]: c[k] ?? null }, pagePath(), false).catch(() => {});
   }));
+  const ctRoot = $(".ct-box", el), ctT = tplOf(c.template_effective);
+  if (ctRoot && ctT) {   // the template's settings changed for this scene only
+    const ov = c.overrides || {};
+    const blockAt = (k) => blockOf(ov[k] || ctT.slots[k]);
+    const baseOf = (k) => ({ ...Object.fromEntries((blockAt(k)?.settings || []).map((x) => [x.key, x.default])), ...(ov[k] ? {} : ctT.settings?.[k] || {}) });
+    const read = () => Object.fromEntries(TPL_SLOTS.filter((k) => $(`[data-ct-${k}]`, ctRoot)).map((k) => {
+      const base = baseOf(k), cur = readBlockFields(ctRoot, blockAt(k), `ct-${k}`);
+      return [k, Object.fromEntries(Object.entries(cur).filter(([kk, v]) => v !== base[kk]))];
+    }).filter(([, d]) => Object.keys(d).length));
+    const merged = () => { const r = read(); return Object.fromEntries(TPL_SLOTS.map((k) => [k, { ...(ov[k] ? {} : ctT.settings?.[k] || {}), ...(r[k] || {}) }])); };
+    const pv = wirePreviewBox($(".tp-pv", ctRoot), () => [{ ...ctT.slots, ...ov }, merged()]);
+    ctRoot.addEventListener("input", (e) => {
+      const sv = e.target.parentElement?.querySelector(".bs-v"); if (sv) sv.textContent = e.target.value + (sv.textContent.match(/\s.*$/)?.[0] || "");
+      $(".ct-save", ctRoot).disabled = false; ctRoot.classList.add("dirty"); pv.refresh();
+    });
+    ctRoot.addEventListener("change", () => { $(".ct-save", ctRoot).disabled = false; ctRoot.classList.add("dirty"); pv.refresh(); });
+    $(".ct-save", ctRoot).onclick = () => { ctRoot.classList.remove("dirty");
+      editStep(`Changed the template's settings in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { template_settings: read() }, { template_settings: c.template_settings || {} }, pagePath(), false).then(() => toast("Saved for this scene")).catch(() => ctRoot.classList.add("dirty")); };
+    $(".ct-reset", ctRoot)?.addEventListener("click", () => editStep(`Gave ${clipLabel(c, i)} the template's own settings again`, base, { template_settings: {} }, { template_settings: c.template_settings || {} }, pagePath(), false).catch(() => {}));
+    $(".ct-spec-box", ctRoot).addEventListener("toggle", async (e) => {
+      if (!e.target.open) return;
+      const d = await fetch(`/api/${base}/template-spec`).then((x) => x.json()).catch(() => null);
+      $(".ct-spec", ctRoot).textContent = d ? d.instructions : "Couldn't load the instructions.";
+    });
+  }
   $$("[data-ov]", el).forEach((f) => f.addEventListener("change", () => {   // a part of its template, for this scene only
     const ov = Object.fromEntries($$("[data-ov]", el).filter((x) => x.value).map((x) => [x.dataset.ov, x.value]));
     editStep(`Changed a part of the template in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { overrides: ov }, { overrides: c.overrides || {} }, pagePath(), false).catch(() => {});
@@ -4343,7 +4557,7 @@ function wireStory(box, path, items, whose) {
       const sites = sitesOfKind("image");
       modal(`<h2>Make a picture of “${esc(x.name)}”</h2>
         <div class="muted">The prompt (from its name and description) is copied and the site opens. Make the picture there and download it: the next picture downloaded from that site is used.</div>
-        <label>Site</label><select name="site">${sites.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}${limitOf(s) ? ` (${esc(limitText(s))})` : ""}</option>`).join("")}</select>
+        <label>Site</label><select name="site">${byPlace(sites, (s) => `<option value="${esc(s.id)}">${esc(s.name)}${limitOf(s) ? ` (${esc(limitText(s))})` : ""}</option>`)}</select>
         <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Copy prompt &amp; open the site</button></div>`,
       async (fd) => {
         const s = siteOf(fd.get("site"));
@@ -4461,11 +4675,29 @@ function tplPreview(stage, slots, settings = {}, play = true) {
   stage._stop = () => { anims.forEach((a) => a.cancel()); timers.forEach(clearTimeout); stage._stop = null; };
 }
 // A preview stage that plays while the pointer is on its card (cards on a page don't all play at once).
-function hoverPlay(card, stage, slots, settings) {
-  tplPreview(stage, slots, settings, false);
-  card.addEventListener("mouseenter", () => tplPreview(stage, slots, settings, true));
-  card.addEventListener("mouseleave", () => tplPreview(stage, slots, settings, false));
+// A preview spot: empty until ▶ is pressed (nothing is built or animated before that), ⏹ stops it and empties it
+// again. get() gives [slots, settings] at the moment it plays, so changed settings show on the next ▶ (or refresh()).
+const previewBox = (cls) => `<div class="tp-pv ${cls}"><div class="tp-stage"></div><button type="button" class="tp-pv-play" data-tip="Play a preview with sample pictures" aria-label="Play the preview">▶</button><span class="tp-pv-note">Preview</span></div>`;
+function wirePreviewBox(box, get) {
+  const stage = $(".tp-stage", box), btn = $(".tp-pv-play", box);
+  const stop = () => { stage._stop?.(); stage.innerHTML = ""; box.classList.remove("on"); btn.textContent = "▶"; btn.dataset.tip = "Play a preview with sample pictures"; };
+  const play = () => { const [slots, settings] = get(); tplPreview(stage, slots, settings, true); box.classList.add("on"); btn.textContent = "⏹"; btn.dataset.tip = "Stop the preview"; };
+  btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); hideTip(); if (box.classList.contains("on")) stop(); else play(); };
+  return { refresh: () => { if (box.classList.contains("on")) play(); }, stop };
 }
+// A block's or template's instruction with values filled in (as the server does it), for showing what a renderer follows.
+function fillInstr(b, values = {}) {
+  let t = b?.instruction || "";
+  for (const s of b?.settings || []) {
+    let v = values[s.key] ?? s.default;
+    if (s.type === "image") v = v ? `${v} (${(S.images || []).find((x) => x.id === v)?.name || "?"})` : "(none: use the place)";
+    if (s.type === "audio") v = v ? `${v} (${(S.audio || []).find((x) => x.id === v)?.name || "?"})` : "(none: choose by mood)";
+    if (s.type === "font") v = fontOf(v).name;
+    t = t.replaceAll(`{${s.key}}`, String(v));
+  }
+  return t;
+}
+const tplInstr = (slots, settings = {}) => TPL_SLOTS.map((k) => fillInstr(blockOf(slots[k]), { ...(settings[k] || {}) })).filter(Boolean).join("\n");
 // A block shown on its own: the "Story card" template with this block in its slot.
 const soloSlots = (b) => ({ ...(tplOf("story-card")?.slots || {}), ...(b.kind === "layout" && b.needs?.characters === 0 ? { character: "still-character" } : {}), [b.kind]: b.id });
 
@@ -4476,14 +4708,14 @@ function renderTemplates() {
   const list = tab === "templates" ? TPL().templates : TPL().blocks.filter((b) => b.kind === tab);
   const mine = list.filter((x) => !x.builtin), built = list.filter((x) => x.builtin);
   const tplCard = (t) => `<div class="tp-card" data-tpl="${esc(t.id)}" tabindex="0" role="button">
-      <div class="tp-stage tp-small"></div>
+      ${previewBox("tp-small")}
       <div class="tp-card-body"><div class="row between" style="gap:4px;align-items:flex-start"><b class="tp-name">${esc(t.name)}</b>
         ${kebab(t.builtin ? [["open", "👁 Open"], ["dup", "⧉ Duplicate"]] : [["open", "✎ Edit"], ["dup", "⧉ Duplicate"], ["del", "🗑 Delete", "danger"]])}</div>
         <div class="muted tp-note">${esc(t.note || "")}</div>
         <div class="tp-needs">Needs: ${esc(needsText(t.needs))}</div>
         <div class="row" style="gap:4px;margin-top:auto"><span class="badge ${t.builtin ? "" : "ready"}">${t.builtin ? "built in" : "yours"}</span>${tpUsedBy(t.id).length ? `<span class="badge">${tpUsedBy(t.id).length} project${tpUsedBy(t.id).length === 1 ? "" : "s"}</span>` : ""}</div></div></div>`;
   const blkCard = (b) => `<div class="tp-card" data-blk="${esc(b.id)}" tabindex="0" role="button">
-      <div class="tp-stage tp-small"></div>
+      ${previewBox("tp-small")}
       <div class="tp-card-body"><div class="row between" style="gap:4px;align-items:flex-start"><b class="tp-name">${esc(b.name)}</b>
         ${kebab(b.builtin ? [["dup", "⧉ Duplicate to change"]] : [["edit", "✎ Edit"], ["dup", "⧉ Duplicate"], ["del", "🗑 Delete", "danger"]])}</div>
         <div class="muted tp-note">${esc(b.note || "")}</div>
@@ -4501,7 +4733,7 @@ function renderTemplates() {
   $("#tp-new")?.addEventListener("click", () => go("template", "new"));
   $$("[data-tpl]").forEach((el) => {
     const t = tplOf(el.dataset.tpl);
-    hoverPlay(el, $(".tp-stage", el), t.slots, t.settings);
+    wirePreviewBox($(".tp-pv", el), () => [t.slots, t.settings]);
     const open = () => go("template", t.id);
     el.onclick = (e) => { if (!e.target.closest(".kebab")) open(); };
     el.onkeydown = (e) => { if (e.target === el && e.key === "Enter") open(); };
@@ -4513,7 +4745,7 @@ function renderTemplates() {
   });
   $$("[data-blk]").forEach((el) => {
     const b = blockOf(el.dataset.blk);
-    hoverPlay(el, $(".tp-stage", el), soloSlots(b), {});
+    wirePreviewBox($(".tp-pv", el), () => [soloSlots(b), {}]);
     el.onclick = (e) => { if (!e.target.closest(".kebab")) blockDialog(b, !b.builtin); };
     el.addEventListener("kebab", (e) => {
       if (e.detail === "edit") blockDialog(b, true);
@@ -4546,7 +4778,7 @@ function blockDialog(b, editing) {
       <label>Note</label><input name="note" maxlength="200" value="${esc(b.note || "")}">
       <div style="margin-top:10px"><b style="font-size:13px">Settings</b> <span class="muted" style="font-size:12px">(templates can still change them for themselves)</span></div>
       ${blockSettingsFields(b)}</div>
-      <div class="tp-stage tp-mid"></div></div>
+      <div>${previewBox("tp-mid")}<details class="clip-prompt" style="margin-top:8px"><summary>Instruction</summary><pre class="tp-instr bk-instr"></pre></details></div></div>
     <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${editing ? "Save" : "Make my block"}</button></div>`,
   async (fd) => {
     const body = { name: String(fd.get("name") || "").trim(), note: String(fd.get("note") || "").trim(), values: readBlockFields($("#modal-body"), b) };
@@ -4556,8 +4788,9 @@ function blockDialog(b, editing) {
   });
   m.classList.add("wide");
   m.addEventListener("close", () => { m.classList.remove("wide"); $("#modal-body .tp-stage")?._stop?.(); }, { once: true });
-  const root = $("#modal-body"), stage = $(".tp-stage", root);
-  const play = () => tplPreview(stage, soloSlots(b), { [b.kind]: readBlockFields(root, b) });
+  const root = $("#modal-body");
+  const pv = wirePreviewBox($(".tp-pv", root), () => [soloSlots(b), { [b.kind]: readBlockFields(root, b) }]);
+  const play = () => { $(".bk-instr", root).textContent = fillInstr(b, readBlockFields(root, b)); pv.refresh(); };
   root.addEventListener("input", (e) => { if (e.target.matches("[data-bs]")) { const sv = e.target.parentElement.querySelector(".bs-v"); if (sv) sv.textContent = e.target.value + (sv.textContent.match(/\s.*$/)?.[0] || ""); play(); } });
   root.addEventListener("change", (e) => { if (e.target.matches("[data-bs]")) play(); });
   play();
@@ -4595,17 +4828,19 @@ function renderTemplatePage(key) {
           ${b ? blockSettingsFields(b, st.settings[k] || {}, `data-ts-${k}`, ro) : ""}
           ${changed && !ro ? `<button type="button" class="ghost small tp-reset" data-slot="${k}">↺ The block's own settings</button>` : ""}</details>`; }).join("")}
       </section>
-      <section class="re-stage wm-canvas"><div class="tp-stage tp-big"></div><div class="re-stage-note">Played with sample pictures; scenes use their own characters and place.</div></section>
+      <section class="re-stage wm-canvas">${previewBox("tp-big")}<div class="re-stage-note">▶ plays it with sample pictures; scenes use their own characters and place.</div></section>
       <section class="re-insp wm-place">
         <div class="re-pane-h">What it needs</div>
         <div class="tp-needs-big">${needs.characters ? `🧍 ${needs.characters} character${needs.characters === 1 ? "" : "s"}` : "🧍 no characters"}<br>🏞 ${needs.place === "required" ? "a place picture" : needs.place === "optional" ? "a place picture (optional)" : "no place picture"}<br>T ${needs.text === "required" ? "on-screen text" : needs.text === "optional" ? "on-screen text (optional)" : "no on-screen text"}<br>🎙 narration (optional)</div>
         <div class="muted" style="font-size:12px;margin-top:6px">Worked out from its blocks. Scenes are checked against it.</div>
         <label style="margin-top:12px">Note</label><textarea class="tp-note-in" rows="3" maxlength="300" ${ro ? "disabled" : ""}>${esc(st.note)}</textarea>
+        <details class="clip-prompt" style="margin-top:10px"><summary>Instructions ${help("Exactly what a renderer (or an AI model) follows to make a scene with this template: each block's instruction with this template's values. Scenes add their own pictures, words and timings.")}</summary><pre class="tp-instr tp-instr-all"></pre></details>
         ${t ? `<div class="muted" style="font-size:12px;margin-top:8px">${tpUsedBy(t.id).length ? `Used by ${tpUsedBy(t.id).map((p) => `<a href="/${esc(p.id)}">${esc(p.name)}</a>`).join(", ")}` : "Not used by a project yet."}</div>` : ""}
       </section>
     </div></div>`;
-  const root = $("#main .tpl-page"), stage = $(".tp-big", root);
-  const play = () => tplPreview(stage, st.slots, st.settings);
+  const root = $("#main .tpl-page"), stage = $(".tp-big .tp-stage", root);
+  const pv = wirePreviewBox($(".tp-big", root), () => [st.slots, st.settings]);
+  const play = () => { $(".tp-instr-all", root).textContent = tplInstr(st.slots, st.settings); pv.refresh(); };
   const dirty = () => { if (!TPED.dirty) { TPED.dirty = true; root.classList.add("dirty"); $(".tp-state", root) && ($(".tp-state", root).textContent = "not saved yet"); $(".tp-cancel", root) && ($(".tp-cancel", root).textContent = "Discard changes"); } };
   play();
   if (ro) { $(".tp-dup", root).onclick = () => { TPED.id = ""; go("template", "new~" + t.id); }; return; }
@@ -4626,7 +4861,7 @@ function renderTemplatePage(key) {
     dirty(); play();
   });
   $$(".tp-reset", root).forEach((b) => b.onclick = () => { delete st.settings[b.dataset.slot]; dirty(); const open = b.dataset.slot; renderTemplatePage(key); $(`.tp-slot[data-slot="${open}"]`).open = true; });
-  const close = () => { stage._stop?.(); Object.assign(TPED, { id: "", st: null, dirty: false }); go("templates"); };
+  const close = () => { pv.stop(); Object.assign(TPED, { id: "", st: null, dirty: false }); go("templates"); };
   $(".tp-cancel", root).onclick = () => { if (!TPED.dirty || confirm("Discard your changes to this template?")) close(); };
   $(".tp-del", root)?.addEventListener("click", async () => {
     if (!confirm(`Delete the template “${t.name}”? This can't be undone.`)) return;
@@ -4658,14 +4893,18 @@ const DOC_PAGES = {
   clipping: { title: "Clipping projects", file: "human", section: "Clipping projects",
     blurb: "How to make shorts from long videos with the clipping sites, and which videos you're allowed to clip. Part of <code>README.md</code>." },
   inbox: { title: "AI Scripts", file: "human", section: "AI Scripts", blurb: "How AI agents hand you scripts, and how you review them and make videos. Part of <code>README.md</code>." },
+  catalog: { title: "Catalog", file: "human", section: ["The Catalog", "settings.txt", "Sound: music and voiceovers", "Openverse", "Captions: a captioned version"],
+    blurb: "The Catalog's pages: video, clipping and caption sites, your audio and images, Openverse, and models on your own Mac. Part of <code>README.md</code>." },
+  local: { title: "Local models", file: "human", section: "Local models", blurb: "Add tools and models that run on your own Mac: roles, the folder each model lives in, pixel-host.json, testing, and step-by-step setups for the ones on this Mac. Part of <code>README.md</code>." },
   templates: { title: "Templates", file: "human", section: "Templates", blurb: "How scenes the studio makes look and move: blocks, templates, what they need, and using them on projects, videos and scenes. Part of <code>README.md</code>." },
 };
 // The guides, in the order of the row at the top of the page: [page, DOC_PAGES key, label, logo]
 const GUIDES = [["help", "human", "How to use", appIcon("how-to-use", 20)], ["help-instagram", "instagram", "Connect Instagram", platformIcon("instagram", 20)],
   ["help-clipping", "clipping", "Clipping projects", appIcon("video-clipping", 20)], ["help-ideas", "ideas", "Idea Board", appIcon("idea-board", 20)],
-  ["help-inbox", "inbox", "AI Scripts", appIcon("script-inbox", 20)], ["help-templates", "templates", "Templates", appIcon("templates", 20)], ["help-agents", "agents", "For AI agents", appIcon("ai-agents", 20)]];
+  ["help-inbox", "inbox", "AI Scripts", appIcon("script-inbox", 20)], ["help-templates", "templates", "Templates", appIcon("templates", 20)], ["help-catalog", "catalog", "Catalog", appIcon("catalog", 20)], ["help-local", "local", "Local models", appIcon("local-models", 20)], ["help-agents", "agents", "For AI agents", appIcon("ai-agents", 20)]];
 // One "## <name>…" part of a guide, up to the next "## ".
 function docSection(text, name) {
+  if (Array.isArray(name)) return name.map((n) => docSection(text, n)).join("\n\n");   // several sections, in this order
   const lines = text.split("\n"), start = lines.findIndex((l) => l.startsWith("## " + name));
   if (start < 0) return text;
   let end = lines.findIndex((l, i) => i > start && l.startsWith("## "));
@@ -4766,11 +5005,10 @@ async function renderDocs(kind) {
   const agentPath = `${S.config.app_dir || ""}/AGENTS.md`;
   const handoff = `Read ${agentPath} and follow it. Pixel Studios runs at http://127.0.0.1:${location.port || 80}. Never post anything unless I ask for that specific video and platform.`;
   $("#main").innerHTML = `
-    <nav class="guide-tabs" aria-label="Guides">${GUIDES.map(([pg, k, label, icon]) =>
+    <nav class="guide-tabs" aria-label="Guides"><a href="/home" class="guide-tab guide-home" data-tip="Back to the studio's home page"><img src="/logo.svg" alt="" width="20" height="20"><span>Home</span></a>${GUIDES.map(([pg, k, label, icon]) =>
       `<a href="/${pg}" class="guide-tab ${k === kind ? "on" : ""}" ${k === kind ? 'aria-current="page"' : ""}>${icon}<span>${esc(label)}</span></a>`).join("")}</nav>
     <div class="card">
-      <div class="row between"><h2>${esc(page.title)}</h2>
-        <span class="muted" style="font-size:12px">${esc(doc.name)} · updated ${esc(fmtDate(doc.updated))}</span></div>
+      <h2>${esc(page.title)}</h2>
       <div class="muted" style="margin-top:4px">${page.blurb}</div>
       ${kind === "agents" ? `
         <label>Paste this to your AI agent to hand it the job</label>
@@ -5035,7 +5273,11 @@ function editProject(p, siteId = "") {
     $("#ep-site-row").hidden = !task;
     const list = task ? sitesOfKind(task) : [];
     $("#ep-site").innerHTML = list.map((x) => `<option value="${esc(x.id)}" ${x.id === was ? "selected" : ""}>${esc(x.name)}</option>`).join("");
-    $("#ep-sites").innerHTML = list.map((x) => `<button type="button" class="ep-site-b" data-site="${esc(x.id)}" data-tip="${esc([x.plan, x.note, limitOf(x) ? "Limit: " + limitText(x) : ""].filter(Boolean).join(" · "))}">${siteIcon(x, 28)}<span>${esc(x.name)}</span></button>`).join("");
+    const tile = (x) => `<button type="button" class="ep-site-b" data-site="${esc(x.id)}" data-tip="${esc([x.plan, x.note, limitOf(x) ? "Limit: " + limitText(x) : ""].filter(Boolean).join(" · "))}">${siteIcon(x, 28)}<span>${esc(x.name)}</span></button>`;
+    const online = list.filter((x) => !x.local), here = list.filter((x) => x.local);
+    $("#ep-sites").innerHTML = online.map(tile).join("")
+      + (task === "generation" ? `<div class="ep-sites-sub">On this Mac ${help("Renderers you added in Catalog → Video Generation → Locally hosted. A project on one has its videos made by the studio on your Mac instead of on a site.")}</div>
+        ${here.length ? here.map(tile).join("") : `<span class="muted ep-sites-none">None yet: add one in Catalog → Video Generation → Locally hosted.</span>`}` : here.map(tile).join(""));
     $("#ep-rest").hidden = $("#ep-save").hidden = !task;
     showKind();
   };
@@ -5143,7 +5385,7 @@ $$("[data-menu]").forEach((b) => b.onclick = () => {
   if (b.dataset.menu === "help") go("help");
 });
 
-// ------------------------------------------------------------ Export & import (⚙ ▾): a backup zip in user-data/exports/
+// ------------------------------------------------------------ Export & import (⚙ ▾): a backup zip in user-data/work/exports/
 // Projects with their videos, the extras they use, and (only if ticked, with a passphrase) the sign-ins of every
 // Instagram account and YouTube channel, sealed so the zip alone can't be read. Importing only adds; nothing is replaced.
 function backupDialog(tab = "export") {

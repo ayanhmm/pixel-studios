@@ -15,9 +15,9 @@ import java.util.regex.Pattern;
  * The script inbox: AI agents write video scripts here for the owner to review, change and turn into videos.
  *
  * <pre>
- *   user-data/agent-scripts/&lt;name&gt;.json            waiting for review (one script per file)
- *   user-data/agent-scripts/done/&lt;name&gt;.json       made into a video ("video" = its id)
- *   user-data/agent-scripts/discarded/&lt;name&gt;.json  set aside by the owner
+ *   user-data/work/agent-scripts/&lt;name&gt;.json            waiting for review (one script per file)
+ *   user-data/work/agent-scripts/done/&lt;name&gt;.json       made into a video ("video" = its id)
+ *   user-data/work/agent-scripts/discarded/&lt;name&gt;.json  set aside by the owner
  * </pre>
  *
  * A script: {title, project?, script, prompts: [scenes], caption?, youtube_title?, youtube_description?, youtube_tags?,
@@ -34,7 +34,7 @@ public final class AgentScripts {
     static final List<String> TEXT_FIELDS = List.of("title", "project", "script", "caption", "youtube_title", "youtube_description",
             "youtube_tags", "notes", "by");
 
-    static Path dir() { return Config.UD.resolve("agent-scripts"); }
+    static Path dir() { return Layout.dir("agent-scripts"); }
 
     /** File names waiting for review, oldest first. */
     static List<Path> files() {

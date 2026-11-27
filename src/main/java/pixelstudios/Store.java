@@ -60,7 +60,7 @@ public final class Store {
     /** id -> reel; reel.clips = list of clips in order, reel.publish = {platform: {account id: record}}, plus folder and script. */
     public static final Map<String, Map<String, Object>> REELS = new LinkedHashMap<>();
     public static final Map<String, Map<String, Object>> CUSTOM_SITES = new LinkedHashMap<>();
-    /** The Idea Board: id -> idea (user-data/ideas/<id>.json). */
+    /** The Idea Board: id -> idea (user-data/work/ideas/<id>.json). */
     public static final Map<String, Map<String, Object>> IDEAS = new LinkedHashMap<>();
     /** {folders: [names in menu order, empty ones too], order: [project ids in menu order]}; the folder itself is on each project. */
     public static final Map<String, Object> LAYOUT = new LinkedHashMap<>();
@@ -72,7 +72,7 @@ public final class Store {
     public static final Map<String, Map<String, Object>> SITE_TRIMS = new LinkedHashMap<>();
     /** The owner's own watermarks (Brand): id -> {id, name, kind, image, text, color, created}. */
     public static final Map<String, Map<String, Object>> WATERMARKS = new LinkedHashMap<>();
-    /** The watermark folders in order, empty ones too (user-data/watermark-folders.json); the folder itself is on each watermark. */
+    /** The watermark folders in order, empty ones too (user-data/branding/watermark-folders.json); the folder itself is on each watermark. */
     public static final List<Object> WM_FOLDERS = new ArrayList<>();
     /** Sites: site id -> the owner's own limit and icon (Sites), and -> {times: [epoch seconds]} of what came from it. */
     public static final Map<String, Map<String, Object>> SITE_SETTINGS = new LinkedHashMap<>(), SITE_USAGE = new LinkedHashMap<>();
@@ -80,8 +80,8 @@ public final class Store {
     public static final Map<String, Map<String, Object>> LIBRARY = new LinkedHashMap<>();
     /** The owner's audio and pictures in the catalog (Library): id -> entry. */
     public static final Map<String, Map<String, Object>> AUDIO = new LinkedHashMap<>(), IMAGES = new LinkedHashMap<>();
-    public static Path siteMarksPath(String siteId) { return ud().resolve("site-marks").resolve(siteId + ".json"); }
-    public static Path layoutPath() { return ud().resolve("project-layout.json"); }
+    public static Path siteMarksPath(String siteId) { return Layout.dir("site-marks").resolve(siteId + ".json"); }
+    public static Path layoutPath() { return Layout.dir("project-layout.json"); }
     public static void saveLayout() { writeJson(layoutPath(), LAYOUT); }
 
     private static final DateTimeFormatter VERSION_NAME = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
@@ -90,10 +90,10 @@ public final class Store {
 
     // ------------------------------------------------------------ paths
     public static Path ud() { return Config.UD; }
-    public static Path settingsPath() { return ud().resolve("settings.json"); }
-    public static Path projectPath(String id) { return ud().resolve("projects").resolve(id + ".json"); }
-    public static Path customSitePath(String id) { return ud().resolve("sites").resolve(id + ".json"); }
-    public static Path reelDir(Map<String, Object> reel) { return ud().resolve("reels").resolve(U.str(reel, "folder")); }
+    public static Path settingsPath() { return Layout.dir("settings.json"); }
+    public static Path projectPath(String id) { return Layout.dir("projects").resolve(id + ".json"); }
+    public static Path customSitePath(String id) { return Layout.dir("sites").resolve(id + ".json"); }
+    public static Path reelDir(Map<String, Object> reel) { return Layout.dir("reels").resolve(U.str(reel, "folder")); }
     public static Path clipPath(Map<String, Object> reel, String cid) { return reelDir(reel).resolve("clips").resolve(cid + ".json"); }
     public static Path publishPath(Map<String, Object> reel, String p, String accountId) {
         return reelDir(reel).resolve("publish").resolve(p).resolve(accountId + ".json");
@@ -125,6 +125,7 @@ public final class Store {
         synchronized (LOCK) {
             long rev = REV.incrementAndGet();
             String rel = udRel(p);
+            rel = Layout.oldRel(rel);   // compared in the old layout's names
             if (rel.startsWith("reels/")) {
                 String[] bits = rel.split("/");
                 if (bits.length > 1) TOUCHED.put("reel:" + bits[1], rev);
@@ -334,22 +335,22 @@ public final class Store {
         WM_FOLDERS.clear();
         SITE_SETTINGS.clear();
         SITE_USAGE.clear();
-        for (Path f : sortedJson(ud().resolve("site-settings"))) { Map<String, Object> x = readJson(f); if (x != null && U.truthy(x, "site")) SITE_SETTINGS.put(U.str(x, "site"), U.clean(x)); }
-        for (Path f : sortedJson(ud().resolve("site-usage"))) { Map<String, Object> x = readJson(f); if (x != null && U.truthy(x, "site")) SITE_USAGE.put(U.str(x, "site"), U.clean(x)); }
+        for (Path f : sortedJson(Layout.dir("site-settings"))) { Map<String, Object> x = readJson(f); if (x != null && U.truthy(x, "site")) SITE_SETTINGS.put(U.str(x, "site"), U.clean(x)); }
+        for (Path f : sortedJson(Layout.dir("site-usage"))) { Map<String, Object> x = readJson(f); if (x != null && U.truthy(x, "site")) SITE_USAGE.put(U.str(x, "site"), U.clean(x)); }
         LIBRARY.clear();
         AUDIO.clear();
         IMAGES.clear();
-        for (Path f : sortedJson(ud().resolve("audio"))) { Map<String, Object> x = readJson(f); if (x != null && U.truthy(x, "id")) AUDIO.put(U.str(x, "id"), U.clean(x)); }
-        for (Path f : sortedJson(ud().resolve("image-library"))) { Map<String, Object> x = readJson(f); if (x != null && U.truthy(x, "id")) IMAGES.put(U.str(x, "id"), U.clean(x)); }
-        for (Path f : sortedJson(ud().resolve("library"))) {
+        for (Path f : sortedJson(Layout.dir("audio"))) { Map<String, Object> x = readJson(f); if (x != null && U.truthy(x, "id")) AUDIO.put(U.str(x, "id"), U.clean(x)); }
+        for (Path f : sortedJson(Layout.dir("image-library"))) { Map<String, Object> x = readJson(f); if (x != null && U.truthy(x, "id")) IMAGES.put(U.str(x, "id"), U.clean(x)); }
+        for (Path f : sortedJson(Layout.dir("library"))) {
             Map<String, Object> x = readJson(f);
             if (x != null && U.truthy(x, "id")) LIBRARY.put(U.str(x, "id"), U.clean(x));
         }
-        for (Path f : sortedJson(ud().resolve("watermarks"))) {
+        for (Path f : sortedJson(Layout.dir("watermarks"))) {
             Map<String, Object> w = readJson(f);
             if (w != null && U.truthy(w, "id")) WATERMARKS.put(U.str(w, "id"), U.clean(w));
         }
-        for (Path f : sortedJson(ud().resolve("site-marks"))) {
+        for (Path f : sortedJson(Layout.dir("site-marks"))) {
             Map<String, Object> m = readJson(f);
             if (m != null && U.truthy(m, "site")) {
                 if (m.containsKey("areas")) SITE_MARKS.put(U.str(m, "site"), U.list(m.get("areas")));
@@ -359,15 +360,15 @@ public final class Store {
                     SITE_TRIMS.put(U.str(m, "site"), U.obj("start", U.num(m, "trim_start"), "end", U.num(m, "trim_end")));
             }
         }
-        Map<String, Object> wmf = readJson(ud().resolve("watermark-folders.json"));
+        Map<String, Object> wmf = readJson(Layout.dir("watermark-folders.json"));
         if (wmf != null) WM_FOLDERS.addAll(U.list(wmf.get("folders")));
         Map<String, Object> lay = readJson(layoutPath());
         if (lay != null) LAYOUT.putAll(U.clean(lay));
-        for (Path f : sortedJson(ud().resolve("ideas"))) {
+        for (Path f : sortedJson(Layout.dir("ideas"))) {
             Map<String, Object> i = readJson(f);
             if (i != null && U.truthy(i, "id")) IDEAS.put(U.str(i, "id"), U.clean(i));
         }
-        for (Path f : sortedJson(ud().resolve("sites"))) {
+        for (Path f : sortedJson(Layout.dir("sites"))) {
             Map<String, Object> s = readJson(f);
             if (s != null && U.truthy(s, "id") && !Config.BUILTIN_SITES.containsKey(U.str(s, "id"))) {
                 Map<String, Object> site = U.clean(s);
@@ -375,12 +376,12 @@ public final class Store {
                 CUSTOM_SITES.put(U.str(s, "id"), site);
             }
         }
-        for (Path f : sortedJson(ud().resolve("projects"))) {
+        for (Path f : sortedJson(Layout.dir("projects"))) {
             Map<String, Object> p = readJson(f);
             if (p != null && U.truthy(p, "id")) PROJECTS.put(U.str(p, "id"), U.clean(p));
         }
         List<Path> folders = new ArrayList<>();
-        try (DirectoryStream<Path> ds = Files.newDirectoryStream(ud().resolve("reels"))) {
+        try (DirectoryStream<Path> ds = Files.newDirectoryStream(Layout.dir("reels"))) {
             for (Path d : ds) if (Files.isRegularFile(d.resolve("reel.json"))) folders.add(d);
         } catch (IOException ignored) { /* no reels yet */ }
         folders.sort(null);
@@ -485,15 +486,16 @@ public final class Store {
     /** First run: create user-data/ with the example projects. */
     public static void seedDefaults() throws IOException {
         Path styles = ud().resolve("styles"), projects = ud().resolve("projects");
-        if (Files.isDirectory(styles) && !Files.exists(projects)) Files.move(styles, projects);   // "styles" were renamed "projects"
-        for (String d : List.of("projects", "sites", "reels", "downloads", "versions", "images", "ideas")) Files.createDirectories(ud().resolve(d));
+        if (Files.isDirectory(styles) && !Files.exists(projects) && !Files.exists(Layout.dir("projects"))) Files.move(styles, projects);   // "styles" were renamed "projects"
+        Layout.migrate();   // an older user-data/ moves into folders (settings, work, branding, media, catalog)
+        for (String d : List.of("projects", "sites", "reels", "downloads", "versions", "images", "ideas")) Files.createDirectories(Layout.dir(d));
         if (!Files.exists(settingsPath())) writeJson(settingsPath(), DEFAULT_SETTINGS);
         // examples in Captions & hashtags, once (removing them doesn't bring them back)
         Map<String, Object> st = U.clean(readJson(settingsPath(), Map.of()));
         if (!U.truthy(st, "library_examples")) {
             for (Object o : U.list(U.map(readJson(Config.DEFAULTS.resolve("library.json"), Map.of())).get("items"))) {
                 Map<String, Object> x = new LinkedHashMap<>(U.map(o));
-                Path f = ud().resolve("library").resolve(U.str(x, "id") + ".json");
+                Path f = Layout.dir("library").resolve(U.str(x, "id") + ".json");
                 if (Files.exists(f)) continue;
                 x.put("demo", true);
                 x.put("created", U.stamp());

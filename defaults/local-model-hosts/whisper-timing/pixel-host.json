@@ -1,0 +1,13 @@
+{
+  "name": "whisper.cpp word timings (base)",
+  "role": "timing",
+  "type": "service",
+  "start": "python3 serve.py --port {port}",
+  "port": 9102,
+  "health": "/health",
+  "idle_minutes": 10,
+  "start_timeout": 30,
+  "languages": ["auto", "en", "hi", "hinglish"],
+  "voices": [],
+  "note": "whisper.cpp (ggml-org, MIT) built from source with Metal, and the multilingual base model (148 MB). For better Hindi, download ggml-small.bin into models/ and change MODEL in serve.py."
+}

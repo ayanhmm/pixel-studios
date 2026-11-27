@@ -14,7 +14,7 @@ import java.util.Map;
  * own folder (reels/&lt;video&gt;/story/). A picture can be uploaded, or made on an image site from the catalog: the item
  * then waits, and the downloads watcher gives it the next picture downloaded from that site.
  * Each clip may name the items in it (clip.story_refs); their descriptions are added to its prompt, for continuity.
- * A <b>project</b> can keep common ones too (project.story_items, pictures in user-data/images/story/&lt;project&gt;/):
+ * A <b>project</b> can keep common ones too (project.story_items, pictures in user-data/media/images/story/&lt;project&gt;/):
  * every story video in it can use them as well as its own.
  */
 final class Story {
@@ -26,7 +26,7 @@ final class Story {
     /** Whose items: a video's own (reel) or a project's common ones (project). */
     record Owner(Map<String, Object> reel, Map<String, Object> project) {
         Map<String, Object> map() { return reel != null ? reel : project; }
-        Path dir() { return reel != null ? Store.reelDir(reel).resolve("story") : Config.UD.resolve("images").resolve("story").resolve(U.str(project, "id")); }
+        Path dir() { return reel != null ? Store.reelDir(reel).resolve("story") : Layout.dir("images").resolve("story").resolve(U.str(project, "id")); }
         void save() { if (reel != null) Store.saveReel(reel); else Store.saveProject(project); }
     }
 

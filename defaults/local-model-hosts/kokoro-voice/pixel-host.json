@@ -1,0 +1,27 @@
+{
+  "name": "Kokoro voice (ONNX, light)",
+  "role": "voice",
+  "type": "service",
+  "start": "./.venv/bin/python serve.py --port {port}",
+  "port": 9101,
+  "health": "/health",
+  "idle_minutes": 10,
+  "start_timeout": 90,
+  "languages": [
+    "en",
+    "hi",
+    "hinglish"
+  ],
+  "voices": [
+    "hf_alpha",
+    "hf_beta",
+    "hm_omega",
+    "hm_psi",
+    "af_heart",
+    "af_bella",
+    "am_michael",
+    "bf_emma",
+    "bm_george"
+  ],
+  "note": "Kokoro-82M v1.0 (hexgrad, Apache 2.0), int8 ONNX build from kokoro-onnx, run with onnxruntime; espeak-ng phonemes from espeakng-loader. About 300 MB. Best in English; its Hindi voices (hf_*, hm_*) are rated lower."
+}

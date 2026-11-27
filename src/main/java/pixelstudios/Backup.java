@@ -38,7 +38,7 @@ import javax.crypto.spec.SecretKeySpec;
 
 /**
  * Backups: projects (with their videos, pictures and, if wanted, the extras and the sign-ins) as one zip in
- * user-data/exports/, and bringing such a zip back without ever replacing what is already here.
+ * user-data/work/exports/, and bringing such a zip back without ever replacing what is already here.
  *
  * <pre>
  *   backup.json        the manifest: what is inside and which project / video / extra each file belongs to
@@ -61,7 +61,7 @@ final class Backup {
     /** Never written back: the owner's own choices stay as they are. */
     private static final Set<String> NEVER_RESTORE = Set.of("settings.json", "project-layout.json", "watermark-folders.json");
 
-    static Path exportsDir() { return Config.UD.resolve("exports"); }
+    static Path exportsDir() { return Layout.dir("exports"); }
 
     static Path incomingDir() { return exportsDir().resolve(".incoming"); }
 
@@ -107,7 +107,7 @@ final class Backup {
             String own = "project:" + pid;
             add(files, Store.projectPath(pid), own, media);
             refs(proj, own, files, media);
-            addTree(files, Config.UD.resolve("images").resolve("story").resolve(pid), own, media);
+            addTree(files, Layout.dir("images").resolve("story").resolve(pid), own, media);
             watermarkIds(proj, marks);
             for (Map<String, Object> r : Store.REELS.values()) {
                 if (!U.str(r, "project").equals(pid)) continue;
@@ -130,9 +130,9 @@ final class Backup {
                 refs(w, "watermark:" + wid, files, media);
             }
             add(files, Brand.foldersPath(), "extra", media);
-            for (Path f : listFiles(Config.UD.resolve("sites"))) add(files, f, "site:" + stem(f), media);
-            for (Path f : listFiles(Config.UD.resolve("library"))) add(files, f, "library:" + stem(f), media);
-            for (String d : List.of("site-marks", "site-settings", "site-icons", "templates")) addTree(files, Config.UD.resolve(d), "extra", media);   // templates: your own blocks and templates
+            for (Path f : listFiles(Layout.dir("sites"))) add(files, f, "site:" + stem(f), media);
+            for (Path f : listFiles(Layout.dir("library"))) add(files, f, "library:" + stem(f), media);
+            for (String d : List.of("site-marks", "site-settings", "site-icons", "templates")) addTree(files, Layout.dir(d), "extra", media);   // templates: your own blocks and templates
             add(files, Store.layoutPath(), "extra", media);
             add(files, Store.settingsPath(), "extra", media);
         }
@@ -236,8 +236,8 @@ final class Backup {
         else if (o instanceof List<?> l) for (Object v : l) refs(v, owner, files, media);
         else if (o instanceof String s && s.indexOf('/') > 0 && s.length() < 500 && !s.contains("\n")) {
             String rel = s.startsWith("user-data/") ? s.substring("user-data/".length()) : s;
-            if (!safe(rel) || !REF_ROOTS.contains(rel.split("/")[0])) return;
-            add(files, Config.UD.resolve(rel), owner, media);
+            if (!safe(rel) || !REF_ROOTS.contains(Layout.oldRel(Layout.newRel(rel)).split("/")[0])) return;
+            add(files, Config.UD.resolve(Layout.newRel(rel)), owner, media);
         }
     }
 
@@ -305,7 +305,7 @@ final class Backup {
             for (Enumeration<? extends ZipEntry> en = zip.entries(); en.hasMoreElements(); ) {
                 String n = en.nextElement().getName();
                 if (n.equals("backup.json") || n.equals("connections.enc") || n.endsWith("/")) continue;
-                if (!safe(n) || !ROOTS.contains(n.split("/")[0]))
+                if (!safe(n) || !ROOTS.contains(Layout.oldRel(Layout.newRel(n)).split("/")[0]))   // backups from either layout
                     return Api.Resp.err(400, "This backup holds a file outside the studio's folders (" + n + "), so nothing was brought back.");
             }
             List<String> inBackup = new ArrayList<>();
@@ -355,7 +355,7 @@ final class Backup {
                 String rid = String.valueOf(o), folder = U.str(videoFolders, rid);
                 if (!chosen.contains(U.str(videoProjects, rid))) continue;
                 if (Store.REELS.containsKey(rid) || folder.isEmpty() || !safe(folder) || folder.contains("/")
-                        || Files.exists(Config.UD.resolve("reels").resolve(folder))) skipped.add(U.obj("kind", "video", "id", rid));
+                        || Files.exists(Layout.dir("reels").resolve(folder))) skipped.add(U.obj("kind", "video", "id", rid));
                 else newReels.add(rid);
             }
             boolean extras = !Boolean.FALSE.equals(body.get("extras"));
@@ -363,7 +363,8 @@ final class Backup {
             for (var e : U.map(man.get("files")).entrySet()) files.put(e.getKey(), String.valueOf(e.getValue()));
             boolean importedTemplates = false;
             for (var e : files.entrySet()) {
-                String rel = e.getKey(), owner = e.getValue();
+                // rel in the old layout's names (what the checks below use), whichever layout the backup was made in
+                String zrel = e.getKey(), rel = Layout.oldRel(Layout.newRel(zrel)), owner = e.getValue();
                 String kind = owner.contains(":") ? owner.substring(0, owner.indexOf(':')) : owner, id = owner.substring(owner.indexOf(':') + 1);
                 boolean want = switch (kind) {
                     case "project" -> newProjects.contains(id);
@@ -375,11 +376,12 @@ final class Backup {
                     default -> false;
                 };
                 if (!want || !safe(rel) || !ROOTS.contains(rel.split("/")[0])) continue;
-                ZipEntry ze = zip.getEntry(rel);
-                Path dst = Config.UD.resolve(rel).normalize();
+                ZipEntry ze = zip.getEntry(zrel);
+                Path dst = Config.UD.resolve(Layout.newRel(rel)).normalize();
                 if (ze == null || Files.exists(dst) || !dst.startsWith(Config.UD.normalize())) continue;   // never replace the owner's files
                 Files.createDirectories(dst.getParent());
                 try (InputStream in = zip.getInputStream(ze)) { Files.copy(in, dst); }
+                if (!zrel.equals(Layout.newRel(zrel)) && rel.endsWith(".json")) Layout.rewrite(dst);   // an old-layout backup: its stored paths too
                 if (rel.equals("watermarks/" + id + ".json") && kind.equals("watermark")) newMarks.add(id);
                 if (kind.equals("site")) newSites.add(id);
                 if (kind.equals("library")) newLib.add(id);
@@ -402,7 +404,7 @@ final class Backup {
             }
             addToLayout(newProjects);
             for (String rid : newReels) {
-                Map<String, Object> r = loadReel(Config.UD.resolve("reels").resolve(U.str(videoFolders, rid)));
+                Map<String, Object> r = loadReel(Layout.dir("reels").resolve(U.str(videoFolders, rid)));
                 if (r == null) continue;
                 Store.REELS.put(rid, r);
                 Store.touchReel(r);

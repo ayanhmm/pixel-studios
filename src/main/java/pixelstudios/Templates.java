@@ -117,6 +117,7 @@ final class Templates {
         if (!o.containsKey("settings")) o.put("settings", U.obj());
         o.put("builtin", isBuiltinTemplate(id));
         o.put("needs", needs(t));
+        o.put("instructions", specText(slotsSpec(t, U.obj(), U.obj())));   // what a renderer or a model follows
         return o;
     }
 
@@ -200,6 +201,94 @@ final class Templates {
         slots.putAll(overrides);
         o.put("slots", slots);
         return o;
+    }
+
+    // ------------------------------------------------------------ instructions: what to make, exactly
+    /** A block's instruction with its values filled in ({key} → value; a picture or track id → its name too). */
+    static String fill(Map<String, Object> blk, Map<String, Object> values) {
+        String text = U.str(blk, "instruction");
+        for (Map<String, Object> s : U.maps(blk.get("settings"))) {
+            String k = U.str(s, "key");
+            Object v = values.containsKey(k) ? values.get(k) : s.get("default");
+            String shown = v == null ? "" : String.valueOf(v);
+            if (v instanceof Double d && d == Math.floor(d)) shown = String.valueOf(d.longValue());
+            if (U.str(s, "type").equals("image")) shown = shown.isEmpty() ? "(none: use the place)" : shown + " (" + U.str(Store.IMAGES.getOrDefault(shown, U.obj()), "name") + ")";
+            if (U.str(s, "type").equals("audio")) shown = shown.isEmpty() ? "(none: choose by mood)" : shown + " (" + U.str(Store.AUDIO.getOrDefault(shown, U.obj()), "name") + ")";
+            if (U.str(s, "type").equals("font")) for (String[] f : Brand.FONTS) if (f[0].equals(shown)) shown = f[1];
+            text = text.replace("{" + k + "}", shown);
+        }
+        return text;
+    }
+
+    /** Each slot of a template (with a scene's own blocks and tweaks): its block, the values that apply and the filled
+     *  instruction. Values: the block's own, then the template's settings, then the scene's tweaks. */
+    static Map<String, Object> slotsSpec(Map<String, Object> t, Map<String, Object> overrides, Map<String, Object> tweaks) {
+        Map<String, Object> slots = U.map(withOverrides(t, overrides).get("slots")), out = new LinkedHashMap<>();
+        for (String k : SLOTS) {
+            Map<String, Object> b = block(U.str(slots, k));
+            if (b == null) continue;
+            Map<String, Object> values = new LinkedHashMap<>();
+            for (Map<String, Object> s : U.maps(b.get("settings"))) values.put(U.str(s, "key"), s.get("default"));
+            if (!overrides.containsKey(k)) values.putAll(U.map(U.map(t.get("settings")).get(k)));   // the template's own settings (for its own block)
+            values.putAll(U.map(tweaks.get(k)));
+            out.put(k, U.obj("block", U.str(b, "id"), "name", U.str(b, "name"), "motion", U.str(b, "motion"), "values", values, "instruction", fill(b, values)));
+        }
+        return out;
+    }
+
+    static String specText(Map<String, Object> slots) {
+        StringBuilder sb = new StringBuilder();
+        for (Map.Entry<String, Object> e : slots.entrySet()) sb.append(U.str(U.map(e.getValue()), "instruction")).append('\n');
+        return sb.toString().strip();
+    }
+
+    /** Everything a renderer or a model needs to make one scene with its template: the frame, the scene's words and
+     *  story items (with their pictures), each slot's block, values and instruction, and one text of instructions. */
+    static Map<String, Object> sceneSpec(Map<String, Object> reel, Map<String, Object> clip) {
+        Map<String, Object> video = Scenes.effective(Model.project(reel), reel);
+        String tid = U.truthy(clip, "template") ? U.str(clip, "template") : U.str(video, "template");
+        Map<String, Object> t = tid.isEmpty() ? null : rawTemplate(tid);
+        boolean wide = "landscape".equals(Model.projectFormat(Model.project(reel)));
+        Map<String, Object> scene = U.obj("visual", U.str(clip, "prompt"), "narration", U.str(clip, "narration"), "on_screen_text", U.str(clip, "on_screen_text"),
+                "length_hint", clip.get("length"), "camera_words", U.str(clip, "camera"), "language", video.get("language"), "voice", video.get("voice"), "subtitles", video.get("subtitles"));
+        for (String kind : Story.KINDS) {
+            List<Object> xs = new ArrayList<>();
+            for (Object o : U.list(clip.get("story_refs"))) {
+                Map<String, Object> x = Story.item(reel, String.valueOf(o));
+                if (x != null && U.str(x, "kind").equals(kind))
+                    xs.add(U.obj("name", U.str(x, "name"), "notes", U.str(x, "notes"), "picture", U.truthy(x, "image") ? "user-data/" + U.str(x, "image") : ""));
+            }
+            scene.put(kind + (kind.equals("thing") ? "s" : kind.equals("place") ? "s" : "s"), xs);
+        }
+        Map<String, Object> out = U.obj("frame", U.obj("width", wide ? 1920 : 1080, "height", wide ? 1080 : 1920, "fps", 30), "scene", scene);
+        if (t == null) { out.put("template", null); out.put("instructions", "No template: make this scene from its visual description."); return out; }
+        Map<String, Object> slots = slotsSpec(t, U.map(clip.get("overrides")), U.map(clip.get("template_settings")));
+        out.put("template", U.obj("id", tid, "name", U.str(t, "name")));
+        out.put("needs", needs(withOverrides(t, U.map(clip.get("overrides")))));
+        out.put("slots", slots);
+        out.put("check", check(reel, clip, tid));
+        out.put("instructions", "Make a " + (wide ? "1920×1080" : "1080×1920") + " scene, 30 fps, as long as its narration (or " + (clip.get("length") == null ? "about 5" : U.str(clip, "length")) + " s). "
+                + "Pictures come from the scene's characters, places and things; text from its on-screen text and narration.\n" + specText(slots));
+        return out;
+    }
+
+    /** A scene's own settings for its template's parts ({slot: {key: value}}), checked against the blocks it will use. */
+    static String tweaksError(Map<String, Object> reel, Map<String, Object> clip, Map<String, Object> body) {
+        if (!body.containsKey("template_settings") || body.get("template_settings") == null) return null;
+        if (!(body.get("template_settings") instanceof Map)) return "template_settings must be {slot: {setting: value}}";
+        Map<String, Object> video = Scenes.effective(Model.project(reel), reel);
+        String tid = body.containsKey("template") ? String.valueOf(resolve(body.get("template"))) : U.truthy(clip, "template") ? U.str(clip, "template") : U.str(video, "template");
+        Map<String, Object> t = rawTemplate(tid);
+        if (t == null) return "Pick a template for this scene (or its video) before changing its settings.";
+        Map<String, Object> ov = new LinkedHashMap<>(U.map(clip.get("overrides")));
+        if (body.containsKey("overrides")) { ov.clear(); for (Map.Entry<String, Object> e : U.map(body.get("overrides")).entrySet()) { String b = resolveBlock(e.getKey(), e.getValue()); if (b != null) ov.put(e.getKey(), b); } }
+        Map<String, Object> slots = U.map(withOverrides(t, ov).get("slots"));
+        for (Map.Entry<String, Object> e : U.map(body.get("template_settings")).entrySet()) {
+            if (!SLOTS.contains(e.getKey())) return "template_settings: no slot " + e.getKey();
+            String bad = valuesError(block(U.str(slots, e.getKey())), U.map(e.getValue()));
+            if (bad != null) return bad;
+        }
+        return null;
     }
 
     // ------------------------------------------------------------ checks for settings
@@ -309,6 +398,11 @@ final class Templates {
                 if (id != null) o.put(e.getKey(), id);
             }
             if (o.isEmpty()) clip.remove("overrides"); else clip.put("overrides", o);
+        }
+        if (body.containsKey("template_settings")) {
+            Map<String, Object> ts = new LinkedHashMap<>();
+            for (Map.Entry<String, Object> e : U.map(body.get("template_settings")).entrySet()) if (!U.map(e.getValue()).isEmpty()) ts.put(e.getKey(), U.map(e.getValue()));
+            if (ts.isEmpty()) clip.remove("template_settings"); else clip.put("template_settings", ts);
         }
     }
 

@@ -15,9 +15,9 @@ import java.util.Map;
  * <b>used</b> in that time, and the site's <b>icon</b>.
  *
  * <p>Limits come from defaults/site-limits.json (estimated from each free plan); the owner's own (for a subscription)
- * are kept in user-data/site-settings/&lt;id&gt;.json. {count: 0} means no limit. Usage is every video, captioned version
- * or picture that arrived from the site, plus what the owner adds by hand, in user-data/site-usage/&lt;id&gt;.json.
- * Icons: the owner's own (user-data/site-icons/), else the site's logo kept with the app (static/site-logos/&lt;id&gt;.png).
+ * are kept in user-data/catalog/site-settings/&lt;id&gt;.json. {count: 0} means no limit. Usage is every video, captioned version
+ * or picture that arrived from the site, plus what the owner adds by hand, in user-data/catalog/site-usage/&lt;id&gt;.json.
+ * Icons: the owner's own (user-data/catalog/site-icons/), else the site's logo kept with the app (static/site-logos/&lt;id&gt;.png).
  */
 final class Sites {
     private Sites() {}
@@ -25,9 +25,9 @@ final class Sites {
     static final List<String> PERIODS = List.of("hour", "day", "week", "month");
     private static Map<String, Object> defaults;
 
-    static Path settingsPath(String id) { return Config.UD.resolve("site-settings").resolve(id + ".json"); }
-    static Path usagePath(String id) { return Config.UD.resolve("site-usage").resolve(id + ".json"); }
-    static Path iconsDir() { return Config.UD.resolve("site-icons"); }
+    static Path settingsPath(String id) { return Layout.dir("site-settings").resolve(id + ".json"); }
+    static Path usagePath(String id) { return Layout.dir("site-usage").resolve(id + ".json"); }
+    static Path iconsDir() { return Layout.dir("site-icons"); }
 
     static synchronized Map<String, Object> limitDefaults() {
         if (defaults == null) {

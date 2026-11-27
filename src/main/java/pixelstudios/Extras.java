@@ -23,7 +23,7 @@ import java.util.Map;
  * after the video is uploaded; YouTube only accepts custom thumbnails from verified channels, so a refusal is noted
  * without failing the post.
  *
- * <p><b>Library</b>: user-data/library/&lt;id&gt;.json, {id, kind: caption | hashtags, name, text}.
+ * <p><b>Library</b>: user-data/branding/library/&lt;id&gt;.json, {id, kind: caption | hashtags, name, text}.
  */
 final class Extras {
     private Extras() {}
@@ -109,7 +109,7 @@ final class Extras {
     }
 
     // ------------------------------------------------------------ thumbnails
-    static Path thumbDir() { return Config.UD.resolve("images").resolve("thumbs"); }
+    static Path thumbDir() { return Layout.dir("images").resolve("thumbs"); }
 
     /** A new picture for the video's thumbnail: the old one goes (a new file each time; nothing is renamed). */
     static void setThumb(Map<String, Object> reel, String file, String kind, Object at) {
@@ -258,7 +258,7 @@ final class Extras {
     }
 
     // ------------------------------------------------------------ the caption & hashtag library
-    static Path libDir() { return Config.UD.resolve("library"); }
+    static Path libDir() { return Layout.dir("library"); }
 
     static List<Object> library() {
         List<Object> out = new ArrayList<>(Store.LIBRARY.values());

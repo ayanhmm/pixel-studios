@@ -14,10 +14,10 @@ import java.util.Set;
  * The owner's own media in the catalog, and what's added to a finished video after the clips are joined.
  *
  * <ul>
- *   <li><b>Audio</b> (Catalog → Audio): music and voiceovers, user-data/audio/&lt;id&gt;.json with the file in
- *       user-data/audio/files/. A video may get audio tracks at Build: {@code reel.audio = {clip_volume, tracks: [{id,
+ *   <li><b>Audio</b> (Catalog → Audio): music and voiceovers, user-data/media/audio/&lt;id&gt;.json with the file in
+ *       user-data/media/audio/files/. A video may get audio tracks at Build: {@code reel.audio = {clip_volume, tracks: [{id,
  *       volume, start, offset, loop}]}} (volumes in %, start = when it comes in, offset = where in the track it starts).</li>
- *   <li><b>Images</b> (Catalog → Images): pictures uploaded, or thumbnails kept for later, user-data/image-library/&lt;id&gt;.json
+ *   <li><b>Images</b> (Catalog → Images): pictures uploaded, or thumbnails kept for later, user-data/media/image-library/&lt;id&gt;.json
  *       with the picture in images/library/. Thumbnails can be made from them.</li>
  *   <li><b>Captioned version</b>: the finished video sent to a caption site and brought back with burned-in captions,
  *       {@code reel.captioned = {file, site, status: waiting | ready, use, stale}}. When it's ready and current, it's what's posted.</li>
@@ -28,8 +28,8 @@ final class Library {
 
     static final Set<String> AUDIO_EXT = Set.of(".mp3", ".m4a", ".wav", ".aac", ".ogg", ".flac");
 
-    static Path audioDir() { return Config.UD.resolve("audio"); }
-    static Path imageDir() { return Config.UD.resolve("image-library"); }
+    static Path audioDir() { return Layout.dir("audio"); }
+    static Path imageDir() { return Layout.dir("image-library"); }
 
     static List<Object> list(Map<String, Map<String, Object>> m) {
         List<Object> out = new ArrayList<>(m.values());
@@ -60,10 +60,10 @@ final class Library {
         return f;
     }
 
-    /** Keep a picture already in user-data/images/ in the image library too (a copy, so each can go its own way). */
+    /** Keep a picture already in user-data/media/images/ in the image library too (a copy, so each can go its own way). */
     static Map<String, Object> keepImage(Path src, String name, String source) throws IOException {
         String ext = src.toString().toLowerCase(Locale.ROOT).endsWith(".png") ? ".png" : ".jpg";
-        Path dst = freeFile(Config.UD.resolve("images").resolve("library"), name, ext);
+        Path dst = freeFile(Layout.dir("images").resolve("library"), name, ext);
         Files.copy(src, dst);
         Map<String, Object> e = U.obj("id", "img-" + U.hex(3), "name", name, "file", Store.udRel(dst), "source", source, "created", U.stamp());
         Store.IMAGES.put(U.str(e, "id"), e);

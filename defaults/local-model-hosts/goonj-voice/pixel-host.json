@@ -1,0 +1,13 @@
+{
+  "name": "goonj voice (Hindi, Indian English, Hinglish)",
+  "role": "voice",
+  "type": "service",
+  "start": "./.venv/bin/python serve.py --port {port}",
+  "port": 9103,
+  "health": "/health",
+  "idle_minutes": 10,
+  "start_timeout": 180,
+  "languages": ["hi", "en", "hinglish"],
+  "voices": ["hi_meera", "hi_shivani", "hi_atul", "hi_ravi", "en_priya", "en_tara", "en_ananya", "en_divya", "en_nisha", "en_aman", "en_arjun", "en_dev", "en_kabir", "en_sameer", "bed_hindi"],
+  "note": "goonj-1-82M (BH-Builds, Apache 2.0): Kokoro-82M fine-tuned for Hindi, Indian English and Hinglish. PyTorch on the CPU; about 1.4 GB with its packages."
+}

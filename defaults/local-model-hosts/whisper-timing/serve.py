@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Pixel Studios host for whisper.cpp: word timings (when each word is said) for captions and sound cues.
+
+Exposes the Pixel Studios word-timing contract on 127.0.0.1 only:
+  GET  /health   -> {ok, role: "timing", name, languages}
+  POST /timings  raw audio (any format ffmpeg reads); header X-Language: en | hi | hinglish | auto
+                 -> {words: [{word, start, end}] (seconds), text, language}
+
+Uses only Python's standard library, ffmpeg (to make 16 kHz mono WAV) and the whisper-cli built in ./build/bin.
+Run:  python3 serve.py --port 9102
+"""
+import argparse, json, shutil, subprocess, tempfile, threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+CLI = HERE / "build" / "bin" / "whisper-cli"
+MODEL = HERE / "models" / "ggml-base.bin"
+FFMPEG = shutil.which("ffmpeg") or "/opt/homebrew/bin/ffmpeg"
+LOCK = threading.Lock()
+
+
+def timings(audio: bytes, language: str):
+    lang = {"hinglish": "hi", "": "auto"}.get(language, language)
+    with tempfile.TemporaryDirectory() as d:
+        src, wav, out = Path(d) / "in.audio", Path(d) / "in.wav", Path(d) / "out"
+        src.write_bytes(audio)
+        subprocess.run([FFMPEG, "-y", "-v", "error", "-i", str(src), "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le", str(wav)], check=True, capture_output=True)
+        # one word per segment (-ml 1, split on words), JSON out
+        r = subprocess.run([str(CLI), "-m", str(MODEL), "-l", lang, "-ml", "1", "-sow", "-oj", "-of", str(out), "-np", "-f", str(wav)],
+                           capture_output=True, text=True, timeout=600)
+        if r.returncode != 0:
+            raise RuntimeError(f"whisper-cli failed: {r.stderr[-500:]}")
+        data = json.loads((Path(str(out) + ".json")).read_text())
+    words = []
+    for seg in data.get("transcription", []):
+        w = seg.get("text", "").strip()
+        if not w:
+            continue
+        o = seg.get("offsets", {})
+        words.append({"word": w, "start": round(o.get("from", 0) / 1000, 3), "end": round(o.get("to", 0) / 1000, 3)})
+    return {"words": words, "text": " ".join(x["word"] for x in words), "language": data.get("result", {}).get("language", lang)}
+
+
+class Host(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def send(self, code, body):
+        b = json.dumps(body, ensure_ascii=False).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(b)))
+        self.end_headers()
+        self.wfile.write(b)
+
+    def do_GET(self):
+        if self.path == "/health":
+            ok = CLI.exists() and MODEL.exists()
+            return self.send(200 if ok else 500, {"ok": ok, "role": "timing", "name": "whisper.cpp (base)", "languages": ["auto", "en", "hi", "hinglish"]})
+        self.send(404, {"error": "Not found"})
+
+    def do_POST(self):
+        if self.path != "/timings":
+            return self.send(404, {"error": "Not found"})
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            if not 0 < n <= 200 * 1024 * 1024:
+                return self.send(400, {"error": "Send the audio as the request body (at most 200 MB)."})
+            audio = self.rfile.read(n)
+            with LOCK:
+                self.send(200, timings(audio, (self.headers.get("X-Language") or "auto").strip().lower()))
+        except Exception as e:   # noqa: BLE001
+            self.send(500, {"error": str(e)})
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--port", type=int, default=9102)
+    a = ap.parse_args()
+    print(f"[whisper] listening on http://127.0.0.1:{a.port}", flush=True)
+    ThreadingHTTPServer(("127.0.0.1", a.port), Host).serve_forever()

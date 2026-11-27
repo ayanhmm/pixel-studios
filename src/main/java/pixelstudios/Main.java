@@ -62,6 +62,8 @@ public final class Main {
         Publish.markInterrupted();
         Connections.startHealthChecks();
         Sites.startClock();
+        LocalModels.load();
+        LocalModels.startWatching();
         Extras.startScheduler();
         Watcher.start();
         Store.startAutosave();
@@ -92,9 +94,9 @@ public final class Main {
                 // only videos inside reels/ and downloads/, and pictures in the picture folders (Images.pictureRoots), are ever served; never JSON, settings or tokens
                 if (!localOnly(ex)) { sendJson(ex, 403, U.obj("error", "Local use only.")); return; }
                 Path target = Config.UD.resolve(path.substring("/user-data/".length()));
-                if (VIDEO_EXT.contains(ext(target))) file(ex, target, List.of(Config.UD.resolve("reels"), Config.UD.resolve("downloads")));
+                if (VIDEO_EXT.contains(ext(target))) file(ex, target, List.of(Layout.dir("reels"), Config.UD.resolve("downloads"), LocalModels.testsDir()));
                 else if (Images.served(target)) file(ex, target, Images.pictureRoots());
-                else if (Library.AUDIO_EXT.contains(ext(target))) file(ex, target, List.of(Config.UD.resolve("audio").resolve("files")));
+                else if (Library.AUDIO_EXT.contains(ext(target))) file(ex, target, List.of(Layout.dir("audio").resolve("files"), LocalModels.testsDir()));
                 else sendJson(ex, 403, U.obj("error", "Forbidden"));
                 return;
             }

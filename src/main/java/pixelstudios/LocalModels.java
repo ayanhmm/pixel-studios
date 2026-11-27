@@ -1,0 +1,461 @@
+package pixelstudios;
+
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * <b>Locally hosted</b> entries in the Catalog: tools and models running on this Mac, reached at 127.0.0.1:&lt;port&gt;.
+ * The studio knows no particular model. It knows <b>roles</b> (voice, word timing, renderer, image, music, other) and the
+ * <b>contract</b> each role's endpoint follows, so anything that follows it can be added by the owner:
+ *
+ * <pre>
+ *   GET  /health                         → 200 {ok: true, ...}                 (every host)
+ *   POST /speak    {text, language?, voice?, speed?}  → audio (wav or mp3)       (voice)
+ *   POST /timings  raw audio, header X-Language        → {words: [{word, start, end}], text}   (word timing)
+ *   POST /render   {html, width, height, fps, duration} → video/mp4              (renderer)
+ * </pre>
+ *
+ * A model usually lives in its own folder (user-data/models/&lt;name&gt;/ by default) with its files, its own packages, a
+ * small host that exposes those endpoints, and a <b>pixel-host.json</b> describing it (name, role, start command, port,
+ * health path, languages, voices, idle minutes). The studio never writes into a model folder.
+ *
+ * <p>Entries are kept in user-data/catalog/local-models/&lt;id&gt;.json. "Page" entries are tools with a web page of their own
+ * (opened in the browser); "service" entries are hosts that only answer the contract. The studio starts a host with its
+ * start command when asked (Start or Test), waits for /health, stops it after its idle minutes, on Stop, and when the
+ * studio quits. It only ever talks to 127.0.0.1, and only runs start commands the owner saved.
+ */
+final class LocalModels {
+    private LocalModels() {}
+
+    static final List<String> ROLES = List.of("voice", "timing", "render", "image", "music", "other");
+    static final List<String> TYPES = List.of("service", "page");
+    static final Map<String, Map<String, Object>> ALL = new LinkedHashMap<>();   // guarded by Store.LOCK
+    /** What's running: the process the studio started (or null when it was started elsewhere), when it was last used. */
+    record Run(Process process, long started, long[] lastUsed) {}
+    static final Map<String, Run> RUNNING = new ConcurrentHashMap<>();
+    static final Map<String, String> STATUS = new ConcurrentHashMap<>(), ERROR = new ConcurrentHashMap<>();
+    static final Map<String, Map<String, Object>> LAST_TEST = new ConcurrentHashMap<>();
+    private static final Object JOB = new Object();   // one test (heavy job) at a time
+    private static final HttpClient CLIENT = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
+
+    static Path dir() { return Layout.dir("local-models"); }
+    static Path modelsDir() { return Config.UD.resolve("models"); }
+    static Path path(String id) { return dir().resolve(id + ".json"); }
+    static Path logPath(String id) { return dir().resolve("logs").resolve(id + ".log"); }
+    static Path testsDir() { return dir().resolve("tests"); }
+
+    /** Read every entry (at start). */
+    static void load() {
+        try { Files.createDirectories(modelsDir()); } catch (IOException ignored) { /* best effort */ }
+        synchronized (Store.LOCK) {
+            ALL.clear();
+            try (var ds = Files.newDirectoryStream(dir(), "*.json")) {
+                for (Path f : ds) { Map<String, Object> m = Store.readJson(f); if (m != null && U.truthy(m, "id")) ALL.put(U.str(m, "id"), U.clean(m)); }
+            } catch (IOException ignored) { /* none yet */ }
+        }
+    }
+
+    /** A folder as typed: absolute, ~/…, or relative to user-data/models/. */
+    static Path folderOf(String f) {
+        if (f == null || f.isBlank()) return null;
+        String s = f.strip();
+        if (s.startsWith("~/")) s = System.getProperty("user.home") + s.substring(1);
+        Path p = Path.of(s);
+        return (p.isAbsolute() ? p : modelsDir().resolve(p)).normalize();
+    }
+
+    static String base(Map<String, Object> e) { return "http://127.0.0.1:" + (long) U.num(e, "port"); }
+
+    static Map<String, Object> out(Map<String, Object> e) {
+        Map<String, Object> o = new LinkedHashMap<>(e);
+        String id = U.str(e, "id");
+        Path f = folderOf(U.str(e, "folder"));
+        o.put("folder_path", f == null ? "" : f.toString());
+        o.put("folder_missing", f != null && !Files.isDirectory(f));
+        o.put("status", STATUS.getOrDefault(id, "stopped"));
+        o.put("started_here", RUNNING.containsKey(id) && RUNNING.get(id).process() != null);
+        o.put("error", ERROR.getOrDefault(id, ""));
+        o.put("last_test", LAST_TEST.get(id));
+        o.put("address", base(e) + (U.str(e, "type").equals("page") ? U.str(e, "page_path") : ""));
+        return o;
+    }
+
+    static List<Object> list() {
+        List<Object> out = new ArrayList<>();
+        for (Map<String, Object> e : ALL.values()) out.add(out(e));
+        return out;
+    }
+
+    // ------------------------------------------------------------ pixel-host.json
+    /** A model folder's pixel-host.json, as the fields of an entry (to fill the Add form). */
+    static Api.Resp readFolder(Map<String, Object> body) {
+        Path f = folderOf(U.str(body, "folder"));
+        if (f == null) return Api.Resp.err(400, "Say which folder.");
+        if (!Files.isDirectory(f)) return Api.Resp.err(400, "There's no folder at " + f + ".");
+        Map<String, Object> m = Store.readJson(f.resolve("pixel-host.json"));
+        if (m == null) return Api.Resp.err(400, "No pixel-host.json in " + f + ". Write one (see How to use → Local models), or fill the fields in yourself.");
+        Map<String, Object> o = U.obj("folder", U.str(body, "folder").strip(), "folder_path", f.toString());
+        for (String k : List.of("name", "role", "type", "start", "port", "health", "page_path", "idle_minutes", "start_timeout", "languages", "voices", "note"))
+            if (m.containsKey(k)) o.put(k, m.get(k));
+        return Api.Resp.ok(o);
+    }
+
+    // ------------------------------------------------------------ saving
+    static String error(Map<String, Object> e, String id) {
+        String name = U.str(e, "name").strip();
+        if (name.isEmpty() || name.length() > 60) return "Give it a name of at most 60 characters.";
+        if (!ROLES.contains(U.str(e, "role"))) return "role must be one of " + ROLES + ".";
+        if (!TYPES.contains(U.str(e, "type"))) return "type must be service (answers the endpoints) or page (has a web page).";
+        if (!(e.get("port") instanceof Number) || U.num(e, "port") != Math.floor(U.num(e, "port")) || U.num(e, "port") < 1024 || U.num(e, "port") > 65535)
+            return "port must be a whole number from 1024 to 65535 (the studio uses 127.0.0.1 only).";
+        if ((long) U.num(e, "port") == Config.PORT) return "That's the studio's own port.";
+        for (Map<String, Object> o : ALL.values())
+            if (!U.str(o, "id").equals(id) && (long) U.num(o, "port") == (long) U.num(e, "port")) return "“" + U.str(o, "name") + "” already uses port " + (long) U.num(e, "port") + ".";
+        Path f = folderOf(U.str(e, "folder"));
+        if (f != null && !Files.isDirectory(f)) return "There's no folder at " + f + ".";
+        if (U.str(e, "start").length() > 2000) return "The start command is too long.";
+        if (!U.str(e, "start").isBlank() && f == null) return "A start command needs the model's folder (it's run there).";
+        if (!U.str(e, "health").startsWith("/")) return "health must be a path like /health.";
+        if (U.str(e, "type").equals("page") && !U.str(e, "page_path").startsWith("/")) return "page_path must be a path like /.";
+        if (U.num(e, "idle_minutes") < 0 || U.num(e, "idle_minutes") > 1440) return "idle_minutes is 0 (never) to 1440.";
+        if (U.num(e, "start_timeout") < 5 || U.num(e, "start_timeout") > 900) return "start_timeout is 5 to 900 seconds.";
+        if (U.str(e, "note").length() > 500) return "The note is at most 500 characters.";
+        return null;
+    }
+
+    /** POST /local-models {id?, name, role, type, folder?, port, start?, health?, page_path?, idle_minutes?,
+     *  start_timeout?, languages?, voices?, note?}; DELETE /local-models/&lt;id&gt;; POST /local-models/read-folder {folder}. */
+    static Api.Resp route(Api.Req q) {
+        List<String> p = q.parts();
+        if (p.isEmpty() || !p.get(0).equals("local-models")) return null;
+        Map<String, Object> body = q.body();
+        if (q.is("POST", "local-models", "read-folder")) return readFolder(body);
+        if (p.size() == 3 && p.get(2).equals("log") && q.method().equals("GET")) {   // the last lines its host printed
+            if (!ALL.containsKey(p.get(1))) return Api.Resp.err(404, "No such entry.");
+            return Api.Resp.ok(U.obj("log", logTail(p.get(1), 200)));
+        }
+        if (p.size() == 1 && q.method().equals("POST")) {
+            String id = U.str(body, "id");
+            Map<String, Object> was = id.isEmpty() ? null : ALL.get(id);
+            if (!id.isEmpty() && was == null) return Api.Resp.err(404, "No such entry.");
+            Map<String, Object> e = new LinkedHashMap<>(was == null ? U.obj("type", "service", "health", "/health", "page_path", "/", "idle_minutes", 10L, "start_timeout", 120L,
+                    "folder", "", "start", "", "note", "", "languages", List.of(), "voices", List.of()) : was);
+            for (String k : List.of("name", "role", "type", "folder", "port", "start", "health", "page_path", "idle_minutes", "start_timeout", "note"))
+                if (body.containsKey(k)) e.put(k, body.get(k) instanceof String s ? s.strip() : body.get(k));
+            for (String k : List.of("languages", "voices")) if (body.containsKey(k)) {
+                List<Object> xs = new ArrayList<>();
+                for (Object o : body.get(k) instanceof String s ? List.of((Object[]) s.split(",")) : U.list(body.get(k))) { String v = String.valueOf(o).strip(); if (!v.isEmpty()) xs.add(v); }
+                e.put(k, xs);
+            }
+            e.put("show_in", defaultSection(U.str(e, "role")));   // the role decides the Catalog section
+            if (was != null && !U.str(was, "role").equals(U.str(e, "role")) && usedBy(id) != null)
+                return Api.Resp.err(400, "The project “" + usedBy(id) + "” makes its videos with this, so its role can't change. Change that project's site first.");
+            String bad = error(e, id);
+            if (bad != null) return Api.Resp.err(400, bad);
+            if (was == null) { e.put("id", "lm-" + U.hex(3)); e.put("created", U.stamp()); }
+            ALL.put(U.str(e, "id"), e);
+            Store.writeJson(path(U.str(e, "id")), e);
+            return Api.Resp.ok(out(e));
+        }
+        if (p.size() == 2 && q.method().equals("DELETE")) {
+            Map<String, Object> e = ALL.get(p.get(1));
+            if (e == null) return Api.Resp.err(404, "No such entry.");
+            if (usedBy(p.get(1)) != null) return Api.Resp.err(400, "The project “" + usedBy(p.get(1)) + "” makes its videos with this. Change that project's site first.");
+            stop(p.get(1));
+            ALL.remove(p.get(1));
+            try { Files.deleteIfExists(path(p.get(1))); } catch (IOException ignored) { /* gone */ }
+            Store.touch(path(p.get(1)));
+            return Api.Resp.ok(U.obj("ok", true));   // its model folder is the owner's: left as it is
+        }
+        return null;
+    }
+
+    /** Each locally hosted entry with a role that makes something, as a site of its Catalog kind, so every place that
+     *  picks a site (a project's site, who makes scenes, caption, audio and image sites) can pick it too. The id is the
+     *  entry's id; "local": true marks it. Role "other" isn't offered anywhere. */
+    static Map<String, Map<String, Object>> asSites() {
+        Map<String, Map<String, Object>> out = new LinkedHashMap<>();
+        synchronized (Store.LOCK) {
+            for (Map<String, Object> e : ALL.values()) {
+                if (U.str(e, "role").equals("other")) continue;
+                String id = U.str(e, "id");
+                String page = U.str(e, "type").equals("page") ? U.str(e, "page_path") : "/";
+                out.put(id, U.obj("id", id, "name", U.str(e, "name"), "url", "http://127.0.0.1:" + (long) U.num(e, "port") + (page.isEmpty() ? "/" : page),
+                        "note", U.str(e, "note"), "domains", List.of(), "plan", "on this Mac", "custom", false, "local", true,
+                        "role", U.str(e, "role"), "kind", defaultSection(U.str(e, "role"))));
+            }
+        }
+        return out;
+    }
+
+    /** The project that uses this entry as its site, if any. */
+    static String usedBy(String id) {
+        for (Map<String, Object> p : Store.PROJECTS.values()) if (U.str(p, "site").equals(id)) return U.str(p, "name");
+        return null;
+    }
+
+    private static final java.util.concurrent.atomic.AtomicBoolean PICKING = new java.util.concurrent.atomic.AtomicBoolean();
+
+    /** POST /local-models/pick-folder {folder?}: the Mac's own "choose a folder" window (Finder's), opening at the
+     *  typed folder or user-data/models/. Answers {folder} (a name inside user-data/models/ when it's there, else the
+     *  full path), {cancelled: true}, or an error. Waits while the window is open; one at a time. */
+    static Api.Resp pickFolder(Map<String, Object> body) {
+        if (!System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("mac")) return Api.Resp.err(400, "Choosing a folder in Finder works only on a Mac: type its path instead.");
+        if (!PICKING.compareAndSet(false, true)) return Api.Resp.err(409, "A folder window is already open: look for it behind this one.");
+        try {
+            Path start = folderOf(U.str(body, "folder"));
+            if (start == null || !Files.isDirectory(start)) start = modelsDir();
+            try { Files.createDirectories(start); } catch (IOException ignored) { /* the window opens elsewhere */ }
+            String esc = start.toString().replace("\\", "\\\\").replace("\"", "\\\"");
+            U.Run r = U.run("osascript", "-e", "activate",
+                    "-e", "POSIX path of (choose folder with prompt \"Choose the model's folder\" default location (POSIX file \"" + esc + "\"))");
+            if (r.code() != 0) return r.err().contains("-128") || r.err().toLowerCase(Locale.ROOT).contains("cancel")
+                    ? Api.Resp.ok(U.obj("cancelled", true)) : Api.Resp.err(500, "The folder window didn't open: " + r.err());
+            Path chosen = Path.of(new String(r.out()).strip()).normalize();
+            Path models = modelsDir().normalize();
+            String folder = chosen.startsWith(models) && !chosen.equals(models) ? models.relativize(chosen).toString() : chosen.toString();
+            return Api.Resp.ok(U.obj("folder", folder, "folder_path", chosen.toString(), "has_manifest", Files.isRegularFile(chosen.resolve("pixel-host.json"))));
+        } finally {
+            PICKING.set(false);
+        }
+    }
+
+    /** The Catalog section a role is shown in: voices and music in Audio, word timing in Captions, image makers in Images, the rest in Video Generation. */
+    static String defaultSection(String role) {
+        return switch (role) { case "voice", "music" -> "audio"; case "timing" -> "caption"; case "image" -> "image"; default -> "generation"; };
+    }
+
+    // ------------------------------------------------------------ running (outside the lock)
+    static Map<String, Object> entry(String id) { synchronized (Store.LOCK) { return ALL.get(id) == null ? null : new LinkedHashMap<>(ALL.get(id)); } }
+
+    static boolean healthy(Map<String, Object> e) {
+        try {
+            String path = U.str(e, "type").equals("page") ? U.str(e, "page_path") : U.str(e, "health");
+            HttpResponse<Void> r = CLIENT.send(HttpRequest.newBuilder(URI.create(base(e) + path)).timeout(Duration.ofSeconds(4)).GET().build(), HttpResponse.BodyHandlers.discarding());
+            return r.statusCode() >= 200 && r.statusCode() < 400;
+        } catch (IOException | IllegalArgumentException e2) { return false; }
+        catch (InterruptedException e2) { Thread.currentThread().interrupt(); return false; }
+    }
+
+    static boolean portTaken(long port) {
+        try (Socket s = new Socket()) { s.connect(new InetSocketAddress("127.0.0.1", (int) port), 300); return true; }
+        catch (IOException e) { return false; }
+    }
+
+    static void setStatus(String id, String status, String error) {
+        String was = STATUS.put(id, status), werr = error == null ? ERROR.remove(id) : ERROR.put(id, error);
+        if (!status.equals(was) || (error != null && !error.equals(werr))) Store.REV.incrementAndGet();
+    }
+
+    static void used(String id) { Run r = RUNNING.get(id); if (r != null) r.lastUsed()[0] = System.currentTimeMillis(); }
+
+    /** Start it (if it isn't answering already) and wait for its health check. Null when it's up, else why not. */
+    static synchronized String ensure(String id) {
+        Map<String, Object> e = entry(id);
+        if (e == null) return "No such entry.";
+        if (healthy(e)) {
+            RUNNING.putIfAbsent(id, new Run(null, System.currentTimeMillis(), new long[]{System.currentTimeMillis()}));
+            used(id);
+            setStatus(id, "running", null);
+            return null;
+        }
+        String start = U.str(e, "start");
+        if (start.isBlank()) { setStatus(id, "stopped", "It isn't answering on port " + (long) U.num(e, "port") + ", and it has no start command: start it yourself, then press Check."); return ERROR.get(id); }
+        if (portTaken((long) U.num(e, "port"))) { setStatus(id, "error", "Port " + (long) U.num(e, "port") + " is in use by something else that doesn't answer " + U.str(e, "health") + "."); return ERROR.get(id); }
+        Path folder = folderOf(U.str(e, "folder"));
+        if (folder == null || !Files.isDirectory(folder)) { setStatus(id, "error", "Its folder isn't there: " + folder); return ERROR.get(id); }
+        String cmd = start.replace("{port}", String.valueOf((long) U.num(e, "port"))).replace("{folder}", folder.toString());
+        try {
+            Files.createDirectories(logPath(id).getParent());
+            ProcessBuilder pb = new ProcessBuilder("/bin/sh", "-c", cmd).directory(folder.toFile()).redirectErrorStream(true)
+                    .redirectOutput(ProcessBuilder.Redirect.appendTo(logPath(id).toFile()));
+            pb.environment().put("PORT", String.valueOf((long) U.num(e, "port")));
+            pb.environment().put("PIXEL_STUDIOS_MODEL", "1");
+            Files.writeString(logPath(id), "\n--- " + U.stamp() + " starting: " + cmd + "\n", StandardCharsets.UTF_8, java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+            Process proc = pb.start();
+            RUNNING.put(id, new Run(proc, System.currentTimeMillis(), new long[]{System.currentTimeMillis()}));
+            setStatus(id, "starting", null);
+            long until = System.currentTimeMillis() + (long) (U.num(e, "start_timeout") * 1000);
+            while (System.currentTimeMillis() < until) {
+                if (!proc.isAlive()) { RUNNING.remove(id); setStatus(id, "error", "It stopped while starting (exit " + proc.exitValue() + "). Last lines of its log:\n" + logTail(id, 15)); return ERROR.get(id); }
+                if (healthy(e)) { used(id); setStatus(id, "running", null); return null; }
+                U.sleep(0.5);
+            }
+            stop(id);
+            setStatus(id, "error", "It didn't answer " + U.str(e, "health") + " within " + (long) U.num(e, "start_timeout") + " s. Last lines of its log:\n" + logTail(id, 15));
+            return ERROR.get(id);
+        } catch (IOException ex) {
+            setStatus(id, "error", "Couldn't start it: " + ex.getMessage());
+            return ERROR.get(id);
+        }
+    }
+
+    static String logTail(String id, int n) {
+        try { List<String> lines = Files.readAllLines(logPath(id)); return String.join("\n", lines.subList(Math.max(0, lines.size() - n), lines.size())); }
+        catch (IOException e) { return ""; }
+    }
+
+    /** Stop it if the studio started it (its whole process tree). Something started elsewhere is left running. */
+    static String stop(String id) {
+        Run r = RUNNING.remove(id);
+        if (r == null) { setStatus(id, "stopped", null); return null; }
+        if (r.process() == null) { setStatus(id, "running", null); RUNNING.put(id, r); return "It was started outside the studio: stop it where it was started."; }
+        r.process().descendants().forEach(ProcessHandle::destroy);
+        r.process().destroy();
+        try { if (!r.process().waitFor(5, java.util.concurrent.TimeUnit.SECONDS)) { r.process().descendants().forEach(ProcessHandle::destroyForcibly); r.process().destroyForcibly(); } }
+        catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        setStatus(id, "stopped", null);
+        return null;
+    }
+
+    /** Every 15 s: hosts the studio started are stopped after their idle minutes; statuses follow what's answering. */
+    static void startWatching() {
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> { for (String id : new ArrayList<>(RUNNING.keySet())) stop(id); }));   // quitting stops them all
+        U.daemon(() -> {
+            while (true) {
+                U.sleep(15);
+                try {
+                    List<Map<String, Object>> es;
+                    synchronized (Store.LOCK) { es = new ArrayList<>(ALL.values()); }
+                    for (Map<String, Object> e : es) {
+                        String id = U.str(e, "id");
+                        Run r = RUNNING.get(id);
+                        if (r != null && r.process() != null) {
+                            if (!r.process().isAlive()) { RUNNING.remove(id); setStatus(id, "stopped", "It stopped by itself. Last lines of its log:\n" + logTail(id, 10)); continue; }
+                            double idle = U.num(e, "idle_minutes");
+                            if (idle > 0 && System.currentTimeMillis() - r.lastUsed()[0] > idle * 60_000 && !"busy".equals(STATUS.get(id))) { stop(id); continue; }
+                        }
+                        if (!"starting".equals(STATUS.get(id)) && !"busy".equals(STATUS.get(id))) {
+                            boolean up = healthy(e);
+                            if (up && !"running".equals(STATUS.get(id))) { RUNNING.putIfAbsent(id, new Run(null, System.currentTimeMillis(), new long[]{System.currentTimeMillis()})); setStatus(id, "running", null); }
+                            if (!up && "running".equals(STATUS.get(id))) { RUNNING.remove(id); setStatus(id, "stopped", null); }
+                        }
+                    }
+                } catch (RuntimeException ex) { System.err.println("local models: " + ex); }
+            }
+        });
+    }
+
+    // ------------------------------------------------------------ testing an entry: a tiny sample for its role
+    static Api.Resp test(String id, Map<String, Object> body) {
+        synchronized (JOB) { return testNow(id, body); }
+    }
+
+    private static Api.Resp testNow(String id, Map<String, Object> body) {
+        Map<String, Object> e = entry(id);
+        if (e == null) return Api.Resp.err(404, "No such entry.");
+        String bad = ensure(id);
+        if (bad != null) return Api.Resp.err(502, bad);
+        setStatus(id, "busy", null);
+        long t0 = System.currentTimeMillis();
+        Map<String, Object> res;
+        try {
+            Files.createDirectories(testsDir());
+            res = switch (U.str(e, "type").equals("page") ? "page" : U.str(e, "role")) {
+                case "voice" -> testVoice(e, body);
+                case "timing" -> testTiming(e, body);
+                case "render" -> testRender(e);
+                default -> U.obj("ok", true, "message", "It answers " + (U.str(e, "type").equals("page") ? U.str(e, "page_path") : U.str(e, "health")) + ".");
+            };
+        } catch (Exception ex) {
+            res = U.obj("ok", false, "message", ex.getMessage() == null ? ex.toString() : ex.getMessage());
+        }
+        res.put("ms", System.currentTimeMillis() - t0);
+        res.put("at", U.stamp());
+        LAST_TEST.put(id, res);
+        used(id);
+        setStatus(id, "running", U.truthy(res, "ok") ? null : U.str(res, "message"));
+        return U.truthy(res, "ok") ? Api.Resp.ok(res) : Api.Resp.err(502, "The test didn't work: " + U.str(res, "message"));
+    }
+
+    private static HttpResponse<byte[]> post(Map<String, Object> e, String path, byte[] data, String type, Map<String, String> headers, int timeout) throws IOException, InterruptedException {
+        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(base(e) + path)).timeout(Duration.ofSeconds(timeout)).header("Content-Type", type).POST(HttpRequest.BodyPublishers.ofByteArray(data));
+        headers.forEach(b::header);
+        return CLIENT.send(b.build(), HttpResponse.BodyHandlers.ofByteArray());
+    }
+
+    private static String errorText(HttpResponse<byte[]> r) { String t = new String(r.body(), StandardCharsets.UTF_8); return "it answered " + r.statusCode() + (t.isBlank() ? "" : ": " + t.substring(0, Math.min(300, t.length()))); }
+
+    static Map<String, Object> testVoice(Map<String, Object> e, Map<String, Object> body) throws IOException, InterruptedException {
+        List<Object> langs = U.list(e.get("languages"));
+        String lang = U.truthy(body, "language") ? U.str(body, "language") : langs.contains("hinglish") ? "hinglish" : langs.contains("hi") ? "hi" : "en";
+        String text = U.truthy(body, "text") ? U.str(body, "text") : switch (lang) {
+            case "hi" -> "नमस्ते! यह Pixel Studios की आवाज़ की जाँच है।";
+            case "hinglish" -> "नमस्ते! This is Pixel Studios, आवाज़ की जाँच.";
+            default -> "Hello! This is a voice test from Pixel Studios.";
+        };
+        String voice = U.truthy(body, "voice") ? U.str(body, "voice") : U.list(e.get("voices")).isEmpty() ? "" : String.valueOf(U.list(e.get("voices")).get(0));
+        byte[] req = Json.write(U.obj("text", text, "language", lang, "voice", voice, "speed", 1.0)).getBytes(StandardCharsets.UTF_8);
+        HttpResponse<byte[]> r = post(e, "/speak", req, "application/json", Map.of(), 300);
+        if (r.statusCode() != 200) return U.obj("ok", false, "message", "/speak: " + errorText(r));
+        String ct = r.headers().firstValue("Content-Type").orElse("audio/wav").toLowerCase(Locale.ROOT);
+        String ext = ct.contains("mpeg") || ct.contains("mp3") ? ".mp3" : ct.contains("ogg") ? ".ogg" : ".wav";
+        Path f = testsDir().resolve(U.str(e, "id") + "-voice" + ext);
+        Files.write(f, r.body());
+        double d = Media.duration(f);
+        if (d <= 0) return U.obj("ok", false, "message", "/speak sent something that isn't audio (" + r.body().length + " bytes, " + ct + ").");
+        return U.obj("ok", true, "kind", "audio", "file", Store.udRel(f), "duration", U.round3(d), "text", text, "language", lang, "voice", voice,
+                "message", "Spoke " + U.round3(d) + " s of " + lang + (voice.isEmpty() ? "" : " with " + voice) + ".");
+    }
+
+    static Map<String, Object> testTiming(Map<String, Object> e, Map<String, Object> body) throws IOException, InterruptedException {
+        Path sample = Config.DEFAULTS.resolve("local-model-samples").resolve("hello.wav");
+        HttpResponse<byte[]> r = post(e, "/timings", Files.readAllBytes(sample), "audio/wav", Map.of("X-Language", "en"), 300);
+        if (r.statusCode() != 200) return U.obj("ok", false, "message", "/timings: " + errorText(r));
+        Object v = Json.parse(new String(r.body(), StandardCharsets.UTF_8));
+        List<Object> words = U.list(U.map(v).get("words"));
+        if (words.isEmpty()) return U.obj("ok", false, "message", "/timings answered with no words.");
+        for (Object o : words) { Map<String, Object> w = U.map(o); if (!(w.get("start") instanceof Number) || !(w.get("end") instanceof Number)) return U.obj("ok", false, "message", "/timings: each word needs start and end in seconds."); }
+        return U.obj("ok", true, "kind", "words", "words", words.subList(0, Math.min(words.size(), 40)), "text", U.str(U.map(v), "text"),
+                "message", "Found " + words.size() + " words in the sample (\"Hello from Pixel Studios…\").");
+    }
+
+    static Map<String, Object> testRender(Map<String, Object> e) throws IOException, InterruptedException {
+        String html = Files.readString(Config.DEFAULTS.resolve("local-model-samples").resolve("scene.html"));
+        byte[] req = Json.write(U.obj("html", html, "width", 540L, "height", 960L, "fps", 24L, "duration", 2L)).getBytes(StandardCharsets.UTF_8);
+        HttpResponse<byte[]> r = post(e, "/render", req, "application/json", Map.of(), 600);
+        if (r.statusCode() != 200) return U.obj("ok", false, "message", "/render: " + errorText(r));
+        Path f = testsDir().resolve(U.str(e, "id") + "-render.mp4");
+        Files.write(f, r.body());
+        double d = Media.duration(f);
+        if (d <= 0) return U.obj("ok", false, "message", "/render sent something that isn't a video (" + r.body().length + " bytes).");
+        return U.obj("ok", true, "kind", "video", "file", Store.udRel(f), "duration", U.round3(d), "message", "Rendered a " + U.round3(d) + " s sample scene.");
+    }
+
+    /** The network routes: POST /local-models/&lt;id&gt;/start | stop | check | test {text?, language?, voice?}. */
+    static Api.Resp network(Api.Req q) {
+        List<String> p = q.parts();
+        if (p.size() == 2 && p.get(0).equals("local-models") && p.get(1).equals("pick-folder") && q.method().equals("POST")) return pickFolder(q.body());
+        if (p.size() != 3 || !p.get(0).equals("local-models") || !q.method().equals("POST")) return null;
+        String id = p.get(1);
+        if (entry(id) == null) return Api.Resp.err(404, "No such entry.");
+        return switch (p.get(2)) {
+            case "start" -> { String bad = ensure(id); yield bad == null ? Api.Resp.ok(out(entry(id))) : Api.Resp.err(502, bad); }
+            case "stop" -> { String bad = stop(id); yield bad == null ? Api.Resp.ok(out(entry(id))) : Api.Resp.err(400, bad); }
+            case "check" -> {
+                Map<String, Object> e = entry(id);
+                boolean up = healthy(e);
+                if (up) { RUNNING.putIfAbsent(id, new Run(null, System.currentTimeMillis(), new long[]{System.currentTimeMillis()})); setStatus(id, "running", null); }
+                else if (RUNNING.get(id) == null || RUNNING.get(id).process() == null) { RUNNING.remove(id); setStatus(id, "stopped", null); }
+                yield Api.Resp.ok(out(e));
+            }
+            case "test" -> test(id, q.body());
+            default -> null;
+        };
+    }
+}
