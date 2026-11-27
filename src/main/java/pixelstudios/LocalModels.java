@@ -437,10 +437,113 @@ final class LocalModels {
         return U.obj("ok", true, "kind", "video", "file", Store.udRel(f), "duration", U.round3(d), "message", "Rendered a " + U.round3(d) + " s sample scene.");
     }
 
+    // ------------------------------------------------------------ making a scene on this Mac (role "render")
+
+    /** The local renderer that makes this clip, or null: the scene's own maker when it names a local renderer
+     *  (site:&lt;id&gt;), else the project's site when that's one; for scenes the studio makes (render, custom), the project's
+     *  renderer or the first renderer in the Catalog. Chosen by role, never by name. */
+    static Map<String, Object> rendererFor(Map<String, Object> reel, Map<String, Object> clip) {
+        Map<String, Object> eff = new LinkedHashMap<>();
+        Scenes.addEffective(eff, reel, clip);
+        String mk = U.str(eff, "maker_effective");
+        if (mk.isEmpty()) mk = "site";
+        String sid = mk.startsWith("site:") ? mk.substring(5) : U.str(Model.project(reel), "site");
+        Map<String, Object> e = ALL.get(sid);
+        if (e != null && U.str(e, "role").equals("render")) return new LinkedHashMap<>(e);
+        if (mk.equals("render") || mk.equals("custom"))
+            for (Map<String, Object> x : ALL.values()) if (U.str(x, "role").equals("render")) return new LinkedHashMap<>(x);
+        return null;
+    }
+
+    /** POST /reels/&lt;rid&gt;/clips/&lt;cid&gt;/render {html, duration, fps?, quality?}: the scene (HTML and CSS animations,
+     *  as the page builds it from its template, or any scene an agent wrote) is sent to the clip's local renderer at the
+     *  project's frame size, and the MP4 it gives back becomes the clip's video (cropped and probed like any other).
+     *  Pictures it points at inside the studio (/user-data/…, /template-samples/…) are put inside the HTML first, so a
+     *  renderer never needs to reach the studio. One heavy job at a time. */
+    static Api.Resp renderClip(String rid, String cid, Map<String, Object> body) {
+        Map<String, Object> reel, clip, e;
+        long w, h;
+        synchronized (Store.LOCK) {
+            reel = Store.REELS.get(rid);
+            clip = reel == null ? null : Model.findClip(reel, cid);
+            if (clip == null) return Api.Resp.err(404, "Clip not found");
+            e = rendererFor(reel, clip);
+            if (e == null) return Api.Resp.err(400, "No renderer makes this scene: its maker is an online site. Pick a renderer from Catalog → Video Generation → Locally hosted in Scene → Made, or as the project's site.");
+            boolean wide = "landscape".equals(Model.projectFormat(Model.project(reel)));
+            w = wide ? 1920 : 1080; h = wide ? 1080 : 1920;
+        }
+        String html = U.str(body, "html");
+        double duration = U.num(body, "duration");
+        long fps = body.get("fps") instanceof Number n ? n.longValue() : 30;
+        if (html.isBlank()) return Api.Resp.err(400, "html is needed: the scene as HTML and CSS animations.");
+        if (html.length() > 5_000_000) return Api.Resp.err(400, "The scene's HTML is too big (over 5 MB before pictures).");
+        if (!(duration >= 0.5 && duration <= 600)) return Api.Resp.err(400, "duration is 0.5 to 600 seconds.");
+        if (fps < 1 || fps > 60) return Api.Resp.err(400, "fps is 1 to 60.");
+        String quality = List.of("draft", "standard", "high").contains(U.str(body, "quality")) ? U.str(body, "quality") : "standard";
+        String id = U.str(e, "id");
+        synchronized (JOB) {
+            String bad = ensure(id);
+            if (bad != null) return Api.Resp.err(502, bad);
+            setStatus(id, "busy", null);
+            synchronized (Store.LOCK) { clip.put("rendering", U.obj("by", U.str(e, "name"), "since", U.stamp())); Store.touchReel(reel); }
+            long t0 = System.currentTimeMillis();
+            Path tmp = null;
+            try {
+                String full = inlinePictures(html);
+                byte[] req = Json.write(U.obj("html", full, "width", w, "height", h, "fps", fps, "duration", duration, "quality", quality)).getBytes(StandardCharsets.UTF_8);
+                HttpResponse<byte[]> r = post(e, "/render", req, "application/json", Map.of(), 900);
+                used(id);
+                if (r.statusCode() != 200) return Api.Resp.err(502, U.str(e, "name") + " couldn't render it: " + errorText(r));
+                tmp = Files.createTempFile("pixel-render-", ".mp4");
+                Files.write(tmp, r.body());
+                if (Media.duration(tmp) <= 0) return Api.Resp.err(502, U.str(e, "name") + " sent something that isn't a video (" + r.body().length + " bytes).");
+                long ms = System.currentTimeMillis() - t0;
+                synchronized (Store.LOCK) {
+                    clip.remove("rendering");
+                    clip.put("source_name", "Made on this Mac by " + U.str(e, "name") + ".mp4");
+                    clip.put("source_site", id);
+                    clip.put("rendered", U.obj("by", U.str(e, "name"), "renderer", id, "at", U.stamp(), "ms", ms, "duration", duration, "width", w, "height", h, "fps", fps));
+                    Media.attachFile(reel, clip, tmp, true);
+                    tmp = null;
+                    return Api.Resp.ok(Model.clipOut(reel, clip));
+                }
+            } catch (Exception ex) {
+                return Api.Resp.err(502, "Rendering didn't work: " + (ex.getMessage() == null ? ex.toString() : ex.getMessage()));
+            } finally {
+                synchronized (Store.LOCK) { if (clip.remove("rendering") != null) Store.touchReel(reel); }
+                setStatus(id, "running", null);
+                if (tmp != null) try { Files.deleteIfExists(tmp); } catch (IOException ignored) { /* temp file */ }
+            }
+        }
+    }
+
+    private static final java.util.regex.Pattern PICTURE_REF = java.util.regex.Pattern.compile("(?<=[\"'(])/(user-data|template-samples)/([^\"')?#\s]+)(?:[?#][^\"')\s]*)?");
+
+    /** Pictures the scene points at inside the studio, put inside it as data: addresses. */
+    static String inlinePictures(String html) throws IOException {
+        java.util.regex.Matcher m = PICTURE_REF.matcher(html);
+        StringBuilder out = new StringBuilder();
+        Map<String, String> done = new java.util.HashMap<>();
+        while (m.find()) {
+            String rel = java.net.URLDecoder.decode(m.group(2).replace("+", "%2B"), StandardCharsets.UTF_8);
+            Path root = m.group(1).equals("user-data") ? Config.UD : Config.STATIC.resolve("template-samples");
+            Path f = root.resolve(rel).normalize();
+            String type = switch (Main.ext(f)) { case ".png" -> "image/png"; case ".jpg", ".jpeg" -> "image/jpeg"; case ".webp" -> "image/webp"; case ".gif" -> "image/gif"; case ".svg" -> "image/svg+xml"; default -> ""; };
+            String rep = m.group();
+            if (f.startsWith(root) && !type.isEmpty() && Files.isRegularFile(f) && !f.startsWith(Config.UD.resolve("accounts")))
+                rep = done.computeIfAbsent(f.toString(), k -> { try { return "data:" + type + ";base64," + java.util.Base64.getEncoder().encodeToString(Files.readAllBytes(f)); } catch (IOException x) { return m.group(); } });
+            m.appendReplacement(out, java.util.regex.Matcher.quoteReplacement(rep));
+        }
+        m.appendTail(out);
+        return out.toString();
+    }
+
     /** The network routes: POST /local-models/&lt;id&gt;/start | stop | check | test {text?, language?, voice?}. */
     static Api.Resp network(Api.Req q) {
         List<String> p = q.parts();
         if (p.size() == 2 && p.get(0).equals("local-models") && p.get(1).equals("pick-folder") && q.method().equals("POST")) return pickFolder(q.body());
+        if (p.size() == 5 && p.get(0).equals("reels") && p.get(2).equals("clips") && p.get(4).equals("render") && q.method().equals("POST"))
+            return renderClip(p.get(1), p.get(3), q.body());
         if (p.size() != 3 || !p.get(0).equals("local-models") || !q.method().equals("POST")) return null;
         String id = p.get(1);
         if (entry(id) == null) return Api.Resp.err(404, "No such entry.");

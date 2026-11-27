@@ -2093,6 +2093,8 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, {"words": [{"word": "Hello", "start": 0.1, "end": 0.5}, {"word": "there", "start": 0.5, "end": 0.9}], "text": "Hello there", "lang": self.headers.get("X-Language")})
         if self.path == "/render":
             req = json.loads(body)
+            if "/template-samples/" in req["html"] or "/user-data/" in req["html"]:
+                return self.send(400, {"error": "pictures were not put inside the scene"})
             out = tempfile.mktemp(suffix=".mp4")
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"color=c=blue:s={req['width']}x{req['height']}:d={req['duration']}", "-pix_fmt", "yuv420p", out], check=True)
             data = open(out, "rb").read(); os.remove(out)
@@ -2172,6 +2174,20 @@ def t_local_models(ctx):
     st_, d = call("DELETE", f"/api/local-models/{re_['id']}")
     assert st_ == 400 and "On my Mac" in d["error"], d
     assert call("POST", "/api/local-models", {"id": re_["id"], "role": "voice"})[0] == 400   # its role can't change while a project uses it
+    # a scene made on this Mac: the page's HTML goes to the project's renderer, the MP4 becomes the clip's video
+    rr = ok("/api/reels", {"project_id": lp["id"], "title": "Made here", "prompts": [{"visual": "a sea"}, {"visual": "a hill", "maker": "site:kling"}]})
+    c1, c2 = rr["clips"][0]["id"], rr["clips"][1]["id"]
+    scene = '<div class="ps-scene" style="position:absolute;inset:0;background:url(\'/template-samples/place.svg\') center/cover"><img src="/template-samples/character-a.svg"></div>'
+    assert call("POST", f"/api/reels/{rr['id']}/clips/{c1}/render", {"html": "", "duration": 2})[0] == 400
+    assert call("POST", f"/api/reels/{rr['id']}/clips/{c1}/render", {"html": scene, "duration": 0})[0] == 400
+    st_, d = call("POST", f"/api/reels/{rr['id']}/clips/{c2}/render", {"html": scene, "duration": 2})
+    assert st_ == 400 and "online site" in d["error"], d   # that scene is made on Kling
+    d = ok(f"/api/reels/{rr['id']}/clips/{c1}/render", {"html": scene, "duration": 1.5})
+    assert d["rendered"]["renderer"] == re_["id"] and d["rendered"]["width"] == 1080 and d["rendered"]["height"] == 1920 and not d.get("rendering"), d
+    wait(lambda: reel(rr["id"])["clips"][0]["status"] == "ready", "rendered clip processed", 60)
+    cl = reel(rr["id"])["clips"][0]
+    assert cl["original"].startswith(f"downloads/{re_['id']}/") and abs(cl["duration"] - 1.5) < 0.2 and cl["source_site"] == re_["id"], cl
+    ok(f"/api/reels/{rr['id']}", method="DELETE")
     ok(f"/api/projects/{lp['id']}", method="DELETE")
     for x in (v, ti, re_):
         ok(f"/api/local-models/{x['id']}", method="DELETE")   # stops it; its folder stays

@@ -2219,6 +2219,9 @@ const KIND_INFO = {
   audio: ["Audio", "Your music and voiceovers, and sites to find or make them. Add any of them to a finished video in <b>Final video → Sound</b>; they're mixed in when it's built. Check each track's licence before posting, especially on a monetised account."],
   image: ["Images", "Your pictures, and sites that make them. A video's YouTube thumbnail can be picked from here, and thumbnails you make can be kept here for later."],
 };
+// Sites of a kind that have a page to open: online ones, and local tools of the "web page" kind. Local services
+// (a voice, word timings) answer the studio, not a browser, so they're left out wherever the next step opens a site.
+const pageSites = (k) => sitesOfKind(k).filter((x) => !x.local || (S.local_models || []).find((m) => m.id === x.id)?.type === "page");
 // Options for a list of sites: the online ones, then models on this Mac in their own group.
 const byPlace = (list, fn) => { const here = list.filter((x) => x.local); return list.filter((x) => !x.local).map(fn).join("") + (here.length ? `<optgroup label="On this Mac">${here.map(fn).join("")}</optgroup>` : ""); };
 const sitesOfKind = (k) => S.sites.filter((x) => siteKind(x) === k);
@@ -2900,7 +2903,7 @@ function renderWatermarks() {
 // ✨ Make on a site: describe the logo; the prompt is copied and an image site opens. The first picture you download
 // from that site becomes the watermark (white made see-through, if ticked).
 function markFromSite() {
-  const sites = sitesOfKind("image");
+  const sites = pageSites("image");
   if (!sites.length) return toast("Add an image site in Catalog → Images first.");
   modal(`<h2>Make a watermark on a site</h2>
     <label>Name</label><input name="name" maxlength="40" required placeholder="e.g. Fox logo">
@@ -3327,7 +3330,7 @@ function renderProject(p) {
       <div class="row between">
         <div class="row" style="gap:14px"><span id="proj-avatar" style="cursor:pointer" title="Change the project's picture">${avatar(p, 52)}</span>
           <div><h2>${esc(p.name)}</h2><div class="muted">${esc(p.topic)}</div></div></div>
-        <div class="row">${site ? `<a href="${esc(site.url)}" target="_blank" rel="noopener">Open ${esc(site.name)} ↗</a>` : `<span class="err">Site “${esc(p.site)}” is missing</span>`}
+        <div class="row">${site?.local ? `<span>🖥 Made on this Mac by <a href="/sites">${esc(site.name)}</a></span>` : site ? `<a href="${esc(site.url)}" target="_blank" rel="noopener">Open ${esc(site.name)} ↗</a>` : `<span class="err">Site “${esc(p.site)}” is missing</span>`}
           <button class="icon-only" id="new-video" data-tip="New video" aria-label="New video">＋</button>
           <button class="ghost small" id="edit-project">Edit project</button></div>
       </div>
@@ -3563,10 +3566,10 @@ function defaultsCard(p) {
           <label class="b-range">Fade in <input type="number" class="pd-fi" min="0" max="10" step="0.5" value="${secs(a.fade_in || 0)}" style="width:56px"> s</label>
           <label class="b-range">Fade out <input type="number" class="pd-fo" min="0" max="10" step="0.5" value="${secs(a.fade_out ?? 1)}" style="width:56px"> s</label>
           <button type="button" class="tog pd-loop" aria-pressed="${a.loop !== false}" data-tip="Loop music shorter than the video" aria-label="Loop">🔁</button></div>
-        <label class="b-range">Or make one for each video on <select class="pd-asite"><option value="">—</option>${byPlace(sitesOfKind("audio"), (x) => `<option value="${esc(x.id)}" ${x.id === a.site ? "selected" : ""}>${esc(x.name)}</option>`)}</select></label>
+        <label class="b-range">Or make one for each video on <select class="pd-asite"><option value="">—</option>${byPlace(pageSites("audio"), (x) => `<option value="${esc(x.id)}" ${x.id === a.site ? "selected" : ""}>${esc(x.name)}</option>`)}</select></label>
       </div></details>
     <details class="pd-sec" id="pd-cap"><summary>Captions<span class="ep-hint">${esc(p.caption_site === "none" ? "no captions" : siteOf(p.caption_site)?.name || "none chosen")}</span></summary>
-      <label class="b-range" style="margin-top:6px">Caption site for this project's videos <select class="pd-capsite"><option value="">—</option><option value="none" ${p.caption_site === "none" ? "selected" : ""}>No captions</option>${byPlace(sitesOfKind("caption"), (x) => `<option value="${esc(x.id)}" ${x.id === p.caption_site ? "selected" : ""}>${esc(x.name)}</option>`)}</select></label></details>
+      <label class="b-range" style="margin-top:6px">Caption site for this project's videos <select class="pd-capsite"><option value="">—</option><option value="none" ${p.caption_site === "none" ? "selected" : ""}>No captions</option>${byPlace(pageSites("caption"), (x) => `<option value="${esc(x.id)}" ${x.id === p.caption_site ? "selected" : ""}>${esc(x.name)}</option>`)}</select></label></details>
     <details class="pd-sec" id="pd-style"><summary>Voice &amp; style<span class="ep-hint">${esc([langName(p.language), p.voice, p.template].filter(Boolean).join(" · ") || "how the studio makes its videos")}</span></summary>
       <div class="row" style="gap:6px;margin-top:6px"><span class="muted" style="font-size:12px">Every video starts with these; each video (and each scene's maker and camera) can change its own.</span>
         ${help("For videos the studio makes itself: the language and voice of the narration, words on the video, the template, the music's mood, and how scenes are made (on the video site, from a template, or a custom scene by Claude) with their camera move. The camera also goes into prompts copied to video sites.")}</div>
@@ -3789,7 +3792,7 @@ function captionSection(r) {
     <div class="muted" style="font-size:12px">The plain video is posted.</div></div></details>`;
   if (!r.final) return `<details class="join-ed" id="cap-ed"><summary>Captions<span class="ep-hint">build first</span></summary><div class="snd-body">${choice}
     <div class="muted" style="font-size:12px">Build the video first: the caption site needs the finished video.</div></div></details>`;
-  const c = r.captioned || {}, sites = sitesOfKind("caption"), site = siteOf(c.site);
+  const c = r.captioned || {}, sites = pageSites("caption"), site = siteOf(c.site);
   const status = c.status === "ready" ? (c.stale ? "out of date: the video was rebuilt" : c.use ? "captioned version is posted" : "captioned version not used")
     : c.status === "waiting" ? `waiting for it from ${esc(site?.name || "the site")}` : "none";
   return `<details class="join-ed" id="cap-ed"><summary>Captions<span class="ep-hint">${status}</span></summary>
@@ -4112,10 +4115,37 @@ function sceneCard(c, i, r) {
     <span class="rb-thumb">${c.file && c.status !== "processing" ? `<video data-src="/${esc(c.file)}#t=0.5" muted preload="none" playsinline></video>` : `<span class="rb-empty">${c.status === "waiting" ? "⏳" : c.status === "processing" ? "…" : "＋"}</span>`}</span>
     <span class="rb-n">${i + 1}</span>
     <span class="rb-name">${esc(clipLabel(c, i))}</span>
-    <span class="rb-sub">${c.edit?.skip ? "left out" : c.file ? `${secs(len)} s` : esc(c.status === "waiting" ? "waiting" : c.prompt ? short(c.prompt, 26) : "no idea yet")}</span>
+    <span class="rb-sub">${c.rendering ? "making on this Mac…" : c.edit?.skip ? "left out" : c.file ? `${secs(len)} s` : esc(c.status === "waiting" ? "waiting" : c.prompt ? short(c.prompt, 26) : "no idea yet")}</span>
   </button>`;
 }
-function clipInspector(r, c, i, site, scriptOnly) {
+// Everything needed to draw a scene: its template's blocks (with this scene's own changes), its pictures and words, and
+// its length. Null when it has no template. missing: what it would show but has no picture for.
+function sceneParts(r, c, settingsNow = null) {
+  const t = tplOf(c.template_effective);
+  if (!t) return null;
+  const ov = c.overrides || {};
+  const slots = { ...t.slots, ...ov };
+  const settings = settingsNow || Object.fromEntries(TPL_SLOTS.map((k) => [k, { ...(ov[k] ? {} : t.settings?.[k] || {}), ...(c.template_settings?.[k] || {}) }]));
+  const all = [...(projectOf(r.project_id)?.story_items || []), ...(r.story_items || [])];
+  const refs = (c.story_refs || []).map((id) => all.find((x) => x.id === id)).filter(Boolean);
+  const places = refs.filter((x) => x.kind === "place"), people = refs.filter((x) => x.kind === "character");
+  const words = String(c.narration || "").split(/\s+/).filter(Boolean).length;
+  const duration = Number(c.length) || (words ? Math.min(60, Math.max(3, Math.round((words / 2.5 + 1.2) * 10) / 10)) : 5);
+  const need = blockOf(slots.layout)?.needs?.characters ?? 0;
+  const missing = [...(places.length && !places.some(storyPic) ? [`a picture of ${places[0].name}`] : []), ...people.slice(0, need).filter((x) => !storyPic(x)).map((x) => `a picture of ${x.name}`)];
+  return { slots, settings, duration, missing,
+    content: { place: places.map(storyPic).find(Boolean) || "", chars: people.slice(0, need).map(storyPic).filter(Boolean), text: c.on_screen_text || "", narration: c.narration || "" } };
+}
+// Who makes this clip: an online site (copy its prompt and open the site), or this Mac (a local renderer, or the
+// studio from a template, or a custom scene), where there's no site to paste into.
+function clipMaker(c, site) {
+  const m = c.maker_effective || "site";
+  const s = m.startsWith("site:") ? siteOf(m.slice(5)) : m === "site" ? site : null;
+  if (s && !s.local) return { site: s, here: false };
+  return { site: s, here: true, by: s ? s.name : m === "custom" ? "a custom scene written by Claude" : "the studio, from its template" };
+}
+function clipInspector(r, c, i, projSite, scriptOnly) {
+  const mk = clipMaker(c, projSite), site = mk.here ? null : mk.site;
   const all = [...(projectOf(r.project_id)?.story_items || []), ...(r.story_items || [])], story = r.story && all.length;
   return `<div class="re-sec">
     <div class="row between"><h3 class="re-h"><span class="c-name" data-tip="Double-click to rename">${esc(clipLabel(c, i))}</span></h3>
@@ -4127,14 +4157,16 @@ function clipInspector(r, c, i, site, scriptOnly) {
     ${story ? `<div class="re-refs"><span class="muted" style="font-size:12px">In this scene ${help("Tick the characters, places and things in this clip: their descriptions are added to its prompt, so they look the same in every clip.")}</span>
       ${all.map((x) => `<button type="button" class="tog st-ref" data-ref="${esc(x.id)}" aria-pressed="${(c.story_refs || []).includes(x.id)}">${storyPic(x) ? `<img src="${esc(storyPic(x))}" alt="">` : storyIcon(x)} ${esc(x.name)}</button>`).join("")}</div>` : ""}
     <details class="clip-prompt scene-more"><summary>Scene${sceneSummary(c) ? `: ${esc(sceneSummary(c))}` : ": narration, on-screen text, camera, length"}</summary>${sceneFields(c, r.scene_settings || SS_DEFAULTS, [...(projectOf(r.project_id)?.templates || []), ...(r.templates || [])])}</details>
-    ${scriptOnly ? "" : `<details class="clip-prompt"><summary>Prompt that's copied</summary><div class="full-prompt">${esc(c.full_prompt)}</div></details>`}
+    ${scriptOnly || mk.here ? "" : `<details class="clip-prompt"><summary>Prompt that's copied</summary><div class="full-prompt">${esc(c.full_prompt)}</div></details>`}
     <div class="row" style="margin-top:10px;gap:6px">
       ${scriptOnly ? "" : c.status === "waiting" ? `<button class="ghost small c-cancel">Stop waiting</button>`
+        : mk.here ? `<button class="small c-make" ${c.rendering ? "disabled" : ""} data-tip="Draw this scene from its template, pictures and words, and have the renderer on this Mac make it into this clip's video">${c.rendering ? "Making it on this Mac…" : "▶ Generate on this Mac"}</button><button class="ghost small c-spec" data-tip="Copy everything needed to make this scene (frame, words, pictures, template and its settings), to give to an AI model or agent">Copy scene instructions</button>`
         : `<button class="small c-go" ${site ? "" : "disabled"}>Copy prompt &amp; open ${esc(site?.name || "site")}</button>`}
       ${scriptOnly ? "" : `<label class="ghost-btn small icon-only" data-tip="Add this clip's video from a file on your Mac" aria-label="Add a file">📎<input type="file" accept="video/*" class="c-file" hidden></label>`}
       <button class="ghost small c-split" data-tip="Split this scene into 2 clips">⑂ Split</button>
       <button class="danger small icon-only c-del" data-tip="Delete this clip and its video" aria-label="Delete">🗑</button>
     </div>
+    ${mk.here && !scriptOnly ? `<div class="muted c-make-note" style="font-size:12px;margin-top:4px">🖥 Made on this Mac by ${esc(mk.by)}${c.rendered ? ` · last made ${esc(fmtDate(c.rendered.at))} in ${secs(c.rendered.ms / 1000)} s` : ""}. Pictures and words come from the scene and its template; there's no voice in it yet.${c.template_effective ? "" : " <b>Pick a template</b> (Scene → Template) to make it."}</div>` : ""}
     ${site && limitOf(site) && !scriptOnly ? `<div class="muted ${atLimit(site) ? "err" : ""}" style="font-size:12px;margin-top:4px">${esc(site.name)}: ${esc(limitText(site))}</div>` : ""}
     ${c.original ? `<div class="row" style="gap:6px;margin-top:6px">${sourceLine(c).replace("margin-top:6px", "margin-top:0")}${help("Its video as downloaded: user-data/" + c.original)}</div>` : ""}
     ${c.error ? `<div class="err">${esc(c.error)}</div>` : ""}
@@ -4173,7 +4205,7 @@ function publishInfo(r) {
 const storyPic = (x) => x.file ? "/" + x.file : x.image ? "/user-data/" + x.image : "";
 const storyIcon = (x) => x.kind === "place" ? "📍" : x.kind === "thing" ? "◆" : "👤";
 function storyPanel(items, opts = {}) {
-  const imgSites = sitesOfKind("image"), common = opts.common || [];
+  const imgSites = pageSites("image"), common = opts.common || [];
   return `<div class="re-sec story-ed" ${opts.id ? `id="${opts.id}"` : ""}>
     <div class="row" style="gap:6px"><h3 class="re-h">${opts.project ? "Common to every story video in this project" : "Characters, places &amp; things"}</h3>${help(opts.project
       ? "Characters, places and things used in many videos of this project. Every story video here can tick them on its clips, next to its own. Give each a picture and a short description of how it looks; ✨ makes the picture on an image site."
@@ -4336,7 +4368,7 @@ function renderReel(light) {
     </div>
     <div class="re-board">
       <div class="re-pane-h">${clippingView ? "Moments" : "Scenes"} <span class="muted">${r.clips.length} · ${esc(FORMATS[fmt])}${total ? ` · about ${secs(total)} s` : ""}</span>
-        ${scriptOnly ? "" : help(`Click a scene to work on it; drag to change the order (the video is joined in this order). Press “Copy prompt & open”, paste into ${site?.name || "the site"}, generate${fmt === "landscape" ? " in 16:9" : " in 9:16"}, then download: the studio picks up the new video by itself.`)}</div>
+        ${scriptOnly ? "" : site?.local ? help(`Click a scene to work on it; drag to change the order (the video is joined in this order). This project's scenes are made on this Mac by ${site.name}, so there's no site to paste into: “Copy scene instructions” copies what's needed to make one, and 📎 adds a video you made. A scene can still be made on an online site (Scene → Made → Another video site or model…).`) : help(`Click a scene to work on it; drag to change the order (the video is joined in this order). Press “Copy prompt & open”, paste into ${site?.name || "the site"}, generate${fmt === "landscape" ? " in 16:9" : " in 9:16"}, then download: the studio picks up the new video by itself.`)}</div>
       <div class="rb-strip">${r.clips.map((x, i) => sceneCard(x, i, r)).join("")}
         <button type="button" class="rb-card rb-add" id="add-clip" data-tip="Add a clip at the end"><span class="rb-empty">＋</span><span class="rb-name">Add clip</span></button>
         ${scriptOnly ? "" : `<button type="button" class="rb-card rb-final ${RE.sel === "final" ? "on" : ""}" data-pick="final" data-tip="The finished video"><span class="rb-empty">🎬</span><span class="rb-name">Final video</span><span class="rb-sub">${r.final ? `${esc(r.final_duration)} s` : "not built"}</span></button>`}</div>
@@ -4445,7 +4477,7 @@ function renderReel(light) {
       return [k, Object.fromEntries(Object.entries(cur).filter(([kk, v]) => v !== base[kk]))];
     }).filter(([, d]) => Object.keys(d).length));
     const merged = () => { const r = read(); return Object.fromEntries(TPL_SLOTS.map((k) => [k, { ...(ov[k] ? {} : ctT.settings?.[k] || {}), ...(r[k] || {}) }])); };
-    const pv = wirePreviewBox($(".tp-pv", ctRoot), () => [{ ...ctT.slots, ...ov }, merged()]);
+    const pv = wirePreviewBox($(".tp-pv", ctRoot), () => { const pp = sceneParts(r, c, merged()); return [{ ...ctT.slots, ...ov }, merged(), pp.content.place || pp.content.text || pp.content.narration ? pp.content : null, pp.duration]; });
     ctRoot.addEventListener("input", (e) => {
       const sv = e.target.parentElement?.querySelector(".bs-v"); if (sv) sv.textContent = e.target.value + (sv.textContent.match(/\s.*$/)?.[0] || "");
       $(".ct-save", ctRoot).disabled = false; ctRoot.classList.add("dirty"); pv.refresh();
@@ -4487,7 +4519,31 @@ function renderReel(light) {
     box.addEventListener("blur", () => finish(true));
     box.addEventListener("click", (k) => k.stopPropagation());
   });
+  $(".c-make", el)?.addEventListener("click", async (e) => {   // draw the scene and have this Mac's renderer make it
+    const parts = sceneParts(r, c);
+    if (!parts) return toast("Pick a template for this scene first (Scene → Template).");
+    if (parts.missing.length && !confirm(`This scene has no ${parts.missing.join(" or ")}, so that part will be left empty. Make it anyway?`)) return;
+    const { html, duration } = sceneDoc(parts.slots, parts.settings, parts.content, { duration: parts.duration });
+    e.target.disabled = true; e.target.textContent = "Making it on this Mac…";
+    toast(`Making ${clipLabel(c, i)} on this Mac: about ${Math.ceil(duration * 4 + 10)} s…`);
+    const d = await call("POST", `${base}/render`, { html, duration }).catch(() => null);
+    if (d) toast(`${clipLabel(c, i)} is made`);
+    else { e.target.disabled = false; e.target.textContent = "▶ Generate on this Mac"; }
+  });
+  $(".c-spec", el)?.addEventListener("click", async () => {
+    const spec = await call("GET", `${base}/template-spec`).catch(() => null);
+    if (!spec) return;
+    const sc = spec.scene || {}, f = spec.frame || {};
+    const items = ["characters", "places", "things"].flatMap((k) => (sc[k] || []).map((x) => `- ${k.slice(0, -1)}: ${x.name}${x.notes ? ` (${x.notes})` : ""}${x.picture ? ` [picture: ${x.picture}]` : ""}`));
+    const text = [`Scene for “${r.title}”: ${f.width}×${f.height}, ${f.fps} fps${sc.length_hint ? `, about ${sc.length_hint} s` : ""}`,
+      sc.visual && `Visual: ${sc.visual}`, sc.narration && `Narration (${sc.language || "language not set"}${sc.voice ? `, voice ${sc.voice}` : ""}): ${sc.narration}`,
+      sc.on_screen_text && `On-screen text: ${sc.on_screen_text}`, sc.camera_words && `Camera: ${sc.camera_words}`,
+      items.length && `In it:\n${items.join("\n")}`, "", spec.instructions || ""].filter((x) => x !== false && x !== undefined && x !== null && x !== 0).join("\n");
+    try { await navigator.clipboard.writeText(text.trim()); toast("Scene instructions copied"); }
+    catch { toast("Couldn't copy. Open Scene → Change the template… → Instructions for this scene, and copy it from there."); }
+  });
   $(".c-go", el)?.addEventListener("click", async () => {
+    const site = clipMaker(c, siteOf(projectOf(r.project_id)?.site)).site;
     if (atLimit(site) && !confirm(`${site.name}: ${limitText(site)}, which is its limit. Make another anyway?`)) return;
     const latest = await call("POST", base, { prompt: $(".c-prompt", el).value });
     try { await navigator.clipboard.writeText(latest.full_prompt); toast("Prompt copied. Paste it into " + site.name); }
@@ -4554,7 +4610,7 @@ function wireStory(box, path, items, whose) {
     $(".sc-cancel", card)?.addEventListener("click", () => call("POST", `${sp}/cancel`).catch(() => {}));
     $(".sc-del", card).onclick = () => confirm(`Remove “${x.name}” and its picture from the story? This can't be undone.`) && call("DELETE", sp).catch(() => {});
     $(".sc-make", card)?.addEventListener("click", () => {
-      const sites = sitesOfKind("image");
+      const sites = pageSites("image");
       modal(`<h2>Make a picture of “${esc(x.name)}”</h2>
         <div class="muted">The prompt (from its name and description) is copied and the site opens. Make the picture there and download it: the next picture downloaded from that site is used.</div>
         <label>Site</label><select name="site">${byPlace(sites, (s) => `<option value="${esc(s.id)}">${esc(s.name)}${limitOf(s) ? ` (${esc(limitText(s))})` : ""}</option>`)}</select>
@@ -4605,74 +4661,140 @@ function renderTemplateMedia(tab) {
   if (audio) { wireAudioLibrary(); wireOpenverse(); } else wireImageLibrary();
   foldCards(); lazyMedia();
 }
-// Plays a scene made of these blocks on a stage element (9:16 unless wide), with sample pictures. play = false draws
-// it still (as it looks once everything has come in). Calling it again on the same stage replaces what was playing.
-function tplPreview(stage, slots, settings = {}, play = true) {
-  stage._stop?.();
+// ------------------------------------------------------------ A scene as HTML and CSS (what a renderer is given)
+// One self-contained piece of HTML that fills its frame (position:absolute; inset:0), with every movement as a CSS
+// animation timed from 0 s. Nothing runs scripts, so any renderer can draw frame N the same way every time. The ▶
+// previews show this same piece, so a preview is what gets rendered. content: {place, chars: [picture], text,
+// narration, words?: [{word, start, end}]} (pictures as addresses; the studio puts them inside when it renders).
+// opts: {duration (s), preview (show the sound label)}. Returns {html, duration}.
+function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
+  const D = Math.max(1, Number(opts.duration) || 5.6), id = "ps" + Math.random().toString(36).slice(2, 9), S_ = `#${id}`;
   const B = (k) => blockOf(slots[k]) || { motion: "none", settings: [] };
   const val = (k, key) => { const s = (B(k).settings || []).find((x) => x.key === key); return settings[k]?.[key] ?? s?.default; };
+  const num = (k, key, d) => { const v = Number(val(k, key)); return Number.isFinite(v) && val(k, key) !== "" && val(k, key) != null ? v : d; };
   const layout = B("layout"), bg = B("background"), ch = B("character"), bt = B("big_text"), cap = B("captions"), cam = B("camera"), tr = B("transition"), snd = B("sound");
   const n = layout.needs?.characters ?? 0, fontCss = (k) => { const f = fontOf(val(k, "font")); return `font-family:'${f.css}';font-weight:${f.weight}`; };
   const textAt = layout.motion === "one-left" ? "right" : val("layout", "text_at") || "top";
-  const xs = n === 1 ? [layout.motion === "one-left" ? 28 : 50] : n === 2 ? [50 - (Number(val("layout", "gap")) || 30) / 2 - 10, 50 + (Number(val("layout", "gap")) || 30) / 2 + 10] : [];
-  const size = Number(val("layout", "size")) || 55;
-  const bgStyle = bg.motion === "colour" ? `background:linear-gradient(160deg, ${val("background", "colour")}, ${val("background", "colour2")})`
-    : `background:url(${(S.images || []).find((x) => x.id === val("background", "picture")) ? "/" + (S.images || []).find((x) => x.id === val("background", "picture")).url : SAMPLE.place}) center/cover;${bg.motion === "blur" ? `filter:blur(${val("background", "blur") / 3}px) brightness(${1 - val("background", "dim") / 100})` : ""}`;
-  const words = SAMPLE.narration.split(" ");
-  const capHtml = cap.motion === "none" ? "" : cap.motion === "karaoke" ? `<div class="tp-cap tp-karaoke" style="${fontCss("captions")};color:${val("captions", "colour")};font-size:${val("captions", "size")}cqh;--fill:${val("captions", "fill")}"><span>${esc(SAMPLE.narration)}</span></div>`
-    : `<div class="tp-cap tp-${cap.motion} at-${val("captions", "position") || "bottom"}" style="${fontCss("captions")};color:${val("captions", "colour")};font-size:${val("captions", "size")}cqh;--hl:${val("captions", "highlight") || val("captions", "colour")}">${cap.motion === "words" ? words.map((w) => `<span>${esc(w)}</span>`).join(" ") : esc(SAMPLE.narration)}</div>`;
-  const textHtml = bt.motion === "none" ? "" : bt.motion === "lower-third" ? `<div class="tp-text tp-lower" style="${fontCss("big_text")};color:${val("big_text", "colour")};font-size:${val("big_text", "size")}cqh;background:${val("big_text", "bar")}">${esc(SAMPLE.text)}</div>`
-    : `<div class="tp-text at-${textAt}" style="${fontCss("big_text")};color:${val("big_text", "colour")};font-size:${val("big_text", "size")}cqh;${bt.motion === "punch" ? `-webkit-text-stroke:0.06em ${val("big_text", "outline")};paint-order:stroke fill` : "text-shadow:0 0.06em 0.2em rgba(0,0,0,.55)"}"><span>${esc(SAMPLE.text)}</span></div>`;
-  stage.innerHTML = `<div class="tp-cam"><div class="tp-bg" style="${bgStyle}"></div>
-      ${xs.map((x, i) => `<div class="tp-char" style="left:${x}%;height:${size}%"><img src="${SAMPLE.chars[i]}" alt="" style="${i === 1 ? "transform:scaleX(-1)" : ""}"></div>`).join("")}${textHtml}</div>
-    ${capHtml}<div class="tp-tr"></div>${snd.motion === "music" ? `<div class="tp-snd">♪ ${esc((S.audio || []).find((x) => x.id === val("sound", "track"))?.name || snd.name)} · ${val("sound", "volume")}%</div>` : snd.id ? `<div class="tp-snd">♪ ${esc(snd.name)}</div>` : ""}`;
-  if (!play) return;
-  const $s = (q) => stage.querySelector(q), $$s = (q) => [...stage.querySelectorAll(q)];
-  const L = 5600, timers = [], anims = [];
-  const A = (el, kf, o) => { if (el) anims.push(el.animate(kf, { fill: "both", easing: "ease-in-out", ...o })); };
-  const sec = (k, key, d) => (Number(val(k, key)) || d) * 1000;
-  const run = () => {
-    if (!stage.isConnected) return stage._stop?.();   // its page was left
-    anims.splice(0).forEach((a) => a.cancel());
-    timers.splice(0).forEach(clearTimeout);
-    const camEl = $s(".tp-cam"), bgEl = $s(".tp-bg");
-    if (bg.motion === "zoom") A(bgEl, [{ transform: `scale(${val("background", "from") / 100})` }, { transform: `scale(${val("background", "to") / 100})` }], { duration: sec("background", "duration", 6) });
-    if (bg.motion === "pan") { const d = (val("background", "direction") === "right" ? 1 : -1) * val("background", "distance"); A(bgEl, [{ transform: `scale(1.25) translateX(${-d / 2}%)` }, { transform: `scale(1.25) translateX(${d / 2}%)` }], { duration: sec("background", "duration", 6) }); }
-    $$s(".tp-char").forEach((c, i) => {
-      const img = c.querySelector("img"), delay = sec("character", "delay", 0) + i * 250, enter = sec("character", "enter", 0.7);
-      const from = ch.motion === "slide-left" ? "translateX(-180%)" : ch.motion === "slide-right" ? "translateX(180%)" : ch.motion === "pop" ? "translateX(-50%) scale(0)" : "";
-      if (ch.motion === "fade") A(c, [{ opacity: 0 }, { opacity: 1 }], { duration: enter, delay });
-      else if (from) A(c, ch.motion === "pop" ? [{ transform: from }, { transform: "translateX(-50%) scale(1.1)", offset: 0.7 }, { transform: "translateX(-50%) scale(1)" }]
-        : [{ transform: `translateX(-50%) ${from}` }, { transform: "translateX(-50%)" }], { duration: enter, delay, easing: "cubic-bezier(.2,.8,.3,1)" });
-      const bob = Number(val("character", "bob")) || 0;
-      if (bob) A(img, [{ translate: "0 0" }, { translate: `0 -${bob}%` }, { translate: "0 0" }], { duration: 1600, iterations: Infinity, delay: delay + enter, fill: "none" });
-      if (ch.motion === "breathe") A(img, [{ scale: "1" }, { scale: String(1 + (Number(val("character", "amount")) || 2) / 100) }, { scale: "1" }], { duration: 2400, iterations: Infinity });
-    });
-    const txt = $s(".tp-text");
-    if (txt) {
-      const d = sec("big_text", "delay", 0.3);
-      if (bt.motion === "fade") A(txt, [{ opacity: 0, transform: "translateY(10%)" }, { opacity: 1, transform: "none" }], { duration: 800, delay: d });
-      if (bt.motion === "type") { const n = SAMPLE.text.length; A(txt.firstElementChild, [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], { duration: n / (Number(val("big_text", "speed")) || 18) * 1000, delay: 300, easing: `steps(${n})` }); }
-      if (bt.motion === "punch") A(txt, [{ transform: "scale(2.4)", opacity: 0 }, { transform: "scale(0.92)", opacity: 1, offset: 0.6 }, { transform: "scale(1)" }], { duration: 600, delay: 200 });
-      if (bt.motion === "lower-third") A(txt, [{ transform: "translateX(-110%)" }, { transform: "none" }], { duration: 600, delay: 400, easing: "cubic-bezier(.2,.8,.3,1)" });
+  const xs = n === 1 ? [layout.motion === "one-left" ? 28 : 50] : n === 2 ? [50 - num("layout", "gap", 30) / 2 - 10, 50 + num("layout", "gap", 30) / 2 + 10] : [];
+  const size = num("layout", "size", 55);
+  const kf = [];   // @keyframes, named after this scene so two scenes on one page never mix
+  const A = (name, frames, dur, delay = 0, o = {}) => { const nm = `${id}-${name}`; kf.push(`@keyframes ${nm}{${frames}}`); return `${nm} ${Math.max(0.01, dur).toFixed(3)}s ${o.easing || "ease-in-out"} ${Math.max(0, delay).toFixed(3)}s ${o.iter || 1} ${o.fill || "both"}`; };
+  const anims = (list) => list.filter(Boolean).length ? `animation:${list.filter(Boolean).join(",")};` : "";
+  // background: a picture of the place (or the block's own picture or colours)
+  const libPic = (S.images || []).find((x) => x.id === val("background", "picture"));
+  const place = libPic ? "/" + libPic.url : content.place || "";
+  const bgLook = bg.motion === "colour" ? `background:linear-gradient(160deg, ${val("background", "colour")}, ${val("background", "colour2")})`
+    : place ? `background:url('${String(place).replace(/'/g, "%27")}') center/cover;${bg.motion === "blur" ? `filter:blur(${num("background", "blur", 6) / 3}cqh) brightness(${1 - num("background", "dim", 30) / 100})` : ""}`
+    : "background:radial-gradient(120% 80% at 50% 20%, #2a2f45, #0b0c10)";
+  const bgAnim = bg.motion === "zoom" ? A("bg", `from{transform:scale(${num("background", "from", 100) / 100})}to{transform:scale(${num("background", "to", 112) / 100})}`, num("background", "duration", 6))
+    : bg.motion === "pan" ? (() => { const d = (val("background", "direction") === "right" ? 1 : -1) * num("background", "distance", 10); return A("bg", `from{transform:scale(1.25) translateX(${-d / 2}%)}to{transform:scale(1.25) translateX(${d / 2}%)}`, num("background", "duration", 6)); })() : "";
+  // characters
+  const chars = xs.map((x, i) => content.chars?.[i] ? [x, content.chars[i], i] : null).filter(Boolean);
+  const charHtml = chars.map(([x, pic, i]) => {
+    const delay = num("character", "delay", 0) + i * 0.25, enter = num("character", "enter", 0.7);
+    const from = ch.motion === "slide-left" ? "translateX(-180%)" : ch.motion === "slide-right" ? "translateX(180%)" : "";
+    const outer = ch.motion === "fade" ? A(`c${i}`, "from{opacity:0}to{opacity:1}", enter, delay)
+      : ch.motion === "pop" ? A(`c${i}`, "0%{transform:translateX(-50%) scale(0)}70%{transform:translateX(-50%) scale(1.1)}100%{transform:translateX(-50%) scale(1)}", enter, delay)
+      : from ? A(`c${i}`, `from{transform:translateX(-50%) ${from}}to{transform:translateX(-50%)}`, enter, delay, { easing: "cubic-bezier(.2,.8,.3,1)" }) : "";
+    const bob = num("character", "bob", 0);
+    const inner = [bob ? A(`b${i}`, `0%,100%{translate:0 0}50%{translate:0 -${bob}%}`, 1.6, delay + enter, { iter: "infinite", fill: "none" }) : "",
+      ch.motion === "breathe" ? A(`r${i}`, `0%,100%{scale:1}50%{scale:${1 + num("character", "amount", 2) / 100}}`, 2.4, 0, { iter: "infinite", fill: "none" }) : ""];
+    return `<div class="c" style="left:${x}%;height:${size}%;${anims([outer])}"><img src="${esc(pic)}" alt="" style="${i === 1 ? "transform:scaleX(-1);" : ""}${anims(inner)}"></div>`;
+  }).join("");
+  // big text
+  const text = content.text || "";
+  let textHtml = "";
+  if (bt.motion !== "none" && text) {
+    const d = num("big_text", "delay", 0.3), look = `${fontCss("big_text")};color:${val("big_text", "colour")};font-size:${num("big_text", "size", 6)}cqh;`;
+    if (bt.motion === "lower-third") textHtml = `<div class="t lower" style="${look}background:${val("big_text", "bar")};${anims([A("t", "from{transform:translateX(-110%)}to{transform:none}", 0.6, 0.4, { easing: "cubic-bezier(.2,.8,.3,1)" })])}">${esc(text)}</div>`;
+    else {
+      const a = bt.motion === "fade" ? A("t", "from{opacity:0;transform:translateY(10%)}to{opacity:1;transform:none}", 0.8, d)
+        : bt.motion === "punch" ? A("t", "0%{transform:scale(2.4);opacity:0}60%{transform:scale(.92);opacity:1}100%{transform:scale(1);opacity:1}", 0.6, 0.2) : "";
+      // typewriter: letter by letter (whole letters, so a Hindi letter keeps its vowel signs), so text over several
+      // lines comes in line by line instead of being cut at one edge
+      let inner = esc(text);
+      if (bt.motion === "type") {
+        const letters = typeof Intl !== "undefined" && Intl.Segmenter ? [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)].map((x) => x.segment) : Array.from(text);
+        const step = 1 / num("big_text", "speed", 18);
+        kf.push(`@keyframes ${id}-ty{from{opacity:0}to{opacity:1}}`);
+        inner = letters.map((ch, i) => /\s/.test(ch) ? esc(ch) : `<i style="animation:${id}-ty .01s linear ${(0.3 + i * step).toFixed(3)}s both">${esc(ch)}</i>`).join("");
+      }
+      textHtml = `<div class="t at-${textAt}" style="${look}${bt.motion === "punch" ? `-webkit-text-stroke:0.06em ${val("big_text", "outline")};paint-order:stroke fill;` : "text-shadow:0 0.06em 0.2em rgba(0,0,0,.55);"}${anims([a])}"><span>${inner}</span></div>`;
     }
-    const capEl = $s(".tp-cap");
-    if (capEl && cap.motion === "words") $$s(".tp-cap span").forEach((w, i) => timers.push(setTimeout(() => { $$s(".tp-cap span.on").forEach((x) => x.classList.remove("on")); w.classList.add("on"); }, 500 + i * 380)));
-    if (capEl && cap.motion === "karaoke") A(capEl.firstElementChild, [{ backgroundSize: "0% 100%" }, { backgroundSize: "100% 100%" }], { duration: words.length * 380, delay: 500, easing: "linear" });
-    if (capEl && cap.motion === "subtitles") A(capEl, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 400 });
-    if (cam.motion === "push" || cam.motion === "pull") { const a = 1 + val("camera", "amount") / 100; A(camEl, [{ transform: `scale(${cam.motion === "push" ? 1 : a})` }, { transform: `scale(${cam.motion === "push" ? a : 1})` }], { duration: sec("camera", "duration", 5) }); }
-    if (cam.motion === "pan") { const d = (val("camera", "direction") === "right" ? 1 : -1) * val("camera", "distance"); A(camEl, [{ transform: "scale(1.15) translateX(0)" }, { transform: `scale(1.15) translateX(${d}%)` }], { duration: sec("camera", "duration", 5) }); }
-    if (cam.motion === "face") { camEl.style.transformOrigin = `${xs[0] ?? 50}% ${100 - size * 0.78}%`; A(camEl, [{ transform: "scale(1)" }, { transform: `scale(${1 + val("camera", "amount") / 100})` }], { duration: sec("camera", "duration", 1.2), delay: sec("camera", "delay", 1) }); }
-    if (cam.motion === "shake") { const s = Number(val("camera", "strength")) || 2; A(camEl, [0, 1, -1, 1, -1, 0].map((k, i) => ({ transform: `translate(${k * s}%, ${(i % 2 ? -1 : 1) * k * s / 2}%)` })), { duration: sec("camera", "duration", 0.6), delay: sec("camera", "delay", 0.6), easing: "linear", fill: "none" }); }
-    const trEl = $s(".tp-tr"), td = sec("transition", "duration", 0.5), at = L - td;
-    if (tr.motion === "fade") A(stage.querySelector(".tp-cam"), [{ opacity: 1 }, { opacity: 0 }], { duration: td, delay: at, fill: "forwards" });
-    if (tr.motion === "black") A(trEl, [{ background: "#000", opacity: 0 }, { background: "#000", opacity: 1 }], { duration: td, delay: at, fill: "forwards" });
-    if (tr.motion === "flash") A(trEl, [{ background: val("transition", "colour"), opacity: 0 }, { background: val("transition", "colour"), opacity: 1 }, { background: val("transition", "colour"), opacity: 0 }], { duration: td, delay: at, fill: "forwards" });
-    if (tr.motion === "whip") A(camEl, [{ translate: "0 0", filter: "blur(0)" }, { translate: `${val("transition", "direction") === "right" ? "" : "-"}120% 0`, filter: "blur(6px)" }], { duration: td, delay: at, fill: "forwards", easing: "ease-in" });
-    timers.push(setTimeout(run, L + 350));
+  }
+  // captions: the narration in short groups of words, each shown while it's said (spread evenly over the scene
+  // until word timings from a timing model are given in content.words)
+  let capHtml = "";
+  const said = content.words?.length ? content.words.map((w) => ({ ...w })) : (() => {
+    const ws = String(content.narration || "").split(/\s+/).filter(Boolean), s0 = Math.min(0.4, D / 4), s1 = Math.max(s0 + 0.5, D - 0.6), dt = (s1 - s0) / Math.max(1, ws.length);
+    return ws.map((w, i) => ({ word: w, start: s0 + i * dt, end: s0 + (i + 1) * dt }));
+  })();
+  if (cap.motion !== "none" && said.length) {
+    const per = cap.motion === "karaoke" ? 5 : 6, groups = [];
+    for (let i = 0; i < said.length; i += per) groups.push(said.slice(i, i + per));
+    const look = `${fontCss("captions")};color:${val("captions", "colour")};font-size:${num("captions", "size", 4)}cqh;`;
+    const at = cap.motion === "karaoke" ? "kara" : cap.motion === "subtitles" ? "subs" : `at-${val("captions", "position") || "bottom"}`;
+    capHtml = `<div class="cap ${at}" style="${look}">${groups.map((g, gi) => {
+      const st = g[0].start, en = gi + 1 < groups.length ? groups[gi + 1][0].start : D;
+      const show = A(`g${gi}`, "0%,100%{opacity:1}", en - st, st, { easing: "linear", fill: "none" });
+      const inner = cap.motion === "words" ? g.map((w, wi) => `<span style="${anims([A(`w${gi}-${wi}`, `0%,100%{color:${val("captions", "highlight") || val("captions", "colour")}}`, w.end - w.start, w.start, { easing: "linear", fill: "none" })])}">${esc(w.word)}</span>`).join(" ")
+        : cap.motion === "karaoke" ? `<span class="k" style="--fill:${val("captions", "fill")};${anims([A(`k${gi}`, "from{background-size:0% 100%}to{background-size:100% 100%}", g.at(-1).end - st, st, { easing: "linear" })])}">${esc(g.map((w) => w.word).join(" "))}</span>`
+        : esc(g.map((w) => w.word).join(" "));
+      return `<div class="g" style="${anims([show])}">${inner}</div>`;
+    }).join("")}</div>`;
+  }
+  // camera and transition (on the whole picture)
+  const camAnims = [];
+  let camOrigin = "";
+  if (cam.motion === "push" || cam.motion === "pull") { const a = 1 + num("camera", "amount", 8) / 100; camAnims.push(A("cam", `from{transform:scale(${cam.motion === "push" ? 1 : a})}to{transform:scale(${cam.motion === "push" ? a : 1})}`, num("camera", "duration", 5))); }
+  if (cam.motion === "pan") { const d = (val("camera", "direction") === "right" ? 1 : -1) * num("camera", "distance", 8); camAnims.push(A("cam", `from{transform:scale(1.15) translateX(0)}to{transform:scale(1.15) translateX(${d}%)}`, num("camera", "duration", 5))); }
+  if (cam.motion === "face") { camOrigin = `transform-origin:${xs[0] ?? 50}% ${100 - size * 0.78}%;`; camAnims.push(A("cam", `from{transform:scale(1)}to{transform:scale(${1 + num("camera", "amount", 30) / 100})}`, num("camera", "duration", 1.2), num("camera", "delay", 1))); }
+  if (cam.motion === "shake") { const s = num("camera", "strength", 2); camAnims.push(A("cam", [0, 1, -1, 1, -1, 0].map((k, i) => `${i * 20}%{transform:translate(${k * s}%, ${(i % 2 ? -1 : 1) * k * s / 2}%)}`).join(""), num("camera", "duration", 0.6), num("camera", "delay", 0.6), { easing: "linear", fill: "none" })); }
+  const td = Math.min(num("transition", "duration", 0.5), D / 2), tat = D - td, trAnims = [];
+  if (tr.motion === "fade") camAnims.push(A("out", "from{opacity:1}to{opacity:0}", td, tat, { fill: "forwards" }));
+  if (tr.motion === "whip") camAnims.push(A("out", `from{translate:0 0;filter:blur(0)}to{translate:${val("transition", "direction") === "right" ? "" : "-"}120% 0;filter:blur(6px)}`, td, tat, { easing: "ease-in", fill: "forwards" }));
+  if (tr.motion === "black") trAnims.push(A("tr", "from{background:#000;opacity:0}to{background:#000;opacity:1}", td, tat, { fill: "forwards" }));
+  if (tr.motion === "flash") { const c = val("transition", "colour"); trAnims.push(A("tr", `0%{background:${c};opacity:0}50%{background:${c};opacity:1}100%{background:${c};opacity:0}`, td, tat, { fill: "forwards" })); }
+  const sndHtml = !opts.preview ? "" : snd.motion === "music" ? `<div class="snd">♪ ${esc((S.audio || []).find((x) => x.id === val("sound", "track"))?.name || snd.name)} · ${val("sound", "volume")}%</div>` : snd.id ? `<div class="snd">♪ ${esc(snd.name)}</div>` : "";
+  const css = `${S_}{position:absolute;inset:0;overflow:hidden;background:#0b0c0e;container-type:size}
+${S_} *{box-sizing:border-box}
+${S_} .cam{position:absolute;inset:0}
+${S_} .bg{position:absolute;inset:-2%}
+${S_} .c{position:absolute;bottom:3%;transform:translateX(-50%);aspect-ratio:1/2}
+${S_} .c img{height:100%;width:100%;display:block;object-fit:contain;object-position:bottom}
+${S_} .t{position:absolute;left:6%;right:6%;text-align:center;line-height:1.1}
+${S_} .t.at-top{top:8%} ${S_} .t.at-middle{top:42%} ${S_} .t.at-bottom{bottom:26%} ${S_} .t.at-right{left:52%;right:4%;top:30%;text-align:left}
+${S_} .t.lower{left:0;right:auto;bottom:24%;padding:.4em 1em .4em 6%;text-align:left;border-radius:0 .3em .3em 0;max-width:90%}
+${S_} .t i{font-style:normal}
+${S_} .cap{position:absolute;left:6%;right:6%;text-align:center;line-height:1.25;text-shadow:0 .08em .25em rgba(0,0,0,.7)}
+${S_} .cap.at-bottom,${S_} .cap.kara{bottom:7%} ${S_} .cap.at-middle{top:46%} ${S_} .cap.at-top{top:7%} ${S_} .cap.subs{bottom:6%}
+${S_} .cap .g{position:absolute;left:0;right:0;bottom:0;opacity:0}
+${S_} .cap.at-top .g,${S_} .cap.at-middle .g{top:0;bottom:auto}
+${S_} .cap.subs .g{background:rgba(0,0,0,.45);padding:.2em .4em;border-radius:.2em;text-shadow:none;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:100%}
+${S_} .cap .k{background:linear-gradient(var(--fill),var(--fill)) no-repeat 0 0/0% 100%;background-color:rgba(0,0,0,.55);padding:.1em .3em;border-radius:.2em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+${S_} .tr{position:absolute;inset:0;pointer-events:none;opacity:0}
+${S_} .snd{position:absolute;top:3%;left:4%;font-size:3.2cqh;color:#fff;background:rgba(0,0,0,.45);padding:.15em .5em;border-radius:99px;font-family:-apple-system,sans-serif}
+${kf.join("\n")}`;
+  const html = `<div id="${id}" class="ps-scene"><style>${css}</style>
+<div class="cam" style="${camOrigin}${anims(camAnims)}"><div class="bg" style="${bgLook};${anims([bgAnim])}"></div>${charHtml}${textHtml}</div>
+${capHtml}<div class="tr" style="${anims(trAnims)}"></div>${sndHtml}</div>`;
+  return { html, duration: D };
+}
+// Plays a scene made of these blocks on a stage element, with sample pictures: the same HTML a renderer gets, looping.
+// play = false draws it still (as it looks a moment before it ends). Calling it again on the same stage replaces it.
+function tplPreview(stage, slots, settings = {}, play = true, content = null, duration = 5.6) {
+  stage._stop?.();
+  const nChars = (blockOf(slots.layout)?.needs?.characters) ?? 0;
+  const draw = () => {
+    if (!stage.isConnected) return stage._stop?.();   // its page was left
+    const { html } = sceneDoc(slots, settings, content || { place: SAMPLE.place, chars: SAMPLE.chars.slice(0, Math.max(nChars, 0)), text: SAMPLE.text, narration: SAMPLE.narration }, { duration, preview: true });
+    stage.innerHTML = html;
+    if (!play) stage.querySelectorAll("*").forEach((el) => { el.style.animationPlayState = "paused"; el.style.animationDelay = "-4.5s"; });
   };
-  run();
-  stage._stop = () => { anims.forEach((a) => a.cancel()); timers.forEach(clearTimeout); stage._stop = null; };
+  draw();
+  if (!play) return;
+  const timer = setInterval(draw, duration * 1000 + 350);
+  stage._stop = () => { clearInterval(timer); stage._stop = null; };
 }
 // A preview stage that plays while the pointer is on its card (cards on a page don't all play at once).
 // A preview spot: empty until ▶ is pressed (nothing is built or animated before that), ⏹ stops it and empties it
@@ -4681,7 +4803,7 @@ const previewBox = (cls) => `<div class="tp-pv ${cls}"><div class="tp-stage"></d
 function wirePreviewBox(box, get) {
   const stage = $(".tp-stage", box), btn = $(".tp-pv-play", box);
   const stop = () => { stage._stop?.(); stage.innerHTML = ""; box.classList.remove("on"); btn.textContent = "▶"; btn.dataset.tip = "Play a preview with sample pictures"; };
-  const play = () => { const [slots, settings] = get(); tplPreview(stage, slots, settings, true); box.classList.add("on"); btn.textContent = "⏹"; btn.dataset.tip = "Stop the preview"; };
+  const play = () => { const [slots, settings, content, duration] = get(); tplPreview(stage, slots, settings, true, content, duration); box.classList.add("on"); btn.textContent = "⏹"; btn.dataset.tip = "Stop the preview"; };
   btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); hideTip(); if (box.classList.contains("on")) stop(); else play(); };
   return { refresh: () => { if (box.classList.contains("on")) play(); }, stop };
 }
