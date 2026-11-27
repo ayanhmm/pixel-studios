@@ -12,7 +12,29 @@ import java.util.Map;
 public final class Model {
     private Model() {}
 
-    public static final Map<String, int[]> SIZES = Map.of("vertical", new int[]{1080, 1920}, "landscape", new int[]{1920, 1080});
+    public static final Map<String, int[]> SIZES = Map.of("vertical", new int[]{1080, 1920}, "landscape", new int[]{1920, 1080},
+            "square", new int[]{1080, 1080}, "portrait", new int[]{1080, 1350}, "pin", new int[]{1080, 1620}, "classic", new int[]{1440, 1080});
+    /** A project's own shape (what is posted) is one of these; extra crop versions may use any of SIZES. */
+    public static final List<String> MAIN_FORMATS = List.of("vertical", "landscape");
+    public static final Map<String, String> SHAPE_NAMES = Map.of("vertical", "Vertical 9:16", "landscape", "Landscape 16:9",
+            "square", "Square 1:1", "portrait", "Portrait 4:5", "pin", "Tall 2:3", "classic", "Classic 4:3");
+    /** The project's extra crop versions: [{id, name, shape, lock, top, bottom, left, right}]. */
+    /** The pixel size a version is made at: its own width x height for a custom size, else its shape's. */
+    public static int[] sizeOf(Map<String, Object> v) {
+        if (U.str(v, "shape").equals("custom")) return new int[]{(int) U.num(v, "width"), (int) U.num(v, "height")};
+        return SIZES.getOrDefault(U.str(v, "shape"), SIZES.get("vertical"));
+    }
+    /** Why a custom size can't be made, or null: whole even numbers (the video encoder needs them), 64 to 4096 pixels. */
+    public static String sizeError(Object w, Object h) {
+        for (Object x : new Object[]{w, h}) {
+            if (!(x instanceof Number n) || n.doubleValue() != Math.rint(n.doubleValue())) return "width and height must be whole numbers";
+            long v = n.longValue();
+            if (v < 64 || v > 4096) return "width and height must be 64 to 4096 pixels";
+            if (v % 2 != 0) return "width and height must be even numbers";
+        }
+        return null;
+    }
+    public static List<Map<String, Object>> versions(Map<String, Object> project) { return U.maps(project == null ? null : project.get("crops")); }
     public static final List<String> UPLOADING = List.of("queued", "creating container", "uploading video",
             "instagram is processing", "publishing", "starting upload");
     public static final Map<String, List<String>> PUBLISH_FIELDS = Map.of(
@@ -25,7 +47,7 @@ public final class Model {
 
     public static String projectFormat(Map<String, Object> project) {
         String f = U.str(project, "format");
-        return SIZES.containsKey(f) ? f : "vertical";
+        return MAIN_FORMATS.contains(f) ? f : "vertical";
     }
 
     public static String fullPrompt(Map<String, Object> project, String prompt) {
@@ -37,10 +59,27 @@ public final class Model {
         return String.join(", ", parts);
     }
 
+    /** Is this a clipping project (its site cuts long videos into shorts) rather than a generation one? */
+    public static boolean isClipping(Map<String, Object> project) {
+        Map<String, Object> site = Config.allSites().get(U.str(project, "site"));
+        return site != null && Config.siteKind(site).equals("clipping");
+    }
+
+    /** What a clipping project copies for the site: the long video's link and the moment to cut. */
+    public static String clippingPrompt(Map<String, Object> reel, Map<String, Object> project, String moment) {
+        StringBuilder sb = new StringBuilder();
+        String src = U.truthy(reel, "source_url") ? U.str(reel, "source_url") : U.str(project, "source_url");
+        if (!src.isEmpty()) sb.append("Source video: ").append(src).append('\n');
+        if (!moment.isBlank()) sb.append("Moment to cut: ").append(moment.strip()).append('\n');
+        if (U.num(project, "clip_length") > 0) sb.append("Length: about ").append((long) U.num(project, "clip_length")).append(" seconds, vertical 9:16\n");
+        return sb.toString().strip();
+    }
+
     public static Map<String, Object> clipOut(Map<String, Object> reel, Map<String, Object> clip) {
         Map<String, Object> out = new LinkedHashMap<>(clip);
-        out.put("full_prompt", fullPrompt(project(reel), U.str(clip, "prompt")));
-        out.put("file", U.truthy(clip, "cropped") ? "user-data/" + U.str(clip, "cropped") : "");
+        Map<String, Object> project = project(reel);
+        out.put("full_prompt", isClipping(project) ? clippingPrompt(reel, project, U.str(clip, "prompt")) : fullPrompt(project, U.str(clip, "prompt")));
+        out.put("file", U.truthy(clip, "original") ? "user-data/" + U.str(clip, "original") : "");   // the clip as downloaded; it's cropped at Build
         out.put("original_file", U.truthy(clip, "original") ? "user-data/" + U.str(clip, "original") : "");
         return out;
     }
@@ -53,7 +92,9 @@ public final class Model {
     }
 
     public static String fill(String template, Map<String, Object> reel) {
-        return (template == null ? "" : template).replace("{title}", U.str(reel, "title")).replace("{script}", U.str(reel, "script").strip());
+        String credit = U.truthy(reel, "credit") ? U.str(reel, "credit") : U.str(project(reel), "credit");
+        return (template == null ? "" : template).replace("{title}", U.str(reel, "title")).replace("{script}", U.str(reel, "script").strip())
+                .replace("{credit}", credit);
     }
 
     /** YouTube forbids &lt; and &gt;; titles are at most 100 characters, descriptions 5000 bytes. */
@@ -112,10 +153,10 @@ public final class Model {
     /** Why this built video can't go to this platform, or "". */
     public static String unsuitable(Map<String, Object> reel, String platform) {
         if (!U.truthy(reel, "final")) return "";
-        double d = U.num(reel, "final_duration");
+        Path f = Library.postFile(reel);
+        double d = f.toString().equals(Config.UD.resolve(U.str(reel, "final")).toString()) ? U.num(reel, "final_duration") : U.num(U.map(reel.get("captioned")), "duration");
         long size = 0;
         try {
-            Path f = Config.UD.resolve(U.str(reel, "final"));
             if (Files.exists(f)) size = Files.size(f);
         } catch (IOException ignored) { /* treat as 0 */ }
         if (platform.equals("instagram")) {
@@ -150,6 +191,7 @@ public final class Model {
         if (st.equals("posted")) return "posted";
         if (isUploading(st)) return "uploading";
         if (!linked(reel, platform).contains(accountId)) return "not linked";
+        if (U.str(U.map(rec.get("schedule")), "mode").equals("studio")) return "scheduled";   // the studio posts it at that time
         if (!phase(reel).equals("ready")) return st.equals("error") ? "failed" : "not ready";
         if (!unsuitable(reel, platform).isEmpty()) return "not suitable";
         return st.equals("error") ? "failed" : "ready";
@@ -159,12 +201,25 @@ public final class Model {
         Map<String, Object> out = new LinkedHashMap<>();
         reel.forEach((k, v) -> { if (!k.equals("clips") && !k.equals("publish")) out.put(k, v); });
         out.put("phase", phase(reel));
+        out.put("kind", isClipping(project(reel)) ? "clipping" : "generation");
         out.put("project_id", reel.get("project"));
         out.put("format", projectFormat(project(reel)));
         List<Object> clips = new ArrayList<>();
         for (Map<String, Object> c : U.maps(reel.get("clips"))) clips.add(clipOut(reel, c));
         out.put("clips", clips);
         out.put("final_file", U.truthy(reel, "final") ? "user-data/" + U.str(reel, "final") : "");
+        out.put("audio_effective", Library.audioFor(project(reel), reel));   // its own sound, or the project's
+        // the finished video in the project's other crop versions (built alongside it), and the versions not made yet
+        List<Object> fv = new ArrayList<>(), missing = new ArrayList<>();
+        Map<String, Object> built = U.map(reel.get("final_versions"));
+        for (Map<String, Object> v : versions(project(reel))) {
+            Map<String, Object> b = U.map(built.get(U.str(v, "id")));
+            if (U.truthy(b, "file")) fv.add(U.obj("id", v.get("id"), "name", v.get("name"), "shape", v.get("shape"),
+                    "file", "user-data/" + U.str(b, "file"), "built", b.get("built"), "duration", b.get("duration")));
+            else if (U.truthy(reel, "final")) missing.add(v.get("name"));
+        }
+        out.put("final_versions", fv);
+        out.put("versions_missing", missing);
         out.put("downloads_folder", Store.udRel(Store.downloadsDir(reel)));
         // publish.<platform>.<account id>: every linked account, plus any other account this video already has a record for
         Map<String, Object> pub = new LinkedHashMap<>();

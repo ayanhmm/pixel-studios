@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pixel Studios: make short AI videos, keep them in one place, post them everywhere</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script>
+    try {
+      const t = JSON.parse(localStorage.getItem("pixelstudios-prefs") || "{}").theme;
+      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    } catch (e) { /* no saved choice */ }
+  </script>
+  <style>
+    /* The intro page: the app's colours and background, laid out as a front page. */
+    body { line-height: 1.55; }
+    .i-top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 18px; padding: 12px 28px;
+      background: var(--topbar); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .i-top .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 700; font-size: 17px; }
+    .i-top nav { display: flex; gap: 18px; margin-left: auto; }
+    .i-top nav a { color: var(--muted); text-decoration: none; font-size: 14px; }
+    .i-top nav a:hover { color: var(--text); }
+    .cta { display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #8a5cf6, #f47d48); color: #fff !important;
+      border: 0; border-radius: 10px; padding: 11px 20px; font-weight: 700; font-size: 15px; text-decoration: none; box-shadow: 0 8px 24px rgba(138, 92, 246, .28); }
+    .cta:hover { filter: brightness(1.08); }
+    .cta.small { padding: 7px 14px; font-size: 13px; box-shadow: none; }
+    .ghost-link { color: var(--text); text-decoration: none; padding: 11px 16px; border: 1px solid var(--line); border-radius: 10px; font-weight: 600; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+    .hero { text-align: center; padding: 76px 0 40px; }
+    .hero img { width: 84px; height: 84px; border-radius: 20px; box-shadow: 0 12px 40px rgba(138, 92, 246, .35); }
+    .hero h1 { font-size: clamp(32px, 5vw, 54px); line-height: 1.08; margin: 22px auto 14px; max-width: 16ch; letter-spacing: -.02em; }
+    .hero h1 em { font-style: normal; background: linear-gradient(90deg, #a07bff, #f47d48); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero p { color: var(--muted); font-size: 18px; max-width: 60ch; margin: 0 auto 26px; }
+    .hero .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .shot { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--panel); box-shadow: 0 24px 60px rgba(0, 0, 0, .35); }
+    .shot video { display: block; width: 100%; aspect-ratio: 1200 / 750; background: var(--panel); }
+    .hero .shot { margin: 46px auto 0; max-width: 940px; }
+    .feature { display: grid; grid-template-columns: 1fr 1.35fr; gap: 44px; align-items: center; padding: 64px 0; }
+    .feature:nth-of-type(even) { grid-template-columns: 1.35fr 1fr; }
+    .feature:nth-of-type(even) .copy { order: 2; }
+    .kicker { color: var(--accent); font-weight: 700; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+    .feature h2 { font-size: 30px; line-height: 1.15; margin: 8px 0 12px; }
+    .feature p, .feature li { color: var(--muted); font-size: 15.5px; }
+    .feature ul { padding-left: 18px; margin: 10px 0 0; }
+    .section-title { text-align: center; font-size: 30px; margin: 70px 0 8px; }
+    .section-sub { text-align: center; color: var(--muted); margin: 0 0 28px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+    .tile h3 { font-size: 15px; margin: 0 0 6px; }
+    .tile p { color: var(--muted); font-size: 13.5px; margin: 0; }
+    .steps { counter-reset: s; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .steps .tile { position: relative; padding-top: 44px; }
+    .steps .tile::before { counter-increment: s; content: counter(s); position: absolute; top: 14px; left: 18px; width: 22px; height: 22px; border-radius: 50%;
+      background: linear-gradient(135deg, #8a5cf6, #f47d48); color: #fff; font-weight: 700; font-size: 12px; display: grid; place-items: center; }
+    .private { text-align: center; padding: 70px 0 30px; }
+    .private h2 { font-size: 30px; margin: 0 0 10px; }
+    .private p { color: var(--muted); max-width: 62ch; margin: 0 auto 26px; }
+    footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 30px 0 50px; }
+    .clip-diagram { padding: 30px 28px; display: grid; gap: 12px; justify-items: center; align-content: center; min-height: 300px; }
+    .clip-diagram .long { position: relative; width: 100%; height: 64px; border-radius: 10px; background: repeating-linear-gradient(90deg, var(--panel2) 0 22px, var(--line) 22px 24px);
+      border: 1px solid var(--line); display: grid; place-items: center; color: var(--muted); font-size: 13px; }
+    .clip-diagram .long i { position: absolute; top: -6px; bottom: -6px; width: 9%; border-radius: 8px; border: 2px solid #f47d48; background: rgba(244, 125, 72, .18); }
+    .clip-diagram .arrow { font-size: 26px; color: var(--accent); }
+    .clip-diagram .shorts { display: flex; gap: 18px; }
+    .clip-diagram .shorts b { width: 78px; aspect-ratio: 9 / 16; border-radius: 12px; display: grid; place-content: center; text-align: center; gap: 4px;
+      background: linear-gradient(160deg, #8a5cf6, #f47d48); color: #fff; font-size: 13px; box-shadow: 0 10px 26px rgba(0, 0, 0, .3); }
+    .clip-diagram .shorts small { font-weight: 400; opacity: .85; }
+    @media (max-width: 820px) {
+      .feature, .feature:nth-of-type(even) { grid-template-columns: 1fr; gap: 20px; padding: 40px 0; }
+      .feature:nth-of-type(even) .copy { order: 0; }
+      .i-top nav a:not(.cta) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="i-top">
+    <a class="brand" href="/intro"><img src="/logo.svg" alt="" width="30" height="30">Pixel Studios</a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#clipping">Clipping</a>
+      <a href="#start">Getting started</a>
+      <a href="#private">Private</a>
+      <a class="cta small" href="/inbox">Start creating</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <img src="/logo.svg" alt="">
+      <h1>Make short AI videos. <em>Skip the busywork.</em></h1>
+      <p>Use the free AI video sites you like. Pixel Studios keeps every project's look consistent, files each download where it belongs, crops and joins the clips, and posts the finished video to Instagram and YouTube.</p>
+      <div class="actions">
+        <a class="cta" href="/inbox">Start creating →</a>
+        <a class="ghost-link" href="#features">See what it does</a>
+      </div>
+      <div class="shot"><video data-src="/intro/overview.mp4" muted loop playsinline preload="none" aria-label="A tour of the home page and all your videos"></video></div>
+    </section>
+
+    <div id="features"></div>
+    <section class="feature">
+      <div class="copy">
+        <div class="kicker">Make</div>
+        <h2>One project, one look, every time.</h2>
+        <p>Each project keeps one AI video site, one shape (9:16 or 16:9) and its own style words, so every video in it matches.</p>
+        <ul>
+          <li>Write clip ideas; the studio adds the style and copies the full prompt for you.</li>
+          <li>Download from the site as usual: the video is picked up, matched to its clip and cropped by itself.</li>
+          <li>Notes on every project and clip, and a video only loads when you press its button.</li>
+        </ul>
+      </div>
+      <div class="shot"><video data-src="/intro/make.mp4" muted loop playsinline preload="none" aria-label="A project, a video's clips, and a clip with its video loaded"></video></div>
+    </section>
+
+    <section class="feature">
+      <div class="copy">
+        <div class="kicker">Script inbox</div>
+        <h2>Let an AI agent write. You decide.</h2>
+        <p>Ask Claude Code (or any agent) for scripts. They land in your inbox with sources and notes. Change anything, pick a project, then turn one into a video, or set it aside.</p>
+        <ul>
+          <li>Title, voiceover, clip ideas, captions and YouTube text in one card.</li>
+          <li>Each clip idea is its own dropdown, easy to read and edit one at a time.</li>
+          <li>Nothing is created until you press Create.</li>
+        </ul>
+      </div>
+      <div class="shot"><video data-src="/intro/inbox.mp4" muted loop playsinline preload="none" aria-label="The Script inbox with an agent's script open"></video></div>
+    </section>
+
+    <section class="feature" id="clipping">
+      <div class="copy">
+        <div class="kicker">Clipping</div>
+        <h2>Long video in, shorts out.</h2>
+        <p>Clipping projects turn one long video into several shorts with the clipping sites you choose: OpusClip, Vizard, Kapwing, CapCut and more, side by side with the generators in the catalog.</p>
+        <ul>
+          <li>Each short keeps its source link and credit line, and the moments to cut.</li>
+          <li>One click copies the link and the moment, and opens the site.</li>
+          <li>Built for footage you may reuse: your own, public domain, Creative Commons.</li>
+        </ul>
+      </div>
+      <div class="shot clip-diagram" aria-label="A long video cut into three vertical shorts">
+        <div class="long"><span>Long video · 58:12</span><i style="left:18%"></i><i style="left:47%"></i><i style="left:76%"></i></div>
+        <div class="arrow">↓</div>
+        <div class="shorts"><b>Short 1<small>0:34</small></b><b>Short 2<small>0:28</small></b><b>Short 3<small>0:41</small></b></div>
+      </div>
+    </section>
+
+    <section class="feature">
+      <div class="copy">
+        <div class="kicker">Idea Board</div>
+        <h2>Ideas wait here until you're ready.</h2>
+        <p>Notes with fonts, links and pictures. Pin the good ones, tag them with a colour and a project, and turn one into a script-only video in a click.</p>
+      </div>
+      <div class="shot"><video data-src="/intro/ideas.mp4" muted loop playsinline preload="none" aria-label="The Idea Board"></video></div>
+    </section>
+
+    <h2 class="section-title">All in the box</h2>
+    <p class="section-sub">Everything a small video channel needs, on your own Mac.</p>
+    <div class="grid">
+      <div class="tile"><h3>🎬 17 generation sites</h3><p>Kling, Seedance, PixVerse, Veo and more, free or paid, plus any site you add.</p></div>
+      <div class="tile"><h3>✂️ 6 clipping sites</h3><p>OpusClip, Vizard, Kapwing, CapCut, Klap and Submagic, for shorts cut from long videos.</p></div>
+      <div class="tile"><h3>📁 Folders</h3><p>Group projects into folders in the left menu; the rest stay on top.</p></div>
+      <div class="tile"><h3>📥 Downloads filed for you</h3><p>Each download is matched to its site and clip and saved as "video title - clip 2".</p></div>
+      <div class="tile"><h3>🧩 Crop and join</h3><p>Watermarks cropped, shapes fitted, clips joined into one finished video.</p></div>
+      <div class="tile"><h3>📱 Instagram Reels</h3><p>Several accounts, captions per account, stats, through Meta's official API.</p></div>
+      <div class="tile"><h3>▶️ YouTube Shorts and videos</h3><p>Several channels, titles, tags and privacy, through Google's official API.</p></div>
+      <div class="tile"><h3>💾 Save when you want</h3><p>A Save button, autosave, and every earlier version of each file kept.</p></div>
+      <div class="tile"><h3>🤖 Agent friendly</h3><p>A full guide and API for AI agents, with clear limits on what they may do.</p></div>
+      <div class="tile"><h3>🌗 Light and dark</h3><p>Follows your Mac, or pick one. Everything folds away when you don't need it.</p></div>
+    </div>
+
+    <h2 class="section-title" id="start">Getting started</h2>
+    <p class="section-sub">About ten minutes to your first video.</p>
+    <div class="steps">
+      <div class="tile"><h3>Pick a site and a project</h3><p>Choose a site in Video Generation (or Video Clippings, to cut long videos) and make a project for it, or use a ready-made one.</p></div>
+      <div class="tile"><h3>Write, generate, download</h3><p>Write clip ideas (or let an agent draft a script), copy each prompt to the site, and download the result.</p></div>
+      <div class="tile"><h3>Build and post</h3><p>Build the video, then post it from the Instagram or YouTube dashboard once your accounts are connected.</p></div>
+    </div>
+
+    <section class="private" id="private">
+      <h2>Your videos stay yours.</h2>
+      <p>Pixel Studios runs only on your Mac. Your projects, scripts and videos live in one folder you own. Sign-ins are kept in private files, and nothing is posted unless you press the button.</p>
+      <a class="cta" href="/inbox">Start creating →</a>
+    </section>
+  </main>
+  <footer>Pixel Studios · runs on your Mac at pixelstudios.localhost · <a href="/home">Open the studio</a> · <a href="/help">How to use</a></footer>
+
+  <script>
+    // The feature clips load and play only once they scroll into view.
+    const watch = new IntersectionObserver((seen) => seen.forEach((e) => {
+      const v = e.target;
+      if (e.isIntersecting) {
+        if (v.dataset.src) { v.src = v.dataset.src; v.removeAttribute("data-src"); }
+        v.play().catch(() => {});
+      } else if (!v.paused) v.pause();
+    }), { rootMargin: "120px" });
+    document.querySelectorAll("video").forEach((v) => watch.observe(v));
+  </script>
+</body>
+</html>

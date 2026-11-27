@@ -10,7 +10,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** Cropping clips to the project's shape and joining them, with ffmpeg; taking a video file into a clip. */
+/**
+ * Taking a video file into a clip, and making the finished video with ffmpeg. Clips are kept only as they were downloaded:
+ * the crop (watermark cut, shape) is applied when the video is built, in one pass straight from the originals, so no
+ * cropped copy of a clip is ever saved. Only the finished video (and its other formats) and copies you export are files.
+ */
 final class Media {
     private Media() {}
 
@@ -29,8 +33,7 @@ final class Media {
     }
 
     // ------------------------------------------------------------ ffmpeg
-    static String cropFilter(Map<String, Object> crop, String fmt) {
-        int[] wh = Model.SIZES.get(fmt);
+    static String cropFilter(Map<String, Object> crop, int[] wh) {
         double t = U.num(crop, "top"), b = U.num(crop, "bottom"), l = U.num(crop, "left"), r = U.num(crop, "right");
         return String.format(Locale.ROOT, "crop=iw*%.4f:ih*%.4f:iw*%.4f:ih*%.4f,", (100 - l - r) / 100, (100 - t - b) / 100, l / 100, t / 100)
                 + "scale=" + wh[0] + ":" + wh[1] + ":force_original_aspect_ratio=increase,crop=" + wh[0] + ":" + wh[1]
@@ -46,11 +49,13 @@ final class Media {
     }
 
     /** Cut the watermark strip and fit the clip to the project's shape (1080x1920 or 1920x1080). */
-    static void processClip(Path src, Path dst, Map<String, Object> crop, String fmt) {
+    static void processClip(Path src, Path dst, Map<String, Object> crop, String fmt) { processClip(src, dst, crop, Model.SIZES.get(fmt)); }
+
+    static void processClip(Path src, Path dst, Map<String, Object> crop, int[] wh) {
         boolean audio = hasAudio(src);
         List<String> cmd = new ArrayList<>(List.of("ffmpeg", "-y", "-v", "error", "-i", src.toString()));
         if (!audio) cmd.addAll(List.of("-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"));
-        cmd.addAll(List.of("-vf", cropFilter(crop, fmt), "-map", "0:v:0"));
+        cmd.addAll(List.of("-vf", cropFilter(crop, wh), "-map", "0:v:0"));
         cmd.addAll(audio ? List.of("-map", "0:a:0") : List.of("-map", "1:a:0", "-shortest"));
         cmd.addAll(encode());
         cmd.add(dst.toString());
@@ -60,6 +65,122 @@ final class Media {
     }
 
     /** Join clips, re-encoded (not stream-copied) so the video has an even 30 fps and audio exactly in step. */
+    /** One clip for {@link #build}: its original file, the crop to cut, and its length. */
+    record Part(Path src, Map<String, Object> crop, double duration, Map<String, Object> brand, Map<String, Object> edit) {
+        /** Where the clip starts and ends (seconds into the original), and how fast it plays. */
+        double start() { return Math.max(0, U.num(edit, "start")); }
+        double end(double full) { double e = U.num(edit, "end"); return e > start() + 0.1 && e < full ? e : full; }
+        double speed() { double s = U.num(edit, "speed"); return s >= 0.5 && s <= 2 ? s : 1; }
+        boolean mute() { return U.truthy(edit, "mute"); }
+        /** The parts of the original that are kept: start to end, without the cuts. */
+        List<double[]> keep(double full) {
+            List<double[]> out = new ArrayList<>(List.of(new double[]{Math.min(start(), Math.max(0, full - 0.3)), end(full)}));
+            for (Map<String, Object> c : U.maps(edit == null ? null : edit.get("cuts"))) {
+                double a = U.num(c, "from"), b = U.num(c, "to");
+                List<double[]> next = new ArrayList<>();
+                for (double[] k : out) {
+                    if (b <= k[0] || a >= k[1]) { next.add(k); continue; }
+                    if (a > k[0]) next.add(new double[]{k[0], a});
+                    if (b < k[1]) next.add(new double[]{b, k[1]});
+                }
+                out = next;
+            }
+            out.removeIf(k -> k[1] - k[0] < 0.04);
+            return out;
+        }
+        /** Its length in the finished video. */
+        double length(double full) { double t = 0; for (double[] k : keep(full)) t += k[1] - k[0]; return Math.max(0.1, t / speed()); }
+        boolean hasCuts() { return !U.maps(edit == null ? null : edit.get("cuts")).isEmpty(); }
+    }
+
+    /** Why a clip edit {start, end, speed, mute, skip} can't be used, or null. end 0 = to the end. */
+    static String editError(Object o) {
+        if (o == null) return null;
+        if (!(o instanceof Map)) return "an edit must be an object";
+        Map<String, Object> e = U.map(o);
+        for (String k : List.of("start", "end", "speed")) if (e.get(k) != null && !(e.get(k) instanceof Number)) return k + " must be a number";
+        if (U.num(e, "start") < 0 || U.num(e, "end") < 0) return "start and end can't be negative";
+        if (U.num(e, "end") > 0 && U.num(e, "end") < U.num(e, "start") + 0.3) return "the end must be at least 0.3 s after the start";
+        if (e.get("speed") != null && (U.num(e, "speed") < 0.5 || U.num(e, "speed") > 2)) return "speed must be 0.5 to 2";
+        List<Map<String, Object>> cuts = U.maps(e.get("cuts"));
+        if (cuts.size() > 20) return "at most 20 cuts";
+        for (Map<String, Object> c : cuts)
+            if (U.num(c, "from") < 0 || U.num(c, "to") < U.num(c, "from") + 0.1) return "each cut needs a start and an end at least 0.1 s later";
+        return null;
+    }
+
+    /**
+     * Crop every clip, fit it to the size, and join them, in one ffmpeg run from the originals. Each clip's audio is
+     * evened out (44.1 kHz stereo) and padded or cut to its video's length, so sound stays in step; a clip without
+     * sound gets silence.
+     */
+    static void build(List<Part> parts, int[] wh, Path dst) { build(parts, wh, dst, null); }
+
+    /** As above, then mixes the video's audio tracks (Library.mix) into the joined sound. */
+    static void build(List<Part> parts, int[] wh, Path dst, Map<String, Object> audio) {
+        List<String> cmd = new ArrayList<>(List.of("ffmpeg", "-y", "-v", "error"));
+        for (Part p : parts) cmd.addAll(List.of("-i", p.src().toString()));
+        StringBuilder f = new StringBuilder();
+        int extra = parts.size();
+        List<String> silent = new ArrayList<>();   // extra inputs (silence for clips without sound, watermark pictures), in order
+        List<Path> temp = new ArrayList<>();
+        for (int i = 0; i < parts.size(); i++) {
+            Part p = parts.get(i);
+            double full = p.duration() > 0 ? p.duration() : Math.max(0.1, duration(p.src()));
+            double s0 = Math.min(p.start(), Math.max(0, full - 0.3)), s1 = p.end(full), sp = p.speed();
+            double d = p.length(full);   // its length in the finished video
+            // the clip's edit (trim, cuts from the middle, speed) first, then crop and fit
+            String keepExpr = null;
+            if (p.hasCuts()) {
+                StringBuilder ke = new StringBuilder();
+                for (double[] k : p.keep(full)) ke.append(ke.length() > 0 ? "+" : "").append(String.format(Locale.ROOT, "between(t,%.3f,%.3f)", k[0], k[1]));
+                keepExpr = ke.toString();
+            }
+            String cut = keepExpr == null ? String.format(Locale.ROOT, "trim=start=%.3f:end=%.3f,setpts=(PTS-STARTPTS)/%.4f,", s0, s1, sp)
+                    : String.format(Locale.ROOT, "fps=30,select='%s',setpts=N/30/TB/%.4f,", keepExpr, sp);
+            if (p.brand() == null) f.append('[').append(i).append(":v:0]").append(cut).append(cropFilter(p.crop(), wh)).append(",setpts=PTS-STARTPTS[v").append(i).append("];");
+            else {   // crop and fit, then stamp the owner's watermark on the finished picture
+                f.append('[').append(i).append(":v:0]").append(cut).append(cropFilter(p.crop(), wh)).append(",setpts=PTS-STARTPTS[c").append(i).append("];");
+                List<String> pic = new ArrayList<>();
+                try { f.append(Brand.filter(p.brand(), wh, "[c" + i + "]", "[v" + i + "]", pic, extra, temp)).append(';'); }
+                catch (IOException e) { throw new UncheckedIOException(e); }
+                if (!pic.isEmpty()) { silent.addAll(pic); extra++; }
+            }
+            String a;
+            if (hasAudio(p.src()) && !p.mute())
+                a = keepExpr == null
+                        ? String.format(Locale.ROOT, "[%d:a:0]atrim=start=%.3f:end=%.3f,asetpts=PTS-STARTPTS%s,", i, s0, s1, sp == 1 ? "" : String.format(Locale.ROOT, ",atempo=%.4f", sp))
+                        : String.format(Locale.ROOT, "[%d:a:0]aselect='%s',asetpts=N/SR/TB%s,", i, keepExpr, sp == 1 ? "" : String.format(Locale.ROOT, ",atempo=%.4f", sp));
+            else {
+                silent.addAll(List.of("-f", "lavfi", "-t", String.format(Locale.ROOT, "%.3f", d), "-i", "anullsrc=r=44100:cl=stereo"));
+                a = "[" + (extra++) + ":a:0]";
+            }
+            f.append(a).append(String.format(Locale.ROOT, "aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=end=%.3f,asetpts=PTS-STARTPTS[a%d];", d, i));
+        }
+        for (int i = 0; i < parts.size(); i++) f.append("[v").append(i).append("][a").append(i).append(']');
+        f.append("concat=n=").append(parts.size()).append(":v=1:a=1[v][a]");
+        double total = 0;
+        for (Part p : parts) total += p.length(p.duration() > 0 ? p.duration() : 1);
+        String mix = Library.mix(audio, total, silent, extra);
+        if (mix != null) f.append(';').append(mix);
+        cmd.addAll(silent);
+        cmd.addAll(List.of("-filter_complex", f.toString(), "-map", "[v]", "-map", mix != null ? "[aout]" : "[a]"));
+        cmd.addAll(encode());
+        cmd.add(dst.toString());
+        try { Files.createDirectories(dst.getParent()); } catch (IOException e) { throw new UncheckedIOException(e); }
+        U.Run run = U.run(cmd, null);
+        for (Path t : temp) { try { Files.deleteIfExists(t); } catch (IOException ignored) { /* a temp file */ } }
+        if (run.code() != 0) throw new IllegalStateException(run.err().isEmpty() ? "ffmpeg failed" : U.tail(run.err(), 500));
+    }
+
+    /** Width and height of a video's first picture stream, or {0, 0}. */
+    static int[] dims(Path p) {
+        try {
+            String[] wh = probe(p, "stream=width,height", "v:0").split("\\R")[0].split(",");
+            return new int[]{Integer.parseInt(wh[0].strip()), Integer.parseInt(wh[1].strip())};
+        } catch (RuntimeException e) { return new int[]{0, 0}; }
+    }
+
     static void concat(List<Path> files, Path dst) {
         Path list = dst.resolveSibling("concat-list.txt");
         StringBuilder sb = new StringBuilder();
@@ -128,48 +249,104 @@ final class Media {
         U.daemon(() -> processWorker(rid, cid));
     }
 
-    /** Re-crop every clip of a project after its shape changed. Call under the lock. */
-    static void recropProject(String projectId) {
+    /** The project's crop or shape changed: its built videos no longer match. Call under the lock. */
+    static void projectChanged(String projectId) {
         for (Map<String, Object> r : Store.REELS.values())
-            if (U.str(r, "project").equals(projectId))
-                for (Map<String, Object> c : U.maps(r.get("clips"))) if (U.truthy(c, "original")) reprocess(r, c);
+            if (U.str(r, "project").equals(projectId) && U.truthy(r, "final") && !U.truthy(r, "final_stale")) {
+                r.put("final_stale", true);
+                Store.saveReel(r);
+            }
     }
 
+    /** Clips whose video's length or size isn't known yet (older records): read them now. Call under the lock. */
+    static void ensureProbed(Map<String, Object> reel) {
+        for (Map<String, Object> c : U.maps(reel.get("clips")))
+            if (U.truthy(c, "original") && U.str(c, "status").equals("ready")
+                    && (U.num(c, "duration") <= 0 || U.num(c, "width") <= 0 || U.num(U.map(c.get("edit")), "end") <= 0)) reprocess(reel, c);
+    }
+
+    /** A clip's video arrived: note its length and size. Nothing is cropped or copied here (that happens at Build). */
     private static void processWorker(String rid, String cid) {
-        Map<String, Object> reel, clip, crop;
-        String fmt;
-        Path src, out;
+        Map<String, Object> reel, clip;
+        Path src;
         synchronized (Store.LOCK) {
             reel = Store.REELS.get(rid);
             clip = reel == null ? null : Model.findClip(reel, cid);
             if (clip == null || !U.truthy(clip, "original")) return;
-            Map<String, Object> project = Model.project(reel);
-            crop = U.truthy(clip, "crop") ? U.map(clip.get("crop")) : U.map(project.get("crop"));
-            fmt = Model.projectFormat(project);
             src = Config.UD.resolve(U.str(clip, "original"));
-            out = Store.reelDir(reel).resolve("cropped").resolve(cid + ".mp4");
         }
-        try {
-            processClip(src, out, crop, fmt);
-            double d = duration(out);
-            synchronized (Store.LOCK) {
-                clip.put("cropped", Store.udRel(out));
-                clip.put("cropped_format", fmt);
+        double d = duration(src);
+        int[] wh = dims(src);
+        synchronized (Store.LOCK) {
+            if (d <= 0 || wh[0] == 0) {
+                clip.put("status", "error");
+                clip.put("error", "This file couldn't be read as a video.");
+            } else {
                 clip.put("duration", d);
+                // the site puts a mark at the start or end (a logo, an end card): trim it off by default; the owner can change it
+                Map<String, Object> proj = Model.project(reel);
+                String site = U.truthy(clip, "source_site") ? U.str(clip, "source_site") : U.str(proj, "site");
+                // the parts with a mark (an intro logo, an end card, a flash in the middle): the project's, set from its site
+                List<Object> times = site.equals(U.str(proj, "site")) ? Config.projectTimes(proj) : Config.siteTimes(site);
+                Map<String, Object> e = U.map(clip.get("edit"));
+                if (!clip.containsKey("edit") && !times.isEmpty()) {
+                    double st = 0, en = d;
+                    List<Object> cuts = new ArrayList<>();
+                    for (Object o : times) {
+                        Map<String, Object> t = U.map(o);
+                        double a = U.truthy(t, "end") ? d - U.num(t, "from") : U.num(t, "from"), b = U.truthy(t, "end") ? d - U.num(t, "to") : U.num(t, "to");
+                        a = Math.max(0, Math.min(d, a)); b = Math.max(0, Math.min(d, b));
+                        if (b - a < 0.05) continue;
+                        if (a <= 0.05) st = Math.max(st, b);
+                        else if (b >= d - 0.05) en = Math.min(en, a);
+                        else cuts.add(U.obj("from", U.round2(a), "to", U.round2(b)));
+                    }
+                    if (en - st >= 0.5) {
+                        e.put("start", U.round2(st));
+                        e.put("end", U.round2(en));
+                        if (!cuts.isEmpty()) e.put("cuts", cuts);
+                        e.put("from_site", true);
+                    }
+                }
+                // the end of the clip is its length unless trimmed: kept in the record, so it's there before anything is played
+                if (U.num(e, "end") <= U.num(e, "start") || U.num(e, "end") > d) e.put("end", U.round2(d));
+                if (!e.containsKey("start")) e.put("start", 0.0);
+                if (!clip.containsKey("edit") && "music".equals(U.str(U.map(proj.get("audio")), "mode"))) e.put("mute", true);   // music instead of the clips' sound
+                clip.put("edit", e);
+                clip.put("width", (long) wh[0]);
+                clip.put("height", (long) wh[1]);
                 clip.put("status", "ready");
                 clip.put("error", "");
-                Store.saveClip(reel, clip);
-                if (U.truthy(reel, "final")) {
-                    reel.put("final_stale", true);
-                    Store.saveReel(reel);
+            }
+            Store.saveClip(reel, clip);
+            if (U.truthy(reel, "final")) {
+                reel.put("final_stale", true);
+                Store.saveReel(reel);
+            }
+        }
+    }
+
+    /**
+     * Before cropping moved to Build, every clip had a cropped copy (reels/&lt;video&gt;/cropped/). Those copies are only
+     * ffmpeg output, so they're removed once, and the clips forget them. Call under the lock at start.
+     */
+    static void dropCroppedCopies() {
+        for (Map<String, Object> reel : Store.REELS.values()) {
+            boolean changed = false;
+            for (Map<String, Object> c : U.maps(reel.get("clips"))) {
+                if (c.remove("cropped") != null | c.remove("cropped_format") != null | c.remove("versions") != null) {
+                    Store.saveClip(reel, c);
+                    changed = true;
                 }
             }
-        } catch (RuntimeException e) {
-            synchronized (Store.LOCK) {
-                clip.put("status", "error");
-                clip.put("error", String.valueOf(e.getMessage()));
-                Store.saveClip(reel, clip);
+            Path dir = Store.reelDir(reel).resolve("cropped");
+            if (Files.isDirectory(dir)) {
+                try (var files = Files.list(dir)) {
+                    for (Path f : files.toList()) if (f.getFileName().toString().endsWith(".mp4")) Files.deleteIfExists(f);
+                    Files.deleteIfExists(dir);
+                } catch (IOException ignored) { /* tried; nothing depends on them any more */ }
             }
+            if (changed) Store.saveReel(reel);
         }
     }
 }

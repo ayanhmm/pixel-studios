@@ -29,10 +29,10 @@ final class Connections {
     static String advice(String platform) {
         return platform.equals("instagram")
                 ? "Its sign-in (access token) has expired or was removed. Posting and stats for this account are paused until you reconnect: "
-                  + "make a new token (Instructions → How to use → Connect Instagram, steps 3 and 5) and paste it in Dashboards → Instagram."
+                  + "make a new token (⚙ ▾ → How to use → Connect Instagram, steps 3 and 5) and paste it in Dashboards → Instagram."
                 : "Its sign-in has expired or was removed. Posting and stats for this channel are paused until you reconnect: press Sign in "
                   + "again in Dashboards → YouTube. If this happens every 7 days, your Google Cloud app is still in Testing; publish it "
-                  + "(Instructions → How to use → Connect YouTube, step 4).";
+                  + "(⚙ ▾ → How to use → Connect YouTube, step 4).";
     }
 
     /** Record that the sign-in failed (only for sign-in errors; network trouble and rejected videos aren't the sign-in's fault). */

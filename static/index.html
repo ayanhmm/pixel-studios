@@ -16,26 +16,32 @@
 </head>
 <body>
   <header class="top">
-    <button type="button" id="side-toggle" class="ghost icon-btn" title="Show or hide the menu (⌘\)" aria-label="Show or hide the menu" aria-controls="sidebar">☰</button>
-    <a class="brand" href="#/home"><img src="/logo.svg" alt="" width="28" height="28"><h1>Pixel Studios</h1></a>
+    <button type="button" id="side-toggle" class="ghost icon-btn" data-tip="Show or hide the menu (⌘\)" aria-label="Show or hide the menu" aria-controls="sidebar">☰</button>
+    <a id="top-back" class="top-back" href="/intro" data-tip="Back to the intro page" aria-label="Back to the intro page">←</a>
+    <a class="brand" href="/home"><img src="/logo.svg" alt="" width="28" height="28"><h1>Pixel Studios</h1></a>
+    <button type="button" id="btn-folds" class="ghost icon-btn folds-btn" aria-label="Close every section on this page">⊟</button>
+    <div class="undo-btns" role="group" aria-label="Undo and redo">
+      <button type="button" id="btn-undo" class="ghost icon-btn" aria-label="Undo" disabled>↶</button>
+      <button type="button" id="btn-redo" class="ghost icon-btn" aria-label="Redo" disabled>↷</button>
+    </div>
     <button type="button" id="btn-save" class="ghost save-btn" disabled>Saved</button>
     <div class="menu-wrap">
-      <button type="button" id="btn-settings" class="ghost" aria-haspopup="menu" aria-expanded="false" aria-controls="settings-menu">⚙ Settings ▾</button>
+      <button type="button" id="btn-settings" class="ghost" aria-haspopup="menu" aria-expanded="false" aria-controls="settings-menu" aria-label="Settings" data-tip="Settings: storage, appearance, autosave">⚙ ▾</button>
       <div class="menu" id="settings-menu" role="menu" hidden>
         <button type="button" role="menuitem" data-menu="storage">🗂 Storage…<span class="menu-hint">data folder, downloads</span></button>
         <div class="menu-sep"></div>
-        <div class="menu-label">Appearance</div>
+        <details class="menu-sec"><summary>Appearance<span class="menu-hint" id="theme-now"></span></summary>
         <button type="button" role="menuitemradio" data-theme-set="auto">◐ Auto<span class="menu-hint">follow the Mac</span></button>
         <button type="button" role="menuitemradio" data-theme-set="light">☀ Light</button>
-        <button type="button" role="menuitemradio" data-theme-set="dark">☾ Dark</button>
+        <button type="button" role="menuitemradio" data-theme-set="dark">☾ Dark</button></details>
         <div class="menu-sep"></div>
-        <div class="menu-label">Autosave</div>
+        <details class="menu-sec"><summary>Autosave<span class="menu-hint" id="autosave-now"></span></summary>
         <button type="button" role="menuitemradio" data-autosave="0">Off<span class="menu-hint">only when you press Save</span></button>
         <button type="button" role="menuitemradio" data-autosave="30">After 30 seconds</button>
         <button type="button" role="menuitemradio" data-autosave="60">After 1 minute</button>
-        <button type="button" role="menuitemradio" data-autosave="300">After 5 minutes</button>
+        <button type="button" role="menuitemradio" data-autosave="300">After 5 minutes</button></details>
         <div class="menu-sep"></div>
-        <button type="button" role="menuitem" data-menu="help">❓ How to use</button>
+        <button type="button" role="menuitem" data-menu="help">❓ How to use<span class="menu-hint">guides</span></button>
       </div>
     </div>
   </header>
@@ -46,6 +52,7 @@
   </div>
   <dialog id="modal"><form method="dialog" id="modal-body"></form></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
+  <div id="undo-note" role="status" aria-live="polite" hidden></div>
   <script src="/app.js"></script>
 </body>
 </html>

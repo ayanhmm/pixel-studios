@@ -1,20 +1,21 @@
 # Pixel Studios: guide for AI agents
 
-This file is for AI coding agents (Claude Code and similar) that operate Pixel Studios for its owner. Humans should read `README.md`. Both guides are also shown in the studio under **Instructions**, and `GET /api/docs/agents` (or `/api/docs/human`) returns them as `{name, text, updated}`.
+This file is for AI coding agents (Claude Code and similar) that operate Pixel Studios for its owner. Humans should read `README.md`. Both guides are also shown in the studio (**⚙ ▾ → How to use**), and `GET /api/docs/agents` (or `/api/docs/human`) returns them as `{name, text, updated}`.
 
-Pixel Studios is a local HTTP app (Java 21 standard library only, in `src/main/java/pixelstudios/`, plus ffmpeg; `run.sh` builds it into `build/` and starts it). It stores **projects** (one site from the catalog, one shape (`vertical` 9:16 or `landscape` 16:9), fixed prompt words, a watermark crop, and Instagram/YouTube text templates) and **reels** (videos: an ordered list of **clips**). It crops each clip to the project's shape, joins the clips into `final.mp4`, and publishes it to the owner's **Instagram** (Reels, official Graph API) and **YouTube** (Shorts or normal videos, YouTube Data API v3).
+Pixel Studios is a local HTTP app (Java 21 standard library only, in `src/main/java/pixelstudios/`, plus ffmpeg; `run.sh` builds it into `build/` and starts it). It stores **projects** (one site from the catalog, one shape (`vertical` 9:16 or `landscape` 16:9), fixed prompt words, a crop & formats setting (the watermark cut and the shapes it is made in), and Instagram/YouTube text templates) and **reels** (videos: an ordered list of **clips**). It crops each clip to the project's shape, joins the clips into `final.mp4`, and publishes it to the owner's **Instagram** (Reels, official Graph API) and **YouTube** (Shorts or normal videos, YouTube Data API v3).
 
 ## What you can and cannot automate
 
 | Step | Automatic? | How |
 |---|---|---|
 | Write video scripts for the owner to review | ✅ yes | A file in `user-data/agent-scripts/` or `POST /api/agent-scripts`: see **Writing scripts for the owner to review** |
+| Add a video site to the catalog, with its watermark marked | ✅ yes | `POST /api/sites` then `POST /api/sites/<id>/watermarks`: see **Adding a site to the catalog** |
 | Keep ideas for later on the Idea Board, turn one into a script-only video | ✅ yes | `POST /api/ideas`, `POST /api/ideas/<id>/to-video` |
 | Plan topics, titles, scripts, clip ideas, captions, YouTube titles/descriptions/tags | ✅ yes | You write them, then call the API (`stage: "script"` to park a script without starting) |
 | Create projects and videos | ✅ yes | `POST /api/projects`, `POST /api/reels` |
 | **Generate the video on the video site** | ❌ **no, a human does this** | Sites only work in their own web page, behind the owner's login. Don't drive them with browser automation, call their private APIs, reuse the owner's session cookies, or bypass bot checks or CAPTCHAs: the owner chose not to, it breaks the sites' terms, and accounts get banned. |
 | Bring a finished download in | ✅ yes | Download watcher (matches each file to its site by the macOS "where from" tag), or `POST .../import` with a file path |
-| Crop the watermark, fit to the shape | ✅ yes | Happens on import; `POST .../reprocess` to redo |
+| Crop the watermark, fit to the shape | ✅ yes | Happens at Build, from the originals (a clip may have its own `crop`) |
 | Order and join clips | ✅ yes | `POST .../order`, `POST .../build` |
 | Publish to Instagram / YouTube | ✅ yes, once the owner has connected them | `POST /api/reels/<id>/publish/<platform>/<account-id>/upload` |
 | Report how posted videos are doing | ✅ yes | `POST /api/publish/<platform>/stats`, then read `publish.<platform>.<account-id>.stats` |
@@ -75,6 +76,7 @@ When the owner asks you for video scripts ("write 5 scripts for my Nature projec
 | `by` | Your name, shown on the card. |
 
 **Rules for scripts:**
+- **Don't repeat videos that exist.** Before writing, read the project's videos (`GET /api/state` → `reels` with that `project_id`, their `title`) and what's waiting in the inbox (`GET /api/agent-scripts`), and write only new ideas: no repeats or near-copies of those titles. The owner's prompt from the Script inbox page lists them too.
 - **Facts must be true.** Put your sources in `notes`, and say so in `notes` if you're unsure. Don't invent statistics or quotes.
 - Match the project's topic and look (read the project's `topic`, `prompt_prefix`, `prompt_suffix` and `format`: vertical 9:16 or landscape 16:9).
 - No real people's likeness, no brands or logos, nothing a video site would refuse, and nothing that copies someone else's video, characters or music.
@@ -83,13 +85,42 @@ When the owner asks you for video scripts ("write 5 scripts for my Nature projec
 
 **What happens next:** the owner's choices move the file to `agent-scripts/done/` (with `"video": "<id>"` added) or `agent-scripts/discarded/`. Files the studio can't read (bad JSON, over 512 KB) show as an error card, so check your JSON is valid.
 
+## Adding a site to the catalog
+
+When the owner asks you to add a video site ("add Dreamina's new site", "add this clipping tool"), add it as one of **the owner's own sites** through the API, with its watermark marks set, so their projects can crop it away from the start. Built-in sites live in `settings.txt`; only edit that file if the owner asks you to, and then keep its format (`site = Name | https://… | note` for generation sites, `clipsite = …` for clipping sites).
+
+1. **Research it first** (its own help pages, pricing page and terms; then reviews). Find: the address of the page where a video is made; whether it's a **generation** site (makes video from words or pictures) or a **clipping** site (cuts long videos into shorts); the free plan (credits, limits, resolution); and **its watermark on free downloads**: which corner or edge, roughly how big, and whether there's also a mark at the **start** (an intro logo) or **end** (an end card or outro) of the video.
+2. **Add the site:** `POST /api/sites {name, url, kind: "generation" | "clipping", plan: "free" | "free + paid" | "paid", note, domains?}`. Put what you learned in `note` (one or two short sentences: free allowance, limits, what it's good at). Add `domains` only if its downloads come from another domain than its address.
+3. **Mark its watermark:** `POST /api/sites/<id>/watermarks {areas: [{label, x, y, w, h}], trim_start, trim_end}`.
+   - `areas`: boxes in **% of the picture** (x, y = top-left corner, w, h = size), drawn for a vertical 9:16 video. A typical bottom-right logo is about `{x: 75, y: 92, w: 21, h: 5}`. At most 6.
+   - `times`: the parts of its videos with a mark on the whole picture (an intro logo, an end card, a flash in the middle), `[{from, to, end}]` in seconds, `end: true` = counted back from the end (`{from: 2, to: 0, end: true}` = the last 2 s). One entry per time it shows; `[]` when it's only a constant corner mark. New clips from that site are trimmed or cut there by default. (The older `trim_start` / `trim_end` still work.)
+   - **Only mark what you found a source for.** If the position is unknown, send `areas: []`, and say so in your report so the owner marks it after their first download. Say how sure you are and give your sources in your report to the owner (the site's `note` is shown on the site's card).
+4. **Report back** what you added: the site, its kind and plan, each mark with how sure you are and where you found it, and anything the owner should check on their first download.
+
+Never sign up for the site, create accounts, or download from it for the owner: they do that themselves.
+
+## Captions, sound and images
+
+- **Catalog kinds:** sites have `kind` `generation`, `clipping`, `caption`, `audio` or `image` (settings.txt lines `site`, `clipsite`, `capsite`, `audiosite`, `imagesite`; the owner's own via `POST /sites {kind}`). Projects are made only on generation or clipping sites.
+- **Audio:** `POST /audio/upload?kind=music|voice&name=…` (raw file, header `X-Filename`), `POST /audio/<id> {name?, kind?, note?}`, `DELETE /audio/<id>`; listed in `/state` → `audio`. A video's sound: `POST /reels/<rid> {audio: {clip_volume, tracks: [{id, volume, start, offset, loop}]}}` (volumes in %, up to 8 sounds; each may also have `end` (when it stops, seconds into the video), `fade_in`, `fade_out`), mixed in at the next build. Without its own `audio`, a video follows its project's (`audio_effective` shows what it gets, with the track it was given in turn, `audio_pick`); `audio: null` goes back to the project's. A new project's `crop` starts by cutting away its site's watermark areas. Mention licences to the owner; never add music they may not use.
+- **Images:** `POST /images/upload?name=…` (raw picture), `POST /images/<id> {name}`, `DELETE /images/<id>`; listed in `/state` → `images`. Thumbnail from one: `POST /reels/<rid>/thumbnail {image: <id>}`; keep a thumbnail: `POST /reels/<rid>/thumbnail/keep`; a project template from one: `POST /projects/<pid>/thumbnail-from {image}`.
+- **Captioned version:** `POST /reels/<rid>/captions {site}` (waiting for it from that caption site; the download is matched by domain), `POST /reels/<rid>/captions/upload` (raw video), `POST /reels/<rid>/captions {use}`, `DELETE /reels/<rid>/captions`. `reel.captioned = {file, site, status, use, stale}`; when ready, chosen and not stale, it's what's uploaded instead of `final.mp4`.
+- **Clip length:** `clip.duration` is read when its video arrives (and again for older clips when they're fetched) and `clip.edit.end` defaults to it.
+
+## Editing, scheduling, thumbnails and the library
+
+- **Editing before joining:** each clip may have `edit: {start, end, speed, mute, skip, cuts: [{from, to}]}` (cuts = parts taken out of the middle) (seconds into the clip's video; `end` 0 = to the end; speed 0.5 to 2; `skip` leaves it out of the video). Applied at Build. Change them only when the owner asks.
+- **Scheduling:** `POST /reels/<rid>/publish/<platform>/<aid>/schedule {at, mode}`. `at` is a time with its offset, like `2026-12-01T18:30:00+05:30`. With `mode: "studio"`, Pixel Studios uploads it at that time; it must be running then, and a post more than 15 minutes late is marked missed, never sent. With `mode: "youtube"` (YouTube only), it's uploaded now as private and YouTube makes it public at that time. Scheduling is posting: the same rules apply (Rule 1). `{cancel: true}` cancels it.
+- **Thumbnails (YouTube):** `POST /reels/<rid>/thumbnail {frame: seconds}` or `{project: true}` (the project's template with the title written on it); `POST /reels/<rid>/thumbnail/upload` (raw picture); `DELETE /reels/<rid>/thumbnail`. A project's template: `POST /projects/<pid>/thumbnail` (raw picture), and `yt_thumb_style: {color, place: top|middle|bottom, auto}` on `POST /projects`. The thumbnail is sent after the upload; YouTube accepts custom thumbnails only from verified channels, and a refusal shows as `thumbnail_error` without failing the post.
+- **Library:** `POST /library {id?, kind: "caption" | "hashtags", name, text}`, `DELETE /library/<id>`; listed in `/state` → `library`. Good place to save hashtag sets you researched for a project, for the owner to reuse.
+
 ## Starting the server
 
 ```bash
 cd ~/Desktop/"Dream of Power/Pixel Studios" && ./run.sh      # builds if the Java code changed; port from settings.txt (8765)
 ```
 
-Run it in the background, and check it's up with `curl -s http://127.0.0.1:8765/api/state`.
+Run it in the background, and check it's up with `curl -s http://127.0.0.1:8765/api/state`. The owner opens it at `http://pixelstudios.localhost:8765/` (same server; it answers only to `pixelstudios.localhost`, `localhost` and `127.0.0.1`, set by `host` in `settings.txt`).
 For tests, point it at a throwaway data folder and port so you never touch the owner's data:
 `PIXEL_STUDIOS_DATA=/tmp/rs-test PIXEL_STUDIOS_PORT=8799 ./run.sh`.
 
@@ -97,7 +128,7 @@ For tests, point it at a throwaway data folder and port so you never touch the o
 
 **Rule for the left menu:** every entry in it has a logo. `navItem(id, label, meta, active, logo)` takes the logo as its last argument and logs an error without one. Use `appIcon("<name>")` for the app's own pages (a new SVG in `static/icons/`, part of the website, never in `user-data/`), `avatar(project)` for projects (the only pictures the owner sets), and `platformIcon(platform)` for dashboards.
 
-**Rule for files:** a file is named once, when it's saved (a download is filed as `<video title> - clip <n>.<ext>`, a video's folder as `<title>--<id>`), and **never renamed or moved afterwards**. When a title changes, clips are reordered or a project changes site, only the JSON changes: records hold each file's path (`clip.original`, `clip.cropped`, `reel.final`, `project.picture`), and the code always follows those paths instead of rebuilding names. Replacing a clip's video stores a new file (and deletes the old one); it doesn't rename.
+**Rule for files:** a file is named once, when it's saved (a download is filed as `<video title> - clip <n>.<ext>`, a video's folder as `<title>--<id>`), and **never renamed or moved afterwards**. When a title changes, clips are reordered or a project changes site, only the JSON changes: records hold each file's path (`clip.original`, `reel.final`, `project.picture`), and the code always follows those paths instead of rebuilding names. Replacing a clip's video stores a new file (and deletes the old one); it doesn't rename.
 
 ## API
 
@@ -114,25 +145,31 @@ Base URL: `http://127.0.0.1:8765/api`. Request bodies are JSON (`Content-Type: a
 | `POST /agent-scripts` | a script (see **Writing scripts for the owner to review**) | Put a script in the inbox. Returns it with its file `name`. |
 | `GET /agent-scripts` | | `{scripts, folder}`: what's waiting. Each has `name`, `ok` (false with `error` for an unreadable file) and the fields. |
 | `POST /agent-scripts/<name>`, `POST /agent-scripts/<name>/create`, `DELETE /agent-scripts/<name>` | | The owner's review: save changes, make it a video (`{project_id, stage}`), or set it aside. **Not for agents** unless the owner says so. |
-| `POST /sites` | `{id?, name, url, note?, plan?: "free" \| "free + paid" \| "paid", domains?: "a.com, b.net"}` | Add or edit one of the owner's own sites |
+| `POST /sites` | `{id?, name, url, note?, plan?: "free" \| "free + paid" \| "paid", domains?: "a.com, b.net", kind?: "generation" \| "clipping"}` | Add or edit one of the owner's own sites. Every site in `/state` has `kind`: generation sites make video from words; clipping sites (`clipsite =` lines in settings.txt) cut long videos into shorts. |
+| `POST /watermarks` | `{id?, name, kind: "picture" \| "text", text?, color?: "#rrggbb"}` | Save one of the owner's own watermarks (`user-data/watermarks/<id>.json`); listed in `/state` → `watermarks` (with `file` for a picture). |
+| `POST /watermarks/<id>/image` | raw picture bytes, header `X-Filename` | Its picture (PNG keeps transparency; `images/watermarks/`) |
+| `DELETE /watermarks/<id>` | | Delete it (new builds leave it off) |
+| `POST /sites/<id>/watermarks` | `{areas: [{label?, x, y, w, h}]}` (% of the picture, at most 6) or `{reset: true}` | Where that site puts its watermark (owner's own areas, kept in `user-data/site-marks/<id>.json`). Sites in `/state` have `watermarks` (own or default), `watermarks_own`, `watermarks_default`, `watermarks_note`; defaults come from `defaults/watermarks.json`. |
 | `DELETE /sites/<id>` | | Remove an own site (refused while a project uses it) |
-| `POST /projects` | `{id?, name, topic, site, format: "vertical" \| "landscape", prompt_prefix, prompt_suffix, color, crop:{top,bottom,left,right}, caption_template, yt_title_template, yt_description_template, yt_tags, yt_privacy, yt_category, yt_made_for_kids, yt_synthetic, accounts: {instagram: [aid], youtube: [aid]}}` | Create, or update when `id` matches. Changing `format` re-crops every clip of the project. Templates use `{title}` and `{script}`. |
+| `POST /projects` | `{id?, name, topic, description?, folder?, source_url?, credit?, clip_length?, site, format: "vertical" \| "landscape", prompt_prefix, prompt_suffix, color, crop:{top,bottom,left,right,lock?}, brand?: {mark, x, y, size, opacity} | {off: true}, times?: [{from, to, end}] (parts cut out of each new clip, in seconds; end = counted back from the end; a new project gets its site's timed marks; the older trim?: {start, end} still works), audio?: {mode: "clips" | "music" | "mix", pool: [audio ids given out in turn to new videos], volume, fade_in, fade_out, loop, site}, caption_site?, thumb_mode?: "template" | "pool" | "none", thumb_pool?: [image ids], crops?: [{id?, name, shape: "vertical" | "landscape" | "square" | "portrait" | "pin" (2:3) | "classic" (4:3) | "custom" (with width, height), preset?: "ig-post-square" | "yt-video" | … (which platform it's for; a label only), lock?, top, bottom, left, right}], caption_template, yt_title_template, yt_description_template, yt_tags, yt_privacy, yt_category, yt_made_for_kids, yt_synthetic, accounts: {instagram: [aid], youtube: [aid]}}` | Create, or update when `id` matches. Changing `format` re-crops every clip of the project. Templates use `{title}` and `{script}`. Crops are % cut from each edge of the downloaded video (0–90, at least 10% kept per axis). `crops` are up to 4 extra **versions**: every clip is also cropped into each (`clip.versions.<id>.file`) and Build also makes the finished video in each (`final_versions`); posting uses the main crop and `format`. `lock` only tells the page to keep the box in that shape. |
+| `POST /projects/layout` | `{folders: [names in order], items: [{id, folder}] in order}` | The left menu's layout (the owner's drag and drop): project order, each project's folder (`""` = top), and folders in order, empty ones too. Rename a folder by sending its projects with the new name; remove one by leaving it out. Kept in `user-data/project-layout.json`; `/state` lists `projects` in this order and `folders` in theirs. Leave it to the owner unless asked. |
 | `DELETE /projects/<pid>` | | Only works when the project has no videos (its picture is deleted too) |
 | `POST /projects/<pid>/picture` | raw image bytes, header `X-Filename: name.jpg` | Set the project's picture (resized to 320 px into `images/projects/`; the old one is deleted). Field `picture` = path inside `user-data/`, served at `/user-data/<picture>`. |
 | `DELETE /projects/<pid>/picture` | | Remove it |
-| `POST /reels` | `{project_id, title, prompts:[...], script?, stage?: "making" \| "script"}` | Create a video, one clip per prompt |
-| `POST /reels/<rid>` | `{title?, script?, stage?}` | Edit. `stage: "making"` starts a script-only video. |
+| `POST /reels` | `{project_id, title, prompts:[...], script?, stage?: "making" \| "script", source_url?, credit?}` | Create a video, one clip per prompt. In a **clipping project** each prompt is a *moment to cut* (`"about 12:30–13:05: …"`, or `"timestamp: find it — …"`; never invent timestamps), `source_url` is the long video's page and `credit` its credit line. Only use sources the owner may reuse (their own, public domain, or Creative Commons allowing changes) and credit them. Videos in `/state` have `kind` (`generation` or `clipping`). |
+| `POST /reels/<rid>` | `{title?, script?, stage?, crop?, brand?}` | Edit. `stage: "making"` starts a script-only video. `crop` is one crop for every clip of this video and `brand` its own watermark setting (`null` = the project's again); both apply at the next build. |
 | `DELETE /reels/<rid>` | | Delete it, its folder and its downloads (posts stay on the platforms) |
 | `POST /reels/<rid>/order` | `{clip_ids:[...]}` | Reorder (must list every clip once) |
 | `POST /reels/<rid>/clips` | `{prompt}` | Add a clip at the end |
-| `POST /reels/<rid>/clips/<cid>` | `{prompt?, crop?}` | Edit. A crop here overrides the project's. |
+| `POST /reels/<rid>/clips/<cid>` | `{prompt?, crop?, brand?, description?}` | Edit. A crop or watermark setting here overrides the video's and the project's (`null` goes back); it applies at the next build. A **watermark setting** is `{mark: <watermark id>, x, y (its centre, % of the finished picture), size (picture: % of width; text: height in % of the picture), opacity (0-100)}`, or `{off: true}` for none. The most specific wins: clip, else video, else project. `description` is a note for the owner, never part of the prompt. |
 | `DELETE /reels/<rid>/clips/<cid>` | | Remove the clip and its videos |
 | `POST /reels/<rid>/clips/<cid>/await` | | Mark *waiting*: the next new inbox video from this clip's site goes to it |
 | `POST /reels/<rid>/clips/<cid>/cancel` | | Stop waiting |
 | `POST /reels/<rid>/clips/<cid>/import` | `{path, move?:false}` | Use a video already on disk (copied unless `move: true`) |
 | `POST /reels/<rid>/clips/<cid>/upload` | raw bytes, header `X-Filename: name.mp4` | Upload a video |
-| `POST /reels/<rid>/clips/<cid>/reprocess` | | Crop again |
-| `POST /reels/<rid>/build` | | Join every **ready** clip, in order, into `final.mp4`. Synchronous. |
+| `POST /reels/<rid>/clips/<cid>/reprocess` | | Read the clip's video again (length and size) |
+| `POST /reels/<rid>/build` | | Crop every **ready** clip (its own `crop`, else the project's), fit it to the project's shape and join them in order into `final.mp4`, in one ffmpeg run from the originals; the same for each of the project's `crops` formats (`final--<id>.mp4`). Clips are never cropped or copied before this. Synchronous. |
+| `POST /reels/<rid>/export` | `{what: "final" \| "<format id>" \| "clip:<cid>", quiet?: true}` | Save a copy in `user-data/exports/` (readable name, never replacing one) and show it in Finder (not with `quiet`). The finished video must be built and current; a clip is cropped and fitted on the way out. Returns `{file, name}`. |
 | `POST /reels/<rid>/publish/instagram/<aid>` | `{caption?}` or `{reset: true}` | Set this video's Instagram caption (else the project's template) |
 | `POST /reels/<rid>/publish/youtube/<aid>` | `{title?, description?, tags?: "a, b", privacy?: "public" \| "unlisted" \| "private", category?: "22", made_for_kids?, synthetic?}` or `{reset: true}` | Set this video's YouTube details |
 | `POST /reels/<rid>/publish/<platform>/<aid>/upload` | | Start uploading to that account in the background; poll `GET /state`. Refused unless the video's project is linked to the account. |
@@ -146,7 +183,7 @@ Base URL: `http://127.0.0.1:8765/api`. Request bodies are JSON (`Content-Type: a
 | `POST /ideas/<iid>/images` | raw image bytes, header `X-Filename` | Add a picture (at most 20; shrunk to 1600 px) |
 | `POST /ideas/<iid>/images/<pid>` / `DELETE` | `{caption}` | Caption or remove a picture |
 | `POST /ideas/<iid>/to-video` | `{project_id?, prompts?:[...]}` | Make a **script-only** video from the idea (title = idea title, script = its text); the idea's `videos` lists it |
-| `POST /settings` | `{watch_folders?:[...], accept_unknown_source?, ffmpeg_threads?, autosave?: seconds (0 = off, at most 3600)}` | General settings |
+| `POST /settings` | `{watch_folders?:[...], accept_unknown_source?, ffmpeg_threads?, autosave?: seconds (0 = off, at most 3600), custom_sizes?: [{id?, name, width, height}]}` | General settings. `custom_sizes` are the owner's own sizes for crop versions (even, 64–4096 px), shown in `/state` → `config.custom_sizes`. A version in one has `shape: "custom"`, `width`, `height` and `preset: "c-<size id>"`. |
 | `POST /instagram/test`, `POST /youtube/test` | | Check the connection: `{username}` / `{channel_title}` |
 | `POST /accounts/<platform>/<aid>/test` | | Check one account's sign-in |
 | `POST /accounts/<platform>/<aid>` | `{name}` | Rename an account (adding accounts, tokens and sign-ins are for the owner) |
@@ -156,7 +193,7 @@ Connecting (`/instagram/connect`, `/youtube/client`, `/youtube/connect`) and dis
 
 **Idea fields (`/state` → `ideas`, pinned first, then most recently changed):** `id`, `title`, `text` (plain; always present, used for search and scripts), `html` (formatted notes with fonts, sizes, colours; optional, filtered to a safe set of tags and styles when shown; send only `text` to replace it with plain text), `color`, `pinned`, `project_id`, `images` (`[{id, file, caption}]`, `file` served at `/user-data/<file>`), `videos` (reel ids made from it), `created`, `updated`.
 
-**Video (reel) fields in `/state`:** `id`, `project_id`, `title`, `script`, `stage`, `format` (the project's shape), `phase` (`script`, `in progress`, `ready` = built and current), `clips`, `downloads_folder`, `final_file`, `final_format`, `final_duration`, `final_stale`, and `publish`:
+**Video (reel) fields in `/state`:** `id`, `project_id`, `title`, `script`, `stage`, `format` (the project's shape), `phase` (`script`, `in progress`, `ready` = built and current), `clips`, `downloads_folder`, `final_file`, `final_format`, `final_duration`, `final_stale`, `final_versions` (`[{id, name, shape, file, built, duration}]`: the finished video in the project's other crop versions), `versions_missing` (names of versions not built yet: re-crop, then rebuild), and `publish`:
 
 ```
 publish.instagram.<account-id> = { account, linked, state, why_not, details: {caption}, status, error, media_id, permalink, posted_at,
@@ -169,7 +206,7 @@ publish.youtube.<account-id>   = { account, linked, state, why_not, kind: "short
 
 **`state`:** `not linked` (the project no longer publishes to that account), `not ready` (not built, or clips changed), `ready`, `not suitable` (see `why_not`), `uploading` (`status` shows the step, for YouTube with a %), `failed` (see `error`), `posted`.
 **YouTube `kind`:** `short` when the built video is vertical and at most 180 s, otherwise `video`. YouTube decides this itself from the file; there is no flag to send.
-**Clip fields:** `id`, `prompt`, `full_prompt` (what gets pasted), `status` (`new` → `waiting` → `processing` → `ready`, or `error`), `original`, `cropped`, `file` (playable URL path), `duration`, `source_site`, `source_url`, `source_page`, `source_manual`.
+**Clip fields:** `id`, `prompt`, `full_prompt` (what gets pasted), `status` (`new` → `waiting` → `processing` → `ready`, or `error`), `original`, `file` (playable URL path of the original), `width`, `height`, `crop` (its own, if set), `duration`, `source_site`, `source_url`, `source_page`, `source_manual`.
 
 Videos are served at `http://127.0.0.1:8765/<file>` (for example `/user-data/reels/…/final.mp4`). Only videos inside `reels/` and `downloads/` are served, never JSON.
 
@@ -203,14 +240,15 @@ curl -s -X POST $B/reels/<rid>/publish/instagram/<ig-account-id>/upload
 
 ```
 settings.json; accounts/<platform>/<account-id>.json, youtube-client.json (private: never read them)
-projects/<project-id>.json
+projects/<project-id>.json   project-layout.json (menu order of projects and folders)
 images/projects/<project>-<random>.jpg|png   (project pictures: the only pictures the owner sets; the app's own logo and icons live in static/)
 agent-scripts/<name>.json   (scripts from AI agents, waiting for review; done/ and discarded/ after)
 ideas/<idea-id>.json   (the Idea Board)   images/ideas/<idea>-<random>.jpg|png
 sites/<site-id>.json   (the owner's own sites)
-reels/<title>--<id>/reel.json, script.md, clips/<clip-id>.json, cropped/<clip-id>.mp4, final.mp4,
+reels/<title>--<id>/reel.json, script.md, clips/<clip-id>.json, final.mp4, final--<format id>.mp4,
                     publish/<platform>/<account-id>.json   (one record per account the video goes to)
 downloads/ (inbox: the browser saves here)   downloads/<site-id>/<title>--<id>/<video title> - clip <n>.<ext>   (the clip's source_name keeps the site's file name)
+exports/   (copies you exported: finished videos, formats, single cropped clips; never overwritten)   site-marks/<site-id>.json   (where a site puts its watermark, as the owner set it)
 versions/<path>/<time>.json   (last 20 earlier versions of each file)
 ```
 

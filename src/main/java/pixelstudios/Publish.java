@@ -1,5 +1,6 @@
 package pixelstudios;
 
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -68,7 +69,10 @@ final class Publish {
             if (reel == null) return;
             details = Model.publishDetails(reel, platform, accountId);
             rec = rec(reel, platform, accountId);
+            Map<String, Object> sched = U.map(rec.get("schedule"));
+            if (U.str(sched, "mode").equals("youtube")) details.put("publish_at", U.str(sched, "at"));   // YouTube makes it public then
         }
+        Path thumb = platform.equals("youtube") ? Extras.thumbFor(reel) : null;
         Map<String, Object> r = reel;
         try {
             Map<String, Object> result = uploader(platform).upload(accountId, reel, details, s -> {
@@ -78,7 +82,13 @@ final class Publish {
                 }
             });
             Connections.ok(platform, accountId);
+            String thumbError = "";
+            if (thumb != null) {   // the thumbnail goes after the video; a refusal doesn't undo the post
+                try { YouTube.setThumbnail(accountId, U.str(result, "video_id"), thumb); }
+                catch (Net.PubError te) { thumbError = "The video is up, but YouTube didn't take the thumbnail: " + te.getMessage(); }
+            }
             synchronized (Store.LOCK) {
+                rec.put("thumbnail_error", thumbError);
                 rec.putAll(result);
                 rec.put("status", "posted");
                 rec.put("posted_at", U.stamp());

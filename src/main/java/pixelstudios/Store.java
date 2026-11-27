@@ -25,8 +25,14 @@ import java.util.stream.Stream;
  *   settings.json                              general choices
  *   instagram.json, youtube.json               connections (private: tokens, never versioned)
  *   projects/&lt;project-id&gt;.json
+ *   project-layout.json                        order of the projects and folders in the left menu, and empty folders
  *   sites/&lt;site-id&gt;.json                       the user's own video sites
- *   reels/&lt;reel-folder&gt;/reel.json, script.md, clips/&lt;clip-id&gt;.json, cropped/&lt;clip-id&gt;.mp4, final.mp4,
+ *   audio/&lt;id&gt;.json, audio/files/          music and voiceovers (Catalog → Audio)
+ *   image-library/&lt;id&gt;.json                 pictures (Catalog → Images); the pictures themselves in images/library/
+ *   library/&lt;id&gt;.json                        saved captions and hashtag sets
+ *   watermarks/&lt;id&gt;.json                     the owner's own watermarks (pictures in images/watermarks/)
+ *   site-marks/&lt;site-id&gt;.json                  where a site puts its watermark, as the user set it (else defaults/watermarks.json)
+ *   reels/&lt;reel-folder&gt;/reel.json, script.md, clips/&lt;clip-id&gt;.json, final.mp4, final--&lt;format&gt;.mp4,
  *                         publish/&lt;platform&gt;/&lt;account-id&gt;.json   (one per Instagram account / YouTube channel)
  *   accounts/&lt;platform&gt;/&lt;account-id&gt;.json, youtube-client.json   (sign-ins: private, never versioned)
  *   downloads/                                 inbox (the browser saves here)
@@ -56,6 +62,21 @@ public final class Store {
     public static final Map<String, Map<String, Object>> CUSTOM_SITES = new LinkedHashMap<>();
     /** The Idea Board: id -> idea (user-data/ideas/<id>.json). */
     public static final Map<String, Map<String, Object>> IDEAS = new LinkedHashMap<>();
+    /** {folders: [names in menu order, empty ones too], order: [project ids in menu order]}; the folder itself is on each project. */
+    public static final Map<String, Object> LAYOUT = new LinkedHashMap<>();
+    /** site id -> the watermark areas the user set for it: [{label, x, y, w, h}] in % of the picture. */
+    public static final Map<String, List<Object>> SITE_MARKS = new LinkedHashMap<>();
+    /** site id -> {start, end}: seconds the site's videos carry a mark at their start / end (an intro logo, an end card). */
+    public static final Map<String, Map<String, Object>> SITE_TRIMS = new LinkedHashMap<>();
+    /** The owner's own watermarks (Brand): id -> {id, name, kind, image, text, color, created}. */
+    public static final Map<String, Map<String, Object>> WATERMARKS = new LinkedHashMap<>();
+    /** The caption &amp; hashtag library (Extras): id -> {id, kind, name, text}. */
+    public static final Map<String, Map<String, Object>> LIBRARY = new LinkedHashMap<>();
+    /** The owner's audio and pictures in the catalog (Library): id -> entry. */
+    public static final Map<String, Map<String, Object>> AUDIO = new LinkedHashMap<>(), IMAGES = new LinkedHashMap<>();
+    public static Path siteMarksPath(String siteId) { return ud().resolve("site-marks").resolve(siteId + ".json"); }
+    public static Path layoutPath() { return ud().resolve("project-layout.json"); }
+    public static void saveLayout() { writeJson(layoutPath(), LAYOUT); }
 
     private static final DateTimeFormatter VERSION_NAME = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
     public static final Map<String, Object> DEFAULT_SETTINGS =
@@ -299,6 +320,34 @@ public final class Store {
         REELS.clear();
         CUSTOM_SITES.clear();
         IDEAS.clear();
+        LAYOUT.clear();
+        SITE_MARKS.clear();
+        SITE_TRIMS.clear();
+        WATERMARKS.clear();
+        LIBRARY.clear();
+        AUDIO.clear();
+        IMAGES.clear();
+        for (Path f : sortedJson(ud().resolve("audio"))) { Map<String, Object> x = readJson(f); if (x != null && U.truthy(x, "id")) AUDIO.put(U.str(x, "id"), U.clean(x)); }
+        for (Path f : sortedJson(ud().resolve("image-library"))) { Map<String, Object> x = readJson(f); if (x != null && U.truthy(x, "id")) IMAGES.put(U.str(x, "id"), U.clean(x)); }
+        for (Path f : sortedJson(ud().resolve("library"))) {
+            Map<String, Object> x = readJson(f);
+            if (x != null && U.truthy(x, "id")) LIBRARY.put(U.str(x, "id"), U.clean(x));
+        }
+        for (Path f : sortedJson(ud().resolve("watermarks"))) {
+            Map<String, Object> w = readJson(f);
+            if (w != null && U.truthy(w, "id")) WATERMARKS.put(U.str(w, "id"), U.clean(w));
+        }
+        for (Path f : sortedJson(ud().resolve("site-marks"))) {
+            Map<String, Object> m = readJson(f);
+            if (m != null && U.truthy(m, "site")) {
+                if (m.containsKey("areas")) SITE_MARKS.put(U.str(m, "site"), U.list(m.get("areas")));
+                if (m.containsKey("times")) SITE_TRIMS.put(U.str(m, "site"), U.obj("times", U.list(m.get("times"))));
+                else if (m.containsKey("trim_start") || m.containsKey("trim_end"))
+                    SITE_TRIMS.put(U.str(m, "site"), U.obj("start", U.num(m, "trim_start"), "end", U.num(m, "trim_end")));
+            }
+        }
+        Map<String, Object> lay = readJson(layoutPath());
+        if (lay != null) LAYOUT.putAll(U.clean(lay));
         for (Path f : sortedJson(ud().resolve("ideas"))) {
             Map<String, Object> i = readJson(f);
             if (i != null && U.truthy(i, "id")) IDEAS.put(U.str(i, "id"), U.clean(i));

@@ -52,6 +52,8 @@ public final class Main {
         Config.UD = Config.UD.toRealPath();   // the true path (macOS /var is a link to /private/var)
         Store.loadAll();
         synchronized (Store.LOCK) {
+            Media.dropCroppedCopies();   // cropping now happens at Build
+            for (Map<String, Object> reel : Store.REELS.values()) Media.ensureProbed(reel);   // length and size of every clip, saved
             for (Map<String, Object> reel : Store.REELS.values())
                 for (Map<String, Object> clip : U.maps(reel.get("clips")))
                     if (U.str(clip, "status").equals("processing") && U.truthy(clip, "original")) Media.reprocess(reel, clip);   // interrupted last time: redo
@@ -59,6 +61,7 @@ public final class Main {
         synchronized (Store.LOCK) { Accounts.linkMigrated(); }
         Publish.markInterrupted();
         Connections.startHealthChecks();
+        Extras.startScheduler();
         Watcher.start();
         Store.startAutosave();
         AgentScripts.startWatching();
@@ -67,7 +70,7 @@ public final class Main {
         server.createContext("/", Main::handle);
         server.setExecutor(Executors.newFixedThreadPool(16, r -> { Thread t = new Thread(r); t.setDaemon(true); return t; }));
         server.start();
-        String url = "http://127.0.0.1:" + Config.PORT;
+        String url = Config.siteUrl();
         System.out.println("Pixel Studios running at " + url + "   user data: " + Config.UD + "   (Ctrl+C to stop)");
         if (List.of(args).contains("--open")) U.daemon(() -> { U.sleep(0.8); U.run("open", url); });
     }
@@ -79,6 +82,7 @@ public final class Main {
             URI uri = ex.getRequestURI();
             String rawPath = uri.getRawPath() == null ? "/" : uri.getRawPath();
             String path = decode(rawPath);
+            if (!knownHost(ex)) { sendJson(ex, 403, U.obj("error", "Open Pixel Studios at " + Config.siteUrl())); return; }   // DNS-rebinding guard
             if (path.startsWith("/api/")) { api(ex, method, rawPath); return; }
             if (!method.equals("GET") && !method.equals("HEAD")) { sendJson(ex, 404, U.obj("error", "Not found")); return; }
             Map<String, String> query = query(uri.getRawQuery());
@@ -89,10 +93,18 @@ public final class Main {
                 Path target = Config.UD.resolve(path.substring("/user-data/".length()));
                 if (VIDEO_EXT.contains(ext(target))) file(ex, target, List.of(Config.UD.resolve("reels"), Config.UD.resolve("downloads")));
                 else if (Images.served(target)) file(ex, target, List.of(Config.UD.resolve("images")));
+                else if (Library.AUDIO_EXT.contains(ext(target))) file(ex, target, List.of(Config.UD.resolve("audio").resolve("files")));
                 else sendJson(ex, 403, U.obj("error", "Forbidden"));
                 return;
             }
-            file(ex, Config.STATIC.resolve(path.equals("/") ? "index.html" : path.substring(1)), List.of(Config.STATIC));
+            // clean addresses: /intro is the intro page, /index.html and /intro.html move to them, and every other
+            // address without a file extension (/home, /inbox, /<project>/<video>) is a page of the app itself
+            if (path.equals("/index.html")) { redirect(ex, "/"); return; }
+            if (path.equals("/intro.html")) { redirect(ex, "/intro"); return; }
+            String name = path.equals("/") ? "index.html" : path.equals("/intro") || path.equals("/intro/") ? "intro.html" : path.substring(1);
+            Path target = Config.STATIC.resolve(name);
+            if (!Files.isRegularFile(target) && ext(target).isEmpty()) target = Config.STATIC.resolve("index.html");
+            file(ex, target, List.of(Config.STATIC));
         } catch (Exception e) {
             e.printStackTrace();
             try { sendJson(ex, 500, U.obj("error", String.valueOf(e.getMessage()))); } catch (IOException ignored) { /* client gone */ }
@@ -113,7 +125,12 @@ public final class Main {
         boolean isUpload = method.equals("POST") && (
                 (parts.size() == 5 && parts.get(0).equals("reels") && parts.get(2).equals("clips") && last.equals("upload"))   // a clip's video
                 || (parts.size() == 3 && parts.get(0).equals("projects") && last.equals("picture"))                          // a project's picture
-                || (parts.size() == 3 && parts.get(0).equals("ideas") && last.equals("images")));                            // an idea's picture
+                || (parts.size() == 3 && parts.get(0).equals("ideas") && last.equals("images"))                              // an idea's picture
+                || (parts.size() == 3 && parts.get(0).equals("watermarks") && last.equals("image"))
+                || (parts.size() == 4 && parts.get(0).equals("reels") && parts.get(2).equals("thumbnail") && last.equals("upload"))   // a thumbnail
+                || (parts.size() == 3 && parts.get(0).equals("projects") && last.equals("thumbnail"))
+                || (parts.size() == 2 && List.of("audio", "images").contains(parts.get(0)) && last.equals("upload"))                 // Catalog → Audio / Images
+                || (parts.size() == 4 && parts.get(0).equals("reels") && parts.get(2).equals("captions") && last.equals("upload")));   // a captioned version                       // a thumbnail template                        // a watermark picture                            // an idea's picture
         if (isUpload) {   // stream files straight to disk instead of into memory
             Path dir = Config.UD.resolve("downloads");
             Files.createDirectories(dir);
@@ -166,24 +183,38 @@ public final class Main {
 
     private static byte[] oauthPage(boolean ok, String message) {
         String msg = message.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
-        String back = ok ? "<script>setTimeout(() => location.href = '/#/dash-youtube', 1500)</script>" : "";
+        String home = Config.siteUrl() + "dash-youtube";   // back to the studio's own address (the sign-in returns to 127.0.0.1)
+        String back = ok ? "<script>setTimeout(() => location.href = '" + home + "', 1500)</script>" : "";
         return ("<!doctype html><meta charset=utf-8><title>YouTube sign-in</title>"
                 + "<body style='font:15px -apple-system,sans-serif;background:#111316;color:#e8eaed;padding:40px'>"
                 + "<h2 style='color:" + (ok ? "#4fbf7a" : "#e5604f") + "'>" + (ok ? "YouTube connected" : "YouTube sign-in failed") + "</h2>"
-                + "<p>" + msg + "</p><p><a style='color:#6aa8ff' href='/#/dash-youtube'>Back to Pixel Studios</a></p>" + back)
+                + "<p>" + msg + "</p><p><a style='color:#6aa8ff' href='" + home + "'>Back to Pixel Studios</a></p>" + back)
                 .getBytes(StandardCharsets.UTF_8);
     }
 
     /** Refuse requests other websites could make through the browser (DNS rebinding / CSRF). */
-    static boolean localOnly(HttpExchange ex) {
+    private static boolean ourName(String host) {
+        return host != null && (host.equals("127.0.0.1") || host.equals("localhost") || host.equalsIgnoreCase(Config.host()));
+    }
+
+    /** Only answer to this Mac's own names (pixelstudios.localhost, localhost, 127.0.0.1), whatever the page asks for. */
+    static boolean knownHost(HttpExchange ex) {
         String host = String.valueOf(ex.getRequestHeaders().getFirst("Host"));
         int colon = host.lastIndexOf(':');
         if (colon > 0 && !host.endsWith("]")) host = host.substring(0, colon);
-        if (!host.equals("127.0.0.1") && !host.equals("localhost")) return false;
+        return ourName(host);
+    }
+
+    private static void redirect(HttpExchange ex, String to) throws IOException {
+        ex.getResponseHeaders().set("Location", to);
+        ex.sendResponseHeaders(301, -1);
+    }
+
+    static boolean localOnly(HttpExchange ex) {
+        if (!knownHost(ex)) return false;
         String origin = ex.getRequestHeaders().getFirst("Origin");
         if (origin == null) return true;
-        String oh = U.hostOf(origin);
-        return "127.0.0.1".equals(oh) || "localhost".equals(oh);
+        return ourName(U.hostOf(origin));
     }
 
     // ------------------------------------------------------------ responses

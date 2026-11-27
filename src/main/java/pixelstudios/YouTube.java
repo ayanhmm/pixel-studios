@@ -180,13 +180,18 @@ final class YouTube {
     /** Resumable upload: start a session, send the file in pieces, resume after errors. */
     private static Map<String, Object> send(String accountId, Map<String, Object> reel, Map<String, Object> d, Consumer<String> status)
             throws Net.PubError {
-        Path path = Config.UD.resolve(U.str(reel, "final"));
+        Path path = Library.postFile(reel);
         long total = path.toFile().length();
         Map<String, Object> meta = U.obj(
                 "snippet", U.obj("title", d.get("title"), "description", d.get("description"),
                         "tags", Model.ytTags(U.str(d, "tags")), "categoryId", d.get("category")),
                 "status", U.obj("privacyStatus", d.get("privacy"), "selfDeclaredMadeForKids", d.get("made_for_kids"),
                         "containsSyntheticMedia", d.get("synthetic")));
+        if (U.truthy(d, "publish_at")) {   // scheduled on YouTube: private until then, YouTube makes it public at that time
+            Map<String, Object> st = U.map(meta.get("status"));
+            st.put("privacyStatus", "private");
+            st.put("publishAt", U.str(d, "publish_at"));
+        }
         status.accept("starting upload");
         Map<String, String> start = new LinkedHashMap<>();
         start.put("Authorization", "Bearer " + accessToken(accountId));
@@ -249,6 +254,16 @@ final class YouTube {
         String range = r.header("range");
         if (range.isEmpty()) return 0;
         return Long.parseLong(range.substring(range.indexOf('-') + 1).strip()) + 1;
+    }
+
+    /** Send a custom thumbnail for an uploaded video (YouTube allows it for verified channels). */
+    static void setThumbnail(String accountId, String videoId, Path picture) throws Net.PubError {
+        byte[] bytes;
+        try { bytes = java.nio.file.Files.readAllBytes(picture); } catch (IOException e) { throw new Net.PubError("Couldn't read the thumbnail: " + e.getMessage()); }
+        String type = picture.toString().toLowerCase(java.util.Locale.ROOT).endsWith(".png") ? "image/png" : "image/jpeg";
+        Net.Res r = Net.request("POST", Config.get("youtubeThumbnail") + "?videoId=" + Net.enc(videoId),
+                Map.of("Authorization", "Bearer " + accessToken(accountId), "Content-Type", type), Net.bytes(bytes), 120);
+        Net.jsonOrError(r, "YouTube thumbnail");
     }
 
     static Map<String, Object> upload(String accountId, Map<String, Object> reel, Map<String, Object> details, Consumer<String> status)

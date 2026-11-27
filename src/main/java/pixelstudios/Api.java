@@ -171,19 +171,44 @@ public final class Api {
         for (Map<String, Object> x : Config.allSites().values()) {
             Map<String, Object> o = new LinkedHashMap<>(x);
             o.put("match_domains", Config.sortedDomains(x));
+            // where its watermark is: the owner's own areas, else the researched default (with a note on how sure it is)
+            String sid = U.str(x, "id");
+            Map<String, Object> dflt = U.map(Config.watermarkDefaults().get(sid));
+            o.put("watermarks", Store.SITE_MARKS.containsKey(sid) ? Store.SITE_MARKS.get(sid) : U.list(dflt.get("areas")));
+            o.put("watermarks_own", Store.SITE_MARKS.containsKey(sid));
+            o.put("watermarks_default", U.list(dflt.get("areas")));
+            o.put("watermarks_note", U.str(dflt, "note"));
+            double[] tr = Config.siteTrim(sid);
+            o.put("trim_start", tr[0]);
+            o.put("trim_end", tr[1]);
+            o.put("times", Config.siteTimes(sid));   // the parts of its videos with a mark on the whole picture
+            o.put("times_note", U.str(dflt, "times_note"));
+            o.put("trim_own", Store.SITE_TRIMS.containsKey(sid));
             sites.add(o);
         }
         List<Map<String, Object>> projects = new ArrayList<>(Store.PROJECTS.values());
-        projects.sort(Comparator.comparing(p -> U.str(p, "created")));
+        List<Object> order = U.list(Store.LAYOUT.get("order"));   // the owner's order (drag and drop); new ones go last, oldest first
+        projects.sort(Comparator.comparing((Map<String, Object> p) -> { int i = order.indexOf(U.str(p, "id")); return i < 0 ? Integer.MAX_VALUE : i; })
+                .thenComparing(p -> U.str(p, "created")));
         Map<String, Object> st = new LinkedHashMap<>();
         st.put("sites", sites);
         st.put("projects", projects);
+        st.put("folders", folders());
+        List<Object> marks = new ArrayList<>();
+        for (Object w : Brand.all()) marks.add(Brand.out(U.map(w)));
+        st.put("watermarks", marks);
+        st.put("library", Extras.library());
+        List<Object> aud = new ArrayList<>(), imgs = new ArrayList<>();
+        for (Object a : Library.list(Store.AUDIO)) aud.add(Library.audioOut(U.map(a)));
+        for (Object a : Library.list(Store.IMAGES)) imgs.add(Library.imageOut(U.map(a)));
+        st.put("audio", aud);
+        st.put("images", imgs);
         st.put("accounts", Accounts.allOut());
         st.put("youtube_client", U.obj("has_client", U.truthy(Accounts.client(), "client_id"), "client_id", U.str(Accounts.client(), "client_id"),
                 "redirect_uri", Config.redirectUri()));
         st.put("config", U.obj("watch_folders", s.get("watch_folders"), "ffmpeg_threads", s.get("ffmpeg_threads"),
                 "accept_unknown_source", s.getOrDefault("accept_unknown_source", true), "autosave", s.get("autosave"),
-                "unsaved", (long) Store.unsaved(), "saved_at", Store.savedAt(), "agent_scripts", (long) AgentScripts.count(),
+                "custom_sizes", U.list(s.get("custom_sizes")), "unsaved", (long) Store.unsaved(), "saved_at", Store.savedAt(), "agent_scripts", (long) AgentScripts.count(),
                 "inbox", Store.downloadsDir(null).toString(), "user_data", Config.UD.toString(), "app_dir", Config.APP.toString()));
         return st;
     }
@@ -220,6 +245,8 @@ public final class Api {
         Map<String, Object> body = q.body();
         if (q.is("GET", "state")) return Resp.ok(publicState());
         if (q.is("GET", "outline")) return Resp.ok(outline(q.query().get("since")));
+        if (q.method().equals("GET") && q.parts().size() == 2 && q.parts().get(0).equals("reels") && Store.REELS.containsKey(q.parts().get(1)))
+            Media.ensureProbed(Store.REELS.get(q.parts().get(1)));   // whenever it's fetched, missing lengths are read and saved
         if (q.method().equals("GET") && q.parts().size() == 2 && q.parts().get(0).equals("reels")) {   // one video in full
             Map<String, Object> reel = Store.REELS.get(q.parts().get(1));
             return reel == null ? Resp.err(404, "No such video.") : Resp.ok(Model.reelOut(reel));
@@ -231,7 +258,12 @@ public final class Api {
         if (q.is("GET", "ideas")) return Resp.ok(U.obj("ids", Ideas.find(q.query().getOrDefault("q", ""))));   // search all the notes
 
         if (q.method().equals("GET") && q.parts().size() == 2 && q.parts().get(0).equals("docs")) {   // the guides shown in Instructions
-            String name = switch (q.parts().get(1)) { case "human" -> "README.md"; case "agents" -> "AGENTS.md"; default -> null; };
+            String name = switch (q.parts().get(1)) {
+                case "human" -> "README.md";
+                case "agents" -> "AGENTS.md";
+                case "instagram" -> "docs/CONNECT-INSTAGRAM.md";
+                default -> null;
+            };
             if (name == null) return Resp.err(404, "No such guide");
             Path f = Config.APP.resolve(name);
             boolean exists = Files.exists(f);
@@ -251,6 +283,22 @@ public final class Api {
                 s.put("ffmpeg_threads", Math.max(1, Math.min(8, t)));
             }
             if (body.containsKey("accept_unknown_source")) s.put("accept_unknown_source", U.truthy(body.get("accept_unknown_source")));
+            if (body.containsKey("custom_sizes")) {   // the owner's own sizes for crop versions: [{id, name, width, height}]
+                List<Object> sizes = new ArrayList<>();
+                List<String> ids = new ArrayList<>();
+                for (Object o : U.list(body.get("custom_sizes"))) {
+                    Map<String, Object> c = U.map(o);
+                    String name = U.str(c, "name").strip(), id = U.str(c, "id");
+                    if (name.isEmpty() || name.length() > 40) return Resp.err(400, "A custom size needs a name of at most 40 characters.");
+                    String bad = Model.sizeError(c.get("width"), c.get("height"));
+                    if (bad != null) return Resp.err(400, name + ": " + bad + ".");
+                    if (!id.matches("[a-z0-9-]{1,40}") || ids.contains(id)) id = "s-" + U.hex(3);
+                    ids.add(id);
+                    sizes.add(U.obj("id", id, "name", name, "width", (long) U.num(c, "width"), "height", (long) U.num(c, "height")));
+                }
+                if (sizes.size() > 50) return Resp.err(400, "At most 50 custom sizes.");
+                s.put("custom_sizes", sizes);
+            }
             if (body.containsKey("autosave")) {   // seconds; 0 = off
                 long a = body.get("autosave") instanceof Number n ? n.longValue() : Long.parseLong(body.get("autosave").toString());
                 s.put("autosave", Math.max(0, Math.min(3600, a)));
@@ -298,6 +346,9 @@ public final class Api {
         if (r == null) r = projects(q);
         if (r == null) r = reels(q);
         if (r == null) r = Ideas.route(q);
+        if (r == null) r = Brand.route(q);
+        if (r == null) r = Extras.libraryRoute(q);
+        if (r == null) r = Library.route(q);
         if (r == null) r = AgentScripts.route(q);
         return r;
     }
@@ -316,13 +367,57 @@ public final class Api {
             if (!U.truthy(body, "id") && Store.CUSTOM_SITES.containsKey(sid)) return Resp.err(400, "You already have a site called '" + name + "'.");
             String plan = U.truthy(body, "plan") ? U.str(body, "plan") : "free + paid";
             if (!PLANS.contains(plan)) return Resp.err(400, "plan must be one of: " + String.join(", ", PLANS));
+            String kind = Config.KINDS.contains(U.str(body, "kind")) ? U.str(body, "kind") : "generation";
             Map<String, Object> site = U.obj("id", sid, "name", name, "url", url, "note", U.str(body, "note").strip(), "plan", plan,
-                    "domains", U.splitDomains(U.str(body, "domains")));
+                    "domains", U.splitDomains(U.str(body, "domains")), "kind", kind);
             Store.writeJson(Store.customSitePath(sid), site);
             Map<String, Object> mem = new LinkedHashMap<>(site);
             mem.put("custom", true);
             Store.CUSTOM_SITES.put(sid, mem);
             return Resp.ok(mem);
+        }
+        // ---- where a site puts its watermark: {areas: [{label, x, y, w, h}]} in % of the picture, or {reset: true}
+        if (q.method().equals("POST") && q.parts().size() == 3 && q.parts().get(0).equals("sites") && q.parts().get(2).equals("watermarks")) {
+            String sid = q.parts().get(1);
+            if (!Config.allSites().containsKey(sid)) return Resp.err(404, "No such site.");
+            if (U.truthy(body, "reset")) {
+                Store.SITE_MARKS.remove(sid);
+                Store.SITE_TRIMS.remove(sid);
+                try { Files.deleteIfExists(Store.siteMarksPath(sid)); } catch (IOException ignored) { /* already gone */ }
+                Store.touch(Store.siteMarksPath(sid));
+                return Resp.ok(U.obj("areas", U.list(U.map(Config.watermarkDefaults().get(sid)).get("areas")), "own", false));
+            }
+            for (String k : List.of("trim_start", "trim_end"))
+                if (body.get(k) != null && (!(body.get(k) instanceof Number) || U.num(body, k) < 0 || U.num(body, k) > 15))
+                    return Resp.err(400, "Start and end marks are 0 to 15 seconds.");
+            String badTimes = Config.timesError(body.get("times"));
+            if (badTimes != null) return Resp.err(400, "Timed marks: " + badTimes);
+            List<Object> areas = new ArrayList<>();
+            if (!body.containsKey("areas"))   // only the start/end changed: keep the areas as they are
+                areas.addAll(Store.SITE_MARKS.containsKey(sid) ? Store.SITE_MARKS.get(sid) : U.list(U.map(Config.watermarkDefaults().get(sid)).get("areas")));
+            for (Object o : U.list(body.get("areas"))) {
+                Map<String, Object> a = U.map(o);
+                for (String k : List.of("x", "y", "w", "h"))
+                    if (!(a.get(k) instanceof Number) || U.num(a, k) < 0 || U.num(a, k) > 100) return Resp.err(400, "Watermark areas need x, y, w and h from 0 to 100 (%).");
+                if (U.num(a, "x") + U.num(a, "w") > 100.01 || U.num(a, "y") + U.num(a, "h") > 100.01 || U.num(a, "w") < 1 || U.num(a, "h") < 1)
+                    return Resp.err(400, "A watermark area must lie inside the picture.");
+                String label = U.str(a, "label").strip();
+                if (label.length() > 30) return Resp.err(400, "Area names are at most 30 characters.");
+                areas.add(U.obj("label", label.isEmpty() ? "watermark" : label, "x", U.round2(U.num(a, "x")), "y", U.round2(U.num(a, "y")),
+                        "w", U.round2(U.num(a, "w")), "h", U.round2(U.num(a, "h"))));
+            }
+            if (areas.size() > 6) return Resp.err(400, "At most 6 areas per site.");
+            Store.SITE_MARKS.put(sid, areas);
+            List<Object> times;
+            if (body.get("times") != null) times = cleanTimes(U.list(body.get("times")));
+            else if (body.get("trim_start") != null || body.get("trim_end") != null) {   // the older form: the first / last seconds
+                double[] tr = Config.siteTrim(sid);
+                times = Config.timesFromTrim(body.get("trim_start") != null ? U.num(body, "trim_start") : tr[0], body.get("trim_end") != null ? U.num(body, "trim_end") : tr[1]);
+            } else times = Config.siteTimes(sid);
+            Store.SITE_TRIMS.put(sid, U.obj("times", times));
+            Store.writeJson(Store.siteMarksPath(sid), U.obj("site", sid, "areas", areas, "times", times));
+            double[] tr = Config.siteTrim(sid);
+            return Resp.ok(U.obj("areas", areas, "own", true, "times", times, "trim_start", tr[0], "trim_end", tr[1]));
         }
         if (q.method().equals("DELETE") && q.parts().size() == 2 && q.parts().get(0).equals("sites")) {
             String sid = q.parts().get(1);
@@ -337,16 +432,123 @@ public final class Api {
     }
 
     // ------------------------------------------------------------ projects
-    public static final List<String> PROJECT_FIELDS = List.of("name", "topic", "site", "format", "prompt_prefix", "prompt_suffix",
-            "caption_template", "color", "crop", "yt_title_template", "yt_description_template", "yt_tags", "yt_privacy",
+    public static final List<String> PROJECT_FIELDS = List.of("name", "topic", "description", "folder", "site", "source_url", "credit", "clip_length", "format", "prompt_prefix", "prompt_suffix",
+            "caption_template", "color", "crop", "crops", "brand", "yt_thumb_style", "trim", "times", "audio", "caption_site", "thumb_mode", "thumb_pool", "yt_title_template", "yt_description_template", "yt_tags", "yt_privacy",
             "yt_category", "yt_made_for_kids", "yt_synthetic", "accounts");
     static final List<String> PRIVACY = List.of("public", "unlisted", "private");
 
+    static List<Object> cleanTimes(List<Object> in) {
+        List<Object> out = new ArrayList<>();
+        for (Object o : in) { Map<String, Object> t = U.map(o); out.add(Config.time(U.round2(U.num(t, "from")), U.round2(U.num(t, "to")), U.truthy(t, "end"))); }
+        return out;
+    }
+
+    /** Why a crop {top, bottom, left, right} (percent cut from each edge) can't be used, or null. */
+    static String cropError(Map<String, Object> c) {
+        for (String k : List.of("top", "bottom", "left", "right")) {
+            Object x = c.get(k);
+            if (x != null && !(x instanceof Number)) return k + " must be a number";
+            if (U.num(c, k) < 0 || U.num(c, k) > 90) return k + " must be 0 to 90 %";
+        }
+        if (U.num(c, "top") + U.num(c, "bottom") > 90 || U.num(c, "left") + U.num(c, "right") > 90) return "at least 10% of the picture must stay";
+        return null;
+    }
+
+    /** Folder names in menu order: the saved list (empty folders too), then any other folder a project names, A to Z. */
+    static List<Object> folders() {
+        List<Object> out = new ArrayList<>();
+        for (Object o : U.list(Store.LAYOUT.get("folders"))) { String f = String.valueOf(o).trim(); if (!f.isEmpty() && !out.contains(f)) out.add(f); }
+        List<String> more = new ArrayList<>();
+        for (Map<String, Object> p : Store.PROJECTS.values()) { String f = U.str(p, "folder").trim(); if (!f.isEmpty() && !out.contains(f) && !more.contains(f)) more.add(f); }
+        more.sort(String.CASE_INSENSITIVE_ORDER);
+        out.addAll(more);
+        return out;
+    }
+
     private static Resp projects(Req q) {
         Map<String, Object> body = q.body();
+        // ---- the left menu's layout: {folders: [names in order], items: [{id, folder}] in order}. Moves projects between
+        // folders, reorders them, and keeps empty folders. Folders are only names, so renaming one = sending its projects with the new name.
+        if (q.is("POST", "projects", "layout")) {
+            List<Object> names = new ArrayList<>();
+            for (Object o : U.list(body.get("folders"))) {
+                String f = String.valueOf(o).trim();
+                if (f.isEmpty() || f.length() > 60) return Resp.err(400, "Folder names must be 1 to 60 characters.");
+                if (!names.contains(f)) names.add(f);
+            }
+            List<Object> order = new ArrayList<>();
+            for (Object o : U.list(body.get("items"))) {
+                Map<String, Object> it = U.map(o);
+                Map<String, Object> p = Store.PROJECTS.get(U.str(it, "id"));
+                if (p == null) return Resp.err(400, "Unknown project: " + U.str(it, "id"));
+                String f = U.str(it, "folder").trim();
+                if (!f.isEmpty() && !names.contains(f)) names.add(f);
+                if (!f.equals(U.str(p, "folder").trim())) { p.put("folder", f); Store.saveProject(p); }
+                if (!order.contains(U.str(p, "id"))) order.add(U.str(p, "id"));
+            }
+            for (String id : Store.PROJECTS.keySet()) if (!order.contains(id)) order.add(id);
+            Store.LAYOUT.put("folders", names);
+            Store.LAYOUT.put("order", order);
+            Store.saveLayout();
+            return Resp.ok(U.obj("folders", folders(), "order", order));
+        }
         if (q.is("POST", "projects")) {
             if (body.containsKey("site") && !Config.allSites().containsKey(U.str(body, "site"))) return Resp.err(400, "Unknown site '" + U.str(body, "site") + "'.");
-            if (body.containsKey("format") && !Model.SIZES.containsKey(U.str(body, "format"))) return Resp.err(400, "format must be 'vertical' or 'landscape'");
+            if (body.containsKey("site") && !List.of("generation", "clipping").contains(Config.siteKind(Config.allSites().get(U.str(body, "site")))))
+                return Resp.err(400, "A project is made on a video generation or clipping site; caption, audio and image sites are used on the finished video.");
+            if (body.containsKey("format") && !Model.MAIN_FORMATS.contains(U.str(body, "format"))) return Resp.err(400, "format must be 'vertical' or 'landscape'");
+            if (body.containsKey("crop")) {
+                String bad = cropError(U.map(body.get("crop")));
+                if (bad != null) return Resp.err(400, "Crop: " + bad);
+            }
+            String badMark = Brand.error(body.get("brand"));
+            if (badMark != null) return Resp.err(400, "Watermark: " + badMark);
+            String badSound = Library.projectAudioError(body.get("audio"));
+            if (badSound != null) return Resp.err(400, "Sound: " + badSound);
+            String badTimes = Config.timesError(body.get("times"));
+            if (badTimes != null) return Resp.err(400, "Timed marks: " + badTimes);
+            if (body.get("times") != null) body.put("times", cleanTimes(U.list(body.get("times"))));
+            else if (body.get("trim") instanceof Map<?, ?> tr)   // the older form: the first / last seconds
+                body.put("times", Config.timesFromTrim(U.num(U.map(tr), "start"), U.num(U.map(tr), "end")));
+            if (body.get("trim") != null) {
+                Map<String, Object> t = U.map(body.get("trim"));
+                if (U.num(t, "start") < 0 || U.num(t, "start") > 15 || U.num(t, "end") < 0 || U.num(t, "end") > 15) return Resp.err(400, "Trims are 0 to 15 seconds.");
+            }
+            if (U.truthy(body, "caption_site") && !"caption".equals(Config.siteKind(Config.allSites().get(U.str(body, "caption_site")))))
+                return Resp.err(400, "caption_site must be one of Catalog → Captions.");
+            if (body.get("thumb_mode") != null && !List.of("template", "pool", "none").contains(U.str(body, "thumb_mode")))
+                return Resp.err(400, "thumb_mode must be template, pool or none.");
+            for (Object id : U.list(body.get("thumb_pool"))) if (!Store.IMAGES.containsKey(String.valueOf(id))) return Resp.err(400, "There's no picture '" + id + "' in Catalog → Images.");
+            if (body.containsKey("crops")) {   // extra crop versions, each made from every clip alongside the main one
+                List<Object> vs = new ArrayList<>();
+                List<String> ids = new ArrayList<>();
+                for (Object o : U.list(body.get("crops"))) {
+                    Map<String, Object> v = U.map(o);
+                    String shape = U.str(v, "shape");
+                    boolean custom = shape.equals("custom");
+                    if (custom) {
+                        String bad = Model.sizeError(v.get("width"), v.get("height"));
+                        if (bad != null) return Resp.err(400, "Custom size: " + bad + ".");
+                    }
+                    if (!custom && !Model.SIZES.containsKey(shape)) return Resp.err(400, "A crop version's shape must be one of " + String.join(", ", new java.util.TreeSet<>(Model.SIZES.keySet())) + ".");
+                    String preset = U.str(v, "preset");   // which platform it's for ("ig-post-square"…): only a label for the page
+                    if (!preset.matches("[a-z0-9-]{0,40}")) return Resp.err(400, "Bad preset.");
+                    String name = U.str(v, "name").trim();
+                    if (name.isEmpty()) name = custom ? (long) U.num(v, "width") + "×" + (long) U.num(v, "height") : Model.SHAPE_NAMES.get(shape);
+                    if (name.length() > 40) return Resp.err(400, "Crop version names are at most 40 characters.");
+                    String bad = cropError(v);
+                    if (bad != null) return Resp.err(400, name + ": " + bad);
+                    String id = U.str(v, "id");
+                    if (!id.matches("[a-z0-9-]{1,40}") || ids.contains(id)) id = "v-" + U.hex(3);
+                    ids.add(id);
+                    Map<String, Object> out = U.obj("id", id, "name", name, "shape", shape, "preset", preset, "lock", U.truthy(v, "lock"),
+                            "top", U.num(v, "top"), "bottom", U.num(v, "bottom"), "left", U.num(v, "left"), "right", U.num(v, "right"));
+                    if (custom) { out.put("width", (long) U.num(v, "width")); out.put("height", (long) U.num(v, "height")); }
+                    vs.add(out);
+                }
+                if (vs.size() > 4) return Resp.err(400, "At most 4 extra crop versions.");
+                body.put("crops", vs);
+            }
             if (body.get("yt_privacy") != null && !PRIVACY.contains(U.str(body, "yt_privacy"))) return Resp.err(400, "yt_privacy must be public, unlisted or private");
             if (body.containsKey("accounts")) {   // {"instagram": [ids], "youtube": [ids]}: where this project's videos may be published
                 Map<String, Object> links = new LinkedHashMap<>();
@@ -365,15 +567,36 @@ public final class Api {
             if (p == null) {
                 if (!U.truthy(body, "site")) return Resp.err(400, "Pick a site.");
                 if (pid.isEmpty()) pid = U.slug(body.containsKey("name") ? U.str(body, "name") : "project", "item") + "-" + U.hex(2);
-                p = U.obj("id", pid, "created", U.stamp(), "format", "vertical", "crop", U.obj("top", 0L, "bottom", 0L, "left", 0L, "right", 0L));
+                // a new project starts from its site's catalog marks: a crop that cuts its watermark areas away, and its start/end trims
+                String site0 = U.str(body, "site");
+                double[] tr0 = Config.siteTrim(site0);
+                p = U.obj("id", pid, "created", U.stamp(), "format", "vertical", "crop", Config.cropFromAreas(Config.siteAreas(site0)),
+                        "trim", U.obj("start", tr0[0], "end", tr0[1]), "times", Config.siteTimes(site0));
+                Map<String, Object> bc = U.map(body.get("crop"));
+                if (bc.isEmpty() || List.of("top", "bottom", "left", "right").stream().allMatch(k -> U.num(bc, k) == 0)) body.remove("crop");
             }
             String oldFmt = Model.projectFormat(p);
             String oldCrop = Json.write(p.get("crop"));
             for (String k : PROJECT_FIELDS) if (body.containsKey(k)) p.put(k, body.get(k));
+            if (body.get("yt_thumb_style") instanceof Map<?, ?> ts) {   // {color, place: top|middle|bottom, auto}: how the title is written on the template
+                Map<String, Object> tpl = U.map(p.get("yt_thumb"));
+                Map<String, Object> st = U.map(ts);
+                if (st.containsKey("color") && U.str(st, "color").matches("#[0-9a-fA-F]{6}")) tpl.put("color", U.str(st, "color"));
+                if (List.of("top", "middle", "bottom").contains(U.str(st, "place"))) tpl.put("place", U.str(st, "place"));
+                if (st.containsKey("auto")) tpl.put("auto", U.truthy(st, "auto"));
+                p.put("yt_thumb", tpl);
+                p.remove("yt_thumb_style");
+            }
+            if (p.get("folder") instanceof String f && !f.trim().isEmpty() && !U.list(Store.LAYOUT.get("folders")).contains(f.trim())) {
+                List<Object> names = new ArrayList<>(U.list(Store.LAYOUT.get("folders")));   // a new folder typed in Edit project
+                names.add(f.trim());
+                Store.LAYOUT.put("folders", names);
+                Store.saveLayout();
+            }
             Store.PROJECTS.put(pid, p);
             Store.saveProject(p);
             boolean recrop = !Model.projectFormat(p).equals(oldFmt);
-            if (recrop) Media.recropProject(pid);   // the shape changed: every clip must be cropped again
+            if (recrop || !Json.write(p.get("crop")).equals(oldCrop) || body.containsKey("crops") || body.containsKey("brand")) Media.projectChanged(pid);   // built videos are out of date
             Map<String, Object> out = new LinkedHashMap<>(p);
             out.put("recropping", recrop);
             out.put("crop_changed", !Json.write(p.get("crop")).equals(oldCrop));
@@ -391,6 +614,28 @@ public final class Api {
             return Resp.ok(U.obj("ok", true));
         }
         // ---- a project's picture: POST raw image bytes (header X-Filename), DELETE to remove
+        // ---- the template from a picture in Catalog → Images: POST {image}
+        if (q.parts().size() == 3 && q.parts().get(0).equals("projects") && q.parts().get(2).equals("thumbnail-from") && q.method().equals("POST")) {
+            Map<String, Object> p = Store.PROJECTS.get(q.parts().get(1));
+            Map<String, Object> img = Store.IMAGES.get(U.str(body, "image"));
+            if (p == null || img == null) return Resp.err(404, "No such project or picture.");
+            try {
+                Map<String, Object> tpl = U.map(p.get("yt_thumb"));
+                String saved = Images.save(Config.UD.resolve(U.str(img, "file")), U.str(img, "file"), "thumbs", U.str(p, "name") + " template", 1920);
+                Images.delete(U.str(tpl, "image"));
+                tpl.put("image", saved);
+                if (!tpl.containsKey("auto")) tpl.put("auto", true);
+                p.put("yt_thumb", tpl);
+                Store.saveProject(p);
+                return Resp.ok(p);
+            } catch (IOException e) { return Resp.err(500, "Couldn't use that picture: " + e.getMessage()); }
+        }
+        // ---- a project's YouTube thumbnail template (the video's title is written over it): POST raw picture, DELETE
+        if (q.parts().size() == 3 && q.parts().get(0).equals("projects") && q.parts().get(2).equals("thumbnail")) {
+            Map<String, Object> p = Store.PROJECTS.get(q.parts().get(1));
+            if (p == null) return Resp.err(404, "No such project.");
+            try { return Extras.projectThumb(q, p); } catch (IOException e) { return Resp.err(500, "Couldn't save the picture: " + e.getMessage()); }
+        }
         if (q.parts().size() == 3 && q.parts().get(0).equals("projects") && q.parts().get(2).equals("picture")) {
             Map<String, Object> p = Store.PROJECTS.get(q.parts().get(1));
             if (p == null) return Resp.err(404, "Project not found");
@@ -419,7 +664,7 @@ public final class Api {
 
     // ------------------------------------------------------------ videos (reels) and their clips
     static Map<String, Object> newClip(String prompt) {
-        return U.obj("id", U.newId("c"), "prompt", prompt, "status", "new", "original", "", "cropped", "", "error", "");
+        return U.obj("id", U.newId("c"), "prompt", prompt, "status", "new", "original", "", "error", "");
     }
 
     private static Resp reels(Req q) throws IOException {
@@ -440,6 +685,8 @@ public final class Api {
             Map<String, Object> reel = U.obj("id", rid, "folder", U.slug(title, "reel") + "--" + rid.substring(2), "project", project.get("id"),
                     "title", title, "stage", stage, "created", U.stamp(), "clips", clips, "final", "",
                     "script", body.get("script") == null ? "" : U.str(body, "script"), "publish", publish);
+            for (String k : List.of("source_url", "credit")) if (body.containsKey(k)) reel.put(k, U.str(body, k).strip());   // clipping projects
+            Library.assignPicks(project, reel);   // the next music and thumbnail picture from the project's pools
             Store.REELS.put(rid, reel);
             for (Map<String, Object> c : U.maps(clips)) Store.saveClip(reel, c);
             Store.saveReel(reel);
@@ -450,10 +697,25 @@ public final class Api {
         Map<String, Object> reel = Store.REELS.get(parts.get(1));
         if (reel == null) return Resp.err(404, "Reel not found");
         List<String> sub = parts.subList(2, parts.size());
+        Resp thumb = Extras.thumbRoute(q, reel, sub);
+        if (thumb == null) thumb = Library.captionRoute(q, reel, sub);
+        if (thumb != null) return thumb;
         if (sub.isEmpty() && q.method().equals("POST")) {
             if (body.get("stage") != null && !List.of("script", "making").contains(U.str(body, "stage")))
                 return Resp.err(400, "stage must be 'script' or 'making'");
-            for (String k : List.of("title", "stage")) if (body.containsKey(k)) reel.put(k, body.get(k));
+            if (body.get("crop") != null) {   // one crop for every clip of this video ("the same size"), null = the project's
+                String bad = cropError(U.map(body.get("crop")));
+                if (bad != null) return Resp.err(400, "Crop: " + bad);
+            }
+            String badMark = Brand.error(body.get("brand"));
+            if (badMark != null) return Resp.err(400, "Watermark: " + badMark);
+            String badAudio = Library.audioError(body.get("audio"));
+            if (badAudio != null) return Resp.err(400, "Audio: " + badAudio);
+            for (String k : List.of("title", "stage", "source_url", "credit")) if (body.containsKey(k)) reel.put(k, body.get(k));
+            for (String k : List.of("crop", "brand", "audio")) if (body.containsKey(k)) {
+                if (body.get(k) == null) reel.remove(k); else reel.put(k, body.get(k));
+                if (U.truthy(reel, "final")) reel.put("final_stale", true);
+            }
             Store.saveReel(reel);
             if (body.containsKey("script")) {
                 reel.put("script", body.get("script") == null ? "" : U.str(body, "script"));

@@ -46,15 +46,16 @@ public final class Config {
             int eq = line.indexOf('=');
             if (eq < 0) fail("settings.txt line " + n + ": expected 'name = value'");
             String key = line.substring(0, eq).strip(), val = line.substring(eq + 1).strip();
-            if (key.equals("site")) {
+            if (SITE_KEYS.containsKey(key)) {   // a site in the catalog: video generation, clipping, captions, audio or images
                 String[] parts = val.split("\\|", -1);
                 for (int i = 0; i < parts.length; i++) parts[i] = parts[i].strip();
                 if (parts.length < 2 || !parts[1].startsWith("https://"))
-                    fail("settings.txt line " + n + ": site = Name | https://address | note | extra download domains | plan");
+                    fail("settings.txt line " + n + ": " + key + " = Name | https://address | note | extra download domains | plan");
                 Map<String, Object> site = U.obj("id", U.slug(parts[0], "item"), "name", parts[0], "url", parts[1],
                         "note", parts.length > 2 ? parts[2] : "",
                         "domains", U.splitDomains(parts.length > 3 ? parts[3] : ""),
-                        "plan", parts.length > 4 && !parts[4].isEmpty() ? parts[4] : "free + paid", "custom", false);
+                        "plan", parts.length > 4 && !parts[4].isEmpty() ? parts[4] : "free + paid", "custom", false,
+                        "kind", SITE_KEYS.get(key));
                 BUILTIN_SITES.put((String) site.get("id"), site);
             } else {
                 VALUES.put(key, val);
@@ -85,9 +86,101 @@ public final class Config {
     }
 
     /** Where Google sends the browser back after YouTube sign-in (a "Desktop app" loopback address). */
-    public static String redirectUri() { return "http://127.0.0.1:" + PORT; }
+    public static String redirectUri() { return "http://127.0.0.1:" + PORT; }   // Google sign-in comes back to the loopback address
+
+    /** The name the studio is opened at (settings.txt "host"): any name ending in .localhost is this Mac, no setup needed. */
+    public static String host() { String h = VALUES.getOrDefault("host", "pixelstudios.localhost").strip(); return h.isEmpty() ? "pixelstudios.localhost" : h; }
+    public static String siteUrl() { return "http://" + host() + ":" + PORT + "/"; }
+
+    /** "generation" (AI video sites) or "clipping" (sites that cut long videos into shorts). */
+    /** settings.txt line names, and the catalog section each one fills. */
+    public static final Map<String, String> SITE_KEYS = java.util.Map.of("site", "generation", "clipsite", "clipping", "capsite", "caption", "audiosite", "audio", "imagesite", "image");
+    public static final java.util.List<String> KINDS = java.util.List.of("generation", "clipping", "caption", "audio", "image");
+    public static String siteKind(Map<String, Object> site) { String k = U.str(site, "kind"); return KINDS.contains(k) ? k : "generation"; }
 
     // ------------------------------------------------------------ sites (built-in + the user's own)
+
+    private static Map<String, Object> markDefaults;
+    /** Where each built-in site puts its watermark, from defaults/watermarks.json ({site id: {areas, note, sources}}). */
+    public static synchronized Map<String, Object> watermarkDefaults() {
+        if (markDefaults == null) {
+            Map<String, Object> m = null;
+            try { m = Json.parse(java.nio.file.Files.readString(DEFAULTS.resolve("watermarks.json"))) instanceof Map<?, ?> x ? U.map(x) : null; }
+            catch (java.io.IOException | RuntimeException ignored) { /* none */ }
+            markDefaults = m == null ? new LinkedHashMap<>() : m;
+        }
+        return markDefaults;
+    }
+
+    /** Where this site puts its watermark: the owner's areas, else the researched default. */
+    public static List<Object> siteAreas(String siteId) {
+        return Store.SITE_MARKS.containsKey(siteId) ? Store.SITE_MARKS.get(siteId) : U.list(U.map(watermarkDefaults().get(siteId)).get("areas"));
+    }
+
+    /** The smallest crop that cuts every area away: each area goes by its nearest edge (at most 40% per edge). */
+    public static Map<String, Object> cropFromAreas(List<Object> areas) {
+        double[] cut = new double[4];   // top, bottom, left, right
+        for (Object o : areas) {
+            Map<String, Object> a = U.map(o);
+            double x = U.num(a, "x"), y = U.num(a, "y"), w = U.num(a, "w"), h = U.num(a, "h");
+            double[] need = {y + h, 100 - y, x + w, 100 - x};
+            int best = 0;
+            for (int i = 1; i < 4; i++) if (need[i] < need[best]) best = i;
+            cut[best] = Math.max(cut[best], Math.min(40, Math.ceil(need[best] * 2) / 2));
+        }
+        return U.obj("top", cut[0], "bottom", cut[1], "left", cut[2], "right", cut[3], "lock", false);
+    }
+
+    /** One timed mark: {from, to, end} in seconds; end = counted back from the end (from 2 to 0 = the last 2 s). */
+    static Map<String, Object> time(double from, double to, boolean end) { return U.obj("from", from, "to", to, "end", end); }
+
+    /** From an older {start, end} trim: the first and last seconds. */
+    static List<Object> timesFromTrim(double start, double end) {
+        List<Object> out = new java.util.ArrayList<>();
+        if (start > 0) out.add(time(0, start, false));
+        if (end > 0) out.add(time(end, 0, true));
+        return out;
+    }
+
+    /** The parts of this site's videos with a mark on the whole picture: the owner's, else the researched default. */
+    public static List<Object> siteTimes(String siteId) {
+        Map<String, Object> own = Store.SITE_TRIMS.get(siteId);
+        if (own != null) return own.containsKey("times") ? U.list(own.get("times")) : timesFromTrim(U.num(own, "start"), U.num(own, "end"));
+        Map<String, Object> d = U.map(watermarkDefaults().get(siteId));
+        return d.containsKey("times") ? U.list(d.get("times")) : timesFromTrim(U.num(d, "trim_start"), U.num(d, "trim_end"));
+    }
+
+    /** A project's timed marks (cut from each new clip): its own, else from its older trim, else its site's. */
+    public static List<Object> projectTimes(Map<String, Object> p) {
+        if (p.get("times") instanceof List<?> l) return U.list(l);
+        if (p.get("trim") instanceof Map<?, ?> t) return timesFromTrim(U.num(U.map(t), "start"), U.num(U.map(t), "end"));
+        return siteTimes(U.str(p, "site"));
+    }
+
+    /** Why a list of timed marks can't be used, or null. */
+    public static String timesError(Object o) {
+        if (o == null) return null;
+        List<Map<String, Object>> ts = U.maps(o);
+        if (!(o instanceof List) || ts.size() > 8) return "timed marks must be a list of at most 8";
+        for (Map<String, Object> t : ts) {
+            double a = U.num(t, "from"), b = U.num(t, "to");
+            if (a < 0 || b < 0 || a > 600 || b > 600) return "times are 0 to 600 seconds";
+            if (U.truthy(t, "end") ? a < b + 0.1 : b < a + 0.1) return U.truthy(t, "end")
+                    ? "counted from the end, “from” is the larger number (from 2 to 0 = the last 2 s)" : "each mark needs an end at least 0.1 s after its start";
+        }
+        return null;
+    }
+
+    /** Seconds to cut from the start and end of this site's videos: the owner's, else the researched default. */
+    public static double[] siteTrim(String siteId) {
+        double st = 0, en = 0;
+        for (Object o : siteTimes(siteId)) {
+            Map<String, Object> t = U.map(o);
+            if (!U.truthy(t, "end") && U.num(t, "from") <= 0.05) st = Math.max(st, U.num(t, "to"));
+            if (U.truthy(t, "end") && U.num(t, "to") <= 0.05) en = Math.max(en, U.num(t, "from"));
+        }
+        return new double[]{st, en};
+    }
 
     public static Map<String, Map<String, Object>> allSites() {
         Map<String, Map<String, Object>> all = new LinkedHashMap<>(BUILTIN_SITES);

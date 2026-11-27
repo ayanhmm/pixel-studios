@@ -37,19 +37,19 @@ final class Clips {
             return Api.Resp.ok(Model.reelOut(reel));
         }
         if (sub.equals(List.of("build")) && m.equals("POST")) {
-            String fmt = Model.projectFormat(Model.project(reel));
+            Map<String, Object> project = Model.project(reel);
+            String fmt = Model.projectFormat(project);
             List<Map<String, Object>> ready = new ArrayList<>();
-            for (Map<String, Object> c : clips) if (U.str(c, "status").equals("ready")) ready.add(c);
-            if (ready.isEmpty()) return Api.Resp.err(400, "No ready clips to build.");
-            for (Map<String, Object> c : ready) {
-                String cf = U.truthy(c, "cropped_format") ? U.str(c, "cropped_format") : "vertical";
-                if (!cf.equals(fmt)) return Api.Resp.err(400, "Some clips are still being cropped to the project's new shape. Wait a moment.");
-            }
+            for (Map<String, Object> c : clips)   // clips left out in the editor (edit.skip) aren't joined
+                if (U.str(c, "status").equals("ready") && U.truthy(c, "original") && !U.truthy(U.map(c.get("edit")), "skip")) ready.add(c);
+            if (ready.isEmpty()) return Api.Resp.err(400, "No ready clips to build (or every clip is left out).");
             Path out = Store.reelDir(reel).resolve("final.mp4");
-            List<Path> files = new ArrayList<>();
-            for (Map<String, Object> c : ready) files.add(Config.UD.resolve(U.str(c, "cropped")));
+            List<Media.Part> parts = new ArrayList<>();
+            for (Map<String, Object> c : ready)   // the clip's own crop and watermark win over the video's, which win over the project's
+                parts.add(new Media.Part(Config.UD.resolve(U.str(c, "original")), Brand.crop(project, reel, c), U.num(c, "duration"), Brand.effective(project, reel, c),
+                        U.map(c.get("edit"))));
             try {
-                Media.concat(files, out);
+                Media.build(parts, Model.SIZES.get(fmt), out, Library.audioFor(project, reel));
             } catch (RuntimeException e) {
                 return Api.Resp.err(500, String.valueOf(e.getMessage()));
             }
@@ -58,8 +58,65 @@ final class Clips {
             reel.put("final_built", U.stamp());
             reel.put("final_stale", false);
             reel.put("final_format", fmt);
+            // the same video in each of the project's other formats, cropped from the originals with that format's crop
+            Map<String, Object> fv = new java.util.LinkedHashMap<>();
+            for (Map<String, Object> v : Model.versions(project)) {
+                String vid = U.str(v, "id");
+                List<Media.Part> vp = new ArrayList<>();
+                for (Media.Part pt : parts) vp.add(new Media.Part(pt.src(), v, pt.duration(), pt.brand(), pt.edit()));
+                Path vo = Store.reelDir(reel).resolve("final--" + vid + ".mp4");
+                try {
+                    Media.build(vp, Model.sizeOf(v), vo, Library.audioFor(project, reel));
+                } catch (RuntimeException e) {
+                    return Api.Resp.err(500, U.str(v, "name") + ": " + e.getMessage());
+                }
+                fv.put(vid, U.obj("file", Store.udRel(vo), "built", U.stamp(), "duration", Media.duration(vo)));
+            }
+            for (String old : U.map(reel.get("final_versions")).keySet())   // formats removed from the project: their files go
+                if (!fv.containsKey(old)) Files.deleteIfExists(Store.reelDir(reel).resolve("final--" + old + ".mp4"));
+            reel.put("final_versions", fv);
+            Map<String, Object> cap = U.map(reel.get("captioned"));   // a captioned version made from the old build is out of date
+            if (U.truthy(cap, "file")) { cap.put("stale", true); reel.put("captioned", cap); }
             Store.saveReel(reel);
             return Api.Resp.ok(Model.reelOut(reel));
+        }
+        // ---- a copy to keep or share without posting: the finished video, one of its formats, or one clip cropped,
+        // saved in user-data/exports/ under a readable name and shown in Finder
+        if (sub.equals(List.of("export")) && m.equals("POST")) {
+            String what = U.truthy(body, "what") ? U.str(body, "what") : "final";
+            Path dir = Config.UD.resolve("exports");
+            Files.createDirectories(dir);
+            String title = Media.readableName(reel, U.obj(), "x.mp4").replaceFirst(" - clip \\d+\\.mp4$", "");
+            Path src = null, dst;
+            Map<String, Object> project = Model.project(reel);
+            if (what.startsWith("clip:")) {
+                Map<String, Object> c = Model.findClip(reel, what.substring(5));
+                if (c == null || !U.truthy(c, "original")) return Api.Resp.err(400, "That clip has no video yet.");
+                int n = clips.indexOf(c) + 1;
+                dst = freeName(dir, title + " - clip " + n);
+                try {
+                    Media.build(List.of(new Media.Part(Config.UD.resolve(U.str(c, "original")), Brand.crop(project, reel, c), U.num(c, "duration"),
+                            Brand.effective(project, reel, c), U.map(c.get("edit")))), Model.SIZES.get(Model.projectFormat(project)), dst);
+                } catch (RuntimeException e) {
+                    return Api.Resp.err(500, String.valueOf(e.getMessage()));
+                }
+            } else {
+                if (!U.truthy(reel, "final")) return Api.Resp.err(400, "Build the video first.");
+                if (U.truthy(reel, "final_stale")) return Api.Resp.err(400, "The clips changed since the last build. Rebuild first, so the copy is current.");
+                String name;
+                if (what.equals("final")) { src = Config.UD.resolve(U.str(reel, "final")); name = title; }
+                else {
+                    Map<String, Object> b = U.map(U.map(reel.get("final_versions")).get(what));
+                    Map<String, Object> v = Model.versions(project).stream().filter(x -> U.str(x, "id").equals(what)).findFirst().orElse(null);
+                    if (!U.truthy(b, "file") || v == null) return Api.Resp.err(400, "That format isn't built yet. Rebuild first.");
+                    src = Config.UD.resolve(U.str(b, "file"));
+                    name = title + " - " + U.str(v, "name").replaceAll("[/\\\\:*?\"<>|\\p{Cntrl}]+", " ").strip();
+                }
+                dst = freeName(dir, name);
+                Files.copy(src, dst);
+            }
+            if (!U.truthy(body, "quiet")) U.run("open", "-R", dst.toString());
+            return Api.Resp.ok(U.obj("file", Store.udRel(dst), "name", dst.getFileName().toString()));
         }
         if (sub.equals(List.of("reveal")) && m.equals("POST")) {
             String which = body.containsKey("what") ? U.str(body, "what") : "final";
@@ -88,6 +145,7 @@ final class Clips {
         if (Accounts.get(platform, account) == null) return Api.Resp.err(404, "No such " + Connections.name(platform) + " account.");
         if (action.equals("stats")) return null;   // goes over the network: handled outside the lock
         if (action.equals("upload")) return Publish.start(reel, platform, account);   // (makes the record only if it goes ahead)
+        if (action.equals("schedule")) return Extras.schedule(reel, platform, account, body);
         if (!action.isEmpty() && !action.equals("forget")) return null;
         Map<String, Object> rec = Publish.rec(reel, platform, account);
         List<String> fields = Model.PUBLISH_FIELDS.get(platform);
@@ -119,14 +177,36 @@ final class Clips {
         switch (action) {
             case "" -> {
                 if (m.equals("POST")) {
-                    for (String k : List.of("prompt", "crop")) if (body.containsKey(k)) clip.put(k, body.get(k));
+                    if (body.containsKey("crop") && body.get("crop") != null) {
+                        String bad = Api.cropError(U.map(body.get("crop")));
+                        if (bad != null) return Api.Resp.err(400, "Crop: " + bad);
+                    }
+                    String badMark = Brand.error(body.get("brand"));
+                    if (badMark != null) return Api.Resp.err(400, "Watermark: " + badMark);
+                    String badEdit = Media.editError(body.get("edit"));
+                    if (badEdit != null) return Api.Resp.err(400, "Edit: " + badEdit);
+                    for (String k : List.of("prompt", "crop", "description", "brand", "edit")) if (body.containsKey(k)) clip.put(k, body.get(k));
+                    if (body.containsKey("edit") && U.num(clip, "duration") > 0) {   // the end is never past the clip's length; no edit = the whole clip
+                        double d = U.num(clip, "duration");
+                        Map<String, Object> e = body.get("edit") == null ? U.obj("start", 0.0, "end", U.round2(d)) : U.map(clip.get("edit"));
+                        if (U.num(e, "end") <= 0 || U.num(e, "end") > d) e.put("end", U.round2(d));
+                        clip.put("edit", e);
+                        body.put("edit", e);
+                    }
+                    if (body.containsKey("crop") || body.containsKey("brand") || body.containsKey("edit")) {   // null = use the video's (or project's) again
+                        if (body.containsKey("crop") && body.get("crop") == null) clip.remove("crop");
+                        if (body.containsKey("brand") && body.get("brand") == null) clip.remove("brand");
+                        if (body.containsKey("edit") && body.get("edit") == null) clip.remove("edit");
+                        if (U.truthy(reel, "final")) reel.put("final_stale", true);
+                        Store.saveReel(reel);
+                    }
                     Store.saveClip(reel, clip);
                     return Api.Resp.ok(Model.clipOut(reel, clip));
                 }
                 if (m.equals("DELETE")) {
                     U.list(reel.get("clips")).remove(clip);
                     Files.deleteIfExists(Store.clipPath(reel, U.str(clip, "id")));
-                    for (String k : List.of("original", "cropped"))
+                    for (String k : List.of("original"))
                         if (U.truthy(clip, k)) Files.deleteIfExists(Config.UD.resolve(U.str(clip, k)));
                     reel.put("final_stale", U.truthy(reel, "final"));
                     Store.saveReel(reel);
@@ -142,7 +222,7 @@ final class Clips {
             }
             case "cancel" -> {
                 clip.remove("waiting_since");
-                clip.put("status", U.truthy(clip, "cropped") ? "ready" : "new");
+                clip.put("status", U.truthy(clip, "original") ? "ready" : "new");
                 Store.saveClip(reel, clip);
                 return Api.Resp.ok(Model.clipOut(reel, clip));
             }
@@ -179,5 +259,13 @@ final class Clips {
         clip.put("source_url", "");
         clip.put("source_page", "");
         clip.put("source_manual", true);
+    }
+
+    /** "<name>.mp4" in dir, or "<name> (2).mp4" … if that's taken: an export never replaces an earlier one. */
+    static Path freeName(Path dir, String name) {
+        if (name.isBlank()) name = "Video";
+        Path f = dir.resolve(name + ".mp4");
+        for (int n = 2; Files.exists(f); n++) f = dir.resolve(name + " (" + n + ").mp4");
+        return f;
     }
 }

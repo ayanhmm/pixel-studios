@@ -109,9 +109,13 @@ final class Watcher {
         for (Map<String, Object> r : Store.REELS.values())
             for (Map<String, Object> c : U.maps(r.get("clips")))
                 if (U.str(c, "status").equals("waiting")) waiting.add(new Waiting(r, c));
-        if (waiting.isEmpty()) { sizes.clear(); return; }
+        List<Map<String, Object>> capWait = new ArrayList<>();   // videos waiting for their captioned version from a caption site
+        for (Map<String, Object> r : Store.REELS.values())
+            if (U.str(U.map(r.get("captioned")), "status").equals("waiting")) capWait.add(r);
+        if (waiting.isEmpty() && capWait.isEmpty()) { sizes.clear(); return; }
         waiting.sort(Comparator.comparingDouble(w -> U.num(w.clip(), "waiting_since")));
-        double oldest = U.num(waiting.get(0).clip(), "waiting_since");
+        double oldest = waiting.isEmpty() ? Double.MAX_VALUE : U.num(waiting.get(0).clip(), "waiting_since");
+        for (Map<String, Object> r : capWait) oldest = Math.min(oldest, U.num(U.map(r.get("captioned")), "since"));
         List<Path> ready = new ArrayList<>();
         Map<Path, Long> mtimes = new HashMap<>();
         for (Path folder : watchedFolders()) {
@@ -131,8 +135,23 @@ final class Watcher {
         }
         ready.sort(Comparator.comparingLong(mtimes::get));
         for (Path f : ready) {
-            if (waiting.isEmpty()) break;
             List<String> urls = whereFrom(f);
+            Map<String, Object> capReel = null;   // from the caption site a video is waiting on?
+            Set<String> fromDomains = urlDomains(urls);
+            for (Map<String, Object> r : capWait) {
+                Map<String, Object> site = Config.allSites().get(U.str(U.map(r.get("captioned")), "site"));
+                if (site == null) continue;
+                Set<String> both = new HashSet<>(Config.siteDomains(site));
+                both.retainAll(fromDomains);
+                if (!both.isEmpty()) { capReel = r; break; }
+            }
+            if (capReel != null) {
+                capWait.remove(capReel);
+                sizes.remove(f);
+                Library.attachCaptioned(capReel, f, U.str(U.map(capReel.get("captioned")), "site"), Main.ext(f));
+                continue;
+            }
+            if (waiting.isEmpty()) { skipped.add(f + "@" + mtimes.get(f)); continue; }
             Hit hit = match(urls, waiting);
             if (hit == null) {   // from a site no waiting clip uses: leave the file alone
                 skipped.add(f + "@" + mtimes.get(f));

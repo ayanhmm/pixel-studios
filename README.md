@@ -13,7 +13,9 @@ It's light: one small Java program (it keeps itself under 256 MB of memory and u
 
 ## Start it
 
-Double-click **`start.command`** in Finder. The studio opens in your browser at <http://127.0.0.1:8765>.
+Double-click **`start.command`** in Finder. The studio opens in your browser at **<http://pixelstudios.localhost:8765/>**. Any address ending in `.localhost` is your own Mac, so this needs no setup; `http://127.0.0.1:8765/` still works too. Pages have plain addresses you can bookmark: `/home`, `/inbox`, `/ideas`, `/all`, `/intro`, or a project and video (`/cinematic-nature/r-…`). The address and port are set in `settings.txt` (`host`, `port`).
+
+Because the address changed (from `127.0.0.1`), the browser treats it as a new site: your theme and which boxes were open are asked for afresh once.
 (The first time, macOS may block it: right-click → Open → Open.)
 
 Or from Terminal:
@@ -36,33 +38,54 @@ Open the studio in **the browser where you're signed in to the video sites**, so
 
 | Section | What's there |
 |---|---|
-| **Home** | The front page (it opens first, and the logo at the top leads back to it): what the studio does, a few counts, and how to get started. |
+| **Home** | The front page (it opens first, and the logo at the top leads back to it): what the studio does, a few counts, and how to get started. **Take the tour** (or the **←** at the top left of any page) opens the intro page, `/intro`: the features with short clips, and **Start creating**. |
 | **Script inbox** | Video scripts written by an AI agent, waiting for you to read, change and turn into videos. |
 | **Idea Board** | Notes for later: a title, text, links and pictures. Pin, colour-tag, search, and turn an idea into a video. |
 | **All generations** | Every video from every project: where it is (script, in progress, built) and whether it's on Instagram and YouTube. Click a platform to jump to its dashboard. |
-| **Projects** | Your projects. Each has one video site, one shape and one look. Make new videos here. |
-| **Catalog → Video sites** | The 17 built-in sites plus your own. Add a site, mark it free or paid, or start a project from one. |
+| **Projects** | Your projects. Each has one site, one shape and one look. Make new videos here. Projects without a folder sit at the top; the rest are grouped in **folders** (📁), which open and close like the groups. **Drag** a project to reorder it or to move it into a folder (drop it on the folder's name) or out of one (drop it among the top projects, or on *Drop here to take it out of its folder* at the bottom); drag a folder's name to reorder folders. Under the list, **＋** makes a new project and the **folder icon** a new folder; point at a folder's name for ✎ rename and × remove (its projects move to the top; nothing is deleted). You can also pick a folder in **Edit project → Folder**. Icon-only buttons show their name when you point at them. |
+| **Catalog → Video Generation** | The 17 built-in AI sites that make video from your words, plus your own. Add a site, mark it free or paid, or start a project from one. |
+| **Catalog → Video Clippings** | 6 sites that cut a long video into shorts (OpusClip, Vizard, Kapwing, CapCut, Klap, Submagic), plus your own. Start a clipping project from one. |
+| **Catalog → Captions / Audio / Images** | Sites that caption a finished video; your music and voiceovers plus music and voice sites; your pictures plus image sites. Audio is added to a video in **Final video → Sound**, captions in **Final video → Captions**, and pictures become YouTube thumbnails. Each has **+ Add your own site**. |
 | **Dashboards → Instagram / YouTube** | Everything to do with that platform: an account menu at the top (as many accounts and channels as you like), connecting each one, what's ready to post, captions and titles, uploading, and stats. |
-| **Instructions → How to use / For AI agents** | This guide, and the guide for AI agents (`AGENTS.md`), inside the studio, with contents and search. The agents page has a ready message to hand the job to an AI agent such as Claude Code, and a button to copy the whole guide. |
+| **⚙ ▾ → How to use** (top right) | The guides, on a page of their own (no left menu): How to use (this guide), Connect Instagram, Clipping projects, Idea Board, Script inbox and For AI agents (`AGENTS.md`), switched with the row at the top, each with contents and search. The agents guide has a ready message to hand the job to an AI agent such as Claude Code, and a button to copy the whole guide. The **←** in the top bar takes you back to the page you were on. |
 
-Click a group's header (**Projects**, **Catalog**, **Dashboards**, **Instructions**) to fold it away or open it again. The studio remembers which ones you closed. A closed header still shows its count, and a small blue dot when the page you're on is inside it.
+The **←** at the top left, before the app's name, goes back to the page you were on (like the browser's Back button). On the first page you open, it goes to the intro page.
+
+Click a group's header (**Projects**, **Catalog**, **Dashboards**) to fold it away or open it again. The studio remembers which ones you closed. A closed header still shows its count, and a small blue dot when the page you're on is inside it.
 
 **☰** (top left, or `⌘\`) hides the whole left column to give the page more room, and brings it back. On a wide window the studio remembers your choice; on a narrow one the column floats over the page and closes by itself once you pick a page.
 
-**Cards fold like dropdowns.** On most pages each box (a site in the catalog, **New video**, **Videos in this project**, a video's **Clips** and **Final video**, the Idea Board's **New idea** box and each idea, and so on) has a ▸ in its heading: click the heading to fold the box away or open it again. The studio remembers this per kind of page. Catalog sites start folded, so the list stays short; open one to read about it.
+**Everything folds like a dropdown, and starts closed.** On most pages each box (a site in the catalog, **New video**, **Videos in this project**, a video's **Details**, **Clips**, each single clip and **Final video**, the Idea Board's **New idea** box and each idea, each script and clip idea in the Script inbox, and the groups in the left column) has an arrow in the accent colour: › closed, ⌄ open. Click the heading to open or fold it. The studio remembers what you opened, per kind of page.
 
-**⚙ Settings ▾** (top right) is a small menu:
+**Videos load only when you ask.** Every video shows a **▶ Load video** button first, so opening a page never downloads a pile of videos. The last 6 you loaded stay loaded while you move around.
+
+**Messages fade by themselves.** Error and warning boxes under the top bar disappear after about 8 seconds (they wait while your pointer is on them; ✕ closes one at once) and don't come back until something changes. Lasting problems stay visible where they matter: the left column says "⚠ reconnect needed" and the account's card shows it. Only "Pixel Studios isn't responding" stays until the studio answers again.
+
+**⚙ ▾** (Settings, top right) is a small menu. **Appearance** and **Autosave** fold open when you click them, and show your current choice while closed:
 - **Storage…**: your data folder, the downloads inbox, extra folders to watch.
 - **Appearance**: **◐ Auto** follows your Mac's light or dark appearance (the default), **☀ Light** and **☾ Dark** fix it. Your choice is remembered in the browser.
 - **Autosave**: **Off**, or after **30 seconds**, **1 minute** (the default) or **5 minutes**.
 - **How to use**: opens this guide.
+
+### Opening and closing everything
+
+**⊟** in the top bar closes every section on the page you're on (cards, clips, guide parts); when everything is closed it shows **⊞**, which opens them all. The left menu isn't touched.
+
+### Undo and redo
+
+**↶** and **↷** next to **Save** (or **⌘Z** and **⇧⌘Z**) take back and redo your changes anywhere in the studio: renaming a video, its script, link or credit line, a clip's idea or description, moving a clip, adding a clip, starting a video or sending it back to script, making a video (while nothing has been downloaded for it), making or editing a project, its crop & formats, which accounts it posts to, moving projects and folders in the left menu, making, renaming or removing a folder, adding or editing your own site, editing, pinning or captioning an idea, and your custom sizes. Inside a text box ⌘Z first undoes the typing there, as usual.
+
+- **Every undo and redo says what it did** in a small box at the bottom left, for example "↶ Undid: Renamed “Snow leopards” to “Snow leopards at dawn”". Point at ↶ or ↷ to see what it would do.
+- **It never changes something out of sight.** If the change is on another page, the first press takes you there and says what it would do; press again to do it.
+- **Deleting can't be undone** (videos, clips, projects, ideas, pictures, sites): it removes files, so the studio asks first instead. Uploads, posts, builds and exports can't be undone either.
+- The history is kept while the page is open (the last 100 steps) and starts empty when you reload.
 
 ### Saving
 
 Small edits don't go to disk straight away: typing a video's title or script, a clip idea, a caption or YouTube title in a dashboard, pinning an idea, a picture caption, moving or adding a clip, ticking which accounts a project publishes to. The studio uses them at once, but saves them together, so the files and their kept versions aren't rewritten on every keystroke.
 
 - **Save** (top right, or `⌘S`) shows how many changes are waiting, for example **Save (3)**, and turns into **Saved** once they're on disk.
-- **Autosave** saves by itself once the oldest waiting change is that old. Turn it off in **⚙ Settings ▾** if you'd rather only save by hand.
+- **Autosave** saves by itself once the oldest waiting change is that old. Turn it off in **⚙ ▾ → Autosave** if you'd rather only save by hand.
 - **Real actions save everything first**: *Create & start making clips*, *Save script for later*, *Save idea*, saving a project or site, building, uploading, importing a clip, deleting anything.
 - Stopping the studio normally (Ctrl+C, or closing its Terminal window) saves what's waiting. Only a crash or a forced quit loses unsaved edits.
 - Downloads being picked up, uploads, sign-ins and stats are always saved straight away.
@@ -94,8 +117,8 @@ user-data/
       reel.json                    title, project, stage, clip order, build details
       script.md                    its script (voiceover, on-screen text, notes), plain text
       clips/<clip>.json            one file per clip: its idea, status and which videos belong to it
-      cropped/<clip>.mp4           the clip fitted to the project's shape
-      final.mp4                    the joined video
+      final.mp4                    the finished video: every clip cropped, fitted and joined (clips themselves are kept only as downloaded)
+      final--<format>.mp4          the same video in each of the project's other formats
       publish/instagram/<account>.json   per Instagram account: its caption, upload state, link and stats there
       publish/youtube/<channel>.json     per YouTube channel: its title, description, tags, visibility, upload state, link and stats
   downloads/                       inbox: set your browser to download here (see below)
@@ -123,7 +146,9 @@ site = Kling | https://app.klingai.com/global/ | About 66 free credits a day …
 
 The 17 built-in sites: Kling, Seedance (Dreamina), PixVerse, Hailuo (MiniMax), Google Flow (Veo), Google Vids, Wan (Alibaba), Vidu, Krea, Leonardo, Pika, Luma Dream Machine, Runway, Higgsfield, Grok Imagine, Meta AI, Hedra.
 
-**Adding your own site, free or paid:** **Catalog → Video sites → + Add your own site**. Give it a name and the address of the page where you make videos, and choose its **plan** (free, free + paid, or paid). A paid site works exactly like a free one; you just pay on the site itself. It's saved in `user-data/sites/`. The "extra download domains" box is only needed when a site serves its videos from a different domain than its address (see below). The free-plan notes come from late-2026 review sites; free plans change often, so check each site.
+**Watermark areas:** each site in the catalog has a folding **Watermark areas** section showing where it puts its watermark on downloads, drawn on a picture: drag an area to move it and its corner to resize it, **+ Add an area**, × removes one, **Show 16:9** looks at it on a landscape picture, then **Save** (**Use the default** forgets yours). **When in the video** lists the parts of a site's videos with a mark on the whole picture: an intro logo, an end card, or a logo that flashes in the middle. Add one per time it shows (**+ Add a time**), each **from … to … s**, counted **from the start** or **before the end** (2 to 0 before the end = the last 2 s). New clips from that site are trimmed or cut there by default. Researched in November 2026: only CapCut has one (its Ending clip, about 2 s); for the others the mark is constant (cropped, not cut) or unknown, and each site's **?** says which.
+
+**Adding your own site, free or paid:** **Catalog → Video Generation** (or **Video Clippings**) **→ + Add your own site**, and choose its **kind**: generation or clipping. Once saved it shows under **Your sites** on the page for its kind (a clipping site in Video Clippings), and the studio takes you there. Give it a name and the address of the page where you make videos, and choose its **plan** (free, free + paid, or paid). A paid site works exactly like a free one; you just pay on the site itself. It's saved in `user-data/sites/`. The "extra download domains" box is only needed when a site serves its videos from a different domain than its address (see below). The free-plan notes come from late-2026 review sites; free plans change often, so check each site.
 
 ---
 
@@ -132,15 +157,38 @@ The 17 built-in sites: Kling, Seedance (Dreamina), PixVerse, Hailuo (MiniMax), G
 Three examples come built in: Cinematic Nature (Kling), Anime Shorts (Seedance) and Funny Animals (PixVerse). A project holds:
 
 - **Picture.** **Edit project → Choose a picture…** (or click the project's circle on its page). JPEG, PNG, HEIC from an iPhone, WebP or GIF; it's resized to 320 px and kept in `user-data/images/projects/`. It replaces the coloured dot in the left column. Without one, the project shows its first letter in its colour. Only project pictures are yours to set: the studio's own logo and the pictures for Home, All generations and the Idea Board are part of the app (in `static/`), not your data.
-- **Video site.** Where its clips are made.
-- **Shape.** **Vertical 9:16** goes to Instagram Reels, and to YouTube as a Short (if 3 minutes or less) or a normal video (if longer). **Landscape 16:9** goes to YouTube as a normal video. Changing the shape re-crops every clip in the project.
+- **Task and site.** First choose the **task**, video generation (AI sites make video from your words) or video clipping (cut shorts out of long videos); then the **Site** list shows only the sites for that task.
+- **Shape.** **Vertical 9:16** goes to Instagram Reels, and to YouTube as a Short (if 3 minutes or less) or a normal video (if longer). **Landscape 16:9** goes to YouTube as a normal video. Changing the shape applies when each video is built again.
 - **Style words before and after every prompt.** Keep these the same and every video in the project shares a look. You only type the idea, like "a fox crossing a frozen river".
-- **Watermark crop.** How much (%) to cut from each edge. Look where the site puts its watermark (often a bottom corner) and cut that edge. The small picture shows what gets cut, in red. The clip is then filled back out to the project's shape, so cut as little as you can. After changing it, press **Re-crop** on each clip.
+- **Crop & formats** (it was called "Watermark crop"). What to cut off each edge, so the site's watermark (often in a bottom corner) disappears. **Drag the box**: its edges and corners resize it, the middle moves it, and everything in red is cut off (the numbers beside it stay in step and can be typed too). **▶ Show a clip behind** loads one of the project's downloaded clips under the box so you can see where the watermark sits. Without **Lock shape** the box cuts at most 40% per edge, and the clip is then filled back out to the project's shape, so cut as little as you can.
+  - **Lock shape** keeps the box in the version's shape (9:16, 16:9, 1:1 or 4:5) while you drag it, so exactly what you frame is what's kept and nothing more is cut when it's fitted.
+  - **Versions, for posting in other shapes.** **+ Add another version** adds a crop for another place you post, with its own name, box and lock; up to 4. Pick what it's for: Instagram (Reel, Story, portrait or square post), YouTube (Short, video), TikTok, Facebook (Reel, feed post, square post), X, LinkedIn, Pinterest (pin 2:3, video), Snapchat, or a plain shape (9:16, 16:9, 1:1, 4:5, 2:3, 4:3). Its name follows the choice unless you typed your own. The choices sit in groups that open and close (Instagram, YouTube, TikTok, …, **Your sizes**, Plain shapes). At the end, **+ Add a custom size…** saves your own size (a name, and a width and height in pixels: even numbers from 64 to 4096) under **Your sizes**, for every project; **×** removes one from the list (versions already using it keep their size). A version in a custom size is made at exactly that size. **Build** also makes the finished video in each one: the video's page lists them under **Other versions** (Open ↗, ⬇ Export). Posting from the dashboards uses the main crop, the project's own shape. A version added after a video was built shows there as *Not made yet* until you **Rebuild**.
+  - It's in **Edit project → Crop & formats**, and in its own folding box on the project's page, with **Save crop**.
+  - **When cropping happens.** Clips are kept only as they were downloaded. The crop is applied when you press **Build**: every clip is cropped, fitted to the shape and joined in one go, straight from the originals, so no cropped copy of a clip is ever saved. A changed crop or shape therefore applies at the next Build (the page says when a video needs rebuilding).
+  - **Your own watermark.** Under the crop boxes, **Your watermark** stamps your own mark on the video at Build, after the crop. Choose a saved one, or **+ New watermark…**: a **picture** (a PNG with a see-through background works best; kept in `user-data/images/watermarks/`) or a line of **text** with a colour (for example `@yourhandle`). Saved watermarks are kept for every project (`user-data/watermarks/`) and listed under **Saved watermarks**: click one to use it, × deletes it. Then set its **Size** (a picture: % of the width; text: its height in % of the picture), its **Opacity**, and its place: the nine arrows, or drag it on the picture. It's drawn on the crop box as it will look.
+  - **Watermark areas.** Where the project's site puts its watermark is shaded and marked “watermark” on every crop box, so you can see what to cut away. Set or correct them per site in **Catalog → the site → Watermark areas**.
+- **The New / Edit project box** is split into folding sections (Basics, Task and site, Crop & formats, Publish to, Instagram, YouTube), all closed at first; open the one you need. A required field in a closed section opens it when you press Save.
 - **Instagram caption template** and **YouTube title, description, tags, visibility, category**, the **AI-content disclosure** and **made for kids**. `{title}` becomes the video's title and `{script}` its script. Each video starts from these; you can change any of them for one video in its dashboard.
 
 > Some free plans' terms don't allow removing their watermark. Read the site's terms before you post cropped clips, especially if your page earns money.
 
 ---
+
+## Clipping projects: shorts cut from long videos
+
+A **clipping project** is built on a site from **Catalog → Video Clippings** instead of an AI generator. Each of its videos is one short cut from **one long video**.
+
+- **Making the project** (**+ New project**, or **Make a project** on a clipping site): instead of style words it asks for:
+  - **Where the long videos come from**: a channel, playlist or collection link.
+  - **Credit line**, for example `Footage: NASA (public domain)`. Put `{credit}` in the caption and YouTube description templates to add it to every post.
+  - **Target length** of each short, in seconds.
+- **Making a video** in it asks for the **long video's link**, its **credit line**, and the **moments to cut**, one per line. Write a timestamp when you know it (`about 12:30–13:05: the booster lands`), or describe the moment (`timestamp: find it — the crowd cheering`).
+- Each moment becomes one clip. **Copy & open** copies the source link, the moment and the target length, and opens the clipping site. Paste the link there, make the clip, and download it: it's picked up and filed like any other download. If a site's downloads come from another address and stay *waiting*, use **📎** (add a file).
+- The video's page shows the long video's link (with **Open ↗**) and its credit, both editable.
+
+**Only clip what you're allowed to.** Reposting other people's videos (podcasts, TV, films, sports, music videos, creators' uploads) breaks copyright and the platforms' rules unless you have permission. Safe sources: your own videos, **public-domain** footage (most US government footage such as NASA's, public-domain films and newsreels on the Internet Archive), and **Creative Commons** licences that allow changes (CC BY, CC BY-SA; not "NoDerivatives", and be careful with "NonCommercial" on a monetised channel). Always credit the source. NASA also asks that its footage isn't used to suggest NASA endorses you.
+
+**About the free plans:** every clipping site's free plan adds a watermark, limits quality, or keeps clips for only a few days, and their APIs are all paid, so the studio only opens them for you. A built-in clipping tool (captions, cuts, reframing on your Mac) is planned next; see `research/clipping-tools.md`.
 
 ## Making a video
 
@@ -153,7 +201,13 @@ Three examples come built in: Cinematic Nature (Kling), Anime Shorts (Seedance) 
    - You can start several clips at once.
    - Downloaded the video some other way? Use **or add a file…** on the clip (it copies the file in).
    - **↑ ↓** change the clip order.
-5. When the clips are ready, click **Build**. They're joined in order into `final.mp4`. If you change clips afterwards, the page tells you to rebuild.
+5. When the clips are ready, click **Build**. Each clip is cropped and fitted to the project's shape and they're joined in order into `final.mp4`, in one go (plus the project's other formats). If you change clips or the crop afterwards, the page tells you to rebuild.
+
+**One crop and watermark for the whole video.** The card **Crop & watermark for this video** sets them for this video only: choose **One crop for every clip of this video** and drag the box, so all its clips are cut to the same size, and pick its own watermark (or **None**). Both start as the project's (**The project's crop**, **Same as the project**).
+
+**A clip's own crop and watermark.** Each clip's preview shows the video as it was downloaded, with what the crop cuts off **greyed out**, the site's watermark areas marked, and your watermark drawn on it. Press **✎ Crop & mark** under it to drag the box for that clip alone (edges and corners resize, the middle moves) and to give it its own watermark (or none), then **Save**; **Reset** puts it back on the video's. The most specific one wins: a clip's own, else the video's, else the project's. Undo works for all of them.
+
+**Keeping a copy without posting.** **⬇ Export a copy** (under the finished video), **⬇ Export** next to each other format, and **⬇ Export** under each clip (that clip cropped and fitted on its own) save a copy in `user-data/exports/` and show it in Finder. Copies are named after the video and never replace an earlier copy ("… (2).mp4").
 6. The video's page shows where it can go. Press **Open Instagram dashboard** or **Open YouTube dashboard** to post it.
 
 ### Where downloads go, and how the studio knows which site they're from
@@ -188,6 +242,72 @@ Let an AI agent (such as Claude Code) write scripts, then decide yourself which 
    Made videos open straight away. The caption and YouTube text go to every account the project posts to (you can still change them per account in the dashboards). Used scripts move to `user-data/agent-scripts/done/`.
 
 Nothing is created or posted until you press one of the Create buttons. An agent can also drop script files into `user-data/agent-scripts/` while the studio is closed; they'll be waiting next time.
+
+## Defaults for every video in a project
+
+On a project's page, **Defaults for every video** sets what each new video starts with; every video (and clip) can still change its own on its page:
+- **Cuts**: the parts cut out of every new clip when its video arrives (several allowed, from the start or before the end). They start as the site's timed marks in the catalog (**↺** goes back to them).
+- **Sound**: 🎬 **the clips' own sound only**, 🎵 **music instead** (new clips start with 🔇 on), or 🎶 **music over the clips' sound**. Tick tracks from **Catalog → Audio**: they're **given out in turn** to new videos (round robin: 1st video the 1st track, 2nd the 2nd, …), with a volume, fades and 🔁 loop. Or choose an audio site to **make one for each video** (a link on each video's Sound). A video follows the project's sound until you change its own.
+- **Captions**: the caption site already chosen on each video's **Captions**.
+- **Thumbnails**: the project's **template** with each video's title, **pictures from Catalog → Images given out in turn**, or none (YouTube picks).
+- **Crop & watermark** come from the project too, as before. A **new project's crop starts by cutting away its site's watermark areas** from the catalog; **⌖ Site's marks** in any crop box does that again.
+
+Explanations sit behind **?** buttons: point at one to read it, click it to keep it open. All folding sections start closed.
+
+Icon buttons (📥 downloads folder, 📝 back to script, ⇤ ⇥ start/end here, 📋 copy the time, ✂ crop & watermark, ↺ reset, ⬇ export, 📂 show in Finder, 📎 add a file, 🗑 delete, 🔁 loop) show their name when you point at them.
+
+**📎 (add a file)** on a clip takes that clip's video from a file on your Mac. Use it when a download wasn't picked up by itself (it came from another address, or you saved it somewhere else), when you made or edited the clip in another app, or for footage you filmed yourself.
+
+## Editing before the clips are joined
+
+Each clip has a folding **Trim, speed & sound** box, and the **Final video** card has **Edit the clips before joining**, which shows every clip in order. In either place:
+
+- **✂ Cut a part** takes a part out of the middle (from where the clip's player is; set its from/to; × keeps it again). Several cuts are allowed.
+- **Start / End**: where the clip starts and ends, in seconds. End starts as the clip's full length, which is read when the video arrives and saved with the clip (older clips get theirs read the next time they're opened). Under a clip, **⟦ here** / **here ⟧** take the time from its player, and **📋** shows the player's time as it plays and copies it, to paste into Start or End.
+- **Speed** 0.5× to 2×, **🔊/🔇** mutes its sound, and **🎬/🚫** leaves it out (it stays in the list but isn't joined). These are toggles: lit up when on.
+- In the Final video card, drag a clip by **⠿** to change the order.
+
+Nothing is cut or copied: it's all applied when you press **Build** (and to exported clips). Undo works for every change. New clips from a site with a start or end mark (Catalog) come already trimmed by that much.
+
+## Scheduling posts
+
+In the dashboards, **⏰ Schedule…** next to Upload picks a day and time.
+- **Instagram:** its API can't schedule, so Pixel Studios uploads it at that time. Keep the studio running (and the Mac awake). If the studio wasn't running then, nothing is posted later by surprise: once it's more than 15 minutes late it's marked **missed**, and you upload it or schedule it again.
+- **YouTube:** choose either the same (Pixel Studios uploads it then), or **Upload now as private; YouTube makes it public then**, which works even with the Mac off.
+- A scheduled video shows **scheduled** with its time and a **Cancel** link. Build it before the time, or it won't go out.
+
+## YouTube thumbnails
+
+Under the finished video, **YouTube thumbnail** sets the picture YouTube shows:
+- **From your images**: any picture in **Catalog → Images** (upload your own there, or make one on an image site, download it and add it). **Make one on an image site ↗** goes there.
+- **Keep in Images** saves the thumbnail you made (a frame, the template with the title) in Catalog → Images, to use again.
+- **A frame of the video**: slide to the moment (with the video loaded, it follows) and **Use this frame**.
+- **Upload a picture…** of your own.
+- **Use the project's template**: in **Edit project → YouTube → Thumbnail template**, choose one picture for the whole project, the title's colour and place (top, middle or bottom). Each video's **title is written over it**. With **Use it for every video…** ticked, videos without their own thumbnail get one made from it when they're uploaded.
+
+It's sent right after the video. YouTube takes custom thumbnails only from **verified** channels (YouTube Studio → Settings → Channel → Feature eligibility), and Shorts mostly ignore them. If YouTube refuses, the video is still posted and the dashboard says why.
+
+## Sound: music and voiceovers
+
+**Catalog → Audio** keeps your **music and voiceovers** (**Add audio files…**: MP3, M4A, WAV, AAC, OGG or FLAC, in `user-data/audio/`), each with a name and a note for its licence, and lists sites to find or make them (free music libraries, AI music, AI voices), with what their free plans allow. A track only plays when you press play.
+
+On a video's page, **Final video → Sound** mixes them in when it's built:
+- **The clips' own sound**: 0% (silent) to 200%.
+- **+ Add a sound** (up to 8, for music, voiceovers and effects): choose the file, its **volume**, **plays from … to …** (seconds into the video; empty to = until the end), its **fade in** and **fade out**, **from** where in the track, and **Loop** (for music shorter than the video).
+- The sound fades out over the last second. **Save**, then **Build**.
+
+**Licences matter:** free AI music (Suno's free plan, ElevenLabs' free plan) is non-commercial; YouTube Audio Library music is safest for Shorts; Pixabay tracks can draw a Content ID claim you dispute with its licence. The notes on each site say which.
+
+## Captions: a captioned version
+
+**Catalog → Captions** lists sites that add animated captions to a finished video (CapCut, VEED, Kapwing, Captions, Zubtitle, …), with their free-plan limits and watermarks. On a video's page, **Final video → Captions**:
+1. Pick a site and press **Export & open the site**: a copy of the finished video is saved (and shown in Finder) and the site opens.
+2. Upload the copy there, add captions, and download the result. It's **picked up by itself** (the download is matched to the caption site, like clips are), or use **or add the captioned file yourself…**.
+3. The captioned version is then **the one posted** (untick **Post the captioned version** to post the plain one). If you rebuild the video, the captioned version is out of date and isn't posted until you caption the new build.
+
+## Captions & hashtags
+
+**Captions & hashtags** in the left menu keeps texts you reuse: **hashtag sets** and **captions or lines** (a sign-off, a call to follow). Add one with a name, then **Copy**, **Edit** or delete it there. Every caption, description and tags box in the studio (dashboards and Edit project) has **＃ Insert ▾**, which adds one where the cursor is; in a tags box, a hashtag set is added as plain comma-separated tags. Kept in `user-data/library/`.
 
 ## Idea Board
 
@@ -231,15 +351,16 @@ Stats are fetched when you press the button, not automatically, and kept in the 
 
 Instagram only lets outside apps post to **Business or Creator** accounts. That's free; switch in the Instagram app under Settings → Account type and tools. You do this setup yourself. Pixel Studios never asks for your Instagram password.
 
-1. In Instagram, switch to a **Creator** or **Business** account and **link it to a Facebook Page** (make a Page if you don't have one).
-2. Go to <https://developers.facebook.com> → **My Apps → Create app** → choose **Business** (or the "Instagram / content management" use case). For posting to your own account, the app can stay in *Development* mode. No review is needed.
-3. Open **Tools → Graph API Explorer**. Pick your app, click **Generate Access Token**, and allow these permissions:
-   `instagram_basic`, `instagram_content_publish`, `pages_show_list`, `pages_read_engagement`, and `instagram_manage_insights` for stats. If your account is managed in Meta Business Manager, add `ads_read`.
-4. Still in the Explorer, run `me/accounts?fields=instagram_business_account{id,username}`. Copy the **instagram_business_account id**, a long number. That's your **Instagram user ID**. It usually starts with **1784**. Don't use the Facebook Page's own `id` or your Facebook user ID: the studio tells you if you did, and saves nothing until the ID and token work.
-5. The Explorer token expires in about an hour. Open **Tools → Access Token Debugger**, paste the token, and click **Extend Access Token**. That gives a token that lasts about **60 days**.
-6. In Pixel Studios: **Dashboards → Instagram → ＋ Add account** → a name (optional), the user ID and the token → **Add & test**. Its button turns green and the card says "connected · @yourname".
+**The full step-by-step guide is in the studio under ⚙ ▾ → How to use → Connect Instagram** (the same text is in `docs/CONNECT-INSTAGRAM.md`), with what to do when a step looks different or fails. In short:
 
-For another account, repeat steps 1, 4 and 5 for it (the same Meta app can be used) and add it the same way. Each token is kept only in its `user-data/accounts/instagram/<account>.json`, readable only by your Mac user, and never shown on the page again. Replace each about every 60 days (paste the new one on the account's card → **Save & test**).
+1. Make the Instagram account a **Creator** or **Business** account, and **link it to a Facebook Page** (Page → Settings → Linked accounts → Instagram).
+2. Register as a Meta developer and **create an app** (use case **Other**, type **Business**; not "Manage messaging & content on Instagram").
+3. In the **Graph API Explorer**, generate a token with `instagram_basic`, `instagram_content_publish`, `pages_show_list`, `pages_read_engagement` and `instagram_manage_insights`, ticking your Page and Instagram account.
+4. Run `me/accounts?fields=name,instagram_business_account{id,username}` and copy the `id` inside `instagram_business_account` (it usually starts with **1784**). That's your **Instagram user ID**. Not the Page's own `id`, and not your Facebook user ID: the studio tells you if you did, and saves nothing until the ID and token work.
+5. **Extend** the token to about 60 days in the **Access Token Debugger**.
+6. In Pixel Studios: **Dashboards → Instagram → ＋ Add account** → name (optional), user ID, long token → **Add & test**.
+
+For another account, link it to a Page and repeat steps 3–6 for it (the same Meta app can be used) and add it the same way. Each token is kept only in its `user-data/accounts/instagram/<account>.json`, readable only by your Mac user, and never shown on the page again. Replace each about every 60 days (paste the new one on the account's card → **Save & test**).
 
 **Rules Instagram sets (checked against Meta's docs, 26 Nov 2026):**
 - Up to 100 API posts per account in 24 hours (one part of Meta's docs still says 50, so stay under 50).
@@ -307,8 +428,8 @@ The studio checks both sign-ins about 20 seconds after it starts and every 6 hou
 |---|---|
 | Clip stays *waiting* | Is the browser saving into `user-data/downloads/`? The file must end in `.mp4`, `.mov`, `.webm` or `.m4v`. If the video sits in the inbox untouched, it came from a domain the site doesn't list: check Get Info → "Where from" and add it as an extra download domain. Or use **or add a file…**. |
 | "Couldn't copy" | Click the grey prompt text, then copy it (it selects in one click). |
-| The site didn't open | Your browser blocked the pop-up. Allow pop-ups for `127.0.0.1`. |
-| Watermark still visible | Raise that edge's crop % in **Edit project**, then **Re-crop**. |
+| The site didn't open | Your browser blocked the pop-up. Allow pop-ups for `pixelstudios.localhost`. |
+| Watermark still visible | Drag the crop box further in on the project's page (or **✎ Crop** on that clip), save, then **Rebuild**. Correct the site's **Watermark areas** in the Catalog so the box shows where it is. |
 | "Instagram API 400: (code 190) …" | The token expired or was revoked. Make a new one (Connect Instagram, steps 3 and 5). |
 | "Instagram API …: (code 10)" or "(code 200)" | A permission is missing. Generate the token again and tick all the permissions. |
 | YouTube: "sign-in has expired" every week | Your Google Cloud app is still in *Testing*. Publish it (Connect YouTube, step 4), then sign in again. |
@@ -320,4 +441,4 @@ The studio checks both sign-ins about 20 seconds after it starts and every 6 hou
 | Nothing starts, or "Operation not permitted" | macOS may ask whether Terminal (or java) may use files in your Desktop folder. Click **Allow**, or turn it on in System Settings → Privacy & Security → Files and Folders. |
 | "javac: command not found" or Java errors on start | Install a JDK 21 or newer (`brew install openjdk@21`), then start again. |
 
-Only this Mac can reach the studio (`127.0.0.1`). Requests from other websites are refused. The page can play your videos, but never reads your settings or connection files.
+Only this Mac can reach the studio: it listens on `127.0.0.1` and answers only to its own names (`pixelstudios.localhost`, `localhost`, `127.0.0.1`). Requests from other websites are refused. The page can play your videos, but never reads your settings or connection files.

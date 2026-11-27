@@ -7,14 +7,35 @@ let view = parseHash();
 // Page choices only (sorting, filters, folded groups, theme). Carried over from the app's old name once.
 const prefs = JSON.parse(localStorage.getItem("pixelstudios-prefs") || localStorage.getItem("reelstudio-prefs") || "{}");
 const savePrefs = () => localStorage.setItem("pixelstudios-prefs", JSON.stringify(prefs));
+if (prefs.foldsVersion !== 3) {   // once: every collapsible section starts closed, so forget which ones were left open
+  delete prefs.folded; delete prefs.sideClosed; delete prefs.sideOpen; prefs.foldsVersion = 3; savePrefs();
+}
 const openDetails = new Set();   // which "Edit details" boxes are open, kept across re-renders
 
+// Pages have plain addresses: /home, /inbox, /<project>/<video>. Old "#/…" links still work (they're turned into these).
+if (location.hash.startsWith("#/")) { history.replaceState(null, "", "/" + location.hash.slice(2)); view = parseHash(); }
 function parseHash() {
-  const [, a = "", b = ""] = location.hash.split("/");
+  const [, a = "", b = ""] = location.pathname.split("/").map((x) => decodeURIComponent(x));
   return { page: a, reelId: b };
 }
-function go(a, b = "") { location.hash = `#/${a}${b ? "/" + b : ""}`; }
-window.addEventListener("hashchange", () => { view = parseHash(); render(); });
+function go(a, b = "") {
+  const to = `/${encodeURIComponent(a)}${b ? "/" + encodeURIComponent(b) : ""}`;
+  if (location.pathname !== to) history.pushState(null, "", to);
+  view = parseHash();
+  window.scrollTo(0, 0);
+  render();
+}
+window.addEventListener("popstate", () => { view = parseHash(); render(); });
+// Links inside the app (href="/inbox") change the page without reloading it.
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a[href^='/']");
+  if (!a || a.target || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+  const href = a.getAttribute("href");
+  if (/^\/(api|user-data|intro)\b/.test(href) || /\.[a-z0-9]{2,5}(\?|#|$)/i.test(href)) return;   // files and the intro page load normally
+  e.preventDefault();
+  const [, x = "", y = ""] = href.split("#")[0].split("/");
+  go(decodeURIComponent(x), decodeURIComponent(y));
+});
 
 async function call(method, path, body, extraHeaders = {}) {
   const opts = { method, headers: { ...extraHeaders } };
@@ -35,7 +56,9 @@ function toast(msg) {
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 3200);
 }
 
-const typing = () => ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName) || $("#modal").open;
+// (an unsaved crop on a project page counts too, so a background redraw never undoes the box you just dragged)
+const typing = () => ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName) || $("#modal").open
+  || ($("#crop-save") && !$("#crop-save").disabled) || !!$(".clip-ed.editing") || !!$("#reel-look.dirty") || !!$("#snd-ed.dirty") || !!$("#proj-defaults.dirty") || !!$(".mark-ed.dirty") || !!DRAG;
 // The page keeps a light outline of everything (GET /api/outline) and asks only "what changed since <rev>?".
 // Heavy parts (a video's clips, script and publish details; an idea's full notes) are fetched when shown: see reelFull / ideaFull.
 let REV = 0;
@@ -107,6 +130,65 @@ function staleReel(id) {
 
 // ---- saving: edits wait for Save / autosave; real actions save everything
 const edit = (path, body) => call("POST", path, body, { "X-Defer": "1" });
+
+// ---- undo and redo (↶ ↷ next to Save, ⌘Z and ⇧⌘Z), for the whole studio
+// Each change you make here is kept as a step: what it was called, how to do it again, how to take it back, and the page
+// it shows on. Undo never changes something out of sight: if the step is on another page, the first press takes you
+// there and says what it would do; the next press does it. Every undo and redo says what it did, bottom left.
+// Deleting (videos, clips, projects, ideas, pictures) removes files, so it can't be undone; uploads and posts neither.
+const HIST = [], FUTURE = [];
+const pagePath = () => location.pathname;
+async function act(label, run, back, where = pagePath()) {
+  const out = await run();   // a failed change throws, and leaves no step
+  HIST.push({ label, run, back, where });
+  if (HIST.length > 100) HIST.shift();
+  FUTURE.length = 0;
+  undoButtons();
+  return out;
+}
+let stepping = false;
+async function stepHistory(dir) {
+  if (stepping) return;
+  const from = dir === "undo" ? HIST : FUTURE, to = dir === "undo" ? FUTURE : HIST, e = from.at(-1);
+  if (!e) return undoNote(`Nothing to ${dir}.`);
+  if (e.where && e.where !== pagePath()) {
+    const [, a = "", b = ""] = e.where.split("/").map((x) => decodeURIComponent(x));
+    go(a, b);
+    return undoNote(`That ${dir} changes something on another page: “${e.label}”. Now showing it. Press ${dir === "undo" ? "↶ (⌘Z)" : "↷ (⇧⌘Z)"} again to ${dir} it.`, true);
+  }
+  stepping = true;
+  try {
+    await (dir === "undo" ? e.back : e.run)();
+    from.pop(); to.push(e);
+    undoNote(`${dir === "undo" ? "↶ Undid" : "↷ Redid"}: ${e.label}`);
+  } catch (err) {
+    undoNote(`Couldn't ${dir} “${e.label}”${err?.message ? ": " + err.message : ""}.`, true);
+  }
+  stepping = false;
+  undoButtons();
+}
+function undoButtons() {
+  const u = $("#btn-undo"), r = $("#btn-redo");
+  if (!u) return;
+  u.disabled = !HIST.length; r.disabled = !FUTURE.length;
+  u.dataset.tip = HIST.length ? `Undo: ${HIST.at(-1).label} (⌘Z)` : "Nothing to undo (⌘Z)";
+  r.dataset.tip = FUTURE.length ? `Redo: ${FUTURE.at(-1).label} (⇧⌘Z)` : "Nothing to redo (⇧⌘Z)";
+}
+function undoNote(text, warn = false) {
+  const n = $("#undo-note");
+  n.textContent = text;
+  n.classList.toggle("warn", warn);
+  n.hidden = false;
+  requestAnimationFrame(() => n.classList.add("show"));
+  clearTimeout(undoNote.t);
+  undoNote.t = setTimeout(() => { n.classList.remove("show"); setTimeout(() => { if (!n.classList.contains("show")) n.hidden = true; }, 250); }, warn ? 9000 : 4500);
+}
+const short = (t, n = 40) => { t = String(t ?? "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n - 1) + "…" : t || "(empty)"; };
+// A change to some fields of one thing: undo puts the old values back. kind/what name it in the note.
+const editStep = (label, path, body, before, where, deferred = true) => {
+  const send = (b) => deferred ? edit(path, b) : call("POST", path, b);
+  return act(label, () => send(body), () => send(before), where);
+};
 async function saveNow() {
   const r = await call("POST", "save").catch(() => null);
   if (r) toast(r.saved ? `Saved ${r.saved} change${r.saved === 1 ? "" : "s"}` : "Nothing to save");
@@ -123,6 +205,8 @@ function renderSaveState() {
     const on = Number(x.dataset.autosave) === Number(S.config?.autosave ?? 60);
     x.setAttribute("aria-checked", String(on)); x.classList.toggle("on", on);
   });
+  const as = Number(S.config?.autosave ?? 60);
+  $("#autosave-now").textContent = as ? "after " + autosaveLabel(as) : "off";
 }
 const autosaveLabel = (sec) => sec >= 60 ? `${sec / 60} min` : `${sec} s`;
 document.addEventListener("focusout", () => setTimeout(() => {
@@ -154,7 +238,8 @@ const PLAT = {
     stats: [["views", "Views"], ["reach", "Reach"], ["likes", "Likes"], ["comments", "Comments"], ["shares", "Shares"], ["saved", "Saves"]] },
   youtube: { name: "YouTube", color: "#e5604f", stats: [["views", "Views"], ["likes", "Likes"], ["comments", "Comments"]] },
 };
-const STATE_CLASS = { "ready": "ready", "posted": "posted", "uploading": "uploading", "failed": "error", "not suitable": "", "not ready": "" };
+const STATE_CLASS = { "ready": "ready", "posted": "posted", "uploading": "uploading", "failed": "error", "not suitable": "", "not ready": "", "scheduled": "waiting" };
+const whenText = (iso) => { const d = new Date(iso); return isNaN(d) ? iso : d.toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
 const stateBadge = (st, label) => `<span class="badge ${STATE_CLASS[st] ?? ""}">${esc(label || st)}</span>`;
 const phaseBadge = (r) => `<span class="badge ${r.phase === "ready" ? "ready" : r.phase === "in progress" ? "waiting" : ""}">${esc(r.phase === "ready" ? "built" : r.phase)}</span>`;
 const kindLabel = (r) => r.youtube_kind === "short" ? "Short" : "Video";
@@ -177,11 +262,38 @@ function platformIcon(pl, size = 18) {
 }
 
 // ------------------------------------------------------------ rendering
-const PAGES = ["home", "all", "ideas", "inbox", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
+const PAGES = ["home", "all", "ideas", "library", "inbox", "cap-sites", "audio", "images", "clip-sites", "help-clipping", "help-instagram", "help-ideas", "help-inbox", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
+// The guides (⚙ ▾ → How to use) are a page of their own, without the left menu. The ← in the top bar goes to the
+// intro page everywhere else; on the guides it goes back to the page you were on before opening them.
+const isGuide = (pg) => pg === "help" || pg.startsWith("help-");
+let lastPage = "/home";
+// ← in the top bar goes back to the page you were on (like the browser's Back); on the first page you opened, to the intro page.
+const TRAIL = [];
+function topBack() {
+  const guide = isGuide(view.page), b = $("#top-back");
+  document.body.classList.toggle("guide-mode", guide);
+  if (!guide) lastPage = location.pathname;
+  const here = location.pathname;
+  if (TRAIL.at(-1) !== here) { if (TRAIL.at(-2) === here) TRAIL.pop(); else TRAIL.push(here); }
+  const prev = TRAIL.at(-2);
+  b.setAttribute("href", prev || "/intro");
+  b.dataset.tip = prev ? "Back to the page you were on" : "Back to the intro page";
+  b.setAttribute("aria-label", b.dataset.tip);
+}
+$("#top-back").addEventListener("click", (e) => {
+  if (!TRAIL.at(-2)) return;   // nothing before: the link goes to the intro page
+  e.preventDefault(); e.stopPropagation();
+  history.back();
+}, true);
 function render() {
+  if (!PAGES.includes(view.page) && !projectOf(view.page)) view.page = "home";
+  topBack();
   renderPage();
   foldCards();
   lazyMedia();
+  keepOpen();
+  foldsButton();
+  libButtons($("#main"));
 }
 
 // Previews (video frames) and pictures load only once they're near the screen.
@@ -201,18 +313,27 @@ function renderPage() {
   renderSidebar();
   if (view.page === "help") return renderDocs("human");
   if (view.page === "help-agents") return renderDocs("agents");
+  if (view.page === "help-instagram") return renderDocs("instagram");
+  if (view.page === "help-ideas") return renderDocs("ideas");
+  if (view.page === "help-inbox") return renderDocs("inbox");
+  if (view.page === "help-clipping") return renderDocs("clipping");
   docsShown = "";
   if (view.page === "home") return renderHome();
   if (view.page === "all") return renderAll();
   if (view.page === "ideas") return renderIdeas();
+  if (view.page === "library") return renderLibrary();
   if (view.page === "inbox") return renderInbox();
-  if (view.page === "sites") return renderSites();
+  if (view.page === "sites") return renderSites("generation");
+  if (view.page === "clip-sites") return renderSites("clipping");
+  if (view.page === "cap-sites") return renderSites("caption");
+  if (view.page === "audio") return renderSites("audio");
+  if (view.page === "images") return renderSites("image");
   if (view.page === "dash-instagram") return renderDash("instagram");
   if (view.page === "dash-youtube") return renderDash("youtube");
   const reel = S.reels.find((r) => r.id === view.reelId);
   if (reel) renderReel(reel);
   else if (projectOf(view.page)) renderProject(projectOf(view.page));
-  else $("#main").innerHTML = `<div class="empty">Create a project to start: pick a site from <a href="#/sites">the catalog</a>.</div>`;
+  else $("#main").innerHTML = `<div class="empty">Create a project to start: pick a site from <a href="/sites">the catalog</a>.</div>`;
 }
 
 // ------------------------------------------------------------ Home: the front page (kept short on purpose)
@@ -230,6 +351,7 @@ function renderHome() {
           <button id="home-new">${first ? "+ New video" : "+ New project"}</button>
           <button class="ghost" data-go="all">All generations</button>
           <button class="ghost" data-go="ideas">Idea Board</button>
+          <a class="tour-link" href="/intro.html">Take the tour →</a>
         </div>
       </div>
     </section>
@@ -247,11 +369,11 @@ function renderHome() {
     <div class="card">
       <h3>Getting started</h3>
       <ol class="home-steps">
-        <li>Pick a site in <a href="#/sites">Video sites</a> and make a project for it.</li>
+        <li>Pick a site in <a href="/sites">Video Generation</a> (or <a href="/clip-sites">Video Clippings</a> to cut long videos into shorts) and make a project for it.</li>
         <li>Add a video, copy each clip's prompt to the site, and download the result. It's picked up by itself.</li>
-        <li>Build the video, then post it from the <a href="#/dash-instagram">Instagram</a> or <a href="#/dash-youtube">YouTube</a> dashboard.</li>
+        <li>Build the video, then post it from the <a href="/dash-instagram">Instagram</a> or <a href="/dash-youtube">YouTube</a> dashboard.</li>
       </ol>
-      <p class="muted">More help: <a href="#/help">How to use</a>.</p>
+      <p class="muted">More help: <a href="/help">How to use</a>.</p>
     </div>`;
   $$("[data-go]", $("#main")).forEach((b) => b.onclick = () => go(b.dataset.go));
   $("#home-new").onclick = () => first ? go(first.id) : editProject(null);
@@ -260,7 +382,7 @@ function renderHome() {
 // ------------------------------------------------------------ Folding cards
 // Every card on a page whose header is an h3 becomes a dropdown: click its header to fold it.
 // Page-heading cards (h2) stay open, except a project's own card. Open/closed is remembered per page kind and heading.
-const FOLD_CLOSED_BY_DEFAULT = new Set(["sites"]);   // long lists start folded
+const FOLDS_START_CLOSED = true;   // every dropdown starts closed; what you open or close is remembered
 function foldKind() {
   if (view.reelId && S.reels.some((r) => r.id === view.reelId)) return "reel";
   if (projectOf(view.page)) return "project";
@@ -269,6 +391,28 @@ function foldKind() {
 function foldCards() {
   const kind = foldKind();
   const store = prefs.folded || {};
+  $$("#main .clip").forEach((clip) => {   // a video's clips: the heading row stays, the rest folds
+    if (clip.classList.contains("fold")) return;
+    const head = $(".clip-head", clip), h3 = head && $("h3", head);
+    if (!h3) return;
+    const key = kind + ":clip:" + clip.dataset.clip;
+    const closed = key in store ? store[key] : FOLDS_START_CLOSED;
+    clip.classList.add("fold");
+    clip.classList.toggle("folded", closed);
+    head.classList.add("fold-head");
+    head.tabIndex = 0;
+    head.setAttribute("role", "button");
+    head.setAttribute("aria-expanded", String(!closed));
+    h3.insertAdjacentHTML("afterbegin", `<span class="chev" aria-hidden="true">▸</span>`);
+    const flip = () => {
+      const now = !clip.classList.toggle("folded");
+      head.setAttribute("aria-expanded", String(now));
+      prefs.folded = { ...(prefs.folded || {}), [key]: !now };
+      savePrefs();
+    };
+    head.addEventListener("click", (e) => { if (!e.target.closest("button, a, input, select, textarea, label")) flip(); });
+    head.addEventListener("keydown", (e) => { if (e.target === head && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); flip(); } });
+  });
   $$("#main .card").forEach((card) => {
     if (card.closest(".home-grid") || card.classList.contains("fold")) return;
     const head = card.firstElementChild;
@@ -276,7 +420,7 @@ function foldCards() {
     const h3 = head?.matches("h3") ? head : head?.matches(".row") ? $("h3", head) || (kind === "project" ? $("h2", head) : null) : null;
     if (!h3 || card.children.length < 2) return;
     const key = card.dataset.idea ? "idea:" + card.dataset.idea : kind + ":" + h3.textContent.replace(/\s+/g, " ").trim().slice(0, 60);
-    const closed = key in store ? store[key] : FOLD_CLOSED_BY_DEFAULT.has(kind);
+    const closed = key in store ? store[key] : FOLDS_START_CLOSED;
     card.classList.add("fold");
     card.classList.toggle("folded", closed);
     head.classList.add("fold-head");
@@ -325,7 +469,14 @@ async function loadInbox() {
 function inboxValue(x, k) {
   const d = inboxDraft[x.name];
   if (d && k in d) return d[k];
-  return k === "prompts" ? (x.prompts || []).join("\n") : x[k] || "";
+  return k === "prompts" ? [...(x.prompts || [])] : x[k] || "";
+}
+let inboxOpenIdea = "";   // "<file>#<n>": a clip idea just added, shown open
+// Titles already used in this project: its videos, and scripts waiting in the inbox for it (so an agent doesn't repeat them).
+function existingTitles(pid) {
+  const seen = new Set();
+  return [...S.reels.filter((r) => r.project_id === pid).map((r) => r.title), ...(inbox.list || []).filter((x) => x.ok !== false && (!x.project || x.project === pid)).map((x) => x.title)]
+    .map((t) => String(t || "").trim()).filter((t) => t && !seen.has(t.toLowerCase()) && seen.add(t.toLowerCase()));
 }
 function handoffText() {
   const pid = prefs.inboxProject || S.projects[0]?.id || "";
@@ -334,7 +485,9 @@ function handoffText() {
   return `Read AGENTS.md in "${S.config?.app_dir || "the Pixel Studios folder"}", the part "Writing scripts for the owner to review". `
     + `Then write ${n} video script${n === 1 ? "" : "s"} for my "${p ? p.name : "…"}" project${p ? ` (id ${p.id}: ${p.topic || ""})` : ""} into the script inbox. `
     + `Give each a title, a short voiceover script, 3 to 6 clip ideas, an Instagram caption and YouTube text. `
-    + `Only write to the inbox: don't create videos, change anything else or upload.`;
+    + `Only write to the inbox: don't create videos, change anything else or upload.`
+    + (existingTitles(pid).length ? ` These videos already exist or are waiting in the inbox, so don't repeat them or make near-copies of them: `
+      + existingTitles(pid).slice(0, 80).map((t) => `"${t}"`).join("; ") + "." : "");
 }
 
 function renderInbox() {
@@ -368,9 +521,24 @@ function renderInbox() {
     const body = () => {
       const b = {};
       INBOX_FIELDS.forEach((k) => { b[k] = inboxValue(x, k); });
-      b.prompts = b.prompts.split("\n").map((t) => t.trim()).filter(Boolean);
+      b.prompts = b.prompts.map((t) => t.trim()).filter(Boolean);
       return b;
     };
+    const ideas = () => ((inboxDraft[x.name] ||= {}).prompts ||= inboxValue(x, "prompts"));
+    $$("[data-pi]", card).forEach((t) => {
+      if (t.tagName === "TEXTAREA") t.oninput = () => {
+        ideas()[Number(t.dataset.pi)] = t.value;
+        const sum = t.closest("details").querySelector(".clip-sum");
+        if (sum) sum.textContent = " · " + t.value.slice(0, 60) + (t.value.length > 60 ? "…" : "");
+      };
+      else t.onclick = () => { ideas().splice(Number(t.dataset.pi), 1); renderInbox(); };
+    });
+    $(".ib-addclip", card)?.addEventListener("click", () => {
+      ideas().push("");
+      inboxOpenIdea = x.name + "#" + (ideas().length - 1);
+      renderInbox();
+      $(`[data-script="${CSS.escape(x.name)}"] textarea[data-pi="${ideas().length - 1}"]`)?.focus();
+    });
     $(".ib-save", card)?.addEventListener("click", async () => {
       const r = await call("POST", `agent-scripts/${encodeURIComponent(x.name)}`, body()).catch(() => null);
       if (r) { delete inboxDraft[x.name]; toast("Changes kept in the script file"); loadInbox(); }
@@ -411,7 +579,13 @@ function inboxCard(x) {
       <select data-f="project" style="width:auto"><option value="">Choose a project…</option>${S.projects.map((p) => `<option value="${esc(p.id)}" ${p.id === pid ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select></div>
     <label>Title</label><input data-f="title" value="${v("title")}">
     <label>Script: voiceover, on-screen text, notes</label><textarea data-f="script" rows="6">${v("script")}</textarea>
-    <label>Clip ideas, one per line (each becomes one generation on the project's site)</label><textarea data-f="prompts" rows="4">${v("prompts")}</textarea>
+    <label>Clip ideas <span class="muted" style="font-weight:400">(each becomes one generation on the project's site)</span></label>
+    <div class="clip-ideas">${inboxValue(x, "prompts").map((t, n) => `<details class="clip-idea" ${inboxOpenIdea === x.name + "#" + n ? "open" : ""}>
+        <summary>Clip ${n + 1}<span class="muted clip-sum"> · ${esc(t.slice(0, 60))}${t.length > 60 ? "…" : ""}</span></summary>
+        <textarea data-pi="${n}" rows="3" placeholder="One visible action, about 5 seconds: subject + action + setting">${esc(t)}</textarea>
+        <button type="button" class="ghost small" data-pi="${n}" style="margin-top:6px">Remove this clip</button></details>`).join("")
+      || `<div class="muted" style="font-size:12px">No clip ideas yet.</div>`}</div>
+    <button type="button" class="ghost small ib-addclip" style="margin-top:6px">＋ Add clip idea</button>
     <details class="d-box"><summary style="cursor:pointer;font-size:12px;margin-top:8px">Instagram and YouTube text</summary>
       <label>Instagram caption</label><textarea data-f="caption" rows="3">${v("caption")}</textarea>
       <label>YouTube title (max 100 characters)</label><input data-f="youtube_title" maxlength="100" value="${v("youtube_title")}">
@@ -459,16 +633,202 @@ function dashMeta(p) {
   return `${count} · ${ready} to post · ${posted} posted`;
 }
 
-// A collapsible group in the left column. Open/closed is remembered per group (prefs.sideClosed).
+// A collapsible group in the left column. It starts closed; open/closed is remembered per group (prefs.sideOpen).
 function sideGroup(id, title, count, inner, holdsActive) {
-  const closed = !!(prefs.sideClosed || {})[id];
+  const closed = !(prefs.sideOpen || {})[id];
   return `<details class="side-group" data-group="${id}" ${closed ? "" : "open"}>
     <summary class="side-title"><span class="chev">▸</span>${esc(title)}
       <span class="side-count">${esc(count)}</span>${closed && holdsActive ? `<span class="side-here" title="The page you're on is in here"></span>` : ""}</summary>
     <div class="side-body">${inner}</div></details>`;
 }
 
+// Projects without a folder stay at the top; the rest sit in folders, which open and close like the other groups
+// (closed at first, remembered in prefs.sideOpen["folder:<name>"]). Drag projects to reorder them or move them in and
+// out of folders, and drag folders to reorder them; the order is saved in user-data/project-layout.json.
+const folderOf = (p) => (p.folder || "").trim();
+const projectItem = (p, pg) => navItem(p.id, p.name, `${siteName(p)} · ${reelsOf(p.id).length} videos`, p.id === pg, avatar(p))
+  .replace('<div class="style-item', `<div draggable="true" data-pid="${esc(p.id)}" ${p.name.length > 22 ? `data-tip="${esc(p.name)}"` : ""} class="style-item`);
+const projectFolders = () => {
+  const out = (S.folders || []).filter(Boolean);
+  for (const p of S.projects) if (folderOf(p) && !out.includes(folderOf(p))) out.push(folderOf(p));
+  return out;
+};
+const ICON = {
+  plus: `<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>`,
+  folderPlus: `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l2 2h8.8A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M12 11v5M9.5 13.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  pen: `<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>`,
+  cross: `<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+};
+function projectTree(pg) {
+  const top = S.projects.filter((p) => !folderOf(p)).map((p) => projectItem(p, pg)).join("");
+  const folders = projectFolders().map((f) => {
+    const inside = S.projects.filter((p) => folderOf(p) === f);
+    const here = inside.some((p) => p.id === pg);
+    const open = !!(prefs.sideOpen || {})["folder:" + f];
+    return `<details class="side-folder" data-folder="${esc(f)}" ${open ? "open" : ""}>
+      <summary draggable="true"><span class="chev" aria-hidden="true">▸</span><span class="folder-icon">📁</span><span class="folder-name">${esc(f)}</span>
+        <span class="side-count">${inside.length}</span>${!open && here ? `<span class="side-here" title="The page you're on is in here"></span>` : ""}
+        <span class="folder-acts"><button type="button" class="mini-btn" data-folder-rename data-tip="Rename folder" aria-label="Rename folder">${ICON.pen}</button><button type="button" class="mini-btn" data-folder-remove data-tip="Remove folder (its projects move to the top)" aria-label="Remove folder">${ICON.cross}</button></span></summary>
+      <div class="side-folder-body">${inside.map((p) => projectItem(p, pg)).join("") || `<div class="folder-empty">Empty: drag projects here</div>`}</div></details>`;
+  }).join("");
+  return top + folders + `<div class="drop-top">Drop here to take it out of its folder</div>`;   // at the bottom, so showing it moves nothing
+}
+
+// ---- the left menu's layout: what's where, in order, as the server keeps it
+const layoutNow = () => ({ folders: projectFolders(), items: S.projects.map((p) => ({ id: p.id, folder: folderOf(p) })) });
+async function applyLayout(lay) {
+  const byId = new Map(S.projects.map((p) => [p.id, p]));
+  S.projects = lay.items.filter((it) => byId.has(it.id)).map((it) => { const p = byId.get(it.id); p.folder = it.folder; return p; });   // show it at once
+  S.folders = lay.folders;
+  renderSidebar();
+  await edit("projects/layout", { ...lay, items: lay.items.filter((it) => byId.has(it.id)) });
+}
+async function saveLayout(lay, label = "Changed the order in the left menu") {
+  const before = layoutNow();
+  await act(label, () => applyLayout(lay), () => applyLayout(before), "").catch(() => {});
+}
+function moveProject(pid, folder, beforeId) {   // beforeId: put it before that project; null: at the end of the folder
+  const lay = layoutNow();
+  const at = lay.items.findIndex((i) => i.id === pid);
+  if (at < 0) return;
+  const [it] = lay.items.splice(at, 1);
+  it.folder = folder;
+  let idx = beforeId ? lay.items.findIndex((i) => i.id === beforeId) : -1;
+  if (idx < 0) { idx = lay.items.length; lay.items.forEach((i, n) => { if (i.folder === folder) idx = n + 1; }); }
+  lay.items.splice(idx, 0, it);
+  if (folder && !lay.folders.includes(folder)) lay.folders.push(folder);
+  if (folder) prefs.sideOpen = { ...(prefs.sideOpen || {}), ["folder:" + folder]: true };   // show where it went
+  savePrefs();
+  const name = projectOf(pid)?.name, was = folderOf(projectOf(pid) || {});
+  saveLayout(lay, was === folder ? `Moved “${name}” in the left menu` : folder ? `Moved “${name}” into the folder “${folder}”` : `Took “${name}” out of the folder “${was}”`);
+}
+function moveFolder(name, target, after) {
+  const lay = layoutNow();
+  lay.folders = lay.folders.filter((f) => f !== name);
+  const idx = lay.folders.indexOf(target);
+  lay.folders.splice(idx < 0 ? lay.folders.length : idx + (after ? 1 : 0), 0, name);
+  saveLayout(lay, `Moved the folder “${name}”`);
+}
+function folderDialog(old = "") {
+  modal(`<h2>${old ? "Rename folder" : "New folder"}</h2>
+    <div class="muted">Folders group projects in the left menu. Drag projects into it, or pick it in <b>Edit project → Folder</b>.</div>
+    <label>Name</label><input name="name" required maxlength="60" value="${esc(old)}" autofocus>
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${old ? "Rename" : "Create folder"}</button></div>`,
+  async (fd) => {
+    const name = String(fd.get("name") || "").trim();
+    if (!name || name === old) return;
+    const lay = layoutNow();
+    if (old) {
+      lay.items.forEach((i) => { if (i.folder === old) i.folder = name; });
+      lay.folders = lay.folders.map((f) => f === old ? name : f).filter((f, n, a) => a.indexOf(f) === n);
+    } else if (!lay.folders.includes(name)) lay.folders.push(name);
+    prefs.sideOpen = { ...(prefs.sideOpen || {}), projects: true, ["folder:" + name]: true };
+    savePrefs();
+    await saveLayout(lay, old ? `Renamed the folder “${old}” to “${name}”` : `Made the folder “${name}”`);
+  });
+}
+async function removeFolder(name) {
+  const n = S.projects.filter((p) => folderOf(p) === name).length;
+  if (n && !confirm(`Remove the folder "${name}"? Its ${n} project${n === 1 ? "" : "s"} move to the top of the menu; nothing is deleted.`)) return;
+  const lay = layoutNow();
+  lay.items.forEach((i) => { if (i.folder === name) i.folder = ""; });
+  lay.folders = lay.folders.filter((f) => f !== name);
+  await saveLayout(lay, `Removed the folder “${name}”`);
+}
+
+// ---- drag and drop in the left menu
+let DRAG = null;   // {type: "project" | "folder", id}
+function dropTarget(e) {
+  if (!DRAG) return null;
+  const half = (el) => e.clientY > el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2;
+  if (DRAG.type === "folder") {
+    const sum = e.target.closest(".side-folder > summary");
+    const name = sum?.parentElement.dataset.folder;
+    if (!sum || name === DRAG.id) return null;
+    const after = half(sum);
+    return { el: sum, cls: after ? "drop-after" : "drop-before", apply: () => moveFolder(DRAG.id, name, after) };
+  }
+  const item = e.target.closest("[data-pid]");
+  if (item) {
+    if (item.dataset.pid === DRAG.id) return null;
+    const p = projectOf(item.dataset.pid), after = half(item);
+    const list = S.projects.filter((x) => folderOf(x) === folderOf(p) && x.id !== DRAG.id);
+    const next = after ? list[list.findIndex((x) => x.id === p.id) + 1] : p;
+    return { el: item, cls: after ? "drop-after" : "drop-before", apply: () => moveProject(DRAG.id, folderOf(p), next ? next.id : null) };
+  }
+  const sum = e.target.closest(".side-folder > summary, .folder-empty");
+  if (sum) {
+    const name = sum.closest(".side-folder").dataset.folder;
+    return { el: sum, cls: "drop-into", apply: () => moveProject(DRAG.id, name, null) };
+  }
+  const top = e.target.closest(".drop-top");
+  if (top) return { el: top, cls: "drop-into", apply: () => moveProject(DRAG.id, "", null) };
+  return null;
+}
+const clearDropMarks = () => $$("#sidebar .drop-before, #sidebar .drop-after, #sidebar .drop-into").forEach((x) => x.classList.remove("drop-before", "drop-after", "drop-into"));
+{
+  const side = $("#sidebar");
+  side.addEventListener("dragstart", (e) => {
+    const item = e.target.closest?.("[data-pid]"), sum = e.target.closest?.(".side-folder > summary");
+    if (item) DRAG = { type: "project", id: item.dataset.pid };
+    else if (sum) DRAG = { type: "folder", id: sum.parentElement.dataset.folder };
+    else return;
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", DRAG.id);
+    hideTip();
+    requestAnimationFrame(() => { side.classList.add("dragging", "dragging-" + DRAG?.type); (item || sum)?.classList.add("drag-src"); });
+  });
+  side.addEventListener("dragover", (e) => {
+    const t = dropTarget(e);
+    clearDropMarks();
+    if (!t) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    t.el.classList.add(t.cls);
+  });
+  side.addEventListener("drop", (e) => {
+    const t = dropTarget(e);
+    if (!t) return;
+    e.preventDefault();
+    t.apply();
+  });
+  side.addEventListener("dragend", () => {
+    DRAG = null;
+    side.classList.remove("dragging", "dragging-project", "dragging-folder");
+    clearDropMarks();
+    if (renderSidebar.pending) { renderSidebar.pending = false; renderSidebar(); }
+    else $$("#sidebar .drag-src").forEach((x) => x.classList.remove("drag-src"));
+  });
+}
+
+// ---- hover labels: anything with data-tip shows it in a small label after a moment (icon-only buttons, long names)
+const TIP = document.createElement("div");
+TIP.id = "tip"; TIP.setAttribute("role", "tooltip");
+document.body.append(TIP);
+let tipFor = null;
+function hideTip() { clearTimeout(TIP.t); TIP.classList.remove("show"); tipFor = null; }
+document.addEventListener("mouseover", (e) => {
+  const el = e.target.closest?.("[data-tip]");
+  if (el === tipFor) return;
+  hideTip();
+  if (!el || DRAG) return;
+  tipFor = el;
+  TIP.t = setTimeout(() => {
+    if (!el.isConnected) return;
+    TIP.textContent = el.dataset.tip;
+    TIP.classList.add("show");
+    const b = el.getBoundingClientRect(), w = TIP.offsetWidth, h = TIP.offsetHeight;
+    const below = b.bottom + 8 + h < innerHeight;
+    TIP.style.left = Math.max(6, Math.min(innerWidth - w - 6, b.left + b.width / 2 - w / 2)) + "px";
+    TIP.style.top = (below ? b.bottom + 8 : b.top - h - 8) + "px";
+  }, 280);
+});
+document.addEventListener("mouseout", (e) => { if (tipFor && !tipFor.contains(e.relatedTarget)) hideTip(); });
+document.addEventListener("pointerdown", hideTip, true);
+addEventListener("scroll", hideTip, true);
+
 function renderSidebar() {
+  if (DRAG) { renderSidebar.pending = true; return; }   // never redraw under a drag
   const posted = S.reels.filter((r) => PLATFORMS().some((p) => recsOf(r, p).some(([, x]) => x.state === "posted"))).length;
   const toPost = PLATFORMS().reduce((n, p) => n + S.reels.reduce((m, r) => m + recsOf(r, p).filter(([, x]) => ["ready", "failed"].includes(x.state)).length, 0), 0);
   const pg = view.page;
@@ -476,32 +836,75 @@ function renderSidebar() {
     ${navItem("home", "Home", "start here", pg === "home", appIcon("logo"))}
     ${navItem("all", "All generations", `${S.reels.length} videos · ${posted} posted`, pg === "all", appIcon("all-generations"))}
     ${navItem("ideas", "Idea Board", `${(S.ideas || []).length} ideas${(S.ideas || []).some((i) => i.pinned) ? ` · ${(S.ideas || []).filter((i) => i.pinned).length} pinned` : ""}`, pg === "ideas", appIcon("idea-board"))}
+    ${navItem("library", "Captions & hashtags", `${(S.library || []).length} saved`, pg === "library", appIcon("caption-library"))}
     ${navItem("inbox", "Script inbox", S.config?.agent_scripts ? `${S.config.agent_scripts} to review` : "scripts from AI agents", pg === "inbox", appIcon("script-inbox"))}
-    ${sideGroup("projects", "Projects", S.projects.length,
-      S.projects.map((p) => navItem(p.id, p.name, `${siteName(p)} · ${reelsOf(p.id).length} videos`, p.id === pg, avatar(p))).join("")
-        + `<button class="ghost small" id="new-project" style="margin:6px 10px">+ New project</button>`,
+    ${sideGroup("projects", "Projects", S.projects.length, projectTree(pg)
+        + `<div class="side-actions"><button type="button" class="ghost icon-btn" id="new-project" data-tip="New project" aria-label="New project">${ICON.plus}</button>`
+        + `<button type="button" class="ghost icon-btn" id="new-folder" data-tip="New folder" aria-label="New folder">${ICON.folderPlus}</button>`
+        + `<span class="side-hint">drag to reorder</span></div>`,
       !!projectOf(pg))}
     ${sideGroup("catalog", "Catalog", S.sites.length,
-      navItem("sites", "Video sites", `${S.sites.length} sites`, pg === "sites", appIcon("video-sites")), pg === "sites")}
+      navItem("sites", "Video Generation", `${sitesOfKind("generation").length} AI video sites`, pg === "sites", appIcon("video-sites"))
+        + navItem("clip-sites", "Video Clippings", `${sitesOfKind("clipping").length} sites that cut long videos`, pg === "clip-sites", appIcon("video-clipping"))
+        + navItem("cap-sites", "Captions", `${sitesOfKind("caption").length} sites that caption a video`, pg === "cap-sites", appIcon("captions"))
+        + navItem("audio", "Audio", `${(S.audio || []).length} files · ${sitesOfKind("audio").length} sites`, pg === "audio", appIcon("audio"))
+        + navItem("images", "Images", `${(S.images || []).length} pictures · ${sitesOfKind("image").length} sites`, pg === "images", appIcon("images")),
+      ["sites", "clip-sites", "cap-sites", "audio", "images"].includes(pg))}
     ${sideGroup("dashboards", "Dashboards", toPost ? `${toPost} to post` : "",
       PLATFORMS().map((p) => navItem("dash-" + p, PLAT[p].name, dashMeta(p), pg === "dash-" + p, platformIcon(p, 26))).join(""), pg.startsWith("dash-"))}
-    ${sideGroup("instructions", "Instructions", "",
-      navItem("help", "How to use", "step-by-step guide for you", pg === "help", appIcon("how-to-use"))
-        + navItem("help-agents", "For AI agents", "rules and API for Claude Code & co.", pg === "help-agents", appIcon("ai-agents")), pg.startsWith("help"))}`;
+`;
   $$("[data-nav]").forEach((el) => el.onclick = () => go(el.dataset.nav));
   $("#new-project").onclick = () => editProject(null);
+  $("#new-folder").onclick = () => folderDialog();
+  $$("[data-folder-rename], [data-folder-remove]").forEach((b) => b.onclick = (e) => {
+    e.preventDefault(); e.stopPropagation();   // don't open or close the folder
+    const name = b.closest(".side-folder").dataset.folder;
+    if (b.hasAttribute("data-folder-rename")) folderDialog(name); else removeFolder(name);
+  });
+  $$(".side-folder").forEach((d) => d.addEventListener("toggle", () => {
+    const key = "folder:" + d.dataset.folder;
+    if (!!(prefs.sideOpen || {})[key] === d.open) return;
+    prefs.sideOpen = { ...(prefs.sideOpen || {}), [key]: d.open };
+    savePrefs();
+    renderSidebar();
+  }));
   $$(".side-group").forEach((d) => d.addEventListener("toggle", () => {
-    const closed = !d.open;
-    if (!!(prefs.sideClosed || {})[d.dataset.group] === closed) return;   // the initial render, not a click
-    prefs.sideClosed = { ...(prefs.sideClosed || {}), [d.dataset.group]: closed };
+    const open = d.open;
+    if (!!(prefs.sideOpen || {})[d.dataset.group] === open) return;   // the initial render, not a click
+    prefs.sideOpen = { ...(prefs.sideOpen || {}), [d.dataset.group]: open };
     savePrefs();
     renderSidebar();   // update the "you are here" dot
   }));
 }
 const PLATFORMS = () => Object.keys(PLAT);
 
+// ------------------------------------------------------------ Videos load only when you ask
+// Every video shows a "▶ Load" button first; nothing is downloaded until it's pressed (like pictures in Scriptorium).
+// The last KEEP_VIDEOS you loaded stay loaded while you move around; older ones go back to the button.
+const KEEP_VIDEOS = 6, LOADED_VIDEOS = [];
+function videoBox(src, style, small = false) {
+  if (LOADED_VIDEOS.includes(src)) return `<video src="${esc(src)}" controls playsinline preload="metadata" style="${style}"></video>`;
+  return `<div class="video-slot ${small ? "small" : ""}" style="${style}" data-video="${esc(src)}" data-vstyle="${esc(style)}">
+    <button type="button" class="ghost small" title="Load and show this video">▶ ${small ? "Load" : "Load video"}</button></div>`;
+}
+document.addEventListener("click", (e) => {
+  const slot = e.target.closest("[data-video]");
+  if (!slot) return;
+  e.stopPropagation();
+  const src = slot.dataset.video;
+  const at = LOADED_VIDEOS.indexOf(src);
+  if (at >= 0) LOADED_VIDEOS.splice(at, 1);
+  LOADED_VIDEOS.push(src);
+  if (LOADED_VIDEOS.length > KEEP_VIDEOS) LOADED_VIDEOS.shift();
+  const v = document.createElement("video");
+  Object.assign(v, { src, controls: true, playsInline: true, preload: "metadata" });
+  v.setAttribute("style", slot.dataset.vstyle || "");
+  v.className = slot.classList.contains("small") ? "small" : "";
+  slot.replaceWith(v);
+}, true);
+
 function thumb(r, w = 90) {
-  return r.final_file ? `<video data-src="/${esc(r.final_file)}#t=0.5" muted playsinline preload="none" style="width:${w}px;aspect-ratio:${r.final_format === "landscape" ? "16/9" : "9/16"}"></video>`
+  return r.final_file ? videoBox(`/${r.final_file}#t=0.5`, `width:${w}px;aspect-ratio:${r.final_format === "landscape" ? "16/9" : "9/16"}`, true)
     : `<div class="placeholder" style="width:${w}px">${r.phase === "script" ? "Script" : "Not built"}</div>`;
 }
 
@@ -722,7 +1125,7 @@ function accountCard(pl, a, linkedProjects) {
     <div class="row between"><h3 class="row" style="gap:8px">${accDot(a)} ${esc(a.label)}</h3>${connBadge(a)}</div>
     ${connProblem(pl, a)}
     <label>Projects that publish here</label>${projectBoxes}
-    <details ${needsWork ? "open" : ""}><summary class="muted" style="cursor:pointer;margin-top:10px">${ig ? "Name, token, test or remove" : "Name, sign in again, test or remove"}</summary>
+    <details><summary class="muted" style="cursor:pointer;margin-top:10px">${ig ? "Name, token, test or remove" : "Name, sign in again, test or remove"}</summary>
       <label>Name in the studio (optional)</label><input id="acc-name" value="${esc(a.name)}" placeholder="${esc(a.handle || "")}">
       ${ig ? `<label>Instagram user ID (number)</label><input id="ig-id" value="${esc(a.ig_user_id)}">
       <label>Access token ${a.connected ? "(saved; paste a new one to replace it)" : ""}</label><input id="ig-token" type="password" autocomplete="off" placeholder="${a.connected ? "••••••••" : "paste token"}">
@@ -743,7 +1146,9 @@ function wireAccountCard(pl, a) {
     const p = projectOf(cb.dataset.projLink);
     const links = { instagram: [...(p.accounts?.instagram || [])], youtube: [...(p.accounts?.youtube || [])] };
     links[pl] = cb.checked ? [...links[pl].filter((x) => x !== a.id), a.id] : links[pl].filter((x) => x !== a.id);
-    await edit("projects", { id: p.id, accounts: links }).then(() => toast(`${p.name} ${cb.checked ? "now publishes to" : "no longer publishes to"} ${a.label}`)).catch(() => {});
+    await editStep(`${p.name} ${cb.checked ? "now publishes to" : "no longer publishes to"} ${a.label}`, "projects", { id: p.id, accounts: links },
+      { id: p.id, accounts: { instagram: [...(p.accounts?.instagram || [])], youtube: [...(p.accounts?.youtube || [])] } })
+      .then(() => toast(`${p.name} ${cb.checked ? "now publishes to" : "no longer publishes to"} ${a.label}`)).catch(() => {});
   });
   $("#acc-save").onclick = async () => {
     const body = { name: $("#acc-name").value };
@@ -830,12 +1235,12 @@ function statsLine(pl, x) {
 function detailsEditor(pl, r) {
   const d = reelFull(r.id, openDetails.has(pl + r._x.account + r.id))?.publish?.[pl]?.[r._x.account]?.details;
   if (!d) return `<div class="muted" style="font-size:12px;margin-top:6px">Loading…</div>`;
-  if (pl === "instagram") return `<label>Caption</label><textarea class="d-field" data-k="caption" rows="4">${esc(d.caption)}</textarea>`;
+  if (pl === "instagram") return `<label>Caption</label><textarea class="d-field" data-k="caption" data-lib rows="4">${esc(d.caption)}</textarea>`;
   const cats = { 1: "Film & Animation", 2: "Autos & Vehicles", 10: "Music", 15: "Pets & Animals", 17: "Sports", 19: "Travel & Events", 20: "Gaming", 22: "People & Blogs", 23: "Comedy", 24: "Entertainment", 25: "News & Politics", 26: "Howto & Style", 27: "Education", 28: "Science & Technology" };
   return `
     <label>Title (max 100 characters)</label><input class="d-field" data-k="title" maxlength="100" value="${esc(d.title)}">
-    <label>Description</label><textarea class="d-field" data-k="description" rows="4">${esc(d.description)}</textarea>
-    <label>Tags, comma-separated</label><input class="d-field" data-k="tags" value="${esc(d.tags)}">
+    <label>Description</label><textarea class="d-field" data-k="description" data-lib rows="4">${esc(d.description)}</textarea>
+    <label>Tags, comma-separated</label><input class="d-field" data-k="tags" data-lib value="${esc(d.tags)}">
     <div class="row">
       <div><label>Visibility</label><select class="d-field" data-k="privacy">${["public", "unlisted", "private"].map((v) => `<option ${v === d.privacy ? "selected" : ""}>${v}</option>`).join("")}</select></div>
       <div><label>Category</label><select class="d-field" data-k="category">${Object.entries(cats).map(([k, v]) => `<option value="${k}" ${String(k) === String(d.category) ? "selected" : ""}>${v}</option>`).join("")}</select></div>
@@ -860,22 +1265,34 @@ function dashRow(pl, acc, r) {
       ${x.state === "not linked" ? `<div class="muted" style="font-size:12px;margin-top:4px">Its project no longer publishes to ${esc(a?.label || "this account")}.</div>` : ""}
       ${x.error && x.state !== "posted" ? `<div class="err">${esc(x.error)}</div>` : ""}
       ${a?.problem && ["ready", "failed"].includes(x.state) ? `<div class="err">${esc(a.label)} needs reconnecting before this can be uploaded. <a href="#" class="d-reconnect">Reconnect</a></div>` : ""}
+      ${x.schedule && x.state === "scheduled" ? `<div class="sched-line">⏰ Scheduled for <b>${esc(whenText(x.schedule.at))}</b>. Pixel Studios posts it then, so keep it running (a post more than 15 minutes late is never sent).
+        ${r.phase !== "ready" ? `<span class="err">Build it before then, or it won't go out.</span>` : ""} <a href="#" class="d-unsched">Cancel</a></div>` : ""}
+      ${x.schedule?.mode === "youtube" ? `<div class="sched-line">⏰ On YouTube as private; YouTube makes it public on <b>${esc(whenText(x.schedule.at))}</b>.</div>` : ""}
+      ${x.thumbnail_error ? `<div class="muted" style="font-size:12px">${esc(x.thumbnail_error)}</div>` : ""}
       ${statsLine(pl, x)}
       ${canEdit && x.state !== "not linked" ? `<details class="d-box" ${openDetails.has(key) ? "open" : ""}><summary style="cursor:pointer;font-size:12px;margin-top:8px">Edit ${pl === "instagram" ? "caption" : "title, description and settings"} for this ${pl === "instagram" ? "account" : "channel"}</summary>
         ${detailsEditor(pl, r)}<button class="ghost small d-reset" style="margin-top:8px">Reset to the project's template</button></details>` : ""}
       <div class="row" style="margin-top:8px">
         ${["ready", "failed"].includes(x.state) ? `<button class="small d-upload">${x.state === "failed" ? "Try again" : `Upload to ${esc(a?.label || PLAT[pl].name)}`}</button>` : ""}
+        ${["ready", "failed", "not ready"].includes(x.state) && r.phase !== "script" ? `<button class="ghost small d-sched">⏰ Schedule…</button>` : ""}
         ${x.state === "not ready" && r.phase !== "script" && ready ? `<button class="ghost small d-build">Build</button>` : ""}
         ${x.state === "posted" ? `<button class="ghost small d-stats">Stats</button>` : ""}
         ${x.permalink || x.url ? `<a href="${esc(x.permalink || x.url)}" target="_blank" rel="noopener" style="font-size:12px">View on ${PLAT[pl].name} ↗</a>` : ""}
         <button class="ghost small d-open">Open video</button>
         ${x.state === "posted" ? `<button class="ghost small d-forget" title="If you deleted it on ${PLAT[pl].name}">Deleted there? Allow posting again</button>` : ""}
       </div>
+      <div class="sched-form" hidden>
+        <label class="b-range">Post on <input type="datetime-local" class="s-at"></label>
+        ${pl === "youtube" ? `<label class="check" style="margin:0"><input type="radio" name="s-mode-${esc(r.id)}" value="studio" checked> Pixel Studios uploads it then (keep it running)</label>
+          <label class="check" style="margin:0"><input type="radio" name="s-mode-${esc(r.id)}" value="youtube"> Upload now as private; YouTube makes it public then (works with this Mac off)</label>`
+          : `<span class="muted" style="font-size:12px">Instagram can't schedule through its API, so Pixel Studios posts it then: keep it running.</span>`}
+        <span class="row" style="gap:6px"><button type="button" class="small s-go">Schedule</button><button type="button" class="ghost small s-cancel">Cancel</button></span>
+      </div>
     </div></div>`;
 }
 
 function wireDashRow(pl, acc, r, row) {
-  const base = `reels/${r.id}/publish/${pl}/${acc}`;
+  const base = `reels/${r.id}/publish/${pl}/${acc}`, x0 = r._x;
   const a = accountOf(pl, acc);
   $(".d-open", row).onclick = () => go(r.project_id, r.id);
   $(".d-reconnect", row)?.addEventListener("click", (e) => { e.preventDefault(); reconnect(pl, acc); });
@@ -889,6 +1306,27 @@ function wireDashRow(pl, acc, r, row) {
   });
   $$(".d-field", row).forEach((f) => f.onchange = () => edit(base, { [f.dataset.k]: f.type === "checkbox" ? f.checked : f.value }));
   $(".d-reset", row)?.addEventListener("click", () => edit(base, { reset: true }));
+  $(".d-sched", row)?.addEventListener("click", () => {
+    const f = $(".sched-form", row);
+    f.hidden = !f.hidden;
+    const d = new Date(Date.now() + 60 * 60 * 1000); d.setMinutes(0, 0, 0); d.setHours(d.getHours() + 1);
+    const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    if (!$(".s-at", f).value) $(".s-at", f).value = local;
+  });
+  $(".s-cancel", row)?.addEventListener("click", () => { $(".sched-form", row).hidden = true; });
+  $(".s-go", row)?.addEventListener("click", async () => {
+    const v = $(".s-at", row).value;
+    if (!v) return toast("Pick a day and time.");
+    const at = new Date(v).toISOString(), mode = $(`input[name="s-mode-${CSS.escape(r.id)}"]:checked`, row)?.value || "studio";
+    if (mode === "youtube" && !confirm(`Upload "${r.title}" to ${a?.label || "YouTube"} now as private, to go public on ${whenText(at)}?`)) return;
+    await act(`Scheduled “${short(r.title)}” for ${a?.label || PLAT[pl].name} on ${whenText(at)}`, () => call("POST", `${base}/schedule`, { at, mode }),
+      () => call("POST", `${base}/schedule`, { cancel: true }), pagePath())
+      .then(() => toast(mode === "youtube" ? "Uploading as private; YouTube will publish it then." : `Scheduled for ${whenText(at)}`)).catch(() => {});
+  });
+  $(".d-unsched", row)?.addEventListener("click", (e) => { e.preventDefault();
+    const was = x0.schedule;
+    act(`Cancelled the schedule of “${short(r.title)}”`, () => call("POST", `${base}/schedule`, { cancel: true }), () => call("POST", `${base}/schedule`, { at: was.at, mode: was.mode }), pagePath()).catch(() => {});
+  });
   $(".d-upload", row)?.addEventListener("click", async () => {
     const d = r._x.details;
     const what = pl === "youtube" ? `${kindLabel(r)}, ${d.privacy}` : "public Reel";
@@ -897,8 +1335,13 @@ function wireDashRow(pl, acc, r, row) {
   });
 }
 
-// ------------------------------------------------------------ Alerts: error boxes that stay until closed
-// Expired sign-ins, the studio not answering, and anything that failed. Shown under the top bar on every page.
+// ------------------------------------------------------------ Alerts: error boxes under the top bar
+// Expired sign-ins, the studio not answering, and anything that failed. Each one fades away by itself after
+// ALERT_SECONDS (paused while the pointer is on it) and doesn't come back until something changes. Lasting problems
+// stay visible where they matter: the left menu ("⚠ reconnect needed") and the account's card in its dashboard.
+// Only "Pixel Studios isn't responding" stays, until the studio answers again.
+const ALERT_SECONDS = 8;
+const alertTimers = new Map();   // alert key -> timer
 const errorsList = [];   // [{id, msg, n, at}]
 let errorSeq = 0;
 const LONG_WAIT_MIN = 15;   // a clip waiting this long: the site may have signed the user out
@@ -955,14 +1398,29 @@ function renderAlerts() {
       <span class="alert-icon">${i.cls === "warn" ? "⚠" : "⛔"}</span><div class="grow">${i.html}</div>
       ${(i.actions || []).map(([label, act]) => `<button class="small ${act === "reconnect" ? "" : "ghost"}" data-act="${act}">${label}</button>`).join("")}
       ${i.sticky ? "" : `<button class="ghost small alert-x" title="${i.err ? "Close" : "Hide until next time"}">✕</button>`}</div>`).join("");
+  const dismiss = (i) => {
+    clearTimeout(alertTimers.get(i.key));
+    alertTimers.delete(i.key);
+    if (i.err) { const at = errorsList.findIndex((e) => e.id === i.err); if (at >= 0) errorsList.splice(at, 1); }
+    else sessionStorage.setItem("pixelstudios-hidden-alerts", JSON.stringify([...new Set([...hiddenAlerts(), i.key])]));
+    renderAlerts();
+  };
+  const later = (i, el, sec) => {
+    clearTimeout(alertTimers.get(i.key));
+    alertTimers.set(i.key, setTimeout(() => {
+      const now = $(`[data-key="${CSS.escape(i.key)}"]`, box);
+      if (now) { now.classList.add("leaving"); setTimeout(() => dismiss(i), 400); } else dismiss(i);
+    }, sec * 1000));
+  };
   $$("[data-alert]", box).forEach((el) => {
     const i = shown[Number(el.dataset.alert)];
+    el.dataset.key = i.key;
     $$("[data-act]", el).forEach((b) => b.onclick = () => b.dataset.act === "reconnect" ? reconnect(i.pl, i.acc) : checkConnections());
-    $(".alert-x", el)?.addEventListener("click", () => {
-      if (i.err) { const at = errorsList.findIndex((e) => e.id === i.err); if (at >= 0) errorsList.splice(at, 1); }
-      else sessionStorage.setItem("pixelstudios-hidden-alerts", JSON.stringify([...hidden, i.key]));
-      renderAlerts();
-    });
+    $(".alert-x", el)?.addEventListener("click", () => dismiss(i));
+    if (i.sticky) return;
+    if (!alertTimers.has(i.key)) later(i, el, ALERT_SECONDS);
+    el.addEventListener("mouseenter", () => { clearTimeout(alertTimers.get(i.key)); alertTimers.set(i.key, 0); });
+    el.addEventListener("mouseleave", () => later(i, el, 3));
   });
 }
 
@@ -1217,7 +1675,8 @@ function renderIdeas() {
   $("#idea-sort").onchange = (e) => { prefs.ideaSort = e.target.value; savePrefs(); renderIdeas(); };
   $$("[data-idea]").forEach((card) => {
     const idea = ideas.find((i) => i.id === card.dataset.idea);
-    $(".i-pin", card).onclick = () => edit(`ideas/${idea.id}`, { pinned: !idea.pinned });
+    $(".i-pin", card).onclick = () => editStep(`${idea.pinned ? "Unpinned" : "Pinned"} the idea “${short(idea.title || idea.text)}”`, `ideas/${idea.id}`,
+      { pinned: !idea.pinned }, { pinned: !!idea.pinned }).catch(() => {});
     $(".i-edit", card).onclick = async () => editIdea(ideaFull(idea.id, false) || await fetchFull("ideas", idea.id, IDEAS_FULL) || idea);
     $(".i-more", card)?.addEventListener("click", (e) => { e.preventDefault(); ideaFull(idea.id); });
     $(".i-video", card).onclick = () => ideaToVideo(idea);
@@ -1239,7 +1698,7 @@ function ideaCard(i) {
       ${pics.length > 4 ? `<span class="more" data-view="4">+${pics.length - 4}</span>` : ""}</div>` : ""}
     ${ideaNote(i)}
     <div class="muted" style="font-size:11px;margin-top:8px">${p ? `${avatar(p, 14)} ${esc(p.name)} · ` : ""}${esc(fmtDate(i.updated || i.created))}
-      ${vids.length ? ` · videos: ${vids.map((r) => `<a href="#/${esc(r.project_id)}/${esc(r.id)}">${esc(r.title)}</a>`).join(", ")}` : ""}</div>
+      ${vids.length ? ` · videos: ${vids.map((r) => `<a href="/${esc(r.project_id)}/${esc(r.id)}">${esc(r.title)}</a>`).join(", ")}` : ""}</div>
     <div class="row" style="margin-top:8px">
       <button class="ghost small i-edit">Edit</button>
       <button class="ghost small i-video">Make a video</button>
@@ -1267,7 +1726,8 @@ function editIdea(idea) {
   const note = { html: idea.html || "", text: idea.text || "" };
   const wire = () => {
     wireRich("ei-text", (html, text) => { note.html = html; note.text = text; });
-    $$("[data-cap]").forEach((c) => c.onchange = () => edit(`ideas/${idea.id}/images/${c.dataset.cap}`, { caption: c.value }));
+    $$("[data-cap]").forEach((c) => c.onchange = () => editStep(`Changed a picture caption of “${short(idea.title)}”`, `ideas/${idea.id}/images/${c.dataset.cap}`,
+      { caption: c.value }, { caption: (idea.images || []).find((x) => x.id === c.dataset.cap)?.caption || "" }, "/ideas").catch(() => {}));
     $$("[data-rm]").forEach((b) => b.onclick = async () => {
       if (!confirm("Remove this picture?")) return;
       const i = await call("DELETE", `ideas/${idea.id}/images/${b.dataset.rm}`).catch(() => null);
@@ -1285,8 +1745,9 @@ function editIdea(idea) {
     wire();
   };
   modal(render(idea), async (fd) => {
-    const saved = await call("POST", `ideas/${idea.id}`, { title: fd.get("title"), text: note.text, html: note.html, color: fd.get("color") || "",
-      pinned: fd.get("pinned") === "on", project_id: $("#ei-project").value }).catch(() => null);
+    const now = { title: fd.get("title"), text: note.text, html: note.html, color: fd.get("color") || "", pinned: fd.get("pinned") === "on", project_id: $("#ei-project").value };
+    const was = { title: idea.title || "", text: idea.text || "", html: idea.html || "", color: idea.color || "", pinned: !!idea.pinned, project_id: idea.project_id || "" };
+    const saved = await editStep(`Edited the idea “${short(now.title || now.text)}”`, `ideas/${idea.id}`, now, was, "/ideas", false).catch(() => null);
     if (!saved) return false;
     toast("Idea saved");
   });
@@ -1335,40 +1796,191 @@ function ideaToVideo(idea) {
 // ------------------------------------------------------------ Video sites
 function siteCard(x) {
   const used = S.projects.filter((s) => s.site === x.id);
-  return `<div class="card">
+  return `<div class="card" data-site-card="${esc(x.id)}" data-site="${esc(x.id)}">
     <div class="row between"><h3>${esc(x.name)} <span class="badge ${x.plan === "paid" ? "waiting" : x.plan === "free" ? "ready" : ""}">${esc(x.plan || "free + paid")}</span> ${x.custom ? `<span class="badge">yours</span>` : ""}</h3>
       <div class="row"><a href="${esc(x.url)}" target="_blank" rel="noopener">Open ↗</a>
       ${x.custom ? `<button class="ghost small" data-edit-site="${esc(x.id)}">Edit</button>` : ""}
-      <button class="small" data-make="${esc(x.id)}">Make a project</button></div></div>
+      ${["generation", "clipping"].includes(siteKind(x)) ? `<button class="small" data-make="${esc(x.id)}">Make a project</button>` : ""}</div></div>
     ${x.note ? `<div class="muted" style="margin-top:4px">${esc(x.note)}</div>` : ""}
     <div class="muted" style="font-size:12px;margin-top:6px">Downloads recognised from: ${x.match_domains.map(esc).join(", ")}</div>
-    ${used.length ? `<div style="font-size:12px;margin-top:4px">Used by: ${used.map((s) => `<a href="#/${esc(s.id)}">${esc(s.name)}</a>`).join(", ")}</div>` : ""}
+    ${used.length ? `<div style="font-size:12px;margin-top:4px">Used by: ${used.map((s) => `<a href="/${esc(s.id)}">${esc(s.name)}</a>`).join(", ")}</div>` : ""}
+    ${["generation", "clipping"].includes(siteKind(x)) ? marksSection(x) : ""}
   </div>`;
 }
 
-function renderSites() {
-  const mine = S.sites.filter((x) => x.custom), builtIn = S.sites.filter((x) => !x.custom);
+// ---- Catalog: where each site puts its watermark. Areas are % of the picture, so they fit any shape; every crop box of a
+// project on that site shades them and writes "watermark" on them. Drag an area to move it, its corner to resize it.
+const openMarks = new Set();
+function marksSection(x) {
+  const n = (x.watermarks || []).length;
+  const tr = (x.times || []).length ? ` · ${(x.times || []).length} timed` : "";
+  const hint = (x.watermarks_own || x.trim_own ? `${n} area${n === 1 ? "" : "s"}, set by you` : n ? `${n} area${n === 1 ? "" : "s"}, default` : "not set") + tr;
+  return `<details class="site-marks" data-site="${esc(x.id)}" ${openMarks.has(x.id) ? "open" : ""}><summary>Watermark areas<span class="ep-hint">${esc(hint)}</span></summary>
+    <div class="mark-ed" data-site="${esc(x.id)}">
+      <div class="mark-stage" style="aspect-ratio:9/16;width:150px"><span class="mark-bg">${esc(x.name)}</span></div>
+      <div class="grow">
+        <div class="row" style="gap:6px"><b style="font-size:13px">Where on the picture</b>${help(`Where ${x.name} puts its watermark on downloaded videos. The crop boxes of your projects on this site shade these areas and mark them “watermark”, so you can crop them away. Drag an area to move it and its corner to resize it.${x.watermarks_note ? " About the default: " + x.watermarks_note : ""}`)}</div>
+        <div class="row" style="gap:6px;margin-top:10px"><b style="font-size:13px">When in the video</b>${help(`Parts of ${x.name}'s videos with a mark on the whole picture: an intro logo, an end card, or a logo that flashes in the middle. Add one per time it shows; “before the end” counts back from the end (2 to 0 = the last 2 s). New clips from this site are trimmed or cut there; you can change each clip.${x.times_note ? " About the default: " + x.times_note : ""}`)}</div>
+        ${timesEditor(x.times, "m-times")}
+        <div class="row" style="margin-top:6px;gap:6px">
+          <button type="button" class="ghost small m-add">+ Add an area</button>
+          <button type="button" class="ghost small m-shape" data-tip="Look at the areas on a landscape picture">Show 16:9</button>
+          <button type="button" class="small m-save" disabled>Save</button>
+          ${x.watermarks_own ? `<button type="button" class="ghost small m-reset" data-tip="Forget your areas and use the default">Use the default</button>` : ""}
+        </div>
+      </div>
+    </div></details>`;
+}
+function wireMarks(ed) {
+  const x = siteOf(ed.dataset.site), stage = $(".mark-stage", ed);
+  let areas = (x.watermarks || []).map((a) => ({ ...a }));
+  const before = areas.map((a) => ({ ...a }));
+  const dirty = () => { ed.classList.add("dirty"); $(".m-save", ed).disabled = false; };
+  const draw = () => {
+    $$(".mark-box", stage).forEach((b) => b.remove());
+    areas.forEach((a, i) => stage.insertAdjacentHTML("beforeend", `<div class="mark-box" data-i="${i}" style="left:${a.x}%;top:${a.y}%;width:${a.w}%;height:${a.h}%">
+      <span>${esc(a.label || "watermark")}</span><i class="mh" data-i="${i}"></i><button type="button" class="mx" data-i="${i}" aria-label="Remove this area">×</button></div>`));
+  };
+  stage.addEventListener("pointerdown", (e) => {
+    const box = e.target.closest(".mark-box");
+    if (!box || e.target.closest(".mx") || e.button !== 0) return;
+    e.preventDefault();
+    hideTip();
+    const i = Number(box.dataset.i), a = areas[i], s0 = { ...a }, rr = stage.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY;
+    const resize = e.target.classList.contains("mh");
+    box.setPointerCapture(e.pointerId);
+    const move = (ev) => {
+      const dx = (ev.clientX - x0) / rr.width * 100, dy = (ev.clientY - y0) / rr.height * 100, r1 = (v) => Math.round(v * 10) / 10;
+      if (resize) { a.w = r1(Math.max(2, Math.min(100 - a.x, s0.w + dx))); a.h = r1(Math.max(2, Math.min(100 - a.y, s0.h + dy))); }
+      else { a.x = r1(Math.max(0, Math.min(100 - a.w, s0.x + dx))); a.y = r1(Math.max(0, Math.min(100 - a.h, s0.y + dy))); }
+      Object.assign(box.style, { left: a.x + "%", top: a.y + "%", width: a.w + "%", height: a.h + "%" });
+      dirty();
+    };
+    const up = () => { box.removeEventListener("pointermove", move); box.removeEventListener("pointerup", up); box.removeEventListener("pointercancel", up); };
+    box.addEventListener("pointermove", move);
+    box.addEventListener("pointerup", up);
+    box.addEventListener("pointercancel", up);
+  });
+  stage.addEventListener("click", (e) => { const b = e.target.closest(".mx"); if (b) { areas.splice(Number(b.dataset.i), 1); draw(); dirty(); } });
+  wireTimes($(".m-times", ed), dirty);
+  $(".m-add", ed).onclick = () => { if (areas.length >= 6) return toast("At most 6 areas per site."); areas.push({ label: "watermark", x: 62, y: 88, w: 34, h: 8 }); draw(); dirty(); };
+  $(".m-shape", ed).onclick = (e) => {
+    const wide = stage.style.aspectRatio.startsWith("16");
+    stage.style.aspectRatio = wide ? "9/16" : "16/9"; stage.style.width = wide ? "150px" : "280px";
+    e.target.textContent = wide ? "Show 16:9" : "Show 9:16";
+  };
+  const send = (body) => call("POST", `sites/${encodeURIComponent(x.id)}/watermarks`, body);
+  const page = "/" + KIND_PAGE[siteKind(x)];
+  $(".m-save", ed).onclick = async () => {
+    ed.classList.remove("dirty");
+    const now = areas.map((a) => ({ ...a })), wasOwn = !!x.watermarks_own || !!x.trim_own;
+    const times = readTimes($(".m-times", ed));
+    await act(`Changed the watermark marks of “${x.name}”`, () => send({ areas: now, times }),
+      () => wasOwn ? send({ areas: before, times: x.times }) : send({ reset: true }), page)
+      .then(() => toast(`Watermark areas of ${x.name} saved`)).catch(() => ed.classList.add("dirty"));
+  };
+  $(".m-reset", ed)?.addEventListener("click", () => act(`Set the watermark areas of “${x.name}” back to the default`, () => send({ reset: true }), () => send({ areas: before }), page).catch(() => {}));
+  ed.closest("details").addEventListener("toggle", (e) => { if (e.target.open) openMarks.add(x.id); else openMarks.delete(x.id); });
+  draw();
+}
+
+const SITE_KINDS = ["generation", "clipping", "caption", "audio", "image"];
+const siteKind = (x) => SITE_KINDS.includes(x?.kind) ? x.kind : "generation";
+const KIND_PAGE = { generation: "sites", clipping: "clip-sites", caption: "cap-sites", audio: "audio", image: "images" };
+const KIND_INFO = {
+  generation: ["Video Generation", "AI sites that make video from your words. Free plans change often, so check each one."],
+  clipping: ["Video Clippings", "Sites that turn a long video into short clips: they find the moments, reframe to 9:16 and add captions. A clipping project keeps the long video's link with each short. Every free plan has limits (watermark, 720p, or clips kept only a few days), so check each one."],
+  caption: ["Captions", "Sites that add animated captions to a finished video. On a video's page, <b>Final video → Captions</b> exports the video, opens the site, and picks up the captioned video when you download it; that version is then the one posted."],
+  audio: ["Audio", "Your music and voiceovers, and sites to find or make them. Add any of them to a finished video in <b>Final video → Sound</b>; they're mixed in when it's built. Check each track's licence before posting, especially on a monetised account."],
+  image: ["Images", "Your pictures, and sites that make them. A video's YouTube thumbnail can be picked from here, and thumbnails you make can be kept here for later."],
+};
+const sitesOfKind = (k) => S.sites.filter((x) => siteKind(x) === k);
+const isClipping = (p) => siteKind(siteOf(p?.site)) === "clipping";
+function renderSites(kind = "generation") {
+  const list = sitesOfKind(kind), mine = list.filter((x) => x.custom), builtIn = list.filter((x) => !x.custom);
   $("#main").innerHTML = `
     <div class="card">
-      <div class="row between"><h2>Video sites</h2><button id="add-site">+ Add your own site</button></div>
-      <div class="muted">The sites you can build a project on, free or paid. Free plans change often, so check each one.
-        Each download is matched to its site by where your Mac says it came from.</div>
+      <div class="row between"><h2>${KIND_INFO[kind][0]}</h2><button id="add-site">+ Add your own site</button></div>
+      <div class="muted">${KIND_INFO[kind][1]}${["generation", "clipping", "caption"].includes(kind) ? " Each download is matched to its site by where your Mac says it came from." : ""}</div>
     </div>
+    ${kind === "audio" ? audioLibrary() : kind === "image" ? imageLibrary() : ""}
     ${mine.length ? `<div class="side-title">Your sites</div>${mine.map(siteCard).join("")}` : ""}
     <div class="side-title">Built in <span style="text-transform:none;letter-spacing:0">(from settings.txt)</span></div>
     ${builtIn.map(siteCard).join("")}`;
-  $("#add-site").onclick = () => editSite(null);
+  $("#add-site").onclick = () => editSite(null, kind);
   $$("[data-make]").forEach((b) => b.onclick = () => editProject(null, b.dataset.make));
   $$("[data-edit-site]").forEach((b) => b.onclick = () => editSite(siteOf(b.dataset.editSite)));
+  $$(".mark-ed").forEach(wireMarks);
+  if (kind === "audio") wireAudioLibrary();
+  if (kind === "image") wireImageLibrary();
 }
 
-function editSite(x) {
-  const st = x || { name: "", url: "https://", note: "", domains: [], plan: "free + paid" };
+// ---- Catalog → Audio: your music and voiceovers (user-data/audio/). They play only when you press play.
+function audioLibrary() {
+  const list = S.audio || [];
+  return `<div class="card" id="aud-lib"><div class="row between"><h3>Your audio</h3><span class="muted" style="font-size:12px">${list.length} file${list.length === 1 ? "" : "s"}</span></div>
+    <div class="row" style="gap:8px;margin-top:6px"><select id="au-kind"><option value="music">Music</option><option value="voice">Voiceover</option></select>
+      <label class="small" style="margin:0;cursor:pointer;color:var(--accent)">Add audio files…<input type="file" id="au-file" accept=".mp3,.m4a,.wav,.aac,.ogg,.flac,audio/*" multiple hidden></label>
+      <span class="muted" id="au-note" style="font-size:12px">MP3, M4A, WAV, AAC, OGG or FLAC</span></div>
+    ${list.map((a) => `<div class="aud-row" data-aud="${esc(a.id)}">
+      <span class="badge">${a.kind === "voice" ? "🎙 voice" : "🎵 music"}</span><input class="au-name" value="${esc(a.name)}" maxlength="80">
+      <span class="muted" style="font-size:12px">${secs(a.duration)} s</span>
+      <audio controls preload="none" src="/${esc(a.url)}"></audio>
+      <input class="au-noteval" value="${esc(a.note || "")}" placeholder="Note, e.g. licence: Pixabay, no credit needed" maxlength="200">
+      <button type="button" class="mini-btn au-del" data-tip="Delete this file" aria-label="Delete">${ICON.cross}</button></div>`).join("")
+      || `<div class="empty">No audio yet. Add music you may use, or a voiceover you recorded or made on one of the sites below.</div>`}</div>`;
+}
+function wireAudioLibrary() {
+  $("#au-file").onchange = async (e) => {
+    for (const f of [...e.target.files]) {
+      $("#au-note").textContent = "Adding " + f.name + "…";
+      await call("POST", `audio/upload?kind=${$("#au-kind").value}&name=${encodeURIComponent(f.name.replace(/\.[^.]*$/, ""))}`, f, { "X-Filename": encodeURIComponent(f.name) }).catch(() => {});
+    }
+    toast("Added to your audio");
+  };
+  $$(".aud-row").forEach((row) => {
+    const id = row.dataset.aud, a = (S.audio || []).find((x) => x.id === id);
+    $(".au-name", row).onchange = (e) => editStep(`Renamed the audio “${a.name}”`, `audio/${id}`, { name: e.target.value }, { name: a.name }, "/audio", false).catch(() => {});
+    $(".au-noteval", row).onchange = (e) => editStep(`Changed the note of “${a.name}”`, `audio/${id}`, { note: e.target.value }, { note: a.note || "" }, "/audio", false).catch(() => {});
+    $(".au-del", row).onclick = () => confirm(`Delete “${a.name}”? Videos built with it keep it; new builds leave it out. This can't be undone.`) && call("DELETE", `audio/${id}`).catch(() => {});
+  });
+}
+// ---- Catalog → Images: your pictures (user-data/images/library/), for thumbnails
+function imageLibrary() {
+  const list = S.images || [];
+  return `<div class="card" id="img-lib"><div class="row between"><h3>Your images</h3><span class="muted" style="font-size:12px">${list.length} picture${list.length === 1 ? "" : "s"}</span></div>
+    <div class="row" style="gap:8px;margin-top:6px"><label class="small" style="margin:0;cursor:pointer;color:var(--accent)">Add pictures…<input type="file" id="im-file" accept="image/*,.heic,.heif" multiple hidden></label>
+      <span class="muted" id="im-note" style="font-size:12px">Made a picture on a site below? Download it, then add it here.</span></div>
+    <div class="img-grid">${list.map((x) => `<figure class="img-item" data-img="${esc(x.id)}"><img data-src="/${esc(x.url)}" alt="">
+      <figcaption><input class="im-name" value="${esc(x.name)}" maxlength="80"><span class="muted" style="font-size:11px">${x.source === "thumbnail" ? "kept thumbnail" : "uploaded"}</span>
+        <button type="button" class="mini-btn im-del" aria-label="Delete" data-tip="Delete this picture">${ICON.cross}</button></figcaption></figure>`).join("")
+      || `<div class="empty">No pictures yet.</div>`}</div></div>`;
+}
+function wireImageLibrary() {
+  $("#im-file").onchange = async (e) => {
+    for (const f of [...e.target.files]) {
+      $("#im-note").textContent = "Adding " + f.name + "…";
+      await call("POST", `images/upload?name=${encodeURIComponent(f.name.replace(/\.[^.]*$/, ""))}`, f, { "X-Filename": encodeURIComponent(f.name) }).catch(() => {});
+    }
+    toast("Added to your images");
+  };
+  $$(".img-item").forEach((fig) => {
+    const id = fig.dataset.img, x = (S.images || []).find((y) => y.id === id);
+    $(".im-name", fig).onchange = (e) => editStep(`Renamed the picture “${x.name}”`, `images/${id}`, { name: e.target.value }, { name: x.name }, "/images", false).catch(() => {});
+    $(".im-del", fig).onclick = () => confirm(`Delete “${x.name}”? This can't be undone.`) && call("DELETE", `images/${id}`).catch(() => {});
+  });
+}
+
+function editSite(x, kind = "generation") {
+  const st = x || { name: "", url: "https://", note: "", domains: [], plan: "free + paid", kind };
   modal(`
     <h2>${x ? "Edit your site" : "Add your own site"}</h2>
     <div class="muted">Any website that makes videos you can download, free or paid. It's kept in <code>user-data/sites/</code>.</div>
     <label>Name</label><input name="name" required value="${esc(st.name)}" ${x ? "readonly" : ""} placeholder="e.g. My favourite generator">
     <label>Address the studio opens (the page where you make a video)</label><input name="url" required type="url" pattern="https?://.+" value="${esc(st.url)}">
+    <label>Kind</label>
+    <select name="kind">${[["generation", "Video generation (makes video from words)"], ["clipping", "Video clipping (cuts long videos into shorts)"], ["caption", "Captions (adds captions to a finished video)"],
+      ["audio", "Audio (music or voiceovers)"], ["image", "Images (makes pictures)"]].map(([k, l]) => `<option value="${k}" ${siteKind(st) === k ? "selected" : ""}>${l}</option>`).join("")}</select>
     <label>Plan</label>
     <select name="plan">${["free", "free + paid", "paid"].map((p) => `<option ${p === (st.plan || "free + paid") ? "selected" : ""}>${p}</option>`).join("")}</select>
     <label>Notes (price, credits, watermark, what it's good at)</label><textarea name="note" rows="2">${esc(st.note)}</textarea>
@@ -1380,10 +1992,16 @@ function editSite(x) {
     </div>`, async (fd) => {
     const body = Object.fromEntries(fd);
     if (x) body.id = x.id;
-    const saved = await call("POST", "sites", body).catch(() => null);
+    const page = KIND_PAGE[body.kind] || "sites";   // show it in its own part of the catalog
+    const was = x && { id: x.id, name: x.name, url: x.url, note: x.note || "", plan: x.plan, kind: siteKind(x), domains: (x.domains || []).join(", ") };
+    let sid = x?.id;
+    const saved = await act(x ? `Edited the site “${x.name}”` : `Added the site “${body.name}”`,
+      async () => { const d = await call("POST", "sites", sid ? { ...body, id: sid } : body); sid = d.id; return d; },
+      () => x ? call("POST", "sites", was) : call("DELETE", `sites/${sid}`), "/" + page).catch(() => null);
     if (!saved) return false;
-    toast(`${saved.name} saved`);
-    go("sites");
+    toast(`${saved.name} saved in ${KIND_INFO[siteKind(saved)][0]}`);
+    go(page);
+    setTimeout(() => { const card = $(`[data-site-card="${CSS.escape(saved.id)}"]`); card?.scrollIntoView({ block: "center" }); card?.classList.add("flash"); }, 60);
   });
   $("#site-del")?.addEventListener("click", async () => {
     if (!confirm(`Remove "${x.name}"?`)) return;
@@ -1392,13 +2010,458 @@ function editSite(x) {
 }
 
 // ------------------------------------------------------------ Project
-function cropBox(c = {}, fmt = "vertical") {
-  const v = (k) => Number(c[k] || 0);
-  return `<div class="crop-preview" title="Red = cut off" style="${fmt === "landscape" ? "width:140px;aspect-ratio:16/9" : ""}">
-    <div style="left:0;right:0;top:0;height:${v("top")}%"></div>
-    <div style="left:0;right:0;bottom:0;height:${v("bottom")}%"></div>
-    <div style="top:0;bottom:0;left:0;width:${v("left")}%"></div>
-    <div style="top:0;bottom:0;right:0;width:${v("right")}%"></div></div>`;
+
+// Crop & formats (cutting off watermarks, and the shapes a video is made in), drawn: drag the box's edges or corners (or the middle to move it); red is cut off. The numbers stay
+// in step. Percentages are of the downloaded video, so the box sits on a frame in the project's shape (the shape the
+// sites make), or on one of the project's own clips after "Show a clip behind".
+// "Lock shape" keeps the box in the version's shape (9:16, 16:9, 1:1, 4:5), so what you frame is exactly what's kept.
+// A project has its main crop (its own shape, used for posting) and up to 4 extra versions, each made from every clip
+// and built into its own finished video, for posting the same video in other shapes.
+const EDGES = ["top", "bottom", "left", "right"];
+const SHAPES = { vertical: ["Vertical 9:16", 9 / 16], landscape: ["Landscape 16:9", 16 / 9], square: ["Square 1:1", 1], portrait: ["Portrait 4:5", 4 / 5],
+  pin: ["Tall 2:3", 2 / 3], classic: ["Classic 4:3", 4 / 3] };
+// What each version is for: [id, name, shape], grouped by where it's posted. The plain shapes are presets too (id = shape).
+const PRESET_GROUPS = [
+  ["Instagram", [["ig-reel", "Instagram Reel", "vertical"], ["ig-story", "Instagram Story", "vertical"], ["ig-post-portrait", "Instagram post, portrait", "portrait"], ["ig-post-square", "Instagram post, square", "square"]]],
+  ["YouTube", [["yt-short", "YouTube Short", "vertical"], ["yt-video", "YouTube video", "landscape"]]],
+  ["TikTok", [["tiktok", "TikTok video", "vertical"]]],
+  ["Facebook", [["fb-reel", "Facebook Reel", "vertical"], ["fb-post", "Facebook feed post", "portrait"], ["fb-square", "Facebook post, square", "square"]]],
+  ["X (Twitter)", [["x-video", "X video, wide", "landscape"], ["x-square", "X video, square", "square"]]],
+  ["LinkedIn", [["li-square", "LinkedIn post, square", "square"], ["li-portrait", "LinkedIn post, portrait", "portrait"], ["li-wide", "LinkedIn video, wide", "landscape"]]],
+  ["Pinterest", [["pinterest-pin", "Pinterest pin", "pin"], ["pin-video", "Pinterest video, tall", "vertical"]]],
+  ["Snapchat", [["snap", "Snapchat Spotlight", "vertical"]]],
+  ["Plain shapes", Object.entries(SHAPES).map(([k, [label]]) => [k, label, k])],
+];
+const PRESETS = Object.fromEntries(PRESET_GROUPS.flatMap(([, list]) => list.map(([id, name, shape]) => [id, { name, shape }])));
+const ratioTag = (shape) => SHAPES[shape][0].split(" ")[1];
+// Everything about one size choice: a preset ("ig-post-square"), one of your saved sizes ("c-<id>", kept in settings),
+// or the size a version already has when its saved size was removed ("own-1200x628").
+function sizeInfo(id) {
+  if (PRESETS[id]) { const { name, shape } = PRESETS[id]; return { id, name, shape, ratio: SHAPES[shape][1], tag: ratioTag(shape) }; }
+  const own = (id || "").match(/^own-(\d+)x(\d+)$/);
+  const c = own ? { name: `Custom ${own[1]}×${own[2]}`, width: +own[1], height: +own[2] } : customSizes().find((x) => "c-" + x.id === id);
+  if (c) return { id, name: c.name, shape: "custom", width: c.width, height: c.height, ratio: c.width / c.height, tag: `${c.width}×${c.height}` };
+  return sizeInfo("square");
+}
+const sizeIdOf = (v) => v.shape === "custom" ? (customSizes().some((x) => "c-" + x.id === v.preset) ? v.preset : `own-${v.width}x${v.height}`)
+  : PRESETS[v.preset]?.shape === v.shape ? v.preset : v.shape;
+const customSizes = () => S.config?.custom_sizes || [];
+// Saved without redrawing the page, so a crop being edited (not saved yet) stays as it is.
+async function saveSizes(list) {
+  const res = await fetch("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ custom_sizes: list }) })
+    .catch(() => null);
+  const d = res ? await res.json().catch(() => ({})) : {};
+  if (!res?.ok) { showError(d.error || "Pixel Studios didn't answer, so the size wasn't saved."); throw new Error(d.error || "offline"); }
+  S.config = { ...S.config, custom_sizes: d.custom_sizes || [] };
+  return d;
+}
+const MAX_VERSIONS = 4;
+const mainShapeNote = (fmt) => SHAPES[fmt][0] + (fmt === "landscape" ? " · YouTube videos" : " · Instagram Reels, YouTube Shorts") + " · the project's shape, used for posting";
+const cropSummary = (c = {}) => EDGES.some((k) => Number(c[k] || 0)) ? EDGES.map((k) => `${k} ${+Number(c[k] || 0).toFixed(1)}%`).join(" · ") : "nothing cut off";
+const cropsSummary = (crop, crops = []) => cropSummary(crop) + (crops.length ? ` · +${crops.length} version${crops.length === 1 ? "" : "s"}` : "");
+// ---- Your own watermark: a saved picture or line of text, stamped on the video at Build. A setting is
+// {mark, x, y, size, opacity} (x, y = where its centre sits, in % of the finished picture), {off: true} = none, and
+// "not set" = the same as the next level up (clip → video → project).
+const BRAND_DEFAULT = { x: 85, y: 90, size: 18, opacity: 80 };
+const marksList = () => S.watermarks || [];
+const markOf = (id) => marksList().find((m) => m.id === id);
+const brandActive = (b) => !!(b && !b.off && markOf(b.mark));
+function brandOf(project, reel, clip) {
+  for (const o of [clip, reel]) if (o && o.brand !== undefined && o.brand !== null) return o.brand;
+  return project?.brand || null;
+}
+const cropOf = (project, reel, clip) => (clip?.crop) || (reel?.crop) || project?.crop || {};
+const brandSummary = (b) => brandActive(b) ? `${markOf(b.mark).name} · ${Math.round(b.size ?? 18)}% · ${Math.round(b.opacity ?? 80)}% opaque` : "no watermark";
+// Quiet calls: they change the server without redrawing the page (so what's being edited on screen stays).
+async function quietCall(method, path, body, headers = {}) {
+  const opts = { method, headers: { ...headers } };
+  if (body instanceof Blob) opts.body = body;
+  else if (body !== undefined) { opts.body = JSON.stringify(body); opts.headers["Content-Type"] = "application/json"; }
+  const res = await fetch("/api/" + path, opts).catch(() => null);
+  const d = res ? await res.json().catch(() => ({})) : {};
+  if (!res?.ok) { showError(d.error || "Pixel Studios didn't answer, so that wasn't done."); throw new Error(d.error || "offline"); }
+  return d;
+}
+// The watermark drawn on a crop box, inside the part that's kept: a picture as wide as `size` % of it, text as tall.
+function drawBrand(ed, b, draggable, onMove) {
+  const keep = $(".crop-keep", ed);
+  if (!keep) return;
+  $(".brand-mark", keep)?.remove();
+  if (!brandActive(b)) return;
+  const m = markOf(b.mark), x = b.x ?? BRAND_DEFAULT.x, y = b.y ?? BRAND_DEFAULT.y, size = b.size ?? BRAND_DEFAULT.size, op = (b.opacity ?? BRAND_DEFAULT.opacity) / 100;
+  const el = document.createElement("div");
+  el.className = "brand-mark" + (draggable ? " draggable" : "");
+  el.style.cssText = `left:${x}%;top:${y}%;opacity:${op};` + (m.kind === "text" ? `font-size:${size}cqh;color:${m.color || "#fff"}` : `width:${size}%`);
+  el.innerHTML = m.kind === "text" ? `<span>${esc(m.text)}</span>` : m.file ? `<img src="/${esc(m.file)}" alt="">` : `<span>${esc(m.name)}</span>`;
+  if (draggable) el.dataset.tip = "Drag your watermark to move it";
+  keep.append(el);
+  if (!draggable) return;
+  el.addEventListener("pointerdown", (e) => {   // moving the watermark, not the crop box
+    e.preventDefault(); e.stopPropagation(); hideTip();
+    const kr = keep.getBoundingClientRect();
+    el.setPointerCapture(e.pointerId);
+    const move = (ev) => {
+      const nx = Math.round(Math.max(0, Math.min(100, (ev.clientX - kr.left) / kr.width * 100)) * 10) / 10;
+      const ny = Math.round(Math.max(0, Math.min(100, (ev.clientY - kr.top) / kr.height * 100)) * 10) / 10;
+      el.style.left = nx + "%"; el.style.top = ny + "%";
+      onMove?.(nx, ny);
+    };
+    const up = () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+  });
+}
+const POSITIONS = [["↖", 12, 8], ["↑", 50, 8], ["↗", 88, 8], ["←", 12, 50], ["·", 50, 50], ["→", 88, 50], ["↙", 12, 92], ["↓", 50, 92], ["↘", 88, 92]];
+// The panel: which watermark (or the level above, or none), its size, see-through-ness and place, and a small form to save a new one.
+function brandPanel(b, inheritLabel = "") {
+  const val = (b === undefined || b === null) && inheritLabel ? "__inherit" : !b || b.off ? "" : b.mark;
+  const s = { ...BRAND_DEFAULT, ...(b && !b.off ? b : {}) };
+  return `<div class="brand-panel">
+    <div class="row" style="gap:8px;align-items:center"><b style="font-size:13px">Your watermark</b>
+      <select class="b-mark" aria-label="Which watermark">
+        ${inheritLabel ? `<option value="__inherit" ${val === "__inherit" ? "selected" : ""}>${esc(inheritLabel)}</option>` : ""}
+        <option value="" ${val === "" ? "selected" : ""}>None</option>
+        ${marksList().map((m) => `<option value="${esc(m.id)}" ${val === m.id ? "selected" : ""}>${m.kind === "text" ? "Aa" : "🖼"} ${esc(m.name)}</option>`).join("")}
+        <option value="__new">+ New watermark…</option></select></div>
+    <div class="b-opts">
+      <label class="b-range">Size <input type="range" class="b-size" min="2" max="60" step="1" value="${s.size}"><span class="b-size-v">${s.size}%</span></label>
+      <label class="b-range">Opacity <input type="range" class="b-op" min="5" max="100" step="5" value="${s.opacity}"><span class="b-op-v">${s.opacity}%</span></label>
+      <div class="b-pos" aria-label="Place">${POSITIONS.map(([g, x, y]) => `<button type="button" class="ghost small" data-pos="${x},${y}" aria-label="Place it ${g}">${g}</button>`).join("")}</div>
+      <span class="muted" style="font-size:11px">or drag it on the picture</span>
+    </div>
+    <div class="b-new" hidden>
+      <div class="row" style="gap:6px"><input class="bn-name" maxlength="40" placeholder="Name, e.g. My logo">
+        <select class="bn-kind"><option value="picture">Picture</option><option value="text">Text</option></select></div>
+      <div class="bn-pic"><label class="small" style="margin:6px 0 0;cursor:pointer;color:var(--accent)">Choose a picture… (a PNG with a see-through background works best)<input type="file" class="bn-file" accept="image/png,image/jpeg,image/webp,image/heic" hidden></label> <span class="muted bn-file-name" style="font-size:12px"></span></div>
+      <div class="bn-text row" style="gap:6px" hidden><input class="bn-words" maxlength="60" placeholder="e.g. @pixel.studios"><input type="color" class="bn-color" value="#ffffff" style="width:44px;height:30px;padding:2px"></div>
+      <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="small bn-save">Save watermark</button><button type="button" class="ghost small bn-cancel">Cancel</button></div>
+    </div>
+    ${marksList().length ? `<details class="b-lib"><summary>Saved watermarks<span class="ep-hint">${marksList().length}</span></summary>
+      ${marksList().map((m) => `<div class="row b-item" style="gap:8px" data-use-mark="${esc(m.id)}" data-tip="Use this watermark">${m.kind === "text" ? `<span class="b-thumb" style="color:${esc(m.color)}">Aa</span>` : m.file ? `<img class="b-thumb" src="/${esc(m.file)}" alt="">` : `<span class="b-thumb">?</span>`}
+        <span>${esc(m.name)}${m.kind === "text" ? ` <span class="muted">“${esc(m.text)}”</span>` : ""}</span>
+        <button type="button" class="mini-btn b-del" data-mark="${esc(m.id)}" data-tip="Delete this saved watermark (videos built with it keep it; new builds leave it off)" aria-label="Delete">${ICON.cross}</button></div>`).join("")}</details>` : ""}
+  </div>`;
+}
+// Wire a panel. stageEd = the crop box it's shown on; get the setting with panel.value() (undefined = the level above).
+function wireBrandPanel(panel, stageEd, initial, inherited, onChange = () => {}) {
+  let cur = initial === undefined || initial === null ? undefined : { ...initial };
+  const sel = $(".b-mark", panel);
+  const shown = () => cur === undefined ? inherited : cur;
+  const redraw = () => {
+    const b = shown();
+    $(".b-opts", panel).hidden = !(cur && brandActive(cur));
+    drawBrand(stageEd, b, !!(cur && brandActive(cur)), (x, y) => { cur.x = x; cur.y = y; onChange(); });
+  };
+  panel.value = () => cur;
+  const setFrom = (v) => {
+    if (v === "__inherit") cur = undefined;
+    else if (v === "") cur = { off: true };
+    else cur = { ...BRAND_DEFAULT, ...(cur && !cur.off ? cur : brandActive(inherited) ? inherited : {}), mark: v, off: undefined };
+    if (cur && cur.off === undefined) delete cur.off;
+  };
+  let last = sel.value;
+  sel.onchange = () => {
+    if (sel.value === "__new") { $(".b-new", panel).hidden = false; $(".bn-name", panel).focus(); sel.value = last; return; }
+    last = sel.value; setFrom(sel.value); redraw(); onChange();
+  };
+  const num = (cls, key, out) => $(cls, panel).addEventListener("input", (e) => {
+    if (!cur || cur.off) return;
+    cur[key] = Number(e.target.value); $(out, panel).textContent = e.target.value + "%"; redraw(); onChange();
+  });
+  num(".b-size", "size", ".b-size-v");
+  num(".b-op", "opacity", ".b-op-v");
+  $$("[data-pos]", panel).forEach((b) => b.onclick = () => { const [x, y] = b.dataset.pos.split(",").map(Number); Object.assign(cur, { x, y }); redraw(); onChange(); });
+  // a new saved watermark
+  $(".bn-kind", panel).onchange = (e) => { $(".bn-pic", panel).hidden = e.target.value !== "picture"; $(".bn-text", panel).hidden = e.target.value !== "text"; };
+  $(".bn-file", panel).onchange = (e) => { $(".bn-file-name", panel).textContent = e.target.files[0]?.name || ""; };
+  $(".bn-cancel", panel).onclick = () => { $(".b-new", panel).hidden = true; };
+  $(".bn-save", panel).onclick = async () => {
+    const kind = $(".bn-kind", panel).value, name = $(".bn-name", panel).value.trim(), file = $(".bn-file", panel).files[0];
+    if (!name) return toast("Give the watermark a name.");
+    if (kind === "picture" && !file) return toast("Choose a picture for it.");
+    if (kind === "text" && !$(".bn-words", panel).value.trim()) return toast("Write its text.");
+    try {
+      let w = await quietCall("POST", "watermarks", { name, kind, text: $(".bn-words", panel).value, color: $(".bn-color", panel).value });
+      if (kind === "picture") w = await quietCall("POST", `watermarks/${w.id}/image`, file, { "X-Filename": encodeURIComponent(file.name) });
+      const out = { ...w, file: w.image ? "user-data/" + w.image : "" };
+      S.watermarks = [...marksList().filter((x) => x.id !== w.id), out];
+      HIST.push({ label: `Saved the watermark “${name}”`, run: async () => {}, back: async () => { await quietCall("DELETE", `watermarks/${w.id}`); S.watermarks = marksList().filter((x) => x.id !== w.id); }, where: "" });
+      FUTURE.length = 0; undoButtons();
+      sel.insertAdjacentHTML("beforeend", "");
+      const opt = document.createElement("option"); opt.value = w.id; opt.textContent = (kind === "text" ? "Aa " : "🖼 ") + name;
+      sel.insertBefore(opt, sel.querySelector('option[value="__new"]'));
+      sel.value = w.id; last = w.id; setFrom(w.id);
+      $(".b-new", panel).hidden = true;
+      redraw(); onChange();
+      toast(`Watermark “${name}” saved. It's kept for every project.`);
+    } catch { /* the error is shown */ }
+  };
+  $$("[data-use-mark]", panel).forEach((row) => row.addEventListener("click", (e) => {   // click a saved one to use it
+    if (e.target.closest(".b-del")) return;
+    sel.value = row.dataset.useMark; last = sel.value; setFrom(sel.value); redraw(); onChange();
+    toast(`Using “${markOf(sel.value)?.name}”: set its size and place, then Save`);
+  }));
+  $$(".b-del", panel).forEach((b) => b.onclick = async () => {
+    const m = markOf(b.dataset.mark);
+    if (!m || !confirm(`Delete the saved watermark “${m.name}”? Videos already built keep it; new builds leave it off. This can't be undone.`)) return;
+    await quietCall("DELETE", `watermarks/${m.id}`).catch(() => null);
+    S.watermarks = marksList().filter((x) => x.id !== m.id);
+    b.closest(".b-item").remove();
+    sel.querySelector(`option[value="${CSS.escape(m.id)}"]`)?.remove();
+    if (cur?.mark === m.id) { cur = { off: true }; sel.value = ""; last = ""; }
+    redraw(); onChange();
+  });
+  redraw();
+}
+
+// Where a site puts its watermark, drawn over a picture: shaded boxes marked "watermark" (Catalog → the site → Watermark areas).
+const wmAreas = (siteId) => (siteOf(siteId)?.watermarks || []).map((a) =>
+  `<div class="wm-area" style="left:${a.x}%;top:${a.y}%;width:${a.w}%;height:${a.h}%"><span>${esc(a.label || "watermark")}</span></div>`).join("");
+const fillMarks = (root, siteId) => $$(".wm-layer", root).forEach((l) => l.innerHTML = wmAreas(siteId));
+
+// The size picker of a version: a button, and a menu whose groups (Instagram, YouTube, …, Your sizes, Plain shapes)
+// open and close, ending with "+ Add a custom size…" (saved in settings, for every project).
+function sizePicker(id) {
+  const x = sizeInfo(id);
+  return `<div class="size-pick" data-value="${esc(x.id)}">
+    <button type="button" class="ghost size-btn" aria-haspopup="true" aria-expanded="false"><span class="size-cur">${esc(x.name)}</span><span class="size-tag">${esc(x.tag)}</span><span class="size-caret">▾</span></button>
+    <div class="size-menu" hidden></div></div>`;
+}
+function sizeMenu(cur) {
+  const groups = [...PRESET_GROUPS.slice(0, -1).map(([g, list]) => [g, list.map(([id]) => id)]),
+    ["Your sizes", customSizes().map((c) => "c-" + c.id)], [PRESET_GROUPS.at(-1)[0], PRESET_GROUPS.at(-1)[1].map(([id]) => id)]];
+  return groups.map(([g, ids]) => `<details class="size-grp" ${ids.includes(cur) ? "open" : ""}><summary>${esc(g)}<span class="size-n">${ids.length}</span></summary>
+      ${ids.map((id) => { const x = sizeInfo(id); return `<div class="size-item ${id === cur ? "on" : ""}"><button type="button" data-pick="${esc(id)}">${esc(x.name)}<span class="size-tag">${esc(x.tag)}</span></button>
+        ${id.startsWith("c-") ? `<button type="button" class="mini-btn" data-unsize="${esc(id.slice(2))}" data-tip="Remove this size from the list (versions using it keep it)" aria-label="Remove">${ICON.cross}</button>` : ""}</div>`; }).join("")
+        || `<div class="muted" style="font-size:12px;padding:4px 10px">None yet: add one below.</div>`}</details>`).join("")
+    + `<div class="size-new"><button type="button" class="ghost small" data-size-new>+ Add a custom size…</button>
+      <div class="size-form" hidden><input data-sn="name" maxlength="40" placeholder="Name, e.g. Twitch clip"><div class="row" style="gap:6px;flex-wrap:nowrap">
+        <input data-sn="width" type="number" min="64" max="4096" step="2" placeholder="width px"><span>×</span><input data-sn="height" type="number" min="64" max="4096" step="2" placeholder="height px"></div>
+        <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="small" data-size-save>Save size</button><span class="muted" style="font-size:11px">even numbers, 64–4096</span></div></div></div>`;
+}
+const stageSize = (fmt) => fmt === "landscape" ? "aspect-ratio:16/9;width:300px" : "aspect-ratio:9/16;width:170px";
+
+// One crop: the main one (v = null; its shape is the project's) or an extra version v = {id, name, shape, lock}.
+function cropEditor(c = {}, srcFmt = "vertical", projectId = "", v = null) {
+  const shape = v ? v.shape : srcFmt, pick = v ? sizeIdOf(v) : "";
+  const ratio = v ? sizeInfo(pick).ratio : SHAPES[srcFmt][1];
+  const num = (k) => +Math.max(0, Math.min(90, Number(c[k] || 0))).toFixed(1);
+  const has = projectId && reelsOf(projectId).some((r) => r.clips.some((x) => x.status === "ready"));
+  return `<div class="crop-ed" data-project="${esc(projectId)}" data-shape="${esc(shape)}" data-ratio="${ratio}" ${v ? `data-vid="${esc(v.id || "")}"` : "data-main"}>
+    <div class="crop-head">
+      ${v ? `<input class="crop-name" maxlength="40" value="${esc(v.name || "")}" placeholder="Name, e.g. Square for the feed" aria-label="Version name">
+        ${sizePicker(pick)}`
+        : `<b>Main</b><span class="muted crop-main-shape" style="font-size:12px">${esc(mainShapeNote(shape))}</span>`}
+      <label class="check crop-lock-label" data-tip="Keep the box in this shape, so exactly what you frame is kept (nothing more is cut when it's fitted)"><input type="checkbox" class="crop-lock" ${(v ? v.lock : c.lock) ? "checked" : ""}> Lock shape</label>
+      ${v ? `<button type="button" class="mini-btn crop-del" data-tip="Remove this version" aria-label="Remove this version">${ICON.cross}</button>` : ""}
+    </div>
+    <div class="crop-row">
+      <div class="crop-stage" style="${stageSize(srcFmt)}">
+        <div class="crop-under"><span>Your video</span></div>
+        <div class="crop-keep" data-tip="Drag the edges or corners; drag the middle to move the box">
+          ${["n", "s", "e", "w", "ne", "nw", "se", "sw"].map((h) => `<i class="h h-${h}" data-h="${h}"></i>`).join("")}</div>
+        <div class="wm-layer">${wmAreas(projectOf(projectId)?.site)}</div>
+      </div>
+      <div class="crop-side">
+        <div class="crop-grid">${EDGES.map((k) => `<div><span class="muted" style="font-size:11px">${k} %</span><input type="number" min="0" max="90" step="0.5" data-edge="${k}" value="${num(k)}"></div>`).join("")}</div>
+        <div class="row" style="margin-top:8px;gap:6px">
+          ${projectOf(projectId) || !projectId ? `<button type="button" class="ghost small crop-site" data-tip="Set the box so it cuts away the site's watermark areas (Catalog → the site → Watermark areas)">⌖ Site's marks</button>` : ""}
+          <button type="button" class="ghost small icon-only crop-reset" data-tip="Reset: cut nothing off (or, locked, the biggest box in this shape)" aria-label="Reset">↺</button>
+          <button type="button" class="ghost small crop-corner" data-tip="A typical corner watermark: 8% off the bottom">Bottom 8%</button>
+          ${has ? `<button type="button" class="ghost small crop-show" data-tip="Load one of this project's downloaded clips behind the box, to see where its watermark is">▶ Show a clip behind</button>` : ""}
+        </div>
+      </div>
+    </div></div>`;
+}
+
+// The whole crop area: the main crop, the extra versions, and "+ Add another version".
+function cropVersions(crop = {}, crops = [], srcFmt = "vertical", projectId = "") {
+  return `<div class="crop-versions" data-project="${esc(projectId)}" data-src="${esc(srcFmt)}">
+    <div class="muted" style="font-size:12px">Drag the box so the watermark falls in the red part; everything in red is cut off. Turn on <b>Lock shape</b> to frame exactly what you'll post.
+      Add a <b>version</b> for each other shape you plan to post (for example square for the feed, 16:9 for YouTube): every clip and the finished video are also made in it.</div>
+    <div class="crop-list">${cropEditor(crop, srcFmt, projectId)}${crops.map((v) => cropEditor(v, srcFmt, projectId, v)).join("")}</div>
+    <button type="button" class="ghost small crop-add" ${crops.length >= MAX_VERSIONS ? "hidden" : ""}>+ Add another version</button>
+  </div>`;
+}
+
+// What the crop area holds now: {crop, crops} for POST /api/projects.
+function collectCrops(box) {
+  const edges = (ed) => Object.fromEntries(EDGES.map((k) => [k, +Math.max(0, Math.min(90, Number($(`[data-edge=${k}]`, ed).value) || 0)).toFixed(1)]));
+  const main = $(".crop-ed[data-main]", box);
+  return {
+    crop: { ...edges(main), lock: $(".crop-lock", main).checked },
+    crops: $$(".crop-ed[data-vid]", box).map((ed) => {
+      const x = sizeInfo($(".size-pick", ed).dataset.value);
+      return { id: ed.dataset.vid || undefined, name: $(".crop-name", ed).value.trim(), preset: x.id, shape: x.shape,
+        ...(x.shape === "custom" ? { width: x.width, height: x.height } : {}), lock: $(".crop-lock", ed).checked, ...edges(ed) };
+    }),
+  };
+}
+
+function wireCropVersions(box, onChange = () => {}) {
+  if (!box) return;
+  const changed = () => onChange(collectCrops(box));
+  $$(".crop-ed", box).forEach((ed) => wireCrop(ed, changed));
+  const add = $(".crop-add", box);
+  add.onclick = () => {
+    const used = $$(".crop-ed", box).map((ed) => ed.dataset.shape);
+    const preset = ["yt-video", "ig-post-portrait", "ig-post-square", "pinterest-pin"].find((k) => !used.includes(PRESETS[k].shape)) || "ig-post-square";
+    const { name, shape } = PRESETS[preset];
+    $(".crop-list", box).insertAdjacentHTML("beforeend", cropEditor({}, box.dataset.src, box.dataset.project, { id: "", name, shape, preset, lock: true }));
+    const ed = $(".crop-list", box).lastElementChild;
+    wireCrop(ed, changed);
+    ed.fit("");   // locked: start from the biggest box in its shape
+    add.hidden = $$(".crop-ed[data-vid]", box).length >= MAX_VERSIONS;
+    changed();
+  };
+  box.addEventListener("click", (e) => {
+    const del = e.target.closest(".crop-del");
+    if (!del) return;
+    del.closest(".crop-ed").remove();
+    add.hidden = false;
+    changed();
+  });
+  // the source shape changed (the project's shape in the New/Edit box): show the frame in it, keep locked boxes in shape
+  box.setSource = (fmt) => {
+    box.dataset.src = fmt;
+    $$(".crop-ed", box).forEach((ed) => {
+      if (ed.hasAttribute("data-main")) { ed.dataset.shape = fmt; ed.dataset.ratio = SHAPES[fmt][1]; $(".crop-main-shape", ed).textContent = mainShapeNote(fmt); }
+      const st = $(".crop-stage", ed);
+      if (!$("video", st)) st.style.cssText = stageSize(fmt);
+      ed.refit();
+    });
+    changed();
+  };
+}
+
+function wireCrop(ed, onChange = () => {}) {
+  const stage = $(".crop-stage", ed), keep = $(".crop-keep", ed), inp = (k) => $(`[data-edge=${k}]`, ed);
+  const locked = () => $(".crop-lock", ed).checked;
+  const round = (x) => Math.round(Math.max(0, Math.min(90, Number(x) || 0)) * 10) / 10;
+  const get = () => Object.fromEntries(EDGES.map((k) => [k, round(inp(k).value)]));
+  const draw = () => { const c = get(); EDGES.forEach((k) => keep.style[k] = c[k] + "%"); };
+  const set = (c) => { EDGES.forEach((k) => inp(k).value = round(c[k])); draw(); onChange(); };
+  // Keep the box in the version's shape. h = the handle being dragged: its edges move, the opposite ones stay put;
+  // "" = shrink to the biggest box of that shape inside the current one, centred.
+  const fit = (c, h = "") => {
+    const r = stage.getBoundingClientRect(), W = r.width, H = r.height, R = Number(ed.dataset.ratio) || 1;
+    if (!W || !H) return c;
+    let kw = (100 - c.left - c.right) / 100 * W, kh = (100 - c.top - c.bottom) / 100 * H;
+    if (!h) { if (kw / kh > R) kw = kh * R; else kh = kw / R; }
+    else if (/[ew]/.test(h)) kh = kw / R; else kw = kh * R;
+    if (kw > W) { kw = W; kh = kw / R; }
+    if (kh > H) { kh = H; kw = kh * R; }
+    const L = c.left / 100 * W, Rr = W - c.right / 100 * W, T = c.top / 100 * H, B = H - c.bottom / 100 * H;
+    let x = h.includes("w") ? Rr - kw : h.includes("e") ? L : (L + Rr - kw) / 2;
+    let y = h.includes("n") ? B - kh : h.includes("s") ? T : (T + B - kh) / 2;
+    x = Math.max(0, Math.min(W - kw, x)); y = Math.max(0, Math.min(H - kh, y));
+    return { left: x / W * 100, right: (W - x - kw) / W * 100, top: y / H * 100, bottom: (H - y - kh) / H * 100 };
+  };
+  ed.fit = (h) => set(fit(get(), h));
+  ed.refit = () => { draw(); if (locked()) ed.fit(""); };
+  EDGES.forEach((k) => inp(k).addEventListener("change", () => {
+    if (locked()) ed.fit({ top: "n", bottom: "s", left: "w", right: "e" }[k]); else { draw(); onChange(); }
+  }));
+  EDGES.forEach((k) => inp(k).addEventListener("input", () => { if (!locked()) { draw(); onChange(); } }));
+  $(".crop-lock", ed).addEventListener("change", () => { if (locked()) ed.fit(""); else onChange(); });
+  const picker = $(".size-pick", ed);
+  if (picker) {
+    const menu = $(".size-menu", picker), btn = $(".size-btn", picker);
+    const open = (yes) => { menu.hidden = !yes; btn.setAttribute("aria-expanded", String(yes)); if (yes) menu.innerHTML = sizeMenu(picker.dataset.value); };
+    btn.onclick = () => open(menu.hidden);
+    document.addEventListener("click", (e) => { if (!menu.hidden && !picker.contains(e.target)) open(false); });
+    const choose = (id) => {
+      const was = sizeInfo(picker.dataset.value), x = sizeInfo(id), name = $(".crop-name", ed);
+      if (!name.value.trim() || name.value.trim() === was.name) name.value = x.name;   // a name you typed stays
+      picker.dataset.value = id;
+      $(".size-cur", picker).textContent = x.name;
+      $(".size-tag", picker).textContent = x.tag;
+      ed.dataset.shape = x.shape;
+      ed.dataset.ratio = x.ratio;
+      open(false);
+      if (locked()) { set({ top: 0, bottom: 0, left: 0, right: 0 }); ed.fit(""); } else onChange();   // a new shape: its biggest box
+    };
+    menu.addEventListener("click", async (e) => {
+      const pickB = e.target.closest("[data-pick]"), un = e.target.closest("[data-unsize]");
+      if (pickB) return choose(pickB.dataset.pick);
+      if (un) {
+        const gone = customSizes().find((c) => c.id === un.dataset.unsize);
+        await act(`Removed the custom size “${gone?.name}”`, () => saveSizes(customSizes().filter((c) => c.id !== un.dataset.unsize)), () => saveSizes(customSizes().concat(gone || [])), "");
+        return menu.innerHTML = sizeMenu(picker.dataset.value);
+      }
+      if (e.target.closest("[data-size-new]")) { $(".size-form", menu).hidden = false; $("[data-sn=name]", menu).focus(); return; }
+      if (e.target.closest("[data-size-save]")) {
+        const v = (k) => $(`[data-sn=${k}]`, menu).value.trim(), w = Number(v("width")), h = Number(v("height"));
+        if (!v("name") || !w || !h) return toast("Give the size a name, a width and a height.");
+        const before = customSizes();
+        const cfg = await act(`Added the custom size “${v("name")}” (${w}×${h})`, () => saveSizes([...before, { name: v("name"), width: w, height: h }]), () => saveSizes(before), "").catch(() => null);
+        const added = cfg?.custom_sizes?.at(-1);
+        if (added) choose("c-" + added.id);
+      }
+    });
+  }
+  $(".crop-name", ed)?.addEventListener("input", () => onChange());
+  keep.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    hideTip();
+    const h = e.target.dataset.h || "move", r = stage.getBoundingClientRect(), s = get(), x0 = e.clientX, y0 = e.clientY;
+    const max = locked() ? 90 : 40, minKeep = 10;   // unlocked boxes cut at most 40% per edge, as before
+    const lim = (x, room) => Math.max(0, Math.min(max, room, x));
+    keep.setPointerCapture(e.pointerId);
+    keep.classList.add("dragging");
+    const move = (ev) => {
+      const dx = (ev.clientX - x0) / r.width * 100, dy = (ev.clientY - y0) / r.height * 100;
+      let c = { ...s };
+      if (h === "move") {   // slide the box: what one edge gains the other gives back
+        const mx = Math.max(-s.left, Math.min(s.right, dx)), my = Math.max(-s.top, Math.min(s.bottom, dy));
+        c = { left: s.left + mx, right: s.right - mx, top: s.top + my, bottom: s.bottom - my };
+      } else {
+        if (h.includes("n")) c.top = lim(s.top + dy, 100 - s.bottom - minKeep);
+        if (h.includes("s")) c.bottom = lim(s.bottom - dy, 100 - s.top - minKeep);
+        if (h.includes("w")) c.left = lim(s.left + dx, 100 - s.right - minKeep);
+        if (h.includes("e")) c.right = lim(s.right - dx, 100 - s.left - minKeep);
+        if (locked()) c = fit(c, h);
+      }
+      set(c);
+    };
+    const up = () => { keep.classList.remove("dragging"); keep.removeEventListener("pointermove", move); keep.removeEventListener("pointerup", up); keep.removeEventListener("pointercancel", up); };
+    keep.addEventListener("pointermove", move);
+    keep.addEventListener("pointerup", up);
+    keep.addEventListener("pointercancel", up);
+  });
+  $(".crop-site", ed)?.addEventListener("click", () => {
+    const pr = projectOf(ed.dataset.project), sid = pr?.site || $("#ep-site")?.value;
+    const c = siteAreasCrop(siteOf(sid));
+    if (!EDGES.some((k) => c[k])) return toast(`${siteOf(sid)?.name || "This site"} has no watermark areas in the catalog yet.`);
+    set(c);
+  });
+  $(".crop-reset", ed).onclick = () => { set({ top: 0, bottom: 0, left: 0, right: 0 }); if (locked()) ed.fit(""); };
+  $(".crop-corner", ed).onclick = () => { set({ ...get(), bottom: 8 }); if (locked()) ed.fit("s"); };
+  const show = $(".crop-show", ed);
+  if (show) show.onclick = async () => {   // only now is a video loaded
+    show.disabled = true; show.textContent = "Loading…";
+    for (const lr of reelsOf(ed.dataset.project)) {
+      if (!lr.clips.some((x) => x.status === "ready")) continue;
+      const full = await fetch(`/api/reels/${encodeURIComponent(lr.id)}`).then((x) => x.ok ? x.json() : null).catch(() => null);
+      const c = full?.clips.find((x) => x.original);
+      if (!c) continue;
+      const vid = document.createElement("video");
+      Object.assign(vid, { muted: true, playsInline: true, preload: "auto", src: `/${c.original}#t=1` });
+      vid.onloadedmetadata = () => {
+        if (!vid.videoWidth) return;
+        stage.style.aspectRatio = `${vid.videoWidth}/${vid.videoHeight}`;
+        stage.style.width = vid.videoWidth > vid.videoHeight ? "300px" : vid.videoWidth === vid.videoHeight ? "220px" : "170px";
+        requestAnimationFrame(() => ed.refit());
+      };
+      $(".crop-under", ed).replaceChildren(vid);
+      show.textContent = "Clip loaded";
+      return;
+    }
+    show.textContent = "No downloaded clip yet";
+  };
+  draw();
 }
 
 function renderProject(p) {
@@ -1413,9 +2476,9 @@ function renderProject(p) {
         <div class="row">${site ? `<a href="${esc(site.url)}" target="_blank" rel="noopener">Open ${esc(site.name)} ↗</a>` : `<span class="err">Site “${esc(p.site)}” is missing</span>`}
           <button class="ghost small" id="edit-project">Edit project</button></div>
       </div>
+      <div class="project-desc ${p.description ? "" : "muted"}">${p.description ? linkify(p.description) : "No description yet. Add one with <b>Edit project</b>."}</div>
       ${site ? `<div class="muted" style="font-size:12px;margin-top:6px">${esc(site.plan || "")}${site.note ? ": " + esc(site.note) : ""}</div>` : ""}
       <div class="row" style="margin-top:12px;align-items:flex-start">
-        ${cropBox(p.crop, fmt)}
         <div class="grow">
           <label>Shape</label>
           <div>${esc(FORMATS[fmt])} <span class="muted" style="font-size:12px">${fmt === "vertical" ? "→ Instagram Reels, and YouTube Shorts (up to 3 min) or videos" : "→ normal YouTube videos"}</span></div>
@@ -1423,20 +2486,35 @@ function renderProject(p) {
           <div class="row" style="gap:6px">${PLATFORMS().flatMap((pl) => (p.accounts?.[pl] || []).filter((id) => accountOf(pl, id)).map((id) =>
             `<button class="ghost small" data-pdash="${pl}" data-acc="${esc(id)}">${platformIcon(pl, 14)} ${esc(accLabel(pl, id))}</button>`)).join("")
             || `<span class="muted" style="font-size:12px">No accounts yet: choose them in <b>Edit project → Publish to</b>.</span>`}</div>
-          <label>Every prompt becomes</label>
-          <div class="full-prompt"><b>${esc(p.prompt_prefix)}</b>, <i>your idea</i>, <b>${esc(p.prompt_suffix)}</b></div>
-          <label>Watermark crop</label>
-          <div class="muted">top ${p.crop?.top || 0}% · bottom ${p.crop?.bottom || 0}% · left ${p.crop?.left || 0}% · right ${p.crop?.right || 0}%</div>
+          ${isClipping(p) ? `<label>Long videos come from</label>
+          <div>${p.source_url ? `<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(p.source_url)} ↗</a>` : `<span class="muted">not set (Edit project)</span>`}</div>
+          <label>Credit line · target length</label>
+          <div class="muted">${esc(p.credit || "no credit line")} · about ${esc(p.clip_length || 30)} s</div>`
+          : `<label>Every prompt becomes</label>
+          <div class="full-prompt"><b>${esc(p.prompt_prefix)}</b>, <i>your idea</i>, <b>${esc(p.prompt_suffix)}</b></div>`}
         </div>
       </div>
     </div>
+    <div class="card" id="proj-crop">
+      <div class="row between"><h3>Crop &amp; formats</h3><span class="muted crop-sum" style="font-size:12px">${esc(cropsSummary(p.crop, p.crops))}</span></div>
+      ${cropVersions(p.crop, p.crops || [], fmt, p.id)}
+      ${brandPanel(p.brand)}
+      <div class="row" style="margin-top:12px"><button type="button" id="crop-save" disabled>Save crop</button>
+        <span class="muted" style="font-size:12px">Clips are kept as downloaded and cropped when a video is built, so a saved change applies at the next <b>Build</b>.</span></div>
+    </div>
+    ${defaultsCard(p)}
     <div class="card">
       <h3>New video</h3>
       <label>Title / idea</label><input id="nr-title" placeholder="e.g. Snow leopard hunting at dawn">
       <label>Script (optional): voiceover, on-screen text, notes</label>
       <textarea id="nr-script" rows="4" placeholder="Hook: Did you know snow leopards can't roar?&#10;…"></textarea>
-      <label>Clip ideas, one per line (each becomes one ${esc(site?.name || "site")} generation)</label>
-      <textarea id="nr-prompts" rows="4" placeholder="snow leopard stalking across a ridge&#10;close-up of its eyes&#10;leap towards camera"></textarea>
+      ${isClipping(p) ? `
+      <label>Long video to clip (link)</label><input id="nr-source" type="url" placeholder="${esc(p.source_url || "https://…")}">
+      <label>Credit line</label><input id="nr-credit" value="${esc(p.credit || "")}">
+      <label>Moments to cut, one per line (each becomes one clip on ${esc(site?.name || "the site")})</label>
+      <textarea id="nr-prompts" rows="4" placeholder="about 12:30–13:05: the booster lands&#10;timestamp: find it — the crowd cheering"></textarea>`
+      : `<label>Clip ideas, one per line (each becomes one ${esc(site?.name || "site")} generation)</label>
+      <textarea id="nr-prompts" rows="4" placeholder="snow leopard stalking across a ridge&#10;close-up of its eyes&#10;leap towards camera"></textarea>`}
       <div class="row" style="margin-top:10px">
         <button id="nr-create">Create &amp; start making clips</button>
         <button class="ghost" id="nr-script-only">Save script for later</button>
@@ -1452,17 +2530,49 @@ function renderProject(p) {
         </div>`).join("") + page("proj" + p.id, reels).more : `<div class="empty">No videos yet.</div>`}
     </div>`;
   wireMore();
+  wireDefaults(p);
+  const cropBox = $("#proj-crop .crop-versions"), projPanel = $("#proj-crop .brand-panel");
+  const projLook = () => ({ ...collectCrops(cropBox), brand: projPanel.value?.() ?? null });
+  const cropStart = JSON.stringify({ ...collectCrops(cropBox), brand: p.brand ?? null });
+  wireBrandPanel(projPanel, $(".crop-ed[data-main]", cropBox), p.brand, null, () => { $("#crop-save").disabled = JSON.stringify(projLook()) === cropStart; });
+  wireCropVersions(cropBox, (x) => {
+    $("#crop-save").disabled = JSON.stringify(projLook()) === cropStart;
+    $("#proj-crop .crop-sum").textContent = cropsSummary(x.crop, x.crops);
+  });
+  $("#crop-save").onclick = async () => {
+    $("#crop-save").disabled = true;   // saved: a redraw may come now
+    const saved = await editStep(`Changed the crop, formats & watermark of “${p.name}”`, "projects", { id: p.id, ...projLook() },
+      { id: p.id, crop: p.crop || {}, crops: p.crops || [], brand: p.brand ?? null }, pagePath(), false).catch(() => null);
+    if (saved) toast(reelsOf(p.id).some((r) => r.final_file) ? "Crop saved. Rebuild a video to use it there." : "Crop saved. Videos use it when they're built.");
+  };
   $("#edit-project").onclick = $("#proj-avatar").onclick = () => editProject(p);
   $$("[data-pdash]").forEach((b) => b.onclick = () => openDash(b.dataset.pdash, b.dataset.acc));
   $$("[data-reel]").forEach((el) => el.onclick = () => go(p.id, el.dataset.reel));
   const create = async (stage) => {
     const prompts = $("#nr-prompts").value.split("\n").map((x) => x.trim()).filter(Boolean);
-    const r = await call("POST", "reels", { project_id: p.id, title: $("#nr-title").value, script: $("#nr-script").value, prompts, stage });
+    const extra = isClipping(p) ? { source_url: $("#nr-source").value.trim(), credit: $("#nr-credit").value.trim() } : {};
+    const body = { project_id: p.id, title: $("#nr-title").value, script: $("#nr-script").value, prompts, stage, ...extra };
+    let rid = "";
+    const r = await act(`Made the video “${short(body.title)}”`, async () => { const d = await call("POST", "reels", body); rid = d.id; return d; },
+      async () => {   // only while nothing was downloaded for it: deleting a video deletes its downloads
+        const full = await fetch(`/api/reels/${encodeURIComponent(rid)}`).then((x) => x.json());
+        if ((full.clips || []).some((c) => c.original)) throw new Error("it already has downloaded clips; delete it on its page if you mean to");
+        await call("DELETE", `reels/${rid}`);
+      }, "/" + p.id);
     if (stage === "script") toast("Script saved");
     go(p.id, r.id);
   };
   $("#nr-create").onclick = () => create("making");
   $("#nr-script-only").onclick = () => create("script");
+}
+
+// A copy to keep or share without posting: saved in user-data/exports/ under a readable name and shown in Finder.
+async function exportCopy(r, what, btn) {
+  const label = btn?.textContent;
+  if (btn) { btn.disabled = true; btn.textContent = "Exporting…"; }
+  const d = await call("POST", `reels/${r.id}/export`, { what }).catch(() => null);
+  if (btn?.isConnected) { btn.disabled = false; btn.textContent = label; }
+  if (d) toast(`Saved a copy: ${d.name} (in user-data/exports/)`);
 }
 
 // ------------------------------------------------------------ Reel
@@ -1473,27 +2583,548 @@ function sourceLine(c) {
   return `<div class="err">Source unknown: your Mac didn't record where this came from. Check it's the right video.</div>`;
 }
 
+let clippingView = false;   // the video on screen belongs to a clipping project
+// A clip's video as it was downloaded, with what the crop cuts off greyed out. "✎ Crop this clip" lets you drag the box
+// for this clip alone (it then wins over the project's crop); the site's watermark areas are marked on it.
+function clipView(c, project, fmt) {
+  const crop = cropOf(project, clipReel, c), w = c.width || (fmt === "landscape" ? 16 : 9), h = c.height || (fmt === "landscape" ? 9 : 16);
+  const width = w > h ? 240 : w === h ? 190 : 150;
+  return `<div class="crop-ed clip-ed" data-ratio="${SHAPES[fmt][1]}">
+    <div class="crop-stage" style="aspect-ratio:${w}/${h};width:${width}px">
+      <div class="crop-under">${videoBox(`/${c.file}?d=${c.duration}`, "width:100%;height:100%", true)}</div>
+      <div class="crop-keep">${["n", "s", "e", "w", "ne", "nw", "se", "sw"].map((x) => `<i class="h h-${x}" data-h="${x}"></i>`).join("")}</div>
+      <div class="wm-layer">${wmAreas(project?.site)}</div>
+    </div>
+    <div hidden>${EDGES.map((k) => `<input type="number" data-edge="${k}" value="${Number(crop[k] || 0)}">`).join("")}<input type="checkbox" class="crop-lock">
+      <button type="button" class="crop-reset"></button><button type="button" class="crop-corner"></button></div>
+    <div class="clip-crop-bar">
+      <span class="muted" style="font-size:11px">${c.crop ? "Its own crop" : clipReel?.crop ? "The video's crop" : "Project's crop"}${c.brand !== undefined ? ` · ${c.brand.off ? "no watermark" : "its own watermark"}` : ""}</span>
+      <span class="row" style="gap:4px"><button type="button" class="ghost small icon-only c-cropedit" data-tip="Crop and watermark for this clip (it then uses its own)" aria-label="Crop and watermark">✂</button>
+        ${c.crop || c.brand !== undefined ? `<button type="button" class="ghost small icon-only c-cropreset" data-tip="Reset: use the video's (or project's) crop and watermark again" aria-label="Reset">↺</button>` : ""}
+        <button type="button" class="small c-cropsave" hidden>Save</button><button type="button" class="ghost small c-cropcancel" hidden>Cancel</button>
+        <button type="button" class="ghost small icon-only c-export" data-tip="Export this clip, cropped and fitted, to user-data/exports/ (shown in Finder)" aria-label="Export">⬇</button></span>
+    </div>
+    <div class="clip-brand" hidden>${brandPanel(c.brand, "Same as the video")}</div></div>`;
+}
+
+// The card on a video's page: one crop for every clip of this video (so all its clips come out the same), and its own
+// watermark; both start as the project's.
+let clipReel = null;
+function reelLookCard(r, p, fmt) {
+  const own = !!r.crop, first = r.clips.find((c) => c.width) || {};
+  const srcFmt = first.width ? (first.width > first.height ? "landscape" : "vertical") : fmt;
+  return `<div class="card" id="reel-look">
+    <div class="row between"><span class="row" style="gap:6px"><h3>Crop &amp; watermark for this video</h3>${help("Set one crop here and every clip of this video is cut the same way (a clip's own crop still wins). Both start as the project's. Grey is what's cut off.")}</span>
+      <span class="muted crop-sum" style="font-size:12px">${own ? "its own crop" : "project's crop"} · ${esc(r.brand ? brandSummary(r.brand) : "project's watermark")}</span></div>
+
+    <div class="row" style="gap:14px;margin-top:8px">
+      <label class="check" style="margin:0"><input type="radio" name="rl-crop" value="project" ${own ? "" : "checked"}> The project's crop</label>
+      <label class="check" style="margin:0"><input type="radio" name="rl-crop" value="own" ${own ? "checked" : ""}> One crop for every clip of this video</label></div>
+    ${cropEditor(cropOf(p, r, null), srcFmt, p.id)}
+    ${brandPanel(r.brand, "Same as the project")}
+    <div class="row" style="margin-top:10px"><button type="button" id="rl-save" disabled>Save</button>
+      <span class="muted" style="font-size:12px">Applies at the next <b>Build</b>.</span></div>
+  </div>`;
+}
+function wireReelLook(r, p) {
+  const card = $("#reel-look");
+  if (!card) return;
+  const ed = $(".crop-ed", card), panel = $(".brand-panel", card);
+  const mode = () => $("input[name=rl-crop]:checked", card).value;
+  const crop = () => Object.fromEntries(EDGES.map((k) => [k, Number($(`[data-edge=${k}]`, ed).value) || 0]));
+  const look = () => ({ crop: mode() === "own" ? crop() : null, brand: panel.value() ?? null });
+  const start = JSON.stringify({ crop: r.crop ?? null, brand: r.brand ?? null });
+  const changed = () => { $("#rl-save").disabled = JSON.stringify(look()) === start; card.classList.toggle("dirty", !$("#rl-save").disabled); };
+  wireCrop(ed, () => { if (mode() !== "own") $("input[value=own]", card).checked = true; changed(); });
+  $$("input[name=rl-crop]", card).forEach((x) => x.onchange = () => {
+    if (mode() === "project") { const c = p.crop || {}; EDGES.forEach((k) => $(`[data-edge=${k}]`, ed).value = Number(c[k] || 0)); ed.refit(); }
+    changed();
+  });
+  wireBrandPanel(panel, ed, r.brand, p.brand, changed);
+  $("#rl-save").onclick = () => {
+    card.classList.remove("dirty");
+    editStep(`Changed the crop & watermark of “${short(r.title)}”`, `reels/${r.id}`, look(), { crop: r.crop ?? null, brand: r.brand ?? null }, pagePath(), false)
+      .then(() => toast("Saved. Rebuild to use it.")).catch(() => {});
+  };
+}
+
+// ---- A project's defaults: every new video starts with them (trims of its clips, its sound, caption site, thumbnail),
+// and each video or clip can change its own later. Trims start from the site's start/end marks in the catalog.
+const siteAreasCrop = (site) => {   // the smallest crop that cuts the site's watermark areas away (as the server does)
+  const cut = { top: 0, bottom: 0, left: 0, right: 0 };
+  for (const a of site?.watermarks || []) {
+    const need = { top: a.y + a.h, bottom: 100 - a.y, left: a.x + a.w, right: 100 - a.x };
+    const k = Object.keys(need).reduce((m, x) => need[x] < need[m] ? x : m, "top");
+    cut[k] = Math.max(cut[k], Math.min(40, Math.ceil(need[k] * 2) / 2));
+  }
+  return cut;
+};
+function defaultsCard(p) {
+  const site = siteOf(p.site), times = projectTimes(p);
+  const a = p.audio || {}, mode = a.mode || "clips", aud = S.audio || [], imgs = S.images || [];
+  const tmode = p.thumb_mode || "template";
+  return `<div class="card" id="proj-defaults">
+    <div class="row between"><h3>Defaults for every video</h3>${help("Every new video in this project starts with these. Each video (and each clip) can still change its own on its page.")}</div>
+    <details class="pd-sec" id="pd-trim"><summary>Cuts<span class="ep-hint">${esc(timesText(times))}</span></summary>
+      <div class="row" style="gap:6px;margin-top:4px"><span class="muted" style="font-size:12px">Parts cut out of every new clip</span>
+        ${help(`Parts of each clip with a mark on the whole picture, cut out when its video arrives: an intro, an end card, a flash in the middle. They start as ${site?.name || "the site"}'s timed marks in the catalog (↺ goes back to them).`)}
+        <button type="button" class="ghost small icon-only pd-trim-site" data-tip="Back to ${esc(site?.name || "the site")}'s timed marks from the catalog" aria-label="Use the site's marks">↺</button></div>
+      ${timesEditor(times, "pd-times")}</details>
+    <details class="pd-sec" id="pd-sound"><summary>Sound<span class="ep-hint">${esc(mode === "clips" ? "the clips' own sound" : `${(a.pool || []).length} track${(a.pool || []).length === 1 ? "" : "s"} in turn`)}</span></summary>
+      <div class="pd-modes">
+        ${[["clips", "🎬", "The clips' own sound only"], ["music", "🎵", "Music instead (new clips start muted)"], ["mix", "🎶", "Music over the clips' sound"]].map(([k, ic, l]) =>
+          `<label class="check" style="margin:0"><input type="radio" name="pd-mode" value="${k}" ${mode === k ? "checked" : ""}> ${ic} ${l}</label>`).join("")}</div>
+      <div class="pd-music" ${mode === "clips" ? "hidden" : ""}>
+        <div class="muted" style="font-size:12px">Tracks given out in turn to new videos (round robin): the 1st video gets the 1st, the 2nd the 2nd, and so on.</div>
+        <div class="pd-pool">${aud.length ? aud.map((x) => `<label class="check" style="margin:0"><input type="checkbox" class="pd-aud" value="${esc(x.id)}" ${(a.pool || []).includes(x.id) ? "checked" : ""}> ${x.kind === "voice" ? "🎙" : "🎵"} ${esc(x.name)} <span class="muted">${secs(x.duration)} s</span></label>`).join("")
+          : `<span class="muted" style="font-size:12px">No audio yet: add some in <a href="/audio">Catalog → Audio</a>.</span>`}</div>
+        <div class="row" style="gap:12px">
+          <label class="b-range">Volume <input type="range" class="pd-vol" min="0" max="200" step="5" value="${a.volume ?? (mode === "mix" ? 35 : 100)}"><span class="pd-vol-v">${a.volume ?? (mode === "mix" ? 35 : 100)}%</span></label>
+          <label class="b-range">Fade in <input type="number" class="pd-fi" min="0" max="10" step="0.5" value="${secs(a.fade_in || 0)}" style="width:56px"> s</label>
+          <label class="b-range">Fade out <input type="number" class="pd-fo" min="0" max="10" step="0.5" value="${secs(a.fade_out ?? 1)}" style="width:56px"> s</label>
+          <button type="button" class="tog pd-loop" aria-pressed="${a.loop !== false}" data-tip="Loop music shorter than the video" aria-label="Loop">🔁</button></div>
+        <label class="b-range">Or make one for each video on <select class="pd-asite"><option value="">—</option>${sitesOfKind("audio").map((x) => `<option value="${esc(x.id)}" ${x.id === a.site ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
+      </div></details>
+    <details class="pd-sec" id="pd-cap"><summary>Captions<span class="ep-hint">${esc(siteOf(p.caption_site)?.name || "none chosen")}</span></summary>
+      <label class="b-range" style="margin-top:6px">Caption site for this project's videos <select class="pd-capsite"><option value="">—</option>${sitesOfKind("caption").map((x) => `<option value="${esc(x.id)}" ${x.id === p.caption_site ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label></details>
+    <details class="pd-sec" id="pd-thumb"><summary>Thumbnails<span class="ep-hint">${tmode === "pool" ? `${(p.thumb_pool || []).length} pictures in turn` : tmode === "none" ? "YouTube picks" : "the project's template"}</span></summary>
+      <div class="pd-modes">${[["template", "The template with each video's title (Edit project → YouTube)"], ["pool", "Pictures from Catalog → Images, in turn"], ["none", "None: YouTube picks one"]].map(([k, l]) =>
+        `<label class="check" style="margin:0"><input type="radio" name="pd-tmode" value="${k}" ${tmode === k ? "checked" : ""}> ${l}</label>`).join("")}</div>
+      <div class="img-pick pd-tpool" ${tmode === "pool" ? "" : "hidden"}>${imgs.length ? imgs.map((x) => `<button type="button" class="img-pick-b pd-img ${(p.thumb_pool || []).includes(x.id) ? "on" : ""}" data-img="${esc(x.id)}" data-tip="${esc(x.name)}"><img data-src="/${esc(x.url)}" alt=""></button>`).join("")
+        : `<span class="muted" style="font-size:12px">No pictures yet: add or make some in <a href="/images">Catalog → Images</a>.</span>`}</div></details>
+    <div class="row" style="margin-top:10px"><button type="button" id="pd-save" disabled>Save defaults</button><span class="muted" style="font-size:12px">New videos use them; videos already made keep what they have unless they follow the project (sound does).</span></div>
+  </div>`;
+}
+function wireDefaults(p) {
+  const card = $("#proj-defaults");
+  if (!card) return;
+  const site = siteOf(p.site);
+  const dirty = () => { $("#pd-save").disabled = false; card.classList.add("dirty"); };
+  card.addEventListener("input", (e) => { if (e.target.matches(".pd-vol")) $(".pd-vol-v", card).textContent = e.target.value + "%"; dirty(); });
+  card.addEventListener("change", (e) => {
+    if (e.target.name === "pd-mode") {
+      $(".pd-music", card).hidden = e.target.value === "clips";
+      if (e.target.value === "mix" && !p.audio?.volume) { $(".pd-vol", card).value = 35; $(".pd-vol-v", card).textContent = "35%"; }
+      if (e.target.value === "music" && !p.audio?.volume) { $(".pd-vol", card).value = 100; $(".pd-vol-v", card).textContent = "100%"; }
+    }
+    if (e.target.name === "pd-tmode") $(".pd-tpool", card).hidden = e.target.value !== "pool";
+    dirty();
+  });
+  wireTimes($(".pd-times", card), dirty);
+  $(".pd-trim-site", card).onclick = () => { $$(".pd-times .t-row", card).forEach((x) => x.remove()); (site?.times || []).forEach((t) => $(".pd-times .t-add", card).insertAdjacentHTML("beforebegin", timeRow(t))); dirty(); };
+  $(".pd-loop", card)?.addEventListener("click", (e) => { const t = e.currentTarget; t.setAttribute("aria-pressed", String(t.getAttribute("aria-pressed") !== "true")); dirty(); });
+  $$(".pd-img", card).forEach((b) => b.onclick = () => { b.classList.toggle("on"); dirty(); });
+  const read = () => ({
+    times: readTimes($(".pd-times", card)),
+    audio: { mode: $("input[name=pd-mode]:checked", card).value, pool: $$(".pd-aud:checked", card).map((x) => x.value), volume: Number($(".pd-vol", card)?.value ?? 100),
+      fade_in: Number($(".pd-fi", card)?.value) || 0, fade_out: Number($(".pd-fo", card)?.value) || 0, loop: $(".pd-loop", card)?.getAttribute("aria-pressed") !== "false", site: $(".pd-asite", card)?.value || "" },
+    caption_site: $(".pd-capsite", card).value,
+    thumb_mode: $("input[name=pd-tmode]:checked", card).value,
+    thumb_pool: $$(".pd-img.on", card).map((x) => x.dataset.img),
+  });
+  $("#pd-save").onclick = () => {
+    card.classList.remove("dirty");
+    const was = { times: projectTimes(p), audio: p.audio ?? null, caption_site: p.caption_site ?? "", thumb_mode: p.thumb_mode ?? "template", thumb_pool: p.thumb_pool ?? [] };
+    editStep(`Changed the defaults of “${p.name}”`, "projects", { id: p.id, ...read() }, { id: p.id, ...was }, pagePath(), false).then(() => toast("Defaults saved")).catch(() => card.classList.add("dirty"));
+  };
+}
+
+// ---- Sound: music and voiceovers from Catalog → Audio mixed in at Build, and how loud the clips' own sound is.
+function soundSection(r) {
+  if (!r.clips.some((c) => c.file)) return "";
+  const own = !!r.audio, a = r.audio || r.audio_effective || {}, tracks = a.tracks || [], lib = S.audio || [];
+  const pa = projectOf(r.project_id)?.audio, asite = siteOf(pa?.site);
+  const name = (id) => lib.find((x) => x.id === id)?.name || "(deleted)";
+  return `<details class="join-ed" id="snd-ed"><summary>Sound<span class="ep-hint">${own ? "" : "the project's: "}${tracks.length ? tracks.map((t) => esc(name(t.id))).join(", ") : "only the clips' own sound"}${a.clip_volume != null && a.clip_volume !== 100 ? ` · clips at ${a.clip_volume}%` : ""}</span></summary>
+    <div class="snd-body">
+      <div class="row" style="gap:10px"><span class="badge">${own ? "Its own sound" : "Same as the project"}</span>
+        ${own ? `<button type="button" class="ghost small icon-only sn-proj" data-tip="Go back to the project's sound" aria-label="Use the project's sound">↺</button>` : `<span class="muted" style="font-size:12px">Change anything below to give this video its own.</span>`}
+        ${asite ? `<a href="${esc(asite.url)}" target="_blank" rel="noopener" class="small">Make one on ${esc(asite.name)} ↗</a>` : ""}</div>
+      <label class="b-range">The clips' own sound <input type="range" class="sn-cv" min="0" max="200" step="5" value="${a.clip_volume ?? 100}"><span class="sn-cv-v">${a.clip_volume ?? 100}%</span></label>
+      <div class="sn-tracks">${tracks.map((t, i) => trackRow(t, i)).join("")}</div>
+      ${lib.length ? `<button type="button" class="ghost small sn-add" ${tracks.length >= 8 ? "hidden" : ""}>+ Add a sound</button>`
+        : `<div class="muted" style="font-size:12px">Add music or voiceovers in <a href="/audio">Catalog → Audio</a> first.</div>`}
+      <div class="row" style="gap:8px"><button type="button" class="small sn-save" disabled>Save</button>${help("Mixed in at the next Build; the whole sound fades out over the last second. Each sound plays from its start to its end time (empty = to the end of the video), with its own fades.")}</div>
+    </div></details>`;
+}
+function trackRow(t, i) {
+  return `<div class="sn-track" data-i="${i}">
+    <select class="sn-id">${(S.audio || []).map((x) => `<option value="${esc(x.id)}" ${x.id === t.id ? "selected" : ""}>${x.kind === "voice" ? "🎙" : "🎵"} ${esc(x.name)} (${secs(x.duration)} s)</option>`).join("")}</select>
+    <label class="b-range">Volume <input type="range" class="sn-vol" min="0" max="300" step="5" value="${t.volume ?? 100}"><span class="sn-vol-v">${t.volume ?? 100}%</span></label>
+    <label class="b-range" data-tip="When it starts and stops in the video (End empty = to the end)">Plays from <input type="number" class="sn-start" min="0" step="0.1" value="${secs(t.start)}" style="width:58px"> to <input type="number" class="sn-end" min="0" step="0.1" value="${Number(t.end) > 0 ? secs(t.end) : ""}" placeholder="end" style="width:58px"> s</label>
+    <label class="b-range">Fade in <input type="number" class="sn-fi" min="0" step="0.5" value="${secs(t.fade_in || 0)}" style="width:50px"> s</label>
+    <label class="b-range">out <input type="number" class="sn-fo" min="0" step="0.5" value="${secs(t.fade_out || 0)}" style="width:50px"> s</label>
+    <label class="b-range">From <input type="number" class="sn-off" min="0" step="0.1" value="${secs(t.offset)}" style="width:62px"> s into it</label>
+    <button type="button" class="tog sn-loop" aria-pressed="${!!t.loop}" data-tip="Loop it (for music shorter than its time)" aria-label="Loop">🔁</button>
+    <button type="button" class="mini-btn sn-del" aria-label="Remove this sound" data-tip="Remove this sound">${ICON.cross}</button></div>`;
+}
+function wireSound(r) {
+  const box = $("#snd-ed");
+  if (!box) return;
+  const read = () => ({ clip_volume: Number($(".sn-cv", box).value), tracks: $$(".sn-track", box).map((row) => ({ id: $(".sn-id", row).value,
+    volume: Number($(".sn-vol", row).value), start: Number($(".sn-start", row).value) || 0, end: Number($(".sn-end", row).value) || 0, offset: Number($(".sn-off", row).value) || 0,
+    fade_in: Number($(".sn-fi", row).value) || 0, fade_out: Number($(".sn-fo", row).value) || 0, loop: $(".sn-loop", row).getAttribute("aria-pressed") === "true" })) });
+  const dirty = () => { $(".sn-save", box).disabled = false; box.classList.add("dirty"); };
+  box.addEventListener("input", (e) => {
+    if (e.target.matches(".sn-cv")) $(".sn-cv-v", box).textContent = e.target.value + "%";
+    if (e.target.matches(".sn-vol")) $(".sn-vol-v", e.target.closest(".sn-track")).textContent = e.target.value + "%";
+    dirty();
+  });
+  box.addEventListener("change", dirty);
+  box.addEventListener("click", (e) => {
+    const t = e.target.closest(".sn-loop");
+    if (t) { t.setAttribute("aria-pressed", String(t.getAttribute("aria-pressed") !== "true")); dirty(); }
+  });
+  $(".sn-proj", box)?.addEventListener("click", () => editStep(`Gave “${short(r.title)}” the project's sound again`, `reels/${r.id}`, { audio: null }, { audio: r.audio }, pagePath(), false).catch(() => {}));
+  box.addEventListener("click", (e) => { if (e.target.closest(".sn-del")) { e.target.closest(".sn-track").remove(); $(".sn-add", box)?.removeAttribute("hidden"); dirty(); } });
+  $(".sn-add", box)?.addEventListener("click", () => {
+    const first = (S.audio || [])[0];
+    $(".sn-tracks", box).insertAdjacentHTML("beforeend", trackRow({ id: first.id, volume: first.kind === "voice" ? 100 : 35, start: 0, offset: 0, fade_in: 0, fade_out: first.kind === "voice" ? 0 : 1, loop: first.kind !== "voice" }, $$(".sn-track", box).length));
+    if ($$(".sn-track", box).length >= 8) $(".sn-add", box).hidden = true;
+    dirty();
+  });
+  $(".sn-save", box).onclick = () => { box.classList.remove("dirty");
+    editStep(`Changed the sound of “${short(r.title)}”`, `reels/${r.id}`, { audio: read() }, { audio: r.audio ?? null }, pagePath(), false).then(() => toast("Saved. Rebuild to hear it.")).catch(() => {}); };
+}
+
+// ---- Captions: send the finished video to a caption site, and post the captioned version it gives back.
+function captionSection(r) {
+  if (!r.final) return "";
+  const c = r.captioned || {}, sites = sitesOfKind("caption"), site = siteOf(c.site);
+  const status = c.status === "ready" ? (c.stale ? "out of date: the video was rebuilt" : c.use ? "captioned version is posted" : "captioned version not used")
+    : c.status === "waiting" ? `waiting for it from ${esc(site?.name || "the site")}` : "none";
+  return `<details class="join-ed" id="cap-ed"><summary>Captions<span class="ep-hint">${status}</span></summary>
+    <div class="snd-body">
+      ${c.status === "ready" ? `<div class="row" style="align-items:flex-start;gap:12px">${videoBox(`/user-data/${c.file}?m=${c.made}`, r.final_format === "landscape" ? "width:240px;aspect-ratio:16/9" : "width:130px;aspect-ratio:9/16", true)}
+        <div style="display:grid;gap:6px"><div class="muted" style="font-size:12px">From ${esc(site?.name || "a caption site")} · ${secs(c.duration)} s</div>
+          ${c.stale ? `<div class="err">The video was rebuilt after this was made, so it's not posted. Caption the new build, or rebuild nothing and add it again.</div>` : ""}
+          <label class="check" style="margin:0"><input type="checkbox" id="cap-use" ${c.use ? "checked" : ""} ${c.stale ? "disabled" : ""}> Post the captioned version (instead of the plain one)</label>
+          <span><button type="button" class="ghost small" id="cap-del">Remove it</button></span></div></div>` : ""}
+      ${sites.length ? `<div class="row" style="gap:8px"><select id="cap-site">${sites.map((x) => `<option value="${esc(x.id)}" ${x.id === (c.site || projectOf(r.project_id)?.caption_site) ? "selected" : ""}>${esc(x.name)} · ${esc(x.plan || "")}</option>`).join("")}</select>
+        <button type="button" class="small" id="cap-go" data-tip="Saves a copy of the finished video (shown in Finder), opens the site, and waits for the captioned video in your downloads">Export &amp; open the site</button></div>
+        ${help("Export & open saves a copy of the finished video (shown in Finder) and opens the site. Upload the copy there, add captions, and download the result: it's picked up by itself. The captioned version is then the one posted.")}${c.status === "waiting" ? `<span class="badge waiting">waiting for it</span>` : ""}`
+        : `<div class="muted" style="font-size:12px">Add caption sites in <a href="/cap-sites">Catalog → Captions</a>.</div>`}
+      <label class="small" style="margin:0;cursor:pointer;color:var(--accent)">or add the captioned file yourself…<input type="file" id="cap-file" accept="video/*" hidden></label>
+    </div></details>`;
+}
+function wireCaptions(r) {
+  if (!$("#cap-ed")) return;
+  $("#cap-go")?.addEventListener("click", async (e) => {
+    const site = siteOf($("#cap-site").value);
+    e.target.disabled = true;
+    const exp = await call("POST", `reels/${r.id}/export`, { what: "final" }).catch(() => null);
+    e.target.disabled = false;
+    if (!exp) return;
+    window.open(site.url, "pixelstudios-" + site.id);
+    await call("POST", `reels/${r.id}/captions`, { site: site.id }).catch(() => {});
+    toast(`Saved ${exp.name} (shown in Finder). Upload it to ${site.name}; the captioned download is picked up by itself.`);
+  });
+  $("#cap-use")?.addEventListener("change", (e) => editStep(`${e.target.checked ? "Posting" : "Not posting"} the captioned version of “${short(r.title)}”`, `reels/${r.id}/captions`,
+    { use: e.target.checked }, { use: !e.target.checked }, pagePath(), false).catch(() => {}));
+  $("#cap-del")?.addEventListener("click", () => confirm("Remove the captioned version? Its file is deleted.") && call("DELETE", `reels/${r.id}/captions`).catch(() => {}));
+  $("#cap-file").onchange = (e) => { const f = e.target.files[0]; if (f) call("POST", `reels/${r.id}/captions/upload`, f, { "X-Filename": encodeURIComponent(f.name) }).then(() => toast("Captioned version added")).catch(() => {}); };
+}
+
+// YouTube thumbnail: a frame of the finished video, a picture of yours, or the project's template with the title written on it.
+function thumbSection(r, p) {
+  const t = r.thumb, tpl = p?.yt_thumb?.image;
+  return `<details class="thumb-ed" id="thumb-ed"><summary>YouTube thumbnail<span class="ep-hint">${t ? { frame: "a frame of the video", upload: "your picture", project: "the project's template" }[t.kind] || "set" : tpl && p.yt_thumb.auto !== false ? "the project's template (made at upload)" : "YouTube picks one"}</span></summary>
+    <div class="row" style="align-items:flex-start;gap:14px;margin-top:8px">
+      ${t ? `<img class="thumb-pre" src="/user-data/${esc(t.file)}?m=${esc(t.made || "")}" alt="The thumbnail">` : `<div class="thumb-pre empty">No thumbnail chosen</div>`}
+      <div class="grow" style="display:grid;gap:8px">
+        <div><b style="font-size:13px">A frame of the video</b>
+          <div class="row" style="gap:8px"><input type="range" id="th-t" min="0" max="${Number(r.final_duration) || 0}" step="0.1" value="${t?.at ?? 0}" style="flex:1">
+            <span class="muted" id="th-tv" style="font-size:12px">${secs(t?.at ?? 0)} s</span><button type="button" class="small" id="th-frame">Use this frame</button></div>
+</div>
+        ${(S.images || []).length ? `<div><b style="font-size:13px">From your images</b> <span class="muted" style="font-size:11px">(Catalog → Images)</span>
+          <div class="img-pick">${(S.images || []).slice(0, 24).map((x) => `<button type="button" class="img-pick-b" data-th-img="${esc(x.id)}" data-tip="${esc(x.name)}"><img data-src="/${esc(x.url)}" alt=""></button>`).join("")}</div></div>` : ""}
+        <div class="row" style="gap:8px"><a href="/images" class="small">Make one on an image site ↗</a>
+          ${t ? `<button type="button" class="ghost small" id="th-keep" data-tip="Save this thumbnail in Catalog → Images, to use again later">Keep in Images</button>` : ""}</div>
+        <div class="row" style="gap:8px"><label class="small" style="margin:0;cursor:pointer;color:var(--accent)">Upload a picture…<input type="file" id="th-file" accept="image/png,image/jpeg,image/webp,image/heic" hidden></label>
+          ${tpl ? `<button type="button" class="ghost small" id="th-tpl" data-tip="The project's template with this video's title written over it">Use the project's template</button>` : `<span class="muted" style="font-size:12px">A project-wide template: Edit project → YouTube.</span>`}
+          ${t ? `<button type="button" class="ghost small" id="th-del">Remove</button>` : ""}</div>
+        ${!t && projectOf(r.project_id)?.thumb_mode === "pool" && r.thumb_pick ? `<div class="muted" style="font-size:12px">From the project: <b>${esc((S.images || []).find((x) => x.id === r.thumb_pick)?.name || "a picture")}</b> (given in turn) is used at upload, unless you choose another here.</div>` : ""}
+        <div>${help("Sent with the YouTube upload. Load the video above to see the frame while you slide. YouTube takes custom thumbnails only from verified channels, and Shorts mostly ignore them; if it refuses, the video is still posted and the dashboard says so.")}</div>
+      </div></div></details>`;
+}
+function wireThumb(r) {
+  const box = $("#thumb-ed");
+  if (!box) return;
+  const v = () => $(".final video");
+  $("#th-t").oninput = (e) => { $("#th-tv").textContent = secs(e.target.value) + " s"; if (v()) v().currentTime = Number(e.target.value); };
+  const step = (label, run) => act(label, run, async () => { await call("DELETE", `reels/${r.id}/thumbnail`); }, pagePath()).catch(() => {});
+  $("#th-frame").onclick = () => step(`Set the YouTube thumbnail of “${short(r.title)}” to a frame`, () => call("POST", `reels/${r.id}/thumbnail`, { frame: Number($("#th-t").value) }));
+  $("#th-tpl")?.addEventListener("click", () => step(`Made the YouTube thumbnail of “${short(r.title)}” from the project's template`, () => call("POST", `reels/${r.id}/thumbnail`, { project: true })));
+  $("#th-file").onchange = (e) => { const f = e.target.files[0]; if (f) step(`Uploaded a YouTube thumbnail for “${short(r.title)}”`, () => call("POST", `reels/${r.id}/thumbnail/upload`, f, { "X-Filename": encodeURIComponent(f.name) })); };
+  $("#th-del")?.addEventListener("click", () => call("DELETE", `reels/${r.id}/thumbnail`).catch(() => {}));
+  $$("[data-th-img]").forEach((b) => b.onclick = () => step(`Set the YouTube thumbnail of “${short(r.title)}” from your images`, () => call("POST", `reels/${r.id}/thumbnail`, { image: b.dataset.thImg })));
+  $("#th-keep")?.addEventListener("click", () => call("POST", `reels/${r.id}/thumbnail/keep`).then(() => toast("Kept in Catalog → Images")).catch(() => {}));
+}
+
+// The clips as they'll be joined: drag to reorder, trim, speed, sound, leave out. Changes apply at the next Build.
+function joinEditor(r) {
+  const ready = r.clips.filter((c) => c.file);
+  if (!ready.length) return "";
+  const total = ready.reduce((n, c) => n + editLength(c), 0);
+  return `<details class="join-ed" id="join-ed"><summary>Edit the clips before joining<span class="ep-hint">${ready.filter((c) => !c.edit?.skip).length} of ${ready.length} clips · about ${secs(total)} s</span></summary>
+    <div style="margin:4px 0 6px">${help("Drag a clip by ⠿ to change the order, trim its start and end, cut parts out, change its speed or sound, or leave it out. Applied when you press Build.")}</div>
+    ${ready.map((c) => { const i = r.clips.indexOf(c); return `<div class="join-row ${c.edit?.skip ? "skipped" : ""}" draggable="true" data-jcid="${esc(c.id)}">
+      <span class="j-grip" aria-hidden="true">⠿</span><b>Clip ${i + 1}</b><span class="muted j-prompt">${esc(short(c.prompt, 50))}</span>
+      ${editFields(c, false)}</div>`; }).join("")}
+  </details>`;
+}
+let joinDrag = null;
+function wireJoinEditor(r) {
+  const box = $("#join-ed");
+  if (!box) return;
+  $$(".join-row", box).forEach((row) => {
+    const c = r.clips.find((x) => x.id === row.dataset.jcid);
+    wireEditFields($(".edit-fields", row), r, c, r.clips.indexOf(c));
+    row.addEventListener("dragstart", (e) => {
+      if (e.target.closest("input, select, button")) return e.preventDefault();
+      joinDrag = c.id; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", c.id); row.classList.add("drag-src");
+    });
+    row.addEventListener("dragend", () => { joinDrag = null; $$(".join-row", box).forEach((x) => x.classList.remove("drag-src", "drop-before", "drop-after")); });
+    row.addEventListener("dragover", (e) => {
+      if (!joinDrag || joinDrag === c.id) return;
+      e.preventDefault();
+      const after = e.clientY > row.getBoundingClientRect().top + row.offsetHeight / 2;
+      $$(".join-row", box).forEach((x) => x.classList.remove("drop-before", "drop-after"));
+      row.classList.add(after ? "drop-after" : "drop-before");
+    });
+    row.addEventListener("drop", (e) => {
+      if (!joinDrag || joinDrag === c.id) return;
+      e.preventDefault();
+      const order = r.clips.map((x) => x.id).filter((id) => id !== joinDrag);
+      const after = e.clientY > row.getBoundingClientRect().top + row.offsetHeight / 2;
+      order.splice(order.indexOf(c.id) + (after ? 1 : 0), 0, joinDrag);
+      editStep(`Reordered the clips of “${short(r.title)}”`, `reels/${r.id}/order`, { clip_ids: order }, { clip_ids: r.clips.map((x) => x.id) }).catch(() => {});
+    });
+  });
+}
+
+// Panels you opened (they have an id) stay open when the page is redrawn after a change.
+const KEEP_OPEN = new Set();
+function keepOpen() {
+  $$("#main details[id]").forEach((d) => {
+    if (KEEP_OPEN.has(d.id)) d.open = true;
+    d.addEventListener("toggle", () => { if (d.open) KEEP_OPEN.add(d.id); else KEEP_OPEN.delete(d.id); });
+  });
+}
+
+// ---- "?" buttons: the explanations live here instead of on the page. Hover shows it; click keeps it open as a small pop-up.
+const help = (text) => `<button type="button" class="help-i" data-help="${esc(text)}" aria-label="How this works">?</button>`;
+const HELP_POP = document.createElement("div");
+HELP_POP.id = "help-pop"; HELP_POP.hidden = true;
+document.body.append(HELP_POP);
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".help-i");
+  if (!b) { if (!e.target.closest("#help-pop")) HELP_POP.hidden = true; return; }
+  e.preventDefault(); e.stopPropagation();
+  if (!HELP_POP.hidden && HELP_POP.dataset.for === b.dataset.help) { HELP_POP.hidden = true; return; }
+  HELP_POP.textContent = b.dataset.help; HELP_POP.dataset.for = b.dataset.help; HELP_POP.hidden = false; hideTip();
+  const rr = b.getBoundingClientRect(), w = Math.min(340, innerWidth - 20);
+  HELP_POP.style.width = w + "px";
+  HELP_POP.style.left = Math.max(10, Math.min(innerWidth - w - 10, rr.left - w / 2)) + "px";
+  const below = rr.bottom + 8 + HELP_POP.offsetHeight < innerHeight;
+  HELP_POP.style.top = (below ? rr.bottom + 8 : rr.top - HELP_POP.offsetHeight - 8) + "px";
+}, true);
+document.addEventListener("mouseover", (e) => { const b = e.target.closest?.(".help-i"); if (b && !b.dataset.tip) b.dataset.tip = b.dataset.help.length > 140 ? b.dataset.help.slice(0, 137) + "… (click for all)" : b.dataset.help; });
+addEventListener("scroll", () => { HELP_POP.hidden = true; }, true);
+
+// ---- Timed marks: parts of a video with a logo on the whole picture (an intro, an end card, a flash), as
+// {from, to, end} in seconds; end = counted back from the end (from 2 to 0 = the last 2 s). Several are allowed.
+function timesEditor(list, cls) {
+  return `<div class="times-ed ${cls}">${(list || []).map(timeRow).join("")}
+    <button type="button" class="ghost small t-add" data-tip="Add a part with a mark">+ Add a time</button></div>`;
+}
+const timeRow = (t) => `<div class="t-row"><input type="number" class="t-from" min="0" step="0.1" value="${secs(t.from)}"> to <input type="number" class="t-to" min="0" step="0.1" value="${secs(t.to)}"> s
+  <select class="t-end"><option value="">from the start</option><option value="1" ${t.end ? "selected" : ""}>before the end</option></select>
+  <button type="button" class="mini-btn t-del" aria-label="Remove this time" data-tip="Remove">${ICON.cross}</button></div>`;
+function wireTimes(box, onChange) {
+  if (!box) return;
+  box.addEventListener("click", (e) => {
+    if (e.target.closest(".t-add")) { e.target.closest(".t-add").insertAdjacentHTML("beforebegin", timeRow({ from: 0, to: 1, end: false })); onChange(); }
+    if (e.target.closest(".t-del")) { e.target.closest(".t-row").remove(); onChange(); }
+  });
+  box.addEventListener("input", onChange);
+  box.addEventListener("change", onChange);
+}
+const readTimes = (box) => $$(".t-row", box).map((r) => ({ from: Number($(".t-from", r).value) || 0, to: Number($(".t-to", r).value) || 0, end: !!$(".t-end", r).value }));
+const timesText = (list) => (list || []).length ? list.map((t) => t.end ? (Number(t.to) ? `${secs(t.from)}–${secs(t.to)} s before the end` : `last ${secs(t.from)} s`) : `${secs(t.from)}–${secs(t.to)} s`).join(", ") : "none";
+const projectTimes = (p) => p.times || (p.trim ? [...(p.trim.start ? [{ from: 0, to: p.trim.start, end: false }] : []), ...(p.trim.end ? [{ from: p.trim.end, to: 0, end: true }] : [])] : siteOf(p.site)?.times || []);
+
+// ---- Captions & hashtags: texts you reuse (user-data/library/). Any caption, description or tags box has "＃ Insert ▾".
+const libList = () => S.library || [];
+function renderLibrary() {
+  const group = (kind) => libList().filter((x) => x.kind === kind);
+  const item = (x) => `<div class="card lib-item" data-lib-id="${esc(x.id)}">
+    <div class="row between"><h3>${esc(x.name)}</h3><span class="row" style="gap:4px">
+      <button type="button" class="ghost small l-copy">Copy</button><button type="button" class="ghost small l-edit">Edit</button><button type="button" class="mini-btn l-del" aria-label="Delete" data-tip="Delete it">${ICON.cross}</button></span></div>
+    <div class="lib-text">${esc(x.text)}</div></div>`;
+  $("#main").innerHTML = `
+    <div class="card"><h2>Captions &amp; hashtags</h2>
+      <div class="muted">Texts you use again and again: hashtag sets, sign-offs, whole captions. Every caption, description and tags box in the studio has <b>＃ Insert ▾</b> to add one where the cursor is. Kept in <code>user-data/library/</code>.</div></div>
+    <div class="card"><h3>Add one</h3>
+      <div class="row" style="gap:8px"><select id="l-kind"><option value="hashtags">Hashtag set</option><option value="caption">Caption or line</option></select>
+        <input id="l-name" maxlength="60" placeholder="Name, e.g. Nature hashtags" style="flex:1"></div>
+      <textarea id="l-text" rows="3" placeholder="#wildlife #nature #shorts" style="margin-top:8px"></textarea>
+      <div class="row" style="margin-top:8px"><button id="l-add">Save</button><span class="muted" id="l-count" style="font-size:12px"></span></div></div>
+    <div class="side-title">Hashtag sets (${group("hashtags").length})</div>${group("hashtags").map(item).join("") || `<div class="empty">None yet.</div>`}
+    <div class="side-title">Captions and lines (${group("caption").length})</div>${group("caption").map(item).join("") || `<div class="empty">None yet.</div>`}`;
+  const count = () => { const t = $("#l-text").value; $("#l-count").textContent = `${t.length} characters${$("#l-kind").value === "hashtags" ? ` · ${(t.match(/#[\p{L}\p{N}_]+/gu) || []).length} hashtags (Instagram allows 30, about 5 work best)` : ""}`; };
+  $("#l-text").oninput = count; $("#l-kind").onchange = count;
+  $("#l-add").onclick = async () => {
+    const body = { kind: $("#l-kind").value, name: $("#l-name").value.trim(), text: $("#l-text").value.trim() };
+    let id = "";
+    await act(`Saved “${body.name}” in the library`, async () => { const d = await call("POST", "library", id ? { ...body, id } : body); id = d.id; },
+      () => call("DELETE", `library/${id}`), "/library").then(() => toast("Saved")).catch(() => {});
+  };
+  $$(".lib-item").forEach((card) => {
+    const x = libList().find((y) => y.id === card.dataset.libId);
+    $(".l-copy", card).onclick = () => navigator.clipboard.writeText(x.text).then(() => toast("Copied")).catch(() => toast("Couldn't copy"));
+    $(".l-del", card).onclick = () => act(`Deleted “${x.name}” from the library`, () => call("DELETE", `library/${x.id}`),
+      () => call("POST", "library", { kind: x.kind, name: x.name, text: x.text }), "/library").catch(() => {});
+    $(".l-edit", card).onclick = () => modal(`<h2>Edit “${esc(x.name)}”</h2>
+      <label>Name</label><input name="name" maxlength="60" required value="${esc(x.name)}">
+      <label>Text</label><textarea name="text" rows="5" required>${esc(x.text)}</textarea>
+      <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Save</button></div>`,
+      (fd) => editStep(`Edited “${x.name}” in the library`, "library", { id: x.id, name: fd.get("name"), text: fd.get("text") }, { id: x.id, name: x.name, text: x.text }, "/library", false).catch(() => false));
+  });
+}
+// "＃ Insert ▾" next to every box marked data-lib: pick a saved text and it's added where the cursor is.
+function libButtons(root = document) {
+  $$("[data-lib]", root).forEach((f) => {
+    if (f.nextElementSibling?.classList.contains("lib-ins")) return;
+    f.insertAdjacentHTML("afterend", `<div class="lib-ins"><button type="button" class="ghost small lib-btn" data-tip="Add a saved caption or hashtag set">＃ Insert ▾</button><div class="lib-menu" hidden></div></div>`);
+  });
+}
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest(".lib-btn"), pick = e.target.closest("[data-lib-pick]");
+  $$(".lib-menu").forEach((m) => { if (!m.parentElement.contains(e.target)) m.hidden = true; });
+  if (btn) {
+    const m = btn.nextElementSibling;
+    m.innerHTML = libList().length ? ["hashtags", "caption"].map((k) => { const xs = libList().filter((x) => x.kind === k); return xs.length ? `<div class="menu-label">${k === "hashtags" ? "Hashtag sets" : "Captions and lines"}</div>`
+      + xs.map((x) => `<button type="button" data-lib-pick="${esc(x.id)}">${esc(x.name)}<span class="menu-hint">${esc(short(x.text, 28))}</span></button>`).join("") : ""; }).join("")
+      : `<div class="muted" style="font-size:12px;padding:6px 8px">Nothing saved yet: add some in <a href="/library">Captions &amp; hashtags</a>.</div>`;
+    m.hidden = !m.hidden;
+  }
+  if (pick) {
+    const x = libList().find((y) => y.id === pick.dataset.libPick), f = pick.closest(".lib-ins").previousElementSibling;
+    const at = f.selectionStart ?? f.value.length, before = f.value.slice(0, at), after = f.value.slice(f.selectionEnd ?? at);
+    const sep = f.tagName === "INPUT" ? (before && !/[,\s]$/.test(before) ? ", " : "") : (before && !/\s$/.test(before) ? "\n\n" : "");
+    const add = f.tagName === "INPUT" && /tags/.test(f.name + (f.dataset.k || "")) ? x.text.replace(/#/g, "").split(/[\s,]+/).filter(Boolean).join(", ") : x.text;
+    f.value = before + sep + add + after;
+    f.focus();
+    f.dispatchEvent(new Event("input", { bubbles: true }));
+    f.dispatchEvent(new Event("change", { bubbles: true }));
+    pick.closest(".lib-menu").hidden = true;
+  }
+});
+
+// ---- Basic editing before the clips are joined (applied at Build, nothing copied): where the clip starts and ends, its
+// speed, its sound, and whether it's in the video at all. A site's start/end marks (Catalog) are trimmed off new clips.
+const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
+const secs = (x) => (Math.round(Number(x || 0) * 10) / 10).toString();
+function editLength(c) {
+  const e = c.edit || {}, full = Number(c.duration) || 0, st = Math.max(0, Number(e.start) || 0);
+  const en = Number(e.end) > st ? Math.min(Number(e.end), full || Infinity) : full;
+  const cut = (e.cuts || []).reduce((n, k) => n + Math.max(0, Math.min(en, k.to) - Math.max(st, k.from)), 0);
+  return e.skip ? 0 : Math.max(0, (en - st - cut) / (Number(e.speed) || 1));
+}
+function editSummary(c) {
+  const e = c.edit || {};
+  if (e.skip) return "left out";
+  const bits = [];
+  if (Number(e.start) > 0 || (Number(e.end) > 0 && Number(e.end) < Number(c.duration) - 0.05)) bits.push(`${secs(e.start)}–${Number(e.end) > 0 ? secs(e.end) : secs(c.duration)} s`);
+  if (e.speed && Number(e.speed) !== 1) bits.push(e.speed + "×");
+  if (e.mute) bits.push("muted");
+  if ((e.cuts || []).length) bits.push(`${e.cuts.length} cut${e.cuts.length === 1 ? "" : "s"}`);
+  if (e.from_site) bits.push("site's marks cut");
+  return bits.length ? bits.join(" · ") + ` → ${secs(editLength(c))} s` : `whole clip, ${secs(c.duration)} s`;
+}
+function editFields(c, withPlayer) {
+  const e = c.edit || {};
+  return `<div class="edit-fields" data-cid="${esc(c.id)}">
+    <label class="ef">Start <input type="number" class="e-start" min="0" step="0.1" value="${secs(e.start)}"> s</label>
+    <label class="ef">End <input type="number" class="e-end" min="0" step="0.1" max="${secs(c.duration)}" value="${secs(Number(e.end) > 0 ? e.end : c.duration)}"> s <span class="muted" style="font-size:11px">of ${secs(c.duration)}</span></label>
+    ${withPlayer ? `<button type="button" class="ghost small icon-only e-from" data-k="start" data-tip="Start here: where the clip's player is now" aria-label="Start here">⇤</button>
+      <button type="button" class="ghost small icon-only e-from" data-k="end" data-tip="End here: where the clip's player is now" aria-label="End here">⇥</button>
+      <button type="button" class="ghost small e-copy" data-tip="Copy the player's time, to paste into Start or End">📋 <span class="e-now">0.0</span> s</button>` : ""}
+    <label class="ef">Speed <select class="e-speed">${SPEEDS.map((x) => `<option value="${x}" ${Number(e.speed || 1) === x ? "selected" : ""}>${x}×</option>`).join("")}</select></label>
+    <button type="button" class="tog e-mute" aria-pressed="${!!e.mute}" data-tip="${e.mute ? "Its sound is muted: press to hear it" : "Mute its sound"}" aria-label="Mute its sound">${e.mute ? "🔇" : "🔊"}</button>
+    <button type="button" class="tog e-skip" aria-pressed="${!!e.skip}" data-tip="${e.skip ? "Left out of the video: press to put it back" : "Leave it out of the video"}" aria-label="Leave it out">${e.skip ? "🚫" : "🎬"}</button>
+    ${Number(e.start) > 0 || (Number(e.end) > 0 && Number(e.end) < Number(c.duration) - 0.05) || (e.speed && Number(e.speed) !== 1) || e.mute || e.skip || (e.cuts || []).length ? `<button type="button" class="ghost small icon-only e-reset" data-tip="Reset: the whole clip, normal speed, with sound" aria-label="Reset">↺</button>` : ""}
+    <div class="e-cuts">${(e.cuts || []).map((k) => `<span class="cut-row"><span class="muted">✂</span><input type="number" class="k-from" min="0" step="0.1" value="${secs(k.from)}"> to <input type="number" class="k-to" min="0" step="0.1" value="${secs(k.to)}"> s
+      <button type="button" class="mini-btn k-del" aria-label="Keep this part" data-tip="Keep this part again">${ICON.cross}</button></span>`).join("")}
+      <button type="button" class="ghost small e-cut" data-tip="Cut a part out of the middle${withPlayer ? " (starts where the clip's player is)" : ""}">✂ Cut a part</button></div>
+    <span class="muted e-len" style="font-size:12px">${e.skip ? "not in the video" : `${secs(editLength(c))} s in the video`}</span>
+  </div>`;
+}
+function wireEditFields(box, r, c, i) {
+  if (!box) return;
+  const base = `reels/${r.id}/clips/${c.id}`;
+  const read = () => {
+    const e = { start: Number($(".e-start", box).value) || 0, end: Number($(".e-end", box).value) || 0, speed: Number($(".e-speed", box).value) || 1,
+      mute: $(".e-mute", box).getAttribute("aria-pressed") === "true", skip: $(".e-skip", box).getAttribute("aria-pressed") === "true",
+      cuts: $$(".cut-row", box).map((k) => ({ from: Number($(".k-from", k).value) || 0, to: Number($(".k-to", k).value) || 0 })).filter((k) => k.to > k.from) };
+    if (!e.cuts.length) delete e.cuts;
+    if (!e.mute) delete e.mute;
+    if (!e.skip) delete e.skip;
+    return e;
+  };
+  const send = (body, label) => editStep(label, base, body, { edit: c.edit ?? null }, pagePath(), false).catch(() => {});
+  $$(".tog", box).forEach((t) => t.addEventListener("click", () => {   // the toggles flip, then send like the other fields
+    t.setAttribute("aria-pressed", String(t.getAttribute("aria-pressed") !== "true"));
+    send({ edit: read() }, `${t.classList.contains("e-mute") ? "Muted or unmuted" : "Left out or put back"} clip ${i + 1} of “${short(r.title)}”`);
+  }));
+  $$("input, select", box).forEach((x) => x.addEventListener("change", () => send({ edit: read() }, `Edited clip ${i + 1} of “${short(r.title)}” (${x.closest(".ef")?.textContent.trim().split(/\s/)[0] || "trim"})`)));
+  $(".e-cut", box).onclick = () => {   // a new cut: one second from where the player is (or the middle of the clip)
+    const v = $("video", box.closest(".clip") || document), at = v ? v.currentTime : (Number(c.duration) || 2) / 2;
+    $(".e-cut", box).insertAdjacentHTML("beforebegin", `<span class="cut-row"><span class="muted">✂</span><input type="number" class="k-from" min="0" step="0.1" value="${secs(at)}"> to <input type="number" class="k-to" min="0" step="0.1" value="${secs(Math.min(Number(c.duration) || at + 1, at + 1))}"> s
+      <button type="button" class="mini-btn k-del" aria-label="Keep this part">${ICON.cross}</button></span>`);
+    send({ edit: read() }, `Cut a part out of clip ${i + 1} of “${short(r.title)}”`);
+  };
+  box.addEventListener("click", (ev) => { if (ev.target.closest(".k-del")) { ev.target.closest(".cut-row").remove(); send({ edit: read() }, `Kept a part of clip ${i + 1} of “${short(r.title)}” again`); } });
+  $(".e-reset", box)?.addEventListener("click", () => send({ edit: null }, `Reset clip ${i + 1}'s trim and speed in “${short(r.title)}”`));
+  const player = () => $("video", box.closest(".clip") || document);
+  const tick = () => { const v = player(); if ($(".e-now", box)) $(".e-now", box).textContent = secs(v ? v.currentTime : 0); };
+  box.closest(".clip")?.addEventListener("timeupdate", tick, true);   // the clip's player, once loaded
+  $(".e-copy", box)?.addEventListener("click", () => {
+    const v = player();
+    if (!v) return toast("Load the clip's video and play it to the moment first.");
+    navigator.clipboard.writeText(secs(v.currentTime)).then(() => toast(`Copied ${secs(v.currentTime)} s: paste it into Start or End`)).catch(() => toast("Couldn't copy"));
+  });
+  $$(".e-from", box).forEach((b) => b.onclick = () => {
+    const v = $("video", b.closest(".clip") || document);
+    if (!v) return toast("Load the clip's video and play it to the moment first.");
+    $(b.dataset.k === "start" ? ".e-start" : ".e-end", box).value = secs(v.currentTime);
+    send({ edit: read() }, `Set clip ${i + 1}'s ${b.dataset.k} in “${short(r.title)}”`);
+  });
+}
+
 function clipHTML(c, i, n, site, scriptOnly, fmt) {
   const ar = fmt === "landscape" ? "aspect-ratio:16/9;width:220px" : "";
-  const video = c.file ? `<video src="/${esc(c.file)}?d=${esc(c.duration)}" controls muted playsinline preload="metadata" style="${ar}"></video>`
-    : `<div class="placeholder" style="${ar}">${c.status === "waiting" ? `Waiting for a new video in your downloads…${waitedMinutes(c) >= 1 ? ` (${waitedMinutes(c)} min)` : ""}` : c.status === "processing" ? "Cropping…" : "No video yet"}</div>`;
+  const video = c.file && c.status !== "processing" ? clipView(c, projectOf(view.page), fmt)
+    : `<div class="placeholder" style="${ar}">${c.status === "waiting" ? `Waiting for a new video in your downloads…${waitedMinutes(c) >= 1 ? ` (${waitedMinutes(c)} min)` : ""}` : c.status === "processing" ? "Reading the video…" : "No video yet"}</div>`;
   return `
     <div class="clip" data-clip="${esc(c.id)}" style="${fmt === "landscape" ? "grid-template-columns:1fr 220px" : ""}">
       <div>
-        <div class="row between"><h3>Clip ${i + 1}</h3>
-          <span class="row"><button class="ghost small c-up" ${i ? "" : "disabled"} title="Move up">↑</button><button class="ghost small c-down" ${i < n - 1 ? "" : "disabled"} title="Move down">↓</button>
+        <div class="row between clip-head"><h3>Clip ${i + 1}${c.prompt ? `<span class="muted clip-sum"> · ${esc(c.prompt.slice(0, 60))}${c.prompt.length > 60 ? "…" : ""}</span>` : ""}</h3>
+          <span class="row"><button class="ghost small c-up" ${i ? "" : "disabled"} data-tip="Move up" aria-label="Move up">↑</button><button class="ghost small c-down" ${i < n - 1 ? "" : "disabled"} data-tip="Move down" aria-label="Move down">↓</button>
           <span class="badge ${esc(c.status)}">${esc(c.status)}</span></span></div>
-        <label>Idea</label>
+        <label>${clippingView ? "Moment to cut" : "Idea"}</label>
         <textarea class="c-prompt" rows="2">${esc(c.prompt)}</textarea>
-        <div class="full-prompt" title="This exact text is copied">${esc(c.full_prompt)}</div>
+        <textarea class="c-desc" rows="1" placeholder="Note for you (not sent to the site), e.g. hook shot" aria-label="Note for you">${esc(c.description || "")}</textarea>
+        ${c.file && !scriptOnly ? `<details class="clip-edit" id="ce-${esc(c.id)}"><summary>Trim, speed &amp; sound<span class="ep-hint">${esc(editSummary(c))}</span></summary>${editFields(c, true)}</details>` : ""}
+        ${scriptOnly ? "" : `<details class="clip-prompt"><summary>Prompt that's copied</summary><div class="full-prompt">${esc(c.full_prompt)}</div></details>`}
         <div class="row" style="margin-top:10px">
           ${scriptOnly ? "" : c.status === "waiting" ? `<button class="ghost small c-cancel">Stop waiting</button>`
             : `<button class="small c-go" ${site ? "" : "disabled"}>Copy prompt &amp; open ${esc(site?.name || "site")}</button>`}
-          ${scriptOnly ? "" : `<label class="small" style="margin:0;cursor:pointer;color:var(--accent)">or add a file…<input type="file" accept="video/*" class="c-file" hidden></label>`}
-          ${c.original ? `<button class="ghost small c-redo">Re-crop</button>` : ""}
-          <button class="danger small c-del">Delete</button>
+          ${scriptOnly ? "" : `<label class="ghost-btn small icon-only" data-tip="Add this clip's video from a file on your Mac (if it wasn't picked up from your downloads, or you made it elsewhere)" aria-label="Add a file">📎<input type="file" accept="video/*" class="c-file" hidden></label>`}
+          <button class="danger small icon-only c-del" data-tip="Delete this clip and its video" aria-label="Delete">🗑</button>
         </div>
-        ${c.original ? sourceLine(c) + `<div class="muted" style="font-size:12px">Original: ${esc(c.original)}</div>` : ""}
+        ${c.original ? `<div class="row" style="gap:6px;margin-top:6px">${sourceLine(c).replace("margin-top:6px", "margin-top:0")}${help("Its video as downloaded: user-data/" + c.original)}</div>` : ""}
         ${c.error ? `<div class="err">${esc(c.error)}</div>` : ""}
         ${c.status === "waiting" && waitedMinutes(c) >= LONG_WAIT_MIN ? `<div class="alert warn" style="margin-top:8px;font-size:12px">
           <b>Still waiting after ${waitedMinutes(c)} minutes.</b> If ${esc(site?.name || "the site")} asked you to sign in again (logins expire),
@@ -1513,35 +3144,46 @@ function renderReel(light) {
   const ready = r.clips.filter((c) => c.status === "ready").length;
   const fmt = r.format;
   $("#main").innerHTML = `
-    <div class="row between" style="margin-bottom:12px"><a href="#/${esc(p.id)}">← ${esc(p.name)}</a>${phaseBadge(r)}</div>
+    <div class="row between" style="margin-bottom:12px"><a href="/${esc(p.id)}">← ${esc(p.name)}</a>${phaseBadge(r)}</div>
     ${scriptOnly ? `<div class="card" style="border-color:var(--accent)">
-      <div class="row between"><div><h3>Script only</h3><div class="muted" style="font-size:12px">Nothing is being generated yet. Edit the script and clip ideas, then start when you're ready.</div></div>
+      <div class="row between"><div class="row" style="gap:6px"><h3>Script only</h3>${help("Nothing is being generated yet. Edit the script and clip ideas, then start when you're ready.")}</div>
       <button id="start-making">Start making clips</button></div></div>` : ""}
     <div class="card">
       <h3>Details</h3>
       <label>Title</label><input id="r-title" value="${esc(r.title)}">
-      <label>Script: voiceover, on-screen text, notes (saved as <code>script.md</code>)</label>
+      ${r.kind === "clipping" ? `<label>Long video to clip</label>
+      <div class="row"><input id="r-source" type="url" value="${esc(r.source_url || "")}" placeholder="https://…">
+        ${r.source_url ? `<a href="${esc(r.source_url)}" target="_blank" rel="noopener" style="white-space:nowrap">Open ↗</a>` : ""}</div>
+      <label>Credit line</label><input id="r-credit" value="${esc(r.credit || "")}" placeholder="${esc(projectOf(r.project_id)?.credit || "")}">` : ""}
+      <label class="row" style="gap:6px">Script ${help("Voiceover, on-screen text and notes, as plain text. Saved as script.md in the video's folder.")}</label>
       <textarea id="r-script" rows="${scriptOnly ? 8 : 4}">${esc(r.script)}</textarea>
       <div class="row" style="margin-top:10px">
-        ${scriptOnly ? "" : `<button class="ghost small" id="open-dl">Open this video's downloads folder</button>`}
-        <button class="ghost small" id="open-reel">Open this video's folder</button>
-        ${scriptOnly ? "" : `<button class="ghost small" id="back-to-script">Back to script only</button>`}
+        ${scriptOnly ? "" : `<button class="ghost small icon-only" id="open-dl" data-tip="Open this video's downloads folder in Finder" aria-label="Downloads folder">📥</button>`}
+        <button class="ghost small icon-only" id="open-reel" data-tip="Open this video's folder in Finder" aria-label="Video folder">📂</button>
+        ${scriptOnly ? "" : `<button class="ghost small icon-only" id="back-to-script" data-tip="Back to script only (nothing is deleted)" aria-label="Back to script only">📝</button>`}
       </div>
     </div>
     <div class="card">
-      <div class="row between"><h3>${scriptOnly ? "Clip ideas" : "Clips"} <span class="muted" style="font-weight:400;font-size:12px">${esc(FORMATS[fmt])}</span></h3><button class="ghost small" id="add-clip">+ Add clip</button></div>
-      ${scriptOnly ? "" : `<div class="muted" style="font-size:12px;margin:4px 0 6px">Click <b>Copy prompt &amp; open</b>, paste into ${esc(site?.name || "the site")}, generate${fmt === "landscape" ? " in 16:9" : " in 9:16"}, then download. The studio picks up the new video by itself and files it in <code>user-data/${esc(r.downloads_folder)}/</code>.</div>`}
-      ${r.clips.map((c, i) => clipHTML(c, i, r.clips.length, site, scriptOnly, fmt)).join("") || `<div class="empty">No clips. Add one.</div>`}
+      <div class="row between"><h3>${r.kind === "clipping" ? (scriptOnly ? "Moments to cut" : "Clips (moments)") : scriptOnly ? "Clip ideas" : "Clips"} <span class="muted" style="font-weight:400;font-size:12px">${esc(FORMATS[fmt])}</span></h3>
+        <span class="row" style="gap:6px">${scriptOnly ? "" : help(`Press “Copy prompt & open”, paste into ${site?.name || "the site"}, generate${fmt === "landscape" ? " in 16:9" : " in 9:16"}, then download. The studio picks up the new video by itself and files it in user-data/${r.downloads_folder}/. 📎 adds a file yourself.`)}
+        <button class="ghost small" id="add-clip">+ Add clip</button></span></div>
+      ${(clippingView = r.kind === "clipping", clipReel = r, r.clips.map((c, i) => clipHTML(c, i, r.clips.length, site, scriptOnly, fmt)).join("")) || `<div class="empty">No clips. Add one.</div>`}
     </div>
+    ${scriptOnly ? "" : reelLookCard(r, p, fmt)}
     ${scriptOnly ? "" : `<div class="card">
       <div class="row between"><h3>Final video</h3>
         <button id="build" ${ready ? "" : "disabled"}>${r.final ? "Rebuild" : "Build"} from ${ready} ready clip${ready === 1 ? "" : "s"}</button></div>
       ${r.final_stale ? `<div class="err">Clips changed since the last build. Rebuild before posting.</div>` : ""}
       ${r.final ? `
         <div class="final" style="margin-top:12px;${r.final_format === "landscape" ? "grid-template-columns:360px 1fr" : ""}">
-          <video src="/${esc(r.final_file)}?b=${esc(r.final_built)}" controls playsinline preload="metadata" style="${r.final_format === "landscape" ? "width:360px;aspect-ratio:16/9" : ""}"></video>
+          ${videoBox(`/${r.final_file}?b=${r.final_built}`, r.final_format === "landscape" ? "width:360px;aspect-ratio:16/9" : "")}
           <div>
             <div class="muted">${esc(r.final_duration)} s · ${r.final_format === "landscape" ? "1920×1080" : "1080×1920"}</div>
+            ${(r.final_versions || []).length || (r.versions_missing || []).length ? `<h3 style="margin-top:12px">Other versions</h3>
+              ${(r.final_versions || []).map((v) => `<div class="row" style="margin-top:4px;gap:8px"><b>${esc(v.name)}</b><span class="badge">${esc(SHAPES[v.shape]?.[0] || (v.shape === "custom" ? "custom size" : v.shape))}</span>
+                <a href="/${esc(v.file)}?b=${esc(v.built)}" target="_blank" rel="noopener">Open ↗</a>
+                <button class="ghost small icon-only" data-export="${esc(v.id)}" data-tip="Export a copy to user-data/exports/ (shown in Finder)" aria-label="Export">⬇</button></div>`).join("")}
+              ${(r.versions_missing || []).length ? `<div class="muted" style="font-size:12px;margin-top:4px">Not made yet: ${esc(r.versions_missing.join(", "))}. Press <b>Rebuild</b> to make ${r.versions_missing.length === 1 ? "it" : "them"}.</div>` : ""}` : ""}
             <h3 style="margin-top:12px">Publish</h3>
             ${PLATFORMS().map((pl) => {
               const recs = recsOf(r, pl);
@@ -1552,33 +3194,53 @@ function renderReel(light) {
                 ${x.permalink || x.url ? `<a href="${esc(x.permalink || x.url)}" target="_blank" rel="noopener" style="font-size:12px">View ↗</a>` : ""}</div>
                 ${x.why_not ? `<div class="muted" style="font-size:12px">${esc(x.why_not)}</div>` : ""}`).join("");
             }).join("")}
-            <div class="row" style="margin-top:12px"><button class="ghost" id="reveal">Show in Finder</button></div>
+            <div class="row" style="margin-top:12px"><button class="ghost icon-only" data-export="final" data-tip="Export a copy without posting it: saved to user-data/exports/ and shown in Finder" aria-label="Export a copy">⬇</button>
+              <button class="ghost icon-only" id="reveal" data-tip="Show in Finder" aria-label="Show in Finder">📂</button></div>
           </div>
         </div>` : `<div class="muted" style="margin-top:8px">Build once your clips are ready. Clips join in the order shown.</div>`}
+      ${joinEditor(r)}
+      ${soundSection(r)}
+      ${captionSection(r)}
+      ${r.final ? thumbSection(r, p) : ""}
     </div>`}
     <button class="danger" id="del-reel">Delete video</button>`;
 
-  $("#r-title").onchange = (e) => edit(`reels/${r.id}`, { title: e.target.value });
-  $("#r-script").onchange = (e) => edit(`reels/${r.id}`, { script: e.target.value });
-  $("#start-making")?.addEventListener("click", () => call("POST", `reels/${r.id}`, { stage: "making", script: $("#r-script").value }));
-  $("#back-to-script")?.addEventListener("click", () => call("POST", `reels/${r.id}`, { stage: "script" }));
+  const field = (key, what) => (e) => editStep(`Changed the ${what} of “${short(r.title)}”`, `reels/${r.id}`,
+    { [key]: key === "script" ? e.target.value : e.target.value.trim() }, { [key]: r[key] ?? "" }).catch(() => {});
+  $("#r-title").onchange = (e) => editStep(`Renamed “${short(r.title)}” to “${short(e.target.value)}”`, `reels/${r.id}`, { title: e.target.value }, { title: r.title }).catch(() => {});
+  $("#r-source")?.addEventListener("change", field("source_url", "long video's link"));
+  $("#r-credit")?.addEventListener("change", field("credit", "credit line"));
+  $("#r-script").onchange = field("script", "script");
+  $("#start-making")?.addEventListener("click", () => editStep(`Started making “${short(r.title)}”`, `reels/${r.id}`, { stage: "making", script: $("#r-script").value },
+    { stage: "script", script: r.script ?? "" }, pagePath(), false).catch(() => {}));
+  $("#back-to-script")?.addEventListener("click", () => editStep(`Moved “${short(r.title)}” back to script`, `reels/${r.id}`, { stage: "script" }, { stage: r.stage || "making" }, pagePath(), false).catch(() => {}));
   $("#open-dl")?.addEventListener("click", () => call("POST", `reels/${r.id}/reveal`, { what: "downloads" }));
   $("#open-reel").onclick = () => call("POST", `reels/${r.id}/reveal`, { what: "reel" });
-  $("#add-clip").onclick = () => edit(`reels/${r.id}/clips`, { prompt: "" });
+  $("#add-clip").onclick = () => { let cid = ""; act(`Added a clip to “${short(r.title)}”`, async () => { const c = await edit(`reels/${r.id}/clips`, { prompt: "" }); cid = c.id; },
+    () => call("DELETE", `reels/${r.id}/clips/${cid}`)).catch(() => {}); };
   $("#build")?.addEventListener("click", async (e) => { e.target.disabled = true; e.target.textContent = "Building…"; await call("POST", `reels/${r.id}/build`).catch(() => {}); });
   $("#reveal")?.addEventListener("click", () => call("POST", `reels/${r.id}/reveal`, { what: "final" }));
+  $$("[data-export]").forEach((b) => b.onclick = () => exportCopy(r, b.dataset.export, b));
+  wireReelLook(r, p);
+  wireJoinEditor(r);
+  wireSound(r);
+  wireCaptions(r);
+  wireThumb(r);
   $$("[data-dash]").forEach((b) => b.onclick = () => { prefs["dash" + b.dataset.dash + "filter"] = "all"; openDash(b.dataset.dash, b.dataset.acc, r.id); });
   $("#del-reel").onclick = async () => {
     if (confirm(`Delete "${r.title}"? Its folder and its downloads folder are deleted too (posts already on Instagram/YouTube stay there).`)) { await call("DELETE", `reels/${r.id}`); go(p.id); }
   };
   const order = r.clips.map((c) => c.id);
-  const move = (i, d) => { const o = [...order]; [o[i], o[i + d]] = [o[i + d], o[i]]; edit(`reels/${r.id}/order`, { clip_ids: o }); };
+  const move = (i, d) => { const o = [...order]; [o[i], o[i + d]] = [o[i + d], o[i]];
+    editStep(`Moved clip ${i + 1} of “${short(r.title)}” ${d < 0 ? "up" : "down"}`, `reels/${r.id}/order`, { clip_ids: o }, { clip_ids: [...order] }).catch(() => {}); };
   $$("[data-clip]").forEach((el, i) => {
     const c = r.clips[i];
     const base = `reels/${r.id}/clips/${c.id}`;
     $(".c-up", el).onclick = () => move(i, -1);
     $(".c-down", el).onclick = () => move(i, 1);
-    $(".c-prompt", el).onchange = (e) => edit(base, { prompt: e.target.value });
+    $(".c-prompt", el).onchange = (e) => editStep(`Changed clip ${i + 1}'s ${r.kind === "clipping" ? "moment" : "idea"} in “${short(r.title)}”`, base, { prompt: e.target.value }, { prompt: c.prompt || "" }).catch(() => {});
+    wireEditFields($(".clip-edit .edit-fields", el), r, c, i);
+    $(".c-desc", el).onchange = (e) => editStep(`Changed clip ${i + 1}'s description in “${short(r.title)}”`, base, { description: e.target.value }, { description: c.description || "" }).catch(() => {});
     $(".c-go", el)?.addEventListener("click", async () => {
       const latest = await call("POST", base, { prompt: $(".c-prompt", el).value });
       try { await navigator.clipboard.writeText(latest.full_prompt); toast("Prompt copied. Paste it into " + site.name); }
@@ -1587,7 +3249,38 @@ function renderReel(light) {
       await call("POST", `${base}/await`);
     });
     $(".c-cancel", el)?.addEventListener("click", () => call("POST", `${base}/cancel`));
-    $(".c-redo", el)?.addEventListener("click", () => call("POST", `${base}/reprocess`));
+    const ced = $(".clip-ed", el);
+    if (ced) {
+      const editing = (on) => {
+        ced.classList.toggle("editing", on);
+        $(".c-cropsave", ced).hidden = $(".c-cropcancel", ced).hidden = !on;
+        $(".c-cropedit", ced).hidden = on;
+      };
+      let cropDirty = false, brandDirty = false;
+      wireCrop(ced, () => { cropDirty = true; });
+      const panel = $(".clip-brand .brand-panel", ced);
+      const inherited = brandOf(projectOf(r.project_id), r, null);
+      drawBrand(ced, brandOf(projectOf(r.project_id), r, c), false);
+      const now = () => Object.fromEntries(EDGES.map((k) => [k, Number($(`[data-edge=${k}]`, ced).value) || 0]));
+      $(".c-cropedit", ced).onclick = () => {
+        editing(true);
+        $(".clip-brand", ced).hidden = false;
+        wireBrandPanel(panel, ced, c.brand, inherited, () => { brandDirty = true; });
+      };
+      $(".c-cropcancel", ced).onclick = () => { editing(false); render(); };
+      $(".c-cropsave", ced).onclick = () => {
+        editing(false);
+        const body = {}, was = {};
+        if (cropDirty) { body.crop = now(); was.crop = c.crop || null; }
+        if (brandDirty) { body.brand = panel.value() ?? null; was.brand = c.brand ?? null; }
+        if (!Object.keys(body).length) return render();
+        editStep(`Changed clip ${i + 1}'s ${Object.keys(body).map((k) => k === "crop" ? "crop" : "watermark").join(" and ")} in “${short(r.title)}”`, base, body, was, pagePath(), false)
+          .then(() => toast("Saved. Rebuild to use it.")).catch(() => {});
+      };
+      $(".c-cropreset", ced)?.addEventListener("click", () => editStep(`Gave clip ${i + 1} of “${short(r.title)}” the video's crop and watermark again`, base,
+        { crop: null, brand: null }, { crop: c.crop ?? null, brand: c.brand ?? null }, pagePath(), false).catch(() => {}));
+      $(".c-export", ced).onclick = (e) => exportCopy(r, "clip:" + c.id, e.target);
+    }
     $(".c-del", el).onclick = () => confirm("Delete this clip and its video files?") && call("DELETE", base);
     $(".c-file", el)?.addEventListener("change", async (e) => {
       const f = e.target.files[0]; if (!f) return;
@@ -1600,7 +3293,31 @@ function renderReel(light) {
 // ------------------------------------------------------------ Instructions (README.md for people, AGENTS.md for agents)
 const DOCS = {};          // kind -> {text, updated}
 let docsShown = "";       // what #main currently shows, so the 2-second refresh doesn't reset scroll or search
-const docQuery = { human: "", agents: "" };
+const docQuery = { human: "", agents: "", instagram: "", ideas: "", inbox: "", clipping: "" };
+// Each Instructions page: its title, a line about it, and where its text comes from (a whole file, or one "## " part of README.md).
+const DOC_PAGES = {
+  human: { title: "How to use Pixel Studios", file: "human", blurb: "The full guide, the same as <code>README.md</code> in the app folder." },
+  agents: { title: "Instructions for AI agents", file: "agents",
+    blurb: "What an AI agent (for example Claude Code) needs to run the studio for you: what it may and may not do, the API, and a recipe. The same as <code>AGENTS.md</code> in the app folder." },
+  instagram: { title: "Connect Instagram", file: "instagram",
+    blurb: "Every step, from switching to a Creator account to pasting the token, plus what to do when something goes wrong. The same as <code>docs/CONNECT-INSTAGRAM.md</code>." },
+  ideas: { title: "Idea Board", file: "human", section: "Idea Board", blurb: "How to keep ideas, notes and pictures for later, and turn one into a video. Part of <code>README.md</code>." },
+  clipping: { title: "Clipping projects", file: "human", section: "Clipping projects",
+    blurb: "How to make shorts from long videos with the clipping sites, and which videos you're allowed to clip. Part of <code>README.md</code>." },
+  inbox: { title: "Script inbox", file: "human", section: "Script inbox", blurb: "How AI agents hand you scripts, and how you review them and make videos. Part of <code>README.md</code>." },
+};
+// The guides, in the order of the row at the top of the page: [page, DOC_PAGES key, label, logo]
+const GUIDES = [["help", "human", "How to use", appIcon("how-to-use", 20)], ["help-instagram", "instagram", "Connect Instagram", platformIcon("instagram", 20)],
+  ["help-clipping", "clipping", "Clipping projects", appIcon("video-clipping", 20)], ["help-ideas", "ideas", "Idea Board", appIcon("idea-board", 20)],
+  ["help-inbox", "inbox", "Script inbox", appIcon("script-inbox", 20)], ["help-agents", "agents", "For AI agents", appIcon("ai-agents", 20)]];
+// One "## <name>…" part of a guide, up to the next "## ".
+function docSection(text, name) {
+  const lines = text.split("\n"), start = lines.findIndex((l) => l.startsWith("## " + name));
+  if (start < 0) return text;
+  let end = lines.findIndex((l, i) => i > start && l.startsWith("## "));
+  if (end < 0) end = lines.length;
+  return lines.slice(start, end).join("\n");
+}
 
 function inlineMd(t) {
   const codes = [];
@@ -1673,22 +3390,24 @@ function mdToHtml(md) {
 }
 
 async function renderDocs(kind) {
-  if (!DOCS[kind] || docsShown === "") {
-    try { DOCS[kind] = await (await fetch(`/api/docs/${kind}`)).json(); }
+  const page = DOC_PAGES[kind];
+  if (!DOCS[page.file] || docsShown === "") {
+    try { DOCS[page.file] = await (await fetch(`/api/docs/${page.file}`)).json(); }
     catch { $("#main").innerHTML = `<div class="empty">Couldn't load the guide.</div>`; return; }
   }
   if (docsShown === kind) return;   // already on screen: keep scroll position and search
   docsShown = kind;
-  const doc = DOCS[kind];
+  const whole = DOCS[page.file];
+  const doc = { ...whole, text: page.section ? docSection(whole.text, page.section) : whole.text };
   const agentPath = `${S.config.app_dir || ""}/AGENTS.md`;
   const handoff = `Read ${agentPath} and follow it. Pixel Studios runs at http://127.0.0.1:${location.port || 80}. Never post anything unless I ask for that specific video and platform.`;
   $("#main").innerHTML = `
+    <nav class="guide-tabs" aria-label="Guides">${GUIDES.map(([pg, k, label, icon]) =>
+      `<a href="/${pg}" class="guide-tab ${k === kind ? "on" : ""}" ${k === kind ? 'aria-current="page"' : ""}>${icon}<span>${esc(label)}</span></a>`).join("")}</nav>
     <div class="card">
-      <div class="row between"><h2>${kind === "human" ? "How to use Pixel Studios" : "Instructions for AI agents"}</h2>
+      <div class="row between"><h2>${esc(page.title)}</h2>
         <span class="muted" style="font-size:12px">${esc(doc.name)} · updated ${esc(fmtDate(doc.updated))}</span></div>
-      <div class="muted" style="margin-top:4px">${kind === "human"
-        ? "The full guide, the same as <code>README.md</code> in the app folder."
-        : "What an AI agent (for example Claude Code) needs to run the studio for you: what it may and may not do, the API, and a recipe. The same as <code>AGENTS.md</code> in the app folder."}</div>
+      <div class="muted" style="margin-top:4px">${page.blurb}</div>
       ${kind === "agents" ? `
         <label>Paste this to your AI agent to hand it the job</label>
         <div class="full-prompt" id="handoff">${esc(handoff)}</div>
@@ -1705,13 +3424,25 @@ async function renderDocs(kind) {
   // group the article into sections at each h2, so search can show only the matching ones
   const sections = [];
   let cur = null;
+  // every part from an h2 on folds (closed at first); the opening lines before the first h2 stay as they are
   [...body.childNodes].forEach((n) => {
-    if (n.nodeName === "H2" || !cur) { cur = document.createElement("section"); body.insertBefore(cur, n); sections.push(cur); }
+    if (n.nodeName === "H2") {
+      cur = document.createElement("details"); cur.className = "doc-sec";
+      const sum = document.createElement("summary");
+      body.insertBefore(cur, n); sum.appendChild(n); cur.appendChild(sum); sections.push(cur);
+      return;
+    }
+    if (!cur) { cur = document.createElement("section"); body.insertBefore(cur, n); sections.push(cur); }
     cur.appendChild(n);
   });
   $("#doc-toc").innerHTML = `<div class="side-title">Contents</div>` + [...body.querySelectorAll("h2, h3")]
     .map((h) => `<a href="#" data-to="${h.id}" class="${h.tagName === "H3" ? "sub" : ""}">${h.textContent}</a>`).join("");
-  $$("[data-to]").forEach((a) => a.onclick = (e) => { e.preventDefault(); document.getElementById(a.dataset.to)?.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  $$("[data-to]").forEach((a) => a.onclick = (e) => {   // open the part it's in, then go to it
+    e.preventDefault();
+    const h = document.getElementById(a.dataset.to), d = h?.closest("details");
+    if (d) d.open = true;
+    h?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
   const search = () => {
     const q = $("#doc-search").value.trim().toLowerCase();
     docQuery[kind] = q;
@@ -1721,6 +3452,7 @@ async function renderDocs(kind) {
     sections.forEach((s) => {
       const hit = !q || s.textContent.toLowerCase().includes(q);
       s.hidden = !hit;
+      if (s.tagName === "DETAILS") s.open = !!(hit && q);   // a search opens the parts it found; clearing it closes them again
       if (hit) shown++;
       if (hit && q) {
         const walker = document.createTreeWalker(s, NodeFilter.SHOW_TEXT);
@@ -1752,6 +3484,7 @@ function modal(html, onSubmit) {
     if (await onSubmit(new FormData($("#modal-body"))) !== false) m.close();
   };
   m.showModal();
+  libButtons($("#modal-body"));
 }
 $("#modal").addEventListener("close", () => { if (refresh.pending) { refresh.pending = false; render(); } });
 
@@ -1760,65 +3493,158 @@ function editProject(p, siteId = "") {
     caption_template: "{title}\n\n#aivideo", color: "#6aa8ff", crop: {},
     yt_title_template: "{title}", yt_description_template: "{title}\n\n{script}\n\n#aivideo", yt_tags: "ai video", yt_privacy: "public", yt_category: "22", yt_synthetic: true, yt_made_for_kids: false };
   const cr = st.crop || {};
+  const kind0 = p || siteId ? siteKind(siteOf(st.site)) : "";   // a new project chooses its task first, then its site
   const cats = { 1: "Film & Animation", 10: "Music", 15: "Pets & Animals", 17: "Sports", 19: "Travel & Events", 20: "Gaming", 22: "People & Blogs", 23: "Comedy", 24: "Entertainment", 26: "Howto & Style", 27: "Education", 28: "Science & Technology" };
   modal(`
     <h2>${p ? "Edit project" : "New project"}</h2>
-    <div class="muted">One site and one shape per project, so every video in it looks the same.</div>
+    <div class="muted">One site and one shape per project, so every video in it looks the same. Open a section to change it.</div>
+    <details class="ep-sec"><summary>Basics<span class="ep-hint">name, folder, description, picture</span></summary><div class="ep-body">
     <label>Name</label><input name="name" required value="${esc(st.name)}">
     <label>Topic</label><input name="topic" value="${esc(st.topic)}">
+    <label>Folder <span class="muted" style="font-weight:400">(groups projects in the left menu)</span></label>
+    <select name="folder" id="ep-folder"><option value="">None: keep it at the top of the menu</option>
+      ${[...new Set([...projectFolders(), ...(st.folder ? [st.folder] : [])])].map((f) => `<option value="${esc(f)}" ${f === (st.folder || "") ? "selected" : ""}>📁 ${esc(f)}</option>`).join("")}
+      <option value="__new">+ New folder…</option></select>
+    <input name="folder_new" id="ep-folder-new" maxlength="60" placeholder="Name of the new folder" hidden>
+    <label>Description (for you: what this project is about, its audience, ideas for it)</label>
+    <textarea name="description" rows="3" placeholder="e.g. 30-second wildlife facts with a calm voiceover, posted twice a week">${esc(st.description || "")}</textarea>
     <label>Picture (shown in the left column instead of the dot)</label>
     <div class="row" style="gap:12px"><span id="pic-preview">${avatar(st.name ? st : { ...st, name: "?" }, 56)}</span>
       <label class="small" style="margin:0;cursor:pointer;color:var(--accent)">Choose a picture…<input type="file" id="pic-file" accept="image/*,.heic,.heif" hidden></label>
       ${st.picture ? `<button type="button" class="ghost small" id="pic-remove">Remove picture</button>` : ""}
       <span class="muted" style="font-size:12px" id="pic-note"></span></div>
-    <div class="row"><div class="grow"><label>Video site</label>
-      <select name="site" required>${S.sites.map((x) => `<option value="${esc(x.id)}" ${x.id === st.site ? "selected" : ""}>${esc(x.name)}${x.custom ? " (yours)" : ""} · ${esc(x.plan || "")}</option>`).join("")}</select></div>
-      <div style="width:90px"><label>Colour</label><input type="color" name="color" value="${esc(st.color)}" style="height:34px;padding:2px"></div></div>
+    </div></details>
+    <details class="ep-sec"><summary>Task and site<span class="ep-hint" id="ep-site-sum">${kind0 ? esc((kind0 === "clipping" ? "Clipping" : "Generation") + " · " + (siteOf(st.site)?.name || "")) : "choose first"}</span></summary><div class="ep-body">
+    <label>Task</label>
+    <select id="ep-task" required>
+      <option value="" disabled ${kind0 ? "" : "selected"}>Choose: generating or clipping…</option>
+      <option value="generation" ${kind0 === "generation" ? "selected" : ""}>Video generation: AI sites make video from your words</option>
+      <option value="clipping" ${kind0 === "clipping" ? "selected" : ""}>Video clipping: cut shorts out of long videos</option></select>
+    <div id="ep-site-row" ${kind0 ? "" : "hidden"}><label>Site</label><select name="site" required id="ep-site"></select></div>
     <label>Shape</label>
     <select name="format">${Object.entries(FORMATS).map(([k, v]) => `<option value="${k}" ${k === (st.format || "vertical") ? "selected" : ""}>${v} ${k === "vertical" ? "(Reels, Shorts)" : "(normal YouTube videos)"}</option>`).join("")}</select>
-    ${p ? `<div class="muted" style="font-size:12px">Changing the shape re-crops every clip in this project.</div>` : ""}
-    <label>Style words before every prompt</label><textarea name="prompt_prefix" rows="2">${esc(st.prompt_prefix)}</textarea>
-    <label>Style words after every prompt</label><textarea name="prompt_suffix" rows="2">${esc(st.prompt_suffix)}</textarea>
-    <label>Watermark crop, % cut from each edge</label>
-    <div class="crop-grid">${["top", "bottom", "left", "right"].map((k) => `<div><span class="muted" style="font-size:11px">${k}</span><input type="number" min="0" max="40" step="1" name="crop_${k}" value="${Number(cr[k] || 0)}"></div>`).join("")}</div>
-    <h3 style="margin-top:16px">Publish to</h3>
+    ${p ? `<div class="muted" style="font-size:12px">Changing the shape applies when each video is built again.</div>` : ""}
+    <label>Colour</label><input type="color" name="color" value="${esc(st.color)}" style="height:34px;width:90px;padding:2px">
+    <div class="ep-gen">
+      <label>Style words before every prompt</label><textarea name="prompt_prefix" rows="2">${esc(st.prompt_prefix)}</textarea>
+      <label>Style words after every prompt</label><textarea name="prompt_suffix" rows="2">${esc(st.prompt_suffix)}</textarea>
+    </div>
+    <div class="ep-clip">
+      <div class="muted" style="font-size:12px;margin-top:8px">A clipping project cuts shorts out of long videos. Only clip videos you made or may reuse
+        (public domain, Creative Commons that allows changes, or with the owner's permission), and credit them.</div>
+      <label>Where the long videos come from (a channel, playlist or collection link)</label>
+      <input name="source_url" type="url" value="${esc(st.source_url || "")}" placeholder="https://…">
+      <label>Credit line <span class="muted" style="font-weight:400">(use {credit} in the caption and description templates)</span></label>
+      <input name="credit" value="${esc(st.credit || "")}" placeholder="e.g. Footage: NASA (public domain)">
+      <label>Target length of each short, seconds</label>
+      <input name="clip_length" type="number" min="5" max="180" step="1" value="${esc(st.clip_length || 30)}">
+    </div>
+    </div></details>
+    <details class="ep-sec" id="ep-crop-sec"><summary>Crop &amp; formats<span class="ep-hint" id="ep-crop-sum">${esc(cropsSummary(cr, st.crops))}</span></summary><div class="ep-body">
+    ${cropVersions(cr, st.crops || [], st.format || "vertical", p?.id || "")}
+    ${brandPanel(st.brand)}
+    </div></details>
+    <details class="ep-sec"><summary>Publish to<span class="ep-hint">${PLATFORMS().reduce((n, pl) => n + (st.accounts?.[pl] || []).length, 0) || "no"} accounts</span></summary><div class="ep-body">
     <div class="muted" style="font-size:12px">This project's videos can be uploaded only to the accounts ticked here.</div>
     ${PLATFORMS().map((pl) => `<div class="row" style="gap:6px;margin-top:6px">${platformIcon(pl, 16)} <b style="width:70px">${PLAT[pl].name}</b>
       ${accountsOf(pl).length ? accountsOf(pl).map((a) => `<label class="check proj-link" style="margin:0"><input type="checkbox" name="acc_${pl}" value="${esc(a.id)}"
         ${(st.accounts?.[pl] || []).includes(a.id) ? "checked" : ""}> ${esc(a.label)}</label>`).join("")
         : `<span class="muted" style="font-size:12px">No ${pl === "instagram" ? "accounts" : "channels"} yet (Dashboards → ${PLAT[pl].name} → Add)</span>`}</div>`).join("")}
-    <h3 style="margin-top:16px">Instagram</h3>
-    <label>Caption template ({title} = video title, {script} = its script)</label><textarea name="caption_template" rows="3">${esc(st.caption_template)}</textarea>
-    <h3 style="margin-top:16px">YouTube</h3>
+    </div></details>
+    <details class="ep-sec"><summary>${platformIcon("instagram", 16)} Instagram<span class="ep-hint">caption template</span></summary><div class="ep-body">
+    <label>Caption template ({title} = video title, {script} = its script)</label><textarea name="caption_template" data-lib rows="3">${esc(st.caption_template)}</textarea>
+    </div></details>
+    <details class="ep-sec"><summary>${platformIcon("youtube", 16)} YouTube<span class="ep-hint">title, description, tags, visibility</span></summary><div class="ep-body">
     <label>Title template</label><input name="yt_title_template" value="${esc(st.yt_title_template || "{title}")}">
-    <label>Description template</label><textarea name="yt_description_template" rows="3">${esc(st.yt_description_template ?? "")}</textarea>
-    <label>Tags, comma-separated</label><input name="yt_tags" value="${esc(st.yt_tags ?? "")}">
+    <label>Description template</label><textarea name="yt_description_template" data-lib rows="3">${esc(st.yt_description_template ?? "")}</textarea>
+    <label>Tags, comma-separated</label><input name="yt_tags" data-lib value="${esc(st.yt_tags ?? "")}">
+    <label>Thumbnail template <span class="muted" style="font-weight:400">(a picture; each video's title is written over it)</span></label>
+    <div class="row" style="gap:10px">${st.yt_thumb?.image ? `<img class="thumb-pre small" src="/user-data/${esc(st.yt_thumb.image)}" alt="">` : ""}
+      <label class="small" style="margin:0;cursor:pointer;color:var(--accent)">${st.yt_thumb?.image ? "Change picture…" : "Choose a picture…"}<input type="file" id="tt-file" accept="image/png,image/jpeg,image/webp,image/heic" hidden></label>
+      ${st.yt_thumb?.image ? `<button type="button" class="ghost small" id="tt-del">Remove</button>` : ""}
+      ${(S.images || []).length ? `<select name="tt_from" style="width:auto"><option value="">or one from your images…</option>${(S.images || []).map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select>` : ""}
+      <span class="muted" id="tt-note" style="font-size:12px"></span></div>
+    <div class="row" style="gap:12px;margin-top:6px">
+      <label class="b-range">Title colour <input type="color" name="tt_color" value="${esc(st.yt_thumb?.color || "#ffffff")}" style="width:44px;height:28px;padding:2px"></label>
+      <label class="b-range">Title at <select name="tt_place">${["top", "middle", "bottom"].map((x) => `<option ${x === (st.yt_thumb?.place || "bottom") ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+      <label class="check" style="margin:0"><input type="checkbox" name="tt_auto" ${st.yt_thumb?.auto !== false ? "checked" : ""}> Use it for every video that has no thumbnail of its own</label></div>
     <div class="row">
       <div><label>Visibility</label><select name="yt_privacy">${["public", "unlisted", "private"].map((v) => `<option ${v === (st.yt_privacy || "public") ? "selected" : ""}>${v}</option>`).join("")}</select></div>
       <div><label>Category</label><select name="yt_category">${Object.entries(cats).map(([k, v]) => `<option value="${k}" ${String(k) === String(st.yt_category || "22") ? "selected" : ""}>${v}</option>`).join("")}</select></div>
     </div>
     <label class="check"><input type="checkbox" name="yt_synthetic" ${st.yt_synthetic !== false ? "checked" : ""}> Disclose as altered or synthetic (realistic AI) content</label>
     <label class="check"><input type="checkbox" name="yt_made_for_kids" ${st.yt_made_for_kids ? "checked" : ""}> Made for kids</label>
+    </div></details>
     <div class="row" style="margin-top:16px;justify-content:space-between">
       <span>${p ? `<button type="button" class="danger" id="project-del">Delete project</button>` : ""}</span>
       <span class="row"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Save</button></span>
     </div>`, async (fd) => {
     const body = Object.fromEntries([...fd].filter(([k, v]) => !k.startsWith("crop_") && !(v instanceof File)));
-    body.crop = Object.fromEntries(["top", "bottom", "left", "right"].map((k) => [k, Number(fd.get("crop_" + k) || 0)]));
+    if (body.clip_length !== undefined) body.clip_length = Number(body.clip_length) || 0;
+    if (body.folder === "__new") body.folder = String(body.folder_new || "").trim();
+    delete body.folder_new;
+    Object.assign(body, collectCrops($("#modal-body .crop-versions")));
+    body.brand = $("#modal-body .brand-panel").value?.() ?? null;
+    body.yt_thumb_style = { color: body.tt_color, place: body.tt_place, auto: fd.get("tt_auto") === "on" };
+    const ttFrom = body.tt_from;
+    ["tt_color", "tt_place", "tt_auto", "tt_from"].forEach((k) => delete body[k]);
     body.yt_synthetic = fd.get("yt_synthetic") === "on";
     body.yt_made_for_kids = fd.get("yt_made_for_kids") === "on";
     body.accounts = Object.fromEntries(PLATFORMS().map((pl) => [pl, fd.getAll("acc_" + pl)]));
     PLATFORMS().forEach((pl) => delete body["acc_" + pl]);
     if (p) body.id = p.id;
-    const saved = await call("POST", "projects", body).catch(() => null);
+    let pid = p?.id;
+    const was = p && Object.fromEntries(Object.keys(body).map((k) => [k, p[k] ?? (k === "folder" ? "" : k === "crops" ? [] : null)]).filter(([, v]) => v !== null));
+    const saved = await act(p ? `Edited the project “${p.name}”` : `Made the project “${body.name}”`,
+      async () => { const d = await call("POST", "projects", pid ? { ...body, id: pid } : body); pid = d.id; return d; },
+      () => p ? call("POST", "projects", was) : call("DELETE", `projects/${pid}`), p ? "/" + p.id : "").catch(() => null);
     if (!saved) return false;
     if (pic.file) await call("POST", `projects/${saved.id}/picture`, pic.file, { "X-Filename": encodeURIComponent(pic.file.name) }).catch(() => {});
+    if (tt.file) await call("POST", `projects/${saved.id}/thumbnail`, tt.file, { "X-Filename": encodeURIComponent(tt.file.name) }).catch(() => {});
+    else if (ttFrom) await call("POST", `projects/${saved.id}/thumbnail-from`, { image: ttFrom }).catch(() => {});
+    else if (tt.remove) await call("DELETE", `projects/${saved.id}/thumbnail`).catch(() => {});
     else if (pic.remove) await call("DELETE", `projects/${saved.id}/picture`).catch(() => {});
-    if (saved.recropping) toast("New shape: re-cropping every clip in this project…");
-    else if (saved.crop_changed && p) toast("Crop changed: press Re-crop on clips to apply it.");
+    if ((saved.recropping || saved.crop_changed) && p) toast("Saved. Rebuild a video to use the new shape or crop there.");
     go(saved.id);
   });
-  const pic = { file: null, remove: false };
+  const pic = { file: null, remove: false }, tt = { file: null, remove: false };
+  $("#tt-file").onchange = (e) => { tt.file = e.target.files[0] || null; tt.remove = false; $("#tt-note").textContent = tt.file ? tt.file.name + " (saved when you press Save)" : ""; };
+  $("#tt-del")?.addEventListener("click", () => { tt.remove = true; tt.file = null; $("#tt-note").textContent = "Removed when you press Save"; });
+  const showKind = () => {   // clipping projects ask for a source and a credit instead of style words
+    const task = $("#ep-task").value;
+    $$(".ep-gen").forEach((x) => x.hidden = task !== "generation");
+    $$(".ep-clip").forEach((x) => x.hidden = task !== "clipping");
+    $("#ep-site-sum").textContent = task ? `${task === "clipping" ? "Clipping" : "Generation"} · ${siteOf($("#ep-site").value)?.name || ""}` : "choose first";
+  };
+  const fillSites = () => {   // only the sites for the chosen task
+    const task = $("#ep-task").value, was = $("#ep-site").value || st.site;
+    $("#ep-site-row").hidden = !task;
+    const list = task ? sitesOfKind(task) : [];
+    $("#ep-site").innerHTML = list.map((x) => `<option value="${esc(x.id)}" ${x.id === was ? "selected" : ""}>${esc(x.name)}${x.custom ? " (yours)" : ""} · ${esc(x.plan || "")}</option>`).join("");
+    showKind();
+  };
+  $("#ep-task").onchange = fillSites;
+  $("#ep-site").onchange = showKind;
+  fillSites();
+  $("#ep-folder").onchange = () => {
+    const isNew = $("#ep-folder").value === "__new";
+    $("#ep-folder-new").hidden = !isNew;
+    $("#ep-folder-new").required = isNew;
+    if (isNew) $("#ep-folder-new").focus();
+  };
+  const cropArea = $("#modal-body .crop-versions");
+  wireBrandPanel($("#modal-body .brand-panel"), $(".crop-ed[data-main]", cropArea), st.brand, null);
+  wireCropVersions(cropArea, (x) => $("#ep-crop-sum").textContent = cropsSummary(x.crop, x.crops));
+  $("#ep-site").addEventListener("change", () => {   // the watermark areas of the chosen site; a new project's crop starts by cutting them away
+    fillMarks(cropArea, $("#ep-site").value);
+    if (!p) $(".crop-ed[data-main] .crop-site", cropArea)?.click();
+  });
+  fillMarks(cropArea, $("#ep-site").value);
+  const fmtNow = () => $("#modal-body [name=format]").value;
+  $("#modal-body [name=format]").addEventListener("change", () => cropArea.setSource(fmtNow()));   // the frame and the main crop follow the shape
+  $("#ep-crop-sec").addEventListener("toggle", (e) => { if (e.target.open) cropArea.setSource(fmtNow()); });   // laid out only once opened
+  // a required field in a closed section: open it so the browser can point at it
+  $$("#modal-body input, #modal-body select, #modal-body textarea").forEach((x) => x.addEventListener("invalid", () => { const d = x.closest("details"); if (d) d.open = true; }));
   $("#pic-file").onchange = (e) => {
     const f = e.target.files[0]; if (!f) return;
     pic.file = f; pic.remove = false;
@@ -1877,7 +3703,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !settingsMenu.hidden) { setMenu(false); settingsBtn.focus(); }
   if (!settingsMenu.hidden && ["ArrowDown", "ArrowUp"].includes(e.key)) {   // move between the menu's items
     e.preventDefault();
-    const items = $$("button", settingsMenu), i = items.indexOf(document.activeElement);
+    const items = $$("button, summary", settingsMenu).filter((x) => x.matches("summary") || !x.closest("details:not([open])")), i = items.indexOf(document.activeElement);   // only what's showing
     items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus();
   }
 });
@@ -1897,12 +3723,44 @@ function applyTheme(mode) {
     b.classList.toggle("on", on);
     b.setAttribute("aria-checked", String(on));
   });
+  $("#theme-now").textContent = { auto: "Auto", light: "Light", dark: "Dark" }[mode || "auto"] || "Auto";
 }
 $$("[data-theme-set]").forEach((b) => b.onclick = () => { prefs.theme = b.dataset.themeSet; savePrefs(); applyTheme(prefs.theme); });
 applyTheme(prefs.theme);
 
 // ------------------------------------------------------------ Save (⌘S) and autosave
 $("#btn-save").onclick = saveNow;
+// ⊟ / ⊞ in the top bar: close every section on the page (or open them all, when all are closed). The left menu is left alone.
+function pageFolds() {
+  const cards = $$("#main .card.fold, #main .clip.fold");
+  const dets = $$("#main details").filter((d) => !d.closest(".size-menu"));
+  return { cards, dets, anyOpen: cards.some((c) => !c.classList.contains("folded")) || dets.some((d) => d.open) };
+}
+function foldsButton() {
+  const b = $("#btn-folds"), f = pageFolds();
+  b.hidden = !f.cards.length && !f.dets.length;
+  b.textContent = f.anyOpen ? "⊟" : "⊞";
+  b.dataset.tip = f.anyOpen ? "Close every section on this page" : "Open every section on this page";
+  b.setAttribute("aria-label", b.dataset.tip);
+}
+$("#btn-folds").onclick = () => {
+  const { cards, dets, anyOpen } = pageFolds();
+  cards.forEach((c) => { if (c.classList.contains("folded") === anyOpen) return; $(".fold-head", c)?.click(); });
+  dets.forEach((d) => { d.open = !anyOpen; });
+  foldsButton();
+};
+document.addEventListener("click", (e) => { if (e.target.closest("#main .fold-head, #main summary")) setTimeout(foldsButton, 0); });
+$("#btn-undo").onclick = () => stepHistory("undo");
+$("#btn-redo").onclick = () => stepHistory("redo");
+undoButtons();
+document.addEventListener("keydown", (e) => {   // ⌘Z / ⇧⌘Z: inside a text box they undo the typing there, as usual
+  if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "z" || e.altKey) return;
+  const t = document.activeElement;
+  if (t && (["INPUT", "TEXTAREA"].includes(t.tagName) && !["checkbox", "radio", "button"].includes(t.type) || t.isContentEditable)) return;
+  if ($("#modal").open) return;
+  e.preventDefault();
+  stepHistory(e.shiftKey ? "redo" : "undo");
+});
 document.addEventListener("keydown", (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {   // finish the field being typed in (it sends on change), then save
     e.preventDefault();

@@ -14,7 +14,7 @@ import argparse
 import datetime
 import base64
 import hashlib
-import json
+import json, re
 import os
 import plistlib
 import shutil
@@ -140,6 +140,9 @@ class FakeGoogle(_Base):
         if u.path == "/revoke":
             Mock.log.append(("revoke", dict(urllib.parse.parse_qsl(b.decode())).get("token")))
             return self.send({})
+        if u.path == "/thumb":   # thumbnails.set
+            Mock.log.append(("yt thumb", urllib.parse.parse_qs(u.query).get("videoId", [""])[0], self.headers.get("Content-Type"), len(b)))
+            return self.send({"items": [{"default": {"url": "x"}}]})
         if u.path == "/upload":
             q = urllib.parse.parse_qs(u.query)
             if q.get("uploadType") != ["resumable"] or self.headers.get("X-Upload-Content-Type") != "video/mp4":
@@ -283,7 +286,8 @@ def check_spec(path, w, h):
 
 def t_basics(ctx):
     s = state()
-    assert len(s["sites"]) == 17 and {"kling", "pixverse", "seedance-dreamina"} <= {x["id"] for x in s["sites"]}
+    assert len([x for x in s["sites"] if x["kind"] == "generation"]) == 17 and len([x for x in s["sites"] if x["kind"] == "clipping"]) == 6
+    assert {"kling", "pixverse", "seedance-dreamina", "opusclip", "vizard"} <= {x["id"] for x in s["sites"]}
     assert sorted(p["id"] for p in s["projects"]) == ["anime-shorts", "cinematic-nature", "funny-animals"]
     assert set(s["accounts"]) == {"instagram", "youtube"} and "redirect_uri" in s["youtube_client"]
     assert "access_token" not in json.dumps(s) and "refresh_token" not in json.dumps(s) and "client_secret" not in json.dumps(s)
@@ -318,6 +322,25 @@ def t_security(ctx):
         assert out in ("403", "404"), (path, out)
     st, d = call("GET", "/api/nope")
     assert st == 404 and "error" in d
+    # the studio's own names work (pixelstudios.localhost too), and pages have clean addresses
+    st, page = call("GET", "/inbox", headers={"Host": "pixelstudios.localhost:8799"})
+    assert st == 200 and b"<title>Pixel Studios</title>" in page
+    for path in ("/home", "/cinematic-nature/r-123456", "/help-instagram"):
+        st, page = call("GET", path)
+        assert st == 200 and b'src="/app.js"' in page, path
+    st, page = call("GET", "/intro")
+    assert st == 200 and b"Start creating" in page
+    for old, new in (("/intro.html", "/intro"), ("/index.html", "/")):
+        out = subprocess.run(["curl", "-s", "-o", "/dev/null", "-w", "%{http_code} %{redirect_url}", B + old], capture_output=True, text=True).stdout
+        assert out.startswith("301") and out.endswith(new), (old, out)
+    st, _ = call("GET", "/nope.css")
+    assert st == 404
+    req = urllib.request.Request(B + "/home", headers={"Host": "evil.example"})
+    try:
+        urllib.request.urlopen(req)
+        raise AssertionError("evil host got a page")
+    except urllib.error.HTTPError as e:
+        assert e.code == 403
     st, d = call("POST", "/api/settings", raw=b"{bad", headers={"Content-Type": "application/json"})
     assert st == 400
 
@@ -331,7 +354,9 @@ def t_projects(ctx):
     assert st == 400
     p = ok("/api/projects", {"name": "Space Facts", "site": "vidu", "topic": "space", "prompt_prefix": "epic space scene,",
                             "prompt_suffix": "vertical 9:16", "yt_tags": "space, ai video"})
-    assert p["id"].startswith("space-facts-") and p["format"] == "vertical" and p["crop"] == {"top": 0, "bottom": 0, "left": 0, "right": 0}
+    # a new project's crop starts by cutting away its site's watermark areas (Vidu: bottom-right), its trims from the site's marks
+    assert p["id"].startswith("space-facts-") and p["format"] == "vertical" and p["crop"] == {"top": 0, "bottom": 7, "left": 0, "right": 0, "lock": False}, p["crop"]
+    assert p["trim"] == {"start": 0, "end": 0}, p["trim"]
     p2 = ok("/api/projects", {"id": p["id"], "topic": "the universe"})
     assert p2["topic"] == "the universe" and p2["name"] == "Space Facts" and p2["recropping"] is False
     assert any(x["id"] == p["id"] for x in state()["projects"])
@@ -473,7 +498,7 @@ def t_settings_docs(ctx):
     c = ok("/api/settings", {"watch_folders": [str(ctx["extra_watch"]), " "], "accept_unknown_source": False, "ffmpeg_threads": 99})
     assert c["watch_folders"] == [str(ctx["extra_watch"])] and c["accept_unknown_source"] is False and c["ffmpeg_threads"] == 8
     ok("/api/settings", {"watch_folders": [], "accept_unknown_source": True, "ffmpeg_threads": 2})
-    for kind, needle in (("human", "# Pixel Studios"), ("agents", "guide for AI agents")):
+    for kind, needle in (("human", "# Pixel Studios"), ("agents", "guide for AI agents"), ("instagram", "instagram_business_account")):
         d = ok(f"/api/docs/{kind}", method="GET")
         assert needle in d["text"] and d["name"].endswith(".md") and d["updated"]
     st, _ = call("GET", "/api/docs/secret")
@@ -505,10 +530,10 @@ def t_reels(ctx):
     assert st == 200 and d["source_manual"] is True, d
     wait(lambda: reel(r["id"])["clips"][1]["status"] == "ready", "uploaded clip")
     rr = reel(r["id"])
-    for cl in rr["clips"]:
-        assert cl["file"].startswith("user-data/reels/") and cl["original"].startswith(f"downloads/kling/{r['folder']}/")
-        check_spec(ctx["data"] / cl["cropped"], 1080, 1920)
-        assert probe(ctx["data"] / cl["cropped"], "format=duration")
+    for cl in rr["clips"]:   # kept only as downloaded: no cropped copy; the crop is applied at Build
+        assert cl["original"].startswith(f"downloads/kling/{r['folder']}/") and cl["file"] == "user-data/" + cl["original"]
+        assert "cropped" not in cl and cl["width"] > 0 and cl["height"] > 0 and cl["duration"] > 0
+    assert not (folder / "cropped").exists()
     st, _ = call("POST", f"/api/reels/{r['id']}/clips/{c1['id']}/upload", raw=b"x", headers={"X-Filename": "notes.txt"})
     assert st == 400
     st, _ = call("POST", f"/api/reels/{r['id']}/clips/{c1['id']}/import", {"path": "/etc/passwd"})
@@ -536,13 +561,19 @@ def t_reels(ctx):
     rj = json.loads((folder / "reel.json").read_text())
     assert rj["clip_order"] == ids[::-1] and "publish" not in rj and "clips" not in rj
     ctx["vertical_reel"] = r["id"]
-    # landscape: changing the project's shape re-crops every clip
+    # landscape: changing the project's shape makes its built videos stale; the next build uses the new shape
     p = ok("/api/projects", {"name": "Wide", "site": "pixverse"})
     w = new_reel(p["id"], "Wide one")
     import_and_wait(w, 0, v["tall"])
+    built(w)
     pp = ok("/api/projects", {"id": p["id"], "format": "landscape"})
-    assert pp["recropping"] is True
-    wait(lambda: reel(w["id"])["clips"][0].get("cropped_format") == "landscape" and reel(w["id"])["clips"][0]["status"] == "ready", "re-crop")
+    assert pp["recropping"] is True and reel(w["id"])["final_stale"] is True
+    # a clip's own crop wins over the project's, and makes the build stale
+    wc = reel(w["id"])["clips"][0]
+    st, _ = call("POST", f"/api/reels/{w['id']}/clips/{wc['id']}", {"crop": {"top": 95}})
+    assert st == 400
+    assert ok(f"/api/reels/{w['id']}/clips/{wc['id']}", {"crop": {"top": 10, "bottom": 10, "left": 0, "right": 0}})["crop"]["top"] == 10
+    assert "crop" not in ok(f"/api/reels/{w['id']}/clips/{wc['id']}", {"crop": None})
     wb = built(w)
     assert wb["final_format"] == "landscape" and wb["format"] == "landscape"
     check_spec(ctx["data"] / wb["final"], 1920, 1080)
@@ -581,13 +612,17 @@ def t_watcher(ctx):
     kc, pc = reel(k["id"])["clips"][0], reel(p["id"])["clips"][0]
     assert kc["source_site"] == "kling" and kc["original"] == f"downloads/kling/{k['folder']}/K reel - clip 1.mp4", kc
     assert kc["source_name"] == "c_kling.mp4"
+    # a clip and a project can carry a description (a note; never part of the prompt)
+    d = ok(f"/api/reels/{k['id']}/clips/{kc['id']}", {"description": "hook shot"})
+    assert d["description"] == "hook shot" and "hook shot" not in d["full_prompt"], d
+    assert ok("/api/projects", {"id": "cinematic-nature", "description": "Wildlife facts"})["description"] == "Wildlife facts"
     # files keep their names: renaming the video or reordering its clips only changes the records
     ok(f"/api/reels/{k['id']}/clips", {"prompt": "second"})
     ok(f"/api/reels/{k['id']}", {"title": "K reel renamed"})
     k2 = reel(k["id"])
     ok(f"/api/reels/{k['id']}/order", {"clip_ids": [k2["clips"][1]["id"], kc["id"]]})
     moved = next(c for c in reel(k["id"])["clips"] if c["id"] == kc["id"])
-    assert moved["original"] == kc["original"] and moved["cropped"] == kc["cropped"], moved
+    assert moved["original"] == kc["original"], moved
     assert (ctx["data"] / kc["original"]).exists() and reel(k["id"])["folder"] == k["folder"]
     ok(f"/api/reels/{k['id']}/clips/{k2['clips'][1]['id']}", method="DELETE")
     assert pc["source_site"] == "pixverse" and pc["source_page"] == "https://app.pixverse.ai/create" and pc["source_manual"] is False
@@ -1007,6 +1042,466 @@ def t_outline(ctx):
         ok(f"/api/ideas/{x['id']}", method="DELETE")
 
 
+def t_clipping(ctx):
+    """Clipping sites and projects: the long video's link, the moment to cut, and the credit line."""
+    sites = {x["id"]: x for x in state()["sites"]}
+    assert sites["opusclip"]["kind"] == "clipping" and sites["kling"]["kind"] == "generation"
+    mine = ok("/api/sites", {"name": "My Clipper", "url": "https://clipper.example.com", "kind": "clipping"})
+    assert mine["kind"] == "clipping" and mine["custom"]
+    p = ok("/api/projects", {"name": "Space Moments", "topic": "NASA launches", "site": "opusclip", "format": "vertical", "folder": "Clipping",
+                             "source_url": "https://www.nasa.gov/nasa-plus/", "credit": "Footage: NASA (public domain)", "clip_length": 40,
+                             "caption_template": "{title}\n\n{credit}"})
+    assert p["folder"] == "Clipping" and p["credit"].startswith("Footage") and p["clip_length"] == 40
+    r = new_reel(p["id"], "Booster catch", ("about 12:30-13:05: the booster is caught",), source_url="https://example.org/long-video",
+                 credit="Footage: NASA")
+    assert r["kind"] == "clipping" and r["source_url"] == "https://example.org/long-video"
+    fp = r["clips"][0]["full_prompt"]
+    assert "Source video: https://example.org/long-video" in fp and "Moment to cut: about 12:30-13:05" in fp and "about 40 seconds" in fp, fp
+    ok(f"/api/reels/{r['id']}", {"source_url": "https://example.org/other"})
+    assert "https://example.org/other" in reel(r["id"])["clips"][0]["full_prompt"]
+    # generation projects are unchanged
+    g = new_reel("cinematic-nature", "Gen check", ("a fox",))
+    assert g["kind"] == "generation" and "a fox" in g["clips"][0]["full_prompt"] and "Source video" not in g["clips"][0]["full_prompt"]
+    for x in (r, g):
+        ok(f"/api/reels/{x['id']}", method="DELETE")
+    ok(f"/api/projects/{p['id']}", method="DELETE")
+    ok(f"/api/sites/{mine['id']}", method="DELETE")
+
+
+def t_layout(ctx):
+    """The left menu's layout: project order, moving in and out of folders, empty folders, renaming."""
+    a = ok("/api/projects", {"name": "Layout A", "topic": "t", "site": "kling"})
+    b = ok("/api/projects", {"name": "Layout B", "topic": "t", "site": "kling", "folder": "Typed Folder"})
+    assert "Typed Folder" in state()["folders"]          # a folder typed in Edit project is kept in the list
+    ids = [p["id"] for p in state()["projects"]]
+    rest = [i for i in ids if i not in (a["id"], b["id"])]
+    lay = {"folders": ["Empty One", "Typed Folder"],
+           "items": [{"id": b["id"], "folder": ""}, {"id": a["id"], "folder": "Typed Folder"}] + [{"id": i, "folder": ""} for i in rest]}
+    ok("/api/projects/layout", lay)
+    st = state()
+    order = [p["id"] for p in st["projects"]]
+    assert order[:2] == [b["id"], a["id"]], order
+    by = {p["id"]: p for p in st["projects"]}
+    assert by[b["id"]]["folder"] == "" and by[a["id"]]["folder"] == "Typed Folder"
+    assert st["folders"][:2] == ["Empty One", "Typed Folder"], st["folders"]   # empty folders stay, in order
+    # rename = send the projects with the new name; remove = leave it out
+    lay["folders"] = ["Renamed"]
+    lay["items"][1]["folder"] = "Renamed"
+    ok("/api/projects/layout", lay)
+    st = state()
+    assert "Empty One" not in st["folders"] and "Typed Folder" not in st["folders"] and "Renamed" in st["folders"]
+    assert next(p for p in st["projects"] if p["id"] == a["id"])["folder"] == "Renamed"
+    st_, d = call("POST", "/api/projects/layout", {"folders": [], "items": [{"id": "nope", "folder": ""}]})
+    assert st_ == 400
+    st_, d = call("POST", "/api/projects/layout", {"folders": ["x" * 61], "items": []})
+    assert st_ == 400
+    for p in (a, b):
+        ok(f"/api/projects/{p['id']}", method="DELETE")
+
+
+def t_versions(ctx):
+    """Extra crop versions: each clip and the finished video are also made in other shapes."""
+    bad = [{"shape": "round"}, {"shape": "square", "top": 95}, {"shape": "square", "left": 50, "right": 45}, {"shape": "square", "name": "x" * 41}]
+    for b in bad:
+        st_, _ = call("POST", "/api/projects", {"name": "V bad", "topic": "t", "site": "kling", "crops": [b]})
+        assert st_ == 400, b
+    st_, _ = call("POST", "/api/projects", {"name": "V bad", "topic": "t", "site": "kling", "crops": [{"shape": "square"}] * 5})
+    assert st_ == 400
+    st_, _ = call("POST", "/api/projects", {"name": "V bad", "topic": "t", "site": "kling", "format": "square"})
+    assert st_ == 400, "the project's own shape stays vertical or landscape"
+    st_, _ = call("POST", "/api/projects", {"name": "V bad", "topic": "t", "site": "kling", "crops": [{"shape": "pin", "preset": "Bad Preset!"}]})
+    assert st_ == 400
+    pp = ok("/api/projects", {"name": "V presets", "topic": "t", "site": "kling",
+                              "crops": [{"name": "", "shape": "pin", "preset": "pinterest-pin"}, {"name": "Old TV", "shape": "classic"}]})
+    assert [(v["name"], v["shape"], v["preset"]) for v in pp["crops"]] == [("Tall 2:3", "pin", "pinterest-pin"), ("Old TV", "classic", "")], pp["crops"]
+    ok(f"/api/projects/{pp['id']}", method="DELETE")
+    # your own sizes: kept in settings; a version can be made at any even size
+    for bad_size in ({"name": "x", "width": 1201, "height": 628}, {"name": "x", "width": 20, "height": 628}, {"name": "", "width": 1200, "height": 628}):
+        st_, _ = call("POST", "/api/settings", {"custom_sizes": [bad_size]})
+        assert st_ == 400, bad_size
+    cfg = ok("/api/settings", {"custom_sizes": [{"name": "Banner", "width": 1600, "height": 400}]})
+    assert cfg["custom_sizes"][0]["id"] and state()["config"]["custom_sizes"][0]["width"] == 1600
+    st_, _ = call("POST", "/api/projects", {"name": "V bad", "topic": "t", "site": "kling", "crops": [{"shape": "custom", "width": 999, "height": 400}]})
+    assert st_ == 400
+    ok("/api/settings", {"custom_sizes": []})
+    p = ok("/api/projects", {"name": "Versions", "topic": "t", "site": "kling", "format": "vertical",
+                             "crop": {"top": 0, "bottom": 8, "left": 0, "right": 0, "lock": False},
+                             "crops": [{"name": "", "shape": "square", "lock": True, "top": 21.9, "bottom": 21.9, "left": 0, "right": 0},
+                                       {"name": "YouTube", "shape": "landscape", "lock": True, "top": 34.2, "bottom": 34.2}]})
+    vs = p["crops"]
+    assert [v["name"] for v in vs] == ["Square 1:1", "YouTube"] and all(v["id"] for v in vs) and vs[0]["lock"] is True
+    r = new_reel(p["id"], "Version check", ("a", "b"))
+    tall = make_video(ctx["data"].parent / "v-tall.mp4", 540, 960, secs=2)
+    for i in (0, 1):
+        c = import_and_wait(r, i, tall)
+    b = built(r)
+    fv = {v["id"]: v for v in b["final_versions"]}
+    sq = ctx["data"] / fv[vs[0]["id"]]["file"].removeprefix("user-data/")
+    assert probe(sq, "stream=width,height").splitlines()[0] == "1080,1080"
+    assert set(fv) == {v["id"] for v in vs} and not b["versions_missing"], b["final_versions"]
+    yt =ctx["data"] / fv[vs[1]["id"]]["file"].removeprefix("user-data/")
+    check_spec(yt, 1920, 1080)
+    st_, page_ = call("GET", "/" + fv[vs[0]["id"]]["file"])
+    assert st_ == 200
+    # a format added later is missing until the next build
+    p2 = ok("/api/projects", {"id": p["id"], "crops": vs + [{"name": "Feed", "shape": "custom", "width": 1600, "height": 400, "preset": "c-s-abc"}]})
+    assert p2["crops"][2]["width"] == 1600 and p2["crops"][2]["shape"] == "custom"
+    new_id = p2["crops"][2]["id"]
+    assert [v["id"] for v in p2["crops"][:2]] == [v["id"] for v in vs], "existing versions keep their ids"
+    assert "Feed" in reel(r["id"])["versions_missing"]
+    assert reel(r["id"])["final_stale"] is True
+    b = built(r)
+    feed = next(v for v in b["final_versions"] if v["id"] == new_id)
+    check_spec(ctx["data"] / feed["file"].removeprefix("user-data/"), 1600, 400)   # a custom size is made at exactly that size
+    # export: copies to user-data/exports/, never replacing an earlier one; a clip is cropped on the way out
+    e1 = ok(f"/api/reels/{r['id']}/export", {"what": "final", "quiet": True})
+    e2 = ok(f"/api/reels/{r['id']}/export", {"what": "final", "quiet": True})
+    assert e1["file"].startswith("exports/") and e1["file"] != e2["file"] and (ctx["data"] / e2["file"]).exists(), (e1, e2)
+    ev = ok(f"/api/reels/{r['id']}/export", {"what": new_id, "quiet": True})
+    assert "Feed" in ev["name"]
+    cid = reel(r["id"])["clips"][0]["id"]
+    ec = ok(f"/api/reels/{r['id']}/export", {"what": "clip:" + cid, "quiet": True})
+    check_spec(ctx["data"] / ec["file"], 1080, 1920)
+    st_, _ = call("POST", f"/api/reels/{r['id']}/export", {"what": "nope", "quiet": True})
+    assert st_ == 400
+    # removing a format deletes its finished file at the next build
+    ok("/api/projects", {"id": p["id"], "crops": []})
+    built(r)
+    assert not sq.exists()
+    # watermark areas per site: own areas win over the defaults; reset goes back
+    st0 = {x["id"]: x for x in state()["sites"]}
+    assert st0["kapwing"]["watermarks"] and not st0["kapwing"]["watermarks_own"]
+    st_, _ = call("POST", "/api/sites/kapwing/watermarks", {"areas": [{"x": 90, "y": 0, "w": 20, "h": 5}]})
+    assert st_ == 400
+    ok("/api/sites/kapwing/watermarks", {"areas": [{"label": "logo", "x": 5, "y": 5, "w": 20, "h": 5}]})
+    k = next(x for x in state()["sites"] if x["id"] == "kapwing")
+    assert k["watermarks_own"] and k["watermarks"][0]["label"] == "logo" and (ctx["data"] / "site-marks" / "kapwing.json").exists()
+    ok("/api/sites/kapwing/watermarks", {"reset": True})
+    assert not next(x for x in state()["sites"] if x["id"] == "kapwing")["watermarks_own"]
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    ok(f"/api/projects/{p['id']}", method="DELETE")
+
+
+def region(path, x, y, w, h):
+    """The raw pixels of one area of a video's first frame (to tell whether something was stamped there)."""
+    return subprocess.run(["ffmpeg", "-v", "error", "-ss", "0.5", "-i", str(path), "-frames:v", "1", "-vf", f"crop={w}:{h}:{x}:{y}",
+                           "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+
+
+def t_brand(ctx):
+    """Your own watermark (a picture or text) stamped at Build, per project, per video or per clip; one crop for a whole video."""
+    st_, _ = call("POST", "/api/watermarks", {"name": "", "kind": "text"})
+    assert st_ == 400
+    st_, _ = call("POST", "/api/watermarks", {"name": "Handle", "kind": "text", "text": ""})
+    assert st_ == 400
+    tm = ok("/api/watermarks", {"name": "Handle", "kind": "text", "text": "@pixel.studios", "color": "#ff3366"})
+    pm = ok("/api/watermarks", {"name": "Logo", "kind": "picture"})
+    logo = ctx["data"].parent / "logo.png"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=red@0.9:s=200x100,format=rgba", "-frames:v", "1", str(logo)], check=True)
+    st_, d = call("POST", f"/api/watermarks/{pm['id']}/image", raw=logo.read_bytes(), headers={"X-Filename": "logo.png"})
+    assert st_ == 200 and d["image"].startswith("images/watermarks/") and d["image"].endswith(".png"), d
+    marks = {w["id"]: w for w in state()["watermarks"]}
+    assert set(marks) >= {tm["id"], pm["id"]} and marks[pm["id"]]["file"].startswith("user-data/images/watermarks/")
+    st_, _ = call("POST", "/api/projects", {"name": "B bad", "topic": "t", "site": "kling", "brand": {"mark": "nope"}})
+    assert st_ == 400
+    st_, _ = call("POST", "/api/projects", {"name": "B bad", "topic": "t", "site": "kling", "brand": {"mark": pm["id"], "opacity": 150}})
+    assert st_ == 400
+    p = ok("/api/projects", {"name": "Branded", "topic": "t", "site": "kling", "format": "vertical",
+                             "brand": {"mark": pm["id"], "x": 85, "y": 90, "size": 20, "opacity": 100}})
+    r = new_reel(p["id"], "Brand check", ("a",))
+    import_and_wait(r, 0, make_video(ctx["data"].parent / "b-tall.mp4", 540, 960, secs=2))
+    b = built(r)
+    final = ctx["data"] / b["final"]
+    check_spec(final, 1080, 1920)
+    stamped = region(final, 860, 1680, 60, 40)   # inside the logo (centre 85% / 90% of 1080x1920, 216 px wide)
+    # the video's own watermark setting: none
+    rr = ok(f"/api/reels/{r['id']}", {"brand": {"off": True}})
+    assert rr["final_stale"] is True
+    built(r)
+    plain = region(final, 860, 1680, 60, 40)
+    assert stamped != plain, "the picture watermark should change those pixels"
+    # a clip's own (text) watermark wins over the video's
+    cid = reel(r["id"])["clips"][0]["id"]
+    st_, _ = call("POST", f"/api/reels/{r['id']}/clips/{cid}", {"brand": {"mark": "nope"}})
+    assert st_ == 400
+    ok(f"/api/reels/{r['id']}/clips/{cid}", {"brand": {"mark": tm["id"], "x": 50, "y": 50, "size": 6, "opacity": 100}})
+    built(r)
+    texted = region(final, 440, 920, 200, 80)
+    ok(f"/api/reels/{r['id']}/clips/{cid}", {"brand": None})
+    assert "brand" not in reel(r["id"])["clips"][0]
+    built(r)
+    assert texted != region(final, 440, 920, 200, 80), "the text watermark should show in the middle"
+    # one crop for every clip of the video: wins over the project's, loses to a clip's own
+    st_, _ = call("POST", f"/api/reels/{r['id']}", {"crop": {"top": 95}})
+    assert st_ == 400
+    assert ok(f"/api/reels/{r['id']}", {"crop": {"top": 10, "bottom": 10, "left": 0, "right": 0}})["crop"]["top"] == 10
+    built(r)
+    assert "crop" not in ok(f"/api/reels/{r['id']}", {"crop": None})
+    # exporting a clip uses the same settings; a deleted watermark is simply left off
+    ok(f"/api/reels/{r['id']}", {"brand": None})
+    ec = ok(f"/api/reels/{r['id']}/export", {"what": "clip:" + cid, "quiet": True})
+    check_spec(ctx["data"] / ec["file"], 1080, 1920)
+    ok(f"/api/watermarks/{pm['id']}", method="DELETE")
+    assert not (ctx["data"] / d["image"]).exists()
+    built(r)
+    ok(f"/api/watermarks/{tm['id']}", method="DELETE")
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    ok(f"/api/projects/{p['id']}", method="DELETE")
+
+
+def reset_len(c):
+    return c["duration"]
+
+
+def t_editing(ctx):
+    """Basic editing before joining: trim, speed, mute, leave out; sites' start/end marks trimmed off new clips by default."""
+    p = ok("/api/projects", {"name": "Edit test", "topic": "t", "site": "capcut", "format": "vertical"})
+    r = new_reel(p["id"], "Edit check", ("a", "b", "c"))
+    src = make_video(ctx["data"].parent / "e-tall.mp4", 540, 960, secs=4)
+    cs = [import_and_wait(r, i, src) for i in range(3)]
+    # CapCut puts an end card on its videos: its default end trim (2 s) is set on new clips
+    assert cs[0]["edit"]["start"] == 0 and abs(cs[0]["edit"]["end"] - 2.0) < 0.15 and cs[0]["edit"]["from_site"], cs[0].get("edit")
+    for bad in ({"speed": 3}, {"start": -1}, {"start": 2, "end": 2.1}, {"end": "x"}):
+        st_, _ = call("POST", f"/api/reels/{r['id']}/clips/{cs[0]['id']}", {"edit": bad})
+        assert st_ == 400, bad
+    ok(f"/api/reels/{r['id']}/clips/{cs[0]['id']}", {"edit": {"start": 0.5, "end": 3.5, "speed": 2}})   # 3 s at double speed = 1.5 s
+    ok(f"/api/reels/{r['id']}/clips/{cs[1]['id']}", {"edit": {"start": 0, "end": 0, "mute": True}})      # whole clip, no sound = 4 s
+    ok(f"/api/reels/{r['id']}/clips/{cs[2]['id']}", {"edit": {"skip": True}})                            # left out
+    b = built(r)
+    assert 5.2 < b["final_duration"] < 5.9, b["final_duration"]
+    check_spec(ctx["data"] / b["final"], 1080, 1920)
+    for c in cs:
+        ok(f"/api/reels/{r['id']}/clips/{c['id']}", {"edit": {"skip": True}})
+    st_, d = call("POST", f"/api/reels/{r['id']}/build")
+    assert st_ == 400 and "left out" in d["error"]
+    reset = ok(f"/api/reels/{r['id']}/clips/{cs[0]['id']}", {"edit": None})["edit"]   # no edit = the whole clip, its end saved
+    assert reset["start"] == 0 and abs(reset["end"] - reset_len(cs[0])) < 0.01, reset
+    # a site's start/end marks are set in the catalog (with its watermark areas)
+    ok("/api/sites/kling/watermarks", {"trim_start": 1.5, "trim_end": 0})
+    k = next(x for x in state()["sites"] if x["id"] == "kling")
+    assert k["trim_start"] == 1.5 and k["trim_end"] == 0 and k["trim_own"] and k["watermarks"], k
+    st_, _ = call("POST", "/api/sites/kling/watermarks", {"trim_start": 40})
+    assert st_ == 400
+    ok("/api/sites/kling/watermarks", {"reset": True})
+    assert next(x for x in state()["sites"] if x["id"] == "kling")["trim_start"] == 0
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    ok(f"/api/projects/{p['id']}", method="DELETE")
+
+
+def t_schedule(ctx):
+    """Scheduled posting (the studio posts at the time; YouTube's own publishAt), thumbnails, and the caption library."""
+    from datetime import datetime, timedelta, timezone
+    at = lambda secs: (datetime.now(timezone.utc) + timedelta(seconds=secs)).isoformat(timespec="seconds")
+    # the library
+    st_, _ = call("POST", "/api/library", {"kind": "hashtags", "name": "", "text": "#a"})
+    assert st_ == 400
+    h = ok("/api/library", {"kind": "hashtags", "name": "Nature tags", "text": "#nature #wildlife"})
+    c = ok("/api/library", {"kind": "caption", "name": "Follow line", "text": "Follow for more!"})
+    assert {x["id"] for x in state()["library"]} >= {h["id"], c["id"]}
+    assert ok("/api/library", {"id": h["id"], "text": "#nature #wild"})["text"] == "#nature #wild"
+    ok(f"/api/library/{c['id']}", method="DELETE")
+    assert c["id"] not in {x["id"] for x in state()["library"]}
+    acc = ctx.get("yt_main")
+    if not acc:
+        return
+    p = ok("/api/projects", {"name": "Sched", "topic": "t", "site": "kling", "format": "vertical"})
+    link(p["id"], youtube=[acc])
+    r = new_reel(p["id"], "Scheduled one", ("a",))
+    import_and_wait(r, 0, make_video(ctx["data"].parent / "s-tall.mp4", 540, 960, secs=2))
+    built(r)
+    # thumbnails: a frame, a project template with the title written over it
+    st_, _ = call("POST", f"/api/reels/{r['id']}/thumbnail", {"frame": 0.5})
+    t1 = reel(r["id"])["thumb"]
+    assert st_ == 200 and t1["kind"] == "frame" and (ctx["data"] / t1["file"]).exists() and t1["file"].startswith("images/thumbs/")
+    st_, _ = call("POST", f"/api/reels/{r['id']}/thumbnail", {"project": True})
+    assert st_ == 400   # no template yet
+    tpl = ctx["data"].parent / "tpl.png"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=navy:s=1600x900", "-frames:v", "1", str(tpl)], check=True)
+    st_, pp = call("POST", f"/api/projects/{p['id']}/thumbnail", raw=tpl.read_bytes(), headers={"X-Filename": "tpl.png"})
+    assert st_ == 200 and pp["yt_thumb"]["image"] and pp["yt_thumb"]["auto"] is True
+    ok("/api/projects", {"id": p["id"], "yt_thumb_style": {"color": "#ffcc00", "place": "top"}})
+    ok(f"/api/reels/{r['id']}/thumbnail", {"project": True})
+    t2 = reel(r["id"])["thumb"]
+    assert t2["kind"] == "project" and not (ctx["data"] / t1["file"]).exists() and image_size(ctx["data"] / t2["file"]) == (1280, 720)
+    # schedule: bad times refused; the studio posts it when it's due
+    for bad in ({"at": "tomorrow"}, {"at": at(-60)}, {"at": at(60), "mode": "youtube-ish"}):
+        st_, _ = call("POST", f"/api/reels/{r['id']}/publish/youtube/{acc}/schedule", bad)
+        assert st_ == 400, bad
+    ok(f"/api/reels/{r['id']}/publish/youtube/{acc}/schedule", {"at": at(30)})
+    assert reel(r["id"])["publish"]["youtube"][acc]["state"] == "scheduled"
+    ok(f"/api/reels/{r['id']}/publish/youtube/{acc}/schedule", {"cancel": True})
+    assert reel(r["id"])["publish"]["youtube"][acc]["state"] == "ready"
+    ok(f"/api/reels/{r['id']}/publish/youtube/{acc}/schedule", {"at": at(3)})
+    x = posted(r["id"], "youtube", acc)
+    assert x["state"] == "posted" and not x.get("schedule"), x
+    assert any(e[0] == "yt thumb" and e[1] == x["video_id"] and e[2] == "image/jpeg" and e[3] > 1000 for e in Mock.log), "thumbnail sent"
+    # YouTube's own scheduling: uploaded now, private, public at that time
+    r2 = new_reel(p["id"], "On YouTube later", ("a",))
+    import_and_wait(r2, 0, make_video(ctx["data"].parent / "s2.mp4", 540, 960, secs=2))
+    built(r2)
+    when = at(3600)
+    ok(f"/api/reels/{r2['id']}/publish/youtube/{acc}/schedule", {"at": when, "mode": "youtube"})
+    y = posted(r2["id"], "youtube", acc)
+    assert y["state"] == "posted" and Mock.yt["meta"]["status"]["privacyStatus"] == "private" and Mock.yt["meta"]["status"]["publishAt"].startswith(when[:16]), Mock.yt["meta"]
+    st_, d = call("POST", f"/api/reels/{r2['id']}/publish/youtube/{acc}/schedule", {"cancel": True})
+    assert st_ == 400 and "YouTube Studio" in d["error"]
+    ok(f"/api/projects/{p['id']}/thumbnail", method="DELETE")
+
+
+def t_media(ctx):
+    """Catalog → Captions, Audio and Images; audio mixed in at Build; a captioned version posted instead; clip lengths saved."""
+    kinds = {}
+    for x in state()["sites"]:
+        kinds[x["kind"]] = kinds.get(x["kind"], 0) + 1
+    assert kinds.get("caption", 0) >= 5 and kinds.get("audio", 0) >= 5 and kinds.get("image", 0) >= 5, kinds
+    cap_site = next(x["id"] for x in state()["sites"] if x["kind"] == "caption")
+    st_, d = call("POST", "/api/projects", {"name": "On a caption site", "topic": "t", "site": cap_site})
+    assert st_ == 400 and "finished video" in d["error"]
+    assert ok("/api/sites", {"name": "My Voice Site", "url": "https://voice.example.com", "kind": "audio"})["kind"] == "audio"
+    # audio: upload, mixed in at Build (the video keeps its length)
+    tone = ctx["data"].parent / "tone.mp3"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=f=440:duration=1.5", str(tone)], check=True)
+    st_, a = call("POST", "/api/audio/upload?kind=music&name=Beep", raw=tone.read_bytes(), headers={"X-Filename": "tone.mp3"})
+    assert st_ == 200 and a["kind"] == "music" and 1.3 < a["duration"] < 1.7 and a["url"].startswith("user-data/audio/files/"), a
+    st_, _ = call("GET", "/" + a["url"])
+    assert st_ == 200
+    st_, _ = call("POST", "/api/audio/upload", raw=b"x", headers={"X-Filename": "notes.txt"})
+    assert st_ == 400
+    p = ok("/api/projects", {"name": "Media", "topic": "t", "site": "kling", "format": "vertical"})
+    r = new_reel(p["id"], "Media check", ("a",))
+    c = import_and_wait(r, 0, make_video(ctx["data"].parent / "m-tall.mp4", 540, 960, secs=3, audio=False))
+    # the clip's length is saved, and its end defaults to it
+    assert c["duration"] > 2.9 and abs(c["edit"]["end"] - c["duration"]) < 0.01 and c["edit"]["start"] == 0, c
+    st_, _ = call("POST", f"/api/reels/{r['id']}", {"audio": {"tracks": [{"id": "nope"}]}})
+    assert st_ == 400
+    ok(f"/api/reels/{r['id']}", {"audio": {"clip_volume": 50, "tracks": [{"id": a["id"], "volume": 80, "start": 0.5, "offset": 0, "loop": True}]}})
+    b = built(r)
+    final = ctx["data"] / b["final"]
+    assert 2.9 < b["final_duration"] < 3.2, b["final_duration"]
+    check_spec(final, 1080, 1920)
+    loud = subprocess.run(["ffmpeg", "-v", "info", "-i", str(final), "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True).stderr
+    mean = float(re.search(r"mean_volume: (-?[\d.]+) dB", loud).group(1))
+    assert mean > -40, f"the music should be heard (mean {mean} dB)"
+    # images: upload, thumbnail from it, keep a thumbnail
+    pic = ctx["data"].parent / "pic.png"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=green:s=1600x900", "-frames:v", "1", str(pic)], check=True)
+    st_, im = call("POST", "/api/images/upload?name=Green", raw=pic.read_bytes(), headers={"X-Filename": "pic.png"})
+    assert st_ == 200 and im["file"].startswith("images/library/") and im["name"] == "Green", im
+    ok(f"/api/reels/{r['id']}/thumbnail", {"image": im["id"]})
+    t = reel(r["id"])["thumb"]
+    assert t["kind"] == "image" and (ctx["data"] / t["file"]).exists() and t["file"] != im["file"]
+    kept = ok(f"/api/reels/{r['id']}/thumbnail/keep")
+    assert kept["source"] == "thumbnail" and kept["id"] in {x["id"] for x in state()["images"]}
+    pp = ok(f"/api/projects/{p['id']}/thumbnail-from", {"image": im["id"]})
+    assert pp["yt_thumb"]["image"].startswith("images/thumbs/")
+    # captions: wait for it from a caption site, or add the file; it's posted instead until the video is rebuilt
+    st_, _ = call("POST", f"/api/reels/{r['id']}/captions", {"site": "kling"})
+    assert st_ == 400
+    w = ok(f"/api/reels/{r['id']}/captions", {"site": cap_site})
+    assert w["captioned"]["status"] == "waiting"
+    capfile = make_video(ctx["data"].parent / "captioned.mp4", 1080, 1920, secs=3)
+    st_, d = call("POST", f"/api/reels/{r['id']}/captions/upload", raw=capfile.read_bytes(), headers={"X-Filename": "captioned.mp4"})
+    assert st_ == 200 and d["captioned"]["status"] == "ready" and d["captioned"]["use"] is True and d["captioned"]["file"].startswith("reels/"), d["captioned"]
+    ok(f"/api/reels/{r['id']}/captions", {"use": False})
+    assert reel(r["id"])["captioned"]["use"] is False
+    ok(f"/api/reels/{r['id']}/captions", {"use": True})
+    built(r)
+    assert reel(r["id"])["captioned"]["stale"] is True, "a rebuild makes the captioned version out of date"
+    capped = ctx["data"] / reel(r["id"])["captioned"]["file"]
+    ok(f"/api/reels/{r['id']}/captions", method="DELETE")
+    assert not capped.exists() and "captioned" not in reel(r["id"])
+    # cleaning up
+    for x in state()["images"]:
+        if x["id"] in (im["id"], kept["id"]):
+            ok(f"/api/images/{x['id']}", method="DELETE")
+    ok(f"/api/audio/{a['id']}", method="DELETE")
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    ok(f"/api/projects/{p['id']}", method="DELETE")
+
+
+def t_defaults(ctx):
+    """A project's defaults: trims, sound (with tracks given out in turn), caption site and thumbnails, inherited by its videos."""
+    mk = lambda name, f: (subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"sine=f={f}:duration=2", str(ctx["data"].parent / name)], check=True),
+                          ok_raw(f"/api/audio/upload?kind=music&name={name}", ctx["data"].parent / name))[1]
+    a1, a2 = mk("one.mp3", 300), mk("two.mp3", 500)
+    pic = ctx["data"].parent / "dp.png"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=red:s=640x360", "-frames:v", "1", str(pic)], check=True)
+    im = ok_raw("/api/images/upload?name=Red", pic)
+    cap = next(x["id"] for x in state()["sites"] if x["kind"] == "caption")
+    for bad in ({"audio": {"mode": "loud"}}, {"audio": {"pool": ["nope"]}}, {"caption_site": "kling"}, {"thumb_mode": "x"}, {"trim": {"start": 20}}, {"thumb_pool": ["nope"]}):
+        st_, _ = call("POST", "/api/projects", {"name": "D bad", "topic": "t", "site": "kling", **bad})
+        assert st_ == 400, bad
+    p = ok("/api/projects", {"name": "Defaults", "topic": "t", "site": "kling", "format": "vertical", "trim": {"start": 0.5, "end": 1},
+                             "audio": {"mode": "music", "pool": [a1["id"], a2["id"]], "volume": 80, "fade_in": 0.5, "fade_out": 0.5, "loop": True},
+                             "caption_site": cap, "thumb_mode": "pool", "thumb_pool": [im["id"]]})
+    rs = [new_reel(p["id"], f"D{i}", ("a",)) for i in range(3)]
+    picks = [reel(r["id"]).get("audio_pick") for r in rs]
+    assert picks == [a1["id"], a2["id"], a1["id"]], picks   # round robin
+    assert all(reel(r["id"]).get("thumb_pick") == im["id"] for r in rs)
+    eff = reel(rs[1]["id"])["audio_effective"]
+    assert eff["tracks"][0]["id"] == a2["id"] and eff["tracks"][0]["volume"] == 80 and eff["from_project"], eff
+    # a clip arriving: the project's trims, and muted because the project uses music instead
+    c = import_and_wait(rs[0], 0, make_video(ctx["data"].parent / "d.mp4", 540, 960, secs=4))
+    assert c["edit"]["start"] == 0.5 and abs(c["edit"]["end"] - (c["duration"] - 1)) < 0.05 and c["edit"]["mute"] is True, c["edit"]
+    b = built(rs[0])
+    assert 2.3 < b["final_duration"] < 2.7, b["final_duration"]
+    # a video's own sound wins; sounds have an end time and fades
+    st_, _ = call("POST", f"/api/reels/{rs[0]['id']}", {"audio": {"tracks": [{"id": a1["id"], "start": 1, "end": 0.5}]}})
+    assert st_ == 400
+    ok(f"/api/reels/{rs[0]['id']}", {"audio": {"clip_volume": 100, "tracks": [{"id": a1["id"], "volume": 100, "start": 0.2, "end": 1.5, "fade_in": 0.3, "fade_out": 0.3},
+                                                                        {"id": a2["id"], "volume": 50, "start": 1, "loop": True}]}})
+    assert reel(rs[0]["id"])["audio_effective"]["tracks"][0]["end"] == 1.5
+    b = built(rs[0])
+    check_spec(ctx["data"] / b["final"], 1080, 1920)
+    ok(f"/api/reels/{rs[0]['id']}", {"audio": None})
+    assert reel(rs[0]["id"])["audio_effective"]["from_project"]
+    for r in rs:
+        ok(f"/api/reels/{r['id']}", method="DELETE")
+    ok(f"/api/projects/{p['id']}", method="DELETE")
+    for x in (a1, a2):
+        ok(f"/api/audio/{x['id']}", method="DELETE")
+    ok(f"/api/images/{im['id']}", method="DELETE")
+
+
+def ok_raw(path, f):
+    st_, d = call("POST", path, raw=f.read_bytes(), headers={"X-Filename": f.name})
+    assert st_ == 200, (path, d)
+    return d
+
+
+def t_cuts(ctx):
+    """Cutting parts out of the middle of a clip, and sites' timed marks (several ranges) set on new clips."""
+    for bad in ([{"from": 1, "to": 0.5}], [{"from": 0, "to": 1, "end": True}], [{"from": -1, "to": 1}]):
+        st_, _ = call("POST", "/api/sites/kling/watermarks", {"times": bad})
+        assert st_ == 400, bad
+    # Kling, for this test: a logo for the first 0.5 s, a flash at 1.5–2 s, and an end card in the last 1 s
+    ok("/api/sites/kling/watermarks", {"times": [{"from": 0, "to": 0.5}, {"from": 1.5, "to": 2}, {"from": 1, "to": 0, "end": True}]})
+    k = next(x for x in state()["sites"] if x["id"] == "kling")
+    assert len(k["times"]) == 3 and k["trim_start"] == 0.5 and k["trim_end"] == 1, k
+    p = ok("/api/projects", {"name": "Cuts", "topic": "t", "site": "kling", "format": "vertical"})
+    assert len(p["times"]) == 3, p.get("times")
+    r = new_reel(p["id"], "Cut check", ("a", "b"))
+    c = import_and_wait(r, 0, make_video(ctx["data"].parent / "c4.mp4", 540, 960, secs=4))
+    e = c["edit"]
+    assert e["start"] == 0.5 and abs(e["end"] - 3.0) < 0.05 and e["cuts"] == [{"from": 1.5, "to": 2.0}], e   # 0.5–3.0 without 1.5–2.0 = 2 s
+    st_, _ = call("POST", f"/api/reels/{r['id']}/clips/{c['id']}", {"edit": {"start": 0, "end": 4, "cuts": [{"from": 2, "to": 1}]}})
+    assert st_ == 400
+    c2 = import_and_wait(r, 1, make_video(ctx["data"].parent / "c4b.mp4", 540, 960, secs=4))
+    ok(f"/api/reels/{r['id']}/clips/{c2['id']}", {"edit": {"start": 0, "end": 4, "cuts": [{"from": 1, "to": 2}, {"from": 3, "to": 3.5}]}})   # 4 − 1 − 0.5 = 2.5 s
+    b = built(r)
+    assert 4.3 < b["final_duration"] < 4.8, b["final_duration"]   # 2 + 2.5 s
+    check_spec(ctx["data"] / b["final"], 1080, 1920)
+    # a project's own timed marks win over its site's
+    ok("/api/projects", {"id": p["id"], "times": [{"from": 0, "to": 1}]})
+    c3 = new_reel(p["id"], "Own marks", ("a",))
+    e3 = import_and_wait(c3, 0, make_video(ctx["data"].parent / "c4c.mp4", 540, 960, secs=4))["edit"]
+    assert e3["start"] == 1 and abs(e3["end"] - 4) < 0.05 and not e3.get("cuts"), e3
+    ok("/api/sites/kling/watermarks", {"reset": True})
+    for x in (r, c3):
+        ok(f"/api/reels/{x['id']}", method="DELETE")
+    ok(f"/api/projects/{p['id']}", method="DELETE")
+
+
 def t_inbox(ctx):
     """Script inbox: agents hand in scripts (file or API); the owner edits, makes a video or sets it aside."""
     inbox = ctx["data"] / "agent-scripts"
@@ -1061,7 +1556,7 @@ GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, 
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts}
 
 
 # ================================================================ runner
@@ -1109,7 +1604,7 @@ def main():
     for k, v in {"graphApi": f"http://127.0.0.1:{IG_PORT}", "graphUpload": f"http://127.0.0.1:{IG_PORT}/up",
                  "googleAuth": f"http://127.0.0.1:{G_PORT}/auth", "googleToken": f"http://127.0.0.1:{G_PORT}/token",
                  "googleRevoke": f"http://127.0.0.1:{G_PORT}/revoke", "youtubeApi": f"http://127.0.0.1:{G_PORT}/yt",
-                 "youtubeUpload": f"http://127.0.0.1:{G_PORT}/upload"}.items():
+                 "youtubeUpload": f"http://127.0.0.1:{G_PORT}/upload", "youtubeThumbnail": f"http://127.0.0.1:{G_PORT}/thumb"}.items():
         settings = "\n".join(f"{k} = {v}" if line.split("=")[0].strip() == k else line for line in settings.splitlines())
     (tmp / "settings.txt").write_text(settings)
     videos = {"tall": make_video(tmp / "tall.mp4", 720, 1280, 3, audio=True, rate=24),
@@ -1118,7 +1613,7 @@ def main():
     for port, h in ((IG_PORT, FakeInstagram), (G_PORT, FakeGoogle)):
         threading.Thread(target=ThreadingHTTPServer(("127.0.0.1", port), h).serve_forever, daemon=True).start()
     env = {**os.environ, "PIXEL_STUDIOS_DATA": str(data), "PIXEL_STUDIOS_PORT": str(PORT),
-           "PIXEL_STUDIOS_SETTINGS": str(tmp / "settings.txt"), "PIXEL_STUDIOS_CHUNK": str(CHUNK)}
+           "PIXEL_STUDIOS_SETTINGS": str(tmp / "settings.txt"), "PIXEL_STUDIOS_CHUNK": str(CHUNK), "PIXEL_STUDIOS_FAST_SCHEDULE": "1"}
     log = open(tmp / "server.log", "w")
     proc = subprocess.Popen(SERVERS[a.server], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     passed, failed = [], []
