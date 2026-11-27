@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" font-family="-apple-system, Helvetica, Arial, sans-serif">
+  <!-- Guide picture: the video page, laid out like an editor. Part of the app, not user data. -->
+  <rect width="880" height="400" rx="16" fill="#f6f7fb"/>
+  <g font-size="12" fill="#1d2230">
+    <rect x="20" y="20" width="840" height="40" rx="10" fill="#fff" stroke="#d9deea"/>
+    <text x="36" y="45">←  Title of the video   <tspan fill="#c48a12">in progress</tspan></text><text x="600" y="45" fill="#6b7385">📖 📥 📂 📝</text>
+    <rect x="760" y="28" width="88" height="24" rx="7" fill="#6aa8ff"/><text x="804" y="45" fill="#fff" text-anchor="middle" font-weight="700">Build</text>
+    <rect x="20" y="72" width="220" height="220" rx="10" fill="#fff" stroke="#d9deea"/>
+    <text x="34" y="94" font-weight="700" fill="#6b7385" font-size="10.5" letter-spacing="1">SCRIPT</text><text x="150" y="94" fill="#6aa8ff">⑂ Split into clips</text>
+    <g fill="#d9deea"><rect x="34" y="106" width="190" height="7" rx="3"/><rect x="34" y="120" width="170" height="7" rx="3"/><rect x="34" y="134" width="182" height="7" rx="3"/><rect x="34" y="148" width="120" height="7" rx="3"/></g>
+    <rect x="252" y="72" width="330" height="220" rx="10" fill="#0b0c0e"/>
+    <rect x="370" y="84" width="96" height="170" rx="4" fill="#2a2f3a"/>
+    <rect x="370" y="84" width="96" height="152" fill="none" stroke="#fff" stroke-width="2"/><rect x="370" y="236" width="96" height="18" fill="#e5604f" opacity=".6"/>
+    <text x="418" y="272" fill="#aaa" text-anchor="middle">the monitor: crop box, watermarks</text>
+    <circle cx="560" cy="92" r="11" fill="#2a2f3a"/><text x="560" y="96" text-anchor="middle" font-size="11">👁</text>
+    <rect x="594" y="72" width="266" height="220" rx="10" fill="#fff" stroke="#d9deea"/>
+    <text x="606" y="94" font-weight="700">Clip · Crop &amp; watermark · Sound</text><text x="606" y="112" font-weight="700">Captions · Thumbnail · Publish · 📖 Story</text>
+    <g fill="#d9deea"><rect x="606" y="128" width="240" height="22" rx="5"/><rect x="606" y="158" width="240" height="40" rx="5"/><rect x="606" y="206" width="110" height="22" rx="6" fill="#6aa8ff"/></g>
+    <rect x="20" y="304" width="840" height="78" rx="10" fill="#fff" stroke="#d9deea"/>
+    <text x="34" y="324" font-weight="700" fill="#6b7385" font-size="10.5" letter-spacing="1">SCENES</text>
+    <g><rect x="34" y="332" width="70" height="40" rx="6" fill="#e8f6ee" stroke="#4fbf7a"/><rect x="112" y="332" width="70" height="40" rx="6" fill="#e8f6ee" stroke="#4fbf7a"/><rect x="190" y="332" width="70" height="40" rx="6" fill="#fdf3e1" stroke="#e0a33a"/><rect x="268" y="332" width="70" height="40" rx="6" fill="#f6f7fb" stroke="#d9deea"/><text x="303" y="357" text-anchor="middle" fill="#6b7385">＋</text><rect x="346" y="332" width="70" height="40" rx="6" fill="#eef3ff" stroke="#6aa8ff"/><text x="381" y="357" text-anchor="middle">🎬</text></g>
+    <text x="440" y="357" fill="#6b7385">click a scene to work on it · drag to change the order</text>
+  </g>
+</svg>

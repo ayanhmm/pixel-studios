@@ -79,6 +79,46 @@ final class Sites {
         Store.writeJson(usagePath(id), u);
     }
 
+    /** The owner says how many they've used in the current period (made elsewhere, or before the studio counted):
+     *  the count is set to n, newest uses taken off or uses added now. Call under the lock. */
+    static void setUsed(String id, long n) {
+        String per = U.str(limit(id), "per").isEmpty() ? "day" : U.str(limit(id), "per");
+        double from = periodStart(per), now = Math.floor(System.currentTimeMillis() / 1000.0);
+        List<Object> old = new ArrayList<>(), in = new ArrayList<>();
+        for (Object t : U.list(U.map(Store.SITE_USAGE.get(id)).get("times")))
+            if (t instanceof Number x) { if (x.doubleValue() >= from) in.add(t); else if (x.doubleValue() > now - 32 * 86400) old.add(t); }
+        while (in.size() > n) in.remove(in.size() - 1);
+        while (in.size() < n) in.add(now);
+        old.addAll(in);
+        Map<String, Object> u = U.obj("site", id, "times", old);
+        Store.SITE_USAGE.put(id, u);
+        Store.writeJson(usagePath(id), u);
+    }
+
+    /** Uses drop out of a site's count as time passes (an hour, a day, a week, a month), with nothing saved. Every
+     *  30 s the counts are looked at; when one changed, the page is told (the change counter goes up), so the
+     *  catalog, the limits and an open site pop-up always show what's used now. */
+    static void startClock() {
+        U.daemon(() -> {
+            String last = "";
+            while (true) {
+                U.sleep(30);
+                try {
+                    StringBuilder sig = new StringBuilder();
+                    synchronized (Store.LOCK) {
+                        for (String id : Config.allSites().keySet()) {
+                            String per = U.str(limit(id), "per");
+                            sig.append(id).append(':').append(used(id, per.isEmpty() ? "day" : per)).append(';');
+                        }
+                    }
+                    String now = sig.toString();
+                    if (!last.isEmpty() && !now.equals(last)) Store.REV.incrementAndGet();
+                    last = now;
+                } catch (RuntimeException e) { System.err.println("site usage clock: " + e); }
+            }
+        });
+    }
+
     /** What /state shows for a site: limit, used, icon. */
     static void addOut(String id, Map<String, Object> o) {
         Map<String, Object> l = limit(id);
@@ -119,8 +159,14 @@ final class Sites {
             return Api.Resp.ok(U.obj("limit", limit(id), "used", used(id, U.str(limit(id), "per"))));
         }
         if (what.equals("usage") && q.method().equals("POST")) {
+            if (body.containsKey("set")) {   // {set: n}: how many were used in the current period, as the owner counts them
+                if (!(body.get("set") instanceof Number) || U.num(body, "set") < 0 || U.num(body, "set") > 10000 || U.num(body, "set") != Math.floor(U.num(body, "set")))
+                    return Api.Resp.err(400, "set must be a whole number from 0 to 10000.");
+                synchronized (Store.LOCK) { setUsed(id, (long) U.num(body, "set")); }
+                return Api.Resp.ok(U.obj("used", used(id, U.str(limit(id), "per"))));
+            }
             int add = (int) U.num(body, "add");
-            if (add != 1 && add != -1) return Api.Resp.err(400, "add must be 1 or -1.");
+            if (add != 1 && add != -1) return Api.Resp.err(400, "add must be 1 or -1, or send {set: n}.");
             synchronized (Store.LOCK) { record(id, add); }
             return Api.Resp.ok(U.obj("used", used(id, U.str(limit(id), "per"))));
         }

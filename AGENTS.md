@@ -35,7 +35,7 @@ Pixel Studios is a local HTTP app (Java 21 standard library only, in `src/main/j
 
 ## Writing scripts for the owner to review
 
-When the owner asks you for video scripts ("write 5 scripts for my Nature project"), **don't create videos**. Put each script in the **script inbox**. The owner reads it in the studio (**Script inbox** in the left menu), changes what they like, picks a project, and presses **Create & start making clips** or **Save as script for later**. Only then does it become a video.
+When the owner asks you for video scripts ("write 5 scripts for my Nature project"), **don't create videos**. Put each script in the **script inbox**. The owner reads it in the studio (**Resources → Concepts → AI Scripts** in the left menu), changes what they like, picks a project, and presses **Create & start making clips** or **Save as script for later**. Only then does it become a video.
 
 **Two ways to hand a script in** (use either; one script per file or call):
 
@@ -76,7 +76,7 @@ When the owner asks you for video scripts ("write 5 scripts for my Nature projec
 | `by` | Your name, shown on the card. |
 
 **Rules for scripts:**
-- **Don't repeat videos that exist.** Before writing, read the project's videos (`GET /api/state` → `reels` with that `project_id`, their `title`) and what's waiting in the inbox (`GET /api/agent-scripts`), and write only new ideas: no repeats or near-copies of those titles. The owner's prompt from the Script inbox page lists them too.
+- **Don't repeat videos that exist.** Before writing, read the project's videos (`GET /api/state` → `reels` with that `project_id`, their `title`) and what's waiting in the inbox (`GET /api/agent-scripts`), and write only new ideas: no repeats or near-copies of those titles. The owner's prompt from the AI Scripts page lists them too.
 - **Facts must be true.** Put your sources in `notes`, and say so in `notes` if you're unsure. Don't invent statistics or quotes.
 - Match the project's topic and look (read the project's `topic`, `prompt_prefix`, `prompt_suffix` and `format`: vertical 9:16 or landscape 16:9).
 - No real people's likeness, no brands or logos, nothing a video site would refuse, and nothing that copies someone else's video, characters or music.
@@ -151,7 +151,7 @@ Base URL: `http://127.0.0.1:8765/api`. Request bodies are JSON (`Content-Type: a
 | `POST /watermarks/<id>/image` | raw picture bytes, header `X-Filename` | Its picture (PNG keeps transparency; `user-data/watermarks/pictures/`) |
 | `POST /watermarks/<id>/await` | `{site: <image site id>, see_through?: bool}` | The next picture downloaded from that site becomes its picture (white made see-through). `POST /watermarks/<id>/cancel` stops waiting. While waiting it has `waiting: {site, since}`. |
 | `POST /sites/<id>/limit` | `{count, per: "hour" \| "day" \| "week" \| "month"}` or `{reset: true}` | The owner's own limit for a site (0 = none). Sites in `/state` have `limit`, `limit_default`, `limit_own`, `used` (in the current period), `icon` and `icon_own`. Defaults are in `defaults/site-limits.json`. |
-| `POST /sites/<id>/usage` | `{add: 1 \| -1}` | Correct the count (made outside the studio). Arrivals from the site count by themselves. |
+| `POST /sites/<id>/usage` | `{add: 1 \| -1}` or `{set: n}` | Correct the count (made outside the studio), or set how many were used in the current period. Arrivals from the site count by themselves. |
 | `POST /sites/<id>/icon` | raw picture, header `X-Filename` | The owner's own icon for a site; `DELETE` goes back to its logo (`static/site-logos/<id>.png`). |
 | `POST /reels/<rid>/story` | `{id?, kind: "character" \| "place" \| "thing", name, notes}` | A story video's character, place or thing (`reel.story_items`); a video is a story with `POST /reels/<rid> {story: true}`. `DELETE /reels/<rid>/story/<sid>`; `POST …/story/<sid>/image` (raw picture); `POST …/story/<sid>/await {site}` waits for a picture from an image site (returns the `prompt` to paste); `POST …/story/<sid>/cancel`. A clip's `story_refs: [ids]` adds their descriptions to its prompt. |
 | `POST /projects/<pid>/story` | as `POST /reels/<rid>/story` | A project's common characters, places and things (`project.story_items`, pictures in `user-data/images/story/<pid>/`), with the same `DELETE …/story/<sid>`, `…/image`, `…/await`, `…/cancel`. Every story video in the project can name them in a clip's `story_refs`, next to its own. |

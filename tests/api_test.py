@@ -1823,11 +1823,27 @@ def t_round4(ctx):
     ok(f"/api/projects/{p['id']}", method="DELETE")
 
 
+def t_round5(ctx):
+    """Setting how much of a site's limit is used (uses the studio didn't see)."""
+    for bad in ({"set": -1}, {"set": 1.5}, {"set": "3"}, {"add": 2}):
+        assert call("POST", "/api/sites/pika/usage", bad)[0] == 400, bad
+    assert ok("/api/sites/pika/usage", {"set": 4})["used"] == 4
+    assert next(x for x in state()["sites"] if x["id"] == "pika")["used"] == 4
+    assert ok("/api/sites/pika/usage", {"set": 1})["used"] == 1
+    assert ok("/api/sites/pika/usage", {"add": 1})["used"] == 2
+    assert ok("/api/sites/pika/usage", {"set": 0})["used"] == 0
+    # the guide pictures are served with the app
+    for f in ("how-a-video-is-made", "left-menu", "video-editor", "crop-box", "ai-scripts"):
+        assert call("GET", f"/guide/{f}.svg")[0] == 200, f
+    for f in ("catalog", "concepts"):
+        assert call("GET", f"/icons/{f}.svg")[0] == 200, f
+
+
 GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, "projects": t_projects, "sites": t_sites,
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5}
 
 
 # ================================================================ runner

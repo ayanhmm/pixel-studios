@@ -93,6 +93,7 @@ async function refresh(force = false) {
       if (!i || i.updated !== IDEAS_FULL.get(id).updated) IDEAS_FULL.delete(id);
     }
     ideaHits = null;
+    liveSitePop();
     renderAlerts();
     renderSaveState();
     if (!typing() || force) render(); else refresh.pending = true;   // don't wipe what the user is typing
@@ -453,14 +454,26 @@ function foldCards() {
       head.setAttribute("aria-expanded", String(now));
       FOLD_STATE[key] = !now;
     };
+    const tryFlip = async () => {
+      const saveBtn = $("[data-save]:not(:disabled)", card);
+      if (!card.classList.contains("folded") && (card.classList.contains("dirty") || $(".dirty", card) || saveBtn)) {
+        const a = await askSave(!!saveBtn, "This section");
+        if (a === "cancel") return;
+        if (a === "save") saveBtn.click();
+        flip();
+        if (a === "discard") render();   // back to what's saved
+        return;
+      }
+      flip();
+    };
     head.addEventListener("click", (e) => {
       if (e.target.closest("button, a, input, select, textarea, label, [contenteditable], #proj-avatar")) return;
-      flip();
+      tryFlip();
     });
     head.addEventListener("keydown", (e) => {
       if (e.target !== head || (e.key !== "Enter" && e.key !== " ")) return;
       e.preventDefault();
-      flip();
+      tryFlip();
     });
   });
 }
@@ -519,12 +532,13 @@ function renderInbox() {
   const ctl = list ? cardControls("inbox", INBOX_SORTS, INBOX_FILTERS, list, (x) => [x.title, x.name, x.script, x.by, x.notes, (x.prompts || []).join(" ")].join(" ")) : null;
   $("#main").innerHTML = `
     <div class="card">
-      <div class="row between"><div class="row" style="gap:6px"><h2>📥 Script inbox</h2>${help("AI agents (Claude Code and others) write video scripts here. Open one, change what you like, pick a project, then make it a video. Nothing is created until you press a Create button. Files live in user-data/agent-scripts/.")}</div>
+      <div class="row between"><div class="row" style="gap:6px"><h2>📥 AI Scripts</h2>${help("AI agents (Claude Code and others) write video scripts here. Open one, change what you like, pick a project, then make it a video. Nothing is created until you press a Create button. Files live in user-data/agent-scripts/.")}</div>
         <span class="row" style="gap:8px"><span class="muted">${list ? `${list.length} to review` : "Loading…"}</span>
           <button type="button" class="icon-only" id="ib-ask" data-tip="Ask an AI agent for scripts" aria-label="Ask an AI agent for scripts">＋</button></span></div>
     </div>
     ${list === null ? `<div class="empty">Loading…</div>` : list.length ? ctl.html + (ctl.list.length ? inboxGroups(ctl.list, ctl.searching) : `<div class="empty">Nothing matches.</div>`)
-      : `<div class="empty">No scripts waiting. Press <b>＋</b> to ask an agent for some.</div>`}`;
+      : `<div class="empty">No AI scripts waiting. Press <b>＋</b> to ask an agent for some.</div>`}`;
+  pageTabs();
   ctl?.wire(renderInbox);
   $("#ib-ask").onclick = askAgentDialog;
   $$("[data-script-card]").forEach((card) => card.onclick = () => openInboxScript(card.dataset.scriptCard));
@@ -539,9 +553,10 @@ function askAgentDialog() {
       <label style="margin:0 0 0 12px">How many</label><input id="ib-count" type="number" min="1" max="20" value="${esc(prefs.inboxCount || 5)}" style="width:70px">
     </div>
     <textarea id="ib-handoff" rows="6" readonly style="margin-top:8px">${esc(handoffText())}</textarea>
-    <div class="muted" style="font-size:12px;margin-top:6px">Paste it to your agent. Its scripts show up in the inbox by themselves.</div>
+    <div class="muted" style="font-size:12px;margin-top:6px">Paste it to your agent. Its scripts show up in AI Scripts by themselves.</div>
     <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button><button value="save">Copy message</button></div>`,
   () => navigator.clipboard.writeText(handoffText()).then(() => toast("Copied: paste it to your agent"), () => { toast("Couldn't copy"); return false; }));
+  $("#modal-body").dataset.nodirty = "";
   $("#ib-project").onchange = (e) => { prefs.inboxProject = e.target.value; savePrefs(); $("#ib-handoff").value = handoffText(); };
   $("#ib-count").onchange = (e) => { prefs.inboxCount = Math.max(1, Math.min(20, Number(e.target.value) || 5)); savePrefs(); $("#ib-handoff").value = handoffText(); };
 }
@@ -651,7 +666,7 @@ function inboxCard(x) {
     <div class="row" style="margin-top:10px">
       <button class="ib-create" data-stage="making">Create &amp; start making clips</button>
       <button class="ghost ib-create" data-stage="script">Save as script for later</button>
-      <button class="ghost ib-save">Save changes</button>
+      <button type="button" class="ghost ib-save" data-save>Save changes</button>
       <span class="grow"></span>
       <button class="danger small ib-discard">Set aside</button>
     </div>
@@ -884,6 +899,20 @@ document.addEventListener("mouseout", (e) => { if (tipFor && !tipFor.contains(e.
 document.addEventListener("pointerdown", hideTip, true);
 addEventListener("scroll", hideTip, true);
 
+// Pages that share one entry in the left menu, with a menu along the top to switch between them.
+const CATALOG_TABS = [["sites", "Video Generation", "video-sites", () => sitesOfKind("generation").length], ["clip-sites", "Video Clippings", "video-clipping", () => sitesOfKind("clipping").length],
+  ["cap-sites", "Captions", "captions", () => sitesOfKind("caption").length], ["audio", "Audio", "audio", () => (S.audio || []).length + sitesOfKind("audio").length],
+  ["images", "Images", "images", () => (S.images || []).length + sitesOfKind("image").length]];
+const CONCEPT_TABS = [["inbox", "AI Scripts", "script-inbox", () => (inbox.list || []).length || S.config?.agent_scripts || 0], ["ideas", "Idea Board", "idea-board", () => (S.ideas || []).length]];
+// The menu at the top of a Catalog or Concepts page (put first in #main; the page remembers which one you were on).
+function pageTabs() {
+  const set = CATALOG_TABS.some(([k]) => k === view.page) ? ["catalog", "Catalog", CATALOG_TABS] : CONCEPT_TABS.some(([k]) => k === view.page) ? ["concept", "Concepts", CONCEPT_TABS] : null;
+  if (!set || $("#main > .page-tabs")) return;
+  const [key, title, tabs] = set;
+  prefs[key + "Page"] = view.page; savePrefs();
+  $("#main").insertAdjacentHTML("afterbegin", `<nav class="page-tabs" aria-label="${esc(title)}"><span class="pt-title">${appIcon(key === "catalog" ? "catalog" : "concepts", 22)} ${esc(title)}</span>
+    ${tabs.map(([k, l, ic, n]) => `<a href="/${k}" class="pt-tab ${k === view.page ? "on" : ""}" ${k === view.page ? 'aria-current="page"' : ""}>${appIcon(ic, 18)} ${esc(l)} <span class="pt-n">${n()}</span></a>`).join("")}</nav>`);
+}
 function renderSidebar() {
   if (DRAG) { renderSidebar.pending = true; return; }   // never redraw under a drag
   const posted = S.reels.filter((r) => PLATFORMS().some((p) => recsOf(r, p).some(([, x]) => x.state === "posted"))).length;
@@ -893,23 +922,16 @@ function renderSidebar() {
     ${navItem("home", "Home", "start here", pg === "home", appIcon("logo"))}
     ${navItem("all", "All generations", `${S.reels.length} videos · ${posted} posted`, pg === "all", appIcon("all-generations"))}
     ${sideGroup("resources", "Resources", S.config?.agent_scripts ? `${S.config.agent_scripts} to review` : "",
-      navItem("ideas", "Idea Board", `${(S.ideas || []).length} ideas${(S.ideas || []).some((i) => i.pinned) ? ` · ${(S.ideas || []).filter((i) => i.pinned).length} pinned` : ""}`, pg === "ideas", appIcon("idea-board"))
+      navItem(CONCEPT_TABS.some(([k]) => k === prefs.conceptPage) ? prefs.conceptPage : "inbox", "Concepts", `${S.config?.agent_scripts ? `${S.config.agent_scripts} AI scripts to review` : "AI scripts"} · ${(S.ideas || []).length} ideas`, CONCEPT_TABS.some(([k]) => k === pg), appIcon("concepts"))
+        + navItem(CATALOG_TABS.some(([k]) => k === prefs.catalogPage) ? prefs.catalogPage : "sites", "Catalog", `${S.sites.length} sites · ${(S.audio || []).length} sounds · ${(S.images || []).length} pictures`, CATALOG_TABS.some(([k]) => k === pg), appIcon("catalog"))
         + navItem("library", "Captions & hashtags", `${(S.library || []).length} saved`, pg === "library", appIcon("caption-library"))
-        + navItem("inbox", "Script inbox", S.config?.agent_scripts ? `${S.config.agent_scripts} to review` : "scripts from AI agents", pg === "inbox", appIcon("script-inbox"))
         + navItem("watermarks", "Watermarks", `${marksList().length} saved${(S.watermark_folders || []).length ? ` · ${S.watermark_folders.length} folders` : ""}`, pg === "watermarks", appIcon("watermarks")),
-      ["ideas", "library", "inbox", "watermarks"].includes(pg))}
+      ["ideas", "library", "inbox", "watermarks", ...CATALOG_TABS.map(([k]) => k)].includes(pg))}
     ${sideGroup("projects", "Projects", S.projects.length, projectTree(pg)
         + `<div class="side-actions"><button type="button" class="ghost icon-btn" id="new-project" data-tip="New project" aria-label="New project">${ICON.plus}</button>`
         + `<button type="button" class="ghost icon-btn" id="new-folder" data-tip="New folder" aria-label="New folder">${ICON.folderPlus}</button>`
         + `<span class="side-hint">drag to reorder</span></div>`,
       !!projectOf(pg))}
-    ${sideGroup("catalog", "Catalog", S.sites.length,
-      navItem("sites", "Video Generation", `${sitesOfKind("generation").length} AI video sites`, pg === "sites", appIcon("video-sites"))
-        + navItem("clip-sites", "Video Clippings", `${sitesOfKind("clipping").length} sites that cut long videos`, pg === "clip-sites", appIcon("video-clipping"))
-        + navItem("cap-sites", "Captions", `${sitesOfKind("caption").length} sites that caption a video`, pg === "cap-sites", appIcon("captions"))
-        + navItem("audio", "Audio", `${(S.audio || []).length} files · ${sitesOfKind("audio").length} sites`, pg === "audio", appIcon("audio"))
-        + navItem("images", "Images", `${(S.images || []).length} pictures · ${sitesOfKind("image").length} sites`, pg === "images", appIcon("images")),
-      ["sites", "clip-sites", "cap-sites", "audio", "images"].includes(pg))}
     ${sideGroup("dashboards", "Dashboards", toPost ? `${toPost} to post` : "",
       PLATFORMS().map((p) => navItem("dash-" + p, PLAT[p].name, dashMeta(p), pg === "dash-" + p, platformIcon(p, 26))).join(""), pg.startsWith("dash-"))}
 `;
@@ -1001,6 +1023,15 @@ const FILTERS = {
   built: ["Built", (r) => r.phase === "ready"], posted: ["Posted somewhere", postedAnywhere], notposted: ["Not posted yet", (r) => !postedAnywhere(r)],
 };
 
+// ⋮: a small menu of actions on a card. Picking one sends a "kebab" event (detail = the action) to the card around it.
+const kebab = (items) => `<span class="kebab"><button type="button" class="mini-btn kb-btn" aria-haspopup="menu" aria-label="More" data-tip="More">⋮</button>
+  <span class="kb-menu" role="menu" hidden>${items.map(([k, l, cls]) => `<button type="button" role="menuitem" class="${cls || ""}" data-kb="${k}">${l}</button>`).join("")}</span></span>`;
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest(".kb-btn"), pick = e.target.closest("[data-kb]");
+  $$(".kb-menu").forEach((m) => { if (!btn || m !== btn.nextElementSibling) m.hidden = true; });
+  if (btn) { e.stopPropagation(); const m = btn.nextElementSibling; m.hidden = !m.hidden; hideTip(); }
+  if (pick) { e.stopPropagation(); pick.closest(".kb-menu").hidden = true; pick.closest(".kebab").parentElement.dispatchEvent(new CustomEvent("kebab", { detail: pick.dataset.kb, bubbles: true })); }
+});
 // Search boxes: the words stay while you're on the page; typing redraws the list and keeps the cursor in the box.
 const SEARCH = {};
 const searchBox = (key, placeholder = "Search…") => `<input type="search" class="f-q" data-q="${esc(key)}" value="${esc(SEARCH[key] || "")}" placeholder="${esc(placeholder)}" aria-label="Search">`;
@@ -1720,22 +1751,18 @@ async function uploadIdeaPictures(id, files) {
 
 function renderIdeas() {
   const ideas = S.ideas || [];
-  const filter = IDEA_FILTERS[prefs.ideaFilter] ? prefs.ideaFilter : "all";
-  const sort = IDEA_SORTS[prefs.ideaSort] ? prefs.ideaSort : "changed";
-  const proj = prefs.ideaProject || "";
-  const q = (prefs.ideaQuery || "").toLowerCase();
-  if (q && ideaHits?.q !== q && !loading.has("find" + q)) {   // search the full notes on the server, then show again
+  const q = (SEARCH.ideas || "").trim().toLowerCase();
+  if (q && ideaHits?.q !== q && !loading.has("find" + q)) {   // the full notes are searched on the server, then shown again
     loading.add("find" + q);
     fetch("/api/ideas?q=" + encodeURIComponent(q)).then((r) => r.json()).then((d) => { ideaHits = { q, ids: d.ids || [] }; })
-      .catch(() => {}).finally(() => { loading.delete("find" + q); if ((prefs.ideaQuery || "").toLowerCase() === q && view.page === "ideas" && !typing()) renderIdeas(); });
+      .catch(() => {}).finally(() => { loading.delete("find" + q); if ((SEARCH.ideas || "").trim().toLowerCase() === q && view.page === "ideas" && !typing()) renderIdeas(); });
   }
-  const shown = ideas.filter(IDEA_FILTERS[filter][1]).filter((i) => !proj || i.project_id === proj)
-    .filter((i) => !q || (ideaHits?.q === q ? ideaHits.ids.includes(i.id)
-      : `${i.title} ${i.text} ${(i.images || []).map((x) => x.caption).join(" ")}`.toLowerCase().includes(q)))
-    .sort(IDEA_SORTS[sort][1]).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+  const textOf = (i) => `${i.title} ${i.text} ${(i.images || []).map((x) => x.caption).join(" ")}` + (ideaHits?.q === q && ideaHits.ids.includes(i.id) ? " " + q : "");
+  const ctl = cardControls("ideas", IDEA_SORTS, IDEA_FILTERS, ideas, textOf);
+  const shown = ctl.list.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));   // pinned first, then the sort
   $("#main").innerHTML = `
     <div class="card">
-      <div class="row between"><div class="row" style="gap:6px"><h2>💡 Idea Board</h2>${help("Keep anything for later: a title, notes, links and pictures. Pin the important ones, and turn one into a video when you're ready.")}</div>
+      <div class="row between"><div class="row" style="gap:6px"><h2>💡 Idea Board</h2>${help("Keep anything for later: a title, notes, links and pictures. Pin the important ones (they stay first), and turn one into a video when you're ready. Ideas are grouped by the project they're for; click one to open it.")}</div>
         <span class="row" style="gap:8px"><span class="muted">${ideas.length} idea${ideas.length === 1 ? "" : "s"}</span>
           <button type="button" class="icon-only" id="ni-open" data-tip="New idea" aria-label="New idea">＋</button></span></div>
     </div>
@@ -1749,21 +1776,13 @@ function renderIdeas() {
           <label class="small" style="margin:0;cursor:pointer;color:var(--accent)">＋ Add pictures…<input type="file" id="ni-file" accept="image/*,.heic,.heif" multiple hidden></label>
           ${projectSelect("ni-project", ideaDraft.project, "For any project")}
           <span class="grow"></span>
-          <button type="button" id="ni-save">Save idea</button>
+          <button type="button" id="ni-save" data-save>Save idea</button>
         </div>
       </div>
     </template>
-    <div class="row" style="margin-bottom:10px">
-      <input id="idea-search" placeholder="Search ideas…" value="${esc(prefs.ideaQuery || "")}" style="max-width:260px">
-      ${Object.entries(IDEA_FILTERS).map(([k, [label, f]]) => `<button class="small ${k === filter ? "" : "ghost"}" data-ifilter="${k}">${label} <span style="opacity:.7">${ideas.filter(f).length}</span></button>`).join("")}
-    </div>
-    <div class="row" style="margin-bottom:12px">
-      <label style="margin:0">Project</label>${projectSelect("idea-proj", proj, "All projects")}
-      <label style="margin:0 0 0 12px">Sort</label>
-      <select id="idea-sort" style="width:auto">${Object.entries(IDEA_SORTS).map(([k, [l]]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${l}</option>`).join("")}</select>
-      <span class="muted" style="font-size:12px">Pinned ideas stay on top.</span>
-    </div>
-    ${shown.length ? `<div class="idea-grid">${shown.map(ideaCard).join("")}</div>` : `<div class="empty">${ideas.length ? "No ideas match." : "No ideas yet. Press <b>＋</b> to write the first one."}</div>`}`;
+    ${ideas.length ? ctl.html + (shown.length ? ideaGroups(shown, ctl.searching) : `<div class="empty">No ideas match.</div>`) : `<div class="empty">No ideas yet. Press <b>＋</b> to write the first one.</div>`}`;
+  ctl.wire(renderIdeas);
+  pageTabs();
   $("#ni-open").onclick = newIdeaDialog;
   if (newIdeaDialog.open) newIdeaDialog();   // pictures were added: draw the pop-up again
   foldCards();
@@ -1808,44 +1827,40 @@ function newIdeaDialog() {
   };
 }
 function wireIdeaList(ideas) {
-  // ---- the list
-  $("#idea-search").oninput = (e) => { prefs.ideaQuery = e.target.value; savePrefs(); clearTimeout(renderIdeas.t); renderIdeas.t = setTimeout(() => { renderIdeas(); $("#idea-search").focus(); const v = $("#idea-search").value; $("#idea-search").setSelectionRange(v.length, v.length); }, 250); };
-  $$("[data-ifilter]").forEach((b) => b.onclick = () => { prefs.ideaFilter = b.dataset.ifilter; savePrefs(); renderIdeas(); });
-  $("#idea-proj").onchange = (e) => { prefs.ideaProject = e.target.value; savePrefs(); renderIdeas(); };
-  $("#idea-sort").onchange = (e) => { prefs.ideaSort = e.target.value; savePrefs(); renderIdeas(); };
   $$("[data-idea]").forEach((card) => {
     const idea = ideas.find((i) => i.id === card.dataset.idea);
+    const open = async () => editIdea(ideaFull(idea.id, false) || await fetchFull("ideas", idea.id, IDEAS_FULL) || idea);
+    card.onclick = (e) => { if (!e.target.closest("button, a, .kebab, [data-view]")) open(); };
+    card.onkeydown = (e) => { if (e.target === card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(); } };
     $(".i-pin", card).onclick = () => editStep(`${idea.pinned ? "Unpinned" : "Pinned"} the idea “${short(idea.title || idea.text)}”`, `ideas/${idea.id}`,
       { pinned: !idea.pinned }, { pinned: !!idea.pinned }).catch(() => {});
-    $(".i-edit", card).onclick = async () => editIdea(ideaFull(idea.id, false) || await fetchFull("ideas", idea.id, IDEAS_FULL) || idea);
-    $(".i-more", card)?.addEventListener("click", (e) => { e.preventDefault(); ideaFull(idea.id); });
-    $(".i-video", card).onclick = () => ideaToVideo(idea);
-    $(".i-del", card).onclick = () => confirm(`Delete this idea${idea.images?.length ? ` and its ${idea.images.length} picture(s)` : ""}?`) && call("DELETE", `ideas/${idea.id}`);
+    card.addEventListener("kebab", (e) => {
+      if (e.detail === "edit") open();
+      if (e.detail === "video") ideaToVideo(idea);
+      if (e.detail === "del" && confirm(`Delete this idea${idea.images?.length ? ` and its ${idea.images.length} picture(s)` : ""}?`)) call("DELETE", `ideas/${idea.id}`);
+    });
     $$("[data-view]", card).forEach((img) => img.onclick = () => viewPictures(idea, Number(img.dataset.view)));
   });
 }
 
+// Ideas grouped by the project they're for (in the left menu's order), each group a folder; ideas for any project last.
+function ideaGroups(list, open = false) {
+  const pidOf = (i) => projectOf(i.project_id) ? i.project_id : "";
+  const groups = [...S.projects.map((p) => [p, list.filter((i) => pidOf(i) === p.id)]), [null, list.filter((i) => !pidOf(i))]].filter(([, xs]) => xs.length);
+  return groups.map(([p, xs]) => `<details class="ib-group" id="idg-${esc(p ? p.id : "none")}" ${open ? "open" : ""}><summary>${p ? avatar(p, 20) : "💡"} ${esc(p ? p.name : "For any project")}<span class="ep-hint">${xs.length} idea${xs.length === 1 ? "" : "s"}${xs.some((i) => i.pinned) ? ` · ${xs.filter((i) => i.pinned).length} pinned` : ""}</span></summary>
+    <div class="card-grid script-grid">${xs.map(ideaCard).join("")}</div></details>`).join("");
+}
+// An idea as a small card, like a script in AI Scripts: click it to open it; ☆ pins it; ⋮ for the rest.
 function ideaCard(i) {
-  const p = projectOf(i.project_id);
   const pics = i.images || [];
   const vids = (i.videos || []).map((id) => S.reels.find((r) => r.id === id)).filter(Boolean);
-  return `<div class="card idea-card" data-idea="${esc(i.id)}" style="${i.color ? `border-top:4px solid ${esc(i.color)}` : ""}">
-    <div class="row between" style="align-items:flex-start">
-      <h3 style="flex:1">${esc(i.title) || `<span class="muted">Untitled</span>`}</h3>
-      <button class="ghost small i-pin ${i.pinned ? "pinned" : ""}" title="${i.pinned ? "Unpin" : "Pin to the top"}">${i.pinned ? "★" : "☆"}</button>
-    </div>
-    ${pics.length ? `<div class="idea-pics n${Math.min(pics.length, 4)}">${pics.slice(0, 4).map((x, n) => `<img src="${imgUrl(x.file)}" alt="${esc(x.caption)}" title="${esc(x.caption)}" data-view="${n}" loading="lazy">`).join("")}
-      ${pics.length > 4 ? `<span class="more" data-view="4">+${pics.length - 4}</span>` : ""}</div>` : ""}
-    ${ideaNote(i)}
-    <div class="muted" style="font-size:11px;margin-top:8px">${p ? `${avatar(p, 14)} ${esc(p.name)} · ` : ""}${esc(fmtDate(i.updated || i.created))}
-      ${vids.length ? ` · videos: ${vids.map((r) => `<a href="/${esc(r.project_id)}/${esc(r.id)}">${esc(r.title)}</a>`).join(", ")}` : ""}</div>
-    <div class="row" style="margin-top:8px">
-      <button class="ghost small i-edit">Edit</button>
-      <button class="ghost small i-video">Make a video</button>
-      <span class="grow"></span>
-      <button class="danger small i-del">Delete</button>
-    </div>
-  </div>`;
+  return `<div class="scard icard" data-idea="${esc(i.id)}" tabindex="0" role="button" style="${i.color ? `border-top:4px solid ${esc(i.color)}` : ""}">
+    <span class="icard-head"><span class="scard-title" style="padding:0">${esc(i.title) || `<span class="muted">Untitled</span>`}</span>
+      <span class="row" style="gap:2px;flex:none"><button type="button" class="mini-btn i-pin ${i.pinned ? "pinned" : ""}" data-tip="${i.pinned ? "Unpin" : "Pin it: pinned ideas stay first"}" aria-label="${i.pinned ? "Unpin" : "Pin"}">${i.pinned ? "★" : "☆"}</button>
+        ${kebab([["edit", "✎ Open"], ["video", "🎬 Make a video"], ["del", "🗑 Delete", "danger"]])}</span></span>
+    ${pics.length ? `<span class="icard-pics">${pics.slice(0, 3).map((x, n) => `<img src="${imgUrl(x.file)}" alt="${esc(x.caption)}" data-view="${n}" loading="lazy">`).join("")}${pics.length > 3 ? `<span class="more" data-view="3">+${pics.length - 3}</span>` : ""}</span>` : ""}
+    <span class="scard-text">${esc(short(i.text || "", 180))}</span>
+    <span class="scard-sub">${vids.length ? `🎬 ${vids.length} video${vids.length === 1 ? "" : "s"} · ` : ""}${pics.length ? `🖼 ${pics.length} · ` : ""}${esc(fmtDate(i.updated || i.created))}</span></div>`;
 }
 
 function editIdea(idea) {
@@ -1950,10 +1965,20 @@ function siteCard(x) {
     ${l ? `<span class="st-meter" aria-label="${esc(limitText(x))}"><i style="width:${pct}%"></i></span><span class="st-used">${esc(limitText(x))}</span>` : `<span class="st-used muted">no limit</span>`}
   </button>`;
 }
+// An open site pop-up keeps its count of uses current (a download arrived, or an hour or day went by).
+function liveSitePop() {
+  const root = $("#modal[open] .site-pop");
+  const x = root && siteOf(root.dataset.site);
+  if (!x) return;
+  $(".sp-used", root).textContent = limitText(x);
+  $(".sp-used", root).className = `sp-used ${atLimit(x) ? "err" : "muted"}`;
+  const box = $(".sp-set", root);
+  if (box && document.activeElement !== box) box.value = Number(x.used) || 0;
+}
 function siteModal(x) {
   const used = S.projects.filter((s) => s.site === x.id), l = x.limit || { count: 0, per: "day" }, ld = x.limit_default || { count: 0, per: "day" };
   const marks = ["generation", "clipping"].includes(siteKind(x));
-  modal(`<div class="site-pop">
+  modal(`<div class="site-pop" data-site="${esc(x.id)}">
     <div class="row" style="gap:14px;align-items:center">
       <label class="sp-icon" data-tip="Change its icon (a picture of yours)">${siteIcon(x, 64)}<input type="file" class="sp-icon-file" accept="image/*,.heic" hidden></label>
       <div class="grow"><h2 style="margin:0">${esc(x.name)}</h2>
@@ -1965,10 +1990,13 @@ function siteModal(x) {
     <div class="sp-sec"><div class="row" style="gap:6px"><b>Limit</b>${help(`How many you can make on ${x.name} before stopping, so you know when to switch sites. Counted from what arrives from it (videos, captioned versions, pictures); − / + correct the count for things made outside the studio. The default is an estimate from its free plan${ld.note ? ` (${ld.note})` : ""}; change it if you pay for more. 0 = no limit.`)}</div>
       <div class="row" style="gap:8px;margin-top:6px"><input type="number" class="sp-count" min="0" max="10000" step="1" value="${Number(l.count) || 0}" style="width:80px"> per
         <select class="sp-per" style="width:auto">${Object.entries(PERIODS).map(([k, v]) => `<option value="${k}" ${k === (l.per || "day") ? "selected" : ""}>${v.replace(/^an? /, "")}</option>`).join("")}</select>
-        <button type="button" class="small sp-save" disabled>Save</button>
+        <button type="button" class="small sp-save" data-save disabled>Save</button>
         ${x.limit_own ? `<button type="button" class="ghost small sp-default" data-tip="Back to the default: ${esc(Number(ld.count) ? `${ld.count} ${PERIODS[ld.per]}` : "no limit")}">Use the default</button>` : ""}</div>
       <div class="row" style="gap:8px;margin-top:6px"><span class="sp-used ${atLimit(x) ? "err" : "muted"}" style="font-size:13px">${esc(limitText(x))}</span>
-        <button type="button" class="ghost small icon-only sp-minus" data-tip="One fewer" aria-label="One fewer">−</button><button type="button" class="ghost small icon-only sp-plus" data-tip="I made one elsewhere" aria-label="One more">+</button></div></div>
+        <button type="button" class="ghost small icon-only sp-minus" data-tip="One fewer" aria-label="One fewer">−</button><button type="button" class="ghost small icon-only sp-plus" data-tip="I made one elsewhere" aria-label="One more">+</button></div>
+      <div class="row" style="gap:8px;margin-top:6px" data-nodirty><label class="b-range">Already used ${({ hour: "in the last hour", day: "today", week: "in the last 7 days", month: "this month" })[l.count ? l.per || "day" : "day"]}
+        <input type="number" class="sp-set" min="0" max="10000" step="1" value="${Number(x.used) || 0}" style="width:70px"></label>
+        <button type="button" class="ghost small sp-setgo" data-tip="Count this many as used, for uses the studio didn't see (made on another device, or before you started)">Set</button></div></div>
     <div class="sp-sec muted" style="font-size:12px">Downloads recognised from: ${x.match_domains.map(esc).join(", ")}${used.length ? `<br>Used by: ${used.map((s) => `<a href="/${esc(s.id)}">${esc(s.name)}</a>`).join(", ")}` : ""}</div>
     ${marks ? `<div class="sp-sec">${marksEditor(x)}</div>` : ""}
     <div class="row" style="margin-top:16px;gap:8px;justify-content:flex-end">
@@ -1986,9 +2014,15 @@ function siteModal(x) {
   $(".sp-default", root)?.addEventListener("click", () => act(`Set the limit of “${x.name}” back to the default`, () => call("POST", `sites/${encodeURIComponent(x.id)}/limit`, { reset: true }),
     () => call("POST", `sites/${encodeURIComponent(x.id)}/limit`, was), page).then(() => $("#modal").close()).catch(() => {}));
   const usage = (add) => quietCall("POST", `sites/${encodeURIComponent(x.id)}/usage`, { add }).then((d) => {
-    x.used = d.used; $(".sp-used", root).textContent = limitText(x); $(".sp-used", root).className = `sp-used ${atLimit(x) ? "err" : "muted"}`; refresh(true);
+    x.used = d.used; $(".sp-set", root).value = d.used; $(".sp-used", root).textContent = limitText(x); $(".sp-used", root).className = `sp-used ${atLimit(x) ? "err" : "muted"}`; refresh(true);
   }).catch(() => {});
   $(".sp-minus", root).onclick = () => usage(-1);
+  $(".sp-setgo", root).onclick = () => {
+    const n = Math.max(0, Math.round(Number($(".sp-set", root).value) || 0)), was = Number(x.used) || 0;
+    act(`Set how much of “${x.name}” is used to ${n}`, () => quietCall("POST", `sites/${encodeURIComponent(x.id)}/usage`, { set: n }).then((d) => {
+      x.used = d.used; $(".sp-used", root).textContent = limitText(x); $(".sp-used", root).className = `sp-used ${atLimit(x) ? "err" : "muted"}`; refresh(true);
+    }), () => call("POST", `sites/${encodeURIComponent(x.id)}/usage`, { set: was })).then(() => toast(`${x.name}: ${limitText(x)}`)).catch(() => {});
+  };
   $(".sp-plus", root).onclick = () => usage(1);
   $(".sp-icon-file", root).onchange = async (e) => {
     const f = e.target.files[0]; if (!f) return;
@@ -2021,7 +2055,7 @@ function marksEditor(x) {
         ${timesEditor(x.times, "m-times")}
         <div class="row" style="margin-top:6px;gap:6px">
           <button type="button" class="ghost small m-add">+ Add an area</button>
-          <button type="button" class="small m-save" disabled>Save</button>
+          <button type="button" class="small m-save" data-save disabled>Save</button>
           ${x.watermarks_own || Object.keys(by).length ? `<button type="button" class="ghost small m-reset" data-tip="Forget your areas (every shape) and use the default">Use the default</button>` : ""}
         </div>
       </div>
@@ -2111,13 +2145,14 @@ function renderSites(kind = "generation") {
   const list = sitesOfKind(kind), mine = list.filter((x) => x.custom), builtIn = list.filter((x) => !x.custom);
   $("#main").innerHTML = `
     <div class="card">
-      <div class="row between"><h2>${KIND_INFO[kind][0]}</h2><button id="add-site">+ Add your own site</button></div>
+      <div class="row between"><h2>${KIND_INFO[kind][0]}</h2><button type="button" class="icon-only" id="add-site" data-tip="Add your own site" aria-label="Add your own site">＋</button></div>
       <div class="muted">${KIND_INFO[kind][1]}${["generation", "clipping", "caption"].includes(kind) ? " Each download is matched to its site by where your Mac says it came from." : ""}</div>
     </div>
     ${kind === "audio" ? audioLibrary() : kind === "image" ? imageLibrary() : ""}
     ${mine.length ? `<div class="side-title">Your sites</div><div class="site-grid">${mine.map(siteCard).join("")}</div>` : ""}
     <div class="side-title">Built in <span style="text-transform:none;letter-spacing:0">(from settings.txt)</span></div>
     <div class="site-grid">${builtIn.map(siteCard).join("")}</div>`;
+  pageTabs();
   $("#add-site").onclick = () => editSite(null, kind);
   $$("[data-site-tile]").forEach((b) => b.onclick = () => siteModal(siteOf(b.dataset.siteTile)));
   if (kind === "audio") wireAudioLibrary();
@@ -2989,7 +3024,7 @@ function renderProject(p) {
       <div class="row between"><h3>Crop, formats &amp; watermarks</h3><span class="muted crop-sum" style="font-size:12px">${esc(cropsSummary(p.crop, p.crops))}</span></div>
       ${cropVersions(p.crop, p.crops || [], fmt, p.id)}
       ${brandPanel(p.brand)}
-      <div class="row" style="margin-top:12px"><button type="button" id="crop-save" disabled>Save crop</button>
+      <div class="row" style="margin-top:12px"><button type="button" id="crop-save" data-save disabled>Save crop</button>
         <span class="muted" style="font-size:12px">Clips are kept as downloaded and cropped when a video is built, so a saved change applies at the next <b>Build</b>.</span></div>
     </div>
     ${defaultsCard(p)}
@@ -3207,7 +3242,7 @@ function defaultsCard(p) {
         `<label class="check" style="margin:0"><input type="radio" name="pd-tmode" value="${k}" ${tmode === k ? "checked" : ""}> ${l}</label>`).join("")}</div>
       <div class="img-pick pd-tpool" ${tmode === "pool" ? "" : "hidden"}>${imgs.length ? imgs.map((x) => `<button type="button" class="img-pick-b pd-img ${(p.thumb_pool || []).includes(x.id) ? "on" : ""}" data-img="${esc(x.id)}" data-tip="${esc(x.name)}"><img data-src="/${esc(x.url)}" alt=""></button>`).join("")
         : `<span class="muted" style="font-size:12px">No pictures yet: add or make some in <a href="/images">Catalog → Images</a>.</span>`}</div></details>
-    <div class="row" style="margin-top:10px"><button type="button" id="pd-save" disabled>Save defaults</button><span class="muted" style="font-size:12px">New videos use them; videos already made keep what they have unless they follow the project (sound does).</span></div>
+    <div class="row" style="margin-top:10px"><button type="button" id="pd-save" data-save disabled>Save defaults</button><span class="muted" style="font-size:12px">New videos use them; videos already made keep what they have unless they follow the project (sound does).</span></div>
   </div>`;
 }
 function wireDefaults(p) {
@@ -3325,8 +3360,8 @@ function captionSection(r) {
           <label class="check" style="margin:0"><input type="checkbox" id="cap-use" ${c.use ? "checked" : ""} ${c.stale ? "disabled" : ""}> Post the captioned version (instead of the plain one)</label>
           <span><button type="button" class="ghost small" id="cap-del">Remove it</button></span></div></div>` : ""}
       ${sites.length ? `<div class="row" style="gap:8px"><select id="cap-site">${sites.map((x) => `<option value="${esc(x.id)}" ${x.id === (c.site || projectOf(r.project_id)?.caption_site) ? "selected" : ""}>${esc(x.name)} · ${esc(x.plan || "")}</option>`).join("")}</select>
-        <button type="button" class="small" id="cap-go" data-tip="Saves a copy of the finished video (shown in Finder), opens the site, and waits for the captioned video in your downloads">Export &amp; open the site</button></div>
-        ${help("Export & open saves a copy of the finished video (shown in Finder) and opens the site. Upload the copy there, add captions, and download the result: it's picked up by itself. The captioned version is then the one posted.")}${c.status === "waiting" ? `<span class="badge waiting">waiting for it</span>` : ""}`
+        <button type="button" class="small" id="cap-go" data-tip="Saves a copy of the finished video (shown in Finder), opens the site, and waits for the captioned video in your downloads">Export &amp; open the site</button>
+        ${help("Export & open saves a copy of the finished video (shown in Finder) and opens the site. Upload the copy there, add captions, and download the result: it's picked up by itself. The captioned version is then the one posted.")}</div>${c.status === "waiting" ? `<span class="badge waiting">waiting for it</span>` : ""}`
         : `<div class="muted" style="font-size:12px">Add caption sites in <a href="/cap-sites">Catalog → Captions</a>.</div>`}
       <label class="small" style="margin:0;cursor:pointer;color:var(--accent)">or add the captioned file yourself…<input type="file" id="cap-file" accept="video/*" hidden></label>
     </div></details>`;
@@ -3368,9 +3403,8 @@ function thumbSection(r, p) {
           ${t ? `<button type="button" class="ghost small" id="th-keep" data-tip="Save this thumbnail in Catalog → Images, to use again later">Keep in Images</button>` : ""}</div>
         <div class="row" style="gap:8px"><label class="small" style="margin:0;cursor:pointer;color:var(--accent)">Upload a picture…<input type="file" id="th-file" accept="image/png,image/jpeg,image/webp,image/heic" hidden></label>
           ${tpl ? `<button type="button" class="ghost small" id="th-tpl" data-tip="The project's template with this video's title written over it">Use the project's template</button>` : `<span class="muted" style="font-size:12px">A project-wide template: Edit project → YouTube.</span>`}
-          ${t ? `<button type="button" class="ghost small" id="th-del">Remove</button>` : ""}</div>
+          ${t ? `<button type="button" class="ghost small" id="th-del">Remove</button>` : ""}${help("Sent with the YouTube upload. Load the video above to see the frame while you slide. YouTube takes custom thumbnails only from verified channels, and Shorts mostly ignore them; if it refuses, the video is still posted and the dashboard says so.")}</div>
         ${!t && projectOf(r.project_id)?.thumb_mode === "pool" && r.thumb_pick ? `<div class="muted" style="font-size:12px">From the project: <b>${esc((S.images || []).find((x) => x.id === r.thumb_pick)?.name || "a picture")}</b> (given in turn) is used at upload, unless you choose another here.</div>` : ""}
-        <div>${help("Sent with the YouTube upload. Load the video above to see the frame while you slide. YouTube takes custom thumbnails only from verified channels, and Shorts mostly ignore them; if it refuses, the video is still posted and the dashboard says so.")}</div>
       </div></div></details>`;
 }
 function wireThumb(r) {
@@ -3447,10 +3481,10 @@ function renderLibrary() {
   const group = (kind) => ctl.list.filter((x) => x.kind === kind);
   const demos = libList().filter((x) => x.demo);
   const item = (x) => `<div class="lib-card" data-lib-id="${esc(x.id)}">
-    <div class="row between"><b class="lib-name">${esc(x.name)}</b>${x.demo ? `<span class="badge" data-tip="An example to show how it works: edit it or remove it">example</span>` : ""}</div>
+    <div class="row between"><b class="lib-name">${esc(x.name)}</b><span class="row" style="gap:4px">${x.demo ? `<span class="badge" data-tip="An example to show how it works: edit it or remove it">example</span>` : ""}
+      ${kebab([["copy", "📋 Copy"], ["edit", "✎ Edit"], ["del", "🗑 Delete", "danger"]])}</span></div>
     <div class="lib-text">${esc(x.text)}</div>
-    <div class="row" style="gap:4px;margin-top:auto"><button type="button" class="ghost small l-copy">Copy</button><button type="button" class="ghost small l-edit">Edit</button>
-      <span class="grow"></span><button type="button" class="mini-btn l-del" aria-label="Delete" data-tip="Delete it">${ICON.cross}</button></div></div>`;
+    </div>`;
   $("#main").innerHTML = `
     <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Captions &amp; hashtags</h2>${help("Texts you use again and again: hashtag sets, sign-offs, whole captions. Every caption, description and tags box in the studio has ＃ Insert ▾ to add one where the cursor is. Kept in user-data/library/.")}</div>
       <span class="row" style="gap:6px">${demos.length ? `<button type="button" class="ghost small" id="l-undemo" data-tip="Remove the ${demos.length} examples the studio started with">Remove examples</button>` : ""}
@@ -3465,10 +3499,12 @@ function renderLibrary() {
     async () => { for (const x of demos) await call("POST", "library", { kind: x.kind, name: x.name, text: x.text, demo: true }); }, "/library").catch(() => {}));
   $$(".lib-card").forEach((card) => {
     const x = libList().find((y) => y.id === card.dataset.libId);
-    $(".l-copy", card).onclick = () => navigator.clipboard.writeText(x.text).then(() => toast("Copied")).catch(() => toast("Couldn't copy"));
-    $(".l-del", card).onclick = () => act(`Deleted “${x.name}” from the library`, () => call("DELETE", `library/${x.id}`),
-      () => call("POST", "library", { kind: x.kind, name: x.name, text: x.text, ...(x.demo ? { demo: true } : {}) }), "/library").catch(() => {});
-    $(".l-edit", card).onclick = () => libDialog(x);
+    card.addEventListener("kebab", (e) => {
+      if (e.detail === "copy") navigator.clipboard.writeText(x.text).then(() => toast("Copied")).catch(() => toast("Couldn't copy"));
+      if (e.detail === "edit") libDialog(x);
+      if (e.detail === "del") act(`Deleted “${x.name}” from the library`, () => call("DELETE", `library/${x.id}`),
+        () => call("POST", "library", { kind: x.kind, name: x.name, text: x.text, ...(x.demo ? { demo: true } : {}) }), "/library").catch(() => {});
+    });
   });
 }
 // ＋ (Captions & hashtags) adds one; Edit changes one. Same pop-up.
@@ -4057,12 +4093,12 @@ const DOC_PAGES = {
   ideas: { title: "Idea Board", file: "human", section: "Idea Board", blurb: "How to keep ideas, notes and pictures for later, and turn one into a video. Part of <code>README.md</code>." },
   clipping: { title: "Clipping projects", file: "human", section: "Clipping projects",
     blurb: "How to make shorts from long videos with the clipping sites, and which videos you're allowed to clip. Part of <code>README.md</code>." },
-  inbox: { title: "Script inbox", file: "human", section: "Script inbox", blurb: "How AI agents hand you scripts, and how you review them and make videos. Part of <code>README.md</code>." },
+  inbox: { title: "AI Scripts", file: "human", section: "AI Scripts", blurb: "How AI agents hand you scripts, and how you review them and make videos. Part of <code>README.md</code>." },
 };
 // The guides, in the order of the row at the top of the page: [page, DOC_PAGES key, label, logo]
 const GUIDES = [["help", "human", "How to use", appIcon("how-to-use", 20)], ["help-instagram", "instagram", "Connect Instagram", platformIcon("instagram", 20)],
   ["help-clipping", "clipping", "Clipping projects", appIcon("video-clipping", 20)], ["help-ideas", "ideas", "Idea Board", appIcon("idea-board", 20)],
-  ["help-inbox", "inbox", "Script inbox", appIcon("script-inbox", 20)], ["help-agents", "agents", "For AI agents", appIcon("ai-agents", 20)]];
+  ["help-inbox", "inbox", "AI Scripts", appIcon("script-inbox", 20)], ["help-agents", "agents", "For AI agents", appIcon("ai-agents", 20)]];
 // One "## <name>…" part of a guide, up to the next "## ".
 function docSection(text, name) {
   const lines = text.split("\n"), start = lines.findIndex((l) => l.startsWith("## " + name));
@@ -4103,6 +4139,15 @@ function mdToHtml(md) {
     const h = line.match(/^(#{1,4})\s+(.*)$/);
     if (h) { closeLists(); const html = inlineMd(h[2]); out.push(`<h${h[1].length} id="${headingId(html)}">${html}</h${h[1].length}>`); i++; continue; }
     if (/^---+\s*$/.test(line)) { closeLists(); out.push("<hr>"); i++; continue; }
+    const img = line.match(/^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/);
+    if (img) {   // a picture, or a short screen recording (.mp4: plays only when you press play, like every video here)
+      closeLists();
+      const src = esc(img[2]), cap = img[1] ? `<figcaption>${inlineMd(img[1])}</figcaption>` : "";
+      out.push(/\.mp4$/i.test(img[2])
+        ? `<figure class="md-fig md-rec"><video src="${src}" poster="${src.replace(/\.mp4$/i, "-poster.jpg")}" controls muted playsinline preload="none"></video>${cap}</figure>`
+        : `<figure class="md-fig"><a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${esc(img[1])}" loading="lazy"></a>${cap}</figure>`);
+      i++; continue;
+    }
     if (/^\|/.test(line) && /^\|[\s:|-]+\|\s*$/.test(lines[i + 1] || "")) {
       closeLists();
       const cells = (l) => l.replace(/^\||\|\s*$/g, "").split(/(?<!\\)\|/).map((c) => inlineMd(c.trim().replace(/\\\|/g, "|")));
@@ -4135,7 +4180,8 @@ function mdToHtml(md) {
     closeLists();
     const buf = [line];
     while (i + 1 < lines.length && lines[i + 1].trim() && !/^(#{1,4}\s|```|\||>|---|\s*([-*]|\d+\.)\s)/.test(lines[i + 1])) buf.push(lines[++i]);
-    out.push(`<p>${inlineMd(buf.join(" "))}</p>`);
+    const para = inlineMd(buf.join(" ")), topic = para.match(/^<b>([^<]{1,70}?):<\/b>\s*([\s\S]*)$/);
+    out.push(topic ? `<div class="md-topic"><div class="md-topic-h">${topic[1]}</div><p>${topic[2].replace(/^[a-z]/, (c) => c.toUpperCase())}</p></div>` : `<p>${para}</p>`);
     i++;
   }
   closeLists();
@@ -4228,11 +4274,54 @@ async function renderDocs(kind) {
 }
 
 // ------------------------------------------------------------ modals
+// Every pop-up has × at the top right. Closing one with changes not saved (×, Esc, Cancel) asks first:
+// Save, Don't save, or Keep editing. "Changes" = anything typed or picked in it, or a part of it marked .dirty.
+const MODAL = { dirty: false };
+const modalDirty = () => MODAL.dirty || !!$("#modal-body .dirty");
+// The button that saves this pop-up: one marked data-save (in the changed part first), else its Save / main button.
+function modalSaveButton() {
+  const b = $("#modal-body");
+  return $(".dirty [data-save]:not(:disabled)", b) || $("[data-save]:not(:disabled)", b) || $("button[value=save]:not(:disabled), button[value=making]:not(:disabled)", b)
+    || $$("button[value]:not([value=cancel]):not(:disabled)", b).at(-1) || null;
+}
+// Ask what to do with changes that aren't saved: resolves "save", "discard" or "cancel".
+function askSave(canSave, what = "This pop-up") {
+  return new Promise((res) => {
+    const d = $("#ask-save");
+    $(".as-what", d).textContent = what;
+    $(".as-save", d).hidden = !canSave;
+    // answered by its buttons (or Esc = keep editing); not by the "close" event, which some browsers send late
+    const done = (v) => { d.onclick = d.oncancel = null; if (d.open) d.close(); res(v); };
+    d.onclick = (e) => { const b = e.target.closest("button[value]"); if (b) { e.preventDefault(); done(b.value); } };
+    d.oncancel = (e) => { e.preventDefault(); done("cancel"); };
+    if (!d.open) d.showModal();
+    $(canSave ? ".as-save" : ".as-discard", d).focus();
+  });
+}
+async function closeModal() {
+  const m = $("#modal");
+  if (!m.open) return;
+  if (modalDirty()) {
+    const btn = modalSaveButton(), a = await askSave(!!btn);
+    if (a === "cancel") return;
+    if (a === "save") return btn.type === "submit" ? $("#modal-body").requestSubmit(btn) : btn.click();
+  }
+  MODAL.dirty = false;
+  m.close();
+}
+$("#modal").addEventListener("cancel", (e) => { e.preventDefault(); closeModal(); });   // Esc
+$("#modal .modal-x").addEventListener("click", closeModal);
+["input", "change"].forEach((ev) => $("#modal-body").addEventListener(ev, (e) => {
+  if (!e.target.closest("[data-nodirty], [type=search], [readonly], .we-tabs, .list-bar")) MODAL.dirty = true;
+}));
+$("#modal").addEventListener("close", () => { MODAL.dirty = false; });
 function modal(html, onSubmit) {
   const m = $("#modal");
+  if (!m.open) MODAL.dirty = false;   // drawn again while open: keep what's changed
+  $("#modal-body").removeAttribute("data-nodirty");   // a pop-up whose choices aren't changes to save sets it
   $("#modal-body").innerHTML = html;
   $("#modal-body").onsubmit = async (e) => {
-    if (e.submitter?.value === "cancel") return;
+    if (e.submitter?.value === "cancel") { if (modalDirty()) { e.preventDefault(); closeModal(); } return; }
     e.preventDefault();
     $("#modal-body").dataset.submitter = e.submitter?.value || "";
     if (await onSubmit(new FormData($("#modal-body"))) !== false) m.close();
@@ -4414,7 +4503,7 @@ function editProject(p, siteId = "") {
     if (!p) $(".crop-ed[data-main] .crop-site", cropArea)?.click();
   });
   fillMarks(cropArea, $("#ep-site").value);
-  const fmtNow = () => $("#modal-body [name=format]").value;
+  const fmtNow = () => $("#modal-body [name=format]")?.value || "vertical";   // the pop-up may have been replaced by then
   $("#modal-body [name=format]").addEventListener("change", () => cropArea.setSource(fmtNow()));   // the frame and the main crop follow the shape
   $("#ep-crop-sec").addEventListener("toggle", (e) => { if (e.target.open) cropArea.setSource(fmtNow()); });   // laid out only once opened
   // a required field in a closed section: open it so the browser can point at it
@@ -4508,7 +4597,7 @@ function backupDialog(tab = "export") {
         <div class="alert warn" style="font-size:12px">The sign-ins let anyone with them post as you. They're sealed in the zip with a passphrase you choose (at least 8 characters). Without it they can't be read, and the studio can't get it back if you forget it.</div>
         <label>Passphrase</label><input type="password" name="bk-pw" autocomplete="new-password" minlength="8">
         <label>The same again</label><input type="password" name="bk-pw2" autocomplete="new-password" minlength="8"></div>
-      <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="bk-go">Export</button></div>
+      <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="bk-go" data-save>Export</button></div>
     </div>
     <div class="bk-import" ${tab === "import" ? "" : "hidden"}>
       <div class="muted" style="font-size:13px">Pick a backup made by Pixel Studios. You see what's in it before anything is added. Importing only <b>adds</b>: projects, videos, watermarks, sites and sign-ins already here are skipped, never replaced.</div>
@@ -4519,6 +4608,7 @@ function backupDialog(tab = "export") {
   m.classList.add("wide");
   m.addEventListener("close", () => m.classList.remove("wide"), { once: true });
   const root = $("#modal-body");
+  root.dataset.nodirty = "";   // ticking what to export isn't a change to save
   $$(".bk-tab", root).forEach((b) => b.onclick = () => backupDialog(b.dataset.bk));
   $(".bk-all", root)?.addEventListener("change", (e) => $$("[name=bk-p]", root).forEach((x) => { x.checked = e.target.checked; }));
   $("[name=bk-conn]", root).onchange = (e) => { $(".bk-pass", root).hidden = !e.target.checked; };

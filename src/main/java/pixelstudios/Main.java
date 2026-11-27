@@ -61,6 +61,7 @@ public final class Main {
         synchronized (Store.LOCK) { Accounts.linkMigrated(); }
         Publish.markInterrupted();
         Connections.startHealthChecks();
+        Sites.startClock();
         Extras.startScheduler();
         Watcher.start();
         Store.startAutosave();

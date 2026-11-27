@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 300" font-family="-apple-system, Helvetica, Arial, sans-serif">
+  <!-- Guide picture: the crop box. Part of the app, not user data. -->
+  <rect width="620" height="300" rx="16" fill="#f6f7fb"/>
+  <rect x="40" y="20" width="146" height="260" rx="6" fill="#2a2f3a"/>
+  <path d="M40 20h146v260H40z M50 30v206h126V30z" fill="#e5604f" opacity=".55" fill-rule="evenodd"/>
+  <rect x="50" y="30" width="126" height="206" fill="none" stroke="#fff" stroke-width="2"/>
+  <g fill="#fff" stroke="#6aa8ff" stroke-width="2"><rect x="44" y="24" width="12" height="12" rx="3"/><rect x="170" y="24" width="12" height="12" rx="3"/><rect x="44" y="230" width="12" height="12" rx="3"/><rect x="170" y="230" width="12" height="12" rx="3"/></g>
+  <rect x="120" y="246" width="60" height="22" rx="3" fill="none" stroke="#f2b93b" stroke-dasharray="4 3"/><text x="150" y="261" font-size="10" fill="#f2b93b" text-anchor="middle">watermark</text>
+  <text x="113" y="140" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">@you</text>
+  <g font-size="13" fill="#1d2230">
+    <text x="220" y="60" font-weight="700">The box is what's kept.</text><text x="220" y="80" fill="#6b7385">Red is cut off at Build.</text>
+    <text x="220" y="120" font-weight="700">Dashed: where the site puts its watermark</text><text x="220" y="140" fill="#6b7385">Move the box so it falls in the red part, or press</text><text x="220" y="156" fill="#6b7385">⌖ Site's marks to do it for you.</text>
+    <text x="220" y="196" font-weight="700">@you: your own watermark</text><text x="220" y="216" fill="#6b7385">Click it to pick it, then drag it. 👁 hides all of this</text><text x="220" y="232" fill="#6b7385">so you can watch the video as it is.</text>
+  </g>
+</svg>

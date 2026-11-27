@@ -13,6 +13,8 @@ It's light: one small Java program (it keeps itself under 256 MB of memory and u
 
 ## Start it
 
+![The Home page](/guide/home.jpg)
+
 Double-click **`start.command`** in Finder. The studio opens in your browser at **<http://pixelstudios.localhost:8765/>**. Any address ending in `.localhost` is your own Mac, so this needs no setup; `http://127.0.0.1:8765/` still works too. Pages have plain addresses you can bookmark: `/home`, `/inbox`, `/ideas`, `/all`, `/intro`, or a project and video (`/cinematic-nature/r-…`). The address and port are set in `settings.txt` (`host`, `port`).
 
 Because the address changed (from `127.0.0.1`), the browser treats it as a new site: your theme and which boxes were open are asked for afresh once.
@@ -36,18 +38,18 @@ Open the studio in **the browser where you're signed in to the video sites**, so
 
 ## The left column
 
+![The left menu: Resources holds Concepts, the Catalog, Captions & hashtags and Watermarks](/guide/left-menu.svg)
+
 | Section | What's there |
 |---|---|
 | **Home** | The front page (it opens first, and the logo at the top leads back to it): what the studio does, a few counts, and how to get started. **Take the tour** (or the **←** at the top left of any page) opens the intro page, `/intro`: the features with short clips, and **Start creating**. |
-| **Script inbox** | Video scripts written by an AI agent, waiting for you to read, change and turn into videos. |
-| **Idea Board** | Notes for later: a title, text, links and pictures. Pin, colour-tag, search, and turn an idea into a video. |
+| **Resources → Concepts** | One page with a menu at the top: **AI Scripts** (video scripts written by an AI agent, waiting for you to read, change and turn into videos) and the **Idea Board** (notes for later: a title, text, links and pictures; pin, colour-tag, search, turn one into a video). |
+| **Resources → Catalog** | One page with a menu at the top: **Video Generation** (the 17 built-in AI sites that make video from your words, plus your own), **Video Clippings** (sites that cut a long video into shorts), **Captions** (sites that caption a finished video), **Audio** (your music and voiceovers, plus music and voice sites) and **Images** (your pictures, plus image sites). It opens on the part you used last. |
+| **Resources → Captions & hashtags / Watermarks** | Texts you reuse, and your own watermarks. |
 | **All generations** | Every video from every project: where it is (script, in progress, built) and whether it's on Instagram and YouTube. Click a platform to jump to its dashboard. |
 | **Projects** | Your projects. Each has one site, one shape and one look. Make new videos here. Projects without a folder sit at the top; the rest are grouped in **folders** (📁), which open and close like the groups. **Drag** a project to reorder it or to move it into a folder (drop it on the folder's name) or out of one (drop it among the top projects, or on *Drop here to take it out of its folder* at the bottom); drag a folder's name to reorder folders. Under the list, **＋** makes a new project and the **folder icon** a new folder; point at a folder's name for ✎ rename and × remove (its projects move to the top; nothing is deleted). You can also pick a folder in **Edit project → Folder**. Icon-only buttons show their name when you point at them. |
-| **Catalog → Video Generation** | The 17 built-in AI sites that make video from your words, plus your own. Add a site, mark it free or paid, or start a project from one. |
-| **Catalog → Video Clippings** | 6 sites that cut a long video into shorts (OpusClip, Vizard, Kapwing, CapCut, Klap, Submagic), plus your own. Start a clipping project from one. |
-| **Catalog → Captions / Audio / Images** | Sites that caption a finished video; your music and voiceovers plus music and voice sites; your pictures plus image sites. Audio is added to a video in **Final video → Sound**, captions in **Final video → Captions**, and pictures become YouTube thumbnails. Each has **+ Add your own site**. |
 | **Dashboards → Instagram / YouTube** | Everything to do with that platform: an account menu at the top (as many accounts and channels as you like), connecting each one, what's ready to post, captions and titles, uploading, and stats. |
-| **⚙ ▾ → How to use** (top right) | The guides, on a page of their own (no left menu): How to use (this guide), Connect Instagram, Clipping projects, Idea Board, Script inbox and For AI agents (`AGENTS.md`), switched with the row at the top, each with contents and search. The agents guide has a ready message to hand the job to an AI agent such as Claude Code, and a button to copy the whole guide. The **←** in the top bar takes you back to the page you were on. |
+| **⚙ ▾ → How to use** (top right) | The guides, on a page of their own (no left menu): How to use (this guide), Connect Instagram, Clipping projects, Idea Board, AI Scripts and For AI agents (`AGENTS.md`), switched with the row at the top, each with contents and search. The agents guide has a ready message to hand the job to an AI agent such as Claude Code, and a button to copy the whole guide. The **←** in the top bar takes you back to the page you were on. |
 
 The **←** at the top left, before the app's name, goes back to the page you were on (like the browser's Back button). On the first page you open, it goes to the intro page.
 
@@ -64,6 +66,8 @@ Click a group's header (**Projects**, **Catalog**, **Dashboards**) to fold it aw
 **⚙ ▾** (Settings, top right) is a small menu. **Appearance** and **Autosave** fold open when you click them, and show your current choice while closed:
 - **Storage…**: your data folder, the downloads inbox, extra folders to watch.
 - **Export & import…**: a backup of your projects. See **Backups** below.
+
+Point at anything in this menu to read what it does.
 - **Appearance**: **◐ Auto** follows your Mac's light or dark appearance (the default), **☀ Light** and **☾ Dark** fix it. Your choice is remembered in the browser.
 - **Autosave**: **Off**, or after **30 seconds**, **1 minute** (the default) or **5 minutes**.
 - **How to use**: opens this guide.
@@ -137,6 +141,17 @@ user-data/
 
 ---
 
+
+## Backups
+
+![⚙ ▾ → Export & import…](/guide/backup.jpg)
+
+**⚙ ▾ → Export & import…** makes a backup zip in `user-data/exports/` (shown in Finder) and reads one back.
+
+- **Export:** tick the projects (all, or some, grouped by folder). Each comes with its videos and their files. Untick **Videos and pictures too** for a small file with only the settings, scripts and texts. **The watermarks they use, your own sites, Captions & hashtags and your settings** come along unless you untick it.
+- **Sign-ins of every connection** (your Instagram accounts, YouTube channels and the Google app) come along only if you tick it and choose a **passphrase** (at least 8 characters). They're sealed in the zip (AES-256), so the zip alone can't be read for them; keep the passphrase somewhere safe, as the studio can't get it back.
+- **Import:** choose a backup. The studio shows what's in it first, and you tick what to add. It only **adds**: projects, videos, watermarks, sites, texts and sign-ins already here are skipped, never replaced. Your settings and menu layout aren't changed; imported projects are added to the menu.
+
 ## settings.txt: the site catalog and outside addresses
 
 Every address outside your Mac that the app uses is in **`settings.txt`**, never in the code: the port, Instagram's and YouTube's API addresses, Google's sign-in addresses, and the **catalog of video sites**. Each site is one line:
@@ -147,13 +162,17 @@ site = Kling | https://app.klingai.com/global/ | About 66 free credits a day …
 
 The 17 built-in sites: Kling, Seedance (Dreamina), PixVerse, Hailuo (MiniMax), Google Flow (Veo), Google Vids, Wan (Alibaba), Vidu, Krea, Leonardo, Pika, Luma Dream Machine, Runway, Higgsfield, Grok Imagine, Meta AI, Hedra.
 
+![The Catalog: one page, a menu at the top for its kinds](/guide/catalog.jpg)
+
+![A site's pop-up: its limit, how much is used, and where its watermark is](/guide/site-popup.jpg)
+
 **The catalog** shows each site as a small card with its logo (kept with the app in `static/site-logos/`), its plan and how much of its limit is used. Click a card to open the site in a pop-up: its notes, **Limit**, where downloads are recognised from, which projects use it, and its watermark marks. Click its icon to give it your own picture (**↺ icon** goes back to its logo; yours are kept in `user-data/site-icons/`).
 
-**Limits:** every site has a limit, like *6 a day* or *2 a week*, so you know when to stop and switch sites. Defaults are estimates from each free plan (`defaults/site-limits.json`); change one in the site's pop-up if you pay for more (**Use the default** goes back; 0 = no limit; yours are kept in `user-data/site-settings/`). Everything that arrives from a site counts (videos, captioned versions, pictures); **− / +** correct the count for things made outside the studio. Day and month counts start at midnight and on the 1st; hour and week counts are the last 60 minutes and 7 days. At the limit, its card turns red and **Copy prompt & open** asks before going on.
+**Limits:** every site has a limit, like *6 a day* or *2 a week*, so you know when to stop and switch sites. Defaults are estimates from each free plan (`defaults/site-limits.json`); change one in the site's pop-up if you pay for more (**Use the default** goes back; 0 = no limit; yours are kept in `user-data/site-settings/`). Everything that arrives from a site counts (videos, captioned versions, pictures); **− / +** correct the count for things made outside the studio, and **Already used … Set** sets it to a number you type (uses on another device, or before you started), so the limit counts them. The counts stay current by themselves: a download that arrives, or an hour or day going by, shows within half a minute, on the cards and in an open pop-up. Day and month counts start at midnight and on the 1st; hour and week counts are the last 60 minutes and 7 days. At the limit, its card turns red and **Copy prompt & open** asks before going on.
 
 **Watermark marks:** each video site's pop-up shows where it puts its watermark on downloads, drawn on a picture: drag an area to move it and its corner to resize it, **+ Add an area**, × removes one. The tabs above the picture are the shapes: **All shapes** is used for every shape, and when a site puts its watermark elsewhere on, say, landscape downloads, pick **16:9** and press **Give this shape its own** to mark it there (a dot shows on that tab; **↺ Same as all shapes** forgets it). Crop boxes show the areas for the downloaded clip's shape; then **Save** (**Use the default** forgets yours). **When in the video** lists the parts of a site's videos with a mark on the whole picture: an intro logo, an end card, or a logo that flashes in the middle. Add one per time it shows (**+ Add a time**), each **from … to … s**, counted **from the start** or **before the end** (2 to 0 before the end = the last 2 s). New clips from that site are trimmed or cut there by default. Researched in November 2026: only CapCut has one (its Ending clip, about 2 s); for the others the mark is constant (cropped, not cut) or unknown, and each site's **?** says which.
 
-**Adding your own site, free or paid:** **Catalog → Video Generation** (or **Video Clippings**) **→ + Add your own site**, and choose its **kind**: generation or clipping. Once saved it shows under **Your sites** on the page for its kind (a clipping site in Video Clippings), and the studio takes you there. Give it a name and the address of the page where you make videos, and choose its **plan** (free, free + paid, or paid). A paid site works exactly like a free one; you just pay on the site itself. It's saved in `user-data/sites/`. The "extra download domains" box is only needed when a site serves its videos from a different domain than its address (see below). The free-plan notes come from late-2026 review sites; free plans change often, so check each site.
+**Adding your own site, free or paid:** **Catalog → Video Generation** (or **Video Clippings**) **→ ＋** (Add your own site), and choose its **kind**: generation or clipping. Once saved it shows under **Your sites** on the page for its kind (a clipping site in Video Clippings), and the studio takes you there. Give it a name and the address of the page where you make videos, and choose its **plan** (free, free + paid, or paid). A paid site works exactly like a free one; you just pay on the site itself. It's saved in `user-data/sites/`. The "extra download domains" box is only needed when a site serves its videos from a different domain than its address (see below). The free-plan notes come from late-2026 review sites; free plans change often, so check each site.
 
 ---
 
@@ -197,7 +216,13 @@ A **clipping project** is built on a site from **Catalog → Video Clippings** i
 
 ## Making a video
 
+![How a video is made: you write, copy and generate; the studio picks it up, builds and posts](/guide/how-a-video-is-made.svg)
+
 The video's page is laid out like an editor:
+
+![The video page: script on the left, the monitor in the middle, the tabs on the right, the scenes along the bottom](/guide/video-editor.svg)
+
+![The same page with a built video](/guide/video-editor.jpg)
 
 - **Top bar:** ← back to the project, the **title** (click to edit), its phase, **📖 Story**, 📥 📂 📝, and **Build** (or **Start making clips** for a script).
 - **Left, the script desk:** the script on a page of its own (and the long video's link and credit, for clipping).
@@ -209,9 +234,19 @@ The video's page is laid out like an editor:
 
 **📖 Story** (generation videos): mark a video as a story to unlock the **Story** tab, where you keep its **characters, places and things**: each with a picture and a short description of how it looks. A project can keep **common** ones too (its page → **📖 Story: common characters, places & things**): every story video in it shows them in its Story tab and can tick them on its clips, next to its own. Upload a picture (🖼), or press ✨ to make it on an image site from the catalog: the prompt (from its name, description and the project's style words) is copied, the site opens, and the next picture you download from that site is used. On each clip, **In this scene** ticks who and what is in it, and their descriptions are added to its prompt, so they look the same in every clip. Pictures are kept in the video's folder (`story/`); a project's common ones in `user-data/images/story/<project>/`.
 
+![A story video's Story tab: its characters and places](/guide/editor-story.jpg)
+
+![The crop box: what's kept, what's cut off, and where the watermarks are](/guide/crop-box.svg)
+
+![The Crop & watermark tab: the box on the video, the controls beside it](/guide/editor-crop.jpg)
+
+![Dragging the crop box on the video, then hiding it with 👁](/guide/crop-on-the-video.mp4)
+
 **Crop & watermark on the video itself:** in the **Crop & watermark** tab the monitor shows a clip of this video with the video's crop box, the site's watermark areas and your watermarks on it: drag the box, click a watermark to pick it and drag it. The tab holds only the controls (whose crop, the numbers, ⌖ Site's marks, your watermarks). **👁** at the top right of the monitor hides or shows everything drawn over the video, so you can watch it as it is; the choice is remembered.
 
 **⑂ Split into clips** (above the script) splits the script into parts, one clip each: it starts at blank lines (or each sentence, for one paragraph), and you move the splits by putting a line with only `---` between parts. The parts become new clips after the ones there, or the ideas of the clips there in order (more are added if needed). The script itself stays as it is.
+
+![⑂ Split into clips: the script's parts become clips on the scene board](/guide/split-script.mp4)
 
 1. Pick a project → **＋** (beside **Edit project**) for a **New video**. Type a title, an optional **script** (voiceover, on-screen text, notes), and one clip idea per line (most videos are 3–6 clips of 5 seconds). Then either:
    - **Create & start making clips**, or
@@ -225,6 +260,8 @@ The video's page is laid out like an editor:
 5. When the clips are ready, click **Build**. Each clip is cropped and fitted to the project's shape and they're joined in order into `final.mp4`, in one go (plus the project's other formats). If you change clips or the crop afterwards, the page tells you to rebuild.
 
 **Resources → Watermarks** is where watermarks are made, edited and sorted. Each is a **card** with its preview; the bar above filters them (text, pictures, waiting), searches and sorts. **Click a card** to edit it on **a page of its own**, laid out like the video editor: what it is on the left, a large canvas in the middle (the shapes above it), and where it sits on the right; **Save watermark** keeps it, and changes not saved yet wait while you look elsewhere. **✨ Make on a site** describes a logo and has an image site from the catalog draw it: the prompt is copied, the site opens, and the first picture you download from it becomes the watermark (white made see-through if ticked). **Drag** a watermark onto a folder to move it in, or onto the list to take it out. **＋** opens the editor for a new one: a **picture** (a PNG with a see-through background works best; kept in `user-data/watermarks/pictures/`, apart from Catalog → Images) or a line of **text** with a **font** (the Mac's own fonts), **colour** and **style** (shadow, outline, dark box or plain), with a live preview. **Where it sits** sets its default place, size and opacity for every video shape: pick a shape (9:16, 4:5, 1:1, 16:9, 2:3, 4:3) to see it there, and tick **Only for this shape** to give that shape its own place. Folders (the folder button; rename or remove on hover) group them; each watermark's folder menu moves it.
+
+![A watermark's own page: what it is, a large canvas, where it sits](/guide/watermark-editor.jpg)
 
 **One crop and watermark for the whole video.** The card **Crop & watermark for this video** sets them for this video only: choose **One crop for every clip of this video** and drag the box, so all its clips are cut to the same size, and pick its own watermark (or **None**). Both start as the project's (**The project's crop**, **Same as the project**).
 
@@ -250,11 +287,17 @@ It only looks while a clip is *waiting*, only at video files (`.mp4 .mov .webm .
 
 ---
 
-## Script inbox: scripts from an AI agent
+## AI Scripts: scripts from an AI agent
+
+![AI Scripts: copy the message, your agent writes, you review and create](/guide/ai-scripts.svg)
+
+![AI Scripts: a card per script, grouped by project](/guide/ai-scripts.jpg)
+
+![Opening a script from its card](/guide/ai-scripts.mp4)
 
 Let an AI agent (such as Claude Code) write scripts, then decide yourself which become videos.
 
-1. Open **Script inbox**. Press **＋** (**Ask an AI agent for scripts**), pick the project and how many scripts you want, press **Copy message**, and paste it to your agent. It tells the agent where the rules are (`AGENTS.md`) and to only write into the inbox.
+1. Open **Resources → Concepts → AI Scripts**. Press **＋** (**Ask an AI agent for scripts**), pick the project and how many scripts you want, press **Copy message**, and paste it to your agent. It tells the agent where the rules are (`AGENTS.md`) and to only write into the inbox.
 2. The agent's scripts appear in the inbox by themselves (within a couple of seconds), one card each: title, script, clip ideas, Instagram caption and YouTube text, plus the agent's **notes** (sources, doubts, questions). The left menu shows how many are waiting.
 3. Read and change anything. Pick a **Project** if the agent didn't (or named one you don't have). **Save changes** keeps your edits in the script's file for later.
 4. Then:
@@ -281,13 +324,19 @@ Explanations sit behind **?** buttons: point at one to read it, click it to keep
 
 **New project** asks first what the project does (**Video generation** or **Video clipping**; point at one to read about it) and its site (icons; point at one for its plan, notes and limit), then only its **basics** (name, topic, folder, description, picture). It starts vertical; the shape, prompt words, crop, watermarks and publishing are set afterwards in **Edit project**.
 
-**Videos in this project** shows each video as a card (a frame of it, its clips and where it's posted), with the same filters as All generations, a search box and a sort menu. The **Script inbox** shows each script as a card in its project's group (filter: with clip ideas, with notes, no project, can't be read; search; sort): click one to open it in a pop-up. **All generations** has a search box too.
+**Videos in this project** shows each video as a card (a frame of it, its clips and where it's posted), with the same filters as All generations, a search box and a sort menu.
 
-**Making something new is a ＋ button**, not a box on the page: a new video (beside Edit project), a new idea (Idea Board), asking an agent for scripts (Script inbox), a caption or hashtag set, a watermark. Each opens a pop-up (the watermark, its page).
+![A project's videos as cards, with filters, search and sort](/guide/project-videos.jpg)
 
-Hover labels and **?** explanations show over pop-ups too.
+**AI Scripts** shows each script as a card in its project's group (filter: with clip ideas, with notes, no project, can't be read; search; sort): click one to open it in a pop-up. The **Idea Board** is laid out the same way: ideas as cards in their project's group (pinned first), with filters (pinned, with pictures, made into videos, not used yet), search and sort; click one to open it, ☆ pins it, and its **⋮** menu has Open, Make a video and Delete. **All generations** has a search box too.
 
-**Resources** in the left menu holds the Idea Board, Captions & hashtags, the Script inbox and Watermarks. The Script inbox groups scripts by the project they're for. Every project picker (Idea Board, inbox, All generations) lists projects outside folders first, then one folding group per folder.
+**Making something new is a ＋ button**, not a box on the page: a new video (beside Edit project), a new idea (Idea Board), asking an agent for scripts (AI Scripts), a caption or hashtag set, a watermark. Each opens a pop-up (the watermark, its page).
+
+![Making a new video: ＋ beside Edit project, then its title and clip ideas](/guide/new-video.mp4)
+
+Hover labels and **?** explanations show over pop-ups too. Every pop-up has **×** at the top right. Closing one that has changes not saved yet (×, Esc or Cancel) asks first: **Save**, **Don't save** or **Keep editing**. Folding a section with changes not saved (a project's crop or defaults, say) asks the same.
+
+**Resources** in the left menu holds **Concepts** (AI Scripts and the Idea Board), the **Catalog**, Captions & hashtags and Watermarks. AI Scripts groups scripts by the project they're for. Every project picker (Idea Board, inbox, All generations) lists projects outside folders first, then one folding group per folder.
 
 Icon buttons (📥 downloads folder, 📝 back to script, ⇤ ⇥ start/end here, 📋 copy the time, ✂ crop & watermark, ↺ reset, ⬇ export, 📂 show in Finder, 📎 add a file, 🗑 delete, 🔁 loop) show their name when you point at them.
 
@@ -342,11 +391,20 @@ On a video's page, **Final video → Sound** mixes them in when it's built:
 2. Upload the copy there, add captions, and download the result. It's **picked up by itself** (the download is matched to the caption site, like clips are), or use **or add the captioned file yourself…**.
 3. The captioned version is then **the one posted** (untick **Post the captioned version** to post the plain one). If you rebuild the video, the captioned version is out of date and isn't posted until you caption the new build.
 
+
+### No captions
+
+A video's **Captions** tab has a **Captions** menu: **Same as the project**, **No captions** (the plain video is posted, even if a captioned version was made) or **Caption it on a site**. A project's default is in its page → **Defaults for every video → Captions**, where **No captions** is one of the choices.
+
 ## Captions & hashtags
 
-**Captions & hashtags** in the left menu keeps texts you reuse: **hashtag sets** and **captions or lines** (a sign-off, a call to follow). Each is a card; **＋** adds one (name, kind and text, with a count of characters and hashtags), and **Copy**, **Edit** or delete it there. The bar filters, searches and sorts them. The studio starts with a few **examples** (marked *example*); **Remove examples** takes them all away, and they don't come back. Every caption, description and tags box in the studio (dashboards and Edit project) has **＃ Insert ▾**, which adds one where the cursor is; in a tags box, a hashtag set is added as plain comma-separated tags. Kept in `user-data/library/`.
+![Captions & hashtags as cards, each with a ⋮ menu](/guide/captions-hashtags.jpg)
+
+**Captions & hashtags** in the left menu keeps texts you reuse: **hashtag sets** and **captions or lines** (a sign-off, a call to follow). Each is a card; **＋** adds one (name, kind and text, with a count of characters and hashtags), and its **⋮** menu has **Copy**, **Edit** and **Delete**. The bar filters, searches and sorts them. The studio starts with a few **examples** (marked *example*); **Remove examples** takes them all away, and they don't come back. Every caption, description and tags box in the studio (dashboards and Edit project) has **＃ Insert ▾**, which adds one where the cursor is; in a tags box, a hashtag set is added as plain comma-separated tags. Kept in `user-data/library/`.
 
 ## Idea Board
+
+![The Idea Board: cards grouped by project, pinned ones first](/guide/idea-board.jpg)
 
 **Idea Board** (just under All generations) is a place for things you might make later.
 
@@ -479,15 +537,3 @@ The studio checks both sign-ins about 20 seconds after it starts and every 6 hou
 | "javac: command not found" or Java errors on start | Install a JDK 21 or newer (`brew install openjdk@21`), then start again. |
 
 Only this Mac can reach the studio: it listens on `127.0.0.1` and answers only to its own names (`pixelstudios.localhost`, `localhost`, `127.0.0.1`). Requests from other websites are refused. The page can play your videos, but never reads your settings or connection files.
-
-## Captions: none, or from a site
-
-A video's **Captions** tab has a **Captions** menu: **Same as the project**, **No captions** (the plain video is posted, even if a captioned version was made) or **Caption it on a site**. A project's default is in its page → **Defaults for every video → Captions**, where **No captions** is one of the choices.
-
-## Backups
-
-**⚙ ▾ → Export & import…** makes a backup zip in `user-data/exports/` (shown in Finder) and reads one back.
-
-- **Export:** tick the projects (all, or some, grouped by folder). Each comes with its videos and their files. Untick **Videos and pictures too** for a small file with only the settings, scripts and texts. **The watermarks they use, your own sites, Captions & hashtags and your settings** come along unless you untick it.
-- **Sign-ins of every connection** (your Instagram accounts, YouTube channels and the Google app) come along only if you tick it and choose a **passphrase** (at least 8 characters). They're sealed in the zip (AES-256), so the zip alone can't be read for them; keep the passphrase somewhere safe, as the studio can't get it back.
-- **Import:** choose a backup. The studio shows what's in it first, and you tick what to add. It only **adds**: projects, videos, watermarks, sites, texts and sign-ins already here are skipped, never replaced. Your settings and menu layout aren't changed; imported projects are added to the menu.

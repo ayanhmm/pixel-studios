@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" font-family="-apple-system, Helvetica, Arial, sans-serif">
+  <!-- Guide picture: how AI Scripts work. Part of the app, not user data. -->
+  <rect width="760" height="170" rx="16" fill="#f6f7fb"/>
+  <defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker></defs>
+  <g font-size="13" fill="#1d2230" text-anchor="middle">
+    <g transform="translate(20 30)"><rect width="150" height="96" rx="12" fill="#fff" stroke="#d9deea"/><text x="75" y="34" font-size="24">＋</text><text x="75" y="62" font-weight="700">Copy the message</text><text x="75" y="80" fill="#6b7385" font-size="11">project, how many</text></g>
+    <g transform="translate(206 30)"><rect width="150" height="96" rx="12" fill="#fff" stroke="#d9deea"/><text x="75" y="34" font-size="24">🤖</text><text x="75" y="62" font-weight="700">Your AI agent</text><text x="75" y="80" fill="#6b7385" font-size="11">writes the scripts</text></g>
+    <g transform="translate(392 30)"><rect width="150" height="96" rx="12" fill="#eef3ff" stroke="#6aa8ff"/><text x="75" y="34" font-size="24">📥</text><text x="75" y="62" font-weight="700">AI Scripts</text><text x="75" y="80" fill="#6b7385" font-size="11">a card each</text></g>
+    <g transform="translate(578 30)"><rect width="162" height="96" rx="12" fill="#fff" stroke="#d9deea"/><text x="81" y="34" font-size="24">✎</text><text x="81" y="62" font-weight="700">Read, change, create</text><text x="81" y="80" fill="#6b7385" font-size="11">or set it aside</text></g>
+  </g>
+  <g stroke="#9aa3b5" stroke-width="2" marker-end="url(#a)"><path d="M172 78h30"/><path d="M358 78h30"/><path d="M544 78h30"/></g>
+  <text x="20" y="152" font-size="12" fill="#6b7385">Nothing becomes a video until you press Create.</text>
+</svg>

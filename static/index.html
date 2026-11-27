@@ -28,26 +28,26 @@
     <div class="menu-wrap">
       <button type="button" id="btn-settings" class="ghost" aria-haspopup="menu" aria-expanded="false" aria-controls="settings-menu" aria-label="Settings" data-tip="Settings: storage, appearance, autosave, time precision">⚙ ▾</button>
       <div class="menu" id="settings-menu" role="menu" hidden>
-        <button type="button" role="menuitem" data-menu="storage">🗂 Storage…<span class="menu-hint">data folder, downloads</span></button>
+        <button type="button" role="menuitem" data-menu="storage" data-tip="Where your data lives, the downloads inbox the studio watches, and extra folders to watch">🗂 Storage…<span class="menu-hint">data folder, downloads</span></button>
         <div class="menu-sep"></div>
-        <details class="menu-sec"><summary>Appearance<span class="menu-hint" id="theme-now"></span></summary>
-        <button type="button" role="menuitemradio" data-theme-set="auto">◐ Auto<span class="menu-hint">follow the Mac</span></button>
-        <button type="button" role="menuitemradio" data-theme-set="light">☀ Light</button>
-        <button type="button" role="menuitemradio" data-theme-set="dark">☾ Dark</button></details>
+        <details class="menu-sec"><summary data-tip="Light, dark, or follow your Mac">Appearance<span class="menu-hint" id="theme-now"></span></summary>
+        <button type="button" role="menuitemradio" data-theme-set="auto" data-tip="Light or dark, the same as your Mac (changes with it)">◐ Auto<span class="menu-hint">follow the Mac</span></button>
+        <button type="button" role="menuitemradio" data-theme-set="light" data-tip="Always light">☀ Light</button>
+        <button type="button" role="menuitemradio" data-theme-set="dark" data-tip="Always dark">☾ Dark</button></details>
         <div class="menu-sep"></div>
-        <details class="menu-sec"><summary>Autosave<span class="menu-hint" id="autosave-now"></span></summary>
-        <button type="button" role="menuitemradio" data-autosave="0">Off<span class="menu-hint">only when you press Save</span></button>
-        <button type="button" role="menuitemradio" data-autosave="30">After 30 seconds</button>
-        <button type="button" role="menuitemradio" data-autosave="60">After 1 minute</button>
-        <button type="button" role="menuitemradio" data-autosave="300">After 5 minutes</button></details>
+        <details class="menu-sec"><summary data-tip="Save your changes by themselves after a while, or only when you press Save">Autosave<span class="menu-hint" id="autosave-now"></span></summary>
+        <button type="button" role="menuitemradio" data-autosave="0" data-tip="Changes wait until you press Save (or ⌘S)">Off<span class="menu-hint">only when you press Save</span></button>
+        <button type="button" role="menuitemradio" data-autosave="30" data-tip="Saved 30 seconds after your last change">After 30 seconds</button>
+        <button type="button" role="menuitemradio" data-autosave="60" data-tip="Saved a minute after your last change">After 1 minute</button>
+        <button type="button" role="menuitemradio" data-autosave="300" data-tip="Saved 5 minutes after your last change">After 5 minutes</button></details>
         <div class="menu-sep"></div>
-        <details class="menu-sec"><summary>Time precision<span class="menu-hint" id="tplaces-now"></span></summary>
-        <button type="button" role="menuitemradio" data-tplaces="1">0.1 s<span class="menu-hint">tenths</span></button>
-        <button type="button" role="menuitemradio" data-tplaces="2">0.01 s<span class="menu-hint">hundredths</span></button>
-        <button type="button" role="menuitemradio" data-tplaces="3">0.001 s<span class="menu-hint">milliseconds</span></button></details>
+        <details class="menu-sec"><summary data-tip="How many decimals the time boxes (start, end, cuts) show and step by">Time precision<span class="menu-hint" id="tplaces-now"></span></summary>
+        <button type="button" role="menuitemradio" data-tplaces="1" data-tip="Times like 12.3 s">0.1 s<span class="menu-hint">tenths</span></button>
+        <button type="button" role="menuitemradio" data-tplaces="2" data-tip="Times like 12.34 s">0.01 s<span class="menu-hint">hundredths</span></button>
+        <button type="button" role="menuitemradio" data-tplaces="3" data-tip="Times like 12.345 s, to the millisecond">0.001 s<span class="menu-hint">milliseconds</span></button></details>
         <div class="menu-sep"></div>
-        <button type="button" role="menuitem" data-menu="backup">📦 Export &amp; import…<span class="menu-hint">backups</span></button>
-        <button type="button" role="menuitem" data-menu="help">❓ How to use<span class="menu-hint">guides</span></button>
+        <button type="button" role="menuitem" data-menu="backup" data-tip="Save projects (and, sealed with a passphrase, your sign-ins) to a zip, or add them back from one">📦 Export &amp; import…<span class="menu-hint">backups</span></button>
+        <button type="button" role="menuitem" data-menu="help" data-tip="The guides: how to use the studio, connecting Instagram and YouTube, AI agents">❓ How to use<span class="menu-hint">guides</span></button>
       </div>
     </div>
   </header>
@@ -56,7 +56,12 @@
     <aside id="sidebar"></aside>
     <main id="main"></main>
   </div>
-  <dialog id="modal"><form method="dialog" id="modal-body"></form></dialog>
+  <dialog id="modal"><button type="button" class="modal-x" aria-label="Close" data-tip="Close">×</button><form method="dialog" id="modal-body"></form></dialog>
+  <dialog id="ask-save"><form method="dialog">
+    <h3 style="margin:0 0 6px">Save your changes?</h3>
+    <p class="muted" style="margin:0 0 14px"><span class="as-what">This pop-up</span> has changes that aren't saved yet.</p>
+    <div class="row" style="justify-content:flex-end;gap:8px"><button value="cancel" class="ghost">Keep editing</button><button value="discard" class="ghost as-discard">Don't save</button><button value="save" class="as-save">Save</button></div>
+  </form></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="undo-note" role="status" aria-live="polite" hidden></div>
   <script src="/app.js"></script>
