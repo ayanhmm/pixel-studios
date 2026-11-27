@@ -55,7 +55,7 @@ final class Backup {
     private static final DateTimeFormatter NAME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH-mm");
     /** Top-level names a backup may hold (anything else, or any "..", refuses the whole backup). */
     private static final Set<String> ROOTS = Set.of("projects", "reels", "downloads", "images", "watermarks", "watermark-folders.json",
-            "sites", "site-marks", "site-settings", "site-icons", "library", "project-layout.json", "settings.json");
+            "sites", "site-marks", "site-settings", "site-icons", "library", "templates", "project-layout.json", "settings.json");
     /** Where files a project or video points at may live (its picture, story pictures, thumbnails, clip originals). */
     private static final Set<String> REF_ROOTS = Set.of("images", "downloads", "reels", "watermarks", "site-icons");
     /** Never written back: the owner's own choices stay as they are. */
@@ -132,7 +132,7 @@ final class Backup {
             add(files, Brand.foldersPath(), "extra", media);
             for (Path f : listFiles(Config.UD.resolve("sites"))) add(files, f, "site:" + stem(f), media);
             for (Path f : listFiles(Config.UD.resolve("library"))) add(files, f, "library:" + stem(f), media);
-            for (String d : List.of("site-marks", "site-settings", "site-icons")) addTree(files, Config.UD.resolve(d), "extra", media);
+            for (String d : List.of("site-marks", "site-settings", "site-icons", "templates")) addTree(files, Config.UD.resolve(d), "extra", media);   // templates: your own blocks and templates
             add(files, Store.layoutPath(), "extra", media);
             add(files, Store.settingsPath(), "extra", media);
         }
@@ -361,6 +361,7 @@ final class Backup {
             boolean extras = !Boolean.FALSE.equals(body.get("extras"));
             Map<String, String> files = new TreeMap<>();
             for (var e : U.map(man.get("files")).entrySet()) files.put(e.getKey(), String.valueOf(e.getValue()));
+            boolean importedTemplates = false;
             for (var e : files.entrySet()) {
                 String rel = e.getKey(), owner = e.getValue();
                 String kind = owner.contains(":") ? owner.substring(0, owner.indexOf(':')) : owner, id = owner.substring(owner.indexOf(':') + 1);
@@ -382,7 +383,8 @@ final class Backup {
                 if (rel.equals("watermarks/" + id + ".json") && kind.equals("watermark")) newMarks.add(id);
                 if (kind.equals("site")) newSites.add(id);
                 if (kind.equals("library")) newLib.add(id);
-                if (rel.startsWith("site-marks/")) Store.touch(dst);
+                if (rel.startsWith("site-marks/") || rel.startsWith("templates/")) Store.touch(dst);
+                if (rel.startsWith("templates/")) importedTemplates = true;
                 if (rel.startsWith("site-marks/") && rel.endsWith(".json")) loadSiteMarks(Store.readJson(dst));
                 if (rel.startsWith("site-settings/") && rel.endsWith(".json")) {
                     Map<String, Object> x = Store.readJson(dst);
@@ -390,6 +392,7 @@ final class Backup {
                 }
             }
 
+            if (importedTemplates) Templates.reload();   // your own blocks and templates from the backup (ones with the same file are skipped)
             // into memory, the way startup reads them
             for (String pid : newProjects) {
                 Map<String, Object> pj = Store.readJson(Store.projectPath(pid));

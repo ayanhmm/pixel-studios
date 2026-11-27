@@ -45,7 +45,8 @@ Open the studio in **the browser where you're signed in to the video sites**, so
 | **Home** | The front page (it opens first, and the logo at the top leads back to it): what the studio does, a few counts, and how to get started. **Take the tour** (or the **←** at the top left of any page) opens the intro page, `/intro`: the features with short clips, and **Start creating**. |
 | **Resources → Concepts** | One page with a menu at the top: **AI Scripts** (video scripts written by an AI agent, waiting for you to read, change and turn into videos) and the **Idea Board** (notes for later: a title, text, links and pictures; pin, colour-tag, search, turn one into a video). |
 | **Resources → Catalog** | One page with a menu at the top: **Video Generation** (the 17 built-in AI sites that make video from your words, plus your own), **Video Clippings** (sites that cut a long video into shorts), **Captions** (sites that caption a finished video), **Audio** (your music and voiceovers, plus music and voice sites) and **Images** (your pictures, plus image sites). It opens on the part you used last. |
-| **Resources → Captions & hashtags / Watermarks** | Texts you reuse, and your own watermarks. |
+| **Resources → Branding** | One page with a menu at the top: **Hashtags** and **Captions** (texts you reuse) and **Watermarks** (your own). |
+| **Resources → Templates** | How scenes the studio makes look and move: templates, and the blocks they're made of. Shared by every project. |
 | **All generations** | Every video from every project: where it is (script, in progress, built) and whether it's on Instagram and YouTube. Click a platform to jump to its dashboard. |
 | **Projects** | Your projects. Each has one site, one shape and one look. Make new videos here. Projects without a folder sit at the top; the rest are grouped in **folders** (📁), which open and close like the groups. **Drag** a project to reorder it or to move it into a folder (drop it on the folder's name) or out of one (drop it among the top projects, or on *Drop here to take it out of its folder* at the bottom); drag a folder's name to reorder folders. Under the list, **＋** makes a new project and the **folder icon** a new folder; point at a folder's name for ✎ rename and × remove (its projects move to the top; nothing is deleted). You can also pick a folder in **Edit project → Folder**. Icon-only buttons show their name when you point at them. |
 | **Dashboards → Instagram / YouTube** | Everything to do with that platform: an account menu at the top (as many accounts and channels as you like), connecting each one, what's ready to post, captions and titles, uploading, and stats. |
@@ -57,7 +58,7 @@ Click a group's header (**Projects**, **Catalog**, **Dashboards**) to fold it aw
 
 **☰** (top left, or `⌘\`) hides the whole left column to give the page more room, and brings it back. On a wide window the studio remembers your choice; on a narrow one the column floats over the page and closes by itself once you pick a page.
 
-**Everything folds like a dropdown, and starts closed.** On most pages each box (a site in the catalog, **New video**, **Videos in this project**, a video's **Details**, **Clips**, each single clip and **Final video**, the Idea Board's **New idea** box and each idea, each script and clip idea in the Script inbox, and the groups in the left column) has an arrow in the accent colour: › closed, ⌄ open. Click the heading to open or fold it. The studio remembers what you opened, per kind of page.
+**Everything folds like a dropdown, and starts closed.** On most pages each box (**Videos in this project**, a project's crop, defaults and story, the groups in AI Scripts and the Idea Board, a scene's extra fields, guide chapters, and the groups in the left column) has an arrow in the accent colour: › closed, ⌄ open. Click the heading to open or fold it. What you open stays open while you're on the page; a new page starts with everything closed again.
 
 **Videos load only when you ask.** Every video shows a **▶ Load video** button first, so opening a page never downloads a pile of videos. The last 6 you loaded stay loaded while you move around.
 
@@ -148,7 +149,7 @@ user-data/
 
 **⚙ ▾ → Export & import…** makes a backup zip in `user-data/exports/` (shown in Finder) and reads one back.
 
-- **Export:** tick the projects (all, or some, grouped by folder). Each comes with its videos and their files. Untick **Videos and pictures too** for a small file with only the settings, scripts and texts. **The watermarks they use, your own sites, Captions & hashtags and your settings** come along unless you untick it.
+- **Export:** tick the projects (all, or some, grouped by folder). Each comes with its videos and their files. Untick **Videos and pictures too** for a small file with only the settings, scripts and texts. **The watermarks they use, your own sites, Captions & hashtags, your own templates and blocks, and your settings** come along unless you untick it.
 - **Sign-ins of every connection** (your Instagram accounts, YouTube channels and the Google app) come along only if you tick it and choose a **passphrase** (at least 8 characters). They're sealed in the zip (AES-256), so the zip alone can't be read for them; keep the passphrase somewhere safe, as the studio can't get it back.
 - **Import:** choose a backup. The studio shows what's in it first, and you tick what to add. It only **adds**: projects, videos, watermarks, sites, texts and sign-ins already here are skipped, never replaced. Your settings and menu layout aren't changed; imported projects are added to the menu.
 
@@ -246,6 +247,40 @@ The video's page is laid out like an editor:
 
 **⑂ Split into clips** (above the script) splits the script into parts, one clip each: it starts at blank lines (or each sentence, for one paragraph), and you move the splits by putting a line with only `---` between parts. The parts become new clips after the ones there, or the ideas of the clips there in order (more are added if needed). The script itself stays as it is.
 
+### Scenes and Voice & style
+
+Getting videos ready to be made by the studio itself, with a voice and a template, alongside video sites:
+
+- **Each scene** (a clip) has, in its Clip tab → **Scene**: the **narration** (the words spoken in it, in Hindi, English or Hinglish: Hindi in Devanagari, English in English letters), **on-screen text**, a **camera** move (slow push-in, pan left…), a **length** hint, and how it's **made**: on the project's video site (as now), from a template, as a custom scene written by Claude, or on another video site. Its characters, places and things are the **In this scene** buttons.
+- **Each video** has a **Voice & style** tab: language, voice, words on the video (on or off), template, music mood, and the default maker and camera for its scenes. Anything left empty is the project's.
+- **Each project** sets them for all its videos in **Defaults for every video → Voice & style**.
+- The camera move is also added to the prompt copied to a video site.
+- The lists are suggestions; you can type your own voice, template, mood or camera move. The voice engine and the studio's own renderer come later: these settings are kept now so scripts and videos are ready for them.
+- **AI Scripts** carry all of this: each scene with its narration, characters, places, things, text, camera, length and maker; the video's voice & style; and its characters, places and things with their descriptions. Open a script to change any of it. **Create** makes the video with it all: the characters, places and things become its story (names the project already has are used from there).
+
+## Templates: how scenes the studio makes look and move
+
+**Resources → Templates** is shared by every project. Its menu along the top has **Templates**, one page per kind of **block** (**Layouts**, **Backgrounds**, **Characters**, **Big text**, **Captions**, **Camera**, **Transitions** and **Sound**), and **Custom audios** and **Custom images**.
+
+- **A block** is a style and a move, never a picture. For example, a background block makes the place picture slowly zoom in or pan, and a character block slides a character in and lets it gently bob. The pictures come from each scene's characters, places and things. **Point at a card** to play it in a sample scene.
+- **Built-in blocks and templates come with the studio** (the `templates/` folder in the app) and can't be changed. **⧉ Duplicate** one to make your own, with its own settings (speed, colours, font, size, position, volume). Yours are kept in `user-data/templates/`.
+- **A template** picks one block from each kind, and can set those blocks' settings for itself, so the same "Slow zoom in" can be slow in one template and quick in another. Click a template to open it on its own page: the blocks on the left (open one to change its settings), the template playing in the middle, and **what it needs** on the right.
+- **What it needs** is worked out from its blocks: how many characters (from its layout), a place picture (from its background), on-screen text (needed by "Text only" layouts, not shown by "No big text").
+- **Custom audios** and **Custom images** are your files from Catalog → Audio and Catalog → Images (one library: adding a file in either place adds it to both). Add files there, or find free audio with **Openverse** (below). A **Sound** block can play one of your tracks (its **Track** setting; empty = one is picked by its mood), and a **background** block can show one of your pictures (its **Picture** setting; empty = the scene's place), for example a logo backdrop for a title card.
+- The studio starts with 6 templates: **Story card**, **Two characters**, **Caption punch**, **Place reveal**, **Dramatic moment** and **Title / end card**.
+
+**Using them:**
+
+- **A project** picks the templates it uses and its default (its page → Defaults for every video → Voice & style), so its videos keep one look.
+- **A video** can choose another default, tick more templates for itself, and choose its own **music** (a Sound block) over the template's (its **Voice & style** tab).
+- **A scene** can pick its own template and **change a part of it** just for that scene, for example the camera "Zoom on face" for the dramatic line (Clip tab → Scene).
+- **Each scene is checked against its template:** "needs 2 characters, has 1", "needs a place", "needs on-screen text", or "Krishna has no picture yet". **AI Scripts** shows the same check for each scene before you create the video.
+- A template in use can't be deleted; neither can a block one of your templates uses.
+
+![Resources → Templates](/guide/templates.jpg)
+
+![A template on its own page: its blocks, the template playing, what it needs](/guide/template-editor.jpg)
+
 ![⑂ Split into clips: the script's parts become clips on the scene board](/guide/split-script.mp4)
 
 1. Pick a project → **＋** (beside **Edit project**) for a **New video**. Type a title, an optional **script** (voiceover, on-screen text, notes), and one clip idea per line (most videos are 3–6 clips of 5 seconds). Then either:
@@ -259,7 +294,7 @@ The video's page is laid out like an editor:
    - **↑ ↓** change the clip order.
 5. When the clips are ready, click **Build**. Each clip is cropped and fitted to the project's shape and they're joined in order into `final.mp4`, in one go (plus the project's other formats). If you change clips or the crop afterwards, the page tells you to rebuild.
 
-**Resources → Watermarks** is where watermarks are made, edited and sorted. Each is a **card** with its preview; the bar above filters them (text, pictures, waiting), searches and sorts. **Click a card** to edit it on **a page of its own**, laid out like the video editor: what it is on the left, a large canvas in the middle (the shapes above it), and where it sits on the right; **Save watermark** keeps it, and changes not saved yet wait while you look elsewhere. **✨ Make on a site** describes a logo and has an image site from the catalog draw it: the prompt is copied, the site opens, and the first picture you download from it becomes the watermark (white made see-through if ticked). **Drag** a watermark onto a folder to move it in, or onto the list to take it out. **＋** opens the editor for a new one: a **picture** (a PNG with a see-through background works best; kept in `user-data/watermarks/pictures/`, apart from Catalog → Images) or a line of **text** with a **font** (the Mac's own fonts), **colour** and **style** (shadow, outline, dark box or plain), with a live preview. **Where it sits** sets its default place, size and opacity for every video shape: pick a shape (9:16, 4:5, 1:1, 16:9, 2:3, 4:3) to see it there, and tick **Only for this shape** to give that shape its own place. Folders (the folder button; rename or remove on hover) group them; each watermark's folder menu moves it.
+**Resources → Branding → Watermarks** is where watermarks are made, edited and sorted. Each is a **card** with its preview; the bar above filters them (text, pictures, waiting), searches and sorts. **Click a card** to edit it on **a page of its own**, laid out like the video editor: what it is on the left, a large canvas in the middle (the shapes above it), and where it sits on the right; **Save watermark** keeps it, and changes not saved yet wait while you look elsewhere. **✨ Make on a site** describes a logo and has an image site from the catalog draw it: the prompt is copied, the site opens, and the first picture you download from it becomes the watermark (white made see-through if ticked). **Drag** a watermark onto a folder to move it in, or onto the list to take it out. **＋** opens the editor for a new one: a **picture** (a PNG with a see-through background works best; kept in `user-data/watermarks/pictures/`, apart from Catalog → Images) or a line of **text** with a **font** (the Mac's own fonts), **colour** and **style** (shadow, outline, dark box or plain), with a live preview. **Where it sits** sets its default place, size and opacity for every video shape: pick a shape (9:16, 4:5, 1:1, 16:9, 2:3, 4:3) to see it there, and tick **Only for this shape** to give that shape its own place. Folders (the folder button; rename or remove on hover) group them; each watermark's folder menu moves it.
 
 ![A watermark's own page: what it is, a large canvas, where it sits](/guide/watermark-editor.jpg)
 
@@ -324,6 +359,8 @@ Explanations sit behind **?** buttons: point at one to read it, click it to keep
 
 **New project** asks first what the project does (**Video generation** or **Video clipping**; point at one to read about it) and its site (icons; point at one for its plan, notes and limit), then only its **basics** (name, topic, folder, description, picture). It starts vertical; the shape, prompt words, crop, watermarks and publishing are set afterwards in **Edit project**.
 
+### Lists as cards, and ＋ for new things
+
 **Videos in this project** shows each video as a card (a frame of it, its clips and where it's posted), with the same filters as All generations, a search box and a sort menu.
 
 ![A project's videos as cards, with filters, search and sort](/guide/project-videos.jpg)
@@ -336,7 +373,7 @@ Explanations sit behind **?** buttons: point at one to read it, click it to keep
 
 Hover labels and **?** explanations show over pop-ups too. Every pop-up has **×** at the top right. Closing one that has changes not saved yet (×, Esc or Cancel) asks first: **Save**, **Don't save** or **Keep editing**. Folding a section with changes not saved (a project's crop or defaults, say) asks the same.
 
-**Resources** in the left menu holds **Concepts** (AI Scripts and the Idea Board), the **Catalog**, Captions & hashtags and Watermarks. AI Scripts groups scripts by the project they're for. Every project picker (Idea Board, inbox, All generations) lists projects outside folders first, then one folding group per folder.
+**Resources** in the left menu holds **Concepts** (AI Scripts and the Idea Board), the **Catalog**, **Branding** (Hashtags, Captions and Watermarks) and **Templates**. AI Scripts groups scripts by the project they're for. Every project picker (Idea Board, inbox, All generations) lists projects outside folders first, then one folding group per folder.
 
 Icon buttons (📥 downloads folder, 📝 back to script, ⇤ ⇥ start/end here, 📋 copy the time, ✂ crop & watermark, ↺ reset, ⬇ export, 📂 show in Finder, 📎 add a file, 🗑 delete, 🔁 loop) show their name when you point at them.
 
@@ -384,6 +421,18 @@ On a video's page, **Final video → Sound** mixes them in when it's built:
 
 **Licences matter:** free AI music (Suno's free plan, ElevenLabs' free plan) is non-commercial; YouTube Audio Library music is safest for Shorts; Pixabay tracks can draw a Content ID claim you dispute with its licence. The notes on each site say which.
 
+## Openverse: free music and sounds
+
+**Your audio** (in Catalog → Audio and Templates → Custom audios) shows each file as a card: **▶** plays it (one at a time, loaded only when you press it), with its kind, length and licence; the bar filters (music, sound effects, voiceovers, from Openverse, needing a credit), searches and sorts; **＋** adds files; **⋮** renames it, changes its kind or note, copies its credit, opens its source, or deletes it.
+
+**Catalog → Audio** (and **Resources → Templates → Custom audios**) has an **Openverse** search: WordPress's free search of over 800,000 openly licensed audio files (music, sound effects, ambience). No account, and no limit in the studio (Openverse itself allows a limited number of searches an hour). Openverse is also a card in Catalog → Audio.
+
+- Type what you want (for example *temple bells*, *calm flute*, *whoosh*), choose **Music** or **Sound effects** and a length, and press **Search**. **▶** plays a result (streamed from its source only when you press it).
+- **Save** puts it in your audio with its **licence**, **creator**, **source** link and **credit line** kept beside it. Saving the same file twice doesn't make a copy.
+- **Licences:** by default only **CC0**, **Public Domain** and **CC BY** are shown: they allow monetised videos and changes (trimming, looping, lowering it under a voice). CC BY needs a credit: **📋 Copy credit** on the file, then paste it into the caption or description. Tick **All licences** to also see ones with limits (non-commercial, no changes, share-alike): they're marked ⚠, and saving one asks first.
+- Openverse asks you to double-check each licence on the source page (**source ↗**). Some openly licensed tracks are wrongly registered in YouTube's Content ID, so for monetised videos CC0 is safest.
+- The search goes from the studio to Openverse's address in `settings.txt` (`openverseApi`); the page never talks to Openverse.
+
 ## Captions: a captioned version
 
 **Catalog → Captions** lists sites that add animated captions to a finished video (CapCut, VEED, Kapwing, Captions, Zubtitle, …), with their free-plan limits and watermarks. On a video's page, **Final video → Captions**:
@@ -396,7 +445,9 @@ On a video's page, **Final video → Sound** mixes them in when it's built:
 
 A video's **Captions** tab has a **Captions** menu: **Same as the project**, **No captions** (the plain video is posted, even if a captioned version was made) or **Caption it on a site**. A project's default is in its page → **Defaults for every video → Captions**, where **No captions** is one of the choices.
 
-## Captions & hashtags
+## Hashtags and captions
+
+In **Resources → Branding**: **Hashtags** and **Captions** are two tabs of their own (the menu at the top), next to **Watermarks**.
 
 ![Captions & hashtags as cards, each with a ⋮ menu](/guide/captions-hashtags.jpg)
 

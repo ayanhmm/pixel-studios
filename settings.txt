@@ -26,6 +26,8 @@ youtubeThumbnail = https://www.googleapis.com/upload/youtube/v3/thumbnails/set
 # Links to a video once it is up ({id} = the video's id).
 youtubeWatchUrl = https://www.youtube.com/watch?v={id}
 youtubeShortsUrl = https://www.youtube.com/shorts/{id}
+# Openverse: WordPress's free search of openly licensed audio (no account, no key). Catalog > Audio > Openverse searches it.
+openverseApi = https://api.openverse.org/v1
 
 # ---------------------------------------------------------------- site catalog
 # The built-in AI video sites you can pick for a project. One per line:
@@ -84,6 +86,7 @@ capsite = Submagic captions | https://app.submagic.co | The best-known viral cap
 # ---------------------------------------------------------------- audio sites
 # Music and voiceovers for Final video > Sound. Download from the site, then add the file in Catalog > Audio.
 # Check each track's licence before posting on a monetised account. Researched 2026-11-27.
+audiosite = Openverse | https://openverse.org/search/audio | Music, sound effects and ambience: over 800,000 openly licensed files. Search and save them right here in Catalog > Audio (no account, no limit in the studio). Prefer CC0; CC BY needs a credit line (kept with each file). | | free
 audiosite = YouTube Audio Library | https://studio.youtube.com | Music: free music and sound effects in YouTube Studio > Audio Library. Not claimed by Content ID and fine to monetise on YouTube; credit Creative Commons tracks (or filter Attribution not required). Safest for Shorts. | | free
 audiosite = Pixabay Music | https://pixabay.com/music/ | Music: free, no credit needed, fine in monetised videos. Some tracks are in Content ID, so a claim can happen: dispute it with your Pixabay licence. | | free
 audiosite = Uppbeat | https://uppbeat.io/browse/music | Music: free plan covers part of the catalogue, with a few downloads a month; paste its credit code into YouTube descriptions to avoid claims. | | free + paid

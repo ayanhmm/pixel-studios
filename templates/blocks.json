@@ -1,0 +1,1443 @@
+{
+ "_note": "Built-in template blocks: part of the app, not user data. Your own blocks are copies of these, in user-data/templates/blocks/.",
+ "kinds": [
+  [
+   "layout",
+   "Layouts",
+   "Where things sit: how many characters, and where the text and captions go."
+  ],
+  [
+   "background",
+   "Backgrounds",
+   "How the place picture (from the scene's story items) moves behind everything."
+  ],
+  [
+   "character",
+   "Characters",
+   "How characters come in and what they do while on screen."
+  ],
+  [
+   "big_text",
+   "Big text",
+   "The scene's on-screen text: its look and how it appears."
+  ],
+  [
+   "captions",
+   "Captions",
+   "The narration shown as it's spoken."
+  ],
+  [
+   "camera",
+   "Camera",
+   "A move over the whole scene."
+  ],
+  [
+   "transition",
+   "Transitions",
+   "How the scene ends and the next one begins."
+  ],
+  [
+   "sound",
+   "Sound",
+   "The music under the voice. A video can choose its own."
+  ]
+ ],
+ "blocks": [
+  {
+   "id": "full-picture",
+   "kind": "layout",
+   "name": "Full-screen picture",
+   "motion": "full",
+   "note": "The place picture fills the screen; text and captions over it. No characters.",
+   "settings": [
+    {
+     "key": "text_at",
+     "label": "Big text at",
+     "type": "select",
+     "default": "top",
+     "options": [
+      "top",
+      "middle",
+      "bottom"
+     ]
+    }
+   ],
+   "needs": {
+    "characters": 0
+   }
+  },
+  {
+   "id": "one-centre",
+   "kind": "layout",
+   "name": "One character, centre",
+   "motion": "one-centre",
+   "note": "One character in the middle, in front of the place.",
+   "settings": [
+    {
+     "key": "size",
+     "label": "Character size",
+     "type": "number",
+     "default": 62,
+     "min": 30,
+     "max": 95,
+     "step": 1,
+     "unit": "% of height"
+    },
+    {
+     "key": "text_at",
+     "label": "Big text at",
+     "type": "select",
+     "default": "top",
+     "options": [
+      "top",
+      "middle",
+      "bottom"
+     ]
+    }
+   ],
+   "needs": {
+    "characters": 1
+   }
+  },
+  {
+   "id": "one-left-text-right",
+   "kind": "layout",
+   "name": "Character left, text right",
+   "motion": "one-left",
+   "note": "A character on the left, the big text beside it on the right.",
+   "settings": [
+    {
+     "key": "size",
+     "label": "Character size",
+     "type": "number",
+     "default": 58,
+     "min": 30,
+     "max": 95,
+     "step": 1,
+     "unit": "% of height"
+    }
+   ],
+   "needs": {
+    "characters": 1
+   }
+  },
+  {
+   "id": "two-facing",
+   "kind": "layout",
+   "name": "Two characters facing",
+   "motion": "two",
+   "note": "Two characters facing each other, one each side.",
+   "settings": [
+    {
+     "key": "size",
+     "label": "Character size",
+     "type": "number",
+     "default": 52,
+     "min": 30,
+     "max": 90,
+     "step": 1,
+     "unit": "% of height"
+    },
+    {
+     "key": "gap",
+     "label": "Space between",
+     "type": "number",
+     "default": 30,
+     "min": 0,
+     "max": 60,
+     "step": 1,
+     "unit": "%"
+    }
+   ],
+   "needs": {
+    "characters": 2
+   }
+  },
+  {
+   "id": "text-only",
+   "kind": "layout",
+   "name": "Text only",
+   "motion": "text-only",
+   "note": "Big words on a colour or a blurred picture. No characters, no place needed.",
+   "settings": [
+    {
+     "key": "text_at",
+     "label": "Big text at",
+     "type": "select",
+     "default": "middle",
+     "options": [
+      "top",
+      "middle",
+      "bottom"
+     ]
+    }
+   ],
+   "needs": {
+    "characters": 0,
+    "text": true
+   }
+  },
+  {
+   "id": "still",
+   "kind": "background",
+   "name": "Still",
+   "motion": "still",
+   "note": "The place picture doesn't move.",
+   "settings": [
+    {
+     "key": "picture",
+     "label": "Picture",
+     "type": "image",
+     "default": ""
+    }
+   ],
+   "needs": {
+    "place": true
+   }
+  },
+  {
+   "id": "slow-zoom-in",
+   "kind": "background",
+   "name": "Slow zoom in",
+   "motion": "zoom",
+   "note": "The place picture slowly grows.",
+   "settings": [
+    {
+     "key": "picture",
+     "label": "Picture",
+     "type": "image",
+     "default": ""
+    },
+    {
+     "key": "from",
+     "label": "From",
+     "type": "number",
+     "default": 100,
+     "min": 80,
+     "max": 200,
+     "step": 1,
+     "unit": "%"
+    },
+    {
+     "key": "to",
+     "label": "To",
+     "type": "number",
+     "default": 112,
+     "min": 80,
+     "max": 200,
+     "step": 1,
+     "unit": "%"
+    },
+    {
+     "key": "duration",
+     "label": "Takes",
+     "type": "number",
+     "default": 6,
+     "min": 0.5,
+     "max": 20,
+     "step": 0.5,
+     "unit": "s"
+    }
+   ],
+   "needs": {
+    "place": true
+   }
+  },
+  {
+   "id": "slow-zoom-out",
+   "kind": "background",
+   "name": "Slow zoom out",
+   "motion": "zoom",
+   "note": "The place picture slowly shrinks back.",
+   "settings": [
+    {
+     "key": "picture",
+     "label": "Picture",
+     "type": "image",
+     "default": ""
+    },
+    {
+     "key": "from",
+     "label": "From",
+     "type": "number",
+     "default": 115,
+     "min": 80,
+     "max": 200,
+     "step": 1,
+     "unit": "%"
+    },
+    {
+     "key": "to",
+     "label": "To",
+     "type": "number",
+     "default": 100,
+     "min": 80,
+     "max": 200,
+     "step": 1,
+     "unit": "%"
+    },
+    {
+     "key": "duration",
+     "label": "Takes",
+     "type": "number",
+     "default": 6,
+     "min": 0.5,
+     "max": 20,
+     "step": 0.5,
+     "unit": "s"
+    }
+   ],
+   "needs": {
+    "place": true
+   }
+  },
+  {
+   "id": "pan-left",
+   "kind": "background",
+   "name": "Pan left",
+   "motion": "pan",
+   "note": "Glides across the place picture, right to left.",
+   "settings": [
+    {
+     "key": "picture",
+     "label": "Picture",
+     "type": "image",
+     "default": ""
+    },
+    {
+     "key": "distance",
+     "label": "Distance",
+     "type": "number",
+     "default": 10,
+     "min": 1,
+     "max": 40,
+     "step": 1,
+     "unit": "%"
+    },
+    {
+     "key": "direction",
+     "label": "Direction",
+     "type": "select",
+     "default": "left",
+     "options": [
+      "left",
+      "right"
+     ]
+    },
+    {
+     "key": "duration",
+     "label": "Takes",
+     "type": "number",
+     "default": 6,
+     "min": 0.5,
+     "max": 20,
+     "step": 0.5,
+     "unit": "s"
+    }
+   ],
+   "needs": {
+    "place": true
+   }
+  },
+  {
+   "id": "pan-right",
+   "kind": "background",
+   "name": "Pan right",
+   "motion": "pan",
+   "note": "Glides across the place picture, left to right.",
+   "settings": [
+    {
+     "key": "picture",
+     "label": "Picture",
+     "type": "image",
+     "default": ""
+    },
+    {
+     "key": "distance",
+     "label": "Distance",
+     "type": "number",
+     "default": 10,
+     "min": 1,
+     "max": 40,
+     "step": 1,
+     "unit": "%"
+    },
+    {
+     "key": "direction",
+     "label": "Direction",
+     "type": "select",
+     "default": "right",
+     "options": [
+      "left",
+      "right"
+     ]
+    },
+    {
+     "key": "duration",
+     "label": "Takes",
+     "type": "number",
+     "default": 6,
+     "min": 0.5,
+     "max": 20,
+     "step": 0.5,
+     "unit": "s"
+    }
+   ],
+   "needs": {
+    "place": true
+   }
+  },
+  {
+   "id": "blur-behind",
+   "kind": "background",
+   "name": "Blurred behind",
+   "motion": "blur",
+   "note": "The place picture softly blurred, so the characters and text stand out.",
+   "settings": [
+    {
+     "key": "picture",
+     "label": "Picture",
+     "type": "image",
+     "default": ""
+    },
+    {
+     "key": "blur",
+     "label": "Blur",
+     "type": "number",
+     "default": 8,
+     "min": 0,
+     "max": 30,
+     "step": 1,
+     "unit": "px"
+    },
+    {
+     "key": "dim",
+     "label": "Darken",
+     "type": "number",
+     "default": 25,
+     "min": 0,
+     "max": 80,
+     "step": 1,
+     "unit": "%"
+    }
+   ],
+   "needs": {
+    "place": true
+   }
+  },
+  {
+   "id": "solid-colour",
+   "kind": "background",
+   "name": "Solid colour",
+   "motion": "colour",
+   "note": "A plain colour or gradient; no place picture needed.",
+   "settings": [
+    {
+     "key": "colour",
+     "label": "Colour",
+     "type": "colour",
+     "default": "#1b1f3a"
+    },
+    {
+     "key": "colour2",
+     "label": "Fades to",
+     "type": "colour",
+     "default": "#3a1b3a"
+    }
+   ],
+   "needs": {
+    "place": false
+   }
+  },
+  {
+   "id": "slide-in-left",
+   "kind": "character",
+   "name": "Slide in from the left",
+   "motion": "slide-left",
+   "note": "Slides in from the left edge, then gently bobs.",
+   "settings": [
+    {
+     "key": "delay",
+     "label": "Starts after",
+     "type": "number",
+     "default": 0.4,
+     "min": 0,
+     "max": 5,
+     "step": 0.1,
+     "unit": "s"
+    },
+    {
+     "key": "enter",
+     "label": "Coming in takes",
+     "type": "number",
+     "default": 0.7,
+     "min": 0.1,
+     "max": 3,
+     "step": 0.1,
+     "unit": "s"
+    },
+    {
+     "key": "bob",
+     "label": "Bob while there",
+     "type": "number",
+     "default": 2,
+     "min": 0,
+     "max": 10,
+     "step": 0.5,
+     "unit": "% of height"
+    }
+   ]
+  },
+  {
+   "id": "slide-in-right",
+   "kind": "character",
+   "name": "Slide in from the right",
+   "motion": "slide-right",
+   "note": "Slides in from the right edge, then gently bobs.",
+   "settings": [
+    {
+     "key": "delay",
+     "label": "Starts after",
+     "type": "number",
+     "default": 0.4,
+     "min": 0,
+     "max": 5,
+     "step": 0.1,
+     "unit": "s"
+    },
+    {
+     "key": "enter",
+     "label": "Coming in takes",
+     "type": "number",
+     "default": 0.7,
+     "min": 0.1,
+     "max": 3,
+     "step": 0.1,
+     "unit": "s"
+    },
+    {
+     "key": "bob",
+     "label": "Bob while there",
+     "type": "number",
+     "default": 2,
+     "min": 0,
+     "max": 10,
+     "step": 0.5,
+     "unit": "% of height"
+    }
+   ]
+  },
+  {
+   "id": "pop-in",
+   "kind": "character",
+   "name": "Pop in",
+   "motion": "pop",
+   "note": "Pops up with a small bounce.",
+   "settings": [
+    {
+     "key": "delay",
+     "label": "Starts after",
+     "type": "number",
+     "default": 0.4,
+     "min": 0,
+     "max": 5,
+     "step": 0.1,
+     "unit": "s"
+    },
+    {
+     "key": "enter",
+     "label": "Coming in takes",
+     "type": "number",
+     "default": 0.7,
+     "min": 0.1,
+     "max": 3,
+     "step": 0.1,
+     "unit": "s"
+    },
+    {
+     "key": "bob",
+     "label": "Bob while there",
+     "type": "number",
+     "default": 2,
+     "min": 0,
+     "max": 10,
+     "step": 0.5,
+     "unit": "% of height"
+    }
+   ]
+  },
+  {
+   "id": "fade-in",
+   "kind": "character",
+   "name": "Fade in",
+   "motion": "fade",
+   "note": "Fades in softly.",
+   "settings": [
+    {
+     "key": "delay",
+     "label": "Starts after",
+     "type": "number",
+     "default": 0.4,
+     "min": 0,
+     "max": 5,
+     "step": 0.1,
+     "unit": "s"
+    },
+    {
+     "key": "enter",
+     "label": "Coming in takes",
+     "type": "number",
+     "default": 0.7,
+     "min": 0.1,
+     "max": 3,
+     "step": 0.1,
+     "unit": "s"
+    },
+    {
+     "key": "bob",
+     "label": "Bob while there",
+     "type": "number",
+     "default": 2,
+     "min": 0,
+     "max": 10,
+     "step": 0.5,
+     "unit": "% of height"
+    }
+   ]
+  },
+  {
+   "id": "still-character",
+   "kind": "character",
+   "name": "Still",
+   "motion": "still",
+   "note": "Just there, no movement.",
+   "settings": []
+  },
+  {
+   "id": "breathe",
+   "kind": "character",
+   "name": "Breathing",
+   "motion": "breathe",
+   "note": "Stays in place, slowly growing and shrinking a little, as if breathing.",
+   "settings": [
+    {
+     "key": "amount",
+     "label": "How much",
+     "type": "number",
+     "default": 2,
+     "min": 0,
+     "max": 8,
+     "step": 0.5,
+     "unit": "%"
+    }
+   ]
+  },
+  {
+   "id": "gold-fade",
+   "kind": "big_text",
+   "name": "Gold, fading in",
+   "motion": "fade",
+   "note": "Gold letters fade in.",
+   "settings": [
+    {
+     "key": "font",
+     "label": "Font",
+     "type": "font",
+     "default": "georgia-bold"
+    },
+    {
+     "key": "colour",
+     "label": "Colour",
+     "type": "colour",
+     "default": "#f2c14e"
+    },
+    {
+     "key": "size",
+     "label": "Size",
+     "type": "number",
+     "default": 7,
+     "min": 3,
+     "max": 16,
+     "step": 0.5,
+     "unit": "% of height"
+    },
+    {
+     "key": "delay",
+     "label": "Starts after",
+     "type": "number",
+     "default": 0.3,
+     "min": 0,
+     "max": 5,
+     "step": 0.1,
+     "unit": "s"
+    }
+   ]
+  },
+  {
+   "id": "typewriter",
+   "kind": "big_text",
+   "name": "Typewriter",
+   "motion": "type",
+   "note": "Letters appear one by one.",
+   "settings": [
+    {
+     "key": "font",
+     "label": "Font",
+     "type": "font",
+     "default": "courier-bold"
+    },
+    {
+     "key": "colour",
+     "label": "Colour",
+     "type": "colour",
+     "default": "#ffffff"
+    },
+    {
+     "key": "size",
+     "label": "Size",
+     "type": "number",
+     "default": 6,
+     "min": 3,
+     "max": 16,
+     "step": 0.5,
+     "unit": "% of height"
+    },
+    {
+     "key": "speed",
+     "label": "Letters a second",
+     "type": "number",
+     "default": 18,
+     "min": 4,
+     "max": 60,
+     "step": 1,
+     "unit": ""
+    }
+   ]
+  },
+  {
+   "id": "punch-centre",
+   "kind": "big_text",
+   "name": "Punch in",
+   "motion": "punch",
+   "note": "Big words punch in from large to normal, with a bounce.",
+   "settings": [
+    {
+     "key": "font",
+     "label": "Font",
+     "type": "font",
+     "default": "impact"
+    },
+    {
+     "key": "colour",
+     "label": "Colour",
+     "type": "colour",
+     "default": "#ffffff"
+    },
+    {
+     "key": "outline",
+     "label": "Outline",
+     "type": "colour",
+     "default": "#000000"
+    },
+    {
+     "key": "size",
+     "label": "Size",
+     "type": "number",
+     "default": 10,
+     "min": 4,
+     "max": 20,
+     "step": 0.5,
+     "unit": "% of height"
+    }
+   ]
+  },
+  {
+   "id": "lower-third",
+   "kind": "big_text",
+   "name": "Lower third",
+   "motion": "lower-third",
+   "note": "A coloured bar near the bottom with the text on it, like a TV name strap.",
+   "settings": [
+    {
+     "key": "font",
+     "label": "Font",
+     "type": "font",
+     "default": "arial-bold"
+    },
+    {
+     "key": "colour",
+     "label": "Text colour",
+     "type": "colour",
+     "default": "#ffffff"
+    },
+    {
+     "key": "bar",
+     "label": "Bar colour",
+     "type": "colour",
+     "default": "#d6609a"
+    },
+    {
+     "key": "size",
+     "label": "Size",
+     "type": "number",
+     "default": 4.5,
+     "min": 2,
+     "max": 10,
+     "step": 0.5,
+     "unit": "% of height"
+    }
+   ]
+  },
+  {
+   "id": "no-text",
+   "kind": "big_text",
+   "name": "No big text",
+   "motion": "none",
+   "note": "No on-screen text, even if the scene has some.",
+   "settings": [],
+   "needs": {
+    "text": false
+   }
+  },
+  {
+   "id": "word-highlight",
+   "kind": "captions",
+   "name": "Word by word",
+   "motion": "words",
+   "note": "The narration at the bottom; each word lights up as it's spoken.",
+   "settings": [
+    {
+     "key": "font",
+     "label": "Font",
+     "type": "font",
+     "default": "arial-black"
+    },
+    {
+     "key": "colour",
+     "label": "Colour",
+     "type": "colour",
+     "default": "#ffffff"
+    },
+    {
+     "key": "highlight",
+     "label": "Spoken word",
+     "type": "colour",
+     "default": "#f2c14e"
+    },
+    {
+     "key": "size",
+     "label": "Size",
+     "type": "number",
+     "default": 4.5,
+     "min": 2,
+     "max": 10,
+     "step": 0.5,
+     "unit": "% of height"
+    },
+    {
+     "key": "position",
+     "label": "Where",
+     "type": "select",
+     "default": "bottom",
+     "options": [
+      "bottom",
+      "middle",
+      "top"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "karaoke-bar",
+   "kind": "captions",
+   "name": "Karaoke bar",
+   "motion": "karaoke",
+   "note": "A dark bar with the line; a colour fills it as it's spoken.",
+   "settings": [
+    {
+     "key": "font",
+     "label": "Font",
+     "type": "font",
+     "default": "arial-bold"
+    },
+    {
+     "key": "colour",
+     "label": "Colour",
+     "type": "colour",
+     "default": "#ffffff"
+    },
+    {
+     "key": "fill",
+     "label": "Fill colour",
+     "type": "colour",
+     "default": "#6aa8ff"
+    },
+    {
+     "key": "size",
+     "label": "Size",
+     "type": "number",
+     "default": 4,
+     "min": 2,
+     "max": 10,
+     "step": 0.5,
+     "unit": "% of height"
+    }
+   ]
+  },
+  {
+   "id": "two-line",
+   "kind": "captions",
+   "name": "Two-line subtitles",
+   "motion": "subtitles",
+   "note": "Plain subtitles, two lines at a time.",
+   "settings": [
+    {
+     "key": "font",
+     "label": "Font",
+     "type": "font",
+     "default": "arial-bold"
+    },
+    {
+     "key": "colour",
+     "label": "Colour",
+     "type": "colour",
+     "default": "#ffffff"
+    },
+    {
+     "key": "size",
+     "label": "Size",
+     "type": "number",
+     "default": 3.5,
+     "min": 2,
+     "max": 10,
+     "step": 0.5,
+     "unit": "% of height"
+    }
+   ]
+  },
+  {
+   "id": "no-captions",
+   "kind": "captions",
+   "name": "No captions",
+   "motion": "none",
+   "note": "No words for the narration on screen.",
+   "settings": []
+  },
+  {
+   "id": "camera-still",
+   "kind": "camera",
+   "name": "Still",
+   "motion": "still",
+   "note": "No camera move.",
+   "settings": []
+  },
+  {
+   "id": "push-in",
+   "kind": "camera",
+   "name": "Push in",
+   "motion": "push",
+   "note": "Slowly moves closer over the scene.",
+   "settings": [
+    {
+     "key": "amount",
+     "label": "How far",
+     "type": "number",
+     "default": 12,
+     "min": 1,
+     "max": 60,
+     "step": 1,
+     "unit": "%"
+    },
+    {
+     "key": "duration",
+     "label": "Takes",
+     "type": "number",
+     "default": 5,
+     "min": 0.5,
+     "max": 20,
+     "step": 0.5,
+     "unit": "s"
+    }
+   ]
+  },
+  {
+   "id": "pull-out",
+   "kind": "camera",
+   "name": "Pull out",
+   "motion": "pull",
+   "note": "Starts close and slowly moves back.",
+   "settings": [
+    {
+     "key": "amount",
+     "label": "How far",
+     "type": "number",
+     "default": 12,
+     "min": 1,
+     "max": 60,
+     "step": 1,
+     "unit": "%"
+    },
+    {
+     "key": "duration",
+     "label": "Takes",
+     "type": "number",
+     "default": 5,
+     "min": 0.5,
+     "max": 20,
+     "step": 0.5,
+     "unit": "s"
+    }
+   ]
+  },
+  {
+   "id": "camera-pan",
+   "kind": "camera",
+   "name": "Pan",
+   "motion": "pan",
+   "note": "Moves sideways across the whole scene.",
+   "settings": [
+    {
+     "key": "direction",
+     "label": "Direction",
+     "type": "select",
+     "default": "left",
+     "options": [
+      "left",
+      "right"
+     ]
+    },
+    {
+     "key": "distance",
+     "label": "Distance",
+     "type": "number",
+     "default": 8,
+     "min": 1,
+     "max": 30,
+     "step": 1,
+     "unit": "%"
+    },
+    {
+     "key": "duration",
+     "label": "Takes",
+     "type": "number",
+     "default": 5,
+     "min": 0.5,
+     "max": 20,
+     "step": 0.5,
+     "unit": "s"
+    }
+   ]
+  },
+  {
+   "id": "zoom-on-face",
+   "kind": "camera",
+   "name": "Zoom on face",
+   "motion": "face",
+   "note": "Moves in on the (first) character's face: for the dramatic line.",
+   "settings": [
+    {
+     "key": "amount",
+     "label": "How close",
+     "type": "number",
+     "default": 45,
+     "min": 10,
+     "max": 150,
+     "step": 5,
+     "unit": "%"
+    },
+    {
+     "key": "delay",
+     "label": "Starts after",
+     "type": "number",
+     "default": 1,
+     "min": 0,
+     "max": 6,
+     "step": 0.1,
+     "unit": "s"
+    },
+    {
+     "key": "duration",
+     "label": "Takes",
+     "type": "number",
+     "default": 1.2,
+     "min": 0.2,
+     "max": 6,
+     "step": 0.1,
+     "unit": "s"
+    }
+   ]
+  },
+  {
+   "id": "shake",
+   "kind": "camera",
+   "name": "Shake",
+   "motion": "shake",
+   "note": "A short shake, for impact.",
+   "settings": [
+    {
+     "key": "strength",
+     "label": "Strength",
+     "type": "number",
+     "default": 2,
+     "min": 0.5,
+     "max": 8,
+     "step": 0.5,
+     "unit": "%"
+    },
+    {
+     "key": "delay",
+     "label": "Starts after",
+     "type": "number",
+     "default": 0.6,
+     "min": 0,
+     "max": 6,
+     "step": 0.1,
+     "unit": "s"
+    },
+    {
+     "key": "duration",
+     "label": "Lasts",
+     "type": "number",
+     "default": 0.6,
+     "min": 0.1,
+     "max": 3,
+     "step": 0.1,
+     "unit": "s"
+    }
+   ]
+  },
+  {
+   "id": "cut",
+   "kind": "transition",
+   "name": "Cut",
+   "motion": "cut",
+   "note": "Straight to the next scene.",
+   "settings": []
+  },
+  {
+   "id": "crossfade",
+   "kind": "transition",
+   "name": "Crossfade",
+   "motion": "fade",
+   "note": "Fades into the next scene.",
+   "settings": [
+    {
+     "key": "duration",
+     "label": "Takes",
+     "type": "number",
+     "default": 0.6,
+     "min": 0.1,
+     "max": 3,
+     "step": 0.1,
+     "unit": "s"
+    }
+   ]
+  },
+  {
+   "id": "dip-to-black",
+   "kind": "transition",
+   "name": "Dip to black",
+   "motion": "black",
+   "note": "Fades to black, then into the next scene.",
+   "settings": [
+    {
+     "key": "duration",
+     "label": "Takes",
+     "type": "number",
+     "default": 0.8,
+     "min": 0.1,
+     "max": 3,
+     "step": 0.1,
+     "unit": "s"
+    }
+   ]
+  },
+  {
+   "id": "flash",
+   "kind": "transition",
+   "name": "Flash",
+   "motion": "flash",
+   "note": "A white flash, for a big moment.",
+   "settings": [
+    {
+     "key": "duration",
+     "label": "Takes",
+     "type": "number",
+     "default": 0.3,
+     "min": 0.1,
+     "max": 2,
+     "step": 0.1,
+     "unit": "s"
+    },
+    {
+     "key": "colour",
+     "label": "Colour",
+     "type": "colour",
+     "default": "#ffffff"
+    }
+   ]
+  },
+  {
+   "id": "whip",
+   "kind": "transition",
+   "name": "Whip",
+   "motion": "whip",
+   "note": "A fast blurred swipe sideways.",
+   "settings": [
+    {
+     "key": "direction",
+     "label": "Direction",
+     "type": "select",
+     "default": "left",
+     "options": [
+      "left",
+      "right"
+     ]
+    },
+    {
+     "key": "duration",
+     "label": "Takes",
+     "type": "number",
+     "default": 0.4,
+     "min": 0.1,
+     "max": 2,
+     "step": 0.1,
+     "unit": "s"
+    }
+   ]
+  },
+  {
+   "id": "no-music",
+   "kind": "sound",
+   "name": "No music",
+   "motion": "none",
+   "note": "Only the voice.",
+   "settings": []
+  },
+  {
+   "id": "soft-devotional",
+   "kind": "sound",
+   "name": "Soft devotional",
+   "motion": "music",
+   "note": "Gentle, devotional music.",
+   "settings": [
+    {
+     "key": "track",
+     "label": "Track",
+     "type": "audio",
+     "default": ""
+    },
+    {
+     "key": "volume",
+     "label": "Volume",
+     "type": "number",
+     "default": 30,
+     "min": 0,
+     "max": 100,
+     "step": 5,
+     "unit": "%"
+    },
+    {
+     "key": "duck",
+     "label": "Quieter while the voice speaks",
+     "type": "select",
+     "default": "yes",
+     "options": [
+      "yes",
+      "no"
+     ]
+    },
+    {
+     "key": "fade",
+     "label": "Fade in and out",
+     "type": "number",
+     "default": 1,
+     "min": 0,
+     "max": 5,
+     "step": 0.5,
+     "unit": "s"
+    }
+   ]
+  },
+  {
+   "id": "calm",
+   "kind": "sound",
+   "name": "Calm",
+   "motion": "music",
+   "note": "Calm, slow music.",
+   "settings": [
+    {
+     "key": "track",
+     "label": "Track",
+     "type": "audio",
+     "default": ""
+    },
+    {
+     "key": "volume",
+     "label": "Volume",
+     "type": "number",
+     "default": 30,
+     "min": 0,
+     "max": 100,
+     "step": 5,
+     "unit": "%"
+    },
+    {
+     "key": "duck",
+     "label": "Quieter while the voice speaks",
+     "type": "select",
+     "default": "yes",
+     "options": [
+      "yes",
+      "no"
+     ]
+    },
+    {
+     "key": "fade",
+     "label": "Fade in and out",
+     "type": "number",
+     "default": 1,
+     "min": 0,
+     "max": 5,
+     "step": 0.5,
+     "unit": "s"
+    }
+   ]
+  },
+  {
+   "id": "epic",
+   "kind": "sound",
+   "name": "Epic",
+   "motion": "music",
+   "note": "Big, rising music.",
+   "settings": [
+    {
+     "key": "track",
+     "label": "Track",
+     "type": "audio",
+     "default": ""
+    },
+    {
+     "key": "volume",
+     "label": "Volume",
+     "type": "number",
+     "default": 30,
+     "min": 0,
+     "max": 100,
+     "step": 5,
+     "unit": "%"
+    },
+    {
+     "key": "duck",
+     "label": "Quieter while the voice speaks",
+     "type": "select",
+     "default": "yes",
+     "options": [
+      "yes",
+      "no"
+     ]
+    },
+    {
+     "key": "fade",
+     "label": "Fade in and out",
+     "type": "number",
+     "default": 1,
+     "min": 0,
+     "max": 5,
+     "step": 0.5,
+     "unit": "s"
+    }
+   ]
+  },
+  {
+   "id": "tense",
+   "kind": "sound",
+   "name": "Tense",
+   "motion": "music",
+   "note": "Tense, mysterious music.",
+   "settings": [
+    {
+     "key": "track",
+     "label": "Track",
+     "type": "audio",
+     "default": ""
+    },
+    {
+     "key": "volume",
+     "label": "Volume",
+     "type": "number",
+     "default": 30,
+     "min": 0,
+     "max": 100,
+     "step": 5,
+     "unit": "%"
+    },
+    {
+     "key": "duck",
+     "label": "Quieter while the voice speaks",
+     "type": "select",
+     "default": "yes",
+     "options": [
+      "yes",
+      "no"
+     ]
+    },
+    {
+     "key": "fade",
+     "label": "Fade in and out",
+     "type": "number",
+     "default": 1,
+     "min": 0,
+     "max": 5,
+     "step": 0.5,
+     "unit": "s"
+    }
+   ]
+  },
+  {
+   "id": "upbeat",
+   "kind": "sound",
+   "name": "Upbeat",
+   "motion": "music",
+   "note": "Light, quick, cheerful music.",
+   "settings": [
+    {
+     "key": "track",
+     "label": "Track",
+     "type": "audio",
+     "default": ""
+    },
+    {
+     "key": "volume",
+     "label": "Volume",
+     "type": "number",
+     "default": 30,
+     "min": 0,
+     "max": 100,
+     "step": 5,
+     "unit": "%"
+    },
+    {
+     "key": "duck",
+     "label": "Quieter while the voice speaks",
+     "type": "select",
+     "default": "yes",
+     "options": [
+      "yes",
+      "no"
+     ]
+    },
+    {
+     "key": "fade",
+     "label": "Fade in and out",
+     "type": "number",
+     "default": 1,
+     "min": 0,
+     "max": 5,
+     "step": 0.5,
+     "unit": "s"
+    }
+   ]
+  }
+ ]
+}

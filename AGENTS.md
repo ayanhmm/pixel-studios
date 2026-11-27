@@ -19,6 +19,10 @@ Pixel Studios is a local HTTP app (Java 21 standard library only, in `src/main/j
 | Order and join clips | ✅ yes | `POST .../order`, `POST .../build` |
 | Publish to Instagram / YouTube | ✅ yes, once the owner has connected them | `POST /api/reels/<id>/publish/<platform>/<account-id>/upload` |
 | Report how posted videos are doing | ✅ yes | `POST /api/publish/<platform>/stats`, then read `publish.<platform>.<account-id>.stats` |
+| Write scenes with narration, characters, on-screen text and a template | ✅ yes | Scene objects in a script (see **Scenes** and **Templates** below); the owner reviews them in AI Scripts |
+| Find free audio on Openverse and save it | ✅ yes, when the owner asks | `GET /api/openverse/search`, `POST /api/openverse/save` (only CC0, PDM and CC BY unless the owner says otherwise) |
+| Make or change templates and blocks | ⚠️ only when the owner asks | `POST /api/templates`, `POST /api/templates/blocks`; otherwise pick from the owner's templates by name |
+| **Render scenes into video with a voice** | ❌ **not yet** | The voice engine and renderer aren't built: scene fields and templates are recorded so scripts are ready for them |
 | **Connect Instagram or YouTube** | ❌ **no, the owner does this** | Tokens and Google sign-in are the owner's. Never ask for, type or handle passwords, tokens or client secrets. |
 
 ## Rules
@@ -69,11 +73,61 @@ When the owner asks you for video scripts ("write 5 scripts for my Nature projec
 | `title` | Short and specific. Becomes the video's title. |
 | `project` | A project id from `GET /api/state` → `projects[].id` (or the project's file name in `user-data/projects/`). If you're unsure, leave it out and the owner picks. |
 | `script` | Voiceover, on-screen text and timing notes, as plain text. Aim for the length of the video: about 2–3 words a second. |
-| `prompts` | 3–6 clip ideas, each one visible action about 5 seconds long (subject + action + setting). **Ideas only**: the project adds its own style words (`prompt_prefix` / `prompt_suffix`), so don't repeat style words here. Keep the subject worded the same across clips. |
+| `prompts` | 3–6 **scenes**, each one clip. A scene is either a line of text (one visible action about 5 seconds long: subject + action + setting) or an object with more (see **Scenes** below). **Ideas only**: the project adds its own style words (`prompt_prefix` / `prompt_suffix`), so don't repeat style words here. Keep the subject worded the same across scenes. |
+| `language`, `voice`, `subtitles`, `template`, `music_mood`, `maker`, `camera` | Optional: how the studio should make this video (see **Voice & style** below). Leave them out to use the project's. |
+| `story_items` | Optional: the video's characters, places and things, `[{kind: "character" \| "place" \| "thing", name, notes}]`, `notes` describing how each looks (kept the same in every scene). Names the project already has are used from there. |
 | `caption` | Instagram caption (under 2,200 characters; up to about 5 hashtags). Empty = the project's template. |
 | `youtube_title`, `youtube_description`, `youtube_tags` | YouTube text. Title at most 100 characters. Tags comma-separated (or a list). Empty = the project's template. |
 | `notes` | Anything the owner should check: sources for facts, doubts, alternatives, questions. Shown above the script; never published. |
 | `by` | Your name, shown on the card. |
+
+**Scenes.** A scene object has:
+
+| Field | What to put |
+|---|---|
+| `visual` | What's shown (the idea, as for a line of text). |
+| `narration` | The words spoken in this scene, in Hindi, English or Hinglish. Write Hindi words in Devanagari and English words in English letters (voices read romanised Hindi badly). |
+| `characters`, `places`, `things` | Names of the story items in it (lists, or comma-separated text). They're matched to `story_items` and the project's common ones by name; a name that's in neither becomes a new item. |
+| `on_screen_text` | Big words or a caption to show, if any (at most 300 characters). |
+| `camera` | A camera move: `Still`, `Slow push-in`, `Slow pull-out`, `Pan left`, `Pan right`, `Tilt up`, `Zoom on face`, `Orbit`, or your own words. It's also added to the prompt copied to video sites. |
+| `length` | A hint in seconds (0.5 to 600); leave it out to follow the narration. |
+| `template` | A template by name or id (`GET /api/state` → `templates.templates`), e.g. `Story card`. Leave it out for the video's or project's. |
+| `overrides` | Parts of the template changed for this scene only: `{slot: block name or id}`, slots `layout`, `background`, `character`, `big_text`, `captions`, `camera`, `transition`, `sound`. E.g. `{"camera": "Zoom on face"}`. |
+| `maker` | How it's made: `render` (the studio, from a template), `custom` (a scene whose code Claude writes), `site` (the project's video site, by hand as now) or `site:<site id>` (another video site). Leave it out for the video's or project's. |
+
+**Templates.** Pick from the owner's templates by name; don't design new blocks or templates unless the owner asks. Each template has `needs` (`characters`: how many, `place`: required / optional / none, `text`: required / optional / none): give each scene that many `characters`, a place when it's required, and `on_screen_text` when it's required. Unknown template or block names in a script are left out.
+
+**Voice & style.** For a video (or as a project's default): `language` (`en`, `hi` or `hinglish`), `voice`, `subtitles` (`true`/`false`: the narration shown on the video as it's spoken; not a caption site), `template` (a template's name or id; a project also has `templates`, the ones it uses, and a video may add `templates` and its own `sound` block), `music_mood` (e.g. `Calm`, `Epic`, `Devotional`), and the scenes' default `maker` and `camera`. `GET /api/state` → `render_options` lists the suggestions; any text is accepted for voice, template, mood and camera. The voice engine and renderer aren't built yet: these settings are recorded now so scripts are ready for them.
+
+**A script ready for templates** (scenes as objects; everything but `visual` is optional):
+
+```json
+{
+  "title": "The flute that stopped time",
+  "project": "cinematic-nature",
+  "language": "hinglish",
+  "template": "Story card",
+  "story_items": [
+    {"kind": "character", "name": "Krishna", "notes": "blue skin, yellow dhoti, peacock feather in his hair"},
+    {"kind": "place", "name": "Vrindavan riverbank", "notes": "Yamuna at dusk, kadamba trees, cows grazing"}
+  ],
+  "prompts": [
+    {"visual": "Krishna sits under a kadamba tree by the river, playing the flute",
+     "narration": "जब कृष्ण ने बांसुरी बजाई, पूरा वृंदावन रुक गया।",
+     "characters": ["Krishna"], "places": ["Vrindavan riverbank"],
+     "on_screen_text": "The flute that stopped time", "camera": "Slow push-in", "length": 6},
+    {"visual": "The cows stop grazing and turn towards the music", "narration": "Even the cows stopped to listen.",
+     "places": ["Vrindavan riverbank"], "template": "Place reveal"},
+    {"visual": "Close-up of Krishna smiling as he plays", "narration": "And the river forgot to flow.",
+     "characters": ["Krishna"], "places": ["Vrindavan riverbank"], "template": "Dramatic moment", "overrides": {"sound": "Calm"}}
+  ],
+  "caption": "The flute that stopped time. #krishna #mythology",
+  "notes": "Story from the Bhagavata Purana, book 10; check the retelling before posting.",
+  "by": "Claude Code"
+}
+```
+
+Check each scene against its template's `needs` (`GET /api/state` → `templates.templates[].needs`): the right number of `characters`, a place when `place` is `required`, `on_screen_text` when `text` is `required`. AI Scripts shows the owner what's missing.
 
 **Rules for scripts:**
 - **Don't repeat videos that exist.** Before writing, read the project's videos (`GET /api/state` → `reels` with that `project_id`, their `title`) and what's waiting in the inbox (`GET /api/agent-scripts`), and write only new ideas: no repeats or near-copies of those titles. The owner's prompt from the AI Scripts page lists them too.
@@ -159,18 +213,22 @@ Base URL: `http://127.0.0.1:8765/api`. Request bodies are JSON (`Content-Type: a
 | `DELETE /watermarks/<id>` | | Delete it (new builds leave it off) |
 | `POST /sites/<id>/watermarks` | `{areas: [{label?, x, y, w, h}]}` (% of the picture, at most 6) or `{reset: true}` | Where that site puts its watermark (owner's own areas, kept in `user-data/site-marks/<id>.json`). Sites in `/state` have `watermarks` (own or default), `watermarks_own`, `watermarks_default`, `watermarks_note`; defaults come from `defaults/watermarks.json`. |
 | `POST /sites/<id>/watermarks` | `{shape: "vertical" \| "landscape" \| "square" \| "portrait" \| "pin" \| "classic", areas}` or `{shape, same: true}` | Where the site puts its watermark on downloads of that shape, when it's elsewhere than on the others (`same` forgets it). Sites in `/state` have `watermarks_by_shape: {shape: areas}`. A new project's crop uses the areas for its shape. |
+| `POST /templates/blocks` | `{from: <block id>, name, note?, values?}` or `{id, name?, note?, values?}` | Make your own block as a copy of another (built-in or yours) with its own setting values, or change one of yours. Built-in blocks (`templates/blocks.json`) can't be changed. `DELETE /templates/blocks/<id>` (refused while a template, a video's sound or a scene uses it). |
+| `POST /templates` | `{from?: <template id>, name, note?, slots: {layout, background, character, big_text, captions, camera, transition, sound: <block id or name>}, settings?: {slot: {key: value}}}` or `{id, …}` | Make or change one of your templates (unique name; every slot a block of its kind; settings only for keys its blocks have). Built-in templates (`templates/templates.json`) can't be changed. `DELETE /templates/<id>` (refused while a project, video or scene uses it). `/state` → `templates: {kinds, blocks, templates}`; each template has `needs`, each block its `settings` (with defaults), `builtin`, and for yours `base`. Clips show `template_effective`, `sound_effective` and `template_check` (what's missing). Leave templates to the owner unless asked. Settings of type `image` and `audio` (a background's `picture`, a sound's `track`) take an id from `/state` → `images` / `audio`, or `""`. |
+| `GET /openverse/search?q=&category=music\|sound_effect&length=short\|medium\|long&all=1&page=` | | Search Openverse's openly licensed audio (through the studio; address `openverseApi` in settings.txt). Only CC0, PDM and CC BY unless `all=1`. Results: `{id, title, creator, license, license_version, license_url, landing, preview, duration (s), category, attribution, safe, warning}`. |
+| `POST /openverse/save` | `{id, kind?: "music" \| "effect" \| "voice", allow?: true}` | Save that Openverse file into Catalog → Audio with `source: "openverse"`, `license`, `creator`, `landing`, `credit`. A licence with limits (NC/ND/SA) is refused unless `allow: true`: only with the owner's say. Saving it twice returns the existing entry. |
 | `DELETE /sites/<id>` | | Remove an own site (refused while a project uses it) |
-| `POST /projects` | `{id?, name, topic, description?, folder?, source_url?, credit?, clip_length?, site, format: "vertical" \| "landscape", prompt_prefix, prompt_suffix, color, crop:{top,bottom,left,right,lock?}, brand?: {marks: [{mark, x?, y?, size?, opacity?}, … up to 6]} | {off: true}, times?: [{from, to, end}] (parts cut out of each new clip, in seconds; end = counted back from the end; a new project gets its site's timed marks; the older trim?: {start, end} still works), audio?: {mode: "clips" | "music" | "mix", pool: [audio ids given out in turn to new videos], volume, fade_in, fade_out, loop, site}, caption_site?, thumb_mode?: "template" | "pool" | "none", thumb_pool?: [image ids], crops?: [{id?, name, shape: "vertical" | "landscape" | "square" | "portrait" | "pin" (2:3) | "classic" (4:3) | "custom" (with width, height), preset?: "ig-post-square" | "yt-video" | … (which platform it's for; a label only), lock?, top, bottom, left, right}], caption_template, yt_title_template, yt_description_template, yt_tags, yt_privacy, yt_category, yt_made_for_kids, yt_synthetic, accounts: {instagram: [aid], youtube: [aid]}}` | Create, or update when `id` matches. Changing `format` re-crops every clip of the project. Templates use `{title}` and `{script}`. Crops are % cut from each edge of the downloaded video (0–90, at least 10% kept per axis). `crops` are up to 4 extra **versions**: every clip is also cropped into each (`clip.versions.<id>.file`) and Build also makes the finished video in each (`final_versions`); posting uses the main crop and `format`. `lock` only tells the page to keep the box in that shape. |
+| `POST /projects` | `{id?, name, topic, description?, folder?, source_url?, credit?, clip_length?, site, format: "vertical" \| "landscape", prompt_prefix, prompt_suffix, color, crop:{top,bottom,left,right,lock?}, brand?: {marks: [{mark, x?, y?, size?, opacity?}, … up to 6]} | {off: true}, times?: [{from, to, end}] (parts cut out of each new clip, in seconds; end = counted back from the end; a new project gets its site's timed marks; the older trim?: {start, end} still works), audio?: {mode: "clips" | "music" | "mix", pool: [audio ids given out in turn to new videos], volume, fade_in, fade_out, loop, site}, caption_site?, thumb_mode?: "template" | "pool" | "none", thumb_pool?: [image ids], crops?: [{id?, name, shape: "vertical" | "landscape" | "square" | "portrait" | "pin" (2:3) | "classic" (4:3) | "custom" (with width, height), preset?: "ig-post-square" | "yt-video" | … (which platform it's for; a label only), lock?, top, bottom, left, right}], caption_template, yt_title_template, yt_description_template, yt_tags, yt_privacy, yt_category, yt_made_for_kids, yt_synthetic, accounts: {instagram: [aid], youtube: [aid]}, language?, voice?, subtitles?, template?, music_mood?, maker?, camera?}` (the last ones: what its videos get by default, see **Voice & style**) | Create, or update when `id` matches. Changing `format` re-crops every clip of the project. Templates use `{title}` and `{script}`. Crops are % cut from each edge of the downloaded video (0–90, at least 10% kept per axis). `crops` are up to 4 extra **versions**: every clip is also cropped into each (`clip.versions.<id>.file`) and Build also makes the finished video in each (`final_versions`); posting uses the main crop and `format`. `lock` only tells the page to keep the box in that shape. |
 | `POST /projects/layout` | `{folders: [names in order], items: [{id, folder}] in order}` | The left menu's layout (the owner's drag and drop): project order, each project's folder (`""` = top), and folders in order, empty ones too. Rename a folder by sending its projects with the new name; remove one by leaving it out. Kept in `user-data/project-layout.json`; `/state` lists `projects` in this order and `folders` in theirs. Leave it to the owner unless asked. |
 | `DELETE /projects/<pid>` | | Only works when the project has no videos (its picture is deleted too) |
 | `POST /projects/<pid>/picture` | raw image bytes, header `X-Filename: name.jpg` | Set the project's picture (resized to 320 px into `images/projects/`; the old one is deleted). Field `picture` = path inside `user-data/`, served at `/user-data/<picture>`. |
 | `DELETE /projects/<pid>/picture` | | Remove it |
-| `POST /reels` | `{project_id, title, prompts:[...], script?, stage?: "making" \| "script", source_url?, credit?}` | Create a video, one clip per prompt. In a **clipping project** each prompt is a *moment to cut* (`"about 12:30–13:05: …"`, or `"timestamp: find it — …"`; never invent timestamps), `source_url` is the long video's page and `credit` its credit line. Only use sources the owner may reuse (their own, public domain, or Creative Commons allowing changes) and credit them. Videos in `/state` have `kind` (`generation` or `clipping`). |
-| `POST /reels/<rid>` | `{title?, script?, stage?, crop?, brand?}` | Edit. `stage: "making"` starts a script-only video. `crop` is one crop for every clip of this video and `brand` its own watermark setting (`null` = the project's again); both apply at the next build. |
+| `POST /reels` | `{project_id, title, prompts:[...], script?, stage?: "making" \| "script", source_url?, credit?, language?, voice?, subtitles?, template?, music_mood?, maker?, camera?, story_items?}` | Create a video, one clip per prompt (a line of text, or a scene object as in **Scenes**; their `characters`/`places`/`things` become the clips' `story_refs`, and the video a story). In a **clipping project** each prompt is a *moment to cut* (`"about 12:30–13:05: …"`, or `"timestamp: find it — …"`; never invent timestamps), `source_url` is the long video's page and `credit` its credit line. Only use sources the owner may reuse (their own, public domain, or Creative Commons allowing changes) and credit them. Videos in `/state` have `kind` (`generation` or `clipping`). |
+| `POST /reels/<rid>` | `{title?, script?, stage?, crop?, brand?, language?, voice?, subtitles?, template?, music_mood?, maker?, camera?}` (null = the project's) | Edit. `stage: "making"` starts a script-only video. `crop` is one crop for every clip of this video and `brand` its own watermark setting (`null` = the project's again); both apply at the next build. |
 | `DELETE /reels/<rid>` | | Delete it, its folder and its downloads (posts stay on the platforms) |
 | `POST /reels/<rid>/order` | `{clip_ids:[...]}` | Reorder (must list every clip once) |
 | `POST /reels/<rid>/clips` | `{prompt}` | Add a clip at the end |
-| `POST /reels/<rid>/clips/<cid>` | `{prompt?, crop?, brand?, description?, name?}` | Edit. `name` is the clip's own name (empty = "Clip <n>"). A crop or watermark setting here overrides the video's and the project's (`null` goes back); it applies at the next build. A **watermark setting** is `{marks: [{mark: <watermark id>, x?, y? (its centre, % of the finished picture), size? (picture: % of width; text: height in % of the picture), opacity? (0-100)}, …]}` (up to 6, stamped in order; what's left out comes from the watermark's own `places`/`place` for the video's shape), or `{off: true}` for none. The older single `{mark, x, y, size, opacity}` still works. The most specific wins: clip, else video, else project. `description` is a note for the owner, never part of the prompt. |
+| `POST /reels/<rid>/clips/<cid>` | `{prompt?, crop?, brand?, description?, name?, narration?, on_screen_text?, camera?, length?, maker?}` (null or "" takes a scene field away) | Edit. `name` is the clip's own name (empty = "Clip <n>"). A crop or watermark setting here overrides the video's and the project's (`null` goes back); it applies at the next build. A **watermark setting** is `{marks: [{mark: <watermark id>, x?, y? (its centre, % of the finished picture), size? (picture: % of width; text: height in % of the picture), opacity? (0-100)}, …]}` (up to 6, stamped in order; what's left out comes from the watermark's own `places`/`place` for the video's shape), or `{off: true}` for none. The older single `{mark, x, y, size, opacity}` still works. The most specific wins: clip, else video, else project. `description` is a note for the owner, never part of the prompt. |
 | `DELETE /reels/<rid>/clips/<cid>` | | Remove the clip and its videos |
 | `POST /reels/<rid>/clips/<cid>/await` | | Mark *waiting*: the next new inbox video from this clip's site goes to it |
 | `POST /reels/<rid>/clips/<cid>/cancel` | | Stop waiting |
@@ -205,7 +263,7 @@ Connecting (`/instagram/connect`, `/youtube/client`, `/youtube/connect`) and dis
 
 **Idea fields (`/state` → `ideas`, pinned first, then most recently changed):** `id`, `title`, `text` (plain; always present, used for search and scripts), `html` (formatted notes with fonts, sizes, colours; optional, filtered to a safe set of tags and styles when shown; send only `text` to replace it with plain text), `color`, `pinned`, `project_id`, `images` (`[{id, file, caption}]`, `file` served at `/user-data/<file>`), `videos` (reel ids made from it), `created`, `updated`.
 
-**Video (reel) fields in `/state`:** `id`, `project_id`, `title`, `script`, `stage`, `format` (the project's shape), `phase` (`script`, `in progress`, `ready` = built and current), `clips`, `downloads_folder`, `final_file`, `final_format`, `final_duration`, `final_stale`, `final_versions` (`[{id, name, shape, file, built, duration}]`: the finished video in the project's other crop versions), `versions_missing` (names of versions not built yet: re-crop, then rebuild), and `publish`:
+**Video (reel) fields in `/state`:** `scene_settings` (the voice & style that applies: its own, else the project's, else the default), `id`, `project_id`, `title`, `script`, `stage`, `format` (the project's shape), `phase` (`script`, `in progress`, `ready` = built and current), `clips`, `downloads_folder`, `final_file`, `final_format`, `final_duration`, `final_stale`, `final_versions` (`[{id, name, shape, file, built, duration}]`: the finished video in the project's other crop versions), `versions_missing` (names of versions not built yet: re-crop, then rebuild), and `publish`:
 
 ```
 publish.instagram.<account-id> = { account, linked, state, why_not, details: {caption}, status, error, media_id, permalink, posted_at,
@@ -218,7 +276,7 @@ publish.youtube.<account-id>   = { account, linked, state, why_not, kind: "short
 
 **`state`:** `not linked` (the project no longer publishes to that account), `not ready` (not built, or clips changed), `ready`, `not suitable` (see `why_not`), `uploading` (`status` shows the step, for YouTube with a %), `failed` (see `error`), `posted`.
 **YouTube `kind`:** `short` when the built video is vertical and at most 180 s, otherwise `video`. YouTube decides this itself from the file; there is no flag to send.
-**Clip fields:** `id`, `prompt`, `full_prompt` (what gets pasted), `status` (`new` → `waiting` → `processing` → `ready`, or `error`), `original`, `file` (playable URL path of the original), `width`, `height`, `crop` (its own, if set), `duration`, `source_site`, `source_url`, `source_page`, `source_manual`.
+**Clip fields:** `id`, `prompt`, `full_prompt` (what gets pasted), the scene's own `narration`, `on_screen_text`, `camera`, `length`, `maker` (when set), `maker_effective` and `camera_effective` (its own, else the video's, else the project's), `status` (`new` → `waiting` → `processing` → `ready`, or `error`), `original`, `file` (playable URL path of the original), `width`, `height`, `crop` (its own, if set), `duration`, `source_site`, `source_url`, `source_page`, `source_manual`.
 
 Videos are served at `http://127.0.0.1:8765/<file>` (for example `/user-data/reels/…/final.mp4`). Only videos inside `reels/` and `downloads/` are served, never JSON.
 
@@ -262,6 +320,9 @@ reels/<title>--<id>/reel.json, script.md, clips/<clip-id>.json, final.mp4, final
 downloads/ (inbox: the browser saves here)   downloads/<site-id>/<title>--<id>/<video title> - clip <n>.<ext>   (the clip's source_name keeps the site's file name)
 exports/   (copies you exported: finished videos, formats, single cropped clips, and backups "Pixel Studios backup <date> <time>.zip"; never overwritten; exports/.incoming/ holds a backup being brought back, for an hour)   site-marks/<site-id>.json   (where a site puts its watermark, as the owner set it)
 versions/<path>/<time>.json   (last 20 earlier versions of each file)
+templates/blocks/<kind>/<id>.json, templates/templates/<id>.json   (the owner's own blocks and templates; built-in ones are in the app's templates/ folder)
+audio/<id>.json, audio/files/   (Catalog → Audio; files from Openverse also have source, openverse_id, license, license_url, creator, landing, credit)
+image-library/<id>.json   (Catalog → Images)
 ```
 
 Every JSON file has `_v` (format version, now 1) and `_at` (write time). `reel.json` holds `clip_order`. Paths stored in files are relative to `user-data/`.

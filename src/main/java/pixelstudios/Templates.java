@@ -1,0 +1,420 @@
+package pixelstudios;
+
+import java.io.IOException;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Templates for scenes the studio makes itself (Resources → Templates, shared by every project).
+ *
+ * <p>A <b>block</b> is a style and motion preset of one kind (a layout, background, character move, big text, captions,
+ * camera move, transition or sound), never a picture: pictures come from the scene's story items. Built-in blocks are
+ * part of the app (templates/blocks.json); the owner's own are copies with their own values, one file each in
+ * user-data/templates/blocks/&lt;kind&gt;/&lt;id&gt;.json: {id, kind, base (the built-in block it moves like), name, note, values}.
+ *
+ * <p>A <b>template</b> picks one block per slot and may set their settings for itself: {id, name, note, slots: {kind:
+ * block id}, settings: {kind: {key: value}}}. Built-in ones are in templates/templates.json; the owner's in
+ * user-data/templates/templates/&lt;id&gt;.json. What a template <b>needs</b> (characters, a place picture, on-screen
+ * text) is worked out from its blocks, and each scene is checked against it.
+ *
+ * <p>Projects choose the templates they use ({@code templates}) and a default ({@code template}); a video may add more
+ * and choose its own, and its own {@code sound} block over the template's; a scene picks a {@code template} and may
+ * change parts of it ({@code overrides: {kind: block id}}).
+ */
+final class Templates {
+    private Templates() {}
+
+    static final List<String> SLOTS = List.of("layout", "background", "character", "big_text", "captions", "camera", "transition", "sound");
+    private static Map<String, Object> builtinFile, builtinTemplatesFile;
+    private static final Map<String, Map<String, Object>> MY_BLOCKS = new LinkedHashMap<>(), MY_TEMPLATES = new LinkedHashMap<>();
+    private static boolean loaded;
+
+    static Path dir() { return Config.UD.resolve("templates"); }
+    static Path blockPath(String kind, String id) { return dir().resolve("blocks").resolve(kind).resolve(id + ".json"); }
+    static Path templatePath(String id) { return dir().resolve("templates").resolve(id + ".json"); }
+
+    private static Map<String, Object> readApp(String name) {
+        try { return Json.parse(Files.readString(Config.APP.resolve("templates").resolve(name))) instanceof Map<?, ?> m ? U.map(m) : U.obj(); }
+        catch (IOException | RuntimeException e) { return U.obj(); }
+    }
+
+    /** The owner's blocks and templates, read once (then kept in step with every change). */
+    static synchronized void load() {
+        if (loaded) return;
+        loaded = true;
+        builtinFile = readApp("blocks.json");
+        builtinTemplatesFile = readApp("templates.json");
+        for (String kind : SLOTS) {
+            try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir().resolve("blocks").resolve(kind), "*.json")) {
+                for (Path f : ds) { Map<String, Object> b = Store.readJson(f); if (b != null && U.truthy(b, "id")) MY_BLOCKS.put(U.str(b, "id"), U.clean(b)); }
+            } catch (IOException ignored) { /* none yet */ }
+        }
+        try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir().resolve("templates"), "*.json")) {
+            for (Path f : ds) { Map<String, Object> t = Store.readJson(f); if (t != null && U.truthy(t, "id")) MY_TEMPLATES.put(U.str(t, "id"), U.clean(t)); }
+        } catch (IOException ignored) { /* none yet */ }
+    }
+
+    static synchronized void reload() { loaded = false; MY_BLOCKS.clear(); MY_TEMPLATES.clear(); load(); }
+
+    static List<Map<String, Object>> builtinBlocks() { load(); return U.maps(builtinFile.get("blocks")); }
+    static List<Map<String, Object>> builtinTemplates() { load(); return U.maps(builtinTemplatesFile.get("templates")); }
+
+    static Map<String, Object> builtinBlock(String id) {
+        for (Map<String, Object> b : builtinBlocks()) if (U.str(b, "id").equals(id)) return b;
+        return null;
+    }
+
+    /** A block as the page sees it: its settings (with the owner's values as their defaults), what it needs, whose it is. */
+    static Map<String, Object> block(String id) {
+        load();
+        Map<String, Object> b = builtinBlock(id);
+        if (b != null) { Map<String, Object> o = new LinkedHashMap<>(b); o.put("builtin", true); return o; }
+        Map<String, Object> mine = MY_BLOCKS.get(id);
+        if (mine == null) return null;
+        Map<String, Object> base = builtinBlock(U.str(mine, "base"));
+        if (base == null) return null;
+        Map<String, Object> o = new LinkedHashMap<>(base);
+        o.put("id", id); o.put("name", U.str(mine, "name")); o.put("note", U.str(mine, "note")); o.put("base", U.str(mine, "base"));
+        o.put("builtin", false); o.put("created", U.str(mine, "created"));
+        Map<String, Object> vals = U.map(mine.get("values"));
+        List<Object> settings = new ArrayList<>();
+        for (Map<String, Object> s : U.maps(base.get("settings"))) {
+            Map<String, Object> c = new LinkedHashMap<>(s);
+            if (vals.containsKey(U.str(s, "key"))) c.put("default", vals.get(U.str(s, "key")));
+            settings.add(c);
+        }
+        o.put("settings", settings);
+        return o;
+    }
+
+    static List<Object> allBlocks() {
+        load();
+        List<Object> out = new ArrayList<>();
+        for (Map<String, Object> b : builtinBlocks()) out.add(block(U.str(b, "id")));
+        for (String id : MY_BLOCKS.keySet()) { Map<String, Object> b = block(id); if (b != null) out.add(b); }
+        return out;
+    }
+
+    static Map<String, Object> rawTemplate(String id) {
+        load();
+        for (Map<String, Object> t : builtinTemplates()) if (U.str(t, "id").equals(id)) return t;
+        return MY_TEMPLATES.get(id);
+    }
+
+    static boolean isBuiltinTemplate(String id) { return builtinTemplates().stream().anyMatch(t -> U.str(t, "id").equals(id)); }
+
+    /** A template as the page sees it, with what it needs and whose it is. */
+    static Map<String, Object> template(String id) {
+        Map<String, Object> t = rawTemplate(id);
+        if (t == null) return null;
+        Map<String, Object> o = new LinkedHashMap<>(t);
+        o.remove("_v"); o.remove("_at");
+        if (!o.containsKey("settings")) o.put("settings", U.obj());
+        o.put("builtin", isBuiltinTemplate(id));
+        o.put("needs", needs(t));
+        return o;
+    }
+
+    static List<Object> allTemplates() {
+        load();
+        List<Object> out = new ArrayList<>();
+        for (Map<String, Object> t : builtinTemplates()) out.add(template(U.str(t, "id")));
+        for (String id : MY_TEMPLATES.keySet()) out.add(template(id));
+        return out;
+    }
+
+    /** For /state: the kinds of block, every block and every template. */
+    static Map<String, Object> out() {
+        load();
+        return U.obj("kinds", builtinFile.get("kinds"), "blocks", allBlocks(), "templates", allTemplates());
+    }
+
+    // ------------------------------------------------------------ names → ids (scripts may name them)
+    /** A template's id from its id or name (any case), or null. */
+    static String resolve(Object v) {
+        if (v == null) return null;
+        String s = String.valueOf(v).strip();
+        if (s.isEmpty()) return null;
+        if (rawTemplate(s) != null) return s;
+        for (Object o : allTemplates()) if (U.str(U.map(o), "name").equalsIgnoreCase(s)) return U.str(U.map(o), "id");
+        return null;
+    }
+
+    /** A block's id of that kind from its id or name, or null. */
+    static String resolveBlock(String kind, Object v) {
+        if (v == null) return null;
+        String s = String.valueOf(v).strip();
+        Map<String, Object> b = block(s);
+        if (b != null) return U.str(b, "kind").equals(kind) ? s : null;
+        for (Object o : allBlocks()) { Map<String, Object> x = U.map(o); if (U.str(x, "kind").equals(kind) && U.str(x, "name").equalsIgnoreCase(s)) return U.str(x, "id"); }
+        return null;
+    }
+
+    // ------------------------------------------------------------ what a template needs
+    /** {characters: n, place: required | optional | none, text: required | optional | none}, from its blocks. */
+    static Map<String, Object> needs(Map<String, Object> t) {
+        Map<String, Object> slots = U.map(t.get("slots"));
+        Map<String, Object> layout = block(U.str(slots, "layout")), bg = block(U.str(slots, "background")), text = block(U.str(slots, "big_text"));
+        Map<String, Object> ln = U.map(layout == null ? null : layout.get("needs")), bn = U.map(bg == null ? null : bg.get("needs"));
+        boolean textOnly = U.truthy(ln, "text");
+        boolean bgPlace = bn.containsKey("place") ? U.truthy(bn, "place") : true;
+        String place = !bgPlace ? "none" : textOnly ? "optional" : "required";
+        String txt = text != null && "none".equals(U.str(text, "motion")) ? "none" : textOnly ? "required" : "optional";
+        return U.obj("characters", (long) U.num(ln, "characters"), "place", place, "text", txt);
+    }
+
+    /** What's missing for a scene to be made with its template ("needs 2 characters, has 1"…); empty when it's fine. */
+    static List<Object> check(Map<String, Object> reel, Map<String, Object> clip, String templateId) {
+        List<Object> out = new ArrayList<>();
+        if (templateId == null || templateId.isEmpty()) return out;
+        Map<String, Object> t = rawTemplate(templateId);
+        if (t == null) { out.add("its template isn't there any more"); return out; }
+        Map<String, Object> n = needs(withOverrides(t, U.map(clip.get("overrides"))));
+        int chars = 0, places = 0;
+        List<String> noPic = new ArrayList<>();
+        for (Object o : U.list(clip.get("story_refs"))) {
+            Map<String, Object> x = Story.item(reel, String.valueOf(o));
+            if (x == null) continue;
+            if (U.str(x, "kind").equals("character")) chars++;
+            if (U.str(x, "kind").equals("place")) places++;
+            if (!U.truthy(x, "image") && !U.str(x, "kind").equals("thing")) noPic.add(U.str(x, "name"));
+        }
+        long need = (long) U.num(n, "characters");
+        if (chars < need) out.add("needs " + need + " character" + (need == 1 ? "" : "s") + ", has " + chars);
+        else if (chars > need) out.add(need == 0 ? "shows no characters (" + chars + " ticked)" : "shows only " + need + " character" + (need == 1 ? "" : "s") + " (" + chars + " ticked)");
+        if (U.str(n, "place").equals("required") && places == 0) out.add("needs a place");
+        if (U.str(n, "text").equals("required") && U.str(clip, "on_screen_text").isBlank()) out.add("needs on-screen text");
+        for (String nm : noPic) out.add(nm + " has no picture yet");
+        return out;
+    }
+
+    /** The template with a scene's own blocks in place of some of its slots. */
+    static Map<String, Object> withOverrides(Map<String, Object> t, Map<String, Object> overrides) {
+        if (overrides.isEmpty()) return t;
+        Map<String, Object> o = new LinkedHashMap<>(t), slots = new LinkedHashMap<>(U.map(t.get("slots")));
+        slots.putAll(overrides);
+        o.put("slots", slots);
+        return o;
+    }
+
+    // ------------------------------------------------------------ checks for settings
+    /** Checks values against a block's settings; the problem, or null. */
+    static String valuesError(Map<String, Object> blk, Map<String, Object> values) {
+        Map<String, Map<String, Object>> byKey = new LinkedHashMap<>();
+        for (Map<String, Object> s : U.maps(blk.get("settings"))) byKey.put(U.str(s, "key"), s);
+        for (Map.Entry<String, Object> e : values.entrySet()) {
+            Map<String, Object> s = byKey.get(e.getKey());
+            String name = U.str(blk, "name") + " → " + e.getKey();
+            if (s == null) return name + ": no such setting";
+            Object v = e.getValue();
+            switch (U.str(s, "type")) {
+                case "number" -> {
+                    if (!(v instanceof Number n) || n.doubleValue() < U.num(s, "min") || n.doubleValue() > U.num(s, "max"))
+                        return name + " must be a number from " + U.num(s, "min") + " to " + U.num(s, "max");
+                }
+                case "colour" -> { if (!(v instanceof String c) || !c.matches("#[0-9a-fA-F]{6}")) return name + " must be a colour like #ffcc00"; }
+                case "select" -> { if (!U.list(s.get("options")).contains(v)) return name + " must be one of " + U.list(s.get("options")); }
+                case "font" -> { if (Brand.FONTS.stream().noneMatch(f -> f[0].equals(String.valueOf(v)))) return name + ": unknown font"; }
+                case "image" -> { if (!"".equals(v) && !Store.IMAGES.containsKey(String.valueOf(v))) return name + ": no such picture in Catalog → Images"; }
+                case "audio" -> { if (!"".equals(v) && !Store.AUDIO.containsKey(String.valueOf(v))) return name + ": no such audio in Catalog → Audio"; }
+                default -> { return name + ": can't be set"; }
+            }
+        }
+        return null;
+    }
+
+    /** A template's slots and settings: every slot a block of its kind, settings only for keys those blocks have. */
+    static String templateError(Map<String, Object> slots, Map<String, Object> settings) {
+        for (String k : SLOTS) {
+            Map<String, Object> b = block(U.str(slots, k));
+            if (b == null || !U.str(b, "kind").equals(k)) return "slot " + k + " needs a " + k.replace('_', ' ') + " block";
+        }
+        for (String k : settings.keySet()) if (!SLOTS.contains(k)) return "settings: no slot " + k;
+        for (String k : SLOTS) {
+            String bad = valuesError(block(U.str(slots, k)), U.map(settings.get(k)));
+            if (bad != null) return bad;
+        }
+        return null;
+    }
+
+    /** Where a template is used (projects, videos, scenes), for a refusal to delete it. */
+    static List<String> usesOfTemplate(String id) {
+        List<String> out = new ArrayList<>();
+        for (Map<String, Object> p : Store.PROJECTS.values())
+            if (U.str(p, "template").equals(id) || U.list(p.get("templates")).contains(id)) out.add("project “" + U.str(p, "name") + "”");
+        for (Map<String, Object> r : Store.REELS.values()) {
+            if (U.str(r, "template").equals(id) || U.list(r.get("templates")).contains(id)) out.add("video “" + U.str(r, "title") + "”");
+            else for (Map<String, Object> c : U.maps(r.get("clips"))) if (U.str(c, "template").equals(id)) { out.add("a scene of “" + U.str(r, "title") + "”"); break; }
+        }
+        return out;
+    }
+
+    static List<String> usesOfBlock(String id) {
+        List<String> out = new ArrayList<>();
+        for (String tid : MY_TEMPLATES.keySet()) if (U.map(MY_TEMPLATES.get(tid).get("slots")).containsValue(id)) out.add("template “" + U.str(MY_TEMPLATES.get(tid), "name") + "”");
+        for (Map<String, Object> r : Store.REELS.values()) {
+            if (U.str(r, "sound").equals(id)) out.add("video “" + U.str(r, "title") + "”");
+            else for (Map<String, Object> c : U.maps(r.get("clips"))) if (U.map(c.get("overrides")).containsValue(id)) { out.add("a scene of “" + U.str(r, "title") + "”"); break; }
+        }
+        return out;
+    }
+
+    // ------------------------------------------------------------ project, video and scene fields
+    /** Checks a project's or video's template list (templates) and a video's sound block; the problem, or null. */
+    static String listsError(Map<String, Object> body, boolean video) {
+        if (body.containsKey("templates") && body.get("templates") != null) {
+            if (!(body.get("templates") instanceof List)) return "templates must be a list of template ids or names";
+            for (Object o : U.list(body.get("templates"))) if (resolve(o) == null) return "No template called “" + o + "”";
+        }
+        if (video && body.get("sound") != null && !"".equals(body.get("sound")) && resolveBlock("sound", body.get("sound")) == null) return "sound must be a Sound block";
+        return null;
+    }
+
+    static void applyLists(Map<String, Object> target, Map<String, Object> body, boolean video) {
+        if (body.containsKey("templates")) {
+            List<Object> ids = new ArrayList<>();
+            for (Object o : U.list(body.get("templates"))) { String id = resolve(o); if (id != null && !ids.contains(id)) ids.add(id); }
+            if (ids.isEmpty()) target.remove("templates"); else target.put("templates", ids);
+        }
+        if (video && body.containsKey("sound")) {
+            String id = resolveBlock("sound", body.get("sound"));
+            if (id == null) target.remove("sound"); else target.put("sound", id);
+        }
+    }
+
+    /** A scene's template and overrides: problem, or null. */
+    static String sceneError(Map<String, Object> body) {
+        if (body.get("template") != null && !"".equals(body.get("template")) && resolve(body.get("template")) == null) return "No template called “" + body.get("template") + "”";
+        if (body.get("overrides") != null) {
+            if (!(body.get("overrides") instanceof Map)) return "overrides must be {slot: block}";
+            for (Map.Entry<String, Object> e : U.map(body.get("overrides")).entrySet()) {
+                if (!SLOTS.contains(e.getKey())) return "overrides: no slot " + e.getKey() + " (slots: " + SLOTS + ")";
+                if (e.getValue() != null && !"".equals(e.getValue()) && resolveBlock(e.getKey(), e.getValue()) == null) return "overrides: no " + e.getKey().replace('_', ' ') + " block “" + e.getValue() + "”";
+            }
+        }
+        return null;
+    }
+
+    static void applyScene(Map<String, Object> clip, Map<String, Object> body) {
+        if (body.containsKey("template")) { String id = resolve(body.get("template")); if (id == null) clip.remove("template"); else clip.put("template", id); }
+        if (body.containsKey("overrides")) {
+            Map<String, Object> o = new LinkedHashMap<>();
+            for (Map.Entry<String, Object> e : U.map(body.get("overrides")).entrySet()) {
+                String id = resolveBlock(e.getKey(), e.getValue());
+                if (id != null) o.put(e.getKey(), id);
+            }
+            if (o.isEmpty()) clip.remove("overrides"); else clip.put("overrides", o);
+        }
+    }
+
+    /** What a clip shows about its template: which applies, its sound, and what's missing. */
+    static void addEffective(Map<String, Object> out, Map<String, Object> reel, Map<String, Object> clip, Map<String, Object> video) {
+        String t = U.truthy(clip, "template") ? U.str(clip, "template") : U.str(video, "template");
+        out.put("template_effective", t);
+        Map<String, Object> raw = t.isEmpty() ? null : rawTemplate(t);
+        out.put("sound_effective", U.truthy(reel, "sound") ? U.str(reel, "sound") : raw == null ? "" : U.str(U.map(raw.get("slots")), "sound"));
+        out.put("template_check", check(reel, clip, t));
+    }
+
+    // ------------------------------------------------------------ routes
+    /** POST /templates/blocks {id?, from, name, note?, values?}; DELETE /templates/blocks/&lt;id&gt;;
+     *  POST /templates {id?, from?, name, note?, slots, settings?}; DELETE /templates/&lt;id&gt;. */
+    static Api.Resp route(Api.Req q) throws IOException {
+        List<String> p = q.parts();
+        if (p.isEmpty() || !p.get(0).equals("templates")) return null;
+        load();
+        Map<String, Object> body = q.body();
+        boolean blocks = p.size() >= 2 && p.get(1).equals("blocks");
+        if (blocks && p.size() == 2 && q.method().equals("POST")) {
+            String id = U.str(body, "id");
+            Map<String, Object> mine = id.isEmpty() ? null : MY_BLOCKS.get(id);
+            if (!id.isEmpty() && mine == null) return Api.Resp.err(400, builtinBlock(id) != null ? "Built-in blocks can't be changed: duplicate it (send from) and change the copy." : "No such block.");
+            Map<String, Object> from = mine == null ? block(U.str(body, "from")) : null;
+            if (mine == null && from == null) return Api.Resp.err(400, "Say which block to start from (from: a block id).");
+            String kind = mine != null ? U.str(mine, "kind") : U.str(from, "kind");
+            Map<String, Object> base = builtinBlock(mine != null ? U.str(mine, "base") : from.containsKey("base") ? U.str(from, "base") : U.str(from, "id"));
+            String name = body.containsKey("name") ? U.str(body, "name").strip() : mine != null ? U.str(mine, "name") : U.str(from, "name") + " (copy)";
+            if (name.isEmpty() || name.length() > 60) return Api.Resp.err(400, "Give the block a name of at most 60 characters.");
+            Map<String, Object> values = new LinkedHashMap<>(mine != null ? U.map(mine.get("values")) : U.obj());
+            if (mine == null) for (Map<String, Object> s : U.maps(from.get("settings"))) values.put(U.str(s, "key"), s.get("default"));   // the copy starts as its source
+            if (body.get("values") != null) values.putAll(U.map(body.get("values")));
+            String bad = valuesError(base, values);
+            if (bad != null) return Api.Resp.err(400, bad);
+            Map<String, Object> b = mine != null ? mine : U.obj("id", "b-" + U.hex(3), "kind", kind, "base", U.str(base, "id"), "created", U.stamp());
+            b.put("name", name);
+            b.put("note", body.containsKey("note") ? U.str(body, "note").strip() : mine != null ? U.str(mine, "note") : U.str(from, "note"));
+            b.put("values", values);
+            MY_BLOCKS.put(U.str(b, "id"), b);
+            Store.writeJson(blockPath(kind, U.str(b, "id")), b);
+            return Api.Resp.ok(block(U.str(b, "id")));
+        }
+        if (blocks && p.size() == 3 && q.method().equals("DELETE")) {
+            Map<String, Object> mine = MY_BLOCKS.get(p.get(2));
+            if (mine == null) return Api.Resp.err(400, builtinBlock(p.get(2)) != null ? "Built-in blocks can't be removed." : "No such block.");
+            List<String> uses = usesOfBlock(p.get(2));
+            if (!uses.isEmpty()) return Api.Resp.err(400, "It's used by " + String.join(", ", uses) + ". Change those first.");
+            MY_BLOCKS.remove(p.get(2));
+            Path f = blockPath(U.str(mine, "kind"), p.get(2));
+            Files.deleteIfExists(f);
+            Store.touch(f);
+            return Api.Resp.ok(U.obj("ok", true));
+        }
+        if (!blocks && p.size() == 1 && q.method().equals("POST")) {
+            String id = U.str(body, "id");
+            if (!id.isEmpty() && isBuiltinTemplate(id)) return Api.Resp.err(400, "Built-in templates can't be changed: duplicate it (send from) and change the copy.");
+            Map<String, Object> mine = id.isEmpty() ? null : MY_TEMPLATES.get(id);
+            if (!id.isEmpty() && mine == null) return Api.Resp.err(404, "No such template.");
+            Map<String, Object> from = mine == null && U.truthy(body, "from") ? rawTemplate(U.str(body, "from")) : null;
+            if (mine == null && U.truthy(body, "from") && from == null) return Api.Resp.err(400, "No template to start from: " + U.str(body, "from"));
+            Map<String, Object> start = mine != null ? mine : from != null ? from : U.obj();
+            String name = body.containsKey("name") ? U.str(body, "name").strip() : mine != null ? U.str(mine, "name") : from != null ? U.str(from, "name") + " (copy)" : "";
+            if (name.isEmpty() || name.length() > 60) return Api.Resp.err(400, "Give the template a name of at most 60 characters.");
+            for (Object o : allTemplates()) {
+                Map<String, Object> other = U.map(o);
+                if (U.str(other, "name").equalsIgnoreCase(name) && !U.str(other, "id").equals(id)) return Api.Resp.err(400, "There's already a template called “" + name + "”.");
+            }
+            Map<String, Object> slots = new LinkedHashMap<>(U.map(start.get("slots")));
+            if (body.get("slots") != null) for (Map.Entry<String, Object> e : U.map(body.get("slots")).entrySet()) {
+                String bid = SLOTS.contains(e.getKey()) ? resolveBlock(e.getKey(), e.getValue()) : null;
+                if (bid == null) return Api.Resp.err(400, "slot " + e.getKey() + ": no such " + e.getKey().replace('_', ' ') + " block “" + e.getValue() + "”");
+                slots.put(e.getKey(), bid);
+            }
+            Map<String, Object> settings = new LinkedHashMap<>();
+            for (Map.Entry<String, Object> e : U.map(start.get("settings")).entrySet()) settings.put(e.getKey(), new LinkedHashMap<>(U.map(e.getValue())));
+            if (body.get("settings") != null) {
+                settings.clear();
+                for (Map.Entry<String, Object> e : U.map(body.get("settings")).entrySet()) if (!U.map(e.getValue()).isEmpty()) settings.put(e.getKey(), U.map(e.getValue()));
+            }
+            if (body.get("settings") == null)   // settings of a block no longer in its slot go with it
+                for (String k : new ArrayList<>(settings.keySet())) if (!U.str(slots, k).equals(U.str(U.map(start.get("slots")), k))) settings.remove(k);
+            String bad = templateError(slots, settings);
+            if (bad != null) return Api.Resp.err(400, bad);
+            Map<String, Object> t = mine != null ? mine : U.obj("id", "t-" + U.hex(3), "created", U.stamp());
+            t.put("name", name);
+            t.put("note", body.containsKey("note") ? U.str(body, "note").strip() : U.str(start, "note"));
+            if (U.str(t, "note").length() > 300) return Api.Resp.err(400, "The note is at most 300 characters.");
+            t.put("slots", slots);
+            t.put("settings", settings);
+            MY_TEMPLATES.put(U.str(t, "id"), t);
+            Store.writeJson(templatePath(U.str(t, "id")), t);
+            return Api.Resp.ok(template(U.str(t, "id")));
+        }
+        if (!blocks && p.size() == 2 && q.method().equals("DELETE")) {
+            if (isBuiltinTemplate(p.get(1))) return Api.Resp.err(400, "Built-in templates can't be removed.");
+            if (!MY_TEMPLATES.containsKey(p.get(1))) return Api.Resp.err(404, "No such template.");
+            List<String> uses = usesOfTemplate(p.get(1));
+            if (!uses.isEmpty()) return Api.Resp.err(400, "It's used by " + String.join(", ", uses) + ". Change those first.");
+            MY_TEMPLATES.remove(p.get(1));
+            Files.deleteIfExists(templatePath(p.get(1)));
+            Store.touch(templatePath(p.get(1)));
+            return Api.Resp.ok(U.obj("ok", true));
+        }
+        return null;
+    }
+
+}

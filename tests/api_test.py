@@ -33,7 +33,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SERVERS = {"java": ["./run.sh"]}
-PORT, IG_PORT, G_PORT = 8799, 8798, 8797
+PORT, IG_PORT, G_PORT, OV_PORT = 8799, 8798, 8797, 8796
 B = f"http://127.0.0.1:{PORT}"
 CHUNK = 262144   # small upload pieces so a short test video needs several (and one can fail)
 
@@ -70,6 +70,38 @@ class _Base(BaseHTTPRequestHandler):
     def body(self):
         n = int(self.headers.get("Content-Length") or 0)
         return self.rfile.read(n) if n else b""
+
+
+class FakeOpenverse(_Base):
+    """A stand-in for Openverse's audio API: two results (one CC BY, one CC BY-NC) and their files."""
+    SOUND = b""
+    AIFF = b""
+    SEEN = []
+
+    def rec(self, id_, lic, title):
+        return {"id": id_, "title": title, "creator": "Test Artist", "creator_url": "http://example.invalid/artist", "license": lic, "license_version": "4.0",
+                "license_url": f"https://creativecommons.org/licenses/{lic}/4.0/", "foreign_landing_url": "http://example.invalid/track",
+                "url": f"http://127.0.0.1:{OV_PORT}/files/{id_}.{'aif' if lic == 'cc0' else 'mp3'}", "filetype": "aiff" if lic == "cc0" else "mp32", "duration": 2000, "category": "music", "source": "jamendo",
+                "attribution": f'"{title}" by Test Artist is licensed under CC {lic.upper()} 4.0.'}
+
+    def do_GET(self):
+        FakeOpenverse.SEEN.append(self.path)
+        if self.path.startswith("/v1/audio/?"):
+            res = [self.rec("aaaaaaaa-1111-2222-3333-444444444444", "by", "Calm Flute")]
+            if "license=" not in self.path:
+                res.append(self.rec("bbbbbbbb-1111-2222-3333-444444444444", "by-nc", "Night Drums"))
+            return self.send({"result_count": len(res), "page_count": 1, "results": res})
+        for id_, lic, t in (("aaaaaaaa-1111-2222-3333-444444444444", "by", "Calm Flute"), ("bbbbbbbb-1111-2222-3333-444444444444", "by-nc", "Night Drums"),
+                            ("cccccccc-1111-2222-3333-444444444444", "cc0", "Old Bell")):
+            if self.path == f"/v1/audio/{id_}/":
+                return self.send(self.rec(id_, lic, t))
+            if self.path == f"/files/{id_}.aif":
+                self.send_response(200); self.send_header("Content-Length", str(len(self.AIFF))); self.end_headers()
+                return self.wfile.write(self.AIFF)
+            if self.path == f"/files/{id_}.mp3":
+                self.send_response(200); self.send_header("Content-Type", "audio/mpeg"); self.send_header("Content-Length", str(len(self.SOUND))); self.end_headers()
+                return self.wfile.write(self.SOUND)
+        self.send({"detail": "not found"}, 404)
 
 
 class FakeInstagram(_Base):
@@ -1839,11 +1871,202 @@ def t_round5(ctx):
         assert call("GET", f"/icons/{f}.svg")[0] == 200, f
 
 
+def t_scenes(ctx):
+    """Scenes with narration, on-screen text, camera, length and maker; a video's voice & style, falling back to its
+    project's; scripts in AI Scripts carrying all of it (and their characters, places and things)."""
+    assert {"voices", "music_moods", "cameras", "languages", "makers"} <= set(state()["render_options"])
+    p = ok("/api/projects", {"name": "Sc", "topic": "t", "site": "kling", "format": "vertical"})
+    for bad in ({"language": "fr"}, {"subtitles": "yes"}, {"maker": "paint"}, {"maker": "site:nope"}, {"voice": "x" * 81}):
+        assert call("POST", "/api/projects", {"id": p["id"], **bad})[0] == 400, bad
+    ok("/api/projects", {"id": p["id"], "language": "hinglish", "voice": "Studio voice (female)", "subtitles": False, "template": "Story card",
+                         "music_mood": "Calm", "maker": "render", "camera": "Slow push-in"})
+    # a video follows its project, then has its own
+    r = ok("/api/reels", {"project_id": p["id"], "title": "Plain", "prompts": ["a cat"]})
+    ss = r["scene_settings"]
+    assert ss["language"] == "hinglish" and ss["subtitles"] is False and ss["maker"] == "render" and ss["camera"] == "Slow push-in", ss
+    assert r["clips"][0]["maker_effective"] == "render" and r["clips"][0]["camera_effective"] == "Slow push-in"
+    assert "Camera: Slow push-in" in r["clips"][0]["full_prompt"]
+    r2 = ok(f"/api/reels/{r['id']}", {"language": "hi", "maker": "site:pika", "subtitles": True})
+    assert r2["scene_settings"]["language"] == "hi" and r2["scene_settings"]["maker"] == "site:pika" and r2["scene_settings"]["voice"] == "Studio voice (female)"
+    assert call("POST", f"/api/reels/{r['id']}", {"language": "de"})[0] == 400
+    ok(f"/api/reels/{r['id']}", {"language": None})
+    assert reel(r["id"])["scene_settings"]["language"] == "hinglish"
+    # a scene's own fields
+    cid = r["clips"][0]["id"]
+    for bad in ({"length": 0}, {"length": "5"}, {"maker": "x"}, {"on_screen_text": "x" * 301}):
+        assert call("POST", f"/api/reels/{r['id']}/clips/{cid}", bad)[0] == 400, bad
+    c = ok(f"/api/reels/{r['id']}/clips/{cid}", {"narration": "यह एक बिल्ली है. It's a cat.", "on_screen_text": "MEOW", "camera": "Pan left", "length": 4.5, "maker": "custom"})
+    assert c["narration"].startswith("यह") and c["camera_effective"] == "Pan left" and c["maker_effective"] == "custom" and c["length"] == 4.5
+    c = ok(f"/api/reels/{r['id']}/clips/{cid}", {"camera": None, "maker": ""})
+    assert "camera" not in c and "maker" not in c and c["camera_effective"] == "Slow push-in"
+    # a new video from scene objects, with its story items matched by name (the project's common ones too)
+    hero = ok(f"/api/projects/{p['id']}/story", {"kind": "character", "name": "Radha", "notes": "blue saree"})
+    v = ok("/api/reels", {"project_id": p["id"], "title": "Story", "language": "hi",
+        "story_items": [{"kind": "place", "name": "Vrindavan", "notes": "forest by the river"}],
+        "prompts": [{"visual": "Radha walks to the river", "narration": "राधा नदी की ओर चलती है।", "characters": ["radha"], "places": "Vrindavan",
+                     "camera": "Slow push-in", "length": 5, "maker": "render"},
+                    {"visual": "a flute on the grass", "things": ["Flute"], "on_screen_text": "The flute"}, "plain idea"]})
+    full = reel(v["id"])
+    items = {x["name"]: x["id"] for x in full["story_items"]}
+    assert full["story"] and set(items) == {"Vrindavan", "Flute"}, items
+    assert full["clips"][0]["story_refs"] == [hero["id"], items["Vrindavan"]] and full["clips"][1]["story_refs"] == [items["Flute"]]
+    assert full["clips"][0]["narration"].startswith("राधा") and full["clips"][0]["length"] == 5 and full["clips"][2]["prompt"] == "plain idea"
+    assert "_names" not in full["clips"][0] and full["scene_settings"]["language"] == "hi"
+    assert call("POST", "/api/reels", {"project_id": p["id"], "title": "Bad", "prompts": [{"visual": "x", "length": -1}]})[0] == 400
+    # AI Scripts: a script with scenes, settings and story items becomes such a video
+    sc = ok("/api/agent-scripts", {"title": "Krishna and the flute", "project": p["id"], "language": "hinglish", "voice": "My own recording", "subtitles": False,
+        "template": "Two characters", "music_mood": "Devotional", "maker": "render", "camera": "Orbit", "language_bad": 1,
+        "story_items": [{"kind": "character", "name": "Krishna", "notes": "blue skin, peacock feather"}, {"name": ""}],
+        "prompts": [{"visual": "Krishna plays the flute", "narration": "Krishna ki bansuri…", "characters": ["Krishna", "Radha"], "camera": "Slow push-in"}, "cows listen"]})
+    assert sc["prompts"][1] == "cows listen" and sc["prompts"][0]["characters"] == ["Krishna", "Radha"] and sc["subtitles"] is False and len(sc["story_items"]) == 1, sc
+    assert ok("/api/agent-scripts", {"title": "x", "language": "klingon", "prompts": ["a"]}).get("language") is None
+    ok(f"/api/agent-scripts/{sc['name']}", {"music_mood": "Epic", "prompts": sc["prompts"] + [{"visual": "", "narration": "the end"}]})
+    made = ok(f"/api/agent-scripts/{sc['name']}/create", {"project_id": p["id"], "stage": "script", "template": None})
+    mf = reel(made["id"])
+    assert mf["music_mood"] == "Epic" and mf["voice"] == "My own recording" and "template" not in mf and mf["scene_settings"]["template"] == "story-card", mf["scene_settings"]
+    assert len(mf["clips"]) == 3 and mf["clips"][2]["narration"] == "the end"
+    names = {x["name"] for x in mf["story_items"]}
+    assert names == {"Krishna"} and set(mf["clips"][0]["story_refs"]) == {hero["id"], next(x["id"] for x in mf["story_items"] if x["name"] == "Krishna")}
+    for x in (made, v, r):
+        ok(f"/api/reels/{x['id']}", method="DELETE")
+    ok(f"/api/projects/{p['id']}", method="DELETE")
+
+
+def t_templates(ctx):
+    """Resources → Templates: built-in blocks and templates, your own copies, what a template needs, and templates on
+    projects, videos and scenes (with a scene's own parts)."""
+    T = state()["templates"]
+    kinds = [k[0] for k in T["kinds"]]
+    assert kinds == ["layout", "background", "character", "big_text", "captions", "camera", "transition", "sound"], kinds
+    assert all(any(b["kind"] == k and b["builtin"] for b in T["blocks"]) for k in kinds)
+    sc = next(t for t in T["templates"] if t["id"] == "story-card")
+    assert sc["builtin"] and sc["needs"] == {"characters": 1, "place": "required", "text": "optional"}, sc["needs"]
+    assert next(t for t in T["templates"] if t["id"] == "two-characters")["needs"]["characters"] == 2
+    assert next(t for t in T["templates"] if t["id"] == "caption-punch")["needs"] == {"characters": 0, "place": "none", "text": "required"}
+    # built-in ones stay as they are; copies are yours
+    assert call("POST", "/api/templates", {"id": "story-card", "name": "x"})[0] == 400
+    assert call("POST", "/api/templates/blocks", {"id": "slow-zoom-in", "name": "x"})[0] == 400
+    assert call("DELETE", "/api/templates/story-card")[0] == 400
+    for bad in ({"from": "slow-zoom-in", "values": {"to": 999}}, {"from": "slow-zoom-in", "values": {"speed": 1}}, {"from": "gold-fade", "values": {"colour": "gold"}},
+                {"from": "gold-fade", "values": {"font": "comic-neue"}}, {"from": "pan-left", "values": {"direction": "up"}}, {"from": "nope"}):
+        assert call("POST", "/api/templates/blocks", bad)[0] == 400, bad
+    fast = ok("/api/templates/blocks", {"from": "slow-zoom-in", "name": "Fast zoom", "values": {"duration": 2, "to": 130}})
+    assert not fast["builtin"] and fast["base"] == "slow-zoom-in" and fast["kind"] == "background"
+    assert next(x for x in fast["settings"] if x["key"] == "to")["default"] == 130
+    fast = ok("/api/templates/blocks", {"id": fast["id"], "values": {"to": 125}})
+    assert next(x for x in fast["settings"] if x["key"] == "to")["default"] == 125 and next(x for x in fast["settings"] if x["key"] == "duration")["default"] == 2
+    # a template of your own: from a built-in one, with a block changed and settings of its own
+    assert call("POST", "/api/templates", {"name": "Bad", "slots": {"layout": "one-centre"}})[0] == 400   # every slot needs a block
+    assert call("POST", "/api/templates", {"from": "story-card", "name": "Story card"})[0] == 400        # names are unique
+    assert call("POST", "/api/templates", {"from": "story-card", "name": "Mine", "slots": {"background": "pop-in"}})[0] == 400   # wrong kind
+    assert call("POST", "/api/templates", {"from": "story-card", "name": "Mine", "settings": {"background": {"blur": 3}}})[0] == 400
+    mine = ok("/api/templates", {"from": "story-card", "name": "Quick story", "slots": {"background": "Fast zoom", "layout": "two-facing"},
+                                  "settings": {"background": {"duration": 1.5}, "captions": {"highlight": "#ff0000"}}})
+    assert mine["slots"]["background"] == fast["id"] and mine["needs"]["characters"] == 2 and not mine["builtin"], mine
+    assert call("DELETE", f"/api/templates/blocks/{fast['id']}")[0] == 400   # used by "Quick story"
+    # projects pick templates and a default; a video adds more and its own sound; a scene picks one and changes parts
+    p = ok("/api/projects", {"name": "Tp", "topic": "t", "site": "kling", "format": "vertical"})
+    assert call("POST", "/api/projects", {"id": p["id"], "templates": ["nope"]})[0] == 400
+    assert call("POST", "/api/projects", {"id": p["id"], "template": "nope"})[0] == 400
+    pr = ok("/api/projects", {"id": p["id"], "templates": ["caption-punch"], "template": "Story card"})
+    assert pr["template"] == "story-card" and pr["templates"] == ["story-card", "caption-punch"], pr
+    hero = ok(f"/api/projects/{p['id']}/story", {"kind": "character", "name": "Kai"})
+    r = ok("/api/reels", {"project_id": p["id"], "title": "T", "prompts": [{"visual": "Kai at the river", "characters": ["Kai"]}, {"visual": "a title", "template": "caption-punch"}]})
+    c0, c1 = r["clips"]
+    assert c0["template_effective"] == "story-card" and c0["sound_effective"] == "soft-devotional"
+    assert "needs a place" in c0["template_check"] and "Kai has no picture yet" in c0["template_check"], c0["template_check"]
+    assert c1["template_effective"] == "caption-punch" and c1["template_check"] == ["needs on-screen text"], c1["template_check"]
+    assert call("POST", f"/api/reels/{r['id']}", {"sound": "slide-in-left"})[0] == 400   # not a sound block
+    rv = ok(f"/api/reels/{r['id']}", {"templates": ["Quick story"], "sound": "epic", "template": "dramatic-moment"})
+    assert rv["templates"] == [mine["id"]] and rv["sound"] == "epic" and rv["clips"][0]["sound_effective"] == "epic" and rv["clips"][0]["template_effective"] == "dramatic-moment"
+    base = f"/api/reels/{r['id']}/clips/{c0['id']}"
+    for bad in ({"template": "nope"}, {"overrides": {"camera": "slow-zoom-in"}}, {"overrides": {"wings": "x"}}, {"overrides": "x"}):
+        assert call("POST", base, bad)[0] == 400, bad
+    c = ok(base, {"template": "two-characters", "overrides": {"camera": "Zoom on face", "layout": "one-centre"}})
+    assert c["template"] == "two-characters" and c["overrides"] == {"camera": "zoom-on-face", "layout": "one-centre"}
+    assert c["template_check"] == ["needs a place", "Kai has no picture yet"], c["template_check"]   # its layout is one-centre now: 1 character is right
+    c = ok(base, {"overrides": {}})
+    assert "overrides" not in c and "needs 2 characters, has 1" in c["template_check"], c["template_check"]
+    # a script names templates and parts by name
+    s1 = ok("/api/agent-scripts", {"title": "Tpl script", "project": p["id"], "template": "Caption punch",
+        "prompts": [{"visual": "x", "template": "Two characters", "overrides": {"camera": "Shake", "wings": "x", "sound": "nope"}}, {"visual": "y", "template": "made up"}]})
+    assert s1["template"] == "caption-punch" and s1["prompts"][0]["template"] == "two-characters" and s1["prompts"][0]["overrides"] == {"camera": "shake"}, s1
+    assert s1["prompts"][1] == "y"
+    made = ok(f"/api/agent-scripts/{s1['name']}/create", {"project_id": p["id"]})
+    assert reel(made["id"])["clips"][0]["overrides"] == {"camera": "shake"} and reel(made["id"])["template"] == "caption-punch"
+    # in use: can't be removed; afterwards it can
+    assert call("DELETE", f"/api/templates/{mine['id']}")[0] == 400
+    for x in (made, r):
+        ok(f"/api/reels/{x['id']}", method="DELETE")
+    ok(f"/api/projects/{p['id']}/story/{hero['id']}", method="DELETE")
+    ok(f"/api/projects/{p['id']}", method="DELETE")
+    ok(f"/api/templates/{mine['id']}", method="DELETE")
+    ok(f"/api/templates/blocks/{fast['id']}", method="DELETE")
+    assert not any(t["id"] == mine["id"] for t in state()["templates"]["templates"])
+    # your own templates and blocks go into a backup (extras) and come back from it
+    blk = ok("/api/templates/blocks", {"from": "gold-fade", "name": "Backup gold"})
+    tp = ok("/api/templates", {"from": "title-card", "name": "Backup title", "slots": {"big_text": blk["id"]}})
+    import zipfile
+    ps = [x["id"] for x in state()["projects"]][:1]
+    ex = ok("/api/backup/export", {"projects": ps, "extras": True, "media": False})
+    with zipfile.ZipFile(ctx["data"] / ex["file"]) as z:
+        names = z.namelist()
+    assert f"templates/templates/{tp['id']}.json" in names and f"templates/blocks/big_text/{blk['id']}.json" in names, [n for n in names if n.startswith("templates")]
+    ok(f"/api/templates/{tp['id']}", method="DELETE")
+    ok(f"/api/templates/blocks/{blk['id']}", method="DELETE")
+    _, ins = call("POST", "/api/backup/inspect", raw=(ctx["data"] / ex["file"]).read_bytes(), headers={"X-Filename": "b.zip"})
+    ok("/api/backup/import", {"token": ins["token"], "projects": []})
+    T2 = state()["templates"]
+    assert any(t["id"] == tp["id"] for t in T2["templates"]) and any(b["id"] == blk["id"] for b in T2["blocks"])
+    ok(f"/api/templates/{tp['id']}", method="DELETE")
+    ok(f"/api/templates/blocks/{blk['id']}", method="DELETE")
+
+
+def t_openverse(ctx):
+    """Openverse: searching (safe licences by default), saving into Catalog → Audio with licence and credit, once;
+    a licence with limits only when allowed; and audio and pictures as template settings."""
+    assert call("GET", "/api/openverse/search?q=")[0] == 400
+    d = ok("/api/openverse/search?q=flute&category=music", method="GET")
+    assert [x["title"] for x in d["results"]] == ["Calm Flute"] and d["results"][0]["safe"] and d["results"][0]["duration"] == 2.0, d
+    assert any("license=cc0,pdm,by" in u and "category=music" in u for u in FakeOpenverse.SEEN), FakeOpenverse.SEEN
+    d = ok("/api/openverse/search?q=flute&all=1", method="GET")
+    nc = next(x for x in d["results"] if x["license"] == "by-nc")
+    assert not nc["safe"] and "Non-commercial" in nc["warning"]
+    assert call("POST", "/api/openverse/save", {"id": "../../etc"})[0] == 400
+    assert call("POST", "/api/openverse/save", {"id": nc["id"]})[0] == 400   # limits: only when allowed
+    a = ok("/api/openverse/save", {"id": "aaaaaaaa-1111-2222-3333-444444444444"})
+    au = a["audio"]
+    assert not a["existing"] and au["license"] == "by" and au["source"] == "openverse" and "Test Artist" in au["credit"] and au["duration"] > 1.5, au
+    assert call("GET", "/" + urllib.parse.quote(au["url"]))[0] == 200
+    assert ok("/api/openverse/save", {"id": "aaaaaaaa-1111-2222-3333-444444444444"})["existing"]   # once only
+    b = ok("/api/openverse/save", {"id": nc["id"], "allow": True, "kind": "effect"})["audio"]
+    assert b["kind"] == "effect" and "Non-commercial" in b["license_warning"]
+    assert au["file"].endswith(".mp3")   # Openverse called it "mp32"
+    c = ok("/api/openverse/save", {"id": "cccccccc-1111-2222-3333-444444444444"})["audio"]   # an AIFF: made into an MP3
+    assert c["file"].endswith(".mp3") and c["duration"] > 1.5 and c["license"] == "cc0", c
+    ok(f"/api/audio/{c['id']}", method="DELETE")
+    assert sum(1 for x in state()["audio"] if x.get("openverse_id")) == 2
+    # a template's Sound block plays one of your tracks; a background shows one of your pictures
+    pic = ctx["data"].parent / "bgpic.png"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=purple:s=90x160", "-frames:v", "1", str(pic)], check=True)
+    st_, im = call("POST", "/api/images/upload?name=Backdrop", raw=pic.read_bytes(), headers={"X-Filename": "bgpic.png"})
+    assert st_ == 200, im
+    assert call("POST", "/api/templates", {"from": "story-card", "name": "Bad track", "settings": {"sound": {"track": "aud-nope"}}})[0] == 400
+    assert call("POST", "/api/templates", {"from": "story-card", "name": "Bad pic", "settings": {"background": {"picture": "img-nope"}}})[0] == 400
+    t = ok("/api/templates", {"from": "story-card", "name": "With my media", "settings": {"sound": {"track": au["id"]}, "background": {"picture": im["id"]}}})
+    assert t["settings"]["sound"]["track"] == au["id"] and t["settings"]["background"]["picture"] == im["id"]
+    ok(f"/api/templates/{t['id']}", method="DELETE")
+    for x in (au, b):
+        ok(f"/api/audio/{x['id']}", method="DELETE")
+    ok(f"/api/images/{im['id']}", method="DELETE")
+    assert any(s_["id"] == "openverse" and s_["kind"] == "audio" and not (s_.get("limit") or {}).get("count") for s_ in state()["sites"])
+
+
 GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, "projects": t_projects, "sites": t_sites,
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse}
 
 
 # ================================================================ runner
@@ -1891,13 +2114,19 @@ def main():
     for k, v in {"graphApi": f"http://127.0.0.1:{IG_PORT}", "graphUpload": f"http://127.0.0.1:{IG_PORT}/up",
                  "googleAuth": f"http://127.0.0.1:{G_PORT}/auth", "googleToken": f"http://127.0.0.1:{G_PORT}/token",
                  "googleRevoke": f"http://127.0.0.1:{G_PORT}/revoke", "youtubeApi": f"http://127.0.0.1:{G_PORT}/yt",
-                 "youtubeUpload": f"http://127.0.0.1:{G_PORT}/upload", "youtubeThumbnail": f"http://127.0.0.1:{G_PORT}/thumb"}.items():
+                 "youtubeUpload": f"http://127.0.0.1:{G_PORT}/upload", "youtubeThumbnail": f"http://127.0.0.1:{G_PORT}/thumb", "openverseApi": f"http://127.0.0.1:{OV_PORT}/v1"}.items():
         settings = "\n".join(f"{k} = {v}" if line.split("=")[0].strip() == k else line for line in settings.splitlines())
     (tmp / "settings.txt").write_text(settings)
     videos = {"tall": make_video(tmp / "tall.mp4", 720, 1280, 3, audio=True, rate=24),
               "wide": make_video(tmp / "wide.mp4", 1280, 720, 3, audio=False, rate=25)}
     Mock.reset()
-    for port, h in ((IG_PORT, FakeInstagram), (G_PORT, FakeGoogle)):
+    snd = tmp / "ov.mp3"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=2", "-c:a", "libmp3lame", str(snd)], check=True)
+    FakeOpenverse.SOUND = snd.read_bytes()
+    aif = tmp / "ov.aif"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=660:duration=2", str(aif)], check=True)
+    FakeOpenverse.AIFF = aif.read_bytes()
+    for port, h in ((IG_PORT, FakeInstagram), (G_PORT, FakeGoogle), (OV_PORT, FakeOpenverse)):
         threading.Thread(target=ThreadingHTTPServer(("127.0.0.1", port), h).serve_forever, daemon=True).start()
     env = {**os.environ, "PIXEL_STUDIOS_DATA": str(data), "PIXEL_STUDIOS_PORT": str(PORT),
            "PIXEL_STUDIOS_SETTINGS": str(tmp / "settings.txt"), "PIXEL_STUDIOS_CHUNK": str(CHUNK), "PIXEL_STUDIOS_FAST_SCHEDULE": "1"}

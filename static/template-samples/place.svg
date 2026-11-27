@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
+  <!-- Sample place for template previews (a riverbank at dusk). Part of the app, not user data. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3a67"/><stop offset=".55" stop-color="#e8875a"/><stop offset=".7" stop-color="#f6c27a"/></linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a7db5"/><stop offset="1" stop-color="#1e2d4f"/></linearGradient>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#sky)"/>
+  <circle cx="760" cy="980" r="120" fill="#ffe3a3" opacity=".9"/>
+  <path d="M0 1080 L180 900 L360 1040 L560 860 L780 1030 L960 920 L1080 990 V1240 H0z" fill="#3d3a5c"/>
+  <path d="M0 1150 L240 1020 L470 1130 L700 1000 L900 1120 L1080 1060 V1300 H0z" fill="#2c2b47"/>
+  <rect y="1260" width="1080" height="660" fill="url(#water)"/>
+  <g stroke="#ffe3a3" stroke-width="6" opacity=".5" stroke-linecap="round"><path d="M640 1330h240M600 1400h300M660 1470h180M620 1550h260"/></g>
+  <path d="M0 1600 C200 1560 380 1640 560 1610 C760 1580 900 1650 1080 1620 V1920 H0z" fill="#1d3b2a"/>
+  <g fill="#244d34"><circle cx="90" cy="1560" r="110"/><circle cx="210" cy="1520" r="90"/><circle cx="980" cy="1540" r="120"/></g>
+</svg>

@@ -79,8 +79,10 @@ public final class Model {
         Map<String, Object> out = new LinkedHashMap<>(clip);
         Map<String, Object> project = project(reel);
         String story = Story.promptAddition(reel, clip);   // a story's characters and places in this clip, kept consistent
+        Scenes.addEffective(out, reel, clip);   // its maker and camera, or the video's / project's
+        String camera = U.str(out, "camera_effective").strip();
         out.put("full_prompt", isClipping(project) ? clippingPrompt(reel, project, U.str(clip, "prompt"))
-                : fullPrompt(project, U.str(clip, "prompt")) + (story.isEmpty() ? "" : ". " + story));
+                : fullPrompt(project, U.str(clip, "prompt")) + (story.isEmpty() ? "" : ". " + story) + (camera.isEmpty() ? "" : ". Camera: " + camera));
         out.put("file", U.truthy(clip, "original") ? "user-data/" + U.str(clip, "original") : "");   // the clip as downloaded; it's cropped at Build
         out.put("original_file", U.truthy(clip, "original") ? "user-data/" + U.str(clip, "original") : "");
         return out;
@@ -211,7 +213,8 @@ public final class Model {
         out.put("clips", clips);
         out.put("final_file", U.truthy(reel, "final") ? "user-data/" + U.str(reel, "final") : "");
         out.put("audio_effective", Library.audioFor(project(reel), reel));
-        out.put("captions_off", Library.captionsOff(reel));   // no captions: its own choice or its project's   // its own sound, or the project's
+        out.put("captions_off", Library.captionsOff(reel));
+        out.put("scene_settings", Scenes.effective(project(reel), reel));   // language, voice, subtitles, template, music mood, maker, camera   // no captions: its own choice or its project's   // its own sound, or the project's
         // the finished video in the project's other crop versions (built alongside it), and the versions not made yet
         List<Object> fv = new ArrayList<>(), missing = new ArrayList<>();
         Map<String, Object> built = U.map(reel.get("final_versions"));

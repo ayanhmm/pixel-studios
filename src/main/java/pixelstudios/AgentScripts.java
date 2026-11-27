@@ -20,8 +20,10 @@ import java.util.regex.Pattern;
  *   user-data/agent-scripts/discarded/&lt;name&gt;.json  set aside by the owner
  * </pre>
  *
- * A script: {title, project?, script, prompts: [clip ideas], caption?, youtube_title?, youtube_description?, youtube_tags?,
- * notes?, by?}. Agents may write the file themselves (the studio needn't be running) or POST /api/agent-scripts.
+ * A script: {title, project?, script, prompts: [scenes], caption?, youtube_title?, youtube_description?, youtube_tags?,
+ * notes?, by?, language?, voice?, subtitles?, template?, music_mood?, maker?, camera?, story_items?: [{kind, name, notes}]}.
+ * A scene is a line of text (the idea) or {visual, narration, characters, places, things, on_screen_text, camera, length, maker}
+ * (see Scenes). Agents may write the file themselves (the studio needn't be running) or POST /api/agent-scripts.
  * Nothing becomes a video until the owner presses Create in the Script inbox.
  */
 public final class AgentScripts {
@@ -105,13 +107,23 @@ public final class AgentScripts {
             out.put("youtube_tags", String.join(", ", t));
         }
         List<Object> prompts = new ArrayList<>();
-        Object raw = in.get("prompts");
+        Object raw = in.get(in.containsKey("prompts") ? "prompts" : "scenes");
         if (raw instanceof String s) raw = List.of((Object[]) s.split("\n"));
         for (Object o : U.list(raw)) {
-            String p = o == null ? "" : String.valueOf(o).strip();
-            if (!p.isEmpty()) prompts.add(p);
+            Object sc = Scenes.cleanScene(o);
+            if (sc != null) prompts.add(sc);
         }
         out.put("prompts", prompts);
+        for (String k : Scenes.VIDEO_KEYS)   // the video's settings: only ones that are fine (the rest come from the project)
+            if (in.get(k) != null && !"".equals(in.get(k)) && Scenes.videoError(U.obj(k, in.get(k))) == null)
+                out.put(k, k.equals("template") ? Templates.resolve(in.get(k)) : in.get(k) instanceof String s ? s.strip() : in.get(k));
+        List<Object> items = new ArrayList<>();
+        for (Object o : U.list(in.get("story_items"))) {
+            Map<String, Object> x = U.map(o);
+            if (U.str(x, "name").isBlank()) continue;
+            items.add(U.obj("kind", Story.KINDS.contains(U.str(x, "kind")) ? U.str(x, "kind") : "character", "name", U.str(x, "name").strip(), "notes", U.str(x, "notes").strip()));
+        }
+        if (!items.isEmpty()) out.put("story_items", items);
         if (!Store.PROJECTS.containsKey(U.str(out, "project"))) {
             if (!U.str(out, "project").isEmpty()) out.put("project_unknown", U.str(out, "project"));
             out.put("project", "");
@@ -173,6 +185,8 @@ public final class AgentScripts {
             Map<String, Object> merged = new LinkedHashMap<>(U.clean(was));
             for (String k : TEXT_FIELDS) if (body.containsKey(k)) merged.put(k, body.get(k));
             if (body.containsKey("prompts")) merged.put("prompts", body.get("prompts"));
+            for (String k : Scenes.VIDEO_KEYS) if (body.containsKey(k)) merged.put(k, body.get(k));
+            if (body.containsKey("story_items")) merged.put("story_items", body.get("story_items"));
             Map<String, Object> s = clean(merged);
             s.remove("project_unknown");
             if (U.str(s, "project").isEmpty() && !body.containsKey("project")) s.put("project", U.str(was, "project"));
@@ -188,11 +202,16 @@ public final class AgentScripts {
             if (!Boolean.TRUE.equals(s.get("ok"))) return Api.Resp.err(400, U.str(s, "error"));
             for (String k : TEXT_FIELDS) if (body.containsKey(k)) s.put(k, U.str(body, k).strip());
             if (body.containsKey("prompts")) s.put("prompts", clean(U.obj("prompts", body.get("prompts"))).get("prompts"));
+            Map<String, Object> changed = clean(body);   // the owner's own choices on the page win over the agent's
+            for (String k : Scenes.VIDEO_KEYS) if (body.containsKey(k)) { if (changed.containsKey(k)) s.put(k, changed.get(k)); else s.remove(k); }
+            if (body.containsKey("story_items")) s.put("story_items", changed.get("story_items"));
             String pid = U.truthy(body, "project_id") ? U.str(body, "project_id") : U.str(s, "project");
             if (!Store.PROJECTS.containsKey(pid)) return Api.Resp.err(400, "Pick a project for this video.");
             String stage = body.containsKey("stage") ? U.str(body, "stage") : "script";
-            Api.Resp r = Api.handleLocked(new Api.Req("POST", List.of("reels"), U.obj("project_id", pid, "title", s.get("title"),
-                    "script", s.get("script"), "prompts", s.get("prompts"), "stage", stage), new byte[0], null, ""));
+            Map<String, Object> make = U.obj("project_id", pid, "title", s.get("title"), "script", s.get("script"), "prompts", s.get("prompts"), "stage", stage);
+            for (String k : Scenes.VIDEO_KEYS) if (s.containsKey(k)) make.put(k, s.get(k));
+            if (s.containsKey("story_items")) make.put("story_items", s.get("story_items"));
+            Api.Resp r = Api.handleLocked(new Api.Req("POST", List.of("reels"), make, new byte[0], null, ""));
             if (r == null || r.status() != 200) return r;
             String rid = U.str(U.map(r.body()), "id");
             Map<String, Object> reel = Store.REELS.get(rid);

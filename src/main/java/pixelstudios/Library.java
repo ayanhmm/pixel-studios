@@ -83,7 +83,7 @@ final class Library {
                 if (q.upload() == null || !AUDIO_EXT.contains(ext)) return Api.Resp.err(400, "Choose an audio file (MP3, M4A, WAV, AAC, OGG or FLAC).");
                 String title = q.query().getOrDefault("name", "").strip();
                 if (title.isEmpty()) title = name.toString().replaceFirst("\\.[^.]*$", "");
-                String kind = "voice".equals(q.query().get("kind")) ? "voice" : "music";
+                String kind = List.of("voice", "effect").contains(q.query().get("kind")) ? q.query().get("kind") : "music";
                 Path dst = freeFile(audioDir().resolve("files"), title, ext);
                 Files.move(q.upload(), dst, StandardCopyOption.REPLACE_EXISTING);
                 double d = Media.duration(dst);
@@ -99,7 +99,7 @@ final class Library {
             if (a == null) return Api.Resp.err(404, "No such audio.");
             if (q.method().equals("POST")) {   // rename, kind, a note (for example its licence)
                 if (body.containsKey("name") && !U.str(body, "name").isBlank()) a.put("name", U.str(body, "name").strip());
-                if (List.of("music", "voice").contains(U.str(body, "kind"))) a.put("kind", U.str(body, "kind"));
+                if (List.of("music", "voice", "effect").contains(U.str(body, "kind"))) a.put("kind", U.str(body, "kind"));
                 if (body.containsKey("note")) a.put("note", U.str(body, "note").strip());
                 Store.writeJson(audioDir().resolve(U.str(a, "id") + ".json"), a);
                 return Api.Resp.ok(audioOut(a));

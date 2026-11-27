@@ -16,8 +16,11 @@ final class Clips {
         String m = q.method();
         List<Map<String, Object>> clips = U.maps(reel.get("clips"));
         if (sub.equals(List.of("clips")) && m.equals("POST")) {
-            Map<String, Object> clip = Api.newClip(U.str(body, "prompt"));
+            String bad = Scenes.sceneError(body);
+            if (bad != null) return Api.Resp.err(400, bad);
+            Map<String, Object> clip = Scenes.clipFrom(body);
             U.list(reel.get("clips")).add(clip);
+            if (clip.containsKey("_names")) { Scenes.linkStory(reel, null); Store.saveReel(reel); }
             Store.saveClip(reel, clip);
             Store.saveReel(reel);
             return Api.Resp.ok(Model.clipOut(reel, clip));
@@ -194,6 +197,9 @@ final class Clips {
                         if (!(body.get("story_refs") instanceof List)) return Api.Resp.err(400, "story_refs must be a list of ids.");
                         for (Object o : U.list(body.get("story_refs"))) if (Story.item(reel, String.valueOf(o)) == null) return Api.Resp.err(400, "No character or place '" + o + "' in this video.");
                     }
+                    String badScene = Scenes.sceneError(body);
+                    if (badScene != null) return Api.Resp.err(400, "Scene: " + badScene);
+                    Scenes.applyScene(clip, body);   // narration, on-screen text, camera, length, maker
                     for (String k : List.of("prompt", "crop", "description", "brand", "edit", "name", "story_refs")) if (body.containsKey(k)) clip.put(k, body.get(k));
                     if (body.containsKey("edit") && U.num(clip, "duration") > 0) {   // the end is never past the clip's length; no edit = the whole clip
                         double d = U.num(clip, "duration");

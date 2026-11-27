@@ -34,7 +34,7 @@
     .hero p { color: var(--muted); font-size: 18px; max-width: 60ch; margin: 0 auto 26px; }
     .hero .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
     .shot { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--panel); box-shadow: 0 24px 60px rgba(0, 0, 0, .35); }
-    .shot video { display: block; width: 100%; aspect-ratio: 1200 / 750; background: var(--panel); }
+    .shot video, .shot img { display: block; width: 100%; aspect-ratio: 1200 / 750; background: var(--panel); object-fit: cover; object-position: top left; }
     .hero .shot { margin: 46px auto 0; max-width: 940px; }
     .feature { display: grid; grid-template-columns: 1fr 1.35fr; gap: 44px; align-items: center; padding: 64px 0; }
     .feature:nth-of-type(even) { grid-template-columns: 1.35fr 1fr; }
@@ -89,12 +89,12 @@
     <section class="hero">
       <img src="/logo.svg" alt="">
       <h1>Make short AI videos. <em>Skip the busywork.</em></h1>
-      <p>Use the free AI video sites you like. Pixel Studios keeps every project's look consistent, files each download where it belongs, crops and joins the clips, and posts the finished video to Instagram and YouTube.</p>
+      <p>Use the free AI video sites you like. Pixel Studios keeps every project's look consistent, files each download where it belongs, crops and joins the clips, and posts the finished video to Instagram and YouTube. Scenes, templates and free music get your stories ready for videos the studio makes itself.</p>
       <div class="actions">
-        <a class="cta" href="/inbox">Start creating →</a>
+        <a class="cta" href="/home">Start creating →</a>
         <a class="ghost-link" href="#features">See what it does</a>
       </div>
-      <div class="shot"><video data-src="/intro/overview.mp4" muted loop playsinline preload="none" aria-label="A tour of the home page and all your videos"></video></div>
+      <div class="shot"><img src="/guide/home.jpg" alt="The Home page of Pixel Studios" loading="lazy"></div>
     </section>
 
     <div id="features"></div>
@@ -107,23 +107,52 @@
           <li>Write clip ideas; the studio adds the style and copies the full prompt for you.</li>
           <li>Download from the site as usual: the video is picked up, matched to its clip and cropped by itself.</li>
           <li>Notes on every project and clip, and a video only loads when you press its button.</li>
+          <li>＋ beside Edit project makes a new video; the project's videos are cards you can filter, search and sort.</li>
         </ul>
       </div>
-      <div class="shot"><video data-src="/intro/make.mp4" muted loop playsinline preload="none" aria-label="A project, a video's clips, and a clip with its video loaded"></video></div>
+      <div class="shot"><video data-src="/guide/new-video.mp4" muted loop playsinline preload="none" aria-label="Making a new video from a project"></video></div>
     </section>
 
     <section class="feature">
       <div class="copy">
-        <div class="kicker">Script inbox</div>
-        <h2>Let an AI agent write. You decide.</h2>
-        <p>Ask Claude Code (or any agent) for scripts. They land in your inbox with sources and notes. Change anything, pick a project, then turn one into a video, or set it aside.</p>
+        <div class="kicker">Editor</div>
+        <h2>Laid out like a video editor.</h2>
+        <p>The script on the left, the clip on the monitor, its settings in tabs, and every scene along the bottom. Drag scenes to reorder them.</p>
         <ul>
-          <li>Title, voiceover, clip ideas, captions and YouTube text in one card.</li>
-          <li>Each clip idea is its own dropdown, easy to read and edit one at a time.</li>
+          <li>Crop the watermark away and place your own, right on the video; 👁 hides it all to watch the clip as it is.</li>
+          <li>⑂ Split the script into clips, one scene each.</li>
+          <li>Each scene can have its own narration, on-screen text, camera move and template.</li>
+        </ul>
+      </div>
+      <div class="shot"><video data-src="/guide/crop-on-the-video.mp4" muted loop playsinline preload="none" aria-label="Dragging the crop box on the video, then hiding it"></video></div>
+    </section>
+
+    <section class="feature">
+      <div class="copy">
+        <div class="kicker">Templates</div>
+        <h2>Scenes built from blocks.</h2>
+        <p>A template is how a scene looks and moves: a layout, a background move, how characters come in, the big text, captions, a camera move, a transition and the music. Mix the blocks, set their speed, colours and fonts, and watch it play.</p>
+        <ul>
+          <li>Six templates to start with: Story card, Two characters, Caption punch and more.</li>
+          <li>Each template knows what it needs (two characters, a place picture…) and every scene is checked against it.</li>
+          <li>Projects pick their templates; a video or a single scene can choose another, or change just one part.</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="/guide/templates.jpg" alt="Resources → Templates, with live previews" loading="lazy"></div>
+    </section>
+
+    <section class="feature">
+      <div class="copy">
+        <div class="kicker">AI Scripts</div>
+        <h2>Let an AI agent write. You decide.</h2>
+        <p>Ask Claude Code (or any agent) for scripts. They land in AI Scripts as cards, grouped by project, with sources and notes. Open one, change anything, then turn it into a video, or set it aside.</p>
+        <ul>
+          <li>Every scene with its narration (Hindi, English or Hinglish), characters, places, on-screen text, camera and template.</li>
+          <li>Characters and places become the video's story, so they look the same in every scene.</li>
           <li>Nothing is created until you press Create.</li>
         </ul>
       </div>
-      <div class="shot"><video data-src="/intro/inbox.mp4" muted loop playsinline preload="none" aria-label="The Script inbox with an agent's script open"></video></div>
+      <div class="shot"><video data-src="/guide/ai-scripts.mp4" muted loop playsinline preload="none" aria-label="AI Scripts, with a script opened from its card"></video></div>
     </section>
 
     <section class="feature" id="clipping">
@@ -148,9 +177,9 @@
       <div class="copy">
         <div class="kicker">Idea Board</div>
         <h2>Ideas wait here until you're ready.</h2>
-        <p>Notes with fonts, links and pictures. Pin the good ones, tag them with a colour and a project, and turn one into a script-only video in a click.</p>
+        <p>Notes with fonts, links and pictures, as cards grouped by project. Pin the good ones, tag them with a colour, and turn one into a script-only video in a click.</p>
       </div>
-      <div class="shot"><video data-src="/intro/ideas.mp4" muted loop playsinline preload="none" aria-label="The Idea Board"></video></div>
+      <div class="shot"><img src="/guide/idea-board.jpg" alt="The Idea Board" loading="lazy"></div>
     </section>
 
     <h2 class="section-title">All in the box</h2>
@@ -165,6 +194,10 @@
       <div class="tile"><h3>▶️ YouTube Shorts and videos</h3><p>Several channels, titles, tags and privacy, through Google's official API.</p></div>
       <div class="tile"><h3>💾 Save when you want</h3><p>A Save button, autosave, and every earlier version of each file kept.</p></div>
       <div class="tile"><h3>🤖 Agent friendly</h3><p>A full guide and API for AI agents, with clear limits on what they may do.</p></div>
+      <div class="tile"><h3>🎵 Free music and sounds</h3><p>Search Openverse's 800,000+ openly licensed tracks and effects; licences and credits are kept with each file.</p></div>
+      <div class="tile"><h3>🧱 Templates</h3><p>Layouts, moves, captions, camera and music as blocks; mix them into templates and preview them live.</p></div>
+      <div class="tile"><h3>🏷 Branding</h3><p>Hashtag sets, captions and your own watermarks, ready to drop into any video or post.</p></div>
+      <div class="tile"><h3>📦 Backups</h3><p>Export projects, and your sign-ins sealed with a passphrase; importing only adds, never replaces.</p></div>
       <div class="tile"><h3>🌗 Light and dark</h3><p>Follows your Mac, or pick one. Everything folds away when you don't need it.</p></div>
     </div>
 
@@ -172,14 +205,14 @@
     <p class="section-sub">About ten minutes to your first video.</p>
     <div class="steps">
       <div class="tile"><h3>Pick a site and a project</h3><p>Choose a site in Video Generation (or Video Clippings, to cut long videos) and make a project for it, or use a ready-made one.</p></div>
-      <div class="tile"><h3>Write, generate, download</h3><p>Write clip ideas (or let an agent draft a script), copy each prompt to the site, and download the result.</p></div>
+      <div class="tile"><h3>Write, generate, download</h3><p>Write clip ideas (or let an agent draft a script in AI Scripts), copy each prompt to the site, and download the result.</p></div>
       <div class="tile"><h3>Build and post</h3><p>Build the video, then post it from the Instagram or YouTube dashboard once your accounts are connected.</p></div>
     </div>
 
     <section class="private" id="private">
       <h2>Your videos stay yours.</h2>
       <p>Pixel Studios runs only on your Mac. Your projects, scripts and videos live in one folder you own. Sign-ins are kept in private files, and nothing is posted unless you press the button.</p>
-      <a class="cta" href="/inbox">Start creating →</a>
+      <a class="cta" href="/home">Start creating →</a>
     </section>
   </main>
   <footer>Pixel Studios · runs on your Mac at pixelstudios.localhost · <a href="/home">Open the studio</a> · <a href="/help">How to use</a></footer>

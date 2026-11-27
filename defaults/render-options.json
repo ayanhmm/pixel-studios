@@ -1,0 +1,58 @@
+{
+  "_note": "Suggestions shown for a project's, video's and scene's settings. Any text is allowed: these are only the choices offered. Templates are in Resources → Templates (templates/ in the app, and yours in user-data/templates/).",
+  "languages": [
+    [
+      "en",
+      "English"
+    ],
+    [
+      "hi",
+      "Hindi"
+    ],
+    [
+      "hinglish",
+      "Hinglish"
+    ]
+  ],
+  "voices": [
+    "Studio voice (female)",
+    "Studio voice (male)",
+    "My own recording",
+    "No voice"
+  ],
+  "music_moods": [
+    "Calm",
+    "Epic",
+    "Devotional",
+    "Mysterious",
+    "Playful",
+    "Upbeat",
+    "Sad",
+    "No music"
+  ],
+  "cameras": [
+    "Still",
+    "Slow push-in",
+    "Slow pull-out",
+    "Pan left",
+    "Pan right",
+    "Tilt up",
+    "Tilt down",
+    "Zoom on face",
+    "Orbit"
+  ],
+  "makers": [
+    [
+      "site",
+      "On the project's video site"
+    ],
+    [
+      "render",
+      "Made by the studio from a template"
+    ],
+    [
+      "custom",
+      "Custom scene written by Claude"
+    ]
+  ]
+}

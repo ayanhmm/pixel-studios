@@ -69,6 +69,8 @@ public final class Api {
         if (post && p.size() == 6 && p.get(0).equals("reels") && p.get(2).equals("publish") && Store.PLATFORMS.contains(p.get(3))
                 && p.get(5).equals("stats"))
             return Publish.refreshStats(p.get(3), p.get(4), List.of(p.get(1)));
+        if (q.is("GET", "openverse", "search")) return Openverse.search(q.query());   // free, openly licensed audio (Catalog → Audio)
+        if (q.is("POST", "openverse", "save")) return Openverse.save(q.body());
         if (q.is("POST", "connections", "check")) {
             Map<String, Object> result = Connections.checkAll();
             return Resp.ok(U.obj("result", result, "accounts", Accounts.allOut()));
@@ -201,6 +203,8 @@ public final class Api {
         st.put("watermarks", marks);
         st.put("watermark_folders", Brand.folders());
         st.put("watermark_fonts", Brand.fontsOut());
+        st.put("render_options", Scenes.options());
+        st.put("templates", Templates.out());   // blocks and templates (Resources → Templates)
         st.put("library", Extras.library());
         List<Object> aud = new ArrayList<>(), imgs = new ArrayList<>();
         for (Object a : Library.list(Store.AUDIO)) aud.add(Library.audioOut(U.map(a)));
@@ -356,6 +360,7 @@ public final class Api {
         if (r == null) r = Extras.libraryRoute(q);
         if (r == null) r = Library.route(q);
         if (r == null) r = AgentScripts.route(q);
+        if (r == null) r = Templates.route(q);
         if (r == null) r = Backup.route(q);
         return r;
     }
@@ -552,6 +557,9 @@ public final class Api {
                 Map<String, Object> t = U.map(body.get("trim"));
                 if (U.num(t, "start") < 0 || U.num(t, "start") > 15 || U.num(t, "end") < 0 || U.num(t, "end") > 15) return Resp.err(400, "Trims are 0 to 15 seconds.");
             }
+            String badScenes = Scenes.videoError(body);
+            if (badScenes == null) badScenes = Templates.listsError(body, false);
+            if (badScenes != null) return Resp.err(400, badScenes);
             if (U.truthy(body, "caption_site") && !U.str(body, "caption_site").equals("none") && !"caption".equals(Config.siteKind(Config.allSites().get(U.str(body, "caption_site")))))
                 return Resp.err(400, "caption_site must be one of Catalog → Captions, or \"none\" (no captions).");
             if (body.get("thumb_mode") != null && !List.of("template", "pool", "none").contains(U.str(body, "thumb_mode")))
@@ -616,6 +624,11 @@ public final class Api {
             String oldFmt = Model.projectFormat(p);
             String oldCrop = Json.write(p.get("crop"));
             for (String k : PROJECT_FIELDS) if (body.containsKey(k)) p.put(k, body.get(k));
+            Scenes.applyVideo(p, body);   // what its videos get by default: language, voice, subtitles, template, music mood, maker, camera
+            Templates.applyLists(p, body, false);   // the templates it uses (its default among them)
+            if (U.truthy(p, "template") && !U.list(p.get("templates")).contains(U.str(p, "template"))) {
+                List<Object> ts = new ArrayList<>(U.list(p.get("templates"))); ts.add(0, U.str(p, "template")); p.put("templates", ts);
+            }
             if (body.get("yt_thumb_style") instanceof Map<?, ?> ts) {   // {color, place: top|middle|bottom, auto}: how the title is written on the template
                 Map<String, Object> tpl = U.map(p.get("yt_thumb"));
                 Map<String, Object> st = U.map(ts);
@@ -716,15 +729,23 @@ public final class Api {
             if (title.isEmpty()) title = "Untitled reel";
             String stage = body.containsKey("stage") ? U.str(body, "stage") : "making";
             if (!List.of("script", "making").contains(stage)) return Resp.err(400, "stage must be 'script' or 'making'");
+            List<Object> scenes = U.list(body.get(body.containsKey("scenes") ? "scenes" : "prompts"));
+            String badScene = Scenes.scenesError(scenes, body.get("story_items"));
+            if (badScene == null) badScene = Scenes.videoError(body);
+            if (badScene == null) badScene = Templates.listsError(body, true);
+            if (badScene != null) return Resp.err(400, badScene);
             String rid = U.newId("r");
             Map<String, Object> publish = new LinkedHashMap<>();
             for (String p : Store.PLATFORMS) publish.put(p, new LinkedHashMap<>());
             List<Object> clips = new ArrayList<>();
-            for (Object prompt : U.list(body.get("prompts"))) clips.add(newClip(String.valueOf(prompt)));
+            for (Object prompt : scenes) clips.add(Scenes.clipFrom(prompt));
             Map<String, Object> reel = U.obj("id", rid, "folder", U.slug(title, "reel") + "--" + rid.substring(2), "project", project.get("id"),
                     "title", title, "stage", stage, "created", U.stamp(), "clips", clips, "final", "",
                     "script", body.get("script") == null ? "" : U.str(body, "script"), "publish", publish);
             for (String k : List.of("source_url", "credit")) if (body.containsKey(k)) reel.put(k, U.str(body, k).strip());   // clipping projects
+            Scenes.applyVideo(reel, body);   // language, voice, subtitles, template, music mood, scene maker and camera
+            Templates.applyLists(reel, body, true);
+            Scenes.linkStory(reel, body.get("story_items"));   // its characters, places and things, matched to each scene
             Library.assignPicks(project, reel);   // the next music and thumbnail picture from the project's pools
             Store.REELS.put(rid, reel);
             for (Map<String, Object> c : U.maps(clips)) Store.saveClip(reel, c);
@@ -752,6 +773,11 @@ public final class Api {
             String badAudio = Library.audioError(body.get("audio"));
             if (badAudio != null) return Resp.err(400, "Audio: " + badAudio);
             if (body.containsKey("story") && !(body.get("story") instanceof Boolean)) return Resp.err(400, "story must be true or false");
+            String badVideo = Scenes.videoError(body);
+            if (badVideo == null) badVideo = Templates.listsError(body, true);
+            if (badVideo != null) return Resp.err(400, badVideo);
+            Scenes.applyVideo(reel, body);
+            Templates.applyLists(reel, body, true);   // more templates for this video, and its own sound
             if (body.containsKey("captions") && body.get("captions") != null && !List.of("none", "site").contains(U.str(body, "captions")))
                 return Resp.err(400, "captions must be \"none\", \"site\" or null (the project's choice)");
             if (body.containsKey("captions")) { if (body.get("captions") == null) reel.remove("captions"); else reel.put("captions", body.get("captions")); }
