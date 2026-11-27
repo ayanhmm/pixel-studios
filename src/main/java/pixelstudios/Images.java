@@ -51,12 +51,17 @@ final class Images {
         return best == 0 ? Integer.MAX_VALUE : best;
     }
 
-    /** Delete a picture this app saved (only ever inside user-data/images/ or user-data/watermarks/pictures/). */
+    /** Delete a picture this app saved (only ever inside the folders it saves pictures in). */
     static void delete(String udPath) {
         if (udPath == null || udPath.isEmpty()) return;
         Path p = Config.UD.resolve(udPath).toAbsolutePath().normalize();
-        if (!p.startsWith(Config.UD.resolve("images").toAbsolutePath().normalize()) && !p.startsWith(Brand.picturesDir().toAbsolutePath().normalize())) return;
+        if (pictureRoots().stream().noneMatch(r -> p.startsWith(r.toAbsolutePath().normalize())) || !EXT.contains(Main.ext(p))) return;
         try { Files.deleteIfExists(p); } catch (IOException ignored) { /* already gone */ }
+    }
+
+    /** Where the app keeps pictures: images/, watermark pictures, site icons, and story pictures inside a video's folder. */
+    static List<Path> pictureRoots() {
+        return List.of(Config.UD.resolve("images"), Brand.picturesDir(), Sites.iconsDir(), Config.UD.resolve("reels"));
     }
 
     static boolean served(Path p) { return SERVED.contains(Main.ext(p).toLowerCase(Locale.ROOT)); }

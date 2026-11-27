@@ -88,11 +88,11 @@ public final class Main {
             Map<String, String> query = query(uri.getRawQuery());
             if (path.equals("/") && query.containsKey("state")) { oauthReturn(ex, query); return; }   // back from Google sign-in
             if (path.startsWith("/user-data/")) {
-                // only videos inside reels/ and downloads/, and pictures inside images/ and watermarks/pictures/, are ever served; never JSON, settings or tokens
+                // only videos inside reels/ and downloads/, and pictures in the picture folders (Images.pictureRoots), are ever served; never JSON, settings or tokens
                 if (!localOnly(ex)) { sendJson(ex, 403, U.obj("error", "Local use only.")); return; }
                 Path target = Config.UD.resolve(path.substring("/user-data/".length()));
                 if (VIDEO_EXT.contains(ext(target))) file(ex, target, List.of(Config.UD.resolve("reels"), Config.UD.resolve("downloads")));
-                else if (Images.served(target)) file(ex, target, List.of(Config.UD.resolve("images"), Brand.picturesDir()));
+                else if (Images.served(target)) file(ex, target, Images.pictureRoots());
                 else if (Library.AUDIO_EXT.contains(ext(target))) file(ex, target, List.of(Config.UD.resolve("audio").resolve("files")));
                 else sendJson(ex, 403, U.obj("error", "Forbidden"));
                 return;
@@ -130,7 +130,9 @@ public final class Main {
                 || (parts.size() == 4 && parts.get(0).equals("reels") && parts.get(2).equals("thumbnail") && last.equals("upload"))   // a thumbnail
                 || (parts.size() == 3 && parts.get(0).equals("projects") && last.equals("thumbnail"))
                 || (parts.size() == 2 && List.of("audio", "images").contains(parts.get(0)) && last.equals("upload"))                 // Catalog → Audio / Images
-                || (parts.size() == 4 && parts.get(0).equals("reels") && parts.get(2).equals("captions") && last.equals("upload")));   // a captioned version                       // a thumbnail template                        // a watermark picture                            // an idea's picture
+                || (parts.size() == 4 && parts.get(0).equals("reels") && parts.get(2).equals("captions") && last.equals("upload"))   // a captioned version
+                || (parts.size() == 3 && parts.get(0).equals("sites") && last.equals("icon"))                                    // a site's own icon
+                || (parts.size() == 5 && parts.get(0).equals("reels") && parts.get(2).equals("story") && last.equals("image")));   // a story's character or place
         if (isUpload) {   // stream files straight to disk instead of into memory
             Path dir = Config.UD.resolve("downloads");
             Files.createDirectories(dir);

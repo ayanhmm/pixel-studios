@@ -1,0 +1,132 @@
+package pixelstudios;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * A video marked as a <b>story</b> (reel.story = true) keeps its characters, places and things in reel.story_items:
+ * [{id, kind: character | place | thing, name, notes, image?, waiting?: {site, since}}], with pictures in the video's
+ * own folder (reels/&lt;video&gt;/story/). A picture can be uploaded, or made on an image site from the catalog: the item
+ * then waits, and the downloads watcher gives it the next picture downloaded from that site.
+ * Each clip may name the items in it (clip.story_refs); their descriptions are added to its prompt, for continuity.
+ */
+final class Story {
+    private Story() {}
+
+    static final List<String> KINDS = List.of("character", "place", "thing");
+    static final int MAX = 40;
+
+    static Path dir(Map<String, Object> reel) { return Store.reelDir(reel).resolve("story"); }
+
+    static Map<String, Object> item(Map<String, Object> reel, String id) {
+        for (Map<String, Object> x : U.maps(reel.get("story_items"))) if (U.str(x, "id").equals(id)) return x;
+        return null;
+    }
+
+    /** What's added to a clip's prompt: "Keep these consistent: Mira (character): red scarf, …; The harbour (place): …". */
+    static String promptAddition(Map<String, Object> reel, Map<String, Object> clip) {
+        if (!U.truthy(reel, "story")) return "";
+        List<String> bits = new ArrayList<>();
+        for (Object o : U.list(clip.get("story_refs"))) {
+            Map<String, Object> x = item(reel, String.valueOf(o));
+            if (x == null) continue;
+            String notes = U.str(x, "notes").strip().replaceAll("\\s+", " ");
+            bits.add(U.str(x, "name") + " (" + U.str(x, "kind") + ")" + (notes.isEmpty() ? "" : ": " + notes));
+        }
+        return bits.isEmpty() ? "" : "Keep these consistent: " + String.join("; ", bits);
+    }
+
+    /** The image-site prompt for an item's picture. */
+    static String picturePrompt(Map<String, Object> reel, Map<String, Object> project, Map<String, Object> x) {
+        String what = switch (U.str(x, "kind")) {
+            case "place" -> "Establishing shot of a place, no people";
+            case "thing" -> "Product-style picture of one object, plain background";
+            default -> "Character reference sheet: full body, front and side view, plain light background";
+        };
+        String style = U.str(project, "prompt_suffix").strip();
+        return what + ". " + U.str(x, "name") + (U.str(x, "notes").isBlank() ? "" : ": " + U.str(x, "notes").strip()) + "." + (style.isEmpty() ? "" : " Style: " + style + ".");
+    }
+
+    /** reels/&lt;rid&gt;/story…: POST story {id?, kind, name, notes}; DELETE story/&lt;sid&gt;; POST story/&lt;sid&gt;/image (raw);
+     *  POST story/&lt;sid&gt;/await {site}; POST story/&lt;sid&gt;/cancel. */
+    static Api.Resp route(Api.Req q, Map<String, Object> reel, List<String> sub) throws IOException {
+        if (sub.isEmpty() || !sub.get(0).equals("story")) return null;
+        Map<String, Object> body = q.body();
+        List<Object> items = new ArrayList<>(U.list(reel.get("story_items")));
+        if (sub.size() == 1 && q.method().equals("POST")) {
+            String id = U.str(body, "id");
+            Map<String, Object> x = id.isEmpty() ? null : item(reel, id);
+            if (!id.isEmpty() && x == null) return Api.Resp.err(404, "No such character or place.");
+            if (x == null && items.size() >= MAX) return Api.Resp.err(400, "At most " + MAX + " per video.");
+            Map<String, Object> was = x == null ? U.obj() : x;
+            String name = body.containsKey("name") ? U.str(body, "name").strip() : U.str(was, "name");
+            if (name.isEmpty()) return Api.Resp.err(400, "Give it a name.");
+            if (name.length() > 60) return Api.Resp.err(400, "Names are at most 60 characters.");
+            String kind = body.containsKey("kind") ? U.str(body, "kind") : x == null ? "character" : U.str(x, "kind");
+            if (!KINDS.contains(kind)) return Api.Resp.err(400, "kind must be one of " + KINDS + ".");
+            String notes = body.containsKey("notes") ? U.str(body, "notes") : U.str(was, "notes");
+            if (notes.length() > 1000) return Api.Resp.err(400, "Notes are at most 1000 characters.");
+            if (x == null) { x = U.obj("id", "s-" + U.hex(3), "created", U.stamp(), "image", ""); items.add(x); }
+            x.put("kind", kind); x.put("name", name); x.put("notes", notes);
+            reel.put("story_items", items);
+            Store.saveReel(reel);
+            return Api.Resp.ok(out(x));
+        }
+        if (sub.size() < 2) return null;
+        Map<String, Object> x = item(reel, sub.get(1));
+        if (x == null) return Api.Resp.err(404, "No such character or place.");
+        String action = sub.size() > 2 ? sub.get(2) : "";
+        if (action.isEmpty() && q.method().equals("DELETE")) {
+            Images.delete(U.str(x, "image"));
+            items.removeIf(o -> U.str(U.map(o), "id").equals(U.str(x, "id")));
+            reel.put("story_items", items);
+            for (Map<String, Object> c : U.maps(reel.get("clips"))) {   // clips no longer name it
+                List<Object> refs = new ArrayList<>(U.list(c.get("story_refs")));
+                if (refs.remove(U.str(x, "id"))) { c.put("story_refs", refs); Store.saveClip(reel, c); }
+            }
+            Store.saveReel(reel);
+            return Api.Resp.ok(U.obj("ok", true));
+        }
+        if (action.equals("image") && q.method().equals("POST")) {
+            if (q.upload() == null || !Images.EXT.contains(Main.ext(Path.of(q.filename())))) return Api.Resp.err(400, "Choose a picture.");
+            setPicture(reel, x, q.upload(), q.filename());
+            return Api.Resp.ok(out(x));
+        }
+        if (action.equals("await") && q.method().equals("POST")) {
+            String site = U.str(body, "site");
+            if (!"image".equals(Config.siteKind(Config.allSites().get(site)))) return Api.Resp.err(400, "Pick an image site from the catalog.");
+            x.put("waiting", U.obj("site", site, "since", System.currentTimeMillis() / 1000.0));
+            Store.saveReel(reel);
+            Map<String, Object> project = Model.project(reel);
+            return Api.Resp.ok(U.obj("item", out(x), "prompt", picturePrompt(reel, project, x)));
+        }
+        if (action.equals("cancel") && q.method().equals("POST")) {
+            x.remove("waiting");
+            Store.saveReel(reel);
+            return Api.Resp.ok(out(x));
+        }
+        return null;
+    }
+
+    /** A new picture for an item (uploaded or picked up from downloads); the old one is deleted. */
+    static void setPicture(Map<String, Object> reel, Map<String, Object> x, Path src, String filename) throws IOException {
+        String saved = Images.saveTo(dir(reel), src, filename, U.str(x, "name"), 1600);
+        Images.delete(U.str(x, "image"));
+        x.put("image", saved);
+        x.remove("waiting");
+        Store.saveReel(reel);
+    }
+
+    static Map<String, Object> out(Map<String, Object> x) {
+        Map<String, Object> o = new LinkedHashMap<>(x);
+        o.put("file", U.truthy(x, "image") ? "user-data/" + U.str(x, "image") : "");
+        return o;
+    }
+
+    static boolean exists(Path p) { return p != null && Files.isRegularFile(p); }
+}

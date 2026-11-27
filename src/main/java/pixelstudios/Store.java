@@ -72,6 +72,8 @@ public final class Store {
     public static final Map<String, Map<String, Object>> WATERMARKS = new LinkedHashMap<>();
     /** The watermark folders in order, empty ones too (user-data/watermark-folders.json); the folder itself is on each watermark. */
     public static final List<Object> WM_FOLDERS = new ArrayList<>();
+    /** Sites: site id -> the owner's own limit and icon (Sites), and -> {times: [epoch seconds]} of what came from it. */
+    public static final Map<String, Map<String, Object>> SITE_SETTINGS = new LinkedHashMap<>(), SITE_USAGE = new LinkedHashMap<>();
     /** The caption &amp; hashtag library (Extras): id -> {id, kind, name, text}. */
     public static final Map<String, Map<String, Object>> LIBRARY = new LinkedHashMap<>();
     /** The owner's audio and pictures in the catalog (Library): id -> entry. */
@@ -327,6 +329,10 @@ public final class Store {
         SITE_TRIMS.clear();
         WATERMARKS.clear();
         WM_FOLDERS.clear();
+        SITE_SETTINGS.clear();
+        SITE_USAGE.clear();
+        for (Path f : sortedJson(ud().resolve("site-settings"))) { Map<String, Object> x = readJson(f); if (x != null && U.truthy(x, "site")) SITE_SETTINGS.put(U.str(x, "site"), U.clean(x)); }
+        for (Path f : sortedJson(ud().resolve("site-usage"))) { Map<String, Object> x = readJson(f); if (x != null && U.truthy(x, "site")) SITE_USAGE.put(U.str(x, "site"), U.clean(x)); }
         LIBRARY.clear();
         AUDIO.clear();
         IMAGES.clear();

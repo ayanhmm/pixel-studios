@@ -184,6 +184,7 @@ public final class Api {
             o.put("times", Config.siteTimes(sid));   // the parts of its videos with a mark on the whole picture
             o.put("times_note", U.str(dflt, "times_note"));
             o.put("trim_own", Store.SITE_TRIMS.containsKey(sid));
+            Sites.addOut(sid, o);   // its limit, how much of it is used, its icon
             sites.add(o);
         }
         List<Map<String, Object>> projects = new ArrayList<>(Store.PROJECTS.values());
@@ -344,7 +345,8 @@ public final class Api {
             return Resp.ok(U.obj("ok", true));
         }
 
-        Resp r = sites(q);
+        Resp r = Sites.route(q);
+        if (r == null) r = sites(q);
         if (r == null) r = projects(q);
         if (r == null) r = reels(q);
         if (r == null) r = Ideas.route(q);
@@ -701,6 +703,7 @@ public final class Api {
         List<String> sub = parts.subList(2, parts.size());
         Resp thumb = Extras.thumbRoute(q, reel, sub);
         if (thumb == null) thumb = Library.captionRoute(q, reel, sub);
+        if (thumb == null) thumb = Story.route(q, reel, sub);
         if (thumb != null) return thumb;
         if (sub.isEmpty() && q.method().equals("POST")) {
             if (body.get("stage") != null && !List.of("script", "making").contains(U.str(body, "stage")))
@@ -713,7 +716,8 @@ public final class Api {
             if (badMark != null) return Resp.err(400, "Watermark: " + badMark);
             String badAudio = Library.audioError(body.get("audio"));
             if (badAudio != null) return Resp.err(400, "Audio: " + badAudio);
-            for (String k : List.of("title", "stage", "source_url", "credit")) if (body.containsKey(k)) reel.put(k, body.get(k));
+            if (body.containsKey("story") && !(body.get("story") instanceof Boolean)) return Resp.err(400, "story must be true or false");
+            for (String k : List.of("title", "stage", "source_url", "credit", "story")) if (body.containsKey(k)) reel.put(k, body.get(k));
             for (String k : List.of("crop", "brand", "audio")) if (body.containsKey(k)) {
                 if (body.get(k) == null) reel.remove(k); else reel.put(k, body.get(k));
                 if (U.truthy(reel, "final")) reel.put("final_stale", true);

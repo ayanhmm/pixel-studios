@@ -307,6 +307,19 @@ final class Brand {
             Store.writeJson(path(U.str(w, "id")), w);
             return Api.Resp.ok(out(w));
         }
+        if (q.method().equals("POST") && parts.size() == 3 && parts.get(2).equals("await")) {   // made on an image site: the next picture from it
+            String site = U.str(body, "site");
+            if (!"image".equals(Config.siteKind(Config.allSites().get(site)))) return Api.Resp.err(400, "Pick an image site from the catalog.");
+            w.put("waiting", U.obj("site", site, "since", System.currentTimeMillis() / 1000.0, "see_through", U.truthy(body, "see_through")));
+            w.put("kind", "picture");
+            Store.writeJson(path(U.str(w, "id")), w);
+            return Api.Resp.ok(out(w));
+        }
+        if (q.method().equals("POST") && parts.size() == 3 && parts.get(2).equals("cancel")) {
+            w.remove("waiting");
+            Store.writeJson(path(U.str(w, "id")), w);
+            return Api.Resp.ok(out(w));
+        }
         if (q.method().equals("DELETE") && parts.size() == 2) {
             Store.WATERMARKS.remove(U.str(w, "id"));
             Images.delete(U.str(w, "image"));
@@ -342,6 +355,28 @@ final class Brand {
             return Api.Resp.ok(U.obj("folders", new ArrayList<Object>(list)));
         }
         return null;
+    }
+
+    /** A picture picked up from downloads for a watermark that was waiting for one. With see_through, white becomes
+     *  see-through (most image sites can't make a transparent background). */
+    static void attachPicture(Map<String, Object> w, Path src) throws IOException {
+        Path use = src;
+        Path tmp = null;
+        if (U.truthy(U.map(w.get("waiting")), "see_through")) {
+            tmp = Files.createTempFile("pixelstudios-wm", ".png");
+            U.Run r = U.run(List.of("ffmpeg", "-y", "-v", "error", "-i", src.toString(), "-vf", "format=rgba,colorkey=0xFFFFFF:0.12:0.08", "-frames:v", "1", tmp.toString()), null);
+            if (r.code() == 0 && Files.size(tmp) > 0) use = tmp;
+        }
+        try {
+            String saved = Images.saveTo(picturesDir(), use, use == tmp ? "mark.png" : src.getFileName().toString(), U.str(w, "name"), 1080);
+            Images.delete(U.str(w, "image"));
+            w.put("image", saved);
+            w.put("kind", "picture");
+            w.remove("waiting");
+            Store.writeJson(path(U.str(w, "id")), w);
+        } finally {
+            if (tmp != null) Files.deleteIfExists(tmp);
+        }
     }
 
     static Map<String, Object> out(Map<String, Object> w) {

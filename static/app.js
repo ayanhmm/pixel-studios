@@ -1839,32 +1839,82 @@ function ideaToVideo(idea) {
 }
 
 // ------------------------------------------------------------ Video sites
+// ---- Catalog: every site as a small portrait card; click one to open it as a pop-up (details, limit, icon, watermark).
+const PERIODS = { hour: "an hour", day: "a day", week: "a week", month: "a month" };
+const siteIcon = (x, size = 40) => x?.icon ? `<img class="site-icon" src="${esc(x.icon)}" alt="" style="width:${size}px;height:${size}px">`
+  : `<span class="site-icon letter" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.45)}px">${esc(([...(x?.name || "?")][0] || "?").toUpperCase())}</span>`;
+const limitOf = (x) => x?.limit && Number(x.limit.count) > 0 ? x.limit : null;
+const limitText = (x) => { const l = limitOf(x); return l ? `${x.used || 0} of ${l.count} ${l.per === "hour" ? "this hour" : l.per === "day" ? "today" : l.per === "week" ? "this week" : "this month"}` : "no limit set"; };
+const atLimit = (x) => { const l = limitOf(x); return !!l && (x.used || 0) >= l.count; };
 function siteCard(x) {
-  const used = S.projects.filter((s) => s.site === x.id);
-  return `<div class="card" data-site-card="${esc(x.id)}" data-site="${esc(x.id)}">
-    <div class="row between"><h3>${esc(x.name)} <span class="badge ${x.plan === "paid" ? "waiting" : x.plan === "free" ? "ready" : ""}">${esc(x.plan || "free + paid")}</span> ${x.custom ? `<span class="badge">yours</span>` : ""}</h3>
-      <div class="row"><a href="${esc(x.url)}" target="_blank" rel="noopener">Open ↗</a>
-      ${x.custom ? `<button class="ghost small" data-edit-site="${esc(x.id)}">Edit</button>` : ""}
-      ${["generation", "clipping"].includes(siteKind(x)) ? `<button class="small" data-make="${esc(x.id)}">Make a project</button>` : ""}</div></div>
-    ${x.note ? `<div class="muted" style="margin-top:4px">${esc(x.note)}</div>` : ""}
-    <div class="muted" style="font-size:12px;margin-top:6px">Downloads recognised from: ${x.match_domains.map(esc).join(", ")}</div>
-    ${used.length ? `<div style="font-size:12px;margin-top:4px">Used by: ${used.map((s) => `<a href="/${esc(s.id)}">${esc(s.name)}</a>`).join(", ")}</div>` : ""}
-    ${["generation", "clipping"].includes(siteKind(x)) ? marksSection(x) : ""}
-  </div>`;
+  const l = limitOf(x), pct = l ? Math.min(100, (x.used || 0) / l.count * 100) : 0;
+  return `<button type="button" class="site-tile ${atLimit(x) ? "full" : ""}" data-site-tile="${esc(x.id)}" data-tip="${esc(x.note || x.name)}">
+    ${siteIcon(x, 44)}
+    <span class="st-name">${esc(x.name)}</span>
+    <span class="badge ${x.plan === "paid" ? "waiting" : x.plan === "free" ? "ready" : ""}">${esc(x.plan || "free + paid")}</span>${x.custom ? `<span class="badge">yours</span>` : ""}
+    ${l ? `<span class="st-meter" aria-label="${esc(limitText(x))}"><i style="width:${pct}%"></i></span><span class="st-used">${esc(limitText(x))}</span>` : `<span class="st-used muted">no limit</span>`}
+  </button>`;
+}
+function siteModal(x) {
+  const used = S.projects.filter((s) => s.site === x.id), l = x.limit || { count: 0, per: "day" }, ld = x.limit_default || { count: 0, per: "day" };
+  const marks = ["generation", "clipping"].includes(siteKind(x));
+  modal(`<div class="site-pop">
+    <div class="row" style="gap:14px;align-items:center">
+      <label class="sp-icon" data-tip="Change its icon (a picture of yours)">${siteIcon(x, 64)}<input type="file" class="sp-icon-file" accept="image/*,.heic" hidden></label>
+      <div class="grow"><h2 style="margin:0">${esc(x.name)}</h2>
+        <div class="row" style="gap:6px;margin-top:4px"><span class="badge ${x.plan === "paid" ? "waiting" : x.plan === "free" ? "ready" : ""}">${esc(x.plan || "free + paid")}</span>${x.custom ? `<span class="badge">yours</span>` : ""}
+          ${x.icon_own ? `<button type="button" class="ghost small sp-icon-reset" data-tip="Use its own logo again">↺ icon</button>` : ""}</div></div>
+      <a href="${esc(x.url)}" target="_blank" rel="noopener" class="ghost-btn small">Open ↗</a>
+    </div>
+    ${x.note ? `<p class="muted" style="margin:10px 0 0">${esc(x.note)}</p>` : ""}
+    <div class="sp-sec"><div class="row" style="gap:6px"><b>Limit</b>${help(`How many you can make on ${x.name} before stopping, so you know when to switch sites. Counted from what arrives from it (videos, captioned versions, pictures); − / + correct the count for things made outside the studio. The default is an estimate from its free plan${ld.note ? ` (${ld.note})` : ""}; change it if you pay for more. 0 = no limit.`)}</div>
+      <div class="row" style="gap:8px;margin-top:6px"><input type="number" class="sp-count" min="0" max="10000" step="1" value="${Number(l.count) || 0}" style="width:80px"> per
+        <select class="sp-per" style="width:auto">${Object.entries(PERIODS).map(([k, v]) => `<option value="${k}" ${k === (l.per || "day") ? "selected" : ""}>${v.replace(/^an? /, "")}</option>`).join("")}</select>
+        <button type="button" class="small sp-save" disabled>Save</button>
+        ${x.limit_own ? `<button type="button" class="ghost small sp-default" data-tip="Back to the default: ${esc(Number(ld.count) ? `${ld.count} ${PERIODS[ld.per]}` : "no limit")}">Use the default</button>` : ""}</div>
+      <div class="row" style="gap:8px;margin-top:6px"><span class="sp-used ${atLimit(x) ? "err" : "muted"}" style="font-size:13px">${esc(limitText(x))}</span>
+        <button type="button" class="ghost small icon-only sp-minus" data-tip="One fewer" aria-label="One fewer">−</button><button type="button" class="ghost small icon-only sp-plus" data-tip="I made one elsewhere" aria-label="One more">+</button></div></div>
+    <div class="sp-sec muted" style="font-size:12px">Downloads recognised from: ${x.match_domains.map(esc).join(", ")}${used.length ? `<br>Used by: ${used.map((s) => `<a href="/${esc(s.id)}">${esc(s.name)}</a>`).join(", ")}` : ""}</div>
+    ${marks ? `<div class="sp-sec">${marksEditor(x)}</div>` : ""}
+    <div class="row" style="margin-top:16px;gap:8px;justify-content:flex-end">
+      ${x.custom ? `<button type="button" class="ghost sp-edit">Edit site</button>` : ""}
+      ${marks ? `<button type="button" class="ghost sp-make">Make a project</button>` : ""}
+      <button value="cancel" formnovalidate>Close</button></div></div>`, () => {});
+  const root = $("#modal-body"), page = "/" + KIND_PAGE[siteKind(x)];
+  const lim = () => ({ count: Math.max(0, Math.round(Number($(".sp-count", root).value) || 0)), per: $(".sp-per", root).value });
+  root.addEventListener("input", (e) => { if (e.target.closest(".sp-count, .sp-per")) $(".sp-save", root).disabled = false; });
+  $(".sp-per", root).onchange = () => { $(".sp-save", root).disabled = false; };
+  const was = x.limit_own ? { count: Number(l.count), per: l.per } : { reset: true };
+  $(".sp-save", root).onclick = () => act(`Set the limit of “${x.name}” to ${lim().count || "none"}${lim().count ? " " + PERIODS[lim().per] : ""}`,
+    () => call("POST", `sites/${encodeURIComponent(x.id)}/limit`, lim()), () => call("POST", `sites/${encodeURIComponent(x.id)}/limit`, was), page)
+    .then(() => { $("#modal").close(); toast("Limit saved"); }).catch(() => {});
+  $(".sp-default", root)?.addEventListener("click", () => act(`Set the limit of “${x.name}” back to the default`, () => call("POST", `sites/${encodeURIComponent(x.id)}/limit`, { reset: true }),
+    () => call("POST", `sites/${encodeURIComponent(x.id)}/limit`, was), page).then(() => $("#modal").close()).catch(() => {}));
+  const usage = (add) => quietCall("POST", `sites/${encodeURIComponent(x.id)}/usage`, { add }).then((d) => {
+    x.used = d.used; $(".sp-used", root).textContent = limitText(x); $(".sp-used", root).className = `sp-used ${atLimit(x) ? "err" : "muted"}`; refresh(true);
+  }).catch(() => {});
+  $(".sp-minus", root).onclick = () => usage(-1);
+  $(".sp-plus", root).onclick = () => usage(1);
+  $(".sp-icon-file", root).onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    await call("POST", `sites/${encodeURIComponent(x.id)}/icon`, f, { "X-Filename": encodeURIComponent(f.name) }).catch(() => null);
+    $("#modal").close(); toast(`New icon for ${x.name}`);
+  };
+  $(".sp-icon-reset", root)?.addEventListener("click", async () => { await call("DELETE", `sites/${encodeURIComponent(x.id)}/icon`).catch(() => null); $("#modal").close(); });
+  $(".sp-edit", root)?.addEventListener("click", () => { $("#modal").close(); editSite(x); });
+  $(".sp-make", root)?.addEventListener("click", () => { $("#modal").close(); editProject(null, x.id); });
+  const ed = $(".mark-ed", root);
+  if (ed) wireMarks(ed);
 }
 
 // ---- Catalog: where each site puts its watermark. Areas are % of the picture, so they fit any shape; every crop box of a
 // project on that site shades them and writes "watermark" on them. Drag an area to move it, its corner to resize it.
 const openMarks = new Set();
-function marksSection(x) {
-  const n = (x.watermarks || []).length;
-  const tr = (x.times || []).length ? ` · ${(x.times || []).length} timed` : "";
-  const hint = (x.watermarks_own || x.trim_own ? `${n} area${n === 1 ? "" : "s"}, set by you` : n ? `${n} area${n === 1 ? "" : "s"}, default` : "not set") + tr;
-  return `<details class="site-marks" data-site="${esc(x.id)}" ${openMarks.has(x.id) ? "open" : ""}><summary>Watermark areas<span class="ep-hint">${esc(hint)}</span></summary>
-    <div class="mark-ed" data-site="${esc(x.id)}">
+function marksEditor(x) {
+  return `<div class="mark-ed" data-site="${esc(x.id)}">
       <div class="mark-stage" style="aspect-ratio:9/16;width:150px"><span class="mark-bg">${esc(x.name)}</span></div>
       <div class="grow">
-        <div class="row" style="gap:6px"><b style="font-size:13px">Where on the picture</b>${help(`Where ${x.name} puts its watermark on downloaded videos. The crop boxes of your projects on this site shade these areas and mark them “watermark”, so you can crop them away. Drag an area to move it and its corner to resize it.${x.watermarks_note ? " About the default: " + x.watermarks_note : ""}`)}</div>
+        <div class="row" style="gap:6px"><b style="font-size:13px">Where its watermark is</b>${help(`Where ${x.name} puts its watermark on downloaded videos. The crop boxes of your projects on this site shade these areas and mark them “watermark”, so you can crop them away. Drag an area to move it and its corner to resize it.${x.watermarks_note ? " About the default: " + x.watermarks_note : ""}`)}</div>
         <div class="row" style="gap:6px;margin-top:10px"><b style="font-size:13px">When in the video</b>${help(`Parts of ${x.name}'s videos with a mark on the whole picture: an intro logo, an end card, or a logo that flashes in the middle. Add one per time it shows; “before the end” counts back from the end (2 to 0 = the last 2 s). New clips from this site are trimmed or cut there; you can change each clip.${x.times_note ? " About the default: " + x.times_note : ""}`)}</div>
         ${timesEditor(x.times, "m-times")}
         <div class="row" style="margin-top:6px;gap:6px">
@@ -1874,7 +1924,7 @@ function marksSection(x) {
           ${x.watermarks_own ? `<button type="button" class="ghost small m-reset" data-tip="Forget your areas and use the default">Use the default</button>` : ""}
         </div>
       </div>
-    </div></details>`;
+    </div>`;
 }
 function wireMarks(ed) {
   const x = siteOf(ed.dataset.site), stage = $(".mark-stage", ed);
@@ -1925,7 +1975,6 @@ function wireMarks(ed) {
       .then(() => toast(`Watermark areas of ${x.name} saved`)).catch(() => ed.classList.add("dirty"));
   };
   $(".m-reset", ed)?.addEventListener("click", () => act(`Set the watermark areas of “${x.name}” back to the default`, () => send({ reset: true }), () => send({ areas: before }), page).catch(() => {}));
-  ed.closest("details").addEventListener("toggle", (e) => { if (e.target.open) openMarks.add(x.id); else openMarks.delete(x.id); });
   draw();
 }
 
@@ -1949,13 +1998,11 @@ function renderSites(kind = "generation") {
       <div class="muted">${KIND_INFO[kind][1]}${["generation", "clipping", "caption"].includes(kind) ? " Each download is matched to its site by where your Mac says it came from." : ""}</div>
     </div>
     ${kind === "audio" ? audioLibrary() : kind === "image" ? imageLibrary() : ""}
-    ${mine.length ? `<div class="side-title">Your sites</div>${mine.map(siteCard).join("")}` : ""}
+    ${mine.length ? `<div class="side-title">Your sites</div><div class="site-grid">${mine.map(siteCard).join("")}</div>` : ""}
     <div class="side-title">Built in <span style="text-transform:none;letter-spacing:0">(from settings.txt)</span></div>
-    ${builtIn.map(siteCard).join("")}`;
+    <div class="site-grid">${builtIn.map(siteCard).join("")}</div>`;
   $("#add-site").onclick = () => editSite(null, kind);
-  $$("[data-make]").forEach((b) => b.onclick = () => editProject(null, b.dataset.make));
-  $$("[data-edit-site]").forEach((b) => b.onclick = () => editSite(siteOf(b.dataset.editSite)));
-  $$(".mark-ed").forEach(wireMarks);
+  $$("[data-site-tile]").forEach((b) => b.onclick = () => siteModal(siteOf(b.dataset.siteTile)));
   if (kind === "audio") wireAudioLibrary();
   if (kind === "image") wireImageLibrary();
 }
@@ -2046,7 +2093,7 @@ function editSite(x, kind = "generation") {
     if (!saved) return false;
     toast(`${saved.name} saved in ${KIND_INFO[siteKind(saved)][0]}`);
     go(page);
-    setTimeout(() => { const card = $(`[data-site-card="${CSS.escape(saved.id)}"]`); card?.scrollIntoView({ block: "center" }); card?.classList.add("flash"); }, 60);
+    setTimeout(() => { const card = $(`[data-site-tile="${CSS.escape(saved.id)}"]`); card?.scrollIntoView({ block: "center" }); card?.classList.add("flash"); }, 60);
   });
   $("#site-del")?.addEventListener("click", async () => {
     if (!confirm(`Remove "${x.name}"?`)) return;
@@ -2173,7 +2220,8 @@ function dragMark(el, box, onMove) {
   });
 }
 // Every watermark of a setting drawn on a crop box, inside the part that's kept.
-function drawBrand(ed, b, draggable, onMove) {
+// Editable (draggable): the picked one (sel) can be dragged; clicking another picks it (onPick).
+function drawBrand(ed, b, draggable, onMove, sel = 0, onPick = null) {
   const keep = $(".crop-keep", ed);
   if (!keep) return;
   $$(".brand-mark", keep).forEach((x) => x.remove());
@@ -2181,9 +2229,15 @@ function drawBrand(ed, b, draggable, onMove) {
   brandItems(b).forEach((item, i) => {
     const m = markOf(item.mark);
     if (!m) return;
-    const el = markEl(m, placeFor(item, m, shape), draggable);
+    const live = draggable && (i === sel || !onPick);
+    const el = markEl(m, placeFor(item, m, shape), live);
+    if (draggable && onPick && i !== sel) {
+      el.classList.add("pickable"); el.dataset.tip = `${m.name}: click to pick it`;
+      el.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); onPick(i); });
+    }
+    if (live && onPick) el.classList.add("picked");
     keep.append(el); fitInside(el, keep);
-    if (draggable) dragMark(el, keep, (x, y) => onMove?.(i, x, y));
+    if (live) dragMark(el, keep, (x, y) => onMove?.(i, x, y));
   });
 }
 const POSITIONS = [["↖", 12, 8], ["↑", 50, 8], ["↗", 88, 8], ["←", 12, 50], ["·", 50, 50], ["→", 88, 50], ["↙", 12, 92], ["↓", 50, 92], ["↘", 88, 92]];
@@ -2214,6 +2268,7 @@ function wireBrandPanel(panel, stageEd, initial, inherited, onChange = () => {})
   const modeSel = $(".b-mode", panel);
   let mode = modeSel ? modeSel.value : "own", touched = false;
   let items = mode === "own" ? brandItems(initial).map((x) => ({ ...x })) : [];
+  let sel = -1;   // the watermark being edited: its controls show and it can be dragged
   const shape = () => shapeOfRatio(Number(stageEd?.dataset.ratio) || 9 / 16);
   panel.value = () => {
     if (!touched) return initial === null ? undefined : initial;
@@ -2225,16 +2280,20 @@ function wireBrandPanel(panel, stageEd, initial, inherited, onChange = () => {})
     const m = markOf(it.mark);
     if (!m) return "";
     const pl = placeFor(it, m, shape()), own = PLACE_KEYS.some((k) => typeof it[k] === "number");
-    return `<div class="b-row" data-i="${i}">${markThumb(m)}<span class="b-name">${esc(m.name)}</span>
-      ${editable ? `<label class="b-range">Size <input type="range" class="b-size" min="2" max="60" step="1" value="${pl.size}"><span class="b-v">${Math.round(pl.size)}%</span></label>
+    const open = editable && i === sel;
+    return `<div class="b-row ${open ? "on" : ""} ${editable ? "pickable" : ""}" data-i="${i}" ${editable && !open ? `data-tip="Click to edit it"` : ""}>${markThumb(m)}<span class="b-name">${esc(m.name)}</span>
+      ${editable && !open ? `<span class="muted" style="font-size:11px">${own ? "placed here" : "its own place"} · ${Math.round(pl.size)}%</span>
+        <button type="button" class="mini-btn b-rm" data-tip="Take it off" aria-label="Take it off">${ICON.cross}</button>` : ""}
+      ${open ? `<label class="b-range">Size <input type="range" class="b-size" min="2" max="60" step="1" value="${pl.size}"><span class="b-v">${Math.round(pl.size)}%</span></label>
         <label class="b-range">Opacity <input type="range" class="b-op" min="5" max="100" step="5" value="${pl.opacity}"><span class="b-v">${Math.round(pl.opacity)}%</span></label>
         ${posGrid()}
         ${own ? `<button type="button" class="mini-btn b-back" data-tip="Back to its own place (Resources → Watermarks)" aria-label="Its own place">↺</button>` : `<span class="muted" style="font-size:11px">its own place</span>`}
         <button type="button" class="mini-btn b-rm" data-tip="Take it off" aria-label="Take it off">${ICON.cross}</button>`
-        : `<span class="muted" style="font-size:11px">${Math.round(pl.size)}% · ${Math.round(pl.opacity)}% opaque</span>`}</div>`;
+        : editable ? "" : `<span class="muted" style="font-size:11px">${Math.round(pl.size)}% · ${Math.round(pl.opacity)}% opaque</span>`}</div>`;
   };
+  const pick = (i) => { sel = i; rows(); };
   const onMove = (i, x, y) => { Object.assign(items[i], { x, y }); touched = true; rows(false); onChange(); };
-  const redraw = () => drawBrand(stageEd, mode === "own" ? { marks: items } : mode === "inherit" ? inherited : null, mode === "own", onMove);
+  const redraw = () => drawBrand(stageEd, mode === "own" ? { marks: items } : mode === "inherit" ? inherited : null, mode === "own", onMove, sel, pick);
   const rows = (draw = true) => {
     const show = mode === "own" ? items : mode === "inherit" ? brandItems(inherited) : [];
     $(".b-list", panel).innerHTML = mode === "off" ? `<span class="muted" style="font-size:12px">No watermark.</span>`
@@ -2253,6 +2312,7 @@ function wireBrandPanel(panel, stageEd, initial, inherited, onChange = () => {})
     if (!e.target.matches(".b-add") || !e.target.value) return;
     if (mode !== "own") { items = mode === "inherit" ? brandItems(inherited).map((x) => ({ ...x })) : []; mode = "own"; if (modeSel) modeSel.value = "own"; }
     items.push({ mark: e.target.value });
+    sel = items.length - 1;
     e.target.value = "";
     change();
   });
@@ -2267,9 +2327,10 @@ function wireBrandPanel(panel, stageEd, initial, inherited, onChange = () => {})
     const r = e.target.closest(".b-row");
     if (!r) return;
     const it = items[Number(r.dataset.i)], pos = e.target.closest("[data-pos]");
+    if (r.classList.contains("pickable") && !r.classList.contains("on") && !e.target.closest(".b-rm")) return pick(Number(r.dataset.i));
     if (pos) { const [x, y] = pos.dataset.pos.split(",").map(Number); Object.assign(it, { x, y }); change(); }
     if (e.target.closest(".b-back")) { PLACE_KEYS.forEach((k) => delete it[k]); change(); }
-    if (e.target.closest(".b-rm")) { items.splice(Number(r.dataset.i), 1); change(); }
+    if (e.target.closest(".b-rm")) { items.splice(Number(r.dataset.i), 1); sel = -1; change(); }
   });
   rows();
 }
@@ -2280,8 +2341,8 @@ function wireBrandPanel(panel, stageEd, initial, inherited, onChange = () => {})
 const WM_TABS = ["vertical", "portrait", "square", "landscape", "pin", "classic"];
 function renderWatermarks() {
   const folders = S.watermark_folders || [], list = marksList();
-  const row = (m) => `<div class="wm-row" data-wm="${esc(m.id)}">${markThumb(m)}
-      <div class="grow"><div>${esc(m.name)}</div><div class="muted" style="font-size:12px">${m.kind === "text" ? `“${esc(m.text)}” · ${esc(fontOf(m.font).name)} · ${esc(TEXT_STYLES[m.style || "shadow"])}` : "picture"}${Object.keys(m.places || {}).length ? ` · its own place for ${Object.keys(m.places).map((k) => SHAPES[k]?.[0] || k).join(", ")}` : ""}</div></div>
+  const row = (m) => `<div class="wm-row" data-wm="${esc(m.id)}" draggable="true" data-tip="Drag it into a folder, or out of one">${m.waiting ? `<span class="b-thumb wm-wait">⏳</span>` : markThumb(m)}
+      <div class="grow"><div>${esc(m.name)}</div><div class="muted" style="font-size:12px">${m.waiting ? `waiting for a picture from ${esc(siteOf(m.waiting.site)?.name || m.waiting.site)}: download it there <button type="button" class="ghost small wm-cancel">Stop waiting</button>` : m.kind === "text" ? `“${esc(m.text)}” · ${esc(fontOf(m.font).name)} · ${esc(TEXT_STYLES[m.style || "shadow"])}` : "picture"}${Object.keys(m.places || {}).length ? ` · its own place for ${Object.keys(m.places).map((k) => SHAPES[k]?.[0] || k).join(", ")}` : ""}</div></div>
       <select class="wm-move" aria-label="Folder" data-tip="Move it to a folder"><option value="">No folder</option>${folders.map((f) => `<option ${f === (m.folder || "") ? "selected" : ""}>${esc(f)}</option>`).join("")}</select>
       <button type="button" class="ghost small icon-only wm-edit" data-tip="Edit: name, text, font, picture, where it sits" aria-label="Edit">✎</button>
       <button type="button" class="danger small icon-only wm-del" data-tip="Delete it" aria-label="Delete">🗑</button></div>`;
@@ -2289,6 +2350,7 @@ function renderWatermarks() {
   $("#main").innerHTML = `
     <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Watermarks</h2>${help("Make your watermarks here: a picture (a PNG with a see-through background works best) or a line of text in a font, colour and style of your choice, with a live preview. Set where each sits for every video shape. Projects, videos and clips then add them in their Crop & watermark section (several at once if you like). Pictures are kept in user-data/watermarks/pictures/, apart from Catalog → Images.")}</div>
       <span class="row" style="gap:6px"><button type="button" id="wm-new">+ New watermark</button>
+        <button type="button" class="ghost" id="wm-gen" data-tip="Describe a logo and have an image site from the catalog draw it">✨ Make on a site</button>
         <button type="button" class="ghost icon-btn" id="wm-newfolder" data-tip="New folder" aria-label="New folder">${ICON.folderPlus}</button></span></div></div>
     <div class="card wm-list">
       ${!list.length && !folders.length ? `<div class="empty">No watermarks yet: press <b>+ New watermark</b>.</div>` : ""}
@@ -2299,6 +2361,28 @@ function renderWatermarks() {
         ${xs.map(row).join("") || `<div class="folder-empty">Empty: move watermarks here with their folder menu</div>`}</details>`; }).join("")}
     </div>`;
   $("#wm-new").onclick = () => markEditor(null);
+  $("#wm-gen").onclick = () => markFromSite();
+  // drag a watermark onto a folder (or onto the list outside folders) to move it
+  const listBox = $(".wm-list");
+  listBox.addEventListener("dragstart", (e) => { const r = e.target.closest?.(".wm-row"); if (!r) return; e.dataTransfer.setData("text/x-wm", r.dataset.wm); e.dataTransfer.effectAllowed = "move"; r.classList.add("dragging"); hideTip(); });
+  listBox.addEventListener("dragend", () => $$(".wm-row.dragging, .drop-on").forEach((x) => x.classList.remove("dragging", "drop-on")));
+  listBox.addEventListener("dragover", (e) => {
+    if (!e.dataTransfer.types.includes("text/x-wm")) return;
+    e.preventDefault();
+    const t = e.target.closest(".wm-folder") || listBox;
+    $$(".drop-on").forEach((x) => x !== t && x.classList.remove("drop-on"));
+    t.classList.add("drop-on");
+    if (t.matches(".wm-folder") && !t.open) { clearTimeout(t._o); t._o = setTimeout(() => { t.open = true; }, 600); }
+  });
+  listBox.addEventListener("drop", (e) => {
+    const id = e.dataTransfer.getData("text/x-wm"), m = markOf(id);
+    if (!m) return;
+    e.preventDefault();
+    const f = e.target.closest(".wm-folder")?.dataset.folder || "";
+    $$(".drop-on").forEach((x) => x.classList.remove("drop-on"));
+    if ((m.folder || "") === f) return;
+    editStep(`Moved the watermark “${m.name}” ${f ? `to “${f}”` : "out of its folder"}`, "watermarks", { id, folder: f }, { id, folder: m.folder || "" }, pagePath(), false).catch(() => {});
+  });
   $("#wm-newfolder").onclick = () => markFolderDialog();
   $$(".wmf-rename, .wmf-remove").forEach((b) => b.onclick = (e) => {
     e.preventDefault(); e.stopPropagation();
@@ -2312,11 +2396,41 @@ function renderWatermarks() {
     const m = markOf(el.dataset.wm);
     $(".wm-move", el).onchange = (e) => editStep(`Moved the watermark “${m.name}” ${e.target.value ? `to “${e.target.value}”` : "out of its folder"}`, "watermarks", { id: m.id, folder: e.target.value }, { id: m.id, folder: m.folder || "" }, pagePath(), false).catch(() => {});
     $(".wm-edit", el).onclick = () => markEditor(m);
+    $(".wm-cancel", el)?.addEventListener("click", () => call("POST", `watermarks/${m.id}/cancel`).catch(() => {}));
     $(".wm-del", el).onclick = async () => {
       if (!confirm(`Delete the watermark “${m.name}”? Videos already built keep it; new builds leave it off. This can't be undone.`)) return;
       await call("DELETE", `watermarks/${m.id}`).catch(() => null);
       toast(`Deleted “${m.name}”`);
     };
+  });
+}
+// ✨ Make on a site: describe the logo; the prompt is copied and an image site opens. The first picture you download
+// from that site becomes the watermark (white made see-through, if ticked).
+function markFromSite() {
+  const sites = sitesOfKind("image");
+  if (!sites.length) return toast("Add an image site in Catalog → Images first.");
+  modal(`<h2>Make a watermark on a site</h2>
+    <label>Name</label><input name="name" maxlength="40" required placeholder="e.g. Fox logo">
+    <label>Describe it</label><textarea name="desc" rows="3" required placeholder="e.g. a minimal orange fox head, flat vector style"></textarea>
+    <label>Site</label><select name="site">${sites.map((x) => `<option value="${esc(x.id)}" ${atLimit(x) ? "" : ""}>${esc(x.name)}${limitOf(x) ? ` (${esc(limitText(x))})` : ""}</option>`).join("")}</select>
+    <label>Folder</label><select name="folder"><option value="">No folder</option>${(S.watermark_folders || []).map((f) => `<option>${esc(f)}</option>`).join("")}</select>
+    <label class="check"><input type="checkbox" name="see_through" checked> Make white see-through (image sites rarely give a transparent background)</label>
+    <div class="muted" style="font-size:12px;margin-top:6px">The prompt is copied and the site opens. Make the picture there and download it: the first picture downloaded from that site becomes this watermark.</div>
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Copy prompt &amp; open the site</button></div>`,
+  async (fd) => {
+    const name = String(fd.get("name") || "").trim(), desc = String(fd.get("desc") || "").trim(), site = siteOf(fd.get("site"));
+    if (!name || !desc || !site) return false;
+    if (atLimit(site) && !confirm(`${site.name}: ${limitText(site)}, which is its limit. Make another anyway?`)) return false;
+    const prompt = `Logo for a video watermark: ${desc}. Centred, simple shapes, bold and readable when small, on a plain pure white background, no text unless asked, no frame.`;
+    let id = "";
+    try {
+      await act(`Started making the watermark “${name}” on ${site.name}`, async () => {
+        const w = await call("POST", "watermarks", { name, kind: "picture", folder: String(fd.get("folder") || "") }); id = w.id;
+        await call("POST", `watermarks/${id}/await`, { site: site.id, see_through: fd.get("see_through") === "on" });
+      }, () => call("DELETE", `watermarks/${id}`));
+    } catch { return false; }
+    try { await navigator.clipboard.writeText(prompt); toast(`Prompt copied: paste it into ${site.name}, then download the picture`); } catch { toast("Couldn't copy the prompt"); }
+    window.open(site.url, "pixelstudios-" + site.id);
   });
 }
 function markFolderDialog(old = "") {
@@ -3079,48 +3193,6 @@ function wireThumb(r) {
   $("#th-keep")?.addEventListener("click", () => call("POST", `reels/${r.id}/thumbnail/keep`).then(() => toast("Kept in Catalog → Images")).catch(() => {}));
 }
 
-// The clips as they'll be joined: drag to reorder, trim, speed, sound, leave out. Changes apply at the next Build.
-function joinEditor(r) {
-  const ready = r.clips.filter((c) => c.file);
-  if (!ready.length) return "";
-  const total = ready.reduce((n, c) => n + editLength(c), 0);
-  return `<details class="join-ed" id="join-ed"><summary>Edit the clips before joining<span class="ep-hint">${ready.filter((c) => !c.edit?.skip).length} of ${ready.length} clips · about ${secs(total)} s</span></summary>
-    <div style="margin:4px 0 6px">${help("Drag a clip by ⠿ to change the order, trim its start and end, cut parts out, change its speed or sound, or leave it out. Applied when you press Build.")}</div>
-    ${ready.map((c) => { const i = r.clips.indexOf(c); return `<div class="join-row ${c.edit?.skip ? "skipped" : ""}" draggable="true" data-jcid="${esc(c.id)}">
-      <span class="j-grip" aria-hidden="true">⠿</span><b>${esc(c.name || `Clip ${i + 1}`)}</b><span class="muted j-prompt">${esc(short(c.prompt, 50))}</span>
-      ${editFields(c, false)}</div>`; }).join("")}
-  </details>`;
-}
-let joinDrag = null;
-function wireJoinEditor(r) {
-  const box = $("#join-ed");
-  if (!box) return;
-  $$(".join-row", box).forEach((row) => {
-    const c = r.clips.find((x) => x.id === row.dataset.jcid);
-    wireEditFields($(".edit-fields", row), r, c, r.clips.indexOf(c));
-    row.addEventListener("dragstart", (e) => {
-      if (e.target.closest("input, select, button")) return e.preventDefault();
-      joinDrag = c.id; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", c.id); row.classList.add("drag-src");
-    });
-    row.addEventListener("dragend", () => { joinDrag = null; $$(".join-row", box).forEach((x) => x.classList.remove("drag-src", "drop-before", "drop-after")); });
-    row.addEventListener("dragover", (e) => {
-      if (!joinDrag || joinDrag === c.id) return;
-      e.preventDefault();
-      const after = e.clientY > row.getBoundingClientRect().top + row.offsetHeight / 2;
-      $$(".join-row", box).forEach((x) => x.classList.remove("drop-before", "drop-after"));
-      row.classList.add(after ? "drop-after" : "drop-before");
-    });
-    row.addEventListener("drop", (e) => {
-      if (!joinDrag || joinDrag === c.id) return;
-      e.preventDefault();
-      const order = r.clips.map((x) => x.id).filter((id) => id !== joinDrag);
-      const after = e.clientY > row.getBoundingClientRect().top + row.offsetHeight / 2;
-      order.splice(order.indexOf(c.id) + (after ? 1 : 0), 0, joinDrag);
-      editStep(`Reordered the clips of “${short(r.title)}”`, `reels/${r.id}/order`, { clip_ids: order }, { clip_ids: r.clips.map((x) => x.id) }).catch(() => {});
-    });
-  });
-}
-
 // Panels you opened (they have an id) stay open when the page is redrawn after a change.
 const KEEP_OPEN = new Set();
 function keepOpen() {
@@ -3282,7 +3354,7 @@ function editFields(c, withPlayer) {
     <label class="ef">End <input type="number" class="e-end" min="0" step="${tstep()}" max="${secs(c.duration)}" value="${secs(Number(e.end) > 0 ? e.end : c.duration)}"> s <span class="muted" style="font-size:11px">of ${secs(c.duration)}</span></label>
     ${withPlayer ? `<button type="button" class="ghost small icon-only e-from" data-k="start" data-tip="Start here: where the clip's player is now" aria-label="Start here">⇤</button>
       <button type="button" class="ghost small icon-only e-from" data-k="end" data-tip="End here: where the clip's player is now" aria-label="End here">⇥</button>
-      <button type="button" class="ghost small e-copy" data-tip="Copy the player's time, to paste into Start or End">📋 <span class="e-now">${secs(0)}</span> s</button>` : ""}
+      <button type="button" class="ghost small e-copy" data-tip="Copy the player's time, to paste into Start or End">📋 <span class="e-now">${exactTime(0)}</span> s</button>` : ""}
     <label class="ef">Speed <select class="e-speed">${SPEEDS.map((x) => `<option value="${x}" ${Number(e.speed || 1) === x ? "selected" : ""}>${x}×</option>`).join("")}</select></label>
     <button type="button" class="tog e-mute" aria-pressed="${!!e.mute}" data-tip="${e.mute ? "Its sound is muted: press to hear it" : "Mute its sound"}" aria-label="Mute its sound">${e.mute ? "🔇" : "🔊"}</button>
     <button type="button" class="tog e-skip" aria-pressed="${!!e.skip}" data-tip="${e.skip ? "Left out of the video: press to put it back" : "Leave it out of the video"}" aria-label="Leave it out">${e.skip ? "🚫" : "🎬"}</button>
@@ -3313,59 +3385,148 @@ function wireEditFields(box, r, c, i) {
   $(".e-cut", box).onclick = () => {   // the watermark's times not cut yet; when they all are, one second from where the player is
     const e = read(), missing = markWindows(projectOf(r.project_id), c).filter(([a, b]) => !(b <= e.start + 0.05 || a >= (e.end || Infinity) - 0.05
       || (e.cuts || []).some((k) => k.from <= a + 0.05 && k.to >= b - 0.05)));
-    const v = $("video", box.closest(".clip") || document), at = v ? v.currentTime : (Number(c.duration) || 2) / 2;
+    const v = $("video", box.closest(".clip, .re-clip") || document), at = v ? v.currentTime : (Number(c.duration) || 2) / 2;
     const add = missing.length ? missing : [[at, Math.min(Number(c.duration) || at + 1, at + 1)]];
     add.forEach(([a, b]) => $(".e-cut", box).insertAdjacentHTML("beforebegin", cutRow(a, b)));
     send({ edit: read() }, missing.length ? `Cut the watermark's times out of clip ${i + 1} of “${short(r.title)}”` : `Cut a part out of clip ${i + 1} of “${short(r.title)}”`);
   };
   box.addEventListener("click", (ev) => { if (ev.target.closest(".k-del")) { ev.target.closest(".cut-row").remove(); send({ edit: read() }, `Kept a part of clip ${i + 1} of “${short(r.title)}” again`); } });
   $(".e-reset", box)?.addEventListener("click", () => send({ edit: null }, `Reset clip ${i + 1}'s trim and speed in “${short(r.title)}”`));
-  const player = () => $("video", box.closest(".clip") || document);
-  const tick = () => { const v = player(); if ($(".e-now", box)) $(".e-now", box).textContent = secs(v ? v.currentTime : 0); };
-  box.closest(".clip")?.addEventListener("timeupdate", tick, true);   // the clip's player, once loaded
+  const player = () => $("video", box.closest(".clip, .re-clip") || document);
+  const tick = () => { const v = player(); if ($(".e-now", box)) $(".e-now", box).textContent = exactTime(v ? v.currentTime : 0); };
+  box.closest(".clip, .re-clip")?.addEventListener("timeupdate", tick, true);   // the clip's player, once loaded
   $(".e-copy", box)?.addEventListener("click", () => {
     const v = player();
     if (!v) return toast("Load the clip's video and play it to the moment first.");
-    navigator.clipboard.writeText(secs(v.currentTime)).then(() => toast(`Copied ${secs(v.currentTime)} s: paste it into Start or End`)).catch(() => toast("Couldn't copy"));
+    const t = exactTime(v.currentTime);   // to the millisecond
+    navigator.clipboard.writeText(t).then(() => toast(`Copied ${t} s: paste it into Start or End`)).catch(() => toast("Couldn't copy"));
   });
   $$(".e-from", box).forEach((b) => b.onclick = () => {
-    const v = $("video", b.closest(".clip") || document);
+    const v = $("video", b.closest(".clip, .re-clip") || document);
     if (!v) return toast("Load the clip's video and play it to the moment first.");
-    $(b.dataset.k === "start" ? ".e-start" : ".e-end", box).value = secs(v.currentTime);
+    $(b.dataset.k === "start" ? ".e-start" : ".e-end", box).value = exactTime(v.currentTime);
     send({ edit: read() }, `Set clip ${i + 1}'s ${b.dataset.k} in “${short(r.title)}”`);
   });
 }
 
-function clipHTML(c, i, n, site, scriptOnly, fmt) {
-  const ar = fmt === "landscape" ? "aspect-ratio:16/9;width:220px" : "";
-  const video = c.file && c.status !== "processing" ? clipView(c, projectOf(view.page), fmt)
-    : `<div class="placeholder" style="${ar}">${c.status === "waiting" ? `Waiting for a new video in your downloads…${waitedMinutes(c) >= 1 ? ` (${waitedMinutes(c)} min)` : ""}` : c.status === "processing" ? "Reading the video…" : "No video yet"}</div>`;
-  return `
-    <div class="clip" data-clip="${esc(c.id)}" style="${fmt === "landscape" ? "grid-template-columns:1fr 220px" : ""}">
-      <div>
-        <div class="row between clip-head"><h3><span class="c-name" data-tip="Double-click to rename">${esc(c.name || `Clip ${i + 1}`)}</span>${c.prompt ? `<span class="muted clip-sum"> · ${esc(c.prompt.slice(0, 60))}${c.prompt.length > 60 ? "…" : ""}</span>` : ""}</h3>
-          <span class="row"><button class="ghost small c-up" ${i ? "" : "disabled"} data-tip="Move up" aria-label="Move up">↑</button><button class="ghost small c-down" ${i < n - 1 ? "" : "disabled"} data-tip="Move down" aria-label="Move down">↓</button>
-          <span class="badge ${esc(c.status)}">${esc(c.status)}</span></span></div>
-        <label>${clippingView ? "Moment to cut" : "Idea"}</label>
-        <textarea class="c-prompt" rows="2">${esc(c.prompt)}</textarea>
-        <textarea class="c-desc" rows="1" placeholder="Note for you (not sent to the site), e.g. hook shot" aria-label="Note for you">${esc(c.description || "")}</textarea>
-        ${c.file && !scriptOnly ? `<details class="clip-edit" id="ce-${esc(c.id)}"><summary>Trim, speed &amp; sound<span class="ep-hint">${esc(editSummary(c))}</span></summary>${editFields(c, true)}</details>` : ""}
-        ${scriptOnly ? "" : `<details class="clip-prompt"><summary>Prompt that's copied</summary><div class="full-prompt">${esc(c.full_prompt)}</div></details>`}
-        <div class="row" style="margin-top:10px">
-          ${scriptOnly ? "" : c.status === "waiting" ? `<button class="ghost small c-cancel">Stop waiting</button>`
-            : `<button class="small c-go" ${site ? "" : "disabled"}>Copy prompt &amp; open ${esc(site?.name || "site")}</button>`}
-          ${scriptOnly ? "" : `<label class="ghost-btn small icon-only" data-tip="Add this clip's video from a file on your Mac (if it wasn't picked up from your downloads, or you made it elsewhere)" aria-label="Add a file">📎<input type="file" accept="video/*" class="c-file" hidden></label>`}
-          <button class="danger small icon-only c-del" data-tip="Delete this clip and its video" aria-label="Delete">🗑</button>
-        </div>
-        ${c.original ? `<div class="row" style="gap:6px;margin-top:6px">${sourceLine(c).replace("margin-top:6px", "margin-top:0")}${help("Its video as downloaded: user-data/" + c.original)}</div>` : ""}
-        ${c.error ? `<div class="err">${esc(c.error)}</div>` : ""}
-        ${c.status === "waiting" && waitedMinutes(c) >= LONG_WAIT_MIN ? `<div class="alert warn" style="margin-top:8px;font-size:12px">
-          <b>Still waiting after ${waitedMinutes(c)} minutes.</b> If ${esc(site?.name || "the site")} asked you to sign in again (logins expire),
-          sign in there, generate and download the video. Make sure your browser saves into the studio's downloads folder (Settings),
-          or use <b>or add a file…</b>. <b>Stop waiting</b> cancels.</div>` : ""}
-      </div>
-      <div>${video}</div>
-    </div>`;
+// ------------------------------------------------------------ Reel: a video, laid out like an editor
+// Top: title, phase and the main action. Left: the script, like a writing desk. Middle: the monitor (the picked clip
+// with its crop, or the finished video). Right: the inspector, in tabs. Bottom: the scene board, one card per clip in
+// order (drag to reorder, click to pick), then the finished video.
+const RE = { reel: "", sel: "", tab: "clip" };
+const RE_TABS = [["clip", "Clip"], ["look", "Crop & watermark"], ["sound", "Sound"], ["captions", "Captions"], ["thumb", "Thumbnail"], ["publish", "Publish"], ["story", "📖 Story"]];
+const exactTime = (t) => Number(t || 0).toFixed(3);   // copied and shown to the millisecond
+const clipLabel = (c, i) => c.name || `Clip ${i + 1}`;
+function sceneCard(c, i, r) {
+  const len = c.file ? editLength(c) : 0;
+  return `<button type="button" class="rb-card st-${esc(c.status)} ${RE.sel === c.id ? "on" : ""} ${c.edit?.skip ? "skipped" : ""}" data-pick="${esc(c.id)}" draggable="true"
+      data-tip="${esc(clipLabel(c, i) + (c.prompt ? ": " + c.prompt : ""))}">
+    <span class="rb-thumb">${c.file && c.status !== "processing" ? `<video data-src="/${esc(c.file)}#t=0.5" muted preload="none" playsinline></video>` : `<span class="rb-empty">${c.status === "waiting" ? "⏳" : c.status === "processing" ? "…" : "＋"}</span>`}</span>
+    <span class="rb-n">${i + 1}</span>
+    <span class="rb-name">${esc(clipLabel(c, i))}</span>
+    <span class="rb-sub">${c.edit?.skip ? "left out" : c.file ? `${secs(len)} s` : esc(c.status === "waiting" ? "waiting" : c.prompt ? short(c.prompt, 26) : "no idea yet")}</span>
+  </button>`;
+}
+function clipInspector(r, c, i, site, scriptOnly) {
+  const story = r.story && (r.story_items || []).length;
+  return `<div class="re-sec">
+    <div class="row between"><h3 class="re-h"><span class="c-name" data-tip="Double-click to rename">${esc(clipLabel(c, i))}</span></h3>
+      <span class="row" style="gap:4px"><button class="ghost small icon-only c-up" ${i ? "" : "disabled"} data-tip="Move earlier" aria-label="Move earlier">←</button><button class="ghost small icon-only c-down" ${i < r.clips.length - 1 ? "" : "disabled"} data-tip="Move later" aria-label="Move later">→</button>
+        <span class="badge ${esc(c.status)}">${esc(c.status)}</span></span></div>
+    <label>${clippingView ? "Moment to cut" : "Idea"}</label>
+    <textarea class="c-prompt" rows="3">${esc(c.prompt)}</textarea>
+    <textarea class="c-desc" rows="1" placeholder="Note for you (not sent to the site), e.g. hook shot" aria-label="Note for you">${esc(c.description || "")}</textarea>
+    ${story ? `<div class="re-refs"><span class="muted" style="font-size:12px">In this scene ${help("Tick the characters, places and things in this clip: their descriptions are added to its prompt, so they look the same in every clip.")}</span>
+      ${(r.story_items || []).map((x) => `<button type="button" class="tog st-ref" data-ref="${esc(x.id)}" aria-pressed="${(c.story_refs || []).includes(x.id)}">${x.file ? `<img src="/${esc(x.file)}" alt="">` : x.kind === "place" ? "📍" : x.kind === "thing" ? "◆" : "👤"} ${esc(x.name)}</button>`).join("")}</div>` : ""}
+    ${scriptOnly ? "" : `<details class="clip-prompt"><summary>Prompt that's copied</summary><div class="full-prompt">${esc(c.full_prompt)}</div></details>`}
+    <div class="row" style="margin-top:10px;gap:6px">
+      ${scriptOnly ? "" : c.status === "waiting" ? `<button class="ghost small c-cancel">Stop waiting</button>`
+        : `<button class="small c-go" ${site ? "" : "disabled"}>Copy prompt &amp; open ${esc(site?.name || "site")}</button>`}
+      ${scriptOnly ? "" : `<label class="ghost-btn small icon-only" data-tip="Add this clip's video from a file on your Mac" aria-label="Add a file">📎<input type="file" accept="video/*" class="c-file" hidden></label>`}
+      <button class="ghost small c-split" data-tip="Split this scene into 2 clips">⑂ Split</button>
+      <button class="danger small icon-only c-del" data-tip="Delete this clip and its video" aria-label="Delete">🗑</button>
+    </div>
+    ${site && limitOf(site) && !scriptOnly ? `<div class="muted ${atLimit(site) ? "err" : ""}" style="font-size:12px;margin-top:4px">${esc(site.name)}: ${esc(limitText(site))}</div>` : ""}
+    ${c.original ? `<div class="row" style="gap:6px;margin-top:6px">${sourceLine(c).replace("margin-top:6px", "margin-top:0")}${help("Its video as downloaded: user-data/" + c.original)}</div>` : ""}
+    ${c.error ? `<div class="err">${esc(c.error)}</div>` : ""}
+    ${c.status === "waiting" && waitedMinutes(c) >= LONG_WAIT_MIN ? `<div class="alert warn" style="margin-top:8px;font-size:12px">
+      <b>Still waiting after ${waitedMinutes(c)} minutes.</b> If ${esc(site?.name || "the site")} asked you to sign in again, sign in there, generate and download the video,
+      or add it with 📎. <b>Stop waiting</b> cancels.</div>` : ""}
+  </div>
+  ${c.file && !scriptOnly ? `<div class="re-sec clip-edit"><h4 class="re-h4">Trim, speed &amp; sound <span class="ep-hint">${esc(editSummary(c))}</span></h4>${editFields(c, true)}</div>` : ""}`;
+}
+function finalInfo(r) {
+  if (!r.final) return `<div class="re-sec muted">Not built yet. Press <b>Build</b> once your clips are ready: they join in the order on the board.</div>`;
+  return `<div class="re-sec"><h3 class="re-h">Final video</h3>
+    <div class="muted">${esc(r.final_duration)} s · ${r.final_format === "landscape" ? "1920×1080" : "1080×1920"} · built ${esc(fmtDate(r.final_built))}</div>
+    ${(r.final_versions || []).length || (r.versions_missing || []).length ? `<h4 class="re-h4" style="margin-top:12px">Other versions</h4>
+      ${(r.final_versions || []).map((v) => `<div class="row" style="margin-top:4px;gap:8px"><b>${esc(v.name)}</b><span class="badge">${esc(SHAPES[v.shape]?.[0] || (v.shape === "custom" ? "custom size" : v.shape))}</span>
+        <a href="/${esc(v.file)}?b=${esc(v.built)}" target="_blank" rel="noopener">Open ↗</a>
+        <button class="ghost small icon-only" data-export="${esc(v.id)}" data-tip="Export a copy to user-data/exports/ (shown in Finder)" aria-label="Export">⬇</button></div>`).join("")}
+      ${(r.versions_missing || []).length ? `<div class="muted" style="font-size:12px;margin-top:4px">Not made yet: ${esc(r.versions_missing.join(", "))}. Press <b>Rebuild</b> to make ${r.versions_missing.length === 1 ? "it" : "them"}.</div>` : ""}` : ""}
+    <div class="row" style="margin-top:12px"><button class="ghost icon-only" data-export="final" data-tip="Export a copy without posting it: saved to user-data/exports/ and shown in Finder" aria-label="Export a copy">⬇</button>
+      <button class="ghost icon-only" id="reveal" data-tip="Show in Finder" aria-label="Show in Finder">📂</button></div></div>`;
+}
+function publishInfo(r) {
+  if (!r.final) return `<div class="re-sec muted">Build the video first; then it can be posted from the dashboards.</div>`;
+  return `<div class="re-sec"><h3 class="re-h">Publish</h3>${PLATFORMS().map((pl) => {
+    const recs = recsOf(r, pl);
+    if (!recs.length) return `<div class="row" style="margin-top:6px">${platformIcon(pl, 16)} <span class="muted" style="font-size:12px">${PLAT[pl].name}: this project isn't linked to any ${pl === "instagram" ? "account" : "channel"} (Edit project → Publish to).</span></div>`;
+    return recs.map(([acc, x]) => `<div class="row" style="margin-top:6px">${platformIcon(pl, 16)} <b>${esc(accLabel(pl, acc))}</b>${stateBadge(x.state)}
+      ${pl === "youtube" ? `<span class="badge">${kindLabel(r)}</span>` : ""}
+      <button class="ghost small" data-dash="${pl}" data-acc="${esc(acc)}">Open in dashboard</button>
+      ${x.permalink || x.url ? `<a href="${esc(x.permalink || x.url)}" target="_blank" rel="noopener" style="font-size:12px">View ↗</a>` : ""}</div>
+      ${x.why_not ? `<div class="muted" style="font-size:12px">${esc(x.why_not)}</div>` : ""}`).join("");
+  }).join("")}</div>`;
+}
+// A story's characters, places and things: a picture each (uploaded, or made on an image site), a name and notes.
+function storyPanel(r) {
+  const items = r.story_items || [], imgSites = sitesOfKind("image");
+  return `<div class="re-sec" id="story-ed">
+    <div class="row" style="gap:6px"><h3 class="re-h">Characters, places &amp; things</h3>${help("Keep how they look the same in every clip: give each a picture and a short description (hair, clothes, colours, the look of a place). Tick them on a clip (Clip tab → In this scene) and their descriptions go into its prompt. ✨ makes the picture on an image site from the catalog: the prompt is copied, the site opens, and the next picture you download from it is used.")}</div>
+    <div class="story-grid">${items.map((x) => `<div class="story-card" data-story="${esc(x.id)}">
+      <div class="sc-pic">${x.waiting ? `<span class="sc-wait">⏳ waiting for ${esc(siteOf(x.waiting.site)?.name || "the site")}<button type="button" class="ghost small sc-cancel">Stop</button></span>`
+        : x.file ? `<img src="/${esc(x.file)}" alt="">` : `<span class="sc-none">${x.kind === "place" ? "📍" : x.kind === "thing" ? "◆" : "👤"}</span>`}</div>
+      <div class="row" style="gap:4px"><input class="sc-name" maxlength="60" value="${esc(x.name)}" aria-label="Name"><select class="sc-kind" aria-label="Kind">${["character", "place", "thing"].map((k) => `<option ${k === x.kind ? "selected" : ""}>${k}</option>`).join("")}</select></div>
+      <textarea class="sc-notes" rows="3" maxlength="1000" placeholder="What it looks like, to keep it the same">${esc(x.notes || "")}</textarea>
+      <div class="row" style="gap:4px"><label class="ghost-btn small icon-only" data-tip="Upload its picture" aria-label="Upload">🖼<input type="file" class="sc-file" accept="image/*,.heic" hidden></label>
+        ${imgSites.length ? `<button type="button" class="ghost small icon-only sc-make" data-tip="Make its picture on an image site" aria-label="Make on a site">✨</button>` : ""}
+        <span class="grow"></span><button type="button" class="mini-btn sc-del" data-tip="Remove it" aria-label="Remove">${ICON.cross}</button></div></div>`).join("")}
+      <div class="story-card story-add"><select class="sa-kind"><option value="character">👤 Character</option><option value="place">📍 Place</option><option value="thing">◆ Thing</option></select>
+        <input class="sa-name" maxlength="60" placeholder="Name"><button type="button" class="small sa-go">Add</button></div></div></div>`;
+}
+function splitPoint(t) {   // the sentence break nearest the middle, else the space nearest it
+  const mid = t.length / 2, cuts = [...t.matchAll(/[.!?;]\s+|\n+|,\s+then\s+/g)].map((m) => m.index + m[0].length);
+  const pool = cuts.length ? cuts : [...t.matchAll(/\s+/g)].map((m) => m.index);
+  return pool.length ? pool.reduce((a, b) => Math.abs(b - mid) < Math.abs(a - mid) ? b : a) : t.length;
+}
+function splitClip(r, c, i) {
+  const t = c.prompt || "", at = splitPoint(t);
+  modal(`<h2>Split “${esc(clipLabel(c, i))}” into 2 clips</h2>
+    <div class="row" style="gap:6px"><span class="muted">Change where it splits by moving text between the boxes.</span>${help("The first box stays in this clip; the second becomes a new clip right after it. Its video (if any) stays with the first clip; make the second one on the site. The characters ticked for this scene are ticked on both.")}</div>
+    <label>${clippingView ? "Moment" : "Idea"}: first clip</label><textarea name="a" rows="4">${esc(t.slice(0, at).trim())}</textarea>
+    <input name="na" value="${esc(c.description || "")}" placeholder="Note for the first clip">
+    <label>${clippingView ? "Moment" : "Idea"}: second clip (new)</label><textarea name="b" rows="4">${esc(t.slice(at).trim())}</textarea>
+    <input name="nb" value="" placeholder="Note for the second clip">
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Split</button></div>`,
+  async (fd) => {
+    const a = String(fd.get("a") || "").trim(), b = String(fd.get("b") || "").trim();
+    if (!b) { toast("Put the second clip's idea in the second box."); return false; }
+    const base = `reels/${r.id}/clips/${c.id}`, order = r.clips.map((x) => x.id);
+    let nid = "";
+    await act(`Split clip ${i + 1} of “${short(r.title)}” in two`, async () => {
+      await call("POST", base, { prompt: a, description: String(fd.get("na") || "") });
+      const n = await call("POST", `reels/${r.id}/clips`, { prompt: b });
+      nid = n.id;
+      await call("POST", `reels/${r.id}/clips/${nid}`, { description: String(fd.get("nb") || ""), ...((c.story_refs || []).length ? { story_refs: c.story_refs } : {}) });
+      const o = [...order]; o.splice(i + 1, 0, nid);
+      await call("POST", `reels/${r.id}/order`, { clip_ids: o });
+      RE.sel = nid;
+    }, async () => {
+      await call("DELETE", `reels/${r.id}/clips/${nid}`);
+      await call("POST", base, { prompt: c.prompt || "", description: c.description || "" });
+    }).catch(() => {});
+  });
 }
 
 function renderReel(light) {
@@ -3376,67 +3537,67 @@ function renderReel(light) {
   const scriptOnly = r.stage === "script";
   const ready = r.clips.filter((c) => c.status === "ready").length;
   const fmt = r.format;
-  $("#main").innerHTML = `
-    <div class="row between" style="margin-bottom:12px"><a href="/${esc(p.id)}">← ${esc(p.name)}</a>${phaseBadge(r)}</div>
-    ${scriptOnly ? `<div class="card" style="border-color:var(--accent)">
-      <div class="row between"><div class="row" style="gap:6px"><h3>Script only</h3>${help("Nothing is being generated yet. Edit the script and clip ideas, then start when you're ready.")}</div>
-      <button id="start-making">Start making clips</button></div></div>` : ""}
-    <div class="card">
-      <h3>Details</h3>
-      <label>Title</label><input id="r-title" value="${esc(r.title)}">
-      ${r.kind === "clipping" ? `<label>Long video to clip</label>
-      <div class="row"><input id="r-source" type="url" value="${esc(r.source_url || "")}" placeholder="https://…">
-        ${r.source_url ? `<a href="${esc(r.source_url)}" target="_blank" rel="noopener" style="white-space:nowrap">Open ↗</a>` : ""}</div>
-      <label>Credit line</label><input id="r-credit" value="${esc(r.credit || "")}" placeholder="${esc(projectOf(r.project_id)?.credit || "")}">` : ""}
-      <label class="row" style="gap:6px">Script ${help("Voiceover, on-screen text and notes, as plain text. Saved as script.md in the video's folder.")}</label>
-      <textarea id="r-script" rows="${scriptOnly ? 8 : 4}">${esc(r.script)}</textarea>
-      <div class="row" style="margin-top:10px">
-        ${scriptOnly ? "" : `<button class="ghost small icon-only" id="open-dl" data-tip="Open this video's downloads folder in Finder" aria-label="Downloads folder">📥</button>`}
-        <button class="ghost small icon-only" id="open-reel" data-tip="Open this video's folder in Finder" aria-label="Video folder">📂</button>
-        ${scriptOnly ? "" : `<button class="ghost small icon-only" id="back-to-script" data-tip="Back to script only (nothing is deleted)" aria-label="Back to script only">📝</button>`}
+  clippingView = r.kind === "clipping"; clipReel = r;
+  if (RE.reel !== r.id) Object.assign(RE, { reel: r.id, sel: r.clips[0]?.id || "final", tab: "clip" });
+  if (RE.sel !== "final" && !r.clips.some((c) => c.id === RE.sel)) RE.sel = r.clips[0]?.id || "final";
+  const tabs = RE_TABS.filter(([k]) => (k !== "story" || r.story) && (!scriptOnly || ["clip", "story"].includes(k)));
+  if (!tabs.some(([k]) => k === RE.tab)) RE.tab = "clip";
+  const ci = r.clips.findIndex((c) => c.id === RE.sel), c = r.clips[ci];
+  const total = r.clips.reduce((n, x) => n + (x.file ? editLength(x) : 0), 0);
+  const open = (html, id) => html.replace(`id="${id}"`, `id="${id}" open`).replace(/<details class="(join-ed|thumb-ed)/, '<details class="$1 re-open');
+  const tabBody = () => {
+    if (RE.tab === "clip") return c ? clipInspector(r, c, ci, site, scriptOnly) : finalInfo(r);
+    if (RE.tab === "look") return reelLookCard(r, p, fmt).replace('<div class="card" id="reel-look">', '<div class="re-sec" id="reel-look">');
+    if (RE.tab === "sound") return open(soundSection(r), "snd-ed") || `<div class="re-sec muted">Sound can be added once clips have videos.</div>`;
+    if (RE.tab === "captions") return open(captionSection(r), "cap-ed") || `<div class="re-sec muted">Build the video first.</div>`;
+    if (RE.tab === "thumb") return r.final ? open(thumbSection(r, p), "thumb-ed") : `<div class="re-sec muted">Build the video first.</div>`;
+    if (RE.tab === "publish") return publishInfo(r);
+    if (RE.tab === "story") return storyPanel(r);
+    return "";
+  };
+  const stage = () => {
+    if (c) return c.file && c.status !== "processing" ? clipView(c, p, fmt)
+      : `<div class="placeholder re-ph" style="aspect-ratio:${fmt === "landscape" ? "16/9" : "9/16"}">${c.status === "waiting" ? `Waiting for a new video in your downloads…${waitedMinutes(c) >= 1 ? ` (${waitedMinutes(c)} min)` : ""}` : c.status === "processing" ? "Reading the video…" : scriptOnly ? "Script only: no video yet" : "No video yet: press “Copy prompt & open”"}</div>`;
+    return r.final ? `<div class="final">${videoBox(`/${r.final_file}?b=${r.final_built}`, r.final_format === "landscape" ? "aspect-ratio:16/9" : "aspect-ratio:9/16")}</div>`
+      : `<div class="placeholder re-ph" style="aspect-ratio:${fmt === "landscape" ? "16/9" : "9/16"}">Not built yet</div>`;
+  };
+  $("#main").innerHTML = `<div class="reel-ed ${fmt === "landscape" ? "wide" : ""}">
+    <div class="re-top">
+      <a href="/${esc(p.id)}" class="re-back" data-tip="Back to ${esc(p.name)}">←</a>${avatar(p, 22)}
+      <input id="r-title" class="re-title" value="${esc(r.title)}" aria-label="Title">
+      ${phaseBadge(r)}
+      <span class="grow"></span>
+      ${r.kind !== "clipping" ? `<button type="button" class="tog" id="r-story" aria-pressed="${!!r.story}" data-tip="${r.story ? "A story: its characters and places are kept consistent (Story tab). Press to make it a plain video" : "Make it a story: keep characters and places consistent across clips"}" aria-label="Story">📖</button>` : ""}
+      ${scriptOnly ? "" : `<button class="ghost small icon-only" id="open-dl" data-tip="Open this video's downloads folder in Finder" aria-label="Downloads folder">📥</button>`}
+      <button class="ghost small icon-only" id="open-reel" data-tip="Open this video's folder in Finder" aria-label="Video folder">📂</button>
+      ${scriptOnly ? `<button id="start-making">Start making clips</button>`
+        : `<button class="ghost small icon-only" id="back-to-script" data-tip="Back to script only (nothing is deleted)" aria-label="Back to script only">📝</button>
+          <button id="build" ${ready ? "" : "disabled"} data-tip="Join the ready clips, in the board's order">${r.final ? "Rebuild" : "Build"} (${ready})</button>`}
+    </div>
+    ${r.final_stale ? `<div class="err re-stale">Clips changed since the last build. Rebuild before posting.</div>` : ""}
+    <div class="re-grid">
+      <section class="re-desk">
+        <div class="re-pane-h">Script ${help("Voiceover, on-screen text and notes, as plain text. Saved as script.md in the video's folder.")}</div>
+        ${r.kind === "clipping" ? `<input id="r-source" type="url" value="${esc(r.source_url || "")}" placeholder="Long video to clip: https://…" aria-label="Long video to clip">
+          <input id="r-credit" value="${esc(r.credit || "")}" placeholder="Credit line${projectOf(r.project_id)?.credit ? ": " + esc(projectOf(r.project_id).credit) : ""}" aria-label="Credit line">` : ""}
+        <textarea id="r-script" class="re-paper" placeholder="Hook, voiceover, on-screen text…">${esc(r.script)}</textarea>
+        <button class="danger small" id="del-reel" style="margin-top:8px">Delete video</button>
+      </section>
+      <div class="re-clip" ${c ? `data-clip="${esc(c.id)}"` : ""}>
+        <section class="re-stage">${stage()}</section>
+        <section class="re-insp">
+          <nav class="re-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" class="re-tab ${k === RE.tab ? "on" : ""}" data-tab="${k}" aria-selected="${k === RE.tab}">${k === "clip" && !c ? "Final video" : l}</button>`).join("")}</nav>
+          <div class="re-body">${tabBody()}</div>
+        </section>
       </div>
     </div>
-    <div class="card">
-      <div class="row between"><h3>${r.kind === "clipping" ? (scriptOnly ? "Moments to cut" : "Clips (moments)") : scriptOnly ? "Clip ideas" : "Clips"} <span class="muted" style="font-weight:400;font-size:12px">${esc(FORMATS[fmt])}</span></h3>
-        <span class="row" style="gap:6px">${scriptOnly ? "" : help(`Press “Copy prompt & open”, paste into ${site?.name || "the site"}, generate${fmt === "landscape" ? " in 16:9" : " in 9:16"}, then download. The studio picks up the new video by itself and files it in user-data/${r.downloads_folder}/. 📎 adds a file yourself.`)}
-        <button class="ghost small" id="add-clip">+ Add clip</button></span></div>
-      ${(clippingView = r.kind === "clipping", clipReel = r, r.clips.map((c, i) => clipHTML(c, i, r.clips.length, site, scriptOnly, fmt)).join("")) || `<div class="empty">No clips. Add one.</div>`}
-    </div>
-    ${scriptOnly ? "" : reelLookCard(r, p, fmt)}
-    ${scriptOnly ? "" : `<div class="card">
-      <div class="row between"><h3>Final video</h3>
-        <button id="build" ${ready ? "" : "disabled"}>${r.final ? "Rebuild" : "Build"} from ${ready} ready clip${ready === 1 ? "" : "s"}</button></div>
-      ${r.final_stale ? `<div class="err">Clips changed since the last build. Rebuild before posting.</div>` : ""}
-      ${r.final ? `
-        <div class="final" style="margin-top:12px;${r.final_format === "landscape" ? "grid-template-columns:360px 1fr" : ""}">
-          ${videoBox(`/${r.final_file}?b=${r.final_built}`, r.final_format === "landscape" ? "width:360px;aspect-ratio:16/9" : "")}
-          <div>
-            <div class="muted">${esc(r.final_duration)} s · ${r.final_format === "landscape" ? "1920×1080" : "1080×1920"}</div>
-            ${(r.final_versions || []).length || (r.versions_missing || []).length ? `<h3 style="margin-top:12px">Other versions</h3>
-              ${(r.final_versions || []).map((v) => `<div class="row" style="margin-top:4px;gap:8px"><b>${esc(v.name)}</b><span class="badge">${esc(SHAPES[v.shape]?.[0] || (v.shape === "custom" ? "custom size" : v.shape))}</span>
-                <a href="/${esc(v.file)}?b=${esc(v.built)}" target="_blank" rel="noopener">Open ↗</a>
-                <button class="ghost small icon-only" data-export="${esc(v.id)}" data-tip="Export a copy to user-data/exports/ (shown in Finder)" aria-label="Export">⬇</button></div>`).join("")}
-              ${(r.versions_missing || []).length ? `<div class="muted" style="font-size:12px;margin-top:4px">Not made yet: ${esc(r.versions_missing.join(", "))}. Press <b>Rebuild</b> to make ${r.versions_missing.length === 1 ? "it" : "them"}.</div>` : ""}` : ""}
-            <h3 style="margin-top:12px">Publish</h3>
-            ${PLATFORMS().map((pl) => {
-              const recs = recsOf(r, pl);
-              if (!recs.length) return `<div class="row" style="margin-top:6px">${platformIcon(pl, 16)} <span class="muted" style="font-size:12px">${PLAT[pl].name}: this project isn't linked to any ${pl === "instagram" ? "account" : "channel"} (Edit project → Publish to).</span></div>`;
-              return recs.map(([acc, x]) => `<div class="row" style="margin-top:6px">${platformIcon(pl, 16)} <b>${esc(accLabel(pl, acc))}</b>${stateBadge(x.state)}
-                ${pl === "youtube" ? `<span class="badge">${kindLabel(r)}</span>` : ""}
-                <button class="ghost small" data-dash="${pl}" data-acc="${esc(acc)}">Open in dashboard</button>
-                ${x.permalink || x.url ? `<a href="${esc(x.permalink || x.url)}" target="_blank" rel="noopener" style="font-size:12px">View ↗</a>` : ""}</div>
-                ${x.why_not ? `<div class="muted" style="font-size:12px">${esc(x.why_not)}</div>` : ""}`).join("");
-            }).join("")}
-            <div class="row" style="margin-top:12px"><button class="ghost icon-only" data-export="final" data-tip="Export a copy without posting it: saved to user-data/exports/ and shown in Finder" aria-label="Export a copy">⬇</button>
-              <button class="ghost icon-only" id="reveal" data-tip="Show in Finder" aria-label="Show in Finder">📂</button></div>
-          </div>
-        </div>` : `<div class="muted" style="margin-top:8px">Build once your clips are ready. Clips join in the order shown.</div>`}
-      ${joinEditor(r)}
-      ${soundSection(r)}
-      ${captionSection(r)}
-      ${r.final ? thumbSection(r, p) : ""}
-    </div>`}
-    <button class="danger" id="del-reel">Delete video</button>`;
+    <div class="re-board">
+      <div class="re-pane-h">${clippingView ? "Moments" : "Scenes"} <span class="muted">${r.clips.length} · ${esc(FORMATS[fmt])}${total ? ` · about ${secs(total)} s` : ""}</span>
+        ${scriptOnly ? "" : help(`Click a scene to work on it; drag to change the order (the video is joined in this order). Press “Copy prompt & open”, paste into ${site?.name || "the site"}, generate${fmt === "landscape" ? " in 16:9" : " in 9:16"}, then download: the studio picks up the new video by itself.`)}</div>
+      <div class="rb-strip">${r.clips.map((x, i) => sceneCard(x, i, r)).join("")}
+        <button type="button" class="rb-card rb-add" id="add-clip" data-tip="Add a clip at the end"><span class="rb-empty">＋</span><span class="rb-name">Add clip</span></button>
+        ${scriptOnly ? "" : `<button type="button" class="rb-card rb-final ${RE.sel === "final" ? "on" : ""}" data-pick="final" data-tip="The finished video"><span class="rb-empty">🎬</span><span class="rb-name">Final video</span><span class="rb-sub">${r.final ? `${esc(r.final_duration)} s` : "not built"}</span></button>`}</div>
+    </div></div>`;
 
   const field = (key, what) => (e) => editStep(`Changed the ${what} of “${short(r.title)}”`, `reels/${r.id}`,
     { [key]: key === "script" ? e.target.value : e.target.value.trim() }, { [key]: r[key] ?? "" }).catch(() => {});
@@ -3444,99 +3605,178 @@ function renderReel(light) {
   $("#r-source")?.addEventListener("change", field("source_url", "long video's link"));
   $("#r-credit")?.addEventListener("change", field("credit", "credit line"));
   $("#r-script").onchange = field("script", "script");
+  $("#r-story")?.addEventListener("click", () => {
+    const on = !r.story;
+    if (on) RE.tab = "story";
+    editStep(`${on ? "Made" : "Unmade"} “${short(r.title)}” a story`, `reels/${r.id}`, { story: on }, { story: !!r.story }, pagePath(), false).catch(() => {});
+  });
   $("#start-making")?.addEventListener("click", () => editStep(`Started making “${short(r.title)}”`, `reels/${r.id}`, { stage: "making", script: $("#r-script").value },
     { stage: "script", script: r.script ?? "" }, pagePath(), false).catch(() => {}));
   $("#back-to-script")?.addEventListener("click", () => editStep(`Moved “${short(r.title)}” back to script`, `reels/${r.id}`, { stage: "script" }, { stage: r.stage || "making" }, pagePath(), false).catch(() => {}));
   $("#open-dl")?.addEventListener("click", () => call("POST", `reels/${r.id}/reveal`, { what: "downloads" }));
   $("#open-reel").onclick = () => call("POST", `reels/${r.id}/reveal`, { what: "reel" });
-  $("#add-clip").onclick = () => { let cid = ""; act(`Added a clip to “${short(r.title)}”`, async () => { const c = await edit(`reels/${r.id}/clips`, { prompt: "" }); cid = c.id; },
+  $("#add-clip").onclick = () => { let cid = ""; act(`Added a clip to “${short(r.title)}”`, async () => { const x = await edit(`reels/${r.id}/clips`, { prompt: "" }); cid = x.id; RE.sel = cid; RE.tab = "clip"; },
     () => call("DELETE", `reels/${r.id}/clips/${cid}`)).catch(() => {}); };
-  $("#build")?.addEventListener("click", async (e) => { e.target.disabled = true; e.target.textContent = "Building…"; await call("POST", `reels/${r.id}/build`).catch(() => {}); });
+  $("#build")?.addEventListener("click", async (e) => { e.target.disabled = true; e.target.textContent = "Building…"; RE.sel = "final"; await call("POST", `reels/${r.id}/build`).catch(() => {}); });
   $("#reveal")?.addEventListener("click", () => call("POST", `reels/${r.id}/reveal`, { what: "final" }));
   $$("[data-export]").forEach((b) => b.onclick = () => exportCopy(r, b.dataset.export, b));
-  wireReelLook(r, p);
-  wireJoinEditor(r);
-  wireSound(r);
-  wireCaptions(r);
-  wireThumb(r);
-  $$("[data-dash]").forEach((b) => b.onclick = () => { prefs["dash" + b.dataset.dash + "filter"] = "all"; openDash(b.dataset.dash, b.dataset.acc, r.id); });
   $("#del-reel").onclick = async () => {
     if (confirm(`Delete "${r.title}"? Its folder and its downloads folder are deleted too (posts already on Instagram/YouTube stay there).`)) { await call("DELETE", `reels/${r.id}`); go(p.id); }
   };
-  const order = r.clips.map((c) => c.id);
-  const move = (i, d) => { const o = [...order]; [o[i], o[i + d]] = [o[i + d], o[i]];
-    editStep(`Moved clip ${i + 1} of “${short(r.title)}” ${d < 0 ? "up" : "down"}`, `reels/${r.id}/order`, { clip_ids: o }, { clip_ids: [...order] }).catch(() => {}); };
-  $$("[data-clip]").forEach((el, i) => {
-    const c = r.clips[i];
-    const base = `reels/${r.id}/clips/${c.id}`;
-    $(".c-up", el).onclick = () => move(i, -1);
-    $(".c-down", el).onclick = () => move(i, 1);
-    $(".c-prompt", el).onchange = (e) => editStep(`Changed clip ${i + 1}'s ${r.kind === "clipping" ? "moment" : "idea"} in “${short(r.title)}”`, base, { prompt: e.target.value }, { prompt: c.prompt || "" }).catch(() => {});
-    wireEditFields($(".clip-edit .edit-fields", el), r, c, i);
-    $(".c-desc", el).onchange = (e) => editStep(`Changed clip ${i + 1}'s description in “${short(r.title)}”`, base, { description: e.target.value }, { description: c.description || "" }).catch(() => {});
-    $(".c-name", el).addEventListener("dblclick", (e) => {   // rename: Enter or leaving the box keeps it, Esc doesn't; empty = "Clip <n>"
-      e.preventDefault(); e.stopPropagation(); hideTip();
-      const span = e.currentTarget, box = document.createElement("input");
-      box.className = "c-name-in"; box.maxLength = 60; box.value = c.name || ""; box.placeholder = `Clip ${i + 1}`;
-      span.replaceWith(box); box.focus(); box.select();
-      let done = false;
-      const finish = (keep) => {
-        if (done) return; done = true;
-        const name = box.value.trim();
-        box.replaceWith(span);
-        if (!keep || name === (c.name || "")) return;
-        span.textContent = name || `Clip ${i + 1}`;
-        editStep(`Renamed clip ${i + 1} of “${short(r.title)}”`, base, { name }, { name: c.name || "" }).catch(() => {});
-      };
-      box.addEventListener("keydown", (k) => { if (k.key === "Enter") { k.preventDefault(); finish(true); } if (k.key === "Escape") finish(false); k.stopPropagation(); });
-      box.addEventListener("blur", () => finish(true));
-      box.addEventListener("click", (k) => k.stopPropagation());
-    });
-    $(".c-go", el)?.addEventListener("click", async () => {
-      const latest = await call("POST", base, { prompt: $(".c-prompt", el).value });
-      try { await navigator.clipboard.writeText(latest.full_prompt); toast("Prompt copied. Paste it into " + site.name); }
-      catch { toast("Couldn't copy. Select the grey prompt text and copy it."); }
-      window.open(site.url, "pixelstudios-" + site.id);
-      await call("POST", `${base}/await`);
-    });
-    $(".c-cancel", el)?.addEventListener("click", () => call("POST", `${base}/cancel`));
-    const ced = $(".clip-ed", el);
-    if (ced) {
-      const editing = (on) => {
-        ced.classList.toggle("editing", on);
-        $(".c-cropsave", ced).hidden = $(".c-cropcancel", ced).hidden = !on;
-        $(".c-cropedit", ced).hidden = on;
-      };
-      let cropDirty = false, brandDirty = false;
-      wireCrop(ced, () => { cropDirty = true; });
-      const panel = $(".clip-brand .brand-panel", ced);
-      const inherited = brandOf(projectOf(r.project_id), r, null);
-      drawBrand(ced, brandOf(projectOf(r.project_id), r, c), false);
-      const now = () => Object.fromEntries(EDGES.map((k) => [k, Number($(`[data-edge=${k}]`, ced).value) || 0]));
-      $(".c-cropedit", ced).onclick = () => {
-        editing(true);
-        $(".clip-brand", ced).hidden = false;
-        wireBrandPanel(panel, ced, c.brand, inherited, () => { brandDirty = true; });
-      };
-      $(".c-cropcancel", ced).onclick = () => { editing(false); render(); };
-      $(".c-cropsave", ced).onclick = () => {
-        editing(false);
-        const body = {}, was = {};
-        if (cropDirty) { body.crop = now(); was.crop = c.crop || null; }
-        if (brandDirty) { body.brand = panel.value() ?? null; was.brand = c.brand ?? null; }
-        if (!Object.keys(body).length) return render();
-        editStep(`Changed clip ${i + 1}'s ${Object.keys(body).map((k) => k === "crop" ? "crop" : "watermark").join(" and ")} in “${short(r.title)}”`, base, body, was, pagePath(), false)
-          .then(() => toast("Saved. Rebuild to use it.")).catch(() => {});
-      };
-      $(".c-cropreset", ced)?.addEventListener("click", () => editStep(`Gave clip ${i + 1} of “${short(r.title)}” the video's crop and watermark again`, base,
-        { crop: null, brand: null }, { crop: c.crop ?? null, brand: c.brand ?? null }, pagePath(), false).catch(() => {}));
-      $(".c-export", ced).onclick = (e) => exportCopy(r, "clip:" + c.id, e.target);
-    }
-    $(".c-del", el).onclick = () => confirm("Delete this clip and its video files?") && call("DELETE", base);
-    $(".c-file", el)?.addEventListener("change", async (e) => {
-      const f = e.target.files[0]; if (!f) return;
-      toast("Adding " + f.name + "…");
-      await call("POST", `${base}/upload`, f, { "X-Filename": encodeURIComponent(f.name) });
+  // tabs and the scene board
+  $$(".re-tab").forEach((b) => b.onclick = () => {
+    RE.tab = b.dataset.tab;
+    if (["captions", "thumb", "publish"].includes(RE.tab) && !scriptOnly) RE.sel = "final";   // these are about the finished video
+    if (RE.tab === "clip" && RE.sel === "final" && r.clips.length && b.classList.contains("on")) RE.sel = r.clips[0].id;   // pressed again: back to a clip
+    render();
+  });
+  const strip = $(".rb-strip");
+  strip.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pick]");
+    if (!b) return;
+    RE.sel = b.dataset.pick;
+    if (RE.sel !== "final" && ["captions", "thumb", "publish"].includes(RE.tab)) RE.tab = "clip";
+    render();
+  });
+  const order = r.clips.map((x) => x.id);
+  const reorder = (o, label) => editStep(label, `reels/${r.id}/order`, { clip_ids: o }, { clip_ids: [...order] }).catch(() => {});
+  strip.addEventListener("dragstart", (e) => { const b = e.target.closest?.(".rb-card[data-pick]:not(.rb-final)"); if (!b) return; e.dataTransfer.setData("text/x-clip", b.dataset.pick); e.dataTransfer.effectAllowed = "move"; b.classList.add("dragging"); hideTip(); });
+  strip.addEventListener("dragend", () => $$(".rb-card.dragging, .rb-card.drop-before, .rb-card.drop-after").forEach((x) => x.classList.remove("dragging", "drop-before", "drop-after")));
+  const spot = (e) => { const b = e.target.closest(".rb-card[data-pick]:not(.rb-final)"); if (!b) return null; const rr = b.getBoundingClientRect(); return { b, after: e.clientX > rr.left + rr.width / 2 }; };
+  strip.addEventListener("dragover", (e) => {
+    if (!e.dataTransfer.types.includes("text/x-clip")) return;
+    e.preventDefault();
+    $$(".drop-before, .drop-after").forEach((x) => x.classList.remove("drop-before", "drop-after"));
+    const s = spot(e); if (s) s.b.classList.add(s.after ? "drop-after" : "drop-before");
+  });
+  strip.addEventListener("drop", (e) => {
+    const id = e.dataTransfer.getData("text/x-clip"), s = spot(e);
+    if (!id || !s || s.b.dataset.pick === id) return;
+    e.preventDefault();
+    const o = order.filter((x) => x !== id);
+    o.splice(o.indexOf(s.b.dataset.pick) + (s.after ? 1 : 0), 0, id);
+    if (o.join() !== order.join()) reorder(o, `Moved ${clipLabel(r.clips[order.indexOf(id)], order.indexOf(id))} in “${short(r.title)}”`);
+  });
+  wireReelLook(r, p);
+  wireSound(r);
+  wireCaptions(r);
+  wireThumb(r);
+  wireStory(r);
+  $$("[data-dash]").forEach((b) => b.onclick = () => { prefs["dash" + b.dataset.dash + "filter"] = "all"; openDash(b.dataset.dash, b.dataset.acc, r.id); });
+  const el = $(".re-clip[data-clip]");
+  if (!el || !c) return;
+  const i = ci, base = `reels/${r.id}/clips/${c.id}`;
+  const move = (d) => { const o = [...order]; [o[i], o[i + d]] = [o[i + d], o[i]]; reorder(o, `Moved ${clipLabel(c, i)} of “${short(r.title)}” ${d < 0 ? "earlier" : "later"}`); };
+  $(".c-up", el) && ($(".c-up", el).onclick = () => move(-1));
+  $(".c-down", el) && ($(".c-down", el).onclick = () => move(1));
+  $(".c-prompt", el) && ($(".c-prompt", el).onchange = (e) => editStep(`Changed clip ${i + 1}'s ${r.kind === "clipping" ? "moment" : "idea"} in “${short(r.title)}”`, base, { prompt: e.target.value }, { prompt: c.prompt || "" }).catch(() => {}));
+  wireEditFields($(".clip-edit .edit-fields", el), r, c, i);
+  $(".c-desc", el) && ($(".c-desc", el).onchange = (e) => editStep(`Changed clip ${i + 1}'s note in “${short(r.title)}”`, base, { description: e.target.value }, { description: c.description || "" }).catch(() => {}));
+  $(".c-split", el)?.addEventListener("click", () => splitClip(r, c, i));
+  $$(".st-ref", el).forEach((b) => b.onclick = () => {
+    const refs = new Set(c.story_refs || []);
+    if (refs.has(b.dataset.ref)) refs.delete(b.dataset.ref); else refs.add(b.dataset.ref);
+    editStep(`Changed who's in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { story_refs: [...refs] }, { story_refs: c.story_refs || [] }, pagePath(), false).catch(() => {});
+  });
+  $(".c-name", el)?.addEventListener("dblclick", (e) => {   // rename: Enter or leaving the box keeps it, Esc doesn't; empty = "Clip <n>"
+    e.preventDefault(); e.stopPropagation(); hideTip();
+    const span = e.currentTarget, box = document.createElement("input");
+    box.className = "c-name-in"; box.maxLength = 60; box.value = c.name || ""; box.placeholder = `Clip ${i + 1}`;
+    span.replaceWith(box); box.focus(); box.select();
+    let done = false;
+    const finish = (keep) => {
+      if (done) return; done = true;
+      const name = box.value.trim();
+      box.replaceWith(span);
+      if (!keep || name === (c.name || "")) return;
+      span.textContent = name || `Clip ${i + 1}`;
+      editStep(`Renamed clip ${i + 1} of “${short(r.title)}”`, base, { name }, { name: c.name || "" }).catch(() => {});
+    };
+    box.addEventListener("keydown", (k) => { if (k.key === "Enter") { k.preventDefault(); finish(true); } if (k.key === "Escape") finish(false); k.stopPropagation(); });
+    box.addEventListener("blur", () => finish(true));
+    box.addEventListener("click", (k) => k.stopPropagation());
+  });
+  $(".c-go", el)?.addEventListener("click", async () => {
+    if (atLimit(site) && !confirm(`${site.name}: ${limitText(site)}, which is its limit. Make another anyway?`)) return;
+    const latest = await call("POST", base, { prompt: $(".c-prompt", el).value });
+    try { await navigator.clipboard.writeText(latest.full_prompt); toast("Prompt copied. Paste it into " + site.name); }
+    catch { toast("Couldn't copy. Select the grey prompt text and copy it."); }
+    window.open(site.url, "pixelstudios-" + site.id);
+    await call("POST", `${base}/await`);
+  });
+  $(".c-cancel", el)?.addEventListener("click", () => call("POST", `${base}/cancel`));
+  const ced = $(".clip-ed", el);
+  if (ced) {
+    const editing = (on) => {
+      ced.classList.toggle("editing", on);
+      $(".c-cropsave", ced).hidden = $(".c-cropcancel", ced).hidden = !on;
+      $(".c-cropedit", ced).hidden = on;
+    };
+    let cropDirty = false, brandDirty = false;
+    wireCrop(ced, () => { cropDirty = true; });
+    const panel = $(".clip-brand .brand-panel", ced);
+    const inherited = brandOf(projectOf(r.project_id), r, null);
+    drawBrand(ced, brandOf(projectOf(r.project_id), r, c), false);
+    const now = () => Object.fromEntries(EDGES.map((k) => [k, Number($(`[data-edge=${k}]`, ced).value) || 0]));
+    $(".c-cropedit", ced).onclick = () => {
+      editing(true);
+      $(".clip-brand", ced).hidden = false;
+      wireBrandPanel(panel, ced, c.brand, inherited, () => { brandDirty = true; });
+    };
+    $(".c-cropcancel", ced).onclick = () => { editing(false); render(); };
+    $(".c-cropsave", ced).onclick = () => {
+      editing(false);
+      const body = {}, was = {};
+      if (cropDirty) { body.crop = now(); was.crop = c.crop || null; }
+      if (brandDirty) { body.brand = panel.value() ?? null; was.brand = c.brand ?? null; }
+      if (!Object.keys(body).length) return render();
+      editStep(`Changed clip ${i + 1}'s ${Object.keys(body).map((k) => k === "crop" ? "crop" : "watermark").join(" and ")} in “${short(r.title)}”`, base, body, was, pagePath(), false)
+        .then(() => toast("Saved. Rebuild to use it.")).catch(() => {});
+    };
+    $(".c-cropreset", ced)?.addEventListener("click", () => editStep(`Gave clip ${i + 1} of “${short(r.title)}” the video's crop and watermark again`, base,
+      { crop: null, brand: null }, { crop: c.crop ?? null, brand: c.brand ?? null }, pagePath(), false).catch(() => {}));
+    $(".c-export", ced).onclick = (e) => exportCopy(r, "clip:" + c.id, e.target);
+  }
+  $(".c-del", el)?.addEventListener("click", () => confirm("Delete this clip and its video files?") && call("DELETE", base));
+  $(".c-file", el)?.addEventListener("change", async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    toast("Adding " + f.name + "…");
+    await call("POST", `${base}/upload`, f, { "X-Filename": encodeURIComponent(f.name) });
+  });
+}
+function wireStory(r) {
+  const box = $("#story-ed");
+  if (!box) return;
+  const path = `reels/${r.id}/story`;
+  $(".sa-go", box).onclick = () => {
+    const name = $(".sa-name", box).value.trim(), kind = $(".sa-kind", box).value;
+    if (!name) return toast("Give it a name.");
+    let id = "";
+    act(`Added “${name}” to the story of “${short(r.title)}”`, async () => { const x = await call("POST", path, { kind, name, notes: "" }); id = x.id; }, () => call("DELETE", `${path}/${id}`)).catch(() => {});
+  };
+  $$(".story-card[data-story]", box).forEach((card) => {
+    const x = (r.story_items || []).find((y) => y.id === card.dataset.story), sp = `${path}/${x.id}`;
+    const save = (k, v, label) => editStep(label, path, { id: x.id, [k]: v }, { id: x.id, [k]: x[k] }, pagePath(), false).catch(() => {});
+    $(".sc-name", card).onchange = (e) => save("name", e.target.value, `Renamed “${x.name}” in the story`);
+    $(".sc-kind", card).onchange = (e) => save("kind", e.target.value, `Changed what “${x.name}” is`);
+    $(".sc-notes", card).onchange = (e) => save("notes", e.target.value, `Changed the description of “${x.name}”`);
+    $(".sc-file", card).onchange = async (e) => { const f = e.target.files[0]; if (f) await call("POST", `${sp}/image`, f, { "X-Filename": encodeURIComponent(f.name) }).catch(() => {}); };
+    $(".sc-cancel", card)?.addEventListener("click", () => call("POST", `${sp}/cancel`).catch(() => {}));
+    $(".sc-del", card).onclick = () => confirm(`Remove “${x.name}” and its picture from the story? This can't be undone.`) && call("DELETE", sp).catch(() => {});
+    $(".sc-make", card)?.addEventListener("click", () => {
+      const sites = sitesOfKind("image");
+      modal(`<h2>Make a picture of “${esc(x.name)}”</h2>
+        <div class="muted">The prompt (from its name and description) is copied and the site opens. Make the picture there and download it: the next picture downloaded from that site is used.</div>
+        <label>Site</label><select name="site">${sites.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}${limitOf(s) ? ` (${esc(limitText(s))})` : ""}</option>`).join("")}</select>
+        <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Copy prompt &amp; open the site</button></div>`,
+      async (fd) => {
+        const s = siteOf(fd.get("site"));
+        if (atLimit(s) && !confirm(`${s.name}: ${limitText(s)}, which is its limit. Make another anyway?`)) return false;
+        const d = await call("POST", `${sp}/await`, { site: s.id }).catch(() => null);
+        if (!d) return false;
+        try { await navigator.clipboard.writeText(d.prompt); toast(`Prompt copied: paste it into ${s.name}, then download the picture`); } catch { toast("Couldn't copy the prompt"); }
+        window.open(s.url, "pixelstudios-" + s.id);
+      });
     });
   });
 }
@@ -3748,7 +3988,15 @@ function editProject(p, siteId = "") {
   const cats = { 1: "Film & Animation", 10: "Music", 15: "Pets & Animals", 17: "Sports", 19: "Travel & Events", 20: "Gaming", 22: "People & Blogs", 23: "Comedy", 24: "Entertainment", 26: "Howto & Style", 27: "Education", 28: "Science & Technology" };
   modal(`
     <h2>${p ? "Edit project" : "New project"}</h2>
-    <div class="muted">One site and one shape per project, so every video in it looks the same. Open a section to change it.</div>
+    <div class="ep-step"><div class="row" style="gap:6px"><b>${p ? "Task and site" : "1. What will it do?"}</b>${help("One site and one shape per project, so every video in it looks the same. Point at a task or a site to read about it.")}</div>
+      <select id="ep-task" required hidden>
+        <option value="" ${kind0 ? "" : "selected"}></option><option value="generation" ${kind0 === "generation" ? "selected" : ""}>Video generation</option><option value="clipping" ${kind0 === "clipping" ? "selected" : ""}>Video clipping</option></select>
+      <div class="ep-tasks">${[["generation", "🎬", "Video generation", "AI sites make video from your words: write an idea per clip, the studio copies the prompt and picks up each download."],
+        ["clipping", "✂", "Video clipping", "Cut shorts out of long videos: a clipping site finds the moments, reframes and captions them."]].map(([k, ic, t, d]) =>
+        `<button type="button" class="ep-task-b ${kind0 === k ? "on" : ""}" data-task="${k}" data-tip="${esc(d)}"><span class="ep-task-ic">${ic}</span>${t}</button>`).join("")}</div>
+      <div id="ep-site-row" ${kind0 ? "" : "hidden"}><label>Site</label><select name="site" required id="ep-site" hidden></select><div class="ep-sites" id="ep-sites"></div></div>
+    </div>
+    <div id="ep-rest" ${kind0 ? "" : "hidden"}>
     <details class="ep-sec"><summary>Basics<span class="ep-hint">name, folder, description, picture</span></summary><div class="ep-body">
     <label>Name</label><input name="name" required value="${esc(st.name)}">
     <label>Topic</label><input name="topic" value="${esc(st.topic)}">
@@ -3765,13 +4013,7 @@ function editProject(p, siteId = "") {
       ${st.picture ? `<button type="button" class="ghost small" id="pic-remove">Remove picture</button>` : ""}
       <span class="muted" style="font-size:12px" id="pic-note"></span></div>
     </div></details>
-    <details class="ep-sec"><summary>Task and site<span class="ep-hint" id="ep-site-sum">${kind0 ? esc((kind0 === "clipping" ? "Clipping" : "Generation") + " · " + (siteOf(st.site)?.name || "")) : "choose first"}</span></summary><div class="ep-body">
-    <label>Task</label>
-    <select id="ep-task" required>
-      <option value="" disabled ${kind0 ? "" : "selected"}>Choose: generating or clipping…</option>
-      <option value="generation" ${kind0 === "generation" ? "selected" : ""}>Video generation: AI sites make video from your words</option>
-      <option value="clipping" ${kind0 === "clipping" ? "selected" : ""}>Video clipping: cut shorts out of long videos</option></select>
-    <div id="ep-site-row" ${kind0 ? "" : "hidden"}><label>Site</label><select name="site" required id="ep-site"></select></div>
+    <details class="ep-sec"><summary>Shape, colour &amp; prompt words<span class="ep-hint" id="ep-site-sum">${kind0 ? esc((kind0 === "clipping" ? "Clipping" : "Generation") + " · " + (siteOf(st.site)?.name || "")) : ""}</span></summary><div class="ep-body">
     <label>Shape</label>
     <select name="format">${Object.entries(FORMATS).map(([k, v]) => `<option value="${k}" ${k === (st.format || "vertical") ? "selected" : ""}>${v} ${k === "vertical" ? "(Reels, Shorts)" : "(normal YouTube videos)"}</option>`).join("")}</select>
     ${p ? `<div class="muted" style="font-size:12px">Changing the shape applies when each video is built again.</div>` : ""}
@@ -3826,9 +4068,10 @@ function editProject(p, siteId = "") {
     <label class="check"><input type="checkbox" name="yt_synthetic" ${st.yt_synthetic !== false ? "checked" : ""}> Disclose as altered or synthetic (realistic AI) content</label>
     <label class="check"><input type="checkbox" name="yt_made_for_kids" ${st.yt_made_for_kids ? "checked" : ""}> Made for kids</label>
     </div></details>
+    </div>
     <div class="row" style="margin-top:16px;justify-content:space-between">
       <span>${p ? `<button type="button" class="danger" id="project-del">Delete project</button>` : ""}</span>
-      <span class="row"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Save</button></span>
+      <span class="row"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" id="ep-save" ${kind0 ? "" : "hidden"}>Save</button></span>
     </div>`, async (fd) => {
     const body = Object.fromEntries([...fd].filter(([k, v]) => !k.startsWith("crop_") && !(v instanceof File)));
     if (body.clip_length !== undefined) body.clip_length = Number(body.clip_length) || 0;
@@ -3865,16 +4108,31 @@ function editProject(p, siteId = "") {
     const task = $("#ep-task").value;
     $$(".ep-gen").forEach((x) => x.hidden = task !== "generation");
     $$(".ep-clip").forEach((x) => x.hidden = task !== "clipping");
-    $("#ep-site-sum").textContent = task ? `${task === "clipping" ? "Clipping" : "Generation"} · ${siteOf($("#ep-site").value)?.name || ""}` : "choose first";
+    $("#ep-site-sum").textContent = task ? `${task === "clipping" ? "Clipping" : "Generation"} · ${siteOf($("#ep-site").value)?.name || ""}` : "";
+    $$("#ep-sites .ep-site-b").forEach((b) => b.classList.toggle("on", b.dataset.site === $("#ep-site").value));
   };
   const fillSites = () => {   // only the sites for the chosen task
     const task = $("#ep-task").value, was = $("#ep-site").value || st.site;
     $("#ep-site-row").hidden = !task;
     const list = task ? sitesOfKind(task) : [];
-    $("#ep-site").innerHTML = list.map((x) => `<option value="${esc(x.id)}" ${x.id === was ? "selected" : ""}>${esc(x.name)}${x.custom ? " (yours)" : ""} · ${esc(x.plan || "")}</option>`).join("");
+    $("#ep-site").innerHTML = list.map((x) => `<option value="${esc(x.id)}" ${x.id === was ? "selected" : ""}>${esc(x.name)}</option>`).join("");
+    $("#ep-sites").innerHTML = list.map((x) => `<button type="button" class="ep-site-b" data-site="${esc(x.id)}" data-tip="${esc([x.plan, x.note, limitOf(x) ? "Limit: " + limitText(x) : ""].filter(Boolean).join(" · "))}">${siteIcon(x, 28)}<span>${esc(x.name)}</span></button>`).join("");
+    $("#ep-rest").hidden = $("#ep-save").hidden = !task;
     showKind();
   };
   $("#ep-task").onchange = fillSites;
+  $$(".ep-task-b").forEach((b) => b.onclick = () => {
+    $("#ep-task").value = b.dataset.task;
+    $$(".ep-task-b").forEach((x) => x.classList.toggle("on", x === b));
+    fillSites();
+    $("#ep-site").dispatchEvent(new Event("change"));
+  });
+  $("#ep-sites").addEventListener("click", (e) => {
+    const b = e.target.closest(".ep-site-b");
+    if (!b) return;
+    $("#ep-site").value = b.dataset.site;
+    $("#ep-site").dispatchEvent(new Event("change"));
+  });
   $("#ep-site").onchange = showKind;
   fillSites();
   $("#ep-folder").onchange = () => {

@@ -112,17 +112,26 @@ final class Watcher {
         List<Map<String, Object>> capWait = new ArrayList<>();   // videos waiting for their captioned version from a caption site
         for (Map<String, Object> r : Store.REELS.values())
             if (U.str(U.map(r.get("captioned")), "status").equals("waiting")) capWait.add(r);
-        if (waiting.isEmpty() && capWait.isEmpty()) { sizes.clear(); return; }
+        // pictures waited for from an image site: a story's character or place, or a watermark being made
+        List<PicWait> picWait = new ArrayList<>();
+        for (Map<String, Object> r : Store.REELS.values())
+            for (Map<String, Object> x : U.maps(r.get("story_items")))
+                if (x.get("waiting") instanceof Map) picWait.add(new PicWait(r, x, null));
+        for (Map<String, Object> w : Store.WATERMARKS.values()) if (w.get("waiting") instanceof Map) picWait.add(new PicWait(null, null, w));
+        picWait.sort(Comparator.comparingDouble(PicWait::since));
+        if (waiting.isEmpty() && capWait.isEmpty() && picWait.isEmpty()) { sizes.clear(); return; }
         waiting.sort(Comparator.comparingDouble(w -> U.num(w.clip(), "waiting_since")));
         double oldest = waiting.isEmpty() ? Double.MAX_VALUE : U.num(waiting.get(0).clip(), "waiting_since");
         for (Map<String, Object> r : capWait) oldest = Math.min(oldest, U.num(U.map(r.get("captioned")), "since"));
+        if (!picWait.isEmpty()) oldest = Math.min(oldest, picWait.get(0).since());
         List<Path> ready = new ArrayList<>();
         Map<Path, Long> mtimes = new HashMap<>();
         for (Path folder : watchedFolders()) {
             try (DirectoryStream<Path> ds = Files.newDirectoryStream(folder)) {
                 for (Path f : ds) {
                     String n = f.getFileName().toString();
-                    if (!Files.isRegularFile(f) || n.startsWith(".") || !Main.VIDEO_EXT.contains(Main.ext(f))) continue;
+                    boolean pic = !picWait.isEmpty() && Images.EXT.contains(Main.ext(f));
+                    if (!Files.isRegularFile(f) || n.startsWith(".") || (!Main.VIDEO_EXT.contains(Main.ext(f)) && !pic)) continue;
                     long mtime = Files.getLastModifiedTime(f).toMillis(), size = Files.size(f);
                     if (mtime / 1000.0 < oldest - 1 || skipped.contains(f + "@" + mtime)) continue;
                     if (sizes.containsKey(f) && sizes.get(f) == size && size > 0) {   // size stopped changing = download finished
@@ -136,6 +145,23 @@ final class Watcher {
         ready.sort(Comparator.comparingLong(mtimes::get));
         for (Path f : ready) {
             List<String> urls = whereFrom(f);
+            if (Images.EXT.contains(Main.ext(f))) {   // a picture: for the oldest picture wait whose site it came from
+                PicWait pw = matchPicture(urls, picWait);
+                sizes.remove(f);
+                if (pw == null) { skipped.add(f + "@" + mtimes.get(f)); continue; }
+                picWait.remove(pw);
+                try {
+                    String site = U.str(U.map((pw.item() != null ? pw.item() : pw.mark()).get("waiting")), "site");
+                    if (pw.item() != null) Story.setPicture(pw.reel(), pw.item(), f, f.getFileName().toString());
+                    else Brand.attachPicture(pw.mark(), f);
+                    Sites.record(site, 1);
+                    Files.deleteIfExists(f);   // kept as a copy in the studio
+                } catch (IOException | IllegalArgumentException e) {
+                    skipped.add(f + "@" + mtimes.get(f));
+                    System.err.println("watcher: picture " + f.getFileName() + ": " + e.getMessage());
+                }
+                continue;
+            }
             Map<String, Object> capReel = null;   // from the caption site a video is waiting on?
             Set<String> fromDomains = urlDomains(urls);
             for (Map<String, Object> r : capWait) {
@@ -148,6 +174,7 @@ final class Watcher {
             if (capReel != null) {
                 capWait.remove(capReel);
                 sizes.remove(f);
+                Sites.record(U.str(U.map(capReel.get("captioned")), "site"), 1);
                 Library.attachCaptioned(capReel, f, U.str(U.map(capReel.get("captioned")), "site"), Main.ext(f));
                 continue;
             }
@@ -165,7 +192,31 @@ final class Watcher {
             clip.put("source_manual", false);
             clip.put("source_url", urls.isEmpty() ? "" : urls.get(0));
             clip.put("source_page", urls.size() > 1 ? urls.get(1) : "");
+            Sites.record(hit.siteId(), 1);   // counts towards the site's limit
             Media.attachFile(hit.reel(), clip, f, true);
         }
+    }
+
+    /** Something waiting for a picture: a story item (reel + item) or a watermark (mark). */
+    record PicWait(Map<String, Object> reel, Map<String, Object> item, Map<String, Object> mark) {
+        double since() { return U.num(U.map((item != null ? item : mark).get("waiting")), "since"); }
+        String site() { return U.str(U.map((item != null ? item : mark).get("waiting")), "site"); }
+    }
+
+    /** The oldest wait whose site the picture came from; with no source recorded, the oldest wait (if allowed). */
+    static PicWait matchPicture(List<String> urls, List<PicWait> waits) {
+        Set<String> domains = urlDomains(urls);
+        if (!domains.isEmpty()) {
+            for (PicWait w : waits) {
+                Map<String, Object> site = Config.allSites().get(w.site());
+                if (site == null) continue;
+                Set<String> both = new HashSet<>(Config.siteDomains(site));
+                both.retainAll(domains);
+                if (!both.isEmpty()) return w;
+            }
+            return null;
+        }
+        Object accept = Store.loadSettings().getOrDefault("accept_unknown_source", true);
+        return U.truthy(accept) && !waits.isEmpty() ? waits.get(0) : null;
     }
 }

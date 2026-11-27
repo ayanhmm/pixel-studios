@@ -190,7 +190,11 @@ final class Clips {
                         if (nm.length() > 60) return Api.Resp.err(400, "Clip names are at most 60 characters.");
                         body.put("name", nm);
                     }
-                    for (String k : List.of("prompt", "crop", "description", "brand", "edit", "name")) if (body.containsKey(k)) clip.put(k, body.get(k));
+                    if (body.containsKey("story_refs")) {   // the story's characters and places in this clip
+                        if (!(body.get("story_refs") instanceof List)) return Api.Resp.err(400, "story_refs must be a list of ids.");
+                        for (Object o : U.list(body.get("story_refs"))) if (Story.item(reel, String.valueOf(o)) == null) return Api.Resp.err(400, "No character or place '" + o + "' in this video.");
+                    }
+                    for (String k : List.of("prompt", "crop", "description", "brand", "edit", "name", "story_refs")) if (body.containsKey(k)) clip.put(k, body.get(k));
                     if (body.containsKey("edit") && U.num(clip, "duration") > 0) {   // the end is never past the clip's length; no edit = the whole clip
                         double d = U.num(clip, "duration");
                         Map<String, Object> e = body.get("edit") == null ? U.obj("start", 0.0, "end", U.round3(d)) : U.map(clip.get("edit"));

@@ -78,7 +78,9 @@ public final class Model {
     public static Map<String, Object> clipOut(Map<String, Object> reel, Map<String, Object> clip) {
         Map<String, Object> out = new LinkedHashMap<>(clip);
         Map<String, Object> project = project(reel);
-        out.put("full_prompt", isClipping(project) ? clippingPrompt(reel, project, U.str(clip, "prompt")) : fullPrompt(project, U.str(clip, "prompt")));
+        String story = Story.promptAddition(reel, clip);   // a story's characters and places in this clip, kept consistent
+        out.put("full_prompt", isClipping(project) ? clippingPrompt(reel, project, U.str(clip, "prompt"))
+                : fullPrompt(project, U.str(clip, "prompt")) + (story.isEmpty() ? "" : ". " + story));
         out.put("file", U.truthy(clip, "original") ? "user-data/" + U.str(clip, "original") : "");   // the clip as downloaded; it's cropped at Build
         out.put("original_file", U.truthy(clip, "original") ? "user-data/" + U.str(clip, "original") : "");
         return out;

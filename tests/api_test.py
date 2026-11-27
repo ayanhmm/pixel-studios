@@ -1534,6 +1534,99 @@ def t_cuts(ctx):
     ok(f"/api/projects/{p['id']}", method="DELETE")
 
 
+def t_limits(ctx):
+    """Site limits (defaults, the owner's own), usage counted from what arrives, and site icons (logos kept with the app)."""
+    k = next(x for x in state()["sites"] if x["id"] == "kling")
+    assert k["limit"]["count"] == 6 and k["limit"]["per"] == "day" and not k["limit_own"] and k["icon"] == "/site-logos/kling.png", k
+    assert call("GET", "/site-logos/kling.png")[0] == 200
+    for bad in ({"count": -1, "per": "day"}, {"count": 2, "per": "year"}, {"count": 1.5, "per": "day"}):
+        assert call("POST", "/api/sites/kling/limit", bad)[0] == 400, bad
+    d = ok("/api/sites/kling/limit", {"count": 2, "per": "hour"})
+    assert d["limit"] == {"count": 2, "per": "hour"}
+    u0 = d["used"]   # earlier tests may have downloaded from Kling this hour
+    assert ok("/api/sites/kling/usage", {"add": 1})["used"] == u0 + 1
+    assert call("POST", "/api/sites/kling/usage", {"add": 5})[0] == 400
+    k = next(x for x in state()["sites"] if x["id"] == "kling")
+    assert k["used"] == u0 + 1 and k["limit_own"]
+    # a clip arriving from the site counts too
+    p = ok("/api/projects", {"name": "Lim", "topic": "t", "site": "kling", "format": "vertical"})
+    r = new_reel(p["id"], "Lim", ("a",))
+    ok(f"/api/reels/{r['id']}/clips/{r['clips'][0]['id']}/await")
+    time.sleep(1.1)
+    f = ctx["data"] / "downloads" / "lim_kling.mp4"
+    shutil.copy(make_video(ctx["data"].parent / "lim.mp4", 540, 960, secs=1), f)
+    tag(f, "blob:https://app.klingai.com/x")
+    wait(lambda: reel(r["id"])["clips"][0]["status"] == "ready", "kling pick-up")
+    assert next(x for x in state()["sites"] if x["id"] == "kling")["used"] == u0 + 2
+    ok("/api/sites/kling/usage", {"add": -1})
+    ok("/api/sites/kling/limit", {"reset": True})
+    assert next(x for x in state()["sites"] if x["id"] == "kling")["limit"]["count"] == 6
+    # the owner's own icon, then back to the logo
+    pic = ctx["data"].parent / "icon.png"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=blue:s=64x64", "-frames:v", "1", str(pic)], check=True)
+    st_, d = call("POST", "/api/sites/kling/icon", raw=pic.read_bytes(), headers={"X-Filename": "icon.png"})
+    assert st_ == 200 and d["icon"].startswith("/user-data/site-icons/"), d
+    assert call("GET", d["icon"])[0] == 200
+    ok("/api/sites/kling/icon", method="DELETE")
+    assert next(x for x in state()["sites"] if x["id"] == "kling")["icon"] == "/site-logos/kling.png"
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    ok(f"/api/projects/{p['id']}", method="DELETE")
+
+
+def t_story(ctx):
+    """A story video's characters and places: pictures uploaded or picked up from an image site, and added to prompts;
+    a watermark made on an image site (white made see-through)."""
+    p = ok("/api/projects", {"name": "Story", "topic": "t", "site": "kling", "format": "vertical", "prompt_suffix": "anime style"})
+    r = new_reel(p["id"], "Tale", ("she walks in", "she sits"))
+    assert call("POST", f"/api/reels/{r['id']}", {"story": "yes"})[0] == 400
+    ok(f"/api/reels/{r['id']}", {"story": True})
+    assert call("POST", f"/api/reels/{r['id']}/story", {"kind": "hero", "name": "Mira"})[0] == 400
+    assert call("POST", f"/api/reels/{r['id']}/story", {"kind": "character", "name": ""})[0] == 400
+    mira = ok(f"/api/reels/{r['id']}/story", {"kind": "character", "name": "Mira", "notes": "red scarf, short black hair"})
+    harbour = ok(f"/api/reels/{r['id']}/story", {"kind": "place", "name": "The harbour"})
+    cid = r["clips"][0]["id"]
+    assert call("POST", f"/api/reels/{r['id']}/clips/{cid}", {"story_refs": ["nope"]})[0] == 400
+    c = ok(f"/api/reels/{r['id']}/clips/{cid}", {"story_refs": [mira["id"], harbour["id"]]})
+    assert "Keep these consistent: Mira (character): red scarf, short black hair; The harbour (place)" in c["full_prompt"], c["full_prompt"]
+    # an uploaded picture
+    pic = ctx["data"].parent / "mira.png"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=red:s=120x160", "-frames:v", "1", str(pic)], check=True)
+    st_, d = call("POST", f"/api/reels/{r['id']}/story/{mira['id']}/image", raw=pic.read_bytes(), headers={"X-Filename": "mira.png"})
+    assert st_ == 200 and d["file"].startswith("user-data/reels/") and "/story/" in d["file"], d
+    assert call("GET", "/" + d["file"])[0] == 200
+    # a picture made on an image site: the next picture downloaded from it
+    assert call("POST", f"/api/reels/{r['id']}/story/{harbour['id']}/await", {"site": "kling"})[0] == 400   # not an image site
+    w = ok(f"/api/reels/{r['id']}/story/{harbour['id']}/await", {"site": "ideogram"})
+    assert "Establishing shot" in w["prompt"] and "anime style" in w["prompt"], w
+    time.sleep(1.1)
+    f = ctx["data"] / "downloads" / "harbour.png"
+    shutil.copy(pic, f)
+    tag(f, "https://ideogram.ai/api/images/x.png", "https://ideogram.ai/g/abc")
+    wait(lambda: next(x for x in reel(r["id"])["story_items"] if x["id"] == harbour["id"]).get("image"), "story picture pick-up")
+    h = next(x for x in reel(r["id"])["story_items"] if x["id"] == harbour["id"])
+    assert "waiting" not in h and not f.exists(), h
+    assert next(x for x in state()["sites"] if x["id"] == "ideogram")["used"] >= 1
+    # a watermark made on an image site, white made see-through
+    wm = ok("/api/watermarks", {"name": "Made", "kind": "picture"})
+    ok(f"/api/watermarks/{wm['id']}/await", {"site": "ideogram", "see_through": True})
+    time.sleep(1.1)
+    logo = ctx["data"].parent / "wlogo.png"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=white:s=100x100", "-vf", "drawbox=x=30:y=30:w=40:h=40:color=red:t=fill", "-frames:v", "1", str(logo)], check=True)
+    f2 = ctx["data"] / "downloads" / "logo.png"
+    shutil.copy(logo, f2)
+    tag(f2, "https://ideogram.ai/api/images/y.png")
+    wait(lambda: next(x for x in state()["watermarks"] if x["id"] == wm["id"]).get("image"), "watermark picture pick-up")
+    m = next(x for x in state()["watermarks"] if x["id"] == wm["id"])
+    corner = subprocess.run(["ffmpeg", "-v", "error", "-i", str(ctx["data"] / m["image"]), "-vf", "crop=4:4:0:0,format=rgba", "-f", "rawvideo", "-"], capture_output=True).stdout
+    assert corner[3] < 40, "white should be see-through"
+    # removing an item takes it off the clips
+    ok(f"/api/reels/{r['id']}/story/{harbour['id']}", method="DELETE")
+    assert reel(r["id"])["clips"][0]["story_refs"] == [mira["id"]]
+    ok(f"/api/watermarks/{wm['id']}", method="DELETE")
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    ok(f"/api/projects/{p['id']}", method="DELETE")
+
+
 def t_inbox(ctx):
     """Script inbox: agents hand in scripts (file or API); the owner edits, makes a video or sets it aside."""
     inbox = ctx["data"] / "agent-scripts"
@@ -1588,7 +1681,7 @@ GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, 
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story}
 
 
 # ================================================================ runner
