@@ -2361,6 +2361,47 @@ def t_commons(ctx):
     assert sv["id"] not in {x["id"] for x in idx["images"]}
 
 
+def t_instructions(ctx):
+    """Concepts → User's instructions: cards the owner turns on and off; the ones that are on are in one Markdown file."""
+    for bad in ({"title": "", "text": "x"}, {"title": "x", "text": ""}, {"title": "x", "text": "y", "group": "x" * 41}, {"title": "x" * 101, "text": "y"}):
+        assert call("POST", "/api/instructions", bad)[0] == 400, bad
+    a = ok("/api/instructions", {"title": "Hinglish narration", "text": "Write narration in Hinglish.", "group": "Language & voice"})
+    b = ok("/api/instructions", {"title": "No paid APIs", "text": "Use free tools only.", "group": "Tools & models", "enabled": False, "by": "Claude"})
+    assert a["enabled"] is True and a["id"].startswith("ui-") and b["enabled"] is False and b["by"] == "Claude"
+    md = (ctx["data"] / "work" / "user-instructions.md").read_text()
+    assert "Hinglish narration" in md and "No paid APIs" not in md and "## Language & voice" in md, md
+    ok(f"/api/instructions/{b['id']}", {"enabled": True})
+    g = ok("/api/instructions", method="GET")
+    assert "No paid APIs" in g["enabled_text"] and g["file"] == "work/user-instructions.md" and len(g["instructions"]) == 2
+    assert [x["group"] for x in state()["instructions"]] == ["Language & voice", "Tools & models"]   # by topic
+    ok(f"/api/instructions/{a['id']}", {"enabled": False})
+    assert "Hinglish narration" not in (ctx["data"] / "work" / "user-instructions.md").read_text()
+    assert call("POST", "/api/instructions/ui-nope", {"enabled": True})[0] == 404
+    # topics of your own (folders for cards): added, used, renamed (cards follow), removed (cards move to Other)
+    assert call("POST", "/api/instructions/topics", {"name": ""})[0] == 400 and call("POST", "/api/instructions/topics", {"name": "Other"})[0] == 400
+    ok("/api/instructions/topics", {"name": "Mythology"})
+    assert state()["instruction_topics"][-1] == "Mythology"
+    ok(f"/api/instructions/{a['id']}", {"group": "Mythology", "enabled": True})
+    ok("/api/instructions/topics/rename", {"from": "Mythology", "to": "Myths"})
+    assert next(x for x in state()["instructions"] if x["id"] == a["id"])["group"] == "Myths" and "## Myths" in (ctx["data"] / "work" / "user-instructions.md").read_text()
+    assert call("POST", "/api/instructions/topics/rename", {"from": "Other", "to": "X"})[0] == 400   # built-in topics stay
+    ok("/api/instructions/topics/remove", {"name": "Myths"})
+    assert next(x for x in state()["instructions"] if x["id"] == a["id"])["group"] == "Other" and "Myths" not in state()["instruction_topics"]
+    ok(f"/api/instructions/{a['id']}", {"enabled": False})
+    for x in (a, b):
+        ok(f"/api/instructions/{x['id']}", method="DELETE")
+    assert "(None are on right now.)" in (ctx["data"] / "work" / "user-instructions.md").read_text() and not state()["instructions"]
+    # project folders inside folders: a folder is written Parent/Child; its parents are kept too
+    p = ok("/api/projects", {"name": "Nested", "topic": "t", "site": "kling"})
+    lay = {"folders": ["Space/Rockets"], "items": [{"id": p["id"], "folder": "Space/Rockets"}]}
+    d = ok("/api/projects/layout", lay)
+    assert "Space" in d["folders"] and "Space/Rockets" in d["folders"] and next(x for x in state()["projects"] if x["id"] == p["id"])["folder"] == "Space/Rockets", d
+    for bad in (["Space//Rockets"], ["x" * 61 + "/a"], ["/Space"]):
+        assert call("POST", "/api/projects/layout", {"folders": bad, "items": []})[0] == 400, bad
+    ok("/api/projects/layout", {"folders": [], "items": [{"id": p["id"], "folder": ""}]})
+    ok(f"/api/projects/{p['id']}", method="DELETE")
+
+
 def t_template_spec(ctx):
     """A scene's full instructions for its template (blocks, values, filled instructions), and its own tweaks."""
     T = state()["templates"]
@@ -2392,7 +2433,7 @@ GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, 
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "commons": t_commons}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "commons": t_commons, "instructions": t_instructions}
 
 
 # ================================================================ runner

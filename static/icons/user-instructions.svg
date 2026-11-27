@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- "User's instructions": a card of rules with switches. Built into the website, not user data. -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3fb68b"/><stop offset="1" stop-color="#2a7fa8"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="32" fill="url(#g)"/>
+  <rect x="16" y="14" width="32" height="38" rx="5" fill="#fff"/>
+  <rect x="21" y="21" width="12" height="6" rx="3" fill="#3fb68b"/><circle cx="30" cy="24" r="2.2" fill="#fff"/>
+  <rect x="36" y="22.5" width="8" height="3" rx="1.5" fill="#2a7fa8" opacity=".55"/>
+  <rect x="21" y="31" width="12" height="6" rx="3" fill="#c8d3da"/><circle cx="24" cy="34" r="2.2" fill="#fff"/>
+  <rect x="36" y="32.5" width="8" height="3" rx="1.5" fill="#2a7fa8" opacity=".55"/>
+  <rect x="21" y="41" width="12" height="6" rx="3" fill="#3fb68b"/><circle cx="30" cy="44" r="2.2" fill="#fff"/>
+  <rect x="36" y="42.5" width="8" height="3" rx="1.5" fill="#2a7fa8" opacity=".55"/>
+</svg>

@@ -274,7 +274,7 @@ function platformIcon(pl, size = 18) {
 }
 
 // ------------------------------------------------------------ rendering
-const PAGES = ["home", "all", "ideas", "library", "hashtags", "captions", "inbox", "watermarks", "templates", "template", "cap-sites", "audio", "images", "clip-sites", "help-clipping", "help-instagram", "help-ideas", "help-inbox", "help-templates", "help-catalog", "help-local", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
+const PAGES = ["home", "all", "ideas", "instructions", "library", "hashtags", "captions", "inbox", "watermarks", "templates", "template", "cap-sites", "audio", "images", "clip-sites", "help-clipping", "help-instagram", "help-ideas", "help-inbox", "help-templates", "help-catalog", "help-local", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
 // The guides (⚙ ▾ → How to use) are a page of their own, without the left menu. The ← in the top bar goes to the
 // intro page everywhere else; on the guides it goes back to the page you were on before opening them.
 const isGuide = (pg) => pg === "help" || pg.startsWith("help-");
@@ -345,6 +345,7 @@ function renderPage() {
   if (view.page === "home") return renderHome();
   if (view.page === "all") return renderAll();
   if (view.page === "ideas") return renderIdeas();
+  if (view.page === "instructions") return renderInstructions();
   if (view.page === "library" || view.page === "hashtags") return renderLibrary("hashtags");
   if (view.page === "captions") return renderLibrary("caption");
   if (view.page === "inbox") return renderInbox();
@@ -523,7 +524,7 @@ function handoffText() {
   const pid = prefs.inboxProject || S.projects[0]?.id || "";
   const n = prefs.inboxCount || 5;
   const p = projectOf(pid);
-  return `Read AGENTS.md in "${S.config?.app_dir || "the Pixel Studios folder"}", the part "Writing scripts for the owner to review". `
+  return `Read AGENTS.md in "${S.config?.app_dir || "the Pixel Studios folder"}", the part "Writing scripts for the owner to review", and my instructions in user-data/work/user-instructions.md (follow every one there). `
     + `Then write ${n} video script${n === 1 ? "" : "s"} for my "${p ? p.name : "…"}" project${p ? ` (id ${p.id}: ${p.topic || ""})` : ""} into the script inbox. `
     + `Give each a title, a short voiceover script, 3 to 6 clip ideas, an Instagram caption and YouTube text. `
     + `Only write to the inbox: don't create videos, change anything else or upload.`
@@ -777,10 +778,16 @@ const folderOf = (p) => (p.folder || "").trim();
 const projectItem = (p, pg) => navItem(p.id, p.name, `${siteName(p)} · ${reelsOf(p.id).length} videos`, p.id === pg, avatar(p))
   .replace('<div class="style-item', `<div draggable="true" data-pid="${esc(p.id)}" ${p.name.length > 22 ? `data-tip="${esc(p.name)}"` : ""} class="style-item`);
 const projectFolders = () => {
-  const out = (S.folders || []).filter(Boolean);
-  for (const p of S.projects) if (folderOf(p) && !out.includes(folderOf(p))) out.push(folderOf(p));
+  const out = [];
+  const add = (f) => { const bits = f.split("/"); bits.forEach((_, i) => { const path = bits.slice(0, i + 1).join("/"); if (!out.includes(path)) out.push(path); }); };
+  (S.folders || []).filter(Boolean).forEach(add);
+  for (const p of S.projects) if (folderOf(p)) add(folderOf(p));
   return out;
 };
+const folderName = (f) => f.split("/").at(-1);
+const folderParent = (f) => f.includes("/") ? f.slice(0, f.lastIndexOf("/")) : "";
+const folderLabel = (f) => f.split("/").join(" / ");
+const inFolderTree = (p, f) => folderOf(p) === f || folderOf(p).startsWith(f + "/");   // in it or in one of its sub-folders
 const ICON = {
   plus: `<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>`,
   folderPlus: `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l2 2h8.8A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M12 11v5M9.5 13.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
@@ -788,18 +795,18 @@ const ICON = {
   cross: `<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`,
 };
 function projectTree(pg) {
-  const top = S.projects.filter((p) => !folderOf(p)).map((p) => projectItem(p, pg)).join("");
-  const folders = projectFolders().map((f) => {
-    const inside = S.projects.filter((p) => folderOf(p) === f);
-    const here = inside.some((p) => p.id === pg);
+  const all = projectFolders(), top = S.projects.filter((p) => !folderOf(p)).map((p) => projectItem(p, pg)).join("");
+  const folder = (f, depth) => {   // a folder: its sub-folders first, then its projects
+    const subs = all.filter((x) => folderParent(x) === f), inside = S.projects.filter((p) => folderOf(p) === f);
+    const count = S.projects.filter((p) => inFolderTree(p, f)).length, here = S.projects.some((p) => p.id === pg && inFolderTree(p, f));
     const open = !!SIDE_OPEN["folder:" + f];
-    return `<details class="side-folder" data-folder="${esc(f)}" ${open ? "open" : ""}>
-      <summary draggable="true"><span class="chev" aria-hidden="true">▸</span><span class="folder-icon">📁</span><span class="folder-name">${esc(f)}</span>
-        <span class="side-count">${inside.length}</span>${!open && here ? `<span class="side-here" title="The page you're on is in here"></span>` : ""}
-        <span class="folder-acts"><button type="button" class="mini-btn" data-folder-rename data-tip="Rename folder" aria-label="Rename folder">${ICON.pen}</button><button type="button" class="mini-btn" data-folder-remove data-tip="Remove folder (its projects move to the top)" aria-label="Remove folder">${ICON.cross}</button></span></summary>
-      <div class="side-folder-body">${inside.map((p) => projectItem(p, pg)).join("") || `<div class="folder-empty">Empty: drag projects here</div>`}</div></details>`;
-  }).join("");
-  return top + folders + `<div class="drop-top">Drop here to take it out of its folder</div>`;   // at the bottom, so showing it moves nothing
+    return `<details class="side-folder ${depth ? "sub" : ""}" data-folder="${esc(f)}" ${open ? "open" : ""}>
+      <summary draggable="true"><span class="chev" aria-hidden="true">▸</span><span class="folder-icon">📁</span><span class="folder-name">${esc(folderName(f))}</span>
+        <span class="side-count">${count}</span>${!open && here ? `<span class="side-here" title="The page you're on is in here"></span>` : ""}
+        <span class="folder-acts"><button type="button" class="mini-btn" data-folder-sub data-tip="New folder inside this one" aria-label="New sub-folder">${ICON.folderPlus.replace('width="18" height="18"', 'width="13" height="13"')}</button><button type="button" class="mini-btn" data-folder-rename data-tip="Rename folder" aria-label="Rename folder">${ICON.pen}</button><button type="button" class="mini-btn" data-folder-remove data-tip="Remove folder (what's in it moves up a level)" aria-label="Remove folder">${ICON.cross}</button></span></summary>
+      <div class="side-folder-body">${subs.map((x) => folder(x, depth + 1)).join("")}${inside.map((p) => projectItem(p, pg)).join("") || (subs.length ? "" : `<div class="folder-empty">Empty: drag projects here</div>`)}</div></details>`;
+  };
+  return top + all.filter((f) => !folderParent(f)).map((f) => folder(f, 0)).join("") + `<div class="drop-top">Drop here to take it out of its folder</div>`;   // at the bottom, so showing it moves nothing
 }
 
 // ---- the left menu's layout: what's where, in order, as the server keeps it
@@ -830,38 +837,53 @@ function moveProject(pid, folder, beforeId) {   // beforeId: put it before that 
   const name = projectOf(pid)?.name, was = folderOf(projectOf(pid) || {});
   saveLayout(lay, was === folder ? `Moved “${name}” in the left menu` : folder ? `Moved “${name}” into the folder “${folder}”` : `Took “${name}” out of the folder “${was}”`);
 }
-function moveFolder(name, target, after) {
-  const lay = layoutNow();
-  lay.folders = lay.folders.filter((f) => f !== name);
-  const idx = lay.folders.indexOf(target);
-  lay.folders.splice(idx < 0 ? lay.folders.length : idx + (after ? 1 : 0), 0, name);
-  saveLayout(lay, `Moved the folder “${name}”`);
+function renamePath(lay, from, to) {   // a folder and everything inside it get the new path
+  const swap = (f) => f === from ? to : f.startsWith(from + "/") ? to + f.slice(from.length) : f;
+  lay.folders = lay.folders.map(swap).filter((f, n, a) => a.indexOf(f) === n);
+  lay.items.forEach((i) => { i.folder = swap(i.folder || ""); });
 }
-function folderDialog(old = "") {
-  modal(`<h2>${old ? "Rename folder" : "New folder"}</h2>
-    <div class="muted">Folders group projects in the left menu. Drag projects into it, or pick it in <b>Edit project → Folder</b>.</div>
-    <label>Name</label><input name="name" required maxlength="60" value="${esc(old)}" autofocus>
+function moveFolder(name, target, where) {   // where: "before" | "after" | "into"
+  if (target === name || target.startsWith(name + "/")) return;   // never into itself
+  const lay = layoutNow();
+  const to = (where === "into" ? target : folderParent(target)) ? `${where === "into" ? target : folderParent(target)}/${folderName(name)}` : folderName(name);
+  if (to !== name && lay.folders.includes(to)) return toast(`There's already a folder “${folderLabel(to)}”.`);
+  renamePath(lay, name, to);
+  if (where !== "into") {   // its place among the folders
+    lay.folders = lay.folders.filter((f) => f !== to);
+    const idx = lay.folders.indexOf(target);
+    lay.folders.splice(idx < 0 ? lay.folders.length : idx + (where === "after" ? 1 : 0), 0, to);
+  } else SIDE_OPEN["folder:" + target] = true;
+  savePrefs();
+  saveLayout(lay, where === "into" ? `Moved the folder “${folderName(name)}” into “${folderLabel(target)}”` : `Moved the folder “${folderLabel(name)}”`);
+}
+function folderDialog(old = "", parent = "") {   // old: rename that folder; parent: a new folder inside that one
+  const inside = old ? folderParent(old) : parent;
+  modal(`<h2>${old ? "Rename folder" : inside ? `New folder in “${esc(folderLabel(inside))}”` : "New folder"}</h2>
+    <div class="muted">Folders group projects in the left menu, and can hold folders of their own. Drag projects into it, or pick it in <b>Edit project → Folder</b>.</div>
+    <label>Name</label><input name="name" required maxlength="60" value="${esc(old ? folderName(old) : "")}" autofocus>
     <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${old ? "Rename" : "Create folder"}</button></div>`,
   async (fd) => {
-    const name = String(fd.get("name") || "").trim();
-    if (!name || name === old) return;
+    const nm = String(fd.get("name") || "").trim();
+    if (nm.includes("/")) { toast("A folder's name can't have a / in it."); return false; }
+    const name = inside ? `${inside}/${nm}` : nm;
+    if (!nm || name === old) return;
     const lay = layoutNow();
-    if (old) {
-      lay.items.forEach((i) => { if (i.folder === old) i.folder = name; });
-      lay.folders = lay.folders.map((f) => f === old ? name : f).filter((f, n, a) => a.indexOf(f) === n);
-    } else if (!lay.folders.includes(name)) lay.folders.push(name);
-    Object.assign(SIDE_OPEN, { projects: true, ["folder:" + name]: true });
+    if (lay.folders.includes(name)) { toast(`There's already a folder “${folderLabel(name)}”.`); return false; }
+    if (old) renamePath(lay, old, name);
+    else lay.folders.push(name);
+    Object.assign(SIDE_OPEN, { projects: true, ["folder:" + name]: true, ...(inside ? { ["folder:" + inside]: true } : {}) });
     savePrefs();
-    await saveLayout(lay, old ? `Renamed the folder “${old}” to “${name}”` : `Made the folder “${name}”`);
+    await saveLayout(lay, old ? `Renamed the folder “${folderLabel(old)}” to “${nm}”` : `Made the folder “${folderLabel(name)}”`);
   });
 }
-async function removeFolder(name) {
-  const n = S.projects.filter((p) => folderOf(p) === name).length;
-  if (n && !confirm(`Remove the folder "${name}"? Its ${n} project${n === 1 ? "" : "s"} move to the top of the menu; nothing is deleted.`)) return;
+async function removeFolder(name) {   // what's in it (projects and folders) moves up one level; nothing is deleted
+  const n = S.projects.filter((p) => inFolderTree(p, name)).length, up = folderParent(name);
+  if (n && !confirm(`Remove the folder "${folderLabel(name)}"? What's in it (${n} project${n === 1 ? "" : "s"}) moves ${up ? `into “${folderLabel(up)}”` : "to the top of the menu"}; nothing is deleted.`)) return;
   const lay = layoutNow();
-  lay.items.forEach((i) => { if (i.folder === name) i.folder = ""; });
-  lay.folders = lay.folders.filter((f) => f !== name);
-  await saveLayout(lay, `Removed the folder “${name}”`);
+  const lift = (f) => f === name ? up : f.startsWith(name + "/") ? (up ? up + "/" : "") + f.slice(name.length + 1) : f;
+  lay.items.forEach((i) => { i.folder = lift(i.folder || ""); });
+  lay.folders = lay.folders.filter((f) => f !== name).map(lift).filter((f, k, a) => f && a.indexOf(f) === k);
+  await saveLayout(lay, `Removed the folder “${folderLabel(name)}”`);
 }
 
 // ---- drag and drop in the left menu
@@ -873,8 +895,9 @@ function dropTarget(e) {
     const sum = e.target.closest(".side-folder > summary");
     const name = sum?.parentElement.dataset.folder;
     if (!sum || name === DRAG.id) return null;
-    const after = half(sum);
-    return { el: sum, cls: after ? "drop-after" : "drop-before", apply: () => moveFolder(DRAG.id, name, after) };
+    if (name.startsWith(DRAG.id + "/")) return null;   // never into its own sub-folder
+    const r = sum.getBoundingClientRect(), y = (e.clientY - r.top) / r.height, where = y < 0.3 ? "before" : y > 0.7 ? "after" : "into";
+    return { el: sum, cls: where === "into" ? "drop-into" : where === "after" ? "drop-after" : "drop-before", apply: () => moveFolder(DRAG.id, name, where) };
   }
   const item = e.target.closest("[data-pid]");
   if (item) {
@@ -962,7 +985,8 @@ const CATALOG_TABS = [["sites", "Video Generation", "video-sites", () => sitesOf
   ["images", "Images", "images", () => (S.images || []).length + sitesOfKind("image").length]];
 const BRANDING_TABS = [["hashtags", "Hashtags", "hashtags", () => (S.library || []).filter((x) => x.kind === "hashtags").length], ["captions", "Captions", "caption-library", () => (S.library || []).filter((x) => x.kind === "caption").length],
   ["watermarks", "Watermarks", "watermarks", () => marksList().length]];
-const CONCEPT_TABS = [["inbox", "AI Scripts", "script-inbox", () => (inbox.list || []).length || S.config?.agent_scripts || 0], ["ideas", "Idea Board", "idea-board", () => (S.ideas || []).length]];
+const CONCEPT_TABS = [["inbox", "AI Scripts", "script-inbox", () => (inbox.list || []).length || S.config?.agent_scripts || 0], ["ideas", "Idea Board", "idea-board", () => (S.ideas || []).length],
+  ["instructions", "User's instructions", "user-instructions", () => (S.instructions || []).filter((x) => x.enabled).length]];
 // The menu at the top of a Catalog or Concepts page (put first in #main; the page remembers which one you were on).
 function pageTabs() {
   const pg = view.page === "library" ? "hashtags" : view.page;
@@ -999,10 +1023,10 @@ function renderSidebar() {
   $$("[data-nav]").forEach((el) => el.onclick = () => go(el.dataset.nav));
   $("#new-project").onclick = () => editProject(null);
   $("#new-folder").onclick = () => folderDialog();
-  $$("[data-folder-rename], [data-folder-remove]").forEach((b) => b.onclick = (e) => {
+  $$("[data-folder-rename], [data-folder-remove], [data-folder-sub]").forEach((b) => b.onclick = (e) => {
     e.preventDefault(); e.stopPropagation();   // don't open or close the folder
     const name = b.closest(".side-folder").dataset.folder;
-    if (b.hasAttribute("data-folder-rename")) folderDialog(name); else removeFolder(name);
+    if (b.hasAttribute("data-folder-rename")) folderDialog(name); else if (b.hasAttribute("data-folder-sub")) folderDialog("", name); else removeFolder(name);
   });
   $$(".side-folder").forEach((d) => d.addEventListener("toggle", () => {
     const key = "folder:" + d.dataset.folder;
@@ -1770,6 +1794,114 @@ function ideaNote(i) {
 }
 const plainToHtml = (t) => linkify(t || "").replace(/\n/g, "<br>");
 
+// ------------------------------------------------------------ Concepts → User's instructions
+// The owner's own rules for AI agents (Claude or others) connected to the studio: how they should write scripts, set up
+// projects and make videos. Cards, grouped by topic, each turned on or off; agents read the ones that are on from
+// user-data/work/user-instructions.md (kept up to date by the studio).
+const UI_GROUPS = ["Language & voice", "Tools & models", "Pictures & media", "Scripts & style", "Projects & videos", "Posting & safety", "Other"];
+const UI_GROUP_ICON = { "Language & voice": "🗣", "Tools & models": "🧰", "Pictures & media": "🖼", "Scripts & style": "✍️", "Projects & videos": "🎬", "Posting & safety": "🛡", Other: "📌" };
+const UI_COLOR = { "Language & voice": "#6aa8ff", "Tools & models": "#4fbf7a", "Pictures & media": "#e0a33a", "Scripts & style": "#d6609a", "Projects & videos": "#9b7ae0", "Posting & safety": "#e5604f", Other: "#8a93a3" };
+const uiTopics = () => S.instruction_topics || UI_GROUPS;   // the built-in topics, then your own
+const UI_OPEN = new Set();   // topics opened this visit (each starts closed)
+const UI_FILTERS = { all: ["All", () => true], on: ["On", (x) => x.enabled], off: ["Off", (x) => !x.enabled] };
+const UI_SORTS = { group: ["By topic", () => 0], newest: ["Newest first", (a, b) => (b.created || "").localeCompare(a.created || "")], changed: ["Recently changed", (a, b) => (b.updated || "").localeCompare(a.updated || "")] };
+function renderInstructions() {
+  const all = S.instructions || [], on = all.filter((x) => x.enabled).length;
+  const ctl = cardControls("instructions", UI_SORTS, UI_FILTERS, all, (x) => `${x.title} ${x.text} ${x.group} ${x.by}`);
+  const card = (x) => `<div class="scard icard ui-card ${x.enabled ? "" : "off"}" data-ui="${esc(x.id)}" tabindex="0" role="button" style="border-top:4px solid ${UI_COLOR[x.group] || "var(--accent)"}">
+      <span class="icard-head"><span class="scard-title" style="padding:0">${esc(x.title)}</span>
+        <span class="row" style="gap:4px;flex:none"><button type="button" class="ui-switch" role="switch" aria-checked="${!!x.enabled}" data-tip="${x.enabled ? "On: agents follow it. Click to turn it off" : "Off: agents ignore it. Click to turn it on"}" aria-label="${x.enabled ? "Turn off" : "Turn on"}"><i></i></button>
+          ${kebab([["edit", "✎ Edit"], ["dup", "⧉ Duplicate"], ["del", "🗑 Delete", "danger"]])}</span></span>
+      <span class="scard-text">${esc(short(x.text, 260))}</span>
+      <span class="scard-sub">${x.enabled ? "✅ on" : "⏸ off"} · ${x.by && x.by !== "you" ? `suggested by ${esc(x.by)} · ` : ""}${esc(fmtDate(x.updated || x.created))}</span></div>`;
+  const searching = ctl.searching || (prefs.instructionsfilter && prefs.instructionsfilter !== "all");
+  const groups = uiTopics().map((g) => [g, ctl.list.filter((x) => (x.group || "Other") === g)]).filter(([g, xs]) => xs.length || (!searching && !UI_GROUPS.includes(g)));   // your own topics show even while empty
+  $("#main").innerHTML = `
+    <div class="card">
+      <div class="row between"><div class="row" style="gap:6px"><h2>🧭 User's instructions</h2>${help("Your own instructions for AI agents (Claude and others) connected to the studio: how you like scripts written, projects set up and videos made. Turn a card on to make agents follow it, off to set it aside. Agents read the ones that are on from user-data/work/user-instructions.md, before AGENTS.md's defaults (never above its safety rules).")}</div>
+        <span class="row" style="gap:8px"><span class="muted">${on} of ${all.length} on</span>${guideLink("help-agents", "How agents use them")}
+          <button type="button" class="ghost icon-btn" id="ui-topic" data-tip="New topic (a folder for instructions)" aria-label="New topic">${ICON.folderPlus}</button>
+          <button type="button" class="icon-only" id="ui-new" data-tip="New instruction" aria-label="New instruction">＋</button></span></div>
+      <div class="muted" style="font-size:13px;margin-top:4px">User's custom agent instructions: extra rules of your own, so an agent makes scripts and projects the way you like them. ${all.length ? "" : "Press ＋ to write the first one."}</div>
+    </div>
+    ${all.length ? ctl.html + (ctl.list.length ? (prefs.instructionssort === "group" || !prefs.instructionssort
+      ? groups.map(([g, xs]) => `<details class="ib-group ui-topic" data-topic="${esc(g)}" ${UI_OPEN.has(g) || (ctl.searching && xs.length) ? "open" : ""}><summary>${UI_GROUP_ICON[g] || "📁"} ${esc(g)}<span class="ep-hint">${xs.length ? `${xs.filter((x) => x.enabled).length} of ${xs.length} on` : "empty"}</span>
+          ${UI_GROUPS.includes(g) ? "" : `<span class="folder-acts ui-topic-acts"><button type="button" class="mini-btn" data-topic-add data-tip="New instruction in this topic" aria-label="New instruction here">＋</button><button type="button" class="mini-btn" data-topic-rename data-tip="Rename topic" aria-label="Rename topic">${ICON.pen}</button><button type="button" class="mini-btn" data-topic-remove data-tip="Remove topic (its instructions move to Other)" aria-label="Remove topic">${ICON.cross}</button></span>`}</summary>
+          <div class="card-grid script-grid">${xs.map(card).join("") || `<div class="empty" style="grid-column:1/-1">No instructions here yet: press ＋ on this topic, or pick it when you write one.</div>`}</div></details>`).join("")
+      : `<div class="card-grid script-grid">${ctl.list.map(card).join("")}</div>`) : `<div class="empty">Nothing matches.</div>`)
+      : `<div class="empty">No instructions yet. Press <b>＋</b> to write one, for example “Write narration in Hinglish”.</div>`}`;
+  ctl.wire(renderInstructions);
+  pageTabs();
+  $("#ui-new").onclick = () => instructionDialog(null);
+  $("#ui-topic").onclick = () => topicDialog();
+  $$(".ui-topic").forEach((d) => d.addEventListener("toggle", () => { if (d.open) UI_OPEN.add(d.dataset.topic); else UI_OPEN.delete(d.dataset.topic); }));
+  $$("[data-topic-add], [data-topic-rename], [data-topic-remove]").forEach((b) => b.onclick = (e) => {
+    e.preventDefault(); e.stopPropagation();   // don't open or close the topic
+    const t = b.closest(".ui-topic").dataset.topic;
+    if (b.hasAttribute("data-topic-add")) instructionDialog(null, t);
+    else if (b.hasAttribute("data-topic-rename")) topicDialog(t);
+    else {
+      const n = all.filter((x) => x.group === t).length;
+      if (n && !confirm(`Remove the topic “${t}”? Its ${n} instruction${n === 1 ? "" : "s"} move to Other; nothing is deleted.`)) return;
+      act(`Removed the topic “${t}”`, () => call("POST", "instructions/topics/remove", { name: t })).catch(() => {});
+    }
+  });
+  $$(".ui-card").forEach((el) => {
+    const x = all.find((y) => y.id === el.dataset.ui);
+    el.onclick = (e) => { if (!e.target.closest(".kebab, .ui-switch")) instructionDialog(x); };
+    el.onkeydown = (e) => { if (e.target === el && e.key === "Enter") instructionDialog(x); };
+    $(".ui-switch", el).onclick = (e) => { e.stopPropagation();
+      editStep(`Turned ${x.enabled ? "off" : "on"} “${short(x.title, 40)}”`, `instructions/${x.id}`, { enabled: !x.enabled }, { enabled: !!x.enabled }, "/instructions", false).catch(() => {}); };
+    el.addEventListener("kebab", (e) => {
+      if (e.detail === "edit") instructionDialog(x);
+      if (e.detail === "dup") act(`Copied “${short(x.title, 40)}”`, () => call("POST", "instructions", { title: x.title + " (copy)", text: x.text, group: x.group, enabled: false })).catch(() => {});
+      if (e.detail === "del" && confirm(`Delete “${x.title}”? This can't be undone.`)) call("DELETE", `instructions/${x.id}`).then(() => toast("Deleted")).catch(() => {});
+    });
+  });
+}
+// A topic of your own (a folder for instructions): new, or renamed (its instructions follow).
+function topicDialog(old = "") {
+  modal(`<h2>${old ? "Rename topic" : "New topic"}</h2>
+    <div class="muted">Topics group your instructions, like folders, for example “Mythology videos” or “Thumbnails”.</div>
+    <label>Name</label><input name="name" required maxlength="40" value="${esc(old)}" autofocus>
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${old ? "Rename" : "Make topic"}</button></div>`,
+  async (fd) => {
+    const name = String(fd.get("name") || "").trim();
+    if (!name || name === old) return;
+    const d = old ? await act(`Renamed the topic “${old}” to “${name}”`, () => call("POST", "instructions/topics/rename", { from: old, to: name })).catch(() => null)
+      : await act(`Made the topic “${name}”`, () => call("POST", "instructions/topics", { name })).catch(() => null);
+    if (!d) return false;
+    UI_OPEN.add(name);
+  });
+}
+function instructionDialog(x, topic = "") {
+  modal(`<h2>${x ? "Edit instruction" : "New instruction"}</h2>
+    <div class="muted" style="font-size:12px">Say it the way you'd tell a person: what to do, or what never to do. One rule per card is easiest to turn on and off.</div>
+    <label>Title</label><input name="title" required maxlength="100" value="${esc(x?.title || "")}" placeholder="e.g. Hinglish narration by default">
+    <label>Instruction</label><textarea name="text" rows="6" required maxlength="4000" placeholder="e.g. Write narration in Hinglish unless the project says otherwise: Hindi words in Devanagari, English words in English letters.">${esc(x?.text || "")}</textarea>
+    <div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">
+      <div><label>Topic</label><select name="group">${uiTopics().map((g) => `<option ${g === (x?.group || topic || "Other") ? "selected" : ""}>${esc(g)}</option>`).join("")}<option value="__new">＋ New topic…</option></select>
+        <input name="group_new" maxlength="40" placeholder="Name of the new topic" hidden style="margin-top:4px"></div>
+      <label class="check" style="margin:0 0 6px"><input type="checkbox" name="enabled" ${!x || x.enabled ? "checked" : ""}> On (agents follow it)</label></div>
+    <div class="row" style="margin-top:16px;justify-content:space-between"><span>${x ? `<button type="button" class="danger" id="ui-del">Delete</button>` : ""}</span>
+      <span class="row"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${x ? "Save" : "Add"}</button></span></div>`,
+  async (fd) => {
+    let group = String(fd.get("group"));
+    if (group === "__new") {   // a new topic, made first
+      group = String(fd.get("group_new") || "").trim();
+      if (!group) { toast("Name the new topic."); return false; }
+      if (!uiTopics().includes(group) && !(await call("POST", "instructions/topics", { name: group }).catch(() => null))) return false;
+    }
+    const body = { title: String(fd.get("title") || "").trim(), text: String(fd.get("text") || "").trim(), group, enabled: fd.get("enabled") === "on" };
+    const d = x ? await editStep(`Edited “${short(body.title, 40)}”`, `instructions/${x.id}`, body, { title: x.title, text: x.text, group: x.group, enabled: !!x.enabled }, "/instructions", false).catch(() => null)
+      : await act(`Added the instruction “${short(body.title, 40)}”`, () => call("POST", "instructions", body)).catch(() => null);
+    if (!d) return false;
+  });
+  const gsel = $("#modal-body [name=group]"), gnew = $("#modal-body [name=group_new]");
+  gsel.onchange = () => { gnew.hidden = gsel.value !== "__new"; gnew.required = !gnew.hidden; if (!gnew.hidden) gnew.focus(); };
+  $("#ui-del")?.addEventListener("click", () => { if (confirm(`Delete “${x.title}”? This can't be undone.`)) call("DELETE", `instructions/${x.id}`).then(() => { $("#modal").close(); toast("Deleted"); }).catch(() => {}); });
+}
+
 // ------------------------------------------------------------ Idea Board
 const IDEA_COLORS = ["", "#d6609a", "#e5604f", "#e0a33a", "#4fbf7a", "#6aa8ff", "#9b7ae0"];
 const ideaDraft = { title: "", text: "", html: "", color: "", project: "", files: [] };   // the "new idea" box survives re-renders
@@ -1798,7 +1930,7 @@ function projectSelect(id, current, blank = "No project", attrs = "") {
   const item = (p) => `<button type="button" class="pp-item ${p.id === current ? "on" : ""}" data-v="${esc(p.id)}">${avatar(p, 16)} ${esc(p.name)}</button>`;
   const folders = projectFolders().map((f) => {
     const inside = S.projects.filter((p) => folderOf(p) === f);
-    return inside.length ? `<details class="size-grp"><summary>📁 ${esc(f)}<span class="size-n">${inside.length}</span></summary>${inside.map(item).join("")}</details>` : "";
+    return inside.length ? `<details class="size-grp"><summary>📁 ${esc(folderLabel(f))}<span class="size-n">${inside.length}</span></summary>${inside.map(item).join("")}</details>` : "";
   }).join("");
   return `<span class="pp-wrap"><select ${id ? `id="${id}"` : ""} ${attrs} hidden><option value="">${esc(blank)}</option>${S.projects.map((p) => `<option value="${esc(p.id)}" ${p.id === current ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>
     <button type="button" class="ghost size-btn pp-btn" aria-haspopup="true" aria-expanded="false">${cur ? avatar(cur, 16) : ""}<span class="pp-cur">${esc(cur ? cur.name : blank)}</span><span class="size-caret">▾</span></button>
@@ -2972,7 +3104,7 @@ const DC_MIRROR = { "leg-l": "leg-r", "leg-r": "leg-l", "arm-l": "arm-r", "arm-r
 const DC_TOOLS = [["select", "↖", "Select and drag (Delete removes, arrows nudge)"], ["ellipse", "◯", "Ellipse"], ["rect", "▭", "Rectangle"], ["round", "▢", "Rounded box"], ["pen", "✎", "Draw freehand"], ["line", "╱", "Line"]];
 function drawBoard(mode = "character") {
   const M = DC_MODES[mode], W = M.w, H = M.h, LAYERS = M.layers, PRE = DC_PRESETS[mode];
-  const st = { tool: "select", layer: M.layer, fill: mode === "scene" ? "#5d8f3a" : "#e3ad78", stroke: "#2b1d14", sw: 0, sel: null, undo: [], cat: 0 };
+  const st = { tool: "select", layer: M.layer, fill: mode === "scene" ? "#5d8f3a" : "#e3ad78", stroke: "#2b1d14", sw: 0, sel: null, undo: [], redo: [], cat: 0 };
   const thumb = (parts, vb) => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${parts.map(([, svgs]) => svgs.replaceAll("{ID}", "t" + Math.random().toString(36).slice(2, 7))).join("")}</svg>`;
   modal(`<h2>${esc(M.title)}</h2>
     <div class="dc-wrap"><div class="dc-left">
@@ -2980,12 +3112,12 @@ function drawBoard(mode = "character") {
         <span class="dc-sep"></span><label class="dc-col" data-tip="Fill colour (of new shapes, and of the selected one)">Fill<input type="color" class="dc-fill" value="${st.fill}"></label>
         <label class="dc-col" data-tip="Line colour">Line<input type="color" class="dc-stroke" value="${st.stroke}"></label>
         <label class="dc-col" data-tip="Line width (0 = no line)">Width<input type="number" class="dc-sw" min="0" max="20" step="0.5" value="${st.sw}" style="width:52px"></label>
-        <span class="dc-sep"></span><button type="button" class="ghost small dc-undo" data-tip="Undo (⌘Z)">↶</button>
+        <span class="dc-sep"></span><button type="button" class="ghost small dc-undo" data-tip="Undo (⌘Z)" disabled>↶</button><button type="button" class="ghost small dc-redo" data-tip="Redo (⌘⇧Z)" disabled>↷</button>
         <span class="dc-selbtns"><button type="button" class="ghost small dc-smaller" data-tip="Smaller" disabled>−</button><button type="button" class="ghost small dc-bigger" data-tip="Bigger" disabled>＋</button>
           <button type="button" class="ghost small dc-flip" data-tip="Flip left ↔ right" disabled>⇆</button><button type="button" class="ghost small dc-dup" data-tip="Duplicate" disabled>⧉</button>
           ${mode === "character" ? `<button type="button" class="ghost small dc-mirror" data-tip="Copy to the other side (left ↔ right arm or leg)" disabled>⇋</button>` : ""}
           <button type="button" class="ghost small dc-front" data-tip="Bring to front in its layer" disabled>⤒</button><button type="button" class="ghost small dc-del" data-tip="Remove" disabled>🗑</button></span></div>
-      <div class="dc-board"><svg class="dc-svg mode-${mode}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+      <div class="dc-board"><svg class="dc-svg mode-${mode}" tabindex="0" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
         <g class="dc-guide" pointer-events="none" opacity=".2">${M.guide}</g>${LAYERS.map(([k]) => `<g data-layer="${k}"></g>`).join("")}</svg></div>
       <div class="row" style="gap:10px;margin-top:6px;flex-wrap:wrap"><label class="check" style="margin:0"><input type="checkbox" class="dc-guide-on" checked> Show the guide</label>
         ${mode === "character" ? `<button type="button" class="ghost small dc-start" data-tip="Start from a built character (its shapes go on the right layers), to change it">Start from a built character</button>` : ""}
@@ -3016,7 +3148,8 @@ function drawBoard(mode = "character") {
   const setOps = (el, o) => { el.dataset.ops = JSON.stringify(o); el.setAttribute("transform", o.map((x) => x[0] === "t" ? `translate(${x[1]} ${x[2]})` : x[0] === "s" ? `translate(${x[2]} ${x[3]}) scale(${x[1]}) translate(${-x[2]} ${-x[3]})` : x[0] === "f" ? `translate(${2 * x[1]} 0) scale(-1 1)` : `translate(${W} 0) scale(-1 1)`).join(" ")); };
   const centre = (el) => { const r = el.getBoundingClientRect(), p = svg.createSVGPoint(), inv = svg.getScreenCTM().inverse(); p.x = r.left + r.width / 2; p.y = r.top + r.height / 2; const q = p.matrixTransform(inv); return [Math.round(q.x * 10) / 10, Math.round(q.y * 10) / 10]; };
   const snapshot = () => LAYERS.map(([k]) => L(k).innerHTML);
-  const pushUndo = () => { st.undo.push(snapshot()); if (st.undo.length > 60) st.undo.shift(); MODAL.dirty = true; };
+  const histBtns = () => { $(".dc-undo", root).disabled = !st.undo.length; $(".dc-redo", root).disabled = !st.redo.length; };
+  const pushUndo = () => { st.undo.push(snapshot()); if (st.undo.length > 80) st.undo.shift(); st.redo = []; MODAL.dirty = true; histBtns(); };
   const counts = () => LAYERS.forEach(([k]) => { $(`.dc-layer[data-l="${k}"] .dc-n`, root).textContent = L(k).childElementCount; });
   const showMouth = () => { if (mode !== "character") return; L("mouth-open").style.opacity = st.layer === "mouth-open" ? "1" : "0"; L("mouth-closed").style.opacity = st.layer === "mouth-open" ? ".25" : "1"; };
   const select = (el) => {
@@ -3051,6 +3184,7 @@ function drawBoard(mode = "character") {
   });
   let drag = null;
   svg.addEventListener("pointerdown", (e) => {
+    svg.focus({ preventScroll: true });   // so ⌘Z, ⌘⇧Z, Delete and the arrow keys reach the board
     const p = pt(e), target = e.target.closest("[data-shape]");
     const top = target && target.parentNode.closest?.("[data-shape]") ? target.parentNode.closest("[data-shape]") : target;   // a ready-made shape moves as one
     if (st.tool === "select") {
@@ -3088,7 +3222,7 @@ function drawBoard(mode = "character") {
     const { el, mode: dm } = drag; drag = null;
     if (dm !== "move") {
       const b = el.getBBox();
-      if (b.width < 1.5 && b.height < 1.5) { el.remove(); st.undo.pop(); }   // a click, not a shape
+      if (b.width < 1.5 && b.height < 1.5) { el.remove(); st.undo.pop(); histBtns(); }   // a click, not a shape
       else { setOps(el, []); select(null); }   // not kept selected: a colour picked next is for the next shape
     }
     refresh();
@@ -3104,13 +3238,16 @@ function drawBoard(mode = "character") {
   };
   root.addEventListener("keydown", (e) => {
     if (e.target.matches("input, textarea")) return;
-    if ((e.metaKey || e.ctrlKey) && e.key === "z") { e.preventDefault(); undo(); }
+    if ((e.metaKey || e.ctrlKey) && (e.key === "y" || (e.key.toLowerCase() === "z" && e.shiftKey))) { e.preventDefault(); redo(); return; }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); return; }
     if (!st.sel) return;
     if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); pushUndo(); st.sel.remove(); select(null); refresh(); }
     const nudge = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (nudge) { e.preventDefault(); pushUndo(); const o = ops(st.sel); if (o[0]?.[0] !== "t") o.unshift(["t", 0, 0]); const k = e.shiftKey ? 5 : 1; o[0] = ["t", o[0][1] + nudge[0] * k, o[0][2] + nudge[1] * k]; setOps(st.sel, o); refresh(); }
   });
-  const undo = () => { const s = st.undo.pop(); if (!s) return; LAYERS.forEach(([k], i) => { L(k).innerHTML = s[i]; }); select(null); refresh(); };
+  const restore = (snap) => { LAYERS.forEach(([k], i) => { L(k).innerHTML = snap[i]; }); select(null); refresh(); histBtns(); };
+  const undo = () => { const snap = st.undo.pop(); if (!snap) return; st.redo.push(snapshot()); restore(snap); };   // ↶ and ↷ step through every change
+  const redo = () => { const snap = st.redo.pop(); if (!snap) return; st.undo.push(snapshot()); restore(snap); };
   $$(".dc-tool", root).forEach((b) => b.onclick = () => {   // a drawing tool lets go of the selection, so new colours are for new shapes
     st.tool = b.dataset.tool; $$(".dc-tool", root).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     svg.style.cursor = st.tool === "select" ? "default" : "crosshair";
@@ -3125,6 +3262,7 @@ function drawBoard(mode = "character") {
   $(".dc-smaller", root).onclick = () => around(1 / 1.12);
   $(".dc-flip", root).onclick = () => around("f");
   $(".dc-undo", root).onclick = undo;
+  $(".dc-redo", root).onclick = redo;
   $(".dc-del", root).onclick = () => { if (!st.sel) return; pushUndo(); st.sel.remove(); select(null); refresh(); };
   $(".dc-front", root).onclick = () => { if (!st.sel) return; pushUndo(); st.sel.parentNode.appendChild(st.sel); refresh(); };
   $(".dc-dup", root).onclick = () => { if (!st.sel) return; pushUndo(); const c = st.sel.cloneNode(true); const o = ops(c); o.unshift(["t", 6, 6]); setOps(c, o); st.sel.after(c); select(c); refresh(); };
@@ -6034,7 +6172,7 @@ async function renderDocs(kind) {
   const whole = DOCS[page.file];
   const doc = { ...whole, text: page.section ? docSection(whole.text, page.section) : whole.text };
   const agentPath = `${S.config.app_dir || ""}/AGENTS.md`;
-  const handoff = `Read ${agentPath} and follow it. Pixel Studios runs at http://127.0.0.1:${location.port || 80}. Never post anything unless I ask for that specific video and platform.`;
+  const handoff = `Read ${agentPath} and follow it, and my own instructions in ${S.config.app_dir || ""}/user-data/work/user-instructions.md (follow every one there). Pixel Studios runs at http://127.0.0.1:${location.port || 80}. Never post anything unless I ask for that specific video and platform.`;
   $("#main").innerHTML = `
     <nav class="guide-tabs" aria-label="Guides"><a href="/home" class="guide-tab guide-home" data-tip="Back to the studio's home page"><img src="/logo.svg" alt="" width="20" height="20"><span>Home</span></a>${GUIDES.map(([pg, k, label, icon]) =>
       `<a href="/${pg}" class="guide-tab ${k === kind ? "on" : ""}" ${k === kind ? 'aria-current="page"' : ""}>${icon}<span>${esc(label)}</span></a>`).join("")}</nav>
@@ -6188,7 +6326,7 @@ function editProject(p, siteId = "") {
     <label>Topic</label><input name="topic" value="${esc(st.topic)}">
     <label>Folder <span class="muted" style="font-weight:400">(groups projects in the left menu)</span></label>
     <select name="folder" id="ep-folder"><option value="">None: keep it at the top of the menu</option>
-      ${[...new Set([...projectFolders(), ...(st.folder ? [st.folder] : [])])].map((f) => `<option value="${esc(f)}" ${f === (st.folder || "") ? "selected" : ""}>📁 ${esc(f)}</option>`).join("")}
+      ${[...new Set([...projectFolders(), ...(st.folder ? [st.folder] : [])])].map((f) => `<option value="${esc(f)}" ${f === (st.folder || "") ? "selected" : ""}>📁 ${esc(folderLabel(f))}</option>`).join("")}
       <option value="__new">+ New folder…</option></select>
     <input name="folder_new" id="ep-folder-new" maxlength="60" placeholder="Name of the new folder" hidden>
     <label>Description (for you: what this project is about, its audience, ideas for it)</label>

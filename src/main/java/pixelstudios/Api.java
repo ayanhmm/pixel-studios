@@ -209,7 +209,9 @@ public final class Api {
         st.put("watermark_fonts", Brand.fontsOut());
         st.put("render_options", Scenes.options());
         st.put("templates", Templates.out());
-        st.put("local_models", LocalModels.list());   // blocks and templates (Resources → Templates)
+        st.put("local_models", LocalModels.list());
+        st.put("instructions", Instructions.list());   // Concepts → User's instructions
+        st.put("instruction_topics", Instructions.topics());   // blocks and templates (Resources → Templates)
         st.put("library", Extras.library());
         List<Object> aud = new ArrayList<>(), imgs = new ArrayList<>();
         for (Object a : Library.list(Store.AUDIO)) aud.add(Library.audioOut(U.map(a)));
@@ -366,6 +368,7 @@ public final class Api {
         if (r == null) r = Library.route(q);
         if (r == null) r = AgentScripts.route(q);
         if (r == null) r = Templates.route(q);
+        if (r == null) r = Instructions.route(q);   // the owner's own rules for AI agents (Concepts → User's instructions)
         if (r == null) r = LocalModels.route(q);   // locally hosted tools and models (Catalog → Locally hosted)
         if (r == null) r = Backup.route(q);
         return r;
@@ -521,9 +524,11 @@ public final class Api {
         if (q.is("POST", "projects", "layout")) {
             List<Object> names = new ArrayList<>();
             for (Object o : U.list(body.get("folders"))) {
-                String f = String.valueOf(o).trim();
-                if (f.isEmpty() || f.length() > 60) return Resp.err(400, "Folder names must be 1 to 60 characters.");
-                if (!names.contains(f)) names.add(f);
+                String f = String.valueOf(o).trim();   // a path: "Space/Rockets" is a folder inside "Space"
+                if (f.isEmpty() || f.length() > 300 || java.util.Arrays.stream(f.split("/", -1)).anyMatch(b -> b.isBlank() || b.strip().length() > 60))
+                    return Resp.err(400, "Folder names must be 1 to 60 characters (a folder inside another is written Parent/Child).");
+                String[] bits = f.split("/");
+                for (int k = 1; k <= bits.length; k++) { String path = String.join("/", java.util.Arrays.copyOf(bits, k)); if (!names.contains(path)) names.add(path); }   // its parents too
             }
             List<Object> order = new ArrayList<>();
             for (Object o : U.list(body.get("items"))) {

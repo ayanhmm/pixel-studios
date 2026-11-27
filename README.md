@@ -56,6 +56,8 @@ The **←** at the top left, before the app's name, goes back to the page you we
 
 Click a group's header (**Projects**, **Catalog**, **Dashboards**) to fold it away or open it again. The studio remembers which ones you closed. A closed header still shows its count, and a small blue dot when the page you're on is inside it.
 
+**Folders inside folders.** Project folders can hold folders of their own: a folder's **📁+** makes a folder inside it, and dragging a folder onto the **middle** of another puts it inside (onto its top or bottom edge puts it before or after). A folder shows how many projects are in it and in its sub-folders. Removing a folder moves what's in it (projects and folders) up one level; nothing is deleted. In **Edit project → Folder** and the project pickers a folder inside another reads *Space / Rockets*.
+
 **☰** (top left, or `⌘\`) hides the whole left column to give the page more room, and brings it back. On a wide window the studio remembers your choice; on a narrow one the column floats over the page and closes by itself once you pick a page.
 
 **Everything folds like a dropdown, and starts closed.** On most pages each box (**Videos in this project**, a project's crop, defaults and story, the groups in AI Scripts and the Idea Board, a scene's extra fields, guide chapters, and the groups in the left column) has an arrow in the accent colour: › closed, ⌄ open. Click the heading to open or fold it. What you open stays open while you're on the page; a new page starts with everything closed again.
@@ -340,7 +342,7 @@ An SVG is saved as its **code** (cleaned like any other), never as a picture of 
   - **Scene** (a 9:16 place): skies (day, sunset, night, a room's wall), sun, moon, cloud and birds, far away (mountains, hills, city skyline, the sea), the middle (tree, pine trees, house, hut, palm tree, street lamp), ground and water (grass, sand, sea, road, floor) and in front (bushes, flowers, fence, rocks).
   - **Object** (a thing, 200 × 200): shapes (circle, square, triangle, star, heart, speech bubble, arrow) and things (ball, book, gift box, cup, apple, flower, key, bottle, light bulb).
 - **Layers:** a character's layers are its body parts (Hair behind, Leg left and right, Body, Arm left and right, Head and hair, Face details, Eyes, Mouth closed, Mouth open): whatever is on a layer moves as that part (🦴 marks the ones that move), and the open mouth only shows while talking (and while you draw on its layer). A scene's layers go from the back: Sky, Far away, Middle, Ground and water, In front. An object's: Behind, Main, Details, In front.
-- **Tools:** ↖ select and drag (Delete removes, arrow keys nudge, Shift for bigger steps), ◯ ellipse, ▭ rectangle, ▢ rounded box, ✎ freehand pen, ╱ line; fill colour, line colour and line width; for the selected shape **−/＋** smaller or bigger, **⇆** flip, ⧉ duplicate, ⤒ bring to front, 🗑 remove, and for a character **⇋ copy to the other side** (a left arm becomes the right arm, mirrored). A new colour changes the selected shape (for a ready-made one, its main colour). ↶ undo (⌘Z).
+- **Tools:** ↖ select and drag (Delete removes, arrow keys nudge, Shift for bigger steps); **↶ undo** and **↷ redo** (⌘Z, ⌘⇧Z or ⌘Y; click the drawing first), ◯ ellipse, ▭ rectangle, ▢ rounded box, ✎ freehand pen, ╱ line; fill colour, line colour and line width; for the selected shape **−/＋** smaller or bigger, **⇆** flip, ⧉ duplicate, ⤒ bring to front, 🗑 remove, and for a character **⇋ copy to the other side** (a left arm becomes the right arm, mirrored). A new colour changes the selected shape (for a ready-made one, its main colour).
 - **Start from a built character** puts the quick builder's shapes on the right layers, to change from there.
 - **The preview** shows a character waving and talking, a scene being revealed as a place, and an object on its own. **Add to my images** saves it as SVG code: a character rigged (each layer becomes its part, turning where it joins the body), a scene tagged *place, background*, an object tagged *thing*.
 
@@ -883,6 +885,17 @@ In **Resources → Branding**: **Hashtags** and **Captions** are two tabs of the
 ![Captions & hashtags as cards, each with a ⋮ menu](/guide/captions-hashtags.jpg)
 
 **Captions & hashtags** in the left menu keeps texts you reuse: **hashtag sets** and **captions or lines** (a sign-off, a call to follow). Each is a card; **＋** adds one (name, kind and text, with a count of characters and hashtags), and its **⋮** menu has **Copy**, **Edit** and **Delete**. The bar filters, searches and sorts them. The studio starts with a few **examples** (marked *example*); **Remove examples** takes them all away, and they don't come back. Every caption, description and tags box in the studio (dashboards and Edit project) has **＃ Insert ▾**, which adds one where the cursor is; in a tags box, a hashtag set is added as plain comma-separated tags. Kept in `user-data/branding/library/`.
+
+## User's instructions: your own rules for AI agents
+
+**Resources → Concepts → User's instructions** keeps your own custom instructions for AI agents (Claude Code or any other) that you connect to the studio: how you like scripts written, projects set up and videos made. They're **cards**, grouped by topic (Language & voice, Tools & models, Pictures & media, Scripts & style, Projects & videos, Posting & safety, Other, and your own), like the Idea Board. Every topic starts closed: click one to open it.
+
+- **Your own topics** work like folders: **📁+** (next to ＋) makes one, for example *Mythology videos* or *Thumbnails*; it shows even while empty. Hover a topic of yours for **＋** (a new instruction in it), **✎** rename (its instructions follow) and **✕** remove (its instructions move to *Other*; nothing is deleted). In an instruction's **Topic** list, **＋ New topic…** makes one on the spot.
+
+- **Turn a card on or off** with its switch: on, agents follow it; off, they ignore it (it stays, dimmed, for later). The tab shows how many are on.
+- **＋** adds a card: a title, the instruction in plain words (one rule per card is easiest to turn on and off), its topic, and whether it's on. Click a card to edit it; its **⋮** menu duplicates or deletes it. Search, the All / On / Off filter and the sort work as on the Idea Board.
+- **How agents get them:** the studio keeps **`user-data/work/user-instructions.md`** up to date with the cards that are on, grouped by topic. The message **＋ → Ask an AI agent** gives an agent (in AI Scripts) and the one in **How to use → For AI agents** both tell it to read that file and follow every rule in it. They come before AGENTS.md's defaults but never above its safety rules (passwords, posting, deleting, git).
+- **Suggested by Claude:** the studio started with 18 cards written from what you've asked for so far (Hinglish narration by default, local and free tools first, reusing images before getting new ones, free licences only, short 9:16 videos, sourced facts, no posting or deleting without you…). They're all on: turn off what you don't want. Cards an agent suggests say *suggested by* and its name.
 
 ## Idea Board
 

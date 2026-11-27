@@ -35,7 +35,7 @@ final class Layout {
     static final Map<String, String> PLACES = new LinkedHashMap<>();
     static {
         for (String n : List.of("settings.json", "project-layout.json")) PLACES.put(n, "settings/" + n);
-        for (String n : List.of("projects", "reels", "ideas", "agent-scripts", "exports")) PLACES.put(n, "work/" + n);
+        for (String n : List.of("projects", "reels", "ideas", "agent-scripts", "exports", "instructions")) PLACES.put(n, "work/" + n);
         for (String n : List.of("library", "watermarks", "watermark-folders.json")) PLACES.put(n, "branding/" + n);
         for (String n : List.of("audio", "image-library", "images")) PLACES.put(n, "media/" + n);
         for (String n : List.of("sites", "site-marks", "site-settings", "site-usage", "site-icons", "local-models")) PLACES.put(n, "catalog/" + n);
