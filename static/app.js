@@ -55,15 +55,20 @@ async function call(method, path, body, extraHeaders = {}) {
   return data;
 }
 
+// Floating labels, pop-ups and messages go on the browser's top layer, so they show over an open pop-up (a <dialog>) too.
+function onTop(el) {
+  if (!el.popover) el.popover = "manual";
+  try { if (el.matches(":popover-open")) el.hidePopover(); el.showPopover(); } catch { /* an older browser: z-index still works outside pop-ups */ }
+}
 function toast(msg) {
   const t = $("#toast");
-  t.textContent = msg; t.classList.add("show");
+  t.textContent = msg; onTop(t); t.classList.add("show");
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 3200);
 }
 
 // (an unsaved crop on a project page counts too, so a background redraw never undoes the box you just dragged)
 const typing = () => ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName) || $("#modal").open
-  || ($("#crop-save") && !$("#crop-save").disabled) || !!$(".clip-ed.editing") || !!$("#reel-look.dirty") || !!$("#snd-ed.dirty") || !!$("#proj-defaults.dirty") || !!$(".mark-ed.dirty") || !!DRAG;
+  || ($("#crop-save") && !$("#crop-save").disabled) || !!$(".clip-ed.editing") || !!$("#reel-look.dirty") || !!$("#snd-ed.dirty") || !!$("#proj-defaults.dirty") || !!$(".mark-ed.dirty") || !!$(".wm-page.dirty") || !!DRAG;
 // The page keeps a light outline of everything (GET /api/outline) and asks only "what changed since <rev>?".
 // Heavy parts (a video's clips, script and publish details; an idea's full notes) are fetched when shown: see reelFull / ideaFull.
 let REV = 0;
@@ -184,6 +189,7 @@ function undoNote(text, warn = false) {
   n.textContent = text;
   n.classList.toggle("warn", warn);
   n.hidden = false;
+  onTop(n);
   requestAnimationFrame(() => n.classList.add("show"));
   clearTimeout(undoNote.t);
   undoNote.t = setTimeout(() => { n.classList.remove("show"); setTimeout(() => { if (!n.classList.contains("show")) n.hidden = true; }, 250); }, warn ? 9000 : 4500);
@@ -294,12 +300,14 @@ let shownPath = null;
 function resetFolds() {   // a new page: every section closed again
   for (const k in FOLD_STATE) delete FOLD_STATE[k];
   KEEP_OPEN.clear(); openDetails.clear(); openMarks.clear();
+  for (const k in SEARCH) delete SEARCH[k];
   inboxOpenIdea = "";
 }
 function render() {
   if (!PAGES.includes(view.page) && !projectOf(view.page)) view.page = "home";
   if (location.pathname !== shownPath) { shownPath = location.pathname; resetFolds(); }
   topBack();
+  if (tipFor && !tipFor.isConnected) hideTip();
   renderPage();
   foldCards();
   lazyMedia();
@@ -501,87 +509,115 @@ function handoffText() {
       + existingTitles(pid).slice(0, 80).map((t) => `"${t}"`).join("; ") + "." : "");
 }
 
+const INBOX_SORTS = { newest: ["Newest first", (a, b) => (b.modified || "").localeCompare(a.modified || "")], oldest: ["Oldest first", (a, b) => (a.modified || "").localeCompare(b.modified || "")],
+  title: ["Title A–Z", (a, b) => String(a.title || a.name).localeCompare(String(b.title || b.name))] };
+const INBOX_FILTERS = { all: ["All", () => true], ideas: ["With clip ideas", (x) => x.ok && (x.prompts || []).length > 0], notes: ["With agent's notes", (x) => !!x.notes],
+  noproject: ["No project", (x) => x.ok && !projectOf(inboxValue(x, "project"))], broken: ["Can't be read", (x) => !x.ok] };
 function renderInbox() {
   if (inbox.rev !== REV) loadInbox();
   const list = inbox.list;
+  const ctl = list ? cardControls("inbox", INBOX_SORTS, INBOX_FILTERS, list, (x) => [x.title, x.name, x.script, x.by, x.notes, (x.prompts || []).join(" ")].join(" ")) : null;
   $("#main").innerHTML = `
     <div class="card">
-      <div class="row between"><h2>📥 Script inbox</h2><span class="muted">${list ? `${list.length} to review` : "Loading…"}</span></div>
-      <div class="muted">AI agents (Claude Code and others) write video scripts here. Read each one, change what you like, pick a project, then make it a video.
-        Nothing is created until you press a Create button. Files live in <code>user-data/agent-scripts/</code>.</div>
+      <div class="row between"><div class="row" style="gap:6px"><h2>📥 Script inbox</h2>${help("AI agents (Claude Code and others) write video scripts here. Open one, change what you like, pick a project, then make it a video. Nothing is created until you press a Create button. Files live in user-data/agent-scripts/.")}</div>
+        <span class="row" style="gap:8px"><span class="muted">${list ? `${list.length} to review` : "Loading…"}</span>
+          <button type="button" class="icon-only" id="ib-ask" data-tip="Ask an AI agent for scripts" aria-label="Ask an AI agent for scripts">＋</button></span></div>
     </div>
-    <div class="card">
-      <h3>Ask an AI agent for scripts</h3>
-      <div class="row" style="margin-top:6px">
-        <label style="margin:0">Project</label>${projectSelect("ib-project", prefs.inboxProject || S.projects[0]?.id, "Choose a project…")}
-        <label style="margin:0 0 0 12px">How many</label><input id="ib-count" type="number" min="1" max="20" value="${esc(prefs.inboxCount || 5)}" style="width:70px">
-      </div>
-      <textarea id="ib-handoff" rows="4" readonly style="margin-top:8px">${esc(handoffText())}</textarea>
-      <div class="row" style="margin-top:8px"><button id="ib-copy">Copy message</button>
-        <span class="muted" style="font-size:12px">Paste it to your agent. Its scripts show up here by themselves.</span></div>
+    ${list === null ? `<div class="empty">Loading…</div>` : list.length ? ctl.html + (ctl.list.length ? inboxGroups(ctl.list, ctl.searching) : `<div class="empty">Nothing matches.</div>`)
+      : `<div class="empty">No scripts waiting. Press <b>＋</b> to ask an agent for some.</div>`}`;
+  ctl?.wire(renderInbox);
+  $("#ib-ask").onclick = askAgentDialog;
+  $$("[data-script-card]").forEach((card) => card.onclick = () => openInboxScript(card.dataset.scriptCard));
+  foldCards();
+  lazyMedia();
+}
+// ＋ (Script inbox): the message to hand an AI agent, for the project and number you pick.
+function askAgentDialog() {
+  modal(`<h2>Ask an AI agent for scripts</h2>
+    <div class="row" style="margin-top:6px">
+      <label style="margin:0">Project</label>${projectSelect("ib-project", prefs.inboxProject || S.projects[0]?.id, "Choose a project…")}
+      <label style="margin:0 0 0 12px">How many</label><input id="ib-count" type="number" min="1" max="20" value="${esc(prefs.inboxCount || 5)}" style="width:70px">
     </div>
-    ${list === null ? `<div class="empty">Loading…</div>` : list.length ? inboxGroups(list)
-      : `<div class="empty">No scripts waiting. Ask an agent with the message above.</div>`}`;
-
+    <textarea id="ib-handoff" rows="6" readonly style="margin-top:8px">${esc(handoffText())}</textarea>
+    <div class="muted" style="font-size:12px;margin-top:6px">Paste it to your agent. Its scripts show up in the inbox by themselves.</div>
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button><button value="save">Copy message</button></div>`,
+  () => navigator.clipboard.writeText(handoffText()).then(() => toast("Copied: paste it to your agent"), () => { toast("Couldn't copy"); return false; }));
   $("#ib-project").onchange = (e) => { prefs.inboxProject = e.target.value; savePrefs(); $("#ib-handoff").value = handoffText(); };
   $("#ib-count").onchange = (e) => { prefs.inboxCount = Math.max(1, Math.min(20, Number(e.target.value) || 5)); savePrefs(); $("#ib-handoff").value = handoffText(); };
-  $("#ib-copy").onclick = () => navigator.clipboard.writeText(handoffText()).then(() => toast("Copied: paste it to your agent"), () => toast("Couldn't copy"));
-  $$("[data-script]").forEach((card) => {
-    const x = list.find((y) => y.name === card.dataset.script);
-    $$("[data-f]", card).forEach((f) => f.oninput = f.onchange = () => { (inboxDraft[x.name] ||= {})[f.dataset.f] = f.value; });
-    const body = () => {
-      const b = {};
-      INBOX_FIELDS.forEach((k) => { b[k] = inboxValue(x, k); });
-      b.prompts = b.prompts.map((t) => t.trim()).filter(Boolean);
-      return b;
+}
+// One script, opened from its card as a pop-up: read and change it, then make it a video or set it aside.
+function openInboxScript(name) {
+  const x = (inbox.list || []).find((y) => y.name === name);
+  if (!x) return;
+  const m = $("#modal");
+  modal(`${inboxCard(x)}<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
+  m.classList.add("wide");
+  m.addEventListener("close", () => m.classList.remove("wide"), { once: true });
+  const card = $("#modal-body [data-script]");
+  const again = () => { const top = $("#modal-body").scrollTop; openInboxScript(name); $("#modal-body").scrollTop = top; };
+  $$("[data-f]", card).forEach((f) => f.oninput = f.onchange = () => { (inboxDraft[x.name] ||= {})[f.dataset.f] = f.value; });
+  const body = () => {
+    const b = {};
+    INBOX_FIELDS.forEach((k) => { b[k] = inboxValue(x, k); });
+    b.prompts = b.prompts.map((t) => t.trim()).filter(Boolean);
+    return b;
+  };
+  const ideas = () => ((inboxDraft[x.name] ||= {}).prompts ||= inboxValue(x, "prompts"));
+  $$("[data-pi]", card).forEach((t) => {
+    if (t.tagName === "TEXTAREA") t.oninput = () => {
+      ideas()[Number(t.dataset.pi)] = t.value;
+      const sum = t.closest("details").querySelector(".clip-sum");
+      if (sum) sum.textContent = " · " + t.value.slice(0, 60) + (t.value.length > 60 ? "…" : "");
     };
-    const ideas = () => ((inboxDraft[x.name] ||= {}).prompts ||= inboxValue(x, "prompts"));
-    $$("[data-pi]", card).forEach((t) => {
-      if (t.tagName === "TEXTAREA") t.oninput = () => {
-        ideas()[Number(t.dataset.pi)] = t.value;
-        const sum = t.closest("details").querySelector(".clip-sum");
-        if (sum) sum.textContent = " · " + t.value.slice(0, 60) + (t.value.length > 60 ? "…" : "");
-      };
-      else t.onclick = () => { ideas().splice(Number(t.dataset.pi), 1); renderInbox(); };
-    });
-    $(".ib-addclip", card)?.addEventListener("click", () => {
-      ideas().push("");
-      inboxOpenIdea = x.name + "#" + (ideas().length - 1);
-      renderInbox();
-      $(`[data-script="${CSS.escape(x.name)}"] textarea[data-pi="${ideas().length - 1}"]`)?.focus();
-    });
-    $(".ib-save", card)?.addEventListener("click", async () => {
-      const r = await call("POST", `agent-scripts/${encodeURIComponent(x.name)}`, body()).catch(() => null);
-      if (r) { delete inboxDraft[x.name]; toast("Changes kept in the script file"); loadInbox(); }
-    });
-    $$(".ib-create", card).forEach((btn) => btn.addEventListener("click", async () => {
-      const b = body();
-      if (!b.project) return toast("Pick a project first.");
-      btn.disabled = true;
-      const r = await call("POST", `agent-scripts/${encodeURIComponent(x.name)}/create`, { ...b, project_id: b.project, stage: btn.dataset.stage }).catch(() => null);
-      btn.disabled = false;
-      if (!r) return;
-      delete inboxDraft[x.name];
-      toast(btn.dataset.stage === "making" ? "Video created: start making its clips" : "Saved as a script-only video");
-      go(r.project_id, r.id);
-    }));
-    $(".ib-discard", card).onclick = async () => {
-      if (!confirm(`Set "${x.title || x.name}" aside? It moves to agent-scripts/discarded/ (not deleted).`)) return;
-      await call("DELETE", `agent-scripts/${encodeURIComponent(x.name)}`).catch(() => null);
-      delete inboxDraft[x.name];
-      loadInbox();
-    };
+    else t.onclick = () => { ideas().splice(Number(t.dataset.pi), 1); again(); };
   });
-  foldCards();
+  $(".ib-addclip", card)?.addEventListener("click", () => {
+    ideas().push("");
+    inboxOpenIdea = x.name + "#" + (ideas().length - 1);
+    again();
+    $(`#modal-body textarea[data-pi="${ideas().length - 1}"]`)?.focus();
+  });
+  $(".ib-save", card)?.addEventListener("click", async () => {
+    const r = await call("POST", `agent-scripts/${encodeURIComponent(x.name)}`, body()).catch(() => null);
+    if (r) { delete inboxDraft[x.name]; toast("Changes kept in the script file"); m.close(); loadInbox(); }
+  });
+  $$(".ib-create", card).forEach((btn) => btn.addEventListener("click", async () => {
+    const b = body();
+    if (!b.project) return toast("Pick a project first.");
+    btn.disabled = true;
+    const r = await call("POST", `agent-scripts/${encodeURIComponent(x.name)}/create`, { ...b, project_id: b.project, stage: btn.dataset.stage }).catch(() => null);
+    btn.disabled = false;
+    if (!r) return;
+    delete inboxDraft[x.name];
+    m.close();
+    toast(btn.dataset.stage === "making" ? "Video created: start making its clips" : "Saved as a script-only video");
+    go(r.project_id, r.id);
+  }));
+  $(".ib-discard", card).onclick = async () => {
+    if (!confirm(`Set "${x.title || x.name}" aside? It moves to agent-scripts/discarded/ (not deleted).`)) return;
+    await call("DELETE", `agent-scripts/${encodeURIComponent(x.name)}`).catch(() => null);
+    delete inboxDraft[x.name];
+    m.close();
+    loadInbox();
+  };
 }
 
 // The scripts grouped by the project they're for (in the left menu's order), each group a dropdown; scripts without a
 // project (or naming one that isn't here) come last.
-function inboxGroups(list) {
+function inboxGroups(list, open = false) {
   const pidOf = (x) => { const v = x.ok ? inboxValue(x, "project") : ""; return projectOf(v) ? v : ""; };
   const groups = [...S.projects.map((p) => [p, list.filter((x) => pidOf(x) === p.id)]), [null, list.filter((x) => !pidOf(x))]].filter(([, xs]) => xs.length);
-  return groups.map(([p, xs]) => `<details class="ib-group" id="ibg-${esc(p ? p.id : "none")}"><summary>${p ? avatar(p, 20) : "📄"} ${esc(p ? p.name : "No project chosen")}<span class="ep-hint">${xs.length} script${xs.length === 1 ? "" : "s"}</span></summary>
-    ${xs.map(inboxCard).join("")}</details>`).join("");
+  return groups.map(([p, xs]) => `<details class="ib-group" id="ibg-${esc(p ? p.id : "none")}" ${open ? "open" : ""}><summary>${p ? avatar(p, 20) : "📄"} ${esc(p ? p.name : "No project chosen")}<span class="ep-hint">${xs.length} script${xs.length === 1 ? "" : "s"}</span></summary>
+    <div class="card-grid script-grid">${xs.map(scriptCard).join("")}</div></details>`).join("");
+}
+// A script in the inbox as a small card; click it to open it.
+function scriptCard(x) {
+  const n = x.ok ? inboxValue(x, "prompts").length : 0, edited = !!inboxDraft[x.name];
+  return `<button type="button" class="scard ${x.ok ? "" : "bad"}" data-script-card="${esc(x.name)}">
+    <span class="scard-title">${esc(x.ok ? inboxValue(x, "title") || "Untitled script" : x.name)}</span>
+    <span class="scard-text">${esc(x.ok ? short(inboxValue(x, "script"), 150) : x.error)}</span>
+    <span class="scard-sub">${x.ok ? `${n} clip idea${n === 1 ? "" : "s"}` : "can't be read"}${x.notes ? " · 🗒 notes" : ""}${edited ? " · ✎ changed" : ""}</span>
+    <span class="scard-sub muted">${x.by ? `by ${esc(x.by)} · ` : ""}${esc(fmtDate(x.modified))}</span></button>`;
 }
 function inboxCard(x) {
   const head = `<div class="row between"><h3>${esc(x.title || (x.ok ? "Untitled script" : x.name))}</h3>
@@ -836,6 +872,7 @@ document.addEventListener("mouseover", (e) => {
   TIP.t = setTimeout(() => {
     if (!el.isConnected) return;
     TIP.textContent = el.dataset.tip;
+    onTop(TIP);   // over an open pop-up too
     TIP.classList.add("show");
     const b = el.getBoundingClientRect(), w = TIP.offsetWidth, h = TIP.offsetHeight;
     const below = b.bottom + 8 + h < innerHeight;
@@ -964,6 +1001,53 @@ const FILTERS = {
   built: ["Built", (r) => r.phase === "ready"], posted: ["Posted somewhere", postedAnywhere], notposted: ["Not posted yet", (r) => !postedAnywhere(r)],
 };
 
+// Search boxes: the words stay while you're on the page; typing redraws the list and keeps the cursor in the box.
+const SEARCH = {};
+const searchBox = (key, placeholder = "Search…") => `<input type="search" class="f-q" data-q="${esc(key)}" value="${esc(SEARCH[key] || "")}" placeholder="${esc(placeholder)}" aria-label="Search">`;
+const matches = (key, text) => { const w = (SEARCH[key] || "").toLowerCase().split(/\s+/).filter(Boolean); return !w.length || w.every((x) => String(text || "").toLowerCase().includes(x)); };
+function wireSearch(key, redraw = render) {
+  const box = $(`.f-q[data-q="${CSS.escape(key)}"]`);
+  if (!box) return;
+  box.oninput = () => {
+    SEARCH[key] = box.value;
+    clearTimeout(wireSearch.t);
+    wireSearch.t = setTimeout(() => {
+      redraw();
+      const b = $(`.f-q[data-q="${CSS.escape(key)}"]`);
+      if (b) { b.focus(); b.setSelectionRange(b.value.length, b.value.length); }
+    }, 200);
+  };
+}
+// A list shown as cards: filter chips, a search box and a sort menu (the filter and sort are remembered).
+// textOf(x) = what the search looks in. Returns {html, list (filtered, searched, sorted), wire, searching}.
+function cardControls(key, sorts, filters, items, textOf, extra = "") {
+  const sort = sorts[prefs[key + "sort"]] ? prefs[key + "sort"] : Object.keys(sorts)[0];
+  const filter = filters[prefs[key + "filter"]] ? prefs[key + "filter"] : Object.keys(filters)[0];
+  const list = items.filter(filters[filter][1]).filter((x) => matches(key, textOf(x))).sort(sorts[sort][1]);
+  const html = `<div class="list-bar" data-key="${esc(key)}">
+      <span class="row" style="gap:6px">${Object.entries(filters).map(([k, [label, f]]) => `<button type="button" class="small ${k === filter ? "" : "ghost"}" data-cfilter="${esc(k)}">${esc(label)} <span style="opacity:.7">${items.filter(f).length}</span></button>`).join("")}</span>
+      <span class="grow"></span>${extra}${searchBox(key)}
+      <select class="f-csort" aria-label="Sort" style="width:auto">${Object.entries(sorts).map(([k, [label]]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${label}</option>`).join("")}</select></div>`;
+  const wire = (redraw = render) => {
+    const bar = $(`.list-bar[data-key="${CSS.escape(key)}"]`);
+    if (!bar) return;
+    $$("[data-cfilter]", bar).forEach((b) => b.onclick = () => { prefs[key + "filter"] = b.dataset.cfilter; savePrefs(); redraw(); });
+    $(".f-csort", bar).onchange = (e) => { prefs[key + "sort"] = e.target.value; savePrefs(); redraw(); };
+    wireSearch(key, redraw);
+  };
+  return { html, list, wire, searching: !!(SEARCH[key] || "").trim() };
+}
+// A video as a small card: a frame of it (loaded only when near the screen), its title, clips and where it's posted.
+function videoCard(r, withProject = false) {
+  const p = projectOf(r.project_id), ready = r.clips.filter((c) => c.status === "ready").length;
+  const posted = PLATFORMS().flatMap((pl) => recsOf(r, pl).filter(([, x]) => x.state === "posted").map(([acc]) => `<span class="badge posted" data-tip="Posted to ${esc(PLAT[pl].name)} · ${esc(accLabel(pl, acc))}">${platformIcon(pl, 12)}</span>`)).join("");
+  return `<button type="button" class="vcard" data-reel="${esc(r.id)}" data-tip="${esc(r.title)}">
+    <span class="vcard-pic ${r.final_format === "landscape" || (!r.final_file && r.format === "landscape") ? "wide" : ""}">${r.final_file ? `<video data-src="/${esc(r.final_file)}#t=0.5" muted preload="none" playsinline></video>` : `<span class="vcard-ph">${r.phase === "script" ? "📝 Script" : "Not built"}</span>`}</span>
+    <span class="vcard-title">${esc(r.title)}</span>
+    <span class="vcard-sub">${withProject && p ? `${avatar(p, 14)} ${esc(p.name)} · ` : ""}${r.clips.length} clip${r.clips.length === 1 ? "" : "s"}${r.clips.length ? ` · ${ready} ready` : ""}${r.final_duration ? ` · ${esc(r.final_duration)} s` : ""}</span>
+    <span class="vcard-tags">${phaseBadge(r)}${posted}</span></button>`;
+}
+
 function listControls(key, sorts, filters, list) {
   const sort = sorts[prefs[key + "sort"]] ? prefs[key + "sort"] : Object.keys(sorts)[0];
   const filter = filters[prefs[key + "filter"]] ? prefs[key + "filter"] : Object.keys(filters)[0];
@@ -977,14 +1061,16 @@ function listControls(key, sorts, filters, list) {
       ${projectSelect("", proj, "All projects", 'class="f-project"')}
       <label style="margin:0 0 0 12px">Sort</label>
       <select class="f-sort" style="width:auto">${Object.entries(sorts).map(([k, [label]]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${label}</option>`).join("")}</select>
+      <span class="grow"></span>${searchBox(key, "Search titles…")}
     </div>`;
-  const all = list.filter(filters[filter][1]).filter((r) => !proj || r.project_id === proj).sort(sorts[sort][1]);
+  const all = list.filter(filters[filter][1]).filter((r) => !proj || r.project_id === proj).filter((r) => matches(key, r.title + " " + (projectOf(r.project_id)?.name || ""))).sort(sorts[sort][1]);
   const { shown, more } = page(key, all, prefs[key + "focus"]);
   const wire = () => {
     wireMore();
     $$("[data-filter]").forEach((b) => b.onclick = () => { prefs[key + "filter"] = b.dataset.filter; savePrefs(); render(); });
     $(".f-project").onchange = (e) => { prefs[key + "project"] = e.target.value; savePrefs(); render(); };
     $(".f-sort").onchange = (e) => { prefs[key + "sort"] = e.target.value; savePrefs(); render(); };
+    wireSearch(key);
   };
   return { html, shown, more, wire };
 }
@@ -1649,11 +1735,11 @@ function renderIdeas() {
     .sort(IDEA_SORTS[sort][1]).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
   $("#main").innerHTML = `
     <div class="card">
-      <div class="row between"><h2>💡 Idea Board</h2><span class="muted">${ideas.length} idea${ideas.length === 1 ? "" : "s"}</span></div>
-      <div class="muted">Keep anything for later: a title, notes, links and pictures. Pin the important ones, and turn one into a video when you're ready.</div>
+      <div class="row between"><div class="row" style="gap:6px"><h2>💡 Idea Board</h2>${help("Keep anything for later: a title, notes, links and pictures. Pin the important ones, and turn one into a video when you're ready.")}</div>
+        <span class="row" style="gap:8px"><span class="muted">${ideas.length} idea${ideas.length === 1 ? "" : "s"}</span>
+          <button type="button" class="icon-only" id="ni-open" data-tip="New idea" aria-label="New idea">＋</button></span></div>
     </div>
-    <div class="card">
-      <h3>✏️ New idea</h3>
+    <template id="ni-tpl">
       <div class="new-idea" id="new-idea">
         <input id="ni-title" placeholder="Title (optional)" value="${esc(ideaDraft.title)}">
         ${richEditor("ni-text", ideaDraft.html || plainToHtml(ideaDraft.text), "Write the idea… (you can paste or drop pictures here too)")}
@@ -1663,10 +1749,10 @@ function renderIdeas() {
           <label class="small" style="margin:0;cursor:pointer;color:var(--accent)">＋ Add pictures…<input type="file" id="ni-file" accept="image/*,.heic,.heif" multiple hidden></label>
           ${projectSelect("ni-project", ideaDraft.project, "For any project")}
           <span class="grow"></span>
-          <button id="ni-save">Save idea</button>
+          <button type="button" id="ni-save">Save idea</button>
         </div>
       </div>
-    </div>
+    </template>
     <div class="row" style="margin-bottom:10px">
       <input id="idea-search" placeholder="Search ideas…" value="${esc(prefs.ideaQuery || "")}" style="max-width:260px">
       ${Object.entries(IDEA_FILTERS).map(([k, [label, f]]) => `<button class="small ${k === filter ? "" : "ghost"}" data-ifilter="${k}">${label} <span style="opacity:.7">${ideas.filter(f).length}</span></button>`).join("")}
@@ -1677,10 +1763,20 @@ function renderIdeas() {
       <select id="idea-sort" style="width:auto">${Object.entries(IDEA_SORTS).map(([k, [l]]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${l}</option>`).join("")}</select>
       <span class="muted" style="font-size:12px">Pinned ideas stay on top.</span>
     </div>
-    ${shown.length ? `<div class="idea-grid">${shown.map(ideaCard).join("")}</div>` : `<div class="empty">${ideas.length ? "No ideas match." : "No ideas yet. Write the first one above."}</div>`}`;
-
-  // ---- the "new idea" box
-  const box = $("#new-idea");
+    ${shown.length ? `<div class="idea-grid">${shown.map(ideaCard).join("")}</div>` : `<div class="empty">${ideas.length ? "No ideas match." : "No ideas yet. Press <b>＋</b> to write the first one."}</div>`}`;
+  $("#ni-open").onclick = newIdeaDialog;
+  if (newIdeaDialog.open) newIdeaDialog();   // pictures were added: draw the pop-up again
+  foldCards();
+  lazyMedia();
+  wireIdeaList(ideas);
+}
+// ＋ New idea: the box in a pop-up. What you write is kept (ideaDraft) if you close it before saving.
+function newIdeaDialog() {
+  const m = $("#modal");
+  modal(`<h2>✏️ New idea</h2>${$("#ni-tpl").innerHTML}<div class="row" style="margin-top:10px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
+  m.classList.add("wide"); newIdeaDialog.open = true;
+  m.addEventListener("close", () => { m.classList.remove("wide"); newIdeaDialog.open = false; }, { once: true });
+  const box = $("#modal-body #new-idea");
   $("#ni-title").oninput = (e) => ideaDraft.title = e.target.value;
   wireRich("ni-text", (html, text) => { ideaDraft.html = html; ideaDraft.text = text; });
   $$('input[name="ni-color"]').forEach((r) => r.onchange = () => ideaDraft.color = r.value);
@@ -1696,7 +1792,7 @@ function renderIdeas() {
   box.addEventListener("dragover", (e) => { e.preventDefault(); box.classList.add("drop"); });
   box.addEventListener("dragleave", () => box.classList.remove("drop"));
   box.addEventListener("drop", (e) => { e.preventDefault(); box.classList.remove("drop"); addFiles(e.dataTransfer.files); });
-  $$("[data-unpick]").forEach((b) => b.onclick = () => { ideaDraft.files.splice(Number(b.dataset.unpick), 1); renderIdeas(); });
+  $$("#modal-body [data-unpick]").forEach((b) => b.onclick = () => { ideaDraft.files.splice(Number(b.dataset.unpick), 1); renderIdeas(); });
   $("#ni-save").onclick = async (e) => {
     const files = ideaDraft.files.map((x) => x.file);
     if (!ideaDraft.title.trim() && !ideaDraft.text.trim() && !files.length) return toast("Write something or add a picture first.");
@@ -1705,14 +1801,13 @@ function renderIdeas() {
       project_id: ideaDraft.project, expect_pictures: files.length > 0 }).catch(() => null);
     if (!idea) { e.target.disabled = false; return; }
     Object.assign(ideaDraft, { title: "", text: "", html: "", color: "", project: "", files: [] });
+    m.close();
     if (files.length) await uploadIdeaPictures(idea.id, files);
     toast("Idea saved");
     renderIdeas();
   };
-
-  foldCards();
-  lazyMedia();
-
+}
+function wireIdeaList(ideas) {
   // ---- the list
   $("#idea-search").oninput = (e) => { prefs.ideaQuery = e.target.value; savePrefs(); clearTimeout(renderIdeas.t); renderIdeas.t = setTimeout(() => { renderIdeas(); $("#idea-search").focus(); const v = $("#idea-search").value; $("#idea-search").setSelectionRange(v.length, v.length); }, 250); };
   $$("[data-ifilter]").forEach((b) => b.onclick = () => { prefs.ideaFilter = b.dataset.ifilter; savePrefs(); renderIdeas(); });
@@ -1910,38 +2005,58 @@ function siteModal(x) {
 // ---- Catalog: where each site puts its watermark. Areas are % of the picture, so they fit any shape; every crop box of a
 // project on that site shades them and writes "watermark" on them. Drag an area to move it, its corner to resize it.
 const openMarks = new Set();
+const MARK_SHAPES = ["all", "vertical", "landscape", "square", "portrait"];
 function marksEditor(x) {
+  const by = x.watermarks_by_shape || {};
   return `<div class="mark-ed" data-site="${esc(x.id)}">
-      <div class="mark-stage" style="aspect-ratio:9/16;width:150px"><span class="mark-bg">${esc(x.name)}</span></div>
+      <div>
+        <div class="we-tabs m-tabs">${MARK_SHAPES.map((k) => `<button type="button" class="ghost small m-tab ${k === "all" ? "on" : ""} ${by[k] ? "own" : ""}" data-shape="${k}" data-tip="${k === "all" ? "Where it is on every shape of video, unless a shape has its own" : `Where it is on ${esc(SHAPES[k][0])} downloads`}">${k === "all" ? "All shapes" : esc(SHAPES[k][0].split(" ")[1])}</button>`).join("")}</div>
+        <div class="mark-stage" style="aspect-ratio:9/16;width:150px"><span class="mark-bg">${esc(x.name)}</span></div>
+        <div class="muted m-note" style="font-size:11px;margin-top:4px;max-width:220px"></div>
+      </div>
       <div class="grow">
-        <div class="row" style="gap:6px"><b style="font-size:13px">Where its watermark is</b>${help(`Where ${x.name} puts its watermark on downloaded videos. The crop boxes of your projects on this site shade these areas and mark them “watermark”, so you can crop them away. Drag an area to move it and its corner to resize it.${x.watermarks_note ? " About the default: " + x.watermarks_note : ""}`)}</div>
+        <div class="row" style="gap:6px"><b style="font-size:13px">Where its watermark is</b>${help(`Where ${x.name} puts its watermark on downloaded videos. The crop boxes of your projects on this site shade these areas and mark them “watermark”, so you can crop them away. Drag an area to move it and its corner to resize it. A site often puts it elsewhere on a landscape or square video: pick that shape and press “Give this shape its own” to mark it there (a dot shows on its tab).${x.watermarks_note ? " About the default: " + x.watermarks_note : ""}`)}</div>
+        <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small m-own" hidden>✎ Give this shape its own</button><button type="button" class="ghost small m-same" hidden data-tip="Forget this shape's own areas: use the ones for all shapes">↺ Same as all shapes</button></div>
         <div class="row" style="gap:6px;margin-top:10px"><b style="font-size:13px">When in the video</b>${help(`Parts of ${x.name}'s videos with a mark on the whole picture: an intro logo, an end card, or a logo that flashes in the middle. Add one per time it shows; “before the end” counts back from the end (2 to 0 = the last 2 s). New clips from this site are trimmed or cut there; you can change each clip.${x.times_note ? " About the default: " + x.times_note : ""}`)}</div>
         ${timesEditor(x.times, "m-times")}
         <div class="row" style="margin-top:6px;gap:6px">
           <button type="button" class="ghost small m-add">+ Add an area</button>
-          <button type="button" class="ghost small m-shape" data-tip="Look at the areas on a landscape picture">Show 16:9</button>
           <button type="button" class="small m-save" disabled>Save</button>
-          ${x.watermarks_own ? `<button type="button" class="ghost small m-reset" data-tip="Forget your areas and use the default">Use the default</button>` : ""}
+          ${x.watermarks_own || Object.keys(by).length ? `<button type="button" class="ghost small m-reset" data-tip="Forget your areas (every shape) and use the default">Use the default</button>` : ""}
         </div>
       </div>
     </div>`;
 }
 function wireMarks(ed) {
   const x = siteOf(ed.dataset.site), stage = $(".mark-stage", ed);
-  let areas = (x.watermarks || []).map((a) => ({ ...a }));
-  const before = areas.map((a) => ({ ...a }));
-  const dirty = () => { ed.classList.add("dirty"); $(".m-save", ed).disabled = false; };
+  const copy = (l) => (l || []).map((a) => ({ ...a }));
+  const by0 = x.watermarks_by_shape || {};
+  const work = { all: copy(x.watermarks) };   // the areas per tab; a shape without its own isn't in here
+  Object.entries(by0).forEach(([k, l]) => { work[k] = copy(l); });
+  const before = { all: copy(x.watermarks), ...Object.fromEntries(Object.entries(by0).map(([k, l]) => [k, copy(l)])) };
+  const changed = new Set();
+  let tab = "all";
+  const areas = () => work[tab] || work.all;
+  const dirty = () => { ed.classList.add("dirty"); $(".m-save", ed).disabled = false; changed.add(tab); };
   const draw = () => {
+    const own = tab === "all" || !!work[tab];
+    $$(".m-tab", ed).forEach((b) => { b.classList.toggle("on", b.dataset.shape === tab); b.classList.toggle("own", b.dataset.shape !== "all" && !!work[b.dataset.shape]); });
+    const R = tab === "all" ? 9 / 16 : SHAPES[tab][1];
+    stage.style.aspectRatio = String(R); stage.style.width = R >= 1 ? "240px" : Math.round(260 * R) + "px";
+    stage.classList.toggle("inherited", !own);
+    $(".m-own", ed).hidden = own; $(".m-same", ed).hidden = tab === "all" || !own;
+    $(".m-note", ed).textContent = tab === "all" ? "Used for every shape that has no areas of its own." : own ? `Its own areas on ${SHAPES[tab][0]} videos.` : `Same as all shapes. Press “Give this shape its own” if it's elsewhere on ${SHAPES[tab][0]} videos.`;
+    $(".m-add", ed).disabled = !own;
     $$(".mark-box", stage).forEach((b) => b.remove());
-    areas.forEach((a, i) => stage.insertAdjacentHTML("beforeend", `<div class="mark-box" data-i="${i}" style="left:${a.x}%;top:${a.y}%;width:${a.w}%;height:${a.h}%">
-      <span>${esc(a.label || "watermark")}</span><i class="mh" data-i="${i}"></i><button type="button" class="mx" data-i="${i}" aria-label="Remove this area">×</button></div>`));
+    areas().forEach((a, i) => stage.insertAdjacentHTML("beforeend", `<div class="mark-box" data-i="${i}" style="left:${a.x}%;top:${a.y}%;width:${a.w}%;height:${a.h}%">
+      <span>${esc(a.label || "watermark")}</span>${own ? `<i class="mh" data-i="${i}"></i><button type="button" class="mx" data-i="${i}" aria-label="Remove this area">×</button>` : ""}</div>`));
   };
   stage.addEventListener("pointerdown", (e) => {
     const box = e.target.closest(".mark-box");
-    if (!box || e.target.closest(".mx") || e.button !== 0) return;
+    if (!box || e.target.closest(".mx") || e.button !== 0 || (tab !== "all" && !work[tab])) return;
     e.preventDefault();
     hideTip();
-    const i = Number(box.dataset.i), a = areas[i], s0 = { ...a }, rr = stage.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY;
+    const i = Number(box.dataset.i), a = areas()[i], s0 = { ...a }, rr = stage.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY;
     const resize = e.target.classList.contains("mh");
     box.setPointerCapture(e.pointerId);
     const move = (ev) => {
@@ -1956,25 +2071,27 @@ function wireMarks(ed) {
     box.addEventListener("pointerup", up);
     box.addEventListener("pointercancel", up);
   });
-  stage.addEventListener("click", (e) => { const b = e.target.closest(".mx"); if (b) { areas.splice(Number(b.dataset.i), 1); draw(); dirty(); } });
-  wireTimes($(".m-times", ed), dirty);
-  $(".m-add", ed).onclick = () => { if (areas.length >= 6) return toast("At most 6 areas per site."); areas.push({ label: "watermark", x: 62, y: 88, w: 34, h: 8 }); draw(); dirty(); };
-  $(".m-shape", ed).onclick = (e) => {
-    const wide = stage.style.aspectRatio.startsWith("16");
-    stage.style.aspectRatio = wide ? "9/16" : "16/9"; stage.style.width = wide ? "150px" : "280px";
-    e.target.textContent = wide ? "Show 16:9" : "Show 9:16";
-  };
+  stage.addEventListener("click", (e) => { const b = e.target.closest(".mx"); if (b) { areas().splice(Number(b.dataset.i), 1); draw(); dirty(); } });
+  ed.addEventListener("click", (e) => { const t = e.target.closest(".m-tab"); if (t) { tab = t.dataset.shape; draw(); } });
+  $(".m-own", ed).onclick = () => { work[tab] = copy(work.all); dirty(); draw(); };
+  $(".m-same", ed).onclick = () => { delete work[tab]; dirty(); draw(); };
+  wireTimes($(".m-times", ed), () => { ed.classList.add("dirty"); $(".m-save", ed).disabled = false; changed.add("times"); });
+  $(".m-add", ed).onclick = () => { if (areas().length >= 6) return toast("At most 6 areas per site."); areas().push({ label: "watermark", x: 62, y: 88, w: 34, h: 8 }); draw(); dirty(); };
   const send = (body) => call("POST", `sites/${encodeURIComponent(x.id)}/watermarks`, body);
   const page = "/" + KIND_PAGE[siteKind(x)];
+  const sendAll = async (w, times, which) => {   // the base areas (with the timed marks), then each shape that changed
+    if (which.has("all") || which.has("times")) await send({ areas: w.all, times });
+    for (const k of MARK_SHAPES.slice(1)) if (which.has(k)) await send(w[k] ? { shape: k, areas: w[k] } : { shape: k, same: true });
+  };
   $(".m-save", ed).onclick = async () => {
     ed.classList.remove("dirty");
-    const now = areas.map((a) => ({ ...a })), wasOwn = !!x.watermarks_own || !!x.trim_own;
-    const times = readTimes($(".m-times", ed));
-    await act(`Changed the watermark marks of “${x.name}”`, () => send({ areas: now, times }),
-      () => wasOwn ? send({ areas: before, times: x.times }) : send({ reset: true }), page)
+    const now = JSON.parse(JSON.stringify(work)), which = new Set(changed), times = readTimes($(".m-times", ed)), wasOwn = !!x.watermarks_own || !!x.trim_own;
+    await act(`Changed the watermark marks of “${x.name}”`, () => sendAll(now, times, which),
+      async () => { if (wasOwn) await sendAll(before, x.times, which); else { await send({ reset: true }); await sendAll(before, x.times, new Set(Object.keys(by0))); } }, page)
       .then(() => toast(`Watermark areas of ${x.name} saved`)).catch(() => ed.classList.add("dirty"));
   };
-  $(".m-reset", ed)?.addEventListener("click", () => act(`Set the watermark areas of “${x.name}” back to the default`, () => send({ reset: true }), () => send({ areas: before }), page).catch(() => {}));
+  $(".m-reset", ed)?.addEventListener("click", () => act(`Set the watermark areas of “${x.name}” back to the default`, () => send({ reset: true }),
+    () => sendAll(before, x.times, new Set(["all", ...Object.keys(by0)])), page).catch(() => {}));
   draw();
 }
 
@@ -2339,33 +2456,44 @@ function wireBrandPanel(panel, stageEd, initial, inherited, onChange = () => {})
 // Each has its own place for every shape (and may have a different one per shape), used wherever it's added.
 // Pictures are kept in user-data/watermarks/pictures/, apart from the image catalog.
 const WM_TABS = ["vertical", "portrait", "square", "landscape", "pin", "classic"];
+const WM_SORTS = { name: ["Name A–Z", (a, b) => a.name.localeCompare(b.name)], newest: ["Newest first", (a, b) => (b.created || "").localeCompare(a.created || "")],
+  kind: ["Kind", (a, b) => (a.kind || "").localeCompare(b.kind || "") || a.name.localeCompare(b.name)] };
+const WM_FILTERS = { all: ["All", () => true], text: ["Text", (m) => m.kind === "text"], picture: ["Pictures", (m) => m.kind !== "text"], waiting: ["Waiting", (m) => !!m.waiting] };
 function renderWatermarks() {
-  const folders = S.watermark_folders || [], list = marksList();
-  const row = (m) => `<div class="wm-row" data-wm="${esc(m.id)}" draggable="true" data-tip="Drag it into a folder, or out of one">${m.waiting ? `<span class="b-thumb wm-wait">⏳</span>` : markThumb(m)}
-      <div class="grow"><div>${esc(m.name)}</div><div class="muted" style="font-size:12px">${m.waiting ? `waiting for a picture from ${esc(siteOf(m.waiting.site)?.name || m.waiting.site)}: download it there <button type="button" class="ghost small wm-cancel">Stop waiting</button>` : m.kind === "text" ? `“${esc(m.text)}” · ${esc(fontOf(m.font).name)} · ${esc(TEXT_STYLES[m.style || "shadow"])}` : "picture"}${Object.keys(m.places || {}).length ? ` · its own place for ${Object.keys(m.places).map((k) => SHAPES[k]?.[0] || k).join(", ")}` : ""}</div></div>
-      <select class="wm-move" aria-label="Folder" data-tip="Move it to a folder"><option value="">No folder</option>${folders.map((f) => `<option ${f === (m.folder || "") ? "selected" : ""}>${esc(f)}</option>`).join("")}</select>
-      <button type="button" class="ghost small icon-only wm-edit" data-tip="Edit: name, text, font, picture, where it sits" aria-label="Edit">✎</button>
-      <button type="button" class="danger small icon-only wm-del" data-tip="Delete it" aria-label="Delete">🗑</button></div>`;
+  if (view.reelId) return renderMarkPage(view.reelId);
+  const folders = S.watermark_folders || [], ctl = cardControls("wm", WM_SORTS, WM_FILTERS, marksList(), (m) => [m.name, m.text, m.folder].join(" "));
+  const list = ctl.list;
+  const card = (m) => `<div class="wm-card" data-wm="${esc(m.id)}" draggable="true" data-tip="Click to edit; drag it into a folder or out of one">
+      <div class="wm-card-pic">${m.waiting ? `<span class="wm-wait">⏳</span>` : m.kind === "text" ? `<span style="${esc(markTextCss(m))};font-size:20px">${esc(m.text || m.name)}</span>`
+        : m.file ? `<img src="/${esc(m.file)}" alt="">` : `<span class="muted">no picture</span>`}</div>
+      <div class="wm-card-name">${esc(m.name)}</div>
+      <div class="muted wm-card-sub">${m.waiting ? `waiting for ${esc(siteOf(m.waiting.site)?.name || m.waiting.site)} <button type="button" class="ghost small wm-cancel">Stop</button>`
+        : m.kind === "text" ? `${esc(fontOf(m.font).name)} · ${esc(TEXT_STYLES[m.style || "shadow"])}` : "picture"}${Object.keys(m.places || {}).length ? ` · ${Object.keys(m.places).length} own place${Object.keys(m.places).length === 1 ? "" : "s"}` : ""}</div>
+      <div class="wm-card-acts"><select class="wm-move" aria-label="Folder" data-tip="Move it to a folder"><option value="">No folder</option>${folders.map((f) => `<option ${f === (m.folder || "") ? "selected" : ""}>${esc(f)}</option>`).join("")}</select>
+        <button type="button" class="danger small icon-only wm-del" data-tip="Delete it" aria-label="Delete">🗑</button></div></div>`;
   const loose = list.filter((m) => !folders.includes(m.folder || ""));
+  const searching = ctl.searching;
   $("#main").innerHTML = `
     <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Watermarks</h2>${help("Make your watermarks here: a picture (a PNG with a see-through background works best) or a line of text in a font, colour and style of your choice, with a live preview. Set where each sits for every video shape. Projects, videos and clips then add them in their Crop & watermark section (several at once if you like). Pictures are kept in user-data/watermarks/pictures/, apart from Catalog → Images.")}</div>
-      <span class="row" style="gap:6px"><button type="button" id="wm-new">+ New watermark</button>
+      <span class="row" style="gap:6px"><button type="button" class="icon-only" id="wm-new" data-tip="New watermark" aria-label="New watermark">＋</button>
         <button type="button" class="ghost" id="wm-gen" data-tip="Describe a logo and have an image site from the catalog draw it">✨ Make on a site</button>
         <button type="button" class="ghost icon-btn" id="wm-newfolder" data-tip="New folder" aria-label="New folder">${ICON.folderPlus}</button></span></div></div>
-    <div class="card wm-list">
-      ${!list.length && !folders.length ? `<div class="empty">No watermarks yet: press <b>+ New watermark</b>.</div>` : ""}
-      ${loose.map(row).join("")}
-      ${folders.map((f, n) => { const xs = list.filter((m) => m.folder === f); return `<details class="wm-folder" id="wmf-${n}-${esc(f.replace(/[^a-z0-9]+/gi, "-"))}" data-folder="${esc(f)}">
+    ${marksList().length ? ctl.html : ""}
+    <div class="wm-list">
+      ${!marksList().length && !folders.length ? `<div class="empty">No watermarks yet: press <b>＋</b>.</div>` : !list.length ? `<div class="empty">Nothing matches.</div>` : ""}
+      <div class="card-grid wm-grid">${loose.map(card).join("")}</div>
+      ${folders.map((f, n) => { const xs = list.filter((m) => m.folder === f); if (searching && !xs.length) return ""; return `<details class="wm-folder" id="wmf-${n}-${esc(f.replace(/[^a-z0-9]+/gi, "-"))}" data-folder="${esc(f)}" ${searching ? "open" : ""}>
         <summary>📁 <span class="grow">${esc(f)}</span><span class="side-count">${xs.length}</span>
           <span class="folder-acts"><button type="button" class="mini-btn wmf-rename" data-tip="Rename folder" aria-label="Rename folder">${ICON.pen}</button><button type="button" class="mini-btn wmf-remove" data-tip="Remove folder (its watermarks stay, outside folders)" aria-label="Remove folder">${ICON.cross}</button></span></summary>
-        ${xs.map(row).join("") || `<div class="folder-empty">Empty: move watermarks here with their folder menu</div>`}</details>`; }).join("")}
+        ${xs.length ? `<div class="card-grid wm-grid">${xs.map(card).join("")}</div>` : `<div class="folder-empty">Empty: drag watermarks here</div>`}</details>`; }).join("")}
     </div>`;
-  $("#wm-new").onclick = () => markEditor(null);
+  ctl.wire();
+  $("#wm-new").onclick = () => go("watermarks", "new");
   $("#wm-gen").onclick = () => markFromSite();
   // drag a watermark onto a folder (or onto the list outside folders) to move it
   const listBox = $(".wm-list");
-  listBox.addEventListener("dragstart", (e) => { const r = e.target.closest?.(".wm-row"); if (!r) return; e.dataTransfer.setData("text/x-wm", r.dataset.wm); e.dataTransfer.effectAllowed = "move"; r.classList.add("dragging"); hideTip(); });
-  listBox.addEventListener("dragend", () => $$(".wm-row.dragging, .drop-on").forEach((x) => x.classList.remove("dragging", "drop-on")));
+  listBox.addEventListener("dragstart", (e) => { const r = e.target.closest?.(".wm-card"); if (!r) return; e.dataTransfer.setData("text/x-wm", r.dataset.wm); e.dataTransfer.effectAllowed = "move"; r.classList.add("dragging"); hideTip(); });
+  listBox.addEventListener("dragend", () => $$(".wm-card.dragging, .drop-on").forEach((x) => x.classList.remove("dragging", "drop-on")));
   listBox.addEventListener("dragover", (e) => {
     if (!e.dataTransfer.types.includes("text/x-wm")) return;
     e.preventDefault();
@@ -2394,8 +2522,8 @@ function renderWatermarks() {
   });
   $$("[data-wm]").forEach((el) => {
     const m = markOf(el.dataset.wm);
+    el.onclick = (e) => { if (!e.target.closest("select, button")) go("watermarks", m.id); };
     $(".wm-move", el).onchange = (e) => editStep(`Moved the watermark “${m.name}” ${e.target.value ? `to “${e.target.value}”` : "out of its folder"}`, "watermarks", { id: m.id, folder: e.target.value }, { id: m.id, folder: m.folder || "" }, pagePath(), false).catch(() => {});
-    $(".wm-edit", el).onclick = () => markEditor(m);
     $(".wm-cancel", el)?.addEventListener("click", () => call("POST", `watermarks/${m.id}/cancel`).catch(() => {}));
     $(".wm-del", el).onclick = async () => {
       if (!confirm(`Delete the watermark “${m.name}”? Videos already built keep it; new builds leave it off. This can't be undone.`)) return;
@@ -2444,114 +2572,142 @@ function markFolderDialog(old = "") {
     else await act(`Made the watermark folder “${name}”`, () => call("POST", "watermarks/folders", { name }), () => call("DELETE", `watermarks/folders/${encodeURIComponent(name)}`)).catch(() => {});
   });
 }
-// Make or edit one watermark, with a live preview on each shape. Text uses the same Mac font the build uses, so what
-// you see is what's stamped. Its place: one for every shape, and optionally its own for a shape ("Only for this shape").
-function markEditor(m) {
+// Make or edit one watermark on a page of its own (/watermarks/<id> or /watermarks/new), laid out like the video editor:
+// the form on the left, a large preview canvas in the middle with the shapes above it, its place on the right. Text uses
+// the same Mac font the build uses, so what you see is what's stamped. Its place: one for every shape, and optionally its
+// own for a shape ("Only for this shape"). Changes wait in memory (WMED) until Save, so a redraw or a visit elsewhere keeps them.
+const WMED = { id: "", st: null, file: null, tab: "vertical", dirty: false };
+function renderMarkPage(id) {
+  const m = id === "new" ? null : markOf(id);
+  if (id !== "new" && !m) { $("#main").innerHTML = `<div class="empty">That watermark isn't here any more. <a href="/watermarks">Back to the watermarks</a></div>`; return; }
   const fonts = S.watermark_fonts || [];
-  const st = m ? { ...m, place: { ...BRAND_DEFAULT, ...(m.place || {}) }, places: JSON.parse(JSON.stringify(m.places || {})) }
-    : { kind: "text", name: "", text: "", color: "#ffffff", font: fonts[0]?.id || "", style: "shadow", folder: "", place: { ...BRAND_DEFAULT, size: 5 }, places: {} };
-  let tab = "vertical", file = null;
-  modal(`<h2>${m ? `Edit “${esc(m.name)}”` : "New watermark"}</h2>
-    <div class="wm-editor">
-      <div class="wm-form">
-        <label>Name</label><input name="name" maxlength="40" required value="${esc(st.name)}" placeholder="e.g. My logo">
-        <div class="row" style="gap:14px;margin-top:10px">${[["text", "Aa Text"], ["picture", "🖼 Picture"]].map(([k, l]) => `<label class="check" style="margin:0"><input type="radio" name="kind" value="${k}" ${st.kind === k ? "checked" : ""}> ${l}</label>`).join("")}</div>
-        <div class="we-text">
+  if (WMED.id !== id || !WMED.st) Object.assign(WMED, { id, file: null, tab: "vertical", dirty: false,
+    st: m ? { ...m, place: { ...BRAND_DEFAULT, ...(m.place || {}) }, places: JSON.parse(JSON.stringify(m.places || {})) }
+      : { kind: "text", name: "", text: "", color: "#ffffff", font: fonts[0]?.id || "", style: "shadow", folder: "", place: { ...BRAND_DEFAULT, size: 5 }, places: {} } });
+  const st = WMED.st;
+  $("#main").innerHTML = `<div class="wm-page ${WMED.dirty ? "dirty" : ""}">
+    <div class="re-top">
+      <a href="/watermarks" class="re-back" data-tip="Back to the watermarks">←</a>
+      <input class="re-title we-name" maxlength="40" value="${esc(st.name)}" placeholder="Name, e.g. My logo" aria-label="Name">
+      <span class="badge">${m ? "editing" : "new"}</span><span class="grow"></span>
+      <span class="muted we-state" style="font-size:12px">${WMED.dirty ? "not saved yet" : ""}</span>
+      ${m ? `<button type="button" class="danger small icon-only we-del" data-tip="Delete it" aria-label="Delete">🗑</button>` : ""}
+      <button type="button" class="ghost we-cancel">${WMED.dirty ? "Discard changes" : "Close"}</button><button type="button" class="we-save">Save watermark</button>
+    </div>
+    <div class="wm-ed-grid">
+      <section class="re-desk wm-form">
+        <div class="re-pane-h">What it is</div>
+        <div class="row" style="gap:14px">${[["text", "Aa Text"], ["picture", "🖼 Picture"]].map(([k, l]) => `<label class="check" style="margin:0"><input type="radio" name="we-kind" value="${k}" ${st.kind === k ? "checked" : ""}> ${l}</label>`).join("")}</div>
+        <div class="we-text" ${st.kind === "text" ? "" : "hidden"}>
           <label>Text</label><input class="we-words" maxlength="60" value="${esc(st.text || "")}" placeholder="e.g. @pixel.studios">
           <label>Font</label><select class="we-font">${fonts.map((f) => `<option value="${esc(f.id)}" ${f.id === st.font ? "selected" : ""} style="font-family:'${esc(f.css)}';font-weight:${f.weight}">${esc(f.name)}</option>`).join("")}</select>
           <div class="row" style="gap:10px;margin-top:8px"><label class="b-range">Colour <input type="color" class="we-color" value="${esc(st.color || "#ffffff")}" style="width:44px;height:30px;padding:2px"></label>
             <label class="b-range">Style <select class="we-style">${Object.entries(TEXT_STYLES).map(([k, l]) => `<option value="${k}" ${k === (st.style || "shadow") ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
         </div>
-        <div class="we-pic">
+        <div class="we-pic" ${st.kind === "picture" ? "" : "hidden"}>
           <label>Picture</label>
-          <label class="ghost-btn small" style="cursor:pointer">${m?.file ? "Replace the picture…" : "Choose a picture…"}<input type="file" class="we-file" accept="image/png,image/jpeg,image/webp,image/heic" hidden></label>
-          <span class="muted we-file-name" style="font-size:12px">${m?.file ? "" : "a PNG with a see-through background works best"}</span>
+          <label class="ghost-btn small" style="cursor:pointer">${m?.file || WMED.file ? "Replace the picture…" : "Choose a picture…"}<input type="file" class="we-file" accept="image/png,image/jpeg,image/webp,image/heic" hidden></label>
+          <span class="muted we-file-name" style="font-size:12px">${WMED.file ? esc(WMED.file.name) : m?.file ? "" : "a PNG with a see-through background works best"}</span>
         </div>
         <label>Folder</label><select class="we-folder"><option value="">No folder</option>${(S.watermark_folders || []).map((f) => `<option ${f === st.folder ? "selected" : ""}>${esc(f)}</option>`).join("")}</select>
-      </div>
-      <div class="wm-place">
-        <div class="row" style="gap:6px"><b style="font-size:13px">Where it sits</b>${help("Its place on every video it's added to: drag it on the preview, use the arrows, and set its size (a picture: % of the width; text: % of the height) and opacity. Pick a shape to see it there. Tick “Only for this shape” to give that shape a place of its own; the others keep the shared one. Projects, videos and clips can still move it for themselves.")}</div>
-        <div class="we-tabs">${WM_TABS.map((k) => `<button type="button" class="ghost small we-tab" data-shape="${k}">${esc(SHAPES[k][0].split(" ")[1])}</button>`).join("")}</div>
+      </section>
+      <section class="re-stage wm-canvas">
+        <div class="we-tabs">${WM_TABS.map((k) => `<button type="button" class="ghost small we-tab" data-shape="${k}">${esc(SHAPES[k][0])}</button>`).join("")}</div>
         <div class="we-stage-box"><div class="we-stage"><div class="we-sample"><span>Your video</span></div></div></div>
+      </section>
+      <section class="re-insp wm-place">
+        <div class="re-pane-h">Where it sits ${help("Its place on every video it's added to: drag it on the canvas, use the arrows, and set its size (a picture: % of the width; text: % of the height) and opacity. Pick a shape above the canvas to see it there. Tick “Only for this shape” to give that shape a place of its own (a dot on its tab); the others keep the shared one. Projects, videos and clips can still move it for themselves.")}</div>
+        <div class="muted we-for" style="font-size:12px"></div>
         <label class="check" style="margin:6px 0 0"><input type="checkbox" class="we-own"> Only for this shape</label>
-        <div class="row" style="gap:12px;margin-top:6px">
-          <label class="b-range">Size <input type="range" class="we-size" min="2" max="60" step="1"><span class="b-v"></span></label>
-          <label class="b-range">Opacity <input type="range" class="we-op" min="5" max="100" step="5"><span class="b-v"></span></label>
-          ${posGrid()}</div>
-      </div>
-    </div>
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Save watermark</button></div>`,
-  async (fd) => {
-    const name = String(fd.get("name") || "").trim();
-    if (!name) { toast("Give the watermark a name."); return false; }
-    if (st.kind === "text" && !st.text.trim()) { toast("Write its text."); return false; }
-    if (st.kind === "picture" && !file && !m?.file) { toast("Choose a picture for it."); return false; }
-    const body = { name, kind: st.kind, text: st.text, color: st.color, font: st.font, style: st.style, folder: st.folder, place: st.place, places: st.places };
-    const upload = (id) => file ? call("POST", `watermarks/${id}/image`, file, { "X-Filename": encodeURIComponent(file.name) }) : null;
-    try {
-      if (m) {
-        const before = { id: m.id, name: m.name, kind: m.kind, text: m.text || "", color: m.color || "#ffffff", font: m.font || fonts[0]?.id, style: m.style || "shadow", folder: m.folder || "", place: m.place || { ...BRAND_DEFAULT }, places: m.places || {} };
-        await editStep(`Changed the watermark “${name}”`, "watermarks", { id: m.id, ...body }, before, pagePath(), false);
-        await upload(m.id);
-      } else {
-        let id = "";
-        await act(`Made the watermark “${name}”`, async () => { const w = await call("POST", "watermarks", body); id = w.id; await upload(id); return w; },
-          () => call("DELETE", `watermarks/${id}`));
-      }
-      toast(`Watermark “${name}” saved. Add it in any project's, video's or clip's Crop & watermark section.`);
-    } catch { return false; }
-  });
-  const root = $("#modal-body"), stage = $(".we-stage", root);
-  const cur = () => st.places[tab] || st.place;
+        <label class="b-range" style="margin-top:10px">Size <input type="range" class="we-size" min="2" max="60" step="1"><span class="b-v"></span></label>
+        <label class="b-range">Opacity <input type="range" class="we-op" min="5" max="100" step="5"><span class="b-v"></span></label>
+        <div style="margin-top:8px">${posGrid()}</div>
+      </section>
+    </div></div>`;
+  const root = $("#main .wm-page"), stage = $(".we-stage", root);
+  const cur = () => st.places[WMED.tab] || st.place;
+  const dirty = () => { if (!WMED.dirty) { WMED.dirty = true; root.classList.add("dirty"); $(".we-state", root).textContent = "not saved yet"; $(".we-cancel", root).textContent = "Discard changes"; } };
   const draw = () => {
+    const tab = WMED.tab, R = SHAPES[tab][1];
     $(".we-text", root).hidden = st.kind !== "text";
     $(".we-pic", root).hidden = st.kind !== "picture";
-    stage.style.aspectRatio = String(SHAPES[tab][1]);
-    stage.style.width = SHAPES[tab][1] >= 1 ? "260px" : Math.round(260 * SHAPES[tab][1] * 1.25) + "px";
-    $$(".we-tab", root).forEach((b) => b.classList.toggle("on", b.dataset.shape === tab));
-    $$(".we-tab", root).forEach((b) => b.classList.toggle("own", !!st.places[b.dataset.shape]));
+    stage.style.aspectRatio = String(R);
+    stage.style.width = R >= 1 ? "min(520px, 100%)" : `min(${Math.round(440 * R)}px, 100%)`;
+    $$(".we-tab", root).forEach((b) => { b.classList.toggle("on", b.dataset.shape === tab); b.classList.toggle("own", !!st.places[b.dataset.shape]); });
     $(".we-own", root).checked = !!st.places[tab];
+    $(".we-for", root).textContent = `${SHAPES[tab][0]}: ${st.places[tab] ? "its own place" : "the place it has in every shape"}`;
     const pl = cur();
     $(".we-size", root).value = pl.size; $(".we-size", root).nextElementSibling.textContent = Math.round(pl.size) + "%";
     $(".we-op", root).value = pl.opacity; $(".we-op", root).nextElementSibling.textContent = Math.round(pl.opacity) + "%";
     $$(".brand-mark", stage).forEach((x) => x.remove());
     const el = markEl(st, pl, true);
     stage.append(el); fitInside(el, stage);
-    dragMark(el, stage, (x, y) => { Object.assign(cur(), { x, y }); });
+    dragMark(el, stage, (x, y) => { Object.assign(cur(), { x, y }); dirty(); });
   };
+  $(".we-name", root).addEventListener("input", (e) => { st.name = e.target.value; dirty(); });
   root.addEventListener("change", (e) => {
     const t = e.target;
-    if (t.name === "kind") { st.kind = t.value; if (!m) st.place.size = st.kind === "text" ? 5 : 18; }
-    if (t.matches(".we-font")) st.font = t.value;
-    if (t.matches(".we-style")) st.style = t.value;
-    if (t.matches(".we-folder")) st.folder = t.value;
-    if (t.matches(".we-own")) { if (t.checked) st.places[tab] = { ...st.place }; else delete st.places[tab]; }
-    if (t.matches(".we-file") && t.files[0]) {
-      file = t.files[0]; st._url = URL.createObjectURL(file); st.kind = "picture";
-      $(".we-file-name", root).textContent = file.name;
-      $$("input[name=kind]", root).forEach((x) => { x.checked = x.value === "picture"; });
-    }
-    draw();
+    if (t.name === "we-kind") { st.kind = t.value; if (!m) st.place.size = st.kind === "text" ? 5 : 18; }
+    else if (t.matches(".we-font")) st.font = t.value;
+    else if (t.matches(".we-style")) st.style = t.value;
+    else if (t.matches(".we-folder")) st.folder = t.value;
+    else if (t.matches(".we-own")) { if (t.checked) st.places[WMED.tab] = { ...st.place }; else delete st.places[WMED.tab]; }
+    else if (t.matches(".we-file") && t.files[0]) {
+      WMED.file = t.files[0]; st._url = URL.createObjectURL(WMED.file); st.kind = "picture";
+      $(".we-file-name", root).textContent = WMED.file.name;
+      $$("input[name=we-kind]", root).forEach((x) => { x.checked = x.value === "picture"; });
+    } else return;
+    dirty(); draw();
   });
   root.addEventListener("input", (e) => {
     const t = e.target;
-    if (t.matches(".we-words")) { st.text = t.value; draw(); }
-    if (t.matches(".we-color")) { st.color = t.value; draw(); }
-    if (t.matches(".we-size")) { cur().size = Number(t.value); draw(); }
-    if (t.matches(".we-op")) { cur().opacity = Number(t.value); draw(); }
+    if (t.matches(".we-words")) st.text = t.value;
+    else if (t.matches(".we-color")) st.color = t.value;
+    else if (t.matches(".we-size")) cur().size = Number(t.value);
+    else if (t.matches(".we-op")) cur().opacity = Number(t.value);
+    else return;
+    dirty(); draw();
   });
   root.addEventListener("click", (e) => {
     const tb = e.target.closest(".we-tab"), pos = e.target.closest("[data-pos]");
-    if (tb) { tab = tb.dataset.shape; draw(); }
-    if (pos) { const [x, y] = pos.dataset.pos.split(",").map(Number); Object.assign(cur(), { x, y }); draw(); }
+    if (tb) { WMED.tab = tb.dataset.shape; draw(); }
+    if (pos) { const [x, y] = pos.dataset.pos.split(",").map(Number); Object.assign(cur(), { x, y }); dirty(); draw(); }
   });
+  const close = () => { Object.assign(WMED, { id: "", st: null, file: null, dirty: false }); go("watermarks"); };
+  $(".we-cancel", root).onclick = () => { if (!WMED.dirty || confirm("Discard your changes to this watermark?")) close(); };
+  $(".we-del", root)?.addEventListener("click", async () => {
+    if (!confirm(`Delete the watermark “${m.name}”? Videos already built keep it; new builds leave it off. This can't be undone.`)) return;
+    if (await call("DELETE", `watermarks/${m.id}`).catch(() => null)) { toast(`Deleted “${m.name}”`); close(); }
+  });
+  $(".we-save", root).onclick = async () => {
+    const name = String(st.name || "").trim();
+    if (!name) { $(".we-name", root).focus(); return toast("Give the watermark a name."); }
+    if (st.kind === "text" && !String(st.text || "").trim()) return toast("Write its text.");
+    if (st.kind === "picture" && !WMED.file && !m?.file) return toast("Choose a picture for it.");
+    const body = { name, kind: st.kind, text: st.text || "", color: st.color, font: st.font, style: st.style, folder: st.folder || "", place: st.place, places: st.places };
+    const file = WMED.file, upload = (wid) => file ? call("POST", `watermarks/${wid}/image`, file, { "X-Filename": encodeURIComponent(file.name) }) : null;
+    try {
+      if (m) {
+        const before = { id: m.id, name: m.name, kind: m.kind, text: m.text || "", color: m.color || "#ffffff", font: m.font || fonts[0]?.id, style: m.style || "shadow", folder: m.folder || "", place: m.place || { ...BRAND_DEFAULT }, places: m.places || {} };
+        await editStep(`Changed the watermark “${name}”`, "watermarks", { id: m.id, ...body }, before, "/watermarks", false);
+        await upload(m.id);
+      } else {
+        let nid = "";
+        await act(`Made the watermark “${name}”`, async () => { const w = await call("POST", "watermarks", body); nid = w.id; await upload(nid); return w; },
+          () => call("DELETE", `watermarks/${nid}`), "/watermarks");
+      }
+      toast(`Watermark “${name}” saved. Add it in any project's, video's or clip's Crop & watermark section.`);
+      close();
+    } catch { /* the error is shown */ }
+  };
   draw();
 }
 
 // Where a site puts its watermark, drawn over a picture: shaded boxes marked "watermark" (Catalog → the site → Watermark areas).
-const wmAreas = (siteId) => (siteOf(siteId)?.watermarks || []).map((a) =>
+const siteMarksFor = (site, shape) => (shape && site?.watermarks_by_shape?.[shape]) || site?.watermarks || [];
+const wmAreas = (siteId, shape) => siteMarksFor(siteOf(siteId), shape).map((a) =>
   `<div class="wm-area" style="left:${a.x}%;top:${a.y}%;width:${a.w}%;height:${a.h}%"><span>${esc(a.label || "watermark")}</span></div>`).join("");
-const fillMarks = (root, siteId) => $$(".wm-layer", root).forEach((l) => l.innerHTML = wmAreas(siteId));
+const fillMarks = (root, siteId) => $$(".wm-layer", root).forEach((l) => l.innerHTML = wmAreas(siteId, l.closest("[data-src]")?.dataset.src));
 
 // The size picker of a version: a button, and a menu whose groups (Instagram, YouTube, …, Your sizes, Plain shapes)
 // open and close, ending with "+ Add a custom size…" (saved in settings, for every project).
@@ -2581,7 +2737,7 @@ function cropEditor(c = {}, srcFmt = "vertical", projectId = "", v = null) {
   const ratio = v ? sizeInfo(pick).ratio : SHAPES[srcFmt][1];
   const num = (k) => +Math.max(0, Math.min(90, Number(c[k] || 0))).toFixed(1);
   const has = projectId && reelsOf(projectId).some((r) => r.clips.some((x) => x.status === "ready"));
-  return `<div class="crop-ed" data-project="${esc(projectId)}" data-shape="${esc(shape)}" data-ratio="${ratio}" ${v ? `data-vid="${esc(v.id || "")}"` : "data-main"}>
+  return `<div class="crop-ed" data-project="${esc(projectId)}" data-shape="${esc(shape)}" data-src="${esc(srcFmt)}" data-ratio="${ratio}" ${v ? `data-vid="${esc(v.id || "")}"` : "data-main"}>
     <div class="crop-head">
       ${v ? `<input class="crop-name" maxlength="40" value="${esc(v.name || "")}" placeholder="Name, e.g. Square for the feed" aria-label="Version name">
         ${sizePicker(pick)}`
@@ -2594,7 +2750,7 @@ function cropEditor(c = {}, srcFmt = "vertical", projectId = "", v = null) {
         <div class="crop-under"><span>Your video</span></div>
         <div class="crop-keep" data-tip="Drag the edges or corners; drag the middle to move the box">
           ${["n", "s", "e", "w", "ne", "nw", "se", "sw"].map((h) => `<i class="h h-${h}" data-h="${h}"></i>`).join("")}</div>
-        <div class="wm-layer">${wmAreas(projectOf(projectId)?.site)}</div>
+        <div class="wm-layer">${wmAreas(projectOf(projectId)?.site, srcFmt)}</div>
       </div>
       <div class="crop-side">
         <div class="crop-grid">${EDGES.map((k) => `<div><span class="muted" style="font-size:11px">${k} %</span><input type="number" min="0" max="90" step="0.5" data-edge="${k}" value="${num(k)}"></div>`).join("")}</div>
@@ -2658,6 +2814,7 @@ function wireCropVersions(box, onChange = () => {}) {
   box.setSource = (fmt) => {
     box.dataset.src = fmt;
     $$(".crop-ed", box).forEach((ed) => {
+      ed.dataset.src = fmt;
       if (ed.hasAttribute("data-main")) { ed.dataset.shape = fmt; ed.dataset.ratio = SHAPES[fmt][1]; $(".crop-main-shape", ed).textContent = mainShapeNote(fmt); }
       const st = $(".crop-stage", ed);
       if (!$("video", st)) st.style.cssText = stageSize(fmt);
@@ -2765,7 +2922,7 @@ function wireCrop(ed, onChange = () => {}) {
   });
   $(".crop-site", ed)?.addEventListener("click", () => {
     const pr = projectOf(ed.dataset.project), sid = pr?.site || $("#ep-site")?.value;
-    const c = siteAreasCrop(siteOf(sid));
+    const c = siteAreasCrop(siteOf(sid), ed.dataset.src || "vertical");
     if (!EDGES.some((k) => c[k])) return toast(`${siteOf(sid)?.name || "This site"} has no watermark areas in the catalog yet.`);
     set(c);
   });
@@ -2806,6 +2963,7 @@ function renderProject(p) {
         <div class="row" style="gap:14px"><span id="proj-avatar" style="cursor:pointer" title="Change the project's picture">${avatar(p, 52)}</span>
           <div><h2>${esc(p.name)}</h2><div class="muted">${esc(p.topic)}</div></div></div>
         <div class="row">${site ? `<a href="${esc(site.url)}" target="_blank" rel="noopener">Open ${esc(site.name)} ↗</a>` : `<span class="err">Site “${esc(p.site)}” is missing</span>`}
+          <button class="icon-only" id="new-video" data-tip="New video" aria-label="New video">＋</button>
           <button class="ghost small" id="edit-project">Edit project</button></div>
       </div>
       <div class="project-desc ${p.description ? "" : "muted"}">${p.description ? linkify(p.description) : "No description yet. Add one with <b>Edit project</b>."}</div>
@@ -2835,34 +2993,21 @@ function renderProject(p) {
         <span class="muted" style="font-size:12px">Clips are kept as downloaded and cropped when a video is built, so a saved change applies at the next <b>Build</b>.</span></div>
     </div>
     ${defaultsCard(p)}
+    ${isClipping(p) ? "" : `<div class="card" id="proj-story"><div class="row between"><h3>📖 Story: common characters, places &amp; things</h3><span class="muted" style="font-size:12px">${(p.story_items || []).length || "none yet"}</span></div>
+      ${storyPanel(p.story_items || [], { project: true })}</div>`}
     <div class="card">
-      <h3>New video</h3>
-      <label>Title / idea</label><input id="nr-title" placeholder="e.g. Snow leopard hunting at dawn">
-      <label>Script (optional): voiceover, on-screen text, notes</label>
-      <textarea id="nr-script" rows="4" placeholder="Hook: Did you know snow leopards can't roar?&#10;…"></textarea>
-      ${isClipping(p) ? `
-      <label>Long video to clip (link)</label><input id="nr-source" type="url" placeholder="${esc(p.source_url || "https://…")}">
-      <label>Credit line</label><input id="nr-credit" value="${esc(p.credit || "")}">
-      <label>Moments to cut, one per line (each becomes one clip on ${esc(site?.name || "the site")})</label>
-      <textarea id="nr-prompts" rows="4" placeholder="about 12:30–13:05: the booster lands&#10;timestamp: find it — the crowd cheering"></textarea>`
-      : `<label>Clip ideas, one per line (each becomes one ${esc(site?.name || "site")} generation)</label>
-      <textarea id="nr-prompts" rows="4" placeholder="snow leopard stalking across a ridge&#10;close-up of its eyes&#10;leap towards camera"></textarea>`}
-      <div class="row" style="margin-top:10px">
-        <button id="nr-create">Create &amp; start making clips</button>
-        <button class="ghost" id="nr-script-only">Save script for later</button>
-      </div>
-      <div class="muted" style="font-size:12px;margin-top:6px">"Save script for later" keeps the title, script and clip ideas without starting any videos.</div>
-    </div>
-    <div class="card">
-      <h3>Videos in this project</h3>
-      ${reels.length ? page("proj" + p.id, reels).shown.map((r) => `
-        <div class="reel-link" data-reel="${esc(r.id)}">
-          <div><div>${esc(r.title)}</div><div class="muted" style="font-size:12px">${r.clips.length} clips · ${r.clips.filter((c) => c.status === "ready").length} ready</div></div>
-          <span class="row">${PLATFORMS().flatMap((pl) => recsOf(r, pl).filter(([, x]) => x.state === "posted").map(([acc]) => `<span class="badge posted">${PLAT[pl].name} · ${esc(accLabel(pl, acc))}</span>`)).join("")}${phaseBadge(r)}</span>
-        </div>`).join("") + page("proj" + p.id, reels).more : `<div class="empty">No videos yet.</div>`}
+      <div class="row between"><h3>Videos in this project</h3><span class="muted" style="font-size:12px">${reels.length}</span></div>
+      ${reels.length ? (() => {
+        const c = cardControls("proj" + p.id, PROJ_SORTS, FILTERS, reels, (r) => r.title);
+        const { shown, more } = page("proj" + p.id, c.list);
+        projCtl = c;
+        return c.html + (shown.length ? `<div class="card-grid vcard-grid">${shown.map((r) => videoCard(r)).join("")}</div>${more}` : `<div class="empty">Nothing matches.</div>`);
+      })() : `<div class="empty">No videos yet: press <b>＋</b> at the top to make one.</div>`}
     </div>`;
   wireMore();
+  projCtl?.wire(); projCtl = null;
   wireDefaults(p);
+  wireStory($("#proj-story"), `projects/${p.id}/story`, p.story_items || [], `the project “${p.name}”`);
   const cropBox = $("#proj-crop .crop-versions"), projPanel = $("#proj-crop .brand-panel");
   const projLook = () => ({ ...collectCrops(cropBox), brand: projPanel.value?.() ?? null });
   const cropStart = JSON.stringify({ ...collectCrops(cropBox), brand: p.brand ?? null });
@@ -2880,22 +3025,44 @@ function renderProject(p) {
   $("#edit-project").onclick = $("#proj-avatar").onclick = () => editProject(p);
   $$("[data-pdash]").forEach((b) => b.onclick = () => openDash(b.dataset.pdash, b.dataset.acc));
   $$("[data-reel]").forEach((el) => el.onclick = () => go(p.id, el.dataset.reel));
-  const create = async (stage) => {
-    const prompts = $("#nr-prompts").value.split("\n").map((x) => x.trim()).filter(Boolean);
-    const extra = isClipping(p) ? { source_url: $("#nr-source").value.trim(), credit: $("#nr-credit").value.trim() } : {};
-    const body = { project_id: p.id, title: $("#nr-title").value, script: $("#nr-script").value, prompts, stage, ...extra };
+  $("#new-video").onclick = () => newVideoDialog(p);
+}
+const PROJ_SORTS = Object.fromEntries(Object.entries(SORTS).filter(([k]) => k !== "project"));
+let projCtl = null;
+// ＋ New video (beside Edit project): a pop-up with its title, script and clip ideas.
+function newVideoDialog(p) {
+  const site = siteOf(p.site);
+  modal(`<h2>New video in “${esc(p.name)}”</h2>
+    <label>Title / idea</label><input name="title" required placeholder="e.g. Snow leopard hunting at dawn">
+    <label>Script (optional): voiceover, on-screen text, notes</label>
+    <textarea name="script" rows="4" placeholder="Hook: Did you know snow leopards can't roar?&#10;…"></textarea>
+    ${isClipping(p) ? `
+    <label>Long video to clip (link)</label><input name="source_url" type="url" placeholder="${esc(p.source_url || "https://…")}">
+    <label>Credit line</label><input name="credit" value="${esc(p.credit || "")}">
+    <label>Moments to cut, one per line (each becomes one clip on ${esc(site?.name || "the site")})</label>
+    <textarea name="prompts" rows="4" placeholder="about 12:30–13:05: the booster lands&#10;timestamp: find it — the crowd cheering"></textarea>`
+    : `<label>Clip ideas, one per line (each becomes one ${esc(site?.name || "site")} generation)</label>
+    <textarea name="prompts" rows="4" placeholder="snow leopard stalking across a ridge&#10;close-up of its eyes&#10;leap towards camera"></textarea>`}
+    <div class="row" style="margin-top:16px;justify-content:flex-end;gap:8px">
+      <button value="cancel" class="ghost" formnovalidate>Cancel</button>
+      <button value="script" class="ghost" data-tip="Keeps the title, script and clip ideas without starting any videos">Save script for later</button>
+      <button value="making">Create &amp; start making clips</button></div>`, async (fd) => {
+    const stage = $("#modal-body").dataset.submitter === "script" ? "script" : "making";
+    const prompts = String(fd.get("prompts") || "").split("\n").map((x) => x.trim()).filter(Boolean);
+    const extra = isClipping(p) ? { source_url: String(fd.get("source_url") || "").trim(), credit: String(fd.get("credit") || "").trim() } : {};
+    const body = { project_id: p.id, title: String(fd.get("title") || ""), script: String(fd.get("script") || ""), prompts, stage, ...extra };
     let rid = "";
     const r = await act(`Made the video “${short(body.title)}”`, async () => { const d = await call("POST", "reels", body); rid = d.id; return d; },
       async () => {   // only while nothing was downloaded for it: deleting a video deletes its downloads
         const full = await fetch(`/api/reels/${encodeURIComponent(rid)}`).then((x) => x.json());
         if ((full.clips || []).some((c) => c.original)) throw new Error("it already has downloaded clips; delete it on its page if you mean to");
         await call("DELETE", `reels/${rid}`);
-      }, "/" + p.id);
+      }, "/" + p.id).catch(() => null);
+    if (!r) return false;
     if (stage === "script") toast("Script saved");
+    $("#modal").close();
     go(p.id, r.id);
-  };
-  $("#nr-create").onclick = () => create("making");
-  $("#nr-script-only").onclick = () => create("script");
+  });
 }
 
 // A copy to keep or share without posting: saved in user-data/exports/ under a readable name and shown in Finder.
@@ -2921,11 +3088,12 @@ let clippingView = false;   // the video on screen belongs to a clipping project
 function clipView(c, project, fmt) {
   const crop = cropOf(project, clipReel, c), w = c.width || (fmt === "landscape" ? 16 : 9), h = c.height || (fmt === "landscape" ? 9 : 16);
   const width = w > h ? 240 : w === h ? 190 : 150;
-  return `<div class="crop-ed clip-ed" data-ratio="${SHAPES[fmt][1]}">
+  const src = shapeOfRatio(w / h);
+  return `<div class="crop-ed clip-ed" data-ratio="${SHAPES[fmt][1]}" data-src="${src}">
     <div class="crop-stage" style="aspect-ratio:${w}/${h};width:${width}px">
       <div class="crop-under">${videoBox(`/${c.file}?d=${c.duration}`, "width:100%;height:100%", true)}</div>
       <div class="crop-keep">${["n", "s", "e", "w", "ne", "nw", "se", "sw"].map((x) => `<i class="h h-${x}" data-h="${x}"></i>`).join("")}</div>
-      <div class="wm-layer">${wmAreas(project?.site)}</div>
+      <div class="wm-layer">${wmAreas(project?.site, src)}</div>
     </div>
     <div hidden>${EDGES.map((k) => `<input type="number" data-edge="${k}" value="${Number(crop[k] || 0)}">`).join("")}<input type="checkbox" class="crop-lock">
       <button type="button" class="crop-reset"></button><button type="button" class="crop-corner"></button></div>
@@ -2942,17 +3110,32 @@ function clipView(c, project, fmt) {
 // The card on a video's page: one crop for every clip of this video (so all its clips come out the same), and its own
 // watermark; both start as the project's.
 let clipReel = null;
+// The monitor in the Crop & watermark tab: a clip of this video (the picked one, else the first with a video) with the
+// video's crop box, the site's watermark areas and your watermarks drawn on it. The tab beside it holds the controls.
+function lookStage(r, p, fmt, c) {
+  const src = c?.file && c.status !== "processing" ? c : r.clips.find((x) => x.file && x.status !== "processing");
+  const w = src?.width || (fmt === "landscape" ? 16 : 9), h = src?.height || (fmt === "landscape" ? 9 : 16);
+  const width = w > h ? 300 : w === h ? 230 : 190;
+  return `<div class="crop-stage" style="aspect-ratio:${w}/${h};width:${width}px">
+      <div class="crop-under">${src ? videoBox(`/${src.file}?d=${src.duration}`, "width:100%;height:100%", true) : `<span>Your video</span>`}</div>
+      <div class="crop-keep" data-tip="Drag the edges or corners; drag the middle to move the box">${["n", "s", "e", "w", "ne", "nw", "se", "sw"].map((x) => `<i class="h h-${x}" data-h="${x}"></i>`).join("")}</div>
+      <div class="wm-layer">${wmAreas(p.site, shapeOfRatio(w / h))}</div></div>
+    <div class="muted re-stage-note">${src ? `On ${esc(clipLabel(src, r.clips.indexOf(src)))}` : "No clip has a video yet"} · the box is what's kept</div>`;
+}
 function reelLookCard(r, p, fmt) {
-  const own = !!r.crop, first = r.clips.find((c) => c.width) || {};
-  const srcFmt = first.width ? (first.width > first.height ? "landscape" : "vertical") : fmt;
-  return `<div class="card" id="reel-look">
-    <div class="row between"><span class="row" style="gap:6px"><h3>Crop &amp; watermark for this video</h3>${help("Set one crop here and every clip of this video is cut the same way (a clip's own crop still wins). Both start as the project's. Grey is what's cut off.")}</span>
-      <span class="muted crop-sum" style="font-size:12px">${own ? "its own crop" : "project's crop"} · ${esc(r.brand ? brandSummary(r.brand) : "project's watermark")}</span></div>
-
-    <div class="row" style="gap:14px;margin-top:8px">
+  const own = !!r.crop, c = cropOf(p, r, null), num = (k) => +Math.max(0, Math.min(90, Number(c[k] || 0))).toFixed(1);
+  return `<div class="re-sec" id="reel-look">
+    <div class="row between"><span class="row" style="gap:6px"><h3 class="re-h">Crop &amp; watermark for this video</h3>${help("Drag the box on the video: everything outside it (red) is cut off. Set one crop here and every clip of this video is cut the same way (a clip's own crop still wins). Both start as the project's. Your watermarks show on the video too: click one to pick it, then drag it. 👁 on the video hides or shows all of this.")}</span></div>
+    <div class="muted crop-sum" style="font-size:12px">${own ? "its own crop" : "project's crop"} · ${esc(r.brand ? brandSummary(r.brand) : "project's watermark")}</div>
+    <div style="display:grid;gap:4px;margin-top:8px">
       <label class="check" style="margin:0"><input type="radio" name="rl-crop" value="project" ${own ? "" : "checked"}> The project's crop</label>
       <label class="check" style="margin:0"><input type="radio" name="rl-crop" value="own" ${own ? "checked" : ""}> One crop for every clip of this video</label></div>
-    ${cropEditor(cropOf(p, r, null), srcFmt, p.id)}
+    <div class="crop-grid" style="margin-top:8px">${EDGES.map((k) => `<div><span class="muted" style="font-size:11px">${k} %</span><input type="number" min="0" max="90" step="0.5" data-edge="${k}" value="${num(k)}"></div>`).join("")}</div>
+    <div class="row" style="margin-top:8px;gap:6px">
+      <label class="check" style="margin:0" data-tip="Keep the box in the video's shape"><input type="checkbox" class="crop-lock" ${c.lock ? "checked" : ""}> Lock shape</label>
+      <button type="button" class="ghost small crop-site" data-tip="Set the box so it cuts away the site's watermark areas">⌖ Site's marks</button>
+      <button type="button" class="ghost small icon-only crop-reset" data-tip="Reset: cut nothing off" aria-label="Reset">↺</button>
+      <button type="button" class="ghost small crop-corner" data-tip="A typical corner watermark: 8% off the bottom">Bottom 8%</button></div>
     ${brandPanel(r.brand, "Same as the project")}
     <div class="row" style="margin-top:10px"><button type="button" id="rl-save" disabled>Save</button>
       <span class="muted" style="font-size:12px">Applies at the next <b>Build</b>.</span></div>
@@ -2961,7 +3144,7 @@ function reelLookCard(r, p, fmt) {
 function wireReelLook(r, p) {
   const card = $("#reel-look");
   if (!card) return;
-  const ed = $(".crop-ed", card), panel = $(".brand-panel", card);
+  const ed = card.closest(".crop-ed"), panel = $(".brand-panel", card);
   const mode = () => $("input[name=rl-crop]:checked", card).value;
   const crop = () => Object.fromEntries(EDGES.map((k) => [k, Number($(`[data-edge=${k}]`, ed).value) || 0]));
   const look = () => ({ crop: mode() === "own" ? crop() : null, brand: panel.value() ?? null });
@@ -2982,9 +3165,9 @@ function wireReelLook(r, p) {
 
 // ---- A project's defaults: every new video starts with them (trims of its clips, its sound, caption site, thumbnail),
 // and each video or clip can change its own later. Trims start from the site's start/end marks in the catalog.
-const siteAreasCrop = (site) => {   // the smallest crop that cuts the site's watermark areas away (as the server does)
+const siteAreasCrop = (site, shape) => {   // the smallest crop that cuts the site's watermark areas away (as the server does)
   const cut = { top: 0, bottom: 0, left: 0, right: 0 };
-  for (const a of site?.watermarks || []) {
+  for (const a of siteMarksFor(site, shape)) {
     const need = { top: a.y + a.h, bottom: 100 - a.y, left: a.x + a.w, right: 100 - a.x };
     const k = Object.keys(need).reduce((m, x) => need[x] < need[m] ? x : m, "top");
     cut[k] = Math.max(cut[k], Math.min(40, Math.ceil(need[k] * 2) / 2));
@@ -3017,8 +3200,8 @@ function defaultsCard(p) {
           <button type="button" class="tog pd-loop" aria-pressed="${a.loop !== false}" data-tip="Loop music shorter than the video" aria-label="Loop">🔁</button></div>
         <label class="b-range">Or make one for each video on <select class="pd-asite"><option value="">—</option>${sitesOfKind("audio").map((x) => `<option value="${esc(x.id)}" ${x.id === a.site ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
       </div></details>
-    <details class="pd-sec" id="pd-cap"><summary>Captions<span class="ep-hint">${esc(siteOf(p.caption_site)?.name || "none chosen")}</span></summary>
-      <label class="b-range" style="margin-top:6px">Caption site for this project's videos <select class="pd-capsite"><option value="">—</option>${sitesOfKind("caption").map((x) => `<option value="${esc(x.id)}" ${x.id === p.caption_site ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label></details>
+    <details class="pd-sec" id="pd-cap"><summary>Captions<span class="ep-hint">${esc(p.caption_site === "none" ? "no captions" : siteOf(p.caption_site)?.name || "none chosen")}</span></summary>
+      <label class="b-range" style="margin-top:6px">Caption site for this project's videos <select class="pd-capsite"><option value="">—</option><option value="none" ${p.caption_site === "none" ? "selected" : ""}>No captions</option>${sitesOfKind("caption").map((x) => `<option value="${esc(x.id)}" ${x.id === p.caption_site ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label></details>
     <details class="pd-sec" id="pd-thumb"><summary>Thumbnails<span class="ep-hint">${tmode === "pool" ? `${(p.thumb_pool || []).length} pictures in turn` : tmode === "none" ? "YouTube picks" : "the project's template"}</span></summary>
       <div class="pd-modes">${[["template", "The template with each video's title (Edit project → YouTube)"], ["pool", "Pictures from Catalog → Images, in turn"], ["none", "None: YouTube picks one"]].map(([k, l]) =>
         `<label class="check" style="margin:0"><input type="radio" name="pd-tmode" value="${k}" ${tmode === k ? "checked" : ""}> ${l}</label>`).join("")}</div>
@@ -3121,12 +3304,21 @@ function wireSound(r) {
 
 // ---- Captions: send the finished video to a caption site, and post the captioned version it gives back.
 function captionSection(r) {
-  if (!r.final) return "";
+  const proj = projectOf(r.project_id), projOff = proj?.caption_site === "none", own = r.captions || "";
+  const choice = `<div class="row" style="gap:8px;margin-top:4px"><label class="b-range">Captions <select id="cap-mode">
+      <option value="" ${own ? "" : "selected"}>Same as the project (${projOff ? "no captions" : "caption it on a site"})</option>
+      <option value="none" ${own === "none" ? "selected" : ""}>No captions</option>
+      <option value="site" ${own === "site" ? "selected" : ""}>Caption it on a site</option></select></label>
+      ${help("No captions: the plain video is posted, even if a captioned version was made. The project's default is in its page → Defaults for every video → Captions.")}</div>`;
+  if (r.captions_off) return `<details class="join-ed" id="cap-ed"><summary>Captions<span class="ep-hint">no captions</span></summary><div class="snd-body">${choice}
+    <div class="muted" style="font-size:12px">The plain video is posted.</div></div></details>`;
+  if (!r.final) return `<details class="join-ed" id="cap-ed"><summary>Captions<span class="ep-hint">build first</span></summary><div class="snd-body">${choice}
+    <div class="muted" style="font-size:12px">Build the video first: the caption site needs the finished video.</div></div></details>`;
   const c = r.captioned || {}, sites = sitesOfKind("caption"), site = siteOf(c.site);
   const status = c.status === "ready" ? (c.stale ? "out of date: the video was rebuilt" : c.use ? "captioned version is posted" : "captioned version not used")
     : c.status === "waiting" ? `waiting for it from ${esc(site?.name || "the site")}` : "none";
   return `<details class="join-ed" id="cap-ed"><summary>Captions<span class="ep-hint">${status}</span></summary>
-    <div class="snd-body">
+    <div class="snd-body">${choice}
       ${c.status === "ready" ? `<div class="row" style="align-items:flex-start;gap:12px">${videoBox(`/user-data/${c.file}?m=${c.made}`, r.final_format === "landscape" ? "width:240px;aspect-ratio:16/9" : "width:130px;aspect-ratio:9/16", true)}
         <div style="display:grid;gap:6px"><div class="muted" style="font-size:12px">From ${esc(site?.name || "a caption site")} · ${secs(c.duration)} s</div>
           ${c.stale ? `<div class="err">The video was rebuilt after this was made, so it's not posted. Caption the new build, or rebuild nothing and add it again.</div>` : ""}
@@ -3141,6 +3333,8 @@ function captionSection(r) {
 }
 function wireCaptions(r) {
   if (!$("#cap-ed")) return;
+  $("#cap-mode")?.addEventListener("change", (e) => editStep(`Set the captions of “${short(r.title)}” to ${e.target.value === "none" ? "none" : e.target.value === "site" ? "a caption site" : "the project's choice"}`,
+    `reels/${r.id}`, { captions: e.target.value || null }, { captions: r.captions || null }, pagePath(), false).catch(() => {}));
   $("#cap-go")?.addEventListener("click", async (e) => {
     const site = siteOf($("#cap-site").value);
     e.target.disabled = true;
@@ -3212,7 +3406,7 @@ document.addEventListener("click", (e) => {
   if (!b) { if (!e.target.closest("#help-pop")) HELP_POP.hidden = true; return; }
   e.preventDefault(); e.stopPropagation();
   if (!HELP_POP.hidden && HELP_POP.dataset.for === b.dataset.help) { HELP_POP.hidden = true; return; }
-  HELP_POP.textContent = b.dataset.help; HELP_POP.dataset.for = b.dataset.help; HELP_POP.hidden = false; hideTip();
+  HELP_POP.textContent = b.dataset.help; HELP_POP.dataset.for = b.dataset.help; HELP_POP.hidden = false; onTop(HELP_POP); hideTip();
   const rr = b.getBoundingClientRect(), w = Math.min(340, innerWidth - 20);
   HELP_POP.style.width = w + "px";
   HELP_POP.style.left = Math.max(10, Math.min(innerWidth - w - 10, rr.left - w / 2)) + "px";
@@ -3246,41 +3440,55 @@ const projectTimes = (p) => p.times || (p.trim ? [...(p.trim.start ? [{ from: 0,
 
 // ---- Captions & hashtags: texts you reuse (user-data/library/). Any caption, description or tags box has "＃ Insert ▾".
 const libList = () => S.library || [];
+const LIB_SORTS = { name: ["Name A–Z", (a, b) => a.name.localeCompare(b.name)], newest: ["Newest first", (a, b) => (b.created || b.updated || "").localeCompare(a.created || a.updated || "")] };
+const LIB_FILTERS = { all: ["All", () => true], hashtags: ["Hashtag sets", (x) => x.kind === "hashtags"], caption: ["Captions and lines", (x) => x.kind === "caption"], demo: ["Examples", (x) => !!x.demo] };
 function renderLibrary() {
-  const group = (kind) => libList().filter((x) => x.kind === kind);
-  const item = (x) => `<div class="card lib-item" data-lib-id="${esc(x.id)}">
-    <div class="row between"><h3>${esc(x.name)}</h3><span class="row" style="gap:4px">
-      <button type="button" class="ghost small l-copy">Copy</button><button type="button" class="ghost small l-edit">Edit</button><button type="button" class="mini-btn l-del" aria-label="Delete" data-tip="Delete it">${ICON.cross}</button></span></div>
-    <div class="lib-text">${esc(x.text)}</div></div>`;
+  const ctl = cardControls("lib", LIB_SORTS, LIB_FILTERS, libList(), (x) => x.name + " " + x.text);
+  const group = (kind) => ctl.list.filter((x) => x.kind === kind);
+  const demos = libList().filter((x) => x.demo);
+  const item = (x) => `<div class="lib-card" data-lib-id="${esc(x.id)}">
+    <div class="row between"><b class="lib-name">${esc(x.name)}</b>${x.demo ? `<span class="badge" data-tip="An example to show how it works: edit it or remove it">example</span>` : ""}</div>
+    <div class="lib-text">${esc(x.text)}</div>
+    <div class="row" style="gap:4px;margin-top:auto"><button type="button" class="ghost small l-copy">Copy</button><button type="button" class="ghost small l-edit">Edit</button>
+      <span class="grow"></span><button type="button" class="mini-btn l-del" aria-label="Delete" data-tip="Delete it">${ICON.cross}</button></div></div>`;
   $("#main").innerHTML = `
-    <div class="card"><h2>Captions &amp; hashtags</h2>
-      <div class="muted">Texts you use again and again: hashtag sets, sign-offs, whole captions. Every caption, description and tags box in the studio has <b>＃ Insert ▾</b> to add one where the cursor is. Kept in <code>user-data/library/</code>.</div></div>
-    <div class="card"><h3>Add one</h3>
-      <div class="row" style="gap:8px"><select id="l-kind"><option value="hashtags">Hashtag set</option><option value="caption">Caption or line</option></select>
-        <input id="l-name" maxlength="60" placeholder="Name, e.g. Nature hashtags" style="flex:1"></div>
-      <textarea id="l-text" rows="3" placeholder="#wildlife #nature #shorts" style="margin-top:8px"></textarea>
-      <div class="row" style="margin-top:8px"><button id="l-add">Save</button><span class="muted" id="l-count" style="font-size:12px"></span></div></div>
-    <div class="side-title">Hashtag sets (${group("hashtags").length})</div>${group("hashtags").map(item).join("") || `<div class="empty">None yet.</div>`}
-    <div class="side-title">Captions and lines (${group("caption").length})</div>${group("caption").map(item).join("") || `<div class="empty">None yet.</div>`}`;
-  const count = () => { const t = $("#l-text").value; $("#l-count").textContent = `${t.length} characters${$("#l-kind").value === "hashtags" ? ` · ${(t.match(/#[\p{L}\p{N}_]+/gu) || []).length} hashtags (Instagram allows 30, about 5 work best)` : ""}`; };
-  $("#l-text").oninput = count; $("#l-kind").onchange = count;
-  $("#l-add").onclick = async () => {
-    const body = { kind: $("#l-kind").value, name: $("#l-name").value.trim(), text: $("#l-text").value.trim() };
-    let id = "";
-    await act(`Saved “${body.name}” in the library`, async () => { const d = await call("POST", "library", id ? { ...body, id } : body); id = d.id; },
-      () => call("DELETE", `library/${id}`), "/library").then(() => toast("Saved")).catch(() => {});
-  };
-  $$(".lib-item").forEach((card) => {
+    <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Captions &amp; hashtags</h2>${help("Texts you use again and again: hashtag sets, sign-offs, whole captions. Every caption, description and tags box in the studio has ＃ Insert ▾ to add one where the cursor is. Kept in user-data/library/.")}</div>
+      <span class="row" style="gap:6px">${demos.length ? `<button type="button" class="ghost small" id="l-undemo" data-tip="Remove the ${demos.length} examples the studio started with">Remove examples</button>` : ""}
+        <button type="button" class="icon-only" id="l-new" data-tip="Add a caption or hashtag set" aria-label="Add one">＋</button></span></div></div>
+    ${libList().length ? ctl.html : ""}
+    ${!libList().length ? `<div class="empty">Nothing saved yet: press <b>＋</b> to add a hashtag set or a caption.</div>`
+      : !ctl.list.length ? `<div class="empty">Nothing matches.</div>`
+      : [["hashtags", "Hashtag sets"], ["caption", "Captions and lines"]].map(([k, t]) => group(k).length ? `<div class="side-title">${t} (${group(k).length})</div><div class="card-grid lib-grid">${group(k).map(item).join("")}</div>` : "").join("")}`;
+  ctl.wire();
+  $("#l-new").onclick = () => libDialog(null);
+  $("#l-undemo")?.addEventListener("click", () => act(`Removed the ${demos.length} examples from Captions & hashtags`, async () => { for (const x of demos) await call("DELETE", `library/${x.id}`); },
+    async () => { for (const x of demos) await call("POST", "library", { kind: x.kind, name: x.name, text: x.text, demo: true }); }, "/library").catch(() => {}));
+  $$(".lib-card").forEach((card) => {
     const x = libList().find((y) => y.id === card.dataset.libId);
     $(".l-copy", card).onclick = () => navigator.clipboard.writeText(x.text).then(() => toast("Copied")).catch(() => toast("Couldn't copy"));
     $(".l-del", card).onclick = () => act(`Deleted “${x.name}” from the library`, () => call("DELETE", `library/${x.id}`),
-      () => call("POST", "library", { kind: x.kind, name: x.name, text: x.text }), "/library").catch(() => {});
-    $(".l-edit", card).onclick = () => modal(`<h2>Edit “${esc(x.name)}”</h2>
-      <label>Name</label><input name="name" maxlength="60" required value="${esc(x.name)}">
-      <label>Text</label><textarea name="text" rows="5" required>${esc(x.text)}</textarea>
-      <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Save</button></div>`,
-      (fd) => editStep(`Edited “${x.name}” in the library`, "library", { id: x.id, name: fd.get("name"), text: fd.get("text") }, { id: x.id, name: x.name, text: x.text }, "/library", false).catch(() => false));
+      () => call("POST", "library", { kind: x.kind, name: x.name, text: x.text, ...(x.demo ? { demo: true } : {}) }), "/library").catch(() => {});
+    $(".l-edit", card).onclick = () => libDialog(x);
   });
+}
+// ＋ (Captions & hashtags) adds one; Edit changes one. Same pop-up.
+function libDialog(x) {
+  modal(`<h2>${x ? `Edit “${esc(x.name)}”` : "Add a caption or hashtag set"}</h2>
+    <label>Kind</label><select name="kind"><option value="hashtags" ${x?.kind === "caption" ? "" : "selected"}>Hashtag set</option><option value="caption" ${x?.kind === "caption" ? "selected" : ""}>Caption or line</option></select>
+    <label>Name</label><input name="name" maxlength="60" required value="${esc(x?.name || "")}" placeholder="e.g. Nature hashtags">
+    <label>Text</label><textarea name="text" rows="5" required placeholder="#wildlife #nature #shorts">${esc(x?.text || "")}</textarea>
+    <div class="muted l-count" style="font-size:12px"></div>
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Save</button></div>`,
+  async (fd) => {
+    const body = { kind: String(fd.get("kind")), name: String(fd.get("name") || "").trim(), text: String(fd.get("text") || "").trim() };
+    if (x) return editStep(`Edited “${x.name}” in the library`, "library", { id: x.id, ...body, demo: false }, { id: x.id, kind: x.kind, name: x.name, text: x.text, demo: !!x.demo }, "/library", false).then(() => true).catch(() => false);
+    let id = "";
+    return act(`Saved “${body.name}” in the library`, async () => { const d = await call("POST", "library", id ? { ...body, id } : body); id = d.id; },
+      () => call("DELETE", `library/${id}`), "/library").then(() => { toast("Saved"); return true; }).catch(() => false);
+  });
+  const root = $("#modal-body"), t = $("[name=text]", root), k = $("[name=kind]", root);
+  const count = () => { $(".l-count", root).textContent = `${t.value.length} characters${k.value === "hashtags" ? ` · ${(t.value.match(/#[\p{L}\p{N}_]+/gu) || []).length} hashtags (Instagram allows 30, about 5 work best)` : ""}`; };
+  t.oninput = count; k.onchange = count; count();
 }
 // "＃ Insert ▾" next to every box marked data-lib: pick a saved text and it's added where the cursor is.
 function libButtons(root = document) {
@@ -3428,7 +3636,7 @@ function sceneCard(c, i, r) {
   </button>`;
 }
 function clipInspector(r, c, i, site, scriptOnly) {
-  const story = r.story && (r.story_items || []).length;
+  const all = [...(projectOf(r.project_id)?.story_items || []), ...(r.story_items || [])], story = r.story && all.length;
   return `<div class="re-sec">
     <div class="row between"><h3 class="re-h"><span class="c-name" data-tip="Double-click to rename">${esc(clipLabel(c, i))}</span></h3>
       <span class="row" style="gap:4px"><button class="ghost small icon-only c-up" ${i ? "" : "disabled"} data-tip="Move earlier" aria-label="Move earlier">←</button><button class="ghost small icon-only c-down" ${i < r.clips.length - 1 ? "" : "disabled"} data-tip="Move later" aria-label="Move later">→</button>
@@ -3437,7 +3645,7 @@ function clipInspector(r, c, i, site, scriptOnly) {
     <textarea class="c-prompt" rows="3">${esc(c.prompt)}</textarea>
     <textarea class="c-desc" rows="1" placeholder="Note for you (not sent to the site), e.g. hook shot" aria-label="Note for you">${esc(c.description || "")}</textarea>
     ${story ? `<div class="re-refs"><span class="muted" style="font-size:12px">In this scene ${help("Tick the characters, places and things in this clip: their descriptions are added to its prompt, so they look the same in every clip.")}</span>
-      ${(r.story_items || []).map((x) => `<button type="button" class="tog st-ref" data-ref="${esc(x.id)}" aria-pressed="${(c.story_refs || []).includes(x.id)}">${x.file ? `<img src="/${esc(x.file)}" alt="">` : x.kind === "place" ? "📍" : x.kind === "thing" ? "◆" : "👤"} ${esc(x.name)}</button>`).join("")}</div>` : ""}
+      ${all.map((x) => `<button type="button" class="tog st-ref" data-ref="${esc(x.id)}" aria-pressed="${(c.story_refs || []).includes(x.id)}">${storyPic(x) ? `<img src="${esc(storyPic(x))}" alt="">` : storyIcon(x)} ${esc(x.name)}</button>`).join("")}</div>` : ""}
     ${scriptOnly ? "" : `<details class="clip-prompt"><summary>Prompt that's copied</summary><div class="full-prompt">${esc(c.full_prompt)}</div></details>`}
     <div class="row" style="margin-top:10px;gap:6px">
       ${scriptOnly ? "" : c.status === "waiting" ? `<button class="ghost small c-cancel">Stop waiting</button>`
@@ -3480,13 +3688,21 @@ function publishInfo(r) {
   }).join("")}</div>`;
 }
 // A story's characters, places and things: a picture each (uploaded, or made on an image site), a name and notes.
-function storyPanel(r) {
-  const items = r.story_items || [], imgSites = sitesOfKind("image");
-  return `<div class="re-sec" id="story-ed">
-    <div class="row" style="gap:6px"><h3 class="re-h">Characters, places &amp; things</h3>${help("Keep how they look the same in every clip: give each a picture and a short description (hair, clothes, colours, the look of a place). Tick them on a clip (Clip tab → In this scene) and their descriptions go into its prompt. ✨ makes the picture on an image site from the catalog: the prompt is copied, the site opens, and the next picture you download from it is used.")}</div>
+// A project keeps common ones (its page → 📖 Story); a story video shows those (to tick on its clips) and has its own.
+const storyPic = (x) => x.file ? "/" + x.file : x.image ? "/user-data/" + x.image : "";
+const storyIcon = (x) => x.kind === "place" ? "📍" : x.kind === "thing" ? "◆" : "👤";
+function storyPanel(items, opts = {}) {
+  const imgSites = sitesOfKind("image"), common = opts.common || [];
+  return `<div class="re-sec story-ed" ${opts.id ? `id="${opts.id}"` : ""}>
+    <div class="row" style="gap:6px"><h3 class="re-h">${opts.project ? "Common to every story video in this project" : "Characters, places &amp; things"}</h3>${help(opts.project
+      ? "Characters, places and things used in many videos of this project. Every story video here can tick them on its clips, next to its own. Give each a picture and a short description of how it looks; ✨ makes the picture on an image site."
+      : "Keep how they look the same in every clip: give each a picture and a short description (hair, clothes, colours, the look of a place). Tick them on a clip (Clip tab → In this scene) and their descriptions go into its prompt. ✨ makes the picture on an image site from the catalog: the prompt is copied, the site opens, and the next picture you download from it is used.")}</div>
+    ${common.length ? `<div class="muted" style="font-size:12px;margin-top:6px">From the project (change them on <a href="/${esc(opts.projectId)}">the project's page</a>):</div>
+      <div class="story-common">${common.map((x) => `<span class="story-chip" data-tip="${esc(x.notes || x.name)}">${storyPic(x) ? `<img src="${esc(storyPic(x))}" alt="">` : storyIcon(x)} ${esc(x.name)}</span>`).join("")}</div>
+      <div class="muted" style="font-size:12px;margin-top:8px">This video's own:</div>` : ""}
     <div class="story-grid">${items.map((x) => `<div class="story-card" data-story="${esc(x.id)}">
       <div class="sc-pic">${x.waiting ? `<span class="sc-wait">⏳ waiting for ${esc(siteOf(x.waiting.site)?.name || "the site")}<button type="button" class="ghost small sc-cancel">Stop</button></span>`
-        : x.file ? `<img src="/${esc(x.file)}" alt="">` : `<span class="sc-none">${x.kind === "place" ? "📍" : x.kind === "thing" ? "◆" : "👤"}</span>`}</div>
+        : storyPic(x) ? `<img src="${esc(storyPic(x))}" alt="">` : `<span class="sc-none">${storyIcon(x)}</span>`}</div>
       <div class="row" style="gap:4px"><input class="sc-name" maxlength="60" value="${esc(x.name)}" aria-label="Name"><select class="sc-kind" aria-label="Kind">${["character", "place", "thing"].map((k) => `<option ${k === x.kind ? "selected" : ""}>${k}</option>`).join("")}</select></div>
       <textarea class="sc-notes" rows="3" maxlength="1000" placeholder="What it looks like, to keep it the same">${esc(x.notes || "")}</textarea>
       <div class="row" style="gap:4px"><label class="ghost-btn small icon-only" data-tip="Upload its picture" aria-label="Upload">🖼<input type="file" class="sc-file" accept="image/*,.heic" hidden></label>
@@ -3499,6 +3715,43 @@ function splitPoint(t) {   // the sentence break nearest the middle, else the sp
   const mid = t.length / 2, cuts = [...t.matchAll(/[.!?;]\s+|\n+|,\s+then\s+/g)].map((m) => m.index + m[0].length);
   const pool = cuts.length ? cuts : [...t.matchAll(/\s+/g)].map((m) => m.index);
   return pool.length ? pool.reduce((a, b) => Math.abs(b - mid) < Math.abs(a - mid) ? b : a) : t.length;
+}
+// The script in parts (blank lines, else sentences), one clip each: added as new clips, or used as the ideas of the clips
+// there (more are added if needed). Edit where it splits: a line with only --- between parts.
+function scriptParts(t) {
+  const paras = t.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+  return paras.length > 1 ? paras : (t.match(/[^.!?\n]+[.!?]*/g) || []).map((x) => x.trim()).filter(Boolean);
+}
+function splitScript(r) {
+  const t = ($("#r-script")?.value ?? r.script ?? "").trim();
+  if (!t) return toast("Write the script first.");
+  const parts = scriptParts(t), filled = r.clips.filter((c) => (c.prompt || "").trim()).length;
+  modal(`<h2>Split the script into clips</h2>
+    <div class="row" style="gap:6px"><span class="muted">Each part becomes one clip, with the part as its idea. Put a line with only <b>---</b> where you want a split.</span>
+      ${help("It starts split at blank lines (or, with one paragraph, at each sentence). Move or add --- lines to change it. The script itself stays as it is.")}</div>
+    <textarea name="parts" rows="12" class="split-parts">${esc(parts.join("\n---\n"))}</textarea>
+    <div class="muted split-count" style="font-size:12px"></div>
+    <div style="display:grid;gap:4px;margin-top:8px">
+      <label class="check" style="margin:0"><input type="radio" name="how" value="add" checked> Add them as new clips after the ${r.clips.length} there</label>
+      <label class="check" style="margin:0"><input type="radio" name="how" value="use" ${r.clips.length ? "" : "disabled"}> Use them as the ideas of the clips there, in order${filled ? ` (replaces ${filled} idea${filled === 1 ? "" : "s"})` : ""}; more are added if needed</label></div>
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Split</button></div>`,
+  async (fd) => {
+    const list = String(fd.get("parts") || "").split(/^\s*---\s*$/m).map((x) => x.trim()).filter(Boolean), use = fd.get("how") === "use";
+    if (!list.length) { toast("Nothing to split."); return false; }
+    const old = r.clips.map((c) => ({ id: c.id, prompt: c.prompt || "" })), added = [];
+    await act(`Split the script of “${short(r.title)}” into ${list.length} clip${list.length === 1 ? "" : "s"}`, async () => {
+      for (const [n, part] of list.entries()) {
+        if (use && old[n]) await call("POST", `reels/${r.id}/clips/${old[n].id}`, { prompt: part });
+        else { const x = await call("POST", `reels/${r.id}/clips`, { prompt: part }); added.push(x.id); }
+      }
+      RE.sel = use ? old[0]?.id || added[0] : added[0]; RE.tab = "clip";
+    }, async () => {
+      for (const id of added.splice(0)) await call("DELETE", `reels/${r.id}/clips/${id}`);
+      if (use) for (const c of old.slice(0, list.length)) await call("POST", `reels/${r.id}/clips/${c.id}`, { prompt: c.prompt });
+    }).catch(() => {});
+  });
+  const box = $("#modal-body .split-parts"), cnt = () => { const n = box.value.split(/^\s*---\s*$/m).map((x) => x.trim()).filter(Boolean).length; $("#modal-body .split-count").textContent = `${n} part${n === 1 ? "" : "s"} → ${n} clip${n === 1 ? "" : "s"}`; };
+  box.oninput = cnt; cnt();
 }
 function splitClip(r, c, i) {
   const t = c.prompt || "", at = splitPoint(t);
@@ -3547,15 +3800,16 @@ function renderReel(light) {
   const open = (html, id) => html.replace(`id="${id}"`, `id="${id}" open`).replace(/<details class="(join-ed|thumb-ed)/, '<details class="$1 re-open');
   const tabBody = () => {
     if (RE.tab === "clip") return c ? clipInspector(r, c, ci, site, scriptOnly) : finalInfo(r);
-    if (RE.tab === "look") return reelLookCard(r, p, fmt).replace('<div class="card" id="reel-look">', '<div class="re-sec" id="reel-look">');
+    if (RE.tab === "look") return reelLookCard(r, p, fmt);
     if (RE.tab === "sound") return open(soundSection(r), "snd-ed") || `<div class="re-sec muted">Sound can be added once clips have videos.</div>`;
-    if (RE.tab === "captions") return open(captionSection(r), "cap-ed") || `<div class="re-sec muted">Build the video first.</div>`;
+    if (RE.tab === "captions") return open(captionSection(r), "cap-ed");
     if (RE.tab === "thumb") return r.final ? open(thumbSection(r, p), "thumb-ed") : `<div class="re-sec muted">Build the video first.</div>`;
     if (RE.tab === "publish") return publishInfo(r);
-    if (RE.tab === "story") return storyPanel(r);
+    if (RE.tab === "story") return storyPanel(r.story_items || [], { id: "story-ed", common: p.story_items || [], projectId: p.id });
     return "";
   };
   const stage = () => {
+    if (RE.tab === "look") return lookStage(r, p, fmt, c);
     if (c) return c.file && c.status !== "processing" ? clipView(c, p, fmt)
       : `<div class="placeholder re-ph" style="aspect-ratio:${fmt === "landscape" ? "16/9" : "9/16"}">${c.status === "waiting" ? `Waiting for a new video in your downloads…${waitedMinutes(c) >= 1 ? ` (${waitedMinutes(c)} min)` : ""}` : c.status === "processing" ? "Reading the video…" : scriptOnly ? "Script only: no video yet" : "No video yet: press “Copy prompt & open”"}</div>`;
     return r.final ? `<div class="final">${videoBox(`/${r.final_file}?b=${r.final_built}`, r.final_format === "landscape" ? "aspect-ratio:16/9" : "aspect-ratio:9/16")}</div>`
@@ -3577,14 +3831,16 @@ function renderReel(light) {
     ${r.final_stale ? `<div class="err re-stale">Clips changed since the last build. Rebuild before posting.</div>` : ""}
     <div class="re-grid">
       <section class="re-desk">
-        <div class="re-pane-h">Script ${help("Voiceover, on-screen text and notes, as plain text. Saved as script.md in the video's folder.")}</div>
+        <div class="re-pane-h">Script ${help("Voiceover, on-screen text and notes, as plain text. Saved as script.md in the video's folder. ⑂ splits it into parts, one clip each.")}
+          <span class="grow"></span><button type="button" class="ghost small" id="split-script" data-tip="Split the script into parts, one clip for each">⑂ Split into clips</button></div>
         ${r.kind === "clipping" ? `<input id="r-source" type="url" value="${esc(r.source_url || "")}" placeholder="Long video to clip: https://…" aria-label="Long video to clip">
           <input id="r-credit" value="${esc(r.credit || "")}" placeholder="Credit line${projectOf(r.project_id)?.credit ? ": " + esc(projectOf(r.project_id).credit) : ""}" aria-label="Credit line">` : ""}
         <textarea id="r-script" class="re-paper" placeholder="Hook, voiceover, on-screen text…">${esc(r.script)}</textarea>
         <button class="danger small" id="del-reel" style="margin-top:8px">Delete video</button>
       </section>
-      <div class="re-clip" ${c ? `data-clip="${esc(c.id)}"` : ""}>
-        <section class="re-stage">${stage()}</section>
+      <div class="re-clip ${RE.tab === "look" ? "crop-ed" : ""}" ${c ? `data-clip="${esc(c.id)}"` : ""} ${RE.tab === "look" ? `data-project="${esc(p.id)}" data-main data-shape="${esc(fmt)}" data-ratio="${SHAPES[fmt][1]}" data-src="${esc(shapeOfRatio(((c?.file && c) || r.clips.find((x) => x.file))?.width / ((c?.file && c) || r.clips.find((x) => x.file))?.height || SHAPES[fmt][1]))}"` : ""}>
+        <section class="re-stage ${prefs.reBare ? "bare" : ""}">${stage()}
+          <button type="button" class="tog re-eye" aria-pressed="${!prefs.reBare}" data-tip="${prefs.reBare ? "Show the crop box and watermarks on the video" : "Hide the crop box and watermarks, to see the video as it is"}" aria-label="Show or hide the crop and watermarks">👁</button></section>
         <section class="re-insp">
           <nav class="re-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" class="re-tab ${k === RE.tab ? "on" : ""}" data-tab="${k}" aria-selected="${k === RE.tab}">${k === "clip" && !c ? "Final video" : l}</button>`).join("")}</nav>
           <div class="re-body">${tabBody()}</div>
@@ -3623,6 +3879,13 @@ function renderReel(light) {
   $("#del-reel").onclick = async () => {
     if (confirm(`Delete "${r.title}"? Its folder and its downloads folder are deleted too (posts already on Instagram/YouTube stay there).`)) { await call("DELETE", `reels/${r.id}`); go(p.id); }
   };
+  $(".re-eye").onclick = (e) => {   // what's drawn over the video: on or off (remembered)
+    prefs.reBare = !prefs.reBare; savePrefs();
+    $(".re-stage").classList.toggle("bare", prefs.reBare);
+    e.currentTarget.setAttribute("aria-pressed", String(!prefs.reBare));
+    e.currentTarget.dataset.tip = prefs.reBare ? "Show the crop box and watermarks on the video" : "Hide the crop box and watermarks, to see the video as it is";
+  };
+  $("#split-script")?.addEventListener("click", () => splitScript(r));
   // tabs and the scene board
   $$(".re-tab").forEach((b) => b.onclick = () => {
     RE.tab = b.dataset.tab;
@@ -3661,7 +3924,7 @@ function renderReel(light) {
   wireSound(r);
   wireCaptions(r);
   wireThumb(r);
-  wireStory(r);
+  wireStory($("#story-ed"), `reels/${r.id}/story`, r.story_items || [], `“${short(r.title)}”`);
   $$("[data-dash]").forEach((b) => b.onclick = () => { prefs["dash" + b.dataset.dash + "filter"] = "all"; openDash(b.dataset.dash, b.dataset.acc, r.id); });
   const el = $(".re-clip[data-clip]");
   if (!el || !c) return;
@@ -3744,20 +4007,19 @@ function renderReel(light) {
     await call("POST", `${base}/upload`, f, { "X-Filename": encodeURIComponent(f.name) });
   });
 }
-function wireStory(r) {
-  const box = $("#story-ed");
+// box: a storyPanel; path: reels/<rid>/story or projects/<pid>/story; whose: "the project “…”" or "“<video>”", for undo notes.
+function wireStory(box, path, items, whose) {
   if (!box) return;
-  const path = `reels/${r.id}/story`;
   $(".sa-go", box).onclick = () => {
     const name = $(".sa-name", box).value.trim(), kind = $(".sa-kind", box).value;
     if (!name) return toast("Give it a name.");
     let id = "";
-    act(`Added “${name}” to the story of “${short(r.title)}”`, async () => { const x = await call("POST", path, { kind, name, notes: "" }); id = x.id; }, () => call("DELETE", `${path}/${id}`)).catch(() => {});
+    act(`Added “${name}” to the story of ${whose}`, async () => { const x = await call("POST", path, { kind, name, notes: "" }); id = x.id; }, () => call("DELETE", `${path}/${id}`)).catch(() => {});
   };
   $$(".story-card[data-story]", box).forEach((card) => {
-    const x = (r.story_items || []).find((y) => y.id === card.dataset.story), sp = `${path}/${x.id}`;
+    const x = items.find((y) => y.id === card.dataset.story), sp = `${path}/${x.id}`;
     const save = (k, v, label) => editStep(label, path, { id: x.id, [k]: v }, { id: x.id, [k]: x[k] }, pagePath(), false).catch(() => {});
-    $(".sc-name", card).onchange = (e) => save("name", e.target.value, `Renamed “${x.name}” in the story`);
+    $(".sc-name", card).onchange = (e) => save("name", e.target.value, `Renamed “${x.name}” in the story of ${whose}`);
     $(".sc-kind", card).onchange = (e) => save("kind", e.target.value, `Changed what “${x.name}” is`);
     $(".sc-notes", card).onchange = (e) => save("notes", e.target.value, `Changed the description of “${x.name}”`);
     $(".sc-file", card).onchange = async (e) => { const f = e.target.files[0]; if (f) await call("POST", `${sp}/image`, f, { "X-Filename": encodeURIComponent(f.name) }).catch(() => {}); };
@@ -3972,9 +4234,10 @@ function modal(html, onSubmit) {
   $("#modal-body").onsubmit = async (e) => {
     if (e.submitter?.value === "cancel") return;
     e.preventDefault();
+    $("#modal-body").dataset.submitter = e.submitter?.value || "";
     if (await onSubmit(new FormData($("#modal-body"))) !== false) m.close();
   };
-  m.showModal();
+  if (!m.open) m.showModal();   // already open: its contents are replaced (a pop-up drawn again)
   libButtons($("#modal-body"));
 }
 $("#modal").addEventListener("close", () => { if (refresh.pending) { refresh.pending = false; render(); } });
@@ -3997,7 +4260,7 @@ function editProject(p, siteId = "") {
       <div id="ep-site-row" ${kind0 ? "" : "hidden"}><label>Site</label><select name="site" required id="ep-site" hidden></select><div class="ep-sites" id="ep-sites"></div></div>
     </div>
     <div id="ep-rest" ${kind0 ? "" : "hidden"}>
-    <details class="ep-sec"><summary>Basics<span class="ep-hint">name, folder, description, picture</span></summary><div class="ep-body">
+    ${p ? `<details class="ep-sec"><summary>Basics<span class="ep-hint">name, folder, description, picture</span></summary><div class="ep-body">` : `<div class="ep-basics"><b>2. Basics</b>`}
     <label>Name</label><input name="name" required value="${esc(st.name)}">
     <label>Topic</label><input name="topic" value="${esc(st.topic)}">
     <label>Folder <span class="muted" style="font-weight:400">(groups projects in the left menu)</span></label>
@@ -4012,7 +4275,8 @@ function editProject(p, siteId = "") {
       <label class="small" style="margin:0;cursor:pointer;color:var(--accent)">Choose a picture…<input type="file" id="pic-file" accept="image/*,.heic,.heif" hidden></label>
       ${st.picture ? `<button type="button" class="ghost small" id="pic-remove">Remove picture</button>` : ""}
       <span class="muted" style="font-size:12px" id="pic-note"></span></div>
-    </div></details>
+    ${p ? `</div></details>` : `</div><div class="muted" style="font-size:12px;margin-top:10px">Shape, prompt words, crop, watermarks and publishing can be set after it's made, in <b>Edit project</b>. It starts vertical (9:16).</div>`}
+    <div class="ep-more" ${p ? "" : "hidden"}>
     <details class="ep-sec"><summary>Shape, colour &amp; prompt words<span class="ep-hint" id="ep-site-sum">${kind0 ? esc((kind0 === "clipping" ? "Clipping" : "Generation") + " · " + (siteOf(st.site)?.name || "")) : ""}</span></summary><div class="ep-body">
     <label>Shape</label>
     <select name="format">${Object.entries(FORMATS).map(([k, v]) => `<option value="${k}" ${k === (st.format || "vertical") ? "selected" : ""}>${v} ${k === "vertical" ? "(Reels, Shorts)" : "(normal YouTube videos)"}</option>`).join("")}</select>
@@ -4068,6 +4332,7 @@ function editProject(p, siteId = "") {
     <label class="check"><input type="checkbox" name="yt_synthetic" ${st.yt_synthetic !== false ? "checked" : ""}> Disclose as altered or synthetic (realistic AI) content</label>
     <label class="check"><input type="checkbox" name="yt_made_for_kids" ${st.yt_made_for_kids ? "checked" : ""}> Made for kids</label>
     </div></details>
+    </div>
     </div>
     <div class="row" style="margin-top:16px;justify-content:space-between">
       <span>${p ? `<button type="button" class="danger" id="project-del">Delete project</button>` : ""}</span>
@@ -4220,8 +4485,84 @@ document.addEventListener("keydown", (e) => {
 $$("[data-menu]").forEach((b) => b.onclick = () => {
   setMenu(false);
   if (b.dataset.menu === "storage") openSettings();
+  if (b.dataset.menu === "backup") backupDialog();
   if (b.dataset.menu === "help") go("help");
 });
+
+// ------------------------------------------------------------ Export & import (⚙ ▾): a backup zip in user-data/exports/
+// Projects with their videos, the extras they use, and (only if ticked, with a passphrase) the sign-ins of every
+// Instagram account and YouTube channel, sealed so the zip alone can't be read. Importing only adds; nothing is replaced.
+function backupDialog(tab = "export") {
+  const m = $("#modal"), folders = [...new Set(S.projects.map((x) => x.folder || ""))];
+  const nAcc = PLATFORMS().reduce((n, pl) => n + accountsOf(pl).length, 0);
+  const projBox = (x) => `<label class="check" style="margin:0"><input type="checkbox" name="bk-p" value="${esc(x.id)}" checked> ${avatar(x, 16)} ${esc(x.name)} <span class="muted">${reelsOf(x.id).length} videos</span></label>`;
+  modal(`<h2>Export &amp; import</h2>
+    <div class="we-tabs">${[["export", "⬇ Export"], ["import", "⬆ Import"]].map(([k, l]) => `<button type="button" class="ghost small bk-tab ${k === tab ? "on" : ""}" data-bk="${k}">${l}</button>`).join("")}</div>
+    <div class="bk-export" ${tab === "export" ? "" : "hidden"}>
+      <div class="row" style="gap:6px"><b>Projects</b><label class="check" style="margin:0 0 0 auto"><input type="checkbox" class="bk-all" checked> All</label></div>
+      <div class="bk-projects">${folders.map((f) => `${f ? `<div class="muted" style="font-size:12px;margin-top:6px">📁 ${esc(f)}</div>` : ""}${S.projects.filter((x) => (x.folder || "") === f).map(projBox).join("")}`).join("") || `<span class="muted">No projects yet.</span>`}</div>
+      <label class="check"><input type="checkbox" name="bk-media" checked> Videos and pictures too <span class="muted">(off = only the settings, scripts and texts: a small file)</span></label>
+      <label class="check"><input type="checkbox" name="bk-extras" checked> The watermarks they use, your own sites, Captions &amp; hashtags and your settings</label>
+      <label class="check"><input type="checkbox" name="bk-conn" ${nAcc ? "" : "disabled"}> Sign-ins of every connection <span class="muted">(${nAcc} account${nAcc === 1 ? "" : "s"}${S.youtube_client?.has_client ? " and the Google app" : ""})</span></label>
+      <div class="bk-pass" hidden>
+        <div class="alert warn" style="font-size:12px">The sign-ins let anyone with them post as you. They're sealed in the zip with a passphrase you choose (at least 8 characters). Without it they can't be read, and the studio can't get it back if you forget it.</div>
+        <label>Passphrase</label><input type="password" name="bk-pw" autocomplete="new-password" minlength="8">
+        <label>The same again</label><input type="password" name="bk-pw2" autocomplete="new-password" minlength="8"></div>
+      <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="bk-go">Export</button></div>
+    </div>
+    <div class="bk-import" ${tab === "import" ? "" : "hidden"}>
+      <div class="muted" style="font-size:13px">Pick a backup made by Pixel Studios. You see what's in it before anything is added. Importing only <b>adds</b>: projects, videos, watermarks, sites and sign-ins already here are skipped, never replaced.</div>
+      <label class="ghost-btn" style="cursor:pointer;margin-top:10px;display:inline-block">Choose a backup (.zip)…<input type="file" class="bk-file" accept=".zip,application/zip" hidden></label>
+      <div class="bk-what"></div>
+      <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>
+    </div>`, () => {});
+  m.classList.add("wide");
+  m.addEventListener("close", () => m.classList.remove("wide"), { once: true });
+  const root = $("#modal-body");
+  $$(".bk-tab", root).forEach((b) => b.onclick = () => backupDialog(b.dataset.bk));
+  $(".bk-all", root)?.addEventListener("change", (e) => $$("[name=bk-p]", root).forEach((x) => { x.checked = e.target.checked; }));
+  $("[name=bk-conn]", root).onchange = (e) => { $(".bk-pass", root).hidden = !e.target.checked; };
+  $(".bk-go", root).onclick = async (e) => {
+    const ids = $$("[name=bk-p]:checked", root).map((x) => x.value), conn = $("[name=bk-conn]", root).checked;
+    if (!ids.length && !conn) return toast("Tick at least one project (or the sign-ins).");
+    const pw = $("[name=bk-pw]", root).value;
+    if (conn && pw.length < 8) return toast("The passphrase needs at least 8 characters.");
+    if (conn && pw !== $("[name=bk-pw2]", root).value) return toast("The two passphrases aren't the same.");
+    e.target.disabled = true; e.target.textContent = "Exporting…";
+    const d = await call("POST", "backup/export", { projects: ids.length === S.projects.length ? "all" : ids, media: $("[name=bk-media]", root).checked,
+      extras: $("[name=bk-extras]", root).checked, connections: conn, ...(conn ? { passphrase: pw } : {}), reveal: true }).catch(() => null);
+    e.target.disabled = false; e.target.textContent = "Export";
+    if (!d) return;
+    m.close();
+    toast(`Saved ${d.name}: ${d.projects} project${d.projects === 1 ? "" : "s"}, ${d.videos} video${d.videos === 1 ? "" : "s"}${d.connections ? `, ${d.connections} sign-in${d.connections === 1 ? "" : "s"} (sealed)` : ""} (shown in Finder)`);
+  };
+  $(".bk-file", root).onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    $(".bk-what", root).innerHTML = `<div class="muted" style="margin-top:8px">Reading ${esc(f.name)}…</div>`;
+    const d = await call("POST", "backup/inspect", f, { "X-Filename": encodeURIComponent(f.name) }).catch(() => null);
+    if (!d) { $(".bk-what", root).innerHTML = ""; return; }
+    const cc = d.connections_count || {};
+    $(".bk-what", root).innerHTML = `<div class="sp-sec"><div class="muted" style="font-size:12px">Made ${esc(fmtDate(d.made))} · ${d.videos} video${d.videos === 1 ? "" : "s"} · ${d.media ? "with videos and pictures" : "settings and texts only"}</div>
+      <b style="display:block;margin-top:8px">Projects</b>
+      ${(d.projects || []).map((x) => `<label class="check" style="margin:0"><input type="checkbox" name="bi-p" value="${esc(x.id)}" ${x.exists ? "disabled" : "checked"}> ${esc(x.name || x.id)}${x.exists ? ` <span class="muted">(already here: skipped)</span>` : ""}</label>`).join("") || `<span class="muted">none</span>`}
+      ${d.connections ? `<label class="check" style="margin-top:8px"><input type="checkbox" name="bi-conn"> Sign-ins: ${cc.instagram || 0} Instagram, ${cc.youtube || 0} YouTube${cc.google_app ? ", the Google app" : ""} <span class="muted">(only ones not here are added)</span></label>
+        <div class="bi-pass" hidden><label>Its passphrase</label><input type="password" name="bi-pw" autocomplete="current-password"></div>` : ""}
+      <div class="row" style="margin-top:12px;justify-content:flex-end"><button type="button" class="bi-go">Import</button></div></div>`;
+    $("[name=bi-conn]", root)?.addEventListener("change", (ev) => { $(".bi-pass", root).hidden = !ev.target.checked; });
+    $(".bi-go", root).onclick = async (ev) => {
+      const conn = !!$("[name=bi-conn]", root)?.checked, ids = $$("[name=bi-p]:checked", root).map((x) => x.value);
+      if (!ids.length && !conn) return toast("Nothing ticked to import.");
+      ev.target.disabled = true; ev.target.textContent = "Importing…";
+      const r = await call("POST", "backup/import", { token: d.token, projects: ids, connections: conn, ...(conn ? { passphrase: $("[name=bi-pw]", root).value } : {}) }).catch(() => null);
+      ev.target.disabled = false; ev.target.textContent = "Import";
+      if (!r) return;
+      m.close();
+      const a = r.added || {};
+      toast(`Imported ${a.projects || 0} project${a.projects === 1 ? "" : "s"}, ${a.videos || 0} video${a.videos === 1 ? "" : "s"}${a.connections ? `, ${a.connections} sign-in${a.connections === 1 ? "" : "s"}` : ""}${(r.skipped || []).length ? ` · ${r.skipped.length} already here, skipped` : ""}`);
+      refresh(true);
+    };
+  };
+}
 
 // ------------------------------------------------------------ theme: auto (follow the Mac), light or dark
 function applyTheme(mode) {

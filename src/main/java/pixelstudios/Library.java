@@ -267,6 +267,7 @@ final class Library {
             cap.put("use", U.truthy(body, "use"));
         } else {
             String site = U.str(body, "site");
+            if (captionsOff(reel)) return Api.Resp.err(400, "This video is set to no captions. Choose a caption site for it first.");
             Map<String, Object> s = Config.allSites().get(site);
             if (s == null || !Config.siteKind(s).equals("caption")) return Api.Resp.err(400, "Pick a site from Catalog → Captions.");
             if (!U.truthy(reel, "final")) return Api.Resp.err(400, "Build the video first: the caption site needs the finished video.");
@@ -297,10 +298,16 @@ final class Library {
         Store.saveReel(reel);
     }
 
-    /** The file that's posted: the captioned version when it's there, chosen and current; otherwise final.mp4. */
+    /** No captions for this video: its own choice (reel.captions = "none"), else its project's (caption_site = "none"). */
+    static boolean captionsOff(Map<String, Object> reel) {
+        String own = U.str(reel, "captions");
+        return own.isEmpty() ? U.str(Model.project(reel), "caption_site").equals("none") : own.equals("none");
+    }
+
+    /** The file that's posted: the captioned version when it's there, chosen and current (and captions aren't off); otherwise final.mp4. */
     static Path postFile(Map<String, Object> reel) {
         Map<String, Object> cap = U.map(reel.get("captioned"));
-        if (U.truthy(cap, "use") && U.truthy(cap, "file") && !U.truthy(cap, "stale") && Files.isRegularFile(Config.UD.resolve(U.str(cap, "file"))))
+        if (!captionsOff(reel) && U.truthy(cap, "use") && U.truthy(cap, "file") && !U.truthy(cap, "stale") && Files.isRegularFile(Config.UD.resolve(U.str(cap, "file"))))
             return Config.UD.resolve(U.str(cap, "file"));
         return Config.UD.resolve(U.str(reel, "final"));
     }

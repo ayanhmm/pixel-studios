@@ -1,0 +1,11 @@
+{
+  "_note": "Examples put in Captions & hashtags once, the first time the studio starts with this version (marked demo: true). Removing them doesn't bring them back.",
+  "items": [
+    {"id": "lib-demo-nature", "kind": "hashtags", "name": "Nature (example)", "text": "#wildlife #nature #animals #naturelovers #shorts"},
+    {"id": "lib-demo-ai", "kind": "hashtags", "name": "AI video (example)", "text": "#aivideo #aiart #aianimation #generativeai #reels"},
+    {"id": "lib-demo-funny", "kind": "hashtags", "name": "Funny animals (example)", "text": "#funnyanimals #cuteanimals #petsofinstagram #funny #shorts"},
+    {"id": "lib-demo-follow", "kind": "caption", "name": "Follow for more (example)", "text": "Follow for a new one every week 🔔"},
+    {"id": "lib-demo-ai-note", "kind": "caption", "name": "Made with AI (example)", "text": "Made with AI video tools. Footage is generated, not filmed."},
+    {"id": "lib-demo-question", "kind": "caption", "name": "Ask a question (example)", "text": "Which one surprised you most? Tell me in the comments 👇"}
+  ]
+}

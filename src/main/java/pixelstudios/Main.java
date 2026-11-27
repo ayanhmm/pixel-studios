@@ -132,7 +132,8 @@ public final class Main {
                 || (parts.size() == 2 && List.of("audio", "images").contains(parts.get(0)) && last.equals("upload"))                 // Catalog → Audio / Images
                 || (parts.size() == 4 && parts.get(0).equals("reels") && parts.get(2).equals("captions") && last.equals("upload"))   // a captioned version
                 || (parts.size() == 3 && parts.get(0).equals("sites") && last.equals("icon"))                                    // a site's own icon
-                || (parts.size() == 5 && parts.get(0).equals("reels") && parts.get(2).equals("story") && last.equals("image")));   // a story's character or place
+                || (parts.size() == 2 && parts.get(0).equals("backup") && last.equals("inspect"))                                // a backup to bring back
+                || (parts.size() == 5 && List.of("reels", "projects").contains(parts.get(0)) && parts.get(2).equals("story") && last.equals("image")));   // a story's character or place
         if (isUpload) {   // stream files straight to disk instead of into memory
             Path dir = Config.UD.resolve("downloads");
             Files.createDirectories(dir);

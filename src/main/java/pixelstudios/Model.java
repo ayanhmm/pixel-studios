@@ -210,7 +210,8 @@ public final class Model {
         for (Map<String, Object> c : U.maps(reel.get("clips"))) clips.add(clipOut(reel, c));
         out.put("clips", clips);
         out.put("final_file", U.truthy(reel, "final") ? "user-data/" + U.str(reel, "final") : "");
-        out.put("audio_effective", Library.audioFor(project(reel), reel));   // its own sound, or the project's
+        out.put("audio_effective", Library.audioFor(project(reel), reel));
+        out.put("captions_off", Library.captionsOff(reel));   // no captions: its own choice or its project's   // its own sound, or the project's
         // the finished video in the project's other crop versions (built alongside it), and the versions not made yet
         List<Object> fv = new ArrayList<>(), missing = new ArrayList<>();
         Map<String, Object> built = U.map(reel.get("final_versions"));

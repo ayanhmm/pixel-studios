@@ -14,6 +14,8 @@ import java.util.Map;
  * own folder (reels/&lt;video&gt;/story/). A picture can be uploaded, or made on an image site from the catalog: the item
  * then waits, and the downloads watcher gives it the next picture downloaded from that site.
  * Each clip may name the items in it (clip.story_refs); their descriptions are added to its prompt, for continuity.
+ * A <b>project</b> can keep common ones too (project.story_items, pictures in user-data/images/story/&lt;project&gt;/):
+ * every story video in it can use them as well as its own.
  */
 final class Story {
     private Story() {}
@@ -21,11 +23,24 @@ final class Story {
     static final List<String> KINDS = List.of("character", "place", "thing");
     static final int MAX = 40;
 
+    /** Whose items: a video's own (reel) or a project's common ones (project). */
+    record Owner(Map<String, Object> reel, Map<String, Object> project) {
+        Map<String, Object> map() { return reel != null ? reel : project; }
+        Path dir() { return reel != null ? Store.reelDir(reel).resolve("story") : Config.UD.resolve("images").resolve("story").resolve(U.str(project, "id")); }
+        void save() { if (reel != null) Store.saveReel(reel); else Store.saveProject(project); }
+    }
+
     static Path dir(Map<String, Object> reel) { return Store.reelDir(reel).resolve("story"); }
 
-    static Map<String, Object> item(Map<String, Object> reel, String id) {
-        for (Map<String, Object> x : U.maps(reel.get("story_items"))) if (U.str(x, "id").equals(id)) return x;
+    static Map<String, Object> own(Map<String, Object> owner, String id) {
+        for (Map<String, Object> x : U.maps(owner.get("story_items"))) if (U.str(x, "id").equals(id)) return x;
         return null;
+    }
+
+    /** One of the video's own items, else one of its project's common ones. */
+    static Map<String, Object> item(Map<String, Object> reel, String id) {
+        Map<String, Object> x = own(reel, id);
+        return x != null ? x : own(Model.project(reel), id);
     }
 
     /** What's added to a clip's prompt: "Keep these consistent: Mira (character): red scarf, …; The harbour (place): …". */
@@ -55,12 +70,25 @@ final class Story {
     /** reels/&lt;rid&gt;/story…: POST story {id?, kind, name, notes}; DELETE story/&lt;sid&gt;; POST story/&lt;sid&gt;/image (raw);
      *  POST story/&lt;sid&gt;/await {site}; POST story/&lt;sid&gt;/cancel. */
     static Api.Resp route(Api.Req q, Map<String, Object> reel, List<String> sub) throws IOException {
+        return route(q, new Owner(reel, null), sub);
+    }
+
+    /** projects/&lt;pid&gt;/story…: the same, for the project's common characters, places and things. */
+    static Api.Resp projectRoute(Api.Req q) throws IOException {
+        List<String> parts = q.parts();
+        if (parts.size() < 3 || !parts.get(0).equals("projects") || !parts.get(2).equals("story")) return null;
+        Map<String, Object> p = Store.PROJECTS.get(parts.get(1));
+        if (p == null) return Api.Resp.err(404, "No such project.");
+        return route(q, new Owner(null, p), parts.subList(2, parts.size()));
+    }
+
+    static Api.Resp route(Api.Req q, Owner owner, List<String> sub) throws IOException {
         if (sub.isEmpty() || !sub.get(0).equals("story")) return null;
-        Map<String, Object> body = q.body();
+        Map<String, Object> body = q.body(), reel = owner.map();
         List<Object> items = new ArrayList<>(U.list(reel.get("story_items")));
         if (sub.size() == 1 && q.method().equals("POST")) {
             String id = U.str(body, "id");
-            Map<String, Object> x = id.isEmpty() ? null : item(reel, id);
+            Map<String, Object> x = id.isEmpty() ? null : own(reel, id);
             if (!id.isEmpty() && x == null) return Api.Resp.err(404, "No such character or place.");
             if (x == null && items.size() >= MAX) return Api.Resp.err(400, "At most " + MAX + " per video.");
             Map<String, Object> was = x == null ? U.obj() : x;
@@ -74,52 +102,64 @@ final class Story {
             if (x == null) { x = U.obj("id", "s-" + U.hex(3), "created", U.stamp(), "image", ""); items.add(x); }
             x.put("kind", kind); x.put("name", name); x.put("notes", notes);
             reel.put("story_items", items);
-            Store.saveReel(reel);
+            owner.save();
             return Api.Resp.ok(out(x));
         }
         if (sub.size() < 2) return null;
-        Map<String, Object> x = item(reel, sub.get(1));
+        Map<String, Object> x = own(reel, sub.get(1));
         if (x == null) return Api.Resp.err(404, "No such character or place.");
         String action = sub.size() > 2 ? sub.get(2) : "";
         if (action.isEmpty() && q.method().equals("DELETE")) {
             Images.delete(U.str(x, "image"));
             items.removeIf(o -> U.str(U.map(o), "id").equals(U.str(x, "id")));
             reel.put("story_items", items);
-            for (Map<String, Object> c : U.maps(reel.get("clips"))) {   // clips no longer name it
-                List<Object> refs = new ArrayList<>(U.list(c.get("story_refs")));
-                if (refs.remove(U.str(x, "id"))) { c.put("story_refs", refs); Store.saveClip(reel, c); }
-            }
-            Store.saveReel(reel);
+            for (Map<String, Object> r : owner.reel() != null ? List.of(owner.reel()) : reelsOf(owner.project()))
+                for (Map<String, Object> c : U.maps(r.get("clips"))) {   // clips no longer name it
+                    List<Object> refs = new ArrayList<>(U.list(c.get("story_refs")));
+                    if (refs.remove(U.str(x, "id"))) { c.put("story_refs", refs); Store.saveClip(r, c); }
+                }
+            owner.save();
             return Api.Resp.ok(U.obj("ok", true));
         }
         if (action.equals("image") && q.method().equals("POST")) {
             if (q.upload() == null || !Images.EXT.contains(Main.ext(Path.of(q.filename())))) return Api.Resp.err(400, "Choose a picture.");
-            setPicture(reel, x, q.upload(), q.filename());
+            setPicture(owner, x, q.upload(), q.filename());
             return Api.Resp.ok(out(x));
         }
         if (action.equals("await") && q.method().equals("POST")) {
             String site = U.str(body, "site");
             if (!"image".equals(Config.siteKind(Config.allSites().get(site)))) return Api.Resp.err(400, "Pick an image site from the catalog.");
             x.put("waiting", U.obj("site", site, "since", System.currentTimeMillis() / 1000.0));
-            Store.saveReel(reel);
-            Map<String, Object> project = Model.project(reel);
+            owner.save();
+            Map<String, Object> project = owner.project() != null ? owner.project() : Model.project(reel);
             return Api.Resp.ok(U.obj("item", out(x), "prompt", picturePrompt(reel, project, x)));
         }
         if (action.equals("cancel") && q.method().equals("POST")) {
             x.remove("waiting");
-            Store.saveReel(reel);
+            owner.save();
             return Api.Resp.ok(out(x));
         }
         return null;
     }
 
+    static List<Map<String, Object>> reelsOf(Map<String, Object> project) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Map<String, Object> r : Store.REELS.values()) if (U.str(r, "project").equals(U.str(project, "id"))) out.add(r);
+        return out;
+    }
+
+    /** A project is deleted: its common items' pictures go too. */
+    static void projectDeleted(Map<String, Object> project) {
+        for (Map<String, Object> x : U.maps(project.get("story_items"))) Images.delete(U.str(x, "image"));
+    }
+
     /** A new picture for an item (uploaded or picked up from downloads); the old one is deleted. */
-    static void setPicture(Map<String, Object> reel, Map<String, Object> x, Path src, String filename) throws IOException {
-        String saved = Images.saveTo(dir(reel), src, filename, U.str(x, "name"), 1600);
+    static void setPicture(Owner owner, Map<String, Object> x, Path src, String filename) throws IOException {
+        String saved = Images.saveTo(owner.dir(), src, filename, U.str(x, "name"), 1600);
         Images.delete(U.str(x, "image"));
         x.put("image", saved);
         x.remove("waiting");
-        Store.saveReel(reel);
+        owner.save();
     }
 
     static Map<String, Object> out(Map<String, Object> x) {

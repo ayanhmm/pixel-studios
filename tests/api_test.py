@@ -1677,11 +1677,157 @@ def t_inbox(ctx):
 
 
 # run in this order: migration reads the old data before later groups change it
+def t_backup(ctx):
+    """Back up projects (videos, pictures, extras, sealed sign-ins) as one zip, and bring them back without replacing anything."""
+    import io, zipfile
+    data = ctx["data"]
+    p = ok("/api/projects", {"name": "Backup Test", "site": "kling"})
+    r = new_reel(p["id"], "Kept safe", ("a fox",))
+    import_and_wait(r, 0, ctx["videos"]["tall"])
+    # obviously fake sign-ins, only in this throwaway folder
+    fakes = {data / "accounts" / "instagram" / "ig-abc123.json":
+             json.dumps({"_v": 1, "id": "ig-abc123", "name": "Fake", "ig_user_id": "111", "access_token": "test-not-real"}).encode(),
+             data / "accounts" / "youtube" / "yt-def456.json":
+             json.dumps({"_v": 1, "id": "yt-def456", "refresh_token": "test-not-real-refresh", "access_token": "test-not-real"}).encode()}
+    client = data / "youtube-client.json"
+    if not client.exists():
+        fakes[client] = json.dumps({"_v": 1, "client_id": "test-not-real.apps.googleusercontent.com", "client_secret": "test-not-real"}).encode()
+    for f, b in fakes.items():
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(b)
+    try:
+        n_ig = len(list((data / "accounts" / "instagram").glob("*.json")))
+        n_yt = len(list((data / "accounts" / "youtube").glob("*.json")))
+        for body in ({"projects": [p["id"]], "connections": True}, {"projects": [p["id"]], "connections": True, "passphrase": "short"},
+                     {"projects": ["no-such-project"]}, {}):
+            st, d = call("POST", "/api/backup/export", body)
+            assert st == 400, (body, st, d)
+        d = ok("/api/backup/export", {"projects": [p["id"]], "connections": True, "passphrase": "correct horse 123"})
+        assert d["name"].startswith("Pixel Studios backup ") and d["name"].endswith(".zip") and d["file"] == "exports/" + d["name"], d
+        assert d["projects"] == 1 and d["videos"] == 1 and d["connections"] == n_ig + n_yt and d["size"] > 1000, d
+        zipbytes = (data / d["file"]).read_bytes()
+        assert b"test-not-real" not in zipbytes, "a sign-in left the studio unsealed"
+        z = zipfile.ZipFile(io.BytesIO(zipbytes))
+        names = z.namelist()
+        man = json.loads(z.read("backup.json"))
+        assert b"test-not-real" not in z.read("backup.json")
+        assert man["app"] == "Pixel Studios" and man["_v"] == 1 and man["projects"] == [p["id"]] and man["videos"] == [r["id"]], man
+        assert man["connections"] is True and man["connections_count"] == {"instagram": n_ig, "youtube": n_yt, "google_app": True}, man
+        assert man["connections_crypto"]["iterations"] == 210000 and man["connections_crypto"]["cipher"] == "AES-256-GCM"
+        assert "connections.enc" in names and f"projects/{p['id']}.json" in names and f"reels/{r['folder']}/reel.json" in names
+        assert any(n.endswith(".mp4") and n.startswith(f"downloads/kling/{r['folder']}/") for n in names), names
+        assert not any(n.startswith("accounts/") or n == "youtube-client.json" for n in names), names
+        assert not any(n.endswith(".tmp") for n in names)
+        lite = ok("/api/backup/export", {"projects": [p["id"]], "media": False})   # only the JSON and scripts
+        assert lite["name"] != d["name"] and lite["connections"] == 0
+        lz = zipfile.ZipFile(data / lite["file"])
+        assert not any(n.endswith(".mp4") for n in lz.namelist()) and "connections.enc" not in lz.namelist()
+        assert f"reels/{r['folder']}/reel.json" in lz.namelist() and json.loads(lz.read("backup.json"))["media"] is False
+
+        # everything goes: the video, the project, the sign-ins
+        ok(f"/api/reels/{r['id']}", method="DELETE")
+        ok(f"/api/projects/{p['id']}", method="DELETE")
+        for f in fakes:
+            f.unlink()
+        assert not any(x["id"] == p["id"] for x in state()["projects"])
+        st, _ = call("POST", "/api/backup/inspect", raw=b"not a zip", headers={"X-Filename": "x.zip"})
+        assert st == 400
+        st, ins = call("POST", "/api/backup/inspect", raw=zipbytes, headers={"X-Filename": "backup.zip"})
+        assert st == 200 and ins["projects"] == [{"id": p["id"], "name": "Backup Test", "exists": False}] and ins["videos"] == 1, ins
+        assert ins["connections"] is True and ins["connections_count"]["instagram"] == n_ig and (data / "exports" / ".incoming" / f"{ins['token']}.zip").exists()
+        st, e = call("POST", "/api/backup/import", {"token": ins["token"], "connections": True, "passphrase": "wrong horse 123"})
+        assert st == 400 and e["error"] == "That passphrase doesn't open the sign-ins.", e
+        assert not any(x["id"] == p["id"] for x in state()["projects"]), "a wrong passphrase must change nothing"
+        st, _ = call("POST", "/api/backup/import", {"token": "0123456789abcdef"})
+        assert st == 400
+        got = ok("/api/backup/import", {"token": ins["token"], "connections": True, "passphrase": "correct horse 123"})
+        assert got["added"]["projects"] == 1 and got["added"]["videos"] == 1 and got["added"]["connections"] == len(fakes), got
+        s = state()
+        assert any(x["id"] == p["id"] and x["name"] == "Backup Test" for x in s["projects"])
+        back = next(x for x in s["reels"] if x["id"] == r["id"])
+        assert back["title"] == "Kept safe" and back["clips"][0]["status"] == "ready" and (data / back["clips"][0]["original"]).exists(), back
+        for f, b in fakes.items():
+            assert f.read_bytes() == b, f
+            assert oct(f.stat().st_mode & 0o777) == "0o600", f
+        assert any(a["id"] == "ig-abc123" for a in s["accounts"]["instagram"])
+        again = ok("/api/backup/import", {"token": ins["token"], "connections": True, "passphrase": "correct horse 123"})
+        assert all(v == 0 for v in again["added"].values()), again
+        kinds = {(x["kind"], x["id"]) for x in again["skipped"]}
+        assert ("project", p["id"]) in kinds and ("video", r["id"]) in kinds and ("account", "ig-abc123") in kinds, again
+
+        # a zip with a file outside the studio's folders is refused whole
+        bad = io.BytesIO()
+        with zipfile.ZipFile(bad, "w") as zb:
+            zb.writestr("backup.json", json.dumps({"_v": 1, "app": "Pixel Studios", "projects": [], "videos": [], "files": {"../evil.txt": "extra"}}))
+            zb.writestr("../evil.txt", "nope")
+        st, ins2 = call("POST", "/api/backup/inspect", raw=bad.getvalue(), headers={"X-Filename": "bad.zip"})
+        assert st == 200, ins2
+        st, e = call("POST", "/api/backup/import", {"token": ins2["token"]})
+        assert st == 400 and not (data.parent / "evil.txt").exists(), e
+    finally:
+        for f in fakes:
+            if f.exists():
+                f.unlink()
+
+
+def t_round4(ctx):
+    """No captions (a video's own choice or its project's), a project's common story items, a site's watermark areas per
+    shape of video, and the example captions & hashtags the studio starts with."""
+    # examples in Captions & hashtags, marked demo
+    demos = [x for x in state()["library"] if x.get("demo")]
+    assert len(demos) >= 3 and any(x["kind"] == "hashtags" for x in demos), demos
+    # no captions
+    p = ok("/api/projects", {"name": "Cap", "topic": "t", "site": "kling", "format": "vertical"})
+    r = new_reel(p["id"], "Capless", ("a",))
+    assert reel(r["id"])["captions_off"] is False
+    assert call("POST", "/api/projects", {"id": p["id"], "caption_site": "nope"})[0] == 400
+    ok("/api/projects", {"id": p["id"], "caption_site": "none"})
+    assert reel(r["id"])["captions_off"] is True
+    assert call("POST", f"/api/reels/{r['id']}", {"captions": "maybe"})[0] == 400
+    ok(f"/api/reels/{r['id']}", {"captions": "site"})
+    assert reel(r["id"])["captions_off"] is False
+    ok(f"/api/reels/{r['id']}", {"captions": "none"})
+    assert reel(r["id"])["captions_off"] is True and reel(r["id"])["captions"] == "none"
+    ok(f"/api/reels/{r['id']}", {"captions": None})
+    assert reel(r["id"])["captions_off"] is True and "captions" not in reel(r["id"])
+    # a project's common characters, places and things, used by its story videos
+    ok(f"/api/reels/{r['id']}", {"story": True})
+    hero = ok(f"/api/projects/{p['id']}/story", {"kind": "character", "name": "Kai", "notes": "blue jacket"})
+    assert any(x["id"] == hero["id"] for x in next(x for x in state()["projects"] if x["id"] == p["id"])["story_items"])
+    cid = r["clips"][0]["id"]
+    c = ok(f"/api/reels/{r['id']}/clips/{cid}", {"story_refs": [hero["id"]]})
+    assert "Kai (character): blue jacket" in c["full_prompt"], c["full_prompt"]
+    pic = ctx["data"].parent / "kai.png"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=green:s=80x80", "-frames:v", "1", str(pic)], check=True)
+    st_, d = call("POST", f"/api/projects/{p['id']}/story/{hero['id']}/image", raw=pic.read_bytes(), headers={"X-Filename": "kai.png"})
+    assert st_ == 200 and d["file"].startswith("user-data/images/story/"), d
+    assert call("GET", "/" + d["file"])[0] == 200
+    w = ok(f"/api/projects/{p['id']}/story/{hero['id']}/await", {"site": "ideogram"})
+    assert "Character reference sheet" in w["prompt"]
+    ok(f"/api/projects/{p['id']}/story/{hero['id']}/cancel")
+    ok(f"/api/projects/{p['id']}/story/{hero['id']}", method="DELETE")
+    assert reel(r["id"])["clips"][0]["story_refs"] == []
+    # a site's watermark areas for one shape of video
+    assert call("POST", "/api/sites/kling/watermarks", {"shape": "round", "areas": []})[0] == 400
+    assert call("POST", "/api/sites/kling/watermarks", {"shape": "landscape", "areas": [{"x": 90, "y": 0, "w": 20, "h": 5}]})[0] == 400
+    base = next(x for x in state()["sites"] if x["id"] == "kling")["watermarks"]
+    ok("/api/sites/kling/watermarks", {"shape": "landscape", "areas": [{"label": "logo", "x": 80, "y": 2, "w": 15, "h": 6}]})
+    k = next(x for x in state()["sites"] if x["id"] == "kling")
+    assert k["watermarks_by_shape"]["landscape"][0]["x"] == 80 and k["watermarks"] == base and not k["watermarks_own"], k
+    wide = ok("/api/projects", {"name": "Wide", "topic": "t", "site": "kling", "format": "landscape"})
+    assert wide["crop"]["top"] > 0, wide["crop"]   # the landscape areas (at the top) are cut away
+    ok("/api/sites/kling/watermarks", {"shape": "landscape", "same": True})
+    assert not next(x for x in state()["sites"] if x["id"] == "kling")["watermarks_by_shape"]
+    ok(f"/api/projects/{wide['id']}", method="DELETE")
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    ok(f"/api/projects/{p['id']}", method="DELETE")
+
+
 GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, "projects": t_projects, "sites": t_sites,
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4}
 
 
 # ================================================================ runner

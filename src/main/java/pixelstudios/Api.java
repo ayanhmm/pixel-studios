@@ -178,6 +178,7 @@ public final class Api {
             o.put("watermarks_own", Store.SITE_MARKS.containsKey(sid));
             o.put("watermarks_default", U.list(dflt.get("areas")));
             o.put("watermarks_note", U.str(dflt, "note"));
+            o.put("watermarks_by_shape", Store.SITE_SHAPE_MARKS.getOrDefault(sid, Map.of()));   // its own areas for one shape of video
             double[] tr = Config.siteTrim(sid);
             o.put("trim_start", tr[0]);
             o.put("trim_end", tr[1]);
@@ -347,6 +348,7 @@ public final class Api {
 
         Resp r = Sites.route(q);
         if (r == null) r = sites(q);
+        if (r == null) r = Story.projectRoute(q);   // a project's common characters and places
         if (r == null) r = projects(q);
         if (r == null) r = reels(q);
         if (r == null) r = Ideas.route(q);
@@ -354,6 +356,7 @@ public final class Api {
         if (r == null) r = Extras.libraryRoute(q);
         if (r == null) r = Library.route(q);
         if (r == null) r = AgentScripts.route(q);
+        if (r == null) r = Backup.route(q);
         return r;
     }
 
@@ -387,9 +390,25 @@ public final class Api {
             if (U.truthy(body, "reset")) {
                 Store.SITE_MARKS.remove(sid);
                 Store.SITE_TRIMS.remove(sid);
+                Store.SITE_SHAPE_MARKS.remove(sid);
                 try { Files.deleteIfExists(Store.siteMarksPath(sid)); } catch (IOException ignored) { /* already gone */ }
                 Store.touch(Store.siteMarksPath(sid));
                 return Resp.ok(U.obj("areas", U.list(U.map(Config.watermarkDefaults().get(sid)).get("areas")), "own", false));
+            }
+            if (body.containsKey("shape")) {   // its watermark in one shape of video only (else the areas above are used for it)
+                String shape = U.str(body, "shape");
+                if (!Config.SHAPES.contains(shape)) return Resp.err(400, "shape must be one of " + Config.SHAPES + ".");
+                Map<String, Object> by = new LinkedHashMap<>(Store.SITE_SHAPE_MARKS.getOrDefault(sid, Map.of()));
+                if (U.truthy(body, "same")) by.remove(shape);
+                else {
+                    List<Object> got = new ArrayList<>();
+                    String bad = cleanAreas(U.list(body.get("areas")), got);
+                    if (bad != null) return Resp.err(400, bad);
+                    by.put(shape, got);
+                }
+                if (by.isEmpty()) Store.SITE_SHAPE_MARKS.remove(sid); else Store.SITE_SHAPE_MARKS.put(sid, by);
+                saveSiteMarks(sid);
+                return Resp.ok(U.obj("by_shape", by, "areas", Config.siteAreas(sid)));
             }
             for (String k : List.of("trim_start", "trim_end"))
                 if (body.get(k) != null && (!(body.get(k) instanceof Number) || U.num(body, k) < 0 || U.num(body, k) > 15))
@@ -399,18 +418,8 @@ public final class Api {
             List<Object> areas = new ArrayList<>();
             if (!body.containsKey("areas"))   // only the start/end changed: keep the areas as they are
                 areas.addAll(Store.SITE_MARKS.containsKey(sid) ? Store.SITE_MARKS.get(sid) : U.list(U.map(Config.watermarkDefaults().get(sid)).get("areas")));
-            for (Object o : U.list(body.get("areas"))) {
-                Map<String, Object> a = U.map(o);
-                for (String k : List.of("x", "y", "w", "h"))
-                    if (!(a.get(k) instanceof Number) || U.num(a, k) < 0 || U.num(a, k) > 100) return Resp.err(400, "Watermark areas need x, y, w and h from 0 to 100 (%).");
-                if (U.num(a, "x") + U.num(a, "w") > 100.01 || U.num(a, "y") + U.num(a, "h") > 100.01 || U.num(a, "w") < 1 || U.num(a, "h") < 1)
-                    return Resp.err(400, "A watermark area must lie inside the picture.");
-                String label = U.str(a, "label").strip();
-                if (label.length() > 30) return Resp.err(400, "Area names are at most 30 characters.");
-                areas.add(U.obj("label", label.isEmpty() ? "watermark" : label, "x", U.round2(U.num(a, "x")), "y", U.round2(U.num(a, "y")),
-                        "w", U.round2(U.num(a, "w")), "h", U.round2(U.num(a, "h"))));
-            }
-            if (areas.size() > 6) return Resp.err(400, "At most 6 areas per site.");
+            String badAreas = cleanAreas(U.list(body.get("areas")), areas);
+            if (badAreas != null) return Resp.err(400, badAreas);
             Store.SITE_MARKS.put(sid, areas);
             List<Object> times;
             if (body.get("times") != null) times = cleanTimes(U.list(body.get("times")));
@@ -419,7 +428,7 @@ public final class Api {
                 times = Config.timesFromTrim(body.get("trim_start") != null ? U.num(body, "trim_start") : tr[0], body.get("trim_end") != null ? U.num(body, "trim_end") : tr[1]);
             } else times = Config.siteTimes(sid);
             Store.SITE_TRIMS.put(sid, U.obj("times", times));
-            Store.writeJson(Store.siteMarksPath(sid), U.obj("site", sid, "areas", areas, "times", times));
+            saveSiteMarks(sid);
             double[] tr = Config.siteTrim(sid);
             return Resp.ok(U.obj("areas", areas, "own", true, "times", times, "trim_start", tr[0], "trim_end", tr[1]));
         }
@@ -433,6 +442,31 @@ public final class Api {
             return Resp.ok(U.obj("ok", true));
         }
         return null;
+    }
+
+    /** Checks watermark areas [{label?, x, y, w, h}] (% of the picture) and adds the cleaned ones to out; the problem, or null. */
+    static String cleanAreas(List<Object> in, List<Object> out) {
+        for (Object o : in) {
+            Map<String, Object> a = U.map(o);
+            for (String k : List.of("x", "y", "w", "h"))
+                if (!(a.get(k) instanceof Number) || U.num(a, k) < 0 || U.num(a, k) > 100) return "Watermark areas need x, y, w and h from 0 to 100 (%).";
+            if (U.num(a, "x") + U.num(a, "w") > 100.01 || U.num(a, "y") + U.num(a, "h") > 100.01 || U.num(a, "w") < 1 || U.num(a, "h") < 1)
+                return "A watermark area must lie inside the picture.";
+            String label = U.str(a, "label").strip();
+            if (label.length() > 30) return "Area names are at most 30 characters.";
+            out.add(U.obj("label", label.isEmpty() ? "watermark" : label, "x", U.round2(U.num(a, "x")), "y", U.round2(U.num(a, "y")),
+                    "w", U.round2(U.num(a, "w")), "h", U.round2(U.num(a, "h"))));
+        }
+        return out.size() > 6 ? "At most 6 areas per site." : null;
+    }
+
+    /** user-data/site-marks/&lt;site&gt;.json: its areas (all shapes), its areas per shape, its timed marks. */
+    static void saveSiteMarks(String sid) {
+        Map<String, Object> f = U.obj("site", sid);   // only what the owner set: the rest keeps following the defaults
+        if (Store.SITE_MARKS.containsKey(sid)) f.put("areas", Store.SITE_MARKS.get(sid));
+        if (Store.SITE_TRIMS.containsKey(sid)) f.put("times", Config.siteTimes(sid));
+        if (Store.SITE_SHAPE_MARKS.containsKey(sid)) f.put("by_shape", Store.SITE_SHAPE_MARKS.get(sid));
+        Store.writeJson(Store.siteMarksPath(sid), f);
     }
 
     // ------------------------------------------------------------ projects
@@ -518,8 +552,8 @@ public final class Api {
                 Map<String, Object> t = U.map(body.get("trim"));
                 if (U.num(t, "start") < 0 || U.num(t, "start") > 15 || U.num(t, "end") < 0 || U.num(t, "end") > 15) return Resp.err(400, "Trims are 0 to 15 seconds.");
             }
-            if (U.truthy(body, "caption_site") && !"caption".equals(Config.siteKind(Config.allSites().get(U.str(body, "caption_site")))))
-                return Resp.err(400, "caption_site must be one of Catalog → Captions.");
+            if (U.truthy(body, "caption_site") && !U.str(body, "caption_site").equals("none") && !"caption".equals(Config.siteKind(Config.allSites().get(U.str(body, "caption_site")))))
+                return Resp.err(400, "caption_site must be one of Catalog → Captions, or \"none\" (no captions).");
             if (body.get("thumb_mode") != null && !List.of("template", "pool", "none").contains(U.str(body, "thumb_mode")))
                 return Resp.err(400, "thumb_mode must be template, pool or none.");
             for (Object id : U.list(body.get("thumb_pool"))) if (!Store.IMAGES.containsKey(String.valueOf(id))) return Resp.err(400, "There's no picture '" + id + "' in Catalog → Images.");
@@ -574,7 +608,7 @@ public final class Api {
                 // a new project starts from its site's catalog marks: a crop that cuts its watermark areas away, and its start/end trims
                 String site0 = U.str(body, "site");
                 double[] tr0 = Config.siteTrim(site0);
-                p = U.obj("id", pid, "created", U.stamp(), "format", "vertical", "crop", Config.cropFromAreas(Config.siteAreas(site0)),
+                p = U.obj("id", pid, "created", U.stamp(), "format", "vertical", "crop", Config.cropFromAreas(Config.siteAreas(site0, U.str(body, "format").equals("landscape") ? "landscape" : "vertical")),
                         "trim", U.obj("start", tr0[0], "end", tr0[1]), "times", Config.siteTimes(site0));
                 Map<String, Object> bc = U.map(body.get("crop"));
                 if (bc.isEmpty() || List.of("top", "bottom", "left", "right").stream().allMatch(k -> U.num(bc, k) == 0)) body.remove("crop");
@@ -613,6 +647,7 @@ public final class Api {
             Map<String, Object> gone = Store.PROJECTS.remove(pid);
             if (gone != null) {
                 Images.delete(U.str(gone, "picture"));
+                Story.projectDeleted(gone);
                 try { Files.deleteIfExists(Store.projectPath(pid)); } catch (IOException ignored) { /* already gone */ }
             }
             return Resp.ok(U.obj("ok", true));
@@ -717,6 +752,9 @@ public final class Api {
             String badAudio = Library.audioError(body.get("audio"));
             if (badAudio != null) return Resp.err(400, "Audio: " + badAudio);
             if (body.containsKey("story") && !(body.get("story") instanceof Boolean)) return Resp.err(400, "story must be true or false");
+            if (body.containsKey("captions") && body.get("captions") != null && !List.of("none", "site").contains(U.str(body, "captions")))
+                return Resp.err(400, "captions must be \"none\", \"site\" or null (the project's choice)");
+            if (body.containsKey("captions")) { if (body.get("captions") == null) reel.remove("captions"); else reel.put("captions", body.get("captions")); }
             for (String k : List.of("title", "stage", "source_url", "credit", "story")) if (body.containsKey(k)) reel.put(k, body.get(k));
             for (String k : List.of("crop", "brand", "audio")) if (body.containsKey(k)) {
                 if (body.get(k) == null) reel.remove(k); else reel.put(k, body.get(k));

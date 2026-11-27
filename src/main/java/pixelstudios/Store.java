@@ -66,6 +66,8 @@ public final class Store {
     public static final Map<String, Object> LAYOUT = new LinkedHashMap<>();
     /** site id -> the watermark areas the user set for it: [{label, x, y, w, h}] in % of the picture. */
     public static final Map<String, List<Object>> SITE_MARKS = new LinkedHashMap<>();
+    /** site id -> {shape: areas} where its watermark sits elsewhere in that shape of video (a landscape download, say). */
+    public static final Map<String, Map<String, Object>> SITE_SHAPE_MARKS = new LinkedHashMap<>();
     /** site id -> {start, end}: seconds the site's videos carry a mark at their start / end (an intro logo, an end card). */
     public static final Map<String, Map<String, Object>> SITE_TRIMS = new LinkedHashMap<>();
     /** The owner's own watermarks (Brand): id -> {id, name, kind, image, text, color, created}. */
@@ -326,6 +328,7 @@ public final class Store {
         IDEAS.clear();
         LAYOUT.clear();
         SITE_MARKS.clear();
+        SITE_SHAPE_MARKS.clear();
         SITE_TRIMS.clear();
         WATERMARKS.clear();
         WM_FOLDERS.clear();
@@ -350,6 +353,7 @@ public final class Store {
             Map<String, Object> m = readJson(f);
             if (m != null && U.truthy(m, "site")) {
                 if (m.containsKey("areas")) SITE_MARKS.put(U.str(m, "site"), U.list(m.get("areas")));
+                if (m.get("by_shape") instanceof Map<?, ?> by && !by.isEmpty()) SITE_SHAPE_MARKS.put(U.str(m, "site"), U.map(by));
                 if (m.containsKey("times")) SITE_TRIMS.put(U.str(m, "site"), U.obj("times", U.list(m.get("times"))));
                 else if (m.containsKey("trim_start") || m.containsKey("trim_end"))
                     SITE_TRIMS.put(U.str(m, "site"), U.obj("start", U.num(m, "trim_start"), "end", U.num(m, "trim_end")));
@@ -484,6 +488,20 @@ public final class Store {
         if (Files.isDirectory(styles) && !Files.exists(projects)) Files.move(styles, projects);   // "styles" were renamed "projects"
         for (String d : List.of("projects", "sites", "reels", "downloads", "versions", "images", "ideas")) Files.createDirectories(ud().resolve(d));
         if (!Files.exists(settingsPath())) writeJson(settingsPath(), DEFAULT_SETTINGS);
+        // examples in Captions & hashtags, once (removing them doesn't bring them back)
+        Map<String, Object> st = U.clean(readJson(settingsPath(), Map.of()));
+        if (!U.truthy(st, "library_examples")) {
+            for (Object o : U.list(U.map(readJson(Config.DEFAULTS.resolve("library.json"), Map.of())).get("items"))) {
+                Map<String, Object> x = new LinkedHashMap<>(U.map(o));
+                Path f = ud().resolve("library").resolve(U.str(x, "id") + ".json");
+                if (Files.exists(f)) continue;
+                x.put("demo", true);
+                x.put("created", U.stamp());
+                writeJson(f, x);
+            }
+            st.put("library_examples", true);
+            writeJson(settingsPath(), st);
+        }
         if (sortedJson(projects).isEmpty()) {
             for (Path f : sortedJson(Config.DEFAULTS.resolve("projects"))) {
                 Map<String, Object> p = readJson(f);

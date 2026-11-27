@@ -96,7 +96,7 @@ public final class Config {
     /** settings.txt line names, and the catalog section each one fills. */
     public static final Map<String, String> SITE_KEYS = java.util.Map.of("site", "generation", "clipsite", "clipping", "capsite", "caption", "audiosite", "audio", "imagesite", "image");
     public static final java.util.List<String> KINDS = java.util.List.of("generation", "clipping", "caption", "audio", "image");
-    public static String siteKind(Map<String, Object> site) { String k = U.str(site, "kind"); return KINDS.contains(k) ? k : "generation"; }
+    public static String siteKind(Map<String, Object> site) { if (site == null) return ""; String k = U.str(site, "kind"); return KINDS.contains(k) ? k : "generation"; }
 
     // ------------------------------------------------------------ sites (built-in + the user's own)
 
@@ -115,6 +115,14 @@ public final class Config {
     /** Where this site puts its watermark: the owner's areas, else the researched default. */
     public static List<Object> siteAreas(String siteId) {
         return Store.SITE_MARKS.containsKey(siteId) ? Store.SITE_MARKS.get(siteId) : U.list(U.map(watermarkDefaults().get(siteId)).get("areas"));
+    }
+
+    public static final List<String> SHAPES = List.of("vertical", "landscape", "square", "portrait", "pin", "classic");
+
+    /** Where it puts its watermark in that shape of video: the owner's areas for the shape, else its areas for every shape. */
+    public static List<Object> siteAreas(String siteId, String shape) {
+        Object by = U.map(Store.SITE_SHAPE_MARKS.get(siteId)).get(shape);
+        return by instanceof List<?> ? U.list(by) : siteAreas(siteId);
     }
 
     /** The smallest crop that cuts every area away: each area goes by its nearest edge (at most 40% per edge). */

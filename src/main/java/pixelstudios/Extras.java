@@ -283,6 +283,7 @@ final class Extras {
             x.put("kind", kind);
             x.put("name", name);
             x.put("text", text);
+            if (body.containsKey("demo")) { if (U.truthy(body, "demo")) x.put("demo", true); else x.remove("demo"); }   // an example the studio started with
             Store.LIBRARY.put(U.str(x, "id"), x);
             Store.writeJson(libDir().resolve(U.str(x, "id") + ".json"), x);
             return Api.Resp.ok(x);
