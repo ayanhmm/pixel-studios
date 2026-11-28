@@ -23,8 +23,13 @@ import java.util.Map;
  * Public Domain Mark and CC BY (whose credit line is kept to paste into captions and descriptions). NC, ND and SA
  * licences are shown only when asked for, marked, and saved only when the owner says so.
  *
- * <p>GET /api/openverse/search?q=&amp;category=music|sound_effect&amp;length=short|medium|long&amp;all=1&amp;page=;
+ * <p>GET /api/openverse/search?q=&amp;category=music|sound_effect&amp;length=short|medium|long&amp;all=1&amp;page=
+ * &amp;source=jamendo,ccmixter…&amp;excluded_source=&amp;extension=mp3|wav|…&amp;license_type=commercial,modification;
  * POST /api/openverse/save {id, kind?: music | effect | voice, allow?: true}.
+ * Pictures: GET /api/openverse/images/search?q=&amp;category=photograph|illustration|digitized_artwork
+ * &amp;aspect_ratio=tall|wide|square&amp;size=small|medium|large&amp;extension=jpg|png|svg|gif&amp;source=&amp;excluded_source=
+ * &amp;license_type=&amp;all=1&amp;page=; POST /api/openverse/images/save {id, tags?, allow?: true} (into Catalog → Images).
+ * GET /api/openverse/related?kind=audio|images&amp;id= (more like one result).
  */
 final class Openverse {
     private Openverse() {}
@@ -69,6 +74,38 @@ final class Openverse {
         };
     }
 
+    /** Tags as their names (with how sure a machine was, for machine-made ones). */
+    static List<Object> tagsOf(Map<String, Object> x) {
+        List<Object> out = new ArrayList<>();
+        for (Map<String, Object> t : U.maps(x.get("tags"))) {
+            if (U.str(t, "name").isBlank() || out.size() >= 15) continue;
+            out.add(t.get("accuracy") instanceof Number n ? U.obj("name", U.str(t, "name"), "accuracy", Math.round(n.doubleValue() * 100) / 100.0) : U.obj("name", U.str(t, "name")));
+        }
+        return out;
+    }
+
+    /** The filters both kinds share, as Openverse's own parameters (checked: only known words and names). */
+    static String common(Map<String, String> q, StringBuilder url) {
+        for (String k : List.of("source", "excluded_source")) {
+            String v = q.getOrDefault(k, "").strip().toLowerCase(Locale.ROOT);
+            if (v.isEmpty()) continue;
+            if (!v.matches("[a-z0-9_.,-]{1,200}")) return k + " must be source names separated by commas, like jamendo,ccmixter";
+            url.append('&').append(k).append('=').append(Net.enc(v));
+        }
+        String lt = q.getOrDefault("license_type", "").strip().toLowerCase(Locale.ROOT);
+        if (!lt.isEmpty()) {
+            if (!lt.matches("(commercial|modification|all|all-cc)(,(commercial|modification|all|all-cc))*")) return "license_type must be commercial, modification (or both, with a comma)";
+            url.append("&license_type=").append(lt);
+        }
+        String ext = q.getOrDefault("extension", "").strip().toLowerCase(Locale.ROOT);
+        if (!ext.isEmpty()) {
+            if (!ext.matches("[a-z0-9]{2,5}(,[a-z0-9]{2,5})*")) return "extension must be file endings like mp3 or jpg";
+            if (ext.matches("(.*,)?mp3(,.*)?") && !ext.contains("mp32")) ext += ",mp32";   // Openverse calls Jamendo's MP3s "mp32"
+            url.append("&extension=").append(ext);
+        }
+        return null;
+    }
+
     /** One result as the page sees it. */
     static Map<String, Object> out(Map<String, Object> x) {
         String lic = U.str(x, "license");
@@ -76,7 +113,119 @@ final class Openverse {
                 "creator_url", U.str(x, "creator_url"), "license", lic, "license_version", U.str(x, "license_version"), "license_url", U.str(x, "license_url"),
                 "landing", U.str(x, "foreign_landing_url"), "preview", U.str(x, "url"), "filetype", U.str(x, "filetype"),
                 "duration", U.num(x, "duration") / 1000.0, "category", U.str(x, "category"), "source", U.str(x, "source"),
-                "attribution", U.str(x, "attribution"), "safe", safe(lic), "warning", warning(lic));
+                "attribution", U.str(x, "attribution"), "safe", safe(lic), "warning", warning(lic),
+                "tags", tagsOf(x), "genres", x.get("genres") instanceof List<?> g ? g : List.of(), "bit_rate", x.get("bit_rate"));
+    }
+
+    /** One picture result as the page sees it. */
+    static Map<String, Object> imageOut(Map<String, Object> x) {
+        String lic = U.str(x, "license");
+        return U.obj("id", U.str(x, "id"), "title", U.str(x, "title").isBlank() ? "Untitled" : U.str(x, "title"), "creator", U.str(x, "creator"),
+                "creator_url", U.str(x, "creator_url"), "license", lic, "license_version", U.str(x, "license_version"), "license_url", U.str(x, "license_url"),
+                "landing", U.str(x, "foreign_landing_url"), "url", U.str(x, "url"), "thumb", U.str(x, "thumbnail").isBlank() ? U.str(x, "url") : U.str(x, "thumbnail"),
+                "width", x.get("width"), "height", x.get("height"), "filetype", U.str(x, "filetype"), "category", U.str(x, "category"), "source", U.str(x, "source"),
+                "attribution", U.str(x, "attribution"), "tags", tagsOf(x), "safe", safe(lic), "warning", warning(lic));
+    }
+
+    private static int page(Map<String, String> q) {
+        try { return Math.max(1, Math.min(20, Integer.parseInt(q.getOrDefault("page", "1")))); } catch (NumberFormatException e) { return 1; }
+    }
+
+    static Api.Resp imageSearch(Map<String, String> q) {
+        String words = q.getOrDefault("q", "").strip();
+        if (words.isEmpty() || words.length() > 200) return Api.Resp.err(400, "Type what to search for.");
+        if (api().isEmpty()) return Api.Resp.err(400, "openverseApi isn't set in settings.txt.");
+        StringBuilder url = new StringBuilder(api()).append("/images/?q=").append(Net.enc(words)).append("&page_size=20&mature=false");
+        if (!"1".equals(q.get("all"))) url.append("&license=cc0,pdm,by");
+        if (List.of("photograph", "illustration", "digitized_artwork").contains(q.getOrDefault("category", ""))) url.append("&category=").append(q.get("category"));
+        if (List.of("tall", "wide", "square").contains(q.getOrDefault("aspect_ratio", ""))) url.append("&aspect_ratio=").append(q.get("aspect_ratio"));
+        if (List.of("small", "medium", "large").contains(q.getOrDefault("size", ""))) url.append("&size=").append(q.get("size"));
+        String bad = common(q, url);
+        if (bad != null) return Api.Resp.err(400, bad);
+        int page = page(q);
+        url.append("&page=").append(page);
+        try {
+            Map<String, Object> d = getJson(url.toString());
+            List<Object> res = new ArrayList<>();
+            for (Map<String, Object> x : U.maps(d.get("results"))) res.add(imageOut(x));
+            return Api.Resp.ok(U.obj("results", res, "count", d.get("result_count"), "page", (long) page, "pages", d.get("page_count")));
+        } catch (Net.PubError | RuntimeException e) {
+            return Api.Resp.err(502, "Couldn't search Openverse: " + e.getMessage());
+        }
+    }
+
+    /** More like one result: GET …/related?kind=audio|images&id=. */
+    static Api.Resp related(Map<String, String> q) {
+        String kind = "images".equals(q.get("kind")) ? "images" : "audio", id = q.getOrDefault("id", "");
+        if (!id.matches("[0-9a-fA-F-]{8,64}")) return Api.Resp.err(400, "Say which result (id).");
+        if (api().isEmpty()) return Api.Resp.err(400, "openverseApi isn't set in settings.txt.");
+        try {
+            Map<String, Object> d = getJson(api() + "/" + kind + "/" + id + "/related/");
+            List<Object> res = new ArrayList<>();
+            for (Map<String, Object> x : U.maps(d.get("results"))) if (kind.equals("audio") || safe(U.str(x, "license")) || "1".equals(q.get("all"))) res.add(kind.equals("images") ? imageOut(x) : out(x));
+            return Api.Resp.ok(U.obj("results", res));
+        } catch (Net.PubError | RuntimeException e) {
+            return Api.Resp.err(502, "Couldn't ask Openverse: " + e.getMessage());
+        }
+    }
+
+    /** Saves a picture into Catalog → Images with its licence, creator and credit, tagged openverse. */
+    static Api.Resp imageSave(Map<String, Object> body) {
+        String id = U.str(body, "id");
+        if (!id.matches("[0-9a-fA-F-]{8,64}")) return Api.Resp.err(400, "Pick a result to save.");
+        List<Object> tags = Library.tags(body.get("tags"));
+        if (tags == null) return Api.Resp.err(400, "At most 12 tags, each at most 30 characters.");
+        if (!tags.contains("openverse")) { if (tags.size() >= 12) tags.remove(tags.size() - 1); tags.add("openverse"); }
+        synchronized (Store.LOCK) {
+            for (Map<String, Object> x : Store.IMAGES.values())
+                if (U.str(x, "openverse_id").equals(id)) return Api.Resp.ok(U.obj("image", Library.imageOut(x), "existing", true));
+        }
+        Path tmp = null;
+        try {
+            Map<String, Object> o = imageOut(getJson(api() + "/images/" + id + "/"));   // its details from Openverse itself
+            if (!U.truthy(o, "safe") && !U.truthy(body, "allow"))
+                return Api.Resp.err(400, "Its licence (" + U.str(o, "license").toUpperCase(Locale.ROOT) + ") has limits: " + U.str(o, "warning") + " Save it anyway only if you've checked it's fine for this use.");
+            String src = U.str(o, "url");
+            if (!src.startsWith("https://") && !src.startsWith("http://")) return Api.Resp.err(400, "Openverse has no file for this one.");
+            String ft = U.str(o, "filetype").toLowerCase(Locale.ROOT);
+            if (ft.isEmpty()) ft = src.replaceFirst("[?#].*", "").replaceFirst(".*\\.", "").toLowerCase(Locale.ROOT);
+            boolean svg = ft.equals("svg");
+            String ext = svg ? ".svg" : switch (ft) { case "png" -> ".png"; case "jpg", "jpeg" -> ".jpg"; case "webp" -> ".webp"; case "gif" -> ".gif"; default -> ""; };
+            if (ext.isEmpty()) return Api.Resp.err(400, "It isn't a picture the studio can use (" + ft + ").");
+            tmp = Files.createTempFile("pixel-openverse-", ext);
+            HttpResponse<InputStream> r = CLIENT.send(HttpRequest.newBuilder(URI.create(src)).timeout(Duration.ofSeconds(120)).header("User-Agent", "PixelStudios/1 (local app)").GET().build(), HttpResponse.BodyHandlers.ofInputStream());
+            if (r.statusCode() != 200) return Api.Resp.err(502, "Its file couldn't be downloaded (" + r.statusCode() + ").");
+            long limit = svg ? Images.SVG_MAX : 25L * 1024 * 1024;
+            try (InputStream in = r.body(); var outS = Files.newOutputStream(tmp)) {
+                byte[] buf = new byte[65536];
+                long n = 0;
+                for (int k; (k = in.read(buf)) > 0; ) { n += k; if (n > limit) throw new IOException("over " + (limit / 1_000_000) + " MB"); outS.write(buf, 0, k); }
+            }
+            synchronized (Store.LOCK) {
+                String name = U.str(o, "title").length() > 80 ? U.str(o, "title").substring(0, 80) : U.str(o, "title");
+                String saved = svg ? Images.saveSvg(Layout.dir("images").resolve("library"), Files.readString(tmp), name) : Images.save(tmp, "x" + ext, "library", name, 2048);
+                Map<String, Object> img = Library.addImage(name, saved, "openverse", tags);
+                for (String k : List.of("license", "license_url", "creator", "landing")) img.put(k, o.get(k));
+                img.put("license_name", U.str(o, "license").toUpperCase(Locale.ROOT) + (U.str(o, "license_version").isEmpty() ? "" : " " + U.str(o, "license_version")));
+                img.put("credit", U.str(o, "attribution"));
+                img.put("openverse_id", id);
+                if (!U.truthy(o, "safe")) img.put("license_warning", U.str(o, "warning"));
+                Store.writeJson(Library.imageDir().resolve(U.str(img, "id") + ".json"), img);
+                Library.writeIndex();
+                return Api.Resp.ok(U.obj("image", Library.imageOut(img), "existing", false));
+            }
+        } catch (Net.PubError e) {
+            return Api.Resp.err(502, "Couldn't reach Openverse: " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            return Api.Resp.err(400, e.getMessage());
+        } catch (IOException | RuntimeException e) {
+            return Api.Resp.err(502, "Couldn't save it: " + e.getMessage());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return Api.Resp.err(500, "Interrupted");
+        } finally {
+            if (tmp != null) try { Files.deleteIfExists(tmp); } catch (IOException ignored) { /* best effort */ }
+        }
     }
 
     static Api.Resp search(Map<String, String> q) {
@@ -85,10 +234,13 @@ final class Openverse {
         if (api().isEmpty()) return Api.Resp.err(400, "openverseApi isn't set in settings.txt.");
         StringBuilder url = new StringBuilder(api()).append("/audio/?q=").append(Net.enc(words)).append("&page_size=20&mature=false");
         if (!"1".equals(q.get("all"))) url.append("&license=cc0,pdm,by");
-        if (List.of("music", "sound_effect", "podcast").contains(q.getOrDefault("category", ""))) url.append("&category=").append(q.get("category"));
+        // Freesound's sounds carry no category on Openverse, so "sound effects from Freesound" is Freesound alone
+        boolean onlyFreesound = q.getOrDefault("source", "").strip().equalsIgnoreCase("freesound");
+        if (List.of("music", "sound_effect", "podcast").contains(q.getOrDefault("category", "")) && !(onlyFreesound && "sound_effect".equals(q.get("category")))) url.append("&category=").append(q.get("category"));
         if (List.of("short", "medium", "long").contains(q.getOrDefault("length", ""))) url.append("&length=").append(q.get("length"));
-        int page = 1;
-        try { page = Math.max(1, Math.min(20, Integer.parseInt(q.getOrDefault("page", "1")))); } catch (NumberFormatException ignored) { /* 1 */ }
+        String bad = common(q, url);
+        if (bad != null) return Api.Resp.err(400, bad);
+        int page = page(q);
         url.append("&page=").append(page);
         try {
             Map<String, Object> d = getJson(url.toString());

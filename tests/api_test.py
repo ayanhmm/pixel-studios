@@ -100,8 +100,12 @@ class FakeCommons(_Base):
     def do_GET(self):
         FakeCommons.SEEN.append(self.path)
         q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+        if self.path.startswith("/wikidata"):   # Wikidata's search by name (for depicts=)
+            return self.send({"search": [{"id": "Q146", "label": "house cat", "description": "domesticated feline"}]})
         if self.path.startswith("/w/api.php") and "gsrsearch" in q:
             want = q["gsrsearch"][0]
+            if "deepcat:" in want:   # a tree of categories too big to search: Commons warns (as it really does)
+                return self.send({"batchcomplete": True, "warnings": {"search": {"warnings": "Deep category search timed out. Most likely the category has too many subcategories"}}, "query": {"pages": []}})
             names = [t for t in self.FILES if ("svg+xml" not in want or t.endswith(".svg")) and ("image/png" not in want or t.endswith(".png"))]
             return self.send({"batchcomplete": True, "continue": {"gsroffset": 40}, "query": {"pages": [self.page(i + 1, t) for i, t in enumerate(names)]}})
         if self.path.startswith("/w/api.php") and "titles" in q:
@@ -167,8 +171,25 @@ class FakeOpenverse(_Base):
                 "url": f"http://127.0.0.1:{OV_PORT}/files/{id_}.{'aif' if lic == 'cc0' else 'mp3'}", "filetype": "aiff" if lic == "cc0" else "mp32", "duration": 2000, "category": "music", "source": "jamendo",
                 "attribution": f'"{title}" by Test Artist is licensed under CC {lic.upper()} 4.0.'}
 
+    IMG = ("dddddddd-1111-2222-3333-444444444444", "by", "Blue Planet")
+    def img(self):
+        id_, lic, title = self.IMG
+        return {"id": id_, "title": title, "creator": "Pic Maker", "license": lic, "license_version": "4.0", "license_url": "https://creativecommons.org/licenses/by/4.0/",
+                "foreign_landing_url": "http://example.invalid/pic", "url": f"http://127.0.0.1:{OV_PORT}/files/{id_}.png", "thumbnail": f"http://127.0.0.1:{OV_PORT}/files/{id_}.png",
+                "width": 1080, "height": 1920, "filetype": "png", "category": "illustration", "source": "flickr", "attribution": f'"{title}" by Pic Maker is licensed under CC BY 4.0.',
+                "tags": [{"name": "planet"}, {"name": "blue", "accuracy": 0.912}]}
+
     def do_GET(self):
         FakeOpenverse.SEEN.append(self.path)
+        if self.path.startswith("/v1/images/?"):
+            return self.send({"result_count": 1, "page_count": 1, "results": [self.img()]})
+        if self.path == f"/v1/images/{self.IMG[0]}/":
+            return self.send(self.img())
+        if self.path.endswith("/related/"):
+            return self.send({"results": [self.img()] if "/images/" in self.path else [self.rec("aaaaaaaa-1111-2222-3333-444444444444", "by", "Calm Flute")]})
+        if self.path == f"/files/{self.IMG[0]}.png":
+            self.send_response(200); self.send_header("Content-Length", str(len(FakeCommons.PNG))); self.end_headers()
+            return self.wfile.write(FakeCommons.PNG)
         if self.path.startswith("/v1/audio/?"):
             res = [self.rec("aaaaaaaa-1111-2222-3333-444444444444", "by", "Calm Flute")]
             if "license=" not in self.path:
@@ -2155,6 +2176,26 @@ def t_openverse(ctx):
     d = ok("/api/openverse/search?q=flute&category=music", method="GET")
     assert [x["title"] for x in d["results"]] == ["Calm Flute"] and d["results"][0]["safe"] and d["results"][0]["duration"] == 2.0, d
     assert any("license=cc0,pdm,by" in u and "category=music" in u for u in FakeOpenverse.SEEN), FakeOpenverse.SEEN
+    ok("/api/openverse/search?q=flute&source=jamendo,ccmixter&extension=mp3&license_type=commercial,modification", method="GET")
+    assert "source=jamendo%2Cccmixter" in FakeOpenverse.SEEN[-1] and "extension=mp3" in FakeOpenverse.SEEN[-1] and "license_type=commercial,modification" in FakeOpenverse.SEEN[-1], FakeOpenverse.SEEN[-1]
+    assert "extension=mp3,mp32" in FakeOpenverse.SEEN[-1]   # Jamendo's MP3s are "mp32" on Openverse
+    ok("/api/openverse/search?q=whoosh&category=sound_effect&source=freesound", method="GET")
+    assert "category=" not in FakeOpenverse.SEEN[-1] and "source=freesound" in FakeOpenverse.SEEN[-1], FakeOpenverse.SEEN[-1]   # Freesound has no categories there
+    for bad in ("source=" + urllib.parse.quote("a b"), "license_type=free", "extension=" + urllib.parse.quote("m p3")):
+        assert call("GET", "/api/openverse/search?q=flute&" + bad)[0] == 400, bad
+    # pictures: searched with their own filters, saved into your images with licence, credit and tags
+    d = ok("/api/openverse/images/search?q=planet&category=illustration&aspect_ratio=tall&size=large&extension=png", method="GET")
+    u = FakeOpenverse.SEEN[-1]
+    assert u.startswith("/v1/images/?") and all(w in u for w in ("category=illustration", "aspect_ratio=tall", "size=large", "license=cc0,pdm,by", "mature=false")), u
+    pic = d["results"][0]
+    assert pic["width"] == 1080 and pic["height"] == 1920 and {"name": "blue", "accuracy": 0.91} in pic["tags"] and pic["safe"], pic
+    im = ok("/api/openverse/images/save", {"id": pic["id"], "tags": "planet, place"})
+    assert not im["existing"] and im["image"]["license"] == "by" and "openverse" in im["image"]["tags"] and "planet" in im["image"]["tags"] and "Pic Maker" in im["image"]["credit"], im
+    assert ok("/api/openverse/images/save", {"id": pic["id"]})["existing"]
+    assert call("POST", "/api/openverse/images/save", {"id": "../x"})[0] == 400
+    assert ok("/api/openverse/related?kind=images&id=" + pic["id"], method="GET")["results"][0]["id"] == pic["id"]
+    assert ok("/api/openverse/related?kind=audio&id=aaaaaaaa-1111-2222-3333-444444444444", method="GET")["results"][0]["title"] == "Calm Flute"
+    ok(f"/api/images/{im['image']['id']}", method="DELETE")
     d = ok("/api/openverse/search?q=flute&all=1", method="GET")
     nc = next(x for x in d["results"] if x["license"] == "by-nc")
     assert not nc["safe"] and "Non-commercial" in nc["warning"]
@@ -2477,6 +2518,18 @@ def t_commons(ctx):
     assert names("license=nocredit") == ["File:Moon drawing.svg", "File:Wide sea.jpg"]
     assert names("license=by") == ["File:Red rocket.png"] and names("license=by-sa") == ["File:Share tree.svg"] and names("license=pd") == ["File:Wide sea.jpg"]
     assert "File:Share tree.svg" in names("license=all") and "File:Share tree.svg" not in names("license=free")
+    # the narrower filters go to Commons' own search as its words (quality, size, category, depicts, words left out)
+    d = ok("/api/commons/search?q=moon&type=svg&quality=quality&minh=1900&cat=Moon%20drawings&depicts=q146&plain=1&not=clipart", method="GET")
+    sent = urllib.parse.unquote_plus(FakeCommons.SEEN[-1])
+    for w in ("incategory:Quality_images", "fileh:>1899", 'incategory:"Moon_drawings"', "haswbstatement:P180=Q146", "-diagram", "-logo", "-clipart"):
+        assert w in sent, (w, sent)
+    assert "fileh:>1899" in d["searched"] and d["note"] == ""
+    d = ok("/api/commons/search?q=moon&type=svg&cat=Astronomy&deep=1", method="GET")   # too big a tree: the category alone
+    assert 'incategory:"Astronomy"' in urllib.parse.unquote_plus(FakeCommons.SEEN[-1]) and "too many" in d["note"], d["note"]
+    for bad in ("minh=tall", "depicts=cat", "cat=" + urllib.parse.quote("a|b"), "not=" + urllib.parse.quote("two words")):
+        assert call("GET", "/api/commons/search?q=moon&" + bad)[0] == 400, bad
+    assert ok("/api/commons/depicts?q=cat", method="GET")["results"][0]["id"] == "Q146"
+    assert "categories" in d["results"][0] and "description" in d["results"][0]
     d = ok("/api/commons/search?q=x&type=any&shape=wide", method="GET")
     assert [x["title"] for x in d["results"]] == ["File:Wide sea.jpg"], d
     m = ok("/api/commons/search?q=moon&type=svg", method="GET")["results"][0]
@@ -2511,6 +2564,13 @@ def t_lottie(ctx):
     assert t["license"] == "lottie" and t["license_name"] == "Lottie Simple License" and "by Ana Painter" in t["credit"] and "via LottieFiles" in t["credit"] and t["safe"], t
     assert FakeLottie.SEEN[-1]["variables"]["q"] == "tiger"
     names = lambda q: [x["name"] for x in ok("/api/lottie/search?q=x&" + q, method="GET")["results"]]
+    # worked out by the studio: the largest file, the smoothest, one animator's
+    assert names("maxkb=8") == ["Outside pictures owl"]   # 7 KB kept, the 9 KB tiger left out
+    assert names("minfps=60") == [] and names("minfps=24") == ["Cute tiger", "Outside pictures owl"]
+    assert names("creator=ana") == ["Cute tiger", "Outside pictures owl"] and names("creator=bob") == []
+    assert t["creator_username"] == "ana", t
+    for bad in ("maxkb=big", "creator=" + urllib.parse.quote("a b")):
+        assert call("GET", "/api/lottie/search?q=x&" + bad)[0] == 400, bad
     assert "Loading spinner" in names("ui=1") and "Mickey dance" not in names("ui=1")
     mk = next(x for x in ok("/api/lottie/search?q=x&brands=1", method="GET")["results"] if x["name"] == "Mickey dance")
     assert mk["safe"] is False and "brand" in mk["warning"], mk
@@ -2713,7 +2773,7 @@ def main():
                  "googleAuth": f"http://127.0.0.1:{G_PORT}/auth", "googleToken": f"http://127.0.0.1:{G_PORT}/token",
                  "googleRevoke": f"http://127.0.0.1:{G_PORT}/revoke", "youtubeApi": f"http://127.0.0.1:{G_PORT}/yt",
                  "youtubeUpload": f"http://127.0.0.1:{G_PORT}/upload", "youtubeThumbnail": f"http://127.0.0.1:{G_PORT}/thumb", "openverseApi": f"http://127.0.0.1:{OV_PORT}/v1",
-                 "commonsApi": f"http://127.0.0.1:{CM_PORT}/w/api.php", "lottieApi": f"http://127.0.0.1:{LT_PORT}/graphql"}.items():
+                 "commonsApi": f"http://127.0.0.1:{CM_PORT}/w/api.php", "wikidataApi": f"http://127.0.0.1:{CM_PORT}/wikidata", "lottieApi": f"http://127.0.0.1:{LT_PORT}/graphql"}.items():
         settings = "\n".join(f"{k} = {v}" if line.split("=")[0].strip() == k else line for line in settings.splitlines())
     (tmp / "settings.txt").write_text(settings)
     videos = {"tall": make_video(tmp / "tall.mp4", 720, 1280, 3, audio=True, rate=24),

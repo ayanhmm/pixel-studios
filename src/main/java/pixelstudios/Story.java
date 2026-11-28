@@ -128,9 +128,11 @@ final class Story {
                 if (img == null) return Api.Resp.err(400, "There's no such picture in your images.");
                 Path src = Config.UD.resolve(U.str(img, "file"));
                 if (!Files.isRegularFile(src)) return Api.Resp.err(400, "That picture's file is missing.");
+                x.put("library", fromImage);   // which of your images it is, so a scene's Images tab can offer it
                 setPicture(owner, x, src, src.getFileName().toString());
                 return Api.Resp.ok(out(x));
             }
+            x.remove("library");   // a picture of its own: not one of your images
             if (q.upload() == null || !Images.EXT.contains(Main.ext(Path.of(q.filename())))) return Api.Resp.err(400, "Choose a picture.");
             setPicture(owner, x, q.upload(), q.filename());
             return Api.Resp.ok(out(x));

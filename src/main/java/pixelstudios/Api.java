@@ -77,6 +77,10 @@ public final class Api {
         if (q.is("GET", "lottie", "search")) return Lottie.search(q.query());   // LottieFiles animations (Catalog → Images)
         if (q.is("POST", "lottie", "save")) return Lottie.save(q.body());   // free, openly licensed audio (Catalog → Audios)
         if (q.is("POST", "openverse", "save")) return Openverse.save(q.body());
+        if (q.is("GET", "openverse", "images", "search")) return Openverse.imageSearch(q.query());   // free, openly licensed pictures (Catalog → Images)
+        if (q.is("POST", "openverse", "images", "save")) return Openverse.imageSave(q.body());
+        if (q.is("GET", "openverse", "related")) return Openverse.related(q.query());
+        if (q.is("GET", "commons", "depicts")) return Commons.depicts(q.query());   // Wikidata items by name, for depicts=
         if (q.is("POST", "connections", "check")) {
             Map<String, Object> result = Connections.checkAll();
             return Resp.ok(U.obj("result", result, "accounts", Accounts.allOut()));

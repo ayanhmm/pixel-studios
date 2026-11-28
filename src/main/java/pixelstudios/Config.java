@@ -16,7 +16,7 @@ public final class Config {
     private Config() {}
 
     public static final List<String> KEYS = List.of("graphApi", "graphUpload", "graphVersion", "googleAuth", "googleToken",
-            "googleRevoke", "youtubeScopes", "youtubeApi", "youtubeUpload", "youtubeWatchUrl", "youtubeShortsUrl", "openverseApi", "commonsApi");
+            "googleRevoke", "youtubeScopes", "youtubeApi", "youtubeUpload", "youtubeWatchUrl", "youtubeShortsUrl", "openverseApi", "commonsApi", "wikidataApi");
 
     public static Path APP, STATIC, DEFAULTS, SETTINGS_TXT, UD;
     public static int PORT;
@@ -94,8 +94,8 @@ public final class Config {
 
     /** "generation" (AI video sites) or "clipping" (sites that cut long videos into shorts). */
     /** settings.txt line names, and the catalog section each one fills. */
-    public static final Map<String, String> SITE_KEYS = java.util.Map.of("site", "generation", "clipsite", "clipping", "capsite", "caption", "audiosite", "audio", "imagesite", "image");
-    public static final java.util.List<String> KINDS = java.util.List.of("generation", "clipping", "caption", "audio", "image");
+    public static final Map<String, String> SITE_KEYS = java.util.Map.of("site", "generation", "clipsite", "clipping", "capsite", "caption", "audiosite", "audio", "imagesite", "image", "scoresite", "scoring");
+    public static final java.util.List<String> KINDS = java.util.List.of("generation", "clipping", "caption", "audio", "image", "scoring");   // scoring: rates a generation against what it was meant to show (not used by projects yet)
     public static String siteKind(Map<String, Object> site) { if (site == null) return ""; String k = U.str(site, "kind"); return KINDS.contains(k) ? k : "generation"; }
 
     // ------------------------------------------------------------ sites (built-in + the user's own)

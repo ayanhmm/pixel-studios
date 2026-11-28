@@ -33,11 +33,26 @@ openverseApi = https://api.openverse.org/v1
 # for SVG drawings and pictures under free licences (CC0, public domain, CC BY; CC BY-SA when you ask).
 commonsApi = https://commons.wikimedia.org/w/api.php
 
+# Wikidata (no account, no key): finds what a picture should show by name, for the Commons search's "Depicts" filter.
+wikidataApi = https://www.wikidata.org/w/api.php
+
 # LottieFiles: free animations made by animators (no account, no key). Connections > Images > LottieFiles searches it; a saved
 # animation plays as a scene's thing. Free ones use the Lottie Simple License (free for commercial use, credit encouraged).
 lottieApi = https://graphql.lottiefiles.com/2022-08
 
 # ---------------------------------------------------------------- site catalog
+# scoresite: sites that rate a generation (a picture, a video, a sound) against what it was meant to show, shown in
+# Connections > Scoring. Not used by projects yet. Each note starts with what it scores (Images, Video, Audio). Free
+# Hugging Face Spaces can sleep, move or break: their state was checked on 2026-11-28.
+scoresite = CLIPScore | https://huggingface.co/spaces/taesiri/CLIPScore | Images: how well a picture matches its text (CLIP similarity, higher = closer). Running when checked. Free Hugging Face Space; like any public Space it also answers its Gradio API without an account (a limited free GPU quota). | huggingface.co,hf.space | free
+scoresite = VQAScore | https://huggingface.co/spaces/zhiqiulin/VQAScore | Images (and videos, frame by frame, in its t2v_metrics library): asks a vision model "does this show {prompt}?" and scores 0 to 1; the most reliable prompt-matching score. Not running when checked (runtime error); its library can run on a Mac as a local model. | huggingface.co,hf.space | free
+scoresite = ImageReward | https://huggingface.co/spaces/zai-org/ImageReward | Images: a human-preference score for a picture and its prompt (which of several a person would pick). Not running when checked (build error). | huggingface.co,hf.space | free
+scoresite = PickScore | https://huggingface.co/spaces/yuvalkirstain/PickScore | Images: ranks pictures for a prompt the way people do (trained on Pick-a-Pic votes). Not running when checked. | huggingface.co,hf.space | free
+scoresite = HPSv2 | https://huggingface.co/spaces/xswu/HPSv2 | Images: Human Preference Score v2 for a picture and its prompt. Not running when checked. | huggingface.co,hf.space | free
+scoresite = VBench Leaderboard | https://huggingface.co/spaces/Vchitect/VBench_Leaderboard | Video: the standard benchmark of video models (subject consistency, motion, prompt following…). It compares models, not single clips: run VBench yourself to score your own. Running when checked. | huggingface.co,hf.space | free
+scoresite = VideoScore 2 | https://huggingface.co/spaces/TIGER-Lab/VideoScore2 | Video: rates a generated video and its prompt (visual quality, text alignment, physical sense). Not running when checked (configuration error). | huggingface.co,hf.space | free
+scoresite = Audiobox Aesthetics | https://huggingface.co/spaces/facebook/audiobox-aesthetics | Audio (speech, music, sound): Meta's scores for enjoyment, usefulness, production complexity and production quality (no prompt needed). Running when checked; its Gradio API answers without an account. | huggingface.co,hf.space | free
+
 # The built-in AI video sites you can pick for a project. One per line:
 #   site = Name | address the studio opens | what the free plan gives (shown in the app) | extra download domains | plan
 # The last two parts are optional. plan = free, free + paid (the default) or paid. Your Mac tags every download with the page it came from; a download is

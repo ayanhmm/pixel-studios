@@ -42,7 +42,7 @@ import java.util.concurrent.ConcurrentHashMap;
 final class LocalModels {
     private LocalModels() {}
 
-    static final List<String> ROLES = List.of("voice", "timing", "render", "image", "music", "other");
+    static final List<String> ROLES = List.of("voice", "timing", "render", "image", "music", "score", "other");   // score: rates a generation against its prompt (shown in Connections → Scoring; not used by projects yet)
     static final List<String> TYPES = List.of("service", "page");
     static final Map<String, Map<String, Object>> ALL = new LinkedHashMap<>();   // guarded by Store.LOCK
     /** What's running: the process the studio started (or null when it was started elsewhere), when it was last used. */
@@ -235,9 +235,9 @@ final class LocalModels {
         }
     }
 
-    /** Connections section a role is shown in: voices and music in Audio, word timing in Captions, image makers in Images, the rest in Video Generation. */
+    /** Connections section a role is shown in: voices and music in Audio, word timing in Captions, image makers in Images, scorers in Scoring, the rest in Video. */
     static String defaultSection(String role) {
-        return switch (role) { case "voice", "music" -> "audio"; case "timing" -> "caption"; case "image" -> "image"; default -> "generation"; };
+        return switch (role) { case "voice", "music" -> "audio"; case "timing" -> "caption"; case "image" -> "image"; case "score" -> "scoring"; default -> "generation"; };
     }
 
     // ------------------------------------------------------------ running (outside the lock)
@@ -468,7 +468,7 @@ final class LocalModels {
             clip = reel == null ? null : Model.findClip(reel, cid);
             if (clip == null) return Api.Resp.err(404, "Clip not found");
             e = rendererFor(reel, clip);
-            if (e == null) return Api.Resp.err(400, "No renderer makes this scene: its maker is an online site. Pick a renderer from Connections → Video Generation → Locally hosted in Scene → Made, or as the project's site.");
+            if (e == null) return Api.Resp.err(400, "No renderer makes this scene: its maker is an online site. Pick a renderer from Connections → Video → Locally hosted in Scene → Made, or as the project's site.");
             boolean wide = "landscape".equals(Model.projectFormat(Model.project(reel)));
             w = wide ? 1920 : 1080; h = wide ? 1080 : 1920;
         }

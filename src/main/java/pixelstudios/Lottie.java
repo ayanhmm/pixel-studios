@@ -23,7 +23,9 @@ import java.util.regex.Pattern;
  * bigger than {@link #MAX_BYTES}, aren't saved. Scenes play them with lottie-web's light build, which never runs code
  * from a file (no expressions).
  *
- * <p>GET /api/lottie/search?q=&amp;sort=best|downloads|likes&amp;ui=1&amp;brands=1&amp;after=;
+ * <p>GET /api/lottie/search?q=&amp;sort=best|downloads|likes&amp;ui=1&amp;brands=1&amp;after= and, worked out by the studio
+ * from each result (LottieFiles' public search takes only words): maxkb= (largest file, in KB; 3 MB at most),
+ * minfps= (smoothest: at least this many frames a second), creator= (only this animator's, by username, for one style);
  * POST /api/lottie/save {id, tags?, allow?: true}.
  */
 final class Lottie {
@@ -88,7 +90,7 @@ final class Lottie {
         boolean b = brand(name);
         return U.obj("id", n.get("id"), "name", name.length() > 80 ? name.substring(0, 80) : name, "landing", U.str(n, "url"), "gif", U.str(n, "gifUrl"),
                 "thumb", U.str(n, "imageUrl"), "size", n.get("lottieFileSize"), "fps", n.get("frameRate"), "downloads", n.get("downloads"), "likes", n.get("likesCount"),
-                "creator", creator, "license", "lottie", "license_name", LICENCE, "license_url", LICENCE_URL,
+                "creator", creator, "creator_username", U.str(by, "username").replaceFirst("^/", ""), "license", "lottie", "license_name", LICENCE, "license_url", LICENCE_URL,
                 "credit", "“" + name + "”" + (creator.isEmpty() ? "" : " by " + creator) + ", " + LICENCE + ", via LottieFiles" + (U.str(n, "url").isEmpty() ? "" : " (" + U.str(n, "url") + ")"),
                 "ui", ui(name), "safe", !b,
                 "warning", b ? "Looks like a brand, logo or famous character: it may belong to someone else whatever licence it shows. Use it only if it's yours or allowed." : "");
@@ -99,6 +101,14 @@ final class Lottie {
         if (words.isEmpty() || words.length() > 200) return Api.Resp.err(400, "Type what to search for.");
         if (api().isEmpty()) return Api.Resp.err(400, "lottieApi isn't set in settings.txt.");
         boolean showUi = "1".equals(q.get("ui")), showBrands = "1".equals(q.get("brands"));
+        long maxBytes = MAX_BYTES;
+        double minFps = 0;
+        try {
+            if (!q.getOrDefault("maxkb", "").isBlank()) maxBytes = Math.min(MAX_BYTES, Math.max(1, Long.parseLong(q.get("maxkb").strip())) * 1024);
+            if (!q.getOrDefault("minfps", "").isBlank()) minFps = Math.max(0, Math.min(120, Double.parseDouble(q.get("minfps").strip())));
+        } catch (NumberFormatException e) { return Api.Resp.err(400, "maxkb and minfps must be numbers"); }
+        String creator = q.getOrDefault("creator", "").strip().replaceFirst("^/", "").toLowerCase(Locale.ROOT);
+        if (!creator.matches("[a-z0-9_.-]{0,60}")) return Api.Resp.err(400, "creator must be a LottieFiles username");
         String sort = List.of("downloads", "likes").contains(q.getOrDefault("sort", "")) ? q.get("sort") : "best";
         String after = q.getOrDefault("after", "");
         if (!after.matches("[A-Za-z0-9+/=]{0,200}")) after = "";
@@ -111,7 +121,8 @@ final class Lottie {
             int hidden = 0;
             for (Map<String, Object> e : U.maps(s.get("edges"))) {
                 Map<String, Object> o = out(U.map(e.get("node")));
-                if ((!showUi && U.truthy(o, "ui")) || (!showBrands && !U.truthy(o, "safe")) || U.num(o, "size") > MAX_BYTES) { hidden++; continue; }
+                if ((!showUi && U.truthy(o, "ui")) || (!showBrands && !U.truthy(o, "safe")) || U.num(o, "size") > maxBytes
+                        || (minFps > 0 && U.num(o, "fps") < minFps) || (!creator.isEmpty() && !U.str(o, "creator_username").toLowerCase(Locale.ROOT).equals(creator))) { hidden++; continue; }
                 res.add(o);
             }
             if (!sort.equals("best")) res.sort(Comparator.comparingDouble((Map<String, Object> o) -> -U.num(o, sort)));

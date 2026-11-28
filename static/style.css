@@ -1503,3 +1503,23 @@ dialog.xwide { width: min(1180px, 97vw); }
 .wd-doc .dl-split { color: var(--muted); text-align: center; letter-spacing: .5em; font-size: .85em;
   background: linear-gradient(transparent calc(50% - 1px), color-mix(in srgb, var(--muted) 45%, transparent) calc(50% - 1px), color-mix(in srgb, var(--muted) 45%, transparent) calc(50% + 1px), transparent calc(50% + 1px)); }
 .wd-doc.empty::before { top: 26px; left: 36px; }
+
+/* ===== The free sources' More filters (2026-11-28) ===== */
+.src-more { margin-top: 8px; }
+.src-grid { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); }
+.src-grid > label { margin: 0; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.src-grid select, .src-grid input { margin: 0; }
+.ov-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+.tag-chip.muted-chip { opacity: .7; }
+#modal.src-pop #modal-body > .card > .row.between:first-child { padding-right: 34px; }   /* clear of the pop-up's × */
+
+/* ===== The project card's details as a list; the pop-ups' × in a band of its own (2026-11-28) ===== */
+.pj-facts { display: grid; grid-template-columns: max-content 1fr; gap: 10px 18px; margin: 14px 0 2px; align-items: baseline; }
+.pj-facts dt { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.pj-facts dd { margin: 0; font-size: 14px; min-width: 0; }
+.pj-facts .pj-note { font-size: 12px; margin-top: 2px; }
+.pj-facts .muted { font-size: 12px; }
+.pj-prompt { display: inline-block; padding: 6px 10px; border-radius: 8px; background: var(--panel2); font-size: 13px; }
+/* every pop-up keeps a band at its top for the × , so nothing inside can ever sit under it */
+dialog#modal { padding-top: 44px; }
+dialog#modal .modal-x { top: 8px; right: 10px; }

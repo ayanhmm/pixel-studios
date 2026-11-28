@@ -25,8 +25,11 @@ import java.util.Map;
  * only, unknown, fair use) is never shown or saved. An SVG is saved as its code (cleaned, see {@link Images#cleanSvg}),
  * never as a picture of it.
  *
- * <p>GET /api/commons/search?q=&amp;type=svg|photo|png|any&amp;shape=any|tall|wide|square&amp;sa=1&amp;offset=;
- * POST /api/commons/save {title, tags?, allow?: true}.
+ * <p>GET /api/commons/search?q=&amp;type=svg|photo|png|any&amp;shape=any|tall|wide|square&amp;license=&amp;logos=1&amp;offset=
+ * and the narrower filters Commons' own search understands: quality=quality|featured, minw=, minh= (pixels), cat= (a
+ * category; deep=1 takes its sub-categories too, falling back to the category alone when that's too big), depicts=Q…
+ * (a Wikidata item the picture shows), plain=1 (leave out diagrams, maps, charts and logos), not=word,word (leave out).
+ * GET /api/commons/depicts?q= finds Wikidata items by name for depicts=. POST /api/commons/save {title, tags?, allow?: true}.
  */
 final class Commons {
     private Commons() {}
@@ -34,7 +37,8 @@ final class Commons {
     static final long MAX_BYTES = 25L * 1024 * 1024;
     private static final String UA = "PixelStudios/1.0 (local video studio app)";
     private static final HttpClient CLIENT = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).connectTimeout(Duration.ofSeconds(20)).build();
-    private static final String META = "LicenseShortName|License|LicenseUrl|Artist|Credit|ObjectName|AttributionRequired|UsageTerms|Restrictions";
+    private static final String META = "LicenseShortName|License|LicenseUrl|Artist|Credit|ObjectName|AttributionRequired|UsageTerms|Restrictions|Categories|ImageDescription";
+    static String wikidata() { return Config.get("wikidataApi").replaceAll("/+$", ""); }
 
     static String api() { return Config.get("commonsApi").replaceAll("/+$", ""); }
 
@@ -74,8 +78,59 @@ final class Commons {
         return U.obj("title", title, "name", name.length() > 80 ? name.substring(0, 80) : name, "mime", U.str(ii, "mime"), "width", ii.get("width"), "height", ii.get("height"), "size", ii.get("size"),
                 "url", U.str(ii, "url"), "thumb", U.str(ii, "thumburl").isEmpty() ? U.str(ii, "url") : U.str(ii, "thumburl"), "landing", U.str(ii, "descriptionurl"),
                 "license", lic, "license_name", short_, "license_url", val(meta, "LicenseUrl"), "creator", author.length() > 200 ? author.substring(0, 200) : author, "credit", credit,
+                "categories", java.util.Arrays.stream(val(meta, "Categories").split("\\|")).map(String::strip).filter(c -> !c.isEmpty()).limit(8).toList(),
+                "description", cut(text(val(meta, "ImageDescription")), 300),
                 "safe", !lic.equals("by-sa") && !logo(title), "warning", (lic.equals("by-sa") ? "Share-alike: what you make with it may have to carry the same licence. Credit the author. " : "")
                         + (logo(title) ? "Looks like a logo: a brand's logo can be a trademark even when the file itself is free. Use it only if it's yours or allowed." : "").strip());
+    }
+
+    static String cut(String s, int n) { return s.length() > n ? s.substring(0, n - 1) + "…" : s; }
+
+    /** The narrower filters as words for Commons' search (CirrusSearch), or an error message starting with "!". */
+    static String filters(Map<String, String> q, boolean deep) {
+        StringBuilder f = new StringBuilder();
+        String quality = q.getOrDefault("quality", "");
+        if (quality.equals("quality")) f.append(" incategory:Quality_images");
+        if (quality.equals("featured")) f.append(" incategory:\"Featured_pictures_on_Wikimedia_Commons\"");
+        for (String[] k : new String[][]{{"minw", "filew"}, {"minh", "fileh"}}) {
+            String v = q.getOrDefault(k[0], "").strip();
+            if (v.isEmpty()) continue;
+            if (!v.matches("[0-9]{1,5}")) return "!" + k[0] + " must be a number of pixels";
+            f.append(" ").append(k[1]).append(":>").append(Math.max(0, Integer.parseInt(v) - 1));
+        }
+        String cat = q.getOrDefault("cat", "").strip().replace('_', ' ');
+        if (!cat.isEmpty()) {
+            if (!cat.matches("[\\p{L}\\p{N} ,.'()&-]{1,100}")) return "!That category name has characters Commons' search can't take.";
+            f.append(deep ? " deepcat:\"" : " incategory:\"").append(cat.replace(' ', '_')).append('"');
+        }
+        String dep = q.getOrDefault("depicts", "").strip().toUpperCase(Locale.ROOT);
+        if (!dep.isEmpty()) {
+            if (!dep.matches("Q[0-9]{1,12}")) return "!depicts must be a Wikidata item like Q146 (find one with depicts lookup)";
+            f.append(" haswbstatement:P180=").append(dep);
+        }
+        if ("1".equals(q.get("plain"))) f.append(" -diagram -map -chart -logo");
+        for (String w : q.getOrDefault("not", "").split(",")) {
+            w = w.strip();
+            if (w.isEmpty()) continue;
+            if (!w.matches("[\\p{L}\\p{N}-]{1,30}")) return "!Each word to leave out is one word (letters and numbers)";
+            f.append(" -").append(w);
+        }
+        return f.toString();
+    }
+
+    /** Wikidata items by name, for depicts= (a picture that shows this). */
+    static Api.Resp depicts(Map<String, String> q) {
+        String words = q.getOrDefault("q", "").strip();
+        if (words.isEmpty() || words.length() > 100) return Api.Resp.err(400, "Type what the picture should show.");
+        if (wikidata().isEmpty()) return Api.Resp.err(400, "wikidataApi isn't set in settings.txt.");
+        try {
+            Map<String, Object> d = getJson(wikidata() + "?action=wbsearchentities&format=json&language=en&uselang=en&type=item&limit=8&search=" + Net.enc(words));
+            List<Object> out = new ArrayList<>();
+            for (Map<String, Object> x : U.maps(d.get("search"))) out.add(U.obj("id", U.str(x, "id"), "label", U.str(x, "label"), "description", U.str(x, "description")));
+            return Api.Resp.ok(U.obj("results", out));
+        } catch (Net.PubError | RuntimeException e) {
+            return Api.Resp.err(502, "Couldn't look it up on Wikidata: " + e.getMessage());
+        }
     }
 
     private static Map<String, Object> getJson(String url) throws Net.PubError {
@@ -107,8 +162,20 @@ final class Commons {
         String mime = switch (type) { case "svg" -> " filemime:image/svg+xml"; case "photo" -> " filemime:image/jpeg"; case "png" -> " filemime:image/png"; default -> " filetype:bitmap|drawing"; };
         int offset = 0;
         try { offset = Math.max(0, Math.min(5000, Integer.parseInt(q.getOrDefault("offset", "0")))); } catch (NumberFormatException ignored) { /* 0 */ }
+        boolean deep = "1".equals(q.get("deep"));
+        String narrow = filters(q, deep), note = "";
+        if (narrow.startsWith("!")) return Api.Resp.err(400, narrow.substring(1));
         try {
-            Map<String, Object> d = getJson(query("&generator=search&gsrnamespace=6&gsrlimit=40&gsroffset=" + offset + "&gsrsearch=" + Net.enc(words + mime)));
+            Map<String, Object> d;
+            try {
+                d = getJson(query("&generator=search&gsrnamespace=6&gsrlimit=40&gsroffset=" + offset + "&gsrsearch=" + Net.enc(words + mime + narrow)));
+                if (deep && (d.containsKey("error") || String.valueOf(d.get("warnings")).toLowerCase(Locale.ROOT).matches("(?s).*(deepcat|deep category).*"))) throw new Net.PubError("deepcat");   // Commons: "Deep category search timed out"
+            } catch (Net.PubError e) {
+                if (!deep) throw e;
+                narrow = filters(q, false);   // too big a tree of categories: the category alone
+                note = "That category has too many sub-categories to search them all, so only the category itself was searched.";
+                d = getJson(query("&generator=search&gsrnamespace=6&gsrlimit=40&gsroffset=" + offset + "&gsrsearch=" + Net.enc(words + mime + narrow)));
+            }
             List<Map<String, Object>> pages = new ArrayList<>(U.maps(U.map(d.get("query")).get("pages")));
             pages.sort((a, b) -> Double.compare(U.num(a, "index"), U.num(b, "index")));   // in Commons' order of relevance
             List<Object> res = new ArrayList<>();
@@ -121,7 +188,8 @@ final class Commons {
                 res.add(o);
             }
             Object next = U.map(d.get("continue")).get("gsroffset");
-            return Api.Resp.ok(U.obj("results", res, "hidden", (long) hidden, "offset", (long) offset, "next", next instanceof Number n ? n.longValue() : null));
+            return Api.Resp.ok(U.obj("results", res, "hidden", (long) hidden, "offset", (long) offset, "next", next instanceof Number n ? n.longValue() : null,
+                    "searched", (words + mime + narrow).strip(), "note", note));
         } catch (Net.PubError | RuntimeException e) {
             return Api.Resp.err(502, "Couldn't search Wikimedia Commons: " + e.getMessage());
         }
