@@ -11,13 +11,13 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The owner's own media in the catalog, and what's added to a finished video after the clips are joined.
+ * The owner's own media in Connections, and what's added to a finished video after the clips are joined.
  *
  * <ul>
- *   <li><b>Audio</b> (Catalog → Audio): music and voiceovers, user-data/media/audio/&lt;id&gt;.json with the file in
+ *   <li><b>Audio</b> (Connections → Audio): music and voiceovers, user-data/media/audio/&lt;id&gt;.json with the file in
  *       user-data/media/audio/files/. A video may get audio tracks at Build: {@code reel.audio = {clip_volume, tracks: [{id,
  *       volume, start, offset, loop}]}} (volumes in %, start = when it comes in, offset = where in the track it starts).</li>
- *   <li><b>Images</b> (Catalog → Images): pictures uploaded, or thumbnails kept for later, user-data/media/image-library/&lt;id&gt;.json
+ *   <li><b>Images</b> (Connections → Images): pictures uploaded, or thumbnails kept for later, user-data/media/image-library/&lt;id&gt;.json
  *       with the picture in images/library/. Thumbnails can be made from them.</li>
  *   <li><b>Captioned version</b>: the finished video sent to a caption site and brought back with burned-in captions,
  *       {@code reel.captioned = {file, site, status: waiting | ready, use, stale}}. When it's ready and current, it's what's posted.</li>
@@ -52,6 +52,8 @@ final class Library {
         return o;
     }
 
+    static double r4(double v) { return Math.round(v * 10000) / 10000.0; }
+
     /** Tags as given (a list, or text with commas): lower case, trimmed, at most 12 of at most 30 characters; null if bad. */
     static List<Object> tags(Object v) {
         List<Object> out = new ArrayList<>();
@@ -80,7 +82,7 @@ final class Library {
                 e.put("url", "/user-data/" + U.str(x, "file"));
                 all.add(e);
             }
-            Map<String, Object> idx = U.obj("_note", "Every image in Pixel Studios (Catalog → Images), kept up to date by the studio. Check here first: use an image that's already here before searching online or making one.",
+            Map<String, Object> idx = U.obj("_note", "Every image in Pixel Studios (Connections → Images), kept up to date by the studio. Check here first: use an image that's already here before searching online or making one.",
                     "updated", U.stamp(), "count", (long) all.size(), "images", all);
             Path p = indexPath(), tmp = p.resolveSibling(p.getFileName() + ".tmp");
             Files.createDirectories(p.getParent());
@@ -195,6 +197,13 @@ final class Library {
             if (e == null) return Api.Resp.err(404, "No such picture.");
             if (q.method().equals("POST")) {
                 if (!U.str(body, "name").isBlank()) e.put("name", U.str(body, "name").strip());
+                if (body.containsKey("fit")) {   // where the drawing really is in the picture (measured by the page), so scenes ignore its empty margins
+                    Map<String, Object> f = U.map(body.get("fit"));
+                    double x = U.num(f, "x"), y = U.num(f, "y"), w = U.num(f, "w"), h = U.num(f, "h"), ar = U.num(f, "ar");
+                    if (body.get("fit") == null) e.remove("fit");
+                    else if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > 1.0001 || y + h > 1.0001 || ar <= 0 || ar > 20) return Api.Resp.err(400, "fit is {x, y, w, h} (parts of 1) and ar (width / height)");
+                    else e.put("fit", U.obj("x", r4(x), "y", r4(y), "w", r4(w), "h", r4(h), "ar", r4(ar), "v", (long) U.num(f, "v")));
+                }
                 if (body.containsKey("tags")) {
                     List<Object> tags = tags(body.get("tags"));
                     if (tags == null) return Api.Resp.err(400, "At most 12 tags, each at most 30 characters.");
@@ -225,7 +234,7 @@ final class Library {
         List<Map<String, Object>> ts = U.maps(a.get("tracks"));
         if (ts.size() > 8) return "at most 8 sounds";
         for (Map<String, Object> t : ts) {
-            if (!Store.AUDIO.containsKey(U.str(t, "id"))) return "there's no audio '" + U.str(t, "id") + "' in the catalog";
+            if (!Store.AUDIO.containsKey(U.str(t, "id"))) return "there's no audio '" + U.str(t, "id") + "' in Connections";
             if (U.num(t, "volume") < 0 || U.num(t, "volume") > 300) return "a sound's volume must be 0 to 300 (%)";
             for (String k : List.of("start", "end", "offset", "fade_in", "fade_out")) if (U.num(t, k) < 0) return k + " can't be negative";
             if (U.num(t, "end") > 0 && U.num(t, "end") < U.num(t, "start") + 0.2) return "a sound must end after it starts";
@@ -242,10 +251,10 @@ final class Library {
         if (!(o instanceof Map)) return "audio must be an object";
         Map<String, Object> a = U.map(o);
         if (a.get("mode") != null && !MODES.contains(U.str(a, "mode"))) return "mode must be clips, music or mix";
-        for (Object id : U.list(a.get("pool"))) if (!Store.AUDIO.containsKey(String.valueOf(id))) return "there's no audio '" + id + "' in the catalog";
+        for (Object id : U.list(a.get("pool"))) if (!Store.AUDIO.containsKey(String.valueOf(id))) return "there's no audio '" + id + "' in Connections";
         if (U.num(a, "volume") < 0 || U.num(a, "volume") > 300) return "volume must be 0 to 300 (%)";
         if (U.num(a, "fade_in") < 0 || U.num(a, "fade_out") < 0) return "fades can't be negative";
-        if (U.truthy(a, "site") && !"audio".equals(Config.siteKind(Config.allSites().get(U.str(a, "site"))))) return "site must be one of Catalog → Audio";
+        if (U.truthy(a, "site") && !"audio".equals(Config.siteKind(Config.allSites().get(U.str(a, "site"))))) return "site must be one of Connections → Audio";
         return null;
     }
 
@@ -341,7 +350,7 @@ final class Library {
             String site = U.str(body, "site");
             if (captionsOff(reel)) return Api.Resp.err(400, "This video is set to no captions. Choose a caption site for it first.");
             Map<String, Object> s = Config.allSites().get(site);
-            if (s == null || !Config.siteKind(s).equals("caption")) return Api.Resp.err(400, "Pick a site from Catalog → Captions.");
+            if (s == null || !Config.siteKind(s).equals("caption")) return Api.Resp.err(400, "Pick a site from Connections → Captions.");
             if (!U.truthy(reel, "final")) return Api.Resp.err(400, "Build the video first: the caption site needs the finished video.");
             cap.put("site", site);
             cap.put("status", "waiting");

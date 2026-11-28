@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * <b>Locally hosted</b> entries in the Catalog: tools and models running on this Mac, reached at 127.0.0.1:&lt;port&gt;.
+ * <b>Locally hosted</b> entries in Connections: tools and models running on this Mac, reached at 127.0.0.1:&lt;port&gt;.
  * The studio knows no particular model. It knows <b>roles</b> (voice, word timing, renderer, image, music, other) and the
  * <b>contract</b> each role's endpoint follows, so anything that follows it can be added by the owner:
  *
@@ -162,7 +162,7 @@ final class LocalModels {
                 for (Object o : body.get(k) instanceof String s ? List.of((Object[]) s.split(",")) : U.list(body.get(k))) { String v = String.valueOf(o).strip(); if (!v.isEmpty()) xs.add(v); }
                 e.put(k, xs);
             }
-            e.put("show_in", defaultSection(U.str(e, "role")));   // the role decides the Catalog section
+            e.put("show_in", defaultSection(U.str(e, "role")));   // the role decides Connections section
             if (was != null && !U.str(was, "role").equals(U.str(e, "role")) && usedBy(id) != null)
                 return Api.Resp.err(400, "The project “" + usedBy(id) + "” makes its videos with this, so its role can't change. Change that project's site first.");
             String bad = error(e, id);
@@ -185,7 +185,7 @@ final class LocalModels {
         return null;
     }
 
-    /** Each locally hosted entry with a role that makes something, as a site of its Catalog kind, so every place that
+    /** Each locally hosted entry with a role that makes something, as a site of its Connections kind, so every place that
      *  picks a site (a project's site, who makes scenes, caption, audio and image sites) can pick it too. The id is the
      *  entry's id; "local": true marks it. Role "other" isn't offered anywhere. */
     static Map<String, Map<String, Object>> asSites() {
@@ -235,7 +235,7 @@ final class LocalModels {
         }
     }
 
-    /** The Catalog section a role is shown in: voices and music in Audio, word timing in Captions, image makers in Images, the rest in Video Generation. */
+    /** Connections section a role is shown in: voices and music in Audio, word timing in Captions, image makers in Images, the rest in Video Generation. */
     static String defaultSection(String role) {
         return switch (role) { case "voice", "music" -> "audio"; case "timing" -> "caption"; case "image" -> "image"; default -> "generation"; };
     }
@@ -441,7 +441,7 @@ final class LocalModels {
 
     /** The local renderer that makes this clip, or null: the scene's own maker when it names a local renderer
      *  (site:&lt;id&gt;), else the project's site when that's one; for scenes the studio makes (render, custom), the project's
-     *  renderer or the first renderer in the Catalog. Chosen by role, never by name. */
+     *  renderer or the first renderer in Connections. Chosen by role, never by name. */
     static Map<String, Object> rendererFor(Map<String, Object> reel, Map<String, Object> clip) {
         Map<String, Object> eff = new LinkedHashMap<>();
         Scenes.addEffective(eff, reel, clip);
@@ -468,7 +468,7 @@ final class LocalModels {
             clip = reel == null ? null : Model.findClip(reel, cid);
             if (clip == null) return Api.Resp.err(404, "Clip not found");
             e = rendererFor(reel, clip);
-            if (e == null) return Api.Resp.err(400, "No renderer makes this scene: its maker is an online site. Pick a renderer from Catalog → Video Generation → Locally hosted in Scene → Made, or as the project's site.");
+            if (e == null) return Api.Resp.err(400, "No renderer makes this scene: its maker is an online site. Pick a renderer from Connections → Video Generation → Locally hosted in Scene → Made, or as the project's site.");
             boolean wide = "landscape".equals(Model.projectFormat(Model.project(reel)));
             w = wide ? 1920 : 1080; h = wide ? 1080 : 1920;
         }
@@ -544,6 +544,8 @@ final class LocalModels {
         if (p.size() == 2 && p.get(0).equals("local-models") && p.get(1).equals("pick-folder") && q.method().equals("POST")) return pickFolder(q.body());
         if (p.size() == 5 && p.get(0).equals("reels") && p.get(2).equals("clips") && p.get(4).equals("render") && q.method().equals("POST"))
             return renderClip(p.get(1), p.get(3), q.body());
+        if (p.size() == 5 && p.get(0).equals("reels") && p.get(2).equals("clips") && p.get(4).equals("voice") && q.method().equals("POST"))
+            return Voice.make(p.get(1), p.get(3), q.body());   // the scene's voice, plain or expressive
         if (p.size() != 3 || !p.get(0).equals("local-models") || !q.method().equals("POST")) return null;
         String id = p.get(1);
         if (entry(id) == null) return Api.Resp.err(404, "No such entry.");

@@ -71,11 +71,11 @@ public final class Api {
             return Publish.refreshStats(p.get(3), p.get(4), List.of(p.get(1)));
         Resp lm = LocalModels.network(q);   // starting, stopping and testing local models: outside the lock
         if (lm != null) return lm;
-        if (q.is("GET", "openverse", "search")) return Openverse.search(q.query());   // free, openly licensed audio (Catalog → Audio)
-        if (q.is("GET", "commons", "search")) return Commons.search(q.query());   // Wikimedia Commons pictures and SVGs (Catalog → Images)
+        if (q.is("GET", "openverse", "search")) return Openverse.search(q.query());   // free, openly licensed audio (Connections → Audio)
+        if (q.is("GET", "commons", "search")) return Commons.search(q.query());   // Wikimedia Commons pictures and SVGs (Connections → Images)
         if (q.is("POST", "commons", "save")) return Commons.save(q.body());
-        if (q.is("GET", "lottie", "search")) return Lottie.search(q.query());   // LottieFiles animations (Catalog → Images)
-        if (q.is("POST", "lottie", "save")) return Lottie.save(q.body());   // free, openly licensed audio (Catalog → Audio)
+        if (q.is("GET", "lottie", "search")) return Lottie.search(q.query());   // LottieFiles animations (Connections → Images)
+        if (q.is("POST", "lottie", "save")) return Lottie.save(q.body());   // free, openly licensed audio (Connections → Audio)
         if (q.is("POST", "openverse", "save")) return Openverse.save(q.body());
         if (q.is("POST", "connections", "check")) {
             Map<String, Object> result = Connections.checkAll();
@@ -210,6 +210,7 @@ public final class Api {
         st.put("watermark_folders", Brand.folders());
         st.put("watermark_fonts", Brand.fontsOut());
         st.put("render_options", Scenes.options());
+        st.put("voice_emotions", Voice.DEFAULT_EMOTIONS);   // the emotion table every project starts with
         st.put("templates", Templates.out());
         st.put("local_models", LocalModels.list());
         st.put("instructions", Instructions.list());   // Concepts → User's instructions
@@ -372,7 +373,7 @@ public final class Api {
         if (r == null) r = Templates.route(q);
         if (r == null) r = Instructions.route(q);
         if (r == null) r = Bin.route(q);   // Settings → Recently deleted   // the owner's own rules for AI agents (Concepts → User's instructions)
-        if (r == null) r = LocalModels.route(q);   // locally hosted tools and models (Catalog → Locally hosted)
+        if (r == null) r = LocalModels.route(q);   // locally hosted tools and models (Connections → Locally hosted)
         if (r == null) r = Backup.route(q);
         return r;
     }
@@ -572,13 +573,14 @@ public final class Api {
                 if (U.num(t, "start") < 0 || U.num(t, "start") > 15 || U.num(t, "end") < 0 || U.num(t, "end") > 15) return Resp.err(400, "Trims are 0 to 15 seconds.");
             }
             String badScenes = Scenes.videoError(body);
+            if (badScenes == null) badScenes = Voice.emotionsError(body.get("emotions"));   // its own emotion table (expressive voices)
             if (badScenes == null) badScenes = Templates.listsError(body, false);
             if (badScenes != null) return Resp.err(400, badScenes);
             if (U.truthy(body, "caption_site") && !U.str(body, "caption_site").equals("none") && !"caption".equals(Config.siteKind(Config.allSites().get(U.str(body, "caption_site")))))
-                return Resp.err(400, "caption_site must be one of Catalog → Captions, or \"none\" (no captions).");
+                return Resp.err(400, "caption_site must be one of Connections → Captions, or \"none\" (no captions).");
             if (body.get("thumb_mode") != null && !List.of("template", "pool", "none").contains(U.str(body, "thumb_mode")))
                 return Resp.err(400, "thumb_mode must be template, pool or none.");
-            for (Object id : U.list(body.get("thumb_pool"))) if (!Store.IMAGES.containsKey(String.valueOf(id))) return Resp.err(400, "There's no picture '" + id + "' in Catalog → Images.");
+            for (Object id : U.list(body.get("thumb_pool"))) if (!Store.IMAGES.containsKey(String.valueOf(id))) return Resp.err(400, "There's no picture '" + id + "' in Connections → Images.");
             if (body.containsKey("crops")) {   // extra crop versions, each made from every clip alongside the main one
                 List<Object> vs = new ArrayList<>();
                 List<String> ids = new ArrayList<>();
@@ -637,7 +639,8 @@ public final class Api {
             }
             Map<String, Object> before = U.map(Json.parse(Json.write(p)));   // what its existing videos have been using
             for (String k : PROJECT_FIELDS) if (body.containsKey(k)) p.put(k, body.get(k));
-            Scenes.applyVideo(p, body);   // what its videos get by default: language, voice, subtitles, template, music mood, maker, camera
+            Scenes.applyVideo(p, body);   // what its videos get by default: language, voice, subtitles, template, music mood, maker, camera, voice style and model
+            if (body.containsKey("emotions")) { if (body.get("emotions") == null || U.map(body.get("emotions")).isEmpty()) p.remove("emotions"); else p.put("emotions", Voice.cleanEmotions(body.get("emotions"))); }
             Templates.applyLists(p, body, false);   // the templates it uses (its default among them)
             if (U.truthy(p, "template") && !U.list(p.get("templates")).contains(U.str(p, "template"))) {
                 List<Object> ts = new ArrayList<>(U.list(p.get("templates"))); ts.add(0, U.str(p, "template")); p.put("templates", ts);
@@ -680,7 +683,7 @@ public final class Api {
             return Resp.ok(U.obj("ok", true));
         }
         // ---- a project's picture: POST raw image bytes (header X-Filename), DELETE to remove
-        // ---- the template from a picture in Catalog → Images: POST {image}
+        // ---- the template from a picture in Connections → Images: POST {image}
         if (q.parts().size() == 3 && q.parts().get(0).equals("projects") && q.parts().get(2).equals("thumbnail-from") && q.method().equals("POST")) {
             Map<String, Object> p = Store.PROJECTS.get(q.parts().get(1));
             Map<String, Object> img = Store.IMAGES.get(U.str(body, "image"));

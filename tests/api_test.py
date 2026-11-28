@@ -1439,7 +1439,7 @@ def t_editing(ctx):
     assert st_ == 400 and "left out" in d["error"]
     reset = ok(f"/api/reels/{r['id']}/clips/{cs[0]['id']}", {"edit": None})["edit"]   # no edit = the whole clip, its end saved
     assert reset["start"] == 0 and abs(reset["end"] - reset_len(cs[0])) < 0.01, reset
-    # a site's start/end marks are set in the catalog (with its watermark areas)
+    # a site's start/end marks are set in Connections (with its watermark areas)
     ok("/api/sites/kling/watermarks", {"trim_start": 1.5, "trim_end": 0})
     k = next(x for x in state()["sites"] if x["id"] == "kling")
     assert k["trim_start"] == 1.5 and k["trim_end"] == 0 and k["trim_own"] and k["watermarks"], k
@@ -1515,7 +1515,7 @@ def t_schedule(ctx):
 
 
 def t_media(ctx):
-    """Catalog → Captions, Audio and Images; audio mixed in at Build; a captioned version posted instead; clip lengths saved."""
+    """Connections → Captions, Audio and Images; audio mixed in at Build; a captioned version posted instead; clip lengths saved."""
     kinds = {}
     for x in state()["sites"]:
         kinds[x["kind"]] = kinds.get(x["kind"], 0) + 1
@@ -2135,7 +2135,7 @@ def t_templates(ctx):
 
 
 def t_openverse(ctx):
-    """Openverse: searching (safe licences by default), saving into Catalog → Audio with licence and credit, once;
+    """Openverse: searching (safe licences by default), saving into Connections → Audio with licence and credit, once;
     a licence with limits only when allowed; and audio and pictures as template settings."""
     assert call("GET", "/api/openverse/search?q=")[0] == 400
     d = ok("/api/openverse/search?q=flute&category=music", method="GET")
@@ -2212,7 +2212,7 @@ ThreadingHTTPServer(("127.0.0.1", port), H).serve_forever()
 
 
 def t_local_models(ctx):
-    """Catalog → Locally hosted: a model folder with pixel-host.json is read, added through the API, started by the
+    """Connections → Locally hosted: a model folder with pixel-host.json is read, added through the API, started by the
     studio, tested for its role (voice, word timing, renderer), stopped, and stopped when idle; bad entries refused."""
     import socket
     def free_port():
@@ -2298,6 +2298,32 @@ def t_local_models(ctx):
     wait(lambda: reel(rr["id"])["clips"][0]["status"] == "ready", "rendered clip processed", 60)
     cl = reel(rr["id"])["clips"][0]
     assert cl["original"].startswith(f"downloads/{re_['id']}/") and abs(cl["duration"] - 1.5) < 0.2 and cl["source_site"] == re_["id"], cl
+    # a scene's voice, made here by the voice model: plain (one go) by default; expressive (opt-in) line by line with
+    # emotions and pauses; word timings from the timing model; made again = the old one to Recently deleted
+    assert call("POST", f"/api/reels/{rr['id']}/clips/{c1}/voice", {})[0] == 400   # no narration yet
+    for bad in ({"intensity": 2}, {"speed": 3}, {"pause_after": -1}, {"emotion": 5}, {"lines": "x"}, {"lines": [{"text": ""}]}, {"lines": [{"text": "a", "speed": 9}]}):
+        assert call("POST", f"/api/reels/{rr['id']}/clips/{c1}", bad)[0] == 400, bad
+    ok(f"/api/reels/{rr['id']}/clips/{c1}", {"narration": "One. Two! Three [pause 0.5] four"})
+    d = ok(f"/api/reels/{rr['id']}/clips/{c1}/voice", {})
+    vo = d["voice"]
+    assert vo["style"] == "plain" and vo["lines"] == 1 and vo["model"] == v["id"] and 0.9 < vo["duration"] < 1.2 and vo["words"][0]["word"] == "Hello", vo
+    a1 = next(x for x in state()["audio"] if x["id"] == vo["audio"])
+    assert a1["kind"] == "voice" and a1["reel"] == rr["id"] and a1["clip"] == c1 and a1["name"].endswith("scene 1 voice"), a1
+    assert call("POST", f"/api/reels/{rr['id']}", {"voice_style": "loud"})[0] == 400
+    ok(f"/api/reels/{rr['id']}", {"voice_style": "expressive"})
+    vo2 = ok(f"/api/reels/{rr['id']}/clips/{c1}/voice", {})["voice"]
+    assert vo2["style"] == "expressive" and vo2["lines"] == 4 and 4.8 < vo2["duration"] < 5.3, vo2   # 4 pieces of 1 s, pauses 0.25 + 0.25 + 0.5
+    assert vo["audio"] not in {x["id"] for x in state()["audio"]} and any(x["meta"].get("id") == vo["audio"] for x in ok("/api/bin", method="GET")["items"])
+    ok(f"/api/reels/{rr['id']}/clips/{c1}", {"lines": [{"text": "Hi", "emotion": "sad", "pause_after": 1}, {"text": "there", "emotion": "excited", "intensity": 0.5}], "pause_after": 0.5})
+    vo3 = ok(f"/api/reels/{rr['id']}/clips/{c1}/voice", {})["voice"]
+    assert vo3["lines"] == 2 and 3.3 < vo3["duration"] < 3.8, vo3   # sad is slower, so a little longer; 1 s pause between, 0.5 s after
+    # the project's own emotion table
+    for bad in ({"emotions": {"Bad Name": {}}}, {"emotions": {"x": {"speed": 5}}}, {"emotions": "x"}):
+        assert call("POST", "/api/projects", {"id": lp["id"], **bad})[0] == 400, bad
+    ok("/api/projects", {"id": lp["id"], "emotions": {"hopeful": {"speed": 1.04, "pitch": 1, "pause": 0.3}}})
+    pj = next(x for x in state()["projects"] if x["id"] == lp["id"])
+    assert pj["emotions"]["hopeful"] == {"speed": 1.04, "pitch": 1.0, "volume": 0.0, "reverb": 0.0, "pause": 0.3} and "excited" in state()["voice_emotions"], pj["emotions"]
+    ok(f"/api/reels/{rr['id']}", {"voice_style": None})
     ok(f"/api/reels/{rr['id']}", method="DELETE")
     ok(f"/api/projects/{lp['id']}", method="DELETE")
     for x in (v, ti, re_):
@@ -2352,6 +2378,22 @@ def t_svg_images(ctx):
     assert cl["pictures"] == {"place": up["id"], "characters": [c["id"]], "things": [d["id"]]} and cl["template_check"] == [], cl
     spec = ok(base + "/template-spec", method="GET")["scene"]
     assert spec["characters"][0]["name"] == "Rigged one" and spec["places"][0]["picture"].endswith(".svg") and spec["things"][0]["name"] == "Bad one", spec
+    # a thing's own size in this scene (50–200 %); all 100 = as the template says, so not kept
+    for bad in ({"thing_sizes": [40]}, {"thing_sizes": [100, 100, 100, 100]}, {"thing_sizes": "big"}, {"thing_sizes": ["x"]}):
+        assert call("POST", base, {"pictures": {"things": [d["id"]], **bad}})[0] == 400, bad
+    ok(base, {"pictures": {"things": [d["id"]], "thing_sizes": [150]}})
+    assert reel(rr["id"])["clips"][0]["pictures"] == {"things": [d["id"]], "thing_sizes": [150]}
+    ok(base, {"pictures": {"thing_sizes": [100, 100, 100]}})
+    assert "pictures" not in reel(rr["id"])["clips"][0]
+    ok(base, {"pictures": {"thing_sizes": [100, 125]}})   # with the story's things
+    assert reel(rr["id"])["clips"][0]["pictures"] == {"thing_sizes": [100, 125]}
+    # where an image's drawing really is (measured by the page), kept with it; checked; null takes it away
+    for bad in ({"x": -0.1, "y": 0, "w": 0.5, "h": 0.5, "ar": 1}, {"x": 0.8, "y": 0, "w": 0.5, "h": 0.5, "ar": 1}, {"x": 0, "y": 0, "w": 0, "h": 0.5, "ar": 1}, {"x": 0, "y": 0, "w": 0.5, "h": 0.5, "ar": 0}):
+        assert call("POST", f"/api/images/{d['id']}", {"fit": bad})[0] == 400, bad
+    ok(f"/api/images/{d['id']}", {"fit": {"x": 0.1, "y": 0.2, "w": 0.6, "h": 0.5, "ar": 1.5, "v": 1}})
+    assert next(x for x in state()["images"] if x["id"] == d["id"])["fit"] == {"x": 0.1, "y": 0.2, "w": 0.6, "h": 0.5, "ar": 1.5, "v": 1}
+    ok(f"/api/images/{d['id']}", {"fit": None})
+    assert "fit" not in next(x for x in state()["images"] if x["id"] == d["id"])
     ok(base, {"pictures": {}})
     assert "pictures" not in reel(rr["id"])["clips"][0]
     ok(f"/api/reels/{rr['id']}", method="DELETE")

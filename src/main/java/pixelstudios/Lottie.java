@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
 
 /**
  * LottieFiles (free animations made by animators, no account or key): find animations and save one into your images
- * (Catalog → Images) as a picture (its still preview) plus its animation file, so scenes can play it as a thing.
+ * (Connections → Images) as a picture (its still preview) plus its animation file, so scenes can play it as a thing.
  *
  * <p>Its address is {@code lottieApi} in settings.txt (LottieFiles' public GraphQL search). Searches and downloads are
  * made by the studio (never the page), outside the lock. Free animations there use the Lottie Simple License: free for

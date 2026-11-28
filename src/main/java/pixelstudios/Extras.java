@@ -214,7 +214,7 @@ final class Extras {
             setThumb(reel, Images.save(q.upload(), q.filename(), "thumbs", U.str(reel, "title"), 1280), "upload", null);
             return Api.Resp.ok(Model.reelOut(reel));
         }
-        if (sub.size() == 2 && sub.get(1).equals("keep")) {   // keep the thumbnail in Catalog → Images for later
+        if (sub.size() == 2 && sub.get(1).equals("keep")) {   // keep the thumbnail in Connections → Images for later
             Map<String, Object> t = U.map(reel.get("thumb"));
             if (!U.truthy(t, "file")) return Api.Resp.err(400, "There's no thumbnail to keep.");
             Map<String, Object> e = Library.keepImage(Config.UD.resolve(U.str(t, "file")), "Thumbnail: " + U.str(reel, "title"), "thumbnail");
@@ -222,9 +222,9 @@ final class Extras {
         }
         if (sub.size() != 1) return null;
         try {
-            if (U.truthy(body, "image")) {   // a picture from Catalog → Images (a copy, sized for YouTube)
+            if (U.truthy(body, "image")) {   // a picture from Connections → Images (a copy, sized for YouTube)
                 Map<String, Object> img = Store.IMAGES.get(U.str(body, "image"));
-                if (img == null) return Api.Resp.err(404, "That picture isn't in Catalog → Images.");
+                if (img == null) return Api.Resp.err(404, "That picture isn't in Connections → Images.");
                 setThumb(reel, Images.save(Config.UD.resolve(U.str(img, "file")), U.str(img, "file"), "thumbs", U.str(reel, "title"), 1280), "image", null);
             }
             else if (U.truthy(body, "project")) setThumb(reel, fromTemplate(reel, Model.project(reel)), "project", null);

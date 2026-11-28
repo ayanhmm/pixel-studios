@@ -14,7 +14,7 @@ import java.util.Map;
  * its {@code prompt} (what's shown, the "visual"), {@code story_refs} (its characters, places and things),
  * {@code on_screen_text}, {@code camera} (e.g. "slow push-in"), {@code length} (a hint in seconds; else the narration's
  * length) and {@code maker}: {@code render} (a template), {@code custom} (Claude writes the scene's code), {@code site}
- * (the project's video site, as now) or {@code site:<id>} (another site from the catalog).
+ * (the project's video site, as now) or {@code site:<id>} (another site from Connections).
  *
  * <p><b>Each video and each project</b> may have: {@code language} (en | hi | hinglish), {@code voice}, {@code subtitles}
  * (words drawn on the video by the renderer; not a caption site), {@code template}, {@code music_mood}, and the
@@ -26,12 +26,12 @@ final class Scenes {
     private Scenes() {}
 
     /** Settings a video has, each defaulting to its project's. */
-    static final List<String> VIDEO_KEYS = List.of("language", "voice", "subtitles", "template", "music_mood", "maker", "camera");
+    static final List<String> VIDEO_KEYS = List.of("language", "voice", "subtitles", "template", "music_mood", "maker", "camera", "voice_style", "voice_model");
     /** What a scene has besides its idea (prompt). */
-    static final List<String> SCENE_KEYS = List.of("narration", "on_screen_text", "camera", "length", "maker");
+    static final List<String> SCENE_KEYS = List.of("narration", "on_screen_text", "camera", "length", "maker", "emotion", "intensity", "speed", "pause_after", "lines");   // the last five: an expressive voice (see Voice)
     static final List<String> LANGUAGES = List.of("en", "hi", "hinglish");
     static final List<String> MAKERS = List.of("site", "render", "custom");
-    static final Map<String, Object> DEFAULTS = U.obj("language", "", "voice", "", "subtitles", null, "template", "", "music_mood", "", "maker", "site", "camera", "");
+    static final Map<String, Object> DEFAULTS = U.obj("language", "", "voice", "", "subtitles", null, "template", "", "music_mood", "", "maker", "site", "camera", "", "voice_style", "plain", "voice_model", "");
 
     private static Map<String, Object> options;
 
@@ -54,7 +54,7 @@ final class Scenes {
         if (s.startsWith("site:")) {
             Map<String, Object> site = Config.allSites().get(s.substring(5));
             if (site != null && List.of("generation", "clipping").contains(Config.siteKind(site))) return null;
-            return "maker '" + s + "': no such video site in the catalog";
+            return "maker '" + s + "': no such video site in Connections";
         }
         return "maker must be render, custom, site, or site:<site id>";
     }
@@ -74,6 +74,7 @@ final class Scenes {
             String bad = switch (k) {
                 case "language" -> LANGUAGES.contains(String.valueOf(v)) || "".equals(v) ? null : "language must be en, hi or hinglish";
                 case "subtitles" -> v instanceof Boolean ? null : "subtitles must be true or false";
+                case "voice_style" -> "".equals(v) || Voice.STYLES.contains(String.valueOf(v)) ? null : "voice_style must be plain or expressive";
                 case "maker" -> "".equals(v) ? null : makerError(v);
                 case "template" -> "".equals(v) || Templates.resolve(v) != null ? null : "No template called “" + v + "” (Resources → Templates)";
                 default -> text(body, k, 80);
@@ -92,6 +93,7 @@ final class Scenes {
             if (!(body.get("length") instanceof Number) || U.num(body, "length") < 0.5 || U.num(body, "length") > 600) bad = "length must be 0.5 to 600 seconds";
         }
         if (bad == null && body.get("maker") != null && !"".equals(body.get("maker"))) bad = makerError(body.get("maker"));
+        if (bad == null) bad = Voice.sceneError(body);   // emotion, intensity, speed, pause_after, lines (an expressive voice)
         if (bad == null) bad = Templates.sceneError(body);   // its template and the parts it changes
         return bad;
     }

@@ -296,12 +296,17 @@ final class Templates {
         return out;
     }
 
-    /** Why a scene's own pictures can't be used, or null: {place?: image id, characters?: [ids] (at most 3), things?: [ids] (at most 4)}. */
+    /** Why a scene's own pictures can't be used, or null: {place?: image id, characters?: [ids] (at most 3), things?: [ids] (at most 4),
+     *  thing_sizes?: [% for the 1st, 2nd, 3rd thing, 50 to 200; 100 = as the template says]}. */
     static String picturesError(Object v) {
         if (v == null) return null;
         if (!(v instanceof Map)) return "pictures must be {place, characters, things}";
         Map<String, Object> m = U.map(v);
-        for (String k : m.keySet()) if (!List.of("place", "characters", "things").contains(k)) return "unknown part '" + k + "' (place, characters or things)";
+        for (String k : m.keySet()) if (!List.of("place", "characters", "things", "thing_sizes").contains(k)) return "unknown part '" + k + "' (place, characters, things or thing_sizes)";
+        if (m.get("thing_sizes") != null) {
+            if (!(m.get("thing_sizes") instanceof List<?> sz) || sz.size() > 3) return "thing_sizes must be a list of at most 3 sizes";
+            for (Object o : sz) if (!(o instanceof Number n) || n.doubleValue() < 50 || n.doubleValue() > 200) return "each thing size is 50 to 200 (%)";
+        }
         if (U.truthy(m, "place") && !Store.IMAGES.containsKey(U.str(m, "place"))) return "no image '" + U.str(m, "place") + "' in your images";
         for (String k : List.of("characters", "things")) {
             if (m.get(k) != null && !(m.get(k) instanceof List)) return k + " must be a list of image ids";
@@ -317,6 +322,9 @@ final class Templates {
         Map<String, Object> m = U.map(v), out = new LinkedHashMap<>();
         if (U.truthy(m, "place")) out.put("place", U.str(m, "place"));
         for (String k : List.of("characters", "things")) if (!U.list(m.get(k)).isEmpty()) out.put(k, new ArrayList<>(U.list(m.get(k))));
+        List<Object> sz = new ArrayList<>();
+        for (Object o : U.list(m.get("thing_sizes"))) sz.add(Math.round(((Number) o).doubleValue()));
+        if (sz.stream().anyMatch(x -> ((Number) x).longValue() != 100)) out.put("thing_sizes", sz);   // all 100 = as the template says
         return out;
     }
 
@@ -357,8 +365,8 @@ final class Templates {
                 case "colour" -> { if (!(v instanceof String c) || !c.matches("#[0-9a-fA-F]{6}")) return name + " must be a colour like #ffcc00"; }
                 case "select" -> { if (!U.list(s.get("options")).contains(v)) return name + " must be one of " + U.list(s.get("options")); }
                 case "font" -> { if (Brand.FONTS.stream().noneMatch(f -> f[0].equals(String.valueOf(v)))) return name + ": unknown font"; }
-                case "image" -> { if (!"".equals(v) && !Store.IMAGES.containsKey(String.valueOf(v))) return name + ": no such picture in Catalog → Images"; }
-                case "audio" -> { if (!"".equals(v) && !Store.AUDIO.containsKey(String.valueOf(v))) return name + ": no such audio in Catalog → Audio"; }
+                case "image" -> { if (!"".equals(v) && !Store.IMAGES.containsKey(String.valueOf(v))) return name + ": no such picture in Connections → Images"; }
+                case "audio" -> { if (!"".equals(v) && !Store.AUDIO.containsKey(String.valueOf(v))) return name + ": no such audio in Connections → Audio"; }
                 default -> { return name + ": can't be set"; }
             }
         }

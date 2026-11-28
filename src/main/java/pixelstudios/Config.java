@@ -46,7 +46,7 @@ public final class Config {
             int eq = line.indexOf('=');
             if (eq < 0) fail("settings.txt line " + n + ": expected 'name = value'");
             String key = line.substring(0, eq).strip(), val = line.substring(eq + 1).strip();
-            if (SITE_KEYS.containsKey(key)) {   // a site in the catalog: video generation, clipping, captions, audio or images
+            if (SITE_KEYS.containsKey(key)) {   // a site in Connections: video generation, clipping, captions, audio or images
                 String[] parts = val.split("\\|", -1);
                 for (int i = 0; i < parts.length; i++) parts[i] = parts[i].strip();
                 if (parts.length < 2 || !parts[1].startsWith("https://"))

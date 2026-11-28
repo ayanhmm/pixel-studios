@@ -1712,9 +1712,37 @@
      "max": 10,
      "step": 1,
      "unit": ""
+    },
+    {
+     "key": "backing",
+     "label": "Behind each",
+     "type": "select",
+     "default": "none",
+     "options": [
+      "none",
+      "glow",
+      "card"
+     ]
+    },
+    {
+     "key": "backing_colour",
+     "label": "Backing colour",
+     "type": "colour",
+     "default": "#ffffff"
+    },
+    {
+     "key": "plays",
+     "label": "Animations play",
+     "type": "select",
+     "default": "loop",
+     "options": [
+      "loop",
+      "once",
+      "still"
+     ]
     }
    ],
-   "instruction": "Things: up to {count} of the scene's things as small props, each {size}% of the frame width: the first low on the left, the second low on the right, a third high on the right. They come in with a {enter} at {delay} s, one after another. Once in, each keeps moving: {move}, by {amount} of 10 (auto: each thing a different gentle movement: sway, float, breathe; still: none). A thing drawn with named parts (ps-tail, ps-wing-l, ps-eyes…) also moves those parts."
+   "instruction": "Things: up to {count} of the scene's things as small props, each {size}% of the frame width: the first low on the left, the second low on the right, a third high on the right. They come in with a {enter} at {delay} s, one after another. Once in, each keeps moving: {move}, by {amount} of 10 (auto: each thing a different gentle movement: sway, float, breathe; still: none). A thing drawn with named parts (ps-tail, ps-wing-l, ps-eyes…) also moves those parts. Behind each: {backing} (none; glow = a soft {backing_colour} light; card = a rounded {backing_colour} card), so dark pictures show on dark backgrounds. An animated thing plays: {plays} (loop; once = plays once and stops on its last frame; still = holds its fullest frame)."
   },
   {
    "id": "things-hero",
@@ -1812,9 +1840,37 @@
      "max": 10,
      "step": 1,
      "unit": ""
+    },
+    {
+     "key": "backing",
+     "label": "Behind each",
+     "type": "select",
+     "default": "none",
+     "options": [
+      "none",
+      "glow",
+      "card"
+     ]
+    },
+    {
+     "key": "backing_colour",
+     "label": "Backing colour",
+     "type": "colour",
+     "default": "#ffffff"
+    },
+    {
+     "key": "plays",
+     "label": "Animations play",
+     "type": "select",
+     "default": "loop",
+     "options": [
+      "loop",
+      "once",
+      "still"
+     ]
     }
    ],
-   "instruction": "Things: the scene's first thing as one big centre picture, {size}% of the frame width, placed {at} (auto: away from the big text), behind the characters; up to {count} in all, the others {support}% wide at its lower corners. They come in with a {enter} at {delay} s. Once in, each keeps moving: {move}, by {amount} of 10 (auto: each thing a different gentle movement: sway, float, breathe; still: none). A thing drawn with named parts (ps-tail, ps-wing-l, ps-eyes…) also moves those parts."
+   "instruction": "Things: the scene's first thing as one big centre picture, {size}% of the frame width, placed {at} (auto: away from the big text), behind the characters; up to {count} in all, the others {support}% wide at its lower corners. They come in with a {enter} at {delay} s. Once in, each keeps moving: {move}, by {amount} of 10 (auto: each thing a different gentle movement: sway, float, breathe; still: none). A thing drawn with named parts (ps-tail, ps-wing-l, ps-eyes…) also moves those parts. Behind each: {backing} (none; glow = a soft {backing_colour} light; card = a rounded {backing_colour} card), so dark pictures show on dark backgrounds. An animated thing plays: {plays} (loop; once = plays once and stops on its last frame; still = holds its fullest frame)."
   },
   {
    "id": "things-beside",
@@ -1900,9 +1956,37 @@
      "max": 10,
      "step": 1,
      "unit": ""
+    },
+    {
+     "key": "backing",
+     "label": "Behind each",
+     "type": "select",
+     "default": "none",
+     "options": [
+      "none",
+      "glow",
+      "card"
+     ]
+    },
+    {
+     "key": "backing_colour",
+     "label": "Backing colour",
+     "type": "colour",
+     "default": "#ffffff"
+    },
+    {
+     "key": "plays",
+     "label": "Animations play",
+     "type": "select",
+     "default": "loop",
+     "options": [
+      "loop",
+      "once",
+      "still"
+     ]
     }
    ],
-   "instruction": "Things: the scene's first thing {size}% of the frame width beside the character, on its open side at chest height, in front of it; with {count} things, the second {support}% wide on the other side. They come in with a {enter} at {delay} s. Once in, each keeps moving: {move}, by {amount} of 10 (auto: each thing a different gentle movement: sway, float, breathe; still: none). A thing drawn with named parts (ps-tail, ps-wing-l, ps-eyes…) also moves those parts."
+   "instruction": "Things: the scene's first thing {size}% of the frame width beside the character, on its open side at chest height, in front of it; with {count} things, the second {support}% wide on the other side. They come in with a {enter} at {delay} s. Once in, each keeps moving: {move}, by {amount} of 10 (auto: each thing a different gentle movement: sway, float, breathe; still: none). A thing drawn with named parts (ps-tail, ps-wing-l, ps-eyes…) also moves those parts. Behind each: {backing} (none; glow = a soft {backing_colour} light; card = a rounded {backing_colour} card), so dark pictures show on dark backgrounds. An animated thing plays: {plays} (loop; once = plays once and stops on its last frame; still = holds its fullest frame)."
   },
   {
    "id": "things-row",
@@ -1978,9 +2062,37 @@
      "max": 10,
      "step": 1,
      "unit": ""
+    },
+    {
+     "key": "backing",
+     "label": "Behind each",
+     "type": "select",
+     "default": "none",
+     "options": [
+      "none",
+      "glow",
+      "card"
+     ]
+    },
+    {
+     "key": "backing_colour",
+     "label": "Backing colour",
+     "type": "colour",
+     "default": "#ffffff"
+    },
+    {
+     "key": "plays",
+     "label": "Animations play",
+     "type": "select",
+     "default": "loop",
+     "options": [
+      "loop",
+      "once",
+      "still"
+     ]
     }
    ],
-   "instruction": "Things: up to {count} of the scene's things side by side in a row, each {size}% of the frame width, just under the big text (above it when the text is at the bottom). They come in with a {enter} at {delay} s, left to right. Once in, each keeps moving: {move}, by {amount} of 10 (auto: each thing a different gentle movement: sway, float, breathe; still: none). A thing drawn with named parts (ps-tail, ps-wing-l, ps-eyes…) also moves those parts."
+   "instruction": "Things: up to {count} of the scene's things side by side in a row, each {size}% of the frame width, just under the big text (above it when the text is at the bottom). They come in with a {enter} at {delay} s, left to right. Once in, each keeps moving: {move}, by {amount} of 10 (auto: each thing a different gentle movement: sway, float, breathe; still: none). A thing drawn with named parts (ps-tail, ps-wing-l, ps-eyes…) also moves those parts. Behind each: {backing} (none; glow = a soft {backing_colour} light; card = a rounded {backing_colour} card), so dark pictures show on dark backgrounds. An animated thing plays: {plays} (loop; once = plays once and stops on its last frame; still = holds its fullest frame)."
   },
   {
    "id": "things-none",

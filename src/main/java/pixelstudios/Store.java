@@ -27,8 +27,8 @@ import java.util.stream.Stream;
  *   projects/&lt;project-id&gt;.json
  *   project-layout.json                        order of the projects and folders in the left menu, and empty folders
  *   sites/&lt;site-id&gt;.json                       the user's own video sites
- *   audio/&lt;id&gt;.json, audio/files/          music and voiceovers (Catalog → Audio)
- *   image-library/&lt;id&gt;.json                 pictures (Catalog → Images); the pictures themselves in images/library/
+ *   audio/&lt;id&gt;.json, audio/files/          music and voiceovers (Connections → Audio)
+ *   image-library/&lt;id&gt;.json                 pictures (Connections → Images); the pictures themselves in images/library/
  *   library/&lt;id&gt;.json                        saved captions and hashtag sets
  *   watermarks/&lt;id&gt;.json                     the owner's own watermarks (pictures in images/watermarks/)
  *   site-marks/&lt;site-id&gt;.json                  where a site puts its watermark, as the user set it (else defaults/watermarks.json)
@@ -78,7 +78,7 @@ public final class Store {
     public static final Map<String, Map<String, Object>> SITE_SETTINGS = new LinkedHashMap<>(), SITE_USAGE = new LinkedHashMap<>();
     /** The caption &amp; hashtag library (Extras): id -> {id, kind, name, text}. */
     public static final Map<String, Map<String, Object>> LIBRARY = new LinkedHashMap<>();
-    /** The owner's audio and pictures in the catalog (Library): id -> entry. */
+    /** The owner's audio and pictures in Connections (Library): id -> entry. */
     public static final Map<String, Map<String, Object>> AUDIO = new LinkedHashMap<>(), IMAGES = new LinkedHashMap<>();
     public static Path siteMarksPath(String siteId) { return Layout.dir("site-marks").resolve(siteId + ".json"); }
     public static Path layoutPath() { return Layout.dir("project-layout.json"); }

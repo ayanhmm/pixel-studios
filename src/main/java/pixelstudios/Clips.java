@@ -42,6 +42,14 @@ final class Clips {
         if (sub.equals(List.of("build")) && m.equals("POST")) {
             Map<String, Object> project = Model.project(reel);
             String fmt = Model.projectFormat(project);
+            List<String> busy = new ArrayList<>();   // a scene still being made (rendered, or its video still being read) would be left out: say so instead
+            for (int i = 0; i < clips.size(); i++) {
+                Map<String, Object> c = clips.get(i);
+                if (U.truthy(U.map(c.get("edit")), "skip")) continue;
+                if (U.truthy(c, "rendering")) busy.add("scene " + (i + 1) + " (being rendered)");
+                else if (U.str(c, "status").equals("processing")) busy.add("scene " + (i + 1) + " (its video is being read)");
+            }
+            if (!busy.isEmpty()) return Api.Resp.err(409, "Not built: " + String.join(", ", busy) + " isn't ready yet, so it would be left out. Build again in a moment.");
             List<Map<String, Object>> ready = new ArrayList<>();
             for (Map<String, Object> c : clips)   // clips left out in the editor (edit.skip) aren't joined
                 if (U.str(c, "status").equals("ready") && U.truthy(c, "original") && !U.truthy(U.map(c.get("edit")), "skip")) ready.add(c);

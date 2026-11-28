@@ -11,7 +11,7 @@ import java.util.Map;
 /**
  * A video marked as a <b>story</b> (reel.story = true) keeps its characters, places and things in reel.story_items:
  * [{id, kind: character | place | thing, name, notes, image?, waiting?: {site, since}}], with pictures in the video's
- * own folder (reels/&lt;video&gt;/story/). A picture can be uploaded, or made on an image site from the catalog: the item
+ * own folder (reels/&lt;video&gt;/story/). A picture can be uploaded, or made on an image site from Connections: the item
  * then waits, and the downloads watcher gives it the next picture downloaded from that site.
  * Each clip may name the items in it (clip.story_refs); their descriptions are added to its prompt, for continuity.
  * A <b>project</b> can keep common ones too (project.story_items, pictures in user-data/media/images/story/&lt;project&gt;/):
@@ -123,7 +123,7 @@ final class Story {
         }
         if (action.equals("image") && q.method().equals("POST")) {
             String fromImage = q.query().getOrDefault("from_image", U.str(body, "from_image"));
-            if (!fromImage.isEmpty()) {   // one of your images (Catalog → Images), copied: …/image?from_image=<id>
+            if (!fromImage.isEmpty()) {   // one of your images (Connections → Images), copied: …/image?from_image=<id>
                 Map<String, Object> img = Store.IMAGES.get(fromImage);
                 if (img == null) return Api.Resp.err(400, "There's no such picture in your images.");
                 Path src = Config.UD.resolve(U.str(img, "file"));
@@ -137,7 +137,7 @@ final class Story {
         }
         if (action.equals("await") && q.method().equals("POST")) {
             String site = U.str(body, "site");
-            if (!"image".equals(Config.siteKind(Config.allSites().get(site)))) return Api.Resp.err(400, "Pick an image site from the catalog.");
+            if (!"image".equals(Config.siteKind(Config.allSites().get(site)))) return Api.Resp.err(400, "Pick an image site from Connections.");
             x.put("waiting", U.obj("site", site, "since", System.currentTimeMillis() / 1000.0));
             owner.save();
             Map<String, Object> project = owner.project() != null ? owner.project() : Model.project(reel);

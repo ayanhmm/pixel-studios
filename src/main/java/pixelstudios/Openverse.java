@@ -16,7 +16,7 @@ import java.util.Map;
 
 /**
  * Openverse (WordPress's free search of openly licensed media, no account or key): find music, sound effects and
- * ambience, and save one into Catalog → Audio with its licence, creator and source kept beside it.
+ * ambience, and save one into Connections → Audio with its licence, creator and source kept beside it.
  *
  * <p>Its address is {@code openverseApi} in settings.txt. Searches and downloads are made by the studio (never the
  * page), outside the lock. By default only licences that allow commercial use and changes are shown and saved: CC0,
