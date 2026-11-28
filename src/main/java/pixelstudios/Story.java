@@ -123,7 +123,7 @@ final class Story {
         }
         if (action.equals("image") && q.method().equals("POST")) {
             String fromImage = q.query().getOrDefault("from_image", U.str(body, "from_image"));
-            if (!fromImage.isEmpty()) {   // one of your images (Connections → Images), copied: …/image?from_image=<id>
+            if (!fromImage.isEmpty()) {   // one of your images (Catalog → Images), copied: …/image?from_image=<id>
                 Map<String, Object> img = Store.IMAGES.get(fromImage);
                 if (img == null) return Api.Resp.err(400, "There's no such picture in your images.");
                 Path src = Config.UD.resolve(U.str(img, "file"));

@@ -59,8 +59,9 @@ final class Clips {
             for (Map<String, Object> c : ready)   // the clip's own crop and watermark win over the video's, which win over the project's
                 parts.add(new Media.Part(Config.UD.resolve(U.str(c, "original")), Brand.crop(project, reel, c), U.num(c, "duration"), Brand.effective(project, reel, c),
                         U.map(c.get("edit"))));
+            Map<String, Object> sound = Library.withBackground(Library.withVoices(Library.audioFor(project, reel), ready, parts), reel);   // music etc., each scene's voice at its scene, and the background music
             try {
-                Media.build(parts, Model.SIZES.get(fmt), out, Library.audioFor(project, reel));
+                Media.build(parts, Model.SIZES.get(fmt), out, sound);
             } catch (RuntimeException e) {
                 return Api.Resp.err(500, String.valueOf(e.getMessage()));
             }
@@ -77,7 +78,7 @@ final class Clips {
                 for (Media.Part pt : parts) vp.add(new Media.Part(pt.src(), v, pt.duration(), pt.brand(), pt.edit()));
                 Path vo = Store.reelDir(reel).resolve("final--" + vid + ".mp4");
                 try {
-                    Media.build(vp, Model.sizeOf(v), vo, Library.audioFor(project, reel));
+                    Media.build(vp, Model.sizeOf(v), vo, sound);
                 } catch (RuntimeException e) {
                     return Api.Resp.err(500, U.str(v, "name") + ": " + e.getMessage());
                 }

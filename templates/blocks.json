@@ -2095,6 +2095,123 @@
    "instruction": "Things: up to {count} of the scene's things side by side in a row, each {size}% of the frame width, just under the big text (above it when the text is at the bottom). They come in with a {enter} at {delay} s, left to right. Once in, each keeps moving: {move}, by {amount} of 10 (auto: each thing a different gentle movement: sway, float, breathe; still: none). A thing drawn with named parts (ps-tail, ps-wing-l, ps-eyes…) also moves those parts. Behind each: {backing} (none; glow = a soft {backing_colour} light; card = a rounded {backing_colour} card), so dark pictures show on dark backgrounds. An animated thing plays: {plays} (loop; once = plays once and stops on its last frame; still = holds its fullest frame)."
   },
   {
+   "id": "things-spread",
+   "kind": "things",
+   "name": "Spread evenly",
+   "motion": "spread",
+   "note": "Up to five pictures shared out evenly above and below the big text, each in a free space: never on the text, a character, the subtitles or each other. The first is the biggest (the main one). For scenes that look empty.",
+   "settings": [
+    {
+     "key": "size",
+     "label": "How big",
+     "type": "number",
+     "default": 34,
+     "min": 14,
+     "max": 60,
+     "step": 1,
+     "unit": "% of the width"
+    },
+    {
+     "key": "count",
+     "label": "How many",
+     "type": "number",
+     "default": 5,
+     "min": 1,
+     "max": 5,
+     "step": 1,
+     "unit": ""
+    },
+    {
+     "key": "support",
+     "label": "The others",
+     "type": "number",
+     "default": 22,
+     "min": 8,
+     "max": 40,
+     "step": 1,
+     "unit": "% of the width"
+    },
+    {
+     "key": "enter",
+     "label": "Comes in",
+     "type": "select",
+     "default": "pop",
+     "options": [
+      "pop",
+      "slide",
+      "fade"
+     ]
+    },
+    {
+     "key": "delay",
+     "label": "Comes in at",
+     "type": "number",
+     "default": 0.9,
+     "min": 0,
+     "max": 10,
+     "step": 0.1,
+     "unit": "s"
+    },
+    {
+     "key": "move",
+     "label": "Moves",
+     "type": "select",
+     "default": "auto",
+     "options": [
+      "auto",
+      "still",
+      "float",
+      "sway",
+      "wiggle",
+      "breathe",
+      "spin",
+      "tilt",
+      "pulse"
+     ]
+    },
+    {
+     "key": "amount",
+     "label": "How much",
+     "type": "number",
+     "default": 4,
+     "min": 1,
+     "max": 10,
+     "step": 1,
+     "unit": ""
+    },
+    {
+     "key": "backing",
+     "label": "Behind each",
+     "type": "select",
+     "default": "none",
+     "options": [
+      "none",
+      "glow",
+      "card"
+     ]
+    },
+    {
+     "key": "backing_colour",
+     "label": "Backing colour",
+     "type": "colour",
+     "default": "#ffffff"
+    },
+    {
+     "key": "plays",
+     "label": "Animations play",
+     "type": "select",
+     "default": "loop",
+     "options": [
+      "loop",
+      "once",
+      "still"
+     ]
+    }
+   ],
+   "instruction": "Things: up to {count} of the scene's things, shared out evenly between the frame's free bands, above and below the big text and the subtitles, clear of them, the characters and a safe margin, and never overlapping each other. The first is the main one, {size}% of the frame width, in the middle of the roomiest band; the others {support}% (a little smaller if needed, never under 60% of it or 16% of the width), to either side or in the other bands; one with no room at all is left out. Sizes are measured by the drawing itself, not its empty margins, and by its own size in the scene. They come in with a {enter} at {delay} s, one after another. Once in, each keeps moving: {move}, by {amount} of 10 (auto: each thing a different gentle movement: sway, float, breathe; still: none). A thing drawn with named parts (ps-tail, ps-wing-l, ps-eyes…) also moves those parts. Behind each: {backing} (none; glow = a soft {backing_colour} light; card = a rounded {backing_colour} card), so dark pictures show on dark backgrounds. An animated thing plays: {plays} (loop; once = plays once and stops on its last frame; still = holds its fullest moment).",
+   "move": null
+  },
+  {
    "id": "things-none",
    "kind": "things",
    "name": "No things",

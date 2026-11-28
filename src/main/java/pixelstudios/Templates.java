@@ -71,7 +71,18 @@ final class Templates {
         if (added) t.put("slots", slots);
     }
 
-    static synchronized void reload() { loaded = false; MY_BLOCKS.clear(); MY_TEMPLATES.clear(); load(); }
+    static synchronized void reload() { loaded = false; MY_BLOCKS.clear(); MY_TEMPLATES.clear(); TAGS = null; load(); }
+
+    // ------------------------------------------------------------ the owner's tags on templates and blocks (built-in ones too)
+    // user-data/templates/tags.json = {template or block id: [tag, ...]}, filtered by in Catalog → Templates / Motion Instructions.
+    private static Map<String, Object> TAGS = null;
+    static Path tagsPath() { return dir().resolve("tags.json"); }
+    static synchronized Map<String, Object> tagsMap() {
+        if (TAGS == null) TAGS = new LinkedHashMap<>(Store.readJson(tagsPath(), U.obj()));
+        return TAGS;
+    }
+    static List<Object> tagsOf(String id) { return U.list(tagsMap().get(id)); }
+    private static Map<String, Object> withTags(Map<String, Object> x) { if (x != null) x.put("tags", tagsOf(U.str(x, "id"))); return x; }
 
     static List<Map<String, Object>> builtinBlocks() { load(); return U.maps(builtinFile.get("blocks")); }
     static List<Map<String, Object>> builtinTemplates() { load(); return U.maps(builtinTemplatesFile.get("templates")); }
@@ -107,8 +118,8 @@ final class Templates {
     static List<Object> allBlocks() {
         load();
         List<Object> out = new ArrayList<>();
-        for (Map<String, Object> b : builtinBlocks()) out.add(block(U.str(b, "id")));
-        for (String id : MY_BLOCKS.keySet()) { Map<String, Object> b = block(id); if (b != null) out.add(b); }
+        for (Map<String, Object> b : builtinBlocks()) out.add(withTags(block(U.str(b, "id"))));
+        for (String id : MY_BLOCKS.keySet()) { Map<String, Object> b = block(id); if (b != null) out.add(withTags(b)); }
         return out;
     }
 
@@ -136,8 +147,8 @@ final class Templates {
     static List<Object> allTemplates() {
         load();
         List<Object> out = new ArrayList<>();
-        for (Map<String, Object> t : builtinTemplates()) out.add(template(U.str(t, "id")));
-        for (String id : MY_TEMPLATES.keySet()) out.add(template(id));
+        for (Map<String, Object> t : builtinTemplates()) out.add(withTags(template(U.str(t, "id"))));
+        for (String id : MY_TEMPLATES.keySet()) out.add(withTags(template(id)));
         return out;
     }
 
@@ -296,7 +307,7 @@ final class Templates {
         return out;
     }
 
-    /** Why a scene's own pictures can't be used, or null: {place?: image id, characters?: [ids] (at most 3), things?: [ids] (at most 4),
+    /** Why a scene's own pictures can't be used, or null: {place?: image id, characters?: [ids] (at most 3), things?: [ids] (at most 5: Spread evenly shows 5, other Things blocks 3),
      *  thing_sizes?: [% for the 1st, 2nd, 3rd thing, 50 to 200; 100 = as the template says]}. */
     static String picturesError(Object v) {
         if (v == null) return null;
@@ -304,14 +315,15 @@ final class Templates {
         Map<String, Object> m = U.map(v);
         for (String k : m.keySet()) if (!List.of("place", "characters", "things", "thing_sizes").contains(k)) return "unknown part '" + k + "' (place, characters, things or thing_sizes)";
         if (m.get("thing_sizes") != null) {
-            if (!(m.get("thing_sizes") instanceof List<?> sz) || sz.size() > 3) return "thing_sizes must be a list of at most 3 sizes";
+            if (!(m.get("thing_sizes") instanceof List<?> sz) || sz.size() > 5) return "thing_sizes must be a list of at most 5 sizes";
             for (Object o : sz) if (!(o instanceof Number n) || n.doubleValue() < 50 || n.doubleValue() > 200) return "each thing size is 50 to 200 (%)";
         }
         if (U.truthy(m, "place") && !Store.IMAGES.containsKey(U.str(m, "place"))) return "no image '" + U.str(m, "place") + "' in your images";
         for (String k : List.of("characters", "things")) {
             if (m.get(k) != null && !(m.get(k) instanceof List)) return k + " must be a list of image ids";
             List<Object> ids = U.list(m.get(k));
-            if (ids.size() > (k.equals("characters") ? 3 : 4)) return "at most " + (k.equals("characters") ? 3 : 4) + " " + k;
+            int most = k.equals("characters") ? 3 : 5;   // a scene draws up to 3 characters; up to 5 things (Spread evenly; other blocks show 3)
+            if (ids.size() > most) return "at most " + most + " " + k;
             for (Object id : ids) if (!Store.IMAGES.containsKey(String.valueOf(id))) return "no image '" + id + "' in your images";
         }
         return null;
@@ -365,8 +377,8 @@ final class Templates {
                 case "colour" -> { if (!(v instanceof String c) || !c.matches("#[0-9a-fA-F]{6}")) return name + " must be a colour like #ffcc00"; }
                 case "select" -> { if (!U.list(s.get("options")).contains(v)) return name + " must be one of " + U.list(s.get("options")); }
                 case "font" -> { if (Brand.FONTS.stream().noneMatch(f -> f[0].equals(String.valueOf(v)))) return name + ": unknown font"; }
-                case "image" -> { if (!"".equals(v) && !Store.IMAGES.containsKey(String.valueOf(v))) return name + ": no such picture in Connections → Images"; }
-                case "audio" -> { if (!"".equals(v) && !Store.AUDIO.containsKey(String.valueOf(v))) return name + ": no such audio in Connections → Audio"; }
+                case "image" -> { if (!"".equals(v) && !Store.IMAGES.containsKey(String.valueOf(v))) return name + ": no such picture in Catalog → Images"; }
+                case "audio" -> { if (!"".equals(v) && !Store.AUDIO.containsKey(String.valueOf(v))) return name + ": no such audio in Catalog → Audios"; }
                 default -> { return name + ": can't be set"; }
             }
         }
@@ -479,6 +491,17 @@ final class Templates {
         if (p.isEmpty() || !p.get(0).equals("templates")) return null;
         load();
         Map<String, Object> body = q.body();
+        if (p.size() == 2 && p.get(1).equals("tags") && q.method().equals("POST")) {   // {id: a template or block, tags: [..]}
+            String id = U.str(body, "id");
+            if (rawTemplate(id) == null && block(id) == null) return Api.Resp.err(404, "No template or block '" + id + "'.");
+            List<Object> tags = Library.tags(body.get("tags"));
+            if (tags == null) return Api.Resp.err(400, "At most 12 tags, each at most 30 characters.");
+            synchronized (Templates.class) {
+                if (tags.isEmpty()) tagsMap().remove(id); else tagsMap().put(id, tags);
+                Store.writeJson(tagsPath(), tagsMap());
+            }
+            return Api.Resp.ok(U.obj("id", id, "tags", tags));
+        }
         boolean blocks = p.size() >= 2 && p.get(1).equals("blocks");
         if (blocks && p.size() == 2 && q.method().equals("POST")) {
             String id = U.str(body, "id");

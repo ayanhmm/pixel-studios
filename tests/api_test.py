@@ -10,6 +10,7 @@ They were written against the original Python backend and prove the Java rewrite
 
 Needs: Python 3.9+ (standard library), ffmpeg/ffprobe, macOS xattr. Never touches user-data/ or real accounts.
 """
+import re
 import argparse
 import datetime
 import base64
@@ -471,6 +472,7 @@ def t_projects(ctx):
     # a new project's crop starts by cutting away its site's watermark areas (Vidu: bottom-right), its trims from the site's marks
     assert p["id"].startswith("space-facts-") and p["format"] == "vertical" and p["crop"] == {"top": 0, "bottom": 7, "left": 0, "right": 0, "lock": False}, p["crop"]
     assert p["trim"] == {"start": 0, "end": 0}, p["trim"]
+    assert p["voice_style"] == "expressive", p.get("voice_style")   # new projects speak expressively; the 3 older ones keep plain
     p2 = ok("/api/projects", {"id": p["id"], "topic": "the universe"})
     assert p2["topic"] == "the universe" and p2["name"] == "Space Facts" and p2["recropping"] is False
     assert any(x["id"] == p["id"] for x in state()["projects"])
@@ -2044,6 +2046,18 @@ def t_templates(ctx):
     kinds = [k[0] for k in T["kinds"]]
     assert kinds == ["layout", "background", "character", "things", "big_text", "captions", "camera", "transition", "sound"], kinds
     assert all(any(b["kind"] == k and b["builtin"] for b in T["blocks"]) for k in kinds)
+    # your own tags on any template or block, built-in ones too (user-data/templates/tags.json), to filter by
+    t0, b0 = T["templates"][0], T["blocks"][0]
+    assert t0["tags"] == [] and b0["tags"] == []
+    assert ok("/api/templates/tags", {"id": t0["id"], "tags": "Facts, Hindi,facts"})["tags"] == ["facts", "hindi"]
+    ok("/api/templates/tags", {"id": b0["id"], "tags": ["calm"]})
+    T2 = state()["templates"]
+    assert next(x for x in T2["templates"] if x["id"] == t0["id"])["tags"] == ["facts", "hindi"] and next(x for x in T2["blocks"] if x["id"] == b0["id"])["tags"] == ["calm"]
+    assert call("POST", "/api/templates/tags", {"id": "nope", "tags": "x"})[0] == 404
+    assert call("POST", "/api/templates/tags", {"id": t0["id"], "tags": ["x" * 31]})[0] == 400
+    ok("/api/templates/tags", {"id": b0["id"], "tags": ""})
+    assert next(x for x in state()["templates"]["blocks"] if x["id"] == b0["id"])["tags"] == []
+    assert (ctx["data"] / "templates" / "tags.json").exists()
     # things keep moving once they're in: Moves (with auto, sway, pulse…) and How much, on every placement but "none"
     for b in (b for b in T["blocks"] if b["kind"] == "things" and b["id"] != "things-none"):
         keys = {s["key"]: s for s in b["settings"]}
@@ -2298,17 +2312,26 @@ def t_local_models(ctx):
     wait(lambda: reel(rr["id"])["clips"][0]["status"] == "ready", "rendered clip processed", 60)
     cl = reel(rr["id"])["clips"][0]
     assert cl["original"].startswith(f"downloads/{re_['id']}/") and abs(cl["duration"] - 1.5) < 0.2 and cl["source_site"] == re_["id"], cl
-    # a scene's voice, made here by the voice model: plain (one go) by default; expressive (opt-in) line by line with
+    # a scene's voice, made here by the voice model: plain (one go) when the project or video says so; expressive (new projects) line by line with
     # emotions and pauses; word timings from the timing model; made again = the old one to Recently deleted
     assert call("POST", f"/api/reels/{rr['id']}/clips/{c1}/voice", {})[0] == 400   # no narration yet
     for bad in ({"intensity": 2}, {"speed": 3}, {"pause_after": -1}, {"emotion": 5}, {"lines": "x"}, {"lines": [{"text": ""}]}, {"lines": [{"text": "a", "speed": 9}]}):
         assert call("POST", f"/api/reels/{rr['id']}/clips/{c1}", bad)[0] == 400, bad
     ok(f"/api/reels/{rr['id']}/clips/{c1}", {"narration": "One. Two! Three [pause 0.5] four"})
+    ok(f"/api/reels/{rr['id']}", {"voice_style": "plain"})   # its new project speaks expressively; this video is set to plain
     d = ok(f"/api/reels/{rr['id']}/clips/{c1}/voice", {})
     vo = d["voice"]
-    assert vo["style"] == "plain" and vo["lines"] == 1 and vo["model"] == v["id"] and 0.9 < vo["duration"] < 1.2 and vo["words"][0]["word"] == "Hello", vo
+    assert vo["style"] == "plain" and vo["lines"] == 1 and vo["model"] == v["id"] and 0.9 < vo["duration"] < 1.2, vo
     a1 = next(x for x in state()["audio"] if x["id"] == vo["audio"])
+    assert ok(f"/api/audio/{vo['audio']}", {"tags": "Banana, voice"})["tags"] == ["banana", "voice"]
+    assert call("POST", f"/api/audio/{vo['audio']}", {"tags": ["x" * 31]})[0] == 400
     assert a1["kind"] == "voice" and a1["reel"] == rr["id"] and a1["clip"] == c1 and a1["name"].endswith("scene 1 voice"), a1
+    # the words are the script's, whisper only times them (it heard "Hello there": 2 words for 4, so spread over 0.1–0.9 s)
+    assert [w["word"] for w in vo["words"]] == ["One.", "Two!", "Three", "four"] and vo["words"][0]["start"] == 0.1 and vo["words"][-1]["end"] == 0.9, vo["words"]
+    ok(f"/api/reels/{rr['id']}/clips/{c1}", {"narration": "दिल धड़कता"})   # as many words as whisper heard: each takes its time
+    vw = ok(f"/api/reels/{rr['id']}/clips/{c1}/voice", {})["voice"]["words"]
+    assert vw == [{"word": "दिल", "start": 0.1, "end": 0.5}, {"word": "धड़कता", "start": 0.5, "end": 0.9}], vw
+    ok(f"/api/reels/{rr['id']}/clips/{c1}", {"narration": "One. Two! Three [pause 0.5] four"})
     assert call("POST", f"/api/reels/{rr['id']}", {"voice_style": "loud"})[0] == 400
     ok(f"/api/reels/{rr['id']}", {"voice_style": "expressive"})
     vo2 = ok(f"/api/reels/{rr['id']}/clips/{c1}/voice", {})["voice"]
@@ -2317,6 +2340,31 @@ def t_local_models(ctx):
     ok(f"/api/reels/{rr['id']}/clips/{c1}", {"lines": [{"text": "Hi", "emotion": "sad", "pause_after": 1}, {"text": "there", "emotion": "excited", "intensity": 0.5}], "pause_after": 0.5})
     vo3 = ok(f"/api/reels/{rr['id']}/clips/{c1}/voice", {})["voice"]
     assert vo3["lines"] == 2 and 3.3 < vo3["duration"] < 3.8, vo3   # sad is slower, so a little longer; 1 s pause between, 0.5 s after
+    # the scene lasts as long as its voice (+0.8 s) until its length is set by hand
+    cl = reel(rr["id"])["clips"][0]
+    assert cl["length"] == round(vo3["duration"] + 0.8, 1) and cl.get("length_auto") is True, cl.get("length")
+    ok(f"/api/reels/{rr['id']}/clips/{c1}", {"length": cl["length"]})   # sent again unchanged: still follows the voice
+    assert reel(rr["id"])["clips"][0].get("length_auto") is True
+    ok(f"/api/reels/{rr['id']}/clips/{c1}", {"length": 9})
+    ok(f"/api/reels/{rr['id']}/clips/{c1}/voice", {})
+    cl = reel(rr["id"])["clips"][0]
+    assert cl["length"] == 9 and not cl.get("length_auto"), cl.get("length")
+    # Build mixes each scene's voice in at its scene (the clip's own sound muted here, so only the voice is heard)
+    ok(f"/api/reels/{rr['id']}", {"audio": {"clip_volume": 0, "tracks": []}})
+    built = ok(f"/api/reels/{rr['id']}/build", {})
+    vd = subprocess.run(["ffmpeg", "-v", "info", "-i", str(ctx["data"] / built["final"]), "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True).stderr
+    peak = float(re.search(r"max_volume: (-?[0-9.]+) dB", vd).group(1))
+    assert peak > -30, vd[-400:]   # the voice is in the finished video
+    # background music: one track under the whole video, looped and quiet; checked, mixed in at Build, and taken away
+    bg = reel(rr["id"])["clips"][0]["voice"]["audio"]
+    for bad in ({"id": "nope"}, {"id": bg, "volume": 150}, {"id": bg, "fade_in": 20}, "loud"):
+        assert call("POST", f"/api/reels/{rr['id']}", {"background_music": bad})[0] == 400, bad
+    ok(f"/api/reels/{rr['id']}", {"background_music": {"id": bg, "volume": 12, "fade_in": 1, "fade_out": 2}})
+    assert reel(rr["id"])["background_music"]["volume"] == 12
+    ok(f"/api/reels/{rr['id']}/build", {})
+    ok(f"/api/reels/{rr['id']}", {"background_music": None})
+    assert "background_music" not in reel(rr["id"])
+    ok(f"/api/reels/{rr['id']}", {"audio": None})
     # the project's own emotion table
     for bad in ({"emotions": {"Bad Name": {}}}, {"emotions": {"x": {"speed": 5}}}, {"emotions": "x"}):
         assert call("POST", "/api/projects", {"id": lp["id"], **bad})[0] == 400, bad
@@ -2379,8 +2427,10 @@ def t_svg_images(ctx):
     spec = ok(base + "/template-spec", method="GET")["scene"]
     assert spec["characters"][0]["name"] == "Rigged one" and spec["places"][0]["picture"].endswith(".svg") and spec["things"][0]["name"] == "Bad one", spec
     # a thing's own size in this scene (50–200 %); all 100 = as the template says, so not kept
-    for bad in ({"thing_sizes": [40]}, {"thing_sizes": [100, 100, 100, 100]}, {"thing_sizes": "big"}, {"thing_sizes": ["x"]}):
+    for bad in ({"thing_sizes": [40]}, {"thing_sizes": [100, 100, 100, 100, 100, 100]}, {"thing_sizes": "big"}, {"thing_sizes": ["x"]}):
         assert call("POST", base, {"pictures": {"things": [d["id"]], **bad}})[0] == 400, bad
+    assert call("POST", base, {"pictures": {"things": [d["id"]] * 6}})[0] == 400   # at most 5 things (Spread evenly shows 5)
+    ok(base, {"pictures": {"things": [d["id"]] * 5, "thing_sizes": [100, 80, 80, 80, 120]}})
     ok(base, {"pictures": {"things": [d["id"]], "thing_sizes": [150]}})
     assert reel(rr["id"])["clips"][0]["pictures"] == {"things": [d["id"]], "thing_sizes": [150]}
     ok(base, {"pictures": {"thing_sizes": [100, 100, 100]}})

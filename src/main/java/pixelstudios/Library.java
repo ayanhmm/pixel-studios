@@ -14,10 +14,10 @@ import java.util.Set;
  * The owner's own media in Connections, and what's added to a finished video after the clips are joined.
  *
  * <ul>
- *   <li><b>Audio</b> (Connections → Audio): music and voiceovers, user-data/media/audio/&lt;id&gt;.json with the file in
+ *   <li><b>Audio</b> (Catalog → Audios): music and voiceovers, user-data/media/audio/&lt;id&gt;.json with the file in
  *       user-data/media/audio/files/. A video may get audio tracks at Build: {@code reel.audio = {clip_volume, tracks: [{id,
  *       volume, start, offset, loop}]}} (volumes in %, start = when it comes in, offset = where in the track it starts).</li>
- *   <li><b>Images</b> (Connections → Images): pictures uploaded, or thumbnails kept for later, user-data/media/image-library/&lt;id&gt;.json
+ *   <li><b>Images</b> (Catalog → Images): pictures uploaded, or thumbnails kept for later, user-data/media/image-library/&lt;id&gt;.json
  *       with the picture in images/library/. Thumbnails can be made from them.</li>
  *   <li><b>Captioned version</b>: the finished video sent to a caption site and brought back with burned-in captions,
  *       {@code reel.captioned = {file, site, status: waiting | ready, use, stale}}. When it's ready and current, it's what's posted.</li>
@@ -82,7 +82,7 @@ final class Library {
                 e.put("url", "/user-data/" + U.str(x, "file"));
                 all.add(e);
             }
-            Map<String, Object> idx = U.obj("_note", "Every image in Pixel Studios (Connections → Images), kept up to date by the studio. Check here first: use an image that's already here before searching online or making one.",
+            Map<String, Object> idx = U.obj("_note", "Every image in Pixel Studios (Catalog → Images), kept up to date by the studio. Check here first: use an image that's already here before searching online or making one.",
                     "updated", U.stamp(), "count", (long) all.size(), "images", all);
             Path p = indexPath(), tmp = p.resolveSibling(p.getFileName() + ".tmp");
             Files.createDirectories(p.getParent());
@@ -159,6 +159,11 @@ final class Library {
                 if (body.containsKey("name") && !U.str(body, "name").isBlank()) a.put("name", U.str(body, "name").strip());
                 if (List.of("music", "voice", "effect").contains(U.str(body, "kind"))) a.put("kind", U.str(body, "kind"));
                 if (body.containsKey("note")) a.put("note", U.str(body, "note").strip());
+                if (body.containsKey("tags")) {
+                    List<Object> tags = tags(body.get("tags"));
+                    if (tags == null) return Api.Resp.err(400, "At most 12 tags, each at most 30 characters.");
+                    a.put("tags", tags);
+                }
                 Store.writeJson(audioDir().resolve(U.str(a, "id") + ".json"), a);
                 return Api.Resp.ok(audioOut(a));
             }
@@ -242,6 +247,31 @@ final class Library {
         return null;
     }
 
+    /** A video's background music: {id: an audio file, volume 0–100 % (low: 12 by default), fade_in, fade_out 0–10 s}, or null. */
+    static String backgroundError(Object o) {
+        if (o == null) return null;
+        if (!(o instanceof Map)) return "background_music must be {id, volume?, fade_in?, fade_out?} or null";
+        Map<String, Object> b = U.map(o);
+        if (!Store.AUDIO.containsKey(U.str(b, "id"))) return "there's no audio '" + U.str(b, "id") + "' in Connections";
+        if (b.get("volume") != null && (U.num(b, "volume") < 0 || U.num(b, "volume") > 100)) return "its volume must be 0 to 100 (%)";
+        for (String k : List.of("fade_in", "fade_out")) if (b.get(k) != null && (U.num(b, k) < 0 || U.num(b, k) > 10)) return k + " must be 0 to 10 s";
+        return null;
+    }
+
+    /** The video's sound with its background music added: from the start to the end, looped, quietly under everything. */
+    static Map<String, Object> withBackground(Map<String, Object> audio, Map<String, Object> reel) {
+        Map<String, Object> b = U.map(reel.get("background_music"));
+        String id = U.str(b, "id");
+        if (id.isEmpty() || !Store.AUDIO.containsKey(id)) return audio;
+        List<Map<String, Object>> tracks = new ArrayList<>(U.maps(audio == null ? null : audio.get("tracks")));
+        for (Map<String, Object> t : tracks) if (U.str(t, "id").equals(id)) return audio;   // already one of its sounds
+        tracks.add(U.obj("id", id, "volume", b.get("volume") == null ? 12.0 : U.num(b, "volume"), "start", 0.0, "offset", 0.0, "loop", true,
+                "fade_in", b.get("fade_in") == null ? 1.0 : U.num(b, "fade_in"), "fade_out", b.get("fade_out") == null ? 2.0 : U.num(b, "fade_out"), "background", true));
+        Map<String, Object> out = new java.util.LinkedHashMap<>(audio == null ? U.obj("clip_volume", 100.0) : audio);
+        out.put("tracks", tracks);
+        return out;
+    }
+
     static final List<String> MODES = List.of("clips", "music", "mix");
 
     /** A project's sound for its videos: {mode: clips (their own sound only) | music (music instead; clips start muted) |
@@ -254,7 +284,7 @@ final class Library {
         for (Object id : U.list(a.get("pool"))) if (!Store.AUDIO.containsKey(String.valueOf(id))) return "there's no audio '" + id + "' in Connections";
         if (U.num(a, "volume") < 0 || U.num(a, "volume") > 300) return "volume must be 0 to 300 (%)";
         if (U.num(a, "fade_in") < 0 || U.num(a, "fade_out") < 0) return "fades can't be negative";
-        if (U.truthy(a, "site") && !"audio".equals(Config.siteKind(Config.allSites().get(U.str(a, "site"))))) return "site must be one of Connections → Audio";
+        if (U.truthy(a, "site") && !"audio".equals(Config.siteKind(Config.allSites().get(U.str(a, "site"))))) return "site must be one of Catalog → Audios";
         return null;
     }
 
@@ -287,6 +317,37 @@ final class Library {
             rr.put("thumb", n + 1);
         }
         if (!rr.isEmpty()) { project.put("rr", rr); Store.saveProject(project); }
+    }
+
+    /**
+     * A video's sound with each scene's voice added (clip.voice, made by the studio): every voice plays from its scene's
+     * start in the finished video (0.15 s in, as the scene's words are timed) to the scene's end, worked out at Build from
+     * the clips joined, in their order and at their lengths (trims, cuts and speed included), so reordering or a new
+     * length needs nothing else. A voice already among the video's tracks (added by hand) isn't added again.
+     * Other tracks (music) are kept as they are. Returns audio unchanged when there's no voice to add.
+     */
+    static Map<String, Object> withVoices(Map<String, Object> audio, List<Map<String, Object>> clips, List<Media.Part> parts) {
+        List<Map<String, Object>> tracks = new ArrayList<>(U.maps(audio == null ? null : audio.get("tracks")));
+        java.util.Set<String> have = new java.util.HashSet<>();
+        for (Map<String, Object> t : tracks) have.add(U.str(t, "id"));
+        double at = 0;
+        int added = 0;
+        for (int i = 0; i < clips.size() && i < parts.size(); i++) {
+            Media.Part p = parts.get(i);
+            double full = p.duration() > 0 ? p.duration() : Math.max(0.1, Media.duration(p.src())), len = p.length(full);
+            String id = U.str(U.map(clips.get(i).get("voice")), "audio");
+            if (!id.isEmpty() && Store.AUDIO.containsKey(id) && !have.contains(id)) {
+                double start = at + Math.min(0.15, len / 4);
+                tracks.add(U.obj("id", id, "volume", 100.0, "start", start, "end", at + len, "offset", 0.0, "loop", false, "fade_out", 0.05, "voice", true));
+                have.add(id);
+                added++;
+            }
+            at += len;
+        }
+        if (added == 0) return audio;
+        Map<String, Object> out = new java.util.LinkedHashMap<>(audio == null ? U.obj("clip_volume", 100.0) : audio);
+        out.put("tracks", tracks);
+        return out;
     }
 
     /**

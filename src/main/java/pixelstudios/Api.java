@@ -71,11 +71,11 @@ public final class Api {
             return Publish.refreshStats(p.get(3), p.get(4), List.of(p.get(1)));
         Resp lm = LocalModels.network(q);   // starting, stopping and testing local models: outside the lock
         if (lm != null) return lm;
-        if (q.is("GET", "openverse", "search")) return Openverse.search(q.query());   // free, openly licensed audio (Connections → Audio)
-        if (q.is("GET", "commons", "search")) return Commons.search(q.query());   // Wikimedia Commons pictures and SVGs (Connections → Images)
+        if (q.is("GET", "openverse", "search")) return Openverse.search(q.query());   // free, openly licensed audio (Catalog → Audios)
+        if (q.is("GET", "commons", "search")) return Commons.search(q.query());   // Wikimedia Commons pictures and SVGs (Catalog → Images)
         if (q.is("POST", "commons", "save")) return Commons.save(q.body());
-        if (q.is("GET", "lottie", "search")) return Lottie.search(q.query());   // LottieFiles animations (Connections → Images)
-        if (q.is("POST", "lottie", "save")) return Lottie.save(q.body());   // free, openly licensed audio (Connections → Audio)
+        if (q.is("GET", "lottie", "search")) return Lottie.search(q.query());   // LottieFiles animations (Catalog → Images)
+        if (q.is("POST", "lottie", "save")) return Lottie.save(q.body());   // free, openly licensed audio (Catalog → Audios)
         if (q.is("POST", "openverse", "save")) return Openverse.save(q.body());
         if (q.is("POST", "connections", "check")) {
             Map<String, Object> result = Connections.checkAll();
@@ -580,7 +580,7 @@ public final class Api {
                 return Resp.err(400, "caption_site must be one of Connections → Captions, or \"none\" (no captions).");
             if (body.get("thumb_mode") != null && !List.of("template", "pool", "none").contains(U.str(body, "thumb_mode")))
                 return Resp.err(400, "thumb_mode must be template, pool or none.");
-            for (Object id : U.list(body.get("thumb_pool"))) if (!Store.IMAGES.containsKey(String.valueOf(id))) return Resp.err(400, "There's no picture '" + id + "' in Connections → Images.");
+            for (Object id : U.list(body.get("thumb_pool"))) if (!Store.IMAGES.containsKey(String.valueOf(id))) return Resp.err(400, "There's no picture '" + id + "' in Catalog → Images.");
             if (body.containsKey("crops")) {   // extra crop versions, each made from every clip alongside the main one
                 List<Object> vs = new ArrayList<>();
                 List<String> ids = new ArrayList<>();
@@ -632,7 +632,8 @@ public final class Api {
                 // a new project starts from its site's catalog marks: a crop that cuts its watermark areas away, and its start/end trims
                 String site0 = U.str(body, "site");
                 double[] tr0 = Config.siteTrim(site0);
-                p = U.obj("id", pid, "created", U.stamp(), "format", "vertical", "crop", Config.cropFromAreas(Config.siteAreas(site0, U.str(body, "format").equals("landscape") ? "landscape" : "vertical")),
+                p = U.obj("id", pid, "created", U.stamp(), "format", "vertical", "voice_style", "expressive",   // new projects speak expressively (2026-11-28); older ones keep theirs
+                        "crop", Config.cropFromAreas(Config.siteAreas(site0, U.str(body, "format").equals("landscape") ? "landscape" : "vertical")),
                         "trim", U.obj("start", tr0[0], "end", tr0[1]), "times", Config.siteTimes(site0));
                 Map<String, Object> bc = U.map(body.get("crop"));
                 if (bc.isEmpty() || List.of("top", "bottom", "left", "right").stream().allMatch(k -> U.num(bc, k) == 0)) body.remove("crop");
@@ -683,7 +684,7 @@ public final class Api {
             return Resp.ok(U.obj("ok", true));
         }
         // ---- a project's picture: POST raw image bytes (header X-Filename), DELETE to remove
-        // ---- the template from a picture in Connections → Images: POST {image}
+        // ---- the template from a picture in Catalog → Images: POST {image}
         if (q.parts().size() == 3 && q.parts().get(0).equals("projects") && q.parts().get(2).equals("thumbnail-from") && q.method().equals("POST")) {
             Map<String, Object> p = Store.PROJECTS.get(q.parts().get(1));
             Map<String, Object> img = Store.IMAGES.get(U.str(body, "image"));
@@ -791,6 +792,8 @@ public final class Api {
             if (badMark != null) return Resp.err(400, "Watermark: " + badMark);
             String badAudio = Library.audioError(body.get("audio"));
             if (badAudio != null) return Resp.err(400, "Audio: " + badAudio);
+            String badBg = Library.backgroundError(body.get("background_music"));
+            if (badBg != null) return Resp.err(400, "Background music: " + badBg);
             if (body.containsKey("story") && !(body.get("story") instanceof Boolean)) return Resp.err(400, "story must be true or false");
             String badVideo = Scenes.videoError(body);
             if (badVideo == null) badVideo = Templates.listsError(body, true);
@@ -801,7 +804,7 @@ public final class Api {
                 return Resp.err(400, "captions must be \"none\", \"site\" or null (the project's choice)");
             if (body.containsKey("captions")) { if (body.get("captions") == null) reel.remove("captions"); else reel.put("captions", body.get("captions")); }
             for (String k : List.of("title", "stage", "source_url", "credit", "story")) if (body.containsKey(k)) reel.put(k, body.get(k));
-            for (String k : List.of("crop", "brand", "audio")) if (body.containsKey(k)) {
+            for (String k : List.of("crop", "brand", "audio", "background_music")) if (body.containsKey(k)) {
                 if (body.get(k) == null) reel.remove(k); else reel.put(k, body.get(k));
                 if (U.truthy(reel, "final")) reel.put("final_stale", true);
             }

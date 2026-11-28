@@ -44,10 +44,10 @@ Open the studio in **the browser where you're signed in to the video sites**, so
 |---|---|
 | **Home** | The front page (it opens first, and the logo at the top leads back to it): what the studio does, a few counts, and how to get started. **Take the tour** (or the **←** at the top left of any page) opens the intro page, `/intro`: the features with short clips, and **Start creating**. |
 | **Resources → Concepts** | One page with a menu at the top: **AI Scripts** (video scripts written by an AI agent, waiting for you to read, change and turn into videos) and the **Idea Board** (notes for later: a title, text, links and pictures; pin, colour-tag, search, turn one into a video). |
-| **Resources → Connections** (it was called Catalog) | One page with a menu at the top: **Video Generation** (the 17 built-in AI sites that make video from your words, plus your own), **Video Clippings** (sites that cut a long video into shorts), **Captions** (sites that caption a finished video), **Audio** (your music and voiceovers, plus music and voice sites) and **Images** (your pictures, plus image sites). It opens on the part you used last. |
+| **Resources → Connections** (it was called Catalog) | One page with a menu at the top: **Video Generation** (the 17 built-in AI sites that make video from your words, plus your own), **Video Clippings** (sites that cut a long video into shorts), **Captions** (sites that caption a finished video), **Audio** (music and voice sites, and voice models on this Mac; your own audio files are in Catalog → Audios) and **Images** (image sites and image models on this Mac; your own pictures are in Catalog → Images). It opens on the part you used last. |
 | **Resources → Branding** | One page with a menu at the top: **Hashtags** and **Captions** (texts you reuse) and **Watermarks** (your own). |
 | **Resources → Catalog** | How scenes the studio makes look and move: templates, and the blocks they're made of. Shared by every project. |
-| **All generations** | Every video from every project, as cards in pages of 20 with a search: its thumbnail, where it is (script, in progress, built) and whether it's on Instagram and YouTube. Click a card to play it in the player on the right (or see that it isn't made yet); its **⋮** has **Edit**, its project, and each account it goes to (that account's dashboard). |
+| **All generations** | Every video from every project, as cards in pages of 20 with a search: its thumbnail, where it is (script, in progress, built) and whether it's on Instagram and YouTube. Click a card to play it in the player on the right (or see that it isn't made yet); **✎** on a card edits the video and **📁** opens its project. |
 | **Projects** | Your projects. Each has one site, one shape and one look. Make new videos here. Projects without a folder sit at the top; the rest are grouped in **folders** (📁), which open and close like the groups. **Drag** a project to reorder it or to move it into a folder (drop it on the folder's name) or out of one (drop it among the top projects, or on *Drop here to take it out of its folder* at the bottom); drag a folder's name to reorder folders. Under the list, **＋** makes a new project and the **folder icon** a new folder; point at a folder's name for ✎ rename and × remove (its projects move to the top; nothing is deleted). You can also pick a folder in **Edit project → Folder**. Icon-only buttons show their name when you point at them. |
 | **Dashboards → Instagram / YouTube** | Everything to do with that platform: an account menu at the top (as many accounts and channels as you like), connecting each one, what's ready to post, captions and titles, uploading, and stats. |
 | **⚙ ▾ → How to use** (top right) | The guides, on a page of their own (no left menu): How to use (this guide), Connect Instagram, Clipping projects, Idea Board, AI Scripts and For AI agents (`AGENTS.md`), switched with the row at the top, each with contents and search. The agents guide has a ready message to hand the job to an AI agent such as Claude Code, and a button to copy the whole guide. The **←** in the top bar takes you back to the page you were on. |
@@ -66,14 +66,15 @@ Click a group's header (**Resources**, **Projects**, **Dashboards**) to fold it 
 
 **Messages fade by themselves.** Error and warning boxes under the top bar disappear after about 8 seconds (they wait while your pointer is on them; ✕ closes one at once) and don't come back until something changes. Lasting problems stay visible where they matter: the left column says "⚠ reconnect needed" and the account's card shows it. Only "Pixel Studios isn't responding" stays until the studio answers again.
 
-**⚙ ▾** (Settings, top right) is a small menu. **Appearance** and **Autosave** fold open when you click them, and show your current choice while closed:
+**⚙ ▾** (Settings, top right) is a small menu that shows just the names:
+- **⚙ Site Settings…**: a pop-up with **Appearance** (◐ Auto follows your Mac's light or dark, the default; ☀ Light and ☾ Dark fix it; remembered in the browser), **Autosave** (Off, or after 30 s, 1 min (the default) or 5 min) and **Time precision** (0.1, 0.01 (the default) or 0.001 s).
+- **Recently deleted…**: see **Recently deleted** below.
 - **Storage…**: your data folder, the downloads inbox, extra folders to watch.
 - **Export & import…**: a backup of your projects. See **Backups** below.
 
-Point at anything in this menu to read what it does.
-- **Appearance**: **◐ Auto** follows your Mac's light or dark appearance (the default), **☀ Light** and **☾ Dark** fix it. Your choice is remembered in the browser.
-- **Autosave**: **Off**, or after **30 seconds**, **1 minute** (the default) or **5 minutes**.
 - **How to use**: opens this guide.
+
+Point at anything in this menu to read what it does.
 
 ### Opening and closing everything
 
@@ -134,8 +135,8 @@ user-data/
       watermarks/<mark>.json       one file per watermark (pictures/ inside)
       watermark-folders.json       how watermarks are sorted into folders
   media/                           your files
-      audio/<id>.json, audio/files/   music and voiceovers (Connections → Audio)
-      image-library/<id>.json      pictures in Connections → Images
+      audio/<id>.json, audio/files/   music and voiceovers (Catalog → Audios)
+      image-library/<id>.json      pictures in Catalog → Images
       images/                      projects/ (pictures, 320 px), ideas/ (at most 1600 px), thumbs/, library/, story/, lottie/ (saved animations) (never versioned)
   catalog/                         Connections
       sites/<site>.json            one file per video site you added yourself
@@ -168,9 +169,9 @@ user-data/
 
 ## Lists in pages, with a search
 
-Long lists come as cards, **20 to a page**, with **← Previous**, **Page n of N** (type one and press **Go**), **Next →**, and a **search box**: images (names and tags), audio, Scene voices, Catalog → Templates and Motion Instructions (searching opens only the folders with a match), a project's videos, All generations, and Recently deleted. Searching or changing a filter goes back to page 1.
+Long lists come as cards, **20 to a page**, with **← Previous**, **Page n of N** (type one and press **Go**), **Next →**, and a **search box**: images (names and tags), audio (scene voices included), Catalog → Templates and each tab of Motion Instructions (lists in the Catalog and your files also have a **🏷 Filter by tag**, see **Tags: filtering every list in the Catalog**), a project's videos, All generations, and Recently deleted. Searching or changing a filter goes back to page 1.
 
-**Videos as cards with a player** (a project's **Videos in this project**, and **All generations**): each card shows the video's thumbnail (the YouTube thumbnail you chose, else a frame of the built video, else a placeholder picture). Click a card to play it in the **player** on the right (on a narrow window, above the list); a video not built yet says so there. Click it again, or **⏹ Stop**, to stop. Its **⋮** has **✎ Edit** (opens the video), and in All generations its project and each account it goes to (that account's dashboard).
+**Videos as cards with a player** (a project's **Videos in this project**, and **All generations**): each card shows the video's thumbnail (the YouTube thumbnail you chose, else a frame of the built video, else a placeholder picture). Click a card to play it in the **player** on the right (on a narrow window, above the list); a video not built yet says so there. Click it again, or **⏹ Stop**, to stop. Two small buttons on each card: **✎** edits the video, and **📁** (in All generations) opens its project. Posting is done in Dashboards.
 
 ## Recently deleted: restore, or delete for good
 
@@ -200,8 +201,10 @@ Deleting something in the studio doesn't remove it from your Mac at once: it mov
 | **Video Generation** | AI sites that make video from your words (17 built in, plus yours), and **Locally hosted** renderers and other tools |
 | **Video Clippings** | Sites that cut a long video into shorts (see **Clipping projects**) |
 | **Captions** | Sites that add animated captions to a finished video, and **Locally hosted** word-timing models |
-| **Audio** | **Your audio** (music and voiceovers, as cards), an **Openverse** search for free music and sounds, sites to find or make audio, and **Locally hosted** voices and music makers |
-| **Images** | **Your images**, sites that make pictures, and **Locally hosted** image makers |
+| **Audio** | Sites to find or make audio, and **Locally hosted** voices and music makers (your own audio files, and the Openverse search, are in Catalog → Audios) |
+| **Images** | Sites that make pictures, and **Locally hosted** image makers (your own pictures, Wikimedia Commons and LottieFiles are in Catalog → Images) |
+
+Every site and every locally hosted model shows as a card: click one to open it in a pop-up (a site: its limit, usage and watermark areas; a local model: tabs along the top, **Overview** (start or stop it, its folder and languages), **Test**, **Log**, **Settings** (edit it, copy its folder's path, watermark areas for a renderer) and **Remove**).
 
 Every page lists sites in two groups: **Your sites** (ones you added, kept in `user-data/catalog/sites/`) and **Built in** (from `settings.txt`, below). Click a site's card for its pop-up: notes, limit and how much is used, where its downloads are recognised from, the projects that use it, and its watermark areas and start/end marks.
 
@@ -279,18 +282,20 @@ The video's page is laid out like an editor:
 
 ![The same page with a built video](/guide/video-editor.jpg)
 
-- **Top bar:** ← back to the project, the **title** (click to edit), its phase, **📖 Story**, 📥 📂 📝, and **Build** (or **Start making clips** for a script).
-- **Left, the script desk:** the script on a page of its own (and the long video's link and credit, for clipping).
-- **Middle, the monitor:** the picked clip with its crop (and ✂ to crop it on its own), or the finished video.
-- **Right, the inspector:** five tabs, each made of folding sections (closed at first; one you open stays open while you work on the video):
-  - **Clip:** its name, ← → and state, and the buttons to make it stay in view; the sections are **Idea** (with your note and, for a story, who's in this scene), **Scene**, **Pictures in this scene**, **🎙 Voice**, **Prompt that's copied** and **Trim, speed & sound**.
-  - **Setup** (it was called Voice & style): **🎙 Voice** (language, voice, voice made, voice model), **Words on the video**, **Scene Settings** (template, camera, how scenes are made), **🎵 Music** and **More templates for this video**, with one **Save**.
+- **Top bar:** ← back to the project, the **title** (click to edit), its phase, **📖 Story**, 📥 📂 📝, and **🎬 Compile video** (joins the ready scenes into the finished video, with their voices, music, crop and watermarks; it's what the guide calls **Build**), or **Start making clips** for a script.
+- **The player's buttons** (under the video, beside ✂ crop and ⬇ export): **▶ Build this scene** (draws it from its template, pictures and words and makes it on this Mac; for scenes the studio makes), **📋 Copy scene instructions** (everything needed to make it, for an AI model or agent), **📎 Import a video file** (the clip's video from your Mac), **⑂ Split this scene** in two, **🗑 Delete this clip** (asks first in a pop-up; it goes to Recently deleted), and **⏱ Trim, speed & sound** (opens the clip's trim, speed, cuts and sound under the video). Then press **🎬 Compile video**.
+- **Left, the monitor:** the picked clip with its crop and the player's buttons (above), or the finished video. When the clip's scene has a voice, the voice plays with the video, in step (0.15 s after the clip's start, as at Build), pausing and jumping with it.
+- **Right, the clip:** the picked scene ("Scene 2 of 5"), or the finished video: its name, ← → and state, and **tabs along the top**: **Idea** (with your note and, for a story, who's in this scene), **Scene** (its narration, words on screen, camera, length, template), **Pictures**, **🎙 Voice**, **Prompt that's copied** (scenes made on a site) and **Clip details** (how and when it was made, and where its video came from).
+- **Below, the video's tabs** (2026-11-28; they were on the right and on the left):
+  - **🎞 Scenes:** one card per clip in order, with a frame of its video, its length and a coloured edge for its state (green ready, amber waiting, red error). Click a card to work on it, **drag it** to change the order, **＋ Add clip** adds one, and **🎬 Final video** shows the finished video.
+  - **📝 Script:** the script on a page of its own (and the long video's link and credit, for clipping), **⑂ Split into clips**, **⛶ Writing desk** and **Delete video**. A video that is only a script opens on this tab.
+  - **✍️ Writing desk** (⛶): the script full screen, for writing by hand. A toolbar inserts **＋ Scene** (a scene heading where the cursor is; every scene is then numbered again in order), **VO:** (a voiceover line), **On-screen:** (big words), **⏸ Pause** (`[pause 0.6]`), an **🎭 Emotion** at the start of a line (expressive voices) **--- Split** (where ⑂ Split into clips cuts the script into clips; it changes nothing else) and **😀 Emoji** (a small palette of common ones; ⌃⌘Space opens all of the Mac's). On the left, the **Scenes** outline: each scene with its words and about how many seconds it takes to say; click one to jump to it. At the top, the words, characters and about how long the whole script takes to say, as you type. **🔍** (⌘F) finds and replaces, **A− A+** change the text size, **abc✓** turns spellcheck on or off (quieter for Hindi). The page is set in a clean font that suits Hindi and English, and each part has its own look: scene headings as headings, **VO:** and **On-screen:** as small coloured labels (on-screen words in a bold display face), emotions in italics, pauses as small grey tags and split lines as a dashed rule. That's only how it looks: the script itself stays plain text, so prompts get none of it. What you type is kept on this Mac until you save it, so closing by mistake loses nothing (it offers to bring it back); **⌘S** or **Save** saves it to the video. **↶ ↷** (or ⌘Z and ⇧⌘Z) undo and redo, typing and every button alike.
+  - **Setup** (it was called Voice & style): **🎙 Voice** (language, voice, voice made, voice model), **Subtitles** (the narration shown on the video as it's spoken), and **Visuals** (template, camera, how scenes are made, the music's mood and the template's music (sound)), with one **Save**. Its **Template** list shows this project's own templates; under **Others**, **＋ Add custom template…** opens a pop-up of every template (with a search) to choose another for this video.
   - **Branding:** **Crop & watermark** (for the whole video: while it's open, the monitor shows the crop box), **Captions** and **YouTube thumbnail** (opening these two shows the finished video).
-  - **Components:** **Sound** (music and voiceovers) and **📖 Story** (its characters, places and things, when it's a story).
+  - **Components** (each section shows only its name until you open it): **🎵 Background music** (one track that plays through the whole video, quietly in the background, looped if it's shorter: pick a track from your music, ▶ to listen, its volume (12% to start), fade in and fade out; mixed in when you compile the video), **Sound** (music and voiceovers) and **📖 Story** (its characters, places and things, when it's a story).
   - **Publish.**
-- **Bottom, the scene board:** one card per clip in order, with a frame of its video, its length and a coloured edge for its state (green ready, amber waiting, red error). Click a card to work on it, **drag it** to change the order, **＋ Add clip** adds one, and **🎬 Final video** shows the finished video.
 
-**⑂ Split** (Clip tab) splits a scene into two clips: its idea is split at the sentence nearest the middle, you move text between the two boxes, and the second becomes a new clip right after it (its video, if any, stays with the first).
+**⑂ Split** (in the clip's panel) splits a scene into two clips: its idea is split at the sentence nearest the middle, you move text between the two boxes, and the second becomes a new clip right after it (its video, if any, stays with the first).
 
 **📖 Story** (generation videos): mark a video as a story to use **Components → 📖 Story**, where you keep its **characters, places and things**: each with a picture and a short description of how it looks. A project can keep **common** ones too (its page → **📖 Story: common characters, places & things**): every story video in it shows them in Components → Story and can tick them on its clips, next to its own. Each has three buttons: **📁** uploads a picture from your Mac, **🖼** opens your images in a pop-up to choose one (search, tag filter; ones tagged with its kind first), and **🎨** makes it on an image website from Connections: the prompt (from its name, description and the project's style words) is copied, the site opens, and the next picture you download from that site is used. On each clip, **In this scene** ticks who and what is in it, and their descriptions are added to its prompt, so they look the same in every clip. Pictures are kept in the video's folder (`story/`); a project's common ones in `user-data/media/images/story/<project>/`.
 
@@ -319,39 +324,49 @@ Getting videos ready to be made by the studio itself, with a voice and a templat
 
 ## Templates: how scenes the studio makes look and move
 
-**Resources → Catalog** is shared by every project. Its menu along the top has four tabs: **Templates**, **Motion Instructions**, **Custom audios** and **Custom images**. **Motion Instructions** holds every **block**, in one folder per kind (**Layouts**, **Backgrounds**, **Characters**, **Things**, **Big text**, **Captions**, **Camera**, **Transitions** and **Sound**), like AI Scripts' folders per project: open a folder to see its blocks as cards, yours first. Older links to a kind (`/templates/character`) open its folder.
+**Resources → Catalog** is shared by every project. Its menu along the top has four tabs: **Templates**, **Motion Instructions**, **Audios** and **Images** (they were Custom audios and Custom images). **Motion Instructions** holds every **block**, with a tab along its top for each kind (**Layouts**, **Backgrounds**, **Characters**, **Things**, **Big text**, **Captions**, **Camera**, **Transitions** and **Sound**), like AI Scripts' folders per project: open a folder to see its blocks as cards, yours first. Older links to a kind (`/templates/character`) open its folder.
 
 - **A block** is a style and a move, never a picture. For example, a background block makes the place picture slowly zoom in or pan, and a character block slides a character in and lets it gently bob. The pictures come from each scene's characters, places and things. **Click a card** to play it in a sample scene in the **play area** on the right of the page (on a narrow window, at the top); click it again, or **⏹ Stop**, to stop it. Only one plays at a time, and nothing is built or played until you click. A card's **⋮** opens it to see or change it (**✎ Edit** / **👁 Open**), duplicates or deletes it. The cards themselves carry no previews, so the page stays light.
 - **Built-in blocks and templates come with the studio** (the `templates/` folder in the app) and can't be changed. **⧉ Duplicate** one to make your own, with its own settings (speed, colours, font, size, position, volume). Yours are kept in `user-data/templates/`.
 - **A template** picks one block from each kind, and can set those blocks' settings for itself, so the same "Slow zoom in" can be slow in one template and quick in another. Click a template to open it on its own page: the blocks on the left (open one to change its settings), **▶** in the middle to play it, and on the right **what it needs** and its **Instructions**: exactly what a renderer or an AI model follows, each block's instruction with this template's values (for example "the place picture … scales smoothly from 100% to 112% of its size over 6 seconds, ease-in-out").
 - **What it needs** is worked out from its blocks: how many characters (from its layout), a place picture (from its background), on-screen text (needed by "Text only" layouts, not shown by "No big text").
-- **Custom audios** and **Custom images** are your files from Connections → Audio and Connections → Images (one library: adding a file in either place adds it to both). Add files there, or find free audio with **Openverse** (below). A **Sound** block can play one of your tracks (its **Track** setting; empty = one is picked by its mood), and a **background** block can show one of your pictures (its **Picture** setting; empty = the scene's place), for example a logo backdrop for a title card.
-- **Things** decide how a scene's things (props and objects) look: **Small in the corners** (low left, low right, a third high right), **One big in the centre** (behind the characters; with characters it sits in the gap above their heads and shrinks to fit), **Beside the character** (on its open side), **A row by the text**, or **No things**. Settings: **How big** (% of the frame's width), **How many** (1 to 3), the size of the others (**support**), **Comes in** (pop, slide, fade) and when. **Moves** keeps them alive once they're in: **auto** (each thing a different gentle movement), **float**, **sway**, **wiggle**, **breathe**, **spin**, **tilt** (a quick tail-wag rock), **pulse** (a heartbeat) or **still**, with **How much** (1 to 10). A thing drawn with named parts moves those too (see **Things that move** below).
+- **Audios** and **Images** are your own files (the sites and local models that make audio and pictures are in Connections → Audio and Connections → Images). Add files there, or find free audio with **Openverse** (below). A **Sound** block can play one of your tracks (its **Track** setting; empty = one is picked by its mood), and a **background** block can show one of your pictures (its **Picture** setting; empty = the scene's place), for example a logo backdrop for a title card.
+- **Things** decide how a scene's things (props and objects) look: **Small in the corners** (low left, low right, a third high right), **One big in the centre** (behind the characters; with characters it sits in the gap above their heads and shrinks to fit), **Beside the character** (on its open side), **A row by the text**, **Spread evenly** (up to 5 pictures shared out evenly between the free bands of the frame, above and below the big text and the subtitles (measured line by line in their own fonts, so a short last line like an emoji doesn't take a whole band); the first is the main one, in the middle of the roomiest band at its full size; the others go to either side or into the other bands, at their size or a little smaller, but never under 60% of it or 16% of the frame's width; never on the text, a character, the subtitles or each other; one that truly has no room is left out; for scenes that look empty), or **No things**. Settings: **How big** (% of the frame's width), **How many** (1 to 3; 1 to 5 for Spread evenly), the size of the others (**support**), **Comes in** (pop, slide, fade) and when. **Moves** keeps them alive once they're in: **auto** (each thing a different gentle movement), **float**, **sway**, **wiggle**, **breathe**, **spin**, **tilt** (a quick tail-wag rock), **pulse** (a heartbeat) or **still**, with **How much** (1 to 10). A thing drawn with named parts moves those too (see **Things that move** below).
 - **A backing behind things** (opt-in; Things → **Behind each**): **none** (the default), a soft **glow**, or a rounded **card**, in the **Backing colour**, so dark pictures and animations show on dark backgrounds.
 - **How animations play** (Things → **Animations play**): **loop** (the default), **once** (plays once and stops on its last frame), or **still** (holds its fullest moment). Animations that show next to nothing for a good part of their loop (they draw in, then vanish) are flagged **⚠ blank n% of its loop** in your images and when you save them: use once or still for those.
 - **Every picture really is the size you set (auto-trim).** Many pictures have wide empty margins, so the same size used to make some look small. The studio measures where each picture's drawing actually is (for an animation, across its whole loop, so nothing is cut off as it moves) and fits that to the box instead. It's measured once, in the background (your things the first time you open Images, any other picture the first time a scene uses it), and kept with the image.
 - The studio starts with 7 templates: **Story card**, **Two characters**, **Caption punch**, **Place reveal**, **Dramatic moment**, **Title / end card** and **Talking character** (a rigged SVG character talking with the narration).
 - **Characters** has three blocks for **rigged SVG characters** (below): **Talking** (fades in, talks with the narration, blinks and nods), **Wave hello** (waves with its outer arm, then talks) and **Walk in** (walks in from the side with its legs and arms swinging, then talks). A picture character just fades or slides in with them.
 
-### Custom images: pictures, SVG and code images, tags
+### Tags: filtering every list in the Catalog
 
-**Catalog → Custom images** (the same library as **Connections → Images**) has three sections:
+Every list in the Catalog (and Catalog → Images and Audio) is **one list of cards**, 20 to a page, with a search box and **🏷 Filter by tag** (a dropdown: pick a tag to see only those, **✕ Clear** to see all; it folds again after you pick). There are no separate "Yours" / "Built in" or "Pictures" / "SVG" sections any more: those are tags.
+
+- **Tags added by themselves:** *yours* or *built in* (templates and blocks); for templates, what they need (*no characters*, *1 character*, *2 characters*, *needs a place*, *needs words*); for images *picture*, *svg*, *animation* and *rigged*; for audio *music*, *sound effect*, *voiceover*, *scene voice*, *openverse* and *needs credit*.
+- **Your own tags:** **⋮ → 🏷 Tags** on a template, a block (built-in ones too) or an audio file, and **✎** under an image. Up to 12 tags, each up to 30 characters. Tags on templates and blocks are kept in `user-data/templates/tags.json`.
+- **Motion Instructions** has a **tab along the top for each kind of block** (Layouts, Backgrounds, Characters, Things, Big text, Captions, Camera, Transitions, Sound) instead of folders; each tab has its own tag filter and search.
+- **Scene voices** are in the same audio list, tagged *scene voice*: search a video's title to find its voices.
+- **Free sources open as pop-ups:** small buttons beside your files, **🔎 Wikimedia Commons** and **▶ LottieFiles** (images) and **🔎 Openverse** (audio), open the search in a pop-up; what you save lands in the list behind it.
+
+### Images: pictures, SVG and code images, tags
+
+**Catalog → Images** (the same library as **Catalog → Images**) is one list; its tags *picture*, *svg* and *animation* tell the three kinds apart:
 
 - **Pictures**: photos and images you upload (**Add pictures or SVG files…**), or thumbnails you kept.
 - **SVG and code images**: drawings made in code. Add an `.svg` file the same way, or press **＋** (Make an SVG image) → **Paste SVG code** (its **🦴 Make it move (rig)** step turns a drawn character into a rigged one: point each part, head, eyes, mouths, arms, legs, at a layer of the drawing): from a design app (Figma, Inkscape, Illustrator: Export → SVG), from an AI agent, or written by hand. The dialog shows how it looks while you paste. They stay sharp at any size. Anything in an SVG that could run (scripts, click handlers, `javascript:` and outside links, embedded pages) is taken out when it's saved, and SVGs are served with a no-scripts rule.
 - **Animations**: ones saved from LottieFiles (below); point at one to play it.
 
-**Pages of 20.** Each section shows 20 images at a time, with a page bar above and below them: **← Previous**, **Page [n] of N** (type a page number and press Enter or **Go**), **Next →**, and which ones you're seeing, like *41–60 of 112*. Only that page's pictures are loaded; going to another page lets them go, so the library stays light however big it gets. The tag filter starts each section again at page 1.
+**Pages of 20.** The list shows 20 images at a time, with a page bar above and below them: **← Previous**, **Page [n] of N** (type a page number and press Enter or **Go**), **Next →**, and which ones you're seeing, like *41–60 of 112*. Only that page's pictures are loaded; going to another page lets them go, so the library stays light however big it gets. The tag filter starts each section again at page 1.
 
-**Pages everywhere.** The same page bar comes with every long list: **Your audio** (Connections → Audio and Catalog → Custom audios), **Templates** (yours and built-in) and each folder of **Motion Instructions**: 20 cards a page. A new filter, search or order in Your audio starts again at page 1.
+**Pages everywhere.** The same page bar comes with every long list: **Your audio** (Catalog → Audios), **Templates** and each tab of **Motion Instructions**: 20 cards a page. A new tag, search or order starts again at page 1.
 
 **Tags.** Every image can have tags (up to 12, each up to 30 characters), shown as chips under it; **✎** changes them. In the tag editor, type any tag and press **Enter** (or a comma), click a suggestion to add it, × takes one off, and Backspace in an empty box takes off the last. Suggestions include *character, place, thing, person, kid, elder, animal, vehicle, building, nature, city, village, space, sky, sea, night, day, indoor, outdoor, science, food, prop, background, rigged*, and you can use any word. **🏷 Filter by tag** above the images is folded into one line showing the tag in use (or *All*) and how many have it: click it to open the list of tags, pick one and it folds again; **✕ Clear** shows everything again. A new image gets the tag you're filtering by.
 
-**Pictures in one scene:** a video's **Clip** tab has **Pictures in this scene**: pick the scene's **place**, its **characters** (as many as its template shows; the first one speaks) and up to three **things**, each a button with its picture that opens your images in a pop-up (ones tagged *place*, *character* or *thing* first; **From the story** clears it), with a small picture beside each. They're used for that scene only, instead of the story's; **↺ The story's pictures** goes back. Things are drawn the way the template's **Things** block says (size, place, how many, how they move). Beside each thing is its **size in this scene only** (50% to 200%; 100% = as the template says), for when one should stand out: the banana bigger than the atom next to it. It works with the story's things too. The template check and **Copy scene instructions** use them too.
+**Pictures in one scene:** a video's **Clip** tab has **Pictures**: pick the scene's **place**, its **characters** (as many as its template shows; the first one speaks) and up to three **things** (five with **Spread evenly**), each a button with its picture that opens your images in a pop-up (ones tagged *place*, *character* or *thing* first; **From the story** clears it), with a small picture beside each. They're used for that scene only, instead of the story's; **✕ Clear pictures** clears the pictures chosen for the scene, so it goes back to the story's (the characters, places and things ticked in its Idea tab). Things are drawn the way the template's **Things** block says (size, place, how many, how they move). Beside each thing is its **size in this scene only** (50% to 200%; 100% = as the template says), for when one should stand out: the banana bigger than the atom next to it. It works with the story's things too. The template check and **Copy scene instructions** use them too.
 
 **Using them in a video:** each story character, place or thing (a video's or project's **📖 Story** tab) has **🖼**, which opens your images in a pop-up with the ones tagged with its kind first (*character*, *place*, *thing*). The picture is copied into the story, and a rigged SVG stays rigged. A template's background block can also show one of your images (its **Picture** setting).
 
-**Wikimedia Commons** (below your images, in **Connections → Images** and **Catalog → Custom images**): search the free media library behind Wikipedia (over 100 million files) and **Save** what you need into your images. Filters:
+**Wikimedia Commons** (the **🔎 Wikimedia Commons** button by your images opens it as a pop-up, in **Catalog → Images**): search the free media library behind Wikipedia (over 100 million files) and **Save** what you need into your images. Filters:
 - **Kind of file:** SVG drawings (the default), PNG pictures, photos (JPEG), or any picture.
 - **Shape:** any, **tall** (fits 9:16 backgrounds), wide or square-ish.
 - **Licence:** only free-to-use ones are ever shown, and the **Licence** list narrows them: **Free to use** (CC0, public domain and CC BY; the default), **No credit needed** (CC0 and public domain), **CC0 only**, **Public domain only**, **CC BY only** (credit the author), **Share-alike only** (CC BY-SA, marked; saving one asks first), or **All free, with share-alike**. **Logos too** also shows files that look like a brand's **logo** (a logo can be a trademark even when the file is free), marked; saving one asks first. Files Commons marks as trademarked are never shown.
@@ -359,7 +374,7 @@ Getting videos ready to be made by the studio itself, with a voice and a templat
 
 An SVG is saved as its **code** (cleaned like any other), never as a picture of it, so it stays sharp, shows in **SVG and code images**, and a drawn character can be rigged. Each saved file keeps its licence, author, **credit line** and source page. The thumbnails come straight from Wikimedia while you search.
 
-**LottieFiles: free animations** (below Wikimedia Commons, in **Connections → Images** and **Catalog → Custom images**): search thousands of small vector animations made by real animators (a walking elephant, a spinning planet, a launching rocket) and **Save** what you need. Each result shows as a moving preview, with its size, its creator and how often it's been downloaded.
+**LottieFiles: free animations** (the **▶ LottieFiles** button by your images opens it as a pop-up, in **Catalog → Images**): search thousands of small vector animations made by real animators (a walking elephant, a spinning planet, a launching rocket) and **Save** what you need. Each result shows as a moving preview, with its size, its creator and how often it's been downloaded.
 - **Sort:** best match (the default), most downloaded or most liked. Search is fuzzy, so only the first results are usually on-topic: one animal or object per search works best.
 - **Left out unless you ask:** **user-interface animations** (loaders, spinners, buttons, progress bars; tick **UI animations too**), animations that look like a **brand, logo or famous character** (tick **Brands too**; they're marked and saving one asks first, because a file is only as safe as whoever uploaded it), and files over 3 MB.
 - **Tags for what you save:** like Commons; everything also gets **lottiefiles** and **animated**.
@@ -427,15 +442,15 @@ Add `data-pivot="x y"` (in the SVG's own units) to turn a part around another po
 **The first character in a scene speaks.** Its mouth moves through each word of the scene's narration (spread over the scene for now; with word timings from a timing model, it will follow the voice). The second character of a two-character layout is drawn mirrored, facing the first.
 
 **Making your own:**
-1. **In the studio:** Custom images → **＋** → **Build a character** (quick) or **Draw a character** (from scratch), above.
-2. **In a design app:** draw the character in layers, name the layers (groups) `ps-head`, `ps-eyes`, `ps-mouth-closed`, `ps-mouth-open`, `ps-arm-l`, `ps-arm-r`, `ps-leg-l`, `ps-leg-r`, export as SVG with layer names as ids, and add the file in **Custom images**. Tag it *character*.
+1. **In the studio:** Catalog → Images → **＋** → **Build a character** (quick) or **Draw a character** (from scratch), above.
+2. **In a design app:** draw the character in layers, name the layers (groups) `ps-head`, `ps-eyes`, `ps-mouth-closed`, `ps-mouth-open`, `ps-arm-l`, `ps-arm-r`, `ps-leg-l`, `ps-leg-r`, export as SVG with layer names as ids, and add the file in **Catalog → Images**. Tag it *character*.
 3. **Ask an AI agent:** paste this into Claude Code, with your description:
    > Read AGENTS.md in the Pixel Studios folder, the part "SVG characters". Draw a rigged SVG character for Pixel Studios: <who: age, clothes, colours, hair>. Follow the rig exactly (ids ps-head, ps-eyes, ps-mouth-closed, ps-mouth-open with opacity 0, ps-arm-l, ps-arm-r, ps-leg-l, ps-leg-r, with data-pivot), viewBox 0 0 200 400, flat colours, no scripts or outside links. Add it with POST /api/images/code, tagged character, person, rigged.
 4. **Copy a demo one:** open its file in `user-data/media/images/library/`, change the colours or shapes, and add it again with **＋ SVG code**.
 
 **🦴 means rigged:** the character's parts are named, so scenes can move them (a skeleton). Its card says what it can do (talks, blinks, waves, walks, nods). Make any drawn character rigged in **＋ → Paste SVG code → 🦴 Make it move (rig)**, or build one with **＋ → Build a character**.
 
-**Trying one:** pick the character in the scene's **Pictures in this scene** (or give a story character the picture with **🖼**), pick the **Talking character** template (or a template with the Talking, Wave hello or Walk in block) for the scene, and press **▶ Generate on this Mac**. The ▶ previews on Catalog → Templates use two rigged sample characters, so they show the talking too.
+**Trying one:** pick the character in the scene's **Pictures** (or give a story character the picture with **🖼**), pick the **Talking character** template (or a template with the Talking, Wave hello or Walk in block) for the scene, and press **▶ Generate on this Mac**. The ▶ previews on Catalog → Templates use two rigged sample characters, so they show the talking too.
 
 **Using them:**
 
@@ -462,7 +477,7 @@ Add `data-pivot="x y"` (in the SVG's own units) to turn a part around another po
    - **↑ ↓** change the clip order.
 5. When the clips are ready, click **Build**. Each clip is cropped and fitted to the project's shape and they're joined in order into `final.mp4`, in one go (plus the project's other formats). If you change clips or the crop afterwards, the page tells you to rebuild. While a scene is still being made (rendered on this Mac, or its video still being read), Build says which one and waits for you to press it again, instead of making a video without it.
 
-**Resources → Branding → Watermarks** is where watermarks are made, edited and sorted. Each is a **card** with its preview; the bar above filters them (text, pictures, waiting), searches and sorts. **Click a card** to edit it on **a page of its own**, laid out like the video editor: what it is on the left, a large canvas in the middle (the shapes above it), and where it sits on the right; **Save watermark** keeps it, and changes not saved yet wait while you look elsewhere. **✨ Make on a site** describes a logo and has an image site from Connections draw it: the prompt is copied, the site opens, and the first picture you download from it becomes the watermark (white made see-through if ticked). **Drag** a watermark onto a folder to move it in, or onto the list to take it out. **＋** opens the editor for a new one: a **picture** (a PNG with a see-through background works best; kept in `user-data/branding/watermarks/pictures/`, apart from Connections → Images) or a line of **text** with a **font** (the Mac's own fonts), **colour** and **style** (shadow, outline, dark box or plain), with a live preview. **Where it sits** sets its default place, size and opacity for every video shape: pick a shape (9:16, 4:5, 1:1, 16:9, 2:3, 4:3) to see it there, and tick **Only for this shape** to give that shape its own place. Folders (the folder button; rename or remove on hover) group them; each watermark's folder menu moves it.
+**Resources → Branding → Watermarks** is where watermarks are made, edited and sorted. Each is a **card** with its preview; the bar above filters them (text, pictures, waiting), searches and sorts. **Click a card** to edit it on **a page of its own**, laid out like the video editor: what it is on the left, a large canvas in the middle (the shapes above it), and where it sits on the right; **Save watermark** keeps it, and changes not saved yet wait while you look elsewhere. **✨ Make on a site** describes a logo and has an image site from Connections draw it: the prompt is copied, the site opens, and the first picture you download from it becomes the watermark (white made see-through if ticked). **Drag** a watermark onto a folder to move it in, or onto the list to take it out. **＋** opens the editor for a new one: a **picture** (a PNG with a see-through background works best; kept in `user-data/branding/watermarks/pictures/`, apart from Catalog → Images) or a line of **text** with a **font** (the Mac's own fonts), **colour** and **style** (shadow, outline, dark box or plain), with a live preview. **Where it sits** sets its default place, size and opacity for every video shape: pick a shape (9:16, 4:5, 1:1, 16:9, 2:3, 4:3) to see it there, and tick **Only for this shape** to give that shape its own place. Folders (the folder button; rename or remove on hover) group them; each watermark's folder menu moves it.
 
 ![A watermark's own page: what it is, a large canvas, where it sits](/guide/watermark-editor.jpg)
 
@@ -514,15 +529,17 @@ Nothing is created or posted until you press one of the Create buttons. An agent
 
 ## Defaults for every video in a project
 
-On a project's page, **Defaults for every video** sets what each new video starts with; every video (and clip) can still change its own on its page.
+A project's page has tabs along its top: **🎬 Videos** (its videos, with the player), **⚙ Defaults for every video**, **✂ Crop, formats & watermarks** and **📖 Story** (common characters, places and things). Switching tabs keeps anything not saved yet.
+
+**Defaults for every video** sets what each new video starts with; every video (and clip) can still change its own on its page. Its sections: **Cuts**, **Sound**, **Captions**, **Voice** (language, voice, voice made, voice model, and the emotion table), **Style** (subtitles, template, camera, how scenes are made, music mood, and **Templates this project uses**: the chosen ones, each with ✕ to take it off, and **＋ Add templates**, a pop-up with a tick for each template and a search) and **Thumbnails**.
 
 **Changing a project changes its new videos only.** The videos it already has keep the settings they were made with (shape, crop, watermark, formats, cuts, sound, captions, voice & style, templates, prompt words, the thumbnail template and the posting texts), and the studio says how many kept theirs. To change one of them, change it on that video's page. (What isn't kept: the project's name, folder, picture, common story items and the accounts its videos may post to.)
 
 The defaults:
 - **Cuts**: the parts cut out of every new clip when its video arrives (several allowed, from the start or before the end). They start as the site's timed marks in Connections (**↺** goes back to them).
-- **Sound**: 🎬 **the clips' own sound only**, 🎵 **music instead** (new clips start with 🔇 on), or 🎶 **music over the clips' sound**. Tick tracks from **Connections → Audio**: they're **given out in turn** to new videos (round robin: 1st video the 1st track, 2nd the 2nd, …), with a volume, fades and 🔁 loop. Or choose an audio site to **make one for each video** (a link on each video's Sound). A video follows the project's sound until you change its own.
+- **Sound**: 🎬 **the clips' own sound only**, 🎵 **music instead** (new clips start with 🔇 on), or 🎶 **music over the clips' sound**. Tick tracks from **Catalog → Audios**: they're **given out in turn** to new videos (round robin: 1st video the 1st track, 2nd the 2nd, …), with a volume, fades and 🔁 loop. Or choose an audio site to **make one for each video** (a link on each video's Sound). A video follows the project's sound until you change its own.
 - **Captions**: the caption site already chosen on each video's **Captions**.
-- **Thumbnails**: the project's **template** with each video's title, **pictures from Connections → Images given out in turn**, or none (YouTube picks).
+- **Thumbnails**: the project's **template** with each video's title, **pictures from Catalog → Images given out in turn**, or none (YouTube picks).
 - **Crop & watermark** come from the project too, as before. A **new project's crop starts by cutting away its site's watermark areas** from Connections; **⌖ Site's marks** in any crop box does that again.
 
 Explanations sit behind **?** buttons: point at one to read it, click it to keep it open. All folding sections start closed, and close again when you change page or reload; groups in the left menu stay as you left them until a reload, so the menu doesn't fold away under your click.
@@ -553,11 +570,11 @@ Icon buttons (📥 downloads folder, 📝 back to script, ⇤ ⇥ start/end here
 
 ## Editing before the clips are joined
 
-A clip's **Trim, speed & sound** is in its Clip tab:
+A clip's **Trim, speed & sound** opens under the player with **⏱**:
 
 - **✂ Cut a part** takes parts out. The first press cuts every time the site's watermark shows that isn't cut yet (the project's **Defaults → Cuts**); after that, each press adds one second from where the clip's player is. Set its from/to; × keeps it again. Several cuts are allowed.
 - **Names:** double-click a clip's name ("Clip 1") to rename it; Enter keeps it, Esc doesn't, empty goes back to "Clip 1".
-- **Time precision:** ⚙ ▾ → **Time precision** sets how exact times are, everywhere they're shown, typed or copied (📋): 0.1, 0.01 (the default) or 0.001 s.
+- **Time precision:** ⚙ ▾ → **Site Settings** → **Time precision** sets how exact times are, everywhere they're shown, typed or copied (📋): 0.1, 0.01 (the default) or 0.001 s.
 - **Start / End**: where the clip starts and ends, in seconds. End starts as the clip's full length, which is read when the video arrives and saved with the clip (older clips get theirs read the next time they're opened). **⇤ / ⇥** take the time from the player, and **📋** shows the player's time as it plays and copies it to the millisecond (0.001 s), to paste into Start or End.
 - **Speed** 0.5× to 2×, **🔊/🔇** mutes its sound, and **🎬/🚫** leaves it out (it stays in the list but isn't joined). These are toggles: lit up when on.
 - Drag a clip's card on the scene board to change the order.
@@ -574,8 +591,8 @@ In the dashboards, **⏰ Schedule…** next to Upload picks a day and time.
 ## YouTube thumbnails
 
 Under the finished video, **YouTube thumbnail** sets the picture YouTube shows:
-- **🖼 From your images…**: opens your pictures in a pop-up (search and tag filter) to pick one from **Connections → Images** (upload your own there, or make one on an image site, download it and add it). **Make one on an image site ↗** goes there.
-- **Keep in Images** saves the thumbnail you made (a frame, the template with the title) in Connections → Images, to use again.
+- **🖼 From your images…**: opens your pictures in a pop-up (search and tag filter) to pick one from **Catalog → Images** (upload your own there, or make one on an image site, download it and add it). **Make one on an image site ↗** goes there.
+- **Keep in Images** saves the thumbnail you made (a frame, the template with the title) in Catalog → Images, to use again.
 - **A frame of the video**: slide to the moment (with the video loaded, it follows) and **Use this frame**.
 - **Upload a picture…** of your own.
 - **Use the project's template**: in **Edit project → YouTube → Thumbnail template**, choose one picture for the whole project, the title's colour and place (top, middle or bottom). Each video's **title is written over it**. With **Use it for every video…** ticked, videos without their own thumbnail get one made from it when they're uploaded.
@@ -584,15 +601,15 @@ It's sent right after the video. YouTube takes custom thumbnails only from **ver
 
 ## Scene voices, plain or expressive
 
-A scene the studio makes can have its **voice made on this Mac** by any voice model in **Connections → Audio → Locally hosted** (goonj, Kokoro, or one you add later). On a video's clip, open **🎙 Voice** and press **🎙 Make the voice** (**Make it again** replaces it; the old one moves to Recently deleted). The voice goes into **Connections → Audio** under **Scene voices**, in a folder for its video. If you also have a word-timing model (whisper.cpp), the voice's words are timed too, so a talking character's mouth follows them and the scene lasts as long as the voice.
+A scene the studio makes can have its **voice made on this Mac** by any voice model in **Connections → Audio → Locally hosted** (goonj, Kokoro, or one you add later). On a video's clip, open **🎙 Voice** and press **🎙 Make the voice** (**Make it again** replaces it; the old one moves to Recently deleted). The voice goes into **Catalog → Audios** under **Scene voices**, in a folder for its video. At **Build**, each scene's voice is mixed into the finished video by itself, from its scene's start to its end, in the scenes' current order (music stays as it is; a voice you also added by hand as a sound isn't added twice). Making the voice also sets the scene's **Length** to the voice plus 0.8 s, unless you set a length yourself. If you also have a word-timing model (whisper.cpp), the voice's words are timed too (the words shown are always your narration as written; whisper only says when each is spoken), so a talking character's mouth follows them and the scene lasts as long as the voice.
 
 How it's spoken is set in the project's **Voice & style** (or a video's **Setup → 🎙 Voice**):
-- **Voice made → Plain** (the default): the narration is read in one go, as before.
-- **Voice made → Expressive** (opt-in): nothing changes until you choose it. Then:
+- **Voice made → Expressive** (**new projects start with it**, since 2026-11-28; projects made before keep what they had). Then:
   - **Line by line:** the narration is spoken one line at a time (each line break and each sentence), or the scene's own **Lines**.
   - **Emotions:** each line has an emotion (neutral, happy, excited, curious, calm, sad, serious, dramatic, whisper, angry, or your own) and an **intensity** (0 to 1, how strongly). An emotion's **speed** is sent to the voice model; its **pitch**, **volume** and **reverb** are put on afterwards by the studio.
   - **Pauses:** each emotion has a pause after its line, a line or scene can set its own **pause after**, and you can write `[pause 0.6]` anywhere in the words for a 0.6 s pause.
   - **Joining:** the lines are joined into one voice, and the words are timed as above.
+- **Voice made → Plain** (what older projects use, and what an empty setting means): the narration is read in one go.
 - **Voice model:** which model speaks (empty = the first voice model in Connections).
 
 On each scene (🎙 Voice, when the voice is Expressive): **Emotion**, **Intensity**, **Speed** (× normal), **Pause after**, and **Lines**: one line each, like `(excited 0.8) Banana थोड़ा सा radioactive होता है! [pause 0.6]` then `(calm) लेकिन डरने की कोई बात नहीं।`. Empty Lines = the narration, a line per sentence.
@@ -601,7 +618,7 @@ On each scene (🎙 Voice, when the voice is Expressive): **Emotion**, **Intensi
 
 ## Sound: music and voiceovers
 
-**Connections → Audio** keeps your **music and voiceovers** (**Add audio files…**: MP3, M4A, WAV, AAC, OGG or FLAC, in `user-data/media/audio/`), each with a name and a note for its licence, and lists sites to find or make them (free music libraries, AI music, AI voices), with what their free plans allow. A track only plays when you press play.
+**Catalog → Audios** keeps your **music and voiceovers** (**Add audio files…**: MP3, M4A, WAV, AAC, OGG or FLAC, in `user-data/media/audio/`), each with a name and a note for its licence, and lists sites to find or make them (free music libraries, AI music, AI voices), with what their free plans allow. A track only plays when you press play.
 
 On a video's page, **Final video → Sound** mixes them in when it's built:
 - **The clips' own sound**: 0% (silent) to 200%.
@@ -768,7 +785,7 @@ kill $!; rm test.wav
 
 Kokoro-82M fine-tuned for Hindi, Indian English and Hinglish, with 15 voices (BH-Builds, Apache 2.0). It runs PyTorch on the CPU, so it's bigger and slower to load (about 10 to 30 seconds) than Kokoro, but sounds more natural in Hindi. Its host reads Devanagari as Hindi, English letters as English, and romanised Hindi words from the model's own word list as Hindi.
 
-**With Pixel Studios' expressive voices (opt-in):** goonj works with every voice feature of the studio, because they're all done by the studio itself, not the model: it speaks a scene **line by line** (one `/speak` per line), sends each line's **speed** from its emotion (goonj's host already accepts `speed`), and then adds the emotion's **pitch, volume and reverb** with ffmpeg, the **pauses** (each emotion's pause after, a line's own, and `[pause 0.6]` markers), and **joins** the lines into one voice, timed by whisper as before. Choose **Voice made → Expressive** and **Voice model → goonj** in a project's Voice & style to use it (see **Scene voices, plain or expressive**). Nothing changes until you do.
+**With Pixel Studios' expressive voices (new projects use them):** goonj works with every voice feature of the studio, because they're all done by the studio itself, not the model: it speaks a scene **line by line** (one `/speak` per line), sends each line's **speed** from its emotion (goonj's host already accepts `speed`), and then adds the emotion's **pitch, volume and reverb** with ffmpeg, the **pauses** (each emotion's pause after, a line's own, and `[pause 0.6]` markers), and **joins** the lines into one voice, timed by whisper as before. New projects are already **Expressive**; pick **Voice model → goonj** in a project's Voice & style (or an older project's **Voice made → Expressive**) to use it (see **Scene voices, plain or expressive**).
 
 1. Make its folder and copy its host:
 
@@ -936,9 +953,9 @@ Each Python model folder has a `requirements.txt` with the exact versions used h
 
 ## Openverse: free music and sounds
 
-**Your audio** (in Connections → Audio and Catalog → Custom audios) shows each file as a card (scene voices made for videos are kept apart, folded into **🎙 Scene voices**: a card per video's folder, 20 to a page, with a search; click a folder to see its voices (in pages too), **← All folders** to go back): **▶** plays it (one at a time: its file is loaded only when you press ▶, and let go again when it ends or another one starts), with its kind, length and licence; the bar filters (music, sound effects, voiceovers, from Openverse, needing a credit), searches and sorts; **＋** adds files; **⋮** renames it, changes its kind or note, copies its credit, opens its source, or deletes it.
+**Your audio** (in Catalog → Audios) shows each file as a card (scene voices made for videos too, tagged *scene voice*), **← All folders** to go back): **▶** plays it (one at a time: its file is loaded only when you press ▶, and let go again when it ends or another one starts), with its kind, length and licence; the bar filters (music, sound effects, voiceovers, from Openverse, needing a credit), searches and sorts; **＋** adds files; **⋮** renames it, changes its kind or note, copies its credit, opens its source, or deletes it.
 
-**Connections → Audio** (and **Catalog → Custom audios**) has an **Openverse** search: WordPress's free search of over 800,000 openly licensed audio files (music, sound effects, ambience). No account, and no limit in the studio (Openverse itself allows a limited number of searches an hour). Openverse is also a card in Connections → Audio.
+**Catalog → Audios** (and **Catalog → Audios**) has an **Openverse** search (the **🔎 Openverse** button opens it as a pop-up): WordPress's free search of over 800,000 openly licensed audio files (music, sound effects, ambience). No account, and no limit in the studio (Openverse itself allows a limited number of searches an hour). Openverse is also a card in Catalog → Audios.
 
 - Type what you want (for example *temple bells*, *calm flute*, *whoosh*), choose **Music** or **Sound effects** and a length, and press **Search**. **▶** plays a result (streamed from its source only when you press it).
 - **Save** puts it in your audio with its **licence**, **creator**, **source** link and **credit line** kept beside it. Saving the same file twice doesn't make a copy.
@@ -1071,9 +1088,9 @@ The studio searches these free, open services for you, with no account, no key a
 
 | Service | What it gives you | Where in the studio | Its address (in `settings.txt`) | Licences you'll see |
 |---|---|---|---|---|
-| **[Wikimedia Commons](https://commons.wikimedia.org)** (Wikimedia Foundation) | Over 100 million free pictures, photos and SVG drawings: the library behind Wikipedia | Connections → Images and Catalog → Custom images → **Wikimedia Commons** | `commonsApi` | CC0, public domain, CC BY (and CC BY-SA when you ask) |
-| **[Openverse](https://openverse.org)** (WordPress) | Over 800,000 openly licensed music tracks, sound effects and ambience | Connections → Audio and Catalog → Custom audios → **Openverse** | `openverseApi` | CC0, public domain, CC BY (others when you ask) |
-| **[LottieFiles](https://lottiefiles.com)** | Thousands of free vector animations made by animators | Connections → Images and Catalog → Custom images → **LottieFiles** | `lottieApi` | Lottie Simple License |
+| **[Wikimedia Commons](https://commons.wikimedia.org)** (Wikimedia Foundation) | Over 100 million free pictures, photos and SVG drawings: the library behind Wikipedia | Catalog → Images → **Wikimedia Commons** | `commonsApi` | CC0, public domain, CC BY (and CC BY-SA when you ask) |
+| **[Openverse](https://openverse.org)** (WordPress) | Over 800,000 openly licensed music tracks, sound effects and ambience | Catalog → Audios → **🔎 Openverse** | `openverseApi` | CC0, public domain, CC BY (others when you ask) |
+| **[LottieFiles](https://lottiefiles.com)** | Thousands of free vector animations made by animators | Catalog → Images → **▶ LottieFiles** | `lottieApi` | Lottie Simple License |
 
 **How to use them:**
 1. Open the search box (each starts closed), type one or two words (*tiger*, *temple bells*, *moon*), and use the filters beside it.

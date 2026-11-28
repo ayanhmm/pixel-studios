@@ -17,7 +17,7 @@ import java.util.Map;
 
 /**
  * Wikimedia Commons (the free media library behind Wikipedia, no account or key): find SVG drawings, photos and other
- * pictures and save one into your images (Connections → Images) with its licence, author, credit line and source page.
+ * pictures and save one into your images (Catalog → Images) with its licence, author, credit line and source page.
  *
  * <p>Its address is {@code commonsApi} in settings.txt (the MediaWiki API). Searches and downloads are made by the
  * studio (never the page), outside the lock. Only free-to-use licences are offered: CC0, public domain and CC BY by

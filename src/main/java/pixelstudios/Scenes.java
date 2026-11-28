@@ -114,6 +114,8 @@ final class Scenes {
         for (String k : SCENE_KEYS) {
             if (!body.containsKey(k)) continue;
             Object v = body.get(k);
+            if (k.equals("length") && !(v instanceof Number n && clip.get("length") instanceof Number was && Math.abs(n.doubleValue() - was.doubleValue()) < 0.05))
+                clip.remove("length_auto");   // changed by hand: making the voice again won't change it
             if (v == null || (v instanceof String s && s.isBlank())) clip.remove(k);
             else clip.put(k, v instanceof String s ? s.strip() : v);
         }

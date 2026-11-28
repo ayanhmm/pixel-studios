@@ -135,7 +135,7 @@ public final class Main {
                 || (parts.size() == 3 && parts.get(0).equals("watermarks") && last.equals("image"))
                 || (parts.size() == 4 && parts.get(0).equals("reels") && parts.get(2).equals("thumbnail") && last.equals("upload"))   // a thumbnail
                 || (parts.size() == 3 && parts.get(0).equals("projects") && last.equals("thumbnail"))
-                || (parts.size() == 2 && List.of("audio", "images").contains(parts.get(0)) && last.equals("upload"))                 // Connections → Audio / Images
+                || (parts.size() == 2 && List.of("audio", "images").contains(parts.get(0)) && last.equals("upload"))                 // Catalog → Audios / Images
                 || (parts.size() == 4 && parts.get(0).equals("reels") && parts.get(2).equals("captions") && last.equals("upload"))   // a captioned version
                 || (parts.size() == 3 && parts.get(0).equals("sites") && last.equals("icon"))                                    // a site's own icon
                 || (parts.size() == 2 && parts.get(0).equals("backup") && last.equals("inspect"))                                // a backup to bring back

@@ -28,8 +28,8 @@ import java.util.regex.Pattern;
  * is sent to the model, and its pitch (semitones), volume (dB) and reverb (0–1) are put on afterwards with ffmpeg;
  * {@code intensity} (0–1) scales how strongly. Lines are joined with pauses: each emotion's pause after it, a line's or
  * scene's {@code pause_after}, and {@code [pause 0.6]} markers inside the text.</ul>
- * Either way the voice becomes one WAV in Connections → Audio (kind voice, filed under its video), the scene's word timings
- * come from Connections's word-timing model when there is one, and the scene keeps {@code voice: {audio, duration,
+ * Either way the voice becomes one WAV in Catalog → Audios (kind voice, filed under its video), the scene's word timings
+ * come from Connections' word-timing model when there is one, and the scene keeps {@code voice: {audio, duration,
  * words?, style, model, voice, made, lines}}. Making it again moves the old one to Recently deleted.
  */
 final class Voice {
@@ -188,6 +188,44 @@ final class Voice {
         return null;
     }
 
+    /** The scene's own words with the times they're spoken. Whisper is used only for timing: what it writes can be wrong
+     *  (Hinglish comes back in Urdu script or misspelt), so the words are always the script's. Within each piece (where it
+     *  sits in the joined voice is known): when whisper heard as many words as the piece has, each takes its time; else the
+     *  piece's words are spread over what whisper heard there (first start to last end), by length; with nothing heard,
+     *  over the whole piece. */
+    static List<Object> align(List<Piece> pcs, List<double[]> spans, List<Object> heard) {
+        List<Object> out = new ArrayList<>();
+        for (int i = 0; i < pcs.size() && i < spans.size(); i++) {
+            String text = PAUSE.matcher(pcs.get(i).text()).replaceAll(" ").strip();
+            if (text.isEmpty()) continue;
+            String[] ws = text.split("\\s+");
+            double s0 = spans.get(i)[0], s1 = spans.get(i)[1];
+            List<Map<String, Object>> here = new ArrayList<>();
+            for (Object o : heard) {
+                Map<String, Object> w = U.map(o);
+                double mid = (U.num(w, "start") + U.num(w, "end")) / 2;
+                if (mid >= s0 && mid < s1) here.add(w);
+            }
+            if (here.size() == ws.length) {
+                for (int k = 0; k < ws.length; k++) out.add(U.obj("word", ws[k], "start", r3(U.num(here.get(k), "start")), "end", r3(U.num(here.get(k), "end"))));
+                continue;
+            }
+            double a = here.isEmpty() ? s0 : Math.max(s0, U.num(here.get(0), "start")), b = here.isEmpty() ? s1 : Math.min(s1, U.num(here.get(here.size() - 1), "end"));
+            if (b - a < 0.05 * ws.length) { a = s0; b = s1; }
+            double total = 0;
+            for (String w : ws) total += weight(w);
+            double t = a;
+            for (String w : ws) {
+                double d = (b - a) * weight(w) / total;
+                out.add(U.obj("word", w, "start", r3(t), "end", r3(t + d)));
+                t += d;
+            }
+        }
+        return out;
+    }
+    private static double weight(String w) { return 1 + w.replaceAll("[\\p{P}\\p{S}]", "").codePointCount(0, w.replaceAll("[\\p{P}\\p{S}]", "").length()); }
+    private static double r3(double x) { return Math.round(x * 1000) / 1000.0; }
+
     static Map<String, Object> timingModel() {
         synchronized (Store.LOCK) { for (Map<String, Object> x : LocalModels.ALL.values()) if (U.str(x, "role").equals("timing")) return new LinkedHashMap<>(x); }
         return null;
@@ -249,6 +287,8 @@ final class Voice {
             work = Files.createTempDirectory("pixel-voice-");
             StringBuilder list = new StringBuilder();
             int n = 0;
+            List<double[]> spans = new ArrayList<>();   // where each piece is spoken in the joined voice (s)
+            double at = 0;
             for (Piece pc : pcs) {
                 byte[] req = Json.write(U.obj("text", pc.text(), "language", lang, "voice", voice, "speed", Math.round(pc.speed() * 1000) / 1000.0)).getBytes(StandardCharsets.UTF_8);
                 HttpResponse<byte[]> r = post(e, "/speak", req, "application/json", Map.of());
@@ -258,6 +298,9 @@ final class Voice {
                 Files.write(raw, r.body());
                 shape(raw, shaped, pc);
                 list.append("file '").append(shaped).append("'\n");
+                double len = Media.duration(shaped);
+                spans.add(new double[]{at, at + len});
+                at += len + Math.max(0, pc.pauseAfter());
                 if (pc.pauseAfter() > 0.001) {
                     Path sil = work.resolve("s-" + n + ".wav");
                     ffmpeg(List.of("-f", "lavfi", "-i", "anullsrc=r=" + SR + ":cl=mono", "-t", String.format(Locale.ROOT, "%.3f", pc.pauseAfter()), "-c:a", "pcm_s16le", sil.toString()));
@@ -270,13 +313,13 @@ final class Voice {
             ffmpeg(List.of("-f", "concat", "-safe", "0", "-i", listFile.toString(), "-c:a", "pcm_s16le", joined.toString()));
             double dur = Media.duration(joined);
             if (dur <= 0) return Api.Resp.err(502, "The joined voice couldn't be read.");
-            // word timings from Connections's word-timing model, when there is one (the scene's mouth and captions follow them)
+            // word timings from Connections' word-timing model, when there is one (the scene's mouth and captions follow them)
             List<Object> words = null;
             Map<String, Object> tm = timingModel();
             if (tm != null && LocalModels.ensure(U.str(tm, "id")) == null) {
                 HttpResponse<byte[]> r = post(tm, "/timings", Files.readAllBytes(joined), "audio/wav", Map.of("X-Language", lang));
                 LocalModels.used(U.str(tm, "id"));
-                if (r.statusCode() == 200) words = U.list(U.map(Json.parse(new String(r.body(), StandardCharsets.UTF_8))).get("words"));
+                if (r.statusCode() == 200) words = align(pcs, spans, U.list(U.map(Json.parse(new String(r.body(), StandardCharsets.UTF_8))).get("words")));
             }
             synchronized (Store.LOCK) {
                 Map<String, Object> old = U.map(clip.get("voice"));
@@ -298,6 +341,11 @@ final class Voice {
                         "model", U.str(e, "id"), "voice", voice, "language", lang, "lines", (long) pcs.size(), "made", U.stamp());
                 if (words != null && !words.isEmpty()) v.put("words", words);
                 clip.put("voice", v);
+                // the scene lasts as long as its voice (plus a short breath), unless the owner set its length by hand
+                if (!clip.containsKey("length") || U.truthy(clip, "length_auto")) {
+                    clip.put("length", Math.round((dur + 0.8) * 10) / 10.0);
+                    clip.put("length_auto", true);
+                }
                 Store.saveReel(reel);
                 return Api.Resp.ok(Model.clipOut(reel, clip));
             }
