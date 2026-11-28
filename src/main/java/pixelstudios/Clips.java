@@ -39,59 +39,7 @@ final class Clips {
             Store.saveReel(reel);
             return Api.Resp.ok(Model.reelOut(reel));
         }
-        if (sub.equals(List.of("build")) && m.equals("POST")) {
-            Map<String, Object> project = Model.project(reel);
-            String fmt = Model.projectFormat(project);
-            List<String> busy = new ArrayList<>();   // a scene still being made (rendered, or its video still being read) would be left out: say so instead
-            for (int i = 0; i < clips.size(); i++) {
-                Map<String, Object> c = clips.get(i);
-                if (U.truthy(U.map(c.get("edit")), "skip")) continue;
-                if (U.truthy(c, "rendering")) busy.add("scene " + (i + 1) + " (being rendered)");
-                else if (U.str(c, "status").equals("processing")) busy.add("scene " + (i + 1) + " (its video is being read)");
-            }
-            if (!busy.isEmpty()) return Api.Resp.err(409, "Not built: " + String.join(", ", busy) + " isn't ready yet, so it would be left out. Build again in a moment.");
-            List<Map<String, Object>> ready = new ArrayList<>();
-            for (Map<String, Object> c : clips)   // clips left out in the editor (edit.skip) aren't joined
-                if (U.str(c, "status").equals("ready") && U.truthy(c, "original") && !U.truthy(U.map(c.get("edit")), "skip")) ready.add(c);
-            if (ready.isEmpty()) return Api.Resp.err(400, "No ready clips to build (or every clip is left out).");
-            Path out = Store.reelDir(reel).resolve("final.mp4");
-            List<Media.Part> parts = new ArrayList<>();
-            for (Map<String, Object> c : ready)   // the clip's own crop and watermark win over the video's, which win over the project's
-                parts.add(new Media.Part(Config.UD.resolve(U.str(c, "original")), Brand.crop(project, reel, c), U.num(c, "duration"), Brand.effective(project, reel, c),
-                        U.map(c.get("edit"))));
-            Map<String, Object> sound = Library.withBackground(Library.withVoices(Library.audioFor(project, reel), ready, parts), reel);   // music etc., each scene's voice at its scene, and the background music
-            try {
-                Media.build(parts, Model.SIZES.get(fmt), out, sound);
-            } catch (RuntimeException e) {
-                return Api.Resp.err(500, String.valueOf(e.getMessage()));
-            }
-            reel.put("final", Store.udRel(out));
-            reel.put("final_duration", Media.duration(out));
-            reel.put("final_built", U.stamp());
-            reel.put("final_stale", false);
-            reel.put("final_format", fmt);
-            // the same video in each of the project's other formats, cropped from the originals with that format's crop
-            Map<String, Object> fv = new java.util.LinkedHashMap<>();
-            for (Map<String, Object> v : Model.versions(project)) {
-                String vid = U.str(v, "id");
-                List<Media.Part> vp = new ArrayList<>();
-                for (Media.Part pt : parts) vp.add(new Media.Part(pt.src(), v, pt.duration(), pt.brand(), pt.edit()));
-                Path vo = Store.reelDir(reel).resolve("final--" + vid + ".mp4");
-                try {
-                    Media.build(vp, Model.sizeOf(v), vo, sound);
-                } catch (RuntimeException e) {
-                    return Api.Resp.err(500, U.str(v, "name") + ": " + e.getMessage());
-                }
-                fv.put(vid, U.obj("file", Store.udRel(vo), "built", U.stamp(), "duration", Media.duration(vo)));
-            }
-            for (String old : U.map(reel.get("final_versions")).keySet())   // formats removed from the project: their files go
-                if (!fv.containsKey(old)) Files.deleteIfExists(Store.reelDir(reel).resolve("final--" + old + ".mp4"));
-            reel.put("final_versions", fv);
-            Map<String, Object> cap = U.map(reel.get("captioned"));   // a captioned version made from the old build is out of date
-            if (U.truthy(cap, "file")) { cap.put("stale", true); reel.put("captioned", cap); }
-            Store.saveReel(reel);
-            return Api.Resp.ok(Model.reelOut(reel));
-        }
+        if (sub.equals(List.of("build")) && m.equals("POST")) return Builds.request(reel);   // put in the build queue (Builds); ?wait=1 waits for it (Api)
         // ---- a copy to keep or share without posting: the finished video, one of its formats, or one clip cropped,
         // saved in user-data/work/exports/ under a readable name and shown in Finder
         if (sub.equals(List.of("export")) && m.equals("POST")) {

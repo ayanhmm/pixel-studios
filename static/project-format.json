@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pixel-studios-project",
+  "title": "A Pixel Studios project",
+  "description": "A whole new project as one document: what New project → Import from JSON takes (POST /api/projects/import). Its settings, its common images (characters, places and things every video can use) and its videos, each in the video format (/video-format.json). Only project.name and project.site are needed; everything else is optional. Sites, pictures, sounds and templates are named by their name (or id); a name that isn't found becomes an issue to fix before importing (pick the nearest one, add it without a picture, or leave it out), so nothing is imported half-understood.",
+  "type": "object",
+  "required": ["project"],
+  "properties": {
+    "format": { "const": "pixel-studios-project", "description": "Says what this document is (a video's is pixel-studios-video)." },
+    "version": { "type": "integer", "const": 1, "description": "The version of this format (1)." },
+    "project": {
+      "type": "object",
+      "required": ["name", "site"],
+      "description": "The project's settings: what New project and Edit project set.",
+      "properties": {
+        "name": { "type": "string", "maxLength": 80, "description": "Its name in the left menu." },
+        "site": { "type": "string", "description": "Its video site (Connections → Video) or clipping site (Connections → Clipping), by name or id. This decides what the project does: generation or clipping." },
+        "topic": { "type": "string", "description": "What its videos are about." },
+        "description": { "type": "string", "description": "A note on the project, for you." },
+        "folder": { "type": "string", "description": "The left-menu folder it goes in (made if it isn't there)." },
+        "format": { "enum": ["vertical", "landscape"], "description": "Its shape: vertical 9:16 (Reels, Shorts) or landscape 16:9." },
+        "color": { "type": "string", "description": "Its colour in the menu, like #6aa8ff." },
+        "prompt_prefix": { "type": "string", "description": "Style words put before every clip's idea (Shape, colour & prompt words)." },
+        "prompt_suffix": { "type": "string", "description": "Style words put after every clip's idea, e.g. vertical 9:16 framing." },
+        "source_url": { "type": "string", "description": "Clipping projects: where the long videos come from." },
+        "credit": { "type": "string", "description": "Clipping projects: the credit line." },
+        "clip_length": { "type": "number", "description": "Clipping projects: how long each short is (s)." },
+        "crop": { "type": "object", "description": "Crop & formats: what's cut off every clip, {top, bottom, left, right} in %. Left out = its site's (cuts its watermark away)." },
+        "crops": { "type": "array", "maxItems": 4, "description": "Other formats each video is also made in: [{shape, name, top, bottom, left, right}]." },
+        "brand": { "type": "object", "description": "Its watermarks (as Edit project saves them)." },
+        "times": { "type": "array", "description": "Timed marks its site puts in (an intro logo, an end card) to trim off: [{from, to, end?}]. Left out = its site's." },
+        "audio": { "type": "object", "description": "Its sound for every video (music mode, tracks)." },
+        "language": { "enum": ["en", "hi", "hinglish"], "description": "Defaults for every video → Voice: the narration's language." },
+        "voice": { "type": "string", "description": "Defaults → Voice: the voice's name." },
+        "voice_style": { "enum": ["plain", "expressive"], "description": "Defaults → Voice made: plain or expressive." },
+        "voice_model": { "type": "string", "description": "Defaults → Voice model: a locally hosted voice model's id." },
+        "subtitles": { "type": "boolean", "description": "Defaults → Subtitles: the narration shown as it's spoken." },
+        "template": { "type": "string", "description": "Defaults → the template every video uses (name or id)." },
+        "templates": { "type": "array", "items": { "type": "string" }, "description": "The templates this project uses (names or ids): its videos' scenes choose from these." },
+        "music_mood": { "type": "string", "description": "Defaults → Music mood." },
+        "maker": { "type": "string", "description": "Defaults → how scenes are made: site, render, custom or site:<site id>." },
+        "camera": { "type": "string", "description": "Defaults → camera move." },
+        "emotions": { "type": "object", "description": "Its own emotion table for expressive voices." },
+        "caption_site": { "type": "string", "description": "Captions: a caption site (Connections → Captions) by name or id, or none." },
+        "caption_template": { "type": "string", "description": "The Instagram caption, with {title}, {script}…" },
+        "thumb_mode": { "enum": ["template", "pool", "none"], "description": "YouTube thumbnails: the template with the title, pictures in turn, or none." },
+        "thumb_pool": { "type": "array", "items": { "type": "string" }, "description": "Thumbnail pictures from your images (Catalog → Images), by name or id." },
+        "yt_title_template": { "type": "string", "description": "YouTube title, with {title}…" },
+        "yt_description_template": { "type": "string", "description": "YouTube description, with {title}, {script}…" },
+        "yt_tags": { "type": "string", "description": "YouTube tags, comma-separated." },
+        "yt_privacy": { "enum": ["public", "unlisted", "private"], "description": "YouTube privacy." },
+        "yt_category": { "type": "string", "description": "YouTube category number, e.g. 22." },
+        "yt_made_for_kids": { "type": "boolean", "description": "YouTube: made for kids." },
+        "yt_synthetic": { "type": "boolean", "description": "YouTube: realistic AI content (keep true for realistic AI videos)." },
+        "accounts": { "type": "object", "description": "Where its videos may be posted: {instagram: [account ids], youtube: [account ids]} (accounts already connected; others are left out)." }
+      }
+    },
+    "images": {
+      "type": "array",
+      "description": "Its common images (the project page's Images tab): characters, places and things every video in it can use.",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "maxLength": 60, "description": "Its name." },
+          "kind": { "enum": ["character", "place", "thing"], "description": "What it is." },
+          "notes": { "type": "string", "maxLength": 1000, "description": "What it looks like: added to the prompts of the scenes it's in." },
+          "picture": { "type": "string", "description": "Its picture from your images (Catalog → Images), by name or id." }
+        }
+      }
+    },
+    "videos": {
+      "type": "array",
+      "maxItems": 200,
+      "description": "Its videos, each a whole video in the video format (/video-format.json: title, script, setup, templates, music, images, scenes…), plus stage: \"script\" to park one as a script only (default: making). A video's scenes can name the project's images too.",
+      "items": { "type": "object" }
+    }
+  },
+  "examples": [
+    {
+      "format": "pixel-studios-project",
+      "version": 1,
+      "project": { "name": "Science in 60 seconds", "site": "Kling", "topic": "Surprising science facts", "format": "vertical", "language": "hinglish", "subtitles": true, "templates": ["Story card", "Talking character"], "template": "Story card" },
+      "images": [{ "name": "Aarav", "kind": "character", "notes": "boy, blue t-shirt", "picture": "Aarav boy blue t-shirt" }],
+      "videos": [
+        { "title": "Why bananas are a little radioactive", "scenes": [
+          { "narration": "Kya aap jaante hain? Banana thoda radioactive hota hai!", "image_refs": ["Aarav"], "template": "Talking character" },
+          { "narration": "Isme potassium-40 hota hai.", "images": { "things": ["banana"] } }
+        ] },
+        { "title": "Why the sky is blue", "stage": "script", "script": "Sunlight scatters…", "scenes": ["The sky at noon", "A prism splitting light"] }
+      ]
+    }
+  ]
+}

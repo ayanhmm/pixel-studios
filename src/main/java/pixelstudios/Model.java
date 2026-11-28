@@ -258,6 +258,8 @@ public final class Model {
         out.put("final_file", U.truthy(reel, "final") ? "user-data/" + U.str(reel, "final") : "");
         out.put("audio_effective", Library.audioFor(project(reel), reel));
         out.put("captions_off", Library.captionsOff(reel));
+        Map<String, Object> bp = Progress.get(U.str(reel, "id"));   // its build: queued (and where), building (how far), done, failed, cancelled
+        if (!"idle".equals(bp.get("state"))) { Map<String, Object> b = U.obj("state", bp.get("state"), "percent", bp.get("percent"), "now", bp.get("now")); if (bp.get("position") != null) b.put("position", bp.get("position")); if (bp.get("error") != null) b.put("error", bp.get("error")); out.put("build", b); }
         out.put("setup", Scenes.effective(project(reel), reel));   // language, voice, subtitles, template, music mood, maker, camera   // no captions: its own choice or its project's   // its own sound, or the project's
         // the finished video in the project's other crop versions (built alongside it), and the versions not made yet
         List<Object> fv = new ArrayList<>(), missing = new ArrayList<>();

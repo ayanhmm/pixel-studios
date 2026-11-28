@@ -141,6 +141,11 @@ public final class Json {
     }
 
     // ------------------------------------------------------------ writing
+    /** A deep copy (maps, lists and values), through its text. */
+    public static Map<String, Object> copy(Map<String, Object> v) {
+        return v == null ? null : parse(write(v)) instanceof Map<?, ?> m ? U.map(m) : null;
+    }
+
     public static String write(Object v) {
         StringBuilder b = new StringBuilder();
         write(b, v, -1, 0);

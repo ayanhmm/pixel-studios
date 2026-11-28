@@ -68,6 +68,7 @@ public final class Main {
         LocalModels.startWatching();
         Extras.startScheduler();
         Watcher.start();
+        Builds.start();   // the build queue: a build stopped by the last quit goes first in line again
         Store.startAutosave();
         AgentScripts.startWatching();
         Runtime.getRuntime().addShutdownHook(new Thread(Store::flush));   // Ctrl+C or a normal stop saves what's waiting

@@ -405,7 +405,7 @@ def import_and_wait(r, clip_index, video):
 
 
 def built(r):
-    return ok(f"/api/reels/{r['id']}/build")
+    return ok(f"/api/reels/{r['id']}/build?wait=1")
 
 
 def check_spec(path, w, h):
@@ -1583,10 +1583,26 @@ def t_media(ctx):
     c = import_and_wait(r, 0, make_video(ctx["data"].parent / "m-tall.mp4", 540, 960, secs=3, audio=False))
     # the clip's length is saved, and its end defaults to it
     assert c["duration"] > 2.9 and abs(c["edit"]["end"] - c["duration"]) < 0.01 and c["edit"]["start"] == 0, c
+    # a clip made again (or downloaded again) at another length: an end that was the old whole length follows the new
+    # one; a trim the owner chose stays
+    r2 = new_reel(p["id"], "Made again", ("a",))
+    c2 = import_and_wait(r2, 0, make_video(ctx["data"].parent / "m-short.mp4", 540, 960, secs=2, audio=False))
+    cid2 = c2["id"]
+    clip2 = lambda: next(x for x in reel(r2["id"])["clips"] if x["id"] == cid2)
+    ok(f"/api/reels/{r2['id']}/clips/{cid2}/import", {"path": str(make_video(ctx["data"].parent / "m-long.mp4", 540, 960, secs=4, audio=False))})
+    wait(lambda: clip2()["status"] == "ready" and clip2()["duration"] > 3.5, "the longer video")
+    assert abs(clip2()["edit"]["end"] - clip2()["duration"]) < 0.01, clip2()["edit"]
+    ok(f"/api/reels/{r2['id']}/clips/{cid2}", {"edit": {"start": 0, "end": 1.5}})
+    ok(f"/api/reels/{r2['id']}/clips/{cid2}/import", {"path": str(ctx["data"].parent / "m-short.mp4")})
+    wait(lambda: clip2()["status"] == "ready" and clip2()["duration"] < 2.5, "the shorter video")
+    assert clip2()["edit"]["end"] == 1.5, clip2()["edit"]
+    ok(f"/api/reels/{r2['id']}", method="DELETE")
     st_, _ = call("POST", f"/api/reels/{r['id']}", {"audio": {"tracks": [{"id": "nope"}]}})
     assert st_ == 400
     ok(f"/api/reels/{r['id']}", {"audio": {"clip_volume": 50, "tracks": [{"id": a["id"], "volume": 80, "start": 0.5, "offset": 0, "loop": True}]}})
     b = built(r)
+    pg = ok(f"/api/reels/{r['id']}/progress", method="GET")   # Compile's progress: every step done
+    assert pg["state"] == "done" and pg["percent"] == 100 and pg["steps"][0]["state"] == "done" and pg["steps"][-1]["state"] == "done", pg
     final = ctx["data"] / b["final"]
     assert 2.9 < b["final_duration"] < 3.2, b["final_duration"]
     check_spec(final, 1080, 1920)
@@ -2413,7 +2429,7 @@ def t_local_models(ctx):
     assert cl["length"] == 9 and not cl.get("length_auto"), cl.get("length")
     # Build mixes each scene's voice in at its scene (the clip's own sound muted here, so only the voice is heard)
     ok(f"/api/reels/{rr['id']}", {"audio": {"clip_volume": 0, "tracks": []}})
-    built = ok(f"/api/reels/{rr['id']}/build", {})
+    built = ok(f"/api/reels/{rr['id']}/build?wait=1", {})
     vd = subprocess.run(["ffmpeg", "-v", "info", "-i", str(ctx["data"] / built["final"]), "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True).stderr
     peak = float(re.search(r"max_volume: (-?[0-9.]+) dB", vd).group(1))
     assert peak > -30, vd[-400:]   # the voice is in the finished video
@@ -2423,7 +2439,7 @@ def t_local_models(ctx):
         assert call("POST", f"/api/reels/{rr['id']}", {"background_music": bad})[0] == 400, bad
     ok(f"/api/reels/{rr['id']}", {"background_music": {"id": bg, "volume": 12, "fade_in": 1, "fade_out": 2}})
     assert reel(rr["id"])["background_music"]["volume"] == 12
-    ok(f"/api/reels/{rr['id']}/build", {})
+    ok(f"/api/reels/{rr['id']}/build?wait=1", {})
     ok(f"/api/reels/{rr['id']}", {"background_music": None})
     assert "background_music" not in reel(rr["id"])
     ok(f"/api/reels/{rr['id']}", {"audio": None})
@@ -2738,11 +2754,179 @@ def t_template_spec(ctx):
     ok(f"/api/projects/{p['id']}", method="DELETE")
 
 
+
+def t_import(ctx):
+    """A whole video as JSON: export it, check a document (every problem listed, with fixes to choose), import it, and
+    the progress of a build."""
+    SQ = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#c33"/></svg>'
+    mira = ok("/api/images/code", {"name": "Imp Mira", "svg": SQ, "tags": "character"})
+    ball = ok("/api/images/code", {"name": "Imp Ball", "svg": SQ, "tags": "thing"})
+    r = new_reel("cinematic-nature", "Import me", ("first idea", "second idea", "third idea"))
+    d = ok(f"/api/reels/{r['id']}/export", method="GET")
+    assert d["format"] == "pixel-studios-video" and d["version"] == 1 and len(d["scenes"]) == 3 and d["scenes"][0]["prompt"] == "first idea", d
+    doc = {
+        "format": "pixel-studios-video", "version": 1, "title": "Imported", "script": "Hello there.",
+        "setup": {"language": "hinglish", "subtitles": "on", "template": "Story crd", "colour": "red"},
+        "templates": ["Talking character", "No such template"],
+        "images": [{"name": "Mira", "kind": "character", "notes": "red scarf", "picture": "imp mira"},
+                   {"name": "Ghost", "kind": "ghost", "picture": "Nothing like it"}],
+        "background_music": {"track": "No such song", "volume": 10},
+        "scenes": [
+            {"id": r["clips"][1]["id"], "prompt": "second, changed", "narration": "Namaste", "image_refs": ["Mira", "Stranger"], "length": 9999},
+            {"narration": "A ball", "images": {"things": ["Imp Ball", "imp-ball", "Missing pic"] + ["Imp Ball"] * 9}, "sparkle": True},
+            "a new scene, just its idea",
+            7,
+        ],
+        "wat": 1,
+    }
+    st_, bad = call("POST", f"/api/reels/{r['id']}/import", {"doc": "{not json"})
+    assert st_ == 400 and "JSON" in bad["error"], bad
+    assert call("POST", f"/api/reels/{r['id']}/import", {"doc": [1, 2]})[0] == 400
+    c = ok(f"/api/reels/{r['id']}/import", {"doc": doc})
+    assert c["applied"] is False and reel(r["id"])["title"] == "Import me"   # a check changes nothing
+    by = {x["id"]: x for x in c["issues"]}
+    for want in ("unknown:wat", "setup.colour", "setup.template", "templates[1]", "images[1].kind", "images[1].picture", "background_music",
+                 "scenes[0].length", "scenes[0].image_refs[1]", "scenes[1].sparkle", "scenes[1].images.things[2]", "scenes[1].images.things.max", "scenes[3]"):
+        assert want in by, (want, sorted(by))
+    assert by["setup.template"]["chosen"] == "use:story-card", by["setup.template"]
+    assert by["images[1].picture"]["chosen"] == "none" and by["scenes[0].image_refs[1]"]["chosen"] == "add"
+    s = c["summary"]
+    assert s["scenes_updated"] == 3 and s["scenes_new"] == 0 and "language" in s["settings"] and "subtitles" in s["settings"], s
+    # import, choosing to leave the stranger out
+    a = ok(f"/api/reels/{r['id']}/import", {"doc": doc, "apply": True, "choices": {"scenes[0].image_refs[1]": "skip"}})
+    assert a["applied"] and not [x for x in a["issues"] if x["id"].startswith("apply:")], [x for x in a["issues"] if x["id"].startswith("apply:")]
+    full = reel(r["id"])
+    assert full["title"] == "Imported" and full["language"] == "hinglish" and full["subtitles"] is True and full["template"] == "story-card", full
+    assert full["templates"] == ["talking-character"] and "background_music" not in full
+    names = {x["name"]: x for x in full["images"]}
+    assert names["Mira"]["library"] == mira["id"] and names["Mira"]["notes"] == "red scarf" and names["Ghost"]["kind"] == "thing" and not names["Ghost"]["image"], names
+    assert "Imp Ball" in names and names["Imp Ball"]["library"] == ball["id"]   # a picture a scene uses joins the video's images
+    cl = full["clips"]
+    assert cl[0]["prompt"] == "second, changed" and cl[0]["narration"] == "Namaste" and cl[0]["image_refs"] == [names["Mira"]["id"]] and "length" not in cl[0], cl[0]
+    assert cl[1]["images"]["things"] == [ball["id"]] * 10, cl[1]["images"]
+    assert cl[2]["prompt"] == "a new scene, just its idea" and len(cl) == 3, [x["prompt"] for x in cl]
+    # add after, and remove the scenes a document doesn't have
+    ok(f"/api/reels/{r['id']}/import", {"doc": {"scenes": ["extra one"]}, "apply": True, "mode": "append"})
+    assert [x["prompt"] for x in reel(r["id"])["clips"]][-1] == "extra one" and len(reel(r["id"])["clips"]) == 4
+    keep = reel(r["id"])["clips"][0]["id"]
+    ok(f"/api/reels/{r['id']}/import", {"doc": {"scenes": [{"id": keep}]}, "apply": True, "remove_extra": True})
+    assert [x["id"] for x in reel(r["id"])["clips"]] == [keep]
+    # an export imported again gives the same video back
+    d2 = ok(f"/api/reels/{r['id']}/export", method="GET")
+    again = ok(f"/api/reels/{r['id']}/import", {"doc": json.dumps(d2)})
+    assert not [x for x in again["issues"] if x["id"] != "unknown:project"], again["issues"]
+    # progress: nothing yet, then a build that can't start says why
+    assert ok(f"/api/reels/{r['id']}/progress", method="GET")["state"] == "idle"
+    assert call("POST", f"/api/reels/{r['id']}/build")[0] == 400
+    p = ok(f"/api/reels/{r['id']}/progress", method="GET")
+    assert p["state"] == "failed" and "No ready clips" in p["error"] and p["steps"][0]["state"] == "left out", p
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    for im in (mira, ball):
+        ok(f"/api/images/{im['id']}", method="DELETE")
+
+
+
+
+def t_queue(ctx):
+    """The build queue: Compile puts a video in line and answers at once; one builder builds them in order, outside the
+    studio's lock (the studio answers meanwhile); a waiting one and a running one can be cancelled (the old video
+    stays); a video edited while it built is marked out of date."""
+    big = make_video(ctx["data"].parent / "q-long.mp4", 1080, 1920, secs=20)
+    a = new_reel("cinematic-nature", "Queue A", ("a",))
+    b = new_reel("cinematic-nature", "Queue B", ("b",))
+    import_and_wait(a, 0, big)
+    import_and_wait(b, 0, make_video(ctx["data"].parent / "q-short.mp4", 540, 960, secs=2))
+    pa = ok(f"/api/reels/{a['id']}/build")
+    pb = ok(f"/api/reels/{b['id']}/build")
+    assert pa["queued"] and pb["queued"] and pb["position"] == 2, (pa, pb)
+    assert ok(f"/api/reels/{b['id']}/build")["already"] is True                 # in line once
+    jobs = ok("/api/builds", method="GET")["jobs"]
+    assert [j["video"] for j in jobs] == [a["id"], b["id"]] and jobs[1]["state"] == "queued", jobs
+    assert (ctx["data"] / "work" / "builds" / "queued" / f"{b['id']}.json").exists()
+    assert ok(f"/api/reels/{b['id']}/progress", method="GET")["state"] == "queued"
+    # the studio answers while A builds, and an edit made meanwhile marks A's build out of date
+    wait(lambda: ok(f"/api/reels/{a['id']}/progress", method="GET")["state"] == "running", "A building", timeout=20)
+    assert (ctx["data"] / "work" / "builds" / "building" / f"{a['id']}.json").exists()   # moved, not deleted, while it builds
+    t0 = time.time()
+    ok(f"/api/reels/{a['id']}/clips/{a['clips'][0]['id']}", {"edit": {"start": 0.5}})
+    assert time.time() - t0 < 2, "the studio waited for the build"
+    ok(f"/api/builds/{b['id']}", method="DELETE")                                # cancel the waiting one
+    assert ok(f"/api/reels/{b['id']}/progress", method="GET")["state"] == "cancelled" and not (ctx["data"] / "work" / "builds" / "queued" / f"{b['id']}.json").exists()
+    wait(lambda: ok(f"/api/reels/{a['id']}/progress", method="GET")["state"] == "done", "A built", timeout=120)
+    ra = reel(a["id"])
+    assert ra["final"] and ra["final_stale"] is True and ra["build"]["state"] == "done", ra.get("build")   # edited while it built
+    assert not reel(b["id"])["final"] and not list((ctx["data"] / "work" / "builds" / "building").glob("*.json"))
+    # cancel a running build: the video stays as it was
+    was = ra["final_built"]
+    ok(f"/api/reels/{a['id']}/build")
+    wait(lambda: ok(f"/api/reels/{a['id']}/progress", method="GET")["state"] == "running", "A building again", timeout=20)
+    ok(f"/api/builds/{a['id']}", method="DELETE")
+    wait(lambda: ok(f"/api/reels/{a['id']}/progress", method="GET")["state"] == "cancelled", "A cancelled", timeout=30)
+    assert reel(a["id"])["final_built"] == was and not list(Path(ctx["data"] / reel(a["id"])["final"]).parent.glob("*.building.mp4"))
+    assert call("DELETE", f"/api/builds/{a['id']}")[0] == 404
+    # ?wait=1 waits for the build, as Build did before
+    d = ok(f"/api/reels/{b['id']}/build?wait=1")
+    assert d["final"] and d["final_stale"] is False and ok("/api/builds", method="GET")["jobs"] == []
+    for x in (a, b):
+        ok(f"/api/reels/{x['id']}", method="DELETE")
+
+
+
+def t_project_import(ctx):
+    """A whole new project from JSON: checked (every problem with a fix), then made with its images and videos."""
+    SQ = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="#3a3"/></svg>'
+    hero = ok("/api/images/code", {"name": "Pimp Hero", "svg": SQ, "tags": "character"})
+    doc = {
+        "format": "pixel-studios-project", "version": 1,
+        "project": {"name": "Imported project", "site": "kling", "language": "hinglish", "subtitles": "on", "templates": ["Story card", "Nope tpl"],
+                    "format": "square", "yt_privacy": "secret", "mood": "x"},
+        "images": [{"name": "Hero", "kind": "character", "picture": "pimp hero"}, {"name": "Ghost", "picture": "no such pic"}],
+        "videos": [
+            {"title": "First", "scenes": [{"narration": "Ek", "image_refs": ["Hero"], "images": {"characters": ["Hero"]}}, "second idea"]},
+            {"title": "Parked", "stage": "script", "script": "Just a script", "scenes": [{"length": -3, "narration": "Do"}]},
+            "not a video",
+        ],
+    }
+    assert call("POST", "/api/projects/import", {"doc": {"videos": []}})[0] == 400   # no project settings
+    assert call("POST", "/api/projects/import", {"doc": {"format": "pixel-studios-video", "project": {}}})[0] == 400   # a video, not a project
+    before = len(state()["projects"])
+    c = ok("/api/projects/import", {"doc": doc})
+    assert c["applied"] is False and len(state()["projects"]) == before
+    by = {x["id"]: x for x in c["issues"]}
+    for want in ("project.templates[1]", "project.format", "project.yt_privacy", "project.mood", "project.images[1].picture", "videos[1].scenes[0].length", "videos[2]"):
+        assert want in by, (want, sorted(by))
+    assert not any(k.startswith("videos[0].") for k in by), [k for k in by if k.startswith("videos[0].")]   # the project's own image resolves
+    s = c["summary"]
+    assert s["project"] == "Imported project" and s["videos"] == 2 and s["scenes"] == 3 and s["images_added"] == 2, s
+    assert call("POST", "/api/projects/import", {"doc": {"project": {"name": "", "site": "kling"}}})[1].get("blocked")
+    # a site by name, or a near one to choose
+    near = ok("/api/projects/import", {"doc": {"project": {"name": "X", "site": "Klingg"}}})
+    assert {x["id"]: x for x in near["issues"]}["project.site"]["chosen"] == "kling"
+    a = ok("/api/projects/import", {"doc": doc, "apply": True})
+    pid = a["project"]["id"]
+    p = next(x for x in state()["projects"] if x["id"] == pid)
+    assert p["name"] == "Imported project" and p["site"] == "kling" and p["language"] == "hinglish" and p["subtitles"] is True and p["format"] == "vertical", p
+    assert p["templates"] == ["story-card"] and "yt_privacy" not in p or p.get("yt_privacy") != "secret"
+    pimgs = {x["name"]: x for x in p["images"]}
+    assert pimgs["Hero"]["library"] == hero["id"] and not pimgs["Ghost"]["image"], pimgs
+    reels = [r for r in state()["reels"] if r["project"] == pid]
+    assert sorted(r["title"] for r in reels) == ["First", "Parked"], [r["title"] for r in reels]
+    first = reel(next(r["id"] for r in reels if r["title"] == "First"))
+    assert [x["prompt"] for x in first["clips"]] == ["", "second idea"] and first["clips"][0]["narration"] == "Ek", first["clips"]
+    assert first["clips"][0]["image_refs"] == [pimgs["Hero"]["id"]] and first["clips"][0]["images"]["characters"] == [hero["id"]]
+    parked = reel(next(r["id"] for r in reels if r["title"] == "Parked"))
+    assert parked["stage"] == "script" and parked["script"] == "Just a script" and "length" not in parked["clips"][0]
+    for r in reels:
+        ok(f"/api/reels/{r['id']}", method="DELETE")
+    ok(f"/api/projects/{pid}", method="DELETE")
+    ok(f"/api/images/{hero['id']}", method="DELETE")
+
+
 GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, "projects": t_projects, "sites": t_sites,
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin}
 
 
 # ================================================================ runner

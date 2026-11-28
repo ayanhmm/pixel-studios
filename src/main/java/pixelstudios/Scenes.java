@@ -76,7 +76,7 @@ final class Scenes {
                 case "subtitles" -> v instanceof Boolean ? null : "subtitles must be true or false";
                 case "voice_style" -> "".equals(v) || Voice.STYLES.contains(String.valueOf(v)) ? null : "voice_style must be plain or expressive";
                 case "maker" -> "".equals(v) ? null : makerError(v);
-                case "template" -> "".equals(v) || Templates.resolve(v) != null ? null : "No template called “" + v + "” (Resources → Templates)";
+                case "template" -> "".equals(v) || Templates.resolve(v) != null ? null : "No template called “" + v + "” (Catalog → Templates)";
                 default -> text(body, k, 80);
             };
             if (bad != null) return bad;

@@ -1527,3 +1527,40 @@ dialog#modal .modal-x { top: 8px; right: 10px; }
 /* An open API's Test result (Connections → a card → Test): what came back, kept short */
 .api-test-pre { margin: 6px 0 0; padding: 8px 10px; max-height: 120px; overflow: auto; white-space: pre-wrap; word-break: break-all;
   font-size: 11px; background: var(--bg2, rgba(127,127,127,.08)); border-radius: 8px; }
+
+/* Compile video: the progress on the final video (a bar, what it's doing, and each step under Details) */
+.cp-bar { height: 10px; border-radius: 6px; background: var(--panel2); overflow: hidden; margin-top: 8px; }
+.cp-bar > i { display: block; height: 100%; border-radius: 6px; background: var(--accent); transition: width .5s ease; }
+.cp-bar.done > i { background: var(--ok); }
+.cp-bar.failed > i { background: var(--bad); }
+.cp-details { margin-top: 8px; }
+.cp-details > summary { cursor: pointer; font-size: 12px; }
+.cp-steps { list-style: none; margin: 6px 0 0; padding: 0; font-size: 12px; }
+.cp-steps li { display: flex; gap: 8px; padding: 3px 0; align-items: baseline; }
+.cp-ic { width: 14px; text-align: center; flex: none; }
+.cp-done .cp-ic { color: var(--ok); }
+.cp-now { font-weight: 600; }
+.cp-steps .cp-now .cp-ic { color: var(--accent); }
+.cp-left-out { opacity: .55; }
+.cp-failed .cp-ic { color: var(--bad); }
+
+/* Import a video: what a check found, and the format as a table */
+.imp-tabs { margin-top: 8px; }
+.imp-sum { margin-top: 10px; font-size: 13px; }
+.imp-issues { margin-top: 8px; font-size: 12px; max-height: 260px; overflow: auto; }
+.imp-issue { display: flex; gap: 10px; justify-content: space-between; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
+.imp-issue select { width: auto; max-width: 45%; }
+.imp-format { max-height: 52vh; overflow: auto; }
+.imp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.imp-table th, .imp-table td { text-align: left; vertical-align: top; padding: 5px 8px; border-top: 1px solid var(--line); }
+.imp-table td:first-child { white-space: nowrap; }
+
+/* The build queue: ⏳ in the top bar (only while something builds or waits) and its list */
+.builds-btn { font-size: 12px; white-space: nowrap; }
+.bq-list { margin-top: 10px; }
+.bq-job { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+
+/* Compiling (left menu): the build queue as a page */
+.cq-job { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.cq-job:first-child { border-top: 0; }
+.cq-job.on .cp-bar { margin-top: 6px; }

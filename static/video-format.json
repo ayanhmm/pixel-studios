@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pixel-studios-video",
+  "title": "A Pixel Studios video",
+  "description": "A whole video as one document: what the video editor's ⤒ Export gives and ⤓ Import takes (GET /api/reels/<id>/export, POST /api/reels/<id>/import). Every part is optional: what's left out stays as it is, and null clears a part. Pictures, sounds, templates and blocks are named by their name (or id) in the studio; a name that isn't found becomes an issue to fix before importing (pick the nearest one, add it without a picture, or leave it out), so nothing is imported half-understood.",
+  "type": "object",
+  "properties": {
+    "format": { "const": "pixel-studios-video", "description": "Says what this document is. Optional; when it's something else the studio warns and reads it anyway." },
+    "version": { "type": "integer", "const": 1, "description": "The version of this format (1)." },
+    "exported": { "type": "string", "description": "When it was exported (only for reading; ignored when importing)." },
+    "project": { "type": "string", "description": "The project it was exported from (only for reading; ignored when importing: it goes into the video you're in)." },
+    "title": { "type": "string", "maxLength": 200, "description": "The video's title (the editor's name at the top)." },
+    "script": { "type": "string", "description": "The Script tab: the voiceover, on-screen text and notes, as plain text." },
+    "setup": {
+      "type": "object",
+      "description": "The Setup tab: how the studio makes this video. Each left out (or null) uses the project's. These keys are also accepted at the top of the document, as an AI Scripts file has them.",
+      "properties": {
+        "language": { "enum": ["en", "hi", "hinglish", ""], "description": "Setup → Voice → Language: the narration's language." },
+        "voice": { "type": "string", "maxLength": 80, "description": "Setup → Voice → Voice: the voice's name (a voice model's voice, e.g. hi_meera, or any you type)." },
+        "voice_style": { "enum": ["plain", "expressive", ""], "description": "Setup → Voice → Voice made: plain (read in one go) or expressive (line by line, with emotions and pauses)." },
+        "voice_model": { "type": "string", "maxLength": 80, "description": "Setup → Voice → Voice model: a locally hosted voice model's id (Connections → Audio)." },
+        "subtitles": { "type": ["boolean", "null"], "description": "Setup → Subtitles: true shows the narration on the video as it's spoken, false hides it." },
+        "template": { "type": "string", "description": "Setup → Visuals → Template: the template every scene uses unless it has its own (a template's name or id; Catalog → Templates)." },
+        "camera": { "type": "string", "maxLength": 80, "description": "Setup → Visuals → Camera: the camera move for every scene, e.g. slow push-in." },
+        "maker": { "type": "string", "description": "Setup → Visuals → Scenes are made: site (the project's video site), render (from a template, on this Mac), custom (Claude writes the scene), or site:<site id>." },
+        "music_mood": { "type": "string", "maxLength": 80, "description": "Setup → Visuals → Music mood, e.g. Calm." },
+        "sound": { "type": "string", "description": "Setup → Visuals → Music (sound): a Sound block's name or id; empty = the template's." }
+      },
+      "additionalProperties": false
+    },
+    "templates": { "type": "array", "items": { "type": "string" }, "description": "Components → Templates: the templates this video's scenes can use, next to the project's (names or ids). A scene's template list shows only these and the project's." },
+    "captions": { "enum": ["none", "site", null], "description": "Branding → Captions: none, a caption site (site), or null for the project's choice." },
+    "crop": { "type": ["object", "null"], "description": "Branding → Crop & watermark: one crop for every scene of this video, {top, bottom, left, right} in % of the picture; null = the project's." },
+    "brand": { "type": ["object", "null"], "description": "Branding → Crop & watermark: this video's own watermarks (as the editor saves them); null = the project's." },
+    "background_music": {
+      "type": ["object", "null"],
+      "description": "Components → Background music: one track under the whole video. null = none.",
+      "properties": {
+        "track": { "type": "string", "description": "One of your music tracks (Catalog → Audios), by name or id." },
+        "volume": { "type": "number", "minimum": 0, "maximum": 100, "description": "Its volume in % (12 is quiet, under the voices)." },
+        "fade_in": { "type": "number", "minimum": 0, "maximum": 10, "description": "Seconds it fades in." },
+        "fade_out": { "type": "number", "minimum": 0, "maximum": 10, "description": "Seconds it fades out." }
+      }
+    },
+    "audio": {
+      "type": ["object", "null"],
+      "description": "Components → Audio: music and voiceovers mixed in when you compile. null = the project's.",
+      "properties": {
+        "clip_volume": { "type": "number", "minimum": 0, "maximum": 200, "description": "The clips' own sound, in %." },
+        "tracks": {
+          "type": "array", "maxItems": 8,
+          "description": "Up to 8 sounds.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "track": { "type": "string", "description": "One of your sounds (Catalog → Audios), by name or id." },
+              "volume": { "type": "number", "minimum": 0, "maximum": 300, "description": "Its volume in %." },
+              "start": { "type": "number", "minimum": 0, "description": "Where it starts in the video (s)." },
+              "end": { "type": "number", "minimum": 0, "description": "Where it stops in the video (s); 0 = the end." },
+              "offset": { "type": "number", "minimum": 0, "description": "Where in the sound it starts playing (s)." },
+              "fade_in": { "type": "number", "minimum": 0, "description": "Seconds it fades in." },
+              "fade_out": { "type": "number", "minimum": 0, "description": "Seconds it fades out." },
+              "loop": { "type": "boolean", "description": "Play it again from the start until the video ends." }
+            }
+          }
+        }
+      }
+    },
+    "images": {
+      "type": "array",
+      "description": "Components → Images: the video's characters, places and things. Matched by name to the video's own (changed) or added. A scene names them in image_refs.",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "maxLength": 60, "description": "Its name, e.g. Mira or The harbour." },
+          "kind": { "enum": ["character", "place", "thing"], "description": "What it is." },
+          "notes": { "type": "string", "maxLength": 1000, "description": "What it looks like (hair, clothes, colours, the look of a place): added to the prompts of the scenes it's in, so it looks the same in each." },
+          "picture": { "type": "string", "description": "Its picture: one of your images (Catalog → Images), by name or id. Not found: it's added without a picture (pick or make one later), or you choose another." }
+        }
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "description": "The scenes (clips), in order. With an id (from an export) a scene goes into that scene; without one, into the next scene in order, and the rest are added. A scene can also be just its idea, as text.",
+      "items": {
+        "type": ["object", "string"],
+        "properties": {
+          "id": { "type": "string", "description": "The scene it goes into (from an export). Leave it out for new scenes." },
+          "name": { "type": "string", "maxLength": 60, "description": "Its name on the scene board (double-click a scene to rename it)." },
+          "prompt": { "type": "string", "maxLength": 2000, "description": "Idea tab: what's shown, the visual (also accepted as visual or idea). For a scene made on a site, the words copied there." },
+          "description": { "type": "string", "maxLength": 500, "description": "Idea tab: your note (not sent to the site), e.g. hook shot (also accepted as note)." },
+          "narration": { "type": "string", "maxLength": 3000, "description": "Scene tab → Narration: the words spoken (Hindi in Devanagari, English in English letters)." },
+          "on_screen_text": { "type": "string", "maxLength": 300, "description": "Scene tab → On-screen text: big words or a caption shown." },
+          "camera": { "type": "string", "maxLength": 80, "description": "Scene tab → Camera: its own camera move." },
+          "length": { "type": "number", "minimum": 0.5, "maximum": 600, "description": "Scene tab → Length in seconds; left out = the narration's length." },
+          "maker": { "type": "string", "description": "Scene tab → Made: site, render, custom or site:<site id>; left out = the video's." },
+          "template": { "type": "string", "description": "Scene tab → Template: its own template (name or id). Only the video's and project's templates are offered in the editor: add others in templates first." },
+          "overrides": { "type": "object", "description": "Scene tab → Change the template for this scene only: {slot: block}, e.g. {\"things\": \"Spread evenly\"} (slots: layout, background, character, things, big_text, captions, camera, transition, sound)." },
+          "template_settings": { "type": "object", "description": "Scene tab → its blocks' settings for this scene: {slot: {setting: value}}, e.g. {\"things\": {\"count\": 8}}." },
+          "image_refs": { "type": "array", "items": { "type": "string" }, "description": "Idea tab → In this scene: the video's or project's images in it, by name (also accepted as in_scene, or as characters, places and things lists of names). A name that isn't one becomes a new image without a picture, or is left out." },
+          "images": {
+            "type": "object",
+            "description": "Images tab: this scene's own pictures from your images, by name or id, used instead of the ones ticked in Idea. Given, it replaces the scene's own pictures as a whole ({} or null clears them). A picture not yet one of the video's or project's images is added to the video's.",
+            "properties": {
+              "place": { "type": "string", "description": "📍 Place." },
+              "characters": { "type": "array", "maxItems": 3, "items": { "type": "string" }, "description": "👤 Characters: the first one speaks." },
+              "things": { "type": "array", "maxItems": 10, "items": { "type": "string" }, "description": "◆ Things: up to 10; more than the template's Things block shows are spread out as best they fit." },
+              "thing_sizes": { "type": "array", "maxItems": 10, "items": { "type": "number", "minimum": 50, "maximum": 200 }, "description": "Each thing's size in this scene, in % (100 = as the template says)." }
+            }
+          },
+          "emotion": { "type": "string", "description": "🎙 Voice (expressive voices): the scene's emotion." },
+          "intensity": { "type": "number", "description": "🎙 Voice: how strong the emotion is." },
+          "speed": { "type": "number", "description": "🎙 Voice: how fast it's spoken." },
+          "pause_after": { "type": "number", "description": "🎙 Voice: seconds of silence after it." },
+          "lines": { "type": "array", "description": "🎙 Voice: its narration line by line, [{text, emotion?, intensity?, speed?, pause_after?}] (at most 60)." },
+          "edit": { "type": "object", "description": "Trim, speed & sound: {start, end, speed, mute, skip, cuts} in seconds of its video (skip: left out of the finished video)." },
+          "crop": { "type": ["object", "null"], "description": "Its own crop, {top, bottom, left, right} in %; null = the video's." },
+          "brand": { "type": ["object", "null"], "description": "Its own watermarks; null = the video's." }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "format": "pixel-studios-video",
+      "version": 1,
+      "title": "Why bananas are a little radioactive",
+      "setup": { "language": "hinglish", "subtitles": true, "template": "Story card" },
+      "templates": ["Talking character"],
+      "images": [
+        { "name": "Aarav", "kind": "character", "notes": "boy, blue t-shirt", "picture": "Aarav boy blue t-shirt" },
+        { "name": "Banana", "kind": "thing", "picture": "banana" }
+      ],
+      "scenes": [
+        { "prompt": "Aarav holds up a banana, surprised", "narration": "Kya aap jaante hain? Banana thoda radioactive hota hai!", "on_screen_text": "Banana = radioactive?", "image_refs": ["Aarav", "Banana"], "template": "Talking character" },
+        { "narration": "Isme potassium-40 hota hai.", "images": { "things": ["banana", "atom"], "thing_sizes": [140, 80] }, "overrides": { "things": "Spread evenly" } }
+      ]
+    }
+  ]
+}

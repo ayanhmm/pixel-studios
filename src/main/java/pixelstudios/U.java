@@ -143,6 +143,34 @@ public final class U {
 
     public static Run run(String... cmd) { return run(List.of(cmd), null); }
 
+    /** Told the process each runLines starts on this thread (the builder keeps it, so a build can be stopped). */
+    public static final ThreadLocal<java.util.function.Consumer<Process>> ON_START = new ThreadLocal<>();
+
+    /** Deletes a file if it's there; true when it was. */
+    public static boolean deleteQuietly(java.nio.file.Path p) {
+        try { return p != null && java.nio.file.Files.deleteIfExists(p); } catch (IOException e) { return false; }
+    }
+
+    /** Runs a command, handing each line it prints to onLine as it comes (ffmpeg's -progress); its errors are kept. */
+    public static Run runLines(List<String> cmd, java.util.function.Consumer<String> onLine) {
+        try {
+            Process p = new ProcessBuilder(cmd).start();
+            if (ON_START.get() != null) ON_START.get().accept(p);
+            p.getOutputStream().close();
+            CompletableFuture<byte[]> err = CompletableFuture.supplyAsync(() -> readAll(p.getErrorStream()));
+            try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream(), java.nio.charset.StandardCharsets.UTF_8))) {
+                for (String line; (line = r.readLine()) != null; ) { try { onLine.accept(line); } catch (RuntimeException ignored) { /* only progress */ } }
+            }
+            int code = p.waitFor();
+            return new Run(code, new byte[0], new String(err.join()).trim());
+        } catch (IOException e) {
+            return new Run(-1, new byte[0], e.getMessage());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return new Run(-1, new byte[0], "interrupted");
+        }
+    }
+
     public static byte[] readAll(InputStream in) {
         try (in) {
             ByteArrayOutputStream b = new ByteArrayOutputStream();

@@ -40,6 +40,21 @@ public final class Api {
             Layout.aliasBody(q.parts(), q.body());   // older field names (story_items, story_refs, pictures) still work
             Resp t = Sites.test(q);   // an open API's Test: asked outside the lock, so a slow answer never holds up the studio
             if (t != null) return t;
+            List<String> pp = q.parts();   // how a Compile is going: answered while the build holds the lock
+            if (q.method().equals("GET") && pp.size() == 3 && pp.get(0).equals("reels") && pp.get(2).equals("progress")) return Resp.ok(Progress.get(pp.get(1)));
+            Resp bq = Builds.route(q);   // the build queue: answered while a build runs
+            if (bq != null) return bq;
+            if (q.method().equals("POST") && pp.size() == 3 && pp.get(0).equals("reels") && pp.get(2).equals("build") && "1".equals(q.query().get("wait"))) {
+                synchronized (Store.LOCK) { r = locked(q); }   // put in line (or refused at once)
+                if (r == null || r.status() != 200) return r;
+                Builds.waitFor(pp.get(1), 60L * 60 * 1000);   // then wait for it, outside the lock (the old way: answers with the built video)
+                Map<String, Object> pg = Progress.get(pp.get(1));
+                synchronized (Store.LOCK) {
+                    if (!"done".equals(pg.get("state"))) return Resp.err("cancelled".equals(pg.get("state")) ? 409 : 500, "cancelled".equals(pg.get("state")) ? "The build was cancelled." : U.str(pg, "error"));
+                    Map<String, Object> reel = Store.REELS.get(pp.get(1));
+                    return reel == null ? Resp.err(404, "Reel not found") : Resp.ok(Model.reelOut(reel));
+                }
+            }
             synchronized (Store.LOCK) { r = locked(q); }
             if (r != null) return r;
             r = network(q);
@@ -561,6 +576,8 @@ public final class Api {
             Store.saveLayout();
             return Resp.ok(U.obj("folders", folders(), "order", order));
         }
+        Resp pimp = Import.projectRoute(q);   // a whole new project from JSON (New project → Import from JSON)
+        if (pimp != null) return pimp;
         if (q.is("POST", "projects")) {
             if (body.containsKey("site") && !Config.allSites().containsKey(U.str(body, "site"))) return Resp.err(400, "Unknown site '" + U.str(body, "site") + "'.");
             if (body.containsKey("site") && !List.of("video", "clipping").contains(Config.siteKind(Config.allSites().get(U.str(body, "site")))))
@@ -791,6 +808,7 @@ public final class Api {
         Resp thumb = Extras.thumbRoute(q, reel, sub);
         if (thumb == null) thumb = Library.captionRoute(q, reel, sub);
         if (thumb == null) thumb = Story.route(q, reel, sub);
+        if (thumb == null) thumb = Import.route(q, reel, sub);   // the whole video as one JSON document (⤓ Import, ⤒ Export)
         if (thumb != null) return thumb;
         if (sub.isEmpty() && q.method().equals("POST")) {
             if (body.get("stage") != null && !List.of("script", "making").contains(U.str(body, "stage")))

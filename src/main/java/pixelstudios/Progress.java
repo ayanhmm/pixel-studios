@@ -1,0 +1,104 @@
+package pixelstudios;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * How a video's Compile (Build) is going, for the page's progress bar: {@code GET /reels/<rid>/progress} →
+ * {state: idle | running | done | failed, percent, now, steps: [{label, state: waiting | now | done | left out, detail}],
+ * started, finished?, error?}. Kept in memory only (the last one per video), and answered outside the studio's lock,
+ * because a build holds that lock while it runs.
+ */
+final class Progress {
+    private Progress() {}
+
+    private static final Map<String, Map<String, Object>> NOW = new ConcurrentHashMap<>();
+
+    /** A build begins: its steps, in order (label, and "left out" for scenes that won't be in it). */
+    static void start(String rid, List<Map<String, Object>> steps) {
+        Map<String, Object> p = new LinkedHashMap<>();
+        p.put("state", "running");
+        p.put("percent", 0L);
+        p.put("now", "Starting…");
+        p.put("steps", steps);
+        p.put("started", U.stamp());
+        NOW.put(rid, p);
+    }
+
+    static Map<String, Object> step(String label, String state, String detail) {
+        Map<String, Object> s = new LinkedHashMap<>();
+        s.put("label", label);
+        s.put("state", state);
+        if (detail != null) s.put("detail", detail);
+        return s;
+    }
+
+    /** Step i is under way (the ones before it done), with what's happening and the build's percent. */
+    static synchronized void at(String rid, int i, String now, double percent) {
+        Map<String, Object> p = NOW.get(rid);
+        if (p == null) return;
+        List<Map<String, Object>> steps = U.maps(p.get("steps"));
+        for (int k = 0; k < steps.size(); k++) {
+            String st = U.str(steps.get(k), "state");
+            if (st.equals("left out")) continue;
+            steps.get(k).put("state", k < i ? "done" : k == i ? "now" : "waiting");
+        }
+        p.put("now", now);
+        p.put("percent", Math.max(U.num(p, "percent") > 0 ? (long) U.num(p, "percent") : 0L, Math.min(99L, Math.round(percent))));
+    }
+
+    static synchronized void finish(String rid, String error) {
+        Map<String, Object> p = NOW.get(rid);
+        if (p == null) return;
+        for (Map<String, Object> s : U.maps(p.get("steps")))
+            if (!U.str(s, "state").equals("left out")) s.put("state", error == null ? "done" : U.str(s, "state").equals("done") ? "done" : U.str(s, "state").equals("now") ? "failed" : "waiting");
+        p.put("state", error == null ? "done" : "failed");
+        p.put("percent", error == null ? 100L : p.get("percent"));
+        p.put("now", error == null ? "Done" : "Stopped: " + error);
+        if (error != null) p.put("error", error);
+        p.put("finished", U.stamp());
+    }
+
+    /** Waiting in the build queue: its place in line. */
+    static synchronized void queued(String rid, int position) {
+        Map<String, Object> p = new LinkedHashMap<>();
+        p.put("state", "queued");
+        p.put("percent", 0L);
+        p.put("position", (long) position);
+        p.put("now", position <= 1 ? "Waiting in the build queue: next" : "Waiting in the build queue: " + ordinal(position) + " in line");
+        p.put("steps", new ArrayList<Object>());
+        p.put("started", U.stamp());
+        NOW.put(rid, p);
+    }
+    static String ordinal(int n) { return n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : switch (n % 10) { case 1 -> "st"; case 2 -> "nd"; case 3 -> "rd"; default -> "th"; }); }
+
+    /** Cancelled (taken out of line, or stopped while building): the old video stays. */
+    static synchronized void cancel(String rid) {
+        Map<String, Object> p = NOW.get(rid);
+        if (p == null) { p = new LinkedHashMap<>(); p.put("steps", new ArrayList<Object>()); NOW.put(rid, p); }
+        for (Map<String, Object> s : U.maps(p.get("steps"))) if (U.str(s, "state").equals("now")) s.put("state", "waiting");
+        p.put("state", "cancelled");
+        p.put("now", "Cancelled: the video is as it was before");
+        p.put("finished", U.stamp());
+    }
+
+    /** A note on a finished build (built, but edited meanwhile). */
+    static synchronized void note(String rid, String text) {
+        Map<String, Object> p = NOW.get(rid);
+        if (p != null) { p.put("now", text); p.put("stale", true); }
+    }
+
+    /** A copy, safe to send. */
+    static synchronized Map<String, Object> get(String rid) {
+        Map<String, Object> p = NOW.get(rid);
+        if (p == null) return U.obj("state", "idle");
+        Map<String, Object> out = new LinkedHashMap<>(p);
+        List<Object> steps = new ArrayList<>();
+        for (Map<String, Object> s : U.maps(p.get("steps"))) steps.add(new LinkedHashMap<>(s));
+        out.put("steps", steps);
+        return out;
+    }
+}

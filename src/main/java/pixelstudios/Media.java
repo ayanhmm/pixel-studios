@@ -117,7 +117,10 @@ final class Media {
     static void build(List<Part> parts, int[] wh, Path dst) { build(parts, wh, dst, null); }
 
     /** As above, then mixes the video's audio tracks (Library.mix) into the joined sound. */
-    static void build(List<Part> parts, int[] wh, Path dst, Map<String, Object> audio) {
+    static void build(List<Part> parts, int[] wh, Path dst, Map<String, Object> audio) { build(parts, wh, dst, audio, null); }
+
+    /** onTime: told how many seconds of the finished video are made so far, as ffmpeg goes (for a progress bar). */
+    static void build(List<Part> parts, int[] wh, Path dst, Map<String, Object> audio, java.util.function.DoubleConsumer onTime) {
         List<String> cmd = new ArrayList<>(List.of("ffmpeg", "-y", "-v", "error"));
         for (Part p : parts) cmd.addAll(List.of("-i", p.src().toString()));
         StringBuilder f = new StringBuilder();
@@ -167,9 +170,12 @@ final class Media {
         cmd.addAll(silent);
         cmd.addAll(List.of("-filter_complex", f.toString(), "-map", "[v]", "-map", mix != null ? "[aout]" : "[a]"));
         cmd.addAll(encode());
+        if (onTime != null) cmd.addAll(List.of("-progress", "pipe:1", "-nostats"));
         cmd.add(dst.toString());
         try { Files.createDirectories(dst.getParent()); } catch (IOException e) { throw new UncheckedIOException(e); }
-        U.Run run = U.run(cmd, null);
+        U.Run run = onTime == null ? U.run(cmd, null) : U.runLines(cmd, (line) -> {
+            if (line.startsWith("out_time_us=")) { long us = Long.parseLong(line.substring(12).strip()); if (us >= 0) onTime.accept(us / 1e6); }
+        });
         for (Path t : temp) { try { Files.deleteIfExists(t); } catch (IOException ignored) { /* a temp file */ } }
         if (run.code() != 0) throw new IllegalStateException(run.err().isEmpty() ? "ffmpeg failed" : U.tail(run.err(), 500));
     }
@@ -283,6 +289,7 @@ final class Media {
                 clip.put("status", "error");
                 clip.put("error", "This file couldn't be read as a video.");
             } else {
+                double was = U.num(clip, "duration");   // the length of the video it replaces (0 for its first)
                 clip.put("duration", d);
                 // the site puts a mark at the start or end (a logo, an end card): trim it off by default; the owner can change it
                 Map<String, Object> proj = Model.project(reel);
@@ -309,7 +316,10 @@ final class Media {
                         e.put("from_site", true);
                     }
                 }
-                // the end of the clip is its length unless trimmed: kept in the record, so it's there before anything is played
+                // the end of the clip is its length unless trimmed: kept in the record, so it's there before anything is played.
+                // A new video (made again, or downloaded again): an end that was the old video's whole length wasn't a trim,
+                // so it follows the new length; a trim the owner chose stays.
+                if (was > 0 && Math.abs(U.num(e, "end") - was) < 0.05 && Math.abs(d - was) >= 0.05) e.put("end", U.round3(d));
                 if (U.num(e, "end") <= U.num(e, "start") || U.num(e, "end") > d) e.put("end", U.round3(d));
                 if (!e.containsKey("start")) e.put("start", 0.0);
                 if (!clip.containsKey("edit") && "music".equals(U.str(U.map(proj.get("audio")), "mode"))) e.put("mute", true);   // music instead of the clips' sound

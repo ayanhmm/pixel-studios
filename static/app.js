@@ -288,7 +288,7 @@ function platformIcon(pl, size = 18) {
 }
 
 // ------------------------------------------------------------ rendering
-const PAGES = ["home", "all", "ideas", "instructions", "library", "hashtags", "captions", "inbox", "watermarks", "templates", "template", "cap-sites", "score-sites", "audio", "images", "clip-sites", "help-clipping", "help-instagram", "help-ideas", "help-inbox", "help-templates", "help-catalog", "help-local", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
+const PAGES = ["home", "all", "compiling", "ideas", "instructions", "library", "hashtags", "captions", "inbox", "watermarks", "templates", "template", "cap-sites", "score-sites", "audio", "images", "clip-sites", "help-clipping", "help-instagram", "help-ideas", "help-inbox", "help-templates", "help-catalog", "help-local", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
 // The guides (⚙ ▾ → How to use) are a page of their own, without the left menu. The ← in the top bar goes to the
 // intro page everywhere else; on the guides it goes back to the page you were on before opening them.
 const isGuide = (pg) => pg === "help" || pg.startsWith("help-");
@@ -358,6 +358,7 @@ function renderPage() {
   docsShown = "";
   if (view.page === "home") return renderHome();
   if (view.page === "all") return renderAll();
+  if (view.page === "compiling") return renderCompiling();
   if (view.page === "ideas") return renderIdeas();
   if (view.page === "instructions") return renderInstructions();
   if (view.page === "library" || view.page === "hashtags") return renderLibrary("hashtags");
@@ -1021,6 +1022,7 @@ function renderSidebar() {
   $("#sidebar").innerHTML = `
     ${navItem("home", "Home", "start here", pg === "home", appIcon("logo"))}
     ${navItem("all", "All generations", `${S.reels.length} videos · ${posted} posted`, pg === "all", appIcon("all-generations"))}
+    ${navItem("compiling", "Compiling", "", pg === "compiling", appIcon("compiling"))}
     ${sideGroup("resources", "Resources", S.config?.agent_scripts ? `${S.config.agent_scripts} to review` : "",
       navItem(CONCEPT_TABS.some(([k]) => k === prefs.conceptPage) ? prefs.conceptPage : "inbox", "Concepts", `${S.config?.agent_scripts ? `${S.config.agent_scripts} AI scripts to review` : "AI scripts"} · ${(S.ideas || []).length} ideas`, CONCEPT_TABS.some(([k]) => k === pg), appIcon("concepts"))
         + navItem(CATALOG_TABS.some(([k]) => k === prefs.catalogPage) ? prefs.catalogPage : "sites", "Connections", `${S.sites.length} sites · ${(S.audio || []).length} sounds · ${(S.images || []).length} pictures`, CATALOG_TABS.some(([k]) => k === pg), appIcon("catalog"))
@@ -1297,6 +1299,34 @@ function wireMore() {
   $$("[data-more]").forEach((b) => b.onclick = () => { LIMITS[b.dataset.more] = (LIMITS[b.dataset.more] || PAGE) + PAGE; render(); });
 }
 
+// ---- Compiling (left menu, under All generations): the build queue as a page. The video building now (its progress
+// bar and what it's doing), then each waiting one with its place in line; each with Cancel and a link to its editor.
+// Kept current while it's open (buildsPoll redraws it).
+function renderCompiling() {
+  $("#main").innerHTML = `<div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Compiling</h2>${help("Videos you pressed Compile on: one is built at a time, in the order you pressed it, while you keep working. Cancel takes a waiting one out of line, or stops the one building; either way its finished video stays as it was.")}</div></div>
+    <div class="cq-list">${compilingList()}</div></div>`;
+  if (!renderCompiling.busy) { renderCompiling.busy = true; buildsPoll().finally(() => { renderCompiling.busy = false; }); }   // fresh as it opens
+}
+function compilingList() {
+  const reelOf = (id) => S.reels.find((x) => x.id === id);
+  if (!BUILDS.jobs.length) return `<div class="empty">Nothing is compiling. Press <b>🎬 Compile</b> in a video's editor: it shows up here while it waits and builds.</div>`;
+  return BUILDS.jobs.map((j) => {
+    const r = reelOf(j.video), p = projectOf(r?.project), on = j.state === "building";
+    return `<div class="cq-job ${on ? "on" : ""}">${avatar(p, 32)}
+      <div class="grow"><div class="row" style="gap:8px"><a href="/${esc(r?.project || "")}/${esc(j.video)}"><b>${esc(r?.title || j.title || j.video)}</b></a>
+        <span class="badge ${on ? "ready" : "waiting"}">${on ? "building" : j.position === 2 && BUILDS.jobs[0]?.state === "building" ? "next" : `${ordinal(j.position)} in line`}</span><span class="muted" style="font-size:12px">${esc(p?.name || "")}</span></div>
+        ${on ? `<div class="cp-bar running"><i style="width:${Math.max(2, Math.min(100, j.percent || 0))}%"></i></div><div class="muted" style="font-size:12px;margin-top:4px">${Math.round(j.percent || 0)}% · ${esc(j.now || "")}</div>`
+          : `<div class="muted" style="font-size:12px;margin-top:4px">Asked ${esc(new Date(j.requested).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }))}</div>`}</div>
+      <button type="button" class="ghost small cq-cancel" data-cq="${esc(j.video)}" data-tip="${on ? "Stop building: its video stays as it was" : "Take it out of the build queue"}">Cancel</button></div>`;
+  }).join("");
+}
+document.addEventListener("click", async (e) => {   // Cancel on the Compiling page
+  const b = e.target.closest(".cq-cancel");
+  if (!b) return;
+  b.disabled = true; b.textContent = "Cancelling…";
+  await call("DELETE", `builds/${b.dataset.cq}`).catch(() => null);
+  buildsPoll();
+});
 function renderAll() {
   const c = listControls("all", SORTS, FILTERS, S.reels), pg = pageOf("all", c.all), bar = pageBar("all", pg, c.all.length);
   $("#main").innerHTML = `
@@ -5978,7 +6008,312 @@ function clipTabs(html) {
   sec.firstElementChild.after(nav);
   return t.innerHTML;
 }
+// ---- Compile: the video joins the build queue (one video is built at a time, in the order asked, while you keep
+// working), and the editor goes to the final video, which shows where it is: waiting in line (its place, with Cancel),
+// then a progress bar with what it's doing, and under Details each step: every scene (being trimmed, cropped and
+// watermarked, or done, or left out), the sound and finishing, and each other format. GET /reels/<id>/progress says.
+const COMPILE = { rid: "", p: null, timer: 0, open: false };
+const BUSY_BUILD = (st) => st === "queued" || st === "running";
+async function compileVideo(r) {
+  RE.sel = "final";
+  Object.assign(COMPILE, { rid: r.id, p: { state: "queued", percent: 0, now: "Joining the build queue…", steps: [] } });
+  render();
+  const q = await call("POST", `reels/${r.id}/build`).catch(() => null);
+  if (!q) { await watchBuild(r.id, true); return; }   // refused at once: its progress says why
+  toast(q.already ? `Already in the build queue (${ordinal(q.position)})` : q.position > 1 ? `In the build queue: ${ordinal(q.position)} in line` : "Compiling");
+  watchBuild(r.id);
+  buildsPoll();
+}
+const ordinal = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" })[n % 10] || "th"}`;
+// Follows a video's build until it's done, failed or cancelled, drawing its progress on the final video.
+async function watchBuild(rid, once = false) {
+  clearInterval(COMPILE.timer);
+  COMPILE.rid = rid;
+  const draw = () => { const box = $("#compile-box"); if (box) { box.outerHTML = compileBox(COMPILE.p); wireCompileBox(); } else if (RE.reel === rid && RE.sel === "final") render(); };
+  const poll = async () => {
+    const p = await fetch(`/api/reels/${encodeURIComponent(rid)}/progress`).then((x) => x.json()).catch(() => null);
+    if (!p || COMPILE.rid !== rid) return;
+    if (p.state === "idle") { clearInterval(COMPILE.timer); return; }
+    const was = COMPILE.p?.state;
+    COMPILE.p = p; draw();
+    if (!BUSY_BUILD(p.state)) {
+      clearInterval(COMPILE.timer);
+      if (BUSY_BUILD(was)) toast(p.state === "done" ? (p.stale ? "Compiled, but the video changed meanwhile: compile again for the changes" : "The video is compiled") : p.state === "cancelled" ? "Cancelled: the video is as it was" : "The video wasn't compiled: its progress says where it stopped");
+      if (BUSY_BUILD(was) || once) { refresh(true); render(); }
+    }
+  };
+  await poll();
+  if (!once && BUSY_BUILD(COMPILE.p?.state)) COMPILE.timer = setInterval(poll, 700);
+}
+function compileBox(p) {
+  const steps = p.steps || [], icon = { done: "✓", now: "…", waiting: "○", "left out": "–", failed: "✕" };
+  const doneN = steps.filter((x) => x.state === "done").length, all = steps.filter((x) => x.state !== "left out").length;
+  const title = { queued: "Waiting in the build queue", running: "Compiling", failed: "Compiling stopped", cancelled: "Cancelled", done: "Compiled" }[p.state] || "Compiled";
+  return `<div class="re-sec cp-box" id="compile-box"><div class="row between"><h3 class="re-h">${title}${p.state === "queued" && p.position ? ` <span class="badge waiting">${ordinal(p.position)} in line</span>` : ""}</h3>
+      <span class="row" style="gap:8px"><span class="muted">${["queued", "cancelled"].includes(p.state) ? "" : `${Math.round(p.percent || 0)}%`}</span>${BUSY_BUILD(p.state) ? `<button type="button" class="ghost small cp-cancel" data-tip="${p.state === "queued" ? "Take it out of the build queue" : "Stop building: the video stays as it was"}">Cancel</button>` : ""}</span></div>
+    <div class="cp-bar ${p.state}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p.percent || 0)}"><i style="width:${Math.max(2, Math.min(100, p.percent || 0))}%"></i></div>
+    <div class="${p.state === "failed" ? "err" : "muted"} cp-now" style="font-size:12px;margin-top:6px">${esc(p.error || p.now || "")}${all ? ` · ${doneN} of ${all} steps done` : ""}</div>
+    ${steps.length ? `<details class="cp-details" ${COMPILE.open ? "open" : ""}><summary>Details</summary><ol class="cp-steps">${steps.map((x) => `<li class="cp-${esc(x.state.replace(" ", "-"))}"><span class="cp-ic">${icon[x.state] || "○"}</span><span><b>${esc(x.label)}</b>${x.detail ? `<span class="muted"> · ${esc(x.state === "left out" ? x.detail : x.state === "done" ? "done" : x.detail)}</span>` : ""}</span></li>`).join("")}</ol></details>` : ""}</div>`;
+}
+function wireCompileBox() {
+  const d = $("#compile-box .cp-details");
+  if (d) d.addEventListener("toggle", () => { COMPILE.open = d.open; });
+}
+// Cancel on the final video's progress (however the box was drawn)
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("#compile-box .cp-cancel");
+  if (!b) return;
+  b.disabled = true; b.textContent = "Cancelling…";
+  await call("DELETE", `builds/${COMPILE.rid}`).catch(() => null);
+  buildsPoll();
+});
+
+// ---- The build queue in the top bar: ⏳ with how many are building and waiting, shown only while there are some;
+// a click lists them (each with its place, how far it is, a link to it and Cancel).
+const BUILDS = { jobs: [], timer: 0 };
+async function buildsPoll() {
+  const d = await fetch("/api/builds").then((x) => x.json()).catch(() => null);
+  if (!d) return;
+  BUILDS.jobs = d.jobs || [];
+  const b = $("#btn-builds"), n = BUILDS.jobs.length, building = BUILDS.jobs.filter((j) => j.state === "building").length;
+  b.hidden = !n;
+  $(".builds-n", b).textContent = n ? `${building ? `Building ${building}` : ""}${building && n - building ? " · " : ""}${n - building ? `${n - building} waiting` : ""}` : "";
+  clearTimeout(BUILDS.timer);
+  BUILDS.timer = setTimeout(buildsPoll, n || view.page === "compiling" ? 1500 : 8000);
+  if ($("#modal").open && $("#modal-body .bq-list")) $("#modal-body .bq-list").outerHTML = buildsList();
+  if (view.page === "compiling" && $("#main .cq-list")) $("#main .cq-list").innerHTML = compilingList();
+}
+function buildsList() {
+  const title = (id) => S.reels.find((x) => x.id === id)?.title || id, proj = (id) => S.reels.find((x) => x.id === id)?.project;
+  return `<div class="bq-list">${BUILDS.jobs.length ? BUILDS.jobs.map((j) => `<div class="bq-job"><span class="badge ${j.state === "building" ? "ready" : "waiting"}">${j.state === "building" ? `building ${Math.round(j.percent || 0)}%` : `${ordinal(j.position)} in line`}</span>
+      <a href="/${esc(proj(j.video) || "")}/${esc(j.video)}" class="grow">${esc(title(j.video))}</a>${j.state === "building" && j.now ? `<span class="muted" style="font-size:12px">${esc(j.now)}</span>` : ""}
+      <button type="button" class="ghost small bq-cancel" data-bq="${esc(j.video)}">Cancel</button></div>`).join("") : `<div class="muted">Nothing is building.</div>`}</div>`;
+}
+$("#btn-builds").addEventListener("click", () => {
+  modal(`<h2>Build queue</h2><div class="muted" style="font-size:12px">One video is built at a time, in the order you pressed Compile; you can keep working meanwhile. Cancel takes one out of line, or stops the one building (its video stays as it was).</div>
+    ${buildsList()}<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" formnovalidate>Close</button></div>`, () => {});
+  $("#modal-body").dataset.nodirty = "1";
+  $("#modal-body").addEventListener("click", async (e) => { const c = e.target.closest(".bq-cancel"); if (!c) return; c.disabled = true; await call("DELETE", `builds/${c.dataset.bq}`).catch(() => null); buildsPoll(); });
+});
+buildsPoll();
+
+// ---- Export: the whole video as one JSON document (static/video-format.json says what each part is)
+async function exportVideo(r) {
+  const doc = await call("GET", `reels/${r.id}/export`).catch(() => null);
+  if (!doc) return;
+  const text = JSON.stringify(doc, null, 2), name = `${(r.title || "video").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 80) || "video"}.json`;
+  modal(`<h2>Export “${esc(short(r.title))}”</h2>
+    <div class="muted">The whole video as JSON: its title, script, setup, templates, music and audio, captions, crop and watermark, its images and every scene. Import it into another video (⤓), keep it, or give it to an AI agent to change and give back. <a href="/video-format.json" target="_blank" rel="noopener">What each part is ↗</a></div>
+    <textarea class="ex-json" rows="16" readonly spellcheck="false" style="margin-top:10px;font-family:ui-monospace,monospace;font-size:12px">${esc(text)}</textarea>
+    <div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px"><button type="button" class="ghost ex-copy">Copy</button><button type="button" class="ex-dl">Download ${esc(name)}</button><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
+  const root = $("#modal-body");
+  root.dataset.nodirty = "1";
+  $(".ex-copy", root).onclick = async () => { try { await navigator.clipboard.writeText(text); toast("Copied"); } catch { toast("Couldn't copy"); } };
+  $(".ex-dl", root).onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+}
+
+// ---- Import: fill this video from JSON (pasted, a file, another video's export) or a plain script; checked by the
+// server first, which lists every problem with a fix to choose (a picture that isn't in your images, a template
+// that isn't there, a field it doesn't know…); then imported. Undo puts the video back as it was.
+const IMP = { tab: "paste", text: "", mode: "update", extra: false, check: null };
+let VIDEO_FORMAT = null;
+async function importVideo(r) {
+  IMP.check = null;
+  const TABS = [["paste", "Paste JSON"], ["file", "JSON file"], ["video", "Another video"], ["script", "Plain script"], ["format", "Format"]];
+  const others = S.reels.filter((x) => x.id !== r.id);
+  const body = () => {
+    if (IMP.tab === "format") return `<div class="imp-format">${VIDEO_FORMAT ? formatTable(VIDEO_FORMAT) : `<div class="muted">Loading…</div>`}</div>
+      <div class="row" style="margin-top:10px;gap:8px"><button type="button" class="ghost small imp-copy-format">Copy the format</button><button type="button" class="ghost small imp-copy-example">Copy an example</button><a href="/video-format.json" target="_blank" rel="noopener" class="small">Open it ↗</a></div>`;
+    const pre = IMP.tab === "file" ? `<label class="ghost-btn small" style="margin-top:8px">Choose a .json file…<input type="file" class="imp-file" accept=".json,application/json" hidden></label>`
+      : IMP.tab === "video" ? `<div class="row" style="gap:8px;margin-top:8px"><select class="imp-from" style="flex:1">${others.map((x) => `<option value="${esc(x.id)}">${esc(x.title)} · ${esc(projectOf(x.project)?.name || "")}</option>`).join("")}</select><button type="button" class="ghost small imp-load" ${others.length ? "" : "disabled"}>Load it</button></div>
+          <div class="muted" style="font-size:12px;margin-top:4px">Its setup, images and scenes are loaded below (without its scenes' ids, so they're put into this video's scenes in order).</div>`
+      : IMP.tab === "script" ? `<textarea class="imp-script" rows="6" placeholder="Paste a script: each paragraph (a blank line between) becomes a scene, spoken as its narration." style="margin-top:8px"></textarea>
+          <div class="row" style="margin-top:6px"><button type="button" class="ghost small imp-make">Make scenes from it</button></div>` : "";
+    return `${pre}<textarea class="imp-json" rows="12" spellcheck="false" placeholder='{"title": "…", "scenes": [{"narration": "…"}]}' style="margin-top:8px;font-family:ui-monospace,monospace;font-size:12px">${esc(IMP.text)}</textarea>
+      <div class="imp-err err" style="font-size:12px"></div>
+      <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><label class="b-range">Scenes <select class="imp-mode"><option value="update" ${IMP.mode === "update" ? "selected" : ""}>Put into this video's scenes, in order (or by id), and add the rest</option><option value="append" ${IMP.mode === "append" ? "selected" : ""}>Add them after this video's scenes</option></select></label>
+        <label class="check" ${IMP.mode === "update" ? "" : "hidden"}><input type="checkbox" class="imp-extra" ${IMP.extra ? "checked" : ""}> Remove this video's scenes the JSON doesn't have</label></div>
+      <div class="imp-check">${IMP.check ? checkView(IMP.check) : ""}</div>`;
+  };
+  modal(`<h2>Import into “${esc(short(r.title))}”</h2>
+    <nav class="re-tabs imp-tabs" role="tablist" aria-label="Import from">${TABS.map(([k, l]) => `<button type="button" role="tab" class="re-tab ${k === IMP.tab ? "on" : ""}" data-imp="${k}" aria-selected="${k === IMP.tab}">${l}</button>`).join("")}</nav>
+    <div class="imp-body"></div>
+    <div class="row" style="margin-top:12px;justify-content:space-between;gap:8px"><span class="muted" style="font-size:12px">Checked first: nothing changes until you press Import.</span>
+      <span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="ghost imp-go-check">Check</button><button type="button" class="imp-go" disabled>Import</button></span></div>`, () => {});
+  const m = $("#modal"), root = $("#modal-body");
+  m.classList.add("wide"); root.dataset.nodirty = "1";
+  m.addEventListener("close", () => m.classList.remove("wide"), { once: true });
+  const parse = () => {
+    const t = ($(".imp-json", root)?.value ?? IMP.text).trim();
+    IMP.text = t;
+    if (!t) { $(".imp-err", root).textContent = "Paste or load some JSON first."; return null; }
+    try { const d = JSON.parse(t); if (!d || typeof d !== "object" || Array.isArray(d)) throw new Error("it must be an object, {…}: a video"); $(".imp-err", root).textContent = ""; return d; }
+    catch (e) { $(".imp-err", root).textContent = `That isn't valid JSON: ${e.message}`; return null; }
+  };
+  const draw = () => {
+    $(".imp-body", root).innerHTML = body();
+    $$("[data-imp]", root).forEach((b) => { b.classList.toggle("on", b.dataset.imp === IMP.tab); b.setAttribute("aria-selected", b.dataset.imp === IMP.tab); });
+    $(".imp-go", root).disabled = !IMP.check || IMP.tab === "format";
+    $(".imp-go-check", root).hidden = IMP.tab === "format";
+    $(".imp-json", root)?.addEventListener("input", () => { IMP.check = null; $(".imp-check", root).innerHTML = ""; $(".imp-go", root).disabled = true; });
+    $(".imp-mode", root)?.addEventListener("change", (e) => { IMP.mode = e.target.value; IMP.text = $(".imp-json", root).value; IMP.check = null; draw(); });
+    $(".imp-extra", root)?.addEventListener("change", (e) => { IMP.extra = e.target.checked; IMP.check = null; $(".imp-check", root).innerHTML = ""; $(".imp-go", root).disabled = true; });
+    $(".imp-file", root)?.addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; if (f.size > 2e6) return toast("That file is over 2 MB"); IMP.text = await f.text(); IMP.check = null; draw(); toast(`Loaded ${f.name}: press Check`); });
+    $(".imp-load", root)?.addEventListener("click", async () => {
+      const d = await call("GET", `reels/${$(".imp-from", root).value}/export`).catch(() => null);
+      if (!d) return;
+      (d.scenes || []).forEach((x) => { delete x.id; });   // into this video's scenes in order, not the other video's
+      IMP.text = JSON.stringify(d, null, 2); IMP.check = null; draw(); toast("Loaded: press Check");
+    });
+    $(".imp-make", root)?.addEventListener("click", () => {
+      const t = $(".imp-script", root).value.trim();
+      if (!t) return toast("Paste a script first.");
+      const scenes = t.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean).map((x) => ({ narration: x }));
+      IMP.text = JSON.stringify({ format: "pixel-studios-video", version: 1, script: t, scenes }, null, 2); IMP.check = null; draw();
+      toast(`${scenes.length} scene${scenes.length === 1 ? "" : "s"}: press Check`);
+    });
+    $(".imp-copy-format", root)?.addEventListener("click", async () => { try { await navigator.clipboard.writeText(JSON.stringify(VIDEO_FORMAT, null, 2)); toast("Copied the format"); } catch { toast("Couldn't copy"); } });
+    $(".imp-copy-example", root)?.addEventListener("click", async () => { try { await navigator.clipboard.writeText(JSON.stringify(VIDEO_FORMAT?.examples?.[0] || {}, null, 2)); toast("Copied an example"); } catch { toast("Couldn't copy"); } });
+  };
+  $$("[data-imp]", root).forEach((b) => b.onclick = async () => {
+    if ($(".imp-json", root)) IMP.text = $(".imp-json", root).value;
+    IMP.tab = b.dataset.imp; draw();
+    if (IMP.tab === "format" && !VIDEO_FORMAT) { VIDEO_FORMAT = await fetch("/video-format.json").then((x) => x.json()).catch(() => ({})); draw(); }
+  });
+  const choices = () => Object.fromEntries($$("[data-issue]", root).map((x) => [x.dataset.issue, x.value]));
+  $(".imp-go-check", root).onclick = async () => {
+    const doc = parse();
+    if (!doc) return;
+    const d = await call("POST", `reels/${r.id}/import`, { doc, apply: false, mode: IMP.mode, remove_extra: IMP.extra }).catch(() => null);
+    if (!d) return;
+    IMP.check = d;
+    $(".imp-check", root).innerHTML = checkView(d);
+    $(".imp-go", root).disabled = false;
+  };
+  $(".imp-go", root).onclick = async () => {
+    const doc = parse();
+    if (!doc) return;
+    const before = await call("GET", `reels/${r.id}/export`).catch(() => null);
+    if (!before) return;
+    const ch = choices();
+    let res = null;
+    const done = await act(`Imported into “${short(r.title)}”`, async () => { res = await call("POST", `reels/${r.id}/import`, { doc, apply: true, mode: IMP.mode, remove_extra: IMP.extra, choices: ch }); return res; },
+      () => call("POST", `reels/${r.id}/import`, { doc: before, apply: true, mode: "update", remove_extra: true })).catch(() => null);
+    if (!done) return;
+    const left = (res.issues || []).filter((x) => String(x.id).startsWith("apply:"));
+    m.close();
+    IMP.text = ""; IMP.check = null;
+    toast(left.length ? `Imported, but ${left.length} part${left.length === 1 ? "" : "s"} couldn't be saved: ${left[0].problem}` : "Imported");
+  };
+  draw();
+}
+// ---- New project → Import from JSON: a whole project (its settings, common images and every video with its scenes)
+// from one document (static/project-format.json), checked first like a video's import, then made.
+const PIMP = { tab: "paste", text: "", check: null };
+let PROJECT_FORMAT = null;
+document.addEventListener("click", (e) => { if (e.target.closest("#modal-body .ep-import")) { $("#modal").close(); importProject(); } });
+function importProject() {
+  PIMP.check = null;
+  const TABS = [["setup", "Set it up"], ["paste", "Paste JSON"], ["file", "JSON file"], ["format", "Format"]];
+  const body = () => {
+    if (PIMP.tab === "format") return `<div class="imp-format">${PROJECT_FORMAT ? formatTable(PROJECT_FORMAT) + `<p class="muted" style="font-size:12px">Each video in <code>videos</code> is in the video format: ${VIDEO_FORMAT ? "" : "(open the video format below)"}</p>${VIDEO_FORMAT ? formatTable(VIDEO_FORMAT) : ""}` : `<div class="muted">Loading…</div>`}</div>
+      <div class="row" style="margin-top:10px;gap:8px"><button type="button" class="ghost small pimp-copy-format">Copy the format</button><button type="button" class="ghost small pimp-copy-example">Copy an example</button><a href="/project-format.json" target="_blank" rel="noopener" class="small">Open it ↗</a><a href="/video-format.json" target="_blank" rel="noopener" class="small">The video format ↗</a></div>`;
+    return `${PIMP.tab === "file" ? `<label class="ghost-btn small" style="margin-top:8px">Choose a .json file…<input type="file" class="pimp-file" accept=".json,application/json" hidden></label>` : ""}
+      <textarea class="imp-json pimp-json" rows="14" spellcheck="false" placeholder='{"project": {"name": "…", "site": "Kling"}, "images": […], "videos": [{"title": "…", "scenes": […]}]}' style="margin-top:8px;font-family:ui-monospace,monospace;font-size:12px">${esc(PIMP.text)}</textarea>
+      <div class="imp-err err" style="font-size:12px"></div>
+      <div class="imp-check">${PIMP.check ? checkView(PIMP.check) : ""}</div>`;
+  };
+  modal(`<h2>New project from JSON</h2>
+    <nav class="re-tabs imp-tabs" role="tablist" aria-label="Import from">${TABS.map(([k, l]) => `<button type="button" role="tab" class="re-tab ${k === PIMP.tab ? "on" : ""}" data-pimp="${k}" aria-selected="${k === PIMP.tab}">${l}</button>`).join("")}</nav>
+    <div class="imp-body"></div>
+    <div class="row" style="margin-top:12px;justify-content:space-between;gap:8px"><span class="muted" style="font-size:12px">Checked first: nothing is made until you press Import.</span>
+      <span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="ghost pimp-go-check">Check</button><button type="button" class="pimp-go" disabled>Import</button></span></div>`, () => {});
+  const m = $("#modal"), root = $("#modal-body");
+  m.classList.add("wide"); root.dataset.nodirty = "1";
+  m.addEventListener("close", () => m.classList.remove("wide"), { once: true });
+  const parse = () => {
+    const t = ($(".pimp-json", root)?.value ?? PIMP.text).trim();
+    PIMP.text = t;
+    if (!t) { $(".imp-err", root).textContent = "Paste or load some JSON first."; return null; }
+    try { const d = JSON.parse(t); if (!d || typeof d !== "object" || Array.isArray(d)) throw new Error("it must be an object, {…}: a project"); $(".imp-err", root).textContent = ""; return d; }
+    catch (e) { $(".imp-err", root).textContent = `That isn't valid JSON: ${e.message}`; return null; }
+  };
+  const draw = () => {
+    $(".imp-body", root).innerHTML = body();
+    $$("[data-pimp]", root).forEach((b) => { b.classList.toggle("on", b.dataset.pimp === PIMP.tab); b.setAttribute("aria-selected", b.dataset.pimp === PIMP.tab); });
+    $(".pimp-go", root).disabled = !PIMP.check || PIMP.tab === "format";
+    $(".pimp-go-check", root).hidden = PIMP.tab === "format";
+    $(".pimp-json", root)?.addEventListener("input", () => { PIMP.check = null; $(".imp-check", root).innerHTML = ""; $(".pimp-go", root).disabled = true; });
+    $(".pimp-file", root)?.addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; if (f.size > 8e6) return toast("That file is over 8 MB"); PIMP.text = await f.text(); PIMP.check = null; PIMP.tab = "paste"; draw(); toast(`Loaded ${f.name}: press Check`); });
+    $(".pimp-copy-format", root)?.addEventListener("click", async () => { try { await navigator.clipboard.writeText(JSON.stringify({ project: PROJECT_FORMAT, video: VIDEO_FORMAT }, null, 2)); toast("Copied the formats (project and video)"); } catch { toast("Couldn't copy"); } });
+    $(".pimp-copy-example", root)?.addEventListener("click", async () => { try { await navigator.clipboard.writeText(JSON.stringify(PROJECT_FORMAT?.examples?.[0] || {}, null, 2)); toast("Copied an example"); } catch { toast("Couldn't copy"); } });
+  };
+  $$("[data-pimp]", root).forEach((b) => b.onclick = async () => {
+    if (b.dataset.pimp === "setup") { m.close(); editProject(null); return; }
+    if ($(".pimp-json", root)) PIMP.text = $(".pimp-json", root).value;
+    PIMP.tab = b.dataset.pimp; draw();
+    if (PIMP.tab === "format" && (!PROJECT_FORMAT || !VIDEO_FORMAT)) {
+      [PROJECT_FORMAT, VIDEO_FORMAT] = await Promise.all([fetch("/project-format.json").then((x) => x.json()).catch(() => ({})), VIDEO_FORMAT || fetch("/video-format.json").then((x) => x.json()).catch(() => ({}))]);
+      draw();
+    }
+  });
+  const choices = () => Object.fromEntries($$("[data-issue]", root).map((x) => [x.dataset.issue, x.value]));
+  $(".pimp-go-check", root).onclick = async () => {
+    const doc = parse();
+    if (!doc) return;
+    const d = await call("POST", "projects/import", { doc, apply: false }).catch(() => null);
+    if (!d) return;
+    PIMP.check = d;
+    $(".imp-check", root).innerHTML = checkView(d) + (d.blocked ? `<div class="err" style="font-size:12px">${esc(d.blocked)}</div>` : "");
+    $(".pimp-go", root).disabled = !!d.blocked;
+  };
+  $(".pimp-go", root).onclick = async () => {
+    const doc = parse();
+    if (!doc) return;
+    const b = $(".pimp-go", root); b.disabled = true; b.textContent = "Importing…";
+    const d = await call("POST", "projects/import", { doc, apply: true, choices: choices() }).catch(() => null);
+    b.textContent = "Import";
+    if (!d) { b.disabled = false; return; }
+    const left = (d.issues || []).filter((x) => String(x.id).includes("apply"));
+    m.close();
+    PIMP.text = ""; PIMP.check = null;
+    toast(`Made “${d.summary?.project}” with ${(d.summary?.video_ids || []).length} video${(d.summary?.video_ids || []).length === 1 ? "" : "s"}${left.length ? `; ${left.length} part${left.length === 1 ? "" : "s"} couldn't be saved: ${left[0].problem}` : ""}`);
+    if (d.project?.id) go(d.project.id);
+  };
+  draw();
+}
+// What a check found: what would change, then each problem with its fix (a choice when there's more than one).
+function checkView(d) {
+  const s = d.summary || {}, n = (k) => Number(s[k]) || 0;
+  const bits = s.project != null ? [`a new project “${s.project}”`, n("images_added") ? `${n("images_added")} image${n("images_added") === 1 ? "" : "s"}` : "",
+    `${n("videos")} video${n("videos") === 1 ? "" : "s"}${n("scenes") ? ` with ${n("scenes")} scene${n("scenes") === 1 ? "" : "s"}` : ""}`].filter(Boolean) : [(s.settings || []).length ? `settings: ${s.settings.join(", ")}` : "", n("images_added") ? `${n("images_added")} image${n("images_added") === 1 ? "" : "s"} added` : "", n("images_updated") ? `${n("images_updated")} changed` : "",
+    n("scenes_updated") ? `${n("scenes_updated")} scene${n("scenes_updated") === 1 ? "" : "s"} changed` : "", n("scenes_new") ? `${n("scenes_new")} new` : "", n("scenes_removed") ? `${n("scenes_removed")} removed` : "", n("scenes_kept") ? `${n("scenes_kept")} of this video's kept as they are` : ""].filter(Boolean);
+  const issues = d.issues || [];
+  return `<div class="imp-sum"><b>${s.project != null ? "It will make:" : bits.length ? "It will change:" : "Nothing to change."}</b> ${esc(bits.join(" · "))}</div>
+    ${issues.length ? `<div class="imp-issues"><b>${issues.length} thing${issues.length === 1 ? "" : "s"} to know</b>${issues.map((x) => `<div class="imp-issue"><div><span class="muted">${esc(x.where)}</span> ${esc(x.problem)}</div>
+      ${(x.choices || []).length > 1 ? `<select data-issue="${esc(x.id)}">${x.choices.map((c) => `<option value="${esc(c.value)}" ${c.value === x.chosen ? "selected" : ""}>${esc(c.label)}</option>`).join("")}</select>`
+        : (x.choices || []).length === 1 ? `<span class="muted" style="font-size:12px">${esc(x.choices[0].label)}</span>` : ""}</div>`).join("")}</div>` : `<div class="tp-ok">✓ No problems found.</div>`}`;
+}
+// The format as a table: each field's place, its type and what it does (from static/video-format.json).
+function formatTable(schema) {
+  const rows = [];
+  const walk = (node, path) => {
+    for (const [k, v] of Object.entries(node.properties || {})) {
+      const t = v.enum ? v.enum.filter((x) => x !== "" && x !== null).map((x) => JSON.stringify(x)).join(" | ") : [].concat(v.type || (v.const != null ? "const" : "")).join(" or ");
+      rows.push(`<tr><td><code>${esc(path + k)}</code></td><td class="muted">${esc(t)}</td><td>${esc(v.description || "")}</td></tr>`);
+      if (v.properties) walk(v, `${path}${k}.`);
+      if (v.items?.properties) walk(v.items, `${path}${k}[].`);
+    }
+  };
+  walk(schema, "");
+  return `<p class="muted" style="font-size:12px;margin:8px 0">${esc(schema.description || "")}</p><table class="imp-table"><thead><tr><th>Field</th><th>Type</th><th>What it does</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
+}
 function finalInfo(r) {
+  const cp = COMPILE.rid === r.id && COMPILE.p ? compileBox(COMPILE.p) : "";
+  if (cp && (BUSY_BUILD(COMPILE.p.state) || !r.final)) return cp;
+  return cp + finalInfoBody(r);
+}
+function finalInfoBody(r) {
   if (!r.final) return `<div class="re-sec muted">Not built yet. Press <b>Build</b> once your clips are ready: they join in the order on the board.</div>`;
   return `<div class="re-sec"><h3 class="re-h">Final video</h3>
     <div class="muted">${esc(r.final_duration)} s · ${r.final_format === "landscape" ? "1920×1080" : "1080×1920"} · built ${esc(fmtDate(r.final_built))}</div>
@@ -6168,7 +6503,7 @@ async function makeAllScenes(rid, opts = {}) {
         if (!now.clips.some((x) => x.rendering || x.status === "processing")) break;
         await new Promise((ok) => setTimeout(ok, 2000));
       }
-      report.built = !!(await call("POST", `reels/${rid}/build`).catch(() => null));
+      report.built = !!(await call("POST", `reels/${rid}/build?wait=1`).catch(() => null));   // waits its turn in the build queue
     }
   } catch (e) { report.failed.push(String(e.message || e)); }
   finally { MAKE_ALL.busy = ""; MAKE_ALL.step = ""; document.body.dataset.makeAll = "done"; (window.pixelStudios ||= {}).lastMakeAll = report; refresh(true); render(); }
@@ -6443,9 +6778,11 @@ function renderReel(light) {
       <span class="grow"></span>
       ${scriptOnly ? "" : `<button class="ghost small icon-only" id="open-dl" data-tip="Open this video's downloads folder in Finder" aria-label="Downloads folder">📥</button>`}
       <button class="ghost small icon-only" id="open-reel" data-tip="Open this video's folder in Finder" aria-label="Video folder">📂</button>
+      <button class="ghost small icon-only" id="re-import" data-tip="Import: fill this video from JSON (made by an AI agent, or exported from another video), a JSON file, another video or a plain script" aria-label="Import">⤓</button>
+      <button class="ghost small icon-only" id="re-export" data-tip="Export: this whole video as JSON (its setup, images, components and every scene), to keep, share or give an AI agent" aria-label="Export">⤒</button>
       ${scriptOnly ? `<button id="start-making">Start making clips</button>`
         : `<button class="ghost small icon-only" id="back-to-script" data-tip="Back to script only (nothing is deleted)" aria-label="Back to script only">📝</button>
-          <button id="build" ${ready ? "" : "disabled"} data-tip="Join the ready scenes, in the board's order, with their voices, music, crop and watermarks, into the finished video${r.final ? " (again)" : ""}">🎬 Compile video</button>`}
+          <button id="build" ${ready ? "" : "disabled"} data-tip="Join the ready scenes, in the board's order, with their voices, music, crop and watermarks, into the finished video${r.final ? " (again)" : ""}. It joins the build queue: one video is built at a time, and you can keep working meanwhile">🎬 Compile</button>`}
     </div>
     ${r.final_stale ? `<div class="err re-stale">Clips changed since the last build. Rebuild before posting.</div>` : ""}
     <div class="re-grid">
@@ -6498,7 +6835,10 @@ function renderReel(light) {
     history.replaceState(null, "", location.pathname);
     setTimeout(() => makeAllScenes(r.id, { build: ask.get("build") === "1", again: ask.get("again") === "1", voices: ask.get("voices") !== "0" }), 0);
   }
-  $("#build")?.addEventListener("click", async (e) => { e.target.disabled = true; e.target.textContent = "Compiling…"; RE.sel = "final"; await call("POST", `reels/${r.id}/build`).catch(() => {}); });
+  $("#build")?.addEventListener("click", (e) => { e.target.disabled = true; e.target.textContent = "Compiling…"; compileVideo(r); });
+  $("#re-import")?.addEventListener("click", () => importVideo(r));
+  if (BUSY_BUILD(r.build?.state) && !(COMPILE.rid === r.id && COMPILE.timer)) { COMPILE.p = { ...r.build, steps: [] }; watchBuild(r.id); }
+  $("#re-export")?.addEventListener("click", () => exportVideo(r));
   $("#reveal")?.addEventListener("click", () => call("POST", `reels/${r.id}/reveal`, { what: "final" }));
   $$("[data-export]").forEach((b) => b.onclick = () => exportCopy(r, b.dataset.export, b));
   $("#del-reel").onclick = async () => {
@@ -7837,6 +8177,7 @@ function editProject(p, siteId = "") {
   const cats = { 1: "Film & Animation", 10: "Music", 15: "Pets & Animals", 17: "Sports", 19: "Travel & Events", 20: "Gaming", 22: "People & Blogs", 23: "Comedy", 24: "Entertainment", 26: "Howto & Style", 27: "Education", 28: "Science & Technology" };
   modal(`
     <h2>${p ? "Edit project" : "New project"}</h2>
+    ${p ? "" : `<nav class="re-tabs imp-tabs" role="tablist" aria-label="How to make it"><button type="button" role="tab" class="re-tab on" aria-selected="true">Set it up</button><button type="button" role="tab" class="re-tab ep-import" aria-selected="false" data-tip="A whole project from JSON: its settings, its images and all its videos with their scenes (made by an AI agent, or written by hand)">Import from JSON</button></nav>`}
     <div class="ep-step"><div class="row" style="gap:6px"><b>${p ? "Task and site" : "1. What will it do?"}</b>${help("One site and one shape per project, so every video in it looks the same. Point at a task or a site to read about it.")}</div>
       <select id="ep-task" required hidden>
         <option value="" ${kind0 ? "" : "selected"}></option><option value="video" ${kind0 === "video" ? "selected" : ""}>Video generation</option><option value="clipping" ${kind0 === "clipping" ? "selected" : ""}>Video clipping</option></select>
