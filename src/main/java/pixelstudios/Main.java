@@ -98,6 +98,7 @@ public final class Main {
                 Path target = Config.UD.resolve(path.substring("/user-data/".length()));
                 if (VIDEO_EXT.contains(ext(target))) file(ex, target, List.of(Layout.dir("reels"), Config.UD.resolve("downloads"), LocalModels.testsDir()));
                 else if (Images.served(target)) file(ex, target, Images.pictureRoots());
+                else if (Lottie.served(target)) file(ex, target, List.of(Lottie.dir()));   // saved LottieFiles animations (their JSON, nothing else)
                 else if (Library.AUDIO_EXT.contains(ext(target))) file(ex, target, List.of(Layout.dir("audio").resolve("files"), LocalModels.testsDir()));
                 else sendJson(ex, 403, U.obj("error", "Forbidden"));
                 return;

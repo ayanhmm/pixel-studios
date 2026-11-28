@@ -135,9 +135,11 @@ final class Ideas {
             return Api.Resp.ok(idea);
         }
         if (sub.isEmpty() && m.equals("DELETE")) {
-            for (Map<String, Object> img : U.maps(idea.get("images"))) Images.delete(U.str(img, "file"));
+            List<Path> files = new java.util.ArrayList<>(List.of(path(U.str(idea, "id"))));   // into Recently deleted
+            for (Map<String, Object> img : U.maps(idea.get("images"))) files.add(Bin.picture(U.str(img, "file")));
             Store.IDEAS.remove(U.str(idea, "id"));
-            Files.deleteIfExists(path(U.str(idea, "id")));
+            String t = U.str(idea, "title").isBlank() ? U.str(idea, "text").replaceAll("\\s+", " ").strip() : U.str(idea, "title");
+            Bin.put("idea", t.length() > 80 ? t.substring(0, 80) + "…" : t, files, U.obj("id", U.str(idea, "id")));
             return Api.Resp.ok(U.obj("ok", true));
         }
         if (sub.equals(List.of("images")) && m.equals("POST")) {

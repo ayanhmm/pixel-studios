@@ -128,6 +128,7 @@ user-data/
       ideas/<idea>.json            one file per idea on the Idea Board
       agent-scripts/               scripts AI agents hand you (done/ and discarded/ inside)
       exports/                     exported clips and backups
+      bin/<id>/                    Recently deleted: what you deleted, until you restore it or delete it for good
   branding/                        Branding in the left menu
       library/<item>.json          your captions and hashtags
       watermarks/<mark>.json       one file per watermark (pictures/ inside)
@@ -135,7 +136,7 @@ user-data/
   media/                           your files
       audio/<id>.json, audio/files/   music and voiceovers (Catalog → Audio)
       image-library/<id>.json      pictures in Catalog → Images
-      images/                      projects/ (pictures, 320 px), ideas/ (at most 1600 px), thumbs/, library/, story/ (never versioned)
+      images/                      projects/ (pictures, 320 px), ideas/ (at most 1600 px), thumbs/, library/, story/, lottie/ (saved animations) (never versioned)
   catalog/                         the Catalog
       sites/<site>.json            one file per video site you added yourself
       site-marks/, site-settings/  watermark areas, start/end marks and settings per site
@@ -164,6 +165,15 @@ user-data/
 
 
 **Local models** live in `user-data/models/`, one folder each (see **Local models**). Their Catalog entries are in `user-data/catalog/local-models/`, with each one's log and last Test result. Backups don't include models: they're big, and you can download them again.
+
+## Recently deleted: restore, or delete for good
+
+Deleting something in the studio doesn't remove it from your Mac at once: it moves to **⚙ ▾ → 🗑 Recently deleted…**. That covers videos (with their clips and downloads), single scenes, projects, ideas, pictures, audio, watermarks, your templates and blocks, and User's instructions.
+
+- **↺ Restore** puts it back where it was. A video comes back into its project, and a scene back into its video at its old place. A video whose project is also deleted needs its project restored first.
+- **✕ Delete for good** removes it from your Mac. This can't be undone.
+- **Several at once:** tick them (or **All**; Shift-click ticks a range), then use **↺ Restore n** or **✕ Delete n for good**. Search and the kind filter narrow the list, and each row shows its size.
+- Nothing is removed by itself: what's here stays until you restore it or delete it for good. It's kept in `user-data/work/bin/`.
 
 ## Backups
 
@@ -298,26 +308,32 @@ Getting videos ready to be made by the studio itself, with a voice and a templat
 
 ## Templates: how scenes the studio makes look and move
 
-**Resources → Templates** is shared by every project. Its menu along the top has four tabs: **Templates**, **Motion Instructions**, **Custom audios** and **Custom images**. **Motion Instructions** holds every **block**, in one folder per kind (**Layouts**, **Backgrounds**, **Characters**, **Big text**, **Captions**, **Camera**, **Transitions** and **Sound**), like AI Scripts' folders per project: open a folder to see its blocks as cards, yours first. Older links to a kind (`/templates/character`) open its folder.
+**Resources → Templates** is shared by every project. Its menu along the top has four tabs: **Templates**, **Motion Instructions**, **Custom audios** and **Custom images**. **Motion Instructions** holds every **block**, in one folder per kind (**Layouts**, **Backgrounds**, **Characters**, **Things**, **Big text**, **Captions**, **Camera**, **Transitions** and **Sound**), like AI Scripts' folders per project: open a folder to see its blocks as cards, yours first. Older links to a kind (`/templates/character`) open its folder.
 
-- **A block** is a style and a move, never a picture. For example, a background block makes the place picture slowly zoom in or pan, and a character block slides a character in and lets it gently bob. The pictures come from each scene's characters, places and things. Press **▶** on a card to play it in a sample scene (nothing is built or played until you do; **⏹** stops it).
+- **A block** is a style and a move, never a picture. For example, a background block makes the place picture slowly zoom in or pan, and a character block slides a character in and lets it gently bob. The pictures come from each scene's characters, places and things. **Click a card** to play it in a sample scene in the **play area** on the right of the page (on a narrow window, at the top); click it again, or **⏹ Stop**, to stop it. Only one plays at a time, and nothing is built or played until you click. A card's **⋮** opens it to see or change it (**✎ Edit** / **👁 Open**), duplicates or deletes it. The cards themselves carry no previews, so the page stays light.
 - **Built-in blocks and templates come with the studio** (the `templates/` folder in the app) and can't be changed. **⧉ Duplicate** one to make your own, with its own settings (speed, colours, font, size, position, volume). Yours are kept in `user-data/templates/`.
 - **A template** picks one block from each kind, and can set those blocks' settings for itself, so the same "Slow zoom in" can be slow in one template and quick in another. Click a template to open it on its own page: the blocks on the left (open one to change its settings), **▶** in the middle to play it, and on the right **what it needs** and its **Instructions**: exactly what a renderer or an AI model follows, each block's instruction with this template's values (for example "the place picture … scales smoothly from 100% to 112% of its size over 6 seconds, ease-in-out").
 - **What it needs** is worked out from its blocks: how many characters (from its layout), a place picture (from its background), on-screen text (needed by "Text only" layouts, not shown by "No big text").
 - **Custom audios** and **Custom images** are your files from Catalog → Audio and Catalog → Images (one library: adding a file in either place adds it to both). Add files there, or find free audio with **Openverse** (below). A **Sound** block can play one of your tracks (its **Track** setting; empty = one is picked by its mood), and a **background** block can show one of your pictures (its **Picture** setting; empty = the scene's place), for example a logo backdrop for a title card.
+- **Things** decide how a scene's things (props and objects) look: **Small in the corners** (low left, low right, a third high right), **One big in the centre** (behind the characters; with characters it sits in the gap above their heads and shrinks to fit), **Beside the character** (on its open side), **A row by the text**, or **No things**. Settings: **How big** (% of the frame's width), **How many** (1 to 3), the size of the others (**support**), **Comes in** (pop, slide, fade) and when. **Moves** keeps them alive once they're in: **auto** (each thing a different gentle movement), **float**, **sway**, **wiggle**, **breathe**, **spin**, **tilt** (a quick tail-wag rock), **pulse** (a heartbeat) or **still**, with **How much** (1 to 10). A thing drawn with named parts moves those too (see **Things that move** below).
 - The studio starts with 7 templates: **Story card**, **Two characters**, **Caption punch**, **Place reveal**, **Dramatic moment**, **Title / end card** and **Talking character** (a rigged SVG character talking with the narration).
 - **Characters** has three blocks for **rigged SVG characters** (below): **Talking** (fades in, talks with the narration, blinks and nods), **Wave hello** (waves with its outer arm, then talks) and **Walk in** (walks in from the side with its legs and arms swinging, then talks). A picture character just fades or slides in with them.
 
 ### Custom images: pictures, SVG and code images, tags
 
-**Templates → Custom images** (the same library as **Catalog → Images**) has two sections:
+**Templates → Custom images** (the same library as **Catalog → Images**) has three sections:
 
 - **Pictures**: photos and images you upload (**Add pictures or SVG files…**), or thumbnails you kept.
 - **SVG and code images**: drawings made in code. Add an `.svg` file the same way, or press **＋** (Make an SVG image) → **Paste SVG code** (its **🦴 Make it move (rig)** step turns a drawn character into a rigged one: point each part, head, eyes, mouths, arms, legs, at a layer of the drawing): from a design app (Figma, Inkscape, Illustrator: Export → SVG), from an AI agent, or written by hand. The dialog shows how it looks while you paste. They stay sharp at any size. Anything in an SVG that could run (scripts, click handlers, `javascript:` and outside links, embedded pages) is taken out when it's saved, and SVGs are served with a no-scripts rule.
+- **Animations**: ones saved from LottieFiles (below); point at one to play it.
 
-**Tags.** Every image can have tags (up to 12, each up to 30 characters), shown as chips under it; **✎** changes them. In the tag editor, type any tag and press **Enter** (or a comma), click a suggestion to add it, × takes one off, and Backspace in an empty box takes off the last. Suggestions include *character, place, thing, person, kid, elder, animal, vehicle, building, nature, city, village, space, sky, sea, night, day, indoor, outdoor, science, food, prop, background, rigged*, and you can use any word. The bar above the images filters by tag (with how many have it). A new image gets the tag you're filtering by.
+**Pages of 20.** Each section shows 20 images at a time, with a page bar above and below them: **← Previous**, **Page [n] of N** (type a page number and press Enter or **Go**), **Next →**, and which ones you're seeing, like *41–60 of 112*. Only that page's pictures are loaded; going to another page lets them go, so the library stays light however big it gets. The tag filter starts each section again at page 1.
 
-**Pictures in one scene:** a video's **Clip** tab has **Pictures in this scene**: pick the scene's **place**, its **characters** (as many as its template shows; the first one speaks) and up to two **things**, each a button with its picture that opens your images in a pop-up (ones tagged *place*, *character* or *thing* first; **From the story** clears it), with a small picture beside each. They're used for that scene only, instead of the story's; **↺ The story's pictures** goes back. Things are drawn as small props that pop in near the bottom corners. The template check and **Copy scene instructions** use them too.
+**Pages everywhere.** The same page bar comes with every long list: **Your audio** (Catalog → Audio and Templates → Custom audios), **Templates** (yours and built-in) and each folder of **Motion Instructions**: 20 cards a page. A new filter, search or order in Your audio starts again at page 1.
+
+**Tags.** Every image can have tags (up to 12, each up to 30 characters), shown as chips under it; **✎** changes them. In the tag editor, type any tag and press **Enter** (or a comma), click a suggestion to add it, × takes one off, and Backspace in an empty box takes off the last. Suggestions include *character, place, thing, person, kid, elder, animal, vehicle, building, nature, city, village, space, sky, sea, night, day, indoor, outdoor, science, food, prop, background, rigged*, and you can use any word. **🏷 Filter by tag** above the images is folded into one line showing the tag in use (or *All*) and how many have it: click it to open the list of tags, pick one and it folds again; **✕ Clear** shows everything again. A new image gets the tag you're filtering by.
+
+**Pictures in one scene:** a video's **Clip** tab has **Pictures in this scene**: pick the scene's **place**, its **characters** (as many as its template shows; the first one speaks) and up to three **things**, each a button with its picture that opens your images in a pop-up (ones tagged *place*, *character* or *thing* first; **From the story** clears it), with a small picture beside each. They're used for that scene only, instead of the story's; **↺ The story's pictures** goes back. Things are drawn the way the template's **Things** block says (size, place, how many, how they move). The template check and **Copy scene instructions** use them too.
 
 **Using them in a video:** each story character, place or thing (a video's or project's **📖 Story** tab) has **🖼**, which opens your images in a pop-up with the ones tagged with its kind first (*character*, *place*, *thing*). The picture is copied into the story, and a rigged SVG stays rigged. A template's background block can also show one of your images (its **Picture** setting).
 
@@ -328,6 +344,15 @@ Getting videos ready to be made by the studio itself, with a voice and a templat
 - **Tags for what you save:** set tags once (for example *place, night*) and every file you save gets them, plus **wikimedia commons** (where it came from).
 
 An SVG is saved as its **code** (cleaned like any other), never as a picture of it, so it stays sharp, shows in **SVG and code images**, and a drawn character can be rigged. Each saved file keeps its licence, author, **credit line** and source page. The thumbnails come straight from Wikimedia while you search.
+
+**LottieFiles: free animations** (below Wikimedia Commons, in **Catalog → Images** and **Templates → Custom images**): search thousands of small vector animations made by real animators (a walking elephant, a spinning planet, a launching rocket) and **Save** what you need. Each result shows as a moving preview, with its size, its creator and how often it's been downloaded.
+- **Sort:** best match (the default), most downloaded or most liked. Search is fuzzy, so only the first results are usually on-topic: one animal or object per search works best.
+- **Left out unless you ask:** **user-interface animations** (loaders, spinners, buttons, progress bars; tick **UI animations too**), animations that look like a **brand, logo or famous character** (tick **Brands too**; they're marked and saving one asks first, because a file is only as safe as whoever uploaded it), and files over 3 MB.
+- **Tags for what you save:** like Commons; everything also gets **lottiefiles** and **animated**.
+- **What's kept:** a picture (its still, so it works anywhere a picture does: pickers, thumbnails, story items) plus its animation file, with its creator, licence and **credit line**. They show in their own **Animations** section of your images; point at one to play it.
+- **In a scene:** use it as a **thing**, and it plays, in the ▶ previews and in videos made on this Mac (the renderer draws every frame at its exact time). The Things block's size, place, entrance and **Moves** apply to it as to any thing. Many animations paint their own white or coloured background: the studio hides any shape that fills the whole frame, so the animal or object sits on your scene.
+- **Licence:** free LottieFiles animations use the **Lottie Simple License**: free in your videos, including monetised ones, and free to change; credit isn't required (the credit line is kept anyway, and it's kind to use it). The animator still owns it: you can't sell the animation itself as your own. Animations that need picture files kept outside them are refused.
+- The animations play with **lottie-web**'s light player, kept inside the app (`static/vendor/lottie/`), which never runs code from an animation file.
 
 **One index of every image.** The studio keeps **`user-data/media/image-index.json`** up to date: every image with its name, kind (SVG or picture), tags, rig, file, licence and credit, in one file. AI agents read it first and use an image that's already here instead of searching online or making a new one.
 
@@ -362,6 +387,28 @@ A **rigged** SVG character is an SVG drawing whose moving parts are groups with 
 | `ps-leg-l`, `ps-leg-r` | swing while walking | its top (the hip) |
 
 `-l` is the part on the **left of the picture**. To turn a part around another point, add `data-pivot="x y"` in the SVG's own units (for example `<g id="ps-arm-r" data-pivot="145 162">`). Draw the character standing, facing the viewer, with its feet at the bottom of the drawing; a tall shape works best (the demo ones are `viewBox="0 0 200 400"`). Ids inside are renamed when it's put in a scene, so two characters (or the same one twice) never mix.
+
+### Things that move: whole, or by their parts
+
+Every thing in a scene can keep moving after it comes in: the Things block's **Moves** setting (above) moves the whole picture, for any picture, SVG or not.
+
+An SVG thing can also have **moving parts**, like a rigged character: groups with these ids. Then a bird's tail wags and its wings flap, a fan spins, a lamp's flame flickers. Any part can be left out, and parts move together with the **Moves** setting:
+
+| Part id | What it does | Turns around |
+|---|---|---|
+| `ps-tail` | wags | its left edge (draw the tail on the left, or give a pivot) |
+| `ps-wing-l`, `ps-wing-r` | flap together | the edge nearest the body |
+| `ps-head` | tilts now and then | its bottom |
+| `ps-eyes` (or `ps-eye-l`, `ps-eye-r`) | blink | its centre |
+| `ps-ear-l`, `ps-ear-r` | twitch | its bottom |
+| `ps-leg-l`, `ps-leg-r` | paddle, taking turns | its top |
+| `ps-fin` | sways | its left edge |
+| `ps-petals`, `ps-leaves` | open a little, rustle | their bottom |
+| `ps-spin` | turns round and round (a wheel, fan, propeller, planet's ring) | its centre |
+| `ps-glow` | glows brighter and dimmer | |
+| `ps-flame` | flickers | its centre |
+
+Add `data-pivot="x y"` (in the SVG's own units) to turn a part around another point; that's best for tails and wings. Draw it as it's seen in the scene (side-on for animals), filling its square. It's worth it for things that come back often, like a project's mascot animal; most things are fine with **Moves** alone. The sample bird (`static/template-samples/thing-bird.svg`) shows how.
 
 **The first character in a scene speaks.** Its mouth moves through each word of the scene's narration (spread over the scene for now; with word timings from a timing model, it will follow the voice). The second character of a two-character layout is drawn mirrored, facing the first.
 
@@ -856,7 +903,7 @@ Each Python model folder has a `requirements.txt` with the exact versions used h
 
 ## Openverse: free music and sounds
 
-**Your audio** (in Catalog → Audio and Templates → Custom audios) shows each file as a card: **▶** plays it (one at a time, loaded only when you press it), with its kind, length and licence; the bar filters (music, sound effects, voiceovers, from Openverse, needing a credit), searches and sorts; **＋** adds files; **⋮** renames it, changes its kind or note, copies its credit, opens its source, or deletes it.
+**Your audio** (in Catalog → Audio and Templates → Custom audios) shows each file as a card: **▶** plays it (one at a time: its file is loaded only when you press ▶, and let go again when it ends or another one starts), with its kind, length and licence; the bar filters (music, sound effects, voiceovers, from Openverse, needing a credit), searches and sorts; **＋** adds files; **⋮** renames it, changes its kind or note, copies its credit, opens its source, or deletes it.
 
 **Catalog → Audio** (and **Resources → Templates → Custom audios**) has an **Openverse** search: WordPress's free search of over 800,000 openly licensed audio files (music, sound effects, ambience). No account, and no limit in the studio (Openverse itself allows a limited number of searches an hour). Openverse is also a card in Catalog → Audio.
 
@@ -984,6 +1031,26 @@ YouTube uploads go through Google's official YouTube Data API. You make a free "
 - **Upload method:** resumable upload in 8 MB pieces. If the connection drops or YouTube has a hiccup, the studio asks YouTube how much arrived and carries on from there.
 
 ---
+
+## Open APIs: free services the studio uses
+
+The studio searches these free, open services for you, with no account, no key and no cost. Thanks to the people who run them, and to everyone who shares their work there.
+
+| Service | What it gives you | Where in the studio | Its address (in `settings.txt`) | Licences you'll see |
+|---|---|---|---|---|
+| **[Wikimedia Commons](https://commons.wikimedia.org)** (Wikimedia Foundation) | Over 100 million free pictures, photos and SVG drawings: the library behind Wikipedia | Catalog → Images and Templates → Custom images → **Wikimedia Commons** | `commonsApi` | CC0, public domain, CC BY (and CC BY-SA when you ask) |
+| **[Openverse](https://openverse.org)** (WordPress) | Over 800,000 openly licensed music tracks, sound effects and ambience | Catalog → Audio and Templates → Custom audios → **Openverse** | `openverseApi` | CC0, public domain, CC BY (others when you ask) |
+| **[LottieFiles](https://lottiefiles.com)** | Thousands of free vector animations made by animators | Catalog → Images and Templates → Custom images → **LottieFiles** | `lottieApi` | Lottie Simple License |
+
+**How to use them:**
+1. Open the search box (each starts closed), type one or two words (*tiger*, *temple bells*, *moon*), and use the filters beside it.
+2. **Save** what you like: it goes into your images or audio with its licence, creator, source page and credit line. Saving the same file twice doesn't make a copy.
+3. Use it like any of your files: in a story, a scene, a thumbnail or a video's sound.
+4. **Credit:** where a licence asks for it (CC BY), copy the credit line into the caption or description. Even where it isn't needed (CC0, Lottie), crediting is kind.
+
+**How the studio talks to them:** your Mac's studio sends the searches and downloads (the page itself never does), only when you press Search or Save. Results show their previews straight from the service. Each service allows only so many searches in a while; if one says "too many", wait a minute. Their addresses live in `settings.txt` only, so a moved service can be fixed there without changing the app.
+
+**Free tools inside the app** (not online services; credited here too): **lottie-web** by Airbnb (MIT licence) plays the animations; **HyperFrames** by HeyGen (Apache 2.0) turns scenes into video on this Mac (see **Local models**).
 
 ## Tested how
 

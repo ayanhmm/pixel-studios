@@ -73,7 +73,9 @@ public final class Api {
         if (lm != null) return lm;
         if (q.is("GET", "openverse", "search")) return Openverse.search(q.query());   // free, openly licensed audio (Catalog → Audio)
         if (q.is("GET", "commons", "search")) return Commons.search(q.query());   // Wikimedia Commons pictures and SVGs (Catalog → Images)
-        if (q.is("POST", "commons", "save")) return Commons.save(q.body());   // free, openly licensed audio (Catalog → Audio)
+        if (q.is("POST", "commons", "save")) return Commons.save(q.body());
+        if (q.is("GET", "lottie", "search")) return Lottie.search(q.query());   // LottieFiles animations (Catalog → Images)
+        if (q.is("POST", "lottie", "save")) return Lottie.save(q.body());   // free, openly licensed audio (Catalog → Audio)
         if (q.is("POST", "openverse", "save")) return Openverse.save(q.body());
         if (q.is("POST", "connections", "check")) {
             Map<String, Object> result = Connections.checkAll();
@@ -368,7 +370,8 @@ public final class Api {
         if (r == null) r = Library.route(q);
         if (r == null) r = AgentScripts.route(q);
         if (r == null) r = Templates.route(q);
-        if (r == null) r = Instructions.route(q);   // the owner's own rules for AI agents (Concepts → User's instructions)
+        if (r == null) r = Instructions.route(q);
+        if (r == null) r = Bin.route(q);   // Settings → Recently deleted   // the owner's own rules for AI agents (Concepts → User's instructions)
         if (r == null) r = LocalModels.route(q);   // locally hosted tools and models (Catalog → Locally hosted)
         if (r == null) r = Backup.route(q);
         return r;
@@ -670,9 +673,9 @@ public final class Api {
                 if (U.str(r, "project").equals(pid)) return Resp.err(400, "Delete this project's reels first.");
             Map<String, Object> gone = Store.PROJECTS.remove(pid);
             if (gone != null) {
-                Images.delete(U.str(gone, "picture"));
-                Story.projectDeleted(gone);
-                try { Files.deleteIfExists(Store.projectPath(pid)); } catch (IOException ignored) { /* already gone */ }
+                List<Path> files = new ArrayList<>(java.util.Arrays.asList(Store.projectPath(pid), Bin.picture(U.str(gone, "picture"))));   // into Recently deleted
+                for (Map<String, Object> x : U.maps(gone.get("story_items"))) files.add(Bin.picture(U.str(x, "image")));
+                Bin.put("project", U.str(gone, "name"), files, U.obj("id", pid));
             }
             return Resp.ok(U.obj("ok", true));
         }
@@ -808,15 +811,16 @@ public final class Api {
         }
         if (sub.isEmpty() && q.method().equals("DELETE")) {
             Store.REELS.remove(U.str(reel, "id"));
-            Store.deleteTree(Store.reelDir(reel));
+            List<Path> files = new ArrayList<>(List.of(Store.reelDir(reel))), siteDirs = new ArrayList<>();
             try (var sites = Files.newDirectoryStream(Config.UD.resolve("downloads"), Files::isDirectory)) {
                 for (Path siteDir : sites) {   // its originals, under whichever site
                     Path d = siteDir.resolve(U.str(reel, "folder"));
-                    if (!Files.isDirectory(d)) continue;
-                    Store.deleteTree(d);
-                    try (var rest = Files.list(siteDir)) { if (rest.findAny().isEmpty()) Files.deleteIfExists(siteDir); }   // that site has no reels left
+                    if (Files.isDirectory(d)) { files.add(d); siteDirs.add(siteDir); }
                 }
             } catch (IOException ignored) { /* nothing downloaded */ }
+            Bin.put("video", U.str(reel, "title"), files, U.obj("id", U.str(reel, "id"), "folder", U.str(reel, "folder"), "project", U.str(reel, "project")));   // into Recently deleted
+            for (Path siteDir : siteDirs)
+                try (var rest = Files.list(siteDir)) { if (rest.findAny().isEmpty()) Files.deleteIfExists(siteDir); } catch (IOException ignored) { /* stays */ }   // that site has no reels left
             return Resp.ok(U.obj("ok", true));
         }
         return Clips.route(q, reel, sub);

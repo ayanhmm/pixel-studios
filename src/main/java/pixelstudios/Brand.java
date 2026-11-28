@@ -321,9 +321,8 @@ final class Brand {
             return Api.Resp.ok(out(w));
         }
         if (q.method().equals("DELETE") && parts.size() == 2) {
-            Store.WATERMARKS.remove(U.str(w, "id"));
-            Images.delete(U.str(w, "image"));
-            Files.deleteIfExists(path(U.str(w, "id")));
+            Store.WATERMARKS.remove(U.str(w, "id"));   // into Recently deleted
+            Bin.put("watermark", U.str(w, "name"), java.util.Arrays.asList(path(U.str(w, "id")), Bin.picture(U.str(w, "image"))), U.obj("id", U.str(w, "id")));
             Store.touch(path(U.str(w, "id")));
             return Api.Resp.ok(U.obj("ok", true));
         }

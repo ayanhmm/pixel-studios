@@ -566,6 +566,8 @@ aside { background: color-mix(in srgb, var(--bg) 35%, transparent); }
 .img-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
 .img-item { margin: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .img-item img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: var(--panel2); }
+.img-item[data-anim] { position: relative; }
+.img-item .lt-hover { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 16 / 9; background: var(--panel2); z-index: 1; pointer-events: none; }
 .img-item figcaption { display: flex; align-items: center; gap: 4px; padding: 4px 6px; flex-wrap: wrap; }
 .img-item .im-name { flex: 1; min-width: 80px; font-size: 12px; padding: 2px 4px; }
 .img-pick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
@@ -1237,3 +1239,43 @@ dialog.xwide { width: min(1180px, 97vw); }
 
 .ui-topic > summary .ui-topic-acts { margin-left: 6px; }
 .ui-topic > summary:hover .folder-acts, .ui-topic > summary:focus-within .folder-acts { display: inline-flex; }
+
+/* Recently deleted (⚙ ▾) */
+.bin-bar { gap: 8px; flex-wrap: wrap; margin: 12px 0 8px; align-items: center; }
+.bin-bar .bin-q { flex: 1; min-width: 160px; margin: 0; }
+.bin-bar select { width: auto; margin: 0; }
+.bin-bar .bin-n { font-size: 12px; margin-left: auto; }
+.bin-list { max-height: min(56vh, 520px); overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+.bin-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-bottom: 1px solid var(--line); cursor: pointer; user-select: none; }
+.bin-row:last-child { border-bottom: 0; }
+.bin-row:hover { background: var(--hover, rgba(127,127,127,.08)); }
+.bin-row.on { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.bin-row input { margin: 0; width: auto; }
+.bin-ic { font-size: 20px; width: 26px; text-align: center; }
+.bin-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.bin-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bin-name .muted { font-size: 12px; }
+.bin-list .empty { padding: 16px; }
+
+/* Your images in pages of 20 */
+.im-pager { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 10px 0; padding: 8px 10px; flex-wrap: wrap;
+  background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; font-size: 13px; }
+.im-pager .pg-prev:disabled, .im-pager .pg-next:disabled { opacity: .35; cursor: default; }
+.im-pager .pg-mid { display: inline-flex; align-items: center; gap: 6px; }
+.im-pager .pg-in { width: 58px; text-align: center; padding: 3px 4px; }
+.pg-info { font-size: 12px; }
+/* Templates and Motion Instructions: cards on the left, one play area on the right */
+.tp-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
+.tp-play { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.tp-play .tp-play-pv { width: 100%; aspect-ratio: 9/16; }
+.tp-play .tp-play-pv:not(.on) .tp-pv-note { top: 50%; bottom: auto; transform: translateY(-50%); padding: 0 16px; }
+.tp-play-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tp-card-play { flex: none; width: 26px; height: 26px; border-radius: 50%; font-size: 10px; display: grid; place-items: center; background: var(--accent); color: #fff; }
+.tp-card.playing { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+@media (max-width: 900px) { .tp-layout { grid-template-columns: 1fr; } .tp-play { order: -1; position: sticky; top: 53px; z-index: 3; } .tp-play .tp-play-pv { aspect-ratio: 9/16; height: 32vh; width: auto; align-self: center; } .tp-play .tp-play-note { display: none; } }
+
+/* Your images: the tag filter folds into a dropdown */
+.im-filter { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); }
+.im-filter > summary { cursor: pointer; padding: 7px 10px; display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.im-filter > summary .im-filter-clear { margin-left: auto; }
+.im-filter .im-tagbar { margin: 0; padding: 0 10px 10px; max-height: 220px; overflow-y: auto; }

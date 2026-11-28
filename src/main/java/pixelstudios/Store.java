@@ -296,12 +296,17 @@ public final class Store {
         }
     }
 
-    public static void deleteTree(Path p) {
+    /** Forget what's waiting to be saved under this path (it's being deleted or moved away). */
+    public static void forget(Path p) {
         synchronized (LOCK) {   // nothing waiting may bring a deleted file back
             PENDING.keySet().removeIf(k -> k.startsWith(p));
             LAST.keySet().removeIf(k -> k.startsWith(p));
             REV.incrementAndGet();
         }
+    }
+
+    public static void deleteTree(Path p) {
+        forget(p);
         if (!Files.exists(p)) return;
         try (Stream<Path> s = Files.walk(p)) {
             s.sorted((a, b) -> b.getNameCount() - a.getNameCount()).forEach(x -> {
@@ -386,35 +391,41 @@ public final class Store {
         } catch (IOException ignored) { /* no reels yet */ }
         folders.sort(null);
         for (Path folder : folders) {
-            Map<String, Object> r = readJson(folder.resolve("reel.json"));
-            if (r == null || !U.truthy(r, "id")) continue;
-            r = U.clean(r);
-            r.put("folder", folder.getFileName().toString());
-            if (!U.truthy(r, "project")) r.put("project", U.str(r, "style"));   // older files said "style"
-            r.remove("style");
-            List<Object> clips = new ArrayList<>();
-            for (Object cid : U.list(r.get("clip_order"))) {
-                Map<String, Object> c = readJson(folder.resolve("clips").resolve(cid + ".json"));
-                if (c != null) clips.add(U.clean(c));
-            }
-            r.put("clips", clips);
-            try {
-                r.put("script", Files.isRegularFile(folder.resolve("script.md")) ? Files.readString(folder.resolve("script.md")) : "");
-            } catch (IOException e) {
-                r.put("script", "");
-            }
-            r.putIfAbsent("stage", "making");
-            Map<String, Object> publish = new LinkedHashMap<>();
-            for (String p : PLATFORMS) {
-                Map<String, Object> byAcc = new LinkedHashMap<>();
-                for (Path f : sortedJson(folder.resolve("publish").resolve(p)))
-                    byAcc.put(f.getFileName().toString().replaceFirst("\\.json$", ""), U.clean(readJson(f, Map.of())));
-                publish.put(p, byAcc);
-            }
-            r.put("publish", publish);
-            migrateOldPublish(r, folder);
-            REELS.put(U.str(r, "id"), r);
+            Map<String, Object> r = readReel(folder);
+            if (r != null) REELS.put(U.str(r, "id"), r);
         }
+    }
+
+    /** One video from its folder (reel.json, its clips in order, script and posting state), or null. */
+    static Map<String, Object> readReel(Path folder) {
+        Map<String, Object> r = readJson(folder.resolve("reel.json"));
+        if (r == null || !U.truthy(r, "id")) return null;
+        r = U.clean(r);
+        r.put("folder", folder.getFileName().toString());
+        if (!U.truthy(r, "project")) r.put("project", U.str(r, "style"));   // older files said "style"
+        r.remove("style");
+        List<Object> clips = new ArrayList<>();
+        for (Object cid : U.list(r.get("clip_order"))) {
+            Map<String, Object> c = readJson(folder.resolve("clips").resolve(cid + ".json"));
+            if (c != null) clips.add(U.clean(c));
+        }
+        r.put("clips", clips);
+        try {
+            r.put("script", Files.isRegularFile(folder.resolve("script.md")) ? Files.readString(folder.resolve("script.md")) : "");
+        } catch (IOException e) {
+            r.put("script", "");
+        }
+        r.putIfAbsent("stage", "making");
+        Map<String, Object> publish = new LinkedHashMap<>();
+        for (String p : PLATFORMS) {
+            Map<String, Object> byAcc = new LinkedHashMap<>();
+            for (Path f : sortedJson(folder.resolve("publish").resolve(p)))
+                byAcc.put(f.getFileName().toString().replaceFirst("\\.json$", ""), U.clean(readJson(f, Map.of())));
+            publish.put(p, byAcc);
+        }
+        r.put("publish", publish);
+        migrateOldPublish(r, folder);
+        return r;
     }
 
     private static List<Path> sortedJson(Path dir) {

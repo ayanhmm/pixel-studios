@@ -156,8 +156,9 @@ final class Instructions {
             return Api.Resp.ok(x);
         }
         if (p.size() == 2 && q.method().equals("DELETE")) {
-            if (ALL.remove(id) == null) return Api.Resp.err(404, "No such instruction.");
-            try { Files.deleteIfExists(dir().resolve(id + ".json")); } catch (IOException ignored) { /* gone */ }
+            Map<String, Object> gone = ALL.remove(id);
+            if (gone == null) return Api.Resp.err(404, "No such instruction.");
+            Bin.put("instruction", U.str(gone, "title"), List.of(dir().resolve(id + ".json")), U.obj("id", id));   // into Recently deleted
             Store.touch(dir().resolve(id + ".json"));
             writeText();
             return Api.Resp.ok(U.obj("ok", true));

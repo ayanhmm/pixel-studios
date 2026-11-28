@@ -33,6 +33,10 @@ openverseApi = https://api.openverse.org/v1
 # for SVG drawings and pictures under free licences (CC0, public domain, CC BY; CC BY-SA when you ask).
 commonsApi = https://commons.wikimedia.org/w/api.php
 
+# LottieFiles: free animations made by animators (no account, no key). Catalog > Images > LottieFiles searches it; a saved
+# animation plays as a scene's thing. Free ones use the Lottie Simple License (free for commercial use, credit encouraged).
+lottieApi = https://graphql.lottiefiles.com/2022-08
+
 # ---------------------------------------------------------------- site catalog
 # The built-in AI video sites you can pick for a project. One per line:
 #   site = Name | address the studio opens | what the free plan gives (shown in the app) | extra download domains | plan
@@ -105,6 +109,7 @@ audiosite = Murf AI | https://murf.ai | Voice: polished studio voiceovers. The f
 # Sites that make pictures, for YouTube thumbnails. Download from the site, then add the picture in Catalog > Images.
 # Researched 2026-11-27; check each site's terms before using free images on a monetised account.
 imagesite = Wikimedia Commons | https://commons.wikimedia.org | Over 100 million free pictures, photos and SVG drawings (the library behind Wikipedia). Search and save them right here in Catalog > Images: SVGs are kept as code, only free-to-use licences (CC0, public domain, CC BY; share-alike when you ask), with the credit line kept. | upload.wikimedia.org | free
+imagesite = LottieFiles | https://lottiefiles.com | Thousands of free vector animations made by animators (animals, space, objects). Search and save them right here in Catalog > Images: each plays as a scene's thing. Free ones use the Lottie Simple License: free for commercial use, credit encouraged (kept), not to be resold. | assets-v2.lottiefiles.com | free
 imagesite = Ideogram | https://ideogram.ai | The best at readable text inside pictures, good for thumbnails. Free: 30 credits a week, and free images are public. | | free + paid
 imagesite = Bing Image Creator | https://www.bing.com/images/create | Free with a Microsoft account (some fast boosts, then slower). Its terms say personal, non-commercial use only, so risky for monetised thumbnails. | | free
 imagesite = Google Flow images | https://labs.google/flow | Google's image models (Nano Banana) with free daily credits; Gemini images carry a small sparkle watermark and an invisible SynthID mark. Free limits change often. | | free + paid

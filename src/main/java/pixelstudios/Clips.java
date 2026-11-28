@@ -229,10 +229,11 @@ final class Clips {
                     return Api.Resp.ok(Model.clipOut(reel, clip));
                 }
                 if (m.equals("DELETE")) {
+                    int at = U.list(reel.get("clips")).indexOf(clip);
                     U.list(reel.get("clips")).remove(clip);
-                    Files.deleteIfExists(Store.clipPath(reel, U.str(clip, "id")));
-                    for (String k : List.of("original"))
-                        if (U.truthy(clip, k)) Files.deleteIfExists(Config.UD.resolve(U.str(clip, k)));
+                    String label = U.str(clip, "on_screen_text").isBlank() ? "Scene " + (at + 1) : U.str(clip, "on_screen_text");   // into Recently deleted
+                    Bin.put("clip", label + " (in “" + U.str(reel, "title") + "”)", java.util.Arrays.asList(Store.clipPath(reel, U.str(clip, "id")), Bin.ud(U.str(clip, "original"))),
+                            U.obj("id", U.str(clip, "id"), "reel", U.str(reel, "id"), "index", at));
                     reel.put("final_stale", U.truthy(reel, "final"));
                     Store.saveReel(reel);
                     return Api.Resp.ok(U.obj("ok", true));

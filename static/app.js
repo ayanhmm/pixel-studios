@@ -735,7 +735,7 @@ function inboxCard(x) {
 function navItem(id, label, meta, active, logo) {
   if (!logo) console.error(`Left menu entry "${label}" has no logo. Every entry needs one (see navItem).`);
   return `<div class="style-item ${active ? "active" : ""}" data-nav="${esc(id)}">
-    ${logo || avatar(null)}<div><div>${esc(label)}</div><div class="meta">${esc(meta)}</div></div></div>`;
+    ${logo || avatar(null)}<div><div>${esc(label)}</div></div></div>`;   // the name only: no counts in the left menu
 }
 // One of the app's built-in pictures, from static/icons/ (or the app logo).
 const appIcon = (name, size = 26) =>
@@ -767,7 +767,7 @@ function sideGroup(id, title, count, inner, holdsActive) {
   const closed = !SIDE_OPEN[id];
   return `<details class="side-group" data-group="${id}" ${closed ? "" : "open"}>
     <summary class="side-title"><span class="chev">▸</span>${esc(title)}
-      <span class="side-count">${esc(count)}</span>${closed && holdsActive ? `<span class="side-here" title="The page you're on is in here"></span>` : ""}</summary>
+      ${closed && holdsActive ? `<span class="side-here" title="The page you're on is in here"></span>` : ""}</summary>
     <div class="side-body">${inner}</div></details>`;
 }
 
@@ -802,7 +802,7 @@ function projectTree(pg) {
     const open = !!SIDE_OPEN["folder:" + f];
     return `<details class="side-folder ${depth ? "sub" : ""}" data-folder="${esc(f)}" ${open ? "open" : ""}>
       <summary draggable="true"><span class="chev" aria-hidden="true">▸</span><span class="folder-icon">📁</span><span class="folder-name">${esc(folderName(f))}</span>
-        <span class="side-count">${count}</span>${!open && here ? `<span class="side-here" title="The page you're on is in here"></span>` : ""}
+        ${!open && here ? `<span class="side-here" title="The page you're on is in here"></span>` : ""}
         <span class="folder-acts"><button type="button" class="mini-btn" data-folder-sub data-tip="New folder inside this one" aria-label="New sub-folder">${ICON.folderPlus.replace('width="18" height="18"', 'width="13" height="13"')}</button><button type="button" class="mini-btn" data-folder-rename data-tip="Rename folder" aria-label="Rename folder">${ICON.pen}</button><button type="button" class="mini-btn" data-folder-remove data-tip="Remove folder (what's in it moves up a level)" aria-label="Remove folder">${ICON.cross}</button></span></summary>
       <div class="side-folder-body">${subs.map((x) => folder(x, depth + 1)).join("")}${inside.map((p) => projectItem(p, pg)).join("") || (subs.length ? "" : `<div class="folder-empty">Empty: drag projects here</div>`)}</div></details>`;
   };
@@ -1855,7 +1855,7 @@ function renderInstructions() {
     el.addEventListener("kebab", (e) => {
       if (e.detail === "edit") instructionDialog(x);
       if (e.detail === "dup") act(`Copied “${short(x.title, 40)}”`, () => call("POST", "instructions", { title: x.title + " (copy)", text: x.text, group: x.group, enabled: false })).catch(() => {});
-      if (e.detail === "del" && confirm(`Delete “${x.title}”? This can't be undone.`)) call("DELETE", `instructions/${x.id}`).then(() => toast("Deleted")).catch(() => {});
+      if (e.detail === "del" && confirm(`Delete “${x.title}”? It moves to Recently deleted (⚙ ▾), where you can restore it.`)) call("DELETE", `instructions/${x.id}`).then(() => toast("Deleted")).catch(() => {});
     });
   });
 }
@@ -1899,7 +1899,7 @@ function instructionDialog(x, topic = "") {
   });
   const gsel = $("#modal-body [name=group]"), gnew = $("#modal-body [name=group_new]");
   gsel.onchange = () => { gnew.hidden = gsel.value !== "__new"; gnew.required = !gnew.hidden; if (!gnew.hidden) gnew.focus(); };
-  $("#ui-del")?.addEventListener("click", () => { if (confirm(`Delete “${x.title}”? This can't be undone.`)) call("DELETE", `instructions/${x.id}`).then(() => { $("#modal").close(); toast("Deleted"); }).catch(() => {}); });
+  $("#ui-del")?.addEventListener("click", () => { if (confirm(`Delete “${x.title}”? It moves to Recently deleted (⚙ ▾), where you can restore it.`)) call("DELETE", `instructions/${x.id}`).then(() => { $("#modal").close(); toast("Deleted"); }).catch(() => {}); });
 }
 
 // ------------------------------------------------------------ Idea Board
@@ -2049,7 +2049,7 @@ function wireIdeaList(ideas) {
     card.addEventListener("kebab", (e) => {
       if (e.detail === "edit") open();
       if (e.detail === "video") ideaToVideo(idea);
-      if (e.detail === "del" && confirm(`Delete this idea${idea.images?.length ? ` and its ${idea.images.length} picture(s)` : ""}?`)) call("DELETE", `ideas/${idea.id}`);
+      if (e.detail === "del" && confirm(`Delete this idea${idea.images?.length ? ` and its ${idea.images.length} picture(s)` : ""}? It moves to Recently deleted (⚙ ▾), where you can restore it.`)) call("DELETE", `ideas/${idea.id}`);
     });
     $$("[data-view]", card).forEach((img) => img.onclick = () => viewPictures(idea, Number(img.dataset.view)));
   });
@@ -2375,7 +2375,7 @@ function renderSites(kind = "generation") {
       <div class="row between"><h2>${KIND_INFO[kind][0]}</h2><span class="row" style="gap:8px">${guideLink("help-catalog", "How the Catalog works")}<button type="button" class="icon-only" id="add-site" data-tip="Add your own site" aria-label="Add your own site">＋</button></span></div>
       <div class="muted">${KIND_INFO[kind][1]}${["generation", "clipping", "caption"].includes(kind) ? " Each download is matched to its site by where your Mac says it came from." : ""}</div>
     </div>
-    ${kind === "audio" ? audioLibrary() + openverseBox() : kind === "image" ? imageLibrary() + commonsBox() : ""}
+    ${kind === "audio" ? audioLibrary() + openverseBox() : kind === "image" ? imageLibrary() + commonsBox() + lottieBox() : ""}
     ${mine.length ? `<div class="side-title">Your sites</div><div class="site-grid">${mine.map(siteCard).join("")}</div>` : ""}
     <div class="side-title">Built in <span style="text-transform:none;letter-spacing:0">(from settings.txt)</span></div>
     <div class="site-grid">${builtIn.map(siteCard).join("")}</div>
@@ -2385,7 +2385,7 @@ function renderSites(kind = "generation") {
   $("#add-site").onclick = () => editSite(null, kind);
   $$("[data-site-tile]").forEach((b) => b.onclick = () => siteModal(siteOf(b.dataset.siteTile)));
   if (kind === "audio") { wireAudioLibrary(); wireOpenverse(); }
-  if (kind === "image") { wireImageLibrary(); wireCommons(); }
+  if (kind === "image") { wireImageLibrary(); wireCommons(); wireLottie(); }
 }
 
 // ---- Catalog → Locally hosted: tools and models running on this Mac (127.0.0.1), added by you. The studio knows no
@@ -2545,12 +2545,15 @@ function audioLibrary() {
         <select id="au-kind" style="width:auto" data-tip="What the files you add are"><option value="music">Music</option><option value="effect">Sound effect</option><option value="voice">Voiceover</option></select>
         <label class="icon-btn-like" data-tip="Add audio files (MP3, M4A, WAV, AAC, OGG or FLAC)" aria-label="Add audio files">＋<input type="file" id="au-file" accept=".mp3,.m4a,.wav,.aac,.ogg,.flac,audio/*" multiple hidden></label></span></div>
     <span class="muted" id="au-note" style="font-size:12px"></span>
-    ${list.length ? ctl.html + (ctl.list.length ? `<div class="card-grid au-grid">${ctl.list.map(card).join("")}</div>` : `<div class="empty">Nothing matches.</div>`)
+    ${list.length ? ctl.html + (ctl.list.length ? (() => { const pg = pageOf("aud", ctl.list), bar = pageBar("aud", pg, ctl.list.length); return `<div data-pg-anchor="aud"></div>${bar}<div class="card-grid au-grid">${pg.items.map(card).join("")}</div>${bar}`; })() : `<div class="empty">Nothing matches.</div>`)
       : `<div class="empty">No audio yet. Press ＋ to add music you may use or a voiceover, or find free ones with Openverse below.</div>`}</div>`;
 }
 let auPlaying = null;
+// Stops a sound and lets its file go (memory too), so only the one being played is ever loaded.
+function dropAudio(a) { if (!a) return; a.pause(); a.removeAttribute("src"); a.load(); }
 function wireAudioLibrary() {
-  audioLibrary.ctl?.wire();
+  audioLibrary.ctl?.wire(() => { delete PG.aud; render(); });   // a new filter, search or order starts at page 1
+  wirePageBars($("#aud-lib"), () => { dropAudio(auPlaying); auPlaying = null; render(); });
   $("#au-file").onchange = async (e) => {
     for (const f of [...e.target.files]) {
       $("#au-note").textContent = "Adding " + f.name + "…";
@@ -2564,18 +2567,19 @@ function wireAudioLibrary() {
     $(".au-play", card).onclick = (e) => {   // one at a time; the file loads only now
       const b = e.currentTarget;
       if (auPlaying?.dataset.id === id && !auPlaying.paused) { auPlaying.pause(); return; }
-      auPlaying?.pause();
+      dropAudio(auPlaying);
       auPlaying = new Audio("/" + a.url.split("/").map(encodeURIComponent).join("/")); auPlaying.dataset.id = id;
       const bar = $(".au-bar i", card);
       auPlaying.ontimeupdate = () => { bar.style.width = (auPlaying.currentTime / (auPlaying.duration || a.duration || 1) * 100) + "%"; };
       auPlaying.onplay = () => { $$(".au-play").forEach((x) => { x.textContent = "▶"; }); b.textContent = "⏸"; card.classList.add("playing"); };
-      auPlaying.onpause = auPlaying.onended = () => { b.textContent = "▶"; card.classList.remove("playing"); };
+      auPlaying.onpause = () => { b.textContent = "▶"; card.classList.remove("playing"); };
+      auPlaying.onended = () => { b.textContent = "▶"; card.classList.remove("playing"); bar.style.width = "0"; const done = auPlaying; auPlaying = null; dropAudio(done); };
       auPlaying.play().catch(() => toast("Couldn't play it"));
     };
     card.addEventListener("kebab", (e) => {
       if (e.detail === "credit") navigator.clipboard.writeText(a.credit).then(() => toast("Credit copied: paste it into the caption or description")).catch(() => toast("Couldn't copy"));
       if (e.detail === "source") window.open(a.landing, "_blank", "noopener");
-      if (e.detail === "del" && confirm(`Delete “${a.name}”? Videos built with it keep it; new builds leave it out. This can't be undone.`)) call("DELETE", `audio/${id}`).catch(() => {});
+      if (e.detail === "del" && confirm(`Delete “${a.name}”? Videos built with it keep it; new builds leave it out. It moves to Recently deleted (⚙ ▾), where you can restore it.`)) call("DELETE", `audio/${id}`).catch(() => {});
       if (e.detail === "edit") modal(`<h2>“${esc(a.name)}”</h2>
         <label>Name</label><input name="name" maxlength="80" required value="${esc(a.name)}">
         <label>Kind</label><select name="kind">${[["music", "🎵 Music"], ["effect", "🔊 Sound effect"], ["voice", "🎙 Voiceover"]].map(([k, l]) => `<option value="${k}" ${(a.kind || "music") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
@@ -2646,10 +2650,10 @@ function wireOpenverse() {
       $(".ov-play", row).onclick = (e) => {   // one preview at a time, streamed from the source only when you press it
         const b = e.currentTarget;
         if (ovAudio && ovAudio.dataset.id === x.id && !ovAudio.paused) { ovAudio.pause(); b.textContent = "▶"; return; }
-        ovAudio?.pause(); $$(".ov-play", box).forEach((y) => { y.textContent = "▶"; });
+        dropAudio(ovAudio); $$(".ov-play", box).forEach((y) => { y.textContent = "▶"; });
         ovAudio = new Audio(x.preview); ovAudio.dataset.id = x.id;
         ovAudio.play().then(() => { b.textContent = "⏸"; }).catch(() => toast("Couldn't play it here; open its source page ↗"));
-        ovAudio.onended = () => { b.textContent = "▶"; };
+        ovAudio.onended = () => { b.textContent = "▶"; const done = ovAudio; ovAudio = null; dropAudio(done); };
       };
       $(".ov-save", row)?.addEventListener("click", async (e) => {
         if (!x.safe && !confirm(`“${x.title}” is ${ovLicence(x)}: ${x.warning}\n\nSave it anyway? Only if you've checked it's fine for how you'll use it.`)) return;
@@ -2734,6 +2738,134 @@ function wireCommons() {
   wireRows();
 }
 
+// ---- LottieFiles: free animations made by animators (Catalog → Images). A saved one is a picture (its still) plus its
+// animation file, and plays as a scene's thing. Searched and saved by the studio (GET lottie/search, POST lottie/save).
+const LT = { q: "", sort: "best", ui: false, brands: false, tags: "", afters: [""], next: null, results: null, hidden: 0, busy: false, error: "" };
+function lottieBox() {
+  return `<div class="card" id="lt-box"><div class="row between"><div class="row" style="gap:6px"><h3>🎞 LottieFiles: free animations</h3>${help("LottieFiles holds thousands of small vector animations made by real animators: a walking elephant, a spinning planet, a launching rocket. Search it here and save what you need into your images: it's kept as a picture (its still) plus its animation, and plays as a scene's thing in previews and in videos made on this Mac. Free ones use the Lottie Simple License: free for commercial use and changes, credit not required (a credit line is kept anyway); the animation itself can't be resold. Hidden unless you ask: user-interface animations (loaders, buttons…) and ones that look like a brand, logo or famous character, since a file is only as safe as whoever uploaded it. Saving one of those asks first. Everything you save is tagged “lottiefiles” and “animated”. Search is fuzzy: only the first results are usually on-topic.")}</div>
+      <a href="https://lottiefiles.com" target="_blank" rel="noopener" class="small">lottiefiles.com ↗</a></div>
+    <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">
+      <input type="search" class="lt-q" value="${esc(LT.q)}" placeholder="e.g. tiger, rocket, atom, octopus" style="flex:1;min-width:200px" data-nodirty>
+      <select class="lt-sort" style="width:auto" data-tip="The order of the results on this page">${[["best", "Best match"], ["downloads", "Most downloaded"], ["likes", "Most liked"]].map(([k, l]) => `<option value="${k}" ${LT.sort === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+      <label class="check" style="margin:0" data-tip="Also show user-interface animations: loaders, spinners, buttons, ticks, progress bars."><input type="checkbox" class="lt-ui" ${LT.ui ? "checked" : ""}> UI animations too</label>
+      <label class="check" style="margin:0" data-tip="Also show ones that look like a brand, logo or famous character. They're marked, and saving one asks first."><input type="checkbox" class="lt-brands" ${LT.brands ? "checked" : ""}> Brands too</label>
+      <button type="button" class="lt-go">Search</button></div>
+    <div class="row" style="gap:8px;margin-top:8px;align-items:flex-start"><span class="muted" style="font-size:12px;padding-top:6px;white-space:nowrap">Tags for what you save</span><div class="grow lt-tags">${tagEditor("lt_tags", LT.tags)}</div></div>
+    <div class="lt-res">${ltResults()}</div></div>`;
+}
+const kb = (n) => n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`;
+function ltResults() {
+  if (LT.busy) return `<div class="muted" style="margin-top:10px">Searching LottieFiles…</div>`;
+  if (LT.error) return `<div class="err" style="margin-top:10px">${esc(LT.error)}</div>`;
+  if (!LT.results) return `<div class="muted" style="font-size:12px;margin-top:8px">Search to see results here.</div>`;
+  const saved = new Set((S.images || []).map((x) => x.lottie_id).filter(Boolean).map(String));
+  return `<div class="muted" style="font-size:12px;margin:8px 0">${LT.results.length} shown${LT.hidden ? ` · ${LT.hidden} left out (user-interface, brands, or over 3 MB)` : ""}</div>
+    ${LT.results.length ? `<div class="cm-grid">${LT.results.map((x) => `<div class="cm-card" data-lt="${esc(String(x.id))}">
+      <a href="${esc(x.landing)}" target="_blank" rel="noopener" class="cm-pic" data-tip="Open its page on LottieFiles"><img src="${esc(x.gif || x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>
+      <div class="cm-body"><div class="cm-name" data-tip="${esc(x.name)}">${esc(x.name)}</div>
+        <div class="muted cm-sub">${x.size ? kb(x.size) : ""}${x.creator ? ` · ${esc(x.creator)}` : ""}${x.downloads ? ` · ⬇ ${x.downloads}` : ""}</div>
+        <div class="row" style="gap:4px;margin-top:auto"><a class="badge ${x.safe ? "ready" : "waiting"}" href="${esc(x.license_url)}" target="_blank" rel="noopener" data-tip="${esc(x.safe ? "Free to use in your videos, credit not required (a credit line is kept). Not to be resold as an animation." : x.warning)}">Lottie licence</a>
+          ${x.ui ? `<span class="badge" data-tip="Looks like a user-interface animation">UI</span>` : ""}
+          <span class="grow"></span>${saved.has(String(x.id)) ? `<span class="badge ready">saved</span>` : `<button type="button" class="small lt-save">Save</button>`}</div></div></div>`).join("")}</div>`
+      : `<div class="empty">Nothing found. Try other or simpler words (one animal or object works best).</div>`}
+    <div class="row" style="gap:6px;margin-top:8px">${LT.afters.length > 1 ? `<button type="button" class="ghost small lt-prev">← Previous</button>` : ""}${LT.next ? `<button type="button" class="ghost small lt-next">More →</button>` : ""}</div>`;
+}
+function wireLottie() {
+  const box = $("#lt-box");
+  if (!box) return;
+  wireTagEditors($(".lt-tags", box));
+  $("[name=lt_tags]", box).addEventListener("input", (e) => { LT.tags = e.target.value; });
+  const redraw = () => { $(".lt-res", box).innerHTML = ltResults(); wireRows(); };
+  const search = async (after) => {
+    LT.q = $(".lt-q", box).value.trim(); LT.sort = $(".lt-sort", box).value; LT.ui = $(".lt-ui", box).checked; LT.brands = $(".lt-brands", box).checked;
+    if (!LT.q) return toast("Type what to search for.");
+    Object.assign(LT, { busy: true, error: "" }); redraw();
+    const qs = new URLSearchParams({ q: LT.q, sort: LT.sort, ...(after ? { after } : {}), ...(LT.ui ? { ui: "1" } : {}), ...(LT.brands ? { brands: "1" } : {}) });
+    try {
+      const r = await fetch("/api/lottie/search?" + qs), d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Search failed");
+      Object.assign(LT, { results: d.results, hidden: d.hidden, next: d.next });
+    } catch (e) { LT.error = e.message; LT.results = null; }
+    LT.busy = false; redraw();
+  };
+  $(".lt-go", box).onclick = () => { LT.afters = [""]; search(""); };
+  $(".lt-q", box).onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); LT.afters = [""]; search(""); } };
+  const wireRows = () => {
+    $(".lt-next", box)?.addEventListener("click", () => { LT.afters.push(LT.next); search(LT.next); });
+    $(".lt-prev", box)?.addEventListener("click", () => { LT.afters.pop(); search(LT.afters.at(-1)); });
+    $$(".cm-card", box).forEach((card) => {
+      const x = LT.results.find((y) => String(y.id) === card.dataset.lt);
+      $(".lt-save", card)?.addEventListener("click", async (e) => {
+        if (!x.safe && !confirm(`“${x.name}”: ${x.warning}\n\nSave it anyway? Only if that's fine for how you'll use it.`)) return;
+        e.target.disabled = true; e.target.textContent = "Saving…";
+        const d = await call("POST", "lottie/save", { id: x.id, tags: LT.tags, ...(x.safe ? {} : { allow: true }) }).catch(() => null);
+        if (!d) { e.target.disabled = false; e.target.textContent = "Save"; return; }
+        toast(d.existing ? "Already in your images" : `Saved “${d.image.name}” to your images as an animation, credit line kept`);
+        e.target.replaceWith(Object.assign(document.createElement("span"), { className: "badge ready", textContent: "saved" }));
+      });
+    });
+  };
+  wireRows();
+}
+// The Lottie player (lottie-web's light build, MIT, in static/vendor/lottie/: never runs code from a file), loaded once.
+let LOTTIE_LIB = null;
+const loadLottie = () => LOTTIE_LIB || (LOTTIE_LIB = new Promise((ok, no) => {
+  const sc = Object.assign(document.createElement("script"), { src: "/vendor/lottie/lottie_light.min.js" });
+  sc.onload = () => ok(window.lottie); sc.onerror = () => { LOTTIE_LIB = null; no(new Error("The Lottie player didn't load")); };
+  document.head.appendChild(sc);
+}));
+const LOTTIE_DATA = {};   // animation files, fetched once
+const lottieData = (url) => LOTTIE_DATA[url] || (LOTTIE_DATA[url] = fetch(url).then((r) => r.ok ? r.json() : null).catch(() => null));
+// The animation file of a picture that's a saved animation (by its address), or "".
+const lottieOf = (u) => { const k = String(typeof u === "object" ? u?.url || "" : u || "").replace(/^\//, ""); const x = k && (S.images || []).find((y) => y.lottie_url && y.url === k); return x ? "/" + x.lottie_url : ""; };
+// Many animations paint their own background: a shape as big as the whole frame. A thing sits on the scene, so such a
+// shape is hidden once the animation is drawn (the same code runs in previews and inside renders).
+function lottieNoBackground(a) {
+  var once = function () {   // false while it can't be measured yet (not laid out): then it tries again on the next frame
+    var svg = a.renderer && a.renderer.svgElement; if (!svg) return false;
+    var W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return false;   // its own size, whatever the scene's transforms are
+    svg.querySelectorAll("path").forEach(function (p) {   // filled or only outlined: a background's border goes too
+      var bb, m;
+      try { bb = p.getBBox(); m = p.getCTM(); } catch (e) { return; }
+      if (!m) return;
+      var xs = [], ys = [];
+      [[bb.x, bb.y], [bb.x + bb.width, bb.y], [bb.x, bb.y + bb.height], [bb.x + bb.width, bb.y + bb.height]].forEach(function (c) { xs.push(m.a * c[0] + m.c * c[1] + m.e); ys.push(m.b * c[0] + m.d * c[1] + m.f); });
+      var w = Math.max.apply(null, xs) - Math.min.apply(null, xs), h = Math.max.apply(null, ys) - Math.min.apply(null, ys);
+      if (w >= W * 0.97 && h >= H * 0.97) p.style.display = "none";
+    });
+    return true;
+  };
+  if (once()) return;
+  var again = function () { if (once()) { a.removeEventListener("drawnFrame", again); a.removeEventListener("enterFrame", again); } };
+  a.addEventListener("drawnFrame", again); a.addEventListener("enterFrame", again);
+}
+// Plays every [data-lottie] spot inside el (looping; paused at its middle when play is false). Returns a stop function.
+async function playLotties(el, play = true) {
+  const spots = [...el.querySelectorAll("[data-lottie]")];
+  if (!spots.length) return () => {};
+  const lib = await loadLottie().catch(() => null), anims = [];
+  if (!lib) return () => {};
+  for (const sp of spots) {
+    const data = await lottieData(sp.dataset.lottie);
+    if (!data || !sp.isConnected) continue;
+    sp.innerHTML = "";
+    const a = lib.loadAnimation({ container: sp, renderer: "svg", loop: true, autoplay: play, animationData: structuredClone(data), rendererSettings: { preserveAspectRatio: "xMidYMid meet" } });
+    a.addEventListener("DOMLoaded", () => { if (!play) a.goToAndStop(Math.floor(a.totalFrames / 2), true); lottieNoBackground(a); });
+    anims.push(a);
+  }
+  return () => anims.forEach((a) => a.destroy());
+}
+// For a render: puts the player and each animation inside the scene's HTML, so the renderer needs nothing else. HyperFrames
+// finds lottie-web's animations by itself and draws each frame at its exact time.
+async function withLottie(html) {
+  const urls = [...new Set([...html.matchAll(/data-lottie="([^"]+)"/g)].map((m) => m[1]))];
+  if (!urls.length) return html;
+  const lib = await fetch("/vendor/lottie/lottie_light.min.js").then((r) => r.text()), data = {};
+  for (const u of urls) data[u] = await lottieData(u);
+  const safe = (t) => t.replace(/</g, "\\u003c");
+  return html + `<script>${lib}</script><script>(function(){var D=${safe(JSON.stringify(data))};var noBg=${lottieNoBackground.toString()};window.__hfLottie=window.__hfLottie||[];document.querySelectorAll("[data-lottie]").forEach(function(el){var d=D[el.getAttribute("data-lottie")];if(!d)return;el.innerHTML="";var a=lottie.loadAnimation({container:el,renderer:"svg",loop:true,autoplay:false,animationData:d,rendererSettings:{preserveAspectRatio:"xMidYMid meet"}});a.addEventListener("DOMLoaded",function(){noBg(a);});window.__hfLottie.push(a);});})();</script>`;
+}
+
 // ---- Catalog → Images: your pictures (user-data/media/images/library/), for thumbnails
 // ------------------------------------------------------------ Pickers in a pop-up (images, audio) and the tag editor
 // pickImage: your images as cards in a pop-up (search, tag filter; ones tagged with `kind` first). Resolves with the
@@ -2746,7 +2878,7 @@ function pickImage({ title = "Choose one of your images", kind = "", noneLabel =
     const grid = () => {
       const ok = all.filter((x) => (!tag || (x.tags || []).includes(tag)) && (!q || `${x.name} ${(x.tags || []).join(" ")}`.toLowerCase().includes(q)));
       const first = kind ? ok.filter((x) => (x.tags || []).includes(kind)) : [], rest = ok.filter((x) => !first.includes(x));
-      const card = (x) => `<button type="button" class="ip-card ${x.kind === "svg" ? "is-svg" : ""}" data-ip="${esc(x.id)}" data-tip="${esc(x.name)}"><img src="/${esc(x.url)}" alt="" loading="lazy"><span class="ip-name">${x.rig ? "🦴 " : ""}${esc(x.name)}</span></button>`;
+      const card = (x) => `<button type="button" class="ip-card ${x.kind === "svg" ? "is-svg" : ""}" data-ip="${esc(x.id)}" data-tip="${esc(x.name)}"><img src="/${esc(x.url)}" alt="" loading="lazy"><span class="ip-name">${x.rig ? "🦴 " : x.kind === "lottie" ? "▶ " : ""}${esc(x.name)}</span></button>`;
       return (first.length ? `<div class="im-sec">Tagged ${esc(kind)}</div><div class="ip-grid">${first.map(card).join("")}</div>` : "")
         + (rest.length ? `${first.length ? `<div class="im-sec">Others</div>` : ""}<div class="ip-grid">${rest.map(card).join("")}</div>` : "")
         + (ok.length ? "" : `<div class="empty">Nothing matches.</div>`);
@@ -2790,7 +2922,7 @@ function pickAudio({ title = "Choose a sound" } = {}) {
     const m = $("#modal"), root = $("#modal-body");
     root.dataset.nodirty = "1";
     m.classList.add("wide");
-    m.addEventListener("close", () => { m.classList.remove("wide"); finish(null); }, { once: true });
+    m.addEventListener("close", () => { m.classList.remove("wide"); dropAudio(player); player = null; finish(null); }, { once: true });
     const redraw = () => { $("#ap-list", root).innerHTML = list(); };
     $("#ap-q", root).oninput = (e) => { q = e.target.value.trim().toLowerCase(); redraw(); };
     $$("[data-apk]", root).forEach((b) => b.onclick = () => { kindF = b.dataset.apk; $$("[data-apk]", root).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); redraw(); });
@@ -2800,7 +2932,7 @@ function pickAudio({ title = "Choose a sound" } = {}) {
       if (e.target.closest(".ap-play")) {   // listen first (one at a time)
         const b = e.target.closest(".ap-play");
         if (player && player.dataset.id === a.id && !player.paused) { player.pause(); return; }
-        player?.pause();
+        dropAudio(player);
         player = new Audio("/" + a.url.split("/").map(encodeURIComponent).join("/")); player.dataset.id = a.id;
         player.onplay = () => { $$(".ap-play", root).forEach((x) => { x.textContent = "▶"; }); b.textContent = "⏸"; };
         player.onpause = player.onended = () => { b.textContent = "▶"; };
@@ -2875,30 +3007,77 @@ function svgLayers(code) {
 const IMG_TAGS = ["character", "place", "thing", "person", "kid", "elder", "animal", "vehicle", "building", "nature", "city", "village",
   "space", "sky", "sea", "night", "day", "indoor", "outdoor", "science", "food", "prop", "background", "rigged"];
 let imgTag = "";   // the tag the library is filtered to ("" = all)
+let IMG_FILTER_OPEN = false;   // the tag filter starts folded; picking a tag folds it again
+// Long lists come in pages of 20 (images per section, audio, templates, each folder of Motion Instructions): only that
+// page's cards are put on the page (and their pictures loaded); changing page lets the old ones go. PG = {list key: page}.
+const PER_PAGE = 20;
+let PG = {};
+function pageOf(key, xs) {
+  const n = Math.max(1, Math.ceil(xs.length / PER_PAGE)), p = Math.min(Math.max(1, PG[key] || 1), n);
+  PG[key] = p;
+  return { items: xs.slice((p - 1) * PER_PAGE, p * PER_PAGE), p, n, from: xs.length ? (p - 1) * PER_PAGE + 1 : 0, to: Math.min(xs.length, p * PER_PAGE) };
+}
+// A list's page bar: ← Previous, "Page [n] of N" (type a page and press Enter or Go), Next →, and which ones are shown.
+// Shown above and below the list when it has more than one page. The list's heading carries data-pg-anchor="<key>".
+function pageBar(key, pg, total) {
+  if (pg.n < 2) return "";
+  return `<div class="im-pager" data-pgkey="${esc(key)}">
+    <button type="button" class="ghost small pg-prev" data-pg="${pg.p - 1}" ${pg.p <= 1 ? "disabled" : ""}>← Previous</button>
+    <span class="pg-mid">Page <input type="number" class="pg-in" min="1" max="${pg.n}" value="${pg.p}" aria-label="Page number" data-nodirty> of ${pg.n}
+      <button type="button" class="ghost small pg-go" data-tip="Go to the page you typed">Go</button></span>
+    <button type="button" class="ghost small pg-next" data-pg="${pg.p + 1}" ${pg.p >= pg.n ? "disabled" : ""}>Next →</button>
+    <span class="muted pg-info">${pg.from}–${pg.to} of ${total}</span></div>`;
+}
+// Wires every page bar inside root: a new page is drawn by redraw(), then its heading is scrolled to.
+function wirePageBars(root, redraw) {
+  $$(".im-pager", root).forEach((bar) => {
+    const key = bar.dataset.pgkey, inp = $(".pg-in", bar), max = Number(inp.max);
+    const to = (k) => { PG[key] = k; redraw(key); $(`[data-pg-anchor="${CSS.escape(key)}"]`)?.scrollIntoView({ block: "start", behavior: "smooth" }); };
+    const typed = () => { const k = Math.round(Number(inp.value)); if (!k || k < 1 || k > max) { toast(`Pages go from 1 to ${max}.`); inp.value = PG[key]; return; } if (k !== PG[key]) to(k); };
+    $$("[data-pg]", bar).forEach((b) => b.onclick = () => to(Number(b.dataset.pg)));
+    $(".pg-go", bar).onclick = typed;
+    inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); typed(); } };
+  });
+}
+const resetPages = (prefix) => Object.keys(PG).forEach((k) => { if (k.startsWith(prefix)) delete PG[k]; });
 function imageLibrary() {
   const all = S.images || [], count = (t) => all.filter((x) => (x.tags || []).includes(t)).length;
   const tagsHere = [...new Set(all.flatMap((x) => x.tags || []))].sort();
   if (imgTag && !tagsHere.includes(imgTag)) imgTag = "";
   const shown = imgTag ? all.filter((x) => (x.tags || []).includes(imgTag)) : all;
-  const pics = shown.filter((x) => x.kind !== "svg"), svgs = shown.filter((x) => x.kind === "svg");
-  const item = (x) => `<figure class="img-item ${x.kind === "svg" ? "is-svg" : ""}" data-img="${esc(x.id)}"><img data-src="/${esc(x.url)}" alt="">
+  const pics = shown.filter((x) => x.kind === "picture" || !x.kind), svgs = shown.filter((x) => x.kind === "svg"), anims = shown.filter((x) => x.kind === "lottie");
+  const item = (x) => `<figure class="img-item ${x.kind === "svg" ? "is-svg" : ""}" data-img="${esc(x.id)}" ${x.lottie_url ? `data-anim="/${esc(x.lottie_url)}"` : ""}><img data-src="/${esc(x.url)}" alt="">
       <figcaption><input class="im-name" value="${esc(x.name)}" maxlength="80" aria-label="Name">
         <button type="button" class="mini-btn im-del" aria-label="Remove" data-tip="Remove this image">${ICON.cross}</button>
         <span class="im-tagline">${(x.tags || []).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("") || `<span class="muted">no tags</span>`}<button type="button" class="mini-btn im-tagedit" data-tip="Change its tags" aria-label="Change its tags">✎</button></span>
-        <span class="muted im-src" ${x.rig ? `data-tip="🦴 = rigged: its parts (head, eyes, mouth, arms, legs) are named, so scenes can move them"` : ""}>${x.rig ? `🦴 rigged: ${esc(rigSummary(x.rig))}` : x.kind === "svg" ? (x.source === "code" ? "SVG code" : "SVG file") : x.source === "thumbnail" ? "kept thumbnail" : "uploaded"}</span></figcaption></figure>`;
-  const grid = (xs, none) => `<div class="img-grid">${xs.map(item).join("") || `<div class="empty">${none}</div>`}</div>`;
+        <span class="muted im-src" ${x.rig ? `data-tip="🦴 = rigged: its parts (head, eyes, mouth, arms, legs) are named, so scenes can move them"` : ""}>${x.rig ? `🦴 rigged: ${esc(rigSummary(x.rig))}` : x.kind === "lottie" ? `<span data-tip="${esc(x.credit || "")}">▶ animation · LottieFiles</span>` : x.kind === "svg" ? (x.source === "code" ? "SVG code" : "SVG file") : x.source === "thumbnail" ? "kept thumbnail" : "uploaded"}</span></figcaption></figure>`;
+  const grid = (sec, xs, none) => { const pg = pageOf("img-" + sec, xs), bar = pageBar("img-" + sec, pg, xs.length); return `${bar}<div class="img-grid">${pg.items.map(item).join("") || `<div class="empty">${none}</div>`}</div>${bar}`; };
   return `<div class="card" id="img-lib"><div class="row between"><h3>Your images</h3><span class="muted" style="font-size:12px">${all.length} image${all.length === 1 ? "" : "s"}</span></div>
     <div class="row" style="gap:8px;margin-top:6px"><label class="small" style="margin:0;cursor:pointer;color:var(--accent)">Add pictures or SVG files…<input type="file" id="im-file" accept="image/*,.heic,.heif,.svg" multiple hidden></label>
       <button type="button" class="icon-only" id="im-new" data-tip="Make an SVG image: build a character, or paste SVG code" aria-label="Make an SVG image">＋</button>
       <span class="muted" id="im-note" style="font-size:12px">Made a picture on a site below? Download it, then add it here.</span></div>
-    ${tagsHere.length ? `<div class="im-tagbar"><button type="button" class="tog" data-tag="" aria-pressed="${!imgTag}">All <span class="muted">${all.length}</span></button>${tagsHere.map((t) => `<button type="button" class="tog" data-tag="${esc(t)}" aria-pressed="${imgTag === t}">${esc(t)} <span class="muted">${count(t)}</span></button>`).join("")}</div>` : ""}
-    <div class="im-sec">Pictures <span class="muted">${pics.length}</span></div>${grid(pics, imgTag ? "No pictures with this tag." : "No pictures yet.")}
-    <div class="im-sec">SVG and code images <span class="muted">${svgs.length}</span> ${help("Drawings made in code: SVG files, or SVG code pasted with ＋ SVG code. They stay sharp at any size. A rigged SVG character (its parts named ps-head, ps-mouth-open, ps-arm-l…) blinks, talks with the voice, waves and walks in scenes made on this Mac. How to make one: How to use → Templates → SVG characters.")}</div>
-    ${grid(svgs, imgTag ? "No SVG images with this tag." : "None yet: add an .svg file or paste SVG code.")}</div>`;
+    ${tagsHere.length ? `<details class="im-filter" ${IMG_FILTER_OPEN ? "open" : ""}><summary>🏷 Filter by tag: <b>${imgTag ? esc(imgTag) : "All"}</b> <span class="muted">${imgTag ? count(imgTag) : all.length}</span>${imgTag ? `<button type="button" class="ghost small im-filter-clear" data-tip="Show all images again">✕ Clear</button>` : ""}</summary>
+      <div class="im-tagbar"><button type="button" class="tog" data-tag="" aria-pressed="${!imgTag}">All <span class="muted">${all.length}</span></button>${tagsHere.map((t) => `<button type="button" class="tog" data-tag="${esc(t)}" aria-pressed="${imgTag === t}">${esc(t)} <span class="muted">${count(t)}</span></button>`).join("")}</div></details>` : ""}
+    <div class="im-sec" data-sec="picture" data-pg-anchor="img-picture">Pictures <span class="muted">${pics.length}</span></div>${grid("picture", pics, imgTag ? "No pictures with this tag." : "No pictures yet.")}
+    <div class="im-sec" data-sec="svg" data-pg-anchor="img-svg">SVG and code images <span class="muted">${svgs.length}</span> ${help("Drawings made in code: SVG files, or SVG code pasted with ＋ SVG code. They stay sharp at any size. A rigged SVG character (its parts named ps-head, ps-mouth-open, ps-arm-l…) blinks, talks with the voice, waves and walks in scenes made on this Mac. How to make one: How to use → Templates → SVG characters.")}</div>
+    ${grid("svg", svgs, imgTag ? "No SVG images with this tag." : "None yet: add an .svg file or paste SVG code.")}
+    <div class="im-sec" data-sec="lottie" data-pg-anchor="img-lottie">Animations <span class="muted">${anims.length}</span> ${help("Animations saved from LottieFiles (below). Each is kept as a picture (its still) plus its animation: point at one to play it. Used as a scene's thing, it plays in previews and in videos made on this Mac; anywhere else (a thumbnail, a background) its still is used. Their credit lines are kept: point at “▶ animation”.")}</div>
+    ${grid("lottie", anims, imgTag ? "No animations with this tag." : "None yet: search LottieFiles below and save one.")}</div>`;
 }
 const RIG_ACTS = [["mouth-open", "talks"], ["eyes", "blinks"], ["eye-l", "blinks"], ["arm-r", "waves"], ["arm-l", "waves"], ["leg-l", "walks"], ["head", "nods"]];
 const rigSummary = (rig) => [...new Set(RIG_ACTS.filter(([p]) => rig.includes(p)).map(([, a]) => a))].join(", ") || `${rig.length} parts`;
 function wireImageLibrary() {
+  $$("#img-lib .img-item[data-anim]").forEach((fig) => {   // an animation plays while the pointer is on it
+    let stop = null;
+    fig.addEventListener("mouseenter", async () => {
+      if (stop || $(".lt-hover", fig)) return;
+      const spot = Object.assign(document.createElement("div"), { className: "lt-hover" });
+      spot.dataset.lottie = fig.dataset.anim;
+      fig.prepend(spot);
+      stop = await playLotties(fig);
+    });
+    fig.addEventListener("mouseleave", () => { stop?.(); stop = null; $(".lt-hover", fig)?.remove(); });
+  });
   $("#im-file").onchange = async (e) => {
     for (const f of [...e.target.files]) {
       $("#im-note").textContent = "Adding " + f.name + "…";
@@ -2907,7 +3086,15 @@ function wireImageLibrary() {
     toast("Added to your images");
   };
   $("#im-new").onclick = newSvgDialog;
-  $$(".im-tagbar [data-tag]").forEach((b) => b.onclick = () => { imgTag = b.dataset.tag; renderPage(); });
+  const pickTag = (t) => { imgTag = t; IMG_FILTER_OPEN = false; resetPages("img-"); renderPage(); lazyMedia(); };
+  $$(".im-tagbar [data-tag]").forEach((b) => b.onclick = () => pickTag(b.dataset.tag));
+  $(".im-filter-clear")?.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); pickTag(""); });
+  $(".im-filter")?.addEventListener("toggle", (e) => { IMG_FILTER_OPEN = e.target.open; });
+  wirePageBars($("#img-lib"), () => {   // another page: the shown pictures are let go first
+    $$("#img-lib .img-item img").forEach((im) => { im.removeAttribute("src"); im.removeAttribute("data-src"); });
+    renderPage();
+    lazyMedia();
+  });
   $$(".img-item").forEach((fig) => {
     const id = fig.dataset.img, x = (S.images || []).find((y) => y.id === id);
     $(".im-name", fig).onchange = (e) => editStep(`Renamed the picture “${x.name}”`, `images/${id}`, { name: e.target.value }, { name: x.name }, location.pathname, false).catch(() => {});
@@ -2918,7 +3105,7 @@ function wireImageLibrary() {
       wireTagEditors($("#modal-body"));
       setTimeout(() => $("#modal-body .tag-in")?.focus(), 0);
     };
-    $(".im-del", fig).onclick = () => confirm(`Remove “${x.name}”? This can't be undone.`) && call("DELETE", `images/${id}`).catch(() => {});
+    $(".im-del", fig).onclick = () => confirm(`Remove “${x.name}”? It moves to Recently deleted (⚙ ▾), where you can restore it.`) && call("DELETE", `images/${id}`).catch(() => {});
   });
 }
 // ---- ＋ (Custom images): make an SVG image here. A character is built from choices (skin, hair, clothes, extras) and
@@ -3771,7 +3958,7 @@ function renderWatermarks() {
     $(".wm-move", el).onchange = (e) => editStep(`Moved the watermark “${m.name}” ${e.target.value ? `to “${e.target.value}”` : "out of its folder"}`, "watermarks", { id: m.id, folder: e.target.value }, { id: m.id, folder: m.folder || "" }, pagePath(), false).catch(() => {});
     $(".wm-cancel", el)?.addEventListener("click", () => call("POST", `watermarks/${m.id}/cancel`).catch(() => {}));
     $(".wm-del", el).onclick = async () => {
-      if (!confirm(`Delete the watermark “${m.name}”? Videos already built keep it; new builds leave it off. This can't be undone.`)) return;
+      if (!confirm(`Delete the watermark “${m.name}”? Videos already built keep it; new builds leave it off. It moves to Recently deleted (⚙ ▾), where you can restore it.`)) return;
       await call("DELETE", `watermarks/${m.id}`).catch(() => null);
       toast(`Deleted “${m.name}”`);
     };
@@ -3921,7 +4108,7 @@ function renderMarkPage(id) {
   const close = () => { Object.assign(WMED, { id: "", st: null, file: null, dirty: false }); go("watermarks"); };
   $(".we-cancel", root).onclick = () => { if (!WMED.dirty || confirm("Discard your changes to this watermark?")) close(); };
   $(".we-del", root)?.addEventListener("click", async () => {
-    if (!confirm(`Delete the watermark “${m.name}”? Videos already built keep it; new builds leave it off. This can't be undone.`)) return;
+    if (!confirm(`Delete the watermark “${m.name}”? Videos already built keep it; new builds leave it off. It moves to Recently deleted (⚙ ▾), where you can restore it.`)) return;
     if (await call("DELETE", `watermarks/${m.id}`).catch(() => null)) { toast(`Deleted “${m.name}”`); close(); }
   });
   $(".we-save", root).onclick = async () => {
@@ -4557,12 +4744,13 @@ function wireSound(r) {
       const row = play.closest(".sn-track"), a = (S.audio || []).find((x) => x.id === $(".sn-id", row).value);
       if (!a) return;
       if (auPlaying?.dataset.id === a.id && !auPlaying.paused) { auPlaying.pause(); return; }
-      auPlaying?.pause();
+      dropAudio(auPlaying);
       auPlaying = new Audio("/" + a.url.split("/").map(encodeURIComponent).join("/")); auPlaying.dataset.id = a.id;
       const bar = $(".au-bar i", row);
       auPlaying.ontimeupdate = () => { bar.style.width = (auPlaying.currentTime / (auPlaying.duration || a.duration || 1) * 100) + "%"; };
       auPlaying.onplay = () => { $$(".sn-play", box).forEach((x) => { x.textContent = "▶"; }); play.textContent = "⏸"; };
-      auPlaying.onpause = auPlaying.onended = () => { play.textContent = "▶"; };
+      auPlaying.onpause = () => { play.textContent = "▶"; };
+      auPlaying.onended = () => { play.textContent = "▶"; const done = auPlaying; auPlaying = null; dropAudio(done); };
       auPlaying.play().catch(() => toast("Couldn't play it"));
     }
     if (change) {
@@ -5040,7 +5228,7 @@ function sceneParts(r, c, settingsNow = null) {
   const places = own.place ? [{ name: img(own.place)?.name || "its place", url: imgUrl(own.place) }] : refs.filter((x) => x.kind === "place").map((x) => ({ name: x.name, url: storyPic(x) }));
   const people = (own.characters || []).length ? own.characters.map((id) => ({ name: img(id)?.name || "a character", url: imgUrl(id) }))
     : refs.filter((x) => x.kind === "character").map((x) => ({ name: x.name, url: storyPic(x) }));
-  const things = (own.things || []).length ? own.things.map(imgUrl).filter(Boolean) : refs.filter((x) => x.kind === "thing").map(storyPic).filter(Boolean).slice(0, 2);
+  const things = (own.things || []).length ? own.things.map(imgUrl).filter(Boolean) : refs.filter((x) => x.kind === "thing").map(storyPic).filter(Boolean).slice(0, 3);
   const words = String(c.narration || "").split(/\s+/).filter(Boolean).length;
   const duration = Number(c.length) || (words ? Math.min(60, Math.max(3, Math.round((words / 2.5 + 1.2) * 10) / 10)) : 5);
   const need = blockOf(slots.layout)?.needs?.characters ?? 0;
@@ -5061,7 +5249,7 @@ function scenePictures(r, c) {
     <div class="ss-grid" style="margin-top:6px">
       <label>📍 Place</label>${pick("place", "place", own.place)}
       ${Array.from({ length: Math.max(need, (own.characters || []).length) }, (_, i) => `<label>👤 Character ${i + 1}${i === 0 ? " (speaks)" : ""}</label>${pick("characters", "character", (own.characters || [])[i], i)}`).join("")}
-      ${[0, 1].map((i) => `<label>◆ Thing ${i + 1}</label>${pick("things", "thing", (own.things || [])[i], i)}`).join("")}
+      ${[0, 1, 2].map((i) => `<label>◆ Thing ${i + 1}</label>${pick("things", "thing", (own.things || [])[i], i)}`).join("")}
     </div>${need === 0 ? `<div class="muted" style="font-size:12px;margin-top:4px">Its template shows no characters.</div>` : ""}
     ${n ? `<button type="button" class="ghost small sp-clear" style="margin-top:6px">↺ The story's pictures</button>` : ""}</details>`;
 }
@@ -5135,7 +5323,7 @@ function publishInfo(r) {
 // Your images as options, ones tagged with this kind (character, place, thing…) first; rigged SVG characters marked.
 function imageOptions(kind) {
   const all = S.images || [], tagged = all.filter((x) => (x.tags || []).includes(kind)), rest = all.filter((x) => !(x.tags || []).includes(kind));
-  const opt = (x) => `<option value="${esc(x.id)}">${x.rig ? "🦴 " : x.kind === "svg" ? "✏️ " : ""}${esc(x.name)}</option>`;
+  const opt = (x) => `<option value="${esc(x.id)}">${x.rig ? "🦴 " : x.kind === "lottie" ? "▶ " : x.kind === "svg" ? "✏️ " : ""}${esc(x.name)}</option>`;
   return `<option value="">From your images…</option>${tagged.length ? `<optgroup label="Tagged ${esc(kind)}">${tagged.map(opt).join("")}</optgroup>` : ""}${rest.length ? `<optgroup label="${tagged.length ? "Others" : "Your images"}">${rest.map(opt).join("")}</optgroup>` : ""}`;
 }
 const storyPic = (x) => x.file ? "/" + x.file : x.image ? "/user-data/" + x.image : "";
@@ -5333,7 +5521,7 @@ function renderReel(light) {
   $("#reveal")?.addEventListener("click", () => call("POST", `reels/${r.id}/reveal`, { what: "final" }));
   $$("[data-export]").forEach((b) => b.onclick = () => exportCopy(r, b.dataset.export, b));
   $("#del-reel").onclick = async () => {
-    if (confirm(`Delete "${r.title}"? Its folder and its downloads folder are deleted too (posts already on Instagram/YouTube stay there).`)) { await call("DELETE", `reels/${r.id}`); go(p.id); }
+    if (confirm(`Delete "${r.title}"? Its folder and its downloads folder go with it, to Recently deleted (⚙ ▾), where you can restore it. Posts already on Instagram/YouTube stay there.`)) { await call("DELETE", `reels/${r.id}`); go(p.id); }
   };
   $(".re-eye").onclick = (e) => {   // what's drawn over the video: on or off (remembered)
     prefs.reBare = !prefs.reBare; savePrefs();
@@ -5460,7 +5648,8 @@ function renderReel(light) {
     const parts = sceneParts(r, c);
     if (!parts) return toast("Pick a template for this scene first (Scene → Template).");
     if (parts.missing.length && !confirm(`This scene has no ${parts.missing.join(" or ")}, so that part will be left empty. Make it anyway?`)) return;
-    const { html, duration } = sceneDoc(parts.slots, parts.settings, { ...parts.content, chars: await svgChars(parts.content.chars) }, { duration: parts.duration });
+    const doc = sceneDoc(parts.slots, parts.settings, { ...parts.content, chars: await svgChars(parts.content.chars), things: await svgChars(parts.content.things || []) }, { duration: parts.duration });
+    const html = await withLottie(doc.html), duration = doc.duration;
     e.target.disabled = true; e.target.textContent = "Making it on this Mac…";
     toast(`Making ${clipLabel(c, i)} on this Mac: about ${Math.ceil(duration * 4 + 10)} s…`);
     const d = await call("POST", `${base}/render`, { html, duration }).catch(() => null);
@@ -5532,7 +5721,7 @@ function renderReel(light) {
       { crop: null, brand: null }, { crop: c.crop ?? null, brand: c.brand ?? null }, pagePath(), false).catch(() => {}));
     $(".c-export", ced).onclick = (e) => exportCopy(r, "clip:" + c.id, e.target);
   }
-  $(".c-del", el)?.addEventListener("click", () => confirm("Delete this clip and its video files?") && call("DELETE", base));
+  $(".c-del", el)?.addEventListener("click", () => confirm("Delete this clip and its video files? They move to Recently deleted (⚙ ▾), where you can restore them.") && call("DELETE", base));
   $(".c-file", el)?.addEventListener("change", async (e) => {
     const f = e.target.files[0]; if (!f) return;
     toast("Adding " + f.name + "…");
@@ -5584,15 +5773,16 @@ function wireStory(box, path, items, whose) {
 // transition, sound); a template picks one per slot and may set their settings for itself. Built-in ones are part of the
 // app (templates/); yours are copies in user-data/templates/. The previews below play them with sample pictures.
 const TPL = () => S.templates || { kinds: [], blocks: [], templates: [] };
-const TPL_SLOTS = ["layout", "background", "character", "big_text", "captions", "camera", "transition", "sound"];
+const TPL_SLOTS = ["layout", "background", "character", "things", "big_text", "captions", "camera", "transition", "sound"];
 const blockOf = (id) => TPL().blocks.find((b) => b.id === id);
 const tplOf = (id) => TPL().templates.find((t) => t.id === id);
 const kindName = (k) => (TPL().kinds.find(([x]) => x === k) || [k, k])[1];
 const kindNote = (k) => (TPL().kinds.find(([x]) => x === k) || [])[2] || "";
-const KIND_ICON = { layout: "▦", background: "🏞", character: "🧍", big_text: "T", captions: "💬", camera: "🎥", transition: "⇄", sound: "♪" };
+const KIND_ICON = { layout: "▦", background: "🏞", character: "🧍", things: "◆", big_text: "T", captions: "💬", camera: "🎥", transition: "⇄", sound: "♪" };
 const needsText = (n) => !n ? "" : [n.characters ? `${n.characters} character${n.characters === 1 ? "" : "s"}` : "no characters", n.place === "required" ? "a place picture" : n.place === "optional" ? "a place picture (optional)" : "",
   n.text === "required" ? "on-screen text" : n.text === "optional" ? "on-screen text (optional)" : ""].filter(Boolean).join(" · ");
 const SAMPLE = { place: "/template-samples/place.svg", chars: ["/template-samples/character-a.svg", "/template-samples/character-b.svg"],
+  things: ["/template-samples/thing-bird.svg", "/template-samples/thing-lotus.svg", "/template-samples/thing-pot.svg"],
   text: "The flute that stopped time", narration: "When the flute played, all of Vrindavan stood still to listen." };
 const tpUsedBy = (id) => S.projects.filter((p) => p.template === id || (p.templates || []).includes(id));
 
@@ -5609,8 +5799,8 @@ function renderTemplateMedia(tab) {
       ${help(audio ? "Your music, sound effects and voiceovers: the same files as Catalog → Audio (adding one here adds it there too). A template's Sound block can play one of them (its Track setting); otherwise one is picked by its mood. Find free ones with Openverse below."
         : "Your pictures: the same as Catalog → Images (adding one here adds it there too). A template's background block can show one of them (its Picture setting) instead of the scene's place, e.g. a logo backdrop for a title card.")}</div>
       <a href="/${audio ? "audio" : "images"}" class="small">Open in Catalog → ${audio ? "Audio" : "Images"}</a></div></div>
-    ${audio ? audioLibrary() + openverseBox() : imageLibrary() + commonsBox()}`;
-  if (audio) { wireAudioLibrary(); wireOpenverse(); } else { wireImageLibrary(); wireCommons(); }
+    ${audio ? audioLibrary() + openverseBox() : imageLibrary() + commonsBox() + lottieBox()}`;
+  if (audio) { wireAudioLibrary(); wireOpenverse(); } else { wireImageLibrary(); wireCommons(); wireLottie(); }
   foldCards(); lazyMedia();
 }
 // ------------------------------------------------------------ A scene as HTML and CSS (what a renderer is given)
@@ -5621,10 +5811,10 @@ function renderTemplateMedia(tab) {
 // opts: {duration (s), preview (show the sound label)}. Returns {html, duration}.
 function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
   const D = Math.max(1, Number(opts.duration) || 5.6), id = "ps" + Math.random().toString(36).slice(2, 9), S_ = `#${id}`;
-  const B = (k) => blockOf(slots[k]) || { motion: "none", settings: [] };
+  const B = (k) => blockOf(slots[k]) || (k === "things" && blockOf("things-corners")) || { motion: "none", settings: [] };   // a template from before the Things slot: small in the corners
   const val = (k, key) => { const s = (B(k).settings || []).find((x) => x.key === key); return settings[k]?.[key] ?? s?.default; };
   const num = (k, key, d) => { const v = Number(val(k, key)); return Number.isFinite(v) && val(k, key) !== "" && val(k, key) != null ? v : d; };
-  const layout = B("layout"), bg = B("background"), ch = B("character"), bt = B("big_text"), cap = B("captions"), cam = B("camera"), tr = B("transition"), snd = B("sound");
+  const layout = B("layout"), bg = B("background"), ch = B("character"), th = B("things"), bt = B("big_text"), cap = B("captions"), cam = B("camera"), tr = B("transition"), snd = B("sound");
   const n = layout.needs?.characters ?? 0, fontCss = (k) => { const f = fontOf(val(k, "font")); return `font-family:'${f.css}';font-weight:${f.weight}`; };
   const textAt = layout.motion === "one-left" ? "right" : val("layout", "text_at") || "top";
   const xs = n === 1 ? [layout.motion === "one-left" ? 28 : 50] : n === 2 ? [50 - num("layout", "gap", 30) / 2 - 10, 50 + num("layout", "gap", 30) / 2 + 10] : [];
@@ -5690,8 +5880,68 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
     if (rig) return `<div class="c c${i}" style="left:${x}%;height:${size}%;${anims([outer])}"><div class="rig" style="${i === 1 ? "transform:scaleX(-1);" : ""}${anims([...inner, walkBob])}">${rig.html}</div></div>`;
     return `<div class="c c${i}" style="left:${x}%;height:${size}%;${anims([outer])}"><img src="${esc(url)}" alt="" style="${i === 1 ? "transform:scaleX(-1);" : ""}${anims([...inner, walkBob])}"></div>`;
   }).join("");
-  // things: small props at the bottom corners, popping in after the characters
-  const thingHtml = (content.things || []).slice(0, 2).map((u, i) => `<div class="th" style="${i ? "right" : "left"}:5%;${anims([A(`th${i}`, "0%{transform:scale(0)}70%{transform:scale(1.12)}100%{transform:scale(1)}", 0.5, 0.9 + i * 0.3, { easing: "cubic-bezier(.2,.8,.3,1)" })])}"><img src="${esc(u)}" alt=""></div>`).join("");
+  // things: the scene's props and objects, placed by the Things block: small in the corners, one big in the centre
+  // (behind the characters), beside the character, or a row by the text. Sizes are % of the frame's width.
+  // Once in, a thing keeps moving (Moves: auto gives each thing a different gentle one), and a thing drawn as an SVG with
+  // named parts (ps-tail, ps-wing-l, ps-eyes…, see THING_PARTS) moves those parts too: a tail wags, wings flap.
+  const thingMove = (i, d) => {
+    const old = num("things", "bob", 0), m0 = val("things", "move") || (old ? "float" : "still"), a = num("things", "amount", old || 4) / 4;
+    const m = m0 === "auto" ? ["sway", "float", "breathe"][i % 3] : m0, t = d + 0.7, o = { iter: "infinite", fill: "none" }, k = 1 + i * 0.13;   // each thing a little out of step
+    return m === "float" ? A(`tf${i}`, `0%,100%{translate:0 0}50%{translate:0 -${(3 * a).toFixed(2)}%}`, 2.2 * k, t, o)
+      : m === "sway" ? A(`tf${i}`, `0%,100%{rotate:-${(3 * a).toFixed(2)}deg}50%{rotate:${(3 * a).toFixed(2)}deg}`, 2.6 * k, t, o)
+      : m === "wiggle" ? A(`tf${i}`, `0%,36%,100%{rotate:0deg}6%,18%,30%{rotate:${(5 * a).toFixed(2)}deg}12%,24%{rotate:-${(5 * a).toFixed(2)}deg}`, 2.4 * k, t, o)
+      : m === "breathe" ? A(`tf${i}`, `0%,100%{scale:1}50%{scale:${(1 + 0.03 * a).toFixed(3)}}`, 2.6 * k, t, o)
+      : m === "spin" ? A(`tf${i}`, "from{rotate:0deg}to{rotate:360deg}", 10 / a, t, { ...o, easing: "linear" })
+      : m === "tilt" ? A(`tf${i}`, `0%,100%{rotate:0deg}50%{rotate:${(7 * a).toFixed(2)}deg}`, 0.5 * k, t, o)
+      : m === "pulse" ? A(`tf${i}`, `0%,40%,100%{scale:1}10%{scale:${(1 + 0.06 * a).toFixed(3)}}20%{scale:1}30%{scale:${(1 + 0.04 * a).toFixed(3)}}`, 1.3 * k, t, o) : "";
+  };
+  const moveOrigin = (m) => m === "tilt" ? "transform-origin:15% 90%;" : m === "sway" || m === "wiggle" || m === "auto" ? "transform-origin:50% 90%;" : "";
+  const thingParts = (rig, i, d) => {   // the named parts of a drawn thing, each with its own small loop
+    const t = d + 0.6, o = { iter: "infinite", fill: "none" }, k = 1 + i * 0.11, P = (part, list) => { if (rig.parts.includes(part)) partCss.push(`${S_} .t${i} .p-${part}{${anims(list)}}`); };
+    Object.entries(THING_PARTS).forEach(([part, [frames, dur, easing]]) => P(part, [A(`tp${part}${i}`, frames, dur * k, t, { ...o, easing: easing || "ease-in-out" })]));
+  };
+  const thingBox = (u, i, w, x, y, behind) => {
+    const enter = val("things", "enter") || "pop", d = num("things", "delay", 0.9) + i * 0.3;
+    const a = enter === "fade" ? A(`th${i}`, "from{opacity:0}to{opacity:1}", 0.7, d)
+      : enter === "slide" ? A(`th${i}`, "from{opacity:0;transform:translateY(35%)}to{opacity:1;transform:none}", 0.7, d, { easing: "cubic-bezier(.2,.8,.3,1)" })
+      : A(`th${i}`, "0%{transform:scale(0)}70%{transform:scale(1.12)}100%{transform:scale(1)}", 0.5, d, { easing: "cubic-bezier(.2,.8,.3,1)" });
+    const f = thingMove(i, d), mv = moveOrigin(val("things", "move") === "auto" ? ["sway", "float", "breathe"][i % 3] : val("things", "move"));
+    const rig = typeof u === "object" && u?.svg ? rigSvg(u.svg, `${id}t${i}`, "xMidYMid meet") : null, url = typeof u === "object" ? u?.url : u;
+    if (rig) thingParts(rig, i, d);
+    const lt = rig ? "" : lottieOf(url);   // a saved LottieFiles animation: played by lottie-web (its still shows until it starts)
+    const look = rig ? `<div class="rig" style="${mv}${anims([f])}">${rig.html}</div>`
+      : lt ? `<div class="lt" data-lottie="${esc(lt)}" style="${mv}${anims([f])}"><img src="${esc(url)}" alt=""></div>` : `<img src="${esc(url)}" alt="" style="${mv}${anims([f])}">`;
+    return { behind, html: `<div class="th t${i}" style="width:${w.toFixed(1)}cqw;left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;${anims([a])}">${look}</div>` };
+  };
+  const thPics = th.motion === "none" ? [] : (content.things || []).slice(0, Math.max(1, Math.min(3, num("things", "count", th.motion === "row" ? 3 : th.motion === "corners" ? 2 : 1))));
+  const tw = num("things", "size", 20), ts = num("things", "support", 24), H = 9 / 16;   // a width in cqw is this much of the frame's height (9:16)
+  const clampX = (x, w) => Math.min(100 - w / 2 - 2, Math.max(w / 2 + 2, x));
+  const thBoxes = thPics.map((u, i) => {
+    if (th.motion === "hero") {
+      const at = val("things", "at") || "auto";
+      let hw = tw, hy = at === "top" ? 30 : at === "bottom" ? 64 : at === "middle" ? 50 : textAt === "middle" ? 26 : textAt === "bottom" ? 40 : 52;
+      if (at === "auto" && n) {   // with characters: in the gap between the text and their heads, made smaller to fit
+        const top = textAt === "top" ? 24 : 6, bottom = 100 - 3 - size + 8;
+        hw = Math.max(12, Math.min(tw, (bottom - top) / H)); hy = (top + bottom) / 2;
+      }
+      if (i === 0) return thingBox(u, 0, hw, 50, hy, true);
+      const sw = Math.min(ts, hw), x = 50 + (i === 1 ? -1 : 1) * (hw / 2 + sw * 0.2);
+      return thingBox(u, i, sw, clampX(x, sw), hy + hw * H * 0.12, false);   // level with it, at its sides (clear of the text)
+    }
+    if (th.motion === "beside") {
+      const open = n === 1 && xs[0] < 50 ? 1 : n === 1 && xs[0] > 50 ? -1 : 1;   // the side away from the character
+      const w = i ? ts : tw, side = i ? -open : open, cx = n === 2 ? 50 : (xs[0] ?? 50) + side * 30, cy = n ? 100 - 3 - size * 0.55 : 55;
+      return thingBox(u, i, w, clampX(cx + side * w * 0.15, w), n === 2 ? 100 - 3 - size - w * H / 2 + 4 : cy, false);
+    }
+    if (th.motion === "row") {
+      const k = thPics.length, gap = 4, x = 50 + (i - (k - 1) / 2) * (tw + gap);
+      const y = textAt === "bottom" ? 52 : textAt === "middle" ? 64 : textAt === "right" ? 70 : 34;
+      return thingBox(u, i, tw, clampX(x, tw), y, false);
+    }
+    const x = i === 1 ? 100 - 5 - tw / 2 : i === 2 ? 100 - 5 - tw / 2 : 5 + tw / 2;   // corners: low left, low right, high right
+    return thingBox(u, i, tw, x, i === 2 ? 30 : 80 - tw * H / 2, false);
+  });
+  const thingBack = thBoxes.filter((x) => x.behind).map((x) => x.html).join(""), thingHtml = thBoxes.filter((x) => !x.behind).map((x) => x.html).join("");
   // big text
   const text = content.text || "";
   let textHtml = "";
@@ -5751,8 +6001,10 @@ ${S_} .bg{position:absolute;inset:-2%}
 ${S_} .c{position:absolute;bottom:3%;transform:translateX(-50%);aspect-ratio:1/2}
 ${S_} .c img{height:100%;width:100%;display:block;object-fit:contain;object-position:bottom}
 ${S_} .c .rig{height:100%;width:100%}
-${S_} .th{position:absolute;bottom:20%;width:20%;aspect-ratio:1}
-${S_} .th img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 .4cqh .8cqh rgba(0,0,0,.35))}
+${S_} .th{position:absolute;aspect-ratio:1;translate:-50% -50%}
+${S_} .th img,${S_} .th .rig,${S_} .th .lt{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 .4cqh .8cqh rgba(0,0,0,.35))}
+${S_} .th .lt img{filter:none}
+${S_} .th .rig svg{width:100%;height:100%;display:block;overflow:visible}
 ${S_} .c .rig svg{height:100%;width:100%;display:block;overflow:visible}
 ${partCss.join("\n")}
 ${S_} .t{position:absolute;left:6%;right:6%;text-align:center;line-height:1.1}
@@ -5769,7 +6021,7 @@ ${S_} .tr{position:absolute;inset:0;pointer-events:none;opacity:0}
 ${S_} .snd{position:absolute;top:3%;left:4%;font-size:3.2cqh;color:#fff;background:rgba(0,0,0,.45);padding:.15em .5em;border-radius:99px;font-family:-apple-system,sans-serif}
 ${kf.join("\n")}`;
   const html = `<div id="${id}" class="ps-scene"><style>${css}</style>
-<div class="cam" style="${camOrigin}${anims([...camAnims, ...outAnims])}"><div class="bg" style="${bgLook};${anims([bgAnim])}"></div>${charHtml}${thingHtml}</div>
+<div class="cam" style="${camOrigin}${anims([...camAnims, ...outAnims])}"><div class="bg" style="${bgLook};${anims([bgAnim])}"></div>${thingBack}${charHtml}${thingHtml}</div>
 <div class="ov" style="${anims(outAnims)}">${textHtml}</div>
 ${capHtml}<div class="tr" style="${anims(trAnims)}"></div>${sndHtml}</div>`;
   return { html, duration: D };
@@ -5778,7 +6030,7 @@ ${capHtml}<div class="tr" style="${anims(trAnims)}"></div>${sndHtml}</div>`;
 // twice, never mix), each part named ps-<part> gets the class p-<part> and its pivot (data-pivot="x y" in the SVG's
 // own units, else: arms and legs at their top, the head at its bottom, the eyes and mouth at their centre), and it
 // fills its box standing on the bottom. Anything that could run is dropped again, to be safe. {html, parts}.
-function rigSvg(code, prefix) {
+function rigSvg(code, prefix, align = "xMidYMax meet") {
   const doc = new DOMParser().parseFromString(code, "image/svg+xml"), svg = doc.documentElement;
   if (svg.nodeName !== "svg" || doc.querySelector("parsererror")) return null;
   doc.querySelectorAll("script, foreignObject, iframe, object, embed").forEach((n) => n.remove());
@@ -5798,13 +6050,36 @@ function rigSvg(code, prefix) {
     el.classList.add(`p-${part}`);
     const pv = (el.getAttribute("data-pivot") || "").trim().split(/[\s,]+/).map(Number);
     const origin = pv.length === 2 && pv.every(Number.isFinite) ? `transform-box:view-box;transform-origin:${pv[0]}px ${pv[1]}px`
-      : `transform-box:fill-box;transform-origin:${/^(arm|leg)/.test(part) ? "50% 0%" : part === "head" ? "50% 100%" : "50% 50%"}`;
+      : `transform-box:fill-box;transform-origin:${PART_ORIGIN[part] || (/^(arm|leg)/.test(part) ? "50% 0%" : "50% 50%")}`;
     el.setAttribute("style", `${el.getAttribute("style") || ""};${origin}`);
   });
   svg.removeAttribute("width"); svg.removeAttribute("height");
-  svg.setAttribute("preserveAspectRatio", "xMidYMax meet");
+  svg.setAttribute("preserveAspectRatio", align);
   return { html: new XMLSerializer().serializeToString(svg), parts };
 }
+// Where a part turns from when its drawing gives no data-pivot="x y" (in the SVG's own units, which is best).
+const PART_ORIGIN = { head: "50% 100%", tail: "0% 50%", "wing-l": "100% 60%", "wing-r": "0% 60%", "ear-l": "50% 100%", "ear-r": "50% 100%", fin: "0% 50%", petals: "50% 100%", leaves: "50% 100%" };
+// The parts a drawn thing can name (id="ps-<part>"), and their loop: keyframes, seconds, easing. Pairs (-l, -r) are
+// mirrored: wings flap together, legs take turns, eyes blink together.
+const THING_PARTS = {
+  tail: ["0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}", 0.55],
+  "wing-l": ["0%,100%{transform:rotate(0)}50%{transform:rotate(-28deg)}", 0.45],
+  "wing-r": ["0%,100%{transform:rotate(0)}50%{transform:rotate(28deg)}", 0.45],
+  head: ["0%,100%{transform:rotate(0)}30%{transform:rotate(-6deg)}70%{transform:rotate(5deg)}", 3.2],
+  eyes: ["0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}", 3.4, "linear"],
+  "eye-l": ["0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}", 3.4, "linear"],
+  "eye-r": ["0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}", 3.4, "linear"],
+  "ear-l": ["0%,80%,100%{transform:rotate(0)}86%{transform:rotate(-14deg)}92%{transform:rotate(4deg)}", 2.6],
+  "ear-r": ["0%,80%,100%{transform:rotate(0)}86%{transform:rotate(14deg)}92%{transform:rotate(-4deg)}", 3.4],
+  "leg-l": ["0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}", 0.8],
+  "leg-r": ["0%,100%{transform:rotate(10deg)}50%{transform:rotate(-10deg)}", 0.8],
+  fin: ["0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}", 1.1],
+  petals: ["0%,100%{transform:scale(1)}50%{transform:scale(1.06)}", 2.8],
+  leaves: ["0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}", 2.4],
+  spin: ["from{transform:rotate(0)}to{transform:rotate(360deg)}", 3, "linear"],
+  glow: ["0%,100%{opacity:.55}50%{opacity:1}", 1.6],
+  flame: ["0%,100%{transform:scale(1,1)}25%{transform:scale(.94,1.08)}50%{transform:scale(1.05,.95)}75%{transform:scale(.97,1.05)}", 0.7],
+};
 // SVG characters' code, fetched once (scenes are drawn without waiting: a character not loaded yet shows as a picture).
 const SVG_TEXT = {};
 function svgChar(url) {
@@ -5813,7 +6088,7 @@ function svgChar(url) {
   if (!SVG_TEXT[url]) SVG_TEXT[url] = fetch(url).then((r) => r.ok ? r.text() : "").then((t) => { SVG_TEXT[url] = /<svg[\s>]/i.test(t) ? t : ""; return SVG_TEXT[url]; }).catch(() => (SVG_TEXT[url] = ""));
   return url;
 }
-setTimeout(() => SAMPLE.chars.forEach(svgChar), 0);   // the preview characters, loaded once
+setTimeout(() => [...SAMPLE.chars, ...SAMPLE.things].forEach(svgChar), 0);   // the preview characters, loaded once
 const svgChars = async (urls) => { await Promise.all(urls.map((u) => (svgChar(u), SVG_TEXT[u]))); return urls.map(svgChar); };
 // Plays a scene made of these blocks on a stage element, with sample pictures: the same HTML a renderer gets, looping.
 // play = false draws it still (as it looks a moment before it ends). Calling it again on the same stage replaces it.
@@ -5822,9 +6097,11 @@ function tplPreview(stage, slots, settings = {}, play = true, content = null, du
   const nChars = (blockOf(slots.layout)?.needs?.characters) ?? 0;
   const draw = () => {
     if (!stage.isConnected) return stage._stop?.();   // its page was left
-    const c0 = content || { place: SAMPLE.place, chars: SAMPLE.chars.slice(0, Math.max(nChars, 0)), text: SAMPLE.text, narration: SAMPLE.narration };
-    const { html } = sceneDoc(slots, settings, { ...c0, chars: (c0.chars || []).map(svgChar) }, { duration, preview: true });
+    const c0 = content || { place: SAMPLE.place, chars: SAMPLE.chars.slice(0, Math.max(nChars, 0)), things: SAMPLE.things, text: SAMPLE.text, narration: SAMPLE.narration };
+    const { html } = sceneDoc(slots, settings, { ...c0, chars: (c0.chars || []).map(svgChar), things: (c0.things || []).map(svgChar) }, { duration, preview: true });
+    stage._lt?.(); stage._lt = null;
     stage.innerHTML = html;
+    playLotties(stage, play).then((stop) => { stage._lt = stop; });
     if (!play) stage.querySelectorAll("*").forEach((el) => { el.style.animationPlayState = "paused"; el.style.animationDelay = "-4.5s"; });
   };
   draw();
@@ -5832,7 +6109,7 @@ function tplPreview(stage, slots, settings = {}, play = true, content = null, du
   if (loading.length) Promise.all(loading).then(() => { if (stage.isConnected && (stage._stop || !play)) draw(); });
   if (!play) return;
   const timer = setInterval(draw, duration * 1000 + 350);
-  stage._stop = () => { clearInterval(timer); stage._stop = null; };
+  stage._stop = () => { clearInterval(timer); stage._lt?.(); stage._lt = null; stage._stop = null; };
 }
 // A preview stage that plays while the pointer is on its card (cards on a page don't all play at once).
 // A preview spot: empty until ▶ is pressed (nothing is built or animated before that), ⏹ stops it and empties it
@@ -5865,61 +6142,92 @@ const soloSlots = (b) => ({ ...(tplOf("story-card")?.slots || {}), ...(b.kind ==
 // characters, big text, captions, camera, transitions, sound), Custom audios and Custom images.
 // /templates/<kind> (older links) opens Motion Instructions with that folder open.
 const TP_TABS = ["templates", "motion", "audios", "images"];
+let TP_PLAYING = "";
+const MI_OPEN = new Set();   // the Motion Instructions folders that are open (they stay open when a page is drawn again)   // what the play area is playing ("tpl:<id>" or "blk:<id>"), so it carries on when the page is drawn again
 function renderTemplates() {
   const kindOpen = TPL_SLOTS.includes(view.reelId) ? view.reelId : "";
   const tab = kindOpen ? "motion" : TP_TABS.includes(view.reelId) ? view.reelId : "templates";
   if (tab === "audios" || tab === "images") return renderTemplateMedia(tab);
+  if (renderTemplates.tab !== tab) TP_PLAYING = "";   // another tab: nothing carries on
+  renderTemplates.tab = tab;
   const list = tab === "templates" ? TPL().templates : TPL().blocks;
   const mine = list.filter((x) => !x.builtin), built = list.filter((x) => x.builtin);
+  const playBtn = `<span class="tp-card-play" aria-hidden="true">▶</span>`;   // shows ▶, or ⏹ while it plays
   const tplCard = (t) => `<div class="tp-card" data-tpl="${esc(t.id)}" tabindex="0" role="button">
-      ${previewBox("tp-small")}
-      <div class="tp-card-body"><div class="row between" style="gap:4px;align-items:flex-start"><b class="tp-name">${esc(t.name)}</b>
+      <div class="tp-card-body"><div class="row between" style="gap:4px;align-items:flex-start">${playBtn}<b class="tp-name grow">${esc(t.name)}</b>
         ${kebab(t.builtin ? [["open", "👁 Open"], ["dup", "⧉ Duplicate"]] : [["open", "✎ Edit"], ["dup", "⧉ Duplicate"], ["del", "🗑 Delete", "danger"]])}</div>
         <div class="muted tp-note">${esc(t.note || "")}</div>
         <div class="tp-needs">Needs: ${esc(needsText(t.needs))}</div>
         <div class="row" style="gap:4px;margin-top:auto"><span class="badge ${t.builtin ? "" : "ready"}">${t.builtin ? "built in" : "yours"}</span>${tpUsedBy(t.id).length ? `<span class="badge">${tpUsedBy(t.id).length} project${tpUsedBy(t.id).length === 1 ? "" : "s"}</span>` : ""}</div></div></div>`;
   const blkCard = (b) => `<div class="tp-card" data-blk="${esc(b.id)}" tabindex="0" role="button">
-      ${previewBox("tp-small")}
-      <div class="tp-card-body"><div class="row between" style="gap:4px;align-items:flex-start"><b class="tp-name">${esc(b.name)}</b>
-        ${kebab(b.builtin ? [["dup", "⧉ Duplicate to change"]] : [["edit", "✎ Edit"], ["dup", "⧉ Duplicate"], ["del", "🗑 Delete", "danger"]])}</div>
+      <div class="tp-card-body"><div class="row between" style="gap:4px;align-items:flex-start">${playBtn}<b class="tp-name grow">${esc(b.name)}</b>
+        ${kebab(b.builtin ? [["edit", "👁 Open"], ["dup", "⧉ Duplicate to change"]] : [["edit", "✎ Edit"], ["dup", "⧉ Duplicate"], ["del", "🗑 Delete", "danger"]])}</div>
         <div class="muted tp-note">${esc(b.note || "")}</div>
         <div class="row" style="gap:4px;margin-top:auto"><span class="badge ${b.builtin ? "" : "ready"}">${b.builtin ? "built in" : `yours · like ${esc(blockOf(b.base)?.name || b.base)}`}</span></div></div></div>`;
   const card = tab === "templates" ? tplCard : blkCard;
   // Motion Instructions: one folder per kind of block, like AI Scripts' folders per project; yours first in each
+  const paged = (key, xs) => { const pg = pageOf(key, xs), bar = pageBar(key, pg, xs.length); return `${bar}<div class="card-grid tp-grid">${pg.items.map(card).join("")}</div>${bar}`; };
+  if (kindOpen) MI_OPEN.add(kindOpen);
   const folders = () => TPL_SLOTS.map((k) => { const xs = [...mine, ...built].filter((b) => b.kind === k);
-    return `<details class="ib-group mi-group" data-kind="${k}" ${k === kindOpen ? "open" : ""}><summary><span class="mi-ic">${KIND_ICON[k]}</span> ${esc(kindName(k))}<span class="ep-hint">${xs.length} · ${esc(short(kindNote(k), 80))}</span></summary>
-      <div class="card-grid tp-grid">${xs.map(card).join("")}</div></details>`; }).join("");
+    return `<details class="ib-group mi-group" data-kind="${k}" ${MI_OPEN.has(k) ? "open" : ""}><summary data-pg-anchor="mi-${k}"><span class="mi-ic">${KIND_ICON[k]}</span> ${esc(kindName(k))}<span class="ep-hint">${xs.length} · ${esc(short(kindNote(k), 80))}</span></summary>
+      ${paged("mi-" + k, xs)}</details>`; }).join("");
   $("#main").innerHTML = `
     <nav class="page-tabs" aria-label="Templates"><span class="pt-title">${appIcon("templates", 22)} Templates</span>
       ${tpTabs(tab)}</nav>
     <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>${tab === "templates" ? "Templates" : "Motion Instructions"}</h2>
-      ${help(tab === "templates" ? "A template is how a scene made by the studio looks and moves: one block from each folder of Motion Instructions (layout, background, characters, big text, captions, camera, transition, sound), with its own settings. Every project can use any of them: a project picks the ones it uses and its default; a video and a scene can choose another; a scene can change one part. The pictures come from the scene's characters, places and things. Point at a card to play it; click it to open it. Built-in templates can't be changed: duplicate one to make it yours."
-        : "The building blocks of templates: how the picture is laid out, how the background, characters, big text and captions move, the camera, the transition to the next scene, and the sound. One folder per kind. Blocks are styles and moves, never pictures. Built-in ones can't be changed: duplicate one to make your own, with its own settings. Press ▶ on a card to play it in a sample scene.")}</div>
+      ${help(tab === "templates" ? "A template is how a scene made by the studio looks and moves: one block from each folder of Motion Instructions (layout, background, characters, big text, captions, camera, transition, sound), with its own settings. Every project can use any of them: a project picks the ones it uses and its default; a video and a scene can choose another; a scene can change one part. The pictures come from the scene's characters, places and things. Click a card to play it in the play area on the right; its ⋮ opens it to see or change it. Built-in templates can't be changed: duplicate one to make it yours."
+        : "The building blocks of templates: how the picture is laid out, how the background, characters, big text and captions move, the camera, the transition to the next scene, and the sound. One folder per kind. Blocks are styles and moves, never pictures. Built-in ones can't be changed: duplicate one to make your own, with its own settings. Click a card to play it in a sample scene, in the play area on the right; its ⋮ opens it.")}</div>
       ${tab === "templates" ? `<button type="button" class="icon-only" id="tp-new" data-tip="New template (starts as a copy of Story card)" aria-label="New template">＋</button>` : ""}</div></div>
-    ${tab === "motion" ? folders() : `${mine.length ? `<div class="side-title">Yours</div><div class="card-grid tp-grid">${mine.map(card).join("")}</div>` : ""}
-    <div class="side-title">Built in</div><div class="card-grid tp-grid">${built.map(card).join("")}</div>`}`;
+    <div class="tp-layout"><div class="tp-list">
+    ${tab === "motion" ? folders() : `${mine.length ? `<div class="side-title" data-pg-anchor="tp-mine">Yours</div>${paged("tp-mine", mine)}` : ""}
+    <div class="side-title" data-pg-anchor="tp-built">Built in</div>${paged("tp-built", built)}`}</div>
+    <div class="tp-play card" role="region" aria-label="Play area"><div class="row between" style="gap:6px"><b class="tp-play-name">Play area</b>
+      <button type="button" class="ghost small tp-play-stop" hidden data-tip="Stop it">⏹ Stop</button></div>
+      <div class="tp-pv tp-play-pv"><div class="tp-stage"></div><span class="tp-pv-note">Press ▶ on a card to play it here</span></div>
+      <div class="muted tp-play-note" style="font-size:12px">With sample pictures. Only one plays at a time.</div></div></div>`;
   if (kindOpen) setTimeout(() => $(`.mi-group[data-kind="${kindOpen}"]`)?.scrollIntoView({ block: "start" }), 0);
+  $$(".mi-group").forEach((d) => d.addEventListener("toggle", () => { if (d.open) MI_OPEN.add(d.dataset.kind); else MI_OPEN.delete(d.dataset.kind); }));
+  wirePageBars($("#main"), () => renderPage());
   $("#tp-new")?.addEventListener("click", () => go("template", "new"));
+  // the play area: one stage on the right; ▶ on a card plays that card there (again: stops it). It carries on after the
+  // page is drawn again (TP_PLAYING), and stops when another page is opened.
+  const pa = $(".tp-play"), paStage = $(".tp-stage", pa), paStop = () => {
+    paStage._stop?.(); paStage.innerHTML = ""; $(".tp-play-pv", pa).classList.remove("on"); $(".tp-play-stop", pa).hidden = true;
+    $(".tp-play-name", pa).textContent = "Play area"; $$(".tp-card.playing").forEach((c) => { c.classList.remove("playing"); $(".tp-card-play", c).textContent = "▶"; });
+    TP_PLAYING = "";
+  };
+  const paPlay = (el, name, get) => {
+    paStop();
+    const [slots, settings] = get();
+    tplPreview(paStage, slots, settings, true);
+    $(".tp-play-pv", pa).classList.add("on"); $(".tp-play-stop", pa).hidden = false; $(".tp-play-name", pa).textContent = "▶ " + name;
+    el.classList.add("playing"); $(".tp-card-play", el).textContent = "⏹";
+    TP_PLAYING = el.dataset.tpl ? "tpl:" + el.dataset.tpl : "blk:" + el.dataset.blk;
+  };
+  $(".tp-play-stop", pa).onclick = paStop;
+  const wirePlay = (el, name, get) => {   // clicking the card (not its ⋮) plays it in the play area; again stops it
+    const toggle = () => { hideTip(); if (el.classList.contains("playing")) paStop(); else paPlay(el, name, get); };
+    el.onclick = (e) => { if (!e.target.closest(".kebab")) toggle(); };
+    el.onkeydown = (e) => { if (e.target === el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggle(); } };
+    if (TP_PLAYING === (el.dataset.tpl ? "tpl:" + el.dataset.tpl : "blk:" + el.dataset.blk)) paPlay(el, name, get);
+  };
   $$("[data-tpl]").forEach((el) => {
     const t = tplOf(el.dataset.tpl);
-    wirePreviewBox($(".tp-pv", el), () => [t.slots, t.settings]);
+    wirePlay(el, t.name, () => [t.slots, t.settings]);
     const open = () => go("template", t.id);
-    el.onclick = (e) => { if (!e.target.closest(".kebab")) open(); };
-    el.onkeydown = (e) => { if (e.target === el && e.key === "Enter") open(); };
     el.addEventListener("kebab", (e) => {
       if (e.detail === "open") open();
       if (e.detail === "dup") { TPED.id = ""; go("template", "new~" + t.id); }
-      if (e.detail === "del" && confirm(`Delete the template “${t.name}”? This can't be undone.`)) call("DELETE", `templates/${t.id}`).then(() => toast(`Deleted “${t.name}”`)).catch(() => {});
+      if (e.detail === "del" && confirm(`Delete the template “${t.name}”? It moves to Recently deleted (⚙ ▾), where you can restore it.`)) call("DELETE", `templates/${t.id}`).then(() => toast(`Deleted “${t.name}”`)).catch(() => {});
     });
   });
   $$("[data-blk]").forEach((el) => {
     const b = blockOf(el.dataset.blk);
-    wirePreviewBox($(".tp-pv", el), () => [soloSlots(b), {}]);
-    el.onclick = (e) => { if (!e.target.closest(".kebab")) blockDialog(b, !b.builtin); };
+    wirePlay(el, b.name, () => [soloSlots(b), {}]);
     el.addEventListener("kebab", (e) => {
-      if (e.detail === "edit") blockDialog(b, true);
+      if (e.detail === "edit") blockDialog(b, !b.builtin);
       if (e.detail === "dup") blockDialog(b, false);
-      if (e.detail === "del" && confirm(`Delete the block “${b.name}”? This can't be undone.`)) call("DELETE", `templates/blocks/${b.id}`).then(() => toast(`Deleted “${b.name}”`)).catch(() => {});
+      if (e.detail === "del" && confirm(`Delete the block “${b.name}”? It moves to Recently deleted (⚙ ▾), where you can restore it.`)) call("DELETE", `templates/blocks/${b.id}`).then(() => toast(`Deleted “${b.name}”`)).catch(() => {});
     });
   });
 }
@@ -6033,7 +6341,7 @@ function renderTemplatePage(key) {
   const close = () => { pv.stop(); Object.assign(TPED, { id: "", st: null, dirty: false }); go("templates"); };
   $(".tp-cancel", root).onclick = () => { if (!TPED.dirty || confirm("Discard your changes to this template?")) close(); };
   $(".tp-del", root)?.addEventListener("click", async () => {
-    if (!confirm(`Delete the template “${t.name}”? This can't be undone.`)) return;
+    if (!confirm(`Delete the template “${t.name}”? It moves to Recently deleted (⚙ ▾), where you can restore it.`)) return;
     if (await call("DELETE", `templates/${t.id}`).catch(() => null)) { toast(`Deleted “${t.name}”`); close(); }
   });
   $(".tp-save", root).onclick = async () => {
@@ -6497,7 +6805,7 @@ function editProject(p, siteId = "") {
     $("#pic-note").textContent = "Removed when you press Save";
   });
   $("#project-del")?.addEventListener("click", async () => {
-    if (!confirm(`Delete project "${p.name}"?`)) return;
+    if (!confirm(`Delete project "${p.name}"? It moves to Recently deleted (⚙ ▾), where you can restore it.`)) return;
     await call("DELETE", `projects/${p.id}`).then(() => { $("#modal").close(); go(""); }).catch(() => {});
   });
 }
@@ -6551,8 +6859,85 @@ $$("[data-menu]").forEach((b) => b.onclick = () => {
   setMenu(false);
   if (b.dataset.menu === "storage") openSettings();
   if (b.dataset.menu === "backup") backupDialog();
+  if (b.dataset.menu === "bin") binDialog();
   if (b.dataset.menu === "help") go("help");
 });
+
+// ------------------------------------------------------------ Recently deleted (⚙ ▾): what was deleted, to restore or delete for good
+// Deleting in the studio moves the files into user-data/work/bin/; they stay there until deleted for good here.
+const BIN_KIND = { project: ["📁", "Project"], video: ["🎬", "Video"], clip: ["🎞", "Scene"], image: ["🖼", "Image"], audio: ["🎵", "Audio"], idea: ["💡", "Idea"],
+  instruction: ["📋", "Instruction"], watermark: ["💧", "Watermark"], template: ["▤", "Template"], block: ["🧩", "Motion block"] };
+const fmtBytes = (n) => n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : n >= 1e3 ? `${Math.round(n / 1e3)} KB` : `${n} B`;
+async function binDialog(keep = {}) {
+  const d = await call("GET", "bin").catch(() => null);
+  if (!d) return;
+  const m = $("#modal"), kinds = [...new Set(d.items.map((x) => x.kind))], picked = new Set((keep.picked || []).filter((id) => d.items.some((x) => x.id === id)));
+  let kind = kinds.includes(keep.kind) ? keep.kind : "", q = keep.q || "", last = null;
+  modal(`<div class="row between"><div class="row" style="gap:6px"><h2 style="margin:0">🗑 Recently deleted</h2>${help(`What you delete in the studio (projects, videos, scenes, images, audio, ideas, instructions, watermarks, your templates and blocks) comes here first, with its files, instead of being removed from your Mac. Restore puts it back where it was. Delete for good removes its files from this Mac, and can't be undone. Nothing leaves here by itself. Tick several (Shift-click ticks a run) to restore or delete them together. The files are kept in user-data/${d.folder}/.`)}</div>
+      <span class="muted" style="font-size:12px">${d.items.length} item${d.items.length === 1 ? "" : "s"} · ${fmtBytes(d.bytes)}</span></div>
+    ${d.items.length ? `<div class="row bin-bar">
+      <label class="check" style="margin:0"><input type="checkbox" class="bin-all"> All</label>
+      <input type="search" class="bin-q" placeholder="Search names" value="${esc(q)}" aria-label="Search deleted items">
+      <select class="bin-kind" aria-label="Kind"><option value="">Every kind</option>${kinds.map((k) => `<option value="${k}" ${k === kind ? "selected" : ""}>${(BIN_KIND[k] || ["•", k]).join(" ")}</option>`).join("")}</select>
+      <span class="bin-n muted"></span>
+      <button type="button" class="ghost small bin-restore" disabled>↺ Restore</button>
+      <button type="button" class="ghost small danger bin-delete" disabled>✕ Delete for good</button></div>
+    <div class="bin-list" role="list"></div>` : `<div class="empty" style="margin:16px 0">Nothing here. What you delete comes here first, so you can restore it.</div>`}
+    <div class="bin-fail"></div>
+    <div class="row" style="margin-top:14px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
+  m.classList.add("wide");
+  m.addEventListener("close", () => m.classList.remove("wide"), { once: true });
+  const root = $("#modal-body");
+  root.dataset.nodirty = "";   // ticking isn't a change to save
+  if (keep.failed?.length) $(".bin-fail", root).innerHTML = `<div class="alert warn" style="font-size:12px">${keep.failed.map((f) => `<div><b>${esc(f.name)}:</b> ${esc(f.error)}</div>`).join("")}</div>`;
+  if (!d.items.length) return;
+  const shown = () => d.items.filter((x) => (!kind || x.kind === kind) && (!q || x.name.toLowerCase().includes(q.toLowerCase())));
+  const row = (x) => { const [ic, label] = BIN_KIND[x.kind] || ["•", x.kind];
+    return `<div class="bin-row ${picked.has(x.id) ? "on" : ""}" role="listitem" data-id="${esc(x.id)}">
+      <input type="checkbox" class="bin-tick" ${picked.has(x.id) ? "checked" : ""} aria-label="Tick ${esc(x.name)}">
+      <span class="bin-ic" aria-hidden="true">${ic}</span>
+      <span class="bin-name"><b>${esc(x.name)}</b><span class="muted">${label} · deleted ${esc(fmtDate(x.deleted))} ${esc(new Date(x.deleted).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }))} · ${fmtBytes(x.bytes)} · ${x.files.length} file${x.files.length === 1 ? "" : "s"}</span></span>
+      <button type="button" class="mini-btn bin-one" data-act="restore" data-tip="Restore: put it back where it was" aria-label="Restore ${esc(x.name)}">↺</button>
+      <button type="button" class="mini-btn bin-one" data-act="delete" data-tip="Delete for good (can't be undone)" aria-label="Delete ${esc(x.name)} for good">✕</button></div>`; };
+  const draw = () => {
+    const xs = shown();
+    $(".bin-list", root).innerHTML = xs.map(row).join("") || `<div class="empty">No deleted item matches.</div>`;
+    const n = xs.filter((x) => picked.has(x.id)).length;
+    $(".bin-n", root).textContent = n ? `${n} ticked` : "";
+    $(".bin-restore", root).disabled = $(".bin-delete", root).disabled = !n;
+    $(".bin-restore", root).textContent = n > 1 ? `↺ Restore ${n}` : "↺ Restore";
+    $(".bin-delete", root).textContent = n > 1 ? `✕ Delete ${n} for good` : "✕ Delete for good";
+    $(".bin-all", root).checked = !!xs.length && n === xs.length;
+    $(".bin-all", root).indeterminate = n > 0 && n < xs.length;
+  };
+  const act = async (what, ids) => {
+    if (!ids.length) return;
+    const names = d.items.filter((x) => ids.includes(x.id)).map((x) => `“${x.name}”`);
+    if (what === "delete" && !confirm(`Delete ${ids.length === 1 ? names[0] : `these ${ids.length} items`} for good? Their files are removed from this Mac and can't be restored.`)) return;
+    const r = await call("POST", `bin/${what}`, { ids }).catch(() => null);
+    if (!r) return;
+    toast(`${what === "restore" ? "Restored" : "Deleted for good"}: ${r.done.length} item${r.done.length === 1 ? "" : "s"}${r.failed.length ? ` · ${r.failed.length} couldn't be` : ""}`);
+    if (what === "restore" && r.done.length) refresh(true);
+    binDialog({ kind, q, picked: [...picked].filter((id) => !r.done.includes(id)), failed: r.failed });
+  };
+  $(".bin-list", root).addEventListener("click", (e) => {
+    const r = e.target.closest(".bin-row"); if (!r) return;
+    const one = e.target.closest(".bin-one");
+    if (one) { act(one.dataset.act, [r.dataset.id]); return; }
+    const ids = shown().map((x) => x.id), i = ids.indexOf(r.dataset.id), on = !picked.has(r.dataset.id);
+    if (e.shiftKey && last != null && ids.includes(last)) {   // Shift-click: the whole run from the last one ticked
+      const j = ids.indexOf(last); ids.slice(Math.min(i, j), Math.max(i, j) + 1).forEach((id) => on ? picked.add(id) : picked.delete(id));
+    } else on ? picked.add(r.dataset.id) : picked.delete(r.dataset.id);
+    last = r.dataset.id;
+    draw();
+  });
+  $(".bin-all", root).onchange = (e) => { shown().forEach((x) => e.target.checked ? picked.add(x.id) : picked.delete(x.id)); draw(); };
+  $(".bin-q", root).oninput = (e) => { q = e.target.value; draw(); };
+  $(".bin-kind", root).onchange = (e) => { kind = e.target.value; draw(); };
+  $(".bin-restore", root).onclick = () => act("restore", shown().filter((x) => picked.has(x.id)).map((x) => x.id));
+  $(".bin-delete", root).onclick = () => act("delete", shown().filter((x) => picked.has(x.id)).map((x) => x.id));
+  draw();
+}
 
 // ------------------------------------------------------------ Export & import (⚙ ▾): a backup zip in user-data/work/exports/
 // Projects with their videos, the extras they use, and (only if ticked, with a passphrase) the sign-ins of every

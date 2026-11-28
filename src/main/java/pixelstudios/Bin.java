@@ -1,0 +1,179 @@
+package pixelstudios;
+
+import java.io.IOException;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+
+/**
+ * Recently deleted (Settings → Recently deleted): what's deleted in the studio isn't removed from the Mac straight
+ * away. Its files are moved into user-data/work/bin/&lt;id&gt;/files/ (at their own paths inside user-data/), with
+ * item.json saying what it was. From there it can be restored (the files go back and the studio reads them again) or
+ * deleted for good. Nothing leaves the bin by itself.
+ *
+ * <p>GET /bin → {items: [{id, kind, name, deleted, bytes, files}], bytes}; POST /bin/restore {ids} and
+ * POST /bin/delete {ids} → {done: [ids], failed: [{id, name, error}]}. Runs under Store.LOCK.
+ */
+final class Bin {
+    private Bin() {}
+
+    static Path dir() { return Layout.dir("bin"); }
+
+    /** Moves these files and folders (the ones that exist, inside user-data/) into the bin as one item. */
+    static void put(String kind, String name, List<Path> paths, Map<String, Object> meta) {
+        String id = "d-" + U.hex(4);
+        Path item = dir().resolve(id);
+        List<Object> moved = new ArrayList<>();
+        try {
+            for (Path p : paths) {
+                if (p == null) continue;
+                Path abs = p.toAbsolutePath().normalize();
+                Path root = Config.UD.toAbsolutePath().normalize(), bin = dir().toAbsolutePath().normalize();
+                if (!abs.startsWith(root) || abs.equals(root) || abs.startsWith(bin) || bin.startsWith(abs) || !Files.exists(abs)) continue;   // only things inside user-data, never a folder holding the bin
+                String rel = Store.udRel(abs);
+                if (moved.contains(rel)) continue;
+                Store.forget(abs);   // nothing waiting to be saved may bring it back
+                Path to = item.resolve("files").resolve(rel);
+                Files.createDirectories(to.getParent());
+                Files.move(abs, to);
+                moved.add(rel);
+                Store.touch(abs);
+            }
+        } catch (IOException e) { System.err.println("Couldn't move into Recently deleted: " + e.getMessage()); }
+        if (moved.isEmpty()) return;
+        Store.writeJson(item.resolve("item.json"), U.obj("id", id, "kind", kind, "name", name.isBlank() ? kind : name.strip(),
+                "deleted", U.stamp(), "files", moved, "meta", meta == null ? U.obj() : meta));
+    }
+
+    static void put(String kind, String name, List<Path> paths) { put(kind, name, paths, null); }
+
+    /** A file named by its path inside user-data/, or null when there's none. */
+    static Path ud(String rel) { return rel == null || rel.isBlank() ? null : Config.UD.resolve(rel); }
+
+    /** A picture path inside user-data, or null (only the folders the studio keeps pictures in). */
+    static Path picture(String udPath) { return Images.owned(udPath); }
+
+    static List<Map<String, Object>> items() {
+        List<Map<String, Object>> out = new ArrayList<>();
+        try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir(), Files::isDirectory)) {
+            for (Path d : ds) {
+                Map<String, Object> x = Store.readJson(d.resolve("item.json"));
+                if (x == null || !U.truthy(x, "id")) continue;
+                x = new LinkedHashMap<>(x);
+                x.put("bytes", size(d.resolve("files")));
+                out.add(x);
+            }
+        } catch (IOException ignored) { /* the bin is empty */ }
+        out.sort((a, b) -> U.str(b, "deleted").compareTo(U.str(a, "deleted")));
+        return out;
+    }
+
+    static long size(Path p) {
+        try (Stream<Path> s = Files.walk(p)) {
+            return s.filter(Files::isRegularFile).mapToLong(f -> { try { return Files.size(f); } catch (IOException e) { return 0; } }).sum();
+        } catch (IOException e) { return 0; }
+    }
+
+    /** Why this item can't go back now, or null. */
+    static String restoreError(Map<String, Object> x) {
+        Map<String, Object> meta = U.map(x.get("meta"));
+        for (Object o : U.list(x.get("files")))
+            if (Files.exists(Config.UD.resolve(String.valueOf(o)))) return "Something new is already where it was (" + o + ").";
+        switch (U.str(x, "kind")) {
+            case "video" -> { if (!U.str(meta, "project").isEmpty() && !Store.PROJECTS.containsKey(U.str(meta, "project"))) return "Its project is deleted: restore the project first."; }
+            case "clip" -> { if (!Store.REELS.containsKey(U.str(meta, "reel"))) return "Its video is deleted: restore the video first."; }
+            default -> { }
+        }
+        return null;
+    }
+
+    static void restore(Map<String, Object> x) throws IOException {
+        Path files = dir().resolve(U.str(x, "id")).resolve("files");
+        for (Object o : U.list(x.get("files"))) {
+            Path from = files.resolve(String.valueOf(o)), to = Config.UD.resolve(String.valueOf(o));
+            if (!Files.exists(from)) continue;
+            Files.createDirectories(to.getParent());
+            Files.move(from, to);
+            Store.touch(to);
+        }
+        reread(x);
+        Store.deleteTree(dir().resolve(U.str(x, "id")));
+    }
+
+    /** Reads what came back into the studio, the way it reads it on start. */
+    static void reread(Map<String, Object> x) {
+        Map<String, Object> meta = U.map(x.get("meta"));
+        String id = U.str(meta, "id");
+        switch (U.str(x, "kind")) {
+            case "image" -> { readInto(Store.IMAGES, Layout.dir("image-library").resolve(id + ".json")); Library.writeIndex(); }
+            case "audio" -> readInto(Store.AUDIO, Layout.dir("audio").resolve(id + ".json"));
+            case "idea" -> readInto(Store.IDEAS, Layout.dir("ideas").resolve(id + ".json"));
+            case "watermark" -> readInto(Store.WATERMARKS, Layout.dir("watermarks").resolve(id + ".json"));
+            case "project" -> readInto(Store.PROJECTS, Store.projectPath(id));
+            case "instruction" -> Instructions.load();
+            case "template", "block" -> Templates.reload();
+            case "video" -> {
+                Map<String, Object> r = Store.readReel(Layout.dir("reels").resolve(U.str(meta, "folder")));
+                if (r != null) { Store.REELS.put(U.str(r, "id"), r); Store.touchReel(r); }
+            }
+            case "clip" -> {
+                Map<String, Object> reel = Store.REELS.get(U.str(meta, "reel"));
+                Map<String, Object> c = reel == null ? null : Store.readJson(Store.clipPath(reel, id));
+                if (c == null) return;
+                List<Object> clips = U.list(reel.get("clips"));
+                clips.removeIf(o -> U.str(U.map(o), "id").equals(id));
+                clips.add(Math.max(0, Math.min(clips.size(), (int) U.num(meta, "index"))), U.clean(c));
+                reel.put("final_stale", U.truthy(reel, "final"));
+                Store.saveReel(reel);
+                Store.touchReel(reel);
+            }
+            default -> { }
+        }
+    }
+
+    private static void readInto(Map<String, Map<String, Object>> map, Path f) {
+        Map<String, Object> o = Store.readJson(f);
+        if (o != null && U.truthy(o, "id")) map.put(U.str(o, "id"), U.clean(o));
+    }
+
+    static Api.Resp route(Api.Req q) {
+        List<String> p = q.parts();
+        if (p.isEmpty() || !p.get(0).equals("bin")) return null;
+        if (p.size() == 1 && q.method().equals("GET")) {
+            List<Map<String, Object>> xs = items();
+            return Api.Resp.ok(U.obj("items", new ArrayList<Object>(xs), "bytes", xs.stream().mapToLong(x -> (long) U.num(x, "bytes")).sum(), "folder", Store.udRel(dir())));
+        }
+        if (p.size() != 2 || !q.method().equals("POST") || !List.of("restore", "delete").contains(p.get(1))) return null;
+        boolean restore = p.get(1).equals("restore");
+        List<Object> done = new ArrayList<>(), failed = new ArrayList<>();
+        List<Map<String, Object>> picked = new ArrayList<>();
+        for (Object o : U.list(q.body().get("ids"))) {
+            String id = String.valueOf(o);
+            Map<String, Object> x = id.matches("d-[0-9a-f]{8}") ? Store.readJson(dir().resolve(id).resolve("item.json")) : null;
+            if (x == null) failed.add(U.obj("id", id, "name", id, "error", "It's no longer in Recently deleted."));
+            else picked.add(x);
+        }
+        if (restore) picked.sort((a, b) -> Integer.compare(order(a), order(b)));   // a project before its videos, a video before its scenes
+        for (Map<String, Object> x : picked) {
+            String id = U.str(x, "id");
+            try {
+                if (restore) {
+                    String bad = restoreError(x);
+                    if (bad != null) { failed.add(U.obj("id", id, "name", U.str(x, "name"), "error", bad)); continue; }
+                    restore(x);
+                } else Store.deleteTree(dir().resolve(id));
+                done.add(id);
+            } catch (IOException e) { failed.add(U.obj("id", id, "name", U.str(x, "name"), "error", e.getMessage())); }
+        }
+        return Api.Resp.ok(U.obj("done", done, "failed", failed));
+    }
+
+    private static int order(Map<String, Object> x) {
+        return switch (U.str(x, "kind")) { case "project" -> 0; case "video" -> 1; case "clip" -> 2; default -> 3; };
+    }
+}

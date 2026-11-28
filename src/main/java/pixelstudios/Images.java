@@ -93,10 +93,16 @@ final class Images {
 
     /** Delete a picture this app saved (only ever inside the folders it saves pictures in). */
     static void delete(String udPath) {
-        if (udPath == null || udPath.isEmpty()) return;
-        Path p = Config.UD.resolve(udPath).toAbsolutePath().normalize();
-        if (pictureRoots().stream().noneMatch(r -> p.startsWith(r.toAbsolutePath().normalize())) || !EXT.contains(Main.ext(p))) return;
+        Path p = owned(udPath);
+        if (p == null) return;
         try { Files.deleteIfExists(p); } catch (IOException ignored) { /* already gone */ }
+    }
+
+    /** A picture this app saved, as a path (only inside the folders it saves pictures in), or null. */
+    static Path owned(String udPath) {
+        if (udPath == null || udPath.isEmpty()) return null;
+        Path p = Config.UD.resolve(udPath).toAbsolutePath().normalize();
+        return pictureRoots().stream().noneMatch(r -> p.startsWith(r.toAbsolutePath().normalize())) || !EXT.contains(Main.ext(p)) ? null : p;
     }
 
     /** Where the app keeps pictures: images/, watermark pictures, site icons, and story pictures inside a video's folder. */

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<!-- A sample thing with named parts: the Things block wags ps-tail, flaps ps-wing-l, tilts ps-head and blinks ps-eyes. data-pivot is where each part turns from. -->
+<ellipse cx="100" cy="184" rx="46" ry="7" fill="rgba(0,0,0,.22)"/>
+<g stroke="#7a3d12" stroke-width="5" stroke-linecap="round"><path d="M92 150 v28 m0 0 l-8 4 m8 -4 l8 4"/><path d="M112 150 v28 m0 0 l-8 4 m8 -4 l8 4"/></g>
+<g id="ps-tail" data-pivot="58 118"><path d="M60 112 C36 100 16 98 8 104 C20 112 30 118 58 126Z" fill="#2f6fb3"/><path d="M60 118 C38 116 20 124 14 134 C28 136 42 132 60 126Z" fill="#245a94"/></g>
+<ellipse cx="100" cy="122" rx="48" ry="36" fill="#3d86d1"/>
+<path d="M70 132 C84 158 128 160 142 128 C128 140 92 144 70 132Z" fill="#f3d9a4"/>
+<g id="ps-head" data-pivot="128 104"><circle cx="138" cy="84" r="26" fill="#3d86d1"/><path d="M160 80 L184 88 L160 96Z" fill="#f2a93b"/><path d="M160 88 L182 88 L160 96Z" fill="#d98a1c"/>
+<g id="ps-eyes" data-pivot="146 78"><circle cx="146" cy="78" r="7" fill="#fff"/><circle cx="148" cy="78" r="4" fill="#1c1c28"/><circle cx="149.5" cy="76.5" r="1.4" fill="#fff"/></g>
+<path d="M122 66 C126 54 136 50 142 58" stroke="#2f6fb3" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+<g id="ps-wing-l" data-pivot="104 104"><path d="M104 104 C82 96 58 104 52 124 C70 128 92 124 108 114Z" fill="#2a64a8"/><path d="M98 108 C82 106 68 112 62 122" stroke="#5fa3e6" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+</svg>

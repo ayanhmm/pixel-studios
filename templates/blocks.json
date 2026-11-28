@@ -17,6 +17,11 @@
    "How characters come in and what they do while on screen."
   ],
   [
+   "things",
+   "Things",
+   "The scene's things (props and objects): how big their pictures are, where they sit, how many show and how they come in."
+  ],
+  [
    "big_text",
    "Big text",
    "The scene's on-screen text: its look and how it appears."
@@ -1632,6 +1637,359 @@
     }
    ],
    "instruction": "Sound: music under the voice: the track with id {track} from the audio library if set, otherwise a Upbeat track chosen by mood. Volume {volume}%; {duck} means lower it further while the voice speaks; fade it in and out over {fade} s; loop or trim it to the scene's length."
+  },
+  {
+   "id": "things-corners",
+   "kind": "things",
+   "name": "Small in the corners",
+   "motion": "corners",
+   "note": "Small props low in the corners, beside the characters: the first left, the second right, a third high on the right.",
+   "settings": [
+    {
+     "key": "size",
+     "label": "How big",
+     "type": "number",
+     "default": 20,
+     "min": 8,
+     "max": 45,
+     "step": 1,
+     "unit": "% of the width"
+    },
+    {
+     "key": "count",
+     "label": "How many",
+     "type": "number",
+     "default": 2,
+     "min": 1,
+     "max": 3,
+     "step": 1,
+     "unit": ""
+    },
+    {
+     "key": "enter",
+     "label": "Comes in",
+     "type": "select",
+     "default": "pop",
+     "options": [
+      "pop",
+      "slide",
+      "fade"
+     ]
+    },
+    {
+     "key": "delay",
+     "label": "Comes in at",
+     "type": "number",
+     "default": 0.9,
+     "min": 0,
+     "max": 10,
+     "step": 0.1,
+     "unit": "s"
+    },
+    {
+     "key": "move",
+     "label": "Moves",
+     "type": "select",
+     "default": "auto",
+     "options": [
+      "auto",
+      "still",
+      "float",
+      "sway",
+      "wiggle",
+      "breathe",
+      "spin",
+      "tilt",
+      "pulse"
+     ]
+    },
+    {
+     "key": "amount",
+     "label": "How much",
+     "type": "number",
+     "default": 4,
+     "min": 1,
+     "max": 10,
+     "step": 1,
+     "unit": ""
+    }
+   ],
+   "instruction": "Things: up to {count} of the scene's things as small props, each {size}% of the frame width: the first low on the left, the second low on the right, a third high on the right. They come in with a {enter} at {delay} s, one after another. Once in, each keeps moving: {move}, by {amount} of 10 (auto: each thing a different gentle movement: sway, float, breathe; still: none). A thing drawn with named parts (ps-tail, ps-wing-l, ps-eyes…) also moves those parts."
+  },
+  {
+   "id": "things-hero",
+   "kind": "things",
+   "name": "Big in the centre",
+   "motion": "hero",
+   "note": "One big picture in the middle of the frame (the hero), with up to two smaller ones beside it. For title and picture scenes.",
+   "settings": [
+    {
+     "key": "size",
+     "label": "How big",
+     "type": "number",
+     "default": 55,
+     "min": 20,
+     "max": 90,
+     "step": 1,
+     "unit": "% of the width"
+    },
+    {
+     "key": "count",
+     "label": "How many",
+     "type": "number",
+     "default": 1,
+     "min": 1,
+     "max": 3,
+     "step": 1,
+     "unit": ""
+    },
+    {
+     "key": "support",
+     "label": "The others",
+     "type": "number",
+     "default": 24,
+     "min": 10,
+     "max": 45,
+     "step": 1,
+     "unit": "% of the width"
+    },
+    {
+     "key": "at",
+     "label": "Where",
+     "type": "select",
+     "default": "auto",
+     "options": [
+      "auto",
+      "top",
+      "middle",
+      "bottom"
+     ]
+    },
+    {
+     "key": "enter",
+     "label": "Comes in",
+     "type": "select",
+     "default": "pop",
+     "options": [
+      "pop",
+      "slide",
+      "fade"
+     ]
+    },
+    {
+     "key": "delay",
+     "label": "Comes in at",
+     "type": "number",
+     "default": 0.9,
+     "min": 0,
+     "max": 10,
+     "step": 0.1,
+     "unit": "s"
+    },
+    {
+     "key": "move",
+     "label": "Moves",
+     "type": "select",
+     "default": "breathe",
+     "options": [
+      "auto",
+      "still",
+      "float",
+      "sway",
+      "wiggle",
+      "breathe",
+      "spin",
+      "tilt",
+      "pulse"
+     ]
+    },
+    {
+     "key": "amount",
+     "label": "How much",
+     "type": "number",
+     "default": 4,
+     "min": 1,
+     "max": 10,
+     "step": 1,
+     "unit": ""
+    }
+   ],
+   "instruction": "Things: the scene's first thing as one big centre picture, {size}% of the frame width, placed {at} (auto: away from the big text), behind the characters; up to {count} in all, the others {support}% wide at its lower corners. They come in with a {enter} at {delay} s. Once in, each keeps moving: {move}, by {amount} of 10 (auto: each thing a different gentle movement: sway, float, breathe; still: none). A thing drawn with named parts (ps-tail, ps-wing-l, ps-eyes…) also moves those parts."
+  },
+  {
+   "id": "things-beside",
+   "kind": "things",
+   "name": "Beside the character",
+   "motion": "beside",
+   "note": "A picture beside the character, on its open side, as if it's showing it; a second one smaller on the other side.",
+   "settings": [
+    {
+     "key": "size",
+     "label": "How big",
+     "type": "number",
+     "default": 35,
+     "min": 15,
+     "max": 60,
+     "step": 1,
+     "unit": "% of the width"
+    },
+    {
+     "key": "count",
+     "label": "How many",
+     "type": "number",
+     "default": 1,
+     "min": 1,
+     "max": 2,
+     "step": 1,
+     "unit": ""
+    },
+    {
+     "key": "support",
+     "label": "The other",
+     "type": "number",
+     "default": 18,
+     "min": 8,
+     "max": 40,
+     "step": 1,
+     "unit": "% of the width"
+    },
+    {
+     "key": "enter",
+     "label": "Comes in",
+     "type": "select",
+     "default": "pop",
+     "options": [
+      "pop",
+      "slide",
+      "fade"
+     ]
+    },
+    {
+     "key": "delay",
+     "label": "Comes in at",
+     "type": "number",
+     "default": 0.9,
+     "min": 0,
+     "max": 10,
+     "step": 0.1,
+     "unit": "s"
+    },
+    {
+     "key": "move",
+     "label": "Moves",
+     "type": "select",
+     "default": "auto",
+     "options": [
+      "auto",
+      "still",
+      "float",
+      "sway",
+      "wiggle",
+      "breathe",
+      "spin",
+      "tilt",
+      "pulse"
+     ]
+    },
+    {
+     "key": "amount",
+     "label": "How much",
+     "type": "number",
+     "default": 4,
+     "min": 1,
+     "max": 10,
+     "step": 1,
+     "unit": ""
+    }
+   ],
+   "instruction": "Things: the scene's first thing {size}% of the frame width beside the character, on its open side at chest height, in front of it; with {count} things, the second {support}% wide on the other side. They come in with a {enter} at {delay} s. Once in, each keeps moving: {move}, by {amount} of 10 (auto: each thing a different gentle movement: sway, float, breathe; still: none). A thing drawn with named parts (ps-tail, ps-wing-l, ps-eyes…) also moves those parts."
+  },
+  {
+   "id": "things-row",
+   "kind": "things",
+   "name": "A row by the text",
+   "motion": "row",
+   "note": "Up to three pictures side by side, just under the big text (above it when the text is at the bottom).",
+   "settings": [
+    {
+     "key": "size",
+     "label": "How big",
+     "type": "number",
+     "default": 26,
+     "min": 10,
+     "max": 32,
+     "step": 1,
+     "unit": "% of the width"
+    },
+    {
+     "key": "count",
+     "label": "How many",
+     "type": "number",
+     "default": 3,
+     "min": 1,
+     "max": 3,
+     "step": 1,
+     "unit": ""
+    },
+    {
+     "key": "enter",
+     "label": "Comes in",
+     "type": "select",
+     "default": "pop",
+     "options": [
+      "pop",
+      "slide",
+      "fade"
+     ]
+    },
+    {
+     "key": "delay",
+     "label": "Comes in at",
+     "type": "number",
+     "default": 0.9,
+     "min": 0,
+     "max": 10,
+     "step": 0.1,
+     "unit": "s"
+    },
+    {
+     "key": "move",
+     "label": "Moves",
+     "type": "select",
+     "default": "auto",
+     "options": [
+      "auto",
+      "still",
+      "float",
+      "sway",
+      "wiggle",
+      "breathe",
+      "spin",
+      "tilt",
+      "pulse"
+     ]
+    },
+    {
+     "key": "amount",
+     "label": "How much",
+     "type": "number",
+     "default": 4,
+     "min": 1,
+     "max": 10,
+     "step": 1,
+     "unit": ""
+    }
+   ],
+   "instruction": "Things: up to {count} of the scene's things side by side in a row, each {size}% of the frame width, just under the big text (above it when the text is at the bottom). They come in with a {enter} at {delay} s, left to right. Once in, each keeps moving: {move}, by {amount} of 10 (auto: each thing a different gentle movement: sway, float, breathe; still: none). A thing drawn with named parts (ps-tail, ps-wing-l, ps-eyes…) also moves those parts."
+  },
+  {
+   "id": "things-none",
+   "kind": "things",
+   "name": "No things",
+   "motion": "none",
+   "note": "The scene's things aren't shown.",
+   "settings": [],
+   "instruction": "Things: none shown."
   }
  ]
 }

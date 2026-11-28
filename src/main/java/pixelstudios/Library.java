@@ -46,7 +46,8 @@ final class Library {
     static Map<String, Object> imageOut(Map<String, Object> a) {
         Map<String, Object> o = new java.util.LinkedHashMap<>(a);
         o.put("url", "user-data/" + U.str(a, "file"));
-        o.put("kind", U.str(a, "file").toLowerCase(Locale.ROOT).endsWith(".svg") ? "svg" : "picture");   // drawn in code, or a picture
+        o.put("kind", !U.str(a, "lottie").isEmpty() ? "lottie" : U.str(a, "file").toLowerCase(Locale.ROOT).endsWith(".svg") ? "svg" : "picture");   // an animation (its picture is its still), drawn in code, or a picture
+        if (!U.str(a, "lottie").isEmpty()) o.put("lottie_url", "user-data/" + U.str(a, "lottie"));
         if (!o.containsKey("tags")) o.put("tags", List.of());
         return o;
     }
@@ -74,8 +75,8 @@ final class Library {
             List<Object> all = new ArrayList<>();
             for (Object o : list(Store.IMAGES)) {
                 Map<String, Object> x = U.map(o), e = new java.util.LinkedHashMap<>();
-                for (String k : List.of("id", "name", "tags", "rig", "file", "source", "license", "license_name", "creator", "credit", "landing", "created")) if (x.get(k) != null && !"".equals(x.get(k))) e.put(k, x.get(k));
-                e.put("kind", U.str(x, "file").toLowerCase(Locale.ROOT).endsWith(".svg") ? "svg" : "picture");
+                for (String k : List.of("id", "name", "tags", "rig", "file", "source", "license", "license_name", "creator", "credit", "landing", "lottie", "created")) if (x.get(k) != null && !"".equals(x.get(k))) e.put(k, x.get(k));
+                e.put("kind", !U.str(x, "lottie").isEmpty() ? "lottie" : U.str(x, "file").toLowerCase(Locale.ROOT).endsWith(".svg") ? "svg" : "picture");
                 e.put("url", "/user-data/" + U.str(x, "file"));
                 all.add(e);
             }
@@ -160,9 +161,8 @@ final class Library {
                 return Api.Resp.ok(audioOut(a));
             }
             if (q.method().equals("DELETE")) {
-                Store.AUDIO.remove(U.str(a, "id"));
-                Files.deleteIfExists(Config.UD.resolve(U.str(a, "file")));
-                Files.deleteIfExists(audioDir().resolve(U.str(a, "id") + ".json"));
+                Store.AUDIO.remove(U.str(a, "id"));   // into Recently deleted, to restore or delete for good
+                Bin.put("audio", U.str(a, "name"), java.util.Arrays.asList(Bin.ud(U.str(a, "file")), audioDir().resolve(U.str(a, "id") + ".json")), U.obj("id", U.str(a, "id")));
                 Store.touch(audioDir().resolve(U.str(a, "id") + ".json"));
                 return Api.Resp.ok(U.obj("ok", true));
             }
@@ -205,9 +205,8 @@ final class Library {
                 return Api.Resp.ok(imageOut(e));
             }
             if (q.method().equals("DELETE")) {
-                Store.IMAGES.remove(U.str(e, "id"));
-                Images.delete(U.str(e, "file"));
-                Files.deleteIfExists(imageDir().resolve(U.str(e, "id") + ".json"));
+                Store.IMAGES.remove(U.str(e, "id"));   // into Recently deleted
+                Bin.put("image", U.str(e, "name"), java.util.Arrays.asList(Bin.picture(U.str(e, "file")), Lottie.owned(U.str(e, "lottie")), imageDir().resolve(U.str(e, "id") + ".json")), U.obj("id", U.str(e, "id")));
                 Store.touch(imageDir().resolve(U.str(e, "id") + ".json"));
                 writeIndex();
                 return Api.Resp.ok(U.obj("ok", true));

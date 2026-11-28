@@ -33,7 +33,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SERVERS = {"java": ["./run.sh"]}
-PORT, IG_PORT, G_PORT, OV_PORT, CM_PORT = 8799, 8798, 8797, 8796, 8795
+PORT, IG_PORT, G_PORT, OV_PORT, CM_PORT, LT_PORT = 8799, 8798, 8797, 8796, 8795, 8794
 B = f"http://127.0.0.1:{PORT}"
 CHUNK = 262144   # small upload pieces so a short test video needs several (and one can fail)
 
@@ -112,6 +112,46 @@ class FakeCommons(_Base):
             self.send_response(200); self.send_header("Content-Length", str(len(body))); self.end_headers()
             return self.wfile.write(body)
         self.send({"error": "not found"}, 404)
+
+
+class FakeLottie(_Base):
+    """A stand-in for LottieFiles' GraphQL search: a tiger (kept), a loader (user-interface), a famous mouse (a brand),
+    a 5 MB elephant (too big) and one whose pictures are kept outside it (refused when saved); their files."""
+    PNG = b""
+    NODES = {1: ("Cute tiger", 9000), 2: ("Loading spinner", 4000), 3: ("Mickey dance", 6000), 4: ("Big elephant", 5_000_000), 5: ("Outside pictures owl", 7000)}
+    SEEN = []
+
+    def node(self, i):
+        name, size = self.NODES[i]
+        base = f"http://127.0.0.1:{LT_PORT}/files/{i}"
+        return {"id": i, "name": name, "url": f"https://lottiefiles.com/animations/x-{i}", "gifUrl": base + ".gif", "jsonUrl": base + ".json", "imageUrl": base + ".png",
+                "lottieFileSize": size, "frameRate": 30, "downloads": 10 * i, "likesCount": 6 - i, "createdBy": {"username": "/ana", "firstName": "Ana", "lastName": "Painter"}}
+
+    def do_POST(self):
+        b = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        FakeLottie.SEEN.append(b)
+        q, v = b.get("query", ""), b.get("variables", {})
+        if "searchPublicAnimations" in q:
+            assert "String!" in q   # LottieFiles wants the words as a required string
+            return self.send({"data": {"searchPublicAnimations": {"pageInfo": {"hasNextPage": True, "endCursor": "YXJyYXk6NA=="}, "edges": [{"node": self.node(i)} for i in self.NODES]}}})
+        if "publicAnimation(" in q:
+            i = int(v.get("id", 0))
+            return self.send({"data": {"publicAnimation": self.node(i) if i in self.NODES else None}})
+        self.send({"errors": [{"message": "bad query"}]}, 400)
+
+    def do_GET(self):
+        f = self.path.rsplit("/", 1)[1]
+        if f.endswith(".png"):
+            body = self.PNG
+        elif f.endswith(".json"):
+            anim = {"v": "5.7.0", "fr": 30, "ip": 0, "op": 60, "w": 512, "h": 512, "layers": [{"ty": 4, "nm": "body", "shapes": []}], "assets": []}
+            if f.startswith("5"):
+                anim["assets"] = [{"id": "img_0", "w": 10, "h": 10, "u": "images/", "p": "img_0.png"}]
+            body = json.dumps(anim).encode()
+        else:
+            return self.send({"error": "not found"}, 404)
+        self.send_response(200); self.send_header("Content-Length", str(len(body))); self.end_headers()
+        self.wfile.write(body)
 
 
 class FakeOpenverse(_Base):
@@ -2002,8 +2042,15 @@ def t_templates(ctx):
     projects, videos and scenes (with a scene's own parts)."""
     T = state()["templates"]
     kinds = [k[0] for k in T["kinds"]]
-    assert kinds == ["layout", "background", "character", "big_text", "captions", "camera", "transition", "sound"], kinds
+    assert kinds == ["layout", "background", "character", "things", "big_text", "captions", "camera", "transition", "sound"], kinds
     assert all(any(b["kind"] == k and b["builtin"] for b in T["blocks"]) for k in kinds)
+    # things keep moving once they're in: Moves (with auto, sway, pulse…) and How much, on every placement but "none"
+    for b in (b for b in T["blocks"] if b["kind"] == "things" and b["id"] != "things-none"):
+        keys = {s["key"]: s for s in b["settings"]}
+        assert "bob" not in keys and {"move", "amount"} <= set(keys), b["id"]
+        assert {"auto", "still", "sway", "wiggle", "breathe", "spin", "tilt", "pulse", "float"} == set(keys["move"]["options"]), b["id"]
+        assert "{move}" in b["instruction"] and "{amount}" in b["instruction"], b["id"]
+    assert all("things" in t["slots"] for t in T["templates"] if t["builtin"])
     sc = next(t for t in T["templates"] if t["id"] == "story-card")
     assert sc["builtin"] and sc["needs"] == {"characters": 1, "place": "required", "text": "optional"}, sc["needs"]
     assert next(t for t in T["templates"] if t["id"] == "two-characters")["needs"]["characters"] == 2
@@ -2361,6 +2408,47 @@ def t_commons(ctx):
     assert sv["id"] not in {x["id"] for x in idx["images"]}
 
 
+def t_lottie(ctx):
+    """LottieFiles: search leaves out user-interface animations, brands and big files unless asked; save keeps a still
+    picture plus the animation file (served only from images/lottie/), with licence and credit; refused when its pictures
+    are kept outside it; the image index lists it as an animation; deleting it takes both files to Recently deleted."""
+    assert call("GET", "/api/lottie/search?q=")[0] == 400
+    d = ok("/api/lottie/search?q=tiger", method="GET")
+    assert [x["name"] for x in d["results"]] == ["Cute tiger", "Outside pictures owl"] and d["hidden"] == 3 and d["next"] == "YXJyYXk6NA==", d
+    t = d["results"][0]
+    assert t["license"] == "lottie" and t["license_name"] == "Lottie Simple License" and "by Ana Painter" in t["credit"] and "via LottieFiles" in t["credit"] and t["safe"], t
+    assert FakeLottie.SEEN[-1]["variables"]["q"] == "tiger"
+    names = lambda q: [x["name"] for x in ok("/api/lottie/search?q=x&" + q, method="GET")["results"]]
+    assert "Loading spinner" in names("ui=1") and "Mickey dance" not in names("ui=1")
+    mk = next(x for x in ok("/api/lottie/search?q=x&brands=1", method="GET")["results"] if x["name"] == "Mickey dance")
+    assert mk["safe"] is False and "brand" in mk["warning"], mk
+    assert names("sort=downloads&ui=1&brands=1") == ["Outside pictures owl", "Mickey dance", "Loading spinner", "Cute tiger"]   # the 5 MB one never
+    ok("/api/lottie/search?q=x&after=YXJyYXk6NA==", method="GET")
+    assert FakeLottie.SEEN[-1]["variables"]["after"] == "YXJyYXk6NA=="
+    for bad in ({}, {"id": 3}, {"id": 5}, {"id": 99}, {"id": 1, "tags": ["x" * 31]}):
+        assert call("POST", "/api/lottie/save", bad)[0] in (400, 404), bad
+    im = ok("/api/lottie/save", {"id": 1, "tags": "thing, animal"})["image"]
+    assert im["kind"] == "lottie" and im["tags"] == ["thing", "animal", "lottiefiles", "animated"] and im["source"] == "lottiefiles" and im["file"].endswith(".png"), im
+    assert im["lottie"].startswith("media/images/lottie/") and im["lottie_url"] == "user-data/" + im["lottie"] and im["lottie_info"]["seconds"] == 2.0 and im["license_name"] == "Lottie Simple License", im
+    assert (ctx["data"] / im["lottie"]).is_file() and (ctx["data"] / im["file"]).is_file()
+    assert ok("/api/lottie/save", {"id": 1})["existing"] is True
+    br = ok("/api/lottie/save", {"id": 3, "allow": True})["image"]
+    assert br["license_warning"], br
+    st, body = call("GET", "/" + urllib.parse.quote(im["lottie_url"]))
+    assert st == 200 and body["fr"] == 30, (st, body)
+    assert call("GET", "/user-data/media/image-index.json")[0] == 403   # other JSON is never served
+    idx = {x["id"]: x for x in json.loads((ctx["data"] / "media" / "image-index.json").read_text())["images"]}
+    assert idx[im["id"]]["kind"] == "lottie" and idx[im["id"]]["lottie"] == im["lottie"], idx[im["id"]]
+    ok(f"/api/images/{im['id']}", method="DELETE")
+    assert not (ctx["data"] / im["lottie"]).exists()
+    item = next(x for x in ok("/api/bin", method="GET")["items"] if x["meta"].get("id") == im["id"])
+    assert any(f.endswith(".json") and "lottie" in f for f in item["files"]), item
+    ok("/api/bin/restore", {"ids": [item["id"]]})
+    assert (ctx["data"] / im["lottie"]).is_file() and any(x["id"] == im["id"] and x["kind"] == "lottie" for x in state()["images"])
+    for x in (im, br):
+        ok(f"/api/images/{x['id']}", method="DELETE")
+
+
 def t_instructions(ctx):
     """Concepts → User's instructions: cards the owner turns on and off; the ones that are on are in one Markdown file."""
     for bad in ({"title": "", "text": "x"}, {"title": "x", "text": ""}, {"title": "x", "text": "y", "group": "x" * 41}, {"title": "x" * 101, "text": "y"}):
@@ -2402,6 +2490,51 @@ def t_instructions(ctx):
     ok(f"/api/projects/{p['id']}", method="DELETE")
 
 
+def t_bin(ctx):
+    """Recently deleted: what's deleted moves into work/bin/ with its files; restore puts it back (and the studio reads
+    it again), delete for good removes it; many at once; a video can't come back before its project."""
+    data = ctx["data"]
+    bin_ = lambda: ok("/api/bin", method="GET")
+    start = {x["id"] for x in bin_()["items"]}
+    new = lambda: [x for x in bin_()["items"] if x["id"] not in start]
+    img = ok("/api/images/code", {"name": "Bin test", "svg": RIGGED, "tags": ["thing"]})
+    ok(f"/api/images/{img['id']}", method="DELETE")
+    assert not (data / img["file"]).exists() and img["id"] not in {x["id"] for x in state()["images"]}
+    [it] = new()
+    assert it["kind"] == "image" and it["name"] == "Bin test" and it["bytes"] > 0 and img["file"] in it["files"], it
+    assert (data / "work" / "bin" / it["id"] / "files" / img["file"]).exists()
+    assert img["id"] not in (data / "media" / "image-index.json").read_text()
+    r = ok("/api/bin/restore", {"ids": [it["id"]]})
+    assert r["done"] == [it["id"]] and not r["failed"] and (data / img["file"]).exists() and not new()
+    assert img["id"] in {x["id"] for x in state()["images"]} and img["id"] in (data / "media" / "image-index.json").read_text()
+    # a project, its video and one of its scenes: restored together in the right order (asked in any order)
+    pr = ok("/api/projects", {"name": "Bin project", "topic": "t", "site": "kling", "format": "vertical"})
+    rr = new_reel(pr["id"], "Bin video", ["one", "two"])
+    c0 = rr["clips"][0]["id"]
+    ok(f"/api/reels/{rr['id']}/clips/{c0}", method="DELETE")
+    assert [c["id"] for c in reel(rr["id"])["clips"]] == [rr["clips"][1]["id"]]
+    ok(f"/api/reels/{rr['id']}", method="DELETE")
+    ok(f"/api/projects/{pr['id']}", method="DELETE")
+    xs = {x["kind"]: x for x in new()}
+    assert set(xs) == {"clip", "video", "project"} and xs["project"]["name"] == "Bin project" and xs["video"]["name"] == "Bin video", xs
+    r = ok("/api/bin/restore", {"ids": [xs["video"]["id"]]})   # its project is still deleted
+    assert not r["done"] and "project" in r["failed"][0]["error"], r
+    r = ok("/api/bin/restore", {"ids": [xs["clip"]["id"], xs["video"]["id"], xs["project"]["id"], "d-00000000"]})
+    assert len(r["done"]) == 3 and [f["id"] for f in r["failed"]] == ["d-00000000"], r
+    assert pr["id"] in {x["id"] for x in state()["projects"]} and [c["id"] for c in reel(rr["id"])["clips"]] == [c0, rr["clips"][1]["id"]]
+    # deleted for good: gone from the bin and from the Mac
+    ins = ok("/api/instructions", {"title": "Bin rule", "text": "x"})
+    ok(f"/api/instructions/{ins['id']}", method="DELETE")
+    ok(f"/api/images/{img['id']}", method="DELETE")
+    ids = [x["id"] for x in new()]
+    assert len(ids) == 2
+    r = ok("/api/bin/delete", {"ids": ids})
+    assert sorted(r["done"]) == sorted(ids) and not new() and not any((data / "work" / "bin" / i).exists() for i in ids) and not (data / img["file"]).exists()
+    ok(f"/api/reels/{rr['id']}", method="DELETE"); ok(f"/api/projects/{pr['id']}", method="DELETE")
+    ok("/api/bin/delete", {"ids": [x["id"] for x in new()]})
+    assert call("POST", "/api/bin/restore", {"ids": ["../x"]})[1]["failed"]
+
+
 def t_template_spec(ctx):
     """A scene's full instructions for its template (blocks, values, filled instructions), and its own tweaks."""
     T = state()["templates"]
@@ -2433,7 +2566,7 @@ GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, 
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "commons": t_commons, "instructions": t_instructions}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin}
 
 
 # ================================================================ runner
@@ -2488,7 +2621,7 @@ def main():
                  "googleAuth": f"http://127.0.0.1:{G_PORT}/auth", "googleToken": f"http://127.0.0.1:{G_PORT}/token",
                  "googleRevoke": f"http://127.0.0.1:{G_PORT}/revoke", "youtubeApi": f"http://127.0.0.1:{G_PORT}/yt",
                  "youtubeUpload": f"http://127.0.0.1:{G_PORT}/upload", "youtubeThumbnail": f"http://127.0.0.1:{G_PORT}/thumb", "openverseApi": f"http://127.0.0.1:{OV_PORT}/v1",
-                 "commonsApi": f"http://127.0.0.1:{CM_PORT}/w/api.php"}.items():
+                 "commonsApi": f"http://127.0.0.1:{CM_PORT}/w/api.php", "lottieApi": f"http://127.0.0.1:{LT_PORT}/graphql"}.items():
         settings = "\n".join(f"{k} = {v}" if line.split("=")[0].strip() == k else line for line in settings.splitlines())
     (tmp / "settings.txt").write_text(settings)
     videos = {"tall": make_video(tmp / "tall.mp4", 720, 1280, 3, audio=True, rate=24),
@@ -2503,7 +2636,8 @@ def main():
     png = tmp / "cm.png"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=red:s=300x400", "-frames:v", "1", str(png)], check=True)
     FakeCommons.PNG = png.read_bytes()
-    for port, h in ((IG_PORT, FakeInstagram), (G_PORT, FakeGoogle), (OV_PORT, FakeOpenverse), (CM_PORT, FakeCommons)):
+    FakeLottie.PNG = FakeCommons.PNG
+    for port, h in ((IG_PORT, FakeInstagram), (G_PORT, FakeGoogle), (OV_PORT, FakeOpenverse), (CM_PORT, FakeCommons), (LT_PORT, FakeLottie)):
         threading.Thread(target=ThreadingHTTPServer(("127.0.0.1", port), h).serve_forever, daemon=True).start()
     env = {**os.environ, "PIXEL_STUDIOS_DATA": str(data), "PIXEL_STUDIOS_PORT": str(PORT),
            "PIXEL_STUDIOS_SETTINGS": str(tmp / "settings.txt"), "PIXEL_STUDIOS_CHUNK": str(CHUNK), "PIXEL_STUDIOS_FAST_SCHEDULE": "1"}

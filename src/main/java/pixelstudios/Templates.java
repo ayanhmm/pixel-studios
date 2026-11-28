@@ -29,10 +29,12 @@ import java.util.Map;
 final class Templates {
     private Templates() {}
 
-    static final List<String> SLOTS = List.of("layout", "background", "character", "big_text", "captions", "camera", "transition", "sound");
+    static final List<String> SLOTS = List.of("layout", "background", "character", "things", "big_text", "captions", "camera", "transition", "sound");
     private static Map<String, Object> builtinFile, builtinTemplatesFile;
     private static final Map<String, Map<String, Object>> MY_BLOCKS = new LinkedHashMap<>(), MY_TEMPLATES = new LinkedHashMap<>();
     private static boolean loaded;
+    /** The block a slot gets in a template made before that slot existed (things: small in the corners, as they were). */
+    static final Map<String, String> SLOT_DEFAULTS = Map.of("things", "things-corners");
 
     static Path dir() { return Config.UD.resolve("templates"); }
     static Path blockPath(String kind, String id) { return dir().resolve("blocks").resolve(kind).resolve(id + ".json"); }
@@ -57,6 +59,16 @@ final class Templates {
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir().resolve("templates"), "*.json")) {
             for (Path f : ds) { Map<String, Object> t = Store.readJson(f); if (t != null && U.truthy(t, "id")) MY_TEMPLATES.put(U.str(t, "id"), U.clean(t)); }
         } catch (IOException ignored) { /* none yet */ }
+        for (Map<String, Object> t : U.maps(builtinTemplatesFile.get("templates"))) fillSlots(t);
+        for (Map<String, Object> t : MY_TEMPLATES.values()) fillSlots(t);
+    }
+
+    /** A slot added since the template was made gets its default block (in memory; the file is rewritten when it's saved). */
+    static void fillSlots(Map<String, Object> t) {
+        Map<String, Object> slots = new LinkedHashMap<>(U.map(t.get("slots")));
+        boolean added = false;
+        for (Map.Entry<String, String> e : SLOT_DEFAULTS.entrySet()) if (!slots.containsKey(e.getKey())) { slots.put(e.getKey(), e.getValue()); added = true; }
+        if (added) t.put("slots", slots);
     }
 
     static synchronized void reload() { loaded = false; MY_BLOCKS.clear(); MY_TEMPLATES.clear(); load(); }
@@ -490,7 +502,7 @@ final class Templates {
             if (!uses.isEmpty()) return Api.Resp.err(400, "It's used by " + String.join(", ", uses) + ". Change those first.");
             MY_BLOCKS.remove(p.get(2));
             Path f = blockPath(U.str(mine, "kind"), p.get(2));
-            Files.deleteIfExists(f);
+            Bin.put("block", U.str(mine, "name"), List.of(f), U.obj("id", p.get(2)));   // into Recently deleted
             Store.touch(f);
             return Api.Resp.ok(U.obj("ok", true));
         }
@@ -539,8 +551,7 @@ final class Templates {
             if (!MY_TEMPLATES.containsKey(p.get(1))) return Api.Resp.err(404, "No such template.");
             List<String> uses = usesOfTemplate(p.get(1));
             if (!uses.isEmpty()) return Api.Resp.err(400, "It's used by " + String.join(", ", uses) + ". Change those first.");
-            MY_TEMPLATES.remove(p.get(1));
-            Files.deleteIfExists(templatePath(p.get(1)));
+            Bin.put("template", U.str(MY_TEMPLATES.remove(p.get(1)), "name"), List.of(templatePath(p.get(1))), U.obj("id", p.get(1)));   // into Recently deleted
             Store.touch(templatePath(p.get(1)));
             return Api.Resp.ok(U.obj("ok", true));
         }
