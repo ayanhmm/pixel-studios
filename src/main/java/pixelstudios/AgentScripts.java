@@ -118,12 +118,12 @@ public final class AgentScripts {
             if (in.get(k) != null && !"".equals(in.get(k)) && Scenes.videoError(U.obj(k, in.get(k))) == null)
                 out.put(k, k.equals("template") ? Templates.resolve(in.get(k)) : in.get(k) instanceof String s ? s.strip() : in.get(k));
         List<Object> items = new ArrayList<>();
-        for (Object o : U.list(in.get("story_items"))) {
+        for (Object o : U.list(in.get(in.containsKey("images") ? "images" : "story_items"))) {   // story_items: the older name
             Map<String, Object> x = U.map(o);
             if (U.str(x, "name").isBlank()) continue;
             items.add(U.obj("kind", Story.KINDS.contains(U.str(x, "kind")) ? U.str(x, "kind") : "character", "name", U.str(x, "name").strip(), "notes", U.str(x, "notes").strip()));
         }
-        if (!items.isEmpty()) out.put("story_items", items);
+        if (!items.isEmpty()) out.put("images", items);
         if (!Store.PROJECTS.containsKey(U.str(out, "project"))) {
             if (!U.str(out, "project").isEmpty()) out.put("project_unknown", U.str(out, "project"));
             out.put("project", "");
@@ -186,7 +186,7 @@ public final class AgentScripts {
             for (String k : TEXT_FIELDS) if (body.containsKey(k)) merged.put(k, body.get(k));
             if (body.containsKey("prompts")) merged.put("prompts", body.get("prompts"));
             for (String k : Scenes.VIDEO_KEYS) if (body.containsKey(k)) merged.put(k, body.get(k));
-            if (body.containsKey("story_items")) merged.put("story_items", body.get("story_items"));
+            if (body.containsKey("images")) merged.put("images", body.get("images"));
             Map<String, Object> s = clean(merged);
             s.remove("project_unknown");
             if (U.str(s, "project").isEmpty() && !body.containsKey("project")) s.put("project", U.str(was, "project"));
@@ -204,13 +204,13 @@ public final class AgentScripts {
             if (body.containsKey("prompts")) s.put("prompts", clean(U.obj("prompts", body.get("prompts"))).get("prompts"));
             Map<String, Object> changed = clean(body);   // the owner's own choices on the page win over the agent's
             for (String k : Scenes.VIDEO_KEYS) if (body.containsKey(k)) { if (changed.containsKey(k)) s.put(k, changed.get(k)); else s.remove(k); }
-            if (body.containsKey("story_items")) s.put("story_items", changed.get("story_items"));
+            if (body.containsKey("images")) s.put("images", changed.get("images"));
             String pid = U.truthy(body, "project_id") ? U.str(body, "project_id") : U.str(s, "project");
             if (!Store.PROJECTS.containsKey(pid)) return Api.Resp.err(400, "Pick a project for this video.");
             String stage = body.containsKey("stage") ? U.str(body, "stage") : "script";
             Map<String, Object> make = U.obj("project_id", pid, "title", s.get("title"), "script", s.get("script"), "prompts", s.get("prompts"), "stage", stage);
             for (String k : Scenes.VIDEO_KEYS) if (s.containsKey(k)) make.put(k, s.get(k));
-            if (s.containsKey("story_items")) make.put("story_items", s.get("story_items"));
+            if (s.containsKey("images")) make.put("images", s.get("images"));
             Api.Resp r = Api.handleLocked(new Api.Req("POST", List.of("reels"), make, new byte[0], null, ""));
             if (r == null || r.status() != 200) return r;
             String rid = U.str(U.map(r.body()), "id");

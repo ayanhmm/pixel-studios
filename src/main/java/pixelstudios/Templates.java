@@ -36,7 +36,7 @@ final class Templates {
     /** The block a slot gets in a template made before that slot existed (things: small in the corners, as they were). */
     static final Map<String, String> SLOT_DEFAULTS = Map.of("things", "things-corners");
 
-    static Path dir() { return Config.UD.resolve("templates"); }
+    static Path dir() { return Layout.dir("templates"); }   // user-data/catalog/ (Catalog)
     static Path blockPath(String kind, String id) { return dir().resolve("blocks").resolve(kind).resolve(id + ".json"); }
     static Path templatePath(String id) { return dir().resolve("templates").resolve(id + ".json"); }
 
@@ -201,9 +201,9 @@ final class Templates {
         Map<String, Object> n = needs(withOverrides(t, U.map(clip.get("overrides"))));
         int chars = 0, places = 0;
         List<String> noPic = new ArrayList<>();
-        Map<String, Object> pics = U.map(clip.get("pictures"));   // the scene's own pictures take the place of the story's
+        Map<String, Object> pics = U.map(clip.get("images"));   // the scene's own pictures take the place of the story's
         boolean ownChars = !U.list(pics.get("characters")).isEmpty(), ownPlace = U.truthy(pics, "place");
-        for (Object o : U.list(clip.get("story_refs"))) {
+        for (Object o : U.list(clip.get("image_refs"))) {
             Map<String, Object> x = Story.item(reel, String.valueOf(o));
             if (x == null) continue;
             String kind = U.str(x, "kind");
@@ -282,13 +282,13 @@ final class Templates {
                 "length_hint", clip.get("length"), "camera_words", U.str(clip, "camera"), "language", video.get("language"), "voice", video.get("voice"), "subtitles", video.get("subtitles"));
         for (String kind : Story.KINDS) {
             List<Object> xs = new ArrayList<>();
-            for (Object o : U.list(clip.get("story_refs"))) {
+            for (Object o : U.list(clip.get("image_refs"))) {
                 Map<String, Object> x = Story.item(reel, String.valueOf(o));
                 if (x != null && U.str(x, "kind").equals(kind))
                     xs.add(U.obj("name", U.str(x, "name"), "notes", U.str(x, "notes"), "picture", U.truthy(x, "image") ? "user-data/" + U.str(x, "image") : ""));
             }
-            List<Object> own = kind.equals("place") ? (U.truthy(clip, "pictures") && U.truthy(U.map(clip.get("pictures")), "place") ? List.of(U.map(clip.get("pictures")).get("place")) : List.of())
-                    : U.list(U.map(clip.get("pictures")).get(kind + "s"));
+            List<Object> own = kind.equals("place") ? (U.truthy(clip, "images") && U.truthy(U.map(clip.get("images")), "place") ? List.of(U.map(clip.get("images")).get("place")) : List.of())
+                    : U.list(U.map(clip.get("images")).get(kind + "s"));
             if (!own.isEmpty()) {   // the scene's own pictures (from your images) instead of the story's
                 xs.clear();
                 for (Object id : own) { Map<String, Object> img = Store.IMAGES.get(String.valueOf(id)); if (img != null) xs.add(U.obj("name", U.str(img, "name"), "notes", "", "picture", "user-data/" + U.str(img, "file"))); }
@@ -307,22 +307,22 @@ final class Templates {
         return out;
     }
 
-    /** Why a scene's own pictures can't be used, or null: {place?: image id, characters?: [ids] (at most 3), things?: [ids] (at most 5: Spread evenly shows 5, other Things blocks 3),
+    /** Why a scene's own pictures can't be used, or null: {place?: image id, characters?: [ids] (at most 3), things?: [ids] (at most 10: Spread evenly shows 5, other Things blocks 3),
      *  thing_sizes?: [% for the 1st, 2nd, 3rd thing, 50 to 200; 100 = as the template says]}. */
     static String picturesError(Object v) {
         if (v == null) return null;
-        if (!(v instanceof Map)) return "pictures must be {place, characters, things}";
+        if (!(v instanceof Map)) return "images must be {place, characters, things}";
         Map<String, Object> m = U.map(v);
         for (String k : m.keySet()) if (!List.of("place", "characters", "things", "thing_sizes").contains(k)) return "unknown part '" + k + "' (place, characters, things or thing_sizes)";
         if (m.get("thing_sizes") != null) {
-            if (!(m.get("thing_sizes") instanceof List<?> sz) || sz.size() > 5) return "thing_sizes must be a list of at most 5 sizes";
+            if (!(m.get("thing_sizes") instanceof List<?> sz) || sz.size() > 10) return "thing_sizes must be a list of at most 10 sizes";
             for (Object o : sz) if (!(o instanceof Number n) || n.doubleValue() < 50 || n.doubleValue() > 200) return "each thing size is 50 to 200 (%)";
         }
         if (U.truthy(m, "place") && !Store.IMAGES.containsKey(U.str(m, "place"))) return "no image '" + U.str(m, "place") + "' in your images";
         for (String k : List.of("characters", "things")) {
             if (m.get(k) != null && !(m.get(k) instanceof List)) return k + " must be a list of image ids";
             List<Object> ids = U.list(m.get(k));
-            int most = k.equals("characters") ? 3 : 5;   // a scene draws up to 3 characters; up to 5 things (Spread evenly; other blocks show 3)
+            int most = k.equals("characters") ? 3 : 10;   // a scene draws up to 3 characters; up to 10 things (spread out as best fits; a block that shows fewer spreads them when given more)
             if (ids.size() > most) return "at most " + most + " " + k;
             for (Object id : ids) if (!Store.IMAGES.containsKey(String.valueOf(id))) return "no image '" + id + "' in your images";
         }

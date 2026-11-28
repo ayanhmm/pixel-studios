@@ -237,7 +237,7 @@ final class LocalModels {
 
     /** Connections section a role is shown in: voices and music in Audio, word timing in Captions, image makers in Images, scorers in Scoring, the rest in Video. */
     static String defaultSection(String role) {
-        return switch (role) { case "voice", "music" -> "audio"; case "timing" -> "caption"; case "image" -> "image"; case "score" -> "scoring"; default -> "generation"; };
+        return switch (role) { case "voice", "music" -> "audio"; case "timing" -> "captions"; case "image" -> "images"; case "score" -> "scoring"; default -> "video"; };
     }
 
     // ------------------------------------------------------------ running (outside the lock)

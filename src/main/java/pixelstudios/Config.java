@@ -46,7 +46,7 @@ public final class Config {
             int eq = line.indexOf('=');
             if (eq < 0) fail("settings.txt line " + n + ": expected 'name = value'");
             String key = line.substring(0, eq).strip(), val = line.substring(eq + 1).strip();
-            if (SITE_KEYS.containsKey(key)) {   // a site in Connections: video generation, clipping, captions, audio or images
+            if (SITE_KEYS.containsKey(key)) {   // a site in Connections: video, clipping, captions, audio, images or scoring (a website or an open API)
                 String[] parts = val.split("\\|", -1);
                 for (int i = 0; i < parts.length; i++) parts[i] = parts[i].strip();
                 if (parts.length < 2 || !parts[1].startsWith("https://"))
@@ -55,7 +55,9 @@ public final class Config {
                         "note", parts.length > 2 ? parts[2] : "",
                         "domains", U.splitDomains(parts.length > 3 ? parts[3] : ""),
                         "plan", parts.length > 4 && !parts[4].isEmpty() ? parts[4] : "free + paid", "custom", false,
-                        "kind", SITE_KEYS.get(key));
+                        "kind", SITE_KEYS.get(key), "type", key.endsWith("api") ? "api" : "website");
+                if (parts.length > 5 && parts[5].startsWith("https://")) site.put("test", parts[5]);   // an open API's Test address
+                if (parts.length > 6 && parts[6].startsWith("{")) site.put("test_body", parts[6]);    // and what it sends (JSON: then it's a POST)
                 BUILTIN_SITES.put((String) site.get("id"), site);
             } else {
                 VALUES.put(key, val);
@@ -92,11 +94,22 @@ public final class Config {
     public static String host() { String h = VALUES.getOrDefault("host", "pixelstudios.localhost").strip(); return h.isEmpty() ? "pixelstudios.localhost" : h; }
     public static String siteUrl() { return "http://" + host() + ":" + PORT + "/"; }
 
-    /** "generation" (AI video sites) or "clipping" (sites that cut long videos into shorts). */
-    /** settings.txt line names, and the catalog section each one fills. */
-    public static final Map<String, String> SITE_KEYS = java.util.Map.of("site", "generation", "clipsite", "clipping", "capsite", "caption", "audiosite", "audio", "imagesite", "image", "scoresite", "scoring");
-    public static final java.util.List<String> KINDS = java.util.List.of("generation", "clipping", "caption", "audio", "image", "scoring");   // scoring: rates a generation against what it was meant to show (not used by projects yet)
-    public static String siteKind(Map<String, Object> site) { if (site == null) return ""; String k = U.str(site, "kind"); return KINDS.contains(k) ? k : "generation"; }
+    /** Connections' sections, as the screen names them: video (AI sites that make video), clipping (cut long videos into
+     *  shorts), captions, audio, images, scoring (rates a generation against what it was meant to show; not used yet). */
+    public static final java.util.List<String> KINDS = java.util.List.of("video", "clipping", "captions", "audio", "images", "scoring");
+    /** settings.txt line names → the section each fills: "…site" lines are websites, "…api" lines open APIs. The older
+     *  names (site, clipsite, capsite, scoresite) still work. */
+    public static final Map<String, String> SITE_KEYS = new LinkedHashMap<>();
+    static {
+        Map<String, String> word = new LinkedHashMap<>();
+        for (String k : KINDS) word.put(k, k);
+        word.put("caption", "captions"); word.put("image", "images");
+        for (var e : word.entrySet()) { SITE_KEYS.put(e.getKey() + "site", e.getValue()); SITE_KEYS.put(e.getKey() + "api", e.getValue()); }
+        SITE_KEYS.putAll(Map.of("site", "video", "clipsite", "clipping", "capsite", "captions", "scoresite", "scoring", "scoreapi", "scoring"));
+    }
+    /** A kind as it's named now (older records said generation, caption and image). */
+    public static String normKind(String k) { return switch (k) { case "generation" -> "video"; case "caption" -> "captions"; case "image" -> "images"; default -> k; }; }
+    public static String siteKind(Map<String, Object> site) { if (site == null) return ""; String k = normKind(U.str(site, "kind")); return KINDS.contains(k) ? k : "video"; }
 
     // ------------------------------------------------------------ sites (built-in + the user's own)
 

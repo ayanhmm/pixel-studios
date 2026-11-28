@@ -26,90 +26,96 @@ youtubeThumbnail = https://www.googleapis.com/upload/youtube/v3/thumbnails/set
 # Links to a video once it is up ({id} = the video's id).
 youtubeWatchUrl = https://www.youtube.com/watch?v={id}
 youtubeShortsUrl = https://www.youtube.com/shorts/{id}
-# Openverse: WordPress's free search of openly licensed audio (no account, no key). Connections > Audio > Openverse searches it.
+# Openverse: WordPress's free search of openly licensed audio (no account, no key). Catalog > Audios > Openverse searches it.
 openverseApi = https://api.openverse.org/v1
 
-# Wikimedia Commons: the free media library behind Wikipedia (no account, no key). Connections > Images > Wikimedia Commons searches it
+# Wikimedia Commons: the free media library behind Wikipedia (no account, no key). Catalog > Images > Wikimedia Commons searches it
 # for SVG drawings and pictures under free licences (CC0, public domain, CC BY; CC BY-SA when you ask).
 commonsApi = https://commons.wikimedia.org/w/api.php
 
 # Wikidata (no account, no key): finds what a picture should show by name, for the Commons search's "Depicts" filter.
 wikidataApi = https://www.wikidata.org/w/api.php
 
-# LottieFiles: free animations made by animators (no account, no key). Connections > Images > LottieFiles searches it; a saved
+# LottieFiles: free animations made by animators (no account, no key). Catalog > Images > LottieFiles searches it; a saved
 # animation plays as a scene's thing. Free ones use the Lottie Simple License (free for commercial use, credit encouraged).
 lottieApi = https://graphql.lottiefiles.com/2022-08
 
 # ---------------------------------------------------------------- site catalog
-# scoresite: sites that rate a generation (a picture, a video, a sound) against what it was meant to show, shown in
+# scoringsite: sites that rate a generation (a picture, a video, a sound) against what it was meant to show, shown in
 # Connections > Scoring. Not used by projects yet. Each note starts with what it scores (Images, Video, Audio). Free
 # Hugging Face Spaces can sleep, move or break: their state was checked on 2026-11-28.
-scoresite = CLIPScore | https://huggingface.co/spaces/taesiri/CLIPScore | Images: how well a picture matches its text (CLIP similarity, higher = closer). Running when checked. Free Hugging Face Space; like any public Space it also answers its Gradio API without an account (a limited free GPU quota). | huggingface.co,hf.space | free
-scoresite = VQAScore | https://huggingface.co/spaces/zhiqiulin/VQAScore | Images (and videos, frame by frame, in its t2v_metrics library): asks a vision model "does this show {prompt}?" and scores 0 to 1; the most reliable prompt-matching score. Not running when checked (runtime error); its library can run on a Mac as a local model. | huggingface.co,hf.space | free
-scoresite = ImageReward | https://huggingface.co/spaces/zai-org/ImageReward | Images: a human-preference score for a picture and its prompt (which of several a person would pick). Not running when checked (build error). | huggingface.co,hf.space | free
-scoresite = PickScore | https://huggingface.co/spaces/yuvalkirstain/PickScore | Images: ranks pictures for a prompt the way people do (trained on Pick-a-Pic votes). Not running when checked. | huggingface.co,hf.space | free
-scoresite = HPSv2 | https://huggingface.co/spaces/xswu/HPSv2 | Images: Human Preference Score v2 for a picture and its prompt. Not running when checked. | huggingface.co,hf.space | free
-scoresite = VBench Leaderboard | https://huggingface.co/spaces/Vchitect/VBench_Leaderboard | Video: the standard benchmark of video models (subject consistency, motion, prompt following…). It compares models, not single clips: run VBench yourself to score your own. Running when checked. | huggingface.co,hf.space | free
-scoresite = VideoScore 2 | https://huggingface.co/spaces/TIGER-Lab/VideoScore2 | Video: rates a generated video and its prompt (visual quality, text alignment, physical sense). Not running when checked (configuration error). | huggingface.co,hf.space | free
-scoresite = Audiobox Aesthetics | https://huggingface.co/spaces/facebook/audiobox-aesthetics | Audio (speech, music, sound): Meta's scores for enjoyment, usefulness, production complexity and production quality (no prompt needed). Running when checked; its Gradio API answers without an account. | huggingface.co,hf.space | free
+scoringsite = CLIPScore | https://huggingface.co/spaces/taesiri/CLIPScore | Images: how well a picture matches its text (CLIP similarity, higher = closer). Running when checked. Free Hugging Face Space; like any public Space it also answers its Gradio API without an account (a limited free GPU quota). | huggingface.co,hf.space | free
+scoringsite = VQAScore | https://huggingface.co/spaces/zhiqiulin/VQAScore | Images (and videos, frame by frame, in its t2v_metrics library): asks a vision model "does this show {prompt}?" and scores 0 to 1; the most reliable prompt-matching score. Not running when checked (runtime error); its library can run on a Mac as a local model. | huggingface.co,hf.space | free
+scoringsite = ImageReward | https://huggingface.co/spaces/zai-org/ImageReward | Images: a human-preference score for a picture and its prompt (which of several a person would pick). Not running when checked (build error). | huggingface.co,hf.space | free
+scoringsite = PickScore | https://huggingface.co/spaces/yuvalkirstain/PickScore | Images: ranks pictures for a prompt the way people do (trained on Pick-a-Pic votes). Not running when checked. | huggingface.co,hf.space | free
+scoringsite = HPSv2 | https://huggingface.co/spaces/xswu/HPSv2 | Images: Human Preference Score v2 for a picture and its prompt. Not running when checked. | huggingface.co,hf.space | free
+scoringsite = VBench Leaderboard | https://huggingface.co/spaces/Vchitect/VBench_Leaderboard | Video: the standard benchmark of video models (subject consistency, motion, prompt following…). It compares models, not single clips: run VBench yourself to score your own. Running when checked. | huggingface.co,hf.space | free
+scoringsite = VideoScore 2 | https://huggingface.co/spaces/TIGER-Lab/VideoScore2 | Video: rates a generated video and its prompt (visual quality, text alignment, physical sense). Not running when checked (configuration error). | huggingface.co,hf.space | free
+scoringsite = Audiobox Aesthetics | https://huggingface.co/spaces/facebook/audiobox-aesthetics | Audio (speech, music, sound): Meta's scores for enjoyment, usefulness, production complexity and production quality (no prompt needed). Running when checked; its Gradio API answers without an account. | huggingface.co,hf.space | free
+scoringapi = Hugging Face Spaces API | https://huggingface.co/docs/hub/spaces-sdks-gradio | Images, Video, Audio: every public Hugging Face Space (a Gradio app, like the scorers above) also answers a free API with no account: its page's "Use via API" link lists the calls (for example with the gradio_client Python package). Free GPU time is limited per day. | huggingface.co,hf.space | free | https://huggingface.co/api/spaces?search=clipscore&limit=1
 
 # The built-in AI video sites you can pick for a project. One per line:
-#   site = Name | address the studio opens | what the free plan gives (shown in the app) | extra download domains | plan
+#   videosite = Name | address the studio opens | what the free plan gives (shown in the app) | extra download domains | plan
 # The last two parts are optional. plan = free, free + paid (the default) or paid. Your Mac tags every download with the page it came from; a download is
 # matched to a site by the site's own domain (e.g. klingai.com) plus any extra domains listed here
 # (comma-separated), for sites that serve their videos from a different domain.
-# Your OWN sites are added in the app (Connections > any section > Add your own site) and kept in user-data/sites/. Other sections below: clipsite, capsite (captions), audiosite, imagesite.
+# Your OWN sites are added in the app (Connections > any section > +) and kept in user-data/connections/sites/. Other sections below:
+# clippingsite, captionsite, audiosite, imagesite and scoringsite. Each section can also list open APIs (free, no account):
+# the same format with "api" instead of "site" (videoapi, clippingapi, captionapi, audioapi, imageapi, scoringapi); they're
+# shown under Open APIs, apart from the Built-in websites. An open API line can end with a 6th part, its Test address: what
+# Test (in its card) asks to check the API answers (a small search; else its address is asked), and a 7th, a JSON
+# body to send with it (then the Test is a POST, as a GraphQL API needs). (Older names still work: site, clipsite, capsite, scoresite.)
 # Free plans change often: the notes were true by late 2026 as far as review sites said; check each site.
 # Add your own the same way. A site's id is its name in lower case with dashes (e.g. "Google Flow" -> google-flow).
 
-site = Kling | https://app.klingai.com/global/ | About 66 free credits a day (about 6 five-second clips), 720p, watermark. Strong realism and image-to-video.
-site = Seedance (Dreamina) | https://dreamina.capcut.com/ | Daily free credits; reported 1080p with no watermark. ByteDance's model, top of several leaderboards.
-site = PixVerse | https://app.pixverse.ai/ | About 60 free credits a day plus a sign-up bonus, watermark, lower resolution. Native 9:16.
-site = Hailuo (MiniMax) | https://hailuoai.video/ | Some free clips (daily or one-time, sources disagree), watermark. Good physics, no sound.
-site = Google Flow (Veo) | https://labs.google/fx/tools/flow | 50 free credits a day; enough for Veo Fast clips, not the top Veo model. Can add sound.
-site = Google Vids | https://vids.google.com/ | About 6 free AI videos a month.
-site = Wan (Alibaba) | https://wan.video/ | Alibaba's own site for the Wan models; free credits (check the site).
-site = Vidu | https://www.vidu.com/ | Daily free credits (check the site). Good at anime and keeping characters consistent.
-site = Krea | https://www.krea.ai/video | 100 free units a day; runs several models (Kling, Wan, Hailuo and more) in one place.
-site = Leonardo | https://app.leonardo.ai/ | 150 free tokens a day, shared between images and video.
-site = Pika | https://pika.art/ | Small free allowance; playful effects (squish, explode, swap).
-site = Luma Dream Machine | https://dream-machine.lumalabs.ai/ | Limited free use; smooth camera moves, keyframes.
-site = Runway | https://app.runwayml.com/ | One-time trial credits only.
-site = Higgsfield | https://higgsfield.ai/ | Some free credits; camera-move presets (crash zoom, dolly) on top of other models.
-site = Grok Imagine | https://grok.com/imagine | Free use with limits (needs an X / Grok account).
-site = Meta AI | https://www.meta.ai/ | Free video generation in the Meta AI app and site, with limits.
-site = Hedra | https://www.hedra.com/ | Talking characters from a picture plus voice; small free allowance.
+videosite = Kling | https://app.klingai.com/global/ | About 66 free credits a day (about 6 five-second clips), 720p, watermark. Strong realism and image-to-video.
+videosite = Seedance (Dreamina) | https://dreamina.capcut.com/ | Daily free credits; reported 1080p with no watermark. ByteDance's model, top of several leaderboards.
+videosite = PixVerse | https://app.pixverse.ai/ | About 60 free credits a day plus a sign-up bonus, watermark, lower resolution. Native 9:16.
+videosite = Hailuo (MiniMax) | https://hailuoai.video/ | Some free clips (daily or one-time, sources disagree), watermark. Good physics, no sound.
+videosite = Google Flow (Veo) | https://labs.google/fx/tools/flow | 50 free credits a day; enough for Veo Fast clips, not the top Veo model. Can add sound.
+videosite = Google Vids | https://vids.google.com/ | About 6 free AI videos a month.
+videosite = Wan (Alibaba) | https://wan.video/ | Alibaba's own site for the Wan models; free credits (check the site).
+videosite = Vidu | https://www.vidu.com/ | Daily free credits (check the site). Good at anime and keeping characters consistent.
+videosite = Krea | https://www.krea.ai/video | 100 free units a day; runs several models (Kling, Wan, Hailuo and more) in one place.
+videosite = Leonardo | https://app.leonardo.ai/ | 150 free tokens a day, shared between images and video.
+videosite = Pika | https://pika.art/ | Small free allowance; playful effects (squish, explode, swap).
+videosite = Luma Dream Machine | https://dream-machine.lumalabs.ai/ | Limited free use; smooth camera moves, keyframes.
+videosite = Runway | https://app.runwayml.com/ | One-time trial credits only.
+videosite = Higgsfield | https://higgsfield.ai/ | Some free credits; camera-move presets (crash zoom, dolly) on top of other models.
+videosite = Grok Imagine | https://grok.com/imagine | Free use with limits (needs an X / Grok account).
+videosite = Meta AI | https://www.meta.ai/ | Free video generation in the Meta AI app and site, with limits.
+videosite = Hedra | https://www.hedra.com/ | Talking characters from a picture plus voice; small free allowance.
 
 # ---------------------------------------------------------------- clipping sites
 # Sites that cut LONG videos into shorts (find the moments, reframe to 9:16, add captions). Shown under
-# Connections > Video Clippings, and used by clipping projects. Same format as site lines:
-#   clipsite = Name | address | what the free plan gives | extra download domains | plan
+# Connections > Clipping, and used by clipping projects. Same format as videosite lines:
+#   clippingsite = Name | address | what the free plan gives | extra download domains | plan
 # Checked against each site's own pricing page on 2026-11-26; free plans change often. Every free plan below adds a
 # watermark or limits quality, and every official API is paid, so the studio only opens these for you.
-clipsite = OpusClip | https://www.opus.pro/ | Free plan with a watermark, up to 1080p; clips are kept for 3 days (download them soon). Best known for picking the "viral" moments. | | free + paid
-clipsite = Vizard | https://vizard.ai/ | 60 free credits a month, watermark, 720p exports, source videos up to 60 min and 1 GB, kept 3 days. | | free + paid
-clipsite = Kapwing | https://www.kapwing.com/ | Free: 720p, watermark, 4 minutes per export, 30 export-minutes a month, a few AI subtitle minutes. Full editor. | | free + paid
-clipsite = CapCut | https://www.capcut.com/ | "Long video to shorts" in the editor; Auto Reframe now needs Pro. Its terms take a broad licence to what you upload. | | free + paid
-clipsite = Klap | https://klap.app/ | One trial video; downloading and posting clips needs a paid plan. | | paid
-clipsite = Submagic | https://www.submagic.co/ | Captions to try for free; Magic Clips (long video to shorts) is paid. | | free + paid
+clippingsite = OpusClip | https://www.opus.pro/ | Free plan with a watermark, up to 1080p; clips are kept for 3 days (download them soon). Best known for picking the "viral" moments. | | free + paid
+clippingsite = Vizard | https://vizard.ai/ | 60 free credits a month, watermark, 720p exports, source videos up to 60 min and 1 GB, kept 3 days. | | free + paid
+clippingsite = Kapwing | https://www.kapwing.com/ | Free: 720p, watermark, 4 minutes per export, 30 export-minutes a month, a few AI subtitle minutes. Full editor. | | free + paid
+clippingsite = CapCut | https://www.capcut.com/ | "Long video to shorts" in the editor; Auto Reframe now needs Pro. Its terms take a broad licence to what you upload. | | free + paid
+clippingsite = Klap | https://klap.app/ | One trial video; downloading and posting clips needs a paid plan. | | paid
+clippingsite = Submagic | https://www.submagic.co/ | Captions to try for free; Magic Clips (long video to shorts) is paid. | | free + paid
 
 # ---------------------------------------------------------------- caption sites
 # Sites that add animated captions to a FINISHED video. Shown under Connections > Captions; on a video's page,
 # Final video > Captions exports the video, opens the site, and picks up the captioned download. Same format:
-#   capsite = Name | address | what the free plan gives | extra download domains | plan
+#   captionsite = Name | address | what the free plan gives | extra download domains | plan
 # Researched 2026-11-27 from each site's pricing and help pages; free plans change often, so do a test export first.
-capsite = CapCut captions | https://www.capcut.com/editor | Free editor with animated caption styles, usually without a watermark; since 2025 some caption styles are Pro and are blocked at export, so pick free styles. | | free + paid
-capsite = VEED | https://www.veed.io/tools/auto-subtitle-generator-online | Free: 10 minutes of auto-subtitles a month and unlimited exports, but a VEED watermark and reportedly 720p. | | free + paid
-capsite = Kapwing Subtitler | https://www.kapwing.com/subtitles | Free: watermark bottom-right, 720p, up to 4 minutes, 250 MB uploads, a few auto-subtitle minutes. | | free + paid
-capsite = Captions | https://www.captions.ai | Strong TikTok/Reels-style captions. Free credits with one template; whether free exports are watermarked has changed, so do a test export. | | free + paid
-capsite = Zubtitle | https://zubtitle.com | Free: 2 videos a month with a small watermark, reportedly 720p. Simple captions and a headline bar for vertical clips. | | free + paid
-capsite = SubtitleBee | https://subtitlebee.com | One video a month to try, but downloading without a watermark needs a paid plan. | | paid
-capsite = Submagic captions | https://app.submagic.co | The best-known viral caption style (emojis, highlighted words). Free trial only, watermarked; Starter is about 20 USD a month. | | paid
+captionsite = CapCut captions | https://www.capcut.com/editor | Free editor with animated caption styles, usually without a watermark; since 2025 some caption styles are Pro and are blocked at export, so pick free styles. | | free + paid
+captionsite = VEED | https://www.veed.io/tools/auto-subtitle-generator-online | Free: 10 minutes of auto-subtitles a month and unlimited exports, but a VEED watermark and reportedly 720p. | | free + paid
+captionsite = Kapwing Subtitler | https://www.kapwing.com/subtitles | Free: watermark bottom-right, 720p, up to 4 minutes, 250 MB uploads, a few auto-subtitle minutes. | | free + paid
+captionsite = Captions | https://www.captions.ai | Strong TikTok/Reels-style captions. Free credits with one template; whether free exports are watermarked has changed, so do a test export. | | free + paid
+captionsite = Zubtitle | https://zubtitle.com | Free: 2 videos a month with a small watermark, reportedly 720p. Simple captions and a headline bar for vertical clips. | | free + paid
+captionsite = SubtitleBee | https://subtitlebee.com | One video a month to try, but downloading without a watermark needs a paid plan. | | paid
+captionsite = Submagic captions | https://app.submagic.co | The best-known viral caption style (emojis, highlighted words). Free trial only, watermarked; Starter is about 20 USD a month. | | paid
 
 # ---------------------------------------------------------------- audio sites
-# Music and voiceovers for Final video > Sound. Download from the site, then add the file in Connections > Audio.
+# Music and voiceovers for a video's Components > Audio. Download from the site, then add the file in Catalog > Audios.
 # Check each track's licence before posting on a monetised account. Researched 2026-11-27.
-audiosite = Openverse | https://openverse.org/search/audio | Music, sound effects and ambience: over 800,000 openly licensed files. Search and save them right here in Connections > Audio (no account, no limit in the studio). Prefer CC0; CC BY needs a credit line (kept with each file). | | free
+audioapi = Openverse | https://openverse.org/search/audio | Music, sound effects and ambience: over 800,000 openly licensed files. Search and save them in Catalog > Audios > Openverse (no account, no key, no limit in the studio). Prefer CC0; CC BY needs a credit line (kept with each file). | | free | https://api.openverse.org/v1/audio/?q=rain&page_size=1
 audiosite = YouTube Audio Library | https://studio.youtube.com | Music: free music and sound effects in YouTube Studio > Audio Library. Not claimed by Content ID and fine to monetise on YouTube; credit Creative Commons tracks (or filter Attribution not required). Safest for Shorts. | | free
 audiosite = Pixabay Music | https://pixabay.com/music/ | Music: free, no credit needed, fine in monetised videos. Some tracks are in Content ID, so a claim can happen: dispute it with your Pixabay licence. | | free
 audiosite = Uppbeat | https://uppbeat.io/browse/music | Music: free plan covers part of the catalogue, with a few downloads a month; paste its credit code into YouTube descriptions to avoid claims. | | free + paid
@@ -121,10 +127,11 @@ audiosite = Clipchamp text to speech | https://app.clipchamp.com | Voice: Micros
 audiosite = Murf AI | https://murf.ai | Voice: polished studio voiceovers. The free tier is preview only (no downloads, no commercial use), so treat it as paid. | | paid
 
 # ---------------------------------------------------------------- image sites
-# Sites that make pictures, for YouTube thumbnails. Download from the site, then add the picture in Connections > Images.
+# Sites that make pictures (thumbnails, characters, places and things). Download from the site, then add the picture in Catalog > Images.
 # Researched 2026-11-27; check each site's terms before using free images on a monetised account.
-imagesite = Wikimedia Commons | https://commons.wikimedia.org | Over 100 million free pictures, photos and SVG drawings (the library behind Wikipedia). Search and save them right here in Connections > Images: SVGs are kept as code, only free-to-use licences (CC0, public domain, CC BY; share-alike when you ask), with the credit line kept. | upload.wikimedia.org | free
-imagesite = LottieFiles | https://lottiefiles.com | Thousands of free vector animations made by animators (animals, space, objects). Search and save them right here in Connections > Images: each plays as a scene's thing. Free ones use the Lottie Simple License: free for commercial use, credit encouraged (kept), not to be resold. | assets-v2.lottiefiles.com | free
+imageapi = Wikimedia Commons | https://commons.wikimedia.org | Over 100 million free pictures, photos and SVG drawings (the library behind Wikipedia). Search and save them in Catalog > Images > Wikimedia Commons (no account, no key): SVGs are kept as code, only free-to-use licences (CC0, public domain, CC BY; share-alike when you ask), with the credit line kept. | upload.wikimedia.org | free | https://commons.wikimedia.org/w/api.php?action=query&list=search&srsearch=cat&srnamespace=6&srlimit=1&format=json
+imageapi = LottieFiles | https://lottiefiles.com | Thousands of free vector animations made by animators (animals, space, objects). Search and save them in Catalog > Images > LottieFiles (no account, no key): each plays as a scene's thing. Free ones use the Lottie Simple License: free for commercial use, credit encouraged (kept), not to be resold. | assets-v2.lottiefiles.com | free | https://graphql.lottiefiles.com/2022-08 | {"query":"{featuredPublicAnimations(first:1){edges{node{name}}}}"}
+imageapi = Openverse images | https://openverse.org/search/image | Hundreds of millions of openly licensed photos and illustrations (Flickr, museums, Wikimedia and more). Search and save them in Catalog > Images > Openverse (no account, no key): only CC0, public domain and CC BY unless you ask, with the credit line kept. | | free | https://api.openverse.org/v1/images/?q=cat&page_size=1
 imagesite = Ideogram | https://ideogram.ai | The best at readable text inside pictures, good for thumbnails. Free: 30 credits a week, and free images are public. | | free + paid
 imagesite = Bing Image Creator | https://www.bing.com/images/create | Free with a Microsoft account (some fast boosts, then slower). Its terms say personal, non-commercial use only, so risky for monetised thumbnails. | | free
 imagesite = Google Flow images | https://labs.google/flow | Google's image models (Nano Banana) with free daily credits; Gemini images carry a small sparkle watermark and an invisible SynthID mark. Free limits change often. | | free + paid

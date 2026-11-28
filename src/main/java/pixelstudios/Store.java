@@ -377,13 +377,14 @@ public final class Store {
             Map<String, Object> s = readJson(f);
             if (s != null && U.truthy(s, "id") && !Config.BUILTIN_SITES.containsKey(U.str(s, "id"))) {
                 Map<String, Object> site = U.clean(s);
+                Layout.renameKeys(site, "site");
                 site.put("custom", true);
                 CUSTOM_SITES.put(U.str(s, "id"), site);
             }
         }
         for (Path f : sortedJson(Layout.dir("projects"))) {
             Map<String, Object> p = readJson(f);
-            if (p != null && U.truthy(p, "id")) PROJECTS.put(U.str(p, "id"), U.clean(p));
+            if (p != null && U.truthy(p, "id")) { Map<String, Object> x = U.clean(p); Layout.renameKeys(x, "project"); PROJECTS.put(U.str(p, "id"), x); }
         }
         List<Path> folders = new ArrayList<>();
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(Layout.dir("reels"))) {
@@ -407,8 +408,9 @@ public final class Store {
         List<Object> clips = new ArrayList<>();
         for (Object cid : U.list(r.get("clip_order"))) {
             Map<String, Object> c = readJson(folder.resolve("clips").resolve(cid + ".json"));
-            if (c != null) clips.add(U.clean(c));
+            if (c != null) { Map<String, Object> x = U.clean(c); Layout.renameKeys(x, "clip"); clips.add(x); }
         }
+        Layout.renameKeys(r, "reel");
         r.put("clips", clips);
         try {
             r.put("script", Files.isRegularFile(folder.resolve("script.md")) ? Files.readString(folder.resolve("script.md")) : "");

@@ -26,14 +26,14 @@ final class Story {
     /** Whose items: a video's own (reel) or a project's common ones (project). */
     record Owner(Map<String, Object> reel, Map<String, Object> project) {
         Map<String, Object> map() { return reel != null ? reel : project; }
-        Path dir() { return reel != null ? Store.reelDir(reel).resolve("story") : Layout.dir("images").resolve("story").resolve(U.str(project, "id")); }
+        Path dir() { return reel != null ? Store.reelDir(reel).resolve("images") : Layout.dir("images").resolve("project-images").resolve(U.str(project, "id")); }
         void save() { if (reel != null) Store.saveReel(reel); else Store.saveProject(project); }
     }
 
-    static Path dir(Map<String, Object> reel) { return Store.reelDir(reel).resolve("story"); }
+    static Path dir(Map<String, Object> reel) { return Store.reelDir(reel).resolve("images"); }
 
     static Map<String, Object> own(Map<String, Object> owner, String id) {
-        for (Map<String, Object> x : U.maps(owner.get("story_items"))) if (U.str(x, "id").equals(id)) return x;
+        for (Map<String, Object> x : U.maps(owner.get("images"))) if (U.str(x, "id").equals(id)) return x;
         return null;
     }
 
@@ -45,9 +45,8 @@ final class Story {
 
     /** What's added to a clip's prompt: "Keep these consistent: Mira (character): red scarf, …; The harbour (place): …". */
     static String promptAddition(Map<String, Object> reel, Map<String, Object> clip) {
-        if (!U.truthy(reel, "story")) return "";
         List<String> bits = new ArrayList<>();
-        for (Object o : U.list(clip.get("story_refs"))) {
+        for (Object o : U.list(clip.get("image_refs"))) {
             Map<String, Object> x = item(reel, String.valueOf(o));
             if (x == null) continue;
             String notes = U.str(x, "notes").strip().replaceAll("\\s+", " ");
@@ -76,16 +75,16 @@ final class Story {
     /** projects/&lt;pid&gt;/story…: the same, for the project's common characters, places and things. */
     static Api.Resp projectRoute(Api.Req q) throws IOException {
         List<String> parts = q.parts();
-        if (parts.size() < 3 || !parts.get(0).equals("projects") || !parts.get(2).equals("story")) return null;
+        if (parts.size() < 3 || !parts.get(0).equals("projects") || !List.of("images", "story").contains(parts.get(2))) return null;   // story: the older name
         Map<String, Object> p = Store.PROJECTS.get(parts.get(1));
         if (p == null) return Api.Resp.err(404, "No such project.");
         return route(q, new Owner(null, p), parts.subList(2, parts.size()));
     }
 
     static Api.Resp route(Api.Req q, Owner owner, List<String> sub) throws IOException {
-        if (sub.isEmpty() || !sub.get(0).equals("story")) return null;
+        if (sub.isEmpty() || !List.of("images", "story").contains(sub.get(0))) return null;   // story: the older name
         Map<String, Object> body = q.body(), reel = owner.map();
-        List<Object> items = new ArrayList<>(U.list(reel.get("story_items")));
+        List<Object> items = new ArrayList<>(U.list(reel.get("images")));
         if (sub.size() == 1 && q.method().equals("POST")) {
             String id = U.str(body, "id");
             Map<String, Object> x = id.isEmpty() ? null : own(reel, id);
@@ -101,7 +100,7 @@ final class Story {
             if (notes.length() > 1000) return Api.Resp.err(400, "Notes are at most 1000 characters.");
             if (x == null) { x = U.obj("id", "s-" + U.hex(3), "created", U.stamp(), "image", ""); items.add(x); }
             x.put("kind", kind); x.put("name", name); x.put("notes", notes);
-            reel.put("story_items", items);
+            reel.put("images", items);
             owner.save();
             return Api.Resp.ok(out(x));
         }
@@ -112,11 +111,11 @@ final class Story {
         if (action.isEmpty() && q.method().equals("DELETE")) {
             Images.delete(U.str(x, "image"));
             items.removeIf(o -> U.str(U.map(o), "id").equals(U.str(x, "id")));
-            reel.put("story_items", items);
+            reel.put("images", items);
             for (Map<String, Object> r : owner.reel() != null ? List.of(owner.reel()) : reelsOf(owner.project()))
                 for (Map<String, Object> c : U.maps(r.get("clips"))) {   // clips no longer name it
-                    List<Object> refs = new ArrayList<>(U.list(c.get("story_refs")));
-                    if (refs.remove(U.str(x, "id"))) { c.put("story_refs", refs); Store.saveClip(r, c); }
+                    List<Object> refs = new ArrayList<>(U.list(c.get("image_refs")));
+                    if (refs.remove(U.str(x, "id"))) { c.put("image_refs", refs); Store.saveClip(r, c); }
                 }
             owner.save();
             return Api.Resp.ok(U.obj("ok", true));
@@ -139,7 +138,7 @@ final class Story {
         }
         if (action.equals("await") && q.method().equals("POST")) {
             String site = U.str(body, "site");
-            if (!"image".equals(Config.siteKind(Config.allSites().get(site)))) return Api.Resp.err(400, "Pick an image site from Connections.");
+            if (!"images".equals(Config.siteKind(Config.allSites().get(site)))) return Api.Resp.err(400, "Pick an image site from Connections → Images.");
             x.put("waiting", U.obj("site", site, "since", System.currentTimeMillis() / 1000.0));
             owner.save();
             Map<String, Object> project = owner.project() != null ? owner.project() : Model.project(reel);
@@ -161,7 +160,7 @@ final class Story {
 
     /** A project is deleted: its common items' pictures go too. */
     static void projectDeleted(Map<String, Object> project) {
-        for (Map<String, Object> x : U.maps(project.get("story_items"))) Images.delete(U.str(x, "image"));
+        for (Map<String, Object> x : U.maps(project.get("images"))) Images.delete(U.str(x, "image"));
     }
 
     /** A new picture for an item (uploaded or picked up from downloads); the old one is deleted. */

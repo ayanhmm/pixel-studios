@@ -2099,7 +2099,7 @@
    "kind": "things",
    "name": "Spread evenly",
    "motion": "spread",
-   "note": "Up to five pictures shared out evenly above and below the big text, each in a free space: never on the text, a character, the subtitles or each other. The first is the biggest (the main one). For scenes that look empty.",
+   "note": "Up to ten pictures (five to start) shared out evenly above and below the big text, each in a free space: never on the text, a character, the subtitles or each other. The first is the biggest (the main one). For scenes that look empty.",
    "settings": [
     {
      "key": "size",
@@ -2117,7 +2117,7 @@
      "type": "number",
      "default": 5,
      "min": 1,
-     "max": 5,
+     "max": 10,
      "step": 1,
      "unit": ""
     },

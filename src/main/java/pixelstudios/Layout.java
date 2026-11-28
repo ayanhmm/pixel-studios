@@ -11,26 +11,32 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /**
- * Where each kind of thing lives inside user-data/ (layout 2, 2026-11-27): grouped into a few folders instead of
- * twenty at the top.
+ * Where each kind of thing lives inside user-data/ (layout 3, 2026-11-29: folders named as the screen names them;
+ * layout 2, 2026-11-27, grouped twenty top-level folders into a few).
  *
- *   settings/   settings.json, project-layout.json
- *   work/       projects, reels (videos), ideas, agent-scripts, exports
- *   branding/   library (captions and hashtags), watermarks, watermark-folders.json
- *   media/      audio, image-library, images
- *   catalog/    sites, site-marks, site-settings, site-usage, site-icons, local-models
- *   templates/  your own blocks and templates            (unchanged)
- *   models/     local models, one folder each             (unchanged)
+ *   settings/     settings.json, project-layout.json
+ *   work/         projects, reels (videos), ideas, agent-scripts, exports
+ *   branding/     library (captions and hashtags), watermarks, watermark-folders.json
+ *   media/        audio, image-library, images (a video's Images: work/reels/&lt;video&gt;/images/; a project's:
+ *                 media/images/project-images/&lt;project&gt;/)
+ *   connections/  sites, site-marks, site-settings, site-usage, site-icons, local-models   (Connections; was catalog/)
+ *   catalog/      your own blocks and templates, tags.json                                  (Catalog; was templates/)
+ *   models/       local models, one folder each             (unchanged)
  *   downloads/  the inbox your browser downloads into     (unchanged, so the browser setting keeps working)
  *   accounts/, youtube-client.json   connections            (unchanged, never read by agents)
  *   versions/   earlier versions, mirroring the paths above
  *
  * Every path the studio builds goes through {@link #dir}. {@link #migrate} moves an older user-data/ into this
- * layout on start (once), and rewrites the paths stored inside its JSON files.
+ * layout on start (once), and rewrites the paths stored inside its JSON files. Files keep their names: only the
+ * folders they're in, and the paths pointing at them, change. It also renames the fields of older records
+ * ({@link #renameKeys}): a project's and video's story_items are images, a scene's pictures are images and its
+ * story_refs image_refs, and site kinds are video, clipping, captions, audio, images and scoring.
  */
 final class Layout {
     private Layout() {}
 
+    /** What's in Connections (user-data/connections/, user-data/catalog/ in layout 2). */
+    static final List<String> CONNECTIONS = List.of("sites", "site-marks", "site-settings", "site-usage", "site-icons", "local-models");
     /** Old top-level name → its place now. Names not listed stay at the top. */
     static final Map<String, String> PLACES = new LinkedHashMap<>();
     static {
@@ -38,8 +44,13 @@ final class Layout {
         for (String n : List.of("projects", "reels", "ideas", "agent-scripts", "exports", "instructions", "bin")) PLACES.put(n, "work/" + n);
         for (String n : List.of("library", "watermarks", "watermark-folders.json")) PLACES.put(n, "branding/" + n);
         for (String n : List.of("audio", "image-library", "images")) PLACES.put(n, "media/" + n);
-        for (String n : List.of("sites", "site-marks", "site-settings", "site-usage", "site-icons", "local-models")) PLACES.put(n, "catalog/" + n);
+        for (String n : CONNECTIONS) PLACES.put(n, "connections/" + n);
+        PLACES.put("templates", "catalog");
     }
+    /** Layout 2 → 3 for paths inside a folder: a video's and a project's story pictures are their Images. */
+    private static final List<String[]> INNER = List.of(
+            new String[]{"^(work/reels/[^/]+)/story(/|$)", "$1/images$2"},
+            new String[]{"^media/images/story(/|$)", "media/images/project-images$1"});
 
     /** user-data/'s path for a kind of thing, by its old top-level name ("reels", "settings.json", "models"…). */
     static Path dir(String name) { return Config.UD.resolve(rel(name)); }
@@ -50,10 +61,21 @@ final class Layout {
     /** A path inside user-data/ as it was in the old layout → as it is now (anything else unchanged). */
     static String newRel(String rel) {
         if (rel.startsWith("versions/")) return "versions/" + newRel(rel.substring("versions/".length()));
+        return inner(top(rel));
+    }
+    private static String top(String rel) {
+        for (String n : CONNECTIONS) {   // layout 2's catalog/ is connections/
+            String old = "catalog/" + n;
+            if (rel.equals(old) || rel.startsWith(old + "/")) return "connections/" + n + rel.substring(old.length());
+        }
         for (Map.Entry<String, String> e : PLACES.entrySet()) {
             String old = e.getKey();
             if (rel.equals(old) || rel.startsWith(old + "/")) return e.getValue() + rel.substring(old.length());
         }
+        return rel;
+    }
+    private static String inner(String rel) {
+        for (String[] r : INNER) { String now = rel.replaceFirst(r[0], r[1]); if (!now.equals(rel)) return now; }
         return rel;
     }
 
@@ -72,11 +94,23 @@ final class Layout {
         Path ud = Config.UD;
         if (!Files.isDirectory(ud)) return;
         boolean moved = false;
+        for (String n : CONNECTIONS) {   // layout 2 → 3: catalog/ is connections/ (before templates/ becomes catalog/)
+            moved |= move(ud.resolve("catalog").resolve(n), ud.resolve("connections").resolve(n));
+            moved |= move(ud.resolve("versions").resolve("catalog").resolve(n), ud.resolve("versions").resolve("connections").resolve(n));
+        }
         for (Map.Entry<String, String> e : PLACES.entrySet()) {
             moved |= move(ud.resolve(e.getKey()), ud.resolve(e.getValue()));
             moved |= move(ud.resolve("versions").resolve(e.getKey()), ud.resolve("versions").resolve(e.getValue()));
         }
-        if (!moved) return;
+        for (Path root : List.of(ud, ud.resolve("versions"))) {   // a video's story/ is its images/; a project's in project-images/
+            Path reels = root.resolve("work").resolve("reels");
+            if (Files.isDirectory(reels)) try (DirectoryStream<Path> ds = Files.newDirectoryStream(reels, Files::isDirectory)) {
+                for (Path r : ds) if (Files.isDirectory(r.resolve("story"))) moved |= move(r.resolve("story"), r.resolve("images"));
+            }
+            moved |= move(root.resolve("media").resolve("images").resolve("story"), root.resolve("media").resolve("images").resolve("project-images"));
+        }
+        Path mark = ud.resolve("settings").resolve("layout.json");
+        if (!moved && Files.isRegularFile(mark)) return;
         int files = 0;
         try (Stream<Path> all = Files.walk(ud)) {
             for (Path f : all.filter(Files::isRegularFile).filter(p -> p.getFileName().toString().endsWith(".json")).toList()) {
@@ -85,7 +119,9 @@ final class Layout {
                 if (rewrite(f)) files++;
             }
         }
-        System.out.println("user-data/ moved into folders (settings, work, branding, media, catalog); paths updated in " + files + " files.");
+        Files.createDirectories(mark.getParent());
+        Files.writeString(mark, "{\n  \"layout\": 3,\n  \"note\": \"user-data/ is in layout 3: folders and fields named as the screen names them\"\n}\n");
+        if (files > 0) System.out.println("user-data/ is in layout 3 (connections/, catalog/, images/ folders; fields named as on screen): " + files + " files updated.");
     }
 
     /** src → dst; when both are folders, their contents are merged (nothing is overwritten). */
@@ -115,6 +151,8 @@ final class Layout {
             Object o = Json.parse(text);
             boolean[] changed = {false};
             Object out = walk(o, changed);
+            String what = whatIs(Config.UD.relativize(f).toString().replace('\\', '/'));
+            if (out instanceof Map<?, ?> m && !what.isEmpty()) { Map<String, Object> x = U.map(m); if (renameKeys(x, what)) { changed[0] = true; out = x; } }
             if (!changed[0]) return false;
             Path tmp = f.resolveSibling(f.getFileName() + ".tmp");
             Files.writeString(tmp, Json.pretty(out));
@@ -124,6 +162,54 @@ final class Layout {
             System.err.println("Couldn't update paths in " + f + ": " + e.getMessage());
             return false;
         }
+    }
+
+    /** What a JSON file inside user-data/ holds, by its path ("" when its fields never change names). */
+    static String whatIs(String rel) {
+        if (rel.startsWith("versions/")) rel = rel.substring("versions/".length());
+        if (rel.matches("work/projects/[^/]+\\.json(/.*)?")) return "project";
+        if (rel.matches("work/reels/[^/]+/clips/.*")) return "clip";
+        if (rel.matches("work/reels/[^/]+/reel\\.json(/.*)?")) return "reel";
+        if (rel.startsWith("work/agent-scripts/")) return "script";
+        if (rel.startsWith("connections/sites/") || rel.startsWith("catalog/sites/")) return "site";
+        return "";
+    }
+
+    /** An older record's fields → their names now (what = project, reel, clip, script or site). True when it changed. */
+    static boolean renameKeys(Map<String, Object> x, String what) {
+        boolean changed = false;
+        switch (what) {
+            case "project", "script" -> changed = rename(x, "story_items", "images");
+            case "reel" -> {
+                changed = rename(x, "story_items", "images");
+                if (x.remove("story") != null) changed = true;   // every video is a story now
+                for (Object c : U.list(x.get("clips"))) if (c instanceof Map<?, ?> cm) changed |= renameKeys(U.map(cm), "clip");
+            }
+            case "clip" -> { changed = rename(x, "pictures", "images"); changed |= rename(x, "story_refs", "image_refs"); }
+            case "site" -> {
+                String k = U.str(x, "kind"), now = Config.normKind(k);
+                if (x.containsKey("kind") && !now.equals(k)) { x.put("kind", now); changed = true; }
+            }
+            default -> { }
+        }
+        return changed;
+    }
+    private static boolean rename(Map<String, Object> x, String old, String now) {
+        if (!x.containsKey(old)) return false;
+        Object v = x.remove(old);
+        x.putIfAbsent(now, v);
+        return true;
+    }
+
+    /** A request's older field names → the names now (story_items, story_refs and a scene's pictures), so older
+     *  pages, agents and scripts keep working. */
+    static void aliasBody(List<String> parts, Map<String, Object> body) {
+        if (body == null || parts.isEmpty() || !List.of("reels", "projects", "agent-scripts").contains(parts.get(0))) return;
+        try {
+            rename(body, "story_items", "images");
+            rename(body, "story_refs", "image_refs");
+            if (parts.size() >= 4 && parts.get(0).equals("reels") && parts.get(2).equals("clips")) rename(body, "pictures", "images");
+        } catch (UnsupportedOperationException ignored) { /* an empty, fixed body */ }
     }
 
     private static Object walk(Object o, boolean[] changed) {

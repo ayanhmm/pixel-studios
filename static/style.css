@@ -1523,3 +1523,7 @@ dialog.xwide { width: min(1180px, 97vw); }
 /* every pop-up keeps a band at its top for the × , so nothing inside can ever sit under it */
 dialog#modal { padding-top: 44px; }
 dialog#modal .modal-x { top: 8px; right: 10px; }
+
+/* An open API's Test result (Connections → a card → Test): what came back, kept short */
+.api-test-pre { margin: 6px 0 0; padding: 8px 10px; max-height: 120px; overflow: auto; white-space: pre-wrap; word-break: break-all;
+  font-size: 11px; background: var(--bg2, rgba(127,127,127,.08)); border-radius: 8px; }

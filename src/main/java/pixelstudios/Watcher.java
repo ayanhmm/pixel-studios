@@ -115,10 +115,10 @@ final class Watcher {
         // pictures waited for from an image site: a story's character or place, or a watermark being made
         List<PicWait> picWait = new ArrayList<>();
         for (Map<String, Object> r : Store.REELS.values())
-            for (Map<String, Object> x : U.maps(r.get("story_items")))
+            for (Map<String, Object> x : U.maps(r.get("images")))
                 if (x.get("waiting") instanceof Map) picWait.add(new PicWait(new Story.Owner(r, null), x, null));
         for (Map<String, Object> p : Store.PROJECTS.values())   // a project's common characters and places
-            for (Map<String, Object> x : U.maps(p.get("story_items")))
+            for (Map<String, Object> x : U.maps(p.get("images")))
                 if (x.get("waiting") instanceof Map) picWait.add(new PicWait(new Story.Owner(null, p), x, null));
         for (Map<String, Object> w : Store.WATERMARKS.values()) if (w.get("waiting") instanceof Map) picWait.add(new PicWait(null, null, w));
         picWait.sort(Comparator.comparingDouble(PicWait::since));

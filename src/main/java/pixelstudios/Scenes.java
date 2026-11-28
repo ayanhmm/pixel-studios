@@ -53,7 +53,7 @@ final class Scenes {
         if (MAKERS.contains(s)) return null;
         if (s.startsWith("site:")) {
             Map<String, Object> site = Config.allSites().get(s.substring(5));
-            if (site != null && List.of("generation", "clipping").contains(Config.siteKind(site))) return null;
+            if (site != null && List.of("video", "clipping").contains(Config.siteKind(site))) return null;
             return "maker '" + s + "': no such video site in Connections";
         }
         return "maker must be render, custom, site, or site:<site id>";
@@ -173,12 +173,12 @@ final class Scenes {
                 if (bad != null) return "Scene " + n + ": " + bad;
             }
         }
-        if (storyItems != null && !(storyItems instanceof List)) return "story_items must be a list of {kind, name, notes}";
+        if (storyItems != null && !(storyItems instanceof List)) return "images must be a list of {kind, name, notes} (characters, places and things)";
         for (Object o : U.list(storyItems)) {
             Map<String, Object> x = U.map(o);
-            if (U.str(x, "name").isBlank() || U.str(x, "name").length() > 60) return "Each story item needs a name of at most 60 characters";
-            if (x.get("kind") != null && !Story.KINDS.contains(U.str(x, "kind"))) return "A story item's kind must be one of " + Story.KINDS;
-            if (U.str(x, "notes").length() > 1000) return "A story item's notes are at most 1000 characters";
+            if (U.str(x, "name").isBlank() || U.str(x, "name").length() > 60) return "Each image (a character, place or thing) needs a name of at most 60 characters";
+            if (x.get("kind") != null && !Story.KINDS.contains(U.str(x, "kind"))) return "An image's kind must be one of " + Story.KINDS;
+            if (U.str(x, "notes").length() > 1000) return "An image's notes are at most 1000 characters";
         }
         return null;
     }
@@ -186,16 +186,16 @@ final class Scenes {
     /** A new video's story: its own items from story_items, and each scene's names matched to them, or to the
      *  project's common ones, or added as new items. The video becomes a story when it has any. */
     static void linkStory(Map<String, Object> reel, Object storyItems) {
-        List<Object> items = new ArrayList<>(U.list(reel.get("story_items")));
+        List<Object> items = new ArrayList<>(U.list(reel.get("images")));
         for (Object o : U.list(storyItems)) {
             Map<String, Object> x = U.map(o);
             if (find(items, U.str(x, "name")) != null || items.size() >= Story.MAX) continue;
             items.add(U.obj("id", "s-" + U.hex(3), "created", U.stamp(), "image", "", "kind", Story.KINDS.contains(U.str(x, "kind")) ? U.str(x, "kind") : "character",
                     "name", U.str(x, "name").strip(), "notes", U.str(x, "notes").strip()));
         }
-        List<Object> common = U.list(Model.project(reel).get("story_items"));
+        List<Object> common = U.list(Model.project(reel).get("images"));
         for (Map<String, Object> c : U.maps(reel.get("clips"))) {
-            List<Object> refs = new ArrayList<>(U.list(c.get("story_refs")));
+            List<Object> refs = new ArrayList<>(U.list(c.get("image_refs")));
             for (Object n : U.list(c.remove("_names"))) {
                 Map<String, Object> want = U.map(n);
                 Map<String, Object> hit = find(items, U.str(want, "name"));
@@ -206,10 +206,9 @@ final class Scenes {
                 }
                 if (hit != null && !refs.contains(U.str(hit, "id"))) refs.add(U.str(hit, "id"));
             }
-            if (!refs.isEmpty()) c.put("story_refs", refs);
+            if (!refs.isEmpty()) c.put("image_refs", refs);
         }
-        if (!items.isEmpty()) reel.put("story_items", items);
-        if (!items.isEmpty() || U.maps(reel.get("clips")).stream().anyMatch(c -> !U.list(c.get("story_refs")).isEmpty())) reel.put("story", true);
+        if (!items.isEmpty()) reel.put("images", items);
     }
 
     private static Map<String, Object> find(List<Object> items, String name) {

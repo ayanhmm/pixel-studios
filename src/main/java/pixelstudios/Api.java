@@ -37,6 +37,9 @@ public final class Api {
         Store.DEFER.set(change && q.defer());
         try {
             Resp r;
+            Layout.aliasBody(q.parts(), q.body());   // older field names (story_items, story_refs, pictures) still work
+            Resp t = Sites.test(q);   // an open API's Test: asked outside the lock, so a slow answer never holds up the studio
+            if (t != null) return t;
             synchronized (Store.LOCK) { r = locked(q); }
             if (r != null) return r;
             r = network(q);
@@ -396,9 +399,13 @@ public final class Api {
             if (!U.truthy(body, "id") && Store.CUSTOM_SITES.containsKey(sid)) return Resp.err(400, "You already have a site called '" + name + "'.");
             String plan = U.truthy(body, "plan") ? U.str(body, "plan") : "free + paid";
             if (!PLANS.contains(plan)) return Resp.err(400, "plan must be one of: " + String.join(", ", PLANS));
-            String kind = Config.KINDS.contains(U.str(body, "kind")) ? U.str(body, "kind") : "generation";
+            String kind = Config.KINDS.contains(Config.normKind(U.str(body, "kind"))) ? Config.normKind(U.str(body, "kind")) : "video";
             Map<String, Object> site = U.obj("id", sid, "name", name, "url", url, "note", U.str(body, "note").strip(), "plan", plan,
-                    "domains", U.splitDomains(U.str(body, "domains")), "kind", kind);
+                    "domains", U.splitDomains(U.str(body, "domains")), "kind", kind,
+                    "type", "api".equals(U.str(body, "type")) ? "api" : "website");   // a website, or an open API (Connections → Open APIs)
+            String test = U.str(body, "test").strip();   // an open API's Test address (empty = its address)
+            if (!test.isEmpty() && !test.matches("^https?://[^\\s/]+\\.[^\\s]+$")) return Resp.err(400, "The Test address must start with https://");
+            if (!test.isEmpty()) site.put("test", test);
             Store.writeJson(Store.customSitePath(sid), site);
             Map<String, Object> mem = new LinkedHashMap<>(site);
             mem.put("custom", true);
@@ -556,7 +563,7 @@ public final class Api {
         }
         if (q.is("POST", "projects")) {
             if (body.containsKey("site") && !Config.allSites().containsKey(U.str(body, "site"))) return Resp.err(400, "Unknown site '" + U.str(body, "site") + "'.");
-            if (body.containsKey("site") && !List.of("generation", "clipping").contains(Config.siteKind(Config.allSites().get(U.str(body, "site")))))
+            if (body.containsKey("site") && !List.of("video", "clipping").contains(Config.siteKind(Config.allSites().get(U.str(body, "site")))))
                 return Resp.err(400, "A project is made on a video generation or clipping site; caption, audio and image sites are used on the finished video.");
             if (body.containsKey("format") && !Model.MAIN_FORMATS.contains(U.str(body, "format"))) return Resp.err(400, "format must be 'vertical' or 'landscape'");
             if (body.containsKey("crop")) {
@@ -580,7 +587,7 @@ public final class Api {
             if (badScenes == null) badScenes = Voice.emotionsError(body.get("emotions"));   // its own emotion table (expressive voices)
             if (badScenes == null) badScenes = Templates.listsError(body, false);
             if (badScenes != null) return Resp.err(400, badScenes);
-            if (U.truthy(body, "caption_site") && !U.str(body, "caption_site").equals("none") && !"caption".equals(Config.siteKind(Config.allSites().get(U.str(body, "caption_site")))))
+            if (U.truthy(body, "caption_site") && !U.str(body, "caption_site").equals("none") && !"captions".equals(Config.siteKind(Config.allSites().get(U.str(body, "caption_site")))))
                 return Resp.err(400, "caption_site must be one of Connections → Captions, or \"none\" (no captions).");
             if (body.get("thumb_mode") != null && !List.of("template", "pool", "none").contains(U.str(body, "thumb_mode")))
                 return Resp.err(400, "thumb_mode must be template, pool or none.");
@@ -682,7 +689,7 @@ public final class Api {
             Map<String, Object> gone = Store.PROJECTS.remove(pid);
             if (gone != null) {
                 List<Path> files = new ArrayList<>(java.util.Arrays.asList(Store.projectPath(pid), Bin.picture(U.str(gone, "picture"))));   // into Recently deleted
-                for (Map<String, Object> x : U.maps(gone.get("story_items"))) files.add(Bin.picture(U.str(x, "image")));
+                for (Map<String, Object> x : U.maps(gone.get("images"))) files.add(Bin.picture(U.str(x, "image")));
                 Bin.put("project", U.str(gone, "name"), files, U.obj("id", pid));
             }
             return Resp.ok(U.obj("ok", true));
@@ -754,7 +761,7 @@ public final class Api {
             String stage = body.containsKey("stage") ? U.str(body, "stage") : "making";
             if (!List.of("script", "making").contains(stage)) return Resp.err(400, "stage must be 'script' or 'making'");
             List<Object> scenes = U.list(body.get(body.containsKey("scenes") ? "scenes" : "prompts"));
-            String badScene = Scenes.scenesError(scenes, body.get("story_items"));
+            String badScene = Scenes.scenesError(scenes, body.get("images"));
             if (badScene == null) badScene = Scenes.videoError(body);
             if (badScene == null) badScene = Templates.listsError(body, true);
             if (badScene != null) return Resp.err(400, badScene);
@@ -769,7 +776,7 @@ public final class Api {
             for (String k : List.of("source_url", "credit")) if (body.containsKey(k)) reel.put(k, U.str(body, k).strip());   // clipping projects
             Scenes.applyVideo(reel, body);   // language, voice, subtitles, template, music mood, scene maker and camera
             Templates.applyLists(reel, body, true);
-            Scenes.linkStory(reel, body.get("story_items"));   // its characters, places and things, matched to each scene
+            Scenes.linkStory(reel, body.get("images"));   // its characters, places and things, matched to each scene
             Library.assignPicks(project, reel);   // the next music and thumbnail picture from the project's pools
             Store.REELS.put(rid, reel);
             for (Map<String, Object> c : U.maps(clips)) Store.saveClip(reel, c);
@@ -798,7 +805,6 @@ public final class Api {
             if (badAudio != null) return Resp.err(400, "Audio: " + badAudio);
             String badBg = Library.backgroundError(body.get("background_music"));
             if (badBg != null) return Resp.err(400, "Background music: " + badBg);
-            if (body.containsKey("story") && !(body.get("story") instanceof Boolean)) return Resp.err(400, "story must be true or false");
             String badVideo = Scenes.videoError(body);
             if (badVideo == null) badVideo = Templates.listsError(body, true);
             if (badVideo != null) return Resp.err(400, badVideo);
@@ -807,7 +813,7 @@ public final class Api {
             if (body.containsKey("captions") && body.get("captions") != null && !List.of("none", "site").contains(U.str(body, "captions")))
                 return Resp.err(400, "captions must be \"none\", \"site\" or null (the project's choice)");
             if (body.containsKey("captions")) { if (body.get("captions") == null) reel.remove("captions"); else reel.put("captions", body.get("captions")); }
-            for (String k : List.of("title", "stage", "source_url", "credit", "story")) if (body.containsKey(k)) reel.put(k, body.get(k));
+            for (String k : List.of("title", "stage", "source_url", "credit")) if (body.containsKey(k)) reel.put(k, body.get(k));
             for (String k : List.of("crop", "brand", "audio", "background_music")) if (body.containsKey(k)) {
                 if (body.get(k) == null) reel.remove(k); else reel.put(k, body.get(k));
                 if (U.truthy(reel, "final")) reel.put("final_stale", true);

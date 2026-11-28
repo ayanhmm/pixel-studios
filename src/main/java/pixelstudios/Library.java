@@ -411,7 +411,7 @@ final class Library {
             String site = U.str(body, "site");
             if (captionsOff(reel)) return Api.Resp.err(400, "This video is set to no captions. Choose a caption site for it first.");
             Map<String, Object> s = Config.allSites().get(site);
-            if (s == null || !Config.siteKind(s).equals("caption")) return Api.Resp.err(400, "Pick a site from Connections → Captions.");
+            if (s == null || !Config.siteKind(s).equals("captions")) return Api.Resp.err(400, "Pick a site from Connections → Captions.");
             if (!U.truthy(reel, "final")) return Api.Resp.err(400, "Build the video first: the caption site needs the finished video.");
             cap.put("site", site);
             cap.put("status", "waiting");

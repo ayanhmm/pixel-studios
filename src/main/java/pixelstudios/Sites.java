@@ -130,6 +130,51 @@ final class Sites {
         o.put("icon", !own.isEmpty() && Files.isRegularFile(Config.UD.resolve(own)) ? "/user-data/" + own
                 : Files.isRegularFile(Config.STATIC.resolve("site-logos").resolve(id + ".png")) ? "/site-logos/" + id + ".png" : "");
         o.put("icon_own", !own.isEmpty());
+        Object t = U.map(Store.SITE_SETTINGS.get(id)).get("last_test");
+        if (t != null) o.put("last_test", t);
+    }
+
+    private static final String UA = "PixelStudios/1.0 (local video studio app)";
+
+    /** POST /sites/&lt;id&gt;/test: asks an open API its Test address (settings.txt's 6th part, or the address the owner
+     *  gave, else its address; with a 7th part, a JSON body, it's a POST) and keeps what came back: {at, ok, status, ms, type, bytes, address, preview, error?}.
+     *  Called outside the studio's lock (a slow answer must not hold it up); only the result is saved under it. */
+    static Api.Resp test(Api.Req q) {
+        List<String> p = q.parts();
+        if (p.size() != 3 || !p.get(0).equals("sites") || !p.get(2).equals("test") || !q.method().equals("POST")) return null;
+        Map<String, Object> site;
+        synchronized (Store.LOCK) { site = Config.allSites().get(p.get(1)); }
+        if (site == null) return Api.Resp.err(404, "No such site.");
+        if (!"api".equals(U.str(site, "type"))) return Api.Resp.err(400, "Only open APIs have a Test: a website is tried by opening it.");
+        String address = U.truthy(site, "test") ? U.str(site, "test") : U.str(site, "url");
+        Map<String, Object> out = U.obj("at", U.stamp(), "address", address);
+        long t0 = System.nanoTime();
+        try {
+            String sent = U.str(site, "test_body");   // a JSON body (a GraphQL API): sent as a POST
+            Net.Res r = sent.isEmpty() ? Net.request("GET", address, Map.of("Accept", "application/json, */*", "User-Agent", UA), null, 20)
+                    : Net.request("POST", address, Map.of("Accept", "application/json", "Content-Type", "application/json", "User-Agent", UA), Net.bytes(sent.getBytes(java.nio.charset.StandardCharsets.UTF_8)), 20);
+            String type = r.header("content-type"), text = new String(r.body(), 0, Math.min(r.body().length, 4000), java.nio.charset.StandardCharsets.UTF_8);
+            boolean json = type.contains("json"), parsed = true;
+            if (json) try { Json.parse(new String(r.body(), java.nio.charset.StandardCharsets.UTF_8)); } catch (RuntimeException e) { parsed = false; }
+            out.put("status", (long) r.status());
+            out.put("type", type);
+            out.put("bytes", (long) r.body().length);
+            out.put("preview", text.replaceAll("\\s+", " ").strip().substring(0, Math.min(300, text.replaceAll("\\s+", " ").strip().length())));
+            out.put("ok", r.status() >= 200 && r.status() < 300 && parsed);
+            if (r.status() >= 300 && r.status() < 400) out.put("error", "It answered with a redirect (" + r.status() + ") to " + r.header("location") + ": use that as its Test address.");
+            else if (r.status() >= 400) out.put("error", "It answered " + r.status() + (r.status() == 429 ? " (too many requests: try again later)" : ""));
+            else if (!parsed) out.put("error", "It said JSON, but what came back isn't JSON.");
+        } catch (Net.PubError e) {
+            out.put("ok", false);
+            out.put("error", e.getMessage());
+        }
+        out.put("ms", (System.nanoTime() - t0) / 1_000_000);
+        synchronized (Store.LOCK) {
+            Map<String, Object> s = new LinkedHashMap<>(U.map(Store.SITE_SETTINGS.get(p.get(1))));
+            s.put("last_test", out);
+            saveSettings(p.get(1), s);
+        }
+        return Api.Resp.ok(out);
     }
 
     private static void saveSettings(String id, Map<String, Object> s) {

@@ -107,7 +107,7 @@ final class Backup {
             String own = "project:" + pid;
             add(files, Store.projectPath(pid), own, media);
             refs(proj, own, files, media);
-            addTree(files, Layout.dir("images").resolve("story").resolve(pid), own, media);
+            addTree(files, Layout.dir("images").resolve("project-images").resolve(pid), own, media);
             watermarkIds(proj, marks);
             for (Map<String, Object> r : Store.REELS.values()) {
                 if (!U.str(r, "project").equals(pid)) continue;

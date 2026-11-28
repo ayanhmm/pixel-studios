@@ -422,7 +422,7 @@ def check_spec(path, w, h):
 
 def t_basics(ctx):
     s = state()
-    assert len([x for x in s["sites"] if x["kind"] == "generation"]) == 17 and len([x for x in s["sites"] if x["kind"] == "clipping"]) == 6
+    assert len([x for x in s["sites"] if x["kind"] == "video"]) == 17 and len([x for x in s["sites"] if x["kind"] == "clipping"]) == 6
     assert {"kling", "pixverse", "seedance-dreamina", "opusclip", "vizard"} <= {x["id"] for x in s["sites"]}
     assert sorted(p["id"] for p in s["projects"]) == ["anime-shorts", "cinematic-nature", "funny-animals"]
     assert set(s["accounts"]) == {"instagram", "youtube"} and "redirect_uri" in s["youtube_client"]
@@ -511,11 +511,22 @@ def t_sites(ctx):
     assert s["id"] == "my-gen" and s["custom"] is True and s["plan"] == "paid" and s["domains"] == ["mygencdn.net", "othercdn.io"]
     site = next(x for x in state()["sites"] if x["id"] == "my-gen")
     assert site["match_domains"] == ["mygen.example", "mygencdn.net", "othercdn.io"]
-    assert (ctx["data"] / "catalog" / "sites" / "my-gen.json").exists()
+    assert (ctx["data"] / "connections" / "sites" / "my-gen.json").exists()
     for bad in ({"name": "Kling", "url": "https://x.example"}, {"name": "Bad", "url": "javascript:alert(1)"},
                 {"name": "Cheap", "url": "https://c.example", "plan": "cheap"}, {"name": "My Gen", "url": "https://y.example"}):
         st, d = call("POST", "/api/sites", bad)
         assert st == 400, bad
+    # open APIs: a type of their own, with a Test (here an address nothing answers, so no outside network is used)
+    api = ok("/api/sites", {"name": "My API", "url": "https://api.example.org/docs", "kind": "images", "type": "api", "test": "http://127.0.0.1:9/nothing"})
+    assert api["type"] == "api" and api["kind"] == "images" and api["test"] == "http://127.0.0.1:9/nothing", api
+    assert call("POST", "/api/sites", {"name": "Bad test", "url": "https://a.example", "type": "api", "test": "ftp://x"})[0] == 400
+    assert call("POST", "/api/sites/my-gen/test")[0] == 400        # a website has no Test
+    assert call("POST", "/api/sites/nope/test")[0] == 404
+    t = ok("/api/sites/my-api/test")
+    assert t["ok"] is False and t["error"] and t["address"] == "http://127.0.0.1:9/nothing" and t["ms"] >= 0, t
+    assert next(x for x in state()["sites"] if x["id"] == "my-api")["last_test"]["ok"] is False
+    assert {x["id"]: x for x in state()["sites"]}["openverse-images"]["type"] == "api" and {x["id"]: x for x in state()["sites"]}["lottiefiles"]["test_body"].startswith("{")
+    ok("/api/sites/my-api", method="DELETE")
     p = ok("/api/projects", {"name": "Mine", "site": "my-gen"})
     st, d = call("DELETE", "/api/sites/my-gen")
     assert st == 400 and "project" in d["error"]
@@ -1080,6 +1091,16 @@ def t_migration(ctx):
     assert idea["images"][0]["file"] == "media/images/ideas/old.jpg" and (d / idea["images"][0]["file"]).exists(), idea
     assert idea["mime"] == "audio/wav" and idea["kind_test"] == "audio" and idea["gone"] == "images/ideas/missing.jpg", idea
     assert (d / "versions" / "work" / "reels").exists() or not (d / "versions" / "reels").exists()
+    # layout 3: folders and fields named as the screen names them; files keep their names, records point to them
+    assert "story" not in r2 and r2["images"][0]["image"] == "work/reels/old-two--bbbbbb/images/hero.png" and (d / r2["images"][0]["image"]).exists(), r2
+    c1 = r2["clips"][0]
+    assert c1["image_refs"] == ["s-aaa"] and c1["images"] == {"thing_sizes": [120]} and "pictures" not in c1 and "story_refs" not in c1, c1
+    on_disk = json.loads((d / "work" / "reels" / "old-two--bbbbbb" / "clips" / "c-old1.json").read_text())
+    assert "images" in on_disk and "pictures" not in on_disk, on_disk
+    assert (d / "catalog" / "tags.json").exists() and not (d / "templates").exists() and (d / "connections" / "sites" / "old-pics.json").exists()
+    assert next(x for x in s["sites"] if x["id"] == "old-pics")["kind"] == "images"
+    assert json.loads((d / "connections" / "sites" / "old-pics.json").read_text())["kind"] == "images"
+    assert json.loads((d / "settings" / "layout.json").read_text())["layout"] == 3
 
 
 def _quick_vertical(ctx):
@@ -1196,7 +1217,7 @@ def t_outline(ctx):
 def t_clipping(ctx):
     """Clipping sites and projects: the long video's link, the moment to cut, and the credit line."""
     sites = {x["id"]: x for x in state()["sites"]}
-    assert sites["opusclip"]["kind"] == "clipping" and sites["kling"]["kind"] == "generation"
+    assert sites["opusclip"]["kind"] == "clipping" and sites["kling"]["kind"] == "video"
     mine = ok("/api/sites", {"name": "My Clipper", "url": "https://clipper.example.com", "kind": "clipping"})
     assert mine["kind"] == "clipping" and mine["custom"]
     p = ok("/api/projects", {"name": "Space Moments", "topic": "NASA launches", "site": "opusclip", "format": "vertical", "folder": "Clipping",
@@ -1328,7 +1349,7 @@ def t_versions(ctx):
     assert st_ == 400
     ok("/api/sites/kapwing/watermarks", {"areas": [{"label": "logo", "x": 5, "y": 5, "w": 20, "h": 5}]})
     k = next(x for x in state()["sites"] if x["id"] == "kapwing")
-    assert k["watermarks_own"] and k["watermarks"][0]["label"] == "logo" and (ctx["data"] / "catalog" / "site-marks" / "kapwing.json").exists()
+    assert k["watermarks_own"] and k["watermarks"][0]["label"] == "logo" and (ctx["data"] / "connections" / "site-marks" / "kapwing.json").exists()
     ok("/api/sites/kapwing/watermarks", {"reset": True})
     assert not next(x for x in state()["sites"] if x["id"] == "kapwing")["watermarks_own"]
     ok(f"/api/reels/{r['id']}", method="DELETE")
@@ -1542,8 +1563,9 @@ def t_media(ctx):
     kinds = {}
     for x in state()["sites"]:
         kinds[x["kind"]] = kinds.get(x["kind"], 0) + 1
-    assert kinds.get("caption", 0) >= 5 and kinds.get("audio", 0) >= 5 and kinds.get("image", 0) >= 5, kinds
-    cap_site = next(x["id"] for x in state()["sites"] if x["kind"] == "caption")
+    assert kinds.get("captions", 0) >= 5 and kinds.get("audio", 0) >= 5 and kinds.get("images", 0) >= 5 and kinds.get("scoring", 0) >= 5, kinds
+    assert set(kinds) <= {"video", "clipping", "captions", "audio", "images", "scoring"}, kinds   # named as on screen
+    cap_site = next(x["id"] for x in state()["sites"] if x["kind"] == "captions")
     st_, d = call("POST", "/api/projects", {"name": "On a caption site", "topic": "t", "site": cap_site})
     assert st_ == 400 and "finished video" in d["error"]
     assert ok("/api/sites", {"name": "My Voice Site", "url": "https://voice.example.com", "kind": "audio"})["kind"] == "audio"
@@ -1616,7 +1638,7 @@ def t_defaults(ctx):
     pic = ctx["data"].parent / "dp.png"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=red:s=640x360", "-frames:v", "1", str(pic)], check=True)
     im = ok_raw("/api/images/upload?name=Red", pic)
-    cap = next(x["id"] for x in state()["sites"] if x["kind"] == "caption")
+    cap = next(x["id"] for x in state()["sites"] if x["kind"] == "captions")
     for bad in ({"audio": {"mode": "loud"}}, {"audio": {"pool": ["nope"]}}, {"caption_site": "kling"}, {"thumb_mode": "x"}, {"trim": {"start": 20}}, {"thumb_pool": ["nope"]}):
         st_, _ = call("POST", "/api/projects", {"name": "D bad", "topic": "t", "site": "kling", **bad})
         assert st_ == 400, bad
@@ -1722,7 +1744,7 @@ def t_limits(ctx):
     pic = ctx["data"].parent / "icon.png"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=blue:s=64x64", "-frames:v", "1", str(pic)], check=True)
     st_, d = call("POST", "/api/sites/kling/icon", raw=pic.read_bytes(), headers={"X-Filename": "icon.png"})
-    assert st_ == 200 and d["icon"].startswith("/user-data/catalog/site-icons/"), d
+    assert st_ == 200 and d["icon"].startswith("/user-data/connections/site-icons/"), d
     assert call("GET", d["icon"])[0] == 200
     ok("/api/sites/kling/icon", method="DELETE")
     assert next(x for x in state()["sites"] if x["id"] == "kling")["icon"] == "/site-logos/kling.png"
@@ -1735,32 +1757,30 @@ def t_story(ctx):
     a watermark made on an image site (white made see-through)."""
     p = ok("/api/projects", {"name": "Story", "topic": "t", "site": "kling", "format": "vertical", "prompt_suffix": "anime style"})
     r = new_reel(p["id"], "Tale", ("she walks in", "she sits"))
-    assert call("POST", f"/api/reels/{r['id']}", {"story": "yes"})[0] == 400
-    ok(f"/api/reels/{r['id']}", {"story": True})
-    assert call("POST", f"/api/reels/{r['id']}/story", {"kind": "hero", "name": "Mira"})[0] == 400
-    assert call("POST", f"/api/reels/{r['id']}/story", {"kind": "character", "name": ""})[0] == 400
-    mira = ok(f"/api/reels/{r['id']}/story", {"kind": "character", "name": "Mira", "notes": "red scarf, short black hair"})
-    harbour = ok(f"/api/reels/{r['id']}/story", {"kind": "place", "name": "The harbour"})
+    assert call("POST", f"/api/reels/{r['id']}/images", {"kind": "hero", "name": "Mira"})[0] == 400
+    assert call("POST", f"/api/reels/{r['id']}/images", {"kind": "character", "name": ""})[0] == 400
+    mira = ok(f"/api/reels/{r['id']}/images", {"kind": "character", "name": "Mira", "notes": "red scarf, short black hair"})
+    harbour = ok(f"/api/reels/{r['id']}/images", {"kind": "place", "name": "The harbour"})
     cid = r["clips"][0]["id"]
-    assert call("POST", f"/api/reels/{r['id']}/clips/{cid}", {"story_refs": ["nope"]})[0] == 400
-    c = ok(f"/api/reels/{r['id']}/clips/{cid}", {"story_refs": [mira["id"], harbour["id"]]})
+    assert call("POST", f"/api/reels/{r['id']}/clips/{cid}", {"image_refs": ["nope"]})[0] == 400
+    c = ok(f"/api/reels/{r['id']}/clips/{cid}", {"image_refs": [mira["id"], harbour["id"]]})
     assert "Keep these consistent: Mira (character): red scarf, short black hair; The harbour (place)" in c["full_prompt"], c["full_prompt"]
     # an uploaded picture
     pic = ctx["data"].parent / "mira.png"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=red:s=120x160", "-frames:v", "1", str(pic)], check=True)
-    st_, d = call("POST", f"/api/reels/{r['id']}/story/{mira['id']}/image", raw=pic.read_bytes(), headers={"X-Filename": "mira.png"})
-    assert st_ == 200 and d["file"].startswith("user-data/work/reels/") and "/story/" in d["file"], d
+    st_, d = call("POST", f"/api/reels/{r['id']}/images/{mira['id']}/image", raw=pic.read_bytes(), headers={"X-Filename": "mira.png"})
+    assert st_ == 200 and d["file"].startswith("user-data/work/reels/") and "/images/" in d["file"] and "/story/" not in d["file"], d
     assert call("GET", "/" + d["file"])[0] == 200
     # a picture made on an image site: the next picture downloaded from it
-    assert call("POST", f"/api/reels/{r['id']}/story/{harbour['id']}/await", {"site": "kling"})[0] == 400   # not an image site
-    w = ok(f"/api/reels/{r['id']}/story/{harbour['id']}/await", {"site": "ideogram"})
+    assert call("POST", f"/api/reels/{r['id']}/images/{harbour['id']}/await", {"site": "kling"})[0] == 400   # not an image site
+    w = ok(f"/api/reels/{r['id']}/images/{harbour['id']}/await", {"site": "ideogram"})
     assert "Establishing shot" in w["prompt"] and "anime style" in w["prompt"], w
     time.sleep(1.1)
     f = ctx["data"] / "downloads" / "harbour.png"
     shutil.copy(pic, f)
     tag(f, "https://ideogram.ai/api/images/x.png", "https://ideogram.ai/g/abc")
-    wait(lambda: next(x for x in reel(r["id"])["story_items"] if x["id"] == harbour["id"]).get("image"), "story picture pick-up")
-    h = next(x for x in reel(r["id"])["story_items"] if x["id"] == harbour["id"])
+    wait(lambda: next(x for x in reel(r["id"])["images"] if x["id"] == harbour["id"]).get("image"), "story picture pick-up")
+    h = next(x for x in reel(r["id"])["images"] if x["id"] == harbour["id"])
     assert "waiting" not in h and not f.exists(), h
     assert next(x for x in state()["sites"] if x["id"] == "ideogram")["used"] >= 1
     # a watermark made on an image site, white made see-through
@@ -1777,8 +1797,8 @@ def t_story(ctx):
     corner = subprocess.run(["ffmpeg", "-v", "error", "-i", str(ctx["data"] / m["image"]), "-vf", "crop=4:4:0:0,format=rgba", "-f", "rawvideo", "-"], capture_output=True).stdout
     assert corner[3] < 40, "white should be see-through"
     # removing an item takes it off the clips
-    ok(f"/api/reels/{r['id']}/story/{harbour['id']}", method="DELETE")
-    assert reel(r["id"])["clips"][0]["story_refs"] == [mira["id"]]
+    ok(f"/api/reels/{r['id']}/images/{harbour['id']}", method="DELETE")
+    assert reel(r["id"])["clips"][0]["image_refs"] == [mira["id"]]
     ok(f"/api/watermarks/{wm['id']}", method="DELETE")
     ok(f"/api/reels/{r['id']}", method="DELETE")
     ok(f"/api/projects/{p['id']}", method="DELETE")
@@ -1951,22 +1971,23 @@ def t_round4(ctx):
     ok(f"/api/reels/{r['id']}", {"captions": None})
     assert reel(r["id"])["captions_off"] is False and "captions" not in reel(r["id"])   # back to what it had
     # a project's common characters, places and things, used by its story videos
-    ok(f"/api/reels/{r['id']}", {"story": True})
-    hero = ok(f"/api/projects/{p['id']}/story", {"kind": "character", "name": "Kai", "notes": "blue jacket"})
-    assert any(x["id"] == hero["id"] for x in next(x for x in state()["projects"] if x["id"] == p["id"])["story_items"])
+    hero = ok(f"/api/projects/{p['id']}/images", {"kind": "character", "name": "Kai", "notes": "blue jacket"})
+    assert any(x["id"] == hero["id"] for x in next(x for x in state()["projects"] if x["id"] == p["id"])["images"])
     cid = r["clips"][0]["id"]
-    c = ok(f"/api/reels/{r['id']}/clips/{cid}", {"story_refs": [hero["id"]]})
+    c = ok(f"/api/reels/{r['id']}/clips/{cid}", {"image_refs": [hero["id"]]})
     assert "Kai (character): blue jacket" in c["full_prompt"], c["full_prompt"]
     pic = ctx["data"].parent / "kai.png"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=green:s=80x80", "-frames:v", "1", str(pic)], check=True)
-    st_, d = call("POST", f"/api/projects/{p['id']}/story/{hero['id']}/image", raw=pic.read_bytes(), headers={"X-Filename": "kai.png"})
-    assert st_ == 200 and d["file"].startswith("user-data/media/images/story/"), d
+    st_, d = call("POST", f"/api/projects/{p['id']}/images/{hero['id']}/image", raw=pic.read_bytes(), headers={"X-Filename": "kai.png"})
+    assert st_ == 200 and d["file"].startswith("user-data/media/images/project-images/"), d
     assert call("GET", "/" + d["file"])[0] == 200
-    w = ok(f"/api/projects/{p['id']}/story/{hero['id']}/await", {"site": "ideogram"})
+    w = ok(f"/api/projects/{p['id']}/images/{hero['id']}/await", {"site": "ideogram"})
     assert "Character reference sheet" in w["prompt"]
-    ok(f"/api/projects/{p['id']}/story/{hero['id']}/cancel")
-    ok(f"/api/projects/{p['id']}/story/{hero['id']}", method="DELETE")
-    assert reel(r["id"])["clips"][0]["story_refs"] == []
+    ok(f"/api/projects/{p['id']}/images/{hero['id']}/cancel")
+    ok(f"/api/projects/{p['id']}/images/{hero['id']}", method="DELETE")
+    old = ok(f"/api/projects/{p['id']}/story", {"kind": "thing", "name": "Old route"})   # the older address still works
+    ok(f"/api/projects/{p['id']}/images/{old['id']}", method="DELETE")
+    assert reel(r["id"])["clips"][0]["image_refs"] == []
     # a site's watermark areas for one shape of video
     assert call("POST", "/api/sites/kling/watermarks", {"shape": "round", "areas": []})[0] == 400
     assert call("POST", "/api/sites/kling/watermarks", {"shape": "landscape", "areas": [{"x": 90, "y": 0, "w": 20, "h": 5}]})[0] == 400
@@ -2010,15 +2031,15 @@ def t_scenes(ctx):
                          "music_mood": "Calm", "maker": "render", "camera": "Slow push-in"})
     # a video follows its project, then has its own
     r = ok("/api/reels", {"project_id": p["id"], "title": "Plain", "prompts": ["a cat"]})
-    ss = r["scene_settings"]
+    ss = r["setup"]
     assert ss["language"] == "hinglish" and ss["subtitles"] is False and ss["maker"] == "render" and ss["camera"] == "Slow push-in", ss
     assert r["clips"][0]["maker_effective"] == "render" and r["clips"][0]["camera_effective"] == "Slow push-in"
     assert "Camera: Slow push-in" in r["clips"][0]["full_prompt"]
     r2 = ok(f"/api/reels/{r['id']}", {"language": "hi", "maker": "site:pika", "subtitles": True})
-    assert r2["scene_settings"]["language"] == "hi" and r2["scene_settings"]["maker"] == "site:pika" and r2["scene_settings"]["voice"] == "Studio voice (female)"
+    assert r2["setup"]["language"] == "hi" and r2["setup"]["maker"] == "site:pika" and r2["setup"]["voice"] == "Studio voice (female)"
     assert call("POST", f"/api/reels/{r['id']}", {"language": "de"})[0] == 400
     ok(f"/api/reels/{r['id']}", {"language": None})
-    assert reel(r["id"])["scene_settings"]["language"] == "hinglish"
+    assert reel(r["id"])["setup"]["language"] == "hinglish"
     # a scene's own fields
     cid = r["clips"][0]["id"]
     for bad in ({"length": 0}, {"length": "5"}, {"maker": "x"}, {"on_screen_text": "x" * 301}):
@@ -2028,33 +2049,33 @@ def t_scenes(ctx):
     c = ok(f"/api/reels/{r['id']}/clips/{cid}", {"camera": None, "maker": ""})
     assert "camera" not in c and "maker" not in c and c["camera_effective"] == "Slow push-in"
     # a new video from scene objects, with its story items matched by name (the project's common ones too)
-    hero = ok(f"/api/projects/{p['id']}/story", {"kind": "character", "name": "Radha", "notes": "blue saree"})
+    hero = ok(f"/api/projects/{p['id']}/images", {"kind": "character", "name": "Radha", "notes": "blue saree"})
     v = ok("/api/reels", {"project_id": p["id"], "title": "Story", "language": "hi",
-        "story_items": [{"kind": "place", "name": "Vrindavan", "notes": "forest by the river"}],
+        "images": [{"kind": "place", "name": "Vrindavan", "notes": "forest by the river"}],
         "prompts": [{"visual": "Radha walks to the river", "narration": "राधा नदी की ओर चलती है।", "characters": ["radha"], "places": "Vrindavan",
                      "camera": "Slow push-in", "length": 5, "maker": "render"},
                     {"visual": "a flute on the grass", "things": ["Flute"], "on_screen_text": "The flute"}, "plain idea"]})
     full = reel(v["id"])
-    items = {x["name"]: x["id"] for x in full["story_items"]}
-    assert full["story"] and set(items) == {"Vrindavan", "Flute"}, items
-    assert full["clips"][0]["story_refs"] == [hero["id"], items["Vrindavan"]] and full["clips"][1]["story_refs"] == [items["Flute"]]
+    items = {x["name"]: x["id"] for x in full["images"]}
+    assert "story" not in full and set(items) == {"Vrindavan", "Flute"}, items
+    assert full["clips"][0]["image_refs"] == [hero["id"], items["Vrindavan"]] and full["clips"][1]["image_refs"] == [items["Flute"]]
     assert full["clips"][0]["narration"].startswith("राधा") and full["clips"][0]["length"] == 5 and full["clips"][2]["prompt"] == "plain idea"
-    assert "_names" not in full["clips"][0] and full["scene_settings"]["language"] == "hi"
+    assert "_names" not in full["clips"][0] and full["setup"]["language"] == "hi"
     assert call("POST", "/api/reels", {"project_id": p["id"], "title": "Bad", "prompts": [{"visual": "x", "length": -1}]})[0] == 400
     # AI Scripts: a script with scenes, settings and story items becomes such a video
     sc = ok("/api/agent-scripts", {"title": "Krishna and the flute", "project": p["id"], "language": "hinglish", "voice": "My own recording", "subtitles": False,
         "template": "Two characters", "music_mood": "Devotional", "maker": "render", "camera": "Orbit", "language_bad": 1,
-        "story_items": [{"kind": "character", "name": "Krishna", "notes": "blue skin, peacock feather"}, {"name": ""}],
+        "images": [{"kind": "character", "name": "Krishna", "notes": "blue skin, peacock feather"}, {"name": ""}],
         "prompts": [{"visual": "Krishna plays the flute", "narration": "Krishna ki bansuri…", "characters": ["Krishna", "Radha"], "camera": "Slow push-in"}, "cows listen"]})
-    assert sc["prompts"][1] == "cows listen" and sc["prompts"][0]["characters"] == ["Krishna", "Radha"] and sc["subtitles"] is False and len(sc["story_items"]) == 1, sc
+    assert sc["prompts"][1] == "cows listen" and sc["prompts"][0]["characters"] == ["Krishna", "Radha"] and sc["subtitles"] is False and len(sc["images"]) == 1, sc
     assert ok("/api/agent-scripts", {"title": "x", "language": "klingon", "prompts": ["a"]}).get("language") is None
     ok(f"/api/agent-scripts/{sc['name']}", {"music_mood": "Epic", "prompts": sc["prompts"] + [{"visual": "", "narration": "the end"}]})
     made = ok(f"/api/agent-scripts/{sc['name']}/create", {"project_id": p["id"], "stage": "script", "template": None})
     mf = reel(made["id"])
-    assert mf["music_mood"] == "Epic" and mf["voice"] == "My own recording" and "template" not in mf and mf["scene_settings"]["template"] == "story-card", mf["scene_settings"]
+    assert mf["music_mood"] == "Epic" and mf["voice"] == "My own recording" and "template" not in mf and mf["setup"]["template"] == "story-card", mf["setup"]
     assert len(mf["clips"]) == 3 and mf["clips"][2]["narration"] == "the end"
-    names = {x["name"] for x in mf["story_items"]}
-    assert names == {"Krishna"} and set(mf["clips"][0]["story_refs"]) == {hero["id"], next(x["id"] for x in mf["story_items"] if x["name"] == "Krishna")}
+    names = {x["name"] for x in mf["images"]}
+    assert names == {"Krishna"} and set(mf["clips"][0]["image_refs"]) == {hero["id"], next(x["id"] for x in mf["images"] if x["name"] == "Krishna")}
     for x in (made, v, r):
         ok(f"/api/reels/{x['id']}", method="DELETE")
     ok(f"/api/projects/{p['id']}", method="DELETE")
@@ -2078,7 +2099,7 @@ def t_templates(ctx):
     assert call("POST", "/api/templates/tags", {"id": t0["id"], "tags": ["x" * 31]})[0] == 400
     ok("/api/templates/tags", {"id": b0["id"], "tags": ""})
     assert next(x for x in state()["templates"]["blocks"] if x["id"] == b0["id"])["tags"] == []
-    assert (ctx["data"] / "templates" / "tags.json").exists()
+    assert (ctx["data"] / "catalog" / "tags.json").exists()
     # things keep moving once they're in: Moves (with auto, sway, pulse…) and How much, on every placement but "none"
     for b in (b for b in T["blocks"] if b["kind"] == "things" and b["id"] != "things-none"):
         keys = {s["key"]: s for s in b["settings"]}
@@ -2117,7 +2138,7 @@ def t_templates(ctx):
     assert call("POST", "/api/projects", {"id": p["id"], "template": "nope"})[0] == 400
     pr = ok("/api/projects", {"id": p["id"], "templates": ["caption-punch"], "template": "Story card"})
     assert pr["template"] == "story-card" and pr["templates"] == ["story-card", "caption-punch"], pr
-    hero = ok(f"/api/projects/{p['id']}/story", {"kind": "character", "name": "Kai"})
+    hero = ok(f"/api/projects/{p['id']}/images", {"kind": "character", "name": "Kai"})
     r = ok("/api/reels", {"project_id": p["id"], "title": "T", "prompts": [{"visual": "Kai at the river", "characters": ["Kai"]}, {"visual": "a title", "template": "caption-punch"}]})
     c0, c1 = r["clips"]
     assert c0["template_effective"] == "story-card" and c0["sound_effective"] == "soft-devotional"
@@ -2145,7 +2166,7 @@ def t_templates(ctx):
     assert call("DELETE", f"/api/templates/{mine['id']}")[0] == 400
     for x in (made, r):
         ok(f"/api/reels/{x['id']}", method="DELETE")
-    ok(f"/api/projects/{p['id']}/story/{hero['id']}", method="DELETE")
+    ok(f"/api/projects/{p['id']}/images/{hero['id']}", method="DELETE")
     ok(f"/api/projects/{p['id']}", method="DELETE")
     ok(f"/api/templates/{mine['id']}", method="DELETE")
     ok(f"/api/templates/blocks/{fast['id']}", method="DELETE")
@@ -2158,7 +2179,7 @@ def t_templates(ctx):
     ex = ok("/api/backup/export", {"projects": ps, "extras": True, "media": False})
     with zipfile.ZipFile(ctx["data"] / ex["file"]) as z:
         names = z.namelist()
-    assert f"templates/templates/{tp['id']}.json" in names and f"templates/blocks/big_text/{blk['id']}.json" in names, [n for n in names if n.startswith("templates")]
+    assert f"catalog/templates/{tp['id']}.json" in names and f"catalog/blocks/big_text/{blk['id']}.json" in names, [n for n in names if n.startswith("catalog")]
     ok(f"/api/templates/{tp['id']}", method="DELETE")
     ok(f"/api/templates/blocks/{blk['id']}", method="DELETE")
     _, ins = call("POST", "/api/backup/inspect", raw=(ctx["data"] / ex["file"]).read_bytes(), headers={"X-Filename": "b.zip"})
@@ -2306,11 +2327,11 @@ def t_local_models(ctx):
     # the same host as a word-timing service and as a renderer
     tp, rp = free_port(), free_port()
     ti = ok("/api/local-models", {**base, "name": "Stand-in timing", "role": "timing", "port": tp, "languages": [], "voices": []})
-    assert ti["show_in"] == "caption"
+    assert ti["show_in"] == "captions"
     tt = ok(f"/api/local-models/{ti['id']}/test")
     assert tt["kind"] == "words" and tt["words"][0]["word"] == "Hello", tt
     re_ = ok("/api/local-models", {**base, "name": "Stand-in renderer", "role": "render", "port": rp, "show_in": "audio"})
-    assert re_["show_in"] == "generation", re_   # the role decides the section; show_in is ignored
+    assert re_["show_in"] == "video", re_   # the role decides the section; show_in is ignored
     tr = ok(f"/api/local-models/{re_['id']}/test")
     assert tr["kind"] == "video" and abs(tr["duration"] - 2) < 0.2, tr
     assert call("GET", "/user-data/" + tr["file"])[0] == 200
@@ -2329,7 +2350,7 @@ def t_local_models(ctx):
     wait(lambda: next(x for x in state()["local_models"] if x["id"] == v["id"])["status"] == "stopped", "idle stop", 60)
     # every entry is also a site of its role's kind: a project can be made on a local renderer, which then can't be removed
     sites = {x["id"]: x for x in state()["sites"]}
-    assert sites[re_["id"]]["kind"] == "generation" and sites[re_["id"]]["local"] and sites[ti["id"]]["kind"] == "caption" and sites[v["id"]]["kind"] == "audio"
+    assert sites[re_["id"]]["kind"] == "video" and sites[re_["id"]]["local"] and sites[ti["id"]]["kind"] == "captions" and sites[v["id"]]["kind"] == "audio"
     # a local renderer's watermark areas and marked times, like a video site's: new projects on it start cropped and trimmed
     ok(f"/api/sites/{re_['id']}/watermarks", {"areas": [{"label": "logo", "x": 80, "y": 90, "w": 20, "h": 10}], "times": [{"from": 0, "to": 0.5}]})
     rs = next(x for x in state()["sites"] if x["id"] == re_["id"])
@@ -2451,33 +2472,33 @@ def t_svg_images(ctx):
     # a story item takes one of your images as its picture (an SVG stays an SVG)
     p = ok("/api/projects", {"name": "SVG story", "topic": "t", "site": "kling", "format": "vertical"})
     rr = ok("/api/reels", {"project_id": p["id"], "title": "S", "prompts": [{"visual": "x", "characters": ["Meera"]}]})
-    item = reel(rr["id"])["story_items"][0]
-    assert call("POST", f"/api/reels/{rr['id']}/story/{item['id']}/image?from_image=nope", {})[0] == 400
-    ok(f"/api/reels/{rr['id']}/story/{item['id']}/image?from_image={c['id']}", {})
-    pic = reel(rr["id"])["story_items"][0]["image"]
+    item = reel(rr["id"])["images"][0]
+    assert call("POST", f"/api/reels/{rr['id']}/images/{item['id']}/image?from_image=nope", {})[0] == 400
+    ok(f"/api/reels/{rr['id']}/images/{item['id']}/image?from_image={c['id']}", {})
+    pic = reel(rr["id"])["images"][0]["image"]
     assert pic.endswith(".svg") and "ps-mouth-open" in (ctx["data"] / pic).read_text(), pic
     # a scene's own pictures (Clip tab → Pictures in this scene): checked, used by its template check and its spec
     cid = reel(rr["id"])["clips"][0]["id"]
     base = f"/api/reels/{rr['id']}/clips/{cid}"
-    for bad in ({"pictures": {"place": "img-nope"}}, {"pictures": {"characters": "x"}}, {"pictures": {"sky": c["id"]}},
-                {"pictures": {"characters": [c["id"]] * 4}}, {"pictures": {"things": ["img-nope"]}}, {"pictures": "x"}):
+    for bad in ({"images": {"place": "img-nope"}}, {"images": {"characters": "x"}}, {"images": {"sky": c["id"]}},
+                {"images": {"characters": [c["id"]] * 4}}, {"images": {"things": ["img-nope"]}}, {"images": "x"}):
         assert call("POST", base, bad)[0] == 400, bad
-    ok(base, {"template": "Talking character", "pictures": {"place": up["id"], "characters": [c["id"]], "things": [d["id"]]}})
+    ok(base, {"template": "Talking character", "images": {"place": up["id"], "characters": [c["id"]], "things": [d["id"]]}})
     cl = reel(rr["id"])["clips"][0]
-    assert cl["pictures"] == {"place": up["id"], "characters": [c["id"]], "things": [d["id"]]} and cl["template_check"] == [], cl
+    assert cl["images"] == {"place": up["id"], "characters": [c["id"]], "things": [d["id"]]} and cl["template_check"] == [], cl
     spec = ok(base + "/template-spec", method="GET")["scene"]
     assert spec["characters"][0]["name"] == "Rigged one" and spec["places"][0]["picture"].endswith(".svg") and spec["things"][0]["name"] == "Bad one", spec
     # a thing's own size in this scene (50–200 %); all 100 = as the template says, so not kept
-    for bad in ({"thing_sizes": [40]}, {"thing_sizes": [100, 100, 100, 100, 100, 100]}, {"thing_sizes": "big"}, {"thing_sizes": ["x"]}):
-        assert call("POST", base, {"pictures": {"things": [d["id"]], **bad}})[0] == 400, bad
-    assert call("POST", base, {"pictures": {"things": [d["id"]] * 6}})[0] == 400   # at most 5 things (Spread evenly shows 5)
-    ok(base, {"pictures": {"things": [d["id"]] * 5, "thing_sizes": [100, 80, 80, 80, 120]}})
-    ok(base, {"pictures": {"things": [d["id"]], "thing_sizes": [150]}})
-    assert reel(rr["id"])["clips"][0]["pictures"] == {"things": [d["id"]], "thing_sizes": [150]}
-    ok(base, {"pictures": {"thing_sizes": [100, 100, 100]}})
-    assert "pictures" not in reel(rr["id"])["clips"][0]
-    ok(base, {"pictures": {"thing_sizes": [100, 125]}})   # with the story's things
-    assert reel(rr["id"])["clips"][0]["pictures"] == {"thing_sizes": [100, 125]}
+    for bad in ({"thing_sizes": [40]}, {"thing_sizes": [100] * 11}, {"thing_sizes": "big"}, {"thing_sizes": ["x"]}):
+        assert call("POST", base, {"images": {"things": [d["id"]], **bad}})[0] == 400, bad
+    assert call("POST", base, {"images": {"things": [d["id"]] * 11}})[0] == 400   # at most 10 things (spread out as best they fit)
+    ok(base, {"images": {"things": [d["id"]] * 10, "thing_sizes": [100, 80, 80, 80, 120, 90, 90, 90, 90, 90]}})
+    ok(base, {"images": {"things": [d["id"]], "thing_sizes": [150]}})
+    assert reel(rr["id"])["clips"][0]["images"] == {"things": [d["id"]], "thing_sizes": [150]}
+    ok(base, {"images": {"thing_sizes": [100, 100, 100]}})
+    assert "images" not in reel(rr["id"])["clips"][0]
+    ok(base, {"images": {"thing_sizes": [100, 125]}})   # with the story's things
+    assert reel(rr["id"])["clips"][0]["images"] == {"thing_sizes": [100, 125]}
     # where an image's drawing really is (measured by the page), kept with it; checked; null takes it away
     for bad in ({"x": -0.1, "y": 0, "w": 0.5, "h": 0.5, "ar": 1}, {"x": 0.8, "y": 0, "w": 0.5, "h": 0.5, "ar": 1}, {"x": 0, "y": 0, "w": 0, "h": 0.5, "ar": 1}, {"x": 0, "y": 0, "w": 0.5, "h": 0.5, "ar": 0}):
         assert call("POST", f"/api/images/{d['id']}", {"fit": bad})[0] == 400, bad
@@ -2485,8 +2506,11 @@ def t_svg_images(ctx):
     assert next(x for x in state()["images"] if x["id"] == d["id"])["fit"] == {"x": 0.1, "y": 0.2, "w": 0.6, "h": 0.5, "ar": 1.5, "v": 1}
     ok(f"/api/images/{d['id']}", {"fit": None})
     assert "fit" not in next(x for x in state()["images"] if x["id"] == d["id"])
-    ok(base, {"pictures": {}})
-    assert "pictures" not in reel(rr["id"])["clips"][0]
+    ok(base, {"images": {}})
+    assert "images" not in reel(rr["id"])["clips"][0]
+    ok(base, {"pictures": {"thing_sizes": [100, 90]}})   # the older name still works
+    assert reel(rr["id"])["clips"][0]["images"] == {"thing_sizes": [100, 90]} and "pictures" not in reel(rr["id"])["clips"][0]
+    ok(base, {"images": {}})
     ok(f"/api/reels/{rr['id']}", method="DELETE")
     ok(f"/api/projects/{p['id']}", method="DELETE")
     for x in (d, c, up):
@@ -2697,7 +2721,7 @@ def t_template_spec(ctx):
     assert p.get("subtitles") is None
     r = ok("/api/reels", {"project_id": p["id"], "title": "S", "prompts": [{"visual": "a cat", "narration": "Hello cat", "on_screen_text": "CAT"}]})
     cid = r["clips"][0]["id"]
-    assert r["scene_settings"]["subtitles"] is None   # nothing decided unless chosen
+    assert r["setup"]["subtitles"] is None   # nothing decided unless chosen
     base = f"/api/reels/{r['id']}/clips/{cid}"
     spec = ok(base + "/template-spec", method="GET")
     assert spec["template"]["id"] == "story-card" and spec["frame"] == {"width": 1080, "height": 1920, "fps": 30}
@@ -2752,6 +2776,19 @@ def seed_old_layout(data):
                                                "clip_order": []}))
     (two / "publish" / "youtube.json").write_text(json.dumps({"_v": 1, "status": "posted", "video_id": "VIDOLD",
                                                               "url": "https://www.youtube.com/shorts/VIDOLD"}))
+    # older names (before 2026-11-29): a video's story (story_items, story/ folder, the story switch), a scene's pictures
+    # and story_refs, your templates in templates/, and a site of kind "image"
+    (two / "story").mkdir()
+    (two / "story" / "hero.png").write_bytes(b"\x89PNG old")
+    rj = json.loads((two / "reel.json").read_text())
+    rj.update({"story": True, "clip_order": ["c-old1"], "story_items": [{"id": "s-aaa", "kind": "character", "name": "Hero", "notes": "", "image": "reels/old-two--bbbbbb/story/hero.png"}]})
+    (two / "reel.json").write_text(json.dumps(rj))
+    (two / "clips").mkdir()
+    (two / "clips" / "c-old1.json").write_text(json.dumps({"_v": 1, "id": "c-old1", "prompt": "a hero", "status": "empty", "story_refs": ["s-aaa"], "pictures": {"thing_sizes": [120]}}))
+    (data / "templates").mkdir()
+    (data / "templates" / "tags.json").write_text(json.dumps({"_v": 1, "tags": {}}))
+    (data / "sites").mkdir()
+    (data / "sites" / "old-pics.json").write_text(json.dumps({"_v": 1, "id": "old-pics", "name": "Old pics", "url": "https://example.com", "kind": "image", "domains": [], "plan": "free"}))
 
 
 def main():
