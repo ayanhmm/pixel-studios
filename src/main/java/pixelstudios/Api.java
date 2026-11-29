@@ -42,8 +42,21 @@ public final class Api {
             if (t != null) return t;
             List<String> pp = q.parts();   // how a Compile is going: answered while the build holds the lock
             if (q.method().equals("GET") && pp.size() == 3 && pp.get(0).equals("reels") && pp.get(2).equals("progress")) return Resp.ok(Progress.get(pp.get(1)));
+            if (q.method().equals("POST") && pp.size() == 3 && pp.get(0).equals("reels") && pp.get(2).equals("progress")) {   // the page: getting ready (voices, scenes), or stopped
+                Map<String, Object> b = q.body();
+                if (!List.of("preparing", "cancelled", "failed").contains(U.str(b, "state"))) return Resp.err(400, "state must be preparing, cancelled or failed");
+                if (U.str(b, "state").equals("preparing")) Progress.preparing(pp.get(1), U.str(b, "now"), U.num(b, "percent"), U.list(b.get("steps")));
+                else if (U.str(b, "state").equals("cancelled")) Progress.cancel(pp.get(1));
+                else { Progress.start(pp.get(1), new ArrayList<>()); Progress.finish(pp.get(1), U.truthy(b, "error") ? U.str(b, "error") : "Stopped"); }
+                return Resp.ok(Progress.get(pp.get(1)));
+            }
             Resp bq = Builds.route(q);   // the build queue: answered while a build runs
             if (bq != null) return bq;
+            // picture searches only read settings, and may wait on the site and on transparency checks: outside the lock
+            if (q.is("GET", "commons", "search")) return Commons.search(q.query());
+            if (q.is("POST", "videos", "upload")) return Videos.upload(q);   // Catalog → Videos: converting takes a while, so outside the lock
+            if (q.is("POST", "videos", "commons")) return Videos.saveCommons(q.body());
+            if (q.is("GET", "openverse", "images", "search")) return Openverse.imageSearch(q.query());
             if (q.method().equals("POST") && pp.size() == 3 && pp.get(0).equals("reels") && pp.get(2).equals("build") && "1".equals(q.query().get("wait"))) {
                 synchronized (Store.LOCK) { r = locked(q); }   // put in line (or refused at once)
                 if (r == null || r.status() != 200) return r;
@@ -194,6 +207,11 @@ public final class Api {
         return reels;
     }
 
+    /** When the page's code last changed (static/app.js): an open page that loaded older code offers to reload. */
+    static long pageVersion() {
+        try { return Files.getLastModifiedTime(Config.STATIC.resolve("app.js")).toMillis(); } catch (IOException e) { return 0; }
+    }
+
     /** Sites, projects, accounts and settings: small, so always sent whole. */
     private static Map<String, Object> baseState() {
         Map<String, Object> s = Store.loadSettings();
@@ -243,13 +261,15 @@ public final class Api {
         for (Object a : Library.list(Store.IMAGES)) imgs.add(Library.imageOut(U.map(a)));
         st.put("audio", aud);
         st.put("images", imgs);
+        st.put("videos", Videos.all());   // Catalog → Videos
+        st.put("video_qualities", Videos.QUALITIES);
         st.put("accounts", Accounts.allOut());
         st.put("youtube_client", U.obj("has_client", U.truthy(Accounts.client(), "client_id"), "client_id", U.str(Accounts.client(), "client_id"),
                 "redirect_uri", Config.redirectUri()));
         st.put("config", U.obj("watch_folders", s.get("watch_folders"), "ffmpeg_threads", s.get("ffmpeg_threads"),
                 "accept_unknown_source", s.getOrDefault("accept_unknown_source", true), "autosave", s.get("autosave"),
                 "custom_sizes", U.list(s.get("custom_sizes")), "unsaved", (long) Store.unsaved(), "saved_at", Store.savedAt(), "agent_scripts", (long) AgentScripts.count(),
-                "inbox", Store.downloadsDir(null).toString(), "user_data", Config.UD.toString(), "app_dir", Config.APP.toString()));
+                "inbox", Store.downloadsDir(null).toString(), "user_data", Config.UD.toString(), "app_dir", Config.APP.toString(), "page_version", pageVersion()));
         return st;
     }
 
@@ -391,6 +411,7 @@ public final class Api {
         if (r == null) r = Brand.route(q);
         if (r == null) r = Extras.libraryRoute(q);
         if (r == null) r = Library.route(q);
+        if (r == null) r = Videos.route(q);   // Catalog → Videos: rename, tags, delete
         if (r == null) r = AgentScripts.route(q);
         if (r == null) r = Templates.route(q);
         if (r == null) r = Instructions.route(q);
@@ -578,6 +599,8 @@ public final class Api {
         }
         Resp pimp = Import.projectRoute(q);   // a whole new project from JSON (New project → Import from JSON)
         if (pimp != null) return pimp;
+        Resp vimp = Import.videoRoute(q);   // a whole new video from JSON (New video → Import from JSON)
+        if (vimp != null) return vimp;
         if (q.is("POST", "projects")) {
             if (body.containsKey("site") && !Config.allSites().containsKey(U.str(body, "site"))) return Resp.err(400, "Unknown site '" + U.str(body, "site") + "'.");
             if (body.containsKey("site") && !List.of("video", "clipping").contains(Config.siteKind(Config.allSites().get(U.str(body, "site")))))

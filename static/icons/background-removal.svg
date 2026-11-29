@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- "Background removal": a subject lifted off a checkerboard (see-through) background. Built into the website, not user data. -->
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fc4a8"/><stop offset="1" stop-color="#2a7be0"/></linearGradient>
+    <pattern id="c" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#ffffff" opacity=".9"/><rect width="4" height="4" fill="#cfd8e3"/><rect x="4" y="4" width="4" height="4" fill="#cfd8e3"/></pattern></defs>
+  <rect width="64" height="64" rx="32" fill="url(#g)"/>
+  <rect x="14" y="16" width="36" height="32" rx="5" fill="url(#c)"/>
+  <circle cx="32" cy="27" r="6" fill="#1f3b63"/>
+  <path d="M21 44c1.5-7 6-10 11-10s9.5 3 11 10z" fill="#1f3b63"/>
+  <path d="M12 52l40-40" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 4"/>
+</svg>

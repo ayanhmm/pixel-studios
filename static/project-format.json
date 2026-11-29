@@ -37,6 +37,7 @@
         "subtitles": { "type": "boolean", "description": "Defaults → Subtitles: the narration shown as it's spoken." },
         "template": { "type": "string", "description": "Defaults → the template every video uses (name or id)." },
         "templates": { "type": "array", "items": { "type": "string" }, "description": "The templates this project uses (names or ids): its videos' scenes choose from these." },
+        "videos": { "type": "array", "items": { "type": "string" }, "description": "Defaults for every video → Videos: videos from Catalog → Videos (names or ids) every video's scenes can play behind them (a scene's bg.video). Add them to Catalog → Videos first." },
         "music_mood": { "type": "string", "description": "Defaults → Music mood." },
         "maker": { "type": "string", "description": "Defaults → how scenes are made: site, render, custom or site:<site id>." },
         "camera": { "type": "string", "description": "Defaults → camera move." },

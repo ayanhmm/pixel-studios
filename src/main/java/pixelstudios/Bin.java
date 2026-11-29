@@ -112,6 +112,7 @@ final class Bin {
         switch (U.str(x, "kind")) {
             case "image" -> { readInto(Store.IMAGES, Layout.dir("image-library").resolve(id + ".json")); Library.writeIndex(); }
             case "audio" -> readInto(Store.AUDIO, Layout.dir("audio").resolve(id + ".json"));
+            case "catalog-video" -> readInto(Store.VIDEOS, Layout.dir("videos").resolve(id + ".json"));
             case "idea" -> readInto(Store.IDEAS, Layout.dir("ideas").resolve(id + ".json"));
             case "watermark" -> readInto(Store.WATERMARKS, Layout.dir("watermarks").resolve(id + ".json"));
             case "project" -> readInto(Store.PROJECTS, Store.projectPath(id));

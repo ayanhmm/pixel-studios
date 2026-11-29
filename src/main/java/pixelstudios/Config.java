@@ -96,7 +96,7 @@ public final class Config {
 
     /** Connections' sections, as the screen names them: video (AI sites that make video), clipping (cut long videos into
      *  shorts), captions, audio, images, scoring (rates a generation against what it was meant to show; not used yet). */
-    public static final java.util.List<String> KINDS = java.util.List.of("video", "clipping", "captions", "audio", "images", "scoring");
+    public static final java.util.List<String> KINDS = java.util.List.of("video", "clipping", "captions", "audio", "images", "scoring", "background-removal");   // background-removal: cuts a picture's subject out (a prop without a background)
     /** settings.txt line names → the section each fills: "…site" lines are websites, "…api" lines open APIs. The older
      *  names (site, clipsite, capsite, scoresite) still work. */
     public static final Map<String, String> SITE_KEYS = new LinkedHashMap<>();
@@ -105,7 +105,8 @@ public final class Config {
         for (String k : KINDS) word.put(k, k);
         word.put("caption", "captions"); word.put("image", "images");
         for (var e : word.entrySet()) { SITE_KEYS.put(e.getKey() + "site", e.getValue()); SITE_KEYS.put(e.getKey() + "api", e.getValue()); }
-        SITE_KEYS.putAll(Map.of("site", "video", "clipsite", "clipping", "capsite", "captions", "scoresite", "scoring", "scoreapi", "scoring"));
+        SITE_KEYS.putAll(Map.of("site", "video", "clipsite", "clipping", "capsite", "captions", "scoresite", "scoring", "scoreapi", "scoring",
+                "removalsite", "background-removal", "removalapi", "background-removal"));
     }
     /** A kind as it's named now (older records said generation, caption and image). */
     public static String normKind(String k) { return switch (k) { case "generation" -> "video"; case "caption" -> "captions"; case "image" -> "images"; default -> k; }; }

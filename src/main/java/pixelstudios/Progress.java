@@ -62,6 +62,25 @@ final class Progress {
         p.put("finished", U.stamp());
     }
 
+    /** Getting ready to build (the page makes the missing or changed voices and scenes first): what it's doing. */
+    static synchronized void preparing(String rid, String now, double percent, List<Object> steps) {
+        Map<String, Object> p = new LinkedHashMap<>();
+        p.put("state", "preparing");
+        p.put("percent", Math.max(0, Math.min(99, Math.round(percent))));
+        p.put("now", now);
+        List<Map<String, Object>> ss = new ArrayList<>();
+        for (Object o : steps) if (o instanceof Map<?, ?> m) ss.add(step(U.str(U.map(m), "label"), U.str(U.map(m), "state"), U.str(U.map(m), "detail")));
+        p.put("steps", ss);
+        p.put("started", U.stamp());
+        NOW.put(rid, p);
+    }
+    /** The videos getting ready to build. */
+    static synchronized List<String> preparingIds() {
+        List<String> out = new ArrayList<>();
+        for (var e : NOW.entrySet()) if ("preparing".equals(e.getValue().get("state"))) out.add(e.getKey());
+        return out;
+    }
+
     /** Waiting in the build queue: its place in line. */
     static synchronized void queued(String rid, int position) {
         Map<String, Object> p = new LinkedHashMap<>();

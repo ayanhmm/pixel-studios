@@ -86,6 +86,19 @@ class FakeCommons(_Base):
         "File:Brand logo.svg": ("pd", "Public domain", "image/svg+xml", 200, 300, "logo.svg"),
     }
     SEEN = []
+    VIDEO = b""
+    VIDEOS = {"File:Clouds timelapse.webm": ("cc0", "CC0"), "File:Share sea.webm": ("cc-by-sa-4.0", "CC BY-SA 4.0")}
+
+    def vpage(self, i, title):   # a video: its own size, how long, and Commons' ready-made smaller copies
+        lic, short = self.VIDEOS[title]
+        f = title.split(":", 1)[1].replace(" ", "_")
+        base = f"http://127.0.0.1:{CM_PORT}/files/{f}"
+        return {"pageid": 100 + i, "ns": 6, "title": title, "index": i, "videoinfo": [{"url": base, "thumburl": base + ".jpg", "descriptionurl": f"http://127.0.0.1:{CM_PORT}/wiki/{f}",
+                "mime": "video/webm", "width": 1280, "height": 720, "size": 9_000_000, "duration": 3.0,
+                "extmetadata": {"LicenseShortName": {"value": short}, "License": {"value": lic}, "Artist": {"value": "Ana"}},
+                "derivatives": [{"src": base + ".360p.vp9.webm", "type": 'video/webm; codecs="vp9, opus"', "width": 640, "height": 360},
+                                {"src": base + ".720p.vp9.webm", "type": 'video/webm; codecs="vp9, opus"', "width": 1280, "height": 720},
+                                {"src": base + ".480p.mpeg4.mov", "type": 'video/quicktime; codecs="mp4v"', "width": 854, "height": 480}]}]}
 
     def page(self, i, title):
         lic, short, mime, w, h, f = self.FILES[title]
@@ -104,13 +117,21 @@ class FakeCommons(_Base):
             return self.send({"search": [{"id": "Q146", "label": "house cat", "description": "domesticated feline"}]})
         if self.path.startswith("/w/api.php") and "gsrsearch" in q:
             want = q["gsrsearch"][0]
+            if "filetype:video" in want:
+                assert q.get("prop") == ["videoinfo"], q
+                return self.send({"batchcomplete": True, "query": {"pages": [self.vpage(i + 1, t) for i, t in enumerate(self.VIDEOS)]}})
             if "deepcat:" in want:   # a tree of categories too big to search: Commons warns (as it really does)
                 return self.send({"batchcomplete": True, "warnings": {"search": {"warnings": "Deep category search timed out. Most likely the category has too many subcategories"}}, "query": {"pages": []}})
             names = [t for t in self.FILES if ("svg+xml" not in want or t.endswith(".svg")) and ("image/png" not in want or t.endswith(".png"))]
             return self.send({"batchcomplete": True, "continue": {"gsroffset": 40}, "query": {"pages": [self.page(i + 1, t) for i, t in enumerate(names)]}})
         if self.path.startswith("/w/api.php") and "titles" in q:
             t = q["titles"][0]
+            if t in self.VIDEOS:
+                return self.send({"query": {"pages": [self.vpage(1, t)]}})
             return self.send({"query": {"pages": [self.page(1, t)] if t in self.FILES else [{"title": t, "missing": True}]}})
+        if self.path.startswith("/files/") and ".webm" in self.path:
+            self.send_response(200); self.send_header("Content-Length", str(len(self.VIDEO))); self.end_headers()
+            return self.wfile.write(self.VIDEO)
         if self.path.startswith("/files/"):
             f = self.path.rsplit("/", 1)[1]
             body = self.PNG if f.endswith(".png") or f.endswith(".jpg") else (b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><script>alert(1)</script><circle cx="5" cy="5" r="4" fill="#eee" onclick="x()"/></svg>')
@@ -422,7 +443,7 @@ def check_spec(path, w, h):
 
 def t_basics(ctx):
     s = state()
-    assert len([x for x in s["sites"] if x["kind"] == "video"]) == 17 and len([x for x in s["sites"] if x["kind"] == "clipping"]) == 6
+    assert len([x for x in s["sites"] if x["kind"] == "video" and x.get("type") != "api" and not x.get("local")]) == 17 and [x["name"] for x in s["sites"] if x["kind"] == "video" and x.get("type") == "api"] == ["Wikimedia Commons videos"] and len([x for x in s["sites"] if x["kind"] == "clipping"]) == 6
     assert {"kling", "pixverse", "seedance-dreamina", "opusclip", "vizard"} <= {x["id"] for x in s["sites"]}
     assert sorted(p["id"] for p in s["projects"]) == ["anime-shorts", "cinematic-nature", "funny-animals"]
     assert set(s["accounts"]) == {"instagram", "youtube"} and "redirect_uri" in s["youtube_client"]
@@ -1564,7 +1585,7 @@ def t_media(ctx):
     for x in state()["sites"]:
         kinds[x["kind"]] = kinds.get(x["kind"], 0) + 1
     assert kinds.get("captions", 0) >= 5 and kinds.get("audio", 0) >= 5 and kinds.get("images", 0) >= 5 and kinds.get("scoring", 0) >= 5, kinds
-    assert set(kinds) <= {"video", "clipping", "captions", "audio", "images", "scoring"}, kinds   # named as on screen
+    assert set(kinds) <= {"video", "clipping", "captions", "audio", "images", "scoring", "background-removal"} and kinds.get("background-removal", 0) >= 10, kinds   # named as on screen
     cap_site = next(x["id"] for x in state()["sites"] if x["kind"] == "captions")
     st_, d = call("POST", "/api/projects", {"name": "On a caption site", "topic": "t", "site": cap_site})
     assert st_ == 400 and "finished video" in d["error"]
@@ -2293,10 +2314,19 @@ class H(BaseHTTPRequestHandler):
             req = json.loads(body)
             if "/template-samples/" in req["html"] or "/user-data/" in req["html"]:
                 return self.send(400, {"error": "pictures were not put inside the scene"})
+            for name, p in (req.get("files") or {}).items():   # a background video: a file on this Mac, named in the scene
+                if not os.path.isfile(p) or f'src="{name}"' not in req["html"]:
+                    return self.send(400, {"error": "files: " + name + " missing"})
             out = tempfile.mktemp(suffix=".mp4")
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"color=c=blue:s={req['width']}x{req['height']}:d={req['duration']}", "-pix_fmt", "yuv420p", out], check=True)
             data = open(out, "rb").read(); os.remove(out)
             return self.send(200, data, "video/mp4")
+        if self.path.startswith("/cutout"):   # a background remover: the subject on a see-through background
+            if len(body) < 100: return self.send(400, {"error": "send a picture"})
+            out = tempfile.mktemp(suffix=".png")
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=black@0.0:s=100x100,format=rgba", "-vf", "drawbox=x=30:y=30:w=40:h=40:color=red@1:t=fill", "-frames:v", "1", out], check=True)
+            data = open(out, "rb").read(); os.remove(out)
+            return self.send(200, data, "image/png")
         self.send(404, {})
 print("stand-in listening", port, flush=True)
 ThreadingHTTPServer(("127.0.0.1", port), H).serve_forever()
@@ -2351,6 +2381,14 @@ def t_local_models(ctx):
     tr = ok(f"/api/local-models/{re_['id']}/test")
     assert tr["kind"] == "video" and abs(tr["duration"] - 2) < 0.2, tr
     assert call("GET", "/user-data/" + tr["file"])[0] == 200
+    # a background remover (role cutout): in Connections → Background removal; its Test cuts the sample apple out
+    cu = ok("/api/local-models", {**base, "name": "Stand-in cutout", "role": "cutout", "port": free_port()})
+    assert cu["show_in"] == "background-removal", cu
+    tc = ok(f"/api/local-models/{cu['id']}/test")
+    assert tc["ok"] is True and tc["kind"] == "image" and tc["file"].endswith("-cutout.png"), tc
+    assert call("GET", "/user-data/" + tc["file"])[0] == 200   # its result is shown in the card
+    assert next(x for x in state()["sites"] if x["id"] == cu["id"])["kind"] == "background-removal"
+    ok(f"/api/local-models/{cu['id']}", method="DELETE")
     # a page-type entry with no start command: started elsewhere, so the studio only checks it
     pg = ok("/api/local-models", {"name": "Some web UI", "role": "image", "type": "page", "port": rp, "start": "", "folder": "", "page_path": "/", "health": "/health"} | {"port": free_port()})
     assert call("POST", f"/api/local-models/{pg['id']}/start")[0] == 502   # nothing there, no start command
@@ -2385,7 +2423,14 @@ def t_local_models(ctx):
     assert call("POST", f"/api/reels/{rr['id']}/clips/{c1}/render", {"html": scene, "duration": 0})[0] == 400
     st_, d = call("POST", f"/api/reels/{rr['id']}/clips/{c2}/render", {"html": scene, "duration": 2})
     assert st_ == 400 and "online site" in d["error"], d   # that scene is made on Kling
-    d = ok(f"/api/reels/{rr['id']}/clips/{c1}/render", {"html": scene, "duration": 1.5})
+    d = ok(f"/api/reels/{rr['id']}/clips/{c1}/render", {"html": scene, "duration": 1.5, "sig": "abc123"})
+    assert d["rendered"]["sig"] == "abc123"   # what it was drawn from: Compile makes it again when that changes
+    # a background video (Catalog → Videos) is cut to the scene's length and sent as a file, never inside the HTML
+    bv = ok_raw("/api/videos/upload?name=Render%20bg&quality=360", ctx["videos"]["wide"])
+    vscene = f'<div class="ps-scene"><div class="bg"><video data-start="0" data-duration="1.5" muted playsinline src="/{urllib.parse.quote(bv["url"])}#t=0.5"></video></div></div>'
+    d = ok(f"/api/reels/{rr['id']}/clips/{c1}/render", {"html": vscene, "duration": 1.5})
+    assert d["rendered"]["renderer"] == re_["id"], d
+    ok(f"/api/videos/{bv['id']}?force=1", method="DELETE")
     assert d["rendered"]["renderer"] == re_["id"] and d["rendered"]["width"] == 1080 and d["rendered"]["height"] == 1920 and not d.get("rendering"), d
     wait(lambda: reel(rr["id"])["clips"][0]["status"] == "ready", "rendered clip processed", 60)
     cl = reel(rr["id"])["clips"][0]
@@ -2536,6 +2581,75 @@ def t_svg_images(ctx):
     BL = {b["id"]: b for b in state()["templates"]["blocks"]}
     assert {"talking", "wave-hello", "walk-in"} <= set(BL) and all(BL[k]["instruction"] for k in ("talking", "wave-hello", "walk-in"))
     assert any(t["id"] == "talking-character" for t in state()["templates"]["templates"])
+
+
+def t_videos(ctx):
+    """Catalog → Videos: uploads and Commons videos kept at the quality asked for (short side), without sound, only the
+    part kept, with a still; Commons' smallest good-enough copy is downloaded; project and video Videos lists; a scene's
+    bg (video, start, motion) checked; export/import by name; delete asks when used, then Recently deleted."""
+    wide = ctx["videos"]["wide"]
+    assert call("POST", "/api/videos/upload?quality=999", raw=wide.read_bytes(), headers={"X-Filename": "w.mp4"})[0] == 400
+    assert call("POST", "/api/videos/upload?quality=480&length=9999", raw=wide.read_bytes(), headers={"X-Filename": "w.mp4"})[0] == 400
+    assert call("POST", "/api/videos/upload", raw=b"not a video", headers={"X-Filename": "w.txt"})[0] == 400
+    v = ok_raw("/api/videos/upload?name=Waves&quality=360&start=0.5&length=1.5&tags=sea", wide)
+    assert v["id"].startswith("vid-") and v["quality"] == "360" and v["height"] == 360 and v["width"] == 640, v
+    assert abs(v["duration"] - 1.5) < 0.2 and v["tags"] == ["sea"] and v["source"] == "upload" and v["poster_url"].endswith(".jpg"), v
+    f = ctx["data"] / v["file"].replace("media/", "media/", 1)
+    assert f.is_file() and probe(f, "stream=codec_type") == "video", probe(f, "stream=codec_type")   # no sound kept
+    assert call("GET", "/" + urllib.parse.quote(v["url"]))[0] == 200 and call("GET", "/" + urllib.parse.quote(v["poster_url"]))[0] == 200
+    full = ok_raw("/api/videos/upload?name=Waves%20full&quality=original", wide)
+    assert full["height"] == 720 and abs(full["duration"] - 3) < 0.3, full
+    assert {x["id"] for x in state()["videos"]} >= {v["id"], full["id"]} and state()["video_qualities"][0] == "original"
+    ok(f"/api/videos/{v['id']}", {"name": "Sea waves", "tags": "sea, calm"})
+    assert next(x for x in state()["videos"] if x["id"] == v["id"])["tags"] == ["sea", "calm"]
+    # Commons videos: searched as videos, saved at a quality (its 360p copy is downloaded, not the 720p original)
+    d = ok("/api/commons/search?q=clouds&type=video", method="GET")
+    names = [x["title"] for x in d["results"]]
+    assert names == ["File:Clouds timelapse.webm"] and d["hidden"] == 1, d   # share-alike only when asked
+    x = d["results"][0]
+    assert x["duration"] == 3.0 and x["sizes"] == [360, 480, 720], x
+    FakeCommons.SEEN.clear()
+    cv = ok("/api/videos/commons", {"title": x["title"], "quality": "360", "length": 2})["video"]
+    assert any(p.endswith(".360p.vp9.webm") for p in FakeCommons.SEEN) and not any(p.endswith("Clouds_timelapse.webm") for p in FakeCommons.SEEN), FakeCommons.SEEN
+    assert cv["license"] == "cc0" and cv["height"] == 360 and "wikimedia commons" in cv["tags"] and abs(cv["duration"] - 2) < 0.2, cv
+    assert ok("/api/videos/commons", {"title": x["title"], "quality": "360", "length": 2})["existing"] is True
+    FakeCommons.SEEN.clear()
+    ok("/api/videos/commons", {"title": x["title"], "quality": "1080"})   # more than it has: its biggest copy, not the original
+    assert any(p.endswith(".720p.vp9.webm") for p in FakeCommons.SEEN), FakeCommons.SEEN
+    assert call("POST", "/api/videos/commons", {"title": "File:Share sea.webm"})[0] == 400   # share-alike asks first
+    assert call("POST", "/api/videos/commons", {"title": x["title"], "quality": "4k"})[0] == 400
+    # a project's and a video's Videos lists; a scene's background
+    p = ok("/api/projects", {"name": "Bg project", "topic": "t", "site": "kling", "format": "vertical", "videos": [v["id"]]})
+    assert p["videos"] == [v["id"]], p
+    assert call("POST", "/api/projects", {"id": p["id"], "videos": ["vid-nope"]})[0] == 400
+    r = new_reel(p["id"], "Bg video", ("a", "b"))
+    ok(f"/api/reels/{r['id']}", {"videos": [cv["id"]]})
+    assert reel(r["id"])["videos"] == [cv["id"]]
+    c0 = r["clips"][0]["id"]
+    for bad in ({"video": "vid-nope"}, {"motion": "spin"}, {"start": -1}, {"colour": 1}, "x"):
+        assert call("POST", f"/api/reels/{r['id']}/clips/{c0}", {"bg": bad})[0] == 400, bad
+    c = ok(f"/api/reels/{r['id']}/clips/{c0}", {"bg": {"video": v["id"], "start": 0.25}})
+    assert c["bg"] == {"video": v["id"], "start": 0.25}, c
+    c1 = r["clips"][1]["id"]
+    assert ok(f"/api/reels/{r['id']}/clips/{c1}", {"bg": {"motion": "particles"}})["bg"] == {"motion": "particles"}
+    assert "bg" not in ok(f"/api/reels/{r['id']}/clips/{c1}", {"bg": {}})
+    # export names them; import takes names
+    ex = ok(f"/api/reels/{r['id']}/export", method="GET")
+    assert ex["videos"] == [cv["id"]] and ex["scenes"][0]["bg"]["video"] == "Sea waves", ex["videos"]   # two saved at two qualities share a name: by id
+    doc = {"videos": ["Sea waves", "No such video"], "scenes": [{"id": c0, "bg": {"video": "Waves full", "start": 1}}, {"id": c1, "bg": {"motion": "clouds"}}]}
+    imp = ok(f"/api/reels/{r['id']}/import", {"doc": doc, "apply": True})
+    assert any("No such video" in i["where"] for i in imp["issues"]), imp["issues"]
+    rr = reel(r["id"])
+    assert rr["videos"] == [v["id"]] and rr["clips"][0]["bg"] == {"video": full["id"], "start": 1} and rr["clips"][1]["bg"] == {"motion": "clouds"}, rr["clips"]
+    # deleting a video that's used asks first; then it goes to Recently deleted and can come back
+    st_, d = call("DELETE", f"/api/videos/{v['id']}")
+    assert st_ == 409 and "Bg project" in d["error"], d
+    ok(f"/api/videos/{v['id']}?force=1", method="DELETE")
+    assert v["id"] not in {x["id"] for x in state()["videos"]} and not f.exists()
+    item = next(x for x in ok("/api/bin", method="GET")["items"] if x["meta"].get("id") == v["id"])
+    assert item["kind"] == "catalog-video"
+    ok("/api/bin/restore", {"ids": [item["id"]]})
+    assert v["id"] in {x["id"] for x in state()["videos"]} and f.is_file()
 
 
 def t_commons(ctx):
@@ -2922,11 +3036,100 @@ def t_project_import(ctx):
     ok(f"/api/images/{hero['id']}", method="DELETE")
 
 
+
+def t_morphs(ctx):
+    """A scene's pictures' morphs (how each looks: darken, soften, tint, flip, focus…): checked, kept with the pictures,
+    in the export and import; and a Compile's getting-ready progress, reported by the page."""
+    SQ = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#36c"/></svg>'
+    im = ok("/api/images/code", {"name": "Morph Pic", "svg": SQ, "tags": "place"})
+    r = new_reel("cinematic-nature", "Morphs", ("a",))
+    base = f"/api/reels/{r['id']}/clips/{r['clips'][0]['id']}"
+    good = {"place": {"brightness": -35, "blur": 3, "preset": "readable", "focus_x": 30, "focus_y": 60, "vignette": 40}, "things.0": {"flip": True, "tint": "#4a6cf7", "tint_amount": 35}}
+    for bad in ({"place": {"brightness": -90}}, {"things.12": {"blur": 1}}, {"place": {"sparkle": 1}}, {"place": {"tint": "blue"}}, {"place": {"flip": "yes"}}, {"place": "dark"}, "x"):
+        assert call("POST", base, {"images": {"place": im["id"], "morphs": bad}})[0] == 400, bad
+    ok(base, {"images": {"place": im["id"], "things": [im["id"]], "morphs": {**good, "characters.0": {}}}})
+    cl = reel(r["id"])["clips"][0]
+    assert cl["images"]["morphs"] == good, cl["images"]   # empty ones left out
+    d = ok(f"/api/reels/{r['id']}/export", method="GET")
+    assert d["scenes"][0]["images"]["morphs"] == good
+    c = ok(f"/api/reels/{r['id']}/import", {"doc": {"scenes": [{"images": {"place": "Morph Pic", "morphs": {"place": {"blur": 99}}}}]}})
+    assert "scenes[0].images.morphs" in {x["id"] for x in c["issues"]}
+    # Compile getting ready (the page makes voices and scenes first): shown by the studio and the Compiling page
+    assert call("POST", f"/api/reels/{r['id']}/progress", {"state": "nope"})[0] == 400
+    ok(f"/api/reels/{r['id']}/progress", {"state": "preparing", "now": "Rendering scene 1 of 1…", "percent": 40, "steps": [{"label": "Scene 1: scene", "state": "now", "detail": "not made yet"}]})
+    pg = ok(f"/api/reels/{r['id']}/progress", method="GET")
+    assert pg["state"] == "preparing" and pg["percent"] == 40 and pg["steps"][0]["state"] == "now", pg
+    jobs = ok("/api/builds", method="GET")["jobs"]
+    assert jobs and jobs[0]["video"] == r["id"] and jobs[0]["state"] == "preparing", jobs
+    assert reel(r["id"])["build"]["state"] == "preparing"
+    ok(f"/api/reels/{r['id']}/progress", {"state": "cancelled"})
+    assert ok(f"/api/reels/{r['id']}/progress", method="GET")["state"] == "cancelled" and ok("/api/builds", method="GET")["jobs"] == []
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    ok(f"/api/images/{im['id']}", method="DELETE")
+
+
+
+def t_video_import(ctx):
+    """New video → Import from JSON: a whole video in a project from one document, checked against the project first."""
+    doc = {"title": "Imported video", "setup": {"language": "hi", "template": "Story crd"}, "images": [{"name": "Moon", "kind": "place"}],
+           "scenes": [{"narration": "Ek", "image_refs": ["Moon"]}, "second idea", {"length": 9999}], "stage": "script"}
+    assert call("POST", "/api/reels/import", {"project_id": "nope", "doc": doc})[0] == 400
+    assert call("POST", "/api/reels/import", {"project_id": "cinematic-nature", "doc": {"format": "pixel-studios-project", "project": {}}})[0] == 400
+    before = len(state()["reels"])
+    c = ok("/api/reels/import", {"project_id": "cinematic-nature", "doc": doc})
+    assert c["applied"] is False and len(state()["reels"]) == before
+    s = c["summary"]
+    assert s["video"] == "Imported video" and s["scenes_new"] == 3 and s["images_added"] == 1, s
+    by = {x["id"]: x for x in c["issues"]}
+    assert by["setup.template"]["chosen"] == "use:story-card" and "scenes[2].length" in by and "unknown:stage" not in by, sorted(by)
+    a = ok("/api/reels/import", {"project_id": "cinematic-nature", "doc": doc, "apply": True})
+    r = reel(a["reel"]["id"])
+    assert r["title"] == "Imported video" and r["project"] == "cinematic-nature" and r["stage"] == "script" and r["language"] == "hi" and r["template"] == "story-card", r
+    assert [x["prompt"] for x in r["clips"]] == ["", "second idea", ""] and r["clips"][0]["image_refs"] == [r["images"][0]["id"]], r["clips"]
+    assert a["issues"] == []
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+
+
+
+def t_transparency(ctx):
+    """No background (for props): search results marked transparent true | false | null; transparent=1 checks them
+    and keeps only the background-less ones; checks are kept; saved pictures record it."""
+    d = ok("/api/commons/search?q=thing&type=any&logos=1", method="GET")
+    by = {x["title"]: x["transparent"] for x in d["results"]}
+    assert by["File:Moon drawing.svg"] is True and by["File:Wide sea.jpg"] is False and by["File:Red rocket.png"] is None, by   # unknown until checked
+    d = ok("/api/commons/search?q=thing&type=any&logos=1&transparent=1", method="GET")
+    assert d["results"] and all(x["transparent"] is True for x in d["results"]) and "File:Red rocket.png" not in {x["title"] for x in d["results"]}, d["results"]
+    assert d["hidden"] >= 2 and "with a background" in d["note"], d
+    d = ok("/api/commons/search?q=thing&type=any&logos=1", method="GET")
+    assert {x["title"]: x["transparent"] for x in d["results"]}["File:Red rocket.png"] is False   # the check was kept
+    assert json.loads((ctx["data"] / "media" / "transparency.json").read_text())["commons:File:Red rocket.png"] is False
+    o = ok("/api/openverse/images/search?q=planet&transparent=1", method="GET")
+    assert o["results"] == [] and o["hidden"] == 1, o
+    # saved pictures record it
+    clear, solid = ctx["data"].parent / "clear.png", ctx["data"].parent / "solid.png"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=black@0.0:s=100x100,format=rgba", "-vf", "drawbox=x=30:y=30:w=40:h=40:color=red@1:t=fill", "-frames:v", "1", str(clear)], check=True)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=red:s=100x100", "-frames:v", "1", str(solid)], check=True)
+    cwebp = ctx["data"].parent / "clear.webp"   # a WebP without a background stays without one (kept as a PNG, not a JPEG)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(clear), "-c:v", "libwebp", "-lossless", "1", str(cwebp)], check=True)
+    w = ok_raw("/api/images/upload?name=Clear%20webp", cwebp)
+    assert w["file"].endswith(".png") and w["transparent"] is True, w
+    ok(f"/api/images/{w['id']}", method="DELETE")
+    a = ok_raw("/api/images/upload?name=Clear%20prop", clear)
+    b = ok_raw("/api/images/upload?name=Solid%20pic", solid)
+    imgs = {x["id"]: x for x in state()["images"]}
+    assert imgs[a["id"]]["transparent"] is True and imgs[b["id"]]["transparent"] is False, (imgs[a["id"]], imgs[b["id"]])
+    idx = lambda: {x["id"]: x for x in json.loads((ctx["data"] / "media" / "image-index.json").read_text())["images"]}
+    wait(lambda: a["id"] in idx(), "the image index", 20)   # written a moment after a change
+    assert idx()[a["id"]]["transparent"] is True
+    for x in (a, b):
+        ok(f"/api/images/{x['id']}", method="DELETE")
+
+
 GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, "projects": t_projects, "sites": t_sites,
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin}
 
 
 # ================================================================ runner
@@ -3009,6 +3212,7 @@ def main():
     png = tmp / "cm.png"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=red:s=300x400", "-frames:v", "1", str(png)], check=True)
     FakeCommons.PNG = png.read_bytes()
+    FakeCommons.VIDEO = videos["wide"].read_bytes()
     FakeLottie.PNG = FakeCommons.PNG
     for port, h in ((IG_PORT, FakeInstagram), (G_PORT, FakeGoogle), (OV_PORT, FakeOpenverse), (CM_PORT, FakeCommons), (LT_PORT, FakeLottie)):
         threading.Thread(target=ThreadingHTTPServer(("127.0.0.1", port), h).serve_forever, daemon=True).start()

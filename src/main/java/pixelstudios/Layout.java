@@ -43,7 +43,7 @@ final class Layout {
         for (String n : List.of("settings.json", "project-layout.json")) PLACES.put(n, "settings/" + n);
         for (String n : List.of("projects", "reels", "ideas", "agent-scripts", "exports", "instructions", "bin", "builds")) PLACES.put(n, "work/" + n);
         for (String n : List.of("library", "watermarks", "watermark-folders.json")) PLACES.put(n, "branding/" + n);
-        for (String n : List.of("audio", "image-library", "images")) PLACES.put(n, "media/" + n);
+        for (String n : List.of("audio", "image-library", "images", "videos")) PLACES.put(n, "media/" + n);
         for (String n : CONNECTIONS) PLACES.put(n, "connections/" + n);
         PLACES.put("templates", "catalog");
     }

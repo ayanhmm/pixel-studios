@@ -2,7 +2,10 @@
 //
 // Exposes the Pixel Studios renderer contract on 127.0.0.1 only:
 //   GET  /health  -> {ok, role: "render", name, browser}
-//   POST /render  {html, width?, height?, fps?, duration?, quality?: "draft" | "standard" | "high"}  -> video/mp4
+//   POST /render  {html, width?, height?, fps?, duration?, quality?: "draft" | "standard" | "high", files?}  -> video/mp4
+//
+// `files` (optional): {"bg-0.mp4": "/absolute/path/on/this/Mac.mp4"}: videos the scene plays (a background video), copied
+// next to the scene before it's rendered, so <video src="bg-0.mp4"> finds them. A video can't be put inside the HTML.
 //
 // `html` is the scene: HTML and CSS animations (or a full HyperFrames composition with data-composition-id).
 // A plain scene is placed in a composition of width × height lasting `duration` seconds. One render at a time.
@@ -65,6 +68,11 @@ http.createServer((req, res) => {
       busy = true;
       job = fs.mkdtempSync(path.join(HERE, "jobs", "job-"));
       fs.writeFileSync(path.join(job, "index.html"), wrap(b.html, w, h, fps, duration));
+      for (const [name, from] of Object.entries(b.files || {})) {
+        if (!/^[a-z0-9-]{1,40}\.mp4$/.test(name) || typeof from !== "string" || !path.isAbsolute(from) || !from.endsWith(".mp4") || !fs.existsSync(from))
+          throw new Error(`files: ${name} must be a name like bg-0.mp4 and an MP4 file on this Mac`);
+        fs.copyFileSync(from, path.join(job, name));
+      }
       await render(job, quality);
       send(res, 200, fs.readFileSync(path.join(job, "out.mp4")), "video/mp4");
     } catch (e) {

@@ -84,6 +84,10 @@ final class Builds {
     /** The jobs in line, oldest first: the one building, then the waiting ones. */
     static List<Map<String, Object>> jobs() {
         List<Map<String, Object>> out = new ArrayList<>();
+        for (String rid : Progress.preparingIds()) {   // getting ready: its voices and scenes being made first (by the page)
+            Map<String, Object> p = Progress.get(rid), r = Store.REELS.get(rid);
+            out.add(U.obj("video", rid, "title", r == null ? rid : U.str(r, "title"), "requested", p.get("started"), "requested_ms", 0L, "state", "preparing", "percent", p.get("percent"), "now", p.get("now")));
+        }
         synchronized (Builds.class) {
             for (Path d : List.of(building(), queued())) {
                 List<Map<String, Object>> js = new ArrayList<>();
@@ -94,6 +98,7 @@ final class Builds {
         }
         int n = 0;
         for (Map<String, Object> j : out) {
+            if (j.get("state").equals("preparing")) continue;   // not in line yet
             j.put("position", (long) ++n);
             Map<String, Object> p = Progress.get(U.str(j, "video"));
             if (j.get("state").equals("building")) { j.put("percent", p.get("percent")); j.put("now", p.get("now")); }

@@ -340,6 +340,7 @@ final class Voice {
                 Map<String, Object> v = U.obj("audio", U.str(a, "id"), "file", Store.udRel(dst), "duration", dur, "style", expressive ? "expressive" : "plain",
                         "model", U.str(e, "id"), "voice", voice, "language", lang, "lines", (long) pcs.size(), "made", U.stamp());
                 if (words != null && !words.isEmpty()) v.put("words", words);
+                v.put("said", said(clip));   // what it said, so Compile can tell when the scene's words changed since
                 clip.put("voice", v);
                 // the scene lasts as long as its voice (plus a short breath), unless the owner set its length by hand
                 if (!clip.containsKey("length") || U.truthy(clip, "length_auto")) {
@@ -359,4 +360,13 @@ final class Voice {
             catch (IOException ignored) { /* temp folder */ }
         }
     }
+
+    /** A short signature of a scene's words (narration, lines, emotion and pace): kept with its voice as "said", and
+     *  compared by Compile; when they differ the voice is out of date and is made again. */
+    static String said(Map<String, Object> clip) {
+        Map<String, Object> w = new java.util.LinkedHashMap<>();
+        for (String k : List.of("narration", "lines", "emotion", "intensity", "speed", "pause_after")) w.put(k, clip.get(k));
+        return Integer.toHexString(Json.write(w).hashCode());
+    }
+
 }

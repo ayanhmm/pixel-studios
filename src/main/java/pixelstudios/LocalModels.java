@@ -42,7 +42,7 @@ import java.util.concurrent.ConcurrentHashMap;
 final class LocalModels {
     private LocalModels() {}
 
-    static final List<String> ROLES = List.of("voice", "timing", "render", "image", "music", "score", "other");   // score: rates a generation against its prompt (shown in Connections → Scoring; not used by projects yet)
+    static final List<String> ROLES = List.of("voice", "timing", "render", "image", "music", "score", "cutout", "other");   // cutout: cuts a picture's subject out (Connections → Background removal)   // score: rates a generation against its prompt (shown in Connections → Scoring; not used by projects yet)
     static final List<String> TYPES = List.of("service", "page");
     static final Map<String, Map<String, Object>> ALL = new LinkedHashMap<>();   // guarded by Store.LOCK
     /** What's running: the process the studio started (or null when it was started elsewhere), when it was last used. */
@@ -237,7 +237,7 @@ final class LocalModels {
 
     /** Connections section a role is shown in: voices and music in Audio, word timing in Captions, image makers in Images, scorers in Scoring, the rest in Video. */
     static String defaultSection(String role) {
-        return switch (role) { case "voice", "music" -> "audio"; case "timing" -> "captions"; case "image" -> "images"; case "score" -> "scoring"; default -> "video"; };
+        return switch (role) { case "voice", "music" -> "audio"; case "timing" -> "captions"; case "image" -> "images"; case "score" -> "scoring"; case "cutout" -> "background-removal"; default -> "video"; };
     }
 
     // ------------------------------------------------------------ running (outside the lock)
@@ -370,6 +370,7 @@ final class LocalModels {
                 case "voice" -> testVoice(e, body);
                 case "timing" -> testTiming(e, body);
                 case "render" -> testRender(e);
+                case "cutout" -> testCutout(e);
                 default -> U.obj("ok", true, "message", "It answers " + (U.str(e, "type").equals("page") ? U.str(e, "page_path") : U.str(e, "health")) + ".");
             };
         } catch (Exception ex) {
@@ -423,6 +424,19 @@ final class LocalModels {
         for (Object o : words) { Map<String, Object> w = U.map(o); if (!(w.get("start") instanceof Number) || !(w.get("end") instanceof Number)) return U.obj("ok", false, "message", "/timings: each word needs start and end in seconds."); }
         return U.obj("ok", true, "kind", "words", "words", words.subList(0, Math.min(words.size(), 40)), "text", U.str(U.map(v), "text"),
                 "message", "Found " + words.size() + " words in the sample (\"Hello from Pixel Studios…\").");
+    }
+
+    /** A cut-out host's Test: the sample picture (a drawn apple on a soft background) sent to POST /cutout; a PNG with
+     *  a see-through background must come back. */
+    static Map<String, Object> testCutout(Map<String, Object> e) throws IOException, InterruptedException {
+        byte[] pic = Files.readAllBytes(Config.DEFAULTS.resolve("local-model-samples").resolve("cutout-sample.jpg"));
+        HttpResponse<byte[]> r = post(e, "/cutout", pic, "image/jpeg", Map.of(), 120);
+        if (r.statusCode() != 200) return U.obj("ok", false, "message", "/cutout: " + errorText(r));
+        Path f = testsDir().resolve(U.str(e, "id") + "-cutout.png");
+        Files.write(f, r.body());
+        Boolean bare = Transparency.ofBytes(r.body());
+        if (!Boolean.TRUE.equals(bare)) return U.obj("ok", false, "kind", "image", "file", Store.udRel(f), "message", "/cutout answered, but what came back " + (bare == null ? "isn't a picture" : "still has its background") + ".");
+        return U.obj("ok", true, "kind", "image", "file", Store.udRel(f), "message", "Cut the sample apple out of its background (a see-through PNG).");
     }
 
     static Map<String, Object> testRender(Map<String, Object> e) throws IOException, InterruptedException {
@@ -488,9 +502,12 @@ final class LocalModels {
             synchronized (Store.LOCK) { clip.put("rendering", U.obj("by", U.str(e, "name"), "since", U.stamp())); Store.touchReel(reel); }
             long t0 = System.currentTimeMillis();
             Path tmp = null;
+            Map<String, Object> files = new LinkedHashMap<>();   // background videos, as files the renderer copies into its job folder
             try {
-                String full = inlinePictures(html);
-                byte[] req = Json.write(U.obj("html", full, "width", w, "height", h, "fps", fps, "duration", duration, "quality", quality)).getBytes(StandardCharsets.UTF_8);
+                String full = inlinePictures(withVideoFiles(html, duration, files));
+                Map<String, Object> ask = U.obj("html", full, "width", w, "height", h, "fps", fps, "duration", duration, "quality", quality);
+                if (!files.isEmpty()) ask.put("files", files);
+                byte[] req = Json.write(ask).getBytes(StandardCharsets.UTF_8);
                 HttpResponse<byte[]> r = post(e, "/render", req, "application/json", Map.of(), 900);
                 used(id);
                 if (r.statusCode() != 200) return Api.Resp.err(502, U.str(e, "name") + " couldn't render it: " + errorText(r));
@@ -503,6 +520,8 @@ final class LocalModels {
                     clip.put("source_name", "Made on this Mac by " + U.str(e, "name") + ".mp4");
                     clip.put("source_site", id);
                     clip.put("rendered", U.obj("by", U.str(e, "name"), "renderer", id, "at", U.stamp(), "ms", ms, "duration", duration, "width", w, "height", h, "fps", fps));
+                    String sig = U.str(body, "sig");   // what the scene was drawn from (template, pictures, morphs, words, subtitles, length): Compile makes it again when that changes
+                    if (sig.matches("[a-z0-9]{1,40}")) U.map(clip.get("rendered")).put("sig", sig);
                     Media.attachFile(reel, clip, tmp, true);
                     tmp = null;
                     return Api.Resp.ok(Model.clipOut(reel, clip));
@@ -513,8 +532,38 @@ final class LocalModels {
                 synchronized (Store.LOCK) { if (clip.remove("rendering") != null) Store.touchReel(reel); }
                 setStatus(id, "running", null);
                 if (tmp != null) try { Files.deleteIfExists(tmp); } catch (IOException ignored) { /* temp file */ }
+                for (Object f : files.values()) U.deleteQuietly(Path.of(String.valueOf(f)));
             }
         }
+    }
+
+    private static final java.util.regex.Pattern VIDEO_REF = java.util.regex.Pattern.compile("src=\"/user-data/([^\"#?]+\\.mp4)(?:#t=([0-9.]+))?\"");
+
+    /** Background videos the scene plays (src="/user-data/media/videos/files/….mp4#t=start", Catalog → Videos): each
+     *  is cut from its start, looped to the scene's length, into a file of its own, and the scene points at it by name
+     *  (bg-0.mp4…). The renderer is sent {files: {name: path on this Mac}} and copies them next to the scene: a video
+     *  can't be put inside the HTML as a picture can. */
+    static String withVideoFiles(String html, double duration, Map<String, Object> files) throws IOException {
+        java.util.regex.Matcher m = VIDEO_REF.matcher(html);
+        StringBuilder out = new StringBuilder();
+        Map<String, String> done = new java.util.HashMap<>();
+        while (m.find()) {
+            Path f = Config.UD.resolve(java.net.URLDecoder.decode(m.group(1).replace("+", "%2B"), StandardCharsets.UTF_8)).normalize();
+            String rep = m.group();
+            if (f.startsWith(Videos.filesDir().normalize()) && Files.isRegularFile(f)) {
+                double start = m.group(2) == null ? 0 : Double.parseDouble(m.group(2));
+                String key = f + "#" + start, name = done.get(key);
+                if (name == null) {
+                    name = "bg-" + files.size() + ".mp4";
+                    files.put(name, Videos.renderCut(f, start, duration).toString());
+                    done.put(key, name);
+                }
+                rep = "src=\"" + name + "\"";
+            }
+            m.appendReplacement(out, java.util.regex.Matcher.quoteReplacement(rep));
+        }
+        m.appendTail(out);
+        return out.toString();
     }
 
     private static final java.util.regex.Pattern PICTURE_REF = java.util.regex.Pattern.compile("(?<=[\"'(])/(user-data|template-samples)/([^\"')?#\s]+)(?:[?#][^\"')\s]*)?");

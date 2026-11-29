@@ -33,11 +33,11 @@ final class Import {
     static final String FORMAT = "pixel-studios-video";
     static final int VERSION = 1, MAX_SCENES = 200, MAX_CHARS = 2_000_000;
     static final List<String> TOP = List.of("format", "version", "exported", "title", "script", "setup", "templates", "captions", "crop", "brand",
-            "background_music", "audio", "images", "scenes");
+            "background_music", "audio", "images", "videos", "scenes");
     static final List<String> SETUP = new ArrayList<>(Scenes.VIDEO_KEYS);
     static { SETUP.add("sound"); }
     static final List<String> SCENE = new ArrayList<>(List.of("id", "name", "prompt", "description", "template", "overrides", "template_settings",
-            "image_refs", "images", "edit", "crop", "brand"));
+            "image_refs", "images", "bg", "edit", "crop", "brand"));
     static { SCENE.addAll(Scenes.SCENE_KEYS); }
     /** Other names a scene's fields may come under (an agent's script, the editor's words). */
     static final Map<String, String> SCENE_ALIASES = Map.of("visual", "prompt", "idea", "prompt", "note", "description", "in_scene", "image_refs",
@@ -73,6 +73,9 @@ final class Import {
         List<Object> tpls = new ArrayList<>();
         for (Object t : U.list(reel.get("templates"))) tpls.add(tplName(String.valueOf(t)));
         d.put("templates", tpls);
+        List<Object> vids = new ArrayList<>();   // its Videos (Components → Videos), by name
+        for (Object v : U.list(reel.get("videos"))) vids.add(videoRef(String.valueOf(v)));
+        if (!vids.isEmpty()) d.put("videos", vids);
         for (String k : List.of("captions", "crop", "brand")) if (reel.get(k) != null) d.put(k, reel.get(k));
         Map<String, Object> bg = U.map(reel.get("background_music"));
         if (!bg.isEmpty()) { Map<String, Object> b = new LinkedHashMap<>(bg); b.remove("id"); b.put("track", audioRef(U.str(bg, "id"))); d.put("background_music", b); }
@@ -107,6 +110,11 @@ final class Import {
                     for (String part : List.of("characters", "things")) if (pics.get(part) != null) { List<Object> l = new ArrayList<>(); for (Object id : U.list(pics.get(part))) l.add(imageRef(String.valueOf(id))); pics.put(part, l); }
                     v = pics;
                 }
+                else if (k.equals("bg")) {
+                    Map<String, Object> back = new LinkedHashMap<>(U.map(v));
+                    if (U.truthy(back, "video")) back.put("video", videoRef(U.str(back, "video")));
+                    v = back;
+                }
                 s.put(k, v);
             }
             scenes.add(s);
@@ -121,6 +129,15 @@ final class Import {
     /** An image as the document names it: its name when no other image has it, else its id. */
     static String imageRef(String id) { return uniqueName(Store.IMAGES, id); }
     static String audioRef(String id) { return uniqueName(Store.AUDIO, id); }
+    static String videoRef(String id) { return uniqueName(Store.VIDEOS, id); }
+    /** A video in Catalog → Videos by its id or (unique) name, or null. */
+    static String videoId(Object ref) {
+        String r = String.valueOf(ref).strip();
+        if (Store.VIDEOS.containsKey(r)) return r;
+        List<String> hits = new ArrayList<>();
+        for (Map<String, Object> x : Store.VIDEOS.values()) if (U.str(x, "name").equalsIgnoreCase(r)) hits.add(U.str(x, "id"));
+        return hits.size() == 1 ? hits.get(0) : null;
+    }
     private static String uniqueName(Map<String, Map<String, Object>> all, String id) {
         Map<String, Object> x = all.get(id);
         if (x == null) return id;
@@ -263,6 +280,21 @@ final class Import {
                     }
                     b.put("templates", ids);
                     changed.add("templates");
+                }
+            }
+            if (doc.containsKey("videos")) {   // Components → Videos: from Catalog → Videos, by name or id
+                List<Object> ids = new ArrayList<>();
+                if (doc.get("videos") != null && !(doc.get("videos") instanceof List)) note("videos", "videos", "videos must be a list of names from Catalog → Videos: left out.");
+                else {
+                    int i = 0;
+                    for (Object o : U.list(doc.get("videos"))) {
+                        String id = videoId(o);
+                        if (id == null) note("videos[" + i + "]", "videos → " + o, "No video called “" + o + "” in Catalog → Videos (add it there first): left out.");
+                        else if (!ids.contains(id)) ids.add(id);
+                        i++;
+                    }
+                    b.put("videos", ids);
+                    changed.add("videos");
                 }
             }
             if (doc.containsKey("captions")) {
@@ -506,7 +538,12 @@ final class Import {
                 else if (!(v instanceof Map)) note(where + ".images", label + " → images", "images must be {place, characters, things, thing_sizes}: left out.");
                 else {
                     Map<String, Object> m = U.map(v), out = new LinkedHashMap<>();
-                    for (String k : m.keySet()) if (!List.of("place", "characters", "things", "thing_sizes").contains(k)) note(where + ".images." + k, label + " → images → " + k, "Not a part of a scene's images (place, characters, things, thing_sizes): left out.");
+                    for (String k : m.keySet()) if (!List.of("place", "characters", "things", "thing_sizes", "morphs").contains(k)) note(where + ".images." + k, label + " → images → " + k, "Not a part of a scene's images (place, characters, things, thing_sizes, morphs): left out.");
+                    if (m.get("morphs") != null) {   // each picture's morph: checked; a bad one is left out
+                        String bad = Templates.morphsError(m.get("morphs"));
+                        if (bad != null) note(where + ".images.morphs", label + " → morphs", "Morphs: " + bad + ": left out.");
+                        else out.put("morphs", m.get("morphs"));
+                    }
                     if (U.truthy(m, "place")) { String p = picture(String.valueOf(m.get("place")), where + ".images.place", label + " → place"); if (p != null && !p.equals("none") && !p.equals("skip-item")) { out.put("place", p); want(p, "place"); } }
                     for (String[] part : new String[][]{{"characters", "3", "character"}, {"things", "10", "thing"}}) {
                         if (m.get(part[0]) == null) continue;
@@ -532,6 +569,22 @@ final class Import {
                     String bad = Templates.picturesError(out);
                     if (bad != null) note(where + ".images.check", label + " → images", "Images: " + bad + ": left out.");
                     else b.put("images", out);
+                }
+            }
+            if (s.containsKey("bg")) {   // its background besides the place: a video (by name or id from Catalog → Videos), start, motion
+                Object v = s.get("bg");
+                if (v == null) b.put("bg", new LinkedHashMap<>());
+                else if (!(v instanceof Map)) note(where + ".bg", label + " → bg", "bg must be {video, start, motion}: left out.");
+                else {
+                    Map<String, Object> m = new LinkedHashMap<>(U.map(v));
+                    if (U.truthy(m, "video")) {
+                        String id = videoId(m.get("video"));
+                        if (id == null) { note(where + ".bg.video", label + " → bg → video", "No video called “" + m.get("video") + "” in Catalog → Videos: the background stays a picture."); m.remove("video"); m.remove("start"); }
+                        else m.put("video", id);
+                    }
+                    String bad = Videos.bgError(m);
+                    if (bad != null) note(where + ".bg", label + " → bg", "BG: " + bad + ": left out.");
+                    else b.put("bg", Videos.cleanBg(m));
                 }
             }
             if (s.containsKey("edit")) {
@@ -653,6 +706,48 @@ final class Import {
             }
             return prev[b.length()];
         }
+    }
+
+    // ------------------------------------------------------------ a whole new video (New video → Import from JSON)
+
+    /** POST /reels/import {project_id, doc, apply?, choices?}: a new video in a project from one video document (the
+     *  video format), checked against that project first (every problem an issue with a fix), then made with its
+     *  scenes. {stage: "script"} in the document parks it as a script. */
+    static Api.Resp videoRoute(Api.Req q) {
+        if (!q.is("POST", "reels", "import")) return null;
+        Map<String, Object> body = q.body();
+        Map<String, Object> project = Store.PROJECTS.get(U.str(body, "project_id"));
+        if (project == null) return Api.Resp.err(400, "Pick the project it goes in (project_id).");
+        Object doc = body.get("doc");
+        if (doc instanceof String str) {
+            if (str.length() > MAX_CHARS) return Api.Resp.err(400, "That's too long to be a video (over 2 MB).");
+            try { doc = Json.parse(str); } catch (RuntimeException e) { return Api.Resp.err(400, "That isn't JSON: " + e.getMessage()); }
+        }
+        if (!(doc instanceof Map<?, ?> dm)) return Api.Resp.err(400, "doc must be a JSON object: a video (see the format: /video-format.json)");
+        Map<String, Object> vd = U.map(dm);
+        if (PROJECT_FORMAT.equals(vd.get("format"))) return Api.Resp.err(400, "That's a whole project, not a video: use New project → Import from JSON.");
+        Map<String, Object> choices = U.map(body.get("choices"));
+        String pid = U.str(project, "id");
+        if (!Boolean.TRUE.equals(body.get("apply"))) {   // check it in a stand-in video of this project that's never kept
+            Map<String, Object> stub = U.obj("id", "new-video", "title", "", "clips", new ArrayList<Object>(), "images", new ArrayList<Object>(), "project", pid);
+            Run r = new Run(stub, vd, choices, false, "append", false);
+            r.go();
+            Map<String, Object> sum = new LinkedHashMap<>(r.summary);
+            sum.put("video", U.truthy(vd, "title") ? U.str(vd, "title") : "Untitled video");
+            return Api.Resp.ok(U.obj("ok", true, "applied", false, "summary", sum, "issues", r.issues));
+        }
+        try {
+            String title = U.truthy(vd, "title") && U.str(vd, "title").length() <= 200 ? U.str(vd, "title").strip() : "Untitled video";
+            String stage = "script".equals(vd.get("stage")) ? "script" : "making";
+            Api.Resp nr = Api.handleLocked(new Api.Req("POST", List.of("reels"), U.obj("project_id", pid, "title", title, "stage", stage, "prompts", new ArrayList<Object>()), new byte[0], null, ""));
+            if (nr == null || nr.status() != 200) return nr == null ? Api.Resp.err(500, "The video couldn't be made.") : nr;
+            Map<String, Object> reel = Store.REELS.get(U.str(U.map(nr.body()), "id"));
+            Run r = new Run(reel, vd, choices, true, "append", false);
+            r.go();
+            List<Object> left = new ArrayList<>();
+            for (Object o : r.issues) if (U.str(U.map(o), "id").startsWith("apply:")) left.add(o);
+            return Api.Resp.ok(U.obj("ok", true, "applied", true, "summary", r.summary, "issues", left, "reel", Model.reelOut(reel)));
+        } catch (IOException e) { return Api.Resp.err(500, "The video couldn't be made: " + e.getMessage()); }
     }
 
     // ------------------------------------------------------------ a whole new project (New project → Import from JSON)
@@ -795,7 +890,7 @@ final class Import {
             Map<String, Object> b = new LinkedHashMap<>();
             List<String> known = new ArrayList<>(Api.PROJECT_FIELDS);
             known.addAll(Scenes.VIDEO_KEYS);
-            known.addAll(List.of("templates", "emotions", "id"));
+            known.addAll(List.of("templates", "videos", "emotions", "id"));
             for (String k : in.keySet()) if (!known.contains(k)) note("project." + k, "project → " + k, "Not a setting of a project, so it's left out.");
             String name = U.str(in, "name").strip();
             if (name.isEmpty()) { note("project.name", "project → name", "A project needs a name."); return null; }
@@ -887,6 +982,17 @@ final class Import {
                     i++;
                 }
                 b.put("templates", ids);
+            }
+            if (in.containsKey("videos")) {   // Defaults for every video → Videos: from Catalog → Videos, by name or id
+                List<Object> ids = new ArrayList<>();
+                int i = 0;
+                for (Object o : U.list(in.get("videos"))) {
+                    String id = videoId(o);
+                    if (id == null) note("project.videos[" + i + "]", "project → videos → " + o, "No video called “" + o + "” in Catalog → Videos (add it there first): left out.");
+                    else if (!ids.contains(id)) ids.add(id);
+                    i++;
+                }
+                b.put("videos", ids);
             }
             if (in.containsKey("emotions")) { String bad = Voice.emotionsError(in.get("emotions")); if (bad == null) b.put("emotions", in.get("emotions")); else note("project.emotions", "project → emotions", bad + ": left out."); }
             return b;

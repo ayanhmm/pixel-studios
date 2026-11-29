@@ -313,7 +313,9 @@ final class Templates {
         if (v == null) return null;
         if (!(v instanceof Map)) return "images must be {place, characters, things}";
         Map<String, Object> m = U.map(v);
-        for (String k : m.keySet()) if (!List.of("place", "characters", "things", "thing_sizes").contains(k)) return "unknown part '" + k + "' (place, characters, things or thing_sizes)";
+        for (String k : m.keySet()) if (!List.of("place", "characters", "things", "thing_sizes", "morphs").contains(k)) return "unknown part '" + k + "' (place, characters, things, thing_sizes or morphs)";
+        String badMorph = morphsError(m.get("morphs"));
+        if (badMorph != null) return badMorph;
         if (m.get("thing_sizes") != null) {
             if (!(m.get("thing_sizes") instanceof List<?> sz) || sz.size() > 10) return "thing_sizes must be a list of at most 10 sizes";
             for (Object o : sz) if (!(o instanceof Number n) || n.doubleValue() < 50 || n.doubleValue() > 200) return "each thing size is 50 to 200 (%)";
@@ -329,6 +331,35 @@ final class Templates {
         return null;
     }
 
+    /** A morph's settings: [min, max] for each number; tint is a colour, flip true or false, preset a name. */
+    static final Map<String, double[]> MORPH = Map.of("brightness", new double[]{-80, 80}, "blur", new double[]{0, 20}, "saturation", new double[]{-100, 100},
+            "contrast", new double[]{-60, 60}, "grayscale", new double[]{0, 100}, "tint_amount", new double[]{0, 100}, "vignette", new double[]{0, 100},
+            "focus_x", new double[]{0, 100}, "focus_y", new double[]{0, 100});
+
+    /** Why a scene's pictures' morphs can't be used, or null: {"place" | "characters.<0-2>" | "things.<0-9>": {brightness,
+     *  blur, saturation, contrast, grayscale, tint: "#rrggbb", tint_amount, vignette, focus_x, focus_y, flip, preset}}. */
+    static String morphsError(Object v) {
+        if (v == null) return null;
+        if (!(v instanceof Map)) return "morphs must be {place | characters.<n> | things.<n>: {brightness, blur, …}}";
+        for (var e : U.map(v).entrySet()) {
+            if (!e.getKey().matches("place|characters\\.[0-2]|things\\.[0-9]")) return "morphs: no picture '" + e.getKey() + "' (place, characters.0 to 2, things.0 to 9)";
+            if (e.getValue() == null) continue;
+            if (!(e.getValue() instanceof Map)) return "morphs → " + e.getKey() + " must be an object";
+            for (var f : U.map(e.getValue()).entrySet()) {
+                String k = f.getKey();
+                Object x = f.getValue();
+                if (MORPH.containsKey(k)) {
+                    double[] r = MORPH.get(k);
+                    if (!(x instanceof Number n) || n.doubleValue() < r[0] || n.doubleValue() > r[1]) return "morphs → " + e.getKey() + " → " + k + " must be " + (long) r[0] + " to " + (long) r[1];
+                } else if (k.equals("tint")) { if (!(x instanceof String s) || !s.matches("#[0-9a-fA-F]{6}")) return "morphs → tint must be a colour like #4a6cf7"; }
+                else if (k.equals("flip")) { if (!(x instanceof Boolean)) return "morphs → flip must be true or false"; }
+                else if (k.equals("preset")) { if (!(x instanceof String s) || s.length() > 20) return "morphs → preset must be a short name"; }
+                else return "morphs: unknown setting '" + k + "' (brightness, blur, saturation, contrast, grayscale, tint, tint_amount, vignette, focus_x, focus_y, flip, preset)";
+            }
+        }
+        return null;
+    }
+
     /** The pictures as kept: empty parts left out. */
     static Map<String, Object> cleanPictures(Object v) {
         Map<String, Object> m = U.map(v), out = new LinkedHashMap<>();
@@ -337,6 +368,9 @@ final class Templates {
         List<Object> sz = new ArrayList<>();
         for (Object o : U.list(m.get("thing_sizes"))) sz.add(Math.round(((Number) o).doubleValue()));
         if (sz.stream().anyMatch(x -> ((Number) x).longValue() != 100)) out.put("thing_sizes", sz);   // all 100 = as the template says
+        Map<String, Object> mo = new LinkedHashMap<>();   // each picture's morph (empty ones left out)
+        for (var e : U.map(m.get("morphs")).entrySet()) if (e.getValue() instanceof Map<?, ?> x && !x.isEmpty()) mo.put(e.getKey(), e.getValue());
+        if (!mo.isEmpty()) out.put("morphs", mo);
         return out;
     }
 
@@ -424,6 +458,8 @@ final class Templates {
     // ------------------------------------------------------------ project, video and scene fields
     /** Checks a project's or video's template list (templates) and a video's sound block; the problem, or null. */
     static String listsError(Map<String, Object> body, boolean video) {
+        String badVideos = Videos.listError(body.get("videos"));   // its Videos (Components → Videos; Defaults for every video → Videos)
+        if (badVideos != null) return badVideos;
         if (body.containsKey("templates") && body.get("templates") != null) {
             if (!(body.get("templates") instanceof List)) return "templates must be a list of template ids or names";
             for (Object o : U.list(body.get("templates"))) if (resolve(o) == null) return "No template called “" + o + "”";
@@ -433,6 +469,7 @@ final class Templates {
     }
 
     static void applyLists(Map<String, Object> target, Map<String, Object> body, boolean video) {
+        Videos.applyList(target, body);
         if (body.containsKey("templates")) {
             List<Object> ids = new ArrayList<>();
             for (Object o : U.list(body.get("templates"))) { String id = resolve(o); if (id != null && !ids.contains(id)) ids.add(id); }

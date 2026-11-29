@@ -29,6 +29,7 @@ import java.util.Map;
  * and the narrower filters Commons' own search understands: quality=quality|featured, minw=, minh= (pixels), cat= (a
  * category; deep=1 takes its sub-categories too, falling back to the category alone when that's too big), depicts=Q…
  * (a Wikidata item the picture shows), plain=1 (leave out diagrams, maps, charts and logos), not=word,word (leave out).
+ * type=video finds videos (each with its duration and the qualities it can be saved at; saved by {@link Videos}).
  * GET /api/commons/depicts?q= finds Wikidata items by name for depicts=. POST /api/commons/save {title, tags?, allow?: true}.
  */
 final class Commons {
@@ -67,7 +68,7 @@ final class Commons {
 
     /** One file as the page sees it, or null when its licence isn't offered. */
     static Map<String, Object> out(Map<String, Object> page) {
-        List<Map<String, Object>> infos = U.maps(page.get("imageinfo"));
+        List<Map<String, Object>> infos = U.maps(page.get(page.containsKey("videoinfo") ? "videoinfo" : "imageinfo"));
         if (infos.isEmpty()) return null;
         Map<String, Object> ii = infos.get(0), meta = U.map(ii.get("extmetadata"));
         String lic = licence(meta);
@@ -75,13 +76,34 @@ final class Commons {
         String title = U.str(page, "title"), name = val(meta, "ObjectName").isEmpty() ? title.replaceFirst("^File:", "").replaceFirst("\\.[A-Za-z0-9]+$", "") : text(val(meta, "ObjectName"));
         String author = text(val(meta, "Artist")), short_ = val(meta, "LicenseShortName");
         String credit = "“" + name + "”" + (author.isEmpty() ? "" : " by " + author) + ", " + (short_.isEmpty() ? lic.toUpperCase(Locale.ROOT) : short_) + ", via Wikimedia Commons" + (U.str(ii, "descriptionurl").isEmpty() ? "" : " (" + U.str(ii, "descriptionurl") + ")");
-        return U.obj("title", title, "name", name.length() > 80 ? name.substring(0, 80) : name, "mime", U.str(ii, "mime"), "width", ii.get("width"), "height", ii.get("height"), "size", ii.get("size"),
+        Map<String, Object> o = U.obj("title", title, "name", name.length() > 80 ? name.substring(0, 80) : name, "mime", U.str(ii, "mime"), "width", ii.get("width"), "height", ii.get("height"), "size", ii.get("size"),
                 "url", U.str(ii, "url"), "thumb", U.str(ii, "thumburl").isEmpty() ? U.str(ii, "url") : U.str(ii, "thumburl"), "landing", U.str(ii, "descriptionurl"),
                 "license", lic, "license_name", short_, "license_url", val(meta, "LicenseUrl"), "creator", author.length() > 200 ? author.substring(0, 200) : author, "credit", credit,
                 "categories", java.util.Arrays.stream(val(meta, "Categories").split("\\|")).map(String::strip).filter(c -> !c.isEmpty()).limit(8).toList(),
                 "description", cut(text(val(meta, "ImageDescription")), 300),
                 "safe", !lic.equals("by-sa") && !logo(title), "warning", (lic.equals("by-sa") ? "Share-alike: what you make with it may have to carry the same licence. Credit the author. " : "")
                         + (logo(title) ? "Looks like a logo: a brand's logo can be a trademark even when the file itself is free. Use it only if it's yours or allowed." : "").strip());
+        if (page.containsKey("videoinfo")) {   // a video: how long, and the qualities it can be saved at (its own size and Commons' ready-made copies)
+            o.put("duration", ii.get("duration"));
+            java.util.TreeSet<Long> q = new java.util.TreeSet<>();
+            long own = (long) Math.min(U.num(ii, "width"), U.num(ii, "height"));
+            for (Map<String, Object> d : U.maps(ii.get("derivatives"))) q.add((long) Math.min(U.num(d, "width"), U.num(d, "height")));
+            if (own > 0) q.add(own);
+            o.put("short_side", own);
+            o.put("sizes", new ArrayList<>(q));
+        }
+        return o;
+    }
+
+    /** One video's page from Commons (videoinfo with its ready-made copies), or null. */
+    static Map<String, Object> videoPage(String title) throws Net.PubError {
+        Map<String, Object> d = getJson(videoQuery("&titles=" + Net.enc(title)));
+        List<Map<String, Object>> pages = U.maps(U.map(d.get("query")).get("pages"));
+        return pages.isEmpty() ? null : pages.get(0);
+    }
+
+    private static String videoQuery(String extra) {
+        return api() + "?action=query&format=json&formatversion=2&prop=videoinfo&viprop=url%7Cmime%7Csize%7Cextmetadata%7Cderivatives&viurlwidth=320&viextmetadatafilter=" + Net.enc(META) + extra;
     }
 
     static String cut(String s, int n) { return s.length() > n ? s.substring(0, n - 1) + "…" : s; }
@@ -150,7 +172,7 @@ final class Commons {
         String words = q.getOrDefault("q", "").strip();
         if (words.isEmpty() || words.length() > 200) return Api.Resp.err(400, "Type what to search for.");
         if (api().isEmpty()) return Api.Resp.err(400, "commonsApi isn't set in settings.txt.");
-        String type = List.of("svg", "photo", "png", "any").contains(q.getOrDefault("type", "")) ? q.get("type") : "svg";
+        String type = List.of("svg", "photo", "png", "any", "video").contains(q.getOrDefault("type", "")) ? q.get("type") : "svg";
         String shape = List.of("tall", "wide", "square").contains(q.getOrDefault("shape", "")) ? q.get("shape") : "any";
         // which licences: free (CC0, public domain, CC BY; the default), nocredit (CC0 and public domain), one of cc0 | pd |
         // by | by-sa, or all (the free ones and share-alike); logos=1 also shows files that look like a brand's logo.
@@ -159,7 +181,8 @@ final class Commons {
         String lic = sa ? "all" : q.getOrDefault("license", "free");
         List<String> allowed = switch (lic) { case "nocredit" -> List.of("cc0", "pd"); case "cc0", "pd", "by", "by-sa" -> List.of(lic); case "all" -> List.of("cc0", "pd", "by", "by-sa"); default -> List.of("cc0", "pd", "by"); };
         boolean logos = sa || "1".equals(q.get("logos"));
-        String mime = switch (type) { case "svg" -> " filemime:image/svg+xml"; case "photo" -> " filemime:image/jpeg"; case "png" -> " filemime:image/png"; default -> " filetype:bitmap|drawing"; };
+        String mime = switch (type) { case "svg" -> " filemime:image/svg+xml"; case "photo" -> " filemime:image/jpeg"; case "png" -> " filemime:image/png"; case "video" -> " filetype:video"; default -> " filetype:bitmap|drawing"; };
+        boolean video = type.equals("video");
         int offset = 0;
         try { offset = Math.max(0, Math.min(5000, Integer.parseInt(q.getOrDefault("offset", "0")))); } catch (NumberFormatException ignored) { /* 0 */ }
         boolean deep = "1".equals(q.get("deep"));
@@ -168,13 +191,13 @@ final class Commons {
         try {
             Map<String, Object> d;
             try {
-                d = getJson(query("&generator=search&gsrnamespace=6&gsrlimit=40&gsroffset=" + offset + "&gsrsearch=" + Net.enc(words + mime + narrow)));
+                d = getJson((video ? videoQuery("") : query("")) + "&generator=search&gsrnamespace=6&gsrlimit=40&gsroffset=" + offset + "&gsrsearch=" + Net.enc(words + mime + narrow));
                 if (deep && (d.containsKey("error") || String.valueOf(d.get("warnings")).toLowerCase(Locale.ROOT).matches("(?s).*(deepcat|deep category).*"))) throw new Net.PubError("deepcat");   // Commons: "Deep category search timed out"
             } catch (Net.PubError e) {
                 if (!deep) throw e;
                 narrow = filters(q, false);   // too big a tree of categories: the category alone
                 note = "That category has too many sub-categories to search them all, so only the category itself was searched.";
-                d = getJson(query("&generator=search&gsrnamespace=6&gsrlimit=40&gsroffset=" + offset + "&gsrsearch=" + Net.enc(words + mime + narrow)));
+                d = getJson((video ? videoQuery("") : query("")) + "&generator=search&gsrnamespace=6&gsrlimit=40&gsroffset=" + offset + "&gsrsearch=" + Net.enc(words + mime + narrow));
             }
             List<Map<String, Object>> pages = new ArrayList<>(U.maps(U.map(d.get("query")).get("pages")));
             pages.sort((a, b) -> Double.compare(U.num(a, "index"), U.num(b, "index")));   // in Commons' order of relevance
@@ -186,6 +209,15 @@ final class Commons {
                 double w = U.num(o, "width"), h = U.num(o, "height"), r = h > 0 ? w / h : 1;
                 if ((shape.equals("tall") && r > 0.8) || (shape.equals("wide") && r < 1.25) || (shape.equals("square") && (r < 0.8 || r > 1.25))) { hidden++; continue; }
                 res.add(o);
+            }
+            // no background (for props): marked from the file type and the checks kept; transparent=1 looks at the rest and keeps only those
+            boolean bare = !video && "1".equals(q.get("transparent"));
+            if (!video) Transparency.mark(res, (x) -> new Transparency.Item("commons:" + U.str(x, "title"), U.str(x, "mime"), U.str(x, "thumb"), U.str(x, "url")), bare);
+            if (bare) {
+                int before = res.size();
+                res.removeIf((o) -> !Boolean.TRUE.equals(U.map(o).get("transparent")));
+                hidden += before - res.size();
+                if (before > res.size()) note = (note.isEmpty() ? "" : note + " ") + (before - res.size()) + " with a background (or that couldn't be checked) left out.";
             }
             Object next = U.map(d.get("continue")).get("gsroffset");
             return Api.Resp.ok(U.obj("results", res, "hidden", (long) hidden, "offset", (long) offset, "next", next instanceof Number n ? n.longValue() : null,

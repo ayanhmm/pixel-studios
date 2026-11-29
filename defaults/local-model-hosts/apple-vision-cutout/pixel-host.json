@@ -1,0 +1,13 @@
+{
+  "name": "Apple Vision background removal",
+  "role": "cutout",
+  "type": "service",
+  "start": "python3 serve.py --port {port}",
+  "port": 9105,
+  "health": "/health",
+  "idle_minutes": 10,
+  "start_timeout": 30,
+  "languages": [],
+  "voices": [],
+  "note": "Cuts the subject out of a picture (transparent PNG). POST /cutout with the picture's bytes, ?crop=1 to trim to the subject. Uses Apple's Vision framework built into macOS 14+ (no model to download, runs on the Neural Engine, ~40-70 MB memory, ~0.4 s a picture after a ~5 s first warm-up). Build bin/cutout with ./build.sh."
+}

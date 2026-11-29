@@ -148,7 +148,12 @@ final class Openverse {
             Map<String, Object> d = getJson(url.toString());
             List<Object> res = new ArrayList<>();
             for (Map<String, Object> x : U.maps(d.get("results"))) res.add(imageOut(x));
-            return Api.Resp.ok(U.obj("results", res, "count", d.get("result_count"), "page", (long) page, "pages", d.get("page_count")));
+            // no background (for props): marked from the file type and the checks kept; transparent=1 looks at the rest and keeps only those
+            boolean bare = "1".equals(q.get("transparent"));
+            Transparency.mark(res, (x) -> new Transparency.Item("openverse:" + U.str(x, "id"), U.truthy(x, "filetype") ? U.str(x, "filetype") : U.str(x, "url").replaceAll("^.*\\.", ""), U.str(x, "thumb"), U.str(x, "url")), bare);
+            int left = 0;
+            if (bare) { int before = res.size(); res.removeIf((o) -> !Boolean.TRUE.equals(U.map(o).get("transparent"))); left = before - res.size(); }
+            return Api.Resp.ok(U.obj("results", res, "count", d.get("result_count"), "page", (long) page, "pages", d.get("page_count"), "hidden", (long) left));
         } catch (Net.PubError | RuntimeException e) {
             return Api.Resp.err(502, "Couldn't search Openverse: " + e.getMessage());
         }

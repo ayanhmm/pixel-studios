@@ -159,6 +159,10 @@ final class Clips {
                         String bad = Templates.picturesError(body.get("images"));
                         if (bad != null) return Api.Resp.err(400, "Images: " + bad);
                     }
+                    if (body.containsKey("bg")) {   // its background besides the place picture: a video, and motion over a picture
+                        String bad = Videos.bgError(body.get("bg"));
+                        if (bad != null) return Api.Resp.err(400, "BG: " + bad);
+                    }
                     String badScene = Scenes.sceneError(body);
                     if (badScene == null) badScene = Templates.tweaksError(reel, clip, body);   // its own settings for its template's parts
                     if (badScene != null) return Api.Resp.err(400, "Scene: " + badScene);
@@ -168,6 +172,7 @@ final class Clips {
                         Map<String, Object> pics = Templates.cleanPictures(body.get("images"));
                         if (pics.isEmpty()) clip.remove("images"); else clip.put("images", pics);
                     }
+                    if (body.containsKey("bg")) { Map<String, Object> bg = Videos.cleanBg(body.get("bg")); if (bg.isEmpty()) clip.remove("bg"); else clip.put("bg", bg); }
                     if (body.containsKey("edit") && U.num(clip, "duration") > 0) {   // the end is never past the clip's length; no edit = the whole clip
                         double d = U.num(clip, "duration");
                         Map<String, Object> e = body.get("edit") == null ? U.obj("start", 0.0, "end", U.round3(d)) : U.map(clip.get("edit"));

@@ -29,7 +29,9 @@ final class Images {
             if (Files.size(src) > SVG_MAX) throw new IllegalArgumentException("That SVG is over 2 MB.");
             return saveSvg(dir, Files.readString(src), name);
         }
-        boolean png = ext.equals(".png");
+        // a PNG stays a PNG; a WebP or GIF with a see-through edge (a prop without a background) becomes a PNG, so it keeps
+        // its transparency; the rest become JPEGs
+        boolean png = ext.equals(".png") || ((ext.equals(".webp") || ext.equals(".gif")) && Files.size(src) < 40_000_000 && Boolean.TRUE.equals(Transparency.ofBytes(Files.readAllBytes(src))));
         Files.createDirectories(dir);
         Path out = dir.resolve(U.slug(name, "picture") + "-" + U.hex(3) + (png ? ".png" : ".jpg"));
         List<String> cmd = new java.util.ArrayList<>(List.of("sips", "-s", "format", png ? "png" : "jpeg"));
@@ -107,7 +109,7 @@ final class Images {
 
     /** Where the app keeps pictures: images/, watermark pictures, site icons, and story pictures inside a video's folder. */
     static List<Path> pictureRoots() {
-        return List.of(Layout.dir("images"), Brand.picturesDir(), Sites.iconsDir(), Layout.dir("reels"));
+        return List.of(Layout.dir("images"), Brand.picturesDir(), Sites.iconsDir(), Layout.dir("reels"), Videos.filesDir());   // a catalog video's still too
     }
 
     static boolean served(Path p) { return SERVED.contains(Main.ext(p).toLowerCase(Locale.ROOT)); }

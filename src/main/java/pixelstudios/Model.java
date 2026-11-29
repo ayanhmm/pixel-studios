@@ -124,6 +124,8 @@ public final class Model {
         Map<String, Object> project = project(reel);
         String story = Story.promptAddition(reel, clip);   // a story's characters and places in this clip, kept consistent
         Scenes.addEffective(out, reel, clip);   // its maker and camera, or the video's / project's
+        Map<String, Object> vo = U.map(clip.get("voice"));   // its voice says other words than the scene now has (made before a change)
+        if (U.truthy(vo, "said")) out.put("voice_stale", !U.str(vo, "said").equals(Voice.said(clip)));
         String camera = U.str(out, "camera_effective").strip();
         out.put("full_prompt", isClipping(project) ? clippingPrompt(reel, project, U.str(clip, "prompt"))
                 : fullPrompt(project, U.str(clip, "prompt")) + (story.isEmpty() ? "" : ". " + story) + (camera.isEmpty() ? "" : ". Camera: " + camera));

@@ -68,7 +68,8 @@ public final class Main {
         LocalModels.startWatching();
         Extras.startScheduler();
         Watcher.start();
-        Builds.start();   // the build queue: a build stopped by the last quit goes first in line again
+        Builds.start();
+        Transparency.start();   // saved pictures not yet looked at: with or without a background (once)   // the build queue: a build stopped by the last quit goes first in line again
         Store.startAutosave();
         AgentScripts.startWatching();
         Runtime.getRuntime().addShutdownHook(new Thread(Store::flush));   // Ctrl+C or a normal stop saves what's waiting
@@ -97,7 +98,8 @@ public final class Main {
                 // only videos inside reels/ and downloads/, and pictures in the picture folders (Images.pictureRoots), are ever served; never JSON, settings or tokens
                 if (!localOnly(ex)) { sendJson(ex, 403, U.obj("error", "Local use only.")); return; }
                 Path target = Config.UD.resolve(path.substring("/user-data/".length()));
-                if (VIDEO_EXT.contains(ext(target))) file(ex, target, List.of(Layout.dir("reels"), Config.UD.resolve("downloads"), LocalModels.testsDir()));
+                if (VIDEO_EXT.contains(ext(target))) file(ex, target, List.of(Layout.dir("reels"), Config.UD.resolve("downloads"), LocalModels.testsDir(), Videos.filesDir()));
+                else if (ext(target).equals(".png") && target.normalize().startsWith(LocalModels.testsDir().normalize())) file(ex, target, List.of(LocalModels.testsDir()));   // a background remover's Test result
                 else if (Images.served(target)) file(ex, target, Images.pictureRoots());
                 else if (Lottie.served(target)) file(ex, target, List.of(Lottie.dir()));   // saved LottieFiles animations (their JSON, nothing else)
                 else if (Library.AUDIO_EXT.contains(ext(target))) file(ex, target, List.of(Layout.dir("audio").resolve("files"), LocalModels.testsDir()));
@@ -136,7 +138,7 @@ public final class Main {
                 || (parts.size() == 3 && parts.get(0).equals("watermarks") && last.equals("image"))
                 || (parts.size() == 4 && parts.get(0).equals("reels") && parts.get(2).equals("thumbnail") && last.equals("upload"))   // a thumbnail
                 || (parts.size() == 3 && parts.get(0).equals("projects") && last.equals("thumbnail"))
-                || (parts.size() == 2 && List.of("audio", "images").contains(parts.get(0)) && last.equals("upload"))                 // Catalog → Audios / Images
+                || (parts.size() == 2 && List.of("audio", "images", "videos").contains(parts.get(0)) && last.equals("upload"))       // Catalog → Audios / Images / Videos
                 || (parts.size() == 4 && parts.get(0).equals("reels") && parts.get(2).equals("captions") && last.equals("upload"))   // a captioned version
                 || (parts.size() == 3 && parts.get(0).equals("sites") && last.equals("icon"))                                    // a site's own icon
                 || (parts.size() == 2 && parts.get(0).equals("backup") && last.equals("inspect"))                                // a backup to bring back

@@ -77,7 +77,7 @@ final class Library {
             List<Object> all = new ArrayList<>();
             for (Object o : list(Store.IMAGES)) {
                 Map<String, Object> x = U.map(o), e = new java.util.LinkedHashMap<>();
-                for (String k : List.of("id", "name", "tags", "rig", "file", "source", "license", "license_name", "creator", "credit", "landing", "lottie", "created")) if (x.get(k) != null && !"".equals(x.get(k))) e.put(k, x.get(k));
+                for (String k : List.of("id", "name", "tags", "rig", "file", "source", "license", "license_name", "creator", "credit", "landing", "lottie", "transparent", "created")) if (x.get(k) != null && !"".equals(x.get(k))) e.put(k, x.get(k));
                 e.put("kind", !U.str(x, "lottie").isEmpty() ? "lottie" : U.str(x, "file").toLowerCase(Locale.ROOT).endsWith(".svg") ? "svg" : "picture");
                 e.put("url", "/user-data/" + U.str(x, "file"));
                 all.add(e);
@@ -96,12 +96,15 @@ final class Library {
     /** A new picture in the image library, from a file saved in user-data/; an SVG's rig parts are noted. */
     static Map<String, Object> addImage(String title, String saved, String source, List<Object> tags) throws IOException {
         Map<String, Object> e = U.obj("id", "img-" + U.hex(3), "name", title, "file", saved, "source", source, "tags", tags, "created", U.stamp());
+        Boolean bare = Transparency.ofFile(Config.UD.resolve(saved));   // no background: it can be a prop
+        if (bare != null) e.put("transparent", bare);
         if (saved.endsWith(".svg")) {
             List<String> rig = Images.rigParts(Files.readString(Config.UD.resolve(saved)));
             if (!rig.isEmpty()) e.put("rig", rig);
         }
         Store.IMAGES.put(U.str(e, "id"), e);
         Store.writeJson(imageDir().resolve(U.str(e, "id") + ".json"), e);
+        writeIndex();   // user-data/media/image-index.json has every picture, uploads too
         return e;
     }
 
@@ -122,6 +125,8 @@ final class Library {
         Path dst = freeFile(Layout.dir("images").resolve("library"), name, ext);
         Files.copy(src, dst);
         Map<String, Object> e = U.obj("id", "img-" + U.hex(3), "name", name, "file", Store.udRel(dst), "source", source, "created", U.stamp());
+        Boolean bare = Transparency.ofFile(dst);
+        if (bare != null) e.put("transparent", bare);
         Store.IMAGES.put(U.str(e, "id"), e);
         Store.writeJson(imageDir().resolve(U.str(e, "id") + ".json"), e);
         writeIndex();

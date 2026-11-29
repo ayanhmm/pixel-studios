@@ -29,6 +29,7 @@ import java.util.stream.Stream;
  *   sites/&lt;site-id&gt;.json                       the user's own video sites
  *   audio/&lt;id&gt;.json, audio/files/          music and voiceovers (Catalog → Audios)
  *   image-library/&lt;id&gt;.json                 pictures (Catalog → Images); the pictures themselves in images/library/
+ *   videos/&lt;id&gt;.json                        videos (Catalog → Videos), the files and their stills in videos/files/
  *   library/&lt;id&gt;.json                        saved captions and hashtag sets
  *   watermarks/&lt;id&gt;.json                     the owner's own watermarks (pictures in images/watermarks/)
  *   site-marks/&lt;site-id&gt;.json                  where a site puts its watermark, as the user set it (else defaults/watermarks.json)
@@ -79,7 +80,7 @@ public final class Store {
     /** The caption &amp; hashtag library (Extras): id -> {id, kind, name, text}. */
     public static final Map<String, Map<String, Object>> LIBRARY = new LinkedHashMap<>();
     /** The owner's audio and pictures in Connections (Library): id -> entry. */
-    public static final Map<String, Map<String, Object>> AUDIO = new LinkedHashMap<>(), IMAGES = new LinkedHashMap<>();
+    public static final Map<String, Map<String, Object>> AUDIO = new LinkedHashMap<>(), IMAGES = new LinkedHashMap<>(), VIDEOS = new LinkedHashMap<>();
     public static Path siteMarksPath(String siteId) { return Layout.dir("site-marks").resolve(siteId + ".json"); }
     public static Path layoutPath() { return Layout.dir("project-layout.json"); }
     public static void saveLayout() { writeJson(layoutPath(), LAYOUT); }
@@ -345,6 +346,8 @@ public final class Store {
         LIBRARY.clear();
         AUDIO.clear();
         IMAGES.clear();
+        VIDEOS.clear();
+        for (Path f : sortedJson(Layout.dir("videos"))) { Map<String, Object> x = readJson(f); if (x != null && U.truthy(x, "id")) VIDEOS.put(U.str(x, "id"), U.clean(x)); }
         for (Path f : sortedJson(Layout.dir("audio"))) { Map<String, Object> x = readJson(f); if (x != null && U.truthy(x, "id")) AUDIO.put(U.str(x, "id"), U.clean(x)); }
         for (Path f : sortedJson(Layout.dir("image-library"))) { Map<String, Object> x = readJson(f); if (x != null && U.truthy(x, "id")) IMAGES.put(U.str(x, "id"), U.clean(x)); }
         for (Path f : sortedJson(Layout.dir("library"))) {

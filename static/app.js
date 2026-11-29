@@ -4,7 +4,7 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let S = { sites: [], projects: [], reels: [], connections: {}, config: {} };
 // Connections' sections by address (/connections/video…): see addr() below.
-const CONN_ADDR = { sites: "video", "clip-sites": "clipping", "cap-sites": "captions", audio: "audio", images: "images", "score-sites": "scoring" };
+const CONN_ADDR = { sites: "video", "clip-sites": "clipping", "cap-sites": "captions", audio: "audio", images: "images", "score-sites": "scoring", "bg-sites": "background-removal" };
 const ADDR_CONN = Object.fromEntries(Object.entries(CONN_ADDR).map(([k, v]) => [v, k]));
 let view = parseHash();
 // Page choices only (sorting, filters, folded groups, theme). Carried over from the app's old name once.
@@ -288,7 +288,7 @@ function platformIcon(pl, size = 18) {
 }
 
 // ------------------------------------------------------------ rendering
-const PAGES = ["home", "all", "compiling", "ideas", "instructions", "library", "hashtags", "captions", "inbox", "watermarks", "templates", "template", "cap-sites", "score-sites", "audio", "images", "clip-sites", "help-clipping", "help-instagram", "help-ideas", "help-inbox", "help-templates", "help-catalog", "help-local", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
+const PAGES = ["home", "all", "compiling", "bg-sites", "ideas", "instructions", "library", "hashtags", "captions", "inbox", "watermarks", "templates", "template", "cap-sites", "score-sites", "audio", "images", "clip-sites", "help-clipping", "help-instagram", "help-ideas", "help-inbox", "help-templates", "help-catalog", "help-local", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
 // The guides (⚙ ▾ → How to use) are a page of their own, without the left menu. The ← in the top bar goes to the
 // intro page everywhere else; on the guides it goes back to the page you were on before opening them.
 const isGuide = (pg) => pg === "help" || pg.startsWith("help-");
@@ -373,6 +373,7 @@ function renderPage() {
   if (view.page === "score-sites") return renderSites("scoring");
   if (view.page === "audio") return renderSites("audio");
   if (view.page === "images") return renderSites("images");
+  if (view.page === "bg-sites") return renderSites("background-removal");
   if (view.page === "dash-instagram") return renderDash("instagram");
   if (view.page === "dash-youtube") return renderDash("youtube");
   const reel = S.reels.find((r) => r.id === view.reelId);
@@ -998,7 +999,8 @@ addEventListener("scroll", hideTip, true);
 // Pages that share one entry in the left menu, with a menu along the top to switch between them.
 const CATALOG_TABS = [["sites", "Video", "video-sites", () => sitesOfKind("video").length], ["clip-sites", "Clipping", "video-clipping", () => sitesOfKind("clipping").length],
   ["cap-sites", "Captions", "captions", () => sitesOfKind("captions").length], ["audio", "Audio", "audio", () => (S.audio || []).length + sitesOfKind("audio").length],
-  ["images", "Images", "images", () => (S.images || []).length + sitesOfKind("images").length], ["score-sites", "Scoring", "scoring", () => sitesOfKind("scoring").length]];
+  ["images", "Images", "images", () => (S.images || []).length + sitesOfKind("images").length], ["score-sites", "Scoring", "scoring", () => sitesOfKind("scoring").length],
+  ["bg-sites", "Background removal", "background-removal", () => sitesOfKind("background-removal").length]];
 const BRANDING_TABS = [["hashtags", "Hashtags", "hashtags", () => (S.library || []).filter((x) => x.kind === "hashtags").length], ["captions", "Captions", "caption-library", () => (S.library || []).filter((x) => x.kind === "caption").length],
   ["watermarks", "Watermarks", "watermarks", () => marksList().length]];
 const CONCEPT_TABS = [["inbox", "AI Scripts", "script-inbox", () => (inbox.list || []).length || S.config?.agent_scripts || 0], ["ideas", "Idea Board", "idea-board", () => (S.ideas || []).length],
@@ -1311,13 +1313,13 @@ function compilingList() {
   const reelOf = (id) => S.reels.find((x) => x.id === id);
   if (!BUILDS.jobs.length) return `<div class="empty">Nothing is compiling. Press <b>🎬 Compile</b> in a video's editor: it shows up here while it waits and builds.</div>`;
   return BUILDS.jobs.map((j) => {
-    const r = reelOf(j.video), p = projectOf(r?.project), on = j.state === "building";
+    const r = reelOf(j.video), p = projectOf(r?.project), on = j.state === "building" || j.state === "preparing", prep = j.state === "preparing";
     return `<div class="cq-job ${on ? "on" : ""}">${avatar(p, 32)}
       <div class="grow"><div class="row" style="gap:8px"><a href="/${esc(r?.project || "")}/${esc(j.video)}"><b>${esc(r?.title || j.title || j.video)}</b></a>
-        <span class="badge ${on ? "ready" : "waiting"}">${on ? "building" : j.position === 2 && BUILDS.jobs[0]?.state === "building" ? "next" : `${ordinal(j.position)} in line`}</span><span class="muted" style="font-size:12px">${esc(p?.name || "")}</span></div>
+        <span class="badge ${on ? "ready" : "waiting"}">${prep ? "making scenes" : on ? "building" : j.position === 2 && BUILDS.jobs[0]?.state === "building" ? "next" : `${ordinal(j.position)} in line`}</span><span class="muted" style="font-size:12px">${esc(p?.name || "")}</span></div>
         ${on ? `<div class="cp-bar running"><i style="width:${Math.max(2, Math.min(100, j.percent || 0))}%"></i></div><div class="muted" style="font-size:12px;margin-top:4px">${Math.round(j.percent || 0)}% · ${esc(j.now || "")}</div>`
           : `<div class="muted" style="font-size:12px;margin-top:4px">Asked ${esc(new Date(j.requested).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }))}</div>`}</div>
-      <button type="button" class="ghost small cq-cancel" data-cq="${esc(j.video)}" data-tip="${on ? "Stop building: its video stays as it was" : "Take it out of the build queue"}">Cancel</button></div>`;
+      ${prep ? `<span class="muted" style="font-size:12px" data-tip="Its voices and scenes are made in the page that pressed Compile: cancel it there">in its editor</span>` : `<button type="button" class="ghost small cq-cancel" data-cq="${esc(j.video)}" data-tip="${on ? "Stop building: its video stays as it was" : "Take it out of the build queue"}">Cancel</button>`}</div>`;
   }).join("");
 }
 document.addEventListener("click", async (e) => {   // Cancel on the Compiling page
@@ -1666,7 +1668,20 @@ let errorSeq = 0;
 const LONG_WAIT_MIN = 15;   // a clip waiting this long: the site may have signed the user out
 const waitedMinutes = (c) => c.waiting_since ? Math.floor((Date.now() / 1000 - c.waiting_since) / 60) : 0;
 
+// Something didn't work (a save, an upload, a request): a red box near the top for 5 seconds (or until ×), as well as
+// the list of recent errors in the alert bar. Over an open pop-up too (the top layer).
+function errorBox(msg) {
+  let box = $("#errbox");
+  if (!box) { box = document.createElement("div"); box.id = "errbox"; box.setAttribute("role", "alert"); document.body.append(box); }
+  box.innerHTML = `<span class="eb-ic" aria-hidden="true">!</span><div class="eb-txt"><b>That didn't work</b><span>${esc(msg)}</span></div><button type="button" class="eb-x" aria-label="Close">×</button>`;
+  onTop(box);
+  box.classList.add("show");
+  $(".eb-x", box).onclick = () => { box.classList.remove("show"); setTimeout(() => { try { box.hidePopover(); } catch { /* not a popover */ } }, 200); };
+  clearTimeout(errorBox.t);
+  errorBox.t = setTimeout(() => $(".eb-x", box)?.click(), 5000);
+}
 function showError(msg) {
+  errorBox(msg);
   const same = errorsList.find((e) => e.msg === msg);
   if (same) { same.n++; same.at = Date.now(); }
   else errorsList.unshift({ id: ++errorSeq, msg, n: 1, at: Date.now() });
@@ -1694,11 +1709,15 @@ async function checkConnections() {
   toast(words.length ? words.join(" · ") : "Nothing is connected yet.");
 }
 
+const PAGE_VERSION = { first: 0 };
 function renderAlerts() {
   const box = $("#alerts");
   if (!box) return;
   const hidden = hiddenAlerts();
   const items = [];
+  // the studio's page code changed since this page was opened: old code can draw scenes the old way, so reload
+  if (S.config?.page_version) { PAGE_VERSION.first ||= S.config.page_version; if (S.config.page_version !== PAGE_VERSION.first) items.push({ cls: "warn", key: `page:${S.config.page_version}`, sticky: true,
+    html: `<b>Pixel Studios was updated since this page was opened.</b> Reload it so scenes are made with the new code (an old page can make them the old way).`, actions: [["Reload", "reload"]] }); }
   if (S.offline) items.push({ cls: "bad", key: "offline", sticky: true,
     html: `<b>Pixel Studios isn't responding.</b> It may have stopped, or your Mac was asleep. Start it again with <code>start.command</code> (or <code>./run.sh</code>); this page reconnects by itself. Changes made meanwhile aren't saved.` });
   for (const pl of PLATFORMS()) {
@@ -1734,7 +1753,7 @@ function renderAlerts() {
   $$("[data-alert]", box).forEach((el) => {
     const i = shown[Number(el.dataset.alert)];
     el.dataset.key = i.key;
-    $$("[data-act]", el).forEach((b) => b.onclick = () => b.dataset.act === "reconnect" ? reconnect(i.pl, i.acc) : checkConnections());
+    $$("[data-act]", el).forEach((b) => b.onclick = () => b.dataset.act === "reload" ? location.reload() : b.dataset.act === "reconnect" ? reconnect(i.pl, i.acc) : checkConnections());
     $(".alert-x", el)?.addEventListener("click", () => dismiss(i));
     if (i.sticky) return;
     if (!alertTimers.has(i.key)) later(i, el, ALERT_SECONDS);
@@ -2443,10 +2462,10 @@ function wireMarks(ed) {
   draw();
 }
 
-const SITE_KINDS = ["video", "clipping", "captions", "audio", "images", "scoring"];   // Connections' sections, named as on screen
+const SITE_KINDS = ["video", "clipping", "captions", "audio", "images", "scoring", "background-removal"];   // Connections' sections, named as on screen
 const OLD_KIND = { generation: "video", caption: "captions", image: "images" };   // older names
 const siteKind = (x) => { const k = OLD_KIND[x?.kind] || x?.kind; return SITE_KINDS.includes(k) ? k : "video"; };
-const KIND_PAGE = { video: "sites", clipping: "clip-sites", captions: "cap-sites", audio: "audio", images: "images", scoring: "score-sites" };
+const KIND_PAGE = { video: "sites", clipping: "clip-sites", captions: "cap-sites", audio: "audio", images: "images", scoring: "score-sites", "background-removal": "bg-sites" };
 const KIND_INFO = {
   video: ["Video", "AI sites that make video from your words. Free plans change often, so check each one."],
   clipping: ["Clipping", "Sites that turn a long video into short clips: they find the moments, reframe to 9:16 and add captions. A clipping project keeps the long video's link with each short. Every free plan has limits (watermark, 720p, or clips kept only a few days), so check each one."],
@@ -2454,6 +2473,7 @@ const KIND_INFO = {
   audio: ["Audio", "Sites that find or make music and voices, and voice models on this Mac. Your own audio files are in <a href=\"/catalog/audios\">Catalog → Audios</a>. Check each track's licence before posting, especially on a monetised account."],
   images: ["Images", "Sites that make pictures, and image models on this Mac. Your own pictures are in <a href=\"/catalog/images\">Catalog → Images</a>."],
   scoring: ["Scoring", "Sites and models that rate a generation (a picture, a video, a sound) against what it was meant to show, so the best of several can be kept. Not used by projects yet: for now they're here to try and to connect. Free Hugging Face Spaces can sleep or break; each card says how it was when last checked."],
+  "background-removal": ["Background removal", "Websites, open APIs and tools on this Mac that cut a picture's subject out of its background, giving a see-through PNG: a photo then works as a prop (a scene's thing or character), which needs no background. A remover on this Mac (Locally hosted, such as Apple Vision, built into macOS) keeps your pictures private, costs nothing and takes under a second; websites upload your picture. Save the cut-out PNG in Catalog → Images."],
 };
 // Sites of a kind that have a page to open: online ones, and local tools of the "web page" kind. Local services
 // (a voice, word timings) answer the studio, not a browser, so they're left out wherever the next step opens a site.
@@ -2498,10 +2518,10 @@ function renderSites(kind = "video") {
 // ---- Connections → Locally hosted: tools and models running on this Mac (127.0.0.1), added by you. The studio knows no
 // particular model, only roles and the endpoints each role answers (How to use → Local models). Models live in their
 // own folders (user-data/models/<name>/ by default) with a small host and a pixel-host.json describing them.
-const LM_ROLES = { voice: ["🎙", "Voice"], timing: ["⏱", "Word timing"], render: ["🎬", "Renderer"], image: ["🖼", "Image maker"], music: ["🎵", "Music maker"], score: ["⭐", "Scorer"], other: ["⚙", "Other"] };
+const LM_ROLES = { voice: ["🎙", "Voice"], timing: ["⏱", "Word timing"], render: ["🎬", "Renderer"], image: ["🖼", "Image maker"], music: ["🎵", "Music maker"], score: ["⭐", "Scorer"], cutout: ["✂", "Background remover"], other: ["⚙", "Other"] };
 // Voices offered by locally hosted voice models, for the Voice suggestions ("hi_meera", …).
 const localVoices = () => [...new Set((S.local_models || []).filter((x) => x.role === "voice").flatMap((x) => x.voices || []))];
-const LM_SECTION = (role) => ({ voice: "audio", music: "audio", timing: "captions", image: "images", score: "scoring" })[role] || "video";   // the role decides where it's shown
+const LM_SECTION = (role) => ({ voice: "audio", music: "audio", timing: "captions", image: "images", score: "scoring", cutout: "background-removal" })[role] || "video";   // the role decides where it's shown
 const LM_STATUS = { running: ["ready", "running"], starting: ["waiting", "starting…"], busy: ["waiting", "working…"], stopped: ["", "stopped"], error: ["error", "problem"] };
 const localList = (kind) => (S.local_models || []).filter((x) => x.show_in === kind);
 function localSection(kind) {
@@ -2549,6 +2569,7 @@ function localCard(x) {
     ${t ? `<div class="lm-test-res ${t.ok ? "" : "bad"}"><div style="font-size:12px">${t.ok ? "✓" : "✗"} ${esc(t.message || "")} <span class="muted">· ${(t.ms / 1000).toFixed(1)} s</span></div>
       ${t.kind === "audio" && t.file ? `<audio controls preload="none" src="/user-data/${esc(t.file)}?t=${esc(t.at)}"></audio>` : ""}
       ${t.kind === "video" && t.file ? `<video controls preload="none" muted playsinline src="/user-data/${esc(t.file)}?t=${esc(t.at)}" style="max-height:220px"></video>` : ""}
+      ${t.kind === "image" && t.file ? `<div class="lm-cut"><img src="/user-data/${esc(t.file)}?t=${esc(t.at)}" alt="The cut-out sample"></div>` : ""}
       ${t.kind === "words" ? `<div class="lm-words">${(t.words || []).slice(0, 14).map((w) => `<span>${esc(w.word)}<i>${Number(w.start).toFixed(2)}–${Number(w.end).toFixed(2)}</i></span>`).join("")}</div>` : ""}</div>` : ""}
 `)}
     ${pane("log", `<pre class="tp-instr lm-log" style="max-height:50vh;margin-top:6px">${esc(LM_LOG[x.id] ?? "Loading…")}</pre>`)}
@@ -2616,7 +2637,7 @@ function voiceTestDialog(x, go) {
 }
 // Add or change a locally hosted entry. "Read pixel-host.json" fills the fields from the model's folder.
 function localDialog(x, kind) {
-  const st = x || { name: "", role: kind === "audio" ? "voice" : kind === "captions" ? "timing" : kind === "images" ? "image" : kind === "scoring" ? "score" : "render", type: "service", folder: "", port: "", start: "", health: "/health", page_path: "/", idle_minutes: 10, start_timeout: 120, languages: [], voices: [], note: "" };
+  const st = x || { name: "", role: kind === "audio" ? "voice" : kind === "captions" ? "timing" : kind === "images" ? "image" : kind === "scoring" ? "score" : kind === "background-removal" ? "cutout" : "render", type: "service", folder: "", port: "", start: "", health: "/health", page_path: "/", idle_minutes: 10, start_timeout: 120, languages: [], voices: [], note: "" };
   const m = $("#modal");
   modal(`<h2>${x ? `Edit “${esc(x.name)}”` : "Add a locally hosted tool or model"}</h2>
     <label>Folder <span class="muted" style="font-weight:400">(its own folder: a path, or a name inside user-data/models/)</span></label>
@@ -2856,7 +2877,10 @@ function wireOpenverse() {
 // ---- Wikimedia Commons (Catalog → Images): free pictures and SVG drawings, saved
 // into your images with their licence and credit. Only free-to-use licences; SVGs are kept as code.
 const CM = { q: "", type: "svg", shape: "any", license: "free", logos: false, tags: "", offsets: [0], next: null, results: null, hidden: 0, busy: false, error: "",
-  quality: "", minw: "", minh: "", cat: "", deep: false, depicts: "", depictsName: "", depictsList: [], plain: true, not: "", note: "", searched: "" };
+  quality: "", minw: "", minh: "", cat: "", deep: false, depicts: "", depictsName: "", depictsList: [], plain: true, not: "", note: "", searched: "", bare: false };
+// No background (for props): a search result's transparent, true | false | null (not checked).
+const bareBadge = (x) => x.transparent === true ? `<span class="badge ready" data-tip="No background: it can be a prop (a scene's thing or character)">no background</span>` : x.transparent === false ? `<span class="badge" data-tip="It has a background: fine for a place, not for a prop">has background</span>` : "";
+
 // How many of a box's narrower filters are set (shown beside "More filters").
 const moreCount = (xs) => xs.filter(Boolean).length ? ` <span class="badge">${xs.filter(Boolean).length} set</span>` : "";
 function commonsBox() {
@@ -2869,8 +2893,9 @@ function commonsBox() {
       <select class="cm-lic" style="width:auto" data-tip="Which licences to show. Only free-to-use ones are ever offered; share-alike is marked and asks before saving.">${[["free", "Free to use (CC0, public domain, CC BY)"], ["nocredit", "No credit needed (CC0, public domain)"], ["cc0", "CC0 only"], ["pd", "Public domain only"], ["by", "CC BY only (credit kept)"], ["by-sa", "Share-alike only (CC BY-SA)"], ["all", "All free, with share-alike"]].map(([k, l]) => `<option value="${k}" ${CM.license === k ? "selected" : ""}>${l}</option>`).join("")}</select>
       <label class="check" style="margin:0" data-tip="Also show files that look like a brand's logo: a logo can be a trademark even when the file is free. They're marked, and saving one asks first."><input type="checkbox" class="cm-logos" ${CM.logos ? "checked" : ""}> Logos too</label>
       <button type="button" class="cm-go">Search</button></div>
-    <details class="clip-prompt src-more"><summary>More filters${moreCount([CM.quality, CM.minw, CM.minh, CM.cat, CM.depicts, CM.not])}</summary>
+    <details class="clip-prompt src-more"><summary>More filters${moreCount([CM.quality, CM.minw, CM.minh, CM.cat, CM.depicts, CM.not, CM.bare])}</summary>
       <div class="src-grid">
+        <label>For props</label><label class="check" style="margin:0" data-tip="Only pictures without a background, to use as a scene's thing or character: SVG drawings, and PNGs whose edges are see-through (each is checked once; a slower search)"><input type="checkbox" class="cm-bare" ${CM.bare ? "checked" : ""}> Background-less only</label>
         <label>Quality</label><select class="cm-quality" data-tip="Pictures Commons' community has judged good">${[["", "Any"], ["quality", "Quality images"], ["featured", "Featured pictures (the very best)"]].map(([k, l]) => `<option value="${k}" ${CM.quality === k ? "selected" : ""}>${l}</option>`).join("")}</select>
         <label>At least</label><span class="row" style="gap:6px"><input class="cm-minw" type="number" min="0" max="99999" placeholder="width" value="${esc(CM.minw)}" style="width:90px"> × <input class="cm-minh" type="number" min="0" max="99999" placeholder="height" value="${esc(CM.minh)}" style="width:90px"> px
           <button type="button" class="ghost small cm-bgpreset" data-tip="Big enough for a 9:16 background: at least 1900 px high, a photo, quality images">Background preset</button></span>
@@ -2887,15 +2912,16 @@ function commonsBox() {
 }
 const cmLicence = (x) => x.license === "cc0" ? "CC0" : x.license === "pd" ? "Public domain" : x.license_name || x.license.toUpperCase();
 function cmResults() {
-  if (CM.busy) return `<div class="muted" style="margin-top:10px">Searching Wikimedia Commons…</div>`;
+  if (CM.busy) return `<div class="muted" style="margin-top:10px">Searching Wikimedia Commons…${CM.bare ? " (and checking which have no background)" : ""}</div>`;
   if (CM.error) return `<div class="err" style="margin-top:10px">${esc(CM.error)}</div>`;
   if (!CM.results) return `<div class="muted" style="font-size:12px;margin-top:8px">Search to see results here.</div>`;
   const saved = new Set((S.images || []).map((x) => x.commons_title).filter(Boolean));
-  return `<div class="muted" style="font-size:12px;margin:8px 0">${CM.results.length} shown${CM.hidden ? ` · ${CM.hidden} left out (licence or shape)` : ""}${CM.note ? ` · ${esc(CM.note)}` : ""}</div>
+  return `<div class="muted" style="font-size:12px;margin:8px 0">${CM.results.length} shown${CM.hidden ? ` · ${CM.hidden} left out (licence${CM.bare ? ", shape or background" : " or shape"})` : ""}${CM.note && !/with a background/.test(CM.note) ? ` · ${esc(CM.note)}` : ""}</div>
     ${CM.results.length ? `<div class="cm-grid">${CM.results.map((x) => `<div class="cm-card ${x.mime === "image/svg+xml" ? "is-svg" : ""}" data-cm="${esc(x.title)}">
       <a href="${esc(x.landing)}" target="_blank" rel="noopener" class="cm-pic" data-tip="Open its page on Commons"><img src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>
       <div class="cm-body"><div class="cm-name" data-tip="${esc([x.name, x.description, (x.categories || []).length ? "Categories: " + x.categories.join(", ") : ""].filter(Boolean).join(" · "))}">${esc(x.name)}</div>
         <div class="muted cm-sub">${x.mime === "image/svg+xml" ? "SVG" : x.mime === "image/png" ? "PNG" : "JPEG"} · ${x.width}×${x.height}${x.creator ? ` · ${esc(x.creator)}` : ""}</div>
+        ${bareBadge(x) ? `<div class="cm-sub">${bareBadge(x)}</div>` : ""}
         <div class="row" style="gap:4px;margin-top:auto"><a class="badge ${x.safe ? "ready" : "waiting"}" href="${esc(x.license_url || x.landing)}" target="_blank" rel="noopener" data-tip="${esc(x.safe ? (x.license === "by" ? "Free to use; credit the author (the credit line is kept)" : "Free to use, no credit needed") : x.warning)}">${esc(cmLicence(x))}</a>
           <span class="grow"></span>${saved.has(x.title) ? `<span class="badge ready">saved</span>` : `<button type="button" class="small cm-save">Save</button>`}</div></div></div>`).join("")}</div>`
       : `<div class="empty">Nothing found. Try other words${CM.type === "svg" ? ", or another kind of file" : ""}${CM.license === "free" || CM.license === "all" ? "" : ", or another licence"}.</div>`}
@@ -2910,12 +2936,12 @@ function wireCommons() {
   const search = async (offset) => {
     CM.q = $(".cm-q", box).value.trim(); CM.type = $(".cm-type", box).value; CM.shape = $(".cm-shape", box).value; CM.license = $(".cm-lic", box).value; CM.logos = $(".cm-logos", box).checked;
     Object.assign(CM, { quality: $(".cm-quality", box).value, minw: $(".cm-minw", box).value.trim(), minh: $(".cm-minh", box).value.trim(), cat: $(".cm-cat", box).value.trim(),
-      deep: $(".cm-deep", box).checked, depicts: $(".cm-dep", box).value, plain: $(".cm-plain", box).checked, not: $(".cm-not", box).value.trim() });
+      deep: $(".cm-deep", box).checked, depicts: $(".cm-dep", box).value, plain: $(".cm-plain", box).checked, not: $(".cm-not", box).value.trim(), bare: $(".cm-bare", box).checked });
     if (!CM.q) return toast("Type what to search for.");
     Object.assign(CM, { busy: true, error: "" }); redraw();
     const qs = new URLSearchParams({ q: CM.q, type: CM.type, shape: CM.shape, license: CM.license, offset: String(offset), ...(CM.logos ? { logos: "1" } : {}),
       ...(CM.quality ? { quality: CM.quality } : {}), ...(CM.minw ? { minw: CM.minw } : {}), ...(CM.minh ? { minh: CM.minh } : {}), ...(CM.cat ? { cat: CM.cat } : {}),
-      ...(CM.cat && CM.deep ? { deep: "1" } : {}), ...(CM.depicts ? { depicts: CM.depicts } : {}), ...(CM.plain ? { plain: "1" } : {}), ...(CM.not ? { not: CM.not } : {}) });
+      ...(CM.cat && CM.deep ? { deep: "1" } : {}), ...(CM.depicts ? { depicts: CM.depicts } : {}), ...(CM.plain ? { plain: "1" } : {}), ...(CM.not ? { not: CM.not } : {}), ...(CM.bare ? { transparent: "1" } : {}) });
     try {
       const r = await fetch("/api/commons/search?" + qs), d = await r.json();
       if (!r.ok) throw new Error(d.error || "Search failed");
@@ -2959,7 +2985,7 @@ function wireCommons() {
 
 // ---- Openverse pictures (Catalog → Images): free photos, illustrations and artwork, saved into your images with their
 // licence, credit and tags. Searched and saved by the studio (GET openverse/images/search, POST openverse/images/save).
-const OI = { q: "", category: "", shape: "", size: "", ext: "", all: false, source: "", exclude: "", tags: "", page: 1, pages: 0, count: 0, results: null, busy: false, error: "", related: "" };
+const OI = { q: "", category: "", shape: "", size: "", ext: "", all: false, source: "", exclude: "", tags: "", page: 1, pages: 0, count: 0, results: null, busy: false, error: "", related: "", bare: false, hidden: 0 };
 function ovImagesBox() {
   const opt = (v, list) => list.map(([k, l]) => `<option value="${k}" ${v === k ? "selected" : ""}>${l}</option>`).join("");
   return `<div class="card" id="oi-box"><div class="row between"><div class="row" style="gap:6px"><h3>Openverse: free photos &amp; illustrations</h3>${help("Openverse (by WordPress) searches hundreds of millions of openly licensed pictures from Flickr, museums, Wikimedia and more. By default only CC0, Public Domain and CC BY (free for monetised videos; CC BY needs its credit, which is kept) are shown. Save puts one in your images with its licence, credit and tags.")}</div>
@@ -2971,8 +2997,9 @@ function ovImagesBox() {
       <select class="oi-size" style="width:auto">${opt(OI.size, [["", "Any size"], ["large", "Large"], ["medium", "Medium"], ["small", "Small"]])}</select>
       <label class="check" style="margin:0" data-tip="Also show licences with limits (non-commercial, no changes, share-alike). They're marked, and saving one asks first."><input type="checkbox" class="oi-all" ${OI.all ? "checked" : ""}> All licences</label>
       <button type="button" class="oi-go">Search</button></div>
-    <details class="clip-prompt src-more"><summary>More filters${moreCount([OI.ext, OI.source, OI.exclude])}</summary>
+    <details class="clip-prompt src-more"><summary>More filters${moreCount([OI.ext, OI.source, OI.exclude, OI.bare])}</summary>
       <div class="src-grid">
+        <label>For props</label><label class="check" style="margin:0" data-tip="Only pictures without a background, to use as a scene's thing or character: SVGs, and PNGs whose edges are see-through (each is checked once; a slower search). Pick PNG or SVG as the file type for more of them."><input type="checkbox" class="oi-bare" ${OI.bare ? "checked" : ""}> Background-less only</label>
         <label>File type</label><select class="oi-ext" style="width:auto">${opt(OI.ext, [["", "Any"], ["jpg", "JPEG"], ["png", "PNG"], ["svg", "SVG"], ["gif", "GIF"]])}</select>
         <label>From</label><span class="row" style="gap:6px;flex-wrap:wrap"><input class="oi-src" placeholder="only these sources, e.g. flickr,wikimedia" value="${esc(OI.source)}" style="flex:1;min-width:150px">
           <input class="oi-ex" placeholder="leave out sources" value="${esc(OI.exclude)}" style="flex:1;min-width:120px"></span>
@@ -2981,17 +3008,17 @@ function ovImagesBox() {
     <div class="oi-res">${oiResults()}</div></div>`;
 }
 function oiResults() {
-  if (OI.busy) return `<div class="muted" style="margin-top:10px">Searching Openverse…</div>`;
+  if (OI.busy) return `<div class="muted" style="margin-top:10px">Searching Openverse…${OI.bare ? " (and checking which have no background)" : ""}</div>`;
   if (OI.error) return `<div class="err" style="margin-top:10px">${esc(OI.error)}</div>`;
   if (!OI.results) return `<div class="muted" style="font-size:12px;margin-top:8px">Search to see results here.</div>`;
   const saved = new Set((S.images || []).map((x) => x.openverse_id).filter(Boolean));
   return `${OI.related ? `<div class="row" style="gap:8px;margin-top:8px"><span class="muted" style="font-size:12px">More like “${esc(OI.related)}”</span><button type="button" class="ghost small oi-back">← Back to the search</button></div>` : ""}
-    <div class="muted" style="font-size:12px;margin:8px 0">${OI.related ? `${OI.results.length} like it` : `${OI.count} found · page ${OI.page} of ${OI.pages || 1}`}</div>
+    <div class="muted" style="font-size:12px;margin:8px 0">${OI.related ? `${OI.results.length} like it` : `${OI.count} found · page ${OI.page} of ${OI.pages || 1}${OI.hidden ? ` · ${OI.hidden} on this page left out (with a background, or couldn't be checked)` : ""}`}</div>
     ${OI.results.length ? `<div class="cm-grid">${OI.results.map((x) => `<div class="cm-card" data-oi="${esc(x.id)}">
       <a href="${esc(x.landing || x.url)}" target="_blank" rel="noopener" class="cm-pic" data-tip="Open its page"><img src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>
       <div class="cm-body"><div class="cm-name" data-tip="${esc([x.title, (x.tags || []).map((t) => t.name).join(", ")].filter(Boolean).join(" · "))}">${esc(x.title)}</div>
         <div class="muted cm-sub">${esc((x.filetype || "").toUpperCase())}${x.width ? ` · ${x.width}×${x.height}` : ""}${x.source ? ` · ${esc(x.source)}` : ""}${x.creator ? ` · ${esc(x.creator)}` : ""}</div>
-        <div class="muted cm-sub"><a href="#" class="oi-like" data-tip="Find more like this one">more like this</a></div>
+        <div class="muted cm-sub"><a href="#" class="oi-like" data-tip="Find more like this one">more like this</a>${bareBadge(x) ? ` ${bareBadge(x)}` : ""}</div>
         <div class="row" style="gap:4px;margin-top:auto"><a class="badge ${x.safe ? "ready" : "waiting"}" href="${esc(x.license_url || "#")}" target="_blank" rel="noopener" data-tip="${esc(x.safe ? (x.license === "by" ? "Free to use; credit the creator (the credit line is kept)" : "Free to use, no credit needed") : x.warning)}">${esc(ovLicence(x))}</a>
           <span class="grow"></span>${saved.has(x.id) ? `<span class="badge ready">saved</span>` : `<button type="button" class="small oi-save">Save</button>`}</div></div></div>`).join("")}</div>`
       : `<div class="empty">Nothing found. Try other words${OI.all ? "" : ", or tick All licences"}.</div>`}
@@ -3005,15 +3032,15 @@ function wireOvImages() {
   const redraw = () => { $(".oi-res", box).innerHTML = oiResults(); wireRows(); };
   const search = async (page = 1) => {
     Object.assign(OI, { q: $(".oi-q", box).value.trim(), category: $(".oi-cat", box).value, shape: $(".oi-shape", box).value, size: $(".oi-size", box).value, all: $(".oi-all", box).checked,
-      ext: $(".oi-ext", box).value, source: $(".oi-src", box).value.replace(/\s+/g, ""), exclude: $(".oi-ex", box).value.replace(/\s+/g, ""), related: "" });
+      ext: $(".oi-ext", box).value, source: $(".oi-src", box).value.replace(/\s+/g, ""), exclude: $(".oi-ex", box).value.replace(/\s+/g, ""), related: "", bare: $(".oi-bare", box).checked });
     if (!OI.q) return toast("Type what to search for.");
     Object.assign(OI, { busy: true, error: "", page }); redraw();
     const qs = new URLSearchParams({ q: OI.q, page: String(page), ...(OI.category ? { category: OI.category } : {}), ...(OI.shape ? { aspect_ratio: OI.shape } : {}), ...(OI.size ? { size: OI.size } : {}),
-      ...(OI.ext ? { extension: OI.ext } : {}), ...(OI.source ? { source: OI.source } : {}), ...(OI.exclude ? { excluded_source: OI.exclude } : {}), ...(OI.all ? { all: "1" } : {}) });
+      ...(OI.ext ? { extension: OI.ext } : {}), ...(OI.source ? { source: OI.source } : {}), ...(OI.exclude ? { excluded_source: OI.exclude } : {}), ...(OI.all ? { all: "1" } : {}), ...(OI.bare ? { transparent: "1" } : {}) });
     try {
       const r = await fetch("/api/openverse/images/search?" + qs), d = await r.json();
       if (!r.ok) throw new Error(d.error || "Search failed");
-      Object.assign(OI, { results: d.results, count: d.count, pages: d.pages });
+      Object.assign(OI, { results: d.results, count: d.count, pages: d.pages, hidden: d.hidden || 0 });
     } catch (e) { OI.error = e.message; OI.results = null; }
     OI.busy = false; redraw();
   };
@@ -3317,7 +3344,8 @@ function pickImage({ title = "Choose one of your images", kind = "", noneLabel =
     const grid = () => {
       const ok = all.filter((x) => (!tag || (x.tags || []).includes(tag)) && (!q || `${x.name} ${(x.tags || []).join(" ")}`.toLowerCase().includes(q)));
       const first = kind ? ok.filter((x) => (x.tags || []).includes(kind)) : [], rest = ok.filter((x) => !first.includes(x));
-      const card = (x) => `<button type="button" class="ip-card ${x.kind === "svg" ? "is-svg" : ""}" data-ip="${esc(x.id)}" data-tip="${esc(x.name)}"><img src="/${esc(x.url)}" alt="" loading="lazy"><span class="ip-name">${x.rig ? "🦴 " : x.kind === "lottie" ? (x.fit?.blank >= 0.25 ? "⚠ ▶ " : "▶ ") : ""}${esc(x.name)}</span></button>`;
+      const prop = kind === "thing" || kind === "character";   // a prop: a picture with a background is marked
+      const card = (x) => `<button type="button" class="ip-card ${x.kind === "svg" ? "is-svg" : ""}" data-ip="${esc(x.id)}" data-tip="${esc(x.name)}${prop && x.transparent === false ? ": it has a background, so it shows as a box (a picture without one fits a thing or character better)" : ""}"><img src="/${esc(x.url)}" alt="" loading="lazy"><span class="ip-name">${x.rig ? "🦴 " : x.kind === "lottie" ? (x.fit?.blank >= 0.25 ? "⚠ ▶ " : "▶ ") : ""}${esc(x.name)}</span>${prop && x.transparent === false ? `<span class="ip-bg">has background</span>` : ""}</button>`;
       return (first.length ? `<div class="im-sec">Tagged ${esc(kind)}</div><div class="ip-grid">${first.map(card).join("")}</div>` : "")
         + (rest.length ? `${first.length ? `<div class="im-sec">Others</div>` : ""}<div class="ip-grid">${rest.map(card).join("")}</div>` : "")
         + (ok.length ? "" : `<div class="empty">Nothing matches.</div>`);
@@ -4103,7 +4131,7 @@ function editSite(x, kind = "video") {
     <label>Address (the page the studio opens, or the API's documentation)</label><input name="url" required type="url" pattern="https?://.+" value="${esc(st.url)}">
     <label>Kind</label>
     <select name="kind">${[["video", "Video (makes video from words)"], ["clipping", "Clipping (cuts long videos into shorts)"], ["captions", "Captions (adds captions to a finished video)"],
-      ["audio", "Audio (music or voiceovers)"], ["images", "Images (makes pictures)"], ["scoring", "Scoring (rates a generation)"]].map(([k, l]) => `<option value="${k}" ${siteKind(st) === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+      ["audio", "Audio (music or voiceovers)"], ["images", "Images (makes pictures)"], ["scoring", "Scoring (rates a generation)"], ["background-removal", "Background removal (cuts a subject out)"]].map(([k, l]) => `<option value="${k}" ${siteKind(st) === k ? "selected" : ""}>${l}</option>`).join("")}</select>
     <div class="api-only" ${st.type === "api" ? "" : "hidden"}><label>Test address (optional: a small search that answers quickly; empty = the address above)</label><input name="test" type="url" value="${esc(st.test || "")}" placeholder="https://api.example.org/search?q=cat&limit=1"></div>
     <label>Plan</label>
     <select name="plan">${["free", "free + paid", "paid"].map((p) => `<option ${p === (st.plan || "free + paid") ? "selected" : ""}>${p}</option>`).join("")}</select>
@@ -4958,6 +4986,7 @@ let projCtl = null;
 function newVideoDialog(p) {
   const site = siteOf(p.site);
   modal(`<h2>New video in “${esc(p.name)}”</h2>
+    <nav class="re-tabs imp-tabs" role="tablist" aria-label="How to make it"><button type="button" role="tab" class="re-tab on" aria-selected="true">Set it up</button><button type="button" role="tab" class="re-tab nv-import" data-pid="${esc(p.id)}" aria-selected="false" data-tip="A whole video from JSON: its setup, images, music and every scene (made by an AI agent, exported from another video, or written by hand)">Import from JSON</button></nav>
     <label>Title / idea</label><input name="title" required placeholder="e.g. Snow leopard hunting at dawn">
     <label>Script (optional): voiceover, on-screen text, notes</label>
     <textarea name="script" rows="4" placeholder="Hook: Did you know snow leopards can't roar?&#10;…"></textarea>
@@ -5137,6 +5166,9 @@ function defaultsCard(p) {
       <div class="ss-grid">${pdf.subtitles}${pdf.template}${pdf.camera}${pdf.maker}${pdf.music_mood}</div>
       <div class="row" style="gap:6px;margin-top:10px"><b style="font-size:13px">Templates this project uses</b>${help("They're offered first in its videos and scenes, so the project keeps one look; the default (above) is always one of them. All templates are in Resources → Templates.")}</div>
       ${tplChosen("data-ptpl", p.templates || [])}</details>
+    <details class="pd-sec" id="pd-videos"><summary>Videos<span class="ep-hint">${(p.videos || []).length ? `${(p.videos || []).length} for every video` : "none yet"}</span></summary>
+      <div class="row" style="gap:6px;margin-top:6px"><span class="muted" style="font-size:12px">Videos from Catalog → Videos that every video in this project can play behind a scene (a scene's BG tab offers only these and the video's own).</span></div>
+      ${vidChosen("data-pvid", p.videos || [])}</details>
     <details class="pd-sec" id="pd-thumb"><summary>Thumbnails<span class="ep-hint">${tmode === "pool" ? `${(p.thumb_pool || []).length} pictures in turn` : tmode === "none" ? "YouTube picks" : "the project's template"}</span></summary>
       <div class="pd-modes">${[["template", "The template with each video's title (Edit project → YouTube)"], ["pool", "Pictures from Catalog → Images, in turn"], ["none", "None: YouTube picks one"]].map(([k, l]) =>
         `<label class="check" style="margin:0"><input type="radio" name="pd-tmode" value="${k}" ${tmode === k ? "checked" : ""}> ${l}</label>`).join("")}</div>
@@ -5174,13 +5206,15 @@ function wireDefaults(p) {
     ...readStyle(card),
     ...(EMO_EDITED.has(p.id) ? { emotions: readEmotions($("#pd-voice", card)) } : {}),
     templates: $$("[data-ptpl]:checked", card).map((x) => x.value),
+    videos: $$("[data-pvid]:checked", card).map((x) => x.value),
   });
   wireEmotionTable($("#pd-voice", card), p, dirty);
   wireTplChosen(card);
+  wireVidChosen(card);
   $("#pd-save").onclick = () => {
     card.classList.remove("dirty");
     const was = { times: projectTimes(p), audio: p.audio ?? null, caption_site: p.caption_site ?? "", thumb_mode: p.thumb_mode ?? "template", thumb_pool: p.thumb_pool ?? [],
-      ...Object.fromEntries(SS_KEYS.map((k) => [k, p[k] ?? null])), ...(EMO_EDITED.has(p.id) ? { emotions: p.emotions || null } : {}), templates: p.templates || [] };
+      ...Object.fromEntries(SS_KEYS.map((k) => [k, p[k] ?? null])), ...(EMO_EDITED.has(p.id) ? { emotions: p.emotions || null } : {}), templates: p.templates || [], videos: p.videos || [] };
     EMO_EDITED.delete(p.id);
     editStep(`Changed the defaults of “${p.name}”`, "projects", { id: p.id, ...read() }, { id: p.id, ...was }, pagePath(), false).then(() => toast("Defaults saved")).catch(() => card.classList.add("dirty"));
   };
@@ -5832,6 +5866,49 @@ function sceneCard(c, i, r) {
 }
 // Everything needed to draw a scene: its template's blocks (with this scene's own changes), its pictures and words, and
 // its length. Null when it has no template. missing: what it would show but has no picture for.
+// ---- Morphs: how one of a scene's own pictures looks, applied while the scene is drawn (nothing is copied, and it
+// works with zoom and pan): brighten or darken, soften (blur), colour (saturation), contrast, black & white, a tint
+// in a colour, dark edges (vignette, the place only), flip, and the focus point (which part of the place stays in the
+// frame). Kept in the scene's images as morphs {"place" | "characters.<n>" | "things.<n>": {…}}.
+const MORPH_FIELDS = {   // key: [min, max, default, label, place only]
+  brightness: [-80, 80, 0, "Brighten / darken"], blur: [0, 20, 0, "Soften"], saturation: [-100, 100, 0, "Colour"], contrast: [-60, 60, 0, "Contrast"],
+  grayscale: [0, 100, 0, "Black & white"], tint_amount: [0, 100, 0, "Tint"], vignette: [0, 100, 0, "Dark edges", true], focus_x: [0, 100, 50, "Focus across", true], focus_y: [0, 100, 50, "Focus up / down", true] };
+const MORPH_PRESETS = { none: ["None", {}], readable: ["Readable background", { brightness: -35, blur: 3 }], calm: ["Calm", { saturation: -40, contrast: -10, brightness: -8 }],
+  pop: ["Pop", { saturation: 35, contrast: 18 }], tinted: ["Tinted", { tint: "#4a6cf7", tint_amount: 35, grayscale: 30 }], bw: ["Black & white", { grayscale: 100, contrast: 10 }] };
+const morphOn = (m) => !!m && Object.entries(m).some(([k, v]) => k === "flip" ? v === true : MORPH_FIELDS[k] ? Number(v) !== MORPH_FIELDS[k][2] : false);
+const hueOf = (hex) => { const n = parseInt(String(hex || "#4a6cf7").slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  if (!d) return 0; const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return Math.round(h * 60 + 360) % 360; };
+// Its CSS filter. tintAsFilter: the tint made with filters (a character or thing: it keeps its outline); the place has
+// a coloured layer on top instead (morphLayers).
+function morphFilter(m, tintAsFilter = true) {
+  if (!morphOn(m)) return "";
+  const f = [], v = (k) => Number(m[k]) || 0;
+  if (v("brightness")) f.push(`brightness(${(1 + v("brightness") / 100).toFixed(2)})`);
+  if (v("contrast")) f.push(`contrast(${(1 + v("contrast") / 100).toFixed(2)})`);
+  if (v("saturation")) f.push(`saturate(${Math.max(0, 1 + v("saturation") / 100).toFixed(2)})`);
+  if (v("grayscale")) f.push(`grayscale(${v("grayscale")}%)`);
+  if (tintAsFilter && v("tint_amount")) { const a = v("tint_amount") / 100; f.push(`sepia(${a.toFixed(2)}) saturate(${(1 + a).toFixed(2)}) hue-rotate(${hueOf(m.tint) - 38}deg)`); }
+  if (v("blur")) f.push(`blur(${(v("blur") / 6).toFixed(2)}cqh)`);
+  return f.join(" ");
+}
+// The place's tint and dark edges, as layers over it.
+function morphLayers(m) {
+  if (!morphOn(m)) return "";
+  const a = Number(m.tint_amount) || 0, vg = Number(m.vignette) || 0;
+  return (a ? `<div class="mo" style="background:${esc(m.tint || "#4a6cf7")};opacity:${(a / 100).toFixed(2)};mix-blend-mode:color"></div>` : "")
+    + (vg ? `<div class="mo" style="background:radial-gradient(ellipse at center, transparent ${Math.round(70 - vg * 0.35)}%, rgba(0,0,0,${(0.25 + vg / 140).toFixed(2)}) 100%)"></div>` : "");
+}
+// A few words for what a morph does, for its badge (or its preset's name).
+function morphBadge(m) {
+  if (!morphOn(m)) return "";
+  if (m.preset && MORPH_PRESETS[m.preset] && m.preset !== "none") return MORPH_PRESETS[m.preset][0].toLowerCase();
+  const v = (k) => Number(m[k]) || 0, w = [];
+  if (v("brightness") < 0) w.push("darkened"); if (v("brightness") > 0) w.push("brightened"); if (v("blur")) w.push("soft");
+  if (v("grayscale") >= 80) w.push("black & white"); else if (v("saturation") < 0) w.push("calmer"); else if (v("saturation") > 0) w.push("vivid");
+  if (v("contrast")) w.push(v("contrast") > 0 ? "more contrast" : "less contrast"); if (v("tint_amount")) w.push("tinted"); if (v("vignette")) w.push("dark edges");
+  if (m.flip) w.push("flipped"); if (m.focus_x != null && (v("focus_x") !== 50 || v("focus_y") !== 50) && (m.focus_y != null || m.focus_x != null)) w.push("focus moved");
+  return w.slice(0, 3).join(" · ");
+}
 function sceneParts(r, c, settingsNow = null) {
   const t = tplOf(c.template_effective);
   if (!t) return null;
@@ -5844,13 +5921,16 @@ function sceneParts(r, c, settingsNow = null) {
   const places = own.place ? [{ name: img(own.place)?.name || "its place", url: imgUrl(own.place) }] : refs.filter((x) => x.kind === "place").map((x) => ({ name: x.name, url: storyPic(x) }));
   const people = (own.characters || []).length ? own.characters.map((id) => ({ name: img(id)?.name || "a character", url: imgUrl(id) }))
     : refs.filter((x) => x.kind === "character").map((x) => ({ name: x.name, url: storyPic(x) }));
-  const things = (own.things || []).length ? own.things.map(imgUrl).filter(Boolean) : refs.filter((x) => x.kind === "thing").map(storyPic).filter(Boolean).slice(0, 3);
+  const ownThings = (own.things || []).map((id, k) => ({ u: imgUrl(id), m: own.morphs?.[`things.${k}`] })).filter((x) => x.u);
+  const things = ownThings.length ? ownThings.map((x) => x.u) : refs.filter((x) => x.kind === "thing").map(storyPic).filter(Boolean).slice(0, 3);
+  const bgv = vidOf(c.bg?.video), bgVideo = bgv ? { url: vidUrl(bgv) + (c.bg.start ? `#t=${+Number(c.bg.start).toFixed(2)}` : "") } : null;   // its BG tab: a video, or motion over the picture
+  const morphs = { place: own.place || bgVideo ? own.morphs?.place : null, chars: (own.characters || []).length ? own.characters.map((_, k) => own.morphs?.[`characters.${k}`] || null) : [], things: ownThings.map((x) => x.m || null) };
   const words = String(c.narration || "").split(/\s+/).filter(Boolean).length;
   const duration = Number(c.length) || (c.voice?.duration ? Math.round((c.voice.duration + 0.8) * 10) / 10 : words ? Math.min(60, Math.max(3, Math.round((words / 2.5 + 1.2) * 10) / 10)) : 5);
   const need = blockOf(slots.layout)?.needs?.characters ?? 0;
-  const missing = [...(places.length && !places.some((x) => x.url) ? [`a picture of ${places[0].name}`] : []), ...people.slice(0, need).filter((x) => !x.url).map((x) => `a picture of ${x.name}`)];
+  const missing = [...(!bgVideo && places.length && !places.some((x) => x.url) ? [`a picture of ${places[0].name}`] : []), ...people.slice(0, need).filter((x) => !x.url).map((x) => `a picture of ${x.name}`)];
   return { slots, settings, duration, missing,
-    content: { subtitles: r.setup?.subtitles !== false, place: places.map((x) => x.url).find(Boolean) || "", chars: people.slice(0, need).map((x) => x.url).filter(Boolean), things, ownThings: (own.things || []).length ? things.length : 0, thingSizes: own.thing_sizes || [], text: c.on_screen_text || "", narration: c.narration || "",
+    content: { subtitles: r.setup?.subtitles !== false, place: places.map((x) => x.url).find(Boolean) || "", ...(bgVideo ? { bgVideo } : c.bg?.motion ? { motion: c.bg.motion } : {}), chars: people.slice(0, need).map((x) => x.url).filter(Boolean), things, morphs, ownThings: (own.things || []).length ? things.length : 0, thingSizes: own.thing_sizes || [], text: c.on_screen_text || "", narration: c.narration || "",
       ...(c.voice?.words?.length ? { words: c.voice.words.map((w) => ({ ...w, start: w.start + 0.15, end: w.end + 0.15 })) } : {}) } };
 }
 // ---- Expressive voices (Voice made → Expressive: new projects start with it; older ones only if chosen). The project's emotion table: each emotion's
@@ -5915,23 +5995,82 @@ function voiceBox(r, c) {
 // Pictures in this scene: its place, characters and things, picked from your images (Catalog → Images), for this scene
 // only. Empty = the ones ticked in Idea (the characters, places and things ticked under "In this scene").
 const SP_MORE = {};   // clip id → how many thing slots its Images tab shows (＋ Thing adds one; not saved)
+// One picture's morph: a live preview, the quick presets, a slider for each setting (dark edges and the focus point
+// for the place only), a tint colour, flip, Reset and Save. Closed until its ◐ is pressed (MORPH_OPEN).
+const MORPH_OPEN = new Set();
+// The preview's CSS: the same filters the scene uses (the tint made with filters here too), and the flip.
+const morphThumbCss = (m) => { const f = morphFilter(m, true).replace(/blur\(([\d.]+)cqh\)/, (_, v) => `blur(${(v * 0.6).toFixed(1)}px)`); return `${f ? `filter:${f};` : ""}${m?.flip ? "transform:scaleX(-1);" : ""}`; };
+function morphEditor(key, im, m0) {
+  const m = { ...(m0 || {}) }, place = key === "place", val = (k) => m[k] ?? MORPH_FIELDS[k][2];
+  const row = (k) => { const [lo, hi, , label] = MORPH_FIELDS[k]; return `<label class="mp-l">${label}</label><span class="row" style="gap:8px"><input type="range" data-mf="${k}" min="${lo}" max="${hi}" step="1" value="${val(k)}" style="flex:1"><span class="mp-v" data-mv="${k}">${val(k)}</span></span>`; };
+  return `<div class="mp" data-mkey="${esc(key)}">
+    <div class="mp-prev ${place ? "wide" : ""}"><div class="mp-img" style="background:url('/${esc(im.url)}') ${val("focus_x")}% ${val("focus_y")}%/${place ? "cover" : "contain"} no-repeat"></div><div class="mp-layers"></div></div>
+    <div class="mp-body">
+      <div class="mp-presets">${Object.entries(MORPH_PRESETS).map(([k, [l]]) => `<button type="button" class="tog small" data-mp="${k}" aria-pressed="${(m.preset || (morphOn(m) ? "" : "none")) === k}">${esc(l)}</button>`).join("")}</div>
+      <div class="ss-grid mp-grid">${["brightness", "blur", "saturation", "contrast", "grayscale"].map(row).join("")}
+        <label class="mp-l">Tint colour</label><span class="row" style="gap:8px"><input type="color" data-mf="tint" value="${esc(m.tint || "#4a6cf7")}"><input type="range" data-mf="tint_amount" min="0" max="100" step="1" value="${val("tint_amount")}" style="flex:1" aria-label="How much tint"><span class="mp-v" data-mv="tint_amount">${val("tint_amount")}</span></span>
+        ${place ? ["vignette", "focus_x", "focus_y"].map(row).join("") : ""}
+        <label class="mp-l">Flip</label><label class="check" style="margin:0"><input type="checkbox" data-mf="flip" ${m.flip ? "checked" : ""}> Mirror it left to right</label></div>
+      <div class="row" style="gap:8px;margin-top:8px;justify-content:flex-end"><button type="button" class="ghost small mp-reset">Reset</button><button type="button" class="small mp-save" disabled>Save</button></div>
+    </div></div>`;
+}
+// Wires the open morph panels of a scene: the preview follows every change; Save keeps it on the scene.
+function wireMorphs(el, r, c, i, base) {
+  $$(".mp", el).forEach((box) => {
+    const key = box.dataset.mkey, was = JSON.stringify((c.images?.morphs || {})[key] || {});
+    let m = { ...((c.images?.morphs || {})[key] || {}) };
+    const draw = () => {
+      const pic = $(".mp-img", box);
+      pic.style.filter = morphFilter(m, true).replace(/blur\(([\d.]+)cqh\)/, (_, v) => `blur(${(v * 1.6).toFixed(1)}px)`) || "none";
+      pic.style.transform = m.flip ? "scaleX(-1)" : "none";
+      if (key === "place") $(".mp-img", box).style.backgroundPosition = `${m.focus_x ?? 50}% ${m.focus_y ?? 50}%`;
+      $(".mp-layers", box).innerHTML = key === "place" ? morphLayers({ ...m, tint_amount: 0 }) : "";
+      $$("[data-mf]", box).forEach((f) => { const k = f.dataset.mf; if (f.type === "checkbox") f.checked = !!m.flip; else if (k === "tint") f.value = m.tint || "#4a6cf7"; else f.value = m[k] ?? MORPH_FIELDS[k][2]; });
+      $$("[data-mv]", box).forEach((x) => { x.textContent = m[x.dataset.mv] ?? MORPH_FIELDS[x.dataset.mv][2]; });
+      $$("[data-mp]", box).forEach((b) => b.setAttribute("aria-pressed", String((m.preset || (morphOn(m) ? "" : "none")) === b.dataset.mp)));
+      $(".mp-save", box).disabled = JSON.stringify(clean()) === was;
+    };
+    const clean = () => Object.fromEntries(Object.entries(m).filter(([k, v]) => k === "preset" ? v && v !== "none" : k === "flip" ? v === true : k === "tint" ? Number(m.tint_amount) > 0 : MORPH_FIELDS[k] ? Number(v) !== MORPH_FIELDS[k][2] : false));
+    box.addEventListener("input", (e) => {
+      const f = e.target.closest("[data-mf]");
+      if (!f) return;
+      const k = f.dataset.mf;
+      m[k] = f.type === "checkbox" ? f.checked : k === "tint" ? f.value : Number(f.value);
+      if (k === "tint" && !Number(m.tint_amount)) m.tint_amount = 35;
+      delete m.preset;
+      draw();
+    });
+    $$("[data-mp]", box).forEach((b) => b.onclick = () => { m = { ...(b.dataset.mp === "none" ? {} : { ...MORPH_PRESETS[b.dataset.mp][1], preset: b.dataset.mp }), ...(m.flip ? { flip: true } : {}), ...(key === "place" && m.focus_x != null ? { focus_x: m.focus_x, focus_y: m.focus_y } : {}) }; draw(); });
+    $(".mp-reset", box).onclick = () => { m = {}; draw(); };
+    $(".mp-save", box).onclick = () => {
+      const own = c.images || {}, morphs = { ...(own.morphs || {}) }, now = clean();
+      if (Object.keys(now).length) morphs[key] = now; else delete morphs[key];
+      editStep(`Changed how a picture looks in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { images: { ...own, morphs } }, { images: own }, pagePath(), false)
+        .then(() => toast("Saved: the scene is made with it next time (Compile makes changed scenes again)")).catch(() => {});
+    };
+    draw();
+  });
+}
 function scenePictures(r, c) {
   const t = tplOf(c.template_effective), own = c.images || {};
   const baseSlots = t && blockOf({ ...t.slots, ...(c.overrides || {}) }.things)?.motion === "spread" ? 5 : 3;   // Spread evenly starts with 5
   const thingSlots = Math.min(10, Math.max(baseSlots, (own.things || []).length, SP_MORE[c.id] || 0));   // ＋ adds a slot (at most 10; more than the block shows are spread out)
   const need = t ? (blockOf({ ...t.slots, ...(c.overrides || {}) }.layout)?.needs?.characters ?? 0) : 1;
   const img = (id) => (S.images || []).find((x) => x.id === id);
-  const pick = (part, kind, id, i = 0) => `<button type="button" class="sp-pick" data-pic="${part}" data-i="${i}" data-kind="${kind}" data-val="${esc(id || "")}" data-tip="Choose from your images">
-      <span class="sp-thumb">${img(id) ? `<img src="/${esc(img(id).url)}" alt="">` : "—"}</span><span class="sp-name">${img(id) ? `${img(id).rig ? "🦴 " : ""}${esc(img(id).name)}` : "As ticked in Idea"}</span><span class="muted">▾</span></button>`;
-  const n = ["place", "characters", "things"].flatMap((k) => [own[k]].flat()).filter(Boolean).length + ((own.thing_sizes || []).some((v) => v !== 100) ? 1 : 0);
+  const mkey = (part, i) => part === "place" ? "place" : `${part}.${i}`;
+  const pick = (part, kind, id, i = 0) => { const m = (own.morphs || {})[mkey(part, i)], badge = img(id) ? morphBadge(m) : "";
+    return `<button type="button" class="sp-pick" data-pic="${part}" data-i="${i}" data-kind="${kind}" data-val="${esc(id || "")}" data-tip="Choose from your images">
+      <span class="sp-thumb">${img(id) ? `<img src="/${esc(img(id).url)}" alt="" style="${esc(morphThumbCss(m))}">` : "—"}</span><span class="sp-name">${img(id) ? `${img(id).rig ? "🦴 " : ""}${esc(img(id).name)}${badge ? `<span class="sp-badge">${esc(badge)}</span>` : ""}` : "As ticked in Idea"}</span><span class="muted">▾</span></button>`; };
+  const morphBtn = (part, id, i = 0) => img(id) ? `<button type="button" class="ghost small icon-only sp-morph ${morphOn((own.morphs || {})[mkey(part, i)]) ? "on" : ""}" data-mk="${mkey(part, i)}" aria-expanded="${MORPH_OPEN.has(`${c.id}:${mkey(part, i)}`)}" data-tip="Morph: darken, soften, tint, flip… (this scene only)" aria-label="Morph this picture">◐</button>` : "";
+  const morphPanel = (part, id, i = 0) => img(id) && MORPH_OPEN.has(`${c.id}:${mkey(part, i)}`) ? `<div class="sp-mpanel">${morphEditor(mkey(part, i), img(id), (own.morphs || {})[mkey(part, i)])}</div>` : "";
+  const n = ["characters", "things"].flatMap((k) => [own[k]].flat()).filter(Boolean).length + ((own.thing_sizes || []).some((v) => v !== 100) ? 1 : 0);
   const SIZES = [50, 75, 100, 125, 150, 175, 200];
   const size = (i) => { const v = Number((own.thing_sizes || [])[i]) || 100; return `<select class="sp-size" data-i="${i}" aria-label="Size of thing ${i + 1}" data-tip="Its size in this scene only: 100% = as the template says">${[...new Set([...SIZES, v])].sort((a, b) => a - b).map((k) => `<option value="${k}" ${k === v ? "selected" : ""}>${k}%</option>`).join("")}</select>`; };
-  return `<details class="pd-sec sp-box" id="cs-pics"><summary>Images ${help("Pick this scene's place, characters and things from your images: they're used for this scene only, instead of the ones ticked in its Idea tab. A rigged SVG character talks, blinks and moves. “As ticked in Idea” uses those.")}</summary>
+  return `<details class="pd-sec sp-box" id="cs-pics"><summary>Images ${help("Pick this scene's characters and things from your images: they're used for this scene only, instead of the ones ticked in its Idea tab. A rigged SVG character talks, blinks and moves. “As ticked in Idea” uses those. Its background (place) is in the BG tab.")}</summary>
     <div class="muted" style="font-size:12px;margin-top:6px">From this video's and its project's images ${help("Only this video's and its project's images are offered. For more here, add them first: this video's Components → Images (＋ From your images), or the project's page → Images.")}</div>
     <div class="ss-grid" style="margin-top:6px">
-      <label>📍 Place</label>${pick("place", "place", own.place)}
-      ${Array.from({ length: Math.max(need, (own.characters || []).length) }, (_, i) => `<label>👤 Character ${i + 1}${i === 0 ? " (speaks)" : ""}</label>${pick("characters", "character", (own.characters || [])[i], i)}`).join("")}
-      ${[...Array(thingSlots)].map((_, i) => `<label>◆ Thing ${i + 1}</label><span class="sp-thing">${pick("things", "thing", (own.things || [])[i], i)}${size(i)}</span>`).join("")}
+      ${Array.from({ length: Math.max(need, (own.characters || []).length) }, (_, i) => `<label>👤 Character ${i + 1}${i === 0 ? " (speaks)" : ""}</label><span class="sp-row">${pick("characters", "character", (own.characters || [])[i], i)}${morphBtn("characters", (own.characters || [])[i], i)}</span>${morphPanel("characters", (own.characters || [])[i], i)}`).join("")}
+      ${[...Array(thingSlots)].map((_, i) => `<label>◆ Thing ${i + 1}</label><span class="sp-thing sp-row">${pick("things", "thing", (own.things || [])[i], i)}${size(i)}${morphBtn("things", (own.things || [])[i], i)}</span>${morphPanel("things", (own.things || [])[i], i)}`).join("")}
       ${thingSlots < 10 ? `<span></span><button type="button" class="ghost small sp-more" data-tip="Another thing in this scene (up to 10). More than its template shows are spread out over the free space, smaller, as best they fit; one that can't fit is left out." style="justify-self:start">＋ Thing</button>` : ""}
     </div>${need === 0 ? `<div class="muted" style="font-size:12px;margin-top:4px">Its template shows no characters.</div>` : ""}
     ${n ? `<button type="button" class="ghost small sp-clear" data-tip="Clear the pictures chosen for this scene: it goes back to the ones ticked in its Idea tab (the characters, places and things ticked in its Idea tab)" style="margin-top:6px">✕ Clear pictures</button>` : ""}</details>`;
@@ -5958,6 +6097,7 @@ function clipInspector(r, c, i, projSite, scriptOnly) {
       ${all.map((x) => `<button type="button" class="tog st-ref" data-ref="${esc(x.id)}" aria-pressed="${(c.image_refs || []).includes(x.id)}">${storyPic(x) ? `<img src="${esc(storyPic(x))}" alt="">` : storyIcon(x)} ${esc(x.name)}</button>`).join("")}</div>` : ""}
     </details>
     <details class="pd-sec scene-more" id="cs-scene"><summary>Scene<span class="ep-hint">${sceneSummary(c) ? esc(sceneSummary(c)) : "narration, on-screen text, camera, length"}</span></summary>${sceneFields(c, r.setup || SS_DEFAULTS, [...(reelProject(r)?.templates || []), ...(r.templates || [])])}</details>
+    ${sceneBg(r, c)}
     ${scenePictures(r, c)}
     ${voiceBox(r, c)}
     ${scriptOnly || mk.here ? "" : `<details class="pd-sec" id="cs-prompt"><summary>Prompt that's copied</summary><div class="full-prompt">${esc(c.full_prompt)}</div></details>`}
@@ -6013,16 +6153,99 @@ function clipTabs(html) {
 // then a progress bar with what it's doing, and under Details each step: every scene (being trimmed, cropped and
 // watermarked, or done, or left out), the sound and finishing, and each other format. GET /reels/<id>/progress says.
 const COMPILE = { rid: "", p: null, timer: 0, open: false };
-const BUSY_BUILD = (st) => st === "queued" || st === "running";
-async function compileVideo(r) {
+const BUSY_BUILD = (st) => st === "queued" || st === "running" || st === "preparing";
+// Before it joins the queue, Compile makes what's missing or out of date, on this Mac, for the scenes the studio makes
+// (made "from a template"): a voice for a scene with words and no voice, or whose words changed since; then the scene,
+// when it isn't made or what it's drawn from changed since (pictures, morphs, template, words, subtitles, length).
+// It checks first and asks when something would be missing (no template, pictures missing, a scene from a site not
+// downloaded yet). Its steps show on the final video and on the Compiling page.
+async function compileVideo(r0) {
+  const rid = r0.id;
   RE.sel = "final";
-  Object.assign(COMPILE, { rid: r.id, p: { state: "queued", percent: 0, now: "Joining the build queue…", steps: [] } });
+  COMPILE.stop = false;
+  Object.assign(COMPILE, { rid, p: { state: "preparing", percent: 0, now: "Checking the scenes…", steps: [] } });
   render();
-  const q = await call("POST", `reels/${r.id}/build`).catch(() => null);
-  if (!q) { await watchBuild(r.id, true); return; }   // refused at once: its progress says why
+  const fresh = async () => { const x = await fetch(`/api/reels/${encodeURIComponent(rid)}`).then((y) => y.json()); keep(REELS_FULL, rid, x); return x; };
+  let r = await fresh();
+  const site = siteOf(reelProject(r)?.site), canSpeak = (S.local_models || []).some((x) => x.role === "voice");
+  const problems = [], plan = [];
+  r.clips.forEach((c, i) => {
+    if (c.edit?.skip) return;
+    const label = clipLabel(c, i);
+    if (!clipMaker(c, site).here) { if (!c.file) problems.push(`${label}: it's made on ${site?.name || "a video site"} and isn't downloaded yet, so it's left out.`); return; }
+    const parts = sceneParts(r, c);
+    if (!parts) { problems.push(`${label}: it has no template, so it can't be made${c.file ? ": its last video is used" : ", so it's left out"}.`); return; }
+    if (parts.missing.length) problems.push(`${label}: ${parts.missing.join(", ")} ${parts.missing.length === 1 ? "is" : "are"} missing, so it's made without ${parts.missing.length === 1 ? "it" : "them"}.`);
+    const voice = canSpeak && (String(c.narration || "").trim() || (c.lines || []).length) && (!c.voice || c.voice_stale);
+    const scene = voice || !sceneCurrent(r, c);
+    if (voice || scene) plan.push({ id: c.id, i, label, voice, scene, why: !c.file ? "not made yet" : voice && c.voice ? "its words changed" : !c.rendered?.sig ? "made before the studio kept what it was made from" : "it changed since it was made" });
+  });
+  if (problems.length && !(await compileAsk(problems))) { await stopPreparing("cancelled"); return; }
+  const steps = [];
+  plan.forEach((x) => { if (x.voice) steps.push({ label: `${x.label}: voice`, state: "waiting", detail: x.why }); if (x.scene) steps.push({ label: `${x.label}: scene`, state: "waiting", detail: x.why }); });
+  steps.push({ label: "Join the scenes (in the build queue)", state: "waiting", detail: "voices, music and watermarks, then each other format" });
+  const say = (k, now) => {
+    steps.forEach((x, n) => { if (x.state === "failed") return; if (n < k) x.state = "done"; else if (n === k) x.state = "now"; });
+    COMPILE.p = { state: "preparing", percent: Math.round(k / steps.length * 100), now, steps: steps.map((x) => ({ ...x })) };
+    const box = $("#compile-box"); if (box) box.outerHTML = compileBox(COMPILE.p);
+    fetch(`/api/reels/${encodeURIComponent(rid)}/progress`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ state: "preparing", now, percent: COMPILE.p.percent, steps }) }).catch(() => {});
+  };
+  let k = 0;
+  const failed = [];
+  for (const x of plan) {
+    if (COMPILE.stop) { await stopPreparing("cancelled"); return; }
+    if (x.voice) {
+      say(k, `Making the voice of ${x.label} (${plan.indexOf(x) + 1} of ${plan.length})…`);
+      const v = await call("POST", `reels/${rid}/clips/${x.id}/voice`, {}).catch(() => null);
+      if (!v) { failed.push(`${x.label}: its voice`); steps[k].state = "failed"; }
+      k++;
+      r = await fresh();
+    }
+    if (COMPILE.stop) { await stopPreparing("cancelled"); return; }
+    if (x.scene) {
+      const c = r.clips.find((y) => y.id === x.id);
+      if (c && sceneCurrent(r, c)) { k++; continue; }   // its new voice didn't change it after all
+      say(k, `Rendering ${x.label} (${plan.indexOf(x) + 1} of ${plan.length})…`);
+      const d = c && await renderScene(r, c, x.i);
+      if (!d) { failed.push(`${x.label}: rendering`); steps[k].state = "failed"; }
+      k++;
+    }
+  }
+  if (failed.length) { COMPILE.p = { ...COMPILE.p, steps: steps.map((x) => ({ ...x })) }; await stopPreparing("failed", `Not compiled: ${failed.join("; ")} didn't work. Try that scene's ▶ Build this scene for the reason, then Compile again.`); return; }
+  say(k, "Waiting for the new scenes to be read…");
+  for (let w = 0; w < 90; w++) {   // a just-made scene is still being read for a moment
+    r = await fresh();
+    if (!r.clips.some((x) => x.rendering || x.status === "processing")) break;
+    await new Promise((ok) => setTimeout(ok, 1500));
+  }
+  COMPILE.p = { state: "queued", percent: 0, now: "Joining the build queue…", steps: [] };
+  render();
+  const q = await call("POST", `reels/${rid}/build`).catch(() => null);
+  if (!q) { await watchBuild(rid, true); return; }   // refused at once: its progress says why
   toast(q.already ? `Already in the build queue (${ordinal(q.position)})` : q.position > 1 ? `In the build queue: ${ordinal(q.position)} in line` : "Compiling");
-  watchBuild(r.id);
+  watchBuild(rid);
   buildsPoll();
+}
+// Stops a Compile while it's getting ready (cancelled, or a step failed): the studio and the page say so.
+async function stopPreparing(state, error = "") {
+  const rid = COMPILE.rid;
+  COMPILE.p = { ...(COMPILE.p || {}), state, now: state === "cancelled" ? "Cancelled: the scenes made so far are kept" : error, error: error || undefined };
+  await fetch(`/api/reels/${encodeURIComponent(rid)}/progress`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ state, error }) }).catch(() => {});
+  if (state === "failed") errorBox(error);
+  render(); buildsPoll();
+}
+// Asks before compiling when something would be missing; resolves true to go on.
+function compileAsk(problems) {
+  return new Promise((done) => {
+    let go = false;
+    modal(`<h2>Compile with something missing?</h2><div class="muted">Before compiling, the studio checked every scene:</div>
+      <ul class="cp-problems">${problems.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      <div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button type="button" class="cp-go">Compile anyway</button></div>`, () => {});
+    const m = $("#modal");
+    $("#modal-body").dataset.nodirty = "1";
+    $(".cp-go", m).onclick = () => { go = true; m.close(); };
+    m.addEventListener("close", () => done(go), { once: true });
+  });
 }
 const ordinal = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" })[n % 10] || "th"}`;
 // Follows a video's build until it's done, failed or cancelled, drawing its progress on the final video.
@@ -6038,7 +6261,7 @@ async function watchBuild(rid, once = false) {
     COMPILE.p = p; draw();
     if (!BUSY_BUILD(p.state)) {
       clearInterval(COMPILE.timer);
-      if (BUSY_BUILD(was)) toast(p.state === "done" ? (p.stale ? "Compiled, but the video changed meanwhile: compile again for the changes" : "The video is compiled") : p.state === "cancelled" ? "Cancelled: the video is as it was" : "The video wasn't compiled: its progress says where it stopped");
+      if (BUSY_BUILD(was)) { if (p.state === "failed") errorBox(`The video wasn't compiled: ${p.error || "its progress says where it stopped"}`); else toast(p.state === "done" ? (p.stale ? "Compiled, but the video changed meanwhile: compile again for the changes" : "The video is compiled") : "Cancelled: the video is as it was"); }
       if (BUSY_BUILD(was) || once) { refresh(true); render(); }
     }
   };
@@ -6048,9 +6271,9 @@ async function watchBuild(rid, once = false) {
 function compileBox(p) {
   const steps = p.steps || [], icon = { done: "✓", now: "…", waiting: "○", "left out": "–", failed: "✕" };
   const doneN = steps.filter((x) => x.state === "done").length, all = steps.filter((x) => x.state !== "left out").length;
-  const title = { queued: "Waiting in the build queue", running: "Compiling", failed: "Compiling stopped", cancelled: "Cancelled", done: "Compiled" }[p.state] || "Compiled";
+  const title = { preparing: "Getting ready: making scenes", queued: "Waiting in the build queue", running: "Compiling", failed: "Compiling stopped", cancelled: "Cancelled", done: "Compiled" }[p.state] || "Compiled";
   return `<div class="re-sec cp-box" id="compile-box"><div class="row between"><h3 class="re-h">${title}${p.state === "queued" && p.position ? ` <span class="badge waiting">${ordinal(p.position)} in line</span>` : ""}</h3>
-      <span class="row" style="gap:8px"><span class="muted">${["queued", "cancelled"].includes(p.state) ? "" : `${Math.round(p.percent || 0)}%`}</span>${BUSY_BUILD(p.state) ? `<button type="button" class="ghost small cp-cancel" data-tip="${p.state === "queued" ? "Take it out of the build queue" : "Stop building: the video stays as it was"}">Cancel</button>` : ""}</span></div>
+      <span class="row" style="gap:8px"><span class="muted">${["queued", "cancelled"].includes(p.state) ? "" : `${Math.round(p.percent || 0)}%`}</span>${BUSY_BUILD(p.state) ? `<button type="button" class="ghost small cp-cancel" data-tip="${p.state === "preparing" ? "Stop after the voice or scene being made now (what's made is kept)" : p.state === "queued" ? "Take it out of the build queue" : "Stop building: the video stays as it was"}">Cancel</button>` : ""}</span></div>
     <div class="cp-bar ${p.state}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p.percent || 0)}"><i style="width:${Math.max(2, Math.min(100, p.percent || 0))}%"></i></div>
     <div class="${p.state === "failed" ? "err" : "muted"} cp-now" style="font-size:12px;margin-top:6px">${esc(p.error || p.now || "")}${all ? ` · ${doneN} of ${all} steps done` : ""}</div>
     ${steps.length ? `<details class="cp-details" ${COMPILE.open ? "open" : ""}><summary>Details</summary><ol class="cp-steps">${steps.map((x) => `<li class="cp-${esc(x.state.replace(" ", "-"))}"><span class="cp-ic">${icon[x.state] || "○"}</span><span><b>${esc(x.label)}</b>${x.detail ? `<span class="muted"> · ${esc(x.state === "left out" ? x.detail : x.state === "done" ? "done" : x.detail)}</span>` : ""}</span></li>`).join("")}</ol></details>` : ""}</div>`;
@@ -6064,6 +6287,7 @@ document.addEventListener("click", async (e) => {
   const b = e.target.closest("#compile-box .cp-cancel");
   if (!b) return;
   b.disabled = true; b.textContent = "Cancelling…";
+  if (COMPILE.p?.state === "preparing") { COMPILE.stop = true; return; }   // stops after the voice or scene being made
   await call("DELETE", `builds/${COMPILE.rid}`).catch(() => null);
   buildsPoll();
 });
@@ -6075,7 +6299,7 @@ async function buildsPoll() {
   const d = await fetch("/api/builds").then((x) => x.json()).catch(() => null);
   if (!d) return;
   BUILDS.jobs = d.jobs || [];
-  const b = $("#btn-builds"), n = BUILDS.jobs.length, building = BUILDS.jobs.filter((j) => j.state === "building").length;
+  const b = $("#btn-builds"), n = BUILDS.jobs.length, building = BUILDS.jobs.filter((j) => j.state === "building" || j.state === "preparing").length;
   b.hidden = !n;
   $(".builds-n", b).textContent = n ? `${building ? `Building ${building}` : ""}${building && n - building ? " · " : ""}${n - building ? `${n - building} waiting` : ""}` : "";
   clearTimeout(BUILDS.timer);
@@ -6207,6 +6431,86 @@ async function importVideo(r) {
   };
   draw();
 }
+// ---- New video → Import from JSON: a whole video (its setup, images, music and every scene) in this project, from one
+// video document (static/video-format.json): checked against the project first, then made, and opened.
+const VIMP = { tab: "paste", text: "", check: null };
+document.addEventListener("click", (e) => { const b = e.target.closest("#modal-body .nv-import"); if (b) { const p = projectOf(b.dataset.pid); $("#modal").close(); if (p) importNewVideo(p); } });
+function importNewVideo(p) {
+  VIMP.check = null;
+  const TABS = [["setup", "Set it up"], ["paste", "Paste JSON"], ["file", "JSON file"], ["video", "Another video"], ["format", "Format"]];
+  const others = S.reels;
+  const body = () => {
+    if (VIMP.tab === "format") return `<div class="imp-format">${VIDEO_FORMAT ? formatTable(VIDEO_FORMAT) : `<div class="muted">Loading…</div>`}</div>
+      <div class="row" style="margin-top:10px;gap:8px"><button type="button" class="ghost small vimp-copy-format">Copy the format</button><button type="button" class="ghost small vimp-copy-example">Copy an example</button><a href="/video-format.json" target="_blank" rel="noopener" class="small">Open it ↗</a></div>`;
+    const pre = VIMP.tab === "file" ? `<label class="ghost-btn small" style="margin-top:8px">Choose a .json file…<input type="file" class="vimp-file" accept=".json,application/json" hidden></label>`
+      : VIMP.tab === "video" ? `<div class="row" style="gap:8px;margin-top:8px"><select class="vimp-from" style="flex:1">${others.map((x) => `<option value="${esc(x.id)}">${esc(x.title)} · ${esc(projectOf(x.project)?.name || "")}</option>`).join("")}</select><button type="button" class="ghost small vimp-load" ${others.length ? "" : "disabled"}>Load it</button></div>
+          <div class="muted" style="font-size:12px;margin-top:4px">A copy of its setup, images and scenes, as a new video here.</div>` : "";
+    return `${pre}<textarea class="imp-json vimp-json" rows="14" spellcheck="false" placeholder='{"title": "…", "setup": {…}, "images": […], "scenes": [{"narration": "…"}]}' style="margin-top:8px;font-family:ui-monospace,monospace;font-size:12px">${esc(VIMP.text)}</textarea>
+      <div class="imp-err err" style="font-size:12px"></div>
+      <div class="imp-check">${VIMP.check ? checkView(VIMP.check) : ""}</div>`;
+  };
+  modal(`<h2>New video in “${esc(p.name)}” from JSON</h2>
+    <nav class="re-tabs imp-tabs" role="tablist" aria-label="Import from">${TABS.map(([k, l]) => `<button type="button" role="tab" class="re-tab ${k === VIMP.tab ? "on" : ""}" data-vimp="${k}" aria-selected="${k === VIMP.tab}">${l}</button>`).join("")}</nav>
+    <div class="imp-body"></div>
+    <div class="row" style="margin-top:12px;justify-content:space-between;gap:8px"><span class="muted" style="font-size:12px">Checked first: nothing is made until you press Import.</span>
+      <span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="ghost vimp-go-check">Check</button><button type="button" class="vimp-go" disabled>Import</button></span></div>`, () => {});
+  const m = $("#modal"), root = $("#modal-body");
+  m.classList.add("wide"); root.dataset.nodirty = "1";
+  m.addEventListener("close", () => m.classList.remove("wide"), { once: true });
+  const parse = () => {
+    const t = ($(".vimp-json", root)?.value ?? VIMP.text).trim();
+    VIMP.text = t;
+    if (!t) { $(".imp-err", root).textContent = "Paste or load some JSON first."; return null; }
+    try { const d = JSON.parse(t); if (!d || typeof d !== "object" || Array.isArray(d)) throw new Error("it must be an object, {…}: a video"); $(".imp-err", root).textContent = ""; return d; }
+    catch (e) { $(".imp-err", root).textContent = `That isn't valid JSON: ${e.message}`; return null; }
+  };
+  const draw = () => {
+    $(".imp-body", root).innerHTML = body();
+    $$("[data-vimp]", root).forEach((b) => { b.classList.toggle("on", b.dataset.vimp === VIMP.tab); b.setAttribute("aria-selected", b.dataset.vimp === VIMP.tab); });
+    $(".vimp-go", root).disabled = !VIMP.check || VIMP.tab === "format";
+    $(".vimp-go-check", root).hidden = VIMP.tab === "format";
+    $(".vimp-json", root)?.addEventListener("input", () => { VIMP.check = null; $(".imp-check", root).innerHTML = ""; $(".vimp-go", root).disabled = true; });
+    $(".vimp-file", root)?.addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; if (f.size > 2e6) return toast("That file is over 2 MB"); VIMP.text = await f.text(); VIMP.check = null; VIMP.tab = "paste"; draw(); toast(`Loaded ${f.name}: press Check`); });
+    $(".vimp-load", root)?.addEventListener("click", async () => {
+      const d = await call("GET", `reels/${$(".vimp-from", root).value}/export`).catch(() => null);
+      if (!d) return;
+      (d.scenes || []).forEach((x) => { delete x.id; });
+      VIMP.text = JSON.stringify(d, null, 2); VIMP.check = null; VIMP.tab = "paste"; draw(); toast("Loaded: press Check");
+    });
+    $(".vimp-copy-format", root)?.addEventListener("click", async () => { try { await navigator.clipboard.writeText(JSON.stringify(VIDEO_FORMAT, null, 2)); toast("Copied the format"); } catch { toast("Couldn't copy"); } });
+    $(".vimp-copy-example", root)?.addEventListener("click", async () => { try { await navigator.clipboard.writeText(JSON.stringify(VIDEO_FORMAT?.examples?.[0] || {}, null, 2)); toast("Copied an example"); } catch { toast("Couldn't copy"); } });
+  };
+  $$("[data-vimp]", root).forEach((b) => b.onclick = async () => {
+    if (b.dataset.vimp === "setup") { m.close(); newVideoDialog(p); return; }
+    if ($(".vimp-json", root)) VIMP.text = $(".vimp-json", root).value;
+    VIMP.tab = b.dataset.vimp; draw();
+    if (VIMP.tab === "format" && !VIDEO_FORMAT) { VIDEO_FORMAT = await fetch("/video-format.json").then((x) => x.json()).catch(() => ({})); draw(); }
+  });
+  const choices = () => Object.fromEntries($$("[data-issue]", root).map((x) => [x.dataset.issue, x.value]));
+  $(".vimp-go-check", root).onclick = async () => {
+    const doc = parse();
+    if (!doc) return;
+    const d = await call("POST", "reels/import", { project_id: p.id, doc, apply: false }).catch(() => null);
+    if (!d) return;
+    VIMP.check = d;
+    $(".imp-check", root).innerHTML = checkView(d);
+    $(".vimp-go", root).disabled = false;
+  };
+  $(".vimp-go", root).onclick = async () => {
+    const doc = parse();
+    if (!doc) return;
+    const b = $(".vimp-go", root); b.disabled = true; b.textContent = "Importing…";
+    const d = await call("POST", "reels/import", { project_id: p.id, doc, apply: true, choices: choices() }).catch(() => null);
+    b.textContent = "Import";
+    if (!d) { b.disabled = false; return; }
+    m.close();
+    VIMP.text = ""; VIMP.check = null;
+    const left = d.issues || [];
+    toast(`Made “${d.reel?.title}”${left.length ? `; ${left.length} part${left.length === 1 ? "" : "s"} couldn't be saved: ${left[0].problem}` : ""}`);
+    if (d.reel?.id) go(p.id, d.reel.id);
+  };
+  draw();
+}
 // ---- New project → Import from JSON: a whole project (its settings, common images and every video with its scenes)
 // from one document (static/project-format.json), checked first like a video's import, then made.
 const PIMP = { tab: "paste", text: "", check: null };
@@ -6285,11 +6589,12 @@ function importProject() {
 // What a check found: what would change, then each problem with its fix (a choice when there's more than one).
 function checkView(d) {
   const s = d.summary || {}, n = (k) => Number(s[k]) || 0;
-  const bits = s.project != null ? [`a new project “${s.project}”`, n("images_added") ? `${n("images_added")} image${n("images_added") === 1 ? "" : "s"}` : "",
+  const bits = s.video != null ? [`a new video “${s.video}”`, `${n("scenes_new")} scene${n("scenes_new") === 1 ? "" : "s"}`, n("images_added") ? `${n("images_added")} image${n("images_added") === 1 ? "" : "s"}` : "", (s.settings || []).length ? `its ${s.settings.join(", ")}` : ""].filter(Boolean)
+    : s.project != null ? [`a new project “${s.project}”`, n("images_added") ? `${n("images_added")} image${n("images_added") === 1 ? "" : "s"}` : "",
     `${n("videos")} video${n("videos") === 1 ? "" : "s"}${n("scenes") ? ` with ${n("scenes")} scene${n("scenes") === 1 ? "" : "s"}` : ""}`].filter(Boolean) : [(s.settings || []).length ? `settings: ${s.settings.join(", ")}` : "", n("images_added") ? `${n("images_added")} image${n("images_added") === 1 ? "" : "s"} added` : "", n("images_updated") ? `${n("images_updated")} changed` : "",
     n("scenes_updated") ? `${n("scenes_updated")} scene${n("scenes_updated") === 1 ? "" : "s"} changed` : "", n("scenes_new") ? `${n("scenes_new")} new` : "", n("scenes_removed") ? `${n("scenes_removed")} removed` : "", n("scenes_kept") ? `${n("scenes_kept")} of this video's kept as they are` : ""].filter(Boolean);
   const issues = d.issues || [];
-  return `<div class="imp-sum"><b>${s.project != null ? "It will make:" : bits.length ? "It will change:" : "Nothing to change."}</b> ${esc(bits.join(" · "))}</div>
+  return `<div class="imp-sum"><b>${s.project != null || s.video != null ? "It will make:" : bits.length ? "It will change:" : "Nothing to change."}</b> ${esc(bits.join(" · "))}</div>
     ${issues.length ? `<div class="imp-issues"><b>${issues.length} thing${issues.length === 1 ? "" : "s"} to know</b>${issues.map((x) => `<div class="imp-issue"><div><span class="muted">${esc(x.where)}</span> ${esc(x.problem)}</div>
       ${(x.choices || []).length > 1 ? `<select data-issue="${esc(x.id)}">${x.choices.map((c) => `<option value="${esc(c.value)}" ${c.value === x.chosen ? "selected" : ""}>${esc(c.label)}</option>`).join("")}</select>`
         : (x.choices || []).length === 1 ? `<span class="muted" style="font-size:12px">${esc(x.choices[0].label)}</span>` : ""}</div>`).join("")}</div>` : `<div class="tp-ok">✓ No problems found.</div>`}`;
@@ -6454,6 +6759,16 @@ function splitClip(r, c, i) {
 
 // Draws one scene from its template, pictures and words (sceneParts → sceneDoc) and has this Mac's renderer make it into
 // the clip's video. Null when it has no template or the renderer failed (it says why).
+// What a scene is drawn from, as a short signature: its template's blocks, their settings, its pictures and their
+// morphs, its words and subtitles, and its length. Kept with its render; Compile makes a scene again when it differs.
+function sceneSig(parts) {
+  const text = JSON.stringify({ blocks: Object.fromEntries(Object.entries(parts.slots).map(([k, v]) => [k, blockOf(v) || v])), settings: parts.settings, content: parts.content, duration: parts.duration });
+  let h1 = 0x811c9dc5, h2 = 0;
+  for (let k = 0; k < text.length; k++) { const ch = text.charCodeAt(k); h1 = Math.imul(h1 ^ ch, 16777619) >>> 0; h2 = (h2 * 31 + ch) >>> 0; }
+  return h1.toString(36) + h2.toString(36);
+}
+// Made, and made from what the scene is now (else Compile makes it again).
+const sceneCurrent = (r, c) => { const parts = sceneParts(r, c); return !!(parts && c.file && c.rendered?.sig && c.rendered.sig === sceneSig(parts)); };
 async function renderScene(r, c, i) {
   const parts = sceneParts(r, c);
   if (!parts) return null;
@@ -6461,7 +6776,7 @@ async function renderScene(r, c, i) {
   const doc = sceneDoc(parts.slots, parts.settings, { ...parts.content, chars: await svgChars(parts.content.chars), things: await svgChars(parts.content.things || []) }, { duration: parts.duration });
   const html = await withLottie(doc.html), duration = doc.duration;
   toast(`Making ${clipLabel(c, i)} on this Mac: about ${Math.ceil(duration * 4 + 10)} s…`);
-  return call("POST", `reels/${r.id}/clips/${c.id}/render`, { html, duration }).catch(() => null);
+  return call("POST", `reels/${r.id}/clips/${c.id}/render`, { html, duration, sig: sceneSig(parts) }).catch(() => null);
 }
 // Making all scenes (for AI agents, through a link; no button): every scene of a video that the studio makes itself (made "from a template"), in order: its voice
 // first (when it has words to speak, a voice model is in Connections, and it has no voice yet), then the scene; then
@@ -6484,9 +6799,9 @@ async function makeAllScenes(rid, opts = {}) {
       const label = clipLabel(c, i);
       if (c.edit?.skip) { report.skipped.push(`${label}: left out`); continue; }
       if (!clipMaker(c, site).here) { report.skipped.push(`${label}: made on a site`); continue; }
-      if (c.rendered && c.file && !opts.again) { report.skipped.push(`${label}: already made`); continue; }
+      if (c.rendered && c.file && !opts.again && sceneCurrent(r, c) && !c.voice_stale) { report.skipped.push(`${label}: already made`); continue; }
       MAKE_ALL.step = `${label} (${i + 1} of ${r.clips.length})`; render();
-      if (opts.voices !== false && canSpeak && (String(c.narration || "").trim() || (c.lines || []).length) && (!c.voice || opts.again)) {
+      if (opts.voices !== false && canSpeak && (String(c.narration || "").trim() || (c.lines || []).length) && (!c.voice || c.voice_stale || opts.again)) {
         toast(`Making the voice of ${label}…`);
         const v = await call("POST", `reels/${rid}/clips/${c.id}/voice`, {}).catch(() => null);
         if (v) report.voiced.push(label); else report.failed.push(`${label}: its voice`);
@@ -6713,7 +7028,7 @@ function renderReel(light) {
   const p = reelProject(r) || { id: "", name: "?" };
   const site = siteOf(p.site);
   const scriptOnly = r.stage === "script";
-  const ready = r.clips.filter((c) => c.status === "ready").length;
+  const ready = r.clips.filter((c) => c.status === "ready" || (!c.edit?.skip && clipMaker(c, site).here && tplOf(c.template_effective))).length;   // Compile can make the studio's own scenes first
   const fmt = r.format;
   clippingView = r.kind === "clipping"; clipReel = r;
   if (RE.reel !== r.id) Object.assign(RE, { reel: r.id, sel: r.clips[0]?.id || "final", btab: scriptOnly ? "script" : "scenes" });
@@ -6730,11 +7045,15 @@ function renderReel(light) {
       <details class="pd-sec" id="br-look"><summary>Crop &amp; watermark<span class="ep-hint">${r.crop ? "its own crop" : "the project's crop"} · ${esc(r.brand ? brandSummary(r.brand) : "the project's watermark")}</span></summary>${lookOn ? reelLookCard(r, p, fmt) : ""}</details>
       ${grp(captionSection(r), "cap-ed")}
       ${r.final ? grp(thumbSection(r, p), "thumb-ed") : `<details class="pd-sec" id="thumb-ed"><summary>YouTube thumbnail<span class="ep-hint">build first</span></summary><div class="muted" style="font-size:12px">Build the video first.</div></details>`}</div>`;
-    if (RE.btab === "parts") return names(`<div class="re-sec"><div class="row" style="gap:6px"><h3 class="re-h">Components</h3>${help("What goes into the video besides its clips: the templates its scenes can use, the audio (background music, music and voiceovers mixed in when you compile it), and its images (characters, places and things, from your images or made for it).")}</div>
+    if (RE.btab === "parts") return names(`<div class="re-sec"><div class="row" style="gap:6px"><h3 class="re-h">Components</h3>${help("What goes into the video besides its clips: the templates its scenes can use, the videos they can play behind them (BG tab), the audio (background music, music and voiceovers mixed in when you compile it), and its images (characters, places and things, from your images or made for it).")}</div>
       <details class="pd-sec" id="cmp-tpl"><summary>Templates</summary><div class="cmp-tpl" data-nodirty>
         <div class="muted" style="font-size:12px;margin-top:8px">The templates this video's scenes can use, next to the project's (${esc((p.templates || []).map(tplOf).filter(Boolean).map((t) => t.name).join(", ") || "none")}). A scene's template list shows only these and the project's.</div>
         ${tplChosen("data-vtpl", r.templates || [], "Templates this video uses")}
         <div class="row" style="margin-top:10px"><button type="button" class="cmp-tpl-save" disabled>Save</button></div></div></details>
+      <details class="pd-sec" id="cmp-vid"><summary>Videos</summary><div class="cmp-vid" data-nodirty>
+        <div class="muted" style="font-size:12px;margin-top:8px">Videos this video's scenes can play behind them (a scene's BG tab), next to the project's (${esc((p.videos || []).map(vidOf).filter(Boolean).map((v) => v.name).join(", ") || "none")}). From Catalog → Videos.</div>
+        ${vidChosen("data-vvid", r.videos || [], "Videos this video uses")}
+        <div class="row" style="margin-top:10px"><button type="button" class="cmp-vid-save" disabled>Save</button></div></div></details>
       ${scriptOnly ? "" : bgmSection(r)}
       ${scriptOnly ? "" : grp(soundSection(r), "snd-ed") || `<details class="pd-sec" id="snd-ed"><summary>Audio<span class="ep-hint">once clips have videos</span></summary><div class="muted" style="font-size:12px">Audio can be added once clips have videos.</div></details>`}
       <details class="pd-sec" id="cmp-story"><summary>Images</summary>
@@ -6931,6 +7250,14 @@ function renderReel(light) {
     $(".cmp-tpl-save", ct).onclick = () => { ct.closest("details").classList.remove("dirty");
       editStep(`Changed the templates of “${short(r.title)}”`, `reels/${r.id}`, { templates: now() }, { templates: r.templates || [] }, pagePath(), false).then(() => toast("Saved")).catch(() => {}); };
   }
+  const cv = $(".cmp-vid");
+  if (cv) {
+    wireVidChosen(cv);
+    const was = JSON.stringify(r.videos || []), now = () => $$("[data-vvid]", cv).map((x) => x.value);
+    cv.addEventListener("change", () => { const d = JSON.stringify(now()) !== was; $(".cmp-vid-save", cv).disabled = !d; cv.closest("details").classList.toggle("dirty", d); });
+    $(".cmp-vid-save", cv).onclick = () => { cv.closest("details").classList.remove("dirty");
+      editStep(`Changed the videos of “${short(r.title)}”`, `reels/${r.id}`, { videos: now() }, { videos: r.videos || [] }, pagePath(), false).then(() => toast("Saved")).catch(() => {}); };
+  }
   $(".cmp-from-img")?.addEventListener("click", () => addFromImages(`reels/${r.id}/images`, `“${short(r.title)}”`));
   $$("[data-dash]").forEach((b) => b.onclick = () => { prefs["dash" + b.dataset.dash + "filter"] = "all"; openDash(b.dataset.dash, b.dataset.acc, r.id); });
   const el = $(".re-clip[data-clip]");
@@ -7009,6 +7336,9 @@ function renderReel(light) {
     else { b.disabled = false; b.textContent = "▶"; }
   });
   $(".sp-more", el)?.addEventListener("click", () => { SP_MORE[c.id] = Math.min(10, $$('[data-pic="things"]', el).length + 1); KEEP_OPEN.add("cs-pics"); render(); });
+  $$(".sp-morph", el).forEach((b) => b.onclick = () => { const k = `${c.id}:${b.dataset.mk}`; if (MORPH_OPEN.has(k)) MORPH_OPEN.delete(k); else MORPH_OPEN.add(k); KEEP_OPEN.add(b.dataset.mk === "place" ? "cs-bg" : "cs-pics"); render(); });
+  wireMorphs(el, r, c, i, base);
+  wireSceneBg(el, r, c, i, base);
   $$("[data-pic]", el).forEach((btn) => btn.addEventListener("click", async () => {   // this scene's own pictures, chosen in the picker
     const label = { place: "The place", characters: `Character ${Number(btn.dataset.i) + 1}`, things: `Thing ${Number(btn.dataset.i) + 1}` }[btn.dataset.pic];
     const only = [...(reelProject(r)?.images || []), ...(r.images || [])].map((x) => x.library).filter(Boolean);   // the project's and video's images
@@ -7016,17 +7346,23 @@ function renderReel(light) {
       onlyEmpty: "This video and its project have no images yet: add some in Components → Images (＋ From your images), or on the project's page." });
     if (v === null) return;
     btn.dataset.val = v;
-    const now = { place: "", characters: [], things: [] };
+    const now = { place: $('[data-pic="place"]', el) ? "" : c.images?.place || "", characters: [], things: [] };   // the place is in the BG tab (not drawn while it shows a video)
     $$("[data-pic]", el).forEach((f) => { const val = f.dataset.val; if (!val) return; if (f.dataset.pic === "place") now.place = val; else now[f.dataset.pic][Number(f.dataset.i)] = val; });
+    const keptC = now.characters.map((v, k) => v ? k : -1).filter((k) => k >= 0);
     now.characters = now.characters.filter(Boolean);
     const sizes = $$(".sp-size", el).map((s) => Number(s.value)), kept = now.things.map((v, k) => v ? k : -1).filter((k) => k >= 0);
     now.things = now.things.filter(Boolean);
     now.thing_sizes = now.things.length ? kept.map((k) => sizes[k]) : sizes;   // each size stays with its thing
+    const om = c.images?.morphs || {}, morphs = {};   // and each morph with its picture (a picture swapped keeps its slot's morph)
+    if (now.place && om.place) morphs.place = om.place;
+    keptC.forEach((k, n) => { if (om[`characters.${k}`]) morphs[`characters.${n}`] = om[`characters.${k}`]; });
+    kept.forEach((k, n) => { if (om[`things.${k}`]) morphs[`things.${n}`] = om[`things.${k}`]; });
+    if (Object.keys(morphs).length) now.morphs = morphs;
     editStep(`Changed the pictures in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { images: now }, { images: c.images || {} }, pagePath(), false).catch(() => {});
   }));
   $$(".sp-size", el).forEach((sel) => sel.addEventListener("change", () => {   // a thing's own size in this scene (50–200%)
     const own = c.images || {}, sizes = $$(".sp-size", el).map((s) => Number(s.value));
-    editStep(`Changed a thing's size in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { images: { ...own, thing_sizes: sizes } }, { images: own }, pagePath(), false).catch(() => {});
+    editStep(`Changed a thing's size in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { images: { ...own, thing_sizes: sizes } }, { images: own }, pagePath(), false).catch(() => {});   // (its morphs stay: ...own)
   }));
   $(".vo-make", el)?.addEventListener("click", async (e) => {
     const b = e.currentTarget; b.disabled = true; b.textContent = "Speaking…";
@@ -7049,7 +7385,10 @@ function renderReel(light) {
     editStep(`Changed the voice lines of ${clipLabel(c, i)}`, base, { lines: lines.length ? lines : null }, { lines: c.lines || null }, pagePath(), false).catch(() => {});
   });
   $(".vo-box [data-sc=intensity]", el)?.addEventListener("input", (e) => { $(".vo-int", el).textContent = e.target.value; });
-  $(".sp-clear", el)?.addEventListener("click", () => editStep(`Cleared the images chosen for ${clipLabel(c, i)}`, base, { images: {} }, { images: c.images || {} }, pagePath(), false).catch(() => {}));
+  $(".sp-clear", el)?.addEventListener("click", () => {   // characters and things only: the background (BG tab) stays
+    const own = c.images || {}, keep = own.place ? { place: own.place, ...(own.morphs?.place ? { morphs: { place: own.morphs.place } } : {}) } : {};
+    editStep(`Cleared the images chosen for ${clipLabel(c, i)}`, base, { images: keep }, { images: own }, pagePath(), false).catch(() => {});
+  });
   $(".c-spec", el)?.addEventListener("click", async () => {
     const spec = await call("GET", `${base}/template-spec`).catch(() => null);
     if (!spec) return;
@@ -7173,12 +7512,21 @@ const SAMPLE = { place: "/template-samples/place.svg", chars: ["/template-sample
 const tpUsedBy = (id) => S.projects.filter((p) => p.template === id || (p.templates || []).includes(id));
 
 // The menu along the top of Resources → Catalog (it was called Templates): templates, each kind of block, and your own audio and pictures.
-const tpTabs = (tab) => TP_TABS.map((k) => `<a href="${addr("templates", k)}" class="pt-tab ${k === tab ? "on" : ""}">${k === "templates" ? "▤ Templates" : k === "motion" ? "🎞 Motion Instructions" : k === "audios" ? "🎵 Audios" : "🖼 Images"}
-  <span class="pt-n">${k === "templates" ? TPL().templates.length : k === "motion" ? TPL().blocks.length : k === "audios" ? (S.audio || []).length : (S.images || []).length}</span></a>`).join("");
+const tpTabs = (tab) => TP_TABS.map((k) => `<a href="${addr("templates", k)}" class="pt-tab ${k === tab ? "on" : ""}">${k === "templates" ? "▤ Templates" : k === "motion" ? "🎞 Motion Instructions" : k === "audios" ? "🎵 Audios" : k === "videos" ? "📹 Videos" : "🖼 Images"}
+  <span class="pt-n">${k === "templates" ? TPL().templates.length : k === "motion" ? TPL().blocks.length : k === "audios" ? (S.audio || []).length : k === "videos" ? (S.videos || []).length : (S.images || []).length}</span></a>`).join("");
 // Catalog → Audios / Images: the same files as Catalog → Audios / Images (one library), with adding,
 // and Openverse for audio. Sound blocks pick a track from here; background blocks a picture.
 function renderTemplateMedia(tab) {
   const audio = tab === "audios";
+  if (tab === "videos") {
+    $("#main").innerHTML = `
+    <nav class="page-tabs" aria-label="Catalog"><span class="pt-title">${appIcon("templates", 22)} Catalog</span>${tpTabs(tab)}</nav>
+    <div class="card"><div class="row" style="gap:6px"><h2>Videos</h2>
+      ${help("Short videos to play behind a scene (a scene's BG tab → Video): uploaded, or free ones from Wikimedia Commons. Each is kept at the quality you choose, without sound, only the part you keep. A project or video picks the ones it uses (the project's Defaults for every video → Videos, a video's Components → Videos); a scene offers only those.")}</div></div>
+    ${videoLibrary()}`;
+    wireVideoLibrary(); foldCards(); lazyMedia();
+    return;
+  }
   $("#main").innerHTML = `
     <nav class="page-tabs" aria-label="Catalog"><span class="pt-title">${appIcon("templates", 22)} Catalog</span>${tpTabs(tab)}</nav>
     <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>${audio ? "Audios" : "Images"}</h2>
@@ -7188,6 +7536,243 @@ function renderTemplateMedia(tab) {
     ${audio ? audioLibrary() : imageLibrary()}`;
   if (audio) wireAudioLibrary(); else wireImageLibrary();
   foldCards(); lazyMedia();
+}
+// ------------------------------------------------------------ Catalog → Videos
+// Short videos kept to play behind a scene (its BG tab). Each comes in at the quality chosen (a darkened or blurred
+// background needs only 480 or 720), as MP4 without sound, only the part wanted (start, length). From Wikimedia Commons
+// the smallest of its own copies that's still good enough is downloaded. Projects and videos list the ones they use
+// (Defaults for every video → Videos; Components → Videos); a scene's BG tab offers only those.
+const VQ_LABEL = { original: "Original (largest file)", 1080: "1080p", 720: "720p (good for most)", 480: "480p (enough for a dark or blurred background)", 360: "360p (smallest)" };
+const VQ = { quality: "720", start: "", length: "" };   // how new videos come in (uploads and Commons)
+const vidOf = (id) => (S.videos || []).find((x) => x.id === id);
+const vidUrl = (v) => "/" + String(v.url).split("/").map(encodeURIComponent).join("/");
+const vidPoster = (v) => v.poster_url ? "/" + String(v.poster_url).split("/").map(encodeURIComponent).join("/") : "";
+const mbOf = (n) => n >= 1e6 ? `${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)} MB` : `${Math.max(1, Math.round((n || 0) / 1e3))} KB`;
+const vqName = (q) => q === "original" ? "original" : `${q}p`;
+const vidTagsOf = (x) => ["video", x.source === "commons" ? "wikimedia commons" : "uploaded", ...(x.tags || [])];
+const qualitySelect = (cls, val, tip) => `<select class="${cls}" style="width:auto" data-tip="${esc(tip)}">${(S.video_qualities || Object.keys(VQ_LABEL)).map((k) => `<option value="${k}" ${String(val) === String(k) ? "selected" : ""}>${esc(VQ_LABEL[k] || k)}</option>`).join("")}</select>`;
+const spanFields = (cls) => `<span class="row" style="gap:4px;font-size:12px" data-tip="Keep only part of it (empty = from the start, all of it). Shorter is smaller: a scene's background loops anyway."><span class="muted">From</span><input type="number" class="${cls}-start" min="0" step="0.5" value="${esc(VQ.start)}" placeholder="0" style="width:64px"><span class="muted">s, keep</span><input type="number" class="${cls}-len" min="0" max="600" step="0.5" value="${esc(VQ.length)}" placeholder="all" style="width:64px"><span class="muted">s</span></span>`;
+const SOURCES_VIDEO = { commonsv: ["Wikimedia Commons", "Free videos (time-lapses, nature, space, cities)", () => commonsVideoBox(), () => wireCommonsVideo()] };
+function videoLibrary() {
+  const all = S.videos || [], tf = tagFilter("vid", all, vidTagsOf);
+  const shown = tf.list.filter((x) => matches("vid", [x.name, ...vidTagsOf(x), x.credit].join(" ")));
+  const item = (x) => `<figure class="img-item vid-item" data-vid="${esc(x.id)}"><div class="vid-pic">${vidPoster(x) ? `<img data-src="${esc(vidPoster(x))}" alt="">` : ""}<span class="vid-len">${secs(x.duration)} s</span></div>
+      <figcaption><input class="im-name" value="${esc(x.name)}" maxlength="80" aria-label="Name">
+        <button type="button" class="mini-btn im-del" aria-label="Remove" data-tip="Remove this video">${ICON.cross}</button>
+        <span class="im-tagline">${(x.tags || []).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("") || `<span class="muted">no tags of yours</span>`}<button type="button" class="mini-btn im-tagedit" data-tip="Change its tags" aria-label="Change its tags">✎</button></span>
+        <span class="muted im-src">${esc(vqName(x.quality))}${x.width ? ` · ${x.width}×${x.height}` : ""} · ${esc(mbOf(x.size))} · ${x.source === "commons" ? `<a href="${esc(x.landing || "#")}" target="_blank" rel="noopener" data-tip="${esc(x.credit || "")}">Commons ${esc(x.license === "cc0" ? "CC0" : x.license === "pd" ? "public domain" : x.license_name || "")}</a>` : "uploaded"}</span></figcaption></figure>`;
+  const pg = pageOf("vid", shown), bar = pageBar("vid", pg, shown.length);
+  return `<div class="card nofold" id="vid-lib"><div class="row between"><h3>Your videos</h3><span class="muted" style="font-size:12px">${all.length} video${all.length === 1 ? "" : "s"} · ${esc(mbOf(all.reduce((a, x) => a + (x.size || 0), 0)))}</span></div>
+    <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><label class="small" style="margin:0;cursor:pointer;color:var(--accent)">Add video files…<input type="file" id="vid-file" accept="video/mp4,video/quicktime,video/webm,.m4v" multiple hidden></label>
+      ${Object.entries(SOURCES_VIDEO).map(([k, [l, tip]]) => `<button type="button" class="ghost small src-btn" data-vsource="${k}" data-tip="${esc(tip)}: search and save into your videos">🔎 ${esc(l)}</button>`).join("")}
+      <span class="grow"></span>${searchBox("vid", "Search names and tags…")}</div>
+    <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><span class="muted" style="font-size:12px">New videos come in at</span>${qualitySelect("vq-q", VQ.quality, "Its short side at most this. A background that's darkened or blurred needs only 480 or 720, and takes far less space.")}${spanFields("vq")}
+      ${help("Videos are kept without sound (backgrounds play muted) as MP4, at the quality chosen here. Lower is smaller on disk and quicker to render; scenes darken and soften backgrounds anyway. Only the part you keep (From, keep … s) is saved.")}</div>
+    <span class="muted" id="vid-note" style="font-size:12px"></span>
+    ${tf.html}
+    <div data-pg-anchor="vid"></div>${bar}<div class="img-grid">${pg.items.map(item).join("") || `<div class="empty">${all.length ? "Nothing matches." : "No videos yet: add some, or find free ones on Wikimedia Commons."}</div>`}</div>${bar}</div>`;
+}
+const readSpan = (root, cls) => { VQ.start = $(`.${cls}-start`, root)?.value.trim() ?? VQ.start; VQ.length = $(`.${cls}-len`, root)?.value.trim() ?? VQ.length; return { ...(VQ.start ? { start: VQ.start } : {}), ...(VQ.length ? { length: VQ.length } : {}) }; };
+function wireVideoLibrary() {
+  const lib = $("#vid-lib");
+  if (!lib) return;
+  $(".vq-q", lib).onchange = (e) => { VQ.quality = e.target.value; };
+  $("#vid-file").onchange = async (e) => {
+    const span = readSpan(lib, "vq");
+    for (const f of [...e.target.files]) {
+      $("#vid-note").textContent = `Adding ${f.name} at ${vqName(VQ.quality)} (converting can take a minute)…`;
+      await call("POST", `videos/upload?${new URLSearchParams({ name: f.name.replace(/\.[^.]*$/, ""), quality: VQ.quality, ...span, ...(userTag(TAGF.vid, ["video", "uploaded", "wikimedia commons"]) ? { tags: TAGF.vid } : {}) })}`, f, { "X-Filename": encodeURIComponent(f.name) }).catch(() => {});
+    }
+    $("#vid-note").textContent = "";
+    toast("Added to your videos");
+  };
+  const again = () => { delete PG.vid; renderPage(); lazyMedia(); };
+  wireTagFilter("vid", again);
+  wireSearch("vid", again);
+  wirePageBars(lib, () => { renderPage(); lazyMedia(); });
+  $$("[data-vsource]", lib).forEach((b) => b.onclick = () => {
+    const [, , box, wire] = SOURCES_VIDEO[b.dataset.vsource];
+    modal(`${box()}<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
+    const m = $("#modal"); m.classList.add("wide", "src-pop");
+    m.addEventListener("close", () => m.classList.remove("wide", "src-pop"), { once: true });
+    $("#modal-body").dataset.nodirty = "";
+    wire();
+  });
+  $$(".vid-item", lib).forEach((fig) => {
+    const id = fig.dataset.vid, x = vidOf(id);
+    const pic = $(".vid-pic", fig);   // it plays while the pointer is on it
+    pic.addEventListener("mouseenter", () => { if ($("video", pic)) return; const v = Object.assign(document.createElement("video"), { src: vidUrl(x), muted: true, loop: true, playsInline: true, autoplay: true }); v.className = "vid-hover"; pic.prepend(v); });
+    pic.addEventListener("mouseleave", () => { const v = $("video", pic); if (v) { v.pause(); v.removeAttribute("src"); v.load(); v.remove(); } });
+    $(".im-name", fig).onchange = (e) => editStep(`Renamed the video “${x.name}”`, `videos/${id}`, { name: e.target.value }, { name: x.name }, location.pathname, false).catch(() => {});
+    $(".im-tagedit", fig).onclick = () => editTags(x.name, x.tags, (t) => editStep(`Changed the tags of “${x.name}”`, `videos/${id}`, { tags: t }, { tags: x.tags || [] }, location.pathname, false));
+    $(".im-del", fig).onclick = async () => {
+      if (!confirm(`Remove “${x.name}”? It moves to Recently deleted (⚙ ▾), where you can restore it.`)) return;
+      const r = await fetch(`/api/videos/${id}`, { method: "DELETE" }), d = await r.json().catch(() => ({}));
+      if (r.status === 409 && confirm(d.error)) await call("DELETE", `videos/${id}?force=1`).catch(() => {});
+      else if (!r.ok && r.status !== 409) showError(d.error || "Couldn't remove it");
+      await refresh(true);
+    };
+  });
+}
+// Wikimedia Commons videos (a pop-up from Catalog → Videos): search, then Save at the quality chosen.
+const VC = { q: "", license: "free", shape: "any", tags: "", offsets: [0], next: null, results: null, hidden: 0, busy: false, error: "" };
+function commonsVideoBox() {
+  return `<div class="card" id="cv-box"><div class="row between"><div class="row" style="gap:6px"><h3>🔎 Wikimedia Commons: free videos</h3>${help("Free videos from Wikimedia Commons (time-lapses, clouds, the sea, space, cities, old films), with their licence, author and credit line kept. Only free-to-use licences are shown (CC0, public domain, CC BY; share-alike when you choose it, and saving one asks first). Each is saved at the quality chosen: Commons' own smaller copy is downloaded when it's enough, so a 480p background never downloads a 4K file. Saved videos are tagged “wikimedia commons” and play without sound.")}</div>
+      <a href="https://commons.wikimedia.org/wiki/Category:Videos" target="_blank" rel="noopener" class="small">commons.wikimedia.org ↗</a></div>
+    <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">
+      <input type="search" class="cv-q" value="${esc(VC.q)}" placeholder="e.g. clouds timelapse, ocean waves, night sky, city traffic" style="flex:1;min-width:200px" data-nodirty>
+      <select class="cv-shape" style="width:auto" data-tip="Its shape: most are wide; a scene crops it to fill">${[["any", "Any shape"], ["tall", "Tall (for 9:16)"], ["wide", "Wide"]].map(([k, l]) => `<option value="${k}" ${VC.shape === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+      <select class="cv-lic" style="width:auto">${[["free", "Free to use (CC0, public domain, CC BY)"], ["nocredit", "No credit needed (CC0, public domain)"], ["all", "All free, with share-alike"]].map(([k, l]) => `<option value="${k}" ${VC.license === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+      <button type="button" class="cv-go">Search</button></div>
+    <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><span class="muted" style="font-size:12px">Save at</span>${qualitySelect("cv-quality", VQ.quality, "Its short side at most this: 480 or 720 is plenty for a background")}${spanFields("cv")}</div>
+    <div class="row" style="gap:8px;margin-top:8px;align-items:flex-start"><span class="muted" style="font-size:12px;padding-top:6px;white-space:nowrap">Tags for what you save</span><div class="grow cv-tags">${tagEditor("cv_tags", VC.tags)}</div></div>
+    <div class="cv-res">${cvResults()}</div></div>`;
+}
+function cvResults() {
+  if (VC.busy) return `<div class="muted" style="margin-top:10px">Searching Wikimedia Commons…</div>`;
+  if (VC.error) return `<div class="err" style="margin-top:10px">${esc(VC.error)}</div>`;
+  if (!VC.results) return `<div class="muted" style="font-size:12px;margin-top:8px">Search to see results here.</div>`;
+  const saved = new Set((S.videos || []).map((x) => x.commons_title).filter(Boolean));
+  return `<div class="muted" style="font-size:12px;margin:8px 0">${VC.results.length} shown${VC.hidden ? ` · ${VC.hidden} left out (licence or shape)` : ""}</div>
+    ${VC.results.length ? `<div class="cm-grid">${VC.results.map((x) => `<div class="cm-card" data-cv="${esc(x.title)}">
+      <a href="${esc(x.landing)}" target="_blank" rel="noopener" class="cm-pic" data-tip="Open its page on Commons"><img src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>
+      <div class="cm-body"><div class="cm-name" data-tip="${esc([x.name, x.description].filter(Boolean).join(" · "))}">${esc(x.name)}</div>
+        <div class="muted cm-sub">${secs(x.duration)} s · ${x.width}×${x.height} · ${esc(mbOf(x.size))} original${x.creator ? ` · ${esc(x.creator)}` : ""}</div>
+        <div class="muted cm-sub" data-tip="The sizes Commons has ready (short side): the smallest one that's at least the quality chosen is downloaded">ready at ${esc((x.sizes || []).map((s) => s + "p").join(", ") || "its own size")}</div>
+        <div class="row" style="gap:4px;margin-top:auto"><a class="badge ${x.safe ? "ready" : "waiting"}" href="${esc(x.license_url || x.landing)}" target="_blank" rel="noopener" data-tip="${esc(x.safe ? (x.license === "by" ? "Free to use; credit the author (the credit line is kept)" : "Free to use, no credit needed") : x.warning)}">${esc(cmLicence(x))}</a>
+          <span class="grow"></span>${saved.has(x.title) ? `<span class="badge ready" data-tip="Saved before (Save again keeps another copy at another quality or part)">saved</span>` : ""}<button type="button" class="small cv-save">Save</button></div></div></div>`).join("")}</div>`
+      : `<div class="empty">Nothing found. Try other words${VC.license === "nocredit" ? ", or another licence" : ""}.</div>`}
+    <div class="row" style="gap:6px;margin-top:8px">${VC.offsets.length > 1 ? `<button type="button" class="ghost small cv-prev">← Previous</button>` : ""}${VC.next != null ? `<button type="button" class="ghost small cv-next">More →</button>` : ""}</div>`;
+}
+function wireCommonsVideo() {
+  const box = $("#cv-box");
+  if (!box) return;
+  wireTagEditors($(".cv-tags", box));
+  $("[name=cv_tags]", box).addEventListener("input", (e) => { VC.tags = e.target.value; });
+  $(".cv-quality", box).onchange = (e) => { VQ.quality = e.target.value; };
+  const redraw = () => { $(".cv-res", box).innerHTML = cvResults(); wireRows(); };
+  const search = async (offset) => {
+    VC.q = $(".cv-q", box).value.trim(); VC.shape = $(".cv-shape", box).value; VC.license = $(".cv-lic", box).value;
+    if (!VC.q) return toast("Type what to search for.");
+    Object.assign(VC, { busy: true, error: "" }); redraw();
+    try {
+      const r = await fetch("/api/commons/search?" + new URLSearchParams({ q: VC.q, type: "video", shape: VC.shape, license: VC.license, offset: String(offset) })), d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Search failed");
+      Object.assign(VC, { results: d.results, hidden: d.hidden, next: d.next });
+    } catch (e) { VC.error = e.message; VC.results = null; }
+    VC.busy = false; redraw();
+  };
+  $(".cv-go", box).onclick = () => { VC.offsets = [0]; search(0); };
+  $(".cv-q", box).onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); VC.offsets = [0]; search(0); } };
+  const wireRows = () => {
+    $(".cv-next", box)?.addEventListener("click", () => { VC.offsets.push(VC.next); search(VC.next); });
+    $(".cv-prev", box)?.addEventListener("click", () => { VC.offsets.pop(); search(VC.offsets.at(-1)); });
+    $$("[data-cv]", box).forEach((card) => {
+      const x = VC.results.find((y) => y.title === card.dataset.cv);
+      $(".cv-save", card).addEventListener("click", async (e) => {
+        if (!x.safe && !confirm(`“${x.name}” is ${cmLicence(x)}: ${x.warning}\n\nSave it anyway? Only if that's fine for how you'll use it.`)) return;
+        const b = e.currentTarget, span = readSpan(box, "cv");
+        b.disabled = true; b.textContent = `Saving at ${vqName(VQ.quality)}…`;
+        const d = await call("POST", "videos/commons", { title: x.title, quality: VQ.quality, ...Object.fromEntries(Object.entries(span).map(([k, v]) => [k, Number(v)])), tags: VC.tags, ...(x.safe ? {} : { allow: true }) }).catch(() => null);
+        b.disabled = false; b.textContent = "Save";
+        if (!d) return;
+        toast(d.existing ? "Already in your videos at that quality" : `Saved “${d.video.name}” to your videos at ${vqName(d.video.quality)} (${mbOf(d.video.size)})${x.license === "by" || x.license === "by-sa" ? ", credit line kept" : ""}`);
+      });
+    });
+  };
+  wireRows();
+}
+// The videos a project or video uses (Defaults for every video → Videos; Components → Videos): chips with ✕, and
+// ＋ Add videos (a pop-up of Catalog → Videos with a tick each). A scene's BG tab offers only these.
+function vidChosen(attr, ids = [], title = "Videos this project uses") {
+  const item = (v) => `<span class="tpl-chip vid-chip" data-vid="${esc(v.id)}"><input type="checkbox" ${attr} value="${esc(v.id)}" checked hidden>${vidPoster(v) ? `<img src="${esc(vidPoster(v))}" alt="">` : ""}${esc(v.name)}<button type="button" class="mini-btn tpl-x" data-tip="Take it off" aria-label="Take ${esc(v.name)} off">✕</button></span>`;
+  return `<div class="vid-chosen" data-attr="${attr}" data-title="${esc(title)}">${ids.map(vidOf).filter(Boolean).map(item).join("") || `<span class="muted tpl-none" style="font-size:12px">None chosen yet.</span>`}
+    <button type="button" class="ghost small vid-add">＋ Add videos</button></div>`;
+}
+function wireVidChosen(root) {
+  $$(".vid-chosen", root).forEach((box) => {
+    const attr = box.dataset.attr, ids = () => $$(`[${attr}]`, box).map((x) => x.value);
+    const draw = (list) => { const fresh = document.createElement("div"); fresh.innerHTML = vidChosen(attr, list, box.dataset.title); const nb = fresh.firstElementChild; box.replaceWith(nb); wireVidChosen(nb.parentElement); nb.dispatchEvent(new Event("change", { bubbles: true })); };
+    box.addEventListener("click", async (e) => {
+      const x = e.target.closest(".tpl-x");
+      if (x) { draw(ids().filter((id) => id !== x.closest(".vid-chip").dataset.vid)); return; }
+      if (e.target.closest(".vid-add")) { const got = await pickVideos(box.dataset.title, ids()); if (got) draw(got); }
+    });
+  });
+}
+function pickVideos(title, ids = []) {
+  return new Promise((done) => {
+    let result = null;
+    const all = S.videos || [];
+    modal(`<h2>${esc(title)}</h2>
+      ${all.length ? `<div class="tp-pick-grid">${all.map((v) => `<label class="tp-pick tp-tick vid-tick"><span class="row" style="gap:8px"><input type="checkbox" value="${esc(v.id)}" ${ids.includes(v.id) ? "checked" : ""}><b>${esc(v.name)}</b></span>
+        ${vidPoster(v) ? `<img src="${esc(vidPoster(v))}" alt="">` : ""}<span class="muted" style="font-size:11px">${secs(v.duration)} s · ${esc(vqName(v.quality))} · ${esc(mbOf(v.size))}</span></label>`).join("")}</div>`
+        : `<div class="empty">No videos yet: add some in <a href="/catalog/videos">Catalog → Videos</a> (uploads, or free ones from Wikimedia Commons).</div>`}
+      <div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Done</button></div>`,
+    () => { result = $$("#modal-body .vid-tick input:checked").map((x) => x.value); return true; });
+    const m = $("#modal"); m.classList.add("wide"); $("#modal-body").dataset.nodirty = "";
+    m.addEventListener("close", () => { m.classList.remove("wide"); done(result); }, { once: true });
+  });
+}
+// A video's and its project's videos (what a scene's BG tab offers).
+const videosFor = (r) => [...new Set([...(reelProject(r)?.videos || []), ...(r.videos || [])])].map(vidOf).filter(Boolean);
+// ---- A scene's BG tab: its background, a picture (its place, with a morph and, if wanted, subtle motion on top:
+// drifting light particles, slow clouds or a parallax drift, all CSS, nothing to download) or a video (from the
+// video's and project's videos, from a start point, looped, muted, with a morph).
+const BG_MOTIONS = [["", "None"], ["particles", "Drifting light particles"], ["clouds", "Slow-moving clouds"], ["parallax", "Parallax drift"]];
+const BG_KIND = {};   // clip id → "image" | "video" shown before anything is saved
+function sceneBg(r, c) {
+  const own = c.images || {}, bg = c.bg || {}, kind = BG_KIND[c.id] || (bg.video ? "video" : "image");
+  const img = (id) => (S.images || []).find((x) => x.id === id), m = (own.morphs || {}).place, open = MORPH_OPEN.has(`${c.id}:place`);
+  const vids = videosFor(r), v = vidOf(bg.video);
+  const morphB = (has) => has ? `<button type="button" class="ghost small icon-only sp-morph ${morphOn(m) ? "on" : ""}" data-mk="place" aria-expanded="${open}" data-tip="Morph: darken, soften, tint, flip… (this scene only)" aria-label="Morph the background">◐</button>` : "";
+  const hint = v ? `video · ${short(v.name, 24)}` : own.place ? `picture${bg.motion ? " · " + BG_MOTIONS.find(([k]) => k === bg.motion)?.[1].toLowerCase() : ""}` : "as ticked in Idea";
+  const imagePart = `<div class="ss-grid" style="margin-top:8px">
+      <label>Picture</label><span class="sp-row"><button type="button" class="sp-pick" data-pic="place" data-i="0" data-kind="place" data-val="${esc(own.place || "")}" data-tip="Choose from this video's and project's images">
+        <span class="sp-thumb">${img(own.place) ? `<img src="/${esc(img(own.place).url)}" alt="" style="${esc(morphThumbCss(m))}">` : "—"}</span><span class="sp-name">${img(own.place) ? `${esc(img(own.place).name)}${morphBadge(m) ? `<span class="sp-badge">${esc(morphBadge(m))}</span>` : ""}` : "As ticked in Idea"}</span><span class="muted">▾</span></button>${morphB(img(own.place))}</span>
+      ${img(own.place) && open && !v ? `<div class="sp-mpanel">${morphEditor("place", img(own.place), m)}</div>` : ""}
+      <label>Motion on top</label><span class="row" style="gap:6px"><select class="bg-motion" style="width:auto" aria-label="Motion on top">${BG_MOTIONS.map(([k, l]) => `<option value="${k}" ${(bg.motion || "") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+        ${help("Subtle movement drawn over the picture with CSS, nothing to download and nothing on disk: light particles drifting up, soft clouds passing, or the picture slowly drifting with the people and things moving a little the other way (parallax). It's made into the scene when it's built.")}</span></div>`;
+  const videoPart = `<div style="margin-top:8px">${vids.length ? `<div class="bg-vids">${vids.map((x) => `<button type="button" class="bg-vid ${x.id === bg.video ? "on" : ""}" data-vid="${esc(x.id)}" aria-pressed="${x.id === bg.video}" data-tip="${esc(`${x.name} · ${secs(x.duration)} s · ${vqName(x.quality)}`)}">${vidPoster(x) ? `<img src="${esc(vidPoster(x))}" alt="">` : ""}<span>${esc(short(x.name, 22))}</span></button>`).join("")}</div>`
+      : `<div class="muted" style="font-size:12px">This video and its project have no videos yet: add them in Components → Videos, or the project's page → Defaults for every video → Videos (from Catalog → Videos).</div>`}
+    ${v ? `<div class="ss-grid" style="margin-top:8px"><label>Starts at</label><span class="row" style="gap:6px"><input type="number" class="bg-start" min="0" max="${Math.max(0, Math.floor(v.duration - 0.5))}" step="0.5" value="${secs(bg.start || 0)}" style="width:80px"><span class="muted" style="font-size:12px">s into it (of ${secs(v.duration)} s); it loops for the scene's length, muted</span></span>
+      <label>Look</label><span class="sp-row">${morphB(true)}<span class="muted" style="font-size:12px">${esc(morphBadge(m) || "as it is")}</span><button type="button" class="ghost small bg-novid" data-tip="Back to the picture">✕ No video</button></span>
+      ${open ? `<div class="sp-mpanel">${morphEditor("place", { url: (v.poster_url || v.url) }, m)}</div>` : ""}</div>` : ""}</div>`;
+  return `<details class="pd-sec bg-box" id="cs-bg"><summary>BG <span class="ep-hint">${esc(hint)}</span> ${help("This scene's background: a picture (its place) or a video. Only this video's and its project's images and videos are offered: add more in Components → Images / Videos, or on the project's page. A video plays muted and loops for the scene's length; its morph darkens or softens it like a picture's.")}</summary>
+    <div class="row" style="gap:6px;margin-top:6px" role="group" aria-label="Kind of background"><button type="button" class="tog small bg-kind" data-k="image" aria-pressed="${kind === "image"}">Picture</button><button type="button" class="tog small bg-kind" data-k="video" aria-pressed="${kind === "video"}">Video</button></div>
+    ${kind === "video" ? videoPart : imagePart}</details>`;
+}
+function wireSceneBg(el, r, c, i, base) {
+  const bg = c.bg || {}, save = (now, what) => editStep(`${what} in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { bg: now }, { bg: c.bg || {} }, pagePath(), false).catch(() => {});
+  $$(".bg-kind", el).forEach((b) => b.onclick = () => {
+    BG_KIND[c.id] = b.dataset.k; KEEP_OPEN.add("cs-bg");
+    if (b.dataset.k === "image" && bg.video) { const { video, start, ...rest } = bg; save(rest, "Changed the background to a picture"); } else render();
+  });
+  $$(".bg-vid", el).forEach((b) => b.onclick = () => { if (b.dataset.vid !== bg.video) save({ ...(bg.motion ? { motion: bg.motion } : {}), video: b.dataset.vid }, "Changed the background video"); });
+  $(".bg-start", el)?.addEventListener("change", (e) => save({ ...bg, start: Math.max(0, Number(e.target.value) || 0) }, "Changed where the background video starts"));
+  $(".bg-motion", el)?.addEventListener("change", (e) => { const { motion, ...rest } = bg; save({ ...rest, ...(e.target.value ? { motion: e.target.value } : {}) }, "Changed the motion over the background"); });
+  $(".bg-novid", el)?.addEventListener("click", () => { BG_KIND[c.id] = "image"; const { video, start, ...rest } = bg; save(rest, "Took the background video off"); });
+}
+// The motion drawn over a picture background (sceneDoc): CSS only, the same every time (no randomness), so a scene
+// is drawn the same way on every frame and every render.
+function bgMotionHtml(kind, id, D) {
+  if (kind === "particles") {
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const dots = [], kf = [];
+    for (let k = 0; k < 26; k++) {
+      const x = (rnd() * 100).toFixed(1), y = (30 + rnd() * 70).toFixed(1), s = (0.7 + rnd() * 1.2).toFixed(2), dur = (6 + rnd() * 6).toFixed(2), dx = ((rnd() - 0.5) * 10).toFixed(1), rise = (25 + rnd() * 35).toFixed(1), a = (0.55 + rnd() * 0.4).toFixed(2);
+      kf.push(`@keyframes ${id}-pt${k}{0%{transform:translate(0,0);opacity:0}15%{opacity:${a}}80%{opacity:${a}}100%{transform:translate(${dx}cqw,-${rise}cqh);opacity:0}}`);
+      dots.push(`<i style="left:${x}%;top:${y}%;width:${s}cqh;height:${s}cqh;animation:${id}-pt${k} ${dur}s linear -${(rnd() * dur).toFixed(2)}s infinite"></i>`);
+    }
+    return { css: `#${id} .bgm i{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,252,235,1) 0,rgba(255,244,210,.85) 30%,rgba(255,240,200,0) 70%);box-shadow:0 0 1.2cqh .2cqh rgba(255,236,190,.35)}\n${kf.join("\n")}`, html: `<div class="bgm">${dots.join("")}</div>` };
+  }
+  if (kind === "clouds") {
+    const clouds = [[14, 80, 0.42, 40, 6], [4, 60, 0.3, 52, 30], [28, 95, 0.26, 46, 20], [40, 70, 0.2, 58, 44]].map(([top, w, a, dur, lag]) =>
+      `<i style="top:${top}%;width:${w}cqw;height:${(w * 0.45).toFixed(1)}cqw;opacity:${a};animation:${id}-cl ${dur}s linear -${lag}s infinite"></i>`);
+    return { css: `#${id} .bgm i{position:absolute;left:0;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,255,255,.95) 0%,rgba(255,255,255,.55) 40%,rgba(255,255,255,0) 70%);filter:blur(1.2cqh)}
+@keyframes ${id}-cl{from{transform:translateX(-80cqw)}to{transform:translateX(110cqw)}}`, html: `<div class="bgm">${clouds.join("")}</div>` };
+  }
+  return { css: "", html: "" };
 }
 // ------------------------------------------------------------ A scene as HTML and CSS (what a renderer is given)
 // One self-contained piece of HTML that fills its frame (position:absolute; inset:0), with every movement as a CSS
@@ -7210,10 +7795,25 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
   const anims = (list) => list.filter(Boolean).length ? `animation:${list.filter(Boolean).join(",")};` : "";
   // background: a picture of the place (or the block's own picture or colours)
   const libPic = (S.images || []).find((x) => x.id === val("background", "picture"));
+  const bgVid = !libPic && bg.motion !== "colour" ? content.bgVideo : null;   // a video behind the scene (its BG tab), with the block's blur and the morph
   const place = libPic ? "/" + libPic.url : content.place || "";
-  const bgLook = bg.motion === "colour" ? `background:linear-gradient(160deg, ${val("background", "colour")}, ${val("background", "colour2")})`
-    : place ? `background:url('${String(place).replace(/'/g, "%27")}') center/cover;${bg.motion === "blur" ? `filter:blur(${num("background", "blur", 6) / 3}cqh) brightness(${1 - num("background", "dim", 30) / 100})` : ""}`
+  const bgLook = bgVid ? (() => {
+      const pm = content.morphs?.place, fl = [bg.motion === "blur" ? `blur(${num("background", "blur", 6) / 3}cqh) brightness(${1 - num("background", "dim", 30) / 100})` : "", morphFilter(pm, false)].filter(Boolean).join(" ");
+      return `background:#000;${fl ? `filter:${fl}` : ""}`;
+    })()
+    : bg.motion === "colour" ? `background:linear-gradient(160deg, ${val("background", "colour")}, ${val("background", "colour2")})`
+    : place ? (() => {   // the place, with its own morph (focus point, filters) on top of the block's blur
+      const pm = libPic ? null : content.morphs?.place, fx = pm?.focus_x ?? 50, fy = pm?.focus_y ?? 50;
+      const fl = [bg.motion === "blur" ? `blur(${num("background", "blur", 6) / 3}cqh) brightness(${1 - num("background", "dim", 30) / 100})` : "", morphFilter(pm, false)].filter(Boolean).join(" ");
+      return `background:url('${String(place).replace(/'/g, "%27")}') ${fx}% ${fy}%/cover;${fl ? `filter:${fl}` : ""}`;
+    })()
     : "background:radial-gradient(120% 80% at 50% 20%, #2a2f45, #0b0c10)";
+  const placeMorph = (place || bgVid) && bg.motion !== "colour" && !libPic ? content.morphs?.place : null;
+  const bgVidHtml = bgVid ? `<video class="bgv" data-start="0" data-duration="${D}" muted playsinline ${opts.preview ? "autoplay loop" : ""} src="${esc(bgVid.url)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${placeMorph?.focus_x ?? 50}% ${placeMorph?.focus_y ?? 50}%"></video>` : "";
+  const over = !bgVid && place && bg.motion !== "colour" && !libPic ? content.motion || "" : "";   // subtle motion over a picture: particles, clouds or a parallax drift
+  const bgm = bgMotionHtml(over, id, D);
+  const pxBg = over === "parallax" ? A("px", "from{transform:scale(1.12) translate(-2.6%,-1%)}to{transform:scale(1.12) translate(2.6%,1%)}", D, 0, { easing: "ease-in-out" }) : "";
+  const pxFg = over === "parallax" ? A("pxf", "from{transform:translateX(.8%)}to{transform:translateX(-.8%)}", D, 0, { easing: "ease-in-out" }) : "";
   const bgAnim = bg.motion === "zoom" ? A("bg", `from{transform:scale(${num("background", "from", 100) / 100})}to{transform:scale(${num("background", "to", 112) / 100})}`, num("background", "duration", 6))
     : bg.motion === "pan" ? (() => { const d = (val("background", "direction") === "right" ? 1 : -1) * num("background", "distance", 10); return A("bg", `from{transform:scale(1.25) translateX(${-d / 2}%)}to{transform:scale(1.25) translateX(${d / 2}%)}`, num("background", "duration", 6)); })() : "";
   // the words, and when each is said: from a timing model (content.words), else spread evenly over the scene
@@ -7263,8 +7863,9 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
     const bob = num("character", "bob", 0);
     const inner = [bob ? A(`b${i}`, `0%,100%{translate:0 0}50%{translate:0 -${bob}%}`, 1.6, delay + enter, { iter: "infinite", fill: "none" }) : "",
       ch.motion === "breathe" ? A(`r${i}`, `0%,100%{scale:1}50%{scale:${1 + num("character", "amount", 2) / 100}}`, 2.4, 0, { iter: "infinite", fill: "none" }) : ""];
-    if (rig) return `<div class="c c${i}" style="left:${x}%;height:${size}%;${anims([outer])}"><div class="rig" style="${i === 1 ? "transform:scaleX(-1);" : ""}${anims([...inner, walkBob])}">${rig.html}</div></div>`;
-    return `<div class="c c${i}" style="left:${x}%;height:${size}%;${anims([outer])}"><img src="${esc(url)}" alt="" style="${i === 1 ? "transform:scaleX(-1);" : ""}${anims([...inner, walkBob])}"></div>`;
+    const cm = content.morphs?.chars?.[i], flipped = (i === 1) !== !!cm?.flip, cf = morphFilter(cm);   // its own morph: flip (the second faces the first unless flipped), filters
+    if (rig) return `<div class="c c${i}" style="left:${x}%;height:${size}%;${anims([outer])}"><div class="rig" style="${flipped ? "transform:scaleX(-1);" : ""}${cf ? `filter:${cf};` : ""}${anims([...inner, walkBob])}">${rig.html}</div></div>`;
+    return `<div class="c c${i}" style="left:${x}%;height:${size}%;${anims([outer])}"><img src="${esc(url)}" alt="" style="${flipped ? "transform:scaleX(-1);" : ""}${cf ? `filter:${cf};` : ""}${anims([...inner, walkBob])}"></div>`;
   }).join("");
   // things: the scene's props and objects, placed by the Things block: small in the corners, one big in the centre
   // (behind the characters), beside the character, or a row by the text. Sizes are % of the frame's width.
@@ -7308,8 +7909,10 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
     if (rig) thingParts(rig, i, d);
     const lt = rig ? "" : lottieOf(url);   // a saved LottieFiles animation: played by lottie-web (its still shows until it starts)
     const plays = val("things", "plays") || "loop";
-    const look = rig ? `<div class="rig${rig.parts.length ? "" : " plain"}" style="${mv}${anims([f])}">${rig.html}</div>`
-      : lt ? `<div class="lt" data-lottie="${esc(lt)}" data-plays="${esc(plays)}" data-best="${ft?.best ?? 0.5}" style="${mv}${anims([f])}"><img src="${esc(url)}" alt=""></div>` : `<img src="${esc(url)}" alt="" style="${mv}${anims([f])}">`;
+    const tm = content.morphs?.things?.[i], tf = morphFilter(tm), fl = tf ? `filter:${tf} drop-shadow(0 .4cqh .8cqh rgba(0,0,0,.35));` : "";   // its own morph
+    const look0 = rig ? `<div class="rig${rig.parts.length ? "" : " plain"}" style="${mv}${fl}${anims([f])}">${rig.html}</div>`
+      : lt ? `<div class="lt" data-lottie="${esc(lt)}" data-plays="${esc(plays)}" data-best="${ft?.best ?? 0.5}" style="${mv}${fl}${anims([f])}"><img src="${esc(url)}" alt=""></div>` : `<img src="${esc(url)}" alt="" style="${mv}${fl}${anims([f])}">`;
+    const look = tm?.flip ? `<div class="fx">${look0}</div>` : look0;
     // a backing behind it (opt-in): a soft light, or a rounded card, round the drawing itself
     const bk = val("things", "backing") || "none", bc = val("things", "backing_colour") || "#ffffff";
     let back = "";
@@ -7543,6 +8146,10 @@ ${S_} *{box-sizing:border-box}
 ${S_} .cam{position:absolute;inset:0}
 ${S_} .ov{position:absolute;inset:0;pointer-events:none}
 ${S_} .bg{position:absolute;inset:-2%}
+${S_} .mf{position:absolute;inset:0;transform:scaleX(-1)} ${S_} .mo{position:absolute;inset:0;pointer-events:none}
+${S_} .px{position:absolute;inset:0} ${S_} .bgm{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+${bgm.css}
+${S_} .fx{width:100%;height:100%;transform:scaleX(-1)}
 ${S_} .c{position:absolute;bottom:3%;transform:translateX(-50%);aspect-ratio:1/2}
 ${S_} .c img{height:100%;width:100%;display:block;object-fit:contain;object-position:bottom}
 ${S_} .c .rig{height:100%;width:100%}
@@ -7569,7 +8176,7 @@ ${S_} .tr{position:absolute;inset:0;pointer-events:none;opacity:0}
 ${S_} .snd{position:absolute;top:3%;left:4%;font-size:3.2cqh;color:#fff;background:rgba(0,0,0,.45);padding:.15em .5em;border-radius:99px;font-family:-apple-system,sans-serif}
 ${kf.join("\n")}`;
   const html = `<div id="${id}" class="ps-scene"><style>${css}</style>
-<div class="cam" style="${camOrigin}${anims([...camAnims, ...outAnims])}"><div class="bg" style="${bgLook};${anims([bgAnim])}"></div>${thingBack}${charHtml}${thingHtml}</div>
+<div class="cam" style="${camOrigin}${anims([...camAnims, ...outAnims])}">${pxBg ? `<div class="px" style="${anims([pxBg])}">` : ""}${placeMorph?.flip ? `<div class="mf">` : ""}<div class="bg" style="${bgLook};${anims([bgAnim])}">${bgVidHtml}</div>${placeMorph?.flip ? "</div>" : ""}${pxBg ? "</div>" : ""}${bgm.html}${morphLayers(placeMorph)}${pxFg ? `<div class="px" style="${anims([pxFg])}">` : ""}${thingBack}${charHtml}${thingHtml}${pxFg ? "</div>" : ""}</div>
 <div class="ov" style="${anims(outAnims)}">${textHtml}</div>
 ${capHtml}<div class="tr" style="${anims(trAnims)}"></div>${sndHtml}</div>`;
   return { html, duration: D };
@@ -7690,7 +8297,7 @@ const soloSlots = (b) => ({ ...(tplOf("story-card")?.slots || {}), ...(b.kind ==
 // Resources → Templates: Templates, Motion Instructions (every block, in a folder per kind: layouts, backgrounds,
 // characters, big text, captions, camera, transitions, sound), Audios and Images.
 // /templates/<kind> (older links) opens Motion Instructions with that folder open.
-const TP_TABS = ["templates", "motion", "audios", "images"];
+const TP_TABS = ["templates", "motion", "audios", "images", "videos"];
 let TP_PLAYING = "";
 let MI_KIND = "";   // the kind of block Motion Instructions shows (a tab along the top); TP_PLAYING: what the play area plays ("tpl:<id>" or "blk:<id>"), so it carries on when the page is drawn again
 const tplTagsOf = (t) => { const n = Number(t.needs?.characters || 0);
@@ -7700,7 +8307,7 @@ const tagLine = (x) => (x.tags || []).length ? `<div class="tp-tags">${x.tags.ma
 function renderTemplates() {
   const kindOpen = TPL_SLOTS.includes(view.reelId) ? view.reelId : "";
   const tab = kindOpen ? "motion" : TP_TABS.includes(view.reelId) ? view.reelId : "templates";
-  if (tab === "audios" || tab === "images") return renderTemplateMedia(tab);
+  if (tab === "audios" || tab === "images" || tab === "videos") return renderTemplateMedia(tab);
   if (renderTemplates.tab !== tab) TP_PLAYING = "";   // another tab: nothing carries on
   renderTemplates.tab = tab;
   if (kindOpen) MI_KIND = kindOpen;
@@ -8424,7 +9031,7 @@ $$("[data-menu]").forEach((b) => b.onclick = () => {
 
 // ------------------------------------------------------------ Recently deleted (⚙ ▾): what was deleted, to restore or delete for good
 // Deleting in the studio moves the files into user-data/work/bin/; they stay there until deleted for good here.
-const BIN_KIND = { project: ["📁", "Project"], video: ["🎬", "Video"], clip: ["🎞", "Scene"], image: ["🖼", "Image"], audio: ["🎵", "Audio"], idea: ["💡", "Idea"],
+const BIN_KIND = { project: ["📁", "Project"], video: ["🎬", "Video"], clip: ["🎞", "Scene"], image: ["🖼", "Image"], "catalog-video": ["📹", "Catalog video"], audio: ["🎵", "Audio"], idea: ["💡", "Idea"],
   instruction: ["📋", "Instruction"], watermark: ["💧", "Watermark"], template: ["▤", "Template"], block: ["🧩", "Motion block"] };
 const fmtBytes = (n) => n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : n >= 1e3 ? `${Math.round(n / 1e3)} KB` : `${n} B`;
 async function binDialog(keep = {}) {
