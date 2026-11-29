@@ -47,7 +47,7 @@ public final class Api {
                 if (!List.of("preparing", "cancelled", "failed").contains(U.str(b, "state"))) return Resp.err(400, "state must be preparing, cancelled or failed");
                 if (U.str(b, "state").equals("preparing")) Progress.preparing(pp.get(1), U.str(b, "now"), U.num(b, "percent"), U.list(b.get("steps")));
                 else if (U.str(b, "state").equals("cancelled")) Progress.cancel(pp.get(1));
-                else { Progress.start(pp.get(1), new ArrayList<>()); Progress.finish(pp.get(1), U.truthy(b, "error") ? U.str(b, "error") : "Stopped"); }
+                else Progress.failed(pp.get(1), U.truthy(b, "error") ? U.str(b, "error") : "Stopped", U.list(b.get("steps")));
                 return Resp.ok(Progress.get(pp.get(1)));
             }
             Resp bq = Builds.route(q);   // the build queue: answered while a build runs
@@ -55,7 +55,13 @@ public final class Api {
             // picture searches only read settings, and may wait on the site and on transparency checks: outside the lock
             if (q.is("GET", "commons", "search")) return Commons.search(q.query());
             if (q.is("POST", "videos", "upload")) return Videos.upload(q);   // Catalog → Videos: converting takes a while, so outside the lock
-            if (q.is("POST", "videos", "commons")) return Videos.saveCommons(q.body());
+            Resp cut = Cutout.route(q);   // Remove background (a local model takes a moment; a site is waited for): outside the lock
+            if (cut != null) return cut;
+            Resp sc = Scores.route(q);   // Accuracy score: outside the lock
+            if (sc != null) return sc;
+            Resp gn = Generate.route(q);   // a card's file got from a prompt (searching, downloading, scoring): outside the lock
+            if (gn != null) return gn;
+            if (q.is("POST", "videos", "commons")) return withAlias(Videos.saveCommons(q.body()), "video", Store.VIDEOS, q.body());
             if (q.is("GET", "openverse", "images", "search")) return Openverse.imageSearch(q.query());
             if (q.method().equals("POST") && pp.size() == 3 && pp.get(0).equals("reels") && pp.get(2).equals("build") && "1".equals(q.query().get("wait"))) {
                 synchronized (Store.LOCK) { r = locked(q); }   // put in line (or refused at once)
@@ -104,12 +110,12 @@ public final class Api {
         if (lm != null) return lm;
         if (q.is("GET", "openverse", "search")) return Openverse.search(q.query());   // free, openly licensed audio (Catalog → Audios)
         if (q.is("GET", "commons", "search")) return Commons.search(q.query());   // Wikimedia Commons pictures and SVGs (Catalog → Images)
-        if (q.is("POST", "commons", "save")) return Commons.save(q.body());
+        if (q.is("POST", "commons", "save")) return withAlias(Commons.save(q.body()), "image", Store.IMAGES, q.body());
         if (q.is("GET", "lottie", "search")) return Lottie.search(q.query());   // LottieFiles animations (Catalog → Images)
-        if (q.is("POST", "lottie", "save")) return Lottie.save(q.body());   // free, openly licensed audio (Catalog → Audios)
-        if (q.is("POST", "openverse", "save")) return Openverse.save(q.body());
+        if (q.is("POST", "lottie", "save")) return withAlias(Lottie.save(q.body()), "image", Store.IMAGES, q.body());   // free, openly licensed audio (Catalog → Audios)
+        if (q.is("POST", "openverse", "save")) return withAlias(Openverse.save(q.body()), "audio", Store.AUDIO, q.body());
         if (q.is("GET", "openverse", "images", "search")) return Openverse.imageSearch(q.query());   // free, openly licensed pictures (Catalog → Images)
-        if (q.is("POST", "openverse", "images", "save")) return Openverse.imageSave(q.body());
+        if (q.is("POST", "openverse", "images", "save")) return withAlias(Openverse.imageSave(q.body()), "image", Store.IMAGES, q.body());
         if (q.is("GET", "openverse", "related")) return Openverse.related(q.query());
         if (q.is("GET", "commons", "depicts")) return Commons.depicts(q.query());   // Wikidata items by name, for depicts=
         if (q.is("POST", "connections", "check")) {
@@ -219,6 +225,7 @@ public final class Api {
         for (Map<String, Object> x : Config.allSites().values()) {
             Map<String, Object> o = new LinkedHashMap<>(x);
             o.put("match_domains", Config.sortedDomains(x));
+            if (Config.BY_MEDIA.contains(Config.siteKind(x))) o.put("media", Config.siteMedia(x));   // what a scorer or remover works on
             // where its watermark is: the owner's own areas, else the researched default (with a note on how sure it is)
             String sid = U.str(x, "id");
             Map<String, Object> dflt = U.map(Config.watermarkDefaults().get(sid));
@@ -242,7 +249,9 @@ public final class Api {
                 .thenComparing(p -> U.str(p, "created")));
         Map<String, Object> st = new LinkedHashMap<>();
         st.put("sites", sites);
-        st.put("projects", projects);
+        List<Object> projOut = new ArrayList<>();
+        for (Map<String, Object> p : projects) projOut.add(Cards.decorate(p));   // its cards say whether they need generating
+        st.put("projects", projOut);
         st.put("folders", folders());
         List<Object> marks = new ArrayList<>();
         for (Object w : Brand.all()) marks.add(Brand.out(U.map(w)));
@@ -262,6 +271,7 @@ public final class Api {
         st.put("audio", aud);
         st.put("images", imgs);
         st.put("videos", Videos.all());   // Catalog → Videos
+        st.put("generators", Generate.generators());   // what can get a scene's picture or video from a prompt (BG / Images → Generate)
         st.put("video_qualities", Videos.QUALITIES);
         st.put("accounts", Accounts.allOut());
         st.put("youtube_client", U.obj("has_client", U.truthy(Accounts.client(), "client_id"), "client_id", U.str(Accounts.client(), "client_id"),
@@ -300,6 +310,42 @@ public final class Api {
     /** For code already holding Store.LOCK (the Idea Board making a video). */
     static Resp handleLocked(Req q) throws IOException { return locked(q); }
 
+    /** A file saved from a search keeps the words searched (body.q) as an alias, so searching them again finds it. */
+    static Resp withAlias(Resp r, String key, Map<String, Map<String, Object>> all, Map<String, Object> body) {
+        if (r == null || r.status() != 200 || U.str(body, "q").isBlank()) return r;
+        Map<String, Object> out = U.map(U.map(r.body()).get(key));
+        synchronized (Store.LOCK) {
+            Map<String, Object> e = all.get(U.str(out, "id"));
+            if (e == null || !Library.addAlias(e, U.str(body, "q"))) return r;
+            Path p = key.equals("image") ? Library.imageDir() : key.equals("audio") ? Library.audioDir() : Videos.dir();
+            Store.writeJson(p.resolve(U.str(e, "id") + ".json"), e);
+            if (key.equals("image")) Library.writeIndex();
+            out.put("aliases", e.get("aliases"));
+        }
+        return r;
+    }
+
+    /** The guide for AI agents as one text: agents/main.md, then each file it links to, in that order, then any others. */
+    static Map<String, Object> agentsGuide() throws IOException {
+        Path dir = Config.APP.resolve("agents");
+        List<String> order = new ArrayList<>(List.of("main.md"));
+        String main = Files.exists(dir.resolve("main.md")) ? Files.readString(dir.resolve("main.md")) : "";
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\]\\(([a-z0-9-]+\\.md)\\)").matcher(main);
+        while (m.find()) if (!order.contains(m.group(1))) order.add(m.group(1));
+        try (var ds = Files.newDirectoryStream(dir, "*.md")) { List<String> rest = new ArrayList<>(); for (Path f : ds) rest.add(f.getFileName().toString()); rest.sort(null); for (String f : rest) if (!order.contains(f)) order.add(f); }
+        catch (IOException e) { /* no folder */ }
+        StringBuilder text = new StringBuilder();
+        long newest = 0;
+        for (String f : order) {
+            Path p = dir.resolve(f);
+            if (!Files.isRegularFile(p)) continue;
+            if (text.length() > 0) text.append("\n\n---\n\n<!-- agents/").append(f).append(" -->\n\n");
+            text.append(Files.readString(p).strip());
+            newest = Math.max(newest, Files.getLastModifiedTime(p).toMillis());
+        }
+        return U.obj("name", "agents/main.md", "files", order, "text", text.toString(), "updated", U.stamp(newest == 0 ? System.currentTimeMillis() : newest));
+    }
+
     // ------------------------------------------------------------ routes that need no network
     private static Resp locked(Req q) throws IOException {
         Map<String, Object> body = q.body();
@@ -318,9 +364,9 @@ public final class Api {
         if (q.is("GET", "ideas")) return Resp.ok(U.obj("ids", Ideas.find(q.query().getOrDefault("q", ""))));   // search all the notes
 
         if (q.method().equals("GET") && q.parts().size() == 2 && q.parts().get(0).equals("docs")) {   // the guides shown in Instructions
+            if (q.parts().get(1).equals("agents")) return Resp.ok(agentsGuide());   // the agents/ folder, main.md first
             String name = switch (q.parts().get(1)) {
                 case "human" -> "README.md";
-                case "agents" -> "AGENTS.md";
                 case "instagram" -> "docs/CONNECT-INSTAGRAM.md";
                 default -> null;
             };
@@ -410,6 +456,7 @@ public final class Api {
         if (r == null) r = Ideas.route(q);
         if (r == null) r = Brand.route(q);
         if (r == null) r = Extras.libraryRoute(q);
+        if (r == null) r = Cards.route(q);   // a project's and a video's video cards
         if (r == null) r = Library.route(q);
         if (r == null) r = Videos.route(q);   // Catalog → Videos: rename, tags, delete
         if (r == null) r = AgentScripts.route(q);
@@ -439,6 +486,11 @@ public final class Api {
             Map<String, Object> site = U.obj("id", sid, "name", name, "url", url, "note", U.str(body, "note").strip(), "plan", plan,
                     "domains", U.splitDomains(U.str(body, "domains")), "kind", kind,
                     "type", "api".equals(U.str(body, "type")) ? "api" : "website");   // a website, or an open API (Connections → Open APIs)
+            if (Config.BY_MEDIA.contains(kind) && body.containsKey("media")) {   // a scorer or remover: which media it works on
+                List<Object> media = Config.mediaList(body.get("media"));
+                if (media == null || media.isEmpty()) return Resp.err(400, "media must be image, video or audio (or a list of them).");
+                site.put("media", media);
+            }
             String test = U.str(body, "test").strip();   // an open API's Test address (empty = its address)
             if (!test.isEmpty() && !test.matches("^https?://[^\\s/]+\\.[^\\s]+$")) return Resp.err(400, "The Test address must start with https://");
             if (!test.isEmpty()) site.put("test", test);

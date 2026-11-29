@@ -180,7 +180,6 @@ final class Openverse {
         if (!id.matches("[0-9a-fA-F-]{8,64}")) return Api.Resp.err(400, "Pick a result to save.");
         List<Object> tags = Library.tags(body.get("tags"));
         if (tags == null) return Api.Resp.err(400, "At most 12 tags, each at most 30 characters.");
-        if (!tags.contains("openverse")) { if (tags.size() >= 12) tags.remove(tags.size() - 1); tags.add("openverse"); }
         synchronized (Store.LOCK) {
             for (Map<String, Object> x : Store.IMAGES.values())
                 if (U.str(x, "openverse_id").equals(id)) return Api.Resp.ok(U.obj("image", Library.imageOut(x), "existing", true));
@@ -306,7 +305,7 @@ final class Openverse {
                 Map<String, Object> a = U.obj("id", "aud-" + U.hex(3), "name", U.str(o, "title"), "kind", kind, "file", Store.udRel(dst), "duration", d,
                         "created", U.stamp(), "note", "", "source", "openverse", "openverse_id", id, "license", U.str(o, "license"),
                         "license_version", U.str(o, "license_version"), "license_url", U.str(o, "license_url"), "creator", U.str(o, "creator"),
-                        "creator_url", U.str(o, "creator_url"), "landing", U.str(o, "landing"), "credit", U.str(o, "attribution"), "license_warning", U.str(o, "warning"), "tags", List.of("openverse"));   // tagged with where it came from
+                        "creator_url", U.str(o, "creator_url"), "landing", U.str(o, "landing"), "credit", U.str(o, "attribution"), "license_warning", U.str(o, "warning"), "tags", new ArrayList<Object>());   // where it came from is its source
                 Store.AUDIO.put(U.str(a, "id"), a);
                 Store.writeJson(Library.audioDir().resolve(U.str(a, "id") + ".json"), a);
                 return Api.Resp.ok(U.obj("audio", Library.audioOut(a), "existing", false));

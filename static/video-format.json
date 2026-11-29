@@ -220,7 +220,7 @@
     },
     "images": {
       "type": "array",
-      "description": "Components → Images: the video's characters, places and things. Matched by name to the video's own (changed) or added. A scene names them in image_refs.",
+      "description": "Components → Images: the video's characters, places and things (cards). Matched by name to the video's own (changed) or added. A scene names them in its images (place, characters, things), by name or by the id given here.",
       "items": {
         "type": "object",
         "required": [
@@ -248,16 +248,144 @@
           "picture": {
             "type": "string",
             "description": "Its picture: one of your images (Catalog → Images), by name or id. Not found: it's added without a picture (pick or make one later), or you choose another."
+          },
+          "id": {
+            "type": "string",
+            "description": "An id of your own for this card (e.g. s-market), so scenes can name it by it. The studio gives the card its own id."
+          },
+          "gen": {
+            "type": "object",
+            "description": "Got from a prompt at Compile (✨ Generate on the card), when the card has no file yet. via is one of /state → generators (a search: wikimedia-commons, openverse-images, lottiefiles for characters and things, wikimedia-commons-videos for a video card; or a picture model on this Mac). options are that source's own (generators[].options, e.g. Commons {type: \"svg\"}). score and cutout name tools on this Mac.",
+            "required": [
+              "prompt",
+              "via"
+            ],
+            "properties": {
+              "prompt": {
+                "type": "string"
+              },
+              "via": {
+                "type": "string"
+              },
+              "options": {
+                "type": "object"
+              },
+              "tries": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "on_fail": {
+                "enum": [
+                  "last",
+                  "fail"
+                ]
+              },
+              "score": {
+                "type": "object",
+                "properties": {
+                  "via": {
+                    "type": "string"
+                  },
+                  "threshold": {
+                    "type": "number"
+                  }
+                }
+              },
+              "cutout": {
+                "type": "object",
+                "properties": {
+                  "via": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
           }
         }
       }
     },
     "videos": {
       "type": "array",
+      "description": "Components → Videos: this video's video cards, which scenes play behind them (bg.video, by the card's name or the id given here), next to the project's. A plain name is a video from Catalog → Videos made into a card.",
       "items": {
-        "type": "string"
-      },
-      "description": "Components → Videos: videos from Catalog → Videos (by name or id) this video's scenes can play behind them (a scene's bg.video), next to the project's (its Defaults for every video → Videos). A name that isn't in Catalog → Videos is left out: add the video there first (upload, or save one from Wikimedia Commons)."
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "An id of your own for this card, so scenes can name it by it."
+              },
+              "name": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              },
+              "video": {
+                "type": "string",
+                "description": "A video from Catalog → Videos, by name or id. Left out: the card has none yet (gen makes one at Compile)."
+              },
+              "gen": {
+                "type": "object",
+                "description": "Got from a prompt at Compile (✨ Generate on the card), when the card has no file yet. via is one of /state → generators (a search: wikimedia-commons, openverse-images, lottiefiles for characters and things, wikimedia-commons-videos for a video card; or a picture model on this Mac). options are that source's own (generators[].options, e.g. Commons {type: \"svg\"}). score and cutout name tools on this Mac.",
+                "required": [
+                  "prompt",
+                  "via"
+                ],
+                "properties": {
+                  "prompt": {
+                    "type": "string"
+                  },
+                  "via": {
+                    "type": "string"
+                  },
+                  "options": {
+                    "type": "object"
+                  },
+                  "tries": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "on_fail": {
+                    "enum": [
+                      "last",
+                      "fail"
+                    ]
+                  },
+                  "score": {
+                    "type": "object",
+                    "properties": {
+                      "via": {
+                        "type": "string"
+                      },
+                      "threshold": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "cutout": {
+                    "type": "object",
+                    "properties": {
+                      "via": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
     },
     "scenes": {
       "type": "array",
@@ -329,11 +457,11 @@
             "items": {
               "type": "string"
             },
-            "description": "Idea tab → In this scene: the video's or project's images in it, by name (also accepted as in_scene, or as characters, places and things lists of names). A name that isn't one becomes a new image without a picture, or is left out."
+            "description": "Older: the cards in this scene, by name. They are moved into images (place, characters, things) where the scene has none of that kind; prefer images."
           },
           "images": {
             "type": "object",
-            "description": "Images tab: this scene's own pictures from your images, by name or id, used instead of the ones ticked in Idea. Given, it replaces the scene's own pictures as a whole ({} or null clears them). A picture not yet one of the video's or project's images is added to the video's.",
+            "description": "Images tab: this scene's place, characters and things: the video's or project's cards (by name, or by the id the document gives a card), even before they have a picture (Compile generates a card with gen first), or your images (Catalog → Images) by name or id. Given, it replaces the scene's pictures as a whole ({} or null clears them). A picture from your images not yet one of the cards is added to the video's.",
             "properties": {
               "place": {
                 "type": "string",
@@ -381,7 +509,7 @@
             "properties": {
               "video": {
                 "type": "string",
-                "description": "A video from the video's or project's Videos (Catalog → Videos), by name or id: played behind the scene, muted, looped to its length, with images.morphs.place as its look (darker, softer…)."
+                "description": "A video card (the video's or project's, by name or the document's id; generated first at Compile when it has gen and no video yet), or a video from Catalog → Videos by name or id: played behind the scene, muted, looped to its length, with images.morphs.place as its look (darker, softer…)."
               },
               "start": {
                 "type": "number",
@@ -389,12 +517,51 @@
                 "description": "Seconds into the video where it starts (0 = its start)."
               },
               "motion": {
-                "enum": [
-                  "particles",
-                  "clouds",
-                  "parallax"
-                ],
-                "description": "Subtle CSS motion over a picture background (not a video): drifting light particles, slow-moving clouds, or a parallax drift (the picture drifts, people and things move a little the other way). Nothing to download."
+                "description": "Subtle CSS motion over a picture background (not a video), several at once (at most 6): particles (drifting light particles), clouds, parallax (the picture drifts, people and things move a little the other way), snow, rain, fireflies, bokeh (soft lights), stars (twinkling), dust (in a light beam), rays (sun rays), fog (drifting mist), leaves (falling), bubbles (rising), sparkles, glow (a warm light leak). Nothing to download. One name is accepted too; it's kept as a list.",
+                "oneOf": [
+                  {
+                    "enum": [
+                      "particles",
+                      "clouds",
+                      "parallax",
+                      "snow",
+                      "rain",
+                      "fireflies",
+                      "bokeh",
+                      "stars",
+                      "dust",
+                      "rays",
+                      "fog",
+                      "leaves",
+                      "bubbles",
+                      "sparkles",
+                      "glow"
+                    ]
+                  },
+                  {
+                    "type": "array",
+                    "maxItems": 6,
+                    "items": {
+                      "enum": [
+                        "particles",
+                        "clouds",
+                        "parallax",
+                        "snow",
+                        "rain",
+                        "fireflies",
+                        "bokeh",
+                        "stars",
+                        "dust",
+                        "rays",
+                        "fog",
+                        "leaves",
+                        "bubbles",
+                        "sparkles",
+                        "glow"
+                      ]
+                    }
+                  }
+                ]
               }
             }
           },
@@ -464,6 +631,22 @@
           "name": "Banana",
           "kind": "thing",
           "picture": "banana"
+        },
+        {
+          "id": "s-lab",
+          "name": "Science lab",
+          "kind": "place",
+          "notes": "a bright school lab",
+          "gen": {
+            "prompt": "school science laboratory",
+            "via": "wikimedia-commons",
+            "options": {
+              "type": "photo",
+              "license": "free"
+            },
+            "tries": 2,
+            "on_fail": "last"
+          }
         }
       ],
       "scenes": [
@@ -471,11 +654,15 @@
           "prompt": "Aarav holds up a banana, surprised",
           "narration": "Kya aap jaante hain? Banana thoda radioactive hota hai!",
           "on_screen_text": "Banana = radioactive?",
-          "image_refs": [
-            "Aarav",
-            "Banana"
-          ],
-          "template": "Talking character"
+          "template": "Talking character",
+          "images": {
+            "characters": [
+              "Aarav"
+            ],
+            "things": [
+              "Banana"
+            ]
+          }
         },
         {
           "narration": "Isme potassium-40 hota hai.",
@@ -501,13 +688,33 @@
         {
           "narration": "Aur yeh hai potassium.",
           "images": {
-            "place": "lab",
+            "place": "s-lab",
             "morphs": {
               "place": {
                 "brightness": -35,
                 "blur": 3,
                 "preset": "readable"
               }
+            }
+          }
+        },
+        {
+          "narration": "Par itna kam ki koi khatra nahi.",
+          "bg": {
+            "video": "Night sky"
+          }
+        }
+      ],
+      "videos": [
+        {
+          "id": "v-sky",
+          "name": "Night sky",
+          "gen": {
+            "prompt": "stars night sky timelapse",
+            "via": "wikimedia-commons-videos",
+            "options": {
+              "quality": "480",
+              "length": "20"
             }
           }
         }

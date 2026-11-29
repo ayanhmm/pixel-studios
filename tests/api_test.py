@@ -86,6 +86,7 @@ class FakeCommons(_Base):
         "File:Brand logo.svg": ("pd", "Public domain", "image/svg+xml", 200, 300, "logo.svg"),
     }
     SEEN = []
+    BUSY = 0   # answer "too many searches" (429) to this many searches first
     VIDEO = b""
     VIDEOS = {"File:Clouds timelapse.webm": ("cc0", "CC0"), "File:Share sea.webm": ("cc-by-sa-4.0", "CC BY-SA 4.0")}
 
@@ -115,6 +116,9 @@ class FakeCommons(_Base):
         q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
         if self.path.startswith("/wikidata"):   # Wikidata's search by name (for depicts=)
             return self.send({"search": [{"id": "Q146", "label": "house cat", "description": "domesticated feline"}]})
+        if self.path.startswith("/w/api.php") and "gsrsearch" in q and FakeCommons.BUSY > 0:
+            FakeCommons.BUSY -= 1
+            return self.send({"error": "too many requests"}, 429)
         if self.path.startswith("/w/api.php") and "gsrsearch" in q:
             want = q["gsrsearch"][0]
             if "filetype:video" in want:
@@ -1115,7 +1119,7 @@ def t_migration(ctx):
     # layout 3: folders and fields named as the screen names them; files keep their names, records point to them
     assert "story" not in r2 and r2["images"][0]["image"] == "work/reels/old-two--bbbbbb/images/hero.png" and (d / r2["images"][0]["image"]).exists(), r2
     c1 = r2["clips"][0]
-    assert c1["image_refs"] == ["s-aaa"] and c1["images"] == {"thing_sizes": [120]} and "pictures" not in c1 and "story_refs" not in c1, c1
+    assert "image_refs" not in c1 and c1["images"] == {"thing_sizes": [120], "characters": ["s-aaa"]} and "pictures" not in c1 and "story_refs" not in c1, c1
     on_disk = json.loads((d / "work" / "reels" / "old-two--bbbbbb" / "clips" / "c-old1.json").read_text())
     assert "images" in on_disk and "pictures" not in on_disk, on_disk
     assert (d / "catalog" / "tags.json").exists() and not (d / "templates").exists() and (d / "connections" / "sites" / "old-pics.json").exists()
@@ -1801,7 +1805,8 @@ def t_story(ctx):
     cid = r["clips"][0]["id"]
     assert call("POST", f"/api/reels/{r['id']}/clips/{cid}", {"image_refs": ["nope"]})[0] == 400
     c = ok(f"/api/reels/{r['id']}/clips/{cid}", {"image_refs": [mira["id"], harbour["id"]]})
-    assert "Keep these consistent: Mira (character): red scarf, short black hair; The harbour (place)" in c["full_prompt"], c["full_prompt"]
+    assert "Keep these consistent: The harbour (place); Mira (character): red scarf, short black hair" in c["full_prompt"], c["full_prompt"]
+    assert "image_refs" not in c and c["images"]["place"] == harbour["id"] and c["images"]["characters"] == [mira["id"]], c   # ticks become its Images
     # an uploaded picture
     pic = ctx["data"].parent / "mira.png"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=red:s=120x160", "-frames:v", "1", str(pic)], check=True)
@@ -1835,7 +1840,7 @@ def t_story(ctx):
     assert corner[3] < 40, "white should be see-through"
     # removing an item takes it off the clips
     ok(f"/api/reels/{r['id']}/images/{harbour['id']}", method="DELETE")
-    assert reel(r["id"])["clips"][0]["image_refs"] == [mira["id"]]
+    assert "place" not in reel(r["id"])["clips"][0]["images"] and reel(r["id"])["clips"][0]["images"]["characters"] == [mira["id"]]
     ok(f"/api/watermarks/{wm['id']}", method="DELETE")
     ok(f"/api/reels/{r['id']}", method="DELETE")
     ok(f"/api/projects/{p['id']}", method="DELETE")
@@ -2024,7 +2029,7 @@ def t_round4(ctx):
     ok(f"/api/projects/{p['id']}/images/{hero['id']}", method="DELETE")
     old = ok(f"/api/projects/{p['id']}/story", {"kind": "thing", "name": "Old route"})   # the older address still works
     ok(f"/api/projects/{p['id']}/images/{old['id']}", method="DELETE")
-    assert reel(r["id"])["clips"][0]["image_refs"] == []
+    assert "images" not in reel(r["id"])["clips"][0] or not reel(r["id"])["clips"][0]["images"].get("characters")
     # a site's watermark areas for one shape of video
     assert call("POST", "/api/sites/kling/watermarks", {"shape": "round", "areas": []})[0] == 400
     assert call("POST", "/api/sites/kling/watermarks", {"shape": "landscape", "areas": [{"x": 90, "y": 0, "w": 20, "h": 5}]})[0] == 400
@@ -2095,7 +2100,8 @@ def t_scenes(ctx):
     full = reel(v["id"])
     items = {x["name"]: x["id"] for x in full["images"]}
     assert "story" not in full and set(items) == {"Vrindavan", "Flute"}, items
-    assert full["clips"][0]["image_refs"] == [hero["id"], items["Vrindavan"]] and full["clips"][1]["image_refs"] == [items["Flute"]]
+    assert full["clips"][0]["images"] == {"place": items["Vrindavan"], "characters": [hero["id"]]} and full["clips"][1]["images"] == {"things": [items["Flute"]]}, [c.get("images") for c in full["clips"]]
+    assert not any("image_refs" in c for c in full["clips"])
     assert full["clips"][0]["narration"].startswith("राधा") and full["clips"][0]["length"] == 5 and full["clips"][2]["prompt"] == "plain idea"
     assert "_names" not in full["clips"][0] and full["setup"]["language"] == "hi"
     assert call("POST", "/api/reels", {"project_id": p["id"], "title": "Bad", "prompts": [{"visual": "x", "length": -1}]})[0] == 400
@@ -2112,7 +2118,7 @@ def t_scenes(ctx):
     assert mf["music_mood"] == "Epic" and mf["voice"] == "My own recording" and "template" not in mf and mf["setup"]["template"] == "story-card", mf["setup"]
     assert len(mf["clips"]) == 3 and mf["clips"][2]["narration"] == "the end"
     names = {x["name"] for x in mf["images"]}
-    assert names == {"Krishna"} and set(mf["clips"][0]["image_refs"]) == {hero["id"], next(x["id"] for x in mf["images"] if x["name"] == "Krishna")}
+    assert names == {"Krishna"} and set(mf["clips"][0]["images"]["characters"]) == {hero["id"], next(x["id"] for x in mf["images"] if x["name"] == "Krishna")}
     for x in (made, v, r):
         ok(f"/api/reels/{x['id']}", method="DELETE")
     ok(f"/api/projects/{p['id']}", method="DELETE")
@@ -2248,7 +2254,7 @@ def t_openverse(ctx):
     pic = d["results"][0]
     assert pic["width"] == 1080 and pic["height"] == 1920 and {"name": "blue", "accuracy": 0.91} in pic["tags"] and pic["safe"], pic
     im = ok("/api/openverse/images/save", {"id": pic["id"], "tags": "planet, place"})
-    assert not im["existing"] and im["image"]["license"] == "by" and "openverse" in im["image"]["tags"] and "planet" in im["image"]["tags"] and "Pic Maker" in im["image"]["credit"], im
+    assert not im["existing"] and im["image"]["license"] == "by" and im["image"]["source"] == "openverse" and "openverse" not in im["image"]["tags"] and "planet" in im["image"]["tags"] and "Pic Maker" in im["image"]["credit"], im
     assert ok("/api/openverse/images/save", {"id": pic["id"]})["existing"]
     assert call("POST", "/api/openverse/images/save", {"id": "../x"})[0] == 400
     assert ok("/api/openverse/related?kind=images&id=" + pic["id"], method="GET")["results"][0]["id"] == pic["id"]
@@ -2261,7 +2267,7 @@ def t_openverse(ctx):
     assert call("POST", "/api/openverse/save", {"id": nc["id"]})[0] == 400   # limits: only when allowed
     a = ok("/api/openverse/save", {"id": "aaaaaaaa-1111-2222-3333-444444444444"})
     au = a["audio"]
-    assert au.get("tags") == ["openverse"], au   # tagged with where it came from
+    assert au.get("tags") == [] and au["source"] == "openverse", au   # where it came from is its source, not a tag
     assert not a["existing"] and au["license"] == "by" and au["source"] == "openverse" and "Test Artist" in au["credit"] and au["duration"] > 1.5, au
     assert call("GET", "/" + urllib.parse.quote(au["url"]))[0] == 200
     assert ok("/api/openverse/save", {"id": "aaaaaaaa-1111-2222-3333-444444444444"})["existing"]   # once only
@@ -2321,6 +2327,10 @@ class H(BaseHTTPRequestHandler):
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"color=c=blue:s={req['width']}x{req['height']}:d={req['duration']}", "-pix_fmt", "yuv420p", out], check=True)
             data = open(out, "rb").read(); os.remove(out)
             return self.send(200, data, "video/mp4")
+        if self.path == "/score":   # a scorer: how well the file matches its words
+            req = json.loads(body)
+            if not os.path.isfile(req.get("file", "")) or not req.get("text"): return self.send(400, {"error": "send a file and its words"})
+            return self.send(200, {"score": 0.73, "scale": "0-1", "details": {"kind": req["kind"], "words": req["text"]}})
         if self.path.startswith("/cutout"):   # a background remover: the subject on a see-through background
             if len(body) < 100: return self.send(400, {"error": "send a picture"})
             out = tempfile.mktemp(suffix=".png")
@@ -2611,7 +2621,7 @@ def t_videos(ctx):
     FakeCommons.SEEN.clear()
     cv = ok("/api/videos/commons", {"title": x["title"], "quality": "360", "length": 2})["video"]
     assert any(p.endswith(".360p.vp9.webm") for p in FakeCommons.SEEN) and not any(p.endswith("Clouds_timelapse.webm") for p in FakeCommons.SEEN), FakeCommons.SEEN
-    assert cv["license"] == "cc0" and cv["height"] == 360 and "wikimedia commons" in cv["tags"] and abs(cv["duration"] - 2) < 0.2, cv
+    assert cv["license"] == "cc0" and cv["height"] == 360 and cv["source"] == "commons" and "wikimedia commons" not in cv["tags"] and abs(cv["duration"] - 2) < 0.2, cv
     assert ok("/api/videos/commons", {"title": x["title"], "quality": "360", "length": 2})["existing"] is True
     FakeCommons.SEEN.clear()
     ok("/api/videos/commons", {"title": x["title"], "quality": "1080"})   # more than it has: its biggest copy, not the original
@@ -2620,27 +2630,28 @@ def t_videos(ctx):
     assert call("POST", "/api/videos/commons", {"title": x["title"], "quality": "4k"})[0] == 400
     # a project's and a video's Videos lists; a scene's background
     p = ok("/api/projects", {"name": "Bg project", "topic": "t", "site": "kling", "format": "vertical", "videos": [v["id"]]})
-    assert p["videos"] == [v["id"]], p
+    assert [x["video"] for x in p["videos"]] == [v["id"]] and p["videos"][0]["id"].startswith("v-"), p["videos"]   # a list of ids becomes video cards
     assert call("POST", "/api/projects", {"id": p["id"], "videos": ["vid-nope"]})[0] == 400
     r = new_reel(p["id"], "Bg video", ("a", "b"))
     ok(f"/api/reels/{r['id']}", {"videos": [cv["id"]]})
-    assert reel(r["id"])["videos"] == [cv["id"]]
+    assert [x["video"] for x in reel(r["id"])["videos"]] == [cv["id"]]
     c0 = r["clips"][0]["id"]
-    for bad in ({"video": "vid-nope"}, {"motion": "spin"}, {"start": -1}, {"colour": 1}, "x"):
+    for bad in ({"video": "vid-nope"}, {"motion": "spin"}, {"motion": ["snow", "spin"]}, {"motion": ["snow", "rain", "fog", "stars", "dust", "rays", "glow"]}, {"start": -1}, {"colour": 1}, "x"):
         assert call("POST", f"/api/reels/{r['id']}/clips/{c0}", {"bg": bad})[0] == 400, bad
     c = ok(f"/api/reels/{r['id']}/clips/{c0}", {"bg": {"video": v["id"], "start": 0.25}})
     assert c["bg"] == {"video": v["id"], "start": 0.25}, c
     c1 = r["clips"][1]["id"]
-    assert ok(f"/api/reels/{r['id']}/clips/{c1}", {"bg": {"motion": "particles"}})["bg"] == {"motion": "particles"}
+    assert ok(f"/api/reels/{r['id']}/clips/{c1}", {"bg": {"motion": "particles"}})["bg"] == {"motion": ["particles"]}   # one, or several at once
+    assert ok(f"/api/reels/{r['id']}/clips/{c1}", {"bg": {"motion": ["snow", "fireflies", "parallax", "snow"]}})["bg"] == {"motion": ["snow", "fireflies", "parallax"]}
     assert "bg" not in ok(f"/api/reels/{r['id']}/clips/{c1}", {"bg": {}})
     # export names them; import takes names
     ex = ok(f"/api/reels/{r['id']}/export", method="GET")
-    assert ex["videos"] == [cv["id"]] and ex["scenes"][0]["bg"]["video"] == "Sea waves", ex["videos"]   # two saved at two qualities share a name: by id
+    assert [x["video"] for x in ex["videos"]] == [cv["id"]] and ex["scenes"][0]["bg"]["video"] == "Sea waves", ex["videos"]   # cards; two saved at two qualities share a name: by id
     doc = {"videos": ["Sea waves", "No such video"], "scenes": [{"id": c0, "bg": {"video": "Waves full", "start": 1}}, {"id": c1, "bg": {"motion": "clouds"}}]}
     imp = ok(f"/api/reels/{r['id']}/import", {"doc": doc, "apply": True})
     assert any("No such video" in i["where"] for i in imp["issues"]), imp["issues"]
     rr = reel(r["id"])
-    assert rr["videos"] == [v["id"]] and rr["clips"][0]["bg"] == {"video": full["id"], "start": 1} and rr["clips"][1]["bg"] == {"motion": "clouds"}, rr["clips"]
+    assert [x["video"] for x in rr["videos"]] == [v["id"]] and rr["clips"][0]["bg"] == {"video": full["id"], "start": 1} and rr["clips"][1]["bg"] == {"motion": ["clouds"]}, rr["clips"]
     # deleting a video that's used asks first; then it goes to Recently deleted and can come back
     st_, d = call("DELETE", f"/api/videos/{v['id']}")
     assert st_ == 409 and "Bg project" in d["error"], d
@@ -2651,6 +2662,201 @@ def t_videos(ctx):
     ok("/api/bin/restore", {"ids": [item["id"]]})
     assert v["id"] in {x["id"] for x in state()["videos"]} and f.is_file()
 
+def t_failed_builds(ctx):
+    """The Compiling page's Failed part: a compile that stopped says where (its step) and why; ✕ forgets it."""
+    p = ok("/api/projects", {"name": "Fail project", "topic": "t", "site": "kling", "format": "vertical"})
+    r = new_reel(p["id"], "Fail video", ("a",))
+    steps = [{"label": "Generate “Moon”", "state": "done"}, {"label": "Generate “Sea”", "state": "now"}, {"label": "Join the scenes", "state": "waiting"}]
+    ok(f"/api/reels/{r['id']}/progress", {"state": "failed", "error": "No try passed for “Sea”", "steps": steps})
+    f = next(x for x in ok("/api/builds", method="GET")["failed"] if x["video"] == r["id"])
+    assert f["step"] == "Generate “Sea”" and "No try passed" in f["error"] and f["title"] == "Fail video", f
+    ok(f"/api/builds/failed/{r['id']}", method="DELETE")
+    assert r["id"] not in [x["video"] for x in ok("/api/builds", method="GET")["failed"]]
+
+
+def t_media_details(ctx):
+    """Catalog details for pictures, sounds and videos: description, source, aliases (a search saved from adds one; old
+    source tags taken off); Remove background (a local model at once, a website waited for or added by hand) kept as a
+    hidden picture; Accuracy score (a local scorer, or a website's pasted answer); sample instructions; the agents guide."""
+    import socket
+    def free_port():
+        with socket.socket() as so:
+            so.bind(("127.0.0.1", 0)); return so.getsockname()[1]
+    pic = ctx["data"].parent / "md.jpg"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=green:s=200x150", "-frames:v", "1", str(pic)], check=True)
+    im = ok_raw("/api/images/upload?name=Green%20field", pic)
+    for bad in ({"description": "x" * 2001}, {"aliases": ["y" * 101]}, {"aliases": [f"a{i}" for i in range(31)]}, {"source": "z" * 121}):
+        assert call("POST", f"/api/images/{im['id']}", bad)[0] == 400, bad
+    d = ok(f"/api/images/{im['id']}", {"description": "A plain green field", "source": "my camera", "aliases": "meadow, grass\nMeadow"})
+    assert d["description"] == "A plain green field" and d["source"] == "my camera" and d["aliases"] == ["meadow", "grass"], d
+    au = ok_raw("/api/audio/upload?name=Beep", ctx["data"].parent / "ov.mp3") if (ctx["data"].parent / "ov.mp3").exists() else None
+    if au:
+        assert ok(f"/api/audio/{au['id']}", {"description": "a beep", "aliases": ["tone"]})["aliases"] == ["tone"]
+    vid = ok_raw("/api/videos/upload?name=Clip&quality=360", ctx["videos"]["wide"])
+    assert ok(f"/api/videos/{vid['id']}", {"description": "test bars", "aliases": ["bars"]})["description"] == "test bars"
+    # a search it was saved from becomes an alias; the source is a field, not a tag
+    sv = ok("/api/commons/save", {"title": "File:Moon drawing.svg", "q": "full moon"})["image"]
+    assert sv["aliases"] == ["full moon"] and sv["source"] == "commons" and "wikimedia commons" not in sv["tags"], sv
+    idx = json.loads((ctx["data"] / "media" / "image-index.json").read_text())
+    assert next(x for x in idx["images"] if x["id"] == sv["id"])["aliases"] == ["full moon"]
+    # Remove background with a model on this Mac: kept as a hidden picture beside it
+    folder = ctx["data"] / "models" / "stand-in-md"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "serve.py").write_text(STAND_IN_HOST)
+    base = {"type": "service", "start": f"{sys.executable} serve.py --port {{port}}", "health": "/health", "idle_minutes": 10, "start_timeout": 30, "folder": "stand-in-md"}
+    cut = ok("/api/local-models", {**base, "name": "Stand-in remover", "role": "cutout", "port": free_port()})
+    assert call("POST", f"/api/images/{im['id']}/cutout", {"via": "nope"})[0] == 400
+    c = ok(f"/api/images/{im['id']}/cutout", {"via": cut["id"]})["image"]
+    assert c["hidden"] is True and c["parent"] == im["id"] and c["name"] == "Green field" and c["transparent"] is True and c["cutout_by"] == cut["id"], c
+    assert c["tags"] == ["no background"] and c["source"] == "background removal: Stand-in remover" and c["description"] == "A plain green field", c   # who made it is its source, not a tag
+    assert call("POST", f"/api/images/{c['id']}/cutout", {"via": cut["id"]})[0] == 400   # not a cut-out of a cut-out
+    # with a website: it waits for the next picture from it, or one added by hand
+    site = next(x for x in state()["sites"] if x["kind"] == "background-removal" and x.get("type") == "website" and not x.get("local"))
+    w = ok(f"/api/images/{im['id']}/cutout", {"via": site["id"]})
+    assert w["waiting"] is True and w["url"].startswith("http") and w["image"]["cutout_wait"]["site"] == site["id"], w
+    png = ctx["data"].parent / "md.png"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=black@0.0:s=60x60,format=rgba", "-frames:v", "1", str(png)], check=True)
+    st_, up = call("POST", f"/api/images/{im['id']}/cutout/upload", raw=png.read_bytes(), headers={"X-Filename": "cut.png"})
+    assert st_ == 200 and up["image"]["hidden"] and up["image"]["tags"] == ["no background"] and up["image"]["source"] == "background removal: " + site["name"], up
+    assert "cutout_wait" not in next(x for x in state()["images"] if x["id"] == im["id"])
+    # Accuracy score: a scorer on this Mac, then a website's answer pasted in
+    sc = ok("/api/local-models", {**base, "name": "Stand-in scorer", "role": "score", "port": free_port()})
+    r = ok(f"/api/images/{im['id']}/score", {"via": sc["id"]})
+    assert r["score"]["score"] == 0.73 and r["score"]["sent"] == {"title": "Green field", "description": "A plain green field"} and "words" in r["score"]["output"], r
+    ws = next(x for x in state()["sites"] if x["kind"] == "scoring" and not x.get("local") and "video" in x["media"])   # a scorer for videos
+    assert call("POST", f"/api/videos/{vid['id']}/score", {"via": ws["id"]})[0] == 400   # paste what it said
+    r = ok(f"/api/videos/{vid['id']}/score", {"via": ws["id"], "output": "CLIP score: 31.4"})
+    assert r["score"]["score"] == 31.4 and r["accuracy"][0]["by_name"] == ws["name"], r
+    assert call("POST", f"/api/images/{im['id']}/score", {"via": cut["id"]})[0] == 400   # not a scorer
+    assert len(next(x for x in state()["images"] if x["id"] == im["id"])["accuracy"]) == 1
+    for m in (cut, sc):
+        ok(f"/api/local-models/{m['id']}/stop"); ok(f"/api/local-models/{m['id']}", method="DELETE")
+    # what scorers and removers work on (Connections → Video / Image / Audio based): from the line's name, its note, or the owner's choice
+    sites = {x["name"]: x for x in state()["sites"]}
+    assert sites["CLIPScore"]["media"] == ["image"] and sites["VBench Leaderboard"]["media"] == ["video"] and sites["Audiobox Aesthetics"]["media"] == ["audio"], [sites[n]["media"] for n in ("CLIPScore", "VBench Leaderboard", "Audiobox Aesthetics")]
+    assert sites["Hugging Face Spaces API"]["media"] == ["image", "video", "audio"] and sites["remove.bg"]["media"] == ["image"]
+    vr = [x for x in state()["sites"] if x["kind"] == "background-removal" and x["media"] == ["video"]]
+    assert vr, "video background removers"
+    assert call("POST", f"/api/images/{im['id']}/cutout", {"via": vr[0]["id"]})[0] == 400   # a video remover, not for pictures
+    assert call("POST", f"/api/images/{im['id']}/score", {"via": sites["VBench Leaderboard"]["id"], "output": "1"})[0] == 400   # scores videos, not pictures
+    assert ok(f"/api/images/{im['id']}/score", {"via": sites["Hugging Face Spaces API"]["id"], "output": "0.5"})["score"]["score"] == 0.5
+    own = ok("/api/sites", {"name": "TEST my audio scorer (delete me)", "url": "https://example.org/score", "kind": "scoring", "media": "audio"})
+    assert own["media"] == ["audio"] and next(x for x in state()["sites"] if x["id"] == own["id"])["media"] == ["audio"]
+    assert call("POST", "/api/sites", {"name": "TEST bad (delete me)", "url": "https://example.org/x", "kind": "scoring", "media": "smell"})[0] == 400
+    ok(f"/api/sites/{own['id']}", method="DELETE")
+    lmv = ok("/api/local-models", {**base, "name": "Stand-in video remover", "role": "cutout", "port": free_port(), "media": ["video"]})
+    assert lmv["media"] == ["video"] and next(x for x in state()["sites"] if x["id"] == lmv["id"])["media"] == ["video"]
+    assert call("POST", f"/api/images/{im['id']}/cutout", {"via": lmv["id"]})[0] == 400
+    ok(f"/api/local-models/{lmv['id']}", method="DELETE")
+    # hidden: pictures, sounds and videos alike
+    for kind, item in (("images", im), ("videos", vid)) + ((("audio", au),) if au else ()):
+        assert ok(f"/api/{kind}/{item['id']}", {"hidden": True})["hidden"] is True
+        assert "hidden" not in ok(f"/api/{kind}/{item['id']}", {"hidden": False})
+    # sample instructions and the agents guide (the agents/ folder, main.md first)
+    smp = ok("/api/instructions/samples", method="GET")["samples"]
+    assert len(smp) >= 20 and all(x["title"] and x["text"] and x["group"] for x in smp), smp[:2]
+    ok("/api/instructions", {"title": smp[0]["title"], "text": smp[0]["text"], "group": smp[0]["group"], "by": "sample"})
+    assert next(x for x in ok("/api/instructions/samples", method="GET")["samples"] if x["title"] == smp[0]["title"])["have"] is True
+    g = ok("/api/docs/agents", method="GET")
+    assert g["files"][:3] == ["main.md", "user-instructions.md", "rules.md"] and g["text"].startswith("# Pixel Studios: guide for AI agents (start here)"), g["files"]
+    assert "sample-user-instructions.md" in g["files"] and "## Rules" in g["text"]
+
+
+def t_generate(ctx):
+    """Cards got from a prompt (card.gen): a picture card (a video's or project's character, place or thing) or a video
+    card; a search's results tried in order, scored by a scorer on this Mac (kept only at or above the threshold), the
+    background removed for a thing, the last one kept or a stop when none passes; kept in the Catalog (description =
+    prompt, tagged auto generated, its source not a tag) and linked to the card; a video's gen_due lists what to make."""
+    import socket
+    def free_port():
+        with socket.socket() as so:
+            so.bind(("127.0.0.1", 0)); return so.getsockname()[1]
+    folder = ctx["data"] / "models" / "stand-in-gen"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "serve.py").write_text(STAND_IN_HOST)
+    base = {"type": "service", "start": f"{sys.executable} serve.py --port {{port}}", "health": "/health", "idle_minutes": 10, "start_timeout": 30, "folder": "stand-in-gen"}
+    sc = ok("/api/local-models", {**base, "name": "Gen scorer", "role": "score", "port": free_port()})   # always 0.73
+    vsc = ok("/api/local-models", {**base, "name": "Gen video scorer", "role": "score", "port": free_port(), "media": ["video"]})
+    cut = ok("/api/local-models", {**base, "name": "Gen remover", "role": "cutout", "port": free_port()})
+    gens = {g["id"]: g for g in state()["generators"]}
+    assert {"wikimedia-commons", "openverse-images", "lottiefiles", "wikimedia-commons-videos"} <= set(gens) and gens["wikimedia-commons-videos"]["medium"] == "video", gens
+    p = ok("/api/projects", {"name": "Gen project", "topic": "t", "site": "kling", "format": "vertical"})
+    r = new_reel(p["id"], "Gen video", ("a", "b"))
+    imgs = f"/api/reels/{r['id']}/images"
+    place = ok(imgs, {"kind": "place", "name": "The moon", "notes": ""})   # a card with no picture yet
+    for bad in ({"prompt": "", "via": "wikimedia-commons"}, {"prompt": "moon", "via": "kling"}, {"prompt": "moon", "via": "wikimedia-commons-videos"}, {"prompt": "moon", "via": "lottiefiles"},
+                {"prompt": "moon", "via": "wikimedia-commons", "tries": 9}, {"prompt": "moon", "via": "wikimedia-commons", "score": {"via": cut["id"], "threshold": 1}},
+                {"prompt": "moon", "via": "wikimedia-commons", "cutout": {"via": cut["id"]}}):
+        assert call("POST", imgs, {"id": place["id"], "gen": bad})[0] == 400, bad
+    # a scene names the card before it has its picture
+    cid = r["clips"][0]["id"]
+    assert ok(f"/api/reels/{r['id']}/clips/{cid}", {"images": {"place": place["id"]}})["images"]["place"] == place["id"]
+    assert call("POST", f"/api/reels/{r['id']}/clips/{cid}", {"images": {"place": "s-nope"}})[0] == 400
+    # none passes and it must: a stop
+    g = {"prompt": "moon", "via": "wikimedia-commons", "tries": 2, "on_fail": "fail", "score": {"via": sc["id"], "threshold": 0.9}}
+    x = ok(imgs, {"id": place["id"], "gen": g})
+    assert x["gen_due"] is True and x["gen"]["tries"] == 2, x
+    assert [d["id"] for d in reel(r["id"])["gen_due"]] == [place["id"]]
+    st_, d = call("POST", f"{imgs}/{place['id']}/generate")
+    assert st_ == 422 and "No try passed" in d["error"], d
+    # none passes, keep the last
+    g["on_fail"] = "last"
+    ok(imgs, {"id": place["id"], "gen": g})
+    d = ok(f"{imgs}/{place['id']}/generate")
+    assert d["passed"] is False and len(d["attempts"]) == 2 and all(a["score"] == 0.73 and not a["ok"] for a in d["attempts"]), d
+    # it passes: the first result is kept, the card gets its picture
+    g["score"]["threshold"] = 0.5
+    ok(imgs, {"id": place["id"], "gen": g})
+    d = ok(f"{imgs}/{place['id']}/generate")
+    assert d["passed"] is True and len(d["attempts"]) == 1, d
+    im = next(y for y in state()["images"] if y["id"] == d["id"])
+    assert im["description"] == "moon" and "auto generated" in im["tags"] and "place" in im["tags"] and "moon" in im["aliases"] and im["source"] == "commons" and "wikimedia commons" not in im["tags"], im
+    card = next(y for y in reel(r["id"])["images"] if y["id"] == place["id"])
+    assert card["library"] == d["id"] and card["image"] and card["gen"]["result"]["id"] == d["id"], card
+    assert reel(r["id"])["gen_due"] == []
+    g["prompt"] = "full moon"
+    ok(imgs, {"id": place["id"], "gen": g})
+    assert [x["id"] for x in reel(r["id"])["gen_due"]] == [place["id"]]   # changed: made again at the next Compile
+    # each source's own options (as its search pop-up has them), checked, kept and used: Commons' kind of file
+    assert gens["wikimedia-commons"]["options"] and any(o["key"] == "type" for o in gens["wikimedia-commons"]["options"]), gens["wikimedia-commons"]
+    for bad in ({"type": "gif"}, {"nope": 1}, {"minw": "wide"}, {"transparent": "yes"}):
+        assert call("POST", imgs, {"kind": "thing", "name": "Bad", "gen": {"prompt": "x", "via": "wikimedia-commons", "options": bad}})[0] == 400, bad
+    rk = ok(imgs, {"kind": "thing", "name": "Rocket", "gen": {"prompt": "rocket", "via": "wikimedia-commons", "options": {"type": "png", "minw": "100", "transparent": False}}})
+    assert rk["gen"]["options"]["type"] == "png", rk
+    FakeCommons.BUSY = 1   # Commons says "too many searches" once: the studio waits and asks again, and the card is made
+    d = ok(f"{imgs}/{rk['id']}/generate")
+    assert FakeCommons.BUSY == 0
+    assert next(y for y in state()["images"] if y["id"] == d["id"])["file"].endswith(".png"), d   # only PNGs were searched
+    # generated only when the card has none: a picture picked by hand is kept, never made again (even after a change)
+    hand = ok(imgs, {"kind": "thing", "name": "Hand-picked"})
+    ok(f"{imgs}/{hand['id']}/image?from_image={d['id']}")
+    hand = ok(imgs, {"id": hand["id"], "gen": {"prompt": "something else", "via": "wikimedia-commons"}})
+    assert hand["image"] and hand["gen_due"] is False and hand["id"] not in [x["id"] for x in reel(r["id"])["gen_due"]], hand
+    # a project's thing: its background removed first (a photo), the cut-out linked; due for a video only once a scene names it
+    pimgs = f"/api/projects/{p['id']}/images"
+    th = ok(pimgs, {"kind": "thing", "name": "Planet", "notes": "", "gen": {"prompt": "planet", "via": "openverse-images", "cutout": {"via": cut["id"]}}})
+    assert th["id"] not in [x["id"] for x in reel(r["id"])["gen_due"]]
+    ok(f"/api/reels/{r['id']}/clips/{cid}", {"images": {"place": place["id"], "things": [th["id"]]}})
+    due = {x["id"]: x for x in reel(r["id"])["gen_due"]}
+    assert due[th["id"]]["owner"] == "project" and due[th["id"]]["list"] == "images", due
+    d = ok(f"{pimgs}/{th['id']}/generate")
+    cutimg = next(y for y in state()["images"] if y["id"] == d["id"])
+    assert cutimg["hidden"] is True and cutimg["parent"] and cutimg["transparent"] is True and cutimg["tags"] == ["no background"] and cutimg["source"].startswith("background removal"), cutimg
+    assert next(y for y in next(q for q in state()["projects"] if q["id"] == p["id"])["images"] if y["id"] == th["id"])["library"] == d["id"]
+    # a video card, kept small and short; a scene's background names the card
+    vc = ok(f"/api/reels/{r['id']}/videos", {"name": "Clouds", "gen": {"prompt": "clouds", "via": "wikimedia-commons-videos", "score": {"via": vsc["id"], "threshold": 0.5}}})
+    assert vc["id"].startswith("v-") and vc["video"] == "" and vc["gen_due"] is True, vc
+    assert call("POST", f"/api/reels/{r['id']}/videos", {"name": "Bad", "gen": {"prompt": "x", "via": "wikimedia-commons"}})[0] == 400   # a picture search for a video
+    assert ok(f"/api/reels/{r['id']}/clips/{cid}", {"bg": {"video": vc["id"]}})["bg"] == {"video": vc["id"]}
+    d = ok(f"/api/reels/{r['id']}/videos/{vc['id']}/generate")
+    v = next(y for y in state()["videos"] if y["id"] == d["id"])
+    assert v["quality"] == "480" and v["duration"] <= 30.5 and "auto generated" in v["tags"] and v["source"] == "commons", v
+    assert next(y for y in reel(r["id"])["videos"] if y["id"] == vc["id"])["video"] == d["id"]
+    ok(f"/api/reels/{r['id']}/videos/{vc['id']}", method="DELETE")
+    assert vc["id"] not in [y["id"] for y in reel(r["id"])["videos"]]
+    assert call("POST", f"{imgs}/s-nope/generate")[0] == 404
+    for m in (sc, vsc, cut):
+        ok(f"/api/local-models/{m['id']}/stop"); ok(f"/api/local-models/{m['id']}", method="DELETE")
 
 def t_commons(ctx):
     """Wikimedia Commons: search by kind of file and shape, only free-to-use licences (share-alike only when asked),
@@ -2692,7 +2898,7 @@ def t_commons(ctx):
         assert call("POST", "/api/commons/save", bad)[0] == 400, bad
     sv = ok("/api/commons/save", {"title": "File:Moon drawing.svg", "tags": "thing, space"})["image"]
     text = (ctx["data"] / sv["file"]).read_text()
-    assert sv["kind"] == "svg" and sv["tags"] == ["thing", "space", "wikimedia commons"] and sv["license"] == "cc0" and sv["source"] == "commons" and "<script" not in text and "onclick" not in text, (sv, text)
+    assert sv["kind"] == "svg" and sv["tags"] == ["thing", "space"] and sv["license"] == "cc0" and sv["source"] == "commons" and "<script" not in text and "onclick" not in text, (sv, text)
     assert ok("/api/commons/save", {"title": "File:Moon drawing.svg"})["existing"] is True
     pic = ok("/api/commons/save", {"title": "File:Red rocket.png"})["image"]
     assert pic["kind"] == "picture" and pic["file"].endswith(".png") and pic["license"] == "by" and "Ana Painter" in pic["credit"], pic
@@ -2734,7 +2940,7 @@ def t_lottie(ctx):
     for bad in ({}, {"id": 3}, {"id": 5}, {"id": 99}, {"id": 1, "tags": ["x" * 31]}):
         assert call("POST", "/api/lottie/save", bad)[0] in (400, 404), bad
     im = ok("/api/lottie/save", {"id": 1, "tags": "thing, animal"})["image"]
-    assert im["kind"] == "lottie" and im["tags"] == ["thing", "animal", "lottiefiles", "animated"] and im["source"] == "lottiefiles" and im["file"].endswith(".png"), im
+    assert im["kind"] == "lottie" and im["tags"] == ["thing", "animal", "animated"] and im["source"] == "lottiefiles" and im["file"].endswith(".png"), im
     assert im["lottie"].startswith("media/images/lottie/") and im["lottie_url"] == "user-data/" + im["lottie"] and im["lottie_info"]["seconds"] == 2.0 and im["license_name"] == "Lottie Simple License", im
     assert (ctx["data"] / im["lottie"]).is_file() and (ctx["data"] / im["file"]).is_file()
     assert ok("/api/lottie/save", {"id": 1})["existing"] is True
@@ -2916,7 +3122,7 @@ def t_import(ctx):
     assert names["Mira"]["library"] == mira["id"] and names["Mira"]["notes"] == "red scarf" and names["Ghost"]["kind"] == "thing" and not names["Ghost"]["image"], names
     assert "Imp Ball" in names and names["Imp Ball"]["library"] == ball["id"]   # a picture a scene uses joins the video's images
     cl = full["clips"]
-    assert cl[0]["prompt"] == "second, changed" and cl[0]["narration"] == "Namaste" and cl[0]["image_refs"] == [names["Mira"]["id"]] and "length" not in cl[0], cl[0]
+    assert cl[0]["prompt"] == "second, changed" and cl[0]["narration"] == "Namaste" and cl[0]["images"]["characters"] == [names["Mira"]["id"]] and "image_refs" not in cl[0] and "length" not in cl[0], cl[0]
     assert cl[1]["images"]["things"] == [ball["id"]] * 10, cl[1]["images"]
     assert cl[2]["prompt"] == "a new scene, just its idea" and len(cl) == 3, [x["prompt"] for x in cl]
     # add after, and remove the scenes a document doesn't have
@@ -3027,7 +3233,7 @@ def t_project_import(ctx):
     assert sorted(r["title"] for r in reels) == ["First", "Parked"], [r["title"] for r in reels]
     first = reel(next(r["id"] for r in reels if r["title"] == "First"))
     assert [x["prompt"] for x in first["clips"]] == ["", "second idea"] and first["clips"][0]["narration"] == "Ek", first["clips"]
-    assert first["clips"][0]["image_refs"] == [pimgs["Hero"]["id"]] and first["clips"][0]["images"]["characters"] == [hero["id"]]
+    assert "image_refs" not in first["clips"][0] and first["clips"][0]["images"]["characters"] == [pimgs["Hero"]["id"]], first["clips"][0]   # a name that's a card names the card (it has the Hero picture)
     parked = reel(next(r["id"] for r in reels if r["title"] == "Parked"))
     assert parked["stage"] == "script" and parked["script"] == "Just a script" and "length" not in parked["clips"][0]
     for r in reels:
@@ -3069,6 +3275,56 @@ def t_morphs(ctx):
 
 
 
+def t_import_gen(ctx):
+    """A video document whose cards are got at Compile (gen on images and videos cards), its scenes naming those cards
+    by name or by the document's own ids before they have files; kept on export and on a second import."""
+    gen = {"prompt": "ripe banana", "via": "wikimedia-commons", "tries": 2, "on_fail": "last", "options": {"type": "svg"}}
+    doc = {"title": "Banana market", "images": [
+              {"id": "s-banmkt", "name": "Banana market", "kind": "place", "notes": "a busy fruit market", "gen": {"prompt": "fruit market", "via": "wikimedia-commons"}},
+              {"name": "Banana", "kind": "thing", "gen": gen},
+              {"name": "Bad gen", "kind": "thing", "gen": {"prompt": "x", "via": "kling"}}],
+           "videos": [{"id": "v-sky", "name": "Sky", "gen": {"prompt": "clouds", "via": "wikimedia-commons-videos"}}],
+           "scenes": [{"prompt": "the market", "images": {"place": "s-banmkt", "things": ["Banana"]}, "bg": {"video": "v-sky"}},
+                      {"prompt": "close up", "images": {"things": ["banana"]}, "bg": {"video": "Sky"}}]}
+    c = ok("/api/reels/import", {"project_id": "cinematic-nature", "doc": doc})
+    by = {x["id"]: x for x in c["issues"]}
+    assert set(by) == {"images[2].gen"}, by   # only the bad gen: the scenes find the document's cards while checking
+    a = ok("/api/reels/import", {"project_id": "cinematic-nature", "doc": doc, "apply": True})
+    r = reel(a["reel"]["id"])
+    cards = {x["name"]: x for x in r["images"]}
+    assert cards["Banana"]["gen"]["options"] == {"type": "svg"} and cards["Banana market"]["gen"]["prompt"] == "fruit market" and "gen" not in cards["Bad gen"], cards
+    sky = next(v for v in r["videos"] if v["name"] == "Sky")
+    assert sky["gen"]["via"] == "wikimedia-commons-videos" and sky["gen_due"] is True, sky
+    c0, c1 = r["clips"]
+    assert c0["images"] == {"place": cards["Banana market"]["id"], "things": [cards["Banana"]["id"]]} and c0["bg"] == {"video": sky["id"]}, c0
+    assert c1["images"]["things"] == [cards["Banana"]["id"]] and c1["bg"] == {"video": sky["id"]}, c1
+    assert {d["id"] for d in r["gen_due"]} == {cards["Banana market"]["id"], cards["Banana"]["id"], sky["id"]}, r["gen_due"]   # Compile makes them first
+    # exported: cards with their gen (not what they made), scenes naming cards by name; imported again: the same cards
+    st_, ex = call("GET", f"/api/reels/{r['id']}/export")
+    assert st_ == 200, ex
+    if True:
+        ei = {x["name"]: x for x in ex["images"]}
+        assert ei["Banana"]["gen"]["prompt"] == "ripe banana" and "result" not in ei["Banana"]["gen"], ei
+        assert ex["videos"][0]["gen"]["prompt"] == "clouds" and ex["scenes"][0]["images"]["things"] == ["Banana"] and ex["scenes"][0]["bg"]["video"] == "Sky", ex["scenes"][0]
+        ok(f"/api/reels/{r['id']}/import", {"doc": ex, "apply": True})
+        r2 = reel(r["id"])
+        assert [v["id"] for v in r2["videos"]] == [sky["id"]] and r2["clips"][0]["bg"] == {"video": sky["id"]}, r2["videos"]
+        assert r2["clips"][0]["images"]["things"] == [cards["Banana"]["id"]], r2["clips"][0]
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    # a project document's common cards keep their gen too, and its videos' scenes name them
+    pdoc = {"format": "pixel-studios-project", "version": 1, "project": {"name": "Gen import project", "site": "kling"},
+            "images": [{"name": "Lab", "kind": "place", "gen": {"prompt": "laboratory", "via": "wikimedia-commons"}}, {"name": "Bad", "kind": "thing", "gen": {"prompt": "x", "via": "kling"}}],
+            "videos": [{"title": "One", "scenes": [{"prompt": "in the lab", "images": {"place": "Lab"}}]}]}
+    pc = ok("/api/projects/import", {"doc": pdoc})
+    assert "project.images[1].gen" in {x["id"] for x in pc["issues"]}, pc["issues"]
+    pa = ok("/api/projects/import", {"doc": pdoc, "apply": True})
+    pj = next(x for x in state()["projects"] if x["id"] == pa["project"]["id"])
+    lab = next(x for x in pj["images"] if x["name"] == "Lab")
+    assert lab["gen"]["prompt"] == "laboratory" and "gen" not in next(x for x in pj["images"] if x["name"] == "Bad"), pj["images"]
+    one = reel(next(x["id"] for x in state()["reels"] if x["project"] == pj["id"]))
+    assert one["clips"][0]["images"]["place"] == lab["id"] and [d["id"] for d in one["gen_due"]] == [lab["id"]], (one["clips"][0], one["gen_due"])
+
+
 def t_video_import(ctx):
     """New video → Import from JSON: a whole video in a project from one document, checked against the project first."""
     doc = {"title": "Imported video", "setup": {"language": "hi", "template": "Story crd"}, "images": [{"name": "Moon", "kind": "place"}],
@@ -3085,7 +3341,7 @@ def t_video_import(ctx):
     a = ok("/api/reels/import", {"project_id": "cinematic-nature", "doc": doc, "apply": True})
     r = reel(a["reel"]["id"])
     assert r["title"] == "Imported video" and r["project"] == "cinematic-nature" and r["stage"] == "script" and r["language"] == "hi" and r["template"] == "story-card", r
-    assert [x["prompt"] for x in r["clips"]] == ["", "second idea", ""] and r["clips"][0]["image_refs"] == [r["images"][0]["id"]], r["clips"]
+    assert [x["prompt"] for x in r["clips"]] == ["", "second idea", ""] and r["images"][0]["id"] in json.dumps(r["clips"][0]["images"]) and "image_refs" not in r["clips"][0], r["clips"]
     assert a["issues"] == []
     ok(f"/api/reels/{r['id']}", method="DELETE")
 
@@ -3129,7 +3385,7 @@ GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, 
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "failed_builds": t_failed_builds}
 
 
 # ================================================================ runner
@@ -3217,7 +3473,7 @@ def main():
     for port, h in ((IG_PORT, FakeInstagram), (G_PORT, FakeGoogle), (OV_PORT, FakeOpenverse), (CM_PORT, FakeCommons), (LT_PORT, FakeLottie)):
         threading.Thread(target=ThreadingHTTPServer(("127.0.0.1", port), h).serve_forever, daemon=True).start()
     env = {**os.environ, "PIXEL_STUDIOS_DATA": str(data), "PIXEL_STUDIOS_PORT": str(PORT),
-           "PIXEL_STUDIOS_SETTINGS": str(tmp / "settings.txt"), "PIXEL_STUDIOS_CHUNK": str(CHUNK), "PIXEL_STUDIOS_FAST_SCHEDULE": "1"}
+           "PIXEL_STUDIOS_SETTINGS": str(tmp / "settings.txt"), "PIXEL_STUDIOS_CHUNK": str(CHUNK), "PIXEL_STUDIOS_FAST_SCHEDULE": "1", "PIXEL_STUDIOS_RATE_WAIT": "1"}
     log = open(tmp / "server.log", "w")
     proc = subprocess.Popen(SERVERS[a.server], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     passed, failed = [], []

@@ -56,6 +56,7 @@ public final class Config {
                         "domains", U.splitDomains(parts.length > 3 ? parts[3] : ""),
                         "plan", parts.length > 4 && !parts[4].isEmpty() ? parts[4] : "free + paid", "custom", false,
                         "kind", SITE_KEYS.get(key), "type", key.endsWith("api") ? "api" : "website");
+                if (KEY_MEDIA.containsKey(key)) site.put("media", List.of(KEY_MEDIA.get(key)));   // which media a scorer or remover works on
                 if (parts.length > 5 && parts[5].startsWith("https://")) site.put("test", parts[5]);   // an open API's Test address
                 if (parts.length > 6 && parts[6].startsWith("{")) site.put("test_body", parts[6]);    // and what it sends (JSON: then it's a POST)
                 BUILTIN_SITES.put((String) site.get("id"), site);
@@ -99,6 +100,9 @@ public final class Config {
     public static final java.util.List<String> KINDS = java.util.List.of("video", "clipping", "captions", "audio", "images", "scoring", "background-removal");   // background-removal: cuts a picture's subject out (a prop without a background)
     /** settings.txt line names → the section each fills: "…site" lines are websites, "…api" lines open APIs. The older
      *  names (site, clipsite, capsite, scoresite) still work. */
+    /** The kinds of media a scorer or background remover works on (Connections → Video / Image / Audio based). */
+    public static final List<String> MEDIA = List.of("image", "video", "audio");
+    static final Map<String, String> KEY_MEDIA = new LinkedHashMap<>();
     public static final Map<String, String> SITE_KEYS = new LinkedHashMap<>();
     static {
         Map<String, String> word = new LinkedHashMap<>();
@@ -107,6 +111,39 @@ public final class Config {
         for (var e : word.entrySet()) { SITE_KEYS.put(e.getKey() + "site", e.getValue()); SITE_KEYS.put(e.getKey() + "api", e.getValue()); }
         SITE_KEYS.putAll(Map.of("site", "video", "clipsite", "clipping", "capsite", "captions", "scoresite", "scoring", "scoreapi", "scoring",
                 "removalsite", "background-removal", "removalapi", "background-removal"));
+        for (String m : MEDIA) for (String t : List.of("site", "api")) {   // imagescoringsite, videoremovalapi…: scoring and background removal for one kind of media
+            SITE_KEYS.put(m + "scoring" + t, "scoring");
+            SITE_KEYS.put(m + "removal" + t, "background-removal");
+            KEY_MEDIA.put(m + "scoring" + t, m);
+            KEY_MEDIA.put(m + "removal" + t, m);
+        }
+    }
+
+    /** Kinds of connection that work on one kind of media, so they're listed under each (scoring, background removal). */
+    public static final List<String> BY_MEDIA = List.of("scoring", "background-removal");
+
+    /** What a scoring or background-removal connection works on: its own "media" (a list or one name), else read from
+     *  the start of its note ("Images:", "Video:", "Audio:", "Images, Video, Audio:"), else pictures. Others: none. */
+    public static List<String> siteMedia(Map<String, Object> site) {
+        if (site == null || !BY_MEDIA.contains(siteKind(site))) return List.of();
+        List<String> out = new ArrayList<>();
+        Object m = site.get("media");
+        for (Object o : m instanceof List<?> l ? l : m == null || "".equals(m) ? List.of() : List.of(m)) { String v = String.valueOf(o).strip(); if (MEDIA.contains(v) && !out.contains(v)) out.add(v); }
+        if (!out.isEmpty()) return out;
+        String note = U.str(site, "note"), head = note.contains(":") ? note.substring(0, note.indexOf(':')).toLowerCase(java.util.Locale.ROOT) : "";
+        if (head.length() < 40) {
+            if (head.contains("image")) out.add("image");
+            if (head.contains("video")) out.add("video");
+            if (head.contains("audio")) out.add("audio");
+        }
+        return out.isEmpty() ? List.of("image") : out;
+    }
+
+    /** A "media" value as given (a list or one name), checked; null when bad. */
+    public static List<Object> mediaList(Object v) {
+        List<Object> out = new ArrayList<>();
+        for (Object o : v instanceof List<?> l ? l : v == null || "".equals(v) ? List.of() : List.of(v)) { String s = String.valueOf(o).strip(); if (!MEDIA.contains(s)) return null; if (!out.contains(s)) out.add(s); }
+        return out;
     }
     /** A kind as it's named now (older records said generation, caption and image). */
     public static String normKind(String k) { return switch (k) { case "generation" -> "video"; case "caption" -> "captions"; case "image" -> "images"; default -> k; }; }

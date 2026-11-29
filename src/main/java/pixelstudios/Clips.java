@@ -156,11 +156,11 @@ final class Clips {
                         for (Object o : U.list(body.get("image_refs"))) if (Story.item(reel, String.valueOf(o)) == null) return Api.Resp.err(400, "No character or place '" + o + "' in this video.");
                     }
                     if (body.containsKey("images")) {   // this scene's own pictures, from your images: {place, characters, things}
-                        String bad = Templates.picturesError(body.get("images"));
+                        String bad = Templates.picturesError(body.get("images"), reel);
                         if (bad != null) return Api.Resp.err(400, "Images: " + bad);
                     }
                     if (body.containsKey("bg")) {   // its background besides the place picture: a video, and motion over a picture
-                        String bad = Videos.bgError(body.get("bg"));
+                        String bad = Videos.bgError(body.get("bg"), reel);
                         if (bad != null) return Api.Resp.err(400, "BG: " + bad);
                     }
                     String badScene = Scenes.sceneError(body);
@@ -173,6 +173,7 @@ final class Clips {
                         if (pics.isEmpty()) clip.remove("images"); else clip.put("images", pics);
                     }
                     if (body.containsKey("bg")) { Map<String, Object> bg = Videos.cleanBg(body.get("bg")); if (bg.isEmpty()) clip.remove("bg"); else clip.put("bg", bg); }
+                    Story.refsToImages(reel, clip);   // "In this scene" ticks (image_refs) become its own pictures
                     if (body.containsKey("edit") && U.num(clip, "duration") > 0) {   // the end is never past the clip's length; no edit = the whole clip
                         double d = U.num(clip, "duration");
                         Map<String, Object> e = body.get("edit") == null ? U.obj("start", 0.0, "end", U.round3(d)) : U.map(clip.get("edit"));

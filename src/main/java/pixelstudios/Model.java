@@ -253,6 +253,8 @@ public final class Model {
         out.put("phase", phase(reel));
         out.put("kind", isClipping(project(reel)) ? "clipping" : "generation");
         out.put("project_id", reel.get("project"));
+        out.put("gen_due", Generate.dueFor(reel));   // cards to generate first (Compile does): its own, and its project's its scenes name
+        Cards.decorate(reel).forEach((k, v) -> { if (k.equals("images") || k.equals("videos")) out.put(k, v); });
         out.put("format", projectFormat(project(reel)));
         List<Object> clips = new ArrayList<>();
         for (Map<String, Object> c : U.maps(reel.get("clips"))) clips.add(clipOut(reel, c));

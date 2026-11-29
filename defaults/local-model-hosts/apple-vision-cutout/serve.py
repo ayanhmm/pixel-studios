@@ -36,7 +36,6 @@ def cutout(data: bytes, crop: bool):
         info = json.loads(r.stdout.strip().splitlines()[-1])
         return out.read_bytes(), info
 
-
 class Handler(BaseHTTPRequestHandler):
     def send(self, code, body, ctype="application/json", headers=None):
         if isinstance(body, (dict, list)):

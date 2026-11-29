@@ -3,9 +3,21 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let S = { sites: [], projects: [], reels: [], connections: {}, config: {} };
-// Connections' sections by address (/connections/video…): see addr() below.
-const CONN_ADDR = { sites: "video", "clip-sites": "clipping", "cap-sites": "captions", audio: "audio", images: "images", "score-sites": "scoring", "bg-sites": "background-removal" };
-const ADDR_CONN = Object.fromEntries(Object.entries(CONN_ADDR).map(([k, v]) => [v, k]));
+// Connections (2026-11-29): three groups along the top (Video based, Image based, Audio based), each with its sections as
+// sub-tabs. [group, label, icon, [[page, address, label, kind of site, medium (scorers and removers), icon]]]. Addresses:
+// /connections/<group>/<section>; the older one-part ones (/connections/video, /connections/scoring…) still open.
+const CONN_GROUPS = [
+  ["video", "Video based", "video-sites", [["sites", "generation", "Generation", "video", "", "video-sites"], ["clip-sites", "clipping", "Clipping", "clipping", "", "video-clipping"],
+    ["score-video", "scoring", "Scoring", "scoring", "video", "scoring"], ["bg-video", "background-removal", "Background removal", "background-removal", "video", "background-removal"]]],
+  ["image", "Image based", "images", [["images", "generation", "Generation", "images", "", "images"], ["score-sites", "scoring", "Scoring", "scoring", "image", "scoring"],
+    ["bg-sites", "background-removal", "Background removal", "background-removal", "image", "background-removal"]]],
+  ["audio", "Audio based", "audio", [["audio", "generation", "Generation", "audio", "", "audio"], ["cap-sites", "captions", "Captions", "captions", "", "captions"],
+    ["score-audio", "scoring", "Scoring", "scoring", "audio", "scoring"]]]];
+const CONN_PAGE = {};
+CONN_GROUPS.forEach(([g, gl, gic, subs]) => subs.forEach(([pg, sub, l, kind, medium, ic]) => { CONN_PAGE[pg] = { group: g, groupLabel: gl, groupIcon: gic, sub, label: l, kind, medium, icon: ic }; }));
+const CONN_ADDR = Object.fromEntries(Object.entries(CONN_PAGE).map(([pg, x]) => [pg, `${x.group}/${x.sub}`]));
+const ADDR_CONN = { ...Object.fromEntries(Object.entries(CONN_ADDR).map(([k, v]) => [v, k])),
+  video: "sites", clipping: "clip-sites", captions: "cap-sites", audio: "audio", images: "images", image: "images", scoring: "score-sites", "background-removal": "bg-sites" };   // older addresses
 let view = parseHash();
 // Page choices only (sorting, filters, folded groups, theme). Carried over from the app's old name once.
 const prefs = JSON.parse(localStorage.getItem("pixelstudios-prefs") || localStorage.getItem("reelstudio-prefs") || "{}");
@@ -29,14 +41,14 @@ function addr(a, b = "") {   // a page (and its sub-page) → its address
   return `/${encodeURIComponent(a)}${b ? "/" + encodeURIComponent(b) : ""}`;
 }
 function parseHash() {
-  const [, a = "", b = ""] = location.pathname.split("/").map((x) => decodeURIComponent(x));
-  if (a === "connections") return { page: ADDR_CONN[b] || "sites", reelId: "" };
+  const [, a = "", b = "", c = ""] = location.pathname.split("/").map((x) => decodeURIComponent(x));
+  if (a === "connections") return { page: ADDR_CONN[c ? `${b}/${c}` : b] || ADDR_CONN[b] || "sites", reelId: "" };
   if (a === "catalog") return { page: "templates", reelId: b === "motion-instructions" ? "motion" : b };
   if ((CONN_ADDR[a] && !b) || a === "templates") { history.replaceState(null, "", addr(a, b)); return parseHash(); }   // an older address
   return { page: a, reelId: b };
 }
 function go(a, b = "") {
-  if (a === "connections" || a === "catalog") { history.pushState(null, "", `/${a}${b ? "/" + encodeURIComponent(b) : ""}`); view = parseHash(); window.scrollTo(0, 0); render(); return; }
+  if (a === "connections" || a === "catalog") { history.pushState(null, "", `/${a}${b ? "/" + b.split("/").map(encodeURIComponent).join("/") : ""}`); view = parseHash(); window.scrollTo(0, 0); render(); return; }
   const to = addr(a, b);
   if (location.pathname !== to) history.pushState(null, "", to);
   view = parseHash();
@@ -52,8 +64,8 @@ document.addEventListener("click", (e) => {
   if (/^\/(api|user-data|intro)\b/.test(href) || /\.[a-z0-9]{2,5}(\?|#|$)/i.test(href)) return;   // files and the intro page load normally
   e.preventDefault();
   if (a.closest("#modal")) $("#modal").close();
-  const [, x = "", y = ""] = href.split("#")[0].split("/");
-  go(decodeURIComponent(x), decodeURIComponent(y));
+  const [, x = "", ...rest] = href.split("#")[0].split("/");
+  go(decodeURIComponent(x), rest.map(decodeURIComponent).join("/"));
 });
 
 async function call(method, path, body, extraHeaders = {}) {
@@ -288,7 +300,7 @@ function platformIcon(pl, size = 18) {
 }
 
 // ------------------------------------------------------------ rendering
-const PAGES = ["home", "all", "compiling", "bg-sites", "ideas", "instructions", "library", "hashtags", "captions", "inbox", "watermarks", "templates", "template", "cap-sites", "score-sites", "audio", "images", "clip-sites", "help-clipping", "help-instagram", "help-ideas", "help-inbox", "help-templates", "help-catalog", "help-local", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
+const PAGES = ["home", "all", "compiling", "bg-sites", "bg-video", "score-video", "score-audio", "ideas", "instructions", "library", "hashtags", "captions", "inbox", "watermarks", "templates", "template", "cap-sites", "score-sites", "audio", "images", "clip-sites", "help-clipping", "help-instagram", "help-ideas", "help-inbox", "help-templates", "help-catalog", "help-local", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
 // The guides (⚙ ▾ → How to use) are a page of their own, without the left menu. The ← in the top bar goes to the
 // intro page everywhere else; on the guides it goes back to the page you were on before opening them.
 const isGuide = (pg) => pg === "help" || pg.startsWith("help-");
@@ -327,8 +339,43 @@ function render() {
   foldCards();
   lazyMedia();
   keepOpen();
+  subTabs();
   foldsButton();
   libButtons($("#main"));
+}
+// Sub-tabs (2026-11-29): the sections of a video's tabs (Setup, Branding, Components, Publish) and of a project's tabs
+// (Defaults for every video…) show as a row of small tabs, like a scene's BG tab (Picture, Video): one section at a time,
+// the one you picked kept per tab (SUBTAB). The section stays a <details> underneath (open = shown), so what reacts to
+// opening one (Crop & watermark draws the crop box) still works.
+const SUBTAB = {};
+function subTabs() {
+  const groups = [...$$("#main .re-vbody > .re-sec"), ...$$("#main .pj-pane")];
+  groups.forEach((g) => {
+    const secs = [...g.querySelectorAll(":scope > details.pd-sec[id]")];
+    if (secs.length < 2 || g.querySelector(":scope > .sub-tabs")) return;
+    const key = g.classList.contains("pj-pane") ? "pj:" + g.dataset.pj : "re:" + RE.btab;
+    let on = secs.some((d) => d.id === SUBTAB[key]) ? SUBTAB[key] : (secs.find((d) => d.open) || secs[0]).id;
+    const label = (d) => { const sm = d.querySelector(":scope > summary").cloneNode(true); sm.querySelectorAll(".ep-hint, .help-i, .help").forEach((x) => x.remove()); return sm.textContent.replace(/\s+/g, " ").trim(); };
+    const hint = (d) => d.querySelector(":scope > summary .ep-hint")?.textContent.trim() || "";
+    const nav = document.createElement("div");
+    nav.className = "sub-tabs"; nav.setAttribute("role", "tablist");
+    nav.innerHTML = secs.map((d) => `<button type="button" role="tab" class="tog small sub-tab" data-sub="${esc(d.id)}" aria-pressed="${d.id === on}" aria-selected="${d.id === on}" ${hint(d) ? `data-tip="${esc(hint(d))}"` : ""}>${esc(label(d))}</button>`).join("");
+    g.classList.add("subtabbed");
+    secs[0].before(nav);
+    const apply = () => secs.forEach((d) => {
+      const sel = d.id === on;
+      d.hidden = !sel;
+      if (sel !== d.open) d.open = sel;
+    });
+    apply();
+    nav.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-sub]");
+      if (!b || b.dataset.sub === on) return;
+      on = SUBTAB[key] = b.dataset.sub;
+      $$("[data-sub]", nav).forEach((x) => { x.setAttribute("aria-pressed", String(x === b)); x.setAttribute("aria-selected", String(x === b)); });
+      apply();
+    });
+  });
 }
 
 // Previews (video frames) and pictures load only once they're near the screen.
@@ -367,13 +414,7 @@ function renderPage() {
   if (view.page === "watermarks") return renderWatermarks();
   if (view.page === "templates") return renderTemplates();
   if (view.page === "template") return renderTemplatePage(view.reelId || "new");
-  if (view.page === "sites") return renderSites("video");
-  if (view.page === "clip-sites") return renderSites("clipping");
-  if (view.page === "cap-sites") return renderSites("captions");
-  if (view.page === "score-sites") return renderSites("scoring");
-  if (view.page === "audio") return renderSites("audio");
-  if (view.page === "images") return renderSites("images");
-  if (view.page === "bg-sites") return renderSites("background-removal");
+  if (CONN_PAGE[view.page]) return renderSites(CONN_PAGE[view.page].kind, CONN_PAGE[view.page].medium);   // Connections
   if (view.page === "dash-instagram") return renderDash("instagram");
   if (view.page === "dash-youtube") return renderDash("youtube");
   const reel = S.reels.find((r) => r.id === view.reelId);
@@ -541,7 +582,7 @@ function handoffText() {
   const pid = prefs.inboxProject || S.projects[0]?.id || "";
   const n = prefs.inboxCount || 5;
   const p = projectOf(pid);
-  return `Read AGENTS.md in "${S.config?.app_dir || "the Pixel Studios folder"}", the part "Writing scripts for the owner to review", and my instructions in user-data/work/user-instructions.md (follow every one there). `
+  return `Read agents/main.md in "${S.config?.app_dir || "the Pixel Studios folder"}" and the files it points to for writing scripts (agents/scripts.md), and my instructions in user-data/work/user-instructions.md (follow every one there). `
     + `Then write ${n} video script${n === 1 ? "" : "s"} for my "${p ? p.name : "…"}" project${p ? ` (id ${p.id}: ${p.topic || ""})` : ""} into the script inbox. `
     + `Give each a title, a short voiceover script, 3 to 6 clip ideas, an Instagram caption and YouTube text. `
     + `Only write to the inbox: don't create videos, change anything else or upload.`
@@ -997,10 +1038,14 @@ document.addEventListener("pointerdown", hideTip, true);
 addEventListener("scroll", hideTip, true);
 
 // Pages that share one entry in the left menu, with a menu along the top to switch between them.
-const CATALOG_TABS = [["sites", "Video", "video-sites", () => sitesOfKind("video").length], ["clip-sites", "Clipping", "video-clipping", () => sitesOfKind("clipping").length],
-  ["cap-sites", "Captions", "captions", () => sitesOfKind("captions").length], ["audio", "Audio", "audio", () => (S.audio || []).length + sitesOfKind("audio").length],
-  ["images", "Images", "images", () => (S.images || []).length + sitesOfKind("images").length], ["score-sites", "Scoring", "scoring", () => sitesOfKind("scoring").length],
-  ["bg-sites", "Background removal", "background-removal", () => sitesOfKind("background-removal").length]];
+const CATALOG_TABS = Object.entries(CONN_PAGE).map(([pg, x]) => [pg, `${x.groupLabel}: ${x.label}`, x.icon, () => connSites(pg).length]);
+// The sites of a Connections page: its kind, and for scorers and removers its medium (local models count as sites).
+const connSites = (pg) => { const c = CONN_PAGE[pg]; return c ? sitesOfKind(c.kind).filter((x) => !c.medium || siteMedia(x).includes(c.medium)) : []; };
+// The Connections page a site (or a local model's role) is shown on.
+function connPageOf(x) {
+  const k = siteKind(x), m = ["scoring", "background-removal"].includes(k) ? siteMedia(x)[0] : "";
+  return Object.keys(CONN_PAGE).find((pg) => CONN_PAGE[pg].kind === k && CONN_PAGE[pg].medium === m) || "sites";
+}
 const BRANDING_TABS = [["hashtags", "Hashtags", "hashtags", () => (S.library || []).filter((x) => x.kind === "hashtags").length], ["captions", "Captions", "caption-library", () => (S.library || []).filter((x) => x.kind === "caption").length],
   ["watermarks", "Watermarks", "watermarks", () => marksList().length]];
 const CONCEPT_TABS = [["inbox", "AI Scripts", "script-inbox", () => (inbox.list || []).length || S.config?.agent_scripts || 0], ["ideas", "Idea Board", "idea-board", () => (S.ideas || []).length],
@@ -1013,6 +1058,15 @@ function pageTabs() {
   if (!set || $("#main > .page-tabs")) return;
   const [key, title, tabs] = set;
   prefs[key + "Page"] = pg; savePrefs();
+  if (key === "catalog") {   // Connections: the three groups, then the sections of this one as sub-tabs
+    const c = CONN_PAGE[pg], group = CONN_GROUPS.find(([g]) => g === c.group);
+    const groupN = (subs) => subs.reduce((n, [p]) => n + connSites(p).length, 0);
+    $("#main").insertAdjacentHTML("afterbegin", `<nav class="page-tabs" aria-label="Connections"><span class="pt-title">${appIcon("catalog", 22)} Connections</span>
+      ${CONN_GROUPS.map(([g, gl, gic, subs]) => { const first = subs.find(([p]) => p === prefs["conn_" + g]) || subs[0]; return `<a href="${addr(first[0])}" class="pt-tab ${g === c.group ? "on" : ""}" ${g === c.group ? 'aria-current="page"' : ""}>${appIcon(gic, 18)} ${esc(gl)} <span class="pt-n">${groupN(subs)}</span></a>`; }).join("")}</nav>
+      <nav class="conn-subs sub-tabs" aria-label="${esc(c.groupLabel)}">${group[3].map(([p, , l, , , ic]) => `<a href="${addr(p)}" class="tog small sub-tab" aria-pressed="${p === pg}" ${p === pg ? 'aria-current="page"' : ""}>${appIcon(ic, 15)} ${esc(l)} <span class="pt-n">${connSites(p).length}</span></a>`).join("")}</nav>`);
+    prefs["conn_" + c.group] = pg; savePrefs();
+    return;
+  }
   $("#main").insertAdjacentHTML("afterbegin", `<nav class="page-tabs" aria-label="${esc(title)}"><span class="pt-title">${appIcon({ catalog: "catalog", concept: "concepts", branding: "branding" }[key], 22)} ${esc(title)}</span>
     ${tabs.map(([k, l, ic, n]) => `<a href="${addr(k)}" class="pt-tab ${k === pg ? "on" : ""}" ${k === pg ? 'aria-current="page"' : ""}>${appIcon(ic, 18)} ${esc(l)} <span class="pt-n">${n()}</span></a>`).join("")}</nav>`);
 }
@@ -1306,7 +1360,8 @@ function wireMore() {
 // Kept current while it's open (buildsPoll redraws it).
 function renderCompiling() {
   $("#main").innerHTML = `<div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Compiling</h2>${help("Videos you pressed Compile on: one is built at a time, in the order you pressed it, while you keep working. Cancel takes a waiting one out of line, or stops the one building; either way its finished video stays as it was.")}</div></div>
-    <div class="cq-list">${compilingList()}</div></div>`;
+    <div class="sub-tabs" role="tablist" style="margin-top:10px"><button type="button" class="tog small sub-tab" data-cqtab="ongoing" aria-pressed="${COMPILING_TAB === "ongoing"}">Ongoing <span class="pt-n">${BUILDS.jobs.length}</span></button><button type="button" class="tog small sub-tab" data-cqtab="failed" aria-pressed="${COMPILING_TAB === "failed"}">Failed <span class="pt-n">${(BUILDS.failed || []).length}</span></button></div>
+    <div class="cq-list">${COMPILING_TAB === "failed" ? failedList() : compilingList()}</div></div>`;
   if (!renderCompiling.busy) { renderCompiling.busy = true; buildsPoll().finally(() => { renderCompiling.busy = false; }); }   // fresh as it opens
 }
 function compilingList() {
@@ -1902,6 +1957,26 @@ const uiTopics = () => S.instruction_topics || UI_GROUPS;   // the built-in topi
 const UI_OPEN = new Set();   // topics opened this visit (each starts closed)
 const UI_FILTERS = { all: ["All", () => true], on: ["On", (x) => x.enabled], off: ["Off", (x) => !x.enabled] };
 const UI_SORTS = { group: ["By topic", () => 0], newest: ["Newest first", (a, b) => (b.created || "").localeCompare(a.created || "")], changed: ["Recently changed", (a, b) => (b.updated || "").localeCompare(a.updated || "")] };
+// ＋ From samples: generic instructions (agents/sample-user-instructions.md) to start from; the ones ticked become your own cards (on).
+async function samplesDialog() {
+  const d = await call("GET", "instructions/samples").catch(() => null);
+  if (!d) return;
+  const groups = [...new Set(d.samples.map((x) => x.group))];
+  modal(`<h2>Sample instructions</h2><div class="muted" style="font-size:13px;margin-bottom:10px">Instructions that have worked well for others. Tick the ones you want: they're added as your own cards (on), to change as you like. Ones you already have are marked.</div>
+    <div class="smp-list">${groups.map((g) => `<div class="smp-group"><div class="smp-gh">${UI_GROUP_ICON[g] || "📁"} ${esc(g)}</div>${d.samples.map((x, i) => x.group !== g ? "" : `<label class="smp-item ${x.have ? "have" : ""}"><input type="checkbox" value="${i}" ${x.have ? "disabled" : ""}><span><b>${esc(x.title)}</b>${x.have ? ` <span class="badge ready">you have it</span>` : ""}<span class="muted">${esc(x.text)}</span></span></label>`).join("")}</div>`).join("")}</div>
+    <div class="row between" style="margin-top:12px"><span class="muted smp-n" style="font-size:12px"></span><span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Add the ticked ones</button></span></div>`,
+  async () => {
+    const picks = $$("#modal-body .smp-item input:checked").map((x) => d.samples[Number(x.value)]);
+    for (const x of picks) await call("POST", "instructions", { title: x.title, text: x.text, group: x.group, enabled: true, by: "sample" }).catch(() => {});
+    if (picks.length) toast(`Added ${picks.length} instruction${picks.length === 1 ? "" : "s"}`);
+    return true;
+  });
+  const m = $("#modal"), root = $("#modal-body");
+  m.classList.add("wide"); root.dataset.nodirty = "";
+  m.addEventListener("close", () => m.classList.toggle("wide", false), { once: true });
+  const count = () => { $(".smp-n", root).textContent = `${$$(".smp-item input:checked", root).length} ticked`; };
+  root.addEventListener("change", count); count();
+}
 function renderInstructions() {
   const all = S.instructions || [], on = all.filter((x) => x.enabled).length;
   const ctl = cardControls("instructions", UI_SORTS, UI_FILTERS, all, (x) => `${x.title} ${x.text} ${x.group} ${x.by}`);
@@ -1915,9 +1990,10 @@ function renderInstructions() {
   const groups = uiTopics().map((g) => [g, ctl.list.filter((x) => (x.group || "Other") === g)]).filter(([g, xs]) => xs.length || (!searching && !UI_GROUPS.includes(g)));   // your own topics show even while empty
   $("#main").innerHTML = `
     <div class="card">
-      <div class="row between"><div class="row" style="gap:6px"><h2>🧭 User's instructions</h2>${help("Your own instructions for AI agents (Claude and others) connected to the studio: how you like scripts written, projects set up and videos made. Turn a card on to make agents follow it, off to set it aside. Agents read the ones that are on from user-data/work/user-instructions.md, before AGENTS.md's defaults (never above its safety rules).")}</div>
+      <div class="row between"><div class="row" style="gap:6px"><h2>🧭 User's instructions</h2>${help("Your own instructions for AI agents (Claude and others) connected to the studio: how you like scripts written, projects set up and videos made. Turn a card on to make agents follow it, off to set it aside. Agents read the ones that are on from user-data/work/user-instructions.md, before the agents guide's defaults (agents/main.md) (never above its safety rules).")}</div>
         <span class="row" style="gap:8px"><span class="muted">${on} of ${all.length} on</span>${guideLink("help-agents", "How agents use them")}
           <button type="button" class="ghost icon-btn" id="ui-topic" data-tip="New topic (a folder for instructions)" aria-label="New topic">${ICON.folderPlus}</button>
+          <button type="button" class="ghost small" id="ui-samples" data-tip="Pick from sample instructions that have worked well, as a starting point">＋ From samples</button>
           <button type="button" class="icon-only" id="ui-new" data-tip="New instruction" aria-label="New instruction">＋</button></span></div>
       <div class="muted" style="font-size:13px;margin-top:4px">User's custom agent instructions: extra rules of your own, so an agent makes scripts and projects the way you like them. ${all.length ? "" : "Press ＋ to write the first one."}</div>
     </div>
@@ -1930,6 +2006,7 @@ function renderInstructions() {
   ctl.wire(renderInstructions);
   pageTabs();
   $("#ui-new").onclick = () => instructionDialog(null);
+  $("#ui-samples").onclick = samplesDialog;
   $("#ui-topic").onclick = () => topicDialog();
   $$(".ui-topic").forEach((d) => d.addEventListener("toggle", () => { if (d.open) UI_OPEN.add(d.dataset.topic); else UI_OPEN.delete(d.dataset.topic); }));
   $$("[data-topic-add], [data-topic-rename], [data-topic-remove]").forEach((b) => b.onclick = (e) => {
@@ -2326,7 +2403,7 @@ function siteModal(x) {
       ${x.custom ? `<button type="button" class="ghost sp-edit">Edit</button>` : ""}
       ${marks ? `<button type="button" class="ghost sp-make">Make a project</button>` : ""}
       <button value="cancel" formnovalidate>Close</button></div></div>`, () => {});
-  const root = $("#modal-body"), page = addr(KIND_PAGE[siteKind(x)]);
+  const root = $("#modal-body"), page = addr(connPageOf(x));
   const lim = () => ({ count: Math.max(0, Math.round(Number($(".sp-count", root).value) || 0)), per: $(".sp-per", root).value });
   root.addEventListener("input", (e) => { if (e.target.closest(".sp-count, .sp-per")) $(".sp-save", root).disabled = false; });
   $(".sp-per", root).onchange = () => { $(".sp-save", root).disabled = false; };
@@ -2445,7 +2522,7 @@ function wireMarks(ed) {
   wireTimes($(".m-times", ed), () => { ed.classList.add("dirty"); $(".m-save", ed).disabled = false; changed.add("times"); });
   $(".m-add", ed).onclick = () => { if (areas().length >= 6) return toast("At most 6 areas per site."); areas().push({ label: "watermark", x: 62, y: 88, w: 34, h: 8 }); draw(); dirty(); };
   const send = (body) => call("POST", `sites/${encodeURIComponent(x.id)}/watermarks`, body);
-  const page = addr(KIND_PAGE[siteKind(x)]);
+  const page = addr(connPageOf(x));
   const sendAll = async (w, times, which) => {   // the base areas (with the timed marks), then each shape that changed
     if (which.has("all") || which.has("times")) await send({ areas: w.all, times });
     for (const k of MARK_SHAPES.slice(1)) if (which.has(k)) await send(w[k] ? { shape: k, areas: w[k] } : { shape: k, same: true });
@@ -2465,15 +2542,16 @@ function wireMarks(ed) {
 const SITE_KINDS = ["video", "clipping", "captions", "audio", "images", "scoring", "background-removal"];   // Connections' sections, named as on screen
 const OLD_KIND = { generation: "video", caption: "captions", image: "images" };   // older names
 const siteKind = (x) => { const k = OLD_KIND[x?.kind] || x?.kind; return SITE_KINDS.includes(k) ? k : "video"; };
-const KIND_PAGE = { video: "sites", clipping: "clip-sites", captions: "cap-sites", audio: "audio", images: "images", scoring: "score-sites", "background-removal": "bg-sites" };
+const KIND_PAGE = { video: "sites", clipping: "clip-sites", captions: "cap-sites", audio: "audio", images: "images", scoring: "score-sites", "background-removal": "bg-sites" };   // a kind's page (scorers and removers: see connPageOf)
+const MEDIUM_WORD = { image: "pictures", video: "videos", audio: "sounds" };
 const KIND_INFO = {
   video: ["Video", "AI sites that make video from your words. Free plans change often, so check each one."],
   clipping: ["Clipping", "Sites that turn a long video into short clips: they find the moments, reframe to 9:16 and add captions. A clipping project keeps the long video's link with each short. Every free plan has limits (watermark, 720p, or clips kept only a few days), so check each one."],
   captions: ["Captions", "Sites that add animated captions to a finished video. On a video's page, <b>Final video → Captions</b> exports the video, opens the site, and picks up the captioned video when you download it; that version is then the one posted."],
   audio: ["Audio", "Sites that find or make music and voices, and voice models on this Mac. Your own audio files are in <a href=\"/catalog/audios\">Catalog → Audios</a>. Check each track's licence before posting, especially on a monetised account."],
   images: ["Images", "Sites that make pictures, and image models on this Mac. Your own pictures are in <a href=\"/catalog/images\">Catalog → Images</a>."],
-  scoring: ["Scoring", "Sites and models that rate a generation (a picture, a video, a sound) against what it was meant to show, so the best of several can be kept. Not used by projects yet: for now they're here to try and to connect. Free Hugging Face Spaces can sleep or break; each card says how it was when last checked."],
-  "background-removal": ["Background removal", "Websites, open APIs and tools on this Mac that cut a picture's subject out of its background, giving a see-through PNG: a photo then works as a prop (a scene's thing or character), which needs no background. A remover on this Mac (Locally hosted, such as Apple Vision, built into macOS) keeps your pictures private, costs nothing and takes under a second; websites upload your picture. Save the cut-out PNG in Catalog → Images."],
+  scoring: ["Scoring", "Sites and models that rate how well a file matches what it was meant to show (its name and description): Catalog → ✎ Edit → Accuracy score uses the ones for that kind of file. Each one here works on this kind of file. Free Hugging Face Spaces can sleep or break; each card says how it was when last checked."],
+  "background-removal": ["Background removal", "Websites, open APIs and tools on this Mac that take the background away, for this kind of file. For pictures: the subject on a see-through PNG, so a photo works as a prop (Catalog → Images → ✎ Edit → Remove background, or “Without its background” when you pick a picture). For videos: the clip without its background (on the website or API itself, for now). A remover on this Mac (Locally hosted, such as Apple Vision) is the fastest and most private."],
 };
 // Sites of a kind that have a page to open: online ones, and local tools of the "web page" kind. Local services
 // (a voice, word timings) answer the studio, not a browser, so they're left out wherever the next step opens a site.
@@ -2491,27 +2569,28 @@ const reelProject = (r) => {
   return o;
 };
 const isClipping = (p) => siteKind(siteOf(p?.site)) === "clipping";
-function renderSites(kind = "video") {
+let CONN_MEDIUM = "";   // the medium of the Connections page on screen (scorers and removers), for its local models and ＋
+function renderSites(kind = "video", medium = "") {
   // websites (yours, then the built-in ones) apart from open APIs (free, no account); local models have their own section
-  const list = sitesOfKind(kind), isApi = (x) => x.type === "api";
+  CONN_MEDIUM = medium;
+  const list = sitesOfKind(kind).filter((x) => !medium || siteMedia(x).includes(medium)), isApi = (x) => x.type === "api";
   const mine = list.filter((x) => x.custom && !isApi(x)), builtIn = list.filter((x) => !x.custom && !x.local && !isApi(x));
   const apis = [...list.filter((x) => x.custom && isApi(x)), ...list.filter((x) => !x.custom && !x.local && isApi(x))];
   const from = `<span style="text-transform:none;letter-spacing:0">(from settings.txt)</span>`;
   $("#main").innerHTML = `
     <div class="card">
-      <div class="row between"><h2>${KIND_INFO[kind][0]}</h2><span class="row" style="gap:8px">${guideLink("help-catalog", "How Connections works")}<button type="button" class="icon-only" id="add-site" data-tip="Add your own website or open API" aria-label="Add your own website or open API">＋</button></span></div>
+      <div class="row between"><h2>${KIND_INFO[kind][0]}${medium ? `: ${MEDIUM_WORD[medium]}` : ""}</h2><span class="row" style="gap:8px">${guideLink("help-catalog", "How Connections works")}<button type="button" class="icon-only" id="add-site" data-tip="Add your own website or open API" aria-label="Add your own website or open API">＋</button></span></div>
       <div class="muted">${KIND_INFO[kind][1]}${["video", "clipping", "captions"].includes(kind) ? " Each download is matched to its site by where your Mac says it came from." : ""}</div>
     </div>
     ${mine.length ? `<div class="side-title">Your websites</div><div class="site-grid">${mine.map(siteCard).join("")}</div>` : ""}
-    ${kind === "scoring" ? [["Images", /^images?\b/i], ["Video", /^videos?\b/i], ["Audio", /^audio\b/i]].map(([t, re]) => { const xs = builtIn.filter((x) => re.test(x.note || "")); return xs.length ? `<div class="side-title">Built-in websites: ${t} ${from}</div><div class="site-grid">${xs.map(siteCard).join("")}</div>` : ""; }).join("")
-      : builtIn.length ? `<div class="side-title">Built-in websites ${from}</div>
+    ${builtIn.length ? `<div class="side-title">Built-in websites ${from}</div>
     <div class="site-grid">${builtIn.map(siteCard).join("")}</div>` : ""}
     <div class="side-title row" style="gap:8px;align-items:center">Open APIs ${help("Free services the studio (or you, or an AI agent) can ask directly, with no account or key: built-in ones from settings.txt, and yours (＋ → Open API). Where the studio already uses one, its note says where (for example Catalog → Images → Openverse).")}</div>
     ${apis.length ? `<div class="site-grid">${apis.map(siteCard).join("")}</div>` : `<div class="muted" style="font-size:12px;margin:6px 0 14px">None here yet. Press ＋ and choose Open API to add one.</div>`}
     ${localSection(kind)}`;
   pageTabs();
   wireLocal(kind);
-  $("#add-site").onclick = () => editSite(null, kind);
+  $("#add-site").onclick = () => editSite(null, kind, medium);
   $$("[data-site-tile]").forEach((b) => b.onclick = () => siteModal(siteOf(b.dataset.siteTile)));
 }
 
@@ -2523,7 +2602,7 @@ const LM_ROLES = { voice: ["🎙", "Voice"], timing: ["⏱", "Word timing"], ren
 const localVoices = () => [...new Set((S.local_models || []).filter((x) => x.role === "voice").flatMap((x) => x.voices || []))];
 const LM_SECTION = (role) => ({ voice: "audio", music: "audio", timing: "captions", image: "images", score: "scoring", cutout: "background-removal" })[role] || "video";   // the role decides where it's shown
 const LM_STATUS = { running: ["ready", "running"], starting: ["waiting", "starting…"], busy: ["waiting", "working…"], stopped: ["", "stopped"], error: ["error", "problem"] };
-const localList = (kind) => (S.local_models || []).filter((x) => x.show_in === kind);
+const localList = (kind) => (S.local_models || []).filter((x) => x.show_in === kind && (!CONN_MEDIUM || (x.media?.length ? x.media : ["image"]).includes(CONN_MEDIUM)));
 function localSection(kind) {
   const list = localList(kind);
   return `<div class="side-title row" style="gap:8px;align-items:center">Locally hosted <span style="text-transform:none;letter-spacing:0">(on this Mac)</span>
@@ -2655,6 +2734,7 @@ function localDialog(x, kind) {
       <div><label>Start time limit (s) ${help("How long the studio waits for it to be ready after starting it (until its health check answers). Big models take a while to load; if it isn't ready by then, the card shows a problem and the last lines it printed.")}</label><input name="start_timeout" type="number" min="5" max="900" value="${esc(st.start_timeout)}" style="width:90px"></div></div>
     <label>Start command <span class="muted" style="font-weight:400">(run in its folder; {port} is filled in; empty = you start it yourself)</span></label>
     <input name="start" value="${esc(st.start || "")}" placeholder="e.g. ./.venv/bin/python serve.py --port {port}" style="font-family:ui-monospace,Menlo,monospace">
+    <div class="lm-media" ${["score", "cutout"].includes(st.role) ? "" : "hidden"}><label>Works on ${help("What it scores or removes the background of: it's listed under that group (Video, Image or Audio based) and offered for those files.")}</label><select name="media">${Object.entries(MEDIUM_WORD).map(([k, l]) => `<option value="${k}" ${((st.media || [])[0] || (st.role === "cutout" || st.role === "score" ? CONN_MEDIUM || "image" : "image")) === k ? "selected" : ""}>${l[0].toUpperCase() + l.slice(1)}</option>`).join("")}</select></div>
     <div class="row" style="gap:10px"><div class="grow"><label>Languages</label><input name="languages" value="${esc((st.languages || []).join(", "))}" placeholder="e.g. hi, en, hinglish"></div>
       <div class="grow"><label>Voices</label><input name="voices" value="${esc((st.voices || []).join(", "))}" placeholder="e.g. hi_meera, en_priya"></div></div>
     <label>Note</label><input name="note" maxlength="500" value="${esc(st.note || "")}">
@@ -2663,13 +2743,16 @@ function localDialog(x, kind) {
   async (fd) => {
     const b = Object.fromEntries([...fd]);
     ["port", "idle_minutes", "start_timeout"].forEach((k) => { b[k] = Number(b[k]); });
+    if (["score", "cutout"].includes(b.role)) b.media = [b.media]; else delete b.media;
     const d = await call("POST", "local-models", x ? { id: x.id, ...b } : b).catch(() => null);
     if (!d) return false;
     toast(x ? "Saved" : `Added “${d.name}”: press Test to try it`);
-    if (d.show_in !== kind) go(KIND_PAGE[d.show_in]);
+    const pg = connPageOf({ kind: d.show_in, media: d.media });
+    if (pg !== view.page) go(pg);
   });
   const root = $("#modal-body");
   $("[name=type]", root).onchange = (e) => { $(".lm-pagepath", root).hidden = e.target.value !== "page"; };
+  $("[name=role]", root).addEventListener("change", (e) => { $(".lm-media", root).hidden = !["score", "cutout"].includes(e.target.value); });
   $(".lm-pick", root).onclick = async (e) => {   // the Mac's own folder window; then fill in from its pixel-host.json
     e.target.disabled = true;
     $(".lm-read-note", root).textContent = "A Finder window is open: choose the model's folder there.";
@@ -2705,14 +2788,15 @@ const sceneVoiceVideo = (a) => (a.reel && S.reels.find((r) => r.id === a.reel)?.
 const AUD_AUTO = ["music", "sound effect", "voiceover", "scene voice", "openverse", "needs credit"];
 const audTagsOf = (a) => [audKind(a)[1].toLowerCase(), ...(isSceneVoice(a) ? ["scene voice"] : []), ...(a.source === "openverse" ? ["openverse"] : []),
   ...(a.license && !["cc0", "pdm"].includes(a.license) ? ["needs credit"] : []), ...(a.tags || [])];
+let SHOW_HIDDEN_AUD = false, SHOW_HIDDEN_VID = false;   // Catalog → Audios / Videos: also the hidden ones
 function audioLibrary() {
-  const everything = S.audio || [], tf = tagFilter("aud", everything, audTagsOf);
+  const every = S.audio || [], hiddenN = every.filter((a) => a.hidden).length, everything = SHOW_HIDDEN_AUD ? every : every.filter((a) => !a.hidden), tf = tagFilter("aud", everything, audTagsOf);
   const sort = AUD_SORTS[prefs.audsort] ? prefs.audsort : "newest";
-  const list = tf.list.filter((a) => matches("aud", [a.name, a.note, a.creator, a.license, ...audTagsOf(a), isSceneVoice(a) ? sceneVoiceVideo(a) : ""].join(" "))).sort(AUD_SORTS[sort][1]);
+  const list = tf.list.filter((a) => matches("aud", [mediaText(a), a.note, a.license, ...audTagsOf(a), isSceneVoice(a) ? sceneVoiceVideo(a) : ""].join(" "))).sort(AUD_SORTS[sort][1]);
   const card = (a) => { const [ic, kn] = audKind(a); return `<div class="au-card" data-aud="${esc(a.id)}">
       <div class="au-top"><button type="button" class="au-play" data-tip="Play" aria-label="Play">▶</button>
-        <div class="grow" style="min-width:0"><div class="au-title" data-tip="${esc(a.name)}">${esc(a.name)}</div><div class="muted au-sub">${ic} ${kn} · ${secs(a.duration)} s</div>${(a.tags || []).length ? `<div class="au-tags">${a.tags.map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("")}</div>` : ""}</div>
-        ${kebab([["edit", "✎ Rename, kind, note"], ["tags", "🏷 Tags"], ...(a.credit && !["cc0", "pdm"].includes(a.license) ? [["credit", "📋 Copy credit"]] : []), ...(a.landing ? [["source", "↗ Source page"]] : []), ["del", "🗑 Delete", "danger"]])}</div>
+        <div class="grow" style="min-width:0"><div class="au-title" data-tip="${esc(a.name)}">${esc(a.name)}${a.hidden ? ` <span class="badge im-hid">hidden</span>` : ""}</div><div class="muted au-sub">${ic} ${kn} · ${secs(a.duration)} s</div>${(a.tags || []).length ? `<div class="au-tags">${a.tags.map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("")}</div>` : ""}</div>
+        <button type="button" class="ghost small au-edit" data-tip="Edit: details, accuracy score" aria-label="Edit ${esc(a.name)}">✎ Edit</button></div>
       <div class="au-bar"><i></i></div>
       ${a.license ? `<div class="au-lic"><a class="badge ${a.license_warning ? "waiting" : "ready"}" href="${esc(a.license_url || "#")}" target="_blank" rel="noopener" data-tip="${esc(a.license_warning || (a.license === "by" ? "Fine for monetised videos; credit the creator" : "Fine for monetised videos, no credit needed"))}">${esc(ovLicence(a))}</a>
         <span class="muted">${a.creator ? `by ${esc(a.creator)}` : ""} · Openverse</span></div>` : `<div class="au-lic muted">${esc(a.note || "your file")}</div>`}
@@ -2722,7 +2806,7 @@ function audioLibrary() {
       <span class="row" style="gap:8px"><span class="muted" style="font-size:12px">${everything.length} file${everything.length === 1 ? "" : "s"}</span>
         <select id="au-kind" style="width:auto" data-tip="What the files you add are"><option value="music">Music</option><option value="effect">Sound effect</option><option value="voice">Voiceover</option></select>
         <label class="icon-btn-like" data-tip="Add audio files (MP3, M4A, WAV, AAC, OGG or FLAC)" aria-label="Add audio files">＋<input type="file" id="au-file" accept=".mp3,.m4a,.wav,.aac,.ogg,.flac,audio/*" multiple hidden></label></span></div>
-    <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap">${sourceButtons(["openverse"])}<span class="grow"></span>${searchBox("aud", "Search names, videos, tags…")}
+    <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap">${sourceButtons(["openverse"])}<span class="grow"></span><label class="check" style="margin:0" data-tip="Also show the hidden sounds"><input type="checkbox" id="au-hidden" ${SHOW_HIDDEN_AUD ? "checked" : ""}> Show hidden${hiddenN ? ` (${hiddenN})` : ""}</label>${searchBox("aud", "Search names, descriptions, aliases, tags…")}
       <select class="au-sort" aria-label="Sort" style="width:auto">${Object.entries(AUD_SORTS).map(([k, [l]]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${l}</option>`).join("")}</select></div>
     <span class="muted" id="au-note" style="font-size:12px"></span>
     ${tf.html}
@@ -2736,6 +2820,7 @@ function wireAudioLibrary() {
   const again = () => { dropAudio(auPlaying); auPlaying = null; delete PG.aud; render(); };   // a new tag, search or order starts at page 1
   wireTagFilter("aud", again);
   wireSearch("aud", again);
+  $("#au-hidden")?.addEventListener("change", (e) => { SHOW_HIDDEN_AUD = e.target.checked; again(); });
   $(".au-sort")?.addEventListener("change", (e) => { prefs.audsort = e.target.value; savePrefs(); again(); });
   wirePageBars($("#aud-lib"), () => { dropAudio(auPlaying); auPlaying = null; render(); });
   wireSourceButtons($("#aud-lib"));
@@ -2761,20 +2846,7 @@ function wireAudioLibrary() {
       auPlaying.onended = () => { b.textContent = "▶"; card.classList.remove("playing"); bar.style.width = "0"; const done = auPlaying; auPlaying = null; dropAudio(done); };
       auPlaying.play().catch(() => toast("Couldn't play it"));
     };
-    card.addEventListener("kebab", (e) => {
-      if (e.detail === "credit") navigator.clipboard.writeText(a.credit).then(() => toast("Credit copied: paste it into the caption or description")).catch(() => toast("Couldn't copy"));
-      if (e.detail === "source") window.open(a.landing, "_blank", "noopener");
-      if (e.detail === "tags") editTags(a.name, a.tags, (t) => editStep(`Changed the tags of “${a.name}”`, `audio/${id}`, { tags: t }, { tags: a.tags || [] }, pagePath(), false));
-      if (e.detail === "del" && confirm(`Delete “${a.name}”? Videos built with it keep it; new builds leave it out. It moves to Recently deleted (⚙ ▾), where you can restore it.`)) call("DELETE", `audio/${id}`).catch(() => {});
-      if (e.detail === "edit") modal(`<h2>“${esc(a.name)}”</h2>
-        <label>Name</label><input name="name" maxlength="80" required value="${esc(a.name)}">
-        <label>Kind</label><select name="kind">${[["music", "🎵 Music"], ["effect", "🔊 Sound effect"], ["voice", "🎙 Voiceover"]].map(([k, l]) => `<option value="${k}" ${(a.kind || "music") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
-        <label>Note</label><input name="note" maxlength="200" value="${esc(a.note || "")}" placeholder="e.g. licence: Pixabay, no credit needed">
-        ${a.credit ? `<label>Credit line</label><div class="muted" style="font-size:12px">${esc(a.credit)}</div>` : ""}
-        <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Save</button></div>`,
-      (fd) => editStep(`Changed the audio “${a.name}”`, `audio/${id}`, { name: String(fd.get("name") || "").trim() || a.name, kind: String(fd.get("kind")), note: String(fd.get("note") || "") },
-        { name: a.name, kind: a.kind || "music", note: a.note || "" }, pagePath(), false).then(() => true).catch(() => false));
-    });
+    $(".au-edit", card).onclick = () => mediaEdit("audio", id);
   });
 }
 // ---- Openverse (settings.txt → openverseApi): free, openly licensed music, sound effects and ambience. The studio
@@ -2864,7 +2936,7 @@ function wireOpenverse() {
       $(".ov-save", row)?.addEventListener("click", async (e) => {
         if (!x.safe && !confirm(`“${x.title}” is ${ovLicence(x)}: ${x.warning}\n\nSave it anyway? Only if you've checked it's fine for how you'll use it.`)) return;
         e.target.disabled = true; e.target.textContent = "Saving…";
-        const d = await call("POST", "openverse/save", { id: x.id, ...(x.safe ? {} : { allow: true }) }).catch(() => null);
+        const d = await call("POST", "openverse/save", { id: x.id, q: OV.q, ...(x.safe ? {} : { allow: true }) }).catch(() => null);
         if (!d) { e.target.disabled = false; e.target.textContent = "Save"; return; }
         toast(d.existing ? "Already in your audio" : `Saved “${d.audio.name}” to your audio${x.license === "by" ? " (credit line kept with it)" : ""}`);
         e.target.replaceWith(Object.assign(document.createElement("span"), { className: "badge ready", textContent: "saved" }));
@@ -2973,7 +3045,7 @@ function wireCommons() {
       $(".cm-save", card)?.addEventListener("click", async (e) => {
         if (!x.safe && !confirm(`“${x.name}” is ${cmLicence(x)}: ${x.warning}\n\nSave it anyway? Only if that's fine for how you'll use it.`)) return;
         e.target.disabled = true; e.target.textContent = "Saving…";
-        const d = await call("POST", "commons/save", { title: x.title, tags: CM.tags, ...(x.safe ? {} : { allow: true }) }).catch(() => null);
+        const d = await call("POST", "commons/save", { title: x.title, tags: CM.tags, q: CM.q, ...(x.safe ? {} : { allow: true }) }).catch(() => null);
         if (!d) { e.target.disabled = false; e.target.textContent = "Save"; return; }
         toast(d.existing ? "Already in your images" : `Saved “${d.image.name}” to your images${d.image.kind === "svg" ? " (as SVG code)" : ""}${x.license === "by" || x.license === "by-sa" ? ", credit line kept" : ""}`);
         e.target.replaceWith(Object.assign(document.createElement("span"), { className: "badge ready", textContent: "saved" }));
@@ -3062,7 +3134,7 @@ function wireOvImages() {
       $(".oi-save", card)?.addEventListener("click", async (e) => {
         if (!x.safe && !confirm(`“${x.title}” is ${ovLicence(x)}: ${x.warning}\n\nSave it anyway? Only if that's fine for how you'll use it.`)) return;
         e.target.disabled = true; e.target.textContent = "Saving…";
-        const d = await call("POST", "openverse/images/save", { id: x.id, tags: OI.tags, ...(x.safe ? {} : { allow: true }) }).catch(() => null);
+        const d = await call("POST", "openverse/images/save", { id: x.id, tags: OI.tags, q: OI.q, ...(x.safe ? {} : { allow: true }) }).catch(() => null);
         if (!d) { e.target.disabled = false; e.target.textContent = "Save"; return; }
         toast(d.existing ? "Already in your images" : `Saved “${d.image.name}” to your images${x.license === "by" ? ", credit line kept" : ""}`);
         e.target.replaceWith(Object.assign(document.createElement("span"), { className: "badge ready", textContent: "saved" }));
@@ -3142,7 +3214,7 @@ function wireLottie() {
       $(".lt-save", card)?.addEventListener("click", async (e) => {
         if (!x.safe && !confirm(`“${x.name}”: ${x.warning}\n\nSave it anyway? Only if that's fine for how you'll use it.`)) return;
         e.target.disabled = true; e.target.textContent = "Saving…";
-        const d = await call("POST", "lottie/save", { id: x.id, tags: LT.tags, ...(x.safe ? {} : { allow: true }) }).catch(() => null);
+        const d = await call("POST", "lottie/save", { id: x.id, tags: LT.tags, q: LT.q, ...(x.safe ? {} : { allow: true }) }).catch(() => null);
         if (!d) { e.target.disabled = false; e.target.textContent = "Save"; return; }
         toast(d.existing ? "Already in your images" : `Saved “${d.image.name}” to your images as an animation, credit line kept`);
         if (!d.existing) {   // looked at across its loop now: measured for scenes, and flagged if it goes blank
@@ -3340,9 +3412,9 @@ function pickImage({ title = "Choose one of your images", kind = "", noneLabel =
   return new Promise((resolve) => {
     let done = false, tag = "", q = "";
     const finish = (v) => { if (done) return; done = true; resolve(v); if ($("#modal").open) $("#modal").close(); };
-    const all = (S.images || []).filter((x) => !only || only.includes(x.id)), tags = [...new Set(all.flatMap((x) => x.tags || []))].sort();
+    const all = (S.images || []).filter((x) => !x.hidden && (!only || only.includes(x.id))), tags = [...new Set(all.flatMap((x) => x.tags || []))].sort();
     const grid = () => {
-      const ok = all.filter((x) => (!tag || (x.tags || []).includes(tag)) && (!q || `${x.name} ${(x.tags || []).join(" ")}`.toLowerCase().includes(q)));
+      const ok = all.filter((x) => (!tag || (x.tags || []).includes(tag)) && (!q || mediaText(x).toLowerCase().includes(q)));
       const first = kind ? ok.filter((x) => (x.tags || []).includes(kind)) : [], rest = ok.filter((x) => !first.includes(x));
       const prop = kind === "thing" || kind === "character";   // a prop: a picture with a background is marked
       const card = (x) => `<button type="button" class="ip-card ${x.kind === "svg" ? "is-svg" : ""}" data-ip="${esc(x.id)}" data-tip="${esc(x.name)}${prop && x.transparent === false ? ": it has a background, so it shows as a box (a picture without one fits a thing or character better)" : ""}"><img src="/${esc(x.url)}" alt="" loading="lazy"><span class="ip-name">${x.rig ? "🦴 " : x.kind === "lottie" ? (x.fit?.blank >= 0.25 ? "⚠ ▶ " : "▶ ") : ""}${esc(x.name)}</span>${prop && x.transparent === false ? `<span class="ip-bg">has background</span>` : ""}</button>`;
@@ -3351,7 +3423,8 @@ function pickImage({ title = "Choose one of your images", kind = "", noneLabel =
         + (ok.length ? "" : `<div class="empty">Nothing matches.</div>`);
     };
     modal(`<h2>${esc(title)}</h2>
-      <div class="row" style="gap:8px;margin-top:6px"><input id="ip-q" placeholder="Search names and tags…" style="flex:1">
+      <div class="row" style="gap:8px;margin-top:6px"><input id="ip-q" placeholder="Search names, descriptions, aliases, tags…" style="flex:1">
+        <label class="check" style="margin:0" data-tip="Use it without its background (a prop). Its copy without one is used; with none yet, you're asked how to remove it."><input type="checkbox" id="ip-nobg" ${kind === "thing" || kind === "character" ? "checked" : ""}> Without its background</label>
         ${noneLabel ? `<button type="button" class="ghost small" id="ip-none">${esc(noneLabel)}</button>` : ""}<a href="/catalog/images" class="small">Add images ↗</a></div>
       ${tags.length ? `<div class="im-tagbar"><button type="button" class="tog" data-ipt="" aria-pressed="true">All</button>${tags.map((t) => `<button type="button" class="tog" data-ipt="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join("")}</div>` : ""}
       <div id="ip-list" class="ip-list">${all.length ? grid() : `<div class="empty">${esc(only ? onlyEmpty || "None to choose from." : "No images yet: add some in Catalog → Images.")}</div>`}</div>
@@ -3364,7 +3437,14 @@ function pickImage({ title = "Choose one of your images", kind = "", noneLabel =
     $("#ip-q", root).oninput = (e) => { q = e.target.value.trim().toLowerCase(); redraw(); };
     $$("[data-ipt]", root).forEach((b) => b.onclick = () => { tag = b.dataset.ipt; $$("[data-ipt]", root).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); redraw(); });
     $("#ip-none", root)?.addEventListener("click", () => finish(""));
-    $("#ip-list", root).addEventListener("click", (e) => { const c = e.target.closest("[data-ip]"); if (c) finish(c.dataset.ip); });
+    $("#ip-list", root).addEventListener("click", async (e) => {
+      const c = e.target.closest("[data-ip]");
+      if (!c) return;
+      if (!$("#ip-nobg", root).checked) return finish(c.dataset.ip);
+      done = true;   // without its background: its cut-out (made now if needed), once this pop-up has closed
+      m.addEventListener("close", () => noBgOf(c.dataset.ip).then(resolve), { once: true });
+      m.close();
+    });
     setTimeout(() => $("#ip-q", root)?.focus(), 0);
   });
 }
@@ -3373,7 +3453,7 @@ function pickAudio({ title = "Choose a sound" } = {}) {
   return new Promise((resolve) => {
     let done = false, kindF = "", q = "", player = null;
     const finish = (v) => { if (done) return; done = true; player?.pause(); resolve(v); if ($("#modal").open) $("#modal").close(); };
-    const all = S.audio || [];
+    const all = (S.audio || []).filter((a) => !a.hidden);
     const list = () => {
       const ok = all.filter((a) => (!kindF || (a.kind || "music") === kindF) && (!q || `${a.name} ${a.note || ""} ${a.creator || ""}`.toLowerCase().includes(q)));
       return ok.length ? `<div class="card-grid au-grid">${ok.map((a) => { const [ic, kn] = audKind(a); return `<div class="au-card ap-card" data-ap="${esc(a.id)}">
@@ -3520,8 +3600,10 @@ function wireSourceButtons(root) {
     wire();
   });
 }
-const IMG_AUTO = ["picture", "svg", "animation", "rigged"];
-const imgTagsOf = (x) => [x.kind === "svg" ? "svg" : x.kind === "lottie" ? "animation" : "picture", ...(x.rig ? ["rigged"] : []), ...(x.tags || [])];
+const IMG_AUTO = ["picture", "svg", "animation", "rigged", "hidden", "wikimedia commons", "openverse", "lottiefiles", "uploaded", "background removal"];
+const imgTagsOf = (x) => [x.kind === "svg" ? "svg" : x.kind === "lottie" ? "animation" : "picture", ...(x.rig ? ["rigged"] : []), ...(x.hidden ? ["hidden"] : []),
+  ...(x.source && SOURCE_NAMES[x.source] ? [SOURCE_NAMES[x.source].toLowerCase()] : []), ...(x.tags || [])];   // where it came from is its source, shown as a tag here
+let SHOW_HIDDEN = false;   // Catalog → Images: also the hidden ones (pictures without their background, made from another)
 const userTag = (t, auto) => t && !auto.includes(t) ? t : "";   // a tag picked in the filter that new files can get
 // Long lists come in pages of 20 (images per section, audio, templates, each folder of Motion Instructions): only that
 // page's cards are put on the page (and their pictures loaded); changing page lets the old ones go. PG = {list key: page}.
@@ -3556,19 +3638,20 @@ function wirePageBars(root, redraw) {
 }
 const resetPages = (prefix) => Object.keys(PG).forEach((k) => { if (k.startsWith(prefix)) delete PG[k]; });
 function imageLibrary() {
-  const all = S.images || [], tf = tagFilter("img", all, imgTagsOf);
-  const shown = tf.list.filter((x) => matches("img", [x.name, ...imgTagsOf(x), x.credit].join(" ")));
-  const item = (x) => `<figure class="img-item ${x.kind === "svg" ? "is-svg" : ""}" data-img="${esc(x.id)}" ${x.lottie_url ? `data-anim="/${esc(x.lottie_url)}"` : ""}><img data-src="/${esc(x.url)}" alt="">
-      <figcaption><input class="im-name" value="${esc(x.name)}" maxlength="80" aria-label="Name">
-        <button type="button" class="mini-btn im-del" aria-label="Remove" data-tip="Remove this image">${ICON.cross}</button>
-        <span class="im-tagline">${(x.tags || []).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("") || `<span class="muted">no tags of yours</span>`}<button type="button" class="mini-btn im-tagedit" data-tip="Change its tags" aria-label="Change its tags">✎</button></span>
-        <span class="muted im-src" ${x.rig ? `data-tip="🦴 = rigged: its parts (head, eyes, mouth, arms, legs) are named, so scenes can move them"` : ""}>${x.rig ? `🦴 rigged: ${esc(rigSummary(x.rig))}` : x.kind === "lottie" ? `<span data-tip="${esc(x.credit || "")}">▶ animation · LottieFiles</span>${blankNote(x)}` : x.kind === "svg" ? (x.source === "code" ? "SVG code" : "SVG file") : x.source === "thumbnail" ? "kept thumbnail" : "uploaded"}</span></figcaption></figure>`;
+  const every = S.images || [], hiddenN = every.filter((x) => x.hidden).length, all = SHOW_HIDDEN ? every : every.filter((x) => !x.hidden), tf = tagFilter("img", all, imgTagsOf);
+  const shown = tf.list.filter((x) => matches("img", [mediaText(x), ...imgTagsOf(x)].join(" ")));
+  const item = (x) => `<figure class="img-item ${x.kind === "svg" ? "is-svg" : ""} ${x.hidden ? "is-hidden" : ""} ${x.transparent && x.kind === "picture" ? "is-bare" : ""}" data-img="${esc(x.id)}" ${x.lottie_url ? `data-anim="/${esc(x.lottie_url)}"` : ""}><img data-src="/${esc(x.url)}" alt="">
+      <figcaption><span class="im-nm" data-tip="${esc(x.name)}">${esc(x.name)}</span>
+        <button type="button" class="ghost small im-edit" data-tip="Edit: details, remove background, accuracy score" aria-label="Edit ${esc(x.name)}">✎ Edit</button>
+        ${x.hidden ? (x.parent ? `<span class="badge im-hid" data-tip="Hidden: a copy without its background, made from “${esc(mediaOf("images", x.parent)?.name || "another picture")}”. Lists show only the main picture.">hidden · no background</span>` : `<span class="badge im-hid">hidden</span>`) : ""}
+        <span class="im-tagline">${(x.tags || []).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("") || `<span class="muted">no tags of yours</span>`}</span>
+        <span class="muted im-src" ${x.rig ? `data-tip="🦴 = rigged: its parts (head, eyes, mouth, arms, legs) are named, so scenes can move them"` : ""}>${x.rig ? `🦴 rigged: ${esc(rigSummary(x.rig))}` : x.kind === "lottie" ? `<span data-tip="${esc(x.credit || "")}">▶ animation · LottieFiles</span>${blankNote(x)}` : x.kind === "svg" ? (x.source === "code" ? "SVG code" : "SVG file") : x.parent ? `no background · ${esc(x.tags?.[1] || "removed here")}` : esc(sourceName(x).toLowerCase() || "uploaded")}</span></figcaption></figure>`;
   const pg = pageOf("img", shown), bar = pageBar("img", pg, shown.length);
   return `<div class="card nofold" id="img-lib"><div class="row between"><h3>Your images</h3><span class="muted" style="font-size:12px">${all.length} image${all.length === 1 ? "" : "s"}</span></div>
     <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><label class="small" style="margin:0;cursor:pointer;color:var(--accent)">Add pictures or SVG files…<input type="file" id="im-file" accept="image/*,.heic,.heif,.svg" multiple hidden></label>
       <button type="button" class="icon-only" id="im-new" data-tip="Make an SVG image: build a character, or paste SVG code" aria-label="Make an SVG image">＋</button>
       ${sourceButtons(["commons", "ovimages", "lottie"])}
-      <span class="grow"></span>${searchBox("img", "Search names and tags…")}</div>
+      <span class="grow"></span><label class="check" style="margin:0" data-tip="Also show the hidden pictures: copies without their background, made from another picture"><input type="checkbox" id="im-hidden" ${SHOW_HIDDEN ? "checked" : ""}> Show hidden${hiddenN ? ` (${hiddenN})` : ""}</label>${searchBox("img", "Search names, descriptions, aliases, tags…")}</div>
     <span class="muted" id="im-note" style="font-size:12px"></span>
     ${tf.html}
     <div data-pg-anchor="img"></div>${bar}<div class="img-grid">${pg.items.map(item).join("") || `<div class="empty">${all.length ? "Nothing matches." : "No images yet: add some, make an SVG with ＋, or find free ones with the buttons above."}</div>`}</div>${bar}</div>`;
@@ -3605,18 +3688,8 @@ function wireImageLibrary() {
     renderPage();
     lazyMedia();
   });
-  $$(".img-item").forEach((fig) => {
-    const id = fig.dataset.img, x = (S.images || []).find((y) => y.id === id);
-    $(".im-name", fig).onchange = (e) => editStep(`Renamed the picture “${x.name}”`, `images/${id}`, { name: e.target.value }, { name: x.name }, location.pathname, false).catch(() => {});
-    $(".im-tagedit", fig).onclick = () => {
-      modal(`<h2>Tags of “${esc(x.name)}”</h2>${tagEditor("tags", (x.tags || []).join(", "))}
-        <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Save</button></div>`,
-      (fd) => editStep(`Changed the tags of “${x.name}”`, `images/${id}`, { tags: String(fd.get("tags") || "") }, { tags: x.tags || [] }, location.pathname, false).catch(() => false));
-      wireTagEditors($("#modal-body"));
-      setTimeout(() => $("#modal-body .tag-in")?.focus(), 0);
-    };
-    $(".im-del", fig).onclick = () => confirm(`Remove “${x.name}”? It moves to Recently deleted (⚙ ▾), where you can restore it.`) && call("DELETE", `images/${id}`).catch(() => {});
-  });
+  $("#im-hidden").onchange = (e) => { SHOW_HIDDEN = e.target.checked; again(); };
+  $$(".img-item").forEach((fig) => { $(".im-edit", fig).onclick = () => mediaEdit("images", fig.dataset.img); });
 }
 // ---- ＋ (Images): make an SVG image here. A character is built from choices (skin, hair, clothes, extras) and
 // comes out rigged (ps-head, ps-eyes, ps-mouth-*, ps-arm-*, ps-leg-*), so it talks, blinks, waves and walks in scenes.
@@ -4121,8 +4194,8 @@ function svgCodeDialog() {
   root.addEventListener("change", (e) => { if (e.target.matches("[data-rig]")) showRig(); });
 }
 
-function editSite(x, kind = "video") {
-  const st = x || { name: "", url: "https://", note: "", domains: [], plan: "free + paid", kind, type: "website" };
+function editSite(x, kind = "video", medium = "") {
+  const st = x || { name: "", url: "https://", note: "", domains: [], plan: "free + paid", kind, type: "website", ...(medium ? { media: [medium] } : {}) };
   modal(`
     <h2>${x ? `Edit your ${x.type === "api" ? "open API" : "website"}` : "Add your own website or open API"}</h2>
     <div class="muted">A website you use (free or paid), or an open API (a free service asked directly, with no account). It's kept in <code>user-data/connections/sites/</code>.</div>
@@ -4132,6 +4205,7 @@ function editSite(x, kind = "video") {
     <label>Kind</label>
     <select name="kind">${[["video", "Video (makes video from words)"], ["clipping", "Clipping (cuts long videos into shorts)"], ["captions", "Captions (adds captions to a finished video)"],
       ["audio", "Audio (music or voiceovers)"], ["images", "Images (makes pictures)"], ["scoring", "Scoring (rates a generation)"], ["background-removal", "Background removal (cuts a subject out)"]].map(([k, l]) => `<option value="${k}" ${siteKind(st) === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+    <div class="site-media" ${["scoring", "background-removal"].includes(siteKind(st)) ? "" : "hidden"}><label>Works on</label><select name="media">${Object.entries(MEDIUM_WORD).map(([k, l]) => `<option value="${k}" ${siteMedia(st)[0] === k ? "selected" : ""}>${l[0].toUpperCase() + l.slice(1)}</option>`).join("")}</select></div>
     <div class="api-only" ${st.type === "api" ? "" : "hidden"}><label>Test address (optional: a small search that answers quickly; empty = the address above)</label><input name="test" type="url" value="${esc(st.test || "")}" placeholder="https://api.example.org/search?q=cat&limit=1"></div>
     <label>Plan</label>
     <select name="plan">${["free", "free + paid", "paid"].map((p) => `<option ${p === (st.plan || "free + paid") ? "selected" : ""}>${p}</option>`).join("")}</select>
@@ -4144,7 +4218,8 @@ function editSite(x, kind = "video") {
     </div>`, async (fd) => {
     const body = Object.fromEntries(fd);
     if (x) body.id = x.id;
-    const page = KIND_PAGE[body.kind] || "sites";   // show it in its own part of the catalog
+    if (!["scoring", "background-removal"].includes(body.kind)) delete body.media;
+    const page = connPageOf(body);   // show it in its own part of Connections
     const was = x && { id: x.id, name: x.name, url: x.url, note: x.note || "", plan: x.plan, kind: siteKind(x), type: x.type || "website", test: x.test || "", domains: (x.domains || []).join(", ") };
     let sid = x?.id;
     const saved = await act(x ? `Edited the site “${x.name}”` : `Added the site “${body.name}”`,
@@ -4156,6 +4231,7 @@ function editSite(x, kind = "video") {
     setTimeout(() => { const card = $(`[data-site-tile="${CSS.escape(saved.id)}"]`); card?.scrollIntoView({ block: "center" }); card?.classList.add("flash"); }, 60);
   });
   $('#modal-body [name="type"]').onchange = (e) => { $("#modal-body .api-only").hidden = e.target.value !== "api"; };
+  $('#modal-body [name="kind"]').addEventListener("change", (e) => { $("#modal-body .site-media").hidden = !["scoring", "background-removal"].includes(e.target.value); });
   $("#site-del")?.addEventListener("click", async () => {
     if (!confirm(`Remove "${x.name}"?`)) return;
     await call("DELETE", `sites/${x.id}`).then(() => $("#modal").close()).catch(() => {});
@@ -4770,8 +4846,9 @@ function wireCropVersions(box, onChange = () => {}) {
 }
 
 function wireCrop(ed, onChange = () => {}) {
-  const stage = $(".crop-stage", ed), keep = $(".crop-keep", ed), inp = (k) => $(`[data-edge=${k}]`, ed);
-  const locked = () => $(".crop-lock", ed).checked;
+  const Q = (sel) => $(sel, ed) || (ed.ctl ? $(sel, ed.ctl) : null);   // ed.ctl: its controls when they sit apart from the picture (a video's Branding tab)
+  const stage = $(".crop-stage", ed), keep = $(".crop-keep", ed), inp = (k) => Q(`[data-edge=${k}]`);
+  const locked = () => Q(".crop-lock").checked;
   const round = (x) => Math.round(Math.max(0, Math.min(90, Number(x) || 0)) * 10) / 10;
   const get = () => Object.fromEntries(EDGES.map((k) => [k, round(inp(k).value)]));
   const draw = () => { const c = get(); EDGES.forEach((k) => keep.style[k] = c[k] + "%"); };
@@ -4798,8 +4875,8 @@ function wireCrop(ed, onChange = () => {}) {
     if (locked()) ed.fit({ top: "n", bottom: "s", left: "w", right: "e" }[k]); else { draw(); onChange(); }
   }));
   EDGES.forEach((k) => inp(k).addEventListener("input", () => { if (!locked()) { draw(); onChange(); } }));
-  $(".crop-lock", ed).addEventListener("change", () => { if (locked()) ed.fit(""); else onChange(); });
-  const picker = $(".size-pick", ed);
+  Q(".crop-lock").addEventListener("change", () => { if (locked()) ed.fit(""); else onChange(); });
+  const picker = Q(".size-pick");
   if (picker) {
     const menu = $(".size-menu", picker), btn = $(".size-btn", picker);
     const open = (yes) => { menu.hidden = !yes; btn.setAttribute("aria-expanded", String(yes)); if (yes) menu.innerHTML = sizeMenu(picker.dataset.value); };
@@ -4835,7 +4912,7 @@ function wireCrop(ed, onChange = () => {}) {
       }
     });
   }
-  $(".crop-name", ed)?.addEventListener("input", () => onChange());
+  Q(".crop-name")?.addEventListener("input", () => onChange());
   keep.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
     e.preventDefault();
@@ -4865,15 +4942,15 @@ function wireCrop(ed, onChange = () => {}) {
     keep.addEventListener("pointerup", up);
     keep.addEventListener("pointercancel", up);
   });
-  $(".crop-site", ed)?.addEventListener("click", () => {
+  Q(".crop-site")?.addEventListener("click", () => {
     const pr = projectOf(ed.dataset.project), sid = pr?.site || $("#ep-site")?.value;
     const c = siteAreasCrop(siteOf(sid), ed.dataset.src || "vertical");
     if (!EDGES.some((k) => c[k])) return toast(`${siteOf(sid)?.name || "This site"} has no watermark areas in Connections yet.`);
     set(c);
   });
-  $(".crop-reset", ed).onclick = () => { set({ top: 0, bottom: 0, left: 0, right: 0 }); if (locked()) ed.fit(""); };
-  $(".crop-corner", ed).onclick = () => { set({ ...get(), bottom: 8 }); if (locked()) ed.fit("s"); };
-  const show = $(".crop-show", ed);
+  Q(".crop-reset").onclick = () => { set({ top: 0, bottom: 0, left: 0, right: 0 }); if (locked()) ed.fit(""); };
+  Q(".crop-corner").onclick = () => { set({ ...get(), bottom: 8 }); if (locked()) ed.fit("s"); };
+  const show = Q(".crop-show");
   if (show) show.onclick = async () => {   // only now is a video loaded
     show.disabled = true; show.textContent = "Loading…";
     for (const lr of reelsOf(ed.dataset.project)) {
@@ -4925,7 +5002,7 @@ function renderProject(p) {
       </dl>
       </div>
     </div>
-    <nav class="re-tabs pj-tabs" role="tablist" aria-label="The project">${[["videos", `Videos <span class="muted">${reels.length}</span>`], ["defaults", "Defaults for every video"], ["crop", "Crop, formats &amp; watermarks"], ...(isClipping(p) ? [] : [["images", "Images"]])]
+    <nav class="re-tabs pj-tabs" role="tablist" aria-label="The project">${[["videos", `Videos <span class="muted">${reels.length}</span>`], ["defaults", "Defaults for every video"], ["crop", "Crop, formats &amp; watermarks"], ...(isClipping(p) ? [] : [["images", "Images &amp; videos"]])]
       .map(([k, l]) => `<button type="button" role="tab" class="re-tab ${k === PJ_TAB ? "on" : ""}" data-pj-tab="${k}" aria-selected="${k === PJ_TAB}">${l}</button>`).join("")}</nav>
     <div class="card nofold pj-pane" id="proj-crop" data-pj="crop" ${PJ_TAB === "crop" ? "" : "hidden"}>
       <div class="row between"><h3>Crop, formats &amp; watermarks</h3><span class="muted crop-sum" style="font-size:12px">${esc(cropsSummary(p.crop, p.crops))}</span></div>
@@ -4935,10 +5012,11 @@ function renderProject(p) {
         <span class="muted" style="font-size:12px">Clips are kept as downloaded and cropped when a video is built, so a saved change applies at the next <b>Build</b>.</span></div>
     </div>
     ${defaultsCard(p).replace('<div class="card" id="proj-defaults">', `<div class="card nofold pj-pane" id="proj-defaults" data-pj="defaults" ${PJ_TAB === "defaults" ? "" : "hidden"}>`)}
-    ${isClipping(p) ? "" : `<div class="card nofold pj-pane" id="proj-story" data-pj="images" ${PJ_TAB === "images" ? "" : "hidden"}><div class="row between"><h3>Images: characters, places &amp; things for every video</h3><span class="muted" style="font-size:12px">${(p.images || []).length || "none yet"}</span></div>
+    ${isClipping(p) ? "" : `<div class="card nofold pj-pane" id="proj-media" data-pj="images" ${PJ_TAB === "images" ? "" : "hidden"}><details class="pd-sec" id="pj-imgs"><summary>Images</summary><div id="proj-story"><div class="row between"><h3>Images: characters, places &amp; things for every video</h3><span class="muted" style="font-size:12px">${(p.images || []).length || "none yet"}</span></div>
       <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small pj-from-img" data-tip="Add one of your images (Catalog → Images) to this project: every video's scenes can then use it">＋ From your images</button>
         <span class="muted" style="font-size:12px">Every video in this project can use these, next to its own (its Components → Images).</span></div>
-      ${storyPanel(p.images || [], { project: true })}</div>`}
+      ${storyPanel(p.images || [], { project: true })}</div></details>
+      <details class="pd-sec" id="pj-vids"><summary>Videos</summary>${videoCardsPanel(Cards_videos(p), { project: true, id: "proj-vcards" })}</details></div>`}
     <div class="card nofold pj-pane" data-pj="videos" ${PJ_TAB === "videos" ? "" : "hidden"}>
       <div class="row between"><h3>Videos in this project</h3><span class="muted" style="font-size:12px">${reels.length}</span></div>
       ${reels.length ? (() => {
@@ -4961,6 +5039,7 @@ function renderProject(p) {
   wireVideoPlayer($("#main"));
   wireDefaults(p);
   wireStory($("#proj-story"), `projects/${p.id}/images`, p.images || [], `the project “${p.name}”`);
+  wireVideoCards($("#proj-vcards"), `projects/${p.id}/videos`, Cards_videos(p), `the project “${p.name}”`);
   $(".pj-from-img")?.addEventListener("click", () => addFromImages(`projects/${p.id}/images`, `the project “${p.name}”`));
   const cropBox = $("#proj-crop .crop-versions"), projPanel = $("#proj-crop .brand-panel");
   const projLook = () => ({ ...collectCrops(cropBox), brand: projPanel.value?.() ?? null });
@@ -5098,15 +5177,17 @@ function reelLookCard(r, p, fmt) {
 function wireReelLook(r, p) {
   const card = $("#reel-look");
   if (!card) return;
-  const ed = card.closest(".crop-ed"), panel = $(".brand-panel", card);
+  const ed = card.closest(".crop-ed") || $(".re-clip.crop-ed"), panel = $(".brand-panel", card);   // the box is drawn on the video above; its controls are in the tab below
+  if (!ed) return;
+  if (!card.closest(".crop-ed")) ed.ctl = card;
   const mode = () => $("input[name=rl-crop]:checked", card).value;
-  const crop = () => Object.fromEntries(EDGES.map((k) => [k, Number($(`[data-edge=${k}]`, ed).value) || 0]));
+  const crop = () => Object.fromEntries(EDGES.map((k) => [k, Number($(`[data-edge=${k}]`, card).value) || 0]));
   const look = () => ({ crop: mode() === "own" ? crop() : null, brand: panel.value() ?? null });
   const start = JSON.stringify({ crop: r.crop ?? null, brand: r.brand ?? null });
   const changed = () => { $("#rl-save").disabled = JSON.stringify(look()) === start; card.classList.toggle("dirty", !$("#rl-save").disabled); };
   wireCrop(ed, () => { if (mode() !== "own") $("input[value=own]", card).checked = true; changed(); });
   $$("input[name=rl-crop]", card).forEach((x) => x.onchange = () => {
-    if (mode() === "project") { const c = p.crop || {}; EDGES.forEach((k) => $(`[data-edge=${k}]`, ed).value = Number(c[k] || 0)); ed.refit(); }
+    if (mode() === "project") { const c = p.crop || {}; EDGES.forEach((k) => $(`[data-edge=${k}]`, card).value = Number(c[k] || 0)); ed.refit(); }
     changed();
   });
   wireBrandPanel(panel, ed, r.brand, p.brand, changed);
@@ -5166,9 +5247,6 @@ function defaultsCard(p) {
       <div class="ss-grid">${pdf.subtitles}${pdf.template}${pdf.camera}${pdf.maker}${pdf.music_mood}</div>
       <div class="row" style="gap:6px;margin-top:10px"><b style="font-size:13px">Templates this project uses</b>${help("They're offered first in its videos and scenes, so the project keeps one look; the default (above) is always one of them. All templates are in Resources → Templates.")}</div>
       ${tplChosen("data-ptpl", p.templates || [])}</details>
-    <details class="pd-sec" id="pd-videos"><summary>Videos<span class="ep-hint">${(p.videos || []).length ? `${(p.videos || []).length} for every video` : "none yet"}</span></summary>
-      <div class="row" style="gap:6px;margin-top:6px"><span class="muted" style="font-size:12px">Videos from Catalog → Videos that every video in this project can play behind a scene (a scene's BG tab offers only these and the video's own).</span></div>
-      ${vidChosen("data-pvid", p.videos || [])}</details>
     <details class="pd-sec" id="pd-thumb"><summary>Thumbnails<span class="ep-hint">${tmode === "pool" ? `${(p.thumb_pool || []).length} pictures in turn` : tmode === "none" ? "YouTube picks" : "the project's template"}</span></summary>
       <div class="pd-modes">${[["template", "The template with each video's title (Edit project → YouTube)"], ["pool", "Pictures from Catalog → Images, in turn"], ["none", "None: YouTube picks one"]].map(([k, l]) =>
         `<label class="check" style="margin:0"><input type="radio" name="pd-tmode" value="${k}" ${tmode === k ? "checked" : ""}> ${l}</label>`).join("")}</div>
@@ -5206,15 +5284,13 @@ function wireDefaults(p) {
     ...readStyle(card),
     ...(EMO_EDITED.has(p.id) ? { emotions: readEmotions($("#pd-voice", card)) } : {}),
     templates: $$("[data-ptpl]:checked", card).map((x) => x.value),
-    videos: $$("[data-pvid]:checked", card).map((x) => x.value),
   });
   wireEmotionTable($("#pd-voice", card), p, dirty);
   wireTplChosen(card);
-  wireVidChosen(card);
   $("#pd-save").onclick = () => {
     card.classList.remove("dirty");
     const was = { times: projectTimes(p), audio: p.audio ?? null, caption_site: p.caption_site ?? "", thumb_mode: p.thumb_mode ?? "template", thumb_pool: p.thumb_pool ?? [],
-      ...Object.fromEntries(SS_KEYS.map((k) => [k, p[k] ?? null])), ...(EMO_EDITED.has(p.id) ? { emotions: p.emotions || null } : {}), templates: p.templates || [], videos: p.videos || [] };
+      ...Object.fromEntries(SS_KEYS.map((k) => [k, p[k] ?? null])), ...(EMO_EDITED.has(p.id) ? { emotions: p.emotions || null } : {}), templates: p.templates || [] };
     EMO_EDITED.delete(p.id);
     editStep(`Changed the defaults of “${p.name}”`, "projects", { id: p.id, ...read() }, { id: p.id, ...was }, pagePath(), false).then(() => toast("Defaults saved")).catch(() => card.classList.add("dirty"));
   };
@@ -5917,18 +5993,19 @@ function sceneParts(r, c, settingsNow = null) {
   const settings = settingsNow || Object.fromEntries(TPL_SLOTS.map((k) => [k, { ...(ov[k] ? {} : t.settings?.[k] || {}), ...(c.template_settings?.[k] || {}) }]));
   const all = [...(reelProject(r)?.images || []), ...(r.images || [])];
   const refs = (c.image_refs || []).map((id) => all.find((x) => x.id === id)).filter(Boolean);
-  const own = c.images || {}, img = (id) => (S.images || []).find((x) => x.id === id), imgUrl = (id) => img(id) ? "/" + img(id).url : "";
-  const places = own.place ? [{ name: img(own.place)?.name || "its place", url: imgUrl(own.place) }] : refs.filter((x) => x.kind === "place").map((x) => ({ name: x.name, url: storyPic(x) }));
-  const people = (own.characters || []).length ? own.characters.map((id) => ({ name: img(id)?.name || "a character", url: imgUrl(id) }))
+  const own = c.images || {}, img = (id) => picOf(r, id), imgUrl = (id) => img(id)?.url || "";   // a card (or an older Catalog id)
+  const gen = (id) => !!img(id)?.card?.gen;   // a card generated at Compile (first): not missing
+  const places = own.place ? [{ name: img(own.place)?.name || "its place", url: imgUrl(own.place), gen: gen(own.place) }] : refs.filter((x) => x.kind === "place").map((x) => ({ name: x.name, url: storyPic(x) }));
+  const people = (own.characters || []).length ? own.characters.map((id) => ({ name: img(id)?.name || "a character", url: imgUrl(id), gen: gen(id) }))
     : refs.filter((x) => x.kind === "character").map((x) => ({ name: x.name, url: storyPic(x) }));
   const ownThings = (own.things || []).map((id, k) => ({ u: imgUrl(id), m: own.morphs?.[`things.${k}`] })).filter((x) => x.u);
   const things = ownThings.length ? ownThings.map((x) => x.u) : refs.filter((x) => x.kind === "thing").map(storyPic).filter(Boolean).slice(0, 3);
-  const bgv = vidOf(c.bg?.video), bgVideo = bgv ? { url: vidUrl(bgv) + (c.bg.start ? `#t=${+Number(c.bg.start).toFixed(2)}` : "") } : null;   // its BG tab: a video, or motion over the picture
+  const bgv = vidRefOf(r, c.bg?.video)?.video, bgVideo = bgv ? { url: vidUrl(bgv) + (c.bg.start ? `#t=${+Number(c.bg.start).toFixed(2)}` : "") } : null;   // its BG tab: a video, or motion over the picture
   const morphs = { place: own.place || bgVideo ? own.morphs?.place : null, chars: (own.characters || []).length ? own.characters.map((_, k) => own.morphs?.[`characters.${k}`] || null) : [], things: ownThings.map((x) => x.m || null) };
   const words = String(c.narration || "").split(/\s+/).filter(Boolean).length;
   const duration = Number(c.length) || (c.voice?.duration ? Math.round((c.voice.duration + 0.8) * 10) / 10 : words ? Math.min(60, Math.max(3, Math.round((words / 2.5 + 1.2) * 10) / 10)) : 5);
   const need = blockOf(slots.layout)?.needs?.characters ?? 0;
-  const missing = [...(!bgVideo && places.length && !places.some((x) => x.url) ? [`a picture of ${places[0].name}`] : []), ...people.slice(0, need).filter((x) => !x.url).map((x) => `a picture of ${x.name}`)];
+  const missing = [...(!bgVideo && !(c.bg?.video && vidRefOf(r, c.bg.video)?.card?.gen) && places.length && !places.some((x) => x.url || x.gen) ? [`a picture of ${places[0].name}`] : []), ...people.slice(0, need).filter((x) => !x.url && !x.gen).map((x) => `a picture of ${x.name}`)];
   return { slots, settings, duration, missing,
     content: { subtitles: r.setup?.subtitles !== false, place: places.map((x) => x.url).find(Boolean) || "", ...(bgVideo ? { bgVideo } : c.bg?.motion ? { motion: c.bg.motion } : {}), chars: people.slice(0, need).map((x) => x.url).filter(Boolean), things, morphs, ownThings: (own.things || []).length ? things.length : 0, thingSizes: own.thing_sizes || [], text: c.on_screen_text || "", narration: c.narration || "",
       ...(c.voice?.words?.length ? { words: c.voice.words.map((w) => ({ ...w, start: w.start + 0.15, end: w.end + 0.15 })) } : {}) } };
@@ -5993,7 +6070,7 @@ function voiceBox(r, c) {
     </div>` : ""}</details>`;
 }
 // Pictures in this scene: its place, characters and things, picked from your images (Catalog → Images), for this scene
-// only. Empty = the ones ticked in Idea (the characters, places and things ticked under "In this scene").
+// only (cards of the video and its project). Their descriptions also go into the prompt copied for a video site.
 const SP_MORE = {};   // clip id → how many thing slots its Images tab shows (＋ Thing adds one; not saved)
 // One picture's morph: a live preview, the quick presets, a slider for each setting (dark edges and the focus point
 // for the place only), a tint colour, flip, Reset and Save. Closed until its ◐ is pressed (MORPH_OPEN).
@@ -6056,24 +6133,24 @@ function scenePictures(r, c) {
   const baseSlots = t && blockOf({ ...t.slots, ...(c.overrides || {}) }.things)?.motion === "spread" ? 5 : 3;   // Spread evenly starts with 5
   const thingSlots = Math.min(10, Math.max(baseSlots, (own.things || []).length, SP_MORE[c.id] || 0));   // ＋ adds a slot (at most 10; more than the block shows are spread out)
   const need = t ? (blockOf({ ...t.slots, ...(c.overrides || {}) }.layout)?.needs?.characters ?? 0) : 1;
-  const img = (id) => (S.images || []).find((x) => x.id === id);
+  const img = (id) => { const p = picOf(r, id); return p && { name: p.name, url: (p.url || "").replace(/^\//, ""), rig: p.image?.rig, card: p.card }; };   // a card (or an older Catalog id)
   const mkey = (part, i) => part === "place" ? "place" : `${part}.${i}`;
   const pick = (part, kind, id, i = 0) => { const m = (own.morphs || {})[mkey(part, i)], badge = img(id) ? morphBadge(m) : "";
     return `<button type="button" class="sp-pick" data-pic="${part}" data-i="${i}" data-kind="${kind}" data-val="${esc(id || "")}" data-tip="Choose from your images">
-      <span class="sp-thumb">${img(id) ? `<img src="/${esc(img(id).url)}" alt="" style="${esc(morphThumbCss(m))}">` : "—"}</span><span class="sp-name">${img(id) ? `${img(id).rig ? "🦴 " : ""}${esc(img(id).name)}${badge ? `<span class="sp-badge">${esc(badge)}</span>` : ""}` : "As ticked in Idea"}</span><span class="muted">▾</span></button>`; };
-  const morphBtn = (part, id, i = 0) => img(id) ? `<button type="button" class="ghost small icon-only sp-morph ${morphOn((own.morphs || {})[mkey(part, i)]) ? "on" : ""}" data-mk="${mkey(part, i)}" aria-expanded="${MORPH_OPEN.has(`${c.id}:${mkey(part, i)}`)}" data-tip="Morph: darken, soften, tint, flip… (this scene only)" aria-label="Morph this picture">◐</button>` : "";
-  const morphPanel = (part, id, i = 0) => img(id) && MORPH_OPEN.has(`${c.id}:${mkey(part, i)}`) ? `<div class="sp-mpanel">${morphEditor(mkey(part, i), img(id), (own.morphs || {})[mkey(part, i)])}</div>` : "";
+      <span class="sp-thumb">${img(id)?.url ? `<img src="/${esc(img(id).url)}" alt="" style="${esc(morphThumbCss(m))}">` : img(id) ? storyIcon(img(id).card || { kind }) : "—"}</span><span class="sp-name">${img(id) ? `${img(id).rig ? "🦴 " : ""}${esc(img(id).name)}${badge ? `<span class="sp-badge">${esc(badge)}</span>` : ""}` : "None"}</span><span class="muted">▾</span></button>`; };
+  const morphBtn = (part, id, i = 0) => img(id)?.url ? `<button type="button" class="ghost small icon-only sp-morph ${morphOn((own.morphs || {})[mkey(part, i)]) ? "on" : ""}" data-mk="${mkey(part, i)}" aria-expanded="${MORPH_OPEN.has(`${c.id}:${mkey(part, i)}`)}" data-tip="Morph: darken, soften, tint, flip… (this scene only)" aria-label="Morph this picture">◐</button>` : "";
+  const morphPanel = (part, id, i = 0) => img(id)?.url && MORPH_OPEN.has(`${c.id}:${mkey(part, i)}`) ? `<div class="sp-mpanel">${morphEditor(mkey(part, i), img(id), (own.morphs || {})[mkey(part, i)])}</div>` : "";
   const n = ["characters", "things"].flatMap((k) => [own[k]].flat()).filter(Boolean).length + ((own.thing_sizes || []).some((v) => v !== 100) ? 1 : 0);
   const SIZES = [50, 75, 100, 125, 150, 175, 200];
   const size = (i) => { const v = Number((own.thing_sizes || [])[i]) || 100; return `<select class="sp-size" data-i="${i}" aria-label="Size of thing ${i + 1}" data-tip="Its size in this scene only: 100% = as the template says">${[...new Set([...SIZES, v])].sort((a, b) => a - b).map((k) => `<option value="${k}" ${k === v ? "selected" : ""}>${k}%</option>`).join("")}</select>`; };
-  return `<details class="pd-sec sp-box" id="cs-pics"><summary>Images ${help("Pick this scene's characters and things from your images: they're used for this scene only, instead of the ones ticked in its Idea tab. A rigged SVG character talks, blinks and moves. “As ticked in Idea” uses those. Its background (place) is in the BG tab.")}</summary>
+  return `<details class="pd-sec sp-box" id="cs-pics"><summary>Images ${help("Pick this scene's characters and things from this video's and its project's cards (Components → Images, or the project's page): their descriptions also go into its prompt. A card can be picked before it has its picture: Compile generates it first (✨ on the card). A rigged SVG character talks, blinks and moves. Its background (place) is in the BG tab.")}</summary>
     <div class="muted" style="font-size:12px;margin-top:6px">From this video's and its project's images ${help("Only this video's and its project's images are offered. For more here, add them first: this video's Components → Images (＋ From your images), or the project's page → Images.")}</div>
     <div class="ss-grid" style="margin-top:6px">
       ${Array.from({ length: Math.max(need, (own.characters || []).length) }, (_, i) => `<label>👤 Character ${i + 1}${i === 0 ? " (speaks)" : ""}</label><span class="sp-row">${pick("characters", "character", (own.characters || [])[i], i)}${morphBtn("characters", (own.characters || [])[i], i)}</span>${morphPanel("characters", (own.characters || [])[i], i)}`).join("")}
-      ${[...Array(thingSlots)].map((_, i) => `<label>◆ Thing ${i + 1}</label><span class="sp-thing sp-row">${pick("things", "thing", (own.things || [])[i], i)}${size(i)}${morphBtn("things", (own.things || [])[i], i)}</span>${morphPanel("things", (own.things || [])[i], i)}`).join("")}
+      ${[...Array(thingSlots)].map((_, i) => `<label>◆ Thing ${i + 1}</label><span class="sp-thing sp-row">${pick("things", "thing", (own.things || [])[i], i)}${size(i)}${morphBtn("things", (own.things || [])[i], i)}${(own.things || [])[i] ? `<button type="button" class="ghost small icon-only sp-del" data-i="${i}" data-tip="Take this thing out of the scene" aria-label="Take thing ${i + 1} out">✕</button>` : ""}</span>${morphPanel("things", (own.things || [])[i], i)}`).join("")}
       ${thingSlots < 10 ? `<span></span><button type="button" class="ghost small sp-more" data-tip="Another thing in this scene (up to 10). More than its template shows are spread out over the free space, smaller, as best they fit; one that can't fit is left out." style="justify-self:start">＋ Thing</button>` : ""}
     </div>${need === 0 ? `<div class="muted" style="font-size:12px;margin-top:4px">Its template shows no characters.</div>` : ""}
-    ${n ? `<button type="button" class="ghost small sp-clear" data-tip="Clear the pictures chosen for this scene: it goes back to the ones ticked in its Idea tab (the characters, places and things ticked in its Idea tab)" style="margin-top:6px">✕ Clear pictures</button>` : ""}</details>`;
+    ${n ? `<button type="button" class="ghost small sp-clear" data-tip="Clear the characters and things chosen for this scene" style="margin-top:6px">✕ Clear pictures</button>` : ""}</details>`;
 }
 // Who makes this clip: an online site (copy its prompt and open the site), or this Mac (a local renderer, or the
 // studio from a template, or a custom scene), where there's no site to paste into.
@@ -6085,7 +6162,6 @@ function clipMaker(c, site) {
 }
 function clipInspector(r, c, i, projSite, scriptOnly) {
   const mk = clipMaker(c, projSite), site = mk.here ? null : mk.site;
-  const all = [...(reelProject(r)?.images || []), ...(r.images || [])], story = all.length;   // every video is a story
   return `<div class="re-sec">
     <div class="row between"><h3 class="re-h"><span class="c-name" data-tip="Double-click to rename">${esc(clipLabel(c, i))}</span></h3>
       <span class="row" style="gap:4px"><button class="ghost small icon-only c-up" ${i ? "" : "disabled"} data-tip="Move earlier" aria-label="Move earlier">←</button><button class="ghost small icon-only c-down" ${i < r.clips.length - 1 ? "" : "disabled"} data-tip="Move later" aria-label="Move later">→</button>
@@ -6093,8 +6169,6 @@ function clipInspector(r, c, i, projSite, scriptOnly) {
     <details class="pd-sec" id="cs-idea"><summary>${clippingView ? "Moment to cut" : "Idea"}<span class="ep-hint">${esc(c.prompt ? short(c.prompt, 40) : "empty")}</span></summary>
     <textarea class="c-prompt" rows="3" aria-label="${clippingView ? "Moment to cut" : "Idea"}">${esc(c.prompt)}</textarea>
     <textarea class="c-desc" rows="1" placeholder="Note for you (not sent to the site), e.g. hook shot" aria-label="Note for you">${esc(c.description || "")}</textarea>
-    ${story ? `<div class="re-refs"><span class="muted" style="font-size:12px">In this scene ${help("Tick the characters, places and things in this clip: their descriptions are added to its prompt, so they look the same in every clip.")}</span>
-      ${all.map((x) => `<button type="button" class="tog st-ref" data-ref="${esc(x.id)}" aria-pressed="${(c.image_refs || []).includes(x.id)}">${storyPic(x) ? `<img src="${esc(storyPic(x))}" alt="">` : storyIcon(x)} ${esc(x.name)}</button>`).join("")}</div>` : ""}
     </details>
     <details class="pd-sec scene-more" id="cs-scene"><summary>Scene<span class="ep-hint">${sceneSummary(c) ? esc(sceneSummary(c)) : "narration, on-screen text, camera, length"}</span></summary>${sceneFields(c, r.setup || SS_DEFAULTS, [...(reelProject(r)?.templates || []), ...(r.templates || [])])}</details>
     ${sceneBg(r, c)}
@@ -6159,6 +6233,24 @@ const BUSY_BUILD = (st) => st === "queued" || st === "running" || st === "prepar
 // when it isn't made or what it's drawn from changed since (pictures, morphs, template, words, subtitles, length).
 // It checks first and asks when something would be missing (no template, pictures missing, a scene from a site not
 // downloaded yet). Its steps show on the final video and on the Compiling page.
+// The cards a video needs that have no file yet (or whose generate settings changed), generated one by one, the
+// studio waiting out a search site's "too many searches". onStep(n, total, card) before each; stops at the first that
+// fails. Answers {done: [names], failed: {name, why} | null}. Project cards are read again after (the page's copy).
+async function generateDue(rid, due, onStep = () => {}, stopped = () => false) {
+  const out = { done: [], failed: null };
+  const r = REELS_FULL[rid] || (S.reels || []).find((x) => x.id === rid);
+  for (let n = 0; n < due.length; n++) {
+    if (stopped()) break;
+    const g = due[n], gp = g.owner === "project" ? `projects/${reelProject(r)?.id}` : `reels/${rid}`;
+    onStep(n, due.length, g);
+    let why = "";
+    const d = await call("POST", `${gp}/${g.list}/${g.id}/generate`, {}).catch((e) => { why = e?.message || "it didn't work"; return null; });
+    if (!d) { out.failed = { name: g.name, why, n }; break; }
+    out.done.push(g.name);
+  }
+  if (out.done.length && due.some((g) => g.owner === "project")) await refresh(true).catch(() => {});
+  return out;
+}
 async function compileVideo(r0) {
   const rid = r0.id;
   RE.sel = "final";
@@ -6167,6 +6259,19 @@ async function compileVideo(r0) {
   render();
   const fresh = async () => { const x = await fetch(`/api/reels/${encodeURIComponent(rid)}`).then((y) => y.json()); keep(REELS_FULL, rid, x); return x; };
   let r = await fresh();
+  const genDue = r.gen_due || [];   // cards it needs that have no file yet (or whose generate settings changed)
+  if (genDue.length) {
+    const gsteps = genDue.map((g) => ({ label: `Generate “${g.name}”`, state: "waiting", detail: `${g.owner === "project" ? "the project's" : "this video's"} ${g.list === "videos" ? "video" : "picture"}` }));
+    const res = await generateDue(rid, genDue, (n) => {
+      gsteps.forEach((x, m) => { if (x.state !== "failed") x.state = m < n ? "done" : m === n ? "now" : "waiting"; });
+      COMPILE.p = { state: "preparing", percent: Math.round(n / (genDue.length + 1) * 30), now: `Generating “${genDue[n].name}” (${n + 1} of ${genDue.length})…`, steps: gsteps.map((x) => ({ ...x })) };
+      const box = $("#compile-box"); if (box) box.outerHTML = compileBox(COMPILE.p);
+      fetch(`/api/reels/${encodeURIComponent(rid)}/progress`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ state: "preparing", now: COMPILE.p.now, percent: COMPILE.p.percent, steps: COMPILE.p.steps }) }).catch(() => {});
+    }, () => COMPILE.stop);
+    if (COMPILE.stop) { await stopPreparing("cancelled"); return; }
+    if (res.failed) { const g = gsteps[res.failed.n]; g.state = "failed"; g.detail = res.failed.why; COMPILE.p = { ...COMPILE.p, steps: gsteps.map((x) => ({ ...x })) }; await stopPreparing("failed", `Not compiled: generating “${res.failed.name}” failed: ${res.failed.why}`); return; }
+    r = await fresh();
+  }
   const site = siteOf(reelProject(r)?.site), canSpeak = (S.local_models || []).some((x) => x.role === "voice");
   const problems = [], plan = [];
   r.clips.forEach((c, i) => {
@@ -6230,7 +6335,7 @@ async function compileVideo(r0) {
 async function stopPreparing(state, error = "") {
   const rid = COMPILE.rid;
   COMPILE.p = { ...(COMPILE.p || {}), state, now: state === "cancelled" ? "Cancelled: the scenes made so far are kept" : error, error: error || undefined };
-  await fetch(`/api/reels/${encodeURIComponent(rid)}/progress`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ state, error }) }).catch(() => {});
+  await fetch(`/api/reels/${encodeURIComponent(rid)}/progress`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ state, error, steps: COMPILE.p?.steps || [] }) }).catch(() => {});
   if (state === "failed") errorBox(error);
   render(); buildsPoll();
 }
@@ -6299,13 +6404,17 @@ async function buildsPoll() {
   const d = await fetch("/api/builds").then((x) => x.json()).catch(() => null);
   if (!d) return;
   BUILDS.jobs = d.jobs || [];
+  BUILDS.failed = d.failed || [];
   const b = $("#btn-builds"), n = BUILDS.jobs.length, building = BUILDS.jobs.filter((j) => j.state === "building" || j.state === "preparing").length;
   b.hidden = !n;
   $(".builds-n", b).textContent = n ? `${building ? `Building ${building}` : ""}${building && n - building ? " · " : ""}${n - building ? `${n - building} waiting` : ""}` : "";
   clearTimeout(BUILDS.timer);
   BUILDS.timer = setTimeout(buildsPoll, n || view.page === "compiling" ? 1500 : 8000);
   if ($("#modal").open && $("#modal-body .bq-list")) $("#modal-body .bq-list").outerHTML = buildsList();
-  if (view.page === "compiling" && $("#main .cq-list")) $("#main .cq-list").innerHTML = compilingList();
+  if (view.page === "compiling" && $("#main .cq-list")) {
+    $("#main .cq-list").innerHTML = COMPILING_TAB === "failed" ? failedList() : compilingList();
+    $$("#main [data-cqtab] .pt-n").forEach((n) => { n.textContent = n.parentElement.dataset.cqtab === "failed" ? (BUILDS.failed || []).length : BUILDS.jobs.length; });
+  }
 }
 function buildsList() {
   const title = (id) => S.reels.find((x) => x.id === id)?.title || id, proj = (id) => S.reels.find((x) => x.id === id)?.project;
@@ -6657,18 +6766,19 @@ function storyPanel(items, opts = {}) {
   return `<div class="re-sec story-ed" ${opts.id ? `id="${opts.id}"` : ""}>
     <div class="row" style="gap:6px"><h3 class="re-h">${opts.project ? "Common to every video in this project" : "Characters, places &amp; things"}</h3>${help(opts.project
       ? "Characters, places and things used in many videos of this project. Every video here can tick them on its clips, next to its own. Give each a picture and a short description of how it looks; 🎨 makes the picture on an image website."
-      : "Keep how they look the same in every clip: give each a picture and a short description (hair, clothes, colours, the look of a place). Tick them on a clip (Clip tab → Idea → In this scene) and their descriptions go into its prompt. 🎨 makes the picture on an image website from Connections: the prompt is copied, the site opens, and the next picture you download from it is used.")}</div>
+      : "Keep how they look the same in every clip: give each a picture and a short description (hair, clothes, colours, the look of a place). Pick them on a clip (Clip tab → Images, and BG for a place) and their descriptions go into its prompt. 🎨 makes the picture on an image website from Connections: the prompt is copied, the site opens, and the next picture you download from it is used.")}</div>
     ${common.length ? `<div class="muted" style="font-size:12px;margin-top:6px">From the project (change them on <a href="/${esc(opts.projectId)}">the project's page</a>):</div>
       <div class="story-common">${common.map((x) => `<span class="story-chip" data-tip="${esc(x.notes || x.name)}">${storyPic(x) ? `<img src="${esc(storyPic(x))}" alt="">` : storyIcon(x)} ${esc(x.name)}</span>`).join("")}</div>
       <div class="muted" style="font-size:12px;margin-top:8px">This video's own:</div>` : ""}
     <div class="story-grid">${items.map((x) => `<div class="story-card" data-story="${esc(x.id)}">
       <div class="sc-pic">${x.waiting ? `<span class="sc-wait">⏳ waiting for ${esc(siteOf(x.waiting.site)?.name || "the site")}<button type="button" class="ghost small sc-cancel">Stop</button></span>`
-        : storyPic(x) ? `<img src="${esc(storyPic(x))}" alt="">` : `<span class="sc-none">${storyIcon(x)}</span>`}</div>
+        : storyPic(x) ? `<img src="${esc(storyPic(x))}" alt="">` : `<span class="sc-none">${storyIcon(x)}${x.gen ? "<small>✨ generated at Compile</small>" : ""}</span>`}${x.gen ? `<span class="badge sc-genb ${x.gen_due ? "waiting" : "ready"}" data-tip="${esc(`Generated from: ${x.gen.prompt}`)}">✨ ${x.gen_due ? "to generate" : "generated"}</span>` : ""}</div>
       <div class="row" style="gap:4px"><input class="sc-name" maxlength="60" value="${esc(x.name)}" aria-label="Name"><select class="sc-kind" aria-label="Kind">${["character", "place", "thing"].map((k) => `<option ${k === x.kind ? "selected" : ""}>${k}</option>`).join("")}</select></div>
       <textarea class="sc-notes" rows="3" maxlength="1000" placeholder="What it looks like, to keep it the same">${esc(x.notes || "")}</textarea>
       <div class="row" style="gap:4px"><label class="ghost-btn small icon-only" data-tip="Upload its picture from your Mac" aria-label="Upload">📁<input type="file" class="sc-file" accept="image/*,.heic,.svg" hidden></label>
         ${(S.images || []).length ? `<button type="button" class="ghost small icon-only sc-from" data-tip="Choose one of your images (ones tagged “${esc(x.kind)}” first). A rigged SVG character talks, blinks and moves." aria-label="Choose one of your images">🖼</button>` : ""}
         ${imgSites.length ? `<button type="button" class="ghost small icon-only sc-make" data-tip="Make its picture on an image website: its description is copied and the site opens" aria-label="Make on an image website">🎨</button>` : ""}
+        <button type="button" class="ghost small icon-only sc-gen ${x.gen ? "on" : ""}" data-tip="${x.gen ? `Generated from “${esc(short(x.gen.prompt, 60))}”: change it or generate now` : "Generate its picture from a prompt (searched or made, scored, its background removed): Compile makes it when it has none"}" aria-label="Generate">✨</button>
         <span class="grow"></span><button type="button" class="mini-btn sc-del" data-tip="Remove it" aria-label="Remove">${ICON.cross}</button></div></div>`).join("")}
       <div class="story-card story-add"><select class="sa-kind"><option value="character">👤 Character</option><option value="place">📍 Place</option><option value="thing">◆ Thing</option></select>
         <input class="sa-name" maxlength="60" placeholder="Name"><button type="button" class="small sa-go">Add</button></div></div></div>`;
@@ -6788,11 +6898,17 @@ const MAKE_ALL = { busy: "", step: "" };
 async function makeAllScenes(rid, opts = {}) {
   if (MAKE_ALL.busy) { toast("Already making scenes: wait for it to finish."); return null; }
   MAKE_ALL.busy = rid; document.body.dataset.makeAll = "running";
-  const report = { video: rid, made: [], voiced: [], skipped: [], failed: [], built: false };
+  const report = { video: rid, generated: [], made: [], voiced: [], skipped: [], failed: [], built: false };
   try {
     const fresh = async () => { const res = await fetch(`/api/reels/${encodeURIComponent(rid)}`); if (!res.ok) throw new Error("no such video"); const x = await res.json(); keep(REELS_FULL, rid, x); return x; };   // the video as it is now (not waiting on a load already under way)
     let r = await fresh();
     if (!r) throw new Error("no such video");
+    if ((r.gen_due || []).length) {   // the cards its scenes need, generated first (as Compile does); a failure stops here
+      const res = await generateDue(rid, r.gen_due, (n, all, g) => { MAKE_ALL.step = `generating “${g.name}” (${n + 1} of ${all})`; render(); toast(`Generating “${g.name}”…`); });
+      report.generated = res.done;
+      if (res.failed) { report.failed.push(`generating “${res.failed.name}”: ${res.failed.why}`); throw Object.assign(new Error("stopped"), { quiet: true }); }
+      r = await fresh();
+    }
     const site = siteOf(reelProject(r)?.site), canSpeak = (S.local_models || []).some((x) => x.role === "voice");
     for (let i = 0; i < r.clips.length; i++) {
       let c = r.clips[i];
@@ -6820,9 +6936,9 @@ async function makeAllScenes(rid, opts = {}) {
       }
       report.built = !!(await call("POST", `reels/${rid}/build?wait=1`).catch(() => null));   // waits its turn in the build queue
     }
-  } catch (e) { report.failed.push(String(e.message || e)); }
+  } catch (e) { if (!e.quiet) report.failed.push(String(e.message || e)); }
   finally { MAKE_ALL.busy = ""; MAKE_ALL.step = ""; document.body.dataset.makeAll = "done"; (window.pixelStudios ||= {}).lastMakeAll = report; refresh(true); render(); }
-  toast(`Made ${report.made.length} scene${report.made.length === 1 ? "" : "s"}${report.voiced.length ? `, ${report.voiced.length} voice${report.voiced.length === 1 ? "" : "s"}` : ""}${report.skipped.length ? ` · ${report.skipped.length} skipped` : ""}${report.failed.length ? ` · ${report.failed.length} failed: ${report.failed.join("; ")}` : ""}${report.built ? " · built" : ""}`);
+  toast(`${report.generated.length ? `Generated ${report.generated.length} card${report.generated.length === 1 ? "" : "s"} · ` : ""}Made ${report.made.length} scene${report.made.length === 1 ? "" : "s"}${report.voiced.length ? `, ${report.voiced.length} voice${report.voiced.length === 1 ? "" : "s"}` : ""}${report.skipped.length ? ` · ${report.skipped.length} skipped` : ""}${report.failed.length ? ` · ${report.failed.length} failed: ${report.failed.join("; ")}` : ""}${report.built ? " · built" : ""}`);
   return report;
 }
 (window.pixelStudios ||= {}).makeAllScenes = makeAllScenes;
@@ -7050,10 +7166,7 @@ function renderReel(light) {
         <div class="muted" style="font-size:12px;margin-top:8px">The templates this video's scenes can use, next to the project's (${esc((p.templates || []).map(tplOf).filter(Boolean).map((t) => t.name).join(", ") || "none")}). A scene's template list shows only these and the project's.</div>
         ${tplChosen("data-vtpl", r.templates || [], "Templates this video uses")}
         <div class="row" style="margin-top:10px"><button type="button" class="cmp-tpl-save" disabled>Save</button></div></div></details>
-      <details class="pd-sec" id="cmp-vid"><summary>Videos</summary><div class="cmp-vid" data-nodirty>
-        <div class="muted" style="font-size:12px;margin-top:8px">Videos this video's scenes can play behind them (a scene's BG tab), next to the project's (${esc((p.videos || []).map(vidOf).filter(Boolean).map((v) => v.name).join(", ") || "none")}). From Catalog → Videos.</div>
-        ${vidChosen("data-vvid", r.videos || [], "Videos this video uses")}
-        <div class="row" style="margin-top:10px"><button type="button" class="cmp-vid-save" disabled>Save</button></div></div></details>
+      <details class="pd-sec" id="cmp-vid"><summary>Videos</summary>${videoCardsPanel(r.videos || [], { id: "vcards-ed", common: p.videos || [], projectId: p.id })}</details>
       ${scriptOnly ? "" : bgmSection(r)}
       ${scriptOnly ? "" : grp(soundSection(r), "snd-ed") || `<details class="pd-sec" id="snd-ed"><summary>Audio<span class="ep-hint">once clips have videos</span></summary><div class="muted" style="font-size:12px">Audio can be added once clips have videos.</div></details>`}
       <details class="pd-sec" id="cmp-story"><summary>Images</summary>
@@ -7250,14 +7363,7 @@ function renderReel(light) {
     $(".cmp-tpl-save", ct).onclick = () => { ct.closest("details").classList.remove("dirty");
       editStep(`Changed the templates of “${short(r.title)}”`, `reels/${r.id}`, { templates: now() }, { templates: r.templates || [] }, pagePath(), false).then(() => toast("Saved")).catch(() => {}); };
   }
-  const cv = $(".cmp-vid");
-  if (cv) {
-    wireVidChosen(cv);
-    const was = JSON.stringify(r.videos || []), now = () => $$("[data-vvid]", cv).map((x) => x.value);
-    cv.addEventListener("change", () => { const d = JSON.stringify(now()) !== was; $(".cmp-vid-save", cv).disabled = !d; cv.closest("details").classList.toggle("dirty", d); });
-    $(".cmp-vid-save", cv).onclick = () => { cv.closest("details").classList.remove("dirty");
-      editStep(`Changed the videos of “${short(r.title)}”`, `reels/${r.id}`, { videos: now() }, { videos: r.videos || [] }, pagePath(), false).then(() => toast("Saved")).catch(() => {}); };
-  }
+  wireVideoCards($("#vcards-ed"), `reels/${r.id}/videos`, r.videos || [], `“${short(r.title)}”`);
   $(".cmp-from-img")?.addEventListener("click", () => addFromImages(`reels/${r.id}/images`, `“${short(r.title)}”`));
   $$("[data-dash]").forEach((b) => b.onclick = () => { prefs["dash" + b.dataset.dash + "filter"] = "all"; openDash(b.dataset.dash, b.dataset.acc, r.id); });
   const el = $(".re-clip[data-clip]");
@@ -7303,11 +7409,6 @@ function renderReel(light) {
     const ov = Object.fromEntries($$("[data-ov]", el).filter((x) => x.value).map((x) => [x.dataset.ov, x.value]));
     editStep(`Changed a part of the template in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { overrides: ov }, { overrides: c.overrides || {} }, pagePath(), false).catch(() => {});
   }));
-  $$(".st-ref", el).forEach((b) => b.onclick = () => {
-    const refs = new Set(c.image_refs || []);
-    if (refs.has(b.dataset.ref)) refs.delete(b.dataset.ref); else refs.add(b.dataset.ref);
-    editStep(`Changed who's in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { image_refs: [...refs] }, { image_refs: c.image_refs || [] }, pagePath(), false).catch(() => {});
-  });
   $(".c-name", el)?.addEventListener("dblclick", (e) => {   // rename: Enter or leaving the box keeps it, Esc doesn't; empty = "Clip <n>"
     e.preventDefault(); e.stopPropagation(); hideTip();
     const span = e.currentTarget, box = document.createElement("input");
@@ -7339,11 +7440,11 @@ function renderReel(light) {
   $$(".sp-morph", el).forEach((b) => b.onclick = () => { const k = `${c.id}:${b.dataset.mk}`; if (MORPH_OPEN.has(k)) MORPH_OPEN.delete(k); else MORPH_OPEN.add(k); KEEP_OPEN.add(b.dataset.mk === "place" ? "cs-bg" : "cs-pics"); render(); });
   wireMorphs(el, r, c, i, base);
   wireSceneBg(el, r, c, i, base);
+  $$(".sp-del", el).forEach((b) => b.onclick = () => { const n = Number(b.dataset.i), now = dropThing(c, n);
+    editStep(`Took thing ${n + 1} out of ${clipLabel(c, i)}`, base, now, { images: c.images || {} }, pagePath(), false).catch(() => {}); });
   $$("[data-pic]", el).forEach((btn) => btn.addEventListener("click", async () => {   // this scene's own pictures, chosen in the picker
     const label = { place: "The place", characters: `Character ${Number(btn.dataset.i) + 1}`, things: `Thing ${Number(btn.dataset.i) + 1}` }[btn.dataset.pic];
-    const only = [...(reelProject(r)?.images || []), ...(r.images || [])].map((x) => x.library).filter(Boolean);   // the project's and video's images
-    const v = await pickImage({ title: `${label} in ${clipLabel(c, i)}`, kind: btn.dataset.kind, noneLabel: "As ticked in Idea", only,
-      onlyEmpty: "This video and its project have no images yet: add some in Components → Images (＋ From your images), or on the project's page." });
+    const v = await pickCard(r, { title: `${label} in ${clipLabel(c, i)}`, kind: btn.dataset.kind, noneLabel: "None" });   // the video's and project's cards
     if (v === null) return;
     btn.dataset.val = v;
     const now = { place: $('[data-pic="place"]', el) ? "" : c.images?.place || "", characters: [], things: [] };   // the place is in the BG tab (not drawn while it shows a video)
@@ -7474,6 +7575,7 @@ function wireStory(box, path, items, whose) {
     });
     $(".sc-file", card).onchange = async (e) => { const f = e.target.files[0]; if (f) await call("POST", `${sp}/image`, f, { "X-Filename": encodeURIComponent(f.name) }).catch(() => {}); };
     $(".sc-cancel", card)?.addEventListener("click", () => call("POST", `${sp}/cancel`).catch(() => {}));
+    $(".sc-gen", card)?.addEventListener("click", () => cardGenDialog(path, x, "image"));
     $(".sc-del", card).onclick = () => confirm(`Remove “${x.name}” and its picture from these images? This can't be undone.`) && call("DELETE", sp).catch(() => {});
     $(".sc-make", card)?.addEventListener("click", () => {
       const sites = pageSites("images");
@@ -7537,6 +7639,204 @@ function renderTemplateMedia(tab) {
   if (audio) wireAudioLibrary(); else wireImageLibrary();
   foldCards(); lazyMedia();
 }
+// ------------------------------------------------------------ ✎ Edit: one pop-up for a picture, a sound or a video
+// Catalog → Images, Audios and Videos: each card has one ✎ Edit button. Its pop-up has tabs along the top: Details
+// (name, description, source, aliases, tags; for audio its kind and note; licence and credit; Delete), Remove background
+// (pictures) and Accuracy score. Where something came from is its source, not a tag; aliases are other names to find it
+// by (a search it was saved from adds one by itself).
+const MEDIA_KINDS = { images: ["picture", () => S.images || []], audio: ["sound", () => S.audio || []], videos: ["video", () => S.videos || []] };
+const mediaOf = (kind, id) => MEDIA_KINDS[kind][1]().find((x) => x.id === id);
+const SOURCE_NAMES = { commons: "Wikimedia Commons", openverse: "Openverse", lottiefiles: "LottieFiles", upload: "Uploaded", code: "SVG code", thumbnail: "Kept thumbnail", "background removal": "Background removal" };
+const sourceName = (x) => SOURCE_NAMES[x.source] || x.source || "";
+const mediaText = (x) => [x.name, x.description, ...(x.aliases || []), sourceName(x), x.credit, x.creator, ...(x.tags || [])].filter(Boolean).join(" ");   // what a search looks through
+// The tab Edit opens on, per kind, so a second Edit opens where you were.
+const ME_TAB = {};
+function mediaEdit(kind, id, tab) {
+  const x = mediaOf(kind, id);
+  if (!x) return;
+  const what = MEDIA_KINDS[kind][0], img = kind === "images";
+  const canCut = img && !x.parent && x.kind === "picture";
+  const tabs = [["details", "Details"], ...(canCut ? [["cutout", "Remove background"]] : []), ["score", "Accuracy score"]];
+  let on = tab || ME_TAB[kind] || "details";
+  if (!tabs.some(([k]) => k === on)) on = "details";
+  const pic = img ? `<img class="me-pic ${x.kind === "svg" ? "is-svg" : ""}" src="/${esc(x.url)}" alt="">` : kind === "videos" && x.poster_url ? `<img class="me-pic" src="${esc(vidPoster(x))}" alt="">` : "";
+  const info = [kind === "audio" ? `${audKind(x)[0]} ${audKind(x)[1]} · ${secs(x.duration)} s` : "", kind === "videos" ? `${secs(x.duration)} s · ${vqName(x.quality)} · ${mbOf(x.size)}` : "",
+    x.license ? `Licence: ${esc(x.license_name || String(x.license).toUpperCase())}` : "", x.parent ? `No background, cut from “${esc(mediaOf("images", x.parent)?.name || "its picture")}”` : ""].filter(Boolean);
+  modal(`<div class="me-head">${pic}<div><h2 style="margin:0">${esc(x.name)}</h2><div class="muted" style="font-size:12px">${info.join(" · ") || esc(what)}</div></div></div>
+    <nav class="re-tabs imp-tabs" role="tablist" aria-label="Edit">${tabs.map(([k, l]) => `<button type="button" role="tab" class="re-tab ${k === on ? "on" : ""}" data-me="${k}" aria-selected="${k === on}">${l}</button>`).join("")}</nav>
+    <div class="me-pane" data-mp="details" ${on === "details" ? "" : "hidden"}>
+      <label>Name</label><input name="name" maxlength="80" required value="${esc(x.name)}">
+      <label>Description <span class="muted" style="font-weight:400">what it shows; sent with it for an accuracy score</span></label><textarea name="description" rows="3" maxlength="2000" placeholder="e.g. A red horseshoe magnet with N and S on its ends, drawn in a bold glossy style">${esc(x.description || "")}</textarea>
+      <div class="me-two"><div><label>Source <span class="muted" style="font-weight:400">where it came from</span></label><input name="source" maxlength="120" value="${esc(x.source || "")}" placeholder="e.g. upload, commons, openverse, a site's name">${x.landing ? `<a href="${esc(x.landing)}" target="_blank" rel="noopener" class="small">Its page ↗</a>` : ""}</div>
+        ${kind === "audio" ? `<div><label>Kind</label><select name="kind">${[["music", "🎵 Music"], ["effect", "🔊 Sound effect"], ["voice", "🎙 Voiceover"]].map(([k, l]) => `<option value="${k}" ${(x.kind || "music") === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>` : ""}</div>
+      <label>Aliases <span class="muted" style="font-weight:400">other names to find it by, one per line (what it was searched as is added by itself)</span></label><textarea name="aliases" rows="2" placeholder="e.g. horseshoe magnet">${esc((x.aliases || []).join("\n"))}</textarea>
+      <label>Tags</label>${tagEditor("tags", (x.tags || []).join(", "))}
+      <label class="check" style="margin-top:10px" data-tip="Hidden: left out of lists and pickers (Show hidden shows it). What already uses it keeps it."><input type="checkbox" name="hidden" ${x.hidden ? "checked" : ""}> Hidden${x.parent ? ` <span class="muted" style="font-weight:400">(a copy without its background: picked through “${esc(mediaOf("images", x.parent)?.name || "its picture")}”)</span>` : ""}</label>
+      ${kind === "audio" ? `<label>Note</label><input name="note" maxlength="200" value="${esc(x.note || "")}" placeholder="e.g. licence: Pixabay, no credit needed">` : ""}
+      ${x.credit ? `<label>Credit line</label><div class="row" style="gap:8px;align-items:flex-start"><div class="muted grow" style="font-size:12px">${esc(x.credit)}</div><button type="button" class="ghost small me-credit">Copy</button></div>` : ""}
+      <div class="row between" style="margin-top:16px"><button type="button" class="ghost danger me-del">Delete</button><span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" data-save>Save</button></span></div>
+    </div>
+    ${canCut ? `<div class="me-pane" data-mp="cutout" ${on === "cutout" ? "" : "hidden"}>${cutoutPanel(x)}</div>` : ""}
+    <div class="me-pane" data-mp="score" ${on === "score" ? "" : "hidden"}>${scorePanel(kind, x)}</div>`,
+  async (fd) => {
+    const body = { name: String(fd.get("name") || "").trim() || x.name, description: String(fd.get("description") || ""), source: String(fd.get("source") || "").trim(),
+      aliases: String(fd.get("aliases") || "").split("\n").map((t) => t.trim()).filter(Boolean), tags: String(fd.get("tags") || ""), hidden: fd.get("hidden") === "on",
+      ...(kind === "audio" ? { kind: String(fd.get("kind")), note: String(fd.get("note") || "") } : {}) };
+    const was = { name: x.name, description: x.description || "", source: x.source || "", aliases: x.aliases || [], tags: x.tags || [], hidden: !!x.hidden, ...(kind === "audio" ? { kind: x.kind || "music", note: x.note || "" } : {}) };
+    return editStep(`Changed the ${what} “${x.name}”`, `${kind}/${id}`, body, was, location.pathname, false).then(() => true).catch(() => false);
+  });
+  const root = $("#modal-body"), m = $("#modal");
+  m.classList.add("wide");
+  m.addEventListener("close", () => m.classList.toggle("wide", false), { once: true });
+  wireTagEditors(root);
+  $$("[data-me]", root).forEach((b) => b.onclick = () => {
+    on = ME_TAB[kind] = b.dataset.me;
+    $$("[data-me]", root).forEach((t) => { t.classList.toggle("on", t === b); t.setAttribute("aria-selected", String(t === b)); });
+    $$(".me-pane", root).forEach((p) => { p.hidden = p.dataset.mp !== on; });
+  });
+  $(".me-credit", root)?.addEventListener("click", () => navigator.clipboard.writeText(x.credit).then(() => toast("Credit copied"), () => toast("Couldn't copy")));
+  $(".me-del", root).onclick = async () => {
+    if (!confirm(`Delete “${x.name}”? It moves to Recently deleted (⚙ ▾), where you can restore it.`)) return;
+    const r = await fetch(`/api/${kind}/${id}`, { method: "DELETE" }), d = await r.json().catch(() => ({}));
+    if (r.status === 409 && confirm(d.error)) await call("DELETE", `${kind}/${id}?force=1`).catch(() => {});
+    else if (!r.ok && r.status !== 409) return showError(d.error || "Couldn't delete it");
+    await refresh(true);
+    MODAL.dirty = false; m.close();
+  };
+  if (canCut) wireCutoutPanel($(".me-pane[data-mp=cutout]", root), x, () => {});
+  wireScorePanel($(".me-pane[data-mp=score]", root), kind, x);
+}
+
+// ---- Remove background: with a connection from Connections → Background removal. A model on this Mac does it at once;
+// a website or open API is opened, and the next picture downloaded from it (or one added by hand) is kept.
+const siteMedia = (x) => x?.media?.length ? x.media : ["image"];   // what a scorer or remover works on
+const removers = (medium = "image") => sitesOfKind("background-removal").filter((s) => siteMedia(s).includes(medium));
+const scorersFor = (kind) => sitesOfKind("scoring").filter((s) => siteMedia(s).includes(kind === "images" ? "image" : kind === "audio" ? "audio" : "video"));
+// What a connection picked in a list is (2026-11-29): where it runs, its plan, its note, its limit, its last Test or
+// whether it's running, and a link to it in Connections. Shown under each tool list (Remove background, Accuracy score,
+// Generate).
+function connInfo(id) {
+  const x = siteOf(id);
+  if (!x) return "";
+  const lm = x.local ? (S.local_models || []).find((m) => m.id === x.id) : null, t = lm ? lm.last_test : x.last_test;
+  const where = x.local ? "On this Mac" : x.type === "api" ? "Open API" : "Website";
+  const state = lm ? `<span class="badge ${lm.status === "running" ? "ready" : lm.status === "error" ? "error" : ""}">${esc(lm.status || "stopped")}</span>` : "";
+  const test = t ? `<span class="${t.ok ? "" : "err"}">${t.ok ? "✓" : "✕"} last Test ${esc(fmtDate(t.at))}${t.ms != null ? ` (${Math.round(t.ms)} ms)` : ""}${!t.ok && (t.error || t.message) ? `: ${esc(short(t.error || t.message, 90))}` : ""}</span>` : `<span class="muted">${x.local || x.type === "api" ? "not tested yet" : ""}</span>`;
+  return `<div class="conn-info"><div class="row" style="gap:6px;flex-wrap:wrap"><b>${esc(x.name)}</b><span class="badge">${where}</span>${x.plan ? `<span class="badge">${esc(x.plan)}</span>` : ""}${state}
+      ${limitOf(x) ? `<span class="muted">${esc(limitText(x))}</span>` : ""}<span class="grow"></span><a class="small" href="${addr(connPageOf(x))}" data-tip="Open it in Connections (its card has Test, settings and more)">In Connections ↗</a>${!x.local && x.url ? `<a class="small" href="${esc(x.url)}" target="_blank" rel="noopener">Its page ↗</a>` : ""}</div>
+    ${x.note ? `<div class="muted">${esc(short(x.note, 300))}</div>` : ""}${test ? `<div style="margin-top:2px">${test}</div>` : ""}</div>`;
+}
+const connOptions = (list) => {   // on this Mac first, then open APIs, then websites
+  const g = [["On this Mac", list.filter((s) => s.local)], ["Open APIs", list.filter((s) => !s.local && s.type === "api")], ["Websites", list.filter((s) => !s.local && s.type !== "api")]].filter(([, xs]) => xs.length);
+  return g.map(([l, xs]) => `<optgroup label="${l}">${xs.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}</optgroup>`).join("");
+};
+function cutoutPanel(x) {
+  const have = (S.images || []).filter((y) => y.parent === x.id), list = removers(), wait = x.cutout_wait;
+  return `<div class="muted" style="font-size:13px;margin:8px 0">Cuts “${esc(x.name)}” out of its background, so it can be a prop (a scene's thing or character). The result is kept as a new picture with the same name, tagged <b>no background</b> and with the connection's name, and <b>hidden</b>: lists show only this picture, and choosing it “without its background” uses the cut-out.</div>
+    ${have.length ? `<div class="cut-have">${have.map((y) => `<figure><img src="/${esc(y.url)}" alt=""><figcaption>Cut out ${esc(fmtDate(y.created))}${y.tags?.[1] ? ` by ${esc(y.tags[1])}` : ""}</figcaption></figure>`).join("")}</div>` : ""}
+    ${wait ? `<div class="alert warn cut-wait" style="margin:8px 0">Waiting for the picture from <b>${esc(siteOf(wait.site)?.name || wait.site)}</b>: remove the background there and download the result; it's picked up from your Downloads. <button type="button" class="ghost small cut-stop">Stop waiting</button></div>` : ""}
+    ${list.length ? `<label>Remove it with</label><select class="cut-via" name="cut-via"><option value="">Choose a background remover…</option>${connOptions(list)}</select>
+      <div class="muted cut-about" style="font-size:12px;margin-top:4px"></div>
+      <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="cut-go" disabled>Remove background</button>
+        <label class="ghost-btn small" style="cursor:pointer">Add the result by hand…<input type="file" class="cut-file" accept="image/png,image/webp,image/gif" hidden></label><span class="muted cut-note" style="font-size:12px"></span></div>`
+    : `<div class="empty">No background removers for pictures yet: add one in <a href="/connections/image/background-removal">Connections → Image based → Background removal</a> (Apple Vision runs on this Mac).</div>`}`;
+}
+function wireCutoutPanel(box, x, onDone) {
+  if (!box) return;
+  const go = $(".cut-go", box), note = $(".cut-note", box);
+  box.addEventListener("change", (e) => {
+    if (e.target.name !== "cut-via") return;
+    const s = siteOf(e.target.value);
+    go.disabled = !s;
+    if ($(".cut-about", box)) $(".cut-about", box).innerHTML = s ? `<div class="muted" style="margin-bottom:4px">${s.local ? "Done at once, on this Mac." : "It opens in a new tab: remove the background there and download the result."}</div>${connInfo(s.id)}` : "";
+  });
+  $(".cut-stop", box)?.addEventListener("click", () => call("POST", `images/${x.id}/cutout/cancel`).then(() => { $(".cut-wait", box)?.remove(); }).catch(() => {}));
+  const done = (im) => { toast(`Saved “${im.name}” without its background (hidden)`); onDone(im); };
+  go?.addEventListener("click", async () => {
+    const via = $(".cut-via", box)?.value;
+    if (!via) return;
+    go.disabled = true; note.textContent = siteOf(via)?.local ? "Removing the background on this Mac…" : "";
+    note.classList.remove("err");
+    const d = await call("POST", `images/${x.id}/cutout`, { via }).catch((e) => { note.textContent = "✕ " + (e?.message || "It didn't work"); note.classList.add("err"); return null; });
+    go.disabled = false;
+    if (!d) return;
+    note.textContent = "";
+    if (d.image && !d.waiting) return done(d.image);
+    window.open(d.url, "_blank", "noopener");
+    note.textContent = `${siteOf(via)?.name || "The site"} is open: remove the background there and download the result. It's picked up from your Downloads (or add it by hand).`;
+    const t0 = Date.now(), seen = new Set((S.images || []).filter((y) => y.parent === x.id).map((y) => y.id));
+    const tick = setInterval(() => {   // the watcher keeps it; the page hears of it on its next refresh
+      const im = (S.images || []).find((y) => y.parent === x.id && !seen.has(y.id));
+      if (im) { clearInterval(tick); note.textContent = ""; done(im); }
+      else if (!document.body.contains(box)) clearInterval(tick);
+      else if (Date.now() - t0 > 30 * 60 * 1000) { clearInterval(tick); showError(`No picture came from ${siteOf(via)?.name || "the site"} in 30 minutes: download it there and add it by hand, or try another remover.`); }
+    }, 1500);
+  });
+  $(".cut-file", box)?.addEventListener("change", async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const via = $(".cut-via", box)?.value || x.cutout_wait?.site || "";
+    note.textContent = "Adding it…";
+    note.classList.remove("err");
+    const d = await call("POST", `images/${x.id}/cutout/upload?via=${encodeURIComponent(via)}`, f, { "X-Filename": encodeURIComponent(f.name) }).catch((e) => { note.textContent = "✕ " + (e?.message || "It didn't work"); note.classList.add("err"); return null; });
+    if (d) note.textContent = "";
+    if (d?.image) done(d.image);
+  });
+}
+// The picture to use when one is wanted without its background: itself when it has none (an SVG, an animation, a see-through
+// PNG), else its cut-out; with none yet, a pop-up offers to remove it (null when that's cancelled or still being made).
+function noBgOf(id) {
+  const x = mediaOf("images", id);
+  if (!x || x.transparent === true || x.kind !== "picture") return Promise.resolve(id);
+  const have = (S.images || []).filter((y) => y.parent === id).sort((a, b) => (b.created || "").localeCompare(a.created || ""))[0];
+  if (have) return Promise.resolve(have.id);
+  return new Promise((resolve) => {
+    let got = null;
+    modal(`<h2>Remove the background of “${esc(x.name)}”?</h2><div class="muted" style="font-size:13px">It has a background, and there's no copy of it without one yet. Pick how to remove it: the copy is kept (hidden) and used here.</div>
+      <div class="cut-pop">${cutoutPanel(x)}</div>
+      <div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button type="button" class="ghost cut-anyway">Use it with its background</button></div>`, () => {});
+    const m = $("#modal"), root = $("#modal-body");
+    root.dataset.nodirty = "1"; m.classList.add("wide");
+    m.addEventListener("close", () => { m.classList.toggle("wide", false); resolve(got); }, { once: true });
+    $(".cut-anyway", root).onclick = () => { got = id; m.close(); };
+    wireCutoutPanel($(".cut-pop", root), x, (im) => { got = im.id; m.close(); });
+  });
+}
+
+// ---- Accuracy score: how well it matches its name and description, judged by a connection from Connections → Scoring.
+// A scorer on this Mac is asked at once; a website or open API is opened with the name and description copied, and what
+// it said is pasted back and kept.
+function scorePanel(kind, x) {
+  const list = scorersFor(kind), past = x.accuracy || [], what = MEDIA_KINDS[kind][0];
+  return `<div class="muted" style="font-size:13px;margin:8px 0">Sends its name${x.description ? " and description" : ""} with the ${MEDIA_KINDS[kind][0]} to a scorer, and keeps what it says.${x.description ? "" : " <b>Add a description in Details first</b> for a fairer score."}</div>
+    ${past.length ? `<div class="sc-past">${past.map((s) => `<details class="clip-prompt sc-row"><summary><b>${s.score != null ? esc(String(+Number(s.score).toFixed(3))) : "—"}</b> by ${esc(s.by_name || s.by)} · ${esc(fmtDate(s.at))}</summary><pre class="sc-out">${esc(s.output)}</pre></details>`).join("")}</div>` : ""}
+    ${list.length ? `<label>Score with <span class="muted" style="font-weight:400">scorers for ${what}s</span></label><select class="sc-via"><option value="">Choose a scorer…</option>${connOptions(list)}</select>
+      <div class="sc-about"></div>
+      <div class="sc-site" hidden><div class="row" style="gap:8px;margin-top:8px"><button type="button" class="ghost small sc-open">Copy name &amp; description, open it ↗</button></div>
+        <label>What it said</label><textarea class="sc-out-in" rows="3" placeholder="Paste its score or answer, e.g. 0.82"></textarea></div>
+      <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="sc-go" disabled>Score it</button><span class="muted sc-note" style="font-size:12px"></span></div>`
+    : `<div class="empty">No scorers for ${what}s yet: see <a href="/connections/${kind === "images" ? "image" : kind === "audio" ? "audio" : "video"}/scoring">Connections → ${kind === "images" ? "Image" : kind === "audio" ? "Audio" : "Video"} based → Scoring</a>.</div>`}`;
+}
+function wireScorePanel(box, kind, x) {
+  const via = $(".sc-via", box);
+  if (!via) return;
+  const go = $(".sc-go", box), note = $(".sc-note", box), text = `${x.name}${x.description ? ". " + x.description : ""}`;
+  via.onchange = () => { const s = siteOf(via.value); $(".sc-site", box).hidden = !s || !!s.local; go.disabled = !s; go.textContent = s?.local ? "Score it now" : "Keep this score"; $(".sc-about", box).innerHTML = s ? connInfo(s.id) : ""; };
+  $(".sc-open", box).onclick = () => { navigator.clipboard.writeText(text).catch(() => {}); window.open(siteOf(via.value)?.url, "_blank", "noopener"); toast("Name and description copied: upload the file there and paste it"); };
+  go.onclick = async () => {
+    const s = siteOf(via.value);
+    if (!s.local && !$(".sc-out-in", box).value.trim()) return toast("Paste what it said first");
+    go.disabled = true; note.textContent = s.local ? `Asking ${s.name}…` : "";
+    note.classList.remove("err");
+    const d = await call("POST", `${kind}/${x.id}/score`, { via: s.id, ...(s.local ? {} : { output: $(".sc-out-in", box).value }) }).catch((e) => { note.textContent = "✕ " + (e?.message || "It didn't work"); note.classList.add("err"); return null; });
+    go.disabled = false;
+    if (!d) return;
+    note.textContent = "";
+    toast(`Score kept${d.score.score != null ? `: ${+Number(d.score.score).toFixed(3)}` : ""}`);
+    const fresh = mediaOf(kind, x.id) || { ...x, accuracy: d.accuracy };
+    box.innerHTML = scorePanel(kind, { ...fresh, accuracy: d.accuracy });
+    wireScorePanel(box, kind, { ...fresh, accuracy: d.accuracy });
+  };
+}
 // ------------------------------------------------------------ Catalog → Videos
 // Short videos kept to play behind a scene (its BG tab). Each comes in at the quality chosen (a darkened or blurred
 // background needs only 480 or 720), as MP4 without sound, only the part wanted (start, length). From Wikimedia Commons
@@ -7549,23 +7849,24 @@ const vidUrl = (v) => "/" + String(v.url).split("/").map(encodeURIComponent).joi
 const vidPoster = (v) => v.poster_url ? "/" + String(v.poster_url).split("/").map(encodeURIComponent).join("/") : "";
 const mbOf = (n) => n >= 1e6 ? `${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)} MB` : `${Math.max(1, Math.round((n || 0) / 1e3))} KB`;
 const vqName = (q) => q === "original" ? "original" : `${q}p`;
-const vidTagsOf = (x) => ["video", x.source === "commons" ? "wikimedia commons" : "uploaded", ...(x.tags || [])];
+const vidTagsOf = (x) => ["video", x.source === "commons" ? "wikimedia commons" : x.source === "upload" ? "uploaded" : sourceName(x).toLowerCase(), ...(x.tags || [])].filter(Boolean);
 const qualitySelect = (cls, val, tip) => `<select class="${cls}" style="width:auto" data-tip="${esc(tip)}">${(S.video_qualities || Object.keys(VQ_LABEL)).map((k) => `<option value="${k}" ${String(val) === String(k) ? "selected" : ""}>${esc(VQ_LABEL[k] || k)}</option>`).join("")}</select>`;
 const spanFields = (cls) => `<span class="row" style="gap:4px;font-size:12px" data-tip="Keep only part of it (empty = from the start, all of it). Shorter is smaller: a scene's background loops anyway."><span class="muted">From</span><input type="number" class="${cls}-start" min="0" step="0.5" value="${esc(VQ.start)}" placeholder="0" style="width:64px"><span class="muted">s, keep</span><input type="number" class="${cls}-len" min="0" max="600" step="0.5" value="${esc(VQ.length)}" placeholder="all" style="width:64px"><span class="muted">s</span></span>`;
 const SOURCES_VIDEO = { commonsv: ["Wikimedia Commons", "Free videos (time-lapses, nature, space, cities)", () => commonsVideoBox(), () => wireCommonsVideo()] };
 function videoLibrary() {
-  const all = S.videos || [], tf = tagFilter("vid", all, vidTagsOf);
-  const shown = tf.list.filter((x) => matches("vid", [x.name, ...vidTagsOf(x), x.credit].join(" ")));
-  const item = (x) => `<figure class="img-item vid-item" data-vid="${esc(x.id)}"><div class="vid-pic">${vidPoster(x) ? `<img data-src="${esc(vidPoster(x))}" alt="">` : ""}<span class="vid-len">${secs(x.duration)} s</span></div>
-      <figcaption><input class="im-name" value="${esc(x.name)}" maxlength="80" aria-label="Name">
-        <button type="button" class="mini-btn im-del" aria-label="Remove" data-tip="Remove this video">${ICON.cross}</button>
-        <span class="im-tagline">${(x.tags || []).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("") || `<span class="muted">no tags of yours</span>`}<button type="button" class="mini-btn im-tagedit" data-tip="Change its tags" aria-label="Change its tags">✎</button></span>
+  const every = S.videos || [], hiddenN = every.filter((x) => x.hidden).length, all = SHOW_HIDDEN_VID ? every : every.filter((x) => !x.hidden), tf = tagFilter("vid", all, vidTagsOf);
+  const shown = tf.list.filter((x) => matches("vid", [mediaText(x), ...vidTagsOf(x)].join(" ")));
+  const item = (x) => `<figure class="img-item vid-item ${x.hidden ? "is-hidden" : ""}" data-vid="${esc(x.id)}"><div class="vid-pic">${vidPoster(x) ? `<img data-src="${esc(vidPoster(x))}" alt="">` : ""}<span class="vid-len">${secs(x.duration)} s</span></div>
+      <figcaption><span class="im-nm" data-tip="${esc(x.name)}">${esc(x.name)}</span>
+        <button type="button" class="ghost small im-edit" data-tip="Edit: details, accuracy score" aria-label="Edit ${esc(x.name)}">✎ Edit</button>
+        ${x.hidden ? `<span class="badge im-hid">hidden</span>` : ""}
+        <span class="im-tagline">${(x.tags || []).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("") || `<span class="muted">no tags of yours</span>`}</span>
         <span class="muted im-src">${esc(vqName(x.quality))}${x.width ? ` · ${x.width}×${x.height}` : ""} · ${esc(mbOf(x.size))} · ${x.source === "commons" ? `<a href="${esc(x.landing || "#")}" target="_blank" rel="noopener" data-tip="${esc(x.credit || "")}">Commons ${esc(x.license === "cc0" ? "CC0" : x.license === "pd" ? "public domain" : x.license_name || "")}</a>` : "uploaded"}</span></figcaption></figure>`;
   const pg = pageOf("vid", shown), bar = pageBar("vid", pg, shown.length);
   return `<div class="card nofold" id="vid-lib"><div class="row between"><h3>Your videos</h3><span class="muted" style="font-size:12px">${all.length} video${all.length === 1 ? "" : "s"} · ${esc(mbOf(all.reduce((a, x) => a + (x.size || 0), 0)))}</span></div>
     <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><label class="small" style="margin:0;cursor:pointer;color:var(--accent)">Add video files…<input type="file" id="vid-file" accept="video/mp4,video/quicktime,video/webm,.m4v" multiple hidden></label>
       ${Object.entries(SOURCES_VIDEO).map(([k, [l, tip]]) => `<button type="button" class="ghost small src-btn" data-vsource="${k}" data-tip="${esc(tip)}: search and save into your videos">🔎 ${esc(l)}</button>`).join("")}
-      <span class="grow"></span>${searchBox("vid", "Search names and tags…")}</div>
+      <span class="grow"></span><label class="check" style="margin:0" data-tip="Also show the hidden videos"><input type="checkbox" id="vid-hidden" ${SHOW_HIDDEN_VID ? "checked" : ""}> Show hidden${hiddenN ? ` (${hiddenN})` : ""}</label>${searchBox("vid", "Search names, descriptions, aliases, tags…")}</div>
     <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><span class="muted" style="font-size:12px">New videos come in at</span>${qualitySelect("vq-q", VQ.quality, "Its short side at most this. A background that's darkened or blurred needs only 480 or 720, and takes far less space.")}${spanFields("vq")}
       ${help("Videos are kept without sound (backgrounds play muted) as MP4, at the quality chosen here. Lower is smaller on disk and quicker to render; scenes darken and soften backgrounds anyway. Only the part you keep (From, keep … s) is saved.")}</div>
     <span class="muted" id="vid-note" style="font-size:12px"></span>
@@ -7589,6 +7890,7 @@ function wireVideoLibrary() {
   const again = () => { delete PG.vid; renderPage(); lazyMedia(); };
   wireTagFilter("vid", again);
   wireSearch("vid", again);
+  $("#vid-hidden")?.addEventListener("change", (e) => { SHOW_HIDDEN_VID = e.target.checked; again(); });
   wirePageBars(lib, () => { renderPage(); lazyMedia(); });
   $$("[data-vsource]", lib).forEach((b) => b.onclick = () => {
     const [, , box, wire] = SOURCES_VIDEO[b.dataset.vsource];
@@ -7603,15 +7905,7 @@ function wireVideoLibrary() {
     const pic = $(".vid-pic", fig);   // it plays while the pointer is on it
     pic.addEventListener("mouseenter", () => { if ($("video", pic)) return; const v = Object.assign(document.createElement("video"), { src: vidUrl(x), muted: true, loop: true, playsInline: true, autoplay: true }); v.className = "vid-hover"; pic.prepend(v); });
     pic.addEventListener("mouseleave", () => { const v = $("video", pic); if (v) { v.pause(); v.removeAttribute("src"); v.load(); v.remove(); } });
-    $(".im-name", fig).onchange = (e) => editStep(`Renamed the video “${x.name}”`, `videos/${id}`, { name: e.target.value }, { name: x.name }, location.pathname, false).catch(() => {});
-    $(".im-tagedit", fig).onclick = () => editTags(x.name, x.tags, (t) => editStep(`Changed the tags of “${x.name}”`, `videos/${id}`, { tags: t }, { tags: x.tags || [] }, location.pathname, false));
-    $(".im-del", fig).onclick = async () => {
-      if (!confirm(`Remove “${x.name}”? It moves to Recently deleted (⚙ ▾), where you can restore it.`)) return;
-      const r = await fetch(`/api/videos/${id}`, { method: "DELETE" }), d = await r.json().catch(() => ({}));
-      if (r.status === 409 && confirm(d.error)) await call("DELETE", `videos/${id}?force=1`).catch(() => {});
-      else if (!r.ok && r.status !== 409) showError(d.error || "Couldn't remove it");
-      await refresh(true);
-    };
+    $(".im-edit", fig).onclick = () => mediaEdit("videos", id);
   });
 }
 // Wikimedia Commons videos (a pop-up from Catalog → Videos): search, then Save at the quality chosen.
@@ -7673,7 +7967,7 @@ function wireCommonsVideo() {
         if (!x.safe && !confirm(`“${x.name}” is ${cmLicence(x)}: ${x.warning}\n\nSave it anyway? Only if that's fine for how you'll use it.`)) return;
         const b = e.currentTarget, span = readSpan(box, "cv");
         b.disabled = true; b.textContent = `Saving at ${vqName(VQ.quality)}…`;
-        const d = await call("POST", "videos/commons", { title: x.title, quality: VQ.quality, ...Object.fromEntries(Object.entries(span).map(([k, v]) => [k, Number(v)])), tags: VC.tags, ...(x.safe ? {} : { allow: true }) }).catch(() => null);
+        const d = await call("POST", "videos/commons", { title: x.title, quality: VQ.quality, q: VC.q, ...Object.fromEntries(Object.entries(span).map(([k, v]) => [k, Number(v)])), tags: VC.tags, ...(x.safe ? {} : { allow: true }) }).catch(() => null);
         b.disabled = false; b.textContent = "Save";
         if (!d) return;
         toast(d.existing ? "Already in your videos at that quality" : `Saved “${d.video.name}” to your videos at ${vqName(d.video.quality)} (${mbOf(d.video.size)})${x.license === "by" || x.license === "by-sa" ? ", credit line kept" : ""}`);
@@ -7703,7 +7997,7 @@ function wireVidChosen(root) {
 function pickVideos(title, ids = []) {
   return new Promise((done) => {
     let result = null;
-    const all = S.videos || [];
+    const all = (S.videos || []).filter((v) => !v.hidden || ids.includes(v.id));
     modal(`<h2>${esc(title)}</h2>
       ${all.length ? `<div class="tp-pick-grid">${all.map((v) => `<label class="tp-pick tp-tick vid-tick"><span class="row" style="gap:8px"><input type="checkbox" value="${esc(v.id)}" ${ids.includes(v.id) ? "checked" : ""}><b>${esc(v.name)}</b></span>
         ${vidPoster(v) ? `<img src="${esc(vidPoster(v))}" alt="">` : ""}<span class="muted" style="font-size:11px">${secs(v.duration)} s · ${esc(vqName(v.quality))} · ${esc(mbOf(v.size))}</span></label>`).join("")}</div>`
@@ -7716,28 +8010,235 @@ function pickVideos(title, ids = []) {
 }
 // A video's and its project's videos (what a scene's BG tab offers).
 const videosFor = (r) => [...new Set([...(reelProject(r)?.videos || []), ...(r.videos || [])])].map(vidOf).filter(Boolean);
+// Images → ✕ on a thing: take it out of the scene (its size, morph and generate settings go with it; the ones after move up).
+function dropThing(c, n) {
+  const own = c.images || {}, things = [...(own.things || [])], sizes = [...(own.thing_sizes || [])];
+  things.splice(n, 1); if (sizes.length > n) sizes.splice(n, 1);
+  const shift = (obj) => { const out = {}; Object.entries(obj || {}).forEach(([k, v]) => { const m = /^things\.(\d+)$/.exec(k); if (!m) out[k] = v; else if (Number(m[1]) < n) out[k] = v; else if (Number(m[1]) > n) out[`things.${Number(m[1]) - 1}`] = v; }); return out; };
+  const morphs = shift(own.morphs);
+  const images = { ...own, things, ...(sizes.length ? { thing_sizes: sizes } : {}), morphs };
+  if (!things.length) { delete images.things; delete images.thing_sizes; }
+  if (!Object.keys(morphs).length) delete images.morphs;
+  return { images };
+}
+// ---- Cards (2026-11-29): a project's and a video's characters, places and things (their Images) and their videos
+// (their Videos). A scene names cards, so it can name one before it has its file; a card's file can be picked, uploaded
+// or generated from a prompt (✨), and every scene and video that names it then uses it.
+const Cards_videos = (o) => (o?.videos || []).filter((x) => x && typeof x === "object");   // a project's or video's video cards
+const cardsOf = (r) => ({ images: [...(r?.images || []), ...(reelProject(r)?.images || [])], videos: [...(r?.videos || []), ...(reelProject(r)?.videos || [])] });
+const cardById = (r, id) => cardsOf(r).images.find((x) => x.id === id);
+const vcardById = (r, id) => cardsOf(r).videos.find((x) => x.id === id);
+// A scene's picture, by a card's id or (older) a Catalog id: {name, url ("" when the card has none yet), card?, image?}
+function picOf(r, id) {
+  if (!id) return null;
+  const c = cardById(r, id);
+  if (c) return { name: c.name, url: storyPic(c), card: c, image: mediaOf("images", c.library) };
+  const im = mediaOf("images", id);
+  return im ? { name: im.name, url: "/" + im.url, image: im } : null;
+}
+// A scene's background video, by a video card's id or a Catalog id: {name, video (null when the card has none yet), card?}
+function vidRefOf(r, id) {
+  if (!id) return null;
+  const c = vcardById(r, id);
+  if (c) return { name: c.name, video: vidOf(c.video) || null, card: c };
+  const v = vidOf(id);
+  return v ? { name: v.name, video: v } : null;
+}
+// Pick one of the video's or project's picture cards for a scene (the kind asked for first). Resolves its id, "" for
+// "None", or null. "Without its background" makes the card use its picture's copy without one.
+function pickCard(r, { title = "Choose a card", kind = "", noneLabel = "" } = {}) {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (v) => { if (done) return; done = true; resolve(v); if ($("#modal").open) $("#modal").close(); };
+    const own = r.images || [], common = reelProject(r)?.images || [];
+    const sorted = (xs) => [...xs.filter((x) => x.kind === kind), ...xs.filter((x) => x.kind !== kind)];
+    const card = (x, from) => `<button type="button" class="ip-card pc-card" data-pc="${esc(x.id)}" data-tip="${esc(`${x.name} (${x.kind}, ${from})${x.notes ? ": " + x.notes : ""}`)}">${storyPic(x) ? `<img src="${esc(storyPic(x))}" alt="" loading="lazy">` : `<span class="pc-none">${storyIcon(x)}<small>${x.gen ? "✨ generated at Compile" : "no picture yet"}</small></span>`}<span class="ip-name">${esc(x.name)}</span></button>`;
+    modal(`<h2>${esc(title)}</h2>
+      <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><span class="muted" style="font-size:12px">This video's and its project's cards: add more (and generate their pictures) in Components → Images or on the project's page.</span><span class="grow"></span>
+        <label class="check" style="margin:0" data-tip="Use its picture without its background (a prop): the card is switched to the copy without one, made now if needed"><input type="checkbox" id="pc-nobg" ${kind === "thing" || kind === "character" ? "checked" : ""}> Without its background</label>
+        ${noneLabel ? `<button type="button" class="ghost small" id="pc-none">${esc(noneLabel)}</button>` : ""}</div>
+      ${own.length ? `<div class="im-sec">This video's</div><div class="ip-grid">${sorted(own).map((x) => card(x, "this video")).join("")}</div>` : ""}
+      ${common.length ? `<div class="im-sec">The project's</div><div class="ip-grid">${sorted(common).map((x) => card(x, "the project")).join("")}</div>` : ""}
+      ${own.length || common.length ? "" : `<div class="empty">No cards yet: add characters, places and things in Components → Images (or on the project's page), then pick them here.</div>`}
+      <div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
+    const m = $("#modal"), root = $("#modal-body");
+    root.dataset.nodirty = "1"; m.classList.add("wide");
+    m.addEventListener("close", () => { m.classList.toggle("wide", false); finish(null); }, { once: true });
+    $("#pc-none", root)?.addEventListener("click", () => finish(""));
+    root.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-pc]");
+      if (!b) return;
+      const x = cardById(r, b.dataset.pc);
+      const lib = x && mediaOf("images", x.library);
+      if (!$("#pc-nobg", root).checked || !lib || lib.transparent === true || lib.kind !== "picture") return finish(b.dataset.pc);
+      done = true;   // its picture without its background: made (if needed) once this pop-up has closed, then the card uses it
+      m.addEventListener("close", async () => {
+        const cut = await noBgOf(lib.id);
+        if (cut && cut !== lib.id) {
+          const path = (r.images || []).some((y) => y.id === x.id) ? `reels/${r.id}/images` : `projects/${reelProject(r)?.id}/images`;
+          await call("POST", `${path}/${x.id}/image?from_image=${encodeURIComponent(cut)}`, {}).catch(() => null);
+        }
+        resolve(cut ? b.dataset.pc : null);
+      }, { once: true });
+      m.close();
+    });
+  });
+}
+// ✨ on a card: its generate settings in a pop-up. path: reels/<rid>/images, projects/<pid>/videos…; medium image | video.
+const localOf = (role, medium) => (S.local_models || []).filter((m) => m.role === role && (!medium || (m.media?.length ? m.media : ["image"]).includes(medium)));
+function genFields(s, medium, prop) {
+  const gens = (S.generators || []).filter((g) => g.medium === medium && (prop || !g.things_only)), scorers = localOf("score", medium), cutters = localOf("cutout", "image");
+  const opt = (list, v) => list.map((x) => `<option value="${esc(x.id)}" ${x.id === v ? "selected" : ""}>${esc(x.name)}${x.kind === "model" ? " (on this Mac)" : ""}</option>`).join("");
+  return `<label>Prompt <span class="muted" style="font-weight:400">what to get; it becomes the file's description</span></label><textarea class="gen-prompt" rows="2" maxlength="500">${esc(s.prompt || "")}</textarea>
+    <div class="gen-grid">
+      <div><label>Get it with</label><select class="gen-via" data-about="gen-via-about"><option value="">Choose…</option>${opt(gens, s.via)}</select></div>
+      <div><label>Tries ${help("How many to try when one doesn't pass its score (or its background can't be removed): a search tries its next result, a model on this Mac makes another. 2 to start, at most 5.")}</label><input type="number" class="gen-tries" min="1" max="5" value="${s.tries || 2}" style="width:70px"></div>
+      <div><label>If none passes</label><select class="gen-fail"><option value="last" ${s.on_fail !== "fail" ? "selected" : ""}>Use the last one</option><option value="fail" ${s.on_fail === "fail" ? "selected" : ""}>Stop the compile</option></select></div></div>
+    <div class="gen-opts">${genOptions(s.via, s.options)}</div>
+    <div class="gen-via-about">${s.via ? connInfo(s.via) : ""}</div>
+    <label class="check" style="margin-top:8px"><input type="checkbox" class="gen-score-on" ${s.score ? "checked" : ""} ${scorers.length ? "" : "disabled"}> Score it, and keep it only at or above
+      <input type="number" class="gen-thr" step="any" value="${s.score?.threshold ?? 0.25}" style="width:80px"> with <select class="gen-scorer" style="width:auto" data-about="gen-scorer-about">${opt(scorers, s.score?.via)}</select></label>
+    <div class="gen-scorer-about">${s.score?.via ? connInfo(s.score.via) : ""}</div>
+    ${scorers.length ? "" : `<div class="muted" style="font-size:12px">Scoring needs a scorer on this Mac for ${medium === "video" ? "videos" : "pictures"} (Connections → ${medium === "video" ? "Video" : "Image"} based → Scoring → Locally hosted).</div>`}
+    ${prop ? `<label class="check" style="margin-top:6px"><input type="checkbox" class="gen-cut-on" ${s.cutout ? "checked" : ""} ${cutters.length ? "" : "disabled"}> Remove its background with <select class="gen-cutter" style="width:auto" data-about="gen-cutter-about">${opt(cutters, s.cutout?.via)}</select></label><div class="gen-cutter-about">${s.cutout?.via ? connInfo(s.cutout.via) : ""}</div>` : ""}`;
+}
+// A source's own options (as its search pop-up has them: Commons' kind of file, shape, licence, quality…), from /state.
+function genOptions(via, vals = {}) {
+  const defs = (S.generators || []).find((g) => g.id === via)?.options || [];
+  if (!defs.length) return "";
+  const v = (d) => vals?.[d.key] ?? d.default ?? "";
+  return `<div class="gen-opt-grid">${defs.map((d) => d.type === "check"
+    ? `<label class="check gen-opt-check" ${d.tip ? `data-tip="${esc(d.tip)}"` : ""}><input type="checkbox" data-opt="${esc(d.key)}" ${v(d) === true ? "checked" : ""}> ${esc(d.label)}</label>`
+    : `<div ${d.tip ? `data-tip="${esc(d.tip)}"` : ""}><label>${esc(d.label)}</label>${d.type === "select"
+      ? `<select data-opt="${esc(d.key)}">${d.choices.map(([k, l]) => `<option value="${esc(k)}" ${String(v(d)) === String(k) ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`
+      : `<input type="number" data-opt="${esc(d.key)}" min="0" step="any" value="${esc(v(d))}" style="width:110px">`}</div>`).join("")}</div>`;
+}
+function readGen(box) {
+  const s = { prompt: $(".gen-prompt", box).value.trim(), via: $(".gen-via", box).value, tries: Math.max(1, Math.min(5, Number($(".gen-tries", box).value) || 2)), on_fail: $(".gen-fail", box).value };
+  const opts = {};
+  $$("[data-opt]", box).forEach((f) => { opts[f.dataset.opt] = f.type === "checkbox" ? f.checked : f.value.trim(); });
+  if (Object.keys(opts).length) s.options = opts;
+  if ($(".gen-score-on", box).checked && $(".gen-scorer", box).value) s.score = { via: $(".gen-scorer", box).value, threshold: Number($(".gen-thr", box).value) || 0 };
+  if ($(".gen-cut-on", box)?.checked && $(".gen-cutter", box).value) s.cutout = { via: $(".gen-cutter", box).value };
+  return s;
+}
+function cardGenDialog(path, x, medium) {
+  const prop = medium === "image" && ["character", "thing"].includes(x.kind), res = x.gen?.result;
+  const made = res && (medium === "video" ? vidOf(res.id) : mediaOf("images", res.id));
+  modal(`<h2>✨ Generate “${esc(x.name)}”</h2>
+    <div class="muted" style="font-size:13px">Its ${medium === "video" ? "video" : "picture"} from a prompt: searched or made, ${prop ? "cut out, " : ""}scored if you like, then linked to this card, so every scene that names it uses it. Compile makes it only when the card has no ${medium === "video" ? "video" : "picture"} (one you picked or uploaded yourself is kept), or when these settings changed since it made the current one.</div>
+    <div class="gen-ed">${genFields(x.gen || { prompt: [x.name, x.notes].filter(Boolean).join(", ") }, medium, prop)}
+      ${res ? `<div class="gen-res ${x.gen_due ? "due" : ""}">${x.gen_due ? "Settings changed since: made again at the next Compile (or Generate now). " : ""}Last made ${esc(fmtDate(res.at))}: <b>${esc(made?.name || "(removed)")}</b>${res.passed === false ? " (none passed: the last one kept)" : ""}${(res.attempts || []).length ? ` · tries: ${res.attempts.map((a) => `${esc(short(a.name || "?", 24))}${a.score != null ? ` ${+Number(a.score).toFixed(3)}` : ""}${a.ok ? " ✓" : " ✕"}${a.note ? ` (${esc(a.note)})` : ""}`).join(", ")}` : ""}</div>` : ""}
+      <span class="muted gen-note" style="font-size:12px;display:block;margin-top:6px"></span></div>
+    <div class="row between" style="margin-top:14px"><span>${x.gen ? `<button type="button" class="ghost small gen-off">✕ Don't generate</button>` : ""}</span>
+      <span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="ghost gen-save">Save</button><button type="button" class="gen-now">Save &amp; generate now</button></span></div>`, () => {});
+  const root = $("#modal-body"), box = $(".gen-ed", root), note = $(".gen-note", root);
+  box.addEventListener("change", (e) => {
+    const sel = e.target.closest("[data-about]");
+    if (!sel) return;
+    $(`.${sel.dataset.about}`, box).innerHTML = sel.value ? connInfo(sel.value) : "";
+    if (sel.classList.contains("gen-via")) $(".gen-opts", box).innerHTML = genOptions(sel.value, sel.value === x.gen?.via ? x.gen?.options : {});   // that source's own options
+  });
+  const fail = (e) => { note.textContent = "✕ " + (e?.message || "It didn't work"); note.classList.add("err"); return null; };
+  const save = async () => {
+    const s = readGen(box);
+    if (!s.prompt || !s.via) return fail({ message: "Write a prompt and choose what gets it" });
+    note.classList.toggle("err", false);
+    return editStep(`Changed how “${x.name}” is generated`, path, { id: x.id, gen: s }, { id: x.id, gen: x.gen || null }, pagePath(), false).then(() => true).catch(fail);
+  };
+  $(".gen-save", root).onclick = async () => { if (await save()) { MODAL.dirty = false; $("#modal").close(); toast("Saved: it's made at the next Compile (or press Generate now)"); } };
+  $(".gen-now", root).onclick = async (e) => {
+    const b = e.currentTarget;
+    if (!(await save())) return;
+    b.disabled = true; note.textContent = "Getting it, trying each in turn…";
+    const d = await call("POST", `${path}/${x.id}/generate`, {}).catch(fail);
+    b.disabled = false;
+    if (!d) return;
+    MODAL.dirty = false; $("#modal").close();
+    toast(`“${x.name}” now has ${d.name}${d.passed ? "" : " (none passed its score: the last one kept)"}`);
+  };
+  $(".gen-off", root)?.addEventListener("click", () => editStep(`Stopped generating “${x.name}”`, path, { id: x.id, gen: null }, { id: x.id, gen: x.gen }, pagePath(), false).then(() => { MODAL.dirty = false; $("#modal").close(); }).catch(() => {}));
+}
+// A project's or video's video cards: each a name, notes and its video (from Catalog → Videos, or generated with ✨).
+function videoCardsPanel(items, opts = {}) {
+  const common = opts.common || [];
+  const poster = (x) => { const v = vidOf(x.video); return v && vidPoster(v) ? `<img src="${esc(vidPoster(v))}" alt="">` : `<span class="sc-none">🎞<small>${x.gen ? "✨ generated at Compile" : "no video yet"}</small></span>`; };
+  return `<div class="re-sec vcards" ${opts.id ? `id="${opts.id}"` : ""}>
+    <div class="row" style="gap:6px"><h3 class="re-h">${opts.project ? "Videos for every video in this project" : "Videos"}</h3>${help("Videos its scenes can play behind them (a scene's BG tab → Video names a card). Each card has a name and a description, and its video: one from Catalog → Videos (🎬), or generated from a prompt (✨: a search such as Wikimedia Commons videos, kept small and short). A scene can name a card before it has its video: Compile generates it first.")}</div>
+    ${common.length ? `<div class="muted" style="font-size:12px;margin-top:6px">From the project (change them on <a href="/${esc(opts.projectId)}">the project's page</a>):</div><div class="story-common">${common.map((x) => `<span class="story-chip">🎞 ${esc(x.name)}${vidOf(x.video) ? "" : " (no video yet)"}</span>`).join("")}</div>
+      <div class="muted" style="font-size:12px;margin-top:8px">This video's own:</div>` : ""}
+    <div class="story-grid">${items.map((x) => `<div class="story-card vcard" data-vcard="${esc(x.id)}">
+      <div class="sc-pic">${poster(x)}${x.gen ? `<span class="badge sc-genb ${x.gen_due ? "waiting" : "ready"}" data-tip="${esc(`Generated from: ${x.gen.prompt}`)}">✨ ${x.gen_due ? "to generate" : "generated"}</span>` : ""}</div>
+      <input class="vc-name" maxlength="60" value="${esc(x.name)}" aria-label="Name">
+      <textarea class="vc-notes" rows="2" maxlength="1000" placeholder="What it shows">${esc(x.notes || "")}</textarea>
+      <div class="row" style="gap:4px"><button type="button" class="ghost small icon-only vc-pick" data-tip="Link one of your videos (Catalog → Videos)" aria-label="Link a video">🎬</button>
+        <button type="button" class="ghost small icon-only vc-gen" data-tip="Generate its video from a prompt" aria-label="Generate">✨</button>
+        <span class="grow"></span><button type="button" class="mini-btn vc-del" data-tip="Remove the card (its video stays in the Catalog)" aria-label="Remove">${ICON.cross}</button></div></div>`).join("")}
+      <div class="story-card story-add"><input class="va-name" maxlength="60" placeholder="Name, e.g. Clouds over the sea"><button type="button" class="small va-go">Add</button>
+        <span class="muted" style="font-size:11px">then 🎬 link a video or ✨ generate one</span></div></div></div>`;
+}
+function wireVideoCards(box, path, items, whose) {
+  if (!box) return;
+  $(".va-go", box).onclick = () => {
+    const name = $(".va-name", box).value.trim();
+    if (!name) return toast("Give it a name.");
+    let id = "";
+    act(`Added the video card “${name}” to ${whose}`, async () => { const x = await call("POST", path, { name }); id = x.id; }, () => call("DELETE", `${path}/${id}`)).catch(() => {});
+  };
+  $$(".vcard[data-vcard]", box).forEach((card) => {
+    const x = items.find((y) => y.id === card.dataset.vcard);
+    const save = (k, v, label) => editStep(label, path, { id: x.id, [k]: v }, { id: x.id, [k]: x[k] ?? "" }, pagePath(), false).catch(() => {});
+    $(".vc-name", card).onchange = (e) => save("name", e.target.value, `Renamed the video card “${x.name}”`);
+    $(".vc-notes", card).onchange = (e) => save("notes", e.target.value, `Changed the description of “${x.name}”`);
+    $(".vc-pick", card).onclick = async () => {
+      const got = await pickVideos(`A video for “${x.name}”`, x.video ? [x.video] : []);
+      if (!got) return;
+      const v = got.find((id) => id !== x.video) || got[0] || "";
+      save("video", v, `Linked a video to “${x.name}”`);
+    };
+    $(".vc-gen", card).onclick = () => cardGenDialog(path, x, "video");
+    $(".vc-del", card).onclick = () => confirm(`Remove the card “${x.name}”? Its video stays in Catalog → Videos; scenes that name it lose their background video.`) && act(`Removed the video card “${x.name}”`, () => call("DELETE", `${path}/${x.id}`), () => call("POST", path, { ...x, id: undefined })).catch(() => {});
+  });
+}
+// The Compiling page's two parts: what's compiling now, and what stopped with an error (where, and why).
+let COMPILING_TAB = "ongoing";
+function failedList() {
+  const f = BUILDS.failed || [];
+  if (!f.length) return `<div class="empty">Nothing has failed since the studio started.</div>`;
+  return f.map((x) => { const p = projectOf(x.project); return `<div class="cq-job failed">${avatar(p, 32)}
+    <div class="grow"><div class="row" style="gap:8px"><a href="/${esc(x.project || "")}/${esc(x.video)}"><b>${esc(x.title || x.video)}</b></a><span class="badge error">failed</span><span class="muted" style="font-size:12px">${x.at ? esc(fmtDate(x.at)) : ""}</span></div>
+      ${x.step ? `<div style="font-size:13px;margin-top:4px">Stopped at: <b>${esc(x.step)}</b></div>` : ""}
+      <div class="muted err" style="font-size:12px;margin-top:2px">${esc(x.error || "No reason was given.")}</div></div>
+    <span class="row" style="gap:6px"><a class="ghost-btn small" href="/${esc(x.project || "")}/${esc(x.video)}">Open</a><button type="button" class="ghost small cq-forget" data-cq="${esc(x.video)}" data-tip="Take it off this list">✕</button></span></div>`; }).join("");
+}
+document.addEventListener("click", async (e) => {   // ✕ on a failed compile, and the two parts' tabs
+  const f = e.target.closest(".cq-forget");
+  if (f) { f.disabled = true; await call("DELETE", `builds/failed/${f.dataset.cq}`).catch(() => null); buildsPoll(); return; }
+  const t = e.target.closest("[data-cqtab]");
+  if (t) { COMPILING_TAB = t.dataset.cqtab; renderCompiling(); }
+});
 // ---- A scene's BG tab: its background, a picture (its place, with a morph and, if wanted, subtle motion on top:
 // drifting light particles, slow clouds or a parallax drift, all CSS, nothing to download) or a video (from the
 // video's and project's videos, from a start point, looped, muted, with a morph).
-const BG_MOTIONS = [["", "None"], ["particles", "Drifting light particles"], ["clouds", "Slow-moving clouds"], ["parallax", "Parallax drift"]];
 const BG_KIND = {};   // clip id → "image" | "video" shown before anything is saved
 function sceneBg(r, c) {
   const own = c.images || {}, bg = c.bg || {}, kind = BG_KIND[c.id] || (bg.video ? "video" : "image");
-  const img = (id) => (S.images || []).find((x) => x.id === id), m = (own.morphs || {}).place, open = MORPH_OPEN.has(`${c.id}:place`);
-  const vids = videosFor(r), v = vidOf(bg.video);
+  const img = (id) => { const p = picOf(r, id); return p && { name: p.name, url: (p.url || "").replace(/^\//, "") }; }, m = (own.morphs || {}).place, open = MORPH_OPEN.has(`${c.id}:place`);
+  const vids = cardsOf(r).videos, vref = vidRefOf(r, bg.video), v = vref?.video;
   const morphB = (has) => has ? `<button type="button" class="ghost small icon-only sp-morph ${morphOn(m) ? "on" : ""}" data-mk="place" aria-expanded="${open}" data-tip="Morph: darken, soften, tint, flip… (this scene only)" aria-label="Morph the background">◐</button>` : "";
-  const hint = v ? `video · ${short(v.name, 24)}` : own.place ? `picture${bg.motion ? " · " + BG_MOTIONS.find(([k]) => k === bg.motion)?.[1].toLowerCase() : ""}` : "as ticked in Idea";
+  const mo = motionList(bg.motion);
+  const hint = vref ? `video · ${short(vref.name, 24)}` : own.place ? `picture${mo.length ? ` · ${mo.length === 1 ? BG_MOTIONS.find(([k]) => k === mo[0])[1].toLowerCase() : mo.length + " motions"}` : ""}` : "none";
   const imagePart = `<div class="ss-grid" style="margin-top:8px">
-      <label>Picture</label><span class="sp-row"><button type="button" class="sp-pick" data-pic="place" data-i="0" data-kind="place" data-val="${esc(own.place || "")}" data-tip="Choose from this video's and project's images">
-        <span class="sp-thumb">${img(own.place) ? `<img src="/${esc(img(own.place).url)}" alt="" style="${esc(morphThumbCss(m))}">` : "—"}</span><span class="sp-name">${img(own.place) ? `${esc(img(own.place).name)}${morphBadge(m) ? `<span class="sp-badge">${esc(morphBadge(m))}</span>` : ""}` : "As ticked in Idea"}</span><span class="muted">▾</span></button>${morphB(img(own.place))}</span>
-      ${img(own.place) && open && !v ? `<div class="sp-mpanel">${morphEditor("place", img(own.place), m)}</div>` : ""}
-      <label>Motion on top</label><span class="row" style="gap:6px"><select class="bg-motion" style="width:auto" aria-label="Motion on top">${BG_MOTIONS.map(([k, l]) => `<option value="${k}" ${(bg.motion || "") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
-        ${help("Subtle movement drawn over the picture with CSS, nothing to download and nothing on disk: light particles drifting up, soft clouds passing, or the picture slowly drifting with the people and things moving a little the other way (parallax). It's made into the scene when it's built.")}</span></div>`;
-  const videoPart = `<div style="margin-top:8px">${vids.length ? `<div class="bg-vids">${vids.map((x) => `<button type="button" class="bg-vid ${x.id === bg.video ? "on" : ""}" data-vid="${esc(x.id)}" aria-pressed="${x.id === bg.video}" data-tip="${esc(`${x.name} · ${secs(x.duration)} s · ${vqName(x.quality)}`)}">${vidPoster(x) ? `<img src="${esc(vidPoster(x))}" alt="">` : ""}<span>${esc(short(x.name, 22))}</span></button>`).join("")}</div>`
-      : `<div class="muted" style="font-size:12px">This video and its project have no videos yet: add them in Components → Videos, or the project's page → Defaults for every video → Videos (from Catalog → Videos).</div>`}
-    ${v ? `<div class="ss-grid" style="margin-top:8px"><label>Starts at</label><span class="row" style="gap:6px"><input type="number" class="bg-start" min="0" max="${Math.max(0, Math.floor(v.duration - 0.5))}" step="0.5" value="${secs(bg.start || 0)}" style="width:80px"><span class="muted" style="font-size:12px">s into it (of ${secs(v.duration)} s); it loops for the scene's length, muted</span></span>
+      <label>Picture</label><span class="sp-row"><button type="button" class="sp-pick" data-pic="place" data-i="0" data-kind="place" data-val="${esc(own.place || "")}" data-tip="Choose a place card (this video's or the project's)">
+        <span class="sp-thumb">${img(own.place)?.url ? `<img src="/${esc(img(own.place).url)}" alt="" style="${esc(morphThumbCss(m))}">` : img(own.place) ? "📍" : "—"}</span><span class="sp-name">${img(own.place) ? `${esc(img(own.place).name)}${morphBadge(m) ? `<span class="sp-badge">${esc(morphBadge(m))}</span>` : ""}` : "None"}</span><span class="muted">▾</span></button>${morphB(img(own.place)?.url)}</span>
+      ${img(own.place)?.url && open && !vref ? `<div class="sp-mpanel">${morphEditor("place", img(own.place), m)}</div>` : ""}
+      <label>Motion on top</label><div><div class="bg-motions" role="group" aria-label="Motion on top">${BG_MOTIONS.map(([k, l]) => `<button type="button" class="tog small bg-mo" data-mo="${k}" aria-pressed="${mo.includes(k)}">${esc(l)}</button>`).join("")}</div>
+        <div class="muted" style="font-size:12px;margin-top:4px">Pick one or more (up to 6) ${help("Subtle movement drawn over the picture with CSS, nothing to download and nothing on disk: light particles, clouds, snow, rain, fireflies, bokeh, stars, dust in a beam, sun rays, mist, leaves, bubbles, sparkles, a warm light leak, or a parallax drift (the picture drifts while the people and things move a little the other way). Several can be on at once. It's made into the scene when it's built.")}${mo.length ? ` · <button type="button" class="ghost small bg-mo-none">None</button>` : ""}</div></div></div>`;
+  const videoPart = `<div style="margin-top:8px">${vids.length ? `<div class="bg-vids">${vids.map((x) => { const vv = vidOf(x.video); return `<button type="button" class="bg-vid ${x.id === bg.video ? "on" : ""}" data-vid="${esc(x.id)}" aria-pressed="${x.id === bg.video}" data-tip="${esc(vv ? `${x.name} · ${secs(vv.duration)} s · ${vqName(vv.quality)}` : `${x.name}: no video yet${x.gen ? " (generated at Compile)" : ""}`)}">${vv && vidPoster(vv) ? `<img src="${esc(vidPoster(vv))}" alt="">` : `<span class="bg-none">🎞 ${x.gen ? "✨" : "no video yet"}</span>`}<span>${esc(short(x.name, 22))}</span></button>`; }).join("")}</div>`
+      : `<div class="muted" style="font-size:12px">This video and its project have no video cards yet: add them in Components → Videos, or on the project's page → Images &amp; videos → Videos (link one from Catalog → Videos, or generate one).</div>`}
+    ${vref ? `<div class="ss-grid" style="margin-top:8px">${v ? `<label>Starts at</label><span class="row" style="gap:6px"><input type="number" class="bg-start" min="0" max="${Math.max(0, Math.floor(v.duration - 0.5))}" step="0.5" value="${secs(bg.start || 0)}" style="width:80px"><span class="muted" style="font-size:12px">s into it (of ${secs(v.duration)} s); it loops for the scene's length, muted</span></span>` : `<label>Video</label><span class="muted" style="font-size:12px">“${esc(vref.name)}” has no video yet${vref.card?.gen ? ": Compile generates it first" : ": link or generate one on its card"}.</span>`}
       <label>Look</label><span class="sp-row">${morphB(true)}<span class="muted" style="font-size:12px">${esc(morphBadge(m) || "as it is")}</span><button type="button" class="ghost small bg-novid" data-tip="Back to the picture">✕ No video</button></span>
-      ${open ? `<div class="sp-mpanel">${morphEditor("place", { url: (v.poster_url || v.url) }, m)}</div>` : ""}</div>` : ""}</div>`;
+      ${open && v ? `<div class="sp-mpanel">${morphEditor("place", { url: (v.poster_url || v.url) }, m)}</div>` : ""}</div>` : ""}</div>`;
   return `<details class="pd-sec bg-box" id="cs-bg"><summary>BG <span class="ep-hint">${esc(hint)}</span> ${help("This scene's background: a picture (its place) or a video. Only this video's and its project's images and videos are offered: add more in Components → Images / Videos, or on the project's page. A video plays muted and loops for the scene's length; its morph darkens or softens it like a picture's.")}</summary>
     <div class="row" style="gap:6px;margin-top:6px" role="group" aria-label="Kind of background"><button type="button" class="tog small bg-kind" data-k="image" aria-pressed="${kind === "image"}">Picture</button><button type="button" class="tog small bg-kind" data-k="video" aria-pressed="${kind === "video"}">Video</button></div>
     ${kind === "video" ? videoPart : imagePart}</details>`;
@@ -7750,29 +8251,142 @@ function wireSceneBg(el, r, c, i, base) {
   });
   $$(".bg-vid", el).forEach((b) => b.onclick = () => { if (b.dataset.vid !== bg.video) save({ ...(bg.motion ? { motion: bg.motion } : {}), video: b.dataset.vid }, "Changed the background video"); });
   $(".bg-start", el)?.addEventListener("change", (e) => save({ ...bg, start: Math.max(0, Number(e.target.value) || 0) }, "Changed where the background video starts"));
-  $(".bg-motion", el)?.addEventListener("change", (e) => { const { motion, ...rest } = bg; save({ ...rest, ...(e.target.value ? { motion: e.target.value } : {}) }, "Changed the motion over the background"); });
+  const setMotions = (list) => { const { motion, ...rest } = bg; save({ ...rest, ...(list.length ? { motion: list } : {}) }, "Changed the motion over the background"); };
+  $$(".bg-mo", el).forEach((b) => b.onclick = () => {
+    const now = motionList(bg.motion), k = b.dataset.mo;
+    if (now.includes(k)) return setMotions(now.filter((x) => x !== k));
+    if (now.length >= 6) return toast("Up to 6 at once: take one off first");
+    setMotions([...now, k]);
+  });
+  $(".bg-mo-none", el)?.addEventListener("click", () => setMotions([]));
   $(".bg-novid", el)?.addEventListener("click", () => { BG_KIND[c.id] = "image"; const { video, start, ...rest } = bg; save(rest, "Took the background video off"); });
 }
-// The motion drawn over a picture background (sceneDoc): CSS only, the same every time (no randomness), so a scene
-// is drawn the same way on every frame and every render.
-function bgMotionHtml(kind, id, D) {
-  if (kind === "particles") {
-    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const dots = [], kf = [];
-    for (let k = 0; k < 26; k++) {
-      const x = (rnd() * 100).toFixed(1), y = (30 + rnd() * 70).toFixed(1), s = (0.7 + rnd() * 1.2).toFixed(2), dur = (6 + rnd() * 6).toFixed(2), dx = ((rnd() - 0.5) * 10).toFixed(1), rise = (25 + rnd() * 35).toFixed(1), a = (0.55 + rnd() * 0.4).toFixed(2);
-      kf.push(`@keyframes ${id}-pt${k}{0%{transform:translate(0,0);opacity:0}15%{opacity:${a}}80%{opacity:${a}}100%{transform:translate(${dx}cqw,-${rise}cqh);opacity:0}}`);
-      dots.push(`<i style="left:${x}%;top:${y}%;width:${s}cqh;height:${s}cqh;animation:${id}-pt${k} ${dur}s linear -${(rnd() * dur).toFixed(2)}s infinite"></i>`);
+// The motion drawn over a picture background (sceneDoc): CSS only, the same every time (a fixed seed, no randomness), so
+// a scene is drawn the same way on every frame and every render. Several can be on at once (bg.motion is a list).
+const BG_MOTIONS = [["particles", "Drifting light particles"], ["clouds", "Slow-moving clouds"], ["parallax", "Parallax drift"], ["snow", "Falling snow"], ["rain", "Gentle rain"],
+  ["fireflies", "Fireflies"], ["bokeh", "Soft bokeh lights"], ["stars", "Twinkling stars"], ["dust", "Dust in a light beam"], ["rays", "Sun rays"], ["fog", "Drifting mist"],
+  ["leaves", "Falling leaves"], ["bubbles", "Rising bubbles"], ["sparkles", "Sparkles"], ["glow", "Warm light leak"]];
+const motionList = (m) => (Array.isArray(m) ? m : m ? [m] : []).filter((k) => BG_MOTIONS.some(([x]) => x === k));
+function bgMotionHtml(kinds, id, D) {
+  const out = { css: [], html: [] };
+  motionList(kinds).forEach((kind, n) => {
+    let seed = 7 + n * 101 + kind.length * 13; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const f = (v, d = 2) => (+v).toFixed(d), sel = `#${id} .bgm-${kind}`, kf = [], els = [];
+    const add = (css, html) => { out.css.push(css, ...kf); out.html.push(`<div class="bgm bgm-${kind}">${html}</div>`); };
+    const loop = (name, dur, i) => `${id}-${kind}${name} ${f(dur)}s linear -${f(rnd() * dur)}s infinite`;
+    if (kind === "particles") {
+      for (let k = 0; k < 26; k++) {
+        const x = f(rnd() * 100, 1), y = f(30 + rnd() * 70, 1), s = f(0.7 + rnd() * 1.2), dur = 6 + rnd() * 6, dx = f((rnd() - 0.5) * 10, 1), rise = f(25 + rnd() * 35, 1), a = f(0.55 + rnd() * 0.4);
+        kf.push(`@keyframes ${id}-${kind}${k}{0%{transform:translate(0,0);opacity:0}15%{opacity:${a}}80%{opacity:${a}}100%{transform:translate(${dx}cqw,-${rise}cqh);opacity:0}}`);
+        els.push(`<i style="left:${x}%;top:${y}%;width:${s}cqh;height:${s}cqh;animation:${loop(k, dur)}"></i>`);
+      }
+      return add(`${sel} i{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,252,235,1) 0,rgba(255,244,210,.85) 30%,rgba(255,240,200,0) 70%);box-shadow:0 0 1.2cqh .2cqh rgba(255,236,190,.35)}`, els.join(""));
     }
-    return { css: `#${id} .bgm i{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,252,235,1) 0,rgba(255,244,210,.85) 30%,rgba(255,240,200,0) 70%);box-shadow:0 0 1.2cqh .2cqh rgba(255,236,190,.35)}\n${kf.join("\n")}`, html: `<div class="bgm">${dots.join("")}</div>` };
-  }
-  if (kind === "clouds") {
-    const clouds = [[14, 80, 0.42, 40, 6], [4, 60, 0.3, 52, 30], [28, 95, 0.26, 46, 20], [40, 70, 0.2, 58, 44]].map(([top, w, a, dur, lag]) =>
-      `<i style="top:${top}%;width:${w}cqw;height:${(w * 0.45).toFixed(1)}cqw;opacity:${a};animation:${id}-cl ${dur}s linear -${lag}s infinite"></i>`);
-    return { css: `#${id} .bgm i{position:absolute;left:0;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,255,255,.95) 0%,rgba(255,255,255,.55) 40%,rgba(255,255,255,0) 70%);filter:blur(1.2cqh)}
-@keyframes ${id}-cl{from{transform:translateX(-80cqw)}to{transform:translateX(110cqw)}}`, html: `<div class="bgm">${clouds.join("")}</div>` };
-  }
-  return { css: "", html: "" };
+    if (kind === "clouds") {
+      [[14, 80, 0.42, 40], [4, 60, 0.3, 52], [28, 95, 0.26, 46], [40, 70, 0.2, 58]].forEach(([top, w, a, dur]) =>
+        els.push(`<i style="top:${top}%;width:${w}cqw;height:${f(w * 0.45, 1)}cqw;opacity:${a};animation:${id}-${kind} ${dur}s linear -${f(rnd() * dur)}s infinite"></i>`));
+      kf.push(`@keyframes ${id}-${kind}{from{transform:translateX(-80cqw)}to{transform:translateX(110cqw)}}`);
+      return add(`${sel} i{position:absolute;left:0;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,255,255,.95) 0%,rgba(255,255,255,.55) 40%,rgba(255,255,255,0) 70%);filter:blur(1.2cqh)}`, els.join(""));
+    }
+    if (kind === "snow") {
+      for (let k = 0; k < 42; k++) {
+        const x = f(rnd() * 100, 1), s = f(0.4 + rnd() * 0.8), dur = 8 + rnd() * 8, sway = f((rnd() - 0.5) * 12, 1);
+        kf.push(`@keyframes ${id}-${kind}${k}{from{transform:translate(0,-10cqh)}50%{transform:translate(${sway}cqw,50cqh)}to{transform:translate(0,110cqh)}}`);
+        els.push(`<i style="left:${x}%;width:${s}cqh;height:${s}cqh;opacity:${f(0.6 + rnd() * 0.4)};animation:${loop(k, dur)}"></i>`);
+      }
+      return add(`${sel} i{position:absolute;top:0;border-radius:50%;background:#fff;filter:blur(.05cqh)}`, els.join(""));
+    }
+    if (kind === "rain") {
+      for (let k = 0; k < 46; k++) {
+        const x = f(rnd() * 110 - 5, 1), h = f(4 + rnd() * 3), dur = 0.8 + rnd() * 0.6;
+        kf.push(`@keyframes ${id}-${kind}${k}{from{transform:translate(0,-10cqh) rotate(12deg)}to{transform:translate(-22cqh,115cqh) rotate(12deg)}}`);
+        els.push(`<i style="left:${x}%;height:${h}cqh;opacity:${f(0.22 + rnd() * 0.25)};animation:${loop(k, dur)}"></i>`);
+      }
+      return add(`${sel} i{position:absolute;top:0;width:.12cqw;background:linear-gradient(transparent,rgba(220,235,255,.95))}`, els.join(""));
+    }
+    if (kind === "fireflies") {
+      for (let k = 0; k < 16; k++) {
+        const x = f(5 + rnd() * 90, 1), y = f(30 + rnd() * 65, 1), dur = 6 + rnd() * 5, p = () => `${f((rnd() - 0.5) * 16, 1)}cqw,${f((rnd() - 0.5) * 10, 1)}cqh`;
+        kf.push(`@keyframes ${id}-${kind}${k}{0%{transform:translate(0,0);opacity:.1}25%{transform:translate(${p()});opacity:1}50%{transform:translate(${p()});opacity:.25}75%{transform:translate(${p()});opacity:.9}100%{transform:translate(0,0);opacity:.1}}`);
+        els.push(`<i style="left:${x}%;top:${y}%;animation:${loop(k, dur)}"></i>`);
+      }
+      return add(`${sel} i{position:absolute;width:.8cqh;height:.8cqh;border-radius:50%;background:#f5ff9a;box-shadow:0 0 1.4cqh .5cqh rgba(220,255,120,.55)}`, els.join(""));
+    }
+    if (kind === "bokeh") {
+      const cols = ["255,214,150", "255,170,190", "170,210,255", "255,240,200"];
+      for (let k = 0; k < 11; k++) {
+        const x = f(rnd() * 100, 1), y = f(rnd() * 100, 1), s = f(6 + rnd() * 9, 1), dur = 14 + rnd() * 10, dy = f(4 + rnd() * 8, 1);
+        kf.push(`@keyframes ${id}-${kind}${k}{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(${f((rnd() - 0.5) * 6, 1)}cqw,-${dy}cqh) scale(1.15)}}`);
+        els.push(`<i style="left:${x}%;top:${y}%;width:${s}cqh;height:${s}cqh;background:radial-gradient(circle,rgba(${cols[k % cols.length]},.55),rgba(${cols[k % cols.length]},.12) 60%,transparent 72%);opacity:${f(0.5 + rnd() * 0.4)};animation:${id}-${kind}${k} ${f(dur)}s ease-in-out -${f(rnd() * dur)}s infinite"></i>`);
+      }
+      return add(`${sel} i{position:absolute;border-radius:50%;filter:blur(.4cqh);mix-blend-mode:screen;margin:-4cqh 0 0 -4cqh}`, els.join(""));
+    }
+    if (kind === "stars") {
+      for (let k = 0; k < 55; k++) {
+        const x = f(rnd() * 100, 1), y = f(rnd() * 60, 1), s = f(0.2 + rnd() * 0.45), dur = 1.8 + rnd() * 3;
+        els.push(`<i style="left:${x}%;top:${y}%;width:${s}cqh;height:${s}cqh;animation:${id}-${kind} ${f(dur)}s ease-in-out -${f(rnd() * dur)}s infinite alternate"></i>`);
+      }
+      kf.push(`@keyframes ${id}-${kind}{from{opacity:.15}to{opacity:1}}`);
+      return add(`${sel} i{position:absolute;border-radius:50%;background:#fff;box-shadow:0 0 .6cqh .1cqh rgba(255,255,255,.6)}`, els.join(""));
+    }
+    if (kind === "dust") {
+      els.push(`<b class="beam"></b>`);
+      for (let k = 0; k < 34; k++) {
+        const x = f(10 + rnd() * 60, 1), y = f(rnd() * 80, 1), s = f(0.2 + rnd() * 0.35), dur = 10 + rnd() * 10, p = () => `${f((rnd() - 0.5) * 8, 1)}cqw,${f((rnd() - 0.3) * 8, 1)}cqh`;
+        kf.push(`@keyframes ${id}-${kind}${k}{0%,100%{transform:translate(0,0)}33%{transform:translate(${p()})}66%{transform:translate(${p()})}}`);
+        els.push(`<i style="left:${x}%;top:${y}%;width:${s}cqh;height:${s}cqh;opacity:${f(0.35 + rnd() * 0.5)};animation:${id}-${kind}${k} ${f(dur)}s ease-in-out -${f(rnd() * dur)}s infinite"></i>`);
+      }
+      return add(`${sel} i{position:absolute;border-radius:50%;background:#fff6dc}
+${sel} .beam{position:absolute;left:-10%;top:-20%;width:70%;height:140%;transform:rotate(-24deg);background:linear-gradient(90deg,transparent,rgba(255,240,200,.16),transparent);filter:blur(1.5cqh)}`, els.join(""));
+    }
+    if (kind === "rays") {
+      for (let k = 0; k < 4; k++) {
+        const left = f(-10 + k * 18 + rnd() * 8, 1), w = f(10 + rnd() * 12, 1), dur = 10 + rnd() * 6;
+        els.push(`<i style="left:${left}%;width:${w}%;animation:${id}-${kind} ${f(dur)}s ease-in-out -${f(rnd() * dur)}s infinite alternate"></i>`);
+      }
+      kf.push(`@keyframes ${id}-${kind}{from{opacity:.25;transform:rotate(-28deg) translateX(-2cqw)}to{opacity:.7;transform:rotate(-24deg) translateX(2cqw)}}`);
+      return add(`${sel} i{position:absolute;top:-30%;height:160%;transform-origin:top center;background:linear-gradient(180deg,rgba(255,236,190,.5),rgba(255,236,190,0) 80%);filter:blur(1.2cqh);mix-blend-mode:screen}`, els.join(""));
+    }
+    if (kind === "fog") {
+      [[62, 0.32, 38], [74, 0.4, 50], [84, 0.3, 44]].forEach(([top, a, dur], k) =>
+        els.push(`<i style="top:${top}%;opacity:${a};animation:${id}-${kind}${k % 2} ${dur}s linear -${f(rnd() * dur)}s infinite"></i>`));
+      kf.push(`@keyframes ${id}-${kind}0{from{transform:translateX(-50%)}to{transform:translateX(0)}}`, `@keyframes ${id}-${kind}1{from{transform:translateX(0)}to{transform:translateX(-50%)}}`);
+      return add(`${sel} i{position:absolute;left:0;width:200%;height:22%;background:radial-gradient(ellipse 25% 60% at 25% 50%,rgba(235,240,245,.9),transparent 70%),radial-gradient(ellipse 25% 60% at 75% 50%,rgba(235,240,245,.9),transparent 70%);filter:blur(2cqh)}`, els.join(""));
+    }
+    if (kind === "leaves") {
+      const cols = ["#d9822b", "#b5541f", "#e0a43a", "#8a9a3a", "#c0392b"];
+      for (let k = 0; k < 13; k++) {
+        const x = f(rnd() * 100, 1), s = f(1.2 + rnd() * 1.4, 2), dur = 9 + rnd() * 7, sway = f((rnd() - 0.5) * 20, 1), turn = Math.round(360 + rnd() * 540);
+        kf.push(`@keyframes ${id}-${kind}${k}{from{transform:translate(0,-8cqh) rotate(0)}50%{transform:translate(${sway}cqw,50cqh) rotate(${turn / 2}deg)}to{transform:translate(0,112cqh) rotate(${turn}deg)}}`);
+        els.push(`<i style="left:${x}%;width:${s}cqh;height:${f(s * 0.6)}cqh;background:${cols[k % cols.length]};animation:${loop(k, dur)}"></i>`);
+      }
+      return add(`${sel} i{position:absolute;top:0;border-radius:0 80% 0 80%;opacity:.9;box-shadow:inset -.1cqh -.1cqh 0 rgba(0,0,0,.2)}`, els.join(""));
+    }
+    if (kind === "bubbles") {
+      for (let k = 0; k < 18; k++) {
+        const x = f(rnd() * 100, 1), s = f(0.8 + rnd() * 2, 2), dur = 7 + rnd() * 6, wob = f((rnd() - 0.5) * 6, 1);
+        kf.push(`@keyframes ${id}-${kind}${k}{from{transform:translate(0,10cqh);opacity:0}10%{opacity:.8}50%{transform:translate(${wob}cqw,-50cqh)}90%{opacity:.7}to{transform:translate(0,-110cqh);opacity:0}}`);
+        els.push(`<i style="left:${x}%;width:${s}cqh;height:${s}cqh;animation:${loop(k, dur)}"></i>`);
+      }
+      return add(`${sel} i{position:absolute;bottom:0;border-radius:50%;border:.15cqh solid rgba(255,255,255,.7);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.45),transparent 45%)}`, els.join(""));
+    }
+    if (kind === "sparkles") {
+      for (let k = 0; k < 20; k++) {
+        const x = f(rnd() * 100, 1), y = f(rnd() * 90, 1), s = f(0.8 + rnd() * 1.4, 2), dur = 2 + rnd() * 2.5;
+        els.push(`<i style="left:${x}%;top:${y}%;width:${s}cqh;height:${s}cqh;animation:${id}-${kind} ${f(dur)}s ease-in-out -${f(rnd() * dur)}s infinite"></i>`);
+      }
+      kf.push(`@keyframes ${id}-${kind}{0%,100%{transform:scale(0) rotate(0);opacity:0}50%{transform:scale(1) rotate(45deg);opacity:1}}`);
+      return add(`${sel} i{position:absolute;background:#fffbe8;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 .5cqh rgba(255,240,180,.9))}`, els.join(""));
+    }
+    if (kind === "glow") {
+      els.push(`<i class="g1"></i><i class="g2"></i>`);
+      kf.push(`@keyframes ${id}-${kind}{from{opacity:.25;transform:translate(0,0) scale(1)}to{opacity:.6;transform:translate(6cqw,4cqh) scale(1.15)}}`);
+      return add(`${sel} i{position:absolute;width:90cqw;height:90cqw;border-radius:50%;mix-blend-mode:screen;filter:blur(4cqh);animation:${id}-${kind} 9s ease-in-out infinite alternate}
+${sel} .g1{left:-35cqw;top:-25cqw;background:radial-gradient(circle,rgba(255,150,70,.7),transparent 65%)}
+${sel} .g2{right:-40cqw;bottom:-20cqw;background:radial-gradient(circle,rgba(255,90,140,.5),transparent 65%);animation-delay:-4.5s}`, els.join(""));
+    }
+  });
+  return { css: out.css.join("\n"), html: out.html.join("") };
 }
 // ------------------------------------------------------------ A scene as HTML and CSS (what a renderer is given)
 // One self-contained piece of HTML that fills its frame (position:absolute; inset:0), with every movement as a CSS
@@ -7810,10 +8424,10 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
     : "background:radial-gradient(120% 80% at 50% 20%, #2a2f45, #0b0c10)";
   const placeMorph = (place || bgVid) && bg.motion !== "colour" && !libPic ? content.morphs?.place : null;
   const bgVidHtml = bgVid ? `<video class="bgv" data-start="0" data-duration="${D}" muted playsinline ${opts.preview ? "autoplay loop" : ""} src="${esc(bgVid.url)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${placeMorph?.focus_x ?? 50}% ${placeMorph?.focus_y ?? 50}%"></video>` : "";
-  const over = !bgVid && place && bg.motion !== "colour" && !libPic ? content.motion || "" : "";   // subtle motion over a picture: particles, clouds or a parallax drift
+  const over = !bgVid && place && bg.motion !== "colour" && !libPic ? motionList(content.motion) : [];   // subtle motion over a picture (several at once), and a parallax drift
   const bgm = bgMotionHtml(over, id, D);
-  const pxBg = over === "parallax" ? A("px", "from{transform:scale(1.12) translate(-2.6%,-1%)}to{transform:scale(1.12) translate(2.6%,1%)}", D, 0, { easing: "ease-in-out" }) : "";
-  const pxFg = over === "parallax" ? A("pxf", "from{transform:translateX(.8%)}to{transform:translateX(-.8%)}", D, 0, { easing: "ease-in-out" }) : "";
+  const pxBg = over.includes("parallax") ? A("px", "from{transform:scale(1.12) translate(-2.6%,-1%)}to{transform:scale(1.12) translate(2.6%,1%)}", D, 0, { easing: "ease-in-out" }) : "";
+  const pxFg = over.includes("parallax") ? A("pxf", "from{transform:translateX(.8%)}to{transform:translateX(-.8%)}", D, 0, { easing: "ease-in-out" }) : "";
   const bgAnim = bg.motion === "zoom" ? A("bg", `from{transform:scale(${num("background", "from", 100) / 100})}to{transform:scale(${num("background", "to", 112) / 100})}`, num("background", "duration", 6))
     : bg.motion === "pan" ? (() => { const d = (val("background", "direction") === "right" ? 1 : -1) * num("background", "distance", 10); return A("bg", `from{transform:scale(1.25) translateX(${-d / 2}%)}to{transform:scale(1.25) translateX(${d / 2}%)}`, num("background", "duration", 6)); })() : "";
   // the words, and when each is said: from a timing model (content.words), else spread evenly over the scene
@@ -8519,7 +9133,7 @@ function renderTemplatePage(key) {
   };
 }
 
-// ------------------------------------------------------------ Instructions (README.md for people, AGENTS.md for agents)
+// ------------------------------------------------------------ Instructions (README.md for people, agents/ for agents)
 const DOCS = {};          // kind -> {text, updated}
 let docsShown = "";       // what #main currently shows, so the 2-second refresh doesn't reset scroll or search
 const docQuery = { human: "", agents: "", instagram: "", ideas: "", inbox: "", clipping: "" };
@@ -8527,7 +9141,7 @@ const docQuery = { human: "", agents: "", instagram: "", ideas: "", inbox: "", c
 const DOC_PAGES = {
   human: { title: "How to use Pixel Studios", file: "human", blurb: "The full guide, the same as <code>README.md</code> in the app folder." },
   agents: { title: "Instructions for AI agents", file: "agents",
-    blurb: "What an AI agent (for example Claude Code) needs to run the studio for you: what it may and may not do, the API, and a recipe. The same as <code>AGENTS.md</code> in the app folder." },
+    blurb: "What an AI agent (for example Claude Code) needs to run the studio for you: what it may and may not do, the API, and a recipe. The same as the <code>agents</code> folder in the app folder (start at <code>agents/main.md</code>)." },
   instagram: { title: "Connect Instagram", file: "instagram",
     blurb: "Every step, from switching to a Creator account to pasting the token, plus what to do when something goes wrong. The same as <code>docs/CONNECT-INSTAGRAM.md</code>." },
   ideas: { title: "Idea Board", file: "human", section: "Idea Board", blurb: "How to keep ideas, notes and pictures for later, and turn one into a video. Part of <code>README.md</code>." },
@@ -8643,43 +9257,59 @@ async function renderDocs(kind) {
   docsShown = kind;
   const whole = DOCS[page.file];
   const doc = { ...whole, text: page.section ? docSection(whole.text, page.section) : whole.text };
-  const agentPath = `${S.config.app_dir || ""}/AGENTS.md`;
+  const agentPath = `${S.config.app_dir || ""}/agents/main.md`;
   const handoff = `Read ${agentPath} and follow it, and my own instructions in ${S.config.app_dir || ""}/user-data/work/user-instructions.md (follow every one there). Pixel Studios runs at http://127.0.0.1:${location.port || 80}. Never post anything unless I ask for that specific video and platform.`;
+  const icon = (GUIDES.find(([, k]) => k === kind) || [])[3] || "";
   $("#main").innerHTML = `
-    <nav class="guide-tabs" aria-label="Guides"><a href="/home" class="guide-tab guide-home" data-tip="Back to the studio's home page"><img src="/logo.svg" alt="" width="20" height="20"><span>Home</span></a>${GUIDES.map(([pg, k, label, icon]) =>
-      `<a href="/${pg}" class="guide-tab ${k === kind ? "on" : ""}" ${k === kind ? 'aria-current="page"' : ""}>${icon}<span>${esc(label)}</span></a>`).join("")}</nav>
-    <div class="card">
-      <h2>${esc(page.title)}</h2>
-      <div class="muted" style="margin-top:4px">${page.blurb}</div>
+    <nav class="guide-tabs" aria-label="Guides"><a href="/home" class="guide-tab guide-home" data-tip="Back to the studio's home page"><img src="/logo.svg" alt="" width="20" height="20"><span>Home</span></a>${GUIDES.map(([pg, k, label, ic]) =>
+      `<a href="/${pg}" class="guide-tab ${k === kind ? "on" : ""}" ${k === kind ? 'aria-current="page"' : ""}>${ic}<span>${esc(label)}</span></a>`).join("")}</nav>
+    <div class="doc-hero">
+      <div class="doc-hero-ic">${icon.replace(/width="20" height="20"/g, 'width="34" height="34"')}</div>
+      <div class="doc-hero-t"><h2>${esc(page.title)}</h2><div class="doc-hero-blurb">${page.blurb}</div>
       ${kind === "agents" ? `
-        <label>Paste this to your AI agent to hand it the job</label>
-        <div class="full-prompt" id="handoff">${esc(handoff)}</div>
-        <div class="row" style="margin-top:8px"><button class="small" id="copy-handoff">Copy this message</button>
-          <button class="ghost small" id="copy-guide">Copy the whole guide</button></div>` : ""}
-      <div class="row" style="margin-top:12px"><input id="doc-search" placeholder="Search this guide…" value="${esc(docQuery[kind])}" style="max-width:320px">
-        <span class="muted" style="font-size:12px" id="doc-count"></span></div>
+        <label class="doc-hand-l">Paste this to your AI agent to hand it the job</label>
+        <div class="full-prompt doc-hand" id="handoff">${esc(handoff)}</div>
+        <div class="row" style="margin-top:10px;gap:8px"><button class="small" id="copy-handoff">Copy this message</button>
+          <button class="ghost small" id="copy-guide">Copy the whole guide</button></div>`
+      : `<div class="doc-search-row"><span class="doc-search-ic" aria-hidden="true">⌕</span><input id="doc-search" type="search" placeholder="Search this guide…" value="${esc(docQuery[kind])}" data-nodirty>
+        <span class="muted" style="font-size:12px" id="doc-count"></span></div>`}</div>
     </div>
-    <div class="docs-layout">
-      <nav class="card doc-toc" id="doc-toc"></nav>
-      <article class="card md" id="doc-body">${mdToHtml(doc.text)}</article>
-    </div>`;
+    ${kind === "agents" ? "" : `<div class="docs-layout">
+      <nav class="doc-toc" id="doc-toc"></nav>
+      <article class="md doc-article" id="doc-body">${mdToHtml(doc.text)}</article>
+    </div>`}`;
+  $("#copy-handoff")?.addEventListener("click", () => navigator.clipboard.writeText(handoff).then(() => toast("Copied: paste it to your agent"), () => toast("Couldn't copy")));
+  $("#copy-guide")?.addEventListener("click", () => navigator.clipboard.writeText(doc.text).then(() => toast("Whole guide copied"), () => toast("Couldn't copy")));
+  if (kind === "agents") return;   // the agents' guide is for agents: the page only hands it over
   const body = $("#doc-body");
   // group the article into sections at each h2, so search can show only the matching ones
   const sections = [];
   let cur = null;
   // every part from an h2 on folds (closed at first); the opening lines before the first h2 stay as they are
+  let num = 0;
   [...body.childNodes].forEach((n) => {
-    if (n.nodeName === "H2") {
+    if (n.nodeName === "H2") {   // a chapter: a card with its number, title and the start of its first paragraph
       cur = document.createElement("details"); cur.className = "doc-sec";
-      const sum = document.createElement("summary");
-      body.insertBefore(cur, n); sum.appendChild(n); cur.appendChild(sum); sections.push(cur);
+      const sum = document.createElement("summary"), t = document.createElement("span"), sub = document.createElement("span");
+      sum.innerHTML = `<span class="ds-n">${++num}</span>`; t.className = "ds-t"; sub.className = "ds-sub";
+      body.insertBefore(cur, n); t.append(n, sub); sum.append(t); sum.insertAdjacentHTML("beforeend", `<span class="ds-chev" aria-hidden="true">›</span>`);
+      cur.appendChild(sum);
+      const inner = document.createElement("div"); inner.className = "ds-body"; cur.appendChild(inner); cur._inner = inner;
+      sections.push(cur);
       return;
     }
-    if (!cur) { cur = document.createElement("section"); body.insertBefore(cur, n); sections.push(cur); }
-    cur.appendChild(n);
+    if (!cur) { cur = document.createElement("section"); cur.className = "doc-lead"; body.insertBefore(cur, n); sections.push(cur); }
+    (cur._inner || cur).appendChild(n);
   });
-  $("#doc-toc").innerHTML = `<div class="side-title">Contents</div>` + [...body.querySelectorAll("h2, h3")]
-    .map((h) => `<a href="#" data-to="${h.id}" class="${h.tagName === "H3" ? "sub" : ""}">${h.textContent}</a>`).join("");
+  sections.forEach((s) => {   // the preview line under each chapter's title
+    const p = s._inner && [...s._inner.querySelectorAll("p, li")].find((x) => x.textContent.trim().length > 30);
+    if (p) { const tx = p.textContent.replace(/\s+/g, " ").trim(); $(".ds-sub", s).textContent = tx.length > 150 ? tx.slice(0, 148).replace(/\s+\S*$/, "") + "…" : tx; }
+  });
+  let n2 = 0;
+  $("#doc-toc").innerHTML = `<div class="doc-toc-h">Contents</div>` + [...body.querySelectorAll("h2, h3")]
+    .map((h) => `<a href="#" data-to="${h.id}" class="${h.tagName === "H3" ? "sub" : ""}">${h.tagName === "H2" ? `<span class="toc-n">${++n2}</span>` : ""}<span>${h.textContent}</span></a>`).join("");
+  const markToc = () => $$("#doc-toc a").forEach((a) => { const d = document.getElementById(a.dataset.to)?.closest("details"); a.classList.toggle("open", !!d?.open && !a.classList.contains("sub")); });
+  sections.forEach((s) => s.tagName === "DETAILS" && s.addEventListener("toggle", markToc));
   $$("[data-to]").forEach((a) => a.onclick = (e) => {   // open the part it's in, then go to it
     e.preventDefault();
     const h = document.getElementById(a.dataset.to), d = h?.closest("details");
@@ -8713,8 +9343,6 @@ async function renderDocs(kind) {
   };
   $("#doc-search").oninput = search;
   if (docQuery[kind]) search();
-  $("#copy-handoff")?.addEventListener("click", () => navigator.clipboard.writeText(handoff).then(() => toast("Copied: paste it to your agent"), () => toast("Couldn't copy")));
-  $("#copy-guide")?.addEventListener("click", () => navigator.clipboard.writeText(doc.text).then(() => toast("Whole guide copied"), () => toast("Couldn't copy")));
 }
 
 // ------------------------------------------------------------ modals

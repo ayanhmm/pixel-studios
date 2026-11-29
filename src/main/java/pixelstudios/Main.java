@@ -140,6 +140,7 @@ public final class Main {
                 || (parts.size() == 3 && parts.get(0).equals("projects") && last.equals("thumbnail"))
                 || (parts.size() == 2 && List.of("audio", "images", "videos").contains(parts.get(0)) && last.equals("upload"))       // Catalog → Audios / Images / Videos
                 || (parts.size() == 4 && parts.get(0).equals("reels") && parts.get(2).equals("captions") && last.equals("upload"))   // a captioned version
+                || (parts.size() == 4 && parts.get(0).equals("images") && parts.get(2).equals("cutout") && last.equals("upload"))   // a picture without its background
                 || (parts.size() == 3 && parts.get(0).equals("sites") && last.equals("icon"))                                    // a site's own icon
                 || (parts.size() == 2 && parts.get(0).equals("backup") && last.equals("inspect"))                                // a backup to bring back
                 || (parts.size() == 5 && List.of("reels", "projects").contains(parts.get(0)) && List.of("images", "story").contains(parts.get(2)) && last.equals("image")));   // a character, place or thing's picture

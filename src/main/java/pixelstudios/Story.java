@@ -43,10 +43,52 @@ final class Story {
         return x != null ? x : own(Model.project(reel), id);
     }
 
-    /** What's added to a clip's prompt: "Keep these consistent: Mira (character): red scarf, …; The harbour (place): …". */
+    /** The cards a scene names in its Images and BG tabs (place, characters, things), and any older image_refs. */
+    static List<Object> cardIds(Map<String, Object> clip) {
+        Map<String, Object> pics = U.map(clip.get("images"));
+        List<Object> ids = new ArrayList<>();
+        if (U.truthy(pics, "place")) ids.add(U.str(pics, "place"));
+        for (String k : List.of("characters", "things")) for (Object o : U.list(pics.get(k))) ids.add(String.valueOf(o));
+        for (Object o : U.list(clip.get("image_refs"))) if (!ids.contains(String.valueOf(o))) ids.add(String.valueOf(o));
+        return ids;
+    }
+
+    /** "In this scene" (image_refs, the Idea tab's ticks) is part of the Images tab since 2026-11-29: each ticked card goes
+     *  into the scene's own pictures (a place when it has none; characters and things when it has none of that kind, at
+     *  most 3 and 10), and image_refs goes. Still accepted from scripts, the API and imports. True when it changed. */
+    static boolean refsToImages(Map<String, Object> reel, Map<String, Object> clip) {
+        if (!clip.containsKey("image_refs")) return false;
+        List<Object> refs = U.list(clip.remove("image_refs"));
+        Map<String, Object> pics = new LinkedHashMap<>(U.map(clip.get("images")));
+        boolean hadPlace = U.truthy(pics, "place"), hadChars = !U.list(pics.get("characters")).isEmpty(), hadThings = !U.list(pics.get("things")).isEmpty();
+        List<Object> chars = new ArrayList<>(U.list(pics.get("characters"))), things = new ArrayList<>(U.list(pics.get("things")));
+        for (Object o : refs) {
+            Map<String, Object> x = item(reel, String.valueOf(o));
+            if (x == null) continue;
+            String id = U.str(x, "id");
+            switch (U.str(x, "kind")) {
+                case "place" -> { if (!hadPlace && !U.truthy(pics, "place")) pics.put("place", id); }
+                case "thing" -> { if (!hadThings && !things.contains(id) && things.size() < 10) things.add(id); }
+                default -> { if (!hadChars && !chars.contains(id) && chars.size() < 3) chars.add(id); }
+            }
+        }
+        if (!chars.isEmpty()) pics.put("characters", chars);
+        if (!things.isEmpty()) pics.put("things", things);
+        if (pics.isEmpty()) clip.remove("images"); else clip.put("images", pics);
+        return true;
+    }
+
+    /** Every video's clips: their image_refs into their Images (once, on start). */
+    static void refsToImagesAll() {
+        for (Map<String, Object> r : Store.REELS.values())
+            for (Map<String, Object> c : U.maps(r.get("clips"))) if (refsToImages(r, c)) Store.saveClip(r, c);
+    }
+
+    /** What's added to a clip's prompt (for a video site): the cards it names, "Keep these consistent: Mira (character):
+     *  red scarf, …; The harbour (place): …". */
     static String promptAddition(Map<String, Object> reel, Map<String, Object> clip) {
         List<String> bits = new ArrayList<>();
-        for (Object o : U.list(clip.get("image_refs"))) {
+        for (Object o : cardIds(clip)) {
             Map<String, Object> x = item(reel, String.valueOf(o));
             if (x == null) continue;
             String notes = U.str(x, "notes").strip().replaceAll("\\s+", " ");
@@ -98,8 +140,13 @@ final class Story {
             if (!KINDS.contains(kind)) return Api.Resp.err(400, "kind must be one of " + KINDS + ".");
             String notes = body.containsKey("notes") ? U.str(body, "notes") : U.str(was, "notes");
             if (notes.length() > 1000) return Api.Resp.err(400, "Notes are at most 1000 characters.");
+            if (body.containsKey("gen") && body.get("gen") != null) {   // its picture got from a prompt (Generate)
+                String bad = Generate.specError(body.get("gen"), "image", kind);
+                if (bad != null) return Api.Resp.err(400, bad);
+            }
             if (x == null) { x = U.obj("id", "s-" + U.hex(3), "created", U.stamp(), "image", ""); items.add(x); }
             x.put("kind", kind); x.put("name", name); x.put("notes", notes);
+            if (body.containsKey("gen")) { if (body.get("gen") == null) x.remove("gen"); else x.put("gen", Generate.cleanSpec(body.get("gen"), U.map(x.get("gen")))); }
             reel.put("images", items);
             owner.save();
             return Api.Resp.ok(out(x));
@@ -115,7 +162,12 @@ final class Story {
             for (Map<String, Object> r : owner.reel() != null ? List.of(owner.reel()) : reelsOf(owner.project()))
                 for (Map<String, Object> c : U.maps(r.get("clips"))) {   // clips no longer name it
                     List<Object> refs = new ArrayList<>(U.list(c.get("image_refs")));
-                    if (refs.remove(U.str(x, "id"))) { c.put("image_refs", refs); Store.saveClip(r, c); }
+                    boolean changed = refs.remove(U.str(x, "id"));
+                    if (changed) c.put("image_refs", refs);
+                    Map<String, Object> pics = new LinkedHashMap<>(U.map(c.get("images")));   // its Images tab stops naming it
+                    if (U.str(pics, "place").equals(U.str(x, "id"))) { pics.remove("place"); changed = true; }
+                    for (String k : List.of("characters", "things")) { List<Object> l = new ArrayList<>(U.list(pics.get(k))); if (l.remove(U.str(x, "id"))) { changed = true; if (l.isEmpty()) pics.remove(k); else pics.put(k, l); } }
+                    if (changed) { if (pics.isEmpty()) c.remove("images"); else c.put("images", pics); Store.saveClip(r, c); }
                 }
             owner.save();
             return Api.Resp.ok(U.obj("ok", true));
@@ -175,6 +227,7 @@ final class Story {
     static Map<String, Object> out(Map<String, Object> x) {
         Map<String, Object> o = new LinkedHashMap<>(x);
         o.put("file", U.truthy(x, "image") ? "user-data/" + U.str(x, "image") : "");
+        if (x.get("gen") instanceof Map) o.put("gen_due", Generate.cardDue(x, "image"));
         return o;
     }
 

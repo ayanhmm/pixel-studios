@@ -231,10 +231,6 @@ final class Commons {
         String title = U.str(body, "title").strip();
         if (!title.startsWith("File:") || title.length() > 300 || title.contains("|")) return Api.Resp.err(400, "Pick a result to save.");
         List<Object> tags = Library.tags(body.get("tags"));
-        if (tags != null && !tags.contains("wikimedia commons")) {   // where it came from, always
-            if (tags.size() >= 12) tags.remove(tags.size() - 1);
-            tags.add("wikimedia commons");
-        }
         if (tags == null) return Api.Resp.err(400, "At most 12 tags, each at most 30 characters.");
         synchronized (Store.LOCK) {   // saved before: the same picture
             for (Map<String, Object> x : Store.IMAGES.values())

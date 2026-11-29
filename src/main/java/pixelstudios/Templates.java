@@ -214,6 +214,12 @@ final class Templates {
         }
         chars += U.list(pics.get("characters")).size();
         if (ownPlace) places++;
+        List<Object> own = new ArrayList<>(U.list(pics.get("characters")));   // its own cards that have no picture yet
+        if (ownPlace) own.add(U.str(pics, "place"));
+        for (Object o : own) {
+            Map<String, Object> x = Story.item(reel, String.valueOf(o));
+            if (x != null && !U.truthy(x, "image") && !noPic.contains(U.str(x, "name"))) noPic.add(U.str(x, "name"));
+        }
         long need = (long) U.num(n, "characters");
         if (chars < need) out.add("needs " + need + " character" + (need == 1 ? "" : "s") + ", has " + chars);
         else if (chars > need) out.add(need == 0 ? "shows no characters (" + chars + " ticked)" : "shows only " + need + " character" + (need == 1 ? "" : "s") + " (" + chars + " ticked)");
@@ -291,7 +297,7 @@ final class Templates {
                     : U.list(U.map(clip.get("images")).get(kind + "s"));
             if (!own.isEmpty()) {   // the scene's own pictures (from your images) instead of the story's
                 xs.clear();
-                for (Object id : own) { Map<String, Object> img = Store.IMAGES.get(String.valueOf(id)); if (img != null) xs.add(U.obj("name", U.str(img, "name"), "notes", "", "picture", "user-data/" + U.str(img, "file"))); }
+                for (Object id : own) { Map<String, Object> img = Cards.picture(reel, String.valueOf(id)); if (img != null) xs.add(U.obj("name", U.str(img, "name"), "notes", "", "picture", U.truthy(img, "file") ? "user-data/" + U.str(img, "file") : "")); }
             }
             scene.put(kind + "s", xs);
         }
@@ -309,7 +315,10 @@ final class Templates {
 
     /** Why a scene's own pictures can't be used, or null: {place?: image id, characters?: [ids] (at most 3), things?: [ids] (at most 10: Spread evenly shows 5, other Things blocks 3),
      *  thing_sizes?: [% for the 1st, 2nd, 3rd thing, 50 to 200; 100 = as the template says]}. */
-    static String picturesError(Object v) {
+    static String picturesError(Object v) { return picturesError(v, null); }
+
+    /** As above; with a video, a picture may also be one of its (or its project's) cards: character, place or thing. */
+    static String picturesError(Object v, Map<String, Object> reel) {
         if (v == null) return null;
         if (!(v instanceof Map)) return "images must be {place, characters, things}";
         Map<String, Object> m = U.map(v);
@@ -320,13 +329,13 @@ final class Templates {
             if (!(m.get("thing_sizes") instanceof List<?> sz) || sz.size() > 10) return "thing_sizes must be a list of at most 10 sizes";
             for (Object o : sz) if (!(o instanceof Number n) || n.doubleValue() < 50 || n.doubleValue() > 200) return "each thing size is 50 to 200 (%)";
         }
-        if (U.truthy(m, "place") && !Store.IMAGES.containsKey(U.str(m, "place"))) return "no image '" + U.str(m, "place") + "' in your images";
+        if (U.truthy(m, "place") && Cards.picture(reel, U.str(m, "place")) == null) return "no image or card '" + U.str(m, "place") + "'";
         for (String k : List.of("characters", "things")) {
             if (m.get(k) != null && !(m.get(k) instanceof List)) return k + " must be a list of image ids";
             List<Object> ids = U.list(m.get(k));
             int most = k.equals("characters") ? 3 : 10;   // a scene draws up to 3 characters; up to 10 things (spread out as best fits; a block that shows fewer spreads them when given more)
             if (ids.size() > most) return "at most " + most + " " + k;
-            for (Object id : ids) if (!Store.IMAGES.containsKey(String.valueOf(id))) return "no image '" + id + "' in your images";
+            for (Object id : ids) if (Cards.picture(reel, String.valueOf(id)) == null) return "no image or card '" + id + "'";
         }
         return null;
     }

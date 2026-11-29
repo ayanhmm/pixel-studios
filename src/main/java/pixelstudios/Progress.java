@@ -95,6 +95,42 @@ final class Progress {
     static String ordinal(int n) { return n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : switch (n % 10) { case 1 -> "st"; case 2 -> "nd"; case 3 -> "rd"; default -> "th"; }); }
 
     /** Cancelled (taken out of line, or stopped while building): the old video stays. */
+    /** The page's getting-ready stopped with an error: the steps it showed are kept (the one under way marked failed), so
+     *  the Compiling page can say where it stopped. */
+    static synchronized void failed(String rid, String error, List<Object> steps) {
+        Map<String, Object> p = NOW.computeIfAbsent(rid, k -> new LinkedHashMap<>());
+        List<Object> ss = new ArrayList<>();
+        for (Map<String, Object> s : U.maps(steps.isEmpty() ? p.getOrDefault("steps", new ArrayList<Object>()) : steps)) ss.add(new LinkedHashMap<>(s));
+        boolean marked = false;
+        for (Object o : ss) if (U.str(U.map(o), "state").equals("failed")) marked = true;
+        if (!marked) for (Object o : ss) if (U.str(U.map(o), "state").equals("now")) { U.map(o).put("state", "failed"); marked = true; }
+        p.put("steps", ss);
+        p.put("state", "failed");
+        p.put("now", "Stopped: " + error);
+        p.put("error", error);
+        p.put("finished", U.stamp());
+        p.putIfAbsent("started", U.stamp());
+    }
+
+    /** Every compile that stopped with an error (since the studio started), newest first: {video, title, at, error, step}. */
+    static synchronized List<Object> failures() {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (var e : NOW.entrySet()) {
+            Map<String, Object> p = e.getValue();
+            if (!"failed".equals(U.str(p, "state"))) continue;
+            Map<String, Object> reel = Store.REELS.get(e.getKey());
+            String step = "";
+            for (Map<String, Object> s : U.maps(p.get("steps"))) if (U.str(s, "state").equals("failed")) step = U.str(s, "label");
+            out.add(U.obj("video", e.getKey(), "title", reel == null ? "(deleted)" : U.str(reel, "title"), "project", reel == null ? "" : U.str(reel, "project"),
+                    "at", U.str(p, "finished"), "error", U.str(p, "error"), "step", step, "steps", p.get("steps")));
+        }
+        out.sort((a, b) -> U.str(b, "at").compareTo(U.str(a, "at")));
+        return new ArrayList<>(out);
+    }
+
+    /** Forget a failure (the Compiling page's ✕). */
+    static synchronized void forget(String rid) { if ("failed".equals(U.str(NOW.get(rid), "state"))) NOW.remove(rid); }
+
     static synchronized void cancel(String rid) {
         Map<String, Object> p = NOW.get(rid);
         if (p == null) { p = new LinkedHashMap<>(); p.put("steps", new ArrayList<Object>()); NOW.put(rid, p); }

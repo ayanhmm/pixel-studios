@@ -74,7 +74,13 @@ final class Import {
         for (Object t : U.list(reel.get("templates"))) tpls.add(tplName(String.valueOf(t)));
         d.put("templates", tpls);
         List<Object> vids = new ArrayList<>();   // its Videos (Components → Videos), by name
-        for (Object v : U.list(reel.get("videos"))) vids.add(videoRef(String.valueOf(v)));
+        for (Map<String, Object> v : Cards.videos(reel)) {   // its video cards: name, notes and the Catalog video (by name)
+            Map<String, Object> o = U.obj("name", U.str(v, "name"));
+            if (U.truthy(v, "notes")) o.put("notes", U.str(v, "notes"));
+            if (U.truthy(v, "video")) o.put("video", videoRef(U.str(v, "video")));
+            if (v.get("gen") instanceof Map) o.put("gen", genOut(v.get("gen")));
+            vids.add(o);
+        }
         if (!vids.isEmpty()) d.put("videos", vids);
         for (String k : List.of("captions", "crop", "brand")) if (reel.get(k) != null) d.put(k, reel.get(k));
         Map<String, Object> bg = U.map(reel.get("background_music"));
@@ -91,6 +97,7 @@ final class Import {
         for (Map<String, Object> x : U.maps(reel.get("images"))) {
             Map<String, Object> o = U.obj("name", U.str(x, "name"), "kind", U.str(x, "kind"), "notes", U.str(x, "notes"));
             if (U.truthy(x, "library") && Store.IMAGES.containsKey(U.str(x, "library"))) o.put("picture", imageRef(U.str(x, "library")));
+            if (x.get("gen") instanceof Map) o.put("gen", genOut(x.get("gen")));
             imgs.add(o);
         }
         d.put("images", imgs);
@@ -106,13 +113,13 @@ final class Import {
                 else if (k.equals("image_refs")) { List<Object> names = new ArrayList<>(); for (Object id : U.list(v)) { Map<String, Object> x = Story.item(reel, String.valueOf(id)); if (x != null) names.add(U.str(x, "name")); } v = names; }
                 else if (k.equals("images")) {
                     Map<String, Object> pics = new LinkedHashMap<>(U.map(v));
-                    if (U.truthy(pics, "place")) pics.put("place", imageRef(U.str(pics, "place")));
-                    for (String part : List.of("characters", "things")) if (pics.get(part) != null) { List<Object> l = new ArrayList<>(); for (Object id : U.list(pics.get(part))) l.add(imageRef(String.valueOf(id))); pics.put(part, l); }
+                    if (U.truthy(pics, "place")) pics.put("place", picRef(reel, U.str(pics, "place")));
+                    for (String part : List.of("characters", "things")) if (pics.get(part) != null) { List<Object> l = new ArrayList<>(); for (Object id : U.list(pics.get(part))) l.add(picRef(reel, String.valueOf(id))); pics.put(part, l); }
                     v = pics;
                 }
                 else if (k.equals("bg")) {
                     Map<String, Object> back = new LinkedHashMap<>(U.map(v));
-                    if (U.truthy(back, "video")) back.put("video", videoRef(U.str(back, "video")));
+                    if (U.truthy(back, "video")) { Map<String, Object> vc = Cards.videoCard(reel, U.str(back, "video")); back.put("video", vc != null ? U.str(vc, "name") : videoRef(U.str(back, "video"))); }
                     v = back;
                 }
                 s.put(k, v);
@@ -128,6 +135,10 @@ final class Import {
     static String blockName(String id) { Map<String, Object> b = Templates.block(id); return b == null ? id : U.str(b, "name"); }
     /** An image as the document names it: its name when no other image has it, else its id. */
     static String imageRef(String id) { return uniqueName(Store.IMAGES, id); }
+    /** A scene's picture in a document: a card by its name, else one of your images by name (or id). */
+    static String picRef(Map<String, Object> reel, String id) { Map<String, Object> c = Story.item(reel, id); return c != null ? U.str(c, "name") : imageRef(id); }
+    /** A card's Generate settings in a document: as set, without what it last made. */
+    static Map<String, Object> genOut(Object gen) { Map<String, Object> g = new LinkedHashMap<>(U.map(gen)); g.remove("result"); return g; }
     static String audioRef(String id) { return uniqueName(Store.AUDIO, id); }
     static String videoRef(String id) { return uniqueName(Store.VIDEOS, id); }
     /** A video in Catalog → Videos by its id or (unique) name, or null. */
@@ -160,6 +171,10 @@ final class Import {
         /** Catalog images used by scenes that need adding to the video's images: library id → kind. */
         final Map<String, String> toLink = new LinkedHashMap<>();
         final Set<String> linked = new HashSet<>();
+        /** An id the document gives one of its cards (lower case) → that card's name (lower case). */
+        final Map<String, String> docIds = new LinkedHashMap<>();
+        /** The video's and project's video cards by name (lower case) → card id ("new:<name>" for one this import adds, while checking). */
+        final Map<String, String> videoCards = new LinkedHashMap<>();
 
         /** Its project (a stand-in while a new project's import is checked); issue ids and places start with prefix. */
         Map<String, Object> project;
@@ -170,6 +185,22 @@ final class Import {
             this.rid = U.str(reel, "id");
             Map<String, Object> pr = Store.PROJECTS.get(U.str(reel, "project"));
             this.project = pr == null ? new LinkedHashMap<>() : pr;
+        }
+
+        void readVideoCards() {
+            for (Map<String, Object> o : java.util.Arrays.asList(reel, project))
+                if (o != null) for (Map<String, Object> c : Cards.videos(o)) videoCards.putIfAbsent(U.str(c, "name").toLowerCase(Locale.ROOT), U.str(c, "id"));
+            if (!apply) for (Object o : U.list(doc.get("videos"))) if (o instanceof Map<?, ?> m && U.truthy(U.map(m), "name"))
+                videoCards.putIfAbsent(U.str(U.map(m), "name").strip().toLowerCase(Locale.ROOT), "new:" + U.str(U.map(m), "name").strip());
+        }
+
+        /** A video card (the video's or its project's) by id, name, or the id the document gave it; null when none. */
+        String videoCardId(String ref) {
+            String r = ref.strip(), low = r.toLowerCase(Locale.ROOT);
+            if (Cards.videoCard(reel, r) != null) return r;
+            String id = videoCards.get(low);
+            if (id == null && docIds.containsKey(low)) id = videoCards.get(docIds.get(low));
+            return id;
         }
 
         /** One of the video's images, else one of its project's, by id. */
@@ -217,7 +248,13 @@ final class Import {
             for (Map<String, Object> x : U.maps(project.get("images"))) itemIds.putIfAbsent(U.str(x, "name").toLowerCase(Locale.ROOT), U.str(x, "id"));
             for (Map<String, Object> x : U.maps(reel.get("images"))) if (U.truthy(x, "library")) linked.add(U.str(x, "library"));
             for (Map<String, Object> x : U.maps(project.get("images"))) if (U.truthy(x, "library")) linked.add(U.str(x, "library"));
+            for (Object o : U.list(doc.get("images"))) if (o instanceof Map<?, ?> m && U.truthy(U.map(m), "id") && U.truthy(U.map(m), "name"))
+                docIds.put(U.str(U.map(m), "id").strip().toLowerCase(Locale.ROOT), U.str(U.map(m), "name").strip().toLowerCase(Locale.ROOT));
+            for (Object o : U.list(doc.get("videos"))) if (o instanceof Map<?, ?> m && U.truthy(U.map(m), "id") && U.truthy(U.map(m), "name"))
+                docIds.put(U.str(U.map(m), "id").strip().toLowerCase(Locale.ROOT), U.str(U.map(m), "name").strip().toLowerCase(Locale.ROOT));
+            readVideoCards();
             video();
+            readVideoCards();
             images();
             scenes();
         }
@@ -288,6 +325,24 @@ final class Import {
                 else {
                     int i = 0;
                     for (Object o : U.list(doc.get("videos"))) {
+                        if (o instanceof Map<?, ?> m) {   // a card: {name, notes?, video?: a Catalog video's name or id}
+                            Map<String, Object> x = U.map(m), card = U.obj("name", U.str(x, "name"), "notes", U.str(x, "notes"), "video", "");
+                            for (Map<String, Object> h : Cards.videos(reel)) if (U.str(h, "name").equalsIgnoreCase(U.str(x, "name").strip())) card.put("id", U.str(h, "id"));   // the same card again
+                            if (x.get("gen") != null) {   // got from a prompt at Compile (Generate)
+                                String bad = Generate.specError(x.get("gen"), "video", "");
+                                if (bad != null) note("videos[" + i + "].gen", "videos → " + U.str(x, "name"), bad + ": kept without it.");
+                                else card.put("gen", x.get("gen"));
+                            }
+                            if (U.truthy(x, "video")) {
+                                String id = videoId(x.get("video"));
+                                if (id == null) note("videos[" + i + "].video", "videos → " + U.str(x, "name"), "No video called “" + x.get("video") + "” in Catalog → Videos: the card is kept without one (generate it, or link one later).");
+                                else card.put("video", id);
+                            }
+                            if (!U.truthy(card, "name")) card.put("name", U.str(Store.VIDEOS.get(U.str(card, "video")), "name"));
+                            if (U.truthy(card, "name")) ids.add(card); else note("videos[" + i + "]", "videos", "A video card needs a name: left out.");
+                            i++;
+                            continue;
+                        }
                         String id = videoId(o);
                         if (id == null) note("videos[" + i + "]", "videos → " + o, "No video called “" + o + "” in Catalog → Videos (add it there first): left out.");
                         else if (!ids.contains(id)) ids.add(id);
@@ -379,9 +434,20 @@ final class Import {
                 for (Map<String, Object> y : U.maps(reel.get("images"))) if (U.str(y, "name").equalsIgnoreCase(name)) existing = y;
                 if (existing == null && U.list(reel.get("images")).size() + added >= Story.MAX) { note(where, name, "A video has at most " + Story.MAX + " images: left out."); continue; }
                 if (existing != null) updated++; else added++;
-                if (!apply) { itemIds.putIfAbsent(name.toLowerCase(Locale.ROOT), existing != null ? U.str(existing, "id") : "new:" + name); if (pic != null && !pic.equals("none")) linked.add(pic); continue; }
+                if (!apply) {
+                    itemIds.putIfAbsent(name.toLowerCase(Locale.ROOT), existing != null ? U.str(existing, "id") : "new:" + name);
+                    if (pic != null && !pic.equals("none")) linked.add(pic);
+                    String bad = x.get("gen") == null ? null : Generate.specError(x.get("gen"), "image", kind);
+                    if (bad != null) note(where + ".gen", name, bad + ": kept without it.");
+                    continue;
+                }
                 Map<String, Object> body = U.obj("kind", kind, "name", name, "notes", notes);
                 if (existing != null) body.put("id", U.str(existing, "id"));
+                if (x.containsKey("gen")) {   // got from a prompt at Compile (Generate)
+                    String bad = x.get("gen") == null ? null : Generate.specError(x.get("gen"), "image", kind);
+                    if (bad != null) note(where + ".gen", name, bad + ": kept without it.");
+                    else body.put("gen", x.get("gen"));
+                }
                 Map<String, Object> got = answer(call("POST", body, "reels", rid, "images"));
                 if (got == null) continue;
                 String sid = U.str(got, "id");
@@ -544,13 +610,13 @@ final class Import {
                         if (bad != null) note(where + ".images.morphs", label + " → morphs", "Morphs: " + bad + ": left out.");
                         else out.put("morphs", m.get("morphs"));
                     }
-                    if (U.truthy(m, "place")) { String p = picture(String.valueOf(m.get("place")), where + ".images.place", label + " → place"); if (p != null && !p.equals("none") && !p.equals("skip-item")) { out.put("place", p); want(p, "place"); } }
+                    if (U.truthy(m, "place")) { String p = scenePic(String.valueOf(m.get("place")), where + ".images.place", label + " → place"); if (p != null && !p.equals("none") && !p.equals("skip-item")) { out.put("place", p); want(p, "place"); } }
                     for (String[] part : new String[][]{{"characters", "3", "character"}, {"things", "10", "thing"}}) {
                         if (m.get(part[0]) == null) continue;
                         List<Object> ids = new ArrayList<>();
                         int k = 0;
                         for (Object r : m.get(part[0]) instanceof List<?> l ? l : List.of(m.get(part[0]))) {
-                            String p = picture(String.valueOf(r), where + ".images." + part[0] + "[" + k + "]", label + " → " + r);
+                            String p = scenePic(String.valueOf(r), where + ".images." + part[0] + "[" + k + "]", label + " → " + r);
                             k++;
                             if (p == null || p.equals("none") || p.equals("skip-item")) continue;
                             if (ids.size() >= Integer.parseInt(part[1])) { note(where + ".images." + part[0] + ".max", label + " → " + part[0], "A scene has at most " + part[1] + " " + part[0] + ": the ones after are left out."); break; }
@@ -566,7 +632,10 @@ final class Import {
                         if (!sz.equals(U.list(m.get("thing_sizes")))) note(where + ".images.thing_sizes", label + " → thing_sizes", "Thing sizes are 50 to 200 (%), at most 10: changed to fit.");
                         out.put("thing_sizes", sz);
                     }
-                    String bad = Templates.picturesError(out);
+                    Map<String, Object> chk = new LinkedHashMap<>(out);   // a card this import adds isn't there yet while checking
+                    if (U.str(chk, "place").startsWith("new:")) chk.remove("place");
+                    for (String k : List.of("characters", "things")) if (chk.get(k) != null) chk.put(k, new ArrayList<>(U.list(chk.get(k)).stream().filter(o -> !String.valueOf(o).startsWith("new:")).toList()));
+                    String bad = Templates.picturesError(chk, reel);
                     if (bad != null) note(where + ".images.check", label + " → images", "Images: " + bad + ": left out.");
                     else b.put("images", out);
                 }
@@ -577,12 +646,16 @@ final class Import {
                 else if (!(v instanceof Map)) note(where + ".bg", label + " → bg", "bg must be {video, start, motion}: left out.");
                 else {
                     Map<String, Object> m = new LinkedHashMap<>(U.map(v));
-                    if (U.truthy(m, "video")) {
+                    String card = U.truthy(m, "video") ? videoCardId(String.valueOf(m.get("video"))) : null;
+                    if (card != null) m.put("video", card);   // a video card: the document's, the video's or its project's
+                    else if (U.truthy(m, "video")) {
                         String id = videoId(m.get("video"));
                         if (id == null) { note(where + ".bg.video", label + " → bg → video", "No video called “" + m.get("video") + "” in Catalog → Videos: the background stays a picture."); m.remove("video"); m.remove("start"); }
                         else m.put("video", id);
                     }
-                    String bad = Videos.bgError(m);
+                    Map<String, Object> chk = new LinkedHashMap<>(m);
+                    if (U.str(chk, "video").startsWith("new:")) chk.remove("video");
+                    String bad = Videos.bgError(chk, reel);
                     if (bad != null) note(where + ".bg", label + " → bg", "BG: " + bad + ": left out.");
                     else b.put("bg", Videos.cleanBg(m));
                 }
@@ -603,7 +676,18 @@ final class Import {
         }
 
         /** A picture a scene uses that isn't one of the video's or project's images yet: added to the video's. */
-        void want(String libraryId, String kind) { if (!linked.contains(libraryId)) toLink.putIfAbsent(libraryId, kind); }
+        void want(String libraryId, String kind) { if (Store.IMAGES.containsKey(libraryId) && !linked.contains(libraryId)) toLink.putIfAbsent(libraryId, kind); }
+
+        /** What a scene's Images name: a card (the video's or its project's, or one this document adds, by name or by
+         *  the id the document gives it), even before it has its picture; else one of your images (as picture()). */
+        String scenePic(String ref, String id, String where) {
+            String r = ref.strip(), low = r.toLowerCase(Locale.ROOT);
+            if (Store.IMAGES.containsKey(r) && item(r) == null) return r;
+            String card = itemId(r);
+            if (card == null && docIds.containsKey(low)) card = itemIds.get(docIds.get(low));
+            if (card != null) return card;
+            return picture(r, id, where);
+        }
         void linkImages() {
             for (var e : new ArrayList<>(toLink.entrySet())) {
                 toLink.remove(e.getKey());
@@ -824,7 +908,12 @@ final class Import {
                     if (notes.length() > 1000) notes = notes.substring(0, 1000);
                     String pic = U.truthy(x, "picture") ? r.picture(String.valueOf(x.get("picture")), where + ".picture", name) : null;
                     if ("skip-item".equals(pic)) continue;
-                    images.add(U.obj("name", name, "kind", kind, "notes", notes, "picture", pic == null || pic.equals("none") ? null : pic));
+                    Map<String, Object> card = U.obj("name", name, "kind", kind, "notes", notes, "picture", pic == null || pic.equals("none") ? null : pic);
+                    if (x.get("gen") != null) {   // got from a prompt at Compile (Generate), as on a video's cards
+                        String bad = Generate.specError(x.get("gen"), "image", kind);
+                        if (bad != null) note("project." + where + ".gen", "project → " + name, bad + ": kept without it."); else card.put("gen", x.get("gen"));
+                    }
+                    images.add(card);
                     U.list(standIn.get("images")).add(U.obj("id", "new:" + name, "name", name, "kind", kind, "library", pic == null || pic.equals("none") ? "" : pic));
                 }
                 issues.addAll(r.issues);
@@ -859,7 +948,8 @@ final class Import {
             if (made == null || made.status() != 200) return made == null ? Api.Resp.err(500, "The project couldn't be made.") : made;
             String pid = U.str(U.map(made.body()), "id");
             for (Map<String, Object> im : images) {
-                Api.Resp r = Api.handleLocked(new Api.Req("POST", List.of("projects", pid, "images"), U.obj("kind", im.get("kind"), "name", im.get("name"), "notes", im.get("notes")), new byte[0], null, ""));
+                Api.Resp r = Api.handleLocked(new Api.Req("POST", List.of("projects", pid, "images"), im.get("gen") == null ? U.obj("kind", im.get("kind"), "name", im.get("name"), "notes", im.get("notes"))
+                        : U.obj("kind", im.get("kind"), "name", im.get("name"), "notes", im.get("notes"), "gen", im.get("gen")), new byte[0], null, ""));
                 if (r != null && r.status() == 200 && im.get("picture") != null)
                     Api.handleLocked(new Api.Req("POST", List.of("projects", pid, "images", U.str(U.map(r.body()), "id"), "image"), U.obj("from_image", im.get("picture")), new byte[0], null, ""));
             }

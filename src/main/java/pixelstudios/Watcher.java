@@ -121,6 +121,7 @@ final class Watcher {
             for (Map<String, Object> x : U.maps(p.get("images")))
                 if (x.get("waiting") instanceof Map) picWait.add(new PicWait(new Story.Owner(null, p), x, null));
         for (Map<String, Object> w : Store.WATERMARKS.values()) if (w.get("waiting") instanceof Map) picWait.add(new PicWait(null, null, w));
+        for (Map<String, Object> im : Store.IMAGES.values()) if (im.get("cutout_wait") instanceof Map) picWait.add(new PicWait(null, im, null, true));   // Remove background on a website
         picWait.sort(Comparator.comparingDouble(PicWait::since));
         if (waiting.isEmpty() && capWait.isEmpty() && picWait.isEmpty()) { sizes.clear(); return; }
         waiting.sort(Comparator.comparingDouble(w -> U.num(w.clip(), "waiting_since")));
@@ -154,8 +155,9 @@ final class Watcher {
                 if (pw == null) { skipped.add(f + "@" + mtimes.get(f)); continue; }
                 picWait.remove(pw);
                 try {
-                    String site = U.str(U.map((pw.item() != null ? pw.item() : pw.mark()).get("waiting")), "site");
-                    if (pw.item() != null) Story.setPicture(pw.owner(), pw.item(), f, f.getFileName().toString());
+                    String site = pw.site();
+                    if (pw.cutout()) Cutout.keep(pw.item(), f, f.getFileName().toString(), site);
+                    else if (pw.item() != null) Story.setPicture(pw.owner(), pw.item(), f, f.getFileName().toString());
                     else Brand.attachPicture(pw.mark(), f);
                     Sites.record(site, 1);
                     Files.deleteIfExists(f);   // kept as a copy in the studio
@@ -201,9 +203,11 @@ final class Watcher {
     }
 
     /** Something waiting for a picture: a story item (its video or project + item) or a watermark (mark). */
-    record PicWait(Story.Owner owner, Map<String, Object> item, Map<String, Object> mark) {
-        double since() { return U.num(U.map((item != null ? item : mark).get("waiting")), "since"); }
-        String site() { return U.str(U.map((item != null ? item : mark).get("waiting")), "site"); }
+    record PicWait(Story.Owner owner, Map<String, Object> item, Map<String, Object> mark, boolean cutout) {
+        PicWait(Story.Owner owner, Map<String, Object> item, Map<String, Object> mark) { this(owner, item, mark, false); }
+        private Map<String, Object> w() { return U.map((item != null ? item : mark).get(cutout ? "cutout_wait" : "waiting")); }
+        double since() { return U.num(w(), "since"); }
+        String site() { return U.str(w(), "site"); }
     }
 
     /** The oldest wait whose site the picture came from; with no source recorded, the oldest wait (if allowed). */

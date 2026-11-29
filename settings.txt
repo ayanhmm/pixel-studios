@@ -115,7 +115,9 @@ captionsite = Submagic captions | https://app.submagic.co | The best-known viral
 
 # ---------------------------------------------------------------- background removal
 # Websites and open APIs that cut a picture's subject out (a transparent PNG), for props without a background (a scene's
-# things and characters). Shown under Connections > Background removal. Checked 2026-11-29; free plans change often.
+# things and characters). Shown under Connections > Image based > Background removal (removalsite / removalapi lines,
+# or imageremovalsite / imageremovalapi). Scorers likewise: imagescoringsite, videoscoringsite, audioscoringsite (and …api);
+# the older scoringsite lines say what they score at the start of their note ("Images:", "Video:", "Audio:"). Checked 2026-11-29; free plans change often.
 # A remover on this Mac (Locally hosted, role cutout: e.g. Apple Vision, built into macOS) is private, free and fast.
 removalsite = remove.bg | https://www.remove.bg | Upload a picture, download it without its background. Free: a smaller preview-size result; full resolution costs credits. Its API needs an account and a key (50 free previews a month). | remove.bg | free + paid
 removalsite = Photoroom | https://www.photoroom.com/tools/background-remover | Background remover in the browser; free standard-resolution downloads, Pro for HD and batches. | photoroom.com | free + paid
@@ -132,7 +134,23 @@ removalapi = BiRefNet | https://huggingface.co/spaces/ZhengPeng7/BiRefNet_demo |
 removalapi = Background Removal (not-lain) | https://huggingface.co/spaces/not-lain/background-removal | BiRefNet as a popular free Space (MIT); Gradio API without an account. Running when checked. | huggingface.co,hf.space | free | https://huggingface.co/api/spaces/not-lain/background-removal
 removalapi = RemBG | https://huggingface.co/spaces/KenjieDec/RemBG | rembg's open models (u2net, isnet) as a free Space; Gradio API without an account. Running when checked. | huggingface.co,hf.space | free | https://huggingface.co/api/spaces/KenjieDec/RemBG
 removalapi = BRIA RMBG 2.0 | https://huggingface.co/spaces/briaai/BRIA-RMBG-2.0 | Very good on hair and edges, but its model is for non-commercial use only: not for monetised videos. Free Space, Gradio API without an account. Running when checked. | huggingface.co,hf.space | free | https://huggingface.co/api/spaces/briaai/BRIA-RMBG-2.0
-removalapi = Video background removal | https://huggingface.co/spaces/innova-ai/video-background-removal | Removes the background of a short video clip (MIT), as a free Space. Running when checked; slow and limited. | huggingface.co,hf.space | free | https://huggingface.co/api/spaces/innova-ai/video-background-removal
+
+# ---------------------------------------------------------------- video background removal
+# Websites and open APIs that take a VIDEO's background away (transparent, green or a new background). Shown under
+# Connections > Video based > Background removal. Checked on each site's own page on 2026-11-29: none gives free,
+# unlimited removal without a watermark (a trial, a short preview, a few credits, or paid). Unscreen shut down on
+# 2025-12-01 (its address goes to Canva's tool). Same format as the lines above.
+videoremovalsite = Kapwing video background remover | https://www.kapwing.com/tools/remove-background | One-click AI video background remover in Kapwing Studio. Free after email sign-up, but free exports carry a watermark, max 720p and 4 minutes per export (30 min a month). | cdn-useast1.kapwing.com | free + paid
+videoremovalsite = CapCut video background remover | https://www.capcut.com/tools/video-background-remover | AI auto-removal (plus chroma key) in the CapCut web editor. The page offers it as a 7-day free trial; free limits after that are not stated. | capcutstatic.com,capcutcdn-us.com | free + paid
+videoremovalsite = VEED video background remover | https://www.veed.io/tools/video-background-remover | Removes a video's background in one click and lets you swap in a colour, image or video. Free to try once with no card; after that it needs a Pro plan. | | free + paid
+videoremovalsite = Media.io | https://www.media.io/video-background-remover.html | Wondershare's online video background remover, no green screen needed. Free plan: 3 daily check-in credits, watermarked 720p exports, up to 10 minutes; the full tool is in a 0.99 USD 3-day trial and paid plans. | | free + paid
+videoremovalsite = Cutout.pro | https://www.cutout.pro/remove-video-background | AI video background remover, accepts uploads up to 4K. Free use is only a 5-second 360p preview after registering; full videos need bought credits. | | free + paid
+videoremovalsite = VideoBGRemover | https://videobgremover.com/ | Removes or replaces video backgrounds, exporting MP4, WebM/MOV with transparency, PNG sequence or GIF, up to 2 hours per video. AI removal is a one-time purchase from 5 USD (credits last a year); a free price check, short previews and a free in-browser green-screen keyer. | | paid
+videoremovalsite = FlexClip | https://www.flexclip.com/tools/ai-video-background-remover | AI removes the video background automatically, at 0.4 credit per second of video. The free plan has a few AI credits and 720p exports with FlexClip branding. | | free + paid
+videoremovalsite = Canva | https://www.canva.com/pro/video-background-remover/ | Canva's Video Background Remover, which replaced Unscreen. A Canva Pro (or Teams, Education, Nonprofit) feature, not on the free plan. | | paid
+videoremovalapi = BiRefNet Video Background Removal | https://huggingface.co/spaces/innova-ai/video-background-removal | Removes a video's background with BiRefNet (or its lite model) and puts in a colour (green by default), a picture or a video. MIT licence (commercial use is fine); running when checked. Free Space, Gradio API without an account. | huggingface.co,hf.space | free | https://huggingface.co/api/spaces/innova-ai/video-background-removal
+videoremovalapi = Remove Video Background (InSPyReNet) | https://huggingface.co/spaces/amirgame197/Remove-Video-Background | The transparent-background (InSPyReNet) model, fast or normal mode, giving a coloured or transparent WebM. The Space states no licence (the model's package is MIT); running when checked. Free Space, Gradio API without an account. | huggingface.co,hf.space | free | https://huggingface.co/api/spaces/amirgame197/Remove-Video-Background
+videoremovalapi = MatAnyone | https://huggingface.co/spaces/PeiqingYang/MatAnyone | Mark the person on the first frame and it gives the foreground and an alpha matte video. Its licence (S-Lab 1.0) is non-commercial only: not for monetised videos. Running when checked. | huggingface.co,hf.space | free | https://huggingface.co/api/spaces/PeiqingYang/MatAnyone
 
 # ---------------------------------------------------------------- audio sites
 # Music and voiceovers for a video's Components > Audio. Download from the site, then add the file in Catalog > Audios.

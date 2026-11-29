@@ -350,6 +350,10 @@ public final class Store {
         for (Path f : sortedJson(Layout.dir("videos"))) { Map<String, Object> x = readJson(f); if (x != null && U.truthy(x, "id")) VIDEOS.put(U.str(x, "id"), U.clean(x)); }
         for (Path f : sortedJson(Layout.dir("audio"))) { Map<String, Object> x = readJson(f); if (x != null && U.truthy(x, "id")) AUDIO.put(U.str(x, "id"), U.clean(x)); }
         for (Path f : sortedJson(Layout.dir("image-library"))) { Map<String, Object> x = readJson(f); if (x != null && U.truthy(x, "id")) IMAGES.put(U.str(x, "id"), U.clean(x)); }
+        Library.dropSourceTags(IMAGES, (id) -> Library.imageDir().resolve(id + ".json"));   // where it came from is its source now, not a tag
+        Library.dropSourceTags(AUDIO, (id) -> Library.audioDir().resolve(id + ".json"));
+        Library.dropSourceTags(VIDEOS, (id) -> Videos.dir().resolve(id + ".json"));
+        Cutout.dropRemoverTags();   // a cut-out says who made it in its source, not a tag
         for (Path f : sortedJson(Layout.dir("library"))) {
             Map<String, Object> x = readJson(f);
             if (x != null && U.truthy(x, "id")) LIBRARY.put(U.str(x, "id"), U.clean(x));
@@ -398,6 +402,8 @@ public final class Store {
             Map<String, Object> r = readReel(folder);
             if (r != null) REELS.put(U.str(r, "id"), r);
         }
+        Cards.migrate();   // older lists of Catalog videos → video cards
+        Story.refsToImagesAll();   // "In this scene" ticks → each scene's Images
     }
 
     /** One video from its folder (reel.json, its clips in order, script and posting state), or null. */

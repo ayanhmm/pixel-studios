@@ -121,7 +121,8 @@ final class Builds {
     static Api.Resp route(Api.Req q) {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("builds")) return null;
-        if (p.size() == 1 && q.method().equals("GET")) return Api.Resp.ok(U.obj("jobs", new ArrayList<Object>(jobs()), "building", current));
+        if (p.size() == 1 && q.method().equals("GET")) return Api.Resp.ok(U.obj("jobs", new ArrayList<Object>(jobs()), "building", current, "failed", Progress.failures()));
+        if (p.size() == 3 && p.get(1).equals("failed") && q.method().equals("DELETE")) { Progress.forget(p.get(2)); return Api.Resp.ok(U.obj("ok", true)); }   // forget a failure
         if (p.size() == 2 && q.method().equals("DELETE")) {
             String rid = p.get(1);
             boolean was;

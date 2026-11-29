@@ -92,6 +92,7 @@ final class LocalModels {
         o.put("error", ERROR.getOrDefault(id, ""));
         o.put("last_test", LAST_TEST.get(id));
         o.put("address", base(e) + (U.str(e, "type").equals("page") ? U.str(e, "page_path") : ""));
+        o.put("show_in", defaultSection(U.str(e, "role")));   // always from its role (entries saved before the 2026-11-29 renames said "generation" or "caption")
         return o;
     }
 
@@ -110,7 +111,7 @@ final class LocalModels {
         Map<String, Object> m = Store.readJson(f.resolve("pixel-host.json"));
         if (m == null) return Api.Resp.err(400, "No pixel-host.json in " + f + ". Write one (see How to use → Local models), or fill the fields in yourself.");
         Map<String, Object> o = U.obj("folder", U.str(body, "folder").strip(), "folder_path", f.toString());
-        for (String k : List.of("name", "role", "type", "start", "port", "health", "page_path", "idle_minutes", "start_timeout", "languages", "voices", "note"))
+        for (String k : List.of("name", "role", "type", "start", "port", "health", "page_path", "idle_minutes", "start_timeout", "languages", "voices", "note", "media"))
             if (m.containsKey(k)) o.put(k, m.get(k));
         return Api.Resp.ok(o);
     }
@@ -157,6 +158,11 @@ final class LocalModels {
                     "folder", "", "start", "", "note", "", "languages", List.of(), "voices", List.of()) : was);
             for (String k : List.of("name", "role", "type", "folder", "port", "start", "health", "page_path", "idle_minutes", "start_timeout", "note"))
                 if (body.containsKey(k)) e.put(k, body.get(k) instanceof String s ? s.strip() : body.get(k));
+            if (body.containsKey("media")) {   // a scorer or remover: which media it works on (pictures when not said)
+                List<Object> media = Config.mediaList(body.get("media"));
+                if (media == null) return Api.Resp.err(400, "media must be image, video or audio (or a list of them).");
+                if (media.isEmpty()) e.remove("media"); else e.put("media", media);
+            }
             for (String k : List.of("languages", "voices")) if (body.containsKey(k)) {
                 List<Object> xs = new ArrayList<>();
                 for (Object o : body.get(k) instanceof String s ? List.of((Object[]) s.split(",")) : U.list(body.get(k))) { String v = String.valueOf(o).strip(); if (!v.isEmpty()) xs.add(v); }
@@ -198,6 +204,7 @@ final class LocalModels {
                 out.put(id, U.obj("id", id, "name", U.str(e, "name"), "url", "http://127.0.0.1:" + (long) U.num(e, "port") + (page.isEmpty() ? "/" : page),
                         "note", U.str(e, "note"), "domains", List.of(), "plan", "on this Mac", "custom", false, "local", true,
                         "role", U.str(e, "role"), "kind", defaultSection(U.str(e, "role"))));
+                if (e.get("media") != null) out.get(id).put("media", e.get("media"));
             }
         }
         return out;
@@ -388,6 +395,26 @@ final class LocalModels {
         HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(base(e) + path)).timeout(Duration.ofSeconds(timeout)).header("Content-Type", type).POST(HttpRequest.BodyPublishers.ofByteArray(data));
         headers.forEach(b::header);
         return CLIENT.send(b.build(), HttpResponse.BodyHandlers.ofByteArray());
+    }
+
+    /** Calls a locally hosted model of a role (started if needed; one heavy job at a time): POST path with data; its answer's
+     *  bytes, or an IOException saying why not. Outside the lock. */
+    static byte[] callRole(String id, String role, String path, byte[] data, String type, int timeout) throws IOException, InterruptedException {
+        Map<String, Object> e = entry(id);
+        if (e == null || !role.equals(U.str(e, "role"))) throw new IllegalArgumentException("That isn't a locally hosted " + role + " model.");
+        synchronized (JOB) {
+            String bad = ensure(id);
+            if (bad != null) throw new IOException(bad);
+            setStatus(id, "busy", null);
+            try {
+                HttpResponse<byte[]> r = post(e, path, data, type, Map.of(), timeout);
+                used(id);
+                if (r.statusCode() != 200) throw new IOException(U.str(e, "name") + ": " + errorText(r));
+                return r.body();
+            } finally {
+                setStatus(id, "running", null);
+            }
+        }
     }
 
     private static String errorText(HttpResponse<byte[]> r) { String t = new String(r.body(), StandardCharsets.UTF_8); return "it answered " + r.statusCode() + (t.isBlank() ? "" : ": " + t.substring(0, Math.min(300, t.length()))); }

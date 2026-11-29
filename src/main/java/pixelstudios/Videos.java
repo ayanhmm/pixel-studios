@@ -166,7 +166,6 @@ final class Videos {
         if (sp == null) return Api.Resp.err(400, "start and length are seconds (length at most " + (long) MAX_LENGTH + ").");
         List<Object> tags = Library.tags(body.get("tags"));
         if (tags == null) return Api.Resp.err(400, "At most 12 tags, each at most 30 characters.");
-        if (!tags.contains("wikimedia commons")) { if (tags.size() >= 12) tags.remove(tags.size() - 1); tags.add("wikimedia commons"); }
         synchronized (Store.LOCK) {   // saved before at this quality and part: the same video
             for (Map<String, Object> x : Store.VIDEOS.values())
                 if (U.str(x, "commons_title").equals(title) && U.str(x, "quality").equals(quality) && U.num(x, "from") == sp[0] && U.num(x, "length_asked") == sp[1])
@@ -228,6 +227,10 @@ final class Videos {
         Map<String, Object> e = Store.VIDEOS.get(parts.get(1)), body = q.body();
         if (e == null) return Api.Resp.err(404, "No such video.");
         if (q.method().equals("POST")) {
+            String badDetails = Library.detailsError(body);
+            if (badDetails != null) return Api.Resp.err(400, badDetails);
+            Library.applyDetails(e, body);
+            if (body.containsKey("hidden")) { if (U.truthy(body, "hidden")) e.put("hidden", true); else e.remove("hidden"); }   // left out of lists and pickers
             if (!U.str(body, "name").isBlank()) e.put("name", U.str(body, "name").strip());
             if (body.containsKey("tags")) {
                 List<Object> tags = Library.tags(body.get("tags"));
@@ -252,9 +255,9 @@ final class Videos {
     /** Projects, videos and scenes that use a video (in their Videos list or as a scene's background). */
     static List<String> usedBy(String id) {
         List<String> out = new ArrayList<>();
-        for (Map<String, Object> p : Store.PROJECTS.values()) if (U.list(p.get("videos")).contains(id)) out.add("project “" + U.str(p, "name") + "”");
+        for (Map<String, Object> p : Store.PROJECTS.values()) if (Cards.videos(p).stream().anyMatch(c -> U.str(c, "video").equals(id))) out.add("project “" + U.str(p, "name") + "”");
         for (Map<String, Object> r : Store.REELS.values()) {
-            if (U.list(r.get("videos")).contains(id)) { out.add("video “" + U.str(r, "title") + "”"); continue; }
+            if (Cards.videos(r).stream().anyMatch(c -> U.str(c, "video").equals(id))) { out.add("video “" + U.str(r, "title") + "”"); continue; }
             for (Map<String, Object> c : U.maps(r.get("clips"))) if (U.str(U.map(c.get("bg")), "video").equals(id)) { out.add("a scene of “" + U.str(r, "title") + "”"); break; }
         }
         return out;
@@ -264,31 +267,73 @@ final class Videos {
     /** Checks a project's or video's videos list (ids from Catalog → Videos); the problem, or null. */
     static String listError(Object v) {
         if (v == null) return null;
-        if (!(v instanceof List)) return "videos must be a list of video ids (Catalog → Videos)";
-        if (U.list(v).size() > 50) return "at most 50 videos";
-        for (Object o : U.list(v)) if (!Store.VIDEOS.containsKey(String.valueOf(o))) return "no video '" + o + "' in Catalog → Videos";
+        if (!(v instanceof List)) return "videos must be a list of cards ({name, notes?, video?}) or video ids (Catalog → Videos)";
+        if (U.list(v).size() > Cards.MAX_VIDEOS) return "at most " + Cards.MAX_VIDEOS + " videos";
+        for (Object o : U.list(v)) {
+            if (o instanceof Map<?, ?> m) {
+                Map<String, Object> x = U.map(m);
+                if (!U.truthy(x, "name") && !Store.VIDEOS.containsKey(U.str(x, "video"))) return "each video card needs a name";
+                if (U.truthy(x, "video") && !Store.VIDEOS.containsKey(U.str(x, "video"))) return "no video '" + U.str(x, "video") + "' in Catalog → Videos";
+                if (x.get("gen") != null) { String bad = Generate.specError(x.get("gen"), "video", ""); if (bad != null) return bad; }
+            } else if (!Store.VIDEOS.containsKey(String.valueOf(o)) && !String.valueOf(o).startsWith("v-")) return "no video '" + o + "' in Catalog → Videos";
+        }
         return null;
     }
 
+    /** A project's or video's videos as given: cards ({id?, name, notes?, video?}) or Catalog ids (each becomes a card;
+     *  a card already linked to that video is kept). */
     static void applyList(Map<String, Object> target, Map<String, Object> body) {
         if (!body.containsKey("videos")) return;
-        List<Object> ids = new ArrayList<>();
-        for (Object o : U.list(body.get("videos"))) if (!ids.contains(String.valueOf(o))) ids.add(String.valueOf(o));
-        if (ids.isEmpty()) target.remove("videos"); else target.put("videos", ids);
+        List<Map<String, Object>> had = Cards.videos(target);
+        List<Object> out = new ArrayList<>();
+        for (Object o : U.list(body.get("videos"))) {
+            if (o instanceof Map<?, ?> m) {
+                Map<String, Object> x = U.map(m), was = null;
+                for (Map<String, Object> h : had) if (U.str(h, "id").equals(U.str(x, "id"))) was = h;
+                Map<String, Object> c = was != null ? new LinkedHashMap<>(was) : U.obj("id", "v-" + U.hex(3), "created", U.stamp());
+                c.put("name", U.truthy(x, "name") ? U.str(x, "name").strip() : U.str(Store.VIDEOS.get(U.str(x, "video")), "name"));
+                c.put("notes", U.str(x, "notes"));
+                c.put("video", U.str(x, "video"));
+                if (x.containsKey("gen")) { if (x.get("gen") == null) c.remove("gen"); else c.put("gen", Generate.cleanSpec(x.get("gen"), U.map(c.get("gen")))); }   // got from a prompt (Generate)
+                out.add(c);
+            } else {
+                String id = String.valueOf(o);
+                Map<String, Object> keep = null;
+                for (Map<String, Object> h : had) if (U.str(h, "video").equals(id) || U.str(h, "id").equals(id)) keep = h;
+                if (keep != null && !out.contains(keep)) out.add(keep); else if (keep == null) out.add(Cards.card(id));
+            }
+        }
+        if (out.isEmpty()) target.remove("videos"); else target.put("videos", out);
     }
 
-    static final List<String> MOTIONS = List.of("particles", "clouds", "parallax");
+    /** Motion drawn over a picture background (CSS only, nothing downloaded); several can be on at once. */
+    static final List<String> MOTIONS = List.of("particles", "clouds", "parallax", "snow", "rain", "fireflies", "bokeh", "stars", "dust", "rays", "fog", "leaves", "bubbles", "sparkles", "glow");
+
+    /** A bg's motion as a list (one name, or a list of names), or null when it isn't one. */
+    static List<String> motions(Object v) {
+        List<String> out = new ArrayList<>();
+        if (v == null || "".equals(v)) return out;
+        for (Object o : v instanceof List<?> l ? l : List.of(v)) {
+            String n = String.valueOf(o).strip();
+            if (!MOTIONS.contains(n)) return null;
+            if (!out.contains(n)) out.add(n);
+        }
+        return out.size() > 6 ? null : out;
+    }
 
     /** A scene's background (its BG tab), besides its place picture (images.place): {video?: an id from Catalog → Videos
-     *  (played muted, looped, from start seconds), start?, motion?: particles | clouds | parallax (over a picture)}. */
-    static String bgError(Object v) {
+     *  (played muted, looped, from start seconds), start?, motion?: one or a list (at most 6) of MOTIONS (over a picture)}. */
+    static String bgError(Object v) { return bgError(v, null); }
+
+    /** As above; with a video, bg.video may also be one of its (or its project's) video cards. */
+    static String bgError(Object v, Map<String, Object> reel) {
         if (v == null) return null;
         if (!(v instanceof Map)) return "bg must be {video?, start?, motion?}";
         Map<String, Object> m = U.map(v);
         for (String k : m.keySet()) if (!List.of("video", "start", "motion").contains(k)) return "bg: unknown part '" + k + "' (video, start, motion)";
-        if (U.truthy(m, "video") && !Store.VIDEOS.containsKey(U.str(m, "video"))) return "bg: no video '" + U.str(m, "video") + "' in Catalog → Videos";
+        if (U.truthy(m, "video") && !Store.VIDEOS.containsKey(U.str(m, "video")) && (reel == null || Cards.videoCard(reel, U.str(m, "video")) == null)) return "bg: no video or video card '" + U.str(m, "video") + "'";
         if (m.get("start") != null && (!(m.get("start") instanceof Number n) || n.doubleValue() < 0 || n.doubleValue() > 36000)) return "bg: start is seconds into the video";
-        if (U.truthy(m, "motion") && !MOTIONS.contains(U.str(m, "motion"))) return "bg: motion is particles, clouds or parallax";
+        if (motions(m.get("motion")) == null) return "bg: motion is one or a list (at most 6) of " + String.join(", ", MOTIONS);
         return null;
     }
 
@@ -298,7 +343,8 @@ final class Videos {
             out.put("video", U.str(m, "video"));
             if (U.num(m, "start") > 0) out.put("start", U.round2(U.num(m, "start")));
         }
-        if (U.truthy(m, "motion")) out.put("motion", U.str(m, "motion"));
+        List<String> mo = motions(m.get("motion"));
+        if (mo != null && !mo.isEmpty()) out.put("motion", new ArrayList<Object>(mo));
         return out;
     }
 

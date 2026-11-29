@@ -74,7 +74,7 @@ final class Instructions {
     /** The cards that are on, as Markdown (what an agent reads). */
     static String enabledText() {
         StringBuilder sb = new StringBuilder("# User's instructions\n\nThe owner's own rules for AI agents working with Pixel Studios (Concepts → User's instructions). Follow every one below")
-                .append(" when you write scripts, set up projects or make videos. They come before the defaults in AGENTS.md, but never above its safety rules (credentials, posting, deleting, git). Only the cards that are on are listed; the studio keeps this file up to date.\n");
+                .append(" when you write scripts, set up projects or make videos. They come before the defaults in the agents guide (agents/main.md), but never above its safety rules (credentials, posting, deleting, git). Only the cards that are on are listed; the studio keeps this file up to date.\n");
         String group = null;
         int n = 0;
         for (Object o : list()) {
@@ -107,10 +107,29 @@ final class Instructions {
         return null;
     }
 
+    /** Sample instructions for a new owner (agents/sample-user-instructions.md: "## Topic" then "- **Title:** text"),
+     *  each with have: true when a card with that title is already there. */
+    static List<Object> samples() {
+        List<Object> out = new ArrayList<>();
+        String group = "Other";
+        try {
+            for (String line : Files.readAllLines(Config.APP.resolve("agents").resolve("sample-user-instructions.md"))) {
+                if (line.startsWith("## ")) { group = line.substring(3).strip(); continue; }
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("^- \\*\\*(.+?):\\*\\* (.+)$").matcher(line);
+                if (!m.matches()) continue;
+                String title = m.group(1).strip();
+                boolean have = ALL.values().stream().anyMatch(x -> U.str(x, "title").equalsIgnoreCase(title));
+                out.add(U.obj("group", group, "title", title, "text", m.group(2).strip(), "have", have));
+            }
+        } catch (IOException e) { /* no samples file: none */ }
+        return out;
+    }
+
     static Api.Resp route(Api.Req q) {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("instructions")) return null;
         Map<String, Object> body = q.body();
+        if (p.size() == 2 && p.get(1).equals("samples") && q.method().equals("GET")) return Api.Resp.ok(U.obj("samples", samples()));
         if (p.size() == 1 && q.method().equals("GET")) return Api.Resp.ok(U.obj("instructions", list(), "topics", topics(), "enabled_text", enabledText(), "file", Store.udRel(textPath())));
         // topics: POST /instructions/topics {name} adds one; …/topics/rename {from, to} renames it (its cards follow);
         // …/topics/remove {name} takes it away (its cards move to "Other"). The built-in topics stay.

@@ -1,0 +1,142 @@
+package pixelstudios;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Remove background: a picture in Catalog → Images cut out of its background by a connection from Connections →
+ * Background removal, kept as a new picture beside it.
+ *
+ * <p>The cut-out keeps its parent's name, is marked {@code hidden: true} (so lists and pickers show only the parent;
+ * Catalog → Images shows it with "Show hidden"), {@code parent: <id>}, {@code cutout_by: <connection id>},
+ * {@code transparent: true}, and the tags "no background" and the connection's name (lower case).
+ *
+ * <ul>
+ *   <li>A locally hosted remover (role cutout): done at once, {@code POST /images/<id>/cutout {via}} → {image}.</li>
+ *   <li>A website or open API: the owner uses it in its own page; the studio waits for the next picture downloaded from
+ *       it ({@code cutout_wait: {site, since}} on the parent, picked up by the downloads watcher) → {waiting, url}.
+ *       Or the owner adds the result by hand: {@code POST /images/<id>/cutout/upload} (raw file). {@code …/cutout/cancel}
+ *       stops waiting.</li>
+ * </ul>
+ * Routes run outside the lock (a local model takes a moment).
+ */
+final class Cutout {
+    private Cutout() {}
+
+    static final String TAG = "no background";
+
+    static Api.Resp route(Api.Req q) throws IOException {
+        List<String> p = q.parts();
+        if (p.size() < 3 || p.size() > 4 || !p.get(0).equals("images") || !p.get(2).equals("cutout") || !q.method().equals("POST")) return null;
+        String id = p.get(1), action = p.size() == 4 ? p.get(3) : "";
+        Map<String, Object> parent;
+        synchronized (Store.LOCK) { parent = Store.IMAGES.get(id); }
+        if (parent == null) return Api.Resp.err(404, "No such picture.");
+        if (U.truthy(parent, "parent")) return Api.Resp.err(400, "That's already a cut-out: remove the background of its main picture.");
+        if (action.equals("cancel")) {
+            synchronized (Store.LOCK) { parent.remove("cutout_wait"); save(parent); }
+            return Api.Resp.ok(Library.imageOut(parent));
+        }
+        if (action.equals("upload")) {
+            if (q.upload() == null || !Images.EXT.contains(Main.ext(Path.of(q.filename())))) return Api.Resp.err(400, "Choose the picture the site gave you.");
+            String via = q.query().getOrDefault("via", U.str(U.map(parent.get("cutout_wait")), "site"));
+            synchronized (Store.LOCK) {
+                try { return Api.Resp.ok(U.obj("image", Library.imageOut(keep(parent, q.upload(), q.filename(), via)))); }
+                catch (IllegalArgumentException e) { return Api.Resp.err(400, e.getMessage()); }
+            }
+        }
+        if (!action.isEmpty()) return null;
+        String via = U.str(q.body(), "via");
+        Map<String, Object> site = Config.allSites().get(via);
+        Map<String, Object> local = LocalModels.entry(via);
+        if (site != null && "background-removal".equals(Config.siteKind(site)) && !Config.siteMedia(site).contains("image"))   // local models are among the sites too
+            return Api.Resp.err(400, U.str(site, "name") + " removes the background of videos, not pictures: pick one from Connections → Image based → Background removal.");
+        if (local != null && U.str(local, "role").equals("cutout")) {
+            Path src = Config.UD.resolve(U.str(parent, "file"));
+            if (U.str(parent, "file").toLowerCase(Locale.ROOT).endsWith(".svg")) return Api.Resp.err(400, "It's an SVG drawing: give its shapes no background in the drawing itself.");
+            Path tmp = null;
+            try {
+                byte[] png = LocalModels.callRole(via, "cutout", "/cutout", Files.readAllBytes(src), mime(src), 180);
+                if (!Boolean.TRUE.equals(Transparency.ofBytes(png))) return Api.Resp.err(502, U.str(local, "name") + " answered, but what came back still has its background.");
+                tmp = Files.createTempFile("pixel-cutout-", ".png");
+                Files.write(tmp, png);
+                synchronized (Store.LOCK) { return Api.Resp.ok(U.obj("image", Library.imageOut(keep(parent, tmp, "cutout.png", via)))); }
+            } catch (IllegalArgumentException e) {
+                return Api.Resp.err(400, e.getMessage());
+            } catch (IOException e) {
+                if (String.valueOf(e.getMessage()).contains("no subject found"))
+                    return Api.Resp.err(422, U.str(local, "name") + " found no single subject in this picture: it cuts out one clear person, animal or object, not a scene (a street, a landscape, a sky). Try a website remover (it opens in a new tab), or another picture.");
+                return Api.Resp.err(502, "Removing the background didn't work: " + e.getMessage());
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return Api.Resp.err(500, "Interrupted");
+            } finally {
+                U.deleteQuietly(tmp);
+            }
+        }
+        if (site == null || !"background-removal".equals(Config.siteKind(site))) return Api.Resp.err(400, "Pick a connection from Connections → Image based → Background removal.");
+        synchronized (Store.LOCK) {
+            parent.put("cutout_wait", U.obj("site", via, "since", System.currentTimeMillis() / 1000.0));
+            save(parent);
+        }
+        return Api.Resp.ok(U.obj("waiting", true, "url", U.str(site, "url"), "image", Library.imageOut(parent)));
+    }
+
+    static String mime(Path f) {
+        return switch (Main.ext(f)) { case ".png" -> "image/png"; case ".webp" -> "image/webp"; case ".gif" -> "image/gif"; default -> "image/jpeg"; };
+    }
+
+    /** Keeps a cut-out of parent (from file) as a hidden picture beside it. Under the lock. */
+    static Map<String, Object> keep(Map<String, Object> parent, Path file, String filename, String via) throws IOException {
+        String name = U.str(parent, "name");
+        String saved = Images.save(file, filename, "library", name + " (no background)", 2048);
+        List<Object> tags = new ArrayList<>(List.of(TAG));
+        String by = removerName(via);
+        Map<String, Object> img = Library.addImage(name, saved, by.isBlank() ? "background removal" : "background removal: " + by, tags);   // who made it is its source
+        img.put("hidden", true);
+        img.put("parent", U.str(parent, "id"));
+        img.put("cutout_by", via);
+        img.put("transparent", true);
+        for (String k : List.of("description", "aliases", "license", "license_name", "license_url", "creator", "credit", "landing")) if (parent.get(k) != null) img.put(k, parent.get(k));
+        Store.writeJson(Library.imageDir().resolve(U.str(img, "id") + ".json"), img);
+        parent.remove("cutout_wait");
+        save(parent);
+        Library.writeIndex();
+        return img;
+    }
+
+    static String removerName(String via) {
+        Map<String, Object> site = Config.allSites().get(via);
+        return site != null ? U.str(site, "name") : LocalModels.entry(via) != null ? U.str(LocalModels.entry(via), "name") : "";
+    }
+
+    /** Cut-outs made before 2026-11-29 (evening) carried the remover's name as a tag: it's their source now. Once, on load. */
+    static void dropRemoverTags() {
+        for (Map<String, Object> x : Store.IMAGES.values()) {
+            if (!U.truthy(x, "parent")) continue;
+            List<Object> tags = new ArrayList<>(U.list(x.get("tags")));
+            if (tags.size() < 2 || !tags.contains(TAG)) continue;
+            String by = removerName(U.str(x, "cutout_by"));
+            boolean changed = tags.removeIf(t -> !TAG.equals(t) && (String.valueOf(t).contains("background remov") || (!by.isBlank() && by.toLowerCase(Locale.ROOT).startsWith(String.valueOf(t)))));
+            if (!changed) continue;
+            x.put("tags", tags);
+            if (!U.str(x, "source").contains(":") && !by.isBlank()) x.put("source", "background removal: " + by);
+            save(x);
+        }
+    }
+
+    /** The hidden cut-out of a picture, or null. */
+    static Map<String, Object> of(String parentId) {
+        Map<String, Object> best = null;
+        for (Map<String, Object> x : Store.IMAGES.values())
+            if (U.str(x, "parent").equals(parentId) && (best == null || U.str(x, "created").compareTo(U.str(best, "created")) > 0)) best = x;
+        return best;
+    }
+
+    static void save(Map<String, Object> img) { Store.writeJson(Library.imageDir().resolve(U.str(img, "id") + ".json"), img); }
+}

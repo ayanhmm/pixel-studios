@@ -54,6 +54,61 @@ final class Library {
 
     static double r4(double v) { return Math.round(v * 10000) / 10000.0; }
 
+    // ------------------------------------------------------------ details: description, source, aliases
+    /** Aliases as given (a list, or text with commas or new lines): trimmed, no repeats (case ignored), at most 30 of at
+     *  most 100 characters; null if bad. An alias is another name to find it by (the search it was saved from). */
+    static List<Object> aliases(Object v) {
+        List<Object> out = new ArrayList<>();
+        if (v == null) return out;
+        for (Object o : v instanceof String s ? List.of((Object[]) s.split("[,\\n]")) : U.list(v)) {
+            String t = String.valueOf(o).strip().replaceAll("\\s+", " ");
+            if (t.isEmpty() || out.stream().anyMatch(x -> String.valueOf(x).equalsIgnoreCase(t))) continue;
+            if (t.length() > 100 || out.size() >= 30) return null;
+            out.add(t);
+        }
+        return out;
+    }
+
+    /** Why the details in body (description, source, aliases) can't be kept, or null. */
+    static String detailsError(Map<String, Object> body) {
+        if (body.containsKey("description") && U.str(body, "description").length() > 2000) return "A description is at most 2000 characters.";
+        if (body.containsKey("source") && U.str(body, "source").length() > 120) return "source is at most 120 characters.";
+        if (body.containsKey("aliases") && aliases(body.get("aliases")) == null) return "At most 30 aliases, each at most 100 characters.";
+        return null;
+    }
+
+    static void applyDetails(Map<String, Object> e, Map<String, Object> body) {
+        if (body.containsKey("description")) { String d = U.str(body, "description").strip(); if (d.isEmpty()) e.remove("description"); else e.put("description", d); }
+        if (body.containsKey("source") && !U.str(body, "source").isBlank()) e.put("source", U.str(body, "source").strip());
+        if (body.containsKey("aliases")) { List<Object> a = aliases(body.get("aliases")); if (a == null || a.isEmpty()) e.remove("aliases"); else e.put("aliases", a); }
+    }
+
+    /** Adds the words it was found with as an alias (saved from a search). Call under the lock; the caller writes it. */
+    static boolean addAlias(Map<String, Object> e, String words) {
+        String w = words == null ? "" : words.strip().replaceAll("\\s+", " ");
+        if (w.isEmpty() || w.length() > 100) return false;
+        List<Object> a = new ArrayList<>(U.list(e.get("aliases")));
+        if (a.stream().anyMatch(x -> String.valueOf(x).equalsIgnoreCase(w)) || w.equalsIgnoreCase(U.str(e, "name"))) return false;
+        if (a.size() >= 30) a.remove(0);
+        a.add(w);
+        e.put("aliases", a);
+        return true;
+    }
+
+    /** The tags older saves added for where a file came from (now its source field): taken off, once. */
+    static final Map<String, String> SOURCE_TAGS = Map.of("commons", "wikimedia commons", "openverse", "openverse", "lottiefiles", "lottiefiles");
+
+    static void dropSourceTags(Map<String, Map<String, Object>> all, java.util.function.Function<String, Path> path) {
+        for (Map<String, Object> e : all.values()) {
+            String t = SOURCE_TAGS.get(U.str(e, "source"));
+            if (t == null || !U.list(e.get("tags")).contains(t)) continue;
+            List<Object> tags = new ArrayList<>(U.list(e.get("tags")));
+            tags.remove(t);
+            e.put("tags", tags);
+            Store.writeJson(path.apply(U.str(e, "id")), e);
+        }
+    }
+
     /** Tags as given (a list, or text with commas): lower case, trimmed, at most 12 of at most 30 characters; null if bad. */
     static List<Object> tags(Object v) {
         List<Object> out = new ArrayList<>();
@@ -77,7 +132,7 @@ final class Library {
             List<Object> all = new ArrayList<>();
             for (Object o : list(Store.IMAGES)) {
                 Map<String, Object> x = U.map(o), e = new java.util.LinkedHashMap<>();
-                for (String k : List.of("id", "name", "tags", "rig", "file", "source", "license", "license_name", "creator", "credit", "landing", "lottie", "transparent", "created")) if (x.get(k) != null && !"".equals(x.get(k))) e.put(k, x.get(k));
+                for (String k : List.of("id", "name", "description", "aliases", "tags", "rig", "file", "source", "license", "license_name", "creator", "credit", "landing", "lottie", "transparent", "hidden", "parent", "accuracy", "created")) if (x.get(k) != null && !"".equals(x.get(k))) e.put(k, x.get(k));
                 e.put("kind", !U.str(x, "lottie").isEmpty() ? "lottie" : U.str(x, "file").toLowerCase(Locale.ROOT).endsWith(".svg") ? "svg" : "picture");
                 e.put("url", "/user-data/" + U.str(x, "file"));
                 all.add(e);
@@ -146,7 +201,7 @@ final class Library {
                 if (q.upload() == null || !AUDIO_EXT.contains(ext)) return Api.Resp.err(400, "Choose an audio file (MP3, M4A, WAV, AAC, OGG or FLAC).");
                 String title = q.query().getOrDefault("name", "").strip();
                 if (title.isEmpty()) title = name.toString().replaceFirst("\\.[^.]*$", "");
-                String kind = List.of("voice", "effect").contains(q.query().get("kind")) ? q.query().get("kind") : "music";
+                String kind = List.of("voice", "effect").contains(q.query().getOrDefault("kind", "")) ? q.query().get("kind") : "music";
                 Path dst = freeFile(audioDir().resolve("files"), title, ext);
                 Files.move(q.upload(), dst, StandardCopyOption.REPLACE_EXISTING);
                 double d = Media.duration(dst);
@@ -160,7 +215,11 @@ final class Library {
             if (parts.size() != 2) return null;
             Map<String, Object> a = Store.AUDIO.get(parts.get(1));
             if (a == null) return Api.Resp.err(404, "No such audio.");
-            if (q.method().equals("POST")) {   // rename, kind, a note (for example its licence)
+            if (q.method().equals("POST")) {   // rename, kind, a note (for example its licence), details
+                String badDetails = detailsError(body);
+                if (badDetails != null) return Api.Resp.err(400, badDetails);
+                applyDetails(a, body);
+                if (body.containsKey("hidden")) { if (U.truthy(body, "hidden")) a.put("hidden", true); else a.remove("hidden"); }   // left out of lists and pickers
                 if (body.containsKey("name") && !U.str(body, "name").isBlank()) a.put("name", U.str(body, "name").strip());
                 if (List.of("music", "voice", "effect").contains(U.str(body, "kind"))) a.put("kind", U.str(body, "kind"));
                 if (body.containsKey("note")) a.put("note", U.str(body, "note").strip());
@@ -206,6 +265,10 @@ final class Library {
             Map<String, Object> e = Store.IMAGES.get(parts.get(1));
             if (e == null) return Api.Resp.err(404, "No such picture.");
             if (q.method().equals("POST")) {
+                String badDetails = detailsError(body);
+                if (badDetails != null) return Api.Resp.err(400, badDetails);
+                applyDetails(e, body);
+                if (body.containsKey("hidden")) { if (U.truthy(body, "hidden")) e.put("hidden", true); else e.remove("hidden"); }
                 if (!U.str(body, "name").isBlank()) e.put("name", U.str(body, "name").strip());
                 if (body.containsKey("fit")) {   // where the drawing really is in the picture (measured by the page), so scenes ignore its empty margins
                     Map<String, Object> f = U.map(body.get("fit"));

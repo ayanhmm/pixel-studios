@@ -209,6 +209,7 @@ final class Scenes {
             if (!refs.isEmpty()) c.put("image_refs", refs);
         }
         if (!items.isEmpty()) reel.put("images", items);
+        for (Map<String, Object> c : U.maps(reel.get("clips"))) Story.refsToImages(reel, c);   // the names become each scene's own pictures (its Images tab)
     }
 
     private static Map<String, Object> find(List<Object> items, String name) {
