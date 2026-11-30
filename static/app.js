@@ -9182,7 +9182,8 @@ function sceneBackground(ctx) {
   const goOn = -(Number(content.keepBgIn) || 0);   // the scene before's background goes on from where it was
   const bgAnim = bg.motion === "zoom" ? A("bg", `from{transform:scale(${num("background", "from", 100) / 100})}to{transform:scale(${num("background", "to", 112) / 100})}`, num("background", "duration", 6), goOn, { neg: true })
     : bg.motion === "pan" ? (() => { const d = (val("background", "direction") === "right" ? 1 : -1) * num("background", "distance", 10); return A("bg", `from{transform:scale(1.25) translateX(${-d / 2}%)}to{transform:scale(1.25) translateX(${d / 2}%)}`, num("background", "duration", 6), goOn, { neg: true }); })() : "";
-  return { bgLook, placeMorph, bgVidHtml, bgm, pxBg, pxFg, bgAnim };
+  const bgCu = ctx.CU("background", "bg");   // its own movement: made here, before the CSS collects the keyframes (made in sceneHtml it had none)
+  return { bgLook, placeMorph, bgVidHtml, bgm, pxBg, pxFg, bgAnim, bgCu };
 }
 // characters: a picture moves as one piece; a rigged SVG character (parts ps-head, ps-eyes, ps-mouth-open, ps-arm-l…)
 // also blinks, talks with the words (the first character speaks), nods, waves and walks
@@ -9656,10 +9657,10 @@ ${kf.join("\n")}`;
 // the scene's HTML: the camera over the background, things and characters; the big text; the captions; the
 // transition; the sound's label. (The background's own block movement is named here, after the CSS is written.)
 function sceneHtml(ctx, css, back, p) {
-  const { id, content, anims } = ctx, { bgLook, placeMorph, bgVidHtml, bgm, pxBg, pxFg, bgAnim } = back;
+  const { id, content, anims } = ctx, { bgLook, placeMorph, bgVidHtml, bgm, pxBg, pxFg, bgAnim, bgCu } = back;
   const { charHtml, thingBack, thingHtml, textHtml, capHtml, camAnims, camOrigin, trAnims, outAnims, sndHtml } = p;
   return `<div id="${id}" class="ps-scene"><style>${css}</style>
-<div class="cam" style="${camOrigin}${anims([...camAnims, ...(content.keepBgOut ? [] : outAnims)])}">${pxBg ? `<div class="px" style="${anims([pxBg])}">` : ""}${placeMorph?.flip ? `<div class="mf">` : ""}<div class="bg" style="${bgLook};${anims([bgAnim, ctx.CU("background", "bg")])}">${bgVidHtml}</div>${placeMorph?.flip ? "</div>" : ""}${pxBg ? "</div>" : ""}${bgm.html}${morphLayers(placeMorph)}${pxFg ? `<div class="px" style="${anims([pxFg])}">` : ""}${content.keepBgOut ? `<div style="position:absolute;inset:0;${anims(outAnims)}">` : ""}${thingBack}${charHtml}${thingHtml}${content.keepBgOut ? "</div>" : ""}${pxFg ? "</div>" : ""}</div>
+<div class="cam" style="${camOrigin}${anims([...camAnims, ...(content.keepBgOut ? [] : outAnims)])}">${pxBg ? `<div class="px" style="${anims([pxBg])}">` : ""}${placeMorph?.flip ? `<div class="mf">` : ""}<div class="bg" style="${bgLook};${anims([bgAnim, bgCu])}">${bgVidHtml}</div>${placeMorph?.flip ? "</div>" : ""}${pxBg ? "</div>" : ""}${bgm.html}${morphLayers(placeMorph)}${pxFg ? `<div class="px" style="${anims([pxFg])}">` : ""}${content.keepBgOut ? `<div style="position:absolute;inset:0;${anims(outAnims)}">` : ""}${thingBack}${charHtml}${thingHtml}${content.keepBgOut ? "</div>" : ""}${pxFg ? "</div>" : ""}</div>
 <div class="ov" style="${anims(outAnims)}">${textHtml}</div>
 ${capHtml}<div class="tr" style="${anims(content.keepBgOut ? [] : trAnims)}"></div>${sndHtml}</div>`;
 }
