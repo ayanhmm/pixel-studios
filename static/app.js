@@ -4380,7 +4380,8 @@ const DC_TOOLS = [["select", "↖", "Select and drag (Delete removes, arrows nud
 function drawBoard(mode = "character") {
   const b = dcState(mode);
   MV.id = "";   // its Movements start empty
-  modal(dcBoardHtml(b), (fd) => dcSave(b, fd), { cls: "wide xwide", onClose: () => $(".tp-stage", $("#modal-body"))?._stop?.() });
+  b.gone = new AbortController();   // the desk's own listeners on the shared pop-up body end when it closes
+  modal(dcBoardHtml(b), (fd) => dcSave(b, fd), { cls: "wide xwide", onClose: () => { b.gone.abort(); $(".tp-stage", $("#modal-body"))?._stop?.(); } });
   b.root = $("#modal-body"); b.svg = $(".dc-svg", b.root); b.L = (k) => $(`g[data-layer="${k}"]`, b.svg);
   wireTagEditors(b.root);
   dcCore(b);
@@ -4609,7 +4610,7 @@ function dcWireTools(b) {
     if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); pushUndo(); st.sel.remove(); select(null); refresh(); }
     const nudge = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (nudge) { e.preventDefault(); pushUndo(); const o = ops(st.sel); if (o[0]?.[0] !== "t") o.unshift(["t", 0, 0]); const k = e.shiftKey ? 5 : 1; o[0] = ["t", o[0][1] + nudge[0] * k, o[0][2] + nudge[1] * k]; setOps(st.sel, o); refresh(); }
-  });
+  }, { signal: b.gone.signal });
   $$(".dc-tool", root).forEach((b) => b.onclick = () => {   // a drawing tool lets go of the selection, so new colours are for new shapes
     st.tool = b.dataset.tool; $$(".dc-tool", root).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     svg.style.cursor = st.tool === "select" ? "default" : "crosshair";

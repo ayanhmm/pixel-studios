@@ -369,7 +369,7 @@ final class Import {
                 if (id == null) note("videos[" + i + "].video", "videos → " + U.str(x, "name"), "No video called “" + x.get("video") + "” in Catalog → Videos: the card is kept without one (generate it, or link one later).");
                 else card.put("video", id);
             }
-            if (!U.truthy(card, "name")) card.put("name", U.str(Store.VIDEOS.get(U.str(card, "video")), "name"));
+            if (!U.truthy(card, "name") && U.truthy(card, "video")) card.put("name", U.str(Store.VIDEOS.get(U.str(card, "video")), "name"));   // no name and no video: left out below (was a 500)
             if (U.truthy(card, "name")) return card;
             note("videos[" + i + "]", "videos", "A video card needs a name: left out.");
             return null;
