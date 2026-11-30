@@ -26,11 +26,12 @@ The owner can also have **blocks of their own** (`POST /templates/blocks {from, 
 
 ## 2. What a template is made of
 
-A template in `/state` looks like this: `{id, name, note, slots: {slot: block id}, settings: {slot: {key: value}}, needs, needs_own?, cast?, instructions, instructions_own?, builtin, base?, tags?}`.
+A template in `/state` looks like this: `{id, name, note, slots: {slot: block id}, settings: {slot: {key: value}}, needs, needs_own?, cast?, sfx?, instructions, instructions_own?, builtin, base?, tags?}`.
 
 - **`needs`:** what a scene must give it: `{characters: n, place: required | optional | none, text: required | optional | none}`. It comes from its blocks and cast, or from **`needs_own`** when the owner sets it (characters 0–20).
 - **`instructions`:** the exact drawing spec the renderer follows: frame, places, timings. **`instructions_own`** is the owner's own text about the template, shown first. A scene's spec carries it as `template_notes`.
 - **`cast`:** see section 4.
+- **`sfx`:** its sound effects, each pinned to a moment of the scene: see section 4b.
 
 **The spec for one scene:** `GET /api/reels/<rid>/clips/<cid>/template-spec` returns the template, its `needs`, `template_notes`, `cast`, the effective `slots` (overrides applied) and the scene's pictures. Read it when a scene looks wrong.
 
@@ -89,7 +90,20 @@ A template in `/state` looks like this: `{id, name, note, slots: {slot: block id
 
 **Walking along a path:** legs only move if you give the path a step movement. The built-in `walk` is an action and is refused there. Use **"March step"** (`mv-ab5140`: legs, arms and head in rhythm), or make one with `POST /api/movements {name, steps: [{part, kind: swing|nod|bob|pulse|spin|blink|glow|shake, amount, speed, mirror}], when}`.
 
+## 4b. SFX: sound effects pinned to moments (2026-11-30)
+
+A template's **`sfx`** (the template editor's **🔊 SFX** part) is `[{audio, when, offset?, volume?}]` (at most 12): a sound from Catalog → Audios (`audio`: its id; in a video document, its name), played at a moment of every scene made with the template, `offset` seconds after it (-5 to 30), at `volume` % (0–300, 100 by default). **They follow the scene**: when its voice makes it longer or shorter, or its template changes, the sounds move with the moments. Never time effects by hand in the video's `audio.tracks` again (those stay for music and ambience across scenes).
+
+`when` is one of:
+- `start`, `end` (the scene's), `text` (its big text appears)
+- `word:first`, `word:last`, `word:<n>` (the n-th spoken word, from 0, by the voice's word timings)
+- `enter:<m>` (starts coming in), `in:<m>` (is in), `exit:<m>` (starts going out), `path:<m>` (starts moving across), `pathend:<m>` (stops; a `once` path), with `<m>` = `characters.<n>` or `things.<n>`
+
+For example the crown: `[{audio: "<Pop id>", when: "enter:things.1"}, {audio: "<Thud id>", when: "exit:things.1", offset: 0.6}]`. A scene can have its own (section 5). How it works: at Compile, the page works out each scene's moments as it draws it and sends `POST /api/reels/<rid>/sfx-times {clips: {<cid>: [{audio, at, volume?}]}}`; the build mixes them in at each scene's place (after its trim). `GET …/template-spec` shows a scene's `sfx` and its last `sfx_times`. Building from the API with `?make=all&build=1` does all of this; a bare `POST …/build` uses the last times sent.
+
 ## 5. Changing a template for one scene only
+
+**The owner's way:** the scene's ✎ pop-up is **the same editor as the template's page** (parts, 👥 Cast, 📐 Layers, 🔊 SFX), started from the template; what differs is saved on the scene.
 
 Everything below lives on the clip, in `POST /api/reels/<rid>/clips/<cid>` or in a scene of a video document:
 - **`overrides`:** `{slot: block}`, e.g. `{"character": "breathe", "transition": "flash", "layout": "two-facing"}`.
@@ -98,6 +112,8 @@ Everything below lives on the clip, in `POST /api/reels/<rid>/clips/<cid>` or in
 - **Background:** `bg: {same: true}` keeps the scene before's background, so only the foreground changes. `bg.motion` adds subtle background movement.
 - **Layers:** `images.layers` = `{"characters.<n>" | "things.<n>": {x, y, size, rotate, opacity, z, hide}}`, where one picture ends up in this scene. It wins over the cast.
 - **Size:** `images.thing_sizes` makes one thing bigger or smaller.
+- **Cast:** `cast` (the same shape as a template's) replaces the template's cast in this scene; `null` = the template's.
+- **SFX:** `sfx` (as in 4b, words of this scene's narration included) replaces the template's sounds in this scene; `[]` = none here; `null` = the template's.
 
 **Rule of thumb:** a one-off change goes in the scene. A pattern used in two or more scenes, or in several videos, becomes a template.
 
@@ -128,6 +144,7 @@ Everything below lives on the clip, in `POST /api/reels/<rid>/clips/<cid>` or in
   - big text sits in the top third with `text_at: top`, so keep props below about y 25 or beside it (x 80)
   - `lower-third` labels sit around y 65–75
   - subtitles take the bottom ~15%, so lift standing characters to 14–22 when subtitles are on
+- **Work out where faces land before building, especially for small characters.** A rigged character's face is in roughly the top quarter of its height. Its face sits at about `lift + size × 0.75` to `lift + size` (% up from the bottom). That band must not overlap the subtitles (bottom ~15%), a `lower-third` label (y 65–75 measured from the top, i.e. 25–35 up from the bottom) or the big text. A big presenter (size 56) only gets subtitles across the legs, but a small one (size 26–32) at lift 0 has its face right in the subtitle band. On the Salt March this cost an extra build.
 - **Depth:** two rows, the back row smaller (size 26 vs 32), lifted more (+8) and with a lower `z`.
 
 ## 8. Checks before and after building
@@ -138,15 +155,21 @@ Everything below lives on the clip, in `POST /api/reels/<rid>/clips/<cid>` or in
 3. Every place is 9:16.
 4. Each scene's `needs` is met.
 5. Import the document without `apply` and handle every issue.
+6. For each cast, check where faces land against the subtitle, label and big-text bands (section 7, Framing).
+
+**Sound effects go in `sfx`, not in seconds.** Put each effect on the template (or the scene) at its moment (section 4b): it then follows the scene, so `?make=all&build=1` in one go is fine, and a scene that changes length after a fix needs no re-timing. (Before SFX, effects were timed in seconds from the video's start, which cost the Salt March an extra build.)
 
 **After:**
-1. Check the total length (`final_duration`) against the target, and trim words if it's long.
-2. Make one sheet of 1–2 frames per scene from `final.mp4`. Look for:
-   - text over text or over faces
+1. Check the total length (`final_duration`) against the target.
+2. Make one sheet of 1–2 frames per scene from `final.mp4` (e.g. at 35% and 85% of each scene). **Go through every item on this list for every frame, not only what catches your eye.** Fixing only the obvious problems and finding the rest on the next build cost the Salt March a round:
+   - text over text
+   - text or subtitles over faces
    - pictures cut by the edge
    - empty frames at a scene's end
-   - members off-frame
-3. Then re-time the sound effects to the final scene starts.
+   - members off-frame or still walking at the end
+   - props over the big text
+   - a character who isn't the narrator lip-syncing
+3. Listen to the effects once: each should land on its moment (a pop as the prop appears, a thud as the crown lands). If one is early or late, change its `offset`, not the video's tracks.
 
 ## 9. Fixed issues (2026-11-30, round 9)
 

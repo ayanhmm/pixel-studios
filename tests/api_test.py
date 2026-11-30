@@ -3712,6 +3712,68 @@ def t_round_1130h(ctx):
     ok(f"/api/images/{man['id']}", method="DELETE")
 
 
+def t_round_1130i(ctx):
+    """2026-11-30 (round 10): SFX (sound effects pinned to moments) on a template and a scene; a scene's own cast; the page's
+    sound times kept per scene and given in its spec."""
+    tone = ctx["data"].parent / "pop.mp3"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=f=880:duration=0.3", str(tone)], check=True)
+    st_, pop = call("POST", "/api/audio/upload?kind=effect&name=TEST%20pop", raw=tone.read_bytes(), headers={"X-Filename": "pop.mp3"})
+    assert st_ == 200, pop
+    t = ok("/api/templates", {"name": "TEST sfx", "from": "story-card"})
+    for bad in ([{"audio": "nope", "when": "start"}], [{"audio": pop["id"], "when": "noon"}], [{"audio": pop["id"], "when": "enter:characters.x"}],
+                [{"audio": pop["id"], "when": "start", "offset": 99}], [{"audio": pop["id"], "when": "start", "loud": 1}], [{"audio": pop["id"], "when": "start"}] * 13, "x"):
+        assert call("POST", "/api/templates", {"id": t["id"], "sfx": bad})[0] == 400, bad
+    sfx = [{"audio": pop["id"], "when": "enter:things.0", "offset": 0.1}, {"audio": pop["id"], "when": "word:last", "volume": 60}, {"audio": pop["id"], "when": "exit:characters.1"}]
+    assert ok("/api/templates", {"id": t["id"], "sfx": sfx})["sfx"] == sfx
+    p = ok("/api/projects", {"name": "TEST sfx p", "topic": "t", "site": "kling", "format": "vertical"})
+    r = new_reel(p["id"], "TEST sfx v", ("a", "b"))
+    c0, c1 = r["clips"][0]["id"], r["clips"][1]["id"]
+    base = f"/api/reels/{r['id']}/clips/{c0}"
+    ok(base, {"template": t["id"], "narration": "one two three"})
+    spec = ok(base + "/template-spec", method="GET")
+    assert spec["sfx"] == sfx, spec.get("sfx")
+    # a scene's own cast and sounds (its template pop-up): checked, kept, and given in its spec instead of the template's
+    for bad in ({"cast": {"characters": [{"rotate": 999}]}}, {"sfx": [{"audio": pop["id"], "when": "never"}]}):
+        assert call("POST", base, bad)[0] == 400, bad
+    own = [{"audio": pop["id"], "when": "word:2"}]
+    x = ok(base, {"cast": {"characters": [{"x": 20}, {"x": 80}]}, "sfx": own})
+    assert x["cast"]["characters"][1]["x"] == 80 and x["sfx"] == own, x
+    spec = ok(base + "/template-spec", method="GET")
+    assert spec["sfx"] == own and spec["cast"]["characters"][0]["x"] == 20 and spec["needs"]["characters"] == 2, spec
+    x = ok(base, {"cast": None, "sfx": None})   # back to the template's
+    assert "cast" not in x and "sfx" not in x, x
+    assert ok(base, {"sfx": []})["sfx"] == []   # none in this scene
+    # the page's sound times: checked, kept per scene, cleared with an empty list
+    for bad in ({"clips": {"nope": []}}, {"clips": {c0: [{"audio": "nope", "at": 1}]}}, {"clips": {c0: [{"audio": pop["id"], "at": -1}]}}, {"clips": {c0: "x"}}):
+        assert call("POST", f"/api/reels/{r['id']}/sfx-times", bad)[0] == 400, bad
+    ok(f"/api/reels/{r['id']}/sfx-times", {"clips": {c0: [{"audio": pop["id"], "at": 1.25, "volume": 80}], c1: []}})
+    cl = reel(r["id"])["clips"]
+    assert cl[0]["sfx_times"] == [{"audio": pop["id"], "at": 1.25, "volume": 80}] and "sfx_times" not in cl[1], cl[0].get("sfx_times")
+    assert ok(base + "/template-spec", method="GET")["sfx_times"][0]["at"] == 1.25
+    ok(f"/api/reels/{r['id']}/sfx-times", {"clips": {c0: []}})
+    assert "sfx_times" not in reel(r["id"])["clips"][0]
+    # a scene's own cast and sounds in a video document: sounds by name; export gives them back by name
+    doc = {"scenes": [{"id": c0, "cast": {"characters": [{"x": 30}]}, "sfx": [{"audio": "TEST pop", "when": "start", "volume": 50}, {"audio": "No such sound", "when": "end"}]}]}
+    c = ok(f"/api/reels/{r['id']}/import", {"doc": doc})
+    assert any(".sfx[1].audio" in x["id"] for x in c["issues"]), c["issues"]
+    ok(f"/api/reels/{r['id']}/import", {"doc": doc, "apply": True})
+    cl0 = reel(r["id"])["clips"][0]
+    assert cl0["cast"]["characters"][0]["x"] == 30 and cl0["sfx"] == [{"audio": pop["id"], "when": "start", "volume": 50}], (cl0.get("cast"), cl0.get("sfx"))
+    ex = ok(f"/api/reels/{r['id']}/export", method="GET")
+    assert ex["scenes"][0]["sfx"][0]["audio"] == "TEST pop" and ex["scenes"][0]["cast"]["characters"][0]["x"] == 30, ex["scenes"][0]
+    # the build mixes each scene's sounds in at their times: a beep 0.5 s into the second scene is heard there, not elsewhere
+    for k in (0, 1):
+        import_and_wait(r, k, make_video(ctx["data"].parent / f"sfx{k}.mp4", 1080, 1920, secs=3, audio=False))
+    ok(f"/api/reels/{r['id']}/sfx-times", {"clips": {c1: [{"audio": pop["id"], "at": 0.5, "volume": 100}]}})
+    b = built(r)
+    loud = lambda t0: float(re.search(r"max_volume: (-?[\d.]+|-inf)", subprocess.run(["ffmpeg", "-v", "info", "-ss", str(t0), "-t", "0.25", "-i", str(ctx["data"] / b["final"]), "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True).stderr).group(1).replace("-inf", "-200"))
+    beep, quiet = loud(3.55), loud(1.4)
+    assert beep > -30 and quiet < -50, (beep, quiet)
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    ok(f"/api/projects/{p['id']}", method="DELETE")
+    ok(f"/api/templates/{t['id']}", method="DELETE")
+
+
 def t_video_import(ctx):
     """New video → Import from JSON: a whole video in a project from one document, checked against the project first."""
     doc = {"title": "Imported video", "setup": {"language": "hi", "template": "Story crd"}, "images": [{"name": "Moon", "kind": "place"}],
@@ -3772,7 +3834,7 @@ GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, 
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "failed_builds": t_failed_builds}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "failed_builds": t_failed_builds}
 
 
 # ================================================================ runner

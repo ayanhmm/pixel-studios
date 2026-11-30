@@ -37,7 +37,7 @@ final class Import {
     static final List<String> SETUP = new ArrayList<>(Scenes.VIDEO_KEYS);
     static { SETUP.add("sound"); }
     static final List<String> SCENE = new ArrayList<>(List.of("id", "name", "prompt", "description", "template", "overrides", "template_settings",
-            "image_refs", "images", "bg", "edit", "crop", "brand", "voice_pick"));
+            "image_refs", "images", "bg", "edit", "crop", "brand", "voice_pick", "cast", "sfx"));
     static { SCENE.addAll(Scenes.SCENE_KEYS); }
     /** Other names a scene's fields may come under (an agent's script, the editor's words). */
     static final Map<String, String> SCENE_ALIASES = Map.of("visual", "prompt", "idea", "prompt", "note", "description", "in_scene", "image_refs",
@@ -116,6 +116,11 @@ final class Import {
                     if (U.truthy(pics, "place")) pics.put("place", picRef(reel, U.str(pics, "place")));
                     for (String part : List.of("characters", "things")) if (pics.get(part) != null) { List<Object> l = new ArrayList<>(); for (Object id : U.list(pics.get(part))) l.add(picRef(reel, String.valueOf(id))); pics.put(part, l); }
                     v = pics;
+                }
+                else if (k.equals("sfx")) {   // its sounds by name
+                    List<Object> l = new ArrayList<>();
+                    for (Map<String, Object> x : U.maps(v)) { Map<String, Object> o = new LinkedHashMap<>(x); o.put("audio", audioRef(U.str(x, "audio"))); l.add(o); }
+                    v = l;
                 }
                 else if (k.equals("bg")) {
                     Map<String, Object> back = new LinkedHashMap<>(U.map(v));
@@ -676,6 +681,26 @@ final class Import {
             if (s.containsKey("brand")) {
                 String bad = Brand.error(s.get("brand"));
                 if (bad != null) note(where + ".brand", label + " → brand", "Watermark: " + bad + ": left out."); else b.put("brand", s.get("brand"));
+            }
+            if (s.containsKey("cast")) {   // its own cast (its template pop-up → Cast), instead of its template's; null = the template's
+                if (s.get("cast") == null) b.put("cast", null);
+                else { String bad = Templates.castError(s.get("cast")); if (bad != null) note(where + ".cast", label + " → cast", "Its cast: " + bad + ": left out."); else b.put("cast", s.get("cast")); }
+            }
+            if (s.containsKey("sfx")) {   // its own sound effects, pinned to moments (sounds by name or id); null = the template's
+                if (s.get("sfx") == null) b.put("sfx", null);
+                else if (!(s.get("sfx") instanceof List)) note(where + ".sfx", label + " → sfx", "sfx must be a list of {audio, when, offset?, volume?}: left out.");
+                else {
+                    List<Object> l = new ArrayList<>();
+                    int k = 0;
+                    for (Map<String, Object> x : U.maps(s.get("sfx"))) {
+                        String id = audio(U.str(x, "audio"), where + ".sfx[" + k + "].audio", label + " → sfx → " + U.str(x, "audio"), "effect");
+                        k++;
+                        if (id == null) continue;
+                        Map<String, Object> o = new LinkedHashMap<>(x); o.put("audio", id); l.add(o);
+                    }
+                    String bad = Templates.sfxError(l);
+                    if (bad != null) note(where + ".sfx", label + " → sfx", "Its sounds: " + bad + ": left out."); else b.put("sfx", l);
+                }
             }
             if (s.containsKey("voice_pick")) {   // who speaks it: "" (the project's default voice), "same" (the scene before's) or one of the project's voices by name or id
                 String vp = s.get("voice_pick") == null ? "" : String.valueOf(s.get("voice_pick")).strip();

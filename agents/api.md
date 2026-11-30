@@ -73,6 +73,8 @@ Base URL: `http://127.0.0.1:8765/api`. Request bodies are JSON (`Content-Type: a
 | `POST /styles/headers` | `{name}` | A header of the owner's own (`…/headers/rename {from, to}`: projects' picks follow; `…/headers/remove {name}`: only when empty). The 12 built-in headers stay. |
 | `GET /styles/samples` | — | Sample styles (`agents/sample-creation-styles.md`): `[{header, title, text, have}]`. |
 | `POST /projects {id, styles}` | `{header: style id}` | A project's creation style, one per header (`{}` = none). Agents follow the picks. |
+| `POST /templates {id, sfx}` | `[{audio, when, offset?, volume?}]` | A template's sound effects pinned to moments (templates.md §4b). A scene's own: `POST /reels/<rid>/clips/<cid> {sfx}` (`null` = the template's), and its own cast: `{cast}`. |
+| `POST /reels/<rid>/sfx-times` | `{clips: {<cid>: [{audio, at, volume?}]}}` | When each scene's SFX play, in seconds into the scene (the page sends it at Compile; `[]` clears one). The build mixes them in at each scene's place. |
 | `POST /projects/<pid>/images` | as `POST /reels/<rid>/images` | A project's common characters, places and things (`project.images`, pictures in `user-data/media/images/project-images/<pid>/`), with the same `DELETE …/images/<sid>`, `…/image`, `…/await`, `…/cancel`. Every video in the project can name them in a clip's `image_refs`, next to its own. |
 | `POST /watermarks/folders` | `{name, from?}` | Add a watermark folder, or rename `from` (its watermarks move with it). `DELETE /watermarks/folders/<name>` removes it (its watermarks stay, outside folders). |
 | `DELETE /watermarks/<id>` | | Delete it (new builds leave it off) |

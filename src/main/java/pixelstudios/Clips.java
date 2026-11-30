@@ -25,6 +25,26 @@ final class Clips {
             Store.saveReel(reel);
             return Api.Resp.ok(Model.clipOut(reel, clip));
         }
+        if (sub.equals(List.of("sfx-times")) && m.equals("POST")) {   // {clips: {clip id: [{audio, at: s into the scene, volume?}]}}: when each scene's SFX play
+            Map<String, Object> by = U.map(body.get("clips"));
+            for (var e : by.entrySet()) {
+                Map<String, Object> c = Model.findClip(reel, e.getKey());
+                if (c == null) return Api.Resp.err(400, "no scene " + e.getKey());
+                if (!(e.getValue() instanceof List) || U.list(e.getValue()).size() > 12) return Api.Resp.err(400, "each scene has a list of at most 12 sounds");
+                for (Object o : U.list(e.getValue())) {
+                    Map<String, Object> x = U.map(o);
+                    if (!Store.AUDIO.containsKey(U.str(x, "audio")) || !(x.get("at") instanceof Number) || U.num(x, "at") < 0 || U.num(x, "at") > 120 || U.num(x, "volume") < 0 || U.num(x, "volume") > 300)
+                        return Api.Resp.err(400, "each sound is {audio: a Catalog → Audios id, at: 0–120 s, volume?: 0–300}");
+                }
+            }
+            for (var e : by.entrySet()) {
+                Map<String, Object> c = Model.findClip(reel, e.getKey());
+                List<Object> ts = new ArrayList<>(U.list(e.getValue()));
+                if (ts.isEmpty()) c.remove("sfx_times"); else c.put("sfx_times", ts);
+                Store.saveClip(reel, c);
+            }
+            return Api.Resp.ok(U.obj("ok", true, "clips", by.size()));
+        }
         if (sub.equals(List.of("order")) && m.equals("POST")) {
             List<String> order = new ArrayList<>();
             for (Object o : U.list(body.get("clip_ids"))) order.add(String.valueOf(o));

@@ -540,6 +540,34 @@ final class Library {
     }
 
     /**
+     * Each scene's sound effects (its template's or its own SFX, timed by the page: clip.sfx_times [{audio, at, volume}],
+     * seconds into the scene as drawn) placed at its scene in the joined video, after its trim and speed; one that falls
+     * in a cut-off part is left out. Other tracks stay as they are.
+     */
+    static Map<String, Object> withSfx(Map<String, Object> audio, List<Map<String, Object>> clips, List<Media.Part> parts) {
+        List<Map<String, Object>> tracks = new ArrayList<>(U.maps(audio == null ? null : audio.get("tracks")));
+        double at = 0;
+        int added = 0;
+        for (int i = 0; i < clips.size() && i < parts.size(); i++) {
+            Media.Part p = parts.get(i);
+            double full = p.duration() > 0 ? p.duration() : Math.max(0.1, Media.duration(p.src())), len = p.length(full);
+            for (Map<String, Object> x : U.maps(clips.get(i).get("sfx_times"))) {
+                String id = U.str(x, "audio");
+                if (!Store.AUDIO.containsKey(id)) continue;
+                double t = (U.num(x, "at") - p.start()) / p.speed();   // in the scene as it's kept
+                if (t < 0 || t > len - 0.05) continue;
+                tracks.add(U.obj("id", id, "volume", x.get("volume") == null ? 100.0 : U.num(x, "volume"), "start", at + t, "offset", 0.0, "loop", false, "fade_out", 0.05, "sfx", true));
+                added++;
+            }
+            at += len;
+        }
+        if (added == 0) return audio;
+        Map<String, Object> out = new java.util.LinkedHashMap<>(audio == null ? U.obj("clip_volume", 100.0) : audio);
+        out.put("tracks", tracks);
+        return out;
+    }
+
+    /**
      * The extra inputs and filter text that mix a video's tracks into its sound: [a] (the joined clips' sound) becomes
      * [aout]. Returns null when there's nothing to add.
      */

@@ -343,7 +343,7 @@ final class Templates {
         if (templateId == null || templateId.isEmpty()) return out;
         Map<String, Object> t = rawTemplate(templateId);
         if (t == null) { out.add("its template isn't there any more"); return out; }
-        Map<String, Object> n = needs(withOverrides(t, U.map(clip.get("overrides"))));
+        Map<String, Object> n = needs(forScene(t, clip));
         int chars = 0, places = 0;
         List<String> noPic = new ArrayList<>();
         Map<String, Object> pics = U.map(clip.get("images"));   // the scene's own pictures take the place of the story's
@@ -450,9 +450,12 @@ final class Templates {
         if (t == null) { out.put("template", null); out.put("instructions", "No template: make this scene from its visual description."); return out; }
         Map<String, Object> slots = slotsSpec(t, U.map(clip.get("overrides")), U.map(clip.get("template_settings")));
         out.put("template", U.obj("id", tid, "name", U.str(t, "name")));
-        out.put("needs", needs(withOverrides(t, U.map(clip.get("overrides")))));
+        Map<String, Object> ts0 = forScene(t, clip);
+        out.put("needs", needs(ts0));
         if (U.truthy(t, "instructions_own")) out.put("template_notes", U.str(t, "instructions_own"));   // the owner's words about the template
-        if (t.get("cast") != null) out.put("cast", t.get("cast"));   // who stands where, and how each moves
+        if (ts0.get("cast") != null) out.put("cast", ts0.get("cast"));   // who stands where, and how each moves (the scene's own, else the template's)
+        if (ts0.get("sfx") != null) out.put("sfx", ts0.get("sfx"));   // its sound effects, pinned to moments
+        if (clip.get("sfx_times") != null) out.put("sfx_times", clip.get("sfx_times"));   // … and when each plays (seconds into the scene, worked out by the page)
         out.put("slots", slots);
         out.put("check", check(reel, clip, tid));
         out.put("instructions", "Make a " + (wide ? "1920×1080" : "1080×1920") + " scene, 30 fps, as long as its narration (or " + (clip.get("length") == null ? "about 5" : U.str(clip, "length")) + " s). "
@@ -677,8 +680,37 @@ final class Templates {
         }
     }
 
+    /** SFX: sound effects pinned to moments of a scene, [{audio: a Catalog → Audios id, when, offset?: -5–30 s, volume?: 0–300 %}]
+     *  (at most 12). when: start | end | text (the big text appears) | word:first | word:last | word:&lt;n&gt; (the n-th spoken word,
+     *  from 0) | enter | in | exit | path | pathend : characters.&lt;n&gt; | things.&lt;n&gt; (it starts coming in, is in, starts going
+     *  out, starts or ends its path). A template's are for every scene made with it; a scene's own replace them. */
+    static final java.util.regex.Pattern SFX_WHEN = java.util.regex.Pattern.compile("start|end|text|word:(first|last|\\d{1,3})|(enter|in|exit|path|pathend):(characters|things)\\.\\d{1,2}");
+    static String sfxError(Object v) {
+        if (v == null) return null;
+        if (!(v instanceof List) || U.list(v).size() > 12) return "sfx is a list of at most 12 sounds {audio, when, offset?, volume?}";
+        for (Object o : U.list(v)) {
+            if (!(o instanceof Map)) return "each sound is {audio, when, offset?, volume?}";
+            Map<String, Object> x = U.map(o);
+            for (String k : x.keySet()) if (!List.of("audio", "when", "offset", "volume").contains(k)) return "a sound has audio, when, offset and volume";
+            if (!Store.AUDIO.containsKey(U.str(x, "audio"))) return "no sound '" + U.str(x, "audio") + "' in Catalog → Audios";
+            if (!SFX_WHEN.matcher(U.str(x, "when")).matches()) return "a sound's when is start, end, text, word:first|last|<n>, or enter|in|exit|path|pathend:characters.<n>|things.<n>";
+            for (String k : List.of("offset", "volume")) if (x.get(k) != null && !(x.get(k) instanceof Number)) return k + " must be a number";
+            if (!inRange(x.get("offset"), -5, 30) || !inRange(x.get("volume"), 0, 300)) return "a sound's offset is -5–30 s, its volume 0–300 %";
+        }
+        return null;
+    }
+    /** A template as a scene uses it: its blocks with the scene's own, and the scene's own cast and SFX when it has them. */
+    static Map<String, Object> forScene(Map<String, Object> t, Map<String, Object> clip) {
+        Map<String, Object> o = new LinkedHashMap<>(withOverrides(t, U.map(clip.get("overrides"))));
+        if (clip.get("cast") instanceof Map) o.put("cast", clip.get("cast"));
+        if (clip.get("sfx") instanceof List) o.put("sfx", clip.get("sfx"));
+        return o;
+    }
+
     /** A scene's template and overrides: problem, or null. */
     static String sceneError(Map<String, Object> body) {
+        if (body.get("cast") != null) { String bad = castError(body.get("cast")); if (bad != null) return "cast: " + bad; }   // its own cast (its template pop-up → Cast)
+        if (body.get("sfx") != null) { String bad = sfxError(body.get("sfx")); if (bad != null) return "sfx: " + bad; }
         if (body.get("template") != null && !"".equals(body.get("template")) && resolve(body.get("template")) == null) return "No template called “" + body.get("template") + "”";
         if (body.get("overrides") != null) {
             if (!(body.get("overrides") instanceof Map)) return "overrides must be {slot: block}";
@@ -691,6 +723,8 @@ final class Templates {
     }
 
     static void applyScene(Map<String, Object> clip, Map<String, Object> body) {
+        if (body.containsKey("cast")) { Map<String, Object> c = U.clean(U.map(body.get("cast"))); if (body.get("cast") == null || c.isEmpty()) clip.remove("cast"); else clip.put("cast", c); }   // null: the template's
+        if (body.containsKey("sfx")) { if (body.get("sfx") == null) clip.remove("sfx"); else clip.put("sfx", new ArrayList<>(U.list(body.get("sfx")))); }   // null: the template's; [] = none
         if (body.containsKey("template")) { String id = resolve(body.get("template")); if (id == null) clip.remove("template"); else clip.put("template", id); }
         if (body.containsKey("overrides")) {
             Map<String, Object> o = new LinkedHashMap<>();
@@ -822,6 +856,11 @@ final class Templates {
                 if (badCast != null) return Api.Resp.err(400, badCast);
                 Map<String, Object> cast = U.clean(U.map(body.get("cast")));
                 if (body.get("cast") == null || cast.isEmpty()) t.remove("cast"); else t.put("cast", cast);
+            }
+            if (body.containsKey("sfx")) {   // its sound effects, pinned to moments (the template editor's 🔊 SFX)
+                String badSfx = sfxError(body.get("sfx"));
+                if (badSfx != null) return Api.Resp.err(400, badSfx);
+                if (body.get("sfx") == null || U.list(body.get("sfx")).isEmpty()) t.remove("sfx"); else t.put("sfx", new ArrayList<>(U.list(body.get("sfx"))));
             }
             if (body.containsKey("needs_own")) {   // What it needs, as the owner set it (else worked out from its blocks)
                 String badNeeds = needsOwnError(body.get("needs_own"));
