@@ -111,8 +111,26 @@ final class Library {
         }
         return null;
     }
+    /** A movement's sounds (2026-12-01): [{audio, when: start | each | end, every?: 1–20, offset?: -5–30 s, volume?: 0–300}], at most 4. */
+    static String moveSfxError(Object v) {
+        if (v == null) return null;
+        if (!(v instanceof List) || U.list(v).size() > 4) return "sfx is a list of at most 4 sounds {audio, when, every?, offset?, volume?}";
+        for (Object o : U.list(v)) {
+            if (!(o instanceof Map)) return "each sound is {audio, when, every?, offset?, volume?}";
+            Map<String, Object> x = U.map(o);
+            for (String k : x.keySet()) if (!List.of("audio", "when", "every", "offset", "volume").contains(k)) return "a sound has audio, when, every, offset and volume";
+            if (!Store.AUDIO.containsKey(U.str(x, "audio"))) return "no sound '" + U.str(x, "audio") + "' in Catalog → Audios";
+            if (!List.of("start", "each", "end").contains(U.str(x, "when"))) return "a sound's when is start, each (each time it repeats) or end";
+            for (String k : List.of("every", "offset", "volume")) if (x.get(k) != null && !(x.get(k) instanceof Number)) return k + " must be a number";
+            if (x.get("every") != null && (U.num(x, "every") < 1 || U.num(x, "every") > 20 || U.num(x, "every") != Math.floor(U.num(x, "every")))) return "every is a whole number 1–20";
+            if (!Templates.inRange(x.get("offset"), -5, 30) || !Templates.inRange(x.get("volume"), 0, 300)) return "a sound's offset is -5–30 s, its volume 0–300 %";
+        }
+        return null;
+    }
     private static String moveError(Map<String, Object> x, boolean custom) {
-        for (String k : x.keySet()) if (!List.of("on", "speed", "amount", "part", "note", "name", "kind", "when", "movement", "steps").contains(k)) return "unknown setting '" + k + "'";
+        for (String k : x.keySet()) if (!List.of("on", "speed", "amount", "part", "note", "name", "kind", "when", "movement", "steps", "sfx").contains(k)) return "unknown setting '" + k + "'";
+        String badSfx = moveSfxError(x.get("sfx"));
+        if (badSfx != null) return badSfx;
         if (x.get("on") != null && !(x.get("on") instanceof Boolean)) return "on is true or false";
         String badSA = Movements.speedAmountError(x, " (1 = as built)");
         if (badSA != null) return badSA;

@@ -21,7 +21,7 @@ import java.util.Map;
 final class CardLibrary {
     final String api, idPrefix, key, foldersKey, folder, textWhat, binKind, samplesFile;
     final List<String> builtin, fields;
-    final int textMax;
+    final int textMax;   // 0: no limit (both libraries since 2026-12-01: the owner wants cards as long as they need)
     /** true: removing a folder moves its cards to "Other"; false: a folder is removed only when it's empty. */
     final boolean moveOnRemove;
     final Map<String, Map<String, Object>> all = new LinkedHashMap<>();
@@ -81,7 +81,8 @@ final class CardLibrary {
     String error(Map<String, Object> x) {
         String t = U.str(x, "title").strip(), body = U.str(x, "text").strip();
         if (t.isEmpty() || t.length() > 100) return "Give it a title of at most 100 characters.";
-        if (body.isEmpty() || body.length() > textMax) return "Write " + textWhat + " (at most " + String.format("%,d", textMax) + " characters).";
+        if (body.isEmpty()) return "Write " + textWhat + ".";
+        if (textMax > 0 && body.length() > textMax) return "Write " + textWhat + " (at most " + String.format("%,d", textMax) + " characters).";
         if (!U.str(x, key).isEmpty() && folderError(U.str(x, key)) != null) return folderError(U.str(x, key));
         if (U.str(x, "by").length() > 60) return "by is at most 60 characters.";
         return null;

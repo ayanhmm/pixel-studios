@@ -29,6 +29,10 @@ final class Templates {
     private Templates() {}
 
     static final List<String> SLOTS = List.of("layout", "background", "character", "things", "big_text", "captions", "camera", "transition", "sound");
+    /** Every kind of block: the slots, and background elements (2026-12-01: actions a template's Background → Elements
+     *  gives pictures to; not a slot: a template has a list of them, {@link #elementsError}). */
+    static final String ELEMENT = "bg_element";
+    static final List<String> BLOCK_KINDS = java.util.stream.Stream.concat(SLOTS.stream(), java.util.stream.Stream.of(ELEMENT)).toList();
     private static Map<String, Object> builtinFile, builtinTemplatesFile;
     private static final Map<String, Map<String, Object>> MY_BLOCKS = new LinkedHashMap<>(), MY_TEMPLATES = new LinkedHashMap<>();
     private static boolean loaded;
@@ -50,7 +54,7 @@ final class Templates {
         loaded = true;
         builtinFile = readApp("blocks.json");
         builtinTemplatesFile = readApp("templates.json");
-        for (String kind : SLOTS) Store.loadDir(dir().resolve("blocks").resolve(kind), MY_BLOCKS);
+        for (String kind : BLOCK_KINDS) Store.loadDir(dir().resolve("blocks").resolve(kind), MY_BLOCKS);
         Store.loadDir(dir().resolve("templates"), MY_TEMPLATES);
         for (Map<String, Object> t : U.maps(builtinTemplatesFile.get("templates"))) fillSlots(t);
         for (Map<String, Object> t : MY_TEMPLATES.values()) fillSlots(t);
@@ -164,7 +168,7 @@ final class Templates {
         if (!o.containsKey("settings")) o.put("settings", U.obj());
         o.put("builtin", isBuiltinTemplate(id));
         o.put("needs", needs(t));
-        o.put("instructions", specText(slotsSpec(t, U.obj(), U.obj())));   // what a renderer or a model follows
+        o.put("instructions", (specText(slotsSpec(t, U.obj(), U.obj())) + "\n" + elementsText(elementsSpec(t.get("elements")))).strip());   // what a renderer or a model follows
         if (U.truthy(t, "instructions_own")) o.put("instructions", U.str(t, "instructions_own") + "\n\n" + U.str(o, "instructions"));   // the owner's words first
         return o;
     }
@@ -323,7 +327,7 @@ final class Templates {
         }
         return null;
     }
-    private static boolean inRange(Object v, double lo, double hi) { return v == null || (v instanceof Number n && n.doubleValue() >= lo && n.doubleValue() <= hi); }
+    static boolean inRange(Object v, double lo, double hi) { return v == null || (v instanceof Number n && n.doubleValue() >= lo && n.doubleValue() <= hi); }
 
     /** needs_own: {characters?: 0–3, place?, text?: required | optional | none}; null when fine. */
     static String needsOwnError(Object v) {
@@ -454,11 +458,13 @@ final class Templates {
         if (U.truthy(t, "instructions_own")) out.put("template_notes", U.str(t, "instructions_own"));   // the owner's words about the template
         if (ts0.get("cast") != null) out.put("cast", ts0.get("cast"));   // who stands where, and how each moves (the scene's own, else the template's)
         if (ts0.get("sfx") != null) out.put("sfx", ts0.get("sfx"));   // its sound effects, pinned to moments
+        List<Object> els = elementsSpec(ts0.get("elements"));
+        if (!els.isEmpty()) out.put("elements", els);   // things moving in its background: birds, stars, the sun…
         if (clip.get("sfx_times") != null) out.put("sfx_times", clip.get("sfx_times"));   // … and when each plays (seconds into the scene, worked out by the page)
         out.put("slots", slots);
         out.put("check", check(reel, clip, tid));
         out.put("instructions", "Make a " + (wide ? "1920×1080" : "1080×1920") + " scene, 30 fps, as long as its narration (or " + (clip.get("length") == null ? "about 5" : U.str(clip, "length")) + " s). "
-                + "Pictures come from the scene's characters, places and things; text from its on-screen text and narration.\n" + specText(slots));
+                + "Pictures come from the scene's characters, places and things; text from its on-screen text and narration.\n" + (specText(slots) + "\n" + elementsText(els)).strip());
         return out;
     }
 
@@ -630,13 +636,15 @@ final class Templates {
 
     static List<String> usesOfBlock(String id) {
         List<String> out = new ArrayList<>();
-        for (String tid : MY_TEMPLATES.keySet()) if (U.map(MY_TEMPLATES.get(tid).get("slots")).containsValue(id)) out.add("template “" + U.str(MY_TEMPLATES.get(tid), "name") + "”");
+        for (String tid : MY_TEMPLATES.keySet()) if (U.map(MY_TEMPLATES.get(tid).get("slots")).containsValue(id) || usesElement(MY_TEMPLATES.get(tid), id)) out.add("template “" + U.str(MY_TEMPLATES.get(tid), "name") + "”");
+        for (Map<String, Object> p : Store.PROJECTS.values()) if (usesElement(p, id)) out.add("project “" + U.str(p, "name") + "” (Components → Elements)");
         for (Map<String, Object> r : Store.REELS.values()) {
-            if (U.str(r, "sound").equals(id)) out.add("video “" + U.str(r, "title") + "”");
-            else for (Map<String, Object> c : U.maps(r.get("clips"))) if (U.map(c.get("overrides")).containsValue(id)) { out.add("a scene of “" + U.str(r, "title") + "”"); break; }
+            if (U.str(r, "sound").equals(id) || usesElement(r, id)) out.add("video “" + U.str(r, "title") + "”");
+            else for (Map<String, Object> c : U.maps(r.get("clips"))) if (U.map(c.get("overrides")).containsValue(id) || usesElement(c, id)) { out.add("a scene of “" + U.str(r, "title") + "”"); break; }
         }
         return out;
     }
+    private static boolean usesElement(Map<String, Object> x, String id) { return U.maps(x.get("elements")).stream().anyMatch(e -> U.str(e, "element").equals(id)); }
 
     // ------------------------------------------------------------ project, video and scene fields
     /** Checks a project's or video's template list (templates) and a video's sound block; the problem, or null. */
@@ -646,6 +654,7 @@ final class Templates {
         String badVoices = Voice.voicesError(body.get("voices"));   // its named voices (Default settings → Voice)
         if (badVoices != null) return badVoices;
         if (!video) { String badStyles = Styles.picksError(body.get("styles")); if (badStyles != null) return badStyles; }   // its creation style (User instructions → Creation style)
+        if (body.get("elements") != null) { String bad = elementsError(body.get("elements"), MAX_COMPONENT_ELEMENTS, true); if (bad != null) return "elements: " + bad; }   // Components → Elements
         if (body.get("audios") != null) {   // Components → Audio: sounds from Catalog → Audios it uses
             if (!(body.get("audios") instanceof List) || U.list(body.get("audios")).size() > 60) return "audios must be a list of at most 60 ids from Catalog → Audios";
             for (Object o : U.list(body.get("audios"))) if (!Store.AUDIO.containsKey(String.valueOf(o))) return "there's no audio '" + o + "' in Catalog → Audios";
@@ -662,6 +671,7 @@ final class Templates {
         Videos.applyList(target, body);
         if (body.containsKey("voices")) { List<Object> vs = Voice.cleanVoices(body.get("voices")); if (vs.isEmpty()) target.remove("voices"); else target.put("voices", vs); }
         if (!video && body.containsKey("styles")) { Map<String, Object> st = Styles.cleanPicks(body.get("styles")); if (st.isEmpty()) target.remove("styles"); else target.put("styles", st); Instructions.writeText(); }   // its instructions file (agents read its picks there)
+        if (body.containsKey("elements")) { List<Object> els = body.get("elements") == null ? List.of() : elementsClean(body.get("elements")); if (els.isEmpty()) target.remove("elements"); else target.put("elements", els); }   // Components → Elements
         if (body.containsKey("audios")) {
             List<Object> ids = new ArrayList<>();
             for (Object o : U.list(body.get("audios"))) if (!ids.contains(String.valueOf(o))) ids.add(String.valueOf(o));
@@ -697,11 +707,109 @@ final class Templates {
         }
         return null;
     }
+    /** Background elements (2026-12-01): [{element: a BG elements block (id or name), image?: a Catalog → Images id,
+     *  settings?: {that block's settings}, note?}], at most 8; problem, or null. */
+    static final int MAX_ELEMENTS = 8;
+    /** A project's or video's own elements (Components → Elements, 2026-12-01): ready ones its scenes pick from, each with a name. */
+    static final int MAX_COMPONENT_ELEMENTS = 40;
+    /** The movements a rigged element's parts do (2026-12-01): [{movement: a Catalog → Movements id, speed?, amount?}]. */
+    static final int MAX_ELEMENT_MOVES = 4;
+    static String elementsError(Object v) { return elementsError(v, MAX_ELEMENTS, false); }
+    static String elementsError(Object v, int max, boolean named) {
+        if (v == null) return null;
+        if (!(v instanceof List) || U.list(v).size() > max) return "elements is a list of at most " + max + " background elements {" + (named ? "name, " : "") + "element, image, settings?, moves?}";
+        int i = 0;
+        List<String> keys = named ? List.of("name", "element", "image", "settings", "moves", "note") : List.of("element", "image", "settings", "moves", "note");
+        for (Object o : U.list(v)) {
+            i++;
+            if (!(o instanceof Map)) return "each element is {" + (named ? "name, " : "") + "element, image, settings?, moves?}";
+            Map<String, Object> x = U.map(o);
+            for (String k : x.keySet()) if (!keys.contains(k)) return "element " + i + ": it has " + String.join(", ", keys) + ", not " + k;
+            if (named && (!(x.get("name") instanceof String) || U.str(x, "name").isBlank() || U.str(x, "name").length() > 80)) return "element " + i + ": give it a name (at most 80 characters)";
+            if (x.get("moves") != null) {
+                if (!(x.get("moves") instanceof List) || U.list(x.get("moves")).size() > MAX_ELEMENT_MOVES) return "element " + i + ": moves is a list of at most " + MAX_ELEMENT_MOVES + " movements {movement, speed?, amount?}";
+                for (Object mo : U.list(x.get("moves"))) {
+                    if (!(mo instanceof Map)) return "element " + i + ": each move is {movement, speed?, amount?}";
+                    Map<String, Object> m = U.map(mo);
+                    for (String k : m.keySet()) if (!List.of("movement", "speed", "amount").contains(k)) return "element " + i + ": a move has movement, speed and amount, not " + k;
+                    if (Movements.get(U.str(m, "movement")) == null) return "element " + i + ": no movement '" + U.str(m, "movement") + "' in Catalog → Templates → Movements";
+                    String badSA = Movements.speedAmountError(m, " (1 = as built)");
+                    if (badSA != null) return "element " + i + ": " + badSA;
+                }
+            }
+            String id = resolveBlock(ELEMENT, x.get("element"));
+            if (id == null) return "element " + i + ": no BG elements block “" + x.get("element") + "” (Catalog → Template blocks → BG elements)";
+            if (U.truthy(x, "image") && !Store.IMAGES.containsKey(U.str(x, "image"))) return "element " + i + ": no picture '" + U.str(x, "image") + "' in Catalog → Images";
+            if (x.get("settings") != null && !(x.get("settings") instanceof Map)) return "element " + i + ": settings is {key: value}";
+            String bad = valuesError(block(id), U.map(x.get("settings")));
+            if (bad != null) return "element " + i + ": " + bad;
+            if (U.str(x, "note").length() > 300) return "element " + i + ": a note is at most 300 characters";
+        }
+        return null;
+    }
+    /** The elements as saved: block names made ids, empty settings left out. */
+    static List<Object> elementsClean(Object v) {
+        List<Object> out = new ArrayList<>();
+        for (Map<String, Object> x : U.maps(v)) {
+            Map<String, Object> e = U.obj("element", resolveBlock(ELEMENT, x.get("element")));
+            if (U.truthy(x, "image")) e.put("image", U.str(x, "image"));
+            if (!U.map(x.get("settings")).isEmpty()) e.put("settings", new LinkedHashMap<>(U.map(x.get("settings"))));
+            if (U.truthy(x, "note")) e.put("note", U.str(x, "note").strip());
+            if (!U.list(x.get("moves")).isEmpty()) {
+                List<Object> ms = new ArrayList<>();
+                for (Map<String, Object> m : U.maps(x.get("moves"))) {
+                    Map<String, Object> mm = U.obj("movement", U.str(m, "movement"));
+                    for (String k : List.of("speed", "amount")) if (m.get(k) instanceof Number n && n.doubleValue() != 1) mm.put(k, n);
+                    ms.add(mm);
+                }
+                e.put("moves", ms);
+            }
+            if (U.truthy(x, "name")) { Map<String, Object> named = U.obj("name", U.str(x, "name").strip()); named.putAll(e); e = named; }
+            out.add(e);
+        }
+        return out;
+    }
+    /** Each element as a renderer needs it: its action (block), values, picture and filled instruction. */
+    static List<Object> elementsSpec(Object v) {
+        List<Object> out = new ArrayList<>();
+        for (Map<String, Object> x : U.maps(v)) {
+            Map<String, Object> b = block(U.str(x, "element"));
+            if (b == null) continue;
+            Map<String, Object> values = new LinkedHashMap<>();
+            for (Map<String, Object> s : U.maps(b.get("settings"))) values.put(U.str(s, "key"), s.get("default"));
+            values.putAll(U.map(x.get("settings")));
+            Map<String, Object> img = Store.IMAGES.get(U.str(x, "image"));
+            List<Object> moves = new ArrayList<>();
+            List<String> said = new ArrayList<>();
+            for (Map<String, Object> m : U.maps(x.get("moves"))) {
+                Map<String, Object> mv = Movements.get(U.str(m, "movement"));
+                if (mv == null) continue;
+                Map<String, Object> o = U.obj("movement", U.str(mv, "id"), "name", U.str(mv, "name"));
+                for (String k : List.of("speed", "amount")) if (m.get(k) != null) o.put(k, m.get(k));
+                moves.add(o);
+                said.add("“" + U.str(mv, "name") + "”");
+            }
+            Map<String, Object> o = U.obj("element", U.str(b, "id"), "name", U.str(b, "name"), "motion", U.str(b, "motion"), "values", values,
+                    "picture", img == null ? null : U.obj("id", U.str(img, "id"), "name", U.str(img, "name"), "file", "user-data/" + U.str(img, "file")),
+                    "instruction", fill(b, values) + (img == null ? " (No picture is set yet, so it isn't drawn.)" : " Its picture: “" + U.str(img, "name") + "”.")
+                            + (said.isEmpty() ? "" : " Its parts (a rigged picture) do " + String.join(", ", said) + " all the time, each copy a little out of step."));
+            if (!moves.isEmpty()) o.put("moves", moves);
+            out.add(o);
+        }
+        return out;
+    }
+    static String elementsText(List<Object> els) {
+        StringBuilder sb = new StringBuilder();
+        for (Object o : els) sb.append(U.str(U.map(o), "instruction")).append('\n');
+        return sb.toString().strip();
+    }
+
     /** A template as a scene uses it: its blocks with the scene's own, and the scene's own cast and SFX when it has them. */
     static Map<String, Object> forScene(Map<String, Object> t, Map<String, Object> clip) {
         Map<String, Object> o = new LinkedHashMap<>(withOverrides(t, U.map(clip.get("overrides"))));
         if (clip.get("cast") instanceof Map) o.put("cast", clip.get("cast"));
         if (clip.get("sfx") instanceof List) o.put("sfx", clip.get("sfx"));
+        if (clip.get("elements") instanceof List) o.put("elements", clip.get("elements"));
         return o;
     }
 
@@ -709,6 +817,7 @@ final class Templates {
     static String sceneError(Map<String, Object> body) {
         if (body.get("cast") != null) { String bad = castError(body.get("cast")); if (bad != null) return "cast: " + bad; }   // its own cast (its template pop-up → Cast)
         if (body.get("sfx") != null) { String bad = sfxError(body.get("sfx")); if (bad != null) return "sfx: " + bad; }
+        if (body.get("elements") != null) { String bad = elementsError(body.get("elements")); if (bad != null) return "elements: " + bad; }   // its own background elements
         if (body.get("template") != null && !"".equals(body.get("template")) && resolve(body.get("template")) == null) return "No template called “" + body.get("template") + "”";
         if (body.get("overrides") != null) {
             if (!(body.get("overrides") instanceof Map)) return "overrides must be {slot: block}";
@@ -723,6 +832,7 @@ final class Templates {
     static void applyScene(Map<String, Object> clip, Map<String, Object> body) {
         if (body.containsKey("cast")) { Map<String, Object> c = U.clean(U.map(body.get("cast"))); if (body.get("cast") == null || c.isEmpty()) clip.remove("cast"); else clip.put("cast", c); }   // null: the template's
         if (body.containsKey("sfx")) { if (body.get("sfx") == null) clip.remove("sfx"); else clip.put("sfx", new ArrayList<>(U.list(body.get("sfx")))); }   // null: the template's; [] = none
+        if (body.containsKey("elements")) { if (body.get("elements") == null) clip.remove("elements"); else clip.put("elements", elementsClean(body.get("elements"))); }   // null: the template's; [] = none
         if (body.containsKey("template")) { String id = resolve(body.get("template")); if (id == null) clip.remove("template"); else clip.put("template", id); }
         if (body.containsKey("overrides")) {
             Map<String, Object> o = new LinkedHashMap<>();
@@ -859,6 +969,11 @@ final class Templates {
                 String badSfx = sfxError(body.get("sfx"));
                 if (badSfx != null) return Api.Resp.err(400, badSfx);
                 if (body.get("sfx") == null || U.list(body.get("sfx")).isEmpty()) t.remove("sfx"); else t.put("sfx", new ArrayList<>(U.list(body.get("sfx"))));
+            }
+            if (body.containsKey("elements")) {   // things moving in its background (Background → Elements)
+                String badEl = elementsError(body.get("elements"));
+                if (badEl != null) return Api.Resp.err(400, badEl);
+                if (body.get("elements") == null || U.list(body.get("elements")).isEmpty()) t.remove("elements"); else t.put("elements", elementsClean(body.get("elements")));
             }
             if (body.containsKey("needs_own")) {   // What it needs, as the owner set it (else worked out from its blocks)
                 String badNeeds = needsOwnError(body.get("needs_own"));

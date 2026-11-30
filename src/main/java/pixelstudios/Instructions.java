@@ -23,7 +23,7 @@ final class Instructions {
 
     static final List<String> GROUPS = List.of("Language & voice", "Tools & models", "Pictures & media", "Scripts & style", "Projects & videos", "Posting & safety", "Other");
     static final CardLibrary LIB = new CardLibrary("instructions", "ui", "group", "topics", "topic", GROUPS, List.of("title", "text", "group", "by"),
-            4000, "the instruction", true, "instruction", "sample-user-instructions.md", U.obj("enabled", true, "group", "Other", "by", "you"));
+            0, "the instruction", true, "instruction", "sample-user-instructions.md", U.obj("enabled", true, "group", "Other", "by", "you"));
     static {
         LIB.changed = Instructions::writeText;
         LIB.extra = (body, x) -> {   // on or off, and a project's own card

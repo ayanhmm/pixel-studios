@@ -33,11 +33,11 @@ final class Import {
     static final String FORMAT = "pixel-studios-video";
     static final int VERSION = 1, MAX_SCENES = 200, MAX_CHARS = 2_000_000;
     static final List<String> TOP = List.of("format", "version", "exported", "title", "script", "setup", "templates", "captions", "crop", "brand",
-            "background_music", "audio", "images", "videos", "scenes");
+            "background_music", "audio", "images", "videos", "elements", "scenes");
     static final List<String> SETUP = new ArrayList<>(Scenes.VIDEO_KEYS);
     static { SETUP.add("sound"); }
     static final List<String> SCENE = new ArrayList<>(List.of("id", "name", "prompt", "description", "template", "overrides", "template_settings",
-            "image_refs", "images", "bg", "edit", "crop", "brand", "voice_pick", "cast", "sfx"));
+            "image_refs", "images", "bg", "edit", "crop", "brand", "voice_pick", "cast", "sfx", "elements"));
     static { SCENE.addAll(Scenes.SCENE_KEYS); }
     /** Other names a scene's fields may come under (an agent's script, the editor's words). */
     static final Map<String, String> SCENE_ALIASES = Map.of("visual", "prompt", "idea", "prompt", "note", "description", "in_scene", "image_refs",
@@ -82,6 +82,7 @@ final class Import {
             vids.add(o);
         }
         if (!vids.isEmpty()) d.put("videos", vids);
+        if (!U.list(reel.get("elements")).isEmpty()) d.put("elements", elementsOut(reel.get("elements")));   // Components → Elements
         for (String k : List.of("captions", "crop", "brand")) if (reel.get(k) != null) d.put(k, reel.get(k));
         Map<String, Object> bg = U.map(reel.get("background_music"));
         if (!bg.isEmpty()) { Map<String, Object> b = new LinkedHashMap<>(bg); b.remove("id"); b.put("track", audioRef(U.str(bg, "id"))); d.put("background_music", b); }
@@ -117,6 +118,7 @@ final class Import {
                     for (String part : List.of("characters", "things")) if (pics.get(part) != null) { List<Object> l = new ArrayList<>(); for (Object id : U.list(pics.get(part))) l.add(picRef(reel, String.valueOf(id))); pics.put(part, l); }
                     v = pics;
                 }
+                else if (k.equals("elements")) v = elementsOut(v);   // its own background elements, by name
                 else if (k.equals("sfx")) {   // its sounds by name
                     List<Object> l = new ArrayList<>();
                     for (Map<String, Object> x : U.maps(v)) { Map<String, Object> o = new LinkedHashMap<>(x); o.put("audio", audioRef(U.str(x, "audio"))); l.add(o); }
@@ -134,6 +136,84 @@ final class Import {
         d.put("scenes", scenes);
         if (project != null) d.put("project", U.str(project, "name"));   // for reading only
         return d;
+    }
+
+    /** Background elements as a document has them: actions (BG elements blocks), pictures and movements by name. */
+    static List<Object> elementsOut(Object v) {
+        List<Object> out = new ArrayList<>();
+        for (Map<String, Object> x : U.maps(v)) {
+            Map<String, Object> o = new LinkedHashMap<>(x);
+            o.put("element", blockName(U.str(x, "element")));
+            if (U.truthy(x, "image")) o.put("image", imageRef(U.str(x, "image")));
+            if (x.get("moves") != null) {
+                List<Object> ms = new ArrayList<>();
+                for (Map<String, Object> m : U.maps(x.get("moves"))) { Map<String, Object> mm = new LinkedHashMap<>(m); mm.put("movement", movementRef(U.str(m, "movement"))); ms.add(mm); }
+                o.put("moves", ms);
+            }
+            out.add(o);
+        }
+        return out;
+    }
+    /** A movement (Catalog → Templates → Movements) by its name when no other has it, else its id. */
+    static String movementRef(String id) {
+        Map<String, Object> m = Movements.get(id);
+        if (m == null) return id;
+        String n = U.str(m, "name");
+        long same = U.maps(Movements.list()).stream().filter(o -> U.str(o, "name").equalsIgnoreCase(n)).count();
+        return same == 1 && !n.isBlank() ? n : id;
+    }
+    static String movementId(String ref) {
+        String r = ref.strip();
+        if (Movements.get(r) != null) return r;
+        List<String> hits = new ArrayList<>();
+        for (Map<String, Object> m : U.maps(Movements.list())) if (U.str(m, "name").equalsIgnoreCase(r)) hits.add(U.str(m, "id"));
+        return hits.size() == 1 ? hits.get(0) : null;
+    }
+    /** A picture in Catalog → Images by id or (unique) name, or null. */
+    static String imageId(String ref) {
+        String r = ref.strip();
+        if (Store.IMAGES.containsKey(r)) return r;
+        List<String> hits = new ArrayList<>();
+        for (var e : Store.IMAGES.entrySet()) if (U.str(e.getValue(), "name").equalsIgnoreCase(r)) hits.add(e.getKey());
+        return hits.size() == 1 ? hits.get(0) : null;
+    }
+    /** Background elements from a document, as they're saved: actions, pictures and movements by name or id ("picture"
+     *  is taken for "image"). A bad one is left out and said in bad; one whose picture isn't found is kept without it. */
+    static List<Object> elementsIn(Object raw, boolean named, int max, List<String> bad) {
+        List<Object> out = new ArrayList<>();
+        if (!(raw instanceof List)) { bad.add("elements must be a list of {" + (named ? "name, " : "") + "element, image, settings?, moves?}: left out"); return null; }
+        int i = 0;
+        for (Object o : U.list(raw)) {
+            i++;
+            if (!(o instanceof Map)) { bad.add("element " + i + " isn't {" + (named ? "name, " : "") + "element, image…}: left out"); continue; }
+            Map<String, Object> x = new LinkedHashMap<>(U.map(o));
+            if (x.containsKey("picture") && !x.containsKey("image")) x.put("image", x.remove("picture"));
+            String eid = Templates.resolveBlock(Templates.ELEMENT, x.get("element"));
+            if (eid == null) { bad.add("element " + i + ": no BG elements action “" + x.get("element") + "” (Catalog → Template blocks → BG elements): left out"); continue; }
+            x.put("element", eid);
+            if (U.truthy(x, "image")) {
+                String id = imageId(U.str(x, "image"));
+                if (id == null) { bad.add("element " + i + ": no picture “" + U.str(x, "image") + "” in Catalog → Images: kept without a picture"); x.remove("image"); }
+                else x.put("image", id);
+            } else x.remove("image");
+            if (x.get("moves") instanceof List<?> ms) {
+                List<Object> l = new ArrayList<>();
+                for (Object mo : ms) {
+                    if (!(mo instanceof Map)) continue;
+                    Map<String, Object> m = new LinkedHashMap<>(U.map(mo));
+                    String mid = movementId(U.str(m, "movement"));
+                    if (mid == null) { bad.add("element " + i + ": no movement “" + U.str(m, "movement") + "” in Catalog → Templates → Movements: that move left out"); continue; }
+                    m.put("movement", mid);
+                    l.add(m);
+                }
+                x.put("moves", l);
+            }
+            String e = Templates.elementsError(List.of(x), max, named);
+            if (e != null) { bad.add(e.replaceFirst("^element 1", "element " + i) + ": left out"); continue; }
+            if (out.size() >= max) { bad.add("at most " + max + " elements: element " + i + " left out"); continue; }
+            out.add(x);
+        }
+        return out;
     }
 
     static String tplName(String id) { Map<String, Object> t = Templates.rawTemplate(id); return t == null ? id : U.str(t, "name"); }
@@ -276,6 +356,7 @@ final class Import {
             videoSetup(b, changed);
             videoTemplates(b, changed);
             videoCardsList(b, changed);
+            videoElements(b, changed);
             videoLooks(b, changed);
             backgroundMusic(b, changed);
             videoAudio(b, changed);
@@ -331,6 +412,18 @@ final class Import {
             if (doc.get("templates") != null && !(doc.get("templates") instanceof List)) { note("templates", "templates", "templates must be a list of template names: left out."); return; }
             b.put("templates", templateIds(doc.get("templates"), "templates", "templates → "));
             changed.add("templates");
+        }
+
+        /** Components → Elements: the video's own ready background elements, each with a name (its scenes pick from them). */
+        void videoElements(Map<String, Object> b, List<String> changed) {
+            if (!doc.containsKey("elements")) return;
+            if (doc.get("elements") == null) { b.put("elements", null); changed.add("elements"); return; }
+            List<String> bad = new ArrayList<>();
+            List<Object> els = elementsIn(doc.get("elements"), true, Templates.MAX_COMPONENT_ELEMENTS, bad);
+            for (String x : bad) note("elements", "elements", x + ".");
+            if (els == null) return;
+            b.put("elements", els);
+            changed.add("elements");
         }
 
         /** Components → Videos: video cards, or videos from Catalog → Videos by name or id. */
@@ -781,6 +874,15 @@ final class Import {
             if (s.containsKey("cast")) {
                 if (s.get("cast") == null) b.put("cast", null);
                 else { String bad = Templates.castError(s.get("cast")); if (bad != null) note(where + ".cast", label + " → cast", "Its cast: " + bad + ": left out."); else b.put("cast", s.get("cast")); }
+            }
+            if (s.containsKey("elements")) {   // its own background elements (its template pop-up → Background → Elements); null = the template's
+                if (s.get("elements") == null) b.put("elements", null);
+                else {
+                    List<String> bad = new ArrayList<>();
+                    List<Object> els = elementsIn(s.get("elements"), false, Templates.MAX_ELEMENTS, bad);
+                    for (String x : bad) note(where + ".elements", label + " → elements", "Its background elements: " + x + ".");
+                    if (els != null) b.put("elements", els);
+                }
             }
             if (!s.containsKey("sfx")) return;
             if (s.get("sfx") == null) { b.put("sfx", null); return; }

@@ -229,7 +229,7 @@ final class ProjectImport {
             Map<String, Object> b = new LinkedHashMap<>();
             List<String> known = new ArrayList<>(Api.PROJECT_FIELDS);
             known.addAll(Scenes.VIDEO_KEYS);
-            known.addAll(List.of("templates", "videos", "emotions", "id", "audios", "instructions", "styles", "voices"));
+            known.addAll(List.of("templates", "videos", "emotions", "id", "audios", "instructions", "styles", "voices", "elements"));
             for (String k : in.keySet()) if (!known.contains(k)) note("project." + k, "project → " + k, "Not a setting of a project, so it's left out.");
             if (!projectName(in, b) || !projectSite(in, b)) return null;
             projectLooks(in, b);
@@ -372,6 +372,12 @@ final class ProjectImport {
                     i++;
                 }
                 b.put("audios", ids);
+            }
+            if (in.containsKey("elements") && in.get("elements") != null) {   // Components → Elements: its own ready background elements
+                List<String> bad = new ArrayList<>();
+                List<Object> els = Import.elementsIn(in.get("elements"), true, Templates.MAX_COMPONENT_ELEMENTS, bad);
+                for (String x : bad) note("project.elements", "project → elements", x + ".");
+                if (els != null && !els.isEmpty()) b.put("elements", els);
             }
         }
 

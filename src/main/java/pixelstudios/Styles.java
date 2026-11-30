@@ -24,7 +24,7 @@ final class Styles {
     static final List<String> HEADERS = List.of("Visual style", "Character design", "Colour & light", "Places & backgrounds", "Camera & framing",
             "Animation & motion", "Narration & tone", "Story & script", "Music & sound", "Pacing & editing", "Text & captions", "Thumbnails & covers");
     static final CardLibrary LIB = new CardLibrary("styles", "cs", "header", "headers", "header", HEADERS, List.of("header", "title", "text", "by"),
-            6000, "how it's done", false, "style", "sample-creation-styles.md", U.obj("by", "you"));
+            0, "how it's done", false, "style", "sample-creation-styles.md", U.obj("by", "you"));
     static {
         LIB.changed = Styles::writeText;
         LIB.extra = (body, x) -> U.str(x, "header").isEmpty() ? "A header's name is 1 to 40 characters." : null;

@@ -387,6 +387,56 @@
         ]
       }
     },
+    "elements": {
+      "type": "array",
+      "description": "Components → Elements (2026-12-01): this video's own ready background elements (a picture with an action: birds flying across, stars twinkling, the sun shining), each with a name; at most 40. Its scenes' template pop-ups offer them first (Background → Elements). They aren't drawn by themselves: a scene shows the elements of its template, or its own (scenes[].elements).",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Its name here (Crows, Night stars…), shown when a scene picks it."
+          },
+          "element": {
+            "type": "string",
+            "description": "What it does: a BG elements action by name or id (Flying across / el-fly, Drifting slowly, Twinkling, Shining, Falling, Rising, Floating in place, Swaying, Turning, Flickering, or your own from Catalog → Template blocks → BG elements)."
+          },
+          "image": {
+            "type": "string",
+            "description": "Its picture: one of your images (Catalog → Images) by name or id, best with a see-through background. Without one it isn't drawn. For different pictures in one sky (a crow and a sparrow), add the same action twice, each with its own picture."
+          },
+          "settings": {
+            "type": "object",
+            "description": "Its action's settings (each action has the ones that fit): count (1–40 copies), size (% wide), x_from/x_to and y_from/y_to (the area, % across and down), duration (s), amount, direction, spin, mirror, glow, opacity. Left out: the action's own."
+          },
+          "moves": {
+            "type": "array",
+            "description": "Only for a rigged picture (parts named ps-wing-l, ps-tail…): movements its parts do all the time, each copy a little out of step (at most 4). Its picture's own Movements (✎ Edit → Movements, idle loops) play too.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "movement": {
+                  "type": "string",
+                  "description": "A movement from Catalog → Templates → Movements, by name or id (Flap, Wag tail…)."
+                },
+                "speed": {
+                  "type": "number",
+                  "description": "How fast (1 = as built; 0.25 to 4)."
+                },
+                "amount": {
+                  "type": "number",
+                  "description": "How much (1 = as built; 0 to 3)."
+                }
+              }
+            }
+          },
+          "note": {
+            "type": "string",
+            "description": "A note on how it should look (agents read it)."
+          }
+        }
+      }
+    },
     "scenes": {
       "type": "array",
       "description": "The scenes (clips), in order. With an id (from an export) a scene goes into that scene; without one, into the next scene in order, and the rest are added. A scene can also be just its idea, as text.",
@@ -694,6 +744,55 @@
               "null"
             ],
             "description": "This scene's own cast (its template pop-up → 👥 Cast), instead of its template's: the same fields as a template's cast (agents/templates.md §4): characters [{x, lift, size, rotate, opacity, z, flip, delay, block, settings, moves, enter, exit, path}], things {count, items: [{x, y, size, rotate, opacity, z, move, delay, settings, enter, exit, path}]}. null = its template's. For a one-off position change, layers (in images) is lighter."
+          },
+          "elements": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "This scene's own background elements, instead of its template's (at most 8; [] = none here; null or left out = the template's). Each as in elements, without a name.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "element": {
+                  "type": "string",
+                  "description": "What it does: a BG elements action by name or id (Flying across / el-fly, Drifting slowly, Twinkling, Shining, Falling, Rising, Floating in place, Swaying, Turning, Flickering, or your own from Catalog → Template blocks → BG elements)."
+                },
+                "image": {
+                  "type": "string",
+                  "description": "Its picture: one of your images (Catalog → Images) by name or id, best with a see-through background. Without one it isn't drawn. For different pictures in one sky (a crow and a sparrow), add the same action twice, each with its own picture."
+                },
+                "settings": {
+                  "type": "object",
+                  "description": "Its action's settings (each action has the ones that fit): count (1–40 copies), size (% wide), x_from/x_to and y_from/y_to (the area, % across and down), duration (s), amount, direction, spin, mirror, glow, opacity. Left out: the action's own."
+                },
+                "moves": {
+                  "type": "array",
+                  "description": "Only for a rigged picture (parts named ps-wing-l, ps-tail…): movements its parts do all the time, each copy a little out of step (at most 4). Its picture's own Movements (✎ Edit → Movements, idle loops) play too.",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "movement": {
+                        "type": "string",
+                        "description": "A movement from Catalog → Templates → Movements, by name or id (Flap, Wag tail…)."
+                      },
+                      "speed": {
+                        "type": "number",
+                        "description": "How fast (1 = as built; 0.25 to 4)."
+                      },
+                      "amount": {
+                        "type": "number",
+                        "description": "How much (1 = as built; 0 to 3)."
+                      }
+                    }
+                  }
+                },
+                "note": {
+                  "type": "string",
+                  "description": "A note on how it should look (agents read it)."
+                }
+              }
+            }
           }
         }
       }

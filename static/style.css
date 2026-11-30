@@ -1728,6 +1728,14 @@ a.pa-row { text-decoration: none; color: var(--text); }
 .sfx-nums label { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .sfx-nums input { width: 70px; }
 .stp-ed .tpe-grid { margin-top: 8px; }
+/* 🏞 Background → Elements: the chosen picture, and a grid of your images to choose from */
+.el-now { width: 52px; height: 52px; object-fit: contain; flex: none; border: 1px solid var(--line); border-radius: 8px; background: var(--stage); }
+.el-none { display: grid; place-items: center; color: var(--muted); font-size: 20px; }
+.el-q { margin: 4px 0 8px; }
+.el-pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px; max-height: 260px; overflow: auto; padding: 2px; }
+.el-pic { padding: 3px; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 8px; background: var(--stage); }
+.el-pic img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.el-pic.on { outline: 2px solid var(--accent); outline-offset: 1px; }
 @media (max-width: 1100px) { .tpe-stage, .tpe-parts { position: static; } }   /* the right side wraps below: nothing sticks over it */
 /* the Cast's ways in, out and across: a select per line, its small fields under it */
 .mo-field { display: flex; flex-direction: column; gap: 4px; }
@@ -1737,3 +1745,26 @@ a.pa-row { text-decoration: none; color: var(--text); }
 .mo-sub label { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .mo-sub input[type=number] { width: 64px; }
 .mo-sub select { width: auto; }
+
+/* the export speed menu beside a ⬇ (2026-12-01): compact, in line with the icon buttons */
+select.ex-speed { width: auto; flex: 0 0 auto; min-width: 0; padding: 2px 4px; font-size: 12px; height: auto; }
+
+/* a tag the "Find a tag" box hides (2026-12-01): .tf-pair is inline-flex, which beat [hidden], so nothing was hidden */
+.im-tagbar .tf-pair[hidden], .im-tagbar .tog[hidden] { display: none; }
+
+/* Components → Elements (2026-12-01): cards like the other Components, and a pop-up for one (form + live preview) */
+.cel-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; margin-top: 10px; }
+.cel-card { display: flex; gap: 10px; align-items: center; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel, transparent); }
+.cel-thumb { width: 56px; height: 56px; flex: none; display: grid; place-items: center; border-radius: 8px; background: var(--stage); overflow: hidden; color: var(--muted, #888); }
+.cel-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.cel-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.cel-info > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cel-info .muted { font-size: 12px; }
+.cel-btns { display: flex; gap: 4px; flex: none; align-self: flex-start; }
+.cel-dlg { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 16px; align-items: start; margin-top: 10px; }
+.cel-form { max-height: min(66vh, 640px); overflow: auto; padding-right: 4px; }
+.cel-side { position: sticky; top: 0; }
+.cel-stage { width: 210px; }
+.cel-pics > summary { cursor: pointer; font-size: 13px; color: var(--accent); }
+.cel-acts { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+@media (max-width: 760px) { .cel-dlg { grid-template-columns: 1fr; } .cel-side { position: static; } .cel-stage { width: 180px; margin: 0 auto; } }

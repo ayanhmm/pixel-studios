@@ -30,7 +30,7 @@ final class Clips {
             for (var e : by.entrySet()) {
                 Map<String, Object> c = Model.findClip(reel, e.getKey());
                 if (c == null) return Api.Resp.err(400, "no scene " + e.getKey());
-                if (!(e.getValue() instanceof List) || U.list(e.getValue()).size() > 12) return Api.Resp.err(400, "each scene has a list of at most 12 sounds");
+                if (!(e.getValue() instanceof List) || U.list(e.getValue()).size() > 48) return Api.Resp.err(400, "each scene has a list of at most 48 sounds");   // its template's (12) and its pictures' movements' (36)
                 for (Object o : U.list(e.getValue())) {
                     Map<String, Object> x = U.map(o);
                     if (!Store.AUDIO.containsKey(U.str(x, "audio")) || !(x.get("at") instanceof Number) || U.num(x, "at") < 0 || U.num(x, "at") > 120 || U.num(x, "volume") < 0 || U.num(x, "volume") > 300)
@@ -64,6 +64,10 @@ final class Clips {
         // saved in user-data/work/exports/ under a readable name and shown in Finder
         if (sub.equals(List.of("export")) && m.equals("POST")) {
             String what = U.truthy(body, "what") ? U.str(body, "what") : "final";
+            // how fast the copy plays (2026-12-01): 1 = as built; the name says the speed ("… (1.5x).mp4")
+            double speed = body.get("speed") == null ? 1 : body.get("speed") instanceof Number n ? n.doubleValue() : -1;
+            if (!Media.exportSpeedOk(speed)) return Api.Resp.err(400, "speed must be one of 1, 1.25, 1.5, 1.75, 2, 2.5 or 3.");
+            String fast = speed == 1 ? "" : " (" + (speed == Math.rint(speed) ? String.valueOf((int) speed) : String.valueOf(speed)) + "x)";
             Path dir = Layout.dir("exports");
             Files.createDirectories(dir);
             String title = Media.readableName(reel, U.obj(), "x.mp4").replaceFirst(" - clip \\d+\\.mp4$", "");
@@ -73,12 +77,16 @@ final class Clips {
                 Map<String, Object> c = Model.findClip(reel, what.substring(5));
                 if (c == null || !U.truthy(c, "original")) return Api.Resp.err(400, "That clip has no video yet.");
                 int n = clips.indexOf(c) + 1;
-                dst = freeName(dir, title + " - clip " + n);
+                dst = freeName(dir, title + " - clip " + n + fast);
+                Path made = speed == 1 ? dst : dir.resolve("." + U.hex(6) + ".mp4");
                 try {
                     Media.build(List.of(new Media.Part(Config.UD.resolve(U.str(c, "original")), Brand.crop(project, reel, c), U.num(c, "duration"),
-                            Brand.effective(project, reel, c), U.map(c.get("edit")))), Model.SIZES.get(Model.projectFormat(project)), dst);
+                            Brand.effective(project, reel, c), U.map(c.get("edit")))), Model.SIZES.get(Model.projectFormat(project)), made);
+                    if (speed != 1) Media.speedUp(made, dst, speed);
                 } catch (RuntimeException e) {
                     return Api.Resp.err(500, String.valueOf(e.getMessage()));
+                } finally {
+                    if (speed != 1) U.deleteQuietly(made);
                 }
             } else {
                 if (!U.truthy(reel, "final")) return Api.Resp.err(400, "Build the video first.");
@@ -92,8 +100,9 @@ final class Clips {
                     src = Config.UD.resolve(U.str(b, "file"));
                     name = title + " - " + U.str(v, "name").replaceAll("[/\\\\:*?\"<>|\\p{Cntrl}]+", " ").strip();
                 }
-                dst = freeName(dir, name);
-                Files.copy(src, dst);
+                dst = freeName(dir, name + fast);
+                if (speed == 1) Files.copy(src, dst);
+                else try { Media.speedUp(src, dst, speed); } catch (RuntimeException e) { return Api.Resp.err(500, String.valueOf(e.getMessage())); }
             }
             if (!U.truthy(body, "quiet")) U.run("open", "-R", dst.toString());
             return Api.Resp.ok(U.obj("file", Store.udRel(dst), "name", dst.getFileName().toString()));

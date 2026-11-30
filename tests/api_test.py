@@ -1363,6 +1363,25 @@ def t_versions(ctx):
     check_spec(ctx["data"] / ec["file"], 1080, 1920)
     st_, _ = call("POST", f"/api/reels/{r['id']}/export", {"what": "nope", "quiet": True})
     assert st_ == 400
+    # a faster copy (2026-12-01): shorter by the speed, sound too, same encoding, named with its speed; the video stays as built
+    full = float(probe(ctx["data"] / e1["file"], "format=duration"))
+    ef = ok(f"/api/reels/{r['id']}/export", {"what": "final", "speed": 2, "quiet": True})
+    assert ef["name"].endswith("(2x).mp4"), ef
+    check_spec(ctx["data"] / ef["file"], 1080, 1920)
+    fast = float(probe(ctx["data"] / ef["file"], "format=duration"))
+    assert abs(fast - full / 2) < 0.15, (full, fast)
+    a_fast = float(probe(ctx["data"] / ef["file"], "stream=duration").splitlines()[1])
+    assert abs(a_fast - full / 2) < 0.15, (full, a_fast)
+    ec2 = ok(f"/api/reels/{r['id']}/export", {"what": "clip:" + cid, "speed": 1.5, "quiet": True})
+    assert ec2["name"].endswith("(1.5x).mp4"), ec2
+    check_spec(ctx["data"] / ec2["file"], 1080, 1920)
+    assert abs(float(probe(ctx["data"] / ec2["file"], "format=duration")) - float(probe(ctx["data"] / ec["file"], "format=duration")) / 1.5) < 0.15
+    ev2 = ok(f"/api/reels/{r['id']}/export", {"what": new_id, "speed": 3, "quiet": True})
+    assert "Feed" in ev2["name"] and ev2["name"].endswith("(3x).mp4"), ev2
+    assert abs(float(probe(ctx["data"] / reel(r["id"])["final"], "format=duration")) - full) < 0.05, "the video itself stays as built"
+    for bad in (0.5, 4, 1.3, "2", True):
+        assert call("POST", f"/api/reels/{r['id']}/export", {"what": "final", "speed": bad, "quiet": True})[0] == 400, bad
+    assert not [x for x in (ctx["data"] / "work/exports").iterdir() if x.name.startswith(".")], "no half-made files left"
     # removing a format is for new videos too: one already made keeps its formats (and their files)
     ok("/api/projects", {"id": p["id"], "crops": []})
     b2 = built(r)
@@ -2141,7 +2160,7 @@ def t_templates(ctx):
     projects, videos and scenes (with a scene's own parts)."""
     T = state()["templates"]
     kinds = [k[0] for k in T["kinds"]]
-    assert kinds == ["layout", "background", "character", "things", "big_text", "captions", "camera", "transition", "sound"], kinds
+    assert kinds == ["layout", "background", "character", "things", "big_text", "captions", "camera", "transition", "sound", "bg_element"], kinds   # bg_element: not a slot (2026-12-01)
     assert all(any(b["kind"] == k and b["builtin"] for b in T["blocks"]) for k in kinds)
     # your own tags on any template or block, built-in ones too (user-data/templates/tags.json), to filter by
     t0, b0 = T["templates"][0], T["blocks"][0]
@@ -3984,6 +4003,158 @@ def _gf2_diff(a, b, path="$"):
     return None if a == b else f"{path}: {json.dumps(a, ensure_ascii=False)[:300]} != {json.dumps(b, ensure_ascii=False)[:300]}"
 
 
+def t_move_sfx_elements(ctx):
+    """2026-12-01: sounds on a rigged picture's movements (checked, kept); more sound times per scene; background
+    elements: BG elements blocks, a template's and a scene's elements (checked, names made ids, in the spec and the
+    instructions), a block in use can't be deleted."""
+    tone = ctx["data"].parent / "step.mp3"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=f=440:duration=0.2", str(tone)], check=True)
+    st_, au = call("POST", "/api/audio/upload?kind=effect&name=TEST%20step", raw=tone.read_bytes(), headers={"X-Filename": "step.mp3"})
+    assert st_ == 200, au
+    RIG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><g id="ps-leg-l"><rect width="2" height="5"/></g>'
+           '<g id="ps-leg-r"><rect x="4" width="2" height="5"/></g><g id="ps-eyes"><rect y="8" width="3" height="1"/></g></svg>')
+    im = ok("/api/images/code", {"name": "TEST walker", "svg": RIG, "tags": "character"})
+    snd = [{"audio": au["id"], "when": "each", "every": 2, "offset": 0.05, "volume": 80}, {"audio": au["id"], "when": "end"}]
+    x = ok(f"/api/images/{im['id']}", {"moves": {"moves": {"walk": {"sfx": snd}, "blink": {"sfx": [{"audio": au["id"], "when": "start"}]}}}})
+    assert x["moves"]["moves"]["walk"]["sfx"] == snd, x["moves"]
+    x = ok(f"/api/images/{im['id']}", {"moves": {"custom": [{"movement": "m-head-bob", "sfx": [{"audio": au["id"], "when": "each"}]}]}})
+    assert x["moves"]["custom"][0]["sfx"] == [{"audio": au["id"], "when": "each"}], x["moves"]
+    for bad in ([{"audio": "nope", "when": "start"}], [{"audio": au["id"], "when": "noon"}], [{"audio": au["id"], "when": "each", "every": 0}],
+                [{"audio": au["id"], "when": "each", "every": 1.5}], [{"audio": au["id"], "when": "start", "offset": 31}], [{"audio": au["id"], "when": "start", "volume": 301}],
+                [{"audio": au["id"], "when": "start", "loud": 1}], [{"audio": au["id"], "when": "start"}] * 5, "x"):
+        assert call("POST", f"/api/images/{im['id']}", {"moves": {"moves": {"walk": {"sfx": bad}}}})[0] == 400, bad
+    # sound times: up to 48 a scene (a template's 12 and its pictures' movements')
+    p = ok("/api/projects", {"name": "TEST el p", "topic": "t", "site": "kling", "format": "vertical"})
+    r = new_reel(p["id"], "TEST el v", ("a", "b"))
+    c0 = r["clips"][0]["id"]
+    ok(f"/api/reels/{r['id']}/sfx-times", {"clips": {c0: [{"audio": au["id"], "at": k * 0.2} for k in range(48)]}})
+    assert call("POST", f"/api/reels/{r['id']}/sfx-times", {"clips": {c0: [{"audio": au["id"], "at": 1}] * 49}})[0] == 400
+    # BG elements blocks: built in, with settings and instructions; your own copy
+    T = state()["templates"]
+    els = [b for b in T["blocks"] if b["kind"] == "bg_element"]
+    assert {b["id"] for b in els} >= {"el-fly", "el-drift", "el-twinkle", "el-shine", "el-fall", "el-rise", "el-float", "el-sway", "el-spin", "el-flicker"}, [b["id"] for b in els]
+    assert all(b["builtin"] and b.get("instruction") and b["settings"] for b in els)
+    mine = ok("/api/templates/blocks", {"from": "el-fly", "name": "TEST crows", "values": {"count": 5, "direction": "right to left"}})
+    assert mine["kind"] == "bg_element" and next(x for x in mine["settings"] if x["key"] == "count")["default"] == 5, mine
+    assert call("POST", "/api/templates/blocks", {"from": "el-fly", "name": "TEST bad", "values": {"count": 99}})[0] == 400
+    assert any(b["id"] == mine["id"] for b in state()["templates"]["blocks"])
+    # a template's elements: checked, names made ids, in its instructions
+    t = ok("/api/templates", {"name": "TEST elements", "from": "story-card"})
+    for bad in ("x", [{"element": "nope"}], [{"element": "slow-zoom-in"}], [{"element": "el-fly", "image": "nope"}], [{"element": "el-fly", "settings": {"count": 0}}],
+                [{"element": "el-fly", "settings": {"wings": 2}}], [{"element": "el-fly", "colour": "x"}], [{"element": "el-fly"}] * 9):
+        assert call("POST", "/api/templates", {"id": t["id"], "elements": bad})[0] == 400, bad
+    x = ok("/api/templates", {"id": t["id"], "elements": [{"element": "Twinkling", "image": im["id"], "settings": {"count": 20}}, {"element": mine["id"]}]})
+    assert x["elements"] == [{"element": "el-twinkle", "image": im["id"], "settings": {"count": 20}}, {"element": mine["id"]}], x["elements"]
+    assert "20 cop(ies)" in x["instructions"] and "TEST walker" in x["instructions"] and "No picture is set yet" in x["instructions"], x["instructions"][-400:]
+    # in use: the block can't be deleted
+    assert call("DELETE", f"/api/templates/blocks/{mine['id']}")[0] == 400
+    # a scene's own (its template pop-up): checked, kept, in its spec; null = the template's, [] = none
+    base = f"/api/reels/{r['id']}/clips/{c0}"
+    ok(base, {"template": t["id"]})
+    spec = ok(base + "/template-spec", method="GET")
+    assert [e["element"] for e in spec["elements"]] == ["el-twinkle", mine["id"]] and spec["elements"][0]["picture"]["name"] == "TEST walker", spec.get("elements")
+    assert spec["elements"][0]["values"]["count"] == 20 and "Background element" in spec["instructions"], spec["elements"][0]
+    assert call("POST", base, {"elements": [{"element": "nope"}]})[0] == 400
+    c = ok(base, {"elements": [{"element": "el-shine", "settings": {"glow": "#ff0000"}}]})
+    assert c["elements"] == [{"element": "el-shine", "settings": {"glow": "#ff0000"}}], c.get("elements")
+    assert [e["element"] for e in ok(base + "/template-spec", method="GET")["elements"]] == ["el-shine"]
+    assert ok(base, {"elements": []})["elements"] == []
+    assert "elements" not in ok(base + "/template-spec", method="GET")
+    assert "elements" not in ok(base, {"elements": None})
+    # cleaning up: the template off, then the block can go
+    ok("/api/templates", {"id": t["id"], "elements": None})
+    assert "elements" not in next(x for x in state()["templates"]["templates"] if x["id"] == t["id"])
+    ok(base, {"template": ""})
+    ok(f"/api/templates/{t['id']}", method="DELETE")
+    ok(f"/api/templates/blocks/{mine['id']}", method="DELETE")
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    ok(f"/api/images/{im['id']}", method="DELETE")
+
+
+def t_elements_components(ctx):
+    """2026-12-01: Components → Elements for a project and a video (named, checked, kept, in use keeps the block); a
+    rigged element's movements; elements in video documents (the video's own and a scene's, by name, back again) and in
+    project documents."""
+    RIG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 10"><g id="ps-wing-l"><rect width="8" height="3"/></g>'
+           '<g id="ps-wing-r"><rect x="12" width="8" height="3"/></g><rect x="8" width="4" height="6"/></svg>')
+    bird = ok("/api/images/code", {"name": "TEST el bird", "svg": RIG, "tags": "thing"})
+    star = ok("/api/images/code", {"name": "TEST el star", "svg": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"/></svg>'})
+    crows = {"name": "Crows", "element": "el-fly", "image": bird["id"], "settings": {"count": 5}, "moves": [{"movement": "m-wing-flap", "speed": 1.5}]}
+    # a project's: checked (a name; moves: a movement from the catalog, speed and amount in range, at most 4)
+    p = ok("/api/projects", {"name": "TEST el comp", "topic": "t", "site": "kling", "format": "vertical"})
+    for bad in ([{"element": "el-fly"}], [{"name": "", "element": "el-fly"}], [{"name": "x" * 81, "element": "el-fly"}], [{"name": "A", "element": "nope"}],
+                [{"name": "A", "element": "el-fly", "moves": [{"movement": "nope"}]}], [{"name": "A", "element": "el-fly", "moves": [{"movement": "m-wing-flap", "speed": 9}]}],
+                [{"name": "A", "element": "el-fly", "moves": [{"movement": "m-wing-flap", "fast": 1}]}], [{"name": "A", "element": "el-fly", "moves": [{"movement": "m-wing-flap"}] * 5}],
+                [{"name": "A", "element": "el-fly", "moves": "x"}], [{"name": "A", "element": "el-fly"}] * 41, "x"):
+        assert call("POST", "/api/projects", {"id": p["id"], "elements": bad})[0] == 400, bad
+    ok("/api/projects", {"id": p["id"], "elements": [crows, {"name": "Stars", "element": "Twinkling", "image": star["id"]}]})
+    pj = next(x for x in state()["projects"] if x["id"] == p["id"])
+    assert pj["elements"] == [crows, {"name": "Stars", "element": "el-twinkle", "image": star["id"]}], pj["elements"]
+    # a video's own; a block in use (by a project's or a video's elements) can't be deleted
+    r = new_reel(p["id"], "TEST el comp v", ("a", "b"))
+    mine = ok("/api/templates/blocks", {"from": "el-drift", "name": "TEST el clouds"})
+    ok(f"/api/reels/{r['id']}", {"elements": [{"name": "Clouds", "element": mine["id"], "image": star["id"], "moves": [{"movement": "m-wing-flap", "amount": 1}]}]})
+    assert reel(r["id"])["elements"] == [{"name": "Clouds", "element": mine["id"], "image": star["id"], "moves": [{"movement": "m-wing-flap"}]}], reel(r["id"])["elements"]   # 1 = as built: left out
+    assert call("DELETE", f"/api/templates/blocks/{mine['id']}")[0] == 400
+    assert call("POST", f"/api/reels/{r['id']}", {"elements": [{"element": "el-fly"}]})[0] == 400   # a name is needed here
+    # a scene's own elements with moves: in its spec, by name, with the movement
+    c0, c1 = [c["id"] for c in reel(r["id"])["clips"]]
+    base = f"/api/reels/{r['id']}/clips/{c0}"
+    ok(base, {"template": "story-card", "elements": [{"element": "el-fly", "image": bird["id"], "moves": [{"movement": "m-wing-flap", "speed": 2}]}]})
+    spec = ok(base + "/template-spec", method="GET")
+    assert spec["elements"][0]["moves"] == [{"movement": "m-wing-flap", "name": "Wing flap", "speed": 2}], spec["elements"][0]
+    assert "Wing flap" in spec["elements"][0]["instruction"], spec["elements"][0]["instruction"]
+    assert call("POST", base, {"elements": [{"element": "el-fly", "moves": [{"movement": "nope"}]}]})[0] == 400
+    # video documents: the video's elements and a scene's, by name; back into another video, ids again
+    doc = ok(f"/api/reels/{r['id']}/export", method="GET")
+    assert doc["elements"] == [{"name": "Clouds", "element": "TEST el clouds", "image": "TEST el star", "moves": [{"movement": "Wing flap"}]}], doc["elements"]
+    s0 = next(x for x in doc["scenes"] if x["id"] == c0)
+    assert s0["elements"] == [{"element": "Flying across", "image": "TEST el bird", "moves": [{"movement": "Wing flap", "speed": 2}]}], s0.get("elements")
+    assert "elements" not in next(x for x in doc["scenes"] if x["id"] == c1)
+    r2 = new_reel(p["id"], "TEST el comp v2", ("a", "b"))
+    doc2 = {"elements": doc["elements"] + [{"name": "Bad", "element": "nope"}, {"name": "No pic", "element": "el-shine", "picture": "nothing like this"}],
+            "scenes": [{"narration": "one", "template": "story-card", "elements": s0["elements"]}, {"narration": "two", "elements": [{"element": "el-fall", "moves": [{"movement": "nope"}]}]}]}
+    chk = ok(f"/api/reels/{r2['id']}/import", {"doc": doc2})
+    assert chk["applied"] is False and any("no BG elements action “nope”" in x.get("problem", x.get("text", "")) or "nope" in str(x) for x in chk["issues"]), chk["issues"]
+    imp = ok(f"/api/reels/{r2['id']}/import", {"doc": doc2, "apply": True})
+    v2 = reel(r2["id"])
+    assert v2["elements"] == [{"name": "Clouds", "element": mine["id"], "image": star["id"], "moves": [{"movement": "m-wing-flap"}]}, {"name": "No pic", "element": "el-shine"}], v2["elements"]
+    assert v2["clips"][0]["elements"] == [{"element": "el-fly", "image": bird["id"], "moves": [{"movement": "m-wing-flap", "speed": 2}]}], v2["clips"][0].get("elements")
+    assert v2["clips"][1]["elements"] == [{"element": "el-fall"}], v2["clips"][1].get("elements")   # the unknown movement left out, the element kept
+    # a project document's elements
+    pa = ok("/api/projects/import", {"doc": {"project": {"name": "TEST el pdoc", "site": "kling", "elements": [{"name": "Crows", "element": "Flying across", "image": "TEST el bird", "moves": [{"movement": "Wing flap"}]}, {"name": "Bad", "element": "nope"}]}}, "apply": True})
+    pj2 = next(x for x in state()["projects"] if x["id"] == pa["project"]["id"])
+    assert pj2["elements"] == [{"name": "Crows", "element": "el-fly", "image": bird["id"], "moves": [{"movement": "m-wing-flap"}]}], pj2.get("elements")
+    # the formats say so
+    vf = call("GET", "/video-format.json")[1]
+    assert "elements" in vf["properties"] and "elements" in vf["properties"]["scenes"]["items"]["properties"], list(vf["properties"])
+    pf = call("GET", "/project-format.json")[1]
+    assert "elements" in pf["properties"]["project"]["properties"]
+    # cleaning up
+    for rid in (r["id"], r2["id"]):
+        ok(f"/api/reels/{rid}", method="DELETE")
+    ok("/api/projects", {"id": p["id"], "elements": []})
+    assert "elements" not in next(x for x in state()["projects"] if x["id"] == p["id"])
+    ok(f"/api/templates/blocks/{mine['id']}", method="DELETE")
+    for pid in (p["id"], pj2["id"]):
+        ok(f"/api/projects/{pid}", method="DELETE")
+    for im in (bird, star):
+        ok(f"/api/images/{im['id']}", method="DELETE")
+
+
+def t_card_lengths(ctx):
+    """2026-12-01: User's instructions and Creation style cards have no length limit (an empty one is still refused)."""
+    long = "Step. " * 5000   # 30,000 characters
+    st = ok("/api/styles", {"header": "TEST long", "title": "TEST long style", "text": long})
+    assert len(st["text"]) == len(long.strip()), len(st["text"])
+    ui = ok("/api/instructions", {"title": "TEST long instruction", "text": long})
+    assert len(ui["text"]) == len(long.strip())
+    assert call("POST", "/api/styles", {"header": "TEST long", "title": "TEST empty", "text": "  "})[0] == 400
+    assert call("POST", "/api/instructions", {"title": "TEST empty", "text": ""})[0] == 400
+    ok(f"/api/styles/{st['id']}", method="DELETE")
+    ok(f"/api/instructions/{ui['id']}", method="DELETE")
+
+
 def t_fit_fields(ctx):
     """2026-12-01: a picture's fit keeps an animation's blank, best and steady part (seg); bad ones are left out."""
     SQ = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#c93"/></svg>'
@@ -4309,7 +4480,7 @@ GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, 
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components}
 
 
 # ================================================================ runner

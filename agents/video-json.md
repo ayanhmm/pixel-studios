@@ -47,6 +47,8 @@ The fastest way to make a whole video: **write it as one JSON document and impor
 
 **Components (2026-11-30):** a project's page tabs are Videos, Default settings, Branding, Components (Images, Videos, Audio) and User instructions (Instructions and Creation style). `project.audios` lists sounds from Catalog → Audios the project uses (`POST /api/projects {id, audios}`); prefer them for its music.
 
+**Background elements in documents (2026-12-01):** a video document's `elements` = the video's ready background elements (Components → Elements: `[{name, element, image, settings?, moves?}]`), and a scene's `elements` = that scene's own (instead of its template's; `[]` = none, `null` = the template's). A project document's `project.elements` = the project's ready ones. Actions (BG elements blocks), pictures and movements by name or id. For different pictures in one background, add the same action several times, each with its own picture. A rigged picture's parts can move (`moves`). The full guide: [templates.md](templates.md) 4c.
+
 ## Projects: voices, creation style, instructions
 
 - **Voices:** a project may have `voices: [{id "pv-…", name, model?, voice?, style?: plain | expressive, speed?: 0.5–2, language?, default?, note?}]` (at most 12, one default; `POST /api/projects {id, voices}`). A scene's `voice_pick` is `""` (the default voice), `"same"` (the scene before's, followed back) or a voice's id (`POST …/clips/<cid> {voice_pick}`; in a document, its **name** works too). Making its voice then uses that voice's model, voice, style, speed and language (a clip's `voice.voice_name` says which). Give characters their own voices: name them in the project, then set each scene's pick.
