@@ -63,7 +63,7 @@ public final class Main {
         Connections.startHealthChecks();
         Sites.startClock();
         synchronized (Store.LOCK) { Library.writeIndex(); }   // user-data/media/image-index.json, up to date from the start
-        synchronized (Store.LOCK) { Instructions.load(); }   // and user-data/work/user-instructions.md, up to date
+        synchronized (Store.LOCK) { Instructions.load(); Movements.load(); }   // and user-data/work/user-instructions.md, up to date
         LocalModels.load();
         LocalModels.startWatching();
         Extras.startScheduler();

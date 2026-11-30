@@ -148,7 +148,7 @@ user-data/
       sites/<site>.json            one file per website or open API you added yourself
       site-marks/, site-settings/, site-usage/, site-icons/   watermark areas, start/end marks, settings, counts and icons per site
       local-models/<id>.json       locally hosted entries, with logs/ and tests/ (their last Test results)
-  catalog/                         Catalog → Templates and Motion Instructions
+  catalog/                         Catalog → Templates and Template blocks
       blocks/, templates/          your own blocks and templates
       tags.json                    your tags on templates and blocks
   models/<name>/                   local models, one folder each (see Local models)
@@ -179,7 +179,7 @@ user-data/
 
 ## Lists in pages, with a search
 
-Long lists come as cards, **20 to a page**, with **← Previous**, **Page n of N** (type one and press **Go**), **Next →**, and a **search box**: images (names and tags), audio (scene voices included), Catalog → Templates and each tab of Motion Instructions (lists in the Catalog and your files also have a **🏷 Filter by tag**, see **Tags: filtering every list in the Catalog**), a project's videos, All generations, and Recently deleted. Searching or changing a filter goes back to page 1.
+Long lists come as cards, **20 to a page**, with **← Previous**, **Page n of N** (type one and press **Go**), **Next →**, and a **search box**: images (names and tags), audio (scene voices included), Catalog → Templates and each tab of Template blocks (lists in the Catalog and your files also have a **🏷 Filter by tag**, see **Tags: filtering every list in the Catalog**), a project's videos, All generations, and Recently deleted. Searching or changing a filter goes back to page 1.
 
 **Videos as cards with a player** (a project's **Videos in this project**, and **All generations**): each card shows the video's thumbnail (the YouTube thumbnail you chose, else a frame of the built video, else a placeholder picture). Click a card to play it in the **player** on the right (on a narrow window, above the list); a video not built yet says so there. Click it again, or **⏹ Stop**, to stop. Two small buttons on each card: **✎** edits the video, and **📁** (in All generations) opens its project. Posting is done in Dashboards.
 
@@ -204,7 +204,7 @@ Deleting something in the studio doesn't remove it from your Mac at once: it mov
 
 ## Connections: sites, your files and local models
 
-**Resources → Connections** (2026-11-29) has three tabs along the top, **Video based**, **Image based** and **Audio based**, and each has its sections as a row of small tabs under it (they remember the one you last opened):
+**Resources → Connections** (2026-11-29) has three tabs along the top, **Video based**, **Image based** and **Audio based**, and each has its sections as tabs under it, plain like a project's tabs (2026-11-30; they remember the one you last opened):
 
 | Tab | Its sections | Address |
 |---|---|---|
@@ -315,7 +315,7 @@ The video's page is laid out like an editor:
   - **✍️ Writing desk** (⛶): the script full screen, for writing by hand. A toolbar inserts **＋ Scene** (a scene heading where the cursor is; every scene is then numbered again in order), **VO:** (a voiceover line), **On-screen:** (big words), **Visual:** (what's shown in the scene; not spoken), **⏸ Pause** (`[pause 0.6]`), an **🎭 Emotion** at the start of a line (expressive voices) **--- Split** (where ⑂ Split into clips cuts the script into clips; it changes nothing else) and **😀 Emoji** (a small palette of common ones; ⌃⌘Space opens all of the Mac's). On the left, the **Scenes** outline: each scene with its words and about how many seconds it takes to say (a `# Notes` heading shows greyed as **Notes**, not spoken); click one to jump to it. At the top, the words, characters and about how long the whole script takes to say, as you type. Only what's spoken counts: scene headings, **On-screen:** and **Visual:** lines, `---` and everything under a `# Notes` heading (sources, credits) are left out. **🔍** (⌘F) finds and replaces, **A− A+** change the text size, **abc✓** turns spellcheck on or off (quieter for Hindi). The page is set in a clean font that suits Hindi and English, and each part has its own look: scene headings as headings, **VO:**, **On-screen:** and **Visual:** as small coloured labels (a Visual: line in italics) (on-screen words in a bold display face), emotions in italics, pauses as small grey tags and split lines as a dashed rule. That's only how it looks: the script itself stays plain text, so prompts get none of it. What you type is kept on this Mac until you save it, so closing by mistake loses nothing (it offers to bring it back); **⌘S** or **Save** saves it to the video. **↶ ↷** (or ⌘Z and ⇧⌘Z) undo and redo, typing and every button alike.
   - **Setup** (it was called Voice & style): **🎙 Voice** (language, voice, voice made, voice model), **Subtitles** (the narration shown on the video as it's spoken), and **Visuals** (template, camera, how scenes are made, the music's mood and the template's music (sound)), with one **Save**. Its **Template** list shows this project's own templates; under **Others**, **＋ Add custom template…** opens a pop-up of every template (with a search) to choose another for this video.
   - **Branding:** **Crop & watermark** (for the whole video: while it's open, the monitor shows the crop box), **Captions** and **YouTube thumbnail** (opening these two shows the finished video).
-  - **Sub-tabs (2026-11-29):** the sections of the Setup, Branding, Components and Publish tabs (and of a project's tabs, like Defaults for every video) are a row of small tabs at the top, like a scene's BG tab: click one to show it; the one you picked stays picked while you work.
+  - **Sub-tabs (2026-11-29):** the sections of the Setup, Branding, Components and Publish tabs (and of a project's tabs, like Default settings) are a row of small tabs at the top, like a scene's BG tab: click one to show it; the one you picked stays picked while you work.
   - **Components** (one sub-tab per part): **Templates** (the templates this video's scenes can use, next to the project's: **＋ Add templates** opens a pop-up with a tick for each, ✕ takes one off, then **Save**), **Videos** (videos from Catalog → Videos its scenes can play behind them in their BG tab, next to the project's: **＋ Add videos**, ✕, **Save**), **🎵 Background music** (one track that plays through the whole video, quietly in the background, looped if it's shorter: pick a track from your music, ▶ to listen, its volume (12% to start), fade in and fade out; mixed in when you compile the video), **Audio** (music and voiceovers) and **Images** (its characters, places and things: **＋ From your images** adds one of your images from Catalog → Images, its kind taken from its tags *character*, *place* or *thing*, else a thing; or add one by name and give it a picture).
   - **Publish.**
 
@@ -366,19 +366,21 @@ Getting videos ready to be made by the studio itself, with a voice and a templat
 
 - **Each scene** (a clip) has, in its Clip tab → **Scene**: the **narration** (the words spoken in it, in Hindi, English or Hinglish: Hindi in Devanagari, English in English letters), **on-screen text**, a **camera** move (slow push-in, pan left…), a **length** hint, and how it's **made**: on the project's video site (as now), from a template, as a custom scene written by Claude, or on another video site. Its characters, places and things are the **In this scene** buttons.
 - **Each video** has a **Voice & style** tab: language, voice, words on the video (on or off), template, music mood, and the default maker and camera for its scenes. Anything left empty is the project's.
-- **Each project** sets them for all its videos in **Defaults for every video → Voice & style**. Anything that needn't be decided ahead can stay **None: decided when it's made** (language, voice, words on the video, template, music mood, camera): whatever makes the video then chooses. Scenes are made on the project's video site unless you choose otherwise.
+- **Each project** sets them for all its videos in **Default settings → Voice & style**. Anything that needn't be decided ahead can stay **None: decided when it's made** (language, voice, words on the video, template, music mood, camera): whatever makes the video then chooses. Scenes are made on the project's video site unless you choose otherwise.
 - The camera move is also added to the prompt copied to a video site.
 - The lists are suggestions; you can type your own voice, template, mood or camera move. The voice engine and the studio's own renderer come later: these settings are kept now so scripts and videos are ready for them.
 - **AI Scripts** carry all of this: each scene with its narration, characters, places, things, text, camera, length and maker; the video's voice & style; and its characters, places and things with their descriptions. Open a script to change any of it. **Create** makes the video with it all: the characters, places and things become its images (names the project already has are used from there).
 
 ## Templates: how scenes the studio makes look and move
 
-**Resources → Catalog** is shared by every project. Its menu along the top has five tabs: **Templates**, **Motion Instructions**, **Audios**, **Images** (they were Custom audios and Custom images) and **Videos** (backgrounds that move, below). **Motion Instructions** holds every **block**, with a tab along its top for each kind (**Layouts**, **Backgrounds**, **Characters**, **Things**, **Big text**, **Captions**, **Camera**, **Transitions** and **Sound**), like AI Scripts' folders per project: open a folder to see its blocks as cards, yours first. The pages are at `/catalog/templates`, `/catalog/motion-instructions`, `/catalog/audios`, `/catalog/images` and `/catalog/videos`; older links (`/templates/character`, `/templates/images`…) still open them.
+**Resources → Catalog** is shared by every project. Its menu along the top has four tabs: **Templates**, **Audios**, **Images** (they were Custom audios and Custom images) and **Videos** (backgrounds that move, below). **Templates** has three sub-tabs under it (2026-11-30): **Templates**, **Template blocks** (they were Motion Instructions) and **Movements**. **Template blocks** holds every **block**, with a tab along its top for each kind (**Layouts**, **Backgrounds**, **Characters**, **Things**, **Big text**, **Captions**, **Camera**, **Transitions** and **Sound**), like AI Scripts' folders per project: open a folder to see its blocks as cards, yours first. The pages are at `/catalog/templates`, `/catalog/motion-instructions`, `/catalog/audios`, `/catalog/images` and `/catalog/videos`; older links (`/templates/character`, `/templates/images`…) still open them.
 
 - **A block** is a style and a move, never a picture. For example, a background block makes the place picture slowly zoom in or pan, and a character block slides a character in and lets it gently bob. The pictures come from each scene's characters, places and things. **Click a card** to play it in a sample scene in the **play area** on the right of the page (on a narrow window, at the top); click it again, or **⏹ Stop**, to stop it. Only one plays at a time, and nothing is built or played until you click. A card's **⋮** opens it to see or change it (**✎ Edit** / **👁 Open**), duplicates or deletes it. The cards themselves carry no previews, so the page stays light.
 - **Built-in blocks and templates come with the studio** (the `templates/` folder in the app) and can't be changed. **⧉ Duplicate** one to make your own, with its own settings (speed, colours, font, size, position, volume). Yours are kept in `user-data/catalog/`.
-- **A template** picks one block from each kind, and can set those blocks' settings for itself, so the same "Slow zoom in" can be slow in one template and quick in another. Click a template to open it on its own page: the blocks on the left (open one to change its settings), **▶** in the middle to play it, and on the right **what it needs** and its **Instructions**: exactly what a renderer or an AI model follows, each block's instruction with this template's values (for example "the place picture … scales smoothly from 100% to 112% of its size over 6 seconds, ease-in-out").
+- **A block of your own** (2026-11-30): **＋** on a kind's tab of Template blocks makes a new block of that kind, starting from any of its blocks (or **⧉ Duplicate**). Besides its name, note and settings, a background, character, things, big text, camera or transition block of yours can have **a movement of its own**: CSS keyframes (presets: rise in, pop, swing, float, pulse, spin in, blur in, fade out, zoom out, shake, or your own; only transform, translate, rotate, scale, opacity and filter), how long it lasts, when it starts (after a few seconds, or timed to end with the scene), easing, and whether it loops. It plays in the preview as you change it, and runs on top of what the block does already, in every scene that uses it.
+- **A template** picks one block from each kind, and can set those blocks' settings for itself, so the same "Slow zoom in" can be slow in one template and quick in another. Click a template to open it on its own page (redesigned 2026-11-30, laid out like the clips editor: **Parts** on the left, each with its block and badges for own settings, a block of yours or one with its own movement; the **stage** in the middle, playing **the whole template** or **the chosen part only**; and on the right tabs for **the part** (its blocks as cards to pick from, **Turn this part off**, **⧉ Make my own block from it**, **✎ Edit this block** for yours, **↺** its own settings, every setting of it for this template, and its instruction), **What it needs**, and **Note & instructions**). Its **Instructions** are exactly what a renderer or an AI model follows, each block's instruction with this template's values (for example "the place picture … scales smoothly from 100% to 112% of its size over 6 seconds, ease-in-out").
 - **What it needs** is worked out from its blocks: how many characters (from its layout), a place picture (from its background), on-screen text (needed by "Text only" layouts, not shown by "No big text").
+- **Setting What it needs yourself** (2026-11-30): on a template of yours, **What it needs** has a choice for each part: **Characters** (Auto, None, 1, 2 or 3), **A place picture** and **On-screen text** (Auto, needed, optional or not used). **Auto** keeps what its blocks say. What you set is what scenes are checked against, what agents read, and how many characters a scene draws. A built-in template shows it read-only (duplicate it to set your own).
 - **Audios** and **Images** are your own files (the sites and local models that make audio and pictures are in Connections → Audio and Connections → Images). Add files there, or find free audio with **Openverse** (below). A **Sound** block can play one of your tracks (its **Track** setting; empty = one is picked by its mood), and a **background** block can show one of your pictures (its **Picture** setting; empty = the scene's place), for example a logo backdrop for a title card.
 - **Things** decide how a scene's things (props and objects) look: **Small in the corners** (low left, low right, a third high right), **One big in the centre** (behind the characters; with characters it sits in the gap above their heads and shrinks to fit), **Beside the character** (on its open side), **A row by the text**, **Spread evenly** (up to 10 pictures, 5 to start, shared out evenly between the free bands of the frame, above and below the big text and the subtitles (measured line by line in their own fonts, so a short last line like an emoji doesn't take a whole band); the first is the main one, in the middle of the roomiest band at its full size; the others go to either side or into the other bands, at their size or a little smaller, but never under 60% of it or 16% of the frame's width (with more than 5, they may go down to 10% of the frame's width); never on the text, a character, the subtitles or each other; one that truly has no room is left out; for scenes that look empty), or **No things**. Settings: **How big** (% of the frame's width), **How many** (1 to 3; 1 to 5 for Spread evenly), the size of the others (**support**), **Comes in** (pop, slide, fade) and when. **Moves** keeps them alive once they're in: **auto** (each thing a different gentle movement), **float**, **sway**, **wiggle**, **breathe**, **spin**, **tilt** (a quick tail-wag rock), **pulse** (a heartbeat) or **still**, with **How much** (1 to 10). A thing drawn with named parts moves those too (see **Things that move** below).
 - **A backing behind things** (opt-in; Things → **Behind each**): **none** (the default), a soft **glow**, or a rounded **card**, in the **Backing colour**, so dark pictures and animations show on dark backgrounds.
@@ -389,11 +391,11 @@ Getting videos ready to be made by the studio itself, with a voice and a templat
 
 ### Tags: filtering every list in the Catalog
 
-Every list in the Catalog (and Catalog → Images and Audio) is **one list of cards**, 20 to a page, with a search box and **🏷 Filter by tag** (a dropdown: pick a tag to see only those, **✕ Clear** to see all; it folds again after you pick). There are no separate "Yours" / "Built in" or "Pictures" / "SVG" sections any more: those are tags.
+Every list in the Catalog (and Catalog → Images and Audio) is **one list of cards**, 20 to a page, with a search box and **🏷 Filter by tag** (a dropdown: pick a tag to see only those, **✕ Clear** to see all; it folds again after you pick). When there are more than a few tags, the row starts with **Find a tag**: type part of a tag and only the matching ones stay (Enter picks the only one left). The image picker's tag row has it too. There are no separate "Yours" / "Built in" or "Pictures" / "SVG" sections any more: those are tags.
 
 - **Tags added by themselves:** *yours* or *built in* (templates and blocks); for templates, what they need (*no characters*, *1 character*, *2 characters*, *needs a place*, *needs words*); for images *picture*, *svg*, *animation* and *rigged*; for audio *music*, *sound effect*, *voiceover*, *scene voice*, *openverse* and *needs credit*.
 - **Your own tags:** **⋮ → 🏷 Tags** on a template, a block (built-in ones too) or an audio file, and **✎** under an image. Up to 12 tags, each up to 30 characters. Tags on templates and blocks are kept in `user-data/catalog/tags.json`.
-- **Motion Instructions** has a **tab along the top for each kind of block** (Layouts, Backgrounds, Characters, Things, Big text, Captions, Camera, Transitions, Sound) instead of folders; each tab has its own tag filter and search.
+- **Template blocks** has a **tab along the top for each kind of block** (Layouts, Backgrounds, Characters, Things, Big text, Captions, Camera, Transitions, Sound) instead of folders; each tab has its own tag filter and search.
 - **Scene voices** are in the same audio list, tagged *scene voice*: search a video's title to find its voices.
 - **Free sources open as pop-ups:** small buttons beside your files, **🔎 Wikimedia Commons** and **▶ LottieFiles** (images) and **🔎 Openverse** (audio), open the search in a pop-up; what you save lands in the list behind it.
 
@@ -410,6 +412,16 @@ Every list in the Catalog (and Catalog → Images and Audio) is **one list of ca
 
 **Choosing a picture without its background.** Where you pick a picture for a project, a video or a scene, **Without its background** (ticked at first for characters and things) uses its copy without one. If there's none yet, a pop-up asks how to remove it (the same choices as above), or **Use it with its background**.
 
+**Tabs of your own** (2026-11-30): Catalog → Images opens on **All images** (and Audios on **All audio**, Videos on **All videos**, with tabs of their own the same way; an audio tab can also pick a kind: music, sound effects or voiceovers). **＋ Tab** beside it makes a tab of your own, with a name and what it shows: tags (all of them, or **any of these**), words (in names, descriptions, aliases and sources) and a kind (pictures, SVG drawings, animations). A tab is a filter on top of All images, so a new image that matches shows up in it by itself. **✎** beside the open tab changes or removes it (your images stay as they are). Tabs are kept in `user-data/media/image-tabs.json`.
+
+**＋ Add images** (2026-11-30) is the one button for adding: a pop-up with a tab for each way, **Upload files** (pictures or SVG files), **Make an SVG** (build or draw a character, a scene or an object, or paste SVG code), **Wikimedia Commons**, **Openverse** and **LottieFiles**. Catalog → Audios has **＋ Add audio** (**Upload files**, with what they are, and **Openverse**) and Catalog → Videos **＋ Add videos** (**Upload files**, with the quality and the part to keep, and **Wikimedia Commons**). The pop-up opens on the tab you used last.
+
+**Rigged drawings are tagged "rigged"** (2026-11-30): an SVG drawing with named parts (`ps-head`, `ps-arm-l`…) gets the tag *rigged* when it's added. You can take the tag off. Adding *rigged* to a picture by hand checks its drawing again: with named parts it becomes rigged; without, a small error says so (rig it first). Filter by it, or make a **Rigged** tab.
+
+**Movements** (2026-11-30). **Catalog → Templates → Movements** keeps one shared set of movements for rigged pictures, as cards (name, description, tags) with a play area on the right: pick a card to play it on a sample character or one of your rigged pictures, talking, waving, walking in or standing still. The first six are drawn by the studio itself (**Talk** with the words, **Blink**, **Nod while talking**, **Wave hello**, **Walk in**, **Idle loops** of tails and wings); the others are made of **steps**: a named part and a move (**swing**, **nod**, **bob**, **pulse**, **spin**, **blink**, **glow**, **shake**), with amount, speed and **mirror** (for the second of a pair). Several steps make a **complex movement** (several parts at once, or one part that swings and pulses together; for example **Excited** or **Shiver**). **＋** makes a new one and it plays as you change it; built-in ones can be duplicated to change.
+
+**A rigged picture's Movements** (✎ Edit → Movements): its movements as cards on the left (the built-in actions its parts allow, then the ones added from the catalog), and on the right the player and the chosen card's settings: on or off, speed, amount, the arm that waves, when (as the movement says, always, while talking, when not talking) and a note on how it should look (agents read it). Only movements from the catalog can be added (**＋ Add a movement**); **＋ New movement** makes one in the catalog first (it plays as you make it), then adds it here. **Save movements** applies them to every scene, preview and render that uses the picture.
+
 **Catalog → Images** (the same library as **Catalog → Images**) is one list; its tags *picture*, *svg* and *animation* tell the three kinds apart:
 
 - **Pictures**: photos and images you upload (**Add pictures or SVG files…**), or thumbnails you kept.
@@ -418,15 +430,17 @@ Every list in the Catalog (and Catalog → Images and Audio) is **one list of ca
 
 **Pages of 20.** The list shows 20 images at a time, with a page bar above and below them: **← Previous**, **Page [n] of N** (type a page number and press Enter or **Go**), **Next →**, and which ones you're seeing, like *41–60 of 112*. Only that page's pictures are loaded; going to another page lets them go, so the library stays light however big it gets. The tag filter starts each section again at page 1.
 
-**Pages everywhere.** The same page bar comes with every long list: **Your audio** (Catalog → Audios), **Templates** and each tab of **Motion Instructions**: 20 cards a page. A new tag, search or order starts again at page 1.
+**Pages everywhere.** The same page bar comes with every long list: **Your audio** (Catalog → Audios), **Templates** and each tab of **Template blocks**: 20 cards a page. A new tag, search or order starts again at page 1.
 
 **Tags.** Every image can have tags (up to 12, each up to 30 characters), shown as chips under it; **✎** changes them. In the tag editor, type any tag and press **Enter** (or a comma), click a suggestion to add it, × takes one off, and Backspace in an empty box takes off the last. Suggestions include *character, place, thing, person, kid, elder, animal, vehicle, building, nature, city, village, space, sky, sea, night, day, indoor, outdoor, science, food, prop, background, rigged*, and you can use any word. **🏷 Filter by tag** above the images is folded into one line showing the tag in use (or *All*) and how many have it: click it to open the list of tags, pick one and it folds again; **✕ Clear** shows everything again. A new image gets the tag you're filtering by.
 
 **Images in one scene:** a video's clip has an **Images** tab: pick the scene's **characters** (as many as its template shows; the first one speaks) and its **things** (three slots, five with **Spread evenly**; **＋ Thing** adds another, up to ten: more than the template's Things block shows are spread out over the free space instead, smaller, as best they fit, and one that truly has no room is left out), each a button with its picture that opens a pop-up of **only this video's and its project's images** (the ones added in Components → Images or on the project's page from your images; ones tagged *place*, *character* or *thing* first; **As ticked in Idea** clears it), with a small picture beside each. A **?** beside each says to add more in Components (or on the project's page) first. They're used for that scene only, instead of the ones ticked in its Idea tab; **✕ Clear pictures** clears the pictures chosen for the scene, so it goes back to the ones ticked in Idea. Things are drawn the way the template's **Things** block says (size, place, how many, how they move). Beside each thing is its **size in this scene only** (50% to 200%; 100% = as the template says), for when one should stand out: the banana bigger than the atom next to it. It works with the things ticked in Idea too. The template check and **Copy scene instructions** use them too.
 
 **A scene's background: the BG tab.** A clip's **BG** tab (beside Images) sets what's behind the scene: **Picture** (a place card) or **Video** (a video card); see **Cards** below.
+- **Same as the scene before** (2026-11-30): the BG tab's third choice keeps the background of the scene before (its picture or video, look and motion; through a chain of such scenes too). The background goes on from where it was, and the transition between the two moves only the people, things and words.
+- **Transition** (2026-11-30): a clip's **Transition** tab (beside BG) chooses how the scene goes into the next one: **the template's**, or any transition block (**Cut**, **Crossfade**, **Dip to black**, **Flash**, **Whip**, or one of yours), with its settings (how long, direction, colour), for this scene only.
 - **Picture**: the scene's place, from this video's and its project's images (**None** for no place), with **◐** for its morph, and **Motion on top**: subtle movement drawn over it with CSS, nothing downloaded and nothing on disk. Pick one or more (up to 6 at once) from 15: **Drifting light particles**, **Slow-moving clouds**, **Parallax drift** (the picture drifts slowly one way while the people and things move a little the other way, for depth), **Falling snow**, **Gentle rain**, **Fireflies**, **Soft bokeh lights**, **Twinkling stars**, **Dust in a light beam**, **Sun rays**, **Drifting mist**, **Falling leaves**, **Rising bubbles**, **Sparkles** and **Warm light leak**. Click one again to take it off; **None** clears them. One or two that fit the topic look best.
-- **Video**: one of **this video's and its project's videos** (Components → Videos, or the project's Defaults for every video → Videos; they come from Catalog → Videos), shown as stills to pick from. **Starts at** sets how many seconds into it the scene begins; it plays muted and loops for the scene's length. **◐** gives it a morph like a picture's (a **Readable background** darkens and softens it so the words stand out). **✕ No video** goes back to the picture.
+- **Video**: one of **this video's and its project's videos** (Components → Videos, or the project's Default settings → Videos; they come from Catalog → Videos), shown as stills to pick from. **Starts at** sets how many seconds into it the scene begins; it plays muted and loops for the scene's length. **◐** gives it a morph like a picture's (a **Readable background** darkens and softens it so the words stand out). **✕ No video** goes back to the picture.
 
 
 The scene is made with it the next time it's made (Compile makes changed scenes again). When the renderer makes a scene with a video background, the studio cuts the part it needs (from its start, looped to the scene's length) and hands it to the renderer as a file.
@@ -449,7 +463,7 @@ The scene is made with it the next time it's made (Compile makes changed scenes 
 - **Add video files…** adds MP4, MOV, WebM or M4V files from your Mac at that quality (converting can take a minute).
 - **🔎 Wikimedia Commons** opens a pop-up to search Commons' free videos (time-lapses, clouds, the sea, space, cities, old films): each result shows its length, size, licence and the sizes Commons has ready. **Save at** picks the quality; Commons keeps smaller copies of every video, and the studio downloads the smallest one that's still good enough (a 98 MB 1080p clip saved at 480p, keeping 8 seconds, came in as a 0.6 MB file in about 4 seconds). Only free-to-use licences (CC0, public domain, CC BY; share-alike only when you choose it, and saving one asks first), with the credit line kept and the tag *wikimedia commons*.
 
-**Using them:** a project's **Defaults for every video → Videos** and a video's **Components → Videos** list the videos they use (**＋ Add videos** opens a pop-up with a tick for each, ✕ takes one off). A scene's **BG** tab offers only those, so each project keeps its own set.
+**Using them:** a project's **Default settings → Videos** and a video's **Components → Videos** list the videos they use (**＋ Add videos** opens a pop-up with a tick for each, ✕ takes one off). A scene's **BG** tab offers only those, so each project keeps its own set.
 
 **Using them in a video:** each character, place or thing in a video's **Components → Images** (or a project's **Images** tab) has **🖼**, which opens your images in a pop-up with the ones tagged with its kind first (*character*, *place*, *thing*); **＋ From your images** adds a new one straight from them. The picture is copied into the video's (or project's) images, and a rigged SVG stays rigged. A template's background block can also show one of your images (its **Picture** setting).
 
@@ -547,7 +561,7 @@ Add `data-pivot="x y"` (in the SVG's own units) to turn a part around another po
 
 **Using them:**
 
-- **A project** picks the templates it uses and its default (its page → Defaults for every video → Voice & style), so its videos keep one look.
+- **A project** picks the templates it uses and its default (its page → Default settings → Voice & style), so its videos keep one look.
 - **A video** can choose another default, tick more templates for itself, and choose its own **music** (a Sound block) over the template's (its **Voice & style** tab).
 - **A scene** can pick its own template and change it just for that scene (Clip tab → Scene → **Change the template for this scene only**): swap a block (for example the camera "Zoom on face" for the dramatic line), and change any block's settings (a slower zoom, another caption colour). **Save for this scene** keeps them; **↺ The template's settings** goes back. **▶** plays the scene's version, and **Instructions for this scene** shows exactly what a renderer would be given: the frame, the scene's words and pictures, and each part with this scene's values.
 - **Each scene is checked against its template:** "needs 2 characters, has 1", "needs a place", "needs on-screen text", or "Krishna has no picture yet". **AI Scripts** shows the same check for each scene before you create the video.
@@ -620,11 +634,11 @@ Let an AI agent (such as Claude Code) write scripts, then decide yourself which 
 
 Nothing is created or posted until you press one of the Create buttons. An agent can also drop script files into `user-data/work/agent-scripts/` while the studio is closed; they'll be waiting next time.
 
-## Defaults for every video in a project
+## Default settings in a project
 
-A project's page has tabs along its top: **Videos** (its videos, with the player), **Defaults for every video**, **Crop, formats & watermarks** and **Images** (common characters, places and things; it was called Story). Switching tabs keeps anything not saved yet. Its top card shows its name with **＋** (a new video) and **Edit project**; open it for the description and a short list: **Made by** (its site, or *On this Mac, by* a local renderer, with its plan or note), **Shape**, **Publishes to**, and for a clipping project where its long videos come from and its credit and length (else **Every prompt**, the words added to each prompt).
+A project's page has tabs along its top: **Videos** (its videos, with the player), **Default settings**, **Branding** (crop, formats and watermarks), **Components** (sub-tabs **Images**, **Videos** and **Audio**; 2026-11-30) and **User instructions**. Its **Components → Audio** lists the sounds from Catalog → Audios this project uses (**＋ From your audio**, ▶ to listen, ✕ to take one off): **Default settings → Sound** lists them first for its music in turn. Switching tabs keeps anything not saved yet. Its top card shows its name with **＋** (a new video) and **Edit project**; open it for the description and a short list: **Made by** (its site, or *On this Mac, by* a local renderer, with its plan or note), **Shape**, **Publishes to**, and for a clipping project where its long videos come from and its credit and length (else **Every prompt**, the words added to each prompt).
 
-**Defaults for every video** sets what each new video starts with; every video (and clip) can still change its own on its page. Its sections: **Cuts**, **Sound**, **Captions**, **Voice** (language, voice, voice made, voice model, and the emotion table), **Style** (subtitles, template, camera, how scenes are made, music mood, and **Templates this project uses**: the chosen ones, each with ✕ to take it off, and **＋ Add templates**, a pop-up with a tick for each template and a search) and **Thumbnails**.
+**Default settings** sets what each new video starts with; every video (and clip) can still change its own on its page. Its sections: **Cuts**, **Sound**, **Captions**, **Voice** (language, voice, voice made, voice model, and the emotion table), **Style** (subtitles, template, camera, how scenes are made, music mood, and **Templates this project uses**: the chosen ones, each with ✕ to take it off, and **＋ Add templates**, a pop-up with a tick for each template and a search) and **Thumbnails**.
 
 **Changing a project changes its new videos only.** The videos it already has keep the settings they were made with (shape, crop, watermark, formats, cuts, sound, captions, voice & style, templates, prompt words, the thumbnail template and the posting texts), and the studio says how many kept theirs. To change one of them, change it on that video's page. (What isn't kept: the project's name, folder, picture, common images and the accounts its videos may post to.)
 
@@ -657,7 +671,7 @@ Explanations sit behind **?** buttons: point at one to read it, click it to keep
 
 Hover labels and **?** explanations show over pop-ups too. Every pop-up has **×** at the top right. Closing one that has changes not saved yet (×, Esc or Cancel) asks first: **Save**, **Don't save** or **Keep editing**. Folding a section with changes not saved (a project's crop or defaults, say) asks the same.
 
-**Resources** in the left menu holds **Concepts** (AI Scripts and the Idea Board), the **Connections**, **Branding** (Hashtags, Captions and Watermarks) and the **Catalog** (templates and Motion Instructions; it was called Templates). AI Scripts groups scripts by the project they're for. Every project picker (Idea Board, inbox, All generations) lists projects outside folders first, then one folding group per folder.
+**Resources** in the left menu holds **Concepts** (AI Scripts and the Idea Board), the **Connections**, **Branding** (Hashtags, Captions and Watermarks) and the **Catalog** (templates and Template blocks; it was called Templates). AI Scripts groups scripts by the project they're for. Every project picker (Idea Board, inbox, All generations) lists projects outside folders first, then one folding group per folder.
 
 Icon buttons (📥 downloads folder, 📝 back to script, ⇤ ⇥ start/end here, 📋 copy the time, ✂ crop & watermark, ↺ reset, ⬇ export, 📂 show in Finder, 📎 add a file, 🗑 delete, 🔁 loop) show their name when you point at them.
 
@@ -734,6 +748,7 @@ Pixel Studios comes with **no models**. You add the ones you want, and they run 
 | **Kokoro-82M** (ONNX int8) | Voice | A small, fast voice, best in English, with four Hindi voices (hexgrad, Apache 2.0), run with onnxruntime and espeak-ng. | `user-data/models/kokoro-voice/` (about 300 MB) |
 | **whisper.cpp** + the *base* model | Word timing | Finds when each word is said, for captions and sound cues (ggml-org, MIT). Built from source with Metal. | `user-data/models/whisper-timing/` (about 250 MB) |
 | **HyperFrames** + its headless Chrome | Renderer | Turns an HTML scene into an MP4 (HeyGen, Apache 2.0). Needs Node 22+ and ffmpeg. | `user-data/models/hyperframes-render/` (about 340 MB) |
+| **Anything V3** (Draw Things build) | Image maker | Anime-style pictures from words (Stable Diffusion 1.5), run with **draw-things-cli** on the M1, offline. About 30–45 s a picture. | `user-data/models/anything-v3/` (about 3.5 GB) |
 
 The macOS voices (Lekha for Hindi; Rishi, Aman and Tara for Indian English) are also free and already on a Mac. They'd need a small host, like the others, to be added.
 
@@ -819,7 +834,7 @@ user-data/models/goonj-voice/
 
 ### Setting up common models, step by step
 
-These are the exact steps used to set up the five models on this Mac. The small host for each one (the file that loads the model and answers the studio) **comes with the app**, in `defaults/local-model-hosts/<name>/`. The steps copy it into the model's own folder, install its packages there, download the model, check it by hand, and add it to Connections.
+These are the exact steps used to set up the six models on this Mac. The small host for each one (the file that loads the model and answers the studio) **comes with the app**, in `defaults/local-model-hosts/<name>/`. The steps copy it into the model's own folder, install its packages there, download the model, check it by hand, and add it to Connections.
 
 **Before you start (once):**
 
@@ -1028,6 +1043,52 @@ kill $!
 
 Works best on one clear subject (a person, an animal, an object, food). A picture with no clear subject gets *no subject found*. If it cuts too much or too little, try a website from Background removal, or rembg (`pip install "rembg[cli]"`; about 170 MB for its isnet model) as a host of your own.
 
+#### Image maker: Anything V3 with draw-things-cli (port 9106)
+
+**Anything V3** is an anime-style Stable Diffusion 1.5 model. Here it runs with **draw-things-cli**, the command-line version of the Draw Things app (GPL-3.0, from Homebrew), which is built for Apple chips: about 30 s for 512×512 and 45 s for 512×640 on an 8 GB M1, one picture at a time. The model files are in Draw Things' own format (SQLite files named `.ckpt`), so **only Draw Things can read them** (the CLI or the app), not ComfyUI or diffusers. The host is one file, `serve.py` (built-in Python only), which calls the CLI. It comes with the app, in `defaults/local-model-hosts/anything-v3/`.
+
+What the host does on every picture:
+- Runs `draw-things-cli generate` with `--local --offline --no-download-missing`, so it never uses Draw Things' cloud or a remote server and never downloads. `--models-dir` is its own folder, so it doesn't need the Draw Things app.
+- Uses the settings that worked for this model in Dream of Power: DPM++ 2M Karras (sampler `0`), seed mode Scale Alike (`2`), clip skip `2`, 20 steps, CFG 7.
+- Rounds the size to multiples of 64, with the longest side at most 768 (fits in 8 GB). A 16:9 640×360 comes back as 640×384.
+- Adds `masterpiece, best quality` to the front of the prompt and plain quality words to the negative prompt (the CLI can't load embeddings such as EasyNegative).
+- **Always keeps pictures clean**: this model drifts toward revealing outfits, so `(sfw:1.2), fully clothed` goes into every prompt and `nsfw, nude, cleavage, … suggestive` into every negative prompt, even when a request brings its own.
+- Finds the CLI at `DRAW_THINGS_CLI`, then `/opt/homebrew/bin`, then `/usr/local/bin`, then PATH.
+
+It answers the **Image maker** role: `POST /generate {"prompt", "width", "height"}` gives back `image/png`, with headers `X-Seed` and `X-Size`. It also takes `negative`, `seed`, `steps` (4–40) and `cfg` (1–15). `GET /health` says `"cli": false` when draw-things-cli is missing.
+
+1. Install draw-things-cli (about 160 MB):
+
+```bash
+brew install draw-things-cli
+```
+
+2. Copy the host into place:
+
+```bash
+mkdir -p user-data/models/anything-v3 && cp defaults/local-model-hosts/anything-v3/* user-data/models/anything-v3/ && cd user-data/models/anything-v3
+```
+
+3. Download the model and what it needs (about 3.5 GB, the only step that goes online). Skip this if you copied the `.ckpt` files too:
+
+```bash
+draw-things-cli models ensure --models-dir "$PWD" --model anything_v3_f16.ckpt
+```
+
+This brings `anything_v3_f16.ckpt` with its text encoder (`anything_v3_clip_vit_l14_f16.ckpt`) and VAE (`anything_v3_vae_f16.ckpt`). The two IP-Adapter files in this Mac's folder (`ip_adapter_plus_sd_v1.x_open_clip_h14_f16.ckpt`, `open_clip_vit_h14_vision_model_f16.ckpt`, about 1.4 GB) are for drawing from a reference picture; the host doesn't use them.
+
+4. Check it by hand: draw one picture and look at it:
+
+```bash
+python3 serve.py --port 9106 & until curl -sf http://127.0.0.1:9106/health; do sleep 1; done; echo
+curl -s -o test.png -X POST http://127.0.0.1:9106/generate -H 'Content-Type: application/json' -d '{"prompt":"a cheerful cartoon banana character waving, simple background","width":512,"height":512,"seed":42}' && open test.png
+kill $!
+```
+
+5. Add it: **Connections → Image based → Generation → Locally hosted → ＋**, type `anything-v3` (or **📂 Choose…** it in Finder), press **Autofill**, then **Add**, **Test**.
+
+Prompts work best as short comma-separated tags (`1girl, smiling, school uniform, simple background`); `simple background` gives a plain background, and `(tag:1.2)` makes a tag stronger. It draws anime-style pictures, not photos: use it for characters and illustrations, and photos from Commons or Openverse for real places.
+
 #### If a step goes wrong
 
 | What you see | What to do |
@@ -1063,6 +1124,7 @@ They work there as copied when the other Mac has:
 | **Python 3.11 from python.org** (`/Library/Frameworks/Python.framework/Versions/3.11`) | goonj's and Kokoro's `.venv` point to it. A different Python, or none: rebuild the venv inside the folder (below) |
 | **Node 22+** and **ffmpeg** | HyperFrames; whisper uses ffmpeg too (Homebrew or nvm are found automatically) |
 | **Google Chrome** in Applications | HyperFrames' renderer (its own downloaded Chrome hangs on this Mac) |
+| **draw-things-cli** (`brew install draw-things-cli`) | Anything V3; its model files only work with Draw Things |
 
 **Rebuilding a Python model's packages** (if the other Mac has a different Python), inside its folder:
 
@@ -1102,7 +1164,7 @@ Each Python model folder has a `requirements.txt` with the exact versions used h
 
 ### No captions
 
-A video's **Captions** tab has a **Captions** menu: **Same as the project**, **No captions** (the plain video is posted, even if a captioned version was made) or **Caption it on a site**. A project's default is in its page → **Defaults for every video → Captions**, where **No captions** is one of the choices.
+A video's **Captions** tab has a **Captions** menu: **Same as the project**, **No captions** (the plain video is posted, even if a captioned version was made) or **Caption it on a site**. A project's default is in its page → **Default settings → Captions**, where **No captions** is one of the choices.
 
 ## Hashtags and captions
 
@@ -1123,6 +1185,7 @@ In **Resources → Branding**: **Hashtags** and **Captions** are two tabs of the
 - **＋** adds a card: a title, the instruction in plain words (one rule per card is easiest to turn on and off), its topic, and whether it's on. Click a card to edit it; its **⋮** menu duplicates or deletes it. Search, the All / On / Off filter and the sort work as on the Idea Board.
 - **How agents get them:** the studio keeps **`user-data/work/user-instructions.md`** up to date with the cards that are on, grouped by topic. The message **＋ → Ask an AI agent** gives an agent (in AI Scripts) and the one in **How to use → For AI agents** both tell it to read that file and follow every rule in it. They come before agents/main.md's defaults but never above its safety rules (passwords, posting, deleting, git).
 - **Suggested by Claude:** the studio started with 18 cards written from what you've asked for so far (Hinglish narration by default, local and free tools first, reusing images before getting new ones, free licences only, short 9:16 videos, sourced facts, no posting or deleting without you…). They're all on: turn off what you don't want. Cards an agent suggests say *suggested by* and its name.
+- **A project's own instructions** (2026-11-30): a project's page has a **User instructions** tab: cards like these, for that project only (for example "Narration in English only for this project"). Agents read them together with yours; where the two differ, the project's wins for that project. They're cards like the others (one file each in `user-data/work/instructions/`, marked with the project) and are kept as **`user-data/work/project-instructions/<project id>.md`**, beside `user-instructions.md`. They don't show in Concepts → User's instructions.
 
 ## Idea Board
 
@@ -1150,6 +1213,7 @@ Each platform has its own dashboard. **All publishing happens there.**
 - **Totals** for everything posted to that account (views, likes, comments, and for Instagram also reach, shares and saves) and **Refresh stats** for all of it.
 - **The list**, with filters: *To post* (built and allowed there), *Posted*, *Uploading*, *Failed*, *Not built yet*, *Not suitable* (for example a landscape video on Instagram), *All*. You can filter by project and sort by newest, recently posted, most views, likes or comments, or title.
 - **On each video:** its state; **Edit caption** (Instagram) or **Edit title, description and settings** (YouTube), starting from the project's templates, with **Reset to the project's template**; **Upload to Instagram/YouTube**, or **Try again** after a failure; **Build** if it isn't built; **Stats** and **View on …** once posted; and **Deleted there? Allow posting again** if you removed the post on the platform.
+- **Mark as posted / Mark as not posted** (2026-11-30): posted a video there yourself? **Mark as posted** (with its link, if you like) records it, so it isn't offered for upload there again. A post marked by mistake (or deleted there) is put back with **Mark as not posted**. A video's **Publish** tab has the same buttons per account, and **Posted by hand → Mark as posted…** for a post made another way (another app, account or site, with where and a link): lists, filters and counts treat the video as posted.
 
 Stats are fetched when you press the button, not automatically, and kept in the video's `publish/<platform>/<account>.json`.
 

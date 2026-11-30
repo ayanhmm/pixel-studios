@@ -112,7 +112,38 @@ final class Templates {
             settings.add(c);
         }
         o.put("settings", settings);
+        if (mine.get("custom") instanceof Map<?, ?> c) {   // its own movement: what the page draws, and words for a renderer or a model
+            o.put("custom", c);
+            Map<String, Object> cm = U.map(c);
+            o.put("instruction", U.str(o, "instruction") + " Also, its own movement on the " + U.str(o, "kind").replace('_', ' ') + ": CSS keyframes {" + U.str(cm, "keyframes")
+                    + "} over " + U.num(cm, "duration") + " s" + (U.num(cm, "delay") > 0 ? ", starting at " + U.num(cm, "delay") + " s" : "")
+                    + ("end".equals(U.str(cm, "at")) ? ", timed to end with the scene" : "") + (U.truthy(cm, "loop") ? ", repeating" : "") + ".");
+        }
         return o;
+    }
+
+    /** Kinds of block that can have a movement of their own, and what it may animate. */
+    static final List<String> CUSTOM_KINDS = List.of("background", "character", "things", "big_text", "camera", "transition");
+    static String customError(String kind, Object v) {
+        if (v == null) return null;
+        if (!CUSTOM_KINDS.contains(kind)) return "A " + kind.replace('_', ' ') + " block can't have a movement of its own.";
+        if (!(v instanceof Map)) return "custom must be {keyframes, duration, delay?, easing?, loop?, at?}";
+        Map<String, Object> c = U.map(v);
+        for (String k : c.keySet()) if (!List.of("keyframes", "duration", "delay", "easing", "loop", "at").contains(k)) return "custom: unknown part '" + k + "'";
+        String kf = U.str(c, "keyframes").strip();
+        if (kf.isEmpty() || kf.length() > 3000) return "Write its keyframes (at most 3,000 characters), e.g. from{opacity:0}to{opacity:1}";
+        if (!kf.matches("[\\sa-z0-9%,.(){}:;#+\\-]*")) return "Keyframes may use only letters, numbers, % , . ( ) { } : ; # + and -";
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("([a-z-]+)\\s*:").matcher(kf);
+        while (m.find()) if (!List.of("transform", "translate", "rotate", "scale", "opacity", "filter").contains(m.group(1))) return "Keyframes may change only transform, translate, rotate, scale, opacity and filter (not " + m.group(1) + ")";
+        int open = 0;
+        for (char ch : kf.toCharArray()) { if (ch == '{') open++; if (ch == '}') open--; if (open < 0) return "Keyframes: a } without its {"; }
+        if (open != 0) return "Keyframes: every { needs its }";
+        if (!(c.get("duration") instanceof Number d) || d.doubleValue() < 0.1 || d.doubleValue() > 60) return "duration is 0.1 to 60 s";
+        if (c.get("delay") != null && (!(c.get("delay") instanceof Number dl) || dl.doubleValue() < 0 || dl.doubleValue() > 60)) return "delay is 0 to 60 s";
+        if (c.get("easing") != null && !List.of("linear", "ease", "ease-in", "ease-out", "ease-in-out").contains(U.str(c, "easing"))) return "easing is linear, ease, ease-in, ease-out or ease-in-out";
+        if (c.get("loop") != null && !(c.get("loop") instanceof Boolean)) return "loop is true or false";
+        if (c.get("at") != null && !List.of("start", "end").contains(U.str(c, "at"))) return "at is start or end";
+        return null;
     }
 
     static List<Object> allBlocks() {
@@ -189,7 +220,22 @@ final class Templates {
         boolean bgPlace = bn.containsKey("place") ? U.truthy(bn, "place") : true;
         String place = !bgPlace ? "none" : textOnly ? "optional" : "required";
         String txt = text != null && "none".equals(U.str(text, "motion")) ? "none" : textOnly ? "required" : "optional";
-        return U.obj("characters", (long) U.num(ln, "characters"), "place", place, "text", txt);
+        Map<String, Object> out = U.obj("characters", (long) U.num(ln, "characters"), "place", place, "text", txt);
+        Map<String, Object> own = U.map(t.get("needs_own"));   // what the owner set (the template page's What it needs)
+        if (own.get("characters") instanceof Number n) out.put("characters", n.longValue());
+        for (String k : List.of("place", "text")) if (List.of("required", "optional", "none").contains(U.str(own, k))) out.put(k, U.str(own, k));
+        return out;
+    }
+
+    /** needs_own: {characters?: 0–3, place?, text?: required | optional | none}; null when fine. */
+    static String needsOwnError(Object v) {
+        if (v == null) return null;
+        if (!(v instanceof Map)) return "needs_own must be {characters, place, text}";
+        Map<String, Object> m = U.map(v);
+        for (String k : m.keySet()) if (!List.of("characters", "place", "text").contains(k)) return "needs_own: unknown part '" + k + "'";
+        if (m.get("characters") != null && (!(m.get("characters") instanceof Number n) || n.doubleValue() < 0 || n.doubleValue() > 3 || n.doubleValue() != Math.floor(n.doubleValue()))) return "needs_own.characters is 0 to 3";
+        for (String k : List.of("place", "text")) if (m.get(k) != null && !List.of("required", "optional", "none").contains(U.str(m, k))) return "needs_own." + k + " is required, optional or none";
+        return null;
     }
 
     /** What's missing for a scene to be made with its template ("needs 2 characters, has 1"…); empty when it's fine. */
@@ -202,7 +248,7 @@ final class Templates {
         int chars = 0, places = 0;
         List<String> noPic = new ArrayList<>();
         Map<String, Object> pics = U.map(clip.get("images"));   // the scene's own pictures take the place of the story's
-        boolean ownChars = !U.list(pics.get("characters")).isEmpty(), ownPlace = U.truthy(pics, "place");
+        boolean ownChars = !U.list(pics.get("characters")).isEmpty(), ownPlace = U.truthy(pics, "place") || U.truthy(U.map(clip.get("bg")), "same");   // the scene before's background counts
         for (Object o : U.list(clip.get("image_refs"))) {
             Map<String, Object> x = Story.item(reel, String.valueOf(o));
             if (x == null) continue;
@@ -469,6 +515,10 @@ final class Templates {
     static String listsError(Map<String, Object> body, boolean video) {
         String badVideos = Videos.listError(body.get("videos"));   // its Videos (Components → Videos; Defaults for every video → Videos)
         if (badVideos != null) return badVideos;
+        if (body.get("audios") != null) {   // Components → Audio: sounds from Catalog → Audios it uses
+            if (!(body.get("audios") instanceof List) || U.list(body.get("audios")).size() > 60) return "audios must be a list of at most 60 ids from Catalog → Audios";
+            for (Object o : U.list(body.get("audios"))) if (!Store.AUDIO.containsKey(String.valueOf(o))) return "there's no audio '" + o + "' in Catalog → Audios";
+        }
         if (body.containsKey("templates") && body.get("templates") != null) {
             if (!(body.get("templates") instanceof List)) return "templates must be a list of template ids or names";
             for (Object o : U.list(body.get("templates"))) if (resolve(o) == null) return "No template called “" + o + "”";
@@ -479,6 +529,11 @@ final class Templates {
 
     static void applyLists(Map<String, Object> target, Map<String, Object> body, boolean video) {
         Videos.applyList(target, body);
+        if (body.containsKey("audios")) {
+            List<Object> ids = new ArrayList<>();
+            for (Object o : U.list(body.get("audios"))) if (!ids.contains(String.valueOf(o))) ids.add(String.valueOf(o));
+            if (ids.isEmpty()) target.remove("audios"); else target.put("audios", ids);
+        }
         if (body.containsKey("templates")) {
             List<Object> ids = new ArrayList<>();
             for (Object o : U.list(body.get("templates"))) { String id = resolve(o); if (id != null && !ids.contains(id)) ids.add(id); }
@@ -564,7 +619,13 @@ final class Templates {
             if (body.get("values") != null) values.putAll(U.map(body.get("values")));
             String bad = valuesError(base, values);
             if (bad != null) return Api.Resp.err(400, bad);
+            if (body.containsKey("custom")) {   // its own movement, on top of what its base block does
+                String badC = customError(kind, body.get("custom"));
+                if (badC != null) return Api.Resp.err(400, badC);
+            }
             Map<String, Object> b = mine != null ? mine : U.obj("id", "b-" + U.hex(3), "kind", kind, "base", U.str(base, "id"), "created", U.stamp());
+            if (body.containsKey("custom")) { if (body.get("custom") == null) b.remove("custom"); else b.put("custom", U.clean(U.map(body.get("custom")))); }
+            else if (mine == null && from.get("custom") != null) b.put("custom", from.get("custom"));
             b.put("name", name);
             b.put("note", body.containsKey("note") ? U.str(body, "note").strip() : mine != null ? U.str(mine, "note") : U.str(from, "note"));
             b.put("values", values);
@@ -619,6 +680,13 @@ final class Templates {
             if (U.str(t, "note").length() > 300) return Api.Resp.err(400, "The note is at most 300 characters.");
             t.put("slots", slots);
             t.put("settings", settings);
+            if (body.containsKey("needs_own")) {   // What it needs, as the owner set it (else worked out from its blocks)
+                String badNeeds = needsOwnError(body.get("needs_own"));
+                if (badNeeds != null) return Api.Resp.err(400, badNeeds);
+                Map<String, Object> no = new LinkedHashMap<>();
+                for (var e : U.map(body.get("needs_own")).entrySet()) if (e.getValue() != null) no.put(e.getKey(), e.getValue() instanceof Number n ? (Object) n.longValue() : e.getValue());
+                if (no.isEmpty()) t.remove("needs_own"); else t.put("needs_own", no);
+            }
             MY_TEMPLATES.put(U.str(t, "id"), t);
             Store.writeJson(templatePath(U.str(t, "id")), t);
             return Api.Resp.ok(template(U.str(t, "id")));

@@ -562,6 +562,10 @@
                     }
                   }
                 ]
+              },
+              "same": {
+                "type": "boolean",
+                "description": "true: keep the scene before's background (its picture or video, look and motion), going on from where it was; the transition between the two moves only the people, things and words. The rest of bg is then left out."
               }
             }
           },

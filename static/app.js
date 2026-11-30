@@ -344,7 +344,7 @@ function render() {
   libButtons($("#main"));
 }
 // Sub-tabs (2026-11-29): the sections of a video's tabs (Setup, Branding, Components, Publish) and of a project's tabs
-// (Defaults for every video…) show as a row of small tabs, like a scene's BG tab (Picture, Video): one section at a time,
+// (Default settings…) show as a row of small tabs, like a scene's BG tab (Picture, Video): one section at a time,
 // the one you picked kept per tab (SUBTAB). The section stays a <details> underneath (open = shown), so what reacts to
 // opening one (Crop & watermark draws the crop box) still works.
 const SUBTAB = {};
@@ -426,7 +426,7 @@ function renderPage() {
 // ------------------------------------------------------------ Home: the front page (kept short on purpose)
 function renderHome() {
   const built = S.reels.filter((r) => r.final_file).length;
-  const posted = S.reels.filter((r) => PLATFORMS().some((p) => recsOf(r, p).some(([, x]) => x.state === "posted"))).length;
+  const posted = S.reels.filter(postedAnywhere).length;
   const first = S.projects[0];
   $("#main").innerHTML = `
     <section class="home-hero">
@@ -1049,7 +1049,7 @@ function connPageOf(x) {
 const BRANDING_TABS = [["hashtags", "Hashtags", "hashtags", () => (S.library || []).filter((x) => x.kind === "hashtags").length], ["captions", "Captions", "caption-library", () => (S.library || []).filter((x) => x.kind === "caption").length],
   ["watermarks", "Watermarks", "watermarks", () => marksList().length]];
 const CONCEPT_TABS = [["inbox", "AI Scripts", "script-inbox", () => (inbox.list || []).length || S.config?.agent_scripts || 0], ["ideas", "Idea Board", "idea-board", () => (S.ideas || []).length],
-  ["instructions", "User's instructions", "user-instructions", () => (S.instructions || []).filter((x) => x.enabled).length]];
+  ["instructions", "User's instructions", "user-instructions", () => (S.instructions || []).filter((x) => x.enabled && !x.project).length]];
 // The menu at the top of a Connections or Concepts page (put first in #main; the page remembers which one you were on).
 function pageTabs() {
   const pg = view.page === "library" ? "hashtags" : view.page;
@@ -1063,7 +1063,7 @@ function pageTabs() {
     const groupN = (subs) => subs.reduce((n, [p]) => n + connSites(p).length, 0);
     $("#main").insertAdjacentHTML("afterbegin", `<nav class="page-tabs" aria-label="Connections"><span class="pt-title">${appIcon("catalog", 22)} Connections</span>
       ${CONN_GROUPS.map(([g, gl, gic, subs]) => { const first = subs.find(([p]) => p === prefs["conn_" + g]) || subs[0]; return `<a href="${addr(first[0])}" class="pt-tab ${g === c.group ? "on" : ""}" ${g === c.group ? 'aria-current="page"' : ""}>${appIcon(gic, 18)} ${esc(gl)} <span class="pt-n">${groupN(subs)}</span></a>`; }).join("")}</nav>
-      <nav class="conn-subs sub-tabs" aria-label="${esc(c.groupLabel)}">${group[3].map(([p, , l, , , ic]) => `<a href="${addr(p)}" class="tog small sub-tab" aria-pressed="${p === pg}" ${p === pg ? 'aria-current="page"' : ""}>${appIcon(ic, 15)} ${esc(l)} <span class="pt-n">${connSites(p).length}</span></a>`).join("")}</nav>`);
+      <nav class="re-tabs sub-nav" aria-label="${esc(c.groupLabel)}">${group[3].map(([p, , l, , , ic]) => `<a href="${addr(p)}" class="re-tab ${p === pg ? "on" : ""}" ${p === pg ? 'aria-current="page"' : ""}>${appIcon(ic, 14)} ${esc(l)} <span class="muted">${connSites(p).length}</span></a>`).join("")}</nav>`);
     prefs["conn_" + c.group] = pg; savePrefs();
     return;
   }
@@ -1072,7 +1072,7 @@ function pageTabs() {
 }
 function renderSidebar() {
   if (DRAG) { renderSidebar.pending = true; return; }   // never redraw under a drag
-  const posted = S.reels.filter((r) => PLATFORMS().some((p) => recsOf(r, p).some(([, x]) => x.state === "posted"))).length;
+  const posted = S.reels.filter(postedAnywhere).length;
   const toPost = PLATFORMS().reduce((n, p) => n + S.reels.reduce((m, r) => m + recsOf(r, p).filter(([, x]) => ["ready", "failed"].includes(x.state)).length, 0), 0);
   const pg = view.page;
   $("#sidebar").innerHTML = `
@@ -1194,7 +1194,7 @@ const SORTS = {
   views: ["Most views (all accounts)", (a, b) => totalViews(b) - totalViews(a)],
   likes: ["Most likes (all accounts)", (a, b) => totalLikes(b) - totalLikes(a)],
 };
-const postedAnywhere = (r) => PLATFORMS().some((p) => recsOf(r, p).some(([, x]) => x.state === "posted"));
+const postedAnywhere = (r) => !!r.posted || PLATFORMS().some((p) => recsOf(r, p).some(([, x]) => x.state === "posted"));   // r.posted: marked by hand
 const FILTERS = {
   all: ["All", () => true], script: ["Scripts", (r) => r.phase === "script"], progress: ["In progress", (r) => r.phase === "in progress"],
   built: ["Built", (r) => r.phase === "ready"], posted: ["Posted somewhere", postedAnywhere], notposted: ["Not posted yet", (r) => !postedAnywhere(r)],
@@ -1655,7 +1655,8 @@ function dashRow(pl, acc, r) {
         ${x.state === "posted" ? `<button class="ghost small d-stats">Stats</button>` : ""}
         ${x.permalink || x.url ? `<a href="${esc(x.permalink || x.url)}" target="_blank" rel="noopener" style="font-size:12px">View on ${PLAT[pl].name} ↗</a>` : ""}
         <button class="ghost small d-open">Open video</button>
-        ${x.state === "posted" ? `<button class="ghost small d-forget" title="If you deleted it on ${PLAT[pl].name}">Deleted there? Allow posting again</button>` : ""}
+        ${["ready", "failed", "not ready", "not suitable"].includes(x.state) ? `<button class="ghost small d-mark" data-tip="Posted it there yourself? Mark it as posted">Mark as posted</button>` : ""}
+        ${x.state === "posted" ? `<button class="ghost small d-forget" title="If you deleted it on ${PLAT[pl].name}, or it was marked by mistake">${x.manual ? "Mark as not posted" : "Deleted there? Allow posting again"}</button>` : ""}
       </div>
       <div class="sched-form" hidden>
         <label class="b-range">Post on <input type="datetime-local" class="s-at"></label>
@@ -1667,6 +1668,26 @@ function dashRow(pl, acc, r) {
     </div></div>`;
 }
 
+// Marked as posted (or not) by hand: on one account (pl, acc), or for the video itself (posted another way).
+function markPosted(r, pl, acc, posted) {
+  const who = pl ? accLabel(pl, acc) : "";
+  if (!posted) {
+    if (!confirm(pl ? `Mark it as not posted on ${who}? Only if it isn't there (or was deleted): it can then be uploaded again.` : "Take away the mark that it was posted?")) return;
+    const d = pl ? call("POST", `reels/${r.id}/publish/${pl}/${acc}/mark`, { posted: false }) : call("POST", `reels/${r.id}`, { posted: null });
+    d.then(() => toast("Marked as not posted")).catch(() => {});
+    return;
+  }
+  modal(`<h2>Mark as posted${pl ? ` on ${esc(who)}` : ""}</h2><div class="muted" style="font-size:13px">${pl ? `For a post you made on ${esc(PLAT[pl].name)} yourself: the studio won't offer to upload it there again.` : "For a post made another way (another app, account or site): lists and filters count it as posted."}</div>
+    ${pl ? "" : `<label>Where <span class="muted" style="font-weight:400">optional</span></label><input name="where" maxlength="60" placeholder="e.g. TikTok, a friend's channel">`}
+    <label>Link to the post <span class="muted" style="font-weight:400">optional</span></label><input name="url" type="url" maxlength="500" placeholder="https://…">
+    <div class="row" style="margin-top:16px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Mark as posted</button></div>`,
+  async (fd) => {
+    const url = String(fd.get("url") || "").trim(), where = String(fd.get("where") || "").trim();
+    const d = await (pl ? call("POST", `reels/${r.id}/publish/${pl}/${acc}/mark`, { posted: true, url }) : call("POST", `reels/${r.id}`, { posted: { where, url } })).catch(() => null);
+    if (!d) return false;
+    toast("Marked as posted");
+  });
+}
 function wireDashRow(pl, acc, r, row) {
   const base = `reels/${r.id}/publish/${pl}/${acc}`, x0 = r._x;
   const a = accountOf(pl, acc);
@@ -1674,7 +1695,8 @@ function wireDashRow(pl, acc, r, row) {
   $(".d-reconnect", row)?.addEventListener("click", (e) => { e.preventDefault(); reconnect(pl, acc); });
   $(".d-build", row)?.addEventListener("click", () => call("POST", `reels/${r.id}/build`).then(() => toast("Built")).catch(() => {}));
   $(".d-stats", row)?.addEventListener("click", () => call("POST", `${base}/stats`).then(() => toast("Stats updated")).catch(() => {}));
-  $(".d-forget", row)?.addEventListener("click", () => confirm(`Only do this if the post is gone from ${a?.label || PLAT[pl].name}. Forget it here so it can be posted again?`) && call("POST", `${base}/forget`));
+  $(".d-forget", row)?.addEventListener("click", () => confirm(`Only do this if the post is gone from ${a?.label || PLAT[pl].name} (or was marked by mistake). Forget it here so it can be posted again?`) && call("POST", `${base}/forget`));
+  $(".d-mark", row)?.addEventListener("click", () => markPosted(r, pl, acc, true));
   const box = $(".d-box", row);
   box?.addEventListener("toggle", () => {
     if (box.open) { openDetails.add(pl + acc + r.id); if (!REELS_FULL.has(r.id)) loadFull("reels", r.id, REELS_FULL); }
@@ -1978,7 +2000,7 @@ async function samplesDialog() {
   root.addEventListener("change", count); count();
 }
 function renderInstructions() {
-  const all = S.instructions || [], on = all.filter((x) => x.enabled).length;
+  const all = (S.instructions || []).filter((x) => !x.project), on = all.filter((x) => x.enabled).length;   // a project's own are on its page
   const ctl = cardControls("instructions", UI_SORTS, UI_FILTERS, all, (x) => `${x.title} ${x.text} ${x.group} ${x.by}`);
   const card = (x) => `<div class="scard icard ui-card ${x.enabled ? "" : "off"}" data-ui="${esc(x.id)}" tabindex="0" role="button" style="border-top:4px solid ${UI_COLOR[x.group] || "var(--accent)"}">
       <span class="icard-head"><span class="scard-title" style="padding:0">${esc(x.title)}</span>
@@ -2033,6 +2055,69 @@ function renderInstructions() {
     });
   });
 }
+// Components → Audio (a project's page): the sounds from Catalog → Audios this project uses (music, effects,
+// voiceovers), to listen to here; Default settings → Sound offers them first for its music in turn. Agents see them too.
+function projectAudios(p) {
+  const list = (p.audios || []).map((id) => (S.audio || []).find((a) => a.id === id)).filter(Boolean);
+  return `<div id="proj-auds"><div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small pa-add" data-tip="Add one of your sounds (Catalog → Audios) to this project">＋ From your audio</button>
+      <span class="muted" style="font-size:12px">Sounds this project uses. Default settings → Sound lists them first.</span></div>
+    ${list.length ? `<div class="pa-list">${list.map((a) => { const [ic, kn] = audKind(a); return `<div class="pa-row" data-aud="${esc(a.id)}"><button type="button" class="ghost small icon-only pa-play" aria-label="Play" data-tip="Play">▶</button>
+      <span class="grow"><b>${esc(a.name)}</b> <span class="muted" style="font-size:12px">${ic} ${kn} · ${secs(a.duration)} s${a.license ? ` · ${esc(ovLicence(a))}` : ""}</span></span>
+      <button type="button" class="mini-btn pa-del" aria-label="Take it off this project" data-tip="Take it off this project (it stays in Catalog → Audios)">${ICON.cross}</button></div>`; }).join("")}</div>`
+      : `<div class="empty" style="margin-top:8px">No sounds yet: press ＋ From your audio.</div>`}</div>`;
+}
+let paPlaying = null;
+function wireProjectAudios(p) {
+  const box = $("#proj-auds");
+  if (!box) return;
+  const save = (ids, what) => editStep(what, "projects", { id: p.id, audios: ids }, { id: p.id, audios: p.audios || [] }, location.pathname, false).catch(() => {});
+  $(".pa-add", box).onclick = async () => {
+    const id = await pickAudio({ title: `Add a sound to ${p.name}` });
+    if (!id || (p.audios || []).includes(id)) return;
+    KEEP_OPEN.add("pj-auds");
+    save([...(p.audios || []), id], `Added a sound to “${p.name}”`);
+  };
+  $$(".pa-row", box).forEach((row) => {
+    const a = (S.audio || []).find((x) => x.id === row.dataset.aud);
+    $(".pa-del", row).onclick = () => { KEEP_OPEN.add("pj-auds"); save((p.audios || []).filter((x) => x !== a.id), `Took “${a.name}” off “${p.name}”`); };
+    $(".pa-play", row).onclick = (e) => {
+      const b = e.currentTarget;
+      if (paPlaying?.dataset.id === a.id && !paPlaying.paused) { paPlaying.pause(); b.textContent = "▶"; return; }
+      dropAudio(paPlaying);
+      paPlaying = new Audio("/" + a.url.split("/").map(encodeURIComponent).join("/")); paPlaying.dataset.id = a.id;
+      $$(".pa-play", box).forEach((x) => { x.textContent = "▶"; }); b.textContent = "⏸";
+      paPlaying.onended = () => { b.textContent = "▶"; };
+      paPlaying.play().catch(() => toast("Couldn't play it"));
+    };
+  });
+}
+// A project's own user instructions (its page → User instructions): like Concepts → User's instructions, for this
+// project only. Agents read them with yours (user-data/work/project-instructions/<id>.md beside user-instructions.md).
+function projectInstructions(p) {
+  const mine = (S.instructions || []).filter((x) => x.project === p.id), on = mine.filter((x) => x.enabled).length;
+  const card = (x) => `<div class="scard icard ui-card ${x.enabled ? "" : "off"}" data-pui="${esc(x.id)}" tabindex="0" role="button" style="border-top:4px solid ${UI_COLOR[x.group] || "var(--accent)"}">
+      <span class="icard-head"><span class="scard-title" style="padding:0">${esc(x.title)}</span>
+        <button type="button" class="ui-switch" role="switch" aria-checked="${!!x.enabled}" data-tip="${x.enabled ? "On: agents follow it for this project. Click to turn it off" : "Off. Click to turn it on"}" aria-label="On or off"></button></span>
+      <span class="scard-text">${esc(short(x.text, 260))}</span>
+      <span class="scard-sub">${x.enabled ? "✅ on" : "⏸ off"} · ${esc(x.group || "Other")}${x.by && x.by !== "you" ? ` · suggested by ${esc(x.by)}` : ""}</span></div>`;
+  return `<div class="row between"><div class="row" style="gap:6px"><h3>User instructions for this project</h3>${help("Rules for AI agents that apply to this project only, on top of your own (Concepts → User's instructions). Where the two differ, this project's rule wins for this project. Agents read them from user-data/work/project-instructions/<project id>.md, next to user-instructions.md.")}</div>
+      <span class="row" style="gap:8px"><span class="muted" style="font-size:12px">${on} of ${mine.length} on</span><a href="${addr("instructions")}" class="small pui-all">Your own instructions ↗</a><button type="button" class="icon-only pui-new" data-tip="New instruction for this project" aria-label="New instruction">＋</button></span></div>
+    <div class="muted" style="font-size:13px;margin-top:4px">For example “Narration in English only for this project”, “Always use the Presenter template”, or “Kids audience: no scary images”.</div>
+    ${mine.length ? `<div class="card-grid script-grid" style="margin-top:10px">${mine.map(card).join("")}</div>` : `<div class="empty">None yet: press <b>＋</b> to write one.</div>`}`;
+}
+function wireProjectInstructions(p) {
+  const pane = $("#proj-ui");
+  if (!pane) return;
+  $(".pui-new", pane).onclick = () => instructionDialog(null, "", p.id);
+  $(".pui-all", pane).onclick = (e) => { e.preventDefault(); go("instructions"); };
+  $$("[data-pui]", pane).forEach((el) => {
+    const x = (S.instructions || []).find((y) => y.id === el.dataset.pui);
+    el.onclick = (e) => { if (!e.target.closest(".ui-switch")) instructionDialog(x); };
+    el.onkeydown = (e) => { if (e.target === el && e.key === "Enter") instructionDialog(x); };
+    $(".ui-switch", el).onclick = (e) => { e.stopPropagation();
+      editStep(`Turned ${x.enabled ? "off" : "on"} “${short(x.title, 40)}”`, `instructions/${x.id}`, { enabled: !x.enabled }, { enabled: !!x.enabled }, location.pathname, false).catch(() => {}); };
+  });
+}
 // A topic of your own (a folder for instructions): new, or renamed (its instructions follow).
 function topicDialog(old = "") {
   modal(`<h2>${old ? "Rename topic" : "New topic"}</h2>
@@ -2048,8 +2133,9 @@ function topicDialog(old = "") {
     UI_OPEN.add(name);
   });
 }
-function instructionDialog(x, topic = "") {
-  modal(`<h2>${x ? "Edit instruction" : "New instruction"}</h2>
+function instructionDialog(x, topic = "", project = "") {
+  project = x?.project || project;
+  modal(`<h2>${x ? "Edit instruction" : "New instruction"}${project ? ` <span class="muted" style="font-size:14px;font-weight:500">for ${esc(S.projects.find((p) => p.id === project)?.name || "this project")}</span>` : ""}</h2>
     <div class="muted" style="font-size:12px">Say it the way you'd tell a person: what to do, or what never to do. One rule per card is easiest to turn on and off.</div>
     <label>Title</label><input name="title" required maxlength="100" value="${esc(x?.title || "")}" placeholder="e.g. Hinglish narration by default">
     <label>Instruction</label><textarea name="text" rows="6" required maxlength="4000" placeholder="e.g. Write narration in Hinglish unless the project says otherwise: Hindi words in Devanagari, English words in English letters.">${esc(x?.text || "")}</textarea>
@@ -2066,8 +2152,8 @@ function instructionDialog(x, topic = "") {
       if (!group) { toast("Name the new topic."); return false; }
       if (!uiTopics().includes(group) && !(await call("POST", "instructions/topics", { name: group }).catch(() => null))) return false;
     }
-    const body = { title: String(fd.get("title") || "").trim(), text: String(fd.get("text") || "").trim(), group, enabled: fd.get("enabled") === "on" };
-    const d = x ? await editStep(`Edited “${short(body.title, 40)}”`, `instructions/${x.id}`, body, { title: x.title, text: x.text, group: x.group, enabled: !!x.enabled }, "/instructions", false).catch(() => null)
+    const body = { title: String(fd.get("title") || "").trim(), text: String(fd.get("text") || "").trim(), group, enabled: fd.get("enabled") === "on", ...(project ? { project } : {}) };
+    const d = x ? await editStep(`Edited “${short(body.title, 40)}”`, `instructions/${x.id}`, body, { title: x.title, text: x.text, group: x.group, enabled: !!x.enabled }, project ? location.pathname : "/instructions", false).catch(() => null)
       : await act(`Added the instruction “${short(body.title, 40)}”`, () => call("POST", "instructions", body)).catch(() => null);
     if (!d) return false;
   });
@@ -2790,7 +2876,7 @@ const audTagsOf = (a) => [audKind(a)[1].toLowerCase(), ...(isSceneVoice(a) ? ["s
   ...(a.license && !["cc0", "pdm"].includes(a.license) ? ["needs credit"] : []), ...(a.tags || [])];
 let SHOW_HIDDEN_AUD = false, SHOW_HIDDEN_VID = false;   // Catalog → Audios / Videos: also the hidden ones
 function audioLibrary() {
-  const every = S.audio || [], hiddenN = every.filter((a) => a.hidden).length, everything = SHOW_HIDDEN_AUD ? every : every.filter((a) => !a.hidden), tf = tagFilter("aud", everything, audTagsOf);
+  const atab = mTab("audio"), every = (S.audio || []).filter((x) => inMTab("audio", atab, x)), hiddenN = every.filter((a) => a.hidden).length, everything = SHOW_HIDDEN_AUD ? every : every.filter((a) => !a.hidden), tf = tagFilter("aud", everything, audTagsOf);
   const sort = AUD_SORTS[prefs.audsort] ? prefs.audsort : "newest";
   const list = tf.list.filter((a) => matches("aud", [mediaText(a), a.note, a.license, ...audTagsOf(a), isSceneVoice(a) ? sceneVoiceVideo(a) : ""].join(" "))).sort(AUD_SORTS[sort][1]);
   const card = (a) => { const [ic, kn] = audKind(a); return `<div class="au-card" data-aud="${esc(a.id)}">
@@ -2802,11 +2888,10 @@ function audioLibrary() {
         <span class="muted">${a.creator ? `by ${esc(a.creator)}` : ""} · Openverse</span></div>` : `<div class="au-lic muted">${esc(a.note || "your file")}</div>`}
       ${a.license_warning ? `<div class="ov-warn">⚠ ${esc(a.license_warning)}</div>` : ""}</div>`; };
   const pg = pageOf("aud", list), bar = pageBar("aud", pg, list.length);
-  return `<div class="card nofold" id="aud-lib"><div class="row between"><h3>Your audio</h3>
+  return `<div class="card nofold" id="aud-lib">${mTabsBar("audio")}<div class="row between" style="margin-top:10px"><h3>${atab ? esc(atab.name) : "Your audio"}</h3>
       <span class="row" style="gap:8px"><span class="muted" style="font-size:12px">${everything.length} file${everything.length === 1 ? "" : "s"}</span>
-        <select id="au-kind" style="width:auto" data-tip="What the files you add are"><option value="music">Music</option><option value="effect">Sound effect</option><option value="voice">Voiceover</option></select>
-        <label class="icon-btn-like" data-tip="Add audio files (MP3, M4A, WAV, AAC, OGG or FLAC)" aria-label="Add audio files">＋<input type="file" id="au-file" accept=".mp3,.m4a,.wav,.aac,.ogg,.flac,audio/*" multiple hidden></label></span></div>
-    <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap">${sourceButtons(["openverse"])}<span class="grow"></span><label class="check" style="margin:0" data-tip="Also show the hidden sounds"><input type="checkbox" id="au-hidden" ${SHOW_HIDDEN_AUD ? "checked" : ""}> Show hidden${hiddenN ? ` (${hiddenN})` : ""}</label>${searchBox("aud", "Search names, descriptions, aliases, tags…")}
+        <button type="button" class="small" id="au-add" data-tip="Upload audio files, or find free music and sounds on Openverse">＋ Add audio</button></span></div>
+    <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><span class="grow"></span><label class="check" style="margin:0" data-tip="Also show the hidden sounds"><input type="checkbox" id="au-hidden" ${SHOW_HIDDEN_AUD ? "checked" : ""}> Show hidden${hiddenN ? ` (${hiddenN})` : ""}</label>${searchBox("aud", "Search names, descriptions, aliases, tags…")}
       <select class="au-sort" aria-label="Sort" style="width:auto">${Object.entries(AUD_SORTS).map(([k, [l]]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${l}</option>`).join("")}</select></div>
     <span class="muted" id="au-note" style="font-size:12px"></span>
     ${tf.html}
@@ -2824,14 +2909,8 @@ function wireAudioLibrary() {
   $(".au-sort")?.addEventListener("change", (e) => { prefs.audsort = e.target.value; savePrefs(); again(); });
   wirePageBars($("#aud-lib"), () => { dropAudio(auPlaying); auPlaying = null; render(); });
   wireSourceButtons($("#aud-lib"));
-  $("#au-file").onchange = async (e) => {
-    for (const f of [...e.target.files]) {
-      $("#au-note").textContent = "Adding " + f.name + "…";
-      await call("POST", `audio/upload?kind=${$("#au-kind").value}&name=${encodeURIComponent(f.name.replace(/\.[^.]*$/, ""))}`, f, { "X-Filename": encodeURIComponent(f.name) }).catch(() => {});
-    }
-    $("#au-note").textContent = "";
-    toast("Added to your audio");
-  };
+  $("#au-add").onclick = () => addDialog("audio");
+  wireMTabs("audio", () => { dropAudio(auPlaying); auPlaying = null; render(); });
   $$(".au-card").forEach((card) => {
     const id = card.dataset.aud, a = (S.audio || []).find((x) => x.id === id);
     $(".au-play", card).onclick = (e) => {   // one at a time; the file loads only now
@@ -3426,7 +3505,7 @@ function pickImage({ title = "Choose one of your images", kind = "", noneLabel =
       <div class="row" style="gap:8px;margin-top:6px"><input id="ip-q" placeholder="Search names, descriptions, aliases, tags…" style="flex:1">
         <label class="check" style="margin:0" data-tip="Use it without its background (a prop). Its copy without one is used; with none yet, you're asked how to remove it."><input type="checkbox" id="ip-nobg" ${kind === "thing" || kind === "character" ? "checked" : ""}> Without its background</label>
         ${noneLabel ? `<button type="button" class="ghost small" id="ip-none">${esc(noneLabel)}</button>` : ""}<a href="/catalog/images" class="small">Add images ↗</a></div>
-      ${tags.length ? `<div class="im-tagbar"><button type="button" class="tog" data-ipt="" aria-pressed="true">All</button>${tags.map((t) => `<button type="button" class="tog" data-ipt="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join("")}</div>` : ""}
+      ${tags.length ? `<div class="im-tagbar">${tagFind(tags.length)}<button type="button" class="tog" data-ipt="" aria-pressed="true">All</button>${tags.map((t) => `<button type="button" class="tog" data-ipt="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join("")}</div>` : ""}
       <div id="ip-list" class="ip-list">${all.length ? grid() : `<div class="empty">${esc(only ? onlyEmpty || "None to choose from." : "No images yet: add some in Catalog → Images.")}</div>`}</div>
       <div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
     const m = $("#modal"), root = $("#modal-body");
@@ -3553,10 +3632,28 @@ function svgLayers(code) {
 // and move). Every image can have tags (character, place, thing…), and the bar above filters by tag.
 const IMG_TAGS = ["character", "place", "thing", "person", "kid", "elder", "animal", "vehicle", "building", "nature", "city", "village",
   "space", "sky", "sea", "night", "day", "indoor", "outdoor", "science", "food", "prop", "background", "rigged"];
-// A dropdown that filters a list to one tag (images, audio, templates, Motion Instructions): automatic tags (what a thing
+// A dropdown that filters a list to one tag (images, audio, templates, Template blocks): automatic tags (what a thing
 // is, yours or built in, what a template needs) and your own. TAGF[key] = the tag picked ("" = all); it folds again after
 // picking. tagsOf(x) = all of a thing's tags.
 const TAGF = {}, TAGF_OPEN = {};
+// A box at the start of a row of tag buttons: typing keeps only the tags that match (Enter picks the only one left).
+const tagFind = (n) => n > 6 ? `<input type="search" class="tag-q" placeholder="Find a tag (${n})…" aria-label="Find a tag" data-nodirty>` : "";
+document.addEventListener("input", (e) => {
+  const q = e.target.closest?.(".tag-q");
+  if (!q) return;
+  const want = q.value.trim().toLowerCase();
+  $$(".tog", q.parentElement).forEach((b) => {
+    const t = (b.dataset.tftag ?? b.dataset.ipt ?? "").toLowerCase();
+    b.hidden = !!want && !!t && !t.includes(want);   // "All" always stays
+  });
+});
+document.addEventListener("keydown", (e) => {
+  const q = e.target.closest?.(".tag-q");
+  if (!q || e.key !== "Enter") return;
+  e.preventDefault();
+  const left = $$(".tog", q.parentElement).filter((b) => !b.hidden && (b.dataset.tftag || b.dataset.ipt));
+  if (left.length === 1) left[0].click();
+});
 function tagFilter(key, items, tagsOf) {
   const count = {};
   items.forEach((x) => new Set(tagsOf(x)).forEach((t) => { count[t] = (count[t] || 0) + 1; }));
@@ -3565,7 +3662,7 @@ function tagFilter(key, items, tagsOf) {
   const on = TAGF[key] || "";
   return { on, list: on ? items.filter((x) => tagsOf(x).includes(on)) : items,
     html: tags.length ? `<details class="im-filter" data-tf="${esc(key)}" ${TAGF_OPEN[key] ? "open" : ""}><summary>🏷 Filter by tag: <b>${on ? esc(on) : "All"}</b> <span class="muted">${on ? count[on] : items.length}</span>${on ? `<button type="button" class="ghost small im-filter-clear" data-tip="Show all again">✕ Clear</button>` : ""}</summary>
-      <div class="im-tagbar"><button type="button" class="tog" data-tftag="" aria-pressed="${!on}">All <span class="muted">${items.length}</span></button>${tags.map((t) => `<button type="button" class="tog" data-tftag="${esc(t)}" aria-pressed="${on === t}">${esc(t)} <span class="muted">${count[t]}</span></button>`).join("")}</div></details>` : "" };
+      <div class="im-tagbar">${tagFind(tags.length)}<button type="button" class="tog" data-tftag="" aria-pressed="${!on}">All <span class="muted">${items.length}</span></button>${tags.map((t) => `<button type="button" class="tog" data-tftag="${esc(t)}" aria-pressed="${on === t}">${esc(t)} <span class="muted">${count[t]}</span></button>`).join("")}</div></details>` : "" };
 }
 function wireTagFilter(key, redraw) {
   const d = $(`.im-filter[data-tf="${CSS.escape(key)}"]`);
@@ -3605,7 +3702,7 @@ const imgTagsOf = (x) => [x.kind === "svg" ? "svg" : x.kind === "lottie" ? "anim
   ...(x.source && SOURCE_NAMES[x.source] ? [SOURCE_NAMES[x.source].toLowerCase()] : []), ...(x.tags || [])];   // where it came from is its source, shown as a tag here
 let SHOW_HIDDEN = false;   // Catalog → Images: also the hidden ones (pictures without their background, made from another)
 const userTag = (t, auto) => t && !auto.includes(t) ? t : "";   // a tag picked in the filter that new files can get
-// Long lists come in pages of 20 (images per section, audio, templates, each folder of Motion Instructions): only that
+// Long lists come in pages of 20 (images per section, audio, templates, each folder of Template blocks): only that
 // page's cards are put on the page (and their pictures loaded); changing page lets the old ones go. PG = {list key: page}.
 const PER_PAGE = 20;
 let PG = {};
@@ -3637,8 +3734,111 @@ function wirePageBars(root, redraw) {
   });
 }
 const resetPages = (prefix) => Object.keys(PG).forEach((k) => { if (k.startsWith(prefix)) delete PG[k]; });
+// Tabs of your own (Catalog → Images, Audios, Videos): "All …", then the owner's, each a filter on top of all of them:
+// tags (all of them, or any with "any"), words, a kind. Kept in user-data/media/<image|audio|video>-tabs.json.
+const MTAB = {
+  images: { key: "image_tabs", pref: "imgTab", pg: "img", all: () => S.images || [], tagsOf: (x) => imgTagsOf(x), kindOf: (x) => x.kind, word: "images", kinds: [["picture", "Pictures"], ["svg", "SVG drawings"], ["lottie", "Animations"]] },
+  audio: { key: "audio_tabs", pref: "audTab", pg: "aud", all: () => S.audio || [], tagsOf: (x) => audTagsOf(x), kindOf: (x) => x.kind || "music", word: "audio", kinds: [["music", "Music"], ["effect", "Sound effects"], ["voice", "Voiceovers"]] },
+  videos: { key: "video_tabs", pref: "vidTab", pg: "vid", all: () => S.videos || [], tagsOf: (x) => vidTagsOf(x), kindOf: () => "", word: "videos", kinds: [] } };
+const mTab = (m) => (S[MTAB[m].key] || []).find((t) => t.id === prefs[MTAB[m].pref]) || null;
+const inMTab = (m, t, x) => !t || ((!t.kind || MTAB[m].kindOf(x) === t.kind) && (!(t.tags || []).length || (t.any ? t.tags.some((g) => MTAB[m].tagsOf(x).includes(g)) : t.tags.every((g) => MTAB[m].tagsOf(x).includes(g))))
+  && (!t.q || mediaText(x).toLowerCase().includes(t.q.toLowerCase())));
+const imgTab = () => mTab("images"), inImgTab = (t, x) => inMTab("images", t, x);
+const mTabText = (m, t) => [t.tags?.length ? `${t.any ? "any of" : "tagged"} ${t.tags.join(", ")}` : "", t.q ? `“${t.q}”` : "", t.kind ? MTAB[m].kinds.find(([k]) => k === t.kind)?.[1].toLowerCase() : ""].filter(Boolean).join(" · ") || `all ${MTAB[m].word}`;
+const imgTabText = (t) => mTabText("images", t);
+function mTabsBar(m) {
+  const tabs = S[MTAB[m].key] || [], on = mTab(m), all = MTAB[m].all().filter((x) => !x.hidden);
+  return `<nav class="re-tabs img-tabs" role="tablist" aria-label="Tabs" data-mtabs="${m}"><button type="button" role="tab" class="re-tab ${on ? "" : "on"}" data-mtab="" aria-selected="${!on}">All ${MTAB[m].word} <span class="muted">${all.length}</span></button>
+    ${tabs.map((t) => `<button type="button" role="tab" class="re-tab ${on?.id === t.id ? "on" : ""}" data-mtab="${esc(t.id)}" aria-selected="${on?.id === t.id}" data-tip="${esc(mTabText(m, t))}">${esc(t.name)} <span class="muted">${all.filter((x) => inMTab(m, t, x)).length}</span></button>`).join("")}
+    ${on ? `<button type="button" class="re-tab img-tab-ed" data-tip="Change this tab: its name and what it shows" aria-label="Change this tab">✎</button>` : ""}<button type="button" class="re-tab img-tab-add" data-tip="A new tab: all ${MTAB[m].word}, filtered by tags, words${MTAB[m].kinds.length ? " or kind" : ""}" aria-label="New tab">＋ Tab</button></nav>`;
+}
+const imgTabsBar = () => mTabsBar("images");
+function wireMTabs(m, redraw) {
+  const bar = $(`[data-mtabs="${m}"]`);
+  if (!bar) return;
+  $$("[data-mtab]", bar).forEach((b) => b.onclick = () => { prefs[MTAB[m].pref] = b.dataset.mtab; savePrefs(); delete PG[MTAB[m].pg]; TAGF[MTAB[m].pg] = ""; redraw(); });
+  $(".img-tab-add", bar)?.addEventListener("click", () => mTabDialog(m, null, redraw));
+  $(".img-tab-ed", bar)?.addEventListener("click", () => mTabDialog(m, mTab(m), redraw));
+}
+function mTabDialog(m, t, redraw) {
+  const tabs = S[MTAB[m].key] || [], path = `${m}/tabs`;
+  const after = (d, pick) => { S[MTAB[m].key] = d.tabs; prefs[MTAB[m].pref] = pick; savePrefs(); delete PG[MTAB[m].pg]; redraw(); };
+  modal(`<h2>${t ? `Tab “${esc(t.name)}”` : "A new tab"}</h2><div class="muted" style="font-size:13px">It shows all your ${MTAB[m].word} that match: a filter on top of All ${MTAB[m].word}, kept as a tab.</div>
+    <label>Name</label><input name="name" maxlength="40" required value="${esc(t?.name || "")}" placeholder="e.g. ${m === "audio" ? "Calm music, Whooshes" : m === "videos" ? "Space, Clouds" : "Characters, Space, Rigged"}">
+    <label>Tags</label>${tagEditor("tags", (t?.tags || []).join(", "))}
+    <label class="check" style="margin-top:6px"><input type="checkbox" name="any" ${t?.any ? "checked" : ""}> Any of these tags (not all of them)</label>
+    <label>Words <span class="muted" style="font-weight:400">in its name, description, aliases or source</span></label><input name="q" maxlength="100" value="${esc(t?.q || "")}">
+    ${MTAB[m].kinds.length ? `<label>Kind</label><select name="kind">${[["", "Any"], ...MTAB[m].kinds].map(([k, l]) => `<option value="${k}" ${(t?.kind || "") === k ? "selected" : ""}>${l}</option>`).join("")}</select>` : ""}
+    <div class="row between" style="margin-top:16px">${t ? `<button type="button" class="ghost danger it-del">Remove the tab</button>` : "<span></span>"}<span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" data-save>Save</button></span></div>`,
+  async (fd) => {
+    const x = { ...(t ? { id: t.id } : {}), name: String(fd.get("name") || "").trim(), tags: String(fd.get("tags") || "").split(",").map((g) => g.trim().toLowerCase()).filter(Boolean),
+      any: fd.get("any") === "on", q: String(fd.get("q") || "").trim(), ...(fd.get("kind") ? { kind: String(fd.get("kind")) } : {}) };
+    const d = await call("POST", path, { tabs: t ? tabs.map((y) => y.id === t.id ? x : y) : [...tabs, x] }).catch(() => null);
+    if (!d) return false;
+    after(d, t ? t.id : d.tabs.at(-1)?.id || "");
+    return true;
+  });
+  wireTagEditors($("#modal-body"));
+  $(".it-del", $("#modal-body"))?.addEventListener("click", async () => {
+    if (!confirm(`Remove the tab “${t.name}”? Your ${MTAB[m].word} stay as they are.`)) return;
+    const d = await call("POST", path, { tabs: tabs.filter((y) => y.id !== t.id) }).catch(() => null);
+    if (!d) return;
+    $("#modal").close(); after(d, "");
+  });
+}
+// ＋ Add (Catalog → Images, Audios, Videos): one pop-up, a tab for each way to add: upload files, make an SVG (images),
+// and each free source (Wikimedia Commons, Openverse, LottieFiles). It opens on the tab used last.
+const ADD_TABS = { images: [["upload", "Upload files"], ["svg", "Make an SVG"], ["commons", "Wikimedia Commons"], ["ovimages", "Openverse"], ["lottie", "LottieFiles"]],
+  audio: [["upload", "Upload files"], ["openverse", "Openverse"]], videos: [["upload", "Upload files"], ["commonsv", "Wikimedia Commons"]] };
+const ADD_ON = {};
+const addNav = (kind, on) => `<nav class="re-tabs imp-tabs add-tabs" role="tablist" aria-label="Ways to add">${ADD_TABS[kind].map(([k, l]) => `<button type="button" role="tab" class="re-tab ${k === on ? "on" : ""}" data-addtab="${k}" aria-selected="${k === on}">${esc(l)}</button>`).join("")}</nav>`;
+function addUploadBox(kind) {
+  const tag = kind === "images" ? userTag(TAGF.img, IMG_AUTO) && TAGF.img : kind === "videos" ? userTag(TAGF.vid, ["video", "uploaded", "wikimedia commons"]) && TAGF.vid : "";
+  return `<div class="card add-up"><label class="add-drop">${kind === "images" ? "Choose pictures or SVG files" : kind === "audio" ? "Choose audio files (MP3, M4A, WAV, AAC, OGG or FLAC)" : "Choose video files (MP4, MOV, WebM)"}…
+      <input type="file" class="add-file" multiple hidden accept="${kind === "images" ? "image/*,.heic,.heif,.svg" : kind === "audio" ? ".mp3,.m4a,.wav,.aac,.ogg,.flac,audio/*" : "video/mp4,video/quicktime,video/webm,.m4v"}"></label>
+    ${kind === "audio" ? `<div class="row" style="gap:8px;margin-top:10px"><span class="muted" style="font-size:12px">They are</span><select class="add-akind" style="width:auto"><option value="music">Music</option><option value="effect">Sound effects</option><option value="voice">Voiceovers</option></select></div>` : ""}
+    ${kind === "videos" ? `<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><span class="muted" style="font-size:12px">They come in at</span>${qualitySelect("vq-q", VQ.quality, "Its short side at most this. A background that's darkened or blurred needs only 480 or 720, and takes far less space.")}${spanFields("vq")}
+      ${help("Videos are kept without sound (backgrounds play muted) as MP4, at the quality chosen here. Lower is smaller on disk and quicker to render. Only the part you keep (From, keep … s) is saved.")}</div>` : ""}
+    ${tag ? `<div class="muted" style="font-size:12px;margin-top:8px">They're tagged “${esc(tag)}” (the tag you're filtering by).</div>` : ""}
+    <div class="muted add-note" style="font-size:12px;margin-top:8px"></div></div>`;
+}
+function addDialog(kind, tab) {
+  const on = tab || ADD_ON[kind] || "upload";
+  ADD_ON[kind] = on;
+  const wireNav = () => $$("[data-addtab]", $("#modal-body")).forEach((b) => b.onclick = () => { if (b.dataset.addtab !== on) addDialog(kind, b.dataset.addtab); });
+  if (on === "svg") {   // its own pop-up (with its own tabs), with these tabs above
+    newSvgDialog();
+    $("#modal-body").insertAdjacentHTML("afterbegin", addNav(kind, on));
+    wireNav();
+    return;
+  }
+  const src = on === "upload" ? null : kind === "videos" ? SOURCES_VIDEO[on] : SOURCES[on];
+  modal(`<h2>Add ${kind === "audio" ? "audio" : kind}</h2>${addNav(kind, on)}${src ? src[2]() : addUploadBox(kind)}<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
+  const m = $("#modal"), root = $("#modal-body");
+  m.classList.add("wide", "src-pop");
+  m.addEventListener("close", () => m.classList.remove("wide", "src-pop"), { once: true });
+  root.dataset.nodirty = "";   // adding saves at once: nothing to save on close
+  wireNav();
+  if (src) { src[3](); return; }
+  $(".vq-q", root)?.addEventListener("change", (e) => { VQ.quality = e.target.value; });
+  $(".add-file", root).onchange = async (e) => {
+    const note = $(".add-note", root), files = [...e.target.files], span = kind === "videos" ? readSpan(root, "vq") : null;
+    for (const f of files) {
+      const name = f.name.replace(/\.[^.]*$/, "");
+      note.textContent = kind === "videos" ? `Adding ${f.name} at ${vqName(VQ.quality)} (converting can take a minute)…` : `Adding ${f.name}…`;
+      const path = kind === "images" ? `images/upload?name=${encodeURIComponent(name)}${userTag(TAGF.img, IMG_AUTO) ? `&tags=${encodeURIComponent(TAGF.img)}` : ""}`
+        : kind === "audio" ? `audio/upload?kind=${$(".add-akind", root).value}&name=${encodeURIComponent(name)}`
+        : `videos/upload?${new URLSearchParams({ name, quality: VQ.quality, ...span, ...(userTag(TAGF.vid, ["video", "uploaded", "wikimedia commons"]) ? { tags: TAGF.vid } : {}) })}`;
+      await call("POST", path, f, { "X-Filename": encodeURIComponent(f.name) }).catch(() => {});
+    }
+    note.textContent = files.length ? `Added ${files.length} file${files.length === 1 ? "" : "s"}.` : "";
+    e.target.value = "";
+    toast(`Added to your ${kind === "audio" ? "audio" : kind}`);
+  };
+}
+function imgTabDialog(t) { mTabDialog("images", t, () => { renderPage(); lazyMedia(); }); }
 function imageLibrary() {
-  const every = S.images || [], hiddenN = every.filter((x) => x.hidden).length, all = SHOW_HIDDEN ? every : every.filter((x) => !x.hidden), tf = tagFilter("img", all, imgTagsOf);
+  const tab = imgTab(), every = (S.images || []).filter((x) => inImgTab(tab, x)), hiddenN = every.filter((x) => x.hidden).length, all = SHOW_HIDDEN ? every : every.filter((x) => !x.hidden), tf = tagFilter("img", all, imgTagsOf);
   const shown = tf.list.filter((x) => matches("img", [mediaText(x), ...imgTagsOf(x)].join(" ")));
   const item = (x) => `<figure class="img-item ${x.kind === "svg" ? "is-svg" : ""} ${x.hidden ? "is-hidden" : ""} ${x.transparent && x.kind === "picture" ? "is-bare" : ""}" data-img="${esc(x.id)}" ${x.lottie_url ? `data-anim="/${esc(x.lottie_url)}"` : ""}><img data-src="/${esc(x.url)}" alt="">
       <figcaption><span class="im-nm" data-tip="${esc(x.name)}">${esc(x.name)}</span>
@@ -3647,14 +3847,170 @@ function imageLibrary() {
         <span class="im-tagline">${(x.tags || []).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("") || `<span class="muted">no tags of yours</span>`}</span>
         <span class="muted im-src" ${x.rig ? `data-tip="🦴 = rigged: its parts (head, eyes, mouth, arms, legs) are named, so scenes can move them"` : ""}>${x.rig ? `🦴 rigged: ${esc(rigSummary(x.rig))}` : x.kind === "lottie" ? `<span data-tip="${esc(x.credit || "")}">▶ animation · LottieFiles</span>${blankNote(x)}` : x.kind === "svg" ? (x.source === "code" ? "SVG code" : "SVG file") : x.parent ? `no background · ${esc(x.tags?.[1] || "removed here")}` : esc(sourceName(x).toLowerCase() || "uploaded")}</span></figcaption></figure>`;
   const pg = pageOf("img", shown), bar = pageBar("img", pg, shown.length);
-  return `<div class="card nofold" id="img-lib"><div class="row between"><h3>Your images</h3><span class="muted" style="font-size:12px">${all.length} image${all.length === 1 ? "" : "s"}</span></div>
-    <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><label class="small" style="margin:0;cursor:pointer;color:var(--accent)">Add pictures or SVG files…<input type="file" id="im-file" accept="image/*,.heic,.heif,.svg" multiple hidden></label>
-      <button type="button" class="icon-only" id="im-new" data-tip="Make an SVG image: build a character, or paste SVG code" aria-label="Make an SVG image">＋</button>
-      ${sourceButtons(["commons", "ovimages", "lottie"])}
+  return `<div class="card nofold" id="img-lib">${imgTabsBar()}<div class="row between" style="margin-top:10px"><h3>${tab ? esc(tab.name) : "Your images"}</h3><span class="muted" style="font-size:12px">${all.length} image${all.length === 1 ? "" : "s"}${tab ? ` · ${esc(imgTabText(tab))}` : ""}</span></div>
+    <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><button type="button" class="small" id="im-add" data-tip="Upload pictures or SVG files, make an SVG, or find free ones (Wikimedia Commons, Openverse, LottieFiles)">＋ Add images</button>
       <span class="grow"></span><label class="check" style="margin:0" data-tip="Also show the hidden pictures: copies without their background, made from another picture"><input type="checkbox" id="im-hidden" ${SHOW_HIDDEN ? "checked" : ""}> Show hidden${hiddenN ? ` (${hiddenN})` : ""}</label>${searchBox("img", "Search names, descriptions, aliases, tags…")}</div>
     <span class="muted" id="im-note" style="font-size:12px"></span>
     ${tf.html}
     <div data-pg-anchor="img"></div>${bar}<div class="img-grid">${pg.items.map(item).join("") || `<div class="empty">${all.length ? "Nothing matches." : "No images yet: add some, make an SVG with ＋, or find free ones with the buttons above."}</div>`}</div>${bar}</div>`;
+}
+// ---- Movements (2026-11-30). Catalog → Templates → Movements keeps one shared set: the studio's own actions (talk,
+// blink, nod, wave, walk, idle loops) and movements made of steps (a named part and one move each; several steps make a
+// complex movement). ✎ Edit → Movements on a rigged picture picks from that set only: each with its own on/off, speed,
+// amount, when and note; a new one goes into the catalog first, then onto the picture.
+const MOVE_KIND_NAMES = { swing: "Swing", nod: "Nod", bob: "Bob up and down", pulse: "Pulse (grow a little)", spin: "Spin", blink: "Blink (squash)", glow: "Glow (fade in and out)", shake: "Shake" };
+const MOVE_WHEN = [["always", "Always"], ["talking", "While talking"], ["still", "When not talking"]];
+const COMMON_PARTS = ["head", "eyes", "eye-l", "eye-r", "mouth-open", "mouth-closed", "arm-l", "arm-r", "leg-l", "leg-r", "tail", "wing-l", "wing-r", "ear-l", "ear-r", "fin", "petals", "leaves", "spin", "glow", "flame"];
+// What a built-in action needs, and which picture setting it is.
+const MOVE_ACTS = { talk: [["mouth-open"], "Talk"], blink: [["eyes", "eye-l", "eye-r"], "Blink"], nod: [["head"], "Nod while talking"], wave: [["arm-l", "arm-r"], "Wave hello"],
+  walk: [["leg-l", "leg-r"], "Walk in"], idle: [["tail", "wing-l", "wing-r", "ear-l", "ear-r", "fin", "petals", "leaves", "spin", "glow", "flame"], "Idle loops"] };
+const moveParts = (m) => m.action ? MOVE_ACTS[m.action][0] : [...new Set((m.steps || []).map((x) => x.part))];
+const moveFits = (m, parts) => m.action ? MOVE_ACTS[m.action][0].some((p) => parts.includes(p)) : (m.steps || []).some((x) => parts.includes(x.part));
+function movementForm(m = {}, ro = false) {
+  const steps = m.steps?.length ? m.steps : [{ part: "head", kind: "nod" }], d = ro ? "disabled" : "";
+  const step = (x) => `<div class="mf-step"><input class="mf-part" list="mf-parts" maxlength="31" value="${esc(x.part || "")}" placeholder="part, e.g. head" aria-label="Part" ${d}>
+      <select class="mf-kind" aria-label="Move" ${d}>${Object.entries(MOVE_KIND_NAMES).map(([k, l]) => `<option value="${k}" ${x.kind === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>
+      <label class="mo-n">Amount <input type="number" class="mf-amount" min="0" max="3" step="0.1" value="${x.amount ?? 1}" ${d}></label><label class="mo-n">Speed <input type="number" class="mf-speed" min="0.25" max="4" step="0.25" value="${x.speed ?? 1}" ${d}></label>
+      <label class="check mo-n" data-tip="The other way round (for the second of a pair: the right wing of two)"><input type="checkbox" class="mf-mirror" ${x.mirror ? "checked" : ""} ${d}> Mirror</label>
+      ${ro ? "" : `<button type="button" class="ghost small icon-only mf-del" aria-label="Remove this step" data-tip="Remove this step">✕</button>`}</div>`;
+  return `<div class="mf"><datalist id="mf-parts">${COMMON_PARTS.map((p) => `<option value="${p}">`).join("")}</datalist>
+    <label>Name</label><input class="mf-name" maxlength="40" value="${esc(m.name || "")}" placeholder="e.g. Happy bounce" ${d}>
+    <label>Description <span class="muted" style="font-weight:400">what it looks like and when to use it (agents read it)</span></label><textarea class="mf-desc" rows="2" maxlength="300" ${d}>${esc(m.description || "")}</textarea>
+    <label>Tags</label>${ro ? `<div>${(m.tags || []).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join(" ") || `<span class="muted">none</span>`}</div>` : tagEditor("mf_tags", (m.tags || []).join(", "))}
+    <label>When</label><select class="mf-when" ${d}>${MOVE_WHEN.map(([k, l]) => `<option value="${k}" ${(m.when || "always") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+    <div class="row between" style="margin-top:10px"><b style="font-size:13px">Steps</b><span class="muted" style="font-size:12px">each moves one part; several make a complex movement, and a part can have two (swing and pulse)</span></div>
+    <div class="mf-steps">${steps.map(step).join("")}</div>${ro ? "" : `<button type="button" class="ghost small mf-add" style="margin-top:6px">＋ A step</button>`}</div>`;
+}
+function readMovementForm(root) {
+  const tags = root.querySelector('[name="mf_tags"]')?.value || "";
+  return { name: $(".mf-name", root).value.trim(), description: $(".mf-desc", root).value.trim(), tags: tags.split(",").map((t) => t.trim()).filter(Boolean), when: $(".mf-when", root).value,
+    steps: $$(".mf-step", root).map((r) => ({ part: $(".mf-part", r).value.trim().replace(/^ps-/, ""), kind: $(".mf-kind", r).value, amount: Math.min(3, Math.max(0, Number($(".mf-amount", r).value) || 0)),
+      speed: Math.min(4, Math.max(0.25, Number($(".mf-speed", r).value) || 1)), ...($(".mf-mirror", r).checked ? { mirror: true } : {}) })).filter((x) => x.part) };
+}
+function wireMovementForm(root, changed = () => {}) {
+  wireTagEditors(root);
+  root.addEventListener("input", changed);
+  root.addEventListener("change", changed);
+  root.addEventListener("click", (e) => {
+    if (e.target.closest(".mf-del")) { const all = $$(".mf-step", root); if (all.length > 1) { e.target.closest(".mf-step").remove(); changed(); } }
+    if (e.target.closest(".mf-add")) { const tmp = document.createElement("div"); tmp.innerHTML = movementForm({ steps: [{ part: "", kind: "swing" }] }); $(".mf-steps", root).append($(".mf-step", tmp)); changed(); }
+  });
+}
+// Plays moves on a picture (its SVG code, or a sample character) in a sample scene: talking, waving, walking in or still.
+async function playMoves(stage, pic, moves, motion = "talk", text = "") {
+  const svg = pic?.svg ?? (pic?.url ? (SVG_TEXT[pic.url] && typeof SVG_TEXT[pic.url] === "string" ? SVG_TEXT[pic.url] : await fetch(pic.url).then((r) => r.text()).catch(() => "")) : "");
+  const cb = TPL().blocks.find((b) => b.kind === "character" && b.motion === motion) || blockOf("wave-hello");
+  tplPreview(stage, { ...soloSlots(cb), layout: "one-centre" }, {}, true, { place: SAMPLE.place, chars: [{ svg, url: "", moves }], text: text || "Moves", narration: "Hello! This is how I move in a scene, talking for a few seconds." });
+}
+const tryWith = (sel = "talk") => `<select class="mv-with" style="width:auto" aria-label="Play it">${[["talk", "Talking"], ["wave", "Waving hello"], ["walk-in", "Walking in"], ["still", "Standing still"]].map(([k, l]) => `<option value="${k}" ${k === sel ? "selected" : ""}>${l}</option>`).join("")}</select>`;
+
+// ---- ✎ Edit → Movements (a rigged picture): its movements as cards on the left, the player and the chosen one's
+// settings on the right. Only movements from the catalog: ＋ Add one, or ＋ New (into the catalog first, then here).
+const MV = { id: "", st: null, sel: "talk", mode: "" };
+function movesPanel(x) {
+  if (MV.id !== x.id) Object.assign(MV, { id: x.id, st: JSON.parse(JSON.stringify(x.moves || {})), sel: "talk", mode: "" });
+  return `<div class="mv-box"><div class="mv-grid"><div class="mv-left"></div>
+      <div class="mv-right"><div class="row" style="gap:8px;flex-wrap:wrap"><b>Try it</b>${tryWith()}<button type="button" class="ghost small mv-go">▶ Play</button></div>
+        <div class="mv-stage tp-stage"></div><div class="mv-sel"></div></div></div>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button type="button" class="ghost mv-reset">Back to as built</button><button type="button" class="mv-save">Save movements</button></div></div>`;
+}
+function wireMovesPanel(root, x) {
+  const box = $(".mv-box", root), parts = x.rig || [], st = MV.st;
+  st.moves ||= {}; st.custom ||= [];
+  const acts = Object.entries(MOVE_ACTS).filter(([, [need]]) => need.some((p) => parts.includes(p)));
+  const draw = () => {
+    const cardA = ([k, [, l]]) => { const m = st.moves[k] || {}; return `<button type="button" class="mv-card ${MV.sel === k ? "on" : ""} ${m.on === false ? "off" : ""}" data-sel="${k}"><b>${esc(l)}</b><span class="muted">${m.on === false ? "off" : [m.speed && m.speed !== 1 ? `speed ${m.speed}×` : "", m.amount != null && m.amount !== 1 ? `amount ${m.amount}×` : ""].filter(Boolean).join(" · ") || "as built"}</span><span class="badge">built in</span></button>`; };
+    const cardC = (c, n) => { const mv = movementOf(c.movement), name = mv?.name || c.name || "Move"; const miss = mv && !moveFits(mv, parts);
+      return `<button type="button" class="mv-card ${MV.sel === "c" + n ? "on" : ""} ${c.on === false ? "off" : ""}" data-sel="c${n}"><b>${esc(name)}</b><span class="muted">${c.on === false ? "off" : esc(short(mv?.description || "", 70))}</span>${miss ? `<span class="badge waiting" data-tip="It moves parts this drawing doesn't have">no such part</span>` : ""}</button>`; };
+    $(".mv-left", box).innerHTML = `<div class="muted" style="font-size:12px;margin-bottom:6px">Parts: ${esc(parts.join(", "))}</div>
+      <div class="mv-cards">${acts.map(cardA).join("")}${st.custom.map(cardC).join("")}</div>
+      <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button type="button" class="ghost small mv-add">＋ Add a movement</button><button type="button" class="ghost small mv-new">＋ New movement</button></div>`;
+    drawSel();
+  };
+  const drawSel = () => {
+    const sel = $(".mv-sel", box);
+    if (MV.mode === "add") {
+      const have = new Set(st.custom.map((c) => c.movement)), list = (S.movements || []).filter((m) => !m.action && !have.has(m.id));
+      sel.innerHTML = `<div class="row between"><b>Add a movement</b><button type="button" class="ghost small mv-back">Cancel</button></div><input type="search" class="mv-q" placeholder="Search movements…" style="margin-top:6px">
+        <div class="mv-pick">${list.map((m) => `<button type="button" class="mv-card" data-add="${esc(m.id)}" data-text="${esc([m.name, m.description, ...(m.tags || [])].join(" ").toLowerCase())}"><b>${esc(m.name)}</b><span class="muted">${esc(short(m.description || "", 90))}</span>
+          <span class="muted" style="font-size:11px">${moveParts(m).map((p) => `${parts.includes(p) ? "✓" : "✕"} ${esc(p)}`).join(" · ")}</span></button>`).join("") || `<div class="muted">All the catalog's movements are on it. Make a new one with ＋ New movement.</div>`}</div>`;
+      return;
+    }
+    if (MV.mode === "new") {
+      sel.innerHTML = `<div class="row between"><b>A new movement</b><button type="button" class="ghost small mv-back">Cancel</button></div><div class="muted" style="font-size:12px">It goes into Catalog → Templates → Movements first (so any picture can use it), then onto this one. It plays above as you change it.</div>
+        ${movementForm({ steps: [{ part: parts.find((p) => !p.startsWith("mouth")) || parts[0] || "head", kind: "swing" }] })}<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="small mv-new-save">Save to the catalog and add</button></div>`;
+      wireMovementForm(sel, () => { clearTimeout(drawSel.t); drawSel.t = setTimeout(play, 400); });
+      return;
+    }
+    const isAct = !MV.sel.startsWith("c"), c = isAct ? (st.moves[MV.sel] || {}) : st.custom[Number(MV.sel.slice(1))];
+    if (!c) { sel.innerHTML = ""; return; }
+    const mv = isAct ? null : movementOf(c.movement), title = isAct ? MOVE_ACTS[MV.sel][1] : mv?.name || c.name || "Move";
+    const num = (k, l, min, max, stp) => `<label>${l}</label><span class="row" style="gap:8px"><input type="range" class="mvs-${k}" min="${min}" max="${max}" step="${stp}" value="${c[k] ?? 1}" style="flex:1"><span class="mvs-v">${Number(c[k] ?? 1).toFixed(2)}×</span></span>`;
+    sel.innerHTML = `<div class="row between"><b>${esc(title)}</b>${isAct ? "" : `<button type="button" class="ghost small danger mvs-del">Take it off</button>`}</div>
+      <div class="muted" style="font-size:12px">${esc(isAct ? (S.movements || []).find((m) => m.action === MV.sel)?.description || "" : mv?.description || "")}</div>
+      <div class="ss-grid" style="margin-top:8px"><label>On</label><label class="check" style="margin:0"><input type="checkbox" class="mvs-on" ${c.on !== false ? "checked" : ""}> It does this</label>
+        ${num("speed", "Speed", 0.25, 4, 0.05)}${["talk", "blink", "idle"].includes(MV.sel) ? "" : num("amount", "Amount", 0, 3, 0.05)}
+        ${MV.sel === "wave" ? `<label>Arm</label><select class="mvs-part"><option value="">The outer one</option>${["arm-l", "arm-r"].filter((p) => parts.includes(p)).map((p) => `<option value="${p}" ${c.part === p ? "selected" : ""}>${p === "arm-l" ? "Left" : "Right"}</option>`).join("")}</select>` : ""}
+        ${isAct ? "" : `<label>When</label><select class="mvs-when"><option value="">As the movement says (${esc((MOVE_WHEN.find(([k]) => k === (mv?.when || "always")) || MOVE_WHEN[0])[1].toLowerCase())})</option>${MOVE_WHEN.map(([k, l]) => `<option value="${k}" ${c.when === k ? "selected" : ""}>${l}</option>`).join("")}</select>`}
+        <label>Note</label><input class="mvs-note" maxlength="300" value="${esc(c.note || "")}" placeholder="How it should look on this one (agents read it)"></div>
+      ${mv && !mv.builtin ? `<a href="${addr("templates", "movements")}" class="small mvs-open" style="display:inline-block;margin-top:6px">Change the movement itself in the catalog ↗</a>` : ""}`;
+  };
+  const cur = () => (MV.sel.startsWith("c") ? st.custom[Number(MV.sel.slice(1))] : (st.moves[MV.sel] ||= {}));
+  const tidy = () => { Object.keys(st.moves).forEach((k) => { if (!Object.keys(st.moves[k]).length) delete st.moves[k]; }); };
+  const play = () => {
+    let moves = JSON.parse(JSON.stringify(st));
+    if (MV.mode === "new") { const f = readMovementForm($(".mv-sel", box)); moves = { ...moves, custom: [...(moves.custom || []), { steps: f.steps, when: f.when }] }; }
+    playMoves($(".mv-stage", box), { url: "/" + x.url }, moves, $(".mv-with", box).value, x.name);
+  };
+  box.addEventListener("click", async (e) => {
+    const card = e.target.closest("[data-sel]"), add = e.target.closest("[data-add]");
+    if (card) { MV.sel = card.dataset.sel; MV.mode = ""; draw(); return; }
+    if (add) { st.custom.push({ movement: add.dataset.add }); MV.sel = "c" + (st.custom.length - 1); MV.mode = ""; draw(); play(); return; }
+    if (e.target.closest(".mv-add")) { MV.mode = "add"; drawSel(); return; }
+    if (e.target.closest(".mv-new")) { MV.mode = "new"; drawSel(); play(); return; }
+    if (e.target.closest(".mv-back")) { MV.mode = ""; drawSel(); return; }
+    if (e.target.closest(".mvs-del")) { st.custom.splice(Number(MV.sel.slice(1)), 1); MV.sel = "talk"; draw(); play(); return; }
+    if (e.target.closest(".mv-new-save")) {
+      const f = readMovementForm($(".mv-sel", box));
+      if (!f.name) return toast("Give the movement a name.");
+      const d = await call("POST", "movements", f).catch(() => null);
+      if (!d) return;
+      S.movements = [d, ...(S.movements || [])];
+      st.custom.push({ movement: d.id }); MV.sel = "c" + (st.custom.length - 1); MV.mode = "";
+      toast(`“${d.name}” is in Catalog → Templates → Movements, and on “${x.name}”`);
+      draw(); play();
+    }
+  });
+  box.addEventListener("input", (e) => {
+    const c = cur(), t = e.target;
+    if (t.matches(".mvs-speed, .mvs-amount")) { const k = t.matches(".mvs-speed") ? "speed" : "amount"; c[k] = Number(t.value); if (c[k] === 1) delete c[k]; t.parentElement.querySelector(".mvs-v").textContent = Number(t.value).toFixed(2) + "×"; }
+    else if (t.matches(".mvs-note")) { if (t.value.trim()) c.note = t.value.trim(); else delete c.note; }
+    else if (t.matches(".mv-q")) { const q = t.value.trim().toLowerCase(); $$("[data-add]", box).forEach((b) => { b.hidden = !!q && !b.dataset.text.includes(q); }); return; }
+    else return;
+    tidy(); clearTimeout(play.t); play.t = setTimeout(() => { draw(); play(); }, 350);
+  });
+  box.addEventListener("change", (e) => {
+    const c = cur(), t = e.target;
+    if (t.matches(".mvs-on")) { if (t.checked) delete c.on; else c.on = false; }
+    else if (t.matches(".mvs-part")) { if (t.value) c.part = t.value; else delete c.part; }
+    else if (t.matches(".mvs-when")) { if (t.value) c.when = t.value; else delete c.when; }
+    else return;
+    tidy(); draw(); play();
+  });
+  $(".mv-go", box).onclick = play;
+  $(".mv-with", box).onchange = play;
+  const save = async (mv) => {
+    const d = await call("POST", `images/${x.id}`, { moves: (mv.custom || []).length || Object.keys(mv.moves || {}).length ? mv : null }).catch(() => null);
+    if (!d) return;
+    Object.assign(x, { moves: d.moves }); MV.id = "";
+    const at = (S.images || []).findIndex((y) => y.id === x.id); if (at >= 0) S.images[at] = { ...S.images[at], moves: d.moves };
+    toast("Movements saved: scenes use them from now on");
+    $("#modal").close();
+  };
+  $(".mv-save", box).onclick = () => { tidy(); save({ ...(Object.keys(st.moves).length ? { moves: st.moves } : {}), ...(st.custom.length ? { custom: st.custom } : {}) }); };
+  $(".mv-reset", box).onclick = () => { if (confirm("Back to how it moves as built (every change here goes)?")) save({}); };
+  $("#modal").addEventListener("close", () => { $(".mv-stage", box)?._stop?.(); MV.id = ""; }, { once: true });
+  draw(); play();
 }
 const RIG_ACTS = [["mouth-open", "talks"], ["eyes", "blinks"], ["eye-l", "blinks"], ["arm-r", "waves"], ["arm-l", "waves"], ["leg-l", "walks"], ["head", "nods"]];
 const rigSummary = (rig) => [...new Set(RIG_ACTS.filter(([p]) => rig.includes(p)).map(([, a]) => a))].join(", ") || `${rig.length} parts`;
@@ -3671,14 +4027,8 @@ function wireImageLibrary() {
     });
     fig.addEventListener("mouseleave", () => { stop?.(); stop = null; $(".lt-hover", fig)?.remove(); });
   });
-  $("#im-file").onchange = async (e) => {
-    for (const f of [...e.target.files]) {
-      $("#im-note").textContent = "Adding " + f.name + "…";
-      await call("POST", `images/upload?name=${encodeURIComponent(f.name.replace(/\.[^.]*$/, ""))}${userTag(TAGF.img, IMG_AUTO) ? `&tags=${encodeURIComponent(TAGF.img)}` : ""}`, f, { "X-Filename": encodeURIComponent(f.name) }).catch(() => {});
-    }
-    toast("Added to your images");
-  };
-  $("#im-new").onclick = newSvgDialog;
+  $("#im-add").onclick = () => addDialog("images");
+  wireMTabs("images", () => { renderPage(); lazyMedia(); });
   const again = () => { delete PG.img; renderPage(); lazyMedia(); };
   wireTagFilter("img", again);
   wireSearch("img", again);
@@ -5002,10 +5352,12 @@ function renderProject(p) {
       </dl>
       </div>
     </div>
-    <nav class="re-tabs pj-tabs" role="tablist" aria-label="The project">${[["videos", `Videos <span class="muted">${reels.length}</span>`], ["defaults", "Defaults for every video"], ["crop", "Crop, formats &amp; watermarks"], ...(isClipping(p) ? [] : [["images", "Images &amp; videos"]])]
+    <nav class="re-tabs pj-tabs" role="tablist" aria-label="The project">${[["videos", `Videos <span class="muted">${reels.length}</span>`], ["defaults", "Default settings"], ["crop", "Branding"], ...(isClipping(p) ? [] : [["images", "Components"]])]
+      .concat([["instructions", `User instructions <span class="muted">${(S.instructions || []).filter((x) => x.project === p.id).length}</span>`]])
       .map(([k, l]) => `<button type="button" role="tab" class="re-tab ${k === PJ_TAB ? "on" : ""}" data-pj-tab="${k}" aria-selected="${k === PJ_TAB}">${l}</button>`).join("")}</nav>
+    <div class="card nofold pj-pane" id="proj-ui" data-pj="instructions" ${PJ_TAB === "instructions" ? "" : "hidden"}>${projectInstructions(p)}</div>
     <div class="card nofold pj-pane" id="proj-crop" data-pj="crop" ${PJ_TAB === "crop" ? "" : "hidden"}>
-      <div class="row between"><h3>Crop, formats &amp; watermarks</h3><span class="muted crop-sum" style="font-size:12px">${esc(cropsSummary(p.crop, p.crops))}</span></div>
+      <div class="row between"><h3>Branding</h3><span class="muted crop-sum" style="font-size:12px">${esc(cropsSummary(p.crop, p.crops))}</span></div>
       ${cropVersions(p.crop, p.crops || [], fmt, p.id)}
       ${brandPanel(p.brand)}
       <div class="row" style="margin-top:12px"><button type="button" id="crop-save" data-save disabled>Save crop</button>
@@ -5016,7 +5368,8 @@ function renderProject(p) {
       <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small pj-from-img" data-tip="Add one of your images (Catalog → Images) to this project: every video's scenes can then use it">＋ From your images</button>
         <span class="muted" style="font-size:12px">Every video in this project can use these, next to its own (its Components → Images).</span></div>
       ${storyPanel(p.images || [], { project: true })}</div></details>
-      <details class="pd-sec" id="pj-vids"><summary>Videos</summary>${videoCardsPanel(Cards_videos(p), { project: true, id: "proj-vcards" })}</details></div>`}
+      <details class="pd-sec" id="pj-vids"><summary>Videos</summary>${videoCardsPanel(Cards_videos(p), { project: true, id: "proj-vcards" })}</details>
+      <details class="pd-sec" id="pj-auds"><summary>Audio</summary>${projectAudios(p)}</details></div>`}
     <div class="card nofold pj-pane" data-pj="videos" ${PJ_TAB === "videos" ? "" : "hidden"}>
       <div class="row between"><h3>Videos in this project</h3><span class="muted" style="font-size:12px">${reels.length}</span></div>
       ${reels.length ? (() => {
@@ -5034,6 +5387,8 @@ function renderProject(p) {
     foldsButton();
   });
   wireMore();
+  wireProjectInstructions(p);
+  wireProjectAudios(p);
   projCtl?.wire(() => { delete PG["proj" + p.id]; render(); }); projCtl = null;   // a new filter, search or order starts at page 1
   wirePageBars($("#main"), () => render());
   wireVideoPlayer($("#main"));
@@ -5211,11 +5566,11 @@ const siteAreasCrop = (site, shape) => {   // the smallest crop that cuts the si
 };
 function defaultsCard(p) {
   const site = siteOf(p.site), times = projectTimes(p);
-  const a = p.audio || {}, mode = a.mode || "clips", aud = S.audio || [], imgs = S.images || [];
+  const a = p.audio || {}, mode = a.mode || "clips", mine = p.audios || [], aud = [...(S.audio || [])].sort((x, y) => (mine.includes(y.id) ? 1 : 0) - (mine.includes(x.id) ? 1 : 0)), imgs = S.images || [];   // Components → Audio first
   const tmode = p.thumb_mode || "template";
   const pdf = styleFields(p, SS_DEFAULTS, null, p.templates || [], true);   // its settings' rows, for the Voice and Style sections
   return `<div class="card" id="proj-defaults">
-    <div class="row between"><h3>Defaults for every video</h3>${help("Every new video in this project starts with these. Each video (and each clip) can still change its own on its page.")}</div>
+    <div class="row between"><h3>Default settings</h3>${help("Every new video in this project starts with these. Each video (and each clip) can still change its own on its page.")}</div>
     <details class="pd-sec" id="pd-trim"><summary>Cuts<span class="ep-hint">${esc(timesText(times))}</span></summary>
       <div class="row" style="gap:6px;margin-top:4px"><span class="muted" style="font-size:12px">Parts cut out of every new clip</span>
         ${help(`Parts of each clip with a mark on the whole picture, cut out when its video arrives: an intro, an end card, a flash in the middle. They start as ${site?.name || "the site"}'s timed marks in Connections (↺ goes back to them).`)}
@@ -5571,7 +5926,7 @@ function sceneFields(c = {}, above = SS_DEFAULTS, preferred = []) {
     <label>Camera</label><input data-sc="camera" list="${id}" maxlength="80" value="${esc(c.camera || "")}" placeholder="${above.camera ? esc(`Same as the video (${above.camera})`) : "e.g. slow push-in"}">${dl}
     <label>Length</label><span class="row" style="gap:6px"><input data-sc="length" type="number" min="0.5" max="600" step="0.5" value="${c.length ?? ""}" style="width:90px" placeholder="auto"><span class="muted" style="font-size:12px">seconds (empty = as long as the narration)</span></span>
     <label>Made</label>${makerPick('data-sc="maker"', c.maker, `Same as the video (${makerName(above.maker)})`)}
-    <label>Template ${help("Only this video's and its project's templates are listed. For more here, add them first: this video's Components → Templates, or the project's page → Defaults for every video → Templates.")}</label>${tplSelect('data-sc="template"', c.template, `Same as the video (${ssShow("template", above.template)})`, preferred, true)}
+    <label>Template ${help("Only this video's and its project's templates are listed. For more here, add them first: this video's Components → Templates, or the project's page → Default settings → Templates.")}</label>${tplSelect('data-sc="template"', c.template, `Same as the video (${ssShow("template", above.template)})`, preferred, true)}
   </div>
   ${(c.template_check || []).length ? `<div class="tp-check">⚠ ${esc(tplOf(c.template_effective)?.name || "The template")}: ${c.template_check.map(esc).join("; ")}</div>` : c.template_effective ? `<div class="tp-ok">✓ It has what “${esc(tplOf(c.template_effective)?.name || "")}” needs.</div>` : ""}
   <details class="clip-prompt"><summary>Change the template for this scene only${Object.keys({ ...(c.overrides || {}), ...(c.template_settings || {}) }).length ? ` (${[...new Set([...Object.keys(c.overrides || {}), ...Object.keys(c.template_settings || {})])].map(kindName).join(", ")})` : ""}</summary>
@@ -5604,7 +5959,7 @@ function captionSection(r) {
       <option value="" ${own ? "" : "selected"}>Same as the project (${projOff ? "no captions" : "caption it on a site"})</option>
       <option value="none" ${own === "none" ? "selected" : ""}>No captions</option>
       <option value="site" ${own === "site" ? "selected" : ""}>Caption it on a site</option></select></label>
-      ${help("No captions: the plain video is posted, even if a captioned version was made. The project's default is in its page → Defaults for every video → Captions.")}</div>`;
+      ${help("No captions: the plain video is posted, even if a captioned version was made. The project's default is in its page → Default settings → Captions.")}</div>`;
   if (r.captions_off) return `<details class="join-ed" id="cap-ed"><summary>Captions<span class="ep-hint">no captions</span></summary><div class="snd-body">${choice}
     <div class="muted" style="font-size:12px">The plain video is posted.</div></div></details>`;
   if (!r.final) return `<details class="join-ed" id="cap-ed"><summary>Captions<span class="ep-hint">build first</span></summary><div class="snd-body">${choice}
@@ -5985,6 +6340,15 @@ function morphBadge(m) {
   if (m.flip) w.push("flipped"); if (m.focus_x != null && (v("focus_x") !== 50 || v("focus_y") !== 50) && (m.focus_y != null || m.focus_x != null)) w.push("focus moved");
   return w.slice(0, 3).join(" · ");
 }
+// The scenes around one (left-out ones skipped), and where a background kept from the scene before comes from.
+const sceneAt = (r, c, step) => { const l = r.clips || []; let i = l.findIndex((x) => x.id === c.id) + step; while (i >= 0 && i < l.length && l[i].edit?.skip) i += step; return i >= 0 && i < l.length ? l[i] : null; };
+function bgClipOf(r, c) {   // BG → Same as the scene before: its picture or video, look and motion (followed back through a chain)
+  let x = c, n = 0;
+  while (x?.bg?.same && n++ < 60) x = sceneAt(r, x, -1);
+  return x;
+}
+const sceneSecs = (c) => { const words = String(c.narration || "").split(/\s+/).filter(Boolean).length;
+  return Number(c.length) || (c.voice?.duration ? Math.round((c.voice.duration + 0.8) * 10) / 10 : words ? Math.min(60, Math.max(3, Math.round((words / 2.5 + 1.2) * 10) / 10)) : 5); };
 function sceneParts(r, c, settingsNow = null) {
   const t = tplOf(c.template_effective);
   if (!t) return null;
@@ -5993,21 +6357,24 @@ function sceneParts(r, c, settingsNow = null) {
   const settings = settingsNow || Object.fromEntries(TPL_SLOTS.map((k) => [k, { ...(ov[k] ? {} : t.settings?.[k] || {}), ...(c.template_settings?.[k] || {}) }]));
   const all = [...(reelProject(r)?.images || []), ...(r.images || [])];
   const refs = (c.image_refs || []).map((id) => all.find((x) => x.id === id)).filter(Boolean);
-  const own = c.images || {}, img = (id) => picOf(r, id), imgUrl = (id) => img(id)?.url || "";   // a card (or an older Catalog id)
+  const bc = c.bg?.same ? bgClipOf(r, c) || c : c, bown = bc.images || {}, bbg = bc.bg?.same ? {} : bc.bg || {};   // where its background comes from
+  const own = c.images || {}, img = (id) => picOf(r, id), imgUrl = (id) => { const p = img(id); if (p?.url && p.image?.moves) URL_MOVES[p.url] = p.image.moves; return p?.url || ""; };   // a card (or an older Catalog id); its Movements by its address
   const gen = (id) => !!img(id)?.card?.gen;   // a card generated at Compile (first): not missing
-  const places = own.place ? [{ name: img(own.place)?.name || "its place", url: imgUrl(own.place), gen: gen(own.place) }] : refs.filter((x) => x.kind === "place").map((x) => ({ name: x.name, url: storyPic(x) }));
+  const places = bown.place ? [{ name: img(bown.place)?.name || "its place", url: imgUrl(bown.place), gen: gen(bown.place) }] : bc !== c ? [] : refs.filter((x) => x.kind === "place").map((x) => ({ name: x.name, url: storyPic(x) }));
   const people = (own.characters || []).length ? own.characters.map((id) => ({ name: img(id)?.name || "a character", url: imgUrl(id), gen: gen(id) }))
     : refs.filter((x) => x.kind === "character").map((x) => ({ name: x.name, url: storyPic(x) }));
   const ownThings = (own.things || []).map((id, k) => ({ u: imgUrl(id), m: own.morphs?.[`things.${k}`] })).filter((x) => x.u);
   const things = ownThings.length ? ownThings.map((x) => x.u) : refs.filter((x) => x.kind === "thing").map(storyPic).filter(Boolean).slice(0, 3);
-  const bgv = vidRefOf(r, c.bg?.video)?.video, bgVideo = bgv ? { url: vidUrl(bgv) + (c.bg.start ? `#t=${+Number(c.bg.start).toFixed(2)}` : "") } : null;   // its BG tab: a video, or motion over the picture
-  const morphs = { place: own.place || bgVideo ? own.morphs?.place : null, chars: (own.characters || []).length ? own.characters.map((_, k) => own.morphs?.[`characters.${k}`] || null) : [], things: ownThings.map((x) => x.m || null) };
-  const words = String(c.narration || "").split(/\s+/).filter(Boolean).length;
-  const duration = Number(c.length) || (c.voice?.duration ? Math.round((c.voice.duration + 0.8) * 10) / 10 : words ? Math.min(60, Math.max(3, Math.round((words / 2.5 + 1.2) * 10) / 10)) : 5);
-  const need = blockOf(slots.layout)?.needs?.characters ?? 0;
-  const missing = [...(!bgVideo && !(c.bg?.video && vidRefOf(r, c.bg.video)?.card?.gen) && places.length && !places.some((x) => x.url || x.gen) ? [`a picture of ${places[0].name}`] : []), ...people.slice(0, need).filter((x) => !x.url && !x.gen).map((x) => `a picture of ${x.name}`)];
+  const bgv = vidRefOf(r, bbg.video)?.video, bgVideo = bgv ? { url: vidUrl(bgv) + (bbg.start ? `#t=${+Number(bbg.start).toFixed(2)}` : "") } : null;   // its BG tab: a video, or motion over the picture
+  const morphs = { place: bown.place || bgVideo ? bown.morphs?.place : null, chars: (own.characters || []).length ? own.characters.map((_, k) => own.morphs?.[`characters.${k}`] || null) : [], things: ownThings.map((x) => x.m || null) };
+  const duration = sceneSecs(c);
+  let keepBgIn = 0;   // kept from the scene before: its background's movement goes on from where those scenes left it
+  if (bc !== c) for (let x = sceneAt(r, c, -1), n = 0; x && n < 60; x = x.id === bc.id ? null : sceneAt(r, x, -1), n++) keepBgIn += sceneSecs(x);
+  const nx = sceneAt(r, c, 1), keepBgOut = !!nx?.bg?.same;   // the next scene keeps this background: the transition leaves it in place
+  const need = !ov.layout && Number.isFinite(t.needs?.characters) ? t.needs.characters : blockOf(slots.layout)?.needs?.characters ?? 0;   // the template's What it needs (the owner may set it)
+  const missing = [...(!bgVideo && !(bbg.video && vidRefOf(r, bbg.video)?.card?.gen) && places.length && !places.some((x) => x.url || x.gen) ? [`a picture of ${places[0].name}`] : []), ...people.slice(0, need).filter((x) => !x.url && !x.gen).map((x) => `a picture of ${x.name}`)];
   return { slots, settings, duration, missing,
-    content: { subtitles: r.setup?.subtitles !== false, place: places.map((x) => x.url).find(Boolean) || "", ...(bgVideo ? { bgVideo } : c.bg?.motion ? { motion: c.bg.motion } : {}), chars: people.slice(0, need).map((x) => x.url).filter(Boolean), things, morphs, ownThings: (own.things || []).length ? things.length : 0, thingSizes: own.thing_sizes || [], text: c.on_screen_text || "", narration: c.narration || "",
+    content: { subtitles: r.setup?.subtitles !== false, place: places.map((x) => x.url).find(Boolean) || "", ...(bgVideo ? { bgVideo } : bbg.motion ? { motion: bbg.motion } : {}), ...(keepBgIn ? { keepBgIn } : {}), ...(keepBgOut ? { keepBgOut } : {}), chars: people.slice(0, need).map((x) => x.url).filter(Boolean), things, morphs, ownThings: (own.things || []).length ? things.length : 0, thingSizes: own.thing_sizes || [], text: c.on_screen_text || "", narration: c.narration || "",
       ...(c.voice?.words?.length ? { words: c.voice.words.map((w) => ({ ...w, start: w.start + 0.15, end: w.end + 0.15 })) } : {}) } };
 }
 // ---- Expressive voices (Voice made → Expressive: new projects start with it; older ones only if chosen). The project's emotion table: each emotion's
@@ -6172,6 +6539,7 @@ function clipInspector(r, c, i, projSite, scriptOnly) {
     </details>
     <details class="pd-sec scene-more" id="cs-scene"><summary>Scene<span class="ep-hint">${sceneSummary(c) ? esc(sceneSummary(c)) : "narration, on-screen text, camera, length"}</span></summary>${sceneFields(c, r.setup || SS_DEFAULTS, [...(reelProject(r)?.templates || []), ...(r.templates || [])])}</details>
     ${sceneBg(r, c)}
+    ${sceneTransition(r, c)}
     ${scenePictures(r, c)}
     ${voiceBox(r, c)}
     ${scriptOnly || mk.here ? "" : `<details class="pd-sec" id="cs-prompt"><summary>Prompt that's copied</summary><div class="full-prompt">${esc(c.full_prompt)}</div></details>`}
@@ -6740,13 +7108,18 @@ function finalInfoBody(r) {
       <button class="ghost icon-only" id="reveal" data-tip="Show in Finder" aria-label="Show in Finder">📂</button></div></div>`;
 }
 function publishInfo(r) {
-  if (!r.final) return `<div class="re-sec muted">Build the video first; then it can be posted from the dashboards.</div>`;
-  return `<div class="re-sec"><h3 class="re-h">Publish</h3>${PLATFORMS().map((pl) => {
+  const byHand = `<div class="re-sec pub-hand"><h3 class="re-h">Posted by hand</h3>${r.posted
+    ? `<div class="row" style="gap:8px;flex-wrap:wrap"><span class="badge posted">✓ Marked as posted</span><span class="muted" style="font-size:12px">${esc(fmtDate(r.posted.at))}${r.posted.where ? ` · ${esc(r.posted.where)}` : ""}</span>${r.posted.url ? `<a href="${esc(r.posted.url)}" target="_blank" rel="noopener" style="font-size:12px">View ↗</a>` : ""}
+        <button type="button" class="ghost small pub-unmark">Mark as not posted</button></div>`
+    : `<div class="row" style="gap:8px;flex-wrap:wrap"><span class="muted" style="font-size:12px">Posted it yourself (another app, account or site)? Mark it, so lists and filters count it as posted.</span><button type="button" class="ghost small pub-mark">Mark as posted…</button></div>`}</div>`;
+  if (!r.final) return `<div class="re-sec muted">Build the video first; then it can be posted from the dashboards.</div>${byHand}`;
+  return `${byHand}<div class="re-sec"><h3 class="re-h">Publish</h3>${PLATFORMS().map((pl) => {
     const recs = recsOf(r, pl);
     if (!recs.length) return `<div class="row" style="margin-top:6px">${platformIcon(pl, 16)} <span class="muted" style="font-size:12px">${PLAT[pl].name}: this project isn't linked to any ${pl === "instagram" ? "account" : "channel"} (Edit project → Publish to).</span></div>`;
     return recs.map(([acc, x]) => `<div class="row" style="margin-top:6px">${platformIcon(pl, 16)} <b>${esc(accLabel(pl, acc))}</b>${stateBadge(x.state)}
       ${pl === "youtube" ? `<span class="badge">${kindLabel(r)}</span>` : ""}
       <button class="ghost small" data-dash="${pl}" data-acc="${esc(acc)}">Open in dashboard</button>
+      ${x.state === "posted" ? `<button class="ghost small" data-mark="0" data-pl="${pl}" data-acc="${esc(acc)}" data-tip="${x.manual ? "It was marked by hand" : "Only if it's gone from there"}">Mark as not posted</button>` : ["uploading", "scheduled"].includes(x.state) ? "" : `<button class="ghost small" data-mark="1" data-pl="${pl}" data-acc="${esc(acc)}" data-tip="Posted it there yourself? Mark it as posted">Mark as posted</button>`}
       ${x.permalink || x.url ? `<a href="${esc(x.permalink || x.url)}" target="_blank" rel="noopener" style="font-size:12px">View ↗</a>` : ""}</div>
       ${x.why_not ? `<div class="muted" style="font-size:12px">${esc(x.why_not)}</div>` : ""}`).join("");
   }).join("")}</div>`;
@@ -7183,7 +7556,7 @@ function renderReel(light) {
     if (RE.btab === "style") {
       const f = styleFields(r, projectSS(p), "the project", [...(p.templates || []), ...(r.templates || [])], true);
       const own = (ks) => ks.filter((k) => r[k] != null && r[k] !== "").length, hint = (ks) => own(ks) ? `${own(ks)} of its own` : "the project's";
-      return `<div class="re-sec" id="video-style"><div class="row" style="gap:6px"><h3 class="re-h">Setup</h3>${help("How the studio makes this video: the narration's language and voice, words on the video, the template, how its scenes are made and their camera move, and the music. Empty = the project's (its page → Defaults for every video → Voice & style). A scene can still choose its own maker and camera (Clip tab → Scene).")}</div>
+      return `<div class="re-sec" id="video-style"><div class="row" style="gap:6px"><h3 class="re-h">Setup</h3>${help("How the studio makes this video: the narration's language and voice, words on the video, the template, how its scenes are made and their camera move, and the music. Empty = the project's (its page → Default settings → Voice & style). A scene can still choose its own maker and camera (Clip tab → Scene).")}</div>
       <details class="pd-sec" id="su-voice"><summary>Voice<span class="ep-hint">${hint(["language", "voice", "voice_style", "voice_model"])}</span></summary><div class="ss-grid">${f.language}${f.voice}${f.voice_style}${f.voice_model}</div></details>
       <details class="pd-sec" id="su-words"><summary>Subtitles<span class="ep-hint">${hint(["subtitles"])}</span></summary><div class="ss-grid">${f.subtitles}</div></details>
       <details class="pd-sec" id="su-scenes"><summary>Visuals<span class="ep-hint">${hint(["template", "camera", "maker", "music_mood", "sound"])}</span></summary><div class="ss-grid">${setupTemplate(r, p)}${f.camera}${f.maker}${f.music_mood}<label>Music (sound)</label><select data-vsound><option value="">${esc(`The template's`)}</option>${TPL().blocks.filter((b) => b.kind === "sound").map((b) => `<option value="${esc(b.id)}" ${r.sound === b.id ? "selected" : ""}>${esc(b.name)}${b.builtin ? "" : " (yours)"}</option>`).join("")}</select></div></details>
@@ -7372,6 +7745,9 @@ function renderReel(light) {
   wireVideoCards($("#vcards-ed"), `reels/${r.id}/videos`, r.videos || [], `“${short(r.title)}”`);
   $(".cmp-from-img")?.addEventListener("click", () => addFromImages(`reels/${r.id}/images`, `“${short(r.title)}”`));
   $$("[data-dash]").forEach((b) => b.onclick = () => { prefs["dash" + b.dataset.dash + "filter"] = "all"; openDash(b.dataset.dash, b.dataset.acc, r.id); });
+  $$("[data-mark]").forEach((b) => b.onclick = () => markPosted(r, b.dataset.pl, b.dataset.acc, b.dataset.mark === "1"));
+  $(".pub-mark")?.addEventListener("click", () => markPosted(r, "", "", true));
+  $(".pub-unmark")?.addEventListener("click", () => markPosted(r, "", "", false));
   const el = $(".re-clip[data-clip]");
   if (!el || !c) return;
   const i = ci, base = `reels/${r.id}/clips/${c.id}`;
@@ -7446,6 +7822,7 @@ function renderReel(light) {
   $$(".sp-morph", el).forEach((b) => b.onclick = () => { const k = `${c.id}:${b.dataset.mk}`; if (MORPH_OPEN.has(k)) MORPH_OPEN.delete(k); else MORPH_OPEN.add(k); KEEP_OPEN.add(b.dataset.mk === "place" ? "cs-bg" : "cs-pics"); render(); });
   wireMorphs(el, r, c, i, base);
   wireSceneBg(el, r, c, i, base);
+  wireSceneTransition(el, r, c, i, base);
   $$(".sp-del", el).forEach((b) => b.onclick = () => { const n = Number(b.dataset.i), now = dropThing(c, n);
     editStep(`Took thing ${n + 1} out of ${clipLabel(c, i)}`, base, now, { images: c.images || {} }, pagePath(), false).catch(() => {}); });
   $$("[data-pic]", el).forEach((btn) => btn.addEventListener("click", async () => {   // this scene's own pictures, chosen in the picker
@@ -7607,7 +7984,8 @@ function wireStory(box, path, items, whose) {
 // app (templates/); yours are copies in user-data/catalog/. The previews below play them with sample pictures.
 const TPL = () => S.templates || { kinds: [], blocks: [], templates: [] };
 const TPL_SLOTS = ["layout", "background", "character", "things", "big_text", "captions", "camera", "transition", "sound"];
-const blockOf = (id) => TPL().blocks.find((b) => b.id === id);
+const DRAFT_BLOCKS = {};   // a block being made or changed, played in its preview before it's saved
+const blockOf = (id) => DRAFT_BLOCKS[id] || TPL().blocks.find((b) => b.id === id);
 const tplOf = (id) => TPL().templates.find((t) => t.id === id);
 const kindName = (k) => (TPL().kinds.find(([x]) => x === k) || [k, k])[1];
 const kindNote = (k) => (TPL().kinds.find(([x]) => x === k) || [])[2] || "";
@@ -7620,7 +7998,7 @@ const SAMPLE = { place: "/template-samples/place.svg", chars: ["/template-sample
 const tpUsedBy = (id) => S.projects.filter((p) => p.template === id || (p.templates || []).includes(id));
 
 // The menu along the top of Resources → Catalog (it was called Templates): templates, each kind of block, and your own audio and pictures.
-const tpTabs = (tab) => TP_TABS.map((k) => `<a href="${addr("templates", k)}" class="pt-tab ${k === tab ? "on" : ""}">${k === "templates" ? "▤ Templates" : k === "motion" ? "🎞 Motion Instructions" : k === "audios" ? "🎵 Audios" : k === "videos" ? "📹 Videos" : "🖼 Images"}
+const tpTabs = (tab) => TP_TABS.filter((k) => k !== "motion" && k !== "movements").map((k) => `<a href="${addr("templates", k)}" class="pt-tab ${k === tab || (k === "templates" && (tab === "motion" || tab === "movements")) ? "on" : ""}">${k === "templates" ? "▤ Templates" : k === "motion" ? "🎞 Template blocks" : k === "audios" ? "🎵 Audios" : k === "videos" ? "📹 Videos" : "🖼 Images"}
   <span class="pt-n">${k === "templates" ? TPL().templates.length : k === "motion" ? TPL().blocks.length : k === "audios" ? (S.audio || []).length : k === "videos" ? (S.videos || []).length : (S.images || []).length}</span></a>`).join("");
 // Catalog → Audios / Images: the same files as Catalog → Audios / Images (one library), with adding,
 // and Openverse for audio. Sound blocks pick a track from here; background blocks a picture.
@@ -7630,7 +8008,7 @@ function renderTemplateMedia(tab) {
     $("#main").innerHTML = `
     <nav class="page-tabs" aria-label="Catalog"><span class="pt-title">${appIcon("templates", 22)} Catalog</span>${tpTabs(tab)}</nav>
     <div class="card"><div class="row" style="gap:6px"><h2>Videos</h2>
-      ${help("Short videos to play behind a scene (a scene's BG tab → Video): uploaded, or free ones from Wikimedia Commons. Each is kept at the quality you choose, without sound, only the part you keep. A project or video picks the ones it uses (the project's Defaults for every video → Videos, a video's Components → Videos); a scene offers only those.")}</div></div>
+      ${help("Short videos to play behind a scene (a scene's BG tab → Video): uploaded, or free ones from Wikimedia Commons. Each is kept at the quality you choose, without sound, only the part you keep. A project or video picks the ones it uses (the project's Default settings → Videos, a video's Components → Videos); a scene offers only those.")}</div></div>
     ${videoLibrary()}`;
     wireVideoLibrary(); foldCards(); lazyMedia();
     return;
@@ -7662,7 +8040,7 @@ function mediaEdit(kind, id, tab) {
   if (!x) return;
   const what = MEDIA_KINDS[kind][0], img = kind === "images";
   const canCut = img && !x.parent && x.kind === "picture";
-  const tabs = [["details", "Details"], ...(canCut ? [["cutout", "Remove background"]] : []), ["score", "Accuracy score"]];
+  const tabs = [["details", "Details"], ...(img && (x.rig || []).length ? [["moves", "Movements"]] : []), ...(canCut ? [["cutout", "Remove background"]] : []), ["score", "Accuracy score"]];
   let on = tab || ME_TAB[kind] || "details";
   if (!tabs.some(([k]) => k === on)) on = "details";
   const pic = img ? `<img class="me-pic ${x.kind === "svg" ? "is-svg" : ""}" src="/${esc(x.url)}" alt="">` : kind === "videos" && x.poster_url ? `<img class="me-pic" src="${esc(vidPoster(x))}" alt="">` : "";
@@ -7682,6 +8060,7 @@ function mediaEdit(kind, id, tab) {
       ${x.credit ? `<label>Credit line</label><div class="row" style="gap:8px;align-items:flex-start"><div class="muted grow" style="font-size:12px">${esc(x.credit)}</div><button type="button" class="ghost small me-credit">Copy</button></div>` : ""}
       <div class="row between" style="margin-top:16px"><button type="button" class="ghost danger me-del">Delete</button><span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" data-save>Save</button></span></div>
     </div>
+    ${img && (x.rig || []).length ? `<div class="me-pane" data-mp="moves" ${on === "moves" ? "" : "hidden"}>${movesPanel(x)}</div>` : ""}
     ${canCut ? `<div class="me-pane" data-mp="cutout" ${on === "cutout" ? "" : "hidden"}>${cutoutPanel(x)}</div>` : ""}
     <div class="me-pane" data-mp="score" ${on === "score" ? "" : "hidden"}>${scorePanel(kind, x)}</div>`,
   async (fd) => {
@@ -7700,6 +8079,7 @@ function mediaEdit(kind, id, tab) {
     $$("[data-me]", root).forEach((t) => { t.classList.toggle("on", t === b); t.setAttribute("aria-selected", String(t === b)); });
     $$(".me-pane", root).forEach((p) => { p.hidden = p.dataset.mp !== on; });
   });
+  if ($(".mv-box", root)) wireMovesPanel(root, x);
   $(".me-credit", root)?.addEventListener("click", () => navigator.clipboard.writeText(x.credit).then(() => toast("Credit copied"), () => toast("Couldn't copy")));
   $(".me-del", root).onclick = async () => {
     if (!confirm(`Delete “${x.name}”? It moves to Recently deleted (⚙ ▾), where you can restore it.`)) return;
@@ -7847,7 +8227,7 @@ function wireScorePanel(box, kind, x) {
 // Short videos kept to play behind a scene (its BG tab). Each comes in at the quality chosen (a darkened or blurred
 // background needs only 480 or 720), as MP4 without sound, only the part wanted (start, length). From Wikimedia Commons
 // the smallest of its own copies that's still good enough is downloaded. Projects and videos list the ones they use
-// (Defaults for every video → Videos; Components → Videos); a scene's BG tab offers only those.
+// (Default settings → Videos; Components → Videos); a scene's BG tab offers only those.
 const VQ_LABEL = { original: "Original (largest file)", 1080: "1080p", 720: "720p (good for most)", 480: "480p (enough for a dark or blurred background)", 360: "360p (smallest)" };
 const VQ = { quality: "720", start: "", length: "" };   // how new videos come in (uploads and Commons)
 const vidOf = (id) => (S.videos || []).find((x) => x.id === id);
@@ -7860,7 +8240,7 @@ const qualitySelect = (cls, val, tip) => `<select class="${cls}" style="width:au
 const spanFields = (cls) => `<span class="row" style="gap:4px;font-size:12px" data-tip="Keep only part of it (empty = from the start, all of it). Shorter is smaller: a scene's background loops anyway."><span class="muted">From</span><input type="number" class="${cls}-start" min="0" step="0.5" value="${esc(VQ.start)}" placeholder="0" style="width:64px"><span class="muted">s, keep</span><input type="number" class="${cls}-len" min="0" max="600" step="0.5" value="${esc(VQ.length)}" placeholder="all" style="width:64px"><span class="muted">s</span></span>`;
 const SOURCES_VIDEO = { commonsv: ["Wikimedia Commons", "Free videos (time-lapses, nature, space, cities)", () => commonsVideoBox(), () => wireCommonsVideo()] };
 function videoLibrary() {
-  const every = S.videos || [], hiddenN = every.filter((x) => x.hidden).length, all = SHOW_HIDDEN_VID ? every : every.filter((x) => !x.hidden), tf = tagFilter("vid", all, vidTagsOf);
+  const vtab = mTab("videos"), every = (S.videos || []).filter((x) => inMTab("videos", vtab, x)), hiddenN = every.filter((x) => x.hidden).length, all = SHOW_HIDDEN_VID ? every : every.filter((x) => !x.hidden), tf = tagFilter("vid", all, vidTagsOf);
   const shown = tf.list.filter((x) => matches("vid", [mediaText(x), ...vidTagsOf(x)].join(" ")));
   const item = (x) => `<figure class="img-item vid-item ${x.hidden ? "is-hidden" : ""}" data-vid="${esc(x.id)}"><div class="vid-pic">${vidPoster(x) ? `<img data-src="${esc(vidPoster(x))}" alt="">` : ""}<span class="vid-len">${secs(x.duration)} s</span></div>
       <figcaption><span class="im-nm" data-tip="${esc(x.name)}">${esc(x.name)}</span>
@@ -7869,12 +8249,9 @@ function videoLibrary() {
         <span class="im-tagline">${(x.tags || []).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("") || `<span class="muted">no tags of yours</span>`}</span>
         <span class="muted im-src">${esc(vqName(x.quality))}${x.width ? ` · ${x.width}×${x.height}` : ""} · ${esc(mbOf(x.size))} · ${x.source === "commons" ? `<a href="${esc(x.landing || "#")}" target="_blank" rel="noopener" data-tip="${esc(x.credit || "")}">Commons ${esc(x.license === "cc0" ? "CC0" : x.license === "pd" ? "public domain" : x.license_name || "")}</a>` : "uploaded"}</span></figcaption></figure>`;
   const pg = pageOf("vid", shown), bar = pageBar("vid", pg, shown.length);
-  return `<div class="card nofold" id="vid-lib"><div class="row between"><h3>Your videos</h3><span class="muted" style="font-size:12px">${all.length} video${all.length === 1 ? "" : "s"} · ${esc(mbOf(all.reduce((a, x) => a + (x.size || 0), 0)))}</span></div>
-    <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><label class="small" style="margin:0;cursor:pointer;color:var(--accent)">Add video files…<input type="file" id="vid-file" accept="video/mp4,video/quicktime,video/webm,.m4v" multiple hidden></label>
-      ${Object.entries(SOURCES_VIDEO).map(([k, [l, tip]]) => `<button type="button" class="ghost small src-btn" data-vsource="${k}" data-tip="${esc(tip)}: search and save into your videos">🔎 ${esc(l)}</button>`).join("")}
+  return `<div class="card nofold" id="vid-lib">${mTabsBar("videos")}<div class="row between" style="margin-top:10px"><h3>${vtab ? esc(vtab.name) : "Your videos"}</h3><span class="muted" style="font-size:12px">${all.length} video${all.length === 1 ? "" : "s"} · ${esc(mbOf(all.reduce((a, x) => a + (x.size || 0), 0)))}</span></div>
+    <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><button type="button" class="small" id="vid-add" data-tip="Upload video files, or find free ones on Wikimedia Commons">＋ Add videos</button>
       <span class="grow"></span><label class="check" style="margin:0" data-tip="Also show the hidden videos"><input type="checkbox" id="vid-hidden" ${SHOW_HIDDEN_VID ? "checked" : ""}> Show hidden${hiddenN ? ` (${hiddenN})` : ""}</label>${searchBox("vid", "Search names, descriptions, aliases, tags…")}</div>
-    <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><span class="muted" style="font-size:12px">New videos come in at</span>${qualitySelect("vq-q", VQ.quality, "Its short side at most this. A background that's darkened or blurred needs only 480 or 720, and takes far less space.")}${spanFields("vq")}
-      ${help("Videos are kept without sound (backgrounds play muted) as MP4, at the quality chosen here. Lower is smaller on disk and quicker to render; scenes darken and soften backgrounds anyway. Only the part you keep (From, keep … s) is saved.")}</div>
     <span class="muted" id="vid-note" style="font-size:12px"></span>
     ${tf.html}
     <div data-pg-anchor="vid"></div>${bar}<div class="img-grid">${pg.items.map(item).join("") || `<div class="empty">${all.length ? "Nothing matches." : "No videos yet: add some, or find free ones on Wikimedia Commons."}</div>`}</div>${bar}</div>`;
@@ -7883,29 +8260,13 @@ const readSpan = (root, cls) => { VQ.start = $(`.${cls}-start`, root)?.value.tri
 function wireVideoLibrary() {
   const lib = $("#vid-lib");
   if (!lib) return;
-  $(".vq-q", lib).onchange = (e) => { VQ.quality = e.target.value; };
-  $("#vid-file").onchange = async (e) => {
-    const span = readSpan(lib, "vq");
-    for (const f of [...e.target.files]) {
-      $("#vid-note").textContent = `Adding ${f.name} at ${vqName(VQ.quality)} (converting can take a minute)…`;
-      await call("POST", `videos/upload?${new URLSearchParams({ name: f.name.replace(/\.[^.]*$/, ""), quality: VQ.quality, ...span, ...(userTag(TAGF.vid, ["video", "uploaded", "wikimedia commons"]) ? { tags: TAGF.vid } : {}) })}`, f, { "X-Filename": encodeURIComponent(f.name) }).catch(() => {});
-    }
-    $("#vid-note").textContent = "";
-    toast("Added to your videos");
-  };
+  $("#vid-add").onclick = () => addDialog("videos");
+  wireMTabs("videos", () => { renderPage(); lazyMedia(); });
   const again = () => { delete PG.vid; renderPage(); lazyMedia(); };
   wireTagFilter("vid", again);
   wireSearch("vid", again);
   $("#vid-hidden")?.addEventListener("change", (e) => { SHOW_HIDDEN_VID = e.target.checked; again(); });
   wirePageBars(lib, () => { renderPage(); lazyMedia(); });
-  $$("[data-vsource]", lib).forEach((b) => b.onclick = () => {
-    const [, , box, wire] = SOURCES_VIDEO[b.dataset.vsource];
-    modal(`${box()}<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
-    const m = $("#modal"); m.classList.add("wide", "src-pop");
-    m.addEventListener("close", () => m.classList.remove("wide", "src-pop"), { once: true });
-    $("#modal-body").dataset.nodirty = "";
-    wire();
-  });
   $$(".vid-item", lib).forEach((fig) => {
     const id = fig.dataset.vid, x = vidOf(id);
     const pic = $(".vid-pic", fig);   // it plays while the pointer is on it
@@ -7982,7 +8343,7 @@ function wireCommonsVideo() {
   };
   wireRows();
 }
-// The videos a project or video uses (Defaults for every video → Videos; Components → Videos): chips with ✕, and
+// The videos a project or video uses (Default settings → Videos; Components → Videos): chips with ✕, and
 // ＋ Add videos (a pop-up of Catalog → Videos with a tick each). A scene's BG tab offers only these.
 function vidChosen(attr, ids = [], title = "Videos this project uses") {
   const item = (v) => `<span class="tpl-chip vid-chip" data-vid="${esc(v.id)}"><input type="checkbox" ${attr} value="${esc(v.id)}" checked hidden>${vidPoster(v) ? `<img src="${esc(vidPoster(v))}" alt="">` : ""}${esc(v.name)}<button type="button" class="mini-btn tpl-x" data-tip="Take it off" aria-label="Take ${esc(v.name)} off">✕</button></span>`;
@@ -8228,12 +8589,13 @@ document.addEventListener("click", async (e) => {   // ✕ on a failed compile, 
 // video's and project's videos, from a start point, looped, muted, with a morph).
 const BG_KIND = {};   // clip id → "image" | "video" shown before anything is saved
 function sceneBg(r, c) {
-  const own = c.images || {}, bg = c.bg || {}, kind = BG_KIND[c.id] || (bg.video ? "video" : "image");
+  const own = c.images || {}, bg = c.bg || {}, kind = bg.same ? "same" : BG_KIND[c.id] || (bg.video ? "video" : "image");
   const img = (id) => { const p = picOf(r, id); return p && { name: p.name, url: (p.url || "").replace(/^\//, "") }; }, m = (own.morphs || {}).place, open = MORPH_OPEN.has(`${c.id}:place`);
   const vids = cardsOf(r).videos, vref = vidRefOf(r, bg.video), v = vref?.video;
   const morphB = (has) => has ? `<button type="button" class="ghost small icon-only sp-morph ${morphOn(m) ? "on" : ""}" data-mk="place" aria-expanded="${open}" data-tip="Morph: darken, soften, tint, flip… (this scene only)" aria-label="Morph the background">◐</button>` : "";
   const mo = motionList(bg.motion);
-  const hint = vref ? `video · ${short(vref.name, 24)}` : own.place ? `picture${mo.length ? ` · ${mo.length === 1 ? BG_MOTIONS.find(([k]) => k === mo[0])[1].toLowerCase() : mo.length + " motions"}` : ""}` : "none";
+  const prev = sceneAt(r, c, -1), from = bg.same ? bgClipOf(r, c) : null;
+  const hint = bg.same ? "same as the scene before" : vref ? `video · ${short(vref.name, 24)}` : own.place ? `picture${mo.length ? ` · ${mo.length === 1 ? BG_MOTIONS.find(([k]) => k === mo[0])[1].toLowerCase() : mo.length + " motions"}` : ""}` : "none";
   const imagePart = `<div class="ss-grid" style="margin-top:8px">
       <label>Picture</label><span class="sp-row"><button type="button" class="sp-pick" data-pic="place" data-i="0" data-kind="place" data-val="${esc(own.place || "")}" data-tip="Choose a place card (this video's or the project's)">
         <span class="sp-thumb">${img(own.place)?.url ? `<img src="/${esc(img(own.place).url)}" alt="" style="${esc(morphThumbCss(m))}">` : img(own.place) ? "📍" : "—"}</span><span class="sp-name">${img(own.place) ? `${esc(img(own.place).name)}${morphBadge(m) ? `<span class="sp-badge">${esc(morphBadge(m))}</span>` : ""}` : "None"}</span><span class="muted">▾</span></button>${morphB(img(own.place)?.url)}</span>
@@ -8241,17 +8603,60 @@ function sceneBg(r, c) {
       <label>Motion on top</label><div><div class="bg-motions" role="group" aria-label="Motion on top">${BG_MOTIONS.map(([k, l]) => `<button type="button" class="tog small bg-mo" data-mo="${k}" aria-pressed="${mo.includes(k)}">${esc(l)}</button>`).join("")}</div>
         <div class="muted" style="font-size:12px;margin-top:4px">Pick one or more (up to 6) ${help("Subtle movement drawn over the picture with CSS, nothing to download and nothing on disk: light particles, clouds, snow, rain, fireflies, bokeh, stars, dust in a beam, sun rays, mist, leaves, bubbles, sparkles, a warm light leak, or a parallax drift (the picture drifts while the people and things move a little the other way). Several can be on at once. It's made into the scene when it's built.")}${mo.length ? ` · <button type="button" class="ghost small bg-mo-none">None</button>` : ""}</div></div></div>`;
   const videoPart = `<div style="margin-top:8px">${vids.length ? `<div class="bg-vids">${vids.map((x) => { const vv = vidOf(x.video); return `<button type="button" class="bg-vid ${x.id === bg.video ? "on" : ""}" data-vid="${esc(x.id)}" aria-pressed="${x.id === bg.video}" data-tip="${esc(vv ? `${x.name} · ${secs(vv.duration)} s · ${vqName(vv.quality)}` : `${x.name}: no video yet${x.gen ? " (generated at Compile)" : ""}`)}">${vv && vidPoster(vv) ? `<img src="${esc(vidPoster(vv))}" alt="">` : `<span class="bg-none">🎞 ${x.gen ? "✨" : "no video yet"}</span>`}<span>${esc(short(x.name, 22))}</span></button>`; }).join("")}</div>`
-      : `<div class="muted" style="font-size:12px">This video and its project have no video cards yet: add them in Components → Videos, or on the project's page → Images &amp; videos → Videos (link one from Catalog → Videos, or generate one).</div>`}
+      : `<div class="muted" style="font-size:12px">This video and its project have no video cards yet: add them in Components → Videos, or on the project's page → Components → Videos (link one from Catalog → Videos, or generate one).</div>`}
     ${vref ? `<div class="ss-grid" style="margin-top:8px">${v ? `<label>Starts at</label><span class="row" style="gap:6px"><input type="number" class="bg-start" min="0" max="${Math.max(0, Math.floor(v.duration - 0.5))}" step="0.5" value="${secs(bg.start || 0)}" style="width:80px"><span class="muted" style="font-size:12px">s into it (of ${secs(v.duration)} s); it loops for the scene's length, muted</span></span>` : `<label>Video</label><span class="muted" style="font-size:12px">“${esc(vref.name)}” has no video yet${vref.card?.gen ? ": Compile generates it first" : ": link or generate one on its card"}.</span>`}
       <label>Look</label><span class="sp-row">${morphB(true)}<span class="muted" style="font-size:12px">${esc(morphBadge(m) || "as it is")}</span><button type="button" class="ghost small bg-novid" data-tip="Back to the picture">✕ No video</button></span>
       ${open && v ? `<div class="sp-mpanel">${morphEditor("place", { url: (v.poster_url || v.url) }, m)}</div>` : ""}</div>` : ""}</div>`;
   return `<details class="pd-sec bg-box" id="cs-bg"><summary>BG <span class="ep-hint">${esc(hint)}</span> ${help("This scene's background: a picture (its place) or a video. Only this video's and its project's images and videos are offered: add more in Components → Images / Videos, or on the project's page. A video plays muted and loops for the scene's length; its morph darkens or softens it like a picture's.")}</summary>
-    <div class="row" style="gap:6px;margin-top:6px" role="group" aria-label="Kind of background"><button type="button" class="tog small bg-kind" data-k="image" aria-pressed="${kind === "image"}">Picture</button><button type="button" class="tog small bg-kind" data-k="video" aria-pressed="${kind === "video"}">Video</button></div>
-    ${kind === "video" ? videoPart : imagePart}</details>`;
+    <div class="row" style="gap:6px;margin-top:6px" role="group" aria-label="Kind of background"><button type="button" class="tog small bg-kind" data-k="image" aria-pressed="${kind === "image"}">Picture</button><button type="button" class="tog small bg-kind" data-k="video" aria-pressed="${kind === "video"}">Video</button>
+      <button type="button" class="tog small bg-kind" data-k="same" aria-pressed="${kind === "same"}" ${prev ? "" : "disabled"} data-tip="${prev ? "Keep the scene before's background (its picture or video, look and motion), with no transition on it" : "The first scene has no scene before it"}">Same as the scene before</button></div>
+    ${kind === "same" ? `<div class="muted" style="font-size:12px;margin-top:8px">It keeps the background of ${from ? `<b>${esc(clipLabel(from, (r.clips || []).indexOf(from)))}</b>` : "the scene before"}: its picture or video, look and motion go on from where they were, and the transition between the two scenes moves only the people, things and words. Change it there.</div>` : kind === "video" ? videoPart : imagePart}</details>`;
+}
+// Transition (clip editor): how this scene goes into the next one: the template's, or any Transition block (cut,
+// crossfade, dip to black, flash, whip, or one of yours), with its own settings, for this scene only. When the next scene
+// keeps this background (BG → Same as the scene before), only the people, things and words take part.
+function sceneTransition(r, c) {
+  const t = tplOf(c.template_effective);
+  if (!t) return "";
+  const ov = c.overrides || {}, cur = ov.transition || t.slots.transition, b = blockOf(cur), nx = sceneAt(r, c, 1);
+  const vals = { ...(ov.transition ? {} : t.settings?.transition || {}), ...(c.template_settings?.transition || {}) };
+  const list = TPL().blocks.filter((x) => x.kind === "transition");
+  return `<details class="pd-sec" id="cs-tr"><summary>Transition <span class="ep-hint">${esc(b?.name || "?")}${ov.transition ? "" : " (the template's)"}</span> ${help("How this scene goes into the next one. The template sets one for every scene; pick another here for this scene only. Make your own in Catalog → Templates → Template blocks → Transitions.")}</summary>
+    <div class="tr-picks">${[["", `The template's: ${blockOf(t.slots.transition)?.name || "?"}`]].concat(list.map((x) => [x.id, x.name + (x.builtin ? "" : " (yours)")])).map(([id, l]) => `<button type="button" class="tog small tr-pick" data-tr="${esc(id)}" aria-pressed="${(ov.transition || "") === id}" ${id ? `data-tip="${esc(blockOf(id)?.note || "")}"` : ""}>${esc(l)}</button>`).join("")}</div>
+    ${b && (b.settings || []).length ? `<div style="margin-top:8px">${blockSettingsFields(b, vals, "data-trs")}</div>` : ""}
+    <div class="muted" style="font-size:12px;margin-top:6px">${!nx ? "The last scene: its transition ends the video." : nx.bg?.same ? "The next scene keeps this background, so the transition moves only the people, things and words." : `Into ${esc(clipLabel(nx, (r.clips || []).indexOf(nx)))}.`}</div></details>`;
+}
+function wireSceneTransition(el, r, c, i, base) {
+  const box = $("#cs-tr", el);
+  if (!box) return;
+  const ov = c.overrides || {}, ts = c.template_settings || {};
+  $$(".tr-pick", box).forEach((b) => b.onclick = () => {
+    const id = b.dataset.tr, now = { ...ov }, nts = { ...ts };
+    if (id) now.transition = id; else delete now.transition;
+    delete nts.transition;
+    KEEP_OPEN.add("cs-tr");
+    editStep(`Changed the transition after ${clipLabel(c, i)}`, base, { overrides: now, template_settings: nts }, { overrides: ov, template_settings: ts }, pagePath(), false).catch(() => {});
+  });
+  let wait = null;
+  box.addEventListener("input", (e) => {
+    const f = e.target.closest("[data-trs]");
+    if (!f) return;
+    const b = blockOf(ov.transition || tplOf(c.template_effective)?.slots.transition), s = (b?.settings || []).find((x) => x.key === f.dataset.trs);
+    if (!s) return;
+    const sv = f.parentElement.querySelector(".bs-v"); if (sv) sv.textContent = f.value + (s.unit ? " " + s.unit : "");
+    clearTimeout(wait);
+    wait = setTimeout(() => {
+      const nts = { ...ts, transition: { ...(ts.transition || {}), [s.key]: s.type === "number" ? Number(f.value) : f.value } };
+      KEEP_OPEN.add("cs-tr");
+      editStep(`Changed the transition after ${clipLabel(c, i)}`, base, { template_settings: nts }, { template_settings: ts }, pagePath(), false).catch(() => {});
+    }, 500);
+  });
 }
 function wireSceneBg(el, r, c, i, base) {
   const bg = c.bg || {}, save = (now, what) => editStep(`${what} in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { bg: now }, { bg: c.bg || {} }, pagePath(), false).catch(() => {});
   $$(".bg-kind", el).forEach((b) => b.onclick = () => {
+    if (b.dataset.k === "same") { if (!bg.same) { KEEP_OPEN.add("cs-bg"); save({ same: true }, "Kept the scene before's background"); } return; }
+    if (bg.same) { BG_KIND[c.id] = b.dataset.k; KEEP_OPEN.add("cs-bg"); save({}, "Gave the scene its own background"); return; }
     BG_KIND[c.id] = b.dataset.k; KEEP_OPEN.add("cs-bg");
     if (b.dataset.k === "image" && bg.video) { const { video, start, ...rest } = bg; save(rest, "Changed the background to a picture"); } else render();
   });
@@ -8411,8 +8816,14 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
   const xs = n === 1 ? [layout.motion === "one-left" ? 28 : 50] : n === 2 ? [50 - num("layout", "gap", 30) / 2 - 10, 50 + num("layout", "gap", 30) / 2 + 10] : [];
   const size = num("layout", "size", 55);
   const kf = [];   // @keyframes, named after this scene so two scenes on one page never mix
-  const A = (name, frames, dur, delay = 0, o = {}) => { const nm = `${id}-${name}`; kf.push(`@keyframes ${nm}{${frames}}`); return `${nm} ${Math.max(0.01, dur).toFixed(3)}s ${o.easing || "ease-in-out"} ${Math.max(0, delay).toFixed(3)}s ${o.iter || 1} ${o.fill || "both"}`; };
+  const A = (name, frames, dur, delay = 0, o = {}) => { const nm = `${id}-${name}`; kf.push(`@keyframes ${nm}{${frames}}`); return `${nm} ${Math.max(0.01, dur).toFixed(3)}s ${o.easing || "ease-in-out"} ${(o.neg ? delay : Math.max(0, delay)).toFixed(3)}s ${o.iter || 1} ${o.fill || "both"}`; };
   const anims = (list) => list.filter(Boolean).length ? `animation:${list.filter(Boolean).join(",")};` : "";
+  const CU = (k, name) => {   // a block's movement of its own (a block you made): its keyframes on its layer
+    const c = B(k).custom;
+    if (!c?.keyframes) return "";
+    const dur = Number(c.duration) || 1, at = c.at === "end" || (k === "transition" && c.at !== "start") ? Math.max(0, D - dur) : Number(c.delay) || 0;
+    return A(`cu${name}`, c.keyframes, dur, at, { easing: c.easing || "ease-in-out", iter: c.loop ? "infinite" : 1, fill: c.loop ? "none" : "both" });
+  };
   // background: a picture of the place (or the block's own picture or colours)
   const libPic = (S.images || []).find((x) => x.id === val("background", "picture"));
   const bgVid = !libPic && bg.motion !== "colour" ? content.bgVideo : null;   // a video behind the scene (its BG tab), with the block's blur and the morph
@@ -8434,8 +8845,9 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
   const bgm = bgMotionHtml(over, id, D);
   const pxBg = over.includes("parallax") ? A("px", "from{transform:scale(1.12) translate(-2.6%,-1%)}to{transform:scale(1.12) translate(2.6%,1%)}", D, 0, { easing: "ease-in-out" }) : "";
   const pxFg = over.includes("parallax") ? A("pxf", "from{transform:translateX(.8%)}to{transform:translateX(-.8%)}", D, 0, { easing: "ease-in-out" }) : "";
-  const bgAnim = bg.motion === "zoom" ? A("bg", `from{transform:scale(${num("background", "from", 100) / 100})}to{transform:scale(${num("background", "to", 112) / 100})}`, num("background", "duration", 6))
-    : bg.motion === "pan" ? (() => { const d = (val("background", "direction") === "right" ? 1 : -1) * num("background", "distance", 10); return A("bg", `from{transform:scale(1.25) translateX(${-d / 2}%)}to{transform:scale(1.25) translateX(${d / 2}%)}`, num("background", "duration", 6)); })() : "";
+  const goOn = -(Number(content.keepBgIn) || 0);   // the scene before's background goes on from where it was
+  const bgAnim = bg.motion === "zoom" ? A("bg", `from{transform:scale(${num("background", "from", 100) / 100})}to{transform:scale(${num("background", "to", 112) / 100})}`, num("background", "duration", 6), goOn, { neg: true })
+    : bg.motion === "pan" ? (() => { const d = (val("background", "direction") === "right" ? 1 : -1) * num("background", "distance", 10); return A("bg", `from{transform:scale(1.25) translateX(${-d / 2}%)}to{transform:scale(1.25) translateX(${d / 2}%)}`, num("background", "duration", 6), goOn, { neg: true }); })() : "";
   // the words, and when each is said: from a timing model (content.words), else spread evenly over the scene
   const said = content.words?.length ? content.words.map((w) => ({ ...w })) : (() => {
     const ws = String(content.narration || "").split(/\s+/).filter(Boolean), s0 = Math.min(0.4, D / 4), s1 = Math.max(s0 + 0.5, D - 0.6), dt = (s1 - s0) / Math.max(1, ws.length);
@@ -8447,34 +8859,45 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
   const chars = xs.map((x, i) => content.chars?.[i] ? [x, content.chars[i], i] : null).filter(Boolean);
   const charHtml = chars.map(([x, pic, i]) => {
     const rig = typeof pic === "object" && pic?.svg ? rigSvg(pic.svg, `${id}c${i}`) : null, url = typeof pic === "object" ? pic?.url : pic;
+    const mv = movesOf(pic), on = (a) => mv.moves?.[a]?.on !== false, sp = (a) => Number(mv.moves?.[a]?.speed) || 1, am = (a) => mv.moves?.[a]?.amount ?? 1;   // ✎ Edit → Movements
     const walk = ch.motion === "walk-in", side = walk ? (val("character", "from") === "right" ? 1 : -1) : 0;
     const delay = num("character", "delay", 0) + i * 0.25, enter = walk ? num("character", "walk", 1.8) : num("character", "enter", 0.7);
     const from = ch.motion === "slide-left" || (walk && side < 0) ? "translateX(-180%)" : ch.motion === "slide-right" || (walk && side > 0) ? "translateX(180%)" : "";
-    const P = (part, list) => { if (rig?.parts.includes(part)) partCss.push(`${S_} .c${i} .p-${part}{${anims(list)}}`); };
+    const PA = {}, P = (part, list) => { if (rig?.parts.includes(part)) (PA[part] ||= []).push(...list); };   // a part's moves, written once at the end
     if (rig) {
-      const every = num("character", "blink", 3.6);
-      P("eyes", [A(`bl${i}`, "0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}", every, 0.8 + i * 0.7, { easing: "linear", iter: "infinite", fill: "none" })]);
-      ["eye-l", "eye-r"].forEach((e) => P(e, [A(`bl${i}`, "0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}", every, 0.8 + i * 0.7, { easing: "linear", iter: "infinite", fill: "none" })]));
+      const every = num("character", "blink", 3.6) / sp("blink");
+      if (on("blink")) {
+        P("eyes", [A(`bl${i}`, "0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}", every, 0.8 + i * 0.7, { easing: "linear", iter: "infinite", fill: "none" })]);
+        ["eye-l", "eye-r"].forEach((e) => P(e, [A(`bl${i}`, "0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}", every, 0.8 + i * 0.7, { easing: "linear", iter: "infinite", fill: "none" })]));
+      }
       const talks = i === 0 && said.length && ["talk", "wave", "walk-in"].includes(ch.motion);
-      if (talks) {   // the mouth opens and closes through each word; the head nods a little while speaking
-        const flap = 0.22, op = [], cl = [];
+      if (talks && on("talk")) {   // the mouth opens and closes through each word; the head nods a little while speaking
+        const flap = 0.22 / sp("talk"), op = [], cl = [];
         kf.push(`@keyframes ${id}-mo{0%,55%{opacity:1}56%,100%{opacity:0}}`, `@keyframes ${id}-mc{0%,55%{opacity:0}56%,100%{opacity:1}}`);
         said.forEach((w) => { const n = Math.max(1, Math.round((w.end - w.start) / flap)), d = (w.end - w.start) / n;
           op.push(`${id}-mo ${d.toFixed(3)}s linear ${w.start.toFixed(3)}s ${n} none`); cl.push(`${id}-mc ${d.toFixed(3)}s linear ${w.start.toFixed(3)}s ${n} none`); });
         if (rig.parts.includes("mouth-open")) partCss.push(`${S_} .c${i} .p-mouth-open{opacity:0;animation:${op.join(",")}}`);
         if (rig.parts.includes("mouth-closed")) partCss.push(`${S_} .c${i} .p-mouth-closed{animation:${cl.join(",")}}`);
-        const nod = num("character", "nod", 3), t0 = said[0].start, t1 = said.at(-1).end;
-        if (nod) P("head", [A(`nd${i}`, `0%,100%{transform:rotate(0)}25%{transform:rotate(${nod}deg)}75%{transform:rotate(-${nod}deg)}`, 1.4, t0, { iter: Math.max(1, Math.floor((t1 - t0) / 1.4)), fill: "none" })]);
       }
-      if (ch.motion === "wave") {   // the arm on the outside of the picture waves, then comes down
-        const arm = (x > 50) !== (i === 1) ? "arm-r" : "arm-l", s = arm === "arm-l" ? 1 : -1, d0 = delay + enter;   // the second character is drawn mirrored
-        P(arm, [A(`wv${i}`, `0%,100%{transform:rotate(0)}18%{transform:rotate(${s * 150}deg)}32%{transform:rotate(${s * 122}deg)}46%{transform:rotate(${s * 155}deg)}60%{transform:rotate(${s * 122}deg)}74%{transform:rotate(${s * 150}deg)}88%{transform:rotate(${s * 40}deg)}`, num("character", "wave_for", 2.2), d0)]);
+      if (talks && on("nod")) {
+        const nod = num("character", "nod", 3) * am("nod"), t0 = said[0].start, t1 = said.at(-1).end, nd = 1.4 / sp("nod");
+        if (nod) P("head", [A(`nd${i}`, `0%,100%{transform:rotate(0)}25%{transform:rotate(${nod.toFixed(2)}deg)}75%{transform:rotate(-${nod.toFixed(2)}deg)}`, nd, t0, { iter: Math.max(1, Math.floor((t1 - t0) / nd)), fill: "none" })]);
       }
-      if (walk) {   // legs and arms swing while it comes in, then it stands
-        const step = 0.5, n = Math.max(1, Math.round(enter / step));
-        const swing = (part, sign) => P(part, [A(`wk${part}${i}`, `0%,100%{transform:rotate(${sign * 22}deg)}50%{transform:rotate(${-sign * 22}deg)}`, step, delay, { iter: n, fill: "none" })]);
+      if (ch.motion === "wave" && on("wave")) {   // the arm on the outside of the picture waves, then comes down
+        const arm = mv.moves?.wave?.part && rig.parts.includes(mv.moves.wave.part) ? mv.moves.wave.part : (x > 50) !== (i === 1) ? "arm-r" : "arm-l", s = (arm === "arm-l" ? 1 : -1) * Math.min(1.15, am("wave")), d0 = delay + enter;   // the second character is drawn mirrored
+        P(arm, [A(`wv${i}`, `0%,100%{transform:rotate(0)}18%{transform:rotate(${s * 150}deg)}32%{transform:rotate(${s * 122}deg)}46%{transform:rotate(${s * 155}deg)}60%{transform:rotate(${s * 122}deg)}74%{transform:rotate(${s * 150}deg)}88%{transform:rotate(${s * 40}deg)}`, num("character", "wave_for", 2.2) / sp("wave"), d0)]);
+      }
+      if (walk && on("walk")) {   // legs and arms swing while it comes in, then it stands
+        const step = 0.5 / sp("walk"), n = Math.max(1, Math.round(enter / step)), deg = 22 * am("walk");
+        const swing = (part, sign) => P(part, [A(`wk${part}${i}`, `0%,100%{transform:rotate(${(sign * deg).toFixed(1)}deg)}50%{transform:rotate(${(-sign * deg).toFixed(1)}deg)}`, step, delay, { iter: n, fill: "none" })]);
         swing("leg-l", 1); swing("leg-r", -1); swing("arm-l", -0.7); swing("arm-r", 0.7);
       }
+      if (on("idle")) Object.entries(THING_PARTS).forEach(([part, [frames, dur, easing]]) => {   // its own parts' loops (a tail wags…), beyond the ones above
+        if (["eyes", "eye-l", "eye-r", "head", "leg-l", "leg-r"].includes(part) || PA[part]) return;
+        P(part, [A(`ip${part}${i}`, frames, dur / sp("idle"), delay + enter, { iter: "infinite", fill: "none", easing: easing || "ease-in-out" })]);
+      });
+      ownMoves(mv, rig.parts, `c${i}`, delay + enter, said, P, A);   // moves of its own
+      Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .c${i} .p-${part}{${anims(list)}}`));
     }
     const outer = ch.motion === "fade" || (ch.motion === "wave" || ch.motion === "talk") ? A(`c${i}`, "from{opacity:0}to{opacity:1}", ch.motion === "fade" ? enter : 0.5, delay)
       : ch.motion === "pop" ? A(`c${i}`, "0%{transform:translateX(-50%) scale(0)}70%{transform:translateX(-50%) scale(1.1)}100%{transform:translateX(-50%) scale(1)}", enter, delay)
@@ -8484,8 +8907,8 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
     const inner = [bob ? A(`b${i}`, `0%,100%{translate:0 0}50%{translate:0 -${bob}%}`, 1.6, delay + enter, { iter: "infinite", fill: "none" }) : "",
       ch.motion === "breathe" ? A(`r${i}`, `0%,100%{scale:1}50%{scale:${1 + num("character", "amount", 2) / 100}}`, 2.4, 0, { iter: "infinite", fill: "none" }) : ""];
     const cm = content.morphs?.chars?.[i], flipped = (i === 1) !== !!cm?.flip, cf = morphFilter(cm);   // its own morph: flip (the second faces the first unless flipped), filters
-    if (rig) return `<div class="c c${i}" style="left:${x}%;height:${size}%;${anims([outer])}"><div class="rig" style="${flipped ? "transform:scaleX(-1);" : ""}${cf ? `filter:${cf};` : ""}${anims([...inner, walkBob])}">${rig.html}</div></div>`;
-    return `<div class="c c${i}" style="left:${x}%;height:${size}%;${anims([outer])}"><img src="${esc(url)}" alt="" style="${flipped ? "transform:scaleX(-1);" : ""}${cf ? `filter:${cf};` : ""}${anims([...inner, walkBob])}"></div>`;
+    if (rig) return `<div class="c c${i}" style="left:${x}%;height:${size}%;${anims([outer, CU("character", "ch")])}"><div class="rig" style="${flipped ? "transform:scaleX(-1);" : ""}${cf ? `filter:${cf};` : ""}${anims([...inner, walkBob])}">${rig.html}</div></div>`;
+    return `<div class="c c${i}" style="left:${x}%;height:${size}%;${anims([outer, CU("character", "ch")])}"><img src="${esc(url)}" alt="" style="${flipped ? "transform:scaleX(-1);" : ""}${cf ? `filter:${cf};` : ""}${anims([...inner, walkBob])}"></div>`;
   }).join("");
   // things: the scene's props and objects, placed by the Things block: small in the corners, one big in the centre
   // (behind the characters), beside the character, or a row by the text. Sizes are % of the frame's width.
@@ -8513,9 +8936,11 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
     const m = Math.max(f.w * f.ar, f.h), W = f.ar / m * 100, H = 100 / m;
     return `position:absolute;width:${W.toFixed(2)}%;height:${H.toFixed(2)}%;left:${(50 - (f.x + f.w / 2) * W).toFixed(2)}%;top:${(50 - (f.y + f.h / 2) * H).toFixed(2)}%;`;
   };
-  const thingParts = (rig, i, d) => {   // the named parts of a drawn thing, each with its own small loop
-    const t = d + 0.6, o = { iter: "infinite", fill: "none" }, k = 1 + i * 0.11, P = (part, list) => { if (rig.parts.includes(part)) partCss.push(`${S_} .t${i} .p-${part}{${anims(list)}}`); };
-    Object.entries(THING_PARTS).forEach(([part, [frames, dur, easing]]) => P(part, [A(`tp${part}${i}`, frames, dur * k, t, { ...o, easing: easing || "ease-in-out" })]));
+  const thingParts = (rig, i, d, mv = {}) => {   // the named parts of a drawn thing, each with its own small loop (✎ Edit → Movements: idle, moves of its own)
+    const t = d + 0.6, o = { iter: "infinite", fill: "none" }, k = (1 + i * 0.11) / (Number(mv.moves?.idle?.speed) || 1), PA = {}, P = (part, list) => { if (rig.parts.includes(part)) (PA[part] ||= []).push(...list); };
+    if (mv.moves?.idle?.on !== false) Object.entries(THING_PARTS).forEach(([part, [frames, dur, easing]]) => P(part, [A(`tp${part}${i}`, frames, dur * k, t, { ...o, easing: easing || "ease-in-out" })]));
+    ownMoves(mv, rig.parts, `t${i}`, t, said, P, A);
+    Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .t${i} .p-${part}{${anims(list)}}`));
   };
   const thingBox = (u, i, w, x, y, behind) => {
     w = w * Math.min(200, Math.max(50, Number(content.thingSizes?.[i]) || 100)) / 100;   // this scene's own size for it
@@ -8526,7 +8951,7 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
     const ft = fitOf(u), at = fitPlace(ft);
     const f = thingMove(i, d), mv = at + moveOrigin(val("things", "move") === "auto" ? ["sway", "float", "breathe"][i % 3] : val("things", "move"), ft);
     const rig = typeof u === "object" && u?.svg ? rigSvg(u.svg, `${id}t${i}`, "xMidYMid meet") : null, url = typeof u === "object" ? u?.url : u;
-    if (rig) thingParts(rig, i, d);
+    if (rig) thingParts(rig, i, d, movesOf(u));
     const lt = rig ? "" : lottieOf(url);   // a saved LottieFiles animation: played by lottie-web (its still shows until it starts)
     const plays = val("things", "plays") || "loop";
     const tm = content.morphs?.things?.[i], tf = morphFilter(tm), fl = tf ? `filter:${tf} drop-shadow(0 .4cqh .8cqh rgba(0,0,0,.35));` : "";   // its own morph
@@ -8542,7 +8967,7 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
       back = `<div class="tb" style="left:${(50 - bw / 2).toFixed(1)}%;top:${(50 - bh / 2).toFixed(1)}%;width:${bw.toFixed(1)}%;height:${bh.toFixed(1)}%;${bk === "card"
         ? `background:${bc};opacity:.9;border-radius:12%;box-shadow:0 .6cqh 1.6cqh rgba(0,0,0,.35)` : `background:radial-gradient(closest-side, ${bc}cc, ${bc}55 55%, transparent)`}"></div>`;
     }
-    return { behind, html: `<div class="th t${i}" style="width:${w.toFixed(1)}cqw;left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;${anims([a])}">${back}${look}</div>` };
+    return { behind, html: `<div class="th t${i}" style="width:${w.toFixed(1)}cqw;left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;${anims([a, CU("things", "th")])}">${back}${look}</div>` };
   };
   // Spread evenly shows up to 10; another Things block shows its 1 to 3, but a scene that picked more of its own
   // than that has them all spread out instead (as best they fit: smaller, and left out only when there's no room)
@@ -8727,7 +9152,7 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
         kf.push(`@keyframes ${id}-ty{from{opacity:0}to{opacity:1}}`);
         inner = letters.map((ch, i) => /\s/.test(ch) ? esc(ch) : `<i style="animation:${id}-ty .01s linear ${(0.3 + i * step).toFixed(3)}s both">${esc(ch)}</i>`).join("");
       }
-      textHtml = `<div class="t at-${textAt}" style="${look}${bt.motion === "punch" ? `-webkit-text-stroke:0.06em ${val("big_text", "outline")};paint-order:stroke fill;` : "text-shadow:0 0.06em 0.2em rgba(0,0,0,.55);"}${anims([a])}"><span>${inner}</span></div>`;
+      textHtml = `<div class="t at-${textAt}" style="${look}${bt.motion === "punch" ? `-webkit-text-stroke:0.06em ${val("big_text", "outline")};paint-order:stroke fill;` : "text-shadow:0 0.06em 0.2em rgba(0,0,0,.55);"}${anims([a, CU("big_text", "bt")])}"><span>${inner}</span></div>`;
     }
   }
   // captions: the narration in short groups of words, each shown while it's said (spread evenly over the scene
@@ -8749,13 +9174,14 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
     }).join("")}</div>`;
   }
   // camera and transition (on the whole picture)
-  const camAnims = [];
+  const camAnims = [CU("camera", "cam")].filter(Boolean);
   let camOrigin = "";
   if (cam.motion === "push" || cam.motion === "pull") { const a = 1 + num("camera", "amount", 8) / 100; camAnims.push(A("cam", `from{transform:scale(${cam.motion === "push" ? 1 : a})}to{transform:scale(${cam.motion === "push" ? a : 1})}`, num("camera", "duration", 5))); }
   if (cam.motion === "pan") { const d = (val("camera", "direction") === "right" ? 1 : -1) * num("camera", "distance", 8); camAnims.push(A("cam", `from{transform:scale(1.15) translateX(0)}to{transform:scale(1.15) translateX(${d}%)}`, num("camera", "duration", 5))); }
   if (cam.motion === "face") { camOrigin = `transform-origin:${xs[0] ?? 50}% ${100 - size * 0.78}%;`; camAnims.push(A("cam", `from{transform:scale(1)}to{transform:scale(${1 + num("camera", "amount", 30) / 100})}`, num("camera", "duration", 1.2), num("camera", "delay", 1))); }
   if (cam.motion === "shake") { const s = num("camera", "strength", 2); camAnims.push(A("cam", [0, 1, -1, 1, -1, 0].map((k, i) => `${i * 20}%{transform:translate(${k * s}%, ${(i % 2 ? -1 : 1) * k * s / 2}%)}`).join(""), num("camera", "duration", 0.6), num("camera", "delay", 0.6), { easing: "linear", fill: "none" })); }
   const td = Math.min(num("transition", "duration", 0.5), D / 2), tat = D - td, trAnims = [], outAnims = [];   // outAnims: the picture and its title leave together
+  if (tr.custom) outAnims.push(CU("transition", "tr"));
   if (tr.motion === "fade") outAnims.push(A("out", "from{opacity:1}to{opacity:0}", td, tat, { fill: "forwards" }));
   if (tr.motion === "whip") outAnims.push(A("out", `from{translate:0 0;filter:blur(0)}to{translate:${val("transition", "direction") === "right" ? "" : "-"}120% 0;filter:blur(6px)}`, td, tat, { easing: "ease-in", fill: "forwards" }));
   if (tr.motion === "black") trAnims.push(A("tr", "from{background:#000;opacity:0}to{background:#000;opacity:1}", td, tat, { fill: "forwards" }));
@@ -8796,9 +9222,9 @@ ${S_} .tr{position:absolute;inset:0;pointer-events:none;opacity:0}
 ${S_} .snd{position:absolute;top:3%;left:4%;font-size:3.2cqh;color:#fff;background:rgba(0,0,0,.45);padding:.15em .5em;border-radius:99px;font-family:-apple-system,sans-serif}
 ${kf.join("\n")}`;
   const html = `<div id="${id}" class="ps-scene"><style>${css}</style>
-<div class="cam" style="${camOrigin}${anims([...camAnims, ...outAnims])}">${pxBg ? `<div class="px" style="${anims([pxBg])}">` : ""}${placeMorph?.flip ? `<div class="mf">` : ""}<div class="bg" style="${bgLook};${anims([bgAnim])}">${bgVidHtml}</div>${placeMorph?.flip ? "</div>" : ""}${pxBg ? "</div>" : ""}${bgm.html}${morphLayers(placeMorph)}${pxFg ? `<div class="px" style="${anims([pxFg])}">` : ""}${thingBack}${charHtml}${thingHtml}${pxFg ? "</div>" : ""}</div>
+<div class="cam" style="${camOrigin}${anims([...camAnims, ...(content.keepBgOut ? [] : outAnims)])}">${pxBg ? `<div class="px" style="${anims([pxBg])}">` : ""}${placeMorph?.flip ? `<div class="mf">` : ""}<div class="bg" style="${bgLook};${anims([bgAnim, CU("background", "bg")])}">${bgVidHtml}</div>${placeMorph?.flip ? "</div>" : ""}${pxBg ? "</div>" : ""}${bgm.html}${morphLayers(placeMorph)}${pxFg ? `<div class="px" style="${anims([pxFg])}">` : ""}${content.keepBgOut ? `<div style="position:absolute;inset:0;${anims(outAnims)}">` : ""}${thingBack}${charHtml}${thingHtml}${content.keepBgOut ? "</div>" : ""}${pxFg ? "</div>" : ""}</div>
 <div class="ov" style="${anims(outAnims)}">${textHtml}</div>
-${capHtml}<div class="tr" style="${anims(trAnims)}"></div>${sndHtml}</div>`;
+${capHtml}<div class="tr" style="${anims(content.keepBgOut ? [] : trAnims)}"></div>${sndHtml}</div>`;
   return { html, duration: D };
 }
 // A rigged SVG character made ready to sit inside a scene: its ids get a prefix (so two characters, or the same one
@@ -8832,6 +9258,57 @@ function rigSvg(code, prefix, align = "xMidYMax meet") {
   svg.setAttribute("preserveAspectRatio", align);
   return { html: new XMLSerializer().serializeToString(svg), parts };
 }
+// A picture's own Movements (✎ Edit → Movements), by its address: {moves: {talk|blink|nod|wave|walk|idle: {on, speed, amount, part, note}}, custom: [...]}.
+const URL_MOVES = {};   // a scene picture's address → its picture's Movements (a card's picture is a copy of a library one)
+function movesOf(pic) {
+  if (pic && typeof pic === "object" && pic.moves) return pic.moves;
+  const u = typeof pic === "object" ? pic?.url : pic;
+  if (!u) return {};
+  if (URL_MOVES[u]) return URL_MOVES[u];
+  const x = (S.images || []).find((y) => u === "/" + y.url || u === y.url || u.endsWith("/" + y.url));
+  return x?.moves || {};
+}
+// Moves of its own (✎ Edit → Movements): a part swings, nods, bobs, pulses, spins, blinks, glows or shakes, always, only
+// while the narration is spoken, or only when it isn't.
+// A picture's move (image.moves.custom[n]) as steps: a movement from Catalog → Templates → Movements, steps of its own
+// (a movement being made), or an older single part + kind.
+const movementOf = (id) => (S.movements || []).find((m) => m.id === id);
+function moveSteps(c) {
+  if (c.movement) { const m = movementOf(c.movement); return m?.steps ? { steps: m.steps, when: c.when || m.when } : null; }
+  if (c.steps) return { steps: c.steps, when: c.when };
+  if (c.part && c.kind) return { steps: [{ part: c.part, kind: c.kind }], when: c.when };
+  return null;
+}
+// Moves of its own: each step moves one named part (swing, nod, bob, pulse, spin, blink, glow, shake), so a movement can
+// move several parts, and a part can do two at once (each move animates its own property: rotate, translate, scale,
+// opacity). Always, only while the words are spoken, or only when they aren't.
+function ownMoves(mv, parts, key, t0, said, P, A) {
+  (mv.custom || []).forEach((c, n) => {
+    if (c.on === false) return;
+    const ms = moveSteps(c);
+    if (!ms) return;
+    const s0 = said[0]?.start ?? 0, s1 = said.at(-1)?.end ?? 0, when = ms.when || "always";
+    ms.steps.forEach((st, k) => {
+      const f = OWN_MOVES[st.kind];
+      if (!f || !parts.includes(st.part)) return;
+      const a = Number(st.amount ?? 1) * Number(c.amount ?? 1) * (st.mirror ? -1 : 1), v = Number(st.speed || 1) * Number(c.speed || 1);
+      const [frames, dur, easing] = f(a), d = dur / v, nm = `om${key}${n}x${k}`, o = { fill: "none", easing: easing || "ease-in-out" };
+      if (when === "talking") { if (said.length) P(st.part, [A(nm, frames, d, s0, { ...o, iter: Math.max(1, Math.floor((s1 - s0) / d)) })]); }
+      else P(st.part, [A(nm, frames, d, when === "still" && said.length ? s1 : t0, { ...o, iter: "infinite" })]);
+    });
+  });
+}
+// The kinds of move of your own: keyframes for an amount a (1 = as built), seconds, easing.
+const OWN_MOVES = {
+  swing: (a) => [`0%,100%{rotate:${(-12 * a).toFixed(1)}deg}50%{rotate:${(12 * a).toFixed(1)}deg}`, 1.2],
+  nod: (a) => [`0%,100%{rotate:0deg}30%{rotate:${(8 * a).toFixed(1)}deg}60%{rotate:${(-3 * a).toFixed(1)}deg}`, 1.4],
+  bob: (a) => [`0%,100%{translate:0 0}50%{translate:0 ${(-4 * a).toFixed(1)}%}`, 1.6],
+  pulse: (a) => [`0%,100%{scale:1}50%{scale:${(1 + 0.08 * Math.abs(a)).toFixed(3)}}`, 1.2],
+  spin: (a) => [`from{rotate:0deg}to{rotate:${a < 0 ? -360 : 360}deg}`, 3, "linear"],
+  blink: () => ["0%,94%,100%{scale:1 1}97%{scale:1 .1}", 3.4, "linear"],
+  glow: (a) => [`0%,100%{opacity:${Math.max(0, 1 - 0.45 * Math.abs(a)).toFixed(2)}}50%{opacity:1}`, 1.6],
+  shake: (a) => [`0%,100%{translate:0 0}25%{translate:${(2 * a).toFixed(1)}% 0}75%{translate:${(-2 * a).toFixed(1)}% 0}`, 0.3],
+};
 // Where a part turns from when its drawing gives no data-pivot="x y" (in the SVG's own units, which is best).
 const PART_ORIGIN = { head: "50% 100%", tail: "0% 50%", "wing-l": "100% 60%", "wing-r": "0% 60%", "ear-l": "50% 100%", "ear-r": "50% 100%", fin: "0% 50%", petals: "50% 100%", leaves: "50% 100%" };
 // The parts a drawn thing can name (id="ps-<part>"), and their loop: keyframes, seconds, easing. Pairs (-l, -r) are
@@ -8914,20 +9391,76 @@ const tplInstr = (slots, settings = {}) => TPL_SLOTS.map((k) => fillInstr(blockO
 // A block shown on its own: the "Story card" template with this block in its slot.
 const soloSlots = (b) => ({ ...(tplOf("story-card")?.slots || {}), ...(b.kind === "layout" && b.needs?.characters === 0 ? { character: "still-character" } : {}), [b.kind]: b.id });
 
-// Resources → Templates: Templates, Motion Instructions (every block, in a folder per kind: layouts, backgrounds,
+// Resources → Templates: Templates, Template blocks (every block, in a folder per kind: layouts, backgrounds,
 // characters, big text, captions, camera, transitions, sound), Audios and Images.
-// /templates/<kind> (older links) opens Motion Instructions with that folder open.
-const TP_TABS = ["templates", "motion", "audios", "images", "videos"];
+// /templates/<kind> (older links) opens Template blocks with that folder open.
+const TP_TABS = ["templates", "motion", "movements", "audios", "images", "videos"];
 let TP_PLAYING = "";
-let MI_KIND = "";   // the kind of block Motion Instructions shows (a tab along the top); TP_PLAYING: what the play area plays ("tpl:<id>" or "blk:<id>"), so it carries on when the page is drawn again
+let MI_KIND = "";   // the kind of block Template blocks shows (a tab along the top); TP_PLAYING: what the play area plays ("tpl:<id>" or "blk:<id>"), so it carries on when the page is drawn again
 const tplTagsOf = (t) => { const n = Number(t.needs?.characters || 0);
   return [t.builtin ? "built in" : "yours", n ? `${n} character${n === 1 ? "" : "s"}` : "no characters", ...(t.needs?.place === "required" ? ["needs a place"] : []), ...(t.needs?.text === "required" ? ["needs words"] : []), ...(t.tags || [])]; };
 const blkTagsOf = (b) => [b.builtin ? "built in" : "yours", ...(b.tags || [])];
 const tagLine = (x) => (x.tags || []).length ? `<div class="tp-tags">${x.tags.map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("")}</div>` : "";
+// Catalog → Templates' own tabs: Templates, Template blocks, Movements.
+const tplSubNav = (tab) => `<nav class="re-tabs sub-nav" aria-label="Templates">${[["templates", "▤", "Templates", TPL().templates.length], ["motion", "🧩", "Template blocks", TPL().blocks.length], ["movements", "🦴", "Movements", (S.movements || []).length]].map(([k, ic, l, n]) => `<a href="${addr("templates", k)}" class="re-tab ${k === tab ? "on" : ""}" ${k === tab ? 'aria-current="page"' : ""}>${ic} ${l} <span class="muted">${n}</span></a>`).join("")}</nav>`;
+// Catalog → Templates → Movements: every movement as a card (yours first), the player and the chosen one on the right.
+const MVC = { sel: "", draft: null, on: "" };
+function renderMovements() {
+  const all = S.movements || [], sk = "mvc", tagsOf = (m) => [m.builtin ? "built in" : "yours", ...(m.action ? ["drawn by the studio"] : (m.steps || []).length > 1 ? ["complex"] : []), ...(m.tags || [])];
+  const tf = tagFilter(sk, all, tagsOf), list = tf.list.filter((m) => matches(sk, [m.name, m.description, ...tagsOf(m)].join(" ")));
+  const rigged = (S.images || []).filter((x) => (x.rig || []).length && !x.hidden);
+  const cur = MVC.draft || all.find((m) => m.id === MVC.sel) || null;
+  $("#main").innerHTML = `
+    <nav class="page-tabs" aria-label="Catalog"><span class="pt-title">${appIcon("templates", 22)} Catalog</span>${tpTabs("movements")}</nav>
+    ${tplSubNav("movements")}
+    <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Movements</h2>${help("One shared set of movements for rigged pictures (SVG drawings with named parts: ps-head, ps-arm-l, ps-tail…). The first six are drawn by the studio itself (talking with the words, blinking, nodding, waving, walking in, the idle loops of tails and wings). The rest are made of steps: a named part and a move (swing, nod, bob, pulse, spin, blink, glow, shake); several steps make a complex movement, and one part can do two moves at once. A picture's ✎ Edit → Movements picks from here only. Agents read the descriptions.")}</div>
+      <button type="button" class="icon-only mvc-new" data-tip="New movement" aria-label="New movement">＋</button></div></div>
+    <div class="tp-layout"><div class="tp-list"><div class="row tp-search"><span class="grow"></span>${searchBox(sk, "Search movements…")}</div>${tf.html}
+      <div class="card-grid tp-grid">${list.map((m) => `<div class="tp-card ${cur?.id === m.id ? "on" : ""}" data-mvc="${esc(m.id)}" tabindex="0" role="button"><div class="tp-card-body"><b class="tp-name">${esc(m.name)}</b>
+        <div class="muted tp-note">${esc(m.description || "")}</div>${(m.tags || []).length ? `<div class="tag-line">${m.tags.map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("")}</div>` : ""}
+        <div class="muted" style="font-size:11px">${m.action ? "drawn by the studio" : esc(moveParts(m).join(", "))}</div>
+        <div class="row" style="gap:4px;margin-top:auto"><span class="badge ${m.builtin ? "" : "ready"}">${m.builtin ? "built in" : "yours"}</span>${(m.steps || []).length > 1 ? `<span class="badge">${m.steps.length} steps</span>` : ""}</div></div></div>`).join("") || `<div class="empty">Nothing matches.</div>`}</div></div>
+    <div class="tp-play card mvc-side" role="region" aria-label="Play area"><div class="row between" style="gap:6px;flex-wrap:wrap"><b>${cur ? esc(cur.name || "A new movement") : "Play area"}</b>
+        <span class="row" style="gap:6px"><select class="mvc-on" style="width:auto" aria-label="Played on"><option value="">Sample character</option>${rigged.map((x) => `<option value="${esc(x.id)}" ${MVC.on === x.id ? "selected" : ""}>${esc(short(x.name, 30))}</option>`).join("")}</select>${tryWith(cur?.action === "wave" ? "wave" : cur?.action === "walk" ? "walk-in" : "talk")}</span></div>
+      <div class="mvc-stage tp-stage"></div>
+      <div class="mvc-form">${cur ? (cur.action ? `<div class="muted" style="font-size:13px;margin-top:8px">${esc(cur.description)}</div><div class="muted" style="font-size:12px;margin-top:6px">Drawn by the studio itself: a picture's ✎ Edit → Movements sets how fast and how big.</div>`
+        : `${movementForm(cur, cur.builtin)}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px">${cur.builtin ? `<button type="button" class="small mvc-dup">⧉ Duplicate to change</button>`
+          : `${MVC.draft ? "" : `<button type="button" class="ghost danger small mvc-del">Delete</button>`}<button type="button" class="ghost small mvc-cancel">${MVC.draft ? "Cancel" : "Close"}</button><button type="button" class="small mvc-save">${MVC.draft ? "Add to the catalog" : "Save"}</button>`}</div>`)
+        : `<div class="muted" style="font-size:13px;margin-top:8px">Click a movement to play it here and see its steps, or ＋ to make one.</div>`}</div></div></div>`;
+  const side = $(".mvc-side"), stage = $(".mvc-stage", side);
+  const pic = () => { const im = rigged.find((x) => x.id === $(".mvc-on", side).value); return im ? { url: "/" + im.url } : { url: SAMPLE.chars[0] }; };
+  const play = () => {
+    if (!cur) return;
+    const f = !cur.action && $(".mf", side) ? readMovementForm(side) : cur;
+    playMoves(stage, pic(), cur.action ? {} : { custom: [{ steps: f.steps, when: f.when }] }, $(".mv-with", side).value, f.name);
+  };
+  if (cur && !cur.action && !cur.builtin) wireMovementForm(side, () => { clearTimeout(play.t); play.t = setTimeout(play, 400); });
+  $(".mvc-on", side).onchange = (e) => { MVC.on = e.target.value; play(); };
+  $(".mv-with", side).onchange = play;
+  wireTagFilter(sk, renderMovements); wireSearch(sk, renderMovements);
+  $$("[data-mvc]").forEach((el) => { el.onclick = () => { MVC.sel = el.dataset.mvc; MVC.draft = null; renderMovements(); }; el.onkeydown = (e) => { if (e.key === "Enter") el.click(); }; });
+  $(".mvc-new").onclick = () => { MVC.draft = { name: "", description: "", tags: [], when: "always", steps: [{ part: "head", kind: "bob" }] }; renderMovements(); };
+  $(".mvc-dup", side)?.addEventListener("click", () => { MVC.draft = { ...JSON.parse(JSON.stringify(cur)), id: undefined, builtin: false, name: cur.name + " (mine)" }; renderMovements(); });
+  $(".mvc-cancel", side)?.addEventListener("click", () => { MVC.draft = null; MVC.sel = ""; renderMovements(); });
+  $(".mvc-del", side)?.addEventListener("click", async () => {
+    if (!confirm(`Delete the movement “${cur.name}”? It moves to Recently deleted (⚙ ▾).`)) return;
+    if (await call("DELETE", `movements/${cur.id}`).catch(() => null)) { S.movements = (S.movements || []).filter((m) => m.id !== cur.id); MVC.sel = ""; renderMovements(); toast("Deleted"); }
+  });
+  $(".mvc-save", side)?.addEventListener("click", async () => {
+    const f = readMovementForm(side);
+    if (!f.name) return toast("Give the movement a name.");
+    const d = await call("POST", "movements", MVC.draft ? f : { id: cur.id, ...f }).catch(() => null);
+    if (!d) return;
+    S.movements = [d, ...(S.movements || []).filter((m) => m.id !== d.id)];
+    MVC.draft = null; MVC.sel = d.id; toast(`Saved “${d.name}”`); renderMovements();
+  });
+  if (cur) play();
+}
 function renderTemplates() {
   const kindOpen = TPL_SLOTS.includes(view.reelId) ? view.reelId : "";
   const tab = kindOpen ? "motion" : TP_TABS.includes(view.reelId) ? view.reelId : "templates";
   if (tab === "audios" || tab === "images" || tab === "videos") return renderTemplateMedia(tab);
+  if (tab === "movements") return renderMovements();
   if (renderTemplates.tab !== tab) TP_PLAYING = "";   // another tab: nothing carries on
   renderTemplates.tab = tab;
   if (kindOpen) MI_KIND = kindOpen;
@@ -8951,15 +9484,17 @@ function renderTemplates() {
   const card = tab === "templates" ? tplCard : blkCard;
   const pg = pageOf(sk, list), bar = pageBar(sk, pg, list.length);
   const grid = `<div data-pg-anchor="${esc(sk)}"></div>${bar}<div class="card-grid tp-grid">${pg.items.map(card).join("") || `<div class="empty">Nothing matches.</div>`}</div>${bar}`;
-  // Motion Instructions: a tab along the top for each kind of block
-  const miTabs = tab === "motion" ? `<nav class="mi-tabs" aria-label="Kinds of block">${TPL_SLOTS.map((k) => `<a href="${addr("templates", k)}" class="mi-tab ${k === MI_KIND ? "on" : ""}" ${k === MI_KIND ? 'aria-current="page"' : ""} data-tip="${esc(kindNote(k))}"><span class="mi-ic">${KIND_ICON[k]}</span> ${esc(kindName(k))} <span class="pt-n">${TPL().blocks.filter((b) => b.kind === k).length}</span></a>`).join("")}</nav>` : "";
+  // Template blocks: a tab along the top for each kind of block
+  const tplSub = tplSubNav(tab);
+  const miTabs = tab === "motion" ? `<nav class="re-tabs sub-nav mi-nav" aria-label="Kinds of block">${TPL_SLOTS.map((k) => `<a href="${addr("templates", k)}" class="re-tab ${k === MI_KIND ? "on" : ""}" ${k === MI_KIND ? 'aria-current="page"' : ""} data-tip="${esc(kindNote(k))}"><span class="mi-ic">${KIND_ICON[k]}</span> ${esc(kindName(k))} <span class="muted">${TPL().blocks.filter((b) => b.kind === k).length}</span></a>`).join("")}</nav>` : "";
   $("#main").innerHTML = `
     <nav class="page-tabs" aria-label="Catalog"><span class="pt-title">${appIcon("templates", 22)} Catalog</span>
       ${tpTabs(tab)}</nav>
-    <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>${tab === "templates" ? "Templates" : "Motion Instructions"}</h2>
-      ${help(tab === "templates" ? "A template is how a scene made by the studio looks and moves: one block from each folder of Motion Instructions (layout, background, characters, big text, captions, camera, transition, sound), with its own settings. Every project can use any of them: a project picks the ones it uses and its default; a video and a scene can choose another; a scene can change one part. The pictures come from the scene's characters, places and things. Click a card to play it in the play area on the right; its ⋮ opens it to see or change it. Built-in templates can't be changed: duplicate one to make it yours."
+    ${tplSub}
+    <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>${tab === "templates" ? "Templates" : "Template blocks"}</h2>
+      ${help(tab === "templates" ? "A template is how a scene made by the studio looks and moves: one block from each folder of Template blocks (layout, background, characters, big text, captions, camera, transition, sound), with its own settings. Every project can use any of them: a project picks the ones it uses and its default; a video and a scene can choose another; a scene can change one part. The pictures come from the scene's characters, places and things. Click a card to play it in the play area on the right; its ⋮ opens it to see or change it. Built-in templates can't be changed: duplicate one to make it yours."
         : "The building blocks of templates: how the picture is laid out, how the background, characters, big text and captions move, the camera, the transition to the next scene, and the sound. One folder per kind. Blocks are styles and moves, never pictures. Built-in ones can't be changed: duplicate one to make your own, with its own settings. Click a card to play it in a sample scene, in the play area on the right; its ⋮ opens it.")}</div>
-      ${tab === "templates" ? `<button type="button" class="icon-only" id="tp-new" data-tip="New template (starts as a copy of Story card)" aria-label="New template">＋</button>` : ""}</div></div>
+      ${tab === "templates" ? `<button type="button" class="icon-only" id="tp-new" data-tip="New template (starts as a copy of Story card)" aria-label="New template">＋</button>` : `<button type="button" class="icon-only" id="blk-new" data-tip="A new ${esc(kindName(MI_KIND).replace(/s$/, "").toLowerCase())} block of your own" aria-label="New block">＋</button>`}</div></div>
     ${miTabs}
     <div class="tp-layout"><div class="tp-list"><div class="row tp-search">${tab === "motion" ? `<span class="muted" style="font-size:12px">${esc(kindNote(MI_KIND))}</span>` : ""}<span class="grow"></span>${searchBox(sk, tab === "templates" ? "Search templates…" : `Search ${kindName(MI_KIND)}…`)}</div>
     ${tf.html}${grid}</div>
@@ -8971,6 +9506,7 @@ function renderTemplates() {
   wireSearch(sk, () => { delete PG[sk]; renderPage(); });
   wireTagFilter(sk, () => { delete PG[sk]; renderPage(); });
   $("#tp-new")?.addEventListener("click", () => go("template", "new"));
+  $("#blk-new")?.addEventListener("click", () => newBlockDialog(MI_KIND));
   // the play area: one stage on the right; ▶ on a card plays that card there (again: stops it). It carries on after the
   // page is drawn again (TP_PLAYING), and stops when another page is opened.
   const pa = $(".tp-play"), paStage = $(".tp-stage", pa), paStop = () => {
@@ -9030,6 +9566,36 @@ function blockSettingsFields(b, values = {}, attr = "data-bs", disabled = false)
   }).join("")}</div>`;
 }
 const readBlockFields = (root, b, attr = "bs") => Object.fromEntries((b.settings || []).map((s) => { const f = root.querySelector(`[data-${attr}="${CSS.escape(s.key)}"]`); return [s.key, s.type === "number" ? Number(f.value) : f.value]; }));
+// A block of your own can have a movement of its own (2026-11-30): CSS keyframes on its layer (the background, each
+// character, each thing, the big text, the camera, or the scene's end for a transition), on top of what it does already.
+const CUSTOM_KINDS = ["background", "character", "things", "big_text", "camera", "transition"];
+const CU_PRESETS = { rise: ["Rise in", "from{opacity:0;translate:0 12%}to{opacity:1;translate:0 0}"], pop: ["Pop", "0%{scale:0}70%{scale:1.15}100%{scale:1}"],
+  swing: ["Swing", "0%,100%{rotate:-4deg}50%{rotate:4deg}"], float: ["Float", "0%,100%{translate:0 0}50%{translate:0 -3%}"], pulse: ["Pulse", "0%,100%{scale:1}50%{scale:1.06}"],
+  spinin: ["Spin in", "from{rotate:-180deg;scale:0}to{rotate:0deg;scale:1}"], blurin: ["Blur in", "from{filter:blur(12px);opacity:0}to{filter:blur(0);opacity:1}"], fadeout: ["Fade out", "from{opacity:1}to{opacity:0}"],
+  zoomout: ["Zoom out", "from{scale:1.2}to{scale:1}"], shake: ["Shake", "0%,100%{translate:0 0}25%{translate:1% 0}75%{translate:-1% 0}"] };
+function customFields(c) {
+  return `<div class="cu-box ${c ? "on" : ""}"><label class="check" style="margin-top:12px"><input type="checkbox" class="cu-on" ${c ? "checked" : ""}> <b style="font-size:13px">A movement of its own</b> <span class="muted" style="font-weight:400">on top of what it does</span></label>
+    <div class="cu-fields"><div class="row" style="gap:4px;flex-wrap:wrap;margin:6px 0">${Object.entries(CU_PRESETS).map(([k, [l]]) => `<button type="button" class="ghost small" data-cu-preset="${k}">${esc(l)}</button>`).join("")}</div>
+      <label>Keyframes <span class="muted" style="font-weight:400">CSS, changing only transform, translate, rotate, scale, opacity and filter</span></label><textarea class="cu-kf" rows="3" maxlength="3000" spellcheck="false" placeholder="from{opacity:0;translate:0 10%}to{opacity:1;translate:0 0}">${esc(c?.keyframes || "")}</textarea>
+      <div class="ss-grid"><label>Lasts</label><span class="row" style="gap:6px"><input type="number" class="cu-dur" min="0.1" max="60" step="0.1" value="${c?.duration ?? 1}" style="width:80px"> s</span>
+        <label>Starts</label><span class="row" style="gap:6px"><select class="cu-at" style="width:auto"><option value="start" ${c?.at !== "end" ? "selected" : ""}>after</option><option value="end" ${c?.at === "end" ? "selected" : ""}>to end with the scene</option></select><input type="number" class="cu-delay" min="0" max="60" step="0.1" value="${c?.delay ?? 0}" style="width:70px"> s</span>
+        <label>Easing</label><select class="cu-ease">${["ease-in-out", "ease", "ease-in", "ease-out", "linear"].map((x) => `<option ${(c?.easing || "ease-in-out") === x ? "selected" : ""}>${x}</option>`).join("")}</select>
+        <label>Repeats</label><label class="check" style="margin:0"><input type="checkbox" class="cu-loop" ${c?.loop ? "checked" : ""}> Loops all through the scene</label></div></div></div>`;
+}
+function readCustom(root) {
+  const box = $(".cu-box", root);
+  if (!box || !$(".cu-on", box).checked || !$(".cu-kf", box).value.trim()) return null;
+  return { keyframes: $(".cu-kf", box).value.trim().toLowerCase(), duration: Math.min(60, Math.max(0.1, Number($(".cu-dur", box).value) || 1)), ...(Number($(".cu-delay", box).value) > 0 ? { delay: Number($(".cu-delay", box).value) } : {}),
+    easing: $(".cu-ease", box).value, ...($(".cu-loop", box).checked ? { loop: true } : {}), ...($(".cu-at", box).value === "end" ? { at: "end" } : {}) };
+}
+// ＋ on Template blocks: a new block of your own, of this kind, starting from one of the blocks there.
+function newBlockDialog(kind) {
+  const list = TPL().blocks.filter((b) => b.kind === kind);
+  modal(`<h2>A new ${esc(kindName(kind).replace(/s$/, "").toLowerCase())} block</h2><div class="muted" style="font-size:13px">It starts from one of these and is yours to change: its name, note, settings${CUSTOM_KINDS.includes(kind) ? " and a movement of its own" : ""}.</div>
+    <div class="nb-list">${list.map((b) => `<button type="button" class="mv-card" data-nb="${esc(b.id)}"><b>${esc(b.name)}</b><span class="muted">${esc(b.note || "")}</span><span class="badge ${b.builtin ? "" : "ready"}">${b.builtin ? "built in" : "yours"}</span></button>`).join("")}</div>
+    <div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button></div>`, () => {});
+  $$("[data-nb]", $("#modal-body")).forEach((x) => x.onclick = () => blockDialog(blockOf(x.dataset.nb), false));
+}
 // Make your own block (a copy) or change one of yours: name, note, settings, with the preview playing beside them.
 function blockDialog(b, editing) {
   const m = $("#modal");
@@ -9038,39 +9604,56 @@ function blockDialog(b, editing) {
       <label>Name</label><input name="name" maxlength="60" required value="${esc(editing ? b.name : b.name + " (mine)")}">
       <label>Note</label><input name="note" maxlength="200" value="${esc(b.note || "")}">
       <div style="margin-top:10px"><b style="font-size:13px">Settings</b> <span class="muted" style="font-size:12px">(templates can still change them for themselves)</span></div>
-      ${blockSettingsFields(b)}</div>
+      ${blockSettingsFields(b)}
+      ${CUSTOM_KINDS.includes(b.kind) ? customFields(b.custom) : ""}</div>
       <div>${previewBox("tp-mid")}<details class="clip-prompt" style="margin-top:8px"><summary>Instruction</summary><pre class="tp-instr bk-instr"></pre></details></div></div>
     <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${editing ? "Save" : "Make my block"}</button></div>`,
   async (fd) => {
-    const body = { name: String(fd.get("name") || "").trim(), note: String(fd.get("note") || "").trim(), values: readBlockFields($("#modal-body"), b) };
+    const body = { name: String(fd.get("name") || "").trim(), note: String(fd.get("note") || "").trim(), values: readBlockFields($("#modal-body"), b), ...(CUSTOM_KINDS.includes(b.kind) ? { custom: readCustom($("#modal-body")) } : {}) };
     const d = await call("POST", "templates/blocks", editing ? { id: b.id, ...body } : { from: b.id, ...body }).catch(() => null);
     if (!d) return false;
-    toast(editing ? "Saved" : `“${d.name}” is in Motion Instructions → ${kindName(b.kind)}, first in the folder`);
+    toast(editing ? "Saved" : `“${d.name}” is in Template blocks → ${kindName(b.kind)}, first in the folder`);
   });
   m.classList.add("wide");
-  m.addEventListener("close", () => { m.classList.remove("wide"); $("#modal-body .tp-stage")?._stop?.(); }, { once: true });
+  m.addEventListener("close", () => { m.classList.remove("wide"); $("#modal-body .tp-stage")?._stop?.(); delete DRAFT_BLOCKS["draft-block"]; }, { once: true });
   const root = $("#modal-body");
-  const pv = wirePreviewBox($(".tp-pv", root), () => [soloSlots(b), { [b.kind]: readBlockFields(root, b) }]);
+  const draft = () => { DRAFT_BLOCKS["draft-block"] = { ...b, id: "draft-block", custom: CUSTOM_KINDS.includes(b.kind) ? readCustom(root) : null }; return { ...soloSlots(b), [b.kind]: "draft-block" }; };   // played as it is now, before it's saved
+  const pv = wirePreviewBox($(".tp-pv", root), () => [draft(), { [b.kind]: readBlockFields(root, b) }]);
   const play = () => { $(".bk-instr", root).textContent = fillInstr(b, readBlockFields(root, b)); pv.refresh(); };
-  root.addEventListener("input", (e) => { if (e.target.matches("[data-bs]")) { const sv = e.target.parentElement.querySelector(".bs-v"); if (sv) sv.textContent = e.target.value + (sv.textContent.match(/\s.*$/)?.[0] || ""); play(); } });
-  root.addEventListener("change", (e) => { if (e.target.matches("[data-bs]")) play(); });
+  root.addEventListener("input", (e) => { if (e.target.matches("[data-bs]")) { const sv = e.target.parentElement.querySelector(".bs-v"); if (sv) sv.textContent = e.target.value + (sv.textContent.match(/\s.*$/)?.[0] || ""); play(); }
+    if (e.target.closest(".cu-box")) { clearTimeout(play.t); play.t = setTimeout(play, 500); } });
+  root.addEventListener("change", (e) => { if (e.target.matches("[data-bs]") || e.target.closest(".cu-box")) play(); });
+  root.addEventListener("click", (e) => { const p = e.target.closest("[data-cu-preset]"); if (!p) return; const box = $(".cu-box", root); $(".cu-on", box).checked = true; $(".cu-kf", box).value = CU_PRESETS[p.dataset.cuPreset][1]; box.classList.add("on"); play(); });
+  $(".cu-on", root)?.addEventListener("change", (e) => $(".cu-box", root).classList.toggle("on", e.target.checked));
   play();
 }
 
 // ---- One template, on a page of its own (/template/<id>; /template/new, or new~<id> to start from a copy):
 // the slots and their settings on the left, the preview in the middle, what it needs on the right.
-const TPED = { id: "", st: null, dirty: false };
+const TPED = { id: "", st: null, dirty: false, slot: "layout", tab: "part", solo: false };
+// The block that turns a part off (no text, no captions, no camera move, a cut, no sound…), if its kind has one.
+const offBlock = (k) => TPL().blocks.find((b) => b.kind === k && b.builtin && ["none", "still", "cut", "off", "silent", "silence"].includes(b.motion)) || null;
+const NEED_WORD = { required: "needed", optional: "optional", none: "not used" };
 function renderTemplatePage(key) {
   const fromId = key.startsWith("new~") ? key.slice(4) : key === "new" ? "story-card" : "";
   const t = fromId ? null : tplOf(key);
   if (!fromId && !t) { $("#main").innerHTML = `<div class="empty">That template isn't here any more. <a href="/catalog">Back to the templates</a></div>`; return; }
   const src = t || tplOf(fromId) || TPL().templates[0];
   if (TPED.id !== key || !TPED.st) Object.assign(TPED, { id: key, dirty: !!fromId,
-    st: { name: t ? t.name : `${src.name} (mine)`, note: src.note || "", slots: { ...src.slots }, settings: JSON.parse(JSON.stringify(src.settings || {})) } });
+    st: { name: t ? t.name : `${src.name} (mine)`, note: src.note || "", slots: { ...src.slots }, settings: JSON.parse(JSON.stringify(src.settings || {})), needs_own: { ...(src.needs_own || {}) } } });
   const st = TPED.st, ro = !!t?.builtin;
   const needs = (() => { const l = blockOf(st.slots.layout), b = blockOf(st.slots.background), x = blockOf(st.slots.big_text); const textOnly = !!l?.needs?.text;
     return { characters: l?.needs?.characters ?? 0, place: b?.needs?.place === false ? "none" : textOnly ? "optional" : "required", text: x?.motion === "none" ? "none" : textOnly ? "required" : "optional" }; })();
-  $("#main").innerHTML = `<div class="wm-page tpl-page ${TPED.dirty ? "dirty" : ""}">
+  // the parts (slots) on the left, the stage in the middle, the chosen part's block and settings on the right (2026-11-30)
+  if (!TPL_SLOTS.includes(TPED.slot)) TPED.slot = "layout";
+  TPED.tab ||= "part";
+  const k0 = TPED.slot, b0 = blockOf(st.slots[k0]), off = offBlock(k0);
+  const own = (k) => Object.keys(st.settings[k] || {}).length;
+  const part = (k) => { const b = blockOf(st.slots[k]); return `<button type="button" class="tpe-part ${k === k0 ? "on" : ""}" data-part="${k}" aria-pressed="${k === k0}">
+      <span class="tpe-ic">${KIND_ICON[k]}</span><span class="tpe-txt"><span class="tpe-k">${esc(kindName(k))}</span><b>${esc(b?.name || "?")}</b></span>
+      <span class="tpe-badges">${own(k) ? `<span class="badge" data-tip="Its settings changed for this template">own</span>` : ""}${b && !b.builtin ? `<span class="badge ready" data-tip="A block of yours">yours</span>` : ""}${b?.custom ? `<span class="badge" data-tip="It has a movement of its own">move</span>` : ""}</span></button>`; };
+  const blocksOf = TPL().blocks.filter((x) => x.kind === k0);
+  $("#main").innerHTML = `<div class="wm-page tpl-page tpe ${TPED.dirty ? "dirty" : ""}">
     <div class="re-top">
       <a href="/catalog" class="re-back" data-tip="Back to the templates">←</a>
       <input class="re-title tp-title" maxlength="60" value="${esc(st.name)}" ${ro ? "disabled" : ""} aria-label="Name">
@@ -9080,37 +9663,59 @@ function renderTemplatePage(key) {
         ${t ? `<button type="button" class="danger small icon-only tp-del" data-tip="Delete it" aria-label="Delete">🗑</button>` : ""}
         <button type="button" class="ghost tp-cancel">${TPED.dirty ? "Discard changes" : "Close"}</button><button type="button" class="tp-save" data-save>Save template</button>`}
     </div>
-    <div class="wm-ed-grid">
-      <section class="re-desk tp-slots">
-        <div class="re-pane-h">Blocks ${help("One block from each menu. Open a part to change its settings for this template only (the block itself stays as it is).")}</div>
-        ${TPL_SLOTS.map((k) => { const b = blockOf(st.slots[k]); const changed = Object.keys(st.settings[k] || {}).length; return `<details class="tp-slot" data-slot="${k}">
-          <summary><span class="tp-k">${KIND_ICON[k]} ${esc(kindName(k))}</span><span class="ep-hint">${esc(b?.name || "?")}${changed ? " · own settings" : ""}</span></summary>
-          <select class="tp-pick" data-slot="${k}" ${ro ? "disabled" : ""}>${TPL().blocks.filter((x) => x.kind === k).map((x) => `<option value="${esc(x.id)}" ${x.id === st.slots[k] ? "selected" : ""}>${esc(x.name)}${x.builtin ? "" : " (yours)"}</option>`).join("")}</select>
-          ${b ? blockSettingsFields(b, st.settings[k] || {}, `data-ts-${k}`, ro) : ""}
-          ${changed && !ro ? `<button type="button" class="ghost small tp-reset" data-slot="${k}">↺ The block's own settings</button>` : ""}</details>`; }).join("")}
-      </section>
-      <section class="re-stage wm-canvas">${previewBox("tp-big")}<div class="re-stage-note">▶ plays it with sample pictures; scenes use their own characters and place.</div></section>
-      <section class="re-insp wm-place">
-        <div class="re-pane-h">What it needs</div>
-        <div class="tp-needs-big">${needs.characters ? `🧍 ${needs.characters} character${needs.characters === 1 ? "" : "s"}` : "🧍 no characters"}<br>🏞 ${needs.place === "required" ? "a place picture" : needs.place === "optional" ? "a place picture (optional)" : "no place picture"}<br>T ${needs.text === "required" ? "on-screen text" : needs.text === "optional" ? "on-screen text (optional)" : "no on-screen text"}<br>🎙 narration (optional)</div>
-        <div class="muted" style="font-size:12px;margin-top:6px">Worked out from its blocks. Scenes are checked against it.</div>
-        <label style="margin-top:12px">Note</label><textarea class="tp-note-in" rows="3" maxlength="300" ${ro ? "disabled" : ""}>${esc(st.note)}</textarea>
-        <details class="clip-prompt" style="margin-top:10px"><summary>Instructions ${help("Exactly what a renderer (or an AI model) follows to make a scene with this template: each block's instruction with this template's values. Scenes add their own pictures, words and timings.")}</summary><pre class="tp-instr tp-instr-all"></pre></details>
-        ${t ? `<div class="muted" style="font-size:12px;margin-top:8px">${tpUsedBy(t.id).length ? `Used by ${tpUsedBy(t.id).map((p) => `<a href="/${esc(p.id)}">${esc(p.name)}</a>`).join(", ")}` : "Not used by a project yet."}</div>` : ""}
-      </section>
+    <div class="tpe-grid">
+      <aside class="tpe-parts card"><div class="re-pane-h">Parts ${help("A template is one block for each part of a scene. Click a part to choose its block and change its settings on the right, for this template only (the block itself stays as it is).")}</div>
+        ${TPL_SLOTS.map(part).join("")}
+        <div class="tpe-needs muted">Needs: ${esc(needsText({ ...needs, ...(st.needs_own || {}) }))}</div></aside>
+      <section class="tpe-stage">${previewBox("tp-big")}<div class="row" style="gap:6px;justify-content:center;margin-top:8px" role="group" aria-label="What plays">
+          <button type="button" class="tog small tpe-solo" aria-pressed="${!TPED.solo}" data-solo="">The whole template</button><button type="button" class="tog small tpe-solo" aria-pressed="${!!TPED.solo}" data-solo="1">${KIND_ICON[k0]} ${esc(kindName(k0))} only</button></div>
+        <div class="re-stage-note">▶ plays it with sample pictures; scenes use their own characters and place.</div></section>
+      <aside class="tpe-insp card">
+        <nav class="re-tabs imp-tabs" role="tablist" aria-label="Inspector">${[["part", `${KIND_ICON[k0]} ${kindName(k0)}`], ["needs", "What it needs"], ["note", "Note &amp; instructions"]].map(([k, l]) => `<button type="button" role="tab" class="re-tab ${TPED.tab === k ? "on" : ""}" data-tpe-tab="${k}" aria-selected="${TPED.tab === k}">${l}</button>`).join("")}</nav>
+        <div class="tpe-pane" data-tpe="part" ${TPED.tab === "part" ? "" : "hidden"}>
+          <div class="muted" style="font-size:12px;margin:6px 0">${esc(kindNote(k0))}</div>
+          <div class="tpe-blocks">${blocksOf.map((x) => `<button type="button" class="tpe-blk ${x.id === st.slots[k0] ? "on" : ""}" data-blk="${esc(x.id)}" aria-pressed="${x.id === st.slots[k0]}" ${ro ? "disabled" : ""} data-tip="${esc(x.note || "")}"><b>${esc(x.name)}</b><span class="muted">${x.builtin ? "built in" : "yours"}${x.custom ? " · own movement" : ""}${off && x.id === off.id ? " · off" : ""}</span></button>`).join("")}</div>
+          <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">
+            ${b0 && !b0.builtin ? `<button type="button" class="ghost small tpe-edit-blk" data-tip="Change the block itself (every template that uses it changes)">✎ Edit this block</button>` : ""}
+            ${b0 ? `<button type="button" class="ghost small tpe-own-blk" data-tip="A copy of this block, yours to change: settings and a movement of its own">⧉ Make my own block from it</button>` : ""}
+            ${off && !ro && st.slots[k0] !== off.id ? `<button type="button" class="ghost small tpe-off" data-tip="Use “${esc(off.name)}”">Turn this part off</button>` : ""}
+            ${own(k0) && !ro ? `<button type="button" class="ghost small tp-reset" data-slot="${k0}">↺ The block's own settings</button>` : ""}</div>
+          <div class="re-pane-h" style="margin-top:12px">Settings <span class="muted" style="font-weight:400;text-transform:none">for this template</span></div>
+          ${b0 ? blockSettingsFields(b0, st.settings[k0] || {}, `data-ts-${k0}`, ro) : ""}
+          <details class="clip-prompt" style="margin-top:10px"><summary>This part's instruction</summary><pre class="tp-instr tpe-instr-part"></pre></details></div>
+        <div class="tpe-pane" data-tpe="needs" ${TPED.tab === "needs" ? "" : "hidden"}>
+          <div class="tp-needs-big tp-needs-ed" style="margin-top:8px">
+            <label>🧍 Characters</label><select class="tp-need" data-need="characters" ${ro ? "disabled" : ""}><option value="">Auto: ${needs.characters}</option>${[0, 1, 2, 3].map((n) => `<option value="${n}" ${st.needs_own?.characters === n ? "selected" : ""}>${n || "None"}</option>`).join("")}</select>
+            ${[["place", "🏞 A place picture"], ["text", "T On-screen text"]].map(([k, l]) => `<label>${l}</label><select class="tp-need" data-need="${k}" ${ro ? "disabled" : ""}><option value="">Auto: ${NEED_WORD[needs[k]]}</option>${["required", "optional", "none"].map((v) => `<option value="${v}" ${st.needs_own?.[k] === v ? "selected" : ""}>${NEED_WORD[v]}</option>`).join("")}</select>`).join("")}
+            <div class="muted" style="font-size:12px">🎙 Narration: optional</div></div>
+          <div class="muted" style="font-size:12px;margin-top:6px">${ro ? "Worked out from its blocks (duplicate it to set your own)." : "Auto: worked out from its blocks, unless you set it here."} Scenes are checked against it, and agents read it.</div></div>
+        <div class="tpe-pane" data-tpe="note" ${TPED.tab === "note" ? "" : "hidden"}>
+          <label style="margin-top:8px">Note</label><textarea class="tp-note-in" rows="3" maxlength="300" ${ro ? "disabled" : ""}>${esc(st.note)}</textarea>
+          <label style="margin-top:10px">Instructions ${help("Exactly what a renderer (or an AI model) follows to make a scene with this template: each block's instruction with this template's values. Scenes add their own pictures, words and timings.")}</label><pre class="tp-instr tp-instr-all"></pre>
+          ${t ? `<div class="muted" style="font-size:12px;margin-top:8px">${tpUsedBy(t.id).length ? `Used by ${tpUsedBy(t.id).map((p) => `<a href="/${esc(p.id)}">${esc(p.name)}</a>`).join(", ")}` : "Not used by a project yet."}</div>` : ""}</div>
+      </aside>
     </div></div>`;
   const root = $("#main .tpl-page"), stage = $(".tp-big .tp-stage", root);
-  const pv = wirePreviewBox($(".tp-big", root), () => [st.slots, st.settings]);
-  const play = () => { $(".tp-instr-all", root).textContent = tplInstr(st.slots, st.settings); pv.refresh(); };
+  const pv = wirePreviewBox($(".tp-big", root), () => TPED.solo && blockOf(st.slots[TPED.slot]) ? [soloSlots(blockOf(st.slots[TPED.slot])), { [TPED.slot]: st.settings[TPED.slot] || {} }] : [st.slots, st.settings]);
+  const play = () => { $(".tp-instr-all", root).textContent = tplInstr(st.slots, st.settings); const b = blockOf(st.slots[TPED.slot]); if (b) $(".tpe-instr-part", root).textContent = fillInstr(b, { ...Object.fromEntries((b.settings || []).map((x) => [x.key, x.default])), ...(st.settings[TPED.slot] || {}) }); pv.refresh(); };
+  $$(".tpe-part", root).forEach((b) => b.onclick = () => { TPED.slot = b.dataset.part; TPED.tab = "part"; renderTemplatePage(key); });
+  $$("[data-tpe-tab]", root).forEach((b) => b.onclick = () => { TPED.tab = b.dataset.tpeTab; $$("[data-tpe-tab]", root).forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", String(x === b)); }); $$(".tpe-pane", root).forEach((p) => { p.hidden = p.dataset.tpe !== TPED.tab; }); });
+  $$(".tpe-solo", root).forEach((b) => b.onclick = () => { TPED.solo = !!b.dataset.solo; $$(".tpe-solo", root).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); if (!$(".tp-big", root).classList.contains("on")) $(".tp-big .tp-pv-play", root).click(); else pv.refresh(); });
+  $(".tpe-own-blk", root)?.addEventListener("click", () => blockDialog(blockOf(st.slots[TPED.slot]), false));
+  $(".tpe-edit-blk", root)?.addEventListener("click", () => blockDialog(blockOf(st.slots[TPED.slot]), true));
   const dirty = () => { if (!TPED.dirty) { TPED.dirty = true; root.classList.add("dirty"); $(".tp-state", root) && ($(".tp-state", root).textContent = "not saved yet"); $(".tp-cancel", root) && ($(".tp-cancel", root).textContent = "Discard changes"); } };
   play();
   if (ro) { $(".tp-dup", root).onclick = () => { TPED.id = ""; go("template", "new~" + t.id); }; return; }
   $(".tp-title", root).oninput = (e) => { st.name = e.target.value; dirty(); };
   $(".tp-note-in", root).oninput = (e) => { st.note = e.target.value; dirty(); };
-  root.addEventListener("change", (e) => {
-    const pick = e.target.closest(".tp-pick");
-    if (pick) { st.slots[pick.dataset.slot] = pick.value; delete st.settings[pick.dataset.slot]; dirty(); const open = pick.dataset.slot; renderTemplatePage(key); $(`.tp-slot[data-slot="${open}"]`).open = true; }
+  $$(".tp-need", root).forEach((sel) => sel.onchange = () => {   // What it needs, set by the owner ("" = from its blocks)
+    const k = sel.dataset.need, v = sel.value;
+    st.needs_own = { ...(st.needs_own || {}) };
+    if (v === "") delete st.needs_own[k]; else st.needs_own[k] = k === "characters" ? Number(v) : v;
+    dirty();
   });
+  $$(".tpe-blk", root).forEach((b) => b.onclick = () => { if (st.slots[TPED.slot] === b.dataset.blk) return; st.slots[TPED.slot] = b.dataset.blk; delete st.settings[TPED.slot]; dirty(); renderTemplatePage(key); });
+  $(".tpe-off", root)?.addEventListener("click", () => { st.slots[TPED.slot] = offBlock(TPED.slot).id; delete st.settings[TPED.slot]; dirty(); renderTemplatePage(key); });
   root.addEventListener("input", (e) => {
     const k = TPL_SLOTS.find((x) => e.target.hasAttribute(`data-ts-${x}`));
     if (!k) return;
@@ -9121,7 +9726,7 @@ function renderTemplatePage(key) {
     const sv = e.target.parentElement.querySelector(".bs-v"); if (sv) sv.textContent = v + (s.unit ? " " + s.unit : "");
     dirty(); play();
   });
-  $$(".tp-reset", root).forEach((b) => b.onclick = () => { delete st.settings[b.dataset.slot]; dirty(); const open = b.dataset.slot; renderTemplatePage(key); $(`.tp-slot[data-slot="${open}"]`).open = true; });
+  $$(".tp-reset", root).forEach((b) => b.onclick = () => { delete st.settings[b.dataset.slot]; dirty(); renderTemplatePage(key); });
   const close = () => { pv.stop(); Object.assign(TPED, { id: "", st: null, dirty: false }); go("templates"); };
   $(".tp-cancel", root).onclick = () => { if (!TPED.dirty || confirm("Discard your changes to this template?")) close(); };
   $(".tp-del", root)?.addEventListener("click", async () => {
@@ -9129,9 +9734,9 @@ function renderTemplatePage(key) {
     if (await call("DELETE", `templates/${t.id}`).catch(() => null)) { toast(`Deleted “${t.name}”`); close(); }
   });
   $(".tp-save", root).onclick = async () => {
-    const body = { name: st.name.trim(), note: st.note.trim(), slots: st.slots, settings: st.settings };
+    const body = { name: st.name.trim(), note: st.note.trim(), slots: st.slots, settings: st.settings, needs_own: st.needs_own || {} };
     if (!body.name) return toast("Give the template a name.");
-    const d = await (t ? editStep(`Changed the template “${body.name}”`, "templates", { id: t.id, ...body }, { id: t.id, name: t.name, note: t.note || "", slots: t.slots, settings: t.settings || {} }, "/templates", false)
+    const d = await (t ? editStep(`Changed the template “${body.name}”`, "templates", { id: t.id, ...body }, { id: t.id, name: t.name, note: t.note || "", slots: t.slots, settings: t.settings || {}, needs_own: t.needs_own || {} }, "/templates", false)
       : (() => { let nid = ""; return act(`Made the template “${body.name}”`, async () => { const x = await call("POST", "templates", body); nid = x.id; return x; }, () => call("DELETE", `templates/${nid}`), "/templates"); })()).catch(() => null);
     if (!d) return;
     toast(`Template “${body.name}” saved. Projects can now use it.`);
@@ -9465,7 +10070,7 @@ function editProject(p, siteId = "") {
       <input name="clip_length" type="number" min="5" max="180" step="1" value="${esc(st.clip_length || 30)}">
     </div>
     </div></details>
-    <details class="ep-sec" id="ep-crop-sec"><summary>Crop, formats &amp; watermarks<span class="ep-hint" id="ep-crop-sum">${esc(cropsSummary(cr, st.crops))}</span></summary><div class="ep-body">
+    <details class="ep-sec" id="ep-crop-sec"><summary>Branding<span class="ep-hint" id="ep-crop-sum">${esc(cropsSummary(cr, st.crops))}</span></summary><div class="ep-body">
     ${cropVersions(cr, st.crops || [], st.format || "vertical", p?.id || "")}
     ${brandPanel(st.brand)}
     </div></details>

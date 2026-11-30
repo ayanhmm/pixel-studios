@@ -54,6 +54,94 @@ final class Library {
 
     static double r4(double v) { return Math.round(v * 10000) / 10000.0; }
 
+    // ------------------------------------------------------------ rigged pictures (2026-11-30)
+    /** When a picture is added: an SVG drawing with named parts (ps-head, ps-arm-l…) is rigged, and tagged "rigged", so
+     *  a filter or an agent finds it. (A tag added by hand later is checked in POST /images/<id>.) True when it changed. */
+    static boolean syncRig(Map<String, Object> e) {
+        boolean changed = false;
+        if (U.str(e, "file").toLowerCase(Locale.ROOT).endsWith(".svg") && U.str(e, "lottie").isEmpty()) {
+            List<String> rig;
+            try { rig = Images.rigParts(Files.readString(Config.UD.resolve(U.str(e, "file")))); } catch (IOException | RuntimeException x) { rig = null; }
+            if (rig != null) {
+                if (rig.isEmpty() && e.containsKey("rig")) { e.remove("rig"); changed = true; }
+                else if (!rig.isEmpty() && !rig.equals(U.list(e.get("rig")))) { e.put("rig", new ArrayList<Object>(rig)); changed = true; }
+            }
+        }
+        List<Object> tags = new ArrayList<>(U.list(e.get("tags")));
+        boolean rigged = !U.list(e.get("rig")).isEmpty(), has = tags.contains("rigged");
+        if (rigged && !has && tags.size() < 12) { tags.add("rigged"); e.put("tags", tags); changed = true; }
+        if (!rigged && has) { tags.remove("rigged"); e.put("tags", tags); changed = true; }
+        return changed;
+    }
+
+
+    /** What a rigged picture does in scenes, as the owner set it (✎ Edit → Movements): {moves: {<action>: {on?, speed?,
+     *  amount?, part?, note?}}, custom: [{name, part, kind, amount?, speed?, note?}]}. Built-in actions: talk, blink,
+     *  nod, wave, walk, idle (a part's own loop: tail, wings…). A custom move loops a part all through the scene. */
+    static final List<String> MOVE_ACTIONS = List.of("talk", "blink", "nod", "wave", "walk", "idle");
+    static final List<String> MOVE_KINDS = List.of("swing", "nod", "bob", "pulse", "spin", "blink", "glow", "shake");
+
+    static String movesError(Object v) {
+        if (v == null) return null;
+        if (!(v instanceof Map)) return "moves must be {moves: {action: {…}}, custom: [...]}";
+        Map<String, Object> m = U.map(v);
+        for (String k : m.keySet()) if (!List.of("moves", "custom").contains(k)) return "moves: unknown part '" + k + "' (moves, custom)";
+        for (var e : U.map(m.get("moves")).entrySet()) {
+            if (!MOVE_ACTIONS.contains(e.getKey())) return "moves: '" + e.getKey() + "' isn't one of " + MOVE_ACTIONS;
+            String bad = moveError(U.map(e.getValue()), false);
+            if (bad != null) return "moves." + e.getKey() + ": " + bad;
+        }
+        if (m.get("custom") != null && !(m.get("custom") instanceof List)) return "moves.custom must be a list";
+        if (U.list(m.get("custom")).size() > 12) return "at most 12 moves of your own";
+        for (Object o : U.list(m.get("custom"))) {
+            Map<String, Object> c = U.map(o);
+            if (c.containsKey("movement")) {   // one of Catalog → Templates → Movements
+                Map<String, Object> mv = Movements.get(U.str(c, "movement"));
+                if (mv == null) return "there's no movement '" + U.str(c, "movement") + "' in Catalog → Templates → Movements";
+                if (U.truthy(mv, "action")) return "“" + U.str(mv, "name") + "” is one of the built-in actions: set it in moves." + U.str(mv, "action");
+                String bad = moveError(c, true);
+                if (bad != null) return U.str(mv, "name") + ": " + bad;
+                continue;
+            }
+            if (U.str(c, "name").isBlank() || U.str(c, "name").length() > 40) return "each move of your own needs a name of at most 40 characters";
+            if (!MOVE_KINDS.contains(U.str(c, "kind"))) return "a move's kind is one of " + MOVE_KINDS;
+            if (!U.str(c, "part").matches("[a-z][a-z0-9-]{0,30}")) return "a move names one of the drawing's parts (e.g. tail, arm-l)";
+            String bad = moveError(c, true);
+            if (bad != null) return U.str(c, "name") + ": " + bad;
+        }
+        return null;
+    }
+    private static String moveError(Map<String, Object> x, boolean custom) {
+        for (String k : x.keySet()) if (!List.of("on", "speed", "amount", "part", "note", "name", "kind", "when", "movement").contains(k)) return "unknown setting '" + k + "'";
+        if (x.get("on") != null && !(x.get("on") instanceof Boolean)) return "on is true or false";
+        if (x.get("speed") != null && (!(x.get("speed") instanceof Number n) || n.doubleValue() < 0.25 || n.doubleValue() > 4)) return "speed is 0.25 to 4 (1 = as built)";
+        if (x.get("amount") != null && (!(x.get("amount") instanceof Number n) || n.doubleValue() < 0 || n.doubleValue() > 3)) return "amount is 0 to 3 (1 = as built)";
+        if (x.get("part") != null && !U.str(x, "part").matches("[a-z][a-z0-9-]{0,30}")) return "part is one of the drawing's parts";
+        if (U.str(x, "note").length() > 300) return "a note is at most 300 characters";
+        if (custom && x.get("when") != null && !List.of("always", "talking", "still").contains(U.str(x, "when"))) return "when is always, talking or still";
+        return null;
+    }
+
+    /** The owner's tabs of Catalog → Images, Audios or Videos (beside "All …"): [{id, name, tags?, any?, q?, kind?}], each
+     *  a filter on top of all of them. Kept in user-data/media/image-tabs.json, audio-tabs.json and video-tabs.json. */
+    static final Map<String, String> TAB_FILES = Map.of("images", "image-tabs.json", "audio", "audio-tabs.json", "videos", "video-tabs.json");
+    static final Map<String, List<String>> TAB_KINDS = Map.of("images", List.of("picture", "svg", "lottie"), "audio", List.of("music", "effect", "voice"), "videos", List.of());
+    static Path tabsPath(String kind) { return Layout.dir("images").getParent().resolve(TAB_FILES.get(kind)); }
+    static List<Object> mediaTabs(String kind) { return U.list(U.map(Store.readJson(tabsPath(kind))).get("tabs")); }
+    static String tabsError(Object v, String media) {
+        if (!(v instanceof List)) return "tabs must be a list";
+        if (U.list(v).size() > 30) return "at most 30 tabs";
+        for (Object o : U.list(v)) {
+            Map<String, Object> t = U.map(o);
+            if (U.str(t, "name").isBlank() || U.str(t, "name").length() > 40) return "each tab needs a name of at most 40 characters";
+            for (String k : t.keySet()) if (!List.of("id", "name", "tags", "q", "kind", "any").contains(k)) return "a tab has id, name, tags, q, kind and any";
+            if (t.get("tags") != null && (!(t.get("tags") instanceof List) || U.list(t.get("tags")).size() > 12)) return "a tab's tags are a list of at most 12";
+            if (U.str(t, "q").length() > 100) return "a tab's search is at most 100 characters";
+            if (!U.str(t, "kind").isEmpty() && !TAB_KINDS.get(media).contains(U.str(t, "kind"))) return TAB_KINDS.get(media).isEmpty() ? "a videos tab has no kind" : "a tab's kind is " + String.join(", ", TAB_KINDS.get(media));
+        }
+        return null;
+    }
+
     // ------------------------------------------------------------ details: description, source, aliases
     /** Aliases as given (a list, or text with commas or new lines): trimmed, no repeats (case ignored), at most 30 of at
      *  most 100 characters; null if bad. An alias is another name to find it by (the search it was saved from). */
@@ -132,7 +220,7 @@ final class Library {
             List<Object> all = new ArrayList<>();
             for (Object o : list(Store.IMAGES)) {
                 Map<String, Object> x = U.map(o), e = new java.util.LinkedHashMap<>();
-                for (String k : List.of("id", "name", "description", "aliases", "tags", "rig", "file", "source", "license", "license_name", "creator", "credit", "landing", "lottie", "transparent", "hidden", "parent", "accuracy", "created")) if (x.get(k) != null && !"".equals(x.get(k))) e.put(k, x.get(k));
+                for (String k : List.of("id", "name", "description", "aliases", "tags", "rig", "moves", "file", "source", "license", "license_name", "creator", "credit", "landing", "lottie", "transparent", "hidden", "parent", "accuracy", "created")) if (x.get(k) != null && !"".equals(x.get(k))) e.put(k, x.get(k));
                 e.put("kind", !U.str(x, "lottie").isEmpty() ? "lottie" : U.str(x, "file").toLowerCase(Locale.ROOT).endsWith(".svg") ? "svg" : "picture");
                 e.put("url", "/user-data/" + U.str(x, "file"));
                 all.add(e);
@@ -157,6 +245,7 @@ final class Library {
             List<String> rig = Images.rigParts(Files.readString(Config.UD.resolve(saved)));
             if (!rig.isEmpty()) e.put("rig", rig);
         }
+        syncRig(e);   // a rigged drawing is tagged "rigged"
         Store.IMAGES.put(U.str(e, "id"), e);
         Store.writeJson(imageDir().resolve(U.str(e, "id") + ".json"), e);
         writeIndex();   // user-data/media/image-index.json has every picture, uploads too
@@ -194,6 +283,23 @@ final class Library {
         List<String> parts = q.parts();
         if (parts.isEmpty()) return null;
         Map<String, Object> body = q.body();
+        if (parts.size() == 2 && parts.get(1).equals("tabs") && q.method().equals("POST") && TAB_FILES.containsKey(parts.get(0))) {   // the owner's tabs beside "All …"
+            String media = parts.get(0), bad = tabsError(body.get("tabs"), media);
+            if (bad != null) return Api.Resp.err(400, bad);
+            List<Object> out = new ArrayList<>();
+            for (Object o : U.list(body.get("tabs"))) {
+                Map<String, Object> t = U.map(o), c = U.obj("id", U.truthy(t, "id") ? U.str(t, "id") : "it-" + U.hex(3), "name", U.str(t, "name").strip());
+                List<Object> tg = new ArrayList<>();
+                for (Object x : U.list(t.get("tags"))) if (!String.valueOf(x).isBlank()) tg.add(String.valueOf(x).strip().toLowerCase(Locale.ROOT));
+                if (!tg.isEmpty()) c.put("tags", tg);
+                if (U.truthy(t, "any")) c.put("any", true);
+                if (!U.str(t, "q").isBlank()) c.put("q", U.str(t, "q").strip());
+                if (!U.str(t, "kind").isEmpty()) c.put("kind", U.str(t, "kind"));
+                out.add(c);
+            }
+            Store.writeJson(tabsPath(media), U.obj("tabs", out));
+            return Api.Resp.ok(U.obj("tabs", out));
+        }
         if (parts.get(0).equals("audio")) {
             if (q.is("POST", "audio", "upload")) {   // raw file, header X-Filename; ?name=&kind=music|voice
                 Path name = Path.of(q.filename()).getFileName();
@@ -280,7 +386,20 @@ final class Library {
                 if (body.containsKey("tags")) {
                     List<Object> tags = tags(body.get("tags"));
                     if (tags == null) return Api.Resp.err(400, "At most 12 tags, each at most 30 characters.");
+                    if (tags.contains("rigged") && !U.list(e.get("tags")).contains("rigged")) {   // marked rigged by hand: its drawing is read again for named parts
+                        List<String> rig = List.of();
+                        if (U.str(e, "file").toLowerCase(Locale.ROOT).endsWith(".svg") && U.str(e, "lottie").isEmpty())
+                            try { rig = Images.rigParts(Files.readString(Config.UD.resolve(U.str(e, "file")))); } catch (IOException | RuntimeException x) { rig = List.of(); }
+                        if (rig.isEmpty()) return Api.Resp.err(400, "“" + U.str(e, "name") + "” can't be marked rigged: its drawing has no named parts (ps-head, ps-arm-l, ps-tail…), so nothing in it can move. Rig it first (✎ Edit → or Make an SVG → Paste SVG code → 🦴 Make it move), then add the tag.");
+                        e.put("rig", new ArrayList<Object>(rig));
+                    }
                     e.put("tags", tags);
+                }
+                if (body.containsKey("moves")) {   // a rigged picture's Movements (✎ Edit → Movements)
+                    String bad = movesError(body.get("moves"));
+                    if (bad != null) return Api.Resp.err(400, bad);
+                    if (body.get("moves") == null || (U.map(U.map(body.get("moves")).get("moves")).isEmpty() && U.list(U.map(body.get("moves")).get("custom")).isEmpty())) e.remove("moves");
+                    else e.put("moves", U.clean(U.map(body.get("moves"))));
                 }
                 Store.writeJson(imageDir().resolve(U.str(e, "id") + ".json"), e);
                 writeIndex();

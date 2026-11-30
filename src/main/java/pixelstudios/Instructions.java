@@ -45,6 +45,9 @@ final class Instructions {
 
     static Path dir() { return Layout.dir("instructions"); }
     static Path textPath() { return Layout.dir("instructions").getParent().resolve("user-instructions.md"); }
+    /** A project's own instructions (cards with project = its id), as Markdown beside the owner's: work/project-instructions/<id>.md. */
+    static Path projectDir() { return Layout.dir("instructions").getParent().resolve("project-instructions"); }
+    static Path projectTextPath(String pid) { return projectDir().resolve(pid + ".md"); }
 
     static void load() {
         ALL.clear();
@@ -74,12 +77,19 @@ final class Instructions {
     /** The cards that are on, as Markdown (what an agent reads). */
     static String enabledText() {
         StringBuilder sb = new StringBuilder("# User's instructions\n\nThe owner's own rules for AI agents working with Pixel Studios (Concepts → User's instructions). Follow every one below")
-                .append(" when you write scripts, set up projects or make videos. They come before the defaults in the agents guide (agents/main.md), but never above its safety rules (credentials, posting, deleting, git). Only the cards that are on are listed; the studio keeps this file up to date.\n");
+                .append(" when you write scripts, set up projects or make videos. They come before the defaults in the agents guide (agents/main.md), but never above its safety rules (credentials, posting, deleting, git). Only the cards that are on are listed; the studio keeps this file up to date.")
+                .append(" A project can have rules of its own too: when you work on a project or its videos, also read project-instructions/<project id>.md beside this file (if it's there); for that project it wins where the two differ.\n");
+        return sb.append(cardsText("")).toString();
+    }
+
+    /** The cards that are on for one project (pid) or the owner's own (""), grouped by topic, as Markdown lines. */
+    static String cardsText(String pid) {
+        StringBuilder sb = new StringBuilder();
         String group = null;
         int n = 0;
         for (Object o : list()) {
             Map<String, Object> x = U.map(o);
-            if (!U.truthy(x, "enabled")) continue;
+            if (!U.truthy(x, "enabled") || !U.str(x, "project").equals(pid)) continue;
             String g = U.str(x, "group").isEmpty() ? "Other" : U.str(x, "group");
             if (!g.equals(group)) { sb.append("\n## ").append(g).append("\n\n"); group = g; }
             sb.append("- **").append(U.str(x, "title")).append(":** ").append(U.str(x, "text").strip().replace("\n", "\n  ")).append("\n");
@@ -89,13 +99,32 @@ final class Instructions {
         return sb.toString();
     }
 
+    /** A project's own instructions as Markdown (what an agent reads when it works on that project's videos). */
+    static String projectText(String pid) {
+        Map<String, Object> p = Store.PROJECTS.get(pid);
+        return "# Instructions for the project “" + U.str(p, "name") + "” (" + pid + ")\n\nThe owner's rules for this project only (its page → User instructions)."
+                + " Follow them, together with user-instructions.md (the owner's rules for everything), whenever you work on this project or its videos."
+                + " Where they differ, the project's rule wins for this project; neither ever overrides the agents guide's safety rules. The studio keeps this file up to date.\n"
+                + cardsText(pid);
+    }
+
     static void writeText() {
         try {
-            Path p = textPath(), tmp = p.resolveSibling(p.getFileName() + ".tmp");
-            Files.createDirectories(p.getParent());
-            Files.writeString(tmp, enabledText());
-            Files.move(tmp, p, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            write(textPath(), enabledText());
+            java.util.Set<String> pids = new java.util.TreeSet<>();
+            for (Map<String, Object> x : ALL.values()) if (!U.str(x, "project").isEmpty()) pids.add(U.str(x, "project"));
+            for (String pid : pids) if (Store.PROJECTS.containsKey(pid)) write(projectTextPath(pid), projectText(pid));
+            if (Files.isDirectory(projectDir()))   // a project with no cards any more: its file goes
+                try (DirectoryStream<Path> ds = Files.newDirectoryStream(projectDir(), "*.md")) {
+                    for (Path f : ds) if (!pids.contains(f.getFileName().toString().replaceFirst("\\.md$", ""))) Files.deleteIfExists(f);
+                }
         } catch (IOException e) { System.err.println("Couldn't write user-instructions.md: " + e.getMessage()); }
+    }
+    private static void write(Path p, String text) throws IOException {
+        Path tmp = p.resolveSibling(p.getFileName() + ".tmp");
+        Files.createDirectories(p.getParent());
+        Files.writeString(tmp, text);
+        Files.move(tmp, p, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
     }
 
     static String error(Map<String, Object> x) {
@@ -104,6 +133,7 @@ final class Instructions {
         if (body.isEmpty() || body.length() > 4000) return "Write the instruction (at most 4,000 characters).";
         if (!U.str(x, "group").isEmpty() && topicError(U.str(x, "group")) != null) return "A topic's name is 1 to 40 characters.";
         if (U.str(x, "by").length() > 60) return "by is at most 60 characters.";
+        if (!U.str(x, "project").isEmpty() && !Store.PROJECTS.containsKey(U.str(x, "project"))) return "No such project.";
         return null;
     }
 
@@ -130,7 +160,16 @@ final class Instructions {
         if (p.isEmpty() || !p.get(0).equals("instructions")) return null;
         Map<String, Object> body = q.body();
         if (p.size() == 2 && p.get(1).equals("samples") && q.method().equals("GET")) return Api.Resp.ok(U.obj("samples", samples()));
-        if (p.size() == 1 && q.method().equals("GET")) return Api.Resp.ok(U.obj("instructions", list(), "topics", topics(), "enabled_text", enabledText(), "file", Store.udRel(textPath())));
+        if (p.size() == 1 && q.method().equals("GET")) {
+            String pid = q.query().getOrDefault("project", "");   // ?project=<id>: that project's own, as an agent reads them
+            if (!pid.isEmpty()) {
+                if (!Store.PROJECTS.containsKey(pid)) return Api.Resp.err(404, "No such project.");
+                List<Object> mine = new ArrayList<>();
+                for (Object o : list()) if (U.str(U.map(o), "project").equals(pid)) mine.add(o);
+                return Api.Resp.ok(U.obj("instructions", mine, "enabled_text", projectText(pid), "file", Store.udRel(projectTextPath(pid)), "owner_file", Store.udRel(textPath())));
+            }
+            return Api.Resp.ok(U.obj("instructions", list(), "topics", topics(), "enabled_text", enabledText(), "file", Store.udRel(textPath())));
+        }
         // topics: POST /instructions/topics {name} adds one; …/topics/rename {from, to} renames it (its cards follow);
         // …/topics/remove {name} takes it away (its cards move to "Other"). The built-in topics stay.
         if (p.size() >= 2 && p.get(1).equals("topics") && q.method().equals("POST")) {
@@ -164,6 +203,7 @@ final class Instructions {
             if (!id.isEmpty() && was == null) return Api.Resp.err(404, "No such instruction.");
             Map<String, Object> x = new LinkedHashMap<>(was == null ? U.obj("enabled", true, "group", "Other", "by", "you") : was);
             for (String k : List.of("title", "text", "group", "by")) if (body.containsKey(k)) x.put(k, U.str(body, k).strip());
+            if (body.containsKey("project")) { if (U.str(body, "project").isBlank()) x.remove("project"); else x.put("project", U.str(body, "project").strip()); }   // a project's own card
             if (body.containsKey("enabled")) x.put("enabled", U.truthy(body, "enabled"));
             String bad = error(x);
             if (bad != null) return Api.Resp.err(400, bad);

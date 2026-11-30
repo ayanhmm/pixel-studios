@@ -117,6 +117,7 @@ final class Bin {
             case "watermark" -> readInto(Store.WATERMARKS, Layout.dir("watermarks").resolve(id + ".json"));
             case "project" -> readInto(Store.PROJECTS, Store.projectPath(id));
             case "instruction" -> Instructions.load();
+            case "movement" -> Movements.load();
             case "template", "block" -> Templates.reload();
             case "video" -> {
                 Map<String, Object> r = Store.readReel(Layout.dir("reels").resolve(U.str(meta, "folder")));

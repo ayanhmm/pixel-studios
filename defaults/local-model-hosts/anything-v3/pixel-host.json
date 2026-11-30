@@ -1,0 +1,13 @@
+{
+  "name": "Anything V3 pictures (anime, Draw Things)",
+  "role": "image",
+  "type": "service",
+  "start": "python3 serve.py --port {port}",
+  "port": 9106,
+  "health": "/health",
+  "idle_minutes": 10,
+  "start_timeout": 60,
+  "languages": [],
+  "voices": [],
+  "note": "Anything V3 (anime-style Stable Diffusion 1.5) run with draw-things-cli on this Mac, offline (--local --offline --no-download-missing). POST /generate {prompt, width, height}; optional negative, seed, steps, cfg. Sizes rounded to 64, max side 768. DPM++ 2M Karras, 20 steps, CFG 7, clip skip 2: about 45 s for 512x640, one picture at a time. Needs draw-things-cli (Homebrew). Python standard library only."
+}

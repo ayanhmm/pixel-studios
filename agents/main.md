@@ -6,6 +6,8 @@ Pixel Studios is a local HTTP app (Java 21 standard library only, in `src/main/j
 
 **Since 2026-11-29:** scenes name **cards** (the video's or project's), not ticks: a scene's Images tab (`images.place / characters / things`) and BG tab (`bg.video`) take card ids. The Idea tab's "In this scene" (`image_refs`) is gone (still read as input and moved into `images`). Prefer a card with `gen` (Generate) to searching and saving pictures by hand; Compile makes what's missing first and never replaces a file the owner picked.
 
+**Since 2026-11-30:** a project can have its own user instructions (`user-data/work/project-instructions/<project id>.md`): read them as well when you work on that project (see [user-instructions.md](user-instructions.md)). Rigged drawings are tagged `rigged` by the studio; a rigged picture may carry `moves` (how it moves in scenes, set by the owner; see **Rigged pictures** in media.md).
+
 ## Always, whatever the task
 
 1. **Read the owner's own instructions first: [user-instructions.md](user-instructions.md).** It says what they are, where they are in `user-data/`, and how to follow them. They come before every default in this folder (never above the safety rules).

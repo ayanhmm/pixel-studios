@@ -2536,10 +2536,10 @@ def t_svg_images(ctx):
     kept = (ctx["data"] / c["file"]).read_text()
     assert 'data-pivot="100 146"' in kept and "url(#skin)" in kept and 'style="opacity:0"' in kept, kept
     ok(f"/api/images/{c['id']}", {"tags": "character, kid"})
-    assert next(x for x in state()["images"] if x["id"] == c["id"])["tags"] == ["character", "kid"]
+    assert next(x for x in state()["images"] if x["id"] == c["id"])["tags"] == ["character", "kid"]   # the "rigged" tag is given when it's added; the owner may take it off
     # an uploaded .svg file is kept as SVG (never turned into a JPEG)
     st_, up = call("POST", "/api/images/upload?name=Up&tags=place", raw=RIGGED.encode(), headers={"X-Filename": "up.svg"})
-    assert st_ == 200 and up["file"].endswith(".svg") and up["tags"] == ["place"] and up["rig"], up
+    assert st_ == 200 and up["file"].endswith(".svg") and up["tags"] == ["place", "rigged"] and up["rig"], up
     # a story item takes one of your images as its picture (an SVG stays an SVG)
     p = ok("/api/projects", {"name": "SVG story", "topic": "t", "site": "kling", "format": "vertical"})
     rr = ok("/api/reels", {"project_id": p["id"], "title": "S", "prompts": [{"visual": "x", "characters": ["Meera"]}]})
@@ -3325,6 +3325,144 @@ def t_import_gen(ctx):
     assert one["clips"][0]["images"]["place"] == lab["id"] and [d["id"] for d in one["gen_due"]] == [lab["id"]], (one["clips"][0], one["gen_due"])
 
 
+def t_round_1130(ctx):
+    """2026-11-30: rigged drawings tagged "rigged" by themselves; a rigged picture's Movements; Catalog → Images tabs;
+    a template's What it needs set by the owner; a project's own user instructions (its own file); posted by hand."""
+    rig = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><g id="ps-head"><circle cx="5" cy="3" r="2"/></g><g id="ps-tail"><rect width="1" height="3"/></g></svg>'
+    im = ok("/api/images/code", {"name": "TEST rigged fox", "svg": rig, "tags": "fox"})
+    assert im["rig"] == ["head", "tail"] and im["tags"] == ["fox", "rigged"], im
+    im = ok(f"/api/images/{im['id']}", {"tags": "fox, animal"})   # the tag is given when it's added; taking it off is the owner's choice
+    assert im["tags"] == ["fox", "animal"], im
+    plain = ok("/api/images/code", {"name": "TEST plain", "svg": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 2"><rect width="2" height="2"/></svg>'})
+    assert "rigged" not in plain["tags"] and "rig" not in plain
+    st_, d = call("POST", f"/api/images/{plain['id']}", {"tags": "rigged"})   # marked rigged by hand: its drawing is checked
+    assert st_ == 400 and "no named parts" in d["error"], d
+    assert "rigged" in ok(f"/api/images/{im['id']}", {"tags": "fox, rigged"})["tags"]   # one with parts can have it back
+    # Movements
+    mv = {"moves": {"wave": {"speed": 2, "note": "big wave"}, "blink": {"on": False}}, "custom": [{"name": "Tail wag", "part": "tail", "kind": "swing", "when": "always", "amount": 1.5}]}
+    for bad in ({"moves": {"dance": {}}}, {"moves": {"wave": {"speed": 9}}}, {"custom": [{"name": "x", "part": "tail", "kind": "fly"}]}, {"custom": [{"name": "", "part": "tail", "kind": "swing"}]}, {"other": 1}):
+        assert call("POST", f"/api/images/{im['id']}", {"moves": bad})[0] == 400, bad
+    im = ok(f"/api/images/{im['id']}", {"moves": mv})
+    assert im["moves"]["custom"][0]["kind"] == "swing" and im["moves"]["moves"]["blink"]["on"] is False, im
+    idx = json.loads((ctx["data"] / "media" / "image-index.json").read_text())
+    assert next(x for x in idx["images"] if x["id"] == im["id"])["moves"]["moves"]["wave"]["speed"] == 2   # agents read it there
+    assert "moves" not in ok(f"/api/images/{im['id']}", {"moves": None})
+    # Catalog → Images tabs
+    assert call("POST", "/api/images/tabs", {"tabs": [{"name": ""}]})[0] == 400
+    assert call("POST", "/api/images/tabs", {"tabs": [{"name": "x", "kind": "gif"}]})[0] == 400
+    tabs = ok("/api/images/tabs", {"tabs": [{"name": "Rigged", "tags": ["Rigged"]}, {"name": "Space", "tags": ["space", "planet"], "any": True, "q": "moon", "kind": "svg"}]})["tabs"]
+    assert tabs[0]["id"].startswith("it-") and tabs[0]["tags"] == ["rigged"] and tabs[1]["any"] is True and state()["image_tabs"] == tabs, tabs
+    ok("/api/images/tabs", {"tabs": []})
+    # a template's What it needs
+    t = ok("/api/templates", {"name": "TEST needs", "from": "story-card"})
+    assert call("POST", "/api/templates", {"id": t["id"], "needs_own": {"characters": 5}})[0] == 400
+    assert call("POST", "/api/templates", {"id": t["id"], "needs_own": {"place": "maybe"}})[0] == 400
+    t2 = ok("/api/templates", {"id": t["id"], "needs_own": {"characters": 2, "text": "required"}})
+    assert t2["needs"]["characters"] == 2 and t2["needs"]["text"] == "required" and t2["needs_own"] == {"characters": 2, "text": "required"}, t2
+    assert "needs_own" not in ok("/api/templates", {"id": t["id"], "needs_own": {}}) and ok("/api/templates", {"id": t["id"]})["needs"] == t["needs"]
+    ok(f"/api/templates/{t['id']}", method="DELETE")
+    # a project's own user instructions
+    p = ok("/api/projects", {"name": "TEST instr project", "topic": "t", "site": "kling", "format": "vertical"})
+    assert call("POST", "/api/instructions", {"title": "x", "text": "y", "project": "nope"})[0] == 400
+    u = ok("/api/instructions", {"title": "English here", "text": "Narration in English only.", "project": p["id"]})
+    g = ok(f"/api/instructions?project={p['id']}", method="GET")
+    assert g["file"] == f"work/project-instructions/{p['id']}.md" and [x["id"] for x in g["instructions"]] == [u["id"]] and "English here" in g["enabled_text"], g
+    assert "English here" in (ctx["data"] / g["file"]).read_text() and "English here" not in ok("/api/instructions", method="GET")["enabled_text"]
+    assert "project-instructions" in (ctx["data"] / "work" / "user-instructions.md").read_text()   # the owner's file points agents there
+    ok(f"/api/instructions/{u['id']}", method="DELETE")
+    assert not (ctx["data"] / g["file"]).exists()   # no cards left: its file goes
+    # posted by hand: the video itself, and on one account
+    r = new_reel(p["id"], "TEST posted", ("a",))
+    assert call("POST", f"/api/reels/{r['id']}", {"posted": {"url": "ftp://x"}})[0] == 400
+    x = ok(f"/api/reels/{r['id']}", {"posted": {"where": "TikTok", "url": "https://example.com/v/1"}})
+    assert x["posted"]["where"] == "TikTok" and x["posted"]["at"], x
+    assert "posted" not in ok(f"/api/reels/{r['id']}", {"posted": None})
+    acc = ig_account("TEST hand", "HAND1")
+    ok("/api/projects", {"id": p["id"], "accounts": {"instagram": [acc["id"]], "youtube": []}})
+    base = f"/api/reels/{r['id']}/publish/instagram/{acc['id']}/mark"
+    assert call("POST", base, {"posted": "yes"})[0] == 400
+    d = ok(base, {"posted": True, "url": "https://www.instagram.com/reel/X/"})
+    rec = d["publish"]["instagram"][acc["id"]]
+    assert rec["state"] == "posted" and rec["manual"] is True and rec["permalink"].endswith("/X/"), rec
+    d = ok(base, {"posted": False})
+    assert d["publish"]["instagram"][acc["id"]]["state"] != "posted"
+    ok(f"/api/accounts/instagram/{acc['id']}", method="DELETE")
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    for x in (im, plain):
+        ok(f"/api/images/{x['id']}", method="DELETE")
+
+
+def t_round_1130b(ctx):
+    """2026-11-30 (later): the Movements catalog (built-in, yours, complex ones of several steps) and pictures using it;
+    Audios and Videos tabs; a project's audio (Components → Audio); a scene keeping the scene before's background;
+    a block of your own with a movement of its own."""
+    st_ = state()
+    ids = {m["id"] for m in st_["movements"]}
+    assert {"talk", "blink", "nod", "wave", "walk", "idle", "m-tail-wag", "m-excited"} <= ids, ids
+    assert len(next(m for m in st_["movements"] if m["id"] == "m-excited")["steps"]) == 4
+    for bad in ({"name": "", "steps": [{"part": "head", "kind": "bob"}]}, {"name": "X", "steps": []}, {"name": "X", "steps": [{"part": "Head!", "kind": "bob"}]},
+                {"name": "X", "steps": [{"part": "head", "kind": "fly"}]}, {"name": "X", "steps": [{"part": "head", "kind": "bob", "amount": 9}]}, {"name": "Talk", "steps": [{"part": "head", "kind": "bob"}]},
+                {"name": "X", "steps": [{"part": "head", "kind": "bob"}], "when": "sometimes"}, {"from": "talk"}):
+        assert call("POST", "/api/movements", bad)[0] == 400, bad
+    m = ok("/api/movements", {"name": "TEST hop", "description": "Head bobs and pulses, arms swing", "tags": "happy, test", "when": "talking",
+                               "steps": [{"part": "head", "kind": "bob"}, {"part": "head", "kind": "pulse", "amount": 0.5}, {"part": "arm-l", "kind": "swing"}, {"part": "arm-r", "kind": "swing", "mirror": True}]})
+    assert m["id"].startswith("mv-") and len(m["steps"]) == 4 and m["tags"] == ["happy", "test"] and m["builtin"] is False, m
+    assert call("POST", "/api/movements", {"name": "TEST hop", "steps": [{"part": "head", "kind": "bob"}]})[0] == 400   # names are unique
+    cp = ok("/api/movements", {"from": "m-tail-wag"})
+    assert cp["name"] == "Tail wag (mine)" and cp["steps"][0]["part"] == "tail", cp
+    assert call("POST", "/api/movements", {"id": "m-tail-wag", "name": "x"})[0] == 400   # built-in ones don't change
+    m = ok("/api/movements", {"id": m["id"], "description": "changed"})
+    assert m["description"] == "changed" and len(m["steps"]) == 4
+    # a picture picks movements from the catalog
+    rig = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><g id="ps-head"><circle cx="5" cy="3" r="2"/></g><g id="ps-arm-l"><rect width="1" height="3"/></g></svg>'
+    im = ok("/api/images/code", {"name": "TEST hopper", "svg": rig})
+    assert call("POST", f"/api/images/{im['id']}", {"moves": {"custom": [{"movement": "mv-nope"}]}})[0] == 400
+    assert call("POST", f"/api/images/{im['id']}", {"moves": {"custom": [{"movement": "talk"}]}})[0] == 400   # built-in actions are set in moves
+    im = ok(f"/api/images/{im['id']}", {"moves": {"moves": {"talk": {"speed": 1.5}}, "custom": [{"movement": m["id"], "speed": 2, "when": "always", "note": "big"}, {"movement": "m-head-bob", "on": False}]}})
+    assert [c["movement"] for c in im["moves"]["custom"]] == [m["id"], "m-head-bob"], im
+    assert call("DELETE", f"/api/movements/{m['id']}")[0] == 400   # in use
+    assert call("DELETE", "/api/movements/talk")[0] == 400
+    ok(f"/api/images/{im['id']}", {"moves": None})
+    ok(f"/api/movements/{m['id']}", method="DELETE"); ok(f"/api/movements/{cp['id']}", method="DELETE")
+    assert m["id"] not in {x["id"] for x in state()["movements"]}
+    ok(f"/api/images/{im['id']}", method="DELETE")
+    # Audios and Videos tabs
+    assert call("POST", "/api/audio/tabs", {"tabs": [{"name": "x", "kind": "svg"}]})[0] == 400
+    assert call("POST", "/api/videos/tabs", {"tabs": [{"name": "x", "kind": "music"}]})[0] == 400
+    at = ok("/api/audio/tabs", {"tabs": [{"name": "Calm", "kind": "music", "tags": ["Calm"]}]})["tabs"]
+    vt = ok("/api/videos/tabs", {"tabs": [{"name": "Sky", "q": "cloud"}]})["tabs"]
+    assert state()["audio_tabs"] == at and state()["video_tabs"] == vt and at[0]["tags"] == ["calm"], (at, vt)
+    ok("/api/audio/tabs", {"tabs": []}); ok("/api/videos/tabs", {"tabs": []})
+    # a project's audio (Components → Audio)
+    p = ok("/api/projects", {"name": "TEST comp project", "topic": "t", "site": "kling", "format": "vertical"})
+    assert call("POST", "/api/projects", {"id": p["id"], "audios": ["aud-nope"]})[0] == 400
+    a_id = state()["audio"][0]["id"] if state()["audio"] else None
+    if a_id:
+        p2 = ok("/api/projects", {"id": p["id"], "audios": [a_id, a_id]})
+        assert next(x for x in state()["projects"] if x["id"] == p["id"])["audios"] == [a_id], p2
+    # a scene keeping the scene before's background
+    r = new_reel(p["id"], "TEST same bg", ("a", "b"))
+    c1 = r["clips"][1]["id"]
+    assert call("POST", f"/api/reels/{r['id']}/clips/{c1}", {"bg": {"same": "yes"}})[0] == 400
+    x = ok(f"/api/reels/{r['id']}/clips/{c1}", {"bg": {"same": True, "motion": ["snow"]}})
+    assert x["bg"] == {"same": True}, x   # only that: the rest comes from the scene before
+    assert ok(f"/api/reels/{r['id']}/clips/{c1}", {"bg": {}}).get("bg") in (None, {})
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    # a block of your own with a movement of its own
+    base = next(b for b in state()["templates"]["blocks"] if b["kind"] == "things" and b["builtin"])
+    for bad in ({"keyframes": "from{opacity:0}to{opacity:1}"}, {"keyframes": "from{color:red}", "duration": 1}, {"keyframes": "from{opacity:0", "duration": 1},
+                {"keyframes": "<script>", "duration": 1}, {"keyframes": "from{opacity:0}to{opacity:1}", "duration": 1, "easing": "bouncy"}):
+        assert call("POST", "/api/templates/blocks", {"from": base["id"], "name": "TEST bad", "custom": bad})[0] == 400, bad
+    assert call("POST", "/api/templates/blocks", {"from": next(b["id"] for b in state()["templates"]["blocks"] if b["kind"] == "layout"), "name": "TEST layout", "custom": {"keyframes": "from{opacity:0}to{opacity:1}", "duration": 1}})[0] == 400
+    b = ok("/api/templates/blocks", {"from": base["id"], "name": "TEST swing things", "custom": {"keyframes": "0%,100%{rotate:-4deg}50%{rotate:4deg}", "duration": 1.2, "loop": True}})
+    assert b["custom"]["loop"] is True and "its own movement on the things" in b["instruction"], b
+    b2 = ok("/api/templates/blocks", {"from": b["id"], "name": "TEST swing copy"})
+    assert b2["custom"]["keyframes"] == b["custom"]["keyframes"]   # a copy keeps it
+    assert "custom" not in ok("/api/templates/blocks", {"id": b2["id"], "custom": None})
+    for x in (b, b2):
+        ok(f"/api/templates/blocks/{x['id']}", method="DELETE")
+
+
 def t_video_import(ctx):
     """New video → Import from JSON: a whole video in a project from one document, checked against the project first."""
     doc = {"title": "Imported video", "setup": {"language": "hi", "template": "Story crd"}, "images": [{"name": "Moon", "kind": "place"}],
@@ -3385,7 +3523,7 @@ GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, 
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "failed_builds": t_failed_builds}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "failed_builds": t_failed_builds}
 
 
 # ================================================================ runner

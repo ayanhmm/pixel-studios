@@ -106,7 +106,7 @@ final class Clips {
         if (action.equals("stats")) return null;   // goes over the network: handled outside the lock
         if (action.equals("upload")) return Publish.start(reel, platform, account);   // (makes the record only if it goes ahead)
         if (action.equals("schedule")) return Extras.schedule(reel, platform, account, body);
-        if (!action.isEmpty() && !action.equals("forget")) return null;
+        if (!action.isEmpty() && !action.equals("forget") && !action.equals("mark")) return null;
         Map<String, Object> rec = Publish.rec(reel, platform, account);
         List<String> fields = Model.PUBLISH_FIELDS.get(platform);
         switch (action) {
@@ -115,6 +115,18 @@ final class Clips {
                     return Api.Resp.err(400, "privacy must be public, unlisted or private");
                 for (String k : fields) if (body.containsKey(k)) rec.put(k, body.get(k));
                 if (U.truthy(body, "reset")) fields.forEach(rec::remove);   // back to the project's templates
+                Store.savePublish(reel, platform, account);
+                return Api.Resp.ok(Model.reelOut(reel));
+            }
+            case "mark" -> {   // marked by hand: {posted: true, url?} (it was posted another way) or {posted: false} (it isn't up)
+                if (!(body.get("posted") instanceof Boolean on)) return Api.Resp.err(400, "posted is true or false");
+                String url = U.str(body, "url").strip();
+                if (!url.isEmpty() && !url.matches("https?://\\S{3,500}")) return Api.Resp.err(400, "url is the post's address (https://…)");
+                rec.keySet().removeIf(k -> !fields.contains(k));
+                if (on) {
+                    rec.put("status", "posted"); rec.put("posted_at", U.stamp()); rec.put("manual", true);
+                    if (!url.isEmpty()) rec.put("permalink", url);
+                }
                 Store.savePublish(reel, platform, account);
                 return Api.Resp.ok(Model.reelOut(reel));
             }

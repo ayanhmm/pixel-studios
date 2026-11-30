@@ -54,6 +54,15 @@ Base URL: `http://127.0.0.1:8765/api`. Request bodies are JSON (`Content-Type: a
 | `POST /reels/<rid>/images/<id>/generate` (or `/projects/<pid>/…`, `…/videos/<id>/generate`) | — | Generate now: `{id, name, card, passed, attempts: [{score?, ok}]}`; 422 when none passed and `on_fail` is `fail`. |
 | `POST /reels/<rid>/videos` (or `/projects/<pid>/videos`) | `{id?, name, notes?, video?, gen?}` | A **video card** (`videos: [{id "v-…", name, notes, video, gen?}]`); a scene's `bg.video` names it. `DELETE …/videos/<id>`. |
 | `GET /reels/<rid>` → `gen_due` | — | The cards this video needs made (its own, and its project's that its scenes name): `[{owner, list, id, name}]`. Compile generates them first, as steps, and stops early when one fails. |
+| `POST /images/<id> {moves}` | see **Rigged pictures** in [media.md](media.md) | A rigged picture's Movements (`null` clears). |
+| `POST /images/tabs`, `/audio/tabs`, `/videos/tabs` | `{tabs: [{id?, name, tags?, any?, q?, kind?}]}` (kind: picture \| svg \| lottie for images, music \| effect \| voice for audio) | Catalog tabs (all of them, replaced); `/state` → `image_tabs`, `audio_tabs`, `video_tabs`. |
+| `GET /movements`; `POST /movements`; `DELETE /movements/<id>` | `{id?, from?, name, description?, tags?, steps: [{part, kind, amount?, speed?, mirror?}], when?}` | Catalog → Templates → Movements (see **Rigged pictures** in [media.md](media.md)). |
+| `POST /templates/blocks {…, custom}` | `{keyframes, duration, delay?, easing?, loop?, at?: start \| end}` or `null` | A block of the owner's with a movement of its own (background, character, things, big text, camera, transition). |
+| `POST /projects {id, audios}` | `[audio ids]` | Components → Audio: the sounds a project uses. |
+| `POST /templates {id, needs_own}` | `{characters?: 0–3, place?, text?: required \| optional \| none}` (`{}` = from its blocks) | A template's What it needs, set by the owner; `needs` is the result. |
+| `POST /reels/<rid> {posted}` | `{where?, url?}` or `null` | Marked as posted by hand (another app or account); counts as posted. |
+| `POST /reels/<rid>/publish/<platform>/<account>/mark` | `{posted: true, url?}` or `{posted: false}` | Marked as posted there by hand (`manual: true`), or not posted. |
+| `GET /instructions?project=<pid>` | — | A project's own user instructions: `{instructions, enabled_text, file}` (`file` = `work/project-instructions/<pid>.md`). |
 | `POST /projects/<pid>/images` | as `POST /reels/<rid>/images` | A project's common characters, places and things (`project.images`, pictures in `user-data/media/images/project-images/<pid>/`), with the same `DELETE …/images/<sid>`, `…/image`, `…/await`, `…/cancel`. Every video in the project can name them in a clip's `image_refs`, next to its own. |
 | `POST /watermarks/folders` | `{name, from?}` | Add a watermark folder, or rename `from` (its watermarks move with it). `DELETE /watermarks/folders/<name>` removes it (its watermarks stay, outside folders). |
 | `DELETE /watermarks/<id>` | | Delete it (new builds leave it off) |

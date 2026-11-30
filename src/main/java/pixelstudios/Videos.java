@@ -330,7 +330,8 @@ final class Videos {
         if (v == null) return null;
         if (!(v instanceof Map)) return "bg must be {video?, start?, motion?}";
         Map<String, Object> m = U.map(v);
-        for (String k : m.keySet()) if (!List.of("video", "start", "motion").contains(k)) return "bg: unknown part '" + k + "' (video, start, motion)";
+        for (String k : m.keySet()) if (!List.of("video", "start", "motion", "same").contains(k)) return "bg: unknown part '" + k + "' (video, start, motion, same)";
+        if (m.get("same") != null && !(m.get("same") instanceof Boolean)) return "bg: same is true (the scene before's background, kept without a transition) or false";
         if (U.truthy(m, "video") && !Store.VIDEOS.containsKey(U.str(m, "video")) && (reel == null || Cards.videoCard(reel, U.str(m, "video")) == null)) return "bg: no video or video card '" + U.str(m, "video") + "'";
         if (m.get("start") != null && (!(m.get("start") instanceof Number n) || n.doubleValue() < 0 || n.doubleValue() > 36000)) return "bg: start is seconds into the video";
         if (motions(m.get("motion")) == null) return "bg: motion is one or a list (at most 6) of " + String.join(", ", MOTIONS);
@@ -339,6 +340,7 @@ final class Videos {
 
     static Map<String, Object> cleanBg(Object v) {
         Map<String, Object> m = U.map(v), out = new LinkedHashMap<>();
+        if (U.truthy(m, "same")) return U.obj("same", true);   // the scene before's background, as it is
         if (U.truthy(m, "video")) {
             out.put("video", U.str(m, "video"));
             if (U.num(m, "start") > 0) out.put("start", U.round2(U.num(m, "start")));

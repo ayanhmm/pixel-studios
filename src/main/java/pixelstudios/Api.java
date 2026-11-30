@@ -270,6 +270,10 @@ public final class Api {
         for (Object a : Library.list(Store.IMAGES)) imgs.add(Library.imageOut(U.map(a)));
         st.put("audio", aud);
         st.put("images", imgs);
+        st.put("image_tabs", Library.mediaTabs("images"));   // Catalog → Images, Audios, Videos: the owner's tabs beside "All …"
+        st.put("audio_tabs", Library.mediaTabs("audio"));
+        st.put("video_tabs", Library.mediaTabs("videos"));
+        st.put("movements", Movements.list());   // Catalog → Templates → Movements
         st.put("videos", Videos.all());   // Catalog → Videos
         st.put("generators", Generate.generators());   // what can get a scene's picture or video from a prompt (BG / Images → Generate)
         st.put("video_qualities", Videos.QUALITIES);
@@ -462,6 +466,7 @@ public final class Api {
         if (r == null) r = AgentScripts.route(q);
         if (r == null) r = Templates.route(q);
         if (r == null) r = Instructions.route(q);
+        if (r == null) r = Movements.route(q);   // Catalog → Templates → Movements
         if (r == null) r = Bin.route(q);   // Settings → Recently deleted   // the owner's own rules for AI agents (Concepts → User's instructions)
         if (r == null) r = LocalModels.route(q);   // locally hosted tools and models (Connections → Locally hosted)
         if (r == null) r = Backup.route(q);
@@ -906,6 +911,17 @@ public final class Api {
             if (body.containsKey("captions") && body.get("captions") != null && !List.of("none", "site").contains(U.str(body, "captions")))
                 return Resp.err(400, "captions must be \"none\", \"site\" or null (the project's choice)");
             if (body.containsKey("captions")) { if (body.get("captions") == null) reel.remove("captions"); else reel.put("captions", body.get("captions")); }
+            if (body.containsKey("posted")) {   // posted somewhere by hand (another app or account): {where?, url?} or null
+                Object pv = body.get("posted");
+                if (pv == null) reel.remove("posted");
+                else {
+                    Map<String, Object> pm = U.map(pv);
+                    String where = U.str(pm, "where").strip(), url = U.str(pm, "url").strip();
+                    if (!(pv instanceof Map) || where.length() > 60 || (!url.isEmpty() && !url.matches("https?://\\S{3,500}"))) return Resp.err(400, "posted is {where?: at most 60 characters, url?: https://…} or null");
+                    Map<String, Object> was = U.map(reel.get("posted"));
+                    reel.put("posted", U.obj("at", U.truthy(was, "at") ? U.str(was, "at") : U.stamp(), "where", where, "url", url));
+                }
+            }
             for (String k : List.of("title", "stage", "source_url", "credit")) if (body.containsKey(k)) reel.put(k, body.get(k));
             for (String k : List.of("crop", "brand", "audio", "background_music")) if (body.containsKey(k)) {
                 if (body.get(k) == null) reel.remove(k); else reel.put(k, body.get(k));
