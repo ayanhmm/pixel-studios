@@ -274,6 +274,7 @@ public final class Api {
         st.put("audio_tabs", Library.mediaTabs("audio"));
         st.put("video_tabs", Library.mediaTabs("videos"));
         st.put("movements", Movements.list());   // Catalog → Templates → Movements
+        st.put("aspects", Aspects.list());   // Catalog → Templates → Movable aspects
         st.put("videos", Videos.all());   // Catalog → Videos
         st.put("generators", Generate.generators());   // what can get a scene's picture or video from a prompt (BG / Images → Generate)
         st.put("video_qualities", Videos.QUALITIES);
@@ -467,6 +468,7 @@ public final class Api {
         if (r == null) r = Templates.route(q);
         if (r == null) r = Instructions.route(q);
         if (r == null) r = Movements.route(q);   // Catalog → Templates → Movements
+        if (r == null) r = Aspects.route(q);   // Catalog → Templates → Movable aspects
         if (r == null) r = Bin.route(q);   // Settings → Recently deleted   // the owner's own rules for AI agents (Concepts → User's instructions)
         if (r == null) r = LocalModels.route(q);   // locally hosted tools and models (Connections → Locally hosted)
         if (r == null) r = Backup.route(q);

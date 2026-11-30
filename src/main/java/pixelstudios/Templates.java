@@ -221,11 +221,38 @@ final class Templates {
         String place = !bgPlace ? "none" : textOnly ? "optional" : "required";
         String txt = text != null && "none".equals(U.str(text, "motion")) ? "none" : textOnly ? "required" : "optional";
         Map<String, Object> out = U.obj("characters", (long) U.num(ln, "characters"), "place", place, "text", txt);
+        if (t.get("cast") instanceof Map<?, ?> cm && U.map(cm).get("characters") instanceof List<?> cl) out.put("characters", (long) cl.size());   // its cast's characters
         Map<String, Object> own = U.map(t.get("needs_own"));   // what the owner set (the template page's What it needs)
         if (own.get("characters") instanceof Number n) out.put("characters", n.longValue());
         for (String k : List.of("place", "text")) if (List.of("required", "optional", "none").contains(U.str(own, k))) out.put(k, U.str(own, k));
         return out;
     }
+
+    /** A template's cast: {characters?: [{x?: 0–100 %, lift?: -30–60 %, size?: 10–120 %, flip?, delay?: 0–30 s, block?: a
+     *  Characters block}] (0 to 3; its count is how many characters it shows), things?: {size?: 25–300 %, max?: 0–10}}. */
+    static String castError(Object v) {
+        if (v == null) return null;
+        if (!(v instanceof Map)) return "cast must be {characters, things}";
+        Map<String, Object> c = U.map(v);
+        for (String k : c.keySet()) if (!List.of("characters", "things").contains(k)) return "cast: unknown part '" + k + "'";
+        if (c.get("characters") != null) {
+            if (!(c.get("characters") instanceof List) || U.list(c.get("characters")).size() > 3) return "cast.characters is a list of 0 to 3";
+            for (Object o : U.list(c.get("characters"))) {
+                Map<String, Object> x = U.map(o);
+                for (String k : x.keySet()) if (!List.of("x", "lift", "size", "flip", "delay", "block").contains(k)) return "a character has x, lift, size, flip, delay and block";
+                if (!inRange(x.get("x"), 0, 100) || !inRange(x.get("lift"), -30, 60) || !inRange(x.get("size"), 10, 120) || !inRange(x.get("delay"), 0, 30)) return "a character's x is 0–100, lift -30–60, size 10–120 (%), delay 0–30 s";
+                if (x.get("flip") != null && !(x.get("flip") instanceof Boolean)) return "flip is true or false";
+                if (U.truthy(x, "block")) { Map<String, Object> b = block(U.str(x, "block")); if (b == null || !U.str(b, "kind").equals("character")) return "a character's block is a Characters block"; }
+            }
+        }
+        if (c.get("things") != null) {
+            Map<String, Object> t = U.map(c.get("things"));
+            for (String k : t.keySet()) if (!List.of("size", "max").contains(k)) return "cast.things has size and max";
+            if (!inRange(t.get("size"), 25, 300) || !inRange(t.get("max"), 0, 10)) return "things' size is 25–300 (%), max 0–10";
+        }
+        return null;
+    }
+    private static boolean inRange(Object v, double lo, double hi) { return v == null || (v instanceof Number n && n.doubleValue() >= lo && n.doubleValue() <= hi); }
 
     /** needs_own: {characters?: 0–3, place?, text?: required | optional | none}; null when fine. */
     static String needsOwnError(Object v) {
@@ -680,6 +707,12 @@ final class Templates {
             if (U.str(t, "note").length() > 300) return Api.Resp.err(400, "The note is at most 300 characters.");
             t.put("slots", slots);
             t.put("settings", settings);
+            if (body.containsKey("cast")) {   // its characters and things, each with its own place, size, look and move
+                String badCast = castError(body.get("cast"));
+                if (badCast != null) return Api.Resp.err(400, badCast);
+                Map<String, Object> cast = U.clean(U.map(body.get("cast")));
+                if (body.get("cast") == null || cast.isEmpty()) t.remove("cast"); else t.put("cast", cast);
+            }
             if (body.containsKey("needs_own")) {   // What it needs, as the owner set it (else worked out from its blocks)
                 String badNeeds = needsOwnError(body.get("needs_own"));
                 if (badNeeds != null) return Api.Resp.err(400, badNeeds);

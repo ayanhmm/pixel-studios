@@ -75,9 +75,48 @@ final class Movements {
         } catch (IOException e) { System.err.println("Couldn't read the movements: " + e.getMessage()); }
     }
 
+    /** A built-in movement with the owner's ways for kinds of picture added (kept in a file of its id). */
+    static Map<String, Object> withOverlay(Map<String, Object> b) {
+        Map<String, Object> ov = MINE.get(U.str(b, "id"));
+        if (ov == null || U.list(ov.get("variants")).isEmpty()) return b;
+        Map<String, Object> o = new LinkedHashMap<>(b);
+        o.put("variants", ov.get("variants"));
+        return o;
+    }
+    static boolean overlay(Map<String, Object> m) { return U.truthy(m, "overlay"); }
+
     static Map<String, Object> get(String id) {
-        for (Map<String, Object> b : BUILTIN) if (U.str(b, "id").equals(id)) return b;
-        return MINE.get(id);
+        for (Map<String, Object> b : BUILTIN) if (U.str(b, "id").equals(id)) return withOverlay(b);
+        Map<String, Object> m = MINE.get(id);
+        return m == null || overlay(m) ? null : m;
+    }
+
+    /** Ways for kinds of picture: [{tags: [1–6], steps, when?}]: a picture tagged with all of a way's tags moves its way. */
+    static String variantsError(Object v) {
+        if (v == null) return null;
+        if (!(v instanceof List) || U.list(v).size() > 8) return "variants must be a list of at most 8 {tags, steps, when?}";
+        for (Object o : U.list(v)) {
+            Map<String, Object> x = U.map(o);
+            for (String k : x.keySet()) if (!List.of("tags", "steps", "when").contains(k)) return "a way has tags, steps and when";
+            List<Object> tags = Library.tags(x.get("tags"));
+            if (tags == null || tags.isEmpty() || tags.size() > 6) return "each way is for pictures with 1 to 6 tags (e.g. animal)";
+            String bad = stepsError(x.get("steps"));
+            if (bad != null) return "a way's " + bad;
+            if (x.get("when") != null && !U.str(x, "when").isEmpty() && !WHEN.contains(U.str(x, "when"))) return "when is always, talking or still";
+        }
+        return null;
+    }
+    static List<Object> cleanVariants(Object v) {
+        List<Object> out = new ArrayList<>();
+        for (Object o : U.list(v)) {
+            Map<String, Object> x = U.map(o), c = U.obj("tags", Library.tags(x.get("tags")));
+            List<Object> steps = new ArrayList<>();
+            for (Object s : U.list(x.get("steps"))) steps.add(U.clean(U.map(s)));
+            c.put("steps", steps);
+            if (!U.str(x, "when").isEmpty()) c.put("when", U.str(x, "when"));
+            out.add(c);
+        }
+        return out;
     }
 
     /** All movements, yours first (newest first), then the built-in ones. */
@@ -85,8 +124,8 @@ final class Movements {
         List<Map<String, Object>> mine = new ArrayList<>(MINE.values());
         mine.sort((a, b) -> U.str(b, "created").compareTo(U.str(a, "created")));
         List<Object> out = new ArrayList<>();
-        for (Map<String, Object> m : mine) { Map<String, Object> o = new LinkedHashMap<>(m); o.put("builtin", false); out.add(o); }
-        out.addAll(BUILTIN);
+        for (Map<String, Object> m : mine) { if (overlay(m)) continue; Map<String, Object> o = new LinkedHashMap<>(m); o.put("builtin", false); out.add(o); }
+        for (Map<String, Object> b : BUILTIN) out.add(withOverlay(b));
         return out;
     }
 
@@ -111,8 +150,18 @@ final class Movements {
         if (p.size() == 1 && q.method().equals("GET")) return Api.Resp.ok(U.obj("movements", list()));
         if (p.size() == 1 && q.method().equals("POST")) {
             String id = U.str(body, "id");
+            boolean isBuiltin = BUILTIN.stream().anyMatch(b -> U.str(b, "id").equals(id));
+            if (isBuiltin) {   // a built-in one: only its ways for kinds of picture (variants) can be set
+                for (String k : body.keySet()) if (!List.of("id", "variants").contains(k)) return Api.Resp.err(400, "Built-in movements can't be changed, only given ways for kinds of picture (variants): duplicate it (send from) to change the rest.");
+                String badV = variantsError(body.get("variants"));
+                if (badV != null) return Api.Resp.err(400, badV);
+                List<Object> vs = cleanVariants(body.get("variants"));
+                if (vs.isEmpty()) { MINE.remove(id); Store.touch(dir().resolve(id + ".json")); try { Files.deleteIfExists(dir().resolve(id + ".json")); } catch (IOException ignored) { /* gone */ } }
+                else { Map<String, Object> ov = U.obj("id", id, "overlay", true, "variants", vs, "updated", U.stamp()); MINE.put(id, ov); Store.writeJson(dir().resolve(id + ".json"), ov); }
+                return Api.Resp.ok(get(id));
+            }
             Map<String, Object> mine = id.isEmpty() ? null : MINE.get(id);
-            if (!id.isEmpty() && mine == null) return Api.Resp.err(400, get(id) != null ? "Built-in movements can't be changed: duplicate it (send from) and change the copy." : "No such movement.");
+            if (!id.isEmpty() && (mine == null || overlay(mine))) return Api.Resp.err(400, "No such movement.");
             Map<String, Object> from = mine == null && U.truthy(body, "from") ? get(U.str(body, "from")) : null;
             if (mine == null && U.truthy(body, "from") && from == null) return Api.Resp.err(400, "No movement to start from: " + U.str(body, "from"));
             if (from != null && U.truthy(from, "action")) return Api.Resp.err(400, "“" + U.str(from, "name") + "” is drawn by the studio itself: it can't be copied. Make a new movement from parts instead.");
@@ -139,6 +188,12 @@ final class Movements {
             if (when.isEmpty()) when = "always";
             if (!WHEN.contains(when)) return Api.Resp.err(400, "when is always, talking or still");
             m.put("when", when);
+            if (body.containsKey("variants")) {
+                String badV = variantsError(body.get("variants"));
+                if (badV != null) return Api.Resp.err(400, badV);
+                List<Object> vs = cleanVariants(body.get("variants"));
+                if (vs.isEmpty()) m.remove("variants"); else m.put("variants", vs);
+            } else if (from != null && from.get("variants") != null) m.put("variants", from.get("variants"));
             m.put("updated", U.stamp());
             MINE.put(U.str(m, "id"), m);
             Store.writeJson(dir().resolve(U.str(m, "id") + ".json"), m);
@@ -147,7 +202,7 @@ final class Movements {
         }
         if (p.size() == 2 && q.method().equals("DELETE")) {
             String id = p.get(1);
-            if (get(id) != null && !MINE.containsKey(id)) return Api.Resp.err(400, "Built-in movements can't be removed.");
+            if (BUILTIN.stream().anyMatch(b -> U.str(b, "id").equals(id))) return Api.Resp.err(400, "Built-in movements can't be removed.");
             Map<String, Object> gone = MINE.get(id);
             if (gone == null) return Api.Resp.err(404, "No such movement.");
             List<String> users = new ArrayList<>();

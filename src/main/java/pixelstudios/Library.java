@@ -90,6 +90,7 @@ final class Library {
             if (!MOVE_ACTIONS.contains(e.getKey())) return "moves: '" + e.getKey() + "' isn't one of " + MOVE_ACTIONS;
             String bad = moveError(U.map(e.getValue()), false);
             if (bad != null) return "moves." + e.getKey() + ": " + bad;
+            if (U.map(e.getValue()).get("steps") != null) { String badS = Movements.stepsError(U.map(e.getValue()).get("steps")); if (badS != null) return "moves." + e.getKey() + " (its own way): " + badS; }
         }
         if (m.get("custom") != null && !(m.get("custom") instanceof List)) return "moves.custom must be a list";
         if (U.list(m.get("custom")).size() > 12) return "at most 12 moves of your own";
@@ -99,11 +100,12 @@ final class Library {
                 Map<String, Object> mv = Movements.get(U.str(c, "movement"));
                 if (mv == null) return "there's no movement '" + U.str(c, "movement") + "' in Catalog → Templates → Movements";
                 if (U.truthy(mv, "action")) return "“" + U.str(mv, "name") + "” is one of the built-in actions: set it in moves." + U.str(mv, "action");
+                if (c.get("steps") != null) { String badS = Movements.stepsError(c.get("steps")); if (badS != null) return U.str(mv, "name") + " (its own way): " + badS; }
                 String bad = moveError(c, true);
                 if (bad != null) return U.str(mv, "name") + ": " + bad;
                 continue;
             }
-            if (U.str(c, "name").isBlank() || U.str(c, "name").length() > 40) return "each move of your own needs a name of at most 40 characters";
+            if (U.str(c, "name").isBlank() || U.str(c, "name").length() > 40) return "each move of your own needs a name of at most 40 characters (or a movement from the catalog)";
             if (!MOVE_KINDS.contains(U.str(c, "kind"))) return "a move's kind is one of " + MOVE_KINDS;
             if (!U.str(c, "part").matches("[a-z][a-z0-9-]{0,30}")) return "a move names one of the drawing's parts (e.g. tail, arm-l)";
             String bad = moveError(c, true);
@@ -112,7 +114,7 @@ final class Library {
         return null;
     }
     private static String moveError(Map<String, Object> x, boolean custom) {
-        for (String k : x.keySet()) if (!List.of("on", "speed", "amount", "part", "note", "name", "kind", "when", "movement").contains(k)) return "unknown setting '" + k + "'";
+        for (String k : x.keySet()) if (!List.of("on", "speed", "amount", "part", "note", "name", "kind", "when", "movement", "steps").contains(k)) return "unknown setting '" + k + "'";
         if (x.get("on") != null && !(x.get("on") instanceof Boolean)) return "on is true or false";
         if (x.get("speed") != null && (!(x.get("speed") instanceof Number n) || n.doubleValue() < 0.25 || n.doubleValue() > 4)) return "speed is 0.25 to 4 (1 = as built)";
         if (x.get("amount") != null && (!(x.get("amount") instanceof Number n) || n.doubleValue() < 0 || n.doubleValue() > 3)) return "amount is 0 to 3 (1 = as built)";

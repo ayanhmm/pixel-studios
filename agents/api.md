@@ -59,6 +59,9 @@ Base URL: `http://127.0.0.1:8765/api`. Request bodies are JSON (`Content-Type: a
 | `GET /movements`; `POST /movements`; `DELETE /movements/<id>` | `{id?, from?, name, description?, tags?, steps: [{part, kind, amount?, speed?, mirror?}], when?}` | Catalog → Templates → Movements (see **Rigged pictures** in [media.md](media.md)). |
 | `POST /templates/blocks {…, custom}` | `{keyframes, duration, delay?, easing?, loop?, at?: start \| end}` or `null` | A block of the owner's with a movement of its own (background, character, things, big text, camera, transition). |
 | `POST /projects {id, audios}` | `[audio ids]` | Components → Audio: the sounds a project uses. |
+| `GET /aspects`; `POST /aspects`; `DELETE /aspects/<id>` | `{id, name, description?, tags (character / place / thing), pivot?, positions?: [{id, name, note?}]}` | Catalog → Templates → Movable aspects: the named parts drawings can have. |
+| `POST /movements {id, variants}` | `[{tags, steps, when?}]` | A movement's ways for kinds of picture (built-in movements accept only this). |
+| `POST /templates {id, cast}` | `{characters?: [{x?, lift?, size?, flip?, delay?, block?}] (0–3), things?: {size?, max?}}` or `null` | A template's cast: how many characters and how each stands and moves; its things. |
 | `POST /templates {id, needs_own}` | `{characters?: 0–3, place?, text?: required \| optional \| none}` (`{}` = from its blocks) | A template's What it needs, set by the owner; `needs` is the result. |
 | `POST /reels/<rid> {posted}` | `{where?, url?}` or `null` | Marked as posted by hand (another app or account); counts as posted. |
 | `POST /reels/<rid>/publish/<platform>/<account>/mark` | `{posted: true, url?}` or `{posted: false}` | Marked as posted there by hand (`manual: true`), or not posted. |

@@ -1,0 +1,135 @@
+package pixelstudios;
+
+import java.io.IOException;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Catalog → Templates → Movable aspects (2026-11-30): every named part a rigged drawing can have, so drawings and
+ * movements agree on names. Each has an id (the part's name in the drawing: id="ps-&lt;id&gt;", or ps-&lt;id&gt;-&lt;position&gt;
+ * when it has positions), a name, a description, tags (character, place, thing: what kind of drawing can have it) and
+ * positions (a mouth open and closed: one drawn layer each). The drawing board offers a part as a layer only when it
+ * is here with the drawing's kind among its tags.
+ *
+ * <p>Built-in ones ship with the app; the owner's are user-data/catalog/aspects/&lt;id&gt;.json. GET /aspects;
+ * POST /aspects {id, name, description?, tags, positions?, pivot?}; DELETE /aspects/&lt;id&gt;.
+ */
+final class Aspects {
+    private Aspects() {}
+
+    static final List<String> KINDS = List.of("character", "place", "thing");
+    static final List<String> PIVOTS = List.of("top", "bottom", "centre", "left", "right");
+    static final Map<String, Map<String, Object>> MINE = new LinkedHashMap<>();
+
+    static Path dir() { return Config.UD.resolve("catalog").resolve("aspects"); }
+
+    private static Map<String, Object> a(String id, String name, String description, List<Object> tags, String pivot, List<Object> positions) {
+        Map<String, Object> m = U.obj("id", id, "name", name, "description", description, "tags", tags, "pivot", pivot, "builtin", true);
+        if (positions != null) m.put("positions", positions);
+        return m;
+    }
+    private static Map<String, Object> pos(String id, String name, String note) { return U.obj("id", id, "name", name, "note", note); }
+
+    static final List<Map<String, Object>> BUILTIN = List.of(
+        a("head", "Head", "The head (with hair and face). Nods and tilts while talking; turns at its bottom (the neck).", List.of("character"), "bottom", null),
+        a("eyes", "Eyes", "Both eyes together: they blink every few seconds.", List.of("character", "thing"), "centre", null),
+        a("mouth", "Mouth", "Opens and closes with each spoken word.", List.of("character"), "centre",
+            List.of(pos("closed", "Closed", "shown when not speaking"), pos("open", "Open", "shown while a word is spoken"))),
+        a("arm-l", "Arm, left", "Swings and waves; turns at its top (the shoulder).", List.of("character"), "top", null),
+        a("arm-r", "Arm, right", "Swings and waves; turns at its top (the shoulder).", List.of("character"), "top", null),
+        a("leg-l", "Leg, left", "Walks; turns at its top (the hip).", List.of("character"), "top", null),
+        a("leg-r", "Leg, right", "Walks; turns at its top (the hip).", List.of("character"), "top", null),
+        a("tail", "Tail", "Wags side to side; turns at the end that joins the body.", List.of("character", "thing"), "left", null),
+        a("wing-l", "Wing, left", "Flaps; turns where it joins the body.", List.of("character", "thing"), "right", null),
+        a("wing-r", "Wing, right", "Flaps; turns where it joins the body.", List.of("character", "thing"), "left", null),
+        a("ear-l", "Ear, left", "Twitches now and then; turns at its bottom.", List.of("character"), "bottom", null),
+        a("ear-r", "Ear, right", "Twitches now and then; turns at its bottom.", List.of("character"), "bottom", null),
+        a("fin", "Fin", "Sways like a fish's fin.", List.of("character", "thing"), "left", null),
+        a("petals", "Petals", "Breathe open and closed a little.", List.of("thing", "place"), "bottom", null),
+        a("leaves", "Leaves", "Sway in a breeze.", List.of("thing", "place"), "bottom", null),
+        a("spin", "Spinning part", "Turns round and round: a wheel, a fan, a windmill's sails.", List.of("thing", "place"), "centre", null),
+        a("glow", "Glow", "Fades softly in and out: a lamp, a halo, a magic light.", List.of("thing", "place"), "centre", null),
+        a("flame", "Flame", "Flickers: a candle, a fire, a torch.", List.of("thing", "place"), "bottom", null));
+
+    static void load() {
+        MINE.clear();
+        try {
+            if (!Files.isDirectory(dir())) return;
+            try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir(), "*.json")) {
+                List<Path> fs = new ArrayList<>(); ds.forEach(fs::add); fs.sort(null);
+                for (Path f : fs) { Map<String, Object> x = Store.readJson(f); if (x != null && U.truthy(x, "id")) MINE.put(U.str(x, "id"), U.clean(x)); }
+            }
+        } catch (IOException e) { System.err.println("Couldn't read the movable aspects: " + e.getMessage()); }
+    }
+
+    static Map<String, Object> get(String id) {
+        for (Map<String, Object> b : BUILTIN) if (U.str(b, "id").equals(id)) return b;
+        return MINE.get(id);
+    }
+
+    static List<Object> list() {
+        List<Object> out = new ArrayList<>();
+        for (Map<String, Object> m : MINE.values()) { Map<String, Object> o = new LinkedHashMap<>(m); o.put("builtin", false); out.add(o); }
+        out.addAll(BUILTIN);
+        return out;
+    }
+
+    static Api.Resp route(Api.Req q) {
+        List<String> p = q.parts();
+        if (p.isEmpty() || !p.get(0).equals("aspects")) return null;
+        Map<String, Object> body = q.body();
+        if (p.size() == 1 && q.method().equals("GET")) return Api.Resp.ok(U.obj("aspects", list()));
+        if (p.size() == 1 && q.method().equals("POST")) {
+            String id = U.str(body, "id").strip().replaceFirst("^ps-", "");
+            if (!id.matches("[a-z][a-z0-9-]{0,30}")) return Api.Resp.err(400, "Its id is the part's name in drawings: lower-case letters, numbers and -, e.g. trunk or antenna-l.");
+            for (Map<String, Object> b : BUILTIN) if (U.str(b, "id").equals(id)) return Api.Resp.err(400, "“" + id + "” is a built-in part: it can't be changed.");
+            Map<String, Object> was = MINE.get(id), m = was != null ? new LinkedHashMap<>(was) : U.obj("id", id, "created", U.stamp());
+            String name = body.containsKey("name") ? U.str(body, "name").strip() : U.str(m, "name");
+            if (name.isEmpty() || name.length() > 40) return Api.Resp.err(400, "Give it a name of at most 40 characters.");
+            m.put("name", name);
+            String desc = body.containsKey("description") ? U.str(body, "description").strip() : U.str(m, "description");
+            if (desc.length() > 300) return Api.Resp.err(400, "The description is at most 300 characters.");
+            m.put("description", desc);
+            List<Object> tags = Library.tags(body.containsKey("tags") ? body.get("tags") : m.getOrDefault("tags", List.of()));
+            if (tags == null) return Api.Resp.err(400, "At most 12 tags, each at most 30 characters.");
+            if (tags.stream().noneMatch(t -> KINDS.contains(String.valueOf(t)))) return Api.Resp.err(400, "Tag it with what can have it: character, place or thing (one or more).");
+            m.put("tags", tags);
+            String pivot = body.containsKey("pivot") ? U.str(body, "pivot") : U.str(m, "pivot");
+            if (pivot.isEmpty()) pivot = "centre";
+            if (!PIVOTS.contains(pivot)) return Api.Resp.err(400, "pivot is where it turns from: " + PIVOTS);
+            m.put("pivot", pivot);
+            if (body.containsKey("positions")) {
+                Object ps = body.get("positions");
+                if (ps != null && (!(ps instanceof List) || U.list(ps).size() > 6)) return Api.Resp.err(400, "positions are a list of at most 6 {id, name, note?}");
+                List<Object> clean = new ArrayList<>();
+                for (Object o : U.list(ps)) {
+                    Map<String, Object> x = U.map(o);
+                    if (!U.str(x, "id").matches("[a-z][a-z0-9]{0,15}") || U.str(x, "name").isBlank() || U.str(x, "name").length() > 30 || U.str(x, "note").length() > 120)
+                        return Api.Resp.err(400, "Each position has an id (lower-case letters), a name of at most 30 characters and an optional note.");
+                    clean.add(U.obj("id", U.str(x, "id"), "name", U.str(x, "name").strip(), "note", U.str(x, "note").strip()));
+                }
+                if (clean.size() == 1) return Api.Resp.err(400, "Positions come at least in twos (open and closed), or none.");
+                if (clean.isEmpty()) m.remove("positions"); else m.put("positions", clean);
+            }
+            m.put("updated", U.stamp());
+            MINE.put(id, m);
+            Store.writeJson(dir().resolve(id + ".json"), m);
+            Map<String, Object> o = new LinkedHashMap<>(m); o.put("builtin", false);
+            return Api.Resp.ok(o);
+        }
+        if (p.size() == 2 && q.method().equals("DELETE")) {
+            String id = p.get(1);
+            if (!MINE.containsKey(id)) return Api.Resp.err(get(id) != null ? 400 : 404, get(id) != null ? "Built-in parts can't be removed." : "No such part.");
+            Map<String, Object> gone = MINE.remove(id);
+            Bin.put("aspect", U.str(gone, "name"), List.of(dir().resolve(id + ".json")), U.obj("id", id));
+            Store.touch(dir().resolve(id + ".json"));
+            return Api.Resp.ok(U.obj("ok", true));
+        }
+        return null;
+    }
+}

@@ -47,3 +47,5 @@ The fastest way to make a whole video: **write it as one JSON document and impor
 
 **Components (2026-11-30):** a project's page tabs are Videos, Default settings, Branding, Components (Images, Videos, Audio) and User instructions. `project.audios` lists sounds from Catalog → Audios the project uses (`POST /api/projects {id, audios}`); prefer them for its music.
 
+**Cast and per-scene changes (2026-11-30):** a template may have `cast` (its characters: 0–3, each with x, lift, size, flip, delay and its own Characters block; its things' size and most): its `needs.characters` follows it, and a scene draws that many characters. The owner changes a scene's template parts in a pop-up (✎ Change the template for this scene only…); in the data that's still the clip's `overrides` and `template_settings` (a scene's transition is `overrides.transition`).
+

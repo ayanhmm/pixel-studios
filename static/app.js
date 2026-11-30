@@ -3636,6 +3636,61 @@ const IMG_TAGS = ["character", "place", "thing", "person", "kid", "elder", "anim
 // is, yours or built in, what a template needs) and your own. TAGF[key] = the tag picked ("" = all); it folds again after
 // picking. tagsOf(x) = all of a thing's tags.
 const TAGF = {}, TAGF_OPEN = {};
+// ---- Long dropdowns get a search (2026-11-30): pressing a <select> with more than 12 choices opens a list with a
+// search box on top (shown only while it's open) instead of the plain menu. Typing narrows it; arrows move, Enter picks,
+// Escape closes. Picking sets the select's value and sends "input" and "change", so everything wired to it still works.
+const SEL_SEARCH_MIN = 12;
+let SEL_POP = null;
+function closeSelPop() { SEL_POP?.el.remove(); SEL_POP = null; }
+function openSelPop(sel) {
+  closeSelPop();
+  const opts = [...sel.options].map((o) => ({ v: o.value, t: o.textContent.trim(), g: o.parentElement.tagName === "OPTGROUP" ? o.parentElement.label : "", dis: o.disabled }));
+  const el = document.createElement("div");
+  el.className = "sel-pop";
+  el.innerHTML = `<input type="search" class="sel-q" placeholder="Search ${opts.length} choices…" aria-label="Search the choices"><div class="sel-list" role="listbox"></div>`;
+  (sel.closest("dialog") || document.body).appendChild(el);
+  const r = sel.getBoundingClientRect(), below = window.innerHeight - r.bottom;
+  Object.assign(el.style, { left: `${Math.max(6, Math.min(r.left, window.innerWidth - Math.max(r.width, 260) - 6))}px`, minWidth: `${Math.max(r.width, 260)}px`,
+    ...(below > 280 || below > r.top ? { top: `${r.bottom + 2}px`, maxHeight: `${Math.max(180, below - 12)}px` } : { bottom: `${window.innerHeight - r.top + 2}px`, maxHeight: `${Math.max(180, r.top - 12)}px` }) });
+  const list = $(".sel-list", el), q = $(".sel-q", el);
+  let at = 0, shown = [];
+  const draw = () => {
+    const w = q.value.trim().toLowerCase();
+    shown = opts.filter((o) => !w || o.t.toLowerCase().includes(w) || o.g.toLowerCase().includes(w));
+    at = Math.max(0, Math.min(at, shown.length - 1));
+    let g = null;
+    list.innerHTML = shown.map((o, i) => { const head = o.g !== g ? `<div class="sel-g">${esc(o.g)}</div>` : ""; g = o.g;
+      return `${o.g ? head : ""}<div class="sel-o ${o.v === sel.value ? "cur" : ""} ${i === at ? "at" : ""} ${o.dis ? "dis" : ""}" role="option" data-i="${i}">${esc(o.t) || "&nbsp;"}</div>`; }).join("") || `<div class="sel-none muted">Nothing matches.</div>`;
+    list.querySelector(".at")?.scrollIntoView({ block: "nearest" });
+  };
+  const pick = (o) => { if (!o || o.dis) return; closeSelPop(); if (sel.value !== o.v) { sel.value = o.v; sel.dispatchEvent(new Event("input", { bubbles: true })); sel.dispatchEvent(new Event("change", { bubbles: true })); } sel.focus(); };
+  at = Math.max(0, opts.findIndex((o) => o.v === sel.value));
+  draw();
+  list.addEventListener("mousedown", (e) => { e.preventDefault(); const d = e.target.closest("[data-i]"); if (d) pick(shown[Number(d.dataset.i)]); });
+  q.addEventListener("input", () => { at = 0; draw(); });
+  q.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); at = Math.max(0, Math.min(shown.length - 1, at + (e.key === "ArrowDown" ? 1 : -1))); draw(); }
+    else if (e.key === "Enter") { e.preventDefault(); pick(shown[at]); }
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeSelPop(); sel.focus(); }
+  });
+  SEL_POP = { el, sel };
+  setTimeout(() => q.focus(), 0);
+}
+document.addEventListener("mousedown", (e) => {
+  const sel = e.target.closest?.("select");
+  if (SEL_POP && !e.target.closest(".sel-pop")) { const same = SEL_POP.sel === sel; closeSelPop(); if (same) { e.preventDefault(); return; } }
+  if (!sel || sel.multiple || sel.disabled || sel.options.length <= SEL_SEARCH_MIN || sel.dataset.plain != null) return;
+  e.preventDefault();
+  sel.focus();
+  openSelPop(sel);
+}, true);
+document.addEventListener("keydown", (e) => {   // Space or Alt+↓ on a long dropdown opens the searchable list too
+  const sel = e.target.closest?.("select");
+  if (!sel || sel.multiple || sel.options.length <= SEL_SEARCH_MIN || sel.dataset.plain != null) return;
+  if (e.key === " " || (e.altKey && e.key === "ArrowDown")) { e.preventDefault(); openSelPop(sel); }
+}, true);
+window.addEventListener("scroll", (e) => { if (SEL_POP && !e.target.closest?.(".sel-pop")) closeSelPop(); }, true);
+window.addEventListener("resize", closeSelPop);
 // A box at the start of a row of tag buttons: typing keeps only the tags that match (Enter picks the only one left).
 const tagFind = (n) => n > 6 ? `<input type="search" class="tag-q" placeholder="Find a tag (${n})…" aria-label="Find a tag" data-nodirty>` : "";
 document.addEventListener("input", (e) => {
@@ -3881,6 +3936,22 @@ function movementForm(m = {}, ro = false) {
     <div class="row between" style="margin-top:10px"><b style="font-size:13px">Steps</b><span class="muted" style="font-size:12px">each moves one part; several make a complex movement, and a part can have two (swing and pulse)</span></div>
     <div class="mf-steps">${steps.map(step).join("")}</div>${ro ? "" : `<button type="button" class="ghost small mf-add" style="margin-top:6px">＋ A step</button>`}</div>`;
 }
+// Steps on their own: a picture's own way of a movement (its override), or a movement's way for a kind of picture.
+const stepRow = (x, ro = false) => `<div class="mf-step"><input class="mf-part" list="mf-parts" maxlength="31" value="${esc(x.part || "")}" placeholder="part, e.g. head" aria-label="Part" ${ro ? "disabled" : ""}>
+    <select class="mf-kind" aria-label="Move" ${ro ? "disabled" : ""}>${Object.entries(MOVE_KIND_NAMES).map(([k, l]) => `<option value="${k}" ${x.kind === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>
+    <label class="mo-n">Amount <input type="number" class="mf-amount" min="0" max="3" step="0.1" value="${x.amount ?? 1}" ${ro ? "disabled" : ""}></label><label class="mo-n">Speed <input type="number" class="mf-speed" min="0.25" max="4" step="0.25" value="${x.speed ?? 1}" ${ro ? "disabled" : ""}></label>
+    <label class="check mo-n"><input type="checkbox" class="mf-mirror" ${x.mirror ? "checked" : ""} ${ro ? "disabled" : ""}> Mirror</label>${ro ? "" : `<button type="button" class="ghost small icon-only mf-del" aria-label="Remove this step" data-tip="Remove this step">✕</button>`}</div>`;
+const stepsBox = (steps, ro = false, cls = "") => `<div class="steps-box ${cls}"><datalist id="mf-parts">${[...new Set([...COMMON_PARTS, ...(S.aspects || []).flatMap((a) => a.positions ? a.positions.map((p) => `${a.id}-${p.id}`) : [a.id])])].map((p) => `<option value="${p}">`).join("")}</datalist>
+  <div class="mf-steps">${(steps?.length ? steps : [{ part: "head", kind: "bob" }]).map((x) => stepRow(x, ro)).join("")}</div>${ro ? "" : `<button type="button" class="ghost small sb-add" style="margin-top:6px">＋ A step</button>`}</div>`;
+const readSteps = (box) => $$(".mf-step", box).map((r) => ({ part: $(".mf-part", r).value.trim().replace(/^ps-/, ""), kind: $(".mf-kind", r).value, amount: Math.min(3, Math.max(0, Number($(".mf-amount", r).value) || 0)),
+  speed: Math.min(4, Math.max(0.25, Number($(".mf-speed", r).value) || 1)), ...($(".mf-mirror", r).checked ? { mirror: true } : {}) })).filter((x) => x.part);
+function wireStepsBox(box, changed = () => {}) {
+  box.addEventListener("input", changed); box.addEventListener("change", changed);
+  box.addEventListener("click", (e) => {
+    if (e.target.closest(".mf-del")) { const all = $$(".mf-step", box); if (all.length > 1) { e.target.closest(".mf-step").remove(); changed(); } }
+    if (e.target.closest(".sb-add")) { const t = document.createElement("div"); t.innerHTML = stepRow({ part: "", kind: "swing" }); $(".mf-steps", box).append(t.firstElementChild); changed(); }
+  });
+}
 function readMovementForm(root) {
   const tags = root.querySelector('[name="mf_tags"]')?.value || "";
   return { name: $(".mf-name", root).value.trim(), description: $(".mf-desc", root).value.trim(), tags: tags.split(",").map((t) => t.trim()).filter(Boolean), when: $(".mf-when", root).value,
@@ -3900,22 +3971,22 @@ function wireMovementForm(root, changed = () => {}) {
 async function playMoves(stage, pic, moves, motion = "talk", text = "") {
   const svg = pic?.svg ?? (pic?.url ? (SVG_TEXT[pic.url] && typeof SVG_TEXT[pic.url] === "string" ? SVG_TEXT[pic.url] : await fetch(pic.url).then((r) => r.text()).catch(() => "")) : "");
   const cb = TPL().blocks.find((b) => b.kind === "character" && b.motion === motion) || blockOf("wave-hello");
-  tplPreview(stage, { ...soloSlots(cb), layout: "one-centre" }, {}, true, { place: SAMPLE.place, chars: [{ svg, url: "", moves }], text: text || "Moves", narration: "Hello! This is how I move in a scene, talking for a few seconds." });
+  tplPreview(stage, { ...soloSlots(cb), layout: "one-centre" }, {}, true, { place: SAMPLE.place, chars: [{ svg, url: "", moves, tags: pic?.tags || [] }], text: text || "Moves", narration: "Hello! This is how I move in a scene, talking for a few seconds." });
 }
 const tryWith = (sel = "talk") => `<select class="mv-with" style="width:auto" aria-label="Play it">${[["talk", "Talking"], ["wave", "Waving hello"], ["walk-in", "Walking in"], ["still", "Standing still"]].map(([k, l]) => `<option value="${k}" ${k === sel ? "selected" : ""}>${l}</option>`).join("")}</select>`;
 
 // ---- ✎ Edit → Movements (a rigged picture): its movements as cards on the left, the player and the chosen one's
 // settings on the right. Only movements from the catalog: ＋ Add one, or ＋ New (into the catalog first, then here).
 const MV = { id: "", st: null, sel: "talk", mode: "" };
-function movesPanel(x) {
+function movesPanel(x, embedded = false) {
   if (MV.id !== x.id) Object.assign(MV, { id: x.id, st: JSON.parse(JSON.stringify(x.moves || {})), sel: "talk", mode: "" });
   return `<div class="mv-box"><div class="mv-grid"><div class="mv-left"></div>
       <div class="mv-right"><div class="row" style="gap:8px;flex-wrap:wrap"><b>Try it</b>${tryWith()}<button type="button" class="ghost small mv-go">▶ Play</button></div>
         <div class="mv-stage tp-stage"></div><div class="mv-sel"></div></div></div>
-    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button type="button" class="ghost mv-reset">Back to as built</button><button type="button" class="mv-save">Save movements</button></div></div>`;
+    ${embedded ? `<div class="muted" style="font-size:12px;margin-top:10px">They're kept with the drawing when you add it.</div>` : `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button type="button" class="ghost mv-reset">Back to as built</button><button type="button" class="mv-save">Save movements</button></div>`}</div>`;
 }
-function wireMovesPanel(root, x) {
-  const box = $(".mv-box", root), parts = x.rig || [], st = MV.st;
+function wireMovesPanel(root, x, opts = {}) {
+  const box = $(".mv-box", root), parts = opts.parts ? opts.parts() : x.rig || [], st = MV.st;
   st.moves ||= {}; st.custom ||= [];
   const acts = Object.entries(MOVE_ACTS).filter(([, [need]]) => need.some((p) => parts.includes(p)));
   const draw = () => {
@@ -3953,14 +4024,17 @@ function wireMovesPanel(root, x) {
         ${MV.sel === "wave" ? `<label>Arm</label><select class="mvs-part"><option value="">The outer one</option>${["arm-l", "arm-r"].filter((p) => parts.includes(p)).map((p) => `<option value="${p}" ${c.part === p ? "selected" : ""}>${p === "arm-l" ? "Left" : "Right"}</option>`).join("")}</select>` : ""}
         ${isAct ? "" : `<label>When</label><select class="mvs-when"><option value="">As the movement says (${esc((MOVE_WHEN.find(([k]) => k === (mv?.when || "always")) || MOVE_WHEN[0])[1].toLowerCase())})</option>${MOVE_WHEN.map(([k, l]) => `<option value="${k}" ${c.when === k ? "selected" : ""}>${l}</option>`).join("")}</select>`}
         <label>Note</label><input class="mvs-note" maxlength="300" value="${esc(c.note || "")}" placeholder="How it should look on this one (agents read it)"></div>
+      <label class="check" style="margin-top:10px" data-tip="Do it this picture's own way: any parts and moves, under this movement's name. Without it, the movement's own way (or its way for this kind of picture) is used."><input type="checkbox" class="mvs-own" ${c.steps ? "checked" : ""}> <b>Its own way</b> <span class="muted" style="font-weight:400">(overrides the catalog's)</span></label>
+      ${c.steps ? stepsBox(c.steps, false, "mvs-steps") : `<div class="muted" style="font-size:12px">Done ${(() => { const base = isAct ? (S.movements || []).find((m) => m.action === MV.sel) : mv, w = wayFor(base, x.tags || []); return w ? `the way for pictures tagged ${esc(w.tags.join(", "))}` : isAct ? "the way the studio draws it" : "the catalog's way"; })()}.</div>`}
       ${mv && !mv.builtin ? `<a href="${addr("templates", "movements")}" class="small mvs-open" style="display:inline-block;margin-top:6px">Change the movement itself in the catalog ↗</a>` : ""}`;
+    if ($(".mvs-steps", sel)) wireStepsBox($(".mvs-steps", sel), () => { const cc = cur(); cc.steps = readSteps($(".mvs-steps", sel)); if (!cc.steps.length) delete cc.steps; clearTimeout(play.t); play.t = setTimeout(play, 400); });
   };
   const cur = () => (MV.sel.startsWith("c") ? st.custom[Number(MV.sel.slice(1))] : (st.moves[MV.sel] ||= {}));
   const tidy = () => { Object.keys(st.moves).forEach((k) => { if (!Object.keys(st.moves[k]).length) delete st.moves[k]; }); };
   const play = () => {
     let moves = JSON.parse(JSON.stringify(st));
     if (MV.mode === "new") { const f = readMovementForm($(".mv-sel", box)); moves = { ...moves, custom: [...(moves.custom || []), { steps: f.steps, when: f.when }] }; }
-    playMoves($(".mv-stage", box), { url: "/" + x.url }, moves, $(".mv-with", box).value, x.name);
+    playMoves($(".mv-stage", box), opts.pic ? { ...opts.pic(), tags: x.tags || [] } : { url: "/" + x.url, tags: x.tags || [] }, moves, $(".mv-with", box).value, x.name);
   };
   box.addEventListener("click", async (e) => {
     const card = e.target.closest("[data-sel]"), add = e.target.closest("[data-add]");
@@ -3992,6 +4066,12 @@ function wireMovesPanel(root, x) {
   box.addEventListener("change", (e) => {
     const c = cur(), t = e.target;
     if (t.matches(".mvs-on")) { if (t.checked) delete c.on; else c.on = false; }
+    else if (t.matches(".mvs-own")) {   // its own way: starts as the way it's done now
+      if (!t.checked) delete c.steps;
+      else { const base = MV.sel.startsWith("c") ? movementOf(c.movement) : (S.movements || []).find((m) => m.action === MV.sel), w = wayFor(base, x.tags || []);
+        c.steps = JSON.parse(JSON.stringify(w?.steps || base?.steps || [{ part: (MOVE_ACTS[MV.sel]?.[0] || []).find((p) => parts.includes(p)) || parts[0] || "head", kind: "swing" }])); }
+      draw(); play(); return;
+    }
     else if (t.matches(".mvs-part")) { if (t.value) c.part = t.value; else delete c.part; }
     else if (t.matches(".mvs-when")) { if (t.value) c.when = t.value; else delete c.when; }
     else return;
@@ -4007,6 +4087,8 @@ function wireMovesPanel(root, x) {
     toast("Movements saved: scenes use them from now on");
     $("#modal").close();
   };
+  wireMovesPanel.play = play;
+  if (opts.embedded) { draw(); return; }
   $(".mv-save", box).onclick = () => { tidy(); save({ ...(Object.keys(st.moves).length ? { moves: st.moves } : {}), ...(st.custom.length ? { custom: st.custom } : {}) }); };
   $(".mv-reset", box).onclick = () => { if (confirm("Back to how it moves as built (every change here goes)?")) save({}); };
   $("#modal").addEventListener("close", () => { $(".mv-stage", box)?._stop?.(); MV.id = ""; }, { once: true });
@@ -4223,11 +4305,15 @@ const DC_MODES = {
 const DC_MIRROR = { "leg-l": "leg-r", "leg-r": "leg-l", "arm-l": "arm-r", "arm-r": "arm-l" };
 const DC_TOOLS = [["select", "↖", "Select and drag (Delete removes, arrows nudge)"], ["ellipse", "◯", "Ellipse"], ["rect", "▭", "Rectangle"], ["round", "▢", "Rounded box"], ["pen", "✎", "Draw freehand"], ["line", "╱", "Line"]];
 function drawBoard(mode = "character") {
-  const M = DC_MODES[mode], W = M.w, H = M.h, LAYERS = M.layers, PRE = DC_PRESETS[mode];
+  const M = DC_MODES[mode], W = M.w, H = M.h, LAYERS = M.layers.map((x) => [...x]), PRE = DC_PRESETS[mode];
+  const KIND_TAG = { character: "character", scene: "place", object: "thing" }[mode];
+  const layerBtn = ([k, l, part]) => `<button type="button" class="dc-layer" data-l="${k}" aria-pressed="${k === st.layer}"><span>${esc(l)}</span>${part ? `<span class="dc-rig" data-tip="Moves as the ${esc(part)}">🦴</span>` : ""}<span class="dc-n muted">0</span></button>`;
+  MV.id = "";   // its Movements start empty
   const st = { tool: "select", layer: M.layer, fill: mode === "scene" ? "#5d8f3a" : "#e3ad78", stroke: "#2b1d14", sw: 0, sel: null, undo: [], redo: [], cat: 0 };
   const thumb = (parts, vb) => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${parts.map(([, svgs]) => svgs.replaceAll("{ID}", "t" + Math.random().toString(36).slice(2, 7))).join("")}</svg>`;
   modal(`<h2>${esc(M.title)}</h2>
-    <div class="dc-wrap"><div class="dc-left">
+    <nav class="re-tabs imp-tabs dc-tabs" role="tablist" aria-label="Making it">${[["desk", "Drawing desk"], ...(mode !== "scene" ? [["moves", "Movements"]] : []), ["details", "Details"]].map(([k, l], i) => `<button type="button" role="tab" class="re-tab ${i ? "" : "on"}" data-dct="${k}" aria-selected="${!i}">${l}</button>`).join("")}</nav>
+    <div class="dc-pane" data-dcp="desk"><div class="dc-wrap"><div class="dc-left">
       <div class="dc-tools">${DC_TOOLS.map(([k, ic, tip]) => `<button type="button" class="tog dc-tool" data-tool="${k}" aria-pressed="${k === st.tool}" data-tip="${esc(tip)}">${ic}</button>`).join("")}
         <span class="dc-sep"></span><label class="dc-col" data-tip="Fill colour (of new shapes, and of the selected one)">Fill<input type="color" class="dc-fill" value="${st.fill}"></label>
         <label class="dc-col" data-tip="Line colour">Line<input type="color" class="dc-stroke" value="${st.stroke}"></label>
@@ -4246,19 +4332,27 @@ function drawBoard(mode = "character") {
       <label>Ready-made shapes <span class="muted" style="font-weight:400">(click to add, then move, resize or recolour)</span></label>
       <div class="dc-cats">${PRE.map(([c], i) => `<button type="button" class="tog dc-cat" data-cat="${i}" aria-pressed="${i === 0}">${esc(c)}</button>`).join("")}</div>
       <div class="dc-presets"></div>
-      <label>Layer you draw on</label><div class="dc-layers">${LAYERS.map(([k, l, part]) => `<button type="button" class="dc-layer" data-l="${k}" aria-pressed="${k === st.layer}"><span>${esc(l)}</span>${part ? `<span class="dc-rig" data-tip="Moves as the ${esc(part)}">🦴</span>` : ""}<span class="dc-n muted">0</span></button>`).join("")}</div>
-      <div class="muted" style="font-size:12px;margin-top:6px">${esc(M.note)}</div>
-      <label>Name</label><input name="name" maxlength="80" required placeholder="${mode === "character" ? "e.g. Robo the robot" : mode === "scene" ? "e.g. Village by the river" : "e.g. Red gift box"}">
+      <label>Layer you draw on</label><div class="dc-layers">${LAYERS.map(layerBtn).join("")}</div>
+      <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small dc-addpart" data-tip="Add a part that moves (a tail, wings, ears…) as a layer of its own">＋ A movable part</button>${help(`A movable part is a layer that moves in scenes as a named part. Only parts listed in Catalog → Templates → Movable aspects with the tag “${KIND_TAG}” can be added here; add new kinds of part there first. Movements (the next tab) then move them.`)}</div>
+      <div class="muted" style="font-size:12px;margin-top:6px">${esc(M.note)}</div></div></div></div>
+    <div class="dc-pane" data-dcp="moves" hidden></div>
+    <div class="dc-pane dc-details" data-dcp="details" hidden><div class="dc-det-grid"><div>
+      <label>Name</label><input name="name" maxlength="80" placeholder="${mode === "character" ? "e.g. Robo the robot" : mode === "scene" ? "e.g. Village by the river" : "e.g. Red gift box"}">
       <label>Tags</label>${tagEditor("tags", M.tags)}
-      <div style="margin-top:8px">${mode === "object" ? `<div class="dc-objpv"></div>` : previewBox("tp-mid")}</div></div></div>
+      <label>Description <span class="muted" style="font-weight:400">what it shows (optional)</span></label><textarea name="description" rows="3" maxlength="2000"></textarea>
+      <div class="muted dc-parts-sum" style="font-size:12px;margin-top:8px"></div></div>
+      <div>${mode === "object" ? `<div class="dc-objpv"></div>` : previewBox("tp-mid")}</div></div></div>
     <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Add to my images</button></div>`,
   async (fd) => {
     const name = String(fd.get("name") || "").trim();
-    if (!name) { toast("Give it a name."); return false; }
+    if (!name) { toast("Give it a name (Details tab)."); showTab("details"); return false; }
     if (!$$("[data-shape]", root).length) { toast("Draw something first."); return false; }
     const d = await call("POST", "images/code", { name, tags: String(fd.get("tags") || ""), svg: exportSvg(name) }).catch(() => null);
     if (!d) return false;
-    toast(d.rig ? `“${d.name}” added: a rigged character (${rigSummary(d.rig)})` : `“${d.name}” added to SVG and code images`);
+    const desc = String(fd.get("description") || "").trim(), mv = MV.id === "draft-" + mode ? MV.st : null, tidyMv = mv ? { ...(Object.keys(mv.moves || {}).length ? { moves: mv.moves } : {}), ...((mv.custom || []).length ? { custom: mv.custom } : {}) } : {};
+    if (desc || (d.rig && Object.keys(tidyMv).length)) await call("POST", `images/${d.id}`, { ...(desc ? { description: desc } : {}), ...(d.rig && Object.keys(tidyMv).length ? { moves: tidyMv } : {}) }).catch(() => null);
+    MV.id = "";
+    toast(d.rig ? `“${d.name}” added: rigged (${rigSummary(d.rig)})${Object.keys(tidyMv).length ? ", with its movements" : ""}` : `“${d.name}” added to SVG and code images`);
   });
   const m = $("#modal"), root = $("#modal-body"), svg = $(".dc-svg", root), L = (k) => $(`g[data-layer="${k}"]`, svg);
   m.classList.add("wide", "xwide");
@@ -4267,7 +4361,7 @@ function drawBoard(mode = "character") {
   const ops = (el) => { try { return JSON.parse(el.dataset.ops || "[]"); } catch { return []; } };
   const setOps = (el, o) => { el.dataset.ops = JSON.stringify(o); el.setAttribute("transform", o.map((x) => x[0] === "t" ? `translate(${x[1]} ${x[2]})` : x[0] === "s" ? `translate(${x[2]} ${x[3]}) scale(${x[1]}) translate(${-x[2]} ${-x[3]})` : x[0] === "f" ? `translate(${2 * x[1]} 0) scale(-1 1)` : `translate(${W} 0) scale(-1 1)`).join(" ")); };
   const centre = (el) => { const r = el.getBoundingClientRect(), p = svg.createSVGPoint(), inv = svg.getScreenCTM().inverse(); p.x = r.left + r.width / 2; p.y = r.top + r.height / 2; const q = p.matrixTransform(inv); return [Math.round(q.x * 10) / 10, Math.round(q.y * 10) / 10]; };
-  const snapshot = () => LAYERS.map(([k]) => L(k).innerHTML);
+  const snapshot = () => Object.fromEntries(LAYERS.map(([k]) => [k, L(k).innerHTML]));
   const histBtns = () => { $(".dc-undo", root).disabled = !st.undo.length; $(".dc-redo", root).disabled = !st.redo.length; };
   const pushUndo = () => { st.undo.push(snapshot()); if (st.undo.length > 80) st.undo.shift(); st.redo = []; MODAL.dirty = true; histBtns(); };
   const counts = () => LAYERS.forEach(([k]) => { $(`.dc-layer[data-l="${k}"] .dc-n`, root).textContent = L(k).childElementCount; });
@@ -4365,7 +4459,7 @@ function drawBoard(mode = "character") {
     const nudge = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (nudge) { e.preventDefault(); pushUndo(); const o = ops(st.sel); if (o[0]?.[0] !== "t") o.unshift(["t", 0, 0]); const k = e.shiftKey ? 5 : 1; o[0] = ["t", o[0][1] + nudge[0] * k, o[0][2] + nudge[1] * k]; setOps(st.sel, o); refresh(); }
   });
-  const restore = (snap) => { LAYERS.forEach(([k], i) => { L(k).innerHTML = snap[i]; }); select(null); refresh(); histBtns(); };
+  const restore = (snap) => { LAYERS.forEach(([k]) => { L(k).innerHTML = snap[k] ?? ""; }); select(null); refresh(); histBtns(); };
   const undo = () => { const snap = st.undo.pop(); if (!snap) return; st.redo.push(snapshot()); restore(snap); };   // ↶ and ↷ step through every change
   const redo = () => { const snap = st.redo.pop(); if (!snap) return; st.undo.push(snapshot()); restore(snap); };
   $$(".dc-tool", root).forEach((b) => b.onclick = () => {   // a drawing tool lets go of the selection, so new colours are for new shapes
@@ -4373,7 +4467,57 @@ function drawBoard(mode = "character") {
     svg.style.cursor = st.tool === "select" ? "default" : "crosshair";
     if (st.tool !== "select") select(null);
   });
-  $$(".dc-layer", root).forEach((b) => b.onclick = () => { st.layer = b.dataset.l; $$(".dc-layer", root).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); showMouth(); });
+  $(".dc-layers", root).addEventListener("click", (e) => { const b = e.target.closest(".dc-layer"); if (!b) return; st.layer = b.dataset.l; $$(".dc-layer", root).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); showMouth(); });
+  // ＋ A movable part: from Catalog → Templates → Movable aspects, only ones for this kind of drawing; a part with positions gets a layer each
+  const ASPECT_LAYER = {};   // layer → {aspect, position}
+  $(".dc-addpart", root).onclick = () => {
+    const have = new Set(LAYERS.map(([k]) => k)), list = (S.aspects || []).filter((a) => (a.tags || []).includes(KIND_TAG) && !(a.positions ? a.positions.map((p) => `${a.id}-${p.id}`) : [a.id]).every((k) => have.has(k)));
+    const box = document.createElement("div");
+    box.className = "dc-partpick";
+    box.innerHTML = list.length ? list.map((a) => `<button type="button" class="mv-card" data-asp="${esc(a.id)}"><b>${esc(a.name)}</b><span class="muted">${esc(a.description || "")}</span><code class="muted" style="font-size:11px">ps-${esc(a.id)}${a.positions ? `-{${a.positions.map((p) => esc(p.id)).join(",")}}` : ""}</code></button>`).join("")
+      : `<div class="muted" style="font-size:12px">Every movable part for a ${esc(KIND_TAG)} is already here. Add new kinds in Catalog → Templates → Movable aspects.</div>`;
+    $(".dc-partpick", root)?.remove();
+    $(".dc-addpart", root).parentElement.after(box);
+    box.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-asp]"); if (!b) return;
+      const a = (S.aspects || []).find((x) => x.id === b.dataset.asp), behind = mode === "character" ? $('g[data-layer="body"]', svg) : null;
+      const add = a.positions ? a.positions.map((p) => [`${a.id}-${p.id}`, `${a.name}, ${p.name.toLowerCase()}`, `${a.id}-${p.id}`]) : [[a.id, a.name, a.id]];
+      add.forEach((ly) => {
+        if (have.has(ly[0])) return;
+        ASPECT_LAYER[ly[0]] = a;
+        const at = behind ? LAYERS.findIndex(([k]) => k === "body") : LAYERS.length;
+        LAYERS.splice(at, 0, ly);
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.dataset.layer = ly[0];
+        if (behind) svg.insertBefore(g, behind); else svg.appendChild(g);
+        const t = document.createElement("div"); t.innerHTML = layerBtn(ly);
+        const btns = $$(".dc-layer", root), before = behind ? btns.find((x) => x.dataset.l === "body") : null;
+        if (before) before.before(t.firstElementChild); else $(".dc-layers", root).append(t.firstElementChild);
+      });
+      st.layer = add[0][0]; $$(".dc-layer", root).forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.l === st.layer)));
+      box.remove(); counts(); toast(`“${a.name}” added as a layer: draw it there`);
+    });
+  };
+  // the tabs: Drawing desk, Movements (what the parts drawn so far can do), Details
+  const partsNow = () => {
+    const out = [];
+    if (mode === "character") { if (["head", "face", "eyes"].some((k) => L(k)?.childElementCount)) out.push("head"); ["eyes", "mouth-closed", "mouth-open", "arm-l", "arm-r", "leg-l", "leg-r"].forEach((k) => { if (L(k)?.childElementCount) out.push(k); }); }
+    Object.keys(ASPECT_LAYER).forEach((k) => { if (L(k)?.childElementCount) out.push(k); });
+    return out;
+  };
+  const showTab = (k) => {
+    $$("[data-dct]", root).forEach((x) => { x.classList.toggle("on", x.dataset.dct === k); x.setAttribute("aria-selected", String(x.dataset.dct === k)); });
+    $$(".dc-pane", root).forEach((p) => { p.hidden = p.dataset.dcp !== k; });
+    if (k === "moves") {
+      const pane = $('[data-dcp="moves"]', root), name = $("[name=name]", root).value || M.title, parts = partsNow();
+      if (!parts.length) { pane.innerHTML = `<div class="muted" style="padding:12px">Draw on a moving layer first (🦴 in the Drawing desk's layers: head, eyes, mouth, arms, legs, or a movable part you add), then choose what it does here.</div>`; return; }
+      const x = { id: "draft-" + mode, name, rig: parts, tags: String(root.querySelector('[name="tags"]')?.value || "").split(",").map((t) => t.trim()).filter(Boolean), moves: MV.id === "draft-" + mode ? MV.st : {} };
+      pane.innerHTML = movesPanel(x, true);
+      wireMovesPanel(pane, x, { embedded: true, parts: () => parts, pic: () => ({ svg: exportSvg(name) }) });
+    }
+    if (k === "details") { const ps = partsNow(); $(".dc-parts-sum", root).textContent = ps.length ? `It moves: ${ps.join(", ")}.` : mode === "scene" ? "" : "No moving parts drawn yet."; pv?.refresh(); objPv(); }
+    if (k !== "moves") $('[data-dcp="moves"] .tp-stage', root)?._stop?.();
+  };
+  $$("[data-dct]", root).forEach((b) => b.onclick = () => showTab(b.dataset.dct));
   $(".dc-fill", root).oninput = (e) => { st.fill = e.target.value; if (st.sel) { recolour(st.sel, "fill", st.fill); refresh(); } };
   $(".dc-stroke", root).oninput = (e) => { st.stroke = e.target.value; if (st.sel) { recolour(st.sel, "stroke", st.stroke); refresh(); } };
   $(".dc-sw", root).oninput = (e) => { st.sw = Number(e.target.value) || 0; if (st.sel && st.sel.tagName !== "g") { if (st.sw > 0) { st.sel.setAttribute("stroke", st.stroke); st.sel.setAttribute("stroke-width", String(st.sw)); } else if (st.sel.getAttribute("fill") !== "none") st.sel.removeAttribute("stroke"); refresh(); } };
@@ -4419,15 +4563,26 @@ function drawBoard(mode = "character") {
   });
   // the drawing as SVG code. A character: layers become its rig parts (ps-…), each turning where it joins the body.
   const inner = (k) => [...L(k).children].map((x) => { const c = x.cloneNode(true); c.classList.remove("dc-on"); c.removeAttribute("class"); [c, ...c.querySelectorAll("[data-shape]")].forEach((y) => { delete y.dataset.shape; delete y.dataset.ops; delete y.dataset.mainfill; delete y.dataset.mainstroke; }); return c.outerHTML; }).join("");
+  // the drawing desk is measured even while another tab is open (a hidden board has no sizes)
   const exportSvg = (name) => {
+    const desk = $('[data-dcp="desk"]', root);
+    if (!desk?.hidden) return exportSvgNow(name);
+    desk.hidden = false; desk.style.cssText = "position:absolute;left:-9999px;visibility:hidden";
+    try { return exportSvgNow(name); } finally { desk.hidden = true; desk.style.cssText = ""; }
+  };
+  const exportSvgNow = (name) => {
     const head = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><title>${esc(name || M.title)}</title>`;
-    if (mode !== "character") return head + LAYERS.map(([k]) => inner(k)).join("") + "</svg>";
     const box = (k) => { try { const b = L(k).getBBox(); return b.width || b.height ? b : null; } catch { return null; } };
+    const PIV = { top: (b) => [b.x + b.width / 2, b.y], bottom: (b) => [b.x + b.width / 2, b.y + b.height], centre: (b) => [b.x + b.width / 2, b.y + b.height / 2], left: (b) => [b.x, b.y + b.height / 2], right: (b) => [b.x + b.width, b.y + b.height / 2] };
+    const aspG = (k) => { const a = ASPECT_LAYER[k], b = box(k); if (!a || !b) return inner(k); const pv = (PIV[a.pivot] || PIV.centre)(b), firstPos = !a.positions || k === `${a.id}-${a.positions[0].id}`;
+      return `<g id="ps-${k}" data-pivot="${pv[0].toFixed(1)} ${pv[1].toFixed(1)}"${firstPos ? "" : ' style="opacity:0"'}>${inner(k)}</g>`; };
+    if (mode !== "character") return head + LAYERS.map(([k]) => aspG(k)).join("") + "</svg>";
     const grp = (id, k, pivot) => { const b = box(k); if (!b) return ""; const pv = pivot(b); return `<g id="ps-${id}" data-pivot="${pv[0].toFixed(1)} ${pv[1].toFixed(1)}">${inner(k)}</g>`; };
     const limb = (b) => [b.x + b.width / 2, b.y + Math.min(8, b.height * 0.08)];
     const hb = box("head") || box("face") || box("eyes");
     const headG = hb ? `<g id="ps-head" data-pivot="${(hb.x + hb.width / 2).toFixed(1)} ${(hb.y + hb.height).toFixed(1)}">${inner("head")}${inner("face")}${L("eyes").childElementCount ? `<g id="ps-eyes">${inner("eyes")}</g>` : ""}${L("mouth-closed").childElementCount ? `<g id="ps-mouth-closed">${inner("mouth-closed")}</g>` : ""}${L("mouth-open").childElementCount ? `<g id="ps-mouth-open" style="opacity:0">${inner("mouth-open")}</g>` : ""}</g>` : "";
-    return `${head}${inner("hair-back")}${grp("leg-l", "leg-l", limb)}${grp("leg-r", "leg-r", limb)}${inner("body")}${grp("arm-l", "arm-l", limb)}${grp("arm-r", "arm-r", limb)}${headG}</svg>`;
+    const extra = Object.keys(ASPECT_LAYER).map(aspG).join("");   // movable parts added: behind the body
+    return `${head}${inner("hair-back")}${grp("leg-l", "leg-l", limb)}${grp("leg-r", "leg-r", limb)}${extra}${inner("body")}${grp("arm-l", "arm-l", limb)}${grp("arm-r", "arm-r", limb)}${headG}</svg>`;
   };
   // preview: a character waving and talking; a scene as a place being revealed; an object on its own
   const dataUrl = () => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(exportSvg($("[name=name]", root).value));
@@ -5929,10 +6084,60 @@ function sceneFields(c = {}, above = SS_DEFAULTS, preferred = []) {
     <label>Template ${help("Only this video's and its project's templates are listed. For more here, add them first: this video's Components → Templates, or the project's page → Default settings → Templates.")}</label>${tplSelect('data-sc="template"', c.template, `Same as the video (${ssShow("template", above.template)})`, preferred, true)}
   </div>
   ${(c.template_check || []).length ? `<div class="tp-check">⚠ ${esc(tplOf(c.template_effective)?.name || "The template")}: ${c.template_check.map(esc).join("; ")}</div>` : c.template_effective ? `<div class="tp-ok">✓ It has what “${esc(tplOf(c.template_effective)?.name || "")}” needs.</div>` : ""}
-  <details class="clip-prompt"><summary>Change the template for this scene only${Object.keys({ ...(c.overrides || {}), ...(c.template_settings || {}) }).length ? ` (${[...new Set([...Object.keys(c.overrides || {}), ...Object.keys(c.template_settings || {})])].map(kindName).join(", ")})` : ""}</summary>
-    <div class="muted" style="font-size:12px;margin:4px 0">Start from the template, then swap a block or change its settings here: only this scene changes.</div>
-    ${overrideFields("data-ov", c.overrides || {}, c.template_effective)}
-    ${sceneTweaks(c)}</details>`;
+  <div class="row sc-tpl-row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="ghost small sc-tpl-ed" data-tip="A pop-up: swap any part of the template, or change its settings, for this scene only, with the scene playing beside it">✎ Change the template for this scene only…</button>
+    ${Object.keys({ ...(c.overrides || {}), ...(c.template_settings || {}) }).length ? `<span class="muted" style="font-size:12px">Changed here: ${esc([...new Set([...Object.keys(c.overrides || {}), ...Object.keys(c.template_settings || {})])].map(kindName).join(", "))}</span>` : ""}</div>`;
+}
+// ✎ Change the template for this scene only (a pop-up, 2026-11-30): its parts on the left, this scene playing in the
+// middle, and the chosen part on the right: the template's block or any other, and its settings, for this scene only.
+function sceneTplDialog(r, c, i, base) {
+  const t = tplOf(c.template_effective);
+  if (!t) return toast("Pick a template for this scene (or the video) first.");
+  const ov = { ...(c.overrides || {}) }, ts = JSON.parse(JSON.stringify(c.template_settings || {}));
+  let sel = TPL_SLOTS.find((k) => ov[k] || ts[k]) || "layout";
+  const blockAt = (k) => blockOf(ov[k] || t.slots[k]);
+  const baseOf = (k) => ({ ...Object.fromEntries((blockAt(k)?.settings || []).map((x) => [x.key, x.default])), ...(ov[k] ? {} : t.settings?.[k] || {}) });
+  modal(`<h2>${esc(clipLabel(c, i))}: its template, for this scene only</h2><div class="muted" style="font-size:13px">Starts as “${esc(t.name)}”. Swap a part or change its settings: only this scene changes.</div>
+    <div class="stp-grid"><div class="stp-parts"></div><div class="stp-mid">${previewBox("tp-mid")}</div><div class="stp-insp"></div></div>
+    <details class="clip-prompt stp-spec-box" style="margin-top:8px"><summary>Instructions for this scene (as saved)</summary><pre class="tp-instr stp-spec"></pre></details>
+    <div class="row between" style="margin-top:14px"><button type="button" class="ghost stp-all" data-tip="Back to the template as it is, for every part">↺ All as the template</button><span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" data-save>Save for this scene</button></span></div>`,
+  async () => editStep(`Changed the template in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { overrides: ov, template_settings: ts }, { overrides: c.overrides || {}, template_settings: c.template_settings || {} }, pagePath(), false).then(() => { toast("Saved for this scene"); return true; }).catch(() => false));
+  const m = $("#modal"), root = $("#modal-body");
+  m.classList.add("wide", "xwide");
+  m.addEventListener("close", () => { m.classList.remove("wide", "xwide"); $(".tp-stage", root)?._stop?.(); }, { once: true });
+  const pv = wirePreviewBox($(".tp-pv", root), () => { const pp = sceneParts(r, { ...c, overrides: ov, template_settings: ts }); return [pp.slots, pp.settings, pp.content.place || pp.content.text || pp.content.narration ? pp.content : null, pp.duration]; });
+  const changed = (k) => !!ov[k] || !!Object.keys(ts[k] || {}).length;
+  const draw = () => {
+    $(".stp-parts", root).innerHTML = TPL_SLOTS.map((k) => `<button type="button" class="tpe-part ${k === sel ? "on" : ""}" data-stp="${k}"><span class="tpe-ic">${KIND_ICON[k]}</span><span class="tpe-txt"><span class="tpe-k">${esc(kindName(k))}</span><b>${esc(blockAt(k)?.name || "?")}</b></span>${changed(k) ? `<span class="badge ready">this scene</span>` : ""}</button>`).join("");
+    const b = blockAt(sel), vals = { ...baseOf(sel), ...(ts[sel] || {}) };
+    $(".stp-insp", root).innerHTML = `<div class="re-pane-h">${KIND_ICON[sel]} ${esc(kindName(sel))}</div><div class="muted" style="font-size:12px;margin-bottom:6px">${esc(kindNote(sel))}</div>
+      <div class="tpe-blocks"><button type="button" class="tpe-blk ${!ov[sel] ? "on" : ""}" data-stb=""><b>The template's</b><span class="muted">${esc(blockOf(t.slots[sel])?.name || "?")}</span></button>
+        ${TPL().blocks.filter((x) => x.kind === sel).map((x) => `<button type="button" class="tpe-blk ${ov[sel] === x.id ? "on" : ""}" data-stb="${esc(x.id)}" data-tip="${esc(x.note || "")}"><b>${esc(x.name)}</b><span class="muted">${x.builtin ? "built in" : "yours"}</span></button>`).join("")}</div>
+      ${b && (b.settings || []).length ? `<div class="re-pane-h" style="margin-top:10px">Settings for this scene</div>${blockSettingsFields(b, vals, `data-stv-${sel}`)}` : `<div class="muted" style="font-size:12px;margin-top:8px">This block has no settings.</div>`}
+      ${changed(sel) ? `<button type="button" class="ghost small stp-reset" style="margin-top:8px">↺ This part as the template</button>` : ""}`;
+    pv.refresh();
+  };
+  root.addEventListener("click", (e) => {
+    const p = e.target.closest("[data-stp]"), b = e.target.closest("[data-stb]");
+    if (p) { sel = p.dataset.stp; draw(); return; }
+    if (b) { if (b.dataset.stb) ov[sel] = b.dataset.stb; else delete ov[sel]; delete ts[sel]; MODAL.dirty = true; draw(); return; }
+    if (e.target.closest(".stp-reset")) { delete ov[sel]; delete ts[sel]; MODAL.dirty = true; draw(); return; }
+    if (e.target.closest(".stp-all")) { Object.keys(ov).forEach((k) => delete ov[k]); Object.keys(ts).forEach((k) => delete ts[k]); MODAL.dirty = true; draw(); }
+  });
+  root.addEventListener("input", (e) => {
+    const f = e.target.closest(`[data-stv-${sel}]`);
+    if (!f) return;
+    const bl = blockAt(sel), cur = readBlockFields($(".stp-insp", root), bl, `stv-${sel}`), b0 = baseOf(sel);
+    const diff = Object.fromEntries(Object.entries(cur).filter(([kk, v]) => v !== b0[kk]));
+    if (Object.keys(diff).length) ts[sel] = diff; else delete ts[sel];
+    const sv = f.parentElement.querySelector(".bs-v"); if (sv) sv.textContent = f.value + (sv.textContent.match(/\s.*$/)?.[0] || "");
+    MODAL.dirty = true; clearTimeout(draw.t); draw.t = setTimeout(() => { $$(".stp-parts .tpe-part", root).forEach((x) => x.querySelector(".badge")?.remove()); draw(); }, 600);
+  });
+  $(".stp-spec-box", root).addEventListener("toggle", async (e) => {
+    if (!e.target.open) return;
+    const d = await fetch(`/api/${base}/template-spec`).then((x) => x.json()).catch(() => null);
+    $(".stp-spec", root).textContent = d ? d.instructions : "Couldn't load the instructions.";
+  });
+  draw();
 }
 // A scene's own settings for each part of its template (its blocks as the template sets them, then changed here).
 function sceneTweaks(c) {
@@ -6354,11 +6559,11 @@ function sceneParts(r, c, settingsNow = null) {
   if (!t) return null;
   const ov = c.overrides || {};
   const slots = { ...t.slots, ...ov };
-  const settings = settingsNow || Object.fromEntries(TPL_SLOTS.map((k) => [k, { ...(ov[k] ? {} : t.settings?.[k] || {}), ...(c.template_settings?.[k] || {}) }]));
+  const settings = settingsNow || { ...Object.fromEntries(TPL_SLOTS.map((k) => [k, { ...(ov[k] ? {} : t.settings?.[k] || {}), ...(c.template_settings?.[k] || {}) }])), ...(t.cast ? { cast: t.cast } : {}) };
   const all = [...(reelProject(r)?.images || []), ...(r.images || [])];
   const refs = (c.image_refs || []).map((id) => all.find((x) => x.id === id)).filter(Boolean);
   const bc = c.bg?.same ? bgClipOf(r, c) || c : c, bown = bc.images || {}, bbg = bc.bg?.same ? {} : bc.bg || {};   // where its background comes from
-  const own = c.images || {}, img = (id) => picOf(r, id), imgUrl = (id) => { const p = img(id); if (p?.url && p.image?.moves) URL_MOVES[p.url] = p.image.moves; return p?.url || ""; };   // a card (or an older Catalog id); its Movements by its address
+  const own = c.images || {}, img = (id) => picOf(r, id), imgUrl = (id) => { const p = img(id); if (p?.url && p.image?.moves) URL_MOVES[p.url] = p.image.moves; if (p?.url && p.image?.tags) URL_TAGS[p.url] = p.image.tags; return p?.url || ""; };   // a card (or an older Catalog id); its Movements by its address
   const gen = (id) => !!img(id)?.card?.gen;   // a card generated at Compile (first): not missing
   const places = bown.place ? [{ name: img(bown.place)?.name || "its place", url: imgUrl(bown.place), gen: gen(bown.place) }] : bc !== c ? [] : refs.filter((x) => x.kind === "place").map((x) => ({ name: x.name, url: storyPic(x) }));
   const people = (own.characters || []).length ? own.characters.map((id) => ({ name: img(id)?.name || "a character", url: imgUrl(id), gen: gen(id) }))
@@ -6539,7 +6744,6 @@ function clipInspector(r, c, i, projSite, scriptOnly) {
     </details>
     <details class="pd-sec scene-more" id="cs-scene"><summary>Scene<span class="ep-hint">${sceneSummary(c) ? esc(sceneSummary(c)) : "narration, on-screen text, camera, length"}</span></summary>${sceneFields(c, r.setup || SS_DEFAULTS, [...(reelProject(r)?.templates || []), ...(r.templates || [])])}</details>
     ${sceneBg(r, c)}
-    ${sceneTransition(r, c)}
     ${scenePictures(r, c)}
     ${voiceBox(r, c)}
     ${scriptOnly || mk.here ? "" : `<details class="pd-sec" id="cs-prompt"><summary>Prompt that's copied</summary><div class="full-prompt">${esc(c.full_prompt)}</div></details>`}
@@ -7787,6 +7991,7 @@ function renderReel(light) {
       $(".ct-spec", ctRoot).textContent = d ? d.instructions : "Couldn't load the instructions.";
     });
   }
+  $(".sc-tpl-ed", el)?.addEventListener("click", () => sceneTplDialog(r, c, i, base));
   $$("[data-ov]", el).forEach((f) => f.addEventListener("change", () => {   // a part of its template, for this scene only
     const ov = Object.fromEntries($$("[data-ov]", el).filter((x) => x.value).map((x) => [x.dataset.ov, x.value]));
     editStep(`Changed a part of the template in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { overrides: ov }, { overrides: c.overrides || {} }, pagePath(), false).catch(() => {});
@@ -7822,7 +8027,6 @@ function renderReel(light) {
   $$(".sp-morph", el).forEach((b) => b.onclick = () => { const k = `${c.id}:${b.dataset.mk}`; if (MORPH_OPEN.has(k)) MORPH_OPEN.delete(k); else MORPH_OPEN.add(k); KEEP_OPEN.add(b.dataset.mk === "place" ? "cs-bg" : "cs-pics"); render(); });
   wireMorphs(el, r, c, i, base);
   wireSceneBg(el, r, c, i, base);
-  wireSceneTransition(el, r, c, i, base);
   $$(".sp-del", el).forEach((b) => b.onclick = () => { const n = Number(b.dataset.i), now = dropThing(c, n);
     editStep(`Took thing ${n + 1} out of ${clipLabel(c, i)}`, base, now, { images: c.images || {} }, pagePath(), false).catch(() => {}); });
   $$("[data-pic]", el).forEach((btn) => btn.addEventListener("click", async () => {   // this scene's own pictures, chosen in the picker
@@ -7998,7 +8202,7 @@ const SAMPLE = { place: "/template-samples/place.svg", chars: ["/template-sample
 const tpUsedBy = (id) => S.projects.filter((p) => p.template === id || (p.templates || []).includes(id));
 
 // The menu along the top of Resources → Catalog (it was called Templates): templates, each kind of block, and your own audio and pictures.
-const tpTabs = (tab) => TP_TABS.filter((k) => k !== "motion" && k !== "movements").map((k) => `<a href="${addr("templates", k)}" class="pt-tab ${k === tab || (k === "templates" && (tab === "motion" || tab === "movements")) ? "on" : ""}">${k === "templates" ? "▤ Templates" : k === "motion" ? "🎞 Template blocks" : k === "audios" ? "🎵 Audios" : k === "videos" ? "📹 Videos" : "🖼 Images"}
+const tpTabs = (tab) => TP_TABS.filter((k) => !["motion", "movements", "aspects"].includes(k)).map((k) => `<a href="${addr("templates", k)}" class="pt-tab ${k === tab || (k === "templates" && ["motion", "movements", "aspects"].includes(tab)) ? "on" : ""}">${k === "templates" ? "▤ Templates" : k === "motion" ? "🎞 Template blocks" : k === "audios" ? "🎵 Audios" : k === "videos" ? "📹 Videos" : "🖼 Images"}
   <span class="pt-n">${k === "templates" ? TPL().templates.length : k === "motion" ? TPL().blocks.length : k === "audios" ? (S.audio || []).length : k === "videos" ? (S.videos || []).length : (S.images || []).length}</span></a>`).join("");
 // Catalog → Audios / Images: the same files as Catalog → Audios / Images (one library), with adding,
 // and Openverse for audio. Sound blocks pick a track from here; background blocks a picture.
@@ -8612,46 +8816,6 @@ function sceneBg(r, c) {
       <button type="button" class="tog small bg-kind" data-k="same" aria-pressed="${kind === "same"}" ${prev ? "" : "disabled"} data-tip="${prev ? "Keep the scene before's background (its picture or video, look and motion), with no transition on it" : "The first scene has no scene before it"}">Same as the scene before</button></div>
     ${kind === "same" ? `<div class="muted" style="font-size:12px;margin-top:8px">It keeps the background of ${from ? `<b>${esc(clipLabel(from, (r.clips || []).indexOf(from)))}</b>` : "the scene before"}: its picture or video, look and motion go on from where they were, and the transition between the two scenes moves only the people, things and words. Change it there.</div>` : kind === "video" ? videoPart : imagePart}</details>`;
 }
-// Transition (clip editor): how this scene goes into the next one: the template's, or any Transition block (cut,
-// crossfade, dip to black, flash, whip, or one of yours), with its own settings, for this scene only. When the next scene
-// keeps this background (BG → Same as the scene before), only the people, things and words take part.
-function sceneTransition(r, c) {
-  const t = tplOf(c.template_effective);
-  if (!t) return "";
-  const ov = c.overrides || {}, cur = ov.transition || t.slots.transition, b = blockOf(cur), nx = sceneAt(r, c, 1);
-  const vals = { ...(ov.transition ? {} : t.settings?.transition || {}), ...(c.template_settings?.transition || {}) };
-  const list = TPL().blocks.filter((x) => x.kind === "transition");
-  return `<details class="pd-sec" id="cs-tr"><summary>Transition <span class="ep-hint">${esc(b?.name || "?")}${ov.transition ? "" : " (the template's)"}</span> ${help("How this scene goes into the next one. The template sets one for every scene; pick another here for this scene only. Make your own in Catalog → Templates → Template blocks → Transitions.")}</summary>
-    <div class="tr-picks">${[["", `The template's: ${blockOf(t.slots.transition)?.name || "?"}`]].concat(list.map((x) => [x.id, x.name + (x.builtin ? "" : " (yours)")])).map(([id, l]) => `<button type="button" class="tog small tr-pick" data-tr="${esc(id)}" aria-pressed="${(ov.transition || "") === id}" ${id ? `data-tip="${esc(blockOf(id)?.note || "")}"` : ""}>${esc(l)}</button>`).join("")}</div>
-    ${b && (b.settings || []).length ? `<div style="margin-top:8px">${blockSettingsFields(b, vals, "data-trs")}</div>` : ""}
-    <div class="muted" style="font-size:12px;margin-top:6px">${!nx ? "The last scene: its transition ends the video." : nx.bg?.same ? "The next scene keeps this background, so the transition moves only the people, things and words." : `Into ${esc(clipLabel(nx, (r.clips || []).indexOf(nx)))}.`}</div></details>`;
-}
-function wireSceneTransition(el, r, c, i, base) {
-  const box = $("#cs-tr", el);
-  if (!box) return;
-  const ov = c.overrides || {}, ts = c.template_settings || {};
-  $$(".tr-pick", box).forEach((b) => b.onclick = () => {
-    const id = b.dataset.tr, now = { ...ov }, nts = { ...ts };
-    if (id) now.transition = id; else delete now.transition;
-    delete nts.transition;
-    KEEP_OPEN.add("cs-tr");
-    editStep(`Changed the transition after ${clipLabel(c, i)}`, base, { overrides: now, template_settings: nts }, { overrides: ov, template_settings: ts }, pagePath(), false).catch(() => {});
-  });
-  let wait = null;
-  box.addEventListener("input", (e) => {
-    const f = e.target.closest("[data-trs]");
-    if (!f) return;
-    const b = blockOf(ov.transition || tplOf(c.template_effective)?.slots.transition), s = (b?.settings || []).find((x) => x.key === f.dataset.trs);
-    if (!s) return;
-    const sv = f.parentElement.querySelector(".bs-v"); if (sv) sv.textContent = f.value + (s.unit ? " " + s.unit : "");
-    clearTimeout(wait);
-    wait = setTimeout(() => {
-      const nts = { ...ts, transition: { ...(ts.transition || {}), [s.key]: s.type === "number" ? Number(f.value) : f.value } };
-      KEEP_OPEN.add("cs-tr");
-      editStep(`Changed the transition after ${clipLabel(c, i)}`, base, { template_settings: nts }, { template_settings: ts }, pagePath(), false).catch(() => {});
-    }, 500);
-  });
-}
 function wireSceneBg(el, r, c, i, base) {
   const bg = c.bg || {}, save = (now, what) => editStep(`${what} in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { bg: now }, { bg: c.bg || {} }, pagePath(), false).catch(() => {});
   $$(".bg-kind", el).forEach((b) => b.onclick = () => {
@@ -8810,10 +8974,11 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
   const B = (k) => blockOf(slots[k]) || (k === "things" && blockOf("things-corners")) || { motion: "none", settings: [] };   // a template from before the Things slot: small in the corners
   const val = (k, key) => { const s = (B(k).settings || []).find((x) => x.key === key); return settings[k]?.[key] ?? s?.default; };
   const num = (k, key, d) => { const v = Number(val(k, key)); return Number.isFinite(v) && val(k, key) !== "" && val(k, key) != null ? v : d; };
-  const layout = B("layout"), bg = B("background"), ch = B("character"), th = B("things"), bt = B("big_text"), cap = B("captions"), cam = B("camera"), tr = B("transition"), snd = B("sound");
-  const n = layout.needs?.characters ?? 0, fontCss = (k) => { const f = fontOf(val(k, "font")); return `font-family:'${f.css}';font-weight:${f.weight}`; };
+  const layout = B("layout"), bg = B("background"), ch = B("character"), chBase = ch, castC = Array.isArray(settings.cast?.characters) ? settings.cast.characters : [], th = B("things"), bt = B("big_text"), cap = B("captions"), cam = B("camera"), tr = B("transition"), snd = B("sound");
+  const n = Array.isArray(settings.cast?.characters) ? castC.length : layout.needs?.characters ?? 0, fontCss = (k) => { const f = fontOf(val(k, "font")); return `font-family:'${f.css}';font-weight:${f.weight}`; };
   const textAt = layout.motion === "one-left" ? "right" : val("layout", "text_at") || "top";
-  const xs = n === 1 ? [layout.motion === "one-left" ? 28 : 50] : n === 2 ? [50 - num("layout", "gap", 30) / 2 - 10, 50 + num("layout", "gap", 30) / 2 + 10] : [];
+  const xs0 = n === 1 ? [layout.motion === "one-left" ? 28 : 50] : n === 2 ? [50 - num("layout", "gap", 30) / 2 - 10, 50 + num("layout", "gap", 30) / 2 + 10] : n === 3 ? [20, 50, 80] : [];
+  const xs = xs0.map((x, i) => Number.isFinite(castC[i]?.x) ? castC[i].x : x);   // the cast's own places
   const size = num("layout", "size", 55);
   const kf = [];   // @keyframes, named after this scene so two scenes on one page never mix
   const A = (name, frames, dur, delay = 0, o = {}) => { const nm = `${id}-${name}`; kf.push(`@keyframes ${nm}{${frames}}`); return `${nm} ${Math.max(0.01, dur).toFixed(3)}s ${o.easing || "ease-in-out"} ${(o.neg ? delay : Math.max(0, delay)).toFixed(3)}s ${o.iter || 1} ${o.fill || "both"}`; };
@@ -8860,18 +9025,20 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
   const charHtml = chars.map(([x, pic, i]) => {
     const rig = typeof pic === "object" && pic?.svg ? rigSvg(pic.svg, `${id}c${i}`) : null, url = typeof pic === "object" ? pic?.url : pic;
     const mv = movesOf(pic), on = (a) => mv.moves?.[a]?.on !== false, sp = (a) => Number(mv.moves?.[a]?.speed) || 1, am = (a) => mv.moves?.[a]?.amount ?? 1;   // ✎ Edit → Movements
+    const ptags = tagsOfPic(pic), ovr = (a) => mv.moves?.[a]?.steps || wayFor((S.movements || []).find((m) => m.action === a), ptags)?.steps || null;   // its own way of an action, or its kind's
+    const cc = castC[i] || {}, ch = blockOf(cc.block) || chBase;   // this character's place in the cast: its own move block
     const walk = ch.motion === "walk-in", side = walk ? (val("character", "from") === "right" ? 1 : -1) : 0;
-    const delay = num("character", "delay", 0) + i * 0.25, enter = walk ? num("character", "walk", 1.8) : num("character", "enter", 0.7);
+    const delay = num("character", "delay", 0) + (Number(cc.delay) || i * 0.25), enter = walk ? num("character", "walk", 1.8) : num("character", "enter", 0.7);
     const from = ch.motion === "slide-left" || (walk && side < 0) ? "translateX(-180%)" : ch.motion === "slide-right" || (walk && side > 0) ? "translateX(180%)" : "";
     const PA = {}, P = (part, list) => { if (rig?.parts.includes(part)) (PA[part] ||= []).push(...list); };   // a part's moves, written once at the end
     if (rig) {
       const every = num("character", "blink", 3.6) / sp("blink");
-      if (on("blink")) {
+      if (on("blink") && !ovr("blink")) {
         P("eyes", [A(`bl${i}`, "0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}", every, 0.8 + i * 0.7, { easing: "linear", iter: "infinite", fill: "none" })]);
         ["eye-l", "eye-r"].forEach((e) => P(e, [A(`bl${i}`, "0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}", every, 0.8 + i * 0.7, { easing: "linear", iter: "infinite", fill: "none" })]));
       }
       const talks = i === 0 && said.length && ["talk", "wave", "walk-in"].includes(ch.motion);
-      if (talks && on("talk")) {   // the mouth opens and closes through each word; the head nods a little while speaking
+      if (talks && on("talk") && !ovr("talk")) {   // the mouth opens and closes through each word; the head nods a little while speaking
         const flap = 0.22 / sp("talk"), op = [], cl = [];
         kf.push(`@keyframes ${id}-mo{0%,55%{opacity:1}56%,100%{opacity:0}}`, `@keyframes ${id}-mc{0%,55%{opacity:0}56%,100%{opacity:1}}`);
         said.forEach((w) => { const n = Math.max(1, Math.round((w.end - w.start) / flap)), d = (w.end - w.start) / n;
@@ -8879,24 +9046,27 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
         if (rig.parts.includes("mouth-open")) partCss.push(`${S_} .c${i} .p-mouth-open{opacity:0;animation:${op.join(",")}}`);
         if (rig.parts.includes("mouth-closed")) partCss.push(`${S_} .c${i} .p-mouth-closed{animation:${cl.join(",")}}`);
       }
-      if (talks && on("nod")) {
+      if (talks && on("nod") && !ovr("nod")) {
         const nod = num("character", "nod", 3) * am("nod"), t0 = said[0].start, t1 = said.at(-1).end, nd = 1.4 / sp("nod");
         if (nod) P("head", [A(`nd${i}`, `0%,100%{transform:rotate(0)}25%{transform:rotate(${nod.toFixed(2)}deg)}75%{transform:rotate(-${nod.toFixed(2)}deg)}`, nd, t0, { iter: Math.max(1, Math.floor((t1 - t0) / nd)), fill: "none" })]);
       }
-      if (ch.motion === "wave" && on("wave")) {   // the arm on the outside of the picture waves, then comes down
+      if (ch.motion === "wave" && on("wave") && !ovr("wave")) {   // the arm on the outside of the picture waves, then comes down
         const arm = mv.moves?.wave?.part && rig.parts.includes(mv.moves.wave.part) ? mv.moves.wave.part : (x > 50) !== (i === 1) ? "arm-r" : "arm-l", s = (arm === "arm-l" ? 1 : -1) * Math.min(1.15, am("wave")), d0 = delay + enter;   // the second character is drawn mirrored
         P(arm, [A(`wv${i}`, `0%,100%{transform:rotate(0)}18%{transform:rotate(${s * 150}deg)}32%{transform:rotate(${s * 122}deg)}46%{transform:rotate(${s * 155}deg)}60%{transform:rotate(${s * 122}deg)}74%{transform:rotate(${s * 150}deg)}88%{transform:rotate(${s * 40}deg)}`, num("character", "wave_for", 2.2) / sp("wave"), d0)]);
       }
-      if (walk && on("walk")) {   // legs and arms swing while it comes in, then it stands
+      if (walk && on("walk") && !ovr("walk")) {   // legs and arms swing while it comes in, then it stands
         const step = 0.5 / sp("walk"), n = Math.max(1, Math.round(enter / step)), deg = 22 * am("walk");
         const swing = (part, sign) => P(part, [A(`wk${part}${i}`, `0%,100%{transform:rotate(${(sign * deg).toFixed(1)}deg)}50%{transform:rotate(${(-sign * deg).toFixed(1)}deg)}`, step, delay, { iter: n, fill: "none" })]);
         swing("leg-l", 1); swing("leg-r", -1); swing("arm-l", -0.7); swing("arm-r", 0.7);
       }
-      if (on("idle")) Object.entries(THING_PARTS).forEach(([part, [frames, dur, easing]]) => {   // its own parts' loops (a tail wags…), beyond the ones above
+      [["blink", "always", true], ["talk", "talking", talks], ["nod", "talking", talks], ["wave", "always", ch.motion === "wave"], ["walk", "always", walk], ["idle", "always", true]].forEach(([a, when, ok]) => {
+        if (ok && on(a) && ovr(a)) ownMoves({ custom: [{ steps: ovr(a), when, ...(mv.moves?.[a]?.speed ? { speed: mv.moves[a].speed } : {}), ...(mv.moves?.[a]?.amount != null ? { amount: mv.moves[a].amount } : {}) }] }, rig.parts, `c${i}a${a}`, delay + enter, said, P, A);
+      });
+      if (on("idle") && !ovr("idle")) Object.entries(THING_PARTS).forEach(([part, [frames, dur, easing]]) => {   // its own parts' loops (a tail wags…), beyond the ones above
         if (["eyes", "eye-l", "eye-r", "head", "leg-l", "leg-r"].includes(part) || PA[part]) return;
         P(part, [A(`ip${part}${i}`, frames, dur / sp("idle"), delay + enter, { iter: "infinite", fill: "none", easing: easing || "ease-in-out" })]);
       });
-      ownMoves(mv, rig.parts, `c${i}`, delay + enter, said, P, A);   // moves of its own
+      ownMoves(mv, rig.parts, `c${i}`, delay + enter, said, P, A, ptags);   // moves of its own
       Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .c${i} .p-${part}{${anims(list)}}`));
     }
     const outer = ch.motion === "fade" || (ch.motion === "wave" || ch.motion === "talk") ? A(`c${i}`, "from{opacity:0}to{opacity:1}", ch.motion === "fade" ? enter : 0.5, delay)
@@ -8906,9 +9076,10 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
     const bob = num("character", "bob", 0);
     const inner = [bob ? A(`b${i}`, `0%,100%{translate:0 0}50%{translate:0 -${bob}%}`, 1.6, delay + enter, { iter: "infinite", fill: "none" }) : "",
       ch.motion === "breathe" ? A(`r${i}`, `0%,100%{scale:1}50%{scale:${1 + num("character", "amount", 2) / 100}}`, 2.4, 0, { iter: "infinite", fill: "none" }) : ""];
-    const cm = content.morphs?.chars?.[i], flipped = (i === 1) !== !!cm?.flip, cf = morphFilter(cm);   // its own morph: flip (the second faces the first unless flipped), filters
-    if (rig) return `<div class="c c${i}" style="left:${x}%;height:${size}%;${anims([outer, CU("character", "ch")])}"><div class="rig" style="${flipped ? "transform:scaleX(-1);" : ""}${cf ? `filter:${cf};` : ""}${anims([...inner, walkBob])}">${rig.html}</div></div>`;
-    return `<div class="c c${i}" style="left:${x}%;height:${size}%;${anims([outer, CU("character", "ch")])}"><img src="${esc(url)}" alt="" style="${flipped ? "transform:scaleX(-1);" : ""}${cf ? `filter:${cf};` : ""}${anims([...inner, walkBob])}"></div>`;
+    const cm = content.morphs?.chars?.[i], flipped = ((i === 1) !== !!cm?.flip) !== !!cc.flip, cf = morphFilter(cm);   // its own morph: flip (the second faces the first unless flipped), filters
+    const cs = Number(cc.size) || size, lift = Number(cc.lift) ? `bottom:${(3 + Number(cc.lift)).toFixed(1)}%;` : "";
+    if (rig) return `<div class="c c${i}" style="left:${x}%;height:${cs}%;${lift}${anims([outer, CU("character", "ch")])}"><div class="rig" style="${flipped ? "transform:scaleX(-1);" : ""}${cf ? `filter:${cf};` : ""}${anims([...inner, walkBob])}">${rig.html}</div></div>`;
+    return `<div class="c c${i}" style="left:${x}%;height:${cs}%;${lift}${anims([outer, CU("character", "ch")])}"><img src="${esc(url)}" alt="" style="${flipped ? "transform:scaleX(-1);" : ""}${cf ? `filter:${cf};` : ""}${anims([...inner, walkBob])}"></div>`;
   }).join("");
   // things: the scene's props and objects, placed by the Things block: small in the corners, one big in the centre
   // (behind the characters), beside the character, or a row by the text. Sizes are % of the frame's width.
@@ -8939,11 +9110,11 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
   const thingParts = (rig, i, d, mv = {}) => {   // the named parts of a drawn thing, each with its own small loop (✎ Edit → Movements: idle, moves of its own)
     const t = d + 0.6, o = { iter: "infinite", fill: "none" }, k = (1 + i * 0.11) / (Number(mv.moves?.idle?.speed) || 1), PA = {}, P = (part, list) => { if (rig.parts.includes(part)) (PA[part] ||= []).push(...list); };
     if (mv.moves?.idle?.on !== false) Object.entries(THING_PARTS).forEach(([part, [frames, dur, easing]]) => P(part, [A(`tp${part}${i}`, frames, dur * k, t, { ...o, easing: easing || "ease-in-out" })]));
-    ownMoves(mv, rig.parts, `t${i}`, t, said, P, A);
+    ownMoves(mv, rig.parts, `t${i}`, t, said, P, A, tagsOfPic(mv._pic));
     Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .t${i} .p-${part}{${anims(list)}}`));
   };
   const thingBox = (u, i, w, x, y, behind) => {
-    w = w * Math.min(200, Math.max(50, Number(content.thingSizes?.[i]) || 100)) / 100;   // this scene's own size for it
+    w = w * Math.min(200, Math.max(50, Number(content.thingSizes?.[i]) || 100)) / 100 * (Number(settings.cast?.things?.size) || 100) / 100;   // this scene's own size for it, and the template's
     const enter = val("things", "enter") || "pop", d = num("things", "delay", 0.9) + i * 0.3;
     const a = enter === "fade" ? A(`th${i}`, "from{opacity:0}to{opacity:1}", 0.7, d)
       : enter === "slide" ? A(`th${i}`, "from{opacity:0;transform:translateY(35%)}to{opacity:1;transform:none}", 0.7, d, { easing: "cubic-bezier(.2,.8,.3,1)" })
@@ -8951,7 +9122,7 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
     const ft = fitOf(u), at = fitPlace(ft);
     const f = thingMove(i, d), mv = at + moveOrigin(val("things", "move") === "auto" ? ["sway", "float", "breathe"][i % 3] : val("things", "move"), ft);
     const rig = typeof u === "object" && u?.svg ? rigSvg(u.svg, `${id}t${i}`, "xMidYMid meet") : null, url = typeof u === "object" ? u?.url : u;
-    if (rig) thingParts(rig, i, d, movesOf(u));
+    if (rig) thingParts(rig, i, d, { ...movesOf(u), _pic: u });
     const lt = rig ? "" : lottieOf(url);   // a saved LottieFiles animation: played by lottie-web (its still shows until it starts)
     const plays = val("things", "plays") || "loop";
     const tm = content.morphs?.things?.[i], tf = morphFilter(tm), fl = tf ? `filter:${tf} drop-shadow(0 .4cqh .8cqh rgba(0,0,0,.35));` : "";   // its own morph
@@ -8974,7 +9145,8 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
   const fixedN = Math.max(1, Math.min(3, num("things", "count", th.motion === "row" ? 3 : th.motion === "corners" ? 2 : 1)));
   const ownN = (content.ownThings ?? 0);
   const spread = th.motion === "spread" || (th.motion !== "none" && ownN > fixedN);
-  const thPics = th.motion === "none" ? [] : (content.things || []).slice(0, spread ? Math.min(10, Math.max(th.motion === "spread" ? num("things", "count", 5) : 0, ownN, 1)) : fixedN);
+  const thMax = Number.isFinite(settings.cast?.things?.max) ? settings.cast.things.max : 10;   // the template's most things
+  const thPics = th.motion === "none" ? [] : (content.things || []).slice(0, thMax).slice(0, spread ? Math.min(10, Math.max(th.motion === "spread" ? num("things", "count", 5) : 0, ownN, 1)) : fixedN);
   const many = thPics.length > 5;   // more than 5: they may be smaller than usual
   const tw = num("things", "size", 20), ts = num("things", "support", 24), H = 9 / 16;   // a width in cqw is this much of the frame's height (9:16)
   const clampX = (x, w) => Math.min(100 - w / 2 - 2, Math.max(w / 2 + 2, x));
@@ -9260,6 +9432,14 @@ function rigSvg(code, prefix, align = "xMidYMax meet") {
 }
 // A picture's own Movements (✎ Edit → Movements), by its address: {moves: {talk|blink|nod|wave|walk|idle: {on, speed, amount, part, note}}, custom: [...]}.
 const URL_MOVES = {};   // a scene picture's address → its picture's Movements (a card's picture is a copy of a library one)
+const URL_TAGS = {};   // … and its tags (a movement can have its own way for pictures tagged animal, bird…)
+function tagsOfPic(pic) {
+  if (pic && typeof pic === "object" && pic.tags) return pic.tags;
+  const u = typeof pic === "object" ? pic?.url : pic;
+  if (!u) return [];
+  if (URL_TAGS[u]) return URL_TAGS[u];
+  return (S.images || []).find((y) => u === "/" + y.url || u === y.url || u.endsWith("/" + y.url))?.tags || [];
+}
 function movesOf(pic) {
   if (pic && typeof pic === "object" && pic.moves) return pic.moves;
   const u = typeof pic === "object" ? pic?.url : pic;
@@ -9273,19 +9453,22 @@ function movesOf(pic) {
 // A picture's move (image.moves.custom[n]) as steps: a movement from Catalog → Templates → Movements, steps of its own
 // (a movement being made), or an older single part + kind.
 const movementOf = (id) => (S.movements || []).find((m) => m.id === id);
-function moveSteps(c) {
-  if (c.movement) { const m = movementOf(c.movement); return m?.steps ? { steps: m.steps, when: c.when || m.when } : null; }
-  if (c.steps) return { steps: c.steps, when: c.when };
+// Which steps, in order: the picture's own way (an override), else the movement's way for a kind of picture it's tagged
+// with (its variants: an animal walks its own way), else the movement's own steps.
+const wayFor = (m, tags = []) => (m?.variants || []).find((w) => (w.tags || []).length && w.tags.every((t) => tags.includes(t))) || null;
+function moveSteps(c, tags = []) {
+  if (c.steps) { const m = c.movement ? movementOf(c.movement) : null; return { steps: c.steps, when: c.when || m?.when }; }
+  if (c.movement) { const m = movementOf(c.movement), w = wayFor(m, tags); const steps = w?.steps || m?.steps; return steps ? { steps, when: c.when || w?.when || m.when } : null; }
   if (c.part && c.kind) return { steps: [{ part: c.part, kind: c.kind }], when: c.when };
   return null;
 }
 // Moves of its own: each step moves one named part (swing, nod, bob, pulse, spin, blink, glow, shake), so a movement can
 // move several parts, and a part can do two at once (each move animates its own property: rotate, translate, scale,
 // opacity). Always, only while the words are spoken, or only when they aren't.
-function ownMoves(mv, parts, key, t0, said, P, A) {
+function ownMoves(mv, parts, key, t0, said, P, A, tags = []) {
   (mv.custom || []).forEach((c, n) => {
     if (c.on === false) return;
-    const ms = moveSteps(c);
+    const ms = moveSteps(c, tags);
     if (!ms) return;
     const s0 = said[0]?.start ?? 0, s1 = said.at(-1)?.end ?? 0, when = ms.when || "always";
     ms.steps.forEach((st, k) => {
@@ -9346,10 +9529,10 @@ const svgChars = async (urls) => { await Promise.all(urls.map((u) => (svgChar(u)
 // play = false draws it still (as it looks a moment before it ends). Calling it again on the same stage replaces it.
 function tplPreview(stage, slots, settings = {}, play = true, content = null, duration = 5.6) {
   stage._stop?.();
-  const nChars = (blockOf(slots.layout)?.needs?.characters) ?? 0;
+  const nChars = Array.isArray(settings.cast?.characters) ? settings.cast.characters.length : (blockOf(slots.layout)?.needs?.characters) ?? 0;
   const draw = () => {
     if (!stage.isConnected) return stage._stop?.();   // its page was left
-    const c0 = content || { place: SAMPLE.place, chars: SAMPLE.chars.slice(0, Math.max(nChars, 0)), things: SAMPLE.things, text: SAMPLE.text, narration: SAMPLE.narration };
+    const c0 = content || { place: SAMPLE.place, chars: Array.from({ length: Math.max(nChars, 0) }, (_, i) => SAMPLE.chars[i % SAMPLE.chars.length]), things: SAMPLE.things, text: SAMPLE.text, narration: SAMPLE.narration };
     const { html } = sceneDoc(slots, settings, { ...c0, chars: (c0.chars || []).map(svgChar), things: (c0.things || []).map(svgChar) }, { duration, preview: true });
     stage._lt?.(); stage._lt = null;
     stage.innerHTML = html;
@@ -9394,15 +9577,77 @@ const soloSlots = (b) => ({ ...(tplOf("story-card")?.slots || {}), ...(b.kind ==
 // Resources → Templates: Templates, Template blocks (every block, in a folder per kind: layouts, backgrounds,
 // characters, big text, captions, camera, transitions, sound), Audios and Images.
 // /templates/<kind> (older links) opens Template blocks with that folder open.
-const TP_TABS = ["templates", "motion", "movements", "audios", "images", "videos"];
+const TP_TABS = ["templates", "motion", "movements", "aspects", "audios", "images", "videos"];
 let TP_PLAYING = "";
 let MI_KIND = "";   // the kind of block Template blocks shows (a tab along the top); TP_PLAYING: what the play area plays ("tpl:<id>" or "blk:<id>"), so it carries on when the page is drawn again
 const tplTagsOf = (t) => { const n = Number(t.needs?.characters || 0);
   return [t.builtin ? "built in" : "yours", n ? `${n} character${n === 1 ? "" : "s"}` : "no characters", ...(t.needs?.place === "required" ? ["needs a place"] : []), ...(t.needs?.text === "required" ? ["needs words"] : []), ...(t.tags || [])]; };
 const blkTagsOf = (b) => [b.builtin ? "built in" : "yours", ...(b.tags || [])];
 const tagLine = (x) => (x.tags || []).length ? `<div class="tp-tags">${x.tags.map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("")}</div>` : "";
+// Catalog → Templates → Movable aspects (2026-11-30): every named part a rigged drawing can have (its id is its name in
+// the drawing, id="ps-<id>"), with what it is, what can have it (tags: character, place, thing), where it turns from,
+// and its positions (a mouth open and closed: a layer each). The drawing board offers a part only when it's here with
+// the drawing's kind among its tags; movements move these parts.
+const ASP = { sel: "", draft: null };
+const ASP_PIVOTS = [["top", "Its top (an arm at the shoulder)"], ["bottom", "Its bottom (a head at the neck)"], ["centre", "Its middle"], ["left", "Its left end"], ["right", "Its right end"]];
+function renderAspects() {
+  const all = S.aspects || [], sk = "asp", tagsOf = (a) => [a.builtin ? "built in" : "yours", ...(a.tags || []), ...(a.positions ? ["positions"] : [])];
+  const tf = tagFilter(sk, all, tagsOf), list = tf.list.filter((a) => matches(sk, [a.id, a.name, a.description, ...tagsOf(a)].join(" ")));
+  const cur = ASP.draft || all.find((a) => a.id === ASP.sel) || null, ro = !!cur?.builtin;
+  const posRow = (p) => `<div class="asp-pos"><input class="ap-id" maxlength="16" value="${esc(p.id || "")}" placeholder="id, e.g. open" ${ro ? "disabled" : ""} style="width:100px"><input class="ap-name" maxlength="30" value="${esc(p.name || "")}" placeholder="Name, e.g. Open" ${ro ? "disabled" : ""} style="width:140px"><input class="ap-note" maxlength="120" value="${esc(p.note || "")}" placeholder="When it shows (optional)" ${ro ? "disabled" : ""} style="flex:1">${ro ? "" : `<button type="button" class="ghost small icon-only ap-del" aria-label="Remove this position">✕</button>`}</div>`;
+  $("#main").innerHTML = `
+    <nav class="page-tabs" aria-label="Catalog"><span class="pt-title">${appIcon("templates", 22)} Catalog</span>${tpTabs("aspects")}</nav>
+    ${tplSubNav("aspects")}
+    <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Movable aspects</h2>${help("The parts of a drawing that can move: a head, eyes, a mouth, arms, legs, a tail, wings… Each has an id: in an SVG it's the group id=\"ps-<id>\" (a part with positions has one group per position: ps-mouth-open, ps-mouth-closed). Its tags say what kind of drawing can have it: character, place or thing. The drawing board (Catalog → Images → ＋ Add images → Make an SVG → Draw…) offers a part as a layer only when it's listed here with that kind's tag, so drawings and movements always use the same names. Where it turns from (its pivot) is where a swing or nod turns it. Movements (the tab before this one) move these parts. Places don't move in scenes yet: their parts are kept for later.")}</div>
+      <button type="button" class="icon-only asp-new" data-tip="A new movable part" aria-label="New movable part">＋</button></div></div>
+    <div class="tp-layout"><div class="tp-list"><div class="row tp-search"><span class="grow"></span>${searchBox(sk, "Search parts…")}</div>${tf.html}
+      <div class="card-grid tp-grid">${list.map((a) => `<div class="tp-card ${cur?.id === a.id && !ASP.draft ? "on" : ""}" data-asp="${esc(a.id)}" tabindex="0" role="button"><div class="tp-card-body"><b class="tp-name">${esc(a.name)}</b>
+        <code class="muted" style="font-size:11px">ps-${esc(a.id)}${a.positions ? `-{${a.positions.map((p) => esc(p.id)).join(",")}}` : ""}</code>
+        <div class="muted tp-note">${esc(a.description || "")}</div><div class="tag-line">${(a.tags || []).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("")}</div>
+        ${a.positions ? `<div class="muted" style="font-size:11px">Positions: ${a.positions.map((p) => esc(p.name)).join(", ")}</div>` : ""}
+        <div class="row" style="gap:4px;margin-top:auto"><span class="badge ${a.builtin ? "" : "ready"}">${a.builtin ? "built in" : "yours"}</span></div></div></div>`).join("") || `<div class="empty">Nothing matches.</div>`}</div></div>
+    <div class="tp-play card asp-side">${cur ? `<b>${esc(cur.name || "A new part")}</b>
+      <label>Id <span class="muted" style="font-weight:400">its name in drawings (ps-…)</span></label><input class="as-id" maxlength="31" value="${esc(cur.id || "")}" placeholder="e.g. trunk, antenna-l" ${ro || !ASP.draft ? "disabled" : ""}>
+      <label>Name</label><input class="as-name" maxlength="40" value="${esc(cur.name || "")}" ${ro ? "disabled" : ""}>
+      <label>Description <span class="muted" style="font-weight:400">what it is and how it moves (agents read it)</span></label><textarea class="as-desc" rows="3" maxlength="300" ${ro ? "disabled" : ""}>${esc(cur.description || "")}</textarea>
+      <label>What can have it</label><div class="row" style="gap:10px">${["character", "place", "thing"].map((k) => `<label class="check" style="margin:0"><input type="checkbox" class="as-kind" value="${k}" ${(cur.tags || []).includes(k) ? "checked" : ""} ${ro ? "disabled" : ""}> ${k}</label>`).join("")}</div>
+      <label>Other tags</label>${ro ? `<div>${(cur.tags || []).filter((t) => !["character", "place", "thing"].includes(t)).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join(" ") || `<span class="muted">none</span>`}</div>` : tagEditor("as_tags", (cur.tags || []).filter((t) => !["character", "place", "thing"].includes(t)).join(", "))}
+      <label>Turns from</label><select class="as-pivot" ${ro ? "disabled" : ""}>${ASP_PIVOTS.map(([k, l]) => `<option value="${k}" ${(cur.pivot || "centre") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+      <label>Positions <span class="muted" style="font-weight:400">a layer each (two or more), or none</span></label><div class="asp-poss">${(cur.positions || []).map(posRow).join("")}</div>${ro ? "" : `<button type="button" class="ghost small ap-add">＋ A position</button>`}
+      <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px">${ro ? `<span class="muted" style="font-size:12px">Built in: it can't be changed.</span>` : `${ASP.draft ? "" : `<button type="button" class="ghost danger small as-del">Delete</button>`}<button type="button" class="ghost small as-cancel">${ASP.draft ? "Cancel" : "Close"}</button><button type="button" class="small as-save">${ASP.draft ? "Add the part" : "Save"}</button>`}</div>`
+      : `<div class="muted" style="font-size:13px">Click a part to see it, or ＋ to add one (a trunk, antennae, a jaw…).</div>`}</div></div>`;
+  const side = $(".asp-side");
+  wireTagFilter(sk, renderAspects); wireSearch(sk, renderAspects);
+  wireTagEditors(side);
+  $$("[data-asp]").forEach((el) => { el.onclick = () => { ASP.sel = el.dataset.asp; ASP.draft = null; renderAspects(); }; el.onkeydown = (e) => { if (e.key === "Enter") el.click(); }; });
+  $(".asp-new").onclick = () => { ASP.draft = { id: "", name: "", description: "", tags: ["character"], pivot: "centre" }; renderAspects(); };
+  $(".as-cancel", side)?.addEventListener("click", () => { ASP.draft = null; ASP.sel = ""; renderAspects(); });
+  $(".ap-add", side)?.addEventListener("click", () => { const t = document.createElement("div"); t.innerHTML = posRow({}); $(".asp-poss", side).append(t.firstElementChild); });
+  side.addEventListener("click", (e) => { if (e.target.closest(".ap-del")) e.target.closest(".asp-pos").remove(); });
+  $(".as-del", side)?.addEventListener("click", async () => {
+    if (!confirm(`Delete the part “${cur.name}”? Drawings that have it keep it. It moves to Recently deleted (⚙ ▾).`)) return;
+    if (await call("DELETE", `aspects/${cur.id}`).catch(() => null)) { S.aspects = (S.aspects || []).filter((a) => a.id !== cur.id); ASP.sel = ""; renderAspects(); toast("Deleted"); }
+  });
+  $(".as-save", side)?.addEventListener("click", async () => {
+    const tags = [...$$(".as-kind:checked", side).map((x) => x.value), ...String(side.querySelector('[name="as_tags"]')?.value || "").split(",").map((t) => t.trim()).filter(Boolean)];
+    const positions = $$(".asp-pos", side).map((r) => ({ id: $(".ap-id", r).value.trim(), name: $(".ap-name", r).value.trim(), note: $(".ap-note", r).value.trim() })).filter((p) => p.id || p.name);
+    const body = { id: (ASP.draft ? $(".as-id", side).value : cur.id).trim(), name: $(".as-name", side).value.trim(), description: $(".as-desc", side).value.trim(), tags, pivot: $(".as-pivot", side).value, positions };
+    const d = await call("POST", "aspects", body).catch(() => null);
+    if (!d) return;
+    S.aspects = [d, ...(S.aspects || []).filter((a) => a.id !== d.id)];
+    ASP.draft = null; ASP.sel = d.id; toast(`Saved “${d.name}”`); renderAspects();
+  });
+}
 // Catalog → Templates' own tabs: Templates, Template blocks, Movements.
-const tplSubNav = (tab) => `<nav class="re-tabs sub-nav" aria-label="Templates">${[["templates", "▤", "Templates", TPL().templates.length], ["motion", "🧩", "Template blocks", TPL().blocks.length], ["movements", "🦴", "Movements", (S.movements || []).length]].map(([k, ic, l, n]) => `<a href="${addr("templates", k)}" class="re-tab ${k === tab ? "on" : ""}" ${k === tab ? 'aria-current="page"' : ""}>${ic} ${l} <span class="muted">${n}</span></a>`).join("")}</nav>`;
+const tplSubNav = (tab) => `<nav class="re-tabs sub-nav" aria-label="Templates">${[["templates", "▤", "Templates", TPL().templates.length], ["motion", "🧩", "Template blocks", TPL().blocks.length], ["movements", "🦴", "Movements", (S.movements || []).length], ["aspects", "🔩", "Movable aspects", (S.aspects || []).length]].map(([k, ic, l, n]) => `<a href="${addr("templates", k)}" class="re-tab ${k === tab ? "on" : ""}" ${k === tab ? 'aria-current="page"' : ""}>${ic} ${l} <span class="muted">${n}</span></a>`).join("")}</nav>`;
+// A movement's ways for kinds of picture (its "sub-classes"): a picture tagged with all of a way's tags (animal, bird…)
+// does the movement that way; others do it the movement's own way. Built-in movements can have them too.
+const waysBox = (m) => `<div class="ways"><div class="row between" style="margin-top:12px"><b style="font-size:13px">Ways for kinds of picture</b>${help("Like a parent and its kinds: the movement is done one way by default, and its own way by pictures tagged, for example, animal or bird. A picture's ✎ Edit → Movements can still do it its own way (that wins over these).")}</div>
+  <div class="ways-list">${(m.variants || []).map((w, i) => `<div class="way" data-way="${i}"><div class="row" style="gap:6px;flex-wrap:wrap"><label class="mo-n">For pictures tagged <input class="way-tags" value="${esc((w.tags || []).join(", "))}" placeholder="e.g. animal, four legs" style="width:180px"></label>
+    <select class="way-when" style="width:auto"><option value="">When: as the movement</option>${MOVE_WHEN.map(([k, l]) => `<option value="${k}" ${w.when === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+    <button type="button" class="ghost small way-play" data-tip="Play this way">▶</button><button type="button" class="ghost small icon-only way-del" aria-label="Remove this way">✕</button></div>${stepsBox(w.steps, false, "way-steps")}</div>`).join("")}</div>
+  <button type="button" class="ghost small way-add" style="margin-top:6px">＋ A way for a kind of picture</button></div>`;
+const readWays = (root) => $$(".way", root).map((w) => ({ tags: $(".way-tags", w).value.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean), ...($(".way-when", w).value ? { when: $(".way-when", w).value } : {}), steps: readSteps($(".way-steps", w)) })).filter((w) => w.tags.length && w.steps.length);
 // Catalog → Templates → Movements: every movement as a card (yours first), the player and the chosen one on the right.
 const MVC = { sel: "", draft: null, on: "" };
 function renderMovements() {
@@ -9423,8 +9668,8 @@ function renderMovements() {
     <div class="tp-play card mvc-side" role="region" aria-label="Play area"><div class="row between" style="gap:6px;flex-wrap:wrap"><b>${cur ? esc(cur.name || "A new movement") : "Play area"}</b>
         <span class="row" style="gap:6px"><select class="mvc-on" style="width:auto" aria-label="Played on"><option value="">Sample character</option>${rigged.map((x) => `<option value="${esc(x.id)}" ${MVC.on === x.id ? "selected" : ""}>${esc(short(x.name, 30))}</option>`).join("")}</select>${tryWith(cur?.action === "wave" ? "wave" : cur?.action === "walk" ? "walk-in" : "talk")}</span></div>
       <div class="mvc-stage tp-stage"></div>
-      <div class="mvc-form">${cur ? (cur.action ? `<div class="muted" style="font-size:13px;margin-top:8px">${esc(cur.description)}</div><div class="muted" style="font-size:12px;margin-top:6px">Drawn by the studio itself: a picture's ✎ Edit → Movements sets how fast and how big.</div>`
-        : `${movementForm(cur, cur.builtin)}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px">${cur.builtin ? `<button type="button" class="small mvc-dup">⧉ Duplicate to change</button>`
+      <div class="mvc-form">${cur ? (cur.action ? `<div class="muted" style="font-size:13px;margin-top:8px">${esc(cur.description)}</div><div class="muted" style="font-size:12px;margin-top:6px">Drawn by the studio itself: a picture's ✎ Edit → Movements sets how fast and how big, or its own way.</div>${waysBox(cur)}<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="small mvc-ways">Save the ways</button></div>`
+        : `${movementForm(cur, cur.builtin)}${waysBox(cur)}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px">${cur.builtin ? `<button type="button" class="small mvc-ways">Save the ways</button><button type="button" class="ghost small mvc-dup">⧉ Duplicate to change</button>`
           : `${MVC.draft ? "" : `<button type="button" class="ghost danger small mvc-del">Delete</button>`}<button type="button" class="ghost small mvc-cancel">${MVC.draft ? "Cancel" : "Close"}</button><button type="button" class="small mvc-save">${MVC.draft ? "Add to the catalog" : "Save"}</button>`}</div>`)
         : `<div class="muted" style="font-size:13px;margin-top:8px">Click a movement to play it here and see its steps, or ＋ to make one.</div>`}</div></div></div>`;
   const side = $(".mvc-side"), stage = $(".mvc-stage", side);
@@ -9435,6 +9680,19 @@ function renderMovements() {
     playMoves(stage, pic(), cur.action ? {} : { custom: [{ steps: f.steps, when: f.when }] }, $(".mv-with", side).value, f.name);
   };
   if (cur && !cur.action && !cur.builtin) wireMovementForm(side, () => { clearTimeout(play.t); play.t = setTimeout(play, 400); });
+  if (cur) {   // ways for kinds of picture
+    $$(".way-steps", side).forEach((b) => wireStepsBox(b));
+    $(".way-add", side).onclick = () => { const t = document.createElement("div"); t.innerHTML = waysBox({ variants: [{ tags: [], steps: [{ part: "leg-l", kind: "swing" }] }] }); const w = $(".way", t); w.dataset.way = $$(".way", side).length; $(".ways-list", side).append(w); wireStepsBox($(".way-steps", w)); };
+    side.addEventListener("click", (e) => {
+      if (e.target.closest(".way-del")) e.target.closest(".way").remove();
+      const wp = e.target.closest(".way-play"); if (wp) { const w = wp.closest(".way"); playMoves(stage, pic(), { custom: [{ steps: readSteps($(".way-steps", w)), when: $(".way-when", w).value || cur.when }] }, $(".mv-with", side).value, cur.name); }
+    });
+    $(".mvc-ways", side)?.addEventListener("click", async () => {
+      const d = await call("POST", "movements", { id: cur.id, variants: readWays(side) }).catch(() => null);
+      if (!d) return;
+      S.movements = (S.movements || []).map((m) => m.id === d.id ? d : m); toast(`Saved the ways of “${d.name}”`); renderMovements();
+    });
+  }
   $(".mvc-on", side).onchange = (e) => { MVC.on = e.target.value; play(); };
   $(".mv-with", side).onchange = play;
   wireTagFilter(sk, renderMovements); wireSearch(sk, renderMovements);
@@ -9449,7 +9707,7 @@ function renderMovements() {
   $(".mvc-save", side)?.addEventListener("click", async () => {
     const f = readMovementForm(side);
     if (!f.name) return toast("Give the movement a name.");
-    const d = await call("POST", "movements", MVC.draft ? f : { id: cur.id, ...f }).catch(() => null);
+    const d = await call("POST", "movements", MVC.draft ? { ...f, variants: readWays(side) } : { id: cur.id, ...f, variants: readWays(side) }).catch(() => null);
     if (!d) return;
     S.movements = [d, ...(S.movements || []).filter((m) => m.id !== d.id)];
     MVC.draft = null; MVC.sel = d.id; toast(`Saved “${d.name}”`); renderMovements();
@@ -9461,6 +9719,7 @@ function renderTemplates() {
   const tab = kindOpen ? "motion" : TP_TABS.includes(view.reelId) ? view.reelId : "templates";
   if (tab === "audios" || tab === "images" || tab === "videos") return renderTemplateMedia(tab);
   if (tab === "movements") return renderMovements();
+  if (tab === "aspects") return renderAspects();
   if (renderTemplates.tab !== tab) TP_PLAYING = "";   // another tab: nothing carries on
   renderTemplates.tab = tab;
   if (kindOpen) MI_KIND = kindOpen;
@@ -9630,7 +9889,58 @@ function blockDialog(b, editing) {
 
 // ---- One template, on a page of its own (/template/<id>; /template/new, or new~<id> to start from a copy):
 // the slots and their settings on the left, the preview in the middle, what it needs on the right.
-const TPED = { id: "", st: null, dirty: false, slot: "layout", tab: "part", solo: false };
+const TPED = { id: "", st: null, dirty: false, slot: "layout", tab: "part", btab: "needs", solo: false };
+// A template's cast (2026-11-30): how many characters it shows (0 to 3, or as its layout says), and for each its place
+// across the frame, how high it stands, its size, which way it faces, when it comes in, and its own move (another
+// Characters block: the first talks while the second waves); and its things: how big, and at most how many.
+const castText = (cast, needs) => { const n = Array.isArray(cast?.characters) ? cast.characters.length : needs.characters; return `${n || "no"} character${n === 1 ? "" : "s"}${cast?.things ? " · things set" : ""}`; };
+function castPanel(st, ro, needs) {
+  const cs = st.cast?.characters, n = Array.isArray(cs) ? cs.length : null, d = ro ? "disabled" : "", charBlocks = TPL().blocks.filter((b) => b.kind === "character");
+  const defX = (k, i) => k === 1 ? 50 : k === 2 ? [30, 70][i] : [20, 50, 80][i];
+  const row = (c, i) => `<div class="cast-c" data-cc="${i}"><b>Character ${i + 1}${i === 0 ? " <span class=\"muted\" style=\"font-weight:400\">(speaks)</span>" : ""}</b>
+      <div class="ss-grid"><label>Across</label><span class="row" style="gap:8px"><input type="range" class="cc-x" min="0" max="100" step="1" value="${c.x ?? defX(n, i)}" ${d} style="flex:1"><span class="bs-v">${c.x ?? defX(n, i)} %</span></span>
+        <label>Raised</label><span class="row" style="gap:8px"><input type="range" class="cc-lift" min="-30" max="60" step="1" value="${c.lift ?? 0}" ${d} style="flex:1"><span class="bs-v">${c.lift ?? 0} %</span></span>
+        <label>Size</label><span class="row" style="gap:8px"><input type="range" class="cc-size" min="10" max="120" step="1" value="${c.size ?? 55}" ${d} style="flex:1"><span class="bs-v">${c.size ?? 55} %</span></span>
+        <label>Comes in after</label><span class="row" style="gap:6px"><input type="number" class="cc-delay" min="0" max="30" step="0.1" value="${c.delay ?? ""}" placeholder="${(i * 0.25).toFixed(2)}" ${d} style="width:80px"> s</span>
+        <label>Faces</label><label class="check" style="margin:0"><input type="checkbox" class="cc-flip" ${c.flip ? "checked" : ""} ${d}> The other way</label>
+        <label>Its move</label><select class="cc-block" ${d}><option value="">As the template's Characters part</option>${charBlocks.map((b) => `<option value="${esc(b.id)}" ${c.block === b.id ? "selected" : ""}>${esc(b.name)}</option>`).join("")}</select></div></div>`;
+  return `<div class="cast-box"><div class="muted" style="font-size:12px;margin-bottom:8px">Who's in a scene made with this template, and how each one stands and moves. Scenes give the pictures (their Images tab).</div>
+    <div class="ss-grid"><label>Characters</label><select class="cast-n" ${d}><option value="" ${n == null ? "selected" : ""}>As its layout says (${needs.characters})</option>${[0, 1, 2, 3].map((k) => `<option value="${k}" ${n === k ? "selected" : ""}>${k || "None"}</option>`).join("")}</select></div>
+    ${n ? cs.map(row).join("") : ""}
+    <div class="re-pane-h" style="margin-top:12px">Things</div>
+    <div class="ss-grid"><label>Size</label><span class="row" style="gap:8px"><input type="range" class="ct-size" min="25" max="300" step="5" value="${st.cast?.things?.size ?? 100}" ${d} style="flex:1"><span class="bs-v">${st.cast?.things?.size ?? 100} %</span></span>
+      <label>At most</label><select class="ct-max" ${d}><option value="">As its Things part says</option>${[0, 1, 2, 3, 4, 5, 6, 8, 10].map((k) => `<option value="${k}" ${st.cast?.things?.max === k ? "selected" : ""}>${k || "None"}</option>`).join("")}</select></div>
+    ${st.cast && !ro ? `<button type="button" class="ghost small cast-reset" style="margin-top:10px">↺ As its blocks say</button>` : ""}</div>`;
+}
+function wireCastPanel(root, st, ro, needs, changed, redraw) {
+  const box = $(".cast-box", root);
+  if (!box || ro) return;
+  const tidy = () => { if (st.cast?.things && !Object.keys(st.cast.things).length) delete st.cast.things; if (st.cast && !Object.keys(st.cast).length) st.cast = null; };
+  $(".cast-n", box).onchange = (e) => {
+    const v = e.target.value;
+    st.cast = { ...(st.cast || {}) };
+    if (v === "") delete st.cast.characters;
+    else { const k = Number(v), old = st.cast.characters || []; st.cast.characters = Array.from({ length: k }, (_, i) => old[i] || {}); }
+    if (st.needs_own?.characters != null) { st.needs_own = { ...st.needs_own }; delete st.needs_own.characters; }   // the cast now says how many
+    tidy(); changed(); redraw();
+  };
+  box.addEventListener("input", (e) => {
+    const t = e.target, r = t.closest(".cast-c");
+    st.cast = { ...(st.cast || {}) };
+    if (r) {
+      const c = st.cast.characters[Number(r.dataset.cc)];
+      const num = (cls, key) => { if (t.classList.contains(cls)) { if (t.value === "") delete c[key]; else c[key] = Number(t.value); } };
+      num("cc-x", "x"); num("cc-lift", "lift"); num("cc-size", "size"); num("cc-delay", "delay");
+      if (t.classList.contains("cc-flip")) { if (t.checked) c.flip = true; else delete c.flip; }
+      if (t.classList.contains("cc-block")) { if (t.value) c.block = t.value; else delete c.block; }
+    }
+    if (t.classList.contains("ct-size")) { st.cast.things = { ...(st.cast.things || {}) }; if (Number(t.value) === 100) delete st.cast.things.size; else st.cast.things.size = Number(t.value); }
+    if (t.classList.contains("ct-max")) { st.cast.things = { ...(st.cast.things || {}) }; if (t.value === "") delete st.cast.things.max; else st.cast.things.max = Number(t.value); }
+    const sv = t.type === "range" ? t.parentElement.querySelector(".bs-v") : null; if (sv) sv.textContent = `${t.value} %`;
+    tidy(); clearTimeout(wireCastPanel.t); wireCastPanel.t = setTimeout(changed, 250);
+  });
+  $(".cast-reset", box)?.addEventListener("click", () => { st.cast = null; changed(); redraw(); });
+}
 // The block that turns a part off (no text, no captions, no camera move, a cut, no sound…), if its kind has one.
 const offBlock = (k) => TPL().blocks.find((b) => b.kind === k && b.builtin && ["none", "still", "cut", "off", "silent", "silence"].includes(b.motion)) || null;
 const NEED_WORD = { required: "needed", optional: "optional", none: "not used" };
@@ -9640,19 +9950,19 @@ function renderTemplatePage(key) {
   if (!fromId && !t) { $("#main").innerHTML = `<div class="empty">That template isn't here any more. <a href="/catalog">Back to the templates</a></div>`; return; }
   const src = t || tplOf(fromId) || TPL().templates[0];
   if (TPED.id !== key || !TPED.st) Object.assign(TPED, { id: key, dirty: !!fromId,
-    st: { name: t ? t.name : `${src.name} (mine)`, note: src.note || "", slots: { ...src.slots }, settings: JSON.parse(JSON.stringify(src.settings || {})), needs_own: { ...(src.needs_own || {}) } } });
+    st: { name: t ? t.name : `${src.name} (mine)`, note: src.note || "", slots: { ...src.slots }, settings: JSON.parse(JSON.stringify(src.settings || {})), needs_own: { ...(src.needs_own || {}) }, cast: src.cast ? JSON.parse(JSON.stringify(src.cast)) : null } });
   const st = TPED.st, ro = !!t?.builtin;
   const needs = (() => { const l = blockOf(st.slots.layout), b = blockOf(st.slots.background), x = blockOf(st.slots.big_text); const textOnly = !!l?.needs?.text;
     return { characters: l?.needs?.characters ?? 0, place: b?.needs?.place === false ? "none" : textOnly ? "optional" : "required", text: x?.motion === "none" ? "none" : textOnly ? "required" : "optional" }; })();
   // the parts (slots) on the left, the stage in the middle, the chosen part's block and settings on the right (2026-11-30)
-  if (!TPL_SLOTS.includes(TPED.slot)) TPED.slot = "layout";
+  if (!TPL_SLOTS.includes(TPED.slot) && TPED.slot !== "cast") TPED.slot = "layout";
   TPED.tab ||= "part";
-  const k0 = TPED.slot, b0 = blockOf(st.slots[k0]), off = offBlock(k0);
+  const k0 = TPED.slot, b0 = k0 === "cast" ? null : blockOf(st.slots[k0]), off = k0 === "cast" ? null : offBlock(k0);
   const own = (k) => Object.keys(st.settings[k] || {}).length;
   const part = (k) => { const b = blockOf(st.slots[k]); return `<button type="button" class="tpe-part ${k === k0 ? "on" : ""}" data-part="${k}" aria-pressed="${k === k0}">
       <span class="tpe-ic">${KIND_ICON[k]}</span><span class="tpe-txt"><span class="tpe-k">${esc(kindName(k))}</span><b>${esc(b?.name || "?")}</b></span>
       <span class="tpe-badges">${own(k) ? `<span class="badge" data-tip="Its settings changed for this template">own</span>` : ""}${b && !b.builtin ? `<span class="badge ready" data-tip="A block of yours">yours</span>` : ""}${b?.custom ? `<span class="badge" data-tip="It has a movement of its own">move</span>` : ""}</span></button>`; };
-  const blocksOf = TPL().blocks.filter((x) => x.kind === k0);
+  const blocksOf = k0 === "cast" ? [] : TPL().blocks.filter((x) => x.kind === k0);
   $("#main").innerHTML = `<div class="wm-page tpl-page tpe ${TPED.dirty ? "dirty" : ""}">
     <div class="re-top">
       <a href="/catalog" class="re-back" data-tip="Back to the templates">←</a>
@@ -9666,13 +9976,14 @@ function renderTemplatePage(key) {
     <div class="tpe-grid">
       <aside class="tpe-parts card"><div class="re-pane-h">Parts ${help("A template is one block for each part of a scene. Click a part to choose its block and change its settings on the right, for this template only (the block itself stays as it is).")}</div>
         ${TPL_SLOTS.map(part).join("")}
-        <div class="tpe-needs muted">Needs: ${esc(needsText({ ...needs, ...(st.needs_own || {}) }))}</div></aside>
+        <button type="button" class="tpe-part ${k0 === "cast" ? "on" : ""}" data-part="cast"><span class="tpe-ic">👥</span><span class="tpe-txt"><span class="tpe-k">Cast</span><b>${esc(castText(st.cast, needs))}</b></span>${st.cast ? `<span class="tpe-badges"><span class="badge">own</span></span>` : ""}</button>
+        <div class="tpe-needs muted">Needs: ${esc(needsText({ ...needs, ...(Array.isArray(st.cast?.characters) ? { characters: st.cast.characters.length } : {}), ...(st.needs_own || {}) }))}</div></aside>
       <section class="tpe-stage">${previewBox("tp-big")}<div class="row" style="gap:6px;justify-content:center;margin-top:8px" role="group" aria-label="What plays">
-          <button type="button" class="tog small tpe-solo" aria-pressed="${!TPED.solo}" data-solo="">The whole template</button><button type="button" class="tog small tpe-solo" aria-pressed="${!!TPED.solo}" data-solo="1">${KIND_ICON[k0]} ${esc(kindName(k0))} only</button></div>
+          <button type="button" class="tog small tpe-solo" aria-pressed="${!TPED.solo}" data-solo="">The whole template</button><button type="button" class="tog small tpe-solo" aria-pressed="${!!TPED.solo}" data-solo="1" ${k0 === "cast" ? "disabled" : ""}>${k0 === "cast" ? "👥 Cast" : `${KIND_ICON[k0]} ${esc(kindName(k0))}`} only</button></div>
         <div class="re-stage-note">▶ plays it with sample pictures; scenes use their own characters and place.</div></section>
       <aside class="tpe-insp card">
-        <nav class="re-tabs imp-tabs" role="tablist" aria-label="Inspector">${[["part", `${KIND_ICON[k0]} ${kindName(k0)}`], ["needs", "What it needs"], ["note", "Note &amp; instructions"]].map(([k, l]) => `<button type="button" role="tab" class="re-tab ${TPED.tab === k ? "on" : ""}" data-tpe-tab="${k}" aria-selected="${TPED.tab === k}">${l}</button>`).join("")}</nav>
-        <div class="tpe-pane" data-tpe="part" ${TPED.tab === "part" ? "" : "hidden"}>
+        <div class="re-pane-h">${k0 === "cast" ? "👥 Cast" : `${KIND_ICON[k0]} ${esc(kindName(k0))}`}</div>
+        ${k0 === "cast" ? castPanel(st, ro, needs) : `<div class="tpe-pane" data-tpe="part">
           <div class="muted" style="font-size:12px;margin:6px 0">${esc(kindNote(k0))}</div>
           <div class="tpe-blocks">${blocksOf.map((x) => `<button type="button" class="tpe-blk ${x.id === st.slots[k0] ? "on" : ""}" data-blk="${esc(x.id)}" aria-pressed="${x.id === st.slots[k0]}" ${ro ? "disabled" : ""} data-tip="${esc(x.note || "")}"><b>${esc(x.name)}</b><span class="muted">${x.builtin ? "built in" : "yours"}${x.custom ? " · own movement" : ""}${off && x.id === off.id ? " · off" : ""}</span></button>`).join("")}</div>
           <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">
@@ -9682,26 +9993,29 @@ function renderTemplatePage(key) {
             ${own(k0) && !ro ? `<button type="button" class="ghost small tp-reset" data-slot="${k0}">↺ The block's own settings</button>` : ""}</div>
           <div class="re-pane-h" style="margin-top:12px">Settings <span class="muted" style="font-weight:400;text-transform:none">for this template</span></div>
           ${b0 ? blockSettingsFields(b0, st.settings[k0] || {}, `data-ts-${k0}`, ro) : ""}
-          <details class="clip-prompt" style="margin-top:10px"><summary>This part's instruction</summary><pre class="tp-instr tpe-instr-part"></pre></details></div>
-        <div class="tpe-pane" data-tpe="needs" ${TPED.tab === "needs" ? "" : "hidden"}>
+          <details class="clip-prompt" style="margin-top:10px"><summary>This part's instruction</summary><pre class="tp-instr tpe-instr-part"></pre></details></div>`}
+      </aside>
+    </div>
+    <div class="re-board tpe-board">
+      <nav class="re-tabs re-btabs" role="tablist" aria-label="The template">${[["needs", "What it needs"], ["note", "Note"], ["instr", "Instructions"], ["used", `Used by <span class="muted">${t ? tpUsedBy(t.id).length : 0}</span>`]].map(([k, l]) => `<button type="button" role="tab" class="re-tab ${TPED.btab === k ? "on" : ""}" data-tpe-tab="${k}" aria-selected="${TPED.btab === k}">${l}</button>`).join("")}</nav>
+        <div class="re-bpane tpe-pane" data-tpe="needs" ${TPED.btab === "needs" ? "" : "hidden"}>
           <div class="tp-needs-big tp-needs-ed" style="margin-top:8px">
             <label>🧍 Characters</label><select class="tp-need" data-need="characters" ${ro ? "disabled" : ""}><option value="">Auto: ${needs.characters}</option>${[0, 1, 2, 3].map((n) => `<option value="${n}" ${st.needs_own?.characters === n ? "selected" : ""}>${n || "None"}</option>`).join("")}</select>
             ${[["place", "🏞 A place picture"], ["text", "T On-screen text"]].map(([k, l]) => `<label>${l}</label><select class="tp-need" data-need="${k}" ${ro ? "disabled" : ""}><option value="">Auto: ${NEED_WORD[needs[k]]}</option>${["required", "optional", "none"].map((v) => `<option value="${v}" ${st.needs_own?.[k] === v ? "selected" : ""}>${NEED_WORD[v]}</option>`).join("")}</select>`).join("")}
             <div class="muted" style="font-size:12px">🎙 Narration: optional</div></div>
           <div class="muted" style="font-size:12px;margin-top:6px">${ro ? "Worked out from its blocks (duplicate it to set your own)." : "Auto: worked out from its blocks, unless you set it here."} Scenes are checked against it, and agents read it.</div></div>
-        <div class="tpe-pane" data-tpe="note" ${TPED.tab === "note" ? "" : "hidden"}>
-          <label style="margin-top:8px">Note</label><textarea class="tp-note-in" rows="3" maxlength="300" ${ro ? "disabled" : ""}>${esc(st.note)}</textarea>
-          <label style="margin-top:10px">Instructions ${help("Exactly what a renderer (or an AI model) follows to make a scene with this template: each block's instruction with this template's values. Scenes add their own pictures, words and timings.")}</label><pre class="tp-instr tp-instr-all"></pre>
-          ${t ? `<div class="muted" style="font-size:12px;margin-top:8px">${tpUsedBy(t.id).length ? `Used by ${tpUsedBy(t.id).map((p) => `<a href="/${esc(p.id)}">${esc(p.name)}</a>`).join(", ")}` : "Not used by a project yet."}</div>` : ""}</div>
-      </aside>
+        <div class="re-bpane tpe-pane" data-tpe="note" ${TPED.btab === "note" ? "" : "hidden"}><label>Note <span class="muted" style="font-weight:400">what it's for (shown on its card)</span></label><textarea class="tp-note-in" rows="3" maxlength="300" ${ro ? "disabled" : ""}>${esc(st.note)}</textarea></div>
+        <div class="re-bpane tpe-pane" data-tpe="instr" ${TPED.btab === "instr" ? "" : "hidden"}><div class="muted" style="font-size:12px;margin-bottom:6px">Exactly what a renderer (or an AI model) follows to make a scene with this template: each part's instruction with this template's values. Scenes add their own pictures, words and timings.</div><pre class="tp-instr tp-instr-all"></pre></div>
+        <div class="re-bpane tpe-pane" data-tpe="used" ${TPED.btab === "used" ? "" : "hidden"}>${t && tpUsedBy(t.id).length ? `<div class="pa-list">${tpUsedBy(t.id).map((p) => `<a class="pa-row" href="/${esc(p.id)}">${avatar(p, 18)} <b>${esc(p.name)}</b><span class="muted" style="font-size:12px">${p.template === t.id ? "its default template" : "one of its templates"}</span></a>`).join("")}</div>` : `<div class="muted">${t ? "Not used by a project yet: a project picks the templates it uses on its page → Default settings." : "Save it first."}</div>`}</div>
     </div></div>`;
   const root = $("#main .tpl-page"), stage = $(".tp-big .tp-stage", root);
-  const pv = wirePreviewBox($(".tp-big", root), () => TPED.solo && blockOf(st.slots[TPED.slot]) ? [soloSlots(blockOf(st.slots[TPED.slot])), { [TPED.slot]: st.settings[TPED.slot] || {} }] : [st.slots, st.settings]);
-  const play = () => { $(".tp-instr-all", root).textContent = tplInstr(st.slots, st.settings); const b = blockOf(st.slots[TPED.slot]); if (b) $(".tpe-instr-part", root).textContent = fillInstr(b, { ...Object.fromEntries((b.settings || []).map((x) => [x.key, x.default])), ...(st.settings[TPED.slot] || {}) }); pv.refresh(); };
-  $$(".tpe-part", root).forEach((b) => b.onclick = () => { TPED.slot = b.dataset.part; TPED.tab = "part"; renderTemplatePage(key); });
-  $$("[data-tpe-tab]", root).forEach((b) => b.onclick = () => { TPED.tab = b.dataset.tpeTab; $$("[data-tpe-tab]", root).forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", String(x === b)); }); $$(".tpe-pane", root).forEach((p) => { p.hidden = p.dataset.tpe !== TPED.tab; }); });
+  const pv = wirePreviewBox($(".tp-big", root), () => TPED.solo && TPED.slot !== "cast" && blockOf(st.slots[TPED.slot]) ? [soloSlots(blockOf(st.slots[TPED.slot])), { [TPED.slot]: st.settings[TPED.slot] || {} }] : [st.slots, { ...st.settings, ...(st.cast ? { cast: st.cast } : {}) }]);
+  const play = () => { $(".tp-instr-all", root).textContent = tplInstr(st.slots, st.settings); const b = TPED.slot === "cast" ? null : blockOf(st.slots[TPED.slot]); if (b && $(".tpe-instr-part", root)) $(".tpe-instr-part", root).textContent = fillInstr(b, { ...Object.fromEntries((b.settings || []).map((x) => [x.key, x.default])), ...(st.settings[TPED.slot] || {}) }); pv.refresh(); };
+  $$(".tpe-part", root).forEach((b) => b.onclick = () => { TPED.slot = b.dataset.part; renderTemplatePage(key); });
+  $$("[data-tpe-tab]", root).forEach((b) => b.onclick = () => { TPED.btab = b.dataset.tpeTab; $$("[data-tpe-tab]", root).forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", String(x === b)); }); $$(".tpe-board .tpe-pane", root).forEach((p) => { p.hidden = p.dataset.tpe !== TPED.btab; }); });
   $$(".tpe-solo", root).forEach((b) => b.onclick = () => { TPED.solo = !!b.dataset.solo; $$(".tpe-solo", root).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); if (!$(".tp-big", root).classList.contains("on")) $(".tp-big .tp-pv-play", root).click(); else pv.refresh(); });
   $(".tpe-own-blk", root)?.addEventListener("click", () => blockDialog(blockOf(st.slots[TPED.slot]), false));
+  wireCastPanel(root, st, ro, needs, () => { dirty(); play(); }, () => renderTemplatePage(key));
   $(".tpe-edit-blk", root)?.addEventListener("click", () => blockDialog(blockOf(st.slots[TPED.slot]), true));
   const dirty = () => { if (!TPED.dirty) { TPED.dirty = true; root.classList.add("dirty"); $(".tp-state", root) && ($(".tp-state", root).textContent = "not saved yet"); $(".tp-cancel", root) && ($(".tp-cancel", root).textContent = "Discard changes"); } };
   play();
@@ -9734,9 +10048,9 @@ function renderTemplatePage(key) {
     if (await call("DELETE", `templates/${t.id}`).catch(() => null)) { toast(`Deleted “${t.name}”`); close(); }
   });
   $(".tp-save", root).onclick = async () => {
-    const body = { name: st.name.trim(), note: st.note.trim(), slots: st.slots, settings: st.settings, needs_own: st.needs_own || {} };
+    const body = { name: st.name.trim(), note: st.note.trim(), slots: st.slots, settings: st.settings, needs_own: st.needs_own || {}, cast: st.cast || null };
     if (!body.name) return toast("Give the template a name.");
-    const d = await (t ? editStep(`Changed the template “${body.name}”`, "templates", { id: t.id, ...body }, { id: t.id, name: t.name, note: t.note || "", slots: t.slots, settings: t.settings || {}, needs_own: t.needs_own || {} }, "/templates", false)
+    const d = await (t ? editStep(`Changed the template “${body.name}”`, "templates", { id: t.id, ...body }, { id: t.id, name: t.name, note: t.note || "", slots: t.slots, settings: t.settings || {}, needs_own: t.needs_own || {}, cast: t.cast || null }, "/templates", false)
       : (() => { let nid = ""; return act(`Made the template “${body.name}”`, async () => { const x = await call("POST", "templates", body); nid = x.id; return x; }, () => call("DELETE", `templates/${nid}`), "/templates"); })()).catch(() => null);
     if (!d) return;
     toast(`Template “${body.name}” saved. Projects can now use it.`);

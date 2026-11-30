@@ -3463,6 +3463,46 @@ def t_round_1130b(ctx):
         ok(f"/api/templates/blocks/{x['id']}", method="DELETE")
 
 
+def t_round_1130c(ctx):
+    """2026-11-30 (night): Movable aspects (the parts drawings can have); movements' ways for kinds of picture (on
+    built-in ones too) and a picture's own way (an override); a template's cast (up to 3 characters, things)."""
+    asp = {a["id"]: a for a in state()["aspects"]}
+    assert {"head", "mouth", "arm-l", "tail", "wing-l", "glow"} <= set(asp) and [p["id"] for p in asp["mouth"]["positions"]] == ["closed", "open"], list(asp)
+    for bad in ({"id": "Bad Id", "name": "x", "tags": ["thing"]}, {"id": "trunk", "name": "", "tags": ["thing"]}, {"id": "trunk", "name": "Trunk", "tags": ["animal"]},
+                {"id": "trunk", "name": "Trunk", "tags": ["character"], "pivot": "middle"}, {"id": "trunk", "name": "Trunk", "tags": ["character"], "positions": [{"id": "up", "name": "Up"}]},
+                {"id": "head", "name": "Head", "tags": ["character"]}):
+        assert call("POST", "/api/aspects", bad)[0] == 400, bad
+    tr = ok("/api/aspects", {"id": "ps-trunk", "name": "Trunk", "description": "An elephant's trunk", "tags": ["character", "animal"], "pivot": "top",
+                              "positions": [{"id": "down", "name": "Down"}, {"id": "up", "name": "Up", "note": "raised"}]})
+    assert tr["id"] == "trunk" and tr["builtin"] is False and len(tr["positions"]) == 2 and "trunk" in {a["id"] for a in state()["aspects"]}, tr
+    assert call("DELETE", "/api/aspects/head")[0] == 400
+    ok("/api/aspects/trunk", method="DELETE")
+    # ways for kinds of picture: on a built-in movement (only its ways), and on yours
+    assert call("POST", "/api/movements", {"id": "walk", "name": "x"})[0] == 400
+    assert call("POST", "/api/movements", {"id": "walk", "variants": [{"tags": [], "steps": [{"part": "leg-l", "kind": "swing"}]}]})[0] == 400
+    w = ok("/api/movements", {"id": "walk", "variants": [{"tags": ["animal"], "steps": [{"part": "leg-l", "kind": "swing"}, {"part": "leg-r", "kind": "swing", "mirror": True}]}]})
+    assert w["variants"][0]["tags"] == ["animal"] and w["action"] == "walk" and w["builtin"] is True, w
+    assert next(m for m in state()["movements"] if m["id"] == "walk")["variants"] == w["variants"]
+    assert "variants" not in ok("/api/movements", {"id": "walk", "variants": []})
+    m = ok("/api/movements", {"name": "TEST waddle", "steps": [{"part": "leg-l", "kind": "swing"}], "variants": [{"tags": ["bird"], "steps": [{"part": "wing-l", "kind": "swing"}], "when": "talking"}]})
+    assert m["variants"][0]["when"] == "talking"
+    # a picture's own way (overrides the catalog's), on a movement and on a built-in action
+    rig = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><g id="ps-head"><circle cx="5" cy="3" r="2"/></g><g id="ps-leg-l"><rect width="1" height="3"/></g></svg>'
+    im = ok("/api/images/code", {"name": "TEST waddler", "svg": rig, "tags": "bird"})
+    assert call("POST", f"/api/images/{im['id']}", {"moves": {"custom": [{"movement": m["id"], "steps": [{"part": "head", "kind": "fly"}]}]}})[0] == 400
+    im = ok(f"/api/images/{im['id']}", {"moves": {"moves": {"walk": {"steps": [{"part": "leg-l", "kind": "bob"}]}}, "custom": [{"movement": m["id"], "steps": [{"part": "head", "kind": "pulse"}, {"part": "head", "kind": "swing"}]}]}})
+    assert im["moves"]["custom"][0]["steps"][1]["kind"] == "swing" and im["moves"]["moves"]["walk"]["steps"][0]["kind"] == "bob", im
+    ok(f"/api/images/{im['id']}", method="DELETE"); ok(f"/api/movements/{m['id']}", method="DELETE")
+    # a template's cast
+    t = ok("/api/templates", {"name": "TEST cast", "from": "story-card"})
+    for bad in ({"characters": [{}, {}, {}, {}]}, {"characters": [{"x": 120}]}, {"characters": [{"block": "no-such"}]}, {"characters": [{"block": "slow-zoom-in"}]}, {"things": {"size": 5}}, {"crowd": 1}):
+        assert call("POST", "/api/templates", {"id": t["id"], "cast": bad})[0] == 400, bad
+    t2 = ok("/api/templates", {"id": t["id"], "cast": {"characters": [{"x": 20}, {"flip": True}, {"size": 40, "lift": 10, "delay": 1.5}], "things": {"size": 150, "max": 2}}})
+    assert t2["needs"]["characters"] == 3 and t2["cast"]["things"]["max"] == 2 and t2["cast"]["characters"][2]["lift"] == 10, t2
+    assert "cast" not in ok("/api/templates", {"id": t["id"], "cast": None})
+    ok(f"/api/templates/{t['id']}", method="DELETE")
+
+
 def t_video_import(ctx):
     """New video → Import from JSON: a whole video in a project from one document, checked against the project first."""
     doc = {"title": "Imported video", "setup": {"language": "hi", "template": "Story crd"}, "images": [{"name": "Moon", "kind": "place"}],
@@ -3523,7 +3563,7 @@ GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, 
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "failed_builds": t_failed_builds}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "failed_builds": t_failed_builds}
 
 
 # ================================================================ runner
