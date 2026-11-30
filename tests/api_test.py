@@ -2552,7 +2552,7 @@ def t_svg_images(ctx):
     cid = reel(rr["id"])["clips"][0]["id"]
     base = f"/api/reels/{rr['id']}/clips/{cid}"
     for bad in ({"images": {"place": "img-nope"}}, {"images": {"characters": "x"}}, {"images": {"sky": c["id"]}},
-                {"images": {"characters": [c["id"]] * 4}}, {"images": {"things": ["img-nope"]}}, {"images": "x"}):
+                {"images": {"characters": [c["id"]] * 21}}, {"images": {"things": ["img-nope"]}}, {"images": "x"}):
         assert call("POST", base, bad)[0] == 400, bad
     ok(base, {"template": "Talking character", "images": {"place": up["id"], "characters": [c["id"]], "things": [d["id"]]}})
     cl = reel(rr["id"])["clips"][0]
@@ -2560,9 +2560,9 @@ def t_svg_images(ctx):
     spec = ok(base + "/template-spec", method="GET")["scene"]
     assert spec["characters"][0]["name"] == "Rigged one" and spec["places"][0]["picture"].endswith(".svg") and spec["things"][0]["name"] == "Bad one", spec
     # a thing's own size in this scene (50–200 %); all 100 = as the template says, so not kept
-    for bad in ({"thing_sizes": [40]}, {"thing_sizes": [100] * 11}, {"thing_sizes": "big"}, {"thing_sizes": ["x"]}):
+    for bad in ({"thing_sizes": [40]}, {"thing_sizes": [100] * 31}, {"thing_sizes": "big"}, {"thing_sizes": ["x"]}):
         assert call("POST", base, {"images": {"things": [d["id"]], **bad}})[0] == 400, bad
-    assert call("POST", base, {"images": {"things": [d["id"]] * 11}})[0] == 400   # at most 10 things (spread out as best they fit)
+    assert call("POST", base, {"images": {"things": [d["id"]] * 31}})[0] == 400   # at most 30 things (spread out as best they fit)
     ok(base, {"images": {"things": [d["id"]] * 10, "thing_sizes": [100, 80, 80, 80, 120, 90, 90, 90, 90, 90]}})
     ok(base, {"images": {"things": [d["id"]], "thing_sizes": [150]}})
     assert reel(rr["id"])["clips"][0]["images"] == {"things": [d["id"]], "thing_sizes": [150]}
@@ -3093,7 +3093,7 @@ def t_import(ctx):
         "background_music": {"track": "No such song", "volume": 10},
         "scenes": [
             {"id": r["clips"][1]["id"], "prompt": "second, changed", "narration": "Namaste", "image_refs": ["Mira", "Stranger"], "length": 9999},
-            {"narration": "A ball", "images": {"things": ["Imp Ball", "imp-ball", "Missing pic"] + ["Imp Ball"] * 9}, "sparkle": True},
+            {"narration": "A ball", "images": {"things": ["Imp Ball", "imp-ball", "Missing pic"] + ["Imp Ball"] * 29}, "sparkle": True},
             "a new scene, just its idea",
             7,
         ],
@@ -3123,7 +3123,7 @@ def t_import(ctx):
     assert "Imp Ball" in names and names["Imp Ball"]["library"] == ball["id"]   # a picture a scene uses joins the video's images
     cl = full["clips"]
     assert cl[0]["prompt"] == "second, changed" and cl[0]["narration"] == "Namaste" and cl[0]["images"]["characters"] == [names["Mira"]["id"]] and "image_refs" not in cl[0] and "length" not in cl[0], cl[0]
-    assert cl[1]["images"]["things"] == [ball["id"]] * 10, cl[1]["images"]
+    assert cl[1]["images"]["things"] == [ball["id"]] * 30, cl[1]["images"]
     assert cl[2]["prompt"] == "a new scene, just its idea" and len(cl) == 3, [x["prompt"] for x in cl]
     # add after, and remove the scenes a document doesn't have
     ok(f"/api/reels/{r['id']}/import", {"doc": {"scenes": ["extra one"]}, "apply": True, "mode": "append"})
@@ -3251,7 +3251,7 @@ def t_morphs(ctx):
     r = new_reel("cinematic-nature", "Morphs", ("a",))
     base = f"/api/reels/{r['id']}/clips/{r['clips'][0]['id']}"
     good = {"place": {"brightness": -35, "blur": 3, "preset": "readable", "focus_x": 30, "focus_y": 60, "vignette": 40}, "things.0": {"flip": True, "tint": "#4a6cf7", "tint_amount": 35}}
-    for bad in ({"place": {"brightness": -90}}, {"things.12": {"blur": 1}}, {"place": {"sparkle": 1}}, {"place": {"tint": "blue"}}, {"place": {"flip": "yes"}}, {"place": "dark"}, "x"):
+    for bad in ({"place": {"brightness": -90}}, {"things.123": {"blur": 1}}, {"place": {"sparkle": 1}}, {"place": {"tint": "blue"}}, {"place": {"flip": "yes"}}, {"place": "dark"}, "x"):
         assert call("POST", base, {"images": {"place": im["id"], "morphs": bad}})[0] == 400, bad
     ok(base, {"images": {"place": im["id"], "things": [im["id"]], "morphs": {**good, "characters.0": {}}}})
     cl = reel(r["id"])["clips"][0]
@@ -3355,7 +3355,7 @@ def t_round_1130(ctx):
     ok("/api/images/tabs", {"tabs": []})
     # a template's What it needs
     t = ok("/api/templates", {"name": "TEST needs", "from": "story-card"})
-    assert call("POST", "/api/templates", {"id": t["id"], "needs_own": {"characters": 5}})[0] == 400
+    assert call("POST", "/api/templates", {"id": t["id"], "needs_own": {"characters": 21}})[0] == 400
     assert call("POST", "/api/templates", {"id": t["id"], "needs_own": {"place": "maybe"}})[0] == 400
     t2 = ok("/api/templates", {"id": t["id"], "needs_own": {"characters": 2, "text": "required"}})
     assert t2["needs"]["characters"] == 2 and t2["needs"]["text"] == "required" and t2["needs_own"] == {"characters": 2, "text": "required"}, t2
@@ -3494,7 +3494,7 @@ def t_round_1130c(ctx):
     ok(f"/api/images/{im['id']}", method="DELETE"); ok(f"/api/movements/{m['id']}", method="DELETE")
     # a template's cast
     t = ok("/api/templates", {"name": "TEST cast", "from": "story-card"})
-    for bad in ({"characters": [{}, {}, {}, {}]}, {"characters": [{"x": 120}]}, {"characters": [{"block": "no-such"}]}, {"characters": [{"block": "slow-zoom-in"}]}, {"things": {"size": 5}}, {"crowd": 1}):
+    for bad in ({"characters": [{}] * 21}, {"characters": [{"x": 120}]}, {"characters": [{"block": "no-such"}]}, {"characters": [{"block": "slow-zoom-in"}]}, {"things": {"size": 5}}, {"crowd": 1}):
         assert call("POST", "/api/templates", {"id": t["id"], "cast": bad})[0] == 400, bad
     t2 = ok("/api/templates", {"id": t["id"], "cast": {"characters": [{"x": 20}, {"flip": True}, {"size": 40, "lift": 10, "delay": 1.5}], "things": {"size": 150, "max": 2}}})
     assert t2["needs"]["characters"] == 3 and t2["cast"]["things"]["max"] == 2 and t2["cast"]["characters"][2]["lift"] == 10, t2
@@ -3548,6 +3548,168 @@ def t_round_1130d(ctx):
     if aud:
         assert next(x for x in state()["projects"] if x["id"] == pid)["audios"] == [aud["id"]]
     ok(f"/api/instructions/{g['instructions'][0]['id']}", method="DELETE")
+
+
+def t_round_1130e(ctx):
+    """2026-11-30 (latest): a project's named voices and a scene's pick (or the scene before's); a cast member's way in,
+    way out and path; how many things a template shows."""
+    p = ok("/api/projects", {"name": "TEST voices", "topic": "t", "site": "kling", "format": "vertical"})
+    for bad in ([{"name": ""}], [{"name": "A", "model": "lm-nope"}], [{"name": "A", "style": "shouty"}], [{"name": "A", "speed": 5}], [{"name": "A", "default": True}, {"name": "B", "default": True}], [{"name": "A", "colour": "red"}]):
+        assert call("POST", "/api/projects", {"id": p["id"], "voices": bad})[0] == 400, bad
+    p2 = ok("/api/projects", {"id": p["id"], "voices": [{"name": "Narrator", "voice": "hf_alpha", "speed": 1.1, "default": True}, {"name": "Kid", "style": "expressive", "language": "hi"}]})
+    vs = next(x for x in state()["projects"] if x["id"] == p["id"])["voices"]
+    assert [v["name"] for v in vs] == ["Narrator", "Kid"] and all(v["id"].startswith("pv-") for v in vs) and vs[0]["default"] is True, vs
+    r = new_reel(p["id"], "TEST who speaks", ("a", "b"))
+    c0, c1 = r["clips"][0]["id"], r["clips"][1]["id"]
+    assert call("POST", f"/api/reels/{r['id']}/clips/{c0}", {"voice_pick": "pv-nope"})[0] == 400
+    ok(f"/api/reels/{r['id']}/clips/{c0}", {"voice_pick": vs[1]["id"], "narration": "Hello"})
+    x = ok(f"/api/reels/{r['id']}/clips/{c1}", {"voice_pick": "same"})
+    assert x["voice_pick"] == "same"
+    assert "voice_pick" not in ok(f"/api/reels/{r['id']}/clips/{c1}", {"voice_pick": ""})
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    assert "voices" not in ok("/api/projects", {"id": p["id"], "voices": []})
+    # a cast member's way in, way out and path; how many things
+    t = ok("/api/templates", {"name": "TEST motion", "from": "story-card"})
+    for bad in ({"characters": [{"enter": {"style": "teleport"}}]}, {"characters": [{"exit": {"style": "fade", "at": 99}}]}, {"characters": [{"path": {"points": [{"x": 1, "y": 1}], "duration": 2}}]},
+                {"characters": [{"path": {"points": [{"x": 1, "y": 1}, {"x": 2, "y": 2}], "duration": 2, "mode": "bounce"}}]}, {"things": {"count": 31}}, {"things": {"items": [{"enter": {"style": "fade", "duration": 20}}]}}):
+        assert call("POST", "/api/templates", {"id": t["id"], "cast": bad})[0] == 400, bad
+    t2 = ok("/api/templates", {"id": t["id"], "cast": {"characters": [{"enter": {"style": "from-left", "duration": 1}, "exit": {"style": "fade", "at": 0.5}, "path": {"points": [{"x": 10, "y": 0}, {"x": 90, "y": 0}], "duration": 4, "mode": "pingpong"}}],
+                                                       "things": {"count": 2, "items": [{"path": {"points": [{"x": 20, "y": 30}, {"x": 80, "y": 30}], "duration": 3, "mode": "loop"}, "enter": {"style": "pop"}}]}}})
+    assert t2["cast"]["characters"][0]["path"]["mode"] == "pingpong" and t2["cast"]["things"]["count"] == 2, t2["cast"]
+    # movements only while it comes in, goes out or moves across
+    mvid = next(m["id"] for m in state()["movements"] if not m.get("action"))
+    for bad in ({"characters": [{"enter": {"style": "fade", "moves": ["mv-nope"]}}]}, {"characters": [{"exit": {"style": "fade", "moves": "x"}}]}, {"things": {"items": [{"path": {"points": [{"x": 1, "y": 1}, {"x": 2, "y": 2}], "duration": 2, "moves": [mvid] * 5}}]}}):
+        assert call("POST", "/api/templates", {"id": t["id"], "cast": bad})[0] == 400, bad
+    t3 = ok("/api/templates", {"id": t["id"], "cast": {"characters": [{"enter": {"style": "block", "moves": [mvid]}, "exit": {"style": "fade", "moves": [mvid]}, "path": {"points": [{"x": 10, "y": 0}, {"x": 90, "y": 0}], "duration": 4, "moves": [mvid]}}]}})
+    assert t3["cast"]["characters"][0]["enter"]["moves"] == [mvid] and t3["cast"]["characters"][0]["path"]["moves"] == [mvid], t3["cast"]
+    ok(f"/api/templates/{t['id']}", method="DELETE")
+    ok(f"/api/projects/{p['id']}", method="DELETE")
+
+
+def t_round_1130f(ctx):
+    """2026-11-30 (Ayan's 4 points): any number of characters and things; Creation style (styles under headers, a
+    project's picks, what agents read); a scene's layers (place, size, turn, see-through, front/back, hidden)."""
+    # any number of characters and things (up to 20 and 30)
+    t = ok("/api/templates", {"name": "TEST crowd", "from": "story-card"})
+    t2 = ok("/api/templates", {"id": t["id"], "cast": {"characters": [{} for _ in range(7)], "things": {"count": 25, "items": [{"x": 10}] * 25}}, "needs_own": {"characters": 7}})
+    assert len(t2["cast"]["characters"]) == 7 and t2["cast"]["things"]["count"] == 25, t2["cast"]
+    assert call("POST", "/api/templates", {"id": t["id"], "needs_own": {"characters": 21}})[0] == 400
+    ok(f"/api/templates/{t['id']}", method="DELETE")
+    # creation style: headers, cards, samples, a project's picks
+    st = state()
+    assert "Visual style" in st["style_headers"] and isinstance(st["styles"], list), st.get("style_headers")
+    sm = ok("/api/styles/samples", method="GET")["samples"]
+    assert len(sm) >= 12 and {"header", "title", "text", "have"} <= set(sm[0]), sm[:1]
+    for bad in ({"header": "Visual style", "title": "", "text": "x"}, {"header": "Visual style", "title": "A", "text": ""}, {"header": "", "title": "A", "text": "x"}):
+        assert call("POST", "/api/styles", bad)[0] == 400, bad
+    a = ok("/api/styles", {"header": "Visual style", "title": "TEST cel", "text": "Flat cel colours, crisp outlines."})
+    b = ok("/api/styles", {"header": "Narration & tone", "title": "TEST warm", "text": "Like a grandparent telling a story."})
+    assert a["id"].startswith("cs-") and a["by"] == "you", a
+    h = ok("/api/styles/headers", {"name": "TEST lettering"})["headers"]
+    assert h[-1] == "TEST lettering" and call("POST", "/api/styles/headers", {"name": "TEST lettering"})[0] == 400
+    assert call("POST", "/api/styles/headers/rename", {"from": "Visual style", "to": "x"})[0] == 400   # built in
+    lt = ok("/api/styles", {"header": "TEST lettering", "title": "TEST brush", "text": "Brush lettering."})
+    assert call("POST", "/api/styles/headers/remove", {"name": "TEST lettering"})[0] == 400   # not while it has styles
+    p = ok("/api/projects", {"name": "TEST styled", "topic": "t", "site": "kling", "format": "vertical"})
+    for bad in ({"Visual style": "cs-nope"}, {"Visual style": b["id"]}, "x"):
+        assert call("POST", "/api/projects", {"id": p["id"], "styles": bad})[0] == 400, bad
+    ok("/api/projects", {"id": p["id"], "styles": {"Visual style": a["id"], "Narration & tone": b["id"], "TEST lettering": lt["id"]}})
+    txt = ok(f"/api/instructions?project={p['id']}", method="GET")["enabled_text"]
+    assert "## Creation style" in txt and "Visual style: TEST cel" in txt and "Flat cel colours" in txt, txt
+    lib = (ctx["data"] / "work" / "creation-styles.md").read_text()
+    assert "TEST cel" in lib and "## Narration & tone" in lib, lib[:300]
+    ok("/api/styles/headers/rename", {"from": "TEST lettering", "to": "TEST letters"})   # a header renamed: the project's pick follows
+    pr = next(x for x in state()["projects"] if x["id"] == p["id"])
+    assert pr["styles"].get("TEST letters") == lt["id"] and "TEST lettering" not in pr["styles"], pr["styles"]
+    assert call("POST", f"/api/styles/{a['id']}", {"header": "Colour & light"})[0] == 400   # picked under Visual style: can't move
+    ok(f"/api/styles/{a['id']}", {"text": "Flat cel colours, thick outlines."})
+    assert "thick outlines" in ok(f"/api/instructions?project={p['id']}", method="GET")["enabled_text"]
+    ok(f"/api/styles/{a['id']}", method="DELETE")   # deleted: the project's pick goes too
+    pr = next(x for x in state()["projects"] if x["id"] == p["id"])
+    assert "Visual style" not in pr["styles"], pr["styles"]
+    for x in (b, lt):
+        ok(f"/api/styles/{x['id']}", method="DELETE")
+    assert "styles" not in next(x for x in state()["projects"] if x["id"] == p["id"])
+    ok("/api/styles/headers/remove", {"name": "TEST letters"})
+    # a scene's layers, and more characters than its template shows
+    r = new_reel(p["id"], "TEST layers", ("a",))
+    cid = r["clips"][0]["id"]
+    base = f"/api/reels/{r['id']}/clips/{cid}"
+    for bad in ({"layers": {"characters.0": {"rotate": 200}}}, {"layers": {"things.0": {"opacity": 0}}}, {"layers": {"sky": {}}}, {"layers": {"characters.0": {"spin": 1}}},
+                {"layers": {"characters.0": {"y": 90}}}, {"layers": {"things.0": {"hide": "yes"}}}, {"layers": {"things.0": {"z": 120}}}, {"layers": "x"}):
+        assert call("POST", base, {"images": bad})[0] == 400, bad
+    lay = {"characters.0": {"x": 30, "y": 5, "size": 70, "rotate": -10, "opacity": 80, "z": 2}, "things.12": {"hide": True, "z": 1}, "things.1": {}}
+    x = ok(base, {"images": {"layers": lay}})
+    assert x["images"]["layers"] == {"characters.0": lay["characters.0"], "things.12": lay["things.12"]}, x["images"]   # empty ones left out
+    ok(base, {"images": {"morphs": {"characters.11": {"flip": True}}}})   # morphs for more than 3 characters / 10 things too
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    ok(f"/api/projects/{p['id']}", method="DELETE")
+
+
+def t_round_1130g(ctx):
+    """2026-11-30 (Ayan's 3 points): each cast member's own turn, see-through and order (the template's Layers), a thing's
+    own block settings, more ways in and out, how they speed up, facing the way it goes."""
+    t = ok("/api/templates", {"name": "TEST each", "from": "story-card"})
+    for bad in ({"characters": [{"rotate": 200}]}, {"characters": [{"opacity": 0}]}, {"characters": [{"z": "front"}]}, {"things": {"items": [{"settings": {"size": 50}}]}},
+                {"things": {"items": [{"settings": "x"}]}}, {"characters": [{"enter": {"style": "teleport"}}]}, {"characters": [{"enter": {"style": "bounce", "ease": "wobbly"}}]},
+                {"characters": [{"path": {"points": [{"x": 1, "y": 1}, {"x": 9, "y": 1}], "duration": 2, "face": "yes"}}]}):
+        assert call("POST", "/api/templates", {"id": t["id"], "cast": bad})[0] == 400, bad
+    cast = {"characters": [{"x": 30, "lift": 5, "rotate": -12, "opacity": 80, "z": 3, "enter": {"style": "bounce", "ease": "springy"}, "exit": {"style": "fall", "at": 0.5, "duration": 0.8, "ease": "snappy"},
+                            "path": {"points": [{"x": 10, "y": 0}, {"x": 90, "y": 0}, {"x": 40, "y": 0}], "duration": 4, "mode": "pingpong", "ease": "linear", "face": True}}],
+            "things": {"count": 2, "items": [{"rotate": 15, "z": 1, "settings": {"enter": "fade", "backing": "card", "backing_colour": "#ffeeaa", "amount": 6}, "enter": {"style": "wipe"}, "exit": {"style": "pop-out"}}]}}
+    t2 = ok("/api/templates", {"id": t["id"], "cast": cast})
+    assert t2["cast"] == cast, t2["cast"]
+    ok(f"/api/templates/{t['id']}", method="DELETE")
+
+
+def t_round_1130h(ctx):
+    """2026-11-30 (round 9): importing a scene with more than 3 characters and its layers; a project's creation style in
+    the project format (a style of yours by title, or a new one made from {title, text})."""
+    man = ok("/api/images/code", {"name": "TEST imp man", "tags": "character", "svg": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 20"><rect width="10" height="20" fill="#a3242a"/></svg>'})
+    p = ok("/api/projects", {"name": "TEST imp crowd", "topic": "t", "site": "kling", "format": "vertical"})
+    r = new_reel(p["id"], "TEST imp crowd", ("a",))
+    doc = {"scenes": [{"narration": "Chalo", "images": {"characters": [man["name"]] * 6, "layers": {"characters.5": {"x": 20, "rotate": -8}}}},
+                      {"narration": "Bad", "images": {"characters": [man["name"]], "layers": {"characters.0": {"rotate": 999}}}}]}
+    c = ok(f"/api/reels/{r['id']}/import", {"doc": doc})
+    by = {x["id"]: x for x in c["issues"]}
+    assert not any(k.endswith("images.characters.max") for k in by), sorted(by)   # 6 is fine now (up to 20)
+    assert any(k.endswith("images.layers") for k in by), sorted(by)   # the bad layers are noted
+    ok(f"/api/reels/{r['id']}/import", {"doc": doc, "apply": True})
+    cl = reel(r["id"])["clips"]
+    assert len(cl[0]["images"]["characters"]) == 6 and cl[0]["images"]["layers"] == {"characters.5": {"x": 20, "rotate": -8}}, cl[0]["images"]
+    assert "layers" not in cl[1].get("images", {}), cl[1]
+    # a scene's voice pick by the voice's name; a project's voices in the project format
+    ok("/api/projects", {"id": p["id"], "voices": [{"name": "Narrator", "default": True}, {"name": "Dadaji", "speed": 0.9}]})
+    dad = next(v for v in next(x for x in state()["projects"] if x["id"] == p["id"])["voices"] if v["name"] == "Dadaji")
+    c = ok(f"/api/reels/{r['id']}/import", {"doc": {"scenes": [{"id": cl[0]["id"], "voice_pick": "dadaji"}, {"id": cl[1]["id"], "voice_pick": "Nobody"}]}})
+    assert any(x["id"].endswith("voice_pick") for x in c["issues"]), c["issues"]
+    ok(f"/api/reels/{r['id']}/import", {"doc": {"scenes": [{"id": cl[0]["id"], "voice_pick": "dadaji"}, {"id": cl[1]["id"], "voice_pick": "same"}]}, "apply": True})
+    cl = reel(r["id"])["clips"]
+    assert cl[0]["voice_pick"] == dad["id"] and cl[1]["voice_pick"] == "same", (cl[0].get("voice_pick"), cl[1].get("voice_pick"))
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    ok(f"/api/projects/{p['id']}", method="DELETE")
+    pv = ok("/api/projects/import", {"doc": {"project": {"name": "TEST imp voices", "site": "kling", "voices": [{"name": "Narrator", "default": True}]}, "videos": [{"title": "V", "scenes": [{"narration": "Hi", "voice_pick": "Narrator"}]}]}, "apply": True})
+    pr = next(x for x in state()["projects"] if x["id"] == pv["project"]["id"])
+    v0 = reel(pv["summary"]["video_ids"][0])["clips"][0]
+    assert pr["voices"][0]["name"] == "Narrator" and v0["voice_pick"] == pr["voices"][0]["id"], (pr.get("voices"), v0.get("voice_pick"))
+    ok(f"/api/reels/{pv['summary']['video_ids'][0]}", method="DELETE")
+    ok(f"/api/projects/{pr['id']}", method="DELETE")
+    # a project's creation style in the project format
+    mine = ok("/api/styles", {"header": "Visual style", "title": "TEST imp flat", "text": "Flat colours."})
+    pdoc = {"format": "pixel-studios-project", "project": {"name": "TEST imp styled", "site": "kling", "styles": {
+        "Visual style": "test imp flat", "Narration & tone": {"title": "TEST imp warm", "text": "Warm and slow."}, "Colour & light": "TEST nope"}}}
+    c = ok("/api/projects/import", {"doc": pdoc})
+    by = {x["id"]: x for x in c["issues"]}
+    assert "project.styles.Colour & light" in by and "project.styles.Narration & tone.new" in by and c["summary"]["styles"] == 2, (sorted(by), c["summary"])
+    a = ok("/api/projects/import", {"doc": pdoc, "apply": True})
+    pr = next(x for x in state()["projects"] if x["id"] == a["project"]["id"])
+    warm = next(x for x in state()["styles"] if x["title"] == "TEST imp warm")
+    assert pr["styles"] == {"Visual style": mine["id"], "Narration & tone": warm["id"]} and warm["by"] == "import", (pr.get("styles"), warm)
+    assert "TEST imp warm" in ok(f"/api/instructions?project={pr['id']}", method="GET")["enabled_text"]
+    ok(f"/api/projects/{pr['id']}", method="DELETE")
+    for x in (mine, warm):
+        ok(f"/api/styles/{x['id']}", method="DELETE")
+    ok(f"/api/images/{man['id']}", method="DELETE")
 
 
 def t_video_import(ctx):
@@ -3610,7 +3772,7 @@ GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, 
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "failed_builds": t_failed_builds}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "failed_builds": t_failed_builds}
 
 
 # ================================================================ runner

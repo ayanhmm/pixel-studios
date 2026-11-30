@@ -469,23 +469,23 @@
               },
               "characters": {
                 "type": "array",
-                "maxItems": 3,
+                "maxItems": 20,
                 "items": {
                   "type": "string"
                 },
-                "description": "👤 Characters: the first one speaks."
+                "description": "👤 Characters: the first one speaks. Up to 20: more than its template shows are drawn too (spread evenly, a little smaller); place each with layers."
               },
               "things": {
                 "type": "array",
-                "maxItems": 10,
+                "maxItems": 30,
                 "items": {
                   "type": "string"
                 },
-                "description": "◆ Things: up to 10; more than the template's Things block shows are spread out as best they fit."
+                "description": "◆ Things: up to 30; more than the template's Things block shows are spread out as best they fit (place each with layers)."
               },
               "thing_sizes": {
                 "type": "array",
-                "maxItems": 10,
+                "maxItems": 30,
                 "items": {
                   "type": "number",
                   "minimum": 50,
@@ -495,9 +495,52 @@
               },
               "morphs": {
                 "type": "object",
-                "description": "How each of these pictures looks in this scene (Images tab → ◐ Morph), applied while it's drawn: {\"place\" | \"characters.0\" to 2 | \"things.0\" to 9: {brightness: -80 to 80 (darken / brighten), blur: 0 to 20 (soften), saturation: -100 to 100, contrast: -60 to 60, grayscale: 0 to 100, tint: \"#rrggbb\", tint_amount: 0 to 100, vignette: 0 to 100 (dark edges, the place only), focus_x and focus_y: 0 to 100 (which part of the place stays in the frame; 50 = the middle), flip: true (mirror it), preset?: readable | calm | pop | tinted | bw}}. Readable background = {brightness: -35, blur: 3}: text reads well over a photo.",
+                "description": "How each of these pictures looks in this scene (Images tab → ◐ Morph), applied while it's drawn: {\"place\" | \"characters.<n>\" | \"things.<n>\": {brightness: -80 to 80 (darken / brighten), blur: 0 to 20 (soften), saturation: -100 to 100, contrast: -60 to 60, grayscale: 0 to 100, tint: \"#rrggbb\", tint_amount: 0 to 100, vignette: 0 to 100 (dark edges, the place only), focus_x and focus_y: 0 to 100 (which part of the place stays in the frame; 50 = the middle), flip: true (mirror it), preset?: readable | calm | pop | tinted | bw}}. Readable background = {brightness: -35, blur: 3}: text reads well over a photo.",
                 "additionalProperties": {
                   "type": "object"
+                }
+              },
+              "layers": {
+                "type": "object",
+                "description": "📐 Layers (the scene's template pop-up → Layers): where each picture ends up in this scene and which is in front, over what its template's cast says. Keys \"characters.<n>\" or \"things.<n>\" (in the order above). Each: {x: across, -20 to 120 %; y: a character's how far it's raised (-30 to 60 %), a thing's how far down (-20 to 120 %); size: a character's height (5 to 150 %) or a thing's width (2 to 150 % of the frame); rotate: -180 to 180 degrees; opacity: 5 to 100 %; z: 0 to 99 (higher is in front; give every picture one to set the whole order); hide: true (left out of this scene)}. A thing given x and y is always drawn there. Leave a setting out for where the template puts it.",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "type": "number",
+                      "minimum": -20,
+                      "maximum": 120
+                    },
+                    "y": {
+                      "type": "number",
+                      "minimum": -30,
+                      "maximum": 120
+                    },
+                    "size": {
+                      "type": "number",
+                      "minimum": 2,
+                      "maximum": 150
+                    },
+                    "rotate": {
+                      "type": "number",
+                      "minimum": -180,
+                      "maximum": 180
+                    },
+                    "opacity": {
+                      "type": "number",
+                      "minimum": 5,
+                      "maximum": 100
+                    },
+                    "z": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 99
+                    },
+                    "hide": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
                 }
               }
             }
@@ -606,6 +649,10 @@
               "null"
             ],
             "description": "Its own watermarks; null = the video's."
+          },
+          "voice_pick": {
+            "type": "string",
+            "description": "Who speaks this scene (its Voice tab → Speaks with): \"\" = the project's default voice, \"same\" = the same as the scene before (followed back), or one of the project's voices by name or id (its page → Default settings → Voice → Voices of this project)."
           }
         }
       }
@@ -682,6 +729,20 @@
             "morphs": {
               "things.0": {
                 "flip": true
+              }
+            },
+            "layers": {
+              "things.0": {
+                "x": 30,
+                "y": 62,
+                "rotate": -12,
+                "z": 2
+              },
+              "things.1": {
+                "x": 72,
+                "y": 40,
+                "opacity": 80,
+                "z": 1
               }
             }
           },

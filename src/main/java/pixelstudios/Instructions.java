@@ -105,7 +105,7 @@ final class Instructions {
         return "# Instructions for the project “" + U.str(p, "name") + "” (" + pid + ")\n\nThe owner's rules for this project only (its page → User instructions)."
                 + " Follow them, together with user-instructions.md (the owner's rules for everything), whenever you work on this project or its videos."
                 + " Where they differ, the project's rule wins for this project; neither ever overrides the agents guide's safety rules. The studio keeps this file up to date.\n"
-                + cardsText(pid);
+                + cardsText(pid) + Styles.projectText(p);
     }
 
     static void writeText() {
@@ -113,6 +113,7 @@ final class Instructions {
             write(textPath(), enabledText());
             java.util.Set<String> pids = new java.util.TreeSet<>();
             for (Map<String, Object> x : ALL.values()) if (!U.str(x, "project").isEmpty()) pids.add(U.str(x, "project"));
+            for (Map<String, Object> pr : Store.PROJECTS.values()) if (!U.map(pr.get("styles")).isEmpty()) pids.add(U.str(pr, "id"));   // its creation style
             for (String pid : pids) if (Store.PROJECTS.containsKey(pid)) write(projectTextPath(pid), projectText(pid));
             if (Files.isDirectory(projectDir()))   // a project with no cards any more: its file goes
                 try (DirectoryStream<Path> ds = Files.newDirectoryStream(projectDir(), "*.md")) {

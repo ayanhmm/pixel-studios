@@ -37,7 +37,7 @@ final class Import {
     static final List<String> SETUP = new ArrayList<>(Scenes.VIDEO_KEYS);
     static { SETUP.add("sound"); }
     static final List<String> SCENE = new ArrayList<>(List.of("id", "name", "prompt", "description", "template", "overrides", "template_settings",
-            "image_refs", "images", "bg", "edit", "crop", "brand"));
+            "image_refs", "images", "bg", "edit", "crop", "brand", "voice_pick"));
     static { SCENE.addAll(Scenes.SCENE_KEYS); }
     /** Other names a scene's fields may come under (an agent's script, the editor's words). */
     static final Map<String, String> SCENE_ALIASES = Map.of("visual", "prompt", "idea", "prompt", "note", "description", "in_scene", "image_refs",
@@ -604,14 +604,19 @@ final class Import {
                 else if (!(v instanceof Map)) note(where + ".images", label + " → images", "images must be {place, characters, things, thing_sizes}: left out.");
                 else {
                     Map<String, Object> m = U.map(v), out = new LinkedHashMap<>();
-                    for (String k : m.keySet()) if (!List.of("place", "characters", "things", "thing_sizes", "morphs").contains(k)) note(where + ".images." + k, label + " → images → " + k, "Not a part of a scene's images (place, characters, things, thing_sizes, morphs): left out.");
+                    for (String k : m.keySet()) if (!List.of("place", "characters", "things", "thing_sizes", "morphs", "layers").contains(k)) note(where + ".images." + k, label + " → images → " + k, "Not a part of a scene's images (place, characters, things, thing_sizes, morphs, layers): left out.");
+                    if (m.get("layers") != null) {   // where each picture ends up (its Layers): checked; bad ones are left out
+                        String bad = Templates.layersError(m.get("layers"));
+                        if (bad != null) note(where + ".images.layers", label + " → layers", "Layers: " + bad + ": left out.");
+                        else out.put("layers", m.get("layers"));
+                    }
                     if (m.get("morphs") != null) {   // each picture's morph: checked; a bad one is left out
                         String bad = Templates.morphsError(m.get("morphs"));
                         if (bad != null) note(where + ".images.morphs", label + " → morphs", "Morphs: " + bad + ": left out.");
                         else out.put("morphs", m.get("morphs"));
                     }
                     if (U.truthy(m, "place")) { String p = scenePic(String.valueOf(m.get("place")), where + ".images.place", label + " → place"); if (p != null && !p.equals("none") && !p.equals("skip-item")) { out.put("place", p); want(p, "place"); } }
-                    for (String[] part : new String[][]{{"characters", "3", "character"}, {"things", "10", "thing"}}) {
+                    for (String[] part : new String[][]{{"characters", String.valueOf(Templates.MAX_CHARS), "character"}, {"things", String.valueOf(Templates.MAX_THINGS), "thing"}}) {
                         if (m.get(part[0]) == null) continue;
                         List<Object> ids = new ArrayList<>();
                         int k = 0;
@@ -671,6 +676,15 @@ final class Import {
             if (s.containsKey("brand")) {
                 String bad = Brand.error(s.get("brand"));
                 if (bad != null) note(where + ".brand", label + " → brand", "Watermark: " + bad + ": left out."); else b.put("brand", s.get("brand"));
+            }
+            if (s.containsKey("voice_pick")) {   // who speaks it: "" (the project's default voice), "same" (the scene before's) or one of the project's voices by name or id
+                String vp = s.get("voice_pick") == null ? "" : String.valueOf(s.get("voice_pick")).strip();
+                if (vp.isEmpty() || vp.equals("same")) b.put("voice_pick", vp);
+                else {
+                    Map<String, Object> v = U.maps(project.get("voices")).stream().filter(x -> U.str(x, "id").equals(vp) || U.str(x, "name").equalsIgnoreCase(vp)).findFirst().orElse(null);
+                    if (v == null) note(where + ".voice_pick", label + " → voice_pick", "The project has no voice called “" + vp + "” (its page → Default settings → Voice → Voices of this project): it speaks with the default voice.");
+                    else if (U.truthy(v, "id")) b.put("voice_pick", U.str(v, "id"));
+                }
             }
             return b;
         }
@@ -922,6 +936,7 @@ final class Import {
             summary.put("project", U.str(pb, "name"));
             summary.put("images_added", (long) images.size());
             summary.put("instructions", (long) instructions.size());
+            summary.put("styles", (long) stylePicks.size());
             // each video, checked against the project-to-be (or, when importing, made in it)
             List<Object> videos = doc.get("videos") instanceof List<?> l ? new ArrayList<>(l) : new ArrayList<>();
             if (doc.get("videos") != null && !(doc.get("videos") instanceof List)) note("videos", "videos", "videos must be a list of videos (each in the video format): left out.");
@@ -949,6 +964,19 @@ final class Import {
             Api.Resp made = Api.handleLocked(new Api.Req("POST", List.of("projects"), new LinkedHashMap<>(pb), new byte[0], null, ""));
             if (made == null || made.status() != 200) return made == null ? Api.Resp.err(500, "The project couldn't be made.") : made;
             String pid = U.str(U.map(made.body()), "id");
+            if (!stylePicks.isEmpty()) {   // its creation style: new styles made first (as your cards), then the picks
+                Map<String, Object> picks = new LinkedHashMap<>();
+                for (var e : stylePicks.entrySet()) {
+                    String sid = e.getValue() instanceof String x ? x : null;
+                    if (sid == null) {
+                        Map<String, Object> body = new LinkedHashMap<>(U.map(e.getValue())); body.put("header", e.getKey()); body.put("by", "import");
+                        Api.Resp sr = Api.handleLocked(new Api.Req("POST", List.of("styles"), body, new byte[0], null, ""));
+                        if (sr != null && sr.status() == 200) sid = U.str(U.map(sr.body()), "id");
+                    }
+                    if (sid != null) picks.put(e.getKey(), sid);
+                }
+                if (!picks.isEmpty()) Api.handleLocked(new Api.Req("POST", List.of("projects"), U.obj("id", pid, "styles", picks), new byte[0], null, ""));
+            }
             for (Map<String, Object> ins : instructions) {   // its own user instructions, as cards of this project
                 Map<String, Object> body = new LinkedHashMap<>(ins); body.put("project", pid); body.put("by", "import");
                 Api.handleLocked(new Api.Req("POST", List.of("instructions"), body, new byte[0], null, ""));
@@ -982,6 +1010,8 @@ final class Import {
 
         /** The project's own user instructions from the document, made as its cards once it exists. */
         final List<Map<String, Object>> instructions = new ArrayList<>();
+        /** Its creation style: header → a style's id, or {title, text} for a style to make first (2026-11-30). */
+        final Map<String, Object> stylePicks = new LinkedHashMap<>();
 
         /** The project's settings, each checked on its own as New project checks it; a bad one is an issue and left out.
          *  Null when it can't be made (no name, or no video or clipping site). */
@@ -989,7 +1019,7 @@ final class Import {
             Map<String, Object> b = new LinkedHashMap<>();
             List<String> known = new ArrayList<>(Api.PROJECT_FIELDS);
             known.addAll(Scenes.VIDEO_KEYS);
-            known.addAll(List.of("templates", "videos", "emotions", "id", "audios", "instructions"));
+            known.addAll(List.of("templates", "videos", "emotions", "id", "audios", "instructions", "styles", "voices"));
             for (String k : in.keySet()) if (!known.contains(k)) note("project." + k, "project → " + k, "Not a setting of a project, so it's left out.");
             String name = U.str(in, "name").strip();
             if (name.isEmpty()) { note("project.name", "project → name", "A project needs a name."); return null; }
@@ -1114,6 +1144,28 @@ final class Import {
                     if (t.isEmpty() || t.length() > 100 || tx.isEmpty() || tx.length() > 4000) note("project.instructions[" + i + "]", "project → instructions", "Each needs a title (at most 100 characters) and its text (at most 4,000): left out.");
                     else instructions.add(U.obj("title", t, "text", tx, "group", U.str(x, "group").isBlank() ? "Other" : U.str(x, "group").strip(), "enabled", !Boolean.FALSE.equals(x.get("enabled"))));
                     i++;
+                }
+            }
+            if (in.containsKey("voices")) {   // its named voices (Default settings → Voice → Voices of this project)
+                String bad = Voice.voicesError(in.get("voices"));
+                if (bad != null) note("project.voices", "project → voices", "Voices: " + bad + ": left out.");
+                else b.put("voices", Voice.cleanVoices(in.get("voices")));
+            }
+            if (in.containsKey("styles")) {   // its creation style: {header: a style's title (one of yours) or {title, text} (made if you don't have it)}
+                if (!(in.get("styles") instanceof Map)) note("project.styles", "project → styles", "styles must be {header: style title or {title, text}}: left out.");
+                else for (var e : U.map(in.get("styles")).entrySet()) {
+                    String h = e.getKey().strip(), where = "project.styles." + h, label = "project → styles → " + h;
+                    if (Styles.headerError(h) != null) { note(where, label, "A header's name is 1 to 40 characters: left out."); continue; }
+                    Object v = e.getValue();
+                    String title = v instanceof Map<?, ?> m ? U.str(U.map(m), "title").strip() : String.valueOf(v).strip();
+                    Map<String, Object> have = Styles.ALL.values().stream().filter(x -> U.str(x, "header").equals(h) && (U.str(x, "title").equalsIgnoreCase(title) || U.str(x, "id").equals(title))).findFirst().orElse(null);
+                    if (have != null) { stylePicks.put(h, U.str(have, "id")); continue; }
+                    if (v instanceof Map<?, ?> m) {
+                        Map<String, Object> x = U.obj("header", h, "title", title, "text", U.str(U.map(m), "text").strip());
+                        String bad = Styles.error(x);
+                        if (bad != null) note(where, label, bad + " Left out.");
+                        else { stylePicks.put(h, U.obj("title", title, "text", U.str(x, "text"))); note(where + ".new", label, "“" + title + "” isn't one of your styles yet: it's added to User's instructions → Creation style."); }
+                    } else note(where, label, "You have no " + h + " style called “" + title + "” (give {title, text} to add one): left out.");
                 }
             }
             if (in.containsKey("emotions")) { String bad = Voice.emotionsError(in.get("emotions")); if (bad == null) b.put("emotions", in.get("emotions")); else note("project.emotions", "project → emotions", bad + ": left out."); }

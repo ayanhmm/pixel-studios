@@ -237,10 +237,14 @@ final class Templates {
         Map<String, Object> c = U.map(v);
         for (String k : c.keySet()) if (!List.of("characters", "things").contains(k)) return "cast: unknown part '" + k + "'";
         if (c.get("characters") != null) {
-            if (!(c.get("characters") instanceof List) || U.list(c.get("characters")).size() > 3) return "cast.characters is a list of 0 to 3";
+            if (!(c.get("characters") instanceof List) || U.list(c.get("characters")).size() > MAX_CHARS) return "cast.characters is a list of 0 to " + MAX_CHARS;
             for (Object o : U.list(c.get("characters"))) {
                 Map<String, Object> x = U.map(o);
-                for (String k : x.keySet()) if (!List.of("x", "lift", "size", "flip", "delay", "block", "settings", "moves").contains(k)) return "a character has x, lift, size, flip, delay, block, settings and moves";
+                for (String k : x.keySet()) if (!List.of("x", "lift", "size", "flip", "delay", "block", "settings", "moves", "enter", "exit", "path", "rotate", "opacity", "z").contains(k)) return "a character has x, lift, size, flip, delay, block, settings, moves, enter, exit, path, rotate, opacity and z";
+                String badLook = lookError(x);
+                if (badLook != null) return badLook;
+                String badMotion = motionError(x);
+                if (badMotion != null) return badMotion;
                 if (x.get("settings") != null && !(x.get("settings") instanceof Map)) return "a character's settings are {setting: value} for its Characters block";
                 if (x.get("moves") != null) {
                     if (!(x.get("moves") instanceof List) || U.list(x.get("moves")).size() > 6) return "a character's moves are a list of at most 6 movement ids";
@@ -253,17 +257,70 @@ final class Templates {
         }
         if (c.get("things") != null) {
             Map<String, Object> t = U.map(c.get("things"));
-            for (String k : t.keySet()) if (!List.of("size", "max", "items").contains(k)) return "cast.things has size, max and items";
-            if (!inRange(t.get("size"), 25, 300) || !inRange(t.get("max"), 0, 10)) return "things' size is 25–300 (%), max 0–10";
+            for (String k : t.keySet()) if (!List.of("size", "max", "items", "count").contains(k)) return "cast.things has size, max, count and items";
+            if (!inRange(t.get("count"), 0, MAX_THINGS)) return "cast.things.count is 0 to " + MAX_THINGS;
+            if (!inRange(t.get("size"), 25, 300) || !inRange(t.get("max"), 0, MAX_THINGS)) return "things' size is 25–300 (%), max 0–" + MAX_THINGS;
             if (t.get("items") != null) {   // each thing on its own: where, how big, how it moves, when it comes in
-                if (!(t.get("items") instanceof List) || U.list(t.get("items")).size() > 10) return "cast.things.items is a list of at most 10";
+                if (!(t.get("items") instanceof List) || U.list(t.get("items")).size() > MAX_THINGS) return "cast.things.items is a list of at most " + MAX_THINGS;
                 for (Object o : U.list(t.get("items"))) {
                     Map<String, Object> x = U.map(o);
-                    for (String k : x.keySet()) if (!List.of("x", "y", "size", "move", "delay").contains(k)) return "a thing has x, y, size, move and delay";
+                    for (String k : x.keySet()) if (!List.of("x", "y", "size", "move", "delay", "enter", "exit", "path", "flip", "rotate", "opacity", "z", "settings").contains(k)) return "a thing has x, y, size, move, delay, enter, exit, path, flip, rotate, opacity, z and settings";
+                    String badLook = lookError(x);
+                    if (badLook != null) return badLook;
+                    if (x.get("settings") != null) {   // its own Things-block settings: how it comes in, how much it moves, its backing, how it plays
+                        if (!(x.get("settings") instanceof Map)) return "a thing's settings are {enter, amount, backing, backing_colour, plays}";
+                        for (String sk : U.map(x.get("settings")).keySet()) if (!List.of("enter", "amount", "backing", "backing_colour", "plays").contains(sk)) return "a thing's own settings are enter, amount, backing, backing_colour and plays";
+                    }
+                    String badMotion = motionError(x);
+                    if (badMotion != null) return badMotion;
                     if (!inRange(x.get("x"), 0, 100) || !inRange(x.get("y"), 0, 100) || !inRange(x.get("size"), 3, 100) || !inRange(x.get("delay"), 0, 30)) return "a thing's x and y are 0–100 %, size 3–100 % of the width, delay 0–30 s";
                     if (x.get("move") != null && !List.of("still", "float", "sway", "wiggle", "breathe", "spin", "tilt", "pulse").contains(U.str(x, "move"))) return "a thing's move is still, float, sway, wiggle, breathe, spin, tilt or pulse";
                 }
             }
+        }
+        return null;
+    }
+    /** How many characters and things a template or a scene may have (2026-11-30: "any number"; these keep a frame drawable). */
+    static final int MAX_CHARS = 20, MAX_THINGS = 30;
+    static final List<String> ENTERS = List.of("block", "none", "fade", "pop", "zoom", "from-left", "from-right", "from-top", "from-bottom", "spin", "bounce", "flip", "blur", "swing", "grow", "wipe");
+    static final List<String> EXITS = List.of("none", "fade", "shrink", "to-left", "to-right", "to-top", "to-bottom", "spin", "flip", "blur", "fall", "pop-out", "wipe");
+    static final List<String> EASES = List.of("linear", "springy", "gentle", "snappy");
+    /** A cast member's own look in its place: rotate -180–180°, opacity 5–100 %, z 0–99 (its order, front is higher). */
+    static String lookError(Map<String, Object> x) {
+        for (String k : List.of("rotate", "opacity", "z")) if (x.get(k) != null && !(x.get(k) instanceof Number)) return k + " must be a number";
+        return inRange(x.get("rotate"), -180, 180) && inRange(x.get("opacity"), 5, 100) && inRange(x.get("z"), 0, 99) ? null : "rotate is -180–180, opacity 5–100, z 0–99";
+    }
+    /** How a cast member comes in (enter: {style, duration?}), goes out (exit: {style, at?: seconds before the end,
+     *  duration?}) and moves across the frame (path: {points: [{x, y}] 2–8, duration, mode: once | loop | pingpong, start?});
+     *  each may carry moves: [movement ids] done only during it. */
+    static String motionError(Map<String, Object> x) {
+        if (x.get("enter") != null) {
+            Map<String, Object> e = U.map(x.get("enter"));
+            if (!(x.get("enter") instanceof Map) || !ENTERS.contains(U.str(e, "style")) || !inRange(e.get("duration"), 0.1, 10)) return "enter is {style: " + String.join(" | ", ENTERS) + ", duration?: 0.1–10 s}";
+        }
+        if (x.get("exit") != null) {
+            Map<String, Object> e = U.map(x.get("exit"));
+            if (!(x.get("exit") instanceof Map) || !EXITS.contains(U.str(e, "style")) || !inRange(e.get("duration"), 0.1, 10) || !inRange(e.get("at"), 0, 60)) return "exit is {style: " + String.join(" | ", EXITS) + ", at?: seconds before the end, duration?}";
+        }
+        if (x.get("path") != null) {
+            Map<String, Object> p = U.map(x.get("path"));
+            if (!(x.get("path") instanceof Map)) return "path is {points, duration, mode}";
+            List<Object> pts = U.list(p.get("points"));
+            if (pts.size() < 2 || pts.size() > 8) return "a path has 2 to 8 points";
+            for (Object o : pts) { Map<String, Object> q = U.map(o); if (!(q.get("x") instanceof Number) || !(q.get("y") instanceof Number) || !inRange(q.get("x"), -20, 120) || !inRange(q.get("y"), -20, 120)) return "a path's points are {x, y} in % of the frame"; }
+            if (!(p.get("duration") instanceof Number) || !inRange(p.get("duration"), 0.5, 60)) return "a path's duration is 0.5–60 s";
+            if (p.get("mode") != null && !List.of("once", "loop", "pingpong").contains(U.str(p, "mode"))) return "a path's mode is once, loop or pingpong";
+            if (!inRange(p.get("start"), 0, 60)) return "a path's start is 0–60 s";
+        }
+        for (String ph : List.of("enter", "exit", "path")) {   // movements done only while it comes in, goes out or moves across
+            if (!(x.get(ph) instanceof Map)) continue;
+            Map<String, Object> pm = U.map(x.get(ph));
+            if (pm.get("ease") != null && !EASES.contains(U.str(pm, "ease"))) return ph + ".ease is linear, springy, gentle or snappy";
+            if (pm.get("face") != null && !(pm.get("face") instanceof Boolean)) return ph + ".face is true or false";
+            Object ms = U.map(x.get(ph)).get("moves");
+            if (ms == null) continue;
+            if (!(ms instanceof List) || U.list(ms).size() > 4) return ph + ".moves is a list of up to 4 movement ids";
+            for (Object m : U.list(ms)) { Map<String, Object> mv = Movements.get(String.valueOf(m)); if (mv == null || U.truthy(mv, "action")) return "no movement '" + m + "' (made of steps) in Catalog → Templates → Movements"; }
         }
         return null;
     }
@@ -275,7 +332,7 @@ final class Templates {
         if (!(v instanceof Map)) return "needs_own must be {characters, place, text}";
         Map<String, Object> m = U.map(v);
         for (String k : m.keySet()) if (!List.of("characters", "place", "text").contains(k)) return "needs_own: unknown part '" + k + "'";
-        if (m.get("characters") != null && (!(m.get("characters") instanceof Number n) || n.doubleValue() < 0 || n.doubleValue() > 3 || n.doubleValue() != Math.floor(n.doubleValue()))) return "needs_own.characters is 0 to 3";
+        if (m.get("characters") != null && (!(m.get("characters") instanceof Number n) || n.doubleValue() < 0 || n.doubleValue() > MAX_CHARS || n.doubleValue() != Math.floor(n.doubleValue()))) return "needs_own.characters is 0 to " + MAX_CHARS;
         for (String k : List.of("place", "text")) if (m.get(k) != null && !List.of("required", "optional", "none").contains(U.str(m, k))) return "needs_own." + k + " is required, optional or none";
         return null;
     }
@@ -403,8 +460,8 @@ final class Templates {
         return out;
     }
 
-    /** Why a scene's own pictures can't be used, or null: {place?: image id, characters?: [ids] (at most 3), things?: [ids] (at most 10: Spread evenly shows 5, other Things blocks 3),
-     *  thing_sizes?: [% for the 1st, 2nd, 3rd thing, 50 to 200; 100 = as the template says]}. */
+    /** Why a scene's own pictures can't be used, or null: {place?: image id, characters?: [ids] (at most MAX_CHARS), things?: [ids] (at most MAX_THINGS; more than a Things block shows are spread out),
+     *  thing_sizes?: [% for each thing, 50 to 200; 100 = as the template says], morphs?, layers?}. */
     static String picturesError(Object v) { return picturesError(v, null); }
 
     /** As above; with a video, a picture may also be one of its (or its project's) cards: character, place or thing. */
@@ -412,18 +469,20 @@ final class Templates {
         if (v == null) return null;
         if (!(v instanceof Map)) return "images must be {place, characters, things}";
         Map<String, Object> m = U.map(v);
-        for (String k : m.keySet()) if (!List.of("place", "characters", "things", "thing_sizes", "morphs").contains(k)) return "unknown part '" + k + "' (place, characters, things, thing_sizes or morphs)";
+        for (String k : m.keySet()) if (!List.of("place", "characters", "things", "thing_sizes", "morphs", "layers").contains(k)) return "unknown part '" + k + "' (place, characters, things, thing_sizes, morphs or layers)";
         String badMorph = morphsError(m.get("morphs"));
         if (badMorph != null) return badMorph;
+        String badLayers = layersError(m.get("layers"));
+        if (badLayers != null) return badLayers;
         if (m.get("thing_sizes") != null) {
-            if (!(m.get("thing_sizes") instanceof List<?> sz) || sz.size() > 10) return "thing_sizes must be a list of at most 10 sizes";
+            if (!(m.get("thing_sizes") instanceof List<?> sz) || sz.size() > MAX_THINGS) return "thing_sizes must be a list of at most " + MAX_THINGS + " sizes";
             for (Object o : sz) if (!(o instanceof Number n) || n.doubleValue() < 50 || n.doubleValue() > 200) return "each thing size is 50 to 200 (%)";
         }
         if (U.truthy(m, "place") && Cards.picture(reel, U.str(m, "place")) == null) return "no image or card '" + U.str(m, "place") + "'";
         for (String k : List.of("characters", "things")) {
             if (m.get(k) != null && !(m.get(k) instanceof List)) return k + " must be a list of image ids";
             List<Object> ids = U.list(m.get(k));
-            int most = k.equals("characters") ? 3 : 10;   // a scene draws up to 3 characters; up to 10 things (spread out as best fits; a block that shows fewer spreads them when given more)
+            int most = k.equals("characters") ? MAX_CHARS : MAX_THINGS;   // more than the template shows are spread out as best fits
             if (ids.size() > most) return "at most " + most + " " + k;
             for (Object id : ids) if (Cards.picture(reel, String.valueOf(id)) == null) return "no image or card '" + id + "'";
         }
@@ -441,7 +500,7 @@ final class Templates {
         if (v == null) return null;
         if (!(v instanceof Map)) return "morphs must be {place | characters.<n> | things.<n>: {brightness, blur, …}}";
         for (var e : U.map(v).entrySet()) {
-            if (!e.getKey().matches("place|characters\\.[0-2]|things\\.[0-9]")) return "morphs: no picture '" + e.getKey() + "' (place, characters.0 to 2, things.0 to 9)";
+            if (!e.getKey().matches("place|characters\\.\\d{1,2}|things\\.\\d{1,2}")) return "morphs: no picture '" + e.getKey() + "' (place, characters.<n>, things.<n>)";
             if (e.getValue() == null) continue;
             if (!(e.getValue() instanceof Map)) return "morphs → " + e.getKey() + " must be an object";
             for (var f : U.map(e.getValue()).entrySet()) {
@@ -459,6 +518,27 @@ final class Templates {
         return null;
     }
 
+    /** A scene's layers (its Layers tab): {"characters.<n>" | "things.<n>": {x?: 0–100 %, y?: % (a character's is how far it's
+     *  raised, -30–60; a thing's how far down, 0–100), size?: % (a character's height 5–150, a thing's width 2–150), rotate?: -180–180°,
+     *  opacity?: 5–100 %, z?: 0–99 (higher is in front), hide?: true}}; null when fine. */
+    static String layersError(Object v) {
+        if (v == null) return null;
+        if (!(v instanceof Map)) return "layers must be {characters.<n> | things.<n>: {x, y, size, rotate, opacity, z, hide}}";
+        for (var e : U.map(v).entrySet()) {
+            String k = e.getKey();
+            boolean ch = k.startsWith("characters.");
+            if (!k.matches("(characters|things)\\.\\d{1,2}")) return "layers: no picture '" + k + "' (characters.<n> or things.<n>)";
+            if (!(e.getValue() instanceof Map)) return "layers → " + k + " must be an object";
+            Map<String, Object> x = U.map(e.getValue());
+            for (String f : x.keySet()) if (!List.of("x", "y", "size", "rotate", "opacity", "z", "hide").contains(f)) return "layers → " + k + ": unknown setting '" + f + "' (x, y, size, rotate, opacity, z, hide)";
+            if (!inRange(x.get("x"), -20, 120) || !inRange(x.get("y"), ch ? -30 : -20, ch ? 60 : 120)) return "layers → " + k + ": x is -20–120 %, y " + (ch ? "-30–60 % (raised)" : "-20–120 % (down)");
+            if (!inRange(x.get("size"), ch ? 5 : 2, 150) || !inRange(x.get("rotate"), -180, 180) || !inRange(x.get("opacity"), 5, 100) || !inRange(x.get("z"), 0, 99)) return "layers → " + k + ": size " + (ch ? 5 : 2) + "–150 %, rotate -180–180, opacity 5–100, z 0–99";
+            for (String f : List.of("x", "y", "size", "rotate", "opacity", "z")) if (x.get(f) != null && !(x.get(f) instanceof Number)) return "layers → " + k + " → " + f + " must be a number";
+            if (x.get("hide") != null && !(x.get("hide") instanceof Boolean)) return "layers → " + k + " → hide is true or false";
+        }
+        return null;
+    }
+
     /** The pictures as kept: empty parts left out. */
     static Map<String, Object> cleanPictures(Object v) {
         Map<String, Object> m = U.map(v), out = new LinkedHashMap<>();
@@ -470,6 +550,9 @@ final class Templates {
         Map<String, Object> mo = new LinkedHashMap<>();   // each picture's morph (empty ones left out)
         for (var e : U.map(m.get("morphs")).entrySet()) if (e.getValue() instanceof Map<?, ?> x && !x.isEmpty()) mo.put(e.getKey(), e.getValue());
         if (!mo.isEmpty()) out.put("morphs", mo);
+        Map<String, Object> ly = new LinkedHashMap<>();   // each picture's layer (empty ones left out)
+        for (var e : U.map(m.get("layers")).entrySet()) if (e.getValue() instanceof Map<?, ?> x && !x.isEmpty()) ly.put(e.getKey(), e.getValue());
+        if (!ly.isEmpty()) out.put("layers", ly);
         return out;
     }
 
@@ -559,6 +642,9 @@ final class Templates {
     static String listsError(Map<String, Object> body, boolean video) {
         String badVideos = Videos.listError(body.get("videos"));   // its Videos (Components → Videos; Defaults for every video → Videos)
         if (badVideos != null) return badVideos;
+        String badVoices = Voice.voicesError(body.get("voices"));   // its named voices (Default settings → Voice)
+        if (badVoices != null) return badVoices;
+        if (!video) { String badStyles = Styles.picksError(body.get("styles")); if (badStyles != null) return badStyles; }   // its creation style (User instructions → Creation style)
         if (body.get("audios") != null) {   // Components → Audio: sounds from Catalog → Audios it uses
             if (!(body.get("audios") instanceof List) || U.list(body.get("audios")).size() > 60) return "audios must be a list of at most 60 ids from Catalog → Audios";
             for (Object o : U.list(body.get("audios"))) if (!Store.AUDIO.containsKey(String.valueOf(o))) return "there's no audio '" + o + "' in Catalog → Audios";
@@ -573,6 +659,8 @@ final class Templates {
 
     static void applyLists(Map<String, Object> target, Map<String, Object> body, boolean video) {
         Videos.applyList(target, body);
+        if (body.containsKey("voices")) { List<Object> vs = Voice.cleanVoices(body.get("voices")); if (vs.isEmpty()) target.remove("voices"); else target.put("voices", vs); }
+        if (!video && body.containsKey("styles")) { Map<String, Object> st = Styles.cleanPicks(body.get("styles")); if (st.isEmpty()) target.remove("styles"); else target.put("styles", st); Instructions.writeText(); }   // its instructions file (agents read its picks there)
         if (body.containsKey("audios")) {
             List<Object> ids = new ArrayList<>();
             for (Object o : U.list(body.get("audios"))) if (!ids.contains(String.valueOf(o))) ids.add(String.valueOf(o));

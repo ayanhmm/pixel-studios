@@ -1,0 +1,167 @@
+# Templates: how every studio-made scene is drawn
+
+Part of the Pixel Studios guide for AI agents. Start at [main.md](main.md); always follow the owner's instructions first ([user-instructions.md](user-instructions.md)) and the project's creation style. **This is the one place that explains templates in full** (2026-11-30). Other files only point here. When you make scenes from templates, read this whole file once.
+
+A scene made by the studio (`maker: render`) is drawn from a **template**: a recipe of nine **slots**, each filled by a **block**, plus each block's **settings**, plus an optional **cast** (who stands where and how each one moves). The scene supplies the pictures (place, characters, things), the words (narration, on-screen text) and its own changes. The owner sees templates in **Catalog → Templates** and blocks in **Catalog → Template blocks**. Movements and movable aspects are covered in [media.md](media.md).
+
+## 1. The nine slots and their blocks
+
+`GET /api/state` → `templates: {kinds, blocks, templates}`. Each block has `id`, `name`, `kind` (its slot), `settings` (with defaults) and `builtin`. Use block **ids** in data. Names work in documents too.
+
+| Slot | Built-in blocks (id) | Their settings |
+|---|---|---|
+| `layout` | `full-picture`, `one-centre`, `one-left-text-right`, `two-facing`, `text-only` | `text_at` (top / middle / bottom), `size` (character height %), `gap` |
+| `background` | `still`, `slow-zoom-in`, `slow-zoom-out`, `pan-left`, `pan-right`, `blur-behind`, `solid-colour` | `from`, `to`, `duration`, `distance`, `direction`, `blur`, `dim`, `colour`, `colour2`, `picture` |
+| `character` | `slide-in-left`, `slide-in-right`, `pop-in`, `fade-in`, `still-character`, `breathe`, **`talking`, `wave-hello`, `walk-in`** | `delay`, `enter`, `bob`, `amount`, `nod`, `blink`, `wave_for`, `from`, `walk` |
+| `things` | `things-corners`, `things-hero`, `things-beside`, `things-row`, `things-spread`, `things-none` | `size`, `support`, `count`, `at`, `enter`, `delay`, `move`, `amount`, `backing`, `backing_colour`, `plays` |
+| `big_text` | `gold-fade`, `typewriter`, `punch-centre`, `lower-third`, `no-text` | `font`, `colour`, `outline`, `bar`, `size`, `delay`, `speed` |
+| `captions` | `word-highlight`, `karaoke-bar`, `two-line`, `no-captions` | `font`, `colour`, `highlight`, `fill`, `size`, `position` |
+| `camera` | `camera-still`, `push-in`, `pull-out`, `camera-pan`, `zoom-on-face`, `shake` | `amount`, `duration`, `direction`, `distance`, `strength`, `delay` |
+| `transition` | `cut`, `crossfade`, `dip-to-black`, `flash`, `whip` | `duration`, `direction`, `colour` |
+| `sound` | `no-music`, `calm`, `upbeat`, `tense`, `epic`, `soft-devotional` (+ the owner's) | `track`, `volume`, `duck`, `fade` |
+
+The owner can also have **blocks of their own** (`POST /templates/blocks {from, name, values}`), some with their own keyframes (`custom`). Read each block's `instruction` before using it: the name alone doesn't say everything it does.
+
+**Who speaks:** the three character blocks in bold (`talking`, `wave-hello`, `walk-in`) all make **the first character** lip-sync the narration and nod. Give them only to the narrator. Everyone else gets `breathe`, `slide-in-left` / `slide-in-right`, `pop-in`, `fade-in` or `still-character` (see **Who speaks** in [media.md](media.md)).
+
+## 2. What a template is made of
+
+A template in `/state` looks like this: `{id, name, note, slots: {slot: block id}, settings: {slot: {key: value}}, needs, needs_own?, cast?, instructions, instructions_own?, builtin, base?, tags?}`.
+
+- **`needs`:** what a scene must give it: `{characters: n, place: required | optional | none, text: required | optional | none}`. It comes from its blocks and cast, or from **`needs_own`** when the owner sets it (characters 0–20).
+- **`instructions`:** the exact drawing spec the renderer follows: frame, places, timings. **`instructions_own`** is the owner's own text about the template, shown first. A scene's spec carries it as `template_notes`.
+- **`cast`:** see section 4.
+
+**The spec for one scene:** `GET /api/reels/<rid>/clips/<cid>/template-spec` returns the template, its `needs`, `template_notes`, `cast`, the effective `slots` (overrides applied) and the scene's pictures. Read it when a scene looks wrong.
+
+## 3. Choosing a template for a scene
+
+1. **Where to choose from:** a scene can use the project's templates and the video's own (`reel.templates`: Components → Templates). In a video document the top-level `templates: [names or ids]` sets the video's list.
+2. **What to check:** read the template's `note`, `needs`, `cast` and `template_notes`, plus the project's **creation style** (Camera & framing, Animation & motion, Pacing & editing…). Match `needs` with the right number of characters, a place when required, and on-screen text when required.
+3. **Keep one family:** stay in one template family per video (e.g. Cork wall · Punch / Picture / Presenter), so it looks like one design.
+4. **Usual roles in a short:**
+   - the hook is a Punch (big text) or a custom hook template
+   - explaining beats are Picture (place + things + lower-third label)
+   - the narrator is a Presenter
+   - the end is the Presenter with `wave-hello`
+
+## 4. The cast: who stands where, and how each one moves
+
+`POST /api/templates {id, cast}` with `cast = {characters: [...], things: {...}}`. Every value is checked; a wrong one is refused with the reason.
+
+**`cast.characters[n]`** (0–20 of them; the scene's `images.characters[n]` is drawn as cast member `n`):
+
+| Field | Range / values | Meaning |
+|---|---|---|
+| `x` | 0–100 | Across, % of the frame (centre of the character) |
+| `lift` | -30–60 | Raised above the bottom, % (feet position) |
+| `size` | 10–120 | Height, % of the frame |
+| `flip` | true / false | Mirrored |
+| `delay` | 0–30 s | When it comes in |
+| `block` | a Characters block id | Its own block (e.g. `breathe` for a silent figure, `talking` for the narrator) |
+| `settings` | `{key: value}` | That block's settings for it alone |
+| `moves` | up to 6 movement ids | Catalog movements **made of steps** it does throughout (actions like `walk`, `wave`, `talk` are refused) |
+| `enter` | `{style, duration 0.1–10, ease?, moves?}` | Its way in |
+| `exit` | `{style, at: s before the end 0–60, duration, ease?, moves?}` | Its way out |
+| `path` | `{points: [{x, y}] 2–8 (each -20–120), duration 0.5–60, mode: once / loop / pingpong, start 0–60, ease?, face?, moves?}` | Moves across the frame. For characters, `y` is how far it's raised. |
+| `rotate`, `opacity`, `z` | -180–180, 5–100, 0–99 | Turn, see-through, order (higher is in front) |
+
+**`cast.things`** = `{count 0–30, size 25–300, max 0–30, items: [...]}`. Each item goes with the scene's `images.things[n]`:
+
+| Field | Range / values | Meaning |
+|---|---|---|
+| `x`, `y` | 0–100 | Across and **down**, % of the frame. A thing with its own x and y is always drawn there. |
+| `size` | 3–100 | Width, % of the frame |
+| `move` | `still`, `float`, `sway`, `wiggle`, `breathe`, `spin`, `tilt`, `pulse` | Its loop while on screen |
+| `delay` | 0–30 s | When it comes in |
+| `enter`, `exit`, `path` | as for characters | (`path` `y` is down for things) |
+| `flip`, `rotate`, `opacity`, `z` | as above | |
+| `settings` | `{enter, amount, backing, backing_colour, plays}` | Its Things-block settings for it alone |
+
+**Styles and phase options**
+- **`enter.style`:** `block` (the block's own way in), `none`, `fade`, `pop`, `zoom`, `from-left`, `from-right`, `from-top`, `from-bottom`, `spin`, `bounce`, `flip`, `blur`, `swing`, `grow`, `wipe`.
+- **`exit.style`:** `none`, `fade`, `shrink`, `to-left`, `to-right`, `to-top`, `to-bottom`, `spin`, `flip`, `blur`, `fall`, `pop-out`, `wipe`.
+- **`ease`:** `linear`, `springy`, `gentle`, `snappy` (none = smooth).
+- **`face: true`:** mirrors the member on stretches of the path going left.
+- **Phase `moves`:** up to 4 step-movements done **only during** that phase: while coming in, while going out, or while moving along the path.
+
+**Placing them by eye (📐 Layers):** the template editor has a **📐 Layers** part on its left (under Cast): its own screen shows the scene with sample pictures, held when all are in and before anyone leaves; the owner drags each member there, orders them front to back and sets turn and see-through. It writes the same fields (`x`, `lift` / `y`, `size`, `rotate`, `opacity`, `z`). A scene changes its own in its template pop-up → 📐 Layers (`images.layers`, section 5). A thing its block finds no room for is shown faded there until it's placed.
+
+**Walking along a path:** legs only move if you give the path a step movement. The built-in `walk` is an action and is refused there. Use **"March step"** (`mv-ab5140`: legs, arms and head in rhythm), or make one with `POST /api/movements {name, steps: [{part, kind: swing|nod|bob|pulse|spin|blink|glow|shake, amount, speed, mirror}], when}`.
+
+## 5. Changing a template for one scene only
+
+Everything below lives on the clip, in `POST /api/reels/<rid>/clips/<cid>` or in a scene of a video document:
+- **`overrides`:** `{slot: block}`, e.g. `{"character": "breathe", "transition": "flash", "layout": "two-facing"}`.
+- **`template_settings`:** `{slot: {key: value}}`, e.g. `{"things": {"count": 3}, "transition": {"duration": 0.6}}`. When you switch a Things block, reset its settings or set `count`; old values carry over.
+- **Transition:** `overrides.transition` is how this scene goes into the next one.
+- **Background:** `bg: {same: true}` keeps the scene before's background, so only the foreground changes. `bg.motion` adds subtle background movement.
+- **Layers:** `images.layers` = `{"characters.<n>" | "things.<n>": {x, y, size, rotate, opacity, z, hide}}`, where one picture ends up in this scene. It wins over the cast.
+- **Size:** `images.thing_sizes` makes one thing bigger or smaller.
+
+**Rule of thumb:** a one-off change goes in the scene. A pattern used in two or more scenes, or in several videos, becomes a template.
+
+## 6. Making your own templates
+
+**When:** only when the owner asks for new or custom templates (e.g. "use customised templates in this scene"), or a User's instruction says so. Otherwise pick from the existing ones.
+
+1. **Copy a template from the video's family:** `POST /api/templates {from: <template id>, name: "<Series> · <role>", note: "<what it does, in one sentence>", slots?: {slot: block id}, settings?: {slot: {key: value}}}`. Names are unique; use the series name plus the role, e.g. "Salt March · Marchers". Returns the template with its `id`. Built-in templates can't be changed; yours can, with `{id, …}`.
+2. **Give it a cast** if it needs placed or moving members: `POST /api/templates {id, cast}` (section 4).
+3. **Optional:**
+   - `needs_own` when what it needs differs from its blocks (e.g. `{characters: 6}`)
+   - `instructions_own` only if the owner asked for notes
+   - tags only when the owner asks
+4. **List it on the video:** add it to the video's `templates` (the document's top-level list), so scenes may use it.
+5. **Tell the owner** which templates you made and what each does. Reuse them in the next video of the series rather than making near-copies.
+
+## 7. Timing and framing recipes (learned on the Salt March, 2026-11-30)
+
+**Timing**
+- **Scene length:** about the voice + 0.8 s. Seven scenes add 5.6 s on their own, so plan words for the target length (see the project's Pacing style), with no silent tails.
+- **Paths end inside the frame:** a path's `duration` must be shorter than the scene, and its last point inside the frame (x 10–90). Otherwise the scene ends empty (marchers who walked off at x 112).
+- **Staggering:** give each member a `start` 0.25–0.3 s apart. A crowd crossing in 3.5–4 s reads as purposeful.
+- **Exits are timed from the end:** `exit.at` counts from the scene's end. A crown that falls `at: 1.0` drops just as the line ends, which is good for a hook. The same thing coming back and falling in the payoff scene makes a strong callback.
+- **Order of arrival:** stagger props with `delay` (0.2 / 0.9 / 1.5 s), each with a different `enter` (grow, bounce, swing), so they land one after another, not all at once.
+
+**Framing**
+- **Keep the text bands clear:**
+  - big text sits in the top third with `text_at: top`, so keep props below about y 25 or beside it (x 80)
+  - `lower-third` labels sit around y 65–75
+  - subtitles take the bottom ~15%, so lift standing characters to 14–22 when subtitles are on
+- **Depth:** two rows, the back row smaller (size 26 vs 32), lifted more (+8) and with a lower `z`.
+
+## 8. Checks before and after building
+
+**Before:**
+1. Only the narrator has a talking block.
+2. Preview every reused picture once (one small sheet).
+3. Every place is 9:16.
+4. Each scene's `needs` is met.
+5. Import the document without `apply` and handle every issue.
+
+**After:**
+1. Check the total length (`final_duration`) against the target, and trim words if it's long.
+2. Make one sheet of 1–2 frames per scene from `final.mp4`. Look for:
+   - text over text or over faces
+   - pictures cut by the edge
+   - empty frames at a scene's end
+   - members off-frame
+3. Then re-time the sound effects to the final scene starts.
+
+## 9. Fixed issues (2026-11-30, round 9)
+
+- **Import cap (fixed):** importing a video no longer caps a scene at 3 characters (or 10 things): it takes 20 and 30, as the scene API does, and it now reads `images.layers` and `voice_pick` too. No workaround needed after the studio is restarted with it.
+- **Layers on a cast thing (fixed):** a thing with a way in or out that slides (`from-bottom`, `to-left`…) used to end up half its width right of (and half its height below) where it was placed, because the slide replaced its centring. "Salt March · Shore reveal" showed it (the crowd at about x 80 instead of 50). Things now sit exactly at their x and y. Check positions on the frame sheet after a rebuild; scenes made before the fix need making again.
+
+## 10. Worked example: the Salt March templates
+
+Five templates copied from the Cork wall family (2026-11-30). Use them as patterns.
+
+- **Salt March · Crown falls** (from Cork wall · Punch, background `slow-zoom-in`). The hook's crown lands on a spring, wobbles, then falls as the line ends:
+  `{"things": {"count": 1, "items": [{"x": 50, "y": 22, "size": 40, "move": "wiggle", "enter": {"style": "bounce", "duration": 0.7, "ease": "springy"}, "exit": {"style": "fall", "at": 1.0, "duration": 0.9}}]}}`
+- **Salt March · Marchers** (from Cork wall · Presenter, character `breathe`, transition `crossfade`). 6 silent marchers in two rows walk in step and stop in frame; a date pops in at the side:
+  `{"x": 10, "lift": 14, "size": 32, "z": 20, "block": "breathe", "enter": {"style": "fade", "duration": 0.3}, "path": {"points": [{"x": -12, "y": 14}, {"x": 88, "y": 14}], "duration": 3.6, "mode": "once", "start": 0, "ease": "gentle", "face": true, "moves": ["mv-ab5140"]}}`
+  Each next member starts 0.25 s later and ends 13% further left. Back-row members have lift 22, size 26, z 10. Thing: `{x: 82, y: 30, size: 20, enter: pop, move: float}`.
+- **Salt March · Dadaji asks** (from Presenter). The narrator (`talking`) enters `from-right`, `springy`, with `moves: ["m-arm-swing"]` during the way in; a scroll swings in at x 80, y 26.
+- **Salt March · Map facts** (from Cork wall · Picture). Three props at x 50/28/72, delays 0.2/0.9/1.5, entering grow/bounce/swing, then moving tilt/float/sway.
+- **Salt March · Shore reveal** (from Picture). The crowd rises `from-bottom` (`gentle`); the crown pops in and falls (`exit fall at 0.8`).

@@ -180,6 +180,49 @@ final class Voice {
     static String cut(String s, int n) { return s.length() <= n ? s : s.substring(0, n - 1).strip() + "…"; }
 
     // ------------------------------------------------------------ making it
+    // ------------------------------------------------------------ a project's voices (2026-11-30)
+    /** A project's named voices: [{id "pv-…", name, model?, voice?, style?, speed?, language?, default?}] (at most 12). */
+    static String voicesError(Object v) {
+        if (v == null) return null;
+        if (!(v instanceof List) || U.list(v).size() > 12) return "voices must be a list of at most 12 {name, model, voice, style, speed, language}";
+        int defaults = 0;
+        for (Object o : U.list(v)) {
+            Map<String, Object> x = U.map(o);
+            for (String k : x.keySet()) if (!List.of("id", "name", "model", "voice", "style", "speed", "language", "default", "note").contains(k)) return "a voice has id, name, model, voice, style, speed, language, default and note";
+            if (U.str(x, "name").isBlank() || U.str(x, "name").length() > 40) return "each voice needs a name of at most 40 characters";
+            if (U.truthy(x, "model")) { Map<String, Object> e = LocalModels.entry(U.str(x, "model")); if (e == null || !U.str(e, "role").equals("voice")) return "“" + U.str(x, "name") + "”: its model must be a voice model in Connections"; }
+            if (U.str(x, "voice").length() > 60 || U.str(x, "note").length() > 200) return "a voice's voice is at most 60 characters, its note 200";
+            if (!U.str(x, "style").isEmpty() && !STYLES.contains(U.str(x, "style"))) return "a voice's style is plain or expressive";
+            if (x.get("speed") != null && (!(x.get("speed") instanceof Number n) || n.doubleValue() < 0.5 || n.doubleValue() > 2)) return "a voice's speed is 0.5 to 2";
+            if (U.truthy(x, "default")) defaults++;
+        }
+        return defaults > 1 ? "only one voice can be the default" : null;
+    }
+    static List<Object> cleanVoices(Object v) {
+        List<Object> out = new ArrayList<>();
+        for (Object o : U.list(v)) {
+            Map<String, Object> x = U.clean(U.map(o));
+            x.put("id", U.truthy(x, "id") ? U.str(x, "id") : "pv-" + U.hex(3));
+            x.put("name", U.str(x, "name").strip());
+            if (!U.truthy(x, "default")) x.remove("default");
+            out.add(x);
+        }
+        return out;
+    }
+    /** The voice a scene speaks with: its own pick (a project voice), "same" (the scene before's, followed back), else
+     *  the project's default voice (or its first); null when the project has none (the project's settings are used). */
+    static Map<String, Object> voiceOf(Map<String, Object> reel, Map<String, Object> clip) {
+        List<Map<String, Object>> vs = U.maps(Model.project(reel).get("voices"));
+        if (vs.isEmpty()) return null;
+        List<Map<String, Object>> cs = U.maps(reel.get("clips"));
+        int at = cs.indexOf(clip);
+        String pick = U.str(clip, "voice_pick");
+        while (pick.equals("same") && at > 0) { at--; pick = U.str(cs.get(at), "voice_pick"); }
+        for (Map<String, Object> v : vs) if (U.str(v, "id").equals(pick)) return v;
+        for (Map<String, Object> v : vs) if (U.truthy(v, "default")) return v;
+        return vs.get(0);
+    }
+
     static Map<String, Object> modelFor(Map<String, Object> reel, String asked) {
         Map<String, Object> eff = Scenes.effective(Model.project(reel), reel);
         String id = !asked.isBlank() ? asked : U.str(eff, "voice_model");
@@ -255,6 +298,7 @@ final class Voice {
     }
 
     static Api.Resp make(String rid, String cid, Map<String, Object> body) {
+        body = new LinkedHashMap<>(body == null ? Map.of() : body);   // the scene's project voice is added to it below
         Map<String, Object> reel, clip, project;
         boolean expressive;
         String lang, voice, title;
@@ -265,6 +309,15 @@ final class Voice {
             if (clip == null) return Api.Resp.err(404, "Clip not found");
             project = Model.project(reel);
             Map<String, Object> eff = Scenes.effective(project, reel);
+            Map<String, Object> pv = voiceOf(reel, clip);   // the scene's voice (a project voice), if the project has named voices
+            if (pv != null) {
+                if (!U.truthy(body, "model") && U.truthy(pv, "model")) body.put("model", U.str(pv, "model"));
+                if (!U.truthy(body, "voice") && U.truthy(pv, "voice")) body.put("voice", U.str(pv, "voice"));
+                if (!U.truthy(body, "style") && U.truthy(pv, "style")) body.put("style", U.str(pv, "style"));
+                if (!U.truthy(body, "language") && U.truthy(pv, "language")) body.put("language", U.str(pv, "language"));
+                if (pv.get("speed") instanceof Number n && !body.containsKey("speed_x")) body.put("speed_x", n.doubleValue());
+                body.put("_voice_name", U.str(pv, "name"));
+            }
             String style = STYLES.contains(U.str(body, "style")) ? U.str(body, "style") : U.str(eff, "voice_style");
             expressive = style.equals("expressive");
             lang = U.truthy(body, "language") ? U.str(body, "language") : U.str(eff, "language").isBlank() ? "hinglish" : U.str(eff, "language");
@@ -290,7 +343,8 @@ final class Voice {
             List<double[]> spans = new ArrayList<>();   // where each piece is spoken in the joined voice (s)
             double at = 0;
             for (Piece pc : pcs) {
-                byte[] req = Json.write(U.obj("text", pc.text(), "language", lang, "voice", voice, "speed", Math.round(pc.speed() * 1000) / 1000.0)).getBytes(StandardCharsets.UTF_8);
+                double sx = body.get("speed_x") instanceof Number nx ? nx.doubleValue() : 1;   // the project voice's own speed
+                byte[] req = Json.write(U.obj("text", pc.text(), "language", lang, "voice", voice, "speed", Math.round(pc.speed() * sx * 1000) / 1000.0)).getBytes(StandardCharsets.UTF_8);
                 HttpResponse<byte[]> r = post(e, "/speak", req, "application/json", Map.of());
                 LocalModels.used(U.str(e, "id"));
                 if (r.statusCode() != 200) return Api.Resp.err(502, U.str(e, "name") + " couldn't speak “" + cut(pc.text(), 60) + "”: it answered " + r.statusCode() + ".");
@@ -338,7 +392,7 @@ final class Voice {
                 Store.AUDIO.put(U.str(a, "id"), a);
                 Store.writeJson(Library.audioDir().resolve(U.str(a, "id") + ".json"), a);
                 Map<String, Object> v = U.obj("audio", U.str(a, "id"), "file", Store.udRel(dst), "duration", dur, "style", expressive ? "expressive" : "plain",
-                        "model", U.str(e, "id"), "voice", voice, "language", lang, "lines", (long) pcs.size(), "made", U.stamp());
+                        "model", U.str(e, "id"), "voice", voice, "language", lang, "lines", (long) pcs.size(), "made", U.stamp(), "voice_name", U.str(body, "_voice_name"));
                 if (words != null && !words.isEmpty()) v.put("words", words);
                 v.put("said", said(clip));   // what it said, so Compile can tell when the scene's words changed since
                 clip.put("voice", v);
@@ -365,7 +419,7 @@ final class Voice {
      *  compared by Compile; when they differ the voice is out of date and is made again. */
     static String said(Map<String, Object> clip) {
         Map<String, Object> w = new java.util.LinkedHashMap<>();
-        for (String k : List.of("narration", "lines", "emotion", "intensity", "speed", "pause_after")) w.put(k, clip.get(k));
+        for (String k : List.of("narration", "lines", "emotion", "intensity", "speed", "pause_after", "voice_pick")) w.put(k, clip.get(k));
         return Integer.toHexString(Json.write(w).hashCode());
     }
 

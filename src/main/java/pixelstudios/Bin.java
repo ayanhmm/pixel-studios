@@ -117,6 +117,7 @@ final class Bin {
             case "watermark" -> readInto(Store.WATERMARKS, Layout.dir("watermarks").resolve(id + ".json"));
             case "project" -> readInto(Store.PROJECTS, Store.projectPath(id));
             case "instruction" -> Instructions.load();
+            case "style" -> Styles.load();
             case "movement" -> Movements.load();
             case "aspect" -> Aspects.load();
             case "template", "block" -> Templates.reload();

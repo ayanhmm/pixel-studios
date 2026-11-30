@@ -25,3 +25,24 @@ The owner's own rules for AI agents: how they like scripts written, projects set
 `POST /api/instructions {title, text, group?, enabled?, by?, project?}` adds one (`project`: a project's own) (`group`: a topic such as "Language & voice", "Tools & models", "Pictures & media", "Scripts & style", "Projects & videos", "Posting & safety", "Other", or one of the owner's own from `/state` → `instruction_topics`); `POST /api/instructions/<id> {…}` changes one (e.g. `{enabled: false}`); `DELETE /api/instructions/<id>`. Topics: `POST /instructions/topics {name}`, `…/topics/rename {from, to}`, `…/topics/remove {name}` (its cards move to "Other").
 
 **Suggesting one:** add it with `by` set to your name (e.g. `"Claude"`) and `enabled: false` unless the owner asked you to turn it on, and tell the owner. For a new owner with no instructions yet, offer a few from [sample-user-instructions.md](sample-user-instructions.md): they pick the ones they want.
+
+## Creation style: where skills are kept (2026-11-30)
+
+Besides rules, the owner keeps **creation styles** (User's instructions → Creation style): ways to make things, written like skills, under headers (Visual style, Character design, Colour & light, Places & backgrounds, Camera & framing, Animation & motion, Narration & tone, Story & script, Music & sound, Pacing & editing, Text & captions, Thumbnails & covers, and the owner's own). A style has no on/off; **a project picks at most one per header**, and you follow its picks for everything you make for that project: scripts, image prompts, characters, places, scenes, music, thumbnails.
+
+- **Where:** a project's picks, with each style's full text, are under **## Creation style** in `user-data/work/project-instructions/<project id>.md`. The whole library is `user-data/work/creation-styles.md` (read a style there when the owner names one).
+- **Order:** the agents guide's safety rules, then the owner's instructions (the project's win for that project), then its creation style, then the guide's defaults. A header with no pick: choose what fits.
+- **API (only when the owner asks):** `GET /api/styles`; `POST /api/styles {header, title, text, by?}` (`by`: your name when you suggest one); `POST /api/styles/<id>`; `DELETE /api/styles/<id>`; `POST /api/styles/headers {name}`; a project's picks: `POST /api/projects {id, styles: {header: style id}}`. Samples: `GET /api/styles/samples` (`agents/sample-creation-styles.md`).
+
+### Saving a skill
+
+The owner's word for a reusable way of making something is often **skill**. In Pixel Studios, **a skill is a Creation style card**:
+
+- **When:** the owner says "save this as a skill / style", "remember to draw them like this", "always narrate like that for this series"; or, while working, you settle a way of making something that will be wanted again (a character design, a colour look, a walk cycle's feel, a pacing rule).
+- **Which header:** the one it's about (Visual style, Character design, Colour & light, Places & backgrounds, Camera & framing, Animation & motion, Narration & tone, Story & script, Music & sound, Pacing & editing, Text & captions, Thumbnails & covers). If none fits, make one with `POST /api/styles/headers {name}` (only when the owner agrees).
+- **How to write it:** like a skill: what it looks or sounds like, the exact choices (colours as hex, sizes, speeds, words to use), what to do and what never to do, short enough to follow every time. Title: a short name the owner will recognise ("Cork wall history look", "Dadaji's voice").
+- **Save:** `POST /api/styles {header, title, text, by: "<your name>"}`. Then, if it's for a project, pick it there: `POST /api/projects {id, styles: {...its picks, "<header>": "<new id>"}}` (keep its other picks). Tell the owner what you saved and where.
+- **Not a skill:** a rule ("never post without me", "Hinglish by default") is a **user instruction** (`POST /api/instructions`); a picture or a drawn component is an **image** (save components on their own, see [media.md](media.md)); a template is a **template**.
+- **Before writing a new one,** read `user-data/work/creation-styles.md`: change an existing style (`POST /api/styles/<id>`) rather than making a near copy, unless the owner wants both.
+- **In a project document** (`pixel-studios-project`, see [video-json.md](video-json.md)): `project.styles: {header: "<title of one of the owner's styles>" | {title, text}}`; one given as `{title, text}` that the owner doesn't have yet is made as a card when the project is imported.
+

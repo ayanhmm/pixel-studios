@@ -263,7 +263,9 @@ public final class Api {
         st.put("templates", Templates.out());
         st.put("local_models", LocalModels.list());
         st.put("instructions", Instructions.list());   // Concepts → User's instructions
-        st.put("instruction_topics", Instructions.topics());   // blocks and templates (Resources → Templates)
+        st.put("instruction_topics", Instructions.topics());
+        st.put("styles", Styles.list());   // User's instructions → Creation style
+        st.put("style_headers", Styles.headers());   // blocks and templates (Resources → Templates)
         st.put("library", Extras.library());
         List<Object> aud = new ArrayList<>(), imgs = new ArrayList<>();
         for (Object a : Library.list(Store.AUDIO)) aud.add(Library.audioOut(U.map(a)));
@@ -467,6 +469,7 @@ public final class Api {
         if (r == null) r = AgentScripts.route(q);
         if (r == null) r = Templates.route(q);
         if (r == null) r = Instructions.route(q);
+        if (r == null) r = Styles.route(q);   // User's instructions → Creation style
         if (r == null) r = Movements.route(q);   // Catalog → Templates → Movements
         if (r == null) r = Aspects.route(q);   // Catalog → Templates → Movable aspects
         if (r == null) r = Bin.route(q);   // Settings → Recently deleted   // the owner's own rules for AI agents (Concepts → User's instructions)

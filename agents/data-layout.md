@@ -16,6 +16,9 @@ work/reels/<title>--<id>/reel.json, script.md, clips/<clip-id>.json, images/ (it
                     publish/<platform>/<account-id>.json   (one record per account the video goes to)
 work/ideas/<idea-id>.json   (the Idea Board)
 work/agent-scripts/<name>.json   (scripts from AI agents, waiting for review; done/ and discarded/ after)
+work/instructions/<id>.json, work/instruction-topics.json, work/user-instructions.md   (User's instructions → Global Instructions: one card per file; the .md holds the ones that are on)
+work/project-instructions/<project-id>.md   (a project's own instructions that are on, and its Creation style picks with their full text; written by the studio)
+work/styles/<cs-id>.json, work/style-headers.json, work/creation-styles.md   (User's instructions → Creation style: the owner's skills, one card per file; the .md lists them all)
 work/bin/<id>/item.json, files/   (Recently deleted: each deleted thing's files at their old paths, until restored or deleted for good)
 work/exports/   (copies you exported: finished videos, formats, single cropped clips, and backups "Pixel Studios backup <date> <time>.zip"; never overwritten; work/exports/.incoming/ holds a backup being brought back, for an hour)
 branding/library/<id>.json (captions and hashtags), branding/watermarks/<id>.json (+ pictures/), branding/watermark-folders.json

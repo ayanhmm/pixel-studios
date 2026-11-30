@@ -254,6 +254,80 @@
               }
             }
           }
+        },
+        "voices": {
+          "type": "array",
+          "maxItems": 12,
+          "description": "Voices of this project (Default settings → Voice): named voices, each a voice model with its own voice, style, speed and language; one is the default (scenes without a voice_pick speak with it). A scene's voice_pick names one of them.",
+          "items": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "model": {
+                "type": "string",
+                "description": "a voice model's id (Connections → Audio based); empty = the project's"
+              },
+              "voice": {
+                "type": "string"
+              },
+              "style": {
+                "enum": [
+                  "plain",
+                  "expressive"
+                ]
+              },
+              "speed": {
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 2
+              },
+              "language": {
+                "type": "string"
+              },
+              "default": {
+                "type": "boolean"
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "who it is and how it sounds (agents read it)"
+              }
+            }
+          }
+        },
+        "styles": {
+          "type": "object",
+          "description": "Its creation style (its page → User instructions → Creation style): one style per header, the way its videos should look, sound and move (like skills). {header: the title of one of your styles under that header (User's instructions → Creation style), or {title, text} for a style to add (made as your card when the project is imported)}. Headers: Visual style, Character design, Colour & light, Places & backgrounds, Camera & framing, Animation & motion, Narration & tone, Story & script, Music & sound, Pacing & editing, Text & captions, Thumbnails & covers, or one of yours.",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "title",
+                  "text"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "text": {
+                    "type": "string",
+                    "maxLength": 6000
+                  }
+                }
+              }
+            ]
+          }
         }
       }
     },
@@ -319,7 +393,27 @@
           "Story card",
           "Talking character"
         ],
-        "template": "Story card"
+        "template": "Story card",
+        "styles": {
+          "Visual style": "Flat cel anime",
+          "Narration & tone": {
+            "title": "Warm storyteller",
+            "text": "Narrated like a grandparent telling a story: warm, simple sentences, a pause before the twist, gentle humour, never preachy."
+          }
+        },
+        "voices": [
+          {
+            "name": "Narrator",
+            "style": "expressive",
+            "speed": 1.1,
+            "default": true
+          },
+          {
+            "name": "Dadaji",
+            "note": "an old man, slow and kind",
+            "speed": 0.9
+          }
+        ]
       },
       "images": [
         {

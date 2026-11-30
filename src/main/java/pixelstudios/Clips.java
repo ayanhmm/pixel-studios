@@ -175,11 +175,17 @@ final class Clips {
                         String bad = Videos.bgError(body.get("bg"), reel);
                         if (bad != null) return Api.Resp.err(400, "BG: " + bad);
                     }
+                    if (body.containsKey("voice_pick")) {   // which of the project's voices speaks it: "" (the default), "same" (the scene before's), or a voice's id
+                        String vp = U.str(body, "voice_pick");
+                        if (!vp.isEmpty() && !vp.equals("same") && U.maps(Model.project(reel).get("voices")).stream().noneMatch(x -> U.str(x, "id").equals(vp)))
+                            return Api.Resp.err(400, "voice_pick is \"\", \"same\" or one of the project's voices");
+                    }
                     String badScene = Scenes.sceneError(body);
                     if (badScene == null) badScene = Templates.tweaksError(reel, clip, body);   // its own settings for its template's parts
                     if (badScene != null) return Api.Resp.err(400, "Scene: " + badScene);
                     Scenes.applyScene(clip, body);   // narration, on-screen text, camera, length, maker
                     for (String k : List.of("prompt", "crop", "description", "brand", "edit", "name", "image_refs")) if (body.containsKey(k)) clip.put(k, body.get(k));
+                    if (body.containsKey("voice_pick")) { if (U.str(body, "voice_pick").isEmpty()) clip.remove("voice_pick"); else clip.put("voice_pick", U.str(body, "voice_pick")); }
                     if (body.containsKey("images")) {   // empty or null = the story's pictures again
                         Map<String, Object> pics = Templates.cleanPictures(body.get("images"));
                         if (pics.isEmpty()) clip.remove("images"); else clip.put("images", pics);

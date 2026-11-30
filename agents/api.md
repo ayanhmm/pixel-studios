@@ -61,11 +61,18 @@ Base URL: `http://127.0.0.1:8765/api`. Request bodies are JSON (`Content-Type: a
 | `POST /projects {id, audios}` | `[audio ids]` | Components → Audio: the sounds a project uses. |
 | `GET /aspects`; `POST /aspects`; `DELETE /aspects/<id>` | `{id, name, description?, tags (character / place / thing), pivot?, positions?: [{id, name, note?}]}` | Catalog → Templates → Movable aspects: the named parts drawings can have. |
 | `POST /movements {id, variants}` | `[{tags, steps, when?}]` | A movement's ways for kinds of picture (built-in movements accept only this). |
-| `POST /templates {id, cast}` | `{characters?: [{x?, lift?, size?, flip?, delay?, block?}] (0–3), things?: {size?, max?}}` or `null` | A template's cast: how many characters and how each stands and moves; its things. |
-| `POST /templates {id, needs_own}` | `{characters?: 0–3, place?, text?: required \| optional \| none}` (`{}` = from its blocks) | A template's What it needs, set by the owner; `needs` is the result. |
+| `POST /templates {id, cast}` | `{characters?: [{x, lift, size, flip, delay, block, settings, moves, enter, exit, path, rotate, opacity, z}] (0–20), things?: {count, size, max, items: [{x, y, size, move, delay, enter, exit, path, flip, rotate, opacity, z, settings}] (0–30)}}` or `null` | A template's cast: who stands where and how each one moves. Every field and range: **[templates.md](templates.md) §4**. |
+| `POST /templates {id, needs_own}` | `{characters?: 0–20, place?, text?: required \| optional \| none}` (`{}` = from its blocks) | A template's What it needs, set by the owner; `needs` is the result. |
+| `GET /reels/<rid>/clips/<cid>/template-spec` | — | Exactly what the scene's template will draw: frame, template, `needs`, `template_notes`, `cast`, effective `slots` and the scene's pictures (see [templates.md](templates.md) §2). |
+| `POST /templates {id, instructions_own}` | text or `null` | The owner's own words for a template (shown first in its `instructions`, and as `template_notes` in a scene's spec). |
 | `POST /reels/<rid> {posted}` | `{where?, url?}` or `null` | Marked as posted by hand (another app or account); counts as posted. |
 | `POST /reels/<rid>/publish/<platform>/<account>/mark` | `{posted: true, url?}` or `{posted: false}` | Marked as posted there by hand (`manual: true`), or not posted. |
-| `GET /instructions?project=<pid>` | — | A project's own user instructions: `{instructions, enabled_text, file}` (`file` = `work/project-instructions/<pid>.md`). |
+| `GET /instructions?project=<pid>` | — | A project's own user instructions: `{instructions, enabled_text, file}` (`file` = `work/project-instructions/<pid>.md`; it also holds the project's **Creation style** picks). |
+| `GET /styles` | — | Creation style (the owner's skills): `{styles: [{id "cs-…", header, title, text, by, created, updated}], headers, file}` (`file` = `work/creation-styles.md`). Also in `/state` → `styles`, `style_headers`. |
+| `POST /styles` | `{header, title, text, by?}` | Save a style (a skill) under a header; `by`: your name when you write one. `POST /styles/<id>` changes one (its header can't change while a project picks it); `DELETE /styles/<id>` (projects that picked it lose that pick; Recently deleted). |
+| `POST /styles/headers` | `{name}` | A header of the owner's own (`…/headers/rename {from, to}`: projects' picks follow; `…/headers/remove {name}`: only when empty). The 12 built-in headers stay. |
+| `GET /styles/samples` | — | Sample styles (`agents/sample-creation-styles.md`): `[{header, title, text, have}]`. |
+| `POST /projects {id, styles}` | `{header: style id}` | A project's creation style, one per header (`{}` = none). Agents follow the picks. |
 | `POST /projects/<pid>/images` | as `POST /reels/<rid>/images` | A project's common characters, places and things (`project.images`, pictures in `user-data/media/images/project-images/<pid>/`), with the same `DELETE …/images/<sid>`, `…/image`, `…/await`, `…/cancel`. Every video in the project can name them in a clip's `image_refs`, next to its own. |
 | `POST /watermarks/folders` | `{name, from?}` | Add a watermark folder, or rename `from` (its watermarks move with it). `DELETE /watermarks/folders/<name>` removes it (its watermarks stay, outside folders). |
 | `DELETE /watermarks/<id>` | | Delete it (new builds leave it off) |
