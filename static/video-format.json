@@ -446,11 +446,11 @@
           },
           "overrides": {
             "type": "object",
-            "description": "Scene tab → Change the template for this scene only: {slot: block}, e.g. {\"things\": \"Spread evenly\"} (slots: layout, background, character, things, big_text, captions, camera, transition, sound)."
+            "description": "✎ Change the template for this scene only (a pop-up in the Scene tab): {slot: block}, e.g. {\"things\": \"Spread evenly\"} or {\"transition\": \"Crossfade\"} (how this scene goes into the next one; without it, the template's). Slots: layout, background, character, things, big_text, captions, camera, transition, sound."
           },
           "template_settings": {
             "type": "object",
-            "description": "Scene tab → its blocks' settings for this scene: {slot: {setting: value}}, e.g. {\"things\": {\"count\": 8}}."
+            "description": "The same pop-up: its blocks' settings for this scene only: {slot: {setting: value}}, e.g. {\"things\": {\"count\": 8}} or {\"transition\": {\"duration\": 0.8}}."
           },
           "image_refs": {
             "type": "array",

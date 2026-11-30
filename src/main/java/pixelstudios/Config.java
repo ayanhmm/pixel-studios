@@ -97,7 +97,7 @@ public final class Config {
 
     /** Connections' sections, as the screen names them: video (AI sites that make video), clipping (cut long videos into
      *  shorts), captions, audio, images, scoring (rates a generation against what it was meant to show; not used yet). */
-    public static final java.util.List<String> KINDS = java.util.List.of("video", "clipping", "captions", "audio", "images", "scoring", "background-removal");   // background-removal: cuts a picture's subject out (a prop without a background)
+    public static final java.util.List<String> KINDS = java.util.List.of("video", "clipping", "captions", "audio", "images", "scoring", "background-removal", "render");   // render (2026-11-30): renderers (a scene described → a video), apart from generators   // background-removal: cuts a picture's subject out (a prop without a background)
     /** settings.txt line names → the section each fills: "…site" lines are websites, "…api" lines open APIs. The older
      *  names (site, clipsite, capsite, scoresite) still work. */
     /** The kinds of media a scorer or background remover works on (Connections → Video / Image / Audio based). */

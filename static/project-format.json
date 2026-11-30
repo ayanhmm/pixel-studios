@@ -32,7 +32,7 @@
         },
         "site": {
           "type": "string",
-          "description": "Its video site (Connections → Video) or clipping site (Connections → Clipping), by name or id. This decides what the project does: generation or clipping."
+          "description": "Its video site (Connections → Video) or clipping site (Connections → Clipping), by name or id. This decides what the project does: generation or clipping. It can be a video generator, a clipping site, or a renderer (Connections → Video based → Renderers, e.g. HyperFrames on this Mac)."
         },
         "topic": {
           "type": "string",
@@ -217,6 +217,43 @@
         "accounts": {
           "type": "object",
           "description": "Where its videos may be posted: {instagram: [account ids], youtube: [account ids]} (accounts already connected; others are left out)."
+        },
+        "audios": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Components → Audio: sounds from Catalog → Audios this project uses, by name or id (Default settings → Sound lists them first). One not found is left out."
+        },
+        "instructions": {
+          "type": "array",
+          "maxItems": 50,
+          "description": "The project's own user instructions (its page → User instructions): rules for AI agents that apply to this project only, on top of the owner's. Agents read them in user-data/work/project-instructions/<project id>.md.",
+          "items": {
+            "type": "object",
+            "required": [
+              "title",
+              "text"
+            ],
+            "properties": {
+              "title": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "group": {
+                "type": "string",
+                "description": "Its topic, e.g. Language & voice (default Other)."
+              },
+              "enabled": {
+                "type": "boolean",
+                "description": "On (default) or off."
+              }
+            }
+          }
         }
       }
     },

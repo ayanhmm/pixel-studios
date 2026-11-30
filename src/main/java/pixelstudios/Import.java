@@ -881,6 +881,7 @@ final class Import {
             for (String k : doc.keySet()) if (!PROJECT_TOP.contains(k)) note("unknown:" + k, k, "Not a part of a project (project, images, videos), so it's left out.");
             Map<String, Object> pin = doc.get("project") instanceof Map<?, ?> m ? U.map(m) : null;
             if (pin == null) return Api.Resp.err(400, "A project needs its settings in \"project\": {name, site, …} (see the format: /project-format.json).");
+            instructions.clear();
             Map<String, Object> pb = projectBody(pin);
             if (pb == null) return Api.Resp.ok(U.obj("ok", true, "applied", false, "summary", summary, "issues", issues, "blocked", "The project needs a name and a site."));
             // its common images, checked the way a video's are (a stand-in video that's never kept)
@@ -920,6 +921,7 @@ final class Import {
             }
             summary.put("project", U.str(pb, "name"));
             summary.put("images_added", (long) images.size());
+            summary.put("instructions", (long) instructions.size());
             // each video, checked against the project-to-be (or, when importing, made in it)
             List<Object> videos = doc.get("videos") instanceof List<?> l ? new ArrayList<>(l) : new ArrayList<>();
             if (doc.get("videos") != null && !(doc.get("videos") instanceof List)) note("videos", "videos", "videos must be a list of videos (each in the video format): left out.");
@@ -947,6 +949,10 @@ final class Import {
             Api.Resp made = Api.handleLocked(new Api.Req("POST", List.of("projects"), new LinkedHashMap<>(pb), new byte[0], null, ""));
             if (made == null || made.status() != 200) return made == null ? Api.Resp.err(500, "The project couldn't be made.") : made;
             String pid = U.str(U.map(made.body()), "id");
+            for (Map<String, Object> ins : instructions) {   // its own user instructions, as cards of this project
+                Map<String, Object> body = new LinkedHashMap<>(ins); body.put("project", pid); body.put("by", "import");
+                Api.handleLocked(new Api.Req("POST", List.of("instructions"), body, new byte[0], null, ""));
+            }
             for (Map<String, Object> im : images) {
                 Api.Resp r = Api.handleLocked(new Api.Req("POST", List.of("projects", pid, "images"), im.get("gen") == null ? U.obj("kind", im.get("kind"), "name", im.get("name"), "notes", im.get("notes"))
                         : U.obj("kind", im.get("kind"), "name", im.get("name"), "notes", im.get("notes"), "gen", im.get("gen")), new byte[0], null, ""));
@@ -974,13 +980,16 @@ final class Import {
             return Api.Resp.ok(U.obj("ok", true, "applied", true, "summary", summary, "issues", issues, "project", project == null ? U.obj("id", pid) : project));
         }
 
+        /** The project's own user instructions from the document, made as its cards once it exists. */
+        final List<Map<String, Object>> instructions = new ArrayList<>();
+
         /** The project's settings, each checked on its own as New project checks it; a bad one is an issue and left out.
          *  Null when it can't be made (no name, or no video or clipping site). */
         Map<String, Object> projectBody(Map<String, Object> in) {
             Map<String, Object> b = new LinkedHashMap<>();
             List<String> known = new ArrayList<>(Api.PROJECT_FIELDS);
             known.addAll(Scenes.VIDEO_KEYS);
-            known.addAll(List.of("templates", "videos", "emotions", "id"));
+            known.addAll(List.of("templates", "videos", "emotions", "id", "audios", "instructions"));
             for (String k : in.keySet()) if (!known.contains(k)) note("project." + k, "project → " + k, "Not a setting of a project, so it's left out.");
             String name = U.str(in, "name").strip();
             if (name.isEmpty()) { note("project.name", "project → name", "A project needs a name."); return null; }
@@ -989,7 +998,7 @@ final class Import {
             // its site: a video or clipping site, by id or name
             String sref = U.str(in, "site").strip(), site = null;
             List<String> ok = new ArrayList<>();
-            for (var e : Config.allSites().entrySet()) if (List.of("video", "clipping").contains(Config.siteKind(e.getValue()))) ok.add(e.getKey());
+            for (var e : Config.allSites().entrySet()) if (List.of("video", "clipping", "render").contains(Config.siteKind(e.getValue()))) ok.add(e.getKey());
             if (ok.contains(sref)) site = sref;
             else for (String id : ok) if (U.str(Config.allSites().get(id), "name").equalsIgnoreCase(sref) || Run.slug(U.str(Config.allSites().get(id), "name")).equals(Run.slug(sref))) site = id;
             if (site == null) {
@@ -1083,6 +1092,29 @@ final class Import {
                     i++;
                 }
                 b.put("videos", ids);
+            }
+            if (in.containsKey("audios")) {   // Components → Audio: sounds from Catalog → Audios, by name or id
+                List<Object> ids = new ArrayList<>();
+                int i = 0;
+                for (Object o : U.list(in.get("audios"))) {
+                    String r = String.valueOf(o).strip(), id = Store.AUDIO.containsKey(r) ? r : null;
+                    if (id == null) { List<String> hits = new ArrayList<>(); for (var e : Store.AUDIO.entrySet()) if (U.str(e.getValue(), "name").equalsIgnoreCase(r)) hits.add(e.getKey()); if (hits.size() == 1) id = hits.get(0); }
+                    if (id == null) note("project.audios[" + i + "]", "project → audios → " + r, "No sound called “" + r + "” in Catalog → Audios (add it there first): left out.");
+                    else if (!ids.contains(id) && ids.size() < 60) ids.add(id);
+                    i++;
+                }
+                b.put("audios", ids);
+            }
+            if (in.containsKey("instructions")) {   // the project's own user instructions (its User instructions tab)
+                int i = 0;
+                if (!(in.get("instructions") instanceof List) || U.list(in.get("instructions")).size() > 50) note("project.instructions", "project → instructions", "instructions must be a list of at most 50 {title, text, group?, enabled?}: left out.");
+                else for (Object o : U.list(in.get("instructions"))) {
+                    Map<String, Object> x = U.map(o);
+                    String t = U.str(x, "title").strip(), tx = U.str(x, "text").strip();
+                    if (t.isEmpty() || t.length() > 100 || tx.isEmpty() || tx.length() > 4000) note("project.instructions[" + i + "]", "project → instructions", "Each needs a title (at most 100 characters) and its text (at most 4,000): left out.");
+                    else instructions.add(U.obj("title", t, "text", tx, "group", U.str(x, "group").isBlank() ? "Other" : U.str(x, "group").strip(), "enabled", !Boolean.FALSE.equals(x.get("enabled"))));
+                    i++;
+                }
             }
             if (in.containsKey("emotions")) { String bad = Voice.emotionsError(in.get("emotions")); if (bad == null) b.put("emotions", in.get("emotions")); else note("project.emotions", "project → emotions", bad + ": left out."); }
             return b;

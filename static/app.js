@@ -8,7 +8,7 @@ let S = { sites: [], projects: [], reels: [], connections: {}, config: {} };
 // /connections/<group>/<section>; the older one-part ones (/connections/video, /connections/scoring…) still open.
 const CONN_GROUPS = [
   ["video", "Video based", "video-sites", [["sites", "generation", "Generation", "video", "", "video-sites"], ["clip-sites", "clipping", "Clipping", "clipping", "", "video-clipping"],
-    ["score-video", "scoring", "Scoring", "scoring", "video", "scoring"], ["bg-video", "background-removal", "Background removal", "background-removal", "video", "background-removal"]]],
+    ["render-sites", "renderers", "Renderers", "render", "", "video-sites"], ["score-video", "scoring", "Scoring", "scoring", "video", "scoring"], ["bg-video", "background-removal", "Background removal", "background-removal", "video", "background-removal"]]],
   ["image", "Image based", "images", [["images", "generation", "Generation", "images", "", "images"], ["score-sites", "scoring", "Scoring", "scoring", "image", "scoring"],
     ["bg-sites", "background-removal", "Background removal", "background-removal", "image", "background-removal"]]],
   ["audio", "Audio based", "audio", [["audio", "generation", "Generation", "audio", "", "audio"], ["cap-sites", "captions", "Captions", "captions", "", "captions"],
@@ -17,7 +17,7 @@ const CONN_PAGE = {};
 CONN_GROUPS.forEach(([g, gl, gic, subs]) => subs.forEach(([pg, sub, l, kind, medium, ic]) => { CONN_PAGE[pg] = { group: g, groupLabel: gl, groupIcon: gic, sub, label: l, kind, medium, icon: ic }; }));
 const CONN_ADDR = Object.fromEntries(Object.entries(CONN_PAGE).map(([pg, x]) => [pg, `${x.group}/${x.sub}`]));
 const ADDR_CONN = { ...Object.fromEntries(Object.entries(CONN_ADDR).map(([k, v]) => [v, k])),
-  video: "sites", clipping: "clip-sites", captions: "cap-sites", audio: "audio", images: "images", image: "images", scoring: "score-sites", "background-removal": "bg-sites" };   // older addresses
+  video: "sites", clipping: "clip-sites", captions: "cap-sites", audio: "audio", images: "images", image: "images", scoring: "score-sites", "background-removal": "bg-sites", render: "render-sites" };   // older addresses
 let view = parseHash();
 // Page choices only (sorting, filters, folded groups, theme). Carried over from the app's old name once.
 const prefs = JSON.parse(localStorage.getItem("pixelstudios-prefs") || localStorage.getItem("reelstudio-prefs") || "{}");
@@ -300,7 +300,7 @@ function platformIcon(pl, size = 18) {
 }
 
 // ------------------------------------------------------------ rendering
-const PAGES = ["home", "all", "compiling", "bg-sites", "bg-video", "score-video", "score-audio", "ideas", "instructions", "library", "hashtags", "captions", "inbox", "watermarks", "templates", "template", "cap-sites", "score-sites", "audio", "images", "clip-sites", "help-clipping", "help-instagram", "help-ideas", "help-inbox", "help-templates", "help-catalog", "help-local", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
+const PAGES = ["home", "all", "compiling", "render-sites", "bg-sites", "bg-video", "score-video", "score-audio", "ideas", "instructions", "library", "hashtags", "captions", "inbox", "watermarks", "templates", "template", "cap-sites", "score-sites", "audio", "images", "clip-sites", "help-clipping", "help-instagram", "help-ideas", "help-inbox", "help-templates", "help-catalog", "help-local", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
 // The guides (⚙ ▾ → How to use) are a page of their own, without the left menu. The ← in the top bar goes to the
 // intro page everywhere else; on the guides it goes back to the page you were on before opening them.
 const isGuide = (pg) => pg === "help" || pg.startsWith("help-");
@@ -2194,7 +2194,7 @@ function projectSelect(id, current, blank = "No project", attrs = "") {
   }).join("");
   return `<span class="pp-wrap"><select ${id ? `id="${id}"` : ""} ${attrs} hidden><option value="">${esc(blank)}</option>${S.projects.map((p) => `<option value="${esc(p.id)}" ${p.id === current ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>
     <button type="button" class="ghost size-btn pp-btn" aria-haspopup="true" aria-expanded="false">${cur ? avatar(cur, 16) : ""}<span class="pp-cur">${esc(cur ? cur.name : blank)}</span><span class="size-caret">▾</span></button>
-    <div class="size-menu pp-menu" hidden><button type="button" class="pp-item ${current ? "" : "on"}" data-v="">${esc(blank)}</button>
+    <div class="size-menu pp-menu" hidden>${S.projects.length > 10 ? `<input type="search" class="pp-q" placeholder="Search ${S.projects.length} projects…" aria-label="Search projects">` : ""}<button type="button" class="pp-item ${current ? "" : "on"}" data-v="">${esc(blank)}</button>
       ${S.projects.filter((p) => !folderOf(p)).map(item).join("")}${folders}</div></span>`;
 }
 document.addEventListener("click", (e) => {
@@ -2461,7 +2461,7 @@ function liveSitePop() {
 }
 function siteModal(x) {
   const used = S.projects.filter((s) => s.site === x.id), l = x.limit || { count: 0, per: "day" }, ld = x.limit_default || { count: 0, per: "day" };
-  const marks = ["video", "clipping"].includes(siteKind(x));
+  const marks = ["video", "clipping", "render"].includes(siteKind(x));
   modal(`<div class="site-pop" data-site="${esc(x.id)}">
     <div class="row" style="gap:14px;align-items:center">
       ${x.local ? `<span class="sp-icon">${siteIcon(x, 64)}</span>` : `<label class="sp-icon" data-tip="Change its icon (a picture of yours)">${siteIcon(x, 64)}<input type="file" class="sp-icon-file" accept="image/*,.heic" hidden></label>`}
@@ -2625,13 +2625,14 @@ function wireMarks(ed) {
   draw();
 }
 
-const SITE_KINDS = ["video", "clipping", "captions", "audio", "images", "scoring", "background-removal"];   // Connections' sections, named as on screen
+const SITE_KINDS = ["video", "clipping", "captions", "audio", "images", "scoring", "background-removal", "render"];   // Connections' sections, named as on screen
 const OLD_KIND = { generation: "video", caption: "captions", image: "images" };   // older names
 const siteKind = (x) => { const k = OLD_KIND[x?.kind] || x?.kind; return SITE_KINDS.includes(k) ? k : "video"; };
-const KIND_PAGE = { video: "sites", clipping: "clip-sites", captions: "cap-sites", audio: "audio", images: "images", scoring: "score-sites", "background-removal": "bg-sites" };   // a kind's page (scorers and removers: see connPageOf)
+const KIND_PAGE = { video: "sites", clipping: "clip-sites", captions: "cap-sites", audio: "audio", images: "images", scoring: "score-sites", "background-removal": "bg-sites", render: "render-sites" };   // a kind's page (scorers and removers: see connPageOf)
 const MEDIUM_WORD = { image: "pictures", video: "videos", audio: "sounds" };
 const KIND_INFO = {
   video: ["Video", "AI sites that make video from your words. Free plans change often, so check each one."],
+  render: ["Renderers", "Tools that turn a described scene (a template, a JSON timeline, HTML or code) into a finished video, rather than making it from words: renderer websites and open APIs, and renderers on this Mac (HyperFrames draws the studio's own scenes). A project can be made on one. Free plans change often, so check each one."],
   clipping: ["Clipping", "Sites that turn a long video into short clips: they find the moments, reframe to 9:16 and add captions. A clipping project keeps the long video's link with each short. Every free plan has limits (watermark, 720p, or clips kept only a few days), so check each one."],
   captions: ["Captions", "Sites that add animated captions to a finished video. On a video's page, <b>Final video → Captions</b> exports the video, opens the site, and picks up the captioned video when you download it; that version is then the one posted."],
   audio: ["Audio", "Sites that find or make music and voices, and voice models on this Mac. Your own audio files are in <a href=\"/catalog/audios\">Catalog → Audios</a>. Check each track's licence before posting, especially on a monetised account."],
@@ -3639,7 +3640,7 @@ const TAGF = {}, TAGF_OPEN = {};
 // ---- Long dropdowns get a search (2026-11-30): pressing a <select> with more than 12 choices opens a list with a
 // search box on top (shown only while it's open) instead of the plain menu. Typing narrows it; arrows move, Enter picks,
 // Escape closes. Picking sets the select's value and sends "input" and "change", so everything wired to it still works.
-const SEL_SEARCH_MIN = 12;
+const SEL_SEARCH_MIN = 10;   // more than 10 choices: the searchable list, 10 tall, the rest by scrolling
 let SEL_POP = null;
 function closeSelPop() { SEL_POP?.el.remove(); SEL_POP = null; }
 function openSelPop(sel) {
@@ -3651,7 +3652,7 @@ function openSelPop(sel) {
   (sel.closest("dialog") || document.body).appendChild(el);
   const r = sel.getBoundingClientRect(), below = window.innerHeight - r.bottom;
   Object.assign(el.style, { left: `${Math.max(6, Math.min(r.left, window.innerWidth - Math.max(r.width, 260) - 6))}px`, minWidth: `${Math.max(r.width, 260)}px`,
-    ...(below > 280 || below > r.top ? { top: `${r.bottom + 2}px`, maxHeight: `${Math.max(180, below - 12)}px` } : { bottom: `${window.innerHeight - r.top + 2}px`, maxHeight: `${Math.max(180, r.top - 12)}px` }) });
+    ...(below > 360 || below > r.top ? { top: `${r.bottom + 2}px`, maxHeight: `${Math.max(180, Math.min(360, below - 12))}px` } : { bottom: `${window.innerHeight - r.top + 2}px`, maxHeight: `${Math.max(180, Math.min(360, r.top - 12))}px` }) });
   const list = $(".sel-list", el), q = $(".sel-q", el);
   let at = 0, shown = [];
   const draw = () => {
@@ -3691,6 +3692,14 @@ document.addEventListener("keydown", (e) => {   // Space or Alt+↓ on a long dr
 }, true);
 window.addEventListener("scroll", (e) => { if (SEL_POP && !e.target.closest?.(".sel-pop")) closeSelPop(); }, true);
 window.addEventListener("resize", closeSelPop);
+// The project picker's search: typing keeps the projects that match (their folders open while searching).
+document.addEventListener("input", (e) => {
+  const q = e.target.closest?.(".pp-q");
+  if (!q) return;
+  const w = q.value.trim().toLowerCase(), menu = q.closest(".pp-menu");
+  $$(".pp-item", menu).forEach((b) => { b.hidden = !!w && !b.textContent.toLowerCase().includes(w); });
+  $$("details", menu).forEach((d) => { if (w) d.open = true; d.hidden = !!w && !$$(".pp-item", d).some((b) => !b.hidden); });
+});
 // A box at the start of a row of tag buttons: typing keeps only the tags that match (Enter picks the only one left).
 const tagFind = (n) => n > 6 ? `<input type="search" class="tag-q" placeholder="Find a tag (${n})…" aria-label="Find a tag" data-nodirty>` : "";
 document.addEventListener("input", (e) => {
@@ -3981,7 +3990,7 @@ const MV = { id: "", st: null, sel: "talk", mode: "" };
 function movesPanel(x, embedded = false) {
   if (MV.id !== x.id) Object.assign(MV, { id: x.id, st: JSON.parse(JSON.stringify(x.moves || {})), sel: "talk", mode: "" });
   return `<div class="mv-box"><div class="mv-grid"><div class="mv-left"></div>
-      <div class="mv-right"><div class="row" style="gap:8px;flex-wrap:wrap"><b>Try it</b>${tryWith()}<button type="button" class="ghost small mv-go">▶ Play</button></div>
+      <div class="mv-right"><div class="row" style="gap:8px"><b class="mv-playing">Playing</b><span class="grow"></span><button type="button" class="ghost small icon-only mv-go" data-tip="Play it again" aria-label="Play it again">↻</button></div>
         <div class="mv-stage tp-stage"></div><div class="mv-sel"></div></div></div>
     ${embedded ? `<div class="muted" style="font-size:12px;margin-top:10px">They're kept with the drawing when you add it.</div>` : `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button type="button" class="ghost mv-reset">Back to as built</button><button type="button" class="mv-save">Save movements</button></div>`}</div>`;
 }
@@ -4031,14 +4040,19 @@ function wireMovesPanel(root, x, opts = {}) {
   };
   const cur = () => (MV.sel.startsWith("c") ? st.custom[Number(MV.sel.slice(1))] : (st.moves[MV.sel] ||= {}));
   const tidy = () => { Object.keys(st.moves).forEach((k) => { if (!Object.keys(st.moves[k]).length) delete st.moves[k]; }); };
+  // what plays is the chosen card on its own (the others still), in the scene that shows it: waving, walking in, else talking
   const play = () => {
-    let moves = JSON.parse(JSON.stringify(st));
-    if (MV.mode === "new") { const f = readMovementForm($(".mv-sel", box)); moves = { ...moves, custom: [...(moves.custom || []), { steps: f.steps, when: f.when }] }; }
-    playMoves($(".mv-stage", box), opts.pic ? { ...opts.pic(), tags: x.tags || [] } : { url: "/" + x.url, tags: x.tags || [] }, moves, $(".mv-with", box).value, x.name);
+    const all = JSON.parse(JSON.stringify(st)), quiet = Object.fromEntries(Object.keys(MOVE_ACTS).map((k) => [k, { on: false }]));
+    let moves, motion = "talk", label = "";
+    if (MV.mode === "new") { const f = readMovementForm($(".mv-sel", box)); moves = { moves: { ...quiet, talk: all.moves.talk || {} }, custom: [{ steps: f.steps, when: f.when }] }; label = f.name || "The new movement"; }
+    else if (MV.sel.startsWith("c")) { const c = all.custom[Number(MV.sel.slice(1))]; moves = { moves: { ...quiet, talk: all.moves.talk || {} }, custom: c ? [{ ...c, on: true }] : [] }; label = movementOf(c?.movement)?.name || c?.name || "Move"; }
+    else { const a = MV.sel; moves = { moves: { ...quiet, [a]: { ...(all.moves[a] || {}), on: true }, ...(a === "nod" ? { talk: all.moves.talk || {} } : {}) } }; motion = a === "wave" ? "wave" : a === "walk" ? "walk-in" : "talk"; label = MOVE_ACTS[a]?.[1] || a; }
+    $(".mv-playing", box).textContent = `Playing: ${label}`;
+    playMoves($(".mv-stage", box), opts.pic ? { ...opts.pic(), tags: x.tags || [] } : { url: "/" + x.url, tags: x.tags || [] }, moves, motion, x.name);
   };
   box.addEventListener("click", async (e) => {
     const card = e.target.closest("[data-sel]"), add = e.target.closest("[data-add]");
-    if (card) { MV.sel = card.dataset.sel; MV.mode = ""; draw(); return; }
+    if (card) { MV.sel = card.dataset.sel; MV.mode = ""; draw(); play(); return; }
     if (add) { st.custom.push({ movement: add.dataset.add }); MV.sel = "c" + (st.custom.length - 1); MV.mode = ""; draw(); play(); return; }
     if (e.target.closest(".mv-add")) { MV.mode = "add"; drawSel(); return; }
     if (e.target.closest(".mv-new")) { MV.mode = "new"; drawSel(); play(); return; }
@@ -4078,7 +4092,6 @@ function wireMovesPanel(root, x, opts = {}) {
     tidy(); draw(); play();
   });
   $(".mv-go", box).onclick = play;
-  $(".mv-with", box).onchange = play;
   const save = async (mv) => {
     const d = await call("POST", `images/${x.id}`, { moves: (mv.custom || []).length || Object.keys(mv.moves || {}).length ? mv : null }).catch(() => null);
     if (!d) return;
@@ -4088,7 +4101,7 @@ function wireMovesPanel(root, x, opts = {}) {
     $("#modal").close();
   };
   wireMovesPanel.play = play;
-  if (opts.embedded) { draw(); return; }
+  if (opts.embedded) { draw(); play(); return; }
   $(".mv-save", box).onclick = () => { tidy(); save({ ...(Object.keys(st.moves).length ? { moves: st.moves } : {}), ...(st.custom.length ? { custom: st.custom } : {}) }); };
   $(".mv-reset", box).onclick = () => { if (confirm("Back to how it moves as built (every change here goes)?")) save({}); };
   $("#modal").addEventListener("close", () => { $(".mv-stage", box)?._stop?.(); MV.id = ""; }, { once: true });
@@ -4474,10 +4487,12 @@ function drawBoard(mode = "character") {
     const have = new Set(LAYERS.map(([k]) => k)), list = (S.aspects || []).filter((a) => (a.tags || []).includes(KIND_TAG) && !(a.positions ? a.positions.map((p) => `${a.id}-${p.id}`) : [a.id]).every((k) => have.has(k)));
     const box = document.createElement("div");
     box.className = "dc-partpick";
-    box.innerHTML = list.length ? list.map((a) => `<button type="button" class="mv-card" data-asp="${esc(a.id)}"><b>${esc(a.name)}</b><span class="muted">${esc(a.description || "")}</span><code class="muted" style="font-size:11px">ps-${esc(a.id)}${a.positions ? `-{${a.positions.map((p) => esc(p.id)).join(",")}}` : ""}</code></button>`).join("")
-      : `<div class="muted" style="font-size:12px">Every movable part for a ${esc(KIND_TAG)} is already here. Add new kinds in Catalog → Templates → Movable aspects.</div>`;
+    box.innerHTML = (list.length > 3 ? `<input type="search" class="dc-part-q" placeholder="Search ${list.length} parts…" aria-label="Search parts">` : "") + (list.length ? list.map((a) => `<button type="button" class="mv-card" data-asp="${esc(a.id)}" data-text="${esc([a.id, a.name, a.description, ...(a.tags || [])].join(" ").toLowerCase())}"><b>${esc(a.name)}</b><span class="muted">${esc(a.description || "")}</span><code class="muted" style="font-size:11px">ps-${esc(a.id)}${a.positions ? `-{${a.positions.map((p) => esc(p.id)).join(",")}}` : ""}</code></button>`).join("")
+      : `<div class="muted" style="font-size:12px">Every movable part for a ${esc(KIND_TAG)} is already here. Add new kinds in Catalog → Templates → Movable aspects.</div>`);
     $(".dc-partpick", root)?.remove();
     $(".dc-addpart", root).parentElement.after(box);
+    $(".dc-part-q", box)?.addEventListener("input", (e) => { const q = e.target.value.trim().toLowerCase(); $$("[data-asp]", box).forEach((b) => { b.hidden = !!q && !b.dataset.text.includes(q); }); });
+    setTimeout(() => $(".dc-part-q", box)?.focus(), 0);
     box.addEventListener("click", (e) => {
       const b = e.target.closest("[data-asp]"); if (!b) return;
       const a = (S.aspects || []).find((x) => x.id === b.dataset.asp), behind = mode === "character" ? $('g[data-layer="body"]', svg) : null;
@@ -6028,7 +6043,7 @@ const suggest = (list) => { const id = "dl-" + (++dlN); return [id, `<datalist i
 // Who makes the scenes: one dropdown, and "Another video site…" opens a second one with the sites.
 // The value ("site", "render", "custom", "site:<id>" or empty) lives in a hidden field with the given attributes.
 function makerPick(attrs, cur, firstLabel) {
-  const sites = S.sites.filter((x) => ["video", "clipping"].includes(siteKind(x)));
+  const sites = S.sites.filter((x) => ["video", "clipping", "render"].includes(siteKind(x)));
   const other = String(cur || "").startsWith("site:");
   const makers = RO().makers || [["site", "On the project's video site"], ["render", "Made by the studio from a template"], ["custom", "Custom scene written by Claude"]];
   return `<span class="maker-pick"><select class="mk-main"><option value="">${esc(firstLabel)}</option>${makers.map(([k, l]) => `<option value="${k}" ${cur === k ? "selected" : ""}>${esc(l)}</option>`).join("")}
@@ -8974,6 +8989,7 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
   const B = (k) => blockOf(slots[k]) || (k === "things" && blockOf("things-corners")) || { motion: "none", settings: [] };   // a template from before the Things slot: small in the corners
   const val = (k, key) => { const s = (B(k).settings || []).find((x) => x.key === key); return settings[k]?.[key] ?? s?.default; };
   const num = (k, key, d) => { const v = Number(val(k, key)); return Number.isFinite(v) && val(k, key) !== "" && val(k, key) != null ? v : d; };
+  const valOuter = val, numOuter = num;   // a character of the cast can have its own (below)
   const layout = B("layout"), bg = B("background"), ch = B("character"), chBase = ch, castC = Array.isArray(settings.cast?.characters) ? settings.cast.characters : [], th = B("things"), bt = B("big_text"), cap = B("captions"), cam = B("camera"), tr = B("transition"), snd = B("sound");
   const n = Array.isArray(settings.cast?.characters) ? castC.length : layout.needs?.characters ?? 0, fontCss = (k) => { const f = fontOf(val(k, "font")); return `font-family:'${f.css}';font-weight:${f.weight}`; };
   const textAt = layout.motion === "one-left" ? "right" : val("layout", "text_at") || "top";
@@ -9027,6 +9043,8 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
     const mv = movesOf(pic), on = (a) => mv.moves?.[a]?.on !== false, sp = (a) => Number(mv.moves?.[a]?.speed) || 1, am = (a) => mv.moves?.[a]?.amount ?? 1;   // ✎ Edit → Movements
     const ptags = tagsOfPic(pic), ovr = (a) => mv.moves?.[a]?.steps || wayFor((S.movements || []).find((m) => m.action === a), ptags)?.steps || null;   // its own way of an action, or its kind's
     const cc = castC[i] || {}, ch = blockOf(cc.block) || chBase;   // this character's place in the cast: its own move block
+    const val = (k, key) => { if (k !== "character") return valOuter(k, key); if (cc.settings?.[key] != null) return cc.settings[key]; const cb = blockOf(cc.block); return cb ? (cb.settings || []).find((x) => x.key === key)?.default : valOuter(k, key); };   // its own settings
+    const num = (k, key, d) => { if (k !== "character") return numOuter(k, key, d); const v = Number(val(k, key)); return Number.isFinite(v) && val(k, key) !== "" && val(k, key) != null ? v : d; };
     const walk = ch.motion === "walk-in", side = walk ? (val("character", "from") === "right" ? 1 : -1) : 0;
     const delay = num("character", "delay", 0) + (Number(cc.delay) || i * 0.25), enter = walk ? num("character", "walk", 1.8) : num("character", "enter", 0.7);
     const from = ch.motion === "slide-left" || (walk && side < 0) ? "translateX(-180%)" : ch.motion === "slide-right" || (walk && side > 0) ? "translateX(180%)" : "";
@@ -9066,7 +9084,8 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
         if (["eyes", "eye-l", "eye-r", "head", "leg-l", "leg-r"].includes(part) || PA[part]) return;
         P(part, [A(`ip${part}${i}`, frames, dur / sp("idle"), delay + enter, { iter: "infinite", fill: "none", easing: easing || "ease-in-out" })]);
       });
-      ownMoves(mv, rig.parts, `c${i}`, delay + enter, said, P, A, ptags);   // moves of its own
+      ownMoves(mv, rig.parts, `c${i}`, delay + enter, said, P, A, ptags);
+      if ((cc.moves || []).length) ownMoves({ custom: cc.moves.map((m) => ({ movement: m })) }, rig.parts, `c${i}k`, delay + enter, said, P, A, ptags);   // the template's movements for this character   // moves of its own
       Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .c${i} .p-${part}{${anims(list)}}`));
     }
     const outer = ch.motion === "fade" || (ch.motion === "wave" || ch.motion === "talk") ? A(`c${i}`, "from{opacity:0}to{opacity:1}", ch.motion === "fade" ? enter : 0.5, delay)
@@ -9085,8 +9104,8 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
   // (behind the characters), beside the character, or a row by the text. Sizes are % of the frame's width.
   // Once in, a thing keeps moving (Moves: auto gives each thing a different gentle one), and a thing drawn as an SVG with
   // named parts (ps-tail, ps-wing-l, ps-eyes…, see THING_PARTS) moves those parts too: a tail wags, wings flap.
-  const thingMove = (i, d) => {
-    const old = num("things", "bob", 0), m0 = val("things", "move") || (old ? "float" : "still"), a = num("things", "amount", old || 4) / 4;
+  const thingMove = (i, d, own = "") => {
+    const old = num("things", "bob", 0), m0 = own || val("things", "move") || (old ? "float" : "still"), a = num("things", "amount", old || 4) / 4;
     const m = m0 === "auto" ? ["sway", "float", "breathe"][i % 3] : m0, t = d + 0.7, o = { iter: "infinite", fill: "none" }, k = 1 + i * 0.13;   // each thing a little out of step
     return m === "float" ? A(`tf${i}`, `0%,100%{translate:0 0}50%{translate:0 -${(3 * a).toFixed(2)}%}`, 2.2 * k, t, o)
       : m === "sway" ? A(`tf${i}`, `0%,100%{rotate:-${(3 * a).toFixed(2)}deg}50%{rotate:${(3 * a).toFixed(2)}deg}`, 2.6 * k, t, o)
@@ -9114,13 +9133,17 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
     Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .t${i} .p-${part}{${anims(list)}}`));
   };
   const thingBox = (u, i, w, x, y, behind) => {
+    const it = settings.cast?.things?.items?.[i] || {};   // this thing's own place, size, move and entrance (the template's cast)
+    if (Number.isFinite(it.x)) x = it.x;
+    if (Number.isFinite(it.y)) y = it.y;
+    if (Number.isFinite(it.size)) w = it.size;
     w = w * Math.min(200, Math.max(50, Number(content.thingSizes?.[i]) || 100)) / 100 * (Number(settings.cast?.things?.size) || 100) / 100;   // this scene's own size for it, and the template's
-    const enter = val("things", "enter") || "pop", d = num("things", "delay", 0.9) + i * 0.3;
+    const enter = val("things", "enter") || "pop", d = Number.isFinite(it.delay) ? it.delay : num("things", "delay", 0.9) + i * 0.3;
     const a = enter === "fade" ? A(`th${i}`, "from{opacity:0}to{opacity:1}", 0.7, d)
       : enter === "slide" ? A(`th${i}`, "from{opacity:0;transform:translateY(35%)}to{opacity:1;transform:none}", 0.7, d, { easing: "cubic-bezier(.2,.8,.3,1)" })
       : A(`th${i}`, "0%{transform:scale(0)}70%{transform:scale(1.12)}100%{transform:scale(1)}", 0.5, d, { easing: "cubic-bezier(.2,.8,.3,1)" });
     const ft = fitOf(u), at = fitPlace(ft);
-    const f = thingMove(i, d), mv = at + moveOrigin(val("things", "move") === "auto" ? ["sway", "float", "breathe"][i % 3] : val("things", "move"), ft);
+    const f = thingMove(i, d, it.move), mv = at + moveOrigin(it.move || (val("things", "move") === "auto" ? ["sway", "float", "breathe"][i % 3] : val("things", "move")), ft);
     const rig = typeof u === "object" && u?.svg ? rigSvg(u.svg, `${id}t${i}`, "xMidYMid meet") : null, url = typeof u === "object" ? u?.url : u;
     if (rig) thingParts(rig, i, d, { ...movesOf(u), _pic: u });
     const lt = rig ? "" : lottieOf(url);   // a saved LottieFiles animation: played by lottie-web (its still shows until it starts)
@@ -9593,7 +9616,7 @@ const ASP_PIVOTS = [["top", "Its top (an arm at the shoulder)"], ["bottom", "Its
 function renderAspects() {
   const all = S.aspects || [], sk = "asp", tagsOf = (a) => [a.builtin ? "built in" : "yours", ...(a.tags || []), ...(a.positions ? ["positions"] : [])];
   const tf = tagFilter(sk, all, tagsOf), list = tf.list.filter((a) => matches(sk, [a.id, a.name, a.description, ...tagsOf(a)].join(" ")));
-  const cur = ASP.draft || all.find((a) => a.id === ASP.sel) || null, ro = !!cur?.builtin;
+  const cur = ASP.draft || all.find((a) => a.id === ASP.sel) || null, ro = false;   // every part can be changed (a built-in one comes back with ↺ As built)
   const posRow = (p) => `<div class="asp-pos"><input class="ap-id" maxlength="16" value="${esc(p.id || "")}" placeholder="id, e.g. open" ${ro ? "disabled" : ""} style="width:100px"><input class="ap-name" maxlength="30" value="${esc(p.name || "")}" placeholder="Name, e.g. Open" ${ro ? "disabled" : ""} style="width:140px"><input class="ap-note" maxlength="120" value="${esc(p.note || "")}" placeholder="When it shows (optional)" ${ro ? "disabled" : ""} style="flex:1">${ro ? "" : `<button type="button" class="ghost small icon-only ap-del" aria-label="Remove this position">✕</button>`}</div>`;
   $("#main").innerHTML = `
     <nav class="page-tabs" aria-label="Catalog"><span class="pt-title">${appIcon("templates", 22)} Catalog</span>${tpTabs("aspects")}</nav>
@@ -9605,7 +9628,7 @@ function renderAspects() {
         <code class="muted" style="font-size:11px">ps-${esc(a.id)}${a.positions ? `-{${a.positions.map((p) => esc(p.id)).join(",")}}` : ""}</code>
         <div class="muted tp-note">${esc(a.description || "")}</div><div class="tag-line">${(a.tags || []).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("")}</div>
         ${a.positions ? `<div class="muted" style="font-size:11px">Positions: ${a.positions.map((p) => esc(p.name)).join(", ")}</div>` : ""}
-        <div class="row" style="gap:4px;margin-top:auto"><span class="badge ${a.builtin ? "" : "ready"}">${a.builtin ? "built in" : "yours"}</span></div></div></div>`).join("") || `<div class="empty">Nothing matches.</div>`}</div></div>
+        <div class="row" style="gap:4px;margin-top:auto"><span class="badge ${a.builtin ? "" : "ready"}">${a.builtin ? "built in" : "yours"}</span>${a.edited ? `<span class="badge waiting">changed</span>` : ""}</div></div></div>`).join("") || `<div class="empty">Nothing matches.</div>`}</div></div>
     <div class="tp-play card asp-side">${cur ? `<b>${esc(cur.name || "A new part")}</b>
       <label>Id <span class="muted" style="font-weight:400">its name in drawings (ps-…)</span></label><input class="as-id" maxlength="31" value="${esc(cur.id || "")}" placeholder="e.g. trunk, antenna-l" ${ro || !ASP.draft ? "disabled" : ""}>
       <label>Name</label><input class="as-name" maxlength="40" value="${esc(cur.name || "")}" ${ro ? "disabled" : ""}>
@@ -9614,8 +9637,8 @@ function renderAspects() {
       <label>Other tags</label>${ro ? `<div>${(cur.tags || []).filter((t) => !["character", "place", "thing"].includes(t)).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join(" ") || `<span class="muted">none</span>`}</div>` : tagEditor("as_tags", (cur.tags || []).filter((t) => !["character", "place", "thing"].includes(t)).join(", "))}
       <label>Turns from</label><select class="as-pivot" ${ro ? "disabled" : ""}>${ASP_PIVOTS.map(([k, l]) => `<option value="${k}" ${(cur.pivot || "centre") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
       <label>Positions <span class="muted" style="font-weight:400">a layer each (two or more), or none</span></label><div class="asp-poss">${(cur.positions || []).map(posRow).join("")}</div>${ro ? "" : `<button type="button" class="ghost small ap-add">＋ A position</button>`}
-      <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px">${ro ? `<span class="muted" style="font-size:12px">Built in: it can't be changed.</span>` : `${ASP.draft ? "" : `<button type="button" class="ghost danger small as-del">Delete</button>`}<button type="button" class="ghost small as-cancel">${ASP.draft ? "Cancel" : "Close"}</button><button type="button" class="small as-save">${ASP.draft ? "Add the part" : "Save"}</button>`}</div>`
-      : `<div class="muted" style="font-size:13px">Click a part to see it, or ＋ to add one (a trunk, antennae, a jaw…).</div>`}</div></div>`;
+      <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px">${ro ? "" : `${ASP.draft ? "" : cur.builtin ? (cur.edited ? `<button type="button" class="ghost small as-del" data-tip="Back to how it was built">↺ As built</button>` : "") : `<button type="button" class="ghost danger small as-del">Delete</button>`}<button type="button" class="ghost small as-cancel">${ASP.draft ? "Cancel" : "Close"}</button><button type="button" class="small as-save">${ASP.draft ? "Add the part" : "Save"}</button>`}</div>`
+      : `<div class="muted" style="font-size:13px">Click a part to see or change it (built-in ones too), or ＋ to add one (a trunk, antennae, a jaw…).</div>`}</div></div>`;
   const side = $(".asp-side");
   wireTagFilter(sk, renderAspects); wireSearch(sk, renderAspects);
   wireTagEditors(side);
@@ -9625,8 +9648,11 @@ function renderAspects() {
   $(".ap-add", side)?.addEventListener("click", () => { const t = document.createElement("div"); t.innerHTML = posRow({}); $(".asp-poss", side).append(t.firstElementChild); });
   side.addEventListener("click", (e) => { if (e.target.closest(".ap-del")) e.target.closest(".asp-pos").remove(); });
   $(".as-del", side)?.addEventListener("click", async () => {
-    if (!confirm(`Delete the part “${cur.name}”? Drawings that have it keep it. It moves to Recently deleted (⚙ ▾).`)) return;
-    if (await call("DELETE", `aspects/${cur.id}`).catch(() => null)) { S.aspects = (S.aspects || []).filter((a) => a.id !== cur.id); ASP.sel = ""; renderAspects(); toast("Deleted"); }
+    if (!confirm(cur.builtin ? `Put “${cur.name}” back to how it was built (your changes go)?` : `Delete the part “${cur.name}”? Drawings that have it keep it. It moves to Recently deleted (⚙ ▾).`)) return;
+    const d = await call("DELETE", `aspects/${cur.id}`).catch(() => null);
+    if (!d) return;
+    S.aspects = d.aspect ? (S.aspects || []).map((a) => a.id === cur.id ? d.aspect : a) : (S.aspects || []).filter((a) => a.id !== cur.id);
+    if (!d.aspect) ASP.sel = ""; renderAspects(); toast(d.aspect ? "Back to as built" : "Deleted");
   });
   $(".as-save", side)?.addEventListener("click", async () => {
     const tags = [...$$(".as-kind:checked", side).map((x) => x.value), ...String(side.querySelector('[name="as_tags"]')?.value || "").split(",").map((t) => t.trim()).filter(Boolean)];
@@ -9634,7 +9660,7 @@ function renderAspects() {
     const body = { id: (ASP.draft ? $(".as-id", side).value : cur.id).trim(), name: $(".as-name", side).value.trim(), description: $(".as-desc", side).value.trim(), tags, pivot: $(".as-pivot", side).value, positions };
     const d = await call("POST", "aspects", body).catch(() => null);
     if (!d) return;
-    S.aspects = [d, ...(S.aspects || []).filter((a) => a.id !== d.id)];
+    S.aspects = (S.aspects || []).some((a) => a.id === d.id) ? S.aspects.map((a) => a.id === d.id ? d : a) : [d, ...(S.aspects || [])];
     ASP.draft = null; ASP.sel = d.id; toast(`Saved “${d.name}”`); renderAspects();
   });
 }
@@ -9890,32 +9916,70 @@ function blockDialog(b, editing) {
 // ---- One template, on a page of its own (/template/<id>; /template/new, or new~<id> to start from a copy):
 // the slots and their settings on the left, the preview in the middle, what it needs on the right.
 const TPED = { id: "", st: null, dirty: false, slot: "layout", tab: "part", btab: "needs", solo: false };
+// ✨ A template's instructions written from it: what it's for, what a scene needs, who's in it and how each stands and
+// moves, then every part with this template's values (what a renderer or an agent needs to make a scene with it).
+function autoInstructions(st, needs) {
+  const nd = { ...needs, ...(Array.isArray(st.cast?.characters) ? { characters: st.cast.characters.length } : {}), ...(st.needs_own || {}) };
+  const lines = [`Template “${st.name}”.${st.note ? " " + st.note.trim() : ""}`, `A scene made with it needs: ${needsText(nd)}.`];
+  const cs = st.cast?.characters;
+  if (Array.isArray(cs) && cs.length) lines.push(`Cast: ${cs.length} character${cs.length === 1 ? "" : "s"} (the first speaks). ` + cs.map((c, i) => `Character ${i + 1}: ${[Number.isFinite(c.x) ? `${c.x}% across` : "", Number.isFinite(c.size) ? `${c.size}% of the frame's height` : "", c.lift ? `raised ${c.lift}%` : "", c.flip ? "facing the other way" : "", Number.isFinite(c.delay) ? `comes in after ${c.delay} s` : "", c.block ? `moves as “${blockOf(c.block)?.name || c.block}”` : "", (c.moves || []).length ? `also does ${c.moves.map((m) => movementOf(m)?.name || m).join(", ")}` : ""].filter(Boolean).join(", ") || "as the template says"}.`).join(" "));
+  const th = st.cast?.things;
+  if (th) lines.push(`Things: ${[th.size ? `${th.size}% of their usual size` : "", Number.isFinite(th.max) ? `at most ${th.max}` : ""].filter(Boolean).join(", ") || "as the Things part says"}${(th.items || []).some((x) => Object.keys(x || {}).length) ? "; " + th.items.map((x, i) => Object.keys(x || {}).length ? `thing ${i + 1}: ${[Number.isFinite(x.x) ? `${x.x}% across` : "", Number.isFinite(x.y) ? `${x.y}% down` : "", Number.isFinite(x.size) ? `${x.size}% wide` : "", x.move ? x.move : "", Number.isFinite(x.delay) ? `in after ${x.delay} s` : ""].filter(Boolean).join(", ")}` : "").filter(Boolean).join("; ") : ""}.`);
+  lines.push("", "The parts, in order:", tplInstr(st.slots, st.settings));
+  return lines.join("\n").slice(0, 6000);
+}
 // A template's cast (2026-11-30): how many characters it shows (0 to 3, or as its layout says), and for each its place
 // across the frame, how high it stands, its size, which way it faces, when it comes in, and its own move (another
 // Characters block: the first talks while the second waves); and its things: how big, and at most how many.
 const castText = (cast, needs) => { const n = Array.isArray(cast?.characters) ? cast.characters.length : needs.characters; return `${n || "no"} character${n === 1 ? "" : "s"}${cast?.things ? " · things set" : ""}`; };
 function castPanel(st, ro, needs) {
   const cs = st.cast?.characters, n = Array.isArray(cs) ? cs.length : null, d = ro ? "disabled" : "", charBlocks = TPL().blocks.filter((b) => b.kind === "character");
+  const tabs = [...(n ? cs.map((_, i) => [`c${i}`, `👤 Character ${i + 1}`]) : []), ["things", "◆ Things"]];
+  if (!tabs.some(([k]) => k === TPED.ctab)) TPED.ctab = tabs[0][0];
   const defX = (k, i) => k === 1 ? 50 : k === 2 ? [30, 70][i] : [20, 50, 80][i];
-  const row = (c, i) => `<div class="cast-c" data-cc="${i}"><b>Character ${i + 1}${i === 0 ? " <span class=\"muted\" style=\"font-weight:400\">(speaks)</span>" : ""}</b>
-      <div class="ss-grid"><label>Across</label><span class="row" style="gap:8px"><input type="range" class="cc-x" min="0" max="100" step="1" value="${c.x ?? defX(n, i)}" ${d} style="flex:1"><span class="bs-v">${c.x ?? defX(n, i)} %</span></span>
-        <label>Raised</label><span class="row" style="gap:8px"><input type="range" class="cc-lift" min="-30" max="60" step="1" value="${c.lift ?? 0}" ${d} style="flex:1"><span class="bs-v">${c.lift ?? 0} %</span></span>
-        <label>Size</label><span class="row" style="gap:8px"><input type="range" class="cc-size" min="10" max="120" step="1" value="${c.size ?? 55}" ${d} style="flex:1"><span class="bs-v">${c.size ?? 55} %</span></span>
+  const rng = (cls, l, min, max, step, v, unit = "%") => `<label>${l}</label><span class="row" style="gap:8px"><input type="range" class="${cls}" min="${min}" max="${max}" step="${step}" value="${v}" ${d} style="flex:1"><span class="bs-v">${v} ${unit}</span></span>`;
+  const moveName = (id) => movementOf(id)?.name || id;
+  const charPane = (c, i) => { const b = blockOf(c.block) || blockOf(st.slots.character);
+    return `<div class="cast-c" data-cc="${i}">
+      <div class="re-pane-h">Where and how big</div>
+      <div class="ss-grid">${rng("cc-x", "Across", 0, 100, 1, c.x ?? defX(n, i))}${rng("cc-lift", "Raised", -30, 60, 1, c.lift ?? 0)}${rng("cc-size", "Size", 10, 120, 1, c.size ?? 55)}
         <label>Comes in after</label><span class="row" style="gap:6px"><input type="number" class="cc-delay" min="0" max="30" step="0.1" value="${c.delay ?? ""}" placeholder="${(i * 0.25).toFixed(2)}" ${d} style="width:80px"> s</span>
-        <label>Faces</label><label class="check" style="margin:0"><input type="checkbox" class="cc-flip" ${c.flip ? "checked" : ""} ${d}> The other way</label>
-        <label>Its move</label><select class="cc-block" ${d}><option value="">As the template's Characters part</option>${charBlocks.map((b) => `<option value="${esc(b.id)}" ${c.block === b.id ? "selected" : ""}>${esc(b.name)}</option>`).join("")}</select></div></div>`;
-  return `<div class="cast-box"><div class="muted" style="font-size:12px;margin-bottom:8px">Who's in a scene made with this template, and how each one stands and moves. Scenes give the pictures (their Images tab).</div>
-    <div class="ss-grid"><label>Characters</label><select class="cast-n" ${d}><option value="" ${n == null ? "selected" : ""}>As its layout says (${needs.characters})</option>${[0, 1, 2, 3].map((k) => `<option value="${k}" ${n === k ? "selected" : ""}>${k || "None"}</option>`).join("")}</select></div>
-    ${n ? cs.map(row).join("") : ""}
-    <div class="re-pane-h" style="margin-top:12px">Things</div>
-    <div class="ss-grid"><label>Size</label><span class="row" style="gap:8px"><input type="range" class="ct-size" min="25" max="300" step="5" value="${st.cast?.things?.size ?? 100}" ${d} style="flex:1"><span class="bs-v">${st.cast?.things?.size ?? 100} %</span></span>
+        <label>Faces</label><label class="check" style="margin:0"><input type="checkbox" class="cc-flip" ${c.flip ? "checked" : ""} ${d}> The other way</label></div>
+      <div class="re-pane-h" style="margin-top:12px">How it moves</div>
+      <div class="ss-grid"><label>Its move</label><select class="cc-block" ${d}><option value="">As the Characters part (${esc(blockOf(st.slots.character)?.name || "?")})</option>${charBlocks.map((x) => `<option value="${esc(x.id)}" ${c.block === x.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></div>
+      ${b && (b.settings || []).length ? `<div class="muted" style="font-size:12px;margin:6px 0">${esc(b.name)}'s settings for this character:</div>${blockSettingsFields(b, { ...(c.block ? {} : st.settings.character || {}), ...(c.settings || {}) }, "data-ccs", ro)}` : ""}
+      <div class="re-pane-h" style="margin-top:12px">Movements it does here ${help("Movements from Catalog → Templates → Movements this character does in scenes made with this template, on top of its picture's own (they move only the parts its drawing has).")}</div>
+      <div class="row" style="gap:6px;flex-wrap:wrap">${(c.moves || []).map((m, k) => `<span class="tag-chip">${esc(moveName(m))}${ro ? "" : ` <button type="button" class="mini-btn cc-mv-del" data-k="${k}" aria-label="Take it off">✕</button>`}</span>`).join("") || `<span class="muted" style="font-size:12px">None of its own.</span>`}
+        ${ro || (c.moves || []).length >= 6 ? "" : `<select class="cc-mv-add" style="width:auto"><option value="">＋ A movement…</option>${(S.movements || []).filter((m) => !m.action && !(c.moves || []).includes(m.id)).map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("")}</select>`}</div></div>`; };
+  const items = st.cast?.things?.items || [], slots = Math.max(3, items.length, Math.min(10, st.cast?.things?.max ?? 3));
+  const thingRow = (t, i) => `<details class="cast-t" data-ti="${i}" ${Object.keys(t).length ? "open" : ""}><summary>Thing ${i + 1}${Object.keys(t).length ? " · its own" : ""}</summary>
+      <div class="ss-grid">${rng("ti-x", "Across", 0, 100, 1, t.x ?? "")}${rng("ti-y", "Down", 0, 100, 1, t.y ?? "")}${rng("ti-size", "Size", 3, 100, 1, t.size ?? "", "% wide")}
+        <label>Its move</label><select class="ti-move" ${d}><option value="">As the Things part</option>${["still", "float", "sway", "wiggle", "breathe", "spin", "tilt", "pulse"].map((m) => `<option ${t.move === m ? "selected" : ""}>${m}</option>`).join("")}</select>
+        <label>Comes in after</label><span class="row" style="gap:6px"><input type="number" class="ti-delay" min="0" max="30" step="0.1" value="${t.delay ?? ""}" ${d} style="width:80px"> s</span></div>
+      ${Object.keys(t).length && !ro ? `<button type="button" class="ghost small ti-reset">↺ As the Things part</button>` : ""}</details>`;
+  const thingsPane = `<div class="re-pane-h">All things</div>
+    <div class="ss-grid">${rng("ct-size", "Size", 25, 300, 5, st.cast?.things?.size ?? 100)}
       <label>At most</label><select class="ct-max" ${d}><option value="">As its Things part says</option>${[0, 1, 2, 3, 4, 5, 6, 8, 10].map((k) => `<option value="${k}" ${st.cast?.things?.max === k ? "selected" : ""}>${k || "None"}</option>`).join("")}</select></div>
+    <div class="re-pane-h" style="margin-top:12px">Each thing ${help("Each of a scene's things in order (its Images tab: first, second…) can have its own place (across and down, % of the frame), size (% of the frame's width), move and entrance. Unset ones follow the Things part.")}</div>
+    ${Array.from({ length: slots }, (_, i) => thingRow(items[i] || {}, i)).join("")}`;
+  return `<div class="cast-box"><div class="muted" style="font-size:12px;margin-bottom:8px">Who's in a scene made with this template, and how each one stands and moves. Scenes give the pictures (their Images tab). The first character speaks.</div>
+    <div class="ss-grid"><label>Characters</label><select class="cast-n" ${d}><option value="" ${n == null ? "selected" : ""}>As its layout says (${needs.characters})</option>${[0, 1, 2, 3].map((k) => `<option value="${k}" ${n === k ? "selected" : ""}>${k || "None"}</option>`).join("")}</select></div>
+    <nav class="re-tabs imp-tabs tpe-itabs" role="tablist" aria-label="The cast">${tabs.map(([k, l]) => `<button type="button" role="tab" class="re-tab ${TPED.ctab === k ? "on" : ""}" data-ctab="${k}" aria-selected="${TPED.ctab === k}">${l}</button>`).join("")}</nav>
+    ${n ? cs.map((c, i) => `<div class="cast-pane" data-cp="c${i}" ${TPED.ctab === `c${i}` ? "" : "hidden"}>${charPane(c, i)}</div>`).join("") : ""}
+    <div class="cast-pane" data-cp="things" ${TPED.ctab === "things" ? "" : "hidden"}>${thingsPane}</div>
     ${st.cast && !ro ? `<button type="button" class="ghost small cast-reset" style="margin-top:10px">↺ As its blocks say</button>` : ""}</div>`;
 }
 function wireCastPanel(root, st, ro, needs, changed, redraw) {
   const box = $(".cast-box", root);
-  if (!box || ro) return;
-  const tidy = () => { if (st.cast?.things && !Object.keys(st.cast.things).length) delete st.cast.things; if (st.cast && !Object.keys(st.cast).length) st.cast = null; };
+  if (!box) return;
+  $$("[data-ctab]", box).forEach((b) => b.onclick = () => { TPED.ctab = b.dataset.ctab; $$("[data-ctab]", box).forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", String(x === b)); }); $$(".cast-pane", box).forEach((p) => { p.hidden = p.dataset.cp !== TPED.ctab; }); });
+  if (ro) return;
+  const tidy = () => {
+    const t = st.cast?.things;
+    if (t?.items) { while (t.items.length && !Object.keys(t.items.at(-1) || {}).length) t.items.pop(); t.items = t.items.map((x) => x || {}); if (!t.items.length) delete t.items; }
+    if (t && !Object.keys(t).length) delete st.cast.things;
+    if (st.cast && !Object.keys(st.cast).length) st.cast = null;
+  };
   $(".cast-n", box).onchange = (e) => {
     const v = e.target.value;
     st.cast = { ...(st.cast || {}) };
@@ -9924,20 +9988,36 @@ function wireCastPanel(root, st, ro, needs, changed, redraw) {
     if (st.needs_own?.characters != null) { st.needs_own = { ...st.needs_own }; delete st.needs_own.characters; }   // the cast now says how many
     tidy(); changed(); redraw();
   };
+  const thingAt = (i) => { st.cast = { ...(st.cast || {}) }; st.cast.things = { ...(st.cast.things || {}) }; const l = [...(st.cast.things.items || [])]; while (l.length <= i) l.push({}); st.cast.things.items = l; return l[i] = { ...l[i] }; };
   box.addEventListener("input", (e) => {
-    const t = e.target, r = t.closest(".cast-c");
+    const t = e.target, r = t.closest(".cast-c"), th = t.closest(".cast-t");
     st.cast = { ...(st.cast || {}) };
     if (r) {
       const c = st.cast.characters[Number(r.dataset.cc)];
       const num = (cls, key) => { if (t.classList.contains(cls)) { if (t.value === "") delete c[key]; else c[key] = Number(t.value); } };
       num("cc-x", "x"); num("cc-lift", "lift"); num("cc-size", "size"); num("cc-delay", "delay");
       if (t.classList.contains("cc-flip")) { if (t.checked) c.flip = true; else delete c.flip; }
-      if (t.classList.contains("cc-block")) { if (t.value) c.block = t.value; else delete c.block; }
+      if (t.classList.contains("cc-block")) { if (t.value) c.block = t.value; else delete c.block; delete c.settings; tidy(); changed(); redraw(); return; }
+      if (t.classList.contains("cc-mv-add")) { if (t.value) { c.moves = [...(c.moves || []), t.value]; tidy(); changed(); redraw(); } return; }
+      if (t.hasAttribute("data-ccs")) {
+        const b = blockOf(c.block) || blockOf(st.slots.character), sdef = (b?.settings || []).find((x) => x.key === t.dataset.ccs);
+        if (sdef) { c.settings = { ...(c.settings || {}) }; c.settings[sdef.key] = sdef.type === "number" ? Number(t.value) : t.value; }
+      }
+    }
+    if (th) {
+      const it = thingAt(Number(th.dataset.ti)), set = (cls, key, numeric = true) => { if (t.classList.contains(cls)) { if (t.value === "") delete it[key]; else it[key] = numeric ? Number(t.value) : t.value; } };
+      set("ti-x", "x"); set("ti-y", "y"); set("ti-size", "size"); set("ti-delay", "delay"); set("ti-move", "move", false);
+      st.cast.things.items[Number(th.dataset.ti)] = it;
     }
     if (t.classList.contains("ct-size")) { st.cast.things = { ...(st.cast.things || {}) }; if (Number(t.value) === 100) delete st.cast.things.size; else st.cast.things.size = Number(t.value); }
     if (t.classList.contains("ct-max")) { st.cast.things = { ...(st.cast.things || {}) }; if (t.value === "") delete st.cast.things.max; else st.cast.things.max = Number(t.value); }
-    const sv = t.type === "range" ? t.parentElement.querySelector(".bs-v") : null; if (sv) sv.textContent = `${t.value} %`;
+    const sv = t.type === "range" ? t.parentElement.querySelector(".bs-v") : null; if (sv) sv.textContent = sv.textContent.replace(/^[^ ]*/, t.value);
     tidy(); clearTimeout(wireCastPanel.t); wireCastPanel.t = setTimeout(changed, 250);
+  });
+  box.addEventListener("click", (e) => {
+    const del = e.target.closest(".cc-mv-del"), tr = e.target.closest(".ti-reset");
+    if (del) { const c = st.cast.characters[Number(del.closest(".cast-c").dataset.cc)]; c.moves = c.moves.filter((_, k) => k !== Number(del.dataset.k)); if (!c.moves.length) delete c.moves; tidy(); changed(); redraw(); }
+    if (tr) { const i = Number(tr.closest(".cast-t").dataset.ti); st.cast.things.items[i] = {}; tidy(); changed(); redraw(); }
   });
   $(".cast-reset", box)?.addEventListener("click", () => { st.cast = null; changed(); redraw(); });
 }
@@ -9950,7 +10030,7 @@ function renderTemplatePage(key) {
   if (!fromId && !t) { $("#main").innerHTML = `<div class="empty">That template isn't here any more. <a href="/catalog">Back to the templates</a></div>`; return; }
   const src = t || tplOf(fromId) || TPL().templates[0];
   if (TPED.id !== key || !TPED.st) Object.assign(TPED, { id: key, dirty: !!fromId,
-    st: { name: t ? t.name : `${src.name} (mine)`, note: src.note || "", slots: { ...src.slots }, settings: JSON.parse(JSON.stringify(src.settings || {})), needs_own: { ...(src.needs_own || {}) }, cast: src.cast ? JSON.parse(JSON.stringify(src.cast)) : null } });
+    st: { name: t ? t.name : `${src.name} (mine)`, note: src.note || "", instructions_own: src.instructions_own || "", slots: { ...src.slots }, settings: JSON.parse(JSON.stringify(src.settings || {})), needs_own: { ...(src.needs_own || {}) }, cast: src.cast ? JSON.parse(JSON.stringify(src.cast)) : null } });
   const st = TPED.st, ro = !!t?.builtin;
   const needs = (() => { const l = blockOf(st.slots.layout), b = blockOf(st.slots.background), x = blockOf(st.slots.big_text); const textOnly = !!l?.needs?.text;
     return { characters: l?.needs?.characters ?? 0, place: b?.needs?.place === false ? "none" : textOnly ? "optional" : "required", text: x?.motion === "none" ? "none" : textOnly ? "required" : "optional" }; })();
@@ -9984,16 +10064,20 @@ function renderTemplatePage(key) {
       <aside class="tpe-insp card">
         <div class="re-pane-h">${k0 === "cast" ? "👥 Cast" : `${KIND_ICON[k0]} ${esc(kindName(k0))}`}</div>
         ${k0 === "cast" ? castPanel(st, ro, needs) : `<div class="tpe-pane" data-tpe="part">
+          <nav class="re-tabs imp-tabs tpe-itabs" role="tablist" aria-label="${esc(kindName(k0))}">${[["block", "Block"], ["settings", `Settings${own(k0) ? " ·" : ""}`], ["instr", "Instruction"]].map(([k, l]) => `<button type="button" role="tab" class="re-tab ${(TPED.itab || "block") === k ? "on" : ""}" data-itab="${k}" aria-selected="${(TPED.itab || "block") === k}">${l}</button>`).join("")}</nav>
+          <div class="tpe-ip" data-ip="block" ${(TPED.itab || "block") === "block" ? "" : "hidden"}>
           <div class="muted" style="font-size:12px;margin:6px 0">${esc(kindNote(k0))}</div>
           <div class="tpe-blocks">${blocksOf.map((x) => `<button type="button" class="tpe-blk ${x.id === st.slots[k0] ? "on" : ""}" data-blk="${esc(x.id)}" aria-pressed="${x.id === st.slots[k0]}" ${ro ? "disabled" : ""} data-tip="${esc(x.note || "")}"><b>${esc(x.name)}</b><span class="muted">${x.builtin ? "built in" : "yours"}${x.custom ? " · own movement" : ""}${off && x.id === off.id ? " · off" : ""}</span></button>`).join("")}</div>
           <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">
             ${b0 && !b0.builtin ? `<button type="button" class="ghost small tpe-edit-blk" data-tip="Change the block itself (every template that uses it changes)">✎ Edit this block</button>` : ""}
             ${b0 ? `<button type="button" class="ghost small tpe-own-blk" data-tip="A copy of this block, yours to change: settings and a movement of its own">⧉ Make my own block from it</button>` : ""}
             ${off && !ro && st.slots[k0] !== off.id ? `<button type="button" class="ghost small tpe-off" data-tip="Use “${esc(off.name)}”">Turn this part off</button>` : ""}
-            ${own(k0) && !ro ? `<button type="button" class="ghost small tp-reset" data-slot="${k0}">↺ The block's own settings</button>` : ""}</div>
-          <div class="re-pane-h" style="margin-top:12px">Settings <span class="muted" style="font-weight:400;text-transform:none">for this template</span></div>
+            </div>
+          </div><div class="tpe-ip" data-ip="settings" ${TPED.itab === "settings" ? "" : "hidden"}>
+          <div class="muted" style="font-size:12px;margin:6px 0">${esc(b0?.name || "")}: its settings for this template (the block itself stays as it is).</div>
           ${b0 ? blockSettingsFields(b0, st.settings[k0] || {}, `data-ts-${k0}`, ro) : ""}
-          <details class="clip-prompt" style="margin-top:10px"><summary>This part's instruction</summary><pre class="tp-instr tpe-instr-part"></pre></details></div>`}
+          ${own(k0) && !ro ? `<button type="button" class="ghost small tp-reset" data-slot="${k0}" style="margin-top:8px">↺ The block's own settings</button>` : ""}</div>
+          <div class="tpe-ip" data-ip="instr" ${TPED.itab === "instr" ? "" : "hidden"}><div class="muted" style="font-size:12px;margin:6px 0">What a renderer (or an AI model) follows for this part, with this template's values.</div><pre class="tp-instr tpe-instr-part"></pre></div></div>`}
       </aside>
     </div>
     <div class="re-board tpe-board">
@@ -10005,13 +10089,17 @@ function renderTemplatePage(key) {
             <div class="muted" style="font-size:12px">🎙 Narration: optional</div></div>
           <div class="muted" style="font-size:12px;margin-top:6px">${ro ? "Worked out from its blocks (duplicate it to set your own)." : "Auto: worked out from its blocks, unless you set it here."} Scenes are checked against it, and agents read it.</div></div>
         <div class="re-bpane tpe-pane" data-tpe="note" ${TPED.btab === "note" ? "" : "hidden"}><label>Note <span class="muted" style="font-weight:400">what it's for (shown on its card)</span></label><textarea class="tp-note-in" rows="3" maxlength="300" ${ro ? "disabled" : ""}>${esc(st.note)}</textarea></div>
-        <div class="re-bpane tpe-pane" data-tpe="instr" ${TPED.btab === "instr" ? "" : "hidden"}><div class="muted" style="font-size:12px;margin-bottom:6px">Exactly what a renderer (or an AI model) follows to make a scene with this template: each part's instruction with this template's values. Scenes add their own pictures, words and timings.</div><pre class="tp-instr tp-instr-all"></pre></div>
+        <div class="re-bpane tpe-pane" data-tpe="instr" ${TPED.btab === "instr" ? "" : "hidden"}>
+          <div class="row between"><label style="margin:0">Its instructions <span class="muted" style="font-weight:400">your words for renderers and AI agents, given before the parts' own</span></label>${ro ? "" : `<button type="button" class="ghost small tp-instr-auto" data-tip="Write them from the template: what it is for, what it needs, the cast, and every part with this template's values. You can change them after.">✨ Write them from the template</button>`}</div>
+          <textarea class="tp-instr-own" rows="7" maxlength="6000" ${ro ? "disabled" : ""} placeholder="${ro ? "" : "Empty: only the parts' own instructions (below) are given. ✨ writes a full description you can change."}">${esc(st.instructions_own || "")}</textarea>
+          <details class="clip-prompt" style="margin-top:8px"><summary>Each part's own instruction (worked out, always given)</summary><pre class="tp-instr tp-instr-all"></pre></details></div>
         <div class="re-bpane tpe-pane" data-tpe="used" ${TPED.btab === "used" ? "" : "hidden"}>${t && tpUsedBy(t.id).length ? `<div class="pa-list">${tpUsedBy(t.id).map((p) => `<a class="pa-row" href="/${esc(p.id)}">${avatar(p, 18)} <b>${esc(p.name)}</b><span class="muted" style="font-size:12px">${p.template === t.id ? "its default template" : "one of its templates"}</span></a>`).join("")}</div>` : `<div class="muted">${t ? "Not used by a project yet: a project picks the templates it uses on its page → Default settings." : "Save it first."}</div>`}</div>
     </div></div>`;
   const root = $("#main .tpl-page"), stage = $(".tp-big .tp-stage", root);
   const pv = wirePreviewBox($(".tp-big", root), () => TPED.solo && TPED.slot !== "cast" && blockOf(st.slots[TPED.slot]) ? [soloSlots(blockOf(st.slots[TPED.slot])), { [TPED.slot]: st.settings[TPED.slot] || {} }] : [st.slots, { ...st.settings, ...(st.cast ? { cast: st.cast } : {}) }]);
   const play = () => { $(".tp-instr-all", root).textContent = tplInstr(st.slots, st.settings); const b = TPED.slot === "cast" ? null : blockOf(st.slots[TPED.slot]); if (b && $(".tpe-instr-part", root)) $(".tpe-instr-part", root).textContent = fillInstr(b, { ...Object.fromEntries((b.settings || []).map((x) => [x.key, x.default])), ...(st.settings[TPED.slot] || {}) }); pv.refresh(); };
   $$(".tpe-part", root).forEach((b) => b.onclick = () => { TPED.slot = b.dataset.part; renderTemplatePage(key); });
+  $$("[data-itab]", root).forEach((b) => b.onclick = () => { TPED.itab = b.dataset.itab; $$("[data-itab]", root).forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", String(x === b)); }); $$(".tpe-ip", root).forEach((p) => { p.hidden = p.dataset.ip !== TPED.itab; }); });
   $$("[data-tpe-tab]", root).forEach((b) => b.onclick = () => { TPED.btab = b.dataset.tpeTab; $$("[data-tpe-tab]", root).forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", String(x === b)); }); $$(".tpe-board .tpe-pane", root).forEach((p) => { p.hidden = p.dataset.tpe !== TPED.btab; }); });
   $$(".tpe-solo", root).forEach((b) => b.onclick = () => { TPED.solo = !!b.dataset.solo; $$(".tpe-solo", root).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); if (!$(".tp-big", root).classList.contains("on")) $(".tp-big .tp-pv-play", root).click(); else pv.refresh(); });
   $(".tpe-own-blk", root)?.addEventListener("click", () => blockDialog(blockOf(st.slots[TPED.slot]), false));
@@ -10022,6 +10110,12 @@ function renderTemplatePage(key) {
   if (ro) { $(".tp-dup", root).onclick = () => { TPED.id = ""; go("template", "new~" + t.id); }; return; }
   $(".tp-title", root).oninput = (e) => { st.name = e.target.value; dirty(); };
   $(".tp-note-in", root).oninput = (e) => { st.note = e.target.value; dirty(); };
+  $(".tp-instr-own", root).oninput = (e) => { st.instructions_own = e.target.value; dirty(); };
+  $(".tp-instr-auto", root)?.addEventListener("click", () => {
+    const box = $(".tp-instr-own", root);
+    if (box.value.trim() && !confirm("Write them again from the template? What's there now is replaced.")) return;
+    box.value = st.instructions_own = autoInstructions(st, needs); dirty();
+  });
   $$(".tp-need", root).forEach((sel) => sel.onchange = () => {   // What it needs, set by the owner ("" = from its blocks)
     const k = sel.dataset.need, v = sel.value;
     st.needs_own = { ...(st.needs_own || {}) };
@@ -10048,9 +10142,9 @@ function renderTemplatePage(key) {
     if (await call("DELETE", `templates/${t.id}`).catch(() => null)) { toast(`Deleted “${t.name}”`); close(); }
   });
   $(".tp-save", root).onclick = async () => {
-    const body = { name: st.name.trim(), note: st.note.trim(), slots: st.slots, settings: st.settings, needs_own: st.needs_own || {}, cast: st.cast || null };
+    const body = { name: st.name.trim(), note: st.note.trim(), slots: st.slots, settings: st.settings, needs_own: st.needs_own || {}, cast: st.cast || null, instructions_own: (st.instructions_own || "").trim() };
     if (!body.name) return toast("Give the template a name.");
-    const d = await (t ? editStep(`Changed the template “${body.name}”`, "templates", { id: t.id, ...body }, { id: t.id, name: t.name, note: t.note || "", slots: t.slots, settings: t.settings || {}, needs_own: t.needs_own || {}, cast: t.cast || null }, "/templates", false)
+    const d = await (t ? editStep(`Changed the template “${body.name}”`, "templates", { id: t.id, ...body }, { id: t.id, name: t.name, note: t.note || "", slots: t.slots, settings: t.settings || {}, needs_own: t.needs_own || {}, cast: t.cast || null, instructions_own: t.instructions_own || "" }, "/templates", false)
       : (() => { let nid = ""; return act(`Made the template “${body.name}”`, async () => { const x = await call("POST", "templates", body); nid = x.id; return x; }, () => call("DELETE", `templates/${nid}`), "/templates"); })()).catch(() => null);
     if (!d) return;
     toast(`Template “${body.name}” saved. Projects can now use it.`);
@@ -10333,7 +10427,7 @@ function editProject(p, siteId = "") {
     caption_template: "{title}\n\n#aivideo", color: "#6aa8ff", crop: {},
     yt_title_template: "{title}", yt_description_template: "{title}\n\n{script}\n\n#aivideo", yt_tags: "ai video", yt_privacy: "public", yt_category: "22", yt_synthetic: true, yt_made_for_kids: false };
   const cr = st.crop || {};
-  const kind0 = p || siteId ? siteKind(siteOf(st.site)) : "";   // a new project chooses its task first, then its site
+  const kind0 = p || siteId ? (siteKind(siteOf(st.site)) === "render" ? "video" : siteKind(siteOf(st.site))) : "";   // a renderer is the video task's   // a new project chooses its task first, then its site
   const cats = { 1: "Film & Animation", 10: "Music", 15: "Pets & Animals", 17: "Sports", 19: "Travel & Events", 20: "Gaming", 22: "People & Blogs", 23: "Comedy", 24: "Entertainment", 26: "Howto & Style", 27: "Education", 28: "Science & Technology" };
   modal(`
     <h2>${p ? "Edit project" : "New project"}</h2>
@@ -10466,13 +10560,14 @@ function editProject(p, siteId = "") {
   const fillSites = () => {   // only the sites for the chosen task
     const task = $("#ep-task").value, was = $("#ep-site").value || st.site;
     $("#ep-site-row").hidden = !task;
-    const list = task ? sitesOfKind(task) : [];
+    const list = task === "video" ? [...sitesOfKind("video"), ...sitesOfKind("render")] : task ? sitesOfKind(task) : [];   // generators and renderers
     $("#ep-site").innerHTML = list.map((x) => `<option value="${esc(x.id)}" ${x.id === was ? "selected" : ""}>${esc(x.name)}</option>`).join("");
     const tile = (x) => `<button type="button" class="ep-site-b" data-site="${esc(x.id)}" data-tip="${esc([x.plan, x.note, limitOf(x) ? "Limit: " + limitText(x) : ""].filter(Boolean).join(" · "))}">${siteIcon(x, 28)}<span>${esc(x.name)}</span></button>`;
-    const online = list.filter((x) => !x.local), here = list.filter((x) => x.local);
+    const online = list.filter((x) => !x.local && siteKind(x) !== "render"), rend = list.filter((x) => !x.local && siteKind(x) === "render"), here = list.filter((x) => x.local);
     $("#ep-sites").innerHTML = online.map(tile).join("")
-      + (task === "video" ? `<div class="ep-sites-sub">On this Mac ${help("Renderers you added in Connections → Video → Locally hosted. A project on one has its videos made by the studio on your Mac instead of on a site.")}</div>
-        ${here.length ? here.map(tile).join("") : `<span class="muted ep-sites-none">None yet: add one in Connections → Video → Locally hosted.</span>`}` : here.map(tile).join(""));
+      + (task === "video" && rend.length ? `<div class="ep-sites-sub">Renderer websites ${help("Sites that turn a described scene (a template, a JSON timeline, HTML) into a video: Connections → Video based → Renderers.")}</div>${rend.map(tile).join("")}` : "")
+      + (task === "video" ? `<div class="ep-sites-sub">On this Mac ${help("Renderers you added in Connections → Video based → Renderers (locally hosted). A project on one has its videos made by the studio on your Mac instead of on a site.")}</div>
+        ${here.length ? here.map(tile).join("") : `<span class="muted ep-sites-none">None yet: add one in Connections → Video based → Renderers.</span>`}` : here.map(tile).join(""));
     $("#ep-rest").hidden = $("#ep-save").hidden = !task;
     showKind();
   };

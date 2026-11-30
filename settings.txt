@@ -152,6 +152,24 @@ videoremovalapi = BiRefNet Video Background Removal | https://huggingface.co/spa
 videoremovalapi = Remove Video Background (InSPyReNet) | https://huggingface.co/spaces/amirgame197/Remove-Video-Background | The transparent-background (InSPyReNet) model, fast or normal mode, giving a coloured or transparent WebM. The Space states no licence (the model's package is MIT); running when checked. Free Space, Gradio API without an account. | huggingface.co,hf.space | free | https://huggingface.co/api/spaces/amirgame197/Remove-Video-Background
 videoremovalapi = MatAnyone | https://huggingface.co/spaces/PeiqingYang/MatAnyone | Mark the person on the first frame and it gives the foreground and an alpha matte video. Its licence (S-Lab 1.0) is non-commercial only: not for monetised videos. Running when checked. | huggingface.co,hf.space | free | https://huggingface.co/api/spaces/PeiqingYang/MatAnyone
 
+# ---------------------------------------------------------------- renderers
+# Renderers turn a described scene (a JSON timeline, a template, HTML or code) into a finished video, unlike the
+# generators above that make video from words. Shown under Connections > Video based > Renderers (HyperFrames on this
+# Mac is there too). Checked on each tool's own pricing, licence or docs page on 2026-11-30; free plans change often.
+rendersite = Shotstack | https://shotstack.io | Renders video from a JSON timeline, through a web editor or the API. 10 free credits (about 10 minutes) for 30 days at signup; no card.
+renderapi = Shotstack API | https://shotstack.io/docs/api/ | JSON timeline to video. The sandbox renders free with a watermark, at most 10 minutes each, and needs at least 1 credit. 10 signup credits for 30 days; no card.
+rendersite = Creatomate | https://creatomate.com | Renders video from templates made in its web editor, or from JSON. Free: 50 credits, no card (about 7 credits per 30 s 720p video); free renders capped at 480 px.
+renderapi = Creatomate API | https://creatomate.com/docs/api/introduction | Renders a template or a JSON source to video through REST. Same free 50 credits, no card; free output capped at 480 px.
+renderapi = JSON2Video | https://json2video.com/docs/v2/ | Renders a JSON timeline to video. Free: 600 credits (1 credit = 1 second, about 10 minutes) with a watermark; no card. Its page doesn't say if they renew monthly.
+renderapi = Editframe | https://www.editframe.com | Renders HTML and web components to video, in the browser or with a CLI. Free for teams of up to 3, no account, local renders not metered; cloud rendering is paid.
+renderapi = Remotion | https://www.remotion.dev/docs/ | Open source: React code to video, rendered on your Mac. Free for individuals and companies of up to 3. Cloud rendering runs in your own AWS account (you pay AWS).
+renderapi = Rendi | https://www.rendi.dev | Runs FFmpeg commands in the cloud through an API. Free plan: 50 GB processing a month, 1 min per command. A card is needed to verify you but isn't charged.
+rendersite = Placid | https://placid.app | Fills image and video templates with text and images, in its web app or through the API. Free trial: a few credits, no card; test-mode previews are free but watermarked.
+rendersite = Bannerbear | https://www.bannerbear.com | Fills image, video and animation templates through an API or no-code tools. Free trial: 30 API credits (animation 2 credits a second), up to 3 templates; no card.
+rendersite = Kapwing templates | https://www.kapwing.com | Web video editor with templates. Free plan: unlimited exports up to 4 minutes long, 720p, with a Kapwing watermark.
+renderapi = Revideo | https://github.com/redotvideo/revideo | Open source (MIT): TypeScript scenes to video, rendered locally in a headless browser. Free to self-host.
+renderapi = Motion Canvas | https://motioncanvas.io/docs/ | Open source (MIT): TypeScript animations with a live editor, exported to video on your Mac with its FFmpeg plugin. Free.
+
 # ---------------------------------------------------------------- audio sites
 # Music and voiceovers for a video's Components > Audio. Download from the site, then add the file in Catalog > Audios.
 # Check each track's licence before posting on a monetised account. Researched 2026-11-27.

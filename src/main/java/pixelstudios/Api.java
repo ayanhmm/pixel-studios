@@ -662,7 +662,7 @@ public final class Api {
         if (vimp != null) return vimp;
         if (q.is("POST", "projects")) {
             if (body.containsKey("site") && !Config.allSites().containsKey(U.str(body, "site"))) return Resp.err(400, "Unknown site '" + U.str(body, "site") + "'.");
-            if (body.containsKey("site") && !List.of("video", "clipping").contains(Config.siteKind(Config.allSites().get(U.str(body, "site")))))
+            if (body.containsKey("site") && !List.of("video", "clipping", "render").contains(Config.siteKind(Config.allSites().get(U.str(body, "site")))))
                 return Resp.err(400, "A project is made on a video generation or clipping site; caption, audio and image sites are used on the finished video.");
             if (body.containsKey("format") && !Model.MAIN_FORMATS.contains(U.str(body, "format"))) return Resp.err(400, "format must be 'vertical' or 'landscape'");
             if (body.containsKey("crop")) {

@@ -1589,7 +1589,7 @@ def t_media(ctx):
     for x in state()["sites"]:
         kinds[x["kind"]] = kinds.get(x["kind"], 0) + 1
     assert kinds.get("captions", 0) >= 5 and kinds.get("audio", 0) >= 5 and kinds.get("images", 0) >= 5 and kinds.get("scoring", 0) >= 5, kinds
-    assert set(kinds) <= {"video", "clipping", "captions", "audio", "images", "scoring", "background-removal"} and kinds.get("background-removal", 0) >= 10, kinds   # named as on screen
+    assert set(kinds) <= {"video", "clipping", "captions", "audio", "images", "scoring", "background-removal", "render"} and kinds.get("background-removal", 0) >= 10 and kinds.get("render", 0) >= 10, kinds   # named as on screen; renderers apart (2026-11-30)
     cap_site = next(x["id"] for x in state()["sites"] if x["kind"] == "captions")
     st_, d = call("POST", "/api/projects", {"name": "On a caption site", "topic": "t", "site": cap_site})
     assert st_ == 400 and "finished video" in d["error"]
@@ -2387,7 +2387,7 @@ def t_local_models(ctx):
     tt = ok(f"/api/local-models/{ti['id']}/test")
     assert tt["kind"] == "words" and tt["words"][0]["word"] == "Hello", tt
     re_ = ok("/api/local-models", {**base, "name": "Stand-in renderer", "role": "render", "port": rp, "show_in": "audio"})
-    assert re_["show_in"] == "video", re_   # the role decides the section; show_in is ignored
+    assert re_["show_in"] == "render", re_   # the role decides the section (renderers apart from generators, 2026-11-30); show_in is ignored
     tr = ok(f"/api/local-models/{re_['id']}/test")
     assert tr["kind"] == "video" and abs(tr["duration"] - 2) < 0.2, tr
     assert call("GET", "/user-data/" + tr["file"])[0] == 200
@@ -2414,7 +2414,7 @@ def t_local_models(ctx):
     wait(lambda: next(x for x in state()["local_models"] if x["id"] == v["id"])["status"] == "stopped", "idle stop", 60)
     # every entry is also a site of its role's kind: a project can be made on a local renderer, which then can't be removed
     sites = {x["id"]: x for x in state()["sites"]}
-    assert sites[re_["id"]]["kind"] == "video" and sites[re_["id"]]["local"] and sites[ti["id"]]["kind"] == "captions" and sites[v["id"]]["kind"] == "audio"
+    assert sites[re_["id"]]["kind"] == "render" and sites[re_["id"]]["local"] and sites[ti["id"]]["kind"] == "captions" and sites[v["id"]]["kind"] == "audio"
     # a local renderer's watermark areas and marked times, like a video site's: new projects on it start cropped and trimmed
     ok(f"/api/sites/{re_['id']}/watermarks", {"areas": [{"label": "logo", "x": 80, "y": 90, "w": 20, "h": 10}], "times": [{"from": 0, "to": 0.5}]})
     rs = next(x for x in state()["sites"] if x["id"] == re_["id"])
@@ -3469,8 +3469,7 @@ def t_round_1130c(ctx):
     asp = {a["id"]: a for a in state()["aspects"]}
     assert {"head", "mouth", "arm-l", "tail", "wing-l", "glow"} <= set(asp) and [p["id"] for p in asp["mouth"]["positions"]] == ["closed", "open"], list(asp)
     for bad in ({"id": "Bad Id", "name": "x", "tags": ["thing"]}, {"id": "trunk", "name": "", "tags": ["thing"]}, {"id": "trunk", "name": "Trunk", "tags": ["animal"]},
-                {"id": "trunk", "name": "Trunk", "tags": ["character"], "pivot": "middle"}, {"id": "trunk", "name": "Trunk", "tags": ["character"], "positions": [{"id": "up", "name": "Up"}]},
-                {"id": "head", "name": "Head", "tags": ["character"]}):
+                {"id": "trunk", "name": "Trunk", "tags": ["character"], "pivot": "middle"}, {"id": "trunk", "name": "Trunk", "tags": ["character"], "positions": [{"id": "up", "name": "Up"}]}):
         assert call("POST", "/api/aspects", bad)[0] == 400, bad
     tr = ok("/api/aspects", {"id": "ps-trunk", "name": "Trunk", "description": "An elephant's trunk", "tags": ["character", "animal"], "pivot": "top",
                               "positions": [{"id": "down", "name": "Down"}, {"id": "up", "name": "Up", "note": "raised"}]})
@@ -3501,6 +3500,54 @@ def t_round_1130c(ctx):
     assert t2["needs"]["characters"] == 3 and t2["cast"]["things"]["max"] == 2 and t2["cast"]["characters"][2]["lift"] == 10, t2
     assert "cast" not in ok("/api/templates", {"id": t["id"], "cast": None})
     ok(f"/api/templates/{t['id']}", method="DELETE")
+
+
+def t_round_1130d(ctx):
+    """2026-11-30 (late night): renderers apart from generators; built-in movable aspects changed and put back; a
+    template's characters and things each with their own settings, and its own instructions; project documents with
+    audios and instructions."""
+    import socket
+    with socket.socket() as so:
+        so.bind(("127.0.0.1", 0)); port = so.getsockname()[1]
+    (ctx["data"] / "models" / "test-render").mkdir(parents=True, exist_ok=True)
+    rm = ok("/api/local-models", {"name": "TEST renderer", "role": "render", "type": "service", "start": "true", "port": port, "health": "/health", "folder": "test-render"})
+    site = next(x for x in state()["sites"] if x["id"] == rm["id"])
+    assert site["kind"] == "render" and rm["show_in"] == "render", (site, rm)
+    p = ok("/api/projects", {"name": "TEST on a renderer", "site": rm["id"], "format": "vertical"})   # a project can still be made on it
+    assert p["site"] == rm["id"]
+    ok(f"/api/projects/{p['id']}", method="DELETE"); ok(f"/api/local-models/{rm['id']}", method="DELETE")
+    # a built-in movable aspect, changed and put back
+    h = ok("/api/aspects", {"id": "head", "name": "Head (mine)", "description": "x", "tags": ["character", "animal"], "pivot": "centre"})
+    assert h["builtin"] is True and h["edited"] is True and h["name"] == "Head (mine)", h
+    assert next(a for a in state()["aspects"] if a["id"] == "head")["pivot"] == "centre"
+    d = ok("/api/aspects/head", method="DELETE")
+    assert d["aspect"]["name"] == "Head" and "edited" not in d["aspect"], d
+    assert call("DELETE", "/api/aspects/head")[0] == 400
+    # each character and thing its own; the template's own instructions
+    t = ok("/api/templates", {"name": "TEST each", "from": "story-card"})
+    for bad in ({"characters": [{"moves": ["talk"]}]}, {"characters": [{"moves": ["no-such"]}]}, {"characters": [{"settings": "fast"}]}, {"things": {"items": [{"move": "fly"}]}}, {"things": {"items": [{"x": 200}]}}):
+        assert call("POST", "/api/templates", {"id": t["id"], "cast": bad})[0] == 400, bad
+    t2 = ok("/api/templates", {"id": t["id"], "cast": {"characters": [{"settings": {"enter": 1.2}, "moves": ["m-head-bob"]}], "things": {"items": [{"x": 30, "y": 70, "size": 20, "move": "spin", "delay": 2}, {}]}},
+                               "instructions_own": "A calm explainer: the host talks, one prop spins."})
+    assert t2["cast"]["characters"][0]["moves"] == ["m-head-bob"] and t2["cast"]["things"]["items"][0]["move"] == "spin", t2
+    assert t2["instructions"].startswith("A calm explainer") and t2["instructions_own"].startswith("A calm explainer")
+    assert call("POST", "/api/templates", {"id": t["id"], "instructions_own": "x" * 6001})[0] == 400
+    assert "instructions_own" not in ok("/api/templates", {"id": t["id"], "instructions_own": ""})
+    ok(f"/api/templates/{t['id']}", method="DELETE")
+    # a project document: its audio and its own instructions
+    aud = state()["audio"][0] if state()["audio"] else None
+    doc = {"format": "pixel-studios-project", "version": 1, "project": {"name": "TEST doc project", "site": "kling", **({"audios": [aud["name"], "No such sound"]} if aud else {}),
+           "instructions": [{"title": "Hindi only", "text": "Narration in Hindi for this project."}, {"title": ""}]}}
+    c = ok("/api/projects/import", {"doc": doc})
+    ids = {x["id"] for x in c["issues"]}
+    assert "project.instructions[1]" in ids and (not aud or "project.audios[1]" in ids), ids
+    a = ok("/api/projects/import", {"doc": doc, "apply": True})
+    pid = a["project"]["id"]
+    g = ok(f"/api/instructions?project={pid}", method="GET")
+    assert [x["title"] for x in g["instructions"]] == ["Hindi only"], g
+    if aud:
+        assert next(x for x in state()["projects"] if x["id"] == pid)["audios"] == [aud["id"]]
+    ok(f"/api/instructions/{g['instructions'][0]['id']}", method="DELETE")
 
 
 def t_video_import(ctx):
@@ -3563,7 +3610,7 @@ GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, 
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "failed_builds": t_failed_builds}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "failed_builds": t_failed_builds}
 
 
 # ================================================================ runner

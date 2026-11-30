@@ -1865,4 +1865,13 @@ a.pa-row { text-decoration: none; color: var(--text); }
 .dc-tabs { margin: 6px 0 10px; border-radius: 10px 10px 0 0; }
 .dc-det-grid { display: grid; grid-template-columns: 1fr 240px; gap: 16px; align-items: start; }
 .dc-partpick { display: grid; gap: 6px; margin-top: 6px; max-height: 260px; overflow: auto; }
+/* dropdown lists: 10 choices tall, the rest scrolls (2026-11-30) */
+.sel-pop .sel-list { max-height: 300px; }
+.pp-menu, .pp-pop, .kb-menu { max-height: 300px; overflow-y: auto; }
+.dc-part-q { margin-bottom: 4px; }
+/* the template editor's inspector tabs; the cast's characters and things */
+.tpe-itabs { margin: 8px 0 6px; border-radius: 10px 10px 0 0; }
+.cast-t { margin-top: 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; }
+.cast-t summary { cursor: pointer; font-weight: 600; font-size: 13px; }
+.tp-instr-own { width: 100%; margin-top: 6px; font-size: 13px; }
 

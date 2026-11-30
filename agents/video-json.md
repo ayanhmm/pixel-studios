@@ -49,3 +49,7 @@ The fastest way to make a whole video: **write it as one JSON document and impor
 
 **Cast and per-scene changes (2026-11-30):** a template may have `cast` (its characters: 0–3, each with x, lift, size, flip, delay and its own Characters block; its things' size and most): its `needs.characters` follows it, and a scene draws that many characters. The owner changes a scene's template parts in a pop-up (✎ Change the template for this scene only…); in the data that's still the clip's `overrides` and `template_settings` (a scene's transition is `overrides.transition`).
 
+**Templates, in full (2026-11-30):** a template's `cast.characters[n]` may also have `settings` (its Characters block's settings for that character) and `moves` (movement ids from the catalog it does in these scenes); `cast.things` may have `items: [{x?, y?, size?, move?, delay?}]` (each thing in order: across and down %, size % of the width, still | float | sway | wiggle | breathe | spin | tilt | pulse, seconds). `instructions_own` is the owner's own text for the template: `GET /api/state` → templates show it first in `instructions`, and a scene's `template-spec` has it as `template_notes` (with `cast`). Read both before making a scene with a template.
+
+**Project documents (2026-11-30):** `project.audios` (sounds from Catalog → Audios by name or id) and `project.instructions` (`[{title, text, group?, enabled?}]`, the project's own user instructions; they become its cards and its `work/project-instructions/<id>.md`). See `/project-format.json`.
+

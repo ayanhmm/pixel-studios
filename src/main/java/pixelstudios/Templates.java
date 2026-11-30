@@ -172,6 +172,7 @@ final class Templates {
         o.put("builtin", isBuiltinTemplate(id));
         o.put("needs", needs(t));
         o.put("instructions", specText(slotsSpec(t, U.obj(), U.obj())));   // what a renderer or a model follows
+        if (U.truthy(t, "instructions_own")) o.put("instructions", U.str(t, "instructions_own") + "\n\n" + U.str(o, "instructions"));   // the owner's words first
         return o;
     }
 
@@ -239,7 +240,12 @@ final class Templates {
             if (!(c.get("characters") instanceof List) || U.list(c.get("characters")).size() > 3) return "cast.characters is a list of 0 to 3";
             for (Object o : U.list(c.get("characters"))) {
                 Map<String, Object> x = U.map(o);
-                for (String k : x.keySet()) if (!List.of("x", "lift", "size", "flip", "delay", "block").contains(k)) return "a character has x, lift, size, flip, delay and block";
+                for (String k : x.keySet()) if (!List.of("x", "lift", "size", "flip", "delay", "block", "settings", "moves").contains(k)) return "a character has x, lift, size, flip, delay, block, settings and moves";
+                if (x.get("settings") != null && !(x.get("settings") instanceof Map)) return "a character's settings are {setting: value} for its Characters block";
+                if (x.get("moves") != null) {
+                    if (!(x.get("moves") instanceof List) || U.list(x.get("moves")).size() > 6) return "a character's moves are a list of at most 6 movement ids";
+                    for (Object m : U.list(x.get("moves"))) { Map<String, Object> mv = Movements.get(String.valueOf(m)); if (mv == null || U.truthy(mv, "action")) return "no movement '" + m + "' (made of steps) in Catalog → Templates → Movements"; }
+                }
                 if (!inRange(x.get("x"), 0, 100) || !inRange(x.get("lift"), -30, 60) || !inRange(x.get("size"), 10, 120) || !inRange(x.get("delay"), 0, 30)) return "a character's x is 0–100, lift -30–60, size 10–120 (%), delay 0–30 s";
                 if (x.get("flip") != null && !(x.get("flip") instanceof Boolean)) return "flip is true or false";
                 if (U.truthy(x, "block")) { Map<String, Object> b = block(U.str(x, "block")); if (b == null || !U.str(b, "kind").equals("character")) return "a character's block is a Characters block"; }
@@ -247,8 +253,17 @@ final class Templates {
         }
         if (c.get("things") != null) {
             Map<String, Object> t = U.map(c.get("things"));
-            for (String k : t.keySet()) if (!List.of("size", "max").contains(k)) return "cast.things has size and max";
+            for (String k : t.keySet()) if (!List.of("size", "max", "items").contains(k)) return "cast.things has size, max and items";
             if (!inRange(t.get("size"), 25, 300) || !inRange(t.get("max"), 0, 10)) return "things' size is 25–300 (%), max 0–10";
+            if (t.get("items") != null) {   // each thing on its own: where, how big, how it moves, when it comes in
+                if (!(t.get("items") instanceof List) || U.list(t.get("items")).size() > 10) return "cast.things.items is a list of at most 10";
+                for (Object o : U.list(t.get("items"))) {
+                    Map<String, Object> x = U.map(o);
+                    for (String k : x.keySet()) if (!List.of("x", "y", "size", "move", "delay").contains(k)) return "a thing has x, y, size, move and delay";
+                    if (!inRange(x.get("x"), 0, 100) || !inRange(x.get("y"), 0, 100) || !inRange(x.get("size"), 3, 100) || !inRange(x.get("delay"), 0, 30)) return "a thing's x and y are 0–100 %, size 3–100 % of the width, delay 0–30 s";
+                    if (x.get("move") != null && !List.of("still", "float", "sway", "wiggle", "breathe", "spin", "tilt", "pulse").contains(U.str(x, "move"))) return "a thing's move is still, float, sway, wiggle, breathe, spin, tilt or pulse";
+                }
+            }
         }
         return null;
     }
@@ -379,6 +394,8 @@ final class Templates {
         Map<String, Object> slots = slotsSpec(t, U.map(clip.get("overrides")), U.map(clip.get("template_settings")));
         out.put("template", U.obj("id", tid, "name", U.str(t, "name")));
         out.put("needs", needs(withOverrides(t, U.map(clip.get("overrides")))));
+        if (U.truthy(t, "instructions_own")) out.put("template_notes", U.str(t, "instructions_own"));   // the owner's words about the template
+        if (t.get("cast") != null) out.put("cast", t.get("cast"));   // who stands where, and how each moves
         out.put("slots", slots);
         out.put("check", check(reel, clip, tid));
         out.put("instructions", "Make a " + (wide ? "1920×1080" : "1080×1920") + " scene, 30 fps, as long as its narration (or " + (clip.get("length") == null ? "about 5" : U.str(clip, "length")) + " s). "
@@ -707,6 +724,11 @@ final class Templates {
             if (U.str(t, "note").length() > 300) return Api.Resp.err(400, "The note is at most 300 characters.");
             t.put("slots", slots);
             t.put("settings", settings);
+            if (body.containsKey("instructions_own")) {   // the owner's own words for renderers and agents (✨ writes them from the template)
+                String io = body.get("instructions_own") == null ? "" : U.str(body, "instructions_own").strip();
+                if (io.length() > 6000) return Api.Resp.err(400, "Its instructions are at most 6,000 characters.");
+                if (io.isEmpty()) t.remove("instructions_own"); else t.put("instructions_own", io);
+            }
             if (body.containsKey("cast")) {   // its characters and things, each with its own place, size, look and move
                 String badCast = castError(body.get("cast"));
                 if (badCast != null) return Api.Resp.err(400, badCast);

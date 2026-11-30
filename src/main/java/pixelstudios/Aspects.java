@@ -67,15 +67,21 @@ final class Aspects {
         } catch (IOException e) { System.err.println("Couldn't read the movable aspects: " + e.getMessage()); }
     }
 
+    static Map<String, Object> builtin(String id) { for (Map<String, Object> b : BUILTIN) if (U.str(b, "id").equals(id)) return b; return null; }
+
+    /** A part as it is now: a built-in one as the owner changed it (kept in a file of its id), else as built. */
     static Map<String, Object> get(String id) {
-        for (Map<String, Object> b : BUILTIN) if (U.str(b, "id").equals(id)) return b;
-        return MINE.get(id);
+        Map<String, Object> b = builtin(id), m = MINE.get(id);
+        if (b != null && m != null) { Map<String, Object> o = new LinkedHashMap<>(m); o.put("builtin", true); o.put("edited", true); return o; }
+        if (b != null) return b;
+        if (m == null) return null;
+        Map<String, Object> o = new LinkedHashMap<>(m); o.put("builtin", false); return o;
     }
 
     static List<Object> list() {
         List<Object> out = new ArrayList<>();
-        for (Map<String, Object> m : MINE.values()) { Map<String, Object> o = new LinkedHashMap<>(m); o.put("builtin", false); out.add(o); }
-        out.addAll(BUILTIN);
+        for (String id : MINE.keySet()) if (builtin(id) == null) out.add(get(id));
+        for (Map<String, Object> b : BUILTIN) out.add(get(U.str(b, "id")));
         return out;
     }
 
@@ -87,8 +93,9 @@ final class Aspects {
         if (p.size() == 1 && q.method().equals("POST")) {
             String id = U.str(body, "id").strip().replaceFirst("^ps-", "");
             if (!id.matches("[a-z][a-z0-9-]{0,30}")) return Api.Resp.err(400, "Its id is the part's name in drawings: lower-case letters, numbers and -, e.g. trunk or antenna-l.");
-            for (Map<String, Object> b : BUILTIN) if (U.str(b, "id").equals(id)) return Api.Resp.err(400, "“" + id + "” is a built-in part: it can't be changed.");
-            Map<String, Object> was = MINE.get(id), m = was != null ? new LinkedHashMap<>(was) : U.obj("id", id, "created", U.stamp());
+            Map<String, Object> was = MINE.get(id), b0 = builtin(id);   // a built-in part can be changed too (as built comes back with DELETE)
+            Map<String, Object> m = was != null ? new LinkedHashMap<>(was) : b0 != null ? new LinkedHashMap<>(b0) : U.obj("id", id, "created", U.stamp());
+            m.remove("builtin"); m.remove("edited");
             String name = body.containsKey("name") ? U.str(body, "name").strip() : U.str(m, "name");
             if (name.isEmpty() || name.length() > 40) return Api.Resp.err(400, "Give it a name of at most 40 characters.");
             m.put("name", name);
@@ -119,13 +126,16 @@ final class Aspects {
             m.put("updated", U.stamp());
             MINE.put(id, m);
             Store.writeJson(dir().resolve(id + ".json"), m);
-            Map<String, Object> o = new LinkedHashMap<>(m); o.put("builtin", false);
-            return Api.Resp.ok(o);
+            return Api.Resp.ok(get(id));
         }
         if (p.size() == 2 && q.method().equals("DELETE")) {
             String id = p.get(1);
-            if (!MINE.containsKey(id)) return Api.Resp.err(get(id) != null ? 400 : 404, get(id) != null ? "Built-in parts can't be removed." : "No such part.");
+            if (!MINE.containsKey(id)) return Api.Resp.err(builtin(id) != null ? 400 : 404, builtin(id) != null ? "It's as built: a built-in part can't be removed." : "No such part.");
             Map<String, Object> gone = MINE.remove(id);
+            if (builtin(id) != null) {   // a changed built-in part: back to as built
+                try { Files.deleteIfExists(dir().resolve(id + ".json")); } catch (IOException ignored) { /* gone */ }
+                return Api.Resp.ok(U.obj("ok", true, "aspect", get(id)));
+            }
             Bin.put("aspect", U.str(gone, "name"), List.of(dir().resolve(id + ".json")), U.obj("id", id));
             Store.touch(dir().resolve(id + ".json"));
             return Api.Resp.ok(U.obj("ok", true));

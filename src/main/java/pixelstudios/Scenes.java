@@ -53,7 +53,7 @@ final class Scenes {
         if (MAKERS.contains(s)) return null;
         if (s.startsWith("site:")) {
             Map<String, Object> site = Config.allSites().get(s.substring(5));
-            if (site != null && List.of("video", "clipping").contains(Config.siteKind(site))) return null;
+            if (site != null && List.of("video", "clipping", "render").contains(Config.siteKind(site))) return null;
             return "maker '" + s + "': no such video site in Connections";
         }
         return "maker must be render, custom, site, or site:<site id>";
