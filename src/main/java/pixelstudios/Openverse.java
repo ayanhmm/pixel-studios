@@ -241,7 +241,11 @@ final class Openverse {
         // Freesound's sounds carry no category on Openverse, so "sound effects from Freesound" is Freesound alone
         boolean onlyFreesound = q.getOrDefault("source", "").strip().equalsIgnoreCase("freesound");
         if (List.of("music", "sound_effect", "podcast").contains(q.getOrDefault("category", "")) && !(onlyFreesound && "sound_effect".equals(q.get("category")))) url.append("&category=").append(q.get("category"));
-        if (List.of("short", "medium", "long").contains(q.getOrDefault("length", ""))) url.append("&length=").append(q.get("length"));
+        // the studio's lengths (short: under 30 s, medium: 30 s–2 min, long: over 2 min) in Openverse's own groups, which are
+        // cut differently (shortest < 30 s, short 30 s–2 min, medium 2–10 min, long > 10 min); sent as they were, "short"
+        // gave 30 s–2 min sounds (2026-12-01)
+        String len = Map.of("short", "shortest", "medium", "short", "long", "medium,long").get(q.getOrDefault("length", ""));
+        if (len != null) url.append("&length=").append(len);
         String bad = common(q, url);
         if (bad != null) return Api.Resp.err(400, bad);
         int page = page(q);

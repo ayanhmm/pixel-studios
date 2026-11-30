@@ -2257,6 +2257,9 @@ def t_openverse(ctx):
     assert "extension=mp3,mp32" in FakeOpenverse.SEEN[-1]   # Jamendo's MP3s are "mp32" on Openverse
     ok("/api/openverse/search?q=whoosh&category=sound_effect&source=freesound", method="GET")
     assert "category=" not in FakeOpenverse.SEEN[-1] and "source=freesound" in FakeOpenverse.SEEN[-1], FakeOpenverse.SEEN[-1]   # Freesound has no categories there
+    for ours, theirs in (("short", "length=shortest"), ("medium", "length=short"), ("long", "length=medium,long")):   # Openverse's own groups (2026-12-01)
+        ok(f"/api/openverse/search?q=rain&source=freesound&length={ours}", method="GET")
+        assert theirs in FakeOpenverse.SEEN[-1] and (ours != "short" or "length=short&" not in FakeOpenverse.SEEN[-1] + "&"), (ours, FakeOpenverse.SEEN[-1])
     for bad in ("source=" + urllib.parse.quote("a b"), "license_type=free", "extension=" + urllib.parse.quote("m p3")):
         assert call("GET", "/api/openverse/search?q=flute&" + bad)[0] == 400, bad
     # pictures: searched with their own filters, saved into your images with licence, credit and tags
@@ -3981,6 +3984,17 @@ def _gf2_diff(a, b, path="$"):
     return None if a == b else f"{path}: {json.dumps(a, ensure_ascii=False)[:300]} != {json.dumps(b, ensure_ascii=False)[:300]}"
 
 
+def t_fit_fields(ctx):
+    """2026-12-01: a picture's fit keeps an animation's blank, best and steady part (seg); bad ones are left out."""
+    SQ = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#c93"/></svg>'
+    im = ok("/api/images/code", {"name": "Fit fields", "svg": SQ, "tags": "thing"})
+    f = ok(f"/api/images/{im['id']}", {"fit": {"x": 0.1, "y": 0.1, "w": 0.8, "h": 0.8, "ar": 1, "v": 4, "blank": 0.06, "best": 0.8125, "seg": [0.1875, 0.875]}})["fit"]
+    assert f["blank"] == 0.06 and f["best"] == 0.8125 and f["seg"] == [0.1875, 0.875] and f["v"] == 4, f
+    f = ok(f"/api/images/{im['id']}", {"fit": {"x": 0.1, "y": 0.1, "w": 0.8, "h": 0.8, "ar": 1, "v": 4, "blank": 3, "best": "x", "seg": [0.9, 0.2]}})["fit"]
+    assert "blank" not in f and "best" not in f and "seg" not in f, f
+    ok(f"/api/images/{im['id']}", method="DELETE")
+
+
 def t_import_fixes(ctx):
     """2026-12-01: a video card with no name and no video is left out with a note (was a 500)."""
     doc = {"title": "Fix card", "videos": [{"notes": "nameless"}, {"name": "Kept card"}], "scenes": [{"narration": "Hi"}]}
@@ -4295,7 +4309,7 @@ GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, 
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields}
 
 
 # ================================================================ runner

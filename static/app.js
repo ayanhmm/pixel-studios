@@ -3390,6 +3390,16 @@ const LOTTIE_DATA = {};   // animation files, fetched once
 const lottieData = (url) => LOTTIE_DATA[url] || (LOTTIE_DATA[url] = fetch(url).then((r) => r.ok ? r.json() : null).catch(() => null));
 // The animation file of a picture that's a saved animation (by its address), or "".
 const lottieOf = (u) => { const k = String(typeof u === "object" ? u?.url || "" : u || "").replace(/^\//, ""); const x = k && (S.images || []).find((y) => y.lottie_url && y.url === k); return x ? "/" + x.lottie_url : ""; };
+// An animation that grows in or shrinks away (its measured steady part, data-seg "from,to" as parts of its loop): looping,
+// it plays only that part; once, it grows in and stops full instead of on an empty last frame. Still is unchanged (its
+// fullest moment). Frames are then counted from the part's start, which the renderer follows too. Runs in renders.
+function lottieSteady(a, el, how) {
+  var seg = (el.getAttribute("data-seg") || "").split(",").map(Number), n = a.totalFrames;
+  if (seg.length !== 2 || !(seg[1] > seg[0]) || !n || how === "still") return false;
+  var to = Math.min(n, Math.ceil(seg[1] * n) + 1);
+  a.setSegment(how === "loop" ? Math.floor(seg[0] * n) : 0, to);
+  return true;
+}
 // Many animations paint their own background: a shape as big as the whole frame. A thing sits on the scene, so such a
 // shape is hidden once the animation is drawn (the same code runs in previews and inside renders).
 function lottieNoBackground(a) {
@@ -3416,8 +3426,8 @@ function lottieNoBackground(a) {
 // the colour of its corners), as parts of the picture {x, y, w, h} plus its shape ar (width / height). An animation is
 // measured over its whole loop, so nothing is cut off as it moves. Kept with the image (fit) so it's done once; scenes
 // then fit that box, not the picture's margins, to the size the template gives.
-const FIT_V = 3;   // 2: animations also say how much of their loop is blank (blank) and their fullest moment (best); 3: a picture with a solid background is measured whole (it's seen whole)
-const fitCurrent = (im) => im?.fit?.v === FIT_V || (im?.kind === "lottie" && im?.fit?.v === 2);   // animations didn't change in 3
+const FIT_V = 4;   // 2: animations also say how much of their loop is blank (blank) and their fullest moment (best); 3: a picture with a solid background is measured whole (it's seen whole); 4: an SVG's glow part (ps-glow) is left out, and an animation that grows in or fades out says its steady part (seg)
+const fitCurrent = (im) => im?.fit?.v === FIT_V || (im?.fit?.v === 3 && im.kind !== "lottie" && !(im.rig || []).includes("glow"));   // only what 4 changed is measured again
 const FIT = {};   // address → fit, null (couldn't be measured: shown as before) or a Promise while measuring
 const fitKey = (u) => String(typeof u === "object" ? u?.url || "" : u || "");
 const fitImg = (key) => (S.images || []).find((x) => "/" + x.url === key || x.url === key.replace(/^\//, ""));
@@ -3431,7 +3441,7 @@ const fitsReady = (us) => Promise.all((us || []).map((u) => (fitOf(u), FIT[fitKe
 const FIT_LIMIT = (f) => {   // a little air round it, and never blown up from a speck
   const pad = 0.02, w = Math.min(1, f.w + 2 * pad), h = Math.min(1, f.h + 2 * pad);
   const x = Math.max(0, Math.min(1 - w, f.x - pad)), y = Math.max(0, Math.min(1 - h, f.y - pad));
-  return w < 0.12 && h < 0.12 ? null : { x, y, w, h, ar: f.ar, v: FIT_V, ...(f.blank != null ? { blank: f.blank, best: f.best } : {}) };
+  return w < 0.12 && h < 0.12 ? null : { x, y, w, h, ar: f.ar, v: FIT_V, ...(f.blank != null ? { blank: f.blank, best: f.best } : {}), ...(f.seg ? { seg: f.seg } : {}) };
 };
 async function measureFit(key) {
   let f = null;
@@ -3447,9 +3457,9 @@ async function measureFit(key) {
 // A picture or SVG: drawn small on a canvas; the box round every pixel that isn't see-through (or, for a picture with
 // no see-through parts, every pixel unlike its corners).
 async function measurePicture(url) {
-  const img = new Image();
-  img.src = url;
-  await img.decode();
+  const img = new Image(), src = await withoutGlow(url);
+  img.src = src || url;
+  try { await img.decode(); } finally { if (src) URL.revokeObjectURL(src); }
   const ar = (img.naturalWidth || 1) / (img.naturalHeight || 1), W = ar >= 1 ? 240 : Math.max(8, Math.round(240 * ar)), H = ar >= 1 ? Math.max(8, Math.round(240 / ar)) : 240;
   const cv = Object.assign(document.createElement("canvas"), { width: W, height: H }), g = cv.getContext("2d", { willReadFrequently: true });
   g.drawImage(img, 0, 0, W, H);
@@ -3464,6 +3474,17 @@ async function measurePicture(url) {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (full(at(x, y))) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   if (x1 < 0) return null;
   return { x: x0 / W, y: y0 / H, w: (x1 - x0 + 1) / W, h: (y1 - y0 + 1) / H, ar };
+}
+// An SVG with a glow part (ps-glow: a soft halo, often filling its whole frame) without it, as an address to measure; or
+// null. The halo is light round the thing, not the thing: counted, it made bold props show at about half their size.
+async function withoutGlow(url) {
+  if (!/\.svg(\?|$)/i.test(url)) return null;
+  const t = await fetch(url).then((r) => r.ok ? r.text() : "").catch(() => "");
+  if (!/id\s*=\s*["']ps-glow["']/.test(t)) return null;
+  const doc = new DOMParser().parseFromString(t, "image/svg+xml");
+  if (doc.querySelector("parsererror")) return null;
+  doc.querySelectorAll('[id="ps-glow"]').forEach((g) => g.remove());
+  return URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(doc)], { type: "image/svg+xml" }));
 }
 // An animation: played off screen and looked at on 16 frames across its loop; the box round everything drawn on any of
 // them (a background that fills the whole frame is left out, as in scenes).
@@ -3480,6 +3501,7 @@ async function measureLottie(url) {
     const svg = a.renderer?.svgElement;
     if (!svg) { a.destroy(); return null; }
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, blanks = 0, best = 0, bestArea = -1;
+    const areas = [];
     const n = Math.max(1, Math.floor(a.totalFrames || 1)), K = 16;
     const shown = (el) => { for (let e = el; e && e !== svg; e = e.parentElement) { if (e.style?.display === "none" || e.getAttribute("display") === "none" || e.getAttribute("opacity") === "0" || e.style?.opacity === "0") return false; } return true; };
     for (let k = 0; k < K; k++) {
@@ -3496,6 +3518,7 @@ async function measureLottie(url) {
         });
       });
       const area = fx1 > fx0 && fy1 > fy0 ? (Math.min(W, fx1) - Math.max(0, fx0)) * (Math.min(H, fy1) - Math.max(0, fy0)) : 0;
+      areas.push(area);
       if (area < W * H * 0.004) blanks++;   // next to nothing drawn on this frame
       if (area > bestArea) { bestArea = area; best = k / K; }
       if (area > 0) { x0 = Math.min(x0, fx0); x1 = Math.max(x1, fx1); y0 = Math.min(y0, fy0); y1 = Math.max(y1, fy1); }
@@ -3504,7 +3527,11 @@ async function measureLottie(url) {
     if (!(x1 > x0 && y1 > y0)) return null;
     const cx = (v, M) => Math.max(0, Math.min(M, v));
     x0 = cx(x0, W); x1 = cx(x1, W); y0 = cx(y0, H); y1 = cx(y1, H);
-    return { x: x0 / W, y: y0 / H, w: (x1 - x0) / W, h: (y1 - y0) / H, ar, blank: Math.round(blanks / K * 100) / 100, best: Math.round(best * 1000) / 1000 };
+    // its steady part: from the first to the last moment it's at least half as full as at its fullest. One that grows
+    // in or shrinks away (LottieFiles "Atom" vanished about 5 s into a scene) loops only that part in scenes.
+    const full = areas.map((v) => v >= bestArea * 0.5), s0 = full.indexOf(true), s1 = full.lastIndexOf(true);
+    const seg = s0 >= 0 && (s0 > 0 || s1 < K - 1) && (s1 - s0) / K >= 0.3 ? [Math.round(s0 / K * 1000) / 1000, Math.round(s1 / K * 1000) / 1000] : null;
+    return { x: x0 / W, y: y0 / H, w: (x1 - x0) / W, h: (y1 - y0) / H, ar, blank: Math.round(blanks / K * 100) / 100, best: Math.round(best * 1000) / 1000, ...(seg ? { seg } : {}) };
   } finally { box.remove(); }
 }
 // Measures your images that are used as things and not measured yet, one at a time in the background.
@@ -3534,7 +3561,7 @@ async function playLotties(el, play = true) {
     sp.innerHTML = "";
     const how = sp.dataset.plays || "loop", best = Number(sp.dataset.best || 0.5);
     const a = lib.loadAnimation({ container: sp, renderer: "svg", loop: how === "loop", autoplay: play && how !== "still", animationData: structuredClone(data), rendererSettings: { preserveAspectRatio: "xMidYMid meet" } });
-    a.addEventListener("DOMLoaded", () => { if (!play || how === "still") a.goToAndStop(Math.floor(a.totalFrames * best), true); lottieNoBackground(a); });
+    a.addEventListener("DOMLoaded", () => { const cut = lottieSteady(a, sp, how); if (!play || how === "still") a.goToAndStop(Math.floor(a.totalFrames * best), true); else if (cut) a.goToAndPlay(0, true); lottieNoBackground(a); });
     anims.push(a);
   }
   return () => anims.forEach((a) => a.destroy());
@@ -3547,7 +3574,7 @@ async function withLottie(html) {
   const lib = await fetch("/vendor/lottie/lottie_light.min.js").then((r) => r.text()), data = {};
   for (const u of urls) data[u] = await lottieData(u);
   const safe = (t) => t.replace(/</g, "\\u003c");
-  return html + `<script>${lib}</script><script>(function(){var D=${safe(JSON.stringify(data))};var noBg=${lottieNoBackground.toString()};window.__hfLottie=window.__hfLottie||[];document.querySelectorAll("[data-lottie]").forEach(function(el){var d=D[el.getAttribute("data-lottie")];if(!d)return;el.innerHTML="";var how=el.getAttribute("data-plays")||"loop",best=Number(el.getAttribute("data-best")||0.5);var a=lottie.loadAnimation({container:el,renderer:"svg",loop:how==="loop",autoplay:false,animationData:d,rendererSettings:{preserveAspectRatio:"xMidYMid meet"}});a.addEventListener("DOMLoaded",function(){noBg(a);if(how==="still")a.goToAndStop(Math.floor(a.totalFrames*best),true);});if(how!=="still")window.__hfLottie.push(a);});})();</script>`;
+  return html + `<script>${lib}</script><script>(function(){var D=${safe(JSON.stringify(data))};var noBg=${lottieNoBackground.toString()};var steady=${lottieSteady.toString()};window.__hfLottie=window.__hfLottie||[];document.querySelectorAll("[data-lottie]").forEach(function(el){var d=D[el.getAttribute("data-lottie")];if(!d)return;el.innerHTML="";var how=el.getAttribute("data-plays")||"loop",best=Number(el.getAttribute("data-best")||0.5);var a=lottie.loadAnimation({container:el,renderer:"svg",loop:how==="loop",autoplay:false,animationData:d,rendererSettings:{preserveAspectRatio:"xMidYMid meet"}});a.addEventListener("DOMLoaded",function(){steady(a,el,how);noBg(a);if(how==="still")a.goToAndStop(Math.floor(a.totalFrames*best),true);});if(how!=="still")window.__hfLottie.push(a);});})();</script>`;
 }
 
 // ---- Catalog → Images: your pictures (user-data/media/images/library/), for thumbnails
@@ -9360,7 +9387,7 @@ function sceneThingBox(ctx, u, i, w, x, y, behind) {
   const plays = tv.plays || val("things", "plays") || "loop";
   const tm = content.morphs?.things?.[i], tf = morphFilter(tm), fl = tf ? `filter:${tf} drop-shadow(0 .4cqh .8cqh rgba(0,0,0,.35));` : "";   // its own morph
   const look0 = rig ? `<div class="rig${rig.parts.length ? "" : " plain"}" style="${mv}${fl}${anims([f])}">${rig.html}</div>`
-    : lt ? `<div class="lt" data-lottie="${esc(lt)}" data-plays="${esc(plays)}" data-best="${ft?.best ?? 0.5}" style="${mv}${fl}${anims([f])}"><img src="${esc(url)}" alt=""></div>` : `<img src="${esc(url)}" alt="" style="${mv}${fl}${anims([f])}">`;
+    : lt ? `<div class="lt" data-lottie="${esc(lt)}" data-plays="${esc(plays)}" data-best="${ft?.best ?? 0.5}"${ft?.seg ? ` data-seg="${ft.seg.join(",")}"` : ""} style="${mv}${fl}${anims([f])}"><img src="${esc(url)}" alt=""></div>` : `<img src="${esc(url)}" alt="" style="${mv}${fl}${anims([f])}">`;
   const look = tm?.flip ? `<div class="fx">${look0}</div>` : look0;
   // a backing behind it (opt-in): a soft light, or a rounded card, round the drawing itself
   const bk = tv.backing || val("things", "backing") || "none", bc = tv.backing_colour || val("things", "backing_colour") || "#ffffff";

@@ -400,7 +400,16 @@ final class Library {
                     double x = U.num(f, "x"), y = U.num(f, "y"), w = U.num(f, "w"), h = U.num(f, "h"), ar = U.num(f, "ar");
                     if (body.get("fit") == null) e.remove("fit");
                     else if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > 1.0001 || y + h > 1.0001 || ar <= 0 || ar > 20) return Api.Resp.err(400, "fit is {x, y, w, h} (parts of 1) and ar (width / height)");
-                    else e.put("fit", U.obj("x", r4(x), "y", r4(y), "w", r4(w), "h", r4(h), "ar", r4(ar), "v", (long) U.num(f, "v")));
+                    else {
+                        Map<String, Object> fit = U.obj("x", r4(x), "y", r4(y), "w", r4(w), "h", r4(h), "ar", r4(ar), "v", (long) U.num(f, "v"));
+                        // an animation's: how much of its loop is blank, its fullest moment, its steady part [from, to] (parts
+                        // of its loop). Kept since 2026-12-01; before, they were dropped, so a blank loop was never flagged.
+                        for (String k : List.of("blank", "best")) if (f.get(k) instanceof Number n && n.doubleValue() >= 0 && n.doubleValue() <= 1) fit.put(k, r4(n.doubleValue()));
+                        List<Object> seg = U.list(f.get("seg"));
+                        if (seg.size() == 2 && seg.get(0) instanceof Number a && seg.get(1) instanceof Number b && a.doubleValue() >= 0 && b.doubleValue() <= 1 && a.doubleValue() < b.doubleValue())
+                            fit.put("seg", new java.util.ArrayList<Object>(List.of(r4(a.doubleValue()), r4(b.doubleValue()))));
+                        e.put("fit", fit);
+                    }
                 }
                 if (body.containsKey("tags")) {
                     List<Object> tags = tags(body.get("tags"));   // checked by editError
