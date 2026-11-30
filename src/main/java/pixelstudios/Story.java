@@ -144,7 +144,7 @@ final class Story {
                 String bad = Generate.specError(body.get("gen"), "image", kind);
                 if (bad != null) return Api.Resp.err(400, bad);
             }
-            if (x == null) { x = U.obj("id", "s-" + U.hex(3), "created", U.stamp(), "image", ""); items.add(x); }
+            if (x == null) { x = U.obj("id", U.newId("s"), "created", U.stamp(), "image", ""); items.add(x); }
             x.put("kind", kind); x.put("name", name); x.put("notes", notes);
             if (body.containsKey("gen")) { if (body.get("gen") == null) x.remove("gen"); else x.put("gen", Generate.cleanSpec(body.get("gen"), U.map(x.get("gen")))); }
             reel.put("images", items);
@@ -155,8 +155,10 @@ final class Story {
         Map<String, Object> x = own(reel, sub.get(1));
         if (x == null) return Api.Resp.err(404, "No such character or place.");
         String action = sub.size() > 2 ? sub.get(2) : "";
-        if (action.isEmpty() && q.method().equals("DELETE")) {
-            Images.delete(U.str(x, "image"));
+        if (action.isEmpty() && q.method().equals("DELETE")) {   // into Recently deleted: the card, and its own picture (never one of the Catalog's)
+            Path pic = Images.owned(U.str(x, "image"));
+            if (pic != null && pic.startsWith(Layout.dir("images").resolve("library").toAbsolutePath().normalize())) pic = null;
+            Bin.put("card", U.str(x, "name"), pic == null ? List.of() : List.of(pic), U.obj("owner", owner.reel() != null ? "reel" : "project", "owner_id", U.str(owner.map(), "id"), "card", new LinkedHashMap<>(x)));
             items.removeIf(o -> U.str(U.map(o), "id").equals(U.str(x, "id")));
             reel.put("images", items);
             for (Map<String, Object> r : owner.reel() != null ? List.of(owner.reel()) : reelsOf(owner.project()))
@@ -208,11 +210,6 @@ final class Story {
         List<Map<String, Object>> out = new ArrayList<>();
         for (Map<String, Object> r : Store.REELS.values()) if (U.str(r, "project").equals(U.str(project, "id"))) out.add(r);
         return out;
-    }
-
-    /** A project is deleted: its common items' pictures go too. */
-    static void projectDeleted(Map<String, Object> project) {
-        for (Map<String, Object> x : U.maps(project.get("images"))) Images.delete(U.str(x, "image"));
     }
 
     /** A new picture for an item (uploaded or picked up from downloads); the old one is deleted. */

@@ -90,6 +90,15 @@ A template in `/state` looks like this: `{id, name, note, slots: {slot: block id
 
 **Walking along a path:** legs only move if you give the path a step movement. The built-in `walk` is an action and is refused there. Use **"March step"** (`mv-ab5140`: legs, arms and head in rhythm), or make one with `POST /api/movements {name, steps: [{part, kind: swing|nod|bob|pulse|spin|blink|glow|shake, amount, speed, mirror}], when}`.
 
+**Walking that looks like walking (2026-11-30).** A rigged character that moves across the frame (a `path`, or an `enter` / `exit` of `from-left`, `from-right`, `to-left` or `to-right`) only slides like a paper cut-out unless that same phase carries a step movement in its `moves`. The studio does not add legs by itself (only the `walk-in` block does).
+- **Every travelling phase gets steps:** put `"moves": ["mv-ab5140"]` (March step) on each sideways `enter`, `exit` and `path` of a rigged character. On the Shah Jahan video, the emperors' sideways entrances had none and glided in.
+- **Big, unhurried strides:** March step swings the legs about ±22° and the arms about ±10°, one stride about every 0.8 s. A smaller or quicker swing (the first version had ±12° every 0.6 s) reads as a shuffle.
+- **Travel slowly enough for the feet:** a walker crossing most of the frame needs about 5–6 s, and a sideways entrance from off-screen about 1.5–2 s with `ease: linear` or `gentle`. Faster than that, the body glides while the feet can't keep up (the Salt March marchers crossed in 3.6 s).
+- **The narrator:** when Dadaji walks in, either use the `walk-in` block (it walks properly and talks), or give his sideways entrance March step too. An arm swing alone is not a walk.
+- **Not walking:** pop, fade, zoom, bounce and grow are not travel, so they need no steps. Props never walk.
+- **The narrator is on screen before their first word (owner's rule, 2026-11-30).** The narrator's first spoken word must never play over an empty frame. So in a short scene whose voice starts at once, don't walk them in from off-screen for long: keep the walk-in to about 0.6–0.8 s from just inside the frame, or have them already standing. Check: the narrator's arrival (delay + way in) ends before `voice.words[0].start`. On the Shah Jahan v2, Dadaji's 1.4 s walk-in let "पर कहते हैं" play over an empty board.
+- **Robed characters may glide (owner's ruling, 2026-11-30).** Characters in ankle-length robes (Shah Jahan, Aurangzeb, Sultan Khalid, the Zamorin) hide their legs, so they seem to glide when they travel. The owner likes this: it looks good. Don't try to fix it, and don't avoid moving them for that reason.
+
 ## 4b. SFX: sound effects pinned to moments (2026-11-30)
 
 A template's **`sfx`** (the template editor's **🔊 SFX** part) is `[{audio, when, offset?, volume?}]` (at most 12): a sound from Catalog → Audios (`audio`: its id; in a video document, its name), played at a moment of every scene made with the template, `offset` seconds after it (-5 to 30), at `volume` % (0–300, 100 by default). **They follow the scene**: when its voice makes it longer or shorter, or its template changes, the sounds move with the moments. Never time effects by hand in the video's `audio.tracks` again (those stay for music and ambience across scenes).
@@ -146,16 +155,38 @@ Everything below lives on the clip, in `POST /api/reels/<rid>/clips/<cid>` or in
   - subtitles take the bottom ~15%, so lift standing characters to 14–22 when subtitles are on
 - **Work out where faces land before building, especially for small characters.** A rigged character's face is in roughly the top quarter of its height. Its face sits at about `lift + size × 0.75` to `lift + size` (% up from the bottom). That band must not overlap the subtitles (bottom ~15%), a `lower-third` label (y 65–75 measured from the top, i.e. 25–35 up from the bottom) or the big text. A big presenter (size 56) only gets subtitles across the legs, but a small one (size 26–32) at lift 0 has its face right in the subtitle band. On the Salt March this cost an extra build.
 - **Depth:** two rows, the back row smaller (size 26 vs 32), lifted more (+8) and with a lower `z`.
+- **Prop sizes: big enough to read (2026-11-30).** A cast thing's `size` is % of the frame's **width**. The owner dislikes tiny, emoji-sized props.
+  - The scene's main prop: 30–45.
+  - Supporting props: 24–32.
+  - Never under 20, unless it's deliberately far away.
+  - A prop that is the scene's point (the crown in a hook, the payoff object): 38–50.
+
+  On the Shah Jahan video, props at 18–24 read as emojis and had to be enlarged.
+- **Bold props are drawn with a glow halo: size them about 1.7× (2026-11-30).** Most "(bold)" props have a `ps-glow` part: a soft circle filling their whole frame. The studio sizes a prop by its whole drawing, halo included, so the object itself shows at only about 55–60% of the `size` you set (on the Shah Jahan video, a crown and sword set at 30 showed at about 16). For a bold prop with a glow part (`rig` has `glow` in `image-index.json`), set about 1.7× the size you want to see: main prop 50–60, supporting 40–50, the scene's point 60–75. Props without a halo keep the plain sizes above.
+- **Big text must fit its lines.** The Punch template's big text (`punch-centre`, size 8) fits only about 12–14 letters on a line, and Gold-fade's about 18–20. Count the letters of `on_screen_text`, not just its words, and keep one idea per line, so no single word drops onto a line of its own ("बादशाह, पर कैद में!" left "में!" alone on its own line). Shorten it, or break it where you choose.
+- **Don't repeat the place as a prop.** A prop must not show what the place picture already shows: no Taj Mahal prop over the Taj Mahal garden, no ship prop over a harbour that has ships. Read the place's `description` in `image-index.json` before adding things to a scene. A prop should add something the background doesn't have.
+- **Know each member's box, and check it against the Idea.** For every cast member, work out the box it takes, in % of the frame (x across, y down from the top):
+  - **A character** of `size` s at `lift` l spans height from `100 - l - s` to `100 - l`, and `x ± s × 0.44` across for the rig's whole box (a 200×400 rig is half as wide as tall; the frame is 9:16). The body and arms themselves take about `x ± s × 0.25`. Its head is the top quarter of that.
+  - **A thing** of `size` w (% of width) at `x, y` spans `x ± w/2` across and about `y ± w × 0.28` down, for a roughly square drawing.
+
+  Then check that the boxes say what the scene's `prompt` (Idea) says. "The crown above him" means the crown's box sits just over the head, centred on the same x, not in a corner. "Alone" means no other member overlaps the frame by the end. "Beside" means boxes next to each other, not overlapping. Writing the Idea and the numbers separately, without this check, put the Shah Jahan crown in the top-right corner instead of above Aurangzeb.
 
 ## 8. Checks before and after building
 
 **Before:**
-1. Only the narrator has a talking block.
+1. Only the narrator has a talking block, and the narrator is on screen before their first word (section 4, Walking).
 2. Preview every reused picture once (one small sheet).
 3. Every place is 9:16.
 4. Each scene's `needs` is met.
 5. Import the document without `apply` and handle every issue.
 6. For each cast, check where faces land against the subtitle, label and big-text bands (section 7, Framing).
+7. Work out every member's box (section 7) and check it against the scene's Idea, the other members and the text bands. Props are sized to read (main 30–45, never under 20), and no prop repeats what the place shows. Bold props with a glow part get about 1.7× those sizes.
+8. **Look at how the main things will really draw, cheaply.** For each scene's main prop, render it once (`rsvg-convert` to a small PNG) to see how much of its frame is halo or margin. For big text, check its letter count against the template's line length. One small sheet for the whole video is enough.
+9. **Check the whole shot against its line.** For every scene, ask whether the picture says what the narration says: where it happens, who is there, near or far, day or night. If the line says "from the window, far away", a close-up of the place is wrong even when every rule above passes. Where something can't be shown right with what exists (a missing place or person), say so in the script's `# Notes` and to the owner; don't leave it silent.
+
+**When fixing a reported flaw, re-check the whole scene, not just the flaw.** Removing a duplicate Taj prop fixed the duplicate, but left a close-up Taj behind a line about seeing it "far away". A better fix (a sky backdrop with a small Taj low on the horizon) needed no new drawing. Ask what the shot should look like, then fix to that.
+
+**When the owner asks for only the JSON** (no import, no build), these "Before" checks are the only safety net: there will be no frames to look at. Do every one of them on paper, with the box arithmetic, before handing the document over.
 
 **Sound effects go in `sfx`, not in seconds.** Put each effect on the template (or the scene) at its moment (section 4b): it then follows the scene, so `?make=all&build=1` in one go is fine, and a scene that changes length after a fix needs no re-timing. (Before SFX, effects were timed in seconds from the video's start, which cost the Salt March an extra build.)
 
@@ -183,8 +214,10 @@ Five templates copied from the Cork wall family (2026-11-30). Use them as patter
 - **Salt March · Crown falls** (from Cork wall · Punch, background `slow-zoom-in`). The hook's crown lands on a spring, wobbles, then falls as the line ends:
   `{"things": {"count": 1, "items": [{"x": 50, "y": 22, "size": 40, "move": "wiggle", "enter": {"style": "bounce", "duration": 0.7, "ease": "springy"}, "exit": {"style": "fall", "at": 1.0, "duration": 0.9}}]}}`
 - **Salt March · Marchers** (from Cork wall · Presenter, character `breathe`, transition `crossfade`). 6 silent marchers in two rows walk in step and stop in frame; a date pops in at the side:
-  `{"x": 10, "lift": 14, "size": 32, "z": 20, "block": "breathe", "enter": {"style": "fade", "duration": 0.3}, "path": {"points": [{"x": -12, "y": 14}, {"x": 88, "y": 14}], "duration": 3.6, "mode": "once", "start": 0, "ease": "gentle", "face": true, "moves": ["mv-ab5140"]}}`
-  Each next member starts 0.25 s later and ends 13% further left. Back-row members have lift 22, size 26, z 10. Thing: `{x: 82, y: 30, size: 20, enter: pop, move: float}`.
-- **Salt March · Dadaji asks** (from Presenter). The narrator (`talking`) enters `from-right`, `springy`, with `moves: ["m-arm-swing"]` during the way in; a scroll swings in at x 80, y 26.
-- **Salt March · Map facts** (from Cork wall · Picture). Three props at x 50/28/72, delays 0.2/0.9/1.5, entering grow/bounce/swing, then moving tilt/float/sway.
+  `{"x": 10, "lift": 14, "size": 32, "z": 20, "block": "breathe", "enter": {"style": "fade", "duration": 0.3}, "path": {"points": [{"x": -12, "y": 14}, {"x": 88, "y": 14}], "duration": 3.6, "mode": "once", "start": 0, "ease": "gentle", "face": true, "moves": ["mv-ab5140"]}}` (3.6 s turned out too fast: use 5–6 s, see **Walking that looks like walking** in section 4)
+  Each next member starts 0.25 s later and ends 13% further left. Back-row members have lift 22, size 26, z 10. Thing: `{x: 80, y: 32, size: 28, enter: pop, move: float}` (the Salt March used 20, which reads as an emoji: use 26–32 for a supporting prop).
+- **Salt March · Dadaji asks** (from Presenter). The narrator (`talking`) enters `from-right`, `springy`, with `moves: ["m-arm-swing"]` during the way in; a scroll swings in at x 80, y 28, size 26 or more.
+- **Salt March · Map facts** (from Cork wall · Picture). Three props at x 50/28/72, sizes 32/28/28, delays 0.2/0.9/1.5, entering grow/bounce/swing, then moving tilt/float/sway.
 - **Salt March · Shore reveal** (from Picture). The crowd rises `from-bottom` (`gentle`); the crown pops in and falls (`exit fall at 0.8`).
+
+**A scene's own cast (the Shah Jahan video, 2026-11-30).** Scene 3, "the sons' war, and Aurangzeb won": Aurangzeb at `{x: 52, lift: 12, size: 46}` (box: height 42–88 from the top, head about 42–54). The crown "above him" sits centred at `{x: 52, y: 22, size: 30}` (box about y 14–30), between the big text and his head. The sword is beside his head at `{x: 17, y: 34, size: 30}`. The first try put the crown at x 80, y 30, size 24: in a corner and too small, so it didn't say "he took the crown".

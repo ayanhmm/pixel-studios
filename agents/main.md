@@ -12,7 +12,7 @@ Pixel Studios is a local HTTP app (Java 21 standard library only, in `src/main/j
 
 ## Always, whatever the task
 
-1. **Read the owner's own instructions first: [user-instructions.md](user-instructions.md).** It says what they are, where they are in `user-data/`, and how to follow them. They come before every default in this folder (never above the safety rules). For a project, that includes its **creation style** (the styles it picked: how its videos should look, sound and move).
+1. **Read the owner's own instructions first: [user-instructions.md](user-instructions.md).** It says what they are, where they are in `user-data/`, and how to follow them. They come before every default in this folder. **When this guide and the owner's instructions conflict, always follow the owner's instructions** (owner's ruling, 2026-11-30). That means their User's instructions, the project's own instructions and creation style, and what they tell you in the conversation, over anything in this folder. The guide's protective rules (posting, deleting, credentials, git) are the owner's own rules too ("Never post or delete without me", "Never handle my passwords"), so they hold until the owner allows that exact thing. For a project, that includes its **creation style** (the styles it picked: how its videos should look, sound and move).
 2. **Know the safety rules: [rules.md](rules.md)** (what you may and may not automate; posting, credentials, deleting). Short, and it applies to every task.
 
 ## Then, by task

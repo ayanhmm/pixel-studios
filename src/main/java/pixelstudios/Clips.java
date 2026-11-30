@@ -180,7 +180,7 @@ final class Clips {
                     if (badEdit != null) return Api.Resp.err(400, "Edit: " + badEdit);
                     if (body.containsKey("name")) {   // its own name (double-click it on the video's page); empty = "Clip <n>" again
                         String nm = U.str(body, "name").strip();
-                        if (nm.length() > 60) return Api.Resp.err(400, "Clip names are at most 60 characters.");
+                        if (nm.length() > Scenes.MAX_NAME) return Api.Resp.err(400, "Clip names are at most " + Scenes.MAX_NAME + " characters.");
                         body.put("name", nm);
                     }
                     if (body.containsKey("image_refs")) {   // the story's characters and places in this clip

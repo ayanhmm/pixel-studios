@@ -172,12 +172,23 @@ final class Extras {
         return String.join("\n", lines);
     }
 
-    /** The picture to send with a YouTube upload: the video's own, else one made from the project's template (if it's on). */
+    /**
+     * Which thumbnail a video without its own gets: "template", "pool" or "none". thumb_mode (Default settings → Thumbnails)
+     * alone decides; yt_thumb.auto, the old "use it for every video" box, only follows it. Older projects that turned the
+     * box off while on the template (or with no thumb_mode) read as "none", as they worked before.
+     */
+    static String thumbMode(Map<String, Object> project) {
+        String mode = U.str(project, "thumb_mode");
+        if (mode.equals("pool") || mode.equals("none")) return mode;
+        return "false".equals(String.valueOf(U.map(project.get("yt_thumb")).get("auto"))) ? "none" : "template";
+    }
+
+    /** The picture to send with a YouTube upload: the video's own, else as the project's thumb_mode says (thumbMode). */
     static Path thumbFor(Map<String, Object> reel) {
         Map<String, Object> t = U.map(reel.get("thumb"));
         if (U.truthy(t, "file") && Files.isRegularFile(Config.UD.resolve(U.str(t, "file")))) return Config.UD.resolve(U.str(t, "file"));
         Map<String, Object> project = Model.project(reel);
-        String mode = U.str(project, "thumb_mode");
+        String mode = thumbMode(project);
         if (mode.equals("none")) return null;
         if (mode.equals("pool")) {   // the picture this video was given from the project's pool
             Map<String, Object> img = Store.IMAGES.get(U.str(reel, "thumb_pick"));
@@ -188,7 +199,7 @@ final class Extras {
             } catch (IOException | RuntimeException e) { return null; }
         }
         Map<String, Object> tpl = U.map(project.get("yt_thumb"));
-        if (!U.truthy(tpl, "image") || U.str(tpl, "auto").equals("false") || Boolean.FALSE.equals(tpl.get("auto"))) return null;
+        if (!U.truthy(tpl, "image")) return null;
         try {
             String f = fromTemplate(reel, project);
             setThumb(reel, f, "project", null);
@@ -282,7 +293,7 @@ final class Extras {
             String text = body.containsKey("text") ? U.str(body, "text").strip() : U.str(x, "text");
             if (name.isEmpty() || name.length() > 60) return Api.Resp.err(400, "Give it a name (at most 60 characters).");
             if (text.isEmpty() || text.length() > 2200) return Api.Resp.err(400, "Its text must be 1 to 2,200 characters (Instagram's caption limit).");
-            if (x == null) x = U.obj("id", "lib-" + U.hex(3), "created", U.stamp());
+            if (x == null) x = U.obj("id", U.newId("lib"), "created", U.stamp());
             x.put("kind", kind);
             x.put("name", name);
             x.put("text", text);

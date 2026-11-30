@@ -80,7 +80,7 @@ final class Commons {
                 "url", U.str(ii, "url"), "thumb", U.str(ii, "thumburl").isEmpty() ? U.str(ii, "url") : U.str(ii, "thumburl"), "landing", U.str(ii, "descriptionurl"),
                 "license", lic, "license_name", short_, "license_url", val(meta, "LicenseUrl"), "creator", author.length() > 200 ? author.substring(0, 200) : author, "credit", credit,
                 "categories", java.util.Arrays.stream(val(meta, "Categories").split("\\|")).map(String::strip).filter(c -> !c.isEmpty()).limit(8).toList(),
-                "description", cut(text(val(meta, "ImageDescription")), 300),
+                "description", U.cut(text(val(meta, "ImageDescription")), 300),
                 "safe", !lic.equals("by-sa") && !logo(title), "warning", (lic.equals("by-sa") ? "Share-alike: what you make with it may have to carry the same licence. Credit the author. " : "")
                         + (logo(title) ? "Looks like a logo: a brand's logo can be a trademark even when the file itself is free. Use it only if it's yours or allowed." : "").strip());
         if (page.containsKey("videoinfo")) {   // a video: how long, and the qualities it can be saved at (its own size and Commons' ready-made copies)
@@ -106,7 +106,6 @@ final class Commons {
         return api() + "?action=query&format=json&formatversion=2&prop=videoinfo&viprop=url%7Cmime%7Csize%7Cextmetadata%7Cderivatives&viurlwidth=320&viextmetadatafilter=" + Net.enc(META) + extra;
     }
 
-    static String cut(String s, int n) { return s.length() > n ? s.substring(0, n - 1) + "…" : s; }
 
     /** The narrower filters as words for Commons' search (CirrusSearch), or an error message starting with "!". */
     static String filters(Map<String, String> q, boolean deep) {
@@ -231,7 +230,7 @@ final class Commons {
         String title = U.str(body, "title").strip();
         if (!title.startsWith("File:") || title.length() > 300 || title.contains("|")) return Api.Resp.err(400, "Pick a result to save.");
         List<Object> tags = Library.tags(body.get("tags"));
-        if (tags == null) return Api.Resp.err(400, "At most 12 tags, each at most 30 characters.");
+        if (tags == null) return Api.Resp.err(400, Library.TAGS_ERROR);
         synchronized (Store.LOCK) {   // saved before: the same picture
             for (Map<String, Object> x : Store.IMAGES.values())
                 if (U.str(x, "commons_title").equals(title)) return Api.Resp.ok(U.obj("image", Library.imageOut(x), "existing", true));

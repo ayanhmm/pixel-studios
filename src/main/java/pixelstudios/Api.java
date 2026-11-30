@@ -405,7 +405,7 @@ public final class Api {
                     if (name.isEmpty() || name.length() > 40) return Resp.err(400, "A custom size needs a name of at most 40 characters.");
                     String bad = Model.sizeError(c.get("width"), c.get("height"));
                     if (bad != null) return Resp.err(400, name + ": " + bad + ".");
-                    if (!id.matches("[a-z0-9-]{1,40}") || ids.contains(id)) id = "s-" + U.hex(3);
+                    if (!id.matches("[a-z0-9-]{1,40}") || ids.contains(id)) id = U.newId("s");
                     ids.add(id);
                     sizes.add(U.obj("id", id, "name", name, "width", (long) U.num(c, "width"), "height", (long) U.num(c, "height")));
                 }
@@ -601,6 +601,25 @@ public final class Api {
             "caption_template", "color", "crop", "crops", "brand", "yt_thumb_style", "trim", "times", "audio", "caption_site", "thumb_mode", "thumb_pool", "yt_title_template", "yt_description_template", "yt_tags", "yt_privacy",
             "yt_category", "yt_made_for_kids", "yt_synthetic", "accounts");
     static final List<String> PRIVACY = List.of("public", "unlisted", "private");
+    /** A project's text settings: each text of at most MAX_PROJECT_TEXT characters (or null). */
+    static final List<String> PROJECT_TEXT = List.of("topic", "description", "folder", "prompt_prefix", "prompt_suffix", "caption_template", "yt_title_template", "yt_description_template", "yt_tags", "source_url", "credit");
+    static final int MAX_PROJECT_NAME = 80, MAX_PROJECT_TEXT = 5000, MAX_TITLE = 200, MAX_SCRIPT = 100_000;
+
+    /** A project's name and text settings, as far as they're sent: the problem, or null. */
+    static String projectError(Map<String, Object> body) {
+        if (body.get("name") != null && (!(body.get("name") instanceof String s) || s.strip().length() > MAX_PROJECT_NAME)) return "Names are at most " + MAX_PROJECT_NAME + " characters";
+        for (String k : PROJECT_TEXT) if (body.get(k) != null && (!(body.get(k) instanceof String v) || v.length() > MAX_PROJECT_TEXT)) return k + " must be text (at most 5,000 characters)";
+        return null;
+    }
+
+    /** A video's title (1 to 200 characters; a new one's may be left blank: "Untitled reel") and script (at most 100,000), as far as they're sent: the problem, or null. */
+    static String reelTextError(Map<String, Object> body, boolean isNew) {
+        if (body.containsKey("title") && !(isNew && (body.get("title") == null || "".equals(U.str(body, "title").strip())))
+                && (!(body.get("title") instanceof String t) || t.isBlank() || t.length() > MAX_TITLE)) return "The title must be text of 1 to 200 characters";
+        if (body.get("script") != null && !(body.get("script") instanceof String)) return "The script must be text";
+        if (U.str(body, "script").length() > MAX_SCRIPT) return "The script is over 100,000 characters";
+        return null;
+    }
 
     static List<Object> cleanTimes(List<Object> in) {
         List<Object> out = new ArrayList<>();
@@ -664,6 +683,8 @@ public final class Api {
         Resp vimp = Import.videoRoute(q);   // a whole new video from JSON (New video → Import from JSON)
         if (vimp != null) return vimp;
         if (q.is("POST", "projects")) {
+            String badText = projectError(body);
+            if (badText != null) return Resp.err(400, badText + ".");
             if (body.containsKey("site") && !Config.allSites().containsKey(U.str(body, "site"))) return Resp.err(400, "Unknown site '" + U.str(body, "site") + "'.");
             if (body.containsKey("site") && !List.of("video", "clipping", "render").contains(Config.siteKind(Config.allSites().get(U.str(body, "site")))))
                 return Resp.err(400, "A project is made on a video generation or clipping site; caption, audio and image sites are used on the finished video.");
@@ -714,7 +735,7 @@ public final class Api {
                     String bad = cropError(v);
                     if (bad != null) return Resp.err(400, name + ": " + bad);
                     String id = U.str(v, "id");
-                    if (!id.matches("[a-z0-9-]{1,40}") || ids.contains(id)) id = "v-" + U.hex(3);
+                    if (!id.matches("[a-z0-9-]{1,40}") || ids.contains(id)) id = U.newId("v");
                     ids.add(id);
                     Map<String, Object> out = U.obj("id", id, "name", name, "shape", shape, "preset", preset, "lock", U.truthy(v, "lock"),
                             "top", U.num(v, "top"), "bottom", U.num(v, "bottom"), "left", U.num(v, "left"), "right", U.num(v, "right"));
@@ -768,6 +789,13 @@ public final class Api {
                 p.put("yt_thumb", tpl);
                 p.remove("yt_thumb_style");
             }
+            {   // thumbnails: thumb_mode alone decides (Extras.thumbMode); the old box (yt_thumb.auto) follows it, and an old
+                // client turning that box off while on the template means "none"
+                String mode = body.get("thumb_mode") != null ? U.str(body, "thumb_mode") : Extras.thumbMode(p);
+                if (!mode.equals(U.str(p, "thumb_mode").isEmpty() ? "template" : U.str(p, "thumb_mode"))) p.put("thumb_mode", mode);
+                Map<String, Object> tpl = U.map(p.get("yt_thumb"));
+                if (tpl.containsKey("auto") && U.truthy(tpl, "auto") != mode.equals("template")) tpl.put("auto", mode.equals("template"));
+            }
             if (p.get("folder") instanceof String f && !f.trim().isEmpty() && !U.list(Store.LAYOUT.get("folders")).contains(f.trim())) {
                 List<Object> names = new ArrayList<>(U.list(Store.LAYOUT.get("folders")));   // a new folder typed in Edit project
                 names.add(f.trim());
@@ -777,10 +805,8 @@ public final class Api {
             Store.PROJECTS.put(pid, p);
             Store.saveProject(p);
             int kept = before.containsKey("id") ? Model.freezeForVideos(before, p) : 0;   // existing videos keep their settings; new ones get the new defaults
-            boolean recrop = false;   // nothing already made changes: its videos kept the shape, crop and watermark they had
             Map<String, Object> out = new LinkedHashMap<>(p);
-            out.put("recropping", recrop);
-            out.put("crop_changed", false);
+            out.put("recropping", false);   // nothing already made changes: its videos kept the shape, crop and watermark they had
             out.put("videos_kept", kept);   // how many existing videos kept the settings they had
             return Resp.ok(out);
         }
@@ -858,6 +884,8 @@ public final class Api {
         if (q.is("POST", "reels")) {
             Map<String, Object> project = Store.PROJECTS.get(U.str(body, "project_id"));
             if (project == null) return Resp.err(400, "Unknown project_id");
+            String badText = reelTextError(body, true);
+            if (badText != null) return Resp.err(400, badText + ".");
             String title = U.str(body, "title").strip();
             if (title.isEmpty()) title = "Untitled reel";
             String stage = body.containsKey("stage") ? U.str(body, "stage") : "making";
@@ -896,6 +924,8 @@ public final class Api {
         if (thumb == null) thumb = Import.route(q, reel, sub);   // the whole video as one JSON document (⤓ Import, ⤒ Export)
         if (thumb != null) return thumb;
         if (sub.isEmpty() && q.method().equals("POST")) {
+            String badText = reelTextError(body, false);
+            if (badText != null) return Resp.err(400, badText + ".");
             if (body.get("stage") != null && !List.of("script", "making").contains(U.str(body, "stage")))
                 return Resp.err(400, "stage must be 'script' or 'making'");
             if (body.get("crop") != null) {   // one crop for every clip of this video ("the same size"), null = the project's

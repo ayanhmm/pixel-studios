@@ -49,10 +49,7 @@ final class Transparency {
         if (found.isEmpty()) return;
         cache().putAll(found);
         try {
-            Files.createDirectories(cachePath().getParent());
-            Path tmp = cachePath().resolveSibling("transparency.json.tmp");
-            Files.writeString(tmp, Json.pretty(new LinkedHashMap<String, Object>(cache())));
-            Files.move(tmp, cachePath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            Store.writeFileNow(cachePath(), Json.pretty(new LinkedHashMap<String, Object>(cache())));
         } catch (IOException e) { System.err.println("Couldn't keep the transparency checks: " + e.getMessage()); }
     }
 

@@ -348,10 +348,7 @@ final class Builds {
     }
     private static void writeJob(Path f, Map<String, Object> j) {
         try {
-            Files.createDirectories(f.getParent());
-            Path tmp = f.resolveSibling(f.getFileName() + ".tmp");
-            Files.writeString(tmp, Json.pretty(j));
-            Files.move(tmp, f, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            Store.writeFileNow(f, Json.pretty(j));
         } catch (IOException e) { throw new java.io.UncheckedIOException(e); }
     }
 }

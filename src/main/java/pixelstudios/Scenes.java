@@ -85,8 +85,14 @@ final class Scenes {
     }
 
     /** Checks a scene's fields; the problem, or null. */
+    /** A scene's name, prompt (its idea, also sent as visual) and description: at most this many characters. */
+    static final int MAX_NAME = 60, MAX_PROMPT = 2000, MAX_DESCRIPTION = 500;
+
     static String sceneError(Map<String, Object> body) {
-        String bad = text(body, "narration", 3000);
+        String bad = text(body, "prompt", MAX_PROMPT);
+        if (bad == null) bad = text(body, "visual", MAX_PROMPT);
+        if (bad == null) bad = text(body, "description", MAX_DESCRIPTION);
+        if (bad == null) bad = text(body, "narration", 3000);
         if (bad == null) bad = text(body, "on_screen_text", 300);
         if (bad == null) bad = text(body, "camera", 80);
         if (bad == null && body.get("length") != null) {
@@ -171,7 +177,7 @@ final class Scenes {
             if (o instanceof Map<?, ?> m) {
                 String bad = sceneError(U.map(m));
                 if (bad != null) return "Scene " + n + ": " + bad;
-            }
+            } else if (o != null && String.valueOf(o).length() > MAX_PROMPT) return "Scene " + n + ": prompt is at most " + MAX_PROMPT + " characters";
         }
         if (storyItems != null && !(storyItems instanceof List)) return "images must be a list of {kind, name, notes} (characters, places and things)";
         for (Object o : U.list(storyItems)) {
@@ -190,7 +196,7 @@ final class Scenes {
         for (Object o : U.list(storyItems)) {
             Map<String, Object> x = U.map(o);
             if (find(items, U.str(x, "name")) != null || items.size() >= Story.MAX) continue;
-            items.add(U.obj("id", "s-" + U.hex(3), "created", U.stamp(), "image", "", "kind", Story.KINDS.contains(U.str(x, "kind")) ? U.str(x, "kind") : "character",
+            items.add(U.obj("id", U.newId("s"), "created", U.stamp(), "image", "", "kind", Story.KINDS.contains(U.str(x, "kind")) ? U.str(x, "kind") : "character",
                     "name", U.str(x, "name").strip(), "notes", U.str(x, "notes").strip()));
         }
         List<Object> common = U.list(Model.project(reel).get("images"));
@@ -201,7 +207,7 @@ final class Scenes {
                 Map<String, Object> hit = find(items, U.str(want, "name"));
                 if (hit == null) hit = find(common, U.str(want, "name"));
                 if (hit == null && items.size() < Story.MAX) {
-                    hit = U.obj("id", "s-" + U.hex(3), "created", U.stamp(), "image", "", "kind", U.str(want, "kind"), "name", U.str(want, "name"), "notes", "");
+                    hit = U.obj("id", U.newId("s"), "created", U.stamp(), "image", "", "kind", U.str(want, "kind"), "name", U.str(want, "name"), "notes", "");
                     items.add(hit);
                 }
                 if (hit != null && !refs.contains(U.str(hit, "id"))) refs.add(U.str(hit, "id"));

@@ -18,7 +18,7 @@ import java.util.Map;
  *       Older lists of Catalog ids are turned into cards when read.</li>
  * </ul>
  * A scene names its pictures ({@code images.place / characters / things}) and its background video ({@code bg.video})
- * by a card's id, or (older) by a Catalog id; {@link #picture} and {@link #videoOf} resolve either.
+ * by a card's id, or (older) by a Catalog id; {@link #picture} and {@link #videoCard} resolve either.
  */
 final class Cards {
     private Cards() {}
@@ -44,13 +44,6 @@ final class Cards {
         return null;
     }
 
-    /** The Catalog video a scene's background names (a card's id, or a Catalog id); "" when none yet. */
-    static String videoOf(Map<String, Object> reel, String id) {
-        Map<String, Object> c = reel == null ? null : videoCard(reel, id);
-        if (c != null) return U.str(c, "video");
-        return Store.VIDEOS.containsKey(id) ? id : "";
-    }
-
     // ------------------------------------------------------------ video cards
     /** A project's or video's video cards (an older list of Catalog ids turned into cards, kept so). */
     static List<Map<String, Object>> videos(Map<String, Object> owner) {
@@ -65,7 +58,7 @@ final class Cards {
 
     static Map<String, Object> card(String videoId) {
         Map<String, Object> v = Store.VIDEOS.get(videoId);
-        return U.obj("id", "v-" + U.hex(3), "name", v == null ? "Video" : U.str(v, "name"), "notes", "", "video", v == null ? "" : videoId, "created", U.stamp());
+        return U.obj("id", U.newId("v"), "name", v == null ? "Video" : U.str(v, "name"), "notes", "", "video", v == null ? "" : videoId, "created", U.stamp());
     }
 
     /** A project or video as shown: each card with generate settings says whether it still needs making (gen_due). */
@@ -121,7 +114,7 @@ final class Cards {
             String bad = Generate.specError(body.get("gen"), "video", "");
             if (bad != null) return Api.Resp.err(400, bad);
         }
-        if (c == null) { c = U.obj("id", "v-" + U.hex(3), "video", "", "notes", "", "created", U.stamp()); list.add(c); }
+        if (c == null) { c = U.obj("id", U.newId("v"), "video", "", "notes", "", "created", U.stamp()); list.add(c); }
         c.put("name", name);
         if (body.containsKey("notes")) c.put("notes", U.str(body, "notes").strip());
         if (body.containsKey("video")) c.put("video", U.str(body, "video"));

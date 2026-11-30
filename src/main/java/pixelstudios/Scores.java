@@ -56,7 +56,7 @@ final class Scores {
                 Object parsed;
                 try { parsed = Json.parse(text); } catch (RuntimeException e) { parsed = null; }
                 Map<String, Object> m = parsed instanceof Map<?, ?> mm ? U.map(mm) : U.obj();
-                entry = U.obj("by", via, "by_name", U.str(local, "name"), "at", U.stamp(), "output", cut(text, 4000));
+                entry = U.obj("by", via, "by_name", U.str(local, "name"), "at", U.stamp(), "output", U.cut(text, 4000));
                 if (m.get("score") instanceof Number n) entry.put("score", n.doubleValue());
                 else { Double n = firstNumber(text); if (n != null) entry.put("score", n); }
                 if (m.get("scale") != null) entry.put("scale", U.str(m, "scale"));
@@ -72,7 +72,7 @@ final class Scores {
             if (site == null || !"scoring".equals(Config.siteKind(site))) return Api.Resp.err(400, "Pick a connection from Connections → Scoring.");
             String output = U.str(q.body(), "output").strip();
             if (output.isEmpty()) return Api.Resp.err(400, "Paste what " + U.str(site, "name") + " said (its score or answer).");
-            entry = U.obj("by", via, "by_name", U.str(site, "name"), "at", U.stamp(), "output", cut(output, 4000));
+            entry = U.obj("by", via, "by_name", U.str(site, "name"), "at", U.stamp(), "output", U.cut(output, 4000));
             Double n = firstNumber(output);
             if (n != null) entry.put("score", n);
         }
@@ -88,7 +88,6 @@ final class Scores {
         return Api.Resp.ok(U.obj("score", entry, "accuracy", item.get("accuracy")));
     }
 
-    static String cut(String s, int n) { return s.length() > n ? s.substring(0, n) + "…" : s; }
 
     static Double firstNumber(String s) {
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("-?\\d+(?:\\.\\d+)?").matcher(s);

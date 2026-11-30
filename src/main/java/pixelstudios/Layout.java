@@ -154,9 +154,7 @@ final class Layout {
             String what = whatIs(Config.UD.relativize(f).toString().replace('\\', '/'));
             if (out instanceof Map<?, ?> m && !what.isEmpty()) { Map<String, Object> x = U.map(m); if (renameKeys(x, what)) { changed[0] = true; out = x; } }
             if (!changed[0]) return false;
-            Path tmp = f.resolveSibling(f.getFileName() + ".tmp");
-            Files.writeString(tmp, Json.pretty(out));
-            Files.move(tmp, f, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            Store.writeFileNow(f, Json.pretty(out));
             return true;
         } catch (Exception e) {
             System.err.println("Couldn't update paths in " + f + ": " + e.getMessage());

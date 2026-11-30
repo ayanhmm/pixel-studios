@@ -202,7 +202,7 @@ final class Voice {
         List<Object> out = new ArrayList<>();
         for (Object o : U.list(v)) {
             Map<String, Object> x = U.clean(U.map(o));
-            x.put("id", U.truthy(x, "id") ? U.str(x, "id") : "pv-" + U.hex(3));
+            x.put("id", U.truthy(x, "id") ? U.str(x, "id") : U.newId("pv"));
             x.put("name", U.str(x, "name").strip());
             if (!U.truthy(x, "default")) x.remove("default");
             out.add(x);
@@ -386,7 +386,7 @@ final class Voice {
                 String name = cut(title, 50) + " · scene " + index + " voice";
                 Path dst = Library.freeFile(Library.audioDir().resolve("files"), name, ".wav");
                 Files.move(joined, dst);
-                Map<String, Object> a = U.obj("id", "aud-" + U.hex(3), "name", name, "kind", "voice", "file", Store.udRel(dst), "duration", dur,
+                Map<String, Object> a = U.obj("id", U.newId("aud"), "name", name, "kind", "voice", "file", Store.udRel(dst), "duration", dur,
                         "created", U.stamp(), "note", (expressive ? "Expressive voice" : "Voice") + " made by " + U.str(e, "name") + (voice.isBlank() ? "" : " (" + voice + ")"),
                         "reel", rid, "clip", cid, "scene", (long) index);
                 Store.AUDIO.put(U.str(a, "id"), a);

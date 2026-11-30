@@ -285,6 +285,9 @@ public final class Store {
         LAST.put(p, text);
     }
 
+    /** A whole file written at once (to a .tmp beside it, then moved over it), its folder made if needed. Not versioned. */
+    static void writeFileNow(Path p, String text) throws IOException { atomicWrite(p, text, false); }
+
     private static void atomicWrite(Path p, String text, boolean priv) throws IOException {
         Files.createDirectories(p.getParent());
         Path tmp = p.resolveSibling(p.getFileName() + ".tmp");
@@ -341,27 +344,21 @@ public final class Store {
         WM_FOLDERS.clear();
         SITE_SETTINGS.clear();
         SITE_USAGE.clear();
-        for (Path f : sortedJson(Layout.dir("site-settings"))) { Map<String, Object> x = readJson(f); if (x != null && U.truthy(x, "site")) SITE_SETTINGS.put(U.str(x, "site"), U.clean(x)); }
-        for (Path f : sortedJson(Layout.dir("site-usage"))) { Map<String, Object> x = readJson(f); if (x != null && U.truthy(x, "site")) SITE_USAGE.put(U.str(x, "site"), U.clean(x)); }
+        loadDir(Layout.dir("site-settings"), "site", SITE_SETTINGS, null);
+        loadDir(Layout.dir("site-usage"), "site", SITE_USAGE, null);
         LIBRARY.clear();
         AUDIO.clear();
         IMAGES.clear();
         VIDEOS.clear();
-        for (Path f : sortedJson(Layout.dir("videos"))) { Map<String, Object> x = readJson(f); if (x != null && U.truthy(x, "id")) VIDEOS.put(U.str(x, "id"), U.clean(x)); }
-        for (Path f : sortedJson(Layout.dir("audio"))) { Map<String, Object> x = readJson(f); if (x != null && U.truthy(x, "id")) AUDIO.put(U.str(x, "id"), U.clean(x)); }
-        for (Path f : sortedJson(Layout.dir("image-library"))) { Map<String, Object> x = readJson(f); if (x != null && U.truthy(x, "id")) IMAGES.put(U.str(x, "id"), U.clean(x)); }
+        loadDir(Layout.dir("videos"), VIDEOS);
+        loadDir(Layout.dir("audio"), AUDIO);
+        loadDir(Layout.dir("image-library"), IMAGES);
         Library.dropSourceTags(IMAGES, (id) -> Library.imageDir().resolve(id + ".json"));   // where it came from is its source now, not a tag
         Library.dropSourceTags(AUDIO, (id) -> Library.audioDir().resolve(id + ".json"));
         Library.dropSourceTags(VIDEOS, (id) -> Videos.dir().resolve(id + ".json"));
         Cutout.dropRemoverTags();   // a cut-out says who made it in its source, not a tag
-        for (Path f : sortedJson(Layout.dir("library"))) {
-            Map<String, Object> x = readJson(f);
-            if (x != null && U.truthy(x, "id")) LIBRARY.put(U.str(x, "id"), U.clean(x));
-        }
-        for (Path f : sortedJson(Layout.dir("watermarks"))) {
-            Map<String, Object> w = readJson(f);
-            if (w != null && U.truthy(w, "id")) WATERMARKS.put(U.str(w, "id"), U.clean(w));
-        }
+        loadDir(Layout.dir("library"), LIBRARY);
+        loadDir(Layout.dir("watermarks"), WATERMARKS);
         for (Path f : sortedJson(Layout.dir("site-marks"))) {
             Map<String, Object> m = readJson(f);
             if (m != null && U.truthy(m, "site")) {
@@ -376,10 +373,7 @@ public final class Store {
         if (wmf != null) WM_FOLDERS.addAll(U.list(wmf.get("folders")));
         Map<String, Object> lay = readJson(layoutPath());
         if (lay != null) LAYOUT.putAll(U.clean(lay));
-        for (Path f : sortedJson(Layout.dir("ideas"))) {
-            Map<String, Object> i = readJson(f);
-            if (i != null && U.truthy(i, "id")) IDEAS.put(U.str(i, "id"), U.clean(i));
-        }
+        loadDir(Layout.dir("ideas"), IDEAS);
         for (Path f : sortedJson(Layout.dir("sites"))) {
             Map<String, Object> s = readJson(f);
             if (s != null && U.truthy(s, "id") && !Config.BUILTIN_SITES.containsKey(U.str(s, "id"))) {
@@ -437,6 +431,29 @@ public final class Store {
         r.put("publish", publish);
         migrateOldPublish(r, folder);
         return r;
+    }
+
+    /**
+     * Every *.json in a folder, in file-name order, put into a map by its {@code key} field (cleaned); files without it are
+     * skipped and a missing folder is no files. If {@code what} is given, a folder that can't be read says "Couldn't read what: …".
+     */
+    static void loadDir(Path dir, String key, Map<String, Map<String, Object>> into, String what) {
+        List<Path> fs = new ArrayList<>();
+        if (Files.isDirectory(dir)) {
+            try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir, "*.json")) { ds.forEach(fs::add); }
+            catch (IOException e) { if (what != null) System.err.println("Couldn't read " + what + ": " + e.getMessage()); return; }
+        }
+        fs.sort(null);
+        for (Path f : fs) loadFile(f, key, into);
+    }
+
+    /** {@link #loadDir(Path, String, Map, String)} by "id", quietly. */
+    static void loadDir(Path dir, Map<String, Map<String, Object>> into) { loadDir(dir, "id", into, null); }
+
+    /** One *.json file put into a map by its {@code key} field (cleaned), if it has one. */
+    static void loadFile(Path f, String key, Map<String, Map<String, Object>> into) {
+        Map<String, Object> x = readJson(f);
+        if (x != null && U.truthy(x, key)) into.put(U.str(x, key), U.clean(x));
     }
 
     private static List<Path> sortedJson(Path dir) {

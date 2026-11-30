@@ -269,13 +269,13 @@ final class Import {
             Map<String, Object> b = new LinkedHashMap<>();
             List<String> changed = new ArrayList<>();
             if (doc.containsKey("title")) {
-                Object t = doc.get("title");
-                if (!(t instanceof String s) || s.isBlank() || s.length() > 200) note("title", "title", "The title must be text of 1 to 200 characters: the video keeps its own.");
-                else { b.put("title", s.strip()); changed.add("title"); }
+                String bad = Api.reelTextError(U.obj("title", doc.get("title")), false);
+                if (bad != null) note("title", "title", bad + ": the video keeps its own.");
+                else { b.put("title", U.str(doc, "title").strip()); changed.add("title"); }
             }
             if (doc.containsKey("script")) {
-                if (doc.get("script") != null && !(doc.get("script") instanceof String)) note("script", "script", "The script must be text: left out.");
-                else if (U.str(doc, "script").length() > 100_000) note("script", "script", "The script is over 100,000 characters: left out.");
+                String bad = Api.reelTextError(U.obj("script", doc.get("script")), false);
+                if (bad != null) note("script", "script", bad + ": left out.");
                 else { b.put("script", doc.get("script")); changed.add("script"); }
             }
             Map<String, Object> setup = new LinkedHashMap<>();
@@ -532,10 +532,10 @@ final class Import {
                 note(where + "." + k, label + " → " + k, "Not a part of a scene, so it's left out.");
             if (s.containsKey("name")) {
                 String n = U.str(s, "name").strip();
-                if (n.length() > 60) note(where + ".name", label, "A scene's name is at most 60 characters: cut to 60.");
-                b.put("name", n.length() > 60 ? n.substring(0, 60) : n);
+                if (n.length() > Scenes.MAX_NAME) note(where + ".name", label, "A scene's name is at most " + Scenes.MAX_NAME + " characters: cut to " + Scenes.MAX_NAME + ".");
+                b.put("name", n.length() > Scenes.MAX_NAME ? n.substring(0, Scenes.MAX_NAME) : n);
             }
-            for (String[] t : new String[][]{{"prompt", "2000"}, {"description", "500"}}) if (s.containsKey(t[0])) {
+            for (String[] t : new String[][]{{"prompt", "" + Scenes.MAX_PROMPT}, {"description", "" + Scenes.MAX_DESCRIPTION}}) if (s.containsKey(t[0])) {
                 Object v = s.get(t[0]);
                 int max = Integer.parseInt(t[1]);
                 if (v != null && !(v instanceof String)) { note(where + "." + t[0], label + " → " + t[0], t[0] + " must be text: left out."); continue; }
@@ -860,7 +860,7 @@ final class Import {
             return Api.Resp.ok(U.obj("ok", true, "applied", false, "summary", sum, "issues", r.issues));
         }
         try {
-            String title = U.truthy(vd, "title") && U.str(vd, "title").length() <= 200 ? U.str(vd, "title").strip() : "Untitled video";
+            String title = U.truthy(vd, "title") && U.str(vd, "title").length() <= Api.MAX_TITLE ? U.str(vd, "title").strip() : "Untitled video";
             String stage = "script".equals(vd.get("stage")) ? "script" : "making";
             Api.Resp nr = Api.handleLocked(new Api.Req("POST", List.of("reels"), U.obj("project_id", pid, "title", title, "stage", stage, "prompts", new ArrayList<Object>()), new byte[0], null, ""));
             if (nr == null || nr.status() != 200) return nr == null ? Api.Resp.err(500, "The video couldn't be made.") : nr;
@@ -1015,7 +1015,7 @@ final class Import {
             List<Object> rids = new ArrayList<>();
             for (int i = 0; i < vdocs.size(); i++) {
                 Map<String, Object> vd = vdocs.get(i);
-                String title = U.truthy(vd, "title") && U.str(vd, "title").length() <= 200 ? U.str(vd, "title").strip() : "Video " + (i + 1);
+                String title = U.truthy(vd, "title") && U.str(vd, "title").length() <= Api.MAX_TITLE ? U.str(vd, "title").strip() : "Video " + (i + 1);
                 String stage = "script".equals(vd.get("stage")) ? "script" : "making";
                 Api.Resp nr = Api.handleLocked(new Api.Req("POST", List.of("reels"), U.obj("project_id", pid, "title", title, "stage", stage, "prompts", new ArrayList<Object>()), new byte[0], null, ""));
                 if (nr == null || nr.status() != 200) { note("videos[" + i + "].apply", "video " + (i + 1), "Couldn't be made: " + (nr == null ? "no answer" : U.map(nr.body()).get("error"))); continue; }
@@ -1048,7 +1048,7 @@ final class Import {
             for (String k : in.keySet()) if (!known.contains(k)) note("project." + k, "project → " + k, "Not a setting of a project, so it's left out.");
             String name = U.str(in, "name").strip();
             if (name.isEmpty()) { note("project.name", "project → name", "A project needs a name."); return null; }
-            if (name.length() > 80) { note("project.name.long", "project → name", "Names are at most 80 characters: cut to 80."); name = name.substring(0, 80); }
+            if (Api.projectError(U.obj("name", name)) != null) { note("project.name.long", "project → name", Api.projectError(U.obj("name", name)) + ": cut to " + Api.MAX_PROJECT_NAME + "."); name = name.substring(0, Api.MAX_PROJECT_NAME); }
             b.put("name", name);
             // its site: a video or clipping site, by id or name
             String sref = U.str(in, "site").strip(), site = null;
@@ -1066,10 +1066,11 @@ final class Import {
                 site = issue("project.site", "project → site", sref.isEmpty() ? "A project needs its video site (or clipping site): pick one." : "No video or clipping site called “" + sref + "” in Connections.", near.get(0), opts.toArray(new String[0]));
             }
             b.put("site", site);
-            for (String k : List.of("topic", "description", "folder", "prompt_prefix", "prompt_suffix", "caption_template", "yt_title_template", "yt_description_template", "yt_tags", "source_url", "credit")) {
+            for (String k : Api.PROJECT_TEXT) {
                 if (!in.containsKey(k) || in.get(k) == null) continue;
-                if (!(in.get(k) instanceof String v) || v.length() > 5000) { note("project." + k, "project → " + k, k + " must be text (at most 5,000 characters): left out."); continue; }
-                b.put(k, v);
+                String bad = Api.projectError(U.obj(k, in.get(k)));
+                if (bad != null) { note("project." + k, "project → " + k, bad + ": left out."); continue; }
+                b.put(k, in.get(k));
             }
             if (in.containsKey("format")) { if (Model.MAIN_FORMATS.contains(U.str(in, "format"))) b.put("format", in.get("format")); else note("project.format", "project → format", "format must be vertical or landscape: it's vertical."); }
             if (in.containsKey("color")) { if (U.str(in, "color").matches("#[0-9a-fA-F]{6}")) b.put("color", in.get("color")); else note("project.color", "project → color", "color must be like #6aa8ff: left out."); }
@@ -1165,9 +1166,10 @@ final class Import {
                 if (!(in.get("instructions") instanceof List) || U.list(in.get("instructions")).size() > 50) note("project.instructions", "project → instructions", "instructions must be a list of at most 50 {title, text, group?, enabled?}: left out.");
                 else for (Object o : U.list(in.get("instructions"))) {
                     Map<String, Object> x = U.map(o);
-                    String t = U.str(x, "title").strip(), tx = U.str(x, "text").strip();
-                    if (t.isEmpty() || t.length() > 100 || tx.isEmpty() || tx.length() > 4000) note("project.instructions[" + i + "]", "project → instructions", "Each needs a title (at most 100 characters) and its text (at most 4,000): left out.");
-                    else instructions.add(U.obj("title", t, "text", tx, "group", U.str(x, "group").isBlank() ? "Other" : U.str(x, "group").strip(), "enabled", !Boolean.FALSE.equals(x.get("enabled"))));
+                    Map<String, Object> card = U.obj("title", U.str(x, "title").strip(), "text", U.str(x, "text").strip(), "group", U.str(x, "group").isBlank() ? "Other" : U.str(x, "group").strip(), "enabled", !Boolean.FALSE.equals(x.get("enabled")));
+                    String bad = Instructions.LIB.error(card);   // as User instructions → New checks it
+                    if (bad != null) note("project.instructions[" + i + "]", "project → instructions", bad + " Left out.");
+                    else instructions.add(card);
                     i++;
                 }
             }

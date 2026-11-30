@@ -105,7 +105,7 @@ final class Videos {
 
     /** Keeps a converted video in the catalog. Call under the lock. */
     static Map<String, Object> add(String name, Map<String, Object> made, String source, List<Object> tags) {
-        Map<String, Object> e = U.obj("id", "vid-" + U.hex(3), "name", name, "source", source, "tags", tags, "created", U.stamp());
+        Map<String, Object> e = U.obj("id", U.newId("vid"), "name", name, "source", source, "tags", tags, "created", U.stamp());
         e.putAll(made);
         Store.VIDEOS.put(U.str(e, "id"), e);
         Store.writeJson(dir().resolve(U.str(e, "id") + ".json"), e);
@@ -125,7 +125,7 @@ final class Videos {
             if (title.isEmpty()) title = Path.of(q.filename()).getFileName().toString().replaceFirst("\\.[^.]*$", "");
             if (title.length() > 80) title = title.substring(0, 80).strip();
             List<Object> tags = Library.tags(q.query().get("tags"));
-            if (tags == null) return Api.Resp.err(400, "At most 12 tags, each at most 30 characters.");
+            if (tags == null) return Api.Resp.err(400, Library.TAGS_ERROR);
             Map<String, Object> made = convert(up, title, quality, sp[0], sp[1]);
             synchronized (Store.LOCK) { return Api.Resp.ok(out(add(title, made, "upload", tags))); }
         } catch (IllegalArgumentException e) {
@@ -165,7 +165,7 @@ final class Videos {
         double[] sp = span(body.get("start"), body.get("length"));
         if (sp == null) return Api.Resp.err(400, "start and length are seconds (length at most " + (long) MAX_LENGTH + ").");
         List<Object> tags = Library.tags(body.get("tags"));
-        if (tags == null) return Api.Resp.err(400, "At most 12 tags, each at most 30 characters.");
+        if (tags == null) return Api.Resp.err(400, Library.TAGS_ERROR);
         synchronized (Store.LOCK) {   // saved before at this quality and part: the same video
             for (Map<String, Object> x : Store.VIDEOS.values())
                 if (U.str(x, "commons_title").equals(title) && U.str(x, "quality").equals(quality) && U.num(x, "from") == sp[0] && U.num(x, "length_asked") == sp[1])
@@ -227,16 +227,9 @@ final class Videos {
         Map<String, Object> e = Store.VIDEOS.get(parts.get(1)), body = q.body();
         if (e == null) return Api.Resp.err(404, "No such video.");
         if (q.method().equals("POST")) {
-            String badDetails = Library.detailsError(body);
-            if (badDetails != null) return Api.Resp.err(400, badDetails);
-            Library.applyDetails(e, body);
-            if (body.containsKey("hidden")) { if (U.truthy(body, "hidden")) e.put("hidden", true); else e.remove("hidden"); }   // left out of lists and pickers
-            if (!U.str(body, "name").isBlank()) e.put("name", U.str(body, "name").strip());
-            if (body.containsKey("tags")) {
-                List<Object> tags = Library.tags(body.get("tags"));
-                if (tags == null) return Api.Resp.err(400, "At most 12 tags, each at most 30 characters.");
-                e.put("tags", tags);
-            }
+            String bad = Library.editError(body);
+            if (bad != null) return Api.Resp.err(400, bad);
+            Library.applyEdit(e, body, true);
             Store.writeJson(dir().resolve(U.str(e, "id") + ".json"), e);
             return Api.Resp.ok(out(e));
         }
@@ -244,9 +237,7 @@ final class Videos {
             List<String> users = usedBy(U.str(e, "id"));
             if (!users.isEmpty() && !"1".equals(q.query().get("force")))
                 return Api.Resp.err(409, "It's used by " + String.join(", ", users.subList(0, Math.min(3, users.size()))) + (users.size() > 3 ? " and more" : "") + ". Delete it anyway?");
-            Store.VIDEOS.remove(U.str(e, "id"));   // into Recently deleted
-            Bin.put("catalog-video", U.str(e, "name"), java.util.Arrays.asList(Bin.ud(U.str(e, "file")), Bin.ud(U.str(e, "poster")), dir().resolve(U.str(e, "id") + ".json")), U.obj("id", U.str(e, "id")));
-            Store.touch(dir().resolve(U.str(e, "id") + ".json"));
+            Library.toBin(Store.VIDEOS, "catalog-video", e, dir().resolve(U.str(e, "id") + ".json"), Bin.ud(U.str(e, "file")), Bin.ud(U.str(e, "poster")));
             return Api.Resp.ok(U.obj("ok", true));
         }
         return null;
@@ -290,7 +281,7 @@ final class Videos {
             if (o instanceof Map<?, ?> m) {
                 Map<String, Object> x = U.map(m), was = null;
                 for (Map<String, Object> h : had) if (U.str(h, "id").equals(U.str(x, "id"))) was = h;
-                Map<String, Object> c = was != null ? new LinkedHashMap<>(was) : U.obj("id", "v-" + U.hex(3), "created", U.stamp());
+                Map<String, Object> c = was != null ? new LinkedHashMap<>(was) : U.obj("id", U.newId("v"), "created", U.stamp());
                 c.put("name", U.truthy(x, "name") ? U.str(x, "name").strip() : U.str(Store.VIDEOS.get(U.str(x, "video")), "name"));
                 c.put("notes", U.str(x, "notes"));
                 c.put("video", U.str(x, "video"));

@@ -1,7 +1,6 @@
 package pixelstudios;
 
 import java.io.IOException;
-import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -26,6 +25,15 @@ final class Movements {
     static final List<String> ACTIONS = List.of("talk", "blink", "nod", "wave", "walk", "idle");
     static final List<String> KINDS = List.of("swing", "nod", "bob", "pulse", "spin", "blink", "glow", "shake");
     static final List<String> WHEN = List.of("always", "talking", "still");
+    /** A part's name in drawings (its ps-… class): lower-case letters, numbers and -, e.g. head, tail, arm-l. */
+    static final String PART_RE = "[a-z][a-z0-9-]{0,30}";
+
+    /** speed (0.25 to 4) and amount (0 to 3) of a step or move, each optional; {@code hint} follows the message. */
+    static String speedAmountError(Map<String, Object> x, String hint) {
+        if (x.get("speed") != null && (!(x.get("speed") instanceof Number n) || n.doubleValue() < 0.25 || n.doubleValue() > 4)) return "speed is 0.25 to 4" + hint;
+        if (x.get("amount") != null && (!(x.get("amount") instanceof Number n) || n.doubleValue() < 0 || n.doubleValue() > 3)) return "amount is 0 to 3" + hint;
+        return null;
+    }
     static final Map<String, Map<String, Object>> MINE = new LinkedHashMap<>();
 
     static Path dir() { return Config.UD.resolve("catalog").resolve("movements"); }
@@ -66,13 +74,7 @@ final class Movements {
 
     static void load() {
         MINE.clear();
-        try {
-            if (!Files.isDirectory(dir())) return;
-            try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir(), "*.json")) {
-                List<Path> fs = new ArrayList<>(); ds.forEach(fs::add); fs.sort(null);
-                for (Path f : fs) { Map<String, Object> x = Store.readJson(f); if (x != null && U.truthy(x, "id")) MINE.put(U.str(x, "id"), U.clean(x)); }
-            }
-        } catch (IOException e) { System.err.println("Couldn't read the movements: " + e.getMessage()); }
+        Store.loadDir(dir(), "id", MINE, "the movements");
     }
 
     /** A built-in movement with the owner's ways for kinds of picture added (kept in a file of its id). */
@@ -134,10 +136,10 @@ final class Movements {
         for (Object o : U.list(v)) {
             Map<String, Object> s = U.map(o);
             for (String k : s.keySet()) if (!List.of("part", "kind", "amount", "speed", "mirror").contains(k)) return "a step has part, kind, amount, speed and mirror";
-            if (!U.str(s, "part").matches("[a-z][a-z0-9-]{0,30}")) return "a step names one of the drawing's parts (e.g. head, tail, arm-l)";
+            if (!U.str(s, "part").matches(PART_RE)) return "a step names one of the drawing's parts (e.g. head, tail, arm-l)";
             if (!KINDS.contains(U.str(s, "kind"))) return "a step's kind is one of " + KINDS;
-            if (s.get("amount") != null && (!(s.get("amount") instanceof Number n) || n.doubleValue() < 0 || n.doubleValue() > 3)) return "amount is 0 to 3";
-            if (s.get("speed") != null && (!(s.get("speed") instanceof Number n) || n.doubleValue() < 0.25 || n.doubleValue() > 4)) return "speed is 0.25 to 4";
+            String badSA = speedAmountError(s, "");
+            if (badSA != null) return badSA;
             if (s.get("mirror") != null && !(s.get("mirror") instanceof Boolean)) return "mirror is true or false";
         }
         return null;
@@ -165,7 +167,7 @@ final class Movements {
             Map<String, Object> from = mine == null && U.truthy(body, "from") ? get(U.str(body, "from")) : null;
             if (mine == null && U.truthy(body, "from") && from == null) return Api.Resp.err(400, "No movement to start from: " + U.str(body, "from"));
             if (from != null && U.truthy(from, "action")) return Api.Resp.err(400, "“" + U.str(from, "name") + "” is drawn by the studio itself: it can't be copied. Make a new movement from parts instead.");
-            Map<String, Object> m = mine != null ? new LinkedHashMap<>(mine) : U.obj("id", "mv-" + U.hex(3), "created", U.stamp());
+            Map<String, Object> m = mine != null ? new LinkedHashMap<>(mine) : U.obj("id", U.newId("mv"), "created", U.stamp());
             String name = body.containsKey("name") ? U.str(body, "name").strip() : from != null ? U.str(from, "name") + " (mine)" : U.str(m, "name");
             if (name.isEmpty() || name.length() > 40) return Api.Resp.err(400, "Give the movement a name of at most 40 characters.");
             for (Map<String, Object> o : MINE.values()) if (!U.str(o, "id").equals(U.str(m, "id")) && U.str(o, "name").equalsIgnoreCase(name)) return Api.Resp.err(400, "There's already a movement called “" + name + "”.");
@@ -176,7 +178,7 @@ final class Movements {
             m.put("description", desc);
             Object tagsIn = body.containsKey("tags") ? body.get("tags") : from != null ? from.get("tags") : m.get("tags");
             List<Object> tags = Library.tags(tagsIn == null ? List.of() : tagsIn);
-            if (tags == null) return Api.Resp.err(400, "At most 12 tags, each at most 30 characters.");
+            if (tags == null) return Api.Resp.err(400, Library.TAGS_ERROR);
             m.put("tags", tags);
             Object steps = body.containsKey("steps") ? body.get("steps") : from != null ? from.get("steps") : m.get("steps");
             String bad = stepsError(steps);
@@ -217,5 +219,4 @@ final class Movements {
         return null;
     }
 
-    static String lower(String s) { return s.toLowerCase(Locale.ROOT); }
 }

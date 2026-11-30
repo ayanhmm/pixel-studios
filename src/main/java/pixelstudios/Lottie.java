@@ -146,9 +146,9 @@ final class Lottie {
         long id = (long) U.num(body, "id");
         if (id <= 0) return Api.Resp.err(400, "Pick a result to save.");
         List<Object> tags = Library.tags(body.get("tags"));
-        if (tags == null) return Api.Resp.err(400, "At most 12 tags, each at most 30 characters.");
+        if (tags == null) return Api.Resp.err(400, Library.TAGS_ERROR);
         for (String t : List.of("animated")) if (!tags.contains(t)) {   // that it moves (where it came from is its source)
-            if (tags.size() >= 12) tags.remove(tags.size() - 1);
+            if (tags.size() >= Library.MAX_TAGS) tags.remove(tags.size() - 1);
             tags.add(t);
         }
         synchronized (Store.LOCK) {   // saved before: the same animation

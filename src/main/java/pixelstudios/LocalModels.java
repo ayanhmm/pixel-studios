@@ -64,9 +64,7 @@ final class LocalModels {
         try { Files.createDirectories(modelsDir()); } catch (IOException ignored) { /* best effort */ }
         synchronized (Store.LOCK) {
             ALL.clear();
-            try (var ds = Files.newDirectoryStream(dir(), "*.json")) {
-                for (Path f : ds) { Map<String, Object> m = Store.readJson(f); if (m != null && U.truthy(m, "id")) ALL.put(U.str(m, "id"), U.clean(m)); }
-            } catch (IOException ignored) { /* none yet */ }
+            Store.loadDir(dir(), ALL);
         }
     }
 
@@ -173,7 +171,7 @@ final class LocalModels {
                 return Api.Resp.err(400, "The project “" + usedBy(id) + "” makes its videos with this, so its role can't change. Change that project's site first.");
             String bad = error(e, id);
             if (bad != null) return Api.Resp.err(400, bad);
-            if (was == null) { e.put("id", "lm-" + U.hex(3)); e.put("created", U.stamp()); }
+            if (was == null) { e.put("id", U.newId("lm")); e.put("created", U.stamp()); }
             ALL.put(U.str(e, "id"), e);
             Store.writeJson(path(U.str(e, "id")), e);
             return Api.Resp.ok(out(e));

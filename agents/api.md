@@ -179,3 +179,5 @@ curl -s -X POST $B/reels/<rid>/publish/instagram/<ig-account-id>/upload
 
 **Failed compiles** (the Compiling page's Failed part): `GET /api/builds` → `failed: [{video, title, project, at, error, step, steps}]` (since the studio started); `DELETE /api/builds/failed/<rid>` forgets one. When the page's Compile stops it posts `POST /reels/<rid>/progress {state: "failed", error, steps}`, so the step it stopped at is kept.
 
+**Limits the normal routes enforce (2026-12-01; the import checks the same):** a project's name ≤ 80 and its text settings ≤ 5,000 characters; a video's title 1–200 (blank refused on update) and script ≤ 100,000; a scene's name ≤ 60, prompt/visual ≤ 2,000, description ≤ 500; a catalog item's name ≤ 80 when renamed; tags: at most 12, each ≤ 30. A project's `thumb_mode` (template | pool | none) alone decides a video's default thumbnail; `yt_thumb.auto` follows it.
+

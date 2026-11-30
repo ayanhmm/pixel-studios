@@ -1558,6 +1558,18 @@ def t_schedule(ctx):
     t2 = reel(r_new["id"])["thumb"]
     assert t2["kind"] == "project" and image_size(ctx["data"] / t2["file"]) == (1280, 720)
     ok(f"/api/reels/{r_new['id']}", method="DELETE")
+    # thumbnails: one setting decides (thumb_mode); the old "use it for every video" box (yt_thumb.auto) follows it.
+    # An old client turning the box off while on the template means "none"; choosing the template again turns it back on.
+    pp = ok("/api/projects", {"id": p["id"], "yt_thumb_style": {"color": "#ffcc00", "place": "top", "auto": False}})
+    assert pp["thumb_mode"] == "none" and pp["yt_thumb"]["auto"] is False, pp
+    pp = ok("/api/projects", {"id": p["id"], "thumb_mode": "template"})
+    assert pp["thumb_mode"] == "template" and pp["yt_thumb"]["auto"] is True, pp
+    pp = ok("/api/projects", {"id": p["id"], "thumb_mode": "pool"})
+    assert pp["thumb_mode"] == "pool" and pp["yt_thumb"]["auto"] is False, pp
+    pp = ok("/api/projects", {"id": p["id"], "yt_thumb_style": {"color": "#ffcc00", "place": "top"}})   # Edit project now sends no box: the mode stays
+    assert pp["thumb_mode"] == "pool" and pp["yt_thumb"]["auto"] is False, pp
+    pp = ok("/api/projects", {"id": p["id"], "thumb_mode": "template"})
+    assert pp["thumb_mode"] == "template" and pp["yt_thumb"]["auto"] is True and pp["yt_thumb"]["image"], pp
     # schedule: bad times refused; the studio posts it when it's due
     for bad in ({"at": "tomorrow"}, {"at": at(-60)}, {"at": at(60), "mode": "youtube-ish"}):
         st_, _ = call("POST", f"/api/reels/{r['id']}/publish/youtube/{acc}/schedule", bad)
@@ -3494,7 +3506,7 @@ def t_round_1130c(ctx):
     ok(f"/api/images/{im['id']}", method="DELETE"); ok(f"/api/movements/{m['id']}", method="DELETE")
     # a template's cast
     t = ok("/api/templates", {"name": "TEST cast", "from": "story-card"})
-    for bad in ({"characters": [{}] * 21}, {"characters": [{"x": 120}]}, {"characters": [{"block": "no-such"}]}, {"characters": [{"block": "slow-zoom-in"}]}, {"things": {"size": 5}}, {"crowd": 1}):
+    for bad in ({"characters": [{}] * 21}, {"characters": [{"x": 121}]}, {"characters": [{"block": "no-such"}]}, {"characters": [{"block": "slow-zoom-in"}]}, {"things": {"size": 5}}, {"crowd": 1}):
         assert call("POST", "/api/templates", {"id": t["id"], "cast": bad})[0] == 400, bad
     t2 = ok("/api/templates", {"id": t["id"], "cast": {"characters": [{"x": 20}, {"flip": True}, {"size": 40, "lift": 10, "delay": 1.5}], "things": {"size": 150, "max": 2}}})
     assert t2["needs"]["characters"] == 3 and t2["cast"]["things"]["max"] == 2 and t2["cast"]["characters"][2]["lift"] == 10, t2
@@ -3774,6 +3786,81 @@ def t_round_1130i(ctx):
     ok(f"/api/templates/{t['id']}", method="DELETE")
 
 
+def t_cleanup(ctx):
+    """2026-12-01, the design clean-up: behaviour that must hold after shared code replaced repeated code. A deleted card
+    and its own picture go to Recently deleted and come back."""
+    p = ok("/api/projects", {"name": "TEST cleanup", "topic": "t", "site": "kling", "format": "vertical"})
+    r = new_reel(p["id"], "TEST cleanup v", ("a",))
+    card = ok(f"/api/reels/{r['id']}/images", {"kind": "character", "name": "TEST Binned", "notes": "red scarf"})
+    pic = ctx["data"].parent / "binned.png"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=red:s=64x64", "-frames:v", "1", str(pic)], check=True)
+    st_, d = call("POST", f"/api/reels/{r['id']}/images/{card['id']}/image", raw=pic.read_bytes(), headers={"X-Filename": "binned.png"})
+    assert st_ == 200, d
+    file = next(x for x in reel(r["id"])["images"] if x["id"] == card["id"])["image"]
+    assert (ctx["data"] / file).exists()
+    ok(f"/api/reels/{r['id']}/images/{card['id']}", method="DELETE")
+    assert not (ctx["data"] / file).exists() and not any(x["id"] == card["id"] for x in reel(r["id"])["images"])
+    item = next(x for x in ok("/api/bin", method="GET")["items"] if x["kind"] == "card" and x["name"] == "TEST Binned")
+    ok("/api/bin/restore", {"ids": [item["id"]]})
+    back = next(x for x in reel(r["id"])["images"] if x["id"] == card["id"])
+    assert back["image"] == file and back["notes"] == "red scarf" and (ctx["data"] / file).exists(), back
+    # one set of placement ranges: a template's cast takes what a scene's layers take (and refuses the same)
+    t = ok("/api/templates", {"name": "TEST ranges", "from": "story-card"})
+    ok("/api/templates", {"id": t["id"], "cast": {"characters": [{"x": -20, "lift": 60, "size": 150}], "things": {"count": 1, "items": [{"x": 120, "y": -20, "size": 2}]}}})
+    for bad in ({"characters": [{"x": -21}]}, {"characters": [{"size": 151}]}, {"things": {"items": [{"y": 121}]}}, {"things": {"items": [{"size": 1}]}}):
+        assert call("POST", "/api/templates", {"id": t["id"], "cast": bad})[0] == 400, bad
+    ok(f"/api/templates/{t['id']}", method="DELETE")
+    # a card with no picture of its own still comes back
+    bare = ok(f"/api/reels/{r['id']}/images", {"kind": "thing", "name": "TEST Bare"})
+    ok(f"/api/reels/{r['id']}/images/{bare['id']}", method="DELETE")
+    item = next(x for x in ok("/api/bin", method="GET")["items"] if x["kind"] == "card" and x["name"] == "TEST Bare")
+    ok("/api/bin/restore", {"ids": [item["id"]]})
+    assert any(x["id"] == bare["id"] for x in reel(r["id"])["images"])
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    ok(f"/api/projects/{p['id']}", method="DELETE")
+
+
+def t_route_limits(ctx):
+    """2026-12-01: the limits ⤓ Import always had now hold on the normal routes too (video title and script, a scene's
+    prompt and description, a project's name and text settings); a Catalog item is renamed the same way everywhere."""
+    p = ok("/api/projects", {"name": "TEST limits", "topic": "t", "site": "kling", "format": "vertical"})
+    for bad in ({"name": "x" * 81}, {"topic": "x" * 5001}, {"description": 5}, {"yt_tags": "x" * 5001}):
+        assert call("POST", "/api/projects", {"id": p["id"], **bad})[0] == 400, bad
+    assert call("POST", "/api/projects", {"name": "x" * 81, "topic": "t", "site": "kling"})[0] == 400
+    assert ok("/api/projects", {"id": p["id"], "name": "x" * 80, "topic": "y" * 5000})["topic"] == "y" * 5000
+    # a video's title (1 to 200) and script (at most 100,000)
+    assert call("POST", "/api/reels", {"project_id": p["id"], "title": "x" * 201, "prompts": ["a"]})[0] == 400
+    assert call("POST", "/api/reels", {"project_id": p["id"], "title": "t", "script": "x" * 100_001, "prompts": ["a"]})[0] == 400
+    assert call("POST", "/api/reels", {"project_id": p["id"], "title": "t", "prompts": ["x" * 2001]})[0] == 400
+    assert call("POST", "/api/reels", {"project_id": p["id"], "title": "t", "scenes": [{"prompt": "x" * 2001}]})[0] == 400
+    r = new_reel(p["id"], "", ("a",))   # a new one may be left untitled
+    assert reel(r["id"])["title"] == "Untitled reel"
+    for bad in ({"title": "x" * 201}, {"title": "  "}, {"title": 7}, {"script": "x" * 100_001}, {"script": 3}):
+        assert call("POST", f"/api/reels/{r['id']}", bad)[0] == 400, bad
+    assert ok(f"/api/reels/{r['id']}", {"title": "x" * 200, "script": "s" * 1000})["title"] == "x" * 200
+    # a scene's prompt (2000) and description (500), added or changed
+    for bad in ({"prompt": "x" * 2001}, {"description": "x" * 501}):
+        assert call("POST", f"/api/reels/{r['id']}/clips", bad)[0] == 400, bad
+    cid = reel(r["id"])["clips"][0]["id"]
+    for bad in ({"prompt": "x" * 2001}, {"description": "x" * 501}):
+        assert call("POST", f"/api/reels/{r['id']}/clips/{cid}", bad)[0] == 400, bad
+    ok(f"/api/reels/{r['id']}/clips/{cid}", {"prompt": "x" * 2000, "description": "d" * 500})
+    # Catalog rename, the same for images, audio and videos: only when a name is sent and isn't blank; at most 80
+    im = ok("/api/images/code", {"name": "TEST rename", "svg": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>'})
+    au = ok_raw("/api/audio/upload?name=TEST%20rename", ctx["data"].parent / "ov.mp3")
+    vd = ok_raw("/api/videos/upload?name=TEST%20rename&quality=360", ctx["videos"]["wide"])
+    for kind, x in (("images", im), ("audio", au), ("videos", vd)):
+        base = f"/api/{kind}/{x['id']}"
+        assert call("POST", base, {"name": "n" * 81})[0] == 400, kind
+        assert ok(base, {"name": "  "})["name"] == "TEST rename", kind
+        assert ok(base, {"description": "kept"})["name"] == "TEST rename", kind
+        assert ok(base, {"name": " New name "})["name"] == "New name", kind
+        assert call("POST", base, {"tags": ["x" * 31]})[0] == 400, kind
+        ok(base, method="DELETE")   # into Recently deleted, under its new name
+        assert x["id"] not in {y["id"] for y in state()[{"images": "images", "audio": "audio", "videos": "videos"}[kind]]}, kind
+        assert any(b["meta"].get("id") == x["id"] and b["name"] == "New name" for b in ok("/api/bin", method="GET")["items"]), kind
+
+
 def t_video_import(ctx):
     """New video → Import from JSON: a whole video in a project from one document, checked against the project first."""
     doc = {"title": "Imported video", "setup": {"language": "hi", "template": "Story crd"}, "images": [{"name": "Moon", "kind": "place"}],
@@ -3834,7 +3921,7 @@ GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, 
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "failed_builds": t_failed_builds}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits}
 
 
 # ================================================================ runner

@@ -188,25 +188,6 @@ final class Media {
         } catch (RuntimeException e) { return new int[]{0, 0}; }
     }
 
-    static void concat(List<Path> files, Path dst) {
-        Path list = dst.resolveSibling("concat-list.txt");
-        StringBuilder sb = new StringBuilder();
-        for (Path f : files) sb.append("file '").append(f.toAbsolutePath().toString().replace("'", "'\\''")).append("'\n");
-        try {
-            Files.writeString(list, sb);
-            List<String> cmd = new ArrayList<>(List.of("ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", list.toString(),
-                    "-vf", "fps=30,format=yuv420p", "-af", "aresample=async=1:first_pts=0"));
-            cmd.addAll(encode());
-            cmd.add(dst.toString());
-            U.Run r = U.run(cmd, null);
-            if (r.code() != 0) throw new IllegalStateException(r.err().isEmpty() ? "ffmpeg concat failed" : U.tail(r.err(), 500));
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        } finally {
-            try { Files.deleteIfExists(list); } catch (IOException ignored) { /* harmless */ }
-        }
-    }
-
     // ------------------------------------------------------------ clips
     /**
      * Store a video as this clip's original and crop it. Call under the lock. It's filed under a readable name:
@@ -254,15 +235,6 @@ final class Media {
         Store.saveClip(reel, clip);
         String rid = U.str(reel, "id"), cid = U.str(clip, "id");
         U.daemon(() -> processWorker(rid, cid));
-    }
-
-    /** The project's crop or shape changed: its built videos no longer match. Call under the lock. */
-    static void projectChanged(String projectId) {
-        for (Map<String, Object> r : Store.REELS.values())
-            if (U.str(r, "project").equals(projectId) && U.truthy(r, "final") && !U.truthy(r, "final_stale")) {
-                r.put("final_stale", true);
-                Store.saveReel(r);
-            }
     }
 
     /** Clips whose video's length or size isn't known yet (older records): read them now. Call under the lock. */

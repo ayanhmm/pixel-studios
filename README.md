@@ -87,7 +87,7 @@ Point at anything in this menu to read what it does.
 
 - **Every undo and redo says what it did** in a small box at the bottom left, for example "↶ Undid: Renamed “Snow leopards” to “Snow leopards at dawn”". Point at ↶ or ↷ to see what it would do.
 - **It never changes something out of sight.** If the change is on another page, the first press takes you there and says what it would do; press again to do it.
-- **Deleting can't be undone** (videos, clips, projects, ideas, pictures, sites): it removes files, so the studio asks first instead. Uploads, posts, builds and exports can't be undone either.
+- **Deleting can't be undone** (videos, clips, projects, ideas, pictures, sites): it removes files, so the studio asks first instead. Uploads, posts, builds and exports can't be undone either. An image card is the exception: it and its own picture go to Recently deleted (⚙ ▾), like a project (2026-12-01).
 - The history is kept while the page is open (the last 100 steps) and starts empty when you reload.
 
 ### Saving
@@ -179,6 +179,8 @@ user-data/
 - **Anything V3** (anime pictures with Draw Things, offline; set up by the "script generation" session) is connected (2026-11-30): Connections → Image based → Generation, on this Mac (port 9106). ✨ Generate can use it as a picture model on this Mac. A picture takes about 45 s.
 
 ## Lists in pages, with a search
+
+**One way everywhere (2026-12-01, a clean-up of repeated code):** every list with filters (All generations, the dashboards, ideas, scripts, the catalog…) has the same one-line bar (filter chips, project, sort, search) and the same numbered pages (20 a page; the dashboards used "Show more" before). Every picker (an image, a sound, a template, a card, a video) searches the same way, so "-word" and "not word" leave things out in all of them; a video card picks its video from a one-choice list. One sound plays at a time across the whole studio: starting one stops the other.
 
 Long lists come as cards, **20 to a page**, with **← Previous**, **Page n of N** (type one and press **Go**), **Next →**, and a **search box**: images (names and tags), audio (scene voices included), Catalog → Templates and each tab of Template blocks (lists in the Catalog and your files also have a **🏷 Filter by tag**, see **Tags: filtering every list in the Catalog**), a project's videos, All generations, and Recently deleted. Searching or changing a filter goes back to page 1.
 
@@ -732,6 +734,9 @@ In the dashboards, **⏰ Schedule…** next to Upload picks a day and time.
 - A scheduled video shows **scheduled** with its time and a **Cancel** link. Build it before the time, or it won't go out.
 
 ## YouTube thumbnails
+
+**One setting decides (2026-12-01):** what a video without a thumbnail of its own gets is set in one place, the project's **Default settings → Thumbnails** (the project's template with the title, pictures given in turn, or none). Edit project's YouTube section keeps the template picture and says which mode is on, with **Change it**. (The old "Use it for every video…" box is gone; projects that had it off on the template read as "none".)
+
 
 Under the finished video, **YouTube thumbnail** sets the picture YouTube shows:
 - **🖼 From your images…**: opens your pictures in a pop-up (search and tag filter) to pick one from **Catalog → Images** (upload your own there, or make one on an image site, download it and add it). **Make one on an image site ↗** goes there.

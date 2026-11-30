@@ -248,7 +248,7 @@ final class Brand {
             String kind = body.containsKey("kind") ? U.str(body, "kind") : w == null ? "picture" : U.str(w, "kind");
             if (!List.of("picture", "text").contains(kind)) return Api.Resp.err(400, "kind must be 'picture' or 'text'.");
             Map<String, Object> next = w == null
-                    ? U.obj("id", "wm-" + U.hex(3), "created", U.stamp(), "kind", kind, "name", name, "image", "", "text", "", "color", "#ffffff", "font", "arial-bold", "style", "shadow", "folder", "")
+                    ? U.obj("id", U.newId("wm"), "created", U.stamp(), "kind", kind, "name", name, "image", "", "text", "", "color", "#ffffff", "font", "arial-bold", "style", "shadow", "folder", "")
                     : new LinkedHashMap<>(w);
             if (!name.isEmpty()) next.put("name", name);
             next.put("kind", kind);

@@ -16,7 +16,7 @@ The owner's own rules for AI agents: how they like scripts written, projects set
 ## What you must do
 
 1. **Read `user-data/work/user-instructions.md` at the start of every task**, whatever the task (a script, a picture, a fix to one scene), and again if the owner says they changed it. **When the task is about a project or one of its videos, also read `user-data/work/project-instructions/<project id>.md`** if it exists: for that project, its rules win where the two differ.
-2. **Follow every one of them**, in every step. They come **before the defaults** in this guide, but **never above the safety rules** in [rules.md](rules.md) (never handle credentials; never post, delete or use git unless the owner asks or an instruction gives that exact permission).
+2. **Follow every one of them**, in every step. They come **before the defaults** in this guide. **When this guide and the owner's instructions conflict, always follow the owner's instructions** (owner's ruling, 2026-11-30). That means their User's instructions, the project's own instructions and creation style, and what they tell you in the conversation, over anything in this folder. The guide's protective rules (posting, deleting, credentials, git) are the owner's own rules too ("Never post or delete without me", "Never handle my passwords"), so they hold until the owner allows that exact thing. (The safety rules in [rules.md](rules.md): never handle credentials; never post, delete or use git unless the owner asks or an instruction gives that exact permission.)
 3. When one is unclear, or clashes with what you were asked, **ask the owner** instead of guessing.
 4. Instructions that are off aren't in the file: ignore them.
 

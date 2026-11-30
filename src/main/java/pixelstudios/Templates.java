@@ -1,7 +1,6 @@
 package pixelstudios;
 
 import java.io.IOException;
-import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -51,14 +50,8 @@ final class Templates {
         loaded = true;
         builtinFile = readApp("blocks.json");
         builtinTemplatesFile = readApp("templates.json");
-        for (String kind : SLOTS) {
-            try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir().resolve("blocks").resolve(kind), "*.json")) {
-                for (Path f : ds) { Map<String, Object> b = Store.readJson(f); if (b != null && U.truthy(b, "id")) MY_BLOCKS.put(U.str(b, "id"), U.clean(b)); }
-            } catch (IOException ignored) { /* none yet */ }
-        }
-        try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir().resolve("templates"), "*.json")) {
-            for (Path f : ds) { Map<String, Object> t = Store.readJson(f); if (t != null && U.truthy(t, "id")) MY_TEMPLATES.put(U.str(t, "id"), U.clean(t)); }
-        } catch (IOException ignored) { /* none yet */ }
+        for (String kind : SLOTS) Store.loadDir(dir().resolve("blocks").resolve(kind), MY_BLOCKS);
+        Store.loadDir(dir().resolve("templates"), MY_TEMPLATES);
         for (Map<String, Object> t : U.maps(builtinTemplatesFile.get("templates"))) fillSlots(t);
         for (Map<String, Object> t : MY_TEMPLATES.values()) fillSlots(t);
     }
@@ -241,8 +234,8 @@ final class Templates {
             for (Object o : U.list(c.get("characters"))) {
                 Map<String, Object> x = U.map(o);
                 for (String k : x.keySet()) if (!List.of("x", "lift", "size", "flip", "delay", "block", "settings", "moves", "enter", "exit", "path", "rotate", "opacity", "z").contains(k)) return "a character has x, lift, size, flip, delay, block, settings, moves, enter, exit, path, rotate, opacity and z";
-                String badLook = lookError(x);
-                if (badLook != null) return badLook;
+                String badLook = placeError(x, true, "lift");
+                if (badLook != null) return "a character's " + badLook;
                 String badMotion = motionError(x);
                 if (badMotion != null) return badMotion;
                 if (x.get("settings") != null && !(x.get("settings") instanceof Map)) return "a character's settings are {setting: value} for its Characters block";
@@ -250,7 +243,7 @@ final class Templates {
                     if (!(x.get("moves") instanceof List) || U.list(x.get("moves")).size() > 6) return "a character's moves are a list of at most 6 movement ids";
                     for (Object m : U.list(x.get("moves"))) { Map<String, Object> mv = Movements.get(String.valueOf(m)); if (mv == null || U.truthy(mv, "action")) return "no movement '" + m + "' (made of steps) in Catalog → Templates → Movements"; }
                 }
-                if (!inRange(x.get("x"), 0, 100) || !inRange(x.get("lift"), -30, 60) || !inRange(x.get("size"), 10, 120) || !inRange(x.get("delay"), 0, 30)) return "a character's x is 0–100, lift -30–60, size 10–120 (%), delay 0–30 s";
+                if (!inRange(x.get("delay"), 0, 30)) return "a character's delay is 0–30 s";
                 if (x.get("flip") != null && !(x.get("flip") instanceof Boolean)) return "flip is true or false";
                 if (U.truthy(x, "block")) { Map<String, Object> b = block(U.str(x, "block")); if (b == null || !U.str(b, "kind").equals("character")) return "a character's block is a Characters block"; }
             }
@@ -265,15 +258,15 @@ final class Templates {
                 for (Object o : U.list(t.get("items"))) {
                     Map<String, Object> x = U.map(o);
                     for (String k : x.keySet()) if (!List.of("x", "y", "size", "move", "delay", "enter", "exit", "path", "flip", "rotate", "opacity", "z", "settings").contains(k)) return "a thing has x, y, size, move, delay, enter, exit, path, flip, rotate, opacity, z and settings";
-                    String badLook = lookError(x);
-                    if (badLook != null) return badLook;
+                    String badLook = placeError(x, false, "y");
+                    if (badLook != null) return "a thing's " + badLook;
                     if (x.get("settings") != null) {   // its own Things-block settings: how it comes in, how much it moves, its backing, how it plays
                         if (!(x.get("settings") instanceof Map)) return "a thing's settings are {enter, amount, backing, backing_colour, plays}";
                         for (String sk : U.map(x.get("settings")).keySet()) if (!List.of("enter", "amount", "backing", "backing_colour", "plays").contains(sk)) return "a thing's own settings are enter, amount, backing, backing_colour and plays";
                     }
                     String badMotion = motionError(x);
                     if (badMotion != null) return badMotion;
-                    if (!inRange(x.get("x"), 0, 100) || !inRange(x.get("y"), 0, 100) || !inRange(x.get("size"), 3, 100) || !inRange(x.get("delay"), 0, 30)) return "a thing's x and y are 0–100 %, size 3–100 % of the width, delay 0–30 s";
+                    if (!inRange(x.get("delay"), 0, 30)) return "a thing's delay is 0–30 s";
                     if (x.get("move") != null && !List.of("still", "float", "sway", "wiggle", "breathe", "spin", "tilt", "pulse").contains(U.str(x, "move"))) return "a thing's move is still, float, sway, wiggle, breathe, spin, tilt or pulse";
                 }
             }
@@ -285,9 +278,15 @@ final class Templates {
     static final List<String> ENTERS = List.of("block", "none", "fade", "pop", "zoom", "from-left", "from-right", "from-top", "from-bottom", "spin", "bounce", "flip", "blur", "swing", "grow", "wipe");
     static final List<String> EXITS = List.of("none", "fade", "shrink", "to-left", "to-right", "to-top", "to-bottom", "spin", "flip", "blur", "fall", "pop-out", "wipe");
     static final List<String> EASES = List.of("linear", "springy", "gentle", "snappy");
-    /** A cast member's own look in its place: rotate -180–180°, opacity 5–100 %, z 0–99 (its order, front is higher). */
-    static String lookError(Map<String, Object> x) {
-        for (String k : List.of("rotate", "opacity", "z")) if (x.get(k) != null && !(x.get(k) instanceof Number)) return k + " must be a number";
+    /** Where a character or thing ends up (a template's cast member, or a scene's layer), one set of ranges for both:
+     *  x across -20–120 %; y a character's raised -30–60 % (its lift), a thing's down -20–120 %; size a character's
+     *  height 5–150 %, a thing's width 2–150 %; rotate -180–180°; opacity 5–100 %; z 0–99 (front is higher). */
+    static final double[] PLACE_X = {-20, 120}, LIFT = {-30, 60}, DOWN = {-20, 120}, CHAR_SIZE = {5, 150}, THING_SIZE = {2, 150};
+    static String placeError(Map<String, Object> x, boolean character, String yKey) {
+        for (String k : List.of("x", yKey, "size", "rotate", "opacity", "z")) if (x.get(k) != null && !(x.get(k) instanceof Number)) return k + " must be a number";
+        double[] y = character ? LIFT : DOWN, size = character ? CHAR_SIZE : THING_SIZE;
+        if (!inRange(x.get("x"), PLACE_X[0], PLACE_X[1]) || !inRange(x.get(yKey), y[0], y[1]) || !inRange(x.get("size"), size[0], size[1]))
+            return "x is " + (long) PLACE_X[0] + "–" + (long) PLACE_X[1] + " %, " + yKey + " " + (long) y[0] + "–" + (long) y[1] + " %, size " + (long) size[0] + "–" + (long) size[1] + " %";
         return inRange(x.get("rotate"), -180, 180) && inRange(x.get("opacity"), 5, 100) && inRange(x.get("z"), 0, 99) ? null : "rotate is -180–180, opacity 5–100, z 0–99";
     }
     /** How a cast member comes in (enter: {style, duration?}), goes out (exit: {style, at?: seconds before the end,
@@ -534,9 +533,8 @@ final class Templates {
             if (!(e.getValue() instanceof Map)) return "layers → " + k + " must be an object";
             Map<String, Object> x = U.map(e.getValue());
             for (String f : x.keySet()) if (!List.of("x", "y", "size", "rotate", "opacity", "z", "hide").contains(f)) return "layers → " + k + ": unknown setting '" + f + "' (x, y, size, rotate, opacity, z, hide)";
-            if (!inRange(x.get("x"), -20, 120) || !inRange(x.get("y"), ch ? -30 : -20, ch ? 60 : 120)) return "layers → " + k + ": x is -20–120 %, y " + (ch ? "-30–60 % (raised)" : "-20–120 % (down)");
-            if (!inRange(x.get("size"), ch ? 5 : 2, 150) || !inRange(x.get("rotate"), -180, 180) || !inRange(x.get("opacity"), 5, 100) || !inRange(x.get("z"), 0, 99)) return "layers → " + k + ": size " + (ch ? 5 : 2) + "–150 %, rotate -180–180, opacity 5–100, z 0–99";
-            for (String f : List.of("x", "y", "size", "rotate", "opacity", "z")) if (x.get(f) != null && !(x.get(f) instanceof Number)) return "layers → " + k + " → " + f + " must be a number";
+            String bad = placeError(x, ch, "y");
+            if (bad != null) return "layers → " + k + ": " + bad;
             if (x.get("hide") != null && !(x.get("hide") instanceof Boolean)) return "layers → " + k + " → hide is true or false";
         }
         return null;
@@ -762,7 +760,7 @@ final class Templates {
             String id = U.str(body, "id");
             if (rawTemplate(id) == null && block(id) == null) return Api.Resp.err(404, "No template or block '" + id + "'.");
             List<Object> tags = Library.tags(body.get("tags"));
-            if (tags == null) return Api.Resp.err(400, "At most 12 tags, each at most 30 characters.");
+            if (tags == null) return Api.Resp.err(400, Library.TAGS_ERROR);
             synchronized (Templates.class) {
                 if (tags.isEmpty()) tagsMap().remove(id); else tagsMap().put(id, tags);
                 Store.writeJson(tagsPath(), tagsMap());
@@ -789,7 +787,7 @@ final class Templates {
                 String badC = customError(kind, body.get("custom"));
                 if (badC != null) return Api.Resp.err(400, badC);
             }
-            Map<String, Object> b = mine != null ? mine : U.obj("id", "b-" + U.hex(3), "kind", kind, "base", U.str(base, "id"), "created", U.stamp());
+            Map<String, Object> b = mine != null ? mine : U.obj("id", U.newId("b"), "kind", kind, "base", U.str(base, "id"), "created", U.stamp());
             if (body.containsKey("custom")) { if (body.get("custom") == null) b.remove("custom"); else b.put("custom", U.clean(U.map(body.get("custom")))); }
             else if (mine == null && from.get("custom") != null) b.put("custom", from.get("custom"));
             b.put("name", name);
@@ -840,7 +838,7 @@ final class Templates {
                 for (String k : new ArrayList<>(settings.keySet())) if (!U.str(slots, k).equals(U.str(U.map(start.get("slots")), k))) settings.remove(k);
             String bad = templateError(slots, settings);
             if (bad != null) return Api.Resp.err(400, bad);
-            Map<String, Object> t = mine != null ? mine : U.obj("id", "t-" + U.hex(3), "created", U.stamp());
+            Map<String, Object> t = mine != null ? mine : U.obj("id", U.newId("t"), "created", U.stamp());
             t.put("name", name);
             t.put("note", body.containsKey("note") ? U.str(body, "note").strip() : U.str(start, "note"));
             if (U.str(t, "note").length() > 300) return Api.Resp.err(400, "The note is at most 300 characters.");

@@ -45,12 +45,10 @@ final class Bin {
                 Store.touch(abs);
             }
         } catch (IOException e) { System.err.println("Couldn't move into Recently deleted: " + e.getMessage()); }
-        if (moved.isEmpty()) return;
+        if (moved.isEmpty() && !"card".equals(kind)) return;   // (a card with no picture of its own is still kept, to restore)
         Store.writeJson(item.resolve("item.json"), U.obj("id", id, "kind", kind, "name", name.isBlank() ? kind : name.strip(),
                 "deleted", U.stamp(), "files", moved, "meta", meta == null ? U.obj() : meta));
     }
-
-    static void put(String kind, String name, List<Path> paths) { put(kind, name, paths, null); }
 
     /** A file named by its path inside user-data/, or null when there's none. */
     static Path ud(String rel) { return rel == null || rel.isBlank() ? null : Config.UD.resolve(rel); }
@@ -87,6 +85,7 @@ final class Bin {
         switch (U.str(x, "kind")) {
             case "video" -> { if (!U.str(meta, "project").isEmpty() && !Store.PROJECTS.containsKey(U.str(meta, "project"))) return "Its project is deleted: restore the project first."; }
             case "clip" -> { if (!Store.REELS.containsKey(U.str(meta, "reel"))) return "Its video is deleted: restore the video first."; }
+            case "card" -> { if (!("reel".equals(U.str(meta, "owner")) ? Store.REELS : Store.PROJECTS).containsKey(U.str(meta, "owner_id"))) return "Its " + ("reel".equals(U.str(meta, "owner")) ? "video" : "project") + " is deleted: restore it first."; }
             default -> { }
         }
         return null;
@@ -116,6 +115,15 @@ final class Bin {
             case "idea" -> readInto(Store.IDEAS, Layout.dir("ideas").resolve(id + ".json"));
             case "watermark" -> readInto(Store.WATERMARKS, Layout.dir("watermarks").resolve(id + ".json"));
             case "project" -> readInto(Store.PROJECTS, Store.projectPath(id));
+            case "card" -> {   // a video's or project's card: back into its list (the scenes that named it don't name it again)
+                Map<String, Object> owner = "reel".equals(U.str(meta, "owner")) ? Store.REELS.get(U.str(meta, "owner_id")) : Store.PROJECTS.get(U.str(meta, "owner_id"));
+                Map<String, Object> card = U.map(meta.get("card"));
+                if (owner == null || card.isEmpty()) return;
+                List<Object> items = new ArrayList<>(U.list(owner.get("images")));
+                if (items.stream().noneMatch(o -> U.str(U.map(o), "id").equals(U.str(card, "id")))) items.add(card);
+                owner.put("images", items);
+                if ("reel".equals(U.str(meta, "owner"))) Store.saveReel(owner); else Store.saveProject(owner);
+            }
             case "instruction" -> Instructions.load();
             case "style" -> Styles.load();
             case "movement" -> Movements.load();
@@ -140,10 +148,7 @@ final class Bin {
         }
     }
 
-    private static void readInto(Map<String, Map<String, Object>> map, Path f) {
-        Map<String, Object> o = Store.readJson(f);
-        if (o != null && U.truthy(o, "id")) map.put(U.str(o, "id"), U.clean(o));
-    }
+    private static void readInto(Map<String, Map<String, Object>> map, Path f) { Store.loadFile(f, "id", map); }
 
     static Api.Resp route(Api.Req q) {
         List<String> p = q.parts();

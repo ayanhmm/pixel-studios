@@ -263,7 +263,10 @@ setInterval(() => {
 }, 1000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { lastActive = Date.now(); refresh(); } });
 
-const projectOf = (id) => S.projects.find((s) => s.id === id);
+const projectOf = (id) => (S.projects || []).find((x) => x.id === id);   // the things in /state, by id
+const reelOf = (id) => (S.reels || []).find((x) => x.id === id);
+const audioOf = (id) => (S.audio || []).find((x) => x.id === id);
+const imageOf = (id) => (S.images || []).find((x) => x.id === id);
 const siteOf = (id) => S.sites.find((s) => s.id === id);
 const reelsOf = (id) => S.reels.filter((r) => r.project_id === id);
 const siteName = (p) => siteOf(p.site)?.name || `missing site “${p.site}”`;
@@ -417,7 +420,7 @@ function renderPage() {
   if (CONN_PAGE[view.page]) return renderSites(CONN_PAGE[view.page].kind, CONN_PAGE[view.page].medium);   // Connections
   if (view.page === "dash-instagram") return renderDash("instagram");
   if (view.page === "dash-youtube") return renderDash("youtube");
-  const reel = S.reels.find((r) => r.id === view.reelId);
+  const reel = reelOf(view.reelId);
   if (reel) renderReel(reel);
   else if (projectOf(view.page)) renderProject(projectOf(view.page));
   else $("#main").innerHTML = `<div class="empty">Create a project to start: pick a site from <a href="/sites">the catalog</a>.</div>`;
@@ -646,9 +649,7 @@ function openInboxScript(name) {
   const x = (inbox.list || []).find((y) => y.name === name);
   if (!x) return;
   const m = $("#modal");
-  modal(`${inboxCard(x)}<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
-  m.classList.add("wide");
-  m.addEventListener("close", () => m.classList.remove("wide"), { once: true });
+  modal(`${inboxCard(x)}<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide" });
   const card = $("#modal-body [data-script]");
   const again = () => { const top = $("#modal-body").scrollTop; openInboxScript(name); $("#modal-body").scrollTop = top; };
   $$("[data-f]", card).forEach((f) => f.oninput = f.onchange = () => { (inboxDraft[x.name] ||= {})[f.dataset.f] = f.value; });
@@ -915,24 +916,19 @@ function moveFolder(name, target, where) {   // where: "before" | "after" | "int
   saveLayout(lay, where === "into" ? `Moved the folder “${folderName(name)}” into “${folderLabel(target)}”` : `Moved the folder “${folderLabel(name)}”`);
 }
 function folderDialog(old = "", parent = "") {   // old: rename that folder; parent: a new folder inside that one
-  const inside = old ? folderParent(old) : parent;
-  modal(`<h2>${old ? "Rename folder" : inside ? `New folder in “${esc(folderLabel(inside))}”` : "New folder"}</h2>
-    <div class="muted">Folders group projects in the left menu, and can hold folders of their own. Drag projects into it, or pick it in <b>Edit project → Folder</b>.</div>
-    <label>Name</label><input name="name" required maxlength="60" value="${esc(old ? folderName(old) : "")}" autofocus>
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${old ? "Rename" : "Create folder"}</button></div>`,
-  async (fd) => {
-    const nm = String(fd.get("name") || "").trim();
-    if (nm.includes("/")) { toast("A folder's name can't have a / in it."); return false; }
-    const name = inside ? `${inside}/${nm}` : nm;
-    if (!nm || name === old) return;
-    const lay = layoutNow();
-    if (lay.folders.includes(name)) { toast(`There's already a folder “${folderLabel(name)}”.`); return false; }
-    if (old) renamePath(lay, old, name);
-    else lay.folders.push(name);
-    Object.assign(SIDE_OPEN, { projects: true, ["folder:" + name]: true, ...(inside ? { ["folder:" + inside]: true } : {}) });
-    savePrefs();
-    await saveLayout(lay, old ? `Renamed the folder “${folderLabel(old)}” to “${nm}”` : `Made the folder “${folderLabel(name)}”`);
-  });
+  const inside = old ? folderParent(old) : parent, full = (nm) => inside ? `${inside}/${nm}` : nm;
+  nameDialog({ title: old ? "Rename folder" : inside ? `New folder in “${folderLabel(inside)}”` : "New folder", max: 60, ok: old ? "Rename" : "Create folder", old: old ? folderName(old) : "",
+    note: "Folders group projects in the left menu, and can hold folders of their own. Drag projects into it, or pick it in <b>Edit project → Folder</b>.",
+    validate: (nm) => nm.includes("/") ? "A folder's name can't have a / in it." : layoutNow().folders.includes(full(nm)) ? `There's already a folder “${folderLabel(full(nm))}”.` : "",
+    save: async (nm) => {   // saveLayout keeps an undo step (the layout as it was)
+      const name = full(nm), lay = layoutNow();
+      if (old) renamePath(lay, old, name);
+      else lay.folders.push(name);
+      Object.assign(SIDE_OPEN, { projects: true, ["folder:" + name]: true, ...(inside ? { ["folder:" + inside]: true } : {}) });
+      savePrefs();
+      await saveLayout(lay, old ? `Renamed the folder “${folderLabel(old)}” to “${nm}”` : `Made the folder “${folderLabel(name)}”`);
+      return true;
+    } });
 }
 async function removeFolder(name) {   // what's in it (projects and folders) moves up one level; nothing is deleted
   const n = S.projects.filter((p) => inFolderTree(p, name)).length, up = folderParent(name);
@@ -1238,24 +1234,31 @@ function wireSearch(key, redraw = render) {
   };
 }
 // A list shown as cards: filter chips, a search box and a sort menu (the filter and sort are remembered).
-// textOf(x) = what the search looks in. Returns {html, list (filtered, searched, sorted), wire, searching}.
-function cardControls(key, sorts, filters, items, textOf, extra = "") {
+// textOf(x) = what the search looks in; extra = more controls before the search box (projectPick: the Project menu);
+// keep(x) = a further filter not counted on the chips (inProject). Returns {html, list (filtered, searched, sorted), wire, searching}.
+function cardControls(key, sorts, filters, items, textOf, extra = "", { keep = () => true, placeholder } = {}) {
   const sort = sorts[prefs[key + "sort"]] ? prefs[key + "sort"] : Object.keys(sorts)[0];
   const filter = filters[prefs[key + "filter"]] ? prefs[key + "filter"] : Object.keys(filters)[0];
-  const list = items.filter(filters[filter][1]).filter((x) => matches(key, textOf(x))).sort(sorts[sort][1]);
+  const list = items.filter(filters[filter][1]).filter(keep).filter((x) => matches(key, textOf(x))).sort(sorts[sort][1]);
   const html = `<div class="list-bar" data-key="${esc(key)}">
       <span class="row" style="gap:6px">${Object.entries(filters).map(([k, [label, f]]) => `<button type="button" class="small ${k === filter ? "" : "ghost"}" data-cfilter="${esc(k)}">${esc(label)} <span style="opacity:.7">${items.filter(f).length}</span></button>`).join("")}</span>
-      <span class="grow"></span>${extra}${searchBox(key)}
+      <span class="grow"></span>${extra}${searchBox(key, placeholder)}
       <select class="f-csort" aria-label="Sort" style="width:auto">${Object.entries(sorts).map(([k, [label]]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${label}</option>`).join("")}</select></div>`;
   const wire = (redraw = render) => {
     const bar = $(`.list-bar[data-key="${CSS.escape(key)}"]`);
     if (!bar) return;
     $$("[data-cfilter]", bar).forEach((b) => b.onclick = () => { prefs[key + "filter"] = b.dataset.cfilter; savePrefs(); redraw(); });
     $(".f-csort", bar).onchange = (e) => { prefs[key + "sort"] = e.target.value; savePrefs(); redraw(); };
+    const pj = $(".f-project", bar);
+    if (pj) pj.onchange = (e) => { prefs[key + "project"] = e.target.value; savePrefs(); redraw(); };
     wireSearch(key, redraw);
   };
   return { html, list, wire, searching: !!(SEARCH[key] || "").trim() };
 }
+// The Project menu in a list's bar (All generations, Dashboards), and the filter it sets (prefs[key + "project"]).
+const projectPick = (key) => `<label style="margin:0">Project</label>${projectSelect("", prefs[key + "project"] || "", "All projects", 'class="f-project"')}`;
+const inProject = (key) => (r) => !prefs[key + "project"] || r.project_id === prefs[key + "project"];
+const titleAndProject = (r) => r.title + " " + (reelProject(r)?.name || "");
 // A video as a card: its thumbnail (the one chosen for YouTube, else a frame of the built video, loaded only when near
 // the screen, else the placeholder picture), its title, clips and where it's posted. Clicking it plays it in the player
 // beside the list (videoPlayer); ✎ edits it, and 📁 (in All generations) opens its project.
@@ -1306,7 +1309,7 @@ function wireVideoPlayer(root) {
   };
   stopBtn.onclick = stop;
   $$("[data-vplay]", root).forEach((card) => {
-    const r = S.reels.find((x) => x.id === card.dataset.vplay);
+    const r = reelOf(card.dataset.vplay);
     if (!r) return;
     const toggle = () => { hideTip(); if (VP.id === r.id) stop(); else play(r, card); };
     card.onclick = (e) => {
@@ -1317,53 +1320,11 @@ function wireVideoPlayer(root) {
     card.onkeydown = (e) => { if (e.target === card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggle(); } };
   });
   // drawn again while one was chosen: the same video carries on where it was (or shows "not generated" again)
-  const r = VP.id && S.reels.find((x) => x.id === VP.id);
+  const r = VP.id && reelOf(VP.id);
   if (!r) { VP.id = ""; VP.el = null; return; }
   const card = $(`[data-vplay="${CSS.escape(r.id)}"]`, root);
   if (VP.el && r.final_file) { show(r, card); VP.moved = Date.now(); pv.append(VP.el); pv.classList.add("on"); if (!VP.paused && !VP.el.ended) VP.el.play().catch(() => {}); }
   else { VP.el = null; play(r, card); }
-}
-
-function listControls(key, sorts, filters, list) {
-  const sort = sorts[prefs[key + "sort"]] ? prefs[key + "sort"] : Object.keys(sorts)[0];
-  const filter = filters[prefs[key + "filter"]] ? prefs[key + "filter"] : Object.keys(filters)[0];
-  const proj = prefs[key + "project"] || "";
-  const html = `
-    <div class="row" style="margin-bottom:10px">
-      ${Object.entries(filters).map(([k, [label, f]]) => `<button class="small ${k === filter ? "" : "ghost"}" data-filter="${esc(k)}">${esc(label)} <span style="opacity:.7">${list.filter(f).length}</span></button>`).join("")}
-    </div>
-    <div class="row" style="margin-bottom:12px">
-      <label style="margin:0">Project</label>
-      ${projectSelect("", proj, "All projects", 'class="f-project"')}
-      <label style="margin:0 0 0 12px">Sort</label>
-      <select class="f-sort" style="width:auto">${Object.entries(sorts).map(([k, [label]]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${label}</option>`).join("")}</select>
-      <span class="grow"></span>${searchBox(key, "Search titles…")}
-    </div>`;
-  const all = list.filter(filters[filter][1]).filter((r) => !proj || r.project_id === proj).filter((r) => matches(key, r.title + " " + (reelProject(r)?.name || ""))).sort(sorts[sort][1]);
-  const { shown, more } = page(key, all, prefs[key + "focus"]);
-  const wire = (paged = false) => {   // paged: a new filter, search or order starts at page 1
-    const redraw = () => { if (paged) delete PG[key]; render(); };
-    wireMore();
-    $$("[data-filter]").forEach((b) => b.onclick = () => { prefs[key + "filter"] = b.dataset.filter; savePrefs(); redraw(); });
-    $(".f-project").onchange = (e) => { prefs[key + "project"] = e.target.value; savePrefs(); redraw(); };
-    $(".f-sort").onchange = (e) => { prefs[key + "sort"] = e.target.value; savePrefs(); redraw(); };
-    wireSearch(key, redraw);
-  };
-  return { html, all, shown, more, wire };
-}
-
-// Long lists show PAGE items, then "Show more". The count is kept while you stay in the page (not saved).
-const PAGE = 50, LIMITS = {};
-function page(key, all, focusId) {
-  let limit = LIMITS[key] || PAGE;
-  const fi = focusId ? all.findIndex((x) => x.id === focusId) : -1;
-  if (fi >= limit) limit = LIMITS[key] = Math.ceil((fi + 1) / PAGE) * PAGE;   // a video you jumped to is always shown
-  const left = all.length - limit;
-  return { shown: all.slice(0, limit),
-    more: left > 0 ? `<button class="ghost small more-btn" data-more="${esc(key)}">Show ${Math.min(PAGE, left)} more (${left} not shown)</button>` : "" };
-}
-function wireMore() {
-  $$("[data-more]").forEach((b) => b.onclick = () => { LIMITS[b.dataset.more] = (LIMITS[b.dataset.more] || PAGE) + PAGE; render(); });
 }
 
 // ---- Compiling (left menu, under All generations): the build queue as a page. The video building now (its progress
@@ -1376,7 +1337,7 @@ function renderCompiling() {
   if (!renderCompiling.busy) { renderCompiling.busy = true; buildsPoll().finally(() => { renderCompiling.busy = false; }); }   // fresh as it opens
 }
 function compilingList() {
-  const reelOf = (id) => S.reels.find((x) => x.id === id);
+  const reelOf = (id) => reelOf(id);
   if (!BUILDS.jobs.length) return `<div class="empty">Nothing is compiling. Press <b>🎬 Compile</b> in a video's editor: it shows up here while it waits and builds.</div>`;
   return BUILDS.jobs.map((j) => {
     const r = reelOf(j.video), p = projectOf(r?.project), on = j.state === "building" || j.state === "preparing", prep = j.state === "preparing";
@@ -1396,13 +1357,13 @@ document.addEventListener("click", async (e) => {   // Cancel on the Compiling p
   buildsPoll();
 });
 function renderAll() {
-  const c = listControls("all", SORTS, FILTERS, S.reels), pg = pageOf("all", c.all), bar = pageBar("all", pg, c.all.length);
+  const c = cardControls("all", SORTS, FILTERS, S.reels, titleAndProject, projectPick("all"), { keep: inProject("all"), placeholder: "Search titles…" }), pg = pageOf("all", c.list), bar = pageBar("all", pg, c.list.length);
   $("#main").innerHTML = `
     <div class="card"><div class="row" style="gap:6px"><h2>All generations</h2>${help("Every video from every project, as cards in pages of 20. Click a card to play it in the player on the right; ✎ edits the video and 📁 opens its project. Uploading, captions and stats live in Dashboards.")}</div></div>
     <div class="card">${c.html}
     <div class="tp-layout"><div class="tp-list" data-pg-anchor="all">${pg.items.length ? `${bar}<div class="card-grid vcard-grid">${pg.items.map((r) => videoCard(r, true)).join("")}</div>${bar}` : `<div class="empty">Nothing here.</div>`}</div>
       ${videoPlayer()}</div></div>`;
-  c.wire(true);
+  c.wire(() => { delete PG.all; render(); });   // a new filter, search or order starts at page 1
   wirePageBars($("#main"), () => render());
   wireVideoPlayer($("#main"));
 }
@@ -1452,7 +1413,8 @@ function renderDash(pl) {
   const list = S.reels.filter((r) => (r.publish[pl] || {})[acc]).map((r) => ({ ...r, _x: r.publish[pl][acc] }));
   const posted = list.filter((r) => r._x.state === "posted");
   const totals = P.stats.map(([k, l]) => [l, posted.reduce((n, r) => n + (Number(r._x.stats?.[k]) || 0), 0)]);
-  const c = listControls("dash" + pl, DASH_SORTS, DASH_FILTERS, list);
+  const key = "dash" + pl, c = cardControls(key, DASH_SORTS, DASH_FILTERS, list, titleAndProject, projectPick(key), { keep: inProject(key), placeholder: "Search titles…" });
+  const pg = pageOf(key, c.list, prefs[key + "focus"]), bar = pageBar(key, pg, c.list.length);
   const linkedProjects = S.projects.filter((p) => (p.accounts?.[pl] || []).includes(acc));
   $("#main").innerHTML = head + `
     <div class="card">
@@ -1466,8 +1428,9 @@ function renderDash(pl) {
       : `<div class="muted" style="font-size:12px;margin:-4px 0 12px">Vertical videos of 3 s–15 min, up to 300 MB. Landscape videos belong on YouTube. Stay under 50 posts a day per account.</div>`}
     ${linkedProjects.length ? c.html : ""}
     ${!linkedProjects.length && !list.length ? `<div class="empty">No project publishes to ${esc(a.label)} yet. Tick it under <b>Publish to</b> in a project (Edit project), or use the boxes above.</div>`
-      : c.shown.length ? c.shown.map((r) => dashRow(pl, acc, r)).join("") + c.more : `<div class="empty">Nothing here.</div>`}`;
-  if (linkedProjects.length) c.wire();
+      : pg.items.length ? `<div data-pg-anchor="${esc(key)}">${bar}${pg.items.map((r) => dashRow(pl, acc, r)).join("")}${bar}</div>` : `<div class="empty">Nothing here.</div>`}`;
+  if (linkedProjects.length) c.wire(() => { delete PG[key]; render(); });   // a new filter, search or order starts at page 1
+  wirePageBars($("#main"), () => render());
   wireDashMenu(pl);
   wireAccountCard(pl, a);
   $("#d-refresh").onclick = async (e) => {
@@ -1475,7 +1438,7 @@ function renderDash(pl) {
     const res = await call("POST", `publish/${pl}/${acc}/stats`).catch(() => null);
     if (res) toast(`Stats updated for ${res.updated}`);
   };
-  $$("[data-row]").forEach((row) => wireDashRow(pl, acc, S.reels.find((x) => x.id === row.dataset.row), row));
+  $$("[data-row]").forEach((row) => wireDashRow(pl, acc, reelOf(row.dataset.row), row));
   const focus = prefs["dash" + pl + "focus"];
   if (focus) { prefs["dash" + pl + "focus"] = ""; savePrefs(); $(`[data-row="${focus}"]`)?.scrollIntoView({ block: "center" }); }
 }
@@ -1968,227 +1931,220 @@ function wireRich(id, onChange) {
   return ed;
 }
 
-const noteHtml = (i) => i.html ? cleanHtml(i.html) : linkify(i.text || "");
-// The list has a short plain preview of each note; the full note (with its fonts) is fetched on "Show all".
 let ideaHits = null;   // {q, ids}: server search over the full notes
-function ideaNote(i) {
-  const full = IDEAS_FULL.get(i.id);
-  if (full) return `<div class="idea-text ${full.html ? "formatted" : ""}">${noteHtml(full)}</div>`;
-  if (!i.text && !i.more) return "";
-  return `<div class="idea-text">${linkify(i.text || "")}${i.more ? `… <a href="#" class="i-more">Show all</a>` : ""}</div>`;
-}
 const plainToHtml = (t) => linkify(t || "").replace(/\n/g, "<br>");
 
 // ------------------------------------------------------------ Concepts → User's instructions
 // The owner's own rules for AI agents (Claude or others) connected to the studio: how they should write scripts, set up
 // projects and make videos. Cards, grouped by topic, each turned on or off; agents read the ones that are on from
 // user-data/work/user-instructions.md (kept up to date by the studio).
+// ---- User's instructions: two libraries of cards in folders, one set of code (2026-12-01). Global Instructions (rules,
+// each on or off; folders are "topics") and Creation style (styles kept like skills; folders are "headers", and a project
+// picks one per header). The page, the samples pop-up, the folder-name pop-up and the card pop-up are shared; LIBS says
+// what differs.
 const UI_GROUPS = ["Language & voice", "Tools & models", "Pictures & media", "Scripts & style", "Projects & videos", "Posting & safety", "Other"];
 const UI_GROUP_ICON = { "Language & voice": "🗣", "Tools & models": "🧰", "Pictures & media": "🖼", "Scripts & style": "✍️", "Projects & videos": "🎬", "Posting & safety": "🛡", Other: "📌" };
 const UI_COLOR = { "Language & voice": "#6aa8ff", "Tools & models": "#4fbf7a", "Pictures & media": "#e0a33a", "Scripts & style": "#d6609a", "Projects & videos": "#9b7ae0", "Posting & safety": "#e5604f", Other: "#8a93a3" };
 const uiTopics = () => S.instruction_topics || UI_GROUPS;   // the built-in topics, then your own
 const UI_OPEN = new Set();   // topics opened this visit (each starts closed)
-const UI_FILTERS = { all: ["All", () => true], on: ["On", (x) => x.enabled], off: ["Off", (x) => !x.enabled] };
-const UI_SORTS = { group: ["By topic", () => 0], newest: ["Newest first", (a, b) => (b.created || "").localeCompare(a.created || "")], changed: ["Recently changed", (a, b) => (b.updated || "").localeCompare(a.updated || "")] };
-// ＋ From samples: generic instructions (agents/sample-user-instructions.md) to start from; the ones ticked become your own cards (on).
-async function samplesDialog() {
-  const d = await call("GET", "instructions/samples").catch(() => null);
-  if (!d) return;
-  const groups = [...new Set(d.samples.map((x) => x.group))];
-  modal(`<h2>Sample instructions</h2><div class="muted" style="font-size:13px;margin-bottom:10px">Instructions that have worked well for others. Tick the ones you want: they're added as your own cards (on), to change as you like. Ones you already have are marked.</div>
-    <div class="smp-list">${groups.map((g) => `<div class="smp-group"><div class="smp-gh">${UI_GROUP_ICON[g] || "📁"} ${esc(g)}</div>${d.samples.map((x, i) => x.group !== g ? "" : `<label class="smp-item ${x.have ? "have" : ""}"><input type="checkbox" value="${i}" ${x.have ? "disabled" : ""}><span><b>${esc(x.title)}</b>${x.have ? ` <span class="badge ready">you have it</span>` : ""}<span class="muted">${esc(x.text)}</span></span></label>`).join("")}</div>`).join("")}</div>
-    <div class="row between" style="margin-top:12px"><span class="muted smp-n" style="font-size:12px"></span><span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Add the ticked ones</button></span></div>`,
-  async () => {
-    const picks = $$("#modal-body .smp-item input:checked").map((x) => d.samples[Number(x.value)]);
-    for (const x of picks) await call("POST", "instructions", { title: x.title, text: x.text, group: x.group, enabled: true, by: "sample" }).catch(() => {});
-    if (picks.length) toast(`Added ${picks.length} instruction${picks.length === 1 ? "" : "s"}`);
-    return true;
-  });
-  const m = $("#modal"), root = $("#modal-body");
-  m.classList.add("wide"); root.dataset.nodirty = "";
-  m.addEventListener("close", () => m.classList.toggle("wide", false), { once: true });
-  const count = () => { $(".smp-n", root).textContent = `${$$(".smp-item input:checked", root).length} ticked`; };
-  root.addEventListener("change", count); count();
-}
-// User's instructions has two tabs: Global Instructions (rules, each on or off) and Creation style (a library of styles,
-// like skills, that a project picks from, one per header).
-const uiSubNav = (tab) => `<nav class="re-tabs sub-nav" aria-label="User's instructions">${[["", "🧭", "Global Instructions", (S.instructions || []).filter((x) => !x.project).length], ["styles", "🎨", "Creation style", (S.styles || []).length]].map(([k, ic, l, n]) => `<a href="${addr("instructions", k)}" class="re-tab ${k === tab ? "on" : ""}" ${k === tab ? 'aria-current="page"' : ""}>${ic} ${l} <span class="muted">${n}</span></a>`).join("")}</nav>`;
-function renderInstructions() {
-  if (view.reelId === "styles") return renderStyles();
-  const all = (S.instructions || []).filter((x) => !x.project), on = all.filter((x) => x.enabled).length;   // a project's own are on its page
-  const ctl = cardControls("instructions", UI_SORTS, UI_FILTERS, all, (x) => `${x.title} ${x.text} ${x.group} ${x.by}`);
-  const card = (x) => `<div class="scard icard ui-card ${x.enabled ? "" : "off"}" data-ui="${esc(x.id)}" tabindex="0" role="button" style="border-top:4px solid ${UI_COLOR[x.group] || "var(--accent)"}">
-      <span class="icard-head"><span class="scard-title" style="padding:0">${esc(x.title)}</span>
-        <span class="row" style="gap:4px;flex:none"><button type="button" class="ui-switch" role="switch" aria-checked="${!!x.enabled}" data-tip="${x.enabled ? "On: agents follow it. Click to turn it off" : "Off: agents ignore it. Click to turn it on"}" aria-label="${x.enabled ? "Turn off" : "Turn on"}"><i></i></button>
-          ${kebab([["edit", "✎ Edit"], ["dup", "⧉ Duplicate"], ["del", "🗑 Delete", "danger"]])}</span></span>
-      <span class="scard-text">${esc(short(x.text, 260))}</span>
-      <span class="scard-sub">${x.enabled ? "✅ on" : "⏸ off"} · ${x.by && x.by !== "you" ? `suggested by ${esc(x.by)} · ` : ""}${esc(fmtDate(x.updated || x.created))}</span></div>`;
-  const searching = ctl.searching || (prefs.instructionsfilter && prefs.instructionsfilter !== "all");
-  const groups = uiTopics().map((g) => [g, ctl.list.filter((x) => (x.group || "Other") === g)]).filter(([g, xs]) => xs.length || (!searching && !UI_GROUPS.includes(g)));   // your own topics show even while empty
-  $("#main").innerHTML = `${uiSubNav("")}
-    <div class="card">
-      <div class="row between"><div class="row" style="gap:6px"><h2>🧭 Global Instructions</h2>${help("Your own instructions for AI agents (Claude and others) connected to the studio: how you like scripts written, projects set up and videos made. Turn a card on to make agents follow it, off to set it aside. Agents read the ones that are on from user-data/work/user-instructions.md, before the agents guide's defaults (agents/main.md) (never above its safety rules).")}</div>
-        <span class="row" style="gap:8px"><span class="muted">${on} of ${all.length} on</span>${guideLink("help-agents", "How agents use them")}
-          <button type="button" class="ghost icon-btn" id="ui-topic" data-tip="New topic (a folder for instructions)" aria-label="New topic">${ICON.folderPlus}</button>
-          <button type="button" class="ghost small" id="ui-samples" data-tip="Pick from sample instructions that have worked well, as a starting point">＋ From samples</button>
-          <button type="button" class="icon-only" id="ui-new" data-tip="New instruction" aria-label="New instruction">＋</button></span></div>
-      <div class="muted" style="font-size:13px;margin-top:4px">User's custom agent instructions: extra rules of your own, so an agent makes scripts and projects the way you like them. ${all.length ? "" : "Press ＋ to write the first one."}</div>
-    </div>
-    ${all.length ? ctl.html + (ctl.list.length ? (prefs.instructionssort === "group" || !prefs.instructionssort
-      ? groups.map(([g, xs]) => `<details class="ib-group ui-topic" data-topic="${esc(g)}" ${UI_OPEN.has(g) || (ctl.searching && xs.length) ? "open" : ""}><summary>${UI_GROUP_ICON[g] || "📁"} ${esc(g)}<span class="ep-hint">${xs.length ? `${xs.filter((x) => x.enabled).length} of ${xs.length} on` : "empty"}</span>
-          ${UI_GROUPS.includes(g) ? "" : `<span class="folder-acts ui-topic-acts"><button type="button" class="mini-btn" data-topic-add data-tip="New instruction in this topic" aria-label="New instruction here">＋</button><button type="button" class="mini-btn" data-topic-rename data-tip="Rename topic" aria-label="Rename topic">${ICON.pen}</button><button type="button" class="mini-btn" data-topic-remove data-tip="Remove topic (its instructions move to Other)" aria-label="Remove topic">${ICON.cross}</button></span>`}</summary>
-          <div class="card-grid script-grid">${xs.map(card).join("") || `<div class="empty" style="grid-column:1/-1">No instructions here yet: press ＋ on this topic, or pick it when you write one.</div>`}</div></details>`).join("")
-      : `<div class="card-grid script-grid">${ctl.list.map(card).join("")}</div>`) : `<div class="empty">Nothing matches.</div>`)
-      : `<div class="empty">No instructions yet. Press <b>＋</b> to write one, for example “Write narration in Hinglish”.</div>`}`;
-  ctl.wire(renderInstructions);
-  pageTabs();
-  $("#ui-new").onclick = () => instructionDialog(null);
-  $("#ui-samples").onclick = samplesDialog;
-  $("#ui-topic").onclick = () => topicDialog();
-  $$(".ui-topic").forEach((d) => d.addEventListener("toggle", () => { if (d.open) UI_OPEN.add(d.dataset.topic); else UI_OPEN.delete(d.dataset.topic); }));
-  $$("[data-topic-add], [data-topic-rename], [data-topic-remove]").forEach((b) => b.onclick = (e) => {
-    e.preventDefault(); e.stopPropagation();   // don't open or close the topic
-    const t = b.closest(".ui-topic").dataset.topic;
-    if (b.hasAttribute("data-topic-add")) instructionDialog(null, t);
-    else if (b.hasAttribute("data-topic-rename")) topicDialog(t);
-    else {
-      const n = all.filter((x) => x.group === t).length;
-      if (n && !confirm(`Remove the topic “${t}”? Its ${n} instruction${n === 1 ? "" : "s"} move to Other; nothing is deleted.`)) return;
-      act(`Removed the topic “${t}”`, () => call("POST", "instructions/topics/remove", { name: t })).catch(() => {});
-    }
-  });
-  $$(".ui-card").forEach((el) => {
-    const x = all.find((y) => y.id === el.dataset.ui);
-    el.onclick = (e) => { if (!e.target.closest(".kebab, .ui-switch")) instructionDialog(x); };
-    el.onkeydown = (e) => { if (e.target === el && e.key === "Enter") instructionDialog(x); };
-    $(".ui-switch", el).onclick = (e) => { e.stopPropagation();
-      editStep(`Turned ${x.enabled ? "off" : "on"} “${short(x.title, 40)}”`, `instructions/${x.id}`, { enabled: !x.enabled }, { enabled: !!x.enabled }, "/instructions", false).catch(() => {}); };
-    el.addEventListener("kebab", (e) => {
-      if (e.detail === "edit") instructionDialog(x);
-      if (e.detail === "dup") act(`Copied “${short(x.title, 40)}”`, () => call("POST", "instructions", { title: x.title + " (copy)", text: x.text, group: x.group, enabled: false })).catch(() => {});
-      if (e.detail === "del" && confirm(`Delete “${x.title}”? It moves to Recently deleted (⚙ ▾), where you can restore it.`)) call("DELETE", `instructions/${x.id}`).then(() => toast("Deleted")).catch(() => {});
-    });
-  });
-}
-// ---- Creation style: styles kept like skills (a title and how it's done), in folders by header (Visual style, Character
-// design…). No on/off: a project picks one per header (its page → User instructions → Creation style) and agents keep to it.
 const ST_ICON = { "Visual style": "🎨", "Character design": "🧑‍🎨", "Colour & light": "💡", "Places & backgrounds": "🏞", "Camera & framing": "🎥", "Animation & motion": "🌀",
   "Narration & tone": "🗣", "Story & script": "📖", "Music & sound": "🎵", "Pacing & editing": "✂️", "Text & captions": "🔤", "Thumbnails & covers": "🖼" };
 const ST_BUILTIN = Object.keys(ST_ICON);
 const ST_OPEN = new Set();
 const stHeaders = () => S.style_headers || ST_BUILTIN;
 const stUsers = (x) => (S.projects || []).filter((p) => Object.values(p.styles || {}).includes(x.id));
-const ST_FILTERS = { all: ["All", () => true], used: ["Picked by a project", (x) => stUsers(x).length > 0], unused: ["Not picked", (x) => !stUsers(x).length] };
-const ST_SORTS = { header: ["By header", () => 0], newest: ["Newest first", (a, b) => (b.created || "").localeCompare(a.created || "")], changed: ["Recently changed", (a, b) => (b.updated || "").localeCompare(a.updated || "")], title: ["Title A–Z", (a, b) => (a.title || "").localeCompare(b.title || "")] };
-function renderStyles() {
-  const all = S.styles || [];
-  const ctl = cardControls("styles", ST_SORTS, ST_FILTERS, all, (x) => `${x.title} ${x.text} ${x.header}`);
-  const card = (x) => { const us = stUsers(x);
-    return `<div class="scard icard st-card" data-st="${esc(x.id)}" tabindex="0" role="button">
-      <span class="icard-head"><span class="scard-title" style="padding:0">${esc(x.title)}</span>${kebab([["edit", "✎ Edit"], ["dup", "⧉ Duplicate"], ["del", "🗑 Delete", "danger"]])}</span>
-      <span class="scard-text">${esc(short(x.text, 260))}</span>
-      <span class="scard-sub">${us.length ? `✅ picked by ${esc(us.map((p) => p.name).join(", "))}` : "not picked by a project"} · ${x.by && x.by !== "you" ? `from ${esc(x.by)} · ` : ""}${esc(fmtDate(x.updated || x.created))}</span></div>`; };
-  const searching = ctl.searching || (prefs.stylesfilter && prefs.stylesfilter !== "all");
-  const groups = stHeaders().map((h) => [h, ctl.list.filter((x) => x.header === h)]).filter(([, xs]) => xs.length || !searching);
-  $("#main").innerHTML = `${uiSubNav("styles")}
+const BY_DATE = { newest: ["Newest first", (a, b) => (b.created || "").localeCompare(a.created || "")], changed: ["Recently changed", (a, b) => (b.updated || "").localeCompare(a.updated || "")] };
+const LIBS = {
+  instructions: {
+    api: "instructions", key: "group", folder: "topic", Folder: "Topic", noun: "instruction", Noun: "Instruction", title: "🧭 Global Instructions", tab: "",
+    groups: uiTopics, builtin: UI_GROUPS, open: UI_OPEN, icon: (g) => UI_GROUP_ICON[g] || "📁",
+    items: () => (S.instructions || []).filter((x) => !x.project), textMax: 4000, rows: 6, searchKey: "instructions",
+    sorts: { group: ["By topic", () => 0], ...BY_DATE }, filters: { all: ["All", () => true], on: ["On", (x) => x.enabled], off: ["Off", (x) => !x.enabled] },
+    builtinAdd: false, showEmptyBuiltin: false,   // a built-in topic: no ＋ on it, and hidden while empty
+    help: "Your own instructions for AI agents (Claude and others) connected to the studio: how you like scripts written, projects set up and videos made. Turn a card on to make agents follow it, off to set it aside. Agents read the ones that are on from user-data/work/user-instructions.md, before the agents guide's defaults (agents/main.md) (never above its safety rules).",
+    intro: (all) => `User's custom agent instructions: extra rules of your own, so an agent makes scripts and projects the way you like them. ${all.length ? "" : "Press ＋ to write the first one."}`,
+    count: (all) => `${all.filter((x) => x.enabled).length} of ${all.length} on`, guide: () => guideLink("help-agents", "How agents use them"),
+    samplesTip: "Pick from sample instructions that have worked well, as a starting point",
+    empty: `<div class="empty">No instructions yet. Press <b>＋</b> to write one, for example “Write narration in Hinglish”.</div>`,
+    folderHelp: "Topics group your instructions, like folders, for example “Mythology videos” or “Thumbnails”.",
+    hint: (xs) => xs.length ? `${xs.filter((x) => x.enabled).length} of ${xs.length} on` : "empty",
+    card: (x) => ({ border: UI_COLOR[x.group] || "var(--accent)", on: !!x.enabled, sub: `${x.enabled ? "✅ on" : "⏸ off"} · ${x.by && x.by !== "you" ? `suggested by ${esc(x.by)} · ` : ""}${esc(fmtDate(x.updated || x.created))}` }),
+    dupBody: (x) => ({ title: x.title + " (copy)", text: x.text, group: x.group, enabled: false }),
+    delText: (x) => `Delete “${x.title}”? It moves to Recently deleted (⚙ ▾), where you can restore it.`,
+    sample: (x) => ({ title: x.title, text: x.text, group: x.group, enabled: true, by: "sample" }), samplesTitle: "Sample instructions",
+    samplesNote: "Instructions that have worked well for others. Tick the ones you want: they're added as your own cards (on), to change as you like. Ones you already have are marked.",
+    removeFolder: (g, n) => !n || confirm(`Remove the topic “${g}”? Its ${n} instruction${n === 1 ? "" : "s"} move to Other; nothing is deleted.`),
+    dialogNote: "Say it the way you'd tell a person: what to do, or what never to do. One rule per card is easiest to turn on and off.",
+    titlePh: "e.g. Hinglish narration by default", textLabel: "Instruction", textPh: "e.g. Write narration in Hinglish unless the project says otherwise: Hindi words in Devanagari, English words in English letters.",
+  },
+  styles: {
+    api: "styles", key: "header", folder: "header", Folder: "Header", noun: "style", Noun: "Style", title: "🎨 Creation style", tab: "styles",
+    groups: stHeaders, builtin: ST_BUILTIN, open: ST_OPEN, icon: (h) => ST_ICON[h] || "📁",
+    items: () => S.styles || [], textMax: 6000, rows: 10, searchKey: "styles",
+    sorts: { header: ["By header", () => 0], ...BY_DATE, title: ["Title A–Z", (a, b) => (a.title || "").localeCompare(b.title || "")] },
+    filters: { all: ["All", () => true], used: ["Picked by a project", (x) => stUsers(x).length > 0], unused: ["Not picked", (x) => !stUsers(x).length] },
+    builtinAdd: true, showEmptyBuiltin: true,
+    help: "Your styles, kept like skills: under each header (visual style, character design, colour, camera, narration…) write the ways you like things made. Each project then picks one style per header (its page → User instructions → Creation style), and AI agents keep to those picks when they write its scripts and make its videos. Agents read the picks in user-data/work/project-instructions/<project id>.md, and the whole library in user-data/work/creation-styles.md.",
+    intro: (all) => `How you like videos made, written once and picked per project: for example a “Flat cel anime” visual style, “Grown-up proportions” for characters, a “Warm storyteller” narration.${all.length ? "" : " Press ＋ to write the first one, or ＋ From samples."}`,
+    count: (all) => `${all.length} style${all.length === 1 ? "" : "s"} under ${stHeaders().length} headers`, guide: () => "",
+    samplesTip: "Start from sample styles", empty: "",
+    folderHelp: "A header is a kind of style (a folder), for example “Lettering”, “Transitions” or “Mascot”. A project picks one style under each.",
+    hint: (xs) => xs.length ? `${xs.length} style${xs.length === 1 ? "" : "s"}` : "empty",
+    card: (x) => { const us = stUsers(x); return { sub: `${us.length ? `✅ picked by ${esc(us.map((p) => p.name).join(", "))}` : "not picked by a project"} · ${x.by && x.by !== "you" ? `from ${esc(x.by)} · ` : ""}${esc(fmtDate(x.updated || x.created))}` }; },
+    dupBody: (x) => ({ title: x.title + " (copy)", text: x.text, header: x.header }),
+    delText: (x) => { const us = stUsers(x); return `Delete “${x.title}”?${us.length ? ` ${us.map((p) => p.name).join(", ")} picked it: ${us.length === 1 ? "that project has" : "they have"} no ${x.header} style after this.` : ""} It moves to Recently deleted (⚙ ▾), where you can restore it.`; },
+    sample: (x) => ({ title: x.title, text: x.text, header: x.header, by: "sample" }), samplesTitle: "Sample styles",
+    samplesNote: "Tick the ones you want: they're added as your own styles, to change as you like. Ones you already have are marked.",
+    removeFolder: () => true,   // (the studio refuses while it has styles)
+    dialogNote: "Write it like a skill: what it looks or sounds like, what to do and what never to do, specific enough that an agent (or a person) makes it the same way every time.",
+    titlePh: "e.g. Flat cel anime", textLabel: "How it's done", textPh: "e.g. Clean cel-shaded anime look: solid flat colours, one hard shadow tone, crisp dark outlines, no gradients on characters…",
+  },
+};
+// User's instructions has two tabs: Global Instructions (rules, each on or off) and Creation style (a library of styles,
+// like skills, that a project picks from, one per header).
+const uiSubNav = (tab) => `<nav class="re-tabs sub-nav" aria-label="User's instructions">${[["", "🧭", "Global Instructions", LIBS.instructions.items().length], ["styles", "🎨", "Creation style", LIBS.styles.items().length]].map(([k, ic, l, n]) => `<a href="${addr("instructions", k)}" class="re-tab ${k === tab ? "on" : ""}" ${k === tab ? 'aria-current="page"' : ""}>${ic} ${l} <span class="muted">${n}</span></a>`).join("")}</nav>`;
+function renderInstructions() { renderCardLibrary(LIBS[view.reelId === "styles" ? "styles" : "instructions"]); }
+function renderCardLibrary(L) {
+  const all = L.items(), ctl = cardControls(L.searchKey, L.sorts, L.filters, all, (x) => `${x.title} ${x.text} ${x[L.key]} ${x.by || ""}`);
+  const card = (x) => libCardHtml(L, x);
+  const searching = ctl.searching || (prefs[L.searchKey + "filter"] && prefs[L.searchKey + "filter"] !== "all");
+  const byFolder = !prefs[L.searchKey + "sort"] || prefs[L.searchKey + "sort"] === Object.keys(L.sorts)[0];
+  const groups = L.groups().map((g) => [g, ctl.list.filter((x) => (x[L.key] || "Other") === g)]).filter(([g, xs]) => xs.length || (!searching && (L.showEmptyBuiltin || !L.builtin.includes(g))));
+  $("#main").innerHTML = `${uiSubNav(L.tab)}
     <div class="card">
-      <div class="row between"><div class="row" style="gap:6px"><h2>🎨 Creation style</h2>${help("Your styles, kept like skills: under each header (visual style, character design, colour, camera, narration…) write the ways you like things made. Each project then picks one style per header (its page → User instructions → Creation style), and AI agents keep to those picks when they write its scripts and make its videos. Agents read the picks in user-data/work/project-instructions/<project id>.md, and the whole library in user-data/work/creation-styles.md.")}</div>
-        <span class="row" style="gap:8px"><span class="muted">${all.length} style${all.length === 1 ? "" : "s"} under ${stHeaders().length} headers</span>
-          <button type="button" class="ghost icon-btn" id="st-header" data-tip="New header (a folder for styles)" aria-label="New header">${ICON.folderPlus}</button>
-          <button type="button" class="ghost small" id="st-samples" data-tip="Start from sample styles">＋ From samples</button>
-          <button type="button" class="icon-only" id="st-new" data-tip="New style" aria-label="New style">＋</button></span></div>
-      <div class="muted" style="font-size:13px;margin-top:4px">How you like videos made, written once and picked per project: for example a “Flat cel anime” visual style, “Grown-up proportions” for characters, a “Warm storyteller” narration.${all.length ? "" : " Press ＋ to write the first one, or ＋ From samples."}</div>
+      <div class="row between"><div class="row" style="gap:6px"><h2>${L.title}</h2>${help(L.help)}</div>
+        <span class="row" style="gap:8px"><span class="muted">${L.count(all)}</span>${L.guide()}
+          <button type="button" class="ghost icon-btn lib-folder" data-tip="New ${L.folder} (a folder for ${L.noun}s)" aria-label="New ${L.folder}">${ICON.folderPlus}</button>
+          <button type="button" class="ghost small lib-samples" data-tip="${esc(L.samplesTip)}">＋ From samples</button>
+          <button type="button" class="icon-only lib-new" data-tip="New ${L.noun}" aria-label="New ${L.noun}">＋</button></span></div>
+      <div class="muted" style="font-size:13px;margin-top:4px">${L.intro(all)}</div>
     </div>
-    ${all.length ? ctl.html : ""}
-    ${(prefs.stylessort === "header" || !prefs.stylessort) || !all.length
-      ? groups.map(([h, xs]) => `<details class="ib-group st-head" data-header="${esc(h)}" ${ST_OPEN.has(h) || (ctl.searching && xs.length) ? "open" : ""}><summary>${ST_ICON[h] || "📁"} ${esc(h)}<span class="ep-hint">${xs.length ? `${xs.length} style${xs.length === 1 ? "" : "s"}` : "empty"}</span>
-          <span class="folder-acts"><button type="button" class="mini-btn" data-sh-add data-tip="New style under this header" aria-label="New style here">＋</button>${ST_BUILTIN.includes(h) ? "" : `<button type="button" class="mini-btn" data-sh-rename data-tip="Rename header" aria-label="Rename header">${ICON.pen}</button><button type="button" class="mini-btn" data-sh-remove data-tip="Remove header (only when it's empty)" aria-label="Remove header">${ICON.cross}</button>`}</span></summary>
-          <div class="card-grid script-grid">${xs.map(card).join("") || `<div class="empty" style="grid-column:1/-1">No styles here yet: press ＋ on this header.</div>`}</div></details>`).join("")
-      : ctl.list.length ? `<div class="card-grid script-grid">${ctl.list.map(card).join("")}</div>` : `<div class="empty">Nothing matches.</div>`}`;
-  if (all.length) ctl.wire(renderStyles);
+    ${all.length || L.showEmptyBuiltin ? (all.length ? ctl.html : "") + (ctl.list.length || !all.length ? (byFolder
+      ? groups.map(([g, xs]) => `<details class="ib-group lib-folder-box" data-folder="${esc(g)}" ${L.open.has(g) || (ctl.searching && xs.length) ? "open" : ""}><summary>${L.icon(g)} ${esc(g)}<span class="ep-hint">${L.hint(xs)}</span>
+          ${!L.builtinAdd && L.builtin.includes(g) ? "" : `<span class="folder-acts"><button type="button" class="mini-btn" data-folder-add data-tip="New ${L.noun} in this ${L.folder}" aria-label="New ${L.noun} here">＋</button>${L.builtin.includes(g) ? "" : `<button type="button" class="mini-btn" data-folder-rename data-tip="Rename ${L.folder}" aria-label="Rename ${L.folder}">${ICON.pen}</button><button type="button" class="mini-btn" data-folder-remove data-tip="Remove ${L.folder}${L.api === "styles" ? " (only when it's empty)" : ` (its ${L.noun}s move to Other)`}" aria-label="Remove ${L.folder}">${ICON.cross}</button>`}</span>`}</summary>
+          <div class="card-grid script-grid">${xs.map(card).join("") || `<div class="empty" style="grid-column:1/-1">No ${L.noun}s here yet: press ＋ on this ${L.folder}${L.api === "instructions" ? ", or pick it when you write one" : ""}.</div>`}</div></details>`).join("")
+      : `<div class="card-grid script-grid">${ctl.list.map(card).join("")}</div>`) : `<div class="empty">Nothing matches.</div>`)
+      : L.empty}`;
+  if (all.length) ctl.wire(() => renderCardLibrary(L));
   pageTabs();
-  $("#st-new").onclick = () => styleDialog(null);
-  $("#st-samples").onclick = styleSamplesDialog;
-  $("#st-header").onclick = () => styleHeaderDialog();
-  $$(".st-head").forEach((d) => d.addEventListener("toggle", () => { if (d.open) ST_OPEN.add(d.dataset.header); else ST_OPEN.delete(d.dataset.header); }));
-  $$("[data-sh-add], [data-sh-rename], [data-sh-remove]").forEach((b) => b.onclick = (e) => {
-    e.preventDefault(); e.stopPropagation();
-    const h = b.closest(".st-head").dataset.header;
-    if (b.hasAttribute("data-sh-add")) styleDialog(null, h);
-    else if (b.hasAttribute("data-sh-rename")) styleHeaderDialog(h);
-    else act(`Removed the header “${h}”`, () => call("POST", "styles/headers/remove", { name: h })).catch(() => {});
+  $(".lib-new").onclick = () => libCardDialog(L, null);
+  $(".lib-samples").onclick = () => libSamplesDialog(L);
+  $(".lib-folder").onclick = () => libFolderDialog(L);
+  $$(".lib-folder-box").forEach((d) => d.addEventListener("toggle", () => { if (d.open) L.open.add(d.dataset.folder); else L.open.delete(d.dataset.folder); }));
+  $$("[data-folder-add], [data-folder-rename], [data-folder-remove]").forEach((b) => b.onclick = (e) => {
+    e.preventDefault(); e.stopPropagation();   // don't open or close the folder
+    const g = b.closest(".lib-folder-box").dataset.folder;
+    if (b.hasAttribute("data-folder-add")) libCardDialog(L, null, g);
+    else if (b.hasAttribute("data-folder-rename")) libFolderDialog(L, g);
+    else if (L.removeFolder(g, all.filter((x) => x[L.key] === g).length)) act(`Removed the ${L.folder} “${g}”`, () => call("POST", `${L.api}/${L.api === "styles" ? "headers" : "topics"}/remove`, { name: g })).catch(() => {});
   });
-  $$(".st-card").forEach((el) => {
-    const x = all.find((y) => y.id === el.dataset.st);
-    el.onclick = (e) => { if (!e.target.closest(".kebab")) styleDialog(x); };
-    el.onkeydown = (e) => { if (e.target === el && e.key === "Enter") styleDialog(x); };
-    el.addEventListener("kebab", (e) => {
-      if (e.detail === "edit") styleDialog(x);
-      if (e.detail === "dup") act(`Copied “${short(x.title, 40)}”`, () => call("POST", "styles", { title: x.title + " (copy)", text: x.text, header: x.header })).catch(() => {});
-      if (e.detail === "del") { const us = stUsers(x);
-        if (confirm(`Delete “${x.title}”?${us.length ? ` ${us.map((p) => p.name).join(", ")} picked it: ${us.length === 1 ? "that project has" : "they have"} no ${x.header} style after this.` : ""} It moves to Recently deleted (⚙ ▾), where you can restore it.`)) call("DELETE", `styles/${x.id}`).then(() => toast("Deleted")).catch(() => {}); }
-    });
+  $$(".lib-card").forEach((el) => wireLibCard(L, el, all.find((y) => y.id === el.dataset.lc), addr("instructions", L.tab)));
+}
+function libCardHtml(L, x, opts = {}) {
+  const c = L.card(x), sub = opts.project ? `${x.enabled ? "✅ on" : "⏸ off"} · ${esc(x[L.key] || "Other")}${x.by && x.by !== "you" ? ` · suggested by ${esc(x.by)}` : ""}` : c.sub;
+  return `<div class="scard icard lib-card ${L.api === "instructions" ? "ui-card" : "st-card"} ${c.on === false ? "off" : ""}" data-lc="${esc(x.id)}" tabindex="0" role="button" ${c.border ? `style="border-top:4px solid ${c.border}"` : ""}>
+      <span class="icard-head"><span class="scard-title" style="padding:0">${esc(x.title)}</span>
+        <span class="row" style="gap:4px;flex:none">${"on" in c ? `<button type="button" class="ui-switch" role="switch" aria-checked="${!!c.on}" data-tip="${c.on ? `On: agents follow it${opts.project ? " for this project" : ""}. Click to turn it off` : "Off: agents ignore it. Click to turn it on"}" aria-label="${c.on ? "Turn off" : "Turn on"}"><i></i></button>` : ""}
+          ${opts.project ? "" : kebab([["edit", "✎ Edit"], ["dup", "⧉ Duplicate"], ["del", "🗑 Delete", "danger"]])}</span></span>
+      <span class="scard-text">${esc(short(x.text, 260))}</span>
+      <span class="scard-sub">${sub}</span></div>`;
+}
+// One card's clicks: open it (click, Enter), turn it on or off, ⋮ edit / duplicate / delete.
+function wireLibCard(L, el, x, back) {
+  el.onclick = (e) => { if (!e.target.closest(".kebab, .ui-switch")) libCardDialog(L, x); };
+  el.onkeydown = (e) => { if (e.target === el && e.key === "Enter") libCardDialog(L, x); };
+  $(".ui-switch", el)?.addEventListener("click", (e) => { e.stopPropagation();
+    editStep(`Turned ${x.enabled ? "off" : "on"} “${short(x.title, 40)}”`, `${L.api}/${x.id}`, { enabled: !x.enabled }, { enabled: !!x.enabled }, back, false).catch(() => {}); });
+  el.addEventListener("kebab", (e) => {
+    if (e.detail === "edit") libCardDialog(L, x);
+    if (e.detail === "dup") act(`Copied “${short(x.title, 40)}”`, () => call("POST", L.api, L.dupBody(x))).catch(() => {});
+    if (e.detail === "del" && confirm(L.delText(x))) call("DELETE", `${L.api}/${x.id}`).then(() => toast("Deleted")).catch(() => {});
   });
 }
-function styleHeaderDialog(old = "") {
-  modal(`<h2>${old ? "Rename header" : "New header"}</h2>
-    <div class="muted">A header is a kind of style (a folder), for example “Lettering”, “Transitions” or “Mascot”. A project picks one style under each.</div>
-    <label>Name</label><input name="name" required maxlength="40" value="${esc(old)}" autofocus>
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${old ? "Rename" : "Make header"}</button></div>`,
-  async (fd) => {
-    const name = String(fd.get("name") || "").trim();
-    if (!name || name === old) return;
-    const d = old ? await act(`Renamed the header “${old}” to “${name}”`, () => call("POST", "styles/headers/rename", { from: old, to: name })).catch(() => null)
-      : await act(`Made the header “${name}”`, () => call("POST", "styles/headers", { name })).catch(() => null);
-    if (!d) return false;
-    ST_OPEN.add(name);
-  });
-}
-function styleDialog(x, header = "") {
-  modal(`<h2>${x ? "Edit style" : "New style"}</h2>
-    <div class="muted" style="font-size:12px">Write it like a skill: what it looks or sounds like, what to do and what never to do, specific enough that an agent (or a person) makes it the same way every time.</div>
-    <div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap"><div><label>Header</label><select name="header">${stHeaders().map((h) => `<option ${h === (x?.header || header || stHeaders()[0]) ? "selected" : ""}>${esc(h)}</option>`).join("")}<option value="__new">＋ New header…</option></select>
-      <input name="header_new" maxlength="40" placeholder="Name of the new header" hidden style="margin-top:4px"></div></div>
-    <label>Title</label><input name="title" required maxlength="100" value="${esc(x?.title || "")}" placeholder="e.g. Flat cel anime">
-    <label>How it's done</label><textarea name="text" rows="10" required maxlength="6000" placeholder="e.g. Clean cel-shaded anime look: solid flat colours, one hard shadow tone, crisp dark outlines, no gradients on characters…">${esc(x?.text || "")}</textarea>
-    ${x && stUsers(x).length ? `<div class="muted" style="font-size:12px">Picked by ${esc(stUsers(x).map((p) => p.name).join(", "))}: a change here changes what agents do for ${stUsers(x).length === 1 ? "it" : "them"}.</div>` : ""}
-    <div class="row" style="margin-top:16px;justify-content:space-between"><span>${x ? `<button type="button" class="danger" id="st-del">Delete</button>` : ""}</span>
-      <span class="row"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${x ? "Save" : "Add"}</button></span></div>`,
-  async (fd) => {
-    let h = String(fd.get("header"));
-    if (h === "__new") {
-      h = String(fd.get("header_new") || "").trim();
-      if (!h) { toast("Name the new header."); return false; }
-      if (!stHeaders().includes(h) && !(await call("POST", "styles/headers", { name: h }).catch(() => null))) return false;
-    }
-    const body = { header: h, title: String(fd.get("title") || "").trim(), text: String(fd.get("text") || "").trim() };
-    const d = x ? await editStep(`Edited the style “${short(body.title, 40)}”`, `styles/${x.id}`, body, { header: x.header, title: x.title, text: x.text }, location.pathname, false).catch(() => null)
-      : await act(`Added the style “${short(body.title, 40)}”`, () => call("POST", "styles", body)).catch(() => null);
-    if (!d) return false;
-    ST_OPEN.add(h);
-  });
-  const hs = $("#modal-body [name=header]"), hn = $("#modal-body [name=header_new]");
-  hs.onchange = () => { hn.hidden = hs.value !== "__new"; hn.required = !hn.hidden; if (!hn.hidden) hn.focus(); };
-  $("#st-del")?.addEventListener("click", () => { if (confirm(`Delete “${x.title}”? It moves to Recently deleted (⚙ ▾).`)) call("DELETE", `styles/${x.id}`).then(() => { $("#modal").close(); toast("Deleted"); }).catch(() => {}); });
-}
-async function styleSamplesDialog() {
-  const d = await call("GET", "styles/samples").catch(() => null);
+// ＋ From samples (agents/sample-user-instructions.md, agents/sample-creation-styles.md): the ones ticked become your own cards.
+async function libSamplesDialog(L) {
+  const d = await call("GET", `${L.api}/samples`).catch(() => null);
   if (!d) return;
-  const hs = [...new Set(d.samples.map((x) => x.header))];
-  modal(`<h2>Sample styles</h2><div class="muted" style="font-size:13px;margin-bottom:10px">Tick the ones you want: they're added as your own styles, to change as you like. Ones you already have are marked.</div>
-    <div class="smp-list">${hs.map((h) => `<div class="smp-group"><div class="smp-gh">${ST_ICON[h] || "📁"} ${esc(h)}</div>${d.samples.map((x, i) => x.header !== h ? "" : `<label class="smp-item ${x.have ? "have" : ""}"><input type="checkbox" value="${i}" ${x.have ? "disabled" : ""}><span><b>${esc(x.title)}</b>${x.have ? ` <span class="muted">(you have it)</span>` : ""}<br><span class="muted" style="font-size:12px">${esc(x.text)}</span></span></label>`).join("")}</div>`).join("")}</div>
+  const groups = [...new Set(d.samples.map((x) => x[L.key]))];
+  modal(`<h2>${L.samplesTitle}</h2><div class="muted" style="font-size:13px;margin-bottom:10px">${L.samplesNote}</div>
+    <div class="smp-list">${groups.map((g) => `<div class="smp-group"><div class="smp-gh">${L.icon(g)} ${esc(g)}</div>${d.samples.map((x, i) => x[L.key] !== g ? "" : `<label class="smp-item ${x.have ? "have" : ""}"><input type="checkbox" value="${i}" ${x.have ? "disabled" : ""}><span><b>${esc(x.title)}</b>${x.have ? ` <span class="badge ready">you have it</span>` : ""}<span class="muted">${esc(x.text)}</span></span></label>`).join("")}</div>`).join("")}</div>
     <div class="row between" style="margin-top:12px"><span class="muted smp-n" style="font-size:12px"></span><span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Add the ticked ones</button></span></div>`,
   async () => {
     const picks = $$("#modal-body .smp-item input:checked").map((x) => d.samples[Number(x.value)]);
-    for (const x of picks) await call("POST", "styles", { title: x.title, text: x.text, header: x.header, by: "sample" }).catch(() => {});
-    if (picks.length) { picks.forEach((x) => ST_OPEN.add(x.header)); toast(`Added ${picks.length} style${picks.length === 1 ? "" : "s"}`); }
+    for (const x of picks) await call("POST", L.api, L.sample(x)).catch(() => {});
+    if (picks.length) { picks.forEach((x) => L.open.add(x[L.key])); toast(`Added ${picks.length} ${L.noun}${picks.length === 1 ? "" : "s"}`); }
     return true;
-  });
+  }, { cls: "wide", nodirty: true });
   const m = $("#modal"), root = $("#modal-body");
-  m.classList.add("wide"); root.dataset.nodirty = "";
-  m.addEventListener("close", () => m.classList.toggle("wide", false), { once: true });
   const count = () => { $(".smp-n", root).textContent = `${$$(".smp-item input:checked", root).length} ticked`; };
   root.addEventListener("change", count); count();
+}
+// A folder of your own: new, or renamed (its cards follow).
+function libFolderDialog(L, old = "") {
+  const path = `${L.api}/${L.api === "styles" ? "headers" : "topics"}`;
+  nameDialog({ title: old ? `Rename ${L.folder}` : `New ${L.folder}`, note: L.folderHelp, old, max: 40, ok: old ? "Rename" : `Make ${L.folder}`,
+    save: (name) => (old ? act(`Renamed the ${L.folder} “${old}” to “${name}”`, () => call("POST", `${path}/rename`, { from: old, to: name }))
+      : act(`Made the ${L.folder} “${name}”`, () => call("POST", path, { name }))).then((d) => { L.open.add(name); return d; }) });
+}
+// A card: new or changed, in a folder (＋ New … in the menu makes a folder first). project: a project's own instruction.
+function libCardDialog(L, x, folder = "", project = "") {
+  project = x?.project || project;
+  const groups = L.groups(), cur = x?.[L.key] || folder || (L.api === "instructions" ? "Other" : groups[0]), on = L.api === "instructions";
+  modal(`<h2>${x ? `Edit ${L.noun}` : `New ${L.noun}`}${project ? ` <span class="muted" style="font-size:14px;font-weight:500">for ${esc(projectOf(project)?.name || "this project")}</span>` : ""}</h2>
+    <div class="muted" style="font-size:12px">${L.dialogNote}</div>
+    <label>Title</label><input name="title" required maxlength="100" value="${esc(x?.title || "")}" placeholder="${esc(L.titlePh)}">
+    <label>${L.textLabel}</label><textarea name="text" rows="${L.rows}" required maxlength="${L.textMax}" placeholder="${esc(L.textPh)}">${esc(x?.text || "")}</textarea>
+    <div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">
+      <div><label>${L.Folder}</label>${folderSelect(groups, cur, L.folder)}</div>
+      ${on ? `<label class="check" style="margin:0 0 6px"><input type="checkbox" name="enabled" ${!x || x.enabled ? "checked" : ""}> On (agents follow it)</label>` : ""}</div>
+    ${!on && x && stUsers(x).length ? `<div class="muted" style="font-size:12px">Picked by ${esc(stUsers(x).map((p) => p.name).join(", "))}: a change here changes what agents do for ${stUsers(x).length === 1 ? "it" : "them"}.</div>` : ""}
+    <div class="row" style="margin-top:16px;justify-content:space-between"><span>${x ? `<button type="button" class="danger lib-del">Delete</button>` : ""}</span>
+      <span class="row"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${x ? "Save" : "Add"}</button></span></div>`,
+  async (fd) => {
+    const g = await folderPicked(fd, groups, `${L.api}/${L.api === "styles" ? "headers" : "topics"}`, L.folder);
+    if (g == null) return false;
+    const body = { title: String(fd.get("title") || "").trim(), text: String(fd.get("text") || "").trim(), [L.key]: g, ...(on ? { enabled: fd.get("enabled") === "on" } : {}), ...(project ? { project } : {}) };
+    const was = { title: x?.title, text: x?.text, [L.key]: x?.[L.key], ...(on ? { enabled: !!x?.enabled } : {}) };
+    const d = x ? await editStep(`Edited “${short(body.title, 40)}”`, `${L.api}/${x.id}`, body, was, location.pathname, false).catch(() => null)
+      : await act(`Added the ${L.noun} “${short(body.title, 40)}”`, () => call("POST", L.api, body)).catch(() => null);
+    if (!d) return false;
+    L.open.add(g);
+  });
+  wireFolderSelect($("#modal-body"));
+  $("#modal-body .lib-del")?.addEventListener("click", () => { if (confirm(L.delText(x))) call("DELETE", `${L.api}/${x.id}`).then(() => { $("#modal").close(); toast("Deleted"); }).catch(() => {}); });
+}
+// A folder menu with "＋ New …" (a box to name it appears), and reading it back (making the folder first when it's new).
+const folderSelect = (groups, cur, word) => `<select name="group">${groups.map((g) => `<option ${g === cur ? "selected" : ""}>${esc(g)}</option>`).join("")}<option value="__new">＋ New ${word}…</option></select>
+  <input name="group_new" maxlength="40" placeholder="Name of the new ${word}" hidden style="margin-top:4px">`;
+function wireFolderSelect(root) {
+  const sel = $("[name=group]", root), box = $("[name=group_new]", root);
+  sel.onchange = () => { box.hidden = sel.value !== "__new"; box.required = !box.hidden; if (!box.hidden) box.focus(); };
+}
+async function folderPicked(fd, groups, path, word) {
+  let g = String(fd.get("group"));
+  if (g !== "__new") return g;
+  g = String(fd.get("group_new") || "").trim();
+  if (!g) { toast(`Name the new ${word}.`); return null; }
+  if (!groups.includes(g) && !(await call("POST", path, { name: g }).catch(() => null))) return null;
+  return g;
+}
+// The old names, still called from other screens.
+const samplesDialog = () => libSamplesDialog(LIBS.instructions), styleSamplesDialog = () => libSamplesDialog(LIBS.styles);
+const topicDialog = (old = "") => libFolderDialog(LIBS.instructions, old), styleHeaderDialog = (old = "") => libFolderDialog(LIBS.styles, old);
+const instructionDialog = (x, topic = "", project = "") => libCardDialog(LIBS.instructions, x, topic, project), styleDialog = (x, header = "") => libCardDialog(LIBS.styles, x, header);
+// A name for something (a folder, a topic, a header): one pop-up for all of them. save(name) returns a promise; a falsy result keeps it open.
+function nameDialog({ title, note = "", old = "", max = 40, ok = "Save", label = "Name", validate = null, save }) {
+  modal(`<h2>${esc(title)}</h2>${note ? `<div class="muted">${note}</div>` : ""}
+    <label>${esc(label)}</label><input name="name" required maxlength="${max}" value="${esc(old)}" autofocus>
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${esc(ok)}</button></div>`,
+  async (fd) => {
+    const name = String(fd.get("name") || "").trim();
+    if (!name || name === old) return;
+    const bad = validate?.(name);
+    if (bad) { toast(bad); return false; }
+    const d = await save(name).catch(() => null);
+    if (!d) return false;
+  });
 }
 // A project's creation style: one style per header (or none), saved at once.
 function projectStyles(p) {
@@ -2204,7 +2160,7 @@ function projectStyles(p) {
 // Components → Audio (a project's page): the sounds from Catalog → Audios this project uses (music, effects,
 // voiceovers), to listen to here; Default settings → Sound offers them first for its music in turn. Agents see them too.
 function projectAudios(p) {
-  const list = (p.audios || []).map((id) => (S.audio || []).find((a) => a.id === id)).filter(Boolean);
+  const list = (p.audios || []).map((id) => audioOf(id)).filter(Boolean);
   return `<div id="proj-auds"><div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small pa-add" data-tip="Add one of your sounds (Catalog → Audios) to this project">＋ From your audio</button>
       <span class="muted" style="font-size:12px">Sounds this project uses. Default settings → Sound lists them first.</span></div>
     ${list.length ? `<div class="pa-list">${list.map((a) => { const [ic, kn] = audKind(a); return `<div class="pa-row" data-aud="${esc(a.id)}"><button type="button" class="ghost small icon-only pa-play" aria-label="Play" data-tip="Play">▶</button>
@@ -2212,7 +2168,6 @@ function projectAudios(p) {
       <button type="button" class="mini-btn pa-del" aria-label="Take it off this project" data-tip="Take it off this project (it stays in Catalog → Audios)">${ICON.cross}</button></div>`; }).join("")}</div>`
       : `<div class="empty" style="margin-top:8px">No sounds yet: press ＋ From your audio.</div>`}</div>`;
 }
-let paPlaying = null;
 function wireProjectAudios(p) {
   const box = $("#proj-auds");
   if (!box) return;
@@ -2224,17 +2179,9 @@ function wireProjectAudios(p) {
     save([...(p.audios || []), id], `Added a sound to “${p.name}”`);
   };
   $$(".pa-row", box).forEach((row) => {
-    const a = (S.audio || []).find((x) => x.id === row.dataset.aud);
+    const a = audioOf(row.dataset.aud);
     $(".pa-del", row).onclick = () => { KEEP_OPEN.add("pj-auds"); save((p.audios || []).filter((x) => x !== a.id), `Took “${a.name}” off “${p.name}”`); };
-    $(".pa-play", row).onclick = (e) => {
-      const b = e.currentTarget;
-      if (paPlaying?.dataset.id === a.id && !paPlaying.paused) { paPlaying.pause(); b.textContent = "▶"; return; }
-      dropAudio(paPlaying);
-      paPlaying = new Audio("/" + a.url.split("/").map(encodeURIComponent).join("/")); paPlaying.dataset.id = a.id;
-      $$(".pa-play", box).forEach((x) => { x.textContent = "▶"; }); b.textContent = "⏸";
-      paPlaying.onended = () => { b.textContent = "▶"; };
-      paPlaying.play().catch(() => toast("Couldn't play it"));
-    };
+    $(".pa-play", row).onclick = (e) => playToggle(a.id, audUrl(a), { btn: e.currentTarget, group: $$(".pa-play", box) });
   });
 }
 // A project's voices (2026-11-30): named voices, each a voice model with its own voice, style, speed and language, as
@@ -2293,16 +2240,12 @@ function wireProjectVoices(p) {
 // project only. Agents read them with yours (user-data/work/project-instructions/<id>.md beside user-instructions.md).
 let PUI_TAB = "own";   // a project's User instructions: its own instructions, or its creation style
 function projectInstructions(p) {
-  const tabs = `<nav class="re-tabs imp-tabs pui-tabs" role="tablist" aria-label="User instructions">${[["own", "🧭 Instructions"], ["style", "🎨 Creation style"]].map(([k, l]) => `<button type="button" role="tab" class="re-tab ${PUI_TAB === k ? "on" : ""}" data-puitab="${k}" aria-selected="${PUI_TAB === k}">${l}</button>`).join("")}</nav>`;
+  const tabs = tabBar([["own", "🧭 Instructions"], ["style", "🎨 Creation style"]], PUI_TAB, { attr: "puitab", cls: "imp-tabs pui-tabs", label: "User instructions" });
   return tabs + `<div class="pui-pane" data-pp="own" ${PUI_TAB === "own" ? "" : "hidden"}>${projectOwnInstructions(p)}</div><div class="pui-pane" data-pp="style" ${PUI_TAB === "style" ? "" : "hidden"}>${projectStyles(p)}</div>`;
 }
 function projectOwnInstructions(p) {
   const mine = (S.instructions || []).filter((x) => x.project === p.id), on = mine.filter((x) => x.enabled).length;
-  const card = (x) => `<div class="scard icard ui-card ${x.enabled ? "" : "off"}" data-pui="${esc(x.id)}" tabindex="0" role="button" style="border-top:4px solid ${UI_COLOR[x.group] || "var(--accent)"}">
-      <span class="icard-head"><span class="scard-title" style="padding:0">${esc(x.title)}</span>
-        <button type="button" class="ui-switch" role="switch" aria-checked="${!!x.enabled}" data-tip="${x.enabled ? "On: agents follow it for this project. Click to turn it off" : "Off. Click to turn it on"}" aria-label="On or off"></button></span>
-      <span class="scard-text">${esc(short(x.text, 260))}</span>
-      <span class="scard-sub">${x.enabled ? "✅ on" : "⏸ off"} · ${esc(x.group || "Other")}${x.by && x.by !== "you" ? ` · suggested by ${esc(x.by)}` : ""}</span></div>`;
+  const card = (x) => libCardHtml(LIBS.instructions, x, { project: true });
   return `<div class="row between"><div class="row" style="gap:6px"><h3>User instructions for this project</h3>${help("Rules for AI agents that apply to this project only, on top of your own (Concepts → User's instructions). Where the two differ, this project's rule wins for this project. Agents read them from user-data/work/project-instructions/<project id>.md, next to user-instructions.md.")}</div>
       <span class="row" style="gap:8px"><span class="muted" style="font-size:12px">${on} of ${mine.length} on</span><a href="${addr("instructions")}" class="small pui-all">Your own instructions ↗</a><button type="button" class="icon-only pui-new" data-tip="New instruction for this project" aria-label="New instruction">＋</button></span></div>
     <div class="muted" style="font-size:13px;margin-top:4px">For example “Narration in English only for this project”, “Always use the Presenter template”, or “Kids audience: no scary images”.</div>
@@ -2313,7 +2256,7 @@ function wireProjectInstructions(p) {
   if (!pane) return;
   $(".pui-new", pane).onclick = () => instructionDialog(null, "", p.id);
   $(".pui-all", pane).onclick = (e) => { e.preventDefault(); go("instructions"); };
-  $$("[data-puitab]", pane).forEach((b) => b.onclick = () => { PUI_TAB = b.dataset.puitab; $$("[data-puitab]", pane).forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", String(x === b)); }); $$(".pui-pane", pane).forEach((x) => { x.hidden = x.dataset.pp !== PUI_TAB; }); });
+  wireTabBar(pane, "puitab", (k) => { PUI_TAB = k; }, { panes: [".pui-pane", "data-pp"] });
   $(".pst-all", pane).onclick = (e) => { e.preventDefault(); go("instructions", "styles"); };
   $$(".pst-row", pane).forEach((row) => {
     const h = row.dataset.header;
@@ -2321,58 +2264,8 @@ function wireProjectInstructions(p) {
       editStep(`Changed the ${h} style of “${p.name}”`, "projects", { id: p.id, styles: now }, { id: p.id, styles: was }, location.pathname, false).catch(() => {}); };
     $(".pst-new", row).onclick = () => styleDialog(null, h);
   });
-  $$("[data-pui]", pane).forEach((el) => {
-    const x = (S.instructions || []).find((y) => y.id === el.dataset.pui);
-    el.onclick = (e) => { if (!e.target.closest(".ui-switch")) instructionDialog(x); };
-    el.onkeydown = (e) => { if (e.target === el && e.key === "Enter") instructionDialog(x); };
-    $(".ui-switch", el).onclick = (e) => { e.stopPropagation();
-      editStep(`Turned ${x.enabled ? "off" : "on"} “${short(x.title, 40)}”`, `instructions/${x.id}`, { enabled: !x.enabled }, { enabled: !!x.enabled }, location.pathname, false).catch(() => {}); };
-  });
+  $$(".lib-card", pane).forEach((el) => wireLibCard(LIBS.instructions, el, (S.instructions || []).find((y) => y.id === el.dataset.lc), location.pathname));
 }
-// A topic of your own (a folder for instructions): new, or renamed (its instructions follow).
-function topicDialog(old = "") {
-  modal(`<h2>${old ? "Rename topic" : "New topic"}</h2>
-    <div class="muted">Topics group your instructions, like folders, for example “Mythology videos” or “Thumbnails”.</div>
-    <label>Name</label><input name="name" required maxlength="40" value="${esc(old)}" autofocus>
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${old ? "Rename" : "Make topic"}</button></div>`,
-  async (fd) => {
-    const name = String(fd.get("name") || "").trim();
-    if (!name || name === old) return;
-    const d = old ? await act(`Renamed the topic “${old}” to “${name}”`, () => call("POST", "instructions/topics/rename", { from: old, to: name })).catch(() => null)
-      : await act(`Made the topic “${name}”`, () => call("POST", "instructions/topics", { name })).catch(() => null);
-    if (!d) return false;
-    UI_OPEN.add(name);
-  });
-}
-function instructionDialog(x, topic = "", project = "") {
-  project = x?.project || project;
-  modal(`<h2>${x ? "Edit instruction" : "New instruction"}${project ? ` <span class="muted" style="font-size:14px;font-weight:500">for ${esc(S.projects.find((p) => p.id === project)?.name || "this project")}</span>` : ""}</h2>
-    <div class="muted" style="font-size:12px">Say it the way you'd tell a person: what to do, or what never to do. One rule per card is easiest to turn on and off.</div>
-    <label>Title</label><input name="title" required maxlength="100" value="${esc(x?.title || "")}" placeholder="e.g. Hinglish narration by default">
-    <label>Instruction</label><textarea name="text" rows="6" required maxlength="4000" placeholder="e.g. Write narration in Hinglish unless the project says otherwise: Hindi words in Devanagari, English words in English letters.">${esc(x?.text || "")}</textarea>
-    <div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">
-      <div><label>Topic</label><select name="group">${uiTopics().map((g) => `<option ${g === (x?.group || topic || "Other") ? "selected" : ""}>${esc(g)}</option>`).join("")}<option value="__new">＋ New topic…</option></select>
-        <input name="group_new" maxlength="40" placeholder="Name of the new topic" hidden style="margin-top:4px"></div>
-      <label class="check" style="margin:0 0 6px"><input type="checkbox" name="enabled" ${!x || x.enabled ? "checked" : ""}> On (agents follow it)</label></div>
-    <div class="row" style="margin-top:16px;justify-content:space-between"><span>${x ? `<button type="button" class="danger" id="ui-del">Delete</button>` : ""}</span>
-      <span class="row"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${x ? "Save" : "Add"}</button></span></div>`,
-  async (fd) => {
-    let group = String(fd.get("group"));
-    if (group === "__new") {   // a new topic, made first
-      group = String(fd.get("group_new") || "").trim();
-      if (!group) { toast("Name the new topic."); return false; }
-      if (!uiTopics().includes(group) && !(await call("POST", "instructions/topics", { name: group }).catch(() => null))) return false;
-    }
-    const body = { title: String(fd.get("title") || "").trim(), text: String(fd.get("text") || "").trim(), group, enabled: fd.get("enabled") === "on", ...(project ? { project } : {}) };
-    const d = x ? await editStep(`Edited “${short(body.title, 40)}”`, `instructions/${x.id}`, body, { title: x.title, text: x.text, group: x.group, enabled: !!x.enabled }, project ? location.pathname : "/instructions", false).catch(() => null)
-      : await act(`Added the instruction “${short(body.title, 40)}”`, () => call("POST", "instructions", body)).catch(() => null);
-    if (!d) return false;
-  });
-  const gsel = $("#modal-body [name=group]"), gnew = $("#modal-body [name=group_new]");
-  gsel.onchange = () => { gnew.hidden = gsel.value !== "__new"; gnew.required = !gnew.hidden; if (!gnew.hidden) gnew.focus(); };
-  $("#ui-del")?.addEventListener("click", () => { if (confirm(`Delete “${x.title}”? It moves to Recently deleted (⚙ ▾), where you can restore it.`)) call("DELETE", `instructions/${x.id}`).then(() => { $("#modal").close(); toast("Deleted"); }).catch(() => {}); });
-}
-
 // ------------------------------------------------------------ Idea Board
 const IDEA_COLORS = ["", "#d6609a", "#e5604f", "#e0a33a", "#4fbf7a", "#6aa8ff", "#9b7ae0"];
 const ideaDraft = { title: "", text: "", html: "", color: "", project: "", files: [] };   // the "new idea" box survives re-renders
@@ -2397,7 +2290,7 @@ function colorPicker(name, current) {
 // A project picker: a button and a menu with the projects outside folders first, then one group per folder (closed
 // until you open it), like the left menu. A hidden <select> holds the value, so code reads .value and hears "change".
 function projectSelect(id, current, blank = "No project", attrs = "") {
-  const cur = S.projects.find((p) => p.id === current);
+  const cur = projectOf(current);
   const item = (p) => `<button type="button" class="pp-item ${p.id === current ? "on" : ""}" data-v="${esc(p.id)}">${avatar(p, 16)} ${esc(p.name)}</button>`;
   const folders = projectFolders().map((f) => {
     const inside = S.projects.filter((p) => folderOf(p) === f);
@@ -2414,7 +2307,7 @@ document.addEventListener("click", (e) => {
   if (btn) { const m = btn.nextElementSibling; m.hidden = !m.hidden; btn.setAttribute("aria-expanded", String(!m.hidden)); return; }
   const it = e.target.closest(".pp-item");
   if (!it) return;
-  const w = it.closest(".pp-wrap"), sel = $("select", w), p = S.projects.find((x) => x.id === it.dataset.v);
+  const w = it.closest(".pp-wrap"), sel = $("select", w), p = projectOf(it.dataset.v);
   sel.value = it.dataset.v;
   const b = $(".pp-btn", w);
   b.innerHTML = `${p ? avatar(p, 16) : ""}<span class="pp-cur">${esc(p ? p.name : sel.options[0].textContent)}</span><span class="size-caret">▾</span>`;
@@ -2475,9 +2368,8 @@ function renderIdeas() {
 // ＋ New idea: the box in a pop-up. What you write is kept (ideaDraft) if you close it before saving.
 function newIdeaDialog() {
   const m = $("#modal");
-  modal(`<h2>✏️ New idea</h2>${$("#ni-tpl").innerHTML}<div class="row" style="margin-top:10px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
-  m.classList.add("wide"); newIdeaDialog.open = true;
-  m.addEventListener("close", () => { m.classList.remove("wide"); newIdeaDialog.open = false; }, { once: true });
+  modal(`<h2>✏️ New idea</h2>${$("#ni-tpl").innerHTML}<div class="row" style="margin-top:10px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide", onClose: () => { newIdeaDialog.open = false; } });
+  newIdeaDialog.open = true;
   const box = $("#modal-body #new-idea");
   $("#ni-title").oninput = (e) => ideaDraft.title = e.target.value;
   wireRich("ni-text", (html, text) => { ideaDraft.html = html; ideaDraft.text = text; });
@@ -2536,7 +2428,7 @@ function ideaGroups(list, open = false) {
 // An idea as a small card, like a script in AI Scripts: click it to open it; ☆ pins it; ⋮ for the rest.
 function ideaCard(i) {
   const pics = i.images || [];
-  const vids = (i.videos || []).map((id) => S.reels.find((r) => r.id === id)).filter(Boolean);
+  const vids = (i.videos || []).map((id) => reelOf(id)).filter(Boolean);
   return `<div class="scard icard" data-idea="${esc(i.id)}" tabindex="0" role="button" style="${i.color ? `border-top:4px solid ${esc(i.color)}` : ""}">
     <span class="icard-head"><span class="scard-title" style="padding:0">${esc(i.title) || `<span class="muted">Untitled</span>`}</span>
       <span class="row" style="gap:2px;flex:none"><button type="button" class="mini-btn i-pin ${i.pinned ? "pinned" : ""}" data-tip="${i.pinned ? "Unpin" : "Pin it: pinned ideas stay first"}" aria-label="${i.pinned ? "Unpin" : "Pin"}">${i.pinned ? "★" : "☆"}</button>
@@ -2606,9 +2498,7 @@ function viewPictures(idea, start) {
     $("#pv-prev")?.addEventListener("click", () => { n = (n - 1 + pics.length) % pics.length; show(); });
     $("#pv-next")?.addEventListener("click", () => { n = (n + 1) % pics.length; show(); });
   };
-  modal("", () => {});
-  $("#modal").classList.add("wide");
-  $("#modal").addEventListener("close", () => $("#modal").classList.remove("wide"), { once: true });
+  modal("", () => {}, { cls: "wide" });
   show();
 }
 
@@ -2836,7 +2726,12 @@ function wireMarks(ed) {
   draw();
 }
 
+const fmtBytes = (n) => (n = Number(n) || 0) >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : n >= 1e6 ? `${(n / 1e6).toFixed(n >= 1e8 ? 0 : 1)} MB` : n >= 1e3 ? `${Math.round(n / 1e3)} KB` : `${n} B`;   // a file's size, everywhere
+const PREVIEW_SECS = 5.6;   // how long a template plays with sample pictures (a scene without a length of its own, too)
+const DEFAULT_TINT = "#4a6cf7";   // a morph's tint before one is chosen
 const SITE_KINDS = ["video", "clipping", "captions", "audio", "images", "scoring", "background-removal", "render"];   // Connections' sections, named as on screen
+const SITE_KIND_WHAT = { video: "Video (makes video from words)", clipping: "Clipping (cuts long videos into shorts)", captions: "Captions (adds captions to a finished video)", audio: "Audio (music or voiceovers)",
+  images: "Images (makes pictures)", scoring: "Scoring (rates a generation)", "background-removal": "Background removal (cuts a subject out)", render: "Renderer (turns a described scene into a video)" };   // the site editor's Kind menu
 const OLD_KIND = { generation: "video", caption: "captions", image: "images" };   // older names
 const siteKind = (x) => { const k = OLD_KIND[x?.kind] || x?.kind; return SITE_KINDS.includes(k) ? k : "video"; };
 const KIND_PAGE = { video: "sites", clipping: "clip-sites", captions: "cap-sites", audio: "audio", images: "images", scoring: "score-sites", "background-removal": "bg-sites", render: "render-sites" };   // a kind's page (scorers and removers: see connPageOf)
@@ -2931,7 +2826,7 @@ function localCard(x) {
       <div class="grow" style="min-width:0"><div class="lm-name">${esc(x.name)}</div>
         <div class="muted lm-sub">${role} · ${x.type === "page" ? "web page" : "service"} · <code>127.0.0.1:${x.port}</code></div></div>
       <span class="badge ${cls}">${word}</span></div>
-    <nav class="re-tabs lm-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" class="re-tab ${k === LM_TAB ? "on" : ""}" data-lmtab="${k}">${l}</button>`).join("")}</nav>
+    ${tabBar(tabs, LM_TAB, { attr: "lmtab", cls: "lm-tabs" })}
     ${pane("overview", `${x.error ? `<div class="err lm-err">${esc(x.error)}</div>` : ""}
       ${x.folder ? `<div class="muted lm-sub" data-tip="${esc(x.folder_path)}">Folder: ${esc(x.folder)}${x.folder_missing ? ` <span class="err">(missing)</span>` : ""}</div>` : ""}
       ${(x.languages || []).length || (x.voices || []).length ? `<div class="muted lm-sub">${(x.languages || []).length ? `Languages: ${esc(x.languages.join(", "))}` : ""}${(x.voices || []).length ? `${(x.languages || []).length ? " · " : ""}${x.voices.length} voices` : ""}</div>` : ""}
@@ -2970,9 +2865,7 @@ function openLocal(id, kind) {
   const x = (S.local_models || []).find((y) => y.id === id);
   if (!x) return;
   LM_POP = id; LM_TAB = "overview";   // a model opens on its Overview
-  modal(`<div class="lm-pop">${localCard(x)}</div><div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
-  const m = $("#modal"); m.classList.add("wide"); $("#modal-body").dataset.nodirty = "";
-  m.addEventListener("close", () => { m.classList.remove("wide"); LM_POP = ""; }, { once: true });
+  modal(`<div class="lm-pop">${localCard(x)}</div><div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide", nodirty: true, onClose: () => { LM_POP = ""; } });
   wireLocalCard($("#modal-body .lm-card"), x, kind);
 }
 function wireLocalCard(card, x, kind) {
@@ -2989,12 +2882,7 @@ function wireLocalCard(card, x, kind) {
     $(".lm-test", card).addEventListener("click", (e) => x.role === "voice" && x.type !== "page" ? voiceTestDialog(x, (body) => run("test", e.target, body)) : run("test", e.target));
     const show = (t) => { LM_LOG[x.id] = t; const el = $("#modal-body .lm-log"); if (el) el.textContent = t; };   // the pop-up may have been drawn again meanwhile
     const log = () => fetch(`/api/local-models/${x.id}/log`).then((r) => r.json()).then((d) => show(d.log || "Nothing yet.")).catch(() => show("Couldn't read its log."));
-    $$("[data-lmtab]", card).forEach((b) => b.onclick = () => {
-      LM_TAB = b.dataset.lmtab;
-      $$("[data-lmpane]", card).forEach((x) => { x.hidden = x.dataset.lmpane !== LM_TAB; });
-      $$("[data-lmtab]", card).forEach((y) => y.classList.toggle("on", y === b));
-      if (LM_TAB === "log") log();
-    });
+    wireTabBar(card, "lmtab", (k) => { LM_TAB = k; if (k === "log") log(); }, { panes: ["[data-lmpane]", "data-lmpane"] });
     if (LM_TAB === "log" && !card._logged) { card._logged = true; log(); }
     $(".lm-edit", card)?.addEventListener("click", () => localDialog(x, kind));
     $(".lm-marks", card)?.addEventListener("click", () => { const site = siteOf(x.id); if (site) siteModal(site); else toast("Reload the page, then try again."); });   // the same editor as a video site's
@@ -3082,7 +2970,7 @@ const audKind = (a) => a.kind === "voice" ? ["🎙", "Voiceover"] : a.kind === "
 // A scene's voice made for a video (by the studio, or an agent: "<video> · scene n voice") is in the same list, tagged
 // "scene voice"; searching a video's title finds its voices.
 const isSceneVoice = (a) => a.kind === "voice" && (!!a.reel || / · scene \d+ voice$/.test(a.name || ""));
-const sceneVoiceVideo = (a) => (a.reel && S.reels.find((r) => r.id === a.reel)?.title) || String(a.name || "").replace(/ · scene \d+ voice$/, "") || "Other";
+const sceneVoiceVideo = (a) => (a.reel && reelOf(a.reel)?.title) || String(a.name || "").replace(/ · scene \d+ voice$/, "") || "Other";
 const AUD_AUTO = ["music", "sound effect", "voiceover", "scene voice", "openverse", "needs credit"];
 const audTagsOf = (a) => [audKind(a)[1].toLowerCase(), ...(isSceneVoice(a) ? ["scene voice"] : []), ...(a.source === "openverse" ? ["openverse"] : []),
   ...(a.license && !["cc0", "pdm"].includes(a.license) ? ["needs credit"] : []), ...(a.tags || [])];
@@ -3110,35 +2998,120 @@ function audioLibrary() {
     ${everything.length ? `<div data-pg-anchor="aud"></div>${bar}<div class="card-grid au-grid">${pg.items.map(card).join("") || `<div class="empty">Nothing matches.</div>`}</div>${bar}`
       : `<div class="empty">No audio yet. Press ＋ to add music you may use or a voiceover, or find free ones with Openverse.</div>`}</div>`;
 }
-let auPlaying = null;
 // Stops a sound and lets its file go (memory too), so only the one being played is ever loaded.
 function dropAudio(a) { if (!a) return; a.pause(); a.removeAttribute("src"); a.load(); }
+// A catalog sound's address (its url is relative, e.g. audios/x.mp3). A voice file under user-data uses imgUrl.
+const audUrl = (a) => "/" + String(a.url).replace(/^\//, "").split("/").map(encodeURIComponent).join("/");
+// The one sound being listened to anywhere (catalog, pickers, a video's sounds, a scene's voice, search previews): one
+// at a time, loaded only when played and let go when it ends. playToggle(id, url, o) plays it, or pauses it when that
+// id is already playing. o: btn (shows ⏸ or o.icon while playing, ▶ otherwise), group (buttons set back to ▶ first),
+// volume (0–100), drop (stopping lets go instead of pausing), tag (for listenStop), fail (the toast), and hooks
+// play(), stop(ended), time(audio).
+const LISTEN = { audio: null, id: "", tag: "", off: null };
+function listenStop(tag) {
+  if (tag && LISTEN.tag !== tag) return;
+  const { audio, off } = LISTEN;
+  Object.assign(LISTEN, { audio: null, id: "", tag: "", off: null });
+  dropAudio(audio); off?.(false);
+}
+function playToggle(id, url, o = {}) {
+  if (LISTEN.audio && LISTEN.id === id && !LISTEN.audio.paused) { if (o.drop) listenStop(); else LISTEN.audio.pause(); return; }
+  listenStop();
+  const au = new Audio(url), b = o.btn;
+  const off = (ended) => { if (b) b.textContent = "▶"; o.stop?.(ended); };
+  Object.assign(LISTEN, { audio: au, id, tag: o.tag || "", off });
+  if (o.volume != null) au.volume = Math.min(1, o.volume / 100);
+  if (o.time) au.ontimeupdate = () => o.time(au);
+  au.onplay = () => { (o.group || []).forEach((x) => { x.textContent = "▶"; }); if (b) b.textContent = o.icon || "⏸"; o.play?.(); };
+  au.onpause = () => { if (LISTEN.audio === au) off(false); };
+  au.onended = () => { if (LISTEN.audio !== au) return; Object.assign(LISTEN, { audio: null, id: "", tag: "", off: null }); off(true); dropAudio(au); };
+  au.play().catch(() => toast(o.fail || "Couldn't play it"));
+  return au;
+}
 function wireAudioLibrary() {
-  const again = () => { dropAudio(auPlaying); auPlaying = null; delete PG.aud; render(); };   // a new tag, search or order starts at page 1
+  const again = () => { listenStop(); delete PG.aud; render(); };   // a new tag, search or order starts at page 1
   wireTagFilter("aud", again);
   wireSearch("aud", again);
   $("#au-hidden")?.addEventListener("change", (e) => { SHOW_HIDDEN_AUD = e.target.checked; again(); });
   $(".au-sort")?.addEventListener("change", (e) => { prefs.audsort = e.target.value; savePrefs(); again(); });
-  wirePageBars($("#aud-lib"), () => { dropAudio(auPlaying); auPlaying = null; render(); });
+  wirePageBars($("#aud-lib"), () => { listenStop(); render(); });
   wireSourceButtons($("#aud-lib"));
   $("#au-add").onclick = () => addDialog("audio");
-  wireMTabs("audio", () => { dropAudio(auPlaying); auPlaying = null; render(); });
+  wireMTabs("audio", () => { listenStop(); render(); });
   $$(".au-card").forEach((card) => {
-    const id = card.dataset.aud, a = (S.audio || []).find((x) => x.id === id);
-    $(".au-play", card).onclick = (e) => {   // one at a time; the file loads only now
-      const b = e.currentTarget;
-      if (auPlaying?.dataset.id === id && !auPlaying.paused) { auPlaying.pause(); return; }
-      dropAudio(auPlaying);
-      auPlaying = new Audio("/" + a.url.split("/").map(encodeURIComponent).join("/")); auPlaying.dataset.id = id;
-      const bar = $(".au-bar i", card);
-      auPlaying.ontimeupdate = () => { bar.style.width = (auPlaying.currentTime / (auPlaying.duration || a.duration || 1) * 100) + "%"; };
-      auPlaying.onplay = () => { $$(".au-play").forEach((x) => { x.textContent = "▶"; }); b.textContent = "⏸"; card.classList.add("playing"); };
-      auPlaying.onpause = () => { b.textContent = "▶"; card.classList.remove("playing"); };
-      auPlaying.onended = () => { b.textContent = "▶"; card.classList.remove("playing"); bar.style.width = "0"; const done = auPlaying; auPlaying = null; dropAudio(done); };
-      auPlaying.play().catch(() => toast("Couldn't play it"));
-    };
+    const id = card.dataset.aud, a = audioOf(id);
+    const bar = $(".au-bar i", card);
+    $(".au-play", card).onclick = (e) => playToggle(id, audUrl(a), { btn: e.currentTarget, group: $$(".au-play"),   // one at a time; the file loads only now
+      time: (au) => { bar.style.width = (au.currentTime / (au.duration || a.duration || 1) * 100) + "%"; },
+      play: () => card.classList.add("playing"), stop: (ended) => { card.classList.remove("playing"); if (ended) bar.style.width = "0"; } });
     $(".au-edit", card).onclick = () => mediaEdit("audio", id);
   });
+}
+// ---- The free-source search pop-ups (Openverse audio and pictures, Wikimedia Commons pictures and videos, LottieFiles)
+// share these: the results part's waiting/error/not-searched states, the licence badge, Save (or "saved"), "More like"
+// and the page buttons; sourceSearch wires the search, Enter, paging, "more like this" and Save. Each source keeps its
+// own filters, request, cards and save call. A source's state (st) holds q, results, busy and error, plus page (paging
+// "page") or a stack of offsets (paging: ["offsets", 0]).
+const srcStates = (st, busy) => st.busy ? `<div class="muted" style="margin-top:10px">${busy}</div>`
+  : st.error ? `<div class="err" style="margin-top:10px">${esc(st.error)}</div>`
+  : !st.results ? `<div class="muted" style="font-size:12px;margin-top:8px">Search to see results here.</div>` : "";
+const srcLicence = (x, href, tip, label) => `<a class="badge ${x.safe ? "ready" : "waiting"}" href="${esc(href)}" target="_blank" rel="noopener" data-tip="${esc(tip)}">${esc(label)}</a>`;
+const srcSave = (saved, pre) => saved ? `<span class="badge ready">saved</span>` : `<button type="button" class="small ${pre}-save">Save</button>`;
+const srcRelated = (st, pre) => st.related ? `<div class="row" style="gap:8px;margin-top:8px"><span class="muted" style="font-size:12px">More like “${esc(st.related)}”</span><button type="button" class="ghost small ${pre}-back">← Back to the search</button></div>` : "";
+const srcPager = (pre, prev, next, more) => `<div class="row" style="gap:6px;margin-top:8px">${prev ? `<button type="button" class="ghost small ${pre}-prev">← Previous</button>` : ""}${next ? `<button type="button" class="ghost small ${pre}-next">${more ? "More →" : "Next →"}</button>` : ""}</div>`;
+// o: { st, box, pre (class prefix), draw (the results' HTML), read (inputs → st), url, params(page or offset), take(d) → st,
+//   paging: "page" | [stack key, first], card: [selector, (card) → its result], like: (x) → related query (Openverse),
+//   save: { ask(x), send(x), done(d, x), busy(x), keep } (keep: the Save button stays), rows(api): the source's own extras }
+function sourceSearch(o) {
+  const { st, box, pre } = o, [stack, first] = o.paging === "page" ? [] : o.paging;
+  const redraw = () => { $(`.${pre}-res`, box).innerHTML = o.draw(); wireRows(); };
+  const search = async (at) => {
+    o.read();
+    if (!st.q) return toast("Type what to search for.");
+    Object.assign(st, { busy: true, error: "" }, stack ? {} : { page: at }); redraw();
+    try {
+      const r = await fetch(o.url + "?" + new URLSearchParams(o.params(at))), d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Search failed");
+      Object.assign(st, o.take(d));
+    } catch (e) { st.error = e.message; st.results = null; }
+    st.busy = false; redraw();
+  };
+  const restart = () => { if (stack) { st[stack] = [first]; search(first); } else search(1); };
+  $(`.${pre}-go`, box).onclick = restart;
+  $(`.${pre}-q`, box).onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); restart(); } };
+  const wireRows = () => {
+    if (stack) {
+      $(`.${pre}-next`, box)?.addEventListener("click", () => { st[stack].push(st.next); search(st.next); });
+      $(`.${pre}-prev`, box)?.addEventListener("click", () => { st[stack].pop(); search(st[stack].at(-1)); });
+    } else {
+      $(`.${pre}-next`, box)?.addEventListener("click", () => search(st.page + 1));
+      $(`.${pre}-prev`, box)?.addEventListener("click", () => search(st.page - 1));
+      $(`.${pre}-back`, box)?.addEventListener("click", () => search(st.page));
+    }
+    $$(o.card[0], box).forEach((card) => {
+      const x = o.card[1](card);
+      $(`.${pre}-like`, card)?.addEventListener("click", async (e) => {   // more like this one (Openverse's own "related")
+        e.preventDefault();
+        Object.assign(st, { busy: true, error: "" }); redraw();
+        try { const r = await fetch("/api/openverse/related?" + new URLSearchParams(o.like(x))), d = await r.json(); if (!r.ok) throw new Error(d.error || "Couldn't ask Openverse");
+          Object.assign(st, { results: d.results, related: x.title }); } catch (err) { st.error = err.message; }
+        st.busy = false; redraw();
+      });
+      $(`.${pre}-save`, card)?.addEventListener("click", async (e) => {
+        const s = o.save, b = e.currentTarget;
+        if (!x.safe && !confirm(s.ask(x))) return;
+        b.disabled = true; b.textContent = s.busy?.(x) || "Saving…";
+        const d = await s.send(x).catch(() => null);
+        if (!d || s.keep) { b.disabled = false; b.textContent = "Save"; }
+        if (!d) return;
+        s.done(d, x);
+        if (!s.keep) b.replaceWith(Object.assign(document.createElement("span"), { className: "badge ready", textContent: "saved" }));
+      });
+      o.card[2]?.(card, x);
+    });
+    o.rows?.({ restart });
+  };
+  wireRows();
 }
 // ---- Openverse (settings.txt → openverseApi): free, openly licensed music, sound effects and ambience. The studio
 // searches and downloads (the page never talks to Openverse); saved files go into your audio with their licence and
@@ -3163,12 +3136,11 @@ const ovControls = () => `<div class="row" style="gap:8px;margin-top:8px;flex-wr
       <label>Use</label><label class="check" style="margin:0" data-tip="Only licences that allow monetised videos and changes (matters when All licences is ticked)"><input type="checkbox" class="ov-lt" ${OV.ltype ? "checked" : ""}> commercial use and changes allowed</label>
     </div></details>`;
 function ovResults() {
-  if (OV.busy) return `<div class="muted" style="margin-top:10px">Searching Openverse…</div>`;
-  if (OV.error) return `<div class="err" style="margin-top:10px">${esc(OV.error)}</div>`;
-  if (!OV.results) return `<div class="muted" style="font-size:12px;margin-top:8px">Search to see results here.</div>`;
+  const top = srcStates(OV, "Searching Openverse…");
+  if (top) return top;
   if (!OV.results.length) return `<div class="empty">Nothing found. Try other words${OV.all ? "" : ", or tick All licences"}.</div>`;
   const saved = new Set((S.audio || []).map((a) => a.openverse_id).filter(Boolean));
-  return `${OV.related ? `<div class="row" style="gap:8px;margin-top:8px"><span class="muted" style="font-size:12px">More like “${esc(OV.related)}”</span><button type="button" class="ghost small ov-back">← Back to the search</button></div>` : ""}
+  return `${srcRelated(OV, "ov")}
     <div class="muted" style="font-size:12px;margin:8px 0">${OV.related ? `${OV.results.length} like it` : `${OV.count} found · page ${OV.page} of ${OV.pages || 1}`}</div>
     ${OV.results.map((x) => `<div class="ov-row" data-ov="${esc(x.id)}">
       <button type="button" class="ghost small icon-only ov-play" data-tip="Listen" aria-label="Listen">▶</button>
@@ -3177,64 +3149,27 @@ function ovResults() {
           ${x.landing ? ` · <a href="${esc(x.landing)}" target="_blank" rel="noopener">source ↗</a>` : ""} · <a href="#" class="ov-like" data-tip="Find more like this one">more like this</a></div>
         ${(x.genres || []).length || (x.tags || []).length ? `<div class="ov-tags">${[...(x.genres || []).map((g) => `<span class="tag-chip small">${esc(g)}</span>`), ...(x.tags || []).slice(0, 5).map((t) => `<span class="tag-chip small muted-chip">${esc(t.name)}</span>`)].join("")}</div>` : ""}
         ${x.warning ? `<div class="ov-warn">⚠ ${esc(x.warning)}</div>` : ""}</div>
-      <a class="badge ${x.safe ? "ready" : "waiting"}" href="${esc(x.license_url || "#")}" target="_blank" rel="noopener" data-tip="${x.safe ? (x.license === "by" ? "Fine for monetised videos; credit the creator" : "Fine for monetised videos, no credit needed") : "Has limits: check before using"}">${esc(ovLicence(x))}</a>
-      ${saved.has(x.id) ? `<span class="badge ready">saved</span>` : `<button type="button" class="small ov-save">Save</button>`}</div>`).join("")}
-    <div class="row" style="gap:6px;margin-top:8px">${OV.page > 1 ? `<button type="button" class="ghost small ov-prev">← Previous</button>` : ""}${OV.page < (OV.pages || 1) ? `<button type="button" class="ghost small ov-next">Next →</button>` : ""}</div>`;
+      ${srcLicence(x, x.license_url || "#", x.safe ? (x.license === "by" ? "Fine for monetised videos; credit the creator" : "Fine for monetised videos, no credit needed") : "Has limits: check before using", ovLicence(x))}
+      ${srcSave(saved.has(x.id), "ov")}</div>`).join("")}
+    ${srcPager("ov", OV.page > 1, OV.page < (OV.pages || 1))}`;
 }
-let ovAudio = null;
 function wireOpenverse() {
   const box = $("#ov-box");
   if (!box) return;
-  const redraw = () => { $(".ov-res", box).innerHTML = ovResults(); wireRows(); };
-  const search = async (page = 1) => {
-    OV.q = $(".ov-q", box).value.trim(); OV.category = $(".ov-cat", box).value; OV.length = $(".ov-len", box).value; OV.all = $(".ov-all", box).checked;
-    Object.assign(OV, { source: $(".ov-src", box).value, exclude: $(".ov-ex", box).value.trim(), ext: $(".ov-ext", box).value, ltype: $(".ov-lt", box).checked, related: "" });
-    if (!OV.q) return toast("Type what to search for.");
-    Object.assign(OV, { busy: true, error: "", page }); redraw();
-    const qs = new URLSearchParams({ q: OV.q, page: String(page), ...(OV.category ? { category: OV.category } : {}), ...(OV.length ? { length: OV.length } : {}), ...(OV.all ? { all: "1" } : {}),
-      ...(OV.source ? { source: OV.source } : {}), ...(OV.exclude ? { excluded_source: OV.exclude.replace(/\s+/g, "") } : {}), ...(OV.ext ? { extension: OV.ext } : {}), ...(OV.ltype ? { license_type: "commercial,modification" } : {}) });
-    try {
-      const r = await fetch("/api/openverse/search?" + qs), d = await r.json();
-      if (!r.ok) throw new Error(d.error || "Search failed");
-      Object.assign(OV, { results: d.results, count: d.count, pages: d.pages });
-    } catch (e) { OV.error = e.message; OV.results = null; }
-    OV.busy = false; redraw();
-  };
-  $(".ov-go", box).onclick = () => search(1);
-  $(".ov-q", box).onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); search(1); } };
-  const wireRows = () => {
-    $(".ov-prev", box)?.addEventListener("click", () => search(OV.page - 1));
-    $(".ov-back", box)?.addEventListener("click", () => search(OV.page));
-    $$(".ov-like", box).forEach((a) => a.onclick = async (e) => {   // more like this one (Openverse's own "related")
-      e.preventDefault();
-      const x = OV.results.find((y) => y.id === a.closest(".ov-row").dataset.ov);
-      Object.assign(OV, { busy: true, error: "" }); redraw();
-      try { const r = await fetch("/api/openverse/related?" + new URLSearchParams({ kind: "audio", id: x.id })), d = await r.json(); if (!r.ok) throw new Error(d.error || "Couldn't ask Openverse");
-        Object.assign(OV, { results: d.results, related: x.title }); } catch (err) { OV.error = err.message; }
-      OV.busy = false; redraw();
-    });
-    $(".ov-next", box)?.addEventListener("click", () => search(OV.page + 1));
-    $$(".ov-row", box).forEach((row) => {
-      const x = OV.results.find((y) => y.id === row.dataset.ov);
-      $(".ov-play", row).onclick = (e) => {   // one preview at a time, streamed from the source only when you press it
-        const b = e.currentTarget;
-        if (ovAudio && ovAudio.dataset.id === x.id && !ovAudio.paused) { ovAudio.pause(); b.textContent = "▶"; return; }
-        dropAudio(ovAudio); $$(".ov-play", box).forEach((y) => { y.textContent = "▶"; });
-        ovAudio = new Audio(x.preview); ovAudio.dataset.id = x.id;
-        ovAudio.play().then(() => { b.textContent = "⏸"; }).catch(() => toast("Couldn't play it here; open its source page ↗"));
-        ovAudio.onended = () => { b.textContent = "▶"; const done = ovAudio; ovAudio = null; dropAudio(done); };
-      };
-      $(".ov-save", row)?.addEventListener("click", async (e) => {
-        if (!x.safe && !confirm(`“${x.title}” is ${ovLicence(x)}: ${x.warning}\n\nSave it anyway? Only if you've checked it's fine for how you'll use it.`)) return;
-        e.target.disabled = true; e.target.textContent = "Saving…";
-        const d = await call("POST", "openverse/save", { id: x.id, q: OV.q, ...(x.safe ? {} : { allow: true }) }).catch(() => null);
-        if (!d) { e.target.disabled = false; e.target.textContent = "Save"; return; }
-        toast(d.existing ? "Already in your audio" : `Saved “${d.audio.name}” to your audio${x.license === "by" ? " (credit line kept with it)" : ""}`);
-        e.target.replaceWith(Object.assign(document.createElement("span"), { className: "badge ready", textContent: "saved" }));
-      });
-    });
-  };
-  wireRows();
+  sourceSearch({ st: OV, box, pre: "ov", draw: ovResults, paging: "page", url: "/api/openverse/search",
+    read: () => { OV.q = $(".ov-q", box).value.trim(); OV.category = $(".ov-cat", box).value; OV.length = $(".ov-len", box).value; OV.all = $(".ov-all", box).checked;
+      Object.assign(OV, { source: $(".ov-src", box).value, exclude: $(".ov-ex", box).value.trim(), ext: $(".ov-ext", box).value, ltype: $(".ov-lt", box).checked, related: "" }); },
+    params: (page) => ({ q: OV.q, page: String(page), ...(OV.category ? { category: OV.category } : {}), ...(OV.length ? { length: OV.length } : {}), ...(OV.all ? { all: "1" } : {}),
+      ...(OV.source ? { source: OV.source } : {}), ...(OV.exclude ? { excluded_source: OV.exclude.replace(/\s+/g, "") } : {}), ...(OV.ext ? { extension: OV.ext } : {}), ...(OV.ltype ? { license_type: "commercial,modification" } : {}) }),
+    take: (d) => ({ results: d.results, count: d.count, pages: d.pages }),
+    like: (x) => ({ kind: "audio", id: x.id }),
+    card: [".ov-row", (row) => OV.results.find((y) => y.id === row.dataset.ov), (row, x) => {
+      // one preview at a time, streamed from the source only when you press it
+      $(".ov-play", row).onclick = (e) => playToggle("ov:" + x.id, x.preview, { btn: e.currentTarget, group: $$(".ov-play", box), fail: "Couldn't play it here; open its source page ↗" });
+    }],
+    save: { ask: (x) => `“${x.title}” is ${ovLicence(x)}: ${x.warning}\n\nSave it anyway? Only if you've checked it's fine for how you'll use it.`,
+      send: (x) => call("POST", "openverse/save", { id: x.id, q: OV.q, ...(x.safe ? {} : { allow: true }) }),
+      done: (d, x) => toast(d.existing ? "Already in your audio" : `Saved “${d.audio.name}” to your audio${x.license === "by" ? " (credit line kept with it)" : ""}`) } });
 }
 
 // ---- Wikimedia Commons (Catalog → Images): free pictures and SVG drawings, saved
@@ -3275,9 +3210,8 @@ function commonsBox() {
 }
 const cmLicence = (x) => x.license === "cc0" ? "CC0" : x.license === "pd" ? "Public domain" : x.license_name || x.license.toUpperCase();
 function cmResults() {
-  if (CM.busy) return `<div class="muted" style="margin-top:10px">Searching Wikimedia Commons…${CM.bare ? " (and checking which have no background)" : ""}</div>`;
-  if (CM.error) return `<div class="err" style="margin-top:10px">${esc(CM.error)}</div>`;
-  if (!CM.results) return `<div class="muted" style="font-size:12px;margin-top:8px">Search to see results here.</div>`;
+  const top = srcStates(CM, `Searching Wikimedia Commons…${CM.bare ? " (and checking which have no background)" : ""}`);
+  if (top) return top;
   const saved = new Set((S.images || []).map((x) => x.commons_title).filter(Boolean));
   return `<div class="muted" style="font-size:12px;margin:8px 0">${CM.results.length} shown${CM.hidden ? ` · ${CM.hidden} left out (licence${CM.bare ? ", shape or background" : " or shape"})` : ""}${CM.note && !/with a background/.test(CM.note) ? ` · ${esc(CM.note)}` : ""}</div>
     ${CM.results.length ? `<div class="cm-grid">${CM.results.map((x) => `<div class="cm-card ${x.mime === "image/svg+xml" ? "is-svg" : ""}" data-cm="${esc(x.title)}">
@@ -3285,34 +3219,28 @@ function cmResults() {
       <div class="cm-body"><div class="cm-name" data-tip="${esc([x.name, x.description, (x.categories || []).length ? "Categories: " + x.categories.join(", ") : ""].filter(Boolean).join(" · "))}">${esc(x.name)}</div>
         <div class="muted cm-sub">${x.mime === "image/svg+xml" ? "SVG" : x.mime === "image/png" ? "PNG" : "JPEG"} · ${x.width}×${x.height}${x.creator ? ` · ${esc(x.creator)}` : ""}</div>
         ${bareBadge(x) ? `<div class="cm-sub">${bareBadge(x)}</div>` : ""}
-        <div class="row" style="gap:4px;margin-top:auto"><a class="badge ${x.safe ? "ready" : "waiting"}" href="${esc(x.license_url || x.landing)}" target="_blank" rel="noopener" data-tip="${esc(x.safe ? (x.license === "by" ? "Free to use; credit the author (the credit line is kept)" : "Free to use, no credit needed") : x.warning)}">${esc(cmLicence(x))}</a>
-          <span class="grow"></span>${saved.has(x.title) ? `<span class="badge ready">saved</span>` : `<button type="button" class="small cm-save">Save</button>`}</div></div></div>`).join("")}</div>`
+        <div class="row" style="gap:4px;margin-top:auto">${srcLicence(x, x.license_url || x.landing, x.safe ? (x.license === "by" ? "Free to use; credit the author (the credit line is kept)" : "Free to use, no credit needed") : x.warning, cmLicence(x))}
+          <span class="grow"></span>${srcSave(saved.has(x.title), "cm")}</div></div></div>`).join("")}</div>`
       : `<div class="empty">Nothing found. Try other words${CM.type === "svg" ? ", or another kind of file" : ""}${CM.license === "free" || CM.license === "all" ? "" : ", or another licence"}.</div>`}
-    <div class="row" style="gap:6px;margin-top:8px">${CM.offsets.length > 1 ? `<button type="button" class="ghost small cm-prev">← Previous</button>` : ""}${CM.next != null ? `<button type="button" class="ghost small cm-next">More →</button>` : ""}</div>`;
+    ${srcPager("cm", CM.offsets.length > 1, CM.next != null, true)}`;
 }
 function wireCommons() {
   const box = $("#cm-box");
   if (!box) return;
   wireTagEditors($(".cm-tags", box));
   $("[name=cm_tags]", box).addEventListener("input", (e) => { CM.tags = e.target.value; });
-  const redraw = () => { $(".cm-res", box).innerHTML = cmResults(); wireRows(); };
-  const search = async (offset) => {
-    CM.q = $(".cm-q", box).value.trim(); CM.type = $(".cm-type", box).value; CM.shape = $(".cm-shape", box).value; CM.license = $(".cm-lic", box).value; CM.logos = $(".cm-logos", box).checked;
-    Object.assign(CM, { quality: $(".cm-quality", box).value, minw: $(".cm-minw", box).value.trim(), minh: $(".cm-minh", box).value.trim(), cat: $(".cm-cat", box).value.trim(),
-      deep: $(".cm-deep", box).checked, depicts: $(".cm-dep", box).value, plain: $(".cm-plain", box).checked, not: $(".cm-not", box).value.trim(), bare: $(".cm-bare", box).checked });
-    if (!CM.q) return toast("Type what to search for.");
-    Object.assign(CM, { busy: true, error: "" }); redraw();
-    const qs = new URLSearchParams({ q: CM.q, type: CM.type, shape: CM.shape, license: CM.license, offset: String(offset), ...(CM.logos ? { logos: "1" } : {}),
+  sourceSearch({ st: CM, box, pre: "cm", draw: cmResults, paging: ["offsets", 0], url: "/api/commons/search",
+    read: () => { CM.q = $(".cm-q", box).value.trim(); CM.type = $(".cm-type", box).value; CM.shape = $(".cm-shape", box).value; CM.license = $(".cm-lic", box).value; CM.logos = $(".cm-logos", box).checked;
+      Object.assign(CM, { quality: $(".cm-quality", box).value, minw: $(".cm-minw", box).value.trim(), minh: $(".cm-minh", box).value.trim(), cat: $(".cm-cat", box).value.trim(),
+        deep: $(".cm-deep", box).checked, depicts: $(".cm-dep", box).value, plain: $(".cm-plain", box).checked, not: $(".cm-not", box).value.trim(), bare: $(".cm-bare", box).checked }); },
+    params: (offset) => ({ q: CM.q, type: CM.type, shape: CM.shape, license: CM.license, offset: String(offset), ...(CM.logos ? { logos: "1" } : {}),
       ...(CM.quality ? { quality: CM.quality } : {}), ...(CM.minw ? { minw: CM.minw } : {}), ...(CM.minh ? { minh: CM.minh } : {}), ...(CM.cat ? { cat: CM.cat } : {}),
-      ...(CM.cat && CM.deep ? { deep: "1" } : {}), ...(CM.depicts ? { depicts: CM.depicts } : {}), ...(CM.plain ? { plain: "1" } : {}), ...(CM.not ? { not: CM.not } : {}), ...(CM.bare ? { transparent: "1" } : {}) });
-    try {
-      const r = await fetch("/api/commons/search?" + qs), d = await r.json();
-      if (!r.ok) throw new Error(d.error || "Search failed");
-      Object.assign(CM, { results: d.results, hidden: d.hidden, next: d.next, note: d.note || "", searched: d.searched || "" });
-    } catch (e) { CM.error = e.message; CM.results = null; }
-    CM.busy = false; redraw();
-  };
-  $(".cm-go", box).onclick = () => { CM.offsets = [0]; search(0); };
+      ...(CM.cat && CM.deep ? { deep: "1" } : {}), ...(CM.depicts ? { depicts: CM.depicts } : {}), ...(CM.plain ? { plain: "1" } : {}), ...(CM.not ? { not: CM.not } : {}), ...(CM.bare ? { transparent: "1" } : {}) }),
+    take: (d) => ({ results: d.results, hidden: d.hidden, next: d.next, note: d.note || "", searched: d.searched || "" }),
+    card: [".cm-card", (card) => CM.results.find((y) => y.title === card.dataset.cm)],
+    save: { ask: (x) => `“${x.name}” is ${cmLicence(x)}: ${x.warning}\n\nSave it anyway? Only if that's fine for how you'll use it.`,
+      send: (x) => call("POST", "commons/save", { title: x.title, tags: CM.tags, q: CM.q, ...(x.safe ? {} : { allow: true }) }),
+      done: (d, x) => toast(d.existing ? "Already in your images" : `Saved “${d.image.name}” to your images${d.image.kind === "svg" ? " (as SVG code)" : ""}${x.license === "by" || x.license === "by-sa" ? ", credit line kept" : ""}`) } });
   $(".cm-bgpreset", box).onclick = () => { $(".cm-minh", box).value = 1900; $(".cm-quality", box).value = "quality"; $(".cm-type", box).value = "photo"; $(".cm-shape", box).value = "tall"; };
   const findDepicts = async () => {   // Wikidata items by that name: pick the one meant
     const w = $(".cm-dep-q", box).value.trim(); if (!w) return;
@@ -3327,23 +3255,6 @@ function wireCommons() {
   };
   $(".cm-dep-find", box).onclick = findDepicts;
   $(".cm-dep-q", box).onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); findDepicts(); } };
-  $(".cm-q", box).onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); CM.offsets = [0]; search(0); } };
-  const wireRows = () => {
-    $(".cm-next", box)?.addEventListener("click", () => { CM.offsets.push(CM.next); search(CM.next); });
-    $(".cm-prev", box)?.addEventListener("click", () => { CM.offsets.pop(); search(CM.offsets.at(-1)); });
-    $$(".cm-card", box).forEach((card) => {
-      const x = CM.results.find((y) => y.title === card.dataset.cm);
-      $(".cm-save", card)?.addEventListener("click", async (e) => {
-        if (!x.safe && !confirm(`“${x.name}” is ${cmLicence(x)}: ${x.warning}\n\nSave it anyway? Only if that's fine for how you'll use it.`)) return;
-        e.target.disabled = true; e.target.textContent = "Saving…";
-        const d = await call("POST", "commons/save", { title: x.title, tags: CM.tags, q: CM.q, ...(x.safe ? {} : { allow: true }) }).catch(() => null);
-        if (!d) { e.target.disabled = false; e.target.textContent = "Save"; return; }
-        toast(d.existing ? "Already in your images" : `Saved “${d.image.name}” to your images${d.image.kind === "svg" ? " (as SVG code)" : ""}${x.license === "by" || x.license === "by-sa" ? ", credit line kept" : ""}`);
-        e.target.replaceWith(Object.assign(document.createElement("span"), { className: "badge ready", textContent: "saved" }));
-      });
-    });
-  };
-  wireRows();
 }
 
 // ---- Openverse pictures (Catalog → Images): free photos, illustrations and artwork, saved into your images with their
@@ -3371,68 +3282,37 @@ function ovImagesBox() {
     <div class="oi-res">${oiResults()}</div></div>`;
 }
 function oiResults() {
-  if (OI.busy) return `<div class="muted" style="margin-top:10px">Searching Openverse…${OI.bare ? " (and checking which have no background)" : ""}</div>`;
-  if (OI.error) return `<div class="err" style="margin-top:10px">${esc(OI.error)}</div>`;
-  if (!OI.results) return `<div class="muted" style="font-size:12px;margin-top:8px">Search to see results here.</div>`;
+  const top = srcStates(OI, `Searching Openverse…${OI.bare ? " (and checking which have no background)" : ""}`);
+  if (top) return top;
   const saved = new Set((S.images || []).map((x) => x.openverse_id).filter(Boolean));
-  return `${OI.related ? `<div class="row" style="gap:8px;margin-top:8px"><span class="muted" style="font-size:12px">More like “${esc(OI.related)}”</span><button type="button" class="ghost small oi-back">← Back to the search</button></div>` : ""}
+  return `${srcRelated(OI, "oi")}
     <div class="muted" style="font-size:12px;margin:8px 0">${OI.related ? `${OI.results.length} like it` : `${OI.count} found · page ${OI.page} of ${OI.pages || 1}${OI.hidden ? ` · ${OI.hidden} on this page left out (with a background, or couldn't be checked)` : ""}`}</div>
     ${OI.results.length ? `<div class="cm-grid">${OI.results.map((x) => `<div class="cm-card" data-oi="${esc(x.id)}">
       <a href="${esc(x.landing || x.url)}" target="_blank" rel="noopener" class="cm-pic" data-tip="Open its page"><img src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>
       <div class="cm-body"><div class="cm-name" data-tip="${esc([x.title, (x.tags || []).map((t) => t.name).join(", ")].filter(Boolean).join(" · "))}">${esc(x.title)}</div>
         <div class="muted cm-sub">${esc((x.filetype || "").toUpperCase())}${x.width ? ` · ${x.width}×${x.height}` : ""}${x.source ? ` · ${esc(x.source)}` : ""}${x.creator ? ` · ${esc(x.creator)}` : ""}</div>
         <div class="muted cm-sub"><a href="#" class="oi-like" data-tip="Find more like this one">more like this</a>${bareBadge(x) ? ` ${bareBadge(x)}` : ""}</div>
-        <div class="row" style="gap:4px;margin-top:auto"><a class="badge ${x.safe ? "ready" : "waiting"}" href="${esc(x.license_url || "#")}" target="_blank" rel="noopener" data-tip="${esc(x.safe ? (x.license === "by" ? "Free to use; credit the creator (the credit line is kept)" : "Free to use, no credit needed") : x.warning)}">${esc(ovLicence(x))}</a>
-          <span class="grow"></span>${saved.has(x.id) ? `<span class="badge ready">saved</span>` : `<button type="button" class="small oi-save">Save</button>`}</div></div></div>`).join("")}</div>`
+        <div class="row" style="gap:4px;margin-top:auto">${srcLicence(x, x.license_url || "#", x.safe ? (x.license === "by" ? "Free to use; credit the creator (the credit line is kept)" : "Free to use, no credit needed") : x.warning, ovLicence(x))}
+          <span class="grow"></span>${srcSave(saved.has(x.id), "oi")}</div></div></div>`).join("")}</div>`
       : `<div class="empty">Nothing found. Try other words${OI.all ? "" : ", or tick All licences"}.</div>`}
-    ${OI.related ? "" : `<div class="row" style="gap:6px;margin-top:8px">${OI.page > 1 ? `<button type="button" class="ghost small oi-prev">← Previous</button>` : ""}${OI.page < (OI.pages || 1) ? `<button type="button" class="ghost small oi-next">Next →</button>` : ""}</div>`}`;
+    ${OI.related ? "" : srcPager("oi", OI.page > 1, OI.page < (OI.pages || 1))}`;
 }
 function wireOvImages() {
   const box = $("#oi-box");
   if (!box) return;
   wireTagEditors($(".oi-tags", box));
   $("[name=oi_tags]", box).addEventListener("input", (e) => { OI.tags = e.target.value; });
-  const redraw = () => { $(".oi-res", box).innerHTML = oiResults(); wireRows(); };
-  const search = async (page = 1) => {
-    Object.assign(OI, { q: $(".oi-q", box).value.trim(), category: $(".oi-cat", box).value, shape: $(".oi-shape", box).value, size: $(".oi-size", box).value, all: $(".oi-all", box).checked,
-      ext: $(".oi-ext", box).value, source: $(".oi-src", box).value.replace(/\s+/g, ""), exclude: $(".oi-ex", box).value.replace(/\s+/g, ""), related: "", bare: $(".oi-bare", box).checked });
-    if (!OI.q) return toast("Type what to search for.");
-    Object.assign(OI, { busy: true, error: "", page }); redraw();
-    const qs = new URLSearchParams({ q: OI.q, page: String(page), ...(OI.category ? { category: OI.category } : {}), ...(OI.shape ? { aspect_ratio: OI.shape } : {}), ...(OI.size ? { size: OI.size } : {}),
-      ...(OI.ext ? { extension: OI.ext } : {}), ...(OI.source ? { source: OI.source } : {}), ...(OI.exclude ? { excluded_source: OI.exclude } : {}), ...(OI.all ? { all: "1" } : {}), ...(OI.bare ? { transparent: "1" } : {}) });
-    try {
-      const r = await fetch("/api/openverse/images/search?" + qs), d = await r.json();
-      if (!r.ok) throw new Error(d.error || "Search failed");
-      Object.assign(OI, { results: d.results, count: d.count, pages: d.pages, hidden: d.hidden || 0 });
-    } catch (e) { OI.error = e.message; OI.results = null; }
-    OI.busy = false; redraw();
-  };
-  $(".oi-go", box).onclick = () => search(1);
-  $(".oi-q", box).onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); search(1); } };
-  const wireRows = () => {
-    $(".oi-next", box)?.addEventListener("click", () => search(OI.page + 1));
-    $(".oi-prev", box)?.addEventListener("click", () => search(OI.page - 1));
-    $(".oi-back", box)?.addEventListener("click", () => search(OI.page));
-    $$(".cm-card", box).forEach((card) => {
-      const x = OI.results.find((y) => y.id === card.dataset.oi);
-      $(".oi-like", card)?.addEventListener("click", async (e) => {
-        e.preventDefault();
-        Object.assign(OI, { busy: true, error: "" }); redraw();
-        try { const r = await fetch("/api/openverse/related?" + new URLSearchParams({ kind: "images", id: x.id, ...(OI.all ? { all: "1" } : {}) })), d = await r.json(); if (!r.ok) throw new Error(d.error || "Couldn't ask Openverse");
-          Object.assign(OI, { results: d.results, related: x.title }); } catch (err) { OI.error = err.message; }
-        OI.busy = false; redraw();
-      });
-      $(".oi-save", card)?.addEventListener("click", async (e) => {
-        if (!x.safe && !confirm(`“${x.title}” is ${ovLicence(x)}: ${x.warning}\n\nSave it anyway? Only if that's fine for how you'll use it.`)) return;
-        e.target.disabled = true; e.target.textContent = "Saving…";
-        const d = await call("POST", "openverse/images/save", { id: x.id, tags: OI.tags, q: OI.q, ...(x.safe ? {} : { allow: true }) }).catch(() => null);
-        if (!d) { e.target.disabled = false; e.target.textContent = "Save"; return; }
-        toast(d.existing ? "Already in your images" : `Saved “${d.image.name}” to your images${x.license === "by" ? ", credit line kept" : ""}`);
-        e.target.replaceWith(Object.assign(document.createElement("span"), { className: "badge ready", textContent: "saved" }));
-      });
-    });
-  };
-  wireRows();
+  sourceSearch({ st: OI, box, pre: "oi", draw: oiResults, paging: "page", url: "/api/openverse/images/search",
+    read: () => Object.assign(OI, { q: $(".oi-q", box).value.trim(), category: $(".oi-cat", box).value, shape: $(".oi-shape", box).value, size: $(".oi-size", box).value, all: $(".oi-all", box).checked,
+      ext: $(".oi-ext", box).value, source: $(".oi-src", box).value.replace(/\s+/g, ""), exclude: $(".oi-ex", box).value.replace(/\s+/g, ""), related: "", bare: $(".oi-bare", box).checked }),
+    params: (page) => ({ q: OI.q, page: String(page), ...(OI.category ? { category: OI.category } : {}), ...(OI.shape ? { aspect_ratio: OI.shape } : {}), ...(OI.size ? { size: OI.size } : {}),
+      ...(OI.ext ? { extension: OI.ext } : {}), ...(OI.source ? { source: OI.source } : {}), ...(OI.exclude ? { excluded_source: OI.exclude } : {}), ...(OI.all ? { all: "1" } : {}), ...(OI.bare ? { transparent: "1" } : {}) }),
+    take: (d) => ({ results: d.results, count: d.count, pages: d.pages, hidden: d.hidden || 0 }),
+    like: (x) => ({ kind: "images", id: x.id, ...(OI.all ? { all: "1" } : {}) }),
+    card: [".cm-card", (card) => OI.results.find((y) => y.id === card.dataset.oi)],
+    save: { ask: (x) => `“${x.title}” is ${ovLicence(x)}: ${x.warning}\n\nSave it anyway? Only if that's fine for how you'll use it.`,
+      send: (x) => call("POST", "openverse/images/save", { id: x.id, tags: OI.tags, q: OI.q, ...(x.safe ? {} : { allow: true }) }),
+      done: (d, x) => toast(d.existing ? "Already in your images" : `Saved “${d.image.name}” to your images${x.license === "by" ? ", credit line kept" : ""}`) } });
 }
 
 // ---- LottieFiles: free animations made by animators (Catalog → Images). A saved one is a picture (its still) plus its
@@ -3458,9 +3338,8 @@ function lottieBox() {
 }
 const kb = (n) => n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`;
 function ltResults() {
-  if (LT.busy) return `<div class="muted" style="margin-top:10px">Searching LottieFiles…</div>`;
-  if (LT.error) return `<div class="err" style="margin-top:10px">${esc(LT.error)}</div>`;
-  if (!LT.results) return `<div class="muted" style="font-size:12px;margin-top:8px">Search to see results here.</div>`;
+  const top = srcStates(LT, "Searching LottieFiles…");
+  if (top) return top;
   const saved = new Set((S.images || []).map((x) => x.lottie_id).filter(Boolean).map(String));
   return `<div class="muted" style="font-size:12px;margin:8px 0">${LT.results.length} shown${LT.hidden ? ` · ${LT.hidden} left out (user-interface, brands, or by the size, smoothness or animator filters)` : ""}</div>
     ${LT.results.length ? `<div class="cm-grid">${LT.results.map((x) => `<div class="cm-card" data-lt="${esc(String(x.id))}">
@@ -3468,56 +3347,35 @@ function ltResults() {
       <div class="cm-body"><div class="cm-name" data-tip="${esc(x.name)}">${esc(x.name)}</div>
         <div class="muted cm-sub">${x.size ? kb(x.size) : ""}${x.fps ? ` · ${Math.round(x.fps)} fps` : ""}${x.downloads ? ` · ⬇ ${x.downloads}` : ""}${x.likes ? ` · ♥ ${x.likes}` : ""}</div>
         ${x.creator ? `<div class="muted cm-sub">by ${esc(x.creator)}${x.creator_username ? ` · <a href="#" class="lt-only" data-creator="${esc(x.creator_username)}" data-tip="Search only this animator's work, for one style">only theirs</a>` : ""}</div>` : ""}
-        <div class="row" style="gap:4px;margin-top:auto"><a class="badge ${x.safe ? "ready" : "waiting"}" href="${esc(x.license_url)}" target="_blank" rel="noopener" data-tip="${esc(x.safe ? "Free to use in your videos, credit not required (a credit line is kept). Not to be resold as an animation." : x.warning)}">Lottie licence</a>
+        <div class="row" style="gap:4px;margin-top:auto">${srcLicence(x, x.license_url, x.safe ? "Free to use in your videos, credit not required (a credit line is kept). Not to be resold as an animation." : x.warning, "Lottie licence")}
           ${x.ui ? `<span class="badge" data-tip="Looks like a user-interface animation">UI</span>` : ""}
-          <span class="grow"></span>${saved.has(String(x.id)) ? `<span class="badge ready">saved</span>` : `<button type="button" class="small lt-save">Save</button>`}</div></div></div>`).join("")}</div>`
+          <span class="grow"></span>${srcSave(saved.has(String(x.id)), "lt")}</div></div></div>`).join("")}</div>`
       : `<div class="empty">Nothing found. Try other or simpler words (one animal or object works best).</div>`}
-    <div class="row" style="gap:6px;margin-top:8px">${LT.afters.length > 1 ? `<button type="button" class="ghost small lt-prev">← Previous</button>` : ""}${LT.next ? `<button type="button" class="ghost small lt-next">More →</button>` : ""}</div>`;
+    ${srcPager("lt", LT.afters.length > 1, LT.next, true)}`;
 }
 function wireLottie() {
   const box = $("#lt-box");
   if (!box) return;
   wireTagEditors($(".lt-tags", box));
   $("[name=lt_tags]", box).addEventListener("input", (e) => { LT.tags = e.target.value; });
-  const redraw = () => { $(".lt-res", box).innerHTML = ltResults(); wireRows(); };
-  const search = async (after) => {
-    LT.q = $(".lt-q", box).value.trim(); LT.sort = $(".lt-sort", box).value; LT.ui = $(".lt-ui", box).checked; LT.brands = $(".lt-brands", box).checked;
-    Object.assign(LT, { maxkb: $(".lt-max", box).value, minfps: $(".lt-fps", box).value, creator: $(".lt-creator", box).value.trim() });
-    if (!LT.q) return toast("Type what to search for.");
-    Object.assign(LT, { busy: true, error: "" }); redraw();
-    const qs = new URLSearchParams({ q: LT.q, sort: LT.sort, ...(after ? { after } : {}), ...(LT.ui ? { ui: "1" } : {}), ...(LT.brands ? { brands: "1" } : {}),
-      ...(LT.maxkb ? { maxkb: LT.maxkb } : {}), ...(LT.minfps ? { minfps: LT.minfps } : {}), ...(LT.creator ? { creator: LT.creator } : {}) });
-    try {
-      const r = await fetch("/api/lottie/search?" + qs), d = await r.json();
-      if (!r.ok) throw new Error(d.error || "Search failed");
-      Object.assign(LT, { results: d.results, hidden: d.hidden, next: d.next });
-    } catch (e) { LT.error = e.message; LT.results = null; }
-    LT.busy = false; redraw();
-  };
-  $(".lt-go", box).onclick = () => { LT.afters = [""]; search(""); };
-  $(".lt-q", box).onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); LT.afters = [""]; search(""); } };
-  const wireRows = () => {
-    $(".lt-next", box)?.addEventListener("click", () => { LT.afters.push(LT.next); search(LT.next); });
-    $(".lt-prev", box)?.addEventListener("click", () => { LT.afters.pop(); search(LT.afters.at(-1)); });
-    $$(".lt-only", box).forEach((a) => a.onclick = (e) => { e.preventDefault(); $(".lt-creator", box).value = a.dataset.creator; box.querySelector(".src-more").open = true; LT.afters = [""]; search(""); });
-    $$(".cm-card", box).forEach((card) => {
-      const x = LT.results.find((y) => String(y.id) === card.dataset.lt);
-      $(".lt-save", card)?.addEventListener("click", async (e) => {
-        if (!x.safe && !confirm(`“${x.name}”: ${x.warning}\n\nSave it anyway? Only if that's fine for how you'll use it.`)) return;
-        e.target.disabled = true; e.target.textContent = "Saving…";
-        const d = await call("POST", "lottie/save", { id: x.id, tags: LT.tags, q: LT.q, ...(x.safe ? {} : { allow: true }) }).catch(() => null);
-        if (!d) { e.target.disabled = false; e.target.textContent = "Save"; return; }
+  sourceSearch({ st: LT, box, pre: "lt", draw: ltResults, paging: ["afters", ""], url: "/api/lottie/search",
+    read: () => { LT.q = $(".lt-q", box).value.trim(); LT.sort = $(".lt-sort", box).value; LT.ui = $(".lt-ui", box).checked; LT.brands = $(".lt-brands", box).checked;
+      Object.assign(LT, { maxkb: $(".lt-max", box).value, minfps: $(".lt-fps", box).value, creator: $(".lt-creator", box).value.trim() }); },
+    params: (after) => ({ q: LT.q, sort: LT.sort, ...(after ? { after } : {}), ...(LT.ui ? { ui: "1" } : {}), ...(LT.brands ? { brands: "1" } : {}),
+      ...(LT.maxkb ? { maxkb: LT.maxkb } : {}), ...(LT.minfps ? { minfps: LT.minfps } : {}), ...(LT.creator ? { creator: LT.creator } : {}) }),
+    take: (d) => ({ results: d.results, hidden: d.hidden, next: d.next }),
+    rows: ({ restart }) => $$(".lt-only", box).forEach((a) => a.onclick = (e) => { e.preventDefault(); $(".lt-creator", box).value = a.dataset.creator; box.querySelector(".src-more").open = true; restart(); }),
+    card: [".cm-card", (card) => LT.results.find((y) => String(y.id) === card.dataset.lt)],
+    save: { ask: (x) => `“${x.name}”: ${x.warning}\n\nSave it anyway? Only if that's fine for how you'll use it.`,
+      send: (x) => call("POST", "lottie/save", { id: x.id, tags: LT.tags, q: LT.q, ...(x.safe ? {} : { allow: true }) }),
+      done: (d) => {
         toast(d.existing ? "Already in your images" : `Saved “${d.image.name}” to your images as an animation, credit line kept`);
         if (!d.existing) {   // looked at across its loop now: measured for scenes, and flagged if it goes blank
           S.images = [...(S.images || []).filter((y) => y.id !== d.image.id), d.image];
           const key = "/" + d.image.url; fitOf(key);
           Promise.resolve(FIT[key]).then((f) => { if (f?.blank >= 0.25) toast(`“${d.image.name}” shows next to nothing for about ${Math.round(f.blank * 100)}% of its loop. In scenes, set Things → “Animations play” to once or still.`); });
         }
-        e.target.replaceWith(Object.assign(document.createElement("span"), { className: "badge ready", textContent: "saved" }));
-      });
-    });
-  };
-  wireRows();
+      } } });
 }
 // An animation that shows next to nothing for a good part of its loop (it draws in, then vanishes): flagged, with the fix.
 const blankNote = (x) => x.fit?.blank >= 0.25 ? ` <span class="badge waiting" data-tip="It shows next to nothing for about ${Math.round(x.fit.blank * 100)}% of its loop (it draws in, then vanishes). In a scene, set the Things block's “Animations play” to once or still.">⚠ blank ${Math.round(x.fit.blank * 100)}% of its loop</span>` : "";
@@ -3601,9 +3459,7 @@ async function measurePicture(url) {
   // no see-through parts: its background shows, so the whole picture is what's seen (trimming to the drawing inside
   // would blow it up and let its background spill over whatever is next to it)
   if (!clear) return { x: 0, y: 0, w: 1, h: 1, ar };
-  const corners = [[0, 0], [W - 1, 0], [0, H - 1], [W - 1, H - 1]].map(([x, y]) => at(x, y));
-  const bg = [0, 1, 2].map((c) => corners.reduce((n, i) => n + d[i + c], 0) / 4);
-  const full = (i) => clear ? d[i + 3] > 24 : Math.abs(d[i] - bg[0]) + Math.abs(d[i + 1] - bg[1]) + Math.abs(d[i + 2] - bg[2]) > 60;
+  const full = (i) => d[i + 3] > 24;   // drawn: not (nearly) see-through
   let x0 = W, y0 = H, x1 = -1, y1 = -1;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (full(at(x, y))) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   if (x1 < 0) return null;
@@ -3696,90 +3552,83 @@ async function withLottie(html) {
 
 // ---- Catalog → Images: your pictures (user-data/media/images/library/), for thumbnails
 // ------------------------------------------------------------ Pickers in a pop-up (images, audio) and the tag editor
+// pickDialog: the one "pick something" pop-up the pickers below share. A title, then `body` (its search box marked
+// data-pk-q, its filter buttons data-<filter.attr>, its list's element data-pk-list), and `foot` (its buttons). Searching
+// uses searchWords ("-word" or "not word" leaves things out) over text(x); a filter button keeps the items filter.match
+// says. draw(items, ctx) draws the list's inside (empty: when there are no items at all). A click on an element with
+// data-<key> picks it: pick(id, event, ctx), else it's the answer; a button marked data-pk-none answers "".
+// multi: the ticked ids to start with (each item a checkbox with its id as value, drawn ticked when ctx.chosen has it);
+// Done answers with the ticked ids. Resolves with the answer, or null when closed.
+function pickDialog({ title, body, foot, items = [], text = () => "", draw = null, empty = "", filter = null, key = "", pick = null, multi = null, onChange = null, onDone = null }) {
+  return new Promise((resolve) => {
+    let done = false, q = "", f = "", result = null;
+    const m = $("#modal"), chosen = multi ? new Set(multi) : null;
+    const finish = (v) => { if (done) return; done = true; onDone?.(); resolve(v); if (m.open) m.close(); };
+    // answered once the pop-up has closed (e.g. its picture without its background, made first): got() resolves the answer
+    const later = (got) => { done = true; m.addEventListener("close", () => got().then(resolve), { once: true }); m.close(); };
+    const ctx = { finish, later, chosen };
+    const shown = () => { const sw = searchWords(q); return items.filter((x) => { const t = String(text(x) || "").toLowerCase(); return (!f || filter.match(x, f)) && sw.want.every((w) => t.includes(w)) && !sw.not.some((w) => t.includes(w)); }); };
+    const list = () => !draw ? "" : items.length ? draw(shown(), ctx) : empty;
+    modal(`<h2>${esc(title)}</h2>${body(list())}${foot}`,
+      multi ? () => { result = items.map((x) => x.id).filter((id) => chosen.has(id)); return true; } : () => {},
+      { cls: "wide", nodirty: true, onClose: () => finish(result) });
+    const root = $("#modal-body"), box = $("[data-pk-list]", root), redraw = () => { box.innerHTML = list(); };
+    const qIn = $("[data-pk-q]", root);
+    if (qIn) { qIn.oninput = (e) => { q = e.target.value.trim().toLowerCase(); redraw(); }; setTimeout(() => qIn.focus(), 0); }
+    if (filter) $$(`[data-${filter.attr}]`, root).forEach((b) => b.onclick = () => { f = b.getAttribute(`data-${filter.attr}`); $$(`[data-${filter.attr}]`, root).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); redraw(); });
+    $("[data-pk-none]", root)?.addEventListener("click", () => finish(""));
+    if (chosen) { (box || root).addEventListener("change", (e) => { const c = e.target.closest("input[type=checkbox][value]"); if (c) { if (c.checked) chosen.add(c.value); else chosen.delete(c.value); } onChange?.(ctx); }); onChange?.(ctx); }
+    if (key) (box || root).addEventListener("click", (e) => {
+      const c = e.target.closest(`[data-${key}]`);
+      if (c) pick ? pick(c.getAttribute(`data-${key}`), e, ctx) : finish(c.getAttribute(`data-${key}`));
+    });
+  });
+}
 // pickImage: your images as cards in a pop-up (search, tag filter; ones tagged with `kind` first). Resolves with the
 // chosen image id, "" for the none option, or null when closed.
 // only: the ids of the only images to offer (a scene's Images tab: the project's and video's); onlyEmpty: what to say when there are none.
 function pickImage({ title = "Choose one of your images", kind = "", noneLabel = "", only = null, onlyEmpty = "" } = {}) {
-  return new Promise((resolve) => {
-    let done = false, tag = "", q = "";
-    const finish = (v) => { if (done) return; done = true; resolve(v); if ($("#modal").open) $("#modal").close(); };
-    const all = (S.images || []).filter((x) => !x.hidden && (!only || only.includes(x.id))), tags = [...new Set(all.flatMap((x) => x.tags || []))].sort();
-    const grid = () => {
-      const sw = searchWords(q), ok = all.filter((x) => { const t = mediaText(x).toLowerCase(); return (!tag || (x.tags || []).includes(tag)) && sw.want.every((w) => t.includes(w)) && !sw.not.some((w) => t.includes(w)); });
+  const all = (S.images || []).filter((x) => !x.hidden && (!only || only.includes(x.id))), tags = [...new Set(all.flatMap((x) => x.tags || []))].sort();
+  const prop = kind === "thing" || kind === "character";   // a prop: a picture with a background is marked
+  const card = (x) => `<button type="button" class="ip-card ${x.kind === "svg" ? "is-svg" : ""}" data-ip="${esc(x.id)}" data-tip="${esc(x.name)}${prop && x.transparent === false ? ": it has a background, so it shows as a box (a picture without one fits a thing or character better)" : ""}"><img src="/${esc(x.url)}" alt="" loading="lazy"><span class="ip-name">${x.rig ? "🦴 " : x.kind === "lottie" ? (x.fit?.blank >= 0.25 ? "⚠ ▶ " : "▶ ") : ""}${esc(x.name)}</span>${prop && x.transparent === false ? `<span class="ip-bg">has background</span>` : ""}</button>`;
+  return pickDialog({ title, items: all, text: mediaText, filter: { attr: "ipt", match: (x, t) => (x.tags || []).includes(t) }, key: "ip",
+    draw: (ok) => {
       const first = kind ? ok.filter((x) => (x.tags || []).includes(kind)) : [], rest = ok.filter((x) => !first.includes(x));
-      const prop = kind === "thing" || kind === "character";   // a prop: a picture with a background is marked
-      const card = (x) => `<button type="button" class="ip-card ${x.kind === "svg" ? "is-svg" : ""}" data-ip="${esc(x.id)}" data-tip="${esc(x.name)}${prop && x.transparent === false ? ": it has a background, so it shows as a box (a picture without one fits a thing or character better)" : ""}"><img src="/${esc(x.url)}" alt="" loading="lazy"><span class="ip-name">${x.rig ? "🦴 " : x.kind === "lottie" ? (x.fit?.blank >= 0.25 ? "⚠ ▶ " : "▶ ") : ""}${esc(x.name)}</span>${prop && x.transparent === false ? `<span class="ip-bg">has background</span>` : ""}</button>`;
       return (first.length ? `<div class="im-sec">Tagged ${esc(kind)}</div><div class="ip-grid">${first.map(card).join("")}</div>` : "")
         + (rest.length ? `${first.length ? `<div class="im-sec">Others</div>` : ""}<div class="ip-grid">${rest.map(card).join("")}</div>` : "")
         + (ok.length ? "" : `<div class="empty">Nothing matches.</div>`);
-    };
-    modal(`<h2>${esc(title)}</h2>
-      <div class="row" style="gap:8px;margin-top:6px"><input id="ip-q" placeholder="Search names, descriptions, aliases, tags…" style="flex:1">
-        <label class="check" style="margin:0" data-tip="Use it without its background (a prop). Its copy without one is used; with none yet, you're asked how to remove it."><input type="checkbox" id="ip-nobg" ${kind === "thing" || kind === "character" ? "checked" : ""}> Without its background</label>
-        ${noneLabel ? `<button type="button" class="ghost small" id="ip-none">${esc(noneLabel)}</button>` : ""}<a href="/catalog/images" class="small">Add images ↗</a></div>
+    },
+    empty: `<div class="empty">${esc(only ? onlyEmpty || "None to choose from." : "No images yet: add some in Catalog → Images.")}</div>`,
+    body: (list) => `
+      <div class="row" style="gap:8px;margin-top:6px"><input id="ip-q" data-pk-q placeholder="Search names, descriptions, aliases, tags…" style="flex:1">
+        <label class="check" style="margin:0" data-tip="Use it without its background (a prop). Its copy without one is used; with none yet, you're asked how to remove it."><input type="checkbox" id="ip-nobg" ${prop ? "checked" : ""}> Without its background</label>
+        ${noneLabel ? `<button type="button" class="ghost small" id="ip-none" data-pk-none>${esc(noneLabel)}</button>` : ""}<a href="/catalog/images" class="small">Add images ↗</a></div>
       ${tags.length ? `<div class="im-tagbar">${tagFind(tags.length)}<button type="button" class="tog" data-ipt="" aria-pressed="true">All</button>${tags.map((t) => `<button type="button" class="tog" data-ipt="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join("")}</div>` : ""}
-      <div id="ip-list" class="ip-list">${all.length ? grid() : `<div class="empty">${esc(only ? onlyEmpty || "None to choose from." : "No images yet: add some in Catalog → Images.")}</div>`}</div>
-      <div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
-    const m = $("#modal"), root = $("#modal-body");
-    root.dataset.nodirty = "1";
-    m.classList.add("wide");
-    m.addEventListener("close", () => { m.classList.remove("wide"); finish(null); }, { once: true });
-    const redraw = () => { $("#ip-list", root).innerHTML = grid(); };
-    $("#ip-q", root).oninput = (e) => { q = e.target.value.trim().toLowerCase(); redraw(); };
-    $$("[data-ipt]", root).forEach((b) => b.onclick = () => { tag = b.dataset.ipt; $$("[data-ipt]", root).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); redraw(); });
-    $("#ip-none", root)?.addEventListener("click", () => finish(""));
-    $("#ip-list", root).addEventListener("click", async (e) => {
-      const c = e.target.closest("[data-ip]");
-      if (!c) return;
-      if (!$("#ip-nobg", root).checked) return finish(c.dataset.ip);
-      done = true;   // without its background: its cut-out (made now if needed), once this pop-up has closed
-      m.addEventListener("close", () => noBgOf(c.dataset.ip).then(resolve), { once: true });
-      m.close();
-    });
-    setTimeout(() => $("#ip-q", root)?.focus(), 0);
-  });
+      <div id="ip-list" class="ip-list" data-pk-list>${list}</div>`,
+    foot: `<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`,
+    // without its background: its cut-out (made now if needed), once this pop-up has closed
+    pick: (id, e, ctx) => $("#ip-nobg").checked ? ctx.later(() => noBgOf(id)) : ctx.finish(id) });
 }
 // pickAudio: your audio as cards (▶ to listen first), filter by kind. Resolves with the id, or null.
 function pickAudio({ title = "Choose a sound" } = {}) {
-  return new Promise((resolve) => {
-    let done = false, kindF = "", q = "", player = null;
-    const finish = (v) => { if (done) return; done = true; player?.pause(); resolve(v); if ($("#modal").open) $("#modal").close(); };
-    const all = (S.audio || []).filter((a) => !a.hidden);
-    const list = () => {
-      const ok = all.filter((a) => (!kindF || (a.kind || "music") === kindF) && (!q || `${a.name} ${a.note || ""} ${a.creator || ""}`.toLowerCase().includes(q)));
-      return ok.length ? `<div class="card-grid au-grid">${ok.map((a) => { const [ic, kn] = audKind(a); return `<div class="au-card ap-card" data-ap="${esc(a.id)}">
+  const all = (S.audio || []).filter((a) => !a.hidden);
+  return pickDialog({ title, items: all, text: (a) => `${a.name} ${a.note || ""} ${a.creator || ""}`, filter: { attr: "apk", match: (a, k) => (a.kind || "music") === k }, key: "ap",
+    draw: (ok) => ok.length ? `<div class="card-grid au-grid">${ok.map((a) => { const [ic, kn] = audKind(a); return `<div class="au-card ap-card" data-ap="${esc(a.id)}">
           <div class="au-top"><button type="button" class="au-play ap-play" aria-label="Listen">▶</button>
             <div class="grow" style="min-width:0"><div class="au-title">${esc(a.name)}</div><div class="muted au-sub">${ic} ${kn} · ${secs(a.duration)} s${a.license ? ` · ${esc(a.license.toUpperCase())}` : ""}</div></div>
-            <button type="button" class="small ap-use">Use</button></div></div>`; }).join("")}</div>` : `<div class="empty">Nothing matches.</div>`;
-    };
-    modal(`<h2>${esc(title)}</h2>
-      <div class="row" style="gap:8px;margin-top:6px"><input id="ap-q" placeholder="Search…" style="flex:1"><a href="/catalog/audios" class="small">Add audio ↗</a></div>
+            <button type="button" class="small ap-use">Use</button></div></div>`; }).join("")}</div>` : `<div class="empty">Nothing matches.</div>`,
+    empty: `<div class="empty">No audio yet: add some in Catalog → Audios.</div>`,
+    body: (list) => `
+      <div class="row" style="gap:8px;margin-top:6px"><input id="ap-q" data-pk-q placeholder="Search…" style="flex:1"><a href="/catalog/audios" class="small">Add audio ↗</a></div>
       <div class="im-tagbar">${[["", "All"], ["music", "🎵 Music"], ["voice", "🎙 Voiceovers"], ["effect", "🔊 Effects"]].map(([k, l]) => `<button type="button" class="tog" data-apk="${k}" aria-pressed="${k === ""}">${l}</button>`).join("")}</div>
-      <div id="ap-list" style="margin-top:8px">${all.length ? list() : `<div class="empty">No audio yet: add some in Catalog → Audios.</div>`}</div>
-      <div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
-    const m = $("#modal"), root = $("#modal-body");
-    root.dataset.nodirty = "1";
-    m.classList.add("wide");
-    m.addEventListener("close", () => { m.classList.remove("wide"); dropAudio(player); player = null; finish(null); }, { once: true });
-    const redraw = () => { $("#ap-list", root).innerHTML = list(); };
-    $("#ap-q", root).oninput = (e) => { q = e.target.value.trim().toLowerCase(); redraw(); };
-    $$("[data-apk]", root).forEach((b) => b.onclick = () => { kindF = b.dataset.apk; $$("[data-apk]", root).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); redraw(); });
-    $("#ap-list", root).addEventListener("click", (e) => {
-      const card = e.target.closest("[data-ap]"); if (!card) return;
-      const a = all.find((x) => x.id === card.dataset.ap);
-      if (e.target.closest(".ap-play")) {   // listen first (one at a time)
-        const b = e.target.closest(".ap-play");
-        if (player && player.dataset.id === a.id && !player.paused) { player.pause(); return; }
-        dropAudio(player);
-        player = new Audio("/" + a.url.split("/").map(encodeURIComponent).join("/")); player.dataset.id = a.id;
-        player.onplay = () => { $$(".ap-play", root).forEach((x) => { x.textContent = "▶"; }); b.textContent = "⏸"; };
-        player.onpause = player.onended = () => { b.textContent = "▶"; };
-        player.play().catch(() => toast("Couldn't play it"));
-        return;
-      }
-      finish(a.id);
-    });
-  });
+      <div id="ap-list" style="margin-top:8px" data-pk-list>${list}</div>`,
+    foot: `<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`,
+    onDone: () => listenStop("pick"),
+    pick: (id, e, ctx) => {
+      const a = all.find((x) => x.id === id), play = e.target.closest(".ap-play");
+      if (!play) return ctx.finish(id);
+      playToggle(a.id, audUrl(a), { btn: play, group: $$(".ap-play", $("#modal-body")), tag: "pick" });   // listen first (one at a time)
+    } });
 }
 // The tag editor: tags as chips, a box to type a new one (Enter or comma adds it; Backspace on an empty box takes the
 // last one off), and suggestions (common tags and the ones already used) that add themselves when clicked. The tags go
@@ -3970,10 +3819,7 @@ const sourceButtons = (ks) => ks.map((k) => `<button type="button" class="ghost 
 function wireSourceButtons(root) {
   $$("[data-source]", root).forEach((b) => b.onclick = () => {
     const [, , box, wire] = SOURCES[b.dataset.source];
-    modal(`${box()}<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
-    const m = $("#modal"); m.classList.add("wide", "src-pop");
-    m.addEventListener("close", () => m.classList.remove("wide", "src-pop"), { once: true });
-    $("#modal-body").dataset.nodirty = "";   // searching isn't a change to save
+    modal(`${box()}<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide src-pop", nodirty: true });
     wire();
   });
 }
@@ -3986,7 +3832,9 @@ const userTag = (t, auto) => t && !auto.includes(t) ? t : "";   // a tag picked 
 // page's cards are put on the page (and their pictures loaded); changing page lets the old ones go. PG = {list key: page}.
 const PER_PAGE = 20;
 let PG = {};
-function pageOf(key, xs) {
+function pageOf(key, xs, focusId = "") {   // focusId: show the page that has it (a video you jumped to)
+  const fi = focusId ? xs.findIndex((x) => x.id === focusId) : -1;
+  if (fi >= 0) PG[key] = Math.floor(fi / PER_PAGE) + 1;
   const n = Math.max(1, Math.ceil(xs.length / PER_PAGE)), p = Math.min(Math.max(1, PG[key] || 1), n);
   PG[key] = p;
   return { items: xs.slice((p - 1) * PER_PAGE, p * PER_PAGE), p, n, from: xs.length ? (p - 1) * PER_PAGE + 1 : 0, to: Math.min(xs.length, p * PER_PAGE) };
@@ -4013,7 +3861,6 @@ function wirePageBars(root, redraw) {
     inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); typed(); } };
   });
 }
-const resetPages = (prefix) => Object.keys(PG).forEach((k) => { if (k.startsWith(prefix)) delete PG[k]; });
 // Tabs of your own (Catalog → Images, Audios, Videos): "All …", then the owner's, each a filter on top of all of them:
 // tags (all of them, or any with "any"), words, a kind. Kept in user-data/media/<image|audio|video>-tabs.json.
 const MTAB = {
@@ -4028,15 +3875,16 @@ const mTabText = (m, t) => [t.tags?.length ? `${t.any ? "any of" : "tagged"} ${t
 const imgTabText = (t) => mTabText("images", t);
 function mTabsBar(m) {
   const tabs = S[MTAB[m].key] || [], on = mTab(m), all = MTAB[m].all().filter((x) => !x.hidden);
-  return `<nav class="re-tabs img-tabs" role="tablist" aria-label="Tabs" data-mtabs="${m}"><button type="button" role="tab" class="re-tab ${on ? "" : "on"}" data-mtab="" aria-selected="${!on}">All ${MTAB[m].word} <span class="muted">${all.length}</span></button>
-    ${tabs.map((t) => `<button type="button" role="tab" class="re-tab ${on?.id === t.id ? "on" : ""}" data-mtab="${esc(t.id)}" aria-selected="${on?.id === t.id}" data-tip="${esc(mTabText(m, t))}">${esc(t.name)} <span class="muted">${all.filter((x) => inMTab(m, t, x)).length}</span></button>`).join("")}
-    ${on ? `<button type="button" class="re-tab img-tab-ed" data-tip="Change this tab: its name and what it shows" aria-label="Change this tab">✎</button>` : ""}<button type="button" class="re-tab img-tab-add" data-tip="A new tab: all ${MTAB[m].word}, filtered by tags, words${MTAB[m].kinds.length ? " or kind" : ""}" aria-label="New tab">＋ Tab</button></nav>`;
+  return tabBar([["", `All ${MTAB[m].word} <span class="muted">${all.length}</span>`],
+    ...tabs.map((t) => [t.id, `${esc(t.name)} <span class="muted">${all.filter((x) => inMTab(m, t, x)).length}</span>`, `data-tip="${esc(mTabText(m, t))}"`])], on ? on.id : "",
+  { attr: "mtab", cls: "img-tabs", label: "Tabs", navAttrs: `data-mtabs="${m}"`,
+    after: `${on ? `<button type="button" class="re-tab img-tab-ed" data-tip="Change this tab: its name and what it shows" aria-label="Change this tab">✎</button>` : ""}<button type="button" class="re-tab img-tab-add" data-tip="A new tab: all ${MTAB[m].word}, filtered by tags, words${MTAB[m].kinds.length ? " or kind" : ""}" aria-label="New tab">＋ Tab</button>` });
 }
 const imgTabsBar = () => mTabsBar("images");
 function wireMTabs(m, redraw) {
   const bar = $(`[data-mtabs="${m}"]`);
   if (!bar) return;
-  $$("[data-mtab]", bar).forEach((b) => b.onclick = () => { prefs[MTAB[m].pref] = b.dataset.mtab; savePrefs(); delete PG[MTAB[m].pg]; TAGF[MTAB[m].pg] = ""; redraw(); });
+  wireTabBar(bar, "mtab", (k) => { prefs[MTAB[m].pref] = k; savePrefs(); delete PG[MTAB[m].pg]; TAGF[MTAB[m].pg] = ""; redraw(); });
   $(".img-tab-add", bar)?.addEventListener("click", () => mTabDialog(m, null, redraw));
   $(".img-tab-ed", bar)?.addEventListener("click", () => mTabDialog(m, mTab(m), redraw));
 }
@@ -4071,7 +3919,7 @@ function mTabDialog(m, t, redraw) {
 const ADD_TABS = { images: [["upload", "Upload files"], ["svg", "Make an SVG"], ["commons", "Wikimedia Commons"], ["ovimages", "Openverse"], ["lottie", "LottieFiles"]],
   audio: [["upload", "Upload files"], ["openverse", "Openverse"]], videos: [["upload", "Upload files"], ["commonsv", "Wikimedia Commons"]] };
 const ADD_ON = {};
-const addNav = (kind, on) => `<nav class="re-tabs imp-tabs add-tabs" role="tablist" aria-label="Ways to add">${ADD_TABS[kind].map(([k, l]) => `<button type="button" role="tab" class="re-tab ${k === on ? "on" : ""}" data-addtab="${k}" aria-selected="${k === on}">${esc(l)}</button>`).join("")}</nav>`;
+const addNav = (kind, on) => tabBar(ADD_TABS[kind].map(([k, l]) => [k, esc(l)]), on, { attr: "addtab", cls: "imp-tabs add-tabs", label: "Ways to add" });
 function addUploadBox(kind) {
   const tag = kind === "images" ? userTag(TAGF.img, IMG_AUTO) && TAGF.img : kind === "videos" ? userTag(TAGF.vid, ["video", "uploaded", "wikimedia commons"]) && TAGF.vid : "";
   return `<div class="card add-up"><label class="add-drop">${kind === "images" ? "Choose pictures or SVG files" : kind === "audio" ? "Choose audio files (MP3, M4A, WAV, AAC, OGG or FLAC)" : "Choose video files (MP4, MOV, WebM)"}…
@@ -4093,11 +3941,8 @@ function addDialog(kind, tab) {
     return;
   }
   const src = on === "upload" ? null : kind === "videos" ? SOURCES_VIDEO[on] : SOURCES[on];
-  modal(`<h2>Add ${kind === "audio" ? "audio" : kind}</h2>${addNav(kind, on)}${src ? src[2]() : addUploadBox(kind)}<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
+  modal(`<h2>Add ${kind === "audio" ? "audio" : kind}</h2>${addNav(kind, on)}${src ? src[2]() : addUploadBox(kind)}<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide src-pop", nodirty: true });
   const m = $("#modal"), root = $("#modal-body");
-  m.classList.add("wide", "src-pop");
-  m.addEventListener("close", () => m.classList.remove("wide", "src-pop"), { once: true });
-  root.dataset.nodirty = "";   // adding saves at once: nothing to save on close
   wireNav();
   if (src) { src[3](); return; }
   $(".vq-q", root)?.addEventListener("change", (e) => { VQ.quality = e.target.value; });
@@ -4116,7 +3961,6 @@ function addDialog(kind, tab) {
     toast(`Added to your ${kind === "audio" ? "audio" : kind}`);
   };
 }
-function imgTabDialog(t) { mTabDialog("images", t, () => { renderPage(); lazyMedia(); }); }
 function imageLibrary() {
   const tab = imgTab(), every = (S.images || []).filter((x) => inImgTab(tab, x)), hiddenN = every.filter((x) => x.hidden).length, all = SHOW_HIDDEN ? every : every.filter((x) => !x.hidden), tf = tagFilter("img", all, imgTagsOf);
   const shown = tf.list.filter((x) => matches("img", [mediaText(x), ...imgTagsOf(x)].join(" ")));
@@ -4541,7 +4385,7 @@ function drawBoard(mode = "character") {
   const st = { tool: "select", layer: M.layer, fill: mode === "scene" ? "#5d8f3a" : "#e3ad78", stroke: "#2b1d14", sw: 0, sel: null, undo: [], redo: [], cat: 0 };
   const thumb = (parts, vb) => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${parts.map(([, svgs]) => svgs.replaceAll("{ID}", "t" + Math.random().toString(36).slice(2, 7))).join("")}</svg>`;
   modal(`<h2>${esc(M.title)}</h2>
-    <nav class="re-tabs imp-tabs dc-tabs" role="tablist" aria-label="Making it">${[["desk", "Drawing desk"], ...(mode !== "scene" ? [["moves", "Movements"]] : []), ["details", "Details"]].map(([k, l], i) => `<button type="button" role="tab" class="re-tab ${i ? "" : "on"}" data-dct="${k}" aria-selected="${!i}">${l}</button>`).join("")}</nav>
+    ${tabBar([["desk", "Drawing desk"], ...(mode !== "scene" ? [["moves", "Movements"]] : []), ["details", "Details"]], "desk", { attr: "dct", cls: "imp-tabs dc-tabs", label: "Making it" })}
     <div class="dc-pane" data-dcp="desk"><div class="dc-wrap"><div class="dc-left">
       <div class="dc-tools">${DC_TOOLS.map(([k, ic, tip]) => `<button type="button" class="tog dc-tool" data-tool="${k}" aria-pressed="${k === st.tool}" data-tip="${esc(tip)}">${ic}</button>`).join("")}
         <span class="dc-sep"></span><label class="dc-col" data-tip="Fill colour (of new shapes, and of the selected one)">Fill<input type="color" class="dc-fill" value="${st.fill}"></label>
@@ -4583,9 +4427,8 @@ function drawBoard(mode = "character") {
     if (desc || (d.rig && Object.keys(tidyMv).length)) await call("POST", `images/${d.id}`, { ...(desc ? { description: desc } : {}), ...(d.rig && Object.keys(tidyMv).length ? { moves: tidyMv } : {}) }).catch(() => null);
     MV.id = "";
     toast(d.rig ? `“${d.name}” added: rigged (${rigSummary(d.rig)})${Object.keys(tidyMv).length ? ", with its movements" : ""}` : `“${d.name}” added to SVG and code images`);
-  });
+  }, { cls: "wide xwide", onClose: () => $(".tp-stage", $("#modal-body"))?._stop?.() });
   const m = $("#modal"), root = $("#modal-body"), svg = $(".dc-svg", root), L = (k) => $(`g[data-layer="${k}"]`, svg);
-  m.classList.add("wide", "xwide");
   wireTagEditors(root);
   // every shape keeps its moves as a list (outermost first, in page units): [t,x,y] move, [s,f,cx,cy] resize, [f,cx] flip, [m] mirror
   const ops = (el) => { try { return JSON.parse(el.dataset.ops || "[]"); } catch { return []; } };
@@ -4658,7 +4501,7 @@ function drawBoard(mode = "character") {
   $(".dc-mine-q", root).addEventListener("input", drawMine);
   $(".dc-presets", root).addEventListener("click", (e) => {
     const mine = e.target.closest("[data-mine]");
-    if (mine) { const im = (S.images || []).find((x) => x.id === mine.dataset.mine); if (im) addMine(im); return; }
+    if (mine) { const im = imageOf(mine.dataset.mine); if (im) addMine(im); return; }
     const b = e.target.closest("[data-pre]"); if (!b) return;
     pushUndo();
     const [, parts] = PRE[st.cat][1][Number(b.dataset.pre)];
@@ -4784,9 +4627,7 @@ function drawBoard(mode = "character") {
     Object.keys(ASPECT_LAYER).forEach((k) => { if (L(k)?.childElementCount) out.push(k); });
     return out;
   };
-  const showTab = (k) => {
-    $$("[data-dct]", root).forEach((x) => { x.classList.toggle("on", x.dataset.dct === k); x.setAttribute("aria-selected", String(x.dataset.dct === k)); });
-    $$(".dc-pane", root).forEach((p) => { p.hidden = p.dataset.dcp !== k; });
+  const showTab = wireTabBar(root, "dct", (k) => {
     if (k === "moves") {
       const pane = $('[data-dcp="moves"]', root), name = $("[name=name]", root).value || M.title, parts = partsNow();
       if (!parts.length) { pane.innerHTML = `<div class="muted" style="padding:12px">Draw on a moving layer first (🦴 in the Drawing desk's layers: head, eyes, mouth, arms, legs, or a movable part you add), then choose what it does here.</div>`; return; }
@@ -4796,8 +4637,7 @@ function drawBoard(mode = "character") {
     }
     if (k === "details") { const ps = partsNow(); $(".dc-parts-sum", root).textContent = ps.length ? `It moves: ${ps.join(", ")}.` : mode === "scene" ? "" : "No moving parts drawn yet."; pv?.refresh(); objPv(); }
     if (k !== "moves") $('[data-dcp="moves"] .tp-stage', root)?._stop?.();
-  };
-  $$("[data-dct]", root).forEach((b) => b.onclick = () => showTab(b.dataset.dct));
+  }, { panes: [".dc-pane", "data-dcp"] });
   $(".dc-fill", root).oninput = (e) => { st.fill = e.target.value; if (st.sel) { recolour(st.sel, "fill", st.fill); refresh(); } };
   $(".dc-stroke", root).oninput = (e) => { st.stroke = e.target.value; if (st.sel) { recolour(st.sel, "stroke", st.stroke); refresh(); } };
   $(".dc-sw", root).oninput = (e) => { st.sw = Number(e.target.value) || 0; if (st.sel && st.sel.tagName !== "g") { if (st.sw > 0) { st.sel.setAttribute("stroke", st.stroke); st.sel.setAttribute("stroke-width", String(st.sw)); } else if (st.sel.getAttribute("fill") !== "none") st.sel.removeAttribute("stroke"); refresh(); } };
@@ -4870,10 +4710,8 @@ function drawBoard(mode = "character") {
     ? [{ ...soloSlots(blockOf("wave-hello")), layout: "one-centre" }, {}, { place: SAMPLE.place, chars: [{ svg: exportSvg($("[name=name]", root).value), url: "" }], text: $("[name=name]", root).value || "Hello!", narration: "Hello! I was drawn from scratch, and I can talk, blink and wave." }, 5]
     : [{ ...(tplOf("place-reveal")?.slots || soloSlots(blockOf("slow-zoom-in") || {})) }, {}, { place: dataUrl(), chars: [], text: $("[name=name]", root).value || "", narration: "" }, 5]);
   const objPv = () => { const b = $(".dc-objpv", root); if (b) b.innerHTML = $$("[data-shape]", svg).length ? `<img alt="" src="${dataUrl()}">` : `<span class="muted">Your object shows here.</span>`; };
-  m.addEventListener("close", () => { m.classList.remove("wide", "xwide"); $(".tp-stage", root)?._stop?.(); }, { once: true });
   drawPresets(); showMouth(); counts(); objPv();
 }
-const drawCharacter = () => drawBoard("character");
 // ＋: what to make
 function newSvgDialog() {
   modal(`<h2>Make an SVG image</h2>
@@ -4912,9 +4750,8 @@ function characterBuilder() {
     const d = await call("POST", "images/code", { name: o.name, tags: o.tags, svg: characterSvg(o) }).catch(() => null);
     if (!d) return false;
     toast(`“${d.name}” added: a rigged character (${rigSummary(d.rig || [])})`);
-  });
+  }, { cls: "wide", onClose: () => $(".tp-stage", $("#modal-body"))?._stop?.() });
   const m = $("#modal"), root = $("#modal-body");
-  m.classList.add("wide");
   wireTagEditors(root);
   const read = () => { const f = new FormData(root.closest("form") || undefined); const o = { ...st };
     $$("input, select", root).forEach((x) => { if (!x.name || x.classList.contains("tag-in")) return; if (x.type === "checkbox") o[x.name] = x.checked; else if (x.type === "radio") { if (x.checked) o[x.name] = x.value; } else o[x.name] = x.value.trim(); });
@@ -4924,7 +4761,6 @@ function characterBuilder() {
     return [{ ...soloSlots(blockOf("wave-hello")), layout: "one-centre" }, {}, { place: SAMPLE.place, chars: [{ svg, url: "" }], text: o.name || "Hello!", narration: "Hello! I'm a new character, and I can talk, blink and wave." }, 5];
   });
   $(".tp-pv-play", root).click();
-  m.addEventListener("close", () => { m.classList.remove("wide"); $(".tp-stage", root)?._stop?.(); }, { once: true });
   root.addEventListener("input", () => pv.refresh());
   root.addEventListener("change", () => pv.refresh());
 }
@@ -4958,9 +4794,7 @@ function svgCodeDialog() {
     const d = await call("POST", "images/code", { name: String(fd.get("name") || "").trim(), tags: String(fd.get("tags") || ""), svg: code }).catch(() => null);
     if (!d) return false;
     toast(d.rig ? `“${d.name}” added: a rigged character (${rigSummary(d.rig)})` : `“${d.name}” added to SVG and code images`);
-  });
-  $("#modal").classList.add("wide");
-  $("#modal").addEventListener("close", () => $("#modal").classList.remove("wide"), { once: true });
+  }, { cls: "wide" });
   const root = $("#modal-body"), ta = $("[name=svg]", root);
   wireTagEditors(root);
   const showRig = () => {
@@ -4988,8 +4822,7 @@ function editSite(x, kind = "video", medium = "") {
     <label>Name</label><input name="name" required value="${esc(st.name)}" ${x ? "readonly" : ""} placeholder="e.g. My favourite generator">
     <label>Address (the page the studio opens, or the API's documentation)</label><input name="url" required type="url" pattern="https?://.+" value="${esc(st.url)}">
     <label>Kind</label>
-    <select name="kind">${[["video", "Video (makes video from words)"], ["clipping", "Clipping (cuts long videos into shorts)"], ["captions", "Captions (adds captions to a finished video)"],
-      ["audio", "Audio (music or voiceovers)"], ["images", "Images (makes pictures)"], ["scoring", "Scoring (rates a generation)"], ["background-removal", "Background removal (cuts a subject out)"]].map(([k, l]) => `<option value="${k}" ${siteKind(st) === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+    <select name="kind">${SITE_KINDS.map((k) => `<option value="${k}" ${siteKind(st) === k ? "selected" : ""}>${SITE_KIND_WHAT[k]}</option>`).join("")}</select>
     <div class="site-media" ${["scoring", "background-removal"].includes(siteKind(st)) ? "" : "hidden"}><label>Works on</label><select name="media">${Object.entries(MEDIUM_WORD).map(([k, l]) => `<option value="${k}" ${siteMedia(st)[0] === k ? "selected" : ""}>${l[0].toUpperCase() + l.slice(1)}</option>`).join("")}</select></div>
     <div class="api-only" ${st.type === "api" ? "" : "hidden"}><label>Test address (optional: a small search that answers quickly; empty = the address above)</label><input name="test" type="url" value="${esc(st.test || "")}" placeholder="https://api.example.org/search?q=cat&limit=1"></div>
     <label>Plan</label>
@@ -5368,15 +5201,9 @@ function markFromSite() {
   });
 }
 function markFolderDialog(old = "") {
-  modal(`<h2>${old ? "Rename folder" : "New watermark folder"}</h2>
-    <label>Name</label><input name="name" required maxlength="40" value="${esc(old)}" autofocus>
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${old ? "Rename" : "Create folder"}</button></div>`,
-  async (fd) => {
-    const name = String(fd.get("name") || "").trim();
-    if (!name || name === old) return;
-    if (old) await act(`Renamed the watermark folder “${old}” to “${name}”`, () => call("POST", "watermarks/folders", { name, from: old }), () => call("POST", "watermarks/folders", { name: old, from: name })).catch(() => {});
-    else await act(`Made the watermark folder “${name}”`, () => call("POST", "watermarks/folders", { name }), () => call("DELETE", `watermarks/folders/${encodeURIComponent(name)}`)).catch(() => {});
-  });
+  nameDialog({ title: old ? "Rename folder" : "New watermark folder", old, ok: old ? "Rename" : "Create folder",
+    save: (name) => old ? act(`Renamed the watermark folder “${old}” to “${name}”`, () => call("POST", "watermarks/folders", { name, from: old }), () => call("POST", "watermarks/folders", { name: old, from: name })).then(() => true)
+      : act(`Made the watermark folder “${name}”`, () => call("POST", "watermarks/folders", { name }), () => call("DELETE", `watermarks/folders/${encodeURIComponent(name)}`)).then(() => true) });
 }
 // Make or edit one watermark on a page of its own (/watermarks/<id> or /watermarks/new), laid out like the video editor:
 // the form on the left, a large preview canvas in the middle with the shapes above it, its place on the right. Text uses
@@ -5787,9 +5614,8 @@ function renderProject(p) {
       </dl>
       </div>
     </div>
-    <nav class="re-tabs pj-tabs" role="tablist" aria-label="The project">${[["videos", `Videos <span class="muted">${reels.length}</span>`], ["defaults", "Default settings"], ["crop", "Branding"], ...(isClipping(p) ? [] : [["images", "Components"]])]
-      .concat([["instructions", `User instructions <span class="muted">${(S.instructions || []).filter((x) => x.project === p.id).length}</span>`]])
-      .map(([k, l]) => `<button type="button" role="tab" class="re-tab ${k === PJ_TAB ? "on" : ""}" data-pj-tab="${k}" aria-selected="${k === PJ_TAB}">${l}</button>`).join("")}</nav>
+    ${tabBar([["videos", `Videos <span class="muted">${reels.length}</span>`], ["defaults", "Default settings"], ["crop", "Branding"], ...(isClipping(p) ? [] : [["images", "Components"]]),
+      ["instructions", `User instructions <span class="muted">${(S.instructions || []).filter((x) => x.project === p.id).length}</span>`]], PJ_TAB, { attr: "pj-tab", cls: "pj-tabs", label: "The project" })}
     <div class="card nofold pj-pane" id="proj-ui" data-pj="instructions" ${PJ_TAB === "instructions" ? "" : "hidden"}>${projectInstructions(p)}</div>
     <div class="card nofold pj-pane" id="proj-crop" data-pj="crop" ${PJ_TAB === "crop" ? "" : "hidden"}>
       <div class="row between"><h3>Branding</h3><span class="muted crop-sum" style="font-size:12px">${esc(cropsSummary(p.crop, p.crops))}</span></div>
@@ -5802,8 +5628,8 @@ function renderProject(p) {
     ${isClipping(p) ? "" : `<div class="card nofold pj-pane" id="proj-media" data-pj="images" ${PJ_TAB === "images" ? "" : "hidden"}><details class="pd-sec" id="pj-imgs"><summary>Images</summary><div id="proj-story"><div class="row between"><h3>Images: characters, places &amp; things for every video</h3><span class="muted" style="font-size:12px">${(p.images || []).length || "none yet"}</span></div>
       <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small pj-from-img" data-tip="Add one of your images (Catalog → Images) to this project: every video's scenes can then use it">＋ From your images</button>
         <span class="muted" style="font-size:12px">Every video in this project can use these, next to its own (its Components → Images).</span></div>
-      ${storyPanel(p.images || [], { project: true })}</div></details>
-      <details class="pd-sec" id="pj-vids"><summary>Videos</summary>${videoCardsPanel(Cards_videos(p), { project: true, id: "proj-vcards" })}</details>
+      ${cardsPanel("images", p.images || [], { project: true })}</div></details>
+      <details class="pd-sec" id="pj-vids"><summary>Videos</summary>${cardsPanel("videos", Cards_videos(p), { project: true, id: "proj-vcards" })}</details>
       <details class="pd-sec" id="pj-auds"><summary>Audio</summary>${projectAudios(p)}</details></div>`}
     <div class="card nofold pj-pane" data-pj="videos" ${PJ_TAB === "videos" ? "" : "hidden"}>
       <div class="row between"><h3>Videos in this project</h3><span class="muted" style="font-size:12px">${reels.length}</span></div>
@@ -5814,22 +5640,19 @@ function renderProject(p) {
         return c.html + `<div class="tp-layout"><div class="tp-list" data-pg-anchor="${esc(key)}">${pg.items.length ? `${bar}<div class="card-grid vcard-grid">${pg.items.map((r) => videoCard(r)).join("")}</div>${bar}` : `<div class="empty">Nothing matches.</div>`}</div>${videoPlayer()}</div>`;
       })() : `<div class="empty">No videos yet: press <b>＋</b> at the top to make one.</div>`}
     </div>`;
-  $$("[data-pj-tab]").forEach((b) => b.onclick = () => {   // shown at once: nothing is drawn again, so changes not saved stay
-    PJ_TAB = b.dataset.pjTab;
-    $$(".pj-pane").forEach((x) => { x.hidden = x.dataset.pj !== PJ_TAB; });
-    $$("[data-pj-tab]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", String(x === b)); });
+  wireTabBar($(".pj-tabs"), "pj-tab", (k) => {   // shown at once: nothing is drawn again, so changes not saved stay
+    PJ_TAB = k;
     $$(`.pj-pane[data-pj="${PJ_TAB}"] .crop-ed`).forEach((ed) => ed.refit?.());   // a crop box drawn while hidden is sized now
     foldsButton();
-  });
-  wireMore();
+  }, { panes: [".pj-pane", "data-pj"], panesIn: document });
   wireProjectInstructions(p);
   wireProjectAudios(p);
   projCtl?.wire(() => { delete PG["proj" + p.id]; render(); }); projCtl = null;   // a new filter, search or order starts at page 1
   wirePageBars($("#main"), () => render());
   wireVideoPlayer($("#main"));
   wireDefaults(p);
-  wireStory($("#proj-story"), `projects/${p.id}/images`, p.images || [], `the project “${p.name}”`);
-  wireVideoCards($("#proj-vcards"), `projects/${p.id}/videos`, Cards_videos(p), `the project “${p.name}”`);
+  wireCards("images", $("#proj-story"), `projects/${p.id}/images`, p.images || [], `the project “${p.name}”`);
+  wireCards("videos", $("#proj-vcards"), `projects/${p.id}/videos`, Cards_videos(p), `the project “${p.name}”`);
   $(".pj-from-img")?.addEventListener("click", () => addFromImages(`projects/${p.id}/images`, `the project “${p.name}”`));
   const cropBox = $("#proj-crop .crop-versions"), projPanel = $("#proj-crop .brand-panel");
   const projLook = () => ({ ...collectCrops(cropBox), brand: projPanel.value?.() ?? null });
@@ -5999,10 +5822,41 @@ const siteAreasCrop = (site, shape) => {   // the smallest crop that cuts the si
   }
   return cut;
 };
+// ---- Music settings: the same fields in Default settings → Sound (prefix pd), a video's sounds (sn) and its background
+// music (bgm): volume, fade in, fade out and, where it can loop, Loop, as rows of a two-column grid (.ss-grid, .sn-grid).
+// Each keeps its own volume scale (max): they mean different things. v = what's saved; def = what an unset field shows.
+function musicFields(prefix, v, { max, step = 5, def = {}, fadeMax = 10, loop = "" }) {
+  const val = (k) => v?.[k] ?? def[k] ?? 0, vol = val("volume");
+  const fade = (cls, k) => `<span class="row" style="gap:6px"><input type="number" class="${prefix}-${cls}" min="0" ${fadeMax ? `max="${fadeMax}" ` : ""}step="0.5" value="${secs(val(k))}" style="width:80px"><span class="muted" style="font-size:12px">s</span></span>`;
+  return `<label>Volume</label><span class="row" style="gap:8px"><input type="range" class="${prefix}-vol" min="0" max="${max}" step="${step}" value="${vol}" style="flex:1"><span class="${prefix}-vol-v">${vol}%</span></span>
+    <label>Fade in</label>${fade("fi", "fade_in")}<label>Fade out</label>${fade("fo", "fade_out")}
+    ${loop ? `<label>Loop</label><span class="row" style="gap:6px"><button type="button" class="tog ${prefix}-loop" aria-pressed="${!!(v?.loop ?? def.loop)}" data-tip="${esc(loop)}" aria-label="Loop">🔁 Loop</button></span>` : ""}`;
+}
+function readMusic(box, prefix) {
+  const loop = $(`.${prefix}-loop`, box);
+  return { volume: Number($(`.${prefix}-vol`, box).value), fade_in: Number($(`.${prefix}-fi`, box).value) || 0, fade_out: Number($(`.${prefix}-fo`, box).value) || 0,
+    ...(loop ? { loop: loop.getAttribute("aria-pressed") === "true" } : {}) };
+}
+function wireMusic(box, prefix, changed) {   // the volume's number follows its slider; Loop turns on and off
+  box.addEventListener("input", (e) => { if (e.target.matches(`.${prefix}-vol`)) $(`.${prefix}-vol-v`, e.target.parentElement).textContent = e.target.value + "%"; });
+  box.addEventListener("click", (e) => { const t = e.target.closest(`.${prefix}-loop`); if (t) { t.setAttribute("aria-pressed", String(t.getAttribute("aria-pressed") !== "true")); changed(); } });
+}
+// Save is on (and mark has .dirty) while read() differs from what was drawn; changing a thing back turns it off again.
+// check.start() takes what's shown now as saved (when it's drawn, and after a save).
+function savedCheck(read, btn, mark) {
+  let base = null;
+  const check = () => { if (base === null) return; const d = JSON.stringify(read()) !== base; btn.disabled = !d; mark.classList.toggle("dirty", d); };
+  check.start = () => { base = JSON.stringify(read()); check(); };
+  return check;
+}
+// A project's thumbnails for videos without their own (Default settings → Thumbnails decides; as the server's thumbMode):
+// an older project that turned off "use the template for every video" while on the template reads as none.
+const thumbModeOf = (p) => ["pool", "none"].includes(p?.thumb_mode) ? p.thumb_mode : String(p?.yt_thumb?.auto) === "false" ? "none" : "template";
+const TMODE_NAMES = { template: "the template with each video's title", pool: "pictures from Catalog → Images, in turn", none: "none: YouTube picks one" };
 function defaultsCard(p) {
   const site = siteOf(p.site), times = projectTimes(p);
   const a = p.audio || {}, mode = a.mode || "clips", mine = p.audios || [], aud = [...(S.audio || [])].sort((x, y) => (mine.includes(y.id) ? 1 : 0) - (mine.includes(x.id) ? 1 : 0)), imgs = S.images || [];   // Components → Audio first
-  const tmode = p.thumb_mode || "template";
+  const tmode = thumbModeOf(p);
   const pdf = styleFields(p, SS_DEFAULTS, null, p.templates || [], true);   // its settings' rows, for the Voice and Style sections
   return `<div class="card" id="proj-defaults">
     <div class="row between"><h3>Default settings</h3>${help("Every new video in this project starts with these. Each video (and each clip) can still change its own on its page.")}</div>
@@ -6019,11 +5873,7 @@ function defaultsCard(p) {
         <div class="row" style="gap:6px"><span class="muted" style="font-size:12px">Tracks, in turn</span>${help("Tracks given out in turn to new videos (round robin): the 1st video gets the 1st, the 2nd the 2nd, and so on.")}</div>
         <div class="pd-pool">${aud.length ? aud.map((x) => `<label class="check" style="margin:0"><input type="checkbox" class="pd-aud" value="${esc(x.id)}" ${(a.pool || []).includes(x.id) ? "checked" : ""}> ${x.kind === "voice" ? "🎙" : x.kind === "effect" ? "🔊" : "🎵"} ${esc(x.name)} <span class="muted">${secs(x.duration)} s</span></label>`).join("")
           : `<span class="muted" style="font-size:12px">No audio yet: add some in <a href="/catalog/audios">Catalog → Audios</a>.</span>`}</div>
-        <div class="row" style="gap:12px">
-          <label class="b-range">Volume <input type="range" class="pd-vol" min="0" max="200" step="5" value="${a.volume ?? (mode === "mix" ? 35 : 100)}"><span class="pd-vol-v">${a.volume ?? (mode === "mix" ? 35 : 100)}%</span></label>
-          <label class="b-range">Fade in <input type="number" class="pd-fi" min="0" max="10" step="0.5" value="${secs(a.fade_in || 0)}" style="width:56px"> s</label>
-          <label class="b-range">Fade out <input type="number" class="pd-fo" min="0" max="10" step="0.5" value="${secs(a.fade_out ?? 1)}" style="width:56px"> s</label>
-          <button type="button" class="tog pd-loop" aria-pressed="${a.loop !== false}" data-tip="Loop music shorter than the video" aria-label="Loop">🔁</button></div>
+        <div class="ss-grid">${musicFields("pd", a, { max: 200, def: { volume: mode === "mix" ? 35 : 100, fade_in: 0, fade_out: 1, loop: true }, loop: "Loop music shorter than the video" })}</div>
         <label class="b-range">Or make one for each video on <select class="pd-asite"><option value="">—</option>${byPlace(pageSites("audio"), (x) => `<option value="${esc(x.id)}" ${x.id === a.site ? "selected" : ""}>${esc(x.name)}</option>`)}</select></label>
       </div></details>
     <details class="pd-sec" id="pd-cap"><summary>Captions<span class="ep-hint">${esc(p.caption_site === "none" ? "no captions" : siteOf(p.caption_site)?.name || "none chosen")}</span></summary>
@@ -6051,8 +5901,9 @@ function wireDefaults(p) {
   if (!card) return;
   wireProjectVoices(p);
   const site = siteOf(p.site);
-  const dirty = () => { $("#pd-save").disabled = false; card.classList.add("dirty"); };
-  card.addEventListener("input", (e) => { if (e.target.matches(".pd-vol")) $(".pd-vol-v", card).textContent = e.target.value + "%"; dirty(); });
+  const dirty = savedCheck(() => read(), $("#pd-save"), card);
+  card.addEventListener("input", dirty);
+  wireMusic(card, "pd", dirty);
   card.addEventListener("change", (e) => {
     if (e.target.name === "pd-mode") {
       $(".pd-music", card).hidden = e.target.value === "clips";
@@ -6064,12 +5915,10 @@ function wireDefaults(p) {
   });
   wireTimes($(".pd-times", card), dirty);
   $(".pd-trim-site", card).onclick = () => { $$(".pd-times .t-row", card).forEach((x) => x.remove()); (site?.times || []).forEach((t) => $(".pd-times .t-add", card).insertAdjacentHTML("beforebegin", timeRow(t))); dirty(); };
-  $(".pd-loop", card)?.addEventListener("click", (e) => { const t = e.currentTarget; t.setAttribute("aria-pressed", String(t.getAttribute("aria-pressed") !== "true")); dirty(); });
   $$(".pd-img", card).forEach((b) => b.onclick = () => { b.classList.toggle("on"); dirty(); });
   const read = () => ({
     times: readTimes($(".pd-times", card)),
-    audio: { mode: $("input[name=pd-mode]:checked", card).value, pool: $$(".pd-aud:checked", card).map((x) => x.value), volume: Number($(".pd-vol", card)?.value ?? 100),
-      fade_in: Number($(".pd-fi", card)?.value) || 0, fade_out: Number($(".pd-fo", card)?.value) || 0, loop: $(".pd-loop", card)?.getAttribute("aria-pressed") !== "false", site: $(".pd-asite", card)?.value || "" },
+    audio: { mode: $("input[name=pd-mode]:checked", card).value, pool: $$(".pd-aud:checked", card).map((x) => x.value), ...readMusic(card, "pd"), site: $(".pd-asite", card)?.value || "" },
     caption_site: $(".pd-capsite", card).value,
     thumb_mode: $("input[name=pd-tmode]:checked", card).value,
     thumb_pool: $$(".pd-img.on", card).map((x) => x.dataset.img),
@@ -6081,11 +5930,12 @@ function wireDefaults(p) {
   wireTplChosen(card);
   $("#pd-save").onclick = () => {
     card.classList.remove("dirty");
-    const was = { times: projectTimes(p), audio: p.audio ?? null, caption_site: p.caption_site ?? "", thumb_mode: p.thumb_mode ?? "template", thumb_pool: p.thumb_pool ?? [],
+    const was = { times: projectTimes(p), audio: p.audio ?? null, caption_site: p.caption_site ?? "", thumb_mode: thumbModeOf(p), thumb_pool: p.thumb_pool ?? [],
       ...Object.fromEntries(SS_KEYS.map((k) => [k, p[k] ?? null])), ...(EMO_EDITED.has(p.id) ? { emotions: p.emotions || null } : {}), templates: p.templates || [] };
     EMO_EDITED.delete(p.id);
-    editStep(`Changed the defaults of “${p.name}”`, "projects", { id: p.id, ...read() }, { id: p.id, ...was }, pagePath(), false).then(() => toast("Defaults saved")).catch(() => card.classList.add("dirty"));
+    editStep(`Changed the defaults of “${p.name}”`, "projects", { id: p.id, ...read() }, { id: p.id, ...was }, pagePath(), false).then(() => { dirty.start(); toast("Defaults saved"); }).catch(() => dirty());
   };
+  dirty.start();
 }
 
 // ---- Sound: music and voiceovers from Catalog → Audios mixed in at Build, and how loud the clips' own sound is.
@@ -6107,7 +5957,7 @@ function soundSection(r) {
     </div></details>`;
 }
 function trackRow(t, i) {
-  const a = (S.audio || []).find((x) => x.id === t.id), [ic, kn] = a ? audKind(a) : ["🎵", "missing"];
+  const a = audioOf(t.id), [ic, kn] = a ? audKind(a) : ["🎵", "missing"];
   return `<div class="au-card sn-track" data-i="${i}"><input type="hidden" class="sn-id" value="${esc(t.id)}">
     <div class="au-top"><button type="button" class="au-play sn-play" aria-label="Listen">▶</button>
       <div class="grow" style="min-width:0"><div class="au-title" data-tip="${esc(a?.name || "")}">${esc(a?.name || "(deleted)")}</div><div class="muted au-sub">${ic} ${kn} · ${secs(a?.duration || 0)} s</div></div>
@@ -6115,46 +5965,32 @@ function trackRow(t, i) {
       <button type="button" class="mini-btn sn-del" aria-label="Remove this sound" data-tip="Remove this sound">${ICON.cross}</button></div>
     <div class="au-bar"><i></i></div>
     <div class="sn-grid">
-      <label>Volume</label><span class="row" style="gap:6px"><input type="range" class="sn-vol" min="0" max="300" step="5" value="${t.volume ?? 100}" style="flex:1"><span class="sn-vol-v">${t.volume ?? 100}%</span></span>
+      ${musicFields("sn", t, { max: 300, fadeMax: 0, def: { volume: 100, fade_in: 0, fade_out: 0, loop: false }, loop: "Loop it (for music shorter than its time)" })}
       <label data-tip="When it starts and stops in the video (empty = to the end)">Plays</label><span class="row" style="gap:4px">from <input type="number" class="sn-start" min="0" step="${tstep()}" value="${secs(t.start)}" style="width:62px"> to <input type="number" class="sn-end" min="0" step="${tstep()}" value="${t.end ? secs(t.end) : ""}" placeholder="end" style="width:62px"> s</span>
-      <label>Fades</label><span class="row" style="gap:4px">in <input type="number" class="sn-fi" min="0" step="0.5" value="${secs(t.fade_in || 0)}" style="width:52px"> out <input type="number" class="sn-fo" min="0" step="0.5" value="${secs(t.fade_out || 0)}" style="width:52px"> s</span>
-      <label>Starts from</label><span class="row" style="gap:6px"><input type="number" class="sn-off" min="0" step="${tstep()}" value="${secs(t.offset)}" style="width:62px"> s into it
-        <button type="button" class="tog sn-loop" aria-pressed="${!!t.loop}" data-tip="Loop it (for music shorter than its time)" aria-label="Loop">🔁 Loop</button></span>
+      <label>Starts from</label><span class="row" style="gap:6px"><input type="number" class="sn-off" min="0" step="${tstep()}" value="${secs(t.offset)}" style="width:62px"> s into it</span>
     </div></div>`;
 }
 function wireSound(r) {
   const box = $("#snd-ed");
   if (!box || !$(".sn-save", box)) return;   // none yet (the clips have no videos): just its note
-  const read = () => ({ clip_volume: Number($(".sn-cv", box).value), tracks: $$(".sn-track", box).map((row) => ({ id: $(".sn-id", row).value,
-    volume: Number($(".sn-vol", row).value), start: Number($(".sn-start", row).value) || 0, end: Number($(".sn-end", row).value) || 0, offset: Number($(".sn-off", row).value) || 0,
-    fade_in: Number($(".sn-fi", row).value) || 0, fade_out: Number($(".sn-fo", row).value) || 0, loop: $(".sn-loop", row).getAttribute("aria-pressed") === "true" })) });
-  const dirty = () => { $(".sn-save", box).disabled = false; box.classList.add("dirty"); };
+  const read = () => ({ clip_volume: Number($(".sn-cv", box).value), tracks: $$(".sn-track", box).map((row) => ({ id: $(".sn-id", row).value, ...readMusic(row, "sn"),
+    start: Number($(".sn-start", row).value) || 0, end: Number($(".sn-end", row).value) || 0, offset: Number($(".sn-off", row).value) || 0 })) });
+  const dirty = savedCheck(read, $(".sn-save", box), box);
   box.addEventListener("input", (e) => {
     if (e.target.matches(".sn-cv")) $(".sn-cv-v", box).textContent = e.target.value + "%";
-    if (e.target.matches(".sn-vol")) $(".sn-vol-v", e.target.closest(".sn-track")).textContent = e.target.value + "%";
     dirty();
   });
   box.addEventListener("change", dirty);
-  box.addEventListener("click", (e) => {
-    const t = e.target.closest(".sn-loop");
-    if (t) { t.setAttribute("aria-pressed", String(t.getAttribute("aria-pressed") !== "true")); dirty(); }
-  });
+  wireMusic(box, "sn", dirty);
   $(".sn-proj", box)?.addEventListener("click", () => editStep(`Gave “${short(r.title)}” the project's sound again`, `reels/${r.id}`, { audio: null }, { audio: r.audio }, pagePath(), false).catch(() => {}));
   box.addEventListener("click", (e) => { if (e.target.closest(".sn-del")) { e.target.closest(".sn-track").remove(); $(".sn-add", box)?.removeAttribute("hidden"); dirty(); } });
   box.addEventListener("click", async (e) => {   // listen to a sound, or choose another one
     const play = e.target.closest(".sn-play"), change = e.target.closest(".sn-change");
     if (play) {
-      const row = play.closest(".sn-track"), a = (S.audio || []).find((x) => x.id === $(".sn-id", row).value);
+      const row = play.closest(".sn-track"), a = audioOf($(".sn-id", row).value);
       if (!a) return;
-      if (auPlaying?.dataset.id === a.id && !auPlaying.paused) { auPlaying.pause(); return; }
-      dropAudio(auPlaying);
-      auPlaying = new Audio("/" + a.url.split("/").map(encodeURIComponent).join("/")); auPlaying.dataset.id = a.id;
       const bar = $(".au-bar i", row);
-      auPlaying.ontimeupdate = () => { bar.style.width = (auPlaying.currentTime / (auPlaying.duration || a.duration || 1) * 100) + "%"; };
-      auPlaying.onplay = () => { $$(".sn-play", box).forEach((x) => { x.textContent = "▶"; }); play.textContent = "⏸"; };
-      auPlaying.onpause = () => { play.textContent = "▶"; };
-      auPlaying.onended = () => { play.textContent = "▶"; const done = auPlaying; auPlaying = null; dropAudio(done); };
-      auPlaying.play().catch(() => toast("Couldn't play it"));
+      playToggle(a.id, audUrl(a), { btn: play, group: $$(".sn-play", box), time: (au) => { bar.style.width = (au.currentTime / (au.duration || a.duration || 1) * 100) + "%"; } });
     }
     if (change) {
       const row = change.closest(".sn-track"), id = await pickAudio({ title: "Choose another sound" });
@@ -6167,13 +6003,14 @@ function wireSound(r) {
   $(".sn-add", box)?.addEventListener("click", async () => {
     const pickedId = await pickAudio({ title: "Add a sound" });
     if (!pickedId) return;
-    const first = (S.audio || []).find((x) => x.id === pickedId);
+    const first = audioOf(pickedId);
     $(".sn-tracks", box).insertAdjacentHTML("beforeend", trackRow({ id: first.id, volume: first.kind === "voice" ? 100 : 35, start: 0, offset: 0, fade_in: 0, fade_out: first.kind === "voice" ? 0 : 1, loop: first.kind !== "voice" }, $$(".sn-track", box).length));
     if ($$(".sn-track", box).length >= 8) $(".sn-add", box).hidden = true;
     dirty();
   });
   $(".sn-save", box).onclick = () => { box.classList.remove("dirty");
-    editStep(`Changed the sound of “${short(r.title)}”`, `reels/${r.id}`, { audio: read() }, { audio: r.audio ?? null }, pagePath(), false).then(() => toast("Saved. Rebuild to hear it.")).catch(() => {}); };
+    editStep(`Changed the sound of “${short(r.title)}”`, `reels/${r.id}`, { audio: read() }, { audio: r.audio ?? null }, pagePath(), false).then(() => { dirty.start(); toast("Saved. Rebuild to hear it."); }).catch(() => dirty()); };
+  dirty.start();
 }
 
 // ---- Voice & style: how a video is made by the studio (and the defaults for its scenes). Set on the project (every
@@ -6198,16 +6035,13 @@ function tplSelect(attr, cur, first, preferred = [], onlyPreferred = false) {
 // (reel.background_music = {id, volume, fade_in, fade_out}; mixed in at Compile, looped).
 function bgmSection(r) {
   const b = r.background_music || {}, music = (S.audio || []).filter((a) => (a.kind || "music") === "music");
-  const vol = b.volume ?? 12, fi = b.fade_in ?? 1, fo = b.fade_out ?? 2;
   return `<details class="pd-sec" id="cmp-bgm"><summary>Background music</summary>
     <div class="bgm" data-nodirty>
       <div class="muted" style="font-size:12px;margin-top:8px">One track that plays through the whole video, quietly in the background (looped if it's shorter), mixed in when you compile the video.</div>
       <div class="ss-grid" style="margin-top:8px">
         <label>Track</label><span class="row" style="gap:6px"><select class="bgm-id" style="flex:1"><option value="">None</option>${music.map((a) => `<option value="${esc(a.id)}" ${a.id === b.id ? "selected" : ""}>${esc(a.name)} · ${secs(a.duration)} s</option>`).join("")}</select>
           <button type="button" class="ghost small icon-only bgm-play" data-tip="Listen" aria-label="Listen">▶</button></span>
-        <label>Volume</label><span class="row" style="gap:8px"><input type="range" class="bgm-vol" min="0" max="40" step="1" value="${vol}" style="flex:1"><span class="bgm-vv">${vol}%</span></span>
-        <label>Fade in</label><span class="row" style="gap:6px"><input type="number" class="bgm-fi" min="0" max="10" step="0.5" value="${fi}" style="width:80px"><span class="muted" style="font-size:12px">s</span></span>
-        <label>Fade out</label><span class="row" style="gap:6px"><input type="number" class="bgm-fo" min="0" max="10" step="0.5" value="${fo}" style="width:80px"><span class="muted" style="font-size:12px">s</span></span>
+        ${musicFields("bgm", b, { max: 40, step: 1, def: { volume: 12, fade_in: 1, fade_out: 2 } })}
       </div>
       ${music.length ? "" : `<div class="muted" style="font-size:12px">No music yet: add some in <a href="/catalog/audios">Catalog → Audios</a> (or find free music with Openverse there).</div>`}
       <div class="row" style="margin-top:10px"><button type="button" class="bgm-save" disabled>Save</button></div>
@@ -6216,23 +6050,19 @@ function bgmSection(r) {
 function wireBgm(r) {
   const box = $("#cmp-bgm .bgm");
   if (!box) return;
-  const now = () => { const id = $(".bgm-id", box).value; return id ? { id, volume: Number($(".bgm-vol", box).value), fade_in: Number($(".bgm-fi", box).value) || 0, fade_out: Number($(".bgm-fo", box).value) || 0 } : null; };
-  const was = JSON.stringify(r.background_music ?? null);
-  const changed = () => { $(".bgm-vv", box).textContent = $(".bgm-vol", box).value + "%"; $(".bgm-save", box).disabled = JSON.stringify(now()) === was; box.closest("details").classList.toggle("dirty", JSON.stringify(now()) !== was); };
+  const now = () => { const id = $(".bgm-id", box).value; return id ? { id, ...readMusic(box, "bgm") } : null; };
+  const changed = savedCheck(now, $(".bgm-save", box), box.closest("details"));
+  wireMusic(box, "bgm", changed);
   box.addEventListener("input", changed); box.addEventListener("change", changed);
   $(".bgm-play", box).onclick = (e) => {   // listen at the chosen volume (one at a time; let go when stopped)
-    const b = e.currentTarget, a = (S.audio || []).find((x) => x.id === $(".bgm-id", box).value);
-    if (auPlaying && !auPlaying.paused && auPlaying.dataset.id === "bgm") { dropAudio(auPlaying); auPlaying = null; b.textContent = "▶"; return; }
-    if (!a) return toast("Pick a track first.");
-    dropAudio(auPlaying);
-    auPlaying = new Audio("/" + a.url.split("/").map(encodeURIComponent).join("/")); auPlaying.dataset.id = "bgm";
-    auPlaying.volume = Math.min(1, Number($(".bgm-vol", box).value) / 100);
-    auPlaying.onended = () => { b.textContent = "▶"; };
-    auPlaying.play().then(() => { b.textContent = "⏹"; }).catch(() => toast("Couldn't play it"));
+    const b = e.currentTarget, a = audioOf($(".bgm-id", box).value);
+    if (!a && !(LISTEN.id === "bgm" && !LISTEN.audio?.paused)) return toast("Pick a track first.");
+    playToggle("bgm", a ? audUrl(a) : "", { btn: b, icon: "⏹", drop: true, volume: Number($(".bgm-vol", box).value) });
   };
   $(".bgm-save", box).onclick = () => { box.closest("details").classList.remove("dirty");
     editStep(`Changed the background music of “${short(r.title)}”`, `reels/${r.id}`, { background_music: now() }, { background_music: r.background_music ?? null }, pagePath(), false)
-      .then(() => toast(now() ? "Saved: it plays under the whole video when you compile it" : "No background music")).catch(() => {}); };
+      .then(() => { changed.start(); toast(now() ? "Saved: it plays under the whole video when you compile it" : "No background music"); }).catch(() => changed()); };
+  changed.start();
 }
 // A video's template (Setup → Scene Settings): its project's own templates, and under Others only ＋ Add custom
 // template…, which opens a pop-up of every template (pickTemplate). A template chosen there is shown under Others.
@@ -6244,22 +6074,21 @@ function setupTemplate(r, p) {
     ${mine.length ? `<optgroup label="This project's">${mine.map(opt).join("")}</optgroup>` : ""}
     <optgroup label="Others">${other ? opt(other) : ""}<option value="__pick">＋ Add custom template…</option></optgroup></select>`;
 }
+// The template pickers' cards: a button to choose it, or (tick) a ticked box for each; the search goes over what they say.
+const tplPickMeta = (t) => `<span class="row" style="gap:4px"><span class="badge ${t.builtin ? "" : "ready"}">${t.builtin ? "built in" : "yours"}</span><span class="muted" style="font-size:11px">Needs: ${esc(needsText(t.needs))}</span></span>`;
+const tplPickCard = (t, ticked = null) => ticked === null
+  ? `<button type="button" class="tp-pick" data-tid="${esc(t.id)}"><b>${esc(t.name)}</b><span class="muted">${esc(t.note || "")}</span>
+      ${tplPickMeta(t)}</button>`
+  : `<label class="tp-pick tp-tick"><span class="row" style="gap:8px"><input type="checkbox" value="${esc(t.id)}" ${ticked ? "checked" : ""}><b>${esc(t.name)}</b></span>
+        <span class="muted">${esc(t.note || "")}</span>${tplPickMeta(t)}</label>`;
+const tplPickText = (t) => `${t.name} ${t.note || ""} ${t.builtin ? "built in" : "yours"} Needs: ${needsText(t.needs)}`;
+const tplPickBody = (list) => `<input type="search" class="tp-pick-q" data-pk-q placeholder="Search templates…" aria-label="Search templates">
+      <div class="tp-pick-grid" data-pk-list>${list}</div>`;
 // A pop-up of every template (built in and yours) to choose one, with a search; resolves to its id, or null.
 function pickTemplate(title) {
-  return new Promise((done) => {
-    let chosen = null;
-    const card = (t) => `<button type="button" class="tp-pick" data-tid="${esc(t.id)}"><b>${esc(t.name)}</b><span class="muted">${esc(t.note || "")}</span>
-      <span class="row" style="gap:4px"><span class="badge ${t.builtin ? "" : "ready"}">${t.builtin ? "built in" : "yours"}</span><span class="muted" style="font-size:11px">Needs: ${esc(needsText(t.needs))}</span></span></button>`;
-    modal(`<h2>${esc(title)}</h2><input type="search" class="tp-pick-q" placeholder="Search templates…" aria-label="Search templates">
-      <div class="tp-pick-grid">${TPL().templates.map(card).join("")}</div>
-      <div class="row between" style="margin-top:12px"><a href="/template/new" class="small">＋ Make a new template</a><button value="cancel" class="ghost" formnovalidate>Cancel</button></div>`, () => {});
-    const m = $("#modal"), root = $("#modal-body");
-    m.classList.add("wide"); root.dataset.nodirty = "";
-    m.addEventListener("close", () => { m.classList.remove("wide"); done(chosen); }, { once: true });
-    $$(".tp-pick", root).forEach((b) => b.onclick = () => { chosen = b.dataset.tid; m.close(); });
-    $(".tp-pick-q", root).oninput = (e) => { const q = e.target.value.toLowerCase(); $$(".tp-pick", root).forEach((b) => { b.hidden = !b.textContent.toLowerCase().includes(q); }); };
-    setTimeout(() => $(".tp-pick-q", root)?.focus(), 0);
-  });
+  return pickDialog({ title, items: TPL().templates, text: tplPickText, key: "tid", body: tplPickBody,
+    draw: (ok) => ok.map((t) => tplPickCard(t)).join(""),
+    foot: `<div class="row between" style="margin-top:12px"><a href="/template/new" class="small">＋ Make a new template</a><button value="cancel" class="ghost" formnovalidate>Cancel</button></div>` });
 }
 // The templates a project uses, as a list of the chosen ones (✕ takes one off) and ＋ Add templates (a pop-up with a
 // tick for each). Each chosen one carries a hidden ticked box [attr], so saving reads them as before.
@@ -6282,24 +6111,11 @@ function wireTplChosen(root) {
 }
 // A pop-up of every template with a tick each (and a search); resolves to the ticked ids, or null when cancelled.
 function pickTemplates(title, ids = []) {
-  return new Promise((done) => {
-    let result = null;
-    modal(`<h2>${esc(title)}</h2><input type="search" class="tp-pick-q" placeholder="Search templates…" aria-label="Search templates">
-      <div class="tp-pick-grid">${TPL().templates.map((t) => `<label class="tp-pick tp-tick"><span class="row" style="gap:8px"><input type="checkbox" value="${esc(t.id)}" ${ids.includes(t.id) ? "checked" : ""}><b>${esc(t.name)}</b></span>
-        <span class="muted">${esc(t.note || "")}</span><span class="row" style="gap:4px"><span class="badge ${t.builtin ? "" : "ready"}">${t.builtin ? "built in" : "yours"}</span><span class="muted" style="font-size:11px">Needs: ${esc(needsText(t.needs))}</span></span></label>`).join("")}</div>
-      <div class="row between" style="margin-top:12px"><span class="muted tp-n" style="font-size:12px"></span><span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Done</button></span></div>`,
-    () => { result = $$("#modal-body .tp-tick input:checked").map((x) => x.value); return true; });
-    const m = $("#modal"), root = $("#modal-body");
-    m.classList.add("wide"); root.dataset.nodirty = "";
-    m.addEventListener("close", () => { m.classList.remove("wide"); done(result); }, { once: true });
-    const count = () => { $(".tp-n", root).textContent = `${$$(".tp-tick input:checked", root).length} chosen`; };
-    root.addEventListener("change", count); count();
-    $(".tp-pick-q", root).oninput = (e) => { const q = e.target.value.toLowerCase(); $$(".tp-tick", root).forEach((b) => { b.hidden = !b.textContent.toLowerCase().includes(q); }); };
-    setTimeout(() => $(".tp-pick-q", root)?.focus(), 0);
-  });
+  return pickDialog({ title, items: TPL().templates, text: tplPickText, body: tplPickBody, multi: ids,
+    draw: (ok, ctx) => ok.map((t) => tplPickCard(t, ctx.chosen.has(t.id))).join(""),
+    foot: `<div class="row between" style="margin-top:12px"><span class="muted tp-n" style="font-size:12px"></span><span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Done</button></span></div>`,
+    onChange: (ctx) => { $("#modal-body .tp-n").textContent = `${ctx.chosen.size} chosen`; } });
 }
-// Which templates something uses (a project's list, a video's extra ones): one tick each.
-const tplTicks = (attr, ids = []) => `<div class="tp-ticks">${TPL().templates.map((t) => `<label class="check" style="margin:0"><input type="checkbox" ${attr} value="${esc(t.id)}" ${ids.includes(t.id) ? "checked" : ""}> ${esc(t.name)}${t.builtin ? "" : " <span class='muted'>(yours)</span>"}</label>`).join("")}</div>`;
 // A scene's own parts of its template (one per slot; empty = the template's own).
 function overrideFields(attr, overrides = {}, tplId = "") {
   const t = tplOf(tplId);
@@ -6345,7 +6161,7 @@ function styleFields(own = {}, above = SS_DEFAULTS, aboveName = "the project", p
       <option value="expressive" ${own.voice_style === "expressive" ? "selected" : ""}>Expressive: line by line, with emotions and pauses (new projects start with it)</option></select>`,
     voice_model: `<label>Voice model</label><select data-ss="voice_model"><option value="">${aboveName === null ? "The first voice model in Connections" : esc(same("voice_model"))}</option>${(S.local_models || []).filter((x) => x.role === "voice").map((x) => `<option value="${esc(x.id)}" ${own.voice_model === x.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>` };
   if (grouped) return rows;   // the caller puts them in its own sections (a video's Setup tab)
-  return `<div class="ss-grid">${["language", "voice", "subtitles", "template", "music_mood", "maker", "camera", "voice_style", "voice_model"].map((k) => rows[k]).join("")}</div>`;
+  return `<div class="ss-grid">${SS_KEYS.map((k) => rows[k]).join("")}</div>`;
 }
 // What the fields say: {key: value}; an empty one is null (= the level above's).
 function readStyle(root) {
@@ -6439,7 +6255,7 @@ function thumbSection(r, p) {
         <div class="row" style="gap:8px"><label class="small" style="margin:0;cursor:pointer;color:var(--accent)">Upload a picture…<input type="file" id="th-file" accept="image/png,image/jpeg,image/webp,image/heic" hidden></label>
           ${tpl ? `<button type="button" class="ghost small" id="th-tpl" data-tip="The project's template with this video's title written over it">Use the project's template</button>` : `<span class="muted" style="font-size:12px">A project-wide template: Edit project → YouTube.</span>`}
           ${t ? `<button type="button" class="ghost small" id="th-del">Remove</button>` : ""}${help("Sent with the YouTube upload. Load the video above to see the frame while you slide. YouTube takes custom thumbnails only from verified channels, and Shorts mostly ignore them; if it refuses, the video is still posted and the dashboard says so.")}</div>
-        ${!t && reelProject(r)?.thumb_mode === "pool" && r.thumb_pick ? `<div class="muted" style="font-size:12px">From the project: <b>${esc((S.images || []).find((x) => x.id === r.thumb_pick)?.name || "a picture")}</b> (given in turn) is used at upload, unless you choose another here.</div>` : ""}
+        ${!t && reelProject(r)?.thumb_mode === "pool" && r.thumb_pick ? `<div class="muted" style="font-size:12px">From the project: <b>${esc(imageOf(r.thumb_pick)?.name || "a picture")}</b> (given in turn) is used at upload, unless you choose another here.</div>` : ""}
       </div></div></details>`;
 }
 function wireThumb(r) {
@@ -6451,7 +6267,7 @@ function wireThumb(r) {
   $("#th-frame").onclick = () => step(`Set the YouTube thumbnail of “${short(r.title)}” to a frame`, () => call("POST", `reels/${r.id}/thumbnail`, { frame: Number($("#th-t").value) }));
   $("#th-tpl")?.addEventListener("click", () => step(`Made the YouTube thumbnail of “${short(r.title)}” from the project's template`, () => call("POST", `reels/${r.id}/thumbnail`, { project: true })));
   $("#th-file").onchange = (e) => { const f = e.target.files[0]; if (f) step(`Uploaded a YouTube thumbnail for “${short(r.title)}”`, () => call("POST", `reels/${r.id}/thumbnail/upload`, f, { "X-Filename": encodeURIComponent(f.name) })); };
-  $("#th-del")?.addEventListener("click", () => call("DELETE", `reels/${r.id}/thumbnail`).catch(() => {}));
+  $("#th-del")?.addEventListener("click", () => confirm("Remove this video's YouTube thumbnail? Its picture is deleted (make or upload another any time).") && call("DELETE", `reels/${r.id}/thumbnail`).catch(() => {}));
   $("#th-pick")?.addEventListener("click", async () => {
     const id = await pickImage({ title: "A thumbnail from your images", kind: "thumbnail" });
     if (id) step(`Set the YouTube thumbnail of “${short(r.title)}” from your images`, () => call("POST", `reels/${r.id}/thumbnail`, { image: id }));
@@ -6726,9 +6542,9 @@ const MORPH_FIELDS = {   // key: [min, max, default, label, place only]
   brightness: [-80, 80, 0, "Brighten / darken"], blur: [0, 20, 0, "Soften"], saturation: [-100, 100, 0, "Colour"], contrast: [-60, 60, 0, "Contrast"],
   grayscale: [0, 100, 0, "Black & white"], tint_amount: [0, 100, 0, "Tint"], vignette: [0, 100, 0, "Dark edges", true], focus_x: [0, 100, 50, "Focus across", true], focus_y: [0, 100, 50, "Focus up / down", true] };
 const MORPH_PRESETS = { none: ["None", {}], readable: ["Readable background", { brightness: -35, blur: 3 }], calm: ["Calm", { saturation: -40, contrast: -10, brightness: -8 }],
-  pop: ["Pop", { saturation: 35, contrast: 18 }], tinted: ["Tinted", { tint: "#4a6cf7", tint_amount: 35, grayscale: 30 }], bw: ["Black & white", { grayscale: 100, contrast: 10 }] };
+  pop: ["Pop", { saturation: 35, contrast: 18 }], tinted: ["Tinted", { tint: DEFAULT_TINT, tint_amount: 35, grayscale: 30 }], bw: ["Black & white", { grayscale: 100, contrast: 10 }] };
 const morphOn = (m) => !!m && Object.entries(m).some(([k, v]) => k === "flip" ? v === true : MORPH_FIELDS[k] ? Number(v) !== MORPH_FIELDS[k][2] : false);
-const hueOf = (hex) => { const n = parseInt(String(hex || "#4a6cf7").slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+const hueOf = (hex) => { const n = parseInt(String(hex || DEFAULT_TINT).slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
   if (!d) return 0; const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return Math.round(h * 60 + 360) % 360; };
 // Its CSS filter. tintAsFilter: the tint made with filters (a character or thing: it keeps its outline); the place has
 // a coloured layer on top instead (morphLayers).
@@ -6747,7 +6563,7 @@ function morphFilter(m, tintAsFilter = true) {
 function morphLayers(m) {
   if (!morphOn(m)) return "";
   const a = Number(m.tint_amount) || 0, vg = Number(m.vignette) || 0;
-  return (a ? `<div class="mo" style="background:${esc(m.tint || "#4a6cf7")};opacity:${(a / 100).toFixed(2)};mix-blend-mode:color"></div>` : "")
+  return (a ? `<div class="mo" style="background:${esc(m.tint || DEFAULT_TINT)};opacity:${(a / 100).toFixed(2)};mix-blend-mode:color"></div>` : "")
     + (vg ? `<div class="mo" style="background:radial-gradient(ellipse at center, transparent ${Math.round(70 - vg * 0.35)}%, rgba(0,0,0,${(0.25 + vg / 140).toFixed(2)}) 100%)"></div>` : "");
 }
 // A few words for what a morph does, for its badge (or its preset's name).
@@ -6886,7 +6702,7 @@ function morphEditor(key, im, m0) {
     <div class="mp-body">
       <div class="mp-presets">${Object.entries(MORPH_PRESETS).map(([k, [l]]) => `<button type="button" class="tog small" data-mp="${k}" aria-pressed="${(m.preset || (morphOn(m) ? "" : "none")) === k}">${esc(l)}</button>`).join("")}</div>
       <div class="ss-grid mp-grid">${["brightness", "blur", "saturation", "contrast", "grayscale"].map(row).join("")}
-        <label class="mp-l">Tint colour</label><span class="row" style="gap:8px"><input type="color" data-mf="tint" value="${esc(m.tint || "#4a6cf7")}"><input type="range" data-mf="tint_amount" min="0" max="100" step="1" value="${val("tint_amount")}" style="flex:1" aria-label="How much tint"><span class="mp-v" data-mv="tint_amount">${val("tint_amount")}</span></span>
+        <label class="mp-l">Tint colour</label><span class="row" style="gap:8px"><input type="color" data-mf="tint" value="${esc(m.tint || DEFAULT_TINT)}"><input type="range" data-mf="tint_amount" min="0" max="100" step="1" value="${val("tint_amount")}" style="flex:1" aria-label="How much tint"><span class="mp-v" data-mv="tint_amount">${val("tint_amount")}</span></span>
         ${place ? ["vignette", "focus_x", "focus_y"].map(row).join("") : ""}
         <label class="mp-l">Flip</label><label class="check" style="margin:0"><input type="checkbox" data-mf="flip" ${m.flip ? "checked" : ""}> Mirror it left to right</label></div>
       <div class="row" style="gap:8px;margin-top:8px;justify-content:flex-end"><button type="button" class="ghost small mp-reset">Reset</button><button type="button" class="small mp-save" disabled>Save</button></div>
@@ -6903,7 +6719,7 @@ function wireMorphs(el, r, c, i, base) {
       pic.style.transform = m.flip ? "scaleX(-1)" : "none";
       if (key === "place") $(".mp-img", box).style.backgroundPosition = `${m.focus_x ?? 50}% ${m.focus_y ?? 50}%`;
       $(".mp-layers", box).innerHTML = key === "place" ? morphLayers({ ...m, tint_amount: 0 }) : "";
-      $$("[data-mf]", box).forEach((f) => { const k = f.dataset.mf; if (f.type === "checkbox") f.checked = !!m.flip; else if (k === "tint") f.value = m.tint || "#4a6cf7"; else f.value = m[k] ?? MORPH_FIELDS[k][2]; });
+      $$("[data-mf]", box).forEach((f) => { const k = f.dataset.mf; if (f.type === "checkbox") f.checked = !!m.flip; else if (k === "tint") f.value = m.tint || DEFAULT_TINT; else f.value = m[k] ?? MORPH_FIELDS[k][2]; });
       $$("[data-mv]", box).forEach((x) => { x.textContent = m[x.dataset.mv] ?? MORPH_FIELDS[x.dataset.mv][2]; });
       $$("[data-mp]", box).forEach((b) => b.setAttribute("aria-pressed", String((m.preset || (morphOn(m) ? "" : "none")) === b.dataset.mp)));
       $(".mp-save", box).disabled = JSON.stringify(clean()) === was;
@@ -6958,11 +6774,7 @@ function scenePictures(r, c) {
 // into place; the list orders them front to back (⤒ ⤓ ↑ ↓) and (in a scene) hides them (👁); the one picked can be
 // moved, sized, turned and made see-through. Used in two places: the template editor's Cast (📐 Layers, kept on the cast
 // members) and a scene's own template (its pop-up → 📐 Layers, kept as the scene's images.layers).
-const reelFormat = (r) => r.format || "vertical";
 const LY_SEL = {};   // editor key → the picked layer
-const layerEditorHtml = (fmt = "9/16", note = "") => `<div class="ly-wrap"><div class="ly-stage-box"><div class="ly-stage" tabindex="0" style="aspect-ratio:${fmt}" aria-label="The scene: drag a picture to move it"></div>
-    <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small ly-play" data-tip="Play it with these layers">▶ Play</button><span class="muted" style="font-size:11px">held when all are in, before anyone leaves</span></div></div>
-  <div class="ly-side">${note ? `<div class="muted" style="font-size:12px;margin-bottom:6px">${note}</div>` : ""}<div class="ly-list"></div><div class="ly-fields"></div></div></div>`;
 // opts: id (for the picked layer), parts() → {slots, settings, content, duration} drawn as it is now, read(key) → its
 // values, put(key, field, value | null), nameOf(key), range(key, field) → [min, max], hide (scene only), changed().
 function layerEditor(box, opts) {
@@ -7059,8 +6871,9 @@ function layerEditor(box, opts) {
 // A scene's pictures' names, for the layer list.
 const scenePicName = (r, c, key) => { const [kind, k] = key.split("."), id = (c.images?.[kind] || [])[Number(k)], word = kind === "characters" ? "Character" : "Thing";
   return `${kind === "characters" ? "👤" : "◆"} ${id ? picOf(r, id)?.name || `${word} ${Number(k) + 1}` : `${word} ${Number(k) + 1}`}`; };
-const SCENE_LY_RANGE = { x: [-20, 120], size: [5, 150], rotate: [-180, 180], opacity: [5, 100] };
-const sceneLyRange = (key, f) => f === "y" ? (key.startsWith("characters.") ? [-30, 60] : [-20, 120]) : f === "size" && key.startsWith("things.") ? [2, 150] : SCENE_LY_RANGE[f];
+// Where a character or thing can be put (the server checks the same): one set for a template's cast and a scene's layers.
+const LY_RANGE = { x: [-20, 120], rotate: [-180, 180], opacity: [5, 100], z: [0, 99] };
+const lyRange = (key, f) => { const ch = key.startsWith("characters."); return f === "y" ? (ch ? [-30, 60] : [-20, 120]) : f === "size" ? (ch ? [5, 150] : [2, 150]) : LY_RANGE[f]; };
 // Who makes this clip: an online site (copy its prompt and open the site), or this Mac (a local renderer, or the
 // studio from a template, or a custom scene), where there's no site to paste into.
 function clipMaker(c, site) {
@@ -7126,9 +6939,7 @@ function clipTabs(html) {
   }
   if (!panes.some(([id]) => id === RE.ctab)) RE.ctab = panes[0][0];
   $$(".cs-pane", sec).forEach((x) => { x.hidden = x.id !== RE.ctab; });
-  const nav = document.createElement("nav"); nav.className = "re-tabs cs-tabs"; nav.setAttribute("role", "tablist");
-  nav.innerHTML = panes.map(([id, label]) => `<button type="button" role="tab" class="re-tab ${id === RE.ctab ? "on" : ""}" data-ctab="${id}" aria-selected="${id === RE.ctab}">${esc(label)}</button>`).join("");
-  sec.firstElementChild.after(nav);
+  sec.firstElementChild.insertAdjacentHTML("afterend", tabBar(panes.map(([id, label]) => [id, esc(label)]), RE.ctab, { attr: "ctab", cls: "cs-tabs" }));
   return t.innerHTML;
 }
 // ---- Compile: the video joins the build queue (one video is built at a time, in the order asked, while you keep
@@ -7147,7 +6958,7 @@ const BUSY_BUILD = (st) => st === "queued" || st === "running" || st === "prepar
 // fails. Answers {done: [names], failed: {name, why} | null}. Project cards are read again after (the page's copy).
 async function generateDue(rid, due, onStep = () => {}, stopped = () => false) {
   const out = { done: [], failed: null };
-  const r = REELS_FULL[rid] || (S.reels || []).find((x) => x.id === rid);
+  const r = REELS_FULL[rid] || reelOf(rid);
   for (let n = 0; n < due.length; n++) {
     if (stopped()) break;
     const g = due[n], gp = g.owner === "project" ? `projects/${reelProject(r)?.id}` : `reels/${rid}`;
@@ -7327,7 +7138,7 @@ async function buildsPoll() {
   }
 }
 function buildsList() {
-  const title = (id) => S.reels.find((x) => x.id === id)?.title || id, proj = (id) => S.reels.find((x) => x.id === id)?.project;
+  const title = (id) => reelOf(id)?.title || id, proj = (id) => reelOf(id)?.project;
   return `<div class="bq-list">${BUILDS.jobs.length ? BUILDS.jobs.map((j) => `<div class="bq-job"><span class="badge ${j.state === "building" ? "ready" : "waiting"}">${j.state === "building" ? `building ${Math.round(j.percent || 0)}%` : `${ordinal(j.position)} in line`}</span>
       <a href="/${esc(proj(j.video) || "")}/${esc(j.video)}" class="grow">${esc(title(j.video))}</a>${j.state === "building" && j.now ? `<span class="muted" style="font-size:12px">${esc(j.now)}</span>` : ""}
       <button type="button" class="ghost small bq-cancel" data-bq="${esc(j.video)}">Cancel</button></div>`).join("") : `<div class="muted">Nothing is building.</div>`}</div>`;
@@ -7355,255 +7166,152 @@ async function exportVideo(r) {
   $(".ex-dl", root).onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
 }
 
-// ---- Import: fill this video from JSON (pasted, a file, another video's export) or a plain script; checked by the
-// server first, which lists every problem with a fix to choose (a picture that isn't in your images, a template
-// that isn't there, a field it doesn't know…); then imported. Undo puts the video back as it was.
-const IMP = { tab: "paste", text: "", mode: "update", extra: false, check: null };
-let VIDEO_FORMAT = null;
-async function importVideo(r) {
-  IMP.check = null;
-  const TABS = [["paste", "Paste JSON"], ["file", "JSON file"], ["video", "Another video"], ["script", "Plain script"], ["format", "Format"]];
-  const others = S.reels.filter((x) => x.id !== r.id);
+// ---- Import from JSON: one pop-up for the three ways in (2026-12-01): into a video (⤓ Import), a new video in a project
+// (New video → Import from JSON) and a new project (New project → Import from JSON). Paste it, load a file, load another
+// video, or make it from a plain script; the server checks it first (every problem with a fix to choose), then Import
+// makes it. cfg says what differs: its tabs, its format, what Check and Import call.
+let VIDEO_FORMAT = null, PROJECT_FORMAT = null;
+const loadFormats = async (project) => {
+  [VIDEO_FORMAT, PROJECT_FORMAT] = await Promise.all([VIDEO_FORMAT || fetch("/video-format.json").then((x) => x.json()).catch(() => ({})),
+    !project ? PROJECT_FORMAT : PROJECT_FORMAT || fetch("/project-format.json").then((x) => x.json()).catch(() => ({}))]);
+};
+const IMPORT_MAX_BYTES = 8e6;
+function jsonImportDialog(cfg) {
+  const st = cfg.state, project = cfg.kind === "project";
+  st.check = null;
   const body = () => {
-    if (IMP.tab === "format") return `<div class="imp-format">${VIDEO_FORMAT ? formatTable(VIDEO_FORMAT) : `<div class="muted">Loading…</div>`}</div>
-      <div class="row" style="margin-top:10px;gap:8px"><button type="button" class="ghost small imp-copy-format">Copy the format</button><button type="button" class="ghost small imp-copy-example">Copy an example</button><a href="/video-format.json" target="_blank" rel="noopener" class="small">Open it ↗</a></div>`;
-    const pre = IMP.tab === "file" ? `<label class="ghost-btn small" style="margin-top:8px">Choose a .json file…<input type="file" class="imp-file" accept=".json,application/json" hidden></label>`
-      : IMP.tab === "video" ? `<div class="row" style="gap:8px;margin-top:8px"><select class="imp-from" style="flex:1">${others.map((x) => `<option value="${esc(x.id)}">${esc(x.title)} · ${esc(projectOf(x.project)?.name || "")}</option>`).join("")}</select><button type="button" class="ghost small imp-load" ${others.length ? "" : "disabled"}>Load it</button></div>
-          <div class="muted" style="font-size:12px;margin-top:4px">Its setup, images and scenes are loaded below (without its scenes' ids, so they're put into this video's scenes in order).</div>`
-      : IMP.tab === "script" ? `<textarea class="imp-script" rows="6" placeholder="Paste a script: each paragraph (a blank line between) becomes a scene, spoken as its narration." style="margin-top:8px"></textarea>
+    if (st.tab === "format") return `<div class="imp-format">${project ? (PROJECT_FORMAT ? formatTable(PROJECT_FORMAT) + `<p class="muted" style="font-size:12px">Each video in <code>videos</code> is in the video format:</p>${VIDEO_FORMAT ? formatTable(VIDEO_FORMAT) : ""}` : `<div class="muted">Loading…</div>`)
+        : VIDEO_FORMAT ? formatTable(VIDEO_FORMAT) : `<div class="muted">Loading…</div>`}</div>
+      <div class="row" style="margin-top:10px;gap:8px"><button type="button" class="ghost small imp-copy-format">Copy the format</button><button type="button" class="ghost small imp-copy-example">Copy an example</button><a href="/${cfg.kind}-format.json" target="_blank" rel="noopener" class="small">Open it ↗</a>${project ? `<a href="/video-format.json" target="_blank" rel="noopener" class="small">The video format ↗</a>` : ""}</div>`;
+    const others = cfg.others?.() || [];
+    const pre = st.tab === "file" ? `<label class="ghost-btn small" style="margin-top:8px">Choose a .json file…<input type="file" class="imp-file" accept=".json,application/json" hidden></label>`
+      : st.tab === "video" ? `<div class="row" style="gap:8px;margin-top:8px"><select class="imp-from" style="flex:1">${others.map((x) => `<option value="${esc(x.id)}">${esc(x.title)} · ${esc(projectOf(x.project)?.name || "")}</option>`).join("")}</select><button type="button" class="ghost small imp-load" ${others.length ? "" : "disabled"}>Load it</button></div>
+          <div class="muted" style="font-size:12px;margin-top:4px">${cfg.videoHint}</div>`
+      : st.tab === "script" ? `<textarea class="imp-script" rows="6" placeholder="Paste a script: each paragraph (a blank line between) becomes a scene, spoken as its narration." style="margin-top:8px"></textarea>
           <div class="row" style="margin-top:6px"><button type="button" class="ghost small imp-make">Make scenes from it</button></div>` : "";
-    return `${pre}<textarea class="imp-json" rows="12" spellcheck="false" placeholder='{"title": "…", "scenes": [{"narration": "…"}]}' style="margin-top:8px;font-family:ui-monospace,monospace;font-size:12px">${esc(IMP.text)}</textarea>
+    return `${pre}<textarea class="imp-json" rows="${cfg.rows || 14}" spellcheck="false" placeholder='${cfg.placeholder}' style="margin-top:8px;font-family:ui-monospace,monospace;font-size:12px">${esc(st.text)}</textarea>
       <div class="imp-err err" style="font-size:12px"></div>
-      <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><label class="b-range">Scenes <select class="imp-mode"><option value="update" ${IMP.mode === "update" ? "selected" : ""}>Put into this video's scenes, in order (or by id), and add the rest</option><option value="append" ${IMP.mode === "append" ? "selected" : ""}>Add them after this video's scenes</option></select></label>
-        <label class="check" ${IMP.mode === "update" ? "" : "hidden"}><input type="checkbox" class="imp-extra" ${IMP.extra ? "checked" : ""}> Remove this video's scenes the JSON doesn't have</label></div>
-      <div class="imp-check">${IMP.check ? checkView(IMP.check) : ""}</div>`;
+      ${cfg.options ? cfg.options() : ""}
+      <div class="imp-check">${st.check ? checkView(st.check) + (st.check.blocked ? `<div class="err" style="font-size:12px">${esc(st.check.blocked)}</div>` : "") : ""}</div>`;
   };
-  modal(`<h2>Import into “${esc(short(r.title))}”</h2>
-    <nav class="re-tabs imp-tabs" role="tablist" aria-label="Import from">${TABS.map(([k, l]) => `<button type="button" role="tab" class="re-tab ${k === IMP.tab ? "on" : ""}" data-imp="${k}" aria-selected="${k === IMP.tab}">${l}</button>`).join("")}</nav>
+  modal(`<h2>${cfg.title}</h2>
+    ${tabBar(cfg.tabs, st.tab, { attr: "imp", cls: "imp-tabs", label: "Import from" })}
     <div class="imp-body"></div>
-    <div class="row" style="margin-top:12px;justify-content:space-between;gap:8px"><span class="muted" style="font-size:12px">Checked first: nothing changes until you press Import.</span>
-      <span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="ghost imp-go-check">Check</button><button type="button" class="imp-go" disabled>Import</button></span></div>`, () => {});
+    <div class="row" style="margin-top:12px;justify-content:space-between;gap:8px"><span class="muted" style="font-size:12px">Checked first: ${cfg.makes ? "nothing is made" : "nothing changes"} until you press Import.</span>
+      <span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="ghost imp-go-check">Check</button><button type="button" class="imp-go" disabled>Import</button></span></div>`, () => {}, { cls: "wide", nodirty: true });
   const m = $("#modal"), root = $("#modal-body");
-  m.classList.add("wide"); root.dataset.nodirty = "1";
-  m.addEventListener("close", () => m.classList.remove("wide"), { once: true });
+  const unchecked = () => { st.check = null; $(".imp-check", root).innerHTML = ""; $(".imp-go", root).disabled = true; };
   const parse = () => {
-    const t = ($(".imp-json", root)?.value ?? IMP.text).trim();
-    IMP.text = t;
+    const t = ($(".imp-json", root)?.value ?? st.text).trim();
+    st.text = t;
     if (!t) { $(".imp-err", root).textContent = "Paste or load some JSON first."; return null; }
-    try { const d = JSON.parse(t); if (!d || typeof d !== "object" || Array.isArray(d)) throw new Error("it must be an object, {…}: a video"); $(".imp-err", root).textContent = ""; return d; }
+    try { const d = JSON.parse(t); if (!d || typeof d !== "object" || Array.isArray(d)) throw new Error(`it must be an object, {…}: a ${cfg.kind}`); $(".imp-err", root).textContent = ""; return d; }
     catch (e) { $(".imp-err", root).textContent = `That isn't valid JSON: ${e.message}`; return null; }
   };
+  const copy = async (what, text) => { try { await navigator.clipboard.writeText(text); toast(`Copied ${what}`); } catch { toast("Couldn't copy"); } };
   const draw = () => {
     $(".imp-body", root).innerHTML = body();
-    $$("[data-imp]", root).forEach((b) => { b.classList.toggle("on", b.dataset.imp === IMP.tab); b.setAttribute("aria-selected", b.dataset.imp === IMP.tab); });
-    $(".imp-go", root).disabled = !IMP.check || IMP.tab === "format";
-    $(".imp-go-check", root).hidden = IMP.tab === "format";
-    $(".imp-json", root)?.addEventListener("input", () => { IMP.check = null; $(".imp-check", root).innerHTML = ""; $(".imp-go", root).disabled = true; });
-    $(".imp-mode", root)?.addEventListener("change", (e) => { IMP.mode = e.target.value; IMP.text = $(".imp-json", root).value; IMP.check = null; draw(); });
-    $(".imp-extra", root)?.addEventListener("change", (e) => { IMP.extra = e.target.checked; IMP.check = null; $(".imp-check", root).innerHTML = ""; $(".imp-go", root).disabled = true; });
-    $(".imp-file", root)?.addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; if (f.size > 2e6) return toast("That file is over 2 MB"); IMP.text = await f.text(); IMP.check = null; draw(); toast(`Loaded ${f.name}: press Check`); });
+    $(".imp-go", root).disabled = !st.check || !!st.check.blocked || st.tab === "format";
+    $(".imp-go-check", root).hidden = st.tab === "format";
+    $(".imp-json", root)?.addEventListener("input", unchecked);
+    cfg.wireOptions?.(root, { draw, unchecked });
+    $(".imp-file", root)?.addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; if (f.size > IMPORT_MAX_BYTES) return toast(`That file is over ${fmtBytes(IMPORT_MAX_BYTES)}`); st.text = await f.text(); st.check = null; draw(); toast(`Loaded ${f.name}: press Check`); });
     $(".imp-load", root)?.addEventListener("click", async () => {
       const d = await call("GET", `reels/${$(".imp-from", root).value}/export`).catch(() => null);
       if (!d) return;
-      (d.scenes || []).forEach((x) => { delete x.id; });   // into this video's scenes in order, not the other video's
-      IMP.text = JSON.stringify(d, null, 2); IMP.check = null; draw(); toast("Loaded: press Check");
+      (d.scenes || []).forEach((x) => { delete x.id; });   // new scenes (into a video: its scenes in order), not the other video's
+      st.text = JSON.stringify(d, null, 2); st.check = null; draw(); toast("Loaded: press Check");
     });
     $(".imp-make", root)?.addEventListener("click", () => {
       const t = $(".imp-script", root).value.trim();
       if (!t) return toast("Paste a script first.");
       const scenes = t.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean).map((x) => ({ narration: x }));
-      IMP.text = JSON.stringify({ format: "pixel-studios-video", version: 1, script: t, scenes }, null, 2); IMP.check = null; draw();
+      st.text = JSON.stringify({ format: "pixel-studios-video", version: 1, script: t, scenes }, null, 2); st.check = null; draw();
       toast(`${scenes.length} scene${scenes.length === 1 ? "" : "s"}: press Check`);
     });
-    $(".imp-copy-format", root)?.addEventListener("click", async () => { try { await navigator.clipboard.writeText(JSON.stringify(VIDEO_FORMAT, null, 2)); toast("Copied the format"); } catch { toast("Couldn't copy"); } });
-    $(".imp-copy-example", root)?.addEventListener("click", async () => { try { await navigator.clipboard.writeText(JSON.stringify(VIDEO_FORMAT?.examples?.[0] || {}, null, 2)); toast("Copied an example"); } catch { toast("Couldn't copy"); } });
+    $(".imp-copy-format", root)?.addEventListener("click", () => copy(project ? "the formats (project and video)" : "the format", JSON.stringify(project ? { project: PROJECT_FORMAT, video: VIDEO_FORMAT } : VIDEO_FORMAT, null, 2)));
+    $(".imp-copy-example", root)?.addEventListener("click", () => copy("an example", JSON.stringify((project ? PROJECT_FORMAT : VIDEO_FORMAT)?.examples?.[0] || {}, null, 2)));
   };
-  $$("[data-imp]", root).forEach((b) => b.onclick = async () => {
-    if ($(".imp-json", root)) IMP.text = $(".imp-json", root).value;
-    IMP.tab = b.dataset.imp; draw();
-    if (IMP.tab === "format" && !VIDEO_FORMAT) { VIDEO_FORMAT = await fetch("/video-format.json").then((x) => x.json()).catch(() => ({})); draw(); }
+  wireTabBar(root, "imp", async (k) => {
+    if (k === "setup") { m.close(); cfg.setup(); return; }
+    if ($(".imp-json", root)) st.text = $(".imp-json", root).value;
+    st.tab = k; draw();
+    if (st.tab === "format" && (!VIDEO_FORMAT || (project && !PROJECT_FORMAT))) { await loadFormats(project); draw(); }
   });
   const choices = () => Object.fromEntries($$("[data-issue]", root).map((x) => [x.dataset.issue, x.value]));
   $(".imp-go-check", root).onclick = async () => {
     const doc = parse();
     if (!doc) return;
-    const d = await call("POST", `reels/${r.id}/import`, { doc, apply: false, mode: IMP.mode, remove_extra: IMP.extra }).catch(() => null);
+    const d = await cfg.check(doc).catch(() => null);
     if (!d) return;
-    IMP.check = d;
-    $(".imp-check", root).innerHTML = checkView(d);
-    $(".imp-go", root).disabled = false;
+    st.check = d;
+    $(".imp-check", root).innerHTML = checkView(d) + (d.blocked ? `<div class="err" style="font-size:12px">${esc(d.blocked)}</div>` : "");
+    $(".imp-go", root).disabled = !!d.blocked;
   };
   $(".imp-go", root).onclick = async () => {
     const doc = parse();
     if (!doc) return;
-    const before = await call("GET", `reels/${r.id}/export`).catch(() => null);
-    if (!before) return;
-    const ch = choices();
-    let res = null;
-    const done = await act(`Imported into “${short(r.title)}”`, async () => { res = await call("POST", `reels/${r.id}/import`, { doc, apply: true, mode: IMP.mode, remove_extra: IMP.extra, choices: ch }); return res; },
-      () => call("POST", `reels/${r.id}/import`, { doc: before, apply: true, mode: "update", remove_extra: true })).catch(() => null);
-    if (!done) return;
-    const left = (res.issues || []).filter((x) => String(x.id).startsWith("apply:"));
+    const b = $(".imp-go", root); b.disabled = true; b.textContent = "Importing…";
+    const ok = await cfg.apply(doc, choices()).catch(() => null);
+    b.textContent = "Import";
+    if (!ok) { b.disabled = false; return; }
     m.close();
-    IMP.text = ""; IMP.check = null;
-    toast(left.length ? `Imported, but ${left.length} part${left.length === 1 ? "" : "s"} couldn't be saved: ${left[0].problem}` : "Imported");
+    st.text = ""; st.check = null;
+    ok();   // its own toast and where to go
   };
   draw();
 }
-// ---- New video → Import from JSON: a whole video (its setup, images, music and every scene) in this project, from one
-// video document (static/video-format.json): checked against the project first, then made, and opened.
+// ⤓ Import into this video: its scenes in order (or by id) or after its own; undo puts the video back as it was.
+const IMP = { tab: "paste", text: "", mode: "update", extra: false, check: null };
+function importVideo(r) {
+  jsonImportDialog({ state: IMP, kind: "video", title: `Import into “${esc(short(r.title))}”`, rows: 12,
+    tabs: [["paste", "Paste JSON"], ["file", "JSON file"], ["video", "Another video"], ["script", "Plain script"], ["format", "Format"]],
+    others: () => S.reels.filter((x) => x.id !== r.id), videoHint: "Its setup, images and scenes are loaded below (without its scenes' ids, so they're put into this video's scenes in order).",
+    placeholder: '{"title": "…", "scenes": [{"narration": "…"}]}',
+    options: () => `<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><label class="b-range">Scenes <select class="imp-mode"><option value="update" ${IMP.mode === "update" ? "selected" : ""}>Put into this video's scenes, in order (or by id), and add the rest</option><option value="append" ${IMP.mode === "append" ? "selected" : ""}>Add them after this video's scenes</option></select></label>
+        <label class="check" ${IMP.mode === "update" ? "" : "hidden"}><input type="checkbox" class="imp-extra" ${IMP.extra ? "checked" : ""}> Remove this video's scenes the JSON doesn't have</label></div>`,
+    wireOptions: (root, { draw, unchecked }) => {
+      $(".imp-mode", root)?.addEventListener("change", (e) => { IMP.mode = e.target.value; IMP.text = $(".imp-json", root).value; IMP.check = null; draw(); });
+      $(".imp-extra", root)?.addEventListener("change", (e) => { IMP.extra = e.target.checked; unchecked(); });
+    },
+    check: (doc) => call("POST", `reels/${r.id}/import`, { doc, apply: false, mode: IMP.mode, remove_extra: IMP.extra }),
+    apply: async (doc, choices) => {
+      const before = await call("GET", `reels/${r.id}/export`);
+      let res = null;
+      await act(`Imported into “${short(r.title)}”`, async () => { res = await call("POST", `reels/${r.id}/import`, { doc, apply: true, mode: IMP.mode, remove_extra: IMP.extra, choices }); return res; },
+        () => call("POST", `reels/${r.id}/import`, { doc: before, apply: true, mode: "update", remove_extra: true }));
+      const left = (res.issues || []).filter((x) => String(x.id).startsWith("apply:"));
+      return () => toast(left.length ? `Imported, but ${left.length} part${left.length === 1 ? "" : "s"} couldn't be saved: ${left[0].problem}` : "Imported");
+    } });
+}
+// New video → Import from JSON: a whole video (its setup, images, music and every scene) in this project, then opened.
 const VIMP = { tab: "paste", text: "", check: null };
 document.addEventListener("click", (e) => { const b = e.target.closest("#modal-body .nv-import"); if (b) { const p = projectOf(b.dataset.pid); $("#modal").close(); if (p) importNewVideo(p); } });
 function importNewVideo(p) {
-  VIMP.check = null;
-  const TABS = [["setup", "Set it up"], ["paste", "Paste JSON"], ["file", "JSON file"], ["video", "Another video"], ["format", "Format"]];
-  const others = S.reels;
-  const body = () => {
-    if (VIMP.tab === "format") return `<div class="imp-format">${VIDEO_FORMAT ? formatTable(VIDEO_FORMAT) : `<div class="muted">Loading…</div>`}</div>
-      <div class="row" style="margin-top:10px;gap:8px"><button type="button" class="ghost small vimp-copy-format">Copy the format</button><button type="button" class="ghost small vimp-copy-example">Copy an example</button><a href="/video-format.json" target="_blank" rel="noopener" class="small">Open it ↗</a></div>`;
-    const pre = VIMP.tab === "file" ? `<label class="ghost-btn small" style="margin-top:8px">Choose a .json file…<input type="file" class="vimp-file" accept=".json,application/json" hidden></label>`
-      : VIMP.tab === "video" ? `<div class="row" style="gap:8px;margin-top:8px"><select class="vimp-from" style="flex:1">${others.map((x) => `<option value="${esc(x.id)}">${esc(x.title)} · ${esc(projectOf(x.project)?.name || "")}</option>`).join("")}</select><button type="button" class="ghost small vimp-load" ${others.length ? "" : "disabled"}>Load it</button></div>
-          <div class="muted" style="font-size:12px;margin-top:4px">A copy of its setup, images and scenes, as a new video here.</div>` : "";
-    return `${pre}<textarea class="imp-json vimp-json" rows="14" spellcheck="false" placeholder='{"title": "…", "setup": {…}, "images": […], "scenes": [{"narration": "…"}]}' style="margin-top:8px;font-family:ui-monospace,monospace;font-size:12px">${esc(VIMP.text)}</textarea>
-      <div class="imp-err err" style="font-size:12px"></div>
-      <div class="imp-check">${VIMP.check ? checkView(VIMP.check) : ""}</div>`;
-  };
-  modal(`<h2>New video in “${esc(p.name)}” from JSON</h2>
-    <nav class="re-tabs imp-tabs" role="tablist" aria-label="Import from">${TABS.map(([k, l]) => `<button type="button" role="tab" class="re-tab ${k === VIMP.tab ? "on" : ""}" data-vimp="${k}" aria-selected="${k === VIMP.tab}">${l}</button>`).join("")}</nav>
-    <div class="imp-body"></div>
-    <div class="row" style="margin-top:12px;justify-content:space-between;gap:8px"><span class="muted" style="font-size:12px">Checked first: nothing is made until you press Import.</span>
-      <span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="ghost vimp-go-check">Check</button><button type="button" class="vimp-go" disabled>Import</button></span></div>`, () => {});
-  const m = $("#modal"), root = $("#modal-body");
-  m.classList.add("wide"); root.dataset.nodirty = "1";
-  m.addEventListener("close", () => m.classList.remove("wide"), { once: true });
-  const parse = () => {
-    const t = ($(".vimp-json", root)?.value ?? VIMP.text).trim();
-    VIMP.text = t;
-    if (!t) { $(".imp-err", root).textContent = "Paste or load some JSON first."; return null; }
-    try { const d = JSON.parse(t); if (!d || typeof d !== "object" || Array.isArray(d)) throw new Error("it must be an object, {…}: a video"); $(".imp-err", root).textContent = ""; return d; }
-    catch (e) { $(".imp-err", root).textContent = `That isn't valid JSON: ${e.message}`; return null; }
-  };
-  const draw = () => {
-    $(".imp-body", root).innerHTML = body();
-    $$("[data-vimp]", root).forEach((b) => { b.classList.toggle("on", b.dataset.vimp === VIMP.tab); b.setAttribute("aria-selected", b.dataset.vimp === VIMP.tab); });
-    $(".vimp-go", root).disabled = !VIMP.check || VIMP.tab === "format";
-    $(".vimp-go-check", root).hidden = VIMP.tab === "format";
-    $(".vimp-json", root)?.addEventListener("input", () => { VIMP.check = null; $(".imp-check", root).innerHTML = ""; $(".vimp-go", root).disabled = true; });
-    $(".vimp-file", root)?.addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; if (f.size > 2e6) return toast("That file is over 2 MB"); VIMP.text = await f.text(); VIMP.check = null; VIMP.tab = "paste"; draw(); toast(`Loaded ${f.name}: press Check`); });
-    $(".vimp-load", root)?.addEventListener("click", async () => {
-      const d = await call("GET", `reels/${$(".vimp-from", root).value}/export`).catch(() => null);
-      if (!d) return;
-      (d.scenes || []).forEach((x) => { delete x.id; });
-      VIMP.text = JSON.stringify(d, null, 2); VIMP.check = null; VIMP.tab = "paste"; draw(); toast("Loaded: press Check");
-    });
-    $(".vimp-copy-format", root)?.addEventListener("click", async () => { try { await navigator.clipboard.writeText(JSON.stringify(VIDEO_FORMAT, null, 2)); toast("Copied the format"); } catch { toast("Couldn't copy"); } });
-    $(".vimp-copy-example", root)?.addEventListener("click", async () => { try { await navigator.clipboard.writeText(JSON.stringify(VIDEO_FORMAT?.examples?.[0] || {}, null, 2)); toast("Copied an example"); } catch { toast("Couldn't copy"); } });
-  };
-  $$("[data-vimp]", root).forEach((b) => b.onclick = async () => {
-    if (b.dataset.vimp === "setup") { m.close(); newVideoDialog(p); return; }
-    if ($(".vimp-json", root)) VIMP.text = $(".vimp-json", root).value;
-    VIMP.tab = b.dataset.vimp; draw();
-    if (VIMP.tab === "format" && !VIDEO_FORMAT) { VIDEO_FORMAT = await fetch("/video-format.json").then((x) => x.json()).catch(() => ({})); draw(); }
-  });
-  const choices = () => Object.fromEntries($$("[data-issue]", root).map((x) => [x.dataset.issue, x.value]));
-  $(".vimp-go-check", root).onclick = async () => {
-    const doc = parse();
-    if (!doc) return;
-    const d = await call("POST", "reels/import", { project_id: p.id, doc, apply: false }).catch(() => null);
-    if (!d) return;
-    VIMP.check = d;
-    $(".imp-check", root).innerHTML = checkView(d);
-    $(".vimp-go", root).disabled = false;
-  };
-  $(".vimp-go", root).onclick = async () => {
-    const doc = parse();
-    if (!doc) return;
-    const b = $(".vimp-go", root); b.disabled = true; b.textContent = "Importing…";
-    const d = await call("POST", "reels/import", { project_id: p.id, doc, apply: true, choices: choices() }).catch(() => null);
-    b.textContent = "Import";
-    if (!d) { b.disabled = false; return; }
-    m.close();
-    VIMP.text = ""; VIMP.check = null;
-    const left = d.issues || [];
-    toast(`Made “${d.reel?.title}”${left.length ? `; ${left.length} part${left.length === 1 ? "" : "s"} couldn't be saved: ${left[0].problem}` : ""}`);
-    if (d.reel?.id) go(p.id, d.reel.id);
-  };
-  draw();
+  jsonImportDialog({ state: VIMP, kind: "video", makes: true, title: `New video in “${esc(p.name)}” from JSON`, setup: () => newVideoDialog(p),
+    tabs: [["setup", "Set it up"], ["paste", "Paste JSON"], ["file", "JSON file"], ["video", "Another video"], ["format", "Format"]],
+    others: () => S.reels, videoHint: "A copy of its setup, images and scenes, as a new video here.",
+    placeholder: '{"title": "…", "setup": {…}, "images": […], "scenes": [{"narration": "…"}]}',
+    check: (doc) => call("POST", "reels/import", { project_id: p.id, doc, apply: false }),
+    apply: async (doc, choices) => {
+      const d = await call("POST", "reels/import", { project_id: p.id, doc, apply: true, choices });
+      const left = d.issues || [];
+      return () => { toast(`Made “${d.reel?.title}”${left.length ? `; ${left.length} part${left.length === 1 ? "" : "s"} couldn't be saved: ${left[0].problem}` : ""}`); if (d.reel?.id) go(p.id, d.reel.id); };
+    } });
 }
-// ---- New project → Import from JSON: a whole project (its settings, common images and every video with its scenes)
-// from one document (static/project-format.json), checked first like a video's import, then made.
+// New project → Import from JSON: a whole project (its settings, common images and every video with its scenes), then opened.
 const PIMP = { tab: "paste", text: "", check: null };
-let PROJECT_FORMAT = null;
 document.addEventListener("click", (e) => { if (e.target.closest("#modal-body .ep-import")) { $("#modal").close(); importProject(); } });
 function importProject() {
-  PIMP.check = null;
-  const TABS = [["setup", "Set it up"], ["paste", "Paste JSON"], ["file", "JSON file"], ["format", "Format"]];
-  const body = () => {
-    if (PIMP.tab === "format") return `<div class="imp-format">${PROJECT_FORMAT ? formatTable(PROJECT_FORMAT) + `<p class="muted" style="font-size:12px">Each video in <code>videos</code> is in the video format: ${VIDEO_FORMAT ? "" : "(open the video format below)"}</p>${VIDEO_FORMAT ? formatTable(VIDEO_FORMAT) : ""}` : `<div class="muted">Loading…</div>`}</div>
-      <div class="row" style="margin-top:10px;gap:8px"><button type="button" class="ghost small pimp-copy-format">Copy the format</button><button type="button" class="ghost small pimp-copy-example">Copy an example</button><a href="/project-format.json" target="_blank" rel="noopener" class="small">Open it ↗</a><a href="/video-format.json" target="_blank" rel="noopener" class="small">The video format ↗</a></div>`;
-    return `${PIMP.tab === "file" ? `<label class="ghost-btn small" style="margin-top:8px">Choose a .json file…<input type="file" class="pimp-file" accept=".json,application/json" hidden></label>` : ""}
-      <textarea class="imp-json pimp-json" rows="14" spellcheck="false" placeholder='{"project": {"name": "…", "site": "Kling"}, "images": […], "videos": [{"title": "…", "scenes": […]}]}' style="margin-top:8px;font-family:ui-monospace,monospace;font-size:12px">${esc(PIMP.text)}</textarea>
-      <div class="imp-err err" style="font-size:12px"></div>
-      <div class="imp-check">${PIMP.check ? checkView(PIMP.check) : ""}</div>`;
-  };
-  modal(`<h2>New project from JSON</h2>
-    <nav class="re-tabs imp-tabs" role="tablist" aria-label="Import from">${TABS.map(([k, l]) => `<button type="button" role="tab" class="re-tab ${k === PIMP.tab ? "on" : ""}" data-pimp="${k}" aria-selected="${k === PIMP.tab}">${l}</button>`).join("")}</nav>
-    <div class="imp-body"></div>
-    <div class="row" style="margin-top:12px;justify-content:space-between;gap:8px"><span class="muted" style="font-size:12px">Checked first: nothing is made until you press Import.</span>
-      <span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="ghost pimp-go-check">Check</button><button type="button" class="pimp-go" disabled>Import</button></span></div>`, () => {});
-  const m = $("#modal"), root = $("#modal-body");
-  m.classList.add("wide"); root.dataset.nodirty = "1";
-  m.addEventListener("close", () => m.classList.remove("wide"), { once: true });
-  const parse = () => {
-    const t = ($(".pimp-json", root)?.value ?? PIMP.text).trim();
-    PIMP.text = t;
-    if (!t) { $(".imp-err", root).textContent = "Paste or load some JSON first."; return null; }
-    try { const d = JSON.parse(t); if (!d || typeof d !== "object" || Array.isArray(d)) throw new Error("it must be an object, {…}: a project"); $(".imp-err", root).textContent = ""; return d; }
-    catch (e) { $(".imp-err", root).textContent = `That isn't valid JSON: ${e.message}`; return null; }
-  };
-  const draw = () => {
-    $(".imp-body", root).innerHTML = body();
-    $$("[data-pimp]", root).forEach((b) => { b.classList.toggle("on", b.dataset.pimp === PIMP.tab); b.setAttribute("aria-selected", b.dataset.pimp === PIMP.tab); });
-    $(".pimp-go", root).disabled = !PIMP.check || PIMP.tab === "format";
-    $(".pimp-go-check", root).hidden = PIMP.tab === "format";
-    $(".pimp-json", root)?.addEventListener("input", () => { PIMP.check = null; $(".imp-check", root).innerHTML = ""; $(".pimp-go", root).disabled = true; });
-    $(".pimp-file", root)?.addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; if (f.size > 8e6) return toast("That file is over 8 MB"); PIMP.text = await f.text(); PIMP.check = null; PIMP.tab = "paste"; draw(); toast(`Loaded ${f.name}: press Check`); });
-    $(".pimp-copy-format", root)?.addEventListener("click", async () => { try { await navigator.clipboard.writeText(JSON.stringify({ project: PROJECT_FORMAT, video: VIDEO_FORMAT }, null, 2)); toast("Copied the formats (project and video)"); } catch { toast("Couldn't copy"); } });
-    $(".pimp-copy-example", root)?.addEventListener("click", async () => { try { await navigator.clipboard.writeText(JSON.stringify(PROJECT_FORMAT?.examples?.[0] || {}, null, 2)); toast("Copied an example"); } catch { toast("Couldn't copy"); } });
-  };
-  $$("[data-pimp]", root).forEach((b) => b.onclick = async () => {
-    if (b.dataset.pimp === "setup") { m.close(); editProject(null); return; }
-    if ($(".pimp-json", root)) PIMP.text = $(".pimp-json", root).value;
-    PIMP.tab = b.dataset.pimp; draw();
-    if (PIMP.tab === "format" && (!PROJECT_FORMAT || !VIDEO_FORMAT)) {
-      [PROJECT_FORMAT, VIDEO_FORMAT] = await Promise.all([fetch("/project-format.json").then((x) => x.json()).catch(() => ({})), VIDEO_FORMAT || fetch("/video-format.json").then((x) => x.json()).catch(() => ({}))]);
-      draw();
-    }
-  });
-  const choices = () => Object.fromEntries($$("[data-issue]", root).map((x) => [x.dataset.issue, x.value]));
-  $(".pimp-go-check", root).onclick = async () => {
-    const doc = parse();
-    if (!doc) return;
-    const d = await call("POST", "projects/import", { doc, apply: false }).catch(() => null);
-    if (!d) return;
-    PIMP.check = d;
-    $(".imp-check", root).innerHTML = checkView(d) + (d.blocked ? `<div class="err" style="font-size:12px">${esc(d.blocked)}</div>` : "");
-    $(".pimp-go", root).disabled = !!d.blocked;
-  };
-  $(".pimp-go", root).onclick = async () => {
-    const doc = parse();
-    if (!doc) return;
-    const b = $(".pimp-go", root); b.disabled = true; b.textContent = "Importing…";
-    const d = await call("POST", "projects/import", { doc, apply: true, choices: choices() }).catch(() => null);
-    b.textContent = "Import";
-    if (!d) { b.disabled = false; return; }
-    const left = (d.issues || []).filter((x) => String(x.id).includes("apply"));
-    m.close();
-    PIMP.text = ""; PIMP.check = null;
-    toast(`Made “${d.summary?.project}” with ${(d.summary?.video_ids || []).length} video${(d.summary?.video_ids || []).length === 1 ? "" : "s"}${left.length ? `; ${left.length} part${left.length === 1 ? "" : "s"} couldn't be saved: ${left[0].problem}` : ""}`);
-    if (d.project?.id) go(d.project.id);
-  };
-  draw();
+  jsonImportDialog({ state: PIMP, kind: "project", makes: true, title: "New project from JSON", setup: () => editProject(null),
+    tabs: [["setup", "Set it up"], ["paste", "Paste JSON"], ["file", "JSON file"], ["format", "Format"]],
+    placeholder: '{"project": {"name": "…", "site": "Kling"}, "images": […], "videos": [{"title": "…", "scenes": […]}]}',
+    check: (doc) => call("POST", "projects/import", { doc, apply: false }),
+    apply: async (doc, choices) => {
+      const d = await call("POST", "projects/import", { doc, apply: true, choices });
+      const left = (d.issues || []).filter((x) => String(x.id).includes("apply")), n = (d.summary?.video_ids || []).length;
+      return () => { toast(`Made “${d.summary?.project}” with ${n} video${n === 1 ? "" : "s"}${left.length ? `; ${left.length} part${left.length === 1 ? "" : "s"} couldn't be saved: ${left[0].problem}` : ""}`); if (d.project?.id) go(d.project.id); };
+    } });
 }
 // What a check found: what would change, then each problem with its fix (a choice when there's more than one).
 function checkView(d) {
@@ -7668,41 +7376,78 @@ function publishInfo(r) {
 }
 // A video's or project's images (characters, places and things): a picture each (uploaded, or made on an image site), a name and notes.
 // A project keeps common ones (its page → Images); every video shows those (to tick on its clips) and has its own.
-// Your images as options, ones tagged with this kind (character, place, thing…) first; rigged SVG characters marked.
-function imageOptions(kind) {
-  const all = S.images || [], tagged = all.filter((x) => (x.tags || []).includes(kind)), rest = all.filter((x) => !(x.tags || []).includes(kind));
-  const opt = (x) => `<option value="${esc(x.id)}">${x.rig ? "🦴 " : x.kind === "lottie" ? "▶ " : x.kind === "svg" ? "✏️ " : ""}${esc(x.name)}</option>`;
-  return `<option value="">From your images…</option>${tagged.length ? `<optgroup label="Tagged ${esc(kind)}">${tagged.map(opt).join("")}</optgroup>` : ""}${rest.length ? `<optgroup label="${tagged.length ? "Others" : "Your images"}">${rest.map(opt).join("")}</optgroup>` : ""}`;
-}
 const storyPic = (x) => x.file ? "/" + x.file : x.image ? "/user-data/" + x.image : "";
 const storyIcon = (x) => x.kind === "place" ? "📍" : x.kind === "thing" ? "◆" : "👤";
-function storyPanel(items, opts = {}) {
-  const imgSites = pageSites("images"), common = opts.common || [];
-  return `<div class="re-sec story-ed" ${opts.id ? `id="${opts.id}"` : ""}>
-    <div class="row" style="gap:6px"><h3 class="re-h">${opts.project ? "Common to every video in this project" : "Characters, places &amp; things"}</h3>${help(opts.project
+// Image cards and video cards are drawn and wired by one panel (cardsPanel / wireCards); CARD_KINDS says how each
+// differs: its classes (p: the prefix of its parts), texts, picture, extra fields and buttons, and how it's removed.
+const CARD_KINDS = {
+  images: { p: "sc", sec: "story-ed", attr: "story", cls: "story-card", add: "sa", notesRows: 3, notesHint: "What it looks like, to keep it the same", undoBlank: false,
+    title: (o) => o.project ? "Common to every video in this project" : "Characters, places &amp; things",
+    help: (o) => o.project
       ? "Characters, places and things used in many videos of this project. Every video here can tick them on its clips, next to its own. Give each a picture and a short description of how it looks; 🎨 makes the picture on an image website."
-      : "Keep how they look the same in every clip: give each a picture and a short description (hair, clothes, colours, the look of a place). Pick them on a clip (Clip tab → Images, and BG for a place) and their descriptions go into its prompt. 🎨 makes the picture on an image website from Connections: the prompt is copied, the site opens, and the next picture you download from it is used.")}</div>
-    ${common.length ? `<div class="muted" style="font-size:12px;margin-top:6px">From the project (change them on <a href="/${esc(opts.projectId)}">the project's page</a>):</div>
-      <div class="story-common">${common.map((x) => `<span class="story-chip" data-tip="${esc(x.notes || x.name)}">${storyPic(x) ? `<img src="${esc(storyPic(x))}" alt="">` : storyIcon(x)} ${esc(x.name)}</span>`).join("")}</div>
-      <div class="muted" style="font-size:12px;margin-top:8px">This video's own:</div>` : ""}
-    <div class="story-grid">${items.map((x) => `<div class="story-card" data-story="${esc(x.id)}">
-      <div class="sc-pic">${x.waiting ? `<span class="sc-wait">⏳ waiting for ${esc(siteOf(x.waiting.site)?.name || "the site")}<button type="button" class="ghost small sc-cancel">Stop</button></span>`
-        : storyPic(x) ? `<img src="${esc(storyPic(x))}" alt="">` : `<span class="sc-none">${storyIcon(x)}${x.gen ? "<small>✨ generated at Compile</small>" : ""}</span>`}${x.gen ? `<span class="badge sc-genb ${x.gen_due ? "waiting" : "ready"}" data-tip="${esc(`Generated from: ${x.gen.prompt}`)}">✨ ${x.gen_due ? "to generate" : "generated"}</span>` : ""}</div>
-      <div class="row" style="gap:4px"><input class="sc-name" maxlength="60" value="${esc(x.name)}" aria-label="Name"><select class="sc-kind" aria-label="Kind">${["character", "place", "thing"].map((k) => `<option ${k === x.kind ? "selected" : ""}>${k}</option>`).join("")}</select></div>
-      <textarea class="sc-notes" rows="3" maxlength="1000" placeholder="What it looks like, to keep it the same">${esc(x.notes || "")}</textarea>
-      <div class="row" style="gap:4px"><label class="ghost-btn small icon-only" data-tip="Upload its picture from your Mac" aria-label="Upload">📁<input type="file" class="sc-file" accept="image/*,.heic,.svg" hidden></label>
+      : "Keep how they look the same in every clip: give each a picture and a short description (hair, clothes, colours, the look of a place). Pick them on a clip (Clip tab → Images, and BG for a place) and their descriptions go into its prompt. 🎨 makes the picture on an image website from Connections: the prompt is copied, the site opens, and the next picture you download from it is used.",
+    chip: (x) => `<span class="story-chip" data-tip="${esc(x.notes || x.name)}">${storyPic(x) ? `<img src="${esc(storyPic(x))}" alt="">` : storyIcon(x)} ${esc(x.name)}</span>`,
+    pic: (x) => x.waiting ? `<span class="sc-wait">⏳ waiting for ${esc(siteOf(x.waiting.site)?.name || "the site")}<button type="button" class="ghost small sc-cancel">Stop</button></span>`
+      : storyPic(x) ? `<img src="${esc(storyPic(x))}" alt="">` : `<span class="sc-none">${storyIcon(x)}${x.gen ? "<small>✨ generated at Compile</small>" : ""}</span>`,
+    name: (x, nameIn) => `<div class="row" style="gap:4px">${nameIn}<select class="sc-kind" aria-label="Kind">${["character", "place", "thing"].map((k) => `<option ${k === x.kind ? "selected" : ""}>${k}</option>`).join("")}</select></div>`,
+    buttons: (x) => `<label class="ghost-btn small icon-only" data-tip="Upload its picture from your Mac" aria-label="Upload">📁<input type="file" class="sc-file" accept="image/*,.heic,.svg" hidden></label>
         ${(S.images || []).length ? `<button type="button" class="ghost small icon-only sc-from" data-tip="Choose one of your images (ones tagged “${esc(x.kind)}” first). A rigged SVG character talks, blinks and moves." aria-label="Choose one of your images">🖼</button>` : ""}
-        ${imgSites.length ? `<button type="button" class="ghost small icon-only sc-make" data-tip="Make its picture on an image website: its description is copied and the site opens" aria-label="Make on an image website">🎨</button>` : ""}
-        <button type="button" class="ghost small icon-only sc-gen ${x.gen ? "on" : ""}" data-tip="${x.gen ? `Generated from “${esc(short(x.gen.prompt, 60))}”: change it or generate now` : "Generate its picture from a prompt (searched or made, scored, its background removed): Compile makes it when it has none"}" aria-label="Generate">✨</button>
-        <span class="grow"></span><button type="button" class="mini-btn sc-del" data-tip="Remove it" aria-label="Remove">${ICON.cross}</button></div></div>`).join("")}
-      <div class="story-card story-add"><select class="sa-kind"><option value="character">👤 Character</option><option value="place">📍 Place</option><option value="thing">◆ Thing</option></select>
-        <input class="sa-name" maxlength="60" placeholder="Name"><button type="button" class="small sa-go">Add</button></div></div></div>`;
+        ${pageSites("images").length ? `<button type="button" class="ghost small icon-only sc-make" data-tip="Make its picture on an image website: its description is copied and the site opens" aria-label="Make on an image website">🎨</button>` : ""}
+        <button type="button" class="ghost small icon-only sc-gen ${x.gen ? "on" : ""}" data-tip="${x.gen ? `Generated from “${esc(short(x.gen.prompt, 60))}”: change it or generate now` : "Generate its picture from a prompt (searched or made, scored, its background removed): Compile makes it when it has none"}" aria-label="Generate">✨</button>`,
+    delTip: "Remove it",
+    addCard: `<div class="story-card story-add"><select class="sa-kind"><option value="character">👤 Character</option><option value="place">📍 Place</option><option value="thing">◆ Thing</option></select>
+        <input class="sa-name" maxlength="60" placeholder="Name"><button type="button" class="small sa-go">Add</button></div>`,
+    added: (box, name, whose) => [`Added “${name}” to the images of ${whose}`, { kind: $(".sa-kind", box).value, name, notes: "" }],
+    renamed: (x, whose) => `Renamed “${x.name}” in the images of ${whose}`,
+    // an image card moves to Recently deleted (the server keeps it there)
+    remove: (x, path) => confirm(`Remove “${x.name}” from these images? It and its picture move to Recently deleted (⚙ ▾), where you can restore them; scenes that name it stop naming it.`) && call("DELETE", `${path}/${x.id}`).then(() => toast("Moved to Recently deleted")).catch(() => {}),
+    wire: (card, x, path, save) => wireImageCard(card, x, path, save) },
+  videos: { p: "vc", sec: "vcards", attr: "vcard", cls: "story-card vcard", add: "va", notesRows: 2, notesHint: "What it shows", undoBlank: true,
+    title: (o) => o.project ? "Videos for every video in this project" : "Videos",
+    help: () => "Videos its scenes can play behind them (a scene's BG tab → Video names a card). Each card has a name and a description, and its video: one from Catalog → Videos (🎬), or generated from a prompt (✨: a search such as Wikimedia Commons videos, kept small and short). A scene can name a card before it has its video: Compile generates it first.",
+    chip: (x) => `<span class="story-chip">🎞 ${esc(x.name)}${vidOf(x.video) ? "" : " (no video yet)"}</span>`,
+    pic: (x) => { const v = vidOf(x.video); return v && vidPoster(v) ? `<img src="${esc(vidPoster(v))}" alt="">` : `<span class="sc-none">🎞<small>${x.gen ? "✨ generated at Compile" : "no video yet"}</small></span>`; },
+    name: (x, nameIn) => nameIn,
+    buttons: () => `<button type="button" class="ghost small icon-only vc-pick" data-tip="Link one of your videos (Catalog → Videos)" aria-label="Link a video">🎬</button>
+        <button type="button" class="ghost small icon-only vc-gen" data-tip="Generate its video from a prompt" aria-label="Generate">✨</button>`,
+    delTip: "Remove the card (its video stays in the Catalog)",
+    addCard: `<div class="story-card story-add"><input class="va-name" maxlength="60" placeholder="Name, e.g. Clouds over the sea"><button type="button" class="small va-go">Add</button>
+        <span class="muted" style="font-size:11px">then 🎬 link a video or ✨ generate one</span></div>`,
+    added: (box, name, whose) => [`Added the video card “${name}” to ${whose}`, { name }],
+    renamed: (x) => `Renamed the video card “${x.name}”`,
+    // a video card is taken off at once, and Undo puts it back
+    remove: (x, path) => confirm(`Remove the card “${x.name}”? Its video stays in Catalog → Videos; scenes that name it lose their background video.`) && act(`Removed the video card “${x.name}”`, () => call("DELETE", `${path}/${x.id}`), () => call("POST", path, { ...x, id: undefined })).catch(() => {}),
+    wire: (card, x, path, save) => {
+      $(".vc-pick", card).onclick = async () => {
+        const v = await pickVideo(`A video for “${x.name}”`, x.video || "");
+        if (v != null && v !== (x.video || "")) save("video", v, `Linked a video to “${x.name}”`);
+      };
+      $(".vc-gen", card).onclick = () => cardGenDialog(path, x, "video");
+    } },
+};
+// A video's or project's cards of one kind (CARD_KINDS): header with help, the project's ones as chips (on a video's
+// page), then a card each (picture, ✨ generated badge, name, notes, its buttons, ✕) and one to add another.
+// opts: id (the box's), project (the project's own page), common (the project's cards, on a video's page), projectId.
+function cardsPanel(kind, items, opts = {}) {
+  const K = CARD_KINDS[kind], common = opts.common || [];
+  return `<div class="re-sec ${K.sec}" ${opts.id ? `id="${opts.id}"` : ""}>
+    <div class="row" style="gap:6px"><h3 class="re-h">${K.title(opts)}</h3>${help(K.help(opts))}</div>
+    ${common.length ? `<div class="muted" style="font-size:12px;margin-top:6px">From the project (change them on <a href="/${esc(opts.projectId)}">the project's page</a>):</div>
+      <div class="story-common">${common.map(K.chip).join("")}</div>
+      <div class="muted" style="font-size:12px;margin-top:8px">This video's own:</div>` : ""}
+    <div class="story-grid">${items.map((x) => `<div class="${K.cls}" data-${K.attr}="${esc(x.id)}">
+      <div class="sc-pic">${K.pic(x)}${x.gen ? `<span class="badge sc-genb ${x.gen_due ? "waiting" : "ready"}" data-tip="${esc(`Generated from: ${x.gen.prompt}`)}">✨ ${x.gen_due ? "to generate" : "generated"}</span>` : ""}</div>
+      ${K.name(x, `<input class="${K.p}-name" maxlength="60" value="${esc(x.name)}" aria-label="Name">`)}
+      <textarea class="${K.p}-notes" rows="${K.notesRows}" maxlength="1000" placeholder="${K.notesHint}">${esc(x.notes || "")}</textarea>
+      <div class="row" style="gap:4px">${K.buttons(x)}
+        <span class="grow"></span><button type="button" class="mini-btn ${K.p}-del" data-tip="${K.delTip}" aria-label="Remove">${ICON.cross}</button></div></div>`).join("")}
+      ${K.addCard}</div></div>`;
 }
 // ＋ From your images: one of your images (Catalog → Images) becomes one of a video's or project's images, its kind
 // from its tags (character, place or thing; else a thing). path: reels/<rid>/images or projects/<pid>/images.
 async function addFromImages(path, whose) {
   const id = await pickImage({ title: `Add one of your images to ${whose}` });
-  const im = id && (S.images || []).find((x) => x.id === id);
+  const im = id && imageOf(id);
   if (!im) return;
   const kind = ["character", "place", "thing"].find((k) => (im.tags || []).includes(k)) || (im.rig ? "character" : "thing");
   let sid = "";
@@ -7878,7 +7623,7 @@ const VOICE_SYNC = { video: null, audio: null, stop() { if (this.audio) { this.a
 function voiceWith(v, c) {
   if (VOICE_SYNC.video === v && VOICE_SYNC.audio) return VOICE_SYNC.sync();
   VOICE_SYNC.stop();
-  const a = new Audio("/user-data/" + c.voice.file.split("/").map(encodeURIComponent).join("/"));
+  const a = new Audio(imgUrl(c.voice.file));
   const from = Math.max(0, Number(c.edit?.start) || 0) + 0.15;   // where in the clip's own video the voice starts
   VOICE_SYNC.video = v; VOICE_SYNC.audio = a;
   const sync = VOICE_SYNC.sync = () => {
@@ -7944,10 +7689,8 @@ function writingDesk(r) {
   (fd) => { const t = String(fd.get("script") ?? "");
     const done = () => { try { localStorage.removeItem(key); } catch { /* */ } const box = $("#r-script"); if (box) box.value = t; return true; };
     if (t === (r.script ?? "")) return done();
-    return editStep(`Changed the script of “${short(r.title)}”`, `reels/${r.id}`, { script: t }, { script: r.script ?? "" }).then(done).catch(() => false); });
+    return editStep(`Changed the script of “${short(r.title)}”`, `reels/${r.id}`, { script: t }, { script: r.script ?? "" }).then(done).catch(() => false); }, { cls: "wide script-pop" });
   const m = $("#modal"), root = $("#modal-body"), doc = $(".wd-doc", root), field = $('textarea[name="script"]', root), ed = $(".wd-editor", root);
-  m.classList.add("wide", "script-pop");
-  m.addEventListener("close", () => m.classList.remove("wide", "script-pop"), { once: true });
 
   // ---- the page: one line of the script per block, its parts shown in their own style (the text itself is unchanged)
   const lineHtml = (l) => {
@@ -8103,13 +7846,13 @@ function renderReel(light) {
         <div class="muted" style="font-size:12px;margin-top:8px">The templates this video's scenes can use, next to the project's (${esc((p.templates || []).map(tplOf).filter(Boolean).map((t) => t.name).join(", ") || "none")}). A scene's template list shows only these and the project's.</div>
         ${tplChosen("data-vtpl", r.templates || [], "Templates this video uses")}
         <div class="row" style="margin-top:10px"><button type="button" class="cmp-tpl-save" disabled>Save</button></div></div></details>
-      <details class="pd-sec" id="cmp-vid"><summary>Videos</summary>${videoCardsPanel(r.videos || [], { id: "vcards-ed", common: p.videos || [], projectId: p.id })}</details>
+      <details class="pd-sec" id="cmp-vid"><summary>Videos</summary>${cardsPanel("videos", r.videos || [], { id: "vcards-ed", common: p.videos || [], projectId: p.id })}</details>
       ${scriptOnly ? "" : bgmSection(r)}
       ${scriptOnly ? "" : grp(soundSection(r), "snd-ed") || `<details class="pd-sec" id="snd-ed"><summary>Audio<span class="ep-hint">once clips have videos</span></summary><div class="muted" style="font-size:12px">Audio can be added once clips have videos.</div></details>`}
       <details class="pd-sec" id="cmp-story"><summary>Images</summary>
         <div class="row" style="gap:6px;margin-top:8px"><button type="button" class="ghost small cmp-from-img" data-tip="Add one of your images (Catalog → Images) to this video: a scene's Images tab can then use it">＋ From your images</button>
           <span class="muted" style="font-size:12px">A scene's Images tab offers only these and the project's.</span></div>
-        ${storyPanel(r.images || [], { id: "story-ed", common: p.images || [], projectId: p.id })}</details></div>`);
+        ${cardsPanel("images", r.images || [], { id: "story-ed", common: p.images || [], projectId: p.id })}</details></div>`);
     if (RE.btab === "publish") return publishInfo(r);
     if (RE.btab === "style") {
       const f = styleFields(r, projectSS(p), "the project", [...(p.templates || []), ...(r.templates || [])], true);
@@ -8166,7 +7909,7 @@ function renderReel(light) {
       </div>
     </div>
     <div class="re-board">
-      <nav class="re-tabs re-btabs" role="tablist" aria-label="The video">${tabs.map(([k, l]) => `<button type="button" role="tab" class="re-tab ${k === RE.btab ? "on" : ""}" data-btab="${k}" aria-selected="${k === RE.btab}">${l}${k === "scenes" ? ` <span class="muted">${r.clips.length}</span>` : ""}</button>`).join("")}</nav>
+      ${tabBar(tabs.map(([k, l]) => [k, `${l}${k === "scenes" ? ` <span class="muted">${r.clips.length}</span>` : ""}`]), RE.btab, { attr: "btab", cls: "re-btabs", label: "The video" })}
       <div class="re-bpane" ${RE.btab === "scenes" ? "" : "hidden"}>
       <div class="re-pane-h">${clippingView ? "Moments" : "Scenes"} <span class="muted">${r.clips.length} · ${esc(FORMATS[fmt])}${total ? ` · about ${secs(total)} s` : ""}</span>
         ${scriptOnly ? "" : site?.local ? help(`Click a scene to work on it; drag to change the order (the video is joined in this order). This project's scenes are made on this Mac by ${site.name}, so there's no site to paste into: “Copy scene instructions” copies what's needed to make one, and 📎 adds a video you made. A scene can still be made on an online site (Scene → Made → Another video site or model…).`) : help(`Click a scene to work on it; drag to change the order (the video is joined in this order). Press “Copy prompt & open”, paste into ${site?.name || "the site"}, generate${fmt === "landscape" ? " in 16:9" : " in 9:16"}, then download: the studio picks up the new video by itself.`)}</div>
@@ -8223,12 +7966,8 @@ function renderReel(light) {
   $("#split-script")?.addEventListener("click", () => splitScript(r));
   $("#script-full")?.addEventListener("click", () => writingDesk(r));
   // tabs and the scene board
-  $$("[data-btab]").forEach((b) => b.onclick = () => { RE.btab = b.dataset.btab; render(); });   // the video's tabs below
-  $$(".cs-tabs [data-ctab]").forEach((b) => b.onclick = () => {   // the clip's tabs: shown at once (what you typed stays)
-    RE.ctab = b.dataset.ctab;
-    $$(".re-insp .cs-pane").forEach((x) => { x.hidden = x.id !== RE.ctab; });
-    $$(".cs-tabs [data-ctab]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", String(x === b)); });
-  });
+  wireTabBar(document, "btab", (k) => { RE.btab = k; render(); });   // the video's tabs below
+  wireTabBar($(".cs-tabs"), "ctab", (k) => { RE.ctab = k; }, { panes: [".re-insp .cs-pane", "id"], panesIn: document });   // the clip's tabs: shown at once (what you typed stays)
   const strip = $(".rb-strip");
   strip.addEventListener("click", (e) => {
     const b = e.target.closest("[data-pick]");
@@ -8292,7 +8031,7 @@ function renderReel(light) {
   wireBgm(r);
   wireCaptions(r);
   wireThumb(r);
-  wireStory($("#story-ed"), `reels/${r.id}/images`, r.images || [], `“${short(r.title)}”`);
+  wireCards("images", $("#story-ed"), `reels/${r.id}/images`, r.images || [], `“${short(r.title)}”`);
   const ct = $(".cmp-tpl");
   if (ct) {
     wireTplChosen(ct);
@@ -8301,7 +8040,7 @@ function renderReel(light) {
     $(".cmp-tpl-save", ct).onclick = () => { ct.closest("details").classList.remove("dirty");
       editStep(`Changed the templates of “${short(r.title)}”`, `reels/${r.id}`, { templates: now() }, { templates: r.templates || [] }, pagePath(), false).then(() => toast("Saved")).catch(() => {}); };
   }
-  wireVideoCards($("#vcards-ed"), `reels/${r.id}/videos`, r.videos || [], `“${short(r.title)}”`);
+  wireCards("videos", $("#vcards-ed"), `reels/${r.id}/videos`, r.videos || [], `“${short(r.title)}”`);
   $(".cmp-from-img")?.addEventListener("click", () => addFromImages(`reels/${r.id}/images`, `“${short(r.title)}”`));
   $$("[data-dash]").forEach((b) => b.onclick = () => { prefs["dash" + b.dataset.dash + "filter"] = "all"; openDash(b.dataset.dash, b.dataset.acc, r.id); });
   $$("[data-mark]").forEach((b) => b.onclick = () => markPosted(r, b.dataset.pl, b.dataset.acc, b.dataset.mark === "1"));
@@ -8398,13 +8137,7 @@ function renderReel(light) {
     if (d) toast(`${clipLabel(c, i)} has its voice: ${d.voice?.duration} s${d.voice?.words ? `, ${d.voice.words.length} words timed` : ""}`);
   });
   $(".vo-play", el)?.addEventListener("click", (e) => {
-    const b = e.currentTarget;
-    if (auPlaying && auPlaying.dataset.id === "vo-" + c.id && !auPlaying.paused) { auPlaying.pause(); return; }
-    dropAudio(auPlaying);
-    auPlaying = new Audio("/user-data/" + c.voice.file.split("/").map(encodeURIComponent).join("/")); auPlaying.dataset.id = "vo-" + c.id;
-    auPlaying.onplay = () => { b.textContent = "⏸"; }; auPlaying.onpause = () => { b.textContent = "▶"; };
-    auPlaying.onended = () => { b.textContent = "▶"; const done = auPlaying; auPlaying = null; dropAudio(done); };
-    auPlaying.play().catch(() => toast("Couldn't play it"));
+    playToggle("vo-" + c.id, imgUrl(c.voice.file), { btn: e.currentTarget });
   });
   $(".vo-lines", el)?.addEventListener("change", (e) => {
     const lines = readLines(e.target.value);
@@ -8479,43 +8212,51 @@ function renderReel(light) {
     await call("POST", `${base}/upload`, f, { "X-Filename": encodeURIComponent(f.name) });
   });
 }
-// box: a storyPanel; path: reels/<rid>/images or projects/<pid>/images; whose: "the project “…”" or "“<video>”", for undo notes.
-function wireStory(box, path, items, whose) {
+// Wires a cardsPanel: ＋ Add (undoable), and on each card its name and notes (undoable steps), its own buttons and ✕.
+// path: reels/<rid>/images, projects/<pid>/videos…; whose: "the project “…”" or the video's title, for the history.
+function wireCards(kind, box, path, items, whose) {
   if (!box) return;
-  $(".sa-go", box).onclick = () => {
-    const name = $(".sa-name", box).value.trim(), kind = $(".sa-kind", box).value;
+  const K = CARD_KINDS[kind];
+  $(`.${K.add}-go`, box).onclick = () => {
+    const name = $(`.${K.add}-name`, box).value.trim();
     if (!name) return toast("Give it a name.");
+    const [label, body] = K.added(box, name, whose);
     let id = "";
-    act(`Added “${name}” to the images of ${whose}`, async () => { const x = await call("POST", path, { kind, name, notes: "" }); id = x.id; }, () => call("DELETE", `${path}/${id}`)).catch(() => {});
+    act(label, async () => { const x = await call("POST", path, body); id = x.id; }, () => call("DELETE", `${path}/${id}`)).catch(() => {});
   };
-  $$(".story-card[data-story]", box).forEach((card) => {
-    const x = items.find((y) => y.id === card.dataset.story), sp = `${path}/${x.id}`;
-    const save = (k, v, label) => editStep(label, path, { id: x.id, [k]: v }, { id: x.id, [k]: x[k] }, pagePath(), false).catch(() => {});
-    $(".sc-name", card).onchange = (e) => save("name", e.target.value, `Renamed “${x.name}” in the images of ${whose}`);
-    $(".sc-kind", card).onchange = (e) => save("kind", e.target.value, `Changed what “${x.name}” is`);
-    $(".sc-notes", card).onchange = (e) => save("notes", e.target.value, `Changed the description of “${x.name}”`);
-    $(".sc-from", card)?.addEventListener("click", async () => {
-      const id = await pickImage({ title: `A picture of “${x.name}”`, kind: x.kind });
-      if (id) call("POST", `${sp}/image?from_image=${encodeURIComponent(id)}`, {}).then(() => toast(`“${x.name}” has its picture`)).catch(() => {});
-    });
-    $(".sc-file", card).onchange = async (e) => { const f = e.target.files[0]; if (f) await call("POST", `${sp}/image`, f, { "X-Filename": encodeURIComponent(f.name) }).catch(() => {}); };
-    $(".sc-cancel", card)?.addEventListener("click", () => call("POST", `${sp}/cancel`).catch(() => {}));
-    $(".sc-gen", card)?.addEventListener("click", () => cardGenDialog(path, x, "image"));
-    $(".sc-del", card).onclick = () => confirm(`Remove “${x.name}” and its picture from these images? This can't be undone.`) && call("DELETE", sp).catch(() => {});
-    $(".sc-make", card)?.addEventListener("click", () => {
-      const sites = pageSites("images");
-      modal(`<h2>Make a picture of “${esc(x.name)}”</h2>
-        <div class="muted">The prompt (from its name and description) is copied and the site opens. Make the picture there and download it: the next picture downloaded from that site is used.</div>
-        <label>Site</label><select name="site">${byPlace(sites, (s) => `<option value="${esc(s.id)}">${esc(s.name)}${limitOf(s) ? ` (${esc(limitText(s))})` : ""}</option>`)}</select>
-        <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Copy prompt &amp; open the site</button></div>`,
-      async (fd) => {
-        const s = siteOf(fd.get("site"));
-        if (atLimit(s) && !confirm(`${s.name}: ${limitText(s)}, which is its limit. Make another anyway?`)) return false;
-        const d = await call("POST", `${sp}/await`, { site: s.id }).catch(() => null);
-        if (!d) return false;
-        try { await navigator.clipboard.writeText(d.prompt); toast(`Prompt copied: paste it into ${s.name}, then download the picture`); } catch { toast("Couldn't copy the prompt"); }
-        window.open(s.url, "pixelstudios-" + s.id);
-      });
+  $$(`[data-${K.attr}]`, box).forEach((card) => {
+    const x = items.find((y) => y.id === card.getAttribute(`data-${K.attr}`));
+    const save = (k, v, label) => editStep(label, path, { id: x.id, [k]: v }, { id: x.id, [k]: K.undoBlank ? x[k] ?? "" : x[k] }, pagePath(), false).catch(() => {});
+    $(`.${K.p}-name`, card).onchange = (e) => save("name", e.target.value, K.renamed(x, whose));
+    $(`.${K.p}-notes`, card).onchange = (e) => save("notes", e.target.value, `Changed the description of “${x.name}”`);
+    $(`.${K.p}-del`, card).onclick = () => K.remove(x, path);
+    K.wire(card, x, path, save);
+  });
+}
+// An image card's own parts: its kind, its picture (one of your images, uploaded, made on an image website, or ✨ generated).
+function wireImageCard(card, x, path, save) {
+  const sp = `${path}/${x.id}`;
+  $(".sc-kind", card).onchange = (e) => save("kind", e.target.value, `Changed what “${x.name}” is`);
+  $(".sc-from", card)?.addEventListener("click", async () => {
+    const id = await pickImage({ title: `A picture of “${x.name}”`, kind: x.kind });
+    if (id) call("POST", `${sp}/image?from_image=${encodeURIComponent(id)}`, {}).then(() => toast(`“${x.name}” has its picture`)).catch(() => {});
+  });
+  $(".sc-file", card).onchange = async (e) => { const f = e.target.files[0]; if (f) await call("POST", `${sp}/image`, f, { "X-Filename": encodeURIComponent(f.name) }).catch(() => {}); };
+  $(".sc-cancel", card)?.addEventListener("click", () => call("POST", `${sp}/cancel`).catch(() => {}));
+  $(".sc-gen", card)?.addEventListener("click", () => cardGenDialog(path, x, "image"));
+  $(".sc-make", card)?.addEventListener("click", () => {
+    const sites = pageSites("images");
+    modal(`<h2>Make a picture of “${esc(x.name)}”</h2>
+      <div class="muted">The prompt (from its name and description) is copied and the site opens. Make the picture there and download it: the next picture downloaded from that site is used.</div>
+      <label>Site</label><select name="site">${byPlace(sites, (s) => `<option value="${esc(s.id)}">${esc(s.name)}${limitOf(s) ? ` (${esc(limitText(s))})` : ""}</option>`)}</select>
+      <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Copy prompt &amp; open the site</button></div>`,
+    async (fd) => {
+      const s = siteOf(fd.get("site"));
+      if (atLimit(s) && !confirm(`${s.name}: ${limitText(s)}, which is its limit. Make another anyway?`)) return false;
+      const d = await call("POST", `${sp}/await`, { site: s.id }).catch(() => null);
+      if (!d) return false;
+      try { await navigator.clipboard.writeText(d.prompt); toast(`Prompt copied: paste it into ${s.name}, then download the picture`); } catch { toast("Couldn't copy the prompt"); }
+      window.open(s.url, "pixelstudios-" + s.id);
     });
   });
 }
@@ -8586,10 +8327,10 @@ function mediaEdit(kind, id, tab) {
   let on = tab || ME_TAB[kind] || "details";
   if (!tabs.some(([k]) => k === on)) on = "details";
   const pic = img ? `<img class="me-pic ${x.kind === "svg" ? "is-svg" : ""}" src="/${esc(x.url)}" alt="">` : kind === "videos" && x.poster_url ? `<img class="me-pic" src="${esc(vidPoster(x))}" alt="">` : "";
-  const info = [kind === "audio" ? `${audKind(x)[0]} ${audKind(x)[1]} · ${secs(x.duration)} s` : "", kind === "videos" ? `${secs(x.duration)} s · ${vqName(x.quality)} · ${mbOf(x.size)}` : "",
+  const info = [kind === "audio" ? `${audKind(x)[0]} ${audKind(x)[1]} · ${secs(x.duration)} s` : "", kind === "videos" ? `${secs(x.duration)} s · ${vqName(x.quality)} · ${fmtBytes(x.size)}` : "",
     x.license ? `Licence: ${esc(x.license_name || String(x.license).toUpperCase())}` : "", x.parent ? `No background, cut from “${esc(mediaOf("images", x.parent)?.name || "its picture")}”` : ""].filter(Boolean);
   modal(`<div class="me-head">${pic}<div><h2 style="margin:0">${esc(x.name)}</h2><div class="muted" style="font-size:12px">${info.join(" · ") || esc(what)}</div></div></div>
-    <nav class="re-tabs imp-tabs" role="tablist" aria-label="Edit">${tabs.map(([k, l]) => `<button type="button" role="tab" class="re-tab ${k === on ? "on" : ""}" data-me="${k}" aria-selected="${k === on}">${l}</button>`).join("")}</nav>
+    ${tabBar(tabs, on, { attr: "me", cls: "imp-tabs", label: "Edit" })}
     <div class="me-pane" data-mp="details" ${on === "details" ? "" : "hidden"}>
       <label>Name</label><input name="name" maxlength="80" required value="${esc(x.name)}">
       <label>Description <span class="muted" style="font-weight:400">what it shows; sent with it for an accuracy score</span></label><textarea name="description" rows="3" maxlength="2000" placeholder="e.g. A red horseshoe magnet with N and S on its ends, drawn in a bold glossy style">${esc(x.description || "")}</textarea>
@@ -8611,16 +8352,10 @@ function mediaEdit(kind, id, tab) {
       ...(kind === "audio" ? { kind: String(fd.get("kind")), note: String(fd.get("note") || "") } : {}) };
     const was = { name: x.name, description: x.description || "", source: x.source || "", aliases: x.aliases || [], tags: x.tags || [], hidden: !!x.hidden, ...(kind === "audio" ? { kind: x.kind || "music", note: x.note || "" } : {}) };
     return editStep(`Changed the ${what} “${x.name}”`, `${kind}/${id}`, body, was, location.pathname, false).then(() => true).catch(() => false);
-  });
+  }, { cls: "wide" });
   const root = $("#modal-body"), m = $("#modal");
-  m.classList.add("wide");
-  m.addEventListener("close", () => m.classList.toggle("wide", false), { once: true });
   wireTagEditors(root);
-  $$("[data-me]", root).forEach((b) => b.onclick = () => {
-    on = ME_TAB[kind] = b.dataset.me;
-    $$("[data-me]", root).forEach((t) => { t.classList.toggle("on", t === b); t.setAttribute("aria-selected", String(t === b)); });
-    $$(".me-pane", root).forEach((p) => { p.hidden = p.dataset.mp !== on; });
-  });
+  wireTabBar(root, "me", (k) => { on = ME_TAB[kind] = k; }, { panes: [".me-pane", "data-mp"] });
   if ($(".mv-box", root)) wireMovesPanel(root, x);
   $(".me-credit", root)?.addEventListener("click", () => navigator.clipboard.writeText(x.credit).then(() => toast("Credit copied"), () => toast("Couldn't copy")));
   $(".me-del", root).onclick = async () => {
@@ -8721,10 +8456,9 @@ function noBgOf(id) {
     let got = null;
     modal(`<h2>Remove the background of “${esc(x.name)}”?</h2><div class="muted" style="font-size:13px">It has a background, and there's no copy of it without one yet. Pick how to remove it: the copy is kept (hidden) and used here.</div>
       <div class="cut-pop">${cutoutPanel(x)}</div>
-      <div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button type="button" class="ghost cut-anyway">Use it with its background</button></div>`, () => {});
+      <div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button type="button" class="ghost cut-anyway">Use it with its background</button></div>`, () => {},
+    { cls: "wide", nodirty: true, onClose: () => resolve(got) });
     const m = $("#modal"), root = $("#modal-body");
-    root.dataset.nodirty = "1"; m.classList.add("wide");
-    m.addEventListener("close", () => { m.classList.toggle("wide", false); resolve(got); }, { once: true });
     $(".cut-anyway", root).onclick = () => { got = id; m.close(); };
     wireCutoutPanel($(".cut-pop", root), x, (im) => { got = im.id; m.close(); });
   });
@@ -8775,7 +8509,6 @@ const VQ = { quality: "720", start: "", length: "" };   // how new videos come i
 const vidOf = (id) => (S.videos || []).find((x) => x.id === id);
 const vidUrl = (v) => "/" + String(v.url).split("/").map(encodeURIComponent).join("/");
 const vidPoster = (v) => v.poster_url ? "/" + String(v.poster_url).split("/").map(encodeURIComponent).join("/") : "";
-const mbOf = (n) => n >= 1e6 ? `${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)} MB` : `${Math.max(1, Math.round((n || 0) / 1e3))} KB`;
 const vqName = (q) => q === "original" ? "original" : `${q}p`;
 const vidTagsOf = (x) => ["video", x.source === "commons" ? "wikimedia commons" : x.source === "upload" ? "uploaded" : sourceName(x).toLowerCase(), ...(x.tags || [])].filter(Boolean);
 const qualitySelect = (cls, val, tip) => `<select class="${cls}" style="width:auto" data-tip="${esc(tip)}">${(S.video_qualities || Object.keys(VQ_LABEL)).map((k) => `<option value="${k}" ${String(val) === String(k) ? "selected" : ""}>${esc(VQ_LABEL[k] || k)}</option>`).join("")}</select>`;
@@ -8789,9 +8522,9 @@ function videoLibrary() {
         <button type="button" class="ghost small im-edit" data-tip="Edit: details, accuracy score" aria-label="Edit ${esc(x.name)}">✎ Edit</button>
         ${x.hidden ? `<span class="badge im-hid">hidden</span>` : ""}
         <span class="im-tagline">${(x.tags || []).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("") || `<span class="muted">no tags of yours</span>`}</span>
-        <span class="muted im-src">${esc(vqName(x.quality))}${x.width ? ` · ${x.width}×${x.height}` : ""} · ${esc(mbOf(x.size))} · ${x.source === "commons" ? `<a href="${esc(x.landing || "#")}" target="_blank" rel="noopener" data-tip="${esc(x.credit || "")}">Commons ${esc(x.license === "cc0" ? "CC0" : x.license === "pd" ? "public domain" : x.license_name || "")}</a>` : "uploaded"}</span></figcaption></figure>`;
+        <span class="muted im-src">${esc(vqName(x.quality))}${x.width ? ` · ${x.width}×${x.height}` : ""} · ${esc(fmtBytes(x.size))} · ${x.source === "commons" ? `<a href="${esc(x.landing || "#")}" target="_blank" rel="noopener" data-tip="${esc(x.credit || "")}">Commons ${esc(x.license === "cc0" ? "CC0" : x.license === "pd" ? "public domain" : x.license_name || "")}</a>` : "uploaded"}</span></figcaption></figure>`;
   const pg = pageOf("vid", shown), bar = pageBar("vid", pg, shown.length);
-  return `<div class="card nofold" id="vid-lib">${mTabsBar("videos")}<div class="row between" style="margin-top:10px"><h3>${vtab ? esc(vtab.name) : "Your videos"}</h3><span class="muted" style="font-size:12px">${all.length} video${all.length === 1 ? "" : "s"} · ${esc(mbOf(all.reduce((a, x) => a + (x.size || 0), 0)))}</span></div>
+  return `<div class="card nofold" id="vid-lib">${mTabsBar("videos")}<div class="row between" style="margin-top:10px"><h3>${vtab ? esc(vtab.name) : "Your videos"}</h3><span class="muted" style="font-size:12px">${all.length} video${all.length === 1 ? "" : "s"} · ${esc(fmtBytes(all.reduce((a, x) => a + (x.size || 0), 0)))}</span></div>
     <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><button type="button" class="small" id="vid-add" data-tip="Upload video files, or find free ones on Wikimedia Commons">＋ Add videos</button>
       <span class="grow"></span><label class="check" style="margin:0" data-tip="Also show the hidden videos"><input type="checkbox" id="vid-hidden" ${SHOW_HIDDEN_VID ? "checked" : ""}> Show hidden${hiddenN ? ` (${hiddenN})` : ""}</label>${searchBox("vid", "Search names, descriptions, aliases, tags…")}</div>
     <span class="muted" id="vid-note" style="font-size:12px"></span>
@@ -8832,20 +8565,19 @@ function commonsVideoBox() {
     <div class="cv-res">${cvResults()}</div></div>`;
 }
 function cvResults() {
-  if (VC.busy) return `<div class="muted" style="margin-top:10px">Searching Wikimedia Commons…</div>`;
-  if (VC.error) return `<div class="err" style="margin-top:10px">${esc(VC.error)}</div>`;
-  if (!VC.results) return `<div class="muted" style="font-size:12px;margin-top:8px">Search to see results here.</div>`;
+  const top = srcStates(VC, "Searching Wikimedia Commons…");
+  if (top) return top;
   const saved = new Set((S.videos || []).map((x) => x.commons_title).filter(Boolean));
   return `<div class="muted" style="font-size:12px;margin:8px 0">${VC.results.length} shown${VC.hidden ? ` · ${VC.hidden} left out (licence or shape)` : ""}</div>
     ${VC.results.length ? `<div class="cm-grid">${VC.results.map((x) => `<div class="cm-card" data-cv="${esc(x.title)}">
       <a href="${esc(x.landing)}" target="_blank" rel="noopener" class="cm-pic" data-tip="Open its page on Commons"><img src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>
       <div class="cm-body"><div class="cm-name" data-tip="${esc([x.name, x.description].filter(Boolean).join(" · "))}">${esc(x.name)}</div>
-        <div class="muted cm-sub">${secs(x.duration)} s · ${x.width}×${x.height} · ${esc(mbOf(x.size))} original${x.creator ? ` · ${esc(x.creator)}` : ""}</div>
+        <div class="muted cm-sub">${secs(x.duration)} s · ${x.width}×${x.height} · ${esc(fmtBytes(x.size))} original${x.creator ? ` · ${esc(x.creator)}` : ""}</div>
         <div class="muted cm-sub" data-tip="The sizes Commons has ready (short side): the smallest one that's at least the quality chosen is downloaded">ready at ${esc((x.sizes || []).map((s) => s + "p").join(", ") || "its own size")}</div>
-        <div class="row" style="gap:4px;margin-top:auto"><a class="badge ${x.safe ? "ready" : "waiting"}" href="${esc(x.license_url || x.landing)}" target="_blank" rel="noopener" data-tip="${esc(x.safe ? (x.license === "by" ? "Free to use; credit the author (the credit line is kept)" : "Free to use, no credit needed") : x.warning)}">${esc(cmLicence(x))}</a>
+        <div class="row" style="gap:4px;margin-top:auto">${srcLicence(x, x.license_url || x.landing, x.safe ? (x.license === "by" ? "Free to use; credit the author (the credit line is kept)" : "Free to use, no credit needed") : x.warning, cmLicence(x))}
           <span class="grow"></span>${saved.has(x.title) ? `<span class="badge ready" data-tip="Saved before (Save again keeps another copy at another quality or part)">saved</span>` : ""}<button type="button" class="small cv-save">Save</button></div></div></div>`).join("")}</div>`
       : `<div class="empty">Nothing found. Try other words${VC.license === "nocredit" ? ", or another licence" : ""}.</div>`}
-    <div class="row" style="gap:6px;margin-top:8px">${VC.offsets.length > 1 ? `<button type="button" class="ghost small cv-prev">← Previous</button>` : ""}${VC.next != null ? `<button type="button" class="ghost small cv-next">More →</button>` : ""}</div>`;
+    ${srcPager("cv", VC.offsets.length > 1, VC.next != null, true)}`;
 }
 function wireCommonsVideo() {
   const box = $("#cv-box");
@@ -8853,72 +8585,26 @@ function wireCommonsVideo() {
   wireTagEditors($(".cv-tags", box));
   $("[name=cv_tags]", box).addEventListener("input", (e) => { VC.tags = e.target.value; });
   $(".cv-quality", box).onchange = (e) => { VQ.quality = e.target.value; };
-  const redraw = () => { $(".cv-res", box).innerHTML = cvResults(); wireRows(); };
-  const search = async (offset) => {
-    VC.q = $(".cv-q", box).value.trim(); VC.shape = $(".cv-shape", box).value; VC.license = $(".cv-lic", box).value;
-    if (!VC.q) return toast("Type what to search for.");
-    Object.assign(VC, { busy: true, error: "" }); redraw();
-    try {
-      const r = await fetch("/api/commons/search?" + new URLSearchParams({ q: VC.q, type: "video", shape: VC.shape, license: VC.license, offset: String(offset) })), d = await r.json();
-      if (!r.ok) throw new Error(d.error || "Search failed");
-      Object.assign(VC, { results: d.results, hidden: d.hidden, next: d.next });
-    } catch (e) { VC.error = e.message; VC.results = null; }
-    VC.busy = false; redraw();
-  };
-  $(".cv-go", box).onclick = () => { VC.offsets = [0]; search(0); };
-  $(".cv-q", box).onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); VC.offsets = [0]; search(0); } };
-  const wireRows = () => {
-    $(".cv-next", box)?.addEventListener("click", () => { VC.offsets.push(VC.next); search(VC.next); });
-    $(".cv-prev", box)?.addEventListener("click", () => { VC.offsets.pop(); search(VC.offsets.at(-1)); });
-    $$("[data-cv]", box).forEach((card) => {
-      const x = VC.results.find((y) => y.title === card.dataset.cv);
-      $(".cv-save", card).addEventListener("click", async (e) => {
-        if (!x.safe && !confirm(`“${x.name}” is ${cmLicence(x)}: ${x.warning}\n\nSave it anyway? Only if that's fine for how you'll use it.`)) return;
-        const b = e.currentTarget, span = readSpan(box, "cv");
-        b.disabled = true; b.textContent = `Saving at ${vqName(VQ.quality)}…`;
-        const d = await call("POST", "videos/commons", { title: x.title, quality: VQ.quality, q: VC.q, ...Object.fromEntries(Object.entries(span).map(([k, v]) => [k, Number(v)])), tags: VC.tags, ...(x.safe ? {} : { allow: true }) }).catch(() => null);
-        b.disabled = false; b.textContent = "Save";
-        if (!d) return;
-        toast(d.existing ? "Already in your videos at that quality" : `Saved “${d.video.name}” to your videos at ${vqName(d.video.quality)} (${mbOf(d.video.size)})${x.license === "by" || x.license === "by-sa" ? ", credit line kept" : ""}`);
-      });
-    });
-  };
-  wireRows();
+  sourceSearch({ st: VC, box, pre: "cv", draw: cvResults, paging: ["offsets", 0], url: "/api/commons/search",
+    read: () => { VC.q = $(".cv-q", box).value.trim(); VC.shape = $(".cv-shape", box).value; VC.license = $(".cv-lic", box).value; },
+    params: (offset) => ({ q: VC.q, type: "video", shape: VC.shape, license: VC.license, offset: String(offset) }),
+    take: (d) => ({ results: d.results, hidden: d.hidden, next: d.next }),
+    card: ["[data-cv]", (card) => VC.results.find((y) => y.title === card.dataset.cv)],
+    save: { keep: true, ask: (x) => `“${x.name}” is ${cmLicence(x)}: ${x.warning}\n\nSave it anyway? Only if that's fine for how you'll use it.`,
+      busy: () => `Saving at ${vqName(VQ.quality)}…`,
+      send: (x) => { const span = readSpan(box, "cv");
+        return call("POST", "videos/commons", { title: x.title, quality: VQ.quality, q: VC.q, ...Object.fromEntries(Object.entries(span).map(([k, v]) => [k, Number(v)])), tags: VC.tags, ...(x.safe ? {} : { allow: true }) }); },
+      done: (d, x) => toast(d.existing ? "Already in your videos at that quality" : `Saved “${d.video.name}” to your videos at ${vqName(d.video.quality)} (${fmtBytes(d.video.size)})${x.license === "by" || x.license === "by-sa" ? ", credit line kept" : ""}`) } });
 }
-// The videos a project or video uses (Default settings → Videos; Components → Videos): chips with ✕, and
-// ＋ Add videos (a pop-up of Catalog → Videos with a tick each). A scene's BG tab offers only these.
-function vidChosen(attr, ids = [], title = "Videos this project uses") {
-  const item = (v) => `<span class="tpl-chip vid-chip" data-vid="${esc(v.id)}"><input type="checkbox" ${attr} value="${esc(v.id)}" checked hidden>${vidPoster(v) ? `<img src="${esc(vidPoster(v))}" alt="">` : ""}${esc(v.name)}<button type="button" class="mini-btn tpl-x" data-tip="Take it off" aria-label="Take ${esc(v.name)} off">✕</button></span>`;
-  return `<div class="vid-chosen" data-attr="${attr}" data-title="${esc(title)}">${ids.map(vidOf).filter(Boolean).map(item).join("") || `<span class="muted tpl-none" style="font-size:12px">None chosen yet.</span>`}
-    <button type="button" class="ghost small vid-add">＋ Add videos</button></div>`;
+// Catalog → Videos to pick one (a video card's video): resolves with its id, "" for "No video" (shown when it has one), or null.
+function pickVideo(title, cur = "") {
+  const all = (S.videos || []).filter((v) => !v.hidden || v.id === cur);
+  return pickDialog({ title, key: "pv",
+    body: () => all.length ? `<div class="tp-pick-grid">${all.map((v) => `<button type="button" class="tp-pick vid-tick" data-pv="${esc(v.id)}" aria-pressed="${v.id === cur}"><b>${v.id === cur ? "✓ " : ""}${esc(v.name)}</b>
+        ${vidPoster(v) ? `<img src="${esc(vidPoster(v))}" alt="">` : ""}<span class="muted" style="font-size:11px">${secs(v.duration)} s · ${esc(vqName(v.quality))} · ${esc(fmtBytes(v.size))}</span></button>`).join("")}</div>`
+      : `<div class="empty">No videos yet: add some in <a href="/catalog/videos">Catalog → Videos</a> (uploads, or free ones from Wikimedia Commons).</div>`,
+    foot: `<div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px">${cur ? `<button type="button" class="ghost" data-pk-none>No video</button>` : ""}<button value="cancel" class="ghost" formnovalidate>Cancel</button></div>` });
 }
-function wireVidChosen(root) {
-  $$(".vid-chosen", root).forEach((box) => {
-    const attr = box.dataset.attr, ids = () => $$(`[${attr}]`, box).map((x) => x.value);
-    const draw = (list) => { const fresh = document.createElement("div"); fresh.innerHTML = vidChosen(attr, list, box.dataset.title); const nb = fresh.firstElementChild; box.replaceWith(nb); wireVidChosen(nb.parentElement); nb.dispatchEvent(new Event("change", { bubbles: true })); };
-    box.addEventListener("click", async (e) => {
-      const x = e.target.closest(".tpl-x");
-      if (x) { draw(ids().filter((id) => id !== x.closest(".vid-chip").dataset.vid)); return; }
-      if (e.target.closest(".vid-add")) { const got = await pickVideos(box.dataset.title, ids()); if (got) draw(got); }
-    });
-  });
-}
-function pickVideos(title, ids = []) {
-  return new Promise((done) => {
-    let result = null;
-    const all = (S.videos || []).filter((v) => !v.hidden || ids.includes(v.id));
-    modal(`<h2>${esc(title)}</h2>
-      ${all.length ? `<div class="tp-pick-grid">${all.map((v) => `<label class="tp-pick tp-tick vid-tick"><span class="row" style="gap:8px"><input type="checkbox" value="${esc(v.id)}" ${ids.includes(v.id) ? "checked" : ""}><b>${esc(v.name)}</b></span>
-        ${vidPoster(v) ? `<img src="${esc(vidPoster(v))}" alt="">` : ""}<span class="muted" style="font-size:11px">${secs(v.duration)} s · ${esc(vqName(v.quality))} · ${esc(mbOf(v.size))}</span></label>`).join("")}</div>`
-        : `<div class="empty">No videos yet: add some in <a href="/catalog/videos">Catalog → Videos</a> (uploads, or free ones from Wikimedia Commons).</div>`}
-      <div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Done</button></div>`,
-    () => { result = $$("#modal-body .vid-tick input:checked").map((x) => x.value); return true; });
-    const m = $("#modal"); m.classList.add("wide"); $("#modal-body").dataset.nodirty = "";
-    m.addEventListener("close", () => { m.classList.remove("wide"); done(result); }, { once: true });
-  });
-}
-// A video's and its project's videos (what a scene's BG tab offers).
-const videosFor = (r) => [...new Set([...(reelProject(r)?.videos || []), ...(r.videos || [])])].map(vidOf).filter(Boolean);
 // Images → ✕ on a thing: take it out of the scene (its size, morph and generate settings go with it; the ones after move up).
 function dropThing(c, n) {
   const own = c.images || {}, things = [...(own.things || [])], sizes = [...(own.thing_sizes || [])];
@@ -8957,42 +8643,30 @@ function vidRefOf(r, id) {
 // Pick one of the video's or project's picture cards for a scene (the kind asked for first). Resolves its id, "" for
 // "None", or null. "Without its background" makes the card use its picture's copy without one.
 function pickCard(r, { title = "Choose a card", kind = "", noneLabel = "" } = {}) {
-  return new Promise((resolve) => {
-    let done = false;
-    const finish = (v) => { if (done) return; done = true; resolve(v); if ($("#modal").open) $("#modal").close(); };
-    const own = r.images || [], common = reelProject(r)?.images || [];
-    const sorted = (xs) => [...xs.filter((x) => x.kind === kind), ...xs.filter((x) => x.kind !== kind)];
-    const card = (x, from) => `<button type="button" class="ip-card pc-card" data-pc="${esc(x.id)}" data-tip="${esc(`${x.name} (${x.kind}, ${from})${x.notes ? ": " + x.notes : ""}`)}">${storyPic(x) ? `<img src="${esc(storyPic(x))}" alt="" loading="lazy">` : `<span class="pc-none">${storyIcon(x)}<small>${x.gen ? "✨ generated at Compile" : "no picture yet"}</small></span>`}<span class="ip-name">${esc(x.name)}</span></button>`;
-    modal(`<h2>${esc(title)}</h2>
+  const own = r.images || [], common = reelProject(r)?.images || [];
+  const sorted = (xs) => [...xs.filter((x) => x.kind === kind), ...xs.filter((x) => x.kind !== kind)];
+  const card = (x, from) => `<button type="button" class="ip-card pc-card" data-pc="${esc(x.id)}" data-tip="${esc(`${x.name} (${x.kind}, ${from})${x.notes ? ": " + x.notes : ""}`)}">${storyPic(x) ? `<img src="${esc(storyPic(x))}" alt="" loading="lazy">` : `<span class="pc-none">${storyIcon(x)}<small>${x.gen ? "✨ generated at Compile" : "no picture yet"}</small></span>`}<span class="ip-name">${esc(x.name)}</span></button>`;
+  return pickDialog({ title, key: "pc",
+    body: () => `
       <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><span class="muted" style="font-size:12px">This video's and its project's cards: add more (and generate their pictures) in Components → Images or on the project's page.</span><span class="grow"></span>
         <label class="check" style="margin:0" data-tip="Use its picture without its background (a prop): the card is switched to the copy without one, made now if needed"><input type="checkbox" id="pc-nobg" ${kind === "thing" || kind === "character" ? "checked" : ""}> Without its background</label>
-        ${noneLabel ? `<button type="button" class="ghost small" id="pc-none">${esc(noneLabel)}</button>` : ""}</div>
+        ${noneLabel ? `<button type="button" class="ghost small" id="pc-none" data-pk-none>${esc(noneLabel)}</button>` : ""}</div>
       ${own.length ? `<div class="im-sec">This video's</div><div class="ip-grid">${sorted(own).map((x) => card(x, "this video")).join("")}</div>` : ""}
       ${common.length ? `<div class="im-sec">The project's</div><div class="ip-grid">${sorted(common).map((x) => card(x, "the project")).join("")}</div>` : ""}
-      ${own.length || common.length ? "" : `<div class="empty">No cards yet: add characters, places and things in Components → Images (or on the project's page), then pick them here.</div>`}
-      <div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
-    const m = $("#modal"), root = $("#modal-body");
-    root.dataset.nodirty = "1"; m.classList.add("wide");
-    m.addEventListener("close", () => { m.classList.toggle("wide", false); finish(null); }, { once: true });
-    $("#pc-none", root)?.addEventListener("click", () => finish(""));
-    root.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-pc]");
-      if (!b) return;
-      const x = cardById(r, b.dataset.pc);
-      const lib = x && mediaOf("images", x.library);
-      if (!$("#pc-nobg", root).checked || !lib || lib.transparent === true || lib.kind !== "picture") return finish(b.dataset.pc);
-      done = true;   // its picture without its background: made (if needed) once this pop-up has closed, then the card uses it
-      m.addEventListener("close", async () => {
+      ${own.length || common.length ? "" : `<div class="empty">No cards yet: add characters, places and things in Components → Images (or on the project's page), then pick them here.</div>`}`,
+    foot: `<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`,
+    pick: (id, e, ctx) => {
+      const x = cardById(r, id), lib = x && mediaOf("images", x.library);
+      if (!$("#pc-nobg").checked || !lib || lib.transparent === true || lib.kind !== "picture") return ctx.finish(id);
+      ctx.later(async () => {   // its picture without its background: made (if needed) once this pop-up has closed, then the card uses it
         const cut = await noBgOf(lib.id);
         if (cut && cut !== lib.id) {
           const path = (r.images || []).some((y) => y.id === x.id) ? `reels/${r.id}/images` : `projects/${reelProject(r)?.id}/images`;
           await call("POST", `${path}/${x.id}/image?from_image=${encodeURIComponent(cut)}`, {}).catch(() => null);
         }
-        resolve(cut ? b.dataset.pc : null);
-      }, { once: true });
-      m.close();
-    });
-  });
+        return cut ? id : null;
+      });
+    } });
 }
 // ✨ on a card: its generate settings in a pop-up. path: reels/<rid>/images, projects/<pid>/videos…; medium image | video.
 const localOf = (role, medium) => (S.local_models || []).filter((m) => m.role === role && (!medium || (m.media?.length ? m.media : ["image"]).includes(medium)));
@@ -9068,47 +8742,6 @@ function cardGenDialog(path, x, medium) {
     toast(`“${x.name}” now has ${d.name}${d.passed ? "" : " (none passed its score: the last one kept)"}`);
   };
   $(".gen-off", root)?.addEventListener("click", () => editStep(`Stopped generating “${x.name}”`, path, { id: x.id, gen: null }, { id: x.id, gen: x.gen }, pagePath(), false).then(() => { MODAL.dirty = false; $("#modal").close(); }).catch(() => {}));
-}
-// A project's or video's video cards: each a name, notes and its video (from Catalog → Videos, or generated with ✨).
-function videoCardsPanel(items, opts = {}) {
-  const common = opts.common || [];
-  const poster = (x) => { const v = vidOf(x.video); return v && vidPoster(v) ? `<img src="${esc(vidPoster(v))}" alt="">` : `<span class="sc-none">🎞<small>${x.gen ? "✨ generated at Compile" : "no video yet"}</small></span>`; };
-  return `<div class="re-sec vcards" ${opts.id ? `id="${opts.id}"` : ""}>
-    <div class="row" style="gap:6px"><h3 class="re-h">${opts.project ? "Videos for every video in this project" : "Videos"}</h3>${help("Videos its scenes can play behind them (a scene's BG tab → Video names a card). Each card has a name and a description, and its video: one from Catalog → Videos (🎬), or generated from a prompt (✨: a search such as Wikimedia Commons videos, kept small and short). A scene can name a card before it has its video: Compile generates it first.")}</div>
-    ${common.length ? `<div class="muted" style="font-size:12px;margin-top:6px">From the project (change them on <a href="/${esc(opts.projectId)}">the project's page</a>):</div><div class="story-common">${common.map((x) => `<span class="story-chip">🎞 ${esc(x.name)}${vidOf(x.video) ? "" : " (no video yet)"}</span>`).join("")}</div>
-      <div class="muted" style="font-size:12px;margin-top:8px">This video's own:</div>` : ""}
-    <div class="story-grid">${items.map((x) => `<div class="story-card vcard" data-vcard="${esc(x.id)}">
-      <div class="sc-pic">${poster(x)}${x.gen ? `<span class="badge sc-genb ${x.gen_due ? "waiting" : "ready"}" data-tip="${esc(`Generated from: ${x.gen.prompt}`)}">✨ ${x.gen_due ? "to generate" : "generated"}</span>` : ""}</div>
-      <input class="vc-name" maxlength="60" value="${esc(x.name)}" aria-label="Name">
-      <textarea class="vc-notes" rows="2" maxlength="1000" placeholder="What it shows">${esc(x.notes || "")}</textarea>
-      <div class="row" style="gap:4px"><button type="button" class="ghost small icon-only vc-pick" data-tip="Link one of your videos (Catalog → Videos)" aria-label="Link a video">🎬</button>
-        <button type="button" class="ghost small icon-only vc-gen" data-tip="Generate its video from a prompt" aria-label="Generate">✨</button>
-        <span class="grow"></span><button type="button" class="mini-btn vc-del" data-tip="Remove the card (its video stays in the Catalog)" aria-label="Remove">${ICON.cross}</button></div></div>`).join("")}
-      <div class="story-card story-add"><input class="va-name" maxlength="60" placeholder="Name, e.g. Clouds over the sea"><button type="button" class="small va-go">Add</button>
-        <span class="muted" style="font-size:11px">then 🎬 link a video or ✨ generate one</span></div></div></div>`;
-}
-function wireVideoCards(box, path, items, whose) {
-  if (!box) return;
-  $(".va-go", box).onclick = () => {
-    const name = $(".va-name", box).value.trim();
-    if (!name) return toast("Give it a name.");
-    let id = "";
-    act(`Added the video card “${name}” to ${whose}`, async () => { const x = await call("POST", path, { name }); id = x.id; }, () => call("DELETE", `${path}/${id}`)).catch(() => {});
-  };
-  $$(".vcard[data-vcard]", box).forEach((card) => {
-    const x = items.find((y) => y.id === card.dataset.vcard);
-    const save = (k, v, label) => editStep(label, path, { id: x.id, [k]: v }, { id: x.id, [k]: x[k] ?? "" }, pagePath(), false).catch(() => {});
-    $(".vc-name", card).onchange = (e) => save("name", e.target.value, `Renamed the video card “${x.name}”`);
-    $(".vc-notes", card).onchange = (e) => save("notes", e.target.value, `Changed the description of “${x.name}”`);
-    $(".vc-pick", card).onclick = async () => {
-      const got = await pickVideos(`A video for “${x.name}”`, x.video ? [x.video] : []);
-      if (!got) return;
-      const v = got.find((id) => id !== x.video) || got[0] || "";
-      save("video", v, `Linked a video to “${x.name}”`);
-    };
-    $(".vc-gen", card).onclick = () => cardGenDialog(path, x, "video");
-    $(".vc-del", card).onclick = () => confirm(`Remove the card “${x.name}”? Its video stays in Catalog → Videos; scenes that name it lose their background video.`) && act(`Removed the video card “${x.name}”`, () => call("DELETE", `${path}/${x.id}`), () => call("POST", path, { ...x, id: undefined })).catch(() => {});
-  });
 }
 // The Compiling page's two parts: what's compiling now, and what stopped with an error (where, and why).
 let COMPILING_TAB = "ongoing";
@@ -9309,7 +8942,7 @@ ${sel} .g2{right:-40cqw;bottom:-20cqw;background:radial-gradient(circle,rgba(255
 // narration, words?: [{word, start, end}]} (pictures as addresses; the studio puts them inside when it renders).
 // opts: {duration (s), preview (show the sound label)}. Returns {html, duration}.
 function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
-  const D = Math.max(1, Number(opts.duration) || 5.6), id = "ps" + Math.random().toString(36).slice(2, 9), S_ = `#${id}`;
+  const D = Math.max(1, Number(opts.duration) || PREVIEW_SECS), id = "ps" + Math.random().toString(36).slice(2, 9), S_ = `#${id}`;
   const B = (k) => blockOf(slots[k]) || (k === "things" && blockOf("things-corners")) || { motion: "none", settings: [] };   // a template from before the Things slot: small in the corners
   const val = (k, key) => { const s = (B(k).settings || []).find((x) => x.key === key); return settings[k]?.[key] ?? s?.default; };
   const num = (k, key, d) => { const v = Number(val(k, key)); return Number.isFinite(v) && val(k, key) !== "" && val(k, key) != null ? v : d; };
@@ -9355,7 +8988,7 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
     return A(`cu${name}`, c.keyframes, dur, at, { easing: c.easing || "ease-in-out", iter: c.loop ? "infinite" : 1, fill: c.loop ? "none" : "both" });
   };
   // background: a picture of the place (or the block's own picture or colours)
-  const libPic = (S.images || []).find((x) => x.id === val("background", "picture"));
+  const libPic = imageOf(val("background", "picture"));
   const bgVid = !libPic && bg.motion !== "colour" ? content.bgVideo : null;   // a video behind the scene (its BG tab), with the block's blur and the morph
   const place = libPic ? "/" + libPic.url : content.place || "";
   const bgLook = bgVid ? (() => {
@@ -9772,7 +9405,7 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
   if (tr.motion === "whip") outAnims.push(A("out", `from{translate:0 0;filter:blur(0)}to{translate:${val("transition", "direction") === "right" ? "" : "-"}120% 0;filter:blur(6px)}`, td, tat, { easing: "ease-in", fill: "forwards" }));
   if (tr.motion === "black") trAnims.push(A("tr", "from{background:#000;opacity:0}to{background:#000;opacity:1}", td, tat, { fill: "forwards" }));
   if (tr.motion === "flash") { const c = val("transition", "colour"); trAnims.push(A("tr", `0%{background:${c};opacity:0}50%{background:${c};opacity:1}100%{background:${c};opacity:0}`, td, tat, { fill: "forwards" })); }
-  const sndHtml = !opts.preview ? "" : snd.motion === "music" ? `<div class="snd">♪ ${esc((S.audio || []).find((x) => x.id === val("sound", "track"))?.name || snd.name)} · ${val("sound", "volume")}%</div>` : snd.id ? `<div class="snd">♪ ${esc(snd.name)}</div>` : "";
+  const sndHtml = !opts.preview ? "" : snd.motion === "music" ? `<div class="snd">♪ ${esc(audioOf(val("sound", "track"))?.name || snd.name)} · ${val("sound", "volume")}%</div>` : snd.id ? `<div class="snd">♪ ${esc(snd.name)}</div>` : "";
   const css = `${S_}{position:absolute;inset:0;overflow:hidden;background:#0b0c0e;container-type:size}
 ${S_} *{box-sizing:border-box}
 ${S_} .cam{position:absolute;inset:0}
@@ -9942,7 +9575,7 @@ setTimeout(() => [...SAMPLE.chars, ...SAMPLE.things].forEach(svgChar), 0);   // 
 const svgChars = async (urls) => { await Promise.all(urls.map((u) => (svgChar(u), SVG_TEXT[u]))); return urls.map(svgChar); };
 // Plays a scene made of these blocks on a stage element, with sample pictures: the same HTML a renderer gets, looping.
 // play = false draws it still (as it looks a moment before it ends). Calling it again on the same stage replaces it.
-function tplPreview(stage, slots, settings = {}, play = true, content = null, duration = 5.6, sfx = []) {
+function tplPreview(stage, slots, settings = {}, play = true, content = null, duration = PREVIEW_SECS, sfx = []) {
   stage._stop?.();
   const sounds = [];   // its SFX, played at their moments each time it plays (a preview only)
   const hush = () => { sounds.splice(0).forEach((x) => { clearTimeout(x.t); x.a?.pause(); }); };
@@ -9951,7 +9584,7 @@ function tplPreview(stage, slots, settings = {}, play = true, content = null, du
     if (!stage.isConnected) return stage._stop?.();   // its page was left
     const c0 = content || { place: SAMPLE.place, chars: Array.from({ length: Math.max(nChars, 0) }, (_, i) => SAMPLE.chars[i % SAMPLE.chars.length]), things: SAMPLE.things, text: SAMPLE.text, narration: SAMPLE.narration };
     const { html, events } = sceneDoc(slots, settings, { ...c0, chars: (c0.chars || []).map(svgChar), things: (c0.things || []).map(svgChar) }, { duration, preview: true });
-    if (play && (sfx || []).length) { hush(); sfxTimes(events, sfx).forEach((x) => { const a = (S.audio || []).find((y) => y.id === x.audio); if (!a) return; const s0 = { t: setTimeout(() => { s0.a = new Audio("/" + String(a.url).replace(/^\//, "").split("/").map(encodeURIComponent).join("/")); s0.a.volume = Math.min(1, (x.volume ?? 100) / 100); s0.a.play().catch(() => {}); }, x.at * 1000) }; sounds.push(s0); }); }
+    if (play && (sfx || []).length) { hush(); sfxTimes(events, sfx).forEach((x) => { const a = audioOf(x.audio); if (!a) return; const s0 = { t: setTimeout(() => { s0.a = new Audio(audUrl(a)); s0.a.volume = Math.min(1, (x.volume ?? 100) / 100); s0.a.play().catch(() => {}); }, x.at * 1000) }; sounds.push(s0); }); }
     stage._lt?.(); stage._lt = null;
     stage.innerHTML = html;
     playLotties(stage, play).then((stop) => { stage._lt = stop; });
@@ -9981,8 +9614,8 @@ function fillInstr(b, values = {}) {
   let t = b?.instruction || "";
   for (const s of b?.settings || []) {
     let v = values[s.key] ?? s.default;
-    if (s.type === "image") v = v ? `${v} (${(S.images || []).find((x) => x.id === v)?.name || "?"})` : "(none: use the place)";
-    if (s.type === "audio") v = v ? `${v} (${(S.audio || []).find((x) => x.id === v)?.name || "?"})` : "(none: choose by mood)";
+    if (s.type === "image") v = v ? `${v} (${imageOf(v)?.name || "?"})` : "(none: use the place)";
+    if (s.type === "audio") v = v ? `${v} (${audioOf(v)?.name || "?"})` : "(none: choose by mood)";
     if (s.type === "font") v = fontOf(v).name;
     t = t.replaceAll(`{${s.key}}`, String(v));
   }
@@ -10295,9 +9928,7 @@ function blockDialog(b, editing) {
     const d = await call("POST", "templates/blocks", editing ? { id: b.id, ...body } : { from: b.id, ...body }).catch(() => null);
     if (!d) return false;
     toast(editing ? "Saved" : `“${d.name}” is in Template blocks → ${kindName(b.kind)}, first in the folder`);
-  });
-  m.classList.add("wide");
-  m.addEventListener("close", () => { m.classList.remove("wide"); $("#modal-body .tp-stage")?._stop?.(); delete DRAFT_BLOCKS["draft-block"]; }, { once: true });
+  }, { cls: "wide", onClose: () => { $("#modal-body .tp-stage")?._stop?.(); delete DRAFT_BLOCKS["draft-block"]; } });
   const root = $("#modal-body");
   const draft = () => { DRAFT_BLOCKS["draft-block"] = { ...b, id: "draft-block", custom: CUSTOM_KINDS.includes(b.kind) ? readCustom(root) : null }; return { ...soloSlots(b), [b.kind]: "draft-block" }; };   // played as it is now, before it's saved
   const pv = wirePreviewBox($(".tp-pv", root), () => [draft(), { [b.kind]: readBlockFields(root, b) }]);
@@ -10395,7 +10026,7 @@ function castPanel(st, ro, needs, ui = TPED, resetLabel = st.cast ? "↺ The who
   const comp = (k, html) => `<div class="cc-comp" data-comp="${k}" ${ui.ccomp === k ? "" : "hidden"}>${html}</div>`;
   let body = "";
   if (kindOf === "char") { const i = Number(who.slice(1)), c = cs?.[i] || {}, cur = c.block || st.slots.character, b = blockOf(cur);
-    body = `<div class="cast-c" data-cc="${i}">` + comp("place", `<div class="ss-grid">${rng("cc-x", "Across", 0, 100, 1, c.x ?? defX(nC, i))}${rng("cc-lift", "Raised", -30, 60, 1, c.lift ?? 0)}${rng("cc-size", "Size", 10, 120, 1, c.size ?? 55)}${look(c, "cc")}
+    body = `<div class="cast-c" data-cc="${i}">` + comp("place", `<div class="ss-grid">${rng("cc-x", "Across", ...lyRange("characters.0", "x"), 1, c.x ?? defX(nC, i))}${rng("cc-lift", "Raised", ...lyRange("characters.0", "y"), 1, c.lift ?? 0)}${rng("cc-size", "Size", ...lyRange("characters.0", "size"), 1, c.size ?? 55)}${look(c, "cc")}
         <label>Comes in after</label><span class="row" style="gap:6px"><input type="number" class="cc-delay" min="0" max="30" step="0.1" value="${c.delay ?? ""}" placeholder="${(i * 0.25).toFixed(2)}" ${d} style="width:80px"> s</span>
         <label>Faces</label><label class="check" style="margin:0"><input type="checkbox" class="cc-flip" ${c.flip ? "checked" : ""} ${d}> The other way</label></div>
         <div class="muted" style="font-size:12px;margin-top:6px">Or drag it into place in 📐 Layers (on the left), where the order front to back is set too.</div>`)
@@ -10407,7 +10038,7 @@ function castPanel(st, ro, needs, ui = TPED, resetLabel = st.cast ? "↺ The who
         <div class="row" style="gap:6px;flex-wrap:wrap">${(c.moves || []).map((m, k) => `<span class="tag-chip">${esc(movementOf(m)?.name || m)}${ro ? "" : ` <button type="button" class="mini-btn cc-mv-del" data-k="${k}" aria-label="Take it off">✕</button>`}</span>`).join("") || `<span class="muted" style="font-size:12px">None of its own.</span>`}
         ${ro || (c.moves || []).length >= 6 ? "" : `<select class="cc-mv-add" style="width:auto"><option value="">＋ A movement…</option>${(S.movements || []).filter((m) => !m.action && !(c.moves || []).includes(m.id)).map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("")}</select>`}</div>`) + `</div>`; }
   if (kindOf === "thing") { const i = Number(who.slice(1)), t = items[i] || {}, tb = blockOf(st.slots.things), own = (tb?.settings || []).filter((x) => THING_OWN.includes(x.key));
-    body = `<div class="cast-t" data-ti="${i}">` + comp("place", `<div class="ss-grid">${rng("ti-x", "Across", 0, 100, 1, t.x ?? 50)}${rng("ti-y", "Down", 0, 100, 1, t.y ?? 70)}${rng("ti-size", "Size", 3, 100, 1, t.size ?? 18, "% wide")}${look(t, "ti")}
+    body = `<div class="cast-t" data-ti="${i}">` + comp("place", `<div class="ss-grid">${rng("ti-x", "Across", ...lyRange("things.0", "x"), 1, t.x ?? 50)}${rng("ti-y", "Down", ...lyRange("things.0", "y"), 1, t.y ?? 70)}${rng("ti-size", "Size", ...lyRange("things.0", "size"), 1, t.size ?? 18, "% wide")}${look(t, "ti")}
         <label>Comes in after</label><span class="row" style="gap:6px"><input type="number" class="ti-delay" min="0" max="30" step="0.1" value="${t.delay ?? ""}" ${d} placeholder="auto" style="width:80px"> s</span></div>
         ${Object.keys(t).some((k) => ["x", "y", "size"].includes(k)) ? "" : `<div class="muted" style="font-size:12px">Until you move a slider (or drag it in 📐 Layers, on the left) it goes where “${esc(tb?.name || "?")}” puts things. ${help("The scene's things in order (its Images tab: first, second…).")}</div>`}
         ${Object.keys(t).length && !ro ? `<button type="button" class="ghost small ti-reset" style="margin-top:8px">↺ All of this thing as its block</button>` : ""}`)
@@ -10421,7 +10052,7 @@ function castPanel(st, ro, needs, ui = TPED, resetLabel = st.cast ? "↺ The who
       <label>Things</label><select class="cast-nt" ${d}>${Array.from({ length: MAX_THINGS + 1 }, (_, k) => `<option value="${k}" ${nT === k ? "selected" : ""}>${k || "None"}</option>`).join("")}</select>
       <label>Things not placed ${help("Where a thing goes until you place it yourself (its Place tab, or 📐 Layers): in the corners, beside the character, one big in the middle, in a row, or spread out.")}</label><select class="cast-thblk" ${d}>${thBlocks.map((x) => `<option value="${esc(x.id)}" ${st.slots.things === x.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>
       <label>Showing</label><select class="cast-who">${members.map(([k, l]) => `<option value="${k}" ${who === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
-    ${comps.length ? `<nav class="re-tabs imp-tabs tpe-itabs cast-tabs" role="tablist" aria-label="Its parts">${comps.map(([k, l]) => `<button type="button" role="tab" class="re-tab ${ui.ccomp === k ? "on" : ""}" data-ccomp="${k}" aria-selected="${ui.ccomp === k}">${l}</button>`).join("")}</nav>` : ""}
+    ${comps.length ? tabBar(comps, ui.ccomp, { attr: "ccomp", cls: "imp-tabs tpe-itabs cast-tabs", label: "Its parts" }) : ""}
     <div class="cast-pane">${body}</div>
     ${resetLabel && !ro ? `<button type="button" class="ghost small cast-reset" style="margin-top:10px">${resetLabel}</button>` : ""}</div>`;
 }
@@ -10440,7 +10071,7 @@ function wireTplLayers(root, st, ro, needs, changed, redraw) {
   let t0 = 0;
   layerEditor($(".tpe-grid", root), {
     id: "tpl",
-    parts: () => ({ slots: st.slots, settings: { ...st.settings, ...(st.cast ? { cast: st.cast } : {}) }, duration: 5.6,
+    parts: () => ({ slots: st.slots, settings: { ...st.settings, ...(st.cast ? { cast: st.cast } : {}) }, duration: PREVIEW_SECS,
       content: { place: SAMPLE.place, chars: Array.from({ length: nOf() }, (_, i) => SAMPLE.chars[i % SAMPLE.chars.length]), things: Array.from({ length: nT() }, (_, i) => SAMPLE.things[i % SAMPLE.things.length]), ownThings: Number.isFinite(st.cast?.things?.count) ? st.cast.things.count : 0, text: SAMPLE.text, narration: SAMPLE.narration, showAll: true } }),
     read: (key) => { const [kind, k] = key.split("."), o = kind === "characters" ? st.cast?.characters?.[Number(k)] || {} : st.cast?.things?.items?.[Number(k)] || {};
       return { x: o.x, y: kind === "characters" ? o.lift : o.y, size: o.size, rotate: o.rotate, opacity: o.opacity, z: o.z }; },
@@ -10454,7 +10085,7 @@ function wireTplLayers(root, st, ro, needs, changed, redraw) {
       if (v == null) delete o[name]; else o[name] = v;
       tidy(); clearTimeout(t0); t0 = setTimeout(changed, 250); },
     nameOf: (key) => { const [kind, k] = key.split("."); return kind === "characters" ? `👤 Character ${Number(k) + 1}` : `◆ Thing ${Number(k) + 1}`; },
-    range: (key, f) => { const ch = key.startsWith("characters."); return { x: [0, 100], y: ch ? [-30, 60] : [0, 100], size: ch ? [10, 120] : [3, 100], rotate: [-180, 180], opacity: [5, 100], z: [0, 99] }[f]; },
+    range: lyRange,
   });
   $(".tpl-ly-reset", root)?.addEventListener("click", () => {
     [...(st.cast?.characters || []), ...(st.cast?.things?.items || [])].forEach((o) => ["x", "lift", "y", "size", "rotate", "opacity", "z"].forEach((k) => delete o?.[k]));
@@ -10478,7 +10109,7 @@ function wireCastPanel(root, st, ro, needs, changed, redraw, ui = TPED, reset = 
   const box = $(".cast-box", root);
   if (!box) return;
   $(".cast-who", box).onchange = (e) => { ui.ctab = e.target.value; redraw(); };
-  $$("[data-ccomp]", box).forEach((b) => b.onclick = () => { ui.ccomp = b.dataset.ccomp; $$("[data-ccomp]", box).forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", String(x === b)); }); $$(".cc-comp", box).forEach((p) => { p.hidden = p.dataset.comp !== ui.ccomp; }); });
+  wireTabBar(box, "ccomp", (k) => { ui.ccomp = k; }, { panes: [".cc-comp", "data-comp"] });
   const tidy = () => {
     const t = st.cast?.things;
     if (t?.items) { t.items = t.items.map((x) => x || {}); while (t.items.length && !Object.keys(t.items.at(-1)).length) t.items.pop(); if (!t.items.length) delete t.items; }
@@ -10610,7 +10241,7 @@ function tplEditorGrid(ed) {
         ${k0 === "cast" ? castPanel(st, ro, needs, ui, scene ? (castOwn ? "↺ The cast as the template" : "") : st.cast ? "↺ The whole cast as its blocks say" : "") : lyOn ? `<div class="muted" style="font-size:12px;margin-bottom:6px">Front to back. ${scene ? "" : "Shown with sample pictures. "}A thing its block finds no room for is faded at the bottom: drag it in.</div><div class="ly-list"></div><div class="ly-fields"></div>
           ${lyOwn && !ro ? `<button type="button" class="ghost small tpl-ly-reset" style="margin-top:8px">↺ All where ${scene ? "the template puts" : "their blocks put"} them</button>` : ""}`
         : sfxOn ? sfxPanel(ed, needs) : `<div class="tpe-pane" data-tpe="part">
-          <nav class="re-tabs imp-tabs tpe-itabs" role="tablist" aria-label="${esc(kindName(k0))}">${[["block", "Block"], ["settings", `Settings${own(k0) ? " ·" : ""}`], ["instr", "Instruction"]].map(([k, l]) => `<button type="button" role="tab" class="re-tab ${(ui.itab || "block") === k ? "on" : ""}" data-itab="${k}" aria-selected="${(ui.itab || "block") === k}">${l}</button>`).join("")}</nav>
+          ${tabBar([["block", "Block"], ["settings", `Settings${own(k0) ? " ·" : ""}`], ["instr", "Instruction"]], ui.itab || "block", { attr: "itab", cls: "imp-tabs tpe-itabs", label: kindName(k0) })}
           <div class="tpe-ip" data-ip="block" ${(ui.itab || "block") === "block" ? "" : "hidden"}>
           <div class="muted" style="font-size:12px;margin:6px 0">${esc(kindNote(k0))}</div>
           <div class="tpe-blocks">${blocksOf.map((x) => `<button type="button" class="tpe-blk ${x.id === st.slots[k0] ? "on" : ""}" data-blk="${esc(x.id)}" aria-pressed="${x.id === st.slots[k0]}" ${ro ? "disabled" : ""} data-tip="${esc(x.note || "")}"><b>${esc(x.name)}</b><span class="muted">${x.builtin ? "built in" : "yours"}${x.custom ? " · own movement" : ""}${off && x.id === off.id ? " · off" : ""}${scene && x.id === t.slots[k0] ? " · the template's" : ""}</span></button>`).join("")}</div>
@@ -10633,7 +10264,7 @@ function wireTplEditor(root, ed) {
   const { st, ro, ui } = ed, scene = ed.mode === "scene", t = ed.base, needs = tplNeeds(st), lyOn = ui.slot === "layers";
   const settingsNow = () => ({ ...st.settings, ...(st.cast ? { cast: st.cast } : {}) });
   const pv = lyOn ? { refresh() {}, stop() {} } : wirePreviewBox($(".tp-big", root), () => {
-    const c0 = ed.content(), dur = ed.duration?.() || 5.6;
+    const c0 = ed.content(), dur = ed.duration?.() || PREVIEW_SECS;
     if (ui.solo && TPL_SLOTS.includes(ui.slot) && blockOf(st.slots[ui.slot])) return [soloSlots(blockOf(st.slots[ui.slot])), { [ui.slot]: st.settings[ui.slot] || {} }, c0, dur];
     return [st.slots, settingsNow(), c0, dur, st.sfx || []];
   });
@@ -10641,13 +10272,13 @@ function wireTplEditor(root, ed) {
   const play = () => { const b = TPL_SLOTS.includes(ui.slot) ? blockOf(st.slots[ui.slot]) : null; if (b && $(".tpe-instr-part", root)) $(".tpe-instr-part", root).textContent = fillInstr(b, { ...Object.fromEntries((b.settings || []).map((x) => [x.key, x.default])), ...(st.settings[ui.slot] || {}) }); pv.refresh(); };
   const changed = () => { ed.changed(); play(); };
   $$(".tpe-part", root).forEach((b) => b.onclick = () => { ui.slot = b.dataset.part; ed.redraw(); });
-  $$("[data-itab]", root).forEach((b) => b.onclick = () => { ui.itab = b.dataset.itab; $$("[data-itab]", root).forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", String(x === b)); }); $$(".tpe-ip", root).forEach((p) => { p.hidden = p.dataset.ip !== ui.itab; }); });
+  wireTabBar(root, "itab", (k) => { ui.itab = k; }, { panes: [".tpe-ip", "data-ip"] });
   $$(".tpe-solo", root).forEach((b) => b.onclick = () => { ui.solo = !!b.dataset.solo; $$(".tpe-solo", root).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); if (!$(".tp-big", root).classList.contains("on")) $(".tp-big .tp-pv-play", root).click(); else pv.refresh(); });
   wireCastPanel(root, st, ro, needs, changed, ed.redraw, ui, scene ? () => { st.cast = JSON.parse(JSON.stringify(t.cast || null)); } : () => { st.cast = null; });
   if (lyOn) {
     if (scene) {
       layerEditor($(".tpe-grid", root), { id: ed.id, hide: true, parts: () => { const p = ed.parts(); return p && { ...p, content: { ...p.content, showAll: true } }; },
-        read: ed.layers.read, put: (key, f, v) => { ed.layers.put(key, f, v); ed.changed(); }, nameOf: ed.layers.nameOf, range: sceneLyRange });
+        read: ed.layers.read, put: (key, f, v) => { ed.layers.put(key, f, v); ed.changed(); }, nameOf: ed.layers.nameOf, range: lyRange });
       $(".tpl-ly-reset", root)?.addEventListener("click", () => { ed.layers.clear(); ed.changed(); ed.redraw(); });
     } else wireTplLayers(root, st, ro, needs, ed.changed, ed.redraw);
   }
@@ -10698,13 +10329,12 @@ function sfxPanel(ed, needs) {
     ${ro || list.length >= 12 ? "" : `<button type="button" class="ghost small sfx-add" ${auds.length ? "" : `disabled data-tip="Add sounds in Catalog → Audios first"`}>＋ A sound</button>`}
     ${ed.mode === "scene" && !ro && !sameJson(st.sfx || [], ed.base.sfx || []) ? `<button type="button" class="ghost small sfx-reset" style="margin-left:6px">↺ The template's sounds</button>` : ""}</div>`;
 }
-let sfxListening = null;
 function wireSfx(root, ed, needs, changed) {
   const box = $(".sfx-box", root), st = ed.st;
   if (!box) return;
   box.addEventListener("click", (e) => {
     const r = e.target.closest(".sfx-row"), i = r ? Number(r.dataset.i) : -1;
-    if (e.target.closest(".sfx-play") && r) { const a = (S.audio || []).find((x) => x.id === $(".sfx-aud", r).value); if (!a) return; dropAudio(sfxListening); sfxListening = new Audio("/" + String(a.url).replace(/^\//, "").split("/").map(encodeURIComponent).join("/")); sfxListening.volume = Math.min(1, (Number($(".sfx-vol", r).value) || 100) / 100); sfxListening.play().catch(() => toast("Couldn't play it")); return; }
+    if (e.target.closest(".sfx-play") && r) { const a = audioOf($(".sfx-aud", r).value); if (!a) return; playToggle(`sfx:${i}:${a.id}`, audUrl(a), { btn: e.target.closest(".sfx-play"), group: $$(".sfx-play", box), tag: "sfx", volume: Number($(".sfx-vol", r).value) || 100 }); return; }
     if (ed.ro) return;
     if (e.target.closest(".sfx-add")) { const a = sfxAudio()[0]; st.sfx = [...(st.sfx || []), { audio: a.id, when: "start" }]; changed(); ed.redraw(); return; }
     if (e.target.closest(".sfx-del") && r) { st.sfx = st.sfx.filter((_, k) => k !== i); changed(); ed.redraw(); return; }
@@ -10764,7 +10394,7 @@ function renderTemplatePage(key) {
     </div>
     ${tplEditorGrid(ed)}
     <div class="re-board tpe-board">
-      <nav class="re-tabs re-btabs" role="tablist" aria-label="The template">${[["needs", "What it needs"], ["note", "Note"], ["instr", "Instructions"], ["used", `Used by <span class="muted">${t ? tpUsedBy(t.id).length : 0}</span>`]].map(([k, l]) => `<button type="button" role="tab" class="re-tab ${TPED.btab === k ? "on" : ""}" data-tpe-tab="${k}" aria-selected="${TPED.btab === k}">${l}</button>`).join("")}</nav>
+      ${tabBar([["needs", "What it needs"], ["note", "Note"], ["instr", "Instructions"], ["used", `Used by <span class="muted">${t ? tpUsedBy(t.id).length : 0}</span>`]], TPED.btab, { attr: "tpe-tab", cls: "re-btabs", label: "The template" })}
         <div class="re-bpane tpe-pane" data-tpe="needs" ${TPED.btab === "needs" ? "" : "hidden"}>
           <div class="tp-needs-big tp-needs-ed" style="margin-top:8px">
             <label>🧍 Characters</label><select class="tp-need" data-need="characters" ${ro ? "disabled" : ""}><option value="">Auto: ${needs.characters}</option>${Array.from({ length: MAX_CHARS + 1 }, (_, n) => `<option value="${n}" ${st.needs_own?.characters === n ? "selected" : ""}>${n || "None"}</option>`).join("")}</select>
@@ -10781,7 +10411,7 @@ function renderTemplatePage(key) {
   const root = $("#main .tpl-page");
   const dirty = () => { if (!TPED.dirty) { TPED.dirty = true; root.classList.add("dirty"); $(".tp-state", root) && ($(".tp-state", root).textContent = "not saved yet"); $(".tp-cancel", root) && ($(".tp-cancel", root).textContent = "Discard changes"); } $(".tp-instr-all", root).textContent = tplInstr(st.slots, st.settings); };
   $(".tp-instr-all", root).textContent = tplInstr(st.slots, st.settings);
-  $$("[data-tpe-tab]", root).forEach((b) => b.onclick = () => { TPED.btab = b.dataset.tpeTab; $$("[data-tpe-tab]", root).forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", String(x === b)); }); $$(".tpe-board .tpe-pane", root).forEach((p) => { p.hidden = p.dataset.tpe !== TPED.btab; }); });
+  wireTabBar(root, "tpe-tab", (k) => { TPED.btab = k; }, { panes: [".tpe-board .tpe-pane", "data-tpe"] });
   wireTplEditor(root, ed);
   if (ro) { $(".tp-dup", root).onclick = () => { TPED.id = ""; go("template", "new~" + t.id); }; return; }
   $(".tp-title", root).oninput = (e) => { st.name = e.target.value; dirty(); };
@@ -10831,7 +10461,7 @@ function sceneTplDialog(r, c, i, base) {
   const ed = { mode: "scene", id: c.id, st, ro: false, ui, base: t, words,
     parts: () => sceneParts(r, sceneNow()),
     content: () => { const p = sceneParts(r, sceneNow()); return p && (p.content.place || p.content.text || p.content.narration) ? p.content : null; },
-    duration: () => sceneParts(r, sceneNow())?.duration || 5.6,
+    duration: () => sceneParts(r, sceneNow())?.duration || PREVIEW_SECS,
     layers: { read: (key) => ly[key] || {}, put: (key, f, v) => { ly[key] = { ...(ly[key] || {}) }; if (v == null) delete ly[key][f]; else ly[key][f] = v; if (!Object.keys(ly[key]).length) delete ly[key]; },
       all: lyClean, clear: () => Object.keys(ly).forEach((k) => delete ly[k]), nameOf: (key) => scenePicName(r, c, key) },
     changed: () => { MODAL.dirty = true; }, redraw: () => draw() };
@@ -10841,10 +10471,8 @@ function sceneTplDialog(r, c, i, base) {
     <div class="row between" style="margin-top:14px"><button type="button" class="ghost stp-all" data-tip="Back to the template as it is: every part, the cast, layers and sounds">↺ All as the template</button><span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" data-save>Save for this scene</button></span></div>`,
   async () => { const dif = sceneDiff(t, st), imgs = { ...own, layers: lyClean() }; if (!Object.keys(imgs.layers).length) delete imgs.layers;
     return editStep(`Changed the template in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { overrides: dif.overrides, template_settings: dif.template_settings, cast: dif.cast, sfx: dif.sfx, ...(lyChanged() ? { images: imgs } : {}) },
-      { overrides: c.overrides || {}, template_settings: c.template_settings || {}, cast: c.cast || null, sfx: c.sfx ?? null, ...(lyChanged() ? { images: own } : {}) }, pagePath(), false).then(() => { toast("Saved for this scene"); return true; }).catch(() => false); });
+      { overrides: c.overrides || {}, template_settings: c.template_settings || {}, cast: c.cast || null, sfx: c.sfx ?? null, ...(lyChanged() ? { images: own } : {}) }, pagePath(), false).then(() => { toast("Saved for this scene"); return true; }).catch(() => false); }, { cls: "wide xwide", onClose: () => { ed.pv?.stop(); listenStop("sfx"); } });
   const m = $("#modal"), root = $("#modal-body"), host = $(".stp-ed", root);
-  m.classList.add("wide", "xwide");
-  m.addEventListener("close", () => { m.classList.remove("wide", "xwide"); ed.pv?.stop(); dropAudio(sfxListening); }, { once: true });
   const draw = () => { ed.pv?.stop(); host.innerHTML = tplEditorGrid(ed); wireTplEditor(host, ed); };
   root.addEventListener("click", (e) => {
     if (!e.target.closest(".stp-all")) return;
@@ -11070,6 +10698,25 @@ async function renderDocs(kind) {
   if (docQuery[kind]) search();
 }
 
+// ------------------------------------------------------------ tab bars
+// A row of tabs: items [[key, label (html), extra attributes?]], `on` the current key; each tab carries data-<attr>=key.
+// cls: the bar's classes after re-tabs; label: its aria-label; navAttrs: more attributes on the bar; after: html at its end.
+const tabBar = (items, on, { attr, cls = "", label = "", navAttrs = "", after = "" }) => `<nav class="re-tabs${cls ? " " + cls : ""}" role="tablist"${label ? ` aria-label="${esc(label)}"` : ""}${navAttrs ? " " + navAttrs : ""}>${items.map(([k, l, extra]) => `<button type="button" role="tab" class="re-tab ${k === on ? "on" : ""}" data-${attr}="${esc(k)}" aria-selected="${k === on}"${extra ? " " + extra : ""}>${l}</button>`).join("")}${after}</nav>`;
+// Wires the tabs (data-<attr>) inside root: a click marks that tab (on, aria-selected), shows its pane if the tabs switch
+// panes (panes: [selector, the attribute naming a pane's tab], looked for in panesIn, else root) and calls onPick(key)
+// (which may draw everything again instead). Returns pick(key), to do the same from code.
+function wireTabBar(root, attr, onPick, { panes = null, panesIn = null } = {}) {
+  if (!root) return () => {};
+  const tabs = $$(`[data-${attr}]`, root);
+  const pick = (k) => {
+    tabs.forEach((x) => { const me = x.getAttribute(`data-${attr}`) === k; x.classList.toggle("on", me); x.setAttribute("aria-selected", String(me)); });
+    if (panes) $$(panes[0], panesIn || root).forEach((p) => { p.hidden = p.getAttribute(panes[1]) !== k; });
+    return onPick?.(k);
+  };
+  tabs.forEach((b) => b.onclick = () => pick(b.getAttribute(`data-${attr}`)));
+  return pick;
+}
+
 // ------------------------------------------------------------ modals
 // Every pop-up has × at the top right. Closing one with changes not saved (×, Esc, Cancel) asks first:
 // Save, Don't save, or Keep editing. "Changes" = anything typed or picked in it, or a part of it marked .dirty.
@@ -11112,11 +10759,17 @@ $("#modal .modal-x").addEventListener("click", closeModal);
   if (!e.target.closest("[data-nodirty], [type=search], [readonly], .we-tabs, .list-bar")) MODAL.dirty = true;
 }));
 $("#modal").addEventListener("close", () => { MODAL.dirty = false; });
-function modal(html, onSubmit) {
+// opts: cls = classes for the pop-up while it's open ("wide", "wide xwide", "wide src-pop"…), taken off when it closes;
+// nodirty = its choices aren't changes to save; onClose = run when it closes.
+function modal(html, onSubmit, { cls = "", nodirty = false, onClose = null } = {}) {
   const m = $("#modal");
   if (!m.open) MODAL.dirty = false;   // drawn again while open: keep what's changed
   $("#modal-body").removeAttribute("data-nodirty");   // a pop-up whose choices aren't changes to save sets it
   $("#modal-body").innerHTML = html;
+  if (nodirty) $("#modal-body").dataset.nodirty = "";
+  const cs = cls.split(/\s+/).filter(Boolean);
+  if (cs.length) m.classList.add(...cs);
+  if (cs.length || onClose) m.addEventListener("close", () => { m.classList.remove(...cs); onClose?.(); }, { once: true });
   $("#modal-body").onsubmit = async (e) => {
     if (e.submitter?.value === "cancel") { if (modalDirty()) { e.preventDefault(); closeModal(); } return; }
     e.preventDefault();
@@ -11211,7 +10864,8 @@ function editProject(p, siteId = "") {
     <div class="row" style="gap:12px;margin-top:6px">
       <label class="b-range">Title colour <input type="color" name="tt_color" value="${esc(st.yt_thumb?.color || "#ffffff")}" style="width:44px;height:28px;padding:2px"></label>
       <label class="b-range">Title at <select name="tt_place">${["top", "middle", "bottom"].map((x) => `<option ${x === (st.yt_thumb?.place || "bottom") ? "selected" : ""}>${x}</option>`).join("")}</select></label>
-      <label class="check" style="margin:0"><input type="checkbox" name="tt_auto" ${st.yt_thumb?.auto !== false ? "checked" : ""}> Use it for every video that has no thumbnail of its own</label></div>
+      <span class="muted" style="font-size:12px">Videos without a thumbnail of their own get: <b>${esc(TMODE_NAMES[thumbModeOf(st)])}</b> (Default settings → Thumbnails)</span>
+      ${p ? `<button type="button" class="ghost small" id="tt-mode" data-tip="Open this project's Default settings → Thumbnails">Change it</button>` : ""}</div>
     <div class="row">
       <div><label>Visibility</label><select name="yt_privacy">${["public", "unlisted", "private"].map((v) => `<option ${v === (st.yt_privacy || "public") ? "selected" : ""}>${v}</option>`).join("")}</select></div>
       <div><label>Category</label><select name="yt_category">${Object.entries(cats).map(([k, v]) => `<option value="${k}" ${String(k) === String(st.yt_category || "22") ? "selected" : ""}>${v}</option>`).join("")}</select></div>
@@ -11231,9 +10885,9 @@ function editProject(p, siteId = "") {
     delete body.folder_new;
     Object.assign(body, collectCrops($("#modal-body .crop-versions")));
     body.brand = $("#modal-body .brand-panel").value?.() ?? null;
-    body.yt_thumb_style = { color: body.tt_color, place: body.tt_place, auto: fd.get("tt_auto") === "on" };
+    body.yt_thumb_style = { color: body.tt_color, place: body.tt_place };   // whether it's used: Default settings → Thumbnails (thumb_mode)
     const ttFrom = body.tt_from;
-    ["tt_color", "tt_place", "tt_auto", "tt_from"].forEach((k) => delete body[k]);
+    ["tt_color", "tt_place", "tt_from"].forEach((k) => delete body[k]);
     body.yt_synthetic = fd.get("yt_synthetic") === "on";
     body.yt_made_for_kids = fd.get("yt_made_for_kids") === "on";
     body.accounts = Object.fromEntries(PLATFORMS().map((pl) => [pl, fd.getAll("acc_" + pl)]));
@@ -11256,6 +10910,12 @@ function editProject(p, siteId = "") {
   const pic = { file: null, remove: false }, tt = { file: null, remove: false };
   $("#tt-file").onchange = (e) => { tt.file = e.target.files[0] || null; tt.remove = false; $("#tt-note").textContent = tt.file ? tt.file.name + " (saved when you press Save)" : ""; };
   $("#tt-del")?.addEventListener("click", () => { tt.remove = true; tt.file = null; $("#tt-note").textContent = "Removed when you press Save"; });
+  $("#tt-mode")?.addEventListener("click", async () => {   // to the project's Default settings → Thumbnails (asks first if this has changes)
+    await closeModal();
+    if ($("#modal").open) return;
+    PJ_TAB = "defaults"; go(p.id);
+    setTimeout(() => { const d = $("#pd-thumb"); if (d) { d.open = true; d.scrollIntoView({ block: "center" }); } }, 50);
+  });
   const showKind = () => {   // clipping projects ask for a source and a credit instead of style words
     const task = $("#ep-task").value;
     $$(".ep-gen").forEach((x) => x.hidden = task !== "video");
@@ -11386,8 +11046,7 @@ $$("[data-menu]").forEach((b) => b.onclick = () => {
 // ------------------------------------------------------------ Recently deleted (⚙ ▾): what was deleted, to restore or delete for good
 // Deleting in the studio moves the files into user-data/work/bin/; they stay there until deleted for good here.
 const BIN_KIND = { project: ["📁", "Project"], video: ["🎬", "Video"], clip: ["🎞", "Scene"], image: ["🖼", "Image"], "catalog-video": ["📹", "Catalog video"], audio: ["🎵", "Audio"], idea: ["💡", "Idea"],
-  instruction: ["📋", "Instruction"], style: ["🎨", "Creation style"], watermark: ["💧", "Watermark"], template: ["▤", "Template"], block: ["🧩", "Motion block"] };
-const fmtBytes = (n) => n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : n >= 1e3 ? `${Math.round(n / 1e3)} KB` : `${n} B`;
+  instruction: ["📋", "Instruction"], style: ["🎨", "Creation style"], card: ["🖼", "Image card"], watermark: ["💧", "Watermark"], template: ["▤", "Template"], block: ["🧩", "Motion block"] };
 async function binDialog(keep = {}) {
   const d = await call("GET", "bin").catch(() => null);
   if (!d) return;
@@ -11404,11 +11063,8 @@ async function binDialog(keep = {}) {
       <button type="button" class="ghost small danger bin-delete" disabled>✕ Delete for good</button></div>
     <div class="bin-list" role="list" data-pg-anchor="bin"></div>` : `<div class="empty" style="margin:16px 0">Nothing here. What you delete comes here first, so you can restore it.</div>`}
     <div class="bin-fail"></div>
-    <div class="row" style="margin-top:14px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
-  m.classList.add("wide");
-  m.addEventListener("close", () => m.classList.remove("wide"), { once: true });
+    <div class="row" style="margin-top:14px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide", nodirty: true });
   const root = $("#modal-body");
-  root.dataset.nodirty = "";   // ticking isn't a change to save
   if (keep.failed?.length) $(".bin-fail", root).innerHTML = `<div class="alert warn" style="font-size:12px">${keep.failed.map((f) => `<div><b>${esc(f.name)}:</b> ${esc(f.error)}</div>`).join("")}</div>`;
   if (!d.items.length) return;
   const shown = () => d.items.filter((x) => (!kind || x.kind === kind) && (!q || x.name.toLowerCase().includes(q.toLowerCase())));
@@ -11484,11 +11140,8 @@ function backupDialog(tab = "export") {
       <label class="ghost-btn" style="cursor:pointer;margin-top:10px;display:inline-block">Choose a backup (.zip)…<input type="file" class="bk-file" accept=".zip,application/zip" hidden></label>
       <div class="bk-what"></div>
       <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>
-    </div>`, () => {});
-  m.classList.add("wide");
-  m.addEventListener("close", () => m.classList.remove("wide"), { once: true });
+    </div>`, () => {}, { cls: "wide", nodirty: true });
   const root = $("#modal-body");
-  root.dataset.nodirty = "";   // ticking what to export isn't a change to save
   $$(".bk-tab", root).forEach((b) => b.onclick = () => backupDialog(b.dataset.bk));
   $(".bk-all", root)?.addEventListener("change", (e) => $$("[name=bk-p]", root).forEach((x) => { x.checked = e.target.checked; }));
   $("[name=bk-conn]", root).onchange = (e) => { $(".bk-pass", root).hidden = !e.target.checked; };

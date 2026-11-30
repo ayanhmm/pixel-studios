@@ -78,8 +78,6 @@ final class Library {
     /** What a rigged picture does in scenes, as the owner set it (✎ Edit → Movements): {moves: {<action>: {on?, speed?,
      *  amount?, part?, note?}}, custom: [{name, part, kind, amount?, speed?, note?}]}. Built-in actions: talk, blink,
      *  nod, wave, walk, idle (a part's own loop: tail, wings…). A custom move loops a part all through the scene. */
-    static final List<String> MOVE_ACTIONS = List.of("talk", "blink", "nod", "wave", "walk", "idle");
-    static final List<String> MOVE_KINDS = List.of("swing", "nod", "bob", "pulse", "spin", "blink", "glow", "shake");
 
     static String movesError(Object v) {
         if (v == null) return null;
@@ -87,7 +85,7 @@ final class Library {
         Map<String, Object> m = U.map(v);
         for (String k : m.keySet()) if (!List.of("moves", "custom").contains(k)) return "moves: unknown part '" + k + "' (moves, custom)";
         for (var e : U.map(m.get("moves")).entrySet()) {
-            if (!MOVE_ACTIONS.contains(e.getKey())) return "moves: '" + e.getKey() + "' isn't one of " + MOVE_ACTIONS;
+            if (!Movements.ACTIONS.contains(e.getKey())) return "moves: '" + e.getKey() + "' isn't one of " + Movements.ACTIONS;
             String bad = moveError(U.map(e.getValue()), false);
             if (bad != null) return "moves." + e.getKey() + ": " + bad;
             if (U.map(e.getValue()).get("steps") != null) { String badS = Movements.stepsError(U.map(e.getValue()).get("steps")); if (badS != null) return "moves." + e.getKey() + " (its own way): " + badS; }
@@ -106,8 +104,8 @@ final class Library {
                 continue;
             }
             if (U.str(c, "name").isBlank() || U.str(c, "name").length() > 40) return "each move of your own needs a name of at most 40 characters (or a movement from the catalog)";
-            if (!MOVE_KINDS.contains(U.str(c, "kind"))) return "a move's kind is one of " + MOVE_KINDS;
-            if (!U.str(c, "part").matches("[a-z][a-z0-9-]{0,30}")) return "a move names one of the drawing's parts (e.g. tail, arm-l)";
+            if (!Movements.KINDS.contains(U.str(c, "kind"))) return "a move's kind is one of " + Movements.KINDS;
+            if (!U.str(c, "part").matches(Movements.PART_RE)) return "a move names one of the drawing's parts (e.g. tail, arm-l)";
             String bad = moveError(c, true);
             if (bad != null) return U.str(c, "name") + ": " + bad;
         }
@@ -116,11 +114,11 @@ final class Library {
     private static String moveError(Map<String, Object> x, boolean custom) {
         for (String k : x.keySet()) if (!List.of("on", "speed", "amount", "part", "note", "name", "kind", "when", "movement", "steps").contains(k)) return "unknown setting '" + k + "'";
         if (x.get("on") != null && !(x.get("on") instanceof Boolean)) return "on is true or false";
-        if (x.get("speed") != null && (!(x.get("speed") instanceof Number n) || n.doubleValue() < 0.25 || n.doubleValue() > 4)) return "speed is 0.25 to 4 (1 = as built)";
-        if (x.get("amount") != null && (!(x.get("amount") instanceof Number n) || n.doubleValue() < 0 || n.doubleValue() > 3)) return "amount is 0 to 3 (1 = as built)";
-        if (x.get("part") != null && !U.str(x, "part").matches("[a-z][a-z0-9-]{0,30}")) return "part is one of the drawing's parts";
+        String badSA = Movements.speedAmountError(x, " (1 = as built)");
+        if (badSA != null) return badSA;
+        if (x.get("part") != null && !U.str(x, "part").matches(Movements.PART_RE)) return "part is one of the drawing's parts";
         if (U.str(x, "note").length() > 300) return "a note is at most 300 characters";
-        if (custom && x.get("when") != null && !List.of("always", "talking", "still").contains(U.str(x, "when"))) return "when is always, talking or still";
+        if (custom && x.get("when") != null && !Movements.WHEN.contains(U.str(x, "when"))) return "when is always, talking or still";
         return null;
     }
 
@@ -199,14 +197,47 @@ final class Library {
         }
     }
 
-    /** Tags as given (a list, or text with commas): lower case, trimmed, at most 12 of at most 30 characters; null if bad. */
+    /** A Catalog image's, audio's or video's name: at most this many characters (as when it's added). */
+    static final int MAX_NAME = 80;
+
+    /** ✎ Edit of a Catalog image, audio or video: what's wrong with its details, new name or tags, or null. */
+    static String editError(Map<String, Object> body) {
+        String bad = detailsError(body);
+        if (bad != null) return bad;
+        if (body.containsKey("name") && U.str(body, "name").strip().length() > MAX_NAME) return "Give it a name of at most " + MAX_NAME + " characters.";
+        if (body.containsKey("tags") && tags(body.get("tags")) == null) return TAGS_ERROR;
+        return null;
+    }
+
+    /** ✎ Edit of a Catalog image, audio or video (checked with editError first): its details, hidden on/off, a new name when
+     *  one is sent and isn't blank, and (withTags) its tags. Nothing is written. */
+    static void applyEdit(Map<String, Object> e, Map<String, Object> body, boolean withTags) {
+        applyDetails(e, body);
+        if (body.containsKey("hidden")) { if (U.truthy(body, "hidden")) e.put("hidden", true); else e.remove("hidden"); }   // left out of lists and pickers
+        if (body.containsKey("name") && !U.str(body, "name").isBlank()) e.put("name", U.str(body, "name").strip());
+        if (withTags && body.containsKey("tags")) e.put("tags", tags(body.get("tags")));
+    }
+
+    /** A Catalog image, audio or video into Recently deleted (to restore or delete for good): off its map, then its files and its .json into the bin. */
+    static void toBin(Map<String, Map<String, Object>> map, String kind, Map<String, Object> e, Path json, Path... files) {
+        map.remove(U.str(e, "id"));
+        List<Path> paths = new ArrayList<>(java.util.Arrays.asList(files));
+        paths.add(json);
+        Bin.put(kind, U.str(e, "name"), paths, U.obj("id", U.str(e, "id")));
+    }
+
+    /** At most this many tags, each at most MAX_TAG_LEN characters; TAGS_ERROR says so. */
+    static final int MAX_TAGS = 12, MAX_TAG_LEN = 30;
+    static final String TAGS_ERROR = "At most " + MAX_TAGS + " tags, each at most " + MAX_TAG_LEN + " characters.";
+
+    /** Tags as given (a list, or text with commas): lower case, trimmed, at most MAX_TAGS of at most MAX_TAG_LEN characters; null if bad. */
     static List<Object> tags(Object v) {
         List<Object> out = new ArrayList<>();
         if (v == null) return out;
         for (Object o : v instanceof String s ? List.of((Object[]) s.split(",")) : U.list(v)) {
             String t = String.valueOf(o).strip().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
             if (t.isEmpty() || out.contains(t)) continue;
-            if (t.length() > 30 || out.size() >= 12) return null;
+            if (t.length() > MAX_TAG_LEN || out.size() >= MAX_TAGS) return null;
             out.add(t);
         }
         return out;
@@ -229,10 +260,7 @@ final class Library {
             }
             Map<String, Object> idx = U.obj("_note", "Every image in Pixel Studios (Catalog → Images), kept up to date by the studio. Check here first: use an image that's already here before searching online or making one.",
                     "updated", U.stamp(), "count", (long) all.size(), "images", all);
-            Path p = indexPath(), tmp = p.resolveSibling(p.getFileName() + ".tmp");
-            Files.createDirectories(p.getParent());
-            Files.writeString(tmp, Json.pretty(idx));
-            Files.move(tmp, p, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            Store.writeFileNow(indexPath(), Json.pretty(idx));
         } catch (IOException e) {
             System.err.println("Couldn't write the image index: " + e.getMessage());
         }
@@ -240,7 +268,7 @@ final class Library {
 
     /** A new picture in the image library, from a file saved in user-data/; an SVG's rig parts are noted. */
     static Map<String, Object> addImage(String title, String saved, String source, List<Object> tags) throws IOException {
-        Map<String, Object> e = U.obj("id", "img-" + U.hex(3), "name", title, "file", saved, "source", source, "tags", tags, "created", U.stamp());
+        Map<String, Object> e = U.obj("id", U.newId("img"), "name", title, "file", saved, "source", source, "tags", tags, "created", U.stamp());
         Boolean bare = Transparency.ofFile(Config.UD.resolve(saved));   // no background: it can be a prop
         if (bare != null) e.put("transparent", bare);
         if (saved.endsWith(".svg")) {
@@ -270,7 +298,7 @@ final class Library {
         String ext = src.toString().toLowerCase(Locale.ROOT).endsWith(".png") ? ".png" : ".jpg";
         Path dst = freeFile(Layout.dir("images").resolve("library"), name, ext);
         Files.copy(src, dst);
-        Map<String, Object> e = U.obj("id", "img-" + U.hex(3), "name", name, "file", Store.udRel(dst), "source", source, "created", U.stamp());
+        Map<String, Object> e = U.obj("id", U.newId("img"), "name", name, "file", Store.udRel(dst), "source", source, "created", U.stamp());
         Boolean bare = Transparency.ofFile(dst);
         if (bare != null) e.put("transparent", bare);
         Store.IMAGES.put(U.str(e, "id"), e);
@@ -290,7 +318,7 @@ final class Library {
             if (bad != null) return Api.Resp.err(400, bad);
             List<Object> out = new ArrayList<>();
             for (Object o : U.list(body.get("tabs"))) {
-                Map<String, Object> t = U.map(o), c = U.obj("id", U.truthy(t, "id") ? U.str(t, "id") : "it-" + U.hex(3), "name", U.str(t, "name").strip());
+                Map<String, Object> t = U.map(o), c = U.obj("id", U.truthy(t, "id") ? U.str(t, "id") : U.newId("it"), "name", U.str(t, "name").strip());
                 List<Object> tg = new ArrayList<>();
                 for (Object x : U.list(t.get("tags"))) if (!String.valueOf(x).isBlank()) tg.add(String.valueOf(x).strip().toLowerCase(Locale.ROOT));
                 if (!tg.isEmpty()) c.put("tags", tg);
@@ -314,7 +342,7 @@ final class Library {
                 Files.move(q.upload(), dst, StandardCopyOption.REPLACE_EXISTING);
                 double d = Media.duration(dst);
                 if (d <= 0) { Files.deleteIfExists(dst); return Api.Resp.err(400, "That file couldn't be read as audio."); }
-                Map<String, Object> a = U.obj("id", "aud-" + U.hex(3), "name", title, "kind", kind, "file", Store.udRel(dst), "duration", d,
+                Map<String, Object> a = U.obj("id", U.newId("aud"), "name", title, "kind", kind, "file", Store.udRel(dst), "duration", d,
                         "created", U.stamp(), "note", "");
                 Store.AUDIO.put(U.str(a, "id"), a);
                 Store.writeJson(audioDir().resolve(U.str(a, "id") + ".json"), a);
@@ -324,25 +352,16 @@ final class Library {
             Map<String, Object> a = Store.AUDIO.get(parts.get(1));
             if (a == null) return Api.Resp.err(404, "No such audio.");
             if (q.method().equals("POST")) {   // rename, kind, a note (for example its licence), details
-                String badDetails = detailsError(body);
-                if (badDetails != null) return Api.Resp.err(400, badDetails);
-                applyDetails(a, body);
-                if (body.containsKey("hidden")) { if (U.truthy(body, "hidden")) a.put("hidden", true); else a.remove("hidden"); }   // left out of lists and pickers
-                if (body.containsKey("name") && !U.str(body, "name").isBlank()) a.put("name", U.str(body, "name").strip());
+                String bad = editError(body);
+                if (bad != null) return Api.Resp.err(400, bad);
+                applyEdit(a, body, true);
                 if (List.of("music", "voice", "effect").contains(U.str(body, "kind"))) a.put("kind", U.str(body, "kind"));
                 if (body.containsKey("note")) a.put("note", U.str(body, "note").strip());
-                if (body.containsKey("tags")) {
-                    List<Object> tags = tags(body.get("tags"));
-                    if (tags == null) return Api.Resp.err(400, "At most 12 tags, each at most 30 characters.");
-                    a.put("tags", tags);
-                }
                 Store.writeJson(audioDir().resolve(U.str(a, "id") + ".json"), a);
                 return Api.Resp.ok(audioOut(a));
             }
             if (q.method().equals("DELETE")) {
-                Store.AUDIO.remove(U.str(a, "id"));   // into Recently deleted, to restore or delete for good
-                Bin.put("audio", U.str(a, "name"), java.util.Arrays.asList(Bin.ud(U.str(a, "file")), audioDir().resolve(U.str(a, "id") + ".json")), U.obj("id", U.str(a, "id")));
-                Store.touch(audioDir().resolve(U.str(a, "id") + ".json"));
+                toBin(Store.AUDIO, "audio", a, audioDir().resolve(U.str(a, "id") + ".json"), Bin.ud(U.str(a, "file")));
                 return Api.Resp.ok(U.obj("ok", true));
             }
             return null;
@@ -353,7 +372,7 @@ final class Library {
                 String title = q.query().getOrDefault("name", "").strip();
                 if (title.isEmpty()) title = Path.of(q.filename()).getFileName().toString().replaceFirst("\\.[^.]*$", "");
                 List<Object> tags = tags(q.query().get("tags"));
-                if (tags == null) return Api.Resp.err(400, "At most 12 tags, each at most 30 characters.");
+                if (tags == null) return Api.Resp.err(400, TAGS_ERROR);
                 String saved;
                 try { saved = Images.save(q.upload(), q.filename(), "library", title, 2048); }
                 catch (IllegalArgumentException x) { return Api.Resp.err(400, x.getMessage()); }
@@ -363,7 +382,7 @@ final class Library {
                 String title = U.str(body, "name").strip();
                 if (title.isEmpty() || title.length() > 80) return Api.Resp.err(400, "Give it a name of at most 80 characters.");
                 List<Object> tags = tags(body.get("tags"));
-                if (tags == null) return Api.Resp.err(400, "At most 12 tags, each at most 30 characters.");
+                if (tags == null) return Api.Resp.err(400, TAGS_ERROR);
                 String saved;
                 try { saved = Images.saveSvg(Layout.dir("images").resolve("library"), U.str(body, "svg"), title); }
                 catch (IllegalArgumentException x) { return Api.Resp.err(400, x.getMessage()); }
@@ -373,11 +392,9 @@ final class Library {
             Map<String, Object> e = Store.IMAGES.get(parts.get(1));
             if (e == null) return Api.Resp.err(404, "No such picture.");
             if (q.method().equals("POST")) {
-                String badDetails = detailsError(body);
-                if (badDetails != null) return Api.Resp.err(400, badDetails);
-                applyDetails(e, body);
-                if (body.containsKey("hidden")) { if (U.truthy(body, "hidden")) e.put("hidden", true); else e.remove("hidden"); }
-                if (!U.str(body, "name").isBlank()) e.put("name", U.str(body, "name").strip());
+                String bad0 = editError(body);
+                if (bad0 != null) return Api.Resp.err(400, bad0);
+                applyEdit(e, body, false);   // its tags below (marking it rigged reads its drawing)
                 if (body.containsKey("fit")) {   // where the drawing really is in the picture (measured by the page), so scenes ignore its empty margins
                     Map<String, Object> f = U.map(body.get("fit"));
                     double x = U.num(f, "x"), y = U.num(f, "y"), w = U.num(f, "w"), h = U.num(f, "h"), ar = U.num(f, "ar");
@@ -386,8 +403,7 @@ final class Library {
                     else e.put("fit", U.obj("x", r4(x), "y", r4(y), "w", r4(w), "h", r4(h), "ar", r4(ar), "v", (long) U.num(f, "v")));
                 }
                 if (body.containsKey("tags")) {
-                    List<Object> tags = tags(body.get("tags"));
-                    if (tags == null) return Api.Resp.err(400, "At most 12 tags, each at most 30 characters.");
+                    List<Object> tags = tags(body.get("tags"));   // checked by editError
                     if (tags.contains("rigged") && !U.list(e.get("tags")).contains("rigged")) {   // marked rigged by hand: its drawing is read again for named parts
                         List<String> rig = List.of();
                         if (U.str(e, "file").toLowerCase(Locale.ROOT).endsWith(".svg") && U.str(e, "lottie").isEmpty())
@@ -408,9 +424,7 @@ final class Library {
                 return Api.Resp.ok(imageOut(e));
             }
             if (q.method().equals("DELETE")) {
-                Store.IMAGES.remove(U.str(e, "id"));   // into Recently deleted
-                Bin.put("image", U.str(e, "name"), java.util.Arrays.asList(Bin.picture(U.str(e, "file")), Lottie.owned(U.str(e, "lottie")), imageDir().resolve(U.str(e, "id") + ".json")), U.obj("id", U.str(e, "id")));
-                Store.touch(imageDir().resolve(U.str(e, "id") + ".json"));
+                toBin(Store.IMAGES, "image", e, imageDir().resolve(U.str(e, "id") + ".json"), Bin.picture(U.str(e, "file")), Lottie.owned(U.str(e, "lottie")));
                 writeIndex();
                 return Api.Resp.ok(U.obj("ok", true));
             }

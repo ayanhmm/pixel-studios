@@ -84,6 +84,9 @@ public final class U {
 
     public static String newId(String prefix) { return prefix + "-" + hex(3); }
 
+    /** Text cut to at most n characters, ending in "…" when it was longer. */
+    public static String cut(String s, int n) { return s == null ? "" : s.length() > n ? s.substring(0, Math.max(0, n - 1)) + "…" : s; }
+
     public static double now() { return System.currentTimeMillis() / 1000.0; }
 
     public static double round2(double v) { return Math.round(v * 100) / 100.0; }

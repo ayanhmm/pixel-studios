@@ -1,7 +1,6 @@
 package pixelstudios;
 
 import java.io.IOException;
-import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -58,13 +57,7 @@ final class Aspects {
 
     static void load() {
         MINE.clear();
-        try {
-            if (!Files.isDirectory(dir())) return;
-            try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir(), "*.json")) {
-                List<Path> fs = new ArrayList<>(); ds.forEach(fs::add); fs.sort(null);
-                for (Path f : fs) { Map<String, Object> x = Store.readJson(f); if (x != null && U.truthy(x, "id")) MINE.put(U.str(x, "id"), U.clean(x)); }
-            }
-        } catch (IOException e) { System.err.println("Couldn't read the movable aspects: " + e.getMessage()); }
+        Store.loadDir(dir(), "id", MINE, "the movable aspects");
     }
 
     static Map<String, Object> builtin(String id) { for (Map<String, Object> b : BUILTIN) if (U.str(b, "id").equals(id)) return b; return null; }
@@ -92,7 +85,7 @@ final class Aspects {
         if (p.size() == 1 && q.method().equals("GET")) return Api.Resp.ok(U.obj("aspects", list()));
         if (p.size() == 1 && q.method().equals("POST")) {
             String id = U.str(body, "id").strip().replaceFirst("^ps-", "");
-            if (!id.matches("[a-z][a-z0-9-]{0,30}")) return Api.Resp.err(400, "Its id is the part's name in drawings: lower-case letters, numbers and -, e.g. trunk or antenna-l.");
+            if (!id.matches(Movements.PART_RE)) return Api.Resp.err(400, "Its id is the part's name in drawings: lower-case letters, numbers and -, e.g. trunk or antenna-l.");
             Map<String, Object> was = MINE.get(id), b0 = builtin(id);   // a built-in part can be changed too (as built comes back with DELETE)
             Map<String, Object> m = was != null ? new LinkedHashMap<>(was) : b0 != null ? new LinkedHashMap<>(b0) : U.obj("id", id, "created", U.stamp());
             m.remove("builtin"); m.remove("edited");
@@ -103,7 +96,7 @@ final class Aspects {
             if (desc.length() > 300) return Api.Resp.err(400, "The description is at most 300 characters.");
             m.put("description", desc);
             List<Object> tags = Library.tags(body.containsKey("tags") ? body.get("tags") : m.getOrDefault("tags", List.of()));
-            if (tags == null) return Api.Resp.err(400, "At most 12 tags, each at most 30 characters.");
+            if (tags == null) return Api.Resp.err(400, Library.TAGS_ERROR);
             if (tags.stream().noneMatch(t -> KINDS.contains(String.valueOf(t)))) return Api.Resp.err(400, "Tag it with what can have it: character, place or thing (one or more).");
             m.put("tags", tags);
             String pivot = body.containsKey("pivot") ? U.str(body, "pivot") : U.str(m, "pivot");
