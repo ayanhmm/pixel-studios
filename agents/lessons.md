@@ -16,7 +16,7 @@ Learned while making real videos with the studio; follow them so the owner doesn
 
 **Voices and words**
 - Make voices with `POST .../voice` (or `?make=all`), not `/speak` yourself. Build mixes them in at their scenes and each scene's length follows its voice: never add voice tracks or set lengths by hand for that (since 2026-11-28; before that, voices had to be added as tracks). `clip.voice.words` are the **script's own words**; whisper only times them (it writes Hinglish in Urdu script or misspelt). Never put whisper's own text into subtitles. Voices made before 2026-11-28 may still hold whisper's text: make them again.
-- New projects are **Expressive**; write short lines with fitting emotions and `[pause 0.6]` where a breath helps. Don't change a project's `voice_style` or emotion table unless asked.
+- New projects are **Expressive**; write short lines with fitting emotions and `[pause 0.6]` where a breath helps. **Write `lines` with emotions in every scene of every script, even when the project is Plain** (the owner reads them in the Voice tab and expects them; 2026-11-29), and make a video document's `script` the scene-by-scene script (see **A complete video document** in [video-json.md](video-json.md)), never only notes. Don't change a project's `voice_style` or emotion table unless asked.
 
 **Making and building**
 - Make all of a video's scenes with **`/<project>/<video>?make=all`** (see **Making every scene at once** in [local-models.md](local-models.md)), then Build. Build answers 409 while a scene is still being made: wait and build again; never build around a missing scene.

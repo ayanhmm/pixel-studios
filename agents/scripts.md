@@ -105,5 +105,7 @@ Check each scene against its template's `needs` (`GET /api/state` → `templates
 
 **What happens next:** the owner's choices move the file to `agent-scripts/done/` (with `"video": "<id>"` added) or `agent-scripts/discarded/`. Files the studio can't read (bad JSON, over 512 KB) show as an error card, so check your JSON is valid.
 
+**Voice lines in every scene.** Give each scene `lines` (`[{text, emotion, intensity, speed, pause_after}]`, emotions from the project's table, `[pause 0.3]` markers where a beat helps) even when the project is Plain: the owner expects to see the emotions. Keep `script` the readable voiceover and on-screen text, scene by scene; sources go in `notes`.
+
 **Pictures generated at Compile.** An AI Script's `images` don't carry Generate settings. To have a card's picture got from a prompt, either write the video as a JSON document instead (its cards may have `gen`, and scenes may name them; see [video-json.md](video-json.md)), or, once the owner has made the video, set it on the card: `POST /api/reels/<rid>/images {id, gen}`. Compile then makes every card that has no picture yet.
 

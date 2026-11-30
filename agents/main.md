@@ -16,7 +16,7 @@ Pixel Studios is a local HTTP app (Java 21 standard library only, in `src/main/j
 | Your task | Read |
 |---|---|
 | Write video scripts for the owner to review (AI Scripts), scenes, voice & style, templates | [scripts.md](scripts.md) |
-| Make or change a whole video or project as one JSON document; morphs; a scene's background (BG: picture, motion, video); Videos lists; Compile and the build queue | [video-json.md](video-json.md) |
+| Make or change a whole video or project as one JSON document (follow its checklist **A complete video document**: a scene-by-scene `script`, voice `lines` with emotions in every scene, notes, sources); morphs; a scene's background (BG: picture, motion, video); Videos lists; Compile and the build queue | [video-json.md](video-json.md) |
 | **Cards and Generate**: a video's or project's characters, places, things and video cards, which scenes name; getting their files from a prompt at Compile (✨ Generate: a search with its own options, scored, cut out); cards in a JSON document | [video-json.md](video-json.md) → *Cards and Generate*, routes in [api.md](api.md) |
 | Add a site to Connections, its watermark; open APIs (Openverse, Wikimedia Commons, LottieFiles) | [connections.md](connections.md) |
 | Audio, images, videos and the library: uploading, details and aliases, tags, removing a background, accuracy scores, thumbnails, SVG and rigged characters, **reusing what's already there** | [media.md](media.md) |

@@ -6988,6 +6988,7 @@ function writingDesk(r) {
       <button type="button" class="ghost small" data-ins="scene" data-tip="A new scene heading where the cursor is (every scene is numbered again)">＋ Scene</button>
       <button type="button" class="ghost small" data-ins="vo" data-tip="A voiceover line: what's spoken">VO:</button>
       <button type="button" class="ghost small" data-ins="text" data-tip="Words shown big on the video">On-screen:</button>
+      <button type="button" class="ghost small" data-ins="visual" data-tip="What's shown in the scene (not spoken)">Visual:</button>
       <button type="button" class="ghost small" data-ins="pause" data-tip="A short pause in the voice (expressive voices)">Pause</button>
       <select class="wd-emo" data-tip="Put an emotion at the start of the line (expressive voices)" aria-label="Emotion"><option value="">Emotion…</option>${emos.map((e) => `<option>${esc(e)}</option>`).join("")}</select>
       <button type="button" class="ghost small" data-ins="split" data-tip="A split marker: ⑂ Split into clips cuts the script here">--- Split</button>
@@ -7021,12 +7022,12 @@ function writingDesk(r) {
   const lineHtml = (l) => {
     if (/^\s*(scene\b|#)/i.test(l)) return `<div class="dl dl-scene">${esc(l) || "<br>"}</div>`;
     if (/^\s*---\s*$/.test(l)) return `<div class="dl dl-split">${esc(l)}</div>`;
-    const mm = /^(\s*)(vo|voice ?over|on-?screen)(\s*:)/i.exec(l), os = mm && /^o/i.test(mm[2]);
-    const head = mm ? `${esc(mm[1])}<span class="tk ${os ? "tk-os" : "tk-vo"}">${esc(mm[2] + mm[3])}</span>` : "";
+    const mm = /^(\s*)(vo|voice ?over|on-?screen|visual)(\s*:)/i.exec(l), os = mm && /^o/i.test(mm[2]), vis = mm && /^vi/i.test(mm[2]);
+    const head = mm ? `${esc(mm[1])}<span class="tk ${vis ? "tk-vis" : os ? "tk-os" : "tk-vo"}">${esc(mm[2] + mm[3])}</span>` : "";
     const body = esc(mm ? l.slice(mm[0].length) : l)
       .replace(/^(\s*)(\([a-z][a-z0-9 _.-]*\))/i, '$1<span class="tk tk-emo">$2</span>')
       .replace(/\[pause[^\]]*\]/gi, (x) => `<span class="tk tk-pause">${x}</span>`);
-    return `<div class="dl${os ? " dl-os" : mm ? " dl-vo" : ""}">${head}${body || (head ? "" : "<br>")}</div>`;
+    return `<div class="dl${vis ? " dl-vis" : os ? " dl-os" : mm ? " dl-vo" : ""}">${head}${body || (head ? "" : "<br>")}</div>`;
   };
   const getText = () => [...doc.childNodes].map((n) => n.nodeName === "BR" ? "" : n.nodeType === 1 && n.querySelector("div") ? n.innerText.replace(/\n$/, "") : n.textContent).join("\n");
   const lines = () => [...doc.childNodes];
@@ -7078,13 +7079,17 @@ function writingDesk(r) {
   $(".wd-undo", root).onclick = undo; $(".wd-redo", root).onclick = redo;
 
   const words = (t) => t.trim().split(/\s+/).filter(Boolean).length;
-  const spoken = (t) => t.split("\n").filter((l) => !/^\s*(scene\b|#|---|on-?screen\s*:)/i.test(l)).map((l) => l.replace(/^\s*(vo|voice ?over)\s*:\s*/i, "").replace(/\[pause[^\]]*\]|\([a-z][^)]*\)/gi, "")).join(" ");
+  // What's spoken: not scene headings, ---, On-screen: or Visual: lines, nor anything under a "# Notes" heading (sources, credits).
+  const isNotes = (l) => /^\s*#+\s*notes\b/i.test(l);
+  const notNotes = (ls) => { let inNotes = false; return ls.filter((l) => { if (/^\s*(scene\b|#)/i.test(l)) inNotes = isNotes(l); return !inNotes; }); };
+  const spoken = (t) => notNotes(t.split("\n")).filter((l) => !/^\s*(scene\b|#|---|on-?screen\s*:|visual\s*:)/i.test(l)).map((l) => l.replace(/^\s*(vo|voice ?over)\s*:\s*/i, "").replace(/\[pause[^\]]*\]|\([a-z][^)]*\)/gi, "")).join(" ");
   const heads = (t) => { const out = []; let at = 0; t.split("\n").forEach((l, n) => { if (/^\s*(scene\b|#)/i.test(l)) out.push({ title: l.trim().replace(/^#+\s*/, ""), line: n, at }); at += l.length + 1; }); return out; };
   const stats = () => {
     const t = getText(), sec = Math.round(words(spoken(t)) / DESK_WPS);
     $(".wd-stats", root).textContent = `${words(t)} words · ${t.length} characters · about ${sec >= 60 ? `${Math.floor(sec / 60)} min ${sec % 60} s` : `${sec} s`} spoken`;
     const hs = heads(t), ls = t.split("\n");
     $(".wd-ol", root).innerHTML = hs.length ? hs.map((h, i) => { const body = ls.slice(h.line + 1, hs[i + 1]?.line ?? ls.length).join("\n");
+      if (isNotes(ls[h.line])) return `<button type="button" class="wd-ol-i wd-ol-notes" data-at="${h.at}" data-line="${h.line}"><b>Notes</b><span class="muted">not spoken</span></button>`;
       return `<button type="button" class="wd-ol-i" data-at="${h.at}" data-line="${h.line}"><b>${esc(short(h.title, 34))}</b><span class="muted">${words(spoken(body))} words · ${Math.round(words(spoken(body)) / DESK_WPS)} s</span></button>`; }).join("")
       : `<div class="muted" style="font-size:12px">Start a line with “Scene” (＋ Scene) and the scenes show here.</div>`;
     $$(".wd-ol-i", root).forEach((b) => b.onclick = () => { doc.focus(); setSel(Number(b.dataset.at)); lines()[Number(b.dataset.line)]?.scrollIntoView({ block: "start", behavior: "smooth" }); });
@@ -7107,6 +7112,7 @@ function writingDesk(r) {
     if (k === "scene") { newLine(`${getText().trim() ? "\n" : ""}Scene 0: `); renumber(); }
     if (k === "vo") newLine("VO: ");
     if (k === "text") newLine("On-screen: ");
+    if (k === "visual") newLine("Visual: ");
     if (k === "pause") insert(" [pause 0.6] ");
     if (k === "split") newLine("---\n");
   });
