@@ -2077,7 +2077,7 @@ async function libSamplesDialog(L) {
   }, { cls: "wide", nodirty: true });
   const m = $("#modal"), root = $("#modal-body");
   const count = () => { $(".smp-n", root).textContent = `${$$(".smp-item input:checked", root).length} ticked`; };
-  root.addEventListener("change", count); count();
+  $(".smp-list", root).addEventListener("change", count); count();   // on the list, so it goes with this pop-up
 }
 // A folder of your own: new, or renamed (its cards follow).
 function libFolderDialog(L, old = "") {
@@ -4378,13 +4378,36 @@ const DC_MODES = {
 const DC_MIRROR = { "leg-l": "leg-r", "leg-r": "leg-l", "arm-l": "arm-r", "arm-r": "arm-l" };
 const DC_TOOLS = [["select", "↖", "Select and drag (Delete removes, arrows nudge)"], ["ellipse", "◯", "Ellipse"], ["rect", "▭", "Rectangle"], ["round", "▢", "Rounded box"], ["pen", "✎", "Draw freehand"], ["line", "╱", "Line"]];
 function drawBoard(mode = "character") {
+  const b = dcState(mode);
+  MV.id = "";   // its Movements start empty
+  modal(dcBoardHtml(b), (fd) => dcSave(b, fd), { cls: "wide xwide", onClose: () => $(".tp-stage", $("#modal-body"))?._stop?.() });
+  b.root = $("#modal-body"); b.svg = $(".dc-svg", b.root); b.L = (k) => $(`g[data-layer="${k}"]`, b.svg);
+  wireTagEditors(b.root);
+  dcCore(b);
+  dcWirePresets(b);
+  dcWireTools(b);
+  dcWireSelection(b);
+  dcWireLayers(b);
+  dcExport(b);
+  dcWireTabs(b);
+  b.drawPresets(); b.showMouth(); b.counts(); b.objPv();
+}
+// The drawing desk's state: its kind (character, scene, object), size, layers (a movable part adds one), ready-made
+// shapes, and what's chosen (tool, layer, colours, selection, undo and redo). The parts below add the board's
+// elements (root, svg, L) and their own functions to it.
+function dcState(mode) {
   const M = DC_MODES[mode], W = M.w, H = M.h, LAYERS = M.layers.map((x) => [...x]), PRE = DC_PRESETS[mode];
   const KIND_TAG = { character: "character", scene: "place", object: "thing" }[mode];
   const layerBtn = ([k, l, part]) => `<button type="button" class="dc-layer" data-l="${k}" aria-pressed="${k === st.layer}"><span>${esc(l)}</span>${part ? `<span class="dc-rig" data-tip="Moves as the ${esc(part)}">🦴</span>` : ""}<span class="dc-n muted">0</span></button>`;
-  MV.id = "";   // its Movements start empty
   const st = { tool: "select", layer: M.layer, fill: mode === "scene" ? "#5d8f3a" : "#e3ad78", stroke: "#2b1d14", sw: 0, sel: null, undo: [], redo: [], cat: 0 };
   const thumb = (parts, vb) => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${parts.map(([, svgs]) => svgs.replaceAll("{ID}", "t" + Math.random().toString(36).slice(2, 7))).join("")}</svg>`;
-  modal(`<h2>${esc(M.title)}</h2>
+  const ASPECT_LAYER = {};   // a movable part's layer → its aspect (Catalog → Templates → Movable aspects)
+  return { mode, M, W, H, LAYERS, PRE, KIND_TAG, st, layerBtn, thumb, ASPECT_LAYER };
+}
+// The drawing desk's pop-up: Drawing desk, Movements and Details tabs
+function dcBoardHtml(b) {
+  const { mode, M, W, H, LAYERS, PRE, KIND_TAG, st, layerBtn } = b;
+  return `<h2>${esc(M.title)}</h2>
     ${tabBar([["desk", "Drawing desk"], ...(mode !== "scene" ? [["moves", "Movements"]] : []), ["details", "Details"]], "desk", { attr: "dct", cls: "imp-tabs dc-tabs", label: "Making it" })}
     <div class="dc-pane" data-dcp="desk"><div class="dc-wrap"><div class="dc-left">
       <div class="dc-tools">${DC_TOOLS.map(([k, ic, tip]) => `<button type="button" class="tog dc-tool" data-tool="${k}" aria-pressed="${k === st.tool}" data-tip="${esc(tip)}">${ic}</button>`).join("")}
@@ -4416,20 +4439,24 @@ function drawBoard(mode = "character") {
       <label>Description <span class="muted" style="font-weight:400">what it shows (optional)</span></label><textarea name="description" rows="3" maxlength="2000"></textarea>
       <div class="muted dc-parts-sum" style="font-size:12px;margin-top:8px"></div></div>
       <div>${mode === "object" ? `<div class="dc-objpv"></div>` : previewBox("tp-mid")}</div></div></div>
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Add to my images</button></div>`,
-  async (fd) => {
-    const name = String(fd.get("name") || "").trim();
-    if (!name) { toast("Give it a name (Details tab)."); showTab("details"); return false; }
-    if (!$$("[data-shape]", root).length) { toast("Draw something first."); return false; }
-    const d = await call("POST", "images/code", { name, tags: String(fd.get("tags") || ""), svg: exportSvg(name) }).catch(() => null);
-    if (!d) return false;
-    const desc = String(fd.get("description") || "").trim(), mv = MV.id === "draft-" + mode ? MV.st : null, tidyMv = mv ? { ...(Object.keys(mv.moves || {}).length ? { moves: mv.moves } : {}), ...((mv.custom || []).length ? { custom: mv.custom } : {}) } : {};
-    if (desc || (d.rig && Object.keys(tidyMv).length)) await call("POST", `images/${d.id}`, { ...(desc ? { description: desc } : {}), ...(d.rig && Object.keys(tidyMv).length ? { moves: tidyMv } : {}) }).catch(() => null);
-    MV.id = "";
-    toast(d.rig ? `“${d.name}” added: rigged (${rigSummary(d.rig)})${Object.keys(tidyMv).length ? ", with its movements" : ""}` : `“${d.name}” added to SVG and code images`);
-  }, { cls: "wide xwide", onClose: () => $(".tp-stage", $("#modal-body"))?._stop?.() });
-  const m = $("#modal"), root = $("#modal-body"), svg = $(".dc-svg", root), L = (k) => $(`g[data-layer="${k}"]`, svg);
-  wireTagEditors(root);
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Add to my images</button></div>`;
+}
+// Add to my images: the drawing as SVG code (rigged when it has moving parts), its description and movements
+async function dcSave(b, fd) {
+  const { mode, root, showTab, exportSvg } = b;
+  const name = String(fd.get("name") || "").trim();
+  if (!name) { toast("Give it a name (Details tab)."); showTab("details"); return false; }
+  if (!$$("[data-shape]", root).length) { toast("Draw something first."); return false; }
+  const d = await call("POST", "images/code", { name, tags: String(fd.get("tags") || ""), svg: exportSvg(name) }).catch(() => null);
+  if (!d) return false;
+  const desc = String(fd.get("description") || "").trim(), mv = MV.id === "draft-" + mode ? MV.st : null, tidyMv = mv ? { ...(Object.keys(mv.moves || {}).length ? { moves: mv.moves } : {}), ...((mv.custom || []).length ? { custom: mv.custom } : {}) } : {};
+  if (desc || (d.rig && Object.keys(tidyMv).length)) await call("POST", `images/${d.id}`, { ...(desc ? { description: desc } : {}), ...(d.rig && Object.keys(tidyMv).length ? { moves: tidyMv } : {}) }).catch(() => null);
+  MV.id = "";
+  toast(d.rig ? `“${d.name}” added: rigged (${rigSummary(d.rig)})${Object.keys(tidyMv).length ? ", with its movements" : ""}` : `“${d.name}” added to SVG and code images`);
+}
+// What the other parts share: a shape's moves, selection, history (undo and redo), layer counts, the mouth layers
+function dcCore(b) {
+  const { mode, W, LAYERS, st, root, svg, L } = b;
   // every shape keeps its moves as a list (outermost first, in page units): [t,x,y] move, [s,f,cx,cy] resize, [f,cx] flip, [m] mirror
   const ops = (el) => { try { return JSON.parse(el.dataset.ops || "[]"); } catch { return []; } };
   const setOps = (el, o) => { el.dataset.ops = JSON.stringify(o); el.setAttribute("transform", o.map((x) => x[0] === "t" ? `translate(${x[1]} ${x[2]})` : x[0] === "s" ? `translate(${x[2]} ${x[3]}) scale(${x[1]}) translate(${-x[2]} ${-x[3]})` : x[0] === "f" ? `translate(${2 * x[1]} 0) scale(-1 1)` : `translate(${W} 0) scale(-1 1)`).join(" ")); };
@@ -4446,7 +4473,14 @@ function drawBoard(mode = "character") {
   };
   const pt = (e) => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); return { x: Math.round(q.x * 10) / 10, y: Math.round(q.y * 10) / 10 }; };
   const style = (el, closed = true) => { el.setAttribute("fill", closed ? st.fill : "none"); if (st.sw > 0 || !closed) { el.setAttribute("stroke", st.stroke); el.setAttribute("stroke-width", String(st.sw > 0 ? st.sw : 3)); el.setAttribute("stroke-linecap", "round"); el.setAttribute("stroke-linejoin", "round"); } el.dataset.shape = "1"; };
-  const refresh = () => { counts(); pv?.refresh(); objPv(); };
+  const refresh = () => { counts(); b.pv?.refresh(); b.objPv(); };
+  const restore = (snap) => { LAYERS.forEach(([k]) => { L(k).innerHTML = snap[k] ?? ""; }); select(null); refresh(); histBtns(); };
+  const undo = () => { const snap = st.undo.pop(); if (!snap) return; st.redo.push(snapshot()); restore(snap); };   // ↶ and ↷ step through every change
+  const redo = () => { const snap = st.redo.pop(); if (!snap) return; st.undo.push(snapshot()); restore(snap); };
+  Object.assign(b, { ops, setOps, centre, snapshot, histBtns, pushUndo, counts, showMouth, select, pt, style, refresh, restore, undo, redo });
+}
+function dcWirePresets(b) {
+  const { mode, W, H, LAYERS, PRE, KIND_TAG, st, root, svg, L, thumb, setOps, pushUndo, showMouth, select, refresh } = b;
   // ready-made shapes: each goes onto its own layer(s); the layer you're on switches to the first one
   // your own SVG images (Catalog → Images): reuse what's already made. A rigged one's parts (ps-head, ps-arm-l…) go onto
   // the layers of the same name while drawing a character; anything else comes in as one shape on the layer you're on.
@@ -4517,6 +4551,11 @@ function drawBoard(mode = "character") {
     $$(".dc-tool", root).forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.tool === "select"))); st.tool = "select"; svg.style.cursor = "default";
     showMouth(); select(last); refresh();
   });
+  b.drawPresets = drawPresets;
+}
+// The tools: drawing and moving shapes on the board, the keys, colours and line width, and the selected shape's buttons
+function dcWireTools(b) {
+  const { LAYERS, st, root, svg, L, ops, setOps, centre, pushUndo, histBtns, select, pt, style, refresh, undo, redo } = b;
   let drag = null;
   svg.addEventListener("pointerdown", (e) => {
     svg.focus({ preventScroll: true });   // so ⌘Z, ⌘⇧Z, Delete and the arrow keys reach the board
@@ -4562,15 +4601,6 @@ function drawBoard(mode = "character") {
     }
     refresh();
   });
-  const recolour = (el, attr, value) => {   // a drawn shape, or the main colour of a ready-made one (the colour most of it uses)
-    if (el.tagName !== "g") { if (el.getAttribute(attr) && el.getAttribute(attr) !== "none") el.setAttribute(attr, value); return; }
-    const all = [...el.querySelectorAll(`[${attr}]`)].filter((x) => !/^(none|url)/.test(x.getAttribute(attr)));
-    if (!all.length) return;
-    const tally = {}; all.forEach((x) => { const c = x.getAttribute(attr); tally[c] = (tally[c] || 0) + 1; });
-    const main = el.dataset[`main${attr}`] || Object.entries(tally).sort((a, b) => b[1] - a[1])[0][0];
-    all.filter((x) => x.getAttribute(attr) === main).forEach((x) => x.setAttribute(attr, value));
-    el.dataset[`main${attr}`] = value;
-  };
   root.addEventListener("keydown", (e) => {
     if (e.target.matches("input, textarea")) return;
     if ((e.metaKey || e.ctrlKey) && (e.key === "y" || (e.key.toLowerCase() === "z" && e.shiftKey))) { e.preventDefault(); redo(); return; }
@@ -4580,17 +4610,51 @@ function drawBoard(mode = "character") {
     const nudge = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (nudge) { e.preventDefault(); pushUndo(); const o = ops(st.sel); if (o[0]?.[0] !== "t") o.unshift(["t", 0, 0]); const k = e.shiftKey ? 5 : 1; o[0] = ["t", o[0][1] + nudge[0] * k, o[0][2] + nudge[1] * k]; setOps(st.sel, o); refresh(); }
   });
-  const restore = (snap) => { LAYERS.forEach(([k]) => { L(k).innerHTML = snap[k] ?? ""; }); select(null); refresh(); histBtns(); };
-  const undo = () => { const snap = st.undo.pop(); if (!snap) return; st.redo.push(snapshot()); restore(snap); };   // ↶ and ↷ step through every change
-  const redo = () => { const snap = st.redo.pop(); if (!snap) return; st.undo.push(snapshot()); restore(snap); };
   $$(".dc-tool", root).forEach((b) => b.onclick = () => {   // a drawing tool lets go of the selection, so new colours are for new shapes
     st.tool = b.dataset.tool; $$(".dc-tool", root).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     svg.style.cursor = st.tool === "select" ? "default" : "crosshair";
     if (st.tool !== "select") select(null);
   });
+}
+// The selected shape: its colours and line width, bigger, smaller, flipped, duplicated, mirrored, to the front or
+// removed; the guide, and clearing the board
+function dcWireSelection(b) {
+  const { LAYERS, st, root, svg, L, ops, setOps, centre, pushUndo, select, refresh, undo, redo } = b;
+  const recolour = (el, attr, value) => {   // a drawn shape, or the main colour of a ready-made one (the colour most of it uses)
+    if (el.tagName !== "g") { if (el.getAttribute(attr) && el.getAttribute(attr) !== "none") el.setAttribute(attr, value); return; }
+    const all = [...el.querySelectorAll(`[${attr}]`)].filter((x) => !/^(none|url)/.test(x.getAttribute(attr)));
+    if (!all.length) return;
+    const tally = {}; all.forEach((x) => { const c = x.getAttribute(attr); tally[c] = (tally[c] || 0) + 1; });
+    const main = el.dataset[`main${attr}`] || Object.entries(tally).sort((a, b) => b[1] - a[1])[0][0];
+    all.filter((x) => x.getAttribute(attr) === main).forEach((x) => x.setAttribute(attr, value));
+    el.dataset[`main${attr}`] = value;
+  };
+  $(".dc-fill", root).oninput = (e) => { st.fill = e.target.value; if (st.sel) { recolour(st.sel, "fill", st.fill); refresh(); } };
+  $(".dc-stroke", root).oninput = (e) => { st.stroke = e.target.value; if (st.sel) { recolour(st.sel, "stroke", st.stroke); refresh(); } };
+  $(".dc-sw", root).oninput = (e) => { st.sw = Number(e.target.value) || 0; if (st.sel && st.sel.tagName !== "g") { if (st.sw > 0) { st.sel.setAttribute("stroke", st.stroke); st.sel.setAttribute("stroke-width", String(st.sw)); } else if (st.sel.getAttribute("fill") !== "none") st.sel.removeAttribute("stroke"); refresh(); } };
+  const around = (k) => { if (!st.sel) return; pushUndo(); const [cx, cy] = centre(st.sel); const o = ops(st.sel); o.unshift(k === "f" ? ["f", cx] : ["s", k, cx, cy]); setOps(st.sel, o); refresh(); };
+  $(".dc-bigger", root).onclick = () => around(1.12);
+  $(".dc-smaller", root).onclick = () => around(1 / 1.12);
+  $(".dc-flip", root).onclick = () => around("f");
+  $(".dc-undo", root).onclick = undo;
+  $(".dc-redo", root).onclick = redo;
+  $(".dc-del", root).onclick = () => { if (!st.sel) return; pushUndo(); st.sel.remove(); select(null); refresh(); };
+  $(".dc-front", root).onclick = () => { if (!st.sel) return; pushUndo(); st.sel.parentNode.appendChild(st.sel); refresh(); };
+  $(".dc-dup", root).onclick = () => { if (!st.sel) return; pushUndo(); const c = st.sel.cloneNode(true); const o = ops(c); o.unshift(["t", 6, 6]); setOps(c, o); st.sel.after(c); select(c); refresh(); };
+  $(".dc-mirror", root)?.addEventListener("click", () => {   // a copy flipped across the middle, on the other side's layer (left arm ↔ right arm)
+    if (!st.sel) return; pushUndo();
+    const c = st.sel.cloneNode(true), from = st.sel.parentNode.dataset.layer, o = ops(c);
+    c.classList.remove("dc-on"); o.unshift(["m"]); setOps(c, o);
+    L(DC_MIRROR[from] || from).appendChild(c); select(c); refresh();
+  });
+  $(".dc-guide-on", root).onchange = (e) => { $(".dc-guide", svg).style.display = e.target.checked ? "" : "none"; };
+  $(".dc-clear", root).onclick = () => { if (!$$("[data-shape]", svg).length || !confirm("Clear the whole drawing?")) return; pushUndo(); LAYERS.forEach(([k]) => { L(k).innerHTML = ""; }); select(null); refresh(); };
+}
+// The layers: the one drawn on, ＋ A movable part, and starting from a built character (its shapes on the rig's layers)
+function dcWireLayers(b) {
+  const { mode, LAYERS, KIND_TAG, ASPECT_LAYER, st, root, svg, L, layerBtn, setOps, pushUndo, counts, showMouth, select, refresh } = b;
   $(".dc-layers", root).addEventListener("click", (e) => { const b = e.target.closest(".dc-layer"); if (!b) return; st.layer = b.dataset.l; $$(".dc-layer", root).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); showMouth(); });
   // ＋ A movable part: from Catalog → Templates → Movable aspects, only ones for this kind of drawing; a part with positions gets a layer each
-  const ASPECT_LAYER = {};   // layer → {aspect, position}
   $(".dc-addpart", root).onclick = () => {
     const have = new Set(LAYERS.map(([k]) => k)), list = (S.aspects || []).filter((a) => (a.tags || []).includes(KIND_TAG) && !(a.positions ? a.positions.map((p) => `${a.id}-${p.id}`) : [a.id]).every((k) => have.has(k)));
     const box = document.createElement("div");
@@ -4620,44 +4684,6 @@ function drawBoard(mode = "character") {
       box.remove(); counts(); toast(`“${a.name}” added as a layer: draw it there`);
     });
   };
-  // the tabs: Drawing desk, Movements (what the parts drawn so far can do), Details
-  const partsNow = () => {
-    const out = [];
-    if (mode === "character") { if (["head", "face", "eyes"].some((k) => L(k)?.childElementCount)) out.push("head"); ["eyes", "mouth-closed", "mouth-open", "arm-l", "arm-r", "leg-l", "leg-r"].forEach((k) => { if (L(k)?.childElementCount) out.push(k); }); }
-    Object.keys(ASPECT_LAYER).forEach((k) => { if (L(k)?.childElementCount) out.push(k); });
-    return out;
-  };
-  const showTab = wireTabBar(root, "dct", (k) => {
-    if (k === "moves") {
-      const pane = $('[data-dcp="moves"]', root), name = $("[name=name]", root).value || M.title, parts = partsNow();
-      if (!parts.length) { pane.innerHTML = `<div class="muted" style="padding:12px">Draw on a moving layer first (🦴 in the Drawing desk's layers: head, eyes, mouth, arms, legs, or a movable part you add), then choose what it does here.</div>`; return; }
-      const x = { id: "draft-" + mode, name, rig: parts, tags: String(root.querySelector('[name="tags"]')?.value || "").split(",").map((t) => t.trim()).filter(Boolean), moves: MV.id === "draft-" + mode ? MV.st : {} };
-      pane.innerHTML = movesPanel(x, true);
-      wireMovesPanel(pane, x, { embedded: true, parts: () => parts, pic: () => ({ svg: exportSvg(name) }) });
-    }
-    if (k === "details") { const ps = partsNow(); $(".dc-parts-sum", root).textContent = ps.length ? `It moves: ${ps.join(", ")}.` : mode === "scene" ? "" : "No moving parts drawn yet."; pv?.refresh(); objPv(); }
-    if (k !== "moves") $('[data-dcp="moves"] .tp-stage', root)?._stop?.();
-  }, { panes: [".dc-pane", "data-dcp"] });
-  $(".dc-fill", root).oninput = (e) => { st.fill = e.target.value; if (st.sel) { recolour(st.sel, "fill", st.fill); refresh(); } };
-  $(".dc-stroke", root).oninput = (e) => { st.stroke = e.target.value; if (st.sel) { recolour(st.sel, "stroke", st.stroke); refresh(); } };
-  $(".dc-sw", root).oninput = (e) => { st.sw = Number(e.target.value) || 0; if (st.sel && st.sel.tagName !== "g") { if (st.sw > 0) { st.sel.setAttribute("stroke", st.stroke); st.sel.setAttribute("stroke-width", String(st.sw)); } else if (st.sel.getAttribute("fill") !== "none") st.sel.removeAttribute("stroke"); refresh(); } };
-  const around = (k) => { if (!st.sel) return; pushUndo(); const [cx, cy] = centre(st.sel); const o = ops(st.sel); o.unshift(k === "f" ? ["f", cx] : ["s", k, cx, cy]); setOps(st.sel, o); refresh(); };
-  $(".dc-bigger", root).onclick = () => around(1.12);
-  $(".dc-smaller", root).onclick = () => around(1 / 1.12);
-  $(".dc-flip", root).onclick = () => around("f");
-  $(".dc-undo", root).onclick = undo;
-  $(".dc-redo", root).onclick = redo;
-  $(".dc-del", root).onclick = () => { if (!st.sel) return; pushUndo(); st.sel.remove(); select(null); refresh(); };
-  $(".dc-front", root).onclick = () => { if (!st.sel) return; pushUndo(); st.sel.parentNode.appendChild(st.sel); refresh(); };
-  $(".dc-dup", root).onclick = () => { if (!st.sel) return; pushUndo(); const c = st.sel.cloneNode(true); const o = ops(c); o.unshift(["t", 6, 6]); setOps(c, o); st.sel.after(c); select(c); refresh(); };
-  $(".dc-mirror", root)?.addEventListener("click", () => {   // a copy flipped across the middle, on the other side's layer (left arm ↔ right arm)
-    if (!st.sel) return; pushUndo();
-    const c = st.sel.cloneNode(true), from = st.sel.parentNode.dataset.layer, o = ops(c);
-    c.classList.remove("dc-on"); o.unshift(["m"]); setOps(c, o);
-    L(DC_MIRROR[from] || from).appendChild(c); select(c); refresh();
-  });
-  $(".dc-guide-on", root).onchange = (e) => { $(".dc-guide", svg).style.display = e.target.checked ? "" : "none"; };
-  $(".dc-clear", root).onclick = () => { if (!$$("[data-shape]", svg).length || !confirm("Clear the whole drawing?")) return; pushUndo(); LAYERS.forEach(([k]) => { L(k).innerHTML = ""; }); select(null); refresh(); };
   $(".dc-start", root)?.addEventListener("click", () => {   // a built character's shapes, sorted onto the layers
     if ($$("[data-shape]", svg).length && !confirm("Replace the drawing with a built character?")) return;
     pushUndo();
@@ -4681,6 +4707,9 @@ function drawBoard(mode = "character") {
     });
     select(null); showMouth(); refresh();
   });
+}
+function dcExport(b) {
+  const { mode, M, W, H, LAYERS, ASPECT_LAYER, root, L } = b;
   // the drawing as SVG code. A character: layers become its rig parts (ps-…), each turning where it joins the body.
   const inner = (k) => [...L(k).children].map((x) => { const c = x.cloneNode(true); c.classList.remove("dc-on"); c.removeAttribute("class"); [c, ...c.querySelectorAll("[data-shape]")].forEach((y) => { delete y.dataset.shape; delete y.dataset.ops; delete y.dataset.mainfill; delete y.dataset.mainstroke; }); return c.outerHTML; }).join("");
   // the drawing desk is measured even while another tab is open (a hidden board has no sizes)
@@ -4704,13 +4733,35 @@ function drawBoard(mode = "character") {
     const extra = Object.keys(ASPECT_LAYER).map(aspG).join("");   // movable parts added: behind the body
     return `${head}${inner("hair-back")}${grp("leg-l", "leg-l", limb)}${grp("leg-r", "leg-r", limb)}${extra}${inner("body")}${grp("arm-l", "arm-l", limb)}${grp("arm-r", "arm-r", limb)}${headG}</svg>`;
   };
+  b.exportSvg = exportSvg;
+}
+function dcWireTabs(b) {
+  const { mode, M, ASPECT_LAYER, root, svg, L, exportSvg } = b;
+  // the tabs: Drawing desk, Movements (what the parts drawn so far can do), Details
+  const partsNow = () => {
+    const out = [];
+    if (mode === "character") { if (["head", "face", "eyes"].some((k) => L(k)?.childElementCount)) out.push("head"); ["eyes", "mouth-closed", "mouth-open", "arm-l", "arm-r", "leg-l", "leg-r"].forEach((k) => { if (L(k)?.childElementCount) out.push(k); }); }
+    Object.keys(ASPECT_LAYER).forEach((k) => { if (L(k)?.childElementCount) out.push(k); });
+    return out;
+  };
+  const showTab = wireTabBar(root, "dct", (k) => {
+    if (k === "moves") {
+      const pane = $('[data-dcp="moves"]', root), name = $("[name=name]", root).value || M.title, parts = partsNow();
+      if (!parts.length) { pane.innerHTML = `<div class="muted" style="padding:12px">Draw on a moving layer first (🦴 in the Drawing desk's layers: head, eyes, mouth, arms, legs, or a movable part you add), then choose what it does here.</div>`; return; }
+      const x = { id: "draft-" + mode, name, rig: parts, tags: String(root.querySelector('[name="tags"]')?.value || "").split(",").map((t) => t.trim()).filter(Boolean), moves: MV.id === "draft-" + mode ? MV.st : {} };
+      pane.innerHTML = movesPanel(x, true);
+      wireMovesPanel(pane, x, { embedded: true, parts: () => parts, pic: () => ({ svg: exportSvg(name) }) });
+    }
+    if (k === "details") { const ps = partsNow(); $(".dc-parts-sum", root).textContent = ps.length ? `It moves: ${ps.join(", ")}.` : mode === "scene" ? "" : "No moving parts drawn yet."; pv?.refresh(); objPv(); }
+    if (k !== "moves") $('[data-dcp="moves"] .tp-stage', root)?._stop?.();
+  }, { panes: [".dc-pane", "data-dcp"] });
   // preview: a character waving and talking; a scene as a place being revealed; an object on its own
   const dataUrl = () => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(exportSvg($("[name=name]", root).value));
   const pv = mode === "object" ? null : wirePreviewBox($(".tp-pv", root), () => mode === "character"
     ? [{ ...soloSlots(blockOf("wave-hello")), layout: "one-centre" }, {}, { place: SAMPLE.place, chars: [{ svg: exportSvg($("[name=name]", root).value), url: "" }], text: $("[name=name]", root).value || "Hello!", narration: "Hello! I was drawn from scratch, and I can talk, blink and wave." }, 5]
     : [{ ...(tplOf("place-reveal")?.slots || soloSlots(blockOf("slow-zoom-in") || {})) }, {}, { place: dataUrl(), chars: [], text: $("[name=name]", root).value || "", narration: "" }, 5]);
   const objPv = () => { const b = $(".dc-objpv", root); if (b) b.innerHTML = $$("[data-shape]", svg).length ? `<img alt="" src="${dataUrl()}">` : `<span class="muted">Your object shows here.</span>`; };
-  drawPresets(); showMouth(); counts(); objPv();
+  Object.assign(b, { showTab, pv, objPv });
 }
 // ＋: what to make
 function newSvgDialog() {
@@ -7833,41 +7884,65 @@ function renderReel(light) {
   if (!tabs.some(([k]) => k === RE.btab)) RE.btab = "scenes";
   const ci = r.clips.findIndex((c) => c.id === RE.sel), c = r.clips[ci];
   const total = r.clips.reduce((n, x) => n + (x.file ? editLength(x) : 0), 0);
-  const names = (html) => html.replace(/(<summary>(?:(?!<\/summary>)[\s\S])*?)<span class="ep-hint">(?:(?!<\/summary>)[\s\S])*?<\/span>/g, "$1");   // Components: a section's name only
-  const grp = (html, id) => html.replace(new RegExp(`<details class="(?:join-ed|thumb-ed)" id="${id}"`), `<details class="pd-sec" id="${id}"`);   // a section of Branding or Components
   const lookOn = RE.btab === "look" && KEEP_OPEN.has("br-look");   // the crop box is drawn on the video while Crop & watermark is open
-  const tabBody = () => {
-    if (RE.btab === "look") return `<div class="re-sec"><div class="row" style="gap:6px"><h3 class="re-h">Branding</h3>${help("How the finished video looks to viewers: what's cut off and the watermarks stamped on (Crop & watermark: the video shows the crop box while it's open), the captioned version, and the YouTube thumbnail. Captions and Thumbnail are about the finished video, so opening them shows it.")}</div>
-      <details class="pd-sec" id="br-look"><summary>Crop &amp; watermark<span class="ep-hint">${r.crop ? "its own crop" : "the project's crop"} · ${esc(r.brand ? brandSummary(r.brand) : "the project's watermark")}</span></summary>${lookOn ? reelLookCard(r, p, fmt) : ""}</details>
-      ${grp(captionSection(r), "cap-ed")}
-      ${r.final ? grp(thumbSection(r, p), "thumb-ed") : `<details class="pd-sec" id="thumb-ed"><summary>YouTube thumbnail<span class="ep-hint">build first</span></summary><div class="muted" style="font-size:12px">Build the video first.</div></details>`}</div>`;
-    if (RE.btab === "parts") return names(`<div class="re-sec"><div class="row" style="gap:6px"><h3 class="re-h">Components</h3>${help("What goes into the video besides its clips: the templates its scenes can use, the videos they can play behind them (BG tab), the audio (background music, music and voiceovers mixed in when you compile it), and its images (characters, places and things, from your images or made for it).")}</div>
-      <details class="pd-sec" id="cmp-tpl"><summary>Templates</summary><div class="cmp-tpl" data-nodirty>
-        <div class="muted" style="font-size:12px;margin-top:8px">The templates this video's scenes can use, next to the project's (${esc((p.templates || []).map(tplOf).filter(Boolean).map((t) => t.name).join(", ") || "none")}). A scene's template list shows only these and the project's.</div>
-        ${tplChosen("data-vtpl", r.templates || [], "Templates this video uses")}
-        <div class="row" style="margin-top:10px"><button type="button" class="cmp-tpl-save" disabled>Save</button></div></div></details>
-      <details class="pd-sec" id="cmp-vid"><summary>Videos</summary>${cardsPanel("videos", r.videos || [], { id: "vcards-ed", common: p.videos || [], projectId: p.id })}</details>
-      ${scriptOnly ? "" : bgmSection(r)}
-      ${scriptOnly ? "" : grp(soundSection(r), "snd-ed") || `<details class="pd-sec" id="snd-ed"><summary>Audio<span class="ep-hint">once clips have videos</span></summary><div class="muted" style="font-size:12px">Audio can be added once clips have videos.</div></details>`}
-      <details class="pd-sec" id="cmp-story"><summary>Images</summary>
-        <div class="row" style="gap:6px;margin-top:8px"><button type="button" class="ghost small cmp-from-img" data-tip="Add one of your images (Catalog → Images) to this video: a scene's Images tab can then use it">＋ From your images</button>
-          <span class="muted" style="font-size:12px">A scene's Images tab offers only these and the project's.</span></div>
-        ${cardsPanel("images", r.images || [], { id: "story-ed", common: p.images || [], projectId: p.id })}</details></div>`);
-    if (RE.btab === "publish") return publishInfo(r);
-    if (RE.btab === "style") {
-      const f = styleFields(r, projectSS(p), "the project", [...(p.templates || []), ...(r.templates || [])], true);
-      const own = (ks) => ks.filter((k) => r[k] != null && r[k] !== "").length, hint = (ks) => own(ks) ? `${own(ks)} of its own` : "the project's";
-      return `<div class="re-sec" id="video-style"><div class="row" style="gap:6px"><h3 class="re-h">Setup</h3>${help("How the studio makes this video: the narration's language and voice, words on the video, the template, how its scenes are made and their camera move, and the music. Empty = the project's (its page → Default settings → Voice & style). A scene can still choose its own maker and camera (Clip tab → Scene).")}</div>
-      <details class="pd-sec" id="su-voice"><summary>Voice<span class="ep-hint">${hint(["language", "voice", "voice_style", "voice_model"])}</span></summary><div class="ss-grid">${f.language}${f.voice}${f.voice_style}${f.voice_model}</div></details>
-      <details class="pd-sec" id="su-words"><summary>Subtitles<span class="ep-hint">${hint(["subtitles"])}</span></summary><div class="ss-grid">${f.subtitles}</div></details>
-      <details class="pd-sec" id="su-scenes"><summary>Visuals<span class="ep-hint">${hint(["template", "camera", "maker", "music_mood", "sound"])}</span></summary><div class="ss-grid">${setupTemplate(r, p)}${f.camera}${f.maker}${f.music_mood}<label>Music (sound)</label><select data-vsound><option value="">${esc(`The template's`)}</option>${TPL().blocks.filter((b) => b.kind === "sound").map((b) => `<option value="${esc(b.id)}" ${r.sound === b.id ? "selected" : ""}>${esc(b.name)}${b.builtin ? "" : " (yours)"}</option>`).join("")}</select></div></details>
-      <div class="row" style="margin-top:10px"><button type="button" id="vs-save" data-save disabled>Save</button></div></div>`;
-    }
-    return "";
-  };
-  // the player's own buttons, beside its crop (✂) and export (⬇): build this scene, copy its instructions, import a video, split it, trim, speed & sound
+  const v = { r, p, site, scriptOnly, ready, fmt, tabs, ci, c, total, lookOn };
+  $("#main").innerHTML = reelPageHtml(v);
+  const strip = wireReelPage(v);
+  wireReelClip(v, strip);
+}
+// Components: a section's name only
+function reelNamesOnly(html) {
+  return html.replace(/(<summary>(?:(?!<\/summary>)[\s\S])*?)<span class="ep-hint">(?:(?!<\/summary>)[\s\S])*?<\/span>/g, "$1");
+}
+// a section of Branding or Components
+function reelSecOf(html, id) {
+  return html.replace(new RegExp(`<details class="(?:join-ed|thumb-ed)" id="${id}"`), `<details class="pd-sec" id="${id}"`);
+}
+// The video's tabs below its board (Branding, Components, Publish, Setup): their HTML
+function reelTabBody(v) {
+  if (RE.btab === "look") return reelLookTab(v);
+  if (RE.btab === "parts") return reelPartsTab(v);
+  if (RE.btab === "publish") return publishInfo(v.r);
+  if (RE.btab === "style") return reelStyleTab(v);
+  return "";
+}
+function reelLookTab(v) {
+  const { r, p, fmt, lookOn } = v;
+  return `<div class="re-sec"><div class="row" style="gap:6px"><h3 class="re-h">Branding</h3>${help("How the finished video looks to viewers: what's cut off and the watermarks stamped on (Crop & watermark: the video shows the crop box while it's open), the captioned version, and the YouTube thumbnail. Captions and Thumbnail are about the finished video, so opening them shows it.")}</div>
+    <details class="pd-sec" id="br-look"><summary>Crop &amp; watermark<span class="ep-hint">${r.crop ? "its own crop" : "the project's crop"} · ${esc(r.brand ? brandSummary(r.brand) : "the project's watermark")}</span></summary>${lookOn ? reelLookCard(r, p, fmt) : ""}</details>
+    ${reelSecOf(captionSection(r), "cap-ed")}
+    ${r.final ? reelSecOf(thumbSection(r, p), "thumb-ed") : `<details class="pd-sec" id="thumb-ed"><summary>YouTube thumbnail<span class="ep-hint">build first</span></summary><div class="muted" style="font-size:12px">Build the video first.</div></details>`}</div>`;
+}
+function reelPartsTab(v) {
+  const { r, p, scriptOnly } = v;
+  return reelNamesOnly(`<div class="re-sec"><div class="row" style="gap:6px"><h3 class="re-h">Components</h3>${help("What goes into the video besides its clips: the templates its scenes can use, the videos they can play behind them (BG tab), the audio (background music, music and voiceovers mixed in when you compile it), and its images (characters, places and things, from your images or made for it).")}</div>
+    <details class="pd-sec" id="cmp-tpl"><summary>Templates</summary><div class="cmp-tpl" data-nodirty>
+      <div class="muted" style="font-size:12px;margin-top:8px">The templates this video's scenes can use, next to the project's (${esc((p.templates || []).map(tplOf).filter(Boolean).map((t) => t.name).join(", ") || "none")}). A scene's template list shows only these and the project's.</div>
+      ${tplChosen("data-vtpl", r.templates || [], "Templates this video uses")}
+      <div class="row" style="margin-top:10px"><button type="button" class="cmp-tpl-save" disabled>Save</button></div></div></details>
+    <details class="pd-sec" id="cmp-vid"><summary>Videos</summary>${cardsPanel("videos", r.videos || [], { id: "vcards-ed", common: p.videos || [], projectId: p.id })}</details>
+    ${scriptOnly ? "" : bgmSection(r)}
+    ${scriptOnly ? "" : reelSecOf(soundSection(r), "snd-ed") || `<details class="pd-sec" id="snd-ed"><summary>Audio<span class="ep-hint">once clips have videos</span></summary><div class="muted" style="font-size:12px">Audio can be added once clips have videos.</div></details>`}
+    <details class="pd-sec" id="cmp-story"><summary>Images</summary>
+      <div class="row" style="gap:6px;margin-top:8px"><button type="button" class="ghost small cmp-from-img" data-tip="Add one of your images (Catalog → Images) to this video: a scene's Images tab can then use it">＋ From your images</button>
+        <span class="muted" style="font-size:12px">A scene's Images tab offers only these and the project's.</span></div>
+      ${cardsPanel("images", r.images || [], { id: "story-ed", common: p.images || [], projectId: p.id })}</details></div>`);
+}
+function reelStyleTab(v) {
+  const { r, p } = v;
+  const f = styleFields(r, projectSS(p), "the project", [...(p.templates || []), ...(r.templates || [])], true);
+  const own = (ks) => ks.filter((k) => r[k] != null && r[k] !== "").length, hint = (ks) => own(ks) ? `${own(ks)} of its own` : "the project's";
+  return `<div class="re-sec" id="video-style"><div class="row" style="gap:6px"><h3 class="re-h">Setup</h3>${help("How the studio makes this video: the narration's language and voice, words on the video, the template, how its scenes are made and their camera move, and the music. Empty = the project's (its page → Default settings → Voice & style). A scene can still choose its own maker and camera (Clip tab → Scene).")}</div>
+  <details class="pd-sec" id="su-voice"><summary>Voice<span class="ep-hint">${hint(["language", "voice", "voice_style", "voice_model"])}</span></summary><div class="ss-grid">${f.language}${f.voice}${f.voice_style}${f.voice_model}</div></details>
+  <details class="pd-sec" id="su-words"><summary>Subtitles<span class="ep-hint">${hint(["subtitles"])}</span></summary><div class="ss-grid">${f.subtitles}</div></details>
+  <details class="pd-sec" id="su-scenes"><summary>Visuals<span class="ep-hint">${hint(["template", "camera", "maker", "music_mood", "sound"])}</span></summary><div class="ss-grid">${setupTemplate(r, p)}${f.camera}${f.maker}${f.music_mood}<label>Music (sound)</label><select data-vsound><option value="">${esc(`The template's`)}</option>${TPL().blocks.filter((b) => b.kind === "sound").map((b) => `<option value="${esc(b.id)}" ${r.sound === b.id ? "selected" : ""}>${esc(b.name)}${b.builtin ? "" : " (yours)"}</option>`).join("")}</select></div></details>
+  <div class="row" style="margin-top:10px"><button type="button" id="vs-save" data-save disabled>Save</button></div></div>`;
+}
+// the player's own buttons, beside its crop (✂) and export (⬇): build this scene, copy its instructions, import a video, split it, trim, speed & sound
+function reelMonIcons(v) {
+  const { r, c, site, scriptOnly } = v;
   const here = c && clipMaker(c, site).here, busyAll = MAKE_ALL.busy === r.id;
-  const monIcons = !c ? "" : [
+  return !c ? "" : [
     here && !scriptOnly ? `<button type="button" class="ghost small icon-only c-make" ${c.rendering || busyAll ? "disabled" : ""} data-tip="${c.rendering ? "Building this scene on this Mac…" : "Build this scene: draw it from its template, pictures and words, and make it on this Mac"}" aria-label="Build this scene">${c.rendering ? "⏳" : "▶"}</button>` : "",
     here && !scriptOnly ? `<button type="button" class="ghost small icon-only c-spec" data-tip="Copy scene instructions: everything needed to make this scene (frame, words, pictures, template and its settings), to give to an AI model or agent" aria-label="Copy scene instructions">📋</button>` : "",
     scriptOnly ? "" : `<label class="ghost-btn small icon-only" data-tip="Import this clip's video from a file on your Mac" aria-label="Import a video file">📎<input type="file" accept="video/*" class="c-file" hidden></label>`,
@@ -7875,15 +7950,21 @@ function renderReel(light) {
     `<button type="button" class="ghost small icon-only c-dup" data-tip="Duplicate this scene: a copy right after it, with its words, pictures, layers, background, template and voice pick (not its video)" aria-label="Duplicate this scene">⧉</button>`,
     `<button type="button" class="ghost small icon-only danger c-del" data-tip="Delete this clip" aria-label="Delete this clip">🗑</button>`,
     c.file && !scriptOnly ? `<button type="button" class="ghost small icon-only re-trim-btn ${RE.trim ? "on" : ""}" aria-pressed="${!!RE.trim}" data-tip="Trim, speed &amp; sound${editSummary(c) ? ": " + esc(editSummary(c)) : ""}" aria-label="Trim, speed and sound">⏱</button>` : ""].join("");
+}
+// what the player shows: the clip's video (with the player's buttons and the trim panel), Branding's crop box, or the final video
+function reelStage(v) {
+  const { r, p, c, fmt, scriptOnly, lookOn } = v, monIcons = reelMonIcons(v);
   const trimPanel = !scriptOnly && c?.file && RE.trim && !lookOn ? `<div class="clip-edit re-trim"><div class="row between"><b style="font-size:13px">Trim, speed &amp; sound</b><span class="muted" style="font-size:12px">${esc(editSummary(c))}</span></div>${editFields(c, true)}</div>` : "";
-  const stage = () => {
-    if (lookOn) return lookStage(r, p, fmt, c);
-    if (c) return c.file && c.status !== "processing" ? clipView(c, p, fmt).replace('<span class="row" style="gap:4px"><button type="button" class="ghost small icon-only c-cropedit"', `<span class="row" style="gap:4px">${monIcons}<button type="button" class="ghost small icon-only c-cropedit"`) + trimPanel
-      : `<div class="placeholder re-ph" style="aspect-ratio:${fmt === "landscape" ? "16/9" : "9/16"}">${c.status === "waiting" ? `Waiting for a new video in your downloads…${waitedMinutes(c) >= 1 ? ` (${waitedMinutes(c)} min)` : ""}` : c.status === "processing" ? "Reading the video…" : scriptOnly ? "Script only: no video yet" : "No video yet: press “Copy prompt & open”"}</div>` + (monIcons.trim() ? `<div class="clip-crop-bar re-mon-bar"><span></span><span class="row" style="gap:4px">${monIcons}</span></div>` : "");
-    return r.final ? `<div class="final">${videoBox(`/${r.final_file}?b=${r.final_built}`, r.final_format === "landscape" ? "aspect-ratio:16/9" : "aspect-ratio:9/16")}</div>`
-      : `<div class="placeholder re-ph" style="aspect-ratio:${fmt === "landscape" ? "16/9" : "9/16"}">Not built yet</div>`;
-  };
-  $("#main").innerHTML = `<div class="reel-ed ${fmt === "landscape" ? "wide" : ""}">
+  if (lookOn) return lookStage(r, p, fmt, c);
+  if (c) return c.file && c.status !== "processing" ? clipView(c, p, fmt).replace('<span class="row" style="gap:4px"><button type="button" class="ghost small icon-only c-cropedit"', `<span class="row" style="gap:4px">${monIcons}<button type="button" class="ghost small icon-only c-cropedit"`) + trimPanel
+    : `<div class="placeholder re-ph" style="aspect-ratio:${fmt === "landscape" ? "16/9" : "9/16"}">${c.status === "waiting" ? `Waiting for a new video in your downloads…${waitedMinutes(c) >= 1 ? ` (${waitedMinutes(c)} min)` : ""}` : c.status === "processing" ? "Reading the video…" : scriptOnly ? "Script only: no video yet" : "No video yet: press “Copy prompt & open”"}</div>` + (monIcons.trim() ? `<div class="clip-crop-bar re-mon-bar"><span></span><span class="row" style="gap:4px">${monIcons}</span></div>` : "");
+  return r.final ? `<div class="final">${videoBox(`/${r.final_file}?b=${r.final_built}`, r.final_format === "landscape" ? "aspect-ratio:16/9" : "aspect-ratio:9/16")}</div>`
+    : `<div class="placeholder re-ph" style="aspect-ratio:${fmt === "landscape" ? "16/9" : "9/16"}">Not built yet</div>`;
+}
+// The video editor's page: the top bar, the player and the clip's inspector, and the board with its tabs
+function reelPageHtml(v) {
+  const { r, p, site, scriptOnly, ready, fmt, tabs, ci, c, total, lookOn } = v;
+  return `<div class="reel-ed ${fmt === "landscape" ? "wide" : ""}">
     <div class="re-top">
       <a href="/${esc(p.id)}" class="re-back" data-tip="Back to ${esc(p.name)}">←</a>${avatar(p, 22)}
       <input id="r-title" class="re-title" value="${esc(r.title)}" aria-label="Title">
@@ -7900,7 +7981,7 @@ function renderReel(light) {
     ${r.final_stale ? `<div class="err re-stale">Clips changed since the last build. Rebuild before posting.</div>` : ""}
     <div class="re-grid">
       <div class="re-clip ${lookOn ? "crop-ed" : ""}" ${c ? `data-clip="${esc(c.id)}"` : ""} ${lookOn ? `data-project="${esc(p.id)}" data-main data-shape="${esc(fmt)}" data-ratio="${SHAPES[fmt][1]}" data-src="${esc(shapeOfRatio(((c?.file && c) || r.clips.find((x) => x.file))?.width / ((c?.file && c) || r.clips.find((x) => x.file))?.height || SHAPES[fmt][1]))}"` : ""}>
-        <section class="re-stage ${prefs.reBare ? "bare" : ""}">${stage()}
+        <section class="re-stage ${prefs.reBare ? "bare" : ""}">${reelStage(v)}
           <button type="button" class="tog re-eye" aria-pressed="${!prefs.reBare}" data-tip="${prefs.reBare ? "Show the crop box and watermarks on the video" : "Hide the crop box and watermarks, to see the video as it is"}" aria-label="Show or hide the crop and watermarks">👁</button></section>
         <section class="re-insp">
           <div class="re-insp-h">${c ? `${clippingView ? "Moment" : "Scene"} ${ci + 1} of ${r.clips.length}` : "Final video"}</div>
@@ -7926,9 +8007,13 @@ function renderReel(light) {
         <textarea id="r-script" class="re-paper" placeholder="Hook, voiceover, on-screen text…">${esc(r.script)}</textarea>
         <button class="danger small" id="del-reel" style="margin-top:8px">Delete video</button>
       </div>
-      ${["style", "look", "parts", "publish"].includes(RE.btab) ? `<div class="re-bpane re-body re-vbody">${tabBody()}</div>` : ""}
+      ${["style", "look", "parts", "publish"].includes(RE.btab) ? `<div class="re-bpane re-body re-vbody">${reelTabBody(v)}</div>` : ""}
     </div></div>`;
-
+}
+// The video editor's own buttons and fields, its tabs, the sections, the voice, Setup, Components and Publish.
+// Returns the scene strip's {order, reorder}.
+function wireReelPage(v) {
+  const { r, p, c, lookOn } = v;
   const field = (key, what) => (e) => editStep(`Changed the ${what} of “${short(r.title)}”`, `reels/${r.id}`,
     { [key]: key === "script" ? e.target.value : e.target.value.trim() }, { [key]: r[key] ?? "" }).catch(() => {});
   $("#r-title").onchange = (e) => editStep(`Renamed “${short(r.title)}” to “${short(e.target.value)}”`, `reels/${r.id}`, { title: e.target.value }, { title: r.title }).catch(() => {});
@@ -7968,32 +8053,7 @@ function renderReel(light) {
   // tabs and the scene board
   wireTabBar(document, "btab", (k) => { RE.btab = k; render(); });   // the video's tabs below
   wireTabBar($(".cs-tabs"), "ctab", (k) => { RE.ctab = k; }, { panes: [".re-insp .cs-pane", "id"], panesIn: document });   // the clip's tabs: shown at once (what you typed stays)
-  const strip = $(".rb-strip");
-  strip.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-pick]");
-    if (!b) return;
-    RE.sel = b.dataset.pick;
-    render();
-  });
-  const order = r.clips.map((x) => x.id);
-  const reorder = (o, label) => editStep(label, `reels/${r.id}/order`, { clip_ids: o }, { clip_ids: [...order] }).catch(() => {});
-  strip.addEventListener("dragstart", (e) => { const b = e.target.closest?.(".rb-card[data-pick]:not(.rb-final)"); if (!b) return; e.dataTransfer.setData("text/x-clip", b.dataset.pick); e.dataTransfer.effectAllowed = "move"; b.classList.add("dragging"); hideTip(); });
-  strip.addEventListener("dragend", () => $$(".rb-card.dragging, .rb-card.drop-before, .rb-card.drop-after").forEach((x) => x.classList.remove("dragging", "drop-before", "drop-after")));
-  const spot = (e) => { const b = e.target.closest(".rb-card[data-pick]:not(.rb-final)"); if (!b) return null; const rr = b.getBoundingClientRect(); return { b, after: e.clientX > rr.left + rr.width / 2 }; };
-  strip.addEventListener("dragover", (e) => {
-    if (!e.dataTransfer.types.includes("text/x-clip")) return;
-    e.preventDefault();
-    $$(".drop-before, .drop-after").forEach((x) => x.classList.remove("drop-before", "drop-after"));
-    const s = spot(e); if (s) s.b.classList.add(s.after ? "drop-after" : "drop-before");
-  });
-  strip.addEventListener("drop", (e) => {
-    const id = e.dataTransfer.getData("text/x-clip"), s = spot(e);
-    if (!id || !s || s.b.dataset.pick === id) return;
-    e.preventDefault();
-    const o = order.filter((x) => x !== id);
-    o.splice(o.indexOf(s.b.dataset.pick) + (s.after ? 1 : 0), 0, id);
-    if (o.join() !== order.join()) reorder(o, `Moved ${clipLabel(r.clips[order.indexOf(id)], order.indexOf(id))} in “${short(r.title)}”`);
-  });
+  const strip = wireSceneStrip(v);
   // the sections: opening one is remembered; Crop & watermark draws (or takes away) the crop box on the video, and
   // Captions and Thumbnail show the finished video
   const seen = new Set(KEEP_OPEN);   // open as drawn: opening those again (keepOpen) isn't a change
@@ -8008,6 +8068,12 @@ function renderReel(light) {
   VOICE_SYNC.stop();
   if (c?.voice?.file && c.file && !lookOn) $(".re-stage")?.addEventListener("play", (e) => { if (e.target.tagName === "VIDEO") voiceWith(e.target, c); }, true);
   wireReelLook(r, p);
+  wireReelBoardTabs(v);
+  return strip;
+}
+// The video's Setup, Components and Publish tabs (whichever is drawn)
+function wireReelBoardTabs(v) {
+  const { r } = v;
   const vs = $("#video-style");
   if (vs) {
     const tp = $(".su-tpl-pick", vs);
@@ -8046,9 +8112,63 @@ function renderReel(light) {
   $$("[data-mark]").forEach((b) => b.onclick = () => markPosted(r, b.dataset.pl, b.dataset.acc, b.dataset.mark === "1"));
   $(".pub-mark")?.addEventListener("click", () => markPosted(r, "", "", true));
   $(".pub-unmark")?.addEventListener("click", () => markPosted(r, "", "", false));
+}
+// The scene board: click a scene to work on it; drag one to change the order. {order, reorder}
+function wireSceneStrip(v) {
+  const { r } = v;
+  const strip = $(".rb-strip");
+  strip.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pick]");
+    if (!b) return;
+    RE.sel = b.dataset.pick;
+    render();
+  });
+  const order = r.clips.map((x) => x.id);
+  const reorder = (o, label) => editStep(label, `reels/${r.id}/order`, { clip_ids: o }, { clip_ids: [...order] }).catch(() => {});
+  strip.addEventListener("dragstart", (e) => { const b = e.target.closest?.(".rb-card[data-pick]:not(.rb-final)"); if (!b) return; e.dataTransfer.setData("text/x-clip", b.dataset.pick); e.dataTransfer.effectAllowed = "move"; b.classList.add("dragging"); hideTip(); });
+  strip.addEventListener("dragend", () => $$(".rb-card.dragging, .rb-card.drop-before, .rb-card.drop-after").forEach((x) => x.classList.remove("dragging", "drop-before", "drop-after")));
+  const spot = (e) => { const b = e.target.closest(".rb-card[data-pick]:not(.rb-final)"); if (!b) return null; const rr = b.getBoundingClientRect(); return { b, after: e.clientX > rr.left + rr.width / 2 }; };
+  strip.addEventListener("dragover", (e) => {
+    if (!e.dataTransfer.types.includes("text/x-clip")) return;
+    e.preventDefault();
+    $$(".drop-before, .drop-after").forEach((x) => x.classList.remove("drop-before", "drop-after"));
+    const s = spot(e); if (s) s.b.classList.add(s.after ? "drop-after" : "drop-before");
+  });
+  strip.addEventListener("drop", (e) => {
+    const id = e.dataTransfer.getData("text/x-clip"), s = spot(e);
+    if (!id || !s || s.b.dataset.pick === id) return;
+    e.preventDefault();
+    const o = order.filter((x) => x !== id);
+    o.splice(o.indexOf(s.b.dataset.pick) + (s.after ? 1 : 0), 0, id);
+    if (o.join() !== order.join()) reorder(o, `Moved ${clipLabel(r.clips[order.indexOf(id)], order.indexOf(id))} in “${short(r.title)}”`);
+  });
+  return { order, reorder };
+}
+// The chosen clip's own buttons and fields (its inspector and the player's buttons)
+function wireReelClip(v, { order, reorder }) {
+  const { r, c, ci } = v;
   const el = $(".re-clip[data-clip]");
   if (!el || !c) return;
   const i = ci, base = `reels/${r.id}/clips/${c.id}`;
+  const k = { r, c, i, base, el };
+  wireClipEdits(k, order, reorder);
+  wireClipPictures(k);
+  wireClipVoice(k);
+  wireClipMaking(k);
+  wireClipCrop(k);
+  $(".c-del", el)?.addEventListener("click", () => modal(`<h2>Delete “${esc(clipLabel(c, i))}”?</h2>
+    <p class="muted" style="margin:8px 0 0">${c.file ? "This clip and its video files" : "This clip"} move to <b>Recently deleted</b> (⚙ ▾), where you can restore ${c.file ? "them" : "it"}.</p>
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" class="danger">🗑 Delete</button></div>`,
+    () => call("DELETE", base).then(() => { toast(`Deleted ${clipLabel(c, i)}: it's in Recently deleted`); return true; }).catch(() => false)));
+  $(".c-file", el)?.addEventListener("change", async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    toast("Adding " + f.name + "…");
+    await call("POST", `${base}/upload`, f, { "X-Filename": encodeURIComponent(f.name) });
+  });
+}
+// moving it, its idea and note, its scene settings and template, renaming it, building it here
+function wireClipEdits(k, order, reorder) {
+  const { r, c, i, base, el } = k;
   const move = (d) => { const o = [...order]; [o[i], o[i + d]] = [o[i + d], o[i]]; reorder(o, `Moved ${clipLabel(c, i)} of “${short(r.title)}” ${d < 0 ? "earlier" : "later"}`); };
   $(".c-up", el) && ($(".c-up", el).onclick = () => move(-1));
   $(".c-down", el) && ($(".c-down", el).onclick = () => move(1));
@@ -8093,6 +8213,10 @@ function renderReel(light) {
     if (d) toast(`${clipLabel(c, i)} is made`);
     else { b.disabled = false; b.textContent = "▶"; }
   });
+}
+// its pictures: characters, things, their sizes and morphs, its background
+function wireClipPictures(k) {
+  const { r, c, i, base, el } = k;
   $(".sp-more", el)?.addEventListener("click", () => { SP_MORE[c.id] = Math.min(MAX_THINGS, $$('[data-pic="things"]', el).length + 1); KEEP_OPEN.add("cs-pics"); render(); });
   $(".sp-morec", el)?.addEventListener("click", () => { SP_MOREC[c.id] = Math.min(MAX_CHARS, $$('[data-pic="characters"]', el).length + 1); KEEP_OPEN.add("cs-pics"); render(); });
   $$(".sp-morph", el).forEach((b) => b.onclick = () => { const k = `${c.id}:${b.dataset.mk}`; if (MORPH_OPEN.has(k)) MORPH_OPEN.delete(k); else MORPH_OPEN.add(k); KEEP_OPEN.add(b.dataset.mk === "place" ? "cs-bg" : "cs-pics"); render(); });
@@ -8127,6 +8251,14 @@ function renderReel(light) {
     const own = c.images || {}, sizes = $$(".sp-size", el).map((s) => Number(s.value));
     editStep(`Changed a thing's size in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { images: { ...own, thing_sizes: sizes } }, { images: own }, pagePath(), false).catch(() => {});   // (its morphs stay: ...own)
   }));
+  $(".sp-clear", el)?.addEventListener("click", () => {   // characters and things only: the background (BG tab) stays
+    const own = c.images || {}, keep = own.place ? { place: own.place, ...(own.morphs?.place ? { morphs: { place: own.morphs.place } } : {}) } : {};
+    editStep(`Cleared the images chosen for ${clipLabel(c, i)}`, base, { images: keep }, { images: own }, pagePath(), false).catch(() => {});
+  });
+}
+// its voice: who speaks, making it here, playing it, its lines
+function wireClipVoice(k) {
+  const { r, c, i, base, el } = k;
   $(".vo-pick", el)?.addEventListener("change", (e) => { KEEP_OPEN.add("cs-voice");
     editStep(`Changed who speaks ${clipLabel(c, i)}`, base, { voice_pick: e.target.value }, { voice_pick: c.voice_pick || "" }, pagePath(), false).catch(() => {}); });
   $(".vo-make", el)?.addEventListener("click", async (e) => {
@@ -8144,10 +8276,10 @@ function renderReel(light) {
     editStep(`Changed the voice lines of ${clipLabel(c, i)}`, base, { lines: lines.length ? lines : null }, { lines: c.lines || null }, pagePath(), false).catch(() => {});
   });
   $(".vo-box [data-sc=intensity]", el)?.addEventListener("input", (e) => { $(".vo-int", el).textContent = e.target.value; });
-  $(".sp-clear", el)?.addEventListener("click", () => {   // characters and things only: the background (BG tab) stays
-    const own = c.images || {}, keep = own.place ? { place: own.place, ...(own.morphs?.place ? { morphs: { place: own.morphs.place } } : {}) } : {};
-    editStep(`Cleared the images chosen for ${clipLabel(c, i)}`, base, { images: keep }, { images: own }, pagePath(), false).catch(() => {});
-  });
+}
+// making its video: copying the scene's instructions, or the prompt for a video site
+function wireClipMaking(k) {
+  const { r, c, i, base, el } = k;
   $(".c-spec", el)?.addEventListener("click", async () => {
     const spec = await call("GET", `${base}/template-spec`).catch(() => null);
     if (!spec) return;
@@ -8170,6 +8302,10 @@ function renderReel(light) {
     await call("POST", `${base}/await`);
   });
   $(".c-cancel", el)?.addEventListener("click", () => call("POST", `${base}/cancel`));
+}
+// its own crop and watermark, and exporting it
+function wireClipCrop(k) {
+  const { r, c, i, base, el } = k;
   const ced = $(".clip-ed", el);
   if (ced) {
     const editing = (on) => {
@@ -8202,15 +8338,6 @@ function renderReel(light) {
       { crop: null, brand: null }, { crop: c.crop ?? null, brand: c.brand ?? null }, pagePath(), false).catch(() => {}));
     $(".c-export", ced).onclick = (e) => exportCopy(r, "clip:" + c.id, e.target);
   }
-  $(".c-del", el)?.addEventListener("click", () => modal(`<h2>Delete “${esc(clipLabel(c, i))}”?</h2>
-    <p class="muted" style="margin:8px 0 0">${c.file ? "This clip and its video files" : "This clip"} move to <b>Recently deleted</b> (⚙ ▾), where you can restore ${c.file ? "them" : "it"}.</p>
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" class="danger">🗑 Delete</button></div>`,
-    () => call("DELETE", base).then(() => { toast(`Deleted ${clipLabel(c, i)}: it's in Recently deleted`); return true; }).catch(() => false)));
-  $(".c-file", el)?.addEventListener("change", async (e) => {
-    const f = e.target.files[0]; if (!f) return;
-    toast("Adding " + f.name + "…");
-    await call("POST", `${base}/upload`, f, { "X-Filename": encodeURIComponent(f.name) });
-  });
 }
 // Wires a cardsPanel: ＋ Add (undoable), and on each card its name and notes (undoable steps), its own buttons and ✕.
 // path: reels/<rid>/images, projects/<pid>/videos…; whose: "the project “…”" or the video's title, for the history.
@@ -8942,12 +9069,23 @@ ${sel} .g2{right:-40cqw;bottom:-20cqw;background:radial-gradient(circle,rgba(255
 // narration, words?: [{word, start, end}]} (pictures as addresses; the studio puts them inside when it renders).
 // opts: {duration (s), preview (show the sound label)}. Returns {html, duration}.
 function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
+  const ctx = sceneCtx(slots, settings, content, opts);
+  // the parts in the order they are drawn: their @keyframes go into the CSS in this order
+  const back = sceneBackground(ctx), charHtml = sceneCharacters(ctx), things = sceneThings(ctx), textHtml = sceneBigText(ctx), capHtml = sceneCaptions(ctx);
+  const cam = sceneCamera(ctx), tr = sceneTransition(ctx), sndHtml = sceneSound(ctx);
+  const css = sceneCss(ctx, back.bgm.css);
+  const html = sceneHtml(ctx, css, back, { charHtml, ...things, textHtml, capHtml, ...cam, ...tr, sndHtml });
+  return { html, duration: ctx.D, events: ctx.EV, order: ctx.order.sort((a, b) => a.z - b.z), hold: Math.max(0.1, Math.min(tr.tat, ...ctx.exitsAt) - 0.05) };   // hold: the last moment all are in, before anyone leaves and before the transition out   // order: its pictures back to front (the Layers tab)
+}
+// What every part of a scene shares: its length, its id (its @keyframes are named after it, so two scenes on one page
+// never mix), its blocks and their settings, where the characters stand, the words and when each is said, its moments
+// (EV, for the SFX), the Layers tab (LY) and the lists the parts add to (kf: @keyframes, partCss, exitsAt, order).
+function sceneCtx(slots, settings, content, opts) {
   const D = Math.max(1, Number(opts.duration) || PREVIEW_SECS), id = "ps" + Math.random().toString(36).slice(2, 9), S_ = `#${id}`;
   const B = (k) => blockOf(slots[k]) || (k === "things" && blockOf("things-corners")) || { motion: "none", settings: [] };   // a template from before the Things slot: small in the corners
   const val = (k, key) => { const s = (B(k).settings || []).find((x) => x.key === key); return settings[k]?.[key] ?? s?.default; };
   const num = (k, key, d) => { const v = Number(val(k, key)); return Number.isFinite(v) && val(k, key) !== "" && val(k, key) != null ? v : d; };
-  const valOuter = val, numOuter = num;   // a character of the cast can have its own (below)
-  const layout = B("layout"), bg = B("background"), ch = B("character"), chBase = ch, castC = Array.isArray(settings.cast?.characters) ? settings.cast.characters : [], th = B("things"), bt = B("big_text"), cap = B("captions"), cam = B("camera"), tr = B("transition"), snd = B("sound");
+  const layout = B("layout"), bg = B("background"), ch = B("character"), castC = Array.isArray(settings.cast?.characters) ? settings.cast.characters : [], th = B("things"), bt = B("big_text"), cap = B("captions"), cam = B("camera"), tr = B("transition"), snd = B("sound");
   const n = Math.max(Array.isArray(settings.cast?.characters) ? castC.length : layout.needs?.characters ?? 0, content.moreChars ? (content.chars || []).length : 0), fontCss = (k) => { const f = fontOf(val(k, "font")); return `font-family:'${f.css}';font-weight:${f.weight}`; };
   const textAt = layout.motion === "one-left" ? "right" : val("layout", "text_at") || "top";
   const xs0 = n === 1 ? [layout.motion === "one-left" ? 28 : 50] : n === 2 ? [50 - num("layout", "gap", 30) / 2 - 10, 50 + num("layout", "gap", 30) / 2 + 10] : n === 3 ? [20, 50, 80] : Array.from({ length: n }, (_, i) => 8 + 84 * i / (n - 1));   // more: spread evenly
@@ -8956,38 +9094,70 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
   const kf = [];   // @keyframes, named after this scene so two scenes on one page never mix
   const A = (name, frames, dur, delay = 0, o = {}) => { const nm = `${id}-${name}`; kf.push(`@keyframes ${nm}{${frames}}`); return `${nm} ${Math.max(0.01, dur).toFixed(3)}s ${o.easing || "ease-in-out"} ${(o.neg ? delay : Math.max(0, delay)).toFixed(3)}s ${o.iter || 1} ${o.fill || "both"}${o.dir ? " " + o.dir : ""}`; };
   const anims = (list) => list.filter(Boolean).length ? `animation:${list.filter(Boolean).join(",")};` : "";
-  // A cast member's own way in, way out and path across the frame (the template's Cast): animations of their own
-  // properties (translate, scale, rotate, opacity; left with bottom or top for the path), so they add to the block's.
-  const exitsAt = [];   // when cast members start going out (the Layers' still is held before them)
-  const castMotion = (o, name, delay, yProp, thing = false) => {
-    const out = [];
-    // a thing sits centred on its spot by translate (-50% -50%): its ways in and out move from there, not from 0 0
-    const T = (frames) => thing ? frames.replace(/translate:(-?[\d.]+)%? (-?[\d.]+)%?/g, (_, a, b) => `translate:${Number(a) - 50}% ${Number(b) - 50}%`) : frames;
-    let skip = false;
-    if (o.enter?.style && o.enter.style !== "block") { skip = true; if (CAST_ENTER[o.enter.style]) out.push(A(`en${name}`, T(CAST_ENTER[o.enter.style]), Number(o.enter.duration) || 0.7, delay, { easing: EASES[o.enter.ease] || (o.enter.style === "bounce" ? "linear" : "cubic-bezier(.2,.8,.3,1)") })); }
-    if (o.exit?.style && CAST_EXIT[o.exit.style]) { const du = Number(o.exit.duration) || 0.6, at = Number(o.exit.at) || 0; exitsAt.push(D - at - du); out.push(A(`ex${name}`, T(CAST_EXIT[o.exit.style]), du, Math.max(0, D - at - du), { easing: EASES[o.exit.ease] || "ease-in", fill: "forwards" })); }
-    const pts = o.path?.points || [];
-    if (pts.length >= 2) {
-      const n = pts.length - 1, mode = o.path.mode || "once", du = Number(o.path.duration) || 4, st = o.path.start ?? delay;
-      out.push(A(`pa${name}`, pts.map((p, k) => `${(k / n * 100).toFixed(1)}%{left:${p.x}%;${yProp(p.y)}}`).join(""), du, st, { easing: EASES[o.path.ease] || "ease-in-out", iter: mode === "once" ? 1 : "infinite", fill: mode === "once" ? "forwards" : "none", dir: mode === "pingpong" ? "alternate" : "" }));
-      if (o.path.face) {   // it faces the way it goes: mirrored on each stretch that goes left (keyframe times match the path's)
-        let s0 = 1;
-        const dirs = pts.slice(1).map((p, k) => (s0 = p.x < pts[k].x ? -1 : p.x > pts[k].x ? 1 : s0));
-        const seg = (from, to, sc) => `${from.toFixed(2)}%{scale:${sc} 1}${Math.max(from, to - 0.01).toFixed(2)}%{scale:${sc} 1}`;
-        const fwd = (k0, k1) => dirs.map((sc, k) => seg(k0 + (k1 - k0) * k / n, k0 + (k1 - k0) * (k + 1) / n, sc)).join("");
-        const frames = mode === "pingpong" ? fwd(0, 50) + dirs.map((sc, k) => seg(50 + 50 * (n - k - 1) / n, 50 + 50 * (n - k) / n, -sc)).reverse().join("") : fwd(0, 100);
-        out.push(A(`fa${name}`, frames, mode === "pingpong" ? du * 2 : du, st, { easing: "linear", iter: mode === "once" ? 1 : "infinite", fill: mode === "once" ? "forwards" : "none" }));
-      }
+  // the words, and when each is said: from a timing model (content.words), else spread evenly over the scene
+  const said = content.words?.length ? content.words.map((w) => ({ ...w })) : (() => {
+    const ws = String(content.narration || "").split(/\s+/).filter(Boolean), s0 = Math.min(0.4, D / 4), s1 = Math.max(s0 + 0.5, D - 0.6), dt = (s1 - s0) / Math.max(1, ws.length);
+    return ws.map((w, i) => ({ word: w, start: s0 + i * dt, end: s0 + (i + 1) * dt }));
+  })();
+  const EV = { start: 0, end: D };   // the scene's moments, in seconds (its SFX are pinned to them)
+  if (said.length) { EV["word:first"] = said[0].start; EV["word:last"] = said.at(-1).start; said.forEach((w, n) => { EV[`word:${n}`] = w.start; }); }
+  // a scene's Layers tab: each picture's own place, size, turn, see-through and order (front/back), or hidden
+  const LY = {}, lyOf = (o) => Object.fromEntries(["rotate", "opacity", "z"].filter((k) => Number.isFinite(o?.[k])).map((k) => [k, o[k]]));
+  castC.forEach((cc, i) => { if (Object.keys(lyOf(cc)).length) LY[`characters.${i}`] = lyOf(cc); });
+  (settings.cast?.things?.items || []).forEach((it, i) => { if (Object.keys(lyOf(it)).length) LY[`things.${i}`] = lyOf(it); });
+  Object.entries(content.layers || {}).forEach(([k, v]) => { LY[k] = { ...(LY[k] || {}), ...v }; });   // the scene's own win
+  const anyZ = Object.values(LY).some((l) => Number.isFinite(l?.z));
+  const ctx = { settings, content, opts, D, id, S_, B, val, num, layout, bg, ch, castC, th, bt, cap, cam, tr, snd, n, fontCss, textAt, xs, size, kf, A, anims, said, EV, LY, anyZ,
+    order: [], partCss: [],
+    exitsAt: [] };   // when cast members start going out (the Layers' still is held before them)
+  ctx.castMotion = (...a) => sceneCastMotion(ctx, ...a);
+  ctx.CU = (k, name) => sceneCustom(ctx, k, name);
+  ctx.phaseEvents = (key, o, delay, blockEnter) => scenePhaseEvents(ctx, key, o, delay, blockEnter);
+  ctx.zOf = (key, dflt) => { const z = Number.isFinite(LY[key]?.z) ? LY[key].z : dflt; ctx.order.push({ key, z }); return anyZ ? `z-index:${Math.round(z * 10)};` : ""; };
+  ctx.turn = (key, origin) => { const l = LY[key] || {}, r = Number(l.rotate) || 0, o = Number.isFinite(l.opacity) ? l.opacity : 100;
+    return r || o < 100 ? [`<div class="ro" style="position:absolute;inset:0;transform-origin:${origin};${r ? `rotate:${r}deg;` : ""}${o < 100 ? `opacity:${(o / 100).toFixed(2)};` : ""}">`, "</div>"] : ["", ""]; };
+  return ctx;
+}
+// A cast member's own way in, way out and path across the frame (the template's Cast): animations of their own
+// properties (translate, scale, rotate, opacity; left with bottom or top for the path), so they add to the block's.
+function sceneCastMotion(ctx, o, name, delay, yProp, thing = false) {
+  const { A, D, exitsAt } = ctx, out = [];
+  // a thing sits centred on its spot by translate (-50% -50%): its ways in and out move from there, not from 0 0
+  const T = (frames) => thing ? frames.replace(/translate:(-?[\d.]+)%? (-?[\d.]+)%?/g, (_, a, b) => `translate:${Number(a) - 50}% ${Number(b) - 50}%`) : frames;
+  let skip = false;
+  if (o.enter?.style && o.enter.style !== "block") { skip = true; if (CAST_ENTER[o.enter.style]) out.push(A(`en${name}`, T(CAST_ENTER[o.enter.style]), Number(o.enter.duration) || 0.7, delay, { easing: EASES[o.enter.ease] || (o.enter.style === "bounce" ? "linear" : "cubic-bezier(.2,.8,.3,1)") })); }
+  if (o.exit?.style && CAST_EXIT[o.exit.style]) { const du = Number(o.exit.duration) || 0.6, at = Number(o.exit.at) || 0; exitsAt.push(D - at - du); out.push(A(`ex${name}`, T(CAST_EXIT[o.exit.style]), du, Math.max(0, D - at - du), { easing: EASES[o.exit.ease] || "ease-in", fill: "forwards" })); }
+  const pts = o.path?.points || [];
+  if (pts.length >= 2) {
+    const n = pts.length - 1, mode = o.path.mode || "once", du = Number(o.path.duration) || 4, st = o.path.start ?? delay;
+    out.push(A(`pa${name}`, pts.map((p, k) => `${(k / n * 100).toFixed(1)}%{left:${p.x}%;${yProp(p.y)}}`).join(""), du, st, { easing: EASES[o.path.ease] || "ease-in-out", iter: mode === "once" ? 1 : "infinite", fill: mode === "once" ? "forwards" : "none", dir: mode === "pingpong" ? "alternate" : "" }));
+    if (o.path.face) {   // it faces the way it goes: mirrored on each stretch that goes left (keyframe times match the path's)
+      let s0 = 1;
+      const dirs = pts.slice(1).map((p, k) => (s0 = p.x < pts[k].x ? -1 : p.x > pts[k].x ? 1 : s0));
+      const seg = (from, to, sc) => `${from.toFixed(2)}%{scale:${sc} 1}${Math.max(from, to - 0.01).toFixed(2)}%{scale:${sc} 1}`;
+      const fwd = (k0, k1) => dirs.map((sc, k) => seg(k0 + (k1 - k0) * k / n, k0 + (k1 - k0) * (k + 1) / n, sc)).join("");
+      const frames = mode === "pingpong" ? fwd(0, 50) + dirs.map((sc, k) => seg(50 + 50 * (n - k - 1) / n, 50 + 50 * (n - k) / n, -sc)).reverse().join("") : fwd(0, 100);
+      out.push(A(`fa${name}`, frames, mode === "pingpong" ? du * 2 : du, st, { easing: "linear", iter: mode === "once" ? 1 : "infinite", fill: mode === "once" ? "forwards" : "none" }));
     }
-    return { list: out, skip };
-  };
-  const CU = (k, name) => {   // a block's movement of its own (a block you made): its keyframes on its layer
-    const c = B(k).custom;
-    if (!c?.keyframes) return "";
-    const dur = Number(c.duration) || 1, at = c.at === "end" || (k === "transition" && c.at !== "start") ? Math.max(0, D - dur) : Number(c.delay) || 0;
-    return A(`cu${name}`, c.keyframes, dur, at, { easing: c.easing || "ease-in-out", iter: c.loop ? "infinite" : 1, fill: c.loop ? "none" : "both" });
-  };
-  // background: a picture of the place (or the block's own picture or colours)
+  }
+  return { list: out, skip };
+}
+function sceneCustom(ctx, k, name) {   // a block's movement of its own (a block you made): its keyframes on its layer
+  const { B, D, A } = ctx, c = B(k).custom;
+  if (!c?.keyframes) return "";
+  const dur = Number(c.duration) || 1, at = c.at === "end" || (k === "transition" && c.at !== "start") ? Math.max(0, D - dur) : Number(c.delay) || 0;
+  return A(`cu${name}`, c.keyframes, dur, at, { easing: c.easing || "ease-in-out", iter: c.loop ? "infinite" : 1, fill: c.loop ? "none" : "both" });
+}
+function scenePhaseEvents(ctx, key, o, delay, blockEnter) {   // a cast member's moments: comes in, is in, goes out, moves across
+  const { EV, D } = ctx;
+  EV[`enter:${key}`] = delay;
+  EV[`in:${key}`] = delay + (o.enter?.style && o.enter.style !== "block" ? (o.enter.style === "none" ? 0 : Number(o.enter.duration) || 0.7) : blockEnter);
+  if (o.exit?.style) EV[`exit:${key}`] = Math.max(0, D - (Number(o.exit.at) || 0) - (Number(o.exit.duration) || 0.6));
+  if ((o.path?.points || []).length >= 2) { const st = o.path.start ?? delay; EV[`path:${key}`] = st; if ((o.path.mode || "once") === "once") EV[`pathend:${key}`] = st + (Number(o.path.duration) || 4); }
+}
+// background: a picture of the place (or the block's own picture or colours)
+function sceneBackground(ctx) {
+  const { content, opts, bg, val, num, A, D, id } = ctx;
   const libPic = imageOf(val("background", "picture"));
   const bgVid = !libPic && bg.motion !== "colour" ? content.bgVideo : null;   // a video behind the scene (its BG tab), with the block's blur and the morph
   const place = libPic ? "/" + libPic.url : content.place || "";
@@ -9011,173 +9181,94 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
   const goOn = -(Number(content.keepBgIn) || 0);   // the scene before's background goes on from where it was
   const bgAnim = bg.motion === "zoom" ? A("bg", `from{transform:scale(${num("background", "from", 100) / 100})}to{transform:scale(${num("background", "to", 112) / 100})}`, num("background", "duration", 6), goOn, { neg: true })
     : bg.motion === "pan" ? (() => { const d = (val("background", "direction") === "right" ? 1 : -1) * num("background", "distance", 10); return A("bg", `from{transform:scale(1.25) translateX(${-d / 2}%)}to{transform:scale(1.25) translateX(${d / 2}%)}`, num("background", "duration", 6), goOn, { neg: true }); })() : "";
-  // the words, and when each is said: from a timing model (content.words), else spread evenly over the scene
-  const said = content.words?.length ? content.words.map((w) => ({ ...w })) : (() => {
-    const ws = String(content.narration || "").split(/\s+/).filter(Boolean), s0 = Math.min(0.4, D / 4), s1 = Math.max(s0 + 0.5, D - 0.6), dt = (s1 - s0) / Math.max(1, ws.length);
-    return ws.map((w, i) => ({ word: w, start: s0 + i * dt, end: s0 + (i + 1) * dt }));
-  })();
-  const EV = { start: 0, end: D };   // the scene's moments, in seconds (its SFX are pinned to them)
-  if (said.length) { EV["word:first"] = said[0].start; EV["word:last"] = said.at(-1).start; said.forEach((w, n) => { EV[`word:${n}`] = w.start; }); }
-  const phaseEvents = (key, o, delay, blockEnter) => {
-    EV[`enter:${key}`] = delay;
-    EV[`in:${key}`] = delay + (o.enter?.style && o.enter.style !== "block" ? (o.enter.style === "none" ? 0 : Number(o.enter.duration) || 0.7) : blockEnter);
-    if (o.exit?.style) EV[`exit:${key}`] = Math.max(0, D - (Number(o.exit.at) || 0) - (Number(o.exit.duration) || 0.6));
-    if ((o.path?.points || []).length >= 2) { const st = o.path.start ?? delay; EV[`path:${key}`] = st; if ((o.path.mode || "once") === "once") EV[`pathend:${key}`] = st + (Number(o.path.duration) || 4); }
-  };
-  // characters: a picture moves as one piece; a rigged SVG character (parts ps-head, ps-eyes, ps-mouth-open, ps-arm-l…)
-  // also blinks, talks with the words (the first character speaks), nods, waves and walks
-  const partCss = [];
-  const chars = xs.map((x, i) => content.chars?.[i] ? [x, content.chars[i], i] : null).filter(Boolean);
-  // a scene's Layers tab: each picture's own place, size, turn, see-through and order (front/back), or hidden
-  const LY = {}, lyOf = (o) => Object.fromEntries(["rotate", "opacity", "z"].filter((k) => Number.isFinite(o?.[k])).map((k) => [k, o[k]]));
-  castC.forEach((cc, i) => { if (Object.keys(lyOf(cc)).length) LY[`characters.${i}`] = lyOf(cc); });
-  (settings.cast?.things?.items || []).forEach((it, i) => { if (Object.keys(lyOf(it)).length) LY[`things.${i}`] = lyOf(it); });
-  Object.entries(content.layers || {}).forEach(([k, v]) => { LY[k] = { ...(LY[k] || {}), ...v }; });   // the scene's own win
-  const anyZ = Object.values(LY).some((l) => Number.isFinite(l?.z)), order = [];
-  const zOf = (key, dflt) => { const z = Number.isFinite(LY[key]?.z) ? LY[key].z : dflt; order.push({ key, z }); return anyZ ? `z-index:${Math.round(z * 10)};` : ""; };
-  const turn = (key, origin) => { const l = LY[key] || {}, r = Number(l.rotate) || 0, o = Number.isFinite(l.opacity) ? l.opacity : 100;
-    return r || o < 100 ? [`<div class="ro" style="position:absolute;inset:0;transform-origin:${origin};${r ? `rotate:${r}deg;` : ""}${o < 100 ? `opacity:${(o / 100).toFixed(2)};` : ""}">`, "</div>"] : ["", ""]; };
-  const charHtml = chars.map(([x, pic, i]) => {
-    const rig = typeof pic === "object" && pic?.svg ? rigSvg(pic.svg, `${id}c${i}`) : null, url = typeof pic === "object" ? pic?.url : pic;
-    const mv = movesOf(pic), on = (a) => mv.moves?.[a]?.on !== false, sp = (a) => Number(mv.moves?.[a]?.speed) || 1, am = (a) => mv.moves?.[a]?.amount ?? 1;   // ✎ Edit → Movements
-    const ptags = tagsOfPic(pic), ovr = (a) => mv.moves?.[a]?.steps || wayFor((S.movements || []).find((m) => m.action === a), ptags)?.steps || null;   // its own way of an action, or its kind's
-    const cc = castC[i] || {}, ch = blockOf(cc.block) || chBase;   // this character's place in the cast: its own move block
-    const val = (k, key) => { if (k !== "character") return valOuter(k, key); if (cc.settings?.[key] != null) return cc.settings[key]; const cb = blockOf(cc.block); return cb ? (cb.settings || []).find((x) => x.key === key)?.default : valOuter(k, key); };   // its own settings
-    const num = (k, key, d) => { if (k !== "character") return numOuter(k, key, d); const v = Number(val(k, key)); return Number.isFinite(v) && val(k, key) !== "" && val(k, key) != null ? v : d; };
-    const walk = ch.motion === "walk-in", side = walk ? (val("character", "from") === "right" ? 1 : -1) : 0;
-    const delay = num("character", "delay", 0) + (Number(cc.delay) || i * 0.25), enter = walk ? num("character", "walk", 1.8) : num("character", "enter", 0.7);
-    const from = ch.motion === "slide-left" || (walk && side < 0) ? "translateX(-180%)" : ch.motion === "slide-right" || (walk && side > 0) ? "translateX(180%)" : "";
-    const PA = {}, P = (part, list) => { if (rig?.parts.includes(part)) (PA[part] ||= []).push(...list); };   // a part's moves, written once at the end
-    if (rig) {
-      const every = num("character", "blink", 3.6) / sp("blink");
-      if (on("blink") && !ovr("blink")) {
-        P("eyes", [A(`bl${i}`, "0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}", every, 0.8 + i * 0.7, { easing: "linear", iter: "infinite", fill: "none" })]);
-        ["eye-l", "eye-r"].forEach((e) => P(e, [A(`bl${i}`, "0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}", every, 0.8 + i * 0.7, { easing: "linear", iter: "infinite", fill: "none" })]));
-      }
-      const talks = i === 0 && said.length && ["talk", "wave", "walk-in"].includes(ch.motion);
-      if (talks && on("talk") && !ovr("talk")) {   // the mouth opens and closes through each word; the head nods a little while speaking
-        const flap = 0.22 / sp("talk"), op = [], cl = [];
-        kf.push(`@keyframes ${id}-mo{0%,55%{opacity:1}56%,100%{opacity:0}}`, `@keyframes ${id}-mc{0%,55%{opacity:0}56%,100%{opacity:1}}`);
-        said.forEach((w) => { const n = Math.max(1, Math.round((w.end - w.start) / flap)), d = (w.end - w.start) / n;
-          op.push(`${id}-mo ${d.toFixed(3)}s linear ${w.start.toFixed(3)}s ${n} none`); cl.push(`${id}-mc ${d.toFixed(3)}s linear ${w.start.toFixed(3)}s ${n} none`); });
-        if (rig.parts.includes("mouth-open")) partCss.push(`${S_} .c${i} .p-mouth-open{opacity:0;animation:${op.join(",")}}`);
-        if (rig.parts.includes("mouth-closed")) partCss.push(`${S_} .c${i} .p-mouth-closed{animation:${cl.join(",")}}`);
-      }
-      if (talks && on("nod") && !ovr("nod")) {
-        const nod = num("character", "nod", 3) * am("nod"), t0 = said[0].start, t1 = said.at(-1).end, nd = 1.4 / sp("nod");
-        if (nod) P("head", [A(`nd${i}`, `0%,100%{transform:rotate(0)}25%{transform:rotate(${nod.toFixed(2)}deg)}75%{transform:rotate(-${nod.toFixed(2)}deg)}`, nd, t0, { iter: Math.max(1, Math.floor((t1 - t0) / nd)), fill: "none" })]);
-      }
-      if (ch.motion === "wave" && on("wave") && !ovr("wave")) {   // the arm on the outside of the picture waves, then comes down
-        const arm = mv.moves?.wave?.part && rig.parts.includes(mv.moves.wave.part) ? mv.moves.wave.part : (x > 50) !== (i === 1) ? "arm-r" : "arm-l", s = (arm === "arm-l" ? 1 : -1) * Math.min(1.15, am("wave")), d0 = delay + enter;   // the second character is drawn mirrored
-        P(arm, [A(`wv${i}`, `0%,100%{transform:rotate(0)}18%{transform:rotate(${s * 150}deg)}32%{transform:rotate(${s * 122}deg)}46%{transform:rotate(${s * 155}deg)}60%{transform:rotate(${s * 122}deg)}74%{transform:rotate(${s * 150}deg)}88%{transform:rotate(${s * 40}deg)}`, num("character", "wave_for", 2.2) / sp("wave"), d0)]);
-      }
-      if (walk && on("walk") && !ovr("walk")) {   // legs and arms swing while it comes in, then it stands
-        const step = 0.5 / sp("walk"), n = Math.max(1, Math.round(enter / step)), deg = 22 * am("walk");
-        const swing = (part, sign) => P(part, [A(`wk${part}${i}`, `0%,100%{transform:rotate(${(sign * deg).toFixed(1)}deg)}50%{transform:rotate(${(-sign * deg).toFixed(1)}deg)}`, step, delay, { iter: n, fill: "none" })]);
-        swing("leg-l", 1); swing("leg-r", -1); swing("arm-l", -0.7); swing("arm-r", 0.7);
-      }
-      [["blink", "always", true], ["talk", "talking", talks], ["nod", "talking", talks], ["wave", "always", ch.motion === "wave"], ["walk", "always", walk], ["idle", "always", true]].forEach(([a, when, ok]) => {
-        if (ok && on(a) && ovr(a)) ownMoves({ custom: [{ steps: ovr(a), when, ...(mv.moves?.[a]?.speed ? { speed: mv.moves[a].speed } : {}), ...(mv.moves?.[a]?.amount != null ? { amount: mv.moves[a].amount } : {}) }] }, rig.parts, `c${i}a${a}`, delay + enter, said, P, A);
-      });
-      if (on("idle") && !ovr("idle")) Object.entries(THING_PARTS).forEach(([part, [frames, dur, easing]]) => {   // its own parts' loops (a tail wags…), beyond the ones above
-        if (["eyes", "eye-l", "eye-r", "head", "leg-l", "leg-r"].includes(part) || PA[part]) return;
-        P(part, [A(`ip${part}${i}`, frames, dur / sp("idle"), delay + enter, { iter: "infinite", fill: "none", easing: easing || "ease-in-out" })]);
-      });
-      ownMoves(mv, rig.parts, `c${i}`, delay + enter, said, P, A, ptags);
-      if ((cc.moves || []).length) ownMoves({ custom: cc.moves.map((m) => ({ movement: m })) }, rig.parts, `c${i}k`, delay + enter, said, P, A, ptags);   // the template's movements for this character
-      const ph = phaseMoves(cc, delay, enter, D);   // … and while it comes in, goes out or moves across
-      if (ph.length) ownMoves({ custom: ph }, rig.parts, `c${i}p`, delay + enter, said, P, A, ptags);   // moves of its own
-      Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .c${i} .p-${part}{${anims(list)}}`));
-    }
-    const outer = ch.motion === "fade" || (ch.motion === "wave" || ch.motion === "talk") ? A(`c${i}`, "from{opacity:0}to{opacity:1}", ch.motion === "fade" ? enter : 0.5, delay)
-      : ch.motion === "pop" ? A(`c${i}`, "0%{transform:translateX(-50%) scale(0)}70%{transform:translateX(-50%) scale(1.1)}100%{transform:translateX(-50%) scale(1)}", enter, delay)
-      : from ? A(`c${i}`, `from{transform:translateX(-50%) ${from}}to{transform:translateX(-50%)}`, enter, delay, { easing: walk ? "linear" : "cubic-bezier(.2,.8,.3,1)" }) : "";
-    const walkBob = walk ? A(`wb${i}`, "0%,100%{translate:0 0}50%{translate:0 -1.5%}", 0.25, delay, { iter: Math.max(1, Math.round(enter / 0.25)), fill: "none" }) : "";
-    const bob = num("character", "bob", 0);
-    const inner = [bob ? A(`b${i}`, `0%,100%{translate:0 0}50%{translate:0 -${bob}%}`, 1.6, delay + enter, { iter: "infinite", fill: "none" }) : "",
-      ch.motion === "breathe" ? A(`r${i}`, `0%,100%{scale:1}50%{scale:${1 + num("character", "amount", 2) / 100}}`, 2.4, 0, { iter: "infinite", fill: "none" }) : ""];
-    const cm = content.morphs?.chars?.[i], flipped = ((i === 1) !== !!cm?.flip) !== !!cc.flip, cf = morphFilter(cm);   // its own morph: flip (the second faces the first unless flipped), filters
-    const ly = LY[`characters.${i}`] || {}, zc = zOf(`characters.${i}`, 30 + i);   // (listed in the Layers tab even while hidden)
-    if (ly.hide) return "";
-    if (Number.isFinite(ly.x)) x = ly.x;
-    const cs = Number.isFinite(ly.size) ? ly.size : Number(cc.size) || size, up = Number.isFinite(ly.y) ? ly.y : Number(cc.lift), lift = up ? `bottom:${(3 + up).toFixed(1)}%;` : "";
-    const [r0, r1] = turn(`characters.${i}`, "50% 92%");
-    phaseEvents(`characters.${i}`, cc, delay, enter);
-    const cm2 = castMotion(cc, `c${i}`, delay, (y) => `bottom:${(3 + Number(y)).toFixed(1)}%`), outerA = cm2.skip ? "" : outer;   // its own way in, way out and path
-    if (rig) return `<div class="c c${i}" style="left:${x}%;height:${cs}%;${lift}${zc}${anims([outerA, CU("character", "ch"), ...cm2.list])}">${r0}<div class="rig" style="${flipped ? "transform:scaleX(-1);" : ""}${cf ? `filter:${cf};` : ""}${anims([...inner, walkBob])}">${rig.html}</div>${r1}</div>`;
-    return `<div class="c c${i}" style="left:${x}%;height:${cs}%;${lift}${zc}${anims([outerA, CU("character", "ch"), ...cm2.list])}">${r0}<img src="${esc(url)}" alt="" style="${flipped ? "transform:scaleX(-1);" : ""}${cf ? `filter:${cf};` : ""}${anims([...inner, walkBob])}">${r1}</div>`;
-  }).join("");
-  // things: the scene's props and objects, placed by the Things block: small in the corners, one big in the centre
-  // (behind the characters), beside the character, or a row by the text. Sizes are % of the frame's width.
-  // Once in, a thing keeps moving (Moves: auto gives each thing a different gentle one), and a thing drawn as an SVG with
-  // named parts (ps-tail, ps-wing-l, ps-eyes…, see THING_PARTS) moves those parts too: a tail wags, wings flap.
-  const thingMove = (i, d, own = "", tv = {}) => {
-    const old = num("things", "bob", 0), m0 = own || val("things", "move") || (old ? "float" : "still"), a = (Number.isFinite(Number(tv.amount)) && tv.amount !== "" && tv.amount != null ? Number(tv.amount) : num("things", "amount", old || 4)) / 4;
-    const m = m0 === "auto" ? ["sway", "float", "breathe"][i % 3] : m0, t = d + 0.7, o = { iter: "infinite", fill: "none" }, k = 1 + i * 0.13;   // each thing a little out of step
-    return m === "float" ? A(`tf${i}`, `0%,100%{translate:0 0}50%{translate:0 -${(3 * a).toFixed(2)}%}`, 2.2 * k, t, o)
-      : m === "sway" ? A(`tf${i}`, `0%,100%{rotate:-${(3 * a).toFixed(2)}deg}50%{rotate:${(3 * a).toFixed(2)}deg}`, 2.6 * k, t, o)
-      : m === "wiggle" ? A(`tf${i}`, `0%,36%,100%{rotate:0deg}6%,18%,30%{rotate:${(5 * a).toFixed(2)}deg}12%,24%{rotate:-${(5 * a).toFixed(2)}deg}`, 2.4 * k, t, o)
-      : m === "breathe" ? A(`tf${i}`, `0%,100%{scale:1}50%{scale:${(1 + 0.03 * a).toFixed(3)}}`, 2.6 * k, t, o)
-      : m === "spin" ? A(`tf${i}`, "from{rotate:0deg}to{rotate:360deg}", 10 / a, t, { ...o, easing: "linear" })
-      : m === "tilt" ? A(`tf${i}`, `0%,100%{rotate:0deg}50%{rotate:${(7 * a).toFixed(2)}deg}`, 0.5 * k, t, o)
-      : m === "pulse" ? A(`tf${i}`, `0%,40%,100%{scale:1}10%{scale:${(1 + 0.06 * a).toFixed(3)}}20%{scale:1}30%{scale:${(1 + 0.04 * a).toFixed(3)}}`, 1.3 * k, t, o) : "";
-  };
-  const moveOrigin = (m, f) => {   // around the drawing itself (its foot for sway and wiggle, a back corner for tilt), not the picture's margins
-    const ox = (k) => ((f ? f.x + f.w * k : k) * 100).toFixed(1), oy = (k) => ((f ? f.y + f.h * k : k) * 100).toFixed(1);
-    return m === "tilt" ? `transform-origin:${ox(0.15)}% ${oy(0.9)}%;` : m === "sway" || m === "wiggle" || m === "auto" ? `transform-origin:${ox(0.5)}% ${oy(0.9)}%;`
-      : f ? `transform-origin:${ox(0.5)}% ${oy(0.5)}%;` : "";
-  };
-  // Where the picture goes in its square box so its drawing (fit) fills the box, whatever empty margins it has.
-  const fitPlace = (f) => {
-    if (!f) return "";
-    const m = Math.max(f.w * f.ar, f.h), W = f.ar / m * 100, H = 100 / m;
-    return `position:absolute;width:${W.toFixed(2)}%;height:${H.toFixed(2)}%;left:${(50 - (f.x + f.w / 2) * W).toFixed(2)}%;top:${(50 - (f.y + f.h / 2) * H).toFixed(2)}%;`;
-  };
-  const thingParts = (rig, i, d, mv = {}) => {   // the named parts of a drawn thing, each with its own small loop (✎ Edit → Movements: idle, moves of its own)
-    const t = d + 0.6, o = { iter: "infinite", fill: "none" }, k = (1 + i * 0.11) / (Number(mv.moves?.idle?.speed) || 1), PA = {}, P = (part, list) => { if (rig.parts.includes(part)) (PA[part] ||= []).push(...list); };
-    if (mv.moves?.idle?.on !== false) Object.entries(THING_PARTS).forEach(([part, [frames, dur, easing]]) => P(part, [A(`tp${part}${i}`, frames, dur * k, t, { ...o, easing: easing || "ease-in-out" })]));
-    ownMoves(mv, rig.parts, `t${i}`, t, said, P, A, tagsOfPic(mv._pic));
-    Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .t${i} .p-${part}{${anims(list)}}`));
-  };
-  const thingBox = (u, i, w, x, y, behind) => {
-    const it = settings.cast?.things?.items?.[i] || {};   // this thing's own place, size, move and entrance (the template's cast)
-    if (Number.isFinite(it.x)) x = it.x;
-    if (Number.isFinite(it.y)) y = it.y;
-    if (Number.isFinite(it.size)) w = it.size;
-    w = w * Math.min(200, Math.max(50, Number(content.thingSizes?.[i]) || 100)) / 100 * (Number(settings.cast?.things?.size) || 100) / 100;   // this scene's own size for it, and the template's
-    const ly = LY[`things.${i}`] || {}, zt = zOf(`things.${i}`, behind ? 1 : 60 + i);   // its Layers tab: where it ends up, how big, turned, see-through, in front or behind
-    if (ly.hide) return { behind, html: "" };
-    if (Number.isFinite(ly.x)) x = ly.x;
-    if (Number.isFinite(ly.y)) y = ly.y;
-    if (Number.isFinite(ly.size)) w = ly.size;
-    const [r0, r1] = turn(`things.${i}`, "50% 50%");
-    const tv = it.settings || {}, enter = tv.enter || val("things", "enter") || "pop", d = Number.isFinite(it.delay) ? it.delay : num("things", "delay", 0.9) + i * 0.3;
-    phaseEvents(`things.${i}`, it, d, 0.6);   // its moments (for SFX)
-    const a = enter === "fade" ? A(`th${i}`, "from{opacity:0}to{opacity:1}", 0.7, d)
-      : enter === "slide" ? A(`th${i}`, "from{opacity:0;transform:translateY(35%)}to{opacity:1;transform:none}", 0.7, d, { easing: "cubic-bezier(.2,.8,.3,1)" })
-      : A(`th${i}`, "0%{transform:scale(0)}70%{transform:scale(1.12)}100%{transform:scale(1)}", 0.5, d, { easing: "cubic-bezier(.2,.8,.3,1)" });
-    const ft = fitOf(u), at = fitPlace(ft);
-    const f = thingMove(i, d, it.move, tv), mv = at + moveOrigin(it.move || (val("things", "move") === "auto" ? ["sway", "float", "breathe"][i % 3] : val("things", "move")), ft);
-    const rig = typeof u === "object" && u?.svg ? rigSvg(u.svg, `${id}t${i}`, "xMidYMid meet") : null, url = typeof u === "object" ? u?.url : u;
-    if (rig) { const mv0 = movesOf(u), ph = phaseMoves(it, d, 0.7, D); thingParts(rig, i, d, { ...mv0, _pic: u, custom: [...(mv0.custom || []), ...ph] }); }
-    const lt = rig ? "" : lottieOf(url);   // a saved LottieFiles animation: played by lottie-web (its still shows until it starts)
-    const plays = tv.plays || val("things", "plays") || "loop";
-    const tm = content.morphs?.things?.[i], tf = morphFilter(tm), fl = tf ? `filter:${tf} drop-shadow(0 .4cqh .8cqh rgba(0,0,0,.35));` : "";   // its own morph
-    const look0 = rig ? `<div class="rig${rig.parts.length ? "" : " plain"}" style="${mv}${fl}${anims([f])}">${rig.html}</div>`
-      : lt ? `<div class="lt" data-lottie="${esc(lt)}" data-plays="${esc(plays)}" data-best="${ft?.best ?? 0.5}" style="${mv}${fl}${anims([f])}"><img src="${esc(url)}" alt=""></div>` : `<img src="${esc(url)}" alt="" style="${mv}${fl}${anims([f])}">`;
-    const look = tm?.flip ? `<div class="fx">${look0}</div>` : look0;
-    // a backing behind it (opt-in): a soft light, or a rounded card, round the drawing itself
-    const bk = tv.backing || val("things", "backing") || "none", bc = tv.backing_colour || val("things", "backing_colour") || "#ffffff";
-    let back = "";
-    if (bk !== "none") {
-      const m = ft ? Math.max(ft.w * ft.ar, ft.h) : 1, dw = ft ? ft.w * ft.ar / m * 100 : 100, dh = ft ? ft.h / m * 100 : 100;
-      const pad = bk === "card" ? 8 : 22, bw = dw + pad * 2, bh = dh + pad * 2;
-      back = `<div class="tb" style="left:${(50 - bw / 2).toFixed(1)}%;top:${(50 - bh / 2).toFixed(1)}%;width:${bw.toFixed(1)}%;height:${bh.toFixed(1)}%;${bk === "card"
-        ? `background:${bc};opacity:.9;border-radius:12%;box-shadow:0 .6cqh 1.6cqh rgba(0,0,0,.35)` : `background:radial-gradient(closest-side, ${bc}cc, ${bc}55 55%, transparent)`}"></div>`;
-    }
-    const tm2 = castMotion(it, `t${i}`, d, (yy) => `top:${Number(yy).toFixed(1)}%`, true);   // its own way in, way out and path
-    return { behind, html: `<div class="th t${i}" style="width:${w.toFixed(1)}cqw;left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;${zt}${anims([tm2.skip ? "" : a, CU("things", "th"), ...tm2.list])}">${r0}${back}${look}${r1}</div>` };
-  };
+  return { bgLook, placeMorph, bgVidHtml, bgm, pxBg, pxFg, bgAnim };
+}
+// characters: a picture moves as one piece; a rigged SVG character (parts ps-head, ps-eyes, ps-mouth-open, ps-arm-l…)
+// also blinks, talks with the words (the first character speaks), nods, waves and walks
+function sceneCharacters(ctx) {
+  const chars = ctx.xs.map((x, i) => ctx.content.chars?.[i] ? [x, ctx.content.chars[i], i] : null).filter(Boolean);
+  return chars.map(([x, pic, i]) => sceneCharacter(ctx, x, pic, i)).join("");
+}
+function sceneCharacter(ctx, x, pic, i) {
+  const { id, A, anims, castC, content, LY, size, val: valOuter, num: numOuter, ch: chBase } = ctx;
+  const rig = typeof pic === "object" && pic?.svg ? rigSvg(pic.svg, `${id}c${i}`) : null, url = typeof pic === "object" ? pic?.url : pic;
+  const mv = movesOf(pic), on = (a) => mv.moves?.[a]?.on !== false, sp = (a) => Number(mv.moves?.[a]?.speed) || 1, am = (a) => mv.moves?.[a]?.amount ?? 1;   // ✎ Edit → Movements
+  const ptags = tagsOfPic(pic), ovr = (a) => mv.moves?.[a]?.steps || wayFor((S.movements || []).find((m) => m.action === a), ptags)?.steps || null;   // its own way of an action, or its kind's
+  const cc = castC[i] || {}, ch = blockOf(cc.block) || chBase;   // this character's place in the cast: its own move block
+  const val = (k, key) => { if (k !== "character") return valOuter(k, key); if (cc.settings?.[key] != null) return cc.settings[key]; const cb = blockOf(cc.block); return cb ? (cb.settings || []).find((x) => x.key === key)?.default : valOuter(k, key); };   // its own settings
+  const num = (k, key, d) => { if (k !== "character") return numOuter(k, key, d); const v = Number(val(k, key)); return Number.isFinite(v) && val(k, key) !== "" && val(k, key) != null ? v : d; };
+  const walk = ch.motion === "walk-in", side = walk ? (val("character", "from") === "right" ? 1 : -1) : 0;
+  const delay = num("character", "delay", 0) + (Number(cc.delay) || i * 0.25), enter = walk ? num("character", "walk", 1.8) : num("character", "enter", 0.7);
+  const from = ch.motion === "slide-left" || (walk && side < 0) ? "translateX(-180%)" : ch.motion === "slide-right" || (walk && side > 0) ? "translateX(180%)" : "";
+  if (rig) sceneCharRig(ctx, { i, x, rig, mv, on, sp, am, ovr, ptags, cc, ch, num, walk, delay, enter });
+  const outer = ch.motion === "fade" || (ch.motion === "wave" || ch.motion === "talk") ? A(`c${i}`, "from{opacity:0}to{opacity:1}", ch.motion === "fade" ? enter : 0.5, delay)
+    : ch.motion === "pop" ? A(`c${i}`, "0%{transform:translateX(-50%) scale(0)}70%{transform:translateX(-50%) scale(1.1)}100%{transform:translateX(-50%) scale(1)}", enter, delay)
+    : from ? A(`c${i}`, `from{transform:translateX(-50%) ${from}}to{transform:translateX(-50%)}`, enter, delay, { easing: walk ? "linear" : "cubic-bezier(.2,.8,.3,1)" }) : "";
+  const walkBob = walk ? A(`wb${i}`, "0%,100%{translate:0 0}50%{translate:0 -1.5%}", 0.25, delay, { iter: Math.max(1, Math.round(enter / 0.25)), fill: "none" }) : "";
+  const bob = num("character", "bob", 0);
+  const inner = [bob ? A(`b${i}`, `0%,100%{translate:0 0}50%{translate:0 -${bob}%}`, 1.6, delay + enter, { iter: "infinite", fill: "none" }) : "",
+    ch.motion === "breathe" ? A(`r${i}`, `0%,100%{scale:1}50%{scale:${1 + num("character", "amount", 2) / 100}}`, 2.4, 0, { iter: "infinite", fill: "none" }) : ""];
+  const cm = content.morphs?.chars?.[i], flipped = ((i === 1) !== !!cm?.flip) !== !!cc.flip, cf = morphFilter(cm);   // its own morph: flip (the second faces the first unless flipped), filters
+  const ly = LY[`characters.${i}`] || {}, zc = ctx.zOf(`characters.${i}`, 30 + i);   // (listed in the Layers tab even while hidden)
+  if (ly.hide) return "";
+  if (Number.isFinite(ly.x)) x = ly.x;
+  const cs = Number.isFinite(ly.size) ? ly.size : Number(cc.size) || size, up = Number.isFinite(ly.y) ? ly.y : Number(cc.lift), lift = up ? `bottom:${(3 + up).toFixed(1)}%;` : "";
+  const [r0, r1] = ctx.turn(`characters.${i}`, "50% 92%");
+  ctx.phaseEvents(`characters.${i}`, cc, delay, enter);
+  const cm2 = ctx.castMotion(cc, `c${i}`, delay, (y) => `bottom:${(3 + Number(y)).toFixed(1)}%`), outerA = cm2.skip ? "" : outer;   // its own way in, way out and path
+  if (rig) return `<div class="c c${i}" style="left:${x}%;height:${cs}%;${lift}${zc}${anims([outerA, ctx.CU("character", "ch"), ...cm2.list])}">${r0}<div class="rig" style="${flipped ? "transform:scaleX(-1);" : ""}${cf ? `filter:${cf};` : ""}${anims([...inner, walkBob])}">${rig.html}</div>${r1}</div>`;
+  return `<div class="c c${i}" style="left:${x}%;height:${cs}%;${lift}${zc}${anims([outerA, ctx.CU("character", "ch"), ...cm2.list])}">${r0}<img src="${esc(url)}" alt="" style="${flipped ? "transform:scaleX(-1);" : ""}${cf ? `filter:${cf};` : ""}${anims([...inner, walkBob])}">${r1}</div>`;
+}
+// A rigged character's parts: blinks, talks, nods, waves, walks, idle loops and moves of its own (into ctx.partCss)
+function sceneCharRig(ctx, c) {
+  const { id, S_, A, anims, kf, partCss, said, D } = ctx, { i, x, rig, mv, on, sp, am, ovr, ptags, cc, ch, num, walk, delay, enter } = c;
+  const PA = {}, P = (part, list) => { if (rig?.parts.includes(part)) (PA[part] ||= []).push(...list); };   // a part's moves, written once at the end
+  const every = num("character", "blink", 3.6) / sp("blink");
+  if (on("blink") && !ovr("blink")) {
+    P("eyes", [A(`bl${i}`, "0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}", every, 0.8 + i * 0.7, { easing: "linear", iter: "infinite", fill: "none" })]);
+    ["eye-l", "eye-r"].forEach((e) => P(e, [A(`bl${i}`, "0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}", every, 0.8 + i * 0.7, { easing: "linear", iter: "infinite", fill: "none" })]));
+  }
+  const talks = i === 0 && said.length && ["talk", "wave", "walk-in"].includes(ch.motion);
+  if (talks && on("talk") && !ovr("talk")) {   // the mouth opens and closes through each word; the head nods a little while speaking
+    const flap = 0.22 / sp("talk"), op = [], cl = [];
+    kf.push(`@keyframes ${id}-mo{0%,55%{opacity:1}56%,100%{opacity:0}}`, `@keyframes ${id}-mc{0%,55%{opacity:0}56%,100%{opacity:1}}`);
+    said.forEach((w) => { const n = Math.max(1, Math.round((w.end - w.start) / flap)), d = (w.end - w.start) / n;
+      op.push(`${id}-mo ${d.toFixed(3)}s linear ${w.start.toFixed(3)}s ${n} none`); cl.push(`${id}-mc ${d.toFixed(3)}s linear ${w.start.toFixed(3)}s ${n} none`); });
+    if (rig.parts.includes("mouth-open")) partCss.push(`${S_} .c${i} .p-mouth-open{opacity:0;animation:${op.join(",")}}`);
+    if (rig.parts.includes("mouth-closed")) partCss.push(`${S_} .c${i} .p-mouth-closed{animation:${cl.join(",")}}`);
+  }
+  if (talks && on("nod") && !ovr("nod")) {
+    const nod = num("character", "nod", 3) * am("nod"), t0 = said[0].start, t1 = said.at(-1).end, nd = 1.4 / sp("nod");
+    if (nod) P("head", [A(`nd${i}`, `0%,100%{transform:rotate(0)}25%{transform:rotate(${nod.toFixed(2)}deg)}75%{transform:rotate(-${nod.toFixed(2)}deg)}`, nd, t0, { iter: Math.max(1, Math.floor((t1 - t0) / nd)), fill: "none" })]);
+  }
+  if (ch.motion === "wave" && on("wave") && !ovr("wave")) {   // the arm on the outside of the picture waves, then comes down
+    const arm = mv.moves?.wave?.part && rig.parts.includes(mv.moves.wave.part) ? mv.moves.wave.part : (x > 50) !== (i === 1) ? "arm-r" : "arm-l", s = (arm === "arm-l" ? 1 : -1) * Math.min(1.15, am("wave")), d0 = delay + enter;   // the second character is drawn mirrored
+    P(arm, [A(`wv${i}`, `0%,100%{transform:rotate(0)}18%{transform:rotate(${s * 150}deg)}32%{transform:rotate(${s * 122}deg)}46%{transform:rotate(${s * 155}deg)}60%{transform:rotate(${s * 122}deg)}74%{transform:rotate(${s * 150}deg)}88%{transform:rotate(${s * 40}deg)}`, num("character", "wave_for", 2.2) / sp("wave"), d0)]);
+  }
+  if (walk && on("walk") && !ovr("walk")) {   // legs and arms swing while it comes in, then it stands
+    const step = 0.5 / sp("walk"), n = Math.max(1, Math.round(enter / step)), deg = 22 * am("walk");
+    const swing = (part, sign) => P(part, [A(`wk${part}${i}`, `0%,100%{transform:rotate(${(sign * deg).toFixed(1)}deg)}50%{transform:rotate(${(-sign * deg).toFixed(1)}deg)}`, step, delay, { iter: n, fill: "none" })]);
+    swing("leg-l", 1); swing("leg-r", -1); swing("arm-l", -0.7); swing("arm-r", 0.7);
+  }
+  [["blink", "always", true], ["talk", "talking", talks], ["nod", "talking", talks], ["wave", "always", ch.motion === "wave"], ["walk", "always", walk], ["idle", "always", true]].forEach(([a, when, ok]) => {
+    if (ok && on(a) && ovr(a)) ownMoves({ custom: [{ steps: ovr(a), when, ...(mv.moves?.[a]?.speed ? { speed: mv.moves[a].speed } : {}), ...(mv.moves?.[a]?.amount != null ? { amount: mv.moves[a].amount } : {}) }] }, rig.parts, `c${i}a${a}`, delay + enter, said, P, A);
+  });
+  if (on("idle") && !ovr("idle")) Object.entries(THING_PARTS).forEach(([part, [frames, dur, easing]]) => {   // its own parts' loops (a tail wags…), beyond the ones above
+    if (["eyes", "eye-l", "eye-r", "head", "leg-l", "leg-r"].includes(part) || PA[part]) return;
+    P(part, [A(`ip${part}${i}`, frames, dur / sp("idle"), delay + enter, { iter: "infinite", fill: "none", easing: easing || "ease-in-out" })]);
+  });
+  ownMoves(mv, rig.parts, `c${i}`, delay + enter, said, P, A, ptags);
+  if ((cc.moves || []).length) ownMoves({ custom: cc.moves.map((m) => ({ movement: m })) }, rig.parts, `c${i}k`, delay + enter, said, P, A, ptags);   // the template's movements for this character
+  const ph = phaseMoves(cc, delay, enter, D);   // … and while it comes in, goes out or moves across
+  if (ph.length) ownMoves({ custom: ph }, rig.parts, `c${i}p`, delay + enter, said, P, A, ptags);   // moves of its own
+  Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .c${i} .p-${part}{${anims(list)}}`));
+}
+// things: the scene's props and objects, placed by the Things block: small in the corners, one big in the centre
+// (behind the characters), beside the character, or a row by the text. Sizes are % of the frame's width.
+// Once in, a thing keeps moving (Moves: auto gives each thing a different gentle one), and a thing drawn as an SVG with
+// named parts (ps-tail, ps-wing-l, ps-eyes…, see THING_PARTS) moves those parts too: a tail wags, wings flap.
+function sceneThings(ctx) {
+  const { content, settings, th, num } = ctx;
   // Spread evenly shows up to 10; another Things block shows its 1 to 3, but a scene that picked more of its own
   // than that has them all spread out instead (as best they fit: smaller, and left out only when there's no room)
   const fixedN = Math.max(1, Math.min(3, num("things", "count", th.motion === "row" ? 3 : th.motion === "corners" ? 2 : 1)));
@@ -9187,106 +9278,246 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
   const thPics = th.motion === "none" ? [] : (content.things || []).slice(0, thMax).slice(0, spread ? Math.min(MAX_THINGS, Math.max(th.motion === "spread" ? num("things", "count", 5) : 0, ownN, 1)) : fixedN);
   const many = thPics.length > 5;   // more than 5: they may be smaller than usual
   const tw = num("things", "size", 20), ts = num("things", "support", 24), H = 9 / 16;   // a width in cqw is this much of the frame's height (9:16)
-  const clampX = (x, w) => Math.min(100 - w / 2 - 2, Math.max(w / 2 + 2, x));
-  const ownSize = (i) => Math.min(200, Math.max(50, Number(content.thingSizes?.[i]) || 100)) / 100;   // thingBox applies it again
-  // How much of a thing's square box its drawing fills (auto-trim): [width, height] as parts of the box.
-  const drawn = (u) => { const f = fitOf(u); if (!f) return [1, 1]; const m = Math.max(f.w * f.ar, f.h); return [f.w * f.ar / m, f.h / m]; };
-  // Spread evenly: the frame's free areas (clear of the big text, the characters, the subtitles and a safe margin) shared
-  // over the top, middle and bottom; each picture goes as near as it can to its even spot and shrinks until it fits.
-  const spreadPlaces = () => {
-    const pad = 2, M = 4, rect = (x0, y0, x1, y1) => ({ x0, y0, x1, y1 });
-    // how tall a piece of text really is (% of the frame's height), set in the scene's own font at its own size, in a
-    // 9:16 frame; null away from a page (then a rough guess is used)
-    const FW = 360, FH = 640;
-    const measure = (txt, look, widthPct, lh, align = "center") => {   // {h, lines: [{x0, x1, y0, y1}]} in % of the frame, from the text's top-left
-      if (typeof document === "undefined" || !txt) return null;
-      const el = document.createElement("div"), sp = document.createElement("span");
-      el.style.cssText = `position:fixed;left:-9999px;top:0;visibility:hidden;width:${FW * widthPct / 100}px;line-height:${lh};text-align:${align};${look}`;
-      el.style.fontSize = (FH * look.size / 100) + "px";
-      sp.textContent = txt; el.append(sp); document.body.append(el);
-      const r0 = el.getBoundingClientRect(), lines = [];
-      [...sp.getClientRects()].forEach((q) => {   // one box per line (a line can come as pieces: join those on the same line)
-        const l = { x0: (q.left - r0.left) / FW * 100, x1: (q.right - r0.left) / FW * 100, y0: (q.top - r0.top) / FH * 100, y1: (q.bottom - r0.top) / FH * 100 };
-        const same = lines.find((m) => Math.abs(m.y0 - l.y0) < 0.5);
-        if (same) { same.x0 = Math.min(same.x0, l.x0); same.x1 = Math.max(same.x1, l.x1); } else lines.push(l);
+  const ownSize = (i) => Math.min(200, Math.max(50, Number(content.thingSizes?.[i]) || 100)) / 100;   // sceneThingBox applies it again
+  const pl = { spread, thPics, many, tw, ts, H, ownSize };
+  pl.spots = spread ? spreadPlaces({ ...pl, bt: ctx.bt, cap: ctx.cap, content, num, val: ctx.val, fontCss: ctx.fontCss, textAt: ctx.textAt, said: ctx.said, xs: ctx.xs, n: ctx.n, size: ctx.size }) : [];
+  const thBoxes = thPics.map((u, i) => {
+    const it0 = settings.cast?.things?.items?.[i] || {}, l0 = content.layers?.[`things.${i}`] || {}, ox = Number.isFinite(l0.x) ? l0.x : it0.x, oy = Number.isFinite(l0.y) ? l0.y : it0.y;
+    if (Number.isFinite(ox) && Number.isFinite(oy)) return sceneThingBox(ctx, u, i, Number.isFinite(it0.size) ? it0.size : tw, ox, oy, false);   // placed by hand: always drawn, where it was put
+    const b0 = sceneThingAt(ctx, pl, u, i);
+    if (b0 || !content.showAll) return b0;
+    const lo = sceneThingBox(ctx, u, i, Math.min(tw, 14), thPics.length > 1 ? 12 + 76 * i / (thPics.length - 1) : 50, 88, false);   // the Layers view: one with no room shown faded at the bottom, to drag into place
+    return { ...lo, html: lo.html.replace('class="th ', 'class="th lo ') };
+  });
+  return { thingBack: thBoxes.filter((x) => x?.behind).map((x) => x.html).join(""), thingHtml: thBoxes.filter((x) => x && !x.behind).map((x) => x.html).join("") };
+}
+// Where a thing goes by its Things block (not placed by hand): spread out, the hero with others beside it, beside the
+// character, a row by the text, or the corners. null: no room for it.
+function sceneThingAt(ctx, pl, u, i) {
+  const { th, val, textAt, n, size, xs } = ctx, { thPics, tw, ts, H, ownSize } = pl;
+  if (pl.spread) { const p0 = pl.spots[i]; return p0 ? sceneThingBox(ctx, u, i, p0.w, p0.x, p0.y, false) : null; }
+  if (th.motion === "hero") {
+    const at = val("things", "at") || "auto";
+    let hw = tw, hy = at === "top" ? 30 : at === "bottom" ? 64 : at === "middle" ? 50 : textAt === "middle" ? 26 : textAt === "bottom" ? 40 : 52;
+    if (at === "auto" && n) {   // with characters: in the gap between the text and their heads, made smaller to fit
+      const top = textAt === "top" ? 24 : 6, bottom = 100 - 3 - size + 8;
+      hw = Math.max(12, Math.min(tw, (bottom - top) / H)); hy = (top + bottom) / 2;
+    }
+    if (i === 0) return sceneThingBox(ctx, u, 0, hw, 50, hy, true);
+    // the others beside the hero, clear of its drawing (measured), made smaller until they fit beside it; with no
+    // room at its sides, under it
+    const hd = thingDrawn(thPics[0]), heroHalf = hw * ownSize(0) * hd[0] / 2, sd = thingDrawn(u), side = i === 1 ? -1 : 1, gap = 3;
+    let sw = Math.min(ts, hw) * ownSize(i);
+    const room = 50 - 2 - heroHalf - gap;   // from the hero's edge to the frame's edge (2% margin)
+    if (sw * sd[0] > room) sw = room / sd[0];
+    if (sw >= 8) return sceneThingBox(ctx, u, i, sw / ownSize(i), 50 + side * (heroHalf + gap + sw * sd[0] / 2), hy + hw * H * 0.12, false);
+    sw = Math.min(ts, hw) * ownSize(i);
+    const heroBottom = hy + hw * ownSize(0) * H * hd[1] / 2, y = Math.min(100 - 4 - sw * H * sd[1] / 2, heroBottom + gap + sw * H * sd[1] / 2);
+    return sceneThingBox(ctx, u, i, sw / ownSize(i), clampThingX(50 + side * (sw * sd[0] / 2 + gap), sw * sd[0]), y, false);
+  }
+  if (th.motion === "beside") {
+    const open = n === 1 && xs[0] < 50 ? 1 : n === 1 && xs[0] > 50 ? -1 : 1;   // the side away from the character
+    const w = i ? ts : tw, side = i ? -open : open, cx = n === 2 ? 50 : (xs[0] ?? 50) + side * 30, cy = n ? 100 - 3 - size * 0.55 : 55;
+    return sceneThingBox(ctx, u, i, w, clampThingX(cx + side * w * 0.15, w), n === 2 ? 100 - 3 - size - w * H / 2 + 4 : cy, false);
+  }
+  if (th.motion === "row") {
+    const k = thPics.length, gap = 4, x = 50 + (i - (k - 1) / 2) * (tw + gap);
+    const y = textAt === "bottom" ? 52 : textAt === "middle" ? 64 : textAt === "right" ? 70 : 34;
+    return sceneThingBox(ctx, u, i, tw, clampThingX(x, tw), y, false);
+  }
+  const x = i === 1 ? 100 - 5 - tw / 2 : i === 2 ? 100 - 5 - tw / 2 : 5 + tw / 2;   // corners: low left, low right, high right
+  return sceneThingBox(ctx, u, i, tw, x, i === 2 ? 30 : 80 - tw * H / 2, false);
+}
+function clampThingX(x, w) { return Math.min(100 - w / 2 - 2, Math.max(w / 2 + 2, x)); }
+// How much of a thing's square box its drawing fills (auto-trim): [width, height] as parts of the box.
+function thingDrawn(u) { const f = fitOf(u); if (!f) return [1, 1]; const m = Math.max(f.w * f.ar, f.h); return [f.w * f.ar / m, f.h / m]; }
+// One thing drawn at (x, y) w wide, with its own place, size, layers, entrance, move, parts, backing and path.
+function sceneThingBox(ctx, u, i, w, x, y, behind) {
+  const { settings, content, LY, A, anims, val, num, id, D } = ctx;
+  const it = settings.cast?.things?.items?.[i] || {};   // this thing's own place, size, move and entrance (the template's cast)
+  if (Number.isFinite(it.x)) x = it.x;
+  if (Number.isFinite(it.y)) y = it.y;
+  if (Number.isFinite(it.size)) w = it.size;
+  w = w * Math.min(200, Math.max(50, Number(content.thingSizes?.[i]) || 100)) / 100 * (Number(settings.cast?.things?.size) || 100) / 100;   // this scene's own size for it, and the template's
+  const ly = LY[`things.${i}`] || {}, zt = ctx.zOf(`things.${i}`, behind ? 1 : 60 + i);   // its Layers tab: where it ends up, how big, turned, see-through, in front or behind
+  if (ly.hide) return { behind, html: "" };
+  if (Number.isFinite(ly.x)) x = ly.x;
+  if (Number.isFinite(ly.y)) y = ly.y;
+  if (Number.isFinite(ly.size)) w = ly.size;
+  const [r0, r1] = ctx.turn(`things.${i}`, "50% 50%");
+  const tv = it.settings || {}, enter = tv.enter || val("things", "enter") || "pop", d = Number.isFinite(it.delay) ? it.delay : num("things", "delay", 0.9) + i * 0.3;
+  ctx.phaseEvents(`things.${i}`, it, d, 0.6);   // its moments (for SFX)
+  const a = enter === "fade" ? A(`th${i}`, "from{opacity:0}to{opacity:1}", 0.7, d)
+    : enter === "slide" ? A(`th${i}`, "from{opacity:0;transform:translateY(35%)}to{opacity:1;transform:none}", 0.7, d, { easing: "cubic-bezier(.2,.8,.3,1)" })
+    : A(`th${i}`, "0%{transform:scale(0)}70%{transform:scale(1.12)}100%{transform:scale(1)}", 0.5, d, { easing: "cubic-bezier(.2,.8,.3,1)" });
+  const ft = fitOf(u), at = thingFitPlace(ft);
+  const f = sceneThingMove(ctx, i, d, it.move, tv), mv = at + thingMoveOrigin(it.move || (val("things", "move") === "auto" ? ["sway", "float", "breathe"][i % 3] : val("things", "move")), ft);
+  const rig = typeof u === "object" && u?.svg ? rigSvg(u.svg, `${id}t${i}`, "xMidYMid meet") : null, url = typeof u === "object" ? u?.url : u;
+  if (rig) { const mv0 = movesOf(u), ph = phaseMoves(it, d, 0.7, D); sceneThingParts(ctx, rig, i, d, { ...mv0, _pic: u, custom: [...(mv0.custom || []), ...ph] }); }
+  const lt = rig ? "" : lottieOf(url);   // a saved LottieFiles animation: played by lottie-web (its still shows until it starts)
+  const plays = tv.plays || val("things", "plays") || "loop";
+  const tm = content.morphs?.things?.[i], tf = morphFilter(tm), fl = tf ? `filter:${tf} drop-shadow(0 .4cqh .8cqh rgba(0,0,0,.35));` : "";   // its own morph
+  const look0 = rig ? `<div class="rig${rig.parts.length ? "" : " plain"}" style="${mv}${fl}${anims([f])}">${rig.html}</div>`
+    : lt ? `<div class="lt" data-lottie="${esc(lt)}" data-plays="${esc(plays)}" data-best="${ft?.best ?? 0.5}" style="${mv}${fl}${anims([f])}"><img src="${esc(url)}" alt=""></div>` : `<img src="${esc(url)}" alt="" style="${mv}${fl}${anims([f])}">`;
+  const look = tm?.flip ? `<div class="fx">${look0}</div>` : look0;
+  // a backing behind it (opt-in): a soft light, or a rounded card, round the drawing itself
+  const bk = tv.backing || val("things", "backing") || "none", bc = tv.backing_colour || val("things", "backing_colour") || "#ffffff";
+  let back = "";
+  if (bk !== "none") {
+    const m = ft ? Math.max(ft.w * ft.ar, ft.h) : 1, dw = ft ? ft.w * ft.ar / m * 100 : 100, dh = ft ? ft.h / m * 100 : 100;
+    const pad = bk === "card" ? 8 : 22, bw = dw + pad * 2, bh = dh + pad * 2;
+    back = `<div class="tb" style="left:${(50 - bw / 2).toFixed(1)}%;top:${(50 - bh / 2).toFixed(1)}%;width:${bw.toFixed(1)}%;height:${bh.toFixed(1)}%;${bk === "card"
+      ? `background:${bc};opacity:.9;border-radius:12%;box-shadow:0 .6cqh 1.6cqh rgba(0,0,0,.35)` : `background:radial-gradient(closest-side, ${bc}cc, ${bc}55 55%, transparent)`}"></div>`;
+  }
+  const tm2 = ctx.castMotion(it, `t${i}`, d, (yy) => `top:${Number(yy).toFixed(1)}%`, true);   // its own way in, way out and path
+  return { behind, html: `<div class="th t${i}" style="width:${w.toFixed(1)}cqw;left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;${zt}${anims([tm2.skip ? "" : a, ctx.CU("things", "th"), ...tm2.list])}">${r0}${back}${look}${r1}</div>` };
+}
+function sceneThingMove(ctx, i, d, own = "", tv = {}) {   // a thing's gentle move once it's in
+  const { A, val, num } = ctx;
+  const old = num("things", "bob", 0), m0 = own || val("things", "move") || (old ? "float" : "still"), a = (Number.isFinite(Number(tv.amount)) && tv.amount !== "" && tv.amount != null ? Number(tv.amount) : num("things", "amount", old || 4)) / 4;
+  const m = m0 === "auto" ? ["sway", "float", "breathe"][i % 3] : m0, t = d + 0.7, o = { iter: "infinite", fill: "none" }, k = 1 + i * 0.13;   // each thing a little out of step
+  return m === "float" ? A(`tf${i}`, `0%,100%{translate:0 0}50%{translate:0 -${(3 * a).toFixed(2)}%}`, 2.2 * k, t, o)
+    : m === "sway" ? A(`tf${i}`, `0%,100%{rotate:-${(3 * a).toFixed(2)}deg}50%{rotate:${(3 * a).toFixed(2)}deg}`, 2.6 * k, t, o)
+    : m === "wiggle" ? A(`tf${i}`, `0%,36%,100%{rotate:0deg}6%,18%,30%{rotate:${(5 * a).toFixed(2)}deg}12%,24%{rotate:-${(5 * a).toFixed(2)}deg}`, 2.4 * k, t, o)
+    : m === "breathe" ? A(`tf${i}`, `0%,100%{scale:1}50%{scale:${(1 + 0.03 * a).toFixed(3)}}`, 2.6 * k, t, o)
+    : m === "spin" ? A(`tf${i}`, "from{rotate:0deg}to{rotate:360deg}", 10 / a, t, { ...o, easing: "linear" })
+    : m === "tilt" ? A(`tf${i}`, `0%,100%{rotate:0deg}50%{rotate:${(7 * a).toFixed(2)}deg}`, 0.5 * k, t, o)
+    : m === "pulse" ? A(`tf${i}`, `0%,40%,100%{scale:1}10%{scale:${(1 + 0.06 * a).toFixed(3)}}20%{scale:1}30%{scale:${(1 + 0.04 * a).toFixed(3)}}`, 1.3 * k, t, o) : "";
+}
+function thingMoveOrigin(m, f) {   // around the drawing itself (its foot for sway and wiggle, a back corner for tilt), not the picture's margins
+  const ox = (k) => ((f ? f.x + f.w * k : k) * 100).toFixed(1), oy = (k) => ((f ? f.y + f.h * k : k) * 100).toFixed(1);
+  return m === "tilt" ? `transform-origin:${ox(0.15)}% ${oy(0.9)}%;` : m === "sway" || m === "wiggle" || m === "auto" ? `transform-origin:${ox(0.5)}% ${oy(0.9)}%;`
+    : f ? `transform-origin:${ox(0.5)}% ${oy(0.5)}%;` : "";
+}
+// Where the picture goes in its square box so its drawing (fit) fills the box, whatever empty margins it has.
+function thingFitPlace(f) {
+  if (!f) return "";
+  const m = Math.max(f.w * f.ar, f.h), W = f.ar / m * 100, H = 100 / m;
+  return `position:absolute;width:${W.toFixed(2)}%;height:${H.toFixed(2)}%;left:${(50 - (f.x + f.w / 2) * W).toFixed(2)}%;top:${(50 - (f.y + f.h / 2) * H).toFixed(2)}%;`;
+}
+function sceneThingParts(ctx, rig, i, d, mv = {}) {   // the named parts of a drawn thing, each with its own small loop (✎ Edit → Movements: idle, moves of its own)
+  const { A, anims, said, partCss, S_ } = ctx;
+  const t = d + 0.6, o = { iter: "infinite", fill: "none" }, k = (1 + i * 0.11) / (Number(mv.moves?.idle?.speed) || 1), PA = {}, P = (part, list) => { if (rig.parts.includes(part)) (PA[part] ||= []).push(...list); };
+  if (mv.moves?.idle?.on !== false) Object.entries(THING_PARTS).forEach(([part, [frames, dur, easing]]) => P(part, [A(`tp${part}${i}`, frames, dur * k, t, { ...o, easing: easing || "ease-in-out" })]));
+  ownMoves(mv, rig.parts, `t${i}`, t, said, P, A, tagsOfPic(mv._pic));
+  Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .t${i} .p-${part}{${anims(list)}}`));
+}
+// How tall a piece of text really is (% of the frame's height), set in the scene's own font at its own size, in a 9:16
+// frame: {h, lines: [{x0, x1, y0, y1}]} in % of the frame, from the text's top-left; null away from a page (then a rough
+// guess is used)
+function measureSceneText(txt, look, widthPct, lh, align = "center") {
+  const FW = 360, FH = 640;
+  if (typeof document === "undefined" || !txt) return null;
+  const el = document.createElement("div"), sp = document.createElement("span");
+  el.style.cssText = `position:fixed;left:-9999px;top:0;visibility:hidden;width:${FW * widthPct / 100}px;line-height:${lh};text-align:${align};${look}`;
+  el.style.fontSize = (FH * look.size / 100) + "px";
+  sp.textContent = txt; el.append(sp); document.body.append(el);
+  const r0 = el.getBoundingClientRect(), lines = [];
+  [...sp.getClientRects()].forEach((q) => {   // one box per line (a line can come as pieces: join those on the same line)
+    const l = { x0: (q.left - r0.left) / FW * 100, x1: (q.right - r0.left) / FW * 100, y0: (q.top - r0.top) / FH * 100, y1: (q.bottom - r0.top) / FH * 100 };
+    const same = lines.find((m) => Math.abs(m.y0 - l.y0) < 0.5);
+    if (same) { same.x0 = Math.min(same.x0, l.x0); same.x1 = Math.max(same.x1, l.x1); } else lines.push(l);
+  });
+  el.remove();
+  return { h: r0.height / FH * 100, lines };
+}
+function spreadRect(x0, y0, x1, y1) { return { x0, y0, x1, y1 }; }
+function spreadHit(p, q) { return p.x0 < q.x1 && q.x0 < p.x1 && p.y0 < q.y1 && q.y0 < p.y1; }
+// Spread evenly: what the things must keep clear of: the big text, the subtitles (wide: bands across the whole frame,
+// which split it) and the characters. p: the scene's blocks and words (see sceneThings).
+function spreadBlocked(p) {
+  const { bt, cap, content, num, val, fontCss, textAt, said, xs, n, size } = p, rect = spreadRect;
+  const tall = (txt, look, widthPct, lh) => measureSceneText(txt, look, widthPct, lh)?.h ?? null;
+  const blocked = [], wide = [];   // wide: bands across the whole frame (the big text, the subtitles), which split it
+  if (bt.motion !== "none" && content.text) {   // the big text, measured
+    const sz = num("big_text", "size", 6), look = Object.assign(`${fontCss("big_text")};`, { size: sz });
+    const w = textAt === "right" ? 44 : bt.motion === "lower-third" ? 84 : 88, m = measureSceneText(content.text, look, w, 1.1);
+    const h = (m?.h ?? sz * 1.1 * Math.ceil(String(content.text).length / Math.max(6, 90 / sz))) + 2;
+    if (textAt === "right") blocked.push(rect(50, 28, 98, 32 + h));
+    else if (bt.motion === "lower-third") wide.push([74 - h, 78]);
+    else {
+      const top = textAt === "middle" ? 42 : textAt === "bottom" ? 74 - h + 2 : 8;
+      // each line on its own: a wide one splits the frame; a short one (an emoji on its own line) only blocks its box
+      if (m?.lines.length) m.lines.forEach((l) => {
+        const x0 = 6 + l.x0 - 1.5, x1 = 6 + l.x1 + 1.5, y0 = top + l.y0 - 1.5, y1 = top + l.y1 + 1.5;
+        if (x1 - x0 > 55) wide.push([y0, y1]); else blocked.push(rect(x0, y0, x1, y1));
       });
-      el.remove();
-      return { h: r0.height / FH * 100, lines };
-    };
-    const tall = (txt, look, widthPct, lh) => measure(txt, look, widthPct, lh)?.h ?? null;
-    const blocked = [], wide = [];   // wide: bands across the whole frame (the big text, the subtitles), which split it
-    if (bt.motion !== "none" && content.text) {   // the big text, measured
-      const sz = num("big_text", "size", 6), look = Object.assign(`${fontCss("big_text")};`, { size: sz });
-      const w = textAt === "right" ? 44 : bt.motion === "lower-third" ? 84 : 88, m = measure(content.text, look, w, 1.1);
-      const h = (m?.h ?? sz * 1.1 * Math.ceil(String(content.text).length / Math.max(6, 90 / sz))) + 2;
-      if (textAt === "right") blocked.push(rect(50, 28, 98, 32 + h));
-      else if (bt.motion === "lower-third") wide.push([74 - h, 78]);
-      else {
-        const top = textAt === "middle" ? 42 : textAt === "bottom" ? 74 - h + 2 : 8;
-        // each line on its own: a wide one splits the frame; a short one (an emoji on its own line) only blocks its box
-        if (m?.lines.length) m.lines.forEach((l) => {
-          const x0 = 6 + l.x0 - 1.5, x1 = 6 + l.x1 + 1.5, y0 = top + l.y0 - 1.5, y1 = top + l.y1 + 1.5;
-          if (x1 - x0 > 55) wide.push([y0, y1]); else blocked.push(rect(x0, y0, x1, y1));
-        });
-        else wide.push([top - 2, top + h]);
-      }
+      else wide.push([top - 2, top + h]);
     }
-    if (cap.motion !== "none" && content.subtitles !== false && said.length) {   // the subtitles, measured at their tallest group of words
-      const per = cap.motion === "karaoke" ? 5 : 6, sz = num("captions", "size", 4), look = Object.assign(`${fontCss("captions")};`, { size: sz });
-      let h = 0;
-      for (let i = 0; i < said.length; i += per) h = Math.max(h, tall(said.slice(i, i + per).map((x) => x.word).join(" "), look, 88, 1.25) ?? sz * 1.25 * 2);
-      h += 2;
-      const at = cap.motion === "karaoke" ? "bottom" : cap.motion === "subtitles" ? "subs" : val("captions", "position") || "bottom";
-      wide.push(at === "top" ? [5, 9 + h] : at === "middle" ? [44, 48 + h] : at === "subs" ? [92 - h, 96] : [91 - h, 95]);
-    }
-    wide.forEach(([y0, y1]) => blocked.push(rect(0, y0, 100, y1)));
-    xs.slice(0, n).forEach((cx) => { const w = size / 2 * 16 / 9; blocked.push(rect(cx - w / 2 - 1, 97 - size - 2, cx + w / 2 + 1, 100)); });   // each character, head to feet
-    const hit = (p, q) => p.x0 < q.x1 && q.x0 < p.x1 && p.y0 < q.y1 && q.y0 < p.y1;
-    // the free bands between the wide ones; a tall one is split, so pictures share the top, middle and bottom
-    let bands = [[M, 100 - M]];
-    wide.forEach(([y0, y1]) => { bands = bands.flatMap(([a, b]) => y1 <= a || y0 >= b ? [[a, b]] : [[a, Math.max(a, y0)], [Math.min(b, y1), b]]); });
-    bands = bands.filter(([a, b]) => b - a >= 10).flatMap(([a, b]) => { const k = Math.max(1, Math.round((b - a) / 34)); return [...Array(k)].map((_, j) => [a + (b - a) * j / k, a + (b - a) * (j + 1) / k, a, b]); });
-    if (!bands.length) bands = [[M, 100 - M, M, 100 - M]];
-    const region = (z) => [z[2], z[3]];   // the whole free space a band is part of
-    const free = (z) => { let k = 0; for (let x = M + 2; x < 100 - M; x += 4) for (let y = z[0] + 2; y < z[1]; y += 4) if (!blocked.some((q) => hit(rect(x - 2, y - 2, x + 2, y + 2), q))) k++; return k; };
-    const room = bands.map(free);
-    // the main one to the roomiest band; then each to the band with the fewest pictures for its room
-    const count = bands.map(() => 0), bandOf = [];
-    thPics.forEach((_, i) => {
-      let best = 0;
-      if (i === 0) room.forEach((r, j) => { if (r > room[best]) best = j; });
-      else { best = -1; bands.forEach((_, j) => { if (room[j] < 20) return; if (best < 0 || count[j] < count[best] || (count[j] === count[best] && room[j] > room[best])) best = j; }); if (best < 0) best = bandOf[0]; }   // the band with the fewest pictures (a roomy one first), so they share out evenly
-      bandOf.push(best); count[best]++;
-    });
-    const placed = [];
-    const tryPlace = (u, i, z, wFrom, wTo, tx, ty) => {   // as near its spot as it can, from size wFrom down to wTo
-      const [dw, dh] = drawn(u), amt = num("things", "amount", 4) / 4;
-      const mv = val("things", "move") === "auto" ? ["sway", "float", "breathe"][i % 3] : val("things", "move") || "still", turns = ["sway", "wiggle", "tilt", "spin"].includes(mv);
-      for (let w = wFrom; w >= wTo - 0.01; w = w > wTo ? Math.max(wTo, w * 0.92) : -1) {
-        const roomFor = pad + w * Math.max(dw, H * dh) * (turns ? 0.06 : 0.03) * amt;   // its own movement needs room too (a turn of a few degrees, a 3% swell)
-        const hw = w * dw / 2 + roomFor, hh = w * H * dh / 2 + roomFor + (mv === "float" ? w * H * 0.03 * amt : 0);
-        let best = null;
-        for (let x = M + hw; x <= 100 - M - hw; x += 1.5) for (let y = Math.max(z[0], M) + hh; y <= Math.min(z[1], 100 - M) - hh; y += 1.5) {
-          if (y - hh < M || y + hh > 100 - M) continue;
-          const r = rect(x - hw, y - hh, x + hw, y + hh);
-          if (blocked.some((q) => hit(r, q)) || placed.some((q) => hit(r, q))) continue;
-          const dist = Math.hypot(x - tx, (y - ty) * 1.6);
-          if (!best || dist < best.dist) best = { x, y, r, dist };
-        }
-        if (best) { placed.push(best.r); return { x: best.x, y: best.y, w }; }
+  }
+  if (cap.motion !== "none" && content.subtitles !== false && said.length) {   // the subtitles, measured at their tallest group of words
+    const per = cap.motion === "karaoke" ? 5 : 6, sz = num("captions", "size", 4), look = Object.assign(`${fontCss("captions")};`, { size: sz });
+    let h = 0;
+    for (let i = 0; i < said.length; i += per) h = Math.max(h, tall(said.slice(i, i + per).map((x) => x.word).join(" "), look, 88, 1.25) ?? sz * 1.25 * 2);
+    h += 2;
+    const at = cap.motion === "karaoke" ? "bottom" : cap.motion === "subtitles" ? "subs" : val("captions", "position") || "bottom";
+    wide.push(at === "top" ? [5, 9 + h] : at === "middle" ? [44, 48 + h] : at === "subs" ? [92 - h, 96] : [91 - h, 95]);
+  }
+  wide.forEach(([y0, y1]) => blocked.push(rect(0, y0, 100, y1)));
+  xs.slice(0, n).forEach((cx) => { const w = size / 2 * 16 / 9; blocked.push(rect(cx - w / 2 - 1, 97 - size - 2, cx + w / 2 + 1, 100)); });   // each character, head to feet
+  return { blocked, wide };
+}
+// The free bands between the wide ones (a tall one is split, so pictures share the top, middle and bottom), each
+// [y0, y1, region y0, region y1], and which band each of nPics pictures goes to: the main one to the roomiest band; then
+// each to the band with the fewest pictures for its room.
+function spreadBands(wide, blocked, nPics, M) {
+  let bands = [[M, 100 - M]];
+  wide.forEach(([y0, y1]) => { bands = bands.flatMap(([a, b]) => y1 <= a || y0 >= b ? [[a, b]] : [[a, Math.max(a, y0)], [Math.min(b, y1), b]]); });
+  bands = bands.filter(([a, b]) => b - a >= 10).flatMap(([a, b]) => { const k = Math.max(1, Math.round((b - a) / 34)); return [...Array(k)].map((_, j) => [a + (b - a) * j / k, a + (b - a) * (j + 1) / k, a, b]); });
+  if (!bands.length) bands = [[M, 100 - M, M, 100 - M]];
+  const free = (z) => { let k = 0; for (let x = M + 2; x < 100 - M; x += 4) for (let y = z[0] + 2; y < z[1]; y += 4) if (!blocked.some((q) => spreadHit(spreadRect(x - 2, y - 2, x + 2, y + 2), q))) k++; return k; };
+  const room = bands.map(free);
+  const count = bands.map(() => 0), bandOf = [];
+  for (let i = 0; i < nPics; i++) {
+    let best = 0;
+    if (i === 0) room.forEach((r, j) => { if (r > room[best]) best = j; });
+    else { best = -1; bands.forEach((_, j) => { if (room[j] < 20) return; if (best < 0 || count[j] < count[best] || (count[j] === count[best] && room[j] > room[best])) best = j; }); if (best < 0) best = bandOf[0]; }   // the band with the fewest pictures (a roomy one first), so they share out evenly
+    bandOf.push(best); count[best]++;
+  }
+  return { bands, bandOf };
+}
+// each band's pictures at even spots along its middle line (the main one at the spot nearest the centre): x of each
+function spreadTargets(bands, bandOf, nPics) {
+  const txOf = [];
+  bands.forEach((_, j) => {
+    const mine = [...Array(nPics).keys()].filter((i) => bandOf[i] === j), pos = mine.map((_, q) => (q + 1) / (mine.length + 1) * 100);
+    if (mine[0] === 0) { mine.shift(); txOf[0] = 50; pos.splice(0, pos.length, ...(mine.length <= 4 ? [22, 78, 10, 90].slice(0, mine.length) : mine.map((_, q) => { const k = (q >> 1) + 1, sp = 40 / (Math.ceil(mine.length / 2) + 1); return q % 2 ? 50 + k * sp : 50 - k * sp; }))); }   // the main one in the middle, the others either side
+    mine.forEach((i, q) => { txOf[i] = pos[q]; });
+  });
+  return txOf;
+}
+// Spread evenly: the frame's free areas (clear of the big text, the characters, the subtitles and a safe margin) shared
+// over the top, middle and bottom; each picture goes as near as it can to its even spot and shrinks until it fits.
+// Returns each picture's {x, y, w}, or null for one left out.
+function spreadPlaces(p) {
+  const { thPics, many, tw, ts, H, ownSize, num, val } = p;
+  const pad = 2, M = 4, rect = spreadRect, hit = spreadHit;
+  const { blocked, wide } = spreadBlocked(p);
+  const { bands, bandOf } = spreadBands(wide, blocked, thPics.length, M);
+  const region = (z) => [z[2], z[3]];   // the whole free space a band is part of
+  const placed = [];
+  const tryPlace = (u, i, z, wFrom, wTo, tx, ty) => {   // as near its spot as it can, from size wFrom down to wTo
+    const [dw, dh] = thingDrawn(u), amt = num("things", "amount", 4) / 4;
+    const mv = val("things", "move") === "auto" ? ["sway", "float", "breathe"][i % 3] : val("things", "move") || "still", turns = ["sway", "wiggle", "tilt", "spin"].includes(mv);
+    for (let w = wFrom; w >= wTo - 0.01; w = w > wTo ? Math.max(wTo, w * 0.92) : -1) {
+      const roomFor = pad + w * Math.max(dw, H * dh) * (turns ? 0.06 : 0.03) * amt;   // its own movement needs room too (a turn of a few degrees, a 3% swell)
+      const hw = w * dw / 2 + roomFor, hh = w * H * dh / 2 + roomFor + (mv === "float" ? w * H * 0.03 * amt : 0);
+      let best = null;
+      for (let x = M + hw; x <= 100 - M - hw; x += 1.5) for (let y = Math.max(z[0], M) + hh; y <= Math.min(z[1], 100 - M) - hh; y += 1.5) {
+        if (y - hh < M || y + hh > 100 - M) continue;
+        const r = rect(x - hw, y - hh, x + hw, y + hh);
+        if (blocked.some((q) => hit(r, q)) || placed.some((q) => hit(r, q))) continue;
+        const dist = Math.hypot(x - tx, (y - ty) * 1.6);
+        if (!best || dist < best.dist) best = { x, y, r, dist };
       }
-      return null;
-    };
-    // each band's pictures at even spots along its middle line (the main one at the spot nearest the centre)
-    const txOf = [];
-    bands.forEach((_, j) => {
-      const mine = thPics.map((_, i) => i).filter((i) => bandOf[i] === j), pos = mine.map((_, q) => (q + 1) / (mine.length + 1) * 100);
-      if (mine[0] === 0) { mine.shift(); txOf[0] = 50; pos.splice(0, pos.length, ...(mine.length <= 4 ? [22, 78, 10, 90].slice(0, mine.length) : mine.map((_, q) => { const k = (q >> 1) + 1, sp = 40 / (Math.ceil(mine.length / 2) + 1); return q % 2 ? 50 + k * sp : 50 - k * sp; }))); }   // the main one in the middle, the others either side
-      mine.forEach((i, q) => { txOf[i] = pos[q]; });
-    });
-    // placed in turn; if one finds no room, all again with the others a little smaller (never under the floor), and the
-    // try that places the most is kept
-    const attempt = (shrink) => {
+      if (best) { placed.push(best.r); return { x: best.x, y: best.y, w }; }
+    }
+    return null;
+  };
+  const txOf = spreadTargets(bands, bandOf, thPics.length);
+  // placed in turn; if one finds no room, all again with the others a little smaller (never under the floor), and the
+  // try that places the most is kept
+  const attempt = (shrink) => {
     placed.length = 0;
     let mainW = tw;
     return thPics.map((u, i) => {
@@ -9299,60 +9530,18 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
       for (let q = 0; !got && q < bands.length; q++) if (q !== j) got = tryPlace(u, i, region(bands[q]), want, floor, 50, (bands[q][0] + bands[q][1]) / 2);   // another band
       return got && { ...got, w: got.w / sc };   // no room anywhere at a fair size: left out (the last resort)
     });
-    };
-    let best = null;
-    for (const shrink of many ? [1, 0.88, 0.76, 0.64, 0.52] : [1, 0.88, 0.76]) {
-      const got = attempt(shrink), n0 = got.filter(Boolean).length;
-      if (!best || n0 > best.filter(Boolean).length) best = got;
-      if (n0 === thPics.length) break;
-    }
-    return best;
   };
-  const spots = spread ? spreadPlaces() : [];
-  const thBoxes = thPics.map((u, i) => {
-    const it0 = settings.cast?.things?.items?.[i] || {}, l0 = content.layers?.[`things.${i}`] || {}, ox = Number.isFinite(l0.x) ? l0.x : it0.x, oy = Number.isFinite(l0.y) ? l0.y : it0.y;
-    if (Number.isFinite(ox) && Number.isFinite(oy)) return thingBox(u, i, Number.isFinite(it0.size) ? it0.size : tw, ox, oy, false);   // placed by hand: always drawn, where it was put
-    const b0 = thingBoxAt(u, i);
-    if (b0 || !content.showAll) return b0;
-    const lo = thingBox(u, i, Math.min(tw, 14), thPics.length > 1 ? 12 + 76 * i / (thPics.length - 1) : 50, 88, false);   // the Layers view: one with no room shown faded at the bottom, to drag into place
-    return { ...lo, html: lo.html.replace('class="th ', 'class="th lo ') };
-  });
-  function thingBoxAt(u, i) {
-    if (spread) { const p0 = spots[i]; return p0 ? thingBox(u, i, p0.w, p0.x, p0.y, false) : null; }
-    if (th.motion === "hero") {
-      const at = val("things", "at") || "auto";
-      let hw = tw, hy = at === "top" ? 30 : at === "bottom" ? 64 : at === "middle" ? 50 : textAt === "middle" ? 26 : textAt === "bottom" ? 40 : 52;
-      if (at === "auto" && n) {   // with characters: in the gap between the text and their heads, made smaller to fit
-        const top = textAt === "top" ? 24 : 6, bottom = 100 - 3 - size + 8;
-        hw = Math.max(12, Math.min(tw, (bottom - top) / H)); hy = (top + bottom) / 2;
-      }
-      if (i === 0) return thingBox(u, 0, hw, 50, hy, true);
-      // the others beside the hero, clear of its drawing (measured), made smaller until they fit beside it; with no
-      // room at its sides, under it
-      const hd = drawn(thPics[0]), heroHalf = hw * ownSize(0) * hd[0] / 2, sd = drawn(u), side = i === 1 ? -1 : 1, gap = 3;
-      let sw = Math.min(ts, hw) * ownSize(i);
-      const room = 50 - 2 - heroHalf - gap;   // from the hero's edge to the frame's edge (2% margin)
-      if (sw * sd[0] > room) sw = room / sd[0];
-      if (sw >= 8) return thingBox(u, i, sw / ownSize(i), 50 + side * (heroHalf + gap + sw * sd[0] / 2), hy + hw * H * 0.12, false);
-      sw = Math.min(ts, hw) * ownSize(i);
-      const heroBottom = hy + hw * ownSize(0) * H * hd[1] / 2, y = Math.min(100 - 4 - sw * H * sd[1] / 2, heroBottom + gap + sw * H * sd[1] / 2);
-      return thingBox(u, i, sw / ownSize(i), clampX(50 + side * (sw * sd[0] / 2 + gap), sw * sd[0]), y, false);
-    }
-    if (th.motion === "beside") {
-      const open = n === 1 && xs[0] < 50 ? 1 : n === 1 && xs[0] > 50 ? -1 : 1;   // the side away from the character
-      const w = i ? ts : tw, side = i ? -open : open, cx = n === 2 ? 50 : (xs[0] ?? 50) + side * 30, cy = n ? 100 - 3 - size * 0.55 : 55;
-      return thingBox(u, i, w, clampX(cx + side * w * 0.15, w), n === 2 ? 100 - 3 - size - w * H / 2 + 4 : cy, false);
-    }
-    if (th.motion === "row") {
-      const k = thPics.length, gap = 4, x = 50 + (i - (k - 1) / 2) * (tw + gap);
-      const y = textAt === "bottom" ? 52 : textAt === "middle" ? 64 : textAt === "right" ? 70 : 34;
-      return thingBox(u, i, tw, clampX(x, tw), y, false);
-    }
-    const x = i === 1 ? 100 - 5 - tw / 2 : i === 2 ? 100 - 5 - tw / 2 : 5 + tw / 2;   // corners: low left, low right, high right
-    return thingBox(u, i, tw, x, i === 2 ? 30 : 80 - tw * H / 2, false);
+  let best = null;
+  for (const shrink of many ? [1, 0.88, 0.76, 0.64, 0.52] : [1, 0.88, 0.76]) {
+    const got = attempt(shrink), n0 = got.filter(Boolean).length;
+    if (!best || n0 > best.filter(Boolean).length) best = got;
+    if (n0 === thPics.length) break;
   }
-  const thingBack = thBoxes.filter((x) => x?.behind).map((x) => x.html).join(""), thingHtml = thBoxes.filter((x) => x && !x.behind).map((x) => x.html).join("");
-  // big text
+  return best;
+}
+// big text
+function sceneBigText(ctx) {
+  const { content, bt, val, num, fontCss, A, anims, kf, id, EV, textAt } = ctx;
   const text = content.text || "";
   let textHtml = "";
   if (bt.motion !== "none" && text) {
@@ -9371,11 +9560,15 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
         kf.push(`@keyframes ${id}-ty{from{opacity:0}to{opacity:1}}`);
         inner = letters.map((ch, i) => /\s/.test(ch) ? esc(ch) : `<i style="animation:${id}-ty .01s linear ${(0.3 + i * step).toFixed(3)}s both">${esc(ch)}</i>`).join("");
       }
-      textHtml = `<div class="t at-${textAt}" style="${look}${bt.motion === "punch" ? `-webkit-text-stroke:0.06em ${val("big_text", "outline")};paint-order:stroke fill;` : "text-shadow:0 0.06em 0.2em rgba(0,0,0,.55);"}${anims([a, CU("big_text", "bt")])}"><span>${inner}</span></div>`;
+      textHtml = `<div class="t at-${textAt}" style="${look}${bt.motion === "punch" ? `-webkit-text-stroke:0.06em ${val("big_text", "outline")};paint-order:stroke fill;` : "text-shadow:0 0.06em 0.2em rgba(0,0,0,.55);"}${anims([a, ctx.CU("big_text", "bt")])}"><span>${inner}</span></div>`;
     }
   }
-  // captions: the narration in short groups of words, each shown while it's said (spread evenly over the scene
-  // until word timings from a timing model are given in content.words)
+  return textHtml;
+}
+// captions: the narration in short groups of words, each shown while it's said (spread evenly over the scene
+// until word timings from a timing model are given in content.words)
+function sceneCaptions(ctx) {
+  const { content, cap, said, val, num, fontCss, A, anims, D } = ctx;
   let capHtml = "";
   // Setup → Subtitles off: no subtitles drawn (the words are still timed, so a talking character's mouth follows them)
   if (cap.motion !== "none" && content.subtitles !== false && said.length) {
@@ -9392,28 +9585,46 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
       return `<div class="g" style="${anims([show])}">${inner}</div>`;
     }).join("")}</div>`;
   }
-  // camera and transition (on the whole picture)
-  const camAnims = [CU("camera", "cam")].filter(Boolean);
+  return capHtml;
+}
+// camera (on the whole picture)
+function sceneCamera(ctx) {
+  const { cam, val, num, A, xs, size } = ctx;
+  const camAnims = [ctx.CU("camera", "cam")].filter(Boolean);
   let camOrigin = "";
   if (cam.motion === "push" || cam.motion === "pull") { const a = 1 + num("camera", "amount", 8) / 100; camAnims.push(A("cam", `from{transform:scale(${cam.motion === "push" ? 1 : a})}to{transform:scale(${cam.motion === "push" ? a : 1})}`, num("camera", "duration", 5))); }
   if (cam.motion === "pan") { const d = (val("camera", "direction") === "right" ? 1 : -1) * num("camera", "distance", 8); camAnims.push(A("cam", `from{transform:scale(1.15) translateX(0)}to{transform:scale(1.15) translateX(${d}%)}`, num("camera", "duration", 5))); }
   if (cam.motion === "face") { camOrigin = `transform-origin:${xs[0] ?? 50}% ${100 - size * 0.78}%;`; camAnims.push(A("cam", `from{transform:scale(1)}to{transform:scale(${1 + num("camera", "amount", 30) / 100})}`, num("camera", "duration", 1.2), num("camera", "delay", 1))); }
   if (cam.motion === "shake") { const s = num("camera", "strength", 2); camAnims.push(A("cam", [0, 1, -1, 1, -1, 0].map((k, i) => `${i * 20}%{transform:translate(${k * s}%, ${(i % 2 ? -1 : 1) * k * s / 2}%)}`).join(""), num("camera", "duration", 0.6), num("camera", "delay", 0.6), { easing: "linear", fill: "none" })); }
+  return { camAnims, camOrigin };
+}
+// the transition out (on the whole picture): tat is when it starts
+function sceneTransition(ctx) {
+  const { tr, val, num, A, D } = ctx;
   const td = Math.min(num("transition", "duration", 0.5), D / 2), tat = D - td, trAnims = [], outAnims = [];   // outAnims: the picture and its title leave together
-  if (tr.custom) outAnims.push(CU("transition", "tr"));
+  if (tr.custom) outAnims.push(ctx.CU("transition", "tr"));
   if (tr.motion === "fade") outAnims.push(A("out", "from{opacity:1}to{opacity:0}", td, tat, { fill: "forwards" }));
   if (tr.motion === "whip") outAnims.push(A("out", `from{translate:0 0;filter:blur(0)}to{translate:${val("transition", "direction") === "right" ? "" : "-"}120% 0;filter:blur(6px)}`, td, tat, { easing: "ease-in", fill: "forwards" }));
   if (tr.motion === "black") trAnims.push(A("tr", "from{background:#000;opacity:0}to{background:#000;opacity:1}", td, tat, { fill: "forwards" }));
   if (tr.motion === "flash") { const c = val("transition", "colour"); trAnims.push(A("tr", `0%{background:${c};opacity:0}50%{background:${c};opacity:1}100%{background:${c};opacity:0}`, td, tat, { fill: "forwards" })); }
-  const sndHtml = !opts.preview ? "" : snd.motion === "music" ? `<div class="snd">♪ ${esc(audioOf(val("sound", "track"))?.name || snd.name)} · ${val("sound", "volume")}%</div>` : snd.id ? `<div class="snd">♪ ${esc(snd.name)}</div>` : "";
-  const css = `${S_}{position:absolute;inset:0;overflow:hidden;background:#0b0c0e;container-type:size}
+  return { tat, trAnims, outAnims };
+}
+// the sound's label (previews only)
+function sceneSound(ctx) {
+  const { opts, snd, val } = ctx;
+  return !opts.preview ? "" : snd.motion === "music" ? `<div class="snd">♪ ${esc(audioOf(val("sound", "track"))?.name || snd.name)} · ${val("sound", "volume")}%</div>` : snd.id ? `<div class="snd">♪ ${esc(snd.name)}</div>` : "";
+}
+// the scene's CSS: its layout, the parts' own moves and every @keyframes so far
+function sceneCss(ctx, bgmCss) {
+  const { S_, partCss, kf } = ctx;
+  return `${S_}{position:absolute;inset:0;overflow:hidden;background:#0b0c0e;container-type:size}
 ${S_} *{box-sizing:border-box}
 ${S_} .cam{position:absolute;inset:0}
 ${S_} .ov{position:absolute;inset:0;pointer-events:none}
 ${S_} .bg{position:absolute;inset:-2%}
 ${S_} .mf{position:absolute;inset:0;transform:scaleX(-1)} ${S_} .mo{position:absolute;inset:0;pointer-events:none}
 ${S_} .px{position:absolute;inset:0} ${S_} .bgm{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-${bgm.css}
+${bgmCss}
 ${S_} .fx{width:100%;height:100%;transform:scaleX(-1)}
 ${S_} .c{position:absolute;bottom:3%;transform:translateX(-50%);aspect-ratio:1/2}
 ${S_} .c img{height:100%;width:100%;display:block;object-fit:contain;object-position:bottom}
@@ -9440,11 +9651,16 @@ ${S_} .cap .k{background:linear-gradient(var(--fill),var(--fill)) no-repeat 0 0/
 ${S_} .tr{position:absolute;inset:0;pointer-events:none;opacity:0}
 ${S_} .snd{position:absolute;top:3%;left:4%;font-size:3.2cqh;color:#fff;background:rgba(0,0,0,.45);padding:.15em .5em;border-radius:99px;font-family:-apple-system,sans-serif}
 ${kf.join("\n")}`;
-  const html = `<div id="${id}" class="ps-scene"><style>${css}</style>
-<div class="cam" style="${camOrigin}${anims([...camAnims, ...(content.keepBgOut ? [] : outAnims)])}">${pxBg ? `<div class="px" style="${anims([pxBg])}">` : ""}${placeMorph?.flip ? `<div class="mf">` : ""}<div class="bg" style="${bgLook};${anims([bgAnim, CU("background", "bg")])}">${bgVidHtml}</div>${placeMorph?.flip ? "</div>" : ""}${pxBg ? "</div>" : ""}${bgm.html}${morphLayers(placeMorph)}${pxFg ? `<div class="px" style="${anims([pxFg])}">` : ""}${content.keepBgOut ? `<div style="position:absolute;inset:0;${anims(outAnims)}">` : ""}${thingBack}${charHtml}${thingHtml}${content.keepBgOut ? "</div>" : ""}${pxFg ? "</div>" : ""}</div>
+}
+// the scene's HTML: the camera over the background, things and characters; the big text; the captions; the
+// transition; the sound's label. (The background's own block movement is named here, after the CSS is written.)
+function sceneHtml(ctx, css, back, p) {
+  const { id, content, anims } = ctx, { bgLook, placeMorph, bgVidHtml, bgm, pxBg, pxFg, bgAnim } = back;
+  const { charHtml, thingBack, thingHtml, textHtml, capHtml, camAnims, camOrigin, trAnims, outAnims, sndHtml } = p;
+  return `<div id="${id}" class="ps-scene"><style>${css}</style>
+<div class="cam" style="${camOrigin}${anims([...camAnims, ...(content.keepBgOut ? [] : outAnims)])}">${pxBg ? `<div class="px" style="${anims([pxBg])}">` : ""}${placeMorph?.flip ? `<div class="mf">` : ""}<div class="bg" style="${bgLook};${anims([bgAnim, ctx.CU("background", "bg")])}">${bgVidHtml}</div>${placeMorph?.flip ? "</div>" : ""}${pxBg ? "</div>" : ""}${bgm.html}${morphLayers(placeMorph)}${pxFg ? `<div class="px" style="${anims([pxFg])}">` : ""}${content.keepBgOut ? `<div style="position:absolute;inset:0;${anims(outAnims)}">` : ""}${thingBack}${charHtml}${thingHtml}${content.keepBgOut ? "</div>" : ""}${pxFg ? "</div>" : ""}</div>
 <div class="ov" style="${anims(outAnims)}">${textHtml}</div>
 ${capHtml}<div class="tr" style="${anims(content.keepBgOut ? [] : trAnims)}"></div>${sndHtml}</div>`;
-  return { html, duration: D, events: EV, order: order.sort((a, b) => a.z - b.z), hold: Math.max(0.1, Math.min(tat, ...exitsAt) - 0.05) };   // hold: the last moment all are in, before anyone leaves and before the transition out   // order: its pictures back to front (the Layers tab)
 }
 // A rigged SVG character made ready to sit inside a scene: its ids get a prefix (so two characters, or the same one
 // twice, never mix), each part named ps-<part> gets the class p-<part> and its pivot (data-pivot="x y" in the SVG's
