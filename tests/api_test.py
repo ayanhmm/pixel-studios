@@ -207,6 +207,9 @@ class FakeOpenverse(_Base):
     def do_GET(self):
         FakeOpenverse.SEEN.append(self.path)
         if self.path.startswith("/v1/images/?"):
+            if "q=jslink" in self.path:
+                bad = {**self.img(), "foreign_landing_url": "javascript:alert(1)", "license_url": " JavaScript:alert(2)", "creator_url": "data:text/html,x"}
+                return self.send({"result_count": 1, "page_count": 1, "results": [bad]})
             return self.send({"result_count": 1, "page_count": 1, "results": [self.img()]})
         if self.path == f"/v1/images/{self.IMG[0]}/":
             return self.send(self.img())
@@ -5113,11 +5116,97 @@ def call_on(port, method, path, body=None):
         return 0, None
 
 
+def t_review_fixes_2(ctx):
+    """Code review 2026-12-02, fixes 9, 10, 12 and 16: only web links from Openverse; only the studio's own page (its
+    port too) and JSON sent as JSON; ids that name files are plain; a title cut at an emoji still makes files."""
+    # 9: links that aren't web addresses are dropped
+    res = ok("/api/openverse/images/search?q=jslink", method="GET")["results"][0]
+    assert res["landing"] == "" and res["license_url"] == "" and res["creator_url"] == "", res
+    # 10: a page from another port on this Mac is not the studio; a body that isn't sent as JSON is refused
+    assert call("POST", "/api/library", {"kind": "caption", "name": "TEST rv2 a", "text": "x"}, {"Origin": "http://localhost:9999"})[0] == 403
+    assert call("POST", "/api/library", {"kind": "caption", "name": "TEST rv2 b", "text": "x"}, {"Origin": "http://evil.example"})[0] == 403
+    own = call("POST", "/api/library", {"kind": "caption", "name": "TEST rv2 c", "text": "x"}, {"Origin": f"http://127.0.0.1:{PORT}"})
+    assert own[0] == 200, own
+    ok(f"/api/library/{own[1]['id']}", method="DELETE")
+    req = urllib.request.Request(B + "/api/library", data=json.dumps({"kind": "caption", "name": "TEST rv2 d", "text": "x"}).encode(),
+                                 headers={"Content-Type": "text/plain; x=json"}, method="POST")
+    try:
+        urllib.request.urlopen(req, timeout=10); st = 200
+    except urllib.error.HTTPError as e:
+        st = e.code
+    assert st == 415, st
+    assert not any(x["name"] == "TEST rv2 d" for x in state()["library"])
+    # 12: ids that name files: letters, digits, - and _ only
+    st, d = call("POST", "/api/sites", {"id": "../../rv2-site", "name": "RV2", "url": "https://example.org/x"})
+    assert st == 400, d
+    st, d = call("POST", "/api/projects", {"id": "../rv2", "name": "RV2", "topic": "t", "site": "kling", "format": "vertical"})
+    assert st == 400, d
+    assert not (Path(ctx["data"]) / "rv2-site.json").exists() and not any(Path(ctx["data"]).rglob("rv2.json"))
+    # 16: a title whose 60th character is half of an emoji: its clip's file is still made
+    pr = ok("/api/projects", {"name": "TEST rv2 p", "topic": "t", "site": "kling", "format": "vertical"})
+    title = "a" * 59 + "\U0001F406 part 2"
+    r = new_reel(pr["id"], title, ("a",))
+    c = import_and_wait(r, 0, ctx["videos"]["tall"])
+    assert (Path(ctx["data"]) / c["original"]).exists(), c["original"]
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    ok(f"/api/projects/{pr['id']}", method="DELETE")
+
+
+def t_damaged_scene(ctx):
+    """Code review 2026-12-02, fix 15: a scene file that can't be read comes back from its latest saved version; with no
+    version that reads, its id stays in the video's order, so a later save doesn't drop it."""
+    port = 8788
+    if call_on(port, "GET", "/api/state")[0] != 0:
+        raise AssertionError(f"port {port} is busy")
+    data = Path(ctx["data"]).parent / "damaged-data"
+    env = {**os.environ, "PIXEL_STUDIOS_DATA": str(data), "PIXEL_STUDIOS_PORT": str(port), "PIXEL_STUDIOS_SETTINGS": str(Path(ctx["data"]).parent / "settings.txt")}
+
+    def run(fn):
+        log = open(data.parent / "damaged-server.log", "a")
+        proc = subprocess.Popen(SERVERS["java"], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+        try:
+            wait(lambda: call_on(port, "GET", "/api/state")[0] == 200 or proc.poll() is not None, "second server start", 120)
+            return fn()
+        finally:
+            os.killpg(proc.pid, signal.SIGTERM)
+            proc.wait(15)
+            log.close()
+
+    made = {}
+
+    def first():
+        st, r = call_on(port, "POST", "/api/reels", {"project_id": "anime-shorts", "title": "TEST damaged", "prompts": [{"visual": "a"}, {"visual": "b"}, {"visual": "c"}]})
+        assert st == 200, r
+        made["rid"], made["ids"] = r["id"], [c["id"] for c in r["clips"]]
+        for word in ("first words", "second words"):   # two saves: the file's earlier copy goes to versions/
+            st, d = call_on(port, "POST", f"/api/reels/{r['id']}/clips/{made['ids'][1]}", {"narration": word})
+            assert st == 200, d
+        call_on(port, "POST", "/api/save", {})
+    run(first)
+    clip_file = lambda cid: next(p for p in data.rglob(f"clips/{cid}.json") if "versions" not in p.parts)
+    clip_file(made["ids"][1]).write_text("{ broken")   # scene 2: damaged, a version reads
+    clip_file(made["ids"][2]).write_text("{ broken")   # scene 3: damaged, no version
+    for v in data.rglob(f"versions/**/clips/{made['ids'][2]}.json/*"):
+        v.unlink()
+
+    def second():
+        st, r = call_on(port, "GET", f"/api/reels/{made['rid']}")
+        ids = [c["id"] for c in r["clips"]]
+        assert ids == made["ids"][:2], ids   # scene 2 back from its version; scene 3 can't be shown
+        assert r["clips"][1]["narration"] == "first words", r["clips"][1].get("narration")
+        st, d = call_on(port, "POST", f"/api/reels/{made['rid']}", {"title": "TEST damaged, saved again"})
+        assert st == 200, d
+        call_on(port, "POST", "/api/save", {})
+    run(second)
+    order = json.loads(next(p for p in data.rglob("reel.json") if "versions" not in p.parts and made["rid"][2:] in str(p)).read_text())["clip_order"]
+    assert made["ids"][2] in order, order   # still in the video, for when its file is fixed
+
+
 GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, "projects": t_projects, "sites": t_sites,
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide, "guides": t_guides, "review_fixes": t_review_fixes, "examples_kept": t_examples_kept}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide, "guides": t_guides, "review_fixes": t_review_fixes, "examples_kept": t_examples_kept, "review_fixes_2": t_review_fixes_2, "damaged_scene": t_damaged_scene}
 
 
 # ================================================================ runner

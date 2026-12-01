@@ -73,3 +73,8 @@ Worked examples are in the folders on this Mac: `user-data/models/goonj-voice/`,
 
 **Where a role is listed (2026-11-30):** role `render` is now Connections → Video based → **Renderers** (`show_in: "render"`, site kind `render`); generators stay under Generation.
 
+**Goonj pauses (measured 2026-12-02):** the host splits only at `.` `!` `?` `।` (then about 0.6 s of silence); a comma is about 0.18 s; the single-character ellipsis `…` and a dash `—` give no pause. Write `...` (three dots), `।` or a `[pause 0.4]` mark where a beat is wanted. Each sentence is spoken alone, so the very shortest ones can sound abrupt. Romanised Hindi words found in model/hinglish_lexicon.py (about 300) are read as Hindi, every other Latin word as English. No emotion tags exist: emotion is only the studio's speed/pitch/volume/reverb after the voice is made.
+
+**Goonj voice picks (owner's listening test, 2026-12-02):** serious, horror and grave tones (male): `en_sameer` at about 1.1; simple story narration: `hi_atul` at 1.0. `hi_meera` at 1.2 was too flat; don't default to it. Details and how to make comparison takes: Guide "Goonj voice: what works" (gd-f4b72c, topic Voices & audio) and the User's instruction "Goonj voices: pick by the kind of story" (ui-cf8372).
+
+**2026-12-02 (hosts answer only the studio):** every bundled host refuses a request whose `Host` isn't `127.0.0.1:<port>` or `localhost:<port>`, or that carries an `Origin` (a web page). A host you write should do the same; the studio sends neither a different Host nor an Origin.

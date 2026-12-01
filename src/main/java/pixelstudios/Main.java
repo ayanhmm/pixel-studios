@@ -153,7 +153,11 @@ public final class Main {
             try (InputStream in = ex.getRequestBody()) { raw = in.readAllBytes(); }
         }
         Map<String, Object> body = new LinkedHashMap<>();
-        if (raw.length > 0 && ctype.contains("json")) {
+        // (code review 2026-12-02 #10) a body is JSON sent as JSON: "text/plain; x=json", which any web page may send
+        // without asking, used to be read as JSON too
+        boolean json = ctype.split(";")[0].strip().equalsIgnoreCase("application/json");
+        if (raw.length > 0 && !json) { sendJson(ex, 415, U.obj("error", "Send JSON as Content-Type: application/json.")); return; }
+        if (raw.length > 0 && json) {
             try {
                 body = Json.parseObject(new String(raw, StandardCharsets.UTF_8));
             } catch (IllegalArgumentException e) {
@@ -227,7 +231,13 @@ public final class Main {
         if (!knownHost(ex)) return false;
         String origin = ex.getRequestHeaders().getFirst("Origin");
         if (origin == null) return true;
-        return ourName(U.hostOf(origin));
+        // (code review 2026-12-02 #10) the studio's own page only: its name AND its port (a page served on this Mac on
+        // another port, a local model's own page or a developer server, used to count as the studio)
+        try {
+            java.net.URI u = java.net.URI.create(origin.trim());
+            int port = u.getPort() == -1 ? ("https".equalsIgnoreCase(u.getScheme()) ? 443 : 80) : u.getPort();
+            return "http".equalsIgnoreCase(u.getScheme()) && ourName(u.getHost()) && port == Config.PORT;
+        } catch (IllegalArgumentException e) { return false; }
     }
 
     // ------------------------------------------------------------ responses

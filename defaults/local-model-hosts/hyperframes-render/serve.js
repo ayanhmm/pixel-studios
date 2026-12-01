@@ -50,6 +50,10 @@ function render(job, quality) {
 }
 
 http.createServer((req, res) => {
+  // only Pixel Studios on this Mac: the Host is this address and port, and no web page sent it (a page sends Origin)
+  // (Pixel Studios code review 2026-12-02 #11: any website could start renders while this host ran)
+  const host = String(req.headers.host || "").toLowerCase(), port = req.socket.localPort;
+  if (![`127.0.0.1:${port}`, `localhost:${port}`].includes(host) || req.headers.origin !== undefined) { res.writeHead(403); return res.end(); }
   if (req.method === "GET" && req.url === "/health") return send(res, 200, { ok: fs.existsSync(CLI), role: "render", name: "HyperFrames", busy, browser: BROWSER || "HyperFrames' own Chrome" });
   if (req.method !== "POST" || req.url !== "/render") return send(res, 404, { error: "Not found" });
   if (busy) return send(res, 429, { error: "A render is already running: try again when it's done." });

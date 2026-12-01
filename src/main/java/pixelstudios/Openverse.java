@@ -110,8 +110,8 @@ final class Openverse {
     static Map<String, Object> out(Map<String, Object> x) {
         String lic = U.str(x, "license");
         return U.obj("id", U.str(x, "id"), "title", U.str(x, "title").isBlank() ? "Untitled" : U.str(x, "title"), "creator", U.str(x, "creator"),
-                "creator_url", U.str(x, "creator_url"), "license", lic, "license_version", U.str(x, "license_version"), "license_url", U.str(x, "license_url"),
-                "landing", U.str(x, "foreign_landing_url"), "preview", U.str(x, "url"), "filetype", U.str(x, "filetype"),
+                "creator_url", U.webUrl(x.get("creator_url")), "license", lic, "license_version", U.str(x, "license_version"), "license_url", U.webUrl(x.get("license_url")),
+                "landing", U.webUrl(x.get("foreign_landing_url")), "preview", U.str(x, "url"), "filetype", U.str(x, "filetype"),
                 "duration", U.num(x, "duration") / 1000.0, "category", U.str(x, "category"), "source", U.str(x, "source"),
                 "attribution", U.str(x, "attribution"), "safe", safe(lic), "warning", warning(lic),
                 "tags", tagsOf(x), "genres", x.get("genres") instanceof List<?> g ? g : List.of(), "bit_rate", x.get("bit_rate"));
@@ -121,8 +121,8 @@ final class Openverse {
     static Map<String, Object> imageOut(Map<String, Object> x) {
         String lic = U.str(x, "license");
         return U.obj("id", U.str(x, "id"), "title", U.str(x, "title").isBlank() ? "Untitled" : U.str(x, "title"), "creator", U.str(x, "creator"),
-                "creator_url", U.str(x, "creator_url"), "license", lic, "license_version", U.str(x, "license_version"), "license_url", U.str(x, "license_url"),
-                "landing", U.str(x, "foreign_landing_url"), "url", U.str(x, "url"), "thumb", U.str(x, "thumbnail").isBlank() ? U.str(x, "url") : U.str(x, "thumbnail"),
+                "creator_url", U.webUrl(x.get("creator_url")), "license", lic, "license_version", U.str(x, "license_version"), "license_url", U.webUrl(x.get("license_url")),
+                "landing", U.webUrl(x.get("foreign_landing_url")), "url", U.str(x, "url"), "thumb", U.str(x, "thumbnail").isBlank() ? U.str(x, "url") : U.str(x, "thumbnail"),
                 "width", x.get("width"), "height", x.get("height"), "filetype", U.str(x, "filetype"), "category", U.str(x, "category"), "source", U.str(x, "source"),
                 "attribution", U.str(x, "attribution"), "tags", tagsOf(x), "safe", safe(lic), "warning", warning(lic));
     }

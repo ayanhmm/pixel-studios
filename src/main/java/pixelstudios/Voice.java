@@ -177,7 +177,7 @@ final class Voice {
         return out;
     }
 
-    static String cut(String s, int n) { return s.length() <= n ? s : s.substring(0, n - 1).strip() + "…"; }
+    static String cut(String s, int n) { return s.length() <= n ? s : U.head(s, n - 1).strip() + "…"; }
 
     // ------------------------------------------------------------ making it
     // ------------------------------------------------------------ a project's voices (2026-11-30)
@@ -380,6 +380,9 @@ final class Voice {
                 if (r.statusCode() == 200) words = align(pcs, spans, U.list(U.map(Json.parse(new String(r.body(), StandardCharsets.UTF_8))).get("words")));
             }
             synchronized (Store.LOCK) {
+                clip = Store.sceneNow(rid, cid);   // (2026-12-02) as it is now; gone: nothing is saved
+                if (clip == null) return Api.Resp.err(409, "The scene was deleted while its voice was being made, so nothing was saved.");
+                reel = Store.REELS.get(rid);
                 Map<String, Object> old = U.map(clip.get("voice"));
                 Map<String, Object> was = Store.AUDIO.get(U.str(old, "audio"));
                 if (was != null) {   // made again: the old one goes to Recently deleted

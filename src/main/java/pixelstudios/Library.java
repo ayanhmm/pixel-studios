@@ -329,7 +329,7 @@ final class Library {
         Files.createDirectories(dir);
         String base = name.replaceAll("[/\\\\:*?\"<>|\\p{Cntrl}]+", " ").strip();
         if (base.isEmpty()) base = "file";
-        if (base.length() > 60) base = base.substring(0, 60).strip();
+        if (base.length() > 60) base = U.head(base, 60).strip();
         Path f = dir.resolve(base + ext);
         for (int n = 2; Files.exists(f); n++) f = dir.resolve(base + " (" + n + ")" + ext);
         return f;

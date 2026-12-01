@@ -76,9 +76,9 @@ final class Commons {
         String title = U.str(page, "title"), name = val(meta, "ObjectName").isEmpty() ? title.replaceFirst("^File:", "").replaceFirst("\\.[A-Za-z0-9]+$", "") : text(val(meta, "ObjectName"));
         String author = text(val(meta, "Artist")), short_ = val(meta, "LicenseShortName");
         String credit = "“" + name + "”" + (author.isEmpty() ? "" : " by " + author) + ", " + (short_.isEmpty() ? lic.toUpperCase(Locale.ROOT) : short_) + ", via Wikimedia Commons" + (U.str(ii, "descriptionurl").isEmpty() ? "" : " (" + U.str(ii, "descriptionurl") + ")");
-        Map<String, Object> o = U.obj("title", title, "name", name.length() > 80 ? name.substring(0, 80) : name, "mime", U.str(ii, "mime"), "width", ii.get("width"), "height", ii.get("height"), "size", ii.get("size"),
-                "url", U.str(ii, "url"), "thumb", U.str(ii, "thumburl").isEmpty() ? U.str(ii, "url") : U.str(ii, "thumburl"), "landing", U.str(ii, "descriptionurl"),
-                "license", lic, "license_name", short_, "license_url", val(meta, "LicenseUrl"), "creator", author.length() > 200 ? author.substring(0, 200) : author, "credit", credit,
+        Map<String, Object> o = U.obj("title", title, "name", U.head(name, 80), "mime", U.str(ii, "mime"), "width", ii.get("width"), "height", ii.get("height"), "size", ii.get("size"),
+                "url", U.str(ii, "url"), "thumb", U.str(ii, "thumburl").isEmpty() ? U.str(ii, "url") : U.str(ii, "thumburl"), "landing", U.webUrl(ii.get("descriptionurl")),
+                "license", lic, "license_name", short_, "license_url", U.webUrl(val(meta, "LicenseUrl")), "creator", author.length() > 200 ? author.substring(0, 200) : author, "credit", credit,
                 "categories", java.util.Arrays.stream(val(meta, "Categories").split("\\|")).map(String::strip).filter(c -> !c.isEmpty()).limit(8).toList(),
                 "description", U.cut(text(val(meta, "ImageDescription")), 300),
                 "safe", !lic.equals("by-sa") && !logo(title), "warning", (lic.equals("by-sa") ? "Share-alike: what you make with it may have to carry the same licence. Credit the author. " : "")

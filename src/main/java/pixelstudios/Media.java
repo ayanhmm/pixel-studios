@@ -220,7 +220,7 @@ final class Media {
         Files.createDirectories(destDir);
         String base = U.truthy(clip, "source_name") ? U.str(clip, "source_name") : src.getFileName().toString();
         String name = base.replaceAll("[^\\p{L}\\p{N}_.\\- ]+", "_");
-        if (name.length() > 80) name = name.substring(0, 80);
+        if (name.length() > 80) name = U.head(name, 80);
         // (code review 2026-12-02 #8) the new video is brought in first (a failed copy loses nothing), then a video it
         // replaces goes to Recently deleted instead of being deleted for good
         Path incoming = destDir.resolve(".incoming-" + U.hex(6) + ".part");
@@ -249,7 +249,7 @@ final class Media {
     static String readableName(Map<String, Object> reel, Map<String, Object> clip, String sourceName) {
         String title = U.str(reel, "title").replaceAll("[/\\\\:*?\"<>|\\p{Cntrl}]+", " ").replaceAll("\\s+", " ").strip();
         if (title.startsWith(".")) title = title.substring(1).strip();
-        if (title.length() > 60) title = title.substring(0, 60).strip();
+        if (title.length() > 60) title = U.head(title, 60).strip();
         if (title.isEmpty()) title = "Video";
         int pos = U.maps(reel.get("clips")).indexOf(clip) + 1;
         String ext = sourceName.contains(".") ? sourceName.substring(sourceName.lastIndexOf('.')).toLowerCase(java.util.Locale.ROOT) : ".mp4";
@@ -284,6 +284,9 @@ final class Media {
         double d = duration(src);
         int[] wh = dims(src);
         synchronized (Store.LOCK) {
+            clip = Store.sceneNow(rid, cid);   // (2026-12-02) as it is now; deleted while it was read: nothing to save
+            if (clip == null) return;
+            reel = Store.REELS.get(rid);
             if (d <= 0 || wh[0] == 0) {
                 clip.put("status", "error");
                 clip.put("error", "This file couldn't be read as a video.");

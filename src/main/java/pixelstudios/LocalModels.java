@@ -541,6 +541,10 @@ final class LocalModels {
                 if (Media.duration(tmp) <= 0) return Api.Resp.err(502, U.str(e, "name") + " sent something that isn't a video (" + r.body().length + " bytes).");
                 long ms = System.currentTimeMillis() - t0;
                 synchronized (Store.LOCK) {
+                    Map<String, Object> now = Store.sceneNow(rid, cid);   // (2026-12-02) as it is now; gone: nothing is saved
+                    if (now == null) return Api.Resp.err(409, "The scene was deleted while it was being rendered, so nothing was saved.");
+                    clip = now;
+                    reel = Store.REELS.get(rid);
                     clip.remove("rendering");
                     clip.put("source_name", "Made on this Mac by " + U.str(e, "name") + ".mp4");
                     clip.put("source_site", id);

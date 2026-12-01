@@ -92,8 +92,22 @@ public final class Store {
     // ------------------------------------------------------------ paths
     public static Path ud() { return Config.UD; }
     public static Path settingsPath() { return Layout.dir("settings.json"); }
-    public static Path projectPath(String id) { return Layout.dir("projects").resolve(id + ".json"); }
-    public static Path customSitePath(String id) { return Layout.dir("sites").resolve(id + ".json"); }
+    public static Path projectPath(String id) { return Layout.dir("projects").resolve(fileId(id) + ".json"); }
+    public static Path customSitePath(String id) { return Layout.dir("sites").resolve(fileId(id) + ".json"); }
+    /** An id that names a file: letters, digits, - and _ only (code review 2026-12-02 #12: an id like ../../settings/settings
+     *  wrote outside its folder). Anything else is refused here, whoever asked. */
+    /** A scene as it is in the studio now, found again by id, or null when it (or its video) was deleted: for a long job
+     *  saving its result after working outside the lock (code review 2026-12-02 #13: a video deleted meanwhile was
+     *  written back, and came back). Its result goes into this copy. Under the lock. */
+    public static Map<String, Object> sceneNow(String rid, String cid) {
+        Map<String, Object> reel = REELS.get(rid);
+        return reel == null ? null : Model.findClip(reel, cid);
+    }
+    public static boolean okId(String id) { return id != null && id.matches("[A-Za-z0-9][A-Za-z0-9_-]{0,99}"); }
+    static String fileId(String id) {
+        if (!okId(id)) throw new IllegalArgumentException("Not a usable id: " + U.cut(String.valueOf(id), 40));
+        return id;
+    }
     public static Path reelDir(Map<String, Object> reel) { return Layout.dir("reels").resolve(U.str(reel, "folder")); }
     public static Path clipPath(Map<String, Object> reel, String cid) { return reelDir(reel).resolve("clips").resolve(cid + ".json"); }
     public static Path publishPath(Map<String, Object> reel, String p, String accountId) {
@@ -208,6 +222,16 @@ public final class Store {
         return m == null ? dflt : m;
     }
 
+    /** The newest saved version of a file that reads as JSON, or null. */
+    static Map<String, Object> latestVersion(Path p) {
+        Path vdir = ud().resolve("versions").resolve(udRel(p));
+        if (!Files.isDirectory(vdir)) return null;
+        List<Path> all;
+        try (Stream<Path> s = Files.list(vdir)) { all = new ArrayList<>(s.sorted().toList()); } catch (IOException e) { return null; }
+        for (int i = all.size() - 1; i >= 0; i--) { Map<String, Object> m = readJson(all.get(i)); if (m != null) return m; }
+        return null;
+    }
+
     private static void keepVersion(Path p, String suffix) throws IOException {
         Path vdir = ud().resolve("versions").resolve(udRel(p));
         Files.createDirectories(vdir);
@@ -291,7 +315,11 @@ public final class Store {
     private static void atomicWrite(Path p, String text, boolean priv) throws IOException {
         Files.createDirectories(p.getParent());
         Path tmp = p.resolveSibling(p.getFileName() + ".tmp");
-        Files.writeString(tmp, text);
+        try (java.nio.channels.FileChannel ch = java.nio.channels.FileChannel.open(tmp, java.nio.file.StandardOpenOption.CREATE,
+                java.nio.file.StandardOpenOption.TRUNCATE_EXISTING, java.nio.file.StandardOpenOption.WRITE)) {
+            ch.write(java.nio.ByteBuffer.wrap(text.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+            ch.force(true);   // (code review 2026-12-02 #15) on the disk before it replaces the file
+        }
         if (priv) Files.setPosixFilePermissions(tmp, PosixFilePermissions.fromString("rw-------"));
         try {
             Files.move(tmp, p, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
@@ -408,13 +436,20 @@ public final class Store {
         r.put("folder", folder.getFileName().toString());
         if (!U.truthy(r, "project")) r.put("project", U.str(r, "style"));   // older files said "style"
         r.remove("style");
-        List<Object> clips = new ArrayList<>();
+        List<Object> clips = new ArrayList<>(), damaged = new ArrayList<>();
         for (Object cid : U.list(r.get("clip_order"))) {
-            Map<String, Object> c = readJson(folder.resolve("clips").resolve(cid + ".json"));
+            Path cf = folder.resolve("clips").resolve(cid + ".json");
+            Map<String, Object> c = readJson(cf);
+            if (c == null && Files.exists(cf)) {   // (code review 2026-12-02 #15) damaged: its latest saved version that reads
+                c = latestVersion(cf);
+                System.err.println("Scene file " + udRel(cf) + " couldn't be read: " + (c != null ? "using its latest saved version" : "no saved version reads either; its id is kept in the video's order"));
+            }
             if (c != null) { Map<String, Object> x = U.clean(c); Layout.renameKeys(x, "clip"); clips.add(x); }
+            else if (Files.exists(cf)) damaged.add(String.valueOf(cid));   // kept, so a later save doesn't drop it from the video
         }
         Layout.renameKeys(r, "reel");
         r.put("clips", clips);
+        if (damaged.isEmpty()) r.remove("damaged_clips"); else r.put("damaged_clips", damaged);
         try {
             r.put("script", Files.isRegularFile(folder.resolve("script.md")) ? Files.readString(folder.resolve("script.md")) : "");
         } catch (IOException e) {
@@ -509,9 +544,10 @@ public final class Store {
 
     public static void saveReel(Map<String, Object> reel) {
         Map<String, Object> body = new LinkedHashMap<>();
-        reel.forEach((k, v) -> { if (!List.of("clips", "folder", "script", "publish").contains(k)) body.put(k, v); });
+        reel.forEach((k, v) -> { if (!List.of("clips", "folder", "script", "publish", "damaged_clips").contains(k)) body.put(k, v); });
         List<Object> order = new ArrayList<>();
         for (Map<String, Object> c : U.maps(reel.get("clips"))) order.add(c.get("id"));
+        for (Object d : U.list(reel.get("damaged_clips"))) if (!order.contains(d)) order.add(d);   // scenes whose file couldn't be read (2026-12-02)
         body.put("clip_order", order);
         writeJson(reelDir(reel).resolve("reel.json"), body);
     }

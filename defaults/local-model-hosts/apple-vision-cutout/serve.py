@@ -36,6 +36,19 @@ def cutout(data: bytes, crop: bool):
         info = json.loads(r.stdout.strip().splitlines()[-1])
         return out.read_bytes(), info
 
+
+def local_request(h):
+    """Only Pixel Studios on this Mac: the Host is this address and port, and no web page sent it (a page sends Origin).
+    (Pixel Studios code review 2026-12-02 #11: any website could make this host work while it ran.)"""
+    port = h.server.server_address[1]
+    host = (h.headers.get("Host") or "").strip().lower()
+    if host not in (f"127.0.0.1:{port}", f"localhost:{port}") or h.headers.get("Origin") is not None:
+        h.send_response(403)
+        h.send_header("Content-Length", "0")
+        h.end_headers()
+        return False
+    return True
+
 class Handler(BaseHTTPRequestHandler):
     def send(self, code, body, ctype="application/json", headers=None):
         if isinstance(body, (dict, list)):
@@ -49,6 +62,8 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if not local_request(self):
+            return
         if urlparse(self.path).path == "/health":
             ok = CLI.exists()
             return self.send(200 if ok else 503, {"ok": ok, "role": "cutout", "task": "cutout", "name": "Apple Vision background removal"}
@@ -56,6 +71,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send(404, {"error": "not found"})
 
     def do_POST(self):
+        if not local_request(self):
+            return
         u = urlparse(self.path)
         if u.path != "/cutout":
             return self.send(404, {"error": "not found"})

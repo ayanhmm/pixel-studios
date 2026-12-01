@@ -128,6 +128,19 @@ def generate(body):
             return f.read(), seed, width, height
 
 
+
+def local_request(h):
+    """Only Pixel Studios on this Mac: the Host is this address and port, and no web page sent it (a page sends Origin).
+    (Pixel Studios code review 2026-12-02 #11: any website could make this host work while it ran.)"""
+    port = h.server.server_address[1]
+    host = (h.headers.get("Host") or "").strip().lower()
+    if host not in (f"127.0.0.1:{port}", f"localhost:{port}") or h.headers.get("Origin") is not None:
+        h.send_response(403)
+        h.send_header("Content-Length", "0")
+        h.end_headers()
+        return False
+    return True
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "PixelAnythingV3/1"
 
@@ -143,6 +156,8 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
+        if not local_request(self):
+            return
         if self.path.split("?")[0] == "/health":
             cli = find_cli()
             ok = bool(cli) and os.path.exists(os.path.join(HERE, MODEL))
@@ -154,6 +169,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(404, {"ok": False, "error": "not found"})
 
     def do_POST(self):
+        if not local_request(self):
+            return
         if self.path.split("?")[0] != "/generate":
             return self.send_json(404, {"ok": False, "error": "not found"})
         try:

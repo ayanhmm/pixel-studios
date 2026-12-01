@@ -324,7 +324,10 @@ final class Backup {
                     return Api.Resp.err(400, "This backup holds a file outside the studio's folders (" + n + "), so nothing was brought back.");
             }
             List<String> inBackup = new ArrayList<>();
-            for (Object o : U.list(man.get("projects"))) inBackup.add(String.valueOf(o));
+            for (Object o : U.list(man.get("projects"))) {
+                if (!Store.okId(String.valueOf(o))) return Api.Resp.err(400, "This backup names a project with an id that can't be a file name, so nothing was brought back.");   // (2026-12-02)
+                inBackup.add(String.valueOf(o));
+            }
             Set<String> chosen = new LinkedHashSet<>();
             if (body.get("projects") instanceof List<?> l) {
                 for (Object o : l) {
@@ -395,7 +398,11 @@ final class Backup {
                 Path dst = Config.UD.resolve(Layout.newRel(rel)).normalize();
                 if (ze == null || Files.exists(dst) || !dst.startsWith(Config.UD.normalize())) continue;   // never replace the owner's files
                 Files.createDirectories(dst.getParent());
-                try (InputStream in = zip.getInputStream(ze)) { Files.copy(in, dst); }
+                // (code review 2026-12-02 #15) copied beside it, then moved into place: a restore that fails part-way leaves no
+                // half-copied file (which a later restore would never replace)
+                Path part = dst.resolveSibling("." + dst.getFileName() + "." + U.hex(4) + ".part");
+                try (InputStream in = zip.getInputStream(ze)) { Files.copy(in, part); Files.move(part, dst); }
+                finally { Files.deleteIfExists(part); }
                 if (!zrel.equals(Layout.newRel(zrel)) && rel.endsWith(".json")) Layout.rewrite(dst);   // an old-layout backup: its stored paths too
                 if (rel.equals("watermarks/" + id + ".json") && kind.equals("watermark")) newMarks.add(id);
                 if (kind.equals("site")) newSites.add(id);
@@ -419,7 +426,7 @@ final class Backup {
             }
             addToLayout(newProjects);
             for (String rid : newReels) {
-                Map<String, Object> r = loadReel(Layout.dir("reels").resolve(U.str(videoFolders, rid)));
+                Map<String, Object> r = Store.readReel(Layout.dir("reels").resolve(U.str(videoFolders, rid)));
                 if (r == null) continue;
                 Store.REELS.put(rid, r);
                 Store.touchReel(r);
@@ -504,36 +511,6 @@ final class Backup {
     }
 
     /** One video folder read the way Store.loadAll reads it at startup: clips in order, script, publish records. */
-    private static Map<String, Object> loadReel(Path folder) {
-        Map<String, Object> r = Store.readJson(folder.resolve("reel.json"));
-        if (r == null || !U.truthy(r, "id")) return null;
-        r = U.clean(r);
-        r.put("folder", folder.getFileName().toString());
-        if (!U.truthy(r, "project")) r.put("project", U.str(r, "style"));
-        r.remove("style");
-        List<Object> clips = new ArrayList<>();
-        for (Object cid : U.list(r.get("clip_order"))) {
-            Map<String, Object> c = Store.readJson(folder.resolve("clips").resolve(cid + ".json"));
-            if (c != null) clips.add(U.clean(c));
-        }
-        r.put("clips", clips);
-        try {
-            r.put("script", Files.isRegularFile(folder.resolve("script.md")) ? Files.readString(folder.resolve("script.md")) : "");
-        } catch (IOException e) {
-            r.put("script", "");
-        }
-        r.putIfAbsent("stage", "making");
-        Map<String, Object> publish = new LinkedHashMap<>();
-        for (String p : Store.PLATFORMS) {
-            Map<String, Object> byAcc = new LinkedHashMap<>();
-            for (Path f : listFiles(folder.resolve("publish").resolve(p)))
-                if (f.toString().endsWith(".json")) byAcc.put(stem(f), U.clean(Store.readJson(f, Map.of())));
-            publish.put(p, byAcc);
-        }
-        r.put("publish", publish);
-        return r;
-    }
-
     // ------------------------------------------------------------ small helpers
     /** AES-256-GCM with a key from the passphrase (PBKDF2-HMAC-SHA256). */
     private static byte[] crypt(int mode, byte[] data, String pass, byte[] salt, byte[] iv, int iterations) throws GeneralSecurityException {

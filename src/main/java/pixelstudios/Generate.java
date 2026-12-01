@@ -252,6 +252,7 @@ final class Generate {
     }
 
     static Api.Resp run(Map<String, Object> owner, boolean isReel, Map<String, Object> card, String key, Map<String, Object> spec, List<Path> temps) throws IOException, InterruptedException {
+        String usedSig = sig(spec);   // (code review 2026-12-02 #14) what it's made from: these settings, even if the card changes meanwhile
         String prompt = U.str(spec, "prompt"), via = U.str(spec, "via"), med = medium(key);
         Map<String, Object> gen = generator(via);
         if (gen == null) return Api.Resp.err(400, "What was picked to get it isn't in Connections any more.");
@@ -310,8 +311,17 @@ final class Generate {
         Map<String, Object> kept = keep(via, gen, chosen, chosenCut, prompt, key, U.str(cut, "via"), opts);
         synchronized (Store.LOCK) {
             String id = U.str(kept, "id");
+            // (code review 2026-12-02 #13) its video or project, or the card, deleted meanwhile: the file stays in the
+            // Catalog, nothing is written back
+            String cardId = U.str(card, "id");
+            Map<String, Object> ownerNow = isReel ? Store.REELS.get(U.str(owner, "id")) : Store.PROJECTS.get(U.str(owner, "id"));
+            Map<String, Object> cardNow = ownerNow == null ? null : (key.equals("bg_video") ? Cards.videos(ownerNow) : U.maps(ownerNow.get("images"))).stream()
+                    .filter(x -> U.str(x, "id").equals(cardId)).findFirst().orElse(null);
+            if (cardNow == null) return Api.Resp.err(409, "“" + U.str(card, "name") + "” was deleted while it was being generated; what was found is kept in the Catalog.");
+            owner = ownerNow;
+            card = cardNow;
             Map<String, Object> s = U.map(card.get("gen"));
-            s.put("result", U.obj("id", id, "sig", sig(s), "at", U.stamp(), "passed", passed, "attempts", attempts));
+            s.put("result", U.obj("id", id, "sig", usedSig, "at", U.stamp(), "passed", passed, "attempts", attempts));
             if (key.equals("bg_video")) {
                 card.put("video", id);
                 Cards.save(owner, isReel);
@@ -400,7 +410,7 @@ final class Generate {
         Path tmp = Files.createTempFile("pixel-gen-", ".png");
         temps.add(tmp);
         Files.write(tmp, r);
-        String name = prompt.length() > 60 ? prompt.substring(0, 60).replaceAll("\\s+\\S*$", "") : prompt;
+        String name = prompt.length() > 60 ? U.head(prompt, 60).replaceAll("\\s+\\S*$", "") : prompt;
         return new Cand(name, tmp, U.obj());
     }
 

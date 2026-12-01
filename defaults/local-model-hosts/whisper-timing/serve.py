@@ -42,6 +42,19 @@ def timings(audio: bytes, language: str):
     return {"words": words, "text": " ".join(x["word"] for x in words), "language": data.get("result", {}).get("language", lang)}
 
 
+
+def local_request(h):
+    """Only Pixel Studios on this Mac: the Host is this address and port, and no web page sent it (a page sends Origin).
+    (Pixel Studios code review 2026-12-02 #11: any website could make this host work while it ran.)"""
+    port = h.server.server_address[1]
+    host = (h.headers.get("Host") or "").strip().lower()
+    if host not in (f"127.0.0.1:{port}", f"localhost:{port}") or h.headers.get("Origin") is not None:
+        h.send_response(403)
+        h.send_header("Content-Length", "0")
+        h.end_headers()
+        return False
+    return True
+
 class Host(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -55,12 +68,16 @@ class Host(BaseHTTPRequestHandler):
         self.wfile.write(b)
 
     def do_GET(self):
+        if not local_request(self):
+            return
         if self.path == "/health":
             ok = CLI.exists() and MODEL.exists()
             return self.send(200 if ok else 500, {"ok": ok, "role": "timing", "name": "whisper.cpp (base)", "languages": ["auto", "en", "hi", "hinglish"]})
         self.send(404, {"error": "Not found"})
 
     def do_POST(self):
+        if not local_request(self):
+            return
         if self.path != "/timings":
             return self.send(404, {"error": "Not found"})
         try:

@@ -495,6 +495,7 @@ public final class Api {
             if (name.isEmpty() || !url.matches("^https?://[^\\s/]+\\.[^\\s]+$"))
                 return Resp.err(400, "A site needs a name and an address starting with https://");
             String sid = U.truthy(body, "id") ? U.str(body, "id") : U.slug(name, "item");
+            if (!Store.okId(sid)) return Resp.err(400, "A site's id is letters, digits, - and _ only.");   // (2026-12-02) it names its file
             if (Config.BUILTIN_SITES.containsKey(sid)) return Resp.err(400, "'" + name + "' is already in the built-in catalog. Pick another name.");
             if (!U.truthy(body, "id") && Store.CUSTOM_SITES.containsKey(sid)) return Resp.err(400, "You already have a site called '" + name + "'.");
             String plan = U.truthy(body, "plan") ? U.str(body, "plan") : "free + paid";
@@ -779,6 +780,7 @@ public final class Api {
     /** Every check of a New/Edit project body, in this order (so the first problem found is the one reported): the
      *  whole 400 message, or null. On the way it puts the body's times, crop versions and accounts in their saved form. */
     static String projectBodyError(Map<String, Object> body) {
+        if (U.truthy(body, "id") && !Store.okId(U.str(body, "id"))) return "A project's id is letters, digits, - and _ only.";   // (2026-12-02) it names its file
         String bad = projectSettingsError(body);
         if (bad == null) bad = cleanProjectCrops(body);
         if (bad == null && body.get("yt_privacy") != null && !PRIVACY.contains(U.str(body, "yt_privacy"))) bad = "yt_privacy must be public, unlisted or private";

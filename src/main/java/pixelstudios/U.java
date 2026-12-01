@@ -85,7 +85,23 @@ public final class U {
     public static String newId(String prefix) { return prefix + "-" + hex(3); }
 
     /** Text cut to at most n characters, ending in "…" when it was longer. */
-    public static String cut(String s, int n) { return s == null ? "" : s.length() > n ? s.substring(0, Math.max(0, n - 1)) + "…" : s; }
+    /** An address from another site, kept only when it's a web address (http or https); else "". (code review
+     *  2026-12-02 #9: a javascript: address from a search result would have become a clickable link in the studio.) */
+    public static String webUrl(Object v) {
+        String t = v == null ? "" : String.valueOf(v).strip();
+        String l = t.toLowerCase(java.util.Locale.ROOT);
+        return l.startsWith("https://") || l.startsWith("http://") ? t : "";
+    }
+
+    public static String cut(String s, int n) { return s == null ? "" : s.length() > n ? head(s, Math.max(0, n - 1)) + "…" : s; }
+    /** At most n chars of s, never ending half-way through an emoji or other two-char character (code review 2026-12-02
+     *  #16: a title cut in the middle of 🐆 made Java refuse every file name made from it). */
+    public static String head(String s, int n) {
+        if (s == null) return "";
+        if (s.length() <= n) return s;
+        int end = n > 0 && Character.isHighSurrogate(s.charAt(n - 1)) ? n - 1 : n;
+        return s.substring(0, end);
+    }
 
     public static double now() { return System.currentTimeMillis() / 1000.0; }
 
