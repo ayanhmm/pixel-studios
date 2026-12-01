@@ -198,3 +198,9 @@ curl -s -X POST $B/reels/<rid>/publish/instagram/<ig-account-id>/upload
 **2026-12-01 (faces):** movement steps may be `{part, kind: "show", position, duration?}` (position: lower-case letters and digits; only with show). Aspects may have up to 12 positions; built-in `eyes` (open, wide, narrow, happy, closed, left, right), new `brows` (rest, raised, angry, worried), `mouth` (closed, open, smile, grin, laugh, angry, shout, surprised, frown). Built-in movements `m-face-laugh`, `m-face-smile`, `m-face-angry`, `m-face-shout`, `m-face-surprised`, `m-face-worried`, `m-face-wince`.
 
 **2026-12-01 (drawing desk edits):** `POST /api/images/<id>/svg {svg}` replaces a library SVG's drawing (new file; the one before in `media/images/originals/`; `edited {previous, at, times}`; rig read again; `fit`, `cropped` dropped), `{undo: true}` puts the one before back. 400 for a non-SVG or a picture outside Catalog → Images, or no earlier drawing.
+
+**2026-12-01 (loops across a cut):** a scene's `images.layers["characters.<n>"]` may have `carry`: place (default), any or never (characters only).
+
+**2026-12-01 (camera on a moment):** a moving camera block's settings (template `settings.camera` / scene `template_settings.camera`) also take `when` (a moment like an SFX's; "" = its seconds) and `offset` (-5–30 s). `POST /api/reels/<id>/sfx-times` also takes `camera_notes: {clip id: "" | text}` (the page: the camera's moment wasn't there); kept as the clip's `camera_note`.
+
+**2026-12-01 (library tags):** `POST /api/library` also takes `tags` (list or comma-separated; at most 12 of 30 characters, lower-cased); left out on an edit keeps them, `[]` clears them.

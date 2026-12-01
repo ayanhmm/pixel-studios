@@ -551,7 +551,10 @@ final class Templates {
             if (!k.matches("(characters|things)\\.\\d{1,2}")) return "layers: no picture '" + k + "' (characters.<n> or things.<n>)";
             if (!(e.getValue() instanceof Map)) return "layers → " + k + " must be an object";
             Map<String, Object> x = U.map(e.getValue());
-            for (String f : x.keySet()) if (!List.of("x", "y", "size", "rotate", "opacity", "z", "hide", "overlap_ok").contains(f)) return "layers → " + k + ": unknown setting '" + f + "' (x, y, size, rotate, opacity, z, hide, overlap_ok)";
+            for (String f : x.keySet()) if (!List.of("x", "y", "size", "rotate", "opacity", "z", "hide", "overlap_ok", "carry").contains(f)) return "layers → " + k + ": unknown setting '" + f + "' (x, y, size, rotate, opacity, z, hide, overlap_ok, carry)";
+            // a character's loops across a cut (2026-12-01): go on from the scene before when the place does (place,
+            // the default), at any cut (any), or start fresh (never)
+            if (x.get("carry") != null && (!k.startsWith("characters.") || !List.of("place", "any", "never").contains(U.str(x, "carry")))) return "layers → " + k + ": carry is place, any or never (a character's loops going on from the scene before)";
             if (x.get("overlap_ok") != null && !(x.get("overlap_ok") instanceof Boolean)) return "layers → " + k + ": overlap_ok is true or false (it may overlap others: meant)";
             String bad = placeError(x, ch, "y");
             if (bad != null) return "layers → " + k + ": " + bad;
@@ -604,6 +607,15 @@ final class Templates {
         for (Map.Entry<String, Object> e : values.entrySet()) {
             Map<String, Object> s = byKey.get(e.getKey());
             String name = U.str(blk, "name") + " → " + e.getKey();
+            // (2026-12-01) a moving camera starts at a moment of the scene (when, like a sound's) plus offset seconds;
+            // without when, at its seconds as before
+            if (s == null && "camera".equals(U.str(blk, "kind")) && List.of("push", "pull", "pan", "face", "shake").contains(U.str(blk, "motion")) && List.of("when", "offset").contains(e.getKey())) {
+                Object v = e.getValue();
+                if (e.getKey().equals("when") && v != null && !"".equals(v) && !SFX_WHEN.matcher(String.valueOf(v)).matches())
+                    return name + " is a moment like a sound's: start, end, text, word:first|last|<n>, enter|in|exit|path|pathend:characters.<n>|things.<n>, or action:characters.<n>.<k>|things.<n>.<k> (\"\" = at its seconds)";
+                if (e.getKey().equals("offset") && (!(v instanceof Number n) || n.doubleValue() < -5 || n.doubleValue() > 30)) return name + " must be a number from -5 to 30 (seconds after the moment)";
+                continue;
+            }
             if (s == null) return name + ": no such setting";
             Object v = e.getValue();
             switch (U.str(s, "type")) {

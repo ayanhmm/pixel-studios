@@ -37,10 +37,20 @@ final class Clips {
                         return Api.Resp.err(400, "each sound is {audio: a Catalog → Audios id, at: 0–120 s, volume?: 0–300}");
                 }
             }
+            Map<String, Object> notes = U.map(body.get("camera_notes"));   // {clip id: "" | why its camera used its seconds} (2026-12-01)
+            for (var e : notes.entrySet()) {
+                if (Model.findClip(reel, e.getKey()) == null) return Api.Resp.err(400, "no scene " + e.getKey());
+                if (!(e.getValue() instanceof String) || U.str(notes, e.getKey()).length() > 300) return Api.Resp.err(400, "a camera note is text (at most 300)");
+            }
             for (var e : by.entrySet()) {
                 Map<String, Object> c = Model.findClip(reel, e.getKey());
                 List<Object> ts = new ArrayList<>(U.list(e.getValue()));
                 if (ts.isEmpty()) c.remove("sfx_times"); else c.put("sfx_times", ts);
+                Store.saveClip(reel, c);
+            }
+            for (var e : notes.entrySet()) {
+                Map<String, Object> c = Model.findClip(reel, e.getKey());
+                if (U.str(notes, e.getKey()).isBlank()) c.remove("camera_note"); else c.put("camera_note", U.str(notes, e.getKey()));
                 Store.saveClip(reel, c);
             }
             return Api.Resp.ok(U.obj("ok", true, "clips", by.size()));

@@ -4324,6 +4324,58 @@ def t_desk_edit(ctx):
         ok(f"/api/images/{one['id']}", method="DELETE")
 
 
+def t_carry(ctx):
+    """2026-12-01: a character's loops across a cut: a scene's images.layers["characters.<n>"].carry is place (the
+    default, left out), any or never; only on characters; kept with the scene (the page draws it)."""
+    pr = ok("/api/projects", {"name": "TEST carry p", "topic": "t", "site": "kling", "format": "vertical"})
+    r = new_reel(pr["id"], "TEST carry v", ("a", "b"))
+    cid = r["clips"][1]["id"]
+    ok(f"/api/reels/{r['id']}/clips/{cid}", {"images": {"layers": {"characters.0": {"carry": "any"}, "characters.1": {"carry": "never", "x": 60}}}})
+    ly = reel(r["id"])["clips"][1]["images"]["layers"]
+    assert ly["characters.0"]["carry"] == "any" and ly["characters.1"] == {"carry": "never", "x": 60}, ly
+    for bad in ({"characters.0": {"carry": "always"}}, {"things.0": {"carry": "any"}}, {"characters.0": {"carry": 1}}):
+        assert call("POST", f"/api/reels/{r['id']}/clips/{cid}", {"images": {"layers": bad}})[0] == 400, bad
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    ok(f"/api/projects/{pr['id']}", method="DELETE")
+
+
+def t_camera_when(ctx):
+    """2026-12-01: a moving camera (push, pull, pan, zoom-on-face, shake) can start at a moment of the scene:
+    settings camera.when (like a sound's) + offset; "" = at its seconds. The page notes when the moment wasn't there."""
+    p = ok("/api/projects", {"name": "TEST camwhen", "topic": "t", "site": "kling", "format": "vertical", "template": "story-card"})
+    r = ok("/api/reels", {"project_id": p["id"], "title": "CW", "prompts": [{"visual": "a cat", "narration": "Hello cat", "on_screen_text": "CAT"}]})
+    cid = r["clips"][0]["id"]
+    base = f"/api/reels/{r['id']}/clips/{cid}"
+    ok(base, {"overrides": {"camera": "shake"}, "template_settings": {"camera": {"when": "word:1", "offset": 0.25}}})
+    assert reel(r["id"])["clips"][0]["template_settings"]["camera"] == {"when": "word:1", "offset": 0.25}
+    ok(base, {"overrides": {"camera": "shake"}, "template_settings": {"camera": {"when": "action:characters.0.0"}}})
+    ok(base, {"overrides": {"camera": "push-in"}, "template_settings": {"camera": {"when": ""}}})
+    for bad in ({"camera": {"when": "word:seven"}}, {"camera": {"offset": 99}}, {"camera": {"offset": "1"}}):
+        assert call("POST", base, {"overrides": {"camera": "shake"}, "template_settings": bad})[0] == 400, bad
+    assert call("POST", base, {"overrides": {"camera": "camera-still"}, "template_settings": {"camera": {"when": "start"}}})[0] == 400   # a still camera has no start
+    # the page's note (a moment that wasn't there): kept on the scene, "" clears it
+    ok(f"/api/reels/{r['id']}/sfx-times", {"clips": {}, "camera_notes": {cid: "The camera's moment “word:7” isn't in this scene"}})
+    assert "word:7" in reel(r["id"])["clips"][0]["camera_note"]
+    ok(f"/api/reels/{r['id']}/sfx-times", {"clips": {}, "camera_notes": {cid: ""}})
+    assert "camera_note" not in reel(r["id"])["clips"][0]
+    assert call("POST", f"/api/reels/{r['id']}/sfx-times", {"clips": {}, "camera_notes": {cid: 5}})[0] == 400
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    ok(f"/api/projects/{p['id']}", method="DELETE")
+
+
+def t_library_tags(ctx):
+    """2026-12-01: hashtag sets and captions have tags like other cards (lower-cased, at most 12 of 30 characters);
+    an edit without tags keeps them, [] clears them."""
+    x = ok("/api/library", {"kind": "hashtags", "name": "TEST tags", "text": "#a #b", "tags": ["Nature", "reels", "nature"]})
+    assert x["tags"] == ["nature", "reels"], x
+    x = ok("/api/library", {"id": x["id"], "text": "#a #b #c"})
+    assert x["tags"] == ["nature", "reels"] and x["text"] == "#a #b #c", x
+    x = ok("/api/library", {"id": x["id"], "tags": []})
+    assert "tags" not in x, x
+    assert call("POST", "/api/library", {"kind": "caption", "name": "TEST t2", "text": "hi", "tags": ["x" * 31]})[0] == 400
+    ok(f"/api/library/{x['id']}", method="DELETE")
+
+
 def rgba_png(path, w, h, box):
     """A see-through PNG with a red rectangle at box = (x0, y0, x1, y1) in pixels."""
     import struct, zlib
@@ -4760,7 +4812,7 @@ GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, 
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags}
 
 
 # ================================================================ runner

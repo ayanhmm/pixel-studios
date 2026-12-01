@@ -16,7 +16,7 @@ A scene made by the studio (`maker: render`) is drawn from a **template**: a rec
 | `things` | `things-corners`, `things-hero`, `things-beside`, `things-row`, `things-spread`, `things-none` | `size`, `support`, `count`, `at`, `enter`, `delay`, `move`, `amount`, `backing`, `backing_colour`, `plays` |
 | `big_text` | `gold-fade`, `typewriter`, `punch-centre`, `lower-third`, `no-text` | `font`, `colour`, `outline`, `bar`, `size`, `delay`, `speed` |
 | `captions` | `word-highlight`, `karaoke-bar`, `two-line`, `no-captions` | `font`, `colour`, `highlight`, `fill`, `size`, `position` |
-| `camera` | `camera-still`, `push-in`, `pull-out`, `camera-pan`, `zoom-on-face`, `shake` | `amount`, `duration`, `direction`, `distance`, `strength`, `delay` |
+| `camera` | `camera-still`, `push-in`, `pull-out`, `camera-pan`, `zoom-on-face`, `shake` | `amount`, `duration`, `direction`, `distance`, `strength`, `delay`; the moving ones also `when` (a moment, like a sound's) and `offset` (s) |
 | `transition` | `cut`, `crossfade`, `dip-to-black`, `flash`, `whip` | `duration`, `direction`, `colour` |
 | `sound` | `no-music`, `calm`, `upbeat`, `tense`, `epic`, `soft-devotional` (+ the owner's) | `track`, `volume`, `duck`, `fade` |
 

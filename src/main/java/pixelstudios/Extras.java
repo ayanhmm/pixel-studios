@@ -293,7 +293,10 @@ final class Extras {
             String text = body.containsKey("text") ? U.str(body, "text").strip() : U.str(x, "text");
             if (name.isEmpty() || name.length() > 60) return Api.Resp.err(400, "Give it a name (at most 60 characters).");
             if (text.isEmpty() || text.length() > 2200) return Api.Resp.err(400, "Its text must be 1 to 2,200 characters (Instagram's caption limit).");
+            List<Object> tags = body.containsKey("tags") ? Library.tags(body.get("tags")) : new ArrayList<>(U.list(x == null ? null : x.get("tags")));   // (2026-12-01) like other cards
+            if (tags == null) return Api.Resp.err(400, "At most " + Library.MAX_TAGS + " tags, each at most " + Library.MAX_TAG_LEN + " characters.");
             if (x == null) x = U.obj("id", U.newId("lib"), "created", U.stamp());
+            if (tags.isEmpty()) x.remove("tags"); else x.put("tags", tags);
             x.put("kind", kind);
             x.put("name", name);
             x.put("text", text);
