@@ -106,7 +106,7 @@ final class Library {
             if (U.map(e.getValue()).get("steps") != null) { String badS = Movements.stepsError(U.map(e.getValue()).get("steps")); if (badS != null) return "moves." + e.getKey() + " (its own way): " + badS; }
         }
         if (m.get("custom") != null && !(m.get("custom") instanceof List)) return "moves.custom must be a list";
-        if (U.list(m.get("custom")).size() > 12) return "at most 12 moves of your own";
+        if (U.list(m.get("custom")).size() > 60) return "at most 60 moves of your own (a scene's elements' and its timeline's included)";
         for (Object o : U.list(m.get("custom"))) {
             Map<String, Object> c = U.map(o);
             if (c.containsKey("movement")) {   // one of Catalog → Templates → Movements
@@ -143,7 +143,15 @@ final class Library {
         return null;
     }
     private static String moveError(Map<String, Object> x, boolean custom) {
-        for (String k : x.keySet()) if (!List.of("on", "speed", "amount", "part", "note", "name", "kind", "when", "movement", "steps", "sfx", "once").contains(k)) return "unknown setting '" + k + "'";
+        for (String k : x.keySet()) if (!List.of("on", "speed", "amount", "part", "note", "name", "kind", "when", "movement", "steps", "sfx", "once", "element", "from", "to", "after").contains(k)) return "unknown setting '" + k + "'";
+        // (2026-12-01) a scene's moving element (its parts are named e1-wing-l…), and the scene timeline: from (s), to (s;
+        // none = until the end) or after another timeline entry (its number, from 0)
+        if (x.get("element") != null && !U.str(x, "element").matches("e[0-9]{1,2}")) return "element is one of the scene's elements (e1, e2…)";
+        if (!custom && (x.get("element") != null || x.get("from") != null || x.get("to") != null || x.get("after") != null)) return "element, from, to and after are for a picture's own moves";
+        for (String k : List.of("from", "to")) if (x.get(k) != null && (!(x.get(k) instanceof Number) || U.num(x, k) < 0 || U.num(x, k) > 600)) return k + " is a number of seconds, 0–600";
+        if (x.get("to") != null && x.get("from") == null) return "to needs a from";
+        if (x.get("to") != null && U.num(x, "to") <= U.num(x, "from")) return "to comes after from";
+        if (x.get("after") != null && (!(x.get("after") instanceof Number) || U.num(x, "after") < 0 || U.num(x, "after") > 59 || U.num(x, "after") != Math.floor(U.num(x, "after")))) return "after is the number of another timeline entry (0–59)";
         if (x.get("once") != null && !(x.get("once") instanceof Boolean)) return "once is true or false";
         String badSfx = moveSfxError(x.get("sfx"));
         if (badSfx != null) return badSfx;

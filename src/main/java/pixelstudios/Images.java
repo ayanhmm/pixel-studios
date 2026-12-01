@@ -144,7 +144,7 @@ final class Images {
     /** The parts of a rigged SVG character (ids ps-head, ps-mouth-open, ps-arm-l…), or none. */
     static List<String> rigParts(String svg) {
         List<String> out = new java.util.ArrayList<>();
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("id\\s*=\\s*[\"']ps-([a-z-]+)[\"']").matcher(svg);
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("id\\s*=\\s*[\"']ps-([a-z][a-z0-9-]*)[\"']").matcher(svg);
         while (m.find()) if (!out.contains(m.group(1))) out.add(m.group(1));
         return out;
     }

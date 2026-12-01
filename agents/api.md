@@ -204,3 +204,5 @@ curl -s -X POST $B/reels/<rid>/publish/instagram/<ig-account-id>/upload
 **2026-12-01 (camera on a moment):** a moving camera block's settings (template `settings.camera` / scene `template_settings.camera`) also take `when` (a moment like an SFX's; "" = its seconds) and `offset` (-5–30 s). `POST /api/reels/<id>/sfx-times` also takes `camera_notes: {clip id: "" | text}` (the page: the camera's moment wasn't there); kept as the clip's `camera_note`.
 
 **2026-12-01 (library tags):** `POST /api/library` also takes `tags` (list or comma-separated; at most 12 of 30 characters, lower-cased); left out on an edit keeps them, `[]` clears them.
+
+**2026-12-01 (scenes that move):** rigged part names may have digits (`ps-e1-wing-l`); a picture's `moves.custom` entries may have `element` (e1…e99), `from`/`to` (0–600 s, to > from) and `after` (0–59); at most 60 custom moves.

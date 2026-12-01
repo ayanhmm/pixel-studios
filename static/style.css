@@ -1096,7 +1096,14 @@ dialog.xwide { width: min(1180px, 97vw); }
 .dc-svg [data-shape].dc-on { outline: 1.5px dashed var(--accent); outline-offset: 1px; }
 /* (2026-12-01) the layer picker and shapes are dropdowns; Only this layer dims the rest; Reorder layers by dragging */
 select.dc-layers, select.dc-cats { width: 100%; }
-.dc-svg.dc-solo-on g[data-layer]:not(.dc-cur) { opacity: .18 !important; pointer-events: none; }
+.dc-svg.dc-solo-on g[data-layer]:not(.dc-cur) { pointer-events: none; }
+.dc-svg.dc-oth-dim g[data-layer]:not(.dc-cur) { opacity: .18 !important; }
+.dc-svg.dc-oth-hide g[data-layer]:not(.dc-cur) { opacity: 0 !important; }
+/* (2026-12-01) a scene's Movements: its elements, and the scene timeline */
+.sm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); margin-bottom: 5px; font-size: 12.5px; }
+.sm-row select { width: auto; max-width: 220px; }
+.sm-row input[type=number] { width: 70px; }
+.sm-n { color: var(--muted); min-width: 16px; }
 .dc-order > summary { cursor: pointer; font-weight: 600; font-size: 13px; }
 .dc-order-list { display: grid; gap: 3px; max-height: 240px; overflow: auto; }
 .dc-ord { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel2); font-size: 12.5px; cursor: grab; user-select: none; }

@@ -4325,28 +4325,33 @@ function movesPanel(x, embedded = false) {
 function wireMovesPanel(root, x, opts = {}) {
   const box = $(".mv-box", root), parts = opts.parts ? opts.parts() : x.rig || [], st = MV.st;
   st.moves ||= {}; st.custom ||= [];
-  const acts = Object.entries(MOVE_ACTS).filter(([, [need]]) => need.some((p) => parts.includes(p)));
+  const acts = opts.noActs ? [] : Object.entries(MOVE_ACTS).filter(([, [need]]) => need.some((p) => parts.includes(p)));   // (a scene's element: its own movements only)
   const draw = () => {
     const cardA = ([k, [, l]]) => { const m = st.moves[k] || {}; return `<button type="button" class="mv-card ${MV.sel === k ? "on" : ""} ${m.on === false ? "off" : ""}" data-sel="${k}"><b>${esc(l)}</b><span class="muted">${m.on === false ? "off" : [m.speed && m.speed !== 1 ? `speed ${m.speed}×` : "", m.amount != null && m.amount !== 1 ? `amount ${m.amount}×` : "", (m.sfx || []).length ? `🔊 ${m.sfx.length}` : ""].filter(Boolean).join(" · ") || "as built"}</span><span class="badge">built in</span></button>`; };
     const cardC = (c, n) => { const mv = movementOf(c.movement), name = mv?.name || c.name || "Move"; const miss = mv && !moveFits(mv, parts);
       return `<button type="button" class="mv-card ${MV.sel === "c" + n ? "on" : ""} ${c.on === false ? "off" : ""}" data-sel="c${n}"><b>${esc(name)}</b><span class="muted">${c.on === false ? "off" : esc(short(mv?.description || "", 70))}${(c.sfx || []).length && c.on !== false ? ` · 🔊 ${c.sfx.length}` : ""}</span>${miss ? `<span class="badge waiting" data-tip="It moves parts this drawing doesn't have">no such part</span>` : ""}</button>`; };
     $(".mv-left", box).innerHTML = `<div class="muted" style="font-size:12px;margin-bottom:6px">Parts: ${esc(parts.join(", "))}</div>
       <div class="mv-cards">${acts.map(cardA).join("")}${st.custom.map(cardC).join("")}</div>
-      <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button type="button" class="ghost small mv-add">＋ Add a movement</button><button type="button" class="ghost small mv-new">＋ New movement</button></div>`;
+      <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button type="button" class="ghost small mv-add">＋ Assign movement</button><button type="button" class="ghost small mv-new">＋ New movement</button></div>`;
     drawSel();
   };
   const drawSel = () => {
     const sel = $(".mv-sel", box);
     if (MV.mode === "add") {
-      const have = new Set(st.custom.map((c) => c.movement)), list = (S.movements || []).filter((m) => !m.action && !have.has(m.id));
-      sel.innerHTML = `<div class="row between"><b>Add a movement</b><button type="button" class="ghost small mv-back">Cancel</button></div><input type="search" class="mv-q" placeholder="Search movements…" style="margin-top:6px">
+      const have = new Set(st.custom.map((c) => c.movement)), list = (S.movements || []).filter((m) => !m.action && !have.has(m.id) && moveFits(m, parts));   // only ones that move at least one of its parts (2026-12-01)
+      sel.innerHTML = `<div class="row between"><b>Assign movement</b><button type="button" class="ghost small mv-back">Cancel</button></div><input type="search" class="mv-q" placeholder="Search movements…" style="margin-top:6px">
         <div class="mv-pick">${list.map((m) => `<button type="button" class="mv-card" data-add="${esc(m.id)}" data-text="${esc([m.name, m.description, ...(m.tags || [])].join(" ").toLowerCase())}"><b>${esc(m.name)}</b><span class="muted">${esc(short(m.description || "", 90))}</span>
-          <span class="muted" style="font-size:11px">${moveParts(m).map((p) => `${parts.includes(p) ? "✓" : "✕"} ${esc(p)}`).join(" · ")}</span></button>`).join("") || `<div class="muted">All the catalog's movements are on it. Make a new one with ＋ New movement.</div>`}</div>`;
+          <span class="muted" style="font-size:11px">${moveParts(m).map((p) => `${parts.includes(p) ? "✓" : "✕"} ${esc(p)}`).join(" · ")}</span></button>`).join("") || `<div class="muted">No other movement in the catalog moves its parts (${esc(parts.join(", "))}). Make one with ＋ New movement: movements made for other parts are there to start from.</div>`}</div>`;
       return;
     }
     if (MV.mode === "new") {
+      // (2026-12-01) the catalog's movements made for other parts: one can be the start of the new one (its steps copied, to
+      // point at this picture's parts)
+      const others = (S.movements || []).filter((m) => !m.action && !moveFits(m, parts)), from = MV.newFrom ? movementOf(MV.newFrom) : null;
       sel.innerHTML = `<div class="row between"><b>A new movement</b><button type="button" class="ghost small mv-back">Cancel</button></div><div class="muted" style="font-size:12px">It goes into Catalog → Templates → Movements first (so any picture can use it), then onto this one. It plays above as you change it.</div>
-        ${movementForm({ steps: [{ part: parts.find((p) => !p.startsWith("mouth")) || parts[0] || "head", kind: "swing" }] })}<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="small mv-new-save">Save to the catalog and add</button></div>`;
+        ${others.length ? `<details class="mv-others" ${MV.newFrom ? "open" : ""}><summary>Start from a movement made for other parts (${others.length})</summary><div class="muted" style="font-size:12px;margin:4px 0">They don't move any part this picture has (${esc(parts.join(", "))}). Pick one to copy its steps, then point each step at one of its parts.</div>
+          <div class="mv-pick">${others.map((m) => `<button type="button" class="mv-card ${MV.newFrom === m.id ? "on" : ""}" data-from="${esc(m.id)}"><b>${esc(m.name)}</b><span class="muted">${esc(short(m.description || "", 80))}</span><span class="muted" style="font-size:11px">${moveParts(m).map((p) => `✕ ${esc(p)}`).join(" · ")}</span></button>`).join("")}</div></details>` : ""}
+        ${movementForm(from ? { name: `${from.name} (for this)`.slice(0, 40), description: from.description || "", steps: structuredClone(from.steps || []), when: from.when, ...(from.once ? { once: true } : {}) } : { steps: [{ part: parts.find((p) => !p.startsWith("mouth")) || parts[0] || "head", kind: "swing" }] })}<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="small mv-new-save">Save to the catalog and add</button></div>`;
       wireMovementForm(sel, () => { clearTimeout(drawSel.t); drawSel.t = setTimeout(play, 400); });
       return;
     }
@@ -4389,7 +4394,9 @@ function wireMovesPanel(root, x, opts = {}) {
     if (e.target.closest(".msx-add")) { const a = sfxAudio()[0], c = cur(); if (!a) return; setSfx(c, [...(c.sfx || []), { audio: a.id, when: "start" }]); tidy(); draw(); play(); return; }
     if (e.target.closest(".msx-del")) { const c = cur(), k = Number(e.target.closest(".msx-row").dataset.i); setSfx(c, (c.sfx || []).filter((_, j) => j !== k)); tidy(); draw(); play(); return; }
     if (e.target.closest(".msx-play")) { const r = e.target.closest(".msx-row"), a = audioOf($(".msx-aud", r).value); if (a) playToggle(`msx:${r.dataset.i}:${a.id}`, audUrl(a), { btn: e.target.closest(".msx-play") }); return; }
-    if (e.target.closest(".mv-new")) { MV.mode = "new"; drawSel(); play(); return; }
+    if (e.target.closest(".mv-new")) { MV.mode = "new"; MV.newFrom = ""; drawSel(); play(); return; }
+    const from = e.target.closest("[data-from]");   // New movement, started from one made for other parts
+    if (from) { MV.newFrom = MV.newFrom === from.dataset.from ? "" : from.dataset.from; drawSel(); play(); return; }
     if (e.target.closest(".mv-back")) { MV.mode = ""; drawSel(); return; }
     if (e.target.closest(".mvs-del")) { st.custom.splice(Number(MV.sel.slice(1)), 1); MV.sel = "talk"; draw(); play(); return; }
     if (e.target.closest(".mv-new-save")) {
@@ -4745,6 +4752,10 @@ function drawBoard(mode = "character", opts = {}) {
   MV.id = "";   // its Movements start empty (a picture being changed: its own)
   if (b.edit) { MV.id = "draft-" + mode; MV.st = structuredClone(b.edit.moves || {}); }
   b.gone = new AbortController();   // the desk's own listeners on the shared pop-up body end when it closes
+  // (2026-12-01) a scene's moving elements (a rigged picture added to it: e1, e2…), each one's own movements, the scene
+  // timeline that combines them, and the scene's other moves; built (Skeleton → Build a scene) or drawn
+  b.build = !!opts.build; b.els = {}; b.elMoves = {}; b.timeline = []; b.ownCustom = [];
+  b.newEl = () => { let n = 1; while (b.els[`e${n}`]) n++; return `e${n}`; };
   modal(dcBoardHtml(b), (fd) => dcSave(b, fd), { cls: "wide xwide", onClose: () => { b.gone.abort(); $(".tp-stage", $("#modal-body"))?._stop?.(); } });
   b.root = $("#modal-body"); b.svg = $(".dc-svg", b.root); b.L = (k) => $(`g[data-layer="${k}"]`, b.svg);
   wireTagEditors(b.root);
@@ -4755,8 +4766,17 @@ function drawBoard(mode = "character", opts = {}) {
   dcWireLayers(b);
   dcExport(b);
   dcWireTabs(b);
+  b.sceneMoves = () => dcSceneMoves(b);
   b.drawPresets(); b.showMouth(); b.counts(); b.objPv();
   if (b.edit) b.loadForEdit(b.edit);
+  if (b.build) {   // Build a scene: a sky and the ground to start with; items are added from the shapes and dragged into place
+    const ci = (n) => b.PRE.findIndex(([c]) => c === n);
+    b.putPreset(ci("Skies"), 0, true); b.putPreset(ci("Ground and water"), 0, true);
+    const cat = ci("Sun, moon, clouds"); if (cat >= 0) { b.st.cat = cat; $(".dc-cats", b.root).value = String(cat); b.drawPresets(); }
+    b.select(null); b.st.undo = []; b.st.redo = []; b.histBtns(); MODAL.dirty = false;
+    $(".sb-sky", b.root)?.addEventListener("change", (e) => b.putPreset(ci("Skies"), Number(e.target.value), true));
+    $(".sb-ground", b.root)?.addEventListener("change", (e) => b.putPreset(ci("Ground and water"), Number(e.target.value), true));
+  }
 }
 // Which desk a picture of yours opens on: a character (rigged, or tagged character), a place, or else an object.
 const deskModeOf = (im) => (im.tags || []).includes("place") || (im.tags || []).includes("background") ? "scene" : (im.tags || []).includes("character") || (im.rig || []).some((p) => ["head", "arm-l", "arm-r", "leg-l", "leg-r"].includes(p)) ? "character" : "object";
@@ -4777,10 +4797,11 @@ function dcState(mode) {
 // The drawing desk's pop-up: Drawing desk, Movements and Details tabs
 function dcBoardHtml(b) {
   const { mode, M, W, H, LAYERS, PRE, KIND_TAG, st, layerBtn } = b;
-  return `<h2>${b.edit ? `Change “${esc(b.edit.name)}”` : esc(M.title)}</h2>
-    ${tabBar([["desk", "Drawing desk"], ...(mode !== "scene" ? [["moves", "Movements"]] : []), ["details", "Details"]], "desk", { attr: "dct", cls: "imp-tabs dc-tabs", label: "Making it" })}
+  const ci = (n) => PRE.findIndex(([c]) => c === n), opts = (n) => (PRE[ci(n)]?.[1] || []).map(([nm], i) => `<option value="${i}">${esc(nm)}</option>`).join("");
+  return `<h2>${b.edit ? `Change “${esc(b.edit.name)}”` : b.build ? "🏞 Build a scene" : esc(M.title)}</h2>
+    ${tabBar([["desk", b.build ? "Scene" : "Drawing desk"], ["moves", "Movements"], ["details", "Details"]], "desk", { attr: "dct", cls: "imp-tabs dc-tabs", label: "Making it" })}
     <div class="dc-pane" data-dcp="desk"><div class="dc-wrap"><div class="dc-left">
-      <div class="dc-tools">${DC_TOOLS.map(([k, ic, tip]) => `<button type="button" class="tog dc-tool" data-tool="${k}" aria-pressed="${k === st.tool}" data-tip="${esc(tip)}">${ic}</button>`).join("")}
+      <div class="dc-tools">${DC_TOOLS.filter(([k]) => !b.build || k === "select" || k === "fill").map(([k, ic, tip]) => `<button type="button" class="tog dc-tool" data-tool="${k}" aria-pressed="${k === st.tool}" data-tip="${esc(tip)}">${ic}</button>`).join("")}
         <span class="dc-sep"></span><label class="dc-col" data-tip="Fill colour (of new shapes, and of the selected one)">Fill<input type="color" class="dc-fill" value="${st.fill}"></label>
         <label class="dc-col" data-tip="Line colour">Line<input type="color" class="dc-stroke" value="${st.stroke}"></label>
         <label class="dc-col" data-tip="Line width (0 = no line)">Width<input type="number" class="dc-sw" min="0" max="20" step="0.5" value="${st.sw}" style="width:52px"></label>
@@ -4792,16 +4813,19 @@ function dcBoardHtml(b) {
       <div class="dc-board"><svg class="dc-svg mode-${mode}" tabindex="0" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
         <g class="dc-guide" pointer-events="none" opacity=".2">${M.guide}</g>${LAYERS.map(([k]) => `<g data-layer="${k}"></g>`).join("")}</svg></div>
       <div class="row" style="gap:10px;margin-top:6px;flex-wrap:wrap"><label class="check" style="margin:0"><input type="checkbox" class="dc-guide-on" checked> Show the guide</label>
+        <label class="check" style="margin:0"><input type="checkbox" class="dc-solo"> Edit selected layer ${help("Only the shapes on the layer you draw on can be picked, moved or changed; the other layers can't be touched. Pick another layer in Layer you draw on to work there.")}</label>
+        <label class="row" style="gap:6px;margin:0;font-weight:400">Other layers <select class="dc-others" style="width:auto" aria-label="Other layers"><option value="show">Show</option><option value="dim">Dim</option><option value="hide">Hide</option></select></label>
         ${mode === "character" ? `<button type="button" class="ghost small dc-start" data-tip="Start from a built character (its shapes go on the right layers), to change it">Start from a built character</button>` : ""}
         <button type="button" class="ghost small dc-clear">Clear all</button></div></div>
     <div class="dc-right">
-      <label>Ready-made shapes <span class="muted" style="font-weight:400">(click to add, then move, resize or recolour)</span></label>
+      ${b.build ? `<div class="ss-grid"><label>Sky</label><select class="sb-sky">${opts("Skies")}</select><label>Ground</label><select class="sb-ground">${opts("Ground and water")}</select></div>
+        <div class="muted" style="font-size:12px;margin:6px 0 10px">Add items below: clouds, the sun, hills, houses, trees, or ★ your own pictures (rigged ones, like birds or a city with window lights, bring their movements). Then drag each into place; − and ＋ resize the one picked. Their movements are in the Movements tab.</div>` : ""}
+      <label>${b.build ? "Add items" : "Ready-made shapes"} <span class="muted" style="font-weight:400">(click to add, then move, resize or recolour)</span></label>
       <select class="dc-cats" aria-label="Which ready-made shapes">${PRE.map(([c], i) => `<option value="${i}" ${i === 0 ? "selected" : ""}>${esc(c)}</option>`).join("")}<option value="mine">★ Your SVGs (your own SVG images, to reuse)</option></select>
       <input type="search" class="dc-mine-q" placeholder="Search your SVGs…" hidden style="margin-top:6px">
       <div class="dc-presets"></div>
       <label>Layer you draw on</label><select class="dc-layers" aria-label="Layer you draw on">${LAYERS.map(layerBtn).join("")}</select>
       <div class="muted dc-layer-n" style="font-size:12px;margin-top:3px"></div>
-      <label class="check" style="margin:6px 0 0"><input type="checkbox" class="dc-solo"> Only this layer ${help("The other layers are dimmed and can't be picked or moved, so you work on this layer's shapes only. Switch layers above to work on another.")}</label>
       <details class="dc-order" style="margin-top:8px"><summary>Reorder layers</summary><div class="muted" style="font-size:12px;margin:4px 0 6px">Drag a layer up to bring it to the front, down to send it back.${mode === "character" ? " The saved character keeps this order. Held items stay in their arm and face parts (eyes, mouths, brows) in the head, so they move with them: their order counts among themselves." : ""}</div><div class="dc-order-list"></div></details>
       <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small dc-addpart" data-tip="Add a part that moves (a tail, wings, ears…) as a layer of its own">＋ A movable part</button>${help(`A movable part is a layer that moves in scenes as a named part. Only parts listed in Catalog → Templates → Movable aspects with the tag “${KIND_TAG}” can be added here; add new kinds of part there first. Movements (the next tab) then move them.`)}</div>
       <div class="muted" style="font-size:12px;margin-top:6px">${esc(M.note)}</div></div></div></div>
@@ -4814,6 +4838,81 @@ function dcBoardHtml(b) {
       <div>${mode === "object" ? `<div class="dc-objpv"></div>` : previewBox("tp-mid")}</div></div></div>
     <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${b.edit ? "Save changes" : "Add to my images"}</button></div>`;
 }
+// A scene's Movements tab (2026-12-01): 🧩 Elements, each moving element's own movements (as on its picture: on or off,
+// speed, amount, more added), and 🎬 Scene timeline, which combines them: each entry one element's movement from a time
+// (or after another ends), for some seconds or till the end, overlapping as they like; ▶ plays the scene with them.
+function sceneMovesPane(b) {
+  const { root, svg } = b, pane = $('[data-dcp="moves"]', root);
+  const on = [...new Set($$("[data-el]", svg).map((x) => x.dataset.el))].filter((e) => b.els[e]);
+  const ui = b.smUi ||= { tab: "els", el: "" };
+  if (!on.includes(ui.el)) ui.el = on[0] || "";
+  $(".tp-stage", pane)?._stop?.();
+  if (!on.length) { pane.innerHTML = `<div class="muted" style="padding:12px">No moving elements yet. In ${b.build ? "Add items" : "Ready-made shapes"} pick ★ Your SVGs and add a rigged picture (🦴: birds, a city with window lights…): it comes in as an element with its movements, and they show here.</div>`; return; }
+  const nameOf = (e) => `${b.els[e].name} (${e})`, partsOf = (e) => b.els[e]?.parts || [];
+  const mvs = (e) => (S.movements || []).filter((m) => !m.action).sort((p, q) => (moveFits(q, partsOf(e)) - moveFits(p, partsOf(e))) || p.name.localeCompare(q.name));
+  const row = (t, i) => `<div class="sm-row" data-i="${i}"><b class="sm-n">${i + 1}</b>
+      <select class="sm-e" aria-label="Element">${on.map((e) => `<option value="${e}" ${t.element === e ? "selected" : ""}>${esc(nameOf(e))}</option>`).join("")}</select>
+      <select class="sm-m" aria-label="Movement"><option value="">Pick a movement…</option>${mvs(t.element).map((m) => `<option value="${esc(m.id)}" ${t.movement === m.id ? "selected" : ""}>${moveFits(m, partsOf(t.element)) ? "" : "✕ "}${esc(m.name)}</option>`).join("")}</select>
+      <select class="sm-after" aria-label="Starts"><option value="">starts at</option>${b.timeline.slice(0, i).map((_, k) => `<option value="${k}" ${t.after === k ? "selected" : ""}>starts after #${k + 1} ends</option>`).join("")}</select>
+      <span class="sm-at" ${t.after != null ? "hidden" : ""}><input type="number" class="sm-from" min="0" max="600" step="0.1" value="${t.from ?? 0}" aria-label="Starts at (seconds)"> s</span>
+      <span>for <input type="number" class="sm-for" min="0.1" max="600" step="0.1" value="${t.to != null ? +(t.to - (t.from || 0)).toFixed(2) : ""}" placeholder="till the end" aria-label="For (seconds)"> s</span>
+      <button type="button" class="ghost small icon-only sm-del" aria-label="Take it off" data-tip="Take it off">✕</button></div>`;
+  pane.innerHTML = `${tabBar([["els", "🧩 Elements"], ["tl", "🎬 Scene timeline"]], ui.tab, { attr: "smt", cls: "imp-tabs", label: "Scene movements" })}
+    <div class="sm-p" data-smp="els" ${ui.tab === "els" ? "" : "hidden"}><div class="ss-grid" style="margin:8px 0"><label>Showing</label><select class="sm-el" aria-label="Which element">${on.map((e) => `<option value="${e}" ${e === ui.el ? "selected" : ""}>${esc(nameOf(e))}</option>`).join("")}</select></div>
+      <div class="muted" style="font-size:12px;margin-bottom:6px">This element's own movements, always on in the scene (as on its picture): turn one off, change its speed or amount, or add more. Combine them over time in 🎬 Scene timeline.</div><div class="sm-elpane"></div></div>
+    <div class="sm-p" data-smp="tl" ${ui.tab === "tl" ? "" : "hidden"}><div class="muted" style="font-size:12px;margin:8px 0">Combine the elements' movements over time: each starts at a time or after another ends, and runs for some seconds or till the end. They can overlap (birds flap while the lights flicker) or follow each other. ✕ in a list: that movement doesn't fit the element's parts.</div>
+      <div class="sm-rows">${b.timeline.map(row).join("") || `<div class="muted" style="font-size:12px">Nothing on the timeline yet.</div>`}</div>
+      <div class="row" style="gap:6px;margin-top:8px"><button type="button" class="ghost small sm-add">＋ A movement on the timeline</button></div>
+      <div class="sm-pvw" style="margin-top:10px;max-width:260px">${previewBox("tp-mid")}</div><div class="muted" style="font-size:12px">▶ plays the scene with its elements' movements and the timeline (8 s).</div></div>`;
+  wireTabBar(pane, "smt", (k) => { ui.tab = k; if (k !== "tl") $(".sm-pvw .tp-stage", pane)?._stop?.(); }, { panes: [".sm-p", "data-smp"] });
+  const showEl = () => {   // the element's own movements, in the same panel a picture's are changed in
+    const e = ui.el, box = $(".sm-elpane", pane);
+    MV.st = b.elMoves[e] ||= { moves: {}, custom: [] }; MV.sel = "c0"; MV.mode = MV.st.custom.length ? "" : "add";   // none yet: the list to add from
+    const x = { id: `draft-scene-${e}`, name: b.els[e].name, rig: partsOf(e), tags: imageOf(b.els[e].src)?.tags || [], moves: MV.st };
+    box.innerHTML = movesPanel(x, true);
+    wireMovesPanel(box, x, { embedded: true, noActs: true, parts: () => partsOf(e), pic: () => ({ svg: b.els[e].svg || "" }) });
+  };
+  showEl();
+  $(".sm-el", pane).addEventListener("change", (e) => { ui.el = e.target.value; showEl(); });
+  const rows = $(".sm-rows", pane), redraw = () => { ui.tab = "tl"; sceneMovesPane(b); }, dirty = () => { MODAL.dirty = true; };
+  rows.addEventListener("change", (ev) => {
+    const r = ev.target.closest(".sm-row"); if (!r) return;
+    const i = Number(r.dataset.i), t = b.timeline[i];
+    if (ev.target.matches(".sm-e")) { t.element = ev.target.value; const mm = movementOf(t.movement); if (t.movement && (!mm || !moveFits(mm, partsOf(t.element)))) t.movement = ""; dirty(); return redraw(); }
+    if (ev.target.matches(".sm-m")) t.movement = ev.target.value;
+    if (ev.target.matches(".sm-after")) { if (ev.target.value === "") delete t.after; else t.after = Number(ev.target.value); dirty(); return redraw(); }
+    const from = Math.max(0, Number($(".sm-from", r).value) || 0), len = $(".sm-for", r).value === "" ? null : Math.max(0.1, Number($(".sm-for", r).value) || 0.1);
+    t.from = t.after != null ? 0 : from; if (len == null) delete t.to; else t.to = +(t.from + len).toFixed(2);
+    dirty();
+  });
+  rows.addEventListener("click", (ev) => {
+    const d = ev.target.closest(".sm-del"); if (!d) return;
+    const i = Number(d.closest(".sm-row").dataset.i);
+    b.timeline.splice(i, 1);
+    b.timeline.forEach((t) => { if (t.after === i) delete t.after; else if (t.after > i) t.after -= 1; });
+    dirty(); redraw();
+  });
+  $(".sm-add", pane).addEventListener("click", () => {
+    if (b.timeline.length >= 40) return toast("At most 40 movements on the timeline.");
+    b.timeline.push({ element: ui.el || on[0], movement: "", from: 0, to: 3 }); dirty(); redraw();
+  });
+  wirePreviewBox($(".sm-pvw .tp-pv", pane), () => {   // the scene as it will move in a video
+    const name = $("[name=name]", root).value || "Scene", u = "/draft-scene.svg";
+    SVG_TEXT[u] = b.exportSvg(name); URL_MOVES[u] = b.sceneMoves();
+    return [{ ...(tplOf("place-reveal")?.slots || soloSlots(blockOf("slow-zoom-in") || {})) }, {}, { place: u, chars: [], text: "", narration: "" }, 8];
+  });
+}
+// A scene's movements as saved (2026-12-01): its other moves, each element's own (tagged with it) and its timeline (an
+// "after" kept pointing at the same entry when one before it was taken out with its element)
+function dcSceneMoves(b) {
+  const on = new Set($$("[data-el]", b.svg).map((x) => x.dataset.el).filter((e) => b.els[e]));
+  const kept = b.timeline.map((t, i) => [t, i]).filter(([t]) => on.has(t.element) && t.movement), map = new Map(kept.map(([, i], k) => [i, k]));
+  const tl = kept.map(([t]) => { const x = { element: t.element, movement: t.movement, from: Math.max(0, Number(t.from) || 0) };
+    if (t.to != null && t.to > x.from) x.to = t.to;
+    if (t.after != null && map.has(t.after) && map.get(t.after) < kept.findIndex(([y]) => y === t)) x.after = map.get(t.after);
+    return x; });
+  return { custom: [...b.ownCustom, ...[...on].flatMap((e) => (b.elMoves[e]?.custom || []).map((c) => ({ ...c, element: e }))), ...tl] };
+}
 // Add to my images: the drawing as SVG code (rigged when it has moving parts), its description and movements
 async function dcSave(b, fd) {
   const { mode, root, showTab, exportSvg } = b;
@@ -4823,7 +4922,7 @@ async function dcSave(b, fd) {
   if (b.edit) {   // a picture of yours: its drawing replaced (the one before is kept: Edit → Drawing desk → Undo), then its details and movements
     const id = b.edit.id, d0 = await call("POST", `images/${id}/svg`, { svg: exportSvg(name) }).catch(() => null);
     if (!d0) return false;
-    const desc = String(fd.get("description") || "").trim(), mv = MV.id === "draft-" + mode ? MV.st : null;
+    const desc = String(fd.get("description") || "").trim(), mv = mode === "scene" ? b.sceneMoves() : MV.id === "draft-" + mode ? MV.st : null;
     await call("POST", `images/${id}`, { name, tags: String(fd.get("tags") || ""), description: desc, ...(d0.rig && mv ? { moves: { ...(Object.keys(mv.moves || {}).length ? { moves: mv.moves } : {}), ...((mv.custom || []).length ? { custom: mv.custom } : {}) } } : {}) }).catch(() => null);
     MV.id = ""; await refresh(true);
     toast(`“${name}” changed${d0.rig ? `: rigged (${rigSummary(d0.rig)})` : ""}. The drawing before is kept (Edit → Drawing desk → Undo).`);
@@ -4831,7 +4930,7 @@ async function dcSave(b, fd) {
   }
   const d = await call("POST", "images/code", { name, tags: String(fd.get("tags") || ""), svg: exportSvg(name) }).catch(() => null);
   if (!d) return false;
-  const desc = String(fd.get("description") || "").trim(), mv = MV.id === "draft-" + mode ? MV.st : null, tidyMv = mv ? { ...(Object.keys(mv.moves || {}).length ? { moves: mv.moves } : {}), ...((mv.custom || []).length ? { custom: mv.custom } : {}) } : {};
+  const desc = String(fd.get("description") || "").trim(), mv = mode === "scene" ? b.sceneMoves() : MV.id === "draft-" + mode ? MV.st : null, tidyMv = mv ? { ...(Object.keys(mv.moves || {}).length ? { moves: mv.moves } : {}), ...((mv.custom || []).length ? { custom: mv.custom } : {}) } : {};
   if (desc || (d.rig && Object.keys(tidyMv).length)) await call("POST", `images/${d.id}`, { ...(desc ? { description: desc } : {}), ...(d.rig && Object.keys(tidyMv).length ? { moves: tidyMv } : {}) }).catch(() => null);
   MV.id = "";
   toast(d.rig ? `“${d.name}” added: rigged (${rigSummary(d.rig)})${Object.keys(tidyMv).length ? ", with its movements" : ""}` : `“${d.name}” added to SVG and code images`);
@@ -4908,8 +5007,19 @@ function dcWirePresets(b) {
       g.appendChild(inner); g.dataset.shape = "1"; setOps(g, []); L(layer).appendChild(g); return g; };
     pushUndo();
     let last = null;
-    const layerIds = LAYERS.map(([k]) => k), parts = mode === "character" ? [...src.querySelectorAll("[id]")].filter((x) => layerIds.includes(x.id.slice(pre.length + 3)) && x.id.startsWith(pre + "ps-")) : [];
-    if (parts.length) {   // a rigged drawing: each part onto its own layer, deepest first (eyes and mouth out of the head)
+    // a scene: a rigged picture comes in as a moving element (its parts e1-wing-l…), with its movements (2026-12-01)
+    const asEl = mode === "scene" && (im.rig || []).length > 0;
+    if (asEl) {
+      const e = b.newEl();
+      src.querySelectorAll("[id]").forEach((x) => { const id0 = x.id.slice(pre.length); if (id0.startsWith("ps-")) x.id = `ps-${e}-${id0.slice(3)}`; });
+      last = group(st.layer, [...src.childNodes].filter((n) => n.nodeType === 1 && !["title", "desc", "metadata"].includes(n.nodeName)));
+      Object.assign(last.dataset, { el: e, src: im.id, name: im.name });
+      b.els[e] = { name: im.name, src: im.id, parts: [...im.rig], svg: text };
+      b.elMoves[e] = { moves: {}, custom: structuredClone((im.moves?.custom || []).filter((c) => !c.element && c.from == null)) };
+      toast(`“${im.name}” added as a moving element (${e}): its movements are in the Movements tab. Drag it into place.`);
+    }
+    const layerIds = LAYERS.map(([k]) => k), parts = !asEl && mode === "character" ? [...src.querySelectorAll("[id]")].filter((x) => layerIds.includes(x.id.slice(pre.length + 3)) && x.id.startsWith(pre + "ps-")) : [];
+    if (asEl) { /* placed above */ } else if (parts.length) {   // a rigged drawing: each part onto its own layer, deepest first (eyes and mouth out of the head)
       parts.reverse().forEach((x) => { const k = x.id.slice(pre.length + 3); x.remove(); last = group(k, [...x.childNodes]) || last; });
       const rest = [...src.childNodes].filter((n) => n.nodeType === 1 && !["title", "desc", "metadata"].includes(n.nodeName));
       if (rest.length) group(layerIds.includes("body") ? "body" : st.layer, rest);
@@ -4937,6 +5047,20 @@ function dcWirePresets(b) {
     const place = same ? "" : `translate(${((W - vb[2] * f) / 2).toFixed(1)} ${((H - vb[3] * f) / 2).toFixed(1)}) scale(${f.toFixed(4)}) translate(${-vb[0]} ${-vb[1]})`;
     let defs = [...src.querySelectorAll("defs")].map((x) => { x.remove(); return x.outerHTML; }).join("");
     LAYERS.forEach(([k]) => { L(k).innerHTML = ""; });
+    if (mode === "scene") {   // (2026-12-01) its moving elements, its elements' movements and its timeline
+      const cu = im.moves?.custom || [], at = LAYERS.some(([k]) => k === "middle") ? "middle" : st.layer;
+      b.els = {}; b.elMoves = {}; b.timeline = cu.filter((c) => c.element && c.from != null).map((c) => ({ ...c })); b.ownCustom = cu.filter((c) => !c.element);
+      for (const x of [...src.querySelectorAll("[data-el]")]) {
+        const e = x.dataset.el, s0 = imageOf(x.dataset.src);
+        x.remove();
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g"), inn = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        if (place) inn.setAttribute("transform", place);
+        inn.appendChild(document.importNode(x, true)); g.appendChild(inn); g.dataset.shape = "1"; setOps(g, []); L(at).appendChild(g);
+        const parts = s0?.rig || [...x.querySelectorAll(`[id^="ps-${e}-"]`)].map((y) => y.id.slice(e.length + 4));
+        b.els[e] = { name: x.dataset.name || s0?.name || e, src: x.dataset.src || "", parts, svg: s0 ? await fetch("/" + String(s0.url).replace(/^\//, "")).then((r) => r.ok ? r.text() : "").catch(() => "") : "" };
+        b.elMoves[e] = { moves: {}, custom: cu.filter((c) => c.element === e && c.from == null).map(({ element, ...c }) => c) };
+      }
+    }
     const layerOf = (id) => { const k = String(id || "").replace(/^ps-/, ""); return String(id || "").startsWith("ps-") && ensureLayer(k) ? k : null; };
     const inLayerless = (x) => { for (let p = x.parentElement; p && p !== src; p = p.parentElement) if (p.id?.startsWith("ps-") && !layerOf(p.id)) return true; return false; };
     const parts = mode === "character" || [...src.querySelectorAll('[id^="ps-"]')].some((x) => layerOf(x.id)) ? [...src.querySelectorAll('[id^="ps-"]')].filter((x) => layerOf(x.id) && !inLayerless(x)) : [];
@@ -4966,6 +5090,7 @@ function dcWirePresets(b) {
     const has = (k) => LAYERS.some(([x]) => x === k), backL = mode === "character" ? "hair-back" : has("back") ? "back" : st.layer, mainL = mode === "character" ? "body" : has("main") ? "main" : st.layer;
     put(backL, rest.filter((n) => back.has(n)));
     put(mainL, rest.filter((n) => !back.has(n)));
+    if (mode === "scene") $$("[data-el]", svg).forEach((x) => { const sh = x.closest("[data-shape]"); sh?.parentNode.appendChild(sh); });   // its moving elements in front of the rest (2026-12-01)
     Object.entries(pivots).forEach(([k, pv]) => { try { const bb = L(k).getBBox(); if (pv.length === 2 && pv.every(Number.isFinite)) b.keepPivot[k] = { pv, box: [bb.x, bb.y, bb.width, bb.height] }; } catch { /* hidden */ } });
     st.undo = []; st.redo = []; MODAL.dirty = false;
     $$(".dc-tool", root).forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.tool === "select"))); st.tool = "select"; svg.style.cursor = "default";
@@ -4987,9 +5112,14 @@ function dcWirePresets(b) {
     const mine = e.target.closest("[data-mine]");
     if (mine) { const im = imageOf(mine.dataset.mine); if (im) addMine(im); return; }
     const b = e.target.closest("[data-pre]"); if (!b) return;
+    addPreset(st.cat, Number(b.dataset.pre));
+  });
+  // a ready-made shape onto its layer(s); clear: that layer emptied first (Build a scene's sky and ground)
+  function addPreset(ci, ii, clear = false) {
     pushUndo();
-    const [, parts] = PRE[st.cat][1][Number(b.dataset.pre)];
+    const [, parts] = PRE[ci][1][ii];
     let last = null;
+    if (clear) parts.forEach(([layer0]) => { const k = layer0 || st.layer; if (LAYERS.some(([x]) => x === k)) L(k).innerHTML = ""; });
     for (const [layer0, markup] of parts) {
       const layer = layer0 || st.layer;   // "": the layer you're on (the animal parts)
       if (!ensureLayer(layer) && !LAYERS.some(([k]) => k === layer)) continue;   // an expression set adds the face's position layers it needs
@@ -5002,7 +5132,8 @@ function dcWirePresets(b) {
     setLayer(layer);
     $$(".dc-tool", root).forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.tool === "select"))); st.tool = "select"; svg.style.cursor = "default";
     showMouth(); select(last); refresh();
-  });
+  }
+  b.putPreset = addPreset;
   b.drawPresets = drawPresets;
 }
 // The tools: drawing and moving shapes on the board, the keys, colours and line width, and the selected shape's buttons
@@ -5105,7 +5236,12 @@ function dcWireSelection(b) {
   $(".dc-front", root).onclick = () => { if (!st.sel) return; pushUndo(); st.sel.parentNode.appendChild(st.sel); refresh(); };
   $(".dc-fwd", root).onclick = () => { const n = st.sel?.nextElementSibling; if (!n) return toast("Already in front in its layer"); pushUndo(); n.after(st.sel); refresh(); };   // one step (2026-12-01)
   $(".dc-back", root).onclick = () => { const p = st.sel?.previousElementSibling; if (!p) return toast("Already at the back of its layer"); pushUndo(); p.before(st.sel); refresh(); };
-  $(".dc-dup", root).onclick = () => { if (!st.sel) return; pushUndo(); const c = st.sel.cloneNode(true); const o = ops(c); o.unshift(["t", 6, 6]); setOps(c, o); st.sel.after(c); select(c); refresh(); };
+  $(".dc-dup", root).onclick = () => { if (!st.sel) return; pushUndo(); const c = st.sel.cloneNode(true); const o = ops(c); o.unshift(["t", 6, 6]); setOps(c, o);
+    const eln = c.matches("[data-el]") ? c : c.querySelector("[data-el]");   // a moving element: a new one, with its own name and movements
+    if (eln && b.els[eln.dataset.el]) { const e0 = eln.dataset.el, e = b.newEl();
+      c.querySelectorAll("[id]").forEach((x) => { if (x.id === `ps-${e0}`) x.id = `ps-${e}`; else if (x.id.startsWith(`ps-${e0}-`)) x.id = `ps-${e}-${x.id.slice(e0.length + 4)}`; });
+      eln.dataset.el = e; b.els[e] = { ...b.els[e0] }; b.elMoves[e] = structuredClone(b.elMoves[e0] || { moves: {}, custom: [] }); }
+    st.sel.after(c); select(c); refresh(); };
   $(".dc-mirror", root)?.addEventListener("click", () => {   // a copy flipped across the middle, on the other side's layer (left arm ↔ right arm)
     if (!st.sel) return; pushUndo();
     const c = st.sel.cloneNode(true), from = st.sel.parentNode.dataset.layer, o = ops(c);
@@ -5120,7 +5256,10 @@ function dcWireLayers(b) {
   const { mode, LAYERS, KIND_TAG, ASPECT_LAYER, st, root, svg, L, setOps, pushUndo, counts, setLayer, showMouth, select, refresh } = b;
   $(".dc-layers", root).addEventListener("change", (e) => b.setLayer(e.target.value));
   // Only this layer: the others dimmed and out of reach
-  b.soloNow = () => { const on = !!$(".dc-solo", root)?.checked; svg.classList.toggle("dc-solo-on", on); LAYERS.forEach(([k]) => L(k)?.classList.toggle("dc-cur", k === st.layer)); };
+  b.soloNow = () => { const on = !!$(".dc-solo", root)?.checked, oth = $(".dc-others", root)?.value || "show";
+    svg.classList.toggle("dc-solo-on", on); svg.classList.toggle("dc-oth-dim", oth === "dim"); svg.classList.toggle("dc-oth-hide", oth === "hide");
+    LAYERS.forEach(([k]) => L(k)?.classList.toggle("dc-cur", k === st.layer)); };
+  $(".dc-others", root).addEventListener("change", () => b.soloNow());
   $(".dc-solo", root).addEventListener("change", () => { if (st.sel && $(".dc-solo", root).checked && st.sel.closest("g[data-layer]")?.dataset.layer !== st.layer) select(null); b.soloNow(); });
   // Reorder layers: drag a name; the top of the list is the front. A character's body keeps the rig's order (its added
   // movable parts can move among themselves).
@@ -5212,7 +5351,11 @@ function dcWireLayers(b) {
 function dcExport(b) {
   const { mode, M, W, H, LAYERS, ASPECT_LAYER, root, L, keepPivot } = b;
   // the drawing as SVG code. A character: layers become its rig parts (ps-…), each turning where it joins the body.
-  const inner = (k) => [...L(k).children].map((x) => { const c = x.cloneNode(true); c.classList.remove("dc-on"); c.removeAttribute("class"); [c, ...c.querySelectorAll("[data-shape]")].forEach((y) => { delete y.dataset.shape; delete y.dataset.ops; delete y.dataset.mainfill; delete y.dataset.mainstroke; }); return c.outerHTML; }).join("");
+  const inner = (k) => [...L(k).children].map((x) => { const c = x.cloneNode(true); c.classList.remove("dc-on"); c.removeAttribute("class"); [c, ...c.querySelectorAll("[data-shape]")].forEach((y) => { delete y.dataset.shape; delete y.dataset.ops; delete y.dataset.mainfill; delete y.dataset.mainstroke; });
+    [c, ...c.querySelectorAll("[data-el]")].filter((y) => y.dataset?.el).forEach((y) => {   // a scene's moving element: its parts in a group of its own (ps-e1)
+      const e = y.dataset.el; if ([...y.children].some((z) => z.id === `ps-${e}`)) return;
+      const w = document.createElementNS("http://www.w3.org/2000/svg", "g"); w.id = `ps-${e}`; while (y.firstChild) w.appendChild(y.firstChild); y.appendChild(w); });
+    return c.outerHTML; }).join("");
   // the drawing desk is measured even while another tab is open (a hidden board has no sizes)
   const exportSvg = (name) => {
     const desk = $('[data-dcp="desk"]', root);
@@ -5260,7 +5403,8 @@ function dcWireTabs(b) {
     return out;
   };
   const showTab = wireTabBar(root, "dct", (k) => {
-    if (k === "moves") {
+    if (k === "moves" && mode === "scene") sceneMovesPane(b);
+    else if (k === "moves") {
       const pane = $('[data-dcp="moves"]', root), name = $("[name=name]", root).value || M.title, parts = partsNow();
       if (!parts.length) { pane.innerHTML = `<div class="muted" style="padding:12px">Draw on a moving layer first (🦴 in the Drawing desk's layers: head, eyes, mouth, arms, legs, or a movable part you add), then choose what it does here.</div>`; return; }
       const x = { id: "draft-" + mode, name, rig: parts, tags: String(root.querySelector('[name="tags"]')?.value || "").split(",").map((t) => t.trim()).filter(Boolean), moves: MV.id === "draft-" + mode ? MV.st : {} };
@@ -5283,7 +5427,8 @@ function dcWireTabs(b) {
 const NSV = {
   skeleton: ["🦴", "Build from skeleton", "Pick skin, hair, clothes and what it holds on a ready body. It comes out rigged: it talks, blinks, waves and walks in scenes.", [
     ["simple", "🧍", "Build a simple character", "Quick: arms and legs move as one piece each (they swing from the shoulder and hip)."],
-    ["jointed", "🤺", "Build a jointed character (elbows & knees)", "Arms bend at the elbow and legs at the knee, for walks with real steps, sword strikes and fights (keys movements, ⚡ Actions)."]]],
+    ["jointed", "🤺", "Build a jointed character (elbows & knees)", "Arms bend at the elbow and legs at the knee, for walks with real steps, sword strikes and fights (keys movements, ⚡ Actions)."],
+    ["scenebuild", "🏞", "Build a scene", "A sky and the ground, then items you add and drag into place: clouds, the sun, hills, houses, trees, or your own pictures. Rigged ones (birds, a city with window lights) bring their movements, set up per element and on a scene timeline."]]],
   scratch: ["✏️", "Draw from scratch", "On the drawing desk: ready-made pieces and your own shapes, each on its own layer.", [
     ["draw", "🧑‍🎨", "Draw a character", "Faces, hair, eyes, mouths, bodies, arms, legs and a held item, each on its own layer. The layers become the rig, so it moves too."],
     ["scene", "🏞", "Draw a scene", "A 9:16 place: skies, sun and moon, mountains, houses, trees, ground and water, in layers from the back to the front."],
@@ -5300,7 +5445,7 @@ function newSvgDialog(group = "") {
     const k = b.dataset.nsv;
     if (NSV[k]?.[3]) return newSvgDialog(k);   // a group: its own choices
     $("#modal").close();
-    setTimeout(() => k === "code" ? svgCodeDialog() : k === "draw" ? drawBoard("character") : k === "scene" ? drawBoard("scene") : k === "object" ? drawBoard("object") : characterBuilder(k === "jointed"), 0);
+    setTimeout(() => k === "code" ? svgCodeDialog() : k === "draw" ? drawBoard("character") : k === "scene" ? drawBoard("scene") : k === "scenebuild" ? drawBoard("scene", { build: true }) : k === "object" ? drawBoard("object") : characterBuilder(k === "jointed"), 0);
   });
 }
 // Build a character: choices on the left, the character talking on the right (the same as in a scene). jointed: its arms
@@ -8310,7 +8455,8 @@ function splitClip(r, c, i) {
 // What a scene is drawn from, as a short signature: its template's blocks, their settings, its pictures and their
 // morphs, its words and subtitles, and its length. Kept with its render; Compile makes a scene again when it differs.
 function sceneSig(parts) {
-  const text = JSON.stringify({ blocks: Object.fromEntries(Object.entries(parts.slots).map(([k, v]) => [k, blockOf(v) || v])), settings: { ...parts.settings, sfx: undefined }, content: parts.content, duration: parts.duration });   // (its sounds are mixed in at the build: they don't change the picture)
+  const pm = svgPlace(parts.content.place).length ? movesOf(parts.content.place) : null;
+  const text = JSON.stringify({ blocks: Object.fromEntries(Object.entries(parts.slots).map(([k, v]) => [k, blockOf(v) || v])), settings: { ...parts.settings, sfx: undefined }, content: parts.content, duration: parts.duration, ...((pm?.custom || []).length ? { placeMoves: pm } : {}) });   // (its sounds are mixed in at the build: they don't change the picture)
   let h1 = 0x811c9dc5, h2 = 0;
   for (let k = 0; k < text.length; k++) { const ch = text.charCodeAt(k); h1 = Math.imul(h1 ^ ch, 16777619) >>> 0; h2 = (h2 * 31 + ch) >>> 0; }
   return h1.toString(36) + h2.toString(36);
@@ -8321,7 +8467,7 @@ async function renderScene(r, c, i) {
   const parts = sceneParts(r, c);
   if (!parts) return null;
   await fitsReady(parts.content.things);
-  await svgChars(elementSvgs(parts.settings));   // rigged background elements: their SVGs, so their parts move
+  await svgChars([...elementSvgs(parts.settings), ...svgPlace(parts.content.place)]);   // rigged background elements and a moving place: their SVGs, so their parts move
   const doc = sceneDoc(parts.slots, parts.settings, { ...parts.content, chars: await svgChars(parts.content.chars), things: await svgChars(parts.content.things || []) }, { duration: parts.duration });
   const html = await withLottie(doc.html), duration = doc.duration;
   toast(`Making ${clipLabel(c, i)} on this Mac: about ${Math.ceil(duration * 4 + 10)} s…`);
@@ -10006,6 +10152,9 @@ function sceneBackground(ctx) {
   const libPic = imageOf(val("background", "picture"));
   const bgVid = !libPic && bg.motion !== "colour" ? content.bgVideo : null;   // a video behind the scene (its BG tab), with the block's blur and the morph
   const place = libPic ? "/" + libPic.url : content.place || "";
+  // (2026-12-01) a place drawn with moving parts (a scene's elements: birds, window lights): drawn as its SVG, so they move
+  const placeSvg = !bgVid && bg.motion !== "colour" && place ? svgChar(place) : null;
+  const placeRig = typeof placeSvg === "object" && placeSvg?.svg && /id\s*=\s*["']ps-/.test(placeSvg.svg) ? scenePlaceRig(ctx, placeSvg.svg, movesOf(place)) : null;
   const bgLook = bgVid ? (() => {
       const pm = content.morphs?.place, fl = [bg.motion === "blur" ? `blur(${num("background", "blur", 6) / 3}cqh) brightness(${1 - num("background", "dim", 30) / 100})` : "", morphFilter(pm, false)].filter(Boolean).join(" ");
       return `background:#000;${fl ? `filter:${fl}` : ""}`;
@@ -10014,7 +10163,7 @@ function sceneBackground(ctx) {
     : place ? (() => {   // the place, with its own morph (focus point, filters) on top of the block's blur
       const pm = libPic ? null : content.morphs?.place, fx = pm?.focus_x ?? 50, fy = pm?.focus_y ?? 50;
       const fl = [bg.motion === "blur" ? `blur(${num("background", "blur", 6) / 3}cqh) brightness(${1 - num("background", "dim", 30) / 100})` : "", morphFilter(pm, false)].filter(Boolean).join(" ");
-      return `background:url('${String(place).replace(/'/g, "%27")}') ${fx}% ${fy}%/cover;${fl ? `filter:${fl}` : ""}`;
+      return `${placeRig ? "background:#0b0c0e;" : `background:url('${String(place).replace(/'/g, "%27")}') ${fx}% ${fy}%/cover;`}${fl ? `filter:${fl}` : ""}`;
     })()
     : "background:radial-gradient(120% 80% at 50% 20%, #2a2f45, #0b0c10)";
   const placeMorph = (place || bgVid) && bg.motion !== "colour" && !libPic ? content.morphs?.place : null;
@@ -10028,8 +10177,25 @@ function sceneBackground(ctx) {
     : bg.motion === "pan" ? (() => { const d = (val("background", "direction") === "right" ? 1 : -1) * num("background", "distance", 10); return A("bg", `from{transform:scale(1.25) translateX(${-d / 2}%)}to{transform:scale(1.25) translateX(${d / 2}%)}`, num("background", "duration", 6), goOn, { neg: true }); })() : "";
   const bgCu = ctx.CU("background", "bg");   // its own movement: made here, before the CSS collects the keyframes (made in sceneHtml it had none)
   const elHtml = sceneElements(ctx, bg.motion === "blur" ? `filter:blur(${num("background", "blur", 6) / 3}cqh) brightness(${1 - num("background", "dim", 30) / 100});` : "");
-  return { bgLook, placeMorph, bgVidHtml, bgm, pxBg, pxFg, bgAnim, bgCu, elHtml };
+  return { bgLook, placeMorph, bgVidHtml: bgVidHtml + (placeRig?.html || ""), bgm, pxBg, pxFg, bgAnim, bgCu, elHtml };
 }
+// A place picture with moving parts, as its SVG (covering the frame) with its movements: its elements' own (always) and
+// its scene timeline (each from a time, or after another ends, for some seconds or till the end).
+function scenePlaceRig(ctx, svgText, mv) {
+  const { id, S_, A, partCss, said } = ctx;
+  const rig = rigSvg(svgText, `${id}pl`, "xMidYMid slice"), PA = {};
+  const P = (part, list) => { if (rig.parts.includes(part) || part === "whole") (PA[part] ||= []).push(...list); };
+  const custom = mv?.custom || [], tl = custom.filter((c) => c.element && c.from != null), at = [];
+  tl.forEach((c, k) => { const len = c.to != null ? c.to - c.from : null; let st0 = c.from;
+    if (c.after != null && c.after < k && at[c.after]) { const p = at[c.after]; st0 = p.len != null ? p.s + p.len : p.s; }
+    at[k] = { s: st0, len }; });
+  const fixed = custom.map((c) => { const k = tl.indexOf(c); return k < 0 ? c : { ...c, from: at[k].s, to: at[k].len != null ? at[k].s + at[k].len : undefined }; });
+  ownMoves({ ...(mv || {}), custom: fixed }, rig.parts, "pl", 0, said || [], P, A, []);
+  partCss.push(`${S_} .bg>svg{position:absolute;inset:0;width:100%;height:100%;display:block}`);
+  Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .bg ${part === "whole" ? ">svg" : `.p-${part}`}{animation:${list.join(",")}}`));
+  return { html: rig.html };
+}
+const svgPlace = (u) => (u && /\.svg(\?|$)/i.test(u) ? [u] : []);   // a scene's place, loaded before it's drawn for a build (its parts may move)
 // Background elements (2026-12-01): things moving in the background so it feels alive (birds flying across, stars
 // twinkling, the sun shining…). Each is a BG elements block (the action: Catalog → Template blocks → BG elements) with a
 // picture and its settings, from the template's Background → Elements (a scene can have its own). Drawn above the
@@ -10732,15 +10898,18 @@ function ownMoves(mv, parts, key, t0, said, P, A, tags = [], hear = null) {
     if (c.on === false) return;
     const ms = moveSteps(c, tags);
     if (!ms) return;
-    const s0 = said[0]?.start ?? 0, s1 = said.at(-1)?.end ?? 0, when = c.from != null ? "window" : ms.when || "always", once = !!ms.once;   // once: each step one cycle
+    // (2026-12-01) c.element: one of a scene's moving elements (its parts are e1-wing-l…; "whole" is the element); c.from
+    // with no c.to: a scene timeline entry that starts then and goes on
+    const s0 = said[0]?.start ?? 0, s1 = said.at(-1)?.end ?? 0, when = c.from != null && c.to != null ? "window" : ms.when || "always", once = !!ms.once;   // once: each step one cycle
+    const pOf = (p) => c.element ? (p === "whole" ? c.element : `${c.element}-${p}`) : p, tStart = c.from != null && c.to == null ? c.from : t0;
     let heard = !hear || !(c.sfx || []).length;   // its sounds (🔊), timed by its first step that's drawn
     ms.steps.forEach((st, k) => {
       if (st.kind === "show") {   // a face's (or any part's) position, shown for its duration; the part's other positions hidden meanwhile
-        const lay = posLayers(parts, st.part), tgt = lay.of(st.position);
+        const lay = posLayers(parts, pOf(st.part)), tgt = lay.of(st.position);
         if (!tgt) return;
         const d = (Number(st.duration) || 1.5) / (Number(st.speed || 1) * Number(c.speed || 1)), wait = Number(st.delay) || 0, nm = `om${key}${n}x${k}`, o = { fill: "none", easing: "linear" };
         const put = (start, iter) => { P(tgt, [A(nm + "s", "0%,100%{opacity:1}", d, start, { ...o, iter })]); lay.all.filter((x) => x !== tgt).forEach((x) => P(x, [A(nm + "h", "0%,100%{opacity:0}", d, start, { ...o, iter })])); };
-        const at = when === "window" ? c.from : when === "talking" ? s0 : when === "still" && said.length ? s1 : t0;
+        const at = when === "window" ? c.from : when === "talking" ? s0 : when === "still" && said.length ? s1 : tStart;
         if (when === "talking" && !said.length) return;
         const iter = once ? 1 : when === "window" ? Math.max(1, Math.floor(Math.max(d, (c.to ?? c.from + d) - c.from) / d)) : when === "talking" ? Math.max(1, Math.floor((s1 - s0) / d)) : "infinite";
         put(at + wait, iter);
@@ -10748,7 +10917,8 @@ function ownMoves(mv, parts, key, t0, said, P, A, tags = [], hear = null) {
         return;
       }
       const keyed = st.kind === "keys", f = OWN_MOVES[st.kind];
-      if ((!f && !keyed) || (keyed && !(st.keys || []).length) || (!parts.includes(st.part) && st.part !== "whole")) return;
+      const part = pOf(st.part);
+      if ((!f && !keyed) || (keyed && !(st.keys || []).length) || (!parts.includes(part) && part !== "whole")) return;
       const amt = Number(st.amount ?? 1) * Number(c.amount ?? 1), a = amt * (st.mirror ? -1 : 1), v = Number(st.speed || 1) * Number(c.speed || 1);
       // a step's own duration (s) wins over its kind's (glow 1.6 s…), 2026-12-01; speed still divides it
       const [frames, dur0, easing] = keyed ? [keysFrames(st.keys, amt, st.mirror), Number(st.duration) || 1.2, "linear"] : f(a), dur = Number(st.duration) > 0 ? Number(st.duration) : dur0, d = dur / v, nm = `om${key}${n}x${k}`, o = { fill: "none", easing: easing || "ease-in-out" };
@@ -10759,10 +10929,10 @@ function ownMoves(mv, parts, key, t0, said, P, A, tags = [], hear = null) {
       if (!heard) { heard = true;
         if (when === "window") hear(c.sfx, { start: c.from, cycle: d, iter: once ? 1 : Math.max(1, Math.floor(Math.max(d, (c.to ?? c.from + d) - c.from) / d)) });
         else if (when === "talking") { if (said.length) hear(c.sfx, { start: s0, cycle: d, iter: once ? 1 : Math.max(1, Math.floor((s1 - s0) / d)) }); }
-        else hear(c.sfx, { start: when === "still" && said.length ? s1 : t0, cycle: d, ...(once ? { iter: 1 } : {}) }); }
-      if (when === "window") P(st.part, [A(nm, frames, d, c.from + wait + lag, { ...o, iter: once ? 1 : Math.max(1, Math.floor(Math.max(d, (c.to ?? c.from + d) - c.from) / d)) })]);   // only while coming in, going out or moving across (or once: an action)
-      else if (when === "talking") { if (said.length) P(st.part, [A(nm, frames, d, s0 + wait + lag, { ...o, iter: once ? 1 : Math.max(1, Math.floor((s1 - s0) / d)) })]); }
-      else P(st.part, [loop(when === "still" && said.length ? s1 : t0)]);
+        else hear(c.sfx, { start: when === "still" && said.length ? s1 : tStart, cycle: d, ...(once ? { iter: 1 } : {}) }); }
+      if (when === "window") P(part, [A(nm, frames, d, c.from + wait + lag, { ...o, iter: once ? 1 : Math.max(1, Math.floor(Math.max(d, (c.to ?? c.from + d) - c.from) / d)) })]);   // only while coming in, going out or moving across (or once: an action)
+      else if (when === "talking") { if (said.length) P(part, [A(nm, frames, d, s0 + wait + lag, { ...o, iter: once ? 1 : Math.max(1, Math.floor((s1 - s0) / d)) })]); }
+      else P(part, [loop(when === "still" && said.length ? s1 : tStart)]);
     });
   });
 }
@@ -11769,7 +11939,7 @@ async function sendSfxTimes(r) {
   for (const c of r.clips || []) {
     const p = sceneParts(r, c);
     if (!p) continue;
-    await svgChars(elementSvgs(p.settings));
+    await svgChars([...elementSvgs(p.settings), ...svgPlace(p.content.place)]);
     const sfx = p.settings.sfx || [], doc = sceneDoc(p.slots, p.settings, { ...p.content, chars: await svgChars(p.content.chars || []), things: await svgChars(p.content.things || []) }, { duration: p.duration });   // drawn as the render draws it (rigged parts known: their movements' sounds)
     const times = [...sfxTimes(doc.events, sfx), ...doc.moveSfx.filter((x) => (S.audio || []).some((a) => a.id === x.audio))].slice(0, 48);   // the template's, then its pictures' movements'
     const cm = doc.camMiss, note = cm ? `The camera's moment “${cm.when}” isn't in this scene, so it started at ${Math.round(cm.used * 100) / 100} s instead.` : "";

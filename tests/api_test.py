@@ -4376,6 +4376,27 @@ def t_library_tags(ctx):
     ok(f"/api/library/{x['id']}", method="DELETE")
 
 
+def t_scene_elements(ctx):
+    """2026-12-01: a scene picture's moving elements: parts named e1-wing-l… are its rig; its moves can belong to an
+    element, and its timeline gives them a from, a to (or none: till the end) and an after."""
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 960"><rect width="540" height="960" fill="#7ab"/>'
+           '<g data-el="e1" data-name="Crow"><g id="ps-e1"><g id="ps-e1-wing-l"><path d="M1 1h9v9z"/></g><g id="ps-e1-tail"><path d="M1 1h5v5z"/></g></g></g></svg>')
+    d = ok("/api/images/code", {"name": "TEST scene elements", "svg": svg, "tags": "place"})
+    assert d["rig"] == ["e1", "e1-wing-l", "e1-tail"], d.get("rig")
+    mv = movement_id = ok("/api/movements", {"name": "TEST flap el", "steps": [{"part": "wing-l", "kind": "swing"}]})["id"]
+    good = {"custom": [{"movement": mv, "element": "e1", "speed": 1.2},
+                       {"movement": mv, "element": "e1", "from": 1, "to": 4},
+                       {"movement": mv, "element": "e1", "from": 0, "after": 1}]}
+    x = ok(f"/api/images/{d['id']}", {"moves": good})
+    assert x["moves"]["custom"][2] == {"movement": mv, "element": "e1", "from": 0, "after": 1}, x["moves"]
+    for bad in ({"custom": [{"movement": mv, "element": "elephant"}]}, {"custom": [{"movement": mv, "from": 3, "to": 2}]},
+                {"custom": [{"movement": mv, "to": 2}]}, {"custom": [{"movement": mv, "from": 0, "after": 1.5}]},
+                {"moves": {"idle": {"element": "e1"}}}):
+        assert call("POST", f"/api/images/{d['id']}", {"moves": bad})[0] == 400, bad
+    ok(f"/api/images/{d['id']}", method="DELETE")
+    ok(f"/api/movements/{movement_id}", method="DELETE")
+
+
 def rgba_png(path, w, h, box):
     """A see-through PNG with a red rectangle at box = (x0, y0, x1, y1) in pixels."""
     import struct, zlib
@@ -4812,7 +4833,7 @@ GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, 
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements}
 
 
 # ================================================================ runner
