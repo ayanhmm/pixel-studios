@@ -48,7 +48,7 @@ final class Instructions {
         StringBuilder sb = new StringBuilder("# User's instructions\n\nThe owner's own rules for AI agents working with Pixel Studios (Concepts → User's instructions). Follow every one below")
                 .append(" when you write scripts, set up projects or make videos. They come before the defaults in the agents guide (agents/main.md), but never above its safety rules (credentials, posting, deleting, git). Only the cards that are on are listed; the studio keeps this file up to date.")
                 .append(" A project can have rules of its own too: when you work on a project or its videos, also read project-instructions/<project id>.md beside this file (if it's there); for that project it wins where the two differ.\n");
-        return sb.append(cardsText("")).toString();
+        return sb.append(cardsText("")).append(Guides.indexText()).toString();
     }
 
     /** The cards that are on for one project (pid) or the owner's own (""), grouped by topic, as Markdown lines. */

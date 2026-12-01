@@ -64,13 +64,9 @@ final class Media {
         if (r.code() != 0) throw new IllegalStateException(r.err().isEmpty() ? "ffmpeg failed" : U.tail(r.err(), 500));
     }
 
-    /** The export speeds (2026-12-01): a copy can be saved faster, sound sped up with it (pitch kept). */
-    static final double[] EXPORT_SPEEDS = {1, 1.25, 1.5, 1.75, 2, 2.5, 3};
-
-    static boolean exportSpeedOk(double s) {
-        for (double x : EXPORT_SPEEDS) if (Math.abs(x - s) < 1e-9) return true;
-        return false;
-    }
+    /** The export speeds (2026-12-01): a copy can be saved faster or slower, any speed 0.25–3 (the page's slider, in
+     *  steps of 0.05), its sound with it (pitch kept). */
+    static boolean exportSpeedOk(double s) { return s >= 0.25 - 1e-9 && s <= 3 + 1e-9; }
 
     /** Writes src played sp times as fast to dst: frames sooner (still 30 fps), sound by atempo (at most 2 a step). */
     static void speedUp(Path src, Path dst, double sp) {
@@ -80,6 +76,7 @@ final class Media {
             List<String> at = new ArrayList<>();
             double left = sp;
             while (left > 2 + 1e-9) { at.add("atempo=2"); left /= 2; }
+            while (left < 0.5 - 1e-9) { at.add("atempo=0.5"); left /= 0.5; }   // slower than half: in steps
             at.add(String.format(Locale.ROOT, "atempo=%.4f", left));
             cmd.addAll(List.of("-map", "0:a:0", "-af", String.join(",", at)));
         }

@@ -1955,6 +1955,12 @@ const ST_ICON = { "Visual style": "🎨", "Character design": "🧑‍🎨", "Co
 const ST_BUILTIN = Object.keys(ST_ICON);
 const ST_OPEN = new Set();
 const stHeaders = () => S.style_headers || ST_BUILTIN;
+// Guides (2026-12-01): how-to knowledge for every project, read by agents when a task needs it (not always-on rules,
+// not a style a project picks one of)
+const GD_GROUPS = ["Characters & rigs", "Animals & things", "Places & scenes", "Movement & timing", "Other"];
+const GD_ICON = { "Characters & rigs": "🦴", "Animals & things": "🐦", "Places & scenes": "🏞", "Movement & timing": "🌀", Other: "📁" };
+const GD_OPEN = new Set();
+const gdTopics = () => S.guide_topics || GD_GROUPS;
 const stUsers = (x) => (S.projects || []).filter((p) => Object.values(p.styles || {}).includes(x.id));
 const BY_DATE = { newest: ["Newest first", (a, b) => (b.created || "").localeCompare(a.created || "")], changed: ["Recently changed", (a, b) => (b.updated || "").localeCompare(a.updated || "")] };
 const LIBS = {
@@ -1979,6 +1985,26 @@ const LIBS = {
     removeFolder: (g, n) => !n || confirm(`Remove the topic “${g}”? Its ${n} instruction${n === 1 ? "" : "s"} move to Other; nothing is deleted.`),
     dialogNote: "Say it the way you'd tell a person: what to do, or what never to do. One rule per card is easiest to turn on and off.",
     titlePh: "e.g. Hinglish narration by default", textLabel: "Instruction", textPh: "e.g. Write narration in Hinglish unless the project says otherwise: Hindi words in Devanagari, English words in English letters.",
+  },
+  guides: {
+    api: "guides", key: "group", folder: "topic", Folder: "Topic", noun: "guide", Noun: "Guide", title: "📘 Guides", tab: "guides",
+    groups: gdTopics, builtin: GD_GROUPS, open: GD_OPEN, icon: (g) => GD_ICON[g] || "📁",
+    items: () => S.guides || [], textMax: 0, rows: 14, searchKey: "guides", when: true, noSamples: true,
+    sorts: { group: ["By topic", () => 0], ...BY_DATE, title: ["Title A–Z", (a, b) => (a.title || "").localeCompare(b.title || "")] }, filters: { all: ["All", () => true] },
+    builtinAdd: true, showEmptyBuiltin: false,
+    help: "How-to knowledge for every project: how to draw and rig a jointed character, an animal's moving parts, a kind of scene… Not rules that always apply (Global Instructions) and not a taste a project picks one of (Creation style): every project's agents see the list, with when to read each, and read a guide's full text when a task needs it (user-data/work/guides.md). Agents also improve a guide themselves when they find it wrong, out of date or missing something that would have helped, and say what they changed in their reply; each card shows when it last changed.",
+    intro: (all) => `Guides every project's agents can use: each says when to read it, and agents open the full text only when a task needs it. Agents keep them up to date too: when one turns out wrong or missing something, they improve it and say what they changed. ${all.length ? "" : "Press ＋ to write the first one."}`,
+    count: (all) => `${all.length} guide${all.length === 1 ? "" : "s"}`, guide: () => "",
+    samplesTip: "", empty: `<div class="empty">No guides yet. Press <b>＋</b> to write one, for example “How to draw a jointed character”.</div>`,
+    folderHelp: "Topics group your guides, like folders, for example “Characters & rigs” or “Animals & things”.",
+    hint: (xs) => xs.length ? `${xs.length} guide${xs.length === 1 ? "" : "s"}` : "empty",
+    card: (x) => ({ sub: `${x.when ? `📖 read it when ${esc(short(x.when.replace(/^read it when\s*/i, ""), 90))} · ` : ""}${x.by && x.by !== "you" ? `from ${esc(x.by)} · ` : ""}${esc(fmtDate(x.updated || x.created))}` }),
+    dupBody: (x) => ({ title: x.title + " (copy)", text: x.text, group: x.group, when: x.when || "" }),
+    delText: (x) => `Delete the guide “${x.title}”? It moves to Recently deleted (⚙ ▾), where you can restore it.`,
+    sample: (x) => x, samplesTitle: "", samplesNote: "",
+    removeFolder: (g, n) => !n || confirm(`Remove the topic “${g}”? Its ${n} guide${n === 1 ? "" : "s"} move to Other; nothing is deleted.`),
+    dialogNote: "Write it like a how-to: everything needed to do the thing right, step by step. Say in “Read it when” which tasks need it, so agents open it only then.",
+    titlePh: "e.g. Jointed characters: elbows and knees", textLabel: "The guide", textPh: "e.g. 1. What it is… 2. Where the joints are… 3. How to check it…",
   },
   styles: {
     api: "styles", key: "header", folder: "header", Folder: "Header", noun: "style", Noun: "Style", title: "🎨 Creation style", tab: "styles",
@@ -2005,8 +2031,8 @@ const LIBS = {
 };
 // User's instructions has two tabs: Global Instructions (rules, each on or off) and Creation style (a library of styles,
 // like skills, that a project picks from, one per header).
-const uiSubNav = (tab) => `<nav class="re-tabs sub-nav" aria-label="User's instructions">${[["", "🧭", "Global Instructions", LIBS.instructions.items().length], ["styles", "🎨", "Creation style", LIBS.styles.items().length]].map(([k, ic, l, n]) => `<a href="${addr("instructions", k)}" class="re-tab ${k === tab ? "on" : ""}" ${k === tab ? 'aria-current="page"' : ""}>${ic} ${l} <span class="muted">${n}</span></a>`).join("")}</nav>`;
-function renderInstructions() { renderCardLibrary(LIBS[view.reelId === "styles" ? "styles" : "instructions"]); }
+const uiSubNav = (tab) => `<nav class="re-tabs sub-nav" aria-label="User's instructions">${[["", "🧭", "Global Instructions", LIBS.instructions.items().length], ["styles", "🎨", "Creation style", LIBS.styles.items().length], ["guides", "📘", "Guides", LIBS.guides.items().length]].map(([k, ic, l, n]) => `<a href="${addr("instructions", k)}" class="re-tab ${k === tab ? "on" : ""}" ${k === tab ? 'aria-current="page"' : ""}>${ic} ${l} <span class="muted">${n}</span></a>`).join("")}</nav>`;
+function renderInstructions() { renderCardLibrary(LIBS[view.reelId === "styles" ? "styles" : view.reelId === "guides" ? "guides" : "instructions"]); }
 function renderCardLibrary(L) {
   const all = L.items(), ctl = cardControls(L.searchKey, L.sorts, L.filters, all, (x) => `${x.title} ${x.text} ${x[L.key]} ${x.by || ""}`);
   const card = (x) => libCardHtml(L, x);
@@ -2018,7 +2044,7 @@ function renderCardLibrary(L) {
       <div class="row between"><div class="row" style="gap:6px"><h2>${L.title}</h2>${help(L.help)}</div>
         <span class="row" style="gap:8px"><span class="muted">${L.count(all)}</span>${L.guide()}
           <button type="button" class="ghost icon-btn lib-folder" data-tip="New ${L.folder} (a folder for ${L.noun}s)" aria-label="New ${L.folder}">${ICON.folderPlus}</button>
-          <button type="button" class="ghost small lib-samples" data-tip="${esc(L.samplesTip)}">＋ From samples</button>
+          ${L.noSamples ? "" : `<button type="button" class="ghost small lib-samples" data-tip="${esc(L.samplesTip)}">＋ From samples</button>`}
           <button type="button" class="icon-only lib-new" data-tip="New ${L.noun}" aria-label="New ${L.noun}">＋</button></span></div>
       <div class="muted" style="font-size:13px;margin-top:4px">${L.intro(all)}</div>
     </div>
@@ -2031,7 +2057,7 @@ function renderCardLibrary(L) {
   if (all.length) ctl.wire(() => renderCardLibrary(L));
   pageTabs();
   $(".lib-new").onclick = () => libCardDialog(L, null);
-  $(".lib-samples").onclick = () => libSamplesDialog(L);
+  const smp = $(".lib-samples"); if (smp) smp.onclick = () => libSamplesDialog(L);   // (Guides have no samples)
   $(".lib-folder").onclick = () => libFolderDialog(L);
   $$(".lib-folder-box").forEach((d) => d.addEventListener("toggle", () => { if (d.open) L.open.add(d.dataset.folder); else L.open.delete(d.dataset.folder); }));
   $$("[data-folder-add], [data-folder-rename], [data-folder-remove]").forEach((b) => b.onclick = (e) => {
@@ -2096,6 +2122,7 @@ function libCardDialog(L, x, folder = "", project = "") {
   modal(`<h2>${x ? `Edit ${L.noun}` : `New ${L.noun}`}${project ? ` <span class="muted" style="font-size:14px;font-weight:500">for ${esc(projectOf(project)?.name || "this project")}</span>` : ""}</h2>
     <div class="muted" style="font-size:12px">${L.dialogNote}</div>
     <label>Title</label><input name="title" required maxlength="100" value="${esc(x?.title || "")}" placeholder="${esc(L.titlePh)}">
+    ${L.when ? `<label>Read it when <span class="muted" style="font-weight:400">(which tasks need it: agents see this line and open the guide only then)</span></label><input name="when" maxlength="300" value="${esc(x?.when || "")}" placeholder="e.g. drawing or moving a character whose arms bend (fights, walks with real steps)">` : ""}
     <label>${L.textLabel}</label><textarea name="text" rows="${L.rows}" required ${L.textMax ? `maxlength="${L.textMax}"` : ""} placeholder="${esc(L.textPh)}">${esc(x?.text || "")}</textarea>
     <div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">
       <div><label>${L.Folder}</label>${folderSelect(groups, cur, L.folder)}</div>
@@ -2106,8 +2133,8 @@ function libCardDialog(L, x, folder = "", project = "") {
   async (fd) => {
     const g = await folderPicked(fd, groups, `${L.api}/${L.api === "styles" ? "headers" : "topics"}`, L.folder);
     if (g == null) return false;
-    const body = { title: String(fd.get("title") || "").trim(), text: String(fd.get("text") || "").trim(), [L.key]: g, ...(on ? { enabled: fd.get("enabled") === "on" } : {}), ...(project ? { project } : {}) };
-    const was = { title: x?.title, text: x?.text, [L.key]: x?.[L.key], ...(on ? { enabled: !!x?.enabled } : {}) };
+    const body = { title: String(fd.get("title") || "").trim(), text: String(fd.get("text") || "").trim(), [L.key]: g, ...(on ? { enabled: fd.get("enabled") === "on" } : {}), ...(project ? { project } : {}), ...(L.when ? { when: String(fd.get("when") || "").trim() } : {}) };
+    const was = { title: x?.title, text: x?.text, [L.key]: x?.[L.key], ...(on ? { enabled: !!x?.enabled } : {}), ...(L.when ? { when: x?.when || "" } : {}) };
     const d = x ? await editStep(`Edited “${short(body.title, 40)}”`, `${L.api}/${x.id}`, body, was, location.pathname, false).catch(() => null)
       : await act(`Added the ${L.noun} “${short(body.title, 40)}”`, () => call("POST", L.api, body)).catch(() => null);
     if (!d) return false;
@@ -4203,6 +4230,10 @@ const MOVE_ACTS = { talk: [["mouth-open"], "Talk"], blink: [["eyes", "eye-l", "e
   walk: [["leg-l", "leg-r"], "Walk in"], idle: [["tail", "wing-l", "wing-r", "ear-l", "ear-r", "fin", "petals", "leaves", "spin", "glow", "flame"], "Idle loops"] };
 const moveParts = (m) => m.action ? MOVE_ACTS[m.action][0] : [...new Set((m.steps || []).map((x) => x.part))];
 const moveFits = (m, parts) => m.action ? MOVE_ACTS[m.action][0].some((p) => parts.includes(p)) : (m.steps || []).some((x) => parts.includes(x.part));
+// (2026-12-01) every part it moves is in the picture (the steps it would use for a picture with these tags; "whole" is
+// always there): what Assign movement offers
+const moveFitsAll = (m, parts, tags = []) => { const steps = wayFor(m, tags)?.steps || m.steps || [], ps = [...new Set(steps.map((x) => x.part))];
+  return ps.length > 0 && ps.every((p) => p === "whole" || parts.includes(p)); };
 function movementForm(m = {}, ro = false) {
   const steps = m.steps?.length ? m.steps : [{ part: "head", kind: "nod" }], d = ro ? "disabled" : "";
   const step = (x) => stepRow(x, ro);   // the same row everywhere (keys, phase and delay too, 2026-12-01)
@@ -4338,19 +4369,19 @@ function wireMovesPanel(root, x, opts = {}) {
   const drawSel = () => {
     const sel = $(".mv-sel", box);
     if (MV.mode === "add") {
-      const have = new Set(st.custom.map((c) => c.movement)), list = (S.movements || []).filter((m) => !m.action && !have.has(m.id) && moveFits(m, parts));   // only ones that move at least one of its parts (2026-12-01)
+      const have = new Set(st.custom.map((c) => c.movement)), list = (S.movements || []).filter((m) => !m.action && !have.has(m.id) && moveFitsAll(m, parts, x.tags || []));   // only ones whose every part it has (2026-12-01; it used to be at least one)
       sel.innerHTML = `<div class="row between"><b>Assign movement</b><button type="button" class="ghost small mv-back">Cancel</button></div><input type="search" class="mv-q" placeholder="Search movements…" style="margin-top:6px">
         <div class="mv-pick">${list.map((m) => `<button type="button" class="mv-card" data-add="${esc(m.id)}" data-text="${esc([m.name, m.description, ...(m.tags || [])].join(" ").toLowerCase())}"><b>${esc(m.name)}</b><span class="muted">${esc(short(m.description || "", 90))}</span>
-          <span class="muted" style="font-size:11px">${moveParts(m).map((p) => `${parts.includes(p) ? "✓" : "✕"} ${esc(p)}`).join(" · ")}</span></button>`).join("") || `<div class="muted">No other movement in the catalog moves its parts (${esc(parts.join(", "))}). Make one with ＋ New movement: movements made for other parts are there to start from.</div>`}</div>`;
+          <span class="muted" style="font-size:11px">${moveParts(m).map((p) => `${parts.includes(p) ? "✓" : "✕"} ${esc(p)}`).join(" · ")}</span></button>`).join("") || `<div class="muted">No other movement in the catalog moves only parts it has (${esc(parts.join(", "))}). Make one with ＋ New movement: the others are there to start from.</div>`}</div>`;
       return;
     }
     if (MV.mode === "new") {
       // (2026-12-01) the catalog's movements made for other parts: one can be the start of the new one (its steps copied, to
       // point at this picture's parts)
-      const others = (S.movements || []).filter((m) => !m.action && !moveFits(m, parts)), from = MV.newFrom ? movementOf(MV.newFrom) : null;
+      const others = (S.movements || []).filter((m) => !m.action && !moveFitsAll(m, parts, x.tags || [])), from = MV.newFrom ? movementOf(MV.newFrom) : null;
       sel.innerHTML = `<div class="row between"><b>A new movement</b><button type="button" class="ghost small mv-back">Cancel</button></div><div class="muted" style="font-size:12px">It goes into Catalog → Templates → Movements first (so any picture can use it), then onto this one. It plays above as you change it.</div>
-        ${others.length ? `<details class="mv-others" ${MV.newFrom ? "open" : ""}><summary>Start from a movement made for other parts (${others.length})</summary><div class="muted" style="font-size:12px;margin:4px 0">They don't move any part this picture has (${esc(parts.join(", "))}). Pick one to copy its steps, then point each step at one of its parts.</div>
-          <div class="mv-pick">${others.map((m) => `<button type="button" class="mv-card ${MV.newFrom === m.id ? "on" : ""}" data-from="${esc(m.id)}"><b>${esc(m.name)}</b><span class="muted">${esc(short(m.description || "", 80))}</span><span class="muted" style="font-size:11px">${moveParts(m).map((p) => `✕ ${esc(p)}`).join(" · ")}</span></button>`).join("")}</div></details>` : ""}
+        ${others.length ? `<details class="mv-others" ${MV.newFrom ? "open" : ""}><summary>Start from a movement made for other parts (${others.length})</summary><div class="muted" style="font-size:12px;margin:4px 0">Each moves a part this picture doesn't have (✕; it has ${esc(parts.join(", "))}). Pick one to copy its steps, then point those at its own parts.</div>
+          <div class="mv-pick">${others.map((m) => `<button type="button" class="mv-card ${MV.newFrom === m.id ? "on" : ""}" data-from="${esc(m.id)}"><b>${esc(m.name)}</b><span class="muted">${esc(short(m.description || "", 80))}</span><span class="muted" style="font-size:11px">${moveParts(m).map((p) => `${p === "whole" || parts.includes(p) ? "✓" : "✕"} ${esc(p)}`).join(" · ")}</span></button>`).join("")}</div></details>` : ""}
         ${movementForm(from ? { name: `${from.name} (for this)`.slice(0, 40), description: from.description || "", steps: structuredClone(from.steps || []), when: from.when, ...(from.once ? { once: true } : {}) } : { steps: [{ part: parts.find((p) => !p.startsWith("mouth")) || parts[0] || "head", kind: "swing" }] })}<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="small mv-new-save">Save to the catalog and add</button></div>`;
       wireMovementForm(sel, () => { clearTimeout(drawSel.t); drawSel.t = setTimeout(play, 400); });
       return;
@@ -6461,10 +6492,47 @@ function newVideoDialog(p) {
 
 // A copy to keep or share without posting: saved in user-data/work/exports/ under a readable name and shown in Finder.
 // Its speed (2026-12-01): the ⬇'s speed menu beside it (1× = as built); a faster copy is named "… (1.5x).mp4".
-const EXPORT_SPEEDS = [1, 1.25, 1.5, 1.75, 2, 2.5, 3];
-let exportSpeed = 1;   // the last speed picked; every speed menu on the page follows it
-document.addEventListener("change", (e) => { const s = e.target.closest?.(".ex-speed"); if (!s) return; exportSpeed = Number(s.value); $$(".ex-speed").forEach((o) => { o.value = s.value; }); });
-const exportSpeedSel = (cls = "") => `<select class="ex-speed ${cls}" data-tip="How fast the exported copy plays (its sound too, at the same pitch). The video itself stays as built." aria-label="Export speed">${EXPORT_SPEEDS.map((s) => `<option value="${s}" ${s === exportSpeed ? "selected" : ""}>${s}×</option>`).join("")}</select>`;
+// (2026-12-01) A speed picker: a button showing the speed; pressed, a few presets and a slider for any speed 0.25–3×.
+// "export": how fast an exported copy plays (every export picker on the page follows the last one picked); "preview":
+// how fast the clip editor's player plays (its voice follows), kept on this Mac.
+const SPEED_PRESETS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3];
+let exportSpeed = 1, previewSpeed = Number(localStorage.getItem("ps-preview-speed")) || 1;
+const fmtSpeed = (v) => `${+Number(v).toFixed(2)}×`;
+const SPEED_TIP = { export: "How fast the exported copy plays (its sound too, at the same pitch): click for presets and a slider. The video itself stays as built.", preview: "How fast the player plays here (its voice too): click for presets and a slider. Only the preview: the video isn't changed." };
+function speedPick(kind, cls = "") {
+  const v = kind === "export" ? exportSpeed : previewSpeed;
+  return `<span class="spd ${cls}" data-spd="${kind}"><button type="button" class="ghost small spd-btn" aria-haspopup="true" aria-expanded="false" data-tip="${esc(SPEED_TIP[kind])}" aria-label="${kind === "export" ? "Export speed" : "Preview speed"}">${kind === "preview" ? "▶ " : ""}${fmtSpeed(v)} ▾</button>
+    <input type="hidden" class="${kind === "export" ? "ex-speed" : "pv-speed"}" value="${v}">
+    <div class="spd-pop" hidden><div class="row" style="gap:4px;flex-wrap:wrap">${SPEED_PRESETS.map((p) => `<button type="button" class="tog small spd-pre" data-v="${p}" aria-pressed="${Math.abs(p - v) < 1e-9}">${fmtSpeed(p)}</button>`).join("")}</div>
+      <div class="row" style="gap:8px;margin-top:8px;align-items:center"><span class="muted" style="font-size:11px">0.25×</span><input type="range" class="spd-r" min="0.25" max="3" step="0.05" value="${v}" aria-label="Any speed"><span class="muted" style="font-size:11px">3×</span><b class="spd-v">${fmtSpeed(v)}</b></div></div></span>`;
+}
+const exportSpeedSel = (cls = "") => speedPick("export", cls);
+// every picker of a kind shows the speed picked; the preview's goes onto the editor's videos (their voices follow)
+function setSpeed(kind, v) {
+  v = Math.max(0.25, Math.min(3, Math.round(Number(v) * 100) / 100));
+  if (kind === "export") exportSpeed = v; else { previewSpeed = v; localStorage.setItem("ps-preview-speed", String(v)); $$(".reel-ed video").forEach((x) => { x.playbackRate = v; }); }
+  $$(`.spd[data-spd="${kind}"]`).forEach((p) => {
+    $(".spd-btn", p).textContent = `${kind === "preview" ? "▶ " : ""}${fmtSpeed(v)} ▾`; $("input[type=hidden]", p).value = v;
+    const r = $(".spd-r", p); if (r && document.activeElement !== r) r.value = v; $(".spd-v", p).textContent = fmtSpeed(v);
+    $$(".spd-pre", p).forEach((b) => b.setAttribute("aria-pressed", String(Math.abs(Number(b.dataset.v) - v) < 1e-9)));
+  });
+}
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest?.(".spd-btn"), pre = e.target.closest?.(".spd-pre"), inPop = e.target.closest?.(".spd-pop");
+  if (pre) { setSpeed(pre.closest(".spd").dataset.spd, Number(pre.dataset.v)); return; }
+  if (btn) { const pop = btn.parentElement.querySelector(".spd-pop"), open = pop.hidden; $$(".spd-pop").forEach((x) => { x.hidden = true; }); $$(".spd-btn").forEach((x) => x.setAttribute("aria-expanded", "false")); pop.hidden = !open; btn.setAttribute("aria-expanded", String(open));
+    if (open) {   // placed on the window beside its button (a panel around it may clip it), below or, with no room, above
+      const b = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+      pop.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, b.right - w))}px`;
+      pop.style.top = `${b.bottom + 4 + h > innerHeight - 8 ? Math.max(8, b.top - 4 - h) : b.bottom + 4}px`;
+    }
+    return; }
+  if (!inPop) $$(".spd-pop").forEach((x) => { x.hidden = true; });
+});
+document.addEventListener("input", (e) => { const r = e.target.closest?.(".spd-r"); if (r) setSpeed(r.closest(".spd").dataset.spd, Number(r.value)); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") $$(".spd-pop").forEach((x) => { x.hidden = true; }); });
+document.addEventListener("scroll", () => $$(".spd-pop").forEach((x) => { x.hidden = true; }), true);   // (it's placed on the window)
+document.addEventListener("play", (e) => { if (e.target.matches?.(".reel-ed video") && e.target.playbackRate !== previewSpeed) e.target.playbackRate = previewSpeed; }, true);   // a player drawn again keeps the preview speed
 async function exportCopy(r, what, btn) {
   const label = btn?.textContent, sel = btn?.parentElement?.querySelector(".ex-speed"), speed = Number(sel?.value || 1);
   if (btn) { btn.disabled = true; btn.textContent = speed === 1 ? "Exporting…" : `Exporting at ${speed}×…`; }
@@ -8869,6 +8937,7 @@ function reelMonIcons(v) {
 
     scriptOnly ? "" : `<label class="ghost-btn small icon-only" data-tip="Import this clip's video from a file on your Mac" aria-label="Import a video file">📎<input type="file" accept="video/*" class="c-file" hidden></label>`,
     `<button type="button" class="ghost small icon-only c-split" data-tip="Split this scene into 2 clips" aria-label="Split this scene">⑂</button>`,
+    speedPick("preview"),
     `<button type="button" class="ghost small icon-only c-dup" data-tip="Duplicate this scene: a copy right after it, with its words, pictures, layers, background, template and voice pick (not its video)" aria-label="Duplicate this scene">⧉</button>`,
     `<button type="button" class="ghost small icon-only danger c-del" data-tip="Delete this clip" aria-label="Delete this clip">🗑</button>`,
     c.file && !scriptOnly ? `<button type="button" class="ghost small icon-only re-trim-btn ${RE.trim ? "on" : ""}" aria-pressed="${!!RE.trim}" data-tip="Trim, speed &amp; sound${editSummary(c) ? ": " + esc(editSummary(c)) : ""}" aria-label="Trim, speed and sound">⏱</button>` : ""].join("");

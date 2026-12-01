@@ -126,6 +126,7 @@ final class Bin {
             }
             case "instruction" -> Instructions.load();
             case "style" -> Styles.load();
+            case "guide" -> Guides.load();
             case "movement" -> Movements.load();
             case "aspect" -> Aspects.load();
             case "template", "block" -> Templates.reload();

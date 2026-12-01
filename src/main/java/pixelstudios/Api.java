@@ -266,6 +266,8 @@ public final class Api {
         st.put("instructions", Instructions.list());   // Concepts → User's instructions
         st.put("instruction_topics", Instructions.topics());
         st.put("styles", Styles.list());   // User's instructions → Creation style
+        st.put("guides", Guides.list());   // User's instructions → Guides (2026-12-01)
+        st.put("guide_topics", Guides.topics());
         st.put("style_headers", Styles.headers());   // blocks and templates (Resources → Templates)
         st.put("library", Extras.library());
         List<Object> aud = new ArrayList<>(), imgs = new ArrayList<>();
@@ -471,6 +473,7 @@ public final class Api {
         if (r == null) r = Templates.route(q);
         if (r == null) r = Instructions.route(q);
         if (r == null) r = Styles.route(q);   // User's instructions → Creation style
+        if (r == null) r = Guides.route(q);   // User's instructions → Guides
         if (r == null) r = Movements.route(q);   // Catalog → Templates → Movements
         if (r == null) r = Aspects.route(q);   // Catalog → Templates → Movable aspects
         if (r == null) r = Bin.route(q);   // Settings → Recently deleted   // the owner's own rules for AI agents (Concepts → User's instructions)

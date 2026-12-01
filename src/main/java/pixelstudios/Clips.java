@@ -76,7 +76,8 @@ final class Clips {
             String what = U.truthy(body, "what") ? U.str(body, "what") : "final";
             // how fast the copy plays (2026-12-01): 1 = as built; the name says the speed ("… (1.5x).mp4")
             double speed = body.get("speed") == null ? 1 : body.get("speed") instanceof Number n ? n.doubleValue() : -1;
-            if (!Media.exportSpeedOk(speed)) return Api.Resp.err(400, "speed must be one of 1, 1.25, 1.5, 1.75, 2, 2.5 or 3.");
+            if (!Media.exportSpeedOk(speed)) return Api.Resp.err(400, "speed must be 0.25 to 3 (1 = as built).");
+            speed = Math.round(speed * 100) / 100.0;
             String fast = speed == 1 ? "" : " (" + (speed == Math.rint(speed) ? String.valueOf((int) speed) : String.valueOf(speed)) + "x)";
             Path dir = Layout.dir("exports");
             Files.createDirectories(dir);

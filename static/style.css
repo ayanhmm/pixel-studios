@@ -1825,3 +1825,9 @@ select.ex-speed { width: auto; flex: 0 0 auto; min-width: 0; padding: 2px 4px; f
 .cc-sec > summary { cursor: pointer; padding: 7px 10px; font-weight: 600; font-size: 13px; }
 .cc-sec-b { padding: 4px 10px 10px; }
 .rw-n2 { margin-left: 8px; font-size: 10.5px; padding: 1px 7px; }
+/* (2026-12-01) the speed picker: a button, and pressed, presets and a slider */
+.spd { position: relative; display: inline-flex; }
+.spd-btn { white-space: nowrap; }
+.spd-pop { position: fixed; z-index: 200; width: 250px; padding: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.spd-pop .spd-r { flex: 1; }
+.spd-pop .tog.small { font-size: 11.5px; padding: 2px 7px; }

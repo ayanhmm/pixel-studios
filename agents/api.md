@@ -214,3 +214,7 @@ curl -s -X POST $B/reels/<rid>/publish/instagram/<ig-account-id>/upload
 **2026-12-01 (Needs remake):** a clip's `voice_remake` (true/false; `POST /api/reels/<id>/clips/<cid>`). Compile and making every scene (`?make=all`) only make a new voice for a scene that has one when it's true ; it's set by itself when an edit changes what the scene says (narration, lines, emotion, intensity, speed, pause_after or voice_pick) unless that edit sends `voice_remake` itself, and any new voice (`POST …/clips/<cid>/voice`) clears it. Send `voice_remake: false` with an edit to keep the old voice.
 
 **2026-12-01 (missing recordings):** a clip (as answered) has `voice_missing: true` when its voice's recording isn't in the audio library or its file is gone, and `file_missing: true` when its video file is gone. Compile and `?make=all` make such a voice (and a template scene whose video is gone) again; a build refuses (400 "Not built: …") while a ready scene's voice recording or video file is missing, instead of building it silent or without it.
+
+**2026-12-01 (guides):** `GET /api/guides` → {guides, topics, file}; `POST /api/guides {id?, title, text, when?, group?, by?}`, `POST /api/guides/<id>`, `DELETE /api/guides/<id>` (to Recently deleted); topics as for instructions (`/api/guides/topics`). /state has `guides` and `guide_topics`.
+
+**2026-12-01 (export speed):** `POST /api/reels/<id>/export {what, speed}`: speed is any number 0.25–3 (was 1, 1.25 … 3); slower than 0.5 the sound is slowed in steps.

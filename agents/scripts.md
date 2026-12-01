@@ -4,6 +4,9 @@ Part of the Pixel Studios guide for AI agents. Start at [main.md](main.md); alwa
 
 ## Writing scripts for the owner to review
 
+**Story first (2026-12-01).** Before writing any short, read the owner's **Story writing** guides (user-instructions.md → Guides; full texts in user-data/work/guides.md): start with **The 30-second story** (gd-a4d219), then **Hooks** (gd-c4e643), the guide for the kind of story (Mythology gd-6cd287, History gd-968441, Science and facts gd-59bf97, Original fiction and twists gd-329e52, Comedy gd-abb1c4, Life lessons and emotional stories gd-7bf334, Explainers: money, how it works, numbers, word origins gd-b7bbf3, Nature and animals gd-509015), **Writing lines for the narrator's voice** (gd-9bc7b6) and **Picking topics** (gd-a67fa3); run **Script review before handing over** (gd-6c578d) on the finished script. A short is a story (a person, a moment, stakes, लेकिन/तो beats, a payoff after 20 s, a last line that loops), not a list of facts.
+
+
 When the owner asks you for video scripts ("write 5 scripts for my Nature project"), **don't create videos**. Put each script in the **script inbox**. The owner reads it in the studio (**Resources → Concepts → AI Scripts** in the left menu), changes what they like, picks a project, and presses **Create & start making clips** or **Save as script for later**. Only then does it become a video.
 
 **Two ways to hand a script in** (use either; one script per file or call):

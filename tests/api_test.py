@@ -1393,7 +1393,13 @@ def t_versions(ctx):
     ev2 = ok(f"/api/reels/{r['id']}/export", {"what": new_id, "speed": 3, "quiet": True})
     assert "Feed" in ev2["name"] and ev2["name"].endswith("(3x).mp4"), ev2
     assert abs(float(probe(ctx["data"] / reel(r["id"])["final"], "format=duration")) - full) < 0.05, "the video itself stays as built"
-    for bad in (0.5, 4, 1.3, "2", True):
+    # (2026-12-01) any speed 0.25–3, slower too: half speed is twice as long, its sound too (atempo in steps below 0.5)
+    es = ok(f"/api/reels/{r['id']}/export", {"what": "final", "speed": 0.5, "quiet": True})
+    assert es["name"].endswith("(0.5x).mp4"), es
+    assert abs(float(probe(ctx["data"] / es["file"], "format=duration")) - full * 2) < 0.3, "half speed: twice as long"
+    assert abs(float(probe(ctx["data"] / es["file"], "stream=duration").splitlines()[1]) - full * 2) < 0.3, "its sound too"
+    assert ok(f"/api/reels/{r['id']}/export", {"what": "final", "speed": 1.35, "quiet": True})["name"].endswith("(1.35x).mp4")
+    for bad in (0.2, 4, "2", True):
         assert call("POST", f"/api/reels/{r['id']}/export", {"what": "final", "speed": bad, "quiet": True})[0] == 400, bad
     assert not [x for x in (ctx["data"] / "work/exports").iterdir() if x.name.startswith(".")], "no half-made files left"
     # removing a format is for new videos too: one already made keeps its formats (and their files)
@@ -4522,6 +4528,24 @@ def t_cast_hide(ctx):
     ok(f"/api/templates/{t['id']}", method="DELETE")
 
 
+def t_guides(ctx):
+    """2026-12-01: User's instructions → Guides: how-to knowledge for every project (title, topic, when to read it, the
+    text). Listed with "read it when" in user-instructions.md; full texts in guides.md; deleted ones go to the bin."""
+    g = ok("/api/guides", {"title": "TEST guide joints", "group": "Characters & rigs", "when": "drawing a character whose arms bend", "text": "1. Joints.\n2. Pivots."})
+    assert g["id"].startswith("gd-") and g["when"] == "drawing a character whose arms bend", g
+    assert any(x["id"] == g["id"] for x in state()["guides"]) and "Characters & rigs" in state()["guide_topics"]
+    for bad in ({"title": "", "text": "x"}, {"title": "x", "text": ""}, {"title": "x", "text": "y", "when": "z" * 301}):
+        assert call("POST", "/api/guides", bad)[0] == 400, bad
+    work = next(p for p in Path(ctx["data"]).rglob("guides.md") if "versions" not in p.parts).parent
+    assert "TEST guide joints" in (work / "guides.md").read_text() and "2. Pivots." in (work / "guides.md").read_text()
+    ui = (work / "user-instructions.md").read_text()
+    assert "## Guides" in ui and f"**TEST guide joints** ({g['id']}): read it when drawing a character whose arms bend" in ui and "2. Pivots." not in ui, ui[-400:]
+    ok(f"/api/guides/{g['id']}", {"when": "bending arms"})
+    assert "read it when bending arms" in (work / "user-instructions.md").read_text()
+    ok(f"/api/guides/{g['id']}", method="DELETE")
+    assert not any(x["id"] == g["id"] for x in state()["guides"]) and "TEST guide joints" not in (work / "guides.md").read_text()
+
+
 def rgba_png(path, w, h, box):
     """A see-through PNG with a red rectangle at box = (x0, y0, x1, y1) in pixels."""
     import struct, zlib
@@ -4958,7 +4982,7 @@ GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, 
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide, "guides": t_guides}
 
 
 # ================================================================ runner
