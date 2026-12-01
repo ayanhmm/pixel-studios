@@ -4142,6 +4142,54 @@ def t_elements_components(ctx):
         ok(f"/api/images/{im['id']}", method="DELETE")
 
 
+def t_keys_actions(ctx):
+    """2026-12-01: jointed characters: keys steps (own keyframes, turn to ±360°, move x/y), a step's phase and delay, part
+    "whole"; cast actions (a movement once at a moment, reactions to another's action); SFX on an action."""
+    strike = [{"at": 0}, {"at": 0.35, "deg": -50, "ease": "out"}, {"at": 0.5, "deg": -60, "ease": "snap"}, {"at": 0.6, "deg": 170, "ease": "out"}, {"at": 1}]
+    m = ok("/api/movements", {"name": "TEST chop", "steps": [{"part": "arm-r", "kind": "keys", "keys": strike, "duration": 0.9},
+                                                            {"part": "forearm-r", "kind": "keys", "keys": strike, "duration": 0.9, "phase": 0.1},
+                                                            {"part": "whole", "kind": "keys", "keys": [{"at": 0}, {"at": 0.5, "y": 3, "x": -2}, {"at": 1}], "delay": 0.2},
+                                                            {"part": "shin-l", "kind": "swing", "phase": 0.25}]})
+    assert m["steps"][0]["keys"] == strike and m["steps"][1]["phase"] == 0.1 and m["steps"][2]["part"] == "whole" and m["steps"][3]["phase"] == 0.25, m["steps"]
+    # plays once (2026-12-01): on the movement, and a picture's own choice
+    assert "once" not in m
+    m = ok("/api/movements", {"id": m["id"], "once": True})
+    assert m["once"] is True and m["steps"][0]["keys"] == strike, m
+    assert "once" not in ok("/api/movements", {"id": m["id"], "once": False})
+    assert call("POST", "/api/movements", {"id": m["id"], "once": "yes"})[0] == 400
+    ok("/api/movements", {"id": m["id"], "once": True})
+    RIG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><g id="ps-arm-r"><rect width="2" height="5"/></g></svg>'
+    im = ok("/api/images/code", {"name": "TEST once arm", "svg": RIG, "tags": "character"})
+    x = ok(f"/api/images/{im['id']}", {"moves": {"custom": [{"movement": m["id"], "once": False}]}})
+    assert x["moves"]["custom"][0]["once"] is False, x["moves"]
+    assert call("POST", f"/api/images/{im['id']}", {"moves": {"custom": [{"movement": m["id"], "once": 1}]}})[0] == 400
+    ok(f"/api/images/{im['id']}", method="DELETE")
+    for bad in ({"part": "arm-r", "kind": "keys"}, {"part": "arm-r", "kind": "keys", "keys": [{"at": 0}]}, {"part": "arm-r", "kind": "keys", "keys": [{"at": 0.5}, {"at": 0.2}]},
+                {"part": "arm-r", "kind": "keys", "keys": [{"at": 0}, {"at": 1, "deg": 400}]}, {"part": "arm-r", "kind": "keys", "keys": [{"at": 0}, {"at": 1, "x": 101}]},
+                {"part": "arm-r", "kind": "keys", "keys": [{"at": 0}, {"at": 1, "ease": "wobbly"}]}, {"part": "arm-r", "kind": "keys", "keys": [{"at": 0}, {"at": 1, "z": 1}]},
+                {"part": "arm-r", "kind": "keys", "keys": [{"at": 0}, {"at": 1.2}]}, {"part": "arm-r", "kind": "swing", "keys": strike},
+                {"part": "arm-r", "kind": "swing", "phase": 1.5}, {"part": "arm-r", "kind": "swing", "delay": 31}, {"part": "arm-r", "kind": "keys", "keys": strike, "duration": 0}):
+        assert call("POST", "/api/movements", {"name": "TEST bad keys", "steps": [bad]})[0] == 400, bad
+    # cast actions: checked; reactions to another's action; a sound on an action
+    t = ok("/api/templates", {"name": "TEST duel", "from": "story-card"})
+    acts = {"characters": [{"actions": [{"move": m["id"], "when": "word:2", "offset": 0.1}]}, {"actions": [{"move": "m-head-bob", "when": "action:characters.0.0", "offset": 0.3}]}],
+            "things": {"items": [{"actions": [{"move": m["id"], "when": "start"}]}]}}
+    x = ok("/api/templates", {"id": t["id"], "cast": acts})
+    assert x["cast"]["characters"][1]["actions"][0]["when"] == "action:characters.0.0", x["cast"]
+    for bad in ([{"move": "nope", "when": "start"}], [{"move": "talk", "when": "start"}], [{"move": m["id"], "when": "noon"}], [{"move": m["id"], "when": "start", "offset": 31}],
+                [{"move": m["id"], "when": "start", "fast": 1}], [{"move": m["id"], "when": "start"}] * 7, "x"):
+        assert call("POST", "/api/templates", {"id": t["id"], "cast": {"characters": [{"actions": bad}]}})[0] == 400, bad
+    ok("/api/templates", {"id": t["id"], "sfx": []})
+    tone = ctx["data"].parent / "clang.mp3"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=f=880:duration=0.2", str(tone)], check=True)
+    st_, au = call("POST", "/api/audio/upload?kind=effect&name=TEST%20clang", raw=tone.read_bytes(), headers={"X-Filename": "clang.mp3"})
+    assert st_ == 200, au
+    ok("/api/templates", {"id": t["id"], "sfx": [{"audio": au["id"], "when": "action:characters.0.0", "offset": 0.45}]})
+    assert call("POST", "/api/templates", {"id": t["id"], "sfx": [{"audio": au["id"], "when": "action:characters"}]})[0] == 400
+    ok(f"/api/templates/{t['id']}", method="DELETE")
+    ok(f"/api/movements/{m['id']}", method="DELETE")
+
+
 def t_card_lengths(ctx):
     """2026-12-01: User's instructions and Creation style cards have no length limit (an empty one is still refused)."""
     long = "Step. " * 5000   # 30,000 characters
@@ -4480,7 +4528,7 @@ GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, 
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions}
 
 
 # ================================================================ runner

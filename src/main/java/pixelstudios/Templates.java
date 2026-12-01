@@ -237,7 +237,7 @@ final class Templates {
             if (!(c.get("characters") instanceof List) || U.list(c.get("characters")).size() > MAX_CHARS) return "cast.characters is a list of 0 to " + MAX_CHARS;
             for (Object o : U.list(c.get("characters"))) {
                 Map<String, Object> x = U.map(o);
-                for (String k : x.keySet()) if (!List.of("x", "lift", "size", "flip", "delay", "block", "settings", "moves", "enter", "exit", "path", "rotate", "opacity", "z").contains(k)) return "a character has x, lift, size, flip, delay, block, settings, moves, enter, exit, path, rotate, opacity and z";
+                for (String k : x.keySet()) if (!List.of("x", "lift", "size", "flip", "delay", "block", "settings", "moves", "enter", "exit", "path", "rotate", "opacity", "z", "actions").contains(k)) return "a character has x, lift, size, flip, delay, block, settings, moves, actions, enter, exit, path, rotate, opacity and z";
                 String badLook = placeError(x, true, "lift");
                 if (badLook != null) return "a character's " + badLook;
                 String badMotion = motionError(x);
@@ -261,7 +261,7 @@ final class Templates {
                 if (!(t.get("items") instanceof List) || U.list(t.get("items")).size() > MAX_THINGS) return "cast.things.items is a list of at most " + MAX_THINGS;
                 for (Object o : U.list(t.get("items"))) {
                     Map<String, Object> x = U.map(o);
-                    for (String k : x.keySet()) if (!List.of("x", "y", "size", "move", "delay", "enter", "exit", "path", "flip", "rotate", "opacity", "z", "settings").contains(k)) return "a thing has x, y, size, move, delay, enter, exit, path, flip, rotate, opacity, z and settings";
+                    for (String k : x.keySet()) if (!List.of("x", "y", "size", "move", "delay", "enter", "exit", "path", "flip", "rotate", "opacity", "z", "settings", "actions").contains(k)) return "a thing has x, y, size, move, delay, actions, enter, exit, path, flip, rotate, opacity, z and settings";
                     String badLook = placeError(x, false, "y");
                     if (badLook != null) return "a thing's " + badLook;
                     if (x.get("settings") != null) {   // its own Things-block settings: how it comes in, how much it moves, its backing, how it plays
@@ -278,7 +278,7 @@ final class Templates {
         return null;
     }
     /** How many characters and things a template or a scene may have (2026-11-30: "any number"; these keep a frame drawable). */
-    static final int MAX_CHARS = 20, MAX_THINGS = 30;
+    static final int MAX_CHARS = 20, MAX_THINGS = 30, MAX_ACTIONS = 6;
     static final List<String> ENTERS = List.of("block", "none", "fade", "pop", "zoom", "from-left", "from-right", "from-top", "from-bottom", "spin", "bounce", "flip", "blur", "swing", "grow", "wipe");
     static final List<String> EXITS = List.of("none", "fade", "shrink", "to-left", "to-right", "to-top", "to-bottom", "spin", "flip", "blur", "fall", "pop-out", "wipe");
     static final List<String> EASES = List.of("linear", "springy", "gentle", "snappy");
@@ -314,6 +314,18 @@ final class Templates {
             if (!(p.get("duration") instanceof Number) || !inRange(p.get("duration"), 0.5, 60)) return "a path's duration is 0.5–60 s";
             if (p.get("mode") != null && !List.of("once", "loop", "pingpong").contains(U.str(p, "mode"))) return "a path's mode is once, loop or pingpong";
             if (!inRange(p.get("start"), 0, 60)) return "a path's start is 0–60 s";
+        }
+        if (x.get("actions") != null) {   // movements played once at a moment of the scene (2026-12-01): [{move, when, offset?}]
+            if (!(x.get("actions") instanceof List) || U.list(x.get("actions")).size() > MAX_ACTIONS) return "actions is a list of at most " + MAX_ACTIONS + " {move, when, offset?}";
+            for (Object o : U.list(x.get("actions"))) {
+                if (!(o instanceof Map)) return "each action is {move, when, offset?}";
+                Map<String, Object> a = U.map(o);
+                for (String k : a.keySet()) if (!List.of("move", "when", "offset").contains(k)) return "an action has move, when and offset";
+                Map<String, Object> mv = Movements.get(U.str(a, "move"));
+                if (mv == null || U.truthy(mv, "action")) return "an action's move is a movement (made of steps) from Catalog → Templates → Movements, not '" + U.str(a, "move") + "'";
+                if (!SFX_WHEN.matcher(U.str(a, "when")).matches()) return "an action's when is a moment like a sound's: start, end, text, word:<n>, in:characters.<n>, action:characters.<n>.<k>…";
+                if (a.get("offset") != null && (!(a.get("offset") instanceof Number) || !inRange(a.get("offset"), -5, 30))) return "an action's offset is -5–30 s";
+            }
         }
         for (String ph : List.of("enter", "exit", "path")) {   // movements done only while it comes in, goes out or moves across
             if (!(x.get(ph) instanceof Map)) continue;
@@ -692,7 +704,7 @@ final class Templates {
      *  (at most 12). when: start | end | text (the big text appears) | word:first | word:last | word:&lt;n&gt; (the n-th spoken word,
      *  from 0) | enter | in | exit | path | pathend : characters.&lt;n&gt; | things.&lt;n&gt; (it starts coming in, is in, starts going
      *  out, starts or ends its path). A template's are for every scene made with it; a scene's own replace them. */
-    static final java.util.regex.Pattern SFX_WHEN = java.util.regex.Pattern.compile("start|end|text|word:(first|last|\\d{1,3})|(enter|in|exit|path|pathend):(characters|things)\\.\\d{1,2}");
+    static final java.util.regex.Pattern SFX_WHEN = java.util.regex.Pattern.compile("start|end|text|word:(first|last|\\d{1,3})|(enter|in|exit|path|pathend):(characters|things)\\.\\d{1,2}|action:(characters|things)\\.\\d{1,2}\\.\\d");
     static String sfxError(Object v) {
         if (v == null) return null;
         if (!(v instanceof List) || U.list(v).size() > 12) return "sfx is a list of at most 12 sounds {audio, when, offset?, volume?}";
@@ -701,7 +713,7 @@ final class Templates {
             Map<String, Object> x = U.map(o);
             for (String k : x.keySet()) if (!List.of("audio", "when", "offset", "volume").contains(k)) return "a sound has audio, when, offset and volume";
             if (!Store.AUDIO.containsKey(U.str(x, "audio"))) return "no sound '" + U.str(x, "audio") + "' in Catalog → Audios";
-            if (!SFX_WHEN.matcher(U.str(x, "when")).matches()) return "a sound's when is start, end, text, word:first|last|<n>, or enter|in|exit|path|pathend:characters.<n>|things.<n>";
+            if (!SFX_WHEN.matcher(U.str(x, "when")).matches()) return "a sound's when is start, end, text, word:first|last|<n>, enter|in|exit|path|pathend:characters.<n>|things.<n>, or action:characters.<n>.<k>|things.<n>.<k>";
             for (String k : List.of("offset", "volume")) if (x.get(k) != null && !(x.get(k) instanceof Number)) return k + " must be a number";
             if (!inRange(x.get("offset"), -5, 30) || !inRange(x.get("volume"), 0, 300)) return "a sound's offset is -5–30 s, its volume 0–300 %";
         }

@@ -1768,3 +1768,20 @@ select.ex-speed { width: auto; flex: 0 0 auto; min-width: 0; padding: 2px 4px; f
 .cel-pics > summary { cursor: pointer; font-size: 13px; color: var(--accent); }
 .cel-acts { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
 @media (max-width: 760px) { .cel-dlg { grid-template-columns: 1fr; } .cel-side { position: static; } .cel-stage { width: 180px; margin: 0 auto; } }
+
+/* keys steps, phase/delay and cast actions (2026-12-01) */
+.mf-more { display: flex; gap: 10px; flex-wrap: wrap; width: 100%; }
+.mf-more input { width: 60px; }
+.mf-keysbox { box-sizing: border-box; width: 100%; min-width: 0; margin-top: 6px; padding: 8px; border: 1px dashed var(--line); border-radius: 8px; }
+.mf-keysbox[hidden] { display: none; }
+.mf-keysbox select { width: auto; max-width: 100%; }
+.mf-keys { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
+.mf-step { min-width: 0; }
+.mf-key { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); min-width: 0; }
+.mf-key label { display: inline-flex; align-items: center; gap: 4px; margin: 0; font-weight: 500; min-width: 88px; }
+.mf-key input { width: 54px; padding: 2px 4px; }
+.mf-key select { padding: 2px 4px; font-size: 12px; }
+.mf-dur { width: 60px; }
+.act-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.act-row select { width: auto; max-width: 240px; }
+.act-off { width: 60px; }

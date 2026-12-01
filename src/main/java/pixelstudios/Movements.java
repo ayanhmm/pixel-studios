@@ -23,7 +23,28 @@ final class Movements {
     private Movements() {}
 
     static final List<String> ACTIONS = List.of("talk", "blink", "nod", "wave", "walk", "idle");
-    static final List<String> KINDS = List.of("swing", "nod", "bob", "pulse", "spin", "blink", "glow", "shake");
+    static final List<String> KINDS = List.of("swing", "nod", "bob", "pulse", "spin", "blink", "glow", "shake", "keys");
+    /** keys (2026-12-01): a step's own keyframes, for beats a fixed shape can't do (hold, wind-up, a fast strike, a
+     *  settle): [{at: 0–1 of its cycle, deg?: turn -360–360, x?/y?: move -100–100 (% of the part's own box), ease?}],
+     *  2 to 16, in order of at; its cycle is duration seconds (0.1–20, else 1.2), then speed. ease: how it goes on to the
+     *  next key. */
+    static final List<String> KEY_EASES = List.of("linear", "ease", "in", "out", "in-out", "snap", "back");
+    static String keysError(Object v) {
+        if (!(v instanceof List) || U.list(v).size() < 2 || U.list(v).size() > 16) return "keys is a list of 2 to 16 {at, deg?, x?, y?, ease?}";
+        double last = -1;
+        for (Object o : U.list(v)) {
+            if (!(o instanceof Map)) return "each key is {at, deg?, x?, y?, ease?}";
+            Map<String, Object> k = U.map(o);
+            for (String f : k.keySet()) if (!List.of("at", "deg", "x", "y", "ease").contains(f)) return "a key has at, deg, x, y and ease";
+            if (!(k.get("at") instanceof Number a) || a.doubleValue() < 0 || a.doubleValue() > 1) return "a key's at is 0 to 1 (how far through its cycle)";
+            if (a.doubleValue() <= last) return "keys go in order of at, each later than the one before";
+            last = a.doubleValue();
+            if (!Templates.inRange(k.get("deg"), -360, 360) || (k.get("deg") != null && !(k.get("deg") instanceof Number))) return "a key's deg is -360 to 360";
+            for (String f : List.of("x", "y")) if (k.get(f) != null && (!(k.get(f) instanceof Number) || !Templates.inRange(k.get(f), -100, 100))) return "a key's " + f + " is -100 to 100 (% of the part)";
+            if (k.get("ease") != null && !KEY_EASES.contains(U.str(k, "ease"))) return "a key's ease is one of " + KEY_EASES;
+        }
+        return null;
+    }
     static final List<String> WHEN = List.of("always", "talking", "still");
     /** A part's name in drawings (its ps-… class): lower-case letters, numbers and -, e.g. head, tail, arm-l. */
     static final String PART_RE = "[a-z][a-z0-9-]{0,30}";
@@ -135,9 +156,13 @@ final class Movements {
         if (!(v instanceof List) || U.list(v).isEmpty() || U.list(v).size() > 12) return "steps must be a list of 1 to 12 {part, kind}";
         for (Object o : U.list(v)) {
             Map<String, Object> s = U.map(o);
-            for (String k : s.keySet()) if (!List.of("part", "kind", "amount", "speed", "mirror").contains(k)) return "a step has part, kind, amount, speed and mirror";
-            if (!U.str(s, "part").matches(PART_RE)) return "a step names one of the drawing's parts (e.g. head, tail, arm-l)";
+            for (String k : s.keySet()) if (!List.of("part", "kind", "amount", "speed", "mirror", "keys", "duration", "phase", "delay").contains(k)) return "a step has part, kind, amount, speed, mirror, keys, duration, phase and delay";
+            if (!U.str(s, "part").matches(PART_RE)) return "a step names one of the drawing's parts (e.g. head, tail, arm-l; whole = the whole picture)";
             if (!KINDS.contains(U.str(s, "kind"))) return "a step's kind is one of " + KINDS;
+            if (U.str(s, "kind").equals("keys")) { String bad = keysError(s.get("keys")); if (bad != null) return bad; }
+            else if (s.get("keys") != null) return "keys go with kind keys";
+            for (String[] r : new String[][]{{"duration", "0.1", "20"}, {"phase", "0", "1"}, {"delay", "0", "30"}})
+                if (s.get(r[0]) != null && (!(s.get(r[0]) instanceof Number) || !Templates.inRange(s.get(r[0]), Double.parseDouble(r[1]), Double.parseDouble(r[2])))) return "a step's " + r[0] + " is " + r[1] + " to " + r[2] + (r[0].equals("phase") ? " (how far behind in its cycle: 0.25 = a quarter)" : " s");
             String badSA = speedAmountError(s, "");
             if (badSA != null) return badSA;
             if (s.get("mirror") != null && !(s.get("mirror") instanceof Boolean)) return "mirror is true or false";
@@ -190,6 +215,10 @@ final class Movements {
             if (when.isEmpty()) when = "always";
             if (!WHEN.contains(when)) return Api.Resp.err(400, "when is always, talking or still");
             m.put("when", when);
+            // plays once (2026-12-01): each step one cycle, from when it starts (else over and over)
+            Object once = body.containsKey("once") ? body.get("once") : from != null ? from.get("once") : m.get("once");
+            if (once != null && !(once instanceof Boolean)) return Api.Resp.err(400, "once is true or false");
+            if (Boolean.TRUE.equals(once)) m.put("once", true); else m.remove("once");
             if (body.containsKey("variants")) {
                 String badV = variantsError(body.get("variants"));
                 if (badV != null) return Api.Resp.err(400, badV);

@@ -4097,9 +4097,23 @@ function imageLibrary() {
 // blink, nod, wave, walk, idle loops) and movements made of steps (a named part and one move each; several steps make a
 // complex movement). ✎ Edit → Movements on a rigged picture picks from that set only: each with its own on/off, speed,
 // amount, when and note; a new one goes into the catalog first, then onto the picture.
-const MOVE_KIND_NAMES = { swing: "Swing", nod: "Nod", bob: "Bob up and down", pulse: "Pulse (grow a little)", spin: "Spin", blink: "Blink (squash)", glow: "Glow (fade in and out)", shake: "Shake" };
+const MOVE_KIND_NAMES = { swing: "Swing", nod: "Nod", bob: "Bob up and down", pulse: "Pulse (grow a little)", spin: "Spin", blink: "Blink (squash)", glow: "Glow (fade in and out)", shake: "Shake", keys: "Keys (your own beats)" };
+// Ready-made keys (2026-12-01), to start from: deg turns, x/y move (% of the part), at = how far through its cycle
+const KEY_PRESETS = {
+  strike: ["Strike (wind-up, fast hit, settle)", 1, [{ at: 0 }, { at: 0.35, deg: -50, ease: "out" }, { at: 0.5, deg: -60, ease: "snap" }, { at: 0.6, deg: 95, ease: "out" }, { at: 0.8, deg: 85 }, { at: 1 }]],
+  overhead: ["Overhead swing (big)", 1.4, [{ at: 0 }, { at: 0.3, deg: -150 }, { at: 0.45, deg: -160, ease: "snap" }, { at: 0.6, deg: 40, ease: "out" }, { at: 1 }]],
+  anticipate: ["Anticipate (back, then go)", 1, [{ at: 0 }, { at: 0.4, deg: -20 }, { at: 0.6, deg: 45, ease: "back" }, { at: 1 }]],
+  knee: ["Knee bend (walk; phase 0.25 behind its thigh)", 0.8, [{ at: 0, deg: 5 }, { at: 0.3, deg: 50 }, { at: 0.55, deg: 5 }, { at: 1, deg: 5 }]],
+  thigh: ["Thigh swing (walk)", 0.8, [{ at: 0, deg: -25 }, { at: 0.5, deg: 25 }, { at: 1, deg: -25 }]],
+  stepbob: ["Step dip (part: whole; two steps a cycle)", 0.8, [{ at: 0, y: 0 }, { at: 0.25, y: 3 }, { at: 0.5, y: 0 }, { at: 0.75, y: 3 }, { at: 1, y: 0 }]],
+  recoil: ["Recoil (hit back)", 0.8, [{ at: 0 }, { at: 0.1, deg: -15, x: -6, ease: "out" }, { at: 0.5, deg: -4, x: -2 }, { at: 1 }]],
+};
+const KEY_EASE_NAMES = [["in-out", "smooth"], ["linear", "steady"], ["in", "speeding up"], ["out", "slowing down"], ["snap", "snap"], ["back", "overshoot"], ["ease", "ease"]];
+const keyRow = (k, ro) => `<div class="mf-key"><label>at <input type="number" class="mk-at" min="0" max="1" step="0.05" value="${k.at ?? 0}" ${ro ? "disabled" : ""}></label><label>turn <input type="number" class="mk-deg" min="-360" max="360" step="5" value="${k.deg ?? 0}" ${ro ? "disabled" : ""}>°</label>
+    <label>x <input type="number" class="mk-x" min="-100" max="100" step="1" value="${k.x ?? 0}" ${ro ? "disabled" : ""}>%</label><label>y <input type="number" class="mk-y" min="-100" max="100" step="1" value="${k.y ?? 0}" ${ro ? "disabled" : ""}>%</label>
+    <select class="mk-ease" ${ro ? "disabled" : ""} title="How it goes on to the next key">${KEY_EASE_NAMES.map(([v, l]) => `<option value="${v}" ${(k.ease || "in-out") === v ? "selected" : ""}>${l}</option>`).join("")}</select>${ro ? "" : `<button type="button" class="mini-btn mk-del" aria-label="Take this key off">✕</button>`}</div>`;
 const MOVE_WHEN = [["always", "Always"], ["talking", "While talking"], ["still", "When not talking"]];
-const COMMON_PARTS = ["head", "eyes", "eye-l", "eye-r", "mouth-open", "mouth-closed", "arm-l", "arm-r", "leg-l", "leg-r", "tail", "wing-l", "wing-r", "ear-l", "ear-r", "fin", "petals", "leaves", "spin", "glow", "flame"];
+const COMMON_PARTS = ["head", "eyes", "eye-l", "eye-r", "mouth-open", "mouth-closed", "arm-l", "arm-r", "forearm-l", "forearm-r", "leg-l", "leg-r", "shin-l", "shin-r", "held", "held-l", "whole", "tail", "wing-l", "wing-r", "ear-l", "ear-r", "fin", "petals", "leaves", "spin", "glow", "flame"];
 // What a built-in action needs, and which picture setting it is.
 const MOVE_ACTS = { talk: [["mouth-open"], "Talk"], blink: [["eyes", "eye-l", "eye-r"], "Blink"], nod: [["head"], "Nod while talking"], wave: [["arm-l", "arm-r"], "Wave hello"],
   walk: [["leg-l", "leg-r"], "Walk in"], idle: [["tail", "wing-l", "wing-r", "ear-l", "ear-r", "fin", "petals", "leaves", "spin", "glow", "flame"], "Idle loops"] };
@@ -4107,16 +4121,13 @@ const moveParts = (m) => m.action ? MOVE_ACTS[m.action][0] : [...new Set((m.step
 const moveFits = (m, parts) => m.action ? MOVE_ACTS[m.action][0].some((p) => parts.includes(p)) : (m.steps || []).some((x) => parts.includes(x.part));
 function movementForm(m = {}, ro = false) {
   const steps = m.steps?.length ? m.steps : [{ part: "head", kind: "nod" }], d = ro ? "disabled" : "";
-  const step = (x) => `<div class="mf-step"><input class="mf-part" list="mf-parts" maxlength="31" value="${esc(x.part || "")}" placeholder="part, e.g. head" aria-label="Part" ${d}>
-      <select class="mf-kind" aria-label="Move" ${d}>${Object.entries(MOVE_KIND_NAMES).map(([k, l]) => `<option value="${k}" ${x.kind === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>
-      <label class="mo-n">Amount <input type="number" class="mf-amount" min="0" max="3" step="0.1" value="${x.amount ?? 1}" ${d}></label><label class="mo-n">Speed <input type="number" class="mf-speed" min="0.25" max="4" step="0.25" value="${x.speed ?? 1}" ${d}></label>
-      <label class="check mo-n" data-tip="The other way round (for the second of a pair: the right wing of two)"><input type="checkbox" class="mf-mirror" ${x.mirror ? "checked" : ""} ${d}> Mirror</label>
-      ${ro ? "" : `<button type="button" class="ghost small icon-only mf-del" aria-label="Remove this step" data-tip="Remove this step">✕</button>`}</div>`;
+  const step = (x) => stepRow(x, ro);   // the same row everywhere (keys, phase and delay too, 2026-12-01)
   return `<div class="mf"><datalist id="mf-parts">${COMMON_PARTS.map((p) => `<option value="${p}">`).join("")}</datalist>
     <label>Name</label><input class="mf-name" maxlength="40" value="${esc(m.name || "")}" placeholder="e.g. Happy bounce" ${d}>
     <label>Description <span class="muted" style="font-weight:400">what it looks like and when to use it (agents read it)</span></label><textarea class="mf-desc" rows="2" maxlength="300" ${d}>${esc(m.description || "")}</textarea>
     <label>Tags</label>${ro ? `<div>${(m.tags || []).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join(" ") || `<span class="muted">none</span>`}</div>` : tagEditor("mf_tags", (m.tags || []).join(", "))}
     <label>When</label><select class="mf-when" ${d}>${MOVE_WHEN.map(([k, l]) => `<option value="${k}" ${(m.when || "always") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+    <label>Plays ${help("Over and over: it loops for as long as it plays (all through the scene, while talking, while coming in…). Once: each step plays one cycle from when it starts, then the part is back at rest (a strike, a bow). To play it at a chosen moment, use a template cast member's ⚡ Actions.")}</label><select class="mf-once" ${d}><option value="" ${m.once ? "" : "selected"}>Over and over</option><option value="1" ${m.once ? "selected" : ""}>Once</option></select>
     <div class="row between" style="margin-top:10px"><b style="font-size:13px">Steps</b><span class="muted" style="font-size:12px">each moves one part; several make a complex movement, and a part can have two (swing and pulse)</span></div>
     <div class="mf-steps">${steps.map(step).join("")}</div>${ro ? "" : `<button type="button" class="ghost small mf-add" style="margin-top:6px">＋ A step</button>`}</div>`;
 }
@@ -4124,11 +4135,44 @@ function movementForm(m = {}, ro = false) {
 const stepRow = (x, ro = false) => `<div class="mf-step"><input class="mf-part" list="mf-parts" maxlength="31" value="${esc(x.part || "")}" placeholder="part, e.g. head" aria-label="Part" ${ro ? "disabled" : ""}>
     <select class="mf-kind" aria-label="Move" ${ro ? "disabled" : ""}>${Object.entries(MOVE_KIND_NAMES).map(([k, l]) => `<option value="${k}" ${x.kind === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>
     <label class="mo-n">Amount <input type="number" class="mf-amount" min="0" max="3" step="0.1" value="${x.amount ?? 1}" ${ro ? "disabled" : ""}></label><label class="mo-n">Speed <input type="number" class="mf-speed" min="0.25" max="4" step="0.25" value="${x.speed ?? 1}" ${ro ? "disabled" : ""}></label>
-    <label class="check mo-n"><input type="checkbox" class="mf-mirror" ${x.mirror ? "checked" : ""} ${ro ? "disabled" : ""}> Mirror</label>${ro ? "" : `<button type="button" class="ghost small icon-only mf-del" aria-label="Remove this step" data-tip="Remove this step">✕</button>`}</div>`;
+    <label class="check mo-n" data-tip="The other way round (for the second of a pair: the right wing of two)"><input type="checkbox" class="mf-mirror" ${x.mirror ? "checked" : ""} ${ro ? "disabled" : ""}> Mirror</label>${ro ? "" : `<button type="button" class="ghost small icon-only mf-del" aria-label="Remove this step" data-tip="Remove this step">✕</button>`}
+    <div class="mf-more"><label class="mo-n" title="How far behind in its cycle (0.25: a quarter, like a knee behind its thigh)">Phase <input type="number" class="mf-phase" min="0" max="0.95" step="0.05" value="${x.phase ?? 0}" ${ro ? "disabled" : ""}></label>
+      <label class="mo-n" title="Seconds before it starts">Delay <input type="number" class="mf-delay" min="0" max="30" step="0.1" value="${x.delay ?? 0}" ${ro ? "disabled" : ""}> s</label></div>
+    <div class="mf-keysbox" ${x.kind === "keys" ? "" : "hidden"}><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><label class="mo-n">One cycle <input type="number" class="mf-dur" min="0.1" max="20" step="0.1" value="${x.duration ?? 1.2}" ${ro ? "disabled" : ""}> s</label>
+        ${ro ? "" : `<select class="mf-preset" style="width:auto"><option value="">Start from…</option>${Object.entries(KEY_PRESETS).map(([k, [l]]) => `<option value="${k}">${esc(l)}</option>`).join("")}</select>`}
+        ${help("Your own beats: each key says where the part is (turned some degrees, moved across x and down y in % of its own size) at a point of its cycle (at 0 to 1), and how it gets to the next. A strike: hold, wind back slowly, hit fast, settle. Part “whole” moves the whole picture (a dip on each step). Amount scales the keys.")}</div>
+      <div class="mf-keys">${(x.keys?.length ? x.keys : [{ at: 0 }, { at: 0.5, deg: 30 }, { at: 1 }]).map((k) => keyRow(k, ro)).join("")}</div>${ro ? "" : `<button type="button" class="ghost small mk-add">＋ A key</button>`}</div></div>`;
 const stepsBox = (steps, ro = false, cls = "") => `<div class="steps-box ${cls}"><datalist id="mf-parts">${[...new Set([...COMMON_PARTS, ...(S.aspects || []).flatMap((a) => a.positions ? a.positions.map((p) => `${a.id}-${p.id}`) : [a.id])])].map((p) => `<option value="${p}">`).join("")}</datalist>
   <div class="mf-steps">${(steps?.length ? steps : [{ part: "head", kind: "bob" }]).map((x) => stepRow(x, ro)).join("")}</div>${ro ? "" : `<button type="button" class="ghost small sb-add" style="margin-top:6px">＋ A step</button>`}</div>`;
-const readSteps = (box) => $$(".mf-step", box).map((r) => ({ part: $(".mf-part", r).value.trim().replace(/^ps-/, ""), kind: $(".mf-kind", r).value, amount: Math.min(3, Math.max(0, Number($(".mf-amount", r).value) || 0)),
-  speed: Math.min(4, Math.max(0.25, Number($(".mf-speed", r).value) || 1)), ...($(".mf-mirror", r).checked ? { mirror: true } : {}) })).filter((x) => x.part);
+const readSteps = (box) => $$(".mf-step", box).map((r) => { const kind = $(".mf-kind", r).value, ph = Math.min(0.95, Math.max(0, Number($(".mf-phase", r)?.value) || 0)), dl = Math.min(30, Math.max(0, Number($(".mf-delay", r)?.value) || 0));
+  const keys = kind === "keys" ? readKeys(r) : null;
+  return { part: $(".mf-part", r).value.trim().replace(/^ps-/, ""), kind, amount: Math.min(3, Math.max(0, Number($(".mf-amount", r).value) || 0)),
+    speed: Math.min(4, Math.max(0.25, Number($(".mf-speed", r).value) || 1)), ...($(".mf-mirror", r).checked ? { mirror: true } : {}), ...(ph ? { phase: ph } : {}), ...(dl ? { delay: dl } : {}),
+    ...(keys ? { keys, duration: Math.min(20, Math.max(0.1, Number($(".mf-dur", r).value) || 1.2)) } : {}) }; }).filter((x) => x.part);
+// a keys step's keys, in order, each later than the one before (repeats of an at are dropped)
+const readKeys = (r) => { const out = []; $$(".mf-key", r).map((k) => { const n = (c, lo, hi) => Math.min(hi, Math.max(lo, Number($(c, k).value) || 0)), o = { at: n(".mk-at", 0, 1) };
+    const deg = n(".mk-deg", -360, 360), x = n(".mk-x", -100, 100), y = n(".mk-y", -100, 100), ease = $(".mk-ease", k).value;
+    if (deg) o.deg = deg; if (x) o.x = x; if (y) o.y = y; if (ease && ease !== "in-out") o.ease = ease; return o; }).sort((a, b) => a.at - b.at).forEach((o) => { if (!out.length || o.at > out.at(-1).at) out.push(o); });
+  return out.length >= 2 ? out : [{ at: 0 }, { at: 1 }]; };
+// a keys step's own controls (any box of step rows): show its keys, start from a ready-made one, add or take off a key
+document.addEventListener("change", (e) => {
+  const kind = e.target.closest?.(".mf-kind"), pre = e.target.closest?.(".mf-preset");
+  if (kind) { const box = kind.closest(".mf-step")?.querySelector(".mf-keysbox"); if (box) box.hidden = kind.value !== "keys"; }
+  if (pre?.value) {
+    const [label, dur, keys] = KEY_PRESETS[pre.value], r = pre.closest(".mf-step");
+    $(".mf-keys", r).innerHTML = keys.map((k) => keyRow(k, false)).join(""); $(".mf-dur", r).value = dur; pre.value = "";
+    if (/part: whole/.test(label)) $(".mf-part", r).value = "whole";   // the step dip moves the whole picture
+    r.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+}, true);
+document.addEventListener("click", (e) => {
+  const add = e.target.closest?.(".mk-add"), del = e.target.closest?.(".mk-del");
+  if (!add && !del) return;
+  const r = (add || del).closest(".mf-step");
+  if (add) { const ks = $$(".mf-key", r), last = Number($(".mk-at", ks.at(-1))?.value) || 0; if (ks.length >= 16) return toast("At most 16 keys"); const t = document.createElement("div"); t.innerHTML = keyRow({ at: Math.min(1, Math.round((last + 0.1) * 100) / 100) }, false); $(".mf-keys", r).append(t.firstElementChild); }
+  if (del) { if ($$(".mf-key", r).length <= 2) return toast("A keys step has at least 2 keys"); del.closest(".mf-key").remove(); }
+  r.dispatchEvent(new Event("input", { bubbles: true }));
+});
 function wireStepsBox(box, changed = () => {}) {
   box.addEventListener("input", changed); box.addEventListener("change", changed);
   box.addEventListener("click", (e) => {
@@ -4138,9 +4182,8 @@ function wireStepsBox(box, changed = () => {}) {
 }
 function readMovementForm(root) {
   const tags = root.querySelector('[name="mf_tags"]')?.value || "";
-  return { name: $(".mf-name", root).value.trim(), description: $(".mf-desc", root).value.trim(), tags: tags.split(",").map((t) => t.trim()).filter(Boolean), when: $(".mf-when", root).value,
-    steps: $$(".mf-step", root).map((r) => ({ part: $(".mf-part", r).value.trim().replace(/^ps-/, ""), kind: $(".mf-kind", r).value, amount: Math.min(3, Math.max(0, Number($(".mf-amount", r).value) || 0)),
-      speed: Math.min(4, Math.max(0.25, Number($(".mf-speed", r).value) || 1)), ...($(".mf-mirror", r).checked ? { mirror: true } : {}) })).filter((x) => x.part) };
+  return { name: $(".mf-name", root).value.trim(), description: $(".mf-desc", root).value.trim(), tags: tags.split(",").map((t) => t.trim()).filter(Boolean), when: $(".mf-when", root).value, once: $(".mf-once", root)?.value === "1",
+    steps: readSteps(root) };
 }
 function wireMovementForm(root, changed = () => {}) {
   wireTagEditors(root);
@@ -4228,7 +4271,8 @@ function wireMovesPanel(root, x, opts = {}) {
       <div class="ss-grid" style="margin-top:8px"><label>On</label><label class="check" style="margin:0"><input type="checkbox" class="mvs-on" ${c.on !== false ? "checked" : ""}> It does this</label>
         ${num("speed", "Speed", 0.25, 4, 0.05)}${["talk", "blink", "idle"].includes(MV.sel) ? "" : num("amount", "Amount", 0, 3, 0.05)}
         ${MV.sel === "wave" ? `<label>Arm</label><select class="mvs-part"><option value="">The outer one</option>${["arm-l", "arm-r"].filter((p) => parts.includes(p)).map((p) => `<option value="${p}" ${c.part === p ? "selected" : ""}>${p === "arm-l" ? "Left" : "Right"}</option>`).join("")}</select>` : ""}
-        ${isAct ? "" : `<label>When</label><select class="mvs-when"><option value="">As the movement says (${esc((MOVE_WHEN.find(([k]) => k === (mv?.when || "always")) || MOVE_WHEN[0])[1].toLowerCase())})</option>${MOVE_WHEN.map(([k, l]) => `<option value="${k}" ${c.when === k ? "selected" : ""}>${l}</option>`).join("")}</select>`}
+        ${isAct ? "" : `<label>When</label><select class="mvs-when"><option value="">As the movement says (${esc((MOVE_WHEN.find(([k]) => k === (mv?.when || "always")) || MOVE_WHEN[0])[1].toLowerCase())})</option>${MOVE_WHEN.map(([k, l]) => `<option value="${k}" ${c.when === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+        <label>Plays</label><select class="mvs-once"><option value="">As the movement says (${mv?.once ? "once" : "over and over"})</option><option value="loop" ${c.once === false ? "selected" : ""}>Over and over</option><option value="once" ${c.once === true ? "selected" : ""}>Once</option></select>`}
         <label>Note</label><input class="mvs-note" maxlength="300" value="${esc(c.note || "")}" placeholder="How it should look on this one (agents read it)"></div>
       ${moveSfxBox(c.sfx)}
       <label class="check" style="margin-top:10px" data-tip="Do it this picture's own way: any parts and moves, under this movement's name. Without it, the movement's own way (or its way for this kind of picture) is used."><input type="checkbox" class="mvs-own" ${c.steps ? "checked" : ""}> <b>Its own way</b> <span class="muted" style="font-weight:400">(overrides the catalog's)</span></label>
@@ -4291,6 +4335,7 @@ function wireMovesPanel(root, x, opts = {}) {
     }
     else if (t.matches(".mvs-part")) { if (t.value) c.part = t.value; else delete c.part; }
     else if (t.matches(".mvs-when")) { if (t.value) c.when = t.value; else delete c.when; }
+    else if (t.matches(".mvs-once")) { if (t.value) c.once = t.value === "once"; else delete c.once; }
     else if (t.closest(".msx-row")) { setSfx(c, readMoveSfx(box)); tidy(); if (t.matches(".msx-when")) draw(); play(); return; }
     else return;
     tidy(); draw(); play();
@@ -4343,6 +4388,39 @@ function wireImageLibrary() {
 // ---- ＋ (Images): make an SVG image here. A character is built from choices (skin, hair, clothes, extras) and
 // comes out rigged (ps-head, ps-eyes, ps-mouth-*, ps-arm-*, ps-leg-*), so it talks, blinks, waves and walks in scenes.
 const CB_SKIN = { light: "#f2c9a0", wheat: "#e3ad78", brown: "#c68642", deep: "#8d5524" };
+// What a character holds (2026-12-01): ready-made items drawn with the grip at 0 0 (pointing down as drawn; [name, svg,
+// default turn]), or one of your images. It's the layer ps-held, inside the right hand: it moves with the arm (and the
+// forearm on a jointed character), and movements can move it on its own (part "held").
+const HELD_ITEMS = {
+  sword: ["Sword", `<path d="M-5 13 L5 13 L3.5 104 L0 118 L-3.5 104 Z" fill="#d7dde3" stroke="#5f6a75" stroke-width="1.4" stroke-linejoin="round"/><path d="M0 16 L0 104" stroke="#fff" stroke-width="1.2" opacity=".7"/><path d="M-15 8 Q0 2 15 8 L14 13 Q0 9 -14 13 Z" fill="#d4a62a" stroke="#3a2530" stroke-width="1.3"/><rect x="-4" y="-12" width="8" height="21" rx="3" fill="#4a2c18" stroke="#3a2530" stroke-width="1.2"/><circle cx="0" cy="-15" r="5.5" fill="#d4a62a" stroke="#3a2530" stroke-width="1.3"/>`, -165],
+  talwar: ["Talwar (curved sword)", `<path d="M-5 10 L5 10 Q16 66 34 116 Q24 112 17 100 Q4 70 -5 10Z" fill="#d7dde3" stroke="#5f6a75" stroke-width="1.4" stroke-linejoin="round"/><path d="M-15 8 Q0 2 15 8 Q16 12 12 13 Q0 9 -12 13 Q-16 12 -15 8Z" fill="#d4a62a" stroke="#3a2530" stroke-width="1.3"/><rect x="-4" y="-12" width="8" height="20" rx="3" fill="#4a2c18" stroke="#3a2530" stroke-width="1.2"/><circle cx="0" cy="-15" r="6" fill="#d4a62a" stroke="#3a2530" stroke-width="1.3"/>`, -150],
+  lathi: ["Lathi (stick)", `<rect x="-3.5" y="-70" width="7" height="180" rx="3.5" fill="#8b5a2b" stroke="#4a2c18" stroke-width="1.2"/><rect x="-4.5" y="-6" width="9" height="12" rx="2" fill="#c9a05a"/>`, 12],
+  staff: ["Staff", `<rect x="-3" y="-150" width="6" height="250" rx="3" fill="#7a4b2a" stroke="#4a2c18" stroke-width="1.1"/><circle cx="0" cy="-156" r="9" fill="#d4a62a" stroke="#7a5a12" stroke-width="1.4"/>`, 0],
+  spear: ["Spear", `<rect x="-2.5" y="-150" width="5" height="240" rx="2.5" fill="#8b5a2b"/><path d="M0 -186 L8 -150 L-8 -150 Z" fill="#cfd6dd" stroke="#5f6a75" stroke-width="1.2"/><rect x="-4" y="-152" width="8" height="5" fill="#d4a62a"/>`, 0],
+  flag: ["Flag", `<rect x="-2.5" y="-160" width="5" height="200" rx="2.5" fill="#6b4a2a"/><path d="M2 -158 L70 -146 L2 -118 Z" fill="#e8742c" stroke="#a5481a" stroke-width="1.4"/><circle cx="0" cy="-162" r="4" fill="#d4a62a"/>`, 0],
+  book: ["Book", `<rect x="-18" y="-6" width="36" height="46" rx="3" fill="#8a2b2b" stroke="#4a1616" stroke-width="1.4"/><rect x="-15" y="-3" width="30" height="40" rx="2" fill="#f4ecd8"/><rect x="-18" y="-6" width="6" height="46" fill="#6e2020"/>`, 0],
+  diya: ["Diya (lamp)", `<path d="M-16 -10 Q0 6 16 -10 Q12 -2 0 0 Q-12 -2 -16 -10Z" fill="#c4682c" stroke="#7a3a14" stroke-width="1.3"/><path d="M0 -14 Q6 -24 0 -36 Q-6 -24 0 -14Z" fill="#ffb627"/><path d="M0 -17 Q3 -23 0 -29 Q-3 -23 0 -17Z" fill="#fff3b0"/>`, 0],
+  torch: ["Torch (fire)", `<rect x="-4" y="-40" width="8" height="70" rx="3" fill="#6b4a2a"/><path d="M-9 -40 Q-12 -62 0 -82 Q4 -66 10 -60 Q12 -48 9 -40Z" fill="#ff8c1a"/><path d="M-4 -42 Q-5 -56 1 -68 Q4 -56 5 -42Z" fill="#ffd84d"/>`, 0],
+  flower: ["Flower", `<path d="M0 0 Q4 -30 0 -60" stroke="#3f8a3a" stroke-width="3" fill="none"/><g fill="#e8507a">${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-70" rx="6" ry="10" transform="rotate(${a} 0 -62)"/>`).join("")}</g><circle cx="0" cy="-62" r="5" fill="#ffd34d"/>`, 0],
+};
+// What a hand holds (2026-12-01: each hand its own): the right hand's fields are held, held_size, held_turn, held_data
+// (part ps-held, as before), the left's held_l, held_l_size, held_l_turn, held_l_data (part ps-held-l). The left hand
+// mirrors a ready-made item (a talwar curves outward) and turns it the other way, so the same item points away from the body.
+const HELD_KEYS = { r: { k: "held", part: "held", word: "Right hand" }, l: { k: "held_l", part: "held-l", word: "Left hand" } };
+function heldSvg(o, hx, hy, side = "r") {
+  const H = HELD_KEYS[side], k = o[H.k] || "", sx = side === "l" ? -1 : 1, size = Math.max(0.2, Math.min(3, (Number(o[`${H.k}_size`]) || 100) / 100));
+  const t0 = o[`${H.k}_turn`], turn = Number.isFinite(Number(t0)) && t0 !== "" && t0 != null ? Number(t0) : (HELD_ITEMS[k]?.[2] ?? 0) * sx;
+  let inner = "";
+  if (HELD_ITEMS[k]) inner = HELD_ITEMS[k][1];
+  else if (k.startsWith("img:") && o[`${H.k}_data`]) inner = `<image href="${esc(o[`${H.k}_data`])}" x="-35" y="-35" width="70" height="70" preserveAspectRatio="xMidYMid meet"/>`;
+  return inner ? `<g id="ps-${H.part}" data-pivot="${hx} ${hy}"><g transform="translate(${hx} ${hy}) rotate(${turn}) scale(${(size * sx).toFixed(3)} ${size.toFixed(3)})">${inner}</g></g>` : "";
+}
+// Its fields in a builder: for each hand, what it holds (ready-made, or one of your images), how big and how it's turned.
+const heldFields = (o = {}) => Object.entries(HELD_KEYS).map(([, H]) => `<div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+    <div><label>${H.word} holds</label><select name="${H.k}" data-held style="width:auto;max-width:260px"><option value="">Nothing</option><optgroup label="Ready-made">${Object.entries(HELD_ITEMS).map(([k, [l]]) => `<option value="${k}" ${o[H.k] === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</optgroup>
+      <optgroup label="Your images">${(S.images || []).filter((x) => !x.hidden && x.kind !== "lottie").map((x) => `<option value="img:${esc(x.id)}">${esc(x.name)}</option>`).join("")}</optgroup></select></div>
+    <label class="cb-col">Size <input type="range" name="${H.k}_size" min="40" max="200" step="5" value="${o[`${H.k}_size`] ?? 100}"></label>
+    <label class="cb-col">Turned <input type="range" name="${H.k}_turn" min="-180" max="180" step="5" value="${o[`${H.k}_turn`] ?? 0}"></label></div>`).join("");
 const CB_HAIR = [["short", "Short"], ["long", "Long"], ["braid", "Braid"], ["bun", "Bun"], ["curly", "Curly"], ["bald", "Bald on top"], ["none", "None"]];
 const CB_OUTFIT = [["plain", "T-shirt or top"], ["kurta", "Kurta (long top)"], ["coat", "Lab coat"], ["vest", "Top with a vest"], ["sash", "Saree drape"], ["space", "Space suit"]];
 const cbShade = (hex, f) => "#" + [1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * f))).toString(16).padStart(2, "0")).join("");
@@ -4354,8 +4432,14 @@ function characterSvg(o) {
   if (hs === "long") out.push(`<path d="M50 96 Q46 30 100 34 Q154 30 150 96 L156 210 Q100 232 44 210 Z" fill="${hair}"/>`);
   if (hs === "braid") out.push(`<path d="M52 96 Q48 32 100 36 Q152 32 148 96 L150 150 Q100 160 50 150 Z" fill="${hair}"/><g fill="${hair}">${[0, 2, 3, 3, 2].map((k, i) => `<ellipse cx="${146 - k}" cy="${150 + i * 20}" rx="11" ry="12"/>`).join("")}</g><rect x="136" y="246" width="16" height="7" rx="3" fill="#d8443c"/>`);
   if (helmet) out.push(`<rect x="66" y="150" width="68" height="90" rx="12" fill="#c9d1db"/>`);
+  const knee = Number(o.knee ?? 8) || 0, elbow = Number(o.elbow ?? 10) || 0;   // a jointed character's rest bend (degrees)
   for (const [side, x] of [["l", 79], ["r", 101]]) {
-    out.push(`<g id="ps-leg-${side}" data-pivot="${x + 10} 252"><rect x="${x}" y="248" width="20" height="132" rx="9" fill="${o.shorts ? s : bottom}"/>${o.shorts ? `<rect x="${x - 2}" y="246" width="24" height="52" rx="8" fill="${bottom}"/>` : ""}<path d="M${x - 4} 380 Q${x - 4} 366 ${x + 10} 366 Q${x + 26} 366 ${x + 28} 380 Z" fill="${shoes}"/></g>`);
+    const shoe = `<path d="M${x - 4} 380 Q${x - 4} 366 ${x + 10} 366 Q${x + 26} 366 ${x + 28} 380 Z" fill="${shoes}"/>`;
+    if (o.jointed) {   // thigh (ps-leg-*) turning at the hip, shin (ps-shin-*) at the knee, a little bent
+      const kx = x + 10, leg = o.shorts ? s : bottom;
+      out.push(`<g id="ps-leg-${side}" data-pivot="${kx} 252"><rect x="${x}" y="248" width="20" height="74" rx="9" fill="${leg}"/>${o.shorts ? `<rect x="${x - 2}" y="246" width="24" height="52" rx="8" fill="${bottom}"/>` : ""}<circle cx="${kx}" cy="316" r="10" fill="${leg}"/>`
+        + `<g id="ps-shin-${side}" data-pivot="${kx} 316"><g transform="rotate(${knee} ${kx} 316)"><rect x="${x + 1}" y="310" width="18" height="70" rx="9" fill="${leg}"/>${shoe}<circle cx="${kx}" cy="316" r="9" fill="${leg}"/></g></g></g>`);
+    } else out.push(`<g id="ps-leg-${side}" data-pivot="${x + 10} 252"><rect x="${x}" y="248" width="20" height="132" rx="9" fill="${o.shorts ? s : bottom}"/>${o.shorts ? `<rect x="${x - 2}" y="246" width="24" height="52" rx="8" fill="${bottom}"/>` : ""}${shoe}</g>`);
   }
   out.push(`<rect x="62" y="148" width="76" height="${long ? 160 : 108}" rx="24" fill="${coat || helmet ? "#f4f6f8" : top}"/>`);
   if (coat) out.push(`<path d="M86 150 L100 196 L114 150 Z" fill="${top}"/><path d="M86 150 L96 200 L92 300 M114 150 L104 200 L108 300" stroke="#c9ced6" stroke-width="2" fill="none"/><rect x="112" y="214" width="16" height="12" rx="2" fill="#dfe3e8"/>`);
@@ -4365,7 +4449,12 @@ function characterSvg(o) {
   if (o.outfit === "kurta") out.push(`<path d="M84 150 L100 166 L116 150" stroke="${o.extra || "#d8443c"}" stroke-width="5" fill="none" stroke-linecap="round"/>`);
   const sleeve = coat || helmet ? "#f4f6f8" : top;
   for (const [side, x] of [["l", 46], ["r", 137]]) {
-    out.push(`<g id="ps-arm-${side}" data-pivot="${x + 8.5} 162"><rect x="${x}" y="156" width="17" height="98" rx="8.5" fill="${s}"/><rect x="${x - 1}" y="154" width="19" height="${helmet ? 92 : 58}" rx="9" fill="${sleeve}"/><circle cx="${x + 8.5}" cy="256" r="10" fill="${helmet ? "#e8ecf0" : s}"/></g>`);
+    const ax = x + 8.5, hand = `<circle cx="${ax}" cy="256" r="10" fill="${helmet ? "#e8ecf0" : s}"/>`, held = heldSvg(o, ax, 256, side);   // each hand its own
+    if (o.jointed) {   // upper arm (ps-arm-*) at the shoulder, forearm (ps-forearm-*) at the elbow, a little bent; the hand and what it holds on the forearm
+      const el = side === "l" ? -elbow : elbow, cuff = helmet ? "#f4f6f8" : s;
+      out.push(`<g id="ps-arm-${side}" data-pivot="${ax} 162"><rect x="${x}" y="156" width="17" height="60" rx="8.5" fill="${s}"/><rect x="${x - 1}" y="154" width="19" height="58" rx="9" fill="${sleeve}"/><circle cx="${ax}" cy="210" r="8.5" fill="${helmet ? sleeve : s}"/>`
+        + `<g id="ps-forearm-${side}" data-pivot="${ax} 210"><g transform="rotate(${el} ${ax} 210)"><rect x="${x}" y="204" width="17" height="52" rx="8.5" fill="${cuff}"/>${helmet ? `<rect x="${x - 1}" y="202" width="19" height="40" rx="9" fill="${sleeve}"/>` : ""}${hand}${held}<circle cx="${ax}" cy="210" r="8" fill="${helmet ? sleeve : s}"/></g></g></g>`);
+    } else out.push(`<g id="ps-arm-${side}" data-pivot="${ax} 162"><rect x="${x}" y="156" width="17" height="98" rx="8.5" fill="${s}"/><rect x="${x - 1}" y="154" width="19" height="${helmet ? 92 : 58}" rx="9" fill="${sleeve}"/>${hand}${held}</g>`);
   }
   out.push(`<g id="ps-head" data-pivot="100 146">`);
   if (helmet) out.push(`<circle cx="100" cy="92" r="60" fill="#e9eef3" stroke="#b9c3cf" stroke-width="4"/>`);
@@ -4457,6 +4546,8 @@ const DC_PRESETS = {
     ["Legs (both)", [["Trousers", dcLegs((x) => dcLeg(x, "#4a4f63", "#2e2a2a"))], ["Shorts", dcLegs((x) => dcLeg(x, "#c8a46a", "#2e2a2a", 52))],
       ["Boots", dcLegs((x) => dcLeg(x, "#4a4f63", "#7a4b2a") + `<rect x="${x - 2}" y="330" width="24" height="44" rx="5" fill="#7a4b2a"/>`)],
       ["Robot legs", dcLegs((x) => `<rect x="${x}" y="248" width="20" height="128" rx="4" fill="#9aa3b2"/><circle cx="${x + 10}" cy="312" r="6" fill="#3c4a5e"/><rect x="${x - 6}" y="368" width="32" height="12" rx="3" fill="#3c4a5e"/>`)]], "60 240 80 146"],
+    ["Held items (right hand)", Object.entries(HELD_ITEMS).map(([, [l, svg, turn]]) => [l, [["held", `<g transform="translate(145.5 256) rotate(${turn})">${svg}</g>`]]]), "55 70 190 220"],
+    ["Held items (left hand)", Object.entries(HELD_ITEMS).map(([, [l, svg, turn]]) => [l, [["held-l", `<g transform="translate(54.5 256) rotate(${-turn}) scale(-1 1)">${svg}</g>`]]]), "-45 70 190 220"],
   ],
   scene: [
     ["Skies", [["Day sky", [["sky", `<defs><linearGradient id="{ID}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb3ea"/><stop offset="1" stop-color="#d7ecf8"/></linearGradient></defs><rect width="540" height="960" fill="url(#{ID})"/>`]]],
@@ -4506,7 +4597,7 @@ const DC_PRESETS = {
 };
 const DC_MODES = {
   character: { title: "Draw a character", w: 200, h: 400, layer: "head", tags: "character, rigged",
-    layers: [["hair-back", "Hair (behind)", "", "Hair"], ["leg-l", "Leg, left", "leg-l"], ["leg-r", "Leg, right", "leg-r"], ["body", "Body", ""], ["arm-l", "Arm, left", "arm-l"], ["arm-r", "Arm, right", "arm-r"],
+    layers: [["hair-back", "Hair (behind)", "", "Hair"], ["leg-l", "Leg, left", "leg-l"], ["leg-r", "Leg, right", "leg-r"], ["body", "Body", ""], ["arm-l", "Arm, left", "arm-l"], ["held-l", "Held item, left hand (moves with the left arm)", "held-l"], ["arm-r", "Arm, right", "arm-r"], ["held", "Held item, right hand (moves with the right arm)", "held"],
       ["head", "Head and hair", "head"], ["face", "Face details (brows, nose, glasses)", "head"], ["eyes", "Eyes (blink)", "eyes"], ["mouth-closed", "Mouth, closed", "mouth-closed"], ["mouth-open", "Mouth, open (while talking)", "mouth-open"]],
     note: "Draw each part on its own layer: arms hang down from the shoulder, legs from the hip, the head sits on the neck. The open mouth is hidden except while talking (pick its layer to see it).",
     guide: `<circle cx="100" cy="92" r="46" fill="none" stroke="#88a" stroke-dasharray="3 3"/><rect x="62" y="148" width="76" height="108" rx="24" fill="none" stroke="#88a" stroke-dasharray="3 3"/><rect x="46" y="156" width="17" height="100" rx="8" fill="none" stroke="#88a" stroke-dasharray="3 3"/><rect x="137" y="156" width="17" height="100" rx="8" fill="none" stroke="#88a" stroke-dasharray="3 3"/><rect x="79" y="248" width="20" height="132" rx="9" fill="none" stroke="#88a" stroke-dasharray="3 3"/><rect x="101" y="248" width="20" height="132" rx="9" fill="none" stroke="#88a" stroke-dasharray="3 3"/><path d="M0 380 H200" stroke="#88a"/>` },
@@ -4876,7 +4967,10 @@ function dcExport(b) {
     const hb = box("head") || box("face") || box("eyes");
     const headG = hb ? `<g id="ps-head" data-pivot="${(hb.x + hb.width / 2).toFixed(1)} ${(hb.y + hb.height).toFixed(1)}">${inner("head")}${inner("face")}${L("eyes").childElementCount ? `<g id="ps-eyes">${inner("eyes")}</g>` : ""}${L("mouth-closed").childElementCount ? `<g id="ps-mouth-closed">${inner("mouth-closed")}</g>` : ""}${L("mouth-open").childElementCount ? `<g id="ps-mouth-open" style="opacity:0">${inner("mouth-open")}</g>` : ""}</g>` : "";
     const extra = Object.keys(ASPECT_LAYER).map(aspG).join("");   // movable parts added: behind the body
-    return `${head}${inner("hair-back")}${grp("leg-l", "leg-l", limb)}${grp("leg-r", "leg-r", limb)}${extra}${inner("body")}${grp("arm-l", "arm-l", limb)}${grp("arm-r", "arm-r", limb)}${headG}</svg>`;
+    // the right arm, with what it holds inside it (ps-held turns with the arm, and can move on its own)
+    const heldG = (h) => { const hb2 = box(h); return hb2 ? `<g id="ps-${h}" data-pivot="${(hb2.x + hb2.width / 2).toFixed(1)} ${(hb2.y + hb2.height / 2).toFixed(1)}">${inner(h)}</g>` : ""; };
+    const armWith = (a, h) => { const b2 = box(a); if (!b2) return heldG(h); const pv = limb(b2); return `<g id="ps-${a}" data-pivot="${pv[0].toFixed(1)} ${pv[1].toFixed(1)}">${inner(a)}${heldG(h)}</g>`; };
+    return `${head}${inner("hair-back")}${grp("leg-l", "leg-l", limb)}${grp("leg-r", "leg-r", limb)}${extra}${inner("body")}${armWith("arm-l", "held-l")}${armWith("arm-r", "held")}${headG}</svg>`;
   };
   b.exportSvg = exportSvg;
 }
@@ -4908,25 +5002,39 @@ function dcWireTabs(b) {
   const objPv = () => { const b = $(".dc-objpv", root); if (b) b.innerHTML = $$("[data-shape]", svg).length ? `<img alt="" src="${dataUrl()}">` : `<span class="muted">Your object shows here.</span>`; };
   Object.assign(b, { showTab, pv, objPv });
 }
-// ＋: what to make
-function newSvgDialog() {
-  modal(`<h2>Make an SVG image</h2>
-    <div class="nsv-choices">
-      <button type="button" class="nsv-choice" data-nsv="character"><span class="nsv-ic">🧍</span><b>Build a character</b><span class="muted">Quick: pick skin, hair, clothes and extras on a ready body. It comes out rigged: it talks, blinks, waves and walks in scenes.</span></button>
-      <button type="button" class="nsv-choice" data-nsv="draw"><span class="nsv-ic">✏️</span><b>Draw a character</b><span class="muted">From scratch or from ready-made faces, hair, eyes, mouths, bodies, arms and legs, each on its own layer. The layers become the rig, so it moves too.</span></button>
-      <button type="button" class="nsv-choice" data-nsv="scene"><span class="nsv-ic">🏞</span><b>Draw a scene</b><span class="muted">A 9:16 place: skies, sun and moon, mountains, houses, trees, ground and water, in layers from the back to the front.</span></button>
-      <button type="button" class="nsv-choice" data-nsv="object"><span class="nsv-ic">🎁</span><b>Draw an object</b><span class="muted">A thing for scenes: shapes (star, heart, arrow, speech bubble) and things (ball, book, gift, cup, apple, flower, key…).</span></button>
-      <button type="button" class="nsv-choice" data-nsv="code"><span class="nsv-ic">&lt;/&gt;</span><b>Paste SVG code</b><span class="muted">A drawing from a design app, an AI agent, or written by hand: a place, a thing, a logo, or your own rigged character.</span></button>
-    </div>
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button></div>`, () => {});
-  $$("[data-nsv]", $("#modal-body")).forEach((b) => b.onclick = () => { const k = b.dataset.nsv; $("#modal").close(); setTimeout(() => k === "code" ? svgCodeDialog() : k === "draw" ? drawBoard("character") : k === "scene" ? drawBoard("scene") : k === "object" ? drawBoard("object") : characterBuilder(), 0); });
+// ＋: what to make (2026-12-01): build from a skeleton (a simple or a jointed character), draw from scratch (a character,
+// a scene or an object), or paste SVG code. The first two open their own choices in the same pop-up (← Back).
+const NSV = {
+  skeleton: ["🦴", "Build from skeleton", "Pick skin, hair, clothes and what it holds on a ready body. It comes out rigged: it talks, blinks, waves and walks in scenes.", [
+    ["simple", "🧍", "Build a simple character", "Quick: arms and legs move as one piece each (they swing from the shoulder and hip)."],
+    ["jointed", "🤺", "Build a jointed character (elbows & knees)", "Arms bend at the elbow and legs at the knee, for walks with real steps, sword strikes and fights (keys movements, ⚡ Actions)."]]],
+  scratch: ["✏️", "Draw from scratch", "On the drawing desk: ready-made pieces and your own shapes, each on its own layer.", [
+    ["draw", "🧑‍🎨", "Draw a character", "Faces, hair, eyes, mouths, bodies, arms, legs and a held item, each on its own layer. The layers become the rig, so it moves too."],
+    ["scene", "🏞", "Draw a scene", "A 9:16 place: skies, sun and moon, mountains, houses, trees, ground and water, in layers from the back to the front."],
+    ["object", "🎁", "Draw an object", "A thing for scenes: shapes (star, heart, arrow, speech bubble) and things (ball, book, gift, cup, apple, flower, key…)."]]],
+  code: ["&lt;/&gt;", "Paste SVG code", "A drawing from a design app, an AI agent, or written by hand: a place, a thing, a logo, or your own rigged character.", null],
+};
+function newSvgDialog(group = "") {
+  const g = NSV[group], btn = (k, ic, t, d) => `<button type="button" class="nsv-choice" data-nsv="${k}"><span class="nsv-ic">${ic}</span><b>${t}</b><span class="muted">${d}</span></button>`;
+  modal(`<h2>${g ? `${g[0]} ${g[1]}` : "Make an SVG image"}</h2>
+    <div class="nsv-choices">${g ? g[3].map(([k, ic, t, d]) => btn(k, ic, t, d)).join("") : Object.entries(NSV).map(([k, [ic, t, d]]) => btn(k, ic, t, d)).join("")}</div>
+    <div class="row" style="margin-top:16px;justify-content:${g ? "space-between" : "flex-end"}">${g ? `<button type="button" class="ghost nsv-back">← Back</button>` : ""}<button value="cancel" class="ghost" formnovalidate>Cancel</button></div>`, () => {});
+  $(".nsv-back", $("#modal-body"))?.addEventListener("click", () => newSvgDialog());
+  $$("[data-nsv]", $("#modal-body")).forEach((b) => b.onclick = () => {
+    const k = b.dataset.nsv;
+    if (NSV[k]?.[3]) return newSvgDialog(k);   // a group: its own choices
+    $("#modal").close();
+    setTimeout(() => k === "code" ? svgCodeDialog() : k === "draw" ? drawBoard("character") : k === "scene" ? drawBoard("scene") : k === "object" ? drawBoard("object") : characterBuilder(k === "jointed"), 0);
+  });
 }
-// Build a character: choices on the left, the character talking on the right (the same as in a scene).
-function characterBuilder() {
-  const st = { name: "", tags: "character, person, rigged", skin: "wheat", hair_style: "short", hair: "#1d1410", outfit: "plain", top: "#3f7fd9", extra: "#d8443c", bottom: "#4a4f63", shorts: false, shoes: "#2e2a2a", glasses: false, bindi: false, mustache: false, beard: false };
+// Build a character: choices on the left, the character talking on the right (the same as in a scene). jointed: its arms
+// bend at the elbow and its legs at the knee (ps-forearm-*, ps-shin-*), with how bent they stand.
+function characterBuilder(jointed = false) {
+  const st = { name: "", tags: jointed ? "character, person, rigged, jointed" : "character, person, rigged", skin: "wheat", hair_style: "short", hair: "#1d1410", outfit: "plain", top: "#3f7fd9", extra: "#d8443c", bottom: "#4a4f63", shorts: false, shoes: "#2e2a2a", glasses: false, bindi: false, mustache: false, beard: false,
+    jointed, elbow: 10, knee: 8, held: "", held_size: 100, held_turn: "", held_data: "", held_l: "", held_l_size: 100, held_l_turn: "", held_l_data: "" };
   const col = (k, label) => `<label class="cb-col">${label}<input type="color" name="${k}" value="${st[k]}"></label>`;
   const chk = (k, label) => `<label class="check" style="margin:0"><input type="checkbox" name="${k}"> ${label}</label>`;
-  modal(`<h2>Build a character</h2>
+  modal(`<h2>${jointed ? "🤺 Build a jointed character" : "🧍 Build a simple character"}</h2>
     <div class="bk-ed"><div>
       <label>Name</label><input name="name" maxlength="80" required placeholder="e.g. Rohan, boy in a green t-shirt">
       <label>Tags <span class="muted" style="font-weight:400">(type any tag and press Enter, or click a suggestion)</span></label>${tagEditor("tags", st.tags)}
@@ -4937,12 +5045,16 @@ function characterBuilder() {
         <div><label>Clothes</label><select name="outfit">${CB_OUTFIT.map(([k, l]) => `<option value="${k}" ${k === st.outfit ? "selected" : ""}>${l}</option>`).join("")}</select></div>
         ${col("top", "Top")}${col("extra", "Trim, vest or drape")}${col("bottom", "Trousers")}${col("shoes", "Shoes")}</div>
       <div class="row" style="gap:12px;flex-wrap:wrap;margin-top:8px">${chk("shorts", "Shorts")}${chk("glasses", "Glasses")}${chk("bindi", "Bindi")}${chk("mustache", "Moustache")}${chk("beard", "Beard")}</div>
+      ${jointed ? `<div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px"><label class="cb-col">Elbows bent <input type="range" name="elbow" min="0" max="60" step="1" value="${st.elbow}"></label><label class="cb-col">Knees bent <input type="range" name="knee" min="0" max="40" step="1" value="${st.knee}"></label>
+        ${help("How bent its elbows and knees are when it stands still. Movements turn them from there: keys steps on forearm-l/-r and shin-l/-r (a knee a quarter behind its thigh: phase 0.25).")}</div>` : ""}
+      ${heldFields(st)}
     </div>
-    <div><label>Talking, as in a scene</label>${previewBox("tp-mid")}<div class="muted" style="font-size:12px;margin-top:6px">Rigged: talks, blinks, nods, waves and walks. You can change it later as SVG code (its file is in your images).</div></div></div>
+    <div><label>Talking, as in a scene</label>${previewBox("tp-mid")}<div class="muted" style="font-size:12px;margin-top:6px">Rigged: talks, blinks, nods, waves and walks${jointed ? "; its parts: arm, forearm, leg and shin on each side, the head, eyes and mouth" : ""}${" and what its hands hold (parts held and held-l)"}. You can change it later as SVG code (its file is in your images).</div></div></div>
     <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Add to my images</button></div>`,
   async () => {
     const o = read();
     if (!o.name) { toast("Give it a name."); return false; }
+    if ((o.held.startsWith("img:") && !o.held_data) || (o.held_l.startsWith("img:") && !o.held_l_data)) { toast("A held picture is still loading: try again in a moment."); return false; }
     const d = await call("POST", "images/code", { name: o.name, tags: o.tags, svg: characterSvg(o) }).catch(() => null);
     if (!d) return false;
     toast(`“${d.name}” added: a rigged character (${rigSummary(d.rig || [])})`);
@@ -4951,7 +5063,24 @@ function characterBuilder() {
   wireTagEditors(root);
   const read = () => { const f = new FormData(root.closest("form") || undefined); const o = { ...st };
     $$("input, select", root).forEach((x) => { if (!x.name || x.classList.contains("tag-in")) return; if (x.type === "checkbox") o[x.name] = x.checked; else if (x.type === "radio") { if (x.checked) o[x.name] = x.value; } else o[x.name] = x.value.trim(); });
+    o.held_data = st.held_data; o.held_l_data = st.held_l_data;
     return o; };
+  // what it holds: a ready-made item turns to its own angle; one of your images is put into the drawing itself (so it
+  // shows everywhere the character does)
+  $$("[data-held]", root).forEach((sel) => sel.addEventListener("change", async (e) => {
+    const f = e.target.name, k = e.target.value, turn = $(`[name=${f}_turn]`, root);
+    turn.value = (HELD_ITEMS[k]?.[2] ?? 0) * (f === "held_l" ? -1 : 1);
+    st[`${f}_data`] = "";
+    if (k.startsWith("img:")) {
+      const im = imageOf(k.slice(4));
+      const blob = im ? await fetch("/" + im.url).then((r) => r.ok ? r.blob() : null).catch(() => null) : null;
+      if (!blob) return toast("Couldn't load that picture.");
+      if (blob.size > 1.5e6) { toast("That picture is too big to hold (over 1.5 MB): pick a smaller one (an SVG works best)."); e.target.value = ""; return; }
+      st[`${f}_data`] = await new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(blob); });
+      if ($(`[name=${f}]`, root)?.value !== k) st[`${f}_data`] = "";
+    }
+    pv.refresh();
+  }));
   const pv = wirePreviewBox($(".tp-pv", root), () => {
     const o = read(), svg = characterSvg(o);
     return [{ ...soloSlots(blockOf("wave-hello")), layout: "one-centre" }, {}, { place: SAMPLE.place, chars: [{ svg, url: "" }], text: o.name || "Hello!", narration: "Hello! I'm a new character, and I can talk, blink and wave." }, 5];
@@ -9253,6 +9382,11 @@ ${sel} .g2{right:-40cqw;bottom:-20cqw;background:radial-gradient(circle,rgba(255
 // narration, words?: [{word, start, end}]} (pictures as addresses; the studio puts them inside when it renders).
 // opts: {duration (s), preview (show the sound label)}. Returns {html, duration}.
 function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
+  // cast actions pinned to moments of members drawn later (or to other actions): drawn once to learn every moment, then again
+  if (!opts._ev && [...(settings.cast?.characters || []), ...(settings.cast?.things?.items || [])].some((o) => (o?.actions || []).length)) {
+    const first = sceneDoc(slots, settings, content, { ...opts, _ev: {} });
+    return sceneDoc(slots, settings, content, { ...opts, _ev: first.events });
+  }
   const ctx = sceneCtx(slots, settings, content, opts);
   // the parts in the order they are drawn: their @keyframes go into the CSS in this order
   const back = sceneBackground(ctx), charHtml = sceneCharacters(ctx), things = sceneThings(ctx), textHtml = sceneBigText(ctx), capHtml = sceneCaptions(ctx);
@@ -9298,6 +9432,9 @@ function sceneCtx(slots, settings, content, opts) {
   ctx.CU = (k, name) => sceneCustom(ctx, k, name);
   ctx.moveSfx = [];   // the sounds of pictures' movements ({audio, at, volume?}), timed as each movement is drawn
   ctx.hear = (sfx, o) => sceneMoveSfx(ctx, sfx, o);
+  // a moment (an SFX's when) + offset, in seconds, or null: from this drawing, or the first drawing of this scene (a
+  // cast member's action can follow a moment of one drawn after it)
+  ctx.at = (when, off) => { const t = EV[when] ?? opts._ev?.[when]; return Number.isFinite(t) ? Math.max(0, t + (Number(off) || 0)) : null; };
   ctx.phaseEvents = (key, o, delay, blockEnter) => scenePhaseEvents(ctx, key, o, delay, blockEnter);
   ctx.zOf = (key, dflt) => { const z = Number.isFinite(LY[key]?.z) ? LY[key].z : dflt; ctx.order.push({ key, z }); return anyZ ? `z-index:${Math.round(z * 10)};` : ""; };
   ctx.turn = (key, origin) => { const l = LY[key] || {}, r = Number(l.rotate) || 0, o = Number.isFinite(l.opacity) ? l.opacity : 100;
@@ -9432,7 +9569,7 @@ function sceneElements(ctx, filter = "") {
     const rig = typeof pic === "object" && pic?.svg ? rigSvg(pic.svg, `${id}e${n}`, "xMidYMid meet") : null;
     const PA = {};
     if (rig?.parts.length) {
-      const mv = movesOf(im ? "/" + im.url : url), P = (part, list) => { if (rig.parts.includes(part)) (PA[part] ||= []).push(...list); };
+      const mv = movesOf(im ? "/" + im.url : url), P = (part, list) => { if (rig.parts.includes(part) || part === "whole") (PA[part] ||= []).push(...list); };
       if (mv.moves?.idle?.on !== false) { const k = 1 / (Number(mv.moves?.idle?.speed) || 1); Object.entries(THING_PARTS).forEach(([part, [frames, du, easing]]) => P(part, [A(`e${n}tp${part}`, frames, du * k, 0, { iter: "infinite", fill: "none", easing: easing || "ease-in-out" })])); }
       const mine = (e.moves || []).filter((m) => movementOf(m.movement)).map((m) => ({ movement: m.movement, speed: m.speed, amount: m.amount, when: "always" }));
       ownMoves({ ...mv, custom: [...(mv.custom || []), ...mine] }, rig.parts, `e${n}`, 0, [], P, A, tagsOfPic(im ? "/" + im.url : url));
@@ -9478,7 +9615,7 @@ function sceneElements(ctx, filter = "") {
       }
       const an = (l) => l.length ? `animation:${l.join(",")};` : "";
       if (rig?.parts.length) {   // its parts' loops, out of step copy by copy
-        Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .bges${n} .bgk${k} .p-${part}{animation:${shifted(list, r(9))}}`));
+        Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .bges${n} .bgk${k} ${part === "whole" ? ".bgr>svg" : `.p-${part}`}{animation:${shifted(list, r(9))}}`));
         return `<div class="bge bgk${k}" style="position:absolute;left:${left.toFixed(2)}%;top:${top.toFixed(2)}%;width:${w.toFixed(2)}cqw;${an(outer)}"><div style="transform:translate(-50%,-50%)${mirror ? " scaleX(-1)" : ""}"><div style="${an(spin)}"><div class="bgr" style="transform-origin:${origin};${an(img)}">${rig.html}</div></div></div></div>`;
       }
       return `<div class="bge" style="position:absolute;left:${left.toFixed(2)}%;top:${top.toFixed(2)}%;width:${w.toFixed(2)}cqw;${an(outer)}"><div style="transform:translate(-50%,-50%)${mirror ? " scaleX(-1)" : ""}"><div style="${an(spin)}"><img src="${esc(url)}" alt="" style="display:block;width:100%;transform-origin:${origin};${an(img)}"></div></div></div>`;
@@ -9526,7 +9663,7 @@ function sceneCharacter(ctx, x, pic, i) {
 // A rigged character's parts: blinks, talks, nods, waves, walks, idle loops and moves of its own (into ctx.partCss)
 function sceneCharRig(ctx, c) {
   const { id, S_, A, anims, kf, partCss, said, D, hear } = ctx, { i, x, rig, mv, on, sp, am, ovr, ptags, cc, ch, num, walk, delay, enter } = c;
-  const PA = {}, P = (part, list) => { if (rig?.parts.includes(part)) (PA[part] ||= []).push(...list); };   // a part's moves, written once at the end
+  const PA = {}, P = (part, list) => { if (rig?.parts.includes(part) || part === "whole") (PA[part] ||= []).push(...list); };   // a part's moves, written once at the end ("whole": the whole picture)
   const every = num("character", "blink", 3.6) / sp("blink"), snd = (a) => mv.moves?.[a]?.sfx;   // an action's sounds (🔊 in its Movements)
   if (on("blink") && !ovr("blink") && ["eyes", "eye-l", "eye-r"].some((p) => rig.parts.includes(p))) hear(snd("blink"), { start: 0.8 + i * 0.7, cycle: every });
   if (on("blink") && !ovr("blink")) {
@@ -9571,10 +9708,11 @@ function sceneCharRig(ctx, c) {
   if (idleCycle) hear(snd("idle"), { start: delay + enter, cycle: idleCycle });
   ownMoves(mv, rig.parts, `c${i}`, delay + enter, said, P, A, ptags, hear);
   if ((cc.moves || []).length) ownMoves({ custom: cc.moves.map((m) => ({ movement: m })) }, rig.parts, `c${i}k`, delay + enter, said, P, A, ptags);   // the template's movements for this character
-  const ph = phaseMoves(cc, delay, enter, D);   // … and while it comes in, goes out or moves across
+  const ph = phaseMoves(cc, delay, enter, D, ctx, `characters.${i}`);   // … and while it comes in, goes out or moves across, and its actions
   if (ph.length) ownMoves({ custom: ph }, rig.parts, `c${i}p`, delay + enter, said, P, A, ptags);   // moves of its own
-  Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .c${i} .p-${part}{${anims(list)}}`));
+  Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .c${i} ${partSel(part)}{${anims(list)}}`));
 }
+const partSel = (part) => part === "whole" ? ".rig>svg" : `.p-${part}`;   // a part's CSS selector (whole: the picture itself)
 // things: the scene's props and objects, placed by the Things block: small in the corners, one big in the centre
 // (behind the characters), beside the character, or a row by the text. Sizes are % of the frame's width.
 // Once in, a thing keeps moving (Moves: auto gives each thing a different gentle one), and a thing drawn as an SVG with
@@ -9665,7 +9803,7 @@ function sceneThingBox(ctx, u, i, w, x, y, behind) {
   const ft = fitOf(u), at = thingFitPlace(ft);
   const f = sceneThingMove(ctx, i, d, it.move, tv), mv = at + thingMoveOrigin(it.move || (val("things", "move") === "auto" ? ["sway", "float", "breathe"][i % 3] : val("things", "move")), ft);
   const rig = typeof u === "object" && u?.svg ? rigSvg(u.svg, `${id}t${i}`, "xMidYMid meet") : null, url = typeof u === "object" ? u?.url : u;
-  if (rig) { const mv0 = movesOf(u), ph = phaseMoves(it, d, 0.7, D); sceneThingParts(ctx, rig, i, d, { ...mv0, _pic: u, custom: [...(mv0.custom || []), ...ph] }); }
+  if (rig) { const mv0 = movesOf(u), ph = phaseMoves(it, d, 0.7, D, ctx, `things.${i}`); sceneThingParts(ctx, rig, i, d, { ...mv0, _pic: u, custom: [...(mv0.custom || []), ...ph] }); }
   const lt = rig ? "" : lottieOf(url);   // a saved LottieFiles animation: played by lottie-web (its still shows until it starts)
   const plays = tv.plays || val("things", "plays") || "loop";
   const tm = content.morphs?.things?.[i], tf = morphFilter(tm), fl = tf ? `filter:${tf} drop-shadow(0 .4cqh .8cqh rgba(0,0,0,.35));` : "";   // its own morph
@@ -9709,12 +9847,12 @@ function thingFitPlace(f) {
 }
 function sceneThingParts(ctx, rig, i, d, mv = {}) {   // the named parts of a drawn thing, each with its own small loop (✎ Edit → Movements: idle, moves of its own)
   const { A, anims, said, partCss, S_, hear } = ctx;
-  const t = d + 0.6, o = { iter: "infinite", fill: "none" }, k = (1 + i * 0.11) / (Number(mv.moves?.idle?.speed) || 1), PA = {}, P = (part, list) => { if (rig.parts.includes(part)) (PA[part] ||= []).push(...list); };
+  const t = d + 0.6, o = { iter: "infinite", fill: "none" }, k = (1 + i * 0.11) / (Number(mv.moves?.idle?.speed) || 1), PA = {}, P = (part, list) => { if (rig.parts.includes(part) || part === "whole") (PA[part] ||= []).push(...list); };
   if (mv.moves?.idle?.on !== false) Object.entries(THING_PARTS).forEach(([part, [frames, dur, easing]]) => P(part, [A(`tp${part}${i}`, frames, dur * k, t, { ...o, easing: easing || "ease-in-out" })]));
   const idle = mv.moves?.idle?.on !== false && Object.entries(THING_PARTS).find(([part]) => rig.parts.includes(part));   // its first idle loop times its idle sounds
   if (idle) hear(mv.moves?.idle?.sfx, { start: t, cycle: idle[1][1] * k });
   ownMoves(mv, rig.parts, `t${i}`, t, said, P, A, tagsOfPic(mv._pic), hear);
-  Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .t${i} .p-${part}{${anims(list)}}`));
+  Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .t${i} ${partSel(part)}{${anims(list)}}`));
 }
 // How tall a piece of text really is (% of the frame's height), set in the scene's own font at its own size, in a 9:16
 // frame: {h, lines: [{x0, x1, y0, y1}]} in % of the frame, from the text's top-left; null away from a page (then a rough
@@ -10034,33 +10172,49 @@ const movementOf = (id) => (S.movements || []).find((m) => m.id === id);
 // with (its variants: an animal walks its own way), else the movement's own steps.
 const wayFor = (m, tags = []) => (m?.variants || []).find((w) => (w.tags || []).length && w.tags.every((t) => tags.includes(t))) || null;
 function moveSteps(c, tags = []) {
-  if (c.steps) { const m = c.movement ? movementOf(c.movement) : null; return { steps: c.steps, when: c.when || m?.when }; }
-  if (c.movement) { const m = movementOf(c.movement), w = wayFor(m, tags); const steps = w?.steps || m?.steps; return steps ? { steps, when: c.when || w?.when || m.when } : null; }
+  if (c.steps) { const m = c.movement ? movementOf(c.movement) : null; return { steps: c.steps, when: c.when || m?.when, once: c.once ?? m?.once }; }
+  if (c.movement) { const m = movementOf(c.movement), w = wayFor(m, tags); const steps = w?.steps || m?.steps; return steps ? { steps, when: c.when || w?.when || m.when, once: c.once ?? m.once } : null; }
   if (c.part && c.kind) return { steps: [{ part: c.part, kind: c.kind }], when: c.when };
   return null;
 }
 // Moves of its own: each step moves one named part (swing, nod, bob, pulse, spin, blink, glow, shake), so a movement can
 // move several parts, and a part can do two at once (each move animates its own property: rotate, translate, scale,
 // opacity). Always, only while the words are spoken, or only when they aren't.
+// keys (2026-12-01): a step's own keyframes [{at 0–1, deg?, x?, y?, ease?}]: turn and move (x, y: % of the part's own
+// box), each key easing into the next. Amount scales them; mirror turns the other way. A first key after 0 starts from
+// rest, a last before 1 goes back to the first (a loop).
+const KEY_EASE = { linear: "linear", ease: "ease", in: "ease-in", out: "ease-out", "in-out": "ease-in-out", snap: "cubic-bezier(.7,0,.2,1)", back: "cubic-bezier(.3,1.6,.5,1)" };
+function keysFrames(keys, amt = 1, mirror = false) {
+  const ks = [...(keys || [])].filter((k) => Number.isFinite(Number(k.at))).sort((p, q) => p.at - q.at);
+  if (!ks.length) return "";
+  if (ks[0].at > 0) ks.unshift({ at: 0 });
+  if (ks.at(-1).at < 1) ks.push({ ...ks[0], at: 1 });
+  const m = mirror ? -1 : 1, f = (v) => (Number(v) || 0) * amt;
+  return ks.map((k) => `${(k.at * 100).toFixed(2)}%{rotate:${(f(k.deg) * m).toFixed(2)}deg;translate:${(f(k.x) * m).toFixed(2)}% ${f(k.y).toFixed(2)}%;animation-timing-function:${KEY_EASE[k.ease] || "ease-in-out"}}`).join("");
+}
 function ownMoves(mv, parts, key, t0, said, P, A, tags = [], hear = null) {
   (mv.custom || []).forEach((c, n) => {
     if (c.on === false) return;
     const ms = moveSteps(c, tags);
     if (!ms) return;
-    const s0 = said[0]?.start ?? 0, s1 = said.at(-1)?.end ?? 0, when = c.from != null ? "window" : ms.when || "always";
+    const s0 = said[0]?.start ?? 0, s1 = said.at(-1)?.end ?? 0, when = c.from != null ? "window" : ms.when || "always", once = !!ms.once;   // once: each step one cycle
     let heard = !hear || !(c.sfx || []).length;   // its sounds (🔊), timed by its first step that's drawn
     ms.steps.forEach((st, k) => {
-      const f = OWN_MOVES[st.kind];
-      if (!f || !parts.includes(st.part)) return;
-      const a = Number(st.amount ?? 1) * Number(c.amount ?? 1) * (st.mirror ? -1 : 1), v = Number(st.speed || 1) * Number(c.speed || 1);
-      const [frames, dur, easing] = f(a), d = dur / v, nm = `om${key}${n}x${k}`, o = { fill: "none", easing: easing || "ease-in-out" };
+      const keyed = st.kind === "keys", f = OWN_MOVES[st.kind];
+      if ((!f && !keyed) || (keyed && !(st.keys || []).length) || (!parts.includes(st.part) && st.part !== "whole")) return;
+      const amt = Number(st.amount ?? 1) * Number(c.amount ?? 1), a = amt * (st.mirror ? -1 : 1), v = Number(st.speed || 1) * Number(c.speed || 1);
+      const [frames, dur, easing] = keyed ? [keysFrames(st.keys, amt, st.mirror), Number(st.duration) || 1.2, "linear"] : f(a), d = dur / v, nm = `om${key}${n}x${k}`, o = { fill: "none", easing: easing || "ease-in-out" };
+      // its delay (s) and phase (how far behind in its cycle: a knee a quarter behind its thigh)
+      const wait = Number(st.delay) || 0, lag = ((Number(st.phase) || 0) % 1) * d;
+      const loop = (start) => once ? A(nm, frames, d, start + wait + lag, { ...o, iter: 1 })
+        : A(nm, frames, d, start + wait + (lag ? lag - d : 0), { ...o, iter: "infinite", neg: true });   // a cycle early, so it's already in step
       if (!heard) { heard = true;
-        if (when === "window") hear(c.sfx, { start: c.from, cycle: d, iter: Math.max(1, Math.floor(Math.max(d, (c.to ?? c.from + d) - c.from) / d)) });
-        else if (when === "talking") { if (said.length) hear(c.sfx, { start: s0, cycle: d, iter: Math.max(1, Math.floor((s1 - s0) / d)) }); }
-        else hear(c.sfx, { start: when === "still" && said.length ? s1 : t0, cycle: d }); }
-      if (when === "window") P(st.part, [A(nm, frames, d, c.from, { ...o, iter: Math.max(1, Math.floor(Math.max(d, (c.to ?? c.from + d) - c.from) / d)) })]);   // only while coming in, going out or moving
-      else if (when === "talking") { if (said.length) P(st.part, [A(nm, frames, d, s0, { ...o, iter: Math.max(1, Math.floor((s1 - s0) / d)) })]); }
-      else P(st.part, [A(nm, frames, d, when === "still" && said.length ? s1 : t0, { ...o, iter: "infinite" })]);
+        if (when === "window") hear(c.sfx, { start: c.from, cycle: d, iter: once ? 1 : Math.max(1, Math.floor(Math.max(d, (c.to ?? c.from + d) - c.from) / d)) });
+        else if (when === "talking") { if (said.length) hear(c.sfx, { start: s0, cycle: d, iter: once ? 1 : Math.max(1, Math.floor((s1 - s0) / d)) }); }
+        else hear(c.sfx, { start: when === "still" && said.length ? s1 : t0, cycle: d, ...(once ? { iter: 1 } : {}) }); }
+      if (when === "window") P(st.part, [A(nm, frames, d, c.from + wait + lag, { ...o, iter: once ? 1 : Math.max(1, Math.floor(Math.max(d, (c.to ?? c.from + d) - c.from) / d)) })]);   // only while coming in, going out or moving across (or once: an action)
+      else if (when === "talking") { if (said.length) P(st.part, [A(nm, frames, d, s0 + wait + lag, { ...o, iter: once ? 1 : Math.max(1, Math.floor((s1 - s0) / d)) })]); }
+      else P(st.part, [loop(when === "still" && said.length ? s1 : t0)]);
     });
   });
 }
@@ -10496,12 +10650,20 @@ function autoInstructions(st, needs) {
   return lines.join("\n").slice(0, 6000);
 }
 // Movements a cast member does while it comes in, goes out or moves along its path: [{movement, from, to}] (seconds).
-function phaseMoves(o, delay, enterSecs, D) {
+function phaseMoves(o, delay, enterSecs, D, ctx = null, key = "") {
   const out = [], add = (ids, from, to) => (ids || []).forEach((m) => out.push({ movement: m, from: Math.max(0, from), to: Math.max(from + 0.2, to) }));
   const en = o.enter?.style && o.enter.style !== "block" ? Number(o.enter.duration) || 0.7 : enterSecs;
   add(o.enter?.moves, delay, delay + en);
   if (o.exit?.style) { const du = Number(o.exit.duration) || 0.6, at = Number(o.exit.at) || 0; add(o.exit.moves, D - at - du, D - at); }
   if ((o.path?.points || []).length >= 2) { const st = o.path.start ?? delay, du = Number(o.path.duration) || 4; add(o.path.moves, st, (o.path.mode || "once") === "once" ? st + du : D); }
+  // its actions (2026-12-01): a movement once, at a moment of the scene (as an SFX's when, + offset); each one's moment
+  // is "action:<key>.<n>", so a sound, or another's action (a reaction), can follow it
+  (o.actions || []).forEach((a, n) => {
+    const t = ctx?.at(a.when, a.offset);
+    if (t == null) return;
+    if (key) ctx.EV[`action:${key}.${n}`] = t;
+    out.push({ movement: a.move, from: t, to: t });
+  });
   return out;
 }
 // The cast's ways in and out (keyframes on their own properties, so they add to the rest).
@@ -10534,8 +10696,15 @@ function castPanel(st, ro, needs, ui = TPED, resetLabel = st.cast ? "↺ The who
   const members = [...Array.from({ length: nC }, (_, i) => [`c${i}`, `👤 Character ${i + 1}`]), ...Array.from({ length: nT }, (_, i) => [`t${i}`, `◆ Thing ${i + 1}`])];
   if (!members.some(([k]) => k === ui.ctab)) ui.ctab = members[0]?.[0] || "";
   const who = ui.ctab, kindOf = who[0] === "c" ? "char" : who[0] === "t" ? "thing" : "";
-  const COMPS = { char: [["place", "⌖ Place"], ["inout", "⇄ Coming in & out"], ["path", "↝ Moving across"], ["move", "▶ How it moves"], ["mvs", "↻ Movements"]],
-    thing: [["place", "⌖ Place"], ["inout", "⇄ Coming in & out"], ["path", "↝ Moving across"], ["look", "✦ How it looks & moves"]] };
+  const COMPS = { char: [["place", "⌖ Place"], ["inout", "⇄ Coming in & out"], ["path", "↝ Moving across"], ["move", "▶ How it moves"], ["mvs", "↻ Movements"], ["acts", "⚡ Actions"]],
+    thing: [["place", "⌖ Place"], ["inout", "⇄ Coming in & out"], ["path", "↝ Moving across"], ["look", "✦ How it looks & moves"], ["acts", "⚡ Actions"]] };
+  // its actions (2026-12-01): a movement played once at a moment of the scene (like an SFX's), plus or minus seconds
+  const actions = (o, key) => { const acts = o.actions || [], moments = sfxMoments(st, needs, ui.words || []).map(([g, xs]) => [g, xs.filter(([k]) => !k.startsWith(`action:${key}.`))]).filter(([, xs]) => xs.length), mvs = (S.movements || []).filter((m) => !m.action);
+    return `<div class="muted" style="font-size:12px;margin-bottom:6px">Movements it does once, at a moment: a sword chop on a word, a recoil just after the other's strike. ${help("Each plays its movement once (a keys movement like a strike suits it best), starting at a moment of the scene: its start, a word, when someone comes in, or another's action (for a reaction), plus or minus some seconds. A sound can follow an action too (SFX → Actions).")}</div>
+      ${acts.map((a, k) => `<div class="act-row" data-k="${k}"><span class="muted">${k + 1}</span><select class="act-mv" ${d} aria-label="Movement">${mvs.some((m) => m.id === a.move) ? "" : `<option value="${esc(a.move)}" selected>${esc(a.move)}</option>`}${mvs.map((m) => `<option value="${esc(m.id)}" ${m.id === a.move ? "selected" : ""}>${esc(m.name)}</option>`).join("")}</select>
+        <select class="act-when" ${d} aria-label="When">${moments.some(([, xs]) => xs.some(([w]) => w === a.when)) ? "" : `<option value="${esc(a.when)}" selected>${esc(a.when)}</option>`}${moments.map(([g, xs]) => `<optgroup label="${esc(g)}">${xs.map(([w, l]) => `<option value="${esc(w)}" ${a.when === w ? "selected" : ""}>${esc(l)}</option>`).join("")}</optgroup>`).join("")}</select>
+        <label class="mo-n">After <input type="number" class="act-off" min="-5" max="30" step="0.1" value="${a.offset ?? 0}" ${d}> s</label>${ro ? "" : `<button type="button" class="mini-btn act-del" data-k="${k}" aria-label="Take it off">✕</button>`}</div>`).join("") || `<div class="muted" style="font-size:12px">No actions.</div>`}
+      ${ro || acts.length >= 6 || !mvs.length ? "" : `<button type="button" class="ghost small act-add" style="margin-top:6px">＋ An action</button>`}`; };
   const comps = COMPS[kindOf] || [];
   if (comps.length && !comps.some(([k]) => k === ui.ccomp)) ui.ccomp = comps[0][0];
   const defX = (k, i) => k === 1 ? 50 : k === 2 ? [30, 70][i] : k === 3 ? [20, 50, 80][i] : Math.round(8 + 84 * i / (k - 1));
@@ -10575,7 +10744,7 @@ function castPanel(st, ro, needs, ui = TPED, resetLabel = st.cast ? "↺ The who
         ${b && (b.settings || []).length ? `<div class="re-pane-h" style="margin-top:10px">${esc(b.name)}: its settings for this character</div>${blockSettingsFields(b, { ...(c.block ? {} : st.settings.character || {}), ...(c.settings || {}) }, "data-ccs", ro)}` : ""}`)
       + comp("mvs", `<div class="muted" style="font-size:12px;margin-bottom:6px">Movements it does all through the scene (on top of its picture's own). For movements only while it comes in, goes out or moves across, see those tabs.</div>
         <div class="row" style="gap:6px;flex-wrap:wrap">${(c.moves || []).map((m, k) => `<span class="tag-chip">${esc(movementOf(m)?.name || m)}${ro ? "" : ` <button type="button" class="mini-btn cc-mv-del" data-k="${k}" aria-label="Take it off">✕</button>`}</span>`).join("") || `<span class="muted" style="font-size:12px">None of its own.</span>`}
-        ${ro || (c.moves || []).length >= 6 ? "" : `<select class="cc-mv-add" style="width:auto"><option value="">＋ A movement…</option>${(S.movements || []).filter((m) => !m.action && !(c.moves || []).includes(m.id)).map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("")}</select>`}</div>`) + `</div>`; }
+        ${ro || (c.moves || []).length >= 6 ? "" : `<select class="cc-mv-add" style="width:auto"><option value="">＋ A movement…</option>${(S.movements || []).filter((m) => !m.action && !(c.moves || []).includes(m.id)).map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("")}</select>`}</div>`) + comp("acts", actions(c, `characters.${i}`)) + `</div>`; }
   if (kindOf === "thing") { const i = Number(who.slice(1)), t = items[i] || {}, tb = blockOf(st.slots.things), own = (tb?.settings || []).filter((x) => THING_OWN.includes(x.key));
     body = `<div class="cast-t" data-ti="${i}">` + comp("place", `<div class="ss-grid">${rng("ti-x", "Across", ...lyRange("things.0", "x"), 1, t.x ?? 50)}${rng("ti-y", "Down", ...lyRange("things.0", "y"), 1, t.y ?? 70)}${rng("ti-size", "Size", ...lyRange("things.0", "size"), 1, t.size ?? 18, "% wide")}${look(t, "ti")}
         <label>Comes in after</label><span class="row" style="gap:6px"><input type="number" class="ti-delay" min="0" max="30" step="0.1" value="${t.delay ?? ""}" ${d} placeholder="auto" style="width:80px"> s</span></div>
@@ -10583,7 +10752,7 @@ function castPanel(st, ro, needs, ui = TPED, resetLabel = st.cast ? "↺ The who
         ${Object.keys(t).length && !ro ? `<button type="button" class="ghost small ti-reset" style="margin-top:8px">↺ All of this thing as its block</button>` : ""}`)
       + comp("inout", inout(t)) + comp("path", pathPart(t, "down"))
       + comp("look", `<div class="ss-grid"><label>Keeps moving</label><select class="ti-move" ${d}><option value="">As its block (${esc(blockOf(st.slots.things) ? fillMove(st) : "?")})</option>${["still", "float", "sway", "wiggle", "breathe", "spin", "tilt", "pulse"].map((m) => `<option ${t.move === m ? "selected" : ""}>${m}</option>`).join("")}</select></div>
-        ${own.length ? blockSettingsFields({ ...tb, settings: own }, { ...(st.settings.things || {}), ...(t.settings || {}) }, "data-tis", ro) : ""}`) + `</div>`; }
+        ${own.length ? blockSettingsFields({ ...tb, settings: own }, { ...(st.settings.things || {}), ...(t.settings || {}) }, "data-tis", ro) : ""}`) + comp("acts", actions(t, `things.${i}`)) + `</div>`; }
   if (!kindOf) body = `<div class="muted">No characters or things: set how many above.</div>`;
   const thBlocks = TPL().blocks.filter((b) => b.kind === "things");
   return `<div class="cast-box"><div class="muted" style="font-size:12px;margin-bottom:8px">Who and what is in a scene made with this template, and how each one comes in, moves and goes out. Scenes give the pictures (their Images tab). The first character speaks.</div>
@@ -10679,6 +10848,9 @@ function wireCastPanel(root, st, ro, needs, changed, redraw, ui = TPED, reset = 
     if (tr) { const i = Number(tr.closest(".cast-t").dataset.ti); thingAt(i); st.cast.things.items[i] = {}; tidy(); changed(); redraw(); return; }
     const m = memberOf(e.target);
     if (!m) return;
+    if (e.target.closest(".act-add")) { const mv = (S.movements || []).find((x) => !x.action && (x.steps || []).some((s) => s.kind === "keys")) || (S.movements || []).find((x) => !x.action); m.o.actions = [...(m.o.actions || []), { move: mv.id, when: "start", offset: 0.5 }]; putBack(m); changed(); redraw(); return; }
+    const ad = e.target.closest(".act-del");
+    if (ad) { m.o.actions = m.o.actions.filter((_, k) => k !== Number(ad.dataset.k)); if (!m.o.actions.length) delete m.o.actions; putBack(m); tidy(); changed(); redraw(); return; }
     if (phd) { const ph = phd.closest(".ph-moves").dataset.phase; m.o[ph] = { ...m.o[ph], moves: m.o[ph].moves.filter((_, k) => k !== Number(phd.dataset.k)) }; if (!m.o[ph].moves.length) delete m.o[ph].moves; if (ph === "enter" && (!m.o.enter.style || m.o.enter.style === "block") && !m.o.enter.moves) delete m.o.enter; putBack(m); tidy(); changed(); redraw(); return; }
     const pre = e.target.closest(".mo-pre"), add = e.target.closest(".mo-pt-add"), pdel = e.target.closest(".mo-pt-del");
     if (!pre && !add && !pdel) return;
@@ -10693,6 +10865,14 @@ function wireCastPanel(root, st, ro, needs, changed, redraw, ui = TPED, reset = 
     if (t.matches(".cast-n, .cast-nt, .cast-who, .cast-thblk")) return;
     const m = memberOf(t);
     if (!m) return;
+    const ar = t.closest(".act-row");
+    if (ar) {   // an action's movement, moment or offset
+      const k = Number(ar.dataset.k), a = { ...(m.o.actions || [])[k] };
+      if (t.matches(".act-mv")) a.move = t.value;
+      if (t.matches(".act-when")) a.when = t.value;
+      if (t.matches(".act-off")) { const v = Math.min(30, Math.max(-5, Number(t.value) || 0)); if (v) a.offset = v; else delete a.offset; }
+      m.o.actions = (m.o.actions || []).map((x, j) => j === k ? a : x); putBack(m); changed(); return;
+    }
     if (t.matches(".ph-add")) { if (t.value) { const ph = t.closest(".ph-moves").dataset.phase; m.o[ph] = { ...(m.o[ph] || (ph === "enter" ? { style: "block" } : {})), moves: [...(m.o[ph]?.moves || []), t.value] }; putBack(m); tidy(); changed(); redraw(); } return; }
     const structural = t.matches(".mo-en, .mo-ex, .mo-pa");   // fields that show or hide others
     const o = m.o, num = (cls, key) => { if (t.classList.contains(cls)) { if (t.value === "") delete o[key]; else o[key] = Number(t.value); } };
@@ -10957,7 +11137,10 @@ function sfxMoments(st, needs, words) {
   const who = (kind, n, label) => Array.from({ length: n }, (_, i) => [[`enter:${kind}.${i}`, `${label} ${i + 1} starts coming in`], [`in:${kind}.${i}`, `${label} ${i + 1} is in`], [`exit:${kind}.${i}`, `${label} ${i + 1} starts going out`], [`path:${kind}.${i}`, `${label} ${i + 1} starts moving across`], [`pathend:${kind}.${i}`, `${label} ${i + 1} stops moving across`]]).flat();
   return [["The scene", [["start", "When the scene starts"], ["end", "As the scene ends"], ["text", "When the big text appears"]]],
     ["Its words", [["word:first", "On the first word"], ["word:last", "On the last word"], ...(words || []).map((w, n) => [`word:${n}`, `On “${short(w, 24)}” (word ${n + 1})`])]],
-    ...(nC ? [["Characters", who("characters", nC, "Character")]] : []), ...(nT ? [["Things", who("things", nT, "Thing")]] : [])];
+    ...(nC ? [["Characters", who("characters", nC, "Character")]] : []), ...(nT ? [["Things", who("things", nT, "Thing")]] : []),
+    ...(() => { const acts = [...(Array.isArray(st.cast?.characters) ? st.cast.characters : []).flatMap((c, i) => (c?.actions || []).map((a, k) => [`action:characters.${i}.${k}`, `Character ${i + 1}'s action ${k + 1} (${movementOf(a.move)?.name || "?"})`])),
+      ...(st.cast?.things?.items || []).flatMap((t, i) => (t?.actions || []).map((a, k) => [`action:things.${i}.${k}`, `Thing ${i + 1}'s action ${k + 1} (${movementOf(a.move)?.name || "?"})`]))];
+      return acts.length ? [["Actions", acts]] : []; })()];
 }
 const SFX_KIND_ORDER = { effect: 0, music: 1, voice: 2 };   // sound effects first, then music; scene voices last
 const sfxAudio = () => [...(S.audio || [])].sort((a, b) => ((SFX_KIND_ORDER[a.kind] ?? 1) - (SFX_KIND_ORDER[b.kind] ?? 1)) || String(a.name).localeCompare(b.name));
@@ -11107,6 +11290,7 @@ function sceneTplDialog(r, c, i, base) {
   const lyChanged = () => !sameJson(lyClean(), own.layers || {});
   const sceneNow = () => { const dif = sceneDiff(t, st); return { ...c, overrides: dif.overrides, template_settings: dif.template_settings, cast: dif.cast, sfx: dif.sfx, elements: dif.elements, images: { ...own, layers: lyClean() } }; };
   const words = String(c.narration || "").split(/\s+/).filter(Boolean).slice(0, 120);
+  ui.words = words;   // the cast's ⚡ Actions can start on a word
   const ed = { mode: "scene", id: c.id, st, ro: false, ui, base: t, words,
     compEls: () => [...(r.elements || []).map((x) => ({ ...x, group: "This video" })), ...(projectOf(r.project)?.elements || []).map((x) => ({ ...x, group: `The project (${projectOf(r.project)?.name || ""})` }))],
     parts: () => sceneParts(r, sceneNow()),

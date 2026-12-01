@@ -128,7 +128,8 @@ final class Library {
         return null;
     }
     private static String moveError(Map<String, Object> x, boolean custom) {
-        for (String k : x.keySet()) if (!List.of("on", "speed", "amount", "part", "note", "name", "kind", "when", "movement", "steps", "sfx").contains(k)) return "unknown setting '" + k + "'";
+        for (String k : x.keySet()) if (!List.of("on", "speed", "amount", "part", "note", "name", "kind", "when", "movement", "steps", "sfx", "once").contains(k)) return "unknown setting '" + k + "'";
+        if (x.get("once") != null && !(x.get("once") instanceof Boolean)) return "once is true or false";
         String badSfx = moveSfxError(x.get("sfx"));
         if (badSfx != null) return badSfx;
         if (x.get("on") != null && !(x.get("on") instanceof Boolean)) return "on is true or false";
