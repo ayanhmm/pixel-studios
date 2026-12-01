@@ -301,8 +301,9 @@ final class Voice {
         body = new LinkedHashMap<>(body == null ? Map.of() : body);   // the scene's project voice is added to it below
         Map<String, Object> reel, clip, project;
         boolean expressive;
-        String lang, voice, title;
+        String lang, voice, title, saidThen;
         int index;
+        List<Piece> pcs;
         synchronized (Store.LOCK) {
             reel = Store.REELS.get(rid);
             clip = reel == null ? null : Model.findClip(reel, cid);
@@ -327,8 +328,11 @@ final class Voice {
             int at = 0;
             for (int i = 0; i < cs.size(); i++) if (cs.get(i) == clip) at = i + 1;
             index = at;
+            // (code review 2026-12-02 #3) the words as they are now, read under the lock: the voice is made of these,
+            // so it is stamped with these, even if the scene's words change while it is being made
+            pcs = pieces(clip, project, expressive);
+            saidThen = said(clip);
         }
-        List<Piece> pcs = pieces(clip, project, expressive);
         if (pcs.isEmpty()) return Api.Resp.err(400, "This scene has no narration to speak.");
         Map<String, Object> e = modelFor(reel, U.str(body, "model"));
         if (e == null) return Api.Resp.err(400, "No voice model to speak it: add one in Connections → Audio → Locally hosted (goonj, Kokoro…), or choose another.");
@@ -394,14 +398,18 @@ final class Voice {
                 Map<String, Object> v = U.obj("audio", U.str(a, "id"), "file", Store.udRel(dst), "duration", dur, "style", expressive ? "expressive" : "plain",
                         "model", U.str(e, "id"), "voice", voice, "language", lang, "lines", (long) pcs.size(), "made", U.stamp(), "voice_name", U.str(body, "_voice_name"));
                 if (words != null && !words.isEmpty()) v.put("words", words);
-                v.put("said", said(clip));   // what it said, so Compile can tell when the scene's words changed since
+                v.put("said", saidThen);   // what it said, so Compile can tell when the scene's words changed since
                 clip.put("voice", v);
-                clip.remove("voice_remake");   // (2026-12-01) made again: its Needs remake is done
+                // (2026-12-01) made again: its Needs remake is done, unless the words changed while it was being made
+                if (saidThen.equals(said(clip))) clip.remove("voice_remake"); else clip.put("voice_remake", true);
                 // the scene lasts as long as its voice (plus a short breath), unless the owner set its length by hand
                 if (!clip.containsKey("length") || U.truthy(clip, "length_auto")) {
                     clip.put("length", Math.round((dur + 0.8) * 10) / 10.0);
                     clip.put("length_auto", true);
                 }
+                // (2026-12-02) the built video has the old voice mixed in: it's out of date until Compile builds it again
+                // (Ayan heard Meera in a built video after making a scene's voice again with another voice)
+                if (U.truthy(reel, "final")) reel.put("final_stale", true);
                 Store.saveClip(reel, clip);   // (2026-12-01) the scene's own file too: saved only in the video's, its new voice was lost at a restart
                 Store.saveReel(reel);
                 return Api.Resp.ok(Model.clipOut(reel, clip));

@@ -84,8 +84,15 @@ final class Backup {
         String pass = U.str(body, "passphrase");
         if (conns && pass.length() < 8)
             return Api.Resp.err(400, "Backing up the sign-ins needs a passphrase of at least 8 characters (you'll need it to bring them back).");
-        Store.flush();   // held-back page edits belong in the backup too
+        // (code review 2026-12-02 #7) what goes in is gathered under the lock; sealing the sign-ins (210,000 rounds) and
+        // copying the files into the zip happen outside it, so the studio isn't frozen while a big backup is written
         List<String> pids = new ArrayList<>();
+        Map<String, String> files = new TreeMap<>();
+        List<Object> rids = new ArrayList<>();
+        Map<String, Object> manifest;
+        byte[] plain = null;
+        synchronized (Store.LOCK) {
+        Store.flush();   // held-back page edits belong in the backup too
         if ("all".equals(body.get("projects"))) pids.addAll(Store.PROJECTS.keySet());
         else if (body.get("projects") instanceof List<?> l) {
             for (Object o : l) {
@@ -97,9 +104,7 @@ final class Backup {
         if (pids.isEmpty()) return Api.Resp.err(400, "There are no projects to back up.");
 
         // what belongs to whom: published path -> "project:<id>", "reel:<id>", "watermark:<id>", "site:<id>", "library:<id>" or "extra"
-        Map<String, String> files = new TreeMap<>();
         Map<String, Object> names = new LinkedHashMap<>(), videoProjects = new LinkedHashMap<>(), videoFolders = new LinkedHashMap<>();
-        List<Object> rids = new ArrayList<>();
         Set<String> marks = new LinkedHashSet<>();
         for (String pid : pids) {
             Map<String, Object> proj = Store.PROJECTS.get(pid);
@@ -137,13 +142,17 @@ final class Backup {
             add(files, Store.settingsPath(), "extra", media);
         }
 
-        Map<String, Object> manifest = U.obj("_v", 1L, "made", U.stamp(), "app", "Pixel Studios", "projects", new ArrayList<Object>(pids),
+        manifest = U.obj("_v", 1L, "made", U.stamp(), "app", "Pixel Studios", "projects", new ArrayList<Object>(pids),
                 "names", names, "videos", rids, "video_projects", videoProjects, "video_folders", videoFolders,
                 "media", media, "extras", extras, "connections", conns);
-        byte[] sealed = null;
         if (conns) {
             Map<String, Object> count = new LinkedHashMap<>();
-            byte[] plain = connectionsZip(count);
+            plain = connectionsZip(count);
+            manifest.put("connections_count", count);
+        }
+        }
+        byte[] sealed = null;
+        if (conns) {
             byte[] salt = new byte[16], iv = new byte[12];
             U.RANDOM.nextBytes(salt);
             U.RANDOM.nextBytes(iv);
@@ -154,7 +163,6 @@ final class Backup {
             } finally {
                 Arrays.fill(plain, (byte) 0);
             }
-            manifest.put("connections_count", count);
             manifest.put("connections_crypto", U.obj("cipher", "AES-256-GCM", "kdf", "PBKDF2WithHmacSHA256", "iterations", (long) ITERATIONS,
                     "salt", Base64.getEncoder().encodeToString(salt), "iv", Base64.getEncoder().encodeToString(iv)));
         }
@@ -177,8 +185,13 @@ final class Backup {
             }
             for (String rel : files.keySet()) {
                 zip.setLevel(isMedia(rel) ? Deflater.NO_COMPRESSION : Deflater.DEFAULT_COMPRESSION);   // videos don't shrink: don't try
+                byte[] small = null;
+                Path f = Config.UD.resolve(rel);
+                if (!Files.isRegularFile(f)) continue;   // removed since it was listed (the studio kept working meanwhile)
+                if (!isMedia(rel)) try { small = Files.readAllBytes(f); } catch (java.nio.file.NoSuchFileException gone) { continue; }
                 zip.putNextEntry(new ZipEntry(rel));
-                Files.copy(Config.UD.resolve(rel), zip);
+                if (small != null) zip.write(small);
+                else Files.copy(f, zip);
                 zip.closeEntry();
             }
         } catch (IOException | RuntimeException e) {
@@ -261,8 +274,10 @@ final class Backup {
             if (man == null) throw new IOException("no manifest");
             List<Object> projects = new ArrayList<>();
             Map<String, Object> names = U.map(man.get("names"));
-            for (Object id : U.list(man.get("projects")))
-                projects.add(U.obj("id", String.valueOf(id), "name", U.str(names, String.valueOf(id)), "exists", Store.PROJECTS.containsKey(String.valueOf(id))));
+            synchronized (Store.LOCK) {   // (2026-12-02) inspect runs outside the lock; only this reads the studio
+                for (Object id : U.list(man.get("projects")))
+                    projects.add(U.obj("id", String.valueOf(id), "name", U.str(names, String.valueOf(id)), "exists", Store.PROJECTS.containsKey(String.valueOf(id))));
+            }
             return Api.Resp.ok(U.obj("token", token, "made", U.str(man, "made"), "projects", projects, "videos", (long) U.list(man.get("videos")).size(),
                     "media", U.truthy(man, "media"), "extras", U.truthy(man, "extras"), "connections", U.truthy(man, "connections"),
                     "connections_count", U.truthy(man, "connections") ? U.map(man.get("connections_count")) : U.obj()));

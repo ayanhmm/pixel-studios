@@ -75,6 +75,9 @@ public final class Api {
                     return reel == null ? Resp.err(404, "Reel not found") : Resp.ok(Model.reelOut(reel));
                 }
             }
+            // (code review 2026-12-02 #7) slow work that takes the lock only for what it reads or changes
+            if (q.method().equals("POST") && pp.size() == 3 && pp.get(0).equals("reels") && pp.get(2).equals("export")) return Clips.export(pp.get(1), q.body());
+            if (q.is("POST", "backup", "export") || q.is("POST", "backup", "inspect")) return Backup.route(q);
             synchronized (Store.LOCK) { r = locked(q); }
             if (r != null) return r;
             r = network(q);

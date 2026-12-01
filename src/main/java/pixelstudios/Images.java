@@ -162,6 +162,12 @@ final class Images {
     }
 
     /** Delete a picture this app saved (only ever inside the folders it saves pictures in). */
+    /** A picture this app saved, moved into Recently deleted (code review 2026-12-02 #8). */
+    static void toBin(String udPath, String label) {
+        Path p = owned(udPath);
+        if (p != null) Bin.put("file", label, List.of(p), U.obj());
+    }
+
     static void delete(String udPath) {
         Path p = owned(udPath);
         if (p == null) return;

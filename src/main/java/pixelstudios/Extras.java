@@ -308,7 +308,7 @@ final class Extras {
         if (q.method().equals("DELETE") && parts.size() == 2) {
             Map<String, Object> x = Store.LIBRARY.remove(parts.get(1));
             if (x == null) return Api.Resp.err(404, "Not in the library.");
-            Files.deleteIfExists(libDir().resolve(parts.get(1) + ".json"));
+            Bin.put("library", U.str(x, "name"), List.of(libDir().resolve(parts.get(1) + ".json")), U.obj("id", parts.get(1)));   // into Recently deleted (2026-12-02)
             Store.touch(libDir().resolve(parts.get(1) + ".json"));
             return Api.Resp.ok(U.obj("ok", true));
         }

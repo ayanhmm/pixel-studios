@@ -178,6 +178,7 @@ const HIST = [], FUTURE = [];
 const pagePath = () => location.pathname;
 async function act(label, run, back, where = pagePath()) {
   const out = await run();   // a failed change throws, and leaves no step
+  if (typeof back !== "function") return out;   // nothing can take it back: no step, so ↶ goes past it (code review 2026-12-02 #5)
   HIST.push({ label, run, back, where });
   if (HIST.length > 100) HIST.shift();
   FUTURE.length = 0;
@@ -2086,7 +2087,7 @@ function wireLibCard(L, el, x, back) {
     editStep(`Turned ${x.enabled ? "off" : "on"} “${short(x.title, 40)}”`, `${L.api}/${x.id}`, { enabled: !x.enabled }, { enabled: !!x.enabled }, back, false).catch(() => {}); });
   el.addEventListener("kebab", (e) => {
     if (e.detail === "edit") libCardDialog(L, x);
-    if (e.detail === "dup") act(`Copied “${short(x.title, 40)}”`, () => call("POST", L.api, L.dupBody(x))).catch(() => {});
+    if (e.detail === "dup") { let made = null; act(`Copied “${short(x.title, 40)}”`, async () => (made = await call("POST", L.api, L.dupBody(x))), () => call("DELETE", `${L.api}/${made.id}`)).catch(() => {}); }
     if (e.detail === "del" && confirm(L.delText(x))) call("DELETE", `${L.api}/${x.id}`).then(() => toast("Deleted")).catch(() => {});
   });
 }
@@ -2112,8 +2113,8 @@ async function libSamplesDialog(L) {
 function libFolderDialog(L, old = "") {
   const path = `${L.api}/${L.api === "styles" ? "headers" : "topics"}`;
   nameDialog({ title: old ? `Rename ${L.folder}` : `New ${L.folder}`, note: L.folderHelp, old, max: 40, ok: old ? "Rename" : `Make ${L.folder}`,
-    save: (name) => (old ? act(`Renamed the ${L.folder} “${old}” to “${name}”`, () => call("POST", `${path}/rename`, { from: old, to: name }))
-      : act(`Made the ${L.folder} “${name}”`, () => call("POST", path, { name }))).then((d) => { L.open.add(name); return d; }) });
+    save: (name) => (old ? act(`Renamed the ${L.folder} “${old}” to “${name}”`, () => call("POST", `${path}/rename`, { from: old, to: name }), () => call("POST", `${path}/rename`, { from: name, to: old }))
+      : act(`Made the ${L.folder} “${name}”`, () => call("POST", path, { name }), () => call("POST", `${path}/remove`, { name }))).then((d) => { L.open.add(name); return d; }) });
 }
 // A card: new or changed, in a folder (＋ New … in the menu makes a folder first). project: a project's own instruction.
 function libCardDialog(L, x, folder = "", project = "") {
@@ -2136,7 +2137,7 @@ function libCardDialog(L, x, folder = "", project = "") {
     const body = { title: String(fd.get("title") || "").trim(), text: String(fd.get("text") || "").trim(), [L.key]: g, ...(on ? { enabled: fd.get("enabled") === "on" } : {}), ...(project ? { project } : {}), ...(L.when ? { when: String(fd.get("when") || "").trim() } : {}) };
     const was = { title: x?.title, text: x?.text, [L.key]: x?.[L.key], ...(on ? { enabled: !!x?.enabled } : {}), ...(L.when ? { when: x?.when || "" } : {}) };
     const d = x ? await editStep(`Edited “${short(body.title, 40)}”`, `${L.api}/${x.id}`, body, was, location.pathname, false).catch(() => null)
-      : await act(`Added the ${L.noun} “${short(body.title, 40)}”`, () => call("POST", L.api, body)).catch(() => null);
+      : await (() => { let made = null; return act(`Added the ${L.noun} “${short(body.title, 40)}”`, async () => (made = await call("POST", L.api, body)), () => call("DELETE", `${L.api}/${made.id}`)); })().catch(() => null);
     if (!d) return false;
     L.open.add(g);
   });
@@ -2309,11 +2310,14 @@ const PV_EDIT = {};
 function projectVoices(p) {
   const vs = PV_EDIT[p.id] || (PV_EDIT[p.id] = JSON.parse(JSON.stringify(p.voices || []))), models = (S.local_models || []).filter((x) => x.role === "voice");
   const langs = RO().languages || [];
-  const card = (v, i) => { const m = models.find((x) => x.id === v.model);
+  // (2026-12-02) the model a card really speaks with: its own, else the project's, else the first voice model (as its
+  // Model menu says); its Voice is a menu of that model's voices (it was a typed box whose hints were often empty)
+  const modelOf = (v) => models.find((x) => x.id === v.model) || models.find((x) => x.id === p.voice_model) || models[0];
+  const card = (v, i) => { const m = modelOf(v), mv = m?.voices || [];
     return `<div class="pv-card ${v.default ? "def" : ""}" data-pv="${i}"><div class="row between"><input class="pv-name" maxlength="40" value="${esc(v.name || "")}" placeholder="Name, e.g. Narrator, Kid, Guruji" aria-label="Name">
         <span class="row" style="gap:4px"><button type="button" class="ghost small icon-only pv-def" aria-pressed="${!!v.default}" data-tip="${v.default ? "The default: scenes without a pick speak with it" : "Make it the default"}">${v.default ? "★" : "☆"}</button><button type="button" class="mini-btn pv-del" aria-label="Remove this voice" data-tip="Remove this voice">${ICON.cross}</button></span></div>
       <div class="ss-grid"><label>Model</label><select class="pv-model"><option value="">As the project (${esc(models.find((x) => x.id === p.voice_model)?.name || models[0]?.name || "none")})</option>${models.map((x) => `<option value="${esc(x.id)}" ${v.model === x.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>
-        <label>Voice</label><span><input class="pv-voice" maxlength="60" value="${esc(v.voice || "")}" list="pv-voices-${i}" placeholder="${esc((m?.voices || [])[0] || "the model's first")}"><datalist id="pv-voices-${i}">${(m?.voices || models.find((x) => x.id === p.voice_model)?.voices || []).map((x) => `<option value="${esc(x)}">`).join("")}</datalist></span>
+        <label>Voice</label><select class="pv-voice"><option value="">The model's first${mv[0] ? ` (${esc(mv[0])})` : ""}</option>${mv.map((x) => `<option value="${esc(x)}" ${v.voice === x ? "selected" : ""}>${esc(x)}</option>`).join("")}${v.voice && !mv.includes(v.voice) ? `<option value="${esc(v.voice)}" selected>${esc(v.voice)} (not one of ${esc(m?.name || "this model")}'s)</option>` : ""}</select>
         <label>Made</label><select class="pv-style"><option value="">As the project</option><option value="plain" ${v.style === "plain" ? "selected" : ""}>Plain</option><option value="expressive" ${v.style === "expressive" ? "selected" : ""}>Expressive</option></select>
         <label>Speed</label><span class="row" style="gap:6px"><input type="number" class="pv-speed" min="0.5" max="2" step="0.05" value="${v.speed ?? ""}" placeholder="1" style="width:80px"> ×</span>
         <label>Language</label><select class="pv-lang"><option value="">As the project</option>${langs.map(([k, l]) => `<option value="${esc(k)}" ${v.language === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>
@@ -2333,7 +2337,13 @@ function wireProjectVoices(p) {
     if (!c) return;
     const v = vs[Number(c.dataset.pv)], t = e.target, put = (k, val) => { if (val === "" || val == null) delete v[k]; else v[k] = val; };
     if (t.matches(".pv-name")) v.name = t.value;
-    if (t.matches(".pv-model")) { put("model", t.value); if (ev === "change") return redraw(); }
+    if (t.matches(".pv-model")) {
+      put("model", t.value);
+      if (ev !== "change") return;
+      const models = (S.local_models || []).filter((x) => x.role === "voice"), nm = models.find((x) => x.id === v.model) || models.find((x) => x.id === p.voice_model) || models[0];
+      if (v.voice && !(nm?.voices || []).includes(v.voice)) delete v.voice;   // that model has no such voice
+      return redraw();
+    }
     if (t.matches(".pv-voice")) put("voice", t.value.trim());
     if (t.matches(".pv-style")) put("style", t.value);
     if (t.matches(".pv-speed")) put("speed", t.value === "" ? "" : Number(t.value));
@@ -7893,7 +7903,17 @@ async function generateDue(rid, due, onStep = () => {}, stopped = () => false) {
   if (out.done.length && due.some((g) => g.owner === "project")) await refresh(true).catch(() => {});
   return out;
 }
+// (code review 2026-12-02 #6) anything that fails part-way (the studio restarting, a request failing) ends the run as
+// failed with the reason, so the page isn't left "getting it ready" with Compile disabled
 async function compileVideo(r0, resume = false) {
+  try { await compileSteps(r0, resume); }
+  catch (err) {
+    const why = `Not compiled: ${err?.message || "something went wrong"}. Press Compile to try again.`;
+    if (COMPILE.local === r0.id) await stopPreparing("failed", why).catch(() => { COMPILE.local = ""; render(); });
+    else { toast(why); render(); }
+  }
+}
+async function compileSteps(r0, resume) {
   const rid = r0.id;
   // another page may be getting it ready: say so (a stalled one can be resumed here: its page went away)
   const now = await fetch(`/api/reels/${encodeURIComponent(rid)}/progress`).then((x) => x.json()).catch(() => null);
@@ -7905,7 +7925,11 @@ async function compileVideo(r0, resume = false) {
   prepSay(rid, { state: "preparing", now: COMPILE.p.now, percent: 0, steps: [] });
   prepBeat(rid);
   render();
-  const fresh = async () => { const x = await fetch(`/api/reels/${encodeURIComponent(rid)}`).then((y) => y.json()); keep(REELS_FULL, rid, x); return x; };
+  const fresh = async () => {
+    const y = await fetch(`/api/reels/${encodeURIComponent(rid)}`);
+    if (!y.ok) throw new Error(y.status === 404 ? "the video is gone" : `the studio answered ${y.status} when reading the video`);
+    const x = await y.json(); keep(REELS_FULL, rid, x); return x;
+  };
   let r = await fresh();
   const genDue = r.gen_due || [];   // cards it needs that have no file yet (or whose generate settings changed)
   if (genDue.length) {
@@ -8661,9 +8685,11 @@ async function makeAllScenes(rid, opts = {}) {
 // A scene's voice played with its clip's video in the editor: in step on play, pause, seek and speed changes. Only one.
 const VOICE_SYNC = { video: null, audio: null, stop() { if (this.audio) { this.audio.pause(); this.audio.removeAttribute("src"); this.audio.load(); } this.audio = null; this.video = null; clearTimeout(this.wait); } };
 function voiceWith(v, c) {
-  if (VOICE_SYNC.video === v && VOICE_SYNC.audio) return VOICE_SYNC.sync();
+  // the same video keeps its voice, unless the voice was made again meanwhile (2026-12-02: the old recording kept playing)
+  if (VOICE_SYNC.video === v && VOICE_SYNC.audio && VOICE_SYNC.file === c.voice.file) return VOICE_SYNC.sync();
   VOICE_SYNC.stop();
   const a = new Audio(imgUrl(c.voice.file));
+  VOICE_SYNC.file = c.voice.file;
   const from = Math.max(0, Number(c.edit?.start) || 0) + 0.15;   // where in the clip's own video the voice starts
   VOICE_SYNC.video = v; VOICE_SYNC.audio = a;
   const sync = VOICE_SYNC.sync = () => {
@@ -10638,7 +10664,7 @@ function sceneThingBox(ctx, u, i, w, x, y, behind) {
     : lt ? `<div class="lt" data-lottie="${esc(lt)}" data-plays="${esc(plays)}" data-best="${ft?.best ?? 0.5}"${ft?.seg ? ` data-seg="${ft.seg.join(",")}"` : ""} style="${mv}${fl}${anims([f])}"><img src="${esc(url)}" alt=""></div>` : `<img src="${esc(url)}" alt="" style="${mv}${fl}${anims([f])}">`;
   const look = tm?.flip ? `<div class="fx">${look0}</div>` : look0;
   // a backing behind it (opt-in): a soft light, or a rounded card, round the drawing itself
-  const bk = tv.backing || val("things", "backing") || "none", bc = tv.backing_colour || val("things", "backing_colour") || "#ffffff";
+  const bk = tv.backing || val("things", "backing") || "none", bc = String(tv.backing_colour || val("things", "backing_colour") || "#ffffff").replace(/[^#0-9a-fA-F]/g, "");   // only a colour (code review 2026-12-02 #2)
   let back = "";
   if (bk !== "none") {
     const m = ft ? Math.max(ft.w * ft.ar, ft.h) : 1, dw = ft ? ft.w * ft.ar / m * 100 : 100, dh = ft ? ft.h / m * 100 : 100;
@@ -12802,7 +12828,8 @@ $$("[data-menu]").forEach((b) => b.onclick = () => {
 // ------------------------------------------------------------ Recently deleted (⚙ ▾): what was deleted, to restore or delete for good
 // Deleting in the studio moves the files into user-data/work/bin/; they stay there until deleted for good here.
 const BIN_KIND = { project: ["📁", "Project"], video: ["🎬", "Video"], clip: ["🎞", "Scene"], image: ["🖼", "Image"], "catalog-video": ["📹", "Catalog video"], audio: ["🎵", "Audio"], idea: ["💡", "Idea"],
-  instruction: ["📋", "Instruction"], style: ["🎨", "Creation style"], card: ["🖼", "Image card"], watermark: ["💧", "Watermark"], template: ["▤", "Template"], block: ["🧩", "Motion block"] };
+  instruction: ["📋", "Instruction"], style: ["🎨", "Creation style"], card: ["🖼", "Image card"], watermark: ["💧", "Watermark"], template: ["▤", "Template"], block: ["🧩", "Motion block"],
+  guide: ["📖", "Guide"], movement: ["🕺", "Movement"], aspect: ["🦴", "Movable part"], file: ["📄", "File"], "video-card": ["📹", "Video card"], library: ["#️⃣", "Caption / hashtag card"], "local-model": ["🖥", "Local model"] };
 async function binDialog(keep = {}) {
   const d = await call("GET", "bin").catch(() => null);
   if (!d) return;

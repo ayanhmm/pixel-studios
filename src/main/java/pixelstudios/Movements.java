@@ -205,7 +205,7 @@ final class Movements {
                 String badV = variantsError(body.get("variants"));
                 if (badV != null) return Api.Resp.err(400, badV);
                 List<Object> vs = cleanVariants(body.get("variants"));
-                if (vs.isEmpty()) { MINE.remove(id); Store.touch(dir().resolve(id + ".json")); try { Files.deleteIfExists(dir().resolve(id + ".json")); } catch (IOException ignored) { /* gone */ } }
+                if (vs.isEmpty()) { MINE.remove(id); Bin.put("movement", "Ways of “" + U.str(get(id), "name") + "”", List.of(dir().resolve(id + ".json")), U.obj("id", id)); Store.touch(dir().resolve(id + ".json")); }   // into Recently deleted (2026-12-02)
                 else { Map<String, Object> ov = U.obj("id", id, "overlay", true, "variants", vs, "updated", U.stamp()); MINE.put(id, ov); Store.writeJson(dir().resolve(id + ".json"), ov); }
                 return Api.Resp.ok(get(id));
             }

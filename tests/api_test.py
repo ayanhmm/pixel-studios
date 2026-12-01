@@ -2536,6 +2536,16 @@ def t_local_models(ctx):
     ok(f"/api/reels/{rr['id']}/clips/{c1}", {"narration": "दिल धड़कता", "voice_remake": False})   # unless the edit says otherwise
     assert "voice_remake" not in next(x for x in reel(rr["id"])["clips"] if x["id"] == c1)
     assert vw == [{"word": "दिल", "start": 0.1, "end": 0.5}, {"word": "धड़कता", "start": 0.5, "end": 0.9}], vw
+    # (2026-12-02) a built video has its scenes' voices mixed in: making one again marks it out of date (it used to stay
+    # "built", so the finished video kept the old voice with nothing saying so)
+    one = ok("/api/reels", {"project_id": lp["id"], "title": "Voice then build", "prompts": [{"visual": "a sea", "maker": "site:kling"}]})
+    ok(f"/api/reels/{one['id']}/clips/{one['clips'][0]['id']}", {"narration": "One two"})
+    import_and_wait(one, 0, ctx["videos"]["tall"])
+    ok(f"/api/reels/{one['id']}/build?wait=1")   # (this group has its own "built" further down)
+    assert not reel(one["id"]).get("final_stale"), reel(one["id"]).get("final_stale")
+    ok(f"/api/reels/{one['id']}/clips/{one['clips'][0]['id']}/voice", {})
+    assert reel(one["id"])["final_stale"] is True
+    ok(f"/api/reels/{one['id']}", method="DELETE")
     ok(f"/api/reels/{rr['id']}/clips/{c1}", {"narration": "One. Two! Three [pause 0.5] four"})
     assert call("POST", f"/api/reels/{rr['id']}", {"voice_style": "loud"})[0] == 400
     ok(f"/api/reels/{rr['id']}", {"voice_style": "expressive"})
@@ -4978,11 +4988,136 @@ GOLDEN_F2 = json.loads("{" + r"""
 """.strip().rstrip(",") + "}")
 
 
+def t_review_fixes(ctx):
+    """Code review 2026-12-02, fixes 2, 4 and 8: a cast member's own settings are checked (a colour is #rrggbb); a
+    refused template save changes nothing; caption cards, video cards, local model entries and a clip's replaced video
+    go to Recently deleted (and come back)."""
+    t = ok("/api/templates", {"name": "TEST rv tpl", "from": "story-card"})
+    # 2: a thing's backing colour with markup, a character's setting out of range: refused
+    st, d = call("POST", "/api/templates", {"id": t["id"], "cast": {"things": {"count": 1, "items": [{"settings": {"backing": "card", "backing_colour": 'red"><img src=x onerror=alert(1)>'}}]}}})
+    assert st == 400 and "colour" in d["error"], d
+    st, d = call("POST", "/api/templates", {"id": t["id"], "cast": {"things": {"count": 1, "items": [{"settings": {"amount": -5}}]}}})
+    assert st == 400 and "number" in d["error"], d
+    st, d = call("POST", "/api/templates", {"id": t["id"], "cast": {"characters": [{"settings": {"bob": 999}}]}})
+    assert st == 400 and "number" in d["error"], d
+    st, d = call("POST", "/api/templates", {"id": t["id"], "cast": {"characters": [{"settings": {"nonsense": 1}}]}})
+    assert st == 400, d
+    good = ok("/api/templates", {"id": t["id"], "cast": {"characters": [{"settings": {"bob": 3}}], "things": {"count": 1, "items": [{"settings": {"backing": "card", "backing_colour": "#ffcc00", "amount": 5}}]}}})
+    assert good["cast"]["things"]["items"][0]["settings"]["backing_colour"] == "#ffcc00", good["cast"]
+    # 4: a refused save leaves the template as it was (it used to be renamed anyway)
+    st, d = call("POST", "/api/templates", {"id": t["id"], "name": "TEST rv renamed", "cast": {"characters": [{"x": 999}]}})
+    assert st == 400, d
+    now = next(x for x in state()["templates"]["templates"] if x["id"] == t["id"])
+    assert now["name"] == "TEST rv tpl" and now["cast"] == good["cast"], now
+    ok(f"/api/templates/{t['id']}", method="DELETE")
+    bin_of = lambda kind, name: next((x for x in ok("/api/bin", method="GET")["items"] if x["kind"] == kind and x["name"] == name), None)
+    # 8: a caption card goes to Recently deleted and comes back
+    cap = ok("/api/library", {"kind": "caption", "name": "TEST rv caption", "text": "Follow for more"})
+    ok(f"/api/library/{cap['id']}", method="DELETE")
+    it = bin_of("library", "TEST rv caption")
+    assert it and not any(x["id"] == cap["id"] for x in state()["library"]), it
+    ok("/api/bin/restore", {"ids": [it["id"]]})
+    assert any(x["id"] == cap["id"] for x in state()["library"])
+    ok(f"/api/library/{cap['id']}", method="DELETE")
+    # 8: a local model entry
+    (Path(ctx["data"]) / "models" / "rv-model").mkdir(parents=True, exist_ok=True)
+    lm = ok("/api/local-models", {"folder": "rv-model", "name": "TEST rv model", "role": "voice", "type": "service", "start": "true", "port": 8461, "health": "/health", "idle_minutes": 10, "start_timeout": 30, "languages": ["en"], "voices": []})
+    ok(f"/api/local-models/{lm['id']}", method="DELETE")
+    it = bin_of("local-model", "TEST rv model")
+    assert it, "local model entry not in Recently deleted"
+    ok("/api/bin/restore", {"ids": [it["id"]]})
+    assert any(x["id"] == lm["id"] for x in state()["local_models"])
+    ok(f"/api/local-models/{lm['id']}", method="DELETE")
+    # 8: a video card: kept, and the scene showing it as its background stops naming it
+    pr = ok("/api/projects", {"name": "TEST rv p", "topic": "t", "site": "kling", "format": "vertical", "template": "story-card"})
+    r = new_reel(pr["id"], "TEST rv v", ("a",))
+    cid = r["clips"][0]["id"]
+    cat = next((v for v in state()["videos"]), None)
+    vc = ok(f"/api/reels/{r['id']}/videos", {"name": "TEST rv card", **({"video": cat["id"]} if cat else {})})
+    if cat:
+        ok(f"/api/reels/{r['id']}/clips/{cid}", {"bg": {"video": vc["id"], "start": 0.5}})
+    ok(f"/api/reels/{r['id']}/videos/{vc['id']}", method="DELETE")
+    it = bin_of("video-card", "TEST rv card")
+    assert it, "video card not in Recently deleted"
+    c = next(x for x in reel(r["id"])["clips"] if x["id"] == cid)
+    assert (c.get("bg") or {}).get("video") != vc["id"], c.get("bg")
+    if cat:
+        assert c["bg"] == {"start": 0.5}, c["bg"]
+        ok(f"/api/reels/{r['id']}/clips/{cid}", {"bg": {"start": 0.25}})   # its next BG save works (it used to be refused)
+    ok("/api/bin/restore", {"ids": [it["id"]]})
+    assert any(x["id"] == vc["id"] for x in reel(r["id"])["videos"])
+    # 8: a clip's video replaced: the old one goes to Recently deleted, after the new one is in
+    tmp = Path(ctx["data"]).parent
+    first, second = make_video(tmp / "rv-a.mp4", 360, 640, 1), make_video(tmp / "rv-b.mp4", 360, 640, 2)
+    import_and_wait(r, 0, first)
+    old = next(x for x in reel(r["id"])["clips"] if x["id"] == cid)["original"]
+    import_and_wait(r, 0, second)
+    new = next(x for x in reel(r["id"])["clips"] if x["id"] == cid)["original"]
+    assert (Path(ctx["data"]) / new).exists() and not (Path(ctx["data"]) / old).exists() or old == new, (old, new)
+    it = next((x for x in ok("/api/bin", method="GET")["items"] if x["kind"] == "file" and old in x["files"]), None)
+    assert it, "the replaced video isn't in Recently deleted"
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    ok(f"/api/projects/{pr['id']}", method="DELETE")
+
+
+def t_examples_kept(ctx):
+    """Code review 2026-12-02, fix 1: the example projects are put in once, into an empty projects folder; a restart
+    keeps your changes to them (it used to write them back as shipped on every start)."""
+    port = 8789
+    if call_on(port, "GET", "/api/state")[0] != 0:
+        raise AssertionError(f"port {port} is busy")
+    data = Path(ctx["data"]).parent / "examples-data"
+    env = {**os.environ, "PIXEL_STUDIOS_DATA": str(data), "PIXEL_STUDIOS_PORT": str(port), "PIXEL_STUDIOS_SETTINGS": str(Path(ctx["data"]).parent / "settings.txt")}
+
+    def run(fn):
+        log = open(data.parent / "examples-server.log", "a")
+        proc = subprocess.Popen(SERVERS["java"], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+        try:
+            wait(lambda: call_on(port, "GET", "/api/state")[0] == 200 or proc.poll() is not None, "second server start", 120)
+            return fn()
+        finally:
+            os.killpg(proc.pid, signal.SIGTERM)
+            proc.wait(15)
+            log.close()
+
+    def first():
+        st, s = call_on(port, "GET", "/api/state")
+        ids = {p["id"] for p in s["projects"]}
+        assert {"anime-shorts", "cinematic-nature", "funny-animals"} <= ids, ids
+        st, d = call_on(port, "POST", "/api/projects", {"id": "anime-shorts", "description": "TEST mine now"})
+        assert st == 200, d
+        st, d = call_on(port, "DELETE", "/api/projects/funny-animals")
+        assert st == 200, d
+    run(first)
+    settings = json.loads(next(data.rglob("settings.json")).read_text())
+    assert settings.get("project_examples") is True, settings
+
+    def second():
+        st, s = call_on(port, "GET", "/api/state")
+        ps = {p["id"]: p for p in s["projects"]}
+        assert ps["anime-shorts"].get("description") == "TEST mine now", ps["anime-shorts"].get("description")
+        assert "funny-animals" not in ps, "a deleted example project came back"
+    run(second)
+
+
+def call_on(port, method, path, body=None):
+    """A call to another studio (port), or (0, None) when nothing answers there."""
+    req = urllib.request.Request(f"http://127.0.0.1:{port}{path}", data=json.dumps(body).encode() if body is not None else None,
+                                 headers={"Content-Type": "application/json", "Host": f"127.0.0.1:{port}"}, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=5) as r:
+            return r.status, json.loads(r.read().decode() or "null")
+    except urllib.error.HTTPError as e:
+        return e.code, e.read().decode()[:300]
+    except (urllib.error.URLError, ConnectionError, TimeoutError, OSError):
+        return 0, None
+
+
 GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, "projects": t_projects, "sites": t_sites,
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide, "guides": t_guides}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide, "guides": t_guides, "review_fixes": t_review_fixes, "examples_kept": t_examples_kept}
 
 
 # ================================================================ runner

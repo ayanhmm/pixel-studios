@@ -714,8 +714,8 @@ final class Library {
         if (sub.isEmpty() || !sub.get(0).equals("captions")) return null;
         Map<String, Object> body = q.body();
         Map<String, Object> cap = U.map(reel.get("captioned"));
-        if (q.method().equals("DELETE") && sub.size() == 1) {
-            if (U.truthy(cap, "file")) Files.deleteIfExists(Config.UD.resolve(U.str(cap, "file")));
+        if (q.method().equals("DELETE") && sub.size() == 1) {   // (code review 2026-12-02 #8) into Recently deleted
+            if (U.truthy(cap, "file")) Bin.put("file", "Captioned version of “" + U.str(reel, "title") + "”", List.of(Config.UD.resolve(U.str(cap, "file"))), U.obj("reel", U.str(reel, "id")));
             reel.remove("captioned");
             Store.saveReel(reel);
             return Api.Resp.ok(Model.reelOut(reel));
@@ -749,9 +749,10 @@ final class Library {
     /** The captioned video arrived (from the downloads watcher or an upload): keep it next to final.mp4. Under the lock. */
     static void attachCaptioned(Map<String, Object> reel, Path src, String site, String ext) throws IOException {
         Map<String, Object> cap = U.map(reel.get("captioned"));
-        if (U.truthy(cap, "file")) Files.deleteIfExists(Config.UD.resolve(U.str(cap, "file")));
         Path dst = Store.reelDir(reel).resolve("captioned-" + U.hex(3) + ext);
         Files.move(src, dst, StandardCopyOption.REPLACE_EXISTING);
+        if (U.truthy(cap, "file") && !U.str(cap, "file").equals(Store.udRel(dst)))   // the one it replaces: into Recently deleted (2026-12-02)
+            Bin.put("file", "Captioned version of “" + U.str(reel, "title") + "”", List.of(Config.UD.resolve(U.str(cap, "file"))), U.obj("reel", U.str(reel, "id")));
         cap.put("file", Store.udRel(dst));
         cap.put("site", site);
         cap.put("status", "ready");

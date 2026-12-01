@@ -97,14 +97,53 @@ final class Watcher {
         while (true) {
             U.sleep(2);
             try {
-                synchronized (Store.LOCK) { tick(sizes, skipped); }
+                tick(sizes, skipped);   // takes the lock itself, only for what it reads and changes
             } catch (Exception e) {
                 System.err.println("watcher: " + e);
             }
         }
     }
 
+    /** What is waited for right now (read under the lock). */
+    record Waits(List<Waiting> waiting, List<Map<String, Object>> capWait, List<PicWait> picWait, double oldest) {
+        boolean none() { return waiting.isEmpty() && capWait.isEmpty() && picWait.isEmpty(); }
+    }
+
+    /** (code review 2026-12-02 #7) Three steps, so the studio isn't held while the disk is scanned and each download's
+     *  "where from" is read (xattr and plutil): what's waited for (under the lock), the download folders (outside it),
+     *  then each finished download matched and attached (under the lock again, with what's waited for read afresh). */
     private static void tick(Map<Path, Long> sizes, Set<String> skipped) throws IOException {
+        Waits w0;
+        synchronized (Store.LOCK) { w0 = waits(); }
+        if (w0.none()) { sizes.clear(); return; }
+        double oldest = w0.oldest();
+        boolean anyPic = !w0.picWait().isEmpty();
+        List<Path> ready = new ArrayList<>();
+        Map<Path, Long> mtimes = new HashMap<>();
+        for (Path folder : watchedFolders()) {
+            try (DirectoryStream<Path> ds = Files.newDirectoryStream(folder)) {
+                for (Path f : ds) {
+                    String n = f.getFileName().toString();
+                    boolean pic = anyPic && Images.EXT.contains(Main.ext(f));
+                    if (!Files.isRegularFile(f) || n.startsWith(".") || (!Main.VIDEO_EXT.contains(Main.ext(f)) && !pic)) continue;
+                    long mtime = Files.getLastModifiedTime(f).toMillis(), size = Files.size(f);
+                    if (mtime / 1000.0 < oldest - 1 || skipped.contains(f + "@" + mtime)) continue;
+                    if (sizes.containsKey(f) && sizes.get(f) == size && size > 0) {   // size stopped changing = download finished
+                        ready.add(f);
+                        mtimes.put(f, mtime);
+                    }
+                    sizes.put(f, size);
+                }
+            }
+        }
+        if (ready.isEmpty()) return;
+        ready.sort(Comparator.comparingLong(mtimes::get));
+        Map<Path, List<String>> from = new HashMap<>();
+        for (Path f : ready) from.put(f, whereFrom(f));
+        synchronized (Store.LOCK) { attach(ready, mtimes, from, waits(), sizes, skipped); }
+    }
+
+    private static Waits waits() {
         List<Waiting> waiting = new ArrayList<>();
         for (Map<String, Object> r : Store.REELS.values())
             for (Map<String, Object> c : U.maps(r.get("clips")))
@@ -123,32 +162,21 @@ final class Watcher {
         for (Map<String, Object> w : Store.WATERMARKS.values()) if (w.get("waiting") instanceof Map) picWait.add(new PicWait(null, null, w));
         for (Map<String, Object> im : Store.IMAGES.values()) if (im.get("cutout_wait") instanceof Map) picWait.add(new PicWait(null, im, null, true));   // Remove background on a website
         picWait.sort(Comparator.comparingDouble(PicWait::since));
-        if (waiting.isEmpty() && capWait.isEmpty() && picWait.isEmpty()) { sizes.clear(); return; }
         waiting.sort(Comparator.comparingDouble(w -> U.num(w.clip(), "waiting_since")));
         double oldest = waiting.isEmpty() ? Double.MAX_VALUE : U.num(waiting.get(0).clip(), "waiting_since");
         for (Map<String, Object> r : capWait) oldest = Math.min(oldest, U.num(U.map(r.get("captioned")), "since"));
         if (!picWait.isEmpty()) oldest = Math.min(oldest, picWait.get(0).since());
-        List<Path> ready = new ArrayList<>();
-        Map<Path, Long> mtimes = new HashMap<>();
-        for (Path folder : watchedFolders()) {
-            try (DirectoryStream<Path> ds = Files.newDirectoryStream(folder)) {
-                for (Path f : ds) {
-                    String n = f.getFileName().toString();
-                    boolean pic = !picWait.isEmpty() && Images.EXT.contains(Main.ext(f));
-                    if (!Files.isRegularFile(f) || n.startsWith(".") || (!Main.VIDEO_EXT.contains(Main.ext(f)) && !pic)) continue;
-                    long mtime = Files.getLastModifiedTime(f).toMillis(), size = Files.size(f);
-                    if (mtime / 1000.0 < oldest - 1 || skipped.contains(f + "@" + mtime)) continue;
-                    if (sizes.containsKey(f) && sizes.get(f) == size && size > 0) {   // size stopped changing = download finished
-                        ready.add(f);
-                        mtimes.put(f, mtime);
-                    }
-                    sizes.put(f, size);
-                }
-            }
-        }
-        ready.sort(Comparator.comparingLong(mtimes::get));
+        return new Waits(waiting, capWait, picWait, oldest);
+    }
+
+    private static void attach(List<Path> ready, Map<Path, Long> mtimes, Map<Path, List<String>> from, Waits now,
+                               Map<Path, Long> sizes, Set<String> skipped) throws IOException {
+        List<Waiting> waiting = now.waiting();
+        List<Map<String, Object>> capWait = now.capWait();
+        List<PicWait> picWait = now.picWait();
         for (Path f : ready) {
-            List<String> urls = whereFrom(f);
+            if (!Files.isRegularFile(f)) continue;   // moved away meanwhile
+            List<String> urls = from.get(f);
             if (Images.EXT.contains(Main.ext(f))) {   // a picture: for the oldest picture wait whose site it came from
                 PicWait pw = matchPicture(urls, picWait);
                 sizes.remove(f);

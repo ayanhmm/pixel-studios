@@ -243,6 +243,7 @@ final class Templates {
                 String badMotion = motionError(x);
                 if (badMotion != null) return badMotion;
                 if (x.get("settings") != null && !(x.get("settings") instanceof Map)) return "a character's settings are {setting: value} for its Characters block";
+                if (x.get("settings") != null) { String bad = kindValuesError("character", U.map(x.get("settings"))); if (bad != null) return "a character's " + bad; }
                 if (x.get("moves") != null) {
                     if (!(x.get("moves") instanceof List) || U.list(x.get("moves")).size() > 6) return "a character's moves are a list of at most 6 movement ids";
                     for (Object m : U.list(x.get("moves"))) { Map<String, Object> mv = Movements.get(String.valueOf(m)); if (mv == null || U.truthy(mv, "action")) return "no movement '" + m + "' (made of steps) in Catalog → Templates → Movements"; }
@@ -267,6 +268,8 @@ final class Templates {
                     if (x.get("settings") != null) {   // its own Things-block settings: how it comes in, how much it moves, its backing, how it plays
                         if (!(x.get("settings") instanceof Map)) return "a thing's settings are {enter, amount, backing, backing_colour, plays}";
                         for (String sk : U.map(x.get("settings")).keySet()) if (!List.of("enter", "amount", "backing", "backing_colour", "plays").contains(sk)) return "a thing's own settings are enter, amount, backing, backing_colour and plays";
+                        String bad = kindValuesError("things", U.map(x.get("settings")));   // code review 2026-12-02 #2: values too (a colour is #rrggbb)
+                        if (bad != null) return "a thing's " + bad;
                     }
                     String badMotion = motionError(x);
                     if (badMotion != null) return badMotion;
@@ -607,6 +610,25 @@ final class Templates {
         for (Map.Entry<String, Object> e : U.map(body.get("template_settings")).entrySet()) {
             if (!SLOTS.contains(e.getKey())) return "template_settings: no slot " + e.getKey();
             String bad = valuesError(block(U.str(slots, e.getKey())), U.map(e.getValue()));
+            if (bad != null) return bad;
+        }
+        return null;
+    }
+
+    /** A cast member's own settings (code review 2026-12-02 #2): each value checked against the first block of that
+     *  kind that has the setting (Characters blocks for a character, Things blocks for a thing), so a colour is #rrggbb
+     *  and numbers stay in range, as on the template itself. */
+    static String kindValuesError(String kind, Map<String, Object> values) {
+        for (Map.Entry<String, Object> e : values.entrySet()) {
+            Map<String, Object> found = null;
+            for (Object o : allBlocks()) {
+                Map<String, Object> b = U.map(o);
+                if (!U.str(b, "kind").equals(kind)) continue;
+                for (Map<String, Object> st : U.maps(b.get("settings"))) if (U.str(st, "key").equals(e.getKey())) { found = b; break; }
+                if (found != null) break;
+            }
+            if (found == null) return "setting '" + e.getKey() + "' isn't one of its block's";
+            String bad = valuesError(found, Map.of(e.getKey(), e.getValue() == null ? "" : e.getValue()));
             if (bad != null) return bad;
         }
         return null;
@@ -989,7 +1011,8 @@ final class Templates {
                 for (String k : new ArrayList<>(settings.keySet())) if (!U.str(slots, k).equals(U.str(U.map(start.get("slots")), k))) settings.remove(k);
             String bad = templateError(slots, settings);
             if (bad != null) return Api.Resp.err(400, bad);
-            Map<String, Object> t = mine != null ? mine : U.obj("id", U.newId("t"), "created", U.stamp());
+            // (code review 2026-12-02 #4) built on a copy: a check below that fails leaves the live template as it was
+            Map<String, Object> t = mine != null ? new LinkedHashMap<>(mine) : U.obj("id", U.newId("t"), "created", U.stamp());
             t.put("name", name);
             t.put("note", body.containsKey("note") ? U.str(body, "note").strip() : U.str(start, "note"));
             if (U.str(t, "note").length() > 300) return Api.Resp.err(400, "The note is at most 300 characters.");

@@ -221,15 +221,20 @@ final class Media {
         String base = U.truthy(clip, "source_name") ? U.str(clip, "source_name") : src.getFileName().toString();
         String name = base.replaceAll("[^\\p{L}\\p{N}_.\\- ]+", "_");
         if (name.length() > 80) name = name.substring(0, 80);
+        // (code review 2026-12-02 #8) the new video is brought in first (a failed copy loses nothing), then a video it
+        // replaces goes to Recently deleted instead of being deleted for good
+        Path incoming = destDir.resolve(".incoming-" + U.hex(6) + ".part");
+        if (move) Files.move(src, incoming, StandardCopyOption.REPLACE_EXISTING);
+        else Files.copy(src, incoming, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
         if (U.truthy(clip, "original")) {   // a new video for this clip replaces its old one
             Path old = Config.UD.resolve(U.str(clip, "original"));
-            if (Files.exists(old) && !old.toAbsolutePath().normalize().equals(src.toAbsolutePath().normalize())) Files.delete(old);
+            if (Files.exists(old) && !old.toAbsolutePath().normalize().equals(src.toAbsolutePath().normalize()))
+                Bin.put("file", "A replaced video of “" + U.str(reel, "title") + "”", List.of(old), U.obj("reel", U.str(reel, "id"), "clip", U.str(clip, "id")));
         }
         Path dest = destDir.resolve(readableName(reel, clip, name));
         for (int n = 2; Files.exists(dest); n++)   // another clip already has this name (clips were reordered): add a number
             dest = destDir.resolve(readableName(reel, clip, name).replaceFirst("(\\.[^.]*)?$", " (" + n + ")$1"));
-        if (move) Files.move(src, dest, StandardCopyOption.REPLACE_EXISTING);
-        else Files.copy(src, dest, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
+        Files.move(incoming, dest);
         clip.put("original", Store.udRel(dest));
         clip.put("status", "processing");
         clip.put("error", "");

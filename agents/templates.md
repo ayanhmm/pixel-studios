@@ -78,7 +78,7 @@ A template in `/state` looks like this: `{id, name, note, slots: {slot: block id
 | `delay` | 0–30 s | When it comes in |
 | `enter`, `exit`, `path` | as for characters | (`path` `y` is down for things) |
 | `flip`, `rotate`, `opacity`, `z` | as above | |
-| `settings` | `{enter, amount, backing, backing_colour, plays}` | Its Things-block settings for it alone |
+| `settings` | `{enter, amount, backing, backing_colour, plays}` | Its Things-block settings for it alone; each value is checked like the block's own (2026-12-02): `backing_colour` is `#rrggbb`, `amount` 1–10, choices from the block's list. A character's `settings` are checked the same way against its Characters block's settings. |
 
 **Styles and phase options**
 - **`enter.style`:** `block` (the block's own way in), `none`, `fade`, `pop`, `zoom`, `from-left`, `from-right`, `from-top`, `from-bottom`, `spin`, `bounce`, `flip`, `blur`, `swing`, `grow`, `wipe`.

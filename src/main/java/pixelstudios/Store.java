@@ -543,11 +543,17 @@ public final class Store {
             st.put("library_examples", true);
             writeJson(settingsPath(), st);
         }
-        if (sortedJson(projects).isEmpty()) {
-            for (Path f : sortedJson(Config.DEFAULTS.resolve("projects"))) {
-                Map<String, Object> p = readJson(f);
-                if (p != null) writeJson(projectPath(U.str(p, "id")), U.clean(p));
+        // example projects, once, and only into an empty projects folder (code review 2026-12-02 #1: this used to
+        // look in the old user-data/projects/, find nothing, and write the examples over the owner's on every start)
+        if (!U.truthy(st, "project_examples")) {
+            if (sortedJson(Layout.dir("projects")).isEmpty()) {
+                for (Path f : sortedJson(Config.DEFAULTS.resolve("projects"))) {
+                    Map<String, Object> p = readJson(f);
+                    if (p != null) writeJson(projectPath(U.str(p, "id")), U.clean(p));
+                }
             }
+            st.put("project_examples", true);
+            writeJson(settingsPath(), st);
         }
     }
 }

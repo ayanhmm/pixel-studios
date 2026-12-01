@@ -182,7 +182,7 @@ final class LocalModels {
             if (usedBy(p.get(1)) != null) return Api.Resp.err(400, "The project “" + usedBy(p.get(1)) + "” makes its videos with this. Change that project's site first.");
             stop(p.get(1));
             ALL.remove(p.get(1));
-            try { Files.deleteIfExists(path(p.get(1))); } catch (IOException ignored) { /* gone */ }
+            Bin.put("local-model", U.str(e, "name"), List.of(path(p.get(1))), U.obj("id", p.get(1)));   // into Recently deleted (2026-12-02)
             Store.touch(path(p.get(1)));
             return Api.Resp.ok(U.obj("ok", true));   // its model folder is the owner's: left as it is
         }

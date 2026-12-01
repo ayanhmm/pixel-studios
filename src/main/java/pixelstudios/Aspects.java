@@ -133,7 +133,8 @@ final class Aspects {
             if (!MINE.containsKey(id)) return Api.Resp.err(builtin(id) != null ? 400 : 404, builtin(id) != null ? "It's as built: a built-in part can't be removed." : "No such part.");
             Map<String, Object> gone = MINE.remove(id);
             if (builtin(id) != null) {   // a changed built-in part: back to as built
-                try { Files.deleteIfExists(dir().resolve(id + ".json")); } catch (IOException ignored) { /* gone */ }
+                Bin.put("aspect", "Changes to “" + U.str(gone, "name") + "”", List.of(dir().resolve(id + ".json")), U.obj("id", id));   // into Recently deleted (2026-12-02)
+                Store.touch(dir().resolve(id + ".json"));
                 return Api.Resp.ok(U.obj("ok", true, "aspect", get(id)));
             }
             Bin.put("aspect", U.str(gone, "name"), List.of(dir().resolve(id + ".json")), U.obj("id", id));

@@ -125,9 +125,26 @@ final class Cards {
         List<Object> list = new ArrayList<>(videos(owner));
         Map<String, Object> body = q.body();
         if (p.size() == 4) {
-            if (!list.removeIf(o -> U.str(U.map(o), "id").equals(p.get(3)))) return Api.Resp.err(404, "No such video card.");
+            Map<String, Object> gone = list.stream().map(U::map).filter(o -> U.str(o, "id").equals(p.get(3))).findFirst().orElse(null);
+            if (gone == null) return Api.Resp.err(404, "No such video card.");
+            list.remove(gone);
             owner.put("videos", list);
             save(owner, reel);
+            // (code review 2026-12-02 #8) kept in Recently deleted, and the scenes that showed it as their background
+            // stop naming it (else their next BG save was refused)
+            Bin.put("video-card", U.str(gone, "name"), List.of(), U.obj("owner", reel ? "reel" : "project", "owner_id", p.get(1), "card", new java.util.LinkedHashMap<>(gone)));
+            for (Map<String, Object> r : Store.REELS.values()) {
+                if (reel ? !U.str(r, "id").equals(p.get(1)) : !U.str(r, "project").equals(p.get(1))) continue;
+                if (!reel && videoCard(r, p.get(3)) != null) continue;   // the video has its own card of that id
+                for (Map<String, Object> c : U.maps(r.get("clips"))) {
+                    Map<String, Object> bg = U.map(c.get("bg"));
+                    if (!U.str(bg, "video").equals(p.get(3))) continue;
+                    bg = new java.util.LinkedHashMap<>(bg);
+                    bg.remove("video");
+                    if (bg.isEmpty()) c.remove("bg"); else c.put("bg", bg);
+                    Store.saveClip(r, c);
+                }
+            }
             return Api.Resp.ok(U.obj("ok", true));
         }
         if (!q.method().equals("POST")) return null;

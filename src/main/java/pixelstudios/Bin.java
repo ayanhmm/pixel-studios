@@ -45,7 +45,7 @@ final class Bin {
                 Store.touch(abs);
             }
         } catch (IOException e) { System.err.println("Couldn't move into Recently deleted: " + e.getMessage()); }
-        if (moved.isEmpty() && !"card".equals(kind)) return;   // (a card with no picture of its own is still kept, to restore)
+        if (moved.isEmpty() && !"card".equals(kind) && !"video-card".equals(kind)) return;   // (a card with no picture of its own is still kept, to restore)
         Store.writeJson(item.resolve("item.json"), U.obj("id", id, "kind", kind, "name", name.isBlank() ? kind : name.strip(),
                 "deleted", U.stamp(), "files", moved, "meta", meta == null ? U.obj() : meta));
     }
@@ -85,7 +85,7 @@ final class Bin {
         switch (U.str(x, "kind")) {
             case "video" -> { if (!U.str(meta, "project").isEmpty() && !Store.PROJECTS.containsKey(U.str(meta, "project"))) return "Its project is deleted: restore the project first."; }
             case "clip" -> { if (!Store.REELS.containsKey(U.str(meta, "reel"))) return "Its video is deleted: restore the video first."; }
-            case "card" -> { if (!("reel".equals(U.str(meta, "owner")) ? Store.REELS : Store.PROJECTS).containsKey(U.str(meta, "owner_id"))) return "Its " + ("reel".equals(U.str(meta, "owner")) ? "video" : "project") + " is deleted: restore it first."; }
+            case "card", "video-card" -> { if (!("reel".equals(U.str(meta, "owner")) ? Store.REELS : Store.PROJECTS).containsKey(U.str(meta, "owner_id"))) return "Its " + ("reel".equals(U.str(meta, "owner")) ? "video" : "project") + " is deleted: restore it first."; }
             default -> { }
         }
         return null;
@@ -124,6 +124,17 @@ final class Bin {
                 owner.put("images", items);
                 if ("reel".equals(U.str(meta, "owner"))) Store.saveReel(owner); else Store.saveProject(owner);
             }
+            case "video-card" -> {   // (2026-12-02) a video card: back into its owner's Videos
+                Map<String, Object> owner = "reel".equals(U.str(meta, "owner")) ? Store.REELS.get(U.str(meta, "owner_id")) : Store.PROJECTS.get(U.str(meta, "owner_id"));
+                Map<String, Object> card = U.map(meta.get("card"));
+                if (owner == null || card.isEmpty()) return;
+                List<Object> items = new ArrayList<>(U.list(owner.get("videos")));
+                if (items.stream().noneMatch(o -> U.str(U.map(o), "id").equals(U.str(card, "id")))) items.add(card);
+                owner.put("videos", items);
+                if ("reel".equals(U.str(meta, "owner"))) Store.saveReel(owner); else Store.saveProject(owner);
+            }
+            case "library" -> readInto(Store.LIBRARY, Layout.dir("library").resolve(id + ".json"));   // a caption or hashtag card
+            case "local-model" -> LocalModels.load();
             case "instruction" -> Instructions.load();
             case "style" -> Styles.load();
             case "guide" -> Guides.load();

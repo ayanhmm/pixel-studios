@@ -72,52 +72,6 @@ final class Clips {
         if (sub.equals(List.of("build")) && m.equals("POST")) return Builds.request(reel, U.str(body, "run"));   // put in the build queue (Builds); ?wait=1 waits for it (Api)
         // ---- a copy to keep or share without posting: the finished video, one of its formats, or one clip cropped,
         // saved in user-data/work/exports/ under a readable name and shown in Finder
-        if (sub.equals(List.of("export")) && m.equals("POST")) {
-            String what = U.truthy(body, "what") ? U.str(body, "what") : "final";
-            // how fast the copy plays (2026-12-01): 1 = as built; the name says the speed ("… (1.5x).mp4")
-            double speed = body.get("speed") == null ? 1 : body.get("speed") instanceof Number n ? n.doubleValue() : -1;
-            if (!Media.exportSpeedOk(speed)) return Api.Resp.err(400, "speed must be 0.25 to 3 (1 = as built).");
-            speed = Math.round(speed * 100) / 100.0;
-            String fast = speed == 1 ? "" : " (" + (speed == Math.rint(speed) ? String.valueOf((int) speed) : String.valueOf(speed)) + "x)";
-            Path dir = Layout.dir("exports");
-            Files.createDirectories(dir);
-            String title = Media.readableName(reel, U.obj(), "x.mp4").replaceFirst(" - clip \\d+\\.mp4$", "");
-            Path src = null, dst;
-            Map<String, Object> project = Model.project(reel);
-            if (what.startsWith("clip:")) {
-                Map<String, Object> c = Model.findClip(reel, what.substring(5));
-                if (c == null || !U.truthy(c, "original")) return Api.Resp.err(400, "That clip has no video yet.");
-                int n = clips.indexOf(c) + 1;
-                dst = freeName(dir, title + " - clip " + n + fast);
-                Path made = speed == 1 ? dst : dir.resolve("." + U.hex(6) + ".mp4");
-                try {
-                    Media.build(List.of(new Media.Part(Config.UD.resolve(U.str(c, "original")), Brand.crop(project, reel, c), U.num(c, "duration"),
-                            Brand.effective(project, reel, c), U.map(c.get("edit")))), Model.SIZES.get(Model.projectFormat(project)), made);
-                    if (speed != 1) Media.speedUp(made, dst, speed);
-                } catch (RuntimeException e) {
-                    return Api.Resp.err(500, String.valueOf(e.getMessage()));
-                } finally {
-                    if (speed != 1) U.deleteQuietly(made);
-                }
-            } else {
-                if (!U.truthy(reel, "final")) return Api.Resp.err(400, "Build the video first.");
-                if (U.truthy(reel, "final_stale")) return Api.Resp.err(400, "The clips changed since the last build. Rebuild first, so the copy is current.");
-                String name;
-                if (what.equals("final")) { src = Config.UD.resolve(U.str(reel, "final")); name = title; }
-                else {
-                    Map<String, Object> b = U.map(U.map(reel.get("final_versions")).get(what));
-                    Map<String, Object> v = Model.versions(project).stream().filter(x -> U.str(x, "id").equals(what)).findFirst().orElse(null);
-                    if (!U.truthy(b, "file") || v == null) return Api.Resp.err(400, "That format isn't built yet. Rebuild first.");
-                    src = Config.UD.resolve(U.str(b, "file"));
-                    name = title + " - " + U.str(v, "name").replaceAll("[/\\\\:*?\"<>|\\p{Cntrl}]+", " ").strip();
-                }
-                dst = freeName(dir, name + fast);
-                if (speed == 1) Files.copy(src, dst);
-                else try { Media.speedUp(src, dst, speed); } catch (RuntimeException e) { return Api.Resp.err(500, String.valueOf(e.getMessage())); }
-            }
-            if (!U.truthy(body, "quiet")) U.run("open", "-R", dst.toString());
-            return Api.Resp.ok(U.obj("file", Store.udRel(dst), "name", dst.getFileName().toString()));
-        }
         if (sub.equals(List.of("reveal")) && m.equals("POST")) {
             String which = body.containsKey("what") ? U.str(body, "what") : "final";
             Path target = switch (which) {
@@ -323,6 +277,70 @@ final class Clips {
     }
 
     /** "<name>.mp4" in dir, or "<name> (2).mp4" … if that's taken: an export never replaces an earlier one. */
+    /** A copy to keep or share without posting: the finished video, one of its formats, or one clip cropped, saved in
+     *  user-data/work/exports/ under a readable name and shown in Finder. (code review 2026-12-02 #7) What it needs is
+     *  read under the lock (and its file name taken), then ffmpeg runs outside it, so the studio isn't frozen meanwhile. */
+    static Api.Resp export(String rid, Map<String, Object> body) throws IOException {
+        Path src = null, dst, made = null;
+        List<Media.Part> parts = null;
+        int[] size = null;
+        double speed;
+        synchronized (Store.LOCK) {
+            Map<String, Object> reel = Store.REELS.get(rid);
+            if (reel == null) return Api.Resp.err(404, "Reel not found");
+            List<Map<String, Object>> clips = U.maps(reel.get("clips"));
+            String what = U.truthy(body, "what") ? U.str(body, "what") : "final";
+            // how fast the copy plays (2026-12-01): 1 = as built; the name says the speed ("… (1.5x).mp4")
+            speed = body.get("speed") == null ? 1 : body.get("speed") instanceof Number n ? n.doubleValue() : -1;
+            if (!Media.exportSpeedOk(speed)) return Api.Resp.err(400, "speed must be 0.25 to 3 (1 = as built).");
+            speed = Math.round(speed * 100) / 100.0;
+            String fast = speed == 1 ? "" : " (" + (speed == Math.rint(speed) ? String.valueOf((int) speed) : String.valueOf(speed)) + "x)";
+            Path dir = Layout.dir("exports");
+            Files.createDirectories(dir);
+            String title = Media.readableName(reel, U.obj(), "x.mp4").replaceFirst(" - clip \\d+\\.mp4$", "");
+            Map<String, Object> project = Model.project(reel);
+            if (what.startsWith("clip:")) {
+                Map<String, Object> c = Model.findClip(reel, what.substring(5));
+                if (c == null || !U.truthy(c, "original")) return Api.Resp.err(400, "That clip has no video yet.");
+                int n = clips.indexOf(c) + 1;
+                dst = freeName(dir, title + " - clip " + n + fast);
+                made = dir.resolve("." + U.hex(6) + ".mp4");
+                parts = List.of(new Media.Part(Config.UD.resolve(U.str(c, "original")), Brand.crop(project, reel, c), U.num(c, "duration"),
+                        Brand.effective(project, reel, c), new java.util.LinkedHashMap<>(U.map(c.get("edit")))));
+                size = Model.SIZES.get(Model.projectFormat(project));
+            } else {
+                if (!U.truthy(reel, "final")) return Api.Resp.err(400, "Build the video first.");
+                if (U.truthy(reel, "final_stale")) return Api.Resp.err(400, "The clips changed since the last build. Rebuild first, so the copy is current.");
+                String name;
+                if (what.equals("final")) { src = Config.UD.resolve(U.str(reel, "final")); name = title; }
+                else {
+                    Map<String, Object> b = U.map(U.map(reel.get("final_versions")).get(what));
+                    Map<String, Object> v = Model.versions(project).stream().filter(x -> U.str(x, "id").equals(what)).findFirst().orElse(null);
+                    if (!U.truthy(b, "file") || v == null) return Api.Resp.err(400, "That format isn't built yet. Rebuild first.");
+                    src = Config.UD.resolve(U.str(b, "file"));
+                    name = title + " - " + U.str(v, "name").replaceAll("[/\\\\:*?\"<>|\\p{Cntrl}]+", " ").strip();
+                }
+                dst = freeName(dir, name + fast);
+            }
+            Files.createFile(dst);   // its name is taken now: a second export at the same time gets "(2)"
+        }
+        try {
+            if (parts != null) {
+                Media.build(parts, size, made);
+                if (speed != 1) Media.speedUp(made, dst, speed);
+                else Files.move(made, dst, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } else if (speed == 1) Files.copy(src, dst, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            else Media.speedUp(src, dst, speed);
+        } catch (RuntimeException | IOException e) {
+            U.deleteQuietly(dst);
+            return Api.Resp.err(500, String.valueOf(e.getMessage()));
+        } finally {
+            if (made != null) U.deleteQuietly(made);
+        }
+        if (!U.truthy(body, "quiet")) U.run("open", "-R", dst.toString());
+        return Api.Resp.ok(U.obj("file", Store.udRel(dst), "name", dst.getFileName().toString()));
+    }
+
     static Path freeName(Path dir, String name) {
         if (name.isBlank()) name = "Video";
         Path f = dir.resolve(name + ".mp4");
