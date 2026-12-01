@@ -12,7 +12,9 @@ import java.util.Map;
  * Catalog → Templates → Movable aspects (2026-11-30): every named part a rigged drawing can have, so drawings and
  * movements agree on names. Each has an id (the part's name in the drawing: id="ps-&lt;id&gt;", or ps-&lt;id&gt;-&lt;position&gt;
  * when it has positions), a name, a description, tags (character, place, thing: what kind of drawing can have it) and
- * positions (a mouth open and closed: one drawn layer each). The drawing board offers a part as a layer only when it
+ * positions (a mouth open and closed: one drawn layer each; the first is its rest, shown unless a movement's "show" step
+ * shows another, drawn as ps-&lt;id&gt; or ps-&lt;id&gt;-&lt;first&gt;; the others are hidden until shown). Faces (2026-12-01): eyes,
+ * brows and mouth have expression positions. The drawing board offers a part as a layer only when it
  * is here with the drawing's kind among its tags.
  *
  * <p>Built-in ones ship with the app; the owner's are user-data/catalog/aspects/&lt;id&gt;.json. GET /aspects;
@@ -36,9 +38,14 @@ final class Aspects {
 
     static final List<Map<String, Object>> BUILTIN = List.of(
         a("head", "Head", "The head (with hair and face). Nods and tilts while talking; turns at its bottom (the neck).", List.of("character"), "bottom", null),
-        a("eyes", "Eyes", "Both eyes together: they blink every few seconds.", List.of("character", "thing"), "centre", null),
-        a("mouth", "Mouth", "Opens and closes with each spoken word.", List.of("character"), "centre",
-            List.of(pos("closed", "Closed", "shown when not speaking"), pos("open", "Open", "shown while a word is spoken"))),
+        a("eyes", "Eyes", "Both eyes together: they blink every few seconds. Their positions are expressions a movement can show (a show step); open is how they rest (drawn as ps-eyes).", List.of("character", "thing"), "centre",
+            List.of(pos("open", "Open", "how they rest (the layer ps-eyes)"), pos("wide", "Wide", "surprised, scared"), pos("narrow", "Narrowed", "angry, suspicious"),
+                pos("happy", "Happy", "closed in smiling arcs: laughing"), pos("closed", "Closed", "asleep, wincing"), pos("left", "Looking left", "as seen in the picture"), pos("right", "Looking right", "as seen in the picture"))),
+        a("brows", "Eyebrows", "Both eyebrows together, above the eyes, inside the head. Their positions are expressions a movement can show; rest is how they sit.", List.of("character"), "centre",
+            List.of(pos("rest", "Rest", "how they sit"), pos("raised", "Raised", "surprised, curious"), pos("angry", "Angry", "inner ends down"), pos("worried", "Worried", "inner ends up: sad, scared"))),
+        a("mouth", "Mouth", "Opens and closes with each spoken word. Its other positions are expressions a movement can show (a show step); while one is shown it stays, words or not.", List.of("character"), "centre",
+            List.of(pos("closed", "Closed", "shown when not speaking"), pos("open", "Open", "shown while a word is spoken"), pos("smile", "Smile", "a wide smile"), pos("grin", "Grin", "teeth showing"),
+                pos("laugh", "Laugh", "wide open, teeth and tongue"), pos("angry", "Angry", "gritted teeth"), pos("shout", "Shout", "wide open, yelling"), pos("surprised", "Surprised", "a round o"), pos("frown", "Frown", "turned down"))),
         a("arm-l", "Arm, left", "Swings and waves; turns at its top (the shoulder).", List.of("character"), "top", null),
         a("arm-r", "Arm, right", "Swings and waves; turns at its top (the shoulder).", List.of("character"), "top", null),
         a("leg-l", "Leg, left", "Walks; turns at its top (the hip).", List.of("character"), "top", null),
@@ -105,7 +112,7 @@ final class Aspects {
             m.put("pivot", pivot);
             if (body.containsKey("positions")) {
                 Object ps = body.get("positions");
-                if (ps != null && (!(ps instanceof List) || U.list(ps).size() > 6)) return Api.Resp.err(400, "positions are a list of at most 6 {id, name, note?}");
+                if (ps != null && (!(ps instanceof List) || U.list(ps).size() > 12)) return Api.Resp.err(400, "positions are a list of at most 12 {id, name, note?}");
                 List<Object> clean = new ArrayList<>();
                 for (Object o : U.list(ps)) {
                     Map<String, Object> x = U.map(o);

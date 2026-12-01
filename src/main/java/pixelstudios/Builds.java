@@ -35,6 +35,9 @@ final class Builds {
 
     private static volatile String current = "";
     private static volatile boolean cancelled;
+    /** Why the build under way was stopped as stuck (2026-12-01), or null. */
+    private static volatile String stuck;
+    private static volatile Thread builder;
     private static volatile Process process;
     private static final Object WAKE = new Object();
 
@@ -58,8 +61,12 @@ final class Builds {
     }
 
     /** POST /reels/&lt;id&gt;/build: checked now (a refusal is said at once), then put in line. */
-    static Api.Resp request(Map<String, Object> reel) {
-        String rid = U.str(reel, "id"), bad = check(reel);
+    static Api.Resp request(Map<String, Object> reel) { return request(reel, ""); }
+    /** run: the page's Compile run (2026-12-01): one cancelled while it was getting ready can't join the line after. */
+    static Api.Resp request(Map<String, Object> reel, String run) {
+        String rid = U.str(reel, "id");
+        if (!run.isEmpty() && Progress.wasCancelled(rid, run)) return Api.Resp.err(409, "Cancelled while getting ready: it isn't compiled.");
+        String bad = check(reel);
         if (bad != null) {
             Progress.start(rid, stepsFor(reel, null));
             Progress.finish(rid, bad);
@@ -85,8 +92,8 @@ final class Builds {
     static List<Map<String, Object>> jobs() {
         List<Map<String, Object>> out = new ArrayList<>();
         for (String rid : Progress.preparingIds()) {   // getting ready: its voices and scenes being made first (by the page)
-            Map<String, Object> p = Progress.get(rid), r = Store.REELS.get(rid);
-            out.add(U.obj("video", rid, "title", r == null ? rid : U.str(r, "title"), "requested", p.get("started"), "requested_ms", 0L, "state", "preparing", "percent", p.get("percent"), "now", p.get("now")));
+            Map<String, Object> p = Progress.get(rid), r = Store.REELS.get(rid);   // preparing, or stalled (its page went away)
+            out.add(U.obj("video", rid, "title", r == null ? rid : U.str(r, "title"), "requested", p.get("started"), "requested_ms", 0L, "state", U.str(p, "state"), "percent", p.get("percent"), "now", p.get("now")));
         }
         synchronized (Builds.class) {
             for (Path d : List.of(building(), queued())) {
@@ -98,7 +105,7 @@ final class Builds {
         }
         int n = 0;
         for (Map<String, Object> j : out) {
-            if (j.get("state").equals("preparing")) continue;   // not in line yet
+            if (j.get("state").equals("preparing") || j.get("state").equals("stalled")) continue;   // not in line yet
             j.put("position", (long) ++n);
             Map<String, Object> p = Progress.get(U.str(j, "video"));
             if (j.get("state").equals("building")) { j.put("percent", p.get("percent")); j.put("now", p.get("now")); }
@@ -130,6 +137,7 @@ final class Builds {
                 was = U.deleteQuietly(queued().resolve(rid + ".json"));
                 if (!was && current.equals(rid)) { cancelled = true; Process pr = process; if (pr != null) pr.destroy(); was = true; }
             }
+            if (!was && Progress.preparingIds().contains(rid)) { Progress.cancel(rid); return Api.Resp.ok(U.obj("ok", true, "was", "preparing")); }   // getting ready (or stalled): its page stops at its next word
             if (!was) return Api.Resp.err(404, "That video isn't in the build queue.");
             if (!current.equals(rid)) Progress.cancel(rid);
             positions();
@@ -161,7 +169,38 @@ final class Builds {
         positions();
         Thread t = new Thread(Builds::loop, "builder");
         t.setDaemon(true);
+        builder = t;
         t.start();
+        Thread w = new Thread(Builds::watch, "build-watch");
+        w.setDaemon(true);
+        w.start();
+    }
+
+    /** Every few seconds (2026-12-01): a compile that's stuck fails by itself, saying why: getting ready with nothing
+     *  moving, stalled and not resumed, or a build whose ffmpeg made nothing for Progress.BUILD_STUCK_MS (stopped). */
+    private static void watch() {
+        long every = Math.max(500, Math.min(10_000, Math.min(Progress.BUILD_STUCK_MS, Progress.PREP_STUCK_MS) / 4));
+        while (true) {
+            try { Thread.sleep(every); } catch (InterruptedException e) { return; }
+            try {
+                Progress.watch();
+                String rid = current;
+                long moved = rid.isEmpty() ? 0 : Progress.movedMs(rid), still = System.currentTimeMillis() - moved;
+                if (moved > 0 && still > Progress.BUILD_STUCK_MS && stuck == null) {
+                    String why = "Stuck: the build made no progress for " + Progress.mins(still) + ", so it was stopped. The video is as it was before; Compile again to retry.";
+                    synchronized (Builds.class) {
+                        if (!current.equals(rid)) continue;
+                        stuck = why;
+                        Process pr = process;
+                        if (pr != null) pr.destroyForcibly();
+                        Thread b = builder;
+                        if (b != null) b.interrupt();
+                    }
+                    Progress.finish(rid, why);
+                    Progress.markStuck(rid);
+                }
+            } catch (RuntimeException e) { System.err.println("Build watch: " + e.getMessage()); }
+        }
     }
 
     private static void loop() {
@@ -174,9 +213,11 @@ final class Builds {
             }
             String rid = job.getFileName().toString().replaceFirst("\\.json$", "");
             try { build(rid); }
-            catch (RuntimeException e) { Progress.finish(rid, String.valueOf(e.getMessage())); }
+            catch (RuntimeException e) { Progress.finish(rid, stuck != null ? stuck : String.valueOf(e.getMessage())); }
+            catch (Error e) { Progress.finish(rid, "The builder hit an error: " + e); }   // keep the builder going for the next ones
             finally {
-                synchronized (Builds.class) { U.deleteQuietly(job); current = ""; cancelled = false; process = null; }
+                Thread.interrupted();   // a stuck stop's interrupt doesn't carry over to the next build
+                synchronized (Builds.class) { U.deleteQuietly(job); current = ""; cancelled = false; stuck = null; process = null; }
                 positions();
             }
         }
@@ -245,7 +286,8 @@ final class Builds {
             }
         } catch (RuntimeException e) {
             for (Path f : made) U.deleteQuietly(f);   // the old video stays as it was
-            if (cancelled) Progress.cancel(rid); else Progress.finish(rid, String.valueOf(e.getMessage()));
+            if (stuck != null) { Progress.finish(rid, stuck); Progress.markStuck(rid); }
+            else if (cancelled) Progress.cancel(rid); else Progress.finish(rid, String.valueOf(e.getMessage()));
             return;
         }
         synchronized (Store.LOCK) {   // the new files take the old ones' place
@@ -282,7 +324,7 @@ final class Builds {
         }
     }
 
-    private static void check(String rid) { if (cancelled) throw new IllegalStateException("Cancelled"); }
+    private static void check(String rid) { if (stuck != null) throw new IllegalStateException(stuck); if (cancelled) throw new IllegalStateException("Cancelled"); }
 
     /** What a build of this video needs, and its steps (shown as it goes). Under the lock. */
     static Plan plan(Map<String, Object> reel) {

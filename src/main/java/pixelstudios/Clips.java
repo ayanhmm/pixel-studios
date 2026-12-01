@@ -59,7 +59,7 @@ final class Clips {
             Store.saveReel(reel);
             return Api.Resp.ok(Model.reelOut(reel));
         }
-        if (sub.equals(List.of("build")) && m.equals("POST")) return Builds.request(reel);   // put in the build queue (Builds); ?wait=1 waits for it (Api)
+        if (sub.equals(List.of("build")) && m.equals("POST")) return Builds.request(reel, U.str(body, "run"));   // put in the build queue (Builds); ?wait=1 waits for it (Api)
         // ---- a copy to keep or share without posting: the finished video, one of its formats, or one clip cropped,
         // saved in user-data/work/exports/ under a readable name and shown in Finder
         if (sub.equals(List.of("export")) && m.equals("POST")) {

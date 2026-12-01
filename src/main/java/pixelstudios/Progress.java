@@ -25,6 +25,7 @@ final class Progress {
         p.put("now", "Starting…");
         p.put("steps", steps);
         p.put("started", U.stamp());
+        p.put("moved_ms", System.currentTimeMillis());
         NOW.put(rid, p);
     }
 
@@ -46,8 +47,10 @@ final class Progress {
             if (st.equals("left out")) continue;
             steps.get(k).put("state", k < i ? "done" : k == i ? "now" : "waiting");
         }
+        long pc = Math.max(U.num(p, "percent") > 0 ? (long) U.num(p, "percent") : 0L, Math.min(99L, Math.round(percent)));
+        if (!now.equals(U.str(p, "now")) || pc != (long) U.num(p, "percent")) p.put("moved_ms", System.currentTimeMillis());   // it's getting somewhere
         p.put("now", now);
-        p.put("percent", Math.max(U.num(p, "percent") > 0 ? (long) U.num(p, "percent") : 0L, Math.min(99L, Math.round(percent))));
+        p.put("percent", pc);
     }
 
     static synchronized void finish(String rid, String error) {
@@ -58,22 +61,81 @@ final class Progress {
         p.put("state", error == null ? "done" : "failed");
         p.put("percent", error == null ? 100L : p.get("percent"));
         p.put("now", error == null ? "Done" : "Stopped: " + error);
-        if (error != null) p.put("error", error);
+        if (error != null) p.put("error", error); else p.remove("stuck");
         p.put("finished", U.stamp());
     }
+    /** A failed build was stopped as stuck (the Compiling page says so). */
+    static synchronized void markStuck(String rid) { Map<String, Object> p = NOW.get(rid); if (p != null && "failed".equals(p.get("state"))) p.put("stuck", true); }
 
-    /** Getting ready to build (the page makes the missing or changed voices and scenes first): what it's doing. */
-    static synchronized void preparing(String rid, String now, double percent, List<Object> steps) {
+    /** A page getting a video ready says so every few seconds (2026-12-01); after this long without a word its job is
+     *  stalled (the page was closed, reloaded or stopped): the Compiling page and the editor offer Resume or Cancel. */
+    static final long STALL_MS = Long.parseLong(System.getenv().getOrDefault("PIXEL_STUDIOS_STALL_MS", "60000"));   // tests: shorter
+
+    /** Getting ready to build (the page makes the missing or changed voices and scenes first): what it's doing. run: the
+     *  Compile it belongs to (each press of Compile has its own), so a run that was cancelled can't come back; false then. */
+    static synchronized boolean preparing(String rid, String now, double percent, List<Object> steps, String run) {
+        Map<String, Object> was = NOW.get(rid);
+        if (was != null && !run.isEmpty() && run.equals(U.str(was, "cancelled_run"))) return false;
         Map<String, Object> p = new LinkedHashMap<>();
         p.put("state", "preparing");
+        p.put("run", run);
+        p.put("beat_ms", System.currentTimeMillis());
         p.put("percent", Math.max(0, Math.min(99, Math.round(percent))));
         p.put("now", now);
         List<Map<String, Object>> ss = new ArrayList<>();
         for (Object o : steps) if (o instanceof Map<?, ?> m) ss.add(step(U.str(U.map(m), "label"), U.str(U.map(m), "state"), U.str(U.map(m), "detail")));
         p.put("steps", ss);
-        p.put("started", U.stamp());
+        boolean same = was != null && "preparing".equals(was.get("state")) && run.equals(U.str(was, "run"));
+        p.put("started", same && U.truthy(was, "started") ? was.get("started") : U.stamp());
+        boolean moved = !same || !now.equals(U.str(was, "now")) || U.num(was, "percent") != U.num(p, "percent") || !String.valueOf(ss).equals(String.valueOf(was.get("steps")));
+        p.put("moved_ms", moved ? System.currentTimeMillis() : (long) U.num(was, "moved_ms"));   // a word that says the same as the last isn't progress
         NOW.put(rid, p);
+        return true;
     }
+    /** The page that's getting it ready is still there (its heartbeat): false when that run isn't the one getting ready. */
+    static synchronized boolean beat(String rid, String run) {
+        Map<String, Object> p = NOW.get(rid);
+        if (p == null || !"preparing".equals(p.get("state")) || !U.str(p, "run").equals(run)) return false;
+        p.put("beat_ms", System.currentTimeMillis());
+        return true;
+    }
+    /** That run was cancelled (from any page, or the Compiling page). */
+    static synchronized boolean wasCancelled(String rid, String run) { return run.equals(U.str(NOW.get(rid), "cancelled_run")) && List.of("cancelled", "failed").contains(U.str(NOW.get(rid), "state")); }
+
+    // ---- Stuck compiles fail by themselves (2026-12-01): checked every few seconds by Builds' watcher. Each limit can be
+    // set shorter for tests.
+    /** Getting ready: its page still says it's there, but nothing has moved (no step, words or percent) for this long. */
+    static final long PREP_STUCK_MS = Long.parseLong(System.getenv().getOrDefault("PIXEL_STUDIOS_PREP_STUCK_MS", String.valueOf(15 * 60_000)));
+    /** Stalled (its page went away) and nobody resumed it for this long. */
+    static final long STALLED_FAIL_MS = Long.parseLong(System.getenv().getOrDefault("PIXEL_STUDIOS_STALLED_FAIL_MS", String.valueOf(15 * 60_000)));
+    /** Building: ffmpeg made nothing (no step, words or percent) for this long. */
+    static final long BUILD_STUCK_MS = Long.parseLong(System.getenv().getOrDefault("PIXEL_STUDIOS_BUILD_STUCK_MS", String.valueOf(5 * 60_000)));
+
+    static String mins(long ms) { return ms >= 60_000 ? (ms / 60_000) + " min" : (ms / 1000) + " s"; }
+
+    /** The ones getting ready that are stuck or were left stalled too long: failed now, with why (its run can't come back). */
+    static synchronized void watch() {
+        long t = System.currentTimeMillis();
+        for (var e : new ArrayList<>(NOW.entrySet())) {
+            Map<String, Object> p = e.getValue();
+            if (!"preparing".equals(p.get("state")) || U.num(p, "beat_ms") <= 0) continue;
+            long quiet = t - (long) U.num(p, "beat_ms"), still = t - (long) U.num(p, "moved_ms");
+            String at = U.str(p, "now").replaceAll("…$", "");
+            if (quiet > STALL_MS && quiet > STALLED_FAIL_MS)
+                stuck(e.getKey(), "Stuck: the page getting it ready was closed or reloaded at “" + at + "”, and nobody resumed it for " + mins(quiet) + ". Compile again to retry (the scenes and voices made so far are kept).");
+            else if (quiet <= STALL_MS && U.num(p, "moved_ms") > 0 && still > PREP_STUCK_MS)
+                stuck(e.getKey(), "Stuck: no progress for " + mins(still) + " at “" + at + "”. Compile again to retry (the scenes and voices made so far are kept); if it sticks at the same step again, that step is the problem.");
+        }
+    }
+    /** A compile that's stuck: failed, marked stuck, and its run stopped (the page stops at its next word). */
+    static synchronized void stuck(String rid, String why) {
+        Map<String, Object> p = NOW.get(rid);
+        if (p != null && U.truthy(p, "run")) p.put("cancelled_run", p.get("run"));
+        failed(rid, why, new ArrayList<>());
+        NOW.get(rid).put("stuck", true);
+    }
+    /** When a build last got somewhere (0: not building). */
+    static synchronized long movedMs(String rid) { Map<String, Object> p = NOW.get(rid); return p != null && "running".equals(p.get("state")) ? (long) U.num(p, "moved_ms") : 0; }
     /** The videos getting ready to build. */
     static synchronized List<String> preparingIds() {
         List<String> out = new ArrayList<>();
@@ -99,6 +161,7 @@ final class Progress {
      *  the Compiling page can say where it stopped. */
     static synchronized void failed(String rid, String error, List<Object> steps) {
         Map<String, Object> p = NOW.computeIfAbsent(rid, k -> new LinkedHashMap<>());
+        if (U.truthy(p, "stuck") && "failed".equals(p.get("state"))) return;   // already failed as stuck: that says why
         List<Object> ss = new ArrayList<>();
         for (Map<String, Object> s : U.maps(steps.isEmpty() ? p.getOrDefault("steps", new ArrayList<Object>()) : steps)) ss.add(new LinkedHashMap<>(s));
         boolean marked = false;
@@ -110,6 +173,7 @@ final class Progress {
         p.put("error", error);
         p.put("finished", U.stamp());
         p.putIfAbsent("started", U.stamp());
+        p.remove("stuck");
     }
 
     /** Every compile that stopped with an error (since the studio started), newest first: {video, title, at, error, step}. */
@@ -122,7 +186,7 @@ final class Progress {
             String step = "";
             for (Map<String, Object> s : U.maps(p.get("steps"))) if (U.str(s, "state").equals("failed")) step = U.str(s, "label");
             out.add(U.obj("video", e.getKey(), "title", reel == null ? "(deleted)" : U.str(reel, "title"), "project", reel == null ? "" : U.str(reel, "project"),
-                    "at", U.str(p, "finished"), "error", U.str(p, "error"), "step", step, "steps", p.get("steps")));
+                    "at", U.str(p, "finished"), "error", U.str(p, "error"), "step", step, "steps", p.get("steps"), "stuck", U.truthy(p, "stuck")));
         }
         out.sort((a, b) -> U.str(b, "at").compareTo(U.str(a, "at")));
         return new ArrayList<>(out);
@@ -134,6 +198,7 @@ final class Progress {
     static synchronized void cancel(String rid) {
         Map<String, Object> p = NOW.get(rid);
         if (p == null) { p = new LinkedHashMap<>(); p.put("steps", new ArrayList<Object>()); NOW.put(rid, p); }
+        if (U.truthy(p, "run")) p.put("cancelled_run", p.get("run"));   // that run's page stops at its next word, and can't start it again
         for (Map<String, Object> s : U.maps(p.get("steps"))) if (U.str(s, "state").equals("now")) s.put("state", "waiting");
         p.put("state", "cancelled");
         p.put("now", "Cancelled: the video is as it was before");
@@ -154,6 +219,13 @@ final class Progress {
         List<Object> steps = new ArrayList<>();
         for (Map<String, Object> s : U.maps(p.get("steps"))) steps.add(new LinkedHashMap<>(s));
         out.put("steps", steps);
+        long quiet = System.currentTimeMillis() - (long) U.num(p, "beat_ms");
+        if ("preparing".equals(p.get("state")) && U.num(p, "beat_ms") > 0 && quiet > STALL_MS) {   // nobody is getting it ready any more
+            out.put("state", "stalled");
+            out.put("was", U.str(p, "now"));
+            out.put("now", "Stalled " + (quiet / 60_000 >= 1 ? (quiet / 60_000) + " min" : (quiet / 1000) + " s") + " ago at “" + U.str(p, "now").replaceAll("…$", "") + "”: the page that pressed Compile was closed or reloaded. Resume it (what's made is kept) or cancel it.");
+        }
+        out.remove("beat_ms"); out.remove("cancelled_run"); out.remove("moved_ms");
         return out;
     }
 }

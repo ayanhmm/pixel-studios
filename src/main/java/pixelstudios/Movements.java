@@ -23,7 +23,11 @@ final class Movements {
     private Movements() {}
 
     static final List<String> ACTIONS = List.of("talk", "blink", "nod", "wave", "walk", "idle");
-    static final List<String> KINDS = List.of("swing", "nod", "bob", "pulse", "spin", "blink", "glow", "shake", "keys");
+    static final List<String> KINDS = List.of("swing", "nod", "bob", "pulse", "spin", "blink", "glow", "shake", "keys", "show");
+    /** show (2026-12-01): a part with positions (Movable aspects: eyes, brows, mouth…) shows one of them, the part's
+     *  other positions hidden, for its duration (0.1–20 s, else 1.5): all the time for a movement that's always on,
+     *  once for an action. {part: "mouth", kind: "show", position: "laugh", duration: 2}. */
+    static final String POSITION_RE = "[a-z][a-z0-9]{0,15}";
     /** keys (2026-12-01): a step's own keyframes, for beats a fixed shape can't do (hold, wind-up, a fast strike, a
      *  settle): [{at: 0–1 of its cycle, deg?: turn -360–360, x?/y?: move -100–100 (% of the part's own box), ease?}],
      *  2 to 16, in order of at; its cycle is duration seconds (0.1–20, else 1.2), then speed. ease: how it goes on to the
@@ -65,6 +69,7 @@ final class Movements {
         if (mirror) s.put("mirror", true);
         return s;
     }
+    private static Map<String, Object> show(String part, String position, double duration) { return U.obj("part", part, "kind", "show", "position", position, "duration", duration); }
     private static Map<String, Object> builtin(String id, String name, String description, List<Object> tags, String action, List<Object> steps, String when) {
         Map<String, Object> m = U.obj("id", id, "name", name, "description", description, "tags", tags, "builtin", true);
         if (action != null) m.put("action", action);
@@ -90,6 +95,21 @@ final class Movements {
             List.of(step("head", "bob", 1.2, false), step("head", "pulse", 0.8, false), step("arm-l", "swing", 1.2, false), step("arm-r", "swing", 1.2, true)), "talking"),
         builtin("m-shiver", "Shiver", "Head and arms shake a little: cold or scared.", List.of("mood", "scared"), null,
             List.of(step("head", "shake", 0.6, false), step("arm-l", "shake", 0.6, false), step("arm-r", "shake", 0.6, false)), "always"),
+        // faces (2026-12-01): expressions shown on a face's positions (eyes, brows, mouth), for 2 s (an action) or all the time
+        builtin("m-face-laugh", "Laugh (face)", "Laughs: the mouth wide open, the eyes closed in happy arcs, the head bobbing. Needs ps-mouth-laugh and ps-eyes-happy (each part only if drawn).", List.of("face", "expression", "happy"), null,
+            List.of(show("mouth", "laugh", 2), show("eyes", "happy", 2), step("head", "bob", 0.8, false)), "always"),
+        builtin("m-face-smile", "Smile (face)", "A wide smile with happy eyes. Needs ps-mouth-smile (ps-eyes-happy if drawn).", List.of("face", "expression", "happy"), null,
+            List.of(show("mouth", "smile", 2), show("eyes", "happy", 2)), "always"),
+        builtin("m-face-angry", "Angry (face)", "Brows down, eyes narrowed, teeth gritted. Needs ps-brows-angry, ps-eyes-narrow, ps-mouth-angry (each part only if drawn).", List.of("face", "expression", "angry"), null,
+            List.of(show("brows", "angry", 2), show("eyes", "narrow", 2), show("mouth", "angry", 2)), "always"),
+        builtin("m-face-shout", "Shout (face)", "Brows down, eyes wide, mouth wide open: a battle cry. Needs ps-mouth-shout (brows and eyes if drawn).", List.of("face", "expression", "angry"), null,
+            List.of(show("brows", "angry", 1.5), show("eyes", "wide", 1.5), show("mouth", "shout", 1.5)), "always"),
+        builtin("m-face-surprised", "Surprised (face)", "Brows up, eyes wide, a round o of a mouth. Needs ps-brows-raised, ps-eyes-wide, ps-mouth-surprised (each only if drawn).", List.of("face", "expression", "surprised"), null,
+            List.of(show("brows", "raised", 1.5), show("eyes", "wide", 1.5), show("mouth", "surprised", 1.5)), "always"),
+        builtin("m-face-worried", "Worried (face)", "Brows up in the middle, a frown. Needs ps-brows-worried, ps-mouth-frown (each only if drawn).", List.of("face", "expression", "sad"), null,
+            List.of(show("brows", "worried", 2), show("mouth", "frown", 2)), "always"),
+        builtin("m-face-wince", "Wince (face)", "Eyes shut, teeth gritted, brows pinched: hit, or straining. Needs ps-eyes-closed, ps-mouth-angry (brows if drawn).", List.of("face", "expression", "pain"), null,
+            List.of(show("eyes", "closed", 1), show("mouth", "angry", 1), show("brows", "worried", 1)), "always"),
         builtin("m-glow", "Glow", "A part (ps-glow) fades softly in and out, like a light.", List.of("light"), null, List.of(step("glow", "glow", 1, false)), "always"),
         builtin("m-spin", "Spin", "A part (ps-spin) turns round and round, like a wheel or a fan.", List.of("machine"), null, List.of(step("spin", "spin", 1, false)), "always"));
 
@@ -156,11 +176,13 @@ final class Movements {
         if (!(v instanceof List) || U.list(v).isEmpty() || U.list(v).size() > 12) return "steps must be a list of 1 to 12 {part, kind}";
         for (Object o : U.list(v)) {
             Map<String, Object> s = U.map(o);
-            for (String k : s.keySet()) if (!List.of("part", "kind", "amount", "speed", "mirror", "keys", "duration", "phase", "delay").contains(k)) return "a step has part, kind, amount, speed, mirror, keys, duration, phase and delay";
+            for (String k : s.keySet()) if (!List.of("part", "kind", "amount", "speed", "mirror", "keys", "duration", "phase", "delay", "position").contains(k)) return "a step has part, kind, position, amount, speed, mirror, keys, duration, phase and delay";
             if (!U.str(s, "part").matches(PART_RE)) return "a step names one of the drawing's parts (e.g. head, tail, arm-l; whole = the whole picture)";
             if (!KINDS.contains(U.str(s, "kind"))) return "a step's kind is one of " + KINDS;
             if (U.str(s, "kind").equals("keys")) { String bad = keysError(s.get("keys")); if (bad != null) return bad; }
             else if (s.get("keys") != null) return "keys go with kind keys";
+            if (U.str(s, "kind").equals("show") && !U.str(s, "position").matches(POSITION_RE)) return "a show step names the position it shows (e.g. mouth laugh, eyes happy, brows angry: the drawing's ps-<part>-<position>)";
+            if (!U.str(s, "kind").equals("show") && s.get("position") != null) return "position goes with kind show";
             for (String[] r : new String[][]{{"duration", "0.1", "20"}, {"phase", "0", "1"}, {"delay", "0", "30"}})
                 if (s.get(r[0]) != null && (!(s.get(r[0]) instanceof Number) || !Templates.inRange(s.get(r[0]), Double.parseDouble(r[1]), Double.parseDouble(r[2])))) return "a step's " + r[0] + " is " + r[1] + " to " + r[2] + (r[0].equals("phase") ? " (how far behind in its cycle: 0.25 = a quarter)" : " s");
             String badSA = speedAmountError(s, "");

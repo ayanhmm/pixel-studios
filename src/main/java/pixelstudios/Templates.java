@@ -237,7 +237,7 @@ final class Templates {
             if (!(c.get("characters") instanceof List) || U.list(c.get("characters")).size() > MAX_CHARS) return "cast.characters is a list of 0 to " + MAX_CHARS;
             for (Object o : U.list(c.get("characters"))) {
                 Map<String, Object> x = U.map(o);
-                for (String k : x.keySet()) if (!List.of("x", "lift", "size", "flip", "delay", "block", "settings", "moves", "enter", "exit", "path", "rotate", "opacity", "z", "actions").contains(k)) return "a character has x, lift, size, flip, delay, block, settings, moves, actions, enter, exit, path, rotate, opacity and z";
+                for (String k : x.keySet()) if (!List.of("x", "lift", "size", "flip", "delay", "block", "settings", "moves", "enter", "exit", "path", "rotate", "opacity", "z", "actions", "overlap_ok").contains(k)) return "a character has x, lift, size, flip, delay, block, settings, moves, actions, overlap_ok, enter, exit, path, rotate, opacity and z";
                 String badLook = placeError(x, true, "lift");
                 if (badLook != null) return "a character's " + badLook;
                 String badMotion = motionError(x);
@@ -261,7 +261,7 @@ final class Templates {
                 if (!(t.get("items") instanceof List) || U.list(t.get("items")).size() > MAX_THINGS) return "cast.things.items is a list of at most " + MAX_THINGS;
                 for (Object o : U.list(t.get("items"))) {
                     Map<String, Object> x = U.map(o);
-                    for (String k : x.keySet()) if (!List.of("x", "y", "size", "move", "delay", "enter", "exit", "path", "flip", "rotate", "opacity", "z", "settings", "actions").contains(k)) return "a thing has x, y, size, move, delay, actions, enter, exit, path, flip, rotate, opacity, z and settings";
+                    for (String k : x.keySet()) if (!List.of("x", "y", "size", "move", "delay", "enter", "exit", "path", "flip", "rotate", "opacity", "z", "settings", "actions", "overlap_ok").contains(k)) return "a thing has x, y, size, move, delay, actions, overlap_ok, enter, exit, path, flip, rotate, opacity, z and settings";
                     String badLook = placeError(x, false, "y");
                     if (badLook != null) return "a thing's " + badLook;
                     if (x.get("settings") != null) {   // its own Things-block settings: how it comes in, how much it moves, its backing, how it plays
@@ -297,6 +297,7 @@ final class Templates {
      *  duration?}) and moves across the frame (path: {points: [{x, y}] 2–8, duration, mode: once | loop | pingpong, start?});
      *  each may carry moves: [movement ids] done only during it. */
     static String motionError(Map<String, Object> x) {
+        if (x.get("overlap_ok") != null && !(x.get("overlap_ok") instanceof Boolean)) return "overlap_ok is true or false (it may overlap others: meant)";
         if (x.get("enter") != null) {
             Map<String, Object> e = U.map(x.get("enter"));
             if (!(x.get("enter") instanceof Map) || !ENTERS.contains(U.str(e, "style")) || !inRange(e.get("duration"), 0.1, 10)) return "enter is {style: " + String.join(" | ", ENTERS) + ", duration?: 0.1–10 s}";
@@ -550,7 +551,8 @@ final class Templates {
             if (!k.matches("(characters|things)\\.\\d{1,2}")) return "layers: no picture '" + k + "' (characters.<n> or things.<n>)";
             if (!(e.getValue() instanceof Map)) return "layers → " + k + " must be an object";
             Map<String, Object> x = U.map(e.getValue());
-            for (String f : x.keySet()) if (!List.of("x", "y", "size", "rotate", "opacity", "z", "hide").contains(f)) return "layers → " + k + ": unknown setting '" + f + "' (x, y, size, rotate, opacity, z, hide)";
+            for (String f : x.keySet()) if (!List.of("x", "y", "size", "rotate", "opacity", "z", "hide", "overlap_ok").contains(f)) return "layers → " + k + ": unknown setting '" + f + "' (x, y, size, rotate, opacity, z, hide, overlap_ok)";
+            if (x.get("overlap_ok") != null && !(x.get("overlap_ok") instanceof Boolean)) return "layers → " + k + ": overlap_ok is true or false (it may overlap others: meant)";
             String bad = placeError(x, ch, "y");
             if (bad != null) return "layers → " + k + ": " + bad;
             if (x.get("hide") != null && !(x.get("hide") instanceof Boolean)) return "layers → " + k + " → hide is true or false";

@@ -99,6 +99,7 @@ const typing = () => ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeEle
 // Heavy parts (a video's clips, script and publish details; an idea's full notes) are fetched when shown: see reelFull / ideaFull.
 let REV = 0;
 async function refresh(force = false) {
+  if (!refresh.measuring) { refresh.measuring = true; setTimeout(() => measureLibrary(), 6000); }   // pictures not measured (or cropped) yet, in the background
   try {
     const r = await fetch("/api/outline?since=" + REV);   // force = redraw even while typing (after your own action)
     if (!r.ok) throw new Error("outline " + r.status);
@@ -1337,19 +1338,21 @@ function renderCompiling() {
   if (!renderCompiling.busy) { renderCompiling.busy = true; buildsPoll().finally(() => { renderCompiling.busy = false; }); }   // fresh as it opens
 }
 function compilingList() {
-  const reelOf = (id) => reelOf(id);
   if (!BUILDS.jobs.length) return `<div class="empty">Nothing is compiling. Press <b>🎬 Compile</b> in a video's editor: it shows up here while it waits and builds.</div>`;
   return BUILDS.jobs.map((j) => {
-    const r = reelOf(j.video), p = projectOf(r?.project), on = j.state === "building" || j.state === "preparing", prep = j.state === "preparing";
+    const r = reelOf(j.video), p = projectOf(r?.project), stalled = j.state === "stalled", on = j.state === "building" || j.state === "preparing", prep = j.state === "preparing";
     return `<div class="cq-job ${on ? "on" : ""}">${avatar(p, 32)}
       <div class="grow"><div class="row" style="gap:8px"><a href="/${esc(r?.project || "")}/${esc(j.video)}"><b>${esc(r?.title || j.title || j.video)}</b></a>
-        <span class="badge ${on ? "ready" : "waiting"}">${prep ? "making scenes" : on ? "building" : j.position === 2 && BUILDS.jobs[0]?.state === "building" ? "next" : `${ordinal(j.position)} in line`}</span><span class="muted" style="font-size:12px">${esc(p?.name || "")}</span></div>
-        ${on ? `<div class="cp-bar running"><i style="width:${Math.max(2, Math.min(100, j.percent || 0))}%"></i></div><div class="muted" style="font-size:12px;margin-top:4px">${Math.round(j.percent || 0)}% · ${esc(j.now || "")}</div>`
+        <span class="badge ${stalled ? "error" : on ? "ready" : "waiting"}">${stalled ? "stalled" : prep ? "making scenes" : on ? "building" : j.position === 2 && BUILDS.jobs[0]?.state === "building" ? "next" : `${ordinal(j.position)} in line`}</span><span class="muted" style="font-size:12px">${esc(p?.name || "")}</span></div>
+        ${stalled ? `<div class="err" style="font-size:12px;margin-top:4px">${esc(j.now || "")}</div>` : on ? `<div class="cp-bar running"><i style="width:${Math.max(2, Math.min(100, j.percent || 0))}%"></i></div><div class="muted" style="font-size:12px;margin-top:4px">${Math.round(j.percent || 0)}% · ${esc(j.now || "")}</div>`
           : `<div class="muted" style="font-size:12px;margin-top:4px">Asked ${esc(new Date(j.requested).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }))}</div>`}</div>
-      ${prep ? `<span class="muted" style="font-size:12px" data-tip="Its voices and scenes are made in the page that pressed Compile: cancel it there">in its editor</span>` : `<button type="button" class="ghost small cq-cancel" data-cq="${esc(j.video)}" data-tip="${on ? "Stop building: its video stays as it was" : "Take it out of the build queue"}">Cancel</button>`}</div>`;
+      <span class="row" style="gap:6px">${stalled ? `<button type="button" class="small cq-resume" data-cq="${esc(j.video)}" data-tip="Go on from where it stopped, in this page (the voices and scenes already made are kept)">Resume here</button>` : ""}
+        <button type="button" class="ghost small cq-cancel" data-cq="${esc(j.video)}" data-tip="${prep || stalled ? "Stop getting it ready (after the voice or scene being made now): what's made is kept, the video stays as it was" : on ? "Stop building: its video stays as it was" : "Take it out of the build queue"}">Cancel</button></span></div>`;
   }).join("");
 }
-document.addEventListener("click", async (e) => {   // Cancel on the Compiling page
+document.addEventListener("click", async (e) => {   // Cancel (and Resume, for a stalled one) on the Compiling page
+  const rs = e.target.closest(".cq-resume");
+  if (rs) { const r = reelOf(rs.dataset.cq); if (r) { go(r.project, r.id); setTimeout(() => compileVideo(r, true), 300); } return; }
   const b = e.target.closest(".cq-cancel");
   if (!b) return;
   b.disabled = true; b.textContent = "Cancelling…";
@@ -3514,8 +3517,8 @@ function lottieNoBackground(a) {
 // the colour of its corners), as parts of the picture {x, y, w, h} plus its shape ar (width / height). An animation is
 // measured over its whole loop, so nothing is cut off as it moves. Kept with the image (fit) so it's done once; scenes
 // then fit that box, not the picture's margins, to the size the template gives.
-const FIT_V = 4;   // 2: animations also say how much of their loop is blank (blank) and their fullest moment (best); 3: a picture with a solid background is measured whole (it's seen whole); 4: an SVG's glow part (ps-glow) is left out, and an animation that grows in or fades out says its steady part (seg)
-const fitCurrent = (im) => im?.fit?.v === FIT_V || (im?.fit?.v === 3 && im.kind !== "lottie" && !(im.rig || []).includes("glow"));   // only what 4 changed is measured again
+const FIT_V = 6;   // 6 (2026-12-01): a rigged picture's reach measured right (it came out about twice too far); 5 (2026-12-01): every picture is measured (not only things), a rigged one's reach too, and a see-through one in Catalog → Images is cropped to its drawing   // 2: animations also say how much of their loop is blank (blank) and their fullest moment (best); 3: a picture with a solid background is measured whole (it's seen whole); 4: an SVG's glow part (ps-glow) is left out, and an animation that grows in or fades out says its steady part (seg)
+const fitCurrent = (im) => im?.fit?.v === FIT_V || (im?.fit?.v === 5 && !(im.rig || []).length);   // older ones are measured again (5 adds reach and the crop; 6 only redoes rigged ones)
 const FIT = {};   // address → fit, null (couldn't be measured: shown as before) or a Promise while measuring
 const fitKey = (u) => String(typeof u === "object" ? u?.url || "" : u || "");
 const fitImg = (key) => (S.images || []).find((x) => "/" + x.url === key || x.url === key.replace(/^\//, ""));
@@ -3535,12 +3538,93 @@ async function measureFit(key) {
   let f = null;
   try {
     const im = fitImg(key), anim = lottieOf(key);
-    f = anim ? await measureLottie(anim) : await measurePicture(key);
+    f = anim ? await measureLottie(anim) : await measurePicture(key + (im?.cropped ? `?c=${im.cropped.times || 1}` : ""));
+    // a see-through picture in Catalog → Images with empty margins is cropped to its drawing (2026-12-01), then measured
+    // again: its box is the picture (the original is kept in media/images/originals/)
+    if (f && im && !anim && cropWanted(im, f)) {
+      const pad = 0.01, x = Math.max(0, f.x - pad), y = Math.max(0, f.y - pad), box = { x, y, w: Math.min(1 - x, f.w + 2 * pad), h: Math.min(1 - y, f.h + 2 * pad) };
+      const d = await call("POST", `images/${im.id}/crop`, box).catch(() => null);
+      if (d) { Object.assign(im, d); f = await measurePicture(key + `?c=${d.cropped?.times || 1}`); }
+    }
     f = f && FIT_LIMIT(f);
+    if (f && im && (im.rig || []).length && !anim) { const rc = await measureReach(im).catch(() => null); if (rc) f.reach = rc; }   // how far its moving parts reach
     if (f && im) fetch(`/api/images/${encodeURIComponent(im.id)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fit: f }) })
       .then((r) => r.ok && (im.fit = f)).catch(() => {});   // kept with the image: measured once
   } catch (e) { f = null; }
   return f;
+}
+// Cropped when it's see-through, has empty margins (more than 3% of a side) and can be (as Library.cropError says: in
+// Catalog → Images, SVG or PNG, not rigged, not a place or background)
+function cropWanted(im, f) {
+  if (!/^media\/images\/library\//.test(im.file || "") || !/\.(svg|png)$/i.test(im.file || "") || im.kind === "lottie" || im.lottie) return false;
+  if ((im.rig || []).length || (im.tags || []).some((t) => t === "place" || t === "background" || t === "component") || im.transparent === false) return false;   // components sit where they're drawn on a character
+  if (f.w >= 1 && f.h >= 1) return false;   // nothing to cut (or no see-through parts: measured whole)
+  return f.x > 0.03 || f.y > 0.03 || 1 - f.x - f.w > 0.03 || 1 - f.y - f.h > 0.03;
+}
+// A rigged picture's reach: the box round everything it covers while it moves (its own Movements, and the catalog's
+// movements tagged like it: a sword swung up), in parts of the picture. Each movement is posed as it really plays: all
+// its parts together at each of its keys and at 20 moments between (2026-12-01; first each part was taken at the far
+// end of every movement at once, poses never drawn, which made a swordsman's reach almost two pictures wide).
+const STEP_RANGE = { swing: (a) => [-12 * a, 12 * a], nod: (a) => [-3 * a, 8 * a], spin: () => [-180, 180] };
+function keyDeg(keys, t) {   // a keys step's angle at t (0–1 of its loop), straight between its keys
+  const ks = keys.filter((k) => Number.isFinite(Number(k.at))).map((k) => [Number(k.at), Number(k.deg) || 0]).sort((a, b) => a[0] - b[0]);
+  if (!ks.length) return 0;
+  if (t <= ks[0][0]) return ks[0][1];
+  for (let n = 1; n < ks.length; n++) if (t <= ks[n][0]) { const [a0, d0] = ks[n - 1], [a1, d1] = ks[n]; return a1 > a0 ? d0 + (d1 - d0) * (t - a0) / (a1 - a0) : d1; }
+  return ks[ks.length - 1][1];
+}
+function movePoses(im) {   // [{part: deg}]: every pose its movements take
+  const tags = im.tags || [], poses = [], moves = [];
+  (im.moves?.custom || []).forEach((c) => { const ms = moveSteps(c, tags); if (ms && c.on !== false) moves.push([ms.steps, Number(c.amount ?? 1)]); });
+  (S.movements || []).filter((m) => !m.action && (m.tags || []).some((t) => tags.includes(t))).forEach((m) => moves.push([(wayFor(m, tags) || m).steps, 1]));
+  for (const [steps, amt] of moves) {
+    const st = (steps || []).filter((x) => x.part && x.part !== "whole"), ts = new Set(Array.from({ length: 21 }, (_, n) => n / 20));
+    st.forEach((x) => x.kind === "keys" && (x.keys || []).forEach((k) => Number.isFinite(Number(k.at)) && ts.add(Number(k.at))));
+    for (const t of ts) {
+      const p = {};
+      st.forEach((x) => { const a = Number(x.amount ?? 1) * amt * (x.mirror ? -1 : 1); if (x.kind === "keys") p[x.part] = keyDeg(x.keys || [], t) * a; });
+      if (Object.values(p).some((d) => d)) poses.push(p);
+    }
+    st.forEach((x) => {   // a sway or nod: each end of it (small)
+      if (!STEP_RANGE[x.kind]) return;
+      const a = Number(x.amount ?? 1) * amt * (x.mirror ? -1 : 1);
+      STEP_RANGE[x.kind](a).forEach((d) => poses.push({ [x.part]: d }));
+    });
+  }
+  return poses;
+}
+async function measureReach(im) {
+  const poses = movePoses(im);
+  if (!poses.length) return null;
+  const t = await fetch("/" + im.url, { cache: "reload" }).then((r) => r.ok ? r.text() : "").catch(() => "");
+  const rig = t && rigSvg(t, "mr");
+  if (!rig) return null;
+  const box = Object.assign(document.createElement("div"), { style: "position:fixed;left:-9999px;top:0;width:400px;height:400px;visibility:hidden;pointer-events:none" });
+  box.innerHTML = rig.html;
+  document.body.appendChild(box);
+  try {
+    const svg = box.querySelector("svg"), vb = svg?.viewBox?.baseVal;
+    if (!svg || !vb?.width || !vb?.height) return null;
+    svg.querySelectorAll('[id="mr-ps-glow"]').forEach((g) => g.remove());   // a halo isn't the thing
+    const el = (p) => svg.querySelector(`[id="mr-ps-${p}"]`), parts = [...new Set(poses.flatMap(Object.keys))].filter(el);
+    const pivot = (g) => { const pv = (g.getAttribute("data-pivot") || "").trim().split(/[\s,]+/).map(Number); if (pv.length === 2 && pv.every(Number.isFinite)) return pv; const b = g.getBBox(); return [b.x + b.width / 2, b.y]; };
+    // the drawn rig pivots each part by CSS (transform-origin); here the pivot is in rotate(a x y), so the CSS one goes
+    // (both together turned each part about twice its pivot: the reach came out 4 pictures wide, 2026-12-01)
+    parts.forEach((p) => { el(p).style.transformOrigin = "0 0"; el(p).style.transformBox = "view-box"; });
+    const orig = new Map(parts.map((p) => [p, el(p).getAttribute("transform") || ""]));
+    const turn = (p, a) => { const g = el(p), [x, y] = pivot(g); g.setAttribute("transform", `rotate(${a} ${x} ${y}) ${orig.get(p)}`.trim()); };
+    const rest = (p) => { const o = orig.get(p); if (o) el(p).setAttribute("transform", o); else el(p).removeAttribute("transform"); };
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const take = () => { const b = svg.getBBox(); if (!b.width && !b.height) return; x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height); };
+    take();
+    for (const p of poses) {   // the whole pose at once (a forearm turns inside its turned arm)
+      parts.forEach((q) => (p[q] ? turn(q, p[q]) : rest(q)));
+      take();
+    }
+    if (!(x1 > x0 && y1 > y0)) return null;
+    const r4 = (v) => Math.round(v * 10000) / 10000;
+    return { x: r4((x0 - vb.x) / vb.width), y: r4((y0 - vb.y) / vb.height), w: r4((x1 - x0) / vb.width), h: r4((y1 - y0) / vb.height) };
+  } finally { box.remove(); }
 }
 // A picture or SVG: drawn small on a canvas; the box round every pixel that isn't see-through (or, for a picture with
 // no see-through parts, every pixel unlike its corners).
@@ -3628,7 +3712,7 @@ async function measureLibrary() {
   if (fitQueueOn) return;
   fitQueueOn = true;
   try {
-    for (const im of (S.images || []).filter((x) => !fitCurrent(x) && ((x.tags || []).some((t) => ["thing", "prop", "animated", "lottiefiles"].includes(t)) || x.kind === "lottie"))) {
+    for (const im of (S.images || []).filter((x) => !fitCurrent(x))) {   // every picture (2026-12-01): characters' footprints keep them apart
       const key = "/" + im.url;
       if (key in FIT) continue;
       fitOf(key);
@@ -4097,7 +4181,7 @@ function imageLibrary() {
 // blink, nod, wave, walk, idle loops) and movements made of steps (a named part and one move each; several steps make a
 // complex movement). ✎ Edit → Movements on a rigged picture picks from that set only: each with its own on/off, speed,
 // amount, when and note; a new one goes into the catalog first, then onto the picture.
-const MOVE_KIND_NAMES = { swing: "Swing", nod: "Nod", bob: "Bob up and down", pulse: "Pulse (grow a little)", spin: "Spin", blink: "Blink (squash)", glow: "Glow (fade in and out)", shake: "Shake", keys: "Keys (your own beats)" };
+const MOVE_KIND_NAMES = { swing: "Swing", nod: "Nod", bob: "Bob up and down", pulse: "Pulse (grow a little)", spin: "Spin", blink: "Blink (squash)", glow: "Glow (fade in and out)", shake: "Shake", keys: "Keys (your own beats)", show: "Show a position (a face: laugh, angry…)" };
 // Ready-made keys (2026-12-01), to start from: deg turns, x/y move (% of the part), at = how far through its cycle
 const KEY_PRESETS = {
   strike: ["Strike (wind-up, fast hit, settle)", 1, [{ at: 0 }, { at: 0.35, deg: -50, ease: "out" }, { at: 0.5, deg: -60, ease: "snap" }, { at: 0.6, deg: 95, ease: "out" }, { at: 0.8, deg: 85 }, { at: 1 }]],
@@ -4113,7 +4197,7 @@ const keyRow = (k, ro) => `<div class="mf-key"><label>at <input type="number" cl
     <label>x <input type="number" class="mk-x" min="-100" max="100" step="1" value="${k.x ?? 0}" ${ro ? "disabled" : ""}>%</label><label>y <input type="number" class="mk-y" min="-100" max="100" step="1" value="${k.y ?? 0}" ${ro ? "disabled" : ""}>%</label>
     <select class="mk-ease" ${ro ? "disabled" : ""} title="How it goes on to the next key">${KEY_EASE_NAMES.map(([v, l]) => `<option value="${v}" ${(k.ease || "in-out") === v ? "selected" : ""}>${l}</option>`).join("")}</select>${ro ? "" : `<button type="button" class="mini-btn mk-del" aria-label="Take this key off">✕</button>`}</div>`;
 const MOVE_WHEN = [["always", "Always"], ["talking", "While talking"], ["still", "When not talking"]];
-const COMMON_PARTS = ["head", "eyes", "eye-l", "eye-r", "mouth-open", "mouth-closed", "arm-l", "arm-r", "forearm-l", "forearm-r", "leg-l", "leg-r", "shin-l", "shin-r", "held", "held-l", "whole", "tail", "wing-l", "wing-r", "ear-l", "ear-r", "fin", "petals", "leaves", "spin", "glow", "flame"];
+const COMMON_PARTS = ["head", "eyes", "brows", "mouth", "eye-l", "eye-r", "mouth-open", "mouth-closed", "arm-l", "arm-r", "forearm-l", "forearm-r", "leg-l", "leg-r", "shin-l", "shin-r", "held", "held-l", "whole", "tail", "wing-l", "wing-r", "ear-l", "ear-r", "fin", "petals", "leaves", "spin", "glow", "flame"];
 // What a built-in action needs, and which picture setting it is.
 const MOVE_ACTS = { talk: [["mouth-open"], "Talk"], blink: [["eyes", "eye-l", "eye-r"], "Blink"], nod: [["head"], "Nod while talking"], wave: [["arm-l", "arm-r"], "Wave hello"],
   walk: [["leg-l", "leg-r"], "Walk in"], idle: [["tail", "wing-l", "wing-r", "ear-l", "ear-r", "fin", "petals", "leaves", "spin", "glow", "flame"], "Idle loops"] };
@@ -4138,14 +4222,18 @@ const stepRow = (x, ro = false) => `<div class="mf-step"><input class="mf-part" 
     <label class="check mo-n" data-tip="The other way round (for the second of a pair: the right wing of two)"><input type="checkbox" class="mf-mirror" ${x.mirror ? "checked" : ""} ${ro ? "disabled" : ""}> Mirror</label>${ro ? "" : `<button type="button" class="ghost small icon-only mf-del" aria-label="Remove this step" data-tip="Remove this step">✕</button>`}
     <div class="mf-more"><label class="mo-n" title="How far behind in its cycle (0.25: a quarter, like a knee behind its thigh)">Phase <input type="number" class="mf-phase" min="0" max="0.95" step="0.05" value="${x.phase ?? 0}" ${ro ? "disabled" : ""}></label>
       <label class="mo-n" title="Seconds before it starts">Delay <input type="number" class="mf-delay" min="0" max="30" step="0.1" value="${x.delay ?? 0}" ${ro ? "disabled" : ""}> s</label></div>
+    <div class="mf-showbox row" style="gap:6px;flex-wrap:wrap;align-items:center" ${x.kind === "show" ? "" : "hidden"}><label class="mo-n">Position <input class="mf-pos" list="mf-poss" maxlength="16" value="${esc(x.position || "")}" placeholder="e.g. laugh" ${ro ? "disabled" : ""}></label>
+      <label class="mo-n">For <input type="number" class="mf-sdur" min="0.1" max="20" step="0.1" value="${x.duration ?? 1.5}" ${ro ? "disabled" : ""}> s</label>
+      ${help("Shows one of the part's positions (Catalog → Templates → Movable aspects: the mouth's laugh, the eyes' happy, the brows' angry…), its other positions hidden, for this long: all the time in a movement that's always on, once in an action. The drawing needs that position's layer, ps-<part>-<position> (ps-mouth-laugh); a character without it just keeps its face.")}</div>
     <div class="mf-keysbox" ${x.kind === "keys" ? "" : "hidden"}><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><label class="mo-n">One cycle <input type="number" class="mf-dur" min="0.1" max="20" step="0.1" value="${x.duration ?? 1.2}" ${ro ? "disabled" : ""}> s</label>
         ${ro ? "" : `<select class="mf-preset" style="width:auto"><option value="">Start from…</option>${Object.entries(KEY_PRESETS).map(([k, [l]]) => `<option value="${k}">${esc(l)}</option>`).join("")}</select>`}
         ${help("Your own beats: each key says where the part is (turned some degrees, moved across x and down y in % of its own size) at a point of its cycle (at 0 to 1), and how it gets to the next. A strike: hold, wind back slowly, hit fast, settle. Part “whole” moves the whole picture (a dip on each step). Amount scales the keys.")}</div>
       <div class="mf-keys">${(x.keys?.length ? x.keys : [{ at: 0 }, { at: 0.5, deg: 30 }, { at: 1 }]).map((k) => keyRow(k, ro)).join("")}</div>${ro ? "" : `<button type="button" class="ghost small mk-add">＋ A key</button>`}</div></div>`;
-const stepsBox = (steps, ro = false, cls = "") => `<div class="steps-box ${cls}"><datalist id="mf-parts">${[...new Set([...COMMON_PARTS, ...(S.aspects || []).flatMap((a) => a.positions ? a.positions.map((p) => `${a.id}-${p.id}`) : [a.id])])].map((p) => `<option value="${p}">`).join("")}</datalist>
+const stepsBox = (steps, ro = false, cls = "") => `<div class="steps-box ${cls}"><datalist id="mf-poss">${[...new Set((S.aspects || []).flatMap((a) => (a.positions || []).map((p) => p.id)))].map((p) => `<option value="${p}">`).join("")}</datalist><datalist id="mf-parts">${[...new Set([...COMMON_PARTS, ...(S.aspects || []).flatMap((a) => a.positions ? a.positions.map((p) => `${a.id}-${p.id}`) : [a.id])])].map((p) => `<option value="${p}">`).join("")}</datalist>
   <div class="mf-steps">${(steps?.length ? steps : [{ part: "head", kind: "bob" }]).map((x) => stepRow(x, ro)).join("")}</div>${ro ? "" : `<button type="button" class="ghost small sb-add" style="margin-top:6px">＋ A step</button>`}</div>`;
 const readSteps = (box) => $$(".mf-step", box).map((r) => { const kind = $(".mf-kind", r).value, ph = Math.min(0.95, Math.max(0, Number($(".mf-phase", r)?.value) || 0)), dl = Math.min(30, Math.max(0, Number($(".mf-delay", r)?.value) || 0));
   const keys = kind === "keys" ? readKeys(r) : null;
+  if (kind === "show") return { part: $(".mf-part", r).value.trim().replace(/^ps-/, ""), kind, position: ($(".mf-pos", r)?.value || "").trim().toLowerCase(), duration: Math.min(20, Math.max(0.1, Number($(".mf-sdur", r)?.value) || 1.5)), ...(dl ? { delay: dl } : {}) };
   return { part: $(".mf-part", r).value.trim().replace(/^ps-/, ""), kind, amount: Math.min(3, Math.max(0, Number($(".mf-amount", r).value) || 0)),
     speed: Math.min(4, Math.max(0.25, Number($(".mf-speed", r).value) || 1)), ...($(".mf-mirror", r).checked ? { mirror: true } : {}), ...(ph ? { phase: ph } : {}), ...(dl ? { delay: dl } : {}),
     ...(keys ? { keys, duration: Math.min(20, Math.max(0.1, Number($(".mf-dur", r).value) || 1.2)) } : {}) }; }).filter((x) => x.part);
@@ -4157,7 +4245,7 @@ const readKeys = (r) => { const out = []; $$(".mf-key", r).map((k) => { const n 
 // a keys step's own controls (any box of step rows): show its keys, start from a ready-made one, add or take off a key
 document.addEventListener("change", (e) => {
   const kind = e.target.closest?.(".mf-kind"), pre = e.target.closest?.(".mf-preset");
-  if (kind) { const box = kind.closest(".mf-step")?.querySelector(".mf-keysbox"); if (box) box.hidden = kind.value !== "keys"; }
+  if (kind) { const r = kind.closest(".mf-step"), box = r?.querySelector(".mf-keysbox"), sb = r?.querySelector(".mf-showbox"); if (box) box.hidden = kind.value !== "keys"; if (sb) sb.hidden = kind.value !== "show"; }
   if (pre?.value) {
     const [label, dur, keys] = KEY_PRESETS[pre.value], r = pre.closest(".mf-step");
     $(".mf-keys", r).innerHTML = keys.map((k) => keyRow(k, false)).join(""); $(".mf-dur", r).value = dur; pre.value = "";
@@ -4388,6 +4476,37 @@ function wireImageLibrary() {
 // ---- ＋ (Images): make an SVG image here. A character is built from choices (skin, hair, clothes, extras) and
 // comes out rigged (ps-head, ps-eyes, ps-mouth-*, ps-arm-*, ps-leg-*), so it talks, blinks, waves and walks in scenes.
 const CB_SKIN = { light: "#f2c9a0", wheat: "#e3ad78", brown: "#c68642", deep: "#8d5524" };
+// A face's expressions (2026-12-01): each position of the eyes, eyebrows and mouth (Movable aspects), drawn for the house
+// head (eyes at 83 and 117, 95 down; brows near 80; the mouth at 100, 121 in the 200 × 400 box). ink: eyes and lines;
+// brow: the eyebrows' colour; thick: heavier brows. Used by the builders and the drawing board's expression sets.
+function faceSet(o = {}) {
+  const INK = o.ink || "#2b1d14", BR = o.brow || "#2b1d14", bw = o.thick ? 5.5 : 3.5, DK = "#5e1a1a", TG = "#e46a6a";
+  const both = (f) => f(83) + f(117), line = (d, w = 3) => `<path d="${d}" stroke="${INK}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+  const brow = (d) => `<path d="${d}" stroke="${BR}" stroke-width="${bw}" fill="none" stroke-linecap="round"/>`;
+  const shiny = (dx = 0) => both((x) => `<ellipse cx="${x + dx}" cy="95" rx="5.5" ry="7" fill="${INK}"/><circle cx="${x + dx + 2}" cy="92" r="1.8" fill="#fff"/>`);
+  return {
+    brows: { rest: brow("M74 80 Q83 75 92 80 M108 80 Q117 75 126 80"), raised: brow("M74 73 Q83 66 92 72 M108 72 Q117 66 126 73"),
+      angry: brow("M74 76 L92 83 M108 83 L126 76"), worried: brow("M74 81 L92 74 M108 74 L126 81") },
+    eyes: { open: shiny(), left: shiny(-3.5), right: shiny(3.5),
+      wide: both((x) => `<ellipse cx="${x}" cy="94" rx="8" ry="9.5" fill="#fff" stroke="${INK}" stroke-width="1.6"/><circle cx="${x}" cy="95" r="4.2" fill="${INK}"/><circle cx="${x + 1.6}" cy="93" r="1.4" fill="#fff"/>`),
+      narrow: both((x) => `<path d="M${x - 8} 96 Q${x} 91 ${x + 8} 96 Q${x} 99 ${x - 8} 96Z" fill="${INK}"/>`),
+      happy: line("M76 98 Q83 88 90 98 M110 98 Q117 88 124 98", 3.5), closed: line("M76 95 Q83 101 90 95 M110 95 Q117 101 124 95", 3.2) },
+    mouth: { closed: line("M89 119 Q100 128 111 119"), open: `<ellipse cx="100" cy="121" rx="9" ry="7.5" fill="${DK}"/><ellipse cx="100" cy="125" rx="5.5" ry="3" fill="${TG}"/>`,
+      smile: line("M84 116 Q100 133 116 116", 3.2), grin: `<path d="M86 116 Q100 132 114 116 Z" fill="#fff" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M88 119.5 Q100 122 112 119.5" stroke="${INK}" stroke-width="1.2" fill="none"/>`,
+      laugh: `<path d="M84 114 Q100 142 116 114 Z" fill="${DK}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M87 115.5 H113" stroke="#fff" stroke-width="3.5"/><ellipse cx="100" cy="131" rx="7" ry="4" fill="${TG}"/>`,
+      angry: `<rect x="87" y="115" width="26" height="10" rx="3" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M93.5 115 V125 M100 115 V125 M106.5 115 V125 M87 120 H113" stroke="${INK}" stroke-width="1.2"/>`,
+      shout: `<path d="M84 113 Q100 108 116 113 Q113 141 100 142 Q87 141 84 113Z" fill="${DK}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M86 114 Q100 110 114 114" stroke="#fff" stroke-width="3" fill="none"/><ellipse cx="100" cy="134" rx="8" ry="4.5" fill="${TG}"/>`,
+      surprised: `<ellipse cx="100" cy="122" rx="6.5" ry="8.5" fill="${DK}" stroke="${INK}" stroke-width="1.5"/>`, frown: line("M89 125 Q100 116 111 125") },
+  };
+}
+// The face's layers in SVG, as a builder draws them: each position its own group, the rest shown, the others hidden
+// (the studio hides them anyway) until a movement shows one.
+function faceLayers(o, which) {
+  const f = faceSet(o), g = (part, pos, inner, first) => `<g id="ps-${part}-${pos}"${first ? "" : ' style="opacity:0"'}>${inner}</g>`;
+  if (which === "brows") return Object.entries(f.brows).map(([p, x], n) => g("brows", p, x, !n)).join("");
+  if (which === "eyes") return Object.entries(f.eyes).filter(([p]) => p !== "open").map(([p, x]) => g("eyes", p, x, false)).join("");   // open: ps-eyes itself
+  return Object.entries(f.mouth).filter(([p]) => !["closed", "open"].includes(p)).map(([p, x]) => g("mouth", p, x, false)).join("");   // closed and open: as before
+}
 // What a character holds (2026-12-01): ready-made items drawn with the grip at 0 0 (pointing down as drawn; [name, svg,
 // default turn]), or one of your images. It's the layer ps-held, inside the right hand: it moves with the arm (and the
 // forearm on a jointed character), and movements can move it on its own (part "held").
@@ -4469,8 +4588,10 @@ function characterSvg(o) {
     none: "",
   }[hs] || "");
   out.push(`<circle cx="74" cy="110" r="7" fill="#e88" opacity=".28"/><circle cx="126" cy="110" r="7" fill="#e88" opacity=".28"/>`);
-  out.push(`<path d="M74 80 Q83 75 92 80 M108 80 Q117 75 126 80" stroke="${hs === "bald" || hs === "none" ? "#9a9a9a" : cbShade(hair, 1.2)}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`);
+  const fo = { ink: INK, brow: hs === "bald" || hs === "none" ? "#9a9a9a" : cbShade(hair, 1.2), thick: !!o.thick_brows };   // its face's expressions (2026-12-01)
+  out.push(faceLayers(fo, "brows"));
   out.push(`<g id="ps-eyes"><ellipse cx="83" cy="95" rx="5.5" ry="7" fill="${INK}"/><ellipse cx="117" cy="95" rx="5.5" ry="7" fill="${INK}"/><circle cx="85" cy="92" r="1.8" fill="#fff"/><circle cx="119" cy="92" r="1.8" fill="#fff"/></g>`);
+  out.push(faceLayers(fo, "eyes"));
   if (o.glasses) out.push(`<g fill="none" stroke="#3a3a3a" stroke-width="2.5"><circle cx="83" cy="95" r="12"/><circle cx="117" cy="95" r="12"/><path d="M95 95 H105 M71 93 L58 90 M129 93 L142 90"/></g>`);
   out.push(`<path d="M100 99 Q96 108 100 110" stroke="${cbShade(s, 0.7)}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`);
   if (o.bindi) out.push(`<circle cx="100" cy="74" r="3" fill="#d8443c"/>`);
@@ -4478,6 +4599,7 @@ function characterSvg(o) {
   if (o.beard) out.push(`<path d="M60 104 Q62 146 100 148 Q138 146 140 104 Q126 132 100 132 Q74 132 60 104Z" fill="${hs === "bald" || hs === "none" ? "#ececec" : hair}"/>`);
   out.push(`<path id="ps-mouth-closed" d="M89 119 Q100 128 111 119" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`);
   out.push(`<g id="ps-mouth-open" style="opacity:0"><ellipse cx="100" cy="121" rx="9" ry="7.5" fill="#5e1a1a"/><ellipse cx="100" cy="125" rx="5.5" ry="3" fill="#e46a6a"/></g>`);
+  out.push(faceLayers(fo, "mouth"));
   if (helmet) out.push(`<path d="M46 70 Q100 20 154 70" stroke="#ffffff" stroke-width="5" fill="none" opacity=".55"/><circle cx="100" cy="92" r="60" fill="#9fd3ff" opacity=".12"/>`);
   out.push(`</g></svg>`);
   return out.join("");
@@ -4524,6 +4646,10 @@ const DC_PRESETS = {
     ["Mouths (open, talking)", [["Open", [["mouth-open", `<ellipse cx="100" cy="121" rx="9" ry="7.5" fill="#5e1a1a"/><ellipse cx="100" cy="125" rx="5.5" ry="3" fill="#e46a6a"/>`]]],
       ["Big open", [["mouth-open", `<path d="M87 115 Q100 140 113 115 Z" fill="#5e1a1a"/><path d="M88 116 H112" stroke="#fff" stroke-width="3"/><ellipse cx="100" cy="128" rx="6" ry="3" fill="#e46a6a"/>`]]],
       ["Small o", [["mouth-open", `<ellipse cx="100" cy="121" rx="5" ry="6" fill="#5e1a1a"/>`]]]], "80 106 40 28"],
+    // expression sets (2026-12-01): every position of a face part at once, each on its own layer (added when missing)
+    ["Expressions", (() => { const set = (o, which, restLayer) => Object.entries(faceSet(o)[which]).map(([p, x], n) => [n === 0 && restLayer ? restLayer : which === "mouth" && p === "closed" ? "mouth-closed" : which === "mouth" && p === "open" ? "mouth-open" : `${which}-${p}`, x]);
+      return [["Eyebrows: all moods", set({ brow: HAIR0 }, "brows")], ["Thick eyebrows: all moods", set({ brow: HAIR0, thick: true }, "brows")],
+        ["Eyes: all moods", set({ ink: INK0 }, "eyes", "eyes")], ["Mouths: all moods", set({ ink: INK0 }, "mouth")]]; })(), "60 60 80 90"],
     ["Face details", [["Eyebrows", [["face", `<path d="M74 80 Q83 75 92 80 M108 80 Q117 75 126 80" stroke="${HAIR0}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`]]],
       ["Cross eyebrows", [["face", `<path d="M74 76 L92 82 M108 82 L126 76" stroke="${HAIR0}" stroke-width="4" fill="none" stroke-linecap="round"/>`]]],
       ["Nose", [["face", `<path d="M100 99 Q96 108 100 110" stroke="${SKIN1}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`]]],
@@ -4611,10 +4737,13 @@ const DC_MODES = {
     guide: `<g fill="none" stroke="#88a" stroke-dasharray="4 4"><rect x="10" y="10" width="180" height="180"/><path d="M100 0 V200 M0 100 H200"/></g>` },
 };
 const DC_MIRROR = { "leg-l": "leg-r", "leg-r": "leg-l", "arm-l": "arm-r", "arm-r": "arm-l" };
+const DC_FACE = new Set(["eyes", "brows", "mouth"]);   // movable parts drawn in the head (on top of it)
 const DC_TOOLS = [["select", "↖", "Select and drag (Delete removes, arrows nudge)"], ["ellipse", "◯", "Ellipse"], ["rect", "▭", "Rectangle"], ["round", "▢", "Rounded box"], ["pen", "✎", "Draw freehand"], ["line", "╱", "Line"]];
-function drawBoard(mode = "character") {
+function drawBoard(mode = "character", opts = {}) {
   const b = dcState(mode);
-  MV.id = "";   // its Movements start empty
+  b.edit = opts.edit || null;   // a picture of yours being changed (Edit → Drawing desk, 2026-12-01): saved back into it
+  MV.id = "";   // its Movements start empty (a picture being changed: its own)
+  if (b.edit) { MV.id = "draft-" + mode; MV.st = structuredClone(b.edit.moves || {}); }
   b.gone = new AbortController();   // the desk's own listeners on the shared pop-up body end when it closes
   modal(dcBoardHtml(b), (fd) => dcSave(b, fd), { cls: "wide xwide", onClose: () => { b.gone.abort(); $(".tp-stage", $("#modal-body"))?._stop?.(); } });
   b.root = $("#modal-body"); b.svg = $(".dc-svg", b.root); b.L = (k) => $(`g[data-layer="${k}"]`, b.svg);
@@ -4627,7 +4756,10 @@ function drawBoard(mode = "character") {
   dcExport(b);
   dcWireTabs(b);
   b.drawPresets(); b.showMouth(); b.counts(); b.objPv();
+  if (b.edit) b.loadForEdit(b.edit);
 }
+// Which desk a picture of yours opens on: a character (rigged, or tagged character), a place, or else an object.
+const deskModeOf = (im) => (im.tags || []).includes("place") || (im.tags || []).includes("background") ? "scene" : (im.tags || []).includes("character") || (im.rig || []).some((p) => ["head", "arm-l", "arm-r", "leg-l", "leg-r"].includes(p)) ? "character" : "object";
 // The drawing desk's state: its kind (character, scene, object), size, layers (a movable part adds one), ready-made
 // shapes, and what's chosen (tool, layer, colours, selection, undo and redo). The parts below add the board's
 // elements (root, svg, L) and their own functions to it.
@@ -4636,14 +4768,15 @@ function dcState(mode) {
   const KIND_TAG = { character: "character", scene: "place", object: "thing" }[mode];
   const layerBtn = ([k, l, part]) => `<button type="button" class="dc-layer" data-l="${k}" aria-pressed="${k === st.layer}"><span>${esc(l)}</span>${part ? `<span class="dc-rig" data-tip="Moves as the ${esc(part)}">🦴</span>` : ""}<span class="dc-n muted">0</span></button>`;
   const st = { tool: "select", layer: M.layer, fill: mode === "scene" ? "#5d8f3a" : "#e3ad78", stroke: "#2b1d14", sw: 0, sel: null, undo: [], redo: [], cat: 0 };
-  const thumb = (parts, vb) => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${parts.map(([, svgs]) => svgs.replaceAll("{ID}", "t" + Math.random().toString(36).slice(2, 7))).join("")}</svg>`;
+  const thumb = (parts, vb) => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${(parts.length > 3 ? parts.slice(0, 1) : parts).map(([, svgs]) => svgs.replaceAll("{ID}", "t" + Math.random().toString(36).slice(2, 7))).join("")}</svg>`;
   const ASPECT_LAYER = {};   // a movable part's layer → its aspect (Catalog → Templates → Movable aspects)
-  return { mode, M, W, H, LAYERS, PRE, KIND_TAG, st, layerBtn, thumb, ASPECT_LAYER };
+  const keepPivot = {};   // a picture being changed: each part's own pivot, kept while the part isn't moved or resized
+  return { mode, M, W, H, LAYERS, PRE, KIND_TAG, st, layerBtn, thumb, ASPECT_LAYER, keepPivot };
 }
 // The drawing desk's pop-up: Drawing desk, Movements and Details tabs
 function dcBoardHtml(b) {
   const { mode, M, W, H, LAYERS, PRE, KIND_TAG, st, layerBtn } = b;
-  return `<h2>${esc(M.title)}</h2>
+  return `<h2>${b.edit ? `Change “${esc(b.edit.name)}”` : esc(M.title)}</h2>
     ${tabBar([["desk", "Drawing desk"], ...(mode !== "scene" ? [["moves", "Movements"]] : []), ["details", "Details"]], "desk", { attr: "dct", cls: "imp-tabs dc-tabs", label: "Making it" })}
     <div class="dc-pane" data-dcp="desk"><div class="dc-wrap"><div class="dc-left">
       <div class="dc-tools">${DC_TOOLS.map(([k, ic, tip]) => `<button type="button" class="tog dc-tool" data-tool="${k}" aria-pressed="${k === st.tool}" data-tip="${esc(tip)}">${ic}</button>`).join("")}
@@ -4670,12 +4803,12 @@ function dcBoardHtml(b) {
       <div class="muted" style="font-size:12px;margin-top:6px">${esc(M.note)}</div></div></div></div>
     <div class="dc-pane" data-dcp="moves" hidden></div>
     <div class="dc-pane dc-details" data-dcp="details" hidden><div class="dc-det-grid"><div>
-      <label>Name</label><input name="name" maxlength="80" placeholder="${mode === "character" ? "e.g. Robo the robot" : mode === "scene" ? "e.g. Village by the river" : "e.g. Red gift box"}">
-      <label>Tags</label>${tagEditor("tags", M.tags)}
-      <label>Description <span class="muted" style="font-weight:400">what it shows (optional)</span></label><textarea name="description" rows="3" maxlength="2000"></textarea>
+      <label>Name</label><input name="name" maxlength="80" value="${esc(b.edit?.name || "")}" placeholder="${mode === "character" ? "e.g. Robo the robot" : mode === "scene" ? "e.g. Village by the river" : "e.g. Red gift box"}">
+      <label>Tags</label>${tagEditor("tags", b.edit ? (b.edit.tags || []).join(", ") : M.tags)}
+      <label>Description <span class="muted" style="font-weight:400">what it shows (optional)</span></label><textarea name="description" rows="3" maxlength="2000">${esc(b.edit?.description || "")}</textarea>
       <div class="muted dc-parts-sum" style="font-size:12px;margin-top:8px"></div></div>
       <div>${mode === "object" ? `<div class="dc-objpv"></div>` : previewBox("tp-mid")}</div></div></div>
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Add to my images</button></div>`;
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${b.edit ? "Save changes" : "Add to my images"}</button></div>`;
 }
 // Add to my images: the drawing as SVG code (rigged when it has moving parts), its description and movements
 async function dcSave(b, fd) {
@@ -4683,6 +4816,15 @@ async function dcSave(b, fd) {
   const name = String(fd.get("name") || "").trim();
   if (!name) { toast("Give it a name (Details tab)."); showTab("details"); return false; }
   if (!$$("[data-shape]", root).length) { toast("Draw something first."); return false; }
+  if (b.edit) {   // a picture of yours: its drawing replaced (the one before is kept: Edit → Drawing desk → Undo), then its details and movements
+    const id = b.edit.id, d0 = await call("POST", `images/${id}/svg`, { svg: exportSvg(name) }).catch(() => null);
+    if (!d0) return false;
+    const desc = String(fd.get("description") || "").trim(), mv = MV.id === "draft-" + mode ? MV.st : null;
+    await call("POST", `images/${id}`, { name, tags: String(fd.get("tags") || ""), description: desc, ...(d0.rig && mv ? { moves: { ...(Object.keys(mv.moves || {}).length ? { moves: mv.moves } : {}), ...((mv.custom || []).length ? { custom: mv.custom } : {}) } } : {}) }).catch(() => null);
+    MV.id = ""; await refresh(true);
+    toast(`“${name}” changed${d0.rig ? `: rigged (${rigSummary(d0.rig)})` : ""}. The drawing before is kept (Edit → Drawing desk → Undo).`);
+    return;
+  }
   const d = await call("POST", "images/code", { name, tags: String(fd.get("tags") || ""), svg: exportSvg(name) }).catch(() => null);
   if (!d) return false;
   const desc = String(fd.get("description") || "").trim(), mv = MV.id === "draft-" + mode ? MV.st : null, tidyMv = mv ? { ...(Object.keys(mv.moves || {}).length ? { moves: mv.moves } : {}), ...((mv.custom || []).length ? { custom: mv.custom } : {}) } : {};
@@ -4701,7 +4843,15 @@ function dcCore(b) {
   const histBtns = () => { $(".dc-undo", root).disabled = !st.undo.length; $(".dc-redo", root).disabled = !st.redo.length; };
   const pushUndo = () => { st.undo.push(snapshot()); if (st.undo.length > 80) st.undo.shift(); st.redo = []; MODAL.dirty = true; histBtns(); };
   const counts = () => LAYERS.forEach(([k]) => { $(`.dc-layer[data-l="${k}"] .dc-n`, root).textContent = L(k).childElementCount; });
-  const showMouth = () => { if (mode !== "character") return; L("mouth-open").style.opacity = st.layer === "mouth-open" ? "1" : "0"; L("mouth-closed").style.opacity = st.layer === "mouth-open" ? ".25" : "1"; };
+  // a part with positions (the mouth, eyes, eyebrows…): the picked position's layer shown, its rest faint, the others
+  // hidden; other parts at rest
+  const showMouth = () => {
+    if (mode !== "character") return;
+    (S.aspects || []).filter((a) => a.positions?.length > 1).forEach((a) => {
+      const lays = a.positions.map((p, n) => (n === 0 && LAYERS.some(([k]) => k === a.id) ? a.id : `${a.id}-${p.id}`)).filter((k) => LAYERS.some(([x]) => x === k)), rest = lays[0], on = lays.includes(st.layer);
+      lays.forEach((k) => { L(k).style.opacity = k === st.layer ? "1" : k === rest ? (on ? ".25" : "1") : "0"; });
+    });
+  };
   const select = (el) => {
     $$("[data-shape].dc-on", svg).forEach((x) => x.classList.remove("dc-on"));
     st.sel = el; el?.classList.add("dc-on");
@@ -4761,6 +4911,58 @@ function dcWirePresets(b) {
     $$(".dc-tool", root).forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.tool === "select"))); st.tool = "select"; svg.style.cursor = "default";
     showMouth(); select(last); refresh();
   };
+  // A picture of yours opened to change it (2026-12-01): its drawing put back onto the layers as drawn: each moving part
+  // on its own layer, in place (not scaled when it's the desk's size), with every outer group's transform; parts inside
+  // a part that has no layer (a forearm, a shin, what a forearm's hand holds) stay inside it, so its joints keep
+  // working; each part's own pivot is kept while it isn't moved; what's before the first part goes behind (hair at the
+  // back), the rest is the body.
+  b.loadForEdit = async (im) => {
+    const text = await fetch("/" + String(im.url).replace(/^\//, ""), { cache: "reload" }).then((r) => r.ok ? r.text() : "").catch(() => "");
+    const doc = new DOMParser().parseFromString(text, "image/svg+xml"), src = doc.documentElement;
+    if (!src || src.nodeName !== "svg" || doc.querySelector("parsererror")) { toast("Couldn't read its drawing."); return false; }
+    src.querySelectorAll("script, foreignObject").forEach((x) => x.remove());
+    src.querySelectorAll("*").forEach((x) => [...x.attributes].forEach((a) => { if (/^on/i.test(a.name) || (/href$/i.test(a.name) && !/^(#|data:image\/)/.test(a.value))) x.removeAttribute(a.name); }));
+    const vb = (src.getAttribute("viewBox") || `0 0 ${parseFloat(src.getAttribute("width")) || W} ${parseFloat(src.getAttribute("height")) || H}`).split(/[\s,]+/).map(Number);
+    const same = vb[0] === 0 && vb[1] === 0 && vb[2] === W && vb[3] === H, f = same ? 1 : Math.min(W / vb[2], H / vb[3]);
+    const place = same ? "" : `translate(${((W - vb[2] * f) / 2).toFixed(1)} ${((H - vb[3] * f) / 2).toFixed(1)}) scale(${f.toFixed(4)}) translate(${-vb[0]} ${-vb[1]})`;
+    let defs = [...src.querySelectorAll("defs")].map((x) => { x.remove(); return x.outerHTML; }).join("");
+    LAYERS.forEach(([k]) => { L(k).innerHTML = ""; });
+    const layerOf = (id) => { const k = String(id || "").replace(/^ps-/, ""); return String(id || "").startsWith("ps-") && ensureLayer(k) ? k : null; };
+    const inLayerless = (x) => { for (let p = x.parentElement; p && p !== src; p = p.parentElement) if (p.id?.startsWith("ps-") && !layerOf(p.id)) return true; return false; };
+    const parts = mode === "character" || [...src.querySelectorAll('[id^="ps-"]')].some((x) => layerOf(x.id)) ? [...src.querySelectorAll('[id^="ps-"]')].filter((x) => layerOf(x.id) && !inLayerless(x)) : [];
+    const tops = [...src.children].filter((n) => !["title", "desc", "metadata"].includes(n.nodeName)), back = new Set();
+    let seen = false;
+    tops.forEach((n) => { if (parts.some((p) => n === p || n.contains(p))) seen = true; else if (!seen) back.add(n); });
+    const chain = (x) => { const t = []; for (let p = x.parentElement; p && p !== src; p = p.parentElement) if (p.getAttribute("transform")) t.unshift(p.getAttribute("transform")); return t; };
+    const put = (k, nodes, tr = []) => {
+      nodes = nodes.filter((n) => n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim()));
+      if (!nodes.length) return;
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g"), inner = document.createElementNS("http://www.w3.org/2000/svg", "g"), t = [place, ...tr].filter(Boolean).join(" ");
+      if (t) inner.setAttribute("transform", t);
+      nodes.forEach((n) => inner.appendChild(document.importNode(n, true)));
+      if (defs) { inner.insertAdjacentHTML("afterbegin", defs); defs = ""; }   // its gradients and clips, once
+      g.appendChild(inner); g.dataset.shape = "1"; setOps(g, []); L(k).appendChild(g);
+    };
+    const pivots = {};
+    [...parts].reverse().forEach((x) => {   // deepest first: the eyes come out of the head before the head is taken
+      const k = layerOf(x.id), tr = chain(x), pv = x.getAttribute("data-pivot");
+      if (pv && !place && !tr.length) pivots[k] = pv.trim().split(/[\s,]+/).map(Number);
+      const own = x.getAttribute("transform");
+      x.remove();
+      if (x.nodeName !== "g") { const c = x.cloneNode(true); c.removeAttribute("id"); c.removeAttribute("data-pivot"); c.style.removeProperty("opacity"); put(k, [c], tr); }   // a part that's one shape (a mouth drawn as a path)
+      else put(k, [...x.childNodes], own ? [...tr, own] : tr);
+    });
+    const rest = tops.filter((n) => n.isConnected && !parts.includes(n));
+    const has = (k) => LAYERS.some(([x]) => x === k), backL = mode === "character" ? "hair-back" : has("back") ? "back" : st.layer, mainL = mode === "character" ? "body" : has("main") ? "main" : st.layer;
+    put(backL, rest.filter((n) => back.has(n)));
+    put(mainL, rest.filter((n) => !back.has(n)));
+    Object.entries(pivots).forEach(([k, pv]) => { try { const bb = L(k).getBBox(); if (pv.length === 2 && pv.every(Number.isFinite)) b.keepPivot[k] = { pv, box: [bb.x, bb.y, bb.width, bb.height] }; } catch { /* hidden */ } });
+    st.undo = []; st.redo = []; MODAL.dirty = false;
+    $$(".dc-tool", root).forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.tool === "select"))); st.tool = "select"; svg.style.cursor = "default";
+    b.counts?.(); showMouth(); select(null); refresh();
+    toast(`“${im.name}” is on the desk${parts.length ? `: ${parts.length} moving parts on their layers` : ""}. Save changes keeps the drawing before (Undo is in its Edit).`);
+    return true;
+  };
   const drawPresets = () => {
     $(".dc-mine-q", root).hidden = st.cat !== "mine";
     if (st.cat === "mine") return drawMine();
@@ -4769,6 +4971,7 @@ function dcWirePresets(b) {
   };
   $(".dc-cats", root).addEventListener("click", (e) => { const b = e.target.closest("[data-cat]"); if (!b) return; st.cat = b.dataset.cat === "mine" ? "mine" : Number(b.dataset.cat); $$(".dc-cat", root).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); drawPresets(); });
   $(".dc-mine-q", root).addEventListener("input", drawMine);
+  const ensureLayer = (k) => b.ensureLayer?.(k);   // (b is the board here; inside the click it's the button)
   $(".dc-presets", root).addEventListener("click", (e) => {
     const mine = e.target.closest("[data-mine]");
     if (mine) { const im = imageOf(mine.dataset.mine); if (im) addMine(im); return; }
@@ -4777,6 +4980,7 @@ function dcWirePresets(b) {
     const [, parts] = PRE[st.cat][1][Number(b.dataset.pre)];
     let last = null;
     for (const [layer, markup] of parts) {
+      if (!ensureLayer(layer) && !LAYERS.some(([k]) => k === layer)) continue;   // an expression set adds the face's position layers it needs
       const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
       g.innerHTML = markup.replaceAll("{ID}", "g" + Math.random().toString(36).slice(2, 8));
       g.dataset.shape = "1"; setOps(g, []);
@@ -4903,23 +5107,32 @@ function dcWireLayers(b) {
     setTimeout(() => $(".dc-part-q", box)?.focus(), 0);
     box.addEventListener("click", (e) => {
       const b = e.target.closest("[data-asp]"); if (!b) return;
-      const a = (S.aspects || []).find((x) => x.id === b.dataset.asp), behind = mode === "character" ? $('g[data-layer="body"]', svg) : null;
-      const add = a.positions ? a.positions.map((p) => [`${a.id}-${p.id}`, `${a.name}, ${p.name.toLowerCase()}`, `${a.id}-${p.id}`]) : [[a.id, a.name, a.id]];
-      add.forEach((ly) => {
-        if (have.has(ly[0])) return;
-        ASPECT_LAYER[ly[0]] = a;
-        const at = behind ? LAYERS.findIndex(([k]) => k === "body") : LAYERS.length;
-        LAYERS.splice(at, 0, ly);
-        const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.dataset.layer = ly[0];
-        if (behind) svg.insertBefore(g, behind); else svg.appendChild(g);
-        const t = document.createElement("div"); t.innerHTML = layerBtn(ly);
-        const btns = $$(".dc-layer", root), before = behind ? btns.find((x) => x.dataset.l === "body") : null;
-        if (before) before.before(t.firstElementChild); else $(".dc-layers", root).append(t.firstElementChild);
-      });
-      st.layer = add[0][0]; $$(".dc-layer", root).forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.l === st.layer)));
-      box.remove(); counts(); toast(`“${a.name}” added as a layer: draw it there`);
+      const a = (S.aspects || []).find((x) => x.id === b.dataset.asp), first = addAspect(a);
+      if (first) { st.layer = first; $$(".dc-layer", root).forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.l === st.layer))); }
+      box.remove(); counts(); showMouth(); toast(`“${a.name}” added as a layer: draw it there`);
     });
   };
+  // a movable part's layers (one per position); a face's (eyes, eyebrows, mouth) go in the head, on top; the eyes' rest
+  // is the Eyes layer itself. Returns its first layer.
+  function addAspect(a) {
+    if (!a) return null;
+    const face = mode === "character" && DC_FACE.has(a.id), behind = mode === "character" && !face ? $('g[data-layer="body"]', svg) : null, have = new Set(LAYERS.map(([k]) => k));
+    const add = (a.positions ? a.positions.map((p) => [`${a.id}-${p.id}`, `${a.name}, ${p.name.toLowerCase()}`, `${a.id}-${p.id}`]) : [[a.id, a.name, a.id]]).filter((ly, n) => !(n === 0 && a.positions && have.has(a.id)));
+    add.forEach((ly) => {
+      if (have.has(ly[0])) return;
+      ASPECT_LAYER[ly[0]] = a;
+      const at = behind ? LAYERS.findIndex(([k]) => k === "body") : LAYERS.length;
+      LAYERS.splice(at, 0, ly);
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.dataset.layer = ly[0];
+      if (behind) svg.insertBefore(g, behind); else svg.appendChild(g);
+      const t = document.createElement("div"); t.innerHTML = layerBtn(ly);
+      const btns = $$(".dc-layer", root), before = behind ? btns.find((x) => x.dataset.l === "body") : null;
+      if (before) before.before(t.firstElementChild); else $(".dc-layers", root).append(t.firstElementChild);
+    });
+    return add[0]?.[0] || null;
+  }
+  // the layer for k, added (as its movable part) when it isn't there yet: an expression set fills a face's positions
+  b.ensureLayer = (k) => { if (LAYERS.some(([x]) => x === k)) return true; const a = (S.aspects || []).find((x) => k === x.id || (x.positions || []).some((p) => k === `${x.id}-${p.id}`)); if (!a) return false; addAspect(a); counts(); return LAYERS.some(([x]) => x === k); };
   $(".dc-start", root)?.addEventListener("click", () => {   // a built character's shapes, sorted onto the layers
     if ($$("[data-shape]", svg).length && !confirm("Replace the drawing with a built character?")) return;
     pushUndo();
@@ -4936,6 +5149,7 @@ function dcWireLayers(b) {
           if (xid === "ps-eyes") [...x.children].forEach((y) => put("eyes", y));
           else if (xid === "ps-mouth-open") [...x.children].forEach((y) => put("mouth-open", y));
           else if (xid === "ps-mouth-closed") put("mouth-closed", x);
+          else if (/^ps-(eyes|brows|mouth)-[a-z0-9]+$/.test(xid) && b.ensureLayer(xid.slice(3))) [...x.children].forEach((y) => put(xid.slice(3), y));   // its expressions
           else put(x.matches("path[stroke]") && !x.getAttribute("fill")?.startsWith("#") ? "face" : "head", x); });
         return;
       }
@@ -4945,7 +5159,7 @@ function dcWireLayers(b) {
   });
 }
 function dcExport(b) {
-  const { mode, M, W, H, LAYERS, ASPECT_LAYER, root, L } = b;
+  const { mode, M, W, H, LAYERS, ASPECT_LAYER, root, L, keepPivot } = b;
   // the drawing as SVG code. A character: layers become its rig parts (ps-…), each turning where it joins the body.
   const inner = (k) => [...L(k).children].map((x) => { const c = x.cloneNode(true); c.classList.remove("dc-on"); c.removeAttribute("class"); [c, ...c.querySelectorAll("[data-shape]")].forEach((y) => { delete y.dataset.shape; delete y.dataset.ops; delete y.dataset.mainfill; delete y.dataset.mainstroke; }); return c.outerHTML; }).join("");
   // the drawing desk is measured even while another tab is open (a hidden board has no sizes)
@@ -4958,18 +5172,22 @@ function dcExport(b) {
   const exportSvgNow = (name) => {
     const head = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><title>${esc(name || M.title)}</title>`;
     const box = (k) => { try { const b = L(k).getBBox(); return b.width || b.height ? b : null; } catch { return null; } };
+    // a picture being changed: a part keeps its own pivot while it's where it was (moved or resized: worked out again)
+    const keepPv = (k) => { const kp = keepPivot[k], bb = kp && box(k); return bb && Math.abs(bb.x - kp.box[0]) + Math.abs(bb.y - kp.box[1]) + Math.abs(bb.width - kp.box[2]) + Math.abs(bb.height - kp.box[3]) < 0.5 ? kp.pv : null; };
     const PIV = { top: (b) => [b.x + b.width / 2, b.y], bottom: (b) => [b.x + b.width / 2, b.y + b.height], centre: (b) => [b.x + b.width / 2, b.y + b.height / 2], left: (b) => [b.x, b.y + b.height / 2], right: (b) => [b.x + b.width, b.y + b.height / 2] };
-    const aspG = (k) => { const a = ASPECT_LAYER[k], b = box(k); if (!a || !b) return inner(k); const pv = (PIV[a.pivot] || PIV.centre)(b), firstPos = !a.positions || k === `${a.id}-${a.positions[0].id}`;
+    const aspG = (k) => { const a = ASPECT_LAYER[k], b = box(k); if (!a || !b) return inner(k); const pv = keepPv(k) || (PIV[a.pivot] || PIV.centre)(b), firstPos = !a.positions || k === `${a.id}-${a.positions[0].id}`;
       return `<g id="ps-${k}" data-pivot="${pv[0].toFixed(1)} ${pv[1].toFixed(1)}"${firstPos ? "" : ' style="opacity:0"'}>${inner(k)}</g>`; };
     if (mode !== "character") return head + LAYERS.map(([k]) => aspG(k)).join("") + "</svg>";
-    const grp = (id, k, pivot) => { const b = box(k); if (!b) return ""; const pv = pivot(b); return `<g id="ps-${id}" data-pivot="${pv[0].toFixed(1)} ${pv[1].toFixed(1)}">${inner(k)}</g>`; };
+    const grp = (id, k, pivot) => { const b = box(k); if (!b) return ""; const pv = keepPv(k) || pivot(b); return `<g id="ps-${id}" data-pivot="${pv[0].toFixed(1)} ${pv[1].toFixed(1)}">${inner(k)}</g>`; };
     const limb = (b) => [b.x + b.width / 2, b.y + Math.min(8, b.height * 0.08)];
     const hb = box("head") || box("face") || box("eyes");
-    const headG = hb ? `<g id="ps-head" data-pivot="${(hb.x + hb.width / 2).toFixed(1)} ${(hb.y + hb.height).toFixed(1)}">${inner("head")}${inner("face")}${L("eyes").childElementCount ? `<g id="ps-eyes">${inner("eyes")}</g>` : ""}${L("mouth-closed").childElementCount ? `<g id="ps-mouth-closed">${inner("mouth-closed")}</g>` : ""}${L("mouth-open").childElementCount ? `<g id="ps-mouth-open" style="opacity:0">${inner("mouth-open")}</g>` : ""}</g>` : "";
-    const extra = Object.keys(ASPECT_LAYER).map(aspG).join("");   // movable parts added: behind the body
+    const faceK = Object.keys(ASPECT_LAYER).filter((k) => DC_FACE.has(ASPECT_LAYER[k].id)), faceG = faceK.map(aspG).join("");   // its expressions (eyebrows, eyes, mouths): in the head
+    const hpv = hb ? keepPv("head") || [hb.x + hb.width / 2, hb.y + hb.height] : null;
+    const headG = hb ? `<g id="ps-head" data-pivot="${hpv[0].toFixed(1)} ${hpv[1].toFixed(1)}">${inner("head")}${inner("face")}${L("eyes").childElementCount ? `<g id="ps-eyes">${inner("eyes")}</g>` : ""}${L("mouth-closed").childElementCount ? `<g id="ps-mouth-closed">${inner("mouth-closed")}</g>` : ""}${L("mouth-open").childElementCount ? `<g id="ps-mouth-open" style="opacity:0">${inner("mouth-open")}</g>` : ""}${faceG}</g>` : "";
+    const extra = Object.keys(ASPECT_LAYER).filter((k) => !faceK.includes(k)).map(aspG).join("");   // movable parts added: behind the body
     // the right arm, with what it holds inside it (ps-held turns with the arm, and can move on its own)
-    const heldG = (h) => { const hb2 = box(h); return hb2 ? `<g id="ps-${h}" data-pivot="${(hb2.x + hb2.width / 2).toFixed(1)} ${(hb2.y + hb2.height / 2).toFixed(1)}">${inner(h)}</g>` : ""; };
-    const armWith = (a, h) => { const b2 = box(a); if (!b2) return heldG(h); const pv = limb(b2); return `<g id="ps-${a}" data-pivot="${pv[0].toFixed(1)} ${pv[1].toFixed(1)}">${inner(a)}${heldG(h)}</g>`; };
+    const heldG = (h) => { const hb2 = box(h); if (!hb2) return ""; const pv = keepPv(h) || [hb2.x + hb2.width / 2, hb2.y + hb2.height / 2]; return `<g id="ps-${h}" data-pivot="${pv[0].toFixed(1)} ${pv[1].toFixed(1)}">${inner(h)}</g>`; };
+    const armWith = (a, h) => { const b2 = box(a); if (!b2) return heldG(h); const pv = keepPv(a) || limb(b2); return `<g id="ps-${a}" data-pivot="${pv[0].toFixed(1)} ${pv[1].toFixed(1)}">${inner(a)}${heldG(h)}</g>`; };
     return `${head}${inner("hair-back")}${grp("leg-l", "leg-l", limb)}${grp("leg-r", "leg-r", limb)}${extra}${inner("body")}${armWith("arm-l", "held-l")}${armWith("arm-r", "held")}${headG}</svg>`;
   };
   b.exportSvg = exportSvg;
@@ -5044,12 +5262,12 @@ function characterBuilder(jointed = false) {
       <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
         <div><label>Clothes</label><select name="outfit">${CB_OUTFIT.map(([k, l]) => `<option value="${k}" ${k === st.outfit ? "selected" : ""}>${l}</option>`).join("")}</select></div>
         ${col("top", "Top")}${col("extra", "Trim, vest or drape")}${col("bottom", "Trousers")}${col("shoes", "Shoes")}</div>
-      <div class="row" style="gap:12px;flex-wrap:wrap;margin-top:8px">${chk("shorts", "Shorts")}${chk("glasses", "Glasses")}${chk("bindi", "Bindi")}${chk("mustache", "Moustache")}${chk("beard", "Beard")}</div>
+      <div class="row" style="gap:12px;flex-wrap:wrap;margin-top:8px">${chk("shorts", "Shorts")}${chk("glasses", "Glasses")}${chk("bindi", "Bindi")}${chk("mustache", "Moustache")}${chk("beard", "Beard")}${chk("thick_brows", "Thick eyebrows")}</div>
       ${jointed ? `<div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px"><label class="cb-col">Elbows bent <input type="range" name="elbow" min="0" max="60" step="1" value="${st.elbow}"></label><label class="cb-col">Knees bent <input type="range" name="knee" min="0" max="40" step="1" value="${st.knee}"></label>
         ${help("How bent its elbows and knees are when it stands still. Movements turn them from there: keys steps on forearm-l/-r and shin-l/-r (a knee a quarter behind its thigh: phase 0.25).")}</div>` : ""}
       ${heldFields(st)}
     </div>
-    <div><label>Talking, as in a scene</label>${previewBox("tp-mid")}<div class="muted" style="font-size:12px;margin-top:6px">Rigged: talks, blinks, nods, waves and walks${jointed ? "; its parts: arm, forearm, leg and shin on each side, the head, eyes and mouth" : ""}${" and what its hands hold (parts held and held-l)"}. You can change it later as SVG code (its file is in your images).</div></div></div>
+    <div><label>Talking, as in a scene</label>${previewBox("tp-mid")}<div class="muted" style="font-size:12px;margin-top:6px">Rigged: talks, blinks, nods, waves and walks${jointed ? "; its parts: arm, forearm, leg and shin on each side, the head, eyes and mouth" : ""}${" and what its hands hold (parts held and held-l)"}. Its face has expressions a movement can show: eyebrows (raised, angry, worried), eyes (wide, narrowed, happy, closed, looking left or right) and mouths (smile, grin, laugh, angry, shout, surprised, frown): try Laugh (face) or Angry (face) in Movements. You can change it later as SVG code (its file is in your images).</div></div></div>
     <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Add to my images</button></div>`,
   async () => {
     const o = read();
@@ -7279,7 +7497,26 @@ function clipTabs(html) {
 // then a progress bar with what it's doing, and under Details each step: every scene (being trimmed, cropped and
 // watermarked, or done, or left out), the sound and finishing, and each other format. GET /reels/<id>/progress says.
 const COMPILE = { rid: "", p: null, timer: 0, open: false };
-const BUSY_BUILD = (st) => st === "queued" || st === "running" || st === "preparing";
+const BUSY_BUILD = (st) => st === "queued" || st === "running" || st === "preparing" || st === "stalled";
+// Getting a video ready happens in the page that pressed Compile (2026-12-01): its run (one per press) says so every
+// 5 s (prep "beat"), so the studio can tell when that page went away (stalled after a minute: Resume or Cancel, in the
+// editor or the Compiling page). Each word to the studio carries the run; when the answer says it was cancelled (from
+// another page or the Compiling page), this page stops after the voice or scene it's making.
+const prepSay = async (rid, body) => {
+  const p = await fetch(`/api/reels/${encodeURIComponent(rid)}/progress`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, run: COMPILE.run }) }).then((x) => x.json()).catch(() => null);
+  if (p?.state === "cancelled" && COMPILE.local === rid) COMPILE.stop = true;
+  if (p?.state === "failed" && p.stuck && COMPILE.local === rid) { COMPILE.stop = true; COMPILE.stuck = p.error; }   // the studio failed it as stuck (2026-12-01)
+  return p;
+};
+// asks the studio whether it's still this run's to make (cancelled elsewhere: stop), waiting for the answer
+const prepCheck = async (rid) => { if (!COMPILE.stop) await prepSay(rid, { state: "beat" }); return COMPILE.stop; };
+function prepBeat(rid) {
+  clearInterval(COMPILE.beat);
+  COMPILE.beat = setInterval(() => { if (COMPILE.local !== rid || COMPILE.p?.state !== "preparing") { clearInterval(COMPILE.beat); return; } prepSay(rid, { state: "beat" }); }, 5000);
+}
+window.addEventListener("beforeunload", (e) => {   // leaving while this page gets a video ready would stall it
+  if (COMPILE.local && COMPILE.p?.state === "preparing") { e.preventDefault(); e.returnValue = "Compile is getting a video ready in this page: leaving stops it (you can resume it later)."; }
+});
 // Before it joins the queue, Compile makes what's missing or out of date, on this Mac, for the scenes the studio makes
 // (made "from a template"): a voice for a scene with words and no voice, or whose words changed since; then the scene,
 // when it isn't made or what it's drawn from changed since (pictures, morphs, template, words, subtitles, length).
@@ -7303,11 +7540,17 @@ async function generateDue(rid, due, onStep = () => {}, stopped = () => false) {
   if (out.done.length && due.some((g) => g.owner === "project")) await refresh(true).catch(() => {});
   return out;
 }
-async function compileVideo(r0) {
+async function compileVideo(r0, resume = false) {
   const rid = r0.id;
+  // another page may be getting it ready: say so (a stalled one can be resumed here: its page went away)
+  const now = await fetch(`/api/reels/${encodeURIComponent(rid)}/progress`).then((x) => x.json()).catch(() => null);
+  if (now?.state === "preparing" && COMPILE.local !== rid) { toast("Another page is getting this video ready: wait for it, or cancel it there (or on the Compiling page)."); render(); return; }
+  if (COMPILE.local === rid) { toast("This page is already getting it ready."); return; }
   RE.sel = "final";
   COMPILE.stop = false;
-  Object.assign(COMPILE, { rid, p: { state: "preparing", percent: 0, now: "Checking the scenes…", steps: [] } });
+  Object.assign(COMPILE, { rid, local: rid, run: Math.random().toString(36).slice(2, 10), p: { state: "preparing", percent: 0, now: resume ? "Resuming: checking what's left…" : "Checking the scenes…", steps: [] } });
+  prepSay(rid, { state: "preparing", now: COMPILE.p.now, percent: 0, steps: [] });
+  prepBeat(rid);
   render();
   const fresh = async () => { const x = await fetch(`/api/reels/${encodeURIComponent(rid)}`).then((y) => y.json()); keep(REELS_FULL, rid, x); return x; };
   let r = await fresh();
@@ -7318,25 +7561,30 @@ async function compileVideo(r0) {
       gsteps.forEach((x, m) => { if (x.state !== "failed") x.state = m < n ? "done" : m === n ? "now" : "waiting"; });
       COMPILE.p = { state: "preparing", percent: Math.round(n / (genDue.length + 1) * 30), now: `Generating “${genDue[n].name}” (${n + 1} of ${genDue.length})…`, steps: gsteps.map((x) => ({ ...x })) };
       const box = $("#compile-box"); if (box) box.outerHTML = compileBox(COMPILE.p);
-      fetch(`/api/reels/${encodeURIComponent(rid)}/progress`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ state: "preparing", now: COMPILE.p.now, percent: COMPILE.p.percent, steps: COMPILE.p.steps }) }).catch(() => {});
+      prepSay(rid, { state: "preparing", now: COMPILE.p.now, percent: COMPILE.p.percent, steps: COMPILE.p.steps });
     }, () => COMPILE.stop);
     if (COMPILE.stop) { await stopPreparing("cancelled"); return; }
     if (res.failed) { const g = gsteps[res.failed.n]; g.state = "failed"; g.detail = res.failed.why; COMPILE.p = { ...COMPILE.p, steps: gsteps.map((x) => ({ ...x })) }; await stopPreparing("failed", `Not compiled: generating “${res.failed.name}” failed: ${res.failed.why}`); return; }
     r = await fresh();
   }
   const site = siteOf(reelProject(r)?.site), canSpeak = (S.local_models || []).some((x) => x.role === "voice");
-  const problems = [], plan = [];
+  const problems = [], plan = [], overlapsOf = [];
   r.clips.forEach((c, i) => {
     if (c.edit?.skip) return;
     const label = clipLabel(c, i);
     if (!clipMaker(c, site).here) { if (!c.file) problems.push(`${label}: it's made on ${site?.name || "a video site"} and isn't downloaded yet, so it's left out.`); return; }
     const parts = sceneParts(r, c);
     if (!parts) { problems.push(`${label}: it has no template, so it can't be made${c.file ? ": its last video is used" : ", so it's left out"}.`); return; }
+    overlapsOf.push([c, label]);
     if (parts.missing.length) problems.push(`${label}: ${parts.missing.join(", ")} ${parts.missing.length === 1 ? "is" : "are"} missing, so it's made without ${parts.missing.length === 1 ? "it" : "them"}.`);
     const voice = canSpeak && (String(c.narration || "").trim() || (c.lines || []).length) && (!c.voice || c.voice_stale);
     const scene = voice || !sceneCurrent(r, c);
     if (voice || scene) plan.push({ id: c.id, i, label, voice, scene, why: !c.file ? "not made yet" : voice && c.voice ? "its words changed" : !c.rendered?.sig ? "made before the studio kept what it was made from" : "it changed since it was made" });
   });
+  for (const [c, label] of overlapsOf) {   // characters and things covering each other by mistake (drawn and measured)
+    const os = await sceneOverlaps(r, c).catch(() => []);
+    os.forEach((o) => problems.push(`${label}: ${o.a} (${o.a_name}) overlaps ${o.b} (${o.b_name}) by ${o.across}% of the frame's width. Move them apart or make them smaller (✎ its template → 📐 Layers), or mark it overlap_ok if it's meant.`));
+  }
   if (problems.length && !(await compileAsk(problems))) { await stopPreparing("cancelled"); return; }
   const steps = [];
   plan.forEach((x) => { if (x.voice) steps.push({ label: `${x.label}: voice`, state: "waiting", detail: x.why }); if (x.scene) steps.push({ label: `${x.label}: scene`, state: "waiting", detail: x.why }); });
@@ -7345,12 +7593,12 @@ async function compileVideo(r0) {
     steps.forEach((x, n) => { if (x.state === "failed") return; if (n < k) x.state = "done"; else if (n === k) x.state = "now"; });
     COMPILE.p = { state: "preparing", percent: Math.round(k / steps.length * 100), now, steps: steps.map((x) => ({ ...x })) };
     const box = $("#compile-box"); if (box) box.outerHTML = compileBox(COMPILE.p);
-    fetch(`/api/reels/${encodeURIComponent(rid)}/progress`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ state: "preparing", now, percent: COMPILE.p.percent, steps }) }).catch(() => {});
+    prepSay(rid, { state: "preparing", now, percent: COMPILE.p.percent, steps });
   };
   let k = 0;
   const failed = [];
   for (const x of plan) {
-    if (COMPILE.stop) { await stopPreparing("cancelled"); return; }
+    if (await prepCheck(rid)) { await stopPreparing("cancelled"); return; }
     if (x.voice) {
       say(k, `Making the voice of ${x.label} (${plan.indexOf(x) + 1} of ${plan.length})…`);
       const v = await call("POST", `reels/${rid}/clips/${x.id}/voice`, {}).catch(() => null);
@@ -7358,7 +7606,7 @@ async function compileVideo(r0) {
       k++;
       r = await fresh();
     }
-    if (COMPILE.stop) { await stopPreparing("cancelled"); return; }
+    if (await prepCheck(rid)) { await stopPreparing("cancelled"); return; }
     if (x.scene) {
       const c = r.clips.find((y) => y.id === x.id);
       if (c && sceneCurrent(r, c)) { k++; continue; }   // its new voice didn't change it after all
@@ -7375,20 +7623,87 @@ async function compileVideo(r0) {
     if (!r.clips.some((x) => x.rendering || x.status === "processing")) break;
     await new Promise((ok) => setTimeout(ok, 1500));
   }
+  if (await prepCheck(rid)) { await stopPreparing("cancelled"); return; }
+  const run = COMPILE.run;
   COMPILE.p = { state: "queued", percent: 0, now: "Joining the build queue…", steps: [] };
+  COMPILE.local = ""; clearInterval(COMPILE.beat);   // ready: the studio builds it from here (the page may go)
   render();
   await sendSfxTimes(await fresh());   // each scene's SFX, at their moments
-  const q = await call("POST", `reels/${rid}/build`).catch(() => null);
+  const q = await call("POST", `reels/${rid}/build`, { run }).catch(() => null);   // refused if this run was cancelled meanwhile
   if (!q) { await watchBuild(rid, true); return; }   // refused at once: its progress says why
   toast(q.already ? `Already in the build queue (${ordinal(q.position)})` : q.position > 1 ? `In the build queue: ${ordinal(q.position)} in line` : "Compiling");
   watchBuild(rid);
   buildsPoll();
 }
+// ---- Overlaps (2026-12-01): characters (and things placed by hand) that cover each other by mistake. Compile draws
+// each scene off screen, still at the moment everyone is in (its hold), measures where each one really is, and counts
+// only what its picture really covers (its measured footprint: the drawing as it stands; a rigged one's reach, as far
+// as a swung sword goes, isn't counted: a sword passing over someone in a fight isn't two people standing in each
+// other, and counting it pushed fighters out of the frame, 2026-12-01). A cast member or layer marked overlap_ok is left out (a crowd in rows, a thing held). The import check
+// estimates the same in the studio (Overlaps.java).
+function picFootprint(r, url) {   // [x, y, w, h, ar] of what a scene's picture covers (parts of it)
+  const u = typeof url === "object" ? url?.url : url;
+  let im = fitImg(String(u || ""));
+  if (!im) { const card = cardsOf(r).images.find((x) => picOf(r, x.id)?.url === u); if (card?.library) im = imageOf(card.library); }
+  const f = im?.fit || (u && FIT[fitKey(u)] && !(FIT[fitKey(u)] instanceof Promise) ? FIT[fitKey(u)] : null);
+  return f ? [f.x, f.y, f.w, f.h, f.ar] : [0, 0, 1, 1, 0];
+}
+async function sceneOverlaps(r, c) {
+  const parts = sceneParts(r, c);
+  if (!parts) return [];
+  const chars = await svgChars(parts.content.chars || []), things = await svgChars(parts.content.things || []);
+  await fitsReady([...(parts.content.chars || []), ...(parts.content.things || [])]);
+  const doc = sceneDoc(parts.slots, parts.settings, { ...parts.content, chars, things }, { duration: parts.duration });
+  const stage = Object.assign(document.createElement("div"), { className: "tp-stage" });
+  stage.style.cssText = "position:fixed;left:-9999px;top:0;width:360px;height:640px;visibility:hidden;pointer-events:none";
+  stage.innerHTML = doc.html;
+  document.body.appendChild(stage);
+  try {
+    const hold = doc.hold || parts.duration / 2;
+    stage.querySelectorAll("*").forEach((el) => {   // every animation at the moment everyone is in
+      const cs = getComputedStyle(el);
+      if (!cs.animationName || cs.animationName === "none") return;
+      el.style.animationDelay = cs.animationDelay.split(",").map((d) => `${parseFloat(d) - hold}s`).join(",");
+      el.style.animationPlayState = "paused";
+    });
+    const S0 = stage.getBoundingClientRect(), W = S0.width, H = S0.height;
+    const cast = parts.settings.cast || {}, LY = c.images?.layers || {}, boxes = [];
+    stage.querySelectorAll(".c").forEach((el) => {
+      const i = Number([...el.classList].find((k) => /^c\d+$/.test(k))?.slice(1)), key = `characters.${i}`;
+      if (!Number.isInteger(i) || cast.characters?.[i]?.overlap_ok || LY[key]?.overlap_ok || LY[key]?.hide) return;
+      const R = el.getBoundingClientRect(), fp = picFootprint(r, parts.content.chars?.[i]), ar = fp[4] > 0 ? fp[4] : 0.5;
+      const pic = el.querySelector(".rig, img"), flip = /scaleX\(-1\)/.test(pic?.getAttribute("style") || "");
+      const dh = ar <= R.width / R.height ? R.height : R.width / ar, dw = ar <= R.width / R.height ? R.height * ar : R.width, left = R.left + (R.width - dw) / 2, top = R.bottom - dh;
+      const fx = flip ? 1 - fp[0] - fp[2] : fp[0];
+      boxes.push({ key, name: picOf(r, (c.images?.characters || [])[i])?.name || `character ${i + 1}`, x0: left + fx * dw - S0.left, y0: top + fp[1] * dh - S0.top, x1: left + (fx + fp[2]) * dw - S0.left, y1: top + (fp[1] + fp[3]) * dh - S0.top });
+    });
+    stage.querySelectorAll(".th").forEach((el) => {   // things placed by hand (the rest are spread by their block, which keeps them apart)
+      const i = Number([...el.classList].find((k) => /^t\d+$/.test(k))?.slice(1)), key = `things.${i}`, it = cast.things?.items?.[i] || {};
+      if (!Number.isInteger(i) || it.overlap_ok || LY[key]?.overlap_ok || LY[key]?.hide) return;
+      if (!(Number.isFinite(LY[key]?.x) || Number.isFinite(it.x))) return;
+      const R = el.getBoundingClientRect();
+      boxes.push({ key, name: picOf(r, (c.images?.things || [])[i])?.name || `thing ${i + 1}`, x0: R.left - S0.left, y0: R.top - S0.top, x1: R.right - S0.left, y1: R.bottom - S0.top });
+    });
+    const out = [];
+    for (let a = 0; a < boxes.length; a++) for (let b = a + 1; b < boxes.length; b++) {
+      const A = boxes[a], B = boxes[b], ox = Math.min(A.x1, B.x1) - Math.max(A.x0, B.x0), oy = Math.min(A.y1, B.y1) - Math.max(A.y0, B.y0);
+      if (ox <= 0 || oy <= 0.15 * Math.min(A.y1 - A.y0, B.y1 - B.y0)) continue;
+      const across = Math.round(ox / W * 1000) / 10;
+      if (across >= 1.5) out.push({ a: A.key, b: B.key, a_name: A.name, b_name: B.name, across });
+    }
+    return out;
+  } finally { stage.remove(); }
+}
 // Stops a Compile while it's getting ready (cancelled, or a step failed): the studio and the page say so.
 async function stopPreparing(state, error = "") {
-  const rid = COMPILE.rid;
+  const rid = COMPILE.rid, stuck = COMPILE.stuck;
+  COMPILE.local = ""; COMPILE.stuck = ""; clearInterval(COMPILE.beat);
+  if (stuck) {   // failed by the studio as stuck: it already says why (no "cancelled" over it)
+    COMPILE.p = { ...(COMPILE.p || {}), state: "failed", now: stuck, error: stuck };
+    errorBox(stuck); render(); buildsPoll(); return;
+  }
   COMPILE.p = { ...(COMPILE.p || {}), state, now: state === "cancelled" ? "Cancelled: the scenes made so far are kept" : error, error: error || undefined };
-  await fetch(`/api/reels/${encodeURIComponent(rid)}/progress`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ state, error, steps: COMPILE.p?.steps || [] }) }).catch(() => {});
+  await prepSay(rid, { state, error, steps: COMPILE.p?.steps || [] });
   if (state === "failed") errorBox(error);
   render(); buildsPoll();
 }
@@ -7417,6 +7732,7 @@ async function watchBuild(rid, once = false) {
     if (p.state === "idle") { clearInterval(COMPILE.timer); return; }
     const was = COMPILE.p?.state;
     COMPILE.p = p; draw();
+    if (was !== p.state && (p.state === "stalled" || was === "stalled") && RE.reel === rid) render();   // the editor's stalled notice comes and goes
     if (!BUSY_BUILD(p.state)) {
       clearInterval(COMPILE.timer);
       if (BUSY_BUILD(was)) { if (p.state === "failed") errorBox(`The video wasn't compiled: ${p.error || "its progress says where it stopped"}`); else toast(p.state === "done" ? (p.stale ? "Compiled, but the video changed meanwhile: compile again for the changes" : "The video is compiled") : "Cancelled: the video is as it was"); }
@@ -7429,9 +7745,9 @@ async function watchBuild(rid, once = false) {
 function compileBox(p) {
   const steps = p.steps || [], icon = { done: "✓", now: "…", waiting: "○", "left out": "–", failed: "✕" };
   const doneN = steps.filter((x) => x.state === "done").length, all = steps.filter((x) => x.state !== "left out").length;
-  const title = { preparing: "Getting ready: making scenes", queued: "Waiting in the build queue", running: "Compiling", failed: "Compiling stopped", cancelled: "Cancelled", done: "Compiled" }[p.state] || "Compiled";
+  const title = { preparing: COMPILE.local === COMPILE.rid ? "Getting ready: making scenes" : "Getting ready in another page", stalled: "Stalled: its page went away", queued: "Waiting in the build queue", running: "Compiling", failed: "Compiling stopped", cancelled: "Cancelled", done: "Compiled" }[p.state] || "Compiled";
   return `<div class="re-sec cp-box" id="compile-box"><div class="row between"><h3 class="re-h">${title}${p.state === "queued" && p.position ? ` <span class="badge waiting">${ordinal(p.position)} in line</span>` : ""}</h3>
-      <span class="row" style="gap:8px"><span class="muted">${["queued", "cancelled"].includes(p.state) ? "" : `${Math.round(p.percent || 0)}%`}</span>${BUSY_BUILD(p.state) ? `<button type="button" class="ghost small cp-cancel" data-tip="${p.state === "preparing" ? "Stop after the voice or scene being made now (what's made is kept)" : p.state === "queued" ? "Take it out of the build queue" : "Stop building: the video stays as it was"}">Cancel</button>` : ""}</span></div>
+      <span class="row" style="gap:8px"><span class="muted">${["queued", "cancelled"].includes(p.state) ? "" : `${Math.round(p.percent || 0)}%`}</span>${p.state === "stalled" ? `<button type="button" class="small cp-resume" data-tip="Go on from where it stopped, in this page (the voices and scenes already made are kept)">Resume here</button>` : ""}${BUSY_BUILD(p.state) ? `<button type="button" class="ghost small cp-cancel" data-tip="${p.state === "preparing" ? "Stop after the voice or scene being made now (what's made is kept)" : p.state === "queued" ? "Take it out of the build queue" : "Stop building: the video stays as it was"}">Cancel</button>` : ""}</span></div>
     <div class="cp-bar ${p.state}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p.percent || 0)}"><i style="width:${Math.max(2, Math.min(100, p.percent || 0))}%"></i></div>
     <div class="${p.state === "failed" ? "err" : "muted"} cp-now" style="font-size:12px;margin-top:6px">${esc(p.error || p.now || "")}${all ? ` · ${doneN} of ${all} steps done` : ""}</div>
     ${steps.length ? `<details class="cp-details" ${COMPILE.open ? "open" : ""}><summary>Details</summary><ol class="cp-steps">${steps.map((x) => `<li class="cp-${esc(x.state.replace(" ", "-"))}"><span class="cp-ic">${icon[x.state] || "○"}</span><span><b>${esc(x.label)}</b>${x.detail ? `<span class="muted"> · ${esc(x.state === "left out" ? x.detail : x.state === "done" ? "done" : x.detail)}</span>` : ""}</span></li>`).join("")}</ol></details>` : ""}</div>`;
@@ -7445,9 +7761,14 @@ document.addEventListener("click", async (e) => {
   const b = e.target.closest("#compile-box .cp-cancel");
   if (!b) return;
   b.disabled = true; b.textContent = "Cancelling…";
-  if (COMPILE.p?.state === "preparing") { COMPILE.stop = true; return; }   // stops after the voice or scene being made
-  await call("DELETE", `builds/${COMPILE.rid}`).catch(() => null);
+  if (COMPILE.p?.state === "preparing" && COMPILE.local === COMPILE.rid) { COMPILE.stop = true; return; }   // this page is getting it ready: it stops after the voice or scene being made
+  await call("DELETE", `builds/${COMPILE.rid}`).catch(() => null);   // the build queue, another page's, or a stalled one
   buildsPoll();
+});
+document.addEventListener("click", (e) => {   // Resume a stalled Compile in this page
+  if (!e.target.closest("#compile-box .cp-resume")) return;
+  const r = reelOf(COMPILE.rid);
+  if (r) compileVideo(r, true);
 });
 
 // ---- The build queue in the top bar: ⏳ with how many are building and waiting, shown only while there are some;
@@ -8262,6 +8583,9 @@ function reelPageHtml(v) {
           <button id="build" ${ready ? "" : "disabled"} data-tip="Join the ready scenes, in the board's order, with their voices, music, crop and watermarks, into the finished video${r.final ? " (again)" : ""}. It joins the build queue: one video is built at a time, and you can keep working meanwhile">🎬 Compile</button>`}
     </div>
     ${r.final_stale ? `<div class="err re-stale">Clips changed since the last build. Rebuild before posting.</div>` : ""}
+    ${(() => { const b = COMPILE.rid === r.id && COMPILE.p ? COMPILE.p : r.build;   // a Compile stalled, or getting ready in another page (2026-12-01)
+      return b?.state === "stalled" ? `<div class="err re-stale re-prep">⚠ ${esc(b.now || "Compile stalled")} <button type="button" class="small re-resume">Resume here</button> <button type="button" class="ghost small re-cancel-prep">Cancel</button></div>`
+        : b?.state === "preparing" && COMPILE.local !== r.id ? `<div class="muted re-stale re-prep">Another page is getting this video ready for Compile: ${esc(b.now || "")} <button type="button" class="ghost small re-cancel-prep">Cancel it</button></div>` : ""; })()}
     <div class="re-grid">
       <div class="re-clip ${lookOn ? "crop-ed" : ""}" ${c ? `data-clip="${esc(c.id)}"` : ""} ${lookOn ? `data-project="${esc(p.id)}" data-main data-shape="${esc(fmt)}" data-ratio="${SHAPES[fmt][1]}" data-src="${esc(shapeOfRatio(((c?.file && c) || r.clips.find((x) => x.file))?.width / ((c?.file && c) || r.clips.find((x) => x.file))?.height || SHAPES[fmt][1]))}"` : ""}>
         <section class="re-stage ${prefs.reBare ? "bare" : ""}">${reelStage(v)}
@@ -8317,6 +8641,8 @@ function wireReelPage(v) {
     setTimeout(() => makeAllScenes(r.id, { build: ask.get("build") === "1", again: ask.get("again") === "1", voices: ask.get("voices") !== "0" }), 0);
   }
   $("#build")?.addEventListener("click", (e) => { e.target.disabled = true; e.target.textContent = "Compiling…"; compileVideo(r); });
+  $(".re-resume")?.addEventListener("click", (e) => { e.target.disabled = true; compileVideo(r, true); });
+  $(".re-cancel-prep")?.addEventListener("click", async (e) => { e.target.disabled = true; e.target.textContent = "Cancelling…"; await call("DELETE", `builds/${r.id}`).catch(() => null); COMPILE.p = { state: "cancelled", now: "Cancelled", steps: [] }; buildsPoll(); refresh(true); render(); });
   $("#re-import")?.addEventListener("click", () => importVideo(r));
   if (BUSY_BUILD(r.build?.state) && !(COMPILE.rid === r.id && COMPILE.timer)) { COMPILE.p = { ...r.build, steps: [] }; watchBuild(r.id); }
   $("#re-export")?.addEventListener("click", () => exportVideo(r));
@@ -8735,8 +9061,8 @@ function mediaEdit(kind, id, tab) {
   const x = mediaOf(kind, id);
   if (!x) return;
   const what = MEDIA_KINDS[kind][0], img = kind === "images";
-  const canCut = img && !x.parent && x.kind === "picture";
-  const tabs = [["details", "Details"], ...(img && (x.rig || []).length ? [["moves", "Movements"]] : []), ...(canCut ? [["cutout", "Remove background"]] : []), ["score", "Accuracy score"]];
+  const canCut = img && !x.parent && x.kind === "picture", canDraw = img && deskable(x);
+  const tabs = [["details", "Details"], ...(canDraw ? [["desk", "Drawing desk"]] : []), ...(img && (x.rig || []).length ? [["moves", "Movements"]] : []), ...(canCut ? [["cutout", "Remove background"]] : []), ["score", "Accuracy score"]];
   let on = tab || ME_TAB[kind] || "details";
   if (!tabs.some(([k]) => k === on)) on = "details";
   const pic = img ? `<img class="me-pic ${x.kind === "svg" ? "is-svg" : ""}" src="/${esc(x.url)}" alt="">` : kind === "videos" && x.poster_url ? `<img class="me-pic" src="${esc(vidPoster(x))}" alt="">` : "";
@@ -8756,6 +9082,7 @@ function mediaEdit(kind, id, tab) {
       ${x.credit ? `<label>Credit line</label><div class="row" style="gap:8px;align-items:flex-start"><div class="muted grow" style="font-size:12px">${esc(x.credit)}</div><button type="button" class="ghost small me-credit">Copy</button></div>` : ""}
       <div class="row between" style="margin-top:16px"><button type="button" class="ghost danger me-del">Delete</button><span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" data-save>Save</button></span></div>
     </div>
+    ${canDraw ? `<div class="me-pane" data-mp="desk" ${on === "desk" ? "" : "hidden"}>${deskPanel(x)}</div>` : ""}
     ${img && (x.rig || []).length ? `<div class="me-pane" data-mp="moves" ${on === "moves" ? "" : "hidden"}>${movesPanel(x)}</div>` : ""}
     ${canCut ? `<div class="me-pane" data-mp="cutout" ${on === "cutout" ? "" : "hidden"}>${cutoutPanel(x)}</div>` : ""}
     <div class="me-pane" data-mp="score" ${on === "score" ? "" : "hidden"}>${scorePanel(kind, x)}</div>`,
@@ -8780,7 +9107,63 @@ function mediaEdit(kind, id, tab) {
     MODAL.dirty = false; m.close();
   };
   if (canCut) wireCutoutPanel($(".me-pane[data-mp=cutout]", root), x, () => {});
+  if (canDraw) wireDeskPanel($(".me-pane[data-mp=desk]", root), x);
   wireScorePanel($(".me-pane[data-mp=score]", root), kind, x);
+}
+
+// ---- Edit → Drawing desk (2026-12-01): an SVG of yours (Catalog → Images) opened on the drawing desk to change it, its
+// parts on their layers (a character's joints kept); Save changes replaces its drawing and keeps the one before (Undo).
+// A character can be given the face's expressions (eyebrows, eyes, mouths) in one go.
+const deskable = (x) => x?.kind === "svg" && /^media\/images\/library\/.+\.svg$/i.test(x.file || "") && !x.lottie;
+const FACE_DONE = (x) => ["brows-rest", "brows", "eyes-happy", "mouth-laugh"].some((p) => (x.rig || []).includes(p));
+function deskPanel(x) {
+  const mode = deskModeOf(x), ch = mode === "character";
+  return `<div class="muted" style="font-size:13px;margin:8px 0">Opens “${esc(x.name)}” on the drawing desk${ch ? " as a character: each moving part on its own layer (head, eyes, mouth, arms, legs, what its hands hold; a forearm or shin stays inside its arm or leg, so its joints keep working)" : mode === "scene" ? " as a place" : " as an object"}. Change, add or recolour anything, then <b>Save changes</b>: this picture gets the new drawing (the one before is kept: Undo puts it back). Videos already made keep their own copy.</div>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="dk-open">🎨 Open on the drawing desk</button>
+      ${ch && !FACE_DONE(x) ? `<button type="button" class="ghost dk-face" data-tip="Eyebrows (raised, angry, worried), eyes (wide, narrowed, happy, closed, looking left or right) and mouths (smile, grin, laugh, angry, shout, surprised, frown), so its face can change in scenes">＋ Add expressions</button>` : ""}
+      ${x.edited?.previous ? `<button type="button" class="ghost dk-undo" data-tip="Put back the drawing from before the last change (${esc(fmtDate(x.edited.at))})">↶ Undo the last change</button>` : ""}</div>
+    ${ch && FACE_DONE(x) ? `<div class="muted" style="font-size:12px;margin-top:8px">Its face has expressions: show them with Laugh (face), Angry (face)… in Movements, or as an action in a scene.</div>` : ""}`;
+}
+function wireDeskPanel(pane, x) {
+  $(".dk-open", pane)?.addEventListener("click", () => { MODAL.dirty = false; $("#modal").close(); setTimeout(() => drawBoard(deskModeOf(x), { edit: x }), 0); });
+  $(".dk-undo", pane)?.addEventListener("click", async (e) => {
+    if (!confirm(`Put back “${x.name}” as it was before its last change?`)) return;
+    e.target.disabled = true;
+    const d = await call("POST", `images/${x.id}/svg`, { undo: true }).catch(() => null);
+    if (d) { await refresh(true); toast(`“${x.name}”: the drawing before is back`); MODAL.dirty = false; $("#modal").close(); } else e.target.disabled = false;
+  });
+  $(".dk-face", pane)?.addEventListener("click", async (e) => { e.target.disabled = true; if (!(await addExpressions(x))) e.target.disabled = false; });
+}
+// Its face's expressions added: drawn by the studio when the face is where a built character's is (the house head:
+// eyes at 83 and 117, the mouth at 100, 121 of 200 × 400), its old eyebrows taken over as the rest; otherwise the
+// drawing desk opens on Expressions, to place the sets on its own face.
+async function addExpressions(x) {
+  const text = await fetch("/" + String(x.url).replace(/^\//, ""), { cache: "reload" }).then((r) => r.ok ? r.text() : "").catch(() => "");
+  const doc = new DOMParser().parseFromString(text, "image/svg+xml"), svg = doc.documentElement;
+  const head = svg?.querySelector('[id="ps-head"]'), eyes = svg?.querySelector('[id="ps-eyes"]'), mouth = svg?.querySelector('[id="ps-mouth-closed"]');
+  const house = svg && /^\s*0[\s,]+0[\s,]+200[\s,]+400\s*$/.test(svg.getAttribute("viewBox") || "") && head && eyes && mouth
+    && [...eyes.querySelectorAll("ellipse, circle")].some((e) => Math.abs(Number(e.getAttribute("cx")) - 83) < 4 && Math.abs(Number(e.getAttribute("cy")) - 95) < 5)
+    && /^M\s*8\d/.test(mouth.getAttribute("d") || mouth.querySelector("path")?.getAttribute("d") || "");
+  if (!house) {
+    toast("Its face is drawn its own way: place the Expressions sets on it on the drawing desk (they're added as their own layers).");
+    MODAL.dirty = false; $("#modal").close();
+    setTimeout(() => { drawBoard(deskModeOf(x), { edit: x }); setTimeout(() => $$(".dc-cat").find((c) => c.textContent === "Expressions")?.click(), 300); }, 0);
+    return true;
+  }
+  const ink = eyes.querySelector("ellipse, circle")?.getAttribute("fill") || "#2b1d14";
+  const brow = [...head.children].find((e) => e.nodeName === "path" && /^M\s*74 80 Q83 75 92 80/.test(e.getAttribute("d") || ""));   // a built character's eyebrows
+  const o = { ink, brow: brow?.getAttribute("stroke") || ink };
+  const add = (where, html) => where.insertAdjacentHTML("afterend", html);
+  const frag = (html) => new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${html}</svg>`, "image/svg+xml").documentElement.innerHTML;
+  if (brow) { add(brow, frag(faceLayers(o, "brows"))); brow.remove(); } else add(eyes, frag(faceLayers(o, "brows")));
+  add(eyes, frag(faceLayers(o, "eyes")));
+  add(svg.querySelector('[id="ps-mouth-open"]') || mouth, frag(faceLayers(o, "mouth")));
+  const d = await call("POST", `images/${x.id}/svg`, { svg: new XMLSerializer().serializeToString(svg) }).catch(() => null);
+  if (!d) return false;
+  await refresh(true);
+  toast(`“${x.name}” has expressions now: eyebrows, eyes and mouths (the drawing before is kept: Undo)`);
+  MODAL.dirty = false; $("#modal").close();
+  return true;
 }
 
 // ---- Remove background: with a connection from Connections → Background removal. A model on this Mac does it at once;
@@ -9162,7 +9545,7 @@ function failedList() {
   const f = BUILDS.failed || [];
   if (!f.length) return `<div class="empty">Nothing has failed since the studio started.</div>`;
   return f.map((x) => { const p = projectOf(x.project); return `<div class="cq-job failed">${avatar(p, 32)}
-    <div class="grow"><div class="row" style="gap:8px"><a href="/${esc(x.project || "")}/${esc(x.video)}"><b>${esc(x.title || x.video)}</b></a><span class="badge error">failed</span><span class="muted" style="font-size:12px">${x.at ? esc(fmtDate(x.at)) : ""}</span></div>
+    <div class="grow"><div class="row" style="gap:8px"><a href="/${esc(x.project || "")}/${esc(x.video)}"><b>${esc(x.title || x.video)}</b></a><span class="badge error">failed</span>${x.stuck ? `<span class="badge waiting" data-tip="Nothing moved for too long, so the studio stopped it by itself">stuck</span>` : ""}<span class="muted" style="font-size:12px">${x.at ? esc(fmtDate(x.at)) : ""}</span></div>
       ${x.step ? `<div style="font-size:13px;margin-top:4px">Stopped at: <b>${esc(x.step)}</b></div>` : ""}
       <div class="muted err" style="font-size:12px;margin-top:2px">${esc(x.error || "No reason was given.")}</div></div>
     <span class="row" style="gap:6px"><a class="ghost-btn small" href="/${esc(x.project || "")}/${esc(x.video)}">Open</a><button type="button" class="ghost small cq-forget" data-cq="${esc(x.video)}" data-tip="Take it off this list">✕</button></span></div>`; }).join("");
@@ -9668,7 +10051,7 @@ function sceneCharRig(ctx, c) {
   if (on("blink") && !ovr("blink") && ["eyes", "eye-l", "eye-r"].some((p) => rig.parts.includes(p))) hear(snd("blink"), { start: 0.8 + i * 0.7, cycle: every });
   if (on("blink") && !ovr("blink")) {
     P("eyes", [A(`bl${i}`, "0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}", every, 0.8 + i * 0.7, { easing: "linear", iter: "infinite", fill: "none" })]);
-    ["eye-l", "eye-r"].forEach((e) => P(e, [A(`bl${i}`, "0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}", every, 0.8 + i * 0.7, { easing: "linear", iter: "infinite", fill: "none" })]));
+    ["eye-l", "eye-r", ...rig.parts.filter((p) => /^eyes-/.test(p) && !["eyes-happy", "eyes-closed"].includes(p))].forEach((e) => P(e, [A(`bl${i}`, "0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}", every, 0.8 + i * 0.7, { easing: "linear", iter: "infinite", fill: "none" })]));   // eyes shown wide or narrowed blink too
   }
   const talks = i === 0 && said.length && ["talk", "wave", "walk-in"].includes(ch.motion);
   if (talks && on("talk") && !ovr("talk")) {   // the mouth opens and closes through each word; the head nods a little while speaking
@@ -9677,8 +10060,7 @@ function sceneCharRig(ctx, c) {
     kf.push(`@keyframes ${id}-mo{0%,55%{opacity:1}56%,100%{opacity:0}}`, `@keyframes ${id}-mc{0%,55%{opacity:0}56%,100%{opacity:1}}`);
     said.forEach((w) => { const n = Math.max(1, Math.round((w.end - w.start) / flap)), d = (w.end - w.start) / n;
       op.push(`${id}-mo ${d.toFixed(3)}s linear ${w.start.toFixed(3)}s ${n} none`); cl.push(`${id}-mc ${d.toFixed(3)}s linear ${w.start.toFixed(3)}s ${n} none`); });
-    if (rig.parts.includes("mouth-open")) partCss.push(`${S_} .c${i} .p-mouth-open{opacity:0;animation:${op.join(",")}}`);
-    if (rig.parts.includes("mouth-closed")) partCss.push(`${S_} .c${i} .p-mouth-closed{animation:${cl.join(",")}}`);
+    P("mouth-open", op); P("mouth-closed", cl);   // (in the part's list, so a mouth a movement shows comes after, and wins)
   }
   if (talks && on("nod") && !ovr("nod")) {
     const nod = num("character", "nod", 3) * am("nod"), t0 = said[0].start, t1 = said.at(-1).end, nd = 1.4 / sp("nod");
@@ -10095,7 +10477,7 @@ ${S_} .t.at-top{top:8%} ${S_} .t.at-middle{top:42%} ${S_} .t.at-bottom{bottom:26
 ${S_} .t.lower{left:0;right:auto;bottom:24%;padding:.4em 1em .4em 6%;text-align:left;border-radius:0 .3em .3em 0;max-width:90%}
 ${S_} .t i{font-style:normal}
 ${S_} .cap{position:absolute;left:6%;right:6%;text-align:center;line-height:1.25;text-shadow:0 .08em .25em rgba(0,0,0,.7)}
-${S_} .cap.at-bottom,${S_} .cap.kara{bottom:7%} ${S_} .cap.at-middle{top:46%} ${S_} .cap.at-top{top:7%} ${S_} .cap.subs{bottom:6%}
+${S_} .cap.at-bottom,${S_} .cap.kara{bottom:7%} ${S_} .cap.at-middle{top:46%} ${S_} .cap.at-top{top:7%} ${S_} .cap.subs{bottom:6%}${ctx.anyZ ? `${S_} .cap,${S_} .t{z-index:2000}` : ""}
 ${S_} .cap .g{position:absolute;left:0;right:0;bottom:0;opacity:0}
 ${S_} .cap.at-top .g,${S_} .cap.at-middle .g{top:0;bottom:auto}
 ${S_} .cap.subs .g{background:rgba(0,0,0,.45);padding:.2em .4em;border-radius:.2em;text-shadow:none;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:100%}
@@ -10118,6 +10500,21 @@ ${capHtml}<div class="tr" style="${anims(content.keepBgOut ? [] : trAnims)}"></d
 // twice, never mix), each part named ps-<part> gets the class p-<part> and its pivot (data-pivot="x y" in the SVG's
 // own units, else: arms and legs at their top, the head at its bottom, the eyes and mouth at their centre), and it
 // fills its box standing on the bottom. Anything that could run is dropped again, to be safe. {html, parts}.
+// Faces (2026-12-01): a part with positions (Movable aspects: eyes, brows, mouth…) is drawn as one layer per position,
+// ps-<part>-<position>. The first position is its rest (drawn as ps-<part> or ps-<part>-<first>: eyes rest as ps-eyes,
+// the mouth as ps-mouth-closed); the others are hidden until a movement's show step shows one (the rest, and the
+// others, hidden meanwhile). Talking flips ps-mouth-open and ps-mouth-closed; a shown mouth wins over it.
+const aspectOf = (id) => (S.aspects || []).find((a) => a.id === id);
+const posIds = (part, parts = []) => { const a = aspectOf(part); if (a?.positions?.length) return a.positions.map((p) => p.id);
+  return parts.filter((p) => p.startsWith(part + "-") && /^[a-z][a-z0-9]{0,15}$/.test(p.slice(part.length + 1))).map((p) => p.slice(part.length + 1)); };
+// a drawing's layers for a part's positions: {rest, all, of(position)}; rest: the layer drawn for its first position
+function posLayers(parts, part) {
+  const ids = posIds(part, parts), of = (p) => parts.includes(`${part}-${p}`) ? `${part}-${p}` : p === ids[0] && parts.includes(part) ? part : null;
+  const all = [...new Set(ids.map(of).filter(Boolean))];
+  return { rest: ids.length ? of(ids[0]) : null, all, of };
+}
+// hidden until shown: a layer that's a part's position other than its first (ps-mouth-open, ps-eyes-wide, ps-brows-angry…)
+const posHidden = (layer) => (S.aspects || []).some((a) => a.positions?.length > 1 && layer.startsWith(a.id + "-") && a.positions.slice(1).some((p) => `${a.id}-${p.id}` === layer));
 function rigSvg(code, prefix, align = "xMidYMax meet") {
   const doc = new DOMParser().parseFromString(code, "image/svg+xml"), svg = doc.documentElement;
   if (svg.nodeName !== "svg" || doc.querySelector("parsererror")) return null;
@@ -10139,7 +10536,7 @@ function rigSvg(code, prefix, align = "xMidYMax meet") {
     const pv = (el.getAttribute("data-pivot") || "").trim().split(/[\s,]+/).map(Number);
     const origin = pv.length === 2 && pv.every(Number.isFinite) ? `transform-box:view-box;transform-origin:${pv[0]}px ${pv[1]}px`
       : `transform-box:fill-box;transform-origin:${PART_ORIGIN[part] || (/^(arm|leg)/.test(part) ? "50% 0%" : "50% 50%")}`;
-    el.setAttribute("style", `${el.getAttribute("style") || ""};${origin}`);
+    el.setAttribute("style", `${el.getAttribute("style") || ""};${origin}${posHidden(part) ? ";opacity:0" : ""}`);
   });
   svg.removeAttribute("width"); svg.removeAttribute("height");
   svg.setAttribute("preserveAspectRatio", align);
@@ -10200,6 +10597,18 @@ function ownMoves(mv, parts, key, t0, said, P, A, tags = [], hear = null) {
     const s0 = said[0]?.start ?? 0, s1 = said.at(-1)?.end ?? 0, when = c.from != null ? "window" : ms.when || "always", once = !!ms.once;   // once: each step one cycle
     let heard = !hear || !(c.sfx || []).length;   // its sounds (🔊), timed by its first step that's drawn
     ms.steps.forEach((st, k) => {
+      if (st.kind === "show") {   // a face's (or any part's) position, shown for its duration; the part's other positions hidden meanwhile
+        const lay = posLayers(parts, st.part), tgt = lay.of(st.position);
+        if (!tgt) return;
+        const d = (Number(st.duration) || 1.5) / (Number(st.speed || 1) * Number(c.speed || 1)), wait = Number(st.delay) || 0, nm = `om${key}${n}x${k}`, o = { fill: "none", easing: "linear" };
+        const put = (start, iter) => { P(tgt, [A(nm + "s", "0%,100%{opacity:1}", d, start, { ...o, iter })]); lay.all.filter((x) => x !== tgt).forEach((x) => P(x, [A(nm + "h", "0%,100%{opacity:0}", d, start, { ...o, iter })])); };
+        const at = when === "window" ? c.from : when === "talking" ? s0 : when === "still" && said.length ? s1 : t0;
+        if (when === "talking" && !said.length) return;
+        const iter = once ? 1 : when === "window" ? Math.max(1, Math.floor(Math.max(d, (c.to ?? c.from + d) - c.from) / d)) : when === "talking" ? Math.max(1, Math.floor((s1 - s0) / d)) : "infinite";
+        put(at + wait, iter);
+        if (!heard) { heard = true; hear(c.sfx, { start: at + wait, cycle: d, ...(iter === "infinite" ? {} : { iter }) }); }
+        return;
+      }
       const keyed = st.kind === "keys", f = OWN_MOVES[st.kind];
       if ((!f && !keyed) || (keyed && !(st.keys || []).length) || (!parts.includes(st.part) && st.part !== "whole")) return;
       const amt = Number(st.amount ?? 1) * Number(c.amount ?? 1), a = amt * (st.mirror ? -1 : 1), v = Number(st.speed || 1) * Number(c.speed || 1);

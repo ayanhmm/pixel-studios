@@ -44,8 +44,9 @@ public final class Api {
             if (q.method().equals("GET") && pp.size() == 3 && pp.get(0).equals("reels") && pp.get(2).equals("progress")) return Resp.ok(Progress.get(pp.get(1)));
             if (q.method().equals("POST") && pp.size() == 3 && pp.get(0).equals("reels") && pp.get(2).equals("progress")) {   // the page: getting ready (voices, scenes), or stopped
                 Map<String, Object> b = q.body();
-                if (!List.of("preparing", "cancelled", "failed").contains(U.str(b, "state"))) return Resp.err(400, "state must be preparing, cancelled or failed");
-                if (U.str(b, "state").equals("preparing")) Progress.preparing(pp.get(1), U.str(b, "now"), U.num(b, "percent"), U.list(b.get("steps")));
+                if (!List.of("preparing", "beat", "cancelled", "failed").contains(U.str(b, "state"))) return Resp.err(400, "state must be preparing, beat, cancelled or failed");
+                if (U.str(b, "state").equals("beat")) { Progress.beat(pp.get(1), U.str(b, "run")); return Resp.ok(Progress.get(pp.get(1))); }   // still there (the answer says if it was cancelled meanwhile)
+                if (U.str(b, "state").equals("preparing")) Progress.preparing(pp.get(1), U.str(b, "now"), U.num(b, "percent"), U.list(b.get("steps")), U.str(b, "run"));
                 else if (U.str(b, "state").equals("cancelled")) Progress.cancel(pp.get(1));
                 else Progress.failed(pp.get(1), U.truthy(b, "error") ? U.str(b, "error") : "Stopped", U.list(b.get("steps")));
                 return Resp.ok(Progress.get(pp.get(1)));

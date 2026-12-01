@@ -79,6 +79,21 @@ final class Library {
      *  amount?, part?, note?}}, custom: [{name, part, kind, amount?, speed?, note?}]}. Built-in actions: talk, blink,
      *  nod, wave, walk, idle (a part's own loop: tail, wings…). A custom move loops a part all through the scene. */
 
+    /** Can it be cropped to {x, y, w, h} (parts of 1)? Pictures in Catalog → Images only, see-through SVG or PNG,
+     *  not rigged (its parts' pivots would move), not a place or background (they fill the frame). */
+    static String cropError(Map<String, Object> e, Map<String, Object> body) {
+        double x = U.num(body, "x"), y = U.num(body, "y"), w = U.num(body, "w"), h = U.num(body, "h");
+        if (!(body.get("w") instanceof Number) || !(body.get("h") instanceof Number) || x < 0 || y < 0 || w < 0.02 || h < 0.02 || x + w > 1.0001 || y + h > 1.0001) return "the box is {x, y, w, h} in parts of the picture";
+        String file = U.str(e, "file").toLowerCase(Locale.ROOT);
+        if (!file.startsWith("media/images/library/")) return "only pictures in Catalog → Images are cropped";
+        if (!U.str(e, "lottie").isEmpty() || !(file.endsWith(".svg") || file.endsWith(".png"))) return "only SVG and PNG pictures are cropped";
+        if (!U.list(e.get("rig")).isEmpty()) return "rigged pictures aren't cropped (their parts turn about fixed points): they're measured instead";
+        for (Object t : U.list(e.get("tags"))) if (List.of("place", "background").contains(String.valueOf(t))) return "places and backgrounds aren't cropped";
+        for (Object t : U.list(e.get("tags"))) if (String.valueOf(t).equals("component")) return "components aren't cropped (they're drawn where they sit on a character: clothes, a hat, a beard)";
+        if (Boolean.FALSE.equals(e.get("transparent"))) return "it has a background, so it isn't cropped";
+        return null;
+    }
+
     static String movesError(Object v) {
         if (v == null) return null;
         if (!(v instanceof Map)) return "moves must be {moves: {action: {…}}, custom: [...]}";
@@ -407,6 +422,40 @@ final class Library {
                 catch (IllegalArgumentException x) { return Api.Resp.err(400, x.getMessage()); }
                 return Api.Resp.ok(imageOut(addImage(title, saved, "code", tags)));
             }
+            if (parts.size() == 3 && parts.get(2).equals("svg") && q.method().equals("POST")) {   // its drawing changed (the drawing desk, 2026-12-01)
+                Map<String, Object> e = Store.IMAGES.get(parts.get(1));
+                if (e == null) return Api.Resp.err(404, "No such picture.");
+                if (!U.str(e, "file").startsWith("media/images/library/") || !U.str(e, "file").toLowerCase(java.util.Locale.ROOT).endsWith(".svg") || U.truthy(e, "lottie"))
+                    return Api.Resp.err(400, "Only an SVG in Catalog → Images can be changed on the drawing desk.");
+                String svg;
+                if (Boolean.TRUE.equals(body.get("undo"))) {   // back to the drawing before the last change
+                    String prev = U.str(U.map(e.get("edited")), "previous");
+                    if (prev.isEmpty() || !Files.exists(Config.UD.resolve(prev))) return Api.Resp.err(400, "There's no earlier drawing to go back to.");
+                    svg = Files.readString(Config.UD.resolve(prev));
+                } else svg = U.str(body, "svg");
+                try { Images.replaceSvg(e, svg); }
+                catch (IllegalArgumentException x) { return Api.Resp.err(400, x.getMessage()); }
+                List<String> rig = Images.rigParts(Files.readString(Config.UD.resolve(U.str(e, "file"))));
+                if (rig.isEmpty()) e.remove("rig"); else e.put("rig", rig);
+                syncRig(e);
+                Boolean bare = Transparency.ofFile(Config.UD.resolve(U.str(e, "file")));
+                if (bare != null) e.put("transparent", bare);
+                e.put("updated", U.stamp());
+                Store.writeJson(imageDir().resolve(U.str(e, "id") + ".json"), e);
+                writeIndex();
+                return Api.Resp.ok(imageOut(e));
+            }
+            if (parts.size() == 3 && parts.get(2).equals("crop") && q.method().equals("POST")) {   // cut a see-through picture's empty margins (2026-12-01)
+                Map<String, Object> e = Store.IMAGES.get(parts.get(1));
+                if (e == null) return Api.Resp.err(404, "No such picture.");
+                String bad = cropError(e, body);
+                if (bad != null) return Api.Resp.err(400, bad);
+                try { Images.crop(e, U.num(body, "x"), U.num(body, "y"), U.num(body, "w"), U.num(body, "h")); }
+                catch (IOException | RuntimeException x) { return Api.Resp.err(400, "It couldn't be cropped: " + x.getMessage()); }
+                Store.writeJson(imageDir().resolve(U.str(e, "id") + ".json"), e);
+                writeIndex();
+                return Api.Resp.ok(imageOut(e));
+            }
             if (parts.size() != 2) return null;
             Map<String, Object> e = Store.IMAGES.get(parts.get(1));
             if (e == null) return Api.Resp.err(404, "No such picture.");
@@ -424,6 +473,14 @@ final class Library {
                         // an animation's: how much of its loop is blank, its fullest moment, its steady part [from, to] (parts
                         // of its loop). Kept since 2026-12-01; before, they were dropped, so a blank loop was never flagged.
                         for (String k : List.of("blank", "best")) if (f.get(k) instanceof Number n && n.doubleValue() >= 0 && n.doubleValue() <= 1) fit.put(k, r4(n.doubleValue()));
+                        // a rigged picture's reach (2026-12-01): the box round everything it covers while its parts
+                        // move (a sword swung up), in parts of the picture; it may go past the picture's own box
+                        Map<String, Object> rc = U.map(f.get("reach"));
+                        if (!rc.isEmpty()) {
+                            double rx = U.num(rc, "x"), ry = U.num(rc, "y"), rw = U.num(rc, "w"), rh = U.num(rc, "h");
+                            if (rw > 0 && rh > 0 && rw <= 6 && rh <= 6 && rx >= -3 && ry >= -3 && rx + rw <= 4 && ry + rh <= 4)
+                                fit.put("reach", U.obj("x", r4(rx), "y", r4(ry), "w", r4(rw), "h", r4(rh)));
+                        }
                         List<Object> seg = U.list(f.get("seg"));
                         if (seg.size() == 2 && seg.get(0) instanceof Number a && seg.get(1) instanceof Number b && a.doubleValue() >= 0 && b.doubleValue() <= 1 && a.doubleValue() < b.doubleValue())
                             fit.put("seg", new java.util.ArrayList<Object>(List.of(r4(a.doubleValue()), r4(b.doubleValue()))));

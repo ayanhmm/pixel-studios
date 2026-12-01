@@ -260,6 +260,9 @@ final class Import {
         final Set<String> linked = new HashSet<>();
         /** An id the document gives one of its cards (lower case) → that card's name (lower case). */
         final Map<String, String> docIds = new LinkedHashMap<>();
+        /** While checking: the picture each image this document adds or changes will have (its card id, or "new:" + its
+         *  name → a library id), so the overlap check measures what the import will make (2026-12-01). */
+        final Map<String, String> newPics = new LinkedHashMap<>();
         /** The video's and project's video cards by name (lower case) → card id ("new:<name>" for one this import adds, while checking). */
         final Map<String, String> videoCards = new LinkedHashMap<>();
 
@@ -580,7 +583,7 @@ final class Import {
         /** While checking: the image as it will be (scenes may name it), and its Generate settings checked. */
         void checkImage(Map<String, Object> x, String where, String name, String kind, String pic, Map<String, Object> existing) {
             itemIds.putIfAbsent(name.toLowerCase(Locale.ROOT), existing != null ? U.str(existing, "id") : "new:" + name);
-            if (pic != null && !pic.equals("none")) linked.add(pic);
+            if (pic != null && !pic.equals("none")) { linked.add(pic); newPics.put(existing != null ? U.str(existing, "id") : "new:" + name, pic); }
             String bad = x.get("gen") == null ? null : Generate.specError(x.get("gen"), "image", kind);
             if (bad != null) note(where + ".gen", name, bad + ": kept without it.");
         }
@@ -688,7 +691,46 @@ final class Import {
             sceneLooks(s, b, where, label);
             sceneSounds(s, b, where, label);
             sceneVoice(s, b, where, label);
+            sceneOverlaps(b, where, label, target);
             return b;
+        }
+
+        /** Characters (and things placed by hand) that would overlap (2026-12-01, Overlaps): an issue each, to move them
+         *  apart (the default), make both smaller, or keep as is. The fix goes into the scene's own layers. */
+        void sceneOverlaps(Map<String, Object> b, String where, String label, Map<String, Object> target) {
+            Map<String, Object> images = b.get("images") instanceof Map ? U.map(b.get("images")) : target != null ? U.map(target.get("images")) : U.obj();
+            if (U.list(images.get("characters")).size() + U.list(images.get("things")).size() < 2) return;
+            String tid = b.containsKey("template") ? U.str(b, "template") : target != null && U.truthy(target, "template") ? U.str(target, "template") : U.truthy(reel, "template") ? U.str(reel, "template") : U.str(project, "template");
+            Map<String, Object> t0 = Templates.rawTemplate(Templates.resolve(tid) == null ? tid : Templates.resolve(tid));
+            if (t0 == null) return;
+            Map<String, Object> tpl = new LinkedHashMap<>(t0), slots = new LinkedHashMap<>(U.map(t0.get("slots")));
+            Map<String, Object> ov = b.containsKey("overrides") ? U.map(b.get("overrides")) : target != null ? U.map(target.get("overrides")) : U.obj();
+            slots.putAll(ov);
+            tpl.put("slots", slots);
+            Object cast = b.containsKey("cast") ? b.get("cast") : target != null ? target.get("cast") : null;
+            List<Map<String, Object>> found = Overlaps.check(reel, tpl, cast instanceof Map ? U.map(cast) : null, images, newPics);
+            int k = 0;
+            for (Map<String, Object> o : found) {
+                String a = U.str(o, "a"), c = U.str(o, "b");
+                Map<String, Object> apart = U.map(o.get("apart")), smaller = U.map(o.get("smaller"));
+                String chosen = issue(where + ".overlap[" + k++ + "]", label + " → " + a + " and " + c,
+                        a + " (" + U.str(o, "a_name") + ") overlaps " + c + " (" + U.str(o, "b_name") + ") by " + o.get("across") + "% of the frame's width"
+                                + " (estimated from where the template and layers put them and how much of each picture is drawn; a rigged one as far as its moving parts reach)."
+                                + " If it's meant (a crowd, a thing held), keep it and mark it overlap_ok on its cast member or layer.",
+                        apart.isEmpty() ? "smaller" : "apart",
+                        "apart", apart.isEmpty() ? "Move them apart (no room in the frame: both would stand partly outside it, so it does nothing)" : "Move them apart (" + a + " to x " + apart.get(a) + ", " + c + " to x " + apart.get(c) + ")",
+                        "smaller", "Make both smaller (size " + smaller.get(a) + " and " + smaller.get(c) + ")", "keep", "Keep as is");
+                if (chosen.equals("keep") || chosen.equals("apart") && apart.isEmpty()) continue;
+                Map<String, Object> img = b.get("images") instanceof Map ? U.map(b.get("images")) : new LinkedHashMap<>(images);
+                Map<String, Object> layers = new LinkedHashMap<>(U.map(img.get("layers")));
+                for (String key : List.of(a, c)) {
+                    Map<String, Object> l = new LinkedHashMap<>(U.map(layers.get(key)));
+                    if (chosen.equals("apart")) l.put("x", apart.get(key)); else l.put("size", smaller.get(key));
+                    layers.put(key, l);
+                }
+                img.put("layers", layers);
+                b.put("images", img);
+            }
         }
 
         /** Its name, prompt and description (cut to fit), and its narration, length and the other scene settings. */
