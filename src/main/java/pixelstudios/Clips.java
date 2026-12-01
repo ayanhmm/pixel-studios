@@ -214,6 +214,7 @@ final class Clips {
                         String bad = Videos.bgError(body.get("bg"), reel);
                         if (bad != null) return Api.Resp.err(400, "BG: " + bad);
                     }
+                    if (body.containsKey("voice_remake") && body.get("voice_remake") != null && !(body.get("voice_remake") instanceof Boolean)) return Api.Resp.err(400, "voice_remake is true or false");
                     if (body.containsKey("voice_pick")) {   // which of the project's voices speaks it: "" (the default), "same" (the scene before's), or a voice's id
                         String vp = U.str(body, "voice_pick");
                         if (!vp.isEmpty() && !vp.equals("same") && U.maps(Model.project(reel).get("voices")).stream().noneMatch(x -> U.str(x, "id").equals(vp)))
@@ -221,10 +222,23 @@ final class Clips {
                     }
                     String badScene = Scenes.sceneError(body);
                     if (badScene == null) badScene = Templates.tweaksError(reel, clip, body);   // its own settings for its template's parts
+                    if (badScene == null && body.get("elements") instanceof List) {   // (2026-12-01) its own background elements: only the video's or project's ready ones
+                        int i = 0;
+                        Map<String, Object> video = Scenes.effective(Model.project(reel), reel);   // its template's own elements count too (a scene may change their settings)
+                        String tid = body.containsKey("template") ? String.valueOf(Templates.resolve(body.get("template"))) : U.truthy(clip, "template") ? U.str(clip, "template") : U.str(video, "template");
+                        List<Map<String, Object>> tplEls = U.maps(U.map(Templates.rawTemplate(tid)).get("elements"));
+                        for (Map<String, Object> e : U.maps(body.get("elements"))) { i++; if (!Cards.ownElement(reel, e) && !Import.Run.sameEl(tplEls, U.obj("element", Templates.resolveBlock(Templates.ELEMENT, e.get("element")), "image", U.str(e, "image")))) { badScene = "elements: element " + i + " (" + U.str(e, "element") + ", " + (U.truthy(e, "image") ? U.str(e, "image") : "no picture") + ") isn't one of this video's or its project's ready elements (Components → Elements) or its template's: add it there first"; break; } }
+                    }
                     if (badScene != null) return Api.Resp.err(400, "Scene: " + badScene);
+                    String saidBefore = Voice.said(clip);
                     Scenes.applyScene(clip, body);   // narration, on-screen text, camera, length, maker
                     for (String k : List.of("prompt", "crop", "description", "brand", "edit", "name", "image_refs")) if (body.containsKey(k)) clip.put(k, body.get(k));
                     if (body.containsKey("voice_pick")) { if (U.str(body, "voice_pick").isEmpty()) clip.remove("voice_pick"); else clip.put("voice_pick", U.str(body, "voice_pick")); }
+                    // (2026-12-01) its voice is made again (at Compile, or making every scene) only when this is on; it goes off once it's made
+                    if (body.containsKey("voice_remake")) { if (Boolean.TRUE.equals(body.get("voice_remake"))) clip.put("voice_remake", true); else clip.remove("voice_remake"); }
+                    // (2026-12-01) what it says changed (its words, lines, emotion, speed, pause or voice) and it has a voice: Needs
+                    // remake turns on by itself, unless this edit sets it
+                    else if (clip.get("voice") instanceof Map && !saidBefore.equals(Voice.said(clip))) clip.put("voice_remake", true);
                     if (body.containsKey("images")) {   // empty or null = the story's pictures again
                         Map<String, Object> pics = Templates.cleanPictures(body.get("images"));
                         if (pics.isEmpty()) clip.remove("images"); else clip.put("images", pics);

@@ -237,7 +237,7 @@ final class Templates {
             if (!(c.get("characters") instanceof List) || U.list(c.get("characters")).size() > MAX_CHARS) return "cast.characters is a list of 0 to " + MAX_CHARS;
             for (Object o : U.list(c.get("characters"))) {
                 Map<String, Object> x = U.map(o);
-                for (String k : x.keySet()) if (!List.of("x", "lift", "size", "flip", "delay", "block", "settings", "moves", "enter", "exit", "path", "rotate", "opacity", "z", "actions", "overlap_ok").contains(k)) return "a character has x, lift, size, flip, delay, block, settings, moves, actions, overlap_ok, enter, exit, path, rotate, opacity and z";
+                for (String k : x.keySet()) if (!List.of("x", "lift", "size", "flip", "delay", "block", "settings", "moves", "enter", "exit", "path", "rotate", "opacity", "z", "actions", "overlap_ok", "hide").contains(k)) return "a character has x, lift, size, flip, delay, block, settings, moves, hide, actions, overlap_ok, enter, exit, path, rotate, opacity and z";
                 String badLook = placeError(x, true, "lift");
                 if (badLook != null) return "a character's " + badLook;
                 String badMotion = motionError(x);
@@ -261,7 +261,7 @@ final class Templates {
                 if (!(t.get("items") instanceof List) || U.list(t.get("items")).size() > MAX_THINGS) return "cast.things.items is a list of at most " + MAX_THINGS;
                 for (Object o : U.list(t.get("items"))) {
                     Map<String, Object> x = U.map(o);
-                    for (String k : x.keySet()) if (!List.of("x", "y", "size", "move", "delay", "enter", "exit", "path", "flip", "rotate", "opacity", "z", "settings", "actions", "overlap_ok").contains(k)) return "a thing has x, y, size, move, delay, actions, overlap_ok, enter, exit, path, flip, rotate, opacity, z and settings";
+                    for (String k : x.keySet()) if (!List.of("x", "y", "size", "move", "delay", "enter", "exit", "path", "flip", "rotate", "opacity", "z", "settings", "actions", "overlap_ok", "hide").contains(k)) return "a thing has x, y, size, move, delay, actions, overlap_ok, hide, enter, exit, path, flip, rotate, opacity, z and settings";
                     String badLook = placeError(x, false, "y");
                     if (badLook != null) return "a thing's " + badLook;
                     if (x.get("settings") != null) {   // its own Things-block settings: how it comes in, how much it moves, its backing, how it plays
@@ -283,9 +283,12 @@ final class Templates {
     static final List<String> EXITS = List.of("none", "fade", "shrink", "to-left", "to-right", "to-top", "to-bottom", "spin", "flip", "blur", "fall", "pop-out", "wipe");
     static final List<String> EASES = List.of("linear", "springy", "gentle", "snappy");
     /** Where a character or thing ends up (a template's cast member, or a scene's layer), one set of ranges for both:
-     *  x across -20–120 %; y a character's raised -30–60 % (its lift), a thing's down -20–120 %; size a character's
+     *  x across -150–250 % (2026-12-01: wide enough for a big picture to start and end fully off screen); y a character's
+     *  raised -30–60 % (its lift), a thing's down -150–250 %; size a character's
      *  height 5–150 %, a thing's width 2–150 %; rotate -180–180°; opacity 5–100 %; z 0–99 (front is higher). */
-    static final double[] PLACE_X = {-20, 120}, LIFT = {-30, 60}, DOWN = {-20, 120}, CHAR_SIZE = {5, 150}, THING_SIZE = {2, 150};
+    static final double[] PLACE_X = {-150, 250}, LIFT = {-30, 60}, DOWN = {-150, 250}, CHAR_SIZE = {5, 150}, THING_SIZE = {2, 150};
+    /** A path's points, in % of the frame (2026-12-01: off screen too, so a chariot as wide as the frame comes in from fully outside). */
+    static final double[] PATH_XY = {-150, 250};
     static String placeError(Map<String, Object> x, boolean character, String yKey) {
         for (String k : List.of("x", yKey, "size", "rotate", "opacity", "z")) if (x.get(k) != null && !(x.get(k) instanceof Number)) return k + " must be a number";
         double[] y = character ? LIFT : DOWN, size = character ? CHAR_SIZE : THING_SIZE;
@@ -298,6 +301,10 @@ final class Templates {
      *  each may carry moves: [movement ids] done only during it. */
     static String motionError(Map<String, Object> x) {
         if (x.get("overlap_ok") != null && !(x.get("overlap_ok") instanceof Boolean)) return "overlap_ok is true or false (it may overlap others: meant)";
+        if (x.get("hide") != null) {   // (2026-12-01) parts of its picture hidden in this place (a rider's legs inside a chariot)
+            if (!(x.get("hide") instanceof List) || U.list(x.get("hide")).size() > 40) return "hide is a list of at most 40 of its picture's parts (leg-l, shin-r, held…)";
+            for (Object o : U.list(x.get("hide"))) if (!String.valueOf(o).matches(Movements.PART_RE)) return "hide names its picture's parts (leg-l, shin-r, held…), not '" + o + "'";
+        }
         if (x.get("enter") != null) {
             Map<String, Object> e = U.map(x.get("enter"));
             if (!(x.get("enter") instanceof Map) || !ENTERS.contains(U.str(e, "style")) || !inRange(e.get("duration"), 0.1, 10)) return "enter is {style: " + String.join(" | ", ENTERS) + ", duration?: 0.1–10 s}";
@@ -311,7 +318,7 @@ final class Templates {
             if (!(x.get("path") instanceof Map)) return "path is {points, duration, mode}";
             List<Object> pts = U.list(p.get("points"));
             if (pts.size() < 2 || pts.size() > 8) return "a path has 2 to 8 points";
-            for (Object o : pts) { Map<String, Object> q = U.map(o); if (!(q.get("x") instanceof Number) || !(q.get("y") instanceof Number) || !inRange(q.get("x"), -20, 120) || !inRange(q.get("y"), -20, 120)) return "a path's points are {x, y} in % of the frame"; }
+            for (Object o : pts) { Map<String, Object> q = U.map(o); if (!(q.get("x") instanceof Number) || !(q.get("y") instanceof Number) || !inRange(q.get("x"), PATH_XY[0], PATH_XY[1]) || !inRange(q.get("y"), PATH_XY[0], PATH_XY[1])) return "a path's points are {x, y} in % of the frame, each " + (long) PATH_XY[0] + "–" + (long) PATH_XY[1] + " (off screen is fine)"; }
             if (!(p.get("duration") instanceof Number) || !inRange(p.get("duration"), 0.5, 60)) return "a path's duration is 0.5–60 s";
             if (p.get("mode") != null && !List.of("once", "loop", "pingpong").contains(U.str(p, "mode"))) return "a path's mode is once, loop or pingpong";
             if (!inRange(p.get("start"), 0, 60)) return "a path's start is 0–60 s";
@@ -498,6 +505,12 @@ final class Templates {
         if (m.get("thing_sizes") != null) {
             if (!(m.get("thing_sizes") instanceof List<?> sz) || sz.size() > MAX_THINGS) return "thing_sizes must be a list of at most " + MAX_THINGS + " sizes";
             for (Object o : sz) if (!(o instanceof Number n) || n.doubleValue() < 50 || n.doubleValue() > 200) return "each thing size is 50 to 200 (%)";
+        }
+        if (reel != null) {   // (2026-12-01) only the video's or its project's own pictures
+            List<String> all = new ArrayList<>();
+            if (U.truthy(m, "place")) all.add(U.str(m, "place"));
+            for (String k : List.of("characters", "things")) if (m.get(k) instanceof List) for (Object o : U.list(m.get(k))) all.add(String.valueOf(o));
+            for (String id : all) if (!Cards.ownPicture(reel, id)) return "'" + id + "' isn't one of this video's or its project's images (add it to the video's Images first: POST /api/reels/<id>/images {kind, name}, then POST /api/reels/<id>/images/<card id>/image?from_image=<image id>)";
         }
         if (U.truthy(m, "place") && Cards.picture(reel, U.str(m, "place")) == null) return "no image or card '" + U.str(m, "place") + "'";
         for (String k : List.of("characters", "things")) {
@@ -745,13 +758,14 @@ final class Templates {
         if (v == null) return null;
         if (!(v instanceof List) || U.list(v).size() > max) return "elements is a list of at most " + max + " background elements {" + (named ? "name, " : "") + "element, image, settings?, moves?}";
         int i = 0;
-        List<String> keys = named ? List.of("name", "element", "image", "settings", "moves", "note") : List.of("element", "image", "settings", "moves", "note");
+        List<String> keys = named ? List.of("name", "element", "image", "settings", "moves", "note") : List.of("element", "image", "settings", "moves", "note", "carry");   // carry: across cuts (2026-12-01)
         for (Object o : U.list(v)) {
             i++;
             if (!(o instanceof Map)) return "each element is {" + (named ? "name, " : "") + "element, image, settings?, moves?}";
             Map<String, Object> x = U.map(o);
             for (String k : x.keySet()) if (!keys.contains(k)) return "element " + i + ": it has " + String.join(", ", keys) + ", not " + k;
             if (named && (!(x.get("name") instanceof String) || U.str(x, "name").isBlank() || U.str(x, "name").length() > 80)) return "element " + i + ": give it a name (at most 80 characters)";
+            if (x.get("carry") != null && !List.of("place", "any", "never").contains(String.valueOf(x.get("carry")))) return "element " + i + ": carry is place, any or never";
             if (x.get("moves") != null) {
                 if (!(x.get("moves") instanceof List) || U.list(x.get("moves")).size() > MAX_ELEMENT_MOVES) return "element " + i + ": moves is a list of at most " + MAX_ELEMENT_MOVES + " movements {movement, speed?, amount?}";
                 for (Object mo : U.list(x.get("moves"))) {
@@ -781,6 +795,7 @@ final class Templates {
             if (U.truthy(x, "image")) e.put("image", U.str(x, "image"));
             if (!U.map(x.get("settings")).isEmpty()) e.put("settings", new LinkedHashMap<>(U.map(x.get("settings"))));
             if (U.truthy(x, "note")) e.put("note", U.str(x, "note").strip());
+            if (List.of("any", "never").contains(U.str(x, "carry"))) e.put("carry", U.str(x, "carry"));   // across cuts ("place", the default, left out)
             if (!U.list(x.get("moves")).isEmpty()) {
                 List<Object> ms = new ArrayList<>();
                 for (Map<String, Object> m : U.maps(x.get("moves"))) {

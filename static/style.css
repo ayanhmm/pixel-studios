@@ -1809,3 +1809,19 @@ select.ex-speed { width: auto; flex: 0 0 auto; min-width: 0; padding: 2px 4px; f
 .page-tabs .pt-title { border-right-color: var(--tabs-line); }
 /* the desk a page is (Templates desk, Video desk) */
 .desk-name { font-size: 12px; font-weight: 600; color: var(--accent); background: var(--head-bg); border: 1px solid var(--head-line); border-radius: 99px; padding: 2px 10px; white-space: nowrap; flex: none; }
+/* (2026-12-01) the video's warnings, beside Import and Export */
+.re-warn { white-space: nowrap; flex: none; color: var(--warn); border-color: color-mix(in srgb, var(--warn) 50%, var(--line)); font-weight: 600; }
+/* (2026-12-01) a cast member's Visibility: its picture's parts, each shown or hidden */
+.vis-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px 12px; }
+.vis-row { margin: 0; font-size: 12.5px; }
+/* the video's warnings: a folder per scene, one per kind inside */
+.rw-tree { margin-top: 10px; display: grid; gap: 6px; max-height: 60vh; overflow: auto; }
+.rw-scene { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: var(--panel2); }
+.rw-scene > summary, .rw-kind > summary { cursor: pointer; }
+.rw-kind { margin: 6px 0 0 14px; }
+.rw-kind .cp-problems { margin: 4px 0 0; }
+/* (2026-12-01) a cast member's parts: 3 tabs, each a few collapsible sections */
+.cc-sec { border: 1px solid var(--line); border-radius: 8px; margin-top: 8px; background: var(--panel); }
+.cc-sec > summary { cursor: pointer; padding: 7px 10px; font-weight: 600; font-size: 13px; }
+.cc-sec-b { padding: 4px 10px 10px; }
+.rw-n2 { margin-left: 8px; font-size: 10.5px; padding: 1px 7px; }

@@ -35,6 +35,36 @@ final class Cards {
         return img == null ? null : U.obj("name", U.str(img, "name"), "file", U.str(img, "file"));
     }
 
+    // ------------------------------------------------------------ only the video's and its project's own (2026-12-01)
+    /** A scene's pictures, background video and background elements must be the video's or its project's own (Ayan:
+     *  "an element can only be added to clip if its card is either in project or in video"): a card by its id, or a
+     *  Catalog id that one of those cards uses (older scenes name pictures so). */
+    static boolean ownPicture(Map<String, Object> reel, String id) {
+        if (reel == null || id == null || id.isEmpty()) return false;
+        if (Story.item(reel, id) != null) return true;
+        for (Map<String, Object> o : java.util.Arrays.asList(reel, Model.project(reel)))
+            if (o != null) for (Map<String, Object> c : U.maps(o.get("images"))) if (id.equals(U.str(c, "library"))) return true;
+        return false;
+    }
+    /** A video card of the video or its project by its id, or a Catalog video one of them uses. */
+    static boolean ownVideo(Map<String, Object> reel, String id) {
+        if (reel == null || id == null || id.isEmpty()) return false;
+        if (videoCard(reel, id) != null) return true;
+        for (Map<String, Object> o : java.util.Arrays.asList(reel, Model.project(reel)))
+            if (o != null) for (Map<String, Object> c : videos(o)) if (id.equals(U.str(c, "video"))) return true;
+        return false;
+    }
+    /** A background element that is one of the video's or project's ready ones (Components → Elements): the same action
+     *  and the same picture (the scene's own copy may change its settings and movements). */
+    static boolean ownElement(Map<String, Object> reel, Map<String, Object> e) {
+        if (reel == null) return false;
+        String el = Templates.resolveBlock(Templates.ELEMENT, e.get("element")), im = U.str(e, "image");
+        for (Map<String, Object> o : java.util.Arrays.asList(reel, Model.project(reel)))
+            if (o != null) for (Map<String, Object> x : U.maps(o.get("elements")))
+                if (U.str(x, "element").equals(el) && U.str(x, "image").equals(im)) return true;
+        return false;
+    }
+
     /** A video card of the video, else of its project. */
     static Map<String, Object> videoCard(Map<String, Object> reel, String id) {
         for (Map<String, Object> o : java.util.Arrays.asList(reel, Model.project(reel))) {

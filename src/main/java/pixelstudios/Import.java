@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -258,6 +259,10 @@ final class Import {
         /** Catalog images used by scenes that need adding to the video's images: library id → kind. */
         final Map<String, String> toLink = new LinkedHashMap<>();
         final Set<String> linked = new HashSet<>();
+        /** (2026-12-01) a scene only uses the video's or its project's own: Catalog videos and ready background elements
+         *  the owner chose to add to the video (Components → Videos, → Elements) before its scenes use them. */
+        final Set<String> vidsToAdd = new LinkedHashSet<>(), vidsAdded = new HashSet<>();
+        final List<Map<String, Object>> elsToAdd = new ArrayList<>(), elsAdded = new ArrayList<>();
         /** An id the document gives one of its cards (lower case) → that card's name (lower case). */
         final Map<String, String> docIds = new LinkedHashMap<>();
         /** While checking: the picture each image this document adds or changes will have (its card id, or "new:" + its
@@ -640,9 +645,9 @@ final class Import {
                     cid = U.str(made, "id");
                 }
                 order.add(cid);
-                if (apply) { linkImages(); if (!body.isEmpty()) call("POST", body, "reels", rid, "clips", cid); }
+                if (apply) { linkImages(); linkOthers(); if (!body.isEmpty()) call("POST", body, "reels", rid, "clips", cid); }
             }
-            if (!apply) linkImages();
+            if (!apply) { linkImages(); linkOthers(); }
             List<String> extra = new ArrayList<>();
             if (mode.equals("update")) for (Map<String, Object> c : pool) extra.add(U.str(c, "id"));
             summary.put("scenes_new", (long) fresh);
@@ -847,8 +852,8 @@ final class Import {
                 out.put("thing_sizes", sz);
             }
             Map<String, Object> chk = new LinkedHashMap<>(out);   // a card this import adds isn't there yet while checking
-            if (U.str(chk, "place").startsWith("new:")) chk.remove("place");
-            for (String k : List.of("characters", "things")) if (chk.get(k) != null) chk.put(k, new ArrayList<>(U.list(chk.get(k)).stream().filter(o -> !String.valueOf(o).startsWith("new:")).toList()));
+            if (U.truthy(chk, "place") && pendingPic(chk.get("place"))) chk.remove("place");   // (a card this import adds isn't there yet)
+            for (String k : List.of("characters", "things")) if (chk.get(k) != null) chk.put(k, new ArrayList<>(U.list(chk.get(k)).stream().filter(o -> !pendingPic(o)).toList()));
             String bad = Templates.picturesError(chk, reel);
             if (bad != null) note(where + ".images.check", label + " → images", "Images: " + bad + ": left out.");
             else b.put("images", out);
@@ -856,7 +861,7 @@ final class Import {
 
         /** A scene's place, characters and things (at most Templates.MAX_CHARS / MAX_THINGS), each a card or one of your images. */
         void scenePictureRefs(Map<String, Object> m, Map<String, Object> out, String where, String label) {
-            if (U.truthy(m, "place")) { String p = scenePic(String.valueOf(m.get("place")), where + ".images.place", label + " → place"); if (p != null && !p.equals("none") && !p.equals("skip-item")) { out.put("place", p); want(p, "place"); } }
+            if (U.truthy(m, "place")) { String p = scenePic(String.valueOf(m.get("place")), where + ".images.place", label + " → place"); if (p != null && !p.equals("none") && !p.equals("skip-item") && ownOrAdd(p, where + ".images.place", label + " → place")) { out.put("place", p); want(p, "place"); } }
             for (String[] part : new String[][]{{"characters", String.valueOf(Templates.MAX_CHARS), "character"}, {"things", String.valueOf(Templates.MAX_THINGS), "thing"}}) {
                 if (m.get(part[0]) == null) continue;
                 List<Object> ids = new ArrayList<>();
@@ -865,6 +870,7 @@ final class Import {
                     String p = scenePic(String.valueOf(r), where + ".images." + part[0] + "[" + k + "]", label + " → " + r);
                     k++;
                     if (p == null || p.equals("none") || p.equals("skip-item")) continue;
+                    if (!ownOrAdd(p, where + ".images." + part[0] + "[" + (k - 1) + "]", label + " → " + r)) continue;
                     if (ids.size() >= Integer.parseInt(part[1])) { note(where + ".images." + part[0] + ".max", label + " → " + part[0], "A scene has at most " + part[1] + " " + part[0] + ": the ones after are left out."); break; }
                     ids.add(p);
                     want(p, part[2]);
@@ -872,6 +878,17 @@ final class Import {
                 out.put(part[0], ids);
             }
         }
+
+        /** (2026-12-01) A picture a scene names: the video's or its project's (a card, or a Catalog picture one of them
+         *  uses), one this import adds, or one of your images the owner chooses to add to the video's images (the
+         *  default) or leave out of the scene. True to keep it. */
+        boolean ownOrAdd(String p, String id, String where) {
+            if (!Store.IMAGES.containsKey(p) || Cards.ownPicture(reel, p) || linked.contains(p) || toLink.containsKey(p)) return true;
+            String name = U.str(Store.IMAGES.get(p), "name");
+            return issue(id + ".own", where, "“" + name + "” is one of your images (Catalog → Images), not this video's or its project's: a scene only shows the video's and project's own images.", "add",
+                    "add", "Add it to this video's images", "skip", "Leave it out of this scene").equals("add");
+        }
+        boolean pendingPic(Object o) { String x = String.valueOf(o); return x.startsWith("new:") || (!Cards.ownPicture(reel, x) && (toLink.containsKey(x) || linked.contains(x))); }
 
         /** Its background besides the place: a video (a card, or by name or id from Catalog → Videos), start, motion. */
         void sceneBg(Map<String, Object> s, Map<String, Object> b, String where, String label) {
@@ -885,10 +902,13 @@ final class Import {
             else if (U.truthy(m, "video")) {
                 String id = videoId(m.get("video"));
                 if (id == null) { note(where + ".bg.video", label + " → bg → video", "No video called “" + m.get("video") + "” in Catalog → Videos: the background stays a picture."); m.remove("video"); m.remove("start"); }
-                else m.put("video", id);
+                else if (Cards.ownVideo(reel, id) || vidsToAdd.contains(id) || vidsAdded.contains(id)) m.put("video", id);
+                else if (issue(where + ".bg.video.own", label + " → bg → video", "“" + U.str(Store.VIDEOS.get(id), "name") + "” is one of your videos (Catalog → Videos), not this video's or its project's: a scene only shows the video's and project's own videos.", "add",
+                        "add", "Add it to this video's videos", "skip", "Leave it out (the background stays a picture)").equals("add")) { m.put("video", id); vidsToAdd.add(id); }
+                else { m.remove("video"); m.remove("start"); }
             }
             Map<String, Object> chk = new LinkedHashMap<>(m);
-            if (U.str(chk, "video").startsWith("new:")) chk.remove("video");
+            if (U.str(chk, "video").startsWith("new:") || vidsToAdd.contains(U.str(chk, "video")) || (vidsAdded.contains(U.str(chk, "video")) && !Cards.ownVideo(reel, U.str(chk, "video")))) chk.remove("video");
             String bad = Videos.bgError(chk, reel);
             if (bad != null) note(where + ".bg", label + " → bg", "BG: " + bad + ": left out.");
             else b.put("bg", Videos.cleanBg(m));
@@ -923,7 +943,27 @@ final class Import {
                     List<String> bad = new ArrayList<>();
                     List<Object> els = elementsIn(s.get("elements"), false, Templates.MAX_ELEMENTS, bad);
                     for (String x : bad) note(where + ".elements", label + " → elements", "Its background elements: " + x + ".");
-                    if (els != null) b.put("elements", els);
+                    if (els != null) {   // (2026-12-01) only the video's or project's ready elements (or ones the owner adds to the video now)
+                        List<Object> kept = new ArrayList<>();
+                        int i = 0;
+                        Object tref = s.get("template") != null ? Templates.resolve(s.get("template")) : Scenes.effective(Model.project(reel), reel).get("template");   // its template's own elements count too
+                        List<Map<String, Object>> tplEls = U.maps(U.map(Templates.rawTemplate(String.valueOf(tref))).get("elements"));
+                        for (Map<String, Object> e : U.maps(els)) {
+                            i++;
+                            if (Cards.ownElement(reel, e) || sameEl(elsToAdd, e) || sameEl(elsAdded, e) || sameEl(tplEls, e)) { kept.add(e); continue; }
+                            String blk = U.str(Templates.block(U.str(e, "element")), "name"), pic = U.truthy(e, "image") ? U.str(Store.IMAGES.get(U.str(e, "image")), "name") : "no picture";
+                            if (issue(where + ".elements[" + (i - 1) + "].own", label + " → elements → " + blk, "“" + blk + " · " + pic + "” isn't one of this video's or its project's ready elements (Components → Elements): a scene only shows those.", "add",
+                                    "add", "Add it to this video's Components → Elements", "skip", "Leave it out of this scene").equals("add")) {
+                                Map<String, Object> ready = new LinkedHashMap<>(e);
+                                ready.remove("carry");
+                                String nm = blk + (U.truthy(e, "image") ? " · " + pic : "");
+                                ready.put("name", nm.length() > 80 ? nm.substring(0, 80) : nm);
+                                elsToAdd.add(ready);
+                                kept.add(e);
+                            }
+                        }
+                        b.put("elements", kept);
+                    }
                 }
             }
             if (!s.containsKey("sfx")) return;
@@ -963,6 +1003,28 @@ final class Import {
             if (card == null && docIds.containsKey(low)) card = itemIds.get(docIds.get(low));
             if (card != null) return card;
             return picture(r, id, where);
+        }
+        static boolean sameEl(List<Map<String, Object>> list, Map<String, Object> e) {
+            for (Map<String, Object> x : list) if (U.str(x, "element").equals(U.str(e, "element")) && U.str(x, "image").equals(U.str(e, "image"))) return true;
+            return false;
+        }
+        /** The Catalog videos and ready elements the owner chose to add: onto the video before its scenes use them. */
+        void linkOthers() {
+            for (String v : new ArrayList<>(vidsToAdd)) {
+                vidsToAdd.remove(v); vidsAdded.add(v);
+                summary.merge("videos_added", 1L, (a, b) -> ((Number) a).longValue() + 1);
+                String nm = U.str(Store.VIDEOS.get(v), "name");
+                if (apply) call("POST", U.obj("video", v, "name", nm.isEmpty() ? "Video" : nm.length() > 60 ? nm.substring(0, 60) : nm), "reels", rid, "videos");
+            }
+            if (elsToAdd.isEmpty()) return;
+            summary.merge("elements_added", (long) elsToAdd.size(), (a, b) -> ((Number) a).longValue() + ((Number) b).longValue());
+            if (apply) {
+                Map<String, Object> now = Store.REELS.getOrDefault(rid, reel);
+                List<Object> all = new ArrayList<>(U.list(now.get("elements")));
+                all.addAll(elsToAdd);
+                call("POST", U.obj("elements", all), "reels", rid);
+            }
+            elsAdded.addAll(elsToAdd); elsToAdd.clear();
         }
         void linkImages() {
             for (var e : new ArrayList<>(toLink.entrySet())) {

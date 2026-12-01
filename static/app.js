@@ -6501,7 +6501,7 @@ function clipView(c, project, fmt) {
       <span class="row" style="gap:4px"><button type="button" class="ghost small icon-only c-cropedit" data-tip="Crop and watermark for this clip (it then uses its own)" aria-label="Crop and watermark">✂</button>
         ${c.crop || c.brand !== undefined ? `<button type="button" class="ghost small icon-only c-cropreset" data-tip="Reset: use the video's (or project's) crop and watermark again" aria-label="Reset">↺</button>` : ""}
         <button type="button" class="small c-cropsave" hidden>Save</button><button type="button" class="ghost small c-cropcancel" hidden>Cancel</button>
-        ${exportSpeedSel("small")}<button type="button" class="ghost small icon-only c-export" data-tip="Export this clip, cropped and fitted, to user-data/work/exports/ (shown in Finder), at the speed beside it" aria-label="Export">⬇</button></span>
+</span>
     </div>
     <div class="clip-brand" hidden>${brandPanel(c.brand, "Same as the video")}</div></div>`;
 }
@@ -7278,7 +7278,7 @@ function wireEditFields(box, r, c, i) {
 // to pick and reorder), Script, Setup (was Voice & style), Branding (crop & watermark, captions, thumbnail), Components
 // (sound, story) and Publish. Their sections fold, closed at first; the ones you open stay open (KEEP_OPEN).
 const RE = { reel: "", sel: "", btab: "scenes" };
-const RE_TABS = [["scenes", "Scenes"], ["script", "Script"], ["style", "Setup"], ["look", "Branding"], ["parts", "Components"], ["publish", "Publish"]];
+const RE_TABS = [["scenes", "Timeline"], ["script", "Script"], ["style", "Setup"], ["look", "Branding"], ["parts", "Components"], ["publish", "Publish"]];
 const exactTime = (t) => Number(t || 0).toFixed(3);   // copied and shown to the millisecond
 const clipLabel = (c, i) => c.name || `Clip ${i + 1}`;
 function sceneCard(c, i, r) {
@@ -7370,20 +7370,45 @@ function carryInto(r, c, memo = new Map()) {
   });
   return out;
 }
+// Background elements going on across a cut (2026-12-01): an element of this scene whose picture card and kind (drift,
+// fly, twinkle…) the scene before also had carries on from where it was (clouds keep drifting, birds keep flying, lights
+// keep their phase), with the same spread. Each element chooses (its "carry" in BG → Elements → Across cuts): "place"
+// (the default: only when the scene keeps the place, BG "same"), "any" or "never". → per element {t: seconds it has
+// run, seed: its index in the scene it started in (its "random" spread)} or null.
+function elCarryInto(r, c, memo = new Map()) {
+  if (memo.has(c.id)) return memo.get(c.id);
+  const out = []; memo.set(c.id, out);
+  const me = sceneParts(r, c, null, { noCarry: true }), p = sceneAt(r, c, -1), pp = p ? sceneParts(r, p, null, { noCarry: true }) : null;
+  if (!me) return out;
+  const pe = pp?.settings.elements || [], used = new Set();
+  (me.settings.elements || []).forEach((e, i) => {
+    const mode = e.carry || "place";
+    if (!pp || !e.image || mode === "never" || (mode === "place" && !c.bg?.same)) return void (out[i] = null);
+    const j = pe.findIndex((x, k) => !used.has(k) && x.element === e.element && x.image === e.image);
+    if (j < 0) return void (out[i] = null);
+    used.add(j);
+    const before = elCarryInto(r, p, memo)[j];
+    out[i] = { t: Math.round(((before?.t || 0) + pp.duration) * 1000) / 1000, seed: before ? before.seed : j };
+  });
+  return out;
+}
 const loopStartOf = (pp, j) => { try { return sceneDoc(pp.slots, pp.settings, pp.content, { duration: pp.duration }).loopStart?.[j] ?? 0; } catch { return 0; } };
+// (2026-12-01) A scene's own background element shows only when it's one of the video's or its project's ready ones
+// (Components → Elements) or one of its template's: the same action and picture.
+const elementOk = (r, t, e) => [...(reelProject(r)?.elements || []), ...(r.elements || []), ...(t?.elements || [])].some((x) => x.element === e.element && (x.image || "") === (e.image || ""));
 function sceneParts(r, c, settingsNow = null, opts = {}) {
   const t = tplOf(c.template_effective);
   if (!t) return null;
   const ov = c.overrides || {};
   const slots = { ...t.slots, ...ov };
-  const settings = settingsNow || { ...Object.fromEntries(TPL_SLOTS.map((k) => [k, { ...(ov[k] ? {} : t.settings?.[k] || {}), ...(c.template_settings?.[k] || {}) }])), ...(c.cast || t.cast ? { cast: c.cast || t.cast } : {}), ...((c.sfx ?? t.sfx)?.length ? { sfx: c.sfx ?? t.sfx } : {}), ...((c.elements ?? t.elements)?.length ? { elements: c.elements ?? t.elements } : {}) };
+  const settings = settingsNow || { ...Object.fromEntries(TPL_SLOTS.map((k) => [k, { ...(ov[k] ? {} : t.settings?.[k] || {}), ...(c.template_settings?.[k] || {}) }])), ...(c.cast || t.cast ? { cast: c.cast || t.cast } : {}), ...((c.sfx ?? t.sfx)?.length ? { sfx: c.sfx ?? t.sfx } : {}), ...((c.elements ?? t.elements)?.length ? { elements: c.elements ? c.elements.filter((e) => elementOk(r, t, e)) : t.elements } : {}) };
   const all = [...(reelProject(r)?.images || []), ...(r.images || [])];
   const refs = (c.image_refs || []).map((id) => all.find((x) => x.id === id)).filter(Boolean);
   const bc = c.bg?.same ? bgClipOf(r, c) || c : c, bown = bc.images || {}, bbg = bc.bg?.same ? {} : bc.bg || {};   // where its background comes from
   const own = c.images || {}, img = (id) => picOf(r, id), imgUrl = (id) => { const p = img(id); if (p?.url && p.image?.moves) URL_MOVES[p.url] = p.image.moves; if (p?.url && p.image?.tags) URL_TAGS[p.url] = p.image.tags; return p?.url || ""; };   // a card (or an older Catalog id); its Movements by its address
   const gen = (id) => !!img(id)?.card?.gen;   // a card generated at Compile (first): not missing
-  const places = bown.place ? [{ name: img(bown.place)?.name || "its place", url: imgUrl(bown.place), gen: gen(bown.place) }] : bc !== c ? [] : refs.filter((x) => x.kind === "place").map((x) => ({ name: x.name, url: storyPic(x) }));
-  const people = (own.characters || []).length ? own.characters.map((id) => ({ name: img(id)?.name || "a character", url: imgUrl(id), gen: gen(id) }))
+  const places = bown.place && img(bown.place) ? [{ name: img(bown.place)?.name || "its place", url: imgUrl(bown.place), gen: gen(bown.place) }] : bown.place ? [] : bc !== c ? [] : refs.filter((x) => x.kind === "place").map((x) => ({ name: x.name, url: storyPic(x) }));
+  const people = (own.characters || []).length ? own.characters.map((id) => img(id) ? { name: img(id).name || "a character", url: imgUrl(id), gen: gen(id) } : { name: "", url: "", hidden: true })   // (not the video's or project's: not shown)
     : refs.filter((x) => x.kind === "character").map((x) => ({ name: x.name, url: storyPic(x) }));
   const ownThings = (own.things || []).map((id, k) => ({ u: imgUrl(id), m: own.morphs?.[`things.${k}`] })).filter((x) => x.u);
   const things = ownThings.length ? ownThings.map((x) => x.u) : refs.filter((x) => x.kind === "thing").map(storyPic).filter(Boolean).slice(0, 3);
@@ -7394,10 +7419,11 @@ function sceneParts(r, c, settingsNow = null, opts = {}) {
   if (bc !== c) for (let x = sceneAt(r, c, -1), n = 0; x && n < 60; x = x.id === bc.id ? null : sceneAt(r, x, -1), n++) keepBgIn += sceneSecs(x);
   const nx = sceneAt(r, c, 1), keepBgOut = !!nx?.bg?.same;   // the next scene keeps this background: the transition leaves it in place
   const carry = opts.noCarry ? [] : carryInto(r, c);   // characters going on from the scene before
+  const elCarry = opts.noCarry ? [] : elCarryInto(r, c);   // … and background elements
   const need = !ov.layout && Number.isFinite(t.needs?.characters) ? t.needs.characters : blockOf(slots.layout)?.needs?.characters ?? 0;   // the template's What it needs (the owner may set it)
-  const missing = [...(!bgVideo && !(bbg.video && vidRefOf(r, bbg.video)?.card?.gen) && places.length && !places.some((x) => x.url || x.gen) ? [`a picture of ${places[0].name}`] : []), ...people.slice(0, need).filter((x) => !x.url && !x.gen).map((x) => `a picture of ${x.name}`)];
+  const missing = [...(!bgVideo && !(bbg.video && vidRefOf(r, bbg.video)?.card?.gen) && places.length && !places.some((x) => x.url || x.gen) ? [`a picture of ${places[0].name}`] : []), ...people.slice(0, need).filter((x) => !x.url && !x.gen && !x.hidden).map((x) => `a picture of ${x.name}`)];
   return { slots, settings, duration, missing,
-    content: { subtitles: r.setup?.subtitles !== false, place: places.map((x) => x.url).find(Boolean) || "", ...(bgVideo ? { bgVideo } : bbg.motion ? { motion: bbg.motion } : {}), ...(keepBgIn ? { keepBgIn } : {}), ...(keepBgOut ? { keepBgOut } : {}), ...(carry.some(Boolean) ? { carry } : {}), chars: ((own.characters || []).length ? people.slice(0, Math.max(need, own.characters.length)) : people.slice(0, need)).map((x) => x.url).filter(Boolean), ...((own.characters || []).length > need ? { moreChars: true } : {}), layers: own.layers || {}, things, morphs, ownThings: (own.things || []).length ? things.length : 0, thingSizes: own.thing_sizes || [], text: c.on_screen_text || "", narration: c.narration || "",
+    content: { subtitles: r.setup?.subtitles !== false, place: places.map((x) => x.url).find(Boolean) || "", ...(bgVideo ? { bgVideo } : bbg.motion ? { motion: bbg.motion } : {}), ...(keepBgIn ? { keepBgIn } : {}), ...(keepBgOut ? { keepBgOut } : {}), ...(carry.some(Boolean) ? { carry } : {}), ...(elCarry.some(Boolean) ? { elCarry } : {}), chars: ((own.characters || []).length ? people.slice(0, Math.max(need, own.characters.length)) : people.slice(0, need)).map((x) => x.url).filter(Boolean), ...((own.characters || []).length > need ? { moreChars: true } : {}), layers: own.layers || {}, things, morphs, ownThings: (own.things || []).length ? things.length : 0, thingSizes: own.thing_sizes || [], text: c.on_screen_text || "", narration: c.narration || "",
       ...(c.voice?.words?.length ? { words: c.voice.words.map((w) => ({ ...w, start: w.start + 0.15, end: w.end + 0.15 })) } : {}) } };
 }
 // ---- Expressive voices (Voice made → Expressive: new projects start with it; older ones only if chosen). The project's emotion table: each emotion's
@@ -7462,6 +7488,8 @@ function voiceBox(r, c) {
     <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap">${v ? `<button type="button" class="small vo-play" data-tip="Listen">▶</button><span class="muted" style="font-size:12px">${esc(models.find((x) => x.id === v.model)?.name || v.model)}${v.voice ? ` · ${esc(v.voice)}` : ""} · ${esc(String(v.made || "").slice(0, 16).replace("T", " "))}</span>` : ""}
       <span class="grow"></span><span class="muted" style="font-size:12px">${exp ? "Expressive" : "Plain"} (Setup → Voice)</span>
       <button type="button" class="small vo-make" ${models.length ? "" : "disabled data-tip=\"Add a voice model in Connections → Audio → Locally hosted\""}>${v ? "🎙 Make it again" : "🎙 Make the voice"}</button></div>
+    ${v ? `<label class="check" style="margin:8px 0 0"><input type="checkbox" class="vo-remake" ${c.voice_remake ? "checked" : ""}> Needs remake ${help("A scene that already has a voice keeps it at Compile (and when every scene is made) unless this is on. It turns on by itself when what the scene says changes (its words, lines, emotion, speed, pause or voice), and off once the voice is made again, whichever way. Untick it to keep the old voice.")}</label>
+      ${c.voice_stale && !c.voice_remake ? `<div class="muted" style="font-size:12px;margin-top:4px">⚠ Its words changed since this voice was made: tick Needs remake to make it again at Compile.</div>` : ""}` : ""}
     ${exp ? `<div class="ss-grid" style="margin-top:8px">
       <label>Emotion</label><select data-sc="emotion"><option value="">neutral</option>${emos.filter((e) => e !== "neutral").map((e) => `<option ${c.emotion === e ? "selected" : ""}>${esc(e)}</option>`).join("")}</select>
       <label>Intensity</label><span class="row" style="gap:6px"><input type="range" data-sc="intensity" min="0" max="1" step="0.1" value="${c.intensity ?? 1}"><span class="muted vo-int">${c.intensity ?? 1}</span></span>
@@ -7677,8 +7705,8 @@ function layerEditor(box, opts) {
 const scenePicName = (r, c, key) => { const [kind, k] = key.split("."), id = (c.images?.[kind] || [])[Number(k)], word = kind === "characters" ? "Character" : "Thing";
   return `${kind === "characters" ? "👤" : "◆"} ${id ? picOf(r, id)?.name || `${word} ${Number(k) + 1}` : `${word} ${Number(k) + 1}`}`; };
 // Where a character or thing can be put (the server checks the same): one set for a template's cast and a scene's layers.
-const LY_RANGE = { x: [-20, 120], rotate: [-180, 180], opacity: [5, 100], z: [0, 99] };
-const lyRange = (key, f) => { const ch = key.startsWith("characters."); return f === "y" ? (ch ? [-30, 60] : [-20, 120]) : f === "size" ? (ch ? [5, 150] : [2, 150]) : LY_RANGE[f]; };
+const LY_RANGE = { x: [-150, 250], rotate: [-180, 180], opacity: [5, 100], z: [0, 99] };   // (2026-12-01: x and a thing's y wide enough to sit fully off screen)
+const lyRange = (key, f) => { const ch = key.startsWith("characters."); return f === "y" ? (ch ? [-30, 60] : [-150, 250]) : f === "size" ? (ch ? [5, 150] : [2, 150]) : LY_RANGE[f]; };
 // Who makes this clip: an online site (copy its prompt and open the site), or this Mac (a local renderer, or the
 // studio from a template, or a custom scene), where there's no site to paste into.
 function clipMaker(c, site) {
@@ -7708,6 +7736,8 @@ function clipInspector(r, c, i, projSite, scriptOnly) {
         : `<button class="small c-go" ${site ? "" : "disabled"}>Copy prompt &amp; open ${esc(site?.name || "site")}</button>`}
     </div>
     ${mk.here && !scriptOnly ? `<div class="muted c-make-note c-detail" style="font-size:12px;margin-top:4px">🖥 Made on this Mac by ${esc(mk.by)}${c.rendered ? ` · last made ${esc(fmtDate(c.rendered.at))} in ${secs(c.rendered.ms / 1000)} s` : ""}. Pictures and words come from the scene and its template; its voice (🎙 Voice) plays with it here and is mixed in at Build.${c.template_effective ? "" : " <b>Pick a template</b> (Scene → Template) to make it."}</div>` : ""}
+    ${scriptOnly || !(mk.here || c.file) ? "" : `<div class="row c-detail" style="gap:6px;margin-top:8px;flex-wrap:wrap">${mk.here ? `<button type="button" class="ghost small c-spec" data-tip="Everything needed to make this scene (frame, words, pictures, template and its settings), to give to an AI model or agent">📋 Copy scene instructions</button>` : ""}
+      ${c.file ? `<span class="row" style="gap:4px">${exportSpeedSel("small")}<button type="button" class="ghost small c-export" data-tip="Export this clip, cropped and fitted, to user-data/work/exports/ (shown in Finder), at the speed beside it">⬇ Export this clip</button></span>` : ""}</div>`}
     ${site && limitOf(site) && !scriptOnly ? `<div class="muted c-detail ${atLimit(site) ? "err" : ""}" style="font-size:12px;margin-top:4px">${esc(site.name)}: ${esc(limitText(site))}</div>` : ""}
     ${c.original ? `<div class="row c-detail" style="gap:6px;margin-top:6px">${sourceLine(c).replace("margin-top:6px", "margin-top:0")}${help("Its video as downloaded: user-data/" + c.original)}</div>` : ""}
     ${c.error ? `<div class="err">${esc(c.error)}</div>` : ""}
@@ -7823,24 +7853,17 @@ async function compileVideo(r0, resume = false) {
     r = await fresh();
   }
   const site = siteOf(reelProject(r)?.site), canSpeak = (S.local_models || []).some((x) => x.role === "voice");
-  const problems = [], plan = [], overlapsOf = [];
+  const plan = [];   // (2026-12-01) what it would warn about is the video's ⚠ beside Import and Export, not a question here
   r.clips.forEach((c, i) => {
     if (c.edit?.skip) return;
     const label = clipLabel(c, i);
-    if (!clipMaker(c, site).here) { if (!c.file) problems.push(`${label}: it's made on ${site?.name || "a video site"} and isn't downloaded yet, so it's left out.`); return; }
+    if (!clipMaker(c, site).here) return;
     const parts = sceneParts(r, c);
-    if (!parts) { problems.push(`${label}: it has no template, so it can't be made${c.file ? ": its last video is used" : ", so it's left out"}.`); return; }
-    overlapsOf.push([c, label]);
-    if (parts.missing.length) problems.push(`${label}: ${parts.missing.join(", ")} ${parts.missing.length === 1 ? "is" : "are"} missing, so it's made without ${parts.missing.length === 1 ? "it" : "them"}.`);
-    const voice = canSpeak && (String(c.narration || "").trim() || (c.lines || []).length) && (!c.voice || c.voice_stale);
+    if (!parts) return;
+    const voice = canSpeak && (String(c.narration || "").trim() || (c.lines || []).length) && (!c.voice || c.voice_remake || c.voice_missing);   // (2026-12-01) one it has is made again only when Needs remake is on, or its recording is gone
     const scene = voice || !sceneCurrent(r, c);
-    if (voice || scene) plan.push({ id: c.id, i, label, voice, scene, why: !c.file ? "not made yet" : voice && c.voice ? "its words changed" : !c.rendered?.sig ? "made before the studio kept what it was made from" : "it changed since it was made" });
+    if (voice || scene) plan.push({ id: c.id, i, label, voice, scene, why: !c.file ? "not made yet" : voice && c.voice_missing ? "its voice recording is missing" : c.file_missing ? "its video is missing" : voice && c.voice ? "its voice is marked Needs remake" : !c.rendered?.sig ? "made before the studio kept what it was made from" : "it changed since it was made" });
   });
-  for (const [c, label] of overlapsOf) {   // characters and things covering each other by mistake (drawn and measured)
-    const os = await sceneOverlaps(r, c).catch(() => []);
-    os.forEach((o) => problems.push(`${label}: ${o.a} (${o.a_name}) overlaps ${o.b} (${o.b_name}) by ${o.across}% of the frame's width. Move them apart or make them smaller (✎ its template → 📐 Layers), or mark it overlap_ok if it's meant.`));
-  }
-  if (problems.length && !(await compileAsk(problems))) { await stopPreparing("cancelled"); return; }
   const steps = [];
   plan.forEach((x) => { if (x.voice) steps.push({ label: `${x.label}: voice`, state: "waiting", detail: x.why }); if (x.scene) steps.push({ label: `${x.label}: scene`, state: "waiting", detail: x.why }); });
   steps.push({ label: "Join the scenes (in the build queue)", state: "waiting", detail: "voices, music and watermarks, then each other format" });
@@ -7963,17 +7986,56 @@ async function stopPreparing(state, error = "") {
   render(); buildsPoll();
 }
 // Asks before compiling when something would be missing; resolves true to go on.
-function compileAsk(problems) {
-  return new Promise((done) => {
-    let go = false;
-    modal(`<h2>Compile with something missing?</h2><div class="muted">Before compiling, the studio checked every scene:</div>
-      <ul class="cp-problems">${problems.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-      <div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button type="button" class="cp-go">Compile anyway</button></div>`, () => {});
-    const m = $("#modal");
-    $("#modal-body").dataset.nodirty = "1";
-    $(".cp-go", m).onclick = () => { go = true; m.close(); };
-    m.addEventListener("close", () => done(go), { once: true });
-  });
+// The video's warnings (2026-12-01; they used to be asked at Compile): scenes left out or made without something, a
+// picture or BG element that isn't the video's or project's (not shown), characters and things covering each other, a
+// camera moment that wasn't there. Measured as the scenes are drawn; kept per scene until it changes.
+const WARN_CACHE = {};
+async function reelWarnings(r) {
+  const site = siteOf(reelProject(r)?.site), out = [];
+  for (const [i, c] of (r.clips || []).entries()) {
+    if (c.edit?.skip) continue;
+    const label = clipLabel(c, i);
+    const W = (kind, text) => ({ scene: label, kind, text });
+    if (!clipMaker(c, site).here) { if (!c.file) out.push(W("Left out", `It's made on ${site?.name || "a video site"} and isn't downloaded yet, so Compile leaves it out.`)); continue; }
+    const parts = sceneParts(r, c);
+    if (!parts) { out.push(W("Left out", `It has no template, so it can't be made${c.file ? ": Compile uses its last video" : ", so Compile leaves it out"}.`)); continue; }
+    // (not kept with the drawing: they change without it)
+    if (c.camera_note) out.push(W("Camera", c.camera_note));
+    if (c.voice_missing) out.push(W("Voice", "Its voice recording is missing (moved to Recently deleted, or its file is gone): Compile makes it again (a build stops until it's there)."));
+    if (c.file_missing) out.push(W("Left out", c.rendered ? "Its made video is missing: Compile makes the scene again." : "Its video file is missing: download or add it again (📎), or it's left out."));
+    if (c.voice && c.voice_stale && !c.voice_remake) out.push(W("Voice", "Its words changed since its voice was made, and the voice isn't marked Needs remake, so Compile keeps the old voice. Tick Needs remake in its Voice tab to make it again."));
+    const sig = sceneSig(parts), hit = WARN_CACHE[c.id];
+    if (hit?.sig === sig) { out.push(...hit.list); continue; }
+    const list = [];
+    if (parts.missing.length) list.push(W("Missing pictures", `${parts.missing.join(", ")} ${parts.missing.length === 1 ? "is" : "are"} missing, so it's made without ${parts.missing.length === 1 ? "it" : "them"}.`));
+    const own = c.images || {}, notOwn = [own.place, ...(own.characters || []), ...(own.things || [])].filter((id) => id && !picOf(r, id)).length;
+    if (notOwn) list.push(W("Not this video's or project's", `${notOwn} of its pictures ${notOwn === 1 ? "isn't" : "aren't"} this video's or project's, so ${notOwn === 1 ? "it isn't" : "they aren't"} shown. Add ${notOwn === 1 ? "it" : "them"} to the video's Images.`));
+    const tpl = tplOf(c.template_effective), elsOff = (c.elements || []).filter((e) => !elementOk(r, tpl, e)).length;
+    if (elsOff) list.push(W("Not this video's or project's", `${elsOff} of its background elements ${elsOff === 1 ? "isn't" : "aren't"} the video's or project's ready ones, so ${elsOff === 1 ? "it isn't" : "they aren't"} shown. Add ${elsOff === 1 ? "it" : "them"} in Components → Elements.`));
+    const os = await sceneOverlaps(r, c).catch(() => []);   // characters and things covering each other by mistake (drawn and measured)
+    os.forEach((o) => list.push(W("Overlapping", `${o.a} (${o.a_name}) overlaps ${o.b} (${o.b_name}) by ${o.across}% of the frame's width. Move them apart or make them smaller (✎ its template → 📐 Layers), or mark it overlap_ok if it's meant.`)));
+    WARN_CACHE[c.id] = { sig, list };
+    out.push(...list);
+  }
+  return out;
+}
+// The ⚠ beside Import and Export: how many warnings, and a click lists them
+async function refreshWarnBtn(r) {
+  const b = $("#re-warn");
+  if (!b) return;
+  const run = (refreshWarnBtn.run = (refreshWarnBtn.run || 0) + 1), list = await reelWarnings(r).catch(() => []);
+  if (run !== refreshWarnBtn.run || !b.isConnected) return;
+  b.hidden = !list.length;
+  $(".rw-n", b).textContent = list.length;
+  b.dataset.tip = `${list.length} warning${list.length === 1 ? "" : "s"} about this video: click to see them`;
+  // a folder per scene, and in it one per kind of warning (2026-12-01)
+  const scenes = [...new Set(list.map((x) => x.scene))], kinds = (sc) => [...new Set(list.filter((x) => x.scene === sc).map((x) => x.kind))];
+  b.onclick = () => modal(`<h2>⚠ Warnings about this video</h2><div class="muted">The studio checked every scene. Compile still makes the video as it is.</div>
+    <div class="rw-tree">${scenes.map((sc) => { const mine = list.filter((x) => x.scene === sc);
+      return `<details class="rw-scene" ${scenes.length <= 3 ? "open" : ""}><summary><b>${esc(sc)}</b><span class="badge rw-n2">${mine.length}</span></summary>
+        ${kinds(sc).map((k) => { const xs = mine.filter((x) => x.kind === k);
+          return `<details class="rw-kind" ${xs.length <= 2 ? "open" : ""}><summary>${esc(k)}<span class="badge rw-n2">${xs.length}</span></summary><ul class="cp-problems">${xs.map((x) => `<li>${esc(x.text)}</li>`).join("")}</ul></details>`; }).join("")}</details>`; }).join("")}</div>
+    <div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
 }
 const ordinal = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" })[n % 10] || "th"}`;
 // Follows a video's build until it's done, failed or cancelled, drawing its progress on the final video.
@@ -8462,7 +8524,7 @@ function sceneSig(parts) {
   return h1.toString(36) + h2.toString(36);
 }
 // Made, and made from what the scene is now (else Compile makes it again).
-const sceneCurrent = (r, c) => { const parts = sceneParts(r, c); return !!(parts && c.file && c.rendered?.sig && c.rendered.sig === sceneSig(parts)); };
+const sceneCurrent = (r, c) => { const parts = sceneParts(r, c); return !!(parts && c.file && !c.file_missing && c.rendered?.sig && c.rendered.sig === sceneSig(parts)); };   // (its video gone: made again, 2026-12-01)
 async function renderScene(r, c, i) {
   const parts = sceneParts(r, c);
   if (!parts) return null;
@@ -8500,9 +8562,9 @@ async function makeAllScenes(rid, opts = {}) {
       const label = clipLabel(c, i);
       if (c.edit?.skip) { report.skipped.push(`${label}: left out`); continue; }
       if (!clipMaker(c, site).here) { report.skipped.push(`${label}: made on a site`); continue; }
-      if (c.rendered && c.file && !opts.again && sceneCurrent(r, c) && !c.voice_stale) { report.skipped.push(`${label}: already made`); continue; }
+      if (c.rendered && c.file && !opts.again && sceneCurrent(r, c) && !c.voice_remake && !c.voice_missing) { report.skipped.push(`${label}: already made`); continue; }
       MAKE_ALL.step = `${label} (${i + 1} of ${r.clips.length})`; render();
-      if (opts.voices !== false && canSpeak && (String(c.narration || "").trim() || (c.lines || []).length) && (!c.voice || c.voice_stale || opts.again)) {
+      if (opts.voices !== false && canSpeak && (String(c.narration || "").trim() || (c.lines || []).length) && (!c.voice || c.voice_remake || c.voice_missing || opts.again)) {
         toast(`Making the voice of ${label}…`);
         const v = await call("POST", `reels/${rid}/clips/${c.id}/voice`, {}).catch(() => null);
         if (v) report.voiced.push(label); else report.failed.push(`${label}: its voice`);
@@ -8804,7 +8866,7 @@ function reelMonIcons(v) {
   const here = c && clipMaker(c, site).here, busyAll = MAKE_ALL.busy === r.id;
   return !c ? "" : [
     here && !scriptOnly ? `<button type="button" class="ghost small icon-only c-make" ${c.rendering || busyAll ? "disabled" : ""} data-tip="${c.rendering ? "Building this scene on this Mac…" : "Build this scene: draw it from its template, pictures and words, and make it on this Mac"}" aria-label="Build this scene">${c.rendering ? "⏳" : "▶"}</button>` : "",
-    here && !scriptOnly ? `<button type="button" class="ghost small icon-only c-spec" data-tip="Copy scene instructions: everything needed to make this scene (frame, words, pictures, template and its settings), to give to an AI model or agent" aria-label="Copy scene instructions">📋</button>` : "",
+
     scriptOnly ? "" : `<label class="ghost-btn small icon-only" data-tip="Import this clip's video from a file on your Mac" aria-label="Import a video file">📎<input type="file" accept="video/*" class="c-file" hidden></label>`,
     `<button type="button" class="ghost small icon-only c-split" data-tip="Split this scene into 2 clips" aria-label="Split this scene">⑂</button>`,
     `<button type="button" class="ghost small icon-only c-dup" data-tip="Duplicate this scene: a copy right after it, with its words, pictures, layers, background, template and voice pick (not its video)" aria-label="Duplicate this scene">⧉</button>`,
@@ -8831,13 +8893,12 @@ function reelPageHtml(v) {
       <input id="r-title" class="re-title" value="${esc(r.title)}" aria-label="Title">
       ${phaseBadge(r)}
       <span class="grow"></span>
-      ${scriptOnly ? "" : `<button class="ghost small icon-only" id="open-dl" data-tip="Open this video's downloads folder in Finder" aria-label="Downloads folder">📥</button>`}
-      <button class="ghost small icon-only" id="open-reel" data-tip="Open this video's folder in Finder" aria-label="Video folder">📂</button>
       <button class="ghost small icon-only" id="re-import" data-tip="Import: fill this video from JSON (made by an AI agent, or exported from another video), a JSON file, another video or a plain script" aria-label="Import">⤓</button>
       <button class="ghost small icon-only" id="re-export" data-tip="Export: this whole video as JSON (its setup, images, components and every scene), to keep, share or give an AI agent" aria-label="Export">⤒</button>
+      ${scriptOnly ? "" : `<button class="ghost small icon-only" id="re-tpl" data-tip="This scene's template (Templates desk): swap any part, change its settings, cast, layers, sounds and background elements, for this scene only" aria-label="This scene's template">🧩</button>`}
+      <button class="ghost small re-warn" id="re-warn" hidden aria-label="Warnings about this video">⚠ <span class="rw-n">0</span></button>
       ${scriptOnly ? `<button id="start-making">Start making clips</button>`
-        : `<button class="ghost small icon-only" id="back-to-script" data-tip="Back to script only (nothing is deleted)" aria-label="Back to script only">📝</button>
-          <button id="build" ${ready ? "" : "disabled"} data-tip="Join the ready scenes, in the board's order, with their voices, music, crop and watermarks, into the finished video${r.final ? " (again)" : ""}. It joins the build queue: one video is built at a time, and you can keep working meanwhile">🎬 Compile</button>`}
+        : `<button id="build" ${ready ? "" : "disabled"} data-tip="Join the ready scenes, in the board's order, with their voices, music, crop and watermarks, into the finished video${r.final ? " (again)" : ""}. It joins the build queue: one video is built at a time, and you can keep working meanwhile">🎬 Compile</button>`}
     </div>
     ${r.final_stale ? `<div class="err re-stale">Clips changed since the last build. Rebuild before posting.</div>` : ""}
     ${(() => { const b = COMPILE.rid === r.id && COMPILE.p ? COMPILE.p : r.build;   // a Compile stalled, or getting ready in another page (2026-12-01)
@@ -8856,7 +8917,10 @@ function reelPageHtml(v) {
     <div class="re-board">
       ${tabBar(tabs.map(([k, l]) => [k, `${l}${k === "scenes" ? ` <span class="muted">${r.clips.length}</span>` : ""}`]), RE.btab, { attr: "btab", cls: "re-btabs", label: "The video" })}
       <div class="re-bpane" ${RE.btab === "scenes" ? "" : "hidden"}>
-      <div class="re-pane-h">${clippingView ? "Moments" : "Scenes"} <span class="muted">${r.clips.length} · ${esc(FORMATS[fmt])}${total ? ` · about ${secs(total)} s` : ""}</span>
+      <div class="re-pane-h">${clippingView ? "Moments" : "Timeline"} <span class="muted">${r.clips.length} · ${esc(FORMATS[fmt])}${total ? ` · about ${secs(total)} s` : ""}</span>
+        <span class="row tl-tools" style="gap:4px;margin-left:auto">${scriptOnly ? "" : `<button class="ghost small icon-only" id="open-dl" data-tip="Open this video's downloads folder in Finder" aria-label="Downloads folder">📥</button>`}
+          <button class="ghost small icon-only" id="open-reel" data-tip="Open this video's folder in Finder" aria-label="Video folder">📂</button>
+          ${scriptOnly ? "" : `<button class="ghost small icon-only" id="back-to-script" data-tip="Back to script only (nothing is deleted)" aria-label="Back to script only">📝</button>`}</span>
         ${scriptOnly ? "" : site?.local ? help(`Click a scene to work on it; drag to change the order (the video is joined in this order). This project's scenes are made on this Mac by ${site.name}, so there's no site to paste into: “Copy scene instructions” copies what's needed to make one, and 📎 adds a video you made. A scene can still be made on an online site (Scene → Made → Another video site or model…).`) : help(`Click a scene to work on it; drag to change the order (the video is joined in this order). Press “Copy prompt & open”, paste into ${site?.name || "the site"}, generate${fmt === "landscape" ? " in 16:9" : " in 9:16"}, then download: the studio picks up the new video by itself.`)}</div>
       <div class="rb-strip">${r.clips.map((x, i) => sceneCard(x, i, r)).join("")}
         <button type="button" class="rb-card rb-add" id="add-clip" data-tip="Add a clip at the end"><span class="rb-empty">＋</span><span class="rb-name">Add clip</span></button>
@@ -8903,6 +8967,8 @@ function wireReelPage(v) {
   $("#re-import")?.addEventListener("click", () => importVideo(r));
   if (BUSY_BUILD(r.build?.state) && !(COMPILE.rid === r.id && COMPILE.timer)) { COMPILE.p = { ...r.build, steps: [] }; watchBuild(r.id); }
   $("#re-export")?.addEventListener("click", () => exportVideo(r));
+  $("#re-tpl")?.addEventListener("click", () => { const b = $(".sc-tpl-ed"); if (b) b.click(); else toast("Pick a scene made from a template first (its Scene tab: Template)."); });   // the picked scene's template pop-up
+  refreshWarnBtn(r);
   $("#reveal")?.addEventListener("click", () => call("POST", `reels/${r.id}/reveal`, { what: "final" }));
   $$("[data-export]").forEach((b) => b.onclick = () => exportCopy(r, b.dataset.export, b));
   $$(".ex-speed").forEach((s) => { s.value = String(exportSpeed); });
@@ -9044,6 +9110,9 @@ function wireClipEdits(k, order, reorder) {
   wireEditFields($(".clip-edit .edit-fields", el), r, c, i);
   $(".c-desc", el) && ($(".c-desc", el).onchange = (e) => editStep(`Changed clip ${i + 1}'s note in “${short(r.title)}”`, base, { description: e.target.value }, { description: c.description || "" }).catch(() => {}));
   $(".c-split", el)?.addEventListener("click", () => splitClip(r, c, i));
+  $(".vo-remake", el)?.addEventListener("change", (e) => editStep(`${e.target.checked ? "Marked" : "Unmarked"} the voice of ${clipLabel(c, i)} as needing a remake in “${short(r.title)}”`, base,
+    { voice_remake: e.target.checked }, { voice_remake: !!c.voice_remake }, pagePath(), false).catch(() => {}));   // its Voice tab: Needs remake
+  $(".c-export", el)?.addEventListener("click", (e) => exportCopy(r, "clip:" + c.id, e.target.closest("button")));   // (Clip details, 2026-12-01)
   $(".c-dup", el)?.addEventListener("click", () => duplicateClip(r, c, i));
   $$("[data-sc]", el).forEach((f) => f.addEventListener("change", () => {   // a scene's own narration, text, camera, length, maker
     const k = f.dataset.sc, v = readScene(el)[k];
@@ -9214,7 +9283,7 @@ function wireClipCrop(k) {
     };
     $(".c-cropreset", ced)?.addEventListener("click", () => editStep(`Gave clip ${i + 1} of “${short(r.title)}” the video's crop and watermark again`, base,
       { crop: null, brand: null }, { crop: c.crop ?? null, brand: c.brand ?? null }, pagePath(), false).catch(() => {}));
-    $(".c-export", ced).onclick = (e) => exportCopy(r, "clip:" + c.id, e.target.closest("button"));
+
   }
 }
 // Wires a cardsPanel: ＋ Add (undoable), and on each card its name and notes (undoable steps), its own buttons and ✕.
@@ -9687,21 +9756,23 @@ const Cards_videos = (o) => (o?.videos || []).filter((x) => x && typeof x === "o
 const cardsOf = (r) => ({ images: [...(r?.images || []), ...(reelProject(r)?.images || [])], videos: [...(r?.videos || []), ...(reelProject(r)?.videos || [])] });
 const cardById = (r, id) => cardsOf(r).images.find((x) => x.id === id);
 const vcardById = (r, id) => cardsOf(r).videos.find((x) => x.id === id);
-// A scene's picture, by a card's id or (older) a Catalog id: {name, url ("" when the card has none yet), card?, image?}
+// A scene's picture, by a card's id or (older) a Catalog id: {name, url ("" when the card has none yet), card?, image?}.
+// (2026-12-01) Only the video's or its project's own: a card, or a Catalog picture one of those cards uses (older scenes
+// name pictures so); anything else (a JSON import naming one of your images) isn't shown.
 function picOf(r, id) {
   if (!id) return null;
   const c = cardById(r, id);
   if (c) return { name: c.name, url: storyPic(c), card: c, image: mediaOf("images", c.library) };
-  const im = mediaOf("images", id);
-  return im ? { name: im.name, url: "/" + im.url, image: im } : null;
+  const via = cardsOf(r).images.find((x) => x.library === id), im = via ? mediaOf("images", id) : null;
+  return im ? { name: im.name, url: "/" + im.url, card: via, image: im } : null;
 }
 // A scene's background video, by a video card's id or a Catalog id: {name, video (null when the card has none yet), card?}
-function vidRefOf(r, id) {
+function vidRefOf(r, id) {   // (2026-12-01) only the video's or its project's own: a video card, or a Catalog video one of them uses
   if (!id) return null;
   const c = vcardById(r, id);
   if (c) return { name: c.name, video: vidOf(c.video) || null, card: c };
-  const v = vidOf(id);
-  return v ? { name: v.name, video: v } : null;
+  const via = cardsOf(r).videos.find((x) => x.video === id), v = via ? vidOf(id) : null;
+  return v ? { name: v.name, video: v, card: via } : null;
 }
 // Pick one of the video's or project's picture cards for a scene (the kind asked for first). Resolves its id, "" for
 // "None", or null. "Without its background" makes the card use its picture's copy without one.
@@ -10219,9 +10290,12 @@ function sceneElements(ctx, filter = "") {
   const { settings, opts, id, kf, S_, partCss, A } = ctx, els = Array.isArray(settings.elements) ? settings.elements : [];
   if (!els.length) return "";
   const name = (n, frames) => { const nm = `${id}-${n}`; kf.push(`@keyframes ${nm}{${frames}}`); return nm; };
-  const run = (nm, dur, delay, easing = "ease-in-out", iter = "infinite") => `${nm} ${Math.max(0.05, dur).toFixed(3)}s ${easing} ${delay.toFixed(3)}s ${iter} none`;
-  const rnd = (n, k, j) => { const v = Math.sin(n * 127.1 + k * 311.7 + j * 74.7) * 43758.5453; return v - Math.floor(v); };   // the same "random" every time
+  const runBase = (nm, dur, delay, easing = "ease-in-out", iter = "infinite") => `${nm} ${Math.max(0.05, dur).toFixed(3)}s ${easing} ${delay.toFixed(3)}s ${iter} none`;
+  const rndBase = (n, k, j) => { const v = Math.sin(n * 127.1 + k * 311.7 + j * 74.7) * 43758.5453; return v - Math.floor(v); };   // the same "random" every time
   const out = els.map((e, n) => {
+    // going on from the scene before (2026-12-01): everything it does is ct seconds further on, spread as it started
+    const ec = ctx.content?.elCarry?.[n], ct = ec?.t || 0, seed = ec?.seed ?? n;
+    const rnd = (_, k, j) => rndBase(seed, k, j), run = (nm, dur, delay, easing, iter) => runBase(nm, dur, delay - ct, easing, iter);
     const b = blockOf(e.element);
     if (!b || b.kind !== "bg_element" || !EL_MOTIONS.includes(b.motion)) return "";
     const im = imageOf(e.image), url = im ? "/" + im.url : opts.preview ? SAMPLE_EL[b.motion] : "";
@@ -10240,9 +10314,9 @@ function sceneElements(ctx, filter = "") {
     const PA = {};
     if (rig?.parts.length) {
       const mv = movesOf(im ? "/" + im.url : url), P = (part, list) => { if (rig.parts.includes(part) || part === "whole") (PA[part] ||= []).push(...list); };
-      if (mv.moves?.idle?.on !== false) { const k = 1 / (Number(mv.moves?.idle?.speed) || 1); Object.entries(THING_PARTS).forEach(([part, [frames, du, easing]]) => P(part, [A(`e${n}tp${part}`, frames, du * k, 0, { iter: "infinite", fill: "none", easing: easing || "ease-in-out" })])); }
+      if (mv.moves?.idle?.on !== false) { const k = 1 / (Number(mv.moves?.idle?.speed) || 1); Object.entries(THING_PARTS).forEach(([part, [frames, du, easing]]) => P(part, [A(`e${n}tp${part}`, frames, du * k, -ct, { iter: "infinite", fill: "none", easing: easing || "ease-in-out", neg: true })])); }
       const mine = (e.moves || []).filter((m) => movementOf(m.movement)).map((m) => ({ movement: m.movement, speed: m.speed, amount: m.amount, when: "always" }));
-      ownMoves({ ...mv, custom: [...(mv.custom || []), ...mine] }, rig.parts, `e${n}`, 0, [], P, A, tagsOfPic(im ? "/" + im.url : url));
+      ownMoves({ ...mv, custom: [...(mv.custom || []), ...mine] }, rig.parts, `e${n}`, -ct, [], P, A, tagsOfPic(im ? "/" + im.url : url));
       partCss.push(`${S_} .bges${n} .bgr svg{width:100%;height:auto;display:block;overflow:visible}`);
     }
     // each copy a little out of step: its loops shifted by part of a cycle, on top of their own delay and phase (a window
@@ -10390,8 +10464,13 @@ function sceneCharRig(ctx, c) {
   const ph = phaseMoves(cc, delay, enter, D, ctx, `characters.${i}`);   // … and while it comes in, goes out or moves across, and its actions
   if (ph.length) ownMoves({ custom: ph }, rig.parts, `c${i}p`, Math.max(0, T), said, P, A, ptags);   // moves of its own
   Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .c${i} ${partSel(part)}{${anims(list)}}`));
+  hideParts(ctx, `.c${i}`, cc.hide);
 }
 const partSel = (part) => part === "whole" ? ".rig>svg" : `.p-${part}`;   // a part's CSS selector (whole: the picture itself)
+// (2026-12-01) a cast member's hidden parts (its Visibility tab): gone whatever its movements do (a part with positions,
+// like mouth, hides each of them; a part's own parts go with it)
+const hideParts = (ctx, scope, hide) => { const xs = (hide || []).filter((p) => /^[a-z][a-z0-9-]*$/.test(p)); if (!xs.length) return;
+  ctx.partCss.push(`${ctx.S_} ${scope} :is(${xs.map((p) => `.p-${p},[class^="p-${p}-"],[class*=" p-${p}-"]`).join(",")}){display:none!important}`); };
 // things: the scene's props and objects, placed by the Things block: small in the corners, one big in the centre
 // (behind the characters), beside the character, or a row by the text. Sizes are % of the frame's width.
 // Once in, a thing keeps moving (Moves: auto gives each thing a different gentle one), and a thing drawn as an SVG with
@@ -10482,7 +10561,7 @@ function sceneThingBox(ctx, u, i, w, x, y, behind) {
   const ft = fitOf(u), at = thingFitPlace(ft);
   const f = sceneThingMove(ctx, i, d, it.move, tv), mv = at + thingMoveOrigin(it.move || (val("things", "move") === "auto" ? ["sway", "float", "breathe"][i % 3] : val("things", "move")), ft);
   const rig = typeof u === "object" && u?.svg ? rigSvg(u.svg, `${id}t${i}`, "xMidYMid meet") : null, url = typeof u === "object" ? u?.url : u;
-  if (rig) { const mv0 = movesOf(u), ph = phaseMoves(it, d, 0.7, D, ctx, `things.${i}`); sceneThingParts(ctx, rig, i, d, { ...mv0, _pic: u, custom: [...(mv0.custom || []), ...ph] }); }
+  if (rig) { const mv0 = movesOf(u), ph = phaseMoves(it, d, 0.7, D, ctx, `things.${i}`); sceneThingParts(ctx, rig, i, d, { ...mv0, _pic: u, custom: [...(mv0.custom || []), ...ph] }); hideParts(ctx, `.t${i}`, it.hide); }
   const lt = rig ? "" : lottieOf(url);   // a saved LottieFiles animation: played by lottie-web (its still shows until it starts)
   const plays = tv.plays || val("things", "plays") || "loop";
   const tm = content.morphs?.things?.[i], tf = morphFilter(tm), fl = tf ? `filter:${tf} drop-shadow(0 .4cqh .8cqh rgba(0,0,0,.35));` : "";   // its own morph
@@ -11417,8 +11496,19 @@ function castPanel(st, ro, needs, ui = TPED, resetLabel = st.cast ? "↺ The who
   const members = [...Array.from({ length: nC }, (_, i) => [`c${i}`, `👤 Character ${i + 1}`]), ...Array.from({ length: nT }, (_, i) => [`t${i}`, `◆ Thing ${i + 1}`])];
   if (!members.some(([k]) => k === ui.ctab)) ui.ctab = members[0]?.[0] || "";
   const who = ui.ctab, kindOf = who[0] === "c" ? "char" : who[0] === "t" ? "thing" : "";
-  const COMPS = { char: [["place", "⌖ Place"], ["inout", "⇄ Coming in & out"], ["path", "↝ Moving across"], ["move", "▶ How it moves"], ["mvs", "↻ Movements"], ["acts", "⚡ Actions"]],
-    thing: [["place", "⌖ Place"], ["inout", "⇄ Coming in & out"], ["path", "↝ Moving across"], ["look", "✦ How it looks & moves"], ["acts", "⚡ Actions"]] };
+  const COMPS = { char: [["where", "⌖ Where"], ["motion", "⇄ Motion"], ["moves", "↻ Moves"]], thing: [["where", "⌖ Where"], ["motion", "⇄ Motion"], ["moves", "✦ Looks & moves"]] };
+  const GROUPS = { char: { where: ["place", "vis"], motion: ["inout", "path"], moves: ["move", "mvs", "acts"] }, thing: { where: ["place", "vis"], motion: ["inout", "path"], moves: ["look", "acts"] } };
+  const SEC = { place: "⌖ Place", vis: "👁 Visibility", inout: "⇄ Coming in & out", path: "↝ Moving across", move: "▶ How it moves", mvs: "↻ Movements (all through the scene)", acts: "⚡ Actions (once, at a moment)", look: "✦ How it looks & moves" };
+  const open = (ui.cOpen ||= {});
+  // (2026-12-01) its picture's parts, each shown or hidden here (a rider's legs inside a chariot): a scene's own picture's
+  // parts when it has one, else the parts a picture of its kind can have (Catalog → Templates → Movable aspects)
+  const vis = (o, kind, i) => { const own = ui.picRig?.(kind, i), tag = kind === "char" ? "character" : "thing";
+    const kindParts = [...(S.aspects || []).filter((a) => (a.tags || []).includes(tag)).map((a) => a.id), ...(kind === "char" ? ["forearm-l", "forearm-r", "shin-l", "shin-r", "held", "held-l"] : [])];   // a jointed one's too
+    const parts = [...new Set([...(own || kindParts), ...(o.hide || [])])];
+    const name = (p) => (S.aspects || []).find((a) => a.id === p)?.name || ({ "forearm-l": "Forearm, left", "forearm-r": "Forearm, right", "shin-l": "Shin, left", "shin-r": "Shin, right", held: "Held item, right hand", "held-l": "Held item, left hand" })[p] || p;
+    return `<div class="muted" style="font-size:12px;margin-bottom:6px">${own ? "The parts of its picture in this scene" : "The parts a " + tag + "'s picture can have"}: untick one to hide it here, whatever its movements do (a part inside it goes too: an arm takes its hand). ${help("Hidden only in this place: the picture itself stays whole. A rider in a chariot without legs, a character behind a desk without its lower half.")}</div>
+      ${parts.length ? `<div class="vis-list">${parts.map((p) => `<label class="check vis-row"><input type="checkbox" class="${kind === "char" ? "cc" : "ti"}-vis" data-part="${esc(p)}" ${(o.hide || []).includes(p) ? "" : "checked"} ${d}> ${esc(name(p))} <span class="muted">(${esc(p)})</span></label>`).join("")}</div>` : `<div class="muted">Its picture has no named parts.</div>`}
+      ${(o.hide || []).length && !ro ? `<button type="button" class="ghost small vis-all" style="margin-top:8px">Show every part</button>` : ""}`; };
   // its actions (2026-12-01): a movement played once at a moment of the scene (like an SFX's), plus or minus seconds
   const actions = (o, key) => { const acts = o.actions || [], moments = sfxMoments(st, needs, ui.words || []).map(([g, xs]) => [g, xs.filter(([k]) => !k.startsWith(`action:${key}.`))]).filter(([, xs]) => xs.length), mvs = (S.movements || []).filter((m) => !m.action);
     return `<div class="muted" style="font-size:12px;margin-bottom:6px">Movements it does once, at a moment: a sword chop on a word, a recoil just after the other's strike. ${help("Each plays its movement once (a keys movement like a strike suits it best), starting at a moment of the scene: its start, a word, when someone comes in, or another's action (for a reaction), plus or minus some seconds. A sound can follow an action too (SFX → Actions).")}</div>
@@ -11449,31 +11539,33 @@ function castPanel(st, ro, needs, ui = TPED, resetLabel = st.cast ? "↺ The who
         ${pts.length >= 2 ? `<div class="mo-sub">${num("mo-pa-d", 0.5, 60, 0.5, p.duration ?? 4, "4", "Takes", "s")}${num("mo-pa-s", 0, 60, 0.1, p.start, "when in", "From", "s")}<label>Speed ${easeSel("mo-pa-e", p.ease)}</label>
           <label class="check" style="margin:0" title="It turns to face the way it's going (it's mirrored while it moves left)"><input type="checkbox" class="mo-pa-f" ${p.face ? "checked" : ""} ${d}> Faces the way it goes</label></div>` : ""}</div>
       ${pts.length >= 2 ? `<div class="row" style="gap:4px;flex-wrap:wrap;margin:6px 0">${ro ? "" : Object.entries(PATH_PRESETS).map(([k, [l]]) => `<button type="button" class="ghost small mo-pre" data-pre="${k}">${l}</button>`).join("")}</div>
-        <div class="mo-pts">${pts.map((q, k) => `<div class="mo-pt" data-k="${k}"><span class="muted">${k + 1}</span><label>across <input type="number" class="mo-px" min="-20" max="120" step="1" value="${q.x}" ${d}></label><label>${yWord} <input type="number" class="mo-py" min="-20" max="120" step="1" value="${q.y}" ${d}></label>${ro || pts.length <= 2 ? "" : `<button type="button" class="mini-btn mo-pt-del" aria-label="Remove this point">✕</button>`}</div>`).join("")}</div>
+        <div class="mo-pts">${pts.map((q, k) => `<div class="mo-pt" data-k="${k}"><span class="muted">${k + 1}</span><label>across <input type="number" class="mo-px" min="-150" max="250" step="1" value="${q.x}" ${d}></label><label>${yWord} <input type="number" class="mo-py" min="-150" max="250" step="1" value="${q.y}" ${d}></label>${ro || pts.length <= 2 ? "" : `<button type="button" class="mini-btn mo-pt-del" aria-label="Remove this point">✕</button>`}</div>`).join("")}</div>
         ${ro || pts.length >= 8 ? "" : `<button type="button" class="ghost small mo-pt-add">＋ A point</button>`}` : ""}
       ${phase(o, "path", "while it moves across")}`; };
-  const comp = (k, html) => `<div class="cc-comp" data-comp="${k}" ${ui.ccomp === k ? "" : "hidden"}>${html}</div>`;
+  const secs = {}, comp = (k, html) => { secs[k] = html; return ""; };   // each part's fields, put in its tab's collapsible section below
+  const groups = () => Object.entries(GROUPS[kindOf] || {}).map(([g, ks]) => `<div class="cc-comp" data-comp="${g}" ${ui.ccomp === g ? "" : "hidden"}>${ks.filter((k) => secs[k] != null).map((k) =>
+    `<details class="cc-sec" data-sec="${k}" ${open[k] ? "open" : ""}><summary>${SEC[k]}</summary><div class="cc-sec-b">${secs[k]}</div></details>`).join("")}</div>`).join("");
   let body = "";
   if (kindOf === "char") { const i = Number(who.slice(1)), c = cs?.[i] || {}, cur = c.block || st.slots.character, b = blockOf(cur);
     body = `<div class="cast-c" data-cc="${i}">` + comp("place", `<div class="ss-grid">${rng("cc-x", "Across", ...lyRange("characters.0", "x"), 1, c.x ?? defX(nC, i))}${rng("cc-lift", "Raised", ...lyRange("characters.0", "y"), 1, c.lift ?? 0)}${rng("cc-size", "Size", ...lyRange("characters.0", "size"), 1, c.size ?? 55)}${look(c, "cc")}
         <label>Comes in after</label><span class="row" style="gap:6px"><input type="number" class="cc-delay" min="0" max="30" step="0.1" value="${c.delay ?? ""}" placeholder="${(i * 0.25).toFixed(2)}" ${d} style="width:80px"> s</span>
         <label>Faces</label><label class="check" style="margin:0"><input type="checkbox" class="cc-flip" ${c.flip ? "checked" : ""} ${d}> The other way</label></div>
         <div class="muted" style="font-size:12px;margin-top:6px">Or drag it into place in 📐 Layers (on the left), where the order front to back is set too.</div>`)
-      + comp("inout", inout(c)) + comp("path", pathPart(c, "raised"))
+      + comp("inout", inout(c)) + comp("path", pathPart(c, "raised")) + comp("vis", vis(c, "char", i))
       + comp("move", `<div class="muted" style="font-size:12px;margin-bottom:6px">How this character moves once it's in: ${esc(kindNote("character"))}</div>
         <div class="tpe-blocks">${charBlocks.map((x) => `<button type="button" class="tpe-blk cc-blk ${x.id === cur ? "on" : ""}" data-blk="${esc(x.id)}" ${ro ? "disabled" : ""} data-tip="${esc(x.note || "")}"><b>${esc(x.name)}</b><span class="muted">${x.builtin ? "built in" : "yours"}</span></button>`).join("")}</div>
         ${b && (b.settings || []).length ? `<div class="re-pane-h" style="margin-top:10px">${esc(b.name)}: its settings for this character</div>${blockSettingsFields(b, { ...(c.block ? {} : st.settings.character || {}), ...(c.settings || {}) }, "data-ccs", ro)}` : ""}`)
       + comp("mvs", `<div class="muted" style="font-size:12px;margin-bottom:6px">Movements it does all through the scene (on top of its picture's own). For movements only while it comes in, goes out or moves across, see those tabs.</div>
         <div class="row" style="gap:6px;flex-wrap:wrap">${(c.moves || []).map((m, k) => `<span class="tag-chip">${esc(movementOf(m)?.name || m)}${ro ? "" : ` <button type="button" class="mini-btn cc-mv-del" data-k="${k}" aria-label="Take it off">✕</button>`}</span>`).join("") || `<span class="muted" style="font-size:12px">None of its own.</span>`}
-        ${ro || (c.moves || []).length >= 6 ? "" : `<select class="cc-mv-add" style="width:auto"><option value="">＋ A movement…</option>${(S.movements || []).filter((m) => !m.action && !(c.moves || []).includes(m.id)).map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("")}</select>`}</div>`) + comp("acts", actions(c, `characters.${i}`)) + `</div>`; }
+        ${ro || (c.moves || []).length >= 6 ? "" : `<select class="cc-mv-add" style="width:auto"><option value="">＋ A movement…</option>${(S.movements || []).filter((m) => !m.action && !(c.moves || []).includes(m.id)).map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("")}</select>`}</div>`) + comp("acts", actions(c, `characters.${i}`)) + groups() + `</div>`; }
   if (kindOf === "thing") { const i = Number(who.slice(1)), t = items[i] || {}, tb = blockOf(st.slots.things), own = (tb?.settings || []).filter((x) => THING_OWN.includes(x.key));
     body = `<div class="cast-t" data-ti="${i}">` + comp("place", `<div class="ss-grid">${rng("ti-x", "Across", ...lyRange("things.0", "x"), 1, t.x ?? 50)}${rng("ti-y", "Down", ...lyRange("things.0", "y"), 1, t.y ?? 70)}${rng("ti-size", "Size", ...lyRange("things.0", "size"), 1, t.size ?? 18, "% wide")}${look(t, "ti")}
         <label>Comes in after</label><span class="row" style="gap:6px"><input type="number" class="ti-delay" min="0" max="30" step="0.1" value="${t.delay ?? ""}" ${d} placeholder="auto" style="width:80px"> s</span></div>
         ${Object.keys(t).some((k) => ["x", "y", "size"].includes(k)) ? "" : `<div class="muted" style="font-size:12px">Until you move a slider (or drag it in 📐 Layers, on the left) it goes where “${esc(tb?.name || "?")}” puts things. ${help("The scene's things in order (its Images tab: first, second…).")}</div>`}
         ${Object.keys(t).length && !ro ? `<button type="button" class="ghost small ti-reset" style="margin-top:8px">↺ All of this thing as its block</button>` : ""}`)
-      + comp("inout", inout(t)) + comp("path", pathPart(t, "down"))
+      + comp("inout", inout(t)) + comp("path", pathPart(t, "down")) + comp("vis", vis(t, "thing", i))
       + comp("look", `<div class="ss-grid"><label>Keeps moving</label><select class="ti-move" ${d}><option value="">As its block (${esc(blockOf(st.slots.things) ? fillMove(st) : "?")})</option>${["still", "float", "sway", "wiggle", "breathe", "spin", "tilt", "pulse"].map((m) => `<option ${t.move === m ? "selected" : ""}>${m}</option>`).join("")}</select></div>
-        ${own.length ? blockSettingsFields({ ...tb, settings: own }, { ...(st.settings.things || {}), ...(t.settings || {}) }, "data-tis", ro) : ""}`) + comp("acts", actions(t, `things.${i}`)) + `</div>`; }
+        ${own.length ? blockSettingsFields({ ...tb, settings: own }, { ...(st.settings.things || {}), ...(t.settings || {}) }, "data-tis", ro) : ""}`) + comp("acts", actions(t, `things.${i}`)) + groups() + `</div>`; }
   if (!kindOf) body = `<div class="muted">No characters or things: set how many above.</div>`;
   const thBlocks = TPL().blocks.filter((b) => b.kind === "things");
   return `<div class="cast-box"><div class="muted" style="font-size:12px;margin-bottom:8px">Who and what is in a scene made with this template, and how each one comes in, moves and goes out. Scenes give the pictures (their Images tab). The first character speaks.</div>
@@ -11539,6 +11631,7 @@ function wireCastPanel(root, st, ro, needs, changed, redraw, ui = TPED, reset = 
   if (!box) return;
   $(".cast-who", box).onchange = (e) => { ui.ctab = e.target.value; redraw(); };
   wireTabBar(box, "ccomp", (k) => { ui.ccomp = k; }, { panes: [".cc-comp", "data-comp"] });
+  box.addEventListener("toggle", (e) => { const d = e.target; if (d.classList?.contains("cc-sec")) (ui.cOpen ||= {})[d.dataset.sec] = d.open; }, true);   // a part kept open as it's drawn again
   const tidy = () => {
     const t = st.cast?.things;
     if (t?.items) { t.items = t.items.map((x) => x || {}); while (t.items.length && !Object.keys(t.items.at(-1)).length) t.items.pop(); if (!t.items.length) delete t.items; }
@@ -11569,6 +11662,7 @@ function wireCastPanel(root, st, ro, needs, changed, redraw, ui = TPED, reset = 
     if (tr) { const i = Number(tr.closest(".cast-t").dataset.ti); thingAt(i); st.cast.things.items[i] = {}; tidy(); changed(); redraw(); return; }
     const m = memberOf(e.target);
     if (!m) return;
+    if (e.target.closest(".vis-all")) { delete m.o.hide; putBack(m); tidy(); changed(); redraw(); return; }   // its Visibility: every part again
     if (e.target.closest(".act-add")) { const mv = (S.movements || []).find((x) => !x.action && (x.steps || []).some((s) => s.kind === "keys")) || (S.movements || []).find((x) => !x.action); m.o.actions = [...(m.o.actions || []), { move: mv.id, when: "start", offset: 0.5 }]; putBack(m); changed(); redraw(); return; }
     const ad = e.target.closest(".act-del");
     if (ad) { m.o.actions = m.o.actions.filter((_, k) => k !== Number(ad.dataset.k)); if (!m.o.actions.length) delete m.o.actions; putBack(m); tidy(); changed(); redraw(); return; }
@@ -11602,10 +11696,12 @@ function wireCastPanel(root, st, ro, needs, changed, redraw, ui = TPED, reset = 
       if (t.classList.contains("cc-rot")) { if (Number(t.value)) o.rotate = Number(t.value); else delete o.rotate; }
       if (t.classList.contains("cc-op")) { if (Number(t.value) < 100) o.opacity = Number(t.value); else delete o.opacity; }
       if (t.classList.contains("cc-flip")) { if (t.checked) o.flip = true; else delete o.flip; }
+      if (t.classList.contains("cc-vis")) { const set = new Set(o.hide || []); if (t.checked) set.delete(t.dataset.part); else set.add(t.dataset.part); if (set.size) o.hide = [...set]; else delete o.hide; }   // its Visibility
       if (t.classList.contains("cc-mv-add")) { if (t.value) { o.moves = [...(o.moves || []), t.value]; putBack(m); tidy(); changed(); redraw(); } return; }
       if (t.hasAttribute("data-ccs")) { const b = blockOf(o.block) || blockOf(st.slots.character), sdef = (b?.settings || []).find((x) => x.key === t.dataset.ccs); if (sdef) { o.settings = { ...(o.settings || {}) }; o.settings[sdef.key] = sdef.type === "number" ? Number(t.value) : t.value; } }
     } else {
       num("ti-x", "x"); num("ti-y", "y"); num("ti-size", "size"); num("ti-delay", "delay");
+      if (t.classList.contains("ti-vis")) { const set = new Set(o.hide || []); if (t.checked) set.delete(t.dataset.part); else set.add(t.dataset.part); if (set.size) o.hide = [...set]; else delete o.hide; }   // its Visibility
       if (t.classList.contains("ti-rot")) { if (Number(t.value)) o.rotate = Number(t.value); else delete o.rotate; }
       if (t.classList.contains("ti-op")) { if (Number(t.value) < 100) o.opacity = Number(t.value); else delete o.opacity; }
       if (t.classList.contains("ti-move")) { if (t.value) o.move = t.value; else delete o.move; }
@@ -11653,6 +11749,9 @@ function sceneDiff(t, st) {
 }
 function tplEditorGrid(ed) {
   const { st, ro, ui } = ed, scene = ed.mode === "scene", t = ed.base, needs = tplNeeds(st);
+  // the scene pop-up knows each cast member's picture: its Visibility lists that picture's own parts (2026-12-01)
+  ui.picRig = (kind, i) => { const c0 = ed.content?.(), u = kind === "char" ? c0?.chars?.[i] : c0?.things?.[i], url = typeof u === "string" ? u : u?.url;
+    const im = url && (S.images || []).find((y) => url === "/" + y.url || url.endsWith("/" + y.url)); return im?.rig?.length ? im.rig : null; };
   if (ui.slot === "character" || ui.slot === "things") ui.slot = "cast";
   if (!TPL_SLOTS.includes(ui.slot) && !["cast", "layers", "sfx"].includes(ui.slot)) ui.slot = "layout";
   const k0 = ui.slot, lyOn = k0 === "layers", sfxOn = k0 === "sfx", slotOn = TPL_SLOTS.includes(k0), b0 = slotOn ? blockOf(st.slots[k0]) : null, off = slotOn ? offBlock(k0) : null;
@@ -11783,26 +11882,30 @@ function elementsPanel(ed) {
   if (!Number.isInteger(ui.eltab) || ui.eltab >= els.length) ui.eltab = els.length ? els.length - 1 : 0;
   if (!["pic", "act"].includes(ui.elcomp)) ui.elcomp = "pic";
   const e = els[ui.eltab], b = e && blockOf(e.element), im = e && imageOf(e.image);
-  const label = (x, i) => `${i + 1}. ${isComp && x.name ? x.name + " · " : ""}${blockOf(x.element)?.name || "?"} · ${imageOf(x.image)?.name || "no picture yet"}`;
-  const add = ro || els.length >= max ? "" : `<select class="el-add" style="width:auto" aria-label="Add an element"><option value="">＋ ${isComp ? "A new element" : "An element"}…</option>${blocks.map((x) => `<option value="${esc(x.id)}">${KIND_ICON.bg_element} ${esc(x.name)}</option>`).join("")}</select>`;
+  // a scene: only the video's or project's ready elements and its template's (2026-12-01); one that isn't won't show
+  const okHere = (x) => !scene || (ed.compEls?.() || []).concat(ed.base?.elements || []).some((y) => y.element === x.element && (y.image || "") === (x.image || ""));
+  const label = (x, i) => `${i + 1}. ${okHere(x) ? "" : "⚠ "}${isComp && x.name ? x.name + " · " : ""}${blockOf(x.element)?.name || "?"} · ${imageOf(x.image)?.name || "no picture yet"}`;
+  const add = ro || els.length >= max || scene ? "" : `<select class="el-add" style="width:auto" aria-label="Add an element"><option value="">＋ ${isComp ? "A new element" : "An element"}…</option>${blocks.map((x) => `<option value="${esc(x.id)}">${KIND_ICON.bg_element} ${esc(x.name)}</option>`).join("")}</select>`;
   const groups = [...new Set(ready.map((x) => x.group))];   // ready ones (Components → Elements of this video and its project)
   const fromReady = ro || els.length >= max || !ready.length ? "" : `<select class="el-from" style="width:auto" aria-label="Add a ready element" data-tip="Ready elements from Components → Elements (a picture with its action and settings)"><option value="">＋ A ready one…</option>${groups.map((g) => `<optgroup label="${esc(g)}">${ready.map((x, k) => x.group !== g ? "" : `<option value="${k}">${esc(x.name || blockOf(x.element)?.name || "?")} · ${esc(imageOf(x.image)?.name || "no picture")}</option>`).join("")}</optgroup>`).join("")}</select>`;
   const head = `<div class="muted" style="font-size:12px;margin:6px 0">${isComp ? "Ready background elements, each a picture with an action, its settings and a name, for scenes to pick (their ✎ template pop-up → 🏞 Background → Elements → ＋ A ready one). For different pictures in one sky (a crow and a sparrow), add the same action twice, each with its own picture."
-    : `Things moving in the background so it feels alive: birds flying across, stars twinkling, the sun shining. Each is an action from Catalog → Template blocks → BG elements, with a picture you choose. They're part of the background: behind the characters and things.${ready.length ? " ＋ A ready one adds one from Components → Elements." : ""}`}</div>`;
+    : `Things moving in the background so it feels alive: birds flying across, stars twinkling, the sun shining. Each is an action from Catalog → Template blocks → BG elements, with a picture you choose. They're part of the background: behind the characters and things.${scene ? " A scene uses this video's and its project's ready ones (＋ A ready one, from Components → Elements): make new ones there." : ready.length ? " ＋ A ready one adds one from Components → Elements." : ""}`}</div>`;
   if (!e) return `<div class="el-box">${head}<div class="empty" style="margin:6px 0">No elements yet.</div><div class="row" style="gap:6px;flex-wrap:wrap">${fromReady}${add}</div></div>`;
+  const notOk = !okHere(e) ? `<div class="tp-check" style="margin:6px 0">⚠ This one isn't in this video's or its project's Components → Elements (nor its template's), so it isn't shown. Add it there, or take it off.</div>` : "";
   const q = ui.elq || "", { want, not } = searchWords(q), pics = (S.images || []).filter((x) => !x.hidden && (() => { const t = [x.name, ...(x.tags || [])].join(" ").toLowerCase(); return want.every((w) => t.includes(w)) && !not.some((w) => t.includes(w)); })()).slice(0, 60);
   const comp = (k, html) => `<div class="el-comp" data-elc="${k}" ${ui.elcomp === k ? "" : "hidden"}>${html}</div>`;
   return `<div class="el-box">${head}
     <div class="ss-grid"><label>Showing</label><select class="el-who">${els.map((x, i) => `<option value="${i}" ${i === ui.eltab ? "selected" : ""}>${esc(label(x, i))}</option>`).join("")}</select></div>
+    ${isComp ? "" : `<div class="ss-grid"><label>Across cuts ${help("When the scene before has an element with this same picture and action, this one can go on from where it was (clouds keep drifting, birds keep flying, lights keep their timing) instead of starting again. One only this scene has starts at the cut.")}</label><select class="el-carry" ${d}>${CARRY.map(([k, l]) => `<option value="${k}" ${(e.carry || "place") === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>`}
     ${isComp ? `<div class="ss-grid"><label>Name</label><input class="el-name" maxlength="80" value="${esc(e.name || "")}" placeholder="${esc(b?.name || "Its name")}, e.g. Crows, Night stars" ${d}></div>` : ""}
-    <div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0">${fromReady}${add}${ro ? "" : `<button type="button" class="ghost small danger el-del">Take this one off</button>`}
+    ${notOk}<div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0">${fromReady}${add}${ro ? "" : `<button type="button" class="ghost small danger el-del">Take this one off</button>`}
       ${scene && !ro && !sameJson(els, ed.base.elements || []) ? `<button type="button" class="ghost small el-reset">↺ As the template</button>` : ""}</div>
     ${tabBar([["pic", "🖼 Picture"], ["act", "▶ Action"]], ui.elcomp, { attr: "elcomp", cls: "imp-tabs tpe-itabs cast-tabs", label: "Its parts" })}
     ${comp("pic", `<div class="row" style="gap:10px;align-items:center;margin:8px 0">${im ? `<img src="/${esc(im.url)}" alt="" class="el-now">` : `<span class="el-now el-none">?</span>`}<span><b>${esc(im?.name || "No picture yet")}</b><br><span class="muted" style="font-size:12px">${im ? (im.transparent === false ? "It has a background, so it shows as a box: one without a background looks better." : "") : "Scenes leave it out until it has one (previews show a sample)."}</span></span>
         ${im && !ro ? `<button type="button" class="ghost small el-nopic" style="margin-left:auto">No picture</button>` : ""}</div>
-      ${ro ? "" : `<input type="search" class="el-q" placeholder="Search your images (-word leaves out)…" value="${esc(q)}"><div class="el-pics">${pics.map((x) => `<button type="button" class="el-pic ${x.id === e.image ? "on" : ""}" data-elpic="${esc(x.id)}" data-tip="${esc(x.name)}"><img src="/${esc(x.url)}" alt="" loading="lazy"></button>`).join("") || `<div class="muted" style="font-size:12px">Nothing matches.</div>`}</div>`}`)}
+      ${ro || scene ? (scene && !ro ? `<div class="muted" style="font-size:12px">Its picture is the ready element's (Components → Elements). For another picture, add another ready one.</div>` : "") : `<input type="search" class="el-q" placeholder="Search your images (-word leaves out)…" value="${esc(q)}"><div class="el-pics">${pics.map((x) => `<button type="button" class="el-pic ${x.id === e.image ? "on" : ""}" data-elpic="${esc(x.id)}" data-tip="${esc(x.name)}"><img src="/${esc(x.url)}" alt="" loading="lazy"></button>`).join("") || `<div class="muted" style="font-size:12px">Nothing matches.</div>`}</div>`}`)}
     ${comp("act", `<div class="muted" style="font-size:12px;margin:6px 0">What it does. ${help("The actions are BG elements blocks in Catalog → Template blocks; make your own there (⧉ Duplicate) to keep settings you like.")}</div>
-      <div class="tpe-blocks">${blocks.map((x) => `<button type="button" class="tpe-blk el-blk ${x.id === e.element ? "on" : ""}" data-elb="${esc(x.id)}" aria-pressed="${x.id === e.element}" ${d} data-tip="${esc(x.note || "")}"><b>${esc(x.name)}</b><span class="muted">${x.builtin ? "built in" : "yours"}</span></button>`).join("")}</div>
+      <div class="tpe-blocks">${blocks.filter((x) => !scene || x.id === e.element).map((x) => `<button type="button" class="tpe-blk el-blk ${x.id === e.element ? "on" : ""}" data-elb="${esc(x.id)}" aria-pressed="${x.id === e.element}" ${scene ? "disabled" : d} data-tip="${esc(x.note || "")}"><b>${esc(x.name)}</b><span class="muted">${x.builtin ? "built in" : "yours"}</span></button>`).join("")}</div>
       ${b ? `<div class="re-pane-h" style="margin-top:10px">${esc(b.name)}: its settings here</div>${blockSettingsFields(b, e.settings || {}, "data-els", ro)}` : ""}
       ${e.settings && Object.keys(e.settings).length && !ro ? `<button type="button" class="ghost small el-sreset" style="margin-top:8px">↺ The action's own settings</button>` : ""}
       ${elementMovesHtml(e, im, ro)}`)}
@@ -11839,6 +11942,7 @@ function wireElements(root, ed, changed) {
       if (x) { const { name, group, ...rest } = x; st.elements = [...(st.elements || []), JSON.parse(JSON.stringify(rest))]; ui.eltab = st.elements.length - 1; ui.elcomp = "pic"; redraw(); }
     }
     const x = cur(), row = t.closest(".elm-row");
+    if (x && t.matches(".el-carry")) { if (t.value === "place") delete x.carry; else x.carry = t.value; changed(); return; }   // across cuts (2026-12-01)
     if (x && row && t.matches(".elm-mv")) { x.moves[Number(row.dataset.k)].movement = t.value; changed(); }
   });
   box.addEventListener("click", (e) => {
@@ -11948,7 +12052,7 @@ async function sendSfxTimes(r) {
     clips[c.id] = times;
   }
   if (Object.keys(clips).length || Object.keys(camera_notes).length) await call("POST", `reels/${r.id}/sfx-times`, { clips, ...(Object.keys(camera_notes).length ? { camera_notes } : {}) }).catch(() => null);
-  if (missed.length) toast(`⚠ Camera: its moment isn't in ${missed.join(", ")}; it used its seconds there`);
+  if (missed.length) Object.keys(WARN_CACHE).forEach((k) => delete WARN_CACHE[k]);   // (its note shows in the video's ⚠)
 }
 
 function renderTemplatePage(key) {

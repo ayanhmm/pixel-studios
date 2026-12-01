@@ -206,3 +206,11 @@ curl -s -X POST $B/reels/<rid>/publish/instagram/<ig-account-id>/upload
 **2026-12-01 (library tags):** `POST /api/library` also takes `tags` (list or comma-separated; at most 12 of 30 characters, lower-cased); left out on an edit keeps them, `[]` clears them.
 
 **2026-12-01 (scenes that move):** rigged part names may have digits (`ps-e1-wing-l`); a picture's `moves.custom` entries may have `element` (e1…e99), `from`/`to` (0–600 s, to > from) and `after` (0–59); at most 60 custom moves.
+
+**2026-12-01 (element carry):** a scene's or template's `elements[n]` may have `carry`: place (default, not kept), any or never.
+
+**2026-12-01 (only the video's or project's own):** `POST /api/reels/<id>/clips/<cid>` refuses (400) `images` naming a picture that isn't a card of the video or project (nor a Catalog picture one of them uses), a `bg.video` that isn't one of their video cards (or a Catalog video one uses), and `elements` that aren't their ready ones (Components → Elements, same action and picture) or the template's. Imports ask instead (add / skip); the import summary counts `videos_added` and `elements_added` too.
+
+**2026-12-01 (Needs remake):** a clip's `voice_remake` (true/false; `POST /api/reels/<id>/clips/<cid>`). Compile and making every scene (`?make=all`) only make a new voice for a scene that has one when it's true ; it's set by itself when an edit changes what the scene says (narration, lines, emotion, intensity, speed, pause_after or voice_pick) unless that edit sends `voice_remake` itself, and any new voice (`POST …/clips/<cid>/voice`) clears it. Send `voice_remake: false` with an edit to keep the old voice.
+
+**2026-12-01 (missing recordings):** a clip (as answered) has `voice_missing: true` when its voice's recording isn't in the audio library or its file is gone, and `file_missing: true` when its video file is gone. Compile and `?make=all` make such a voice (and a template scene whose video is gone) again; a build refuses (400 "Not built: …") while a ready scene's voice recording or video file is missing, instead of building it silent or without it.

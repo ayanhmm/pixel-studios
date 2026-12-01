@@ -324,6 +324,7 @@ final class Videos {
         for (String k : m.keySet()) if (!List.of("video", "start", "motion", "same").contains(k)) return "bg: unknown part '" + k + "' (video, start, motion, same)";
         if (m.get("same") != null && !(m.get("same") instanceof Boolean)) return "bg: same is true (the scene before's background, kept without a transition) or false";
         if (U.truthy(m, "video") && !Store.VIDEOS.containsKey(U.str(m, "video")) && (reel == null || Cards.videoCard(reel, U.str(m, "video")) == null)) return "bg: no video or video card '" + U.str(m, "video") + "'";
+        if (reel != null && U.truthy(m, "video") && !Cards.ownVideo(reel, U.str(m, "video"))) return "bg: '" + U.str(m, "video") + "' isn't one of this video's or its project's videos (add it to the video's Videos first)";   // (2026-12-01)
         if (m.get("start") != null && (!(m.get("start") instanceof Number n) || n.doubleValue() < 0 || n.doubleValue() > 36000)) return "bg: start is seconds into the video";
         if (motions(m.get("motion")) == null) return "bg: motion is one or a list (at most 6) of " + String.join(", ", MOTIONS);
         return null;

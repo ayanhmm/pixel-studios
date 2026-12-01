@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "pixel-studios-project",
   "title": "A Pixel Studios project",
-  "description": "A whole new project as one document: what New project → Import from JSON takes (POST /api/projects/import). Its settings, its common images (characters, places and things every video can use) and its videos, each in the video format (/video-format.json). Only project.name and project.site are needed; everything else is optional. Sites, pictures, sounds and templates are named by their name (or id); a name that isn't found becomes an issue to fix before importing (pick the nearest one, add it without a picture, or leave it out), so nothing is imported half-understood.",
+  "description": "A whole new project as one document: what New project → Import from JSON takes (POST /api/projects/import). Its settings, its common images (characters, places and things every video can use) and its videos, each in the video format (/video-format.json). Only project.name and project.site are needed; everything else is optional. Sites, pictures, sounds and templates are named by their name (or id); a name that isn't found becomes an issue to fix before importing (pick the nearest one, add it without a picture, or leave it out), so nothing is imported half-understood. Its videos' scenes only use the project's or that video's own pictures, videos and ready background elements: see the video format (Only the video's or its project's own (2026-12-01): a scene's pictures must be the video's or project's cards (a Catalog picture one of those cards uses also counts), its bg.video one of their video cards, and its own elements ready ones from their Components → Elements (or its template's own). A picture, video or element named here that isn't is an issue: add it to this video (the default: a card, a video card or a ready element is made) or leave it out of the scene. Through the API such a scene is refused; one that has them anyway (older data) doesn't show them.)",
   "type": "object",
   "required": [
     "project"
@@ -422,7 +422,7 @@
     "videos": {
       "type": "array",
       "maxItems": 200,
-      "description": "Its videos, each a whole video in the video format (/video-format.json: title, script, setup, templates, music, images, scenes…), plus stage: \"script\" to park one as a script only (default: making). A video's scenes can name the project's images too.",
+      "description": "Its videos, each a whole video in the video format (/video-format.json: title, script, setup, templates, music, images, scenes…), plus stage: \"script\" to park one as a script only (default: making). A video's scenes can name the project's images too. Their scenes only use this project's or that video's own pictures, background videos and ready background elements (Components → Elements): list them in images / the video's elements first.",
       "items": {
         "type": "object"
       }

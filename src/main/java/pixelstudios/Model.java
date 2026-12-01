@@ -126,6 +126,9 @@ public final class Model {
         Scenes.addEffective(out, reel, clip);   // its maker and camera, or the video's / project's
         Map<String, Object> vo = U.map(clip.get("voice"));   // its voice says other words than the scene now has (made before a change)
         if (U.truthy(vo, "said")) out.put("voice_stale", !U.str(vo, "said").equals(Voice.said(clip)));
+        // (2026-12-01) its voice recording or its made video is gone (Recently deleted, or the file missing): made again at Compile
+        if (!vo.isEmpty()) { Map<String, Object> a = Store.AUDIO.get(U.str(vo, "audio")); if (a == null || !java.nio.file.Files.isRegularFile(Config.UD.resolve(U.str(a, "file")))) out.put("voice_missing", true); }
+        if (U.truthy(clip, "original") && !java.nio.file.Files.isRegularFile(Config.UD.resolve(U.str(clip, "original")))) out.put("file_missing", true);
         String camera = U.str(out, "camera_effective").strip();
         out.put("full_prompt", isClipping(project) ? clippingPrompt(reel, project, U.str(clip, "prompt"))
                 : fullPrompt(project, U.str(clip, "prompt")) + (story.isEmpty() ? "" : ". " + story) + (camera.isEmpty() ? "" : ". Camera: " + camera));

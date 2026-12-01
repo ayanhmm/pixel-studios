@@ -57,6 +57,19 @@ final class Builds {
         }
         if (!busy.isEmpty()) return "Not built: " + String.join(", ", busy) + " isn't ready yet, so it would be left out. Build again in a moment.";
         if (ready == 0) return "No ready clips to build (or every clip is left out).";
+        // (2026-12-01) a scene whose voice recording is gone (in Recently deleted, or its file missing) would be built silent
+        List<String> mute = new ArrayList<>();
+        for (int i = 0; i < clips.size(); i++) {
+            Map<String, Object> c = clips.get(i), v = U.map(c.get("voice"));
+            if (v.isEmpty() || U.truthy(U.map(c.get("edit")), "skip") || !U.str(c, "status").equals("ready")) continue;
+            Map<String, Object> a = Store.AUDIO.get(U.str(v, "audio"));
+            if (a == null || !java.nio.file.Files.isRegularFile(Config.UD.resolve(U.str(a, "file")))) mute.add("scene " + (i + 1));
+        }
+        List<String> gone = new ArrayList<>();   // a ready scene whose video file is gone
+        for (int i = 0; i < clips.size(); i++) { Map<String, Object> c = clips.get(i);
+            if (!U.truthy(U.map(c.get("edit")), "skip") && U.str(c, "status").equals("ready") && U.truthy(c, "original") && !java.nio.file.Files.isRegularFile(Config.UD.resolve(U.str(c, "original")))) gone.add("scene " + (i + 1)); }
+        if (!gone.isEmpty()) return "Not built: the video file of " + String.join(", ", gone) + " is missing. Compile makes a scene from a template again; for one made on a site, add its video again (📎).";
+        if (!mute.isEmpty()) return "Not built: the voice recording for " + String.join(", ", mute) + " is missing (moved to Recently deleted, or its file is gone), so it would be silent. Make its voice again (its Voice tab → 🎙 Make it again, or tick Needs remake and Compile), then build again.";
         return null;
     }
 

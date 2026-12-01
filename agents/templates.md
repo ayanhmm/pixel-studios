@@ -64,7 +64,8 @@ A template in `/state` looks like this: `{id, name, note, slots: {slot: block id
 | `moves` | up to 6 movement ids | Catalog movements **made of steps** it does throughout (actions like `walk`, `wave`, `talk` are refused) |
 | `enter` | `{style, duration 0.1–10, ease?, moves?}` | Its way in |
 | `exit` | `{style, at: s before the end 0–60, duration, ease?, moves?}` | Its way out |
-| `path` | `{points: [{x, y}] 2–8 (each -20–120), duration 0.5–60, mode: once / loop / pingpong, start 0–60, ease?, face?, moves?}` | Moves across the frame. For characters, `y` is how far it's raised. |
+| `hide` | `[part names]` (characters and things, at most 40) | Parts of its picture hidden in this place, whatever its movements do (a rider in a chariot: `["leg-l","leg-r","shin-l","shin-r"]`); a part inside one goes with it. |
+| `path` | `{points: [{x, y}] 2–8 (each -150–250: off screen is fine, so a wide picture can start and end fully outside), duration 0.5–60, mode: once / loop / pingpong, start 0–60, ease?, face?, moves?}` | Moves across the frame. For characters, `y` is how far it's raised. |
 | `rotate`, `opacity`, `z` | -180–180, 5–100, 0–99 | Turn, see-through, order (higher is in front) |
 
 **`cast.things`** = `{count 0–30, size 25–300, max 0–30, items: [...]}`. Each item goes with the scene's `images.things[n]`:
@@ -156,7 +157,7 @@ Everything below lives on the clip, in `POST /api/reels/<rid>/clips/<cid>` or in
 
 ## 6. Making your own templates
 
-**When:** only when the owner asks for new or custom templates (e.g. "use customised templates in this scene"), or a User's instruction says so. Otherwise pick from the existing ones.
+**When (owner's rule since 2026-12-01, User instructions "Make and reuse my own templates"):** whenever a kind of scene will come back (two warriors facing off, a hero's signature move, two armies, a narrator hook), make it a template and save it instead of rebuilding the setup with per-scene overrides. First check the project's and the series' own templates and reuse or improve them. Put everything the role needs into the template: cast placement and size, entrances, idle moves, actions timed on the line (`word:first`, `word:last`, `action:…`, so they fit any line in that role), camera with `when`, caption position, background zoom, elements and SFX. A scene then only names the template and its pictures; it gives its own cast only when its words need different timing (two people acting on two named words). Example series: Mahabharata · Hero's conch (t-f84246), · Two heroes (t-3c9030), · Armies face off (t-00727b), · Shaken army (t-6eb78b) in Mythology.
 
 1. **Copy a template from the video's family:** `POST /api/templates {from: <template id>, name: "<Series> · <role>", note: "<what it does, in one sentence>", slots?: {slot: block id}, settings?: {slot: {key: value}}}`. Names are unique; use the series name plus the role, e.g. "Salt March · Marchers". Returns the template with its `id`. Built-in templates can't be changed; yours can, with `{id, …}`.
 2. **Give it a cast** if it needs placed or moving members: `POST /api/templates {id, cast}` (section 4).

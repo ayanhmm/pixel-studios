@@ -396,11 +396,13 @@ final class Voice {
                 if (words != null && !words.isEmpty()) v.put("words", words);
                 v.put("said", said(clip));   // what it said, so Compile can tell when the scene's words changed since
                 clip.put("voice", v);
+                clip.remove("voice_remake");   // (2026-12-01) made again: its Needs remake is done
                 // the scene lasts as long as its voice (plus a short breath), unless the owner set its length by hand
                 if (!clip.containsKey("length") || U.truthy(clip, "length_auto")) {
                     clip.put("length", Math.round((dur + 0.8) * 10) / 10.0);
                     clip.put("length_auto", true);
                 }
+                Store.saveClip(reel, clip);   // (2026-12-01) the scene's own file too: saved only in the video's, its new voice was lost at a restart
                 Store.saveReel(reel);
                 return Api.Resp.ok(Model.clipOut(reel, clip));
             }
