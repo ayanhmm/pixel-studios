@@ -57,6 +57,34 @@ export async function run() {
     }
     return ts.length > 0 && !bad.length || `${ts.length} templates; ${bad.join("; ")}`;
   });
+  // (2026-12-02) Ayan's eight: the big text in the Layers' order, a template's motion on top, the Custom layout
+  const draw = (slots, settings, more = {}) => sceneDoc(slots, settings, { place: SAMPLE.place, chars: SAMPLE.chars.slice(0, 2).map(svgChar), things: [], text: "Hello there", narration: "one two three", ...more }, { duration: 5, preview: true });
+  const base = () => { const t = (TPL().templates || []).find((x) => x.id === "two-characters") || TPL().templates[0]; return { slots: { ...t.slots }, settings: JSON.parse(JSON.stringify(t.settings || {})) }; };
+  await check("the big text can go behind a picture (drawn with the pictures)", () => {
+    const b = base(); b.slots.big_text = (TPL().blocks.find((x) => x.kind === "big_text" && x.builtin && x.motion === "fade") || TPL().blocks.find((x) => x.kind === "big_text" && x.motion !== "none")).id;
+    const front = draw(b.slots, b.settings).html;
+    const back = draw(b.slots, { ...b.settings, cast: { characters: [{ z: 5 }, { z: 6 }], layers: { text: { z: 1 } } } }).html;
+    const inCam = (h) => h.indexOf('class="t ') > -1 && h.indexOf('class="t ') < h.indexOf('class="ov"');
+    const doc = draw(b.slots, { ...b.settings, cast: { characters: [{ z: 5 }, { z: 6 }], layers: { text: { z: 1 } } } });
+    return !inCam(front) && inCam(back) && doc.order.some((o) => o.key === "text") || JSON.stringify({ front: inCam(front), back: inCam(back), order: doc.order });
+  });
+  await check("a template's motion on top is drawn, and a scene's own none wins", () => {
+    const b = base(), on = draw(b.slots, { ...b.settings, bg_motion: ["snow"] }).html, off = draw(b.slots, { ...b.settings, bg_motion: ["snow"] }, { motion: [] }).html;
+    return on.includes("snow") && !off.includes("snow") || JSON.stringify({ on: on.includes("snow"), off: off.includes("snow") });
+  });
+  await check("the Custom layout turns no character round by itself", () => {
+    const b = base(), two = draw({ ...b.slots, layout: "two-facing" }, b.settings).html, custom = draw({ ...b.slots, layout: "custom-cast" }, b.settings).html;
+    const flips = (h) => (h.match(/scaleX\(-1\)|class="fx"|scale\(-1,\s*1\)/g) || []).length;
+    return blockOf("custom-cast")?.motion === "custom" && flips(custom) < flips(two) || JSON.stringify({ two: flips(two), custom: flips(custom) });
+  });
+  await check("a pop-up opened twice runs a click once (each pop-up gets a fresh frame)", async () => {
+    let n = 0;
+    const open = () => { modal(`<button type="button" class="st-once">x</button>`, () => {}, { nodirty: true }); $("#modal-body").addEventListener("click", (e) => { if (e.target.closest(".st-once")) n++; }); };
+    open(); $("#modal").close(); open();
+    $(".st-once").click();
+    $("#modal").close();
+    return n === 1 || `${n} runs`;
+  });
   await check("a drawing is written as XML (a non-breaking space stays a character)", () => {
     const g = document.createElementNS("http://www.w3.org/2000/svg", "g"), t = document.createElementNS("http://www.w3.org/2000/svg", "text");
     t.textContent = "a b"; g.appendChild(t);

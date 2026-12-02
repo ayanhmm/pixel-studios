@@ -520,6 +520,28 @@ final class LocalModels {
         if (fps < 1 || fps > 60) return Api.Resp.err(400, "fps is 1 to 60.");
         String quality = List.of("draft", "standard", "high").contains(U.str(body, "quality")) ? U.str(body, "quality") : "standard";
         String id = U.str(e, "id");
+        // (2026-12-03, Ayan) it waits its turn in the build queue (Builds): never rendered while a video builds
+        String title, scene;
+        synchronized (Store.LOCK) {
+            title = U.str(reel, "title");
+            List<Map<String, Object>> cs = U.maps(reel.get("clips"));
+            scene = U.truthy(clip, "name") ? "“" + U.str(clip, "name") + "”" : "scene " + (cs.indexOf(clip) + 1);
+        }
+        String wait = Builds.sceneTurn(rid, cid, title, scene, duration * 4 + 10, 60L * 60 * 1000);
+        if (wait != null) return Api.Resp.err(409, wait);
+        try {
+            synchronized (Store.LOCK) {   // as it is now: it may have been deleted while it waited
+                reel = Store.REELS.get(rid);
+                clip = reel == null ? null : Model.findClip(reel, cid);
+                if (clip == null) return Api.Resp.err(409, "The scene was deleted while it waited in the build queue, so it wasn't made.");
+            }
+            return renderTurn(rid, cid, reel, clip, e, body, html, duration, fps, quality, w, h);
+        } finally { Builds.sceneDone(rid, cid); }
+    }
+
+    private static Api.Resp renderTurn(String rid, String cid, Map<String, Object> reel, Map<String, Object> clip, Map<String, Object> e,
+                                       Map<String, Object> body, String html, double duration, long fps, String quality, long w, long h) {
+        String id = U.str(e, "id");
         synchronized (JOB) {
             String bad = ensure(id);
             if (bad != null) return Api.Resp.err(502, bad);
@@ -624,6 +646,20 @@ final class LocalModels {
             return renderClip(p.get(1), p.get(3), q.body());
         if (p.size() == 5 && p.get(0).equals("reels") && p.get(2).equals("clips") && p.get(4).equals("voice") && q.method().equals("POST"))
             return Voice.make(p.get(1), p.get(3), q.body());   // the scene's voice, plain or expressive
+        if (p.size() == 6 && p.get(0).equals("reels") && p.get(2).equals("clips") && p.get(4).equals("voice") && p.get(5).equals("upload") && q.method().equals("POST")) {
+            try { return Voice.upload(p.get(1), p.get(3), q); }   // (2026-12-02) a voice from the Mac
+            catch (IOException e) { return Api.Resp.err(502, "The voice couldn't be read: " + e.getMessage()); }
+            catch (InterruptedException e) { Thread.currentThread().interrupt(); return Api.Resp.err(500, "Interrupted"); }
+        }
+        if (p.size() == 6 && p.get(0).equals("reels") && p.get(2).equals("clips") && p.get(4).equals("voice") && p.get(5).equals("use-heard") && q.method().equals("POST"))
+            return Voice.useHeard(p.get(1), p.get(3), q.body());   // (2026-12-02) the narration made what its voice says
+        if (p.size() == 6 && p.get(0).equals("reels") && p.get(2).equals("clips") && p.get(4).equals("voice") && p.get(5).equals("retime") && q.method().equals("POST")) {
+            try { return Voice.retime(p.get(1), p.get(3)); }   // (2026-12-02) its words timed again
+            catch (IOException e) { return Api.Resp.err(502, "Timing didn't work: " + e.getMessage()); }
+            catch (InterruptedException e) { Thread.currentThread().interrupt(); return Api.Resp.err(500, "Interrupted"); }
+        }
+        Api.Resp vs = VoiceStudio.route(q);   // 🎙 the voice studio (2026-12-02)
+        if (vs != null) return vs;
         if (p.size() != 3 || !p.get(0).equals("local-models") || !q.method().equals("POST")) return null;
         String id = p.get(1);
         if (entry(id) == null) return Api.Resp.err(404, "No such entry.");

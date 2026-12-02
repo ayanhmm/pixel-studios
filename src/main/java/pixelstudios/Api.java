@@ -613,7 +613,7 @@ public final class Api {
     // ------------------------------------------------------------ projects
     public static final List<String> PROJECT_FIELDS = List.of("name", "topic", "description", "folder", "site", "source_url", "credit", "clip_length", "format", "prompt_prefix", "prompt_suffix",
             "caption_template", "color", "crop", "crops", "brand", "yt_thumb_style", "trim", "times", "audio", "caption_site", "thumb_mode", "thumb_pool", "yt_title_template", "yt_description_template", "yt_tags", "yt_privacy",
-            "yt_category", "yt_made_for_kids", "yt_synthetic", "accounts");
+            "yt_category", "yt_made_for_kids", "yt_synthetic", "accounts", "timing_model");
     static final List<String> PRIVACY = List.of("public", "unlisted", "private");
     /** A project's text settings: each text of at most MAX_PROJECT_TEXT characters (or null). */
     static final List<String> PROJECT_TEXT = List.of("topic", "description", "folder", "prompt_prefix", "prompt_suffix", "caption_template", "yt_title_template", "yt_description_template", "yt_tags", "source_url", "credit");
@@ -827,6 +827,12 @@ public final class Api {
         if (badScenes != null) return badScenes;
         if (U.truthy(body, "caption_site") && !U.str(body, "caption_site").equals("none") && !"captions".equals(Config.siteKind(Config.allSites().get(U.str(body, "caption_site")))))
             return "caption_site must be one of Connections → Captions, or \"none\" (no captions).";
+        // (2026-12-02) which word-timing model times the voices for subtitles: "" the first one, "none" no timing (words spread
+        // evenly), or a model's id (Connections → Audio based → Captions)
+        if (U.truthy(body, "timing_model") && !U.str(body, "timing_model").equals("none")) {
+            Map<String, Object> tm = LocalModels.entry(U.str(body, "timing_model"));
+            if (tm == null || !U.str(tm, "role").equals("timing")) return "timing_model must be a word-timing model in Connections → Audio based → Captions, \"none\", or empty (the first one).";
+        }
         if (body.get("thumb_mode") != null && !List.of("template", "pool", "none").contains(U.str(body, "thumb_mode")))
             return "thumb_mode must be template, pool or none.";
         for (Object id : U.list(body.get("thumb_pool"))) if (!Store.IMAGES.containsKey(String.valueOf(id))) return "There's no picture '" + id + "' in Catalog → Images.";

@@ -25,6 +25,13 @@ import java.util.Map;
  * ({@code final.building.mp4}…) without the lock (minutes); then, under the lock again, they take the old ones' place.
  * The old video stays until then, and stays when the build fails or is cancelled. A video edited while it built is still
  * given the new build, marked out of date; a video deleted meanwhile has the new files thrown away.
+ *
+ * <p>(2026-12-03, Ayan) One scene made on this Mac (its ▶, an agent's POST …/clips/&lt;cid&gt;/render, or Compile's
+ * "making scenes") waits its turn in the same line: a job {@code <video id>--<clip id>.json} with {@code kind: "scene"},
+ * so a scene is never rendered while a video builds (two heavy jobs at once on an 8 GB Mac). Waiting scenes go ahead
+ * of waiting videos (2026-12-03, Ayan: they're short and someone is waiting on them); the job under way is never stopped. The request waits for the
+ * builder to hand it the turn, renders, and gives the turn back; the line shows it ("making a scene") meanwhile. Its
+ * file is only a place in line: a scene job left by a stopped studio is dropped on start (no one is waiting for it).
  */
 final class Builds {
     private Builds() {}
@@ -40,6 +47,17 @@ final class Builds {
     private static volatile Thread builder;
     private static volatile Process process;
     private static final Object WAKE = new Object();
+    /** Whether the job under way is a scene (2026-12-03): it can't be stopped midway. */
+    private static volatile boolean currentScene;
+
+    /** A scene waiting for, or holding, its turn: the builder opens go, the request opens done when it has finished. */
+    private static final class Turn {
+        final java.util.concurrent.CountDownLatch go = new java.util.concurrent.CountDownLatch(1), done = new java.util.concurrent.CountDownLatch(1);
+    }
+    private static final Map<String, Turn> TURNS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** The line's name for one scene's job. */
+    static String sceneKey(String rid, String cid) { return rid + "--" + cid; }
 
     // ------------------------------------------------------------ asking for a build (under the lock)
 
@@ -112,7 +130,7 @@ final class Builds {
             for (Path d : List.of(building(), queued())) {
                 List<Map<String, Object>> js = new ArrayList<>();
                 for (Path f : files(d)) { Map<String, Object> j = readJob(f); if (j != null) { j.put("state", d.equals(building()) ? "building" : "queued"); js.add(j); } }
-                js.sort((a, b) -> Long.compare((long) U.num(a, "requested_ms"), (long) U.num(b, "requested_ms")));
+                js.sort(Builds::lineOrder);
                 out.addAll(js);
             }
         }
@@ -120,10 +138,24 @@ final class Builds {
         for (Map<String, Object> j : out) {
             if (j.get("state").equals("preparing") || j.get("state").equals("stalled")) continue;   // not in line yet
             j.put("position", (long) ++n);
+            if ("scene".equals(j.get("kind"))) {   // a scene: its renderer says nothing while it works, so the time it should take is the guide
+                if (j.get("state").equals("building")) {
+                    long took = System.currentTimeMillis() - (long) U.num(j, "started_ms"), expect = Math.max(5_000, (long) U.num(j, "expect_ms"));
+                    j.put("percent", Math.min(95L, 100 * took / expect));
+                    j.put("now", "Making " + U.str(j, "scene") + " on this Mac (" + Progress.mins(took) + " so far, about " + Progress.mins(expect) + " in all)");
+                }
+                continue;
+            }
             Map<String, Object> p = Progress.get(U.str(j, "video"));
             if (j.get("state").equals("building")) { j.put("percent", p.get("percent")); j.put("now", p.get("now")); }
         }
         return out;
+    }
+
+    /** The order of the line: scenes before videos (2026-12-03), then oldest first. */
+    private static int lineOrder(Map<String, Object> a, Map<String, Object> b) {
+        int k = Boolean.compare(!"scene".equals(a.get("kind")), !"scene".equals(b.get("kind")));
+        return k != 0 ? k : Long.compare((long) U.num(a, "requested_ms"), (long) U.num(b, "requested_ms"));
     }
 
     /** Its place in line (1 = building or next), or 0 when it isn't in line. */
@@ -134,7 +166,7 @@ final class Builds {
 
     /** Each waiting video's progress says where it is in line. */
     static void positions() {
-        for (Map<String, Object> j : jobs()) if (j.get("state").equals("queued") && !current.equals(U.str(j, "video"))) Progress.queued(U.str(j, "video"), (int) U.num(j, "position"));
+        for (Map<String, Object> j : jobs()) if (j.get("state").equals("queued") && !"scene".equals(j.get("kind")) && !current.equals(U.str(j, "video"))) Progress.queued(U.str(j, "video"), (int) U.num(j, "position"));
     }
 
     /** GET /builds → {jobs}; DELETE /builds/&lt;id&gt; cancels one (waiting: taken out of line; building: stopped, the old video kept). */
@@ -147,7 +179,9 @@ final class Builds {
             String rid = p.get(1);
             boolean was;
             synchronized (Builds.class) {
+                if (current.equals(rid) && currentScene) return Api.Resp.err(409, "A scene being made can't be stopped midway: it takes a minute or two, then the line goes on.");
                 was = U.deleteQuietly(queued().resolve(rid + ".json"));
+                if (was && TURNS.containsKey(rid)) { positions(); return Api.Resp.ok(U.obj("ok", true, "was", "scene")); }   // its request sees it's gone
                 if (!was && current.equals(rid)) { cancelled = true; Process pr = process; if (pr != null) pr.destroy(); was = true; }
             }
             if (!was && Progress.preparingIds().contains(rid)) { Progress.cancel(rid); return Api.Resp.ok(U.obj("ok", true, "was", "preparing")); }   // getting ready (or stalled): its page stops at its next word
@@ -170,6 +204,44 @@ final class Builds {
         }
     }
 
+    /** (2026-12-03) A scene made on this Mac waits its turn in the line (outside the lock): null when it's its turn
+     *  (then {@link #sceneDone} must follow, whatever happens), else why not (taken out of line, waited too long, or
+     *  this scene already waiting or being made). expectS: about how long it takes, for the line's progress bar. */
+    static String sceneTurn(String rid, String cid, String title, String scene, double expectS, long maxMs) {
+        String key = sceneKey(rid, cid);
+        Path f = queued().resolve(key + ".json");
+        Turn t = new Turn();
+        synchronized (Builds.class) {
+            if (TURNS.containsKey(key)) return "This scene is already waiting to be made, or being made: see Compiling.";
+            writeJob(f, U.obj("video", rid, "clip", cid, "kind", "scene", "title", title, "scene", scene, "requested", U.stamp(),
+                    "requested_ms", System.currentTimeMillis(), "expect_ms", (long) (expectS * 1000)));
+            TURNS.put(key, t);
+        }
+        positions();
+        synchronized (WAKE) { WAKE.notifyAll(); }
+        long until = System.currentTimeMillis() + maxMs;
+        try {
+            while (true) {
+                if (t.go.await(250, java.util.concurrent.TimeUnit.MILLISECONDS)) return null;
+                synchronized (Builds.class) {
+                    if (t.go.getCount() == 0) return null;
+                    if (!Files.exists(f) && !current.equals(key)) { TURNS.remove(key); return "Cancelled: taken out of the build queue, so it wasn't made."; }
+                    if (System.currentTimeMillis() > until) { U.deleteQuietly(f); TURNS.remove(key); positions(); return "Not made: it waited " + Progress.mins(maxMs) + " in the build queue. Try again when the line is shorter (Compiling)."; }
+                }
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            synchronized (Builds.class) { if (t.go.getCount() > 0) { U.deleteQuietly(f); TURNS.remove(key); return "Interrupted while waiting in the build queue."; } }
+            return null;
+        }
+    }
+
+    /** The scene has finished (made or not): the builder goes on to the next in line. */
+    static void sceneDone(String rid, String cid) {
+        Turn t = TURNS.remove(sceneKey(rid, cid));
+        if (t != null) t.done.countDown();
+    }
+
     // ------------------------------------------------------------ the builder
 
     /** On start: a build that was under way when the studio stopped goes back first in line; then the builder runs. */
@@ -177,6 +249,8 @@ final class Builds {
         try {
             Files.createDirectories(queued());
             Files.createDirectories(building());
+            for (Path d : List.of(building(), queued()))   // a scene's place in line: its request ended with the last run
+                for (Path f : files(d)) if ("scene".equals(U.map(readJob(f)).get("kind"))) U.deleteQuietly(f);
             for (Path f : files(building())) Files.move(f, queued().resolve(f.getFileName()), StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) { System.err.println("Build queue: " + e.getMessage()); }
         positions();
@@ -225,23 +299,44 @@ final class Builds {
                 continue;
             }
             String rid = job.getFileName().toString().replaceFirst("\\.json$", "");
-            try { build(rid); }
+            Map<String, Object> jb = readJob(job);
+            try {
+                if (jb != null && "scene".equals(jb.get("kind"))) giveTurn(job, rid, jb);
+                else build(rid);
+            }
             catch (RuntimeException e) { Progress.finish(rid, stuck != null ? stuck : String.valueOf(e.getMessage())); }
             catch (Error e) { Progress.finish(rid, "The builder hit an error: " + e); }   // keep the builder going for the next ones
             finally {
                 Thread.interrupted();   // a stuck stop's interrupt doesn't carry over to the next build
-                synchronized (Builds.class) { U.deleteQuietly(job); current = ""; cancelled = false; stuck = null; process = null; }
+                synchronized (Builds.class) { U.deleteQuietly(job); current = ""; currentScene = false; cancelled = false; stuck = null; process = null; }
                 positions();
             }
         }
     }
 
-    /** The oldest waiting job, moved to building/ (it stays there until its build has finished); null when none. */
+    /** A scene's turn: its request is told to go, and the line waits until it has finished (or is no longer waiting). */
+    private static void giveTurn(Path job, String key, Map<String, Object> jb) {
+        Turn t = TURNS.get(key);
+        if (t == null) return;   // no one waits for it any more
+        jb.put("started_ms", System.currentTimeMillis());
+        writeJob(job, jb);
+        currentScene = true;
+        t.go.countDown();
+        try {
+            while (!t.done.await(1, java.util.concurrent.TimeUnit.SECONDS)) if (TURNS.get(key) != t) return;
+        } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+    }
+
+    /** The next waiting job (a scene first, else the oldest video), moved to building/ (it stays there until its build has finished); null when none. */
     private static Path next() {
         synchronized (Builds.class) {
             Path best = null;
-            long bestAt = Long.MAX_VALUE;
-            for (Path f : files(queued())) { Map<String, Object> j = readJob(f); long at = j == null ? 0 : (long) U.num(j, "requested_ms"); if (at < bestAt) { bestAt = at; best = f; } }
+            Map<String, Object> bestJob = null;
+            for (Path f : files(queued())) {   // scenes first, then the oldest
+                Map<String, Object> j = readJob(f);
+                if (j == null) j = U.obj("requested_ms", 0L);
+                if (bestJob == null || lineOrder(j, bestJob) < 0) { bestJob = j; best = f; }
+            }
             if (best == null) return null;
             Path to = building().resolve(best.getFileName());
             try { Files.move(best, to, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); }

@@ -173,8 +173,8 @@ final class Clips {
                     if (body.containsKey("voice_remake") && body.get("voice_remake") != null && !(body.get("voice_remake") instanceof Boolean)) return Api.Resp.err(400, "voice_remake is true or false");
                     if (body.containsKey("voice_pick")) {   // which of the project's voices speaks it: "" (the default), "same" (the scene before's), or a voice's id
                         String vp = U.str(body, "voice_pick");
-                        if (!vp.isEmpty() && !vp.equals("same") && U.maps(Model.project(reel).get("voices")).stream().noneMatch(x -> U.str(x, "id").equals(vp)))
-                            return Api.Resp.err(400, "voice_pick is \"\", \"same\" or one of the project's voices");
+                        if (!vp.isEmpty() && !vp.equals("same") && Voice.voicesFor(reel).stream().noneMatch(x -> U.str(x, "id").equals(vp)))
+                            return Api.Resp.err(400, "voice_pick is \"\", \"same\" or one of the video's or project's voices");
                     }
                     String badScene = Scenes.sceneError(body);
                     if (badScene == null) badScene = Templates.tweaksError(reel, clip, body);   // its own settings for its template's parts
@@ -194,7 +194,9 @@ final class Clips {
                     if (body.containsKey("voice_remake")) { if (Boolean.TRUE.equals(body.get("voice_remake"))) clip.put("voice_remake", true); else clip.remove("voice_remake"); }
                     // (2026-12-01) what it says changed (its words, lines, emotion, speed, pause or voice) and it has a voice: Needs
                     // remake turns on by itself, unless this edit sets it
-                    else if (clip.get("voice") instanceof Map && !saidBefore.equals(Voice.said(clip))) clip.put("voice_remake", true);
+                    // (2026-12-02) a recorded or uploaded voice is never remade by a model because the words changed: its
+                    // Voice tab says to time its words again (or to record it again)
+                    else if (clip.get("voice") instanceof Map<?, ?> vm && !List.of("upload", "recording").contains(String.valueOf(vm.get("source"))) && !saidBefore.equals(Voice.said(clip))) clip.put("voice_remake", true);
                     if (body.containsKey("images")) {   // empty or null = the story's pictures again
                         Map<String, Object> pics = Templates.cleanPictures(body.get("images"));
                         if (pics.isEmpty()) clip.remove("images"); else clip.put("images", pics);

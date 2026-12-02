@@ -188,7 +188,9 @@ final class Voice {
         int defaults = 0;
         for (Object o : U.list(v)) {
             Map<String, Object> x = U.map(o);
-            for (String k : x.keySet()) if (!List.of("id", "name", "model", "voice", "style", "speed", "language", "default", "note").contains(k)) return "a voice has id, name, model, voice, style, speed, language, default and note";
+            String badFx = VoiceStudio.effectsError(x.get("effects"));   // (2026-12-02) the voice studio's settings, put on each voice it makes
+            if (badFx != null) return "“" + U.str(x, "name") + "”: " + badFx;
+            for (String k : x.keySet()) if (!List.of("id", "name", "model", "voice", "style", "speed", "language", "default", "note", "effects").contains(k)) return "a voice has id, name, model, voice, style, speed, language, default and note";
             if (U.str(x, "name").isBlank() || U.str(x, "name").length() > 40) return "each voice needs a name of at most 40 characters";
             if (U.truthy(x, "model")) { Map<String, Object> e = LocalModels.entry(U.str(x, "model")); if (e == null || !U.str(e, "role").equals("voice")) return "“" + U.str(x, "name") + "”: its model must be a voice model in Connections"; }
             if (U.str(x, "voice").length() > 60 || U.str(x, "note").length() > 200) return "a voice's voice is at most 60 characters, its note 200";
@@ -209,10 +211,17 @@ final class Voice {
         }
         return out;
     }
-    /** The voice a scene speaks with: its own pick (a project voice), "same" (the scene before's, followed back), else
-     *  the project's default voice (or its first); null when the project has none (the project's settings are used). */
+    /** (2026-12-02) The voices a video's scenes can speak with: the video's own (Setup → Voice), then its project's. */
+    static List<Map<String, Object>> voicesFor(Map<String, Object> reel) {
+        List<Map<String, Object>> vs = new ArrayList<>(U.maps(reel.get("voices")));
+        vs.addAll(U.maps(Model.project(reel).get("voices")));
+        return vs;
+    }
+
+    /** The voice a scene speaks with: its own pick (the video's or project's voice), "same" (the scene before's, followed
+     *  back), else the video's default voice, the project's, or the first; null when neither has any (the settings are used). */
     static Map<String, Object> voiceOf(Map<String, Object> reel, Map<String, Object> clip) {
-        List<Map<String, Object>> vs = U.maps(Model.project(reel).get("voices"));
+        List<Map<String, Object>> vs = voicesFor(reel);
         if (vs.isEmpty()) return null;
         List<Map<String, Object>> cs = U.maps(reel.get("clips"));
         int at = cs.indexOf(clip);
@@ -269,8 +278,14 @@ final class Voice {
     private static double weight(String w) { return 1 + w.replaceAll("[\\p{P}\\p{S}]", "").codePointCount(0, w.replaceAll("[\\p{P}\\p{S}]", "").length()); }
     private static double r3(double x) { return Math.round(x * 1000) / 1000.0; }
 
-    static Map<String, Object> timingModel() {
-        synchronized (Store.LOCK) { for (Map<String, Object> x : LocalModels.ALL.values()) if (U.str(x, "role").equals("timing")) return new LinkedHashMap<>(x); }
+    /** The word-timing model for a project's voices: its pick (timing_model: a model's id, "none" for none), else the first. */
+    static Map<String, Object> timingModel(String pick) {
+        if ("none".equals(pick)) return null;
+        synchronized (Store.LOCK) {
+            Map<String, Object> own = pick == null || pick.isEmpty() ? null : LocalModels.ALL.get(pick);
+            if (own != null && U.str(own, "role").equals("timing")) return new LinkedHashMap<>(own);
+            for (Map<String, Object> x : LocalModels.ALL.values()) if (U.str(x, "role").equals("timing")) return new LinkedHashMap<>(x);
+        }
         return null;
     }
 
@@ -301,7 +316,8 @@ final class Voice {
         body = new LinkedHashMap<>(body == null ? Map.of() : body);   // the scene's project voice is added to it below
         Map<String, Object> reel, clip, project;
         boolean expressive;
-        String lang, voice, title, saidThen;
+        String lang, voice, title, saidThen, timingPick;
+        Map<String, Object> effects = null;   // (2026-12-02) its voice card's studio effects
         int index;
         List<Piece> pcs;
         synchronized (Store.LOCK) {
@@ -309,6 +325,7 @@ final class Voice {
             clip = reel == null ? null : Model.findClip(reel, cid);
             if (clip == null) return Api.Resp.err(404, "Clip not found");
             project = Model.project(reel);
+            timingPick = U.str(Store.PROJECTS.getOrDefault(U.str(reel, "project"), U.obj()), "timing_model");   // the project's word-timing model (2026-12-02)
             Map<String, Object> eff = Scenes.effective(project, reel);
             Map<String, Object> pv = voiceOf(reel, clip);   // the scene's voice (a project voice), if the project has named voices
             if (pv != null) {
@@ -318,6 +335,7 @@ final class Voice {
                 if (!U.truthy(body, "language") && U.truthy(pv, "language")) body.put("language", U.str(pv, "language"));
                 if (pv.get("speed") instanceof Number n && !body.containsKey("speed_x")) body.put("speed_x", n.doubleValue());
                 body.put("_voice_name", U.str(pv, "name"));
+                if (pv.get("effects") instanceof Map<?, ?> fx && VoiceStudio.hasEffects(U.map(fx))) effects = new LinkedHashMap<>(U.map(fx));
             }
             String style = STYLES.contains(U.str(body, "style")) ? U.str(body, "style") : U.str(eff, "voice_style");
             expressive = style.equals("expressive");
@@ -371,9 +389,14 @@ final class Voice {
             ffmpeg(List.of("-f", "concat", "-safe", "0", "-i", listFile.toString(), "-c:a", "pcm_s16le", joined.toString()));
             double dur = Media.duration(joined);
             if (dur <= 0) return Api.Resp.err(502, "The joined voice couldn't be read.");
+            if (effects != null) {   // its voice card's effects (cleaned, pitched, tuned…), before its words are timed
+                Path fxd = VoiceStudio.applyEffects(joined, effects);
+                Files.move(fxd, joined, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                dur = Media.duration(joined);
+            }
             // word timings from Connections' word-timing model, when there is one (the scene's mouth and captions follow them)
             List<Object> words = null;
-            Map<String, Object> tm = timingModel();
+            Map<String, Object> tm = timingModel(timingPick);
             if (tm != null && LocalModels.ensure(U.str(tm, "id")) == null) {
                 HttpResponse<byte[]> r = post(tm, "/timings", Files.readAllBytes(joined), "audio/wav", Map.of("X-Language", lang));
                 LocalModels.used(U.str(tm, "id"));
@@ -395,13 +418,14 @@ final class Voice {
                 Files.move(joined, dst);
                 Map<String, Object> a = U.obj("id", U.newId("aud"), "name", name, "kind", "voice", "file", Store.udRel(dst), "duration", dur,
                         "created", U.stamp(), "note", (expressive ? "Expressive voice" : "Voice") + " made by " + U.str(e, "name") + (voice.isBlank() ? "" : " (" + voice + ")"),
-                        "reel", rid, "clip", cid, "scene", (long) index);
+                        "reel", rid, "clip", cid, "scene", (long) index, "tags", new ArrayList<Object>(List.of("generated voice")));
                 Store.AUDIO.put(U.str(a, "id"), a);
                 Store.writeJson(Library.audioDir().resolve(U.str(a, "id") + ".json"), a);
                 Map<String, Object> v = U.obj("audio", U.str(a, "id"), "file", Store.udRel(dst), "duration", dur, "style", expressive ? "expressive" : "plain",
                         "model", U.str(e, "id"), "voice", voice, "language", lang, "lines", (long) pcs.size(), "made", U.stamp(), "voice_name", U.str(body, "_voice_name"));
                 if (words != null && !words.isEmpty()) v.put("words", words);
                 v.put("said", saidThen);   // what it said, so Compile can tell when the scene's words changed since
+                if (effects != null) v.put("effects", effects);   // the card's studio effects it was made with
                 clip.put("voice", v);
                 // (2026-12-01) made again: its Needs remake is done, unless the words changed while it was being made
                 if (saidThen.equals(said(clip))) clip.remove("voice_remake"); else clip.put("voice_remake", true);
@@ -430,6 +454,339 @@ final class Voice {
 
     /** A short signature of a scene's words (narration, lines, emotion and pace): kept with its voice as "said", and
      *  compared by Compile; when they differ the voice is out of date and is made again. */
+    /** (2026-12-02) A scene's voice that wasn't made by a model: a file from the Mac (source "upload") or the voice studio
+     *  ("recording"). Its words are timed by the project's word-timing model when there is one (the scene's words, spread
+     *  over what it heard); it's kept in Catalog → Audios as a voiceover with its tags, and it replaces the scene's voice
+     *  (the old one goes to Recently deleted), as a made voice does. wav is moved. */
+    static Api.Resp attachOwn(String rid, String cid, Path wav, String source, String name, List<Object> tags) throws IOException, InterruptedException {
+        double dur = Media.duration(wav);
+        if (dur <= 0) return Api.Resp.err(400, "That couldn't be read as audio.");
+        String text, lang, pick, saidHash;
+        synchronized (Store.LOCK) {
+            Map<String, Object> clip = Store.sceneNow(rid, cid), reel = Store.REELS.get(rid);
+            if (clip == null || reel == null) return Api.Resp.err(404, "That scene isn't there any more.");
+            text = spokenText(clip);   // the words it says (said() is only their fingerprint, to tell when they change)
+            saidHash = said(clip);
+            Map<String, Object> eff = Scenes.effective(Model.project(reel), reel);
+            lang = U.str(eff, "language").isBlank() ? "hinglish" : U.str(eff, "language");
+            pick = U.str(Store.PROJECTS.getOrDefault(U.str(reel, "project"), U.obj()), "timing_model");
+        }
+        List<Object> words = null, heard = null;
+        List<double[]> sp = speech(wav, dur);   // where it speaks, from the sound itself
+        Map<String, Object> tm = timingModel(pick);
+        if (tm != null && LocalModels.ensure(U.str(tm, "id")) == null) {
+            HttpResponse<byte[]> r = post(tm, "/timings", Files.readAllBytes(wav), "audio/wav", Map.of("X-Language", lang));
+            LocalModels.used(U.str(tm, "id"));
+            if (r.statusCode() == 200) heard = cleanHeard(U.list(U.map(Json.parse(new String(r.body(), StandardCharsets.UTF_8))).get("words")));
+        }
+        if (!text.isBlank()) words = alignOwn(text, heard == null ? List.of() : heard, dur, sp);
+        synchronized (Store.LOCK) {
+            Map<String, Object> clip = Store.sceneNow(rid, cid), reel = Store.REELS.get(rid);
+            if (clip == null || reel == null) return Api.Resp.err(409, "The scene was deleted meanwhile, so nothing was saved.");
+            Map<String, Object> was = Store.AUDIO.get(U.str(U.map(clip.get("voice")), "audio"));
+            if (was != null) {   // the voice it had goes to Recently deleted
+                Store.AUDIO.remove(U.str(was, "id"));
+                Bin.put("audio", U.str(was, "name"), java.util.Arrays.asList(Bin.ud(U.str(was, "file")), Library.audioDir().resolve(U.str(was, "id") + ".json")), U.obj("id", U.str(was, "id")));
+                Store.touch(Library.audioDir().resolve(U.str(was, "id") + ".json"));
+            }
+            Map<String, Object> a = Library.keepAudio(wav, name, "voice", tags, (source.equals("upload") ? "Uploaded" : "Recorded in the voice studio") + " for “" + U.str(reel, "title") + "”");
+            a.put("reel", rid); a.put("clip", cid);
+            Store.writeJson(Library.audioDir().resolve(U.str(a, "id") + ".json"), a);
+            Map<String, Object> v = U.obj("audio", U.str(a, "id"), "file", U.str(a, "file"), "duration", U.num(a, "duration"), "style", "plain", "source", source,
+                    "model", "", "voice", source.equals("upload") ? "uploaded" : "your recording", "language", lang, "lines", 1L, "made", U.stamp(), "voice_name", name);
+            if (words != null && !words.isEmpty()) v.put("words", words);
+            v.put("said", saidHash);
+            v.put("speech", speechOut(sp));
+            if (heard != null) {   // (2026-12-02) what the word-timing model heard: kept, so the narration can be made to match it
+                v.put("heard_words", heard);
+                v.put("heard", heardText(heard));
+                if (heardCovers(heard, sp) && saysOther(text, heard)) v.put("mismatch", true);   // only when it heard most of the voice
+                if (!heardCovers(heard, sp)) v.put("heard_partial", true);
+            }
+            clip.put("voice", v);
+            clip.remove("voice_remake");
+            if (!clip.containsKey("length") || U.truthy(clip, "length_auto")) {
+                clip.put("length", Math.round((U.num(a, "duration") + 0.8) * 10) / 10.0);
+                clip.put("length_auto", true);
+            }
+            if (U.truthy(reel, "final")) reel.put("final_stale", true);
+            Store.saveClip(reel, clip);
+            Store.saveReel(reel);
+            return Api.Resp.ok(U.obj("clip", Model.clipOut(reel, clip), "audio", Library.audioOut(a)));
+        }
+    }
+
+    /** (2026-12-02) A recorded or uploaded voice's words, timed by its own rhythm: when the model heard as many words as
+     *  the narration has, each takes its time; else each narration word takes the stretch of speech at the same share
+     *  of the text (by length), so pauses stay pauses and the subtitles keep up with the voice instead of being spread
+     *  evenly. With nothing heard: spread over the whole voice. */
+    static List<Object> alignOwn(String text, List<Object> heard, double dur) { return alignOwn(text, heard, dur, null); }
+    /** (2026-12-02) speech: where the voice speaks ({start, end} stretches, from its silences). When the model heard most
+     *  of that speech, its timings are used as above; when it heard little of it (Ayan's clip: whisper stopped after 2 s
+     *  of an 8.7 s recording, so every word was squeezed into those 2 s), the words are laid over the speech itself,
+     *  by length, so each stretch of talking gets its share and silences stay silent. */
+    static List<Object> alignOwn(String text, List<Object> heard, double dur, List<double[]> speech) {
+        String[] ws = PAUSE.matcher(text).replaceAll(" ").strip().split("\\s+");
+        if (ws.length == 0 || ws[0].isEmpty()) return new ArrayList<>();
+        List<Map<String, Object>> hs = U.maps(heard);
+        if (speech != null && !speech.isEmpty() && !heardCovers(heard, speech)) return overSpeech(ws, speech);
+        if (hs.isEmpty()) return align(List.of(new Piece(text, 1, 0, 100, 0, 0)), List.<double[]>of(new double[] {0, dur}), List.of());
+        List<Object> out = new ArrayList<>();
+        if (hs.size() == ws.length) {
+            for (int k = 0; k < ws.length; k++) out.add(U.obj("word", ws[k], "start", r3(U.num(hs.get(k), "start")), "end", r3(U.num(hs.get(k), "end"))));
+            return out;
+        }
+        int m = hs.size();
+        double[] fs = new double[m], fe = new double[m];
+        double tot = 0;
+        for (Map<String, Object> h : hs) tot += weight(U.str(h, "word"));
+        double acc = 0;
+        for (int j = 0; j < m; j++) { fs[j] = acc / tot; acc += weight(U.str(hs.get(j), "word")); fe[j] = acc / tot; }
+        double wt = 0;
+        for (String w : ws) wt += weight(w);
+        double cum = 0;
+        for (String w : ws) {
+            double p = cum / wt, q = (cum + weight(w)) / wt;
+            cum += weight(w);
+            double a = timeAt(hs, fs, fe, p, true), b = timeAt(hs, fs, fe, q, false);
+            if (b < a + 0.05) b = a + 0.05;
+            out.add(U.obj("word", w, "start", r3(a), "end", r3(b)));
+        }
+        return out;
+    }
+    /** Did the model hear most of the speech (its words spanning at least three quarters of the talking)? */
+    static boolean heardCovers(List<Object> heard, List<double[]> speech) {
+        List<Map<String, Object>> hs = U.maps(heard);
+        if (speech == null || speech.isEmpty()) return !hs.isEmpty();
+        if (hs.isEmpty()) return false;
+        double a = U.num(hs.get(0), "start") - 0.4, b = U.num(hs.get(hs.size() - 1), "end") + 0.4, total = 0, in = 0;   // word edges sit a little inside the talking
+        for (double[] sp : speech) { total += sp[1] - sp[0]; in += Math.max(0, Math.min(b, sp[1]) - Math.max(a, sp[0])); }
+        return total <= 0 || in >= 0.75 * total;
+    }
+    /** The words laid over the stretches of speech, by length (a long word takes longer), as if the talking were joined up. */
+    static List<Object> overSpeech(String[] ws, List<double[]> speech) {
+        double total = 0, wt = 0;
+        for (double[] sp : speech) total += sp[1] - sp[0];
+        for (String w : ws) wt += weight(w);
+        List<Object> out = new ArrayList<>();
+        double cum = 0;
+        for (String w : ws) {
+            double a = speechAt(speech, cum / wt * total, true);
+            cum += weight(w);
+            double b = speechAt(speech, cum / wt * total, false);
+            out.add(U.obj("word", w, "start", r3(a), "end", r3(Math.max(b, a + 0.05))));
+        }
+        return out;
+    }
+    /** The real time at some seconds into the joined-up talking (a start at a stretch's beginning, an end at one's end). */
+    private static double speechAt(List<double[]> speech, double t, boolean start) {
+        double acc = 0;
+        for (int i = 0; i < speech.size(); i++) {
+            double[] sp = speech.get(i);
+            double len = sp[1] - sp[0];
+            if (start ? t < acc + len : t <= acc + len) return sp[0] + (t - acc);
+            acc += len;
+        }
+        return speech.get(speech.size() - 1)[1];
+    }
+    /** Where a voice speaks: its stretches between silences (quieter than -35 dB for at least 0.25 s), from ffmpeg. */
+    static List<double[]> speech(Path wav, double dur) {
+        List<double[]> out = new ArrayList<>();
+        try {
+            Process p = new ProcessBuilder("ffmpeg", "-hide_banner", "-nostats", "-nostdin", "-i", wav.toString(), "-af", "silencedetect=noise=-35dB:d=0.25", "-f", "null", "-").redirectErrorStream(true).start();
+            String log = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+            p.waitFor();
+            double at = 0;
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("silence_(start|end): ([0-9.]+)").matcher(log);
+            while (m.find()) {
+                double t = Double.parseDouble(m.group(2));
+                if (m.group(1).equals("start")) { if (t - at > 0.08) out.add(new double[] {r3(at), r3(t)}); }
+                else at = t;
+            }
+            if (at < dur && dur - at > 0.08 && (out.isEmpty() || out.get(out.size() - 1)[1] <= at)) {   // talking until the end
+                boolean silentToEnd = log.lastIndexOf("silence_start") > log.lastIndexOf("silence_end");
+                if (!silentToEnd) out.add(new double[] {r3(at), r3(dur)});
+            }
+        } catch (IOException e) {
+            return out;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        return out;
+    }
+
+    /** The time at a share of the heard text: inside the heard word holding it (a start falls at the next word after a gap, an end at the last). */
+    private static double timeAt(List<Map<String, Object>> hs, double[] fs, double[] fe, double f, boolean start) {
+        int m = hs.size();
+        for (int j = 0; j < m; j++) {
+            boolean in = start ? f < fe[j] || j == m - 1 : f <= fe[j] || j == m - 1;
+            if (in && (start || f > fs[j] || j == 0)) {
+                double s0 = U.num(hs.get(j), "start"), e0 = U.num(hs.get(j), "end"), span = fe[j] - fs[j];
+                return s0 + (e0 - s0) * (span <= 0 ? 0 : Math.max(0, Math.min(1, (f - fs[j]) / span)));
+            }
+        }
+        return U.num(hs.get(m - 1), "end");
+    }
+    static List<Object> speechOut(List<double[]> sp) { List<Object> o = new ArrayList<>(); for (double[] x : sp) o.add(List.of(x[0], x[1])); return o; }
+    static List<double[]> speechIn(Object v) {
+        List<double[]> o = new ArrayList<>();
+        for (Object x : U.list(v)) { List<Object> l = U.list(x); if (l.size() == 2 && l.get(0) instanceof Number a && l.get(1) instanceof Number b) o.add(new double[] {a.doubleValue(), b.doubleValue()}); }
+        return o.isEmpty() ? null : o;
+    }
+
+    /** The heard words as {word, start, end}, in order, without empty ones. */
+    static List<Object> cleanHeard(List<Object> raw) {
+        List<Object> out = new ArrayList<>();
+        for (Map<String, Object> h : U.maps(raw)) {
+            String w = U.str(h, "word").strip();
+            if (w.isEmpty() || !(h.get("start") instanceof Number) || !(h.get("end") instanceof Number)) continue;
+            out.add(U.obj("word", w, "start", r3(U.num(h, "start")), "end", r3(U.num(h, "end"))));
+        }
+        return out;
+    }
+    static String heardText(List<Object> heard) {
+        StringBuilder b = new StringBuilder();
+        for (Map<String, Object> h : U.maps(heard)) b.append(b.length() == 0 ? "" : " ").append(U.str(h, "word"));
+        return b.toString();
+    }
+    /** Does the voice say something other than the narration? Nothing written while it says something; or, in the same
+     *  alphabet, few of the narration's words heard; or a very different number of words. (A model hearing Hinglish
+     *  in another script doesn't count as different by itself.) */
+    static boolean saysOther(String text, List<Object> heard) {
+        List<String> ws = tokens(text), hs = tokens(heardText(heard));
+        if (hs.isEmpty()) return false;
+        if (ws.isEmpty()) return true;
+        double diff = Math.abs(hs.size() - ws.size()) / (double) ws.size();
+        boolean sameAlphabet = script(String.join("", ws)) == script(String.join("", hs));
+        long found = ws.stream().filter(new java.util.HashSet<>(hs)::contains).count();
+        return diff > 0.4 || (sameAlphabet && found < ws.size() * 0.35);
+    }
+    private static List<String> tokens(String t) {
+        List<String> out = new ArrayList<>();
+        for (String w : PAUSE.matcher(t).replaceAll(" ").toLowerCase(java.util.Locale.ROOT).split("\\s+")) { String c = w.replaceAll("[\\p{P}\\p{S}]", ""); if (!c.isEmpty()) out.add(c); }
+        return out;
+    }
+    private static Character.UnicodeScript script(String s) {
+        for (int i = 0; i < s.length(); ) { int c = s.codePointAt(i); i += Character.charCount(c); if (Character.isLetter(c)) return Character.UnicodeScript.of(c); }
+        return Character.UnicodeScript.COMMON;
+    }
+
+    /** POST /reels/&lt;rid&gt;/clips/&lt;cid&gt;/voice/use-heard {text?}: the scene's narration made what its voice says (the
+     *  heard words, or the owner's correction of them), and its words timed again from what was heard. */
+    static Api.Resp useHeard(String rid, String cid, Map<String, Object> body) {
+        synchronized (Store.LOCK) {
+            Map<String, Object> clip = Store.sceneNow(rid, cid), reel = Store.REELS.get(rid);
+            if (clip == null || reel == null) return Api.Resp.err(404, "That scene isn't there any more.");
+            Map<String, Object> v = U.map(clip.get("voice"));
+            if (!(v.get("heard_words") instanceof List)) return Api.Resp.err(400, "This voice has no heard words (it was made without word timing).");
+            String text = (U.truthy(body, "text") ? U.str(body, "text") : U.str(v, "heard")).strip();
+            if (text.isEmpty() || text.length() > 3000) return Api.Resp.err(400, "The narration is 1 to 3,000 characters.");
+            clip.put("narration", text);
+            clip.remove("lines");   // the lines were the old words
+            Map<String, Object> nv = new java.util.LinkedHashMap<>(v);
+            nv.put("words", alignOwn(text, U.list(v.get("heard_words")), U.num(v, "duration"), speechIn(v.get("speech"))));
+            nv.put("said", said(clip));
+            nv.remove("mismatch");
+            clip.put("voice", nv);
+            clip.remove("voice_remake");
+            if (U.truthy(reel, "final")) reel.put("final_stale", true);
+            Store.saveClip(reel, clip);
+            Store.saveReel(reel);
+            return Api.Resp.ok(Model.clipOut(reel, clip));
+        }
+    }
+
+    /** POST /reels/&lt;rid&gt;/clips/&lt;cid&gt;/voice/retime (2026-12-02): an uploaded or recorded voice's words timed again by
+     *  the project's word-timing model (after its narration changed, or to repair the timings below). */
+    static Api.Resp retime(String rid, String cid) throws IOException, InterruptedException {
+        String text, lang, pick;
+        Path file;
+        synchronized (Store.LOCK) {
+            Map<String, Object> clip = Store.sceneNow(rid, cid), reel = Store.REELS.get(rid);
+            if (clip == null || reel == null) return Api.Resp.err(404, "That scene isn't there any more.");
+            Map<String, Object> v = U.map(clip.get("voice"));
+            if (!U.truthy(v, "file")) return Api.Resp.err(400, "This scene has no voice yet.");
+            file = Config.UD.resolve(U.str(v, "file"));
+            text = spokenText(clip);
+            lang = U.str(v, "language").isBlank() ? "hinglish" : U.str(v, "language");
+            pick = U.str(Store.PROJECTS.getOrDefault(U.str(reel, "project"), U.obj()), "timing_model");
+        }
+        Map<String, Object> tm = timingModel(pick);
+        if (tm == null) return Api.Resp.err(400, "There's no word-timing model (add Whisper in Connections → Audio based → Captions, and pick it in the project's Default settings → Captions).");
+        String bad = LocalModels.ensure(U.str(tm, "id"));
+        if (bad != null) return Api.Resp.err(502, bad);
+        HttpResponse<byte[]> r = post(tm, "/timings", Files.readAllBytes(file), "audio/wav", Map.of("X-Language", lang));
+        LocalModels.used(U.str(tm, "id"));
+        if (r.statusCode() != 200) return Api.Resp.err(502, "The word-timing model couldn't time it (" + r.statusCode() + ").");
+        List<Object> heard = cleanHeard(U.list(U.map(Json.parse(new String(r.body(), StandardCharsets.UTF_8))).get("words")));
+        List<double[]> sp = speech(file, Media.duration(file));
+        synchronized (Store.LOCK) {
+            Map<String, Object> clip = Store.sceneNow(rid, cid), reel = Store.REELS.get(rid);
+            if (clip == null || reel == null) return Api.Resp.err(409, "The scene was deleted meanwhile.");
+            Map<String, Object> v = new java.util.LinkedHashMap<>(U.map(clip.get("voice")));
+            v.put("words", text.isBlank() ? List.of() : alignOwn(text, heard, U.num(v, "duration"), sp));
+            v.put("heard_words", heard);
+            v.put("heard", heardText(heard));
+            v.put("speech", speechOut(sp));
+            if (heardCovers(heard, sp) && saysOther(text, heard)) v.put("mismatch", true); else v.remove("mismatch");
+            if (heardCovers(heard, sp)) v.remove("heard_partial"); else v.put("heard_partial", true);
+            v.put("said", said(clip));
+            v.remove("words_lost");
+            clip.put("voice", v);
+            if (U.truthy(reel, "final")) reel.put("final_stale", true);
+            Store.saveClip(reel, clip);
+            Store.saveReel(reel);
+            return Api.Resp.ok(Model.clipOut(reel, clip));
+        }
+    }
+
+    /** (2026-12-02) Voices uploaded or recorded before this day's fix had their words timed as a fingerprint of the
+     *  narration (one word like "b3790309"), so their subtitles read wrong: those timings are dropped (the words are then
+     *  spread over the voice) and marked, so the scene's Voice tab offers to time them again. Under the lock; true when
+     *  the video changed. */
+    static boolean dropFingerprintWords(Map<String, Object> reel) {
+        boolean changed = false;
+        for (Map<String, Object> clip : U.maps(reel.get("clips"))) {
+            Map<String, Object> v = U.map(clip.get("voice"));
+            List<Map<String, Object>> ws = U.maps(v.get("words"));
+            if (!List.of("upload", "recording").contains(U.str(v, "source")) || ws.size() != 1 || !U.str(ws.get(0), "word").matches("-?[0-9a-f]{1,8}")
+                    || !U.str(ws.get(0), "word").equals(U.str(v, "said"))) continue;
+            Map<String, Object> nv = new java.util.LinkedHashMap<>(v);
+            nv.remove("words");
+            nv.put("said", said(clip));
+            nv.put("words_lost", true);
+            clip.put("voice", nv);
+            Store.saveClip(reel, clip);
+            changed = true;
+        }
+        return changed;
+    }
+
+    /** POST /reels/&lt;rid&gt;/clips/&lt;cid&gt;/voice/upload: a voice from the Mac (any audio file) for the scene. */
+    static Api.Resp upload(String rid, String cid, Api.Req q) throws IOException, InterruptedException {
+        Path name = Path.of(q.filename() == null ? "voice" : q.filename()).getFileName();
+        if (q.upload() == null || !Library.AUDIO_EXT.contains(Main.ext(name))) return Api.Resp.err(400, "Choose an audio file (MP3, M4A, WAV, AAC, OGG or FLAC).");
+        Files.createDirectories(VoiceStudio.dir());
+        Path wav = VoiceStudio.dir().resolve("piece-" + U.hex(6) + ".wav");
+        VoiceStudio.toWav(q.upload(), wav);
+        String title;
+        synchronized (Store.LOCK) { Map<String, Object> reel = Store.REELS.get(rid); title = reel == null ? "" : U.str(reel, "title"); }
+        String n = q.query().getOrDefault("name", "").strip();
+        if (n.isEmpty()) n = cut(title, 50) + " · " + name.toString().replaceFirst("\\.[^.]*$", "");
+        List<Object> tags = new ArrayList<>(List.of("uploaded voice"));
+        try { return attachOwn(rid, cid, wav, "upload", U.head(n, 80), tags); }
+        finally { Files.deleteIfExists(wav); }
+    }
+
+    /** What a scene says, as words: its narration, else its lines' words. */
+    static String spokenText(Map<String, Object> clip) {
+        String n = U.str(clip, "narration").strip();
+        if (!n.isEmpty()) return n;
+        StringBuilder b = new StringBuilder();
+        for (Map<String, Object> l : U.maps(clip.get("lines"))) { String t = U.str(l, "text").strip(); if (!t.isEmpty()) b.append(b.length() == 0 ? "" : " ").append(t); }
+        return b.toString();
+    }
+
     static String said(Map<String, Object> clip) {
         Map<String, Object> w = new java.util.LinkedHashMap<>();
         for (String k : List.of("narration", "lines", "emotion", "intensity", "speed", "pause_after", "voice_pick")) w.put(k, clip.get(k));

@@ -34,7 +34,7 @@ final class Import {
     static final String FORMAT = "pixel-studios-video";
     static final int VERSION = 1, MAX_SCENES = 200, MAX_CHARS = 2_000_000;
     static final List<String> TOP = List.of("format", "version", "exported", "title", "script", "setup", "templates", "captions", "crop", "brand",
-            "background_music", "audio", "images", "videos", "elements", "scenes");
+            "background_music", "audio", "images", "videos", "elements", "voices", "scenes");
     static final List<String> SETUP = new ArrayList<>(Scenes.VIDEO_KEYS);
     static { SETUP.add("sound"); }
     static final List<String> SCENE = new ArrayList<>(List.of("id", "name", "prompt", "description", "template", "overrides", "template_settings",
@@ -84,6 +84,7 @@ final class Import {
         }
         if (!vids.isEmpty()) d.put("videos", vids);
         if (!U.list(reel.get("elements")).isEmpty()) d.put("elements", elementsOut(reel.get("elements")));   // Components → Elements
+        if (!U.list(reel.get("voices")).isEmpty()) d.put("voices", reel.get("voices"));   // (2026-12-02) Setup → Voice: its own voice cards, with their effects
         for (String k : List.of("captions", "crop", "brand")) if (reel.get(k) != null) d.put(k, reel.get(k));
         Map<String, Object> bg = U.map(reel.get("background_music"));
         if (!bg.isEmpty()) { Map<String, Object> b = new LinkedHashMap<>(bg); b.remove("id"); b.put("track", audioRef(U.str(bg, "id"))); d.put("background_music", b); }
@@ -367,6 +368,7 @@ final class Import {
             videoTemplates(b, changed);
             videoCardsList(b, changed);
             videoElements(b, changed);
+            videoVoices(b, changed);
             videoLooks(b, changed);
             backgroundMusic(b, changed);
             videoAudio(b, changed);
@@ -434,6 +436,23 @@ final class Import {
             if (els == null) return;
             b.put("elements", els);
             changed.add("elements");
+        }
+
+        /** (2026-12-02) Setup → Voice: the video's own voice cards (name, model, voice, style, speed, language, default, note,
+         *  effects: the voice studio's settings put on each voice made with it). Its scenes' voice_pick may name them. */
+        void videoVoices(Map<String, Object> b, List<String> changed) {
+            if (!doc.containsKey("voices")) return;
+            if (doc.get("voices") == null) { b.put("voices", List.of()); changed.add("voices"); return; }
+            String bad = Voice.voicesError(doc.get("voices"));
+            if (bad != null) { note("voices", "voices", "Voices: " + bad + ": left out."); return; }
+            b.put("voices", docVoices());
+            changed.add("voices");
+        }
+        /** The document's voices as they'll be kept, each with its id (given once, so its scenes' voice_pick can name it). */
+        private List<Object> docVoicesKept;
+        List<Object> docVoices() {
+            if (docVoicesKept == null) docVoicesKept = doc.get("voices") instanceof List && Voice.voicesError(doc.get("voices")) == null ? Voice.cleanVoices(doc.get("voices")) : null;
+            return docVoicesKept;
         }
 
         /** Components → Videos: video cards, or videos from Catalog → Videos by name or id. */
@@ -1037,8 +1056,10 @@ final class Import {
             if (!s.containsKey("voice_pick")) return;
             String vp = s.get("voice_pick") == null ? "" : String.valueOf(s.get("voice_pick")).strip();
             if (vp.isEmpty() || vp.equals("same")) { b.put("voice_pick", vp); return; }
-            Map<String, Object> v = U.maps(project.get("voices")).stream().filter(x -> U.str(x, "id").equals(vp) || U.str(x, "name").equalsIgnoreCase(vp)).findFirst().orElse(null);
-            if (v == null) note(where + ".voice_pick", label + " → voice_pick", "The project has no voice called “" + vp + "” (its page → Default settings → Voice → Voices of this project): it speaks with the default voice.");
+            // the video's own voices, then the project's (the one being read: a project import's isn't in the studio yet)
+            List<Map<String, Object>> docVoices = docVoices() != null ? U.maps(docVoices()) : U.maps(reel.get("voices"));
+            Map<String, Object> v = java.util.stream.Stream.concat(docVoices.stream(), U.maps(project.get("voices")).stream()).filter(x -> U.str(x, "id").equals(vp) || U.str(x, "name").equalsIgnoreCase(vp)).findFirst().orElse(null);
+            if (v == null) note(where + ".voice_pick", label + " → voice_pick", "Neither the video nor its project has a voice called “" + vp + "” (the video's Setup → Voice, or the project's page → Default settings → Voice): it speaks with the default voice.");
             else if (U.truthy(v, "id")) b.put("voice_pick", U.str(v, "id"));
         }
 

@@ -168,6 +168,40 @@
    }
   },
   {
+   "id": "custom-cast",
+   "kind": "layout",
+   "name": "Custom: as the cast",
+   "motion": "custom",
+   "note": "As many characters as the cast has, each where you put it (Cast and Layers). None is turned round unless you flip it.",
+   "settings": [
+    {
+     "key": "size",
+     "label": "Character size",
+     "type": "number",
+     "default": 55,
+     "min": 30,
+     "max": 95,
+     "step": 1,
+     "unit": "% of height"
+    },
+    {
+     "key": "text_at",
+     "label": "Big text at",
+     "type": "select",
+     "default": "top",
+     "options": [
+      "top",
+      "middle",
+      "bottom"
+     ]
+    }
+   ],
+   "instruction": "Frame: the place picture behind everything. Each character stands where the template's cast (or the scene's Layers) puts it: its centre at its x % across the frame, raised by its lift, its height its own size or {size}% of the frame height, flipped only when the cast says so. Characters without a place are spread evenly across the frame, feet 3% above the bottom edge. The big text sits in the {text_at} third, centred, never covering a face (the top 30% of a character).",
+   "needs": {
+    "characters": 1
+   }
+  },
+  {
    "id": "text-only",
    "kind": "layout",
    "name": "Text only",

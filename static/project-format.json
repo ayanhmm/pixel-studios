@@ -258,7 +258,7 @@
         "voices": {
           "type": "array",
           "maxItems": 12,
-          "description": "Voices of this project (Default settings → Voice): named voices, each a voice model with its own voice, style, speed and language; one is the default (scenes without a voice_pick speak with it). A scene's voice_pick names one of them.",
+          "description": "Voices of this project (Default settings → Voice): named voices, each a voice model with its own voice, style, speed and language; one is the default (scenes without a voice_pick speak with it). A scene's voice_pick names one of them. Each may carry effects (2026-12-02): the voice studio's settings, put on every voice it makes.",
           "items": {
             "type": "object",
             "required": [
@@ -297,6 +297,139 @@
                 "type": "string",
                 "maxLength": 200,
                 "description": "who it is and how it sounds (agents read it)"
+              },
+              "effects": {
+                "type": "object",
+                "description": "(2026-12-02) The voice studio's settings, put on every voice this card makes, right after it's made (before its words are timed). Only what differs from 'as made' is needed. Light ffmpeg work on this Mac, no AI model.",
+                "additionalProperties": false,
+                "properties": {
+                  "clean": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "description": "Cleaning: cut the silence at the ends, take out background noise and rumble, a noise gate, de-ess, even out loud and soft words, level the loudness (about -16 LUFS).",
+                    "properties": {
+                      "trim_silence": {
+                        "type": "boolean"
+                      },
+                      "denoise": {
+                        "enum": [
+                          "off",
+                          "light",
+                          "strong"
+                        ]
+                      },
+                      "rumble": {
+                        "type": "boolean"
+                      },
+                      "gate": {
+                        "type": "boolean"
+                      },
+                      "deess": {
+                        "type": "boolean"
+                      },
+                      "compress": {
+                        "type": "boolean"
+                      },
+                      "normalize": {
+                        "type": "boolean"
+                      }
+                    }
+                  },
+                  "voice": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "description": "How it sounds: pitch (semitones, its speed kept), speed (its pitch kept), bass and treble (dB), echo, a look (old radio, telephone, robot), and autotune (soft glides, hard snaps; key and scale 'auto' = found from the voice).",
+                    "properties": {
+                      "pitch": {
+                        "type": "number",
+                        "minimum": -12,
+                        "maximum": 12
+                      },
+                      "speed": {
+                        "type": "number",
+                        "minimum": 0.5,
+                        "maximum": 2
+                      },
+                      "bass": {
+                        "type": "number",
+                        "minimum": -10,
+                        "maximum": 10
+                      },
+                      "treble": {
+                        "type": "number",
+                        "minimum": -10,
+                        "maximum": 10
+                      },
+                      "echo": {
+                        "enum": [
+                          "none",
+                          "room",
+                          "hall",
+                          "cave"
+                        ]
+                      },
+                      "look": {
+                        "enum": [
+                          "none",
+                          "radio",
+                          "telephone",
+                          "robot"
+                        ]
+                      },
+                      "autotune": {
+                        "enum": [
+                          "off",
+                          "soft",
+                          "hard"
+                        ]
+                      },
+                      "key": {
+                        "enum": [
+                          "auto",
+                          "C",
+                          "C#",
+                          "D",
+                          "D#",
+                          "E",
+                          "F",
+                          "F#",
+                          "G",
+                          "G#",
+                          "A",
+                          "A#",
+                          "B"
+                        ]
+                      },
+                      "scale": {
+                        "enum": [
+                          "auto",
+                          "chromatic",
+                          "major",
+                          "minor"
+                        ]
+                      }
+                    }
+                  },
+                  "preset": {
+                    "type": "string",
+                    "description": "The voice studio preset it came from (natural, deeper, higher, narrator, giant, chipmunk, radio, telephone, robot, cave, autotune): a label only."
+                  }
+                },
+                "examples": [
+                  {
+                    "clean": {
+                      "trim_silence": true,
+                      "rumble": true,
+                      "denoise": "light",
+                      "compress": true,
+                      "normalize": true
+                    },
+                    "voice": {
+                      "pitch": -2,
+                      "bass": 3
+                    }
+                  }
+                ]
               }
             }
           }

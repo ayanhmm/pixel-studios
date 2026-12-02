@@ -2460,6 +2460,50 @@ def t_local_models(ctx):
     assert ti["show_in"] == "captions"
     tt = ok(f"/api/local-models/{ti['id']}/test")
     assert tt["kind"] == "words" and tt["words"][0]["word"] == "Hello", tt
+    # (2026-12-02) a voiceover's words timed by what was heard ("Hello" 0.1–0.5, "there" 0.5–0.9 from the stand-in)
+    vp = ok("/api/projects", {"name": "TEST heard p", "topic": "t", "site": "kling", "format": "vertical", "template": "story-card"})
+    vr = new_reel(vp["id"], "TEST heard v", ("a", "b"))
+    for c_, said_ in zip(vr["clips"], ("Hello there", "Completely different words said here today")):
+        ok(f"/api/reels/{vr['id']}/clips/{c_['id']}", {"narration": said_})
+    wav = Path(tempfile.mkdtemp(prefix="ps-heard-")) / "v.wav"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=200:duration=1.2", str(wav)], check=True)
+    st, same = call("POST", f"/api/reels/{vr['id']}/clips/{vr['clips'][0]['id']}/voice/upload", raw=wav.read_bytes(), headers={"X-Filename": "v.wav"})
+    sv = same["clip"]["voice"]
+    assert st == 200 and [w["start"] for w in sv["words"]] == [0.1, 0.5] and not sv.get("mismatch") and sv["heard"] == "Hello there", sv
+    st, other = call("POST", f"/api/reels/{vr['id']}/clips/{vr['clips'][1]['id']}/voice/upload", raw=wav.read_bytes(), headers={"X-Filename": "v.wav"})
+    ov = other["clip"]["voice"]
+    assert ov["mismatch"] is True and 0.1 <= ov["words"][0]["start"] < ov["words"][-1]["end"] <= 0.91, ov   # follows the speech, not the whole file
+    used = ok(f"/api/reels/{vr['id']}/clips/{vr['clips'][1]['id']}/voice/use-heard", {"text": "Hello there"})
+    assert used["narration"] == "Hello there" and not used["voice"].get("mismatch") and [w["end"] for w in used["voice"]["words"]] == [0.5, 0.9], used
+    # (2026-12-02, Ayan's clip) the model heard only the first second of a voice that speaks for 4.5 s: the words follow
+    # the voice's own stretches of speech (from its silences), and it isn't called "other words"
+    gapped = wav.parent / "gapped.wav"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=200:duration=1", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono:d=1",
+                    "-f", "lavfi", "-i", "sine=frequency=200:duration=1", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono:d=0.5", "-f", "lavfi", "-i", "sine=frequency=200:duration=1",
+                    "-filter_complex", "[0:a]aresample=44100[a];[2:a]aresample=44100[b];[4:a]aresample=44100[c];[a][1:a][b][3:a][c]concat=n=5:v=0:a=1", str(gapped)], check=True)
+    vr2 = new_reel(vp["id"], "TEST gapped v", ("a",))
+    ok(f"/api/reels/{vr2['id']}/clips/{vr2['clips'][0]['id']}", {"narration": "one two three four five six"})
+    st, gp = call("POST", f"/api/reels/{vr2['id']}/clips/{vr2['clips'][0]['id']}/voice/upload", raw=gapped.read_bytes(), headers={"X-Filename": "g.wav"})
+    gv = gp["clip"]["voice"]
+    assert st == 200 and not gv.get("mismatch") and gv.get("heard_partial") and len(gv["speech"]) == 3, gv
+    assert gv["words"][0]["start"] < 0.1 and gv["words"][-1]["end"] > 4.3 and not any(1.05 < w["start"] < 1.95 or 3.05 < w["start"] < 3.45 for w in gv["words"]), gv["words"]   # none starts in a silence (1–2 s, 3–3.5 s)
+    ok(f"/api/reels/{vr2['id']}", method="DELETE")
+    # (2026-12-02) a voice card's studio effects: checked, and put on each voice it makes
+    st, d = call("POST", "/api/projects", {"id": vp["id"], "voices": [{"name": "Deep", "model": v["id"], "effects": {"voice": {"pitch": 40}}}]})
+    assert st == 400 and "pitch" in d["error"], d
+    st, d = call("POST", "/api/projects", {"id": vp["id"], "voices": [{"name": "Deep", "model": v["id"], "effects": {"voice": {"wobble": 1}}}]})
+    assert st == 400 and "wobble" in d["error"], d
+    ok("/api/projects", {"id": vp["id"], "voices": [{"name": "Deep", "model": v["id"], "default": True, "effects": {"clean": {"normalize": True}, "voice": {"pitch": -3, "echo": "room"}}}]})
+    made = ok(f"/api/reels/{vr['id']}/clips/{vr['clips'][1]['id']}/voice", {})["voice"]
+    assert made["effects"] == {"clean": {"normalize": True}, "voice": {"pitch": -3, "echo": "room"}} and made["duration"] > 0.5, made
+    ok("/api/projects", {"id": vp["id"], "voices": []})
+    # a recorded or uploaded voice isn't marked for a model to remake when the narration changes; ⟳ times it again
+    c0u = ok(f"/api/reels/{vr['id']}/clips/{vr['clips'][0]['id']}", {"narration": "Hello there my friend"})
+    assert not c0u.get("voice_remake") and c0u["voice_stale"] is True, c0u
+    rt = ok(f"/api/reels/{vr['id']}/clips/{vr['clips'][0]['id']}/voice/retime")
+    assert not rt["voice_stale"] and [w["word"] for w in rt["voice"]["words"]] == ["Hello", "there", "my", "friend"] and rt["voice"]["words"][-1]["end"] <= 0.91, rt["voice"]
+    ok(f"/api/reels/{vr['id']}", method="DELETE")
+    ok(f"/api/projects/{vp['id']}", method="DELETE")
     re_ = ok("/api/local-models", {**base, "name": "Stand-in renderer", "role": "render", "port": rp, "show_in": "audio"})
     assert re_["show_in"] == "render", re_   # the role decides the section (renderers apart from generators, 2026-11-30); show_in is ignored
     tr = ok(f"/api/local-models/{re_['id']}/test")
@@ -2519,6 +2563,43 @@ def t_local_models(ctx):
     wait(lambda: reel(rr["id"])["clips"][0]["status"] == "ready", "rendered clip processed", 60)
     cl = reel(rr["id"])["clips"][0]
     assert cl["original"].startswith(f"downloads/{re_['id']}/") and abs(cl["duration"] - 1.5) < 0.2 and cl["source_site"] == re_["id"], cl
+    # (2026-12-03) a scene made while a video builds waits its turn in the build queue, shows there, and can be taken out while it waits
+    import threading
+    qv = new_reel("cinematic-nature", "TEST scene queue", ("a",))
+    import_and_wait(qv, 0, make_video(ctx["data"].parent / "sq-long.mp4", 1080, 1920, secs=20))
+    ok(f"/api/reels/{qv['id']}/build")
+    wait(lambda: ok(f"/api/reels/{qv['id']}/progress", method="GET")["state"] == "running", "video building", timeout=20)
+    qv2 = new_reel("cinematic-nature", "TEST scene queue 2", ("a",))   # a video waiting: the scene goes ahead of it
+    import_and_wait(qv2, 0, make_video(ctx["data"].parent / "sq-short.mp4", 540, 960, secs=2))
+    ok(f"/api/reels/{qv2['id']}/build")
+    got = {}
+    def ask(tag):
+        got[tag] = call("POST", f"/api/reels/{rr['id']}/clips/{c1}/render", {"html": scene, "duration": 1})
+        got[tag + "-other"] = reel(qv2["id"]).get("final")   # the waiting video isn't built yet when the scene is made
+    th = threading.Thread(target=ask, args=("first",)); th.start()
+    key = f"{rr['id']}--{c1}"
+    wait(lambda: any(j.get("kind") == "scene" for j in ok("/api/builds", method="GET")["jobs"]), "scene in line", timeout=10)
+    jobs = ok("/api/builds", method="GET")["jobs"]
+    sj = next(j for j in jobs if j.get("kind") == "scene")
+    assert sj["state"] == "queued" and sj["position"] == 2 and sj["clip"] == c1 and sj["scene"] == "scene 1" and jobs[0]["video"] == qv["id"], jobs
+    assert [j["video"] for j in jobs] == [qv["id"], rr["id"], qv2["id"]] and jobs[2]["position"] == 3, jobs   # ahead of the waiting video
+    assert ok(f"/api/reels/{qv2['id']}/progress", method="GET")["now"].endswith("3rd in line")
+    assert "rendering" not in reel(rr["id"])["clips"][0]   # not marked as being made while it only waits
+    assert ok(f"/api/reels/{qv['id']}/progress", method="GET")["state"] == "running"   # the video's own progress is untouched
+    st_, d = call("POST", f"/api/reels/{rr['id']}/clips/{c1}/render", {"html": scene, "duration": 1})
+    assert st_ == 409 and "already" in d["error"], d   # in line once
+    ok(f"/api/builds/{key}", method="DELETE")   # taken out while it waits
+    th.join(20)
+    assert got["first"][0] == 409 and "Cancelled" in got["first"][1]["error"], got
+    th = threading.Thread(target=ask, args=("second",)); th.start()   # asked again: made once the video has built
+    wait(lambda: ok(f"/api/reels/{qv['id']}/progress", method="GET")["state"] == "done", "video built", timeout=120)
+    th.join(60)
+    assert got["second"][0] == 200 and got["second"][1]["rendered"]["duration"] == 1, got["second"]
+    assert not got["second-other"], "the waiting video was built before the scene"
+    wait(lambda: ok(f"/api/reels/{qv2['id']}/progress", method="GET")["state"] == "done", "second video built", timeout=60)
+    assert ok("/api/builds", method="GET")["jobs"] == [] and not list((ctx["data"] / "work" / "builds").rglob("*--*.json"))
+    ok(f"/api/reels/{qv['id']}", method="DELETE")
+    ok(f"/api/reels/{qv2['id']}", method="DELETE")
     # a scene's voice, made here by the voice model: plain (one go) when the project or video says so; expressive (new projects) line by line with
     # emotions and pauses; word timings from the timing model; made again = the old one to Recently deleted
     assert call("POST", f"/api/reels/{rr['id']}/clips/{c1}/voice", {})[0] == 400   # no narration yet
@@ -5348,11 +5429,168 @@ def t_review_fixes_4(ctx):
     assert ok("/api/watcher", method="GET")["scans"] >= 0
 
 
+def t_studio_requests_dec2(ctx):
+    """2026-12-02 (Ayan's eight): a project's word-timing model; a video's own voice cards; a template's motion on top
+    and a scene's own (none kept); the big text and captions in Layers; the Custom layout."""
+    pr = ok("/api/projects", {"name": "TEST dec2 p", "topic": "t", "site": "kling", "format": "vertical", "template": "story-card"})
+    # word timing: "" (the first), "none", or a word-timing model
+    assert ok("/api/projects", {"id": pr["id"], "timing_model": "none"})["timing_model"] == "none"
+    st, d = call("POST", "/api/projects", {"id": pr["id"], "timing_model": "no-such-model"})
+    assert st == 400 and "timing_model" in d["error"], d
+    ok("/api/projects", {"id": pr["id"], "timing_model": ""})
+    r = new_reel(pr["id"], "TEST dec2 v", ("one", "two"))
+    c0 = r["clips"][0]["id"]
+    base = f"/api/reels/{r['id']}/clips/{c0}"
+    # a video's own voices: its scenes can pick them
+    v = ok(f"/api/reels/{r['id']}", {"voices": [{"name": "Kid", "default": True}]})
+    vid = v["voices"][0]["id"]
+    assert ok(base, {"voice_pick": vid})["voice_pick"] == vid
+    st, d = call("POST", base, {"voice_pick": "pv-nope"})
+    assert st == 400 and "video's or project's" in d["error"], d
+    ok(base, {"voice_pick": ""})
+    # a template's motion on top; a bad one refused
+    t = ok("/api/templates", {"name": "TEST dec2 tpl", "from": "story-card", "bg_motion": ["snow", "rain"]})
+    assert t["bg_motion"] == ["snow", "rain"], t
+    st, d = call("POST", "/api/templates", {"id": t["id"], "bg_motion": ["lava"]})
+    assert st == 400 and "bg_motion" in d["error"], d
+    assert "bg_motion" not in ok("/api/templates", {"id": t["id"], "bg_motion": []})
+    # a scene's own "no motion" is kept (over its template's)
+    got = ok(base, {"bg": {"motion": []}})
+    assert next(c for c in reel(r["id"])["clips"] if c["id"] == c0)["bg"] == {"motion": []}, got
+    # the big text and captions in Layers: their order or hidden, nothing else
+    ok(base, {"images": {"layers": {"text": {"z": 2}, "captions": {"hide": True}}}})
+    st, d = call("POST", base, {"images": {"layers": {"text": {"size": 5}}}})
+    assert st == 400 and "only x, y" in d["error"], d
+    assert ok("/api/templates", {"id": t["id"], "cast": {"characters": [{"z": 5}], "layers": {"text": {"z": 1}}}})["cast"]["layers"] == {"text": {"z": 1}}
+    st, d = call("POST", "/api/templates", {"id": t["id"], "cast": {"layers": {"title": {"z": 1}}}})
+    assert st == 400 and "text and captions" in d["error"], d
+    # the Custom layout: as many characters as the cast has
+    blk = next(b for b in state()["templates"]["blocks"] if b["id"] == "custom-cast")
+    assert blk["kind"] == "layout" and blk["motion"] == "custom"
+    t2 = ok("/api/templates", {"id": t["id"], "slots": {"layout": "custom-cast"}, "cast": {"characters": [{}, {}, {"x": 80}]}})
+    assert t2["needs"]["characters"] == 3, t2["needs"]
+    ok(f"/api/templates/{t['id']}", method="DELETE")
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    ok(f"/api/projects/{pr['id']}", method="DELETE")
+
+
+def t_video_doc_voices(ctx):
+    """2026-12-02: a video document's top-level voices (its own cards, with studio effects): checked, applied, exported;
+    a scene's voice_pick may name one of them."""
+    pr = ok("/api/projects", {"name": "TEST docv p", "topic": "t", "site": "kling", "format": "vertical", "template": "story-card"})
+    r = new_reel(pr["id"], "TEST docv v", ("a",))
+    doc = {"voices": [{"name": "Hero", "default": True, "effects": {"voice": {"pitch": -2, "autotune": "soft", "key": "auto", "scale": "auto"}}}],
+           "scenes": [{"id": r["clips"][0]["id"], "narration": "hello", "voice_pick": "Hero"}]}
+    chk = ok(f"/api/reels/{r['id']}/import", {"doc": doc})
+    assert not [i for i in chk["issues"] if "voice" in i["id"]], chk["issues"]
+    ok(f"/api/reels/{r['id']}/import", {"doc": doc, "apply": True})
+    rr = reel(r["id"])
+    hero = rr["voices"][0]
+    assert hero["name"] == "Hero" and hero["effects"]["voice"]["pitch"] == -2 and rr["clips"][0]["voice_pick"] == hero["id"], rr["voices"]
+    exp = ok(f"/api/reels/{r['id']}/export", method="GET")
+    assert exp["voices"][0]["effects"]["voice"]["autotune"] == "soft", exp.get("voices")
+    bad = ok(f"/api/reels/{r['id']}/import", {"doc": {"voices": [{"name": "X", "effects": {"voice": {"echo": "space"}}}]}})
+    assert any(i["id"] == "voices" for i in bad["issues"]), bad["issues"]
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    ok(f"/api/projects/{pr['id']}", method="DELETE")
+
+
+def t_voice_studio(ctx):
+    """2026-12-02 (Ayan): a scene's voice uploaded or recorded in the voice studio: takes in, a plan rendered (trimmed,
+    joined, cleaned, pitched, echoed, an effect mixed in, faded), saved to Catalog → Audios tagged "user recording", and
+    as a scene's voice; a voice file uploaded for a scene ("uploaded voice"); text and captions moved in Layers."""
+    tmp = Path(tempfile.mkdtemp(prefix="ps-vs-"))
+    def tone(name, f, d):
+        out = tmp / name
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"sine=frequency={f}:duration={d}", "-ar", "44100", str(out)], check=True)
+        return out.read_bytes()
+    pr = ok("/api/projects", {"name": "TEST vs p", "topic": "t", "site": "kling", "format": "vertical", "template": "story-card"})
+    r = new_reel(pr["id"], "TEST vs v", ("Hello there friend", "two"))
+    c0 = r["clips"][0]["id"]
+    # two takes in (any audio file: a browser's take is WebM or M4A; here WAV and MP3)
+    st, a = call("POST", "/api/voice-studio/piece", raw=tone("a.wav", 220, 2), headers={"X-Filename": "take-1.wav"})
+    assert st == 200 and abs(a["duration"] - 2) < 0.2 and a["id"].startswith("piece-"), (st, a)
+    st, b = call("POST", "/api/voice-studio/piece", raw=tone("b.mp3", 330, 1.5), headers={"X-Filename": "take-2.mp3"})
+    assert st == 200, b
+    st, bad = call("POST", "/api/voice-studio/piece", raw=b"not audio at all", headers={"X-Filename": "x.webm"})
+    assert st in (400, 502), (st, bad)
+    # an effect from Catalog → Audios
+    st, fx = call("POST", "/api/audio/upload?kind=effect&name=TEST%20vs%20ding&tags=bell,test", raw=tone("fx.wav", 880, 0.4), headers={"X-Filename": "ding.wav"})
+    assert st == 200 and fx["tags"] == ["bell", "test"], fx
+    plan = {"pieces": [{"piece": a["id"], "from": 0.2, "to": 1.6, "gap": 0.3}, {"piece": b["id"], "volume": 80}],
+            "clean": {"denoise": "light", "rumble": True, "deess": True, "compress": True, "normalize": True},
+            "voice": {"pitch": -3, "speed": 1.1, "echo": "room", "look": "radio", "bass": 2},
+            "finish": {"fade_in": 0.1, "fade_out": 0.3, "gain": -1}, "sfx": [{"audio": fx["id"], "at": 0.5, "volume": 60}]}
+    rnd = ok("/api/voice-studio/render", plan)
+    assert 2.0 < rnd["duration"] < 3.6, rnd   # (1.4 + 0.3 + 1.5) s, a little faster
+    assert call("GET", "/" + rnd["url"])[0] == 200
+    for wrong in ({"pieces": []}, {"pieces": [{"piece": "piece-000000000000"}]}, {"pieces": [{"piece": a["id"]}], "voice": {"pitch": 30}},
+                  {"pieces": [{"piece": a["id"]}], "clean": {"denoise": "max"}}, {"pieces": [{"piece": "../../x"}]}):
+        assert call("POST", "/api/voice-studio/render", wrong)[0] == 400, wrong
+    # saved to Catalog → Audios: a voiceover tagged "user recording"
+    sv = ok("/api/voice-studio/save", {"plan": plan, "name": "TEST vs catalog", "tags": ["hero"]})
+    assert sv["audio"]["kind"] == "voice" and sv["audio"]["tags"][:2] == ["user recording", "hero"], sv
+    # saved as the scene's voice: each take with its own settings (one split in two), kept to open again
+    per = {"pieces": [{"piece": a["id"], "to": 1.0, "name": "Take 1 a", "clean": {"normalize": True}, "voice": {"pitch": 2}},
+                      {"piece": a["id"], "from": 1.0, "name": "Take 1 b", "clean": {"denoise": "strong"}, "voice": {"look": "robot"}}],
+           "finish": {"fade_out": 0.2}}
+    assert 1.8 < ok("/api/voice-studio/render", per)["duration"] < 2.2
+    assert call("POST", "/api/voice-studio/render", {"pieces": [{"piece": a["id"], "voice": {"echo": "space"}}]})[0] == 400
+    sc = ok("/api/voice-studio/save", {"plan": per, "name": "TEST vs scene", "tags": [], "reel": r["id"], "clip": c0})
+    v = sc["clip"]["voice"]
+    assert v["source"] == "recording" and v["audio"] == sc["audio"]["id"] and "user recording" in sc["audio"]["tags"], sc
+    kept = next(x for x in state()["audio"] if x["id"] == sc["audio"]["id"])["studio"]
+    ks = [x["piece"] for x in kept["pieces"]]
+    assert ks[0] == ks[1] and ks[0].startswith("kept-") and kept["pieces"][1]["voice"] == {"look": "robot"}, kept   # one recording kept once
+    assert call("GET", "/" + kept["pieces"][0]["url"])[0] == 200
+    assert 1.8 < ok("/api/voice-studio/render", {"pieces": kept["pieces"]})["duration"] < 2.2   # it plays again from what was kept
+    # a file uploaded for the scene: the recording before goes to Recently deleted
+    st, up = call("POST", f"/api/reels/{r['id']}/clips/{c0}/voice/upload?name=TEST%20vs%20up", raw=tone("u.m4a", 260, 1.2), headers={"X-Filename": "mine.m4a"})
+    assert st == 200 and up["clip"]["voice"]["source"] == "upload" and up["audio"]["tags"] == ["uploaded voice"], up
+    assert not any(x["id"] == sc["audio"]["id"] for x in state()["audio"])
+    st, d = call("POST", f"/api/reels/{r['id']}/clips/{c0}/voice/upload", raw=b"x", headers={"X-Filename": "notes.txt"})
+    assert st == 400, d
+    # (2026-12-02) autotune: a 225 Hz tone (between A 220 and A♯ 233) comes out on A (hard, chromatic)
+    st, t225 = call("POST", "/api/voice-studio/piece", raw=tone("t.wav", 225, 1.5), headers={"X-Filename": "t.wav"})
+    tuned = ok("/api/voice-studio/render", {"pieces": [{"piece": t225["id"], "voice": {"autotune": "hard", "key": "A", "scale": "chromatic"}}]})
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", "0.4", "-t", "0.8", "-i", str(ctx["data"] / tuned["url"].removeprefix("user-data/")), "-f", "s16le", "-ac", "1", "-ar", "48000", "-"], capture_output=True).stdout
+    smp = [int.from_bytes(raw[k:k + 2], "little", signed=True) for k in range(0, len(raw) - 1, 2)]
+    hz = sum(1 for k in range(1, len(smp)) if smp[k - 1] < 0 <= smp[k]) / 0.8
+    assert 214 < hz < 226, hz
+    assert call("POST", "/api/voice-studio/render", {"pieces": [{"piece": t225["id"], "voice": {"autotune": "max"}}]})[0] == 400
+    # (2026-12-02) the key found from the take: a tune in A minor (A, C, E, D, B, G♯, leaning on A and E)
+    notes = [(220, .6), (261.63, .3), (329.63, .4), (293.66, .3), (220, .5), (246.94, .3), (207.65, .3), (220, .6), (329.63, .4), (261.63, .3), (220, .6)]
+    mel = tmp / "mel.wav"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", *sum((["-f", "lavfi", "-i", f"sine=frequency={f * 1.01}:duration={d}"] for f, d in notes), []),
+                    "-filter_complex", "".join(f"[{k}:a]" for k in range(len(notes))) + f"concat=n={len(notes)}:v=0:a=1", "-ar", "44100", str(mel)], check=True)
+    st, mp = call("POST", "/api/voice-studio/piece", raw=mel.read_bytes(), headers={"X-Filename": "mel.wav"})
+    found = ok("/api/voice-studio/render", {"pieces": [{"piece": mp["id"], "name": "Tune", "voice": {"autotune": "soft", "key": "auto", "scale": "auto"}}]})["keys"]
+    assert found == ["Tune: A minor"], found
+    fm = ok("/api/voice-studio/render", {"pieces": [{"piece": mp["id"], "name": "Tune", "voice": {"autotune": "soft", "key": "auto", "scale": "major"}}]})["keys"]
+    assert len(fm) == 1 and fm[0].endswith(" major"), fm   # told major: the best major key
+    assert ok("/api/voice-studio/render", {"pieces": [{"piece": mp["id"], "name": "Tune", "voice": {"autotune": "soft", "key": "D", "scale": "auto"}}]})["keys"][0] in ("Tune: D major", "Tune: D minor")
+    assert ok("/api/voice-studio/render", {"pieces": [{"piece": mp["id"], "voice": {"autotune": "hard", "key": "A", "scale": "chromatic"}}]})["keys"] == []
+    # (2026-12-02) a voice edited from a Catalog audio keeps its own copy of it, so it opens again later
+    kept2 = ok("/api/voice-studio/save", {"plan": {"pieces": [{"audio": sv["audio"]["id"], "name": "Orig"}], "voice": {}}, "name": "TEST vs edited", "tags": []})
+    kp = next(x for x in state()["audio"] if x["id"] == kept2["audio"]["id"])["studio"]["pieces"][0]
+    assert kp["piece"].startswith("kept-") and "audio" not in kp and call("GET", "/" + kp["url"])[0] == 200, kp
+    ok(f"/api/audio/{kept2['audio']['id']}", method="DELETE")
+    # text and captions moved in Layers (their centre), nothing out of range
+    base = f"/api/reels/{r['id']}/clips/{c0}"
+    ok(base, {"images": {"layers": {"text": {"x": 30, "y": 70}, "captions": {"y": 20, "z": 3}}}})
+    assert call("POST", base, {"images": {"layers": {"text": {"x": 130}}}})[0] == 400
+    ok(f"/api/audio/{fx['id']}", method="DELETE")
+    ok(f"/api/audio/{sv['audio']['id']}", method="DELETE")
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    ok(f"/api/projects/{pr['id']}", method="DELETE")
+    shutil.rmtree(tmp, ignore_errors=True)
+
+
 GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, "projects": t_projects, "sites": t_sites,
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide, "guides": t_guides, "review_fixes": t_review_fixes, "examples_kept": t_examples_kept, "review_fixes_2": t_review_fixes_2, "damaged_scene": t_damaged_scene, "review_fixes_3": t_review_fixes_3, "review_fixes_4": t_review_fixes_4, "page_checks": t_page_checks}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide, "guides": t_guides, "review_fixes": t_review_fixes, "examples_kept": t_examples_kept, "review_fixes_2": t_review_fixes_2, "damaged_scene": t_damaged_scene, "review_fixes_3": t_review_fixes_3, "review_fixes_4": t_review_fixes_4, "page_checks": t_page_checks, "studio_requests_dec2": t_studio_requests_dec2, "voice_studio": t_voice_studio, "video_doc_voices": t_video_doc_voices}
 
 
 # ================================================================ runner

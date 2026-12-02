@@ -324,6 +324,18 @@ final class Library {
         return e;
     }
 
+    /** (2026-12-02) A WAV made in the studio (a recorded or uploaded voice), moved into Catalog → Audios with its tags.
+     *  Call under the lock. */
+    static Map<String, Object> keepAudio(Path wav, String name, String kind, List<Object> tags, String note) throws IOException {
+        Path dst = freeFile(audioDir().resolve("files"), name, ".wav");
+        Files.move(wav, dst, StandardCopyOption.REPLACE_EXISTING);
+        Map<String, Object> a = U.obj("id", U.newId("aud"), "name", name, "kind", kind, "file", Store.udRel(dst), "duration", Media.duration(dst),
+                "created", U.stamp(), "note", note, "tags", new ArrayList<>(tags));
+        Store.AUDIO.put(U.str(a, "id"), a);
+        Store.writeJson(audioDir().resolve(U.str(a, "id") + ".json"), a);
+        return a;
+    }
+
     /** A file name that's free in dir, readable, from the name the owner gave (never replacing a file). */
     static Path freeFile(Path dir, String name, String ext) throws IOException {
         Files.createDirectories(dir);
@@ -392,6 +404,8 @@ final class Library {
                 if (d <= 0) { Files.deleteIfExists(dst); return Api.Resp.err(400, "That file couldn't be read as audio."); }
                 Map<String, Object> a = U.obj("id", U.newId("aud"), "name", title, "kind", kind, "file", Store.udRel(dst), "duration", d,
                         "created", U.stamp(), "note", "");
+                List<Object> tg = tags(List.of(q.query().getOrDefault("tags", "").split(",")).stream().map(String::strip).filter(x -> !x.isEmpty()).map(x -> (Object) x).toList());
+                if (tg != null && !tg.isEmpty()) a.put("tags", tg);   // (2026-12-02) e.g. "uploaded voice"
                 Store.AUDIO.put(U.str(a, "id"), a);
                 Store.writeJson(audioDir().resolve(U.str(a, "id") + ".json"), a);
                 return Api.Resp.ok(audioOut(a));

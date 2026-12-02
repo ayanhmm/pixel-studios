@@ -437,6 +437,185 @@
         }
       }
     },
+    "voices": {
+      "type": "array",
+      "maxItems": 12,
+      "description": "(2026-12-02) The video's own voice cards (its Setup → Voice), as a project's: named voices (a voice model, its voice, style, speed, language, a note, and effects: the voice studio's settings put on every voice it makes). Its scenes' voice_pick may name them (the video's first, then the project's); a scene without a pick speaks with this video's ★ default, else the project's. [] = none of its own.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "model": {
+            "type": "string",
+            "description": "a voice model's id (Connections → Audio based); empty = the project's"
+          },
+          "voice": {
+            "type": "string"
+          },
+          "style": {
+            "enum": [
+              "plain",
+              "expressive"
+            ]
+          },
+          "speed": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 2
+          },
+          "language": {
+            "type": "string"
+          },
+          "default": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "who it is and how it sounds (agents read it)"
+          },
+          "effects": {
+            "type": "object",
+            "description": "(2026-12-02) The voice studio's settings, put on every voice this card makes, right after it's made (before its words are timed). Only what differs from 'as made' is needed. Light ffmpeg work on this Mac, no AI model.",
+            "additionalProperties": false,
+            "properties": {
+              "clean": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "Cleaning: cut the silence at the ends, take out background noise and rumble, a noise gate, de-ess, even out loud and soft words, level the loudness (about -16 LUFS).",
+                "properties": {
+                  "trim_silence": {
+                    "type": "boolean"
+                  },
+                  "denoise": {
+                    "enum": [
+                      "off",
+                      "light",
+                      "strong"
+                    ]
+                  },
+                  "rumble": {
+                    "type": "boolean"
+                  },
+                  "gate": {
+                    "type": "boolean"
+                  },
+                  "deess": {
+                    "type": "boolean"
+                  },
+                  "compress": {
+                    "type": "boolean"
+                  },
+                  "normalize": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "voice": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "How it sounds: pitch (semitones, its speed kept), speed (its pitch kept), bass and treble (dB), echo, a look (old radio, telephone, robot), and autotune (soft glides, hard snaps; key and scale 'auto' = found from the voice).",
+                "properties": {
+                  "pitch": {
+                    "type": "number",
+                    "minimum": -12,
+                    "maximum": 12
+                  },
+                  "speed": {
+                    "type": "number",
+                    "minimum": 0.5,
+                    "maximum": 2
+                  },
+                  "bass": {
+                    "type": "number",
+                    "minimum": -10,
+                    "maximum": 10
+                  },
+                  "treble": {
+                    "type": "number",
+                    "minimum": -10,
+                    "maximum": 10
+                  },
+                  "echo": {
+                    "enum": [
+                      "none",
+                      "room",
+                      "hall",
+                      "cave"
+                    ]
+                  },
+                  "look": {
+                    "enum": [
+                      "none",
+                      "radio",
+                      "telephone",
+                      "robot"
+                    ]
+                  },
+                  "autotune": {
+                    "enum": [
+                      "off",
+                      "soft",
+                      "hard"
+                    ]
+                  },
+                  "key": {
+                    "enum": [
+                      "auto",
+                      "C",
+                      "C#",
+                      "D",
+                      "D#",
+                      "E",
+                      "F",
+                      "F#",
+                      "G",
+                      "G#",
+                      "A",
+                      "A#",
+                      "B"
+                    ]
+                  },
+                  "scale": {
+                    "enum": [
+                      "auto",
+                      "chromatic",
+                      "major",
+                      "minor"
+                    ]
+                  }
+                }
+              },
+              "preset": {
+                "type": "string",
+                "description": "The voice studio preset it came from (natural, deeper, higher, narrator, giant, chipmunk, radio, telephone, robot, cave, autotune): a label only."
+              }
+            },
+            "examples": [
+              {
+                "clean": {
+                  "trim_silence": true,
+                  "rumble": true,
+                  "denoise": "light",
+                  "compress": true,
+                  "normalize": true
+                },
+                "voice": {
+                  "pitch": -2,
+                  "bass": 3
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
     "scenes": {
       "type": "array",
       "description": "The scenes (clips), in order. With an id (from an export) a scene goes into that scene; without one, into the next scene in order, and the rest are added. A scene can also be just its idea, as text.",
@@ -584,6 +763,20 @@
                     "additionalProperties": false
                   }
                 },
+                "properties": {
+                  "text": {
+                    "type": "object",
+                    "description": "(2026-12-02) The big text's place in the order (z: 0 to 99, higher is in front; without one it's in front of every picture), or hidden in this scene.",
+                    "properties": { "x": { "type": "number", "minimum": 0, "maximum": 100, "description": "its centre, % across" }, "y": { "type": "number", "minimum": 0, "maximum": 100, "description": "its centre, % down" }, "z": { "type": "number", "minimum": 0, "maximum": 99 }, "hide": { "type": "boolean" } },
+                    "additionalProperties": false
+                  },
+                  "captions": {
+                    "type": "object",
+                    "description": "(2026-12-02) The captions' place in the order (z: 0 to 99, higher is in front; without one they're in front of everything), or hidden in this scene.",
+                    "properties": { "x": { "type": "number", "minimum": 0, "maximum": 100, "description": "its centre, % across" }, "y": { "type": "number", "minimum": 0, "maximum": 100, "description": "its centre, % down" }, "z": { "type": "number", "minimum": 0, "maximum": 99 }, "hide": { "type": "boolean" } },
+                    "additionalProperties": false
+                  }
+                },
                 "additionalProperties": false
               }
             }
@@ -695,7 +888,7 @@
           },
           "voice_pick": {
             "type": "string",
-            "description": "Who speaks this scene (its Voice tab → Speaks with): \"\" = the project's default voice, \"same\" = the same as the scene before (followed back), or one of the project's voices by name or id (its page → Default settings → Voice → Voices of this project)."
+            "description": "Who speaks this scene (its Voice tab → Speaks with): \"\" = the project's default voice, \"same\" = the same as the scene before (followed back), or one of the project's voices by name or id (its page → Default settings → Voice → Voices of this project). (2026-12-02) It may also name one of the video's own voices (top-level voices); the video's come first."
           },
           "sfx": {
             "type": [

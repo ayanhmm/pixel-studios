@@ -233,7 +233,15 @@ final class Templates {
         if (v == null) return null;
         if (!(v instanceof Map)) return "cast must be {characters, things}";
         Map<String, Object> c = U.map(v);
-        for (String k : c.keySet()) if (!List.of("characters", "things").contains(k)) return "cast: unknown part '" + k + "'";
+        for (String k : c.keySet()) if (!List.of("characters", "things", "layers").contains(k)) return "cast: unknown part '" + k + "'";
+        if (c.get("layers") != null) {   // (2026-12-02) the big text's and captions' place in the Layers' order
+            if (!(c.get("layers") instanceof Map)) return "cast.layers is {text?, captions?}";
+            for (var e : U.map(c.get("layers")).entrySet()) {
+                if (!TEXT_LAYERS.contains(e.getKey())) return "cast.layers: only text and captions";
+                String bad = textLayerError(e.getKey(), e.getValue());
+                if (bad != null) return "cast." + bad;
+            }
+        }
         if (c.get("characters") != null) {
             if (!(c.get("characters") instanceof List) || U.list(c.get("characters")).size() > MAX_CHARS) return "cast.characters is a list of 0 to " + MAX_CHARS;
             for (Object o : U.list(c.get("characters"))) {
@@ -560,13 +568,25 @@ final class Templates {
      *  it's raised, -30–60; a thing's how far down, -150–250), size?: % (a character's height 5–150, a thing's width 2–150),
      *  rotate?: -180–180°, opacity?: 5–100 %, z?: 0–99 (higher is in front), hide?, overlap_ok?, carry? (characters)}};
      *  null when fine. static/video-format.json says the same (a test compares them). */
+    /** (2026-12-02) The big text and the captions also have a place in the Layers: {x?, y?: their centre, 0–100 %; z?: 0–99; hide?}. */
+    static final List<String> TEXT_LAYERS = List.of("text", "captions");
+    static String textLayerError(String k, Object v) {
+        if (!(v instanceof Map)) return "layers → " + k + " must be an object";
+        Map<String, Object> x = U.map(v);
+        for (String f : x.keySet()) if (!List.of("x", "y", "z", "hide").contains(f)) return "layers → " + k + ": only x, y (its centre, 0–100 % across and down), z (0–99, higher is in front) and hide";
+        if (x.get("z") != null && (!(x.get("z") instanceof Number) || !inRange(x.get("z"), 0, 99))) return "layers → " + k + " → z is 0–99";
+        for (String f : List.of("x", "y")) if (x.get(f) != null && (!(x.get(f) instanceof Number) || !inRange(x.get(f), 0, 100))) return "layers → " + k + " → " + f + " is 0–100 (%)";   // (2026-12-02) moved on the screen
+        if (x.get("hide") != null && !(x.get("hide") instanceof Boolean)) return "layers → " + k + " → hide is true or false";
+        return null;
+    }
     static String layersError(Object v) {
         if (v == null) return null;
         if (!(v instanceof Map)) return "layers must be {characters.<n> | things.<n>: {x, y, size, rotate, opacity, z, hide}}";
         for (var e : U.map(v).entrySet()) {
             String k = e.getKey();
             boolean ch = k.startsWith("characters.");
-            if (!k.matches("(characters|things)\\.\\d{1,2}")) return "layers: no picture '" + k + "' (characters.<n> or things.<n>)";
+            if (TEXT_LAYERS.contains(k)) { String bad = textLayerError(k, e.getValue()); if (bad != null) return bad; continue; }
+            if (!k.matches("(characters|things)\\.\\d{1,2}")) return "layers: no picture '" + k + "' (characters.<n>, things.<n>, text or captions)";
             if (!(e.getValue() instanceof Map)) return "layers → " + k + " must be an object";
             Map<String, Object> x = U.map(e.getValue());
             for (String f : x.keySet()) if (!List.of("x", "y", "size", "rotate", "opacity", "z", "hide", "overlap_ok", "carry").contains(f)) return "layers → " + k + ": unknown setting '" + f + "' (x, y, size, rotate, opacity, z, hide, overlap_ok, carry)";
@@ -1053,6 +1073,11 @@ final class Templates {
                 String badEl = elementsError(body.get("elements"));
                 if (badEl != null) return Api.Resp.err(400, badEl);
                 if (body.get("elements") == null || U.list(body.get("elements")).isEmpty()) t.remove("elements"); else t.put("elements", elementsClean(body.get("elements")));
+            }
+            if (body.containsKey("bg_motion")) {   // (2026-12-02) motion drawn over its background picture (Backgrounds → Motion on top)
+                List<String> mo = Videos.motions(body.get("bg_motion"));
+                if (mo == null) return Api.Resp.err(400, "bg_motion is a list of at most 6 of " + String.join(", ", Videos.MOTIONS));
+                if (mo.isEmpty()) t.remove("bg_motion"); else t.put("bg_motion", new ArrayList<Object>(mo));
             }
             if (body.containsKey("needs_own")) {   // What it needs, as the owner set it (else worked out from its blocks)
                 String badNeeds = needsOwnError(body.get("needs_own"));

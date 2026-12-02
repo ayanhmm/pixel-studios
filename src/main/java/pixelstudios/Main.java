@@ -61,9 +61,11 @@ public final class Main {
         Config.UD = Config.UD.toRealPath();   // the true path (macOS /var is a link to /private/var)
         Store.loadAll();
         dropStaleUploads();
+        VoiceStudio.tidy();   // the voice studio's unsaved takes and previews from before yesterday
         synchronized (Store.LOCK) {
             Media.dropCroppedCopies();   // cropping now happens at Build
             for (Map<String, Object> reel : Store.REELS.values()) Media.ensureProbed(reel);   // length and size of every clip, saved
+            for (Map<String, Object> reel : Store.REELS.values()) if (Voice.dropFingerprintWords(reel)) Store.saveReel(reel);   // (2026-12-02) wrong subtitle timings from a bug
             for (Map<String, Object> reel : Store.REELS.values())
                 for (Map<String, Object> clip : U.maps(reel.get("clips")))
                     if (U.str(clip, "status").equals("processing") && U.truthy(clip, "original")) Media.reprocess(reel, clip);   // interrupted last time: redo
@@ -153,6 +155,8 @@ public final class Main {
                 || (parts.size() == 4 && parts.get(0).equals("images") && parts.get(2).equals("cutout") && last.equals("upload"))   // a picture without its background
                 || (parts.size() == 3 && parts.get(0).equals("sites") && last.equals("icon"))                                    // a site's own icon
                 || (parts.size() == 2 && parts.get(0).equals("backup") && last.equals("inspect"))                                // a backup to bring back
+                || (parts.size() == 2 && parts.get(0).equals("voice-studio") && last.equals("piece"))                            // a take from the voice studio (2026-12-02)
+                || (parts.size() == 6 && parts.get(0).equals("reels") && parts.get(4).equals("voice") && last.equals("upload"))  // a scene's voice from the Mac (2026-12-02)
                 || (parts.size() == 5 && List.of("reels", "projects").contains(parts.get(0)) && List.of("images", "story").contains(parts.get(2)) && last.equals("image")));   // a character, place or thing's picture
         if (isUpload) {   // stream files straight to disk instead of into memory
             Path dir = Config.UD.resolve("downloads");

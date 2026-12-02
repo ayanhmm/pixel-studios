@@ -112,3 +112,22 @@ Check each scene against its template's `needs` (`GET /api/state` → `templates
 
 **Pictures generated at Compile.** An AI Script's `images` don't carry Generate settings. To have a card's picture got from a prompt, either write the video as a JSON document instead (its cards may have `gen`, and scenes may name them; see [video-json.md](video-json.md)), or, once the owner has made the video, set it on the card: `POST /api/reels/<rid>/images {id, gen}`. Compile then makes every card that has no picture yet.
 
+
+## Voices and their effects (2026-12-02)
+
+A project's voice cards (`project.voices` in a project file; `POST /api/projects {id, voices}`) and a **video's own** (`voices` at the top of a video document; `POST /api/reels/<id> {voices}`) can each carry **`effects`**: the voice studio's settings, put on every voice that card makes, right after it's made and before its words are timed. Write only what differs from "as made":
+
+```json
+"voices": [
+  {"name": "Narrator", "model": "lm-goonj", "voice": "hi_atul", "default": true,
+   "effects": {"clean": {"trim_silence": true, "rumble": true, "denoise": "light", "compress": true, "normalize": true},
+               "voice": {"pitch": -2, "bass": 3, "echo": "room"}}},
+  {"name": "Messenger", "effects": {"voice": {"look": "radio"}}},
+  {"name": "Bard", "effects": {"voice": {"autotune": "soft", "key": "auto", "scale": "auto"}}}
+]
+```
+
+- `clean`: `trim_silence`, `denoise` (off | light | strong), `rumble`, `gate`, `deess`, `compress`, `normalize` (booleans unless said).
+- `voice`: `pitch` (-12…12 semitones, its speed kept), `speed` (0.5…2, its pitch kept), `bass`, `treble` (-10…10 dB), `echo` (none | room | hall | cave), `look` (none | radio | telephone | robot), `autotune` (off | soft | hard) with `key` (auto | C … B) and `scale` (auto | chromatic | major | minor).
+- A scene's `voice_pick` names a card (the video's own first, then the project's). The check (`POST /api/reels/import` without `apply`) reports a bad `effects` and leaves the voices out.
+- All of it is light audio work on this Mac (ffmpeg), no AI model. A voice made before the effects changed keeps how it was: mark the scenes `voice_remake: true` to make them again.

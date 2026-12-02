@@ -77,9 +77,9 @@ async function call(method, path, body, extraHeaders = {}) {
   else if (body !== undefined) { opts.body = JSON.stringify(body); opts.headers["Content-Type"] = "application/json"; }
   let res;
   try { res = await fetch("/api/" + path, opts); }
-  catch { S.offline = true; renderAlerts(); showError("Pixel Studios didn't answer, so that wasn't done. Is it still running?"); throw new Error("offline"); }
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) { showError(data.error || `Something went wrong (error ${res.status}).`); throw new Error(data.error); }
+  catch (e) { S.offline = true; renderAlerts(); showError("Pixel Studios didn't answer, so that wasn't done. Is it still running?", { method, path, status: "no answer", answer: String(e?.message || e) }); throw new Error("offline"); }
+  const raw = await res.text().catch(() => ""), data = (() => { try { return JSON.parse(raw); } catch { return {}; } })();
+  if (!res.ok) { showError(data.error || `Something went wrong (error ${res.status}).`, { method, path, status: res.status, answer: raw }); throw new Error(data.error); }
   await refresh(true);
   return data;
 }
@@ -1366,7 +1366,7 @@ function wireVideoPlayer(root) {
 // bar and what it's doing), then each waiting one with its place in line; each with Cancel and a link to its editor.
 // Kept current while it's open (buildsPoll redraws it).
 function renderCompiling() {
-  $("#main").innerHTML = `<div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Compiling</h2>${help("Videos you pressed Compile on: one is built at a time, in the order you pressed it, while you keep working. Cancel takes a waiting one out of line, or stops the one building; either way its finished video stays as it was.")}</div></div>
+  $("#main").innerHTML = `<div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Compiling</h2>${help("Videos you pressed Compile on, and scenes made on this Mac (a scene's ▶, or Compile making its scenes): one at a time, while you keep working. Videos go in the order asked; a scene goes ahead of the waiting videos (never stopping the one building). Cancel takes a waiting one out of line, or stops the one building; either way its finished video stays as it was.")}</div></div>
     <div class="sub-tabs" role="tablist" style="margin-top:10px"><button type="button" class="tog small sub-tab" data-cqtab="ongoing" aria-pressed="${COMPILING_TAB === "ongoing"}">Ongoing <span class="pt-n">${BUILDS.jobs.length}</span></button><button type="button" class="tog small sub-tab" data-cqtab="failed" aria-pressed="${COMPILING_TAB === "failed"}">Failed <span class="pt-n">${(BUILDS.failed || []).length}</span></button></div>
     <div class="cq-list">${COMPILING_TAB === "failed" ? failedList() : compilingList()}</div></div>`;
   if (!renderCompiling.busy) { renderCompiling.busy = true; buildsPoll().finally(() => { renderCompiling.busy = false; }); }   // fresh as it opens
@@ -1375,13 +1375,14 @@ function compilingList() {
   if (!BUILDS.jobs.length) return `<div class="empty">Nothing is compiling. Press <b>🎬 Compile</b> in a video's editor: it shows up here while it waits and builds.</div>`;
   return BUILDS.jobs.map((j) => {
     const r = reelOf(j.video), p = projectOf(r?.project), stalled = j.state === "stalled", on = j.state === "building" || j.state === "preparing", prep = j.state === "preparing";
-    return `<div class="cq-job ${on ? "on" : ""}">${avatar(p, 32)}
-      <div class="grow"><div class="row" style="gap:8px"><a href="/${esc(r?.project || "")}/${esc(j.video)}"><b>${esc(r?.title || j.title || j.video)}</b></a>
-        <span class="badge ${stalled ? "error" : on ? "ready" : "waiting"}">${stalled ? "stalled" : prep ? "making scenes" : on ? "building" : j.position === 2 && BUILDS.jobs[0]?.state === "building" ? "next" : `${ordinal(j.position)} in line`}</span><span class="muted" style="font-size:12px">${esc(p?.name || "")}</span></div>
+    const scene = j.kind === "scene", key = scene ? `${j.video}--${j.clip}` : j.video;   // (2026-12-03) one scene made on this Mac waits its turn here too
+    return `<div class="cq-job ${on ? "on" : ""}${scene ? " cq-scene" : ""}">${avatar(p, 32)}
+      <div class="grow"><div class="row" style="gap:8px"><a href="/${esc(r?.project || "")}/${esc(j.video)}"><b>${esc(r?.title || j.title || j.video)}</b></a>${scene ? `<span class="cq-what">🎞 ${esc(j.scene || "a scene")}</span>` : ""}
+        <span class="badge ${stalled ? "error" : on ? "ready" : "waiting"}">${stalled ? "stalled" : prep ? "making scenes" : on && scene ? "making the scene" : on ? "building" : j.position === 2 && BUILDS.jobs[0]?.state === "building" ? "next" : `${ordinal(j.position)} in line`}</span><span class="muted" style="font-size:12px">${esc(p?.name || "")}</span></div>
         ${stalled ? `<div class="err" style="font-size:12px;margin-top:4px">${esc(j.now || "")}</div>` : on ? `<div class="cp-bar running"><i style="width:${Math.max(2, Math.min(100, j.percent || 0))}%"></i></div><div class="muted" style="font-size:12px;margin-top:4px">${Math.round(j.percent || 0)}% · ${esc(j.now || "")}</div>`
           : `<div class="muted" style="font-size:12px;margin-top:4px">Asked ${esc(new Date(j.requested).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }))}</div>`}</div>
       <span class="row" style="gap:6px">${stalled ? `<button type="button" class="small cq-resume" data-cq="${esc(j.video)}" data-tip="Go on from where it stopped, in this page (the voices and scenes already made are kept)">Resume here</button>` : ""}
-        <button type="button" class="ghost small cq-cancel" data-cq="${esc(j.video)}" data-tip="${prep || stalled ? "Stop getting it ready (after the voice or scene being made now): what's made is kept, the video stays as it was" : on ? "Stop building: its video stays as it was" : "Take it out of the build queue"}">Cancel</button></span></div>`;
+        ${scene && on ? "" : `<button type="button" class="ghost small cq-cancel" data-cq="${esc(key)}" data-tip="${scene ? "Take this scene out of the build queue: it isn't made" : prep || stalled ? "Stop getting it ready (after the voice or scene being made now): what's made is kept, the video stays as it was" : on ? "Stop building: its video stays as it was" : "Take it out of the build queue"}">Cancel</button>`}</span></div>`;
   }).join("");
 }
 document.addEventListener("click", async (e) => {   // Cancel (and Resume, for a stalled one) on the Compiling page
@@ -1765,28 +1766,49 @@ function wireDashRow(pl, acc, r, row) {
 // Only "Pixel Studios isn't responding" stays, until the studio answers again.
 const ALERT_SECONDS = 8;
 const alertTimers = new Map();   // alert key -> timer
-const errorsList = [];   // [{id, msg, n, at}]
+const errorsList = [];   // [{id, msg, n, at, detail}]
+// (2026-12-02, Ayan: "in all error popups, give a copy full error button") everything about an error, as text to paste
+// into a chat or a note: what it said, the request and the studio's whole answer, where and when
+function errorText(msg, detail = {}, at = Date.now()) {
+  const ans = String(detail.answer ?? "").trim();
+  return [`Pixel Studios error: ${msg}`, detail.path ? `Request: ${detail.method || "GET"} /api/${detail.path}` : "", detail.status != null ? `Status: ${detail.status}` : "",
+    ans && ans !== JSON.stringify({ error: msg }) ? `Answer: ${ans.length > 4000 ? ans.slice(0, 4000) + "…" : ans}` : "",
+    `Page: ${location.pathname}`, `Time: ${new Date(at).toLocaleString()}`].filter(Boolean).join("\n");
+}
+async function copyText(text, btn) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch {
+    const ta = document.createElement("textarea"); ta.value = text; ta.style.cssText = "position:fixed;left:-9999px"; document.body.append(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch { ok = false; } ta.remove();
+  }
+  if (btn) { const was = btn.dataset.label ||= btn.textContent; btn.textContent = ok ? "✓ Copied" : "Couldn't copy"; setTimeout(() => { btn.textContent = was; }, 1500); }
+  return ok;
+}
 let errorSeq = 0;
 const LONG_WAIT_MIN = 15;   // a clip waiting this long: the site may have signed the user out
 const waitedMinutes = (c) => c.waiting_since ? Math.floor((Date.now() / 1000 - c.waiting_since) / 60) : 0;
 
 // Something didn't work (a save, an upload, a request): a red box near the top for 5 seconds (or until ×), as well as
 // the list of recent errors in the alert bar. Over an open pop-up too (the top layer).
-function errorBox(msg) {
+function errorBox(msg, full = msg) {
   let box = $("#errbox");
   if (!box) { box = document.createElement("div"); box.id = "errbox"; box.setAttribute("role", "alert"); document.body.append(box); }
   box.innerHTML = `<span class="eb-ic" aria-hidden="true">!</span><div class="eb-txt"><b>That didn't work</b><span>${esc(msg)}</span></div><button type="button" class="eb-x" aria-label="Close">×</button>`;
   onTop(box);
   box.classList.add("show");
   $(".eb-x", box).onclick = () => { box.classList.remove("show"); setTimeout(() => { try { box.hidePopover(); } catch { /* not a popover */ } }, 200); };
+  $(".eb-x", box).insertAdjacentHTML("beforebegin", `<button type="button" class="eb-copy" data-tip="Copy the whole error (what it said, the request and the studio's answer) to paste somewhere">⧉ Copy</button>`);
+  $(".eb-copy", box).onclick = () => { clearTimeout(errorBox.t); copyText(full, $(".eb-copy", box)); };
+  box.onmouseenter = () => clearTimeout(errorBox.t);   // it stays while the pointer is on it
+  box.onmouseleave = () => { clearTimeout(errorBox.t); errorBox.t = setTimeout(() => $(".eb-x", box)?.click(), 3000); };
   clearTimeout(errorBox.t);
   errorBox.t = setTimeout(() => $(".eb-x", box)?.click(), 5000);
 }
-function showError(msg) {
-  errorBox(msg);
+function showError(msg, detail = {}) {
+  errorBox(msg, errorText(msg, detail));
   const same = errorsList.find((e) => e.msg === msg);
-  if (same) { same.n++; same.at = Date.now(); }
-  else errorsList.unshift({ id: ++errorSeq, msg, n: 1, at: Date.now() });
+  if (same) { same.n++; same.at = Date.now(); same.detail = detail; }
+  else errorsList.unshift({ id: ++errorSeq, msg, n: 1, at: Date.now(), detail });
   errorsList.length = Math.min(errorsList.length, 4);   // the 4 most recent
   renderAlerts();
 }
@@ -1831,7 +1853,7 @@ function renderAlerts() {
         actions: [["Renew token", "reconnect"]] });
     }
   }
-  errorsList.forEach((e) => items.push({ cls: "bad", key: "err" + e.id, err: e.id,
+  errorsList.forEach((e) => items.push({ cls: "bad", key: "err" + e.id, err: e.id, actions: [["⧉ Copy", "copy"]], full: errorText(e.msg, e.detail, e.at),
     html: `${esc(e.msg)}${e.n > 1 ? ` <span class="muted">(×${e.n})</span>` : ""} <span class="muted" style="font-size:11px">${new Date(e.at).toLocaleTimeString()}</span>` }));
   const shown = items.filter((i) => !hidden.includes(i.key));
   const html = shown.map((i, n) => `<div class="alert ${i.cls}" role="alert" data-alert="${n}">
@@ -1858,7 +1880,7 @@ function renderAlerts() {
   $$("[data-alert]", box).forEach((el) => {
     const i = shown[Number(el.dataset.alert)];
     el.dataset.key = i.key;
-    $$("[data-act]", el).forEach((b) => b.onclick = () => b.dataset.act === "reload" ? location.reload() : b.dataset.act === "reconnect" ? reconnect(i.pl, i.acc) : checkConnections());
+    $$("[data-act]", el).forEach((b) => b.onclick = () => b.dataset.act === "copy" ? copyText(i.full || "", b) : b.dataset.act === "reload" ? location.reload() : b.dataset.act === "reconnect" ? reconnect(i.pl, i.acc) : checkConnections());
     $(".alert-x", el)?.addEventListener("click", () => dismiss(i));
     if (i.sticky) return;
     if (!alertTimers.has(i.key)) later(i, el, ALERT_SECONDS);
@@ -2249,7 +2271,7 @@ function projectAudios(p) {
       <button type="button" class="mini-btn pa-del" aria-label="Take it off this project" data-tip="Take it off this project (it stays in Catalog → Audios)">${ICON.cross}</button></div>`; }).join("")}</div>`
       : `<div class="empty" style="margin-top:8px">No sounds yet: press ＋ From your audio.</div>`}</div>`;
 }
-// Components → Elements (2026-12-01; a project's page and a video's): its own ready background elements, each a picture
+// Components → BG Elements (2026-12-01; a project's page and a video's): its own ready background elements, each a picture
 // with an action, its settings and a name (and movements for a rigged picture), as cards like the other Components:
 // ＋ New element and ✎ open a pop-up (name, picture, action and its settings, a live preview); saving it saves them. A
 // video also shows its project's. Scenes add them in their BG tab or their ✎ template pop-up (a copy).
@@ -2264,12 +2286,12 @@ function celCard(x, k, editable) {
 }
 function compElements(owner, kind) {
   const els = owner.elements || [], proj = kind === "reels" ? projectOf(owner.project) : null, pels = proj?.elements || [];
-  return `<details class="pd-sec" id="${kind === "reels" ? "cmp-els" : "pj-els"}"><summary>Elements<span class="ep-hint">${els.length || "none yet"}</span></summary>
+  return `<details class="pd-sec" id="${kind === "reels" ? "cmp-els" : "pj-els"}"><summary>BG Elements<span class="ep-hint">${els.length || "none yet"}</span></summary>
     <div class="cel" data-cel="${esc(owner.id)}">
       <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button type="button" class="ghost small cel-new" ${els.length >= MAX_COMP_ELEMENTS ? "disabled" : ""}>＋ New element</button>
         <span class="muted" style="font-size:12px">Things moving in the background (birds, stars, the sun). Scenes add them in their BG tab. ${help("Each is a picture with an action from Catalog → Template blocks → BG elements, its settings and a name. They aren't shown by themselves: a scene adds one in its BG tab (or its ✎ template pop-up → Backgrounds → Elements). For different pictures in one sky (a crow and a sparrow), ⧉ copy one and change the copy's picture.")}</span></div>
       ${els.length ? `<div class="cel-cards">${els.map((x, k) => celCard(x, k, true)).join("")}</div>` : `<div class="empty" style="margin-top:8px">No elements yet: press ＋ New element.</div>`}
-      ${pels.length ? `<div class="re-pane-h" style="margin-top:14px">From the project <span class="muted" style="font-weight:normal">(change them on its page → Components → Elements)</span></div><div class="cel-cards">${pels.map((x, k) => celCard(x, k, false)).join("")}</div>` : ""}
+      ${pels.length ? `<div class="re-pane-h" style="margin-top:14px">From the project <span class="muted" style="font-weight:normal">(change them on its page → Components → BG Elements)</span></div><div class="cel-cards">${pels.map((x, k) => celCard(x, k, false)).join("")}</div>` : ""}
     </div></details>`;
 }
 function wireCompElements(owner, kind) {
@@ -2356,31 +2378,67 @@ function wireProjectAudios(p) {
 // A project's voices (2026-11-30): named voices, each a voice model with its own voice, style, speed and language, as
 // cards. A scene picks one (its Voice tab), or "the same as the scene before"; without a pick, the ★ default speaks.
 // Saved at once (apart from the Default settings' Save).
+// (2026-12-02, Ayan) A video has the same cards in its Setup → Voice: its own voices, offered to its scenes first, with
+// its project's listed below them. o = {kind: "reels", project} for a video.
 const PV_EDIT = {};
-function projectVoices(p) {
+function projectVoices(p, o = {}) {
+  const isV = o.kind === "reels", proj = isV ? o.project : p, pm = isV ? (p.voice_model || proj?.voice_model || "") : p.voice_model, whose = isV ? "the video" : "the project";
   const vs = PV_EDIT[p.id] || (PV_EDIT[p.id] = JSON.parse(JSON.stringify(p.voices || []))), models = (S.local_models || []).filter((x) => x.role === "voice");
   const langs = RO().languages || [];
   // (2026-12-02) the model a card really speaks with: its own, else the project's, else the first voice model (as its
   // Model menu says); its Voice is a menu of that model's voices (it was a typed box whose hints were often empty)
-  const modelOf = (v) => models.find((x) => x.id === v.model) || models.find((x) => x.id === p.voice_model) || models[0];
+  const modelOf = (v) => models.find((x) => x.id === v.model) || models.find((x) => x.id === pm) || models[0];
   const card = (v, i) => { const m = modelOf(v), mv = m?.voices || [];
     return `<div class="pv-card ${v.default ? "def" : ""}" data-pv="${i}"><div class="row between"><input class="pv-name" maxlength="40" value="${esc(v.name || "")}" placeholder="Name, e.g. Narrator, Kid, Guruji" aria-label="Name">
         <span class="row" style="gap:4px"><button type="button" class="ghost small icon-only pv-def" aria-pressed="${!!v.default}" data-tip="${v.default ? "The default: scenes without a pick speak with it" : "Make it the default"}">${v.default ? "★" : "☆"}</button><button type="button" class="mini-btn pv-del" aria-label="Remove this voice" data-tip="Remove this voice">${ICON.cross}</button></span></div>
-      <div class="ss-grid"><label>Model</label><select class="pv-model"><option value="">As the project (${esc(models.find((x) => x.id === p.voice_model)?.name || models[0]?.name || "none")})</option>${models.map((x) => `<option value="${esc(x.id)}" ${v.model === x.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>
+      <div class="ss-grid"><label>Model</label><select class="pv-model"><option value="">As ${whose} (${esc(models.find((x) => x.id === pm)?.name || models[0]?.name || "none")})</option>${models.map((x) => `<option value="${esc(x.id)}" ${v.model === x.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>
         <label>Voice</label><select class="pv-voice"><option value="">The model's first${mv[0] ? ` (${esc(mv[0])})` : ""}</option>${mv.map((x) => `<option value="${esc(x)}" ${v.voice === x ? "selected" : ""}>${esc(x)}</option>`).join("")}${v.voice && !mv.includes(v.voice) ? `<option value="${esc(v.voice)}" selected>${esc(v.voice)} (not one of ${esc(m?.name || "this model")}'s)</option>` : ""}</select>
-        <label>Made</label><select class="pv-style"><option value="">As the project</option><option value="plain" ${v.style === "plain" ? "selected" : ""}>Plain</option><option value="expressive" ${v.style === "expressive" ? "selected" : ""}>Expressive</option></select>
+        <label>Made</label><select class="pv-style"><option value="">As ${whose}</option><option value="plain" ${v.style === "plain" ? "selected" : ""}>Plain</option><option value="expressive" ${v.style === "expressive" ? "selected" : ""}>Expressive</option></select>
         <label>Speed</label><span class="row" style="gap:6px"><input type="number" class="pv-speed" min="0.5" max="2" step="0.05" value="${v.speed ?? ""}" placeholder="1" style="width:80px"> ×</span>
-        <label>Language</label><select class="pv-lang"><option value="">As the project</option>${langs.map(([k, l]) => `<option value="${esc(k)}" ${v.language === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>
-      <input class="pv-note" maxlength="200" value="${esc(v.note || "")}" placeholder="Who it is, how it sounds (optional; agents read it)"></div>`; };
-  return `<div class="pv-box"><div class="row between" style="margin-top:12px"><b style="font-size:13px">Voices of this project</b>${help("Named voices: each one a voice model with its own voice, way of speaking, speed and language. A scene picks one in its Voice tab (or the same as the scene before); scenes without a pick speak with the ★ default. Without any voices here, the settings above are used.")}</div>
-    <div class="pv-grid">${vs.map(card).join("")}${vs.length >= 12 ? "" : `<button type="button" class="pv-card pv-add" ${models.length ? "" : `disabled data-tip="Add a voice model in Connections → Audio based first"`}>＋ A voice</button>`}</div>${vs.length >= 12 ? `<div class="muted" style="font-size:12px">12 voices is the most a project keeps.</div>` : ""}
+        <label>Language</label><select class="pv-lang"><option value="">As ${whose}</option>${langs.map(([k, l]) => `<option value="${esc(k)}" ${v.language === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>
+      <input class="pv-note" maxlength="200" value="${esc(v.note || "")}" placeholder="Who it is, how it sounds (optional; agents read it)">
+      <button type="button" class="ghost small pv-fx" data-tip="The voice studio's cleaning and voice settings (clean it, pitch, bass, echo, autotune…), put on every voice this card makes, right after it's made">🎛 Effects: ${esc(fxSummary(v.effects))}</button></div>`; };
+  const fromProj = isV ? (proj?.voices || []) : [];
+  return `<div class="pv-box" data-pvo="${esc(p.id)}"><div class="row between" style="margin-top:12px"><b style="font-size:13px">Voices of this ${isV ? "video" : "project"}</b>${help(isV
+      ? "This video's own named voices: each one a voice model with its own voice, way of speaking, speed and language. Its scenes pick one in their Voice tab, from these and the project's (below); a scene without a pick speaks with this video's ★ default, else the project's. Without any voices here or on the project, the settings above are used."
+      : "Named voices: each one a voice model with its own voice, way of speaking, speed and language. A scene picks one in its Voice tab (or the same as the scene before); scenes without a pick speak with the ★ default. Without any voices here, the settings above are used.")}</div>
+    <div class="pv-grid">${vs.map(card).join("")}${vs.length >= 12 ? "" : `<button type="button" class="pv-card pv-add" ${models.length ? "" : `disabled data-tip="Add a voice model in Connections → Audio based first"`}>＋ A voice</button>`}</div>${vs.length >= 12 ? `<div class="muted" style="font-size:12px">12 voices is the most a ${isV ? "video" : "project"} keeps.</div>` : ""}
+    ${isV ? `<div class="re-pane-h" style="margin-top:12px">From the project <span class="muted" style="font-weight:normal">(change them on its page → Default settings → Voice)</span></div>
+      ${fromProj.length ? `<div class="pv-grid pv-ro">${fromProj.map((v) => { const m = modelOf(v); return `<div class="pv-card ${v.default && !vs.some((x) => x.default) ? "def" : ""}"><b>${v.default ? "★ " : ""}${esc(v.name)}</b><span class="muted" style="font-size:12px">${esc([m?.name, v.voice || (m?.voices || [])[0], v.style, v.speed ? `${v.speed}×` : "", v.language ? langName(v.language) : ""].filter(Boolean).join(" · "))}</span>${v.note ? `<span class="muted" style="font-size:12px">${esc(v.note)}</span>` : ""}</div>`; }).join("")}</div>`
+        : `<div class="muted" style="font-size:12px">The project has no voices of its own.</div>`}` : ""}
     <div class="row" style="gap:8px;margin-top:6px"><button type="button" class="small pv-save" disabled>Save voices</button><span class="muted pv-state" style="font-size:12px"></span></div></div>`;
 }
-function wireProjectVoices(p) {
-  const box = $(".pv-box");
+// (2026-12-02, Ayan) a voice card's studio effects, in a few words
+const fxSummary = (fx) => fx ? vsSummary({ clean: fx.clean || {}, voice: { ...VS_VOICE0, ...(fx.voice || {}) }, preset: fx.preset || "" }).replace("as recorded", "none") : "none";
+// only what differs from "as made" is kept (null: no effects)
+function tidyEffects(p) {
+  const clean = Object.fromEntries(Object.entries(p.clean || {}).filter(([k, v]) => k === "denoise" ? v && v !== "off" : !!v));
+  const voice = Object.fromEntries(Object.entries(p.voice || {}).filter(([k, v]) => v !== VS_VOICE0[k]));
+  if (voice.autotune === undefined || voice.autotune === "off") { delete voice.key; delete voice.scale; }
+  const out = { ...(Object.keys(clean).length ? { clean } : {}), ...(Object.keys(voice).length ? { voice } : {}), ...(p.preset && p.preset !== "natural" && Object.keys(voice).length ? { preset: p.preset } : {}) };
+  return Object.keys(out).length ? out : null;
+}
+// 🎛 Effects for a voice card (2026-12-02): the voice studio's Clean and Voice tabs, for every voice the card makes
+function voiceEffectsDialog(card, done) {
+  VS.fxOnly = true; VS.opts = { target: null, script: "" };
+  VS.st = { pieces: [{ name: card.name || "this voice", clean: { ...VS_CLEAN0, ...(card.effects?.clean || {}) }, voice: { ...VS_VOICE0, ...(card.effects?.voice || {}) }, preset: card.effects?.preset || "", url: "", duration: 1 }],
+    sel: 0, finish: { fade_in: 0, fade_out: 0, gain: 0 }, sfx: [] };
+  VS.hist = []; VS.fut = []; VS.tab = "voice"; VS.preview = null;
+  modal(`<div class="vs vs-fx"><h2>🎛 Effects for “${esc(card.name || "this voice")}”</h2>
+    <div class="muted" style="font-size:13px">Every voice this card makes is put through these as soon as it's made (then its words are timed): the same settings as the voice studio's, done on this Mac with ffmpeg. ${help("For example a narrator who is always a little deeper and warmer, cleaned and levelled; a character who always sounds like an old radio; a singer autotuned. A voice made before keeps how it was: make it again to get them.")}</div>
+    <section class="card vs-polish"><div class="vs-ptabs" role="tablist"></div><div class="vs-pbody"></div></section>
+    <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button type="button" class="ghost vs-fx-none">No effects</button><button value="save">Use these effects</button></div></div>`,
+  () => { done(tidyEffects(VS.st.pieces[0])); }, { cls: "wide", onClose: () => { VS.fxOnly = false; } });
+  const root = $("#modal-body");
+  $(".vs-fx-none", root).onclick = () => { done(null); MODAL.dirty = false; $("#modal").close(); };
+  wireVoiceStudio(root);
+}
+function wireProjectVoices(p, o = {}) {
+  const sel = `.pv-box[data-pvo="${CSS.escape(p.id)}"]`, box = $(sel);
   if (!box) return;
-  const vs = PV_EDIT[p.id], redraw = () => { box.outerHTML = projectVoices(p); wireProjectVoices(p); dirty(); };
-  const dirty = () => { const b = $(".pv-box .pv-save"); if (b) b.disabled = JSON.stringify(PV_EDIT[p.id]) === JSON.stringify(p.voices || []); };
+  const isV = o.kind === "reels", pm = isV ? (p.voice_model || o.project?.voice_model || "") : p.voice_model;
+  const vs = PV_EDIT[p.id], redraw = () => { box.outerHTML = projectVoices(p, o); wireProjectVoices(p, o); dirty(); };
+  const dirty = () => { const b = $(`${sel} .pv-save`); if (b) b.disabled = JSON.stringify(PV_EDIT[p.id]) === JSON.stringify(p.voices || []); };
   ["input", "change"].forEach((ev) => box.addEventListener(ev, (e) => {
     e.stopPropagation();   // not the Default settings' own Save
     const c = e.target.closest("[data-pv]");
@@ -2390,7 +2448,7 @@ function wireProjectVoices(p) {
     if (t.matches(".pv-model")) {
       put("model", t.value);
       if (ev !== "change") return;
-      const models = (S.local_models || []).filter((x) => x.role === "voice"), nm = models.find((x) => x.id === v.model) || models.find((x) => x.id === p.voice_model) || models[0];
+      const models = (S.local_models || []).filter((x) => x.role === "voice"), nm = models.find((x) => x.id === v.model) || models.find((x) => x.id === pm) || models[0];
       if (v.voice && !(nm?.voices || []).includes(v.voice)) delete v.voice;   // that model has no such voice
       return redraw();
     }
@@ -2405,11 +2463,23 @@ function wireProjectVoices(p) {
     const c = e.target.closest("[data-pv]");
     if (e.target.closest(".pv-add")) { if (vs.length >= 12) return;   // (2026-12-02 #30) the studio keeps at most 12
       vs.push({ name: `Voice ${vs.length + 1}`, ...(vs.length ? {} : { default: true }) }); return redraw(); }
+    if (e.target.closest(".pv-fx") && c) {   // its studio effects, in a pop-up; kept with Save voices
+      const i = Number(c.dataset.pv);
+      return voiceEffectsDialog(vs[i], (fx) => {
+        if (fx) vs[i].effects = fx; else delete vs[i].effects;
+        setTimeout(() => {   // after the pop-up closes (the page may have been drawn again meanwhile): the box as it is now
+          const now = $(`.pv-box[data-pvo="${CSS.escape(p.id)}"]`); if (!now) return;
+          now.outerHTML = projectVoices(p, o); wireProjectVoices(p, o);
+          const b = $(`.pv-box[data-pvo="${CSS.escape(p.id)}"] .pv-save`); if (b) b.disabled = JSON.stringify(PV_EDIT[p.id]) === JSON.stringify(p.voices || []);
+        });
+      });
+    }
     if (e.target.closest(".pv-del") && c) { vs.splice(Number(c.dataset.pv), 1); if (vs.length && !vs.some((x) => x.default)) vs[0].default = true; return redraw(); }
     if (e.target.closest(".pv-def") && c) { vs.forEach((x, k) => { if (k === Number(c.dataset.pv)) x.default = true; else delete x.default; }); return redraw(); }
     if (e.target.closest(".pv-save")) {
       if (vs.some((x) => !String(x.name || "").trim())) return toast("Give every voice a name.");
-      const d = await editStep(`Changed the voices of “${p.name}”`, "projects", { id: p.id, voices: vs }, { id: p.id, voices: p.voices || [] }, location.pathname, false).catch(() => null);
+      const d = await (isV ? editStep(`Changed the voices of “${short(p.title)}”`, `reels/${p.id}`, { voices: vs }, { voices: p.voices || [] }, location.pathname, false)
+        : editStep(`Changed the voices of “${p.name}”`, "projects", { id: p.id, voices: vs }, { id: p.id, voices: p.voices || [] }, location.pathname, false)).catch(() => null);
       if (!d) return;
       delete PV_EDIT[p.id]; toast("Voices saved");
     }
@@ -3163,6 +3233,7 @@ function audioLibrary() {
   const card = (a) => { const [ic, kn] = audKind(a); return `<div class="au-card" data-aud="${esc(a.id)}">
       <div class="au-top"><button type="button" class="au-play" data-tip="Play" aria-label="Play">▶</button>
         <div class="grow" style="min-width:0"><div class="au-title" data-tip="${esc(a.name)}">${esc(a.name)}${a.hidden ? ` <span class="badge im-hid">hidden</span>` : ""}</div><div class="muted au-sub">${ic} ${kn} · ${secs(a.duration)} s</div>${(a.tags || []).length ? `<div class="au-tags">${a.tags.map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("")}</div>` : ""}</div>
+        <button type="button" class="ghost small au-studio" data-tip="${a.studio ? "Open it in the voice studio again: its takes and settings, to change and save as a new voiceover" : "Edit the sound itself in the voice studio (trim, clean, pitch, autotune, effects…): saved as a new voiceover, this one stays"}" aria-label="Edit ${esc(a.name)} in the voice studio">🎙 Studio</button>
         <button type="button" class="ghost small au-edit" data-tip="Edit: details, accuracy score" aria-label="Edit ${esc(a.name)}">✎ Edit</button></div>
       <div class="au-bar"><i></i></div>
       ${a.license ? `<div class="au-lic"><a class="badge ${a.license_warning ? "waiting" : "ready"}" href="${safeHref(a.license_url || "#")}" target="_blank" rel="noopener" data-tip="${esc(a.license_warning || (a.license === "by" ? "Fine for monetised videos; credit the creator" : "Fine for monetised videos, no credit needed"))}">${esc(ovLicence(a))}</a>
@@ -3226,6 +3297,8 @@ function wireAudioLibrary() {
       time: (au) => { bar.style.width = (au.currentTime / (au.duration || a.duration || 1) * 100) + "%"; },
       play: () => card.classList.add("playing"), stop: (ended) => { card.classList.remove("playing"); if (ended) bar.style.width = "0"; } });
     $(".au-edit", card).onclick = () => mediaEdit("audio", id);
+    $(".au-studio", card).onclick = () => voiceStudio({ title: `“${short(a.name, 50)}” (a new voiceover; this one stays)`, script: "", target: null,
+      name: `${short(a.name, 60)} (edited)`, start: [{ audio: a.id }], saved: () => refresh(true) });   // (2026-12-02)
   });
 }
 // ---- The free-source search pop-ups (Openverse audio and pictures, Wikimedia Commons pictures and videos, LottieFiles)
@@ -4206,7 +4279,7 @@ function mTabDialog(m, t, redraw) {
 // ＋ Add (Catalog → Images, Audios, Videos): one pop-up, a tab for each way to add: upload files, make an SVG (images),
 // and each free source (Wikimedia Commons, Openverse, LottieFiles). It opens on the tab used last.
 const ADD_TABS = { images: [["upload", "Upload files"], ["svg", "Make an SVG"], ["commons", "Wikimedia Commons"], ["ovimages", "Openverse"], ["lottie", "LottieFiles"]],
-  audio: [["upload", "Upload files"], ["openverse", "Openverse"]], videos: [["upload", "Upload files"], ["commonsv", "Wikimedia Commons"]] };
+  audio: [["upload", "Upload files"], ["studio", "🎙 Voiceover"], ["openverse", "Openverse"]], videos: [["upload", "Upload files"], ["commonsv", "Wikimedia Commons"]] };
 const ADD_ON = {};
 const addNav = (kind, on) => tabBar(ADD_TABS[kind].map(([k, l]) => [k, esc(l)]), on, { attr: "addtab", cls: "imp-tabs add-tabs", label: "Ways to add" });
 function addUploadBox(kind) {
@@ -4223,6 +4296,10 @@ function addDialog(kind, tab) {
   const on = tab || ADD_ON[kind] || "upload";
   ADD_ON[kind] = on;
   const wireNav = () => $$("[data-addtab]", $("#modal-body")).forEach((b) => b.onclick = () => { if (b.dataset.addtab !== on) addDialog(kind, b.dataset.addtab); });
+  if (on === "studio") {   // (2026-12-02) 🎙 record a voiceover in the voice studio, kept in Catalog → Audios
+    ADD_ON[kind] = "upload";
+    return voiceStudio({ title: "a voiceover for Catalog → Audios", script: "", target: null, name: "My voiceover", saved: () => refresh(true) });
+  }
   if (on === "svg") {   // its own pop-up (with its own tabs), with these tabs above
     newSvgDialog();
     $("#modal-body").insertAdjacentHTML("afterbegin", addNav(kind, on));
@@ -6742,6 +6819,22 @@ function savedCheck(read, btn, mark) {
 // an older project that turned off "use the template for every video" while on the template reads as none.
 const thumbModeOf = (p) => ["pool", "none"].includes(p?.thumb_mode) ? p.thumb_mode : String(p?.yt_thumb?.auto) === "false" ? "none" : "template";
 const TMODE_NAMES = { template: "the template with each video's title", pool: "pictures from Catalog → Images, in turn", none: "none: YouTube picks one" };
+// (2026-12-02) Default settings → Captions: which word-timing model (Whisper…, Connections → Audio based → Captions) times
+// the voices, so the studio's own subtitles and the mouths follow the real words. A caption site is something else: a
+// site that captions the finished video.
+const timingModels = () => (S.local_models || []).filter((x) => x.role === "timing");
+function timingName(p) {
+  const ms = timingModels();
+  if (p.timing_model === "none") return "no word timing";
+  return (ms.find((x) => x.id === p.timing_model) || ms[0])?.name || "";
+}
+function timingPick(p) {
+  const ms = timingModels(), v = p.timing_model || "";
+  return `<label class="b-range" style="margin-top:8px">Word timing for subtitles ${help("The studio's own subtitles (Style → Subtitles) and the characters' mouths follow each word as the voice says it. A word-timing model on this Mac (Whisper, in Connections → Audio based → Captions) listens to each new voice and times its words; without one the words are spread evenly over the voice. It's used when a scene's voice is made: remake a voice to time it with another model.")}
+    <select class="pd-timing" ${ms.length ? "" : "disabled"}>${ms.length ? `<option value="" ${v ? "" : "selected"}>The first one (${esc(ms[0].name)})</option>${ms.map((x) => `<option value="${esc(x.id)}" ${x.id === v ? "selected" : ""}>${esc(x.name)}</option>`).join("")}<option value="none" ${v === "none" ? "selected" : ""}>None: spread the words evenly</option>`
+      : `<option>None on this Mac</option>`}</select></label>
+    ${ms.length ? "" : `<div class="muted" style="font-size:12px;margin-top:4px">No word-timing model yet: add one (Whisper) in <a href="/cap-sites">Connections → Audio based → Captions</a>.</div>`}`;
+}
 function defaultsCard(p) {
   const site = siteOf(p.site), times = projectTimes(p);
   const a = p.audio || {}, mode = a.mode || "clips", mine = p.audios || [], aud = [...(S.audio || [])].sort((x, y) => (mine.includes(y.id) ? 1 : 0) - (mine.includes(x.id) ? 1 : 0)), imgs = S.images || [];   // Components → Audio first
@@ -6765,8 +6858,9 @@ function defaultsCard(p) {
         <div class="ss-grid">${musicFields("pd", a, { max: 200, def: { volume: mode === "mix" ? 35 : 100, fade_in: 0, fade_out: 1, loop: true }, loop: "Loop music shorter than the video" })}</div>
         <label class="b-range">Or make one for each video on <select class="pd-asite"><option value="">—</option>${byPlace(pageSites("audio"), (x) => `<option value="${esc(x.id)}" ${x.id === a.site ? "selected" : ""}>${esc(x.name)}</option>`)}</select></label>
       </div></details>
-    <details class="pd-sec" id="pd-cap"><summary>Captions<span class="ep-hint">${esc(p.caption_site === "none" ? "no captions" : siteOf(p.caption_site)?.name || "none chosen")}</span></summary>
-      <label class="b-range" style="margin-top:6px">Caption site for this project's videos <select class="pd-capsite"><option value="">—</option><option value="none" ${p.caption_site === "none" ? "selected" : ""}>No captions</option>${byPlace(pageSites("captions"), (x) => `<option value="${esc(x.id)}" ${x.id === p.caption_site ? "selected" : ""}>${esc(x.name)}</option>`)}</select></label></details>
+    <details class="pd-sec" id="pd-cap"><summary>Captions<span class="ep-hint">${esc([p.caption_site === "none" ? "no caption site" : siteOf(p.caption_site)?.name || "", timingName(p)].filter(Boolean).join(" · ") || "none chosen")}</span></summary>
+      <label class="b-range" style="margin-top:6px">Caption site for this project's videos <select class="pd-capsite"><option value="">—</option><option value="none" ${p.caption_site === "none" ? "selected" : ""}>No captions</option>${byPlace(pageSites("captions"), (x) => `<option value="${esc(x.id)}" ${x.id === p.caption_site ? "selected" : ""}>${esc(x.name)}</option>`)}</select></label>
+      ${timingPick(p)}</details>
     <details class="pd-sec" id="pd-voice"><summary>Voice<span class="ep-hint">${esc([langName(p.language), p.voice, p.voice_style === "expressive" ? "expressive" : ""].filter(Boolean).join(" · ") || "the studio's")}</span></summary>
       <div class="row" style="gap:6px;margin-top:6px"><span class="muted" style="font-size:12px">Every video starts with these; each video (and each scene's maker and camera) can change its own.</span>
         ${help("For videos the studio makes itself: the language and voice of the narration, words on the video, the template, the music's mood, and how scenes are made (on the video site, from a template, or a custom scene by Claude) with their camera move. The camera also goes into prompts copied to video sites.")}</div>
@@ -6809,6 +6903,7 @@ function wireDefaults(p) {
     times: readTimes($(".pd-times", card)),
     audio: { mode: $("input[name=pd-mode]:checked", card).value, pool: $$(".pd-aud:checked", card).map((x) => x.value), ...readMusic(card, "pd"), site: $(".pd-asite", card)?.value || "" },
     caption_site: $(".pd-capsite", card).value,
+    ...($(".pd-timing", card) && !$(".pd-timing", card).disabled ? { timing_model: $(".pd-timing", card).value } : {}),
     thumb_mode: $("input[name=pd-tmode]:checked", card).value,
     thumb_pool: $$(".pd-img.on", card).map((x) => x.dataset.img),
     ...readStyle(card),
@@ -6819,7 +6914,7 @@ function wireDefaults(p) {
   wireTplChosen(card);
   $("#pd-save").onclick = () => {
     card.classList.remove("dirty");
-    const was = { times: projectTimes(p), audio: p.audio ?? null, caption_site: p.caption_site ?? "", thumb_mode: thumbModeOf(p), thumb_pool: p.thumb_pool ?? [],
+    const was = { times: projectTimes(p), audio: p.audio ?? null, caption_site: p.caption_site ?? "", ...(timingModels().length ? { timing_model: p.timing_model ?? "" } : {}), thumb_mode: thumbModeOf(p), thumb_pool: p.thumb_pool ?? [],
       ...Object.fromEntries(SS_KEYS.map((k) => [k, p[k] ?? null])), ...(EMO_EDITED.has(p.id) ? { emotions: p.emotions || null } : {}), templates: p.templates || [] };
     EMO_EDITED.delete(p.id);
     editStep(`Changed the defaults of “${p.name}”`, "projects", { id: p.id, ...read() }, { id: p.id, ...was }, pagePath(), false).then(() => { dirty.start(); toast("Defaults saved"); }).catch(() => dirty());
@@ -6915,9 +7010,9 @@ const ssShow = (k, v) => k === "voice_volume" ? `${v ?? 100} %` : k === "loudnes
 const projectSS = (p) => Object.fromEntries(SS_KEYS.map((k) => [k, p?.[k] ?? SS_DEFAULTS[k]]));
 // A template picker: the given ones first (a project's), then the rest, built in and yours. attr = its data attribute.
 // onlyPreferred: just the given ones (a scene: its project's and video's templates), plus the one it has if that's another.
-function tplSelect(attr, cur, first, preferred = [], onlyPreferred = false) {
+function tplSelect(attr, cur, first, preferred = [], onlyPreferred = false, curPrefix = "") {
   const all = TPL().templates, pref = all.filter((t) => preferred.includes(t.id)), rest = all.filter((t) => !preferred.includes(t.id));
-  const opt = (t) => `<option value="${esc(t.id)}" ${t.id === cur ? "selected" : ""}>${esc(t.name)}${t.builtin ? "" : " (yours)"}</option>`;
+  const opt = (t) => `<option value="${esc(t.id)}" ${t.id === cur ? "selected" : ""}>${t.id === cur ? esc(curPrefix) : ""}${esc(t.name)}${t.builtin ? "" : " (yours)"}</option>`;
   if (onlyPreferred) return `<select ${attr}><option value="">${esc(first)}</option>${pref.map(opt).join("")}${cur && !preferred.includes(cur) && tplOf(cur) ? opt(tplOf(cur)) : ""}</select>`;
   return `<select ${attr}><option value="">${esc(first)}</option>${pref.length ? `<optgroup label="This project's">${pref.map(opt).join("")}</optgroup><optgroup label="Others">${rest.map(opt).join("")}</optgroup>` : rest.map(opt).join("")}</select>`;
 }
@@ -7071,13 +7166,24 @@ function sceneFields(c = {}, above = SS_DEFAULTS, preferred = []) {
     <label>Camera</label><input data-sc="camera" list="${id}" maxlength="80" value="${esc(c.camera || "")}" placeholder="${above.camera ? esc(`Same as the video (${above.camera})`) : "e.g. slow push-in"}">${dl}
     <label>Length</label><span class="row" style="gap:6px"><input data-sc="length" type="number" min="0.5" max="600" step="0.5" value="${c.length ?? ""}" style="width:90px" placeholder="auto"><span class="muted" style="font-size:12px">seconds (empty = as long as the narration)</span></span>
     <label>Made</label>${makerPick('data-sc="maker"', c.maker, `Same as the video (${makerName(above.maker)})`)}
-    <label>Template ${help("Only this video's and its project's templates are listed. For more here, add them first: this video's Components → Templates, or the project's page → Default settings → Templates.")}</label>${tplSelect('data-sc="template"', c.template, `Same as the video (${ssShow("template", above.template)})`, preferred, true)}
+    <label>Template ${help(sceneTweaked(c) ? "“Custom template” means this scene changed its template for itself (✎ Change the template for this scene only, below): the template stays as it is, and the menu still picks the template it starts from. ＋ saves this scene's version as a template of its own (a name, a description, tags) to use again. Only this video's and its project's templates are listed: add more in this video's Components → Templates, or the project's page → Default settings → Templates." : "Only this video's and its project's templates are listed. For more here, add them first: this video's Components → Templates, or the project's page → Default settings → Templates.")}${sceneTweaked(c) ? ` <button type="button" class="mini-btn sc-tpl-save" data-tip="Save this scene's version as a template of its own" aria-label="Save as a template">＋</button>` : ""}</label>${tplSelect('data-sc="template"', c.template, `${sceneTweaked(c) ? "Custom template: " : ""}Same as the video (${ssShow("template", above.template)})`, preferred, true, sceneTweaked(c) ? "Custom template: " : "")}
   </div>
   ${c.camera_note ? `<div class="tp-check">⚠ ${esc(c.camera_note)}</div>` : ""}
   ${(c.template_check || []).length ? `<div class="tp-check">⚠ ${esc(tplOf(c.template_effective)?.name || "The template")}: ${c.template_check.map(esc).join("; ")}</div>` : c.template_effective ? `<div class="tp-ok">✓ It has what “${esc(tplOf(c.template_effective)?.name || "")}” needs.</div>` : ""}
   <div class="row sc-tpl-row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="ghost small sc-tpl-ed" data-tip="A pop-up: swap any part of the template, or change its settings, for this scene only, with the scene playing beside it">✎ Change the template for this scene only…</button>
-    ${Object.keys({ ...(c.overrides || {}), ...(c.template_settings || {}) }).length || c.cast || c.sfx || c.elements || c.images?.layers ? `<span class="muted" style="font-size:12px">Changed here: ${esc([...new Set([...Object.keys(c.overrides || {}), ...Object.keys(c.template_settings || {})])].map(kindName).concat(c.cast ? ["Cast"] : [], c.images?.layers ? ["Layers"] : [], c.sfx ? ["SFX"] : []).join(", "))}</span>` : ""}</div>`;
+    ${Object.keys({ ...(c.overrides || {}), ...(c.template_settings || {}) }).length || c.cast || c.sfx || c.elements || c.images?.layers || sceneTweaked(c) ? `<span class="muted" style="font-size:12px">Changed here: ${esc([...new Set([...Object.keys(c.overrides || {}), ...Object.keys(c.template_settings || {})])].map(kindName).concat(c.cast ? ["Cast"] : [], c.images?.layers ? ["Layers"] : [], c.sfx ? ["SFX"] : [], c.elements ? ["BG elements"] : [], c.bg?.motion != null && !c.bg?.video && !c.bg?.same ? ["Motion on top"] : []).join(", "))}</span>` : ""}</div>`;
 }
+// (2026-12-02) A scene's cast: its own (characters and things changed for it) or its template's; either way with the
+// template's places for the big text and the captions (cast.layers), the scene's own winning. A scene with its own cast
+// used to lose the template's moved captions.
+function castWithLayers(own, base) {
+  if (!own) return base || null;
+  const L = { ...(base?.layers || {}) };
+  Object.entries(own.layers || {}).forEach(([k, v]) => { L[k] = { ...(L[k] || {}), ...v }; });
+  return Object.keys(L).length ? { ...own, layers: L } : own;
+}
+// (2026-12-02) a scene that changed its template for itself (its parts, settings, cast, layers, sounds or elements)
+const sceneTweaked = (c) => !!(Object.keys({ ...(c.overrides || {}), ...(c.template_settings || {}) }).length || c.cast || c.sfx || c.elements || (c.images?.layers && Object.keys(c.images.layers).length) || (c.bg?.motion != null && !c.bg?.video && !c.bg?.same));
 const SC_NUM = ["length", "intensity", "speed", "pause_after"];
 const readScene = (root) => Object.fromEntries($$("[data-sc]", root).map((f) => [f.dataset.sc, SC_NUM.includes(f.dataset.sc) ? (f.value === "" ? null : Number(f.value)) : f.value.trim() || null]));
 const sceneSummary = (c) => [c.template ? tplOf(c.template)?.name : "", (c.template_check || []).length ? "⚠" : "", c.narration ? "narration" : "", c.on_screen_text ? "text" : "", c.camera ? c.camera : "", c.length ? `${c.length} s` : "", c.maker ? makerName(c.maker) : ""].filter(Boolean).join(" · ");
@@ -7533,14 +7639,14 @@ function elCarryInto(r, c, memo = new Map()) {
 }
 const loopStartOf = (pp, j) => { try { return sceneDoc(pp.slots, pp.settings, pp.content, { duration: pp.duration }).loopStart?.[j] ?? 0; } catch { return 0; } };
 // (2026-12-01) A scene's own background element shows only when it's one of the video's or its project's ready ones
-// (Components → Elements) or one of its template's: the same action and picture.
+// (Components → BG Elements) or one of its template's: the same action and picture.
 const elementOk = (r, t, e) => [...(reelProject(r)?.elements || []), ...(r.elements || []), ...(t?.elements || [])].some((x) => x.element === e.element && (x.image || "") === (e.image || ""));
 function sceneParts(r, c, settingsNow = null, opts = {}) {
   const t = tplOf(c.template_effective);
   if (!t) return null;
   const ov = c.overrides || {};
   const slots = { ...t.slots, ...ov };
-  const settings = settingsNow || { ...Object.fromEntries(TPL_SLOTS.map((k) => [k, { ...(ov[k] ? {} : t.settings?.[k] || {}), ...(c.template_settings?.[k] || {}) }])), ...(c.cast || t.cast ? { cast: c.cast || t.cast } : {}), ...((c.sfx ?? t.sfx)?.length ? { sfx: c.sfx ?? t.sfx } : {}), ...((c.elements ?? t.elements)?.length ? { elements: c.elements ? c.elements.filter((e) => elementOk(r, t, e)) : t.elements } : {}) };
+  const settings = settingsNow || { ...Object.fromEntries(TPL_SLOTS.map((k) => [k, { ...(ov[k] ? {} : t.settings?.[k] || {}), ...(c.template_settings?.[k] || {}) }])), ...(c.cast || t.cast ? { cast: castWithLayers(c.cast, t.cast) } : {}), ...((c.sfx ?? t.sfx)?.length ? { sfx: c.sfx ?? t.sfx } : {}), ...((c.elements ?? t.elements)?.length ? { elements: c.elements ? c.elements.filter((e) => elementOk(r, t, e)) : t.elements } : {}) };
   const all = [...(reelProject(r)?.images || []), ...(r.images || [])];
   const refs = (c.image_refs || []).map((id) => all.find((x) => x.id === id)).filter(Boolean);
   const bc = c.bg?.same ? bgClipOf(r, c) || c : c, bown = bc.images || {}, bbg = bc.bg?.same ? {} : bc.bg || {};   // where its background comes from
@@ -7562,7 +7668,7 @@ function sceneParts(r, c, settingsNow = null, opts = {}) {
   const need = !ov.layout && Number.isFinite(t.needs?.characters) ? t.needs.characters : blockOf(slots.layout)?.needs?.characters ?? 0;   // the template's What it needs (the owner may set it)
   const missing = [...(!bgVideo && !(bbg.video && vidRefOf(r, bbg.video)?.card?.gen) && places.length && !places.some((x) => x.url || x.gen) ? [`a picture of ${places[0].name}`] : []), ...people.slice(0, need).filter((x) => !x.url && !x.gen && !x.hidden).map((x) => `a picture of ${x.name}`)];
   return { slots, settings, duration, missing,
-    content: { subtitles: r.setup?.subtitles !== false, place: places.map((x) => x.url).find(Boolean) || "", ...(bgVideo ? { bgVideo } : bbg.motion ? { motion: bbg.motion } : {}), ...(keepBgIn ? { keepBgIn } : {}), ...(keepBgOut ? { keepBgOut } : {}), ...(carry.some(Boolean) ? { carry } : {}), ...(elCarry.some(Boolean) ? { elCarry } : {}), chars: ((own.characters || []).length ? people.slice(0, Math.max(need, own.characters.length)) : people.slice(0, need)).map((x) => x.url).filter(Boolean), ...((own.characters || []).length > need ? { moreChars: true } : {}), layers: own.layers || {}, things, morphs, ownThings: (own.things || []).length ? things.length : 0, thingSizes: own.thing_sizes || [], text: c.on_screen_text || "", narration: c.narration || "",
+    content: { subtitles: r.setup?.subtitles !== false, place: places.map((x) => x.url).find(Boolean) || "", ...(bgVideo ? { bgVideo } : { motion: Array.isArray(bbg.motion) || typeof bbg.motion === "string" ? bbg.motion : tplOf(bc.template_effective)?.bg_motion || [] }), ...(keepBgIn ? { keepBgIn } : {}), ...(keepBgOut ? { keepBgOut } : {}), ...(carry.some(Boolean) ? { carry } : {}), ...(elCarry.some(Boolean) ? { elCarry } : {}), chars: ((own.characters || []).length ? people.slice(0, Math.max(need, own.characters.length)) : people.slice(0, need)).map((x) => x.url).filter(Boolean), ...((own.characters || []).length > need ? { moreChars: true } : {}), layers: own.layers || {}, things, morphs, ownThings: (own.things || []).length ? things.length : 0, thingSizes: own.thing_sizes || [], text: c.on_screen_text || "", narration: c.narration || "",
       ...(c.voice?.words?.length ? { words: c.voice.words.map((w) => ({ ...w, start: w.start + 0.15, end: w.end + 0.15 })) } : {}) } };
 }
 // ---- Expressive voices (Voice made → Expressive: new projects start with it; older ones only if chosen). The project's emotion table: each emotion's
@@ -7607,24 +7713,55 @@ function readLines(t) {
     return line;
   }).filter((l) => l.text);
 }
-// Which voice speaks a scene: its pick, "same" (followed back), else the project's default (or first).
+// The voices a video's scenes can pick (2026-12-02): the video's own (Setup → Voice), then its project's.
+const videoVoices = (r) => [...(r.voices || []), ...(reelProject(r)?.voices || [])];
+// Which voice speaks a scene: its pick, "same" (followed back), else the video's default, the project's (or the first).
 function sceneVoiceOf(r, c) {
-  const vs = reelProject(r)?.voices || [];
+  const vs = videoVoices(r);
   if (!vs.length) return null;
   let at = (r.clips || []).findIndex((x) => x.id === c.id), pick = c.voice_pick || "";
   while (pick === "same" && at > 0) { at--; pick = r.clips[at].voice_pick || ""; }
   return vs.find((v) => v.id === pick) || vs.find((v) => v.default) || vs[0];
 }
+// (2026-12-02) an uploaded or recorded voice and its subtitles: the subtitles show the narration's words, each at the
+// moment it's said (word timing listens to the voice). When the voice says other words, the subtitles can't match it:
+// say so, and offer to make the narration what it says (editable). Timings lost to a bug: offer to time them again.
+function ownVoiceNotes(c, v) {
+  const out = [];
+  if (v.words_lost) out.push(`<div class="tp-check">⚠ Its subtitle timings were wrong (a studio bug, fixed on 2 December) and were taken off, so its words are spread evenly. Press ⟳ Time its words.</div>`);
+  if (v.mismatch) out.push(`<div class="tp-check vo-mis">⚠ It doesn't say the scene's narration, so the subtitles (the narration's words) can't follow it. It sounds like: <i>“${esc(short(v.heard || "", 220))}”</i>
+      <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="small vo-useheard">Use what it says as the narration…</button><span class="muted" style="font-size:12px">or change the narration (Scene tab), then ⟳ Time its words</span></div></div>`);
+  else if (v.heard_partial) out.push(`<div class="muted" style="font-size:12px;margin-top:4px">The word timing heard only part of it, so the subtitle words follow where you speak in the recording (its pauses) instead.</div>`);
+  if (!v.mismatch && c.voice_stale) out.push(`<div class="tp-check">⚠ The narration changed since this voice was timed: ⟳ Time its words, so the subtitles follow the new words.</div>`);
+  if (!v.heard_words && !v.words_lost && !(S.local_models || []).some((x) => x.role === "timing")) out.push(`<div class="muted" style="font-size:12px;margin-top:4px">No word timing on this Mac: the subtitles are spread evenly over the voice. Add Whisper in Connections → Audio based → Captions.</div>`);
+  return out.join("");
+}
+// (2026-12-02, Ayan) how a scene gets its voice: made by a voice model (Generate), a file from the Mac (Upload), or
+// recorded and shaped in the 🎙 voice studio (Voiceover). The voice it has shows above them, whichever way it came.
+const VO_KIND = {};   // clip id → the way shown (not saved)
+const voiceSource = (v) => v?.source === "upload" ? "upload" : v?.source === "recording" ? "voiceover" : "generate";
 function voiceBox(r, c) {
   const style = (c.voice_style_effective || r.setup?.voice_style || "plain"), exp = style === "expressive";
   const v = c.voice, models = (S.local_models || []).filter((x) => x.role === "voice"), emos = Object.keys(emotionsOf(projectOf(r.project_id)));
-  if (!models.length && !v) return "";
-  const pvs = reelProject(r)?.voices || [], prev = sceneAt(r, c, -1), speaks = sceneVoiceOf(r, c);
-  const pickRow = pvs.length ? `<div class="ss-grid" style="margin-top:6px"><label>Speaks with ${help("One of the project's voices (Default settings → Voice). “Same as the scene before” follows the scene before's voice, so a run of scenes keeps one voice and changes together. Without a pick, the project's ★ default speaks. Change it, then make the voice again.")}</label>
-      <select class="vo-pick"><option value="">The project's default (${esc((pvs.find((x) => x.default) || pvs[0]).name)})</option>${prev ? `<option value="same" ${c.voice_pick === "same" ? "selected" : ""}>Same as the scene before${c.voice_pick === "same" && speaks ? ` (${esc(speaks.name)})` : ""}</option>` : ""}${pvs.map((x) => `<option value="${esc(x.id)}" ${c.voice_pick === x.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></div>` : "";
-  return `<details class="pd-sec vo-box" id="cs-voice"><summary>Voice${v ? ` <span class="ep-hint">${esc(String(v.duration))} s · ${v.style === "expressive" ? `expressive, ${v.lines} line${v.lines === 1 ? "" : "s"}` : "plain"}${v.words ? ` · ${v.words.length} words timed` : ""}</span>` : ` <span class="ep-hint">not made yet</span>`} ${help("Speaks this scene's narration with a voice model on this Mac (Connections → Audio → Locally hosted) and keeps it in Catalog → Audios under its video. With a word-timing model too, the talking character's mouth follows the words. Plain reads the narration in one go; Expressive (new projects start with it; Voice made, in the project's Voice & style or this video's Setup → Voice) speaks it line by line with emotions and pauses.")}</summary>
+  const kind = VO_KIND[c.id] || voiceSource(v);
+  const own = r.voices || [], fromP = reelProject(r)?.voices || [], pvs = [...own, ...fromP], prev = sceneAt(r, c, -1), speaks = sceneVoiceOf(r, c);
+  const opt = (x) => `<option value="${esc(x.id)}" ${c.voice_pick === x.id ? "selected" : ""}>${esc(x.name)}</option>`;
+  const pickRow = pvs.length ? `<div class="ss-grid" style="margin-top:6px"><label>Speaks with ${help("One of this video's voices (Setup → Voice) or its project's (Default settings → Voice). “Same as the scene before” follows the scene before's voice, so a run of scenes keeps one voice and changes together. Without a pick, the video's ★ default speaks (else the project's). Change it, then make the voice again.")}</label>
+      <select class="vo-pick"><option value="">The default (${esc((pvs.find((x) => x.default) || pvs[0]).name)})</option>${prev ? `<option value="same" ${c.voice_pick === "same" ? "selected" : ""}>Same as the scene before${c.voice_pick === "same" && speaks ? ` (${esc(speaks.name)})` : ""}</option>` : ""}${own.length && fromP.length ? `<optgroup label="This video's">${own.map(opt).join("")}</optgroup><optgroup label="The project's">${fromP.map(opt).join("")}</optgroup>` : pvs.map(opt).join("")}</select></div>` : "";
+  const srcName = v ? (v.source === "upload" ? "uploaded" : v.source === "recording" ? "your recording" : v.style === "expressive" ? `expressive, ${v.lines} line${v.lines === 1 ? "" : "s"}` : "plain") : "";
+  const has = v ? `<div class="vo-has"><button type="button" class="small vo-play" data-tip="Listen">▶</button><div class="grow"><b>${esc(v.voice_name || (v.source ? srcName : models.find((x) => x.id === v.model)?.name || v.model || "Its voice"))}</b>
+      <span class="muted" style="font-size:12px">${esc(secs(v.duration))} s · ${esc(srcName)}${v.source ? "" : ` · ${esc(models.find((x) => x.id === v.model)?.name || v.model || "")}${v.voice ? ` (${esc(v.voice)})` : ""}`}${v.words ? ` · ${v.words.length} words timed` : ""} · ${esc(String(v.made || "").slice(0, 16).replace("T", " "))}</span></div><button type="button" class="ghost small vo-edit" data-tip="Open this voice in the voice studio: trim it, clean it, change how it sounds, autotune, add effects or more takes, then save it as this scene's voice (the one now goes to Recently deleted)">🎙 Edit in studio</button>${v.source ? `<button type="button" class="ghost small vo-retime" data-tip="Listen to it again with the project's word timing (Whisper) and time the narration's words to it: after you change the narration, or if the subtitles drift">⟳ Time its words</button>` : ""}</div>
+    ${v.source ? ownVoiceNotes(c, v) : ""}` : `<div class="muted" style="font-size:12px;margin-top:6px">No voice yet: make one, upload one, or record one.</div>`;
+  const tabs = `<div class="row" style="gap:6px;margin-top:8px" role="group" aria-label="How it gets its voice">${[["generate", "✨ Generate"], ["upload", "⬆ Upload"], ["voiceover", "🎙 Voiceover"]].map(([k, l]) => `<button type="button" class="tog small vo-kind" data-k="${k}" aria-pressed="${kind === k}">${l}</button>`).join("")}</div>`;
+  const uploadPart = `<div class="vo-pane" style="margin-top:8px"><label class="add-drop vo-drop">⬆ Choose a voice file from your Mac (MP3, M4A, WAV, AAC, OGG or FLAC)…<input type="file" class="vo-file" hidden accept=".mp3,.m4a,.wav,.aac,.ogg,.flac,audio/*"></label>
+      <div class="muted" style="font-size:12px;margin-top:6px">It becomes this scene's voice (the one it has goes to Recently deleted), is kept in Catalog → Audios as a voiceover tagged “uploaded voice”, and its words are timed by the project's word timing (Default settings → Captions) when there is one.</div><div class="muted vo-up-note" style="font-size:12px"></div></div>`;
+  const studioPart = `<div class="vo-pane vo-studio-card" style="margin-top:8px"><div class="vo-studio-ic">🎙</div><div class="grow"><b>Voice studio</b><div class="muted" style="font-size:12px">Record it yourself with the words in front of you, take after take; trim and join takes, clean the noise, change how it sounds, add sound effects, then save it as this scene's voice (kept in Catalog → Audios, tagged “user recording”).</div></div>
+      <button type="button" class="small vo-studio">${v?.source === "recording" ? "Open it again" : "Open the voice studio"}</button></div>`;
+  return `<details class="pd-sec vo-box" id="cs-voice"><summary>Voice${v ? ` <span class="ep-hint">${esc(String(v.duration))} s · ${esc(srcName)}${v.words ? ` · ${v.words.length} words timed` : ""}</span>` : ` <span class="ep-hint">none yet</span>`} ${help("Speaks this scene's narration with a voice model on this Mac (Connections → Audio → Locally hosted) and keeps it in Catalog → Audios under its video. With a word-timing model too, the talking character's mouth follows the words. Plain reads the narration in one go; Expressive (new projects start with it; Voice made, in the project's Voice & style or this video's Setup → Voice) speaks it line by line with emotions and pauses.")}</summary>
+    ${has}${tabs}
+    ${kind === "upload" ? uploadPart : kind === "voiceover" ? studioPart : `<div class="vo-pane">${models.length ? "" : `<div class="muted" style="font-size:12px;margin-top:8px">No voice model on this Mac yet: add one in Connections → Audio based (or upload or record the voice).</div>`}
     ${pickRow}
-    <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap">${v ? `<button type="button" class="small vo-play" data-tip="Listen">▶</button><span class="muted" style="font-size:12px">${esc(models.find((x) => x.id === v.model)?.name || v.model)}${v.voice ? ` · ${esc(v.voice)}` : ""} · ${esc(String(v.made || "").slice(0, 16).replace("T", " "))}</span>` : ""}
+    <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap">
       <span class="grow"></span><span class="muted" style="font-size:12px">${exp ? "Expressive" : "Plain"} (Setup → Voice)</span>
       <button type="button" class="small vo-make" ${models.length ? "" : "disabled data-tip=\"Add a voice model in Connections → Audio → Locally hosted\""}>${v ? "🎙 Make it again" : "🎙 Make the voice"}</button></div>
     ${v ? `<label class="check" style="margin:8px 0 0"><input type="checkbox" class="vo-remake" ${c.voice_remake ? "checked" : ""}> Needs remake ${help("A scene that already has a voice keeps it at Compile (and when every scene is made) unless this is on. It turns on by itself when what the scene says changes (its words, lines, emotion, speed, pause or voice), and off once the voice is made again, whichever way. Untick it to keep the old voice.")}</label>
@@ -7636,7 +7773,7 @@ function voiceBox(r, c) {
       <label>Pause after</label><span class="row" style="gap:6px"><input type="number" data-sc="pause_after" min="0" max="5" step="0.1" value="${c.pause_after ?? ""}" placeholder="0" style="width:80px"><span class="muted" style="font-size:12px">seconds after the scene's last line</span></span>
       <label>Lines</label><div><textarea class="vo-lines" rows="4" placeholder="Empty = the narration, one line per sentence. Or one line each, like:\n(excited 0.8) Banana थोड़ा सा radioactive होता है! [pause 0.6]\n(calm) लेकिन डरने की कोई बात नहीं।">${esc(linesText(c.lines))}</textarea>
         <div class="muted" style="font-size:12px">Each line: optional <code>(emotion intensity)</code>, the words, and <code>[pause 0.6]</code> anywhere for a pause. Emotions: ${emos.map(esc).join(", ")}.</div></div>
-    </div>` : ""}</details>`;
+    </div>` : ""}</div>`}</details>`;
 }
 // Pictures in this scene: its place, characters and things, picked from your images (Catalog → Images), for this scene
 // only (cards of the video and its project). Their descriptions also go into the prompt copied for a video site.
@@ -7764,20 +7901,28 @@ function layerEditor(box, opts) {
     if (!order.some((o) => o.key === LY_SEL[opts.id])) LY_SEL[opts.id] = order.at(-1)?.key;
     const [kind, k] = (LY_SEL[opts.id] || "").split(".");
     if (k != null) $(`.${kind === "characters" ? "c" : "t"}${k}`, stage)?.classList.add("ly-on");
+    if (TEXT_LAYERS.includes(LY_SEL[opts.id])) $(LY_SEL[opts.id] === "captions" ? ".cap" : ".t", stage)?.classList.add("ly-on");   // the big text or captions picked: outlined
     const loading = [...Object.values(SVG_TEXT), ...Object.values(FIT)].filter((v) => v instanceof Promise);   // a picture still loading or being measured: drawn again once it's ready
     if (loading.length && !waitingFor) { waitingFor = true; Promise.all(loading).finally(() => { waitingFor = false; if (stage.isConnected) redraw(); }); }
   };
   const list = () => {
     const front = [...order].reverse();
     $(".ly-list", box).innerHTML = front.length ? front.map((o, n) => { const l = opts.read(o.key);
-      return `<div class="ly-row ${LY_SEL[opts.id] === o.key ? "on" : ""} ${l.hide ? "off" : ""}" data-key="${esc(o.key)}" tabindex="0" role="button"><span class="grow">${esc(opts.nameOf(o.key))}${$(`.t${o.key.split(".")[1]}.lo`, stage) && o.key.startsWith("things.") ? ` <span class="muted" data-tip="Its block finds no room for it: drag it where it should go">(no room yet)</span>` : ""}</span>
+      return `<div class="ly-row ${LY_SEL[opts.id] === o.key ? "on" : ""} ${l.hide ? "off" : ""}" data-key="${esc(o.key)}" tabindex="0" role="button" draggable="true" data-tip="Drag up or down to put it in front of or behind the others"><span class="ly-grip" aria-hidden="true">⠿</span><span class="grow">${esc(opts.nameOf(o.key))}${$(`.t${o.key.split(".")[1]}.lo`, stage) && o.key.startsWith("things.") ? ` <span class="muted" data-tip="Its block finds no room for it: drag it where it should go">(no room yet)</span>` : ""}</span>
         ${opts.hide ? `<button type="button" class="mini-btn ly-eye" aria-pressed="${!l.hide}" data-tip="${l.hide ? "Hidden: show it" : "Hide it"}" aria-label="Show or hide">${l.hide ? "◌" : "👁"}</button>` : ""}
         <button type="button" class="mini-btn ly-fwd" ${n ? "" : "disabled"} data-tip="Forward (in front of the next one)" aria-label="Forward">↑</button><button type="button" class="mini-btn ly-bwd" ${n < front.length - 1 ? "" : "disabled"} data-tip="Backward" aria-label="Backward">↓</button></div>`; }).join("")
-      : `<div class="empty">No characters or things to arrange yet.</div>`;
+      : `<div class="empty">No characters, things or text to arrange yet.</div>`;
   };
   const fields = () => {
     const key = LY_SEL[opts.id];
     if (!key) { $(".ly-fields", box).innerHTML = ""; return; }
+    if (TEXT_LAYERS.includes(key)) {   // (2026-12-02) the big text or the captions: where its centre is, and its place in the order
+      const l = opts.read(key), row = (f, label, hint) => `<label>${label}</label><span class="row" style="gap:6px"><input type="range" data-ly="${f}" min="0" max="100" step="1" value="${l[f] ?? hint}" style="flex:1"><input type="number" data-lyn="${f}" min="0" max="100" step="1" value="${l[f] ?? ""}" placeholder="auto" style="width:64px"> %</span>`;
+      $(".ly-fields", box).innerHTML = `<div class="muted" style="font-size:12px;margin:8px 0 4px"><b>${esc(opts.nameOf(key))}</b>: drag it on the screen, or set where its centre is. ${help("“auto” is where its block puts it (Template blocks → Big text or Captions). Without a place in the order it's in front of every picture; put behind a picture, it's drawn with the pictures, so it moves with the camera too.")}</div>
+        <div class="ss-grid">${row("x", "Across", 50)}${row("y", "Down", key === "text" ? 15 : 88)}</div>
+        <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button type="button" class="ghost small ly-centre" data-tip="Centre it across the frame">⇔ Centre</button><button type="button" class="ghost small ly-front" data-tip="In front of everything">⤒ To front</button><button type="button" class="ghost small ly-back" data-tip="Behind every picture">⤓ To back</button><button type="button" class="ghost small ly-one" data-tip="Where its block puts it, in front of the pictures">↺ Auto</button></div>`;
+      return;
+    }
     const l = opts.read(key), ch = isC(key);
     const row = (f, label, unit, hint) => { const [min, max] = opts.range(key, f); return `<label>${label}</label><span class="row" style="gap:6px"><input type="range" data-ly="${f}" min="${min}" max="${max}" step="1" value="${l[f] ?? hint}" style="flex:1"><input type="number" data-lyn="${f}" min="${min}" max="${max}" step="1" value="${l[f] ?? ""}" placeholder="auto" style="width:64px"> ${unit}</span>`; };
     $(".ly-fields", box).innerHTML = `<div class="muted" style="font-size:12px;margin:8px 0 4px"><b>${esc(opts.nameOf(key))}</b>: “auto” is where ${opts.hide ? "its template" : "its blocks"} put${opts.hide ? "s" : ""} it.</div>
@@ -7788,9 +7933,31 @@ function layerEditor(box, opts) {
   const redraw = (all = true) => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { still(); list(); if (all) fields(); }); };
   const put = (key, f, v) => { opts.put(key, f, v == null || v === "" || Number.isNaN(v) ? null : v); opts.changed?.(); };
   const reorder = (keys) => keys.forEach((k, n) => put(k, "z", n + 1));   // back to front: 1, 2, 3…
-  const clamp = (key, f, v) => { const [a, b] = opts.range(key, f); return Math.round(Math.min(b, Math.max(a, v))); };
+  const clamp = (key, f, v) => { const [a, b] = TEXT_LAYERS.includes(key) ? [0, 100] : opts.range(key, f); return Math.round(Math.min(b, Math.max(a, v))); };
   const placeOf = (key, hit) => { const par = hit?.offsetParent || stage, cs = hit ? getComputedStyle(hit) : null, l = opts.read(key);
     return [l.x ?? (cs ? parseFloat(cs.left) / par.clientWidth * 100 : 50), l.y ?? (cs ? (isC(key) ? parseFloat(cs.bottom) / par.clientHeight * 100 - 3 : parseFloat(cs.top) / par.clientHeight * 100) : 0)]; };
+  // (2026-12-02) drag a row up or down the list: front at the top, as the list reads
+  let dragKey = null;
+  box.addEventListener("dragstart", (e) => { const row = e.target.closest?.(".ly-row"); if (!row) return; dragKey = row.dataset.key; row.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", dragKey); } catch { /* fine */ } });
+  box.addEventListener("dragover", (e) => {
+    const row = e.target.closest?.(".ly-row"); if (!dragKey || !row) return;
+    e.preventDefault();
+    const below = e.clientY > row.getBoundingClientRect().top + row.offsetHeight / 2;
+    $$(".ly-row", box).forEach((x) => x.classList.remove("drop-above", "drop-below"));
+    if (row.dataset.key !== dragKey) row.classList.add(below ? "drop-below" : "drop-above");
+  });
+  box.addEventListener("dragend", () => { dragKey = null; $$(".ly-row", box).forEach((x) => x.classList.remove("dragging", "drop-above", "drop-below")); });
+  box.addEventListener("drop", (e) => {
+    const row = e.target.closest?.(".ly-row"); if (!dragKey || !row) return;
+    e.preventDefault();
+    const below = row.classList.contains("drop-below"), moving = dragKey;
+    dragKey = null;
+    if (row.dataset.key === moving) return redraw();
+    const front = [...order].reverse().map((o) => o.key).filter((k) => k !== moving);
+    front.splice(front.indexOf(row.dataset.key) + (below ? 1 : 0), 0, moving);
+    reorder(front.reverse());   // back to front
+    redraw();
+  });
   box.addEventListener("click", (e) => {
     const row = e.target.closest(".ly-row"), key = row?.dataset.key;
     if (row && e.target.closest(".ly-eye")) { put(key, "hide", opts.read(key).hide ? null : true); return redraw(); }
@@ -7799,7 +7966,7 @@ function layerEditor(box, opts) {
     const sel = LY_SEL[opts.id];
     if (sel && e.target.closest(".ly-centre")) { put(sel, "x", 50); return redraw(); }
     if (sel && e.target.closest(".ly-front, .ly-back")) { const ks = order.map((o) => o.key).filter((k) => k !== sel); if (e.target.closest(".ly-front")) ks.push(sel); else ks.unshift(sel); reorder(ks); return redraw(); }
-    if (sel && e.target.closest(".ly-one")) { ["x", "y", "size", "rotate", "opacity"].forEach((f) => put(sel, f, null)); return redraw(); }
+    if (sel && e.target.closest(".ly-one")) { (TEXT_LAYERS.includes(sel) ? ["x", "y", "z"] : ["x", "y", "size", "rotate", "opacity"]).forEach((f) => put(sel, f, null)); return redraw(); }
     if (e.target.closest(".ly-play")) { playing = !playing; e.target.textContent = playing ? "⏸ Hold" : "▶ Play"; still(); if (playing) stage.getAnimations({ subtree: true }).forEach((a) => { a.currentTime = 0; a.play(); }); }
   });
   box.addEventListener("input", (e) => {
@@ -7812,6 +7979,19 @@ function layerEditor(box, opts) {
   });
   let drag = null;   // drag a picture to move it (it's picked as you press on it); arrow keys nudge the picked one
   stage.addEventListener("pointerdown", (e) => {
+    // (2026-12-02) the big text or the captions: found by where you press (they let clicks through to the scene)
+    // by the letters themselves (each line's box), not the whole block: the big text's block spans the frame's width
+    // and could take a press meant for the captions under it (Ayan's clip 1: its big text moved instead)
+    const onLetters = (el) => { const rg = document.createRange(); rg.selectNodeContents(el); return [...rg.getClientRects()].some((b) => b.width && e.clientX >= b.left - 4 && e.clientX <= b.right + 4 && e.clientY >= b.top - 4 && e.clientY <= b.bottom + 4); };
+    const tx = [...stage.querySelectorAll(".cap, .t")].find(onLetters);
+    if (tx) {
+      const key = tx.classList.contains("cap") ? "captions" : "text", sr = stage.getBoundingClientRect(), r0 = tx.getBoundingClientRect(), l = opts.read(key);
+      e.preventDefault(); stage.focus();
+      LY_SEL[opts.id] = key; redraw();
+      drag = { key, text: true, x0: l.x ?? (r0.left + r0.width / 2 - sr.left) / sr.width * 100, y0: l.y ?? (r0.top + r0.height / 2 - sr.top) / sr.height * 100, px: e.clientX, py: e.clientY, w: sr.width, h: sr.height };
+      stage.setPointerCapture(e.pointerId);
+      return;
+    }
     const hit = e.target.closest(".c, .th") || document.elementsFromPoint(e.clientX, e.clientY).map((x) => x.closest(".c, .th")).find((x) => x && stage.contains(x)), m = hit && /\b(c|t)(\d+)\b/.exec([...hit.classList].filter((k) => k !== "c" && k !== "th").join(" "));
     if (!m) return;
     const key = `${m[1] === "c" ? "characters" : "things"}.${m[2]}`, [x0, y0] = placeOf(key, hit), rect = stage.getBoundingClientRect();
@@ -7824,7 +8004,7 @@ function layerEditor(box, opts) {
     if (!drag) return;
     const dx = (e.clientX - drag.px) / drag.w * 100, dy = (e.clientY - drag.py) / drag.h * 100;
     put(drag.key, "x", clamp(drag.key, "x", drag.x0 + dx));
-    put(drag.key, "y", clamp(drag.key, "y", isC(drag.key) ? drag.y0 - dy : drag.y0 + dy));
+    put(drag.key, "y", clamp(drag.key, "y", isC(drag.key) && !drag.text ? drag.y0 - dy : drag.y0 + dy));
     redraw();
   });
   const end = () => { drag = null; };
@@ -7841,7 +8021,7 @@ function layerEditor(box, opts) {
   return { redraw };
 }
 // A scene's pictures' names, for the layer list.
-const scenePicName = (r, c, key) => { const [kind, k] = key.split("."), id = (c.images?.[kind] || [])[Number(k)], word = kind === "characters" ? "Character" : "Thing";
+const scenePicName = (r, c, key) => { if (TEXT_LAYERS.includes(key)) return TEXT_LAYER_NAME[key]; const [kind, k] = key.split("."), id = (c.images?.[kind] || [])[Number(k)], word = kind === "characters" ? "Character" : "Thing";
   return `${kind === "characters" ? "👤" : "◆"} ${id ? picOf(r, id)?.name || `${word} ${Number(k) + 1}` : `${word} ${Number(k) + 1}`}`; };
 // Where a character or thing can be put (the server checks the same): one set for a template's cast and a scene's layers.
 const LY_RANGE = { x: [-150, 250], rotate: [-180, 180], opacity: [5, 100], z: [0, 99] };   // (2026-12-01: x and a thing's y wide enough to sit fully off screen)
@@ -8172,7 +8352,7 @@ async function reelWarnings(r) {
     const own = c.images || {}, notOwn = [own.place, ...(own.characters || []), ...(own.things || [])].filter((id) => id && !picOf(r, id)).length;
     if (notOwn) list.push(W("Not this video's or project's", `${notOwn} of its pictures ${notOwn === 1 ? "isn't" : "aren't"} this video's or project's, so ${notOwn === 1 ? "it isn't" : "they aren't"} shown. Add ${notOwn === 1 ? "it" : "them"} to the video's Images.`));
     const tpl = tplOf(c.template_effective), elsOff = (c.elements || []).filter((e) => !elementOk(r, tpl, e)).length;
-    if (elsOff) list.push(W("Not this video's or project's", `${elsOff} of its background elements ${elsOff === 1 ? "isn't" : "aren't"} the video's or project's ready ones, so ${elsOff === 1 ? "it isn't" : "they aren't"} shown. Add ${elsOff === 1 ? "it" : "them"} in Components → Elements.`));
+    if (elsOff) list.push(W("Not this video's or project's", `${elsOff} of its background elements ${elsOff === 1 ? "isn't" : "aren't"} the video's or project's ready ones, so ${elsOff === 1 ? "it isn't" : "they aren't"} shown. Add ${elsOff === 1 ? "it" : "them"} in Components → BG Elements.`));
     const os = await sceneOverlaps(r, c).catch(() => []);   // characters and things covering each other by mistake (drawn and measured)
     os.forEach((o) => list.push(W("Overlapping", `${o.a} (${o.a_name}) overlaps ${o.b} (${o.b_name}) by ${o.across}% of the frame's width. Move them apart or make them smaller (✎ its template → 📐 Layers), or mark it overlap_ok if it's meant.`)));
     WARN_CACHE[c.id] = { sig, list };
@@ -8270,12 +8450,12 @@ async function buildsPoll() {
 }
 function buildsList() {
   const title = (id) => reelOf(id)?.title || id, proj = (id) => reelOf(id)?.project;
-  return `<div class="bq-list">${BUILDS.jobs.length ? BUILDS.jobs.map((j) => `<div class="bq-job"><span class="badge ${j.state === "building" ? "ready" : "waiting"}">${j.state === "building" ? `building ${Math.round(j.percent || 0)}%` : `${ordinal(j.position)} in line`}</span>
-      <a href="/${esc(proj(j.video) || "")}/${esc(j.video)}" class="grow">${esc(title(j.video))}</a>${j.state === "building" && j.now ? `<span class="muted" style="font-size:12px">${esc(j.now)}</span>` : ""}
-      <button type="button" class="ghost small bq-cancel" data-bq="${esc(j.video)}">Cancel</button></div>`).join("") : `<div class="muted">Nothing is building.</div>`}</div>`;
+  return `<div class="bq-list">${BUILDS.jobs.length ? BUILDS.jobs.map((j) => { const scene = j.kind === "scene"; return `<div class="bq-job"><span class="badge ${j.state === "building" ? "ready" : "waiting"}">${j.state === "building" ? `${scene ? "making" : "building"} ${Math.round(j.percent || 0)}%` : `${ordinal(j.position)} in line`}</span>
+      <a href="/${esc(proj(j.video) || "")}/${esc(j.video)}" class="grow">${esc(title(j.video))}${scene ? ` · 🎞 ${esc(j.scene || "a scene")}` : ""}</a>${j.state === "building" && j.now ? `<span class="muted" style="font-size:12px">${esc(j.now)}</span>` : ""}
+      ${scene && j.state === "building" ? "" : `<button type="button" class="ghost small bq-cancel" data-bq="${esc(scene ? `${j.video}--${j.clip}` : j.video)}">Cancel</button>`}</div>`; }).join("") : `<div class="muted">Nothing is building.</div>`}</div>`;
 }
 $("#btn-builds").addEventListener("click", () => {
-  modal(`<h2>Build queue</h2><div class="muted" style="font-size:12px">One video is built at a time, in the order you pressed Compile; you can keep working meanwhile. Cancel takes one out of line, or stops the one building (its video stays as it was).</div>
+  modal(`<h2>Build queue</h2><div class="muted" style="font-size:12px">One video, or one scene made on this Mac, at a time: videos in the order asked, scenes ahead of waiting videos; you can keep working meanwhile. Cancel takes one out of line, or stops the one building (its video stays as it was).</div>
     ${buildsList()}<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" formnovalidate>Close</button></div>`, () => {});
   $("#modal-body").dataset.nodirty = "1";
   $("#modal-body").addEventListener("click", async (e) => { const c = e.target.closest(".bq-cancel"); if (!c) return; c.disabled = true; await call("DELETE", `builds/${c.dataset.bq}`).catch(() => null); buildsPoll(); });
@@ -8693,8 +8873,12 @@ async function renderScene(r, c, i) {
   await svgChars([...elementSvgs(parts.settings), ...svgPlace(parts.content.place)]);   // rigged background elements and a moving place: their SVGs, so their parts move
   const doc = sceneDoc(parts.slots, parts.settings, { ...parts.content, chars: await svgChars(parts.content.chars), things: await svgChars(parts.content.things || []) }, { duration: parts.duration });
   const html = await withLottie(doc.html), duration = doc.duration;
-  toast(`Making ${clipLabel(c, i)} on this Mac: about ${Math.ceil(duration * 4 + 10)} s…`);
-  return call("POST", `reels/${r.id}/clips/${c.id}/render`, { html, duration, sig: sceneSig(parts) }).catch(() => null);
+  const ahead = BUILDS.jobs.filter((j) => j.state === "building" || (j.state === "queued" && j.kind === "scene")).length;   // (2026-12-03) it waits its turn in the build queue, ahead of waiting videos
+  toast(ahead ? `${clipLabel(c, i)} waits its turn in the build queue (${ahead} ahead, see Compiling), then takes about ${Math.ceil(duration * 4 + 10)} s…` : `Making ${clipLabel(c, i)} on this Mac: about ${Math.ceil(duration * 4 + 10)} s…`);
+  setTimeout(buildsPoll, 400);   // it shows in ⏳ and Compiling while it waits and is made
+  const out = await call("POST", `reels/${r.id}/clips/${c.id}/render`, { html, duration, sig: sceneSig(parts) }).catch(() => null);
+  buildsPoll();
+  return out;
 }
 // Making all scenes (for AI agents, through a link; no button): every scene of a video that the studio makes itself (made "from a template"), in order: its voice
 // first (when it has words to speak, a voice model is in Connections, and it has no voice yet), then the scene; then
@@ -9020,7 +9204,7 @@ function reelStyleTab(v) {
   const f = styleFields(r, projectSS(p), "the project", [...(p.templates || []), ...(r.templates || [])], true);
   const own = (ks) => ks.filter((k) => r[k] != null && r[k] !== "").length, hint = (ks) => own(ks) ? `${own(ks)} of its own` : "the project's";
   return `<div class="re-sec" id="video-style"><div class="row" style="gap:6px"><h3 class="re-h">Setup</h3>${help("How the studio makes this video: the narration's language and voice, words on the video, the template, how its scenes are made and their camera move, and the music. Empty = the project's (its page → Default settings → Voice & style). A scene can still choose its own maker and camera (Clip tab → Scene).")}</div>
-  <details class="pd-sec" id="su-voice"><summary>Voice<span class="ep-hint">${hint(["language", "voice", "voice_style", "voice_model", "voice_volume"])}</span></summary><div class="ss-grid">${f.language}${f.voice}${f.voice_style}${f.voice_model}${f.voice_volume}${f.loudness}</div></details>
+  <details class="pd-sec" id="su-voice"><summary>Voice<span class="ep-hint">${hint(["language", "voice", "voice_style", "voice_model", "voice_volume"])}</span></summary><div class="ss-grid">${f.language}${f.voice}${f.voice_style}${f.voice_model}${f.voice_volume}${f.loudness}</div>${projectVoices(r, { kind: "reels", project: p })}</details>
   <details class="pd-sec" id="su-words"><summary>Subtitles<span class="ep-hint">${hint(["subtitles"])}</span></summary><div class="ss-grid">${f.subtitles}</div></details>
   <details class="pd-sec" id="su-scenes"><summary>Visuals<span class="ep-hint">${hint(["template", "camera", "maker", "music_mood", "sound"])}</span></summary><div class="ss-grid">${setupTemplate(r, p)}${f.camera}${f.maker}${f.music_mood}<label>Music (sound)</label><select data-vsound><option value="">${esc(`The template's`)}</option>${TPL().blocks.filter((b) => b.kind === "sound").map((b) => `<option value="${esc(b.id)}" ${r.sound === b.id ? "selected" : ""}>${esc(b.name)}${b.builtin ? "" : " (yours)"}</option>`).join("")}</select></div></details>
   <div class="row" style="margin-top:10px"><button type="button" id="vs-save" data-save disabled>Save</button></div></div>`;
@@ -9188,6 +9372,7 @@ function wireReelBoardTabs(v) {
     });
     vs.addEventListener("input", () => { $("#vs-save").disabled = false; vs.classList.add("dirty"); });
     vs.addEventListener("change", () => { $("#vs-save").disabled = false; vs.classList.add("dirty"); });
+    wireProjectVoices(r, { kind: "reels", project: v.p || reelProject(r) });   // its own voice cards (2026-12-02): saved by themselves
     $("#vs-save").onclick = () => { vs.classList.remove("dirty");
       editStep(`Changed the setup of “${short(r.title)}”`, `reels/${r.id}`, { ...readStyle(vs), sound: $("[data-vsound]", vs).value || null },
         { ...Object.fromEntries(SS_KEYS.map((k) => [k, r[k] ?? null])), sound: r.sound ?? null }, pagePath(), false).then(() => toast("Saved")).catch(() => vs.classList.add("dirty")); };
@@ -9285,6 +9470,7 @@ function wireClipEdits(k, order, reorder) {
     editStep(`Changed the ${k.replace(/_/g, " ")} of ${clipLabel(c, i)} in “${short(r.title)}”`, base, { [k]: v }, { [k]: c[k] ?? null }, pagePath(), false).catch(() => {});
   }));
   $(".sc-tpl-ed", el)?.addEventListener("click", () => sceneTplDialog(r, c, i, base));
+  $(".sc-tpl-save", el)?.addEventListener("click", (e) => { e.preventDefault(); saveSceneTemplate(r, c, i, base); });
   $$("[data-ov]", el).forEach((f) => f.addEventListener("change", () => {   // a part of its template, for this scene only
     const ov = Object.fromEntries($$("[data-ov]", el).filter((x) => x.value).map((x) => [x.dataset.ov, x.value]));
     editStep(`Changed a part of the template in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { overrides: ov }, { overrides: c.overrides || {} }, pagePath(), false).catch(() => {});
@@ -9384,6 +9570,53 @@ function wireClipVoice(k) {
   $(".vo-play", el)?.addEventListener("click", (e) => {
     playToggle("vo-" + c.id, imgUrl(c.voice.file), { btn: e.currentTarget });
   });
+  $$(".vo-kind", el).forEach((b) => b.onclick = () => { VO_KIND[c.id] = b.dataset.k; KEEP_OPEN.add("cs-voice"); render(); });
+  $(".vo-retime", el)?.addEventListener("click", async (e) => {   // its words timed again by the word-timing model
+    const b = e.currentTarget; b.disabled = true; b.textContent = "Timing…";
+    const d = await call("POST", `${base}/voice/retime`, {}).catch(() => null);
+    b.disabled = false; b.textContent = "⟳ Time its words";
+    if (!d) return;
+    KEEP_OPEN.add("cs-voice");
+    toast(d.voice?.mismatch ? "Timed, but it says other words than the narration: see the note" : `${(d.voice?.words || []).length} words timed to the voice`);
+    staleReel(r.id); refresh(true);
+  });
+  $(".vo-useheard", el)?.addEventListener("click", () => {   // the narration made what the voice says (corrected first)
+    modal(`<h2>Use what it says as the narration</h2><div class="muted" style="font-size:13px">The subtitles show the narration, each word when it's said. Here's what the word timing heard (it can misspell, or write Hindi in another script): correct it, then save. The narration before is replaced.</div>
+      <label>Narration</label><textarea name="text" rows="5" maxlength="3000">${esc(c.voice?.heard || "")}</textarea>
+      <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Use it</button></div>`,
+    async (fd) => {
+      const text = String(fd.get("text") || "").trim();
+      if (!text) { toast("Write the narration."); return false; }
+      const was = { narration: c.narration || "", lines: c.lines || null };
+      const d = await act(`Made the narration of ${clipLabel(c, i)} what its voice says`, () => call("POST", `${base}/voice/use-heard`, { text }),
+        () => call("POST", base, was).then(() => call("POST", `${base}/voice/retime`, {}))).catch(() => null);
+      if (!d) return false;
+      KEEP_OPEN.add("cs-voice"); toast(`The narration is what it says now: ${(d.voice?.words || []).length} words timed`);
+      staleReel(r.id); refresh(true);
+    });
+  });
+  $(".vo-file", el)?.addEventListener("change", async (e) => {   // (2026-12-02) a voice from the Mac
+    const f = e.target.files[0]; if (!f) return;
+    const note = $(".vo-up-note", el); if (note) note.textContent = `Adding ${f.name} (timing its words)…`;
+    const was = c.voice ? JSON.parse(JSON.stringify(c.voice)) : null;
+    const d = await call("POST", `${base}/voice/upload?name=${encodeURIComponent(`${short(r.title, 40)} · ${f.name.replace(/\.[^.]*$/, "")}`)}`, f, { "X-Filename": encodeURIComponent(f.name) }).catch(() => null);
+    e.target.value = "";
+    if (!d) { if (note) note.textContent = ""; return; }
+    KEEP_OPEN.add("cs-voice"); VO_KIND[c.id] = "upload";
+    toast(`${clipLabel(c, i)} speaks with ${f.name}: ${secs(d.clip?.voice?.duration || 0)} s${d.clip?.voice?.words ? `, ${d.clip.voice.words.length} words timed` : ""}${was ? " (the voice before is in Recently deleted)" : ""}`);
+    staleReel(r.id); refresh(true);
+  });
+  $(".vo-edit", el)?.addEventListener("click", () => voiceStudio({   // (2026-12-02) the voice it has, generated or not, in the studio
+    title: `${clipLabel(c, i)} of “${short(r.title)}”`, script: String(c.narration || "").trim() || (c.lines || []).map((x) => x.text || "").join("\n"),
+    target: { reel: r.id, clip: c.id }, name: `${short(r.title, 40)} · ${clipLabel(c, i)} voice (edited)`, start: c.voice?.audio ? [{ audio: c.voice.audio }] : [],
+    saved: () => { KEEP_OPEN.add("cs-voice"); VO_KIND[c.id] = "voiceover"; staleReel(r.id); refresh(true); },
+  }));
+  $(".vo-studio", el)?.addEventListener("click", () => voiceStudio({
+    title: `${clipLabel(c, i)} of “${short(r.title)}”`, script: String(c.narration || "").trim() || (c.lines || []).map((x) => x.text || "").join("\n"),
+    target: { reel: r.id, clip: c.id }, name: `${short(r.title, 40)} · ${clipLabel(c, i)} voiceover`,
+    start: c.voice?.source === "recording" && c.voice.audio ? [{ audio: c.voice.audio }] : [],
+    saved: () => { KEEP_OPEN.add("cs-voice"); VO_KIND[c.id] = "voiceover"; staleReel(r.id); refresh(true); },
+  }));
   $(".vo-lines", el)?.addEventListener("change", (e) => {
     const lines = readLines(e.target.value);
     editStep(`Changed the voice lines of ${clipLabel(c, i)}`, base, { lines: lines.length ? lines : null }, { lines: c.lines || null }, pagePath(), false).catch(() => {});
@@ -10071,15 +10304,15 @@ function sceneBg(r, c) {
   const img = (id) => { const p = picOf(r, id); return p && { name: p.name, url: (p.url || "").replace(/^\//, "") }; }, m = (own.morphs || {}).place, open = MORPH_OPEN.has(`${c.id}:place`);
   const vids = cardsOf(r).videos, vref = vidRefOf(r, bg.video), v = vref?.video;
   const morphB = (has) => has ? `<button type="button" class="ghost small icon-only sp-morph ${morphOn(m) ? "on" : ""}" data-mk="place" aria-expanded="${open}" data-tip="Morph: darken, soften, tint, flip… (this scene only)" aria-label="Morph the background">◐</button>` : "";
-  const mo = motionList(bg.motion);
+  const motionOwnHere = Array.isArray(bg.motion) || typeof bg.motion === "string", mo = motionOwnHere ? motionList(bg.motion) : motionList(tplOf(c.template_effective)?.bg_motion);   // its own, else its template's (2026-12-02)
   const prev = sceneAt(r, c, -1), from = bg.same ? bgClipOf(r, c) : null;
   const hint = bg.same ? "same as the scene before" : vref ? `video · ${short(vref.name, 24)}` : own.place ? `picture${mo.length ? ` · ${mo.length === 1 ? BG_MOTIONS.find(([k]) => k === mo[0])[1].toLowerCase() : mo.length + " motions"}` : ""}` : "none";
   const imagePart = `<div class="ss-grid" style="margin-top:8px">
       <label>Picture</label><span class="sp-row"><button type="button" class="sp-pick" data-pic="place" data-i="0" data-kind="place" data-val="${esc(own.place || "")}" data-tip="Choose a place card (this video's or the project's)">
         <span class="sp-thumb">${img(own.place)?.url ? `<img src="/${esc(img(own.place).url)}" alt="" style="${esc(morphThumbCss(m))}">` : img(own.place) ? "📍" : "—"}</span><span class="sp-name">${img(own.place) ? `${esc(img(own.place).name)}${morphBadge(m) ? `<span class="sp-badge">${esc(morphBadge(m))}</span>` : ""}` : "None"}</span><span class="muted">▾</span></button>${morphB(img(own.place)?.url)}</span>
       ${img(own.place)?.url && open && !vref ? `<div class="sp-mpanel">${morphEditor("place", img(own.place), m)}</div>` : ""}
-      <label>Motion on top</label><div><div class="bg-motions" role="group" aria-label="Motion on top">${BG_MOTIONS.map(([k, l]) => `<button type="button" class="tog small bg-mo" data-mo="${k}" aria-pressed="${mo.includes(k)}">${esc(l)}</button>`).join("")}</div>
-        <div class="muted" style="font-size:12px;margin-top:4px">Pick one or more (up to 6) ${help("Subtle movement drawn over the picture with CSS, nothing to download and nothing on disk: light particles, clouds, snow, rain, fireflies, bokeh, stars, dust in a beam, sun rays, mist, leaves, bubbles, sparkles, a warm light leak, or a parallax drift (the picture drifts while the people and things move a little the other way). Several can be on at once. It's made into the scene when it's built.")}${mo.length ? ` · <button type="button" class="ghost small bg-mo-none">None</button>` : ""}</div></div></div>`;
+      <label>Motion on top</label><div><span class="muted" style="font-size:12px">${mo.length ? esc(mo.map((k) => BG_MOTIONS.find(([x]) => x === k)?.[1] || k).join(", ")) : "None"} · ${motionOwnHere ? "this scene's own" : "as its template"}</span> <button type="button" class="ghost small bg-mo-ed" data-tip="Change it in this scene's template pop-up → Backgrounds → Motion on top">✎ Change</button>
+        ${help("Subtle movement drawn over the picture (CSS, nothing to download). It's part of the template now (2026-12-02): Template blocks → Backgrounds → Motion on top. ✎ Change opens this scene's template pop-up there, to change it for this scene only.")}</div></div>`;
   const videoPart = `<div style="margin-top:8px">${vids.length ? `<div class="bg-vids">${vids.map((x) => { const vv = vidOf(x.video); return `<button type="button" class="bg-vid ${x.id === bg.video ? "on" : ""}" data-vid="${esc(x.id)}" aria-pressed="${x.id === bg.video}" data-tip="${esc(vv ? `${x.name} · ${secs(vv.duration)} s · ${vqName(vv.quality)}` : `${x.name}: no video yet${x.gen ? " (generated at Compile)" : ""}`)}">${vv && vidPoster(vv) ? `<img src="${esc(vidPoster(vv))}" alt="">` : `<span class="bg-none">🎞 ${x.gen ? "✨" : "no video yet"}</span>`}<span>${esc(short(x.name, 22))}</span></button>`; }).join("")}</div>`
       : `<div class="muted" style="font-size:12px">This video and its project have no video cards yet: add them in Components → Videos, or on the project's page → Components → Videos (link one from Catalog → Videos, or generate one).</div>`}
     ${vref ? `<div class="ss-grid" style="margin-top:8px">${v ? `<label>Starts at</label><span class="row" style="gap:6px"><input type="number" class="bg-start" min="0" max="${Math.max(0, Math.floor(v.duration - 0.5))}" step="0.5" value="${secs(bg.start || 0)}" style="width:80px"><span class="muted" style="font-size:12px">s into it (of ${secs(v.duration)} s); it loops for the scene's length, muted</span></span>` : `<label>Video</label><span class="muted" style="font-size:12px">“${esc(vref.name)}” has no video yet${vref.card?.gen ? ": Compile generates it first" : ": link or generate one on its card"}.</span>`}
@@ -10091,7 +10324,7 @@ function sceneBg(r, c) {
     ${kind === "same" ? `<div class="muted" style="font-size:12px;margin-top:8px">It keeps the background of ${from ? `<b>${esc(clipLabel(from, (r.clips || []).indexOf(from)))}</b>` : "the scene before"}: its picture or video, look and motion go on from where they were, and the transition between the two scenes moves only the people, things and words. Change it there.</div>` : kind === "video" ? videoPart : imagePart}${sceneBgElements(r, c)}</details>`;
 }
 // The BG tab's Elements (2026-12-01): the scene's background elements (its template's, or its own), and adding only the
-// ready ones of this video and its project (Components → Elements; a copy). Changing what one does or its picture is in
+// ready ones of this video and its project (Components → BG Elements; a copy). Changing what one does or its picture is in
 // ✎ Change the template for this scene only → Backgrounds → Elements.
 const bgReady = (r) => [...(r.elements || []).map((x) => ({ ...x, group: "This video" })), ...(projectOf(r.project)?.elements || []).map((x) => ({ ...x, group: `The project (${projectOf(r.project)?.name || ""})` }))];
 function sceneBgElements(r, c) {
@@ -10100,8 +10333,8 @@ function sceneBgElements(r, c) {
   const groups = [...new Set(ready.map((x) => x.group))];
   const add = list.length >= MAX_ELEMENTS ? `<span class="muted" style="font-size:12px">At most ${MAX_ELEMENTS}.</span>`
     : ready.length ? `<select class="bge-add" style="width:auto" aria-label="Add an element"><option value="">＋ Add an element…</option>${groups.map((g) => `<optgroup label="${esc(g)}">${ready.map((x, k) => x.group !== g ? "" : `<option value="${k}">${esc(x.name)} · ${esc(blockOf(x.element)?.name || "?")}</option>`).join("")}</optgroup>`).join("")}</select>`
-    : `<span class="muted" style="font-size:12px">No ready elements yet: make them in Components → Elements (this video's, or the project's page).</span>`;
-  return `<div class="re-pane-h" style="margin-top:14px">Elements <span class="muted" style="font-weight:normal">${own ? "this scene's own" : t ? "as its template" : ""}</span> ${help("Things moving in the background: birds flying across, stars twinkling, the sun shining. Only the ready ones of this video and its project are offered (Components → Elements). To change what one does or its picture, use ✎ Change the template for this scene only → Backgrounds → Elements.")}</div>
+    : `<span class="muted" style="font-size:12px">No ready elements yet: make them in Components → BG Elements (this video's, or the project's page).</span>`;
+  return `<div class="re-pane-h" style="margin-top:14px">Elements <span class="muted" style="font-weight:normal">${own ? "this scene's own" : t ? "as its template" : ""}</span> ${help("Things moving in the background: birds flying across, stars twinkling, the sun shining. Only the ready ones of this video and its project are offered (Components → BG Elements). To change what one does or its picture, use ✎ Change the template for this scene only → Backgrounds → Elements.")}</div>
     ${list.length ? `<div class="bge-list">${list.map((x, k) => { const im = imageOf(x.image); return `<div class="row bge-row" data-k="${k}" style="gap:8px;margin-top:6px;align-items:center"><span class="sp-thumb">${im ? `<img src="/${esc(im.url)}" alt="">` : "?"}</span><span class="grow" style="font-size:13px">${label(x)}</span>
       <button type="button" class="mini-btn bge-del" aria-label="Take it off this scene" data-tip="Take it off this scene">${ICON.cross}</button></div>`; }).join("")}</div>` : `<div class="muted" style="font-size:12px;margin-top:4px">None in this scene.</div>`}
     <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${add}${own ? `<button type="button" class="ghost small bge-reset" data-tip="Back to its template's elements">↺ As the template</button>` : ""}</div>`;
@@ -10116,14 +10349,10 @@ function wireSceneBg(el, r, c, i, base) {
   });
   $$(".bg-vid", el).forEach((b) => b.onclick = () => { if (b.dataset.vid !== bg.video) save({ ...(bg.motion ? { motion: bg.motion } : {}), video: b.dataset.vid }, "Changed the background video"); });
   $(".bg-start", el)?.addEventListener("change", (e) => save({ ...bg, start: Math.max(0, Number(e.target.value) || 0) }, "Changed where the background video starts"));
-  const setMotions = (list) => { const { motion, ...rest } = bg; save({ ...rest, ...(list.length ? { motion: list } : {}) }, "Changed the motion over the background"); };
-  $$(".bg-mo", el).forEach((b) => b.onclick = () => {
-    const now = motionList(bg.motion), k = b.dataset.mo;
-    if (now.includes(k)) return setMotions(now.filter((x) => x !== k));
-    if (now.length >= 6) return toast("Up to 6 at once: take one off first");
-    setMotions([...now, k]);
+  $(".bg-mo-ed", el)?.addEventListener("click", () => {   // (2026-12-02) its template pop-up, on Backgrounds → Motion on top
+    STP_OPEN[c.id] = "background"; (STP_UI[c.id] ||= { slot: "background", itab: "motion", solo: false, ctab: "", ccomp: "" }).itab = "motion";
+    const b = $(".sc-tpl-ed"); if (b) b.click(); else toast("Pick a template for this scene first (its Scene tab).");
   });
-  $(".bg-mo-none", el)?.addEventListener("click", () => setMotions([]));
   $(".bg-novid", el)?.addEventListener("click", () => { BG_KIND[c.id] = "image"; const { video, start, ...rest } = bg; save(rest, "Took the background video off"); });
   // its elements: a ready one added (a copy), one taken off, or back to the template's
   const els = () => JSON.parse(JSON.stringify(Array.isArray(c.elements) ? c.elements : tplOf(c.template_effective)?.elements || []));
@@ -10317,6 +10546,7 @@ function sceneCtx(slots, settings, content, opts) {
   const LY = {}, lyOf = (o) => Object.fromEntries(["rotate", "opacity", "z"].filter((k) => Number.isFinite(o?.[k])).map((k) => [k, o[k]]));
   castC.forEach((cc, i) => { if (Object.keys(lyOf(cc)).length) LY[`characters.${i}`] = lyOf(cc); });
   (settings.cast?.things?.items || []).forEach((it, i) => { if (Object.keys(lyOf(it)).length) LY[`things.${i}`] = lyOf(it); });
+  Object.entries(settings.cast?.layers || {}).forEach(([k, v]) => { if (TEXT_LAYERS.includes(k) && v && Object.keys(v).length) LY[k] = { ...v }; });   // a template's text and captions in the order
   Object.entries(content.layers || {}).forEach(([k, v]) => { LY[k] = { ...(LY[k] || {}), ...v }; });   // the scene's own win
   const anyZ = Object.values(LY).some((l) => Number.isFinite(l?.z));
   const ctx = { settings, content, opts, D, id, S_, B, val, num, layout, bg, ch, castC, th, bt, cap, cam, tr, snd, n, fontCss, textAt, xs, size, kf, A, anims, said, EV, LY, anyZ,
@@ -10412,7 +10642,7 @@ function sceneBackground(ctx) {
     : "background:radial-gradient(120% 80% at 50% 20%, #2a2f45, #0b0c10)";
   const placeMorph = (place || bgVid) && bg.motion !== "colour" && !libPic ? content.morphs?.place : null;
   const bgVidHtml = bgVid ? `<video class="bgv" data-start="0" data-duration="${D}" muted playsinline ${opts.preview ? "autoplay loop" : ""} src="${esc(bgVid.url)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${placeMorph?.focus_x ?? 50}% ${placeMorph?.focus_y ?? 50}%"></video>` : "";
-  const over = !bgVid && place && bg.motion !== "colour" && !libPic ? motionList(content.motion) : [];   // subtle motion over a picture (several at once), and a parallax drift
+  const over = !bgVid && place && bg.motion !== "colour" && !libPic ? motionList(content.motion ?? ctx.settings.bg_motion) : [];   // the scene's own, else its template's (2026-12-02)   // subtle motion over a picture (several at once), and a parallax drift
   const bgm = bgMotionHtml(over, id, D);
   const pxBg = over.includes("parallax") ? A("px", "from{transform:scale(1.12) translate(-2.6%,-1%)}to{transform:scale(1.12) translate(2.6%,1%)}", D, 0, { easing: "ease-in-out" }) : "";
   const pxFg = over.includes("parallax") ? A("pxf", "from{transform:translateX(.8%)}to{transform:translateX(-.8%)}", D, 0, { easing: "ease-in-out" }) : "";
@@ -10573,7 +10803,7 @@ function sceneCharacter(ctx, x, pic, i) {
   const bob = num("character", "bob", 0);
   const inner = [bob ? A(`b${i}`, `0%,100%{translate:0 0}50%{translate:0 -${bob}%}`, 1.6, delay + enter, { iter: "infinite", fill: "none" }) : "",
     ch.motion === "breathe" ? A(`r${i}`, `0%,100%{scale:1}50%{scale:${1 + num("character", "amount", 2) / 100}}`, 2.4, 0, { iter: "infinite", fill: "none" }) : ""];
-  const cm = content.morphs?.chars?.[i], flipped = ((i === 1) !== !!cm?.flip) !== !!cc.flip, cf = morphFilter(cm);   // its own morph: flip (the second faces the first unless flipped), filters
+  const cm = content.morphs?.chars?.[i], flipped = ((i === 1 && ctx.layout.motion !== "custom") !== !!cm?.flip) !== !!cc.flip, cf = morphFilter(cm);   // its own morph: flip (the second faces the first unless flipped; a Custom layout turns none round itself, 2026-12-02), filters
   const ly = LY[`characters.${i}`] || {}, zc = ctx.zOf(`characters.${i}`, 30 + i);   // (listed in the Layers tab even while hidden)
   if (ly.hide) return "";
   if (Number.isFinite(ly.x)) x = ly.x;
@@ -10922,15 +11152,23 @@ function spreadPlaces(p) {
   }
   return best;
 }
+// The Layers' entries that aren't pictures: the big text and the captions (their order, or hidden)
+const TEXT_LAYERS = ["text", "captions"], TEXT_LAYER_NAME = { text: "🔤 Big text", captions: "💬 Captions" };
+// (2026-12-02) moved in Layers: its centre at x % across and y % down (else where its block puts it)
+const textPos = (l) => { const x = Number.isFinite(l?.x) ? l.x : null, y = Number.isFinite(l?.y) ? l.y : null;
+  if (x == null && y == null) return "";
+  return `${x != null ? `left:${(x - 44).toFixed(2)}%;right:auto;width:88%;` : ""}${y != null ? `top:${y.toFixed(2)}%;bottom:auto;translate:0 -50%;` : ""}`; };
 // big text
 function sceneBigText(ctx) {
   const { content, bt, val, num, fontCss, A, anims, kf, id, EV, textAt } = ctx;
   const text = content.text || "";
   let textHtml = "";
   if (bt.motion !== "none" && text) {
+    const zt = ctx.zOf("text", 100) + textPos(ctx.LY.text);   // its place in the Layers' order (listed even while hidden), and where it sits
+    if (ctx.LY.text?.hide) return "";
     const d = num("big_text", "delay", 0.3), look = `${fontCss("big_text")};color:${val("big_text", "colour")};font-size:${num("big_text", "size", 6)}cqh;`;
     EV.text = d;
-    if (bt.motion === "lower-third") textHtml = `<div class="t lower" style="${look}background:${val("big_text", "bar")};${anims([A("t", "from{transform:translateX(-110%)}to{transform:none}", 0.6, 0.4, { easing: "cubic-bezier(.2,.8,.3,1)" })])}">${esc(text)}</div>`;
+    if (bt.motion === "lower-third") textHtml = `<div class="t lower" style="${look}${zt}background:${val("big_text", "bar")};${anims([A("t", "from{transform:translateX(-110%)}to{transform:none}", 0.6, 0.4, { easing: "cubic-bezier(.2,.8,.3,1)" })])}">${esc(text)}</div>`;
     else {
       const a = bt.motion === "fade" ? A("t", "from{opacity:0;transform:translateY(10%)}to{opacity:1;transform:none}", 0.8, d)
         : bt.motion === "punch" ? A("t", "0%{transform:scale(2.4);opacity:0}60%{transform:scale(.92);opacity:1}100%{transform:scale(1);opacity:1}", 0.6, 0.2) : "";
@@ -10943,7 +11181,7 @@ function sceneBigText(ctx) {
         kf.push(`@keyframes ${id}-ty{from{opacity:0}to{opacity:1}}`);
         inner = letters.map((ch, i) => /\s/.test(ch) ? esc(ch) : `<i style="animation:${id}-ty .01s linear ${(0.3 + i * step).toFixed(3)}s both">${esc(ch)}</i>`).join("");
       }
-      textHtml = `<div class="t at-${textAt}" style="${look}${bt.motion === "punch" ? `-webkit-text-stroke:0.06em ${val("big_text", "outline")};paint-order:stroke fill;` : "text-shadow:0 0.06em 0.2em rgba(0,0,0,.55);"}${anims([a, ctx.CU("big_text", "bt")])}"><span>${inner}</span></div>`;
+      textHtml = `<div class="t at-${textAt}" style="${look}${zt}${bt.motion === "punch" ? `-webkit-text-stroke:0.06em ${val("big_text", "outline")};paint-order:stroke fill;` : "text-shadow:0 0.06em 0.2em rgba(0,0,0,.55);"}${anims([a, ctx.CU("big_text", "bt")])}"><span>${inner}</span></div>`;
     }
   }
   return textHtml;
@@ -10955,11 +11193,13 @@ function sceneCaptions(ctx) {
   let capHtml = "";
   // Setup → Subtitles off: no subtitles drawn (the words are still timed, so a talking character's mouth follows them)
   if (cap.motion !== "none" && content.subtitles !== false && said.length) {
+    const zc = ctx.zOf("captions", 101) + textPos(ctx.LY.captions);
+    if (ctx.LY.captions?.hide) return "";
     const per = cap.motion === "karaoke" ? 5 : 6, groups = [];
     for (let i = 0; i < said.length; i += per) groups.push(said.slice(i, i + per));
     const look = `${fontCss("captions")};color:${val("captions", "colour")};font-size:${num("captions", "size", 4)}cqh;`;
     const at = cap.motion === "karaoke" ? "kara" : cap.motion === "subtitles" ? "subs" : `at-${val("captions", "position") || "bottom"}`;
-    capHtml = `<div class="cap ${at}" style="${look}">${groups.map((g, gi) => {
+    capHtml = `<div class="cap ${at}" style="${look}${zc}">${groups.map((g, gi) => {
       const st = g[0].start, en = gi + 1 < groups.length ? groups[gi + 1][0].start : D;
       const show = A(`g${gi}`, "0%,100%{opacity:1}", en - st, st, { easing: "linear", fill: "none" });
       const inner = cap.motion === "words" ? g.map((w, wi) => `<span style="${anims([A(`w${gi}-${wi}`, `0%,100%{color:${val("captions", "highlight") || val("captions", "colour")}}`, w.end - w.start, w.start, { easing: "linear", fill: "none" })])}">${esc(w.word)}</span>`).join(" ")
@@ -11047,10 +11287,12 @@ ${kf.join("\n")}`;
 function sceneHtml(ctx, css, back, p) {
   const { id, content, anims } = ctx, { bgLook, placeMorph, bgVidHtml, bgm, pxBg, pxFg, bgAnim, bgCu, elHtml } = back;
   const { charHtml, thingBack, thingHtml, textHtml, capHtml, camAnims, camOrigin, trAnims, outAnims, sndHtml } = p;
+  const zOf = (k) => ctx.LY[k]?.z, behind = (k) => Number.isFinite(zOf(k)) && ctx.order.some((o) => /^(characters|things)\./.test(o.key) && o.z > zOf(k));
+  const textIn = behind("text") ? textHtml : "", capIn = behind("captions") ? capHtml : "";
   return `<div id="${id}" class="ps-scene"><style>${css}</style>
-<div class="cam" style="${camOrigin}${anims([...camAnims, ...(content.keepBgOut ? [] : outAnims)])}">${pxBg ? `<div class="px" style="${anims([pxBg])}">` : ""}${placeMorph?.flip ? `<div class="mf">` : ""}<div class="bg" style="${bgLook};${anims([bgAnim, bgCu])}">${bgVidHtml}</div>${placeMorph?.flip ? "</div>" : ""}${pxBg ? "</div>" : ""}${bgm.html}${elHtml}${morphLayers(placeMorph)}${pxFg ? `<div class="px" style="${anims([pxFg])}">` : ""}${content.keepBgOut ? `<div style="position:absolute;inset:0;${anims(outAnims)}">` : ""}${thingBack}${charHtml}${thingHtml}${content.keepBgOut ? "</div>" : ""}${pxFg ? "</div>" : ""}</div>
-<div class="ov" style="${anims(outAnims)}">${textHtml}</div>
-${capHtml}<div class="tr" style="${anims(content.keepBgOut ? [] : trAnims)}"></div>${sndHtml}</div>`;
+<div class="cam" style="${camOrigin}${anims([...camAnims, ...(content.keepBgOut ? [] : outAnims)])}">${pxBg ? `<div class="px" style="${anims([pxBg])}">` : ""}${placeMorph?.flip ? `<div class="mf">` : ""}<div class="bg" style="${bgLook};${anims([bgAnim, bgCu])}">${bgVidHtml}</div>${placeMorph?.flip ? "</div>" : ""}${pxBg ? "</div>" : ""}${bgm.html}${elHtml}${morphLayers(placeMorph)}${pxFg ? `<div class="px" style="${anims([pxFg])}">` : ""}${content.keepBgOut ? `<div style="position:absolute;inset:0;${anims(outAnims)}">` : ""}${thingBack}${charHtml}${thingHtml}${textIn}${capIn}${content.keepBgOut ? "</div>" : ""}${pxFg ? "</div>" : ""}</div>
+<div class="ov" style="${anims(outAnims)}">${textIn ? "" : textHtml}</div>
+${capIn ? "" : capHtml}<div class="tr" style="${anims(content.keepBgOut ? [] : trAnims)}"></div>${sndHtml}</div>`;
 }
 // A rigged SVG character made ready to sit inside a scene: its ids get a prefix (so two characters, or the same one
 // twice, never mix), each part named ps-<part> gets the class p-<part> and its pivot (data-pivot="x y" in the SVG's
@@ -11757,7 +11999,7 @@ const THING_OWN = ["enter", "amount", "backing", "backing_colour", "plays"];   /
 const fillMove = (st) => { const v = st.settings.things?.move ?? (blockOf(st.slots.things)?.settings || []).find((x) => x.key === "move")?.default; return v || "still"; };
 const MAX_CHARS = 20, MAX_THINGS = 30;   // per template and per scene (the server checks the same)
 // A template's cast has places of its own (the 📐 Layers part shows "own").
-const castLaid = (cast) => [...(cast?.characters || []), ...(cast?.things?.items || [])].some((o) => ["x", "lift", "y", "size", "rotate", "opacity", "z"].some((k) => o?.[k] != null));
+const castLaid = (cast) => [...(cast?.characters || []), ...(cast?.things?.items || [])].some((o) => ["x", "lift", "y", "size", "rotate", "opacity", "z"].some((k) => o?.[k] != null)) || !!Object.keys(cast?.layers || {}).length;
 // The template editor's 📐 Layers (a part on its left): its own preview screen becomes the stage, with sample pictures;
 // the list and the picked one's settings are on the right. Kept on each cast member (x, lift or y, size, rotate, opacity, z).
 function wireTplLayers(root, st, ro, needs, changed, redraw) {
@@ -11770,9 +12012,17 @@ function wireTplLayers(root, st, ro, needs, changed, redraw) {
     id: "tpl",
     parts: () => ({ slots: st.slots, settings: { ...st.settings, ...(st.cast ? { cast: st.cast } : {}) }, duration: PREVIEW_SECS,
       content: { place: SAMPLE.place, chars: Array.from({ length: nOf() }, (_, i) => SAMPLE.chars[i % SAMPLE.chars.length]), things: Array.from({ length: nT() }, (_, i) => SAMPLE.things[i % SAMPLE.things.length]), ownThings: Number.isFinite(st.cast?.things?.count) ? st.cast.things.count : 0, text: SAMPLE.text, narration: SAMPLE.narration, showAll: true } }),
-    read: (key) => { const [kind, k] = key.split("."), o = kind === "characters" ? st.cast?.characters?.[Number(k)] || {} : st.cast?.things?.items?.[Number(k)] || {};
+    read: (key) => { if (TEXT_LAYERS.includes(key)) return { ...(st.cast?.layers?.[key] || {}) };
+      const [kind, k] = key.split("."), o = kind === "characters" ? st.cast?.characters?.[Number(k)] || {} : st.cast?.things?.items?.[Number(k)] || {};
       return { x: o.x, y: kind === "characters" ? o.lift : o.y, size: o.size, rotate: o.rotate, opacity: o.opacity, z: o.z }; },
     put: (key, f, v) => { if (ro) return toast("A built-in template: ⧉ Duplicate it to change it.");
+      if (TEXT_LAYERS.includes(key)) {   // (2026-12-02) the big text's or captions' order (or hidden)
+        castNow(); const l = st.cast.layers = { ...(st.cast.layers || {}) }, o = l[key] = { ...(l[key] || {}) };
+        if (v == null) delete o[f]; else o[f] = v;
+        if (!Object.keys(o).length) delete l[key];
+        if (!Object.keys(l).length) delete st.cast.layers;
+        tidy(); clearTimeout(t0); t0 = setTimeout(changed, 250); return;
+      }
       const [kind, k] = key.split("."), i = Number(k);
       castNow();
       let o;
@@ -11781,11 +12031,12 @@ function wireTplLayers(root, st, ro, needs, changed, redraw) {
       const name = kind === "characters" && f === "y" ? "lift" : f;
       if (v == null) delete o[name]; else o[name] = v;
       tidy(); clearTimeout(t0); t0 = setTimeout(changed, 250); },
-    nameOf: (key) => { const [kind, k] = key.split("."); return kind === "characters" ? `👤 Character ${Number(k) + 1}` : `◆ Thing ${Number(k) + 1}`; },
+    nameOf: (key) => { if (TEXT_LAYERS.includes(key)) return TEXT_LAYER_NAME[key]; const [kind, k] = key.split("."); return kind === "characters" ? `👤 Character ${Number(k) + 1}` : `◆ Thing ${Number(k) + 1}`; },
     range: lyRange,
   });
   $(".tpl-ly-reset", root)?.addEventListener("click", () => {
     [...(st.cast?.characters || []), ...(st.cast?.things?.items || [])].forEach((o) => ["x", "lift", "y", "size", "rotate", "opacity", "z"].forEach((k) => delete o?.[k]));
+    if (st.cast?.layers) delete st.cast.layers;   // the text's and captions' order too
     tidy(); changed(); redraw();
   });
 }
@@ -11918,10 +12169,13 @@ const sameJson = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? nul
 function sceneDraft(t, c) {
   const ov = c.overrides || {}, ts = c.template_settings || {};
   return { slots: { ...t.slots, ...ov }, settings: Object.fromEntries(TPL_SLOTS.map((k) => [k, ov[k] ? { ...(ts[k] || {}) } : { ...(t.settings?.[k] || {}), ...(ts[k] || {}) }]).filter(([, v]) => Object.keys(v).length)),
-    cast: JSON.parse(JSON.stringify(c.cast || t.cast || null)), sfx: JSON.parse(JSON.stringify(c.sfx ?? t.sfx ?? [])), elements: JSON.parse(JSON.stringify(c.elements ?? t.elements ?? [])), needs_own: { ...(t.needs_own || {}) } };
+    cast: JSON.parse(JSON.stringify(castWithLayers(c.cast, t.cast) || null)), sfx: JSON.parse(JSON.stringify(c.sfx ?? t.sfx ?? [])), elements: JSON.parse(JSON.stringify(c.elements ?? t.elements ?? [])), needs_own: { ...(t.needs_own || {}) },
+    bg_motion: [...(Array.isArray(c.bg?.motion) ? c.bg.motion : c.bg?.motion ? [c.bg.motion] : t.bg_motion || [])] };
 }
 // … and back: only what differs from its template is kept on the scene
 function sceneDiff(t, st) {
+  // the cast's text and caption places are the template's (a scene moves its own in its Layers, kept in images.layers)
+  const noL = (x) => { if (!x) return null; const { layers, ...rest } = x; return Object.keys(rest).length ? rest : null; };
   const overrides = {}, template_settings = {};
   TPL_SLOTS.forEach((k) => {
     const cur = st.settings[k] || {};
@@ -11931,7 +12185,7 @@ function sceneDiff(t, st) {
     Object.keys(base).forEach((key) => { if (!(key in cur)) d[key] = (b?.settings || []).find((x) => x.key === key)?.default; });   // set back to the block's own
     if (Object.keys(d).length) template_settings[k] = d;
   });
-  return { overrides, template_settings, cast: sameJson(st.cast, t.cast) ? null : st.cast, sfx: sameJson(st.sfx || [], t.sfx || []) ? null : st.sfx || [], elements: sameJson(st.elements || [], t.elements || []) ? null : st.elements || [] };
+  return { overrides, template_settings, cast: sameJson(noL(st.cast), noL(t.cast)) ? null : noL(st.cast), sfx: sameJson(st.sfx || [], t.sfx || []) ? null : st.sfx || [], elements: sameJson(st.elements || [], t.elements || []) ? null : st.elements || [] };
 }
 function tplEditorGrid(ed) {
   const { st, ro, ui } = ed, scene = ed.mode === "scene", t = ed.base, needs = tplNeeds(st);
@@ -11939,9 +12193,11 @@ function tplEditorGrid(ed) {
   ui.picRig = (kind, i) => { const c0 = ed.content?.(), u = kind === "char" ? c0?.chars?.[i] : c0?.things?.[i], url = typeof u === "string" ? u : u?.url;
     const im = url && (S.images || []).find((y) => url === "/" + y.url || url.endsWith("/" + y.url)); return im?.rig?.length ? im.rig : null; };
   if (ui.slot === "character" || ui.slot === "things") ui.slot = "cast";
-  if (!TPL_SLOTS.includes(ui.slot) && !["cast", "layers", "sfx"].includes(ui.slot)) ui.slot = "layout";
-  const k0 = ui.slot, lyOn = k0 === "layers", sfxOn = k0 === "sfx", slotOn = TPL_SLOTS.includes(k0), b0 = slotOn ? blockOf(st.slots[k0]) : null, off = slotOn ? offBlock(k0) : null;
-  const own = (k) => scene ? st.slots[k] !== t.slots[k] || !sameJson(st.settings[k] || {}, t.settings?.[k] || {}) : Object.keys(st.settings[k] || {}).length;
+  if (ui.slot === "sfx") { ui.slot = "sound"; ui.itab = "sfx"; }   // (2026-12-02) SFX is a tab of 🔈 Sound
+  if (!TPL_SLOTS.includes(ui.slot) && !["cast", "layers"].includes(ui.slot)) ui.slot = "layout";
+  const k0 = ui.slot, lyOn = k0 === "layers", slotOn = TPL_SLOTS.includes(k0), b0 = slotOn ? blockOf(st.slots[k0]) : null, off = slotOn ? offBlock(k0) : null;
+  const own = (k) => (scene ? st.slots[k] !== t.slots[k] || !sameJson(st.settings[k] || {}, t.settings?.[k] || {}) : Object.keys(st.settings[k] || {}).length)
+    || (k === "sound" && (scene ? !sameJson(st.sfx || [], t.sfx || []) : !!(st.sfx || []).length));
   const ownBadge = (on) => on ? `<span class="badge ${scene ? "ready" : ""}" data-tip="${scene ? "Changed for this scene" : "Its settings changed for this template"}">${scene ? "this scene" : "own"}</span>` : "";
   // (2026-12-01) headings only; the block it uses (or what it holds) shows on hover
   const part = (k) => { const b = blockOf(st.slots[k]); return `<button type="button" class="tpe-part ${k === k0 ? "on" : ""}" data-part="${k}" aria-pressed="${k === k0}" data-tip="${esc(b?.name || "?")}${b?.description ? `: ${esc(b.description)}` : ""}">
@@ -11950,25 +12206,27 @@ function tplEditorGrid(ed) {
   const extra = (k, ic, label, sub, on, tip) => `<button type="button" class="tpe-part ${k0 === k ? "on" : ""}" data-part="${k}" data-tip="${esc(sub)}${tip ? `: ${esc(tip)}` : ""}"><span class="tpe-ic">${ic}</span><span class="tpe-txt"><b>${label}</b></span>${on ? `<span class="tpe-badges">${ownBadge(true)}</span>` : ""}</button>`;
   const castOwn = scene ? !sameJson(st.cast, t.cast) : !!st.cast, lyOwn = scene ? !!Object.keys(ed.layers?.all() || {}).length : castLaid(st.cast), sfxOwn = scene ? !sameJson(st.sfx || [], t.sfx || []) : !!(st.sfx || []).length;
   const blocksOf = slotOn ? TPL().blocks.filter((x) => x.kind === k0) : [];
+  // the part's own settings changed (its Settings tab's dot), apart from its SFX
+  const slotOwn = (k) => scene ? st.slots[k] !== t.slots[k] || !sameJson(st.settings[k] || {}, t.settings?.[k] || {}) : Object.keys(st.settings[k] || {}).length;
+  const itab = (["elements", "motion"].includes(ui.itab) && k0 !== "background") || (ui.itab === "sfx" && k0 !== "sound") ? "block" : ui.itab || "block";
   const where = scene ? "this scene" : "this template";
   return `<div class="tpe-grid">
       <aside class="tpe-parts card"><div class="re-pane-h">Template blocks ${help(scene ? "This scene's template, part by part: change any of it for this scene only (the template stays as it is). A part changed here says “this scene”." : "A template is one block for each part of a scene. Click a part to choose its block and change its settings on the right, for this template only (the block itself stays as it is).")}</div>
         ${TPL_SLOTS.filter((k) => k !== "character" && k !== "things").map(part).join("")}
         ${extra("cast", "👥", "Cast", castText(st.cast, needs), castOwn, "Characters and things")}
         ${extra("layers", "📐", "Layers", "Where each one ends up", lyOwn, "Where each character and thing ends up, and which is in front: drag them on the screen")}
-        ${extra("sfx", "🔊", "SFX", (st.sfx || []).length ? `${st.sfx.length} sound${st.sfx.length === 1 ? "" : "s"}` : "No sounds", sfxOwn, "Sound effects pinned to moments: when someone comes in, goes out, moves, or on a word")}
         <div class="tpe-needs muted">Needs: ${esc(needsText({ ...needs, ...(Array.isArray(st.cast?.characters) ? { characters: st.cast.characters.length } : {}), ...(st.needs_own || {}) }))}</div></aside>
       <section class="tpe-stage">${lyOn ? `<div class="tp-pv tp-big tpe-ly on"><div class="tp-stage ly-stage" tabindex="0" aria-label="The scene: drag a character or thing to move it"></div></div>
         <div class="row" style="gap:6px;justify-content:center;margin-top:8px"><button type="button" class="ghost small ly-play" data-tip="Play it with these layers">▶ Play</button><span class="muted" style="font-size:12px">held when all are in, before anyone leaves${scene ? "" : " · sample pictures"}</span></div>` : `${previewBox("tp-big")}<div class="row" style="gap:6px;justify-content:center;margin-top:8px" role="group" aria-label="What plays">
           <button type="button" class="tog small tpe-solo" aria-pressed="${!ui.solo}" data-solo="">The whole ${scene ? "scene" : "template"}</button><button type="button" class="tog small tpe-solo" aria-pressed="${!!ui.solo}" data-solo="1" ${slotOn ? "" : "disabled"}>${slotOn ? `${KIND_ICON[k0]} ${esc(kindName(k0))}` : k0 === "cast" ? "👥 Cast" : "🔊 SFX"} only</button></div>
         <div class="re-stage-note">▶ plays it ${scene ? "with this scene's pictures and words" : "with sample pictures; scenes use their own characters and place"}${(st.sfx || []).length ? ", and its sounds" : ""}.</div>`}</section>
       <aside class="tpe-insp card">
-        <div class="re-pane-h">${k0 === "cast" ? "👥 Cast" : lyOn ? `📐 Layers ${help(scene ? "Where this scene's characters and things end up, and which is in front: drag one on the screen, or pick it here (arrow keys nudge it; Shift: more). Turn it, size it, make it see-through, or hide it in this scene." : "Where each character and thing ends up in scenes made with this template, and which is in front. Drag one on the screen (or pick it here and nudge it with the arrow keys; Shift: more). Kept on each one in the Cast: a scene can still change its own (its template pop-up → 📐 Layers).")}` : sfxOn ? `🔊 SFX ${help("Sound effects, each pinned to a moment of the scene: when it starts or ends, when the big text appears, when a character or thing starts coming in, is in, starts going out, or starts or stops moving across" + (scene ? ", or on a word of the narration" : ", or on the first or last word") + ". They follow the scene when its length or its template changes. Sounds come from Catalog → Audios.")}` : `${KIND_ICON[k0]} ${esc(kindName(k0))}`}</div>
+        <div class="re-pane-h">${k0 === "cast" ? "👥 Cast" : lyOn ? `📐 Layers ${help(scene ? "Where this scene's characters and things end up, and which is in front: drag one on the screen, or pick it here (arrow keys nudge it; Shift: more). Turn it, size it, make it see-through, or hide it in this scene." : "Where each character and thing ends up in scenes made with this template, and which is in front. Drag one on the screen (or pick it here and nudge it with the arrow keys; Shift: more). Kept on each one in the Cast: a scene can still change its own (its template pop-up → 📐 Layers).")}` : `${KIND_ICON[k0]} ${esc(kindName(k0))}`}</div>
         ${k0 === "cast" ? castPanel(st, ro, needs, ui, scene ? (castOwn ? "↺ The cast as the template" : "") : st.cast ? "↺ The whole cast as its blocks say" : "") : lyOn ? `<div class="muted" style="font-size:12px;margin-bottom:6px">Front to back. ${scene ? "" : "Shown with sample pictures. "}A thing its block finds no room for is faded at the bottom: drag it in.</div><div class="ly-list"></div><div class="ly-fields"></div>
           ${lyOwn && !ro ? `<button type="button" class="ghost small tpl-ly-reset" style="margin-top:8px">↺ All where ${scene ? "the template puts" : "their blocks put"} them</button>` : ""}`
-        : sfxOn ? sfxPanel(ed, needs) : `<div class="tpe-pane" data-tpe="part">
-          ${tabBar([["block", "Block"], ["settings", `Settings${own(k0) ? " ·" : ""}`], ...(k0 === "background" ? [["elements", `Elements${(st.elements || []).length ? ` · ${st.elements.length}` : ""}`]] : []), ["instr", "Instruction"]], ui.itab === "elements" && k0 !== "background" ? "block" : ui.itab || "block", { attr: "itab", cls: "imp-tabs tpe-itabs", label: kindName(k0) })}
-          <div class="tpe-ip" data-ip="block" ${(ui.itab || "block") === "block" || (ui.itab === "elements" && k0 !== "background") ? "" : "hidden"}>
+        : `<div class="tpe-pane" data-tpe="part">
+          ${tabBar([["block", "Block"], ["settings", `Settings${slotOwn(k0) ? " ·" : ""}`], ...(k0 === "background" ? [["motion", `Motion on top${(st.bg_motion || []).length ? ` · ${st.bg_motion.length}` : ""}`], ["elements", `Elements${(st.elements || []).length ? ` · ${st.elements.length}` : ""}`]] : []), ...(k0 === "sound" ? [["sfx", `SFX${(st.sfx || []).length ? ` · ${st.sfx.length}` : ""}`]] : []), ["instr", "Instruction"]], itab, { attr: "itab", cls: "imp-tabs tpe-itabs", label: kindName(k0) })}
+          <div class="tpe-ip" data-ip="block" ${itab === "block" ? "" : "hidden"}>
           <div class="muted" style="font-size:12px;margin:6px 0">${esc(kindNote(k0))}</div>
           <div class="tpe-blocks">${blocksOf.map((x) => `<button type="button" class="tpe-blk ${x.id === st.slots[k0] ? "on" : ""}" data-blk="${esc(x.id)}" aria-pressed="${x.id === st.slots[k0]}" ${ro ? "disabled" : ""} data-tip="${esc(x.note || "")}"><b>${esc(x.name)}</b><span class="muted">${x.builtin ? "built in" : "yours"}${x.custom ? " · own movement" : ""}${off && x.id === off.id ? " · off" : ""}${scene && x.id === t.slots[k0] ? " · the template's" : ""}</span></button>`).join("")}</div>
           <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">
@@ -11982,7 +12240,9 @@ function tplEditorGrid(ed) {
           ${b0 ? blockSettingsFields(b0, st.settings[k0] || {}, `data-ts-${k0}`, ro, ed.ownPics ? ed.ownPics() : null) : ""}
           ${k0 === "camera" && CAM_WHEN.includes(b0?.motion) ? camWhenFields(ed, needs) : ""}
           ${own(k0) && !ro ? `<button type="button" class="ghost small tp-reset" data-slot="${k0}" style="margin-top:8px">↺ ${scene ? "This part as the template" : "The block's own settings"}</button>` : ""}</div>
+          ${k0 === "background" ? `<div class="tpe-ip" data-ip="motion" ${ui.itab === "motion" ? "" : "hidden"}>${bgMotionPanel(ed)}</div>` : ""}
           ${k0 === "background" ? `<div class="tpe-ip" data-ip="elements" ${ui.itab === "elements" ? "" : "hidden"}>${elementsPanel(ed)}</div>` : ""}
+          ${k0 === "sound" ? `<div class="tpe-ip" data-ip="sfx" ${ui.itab === "sfx" ? "" : "hidden"}><div class="muted" style="font-size:12px;margin:6px 0">Sound effects pinned to moments: when someone comes in, goes out, moves, or on a word.</div>${sfxPanel(ed, needs)}</div>` : ""}
           <div class="tpe-ip" data-ip="instr" ${ui.itab === "instr" ? "" : "hidden"}><div class="muted" style="font-size:12px;margin:6px 0">What a renderer (or an AI model) follows for this part, with ${where}'s values.</div><pre class="tp-instr tpe-instr-part"></pre></div></div>`}
       </aside>
     </div>`;
@@ -11999,7 +12259,7 @@ function camWhenFields(ed, needs) {
 // Wires the editor in root (the template's page, or a scene's pop-up). Returns {play}: draws the preview again.
 function wireTplEditor(root, ed) {
   const { st, ro, ui } = ed, scene = ed.mode === "scene", t = ed.base, needs = tplNeeds(st), lyOn = ui.slot === "layers";
-  const settingsNow = () => ({ ...st.settings, ...(st.cast ? { cast: st.cast } : {}), ...((st.elements || []).length ? { elements: st.elements } : {}) });
+  const settingsNow = () => ({ ...st.settings, ...(st.cast ? { cast: st.cast } : {}), ...((st.elements || []).length ? { elements: st.elements } : {}), bg_motion: st.bg_motion || [] });
   const pv = lyOn ? { refresh() {}, stop() {} } : wirePreviewBox($(".tp-big", root), () => {
     const c0 = ed.content(), dur = ed.duration?.() || PREVIEW_SECS;
     if (ui.solo && TPL_SLOTS.includes(ui.slot) && blockOf(st.slots[ui.slot])) return [partOnly(st.slots, ui.slot), { [ui.slot]: st.settings[ui.slot] || {}, ...(ui.slot === "layout" ? {} : { layout: st.settings.layout || {} }) }, c0, dur];
@@ -12020,8 +12280,8 @@ function wireTplEditor(root, ed) {
       $(".tpl-ly-reset", root)?.addEventListener("click", () => { ed.layers.clear(); ed.changed(); ed.redraw(); });
     } else wireTplLayers(root, st, ro, needs, ed.changed, ed.redraw);
   }
-  if (ui.slot === "sfx") wireSfx(root, ed, needs, changed);
-  if (ui.slot === "background") wireElements(root, ed, changed);
+  if (ui.slot === "sound") wireSfx(root, ed, needs, changed);   // its SFX tab (2026-12-02)
+  if (ui.slot === "background") { wireElements(root, ed, changed); wireBgMotionPanel(root, ed, changed); }
   play();
   if (ro) return { play };
   $(".tpe-edit-blk", root)?.addEventListener("click", () => blockDialog(blockOf(st.slots[ui.slot]), true));
@@ -12056,11 +12316,31 @@ function wireTplEditor(root, ed) {
     ed.changed(); ed.redraw(); });
   return { play };
 }
+// 🏞 Background → Motion on top (2026-12-02, moved here from a scene's BG tab): subtle CSS motion over the place picture,
+// several at once (up to 6). A template's are its scenes'; a scene's template pop-up changes it for that scene only.
+function bgMotionPanel(ed) {
+  const { st, ro } = ed, mo = st.bg_motion || [], scene = ed.mode === "scene";
+  const differs = scene && !sameJson(mo, ed.base.bg_motion || []);
+  return `<div class="muted" style="font-size:12px;margin:6px 0">Movement drawn over the place picture: nothing to download. Pick one or more (up to 6). ${help("Light particles, clouds, snow, rain, fireflies, bokeh, stars, dust in a beam, sun rays, mist, leaves, bubbles, sparkles, a warm light leak, or a parallax drift (the picture drifts while the people and things move a little the other way). Several can be on at once. Shown over a picture only (not over a background video or a colour).")}</div>
+    <div class="bg-motions" role="group" aria-label="Motion on top">${BG_MOTIONS.map(([k, l]) => `<button type="button" class="tog small tbg-mo" data-mo="${k}" aria-pressed="${mo.includes(k)}" ${ro ? "disabled" : ""}>${esc(l)}</button>`).join("")}</div>
+    <div class="row" style="gap:6px;margin-top:8px">${mo.length && !ro ? `<button type="button" class="ghost small tbg-none">None</button>` : ""}${differs && !ro ? `<button type="button" class="ghost small tbg-reset">↺ As the template</button>` : ""}</div>`;
+}
+function wireBgMotionPanel(root, ed, changed) {
+  const set = (list) => { ed.st.bg_motion = list; changed(); ed.redraw(); };
+  $$(".tbg-mo", root).forEach((b) => b.onclick = () => {
+    const now = ed.st.bg_motion || [], k = b.dataset.mo;
+    if (now.includes(k)) return set(now.filter((x) => x !== k));
+    if (now.length >= 6) return toast("Up to 6 at once: take one off first");
+    set([...now, k]);
+  });
+  $(".tbg-none", root)?.addEventListener("click", () => set([]));
+  $(".tbg-reset", root)?.addEventListener("click", () => set([...(ed.base.bg_motion || [])]));
+}
 // 🏞 Background → Elements (2026-12-01): things moving in the background, each an action (a BG elements block) with a
 // picture and its settings; kept in st.elements [{element, image?, settings?}]. Laid out like the Cast: pick one in
 // "Showing", then its parts in tabs (🖼 Picture: a picture from Catalog → Images; ▶ Action: what it does and how).
 const MAX_ELEMENTS = 8;   // per template and per scene (the server checks the same)
-const MAX_COMP_ELEMENTS = 40, MAX_ELEMENT_MOVES = 4;   // Components → Elements; a rigged element's movements
+const MAX_COMP_ELEMENTS = 40, MAX_ELEMENT_MOVES = 4;   // Components → BG Elements; a rigged element's movements
 // The movements that move some of these parts (Catalog → Templates → Movements; the built-in actions are a character's)
 const movesForParts = (parts) => (S.movements || []).filter((m) => !m.action && [m, ...(m.variants || [])].some((w) => (w.steps || []).some((x) => parts.includes(x.part))));
 function elementsPanel(ed) {
@@ -12073,12 +12353,12 @@ function elementsPanel(ed) {
   const okHere = (x) => !scene || (ed.compEls?.() || []).concat(ed.base?.elements || []).some((y) => y.element === x.element && (y.image || "") === (x.image || ""));
   const label = (x, i) => `${i + 1}. ${okHere(x) ? "" : "⚠ "}${isComp && x.name ? x.name + " · " : ""}${blockOf(x.element)?.name || "?"} · ${imageOf(x.image)?.name || "no picture yet"}`;
   const add = ro || els.length >= max || scene ? "" : `<select class="el-add" style="width:auto" aria-label="Add an element"><option value="">＋ ${isComp ? "A new element" : "An element"}…</option>${blocks.map((x) => `<option value="${esc(x.id)}">${KIND_ICON.bg_element} ${esc(x.name)}</option>`).join("")}</select>`;
-  const groups = [...new Set(ready.map((x) => x.group))];   // ready ones (Components → Elements of this video and its project)
-  const fromReady = ro || els.length >= max || !ready.length ? "" : `<select class="el-from" style="width:auto" aria-label="Add a ready element" data-tip="Ready elements from Components → Elements (a picture with its action and settings)"><option value="">＋ A ready one…</option>${groups.map((g) => `<optgroup label="${esc(g)}">${ready.map((x, k) => x.group !== g ? "" : `<option value="${k}">${esc(x.name || blockOf(x.element)?.name || "?")} · ${esc(imageOf(x.image)?.name || "no picture")}</option>`).join("")}</optgroup>`).join("")}</select>`;
+  const groups = [...new Set(ready.map((x) => x.group))];   // ready ones (Components → BG Elements of this video and its project)
+  const fromReady = ro || els.length >= max || !ready.length ? "" : `<select class="el-from" style="width:auto" aria-label="Add a ready element" data-tip="Ready elements from Components → BG Elements (a picture with its action and settings)"><option value="">＋ A ready one…</option>${groups.map((g) => `<optgroup label="${esc(g)}">${ready.map((x, k) => x.group !== g ? "" : `<option value="${k}">${esc(x.name || blockOf(x.element)?.name || "?")} · ${esc(imageOf(x.image)?.name || "no picture")}</option>`).join("")}</optgroup>`).join("")}</select>`;
   const head = `<div class="muted" style="font-size:12px;margin:6px 0">${isComp ? "Ready background elements, each a picture with an action, its settings and a name, for scenes to pick (their ✎ template pop-up → 🏞 Background → Elements → ＋ A ready one). For different pictures in one sky (a crow and a sparrow), add the same action twice, each with its own picture."
-    : `Things moving in the background so it feels alive: birds flying across, stars twinkling, the sun shining. Each is an action from Catalog → Template blocks → BG elements, with a picture you choose. They're part of the background: behind the characters and things.${scene ? " A scene uses this video's and its project's ready ones (＋ A ready one, from Components → Elements): make new ones there." : ready.length ? " ＋ A ready one adds one from Components → Elements." : ""}`}</div>`;
+    : `Things moving in the background so it feels alive: birds flying across, stars twinkling, the sun shining. Each is an action from Catalog → Template blocks → BG elements, with a picture you choose. They're part of the background: behind the characters and things.${scene ? " A scene uses this video's and its project's ready ones (＋ A ready one, from Components → BG Elements): make new ones there." : ready.length ? " ＋ A ready one adds one from Components → BG Elements." : ""}`}</div>`;
   if (!e) return `<div class="el-box">${head}<div class="empty" style="margin:6px 0">No elements yet.</div><div class="row" style="gap:6px;flex-wrap:wrap">${fromReady}${add}</div></div>`;
-  const notOk = !okHere(e) ? `<div class="tp-check" style="margin:6px 0">⚠ This one isn't in this video's or its project's Components → Elements (nor its template's), so it isn't shown. Add it there, or take it off.</div>` : "";
+  const notOk = !okHere(e) ? `<div class="tp-check" style="margin:6px 0">⚠ This one isn't in this video's or its project's Components → BG Elements (nor its template's), so it isn't shown. Add it there, or take it off.</div>` : "";
   const q = ui.elq || "", { want, not } = searchWords(q), pics = (S.images || []).filter((x) => !x.hidden && (() => { const t = [x.name, ...(x.tags || [])].join(" ").toLowerCase(); return want.every((w) => t.includes(w)) && !not.some((w) => t.includes(w)); })()).slice(0, 60);
   const comp = (k, html) => `<div class="el-comp" data-elc="${k}" ${ui.elcomp === k ? "" : "hidden"}>${html}</div>`;
   return `<div class="el-box">${head}
@@ -12090,7 +12370,7 @@ function elementsPanel(ed) {
     ${tabBar([["pic", "🖼 Picture"], ["act", "▶ Action"]], ui.elcomp, { attr: "elcomp", cls: "imp-tabs tpe-itabs cast-tabs", label: "Its parts" })}
     ${comp("pic", `<div class="row" style="gap:10px;align-items:center;margin:8px 0">${im ? `<img src="/${esc(im.url)}" alt="" class="el-now">` : `<span class="el-now el-none">?</span>`}<span><b>${esc(im?.name || "No picture yet")}</b><br><span class="muted" style="font-size:12px">${im ? (im.transparent === false ? "It has a background, so it shows as a box: one without a background looks better." : "") : "Scenes leave it out until it has one (previews show a sample)."}</span></span>
         ${im && !ro ? `<button type="button" class="ghost small el-nopic" style="margin-left:auto">No picture</button>` : ""}</div>
-      ${ro || scene ? (scene && !ro ? `<div class="muted" style="font-size:12px">Its picture is the ready element's (Components → Elements). For another picture, add another ready one.</div>` : "") : `<input type="search" class="el-q" placeholder="Search your images (-word leaves out)…" value="${esc(q)}"><div class="el-pics">${pics.map((x) => `<button type="button" class="el-pic ${x.id === e.image ? "on" : ""}" data-elpic="${esc(x.id)}" data-tip="${esc(x.name)}"><img src="/${esc(x.url)}" alt="" loading="lazy"></button>`).join("") || `<div class="muted" style="font-size:12px">Nothing matches.</div>`}</div>`}`)}
+      ${ro || scene ? (scene && !ro ? `<div class="muted" style="font-size:12px">Its picture is the ready element's (Components → BG Elements). For another picture, add another ready one.</div>` : "") : `<input type="search" class="el-q" placeholder="Search your images (-word leaves out)…" value="${esc(q)}"><div class="el-pics">${pics.map((x) => `<button type="button" class="el-pic ${x.id === e.image ? "on" : ""}" data-elpic="${esc(x.id)}" data-tip="${esc(x.name)}"><img src="/${esc(x.url)}" alt="" loading="lazy"></button>`).join("") || `<div class="muted" style="font-size:12px">Nothing matches.</div>`}</div>`}`)}
     ${comp("act", `<div class="muted" style="font-size:12px;margin:6px 0">What it does. ${help("The actions are BG elements blocks in Catalog → Template blocks; make your own there (⧉ Duplicate) to keep settings you like.")}</div>
       <div class="tpe-blocks">${blocks.filter((x) => !scene || x.id === e.element).map((x) => `<button type="button" class="tpe-blk el-blk ${x.id === e.element ? "on" : ""}" data-elb="${esc(x.id)}" aria-pressed="${x.id === e.element}" ${scene ? "disabled" : d} data-tip="${esc(x.note || "")}"><b>${esc(x.name)}</b><span class="muted">${x.builtin ? "built in" : "yours"}</span></button>`).join("")}</div>
       ${b ? `<div class="re-pane-h" style="margin-top:10px">${esc(b.name)}: its settings here</div>${blockSettingsFields(b, e.settings || {}, "data-els", ro)}` : ""}
@@ -12248,7 +12528,7 @@ function renderTemplatePage(key) {
   if (!fromId && !t) { $("#main").innerHTML = `<div class="empty">That template isn't here any more. <a href="/catalog">Back to the templates</a></div>`; return; }
   const src = t || tplOf(fromId) || TPL().templates[0];
   if (TPED.id !== key || !TPED.st) Object.assign(TPED, { id: key, dirty: !!fromId,
-    st: { name: t ? t.name : `${src.name} (mine)`, note: src.note || "", instructions_own: src.instructions_own || "", slots: { ...src.slots }, settings: JSON.parse(JSON.stringify(src.settings || {})), needs_own: { ...(src.needs_own || {}) }, cast: src.cast ? JSON.parse(JSON.stringify(src.cast)) : null, sfx: JSON.parse(JSON.stringify(src.sfx || [])), elements: JSON.parse(JSON.stringify(src.elements || [])) } });
+    st: { name: t ? t.name : `${src.name} (mine)`, note: src.note || "", instructions_own: src.instructions_own || "", slots: { ...src.slots }, settings: JSON.parse(JSON.stringify(src.settings || {})), needs_own: { ...(src.needs_own || {}) }, cast: src.cast ? JSON.parse(JSON.stringify(src.cast)) : null, sfx: JSON.parse(JSON.stringify(src.sfx || [])), elements: JSON.parse(JSON.stringify(src.elements || [])), bg_motion: [...(src.bg_motion || [])] } });
   const st = TPED.st, ro = !!t?.builtin, needs = tplNeeds(st);
   const ed = { mode: "template", id: "tpl", st, ro, ui: TPED, base: t, content: () => null, words: null,
     compEls: () => (S.projects || []).flatMap((p) => (p.elements || []).map((x) => ({ ...x, group: `Project “${p.name}”` }))),
@@ -12307,9 +12587,9 @@ function renderTemplatePage(key) {
     if (await call("DELETE", `templates/${t.id}`).catch(() => null)) { toast(`Deleted “${t.name}”`); close(); }
   });
   $(".tp-save", root).onclick = async () => {
-    const body = { name: st.name.trim(), note: st.note.trim(), slots: st.slots, settings: st.settings, needs_own: st.needs_own || {}, cast: st.cast || null, sfx: st.sfx || [], elements: st.elements || [], instructions_own: (st.instructions_own || "").trim() };
+    const body = { name: st.name.trim(), note: st.note.trim(), slots: st.slots, settings: st.settings, needs_own: st.needs_own || {}, cast: st.cast || null, sfx: st.sfx || [], elements: st.elements || [], bg_motion: st.bg_motion || [], instructions_own: (st.instructions_own || "").trim() };
     if (!body.name) return toast("Give the template a name.");
-    const d = await (t ? editStep(`Changed the template “${body.name}”`, "templates", { id: t.id, ...body }, { id: t.id, name: t.name, note: t.note || "", slots: t.slots, settings: t.settings || {}, needs_own: t.needs_own || {}, cast: t.cast || null, sfx: t.sfx || [], elements: t.elements || [], instructions_own: t.instructions_own || "" }, "/templates", false)
+    const d = await (t ? editStep(`Changed the template “${body.name}”`, "templates", { id: t.id, ...body }, { id: t.id, name: t.name, note: t.note || "", slots: t.slots, settings: t.settings || {}, needs_own: t.needs_own || {}, cast: t.cast || null, sfx: t.sfx || [], elements: t.elements || [], bg_motion: t.bg_motion || [], instructions_own: t.instructions_own || "" }, "/templates", false)
       : (() => { let nid = ""; return act(`Made the template “${body.name}”`, async () => { const x = await call("POST", "templates", body); nid = x.id; return x; }, () => call("DELETE", `templates/${nid}`), "/templates"); })()).catch(() => null);
     if (!d) return;
     toast(`Template “${body.name}” saved. Projects can now use it.`);
@@ -12328,7 +12608,9 @@ function sceneTplDialog(r, c, i, base) {
   if (STP_OPEN[c.id]) { ui.slot = STP_OPEN[c.id]; delete STP_OPEN[c.id]; }
   const lyClean = () => Object.fromEntries(Object.entries(ly).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).filter(([, x]) => x != null && x !== false))]).filter(([, v]) => Object.keys(v).length));
   const lyChanged = () => !sameJson(lyClean(), own.layers || {});
-  const sceneNow = () => { const dif = sceneDiff(t, st); return { ...c, overrides: dif.overrides, template_settings: dif.template_settings, cast: dif.cast, sfx: dif.sfx, elements: dif.elements, images: { ...own, layers: lyClean() } }; };
+  const motionOwn = () => sameJson(st.bg_motion || [], t.bg_motion || []) ? undefined : [...(st.bg_motion || [])];   // the scene's own motion on top, when it isn't the template's
+  const bgNow = () => { const { motion, ...rest } = c.bg || {}; const m = motionOwn(); return m === undefined ? rest : { ...rest, motion: m }; };
+  const sceneNow = () => { const dif = sceneDiff(t, st); return { ...c, overrides: dif.overrides, template_settings: dif.template_settings, cast: dif.cast, sfx: dif.sfx, elements: dif.elements, images: { ...own, layers: lyClean() }, bg: bgNow() }; };
   const words = String(c.narration || "").split(/\s+/).filter(Boolean).slice(0, 120);
   ui.words = words;   // the cast's ⚡ Actions can start on a word
   const ed = { mode: "scene", id: c.id, st, ro: false, ui, base: t, words,
@@ -12346,13 +12628,14 @@ function sceneTplDialog(r, c, i, base) {
     <details class="clip-prompt stp-spec-box" style="margin-top:8px"><summary>Instructions for this scene (as saved)</summary><pre class="tp-instr stp-spec"></pre></details>
     <div class="row between" style="margin-top:14px"><button type="button" class="ghost stp-all" data-tip="Back to the template as it is: every part, the cast, layers and sounds">↺ All as the template</button><span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" data-save>Save for this scene</button></span></div>`,
   async () => { const dif = sceneDiff(t, st), imgs = { ...own, layers: lyClean() }; if (!Object.keys(imgs.layers).length) delete imgs.layers;
-    return editStep(`Changed the template in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { overrides: dif.overrides, template_settings: dif.template_settings, cast: dif.cast, sfx: dif.sfx, elements: dif.elements, ...(lyChanged() ? { images: imgs } : {}) },
-      { overrides: c.overrides || {}, template_settings: c.template_settings || {}, cast: c.cast || null, sfx: c.sfx ?? null, elements: c.elements ?? null, ...(lyChanged() ? { images: own } : {}) }, pagePath(), false).then(() => { toast("Saved for this scene"); return true; }).catch(() => false); }, { cls: "wide xwide", onClose: () => { ed.pv?.stop(); listenStop("sfx"); } });
+    const bgChanged = !sameJson(bgNow(), c.bg || {});
+    return editStep(`Changed the template in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { overrides: dif.overrides, template_settings: dif.template_settings, cast: dif.cast, sfx: dif.sfx, elements: dif.elements, ...(lyChanged() ? { images: imgs } : {}), ...(bgChanged ? { bg: bgNow() } : {}) },
+      { overrides: c.overrides || {}, template_settings: c.template_settings || {}, cast: c.cast || null, sfx: c.sfx ?? null, elements: c.elements ?? null, ...(lyChanged() ? { images: own } : {}), ...(bgChanged ? { bg: c.bg || {} } : {}) }, pagePath(), false).then(() => { toast("Saved for this scene"); return true; }).catch(() => false); }, { cls: "wide xwide", onClose: () => { ed.pv?.stop(); listenStop("sfx"); } });
   const m = $("#modal"), root = $("#modal-body"), host = $(".stp-ed", root);
   const draw = () => { ed.pv?.stop(); host.innerHTML = tplEditorGrid(ed); wireTplEditor(host, ed); };
   root.addEventListener("click", (e) => {
     if (!e.target.closest(".stp-all")) return;
-    Object.assign(st, sceneDraft(t, { ...c, overrides: {}, template_settings: {}, cast: null, sfx: null, elements: null })); ed.layers.clear(); MODAL.dirty = true; draw();
+    Object.assign(st, sceneDraft(t, { ...c, overrides: {}, template_settings: {}, cast: null, sfx: null, elements: null, bg: {} })); ed.layers.clear(); MODAL.dirty = true; draw();
   });
   $(".stp-spec-box", root).addEventListener("toggle", async (e) => {
     if (!e.target.open) return;
@@ -12360,6 +12643,504 @@ function sceneTplDialog(r, c, i, base) {
     $(".stp-spec", root).textContent = d ? d.instructions : "Couldn't load the instructions.";
   });
   draw();
+}
+
+// ＋ Save as a template (2026-12-02, Ayan): a scene whose template was changed for itself becomes a template of its own,
+// named and described, with its tags: its parts and settings, cast (its Layers' places folded in), sounds and
+// background elements. It can then be this scene's template (its own changes cleared, as they're in it now) and one
+// of this video's templates.
+function sceneAsTemplate(c, t) {
+  const st = sceneDraft(t, c), ly = c.images?.layers || {};
+  let cast = st.cast ? JSON.parse(JSON.stringify(st.cast)) : null;
+  const slot = (kind, k) => {   // the cast entry a layer key names, made when it isn't there yet
+    cast = cast || {};
+    if (kind === "characters") { const cs = cast.characters = Array.isArray(cast.characters) ? cast.characters : []; while (cs.length <= k) cs.push({}); return cs[k]; }
+    const th = cast.things = cast.things || {}, it = th.items = Array.isArray(th.items) ? th.items : []; while (it.length <= k) it.push({}); return it[k];
+  };
+  Object.entries(ly).forEach(([key, v]) => {
+    const [kind, n] = key.split("."), k = Number(n);
+    if (!["characters", "things"].includes(kind) || !Number.isInteger(k)) return;
+    const o = slot(kind, k);
+    if (v.x != null) o.x = v.x;
+    if (v.y != null) o[kind === "characters" ? "lift" : "y"] = v.y;
+    ["size", "rotate", "opacity", "z"].forEach((f) => { if (v[f] != null) o[f] = v[f]; });
+  });
+  return { slots: st.slots, settings: st.settings, cast, sfx: st.sfx || [], elements: st.elements || [], bg_motion: st.bg_motion || [] };
+}
+function saveSceneTemplate(r, c, i, base) {
+  const t = tplOf(c.template_effective);
+  if (!t) return toast("This scene has no template to start from.");
+  const taken = new Set(TPL().templates.map((x) => x.name.toLowerCase()));
+  let name0 = `${t.name} (custom)`.slice(0, 60);
+  for (let n = 2; taken.has(name0.toLowerCase()); n++) name0 = `${t.name} (custom ${n})`.slice(0, 60);
+  modal(`<h2>Save as a template</h2>
+    <div class="muted" style="font-size:13px">${esc(clipLabel(c, i))}'s version of “${esc(t.name)}”: its parts and settings, cast and where each one stands, sounds and background elements, as a template of its own. “${esc(t.name)}” stays as it is.</div>
+    <label>Name</label><input name="name" required maxlength="60" value="${esc(name0)}">
+    <label>Description <span class="muted" style="font-weight:400">what it's for (optional)</span></label><textarea name="note" rows="3" maxlength="300" placeholder="e.g. Two warriors facing, dust drifting, a horn on the first word">${esc(t.note || "")}</textarea>
+    <label>Tags</label>${tagEditor("tags", (t.tags || []).join(", "))}
+    <label class="check" style="margin-top:10px"><input type="checkbox" name="use" checked> Use it for this scene from now on ${help("The scene's template becomes the new one, and its own changes are cleared (they're in the template now). The new template is added to this video's templates (Components → Templates).")}</label>
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Save the template</button></div>`,
+  async (fd) => {
+    const name = String(fd.get("name") || "").trim(), note = String(fd.get("note") || "").trim(), tags = String(fd.get("tags") || "").split(",").map((x) => x.trim()).filter(Boolean), use = !!fd.get("use");
+    if (!name) { toast("Give it a name."); return false; }
+    const body = { from: t.id, name, note, ...sceneAsTemplate(c, t) };
+    let made = null;
+    const was = { template: c.template ?? null, overrides: c.overrides || {}, template_settings: c.template_settings || {}, cast: c.cast || null, sfx: c.sfx ?? null, elements: c.elements ?? null, bg: c.bg || {} };
+    const { motion: _m, ...bgRest } = c.bg || {};
+    const tplsWas = r.templates || [];
+    const ok = await act(`Saved “${name}” as a template from ${clipLabel(c, i)}`, async () => {
+      made = await call("POST", "templates", body);
+      if (tags.length) await call("POST", "templates/tags", { id: made.id, tags }).catch(() => null);
+      if (use) {
+        await call("POST", `reels/${r.id}`, { templates: [...new Set([...tplsWas, made.id])] });
+        await call("POST", base, { template: made.id, overrides: {}, template_settings: {}, cast: null, sfx: null, elements: null, bg: bgRest });
+      }
+      await refresh(true);
+      return true;
+    }, async () => {   // back: the scene as it was, the video's list as it was, the template into Recently deleted
+      if (use) { await call("POST", base, was); await call("POST", `reels/${r.id}`, { templates: tplsWas }); }
+      if (made) await call("DELETE", `templates/${made.id}`);
+      await refresh(true);
+    }).catch(() => false);
+    if (!ok) return false;
+    toast(`“${name}” saved in Catalog → Templates${use ? ", and this scene uses it" : ""}`);
+  }, { cls: "wide" });
+  wireTagEditors($("#modal-body"));
+}
+
+// ------------------------------------------------------------ 🎙 Voice studio (2026-12-02, asked by Ayan)
+// Record a voice live, take after take, with the words in front of you (they scroll as you speak); bring in files or
+// Catalog audio too. Each take is trimmed, put in order (drag), given a gap after it and its own volume. Then: ✨ Clean
+// (cut silence, remove noise and rumble, a noise gate, de-ess, compress, level the loudness), 🎭 Voice (pitch and speed,
+// bass and treble, echo, radio / telephone / robot, ready presets), 🔊 Sound effects at moments, 🎚 Finish (fades,
+// gain). ▶ Hear it renders the result on this Mac with ffmpeg (light: no model, no GPU); Save keeps it in Catalog →
+// Audios as a voiceover tagged “user recording” (and as the scene's voice when it was opened from a scene). The browser
+// records (MediaRecorder); the server only converts and filters. Opened from a scene's Voice tab → 🎙 Voiceover, and
+// from Catalog → Audios → ＋ Add audio → 🎙 Voice studio.
+const VS = { st: null, hist: [], fut: [], tab: "clean", preview: null, previewKey: "", busy: false, opts: null, cursor: {} };
+// a new take's settings: the selected take's (so takes recorded one after another sound alike), else none
+const vsNewSettings = () => { const s0 = VS.st?.pieces[VS.st.sel]; return s0 ? { clean: { ...s0.clean }, voice: { ...s0.voice }, preset: s0.preset } : { clean: { ...VS_CLEAN0 }, voice: { ...VS_VOICE0 }, preset: "natural" }; };
+const VS_REC = { stream: null, rec: null, chunks: [], t0: 0, tick: 0, raf: 0, an: null, paused: false, pausedAt: 0, pausedFor: 0, scroll: 0 };
+let VS_AC = null;
+const vsAc = () => (VS_AC ||= new (window.AudioContext || window.webkitAudioContext)());
+const VS_PEAKS = {};   // url → peaks (a waveform's bars), or a promise of them
+const VS_CLEAN0 = { trim_silence: false, denoise: "off", rumble: false, gate: false, deess: false, compress: false, normalize: false };
+const VS_VOICE0 = { pitch: 0, speed: 1, echo: "none", look: "none", bass: 0, treble: 0, autotune: "off", key: "auto", scale: "auto" };   // (2026-12-02) autotune finds the key itself unless one is picked
+const VS_KEYS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+const VS_PRESETS = [["natural", "🙂 Natural", {}], ["deeper", "🐻 Deeper", { pitch: -3, bass: 3 }], ["higher", "🐦 Higher", { pitch: 3, treble: 2 }],
+  ["narrator", "🎙 Narrator", { pitch: -1, bass: 2, treble: 1 }], ["giant", "👹 Giant", { pitch: -7, bass: 4, echo: "hall" }], ["chipmunk", "🐿 Chipmunk", { pitch: 7, speed: 1.1 }],
+  ["radio", "📻 Radio", { look: "radio" }], ["telephone", "☎ Telephone", { look: "telephone" }], ["robot", "🤖 Robot", { look: "robot" }], ["cave", "🕳 Cave", { echo: "cave" }], ["autotune", "🎵 Autotune", { autotune: "hard" }]];
+const VS_CLEAN_ROWS = [["trim_silence", "Cut the silence at the start and end", "The quiet before you start speaking and after you stop is cut away."],
+  ["rumble", "Remove rumble", "Cuts the low hum of fans, traffic and desk knocks (below 80 Hz): your voice stays as it is."],
+  ["gate", "Noise gate", "Silences the quiet hiss between your words."],
+  ["deess", "De-ess", "Softens sharp “s” and “sh” sounds."],
+  ["compress", "Even out the loud and soft words", "A gentle compressor: soft words come up, loud ones come down, so it sounds steady."],
+  ["normalize", "Level the loudness", "Levels the whole voice to about -16 LUFS, the loudness most reels and podcasts use."]];
+
+function voiceStudio(opts) {
+  VS.opts = opts;
+  VS.st = { pieces: [], finish: { fade_in: 0, fade_out: 0, gain: 0 }, sfx: [], sel: 0 };
+  VS.hist = []; VS.fut = []; VS.preview = null; VS.previewKey = ""; VS.tab = "clean"; VS.cursor = {};
+  const kept = opts.start?.length === 1 && audioOf(opts.start[0].audio)?.studio;   // a voice saved here before: its takes and settings again
+  if (kept) {
+    VS.st.pieces = (kept.pieces || []).map((x) => { const a = x.audio && audioOf(x.audio);
+      return { ...x, url: x.url ? "/" + String(x.url).split("/").map(encodeURIComponent).join("/") : a ? audUrl(a) : "", duration: x.duration || a?.duration || 0,
+        name: x.name || a?.name || "Take", from: x.from || 0, to: x.to || 0, gap: x.gap || 0, volume: x.volume ?? 100, clean: { ...VS_CLEAN0, ...(x.clean || kept.clean || {}) }, voice: { ...VS_VOICE0, ...(x.voice || kept.voice || {}) }, preset: x.preset || "" }; }).filter((p) => p.url);
+    VS.st.finish = { ...VS.st.finish, ...(kept.finish || {}) }; VS.st.sfx = [...(kept.sfx || [])];
+  } else {
+    VS.st.pieces = (opts.start || []).map((x) => { const a = x.audio && audioOf(x.audio); return a ? { audio: a.id, name: a.name.slice(0, 40), url: audUrl(a), duration: a.duration, from: 0, to: 0, gap: 0, volume: 100, ...vsNewSettings() } : null; }).filter(Boolean);
+  }
+  const tags0 = ["user recording", ...(opts.target ? ["voiceover"] : [])].join(", ");
+  modal(`<div class="vs">
+    <div class="vs-head"><div><h2>🎙 Voice studio</h2><div class="muted" style="font-size:13px">For ${esc(opts.title)}. Record, trim, clean, shape, then save. ${help("Everything is done on this Mac and kept light: your browser records, and ffmpeg trims, joins and filters (no AI model, nothing uploaded anywhere). Takes you don't save are cleared after a day.")}</div></div>
+      <div class="row" style="gap:4px"><button type="button" class="ghost small icon-only vs-undo" data-tip="Undo in the studio (⌘Z)" aria-label="Undo">↶</button><button type="button" class="ghost small icon-only vs-redo" data-tip="Redo (⇧⌘Z)" aria-label="Redo">↷</button></div></div>
+    <div class="vs-top">
+      <section class="vs-rec card"><div class="vs-rec-main">
+          <button type="button" class="vs-recbtn" aria-label="Record" data-tip="Record a take (R)"><span></span></button>
+          <div class="grow"><div class="vs-time">0:00.0</div><div class="vs-meter" aria-hidden="true"><i></i></div><div class="vs-rec-state muted">Ready. Press ● (or R) to record a take.</div></div>
+          <button type="button" class="ghost small vs-pause" hidden>⏸ Pause</button></div>
+        <div class="vs-count" hidden></div>
+        <details class="vs-recset"><summary>Microphone and recording</summary><div class="ss-grid" style="margin-top:6px">
+          <label>Microphone</label><select class="vs-mic"><option value="">The Mac's default</option></select>
+          <label>Count in</label><label class="check" style="margin:0"><input type="checkbox" class="vs-countin" checked> 3, 2, 1 before it starts</label>
+          <label>Browser cleanup</label><label class="check" style="margin:0"><input type="checkbox" class="vs-bns" checked> The browser's own noise suppression while recording</label></div></details></section>
+      <section class="vs-script card"><div class="row between"><b style="font-size:13px">📜 Your words</b><span class="row" style="gap:6px"><label class="check" style="margin:0;font-size:12px"><input type="checkbox" class="vs-roll" checked> Scroll while recording</label>
+          <input type="range" class="vs-wpm" min="80" max="220" step="10" value="140" aria-label="Words a minute" data-tip="How fast it scrolls (words a minute)" style="width:90px"></span></div>
+        <div class="vs-prompter" tabindex="0">${opts.script ? esc(opts.script).replace(/\n/g, "<br>") : `<span class="muted">No words for this one: just speak. (A scene's narration shows here when the studio is opened from its Voice tab.)</span>`}</div></section>
+    </div>
+    <section class="card vs-takes-card"><div class="row between"><b style="font-size:13px">🎞 Takes &amp; clips <span class="muted vs-total" style="font-weight:400"></span></b>
+        <span class="row" style="gap:6px"><select class="vs-addaud" style="width:auto" aria-label="Add one of your audios"><option value="">＋ From Catalog → Audios…</option>${[...(S.audio || [])].sort((a, b) => String(a.name).localeCompare(String(b.name))).map((a) => `<option value="${esc(a.id)}">${a.kind === "voice" ? "🎙" : a.kind === "effect" ? "🔊" : "🎵"} ${esc(a.name)} (${secs(a.duration)} s)</option>`).join("")}</select>
+          <label class="ghost-btn small" style="cursor:pointer">⬆ A file<input type="file" class="vs-file" hidden accept=".mp3,.m4a,.wav,.aac,.ogg,.flac,audio/*"></label></span></div>
+      <div class="muted" style="font-size:12px;margin:4px 0 8px">They play one after another, top to bottom: drag ⠿ to reorder, set where each starts and ends, a gap after it and its volume.</div>
+      <div class="vs-takes"></div></section>
+    <section class="card vs-polish"><div class="vs-ptabs" role="tablist"></div><div class="vs-pbody"></div></section>
+    <section class="card vs-result"><div class="row" style="gap:10px;flex-wrap:wrap"><button type="button" class="vs-hear">▶ Hear the result</button><span class="vs-res-note muted" style="font-size:12px">Hear it before you save: it's made from your takes and settings.</span></div>
+      <canvas class="vs-res-wave" height="56" hidden></canvas></section>
+    <section class="vs-save card"><div class="ss-grid"><label>Name</label><input name="name" maxlength="80" required value="${esc(opts.name || "My voiceover")}">
+      <label>Tags</label><div>${tagEditor("tags", tags0)}</div></div>
+      <div class="muted" style="font-size:12px;margin-top:6px">${opts.target ? "Saved as this scene's voice (its words timed when the project has word timing), and in Catalog → Audios as a voiceover." : "Saved in Catalog → Audios as a voiceover."} “user recording” is always one of its tags.</div></section>
+    <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button value="save" class="vs-save-btn" formnovalidate>${opts.target ? "💾 Save as this scene's voice" : "💾 Save to Catalog → Audios"}</button></div>
+  </div>`, async (fd) => vsSave(fd), { cls: "wide xwide vs-pop", onClose: vsStop });
+  const root = $("#modal-body");
+  wireTagEditors(root);
+  wireVoiceStudio(root);
+}
+
+const vsPlanOf = (st) => ({
+  pieces: st.pieces.map((p) => ({ ...(p.piece ? { piece: p.piece } : { audio: p.audio }), name: p.name || "", duration: p.duration, ...(p.from > 0 ? { from: +p.from.toFixed(2) } : {}),
+    ...(p.to > 0 && p.to < p.duration - 0.02 ? { to: +p.to.toFixed(2) } : {}), ...(p.gap > 0 ? { gap: p.gap } : {}), ...(p.volume !== 100 ? { volume: p.volume } : {}),
+    clean: p.clean || VS_CLEAN0, voice: p.voice || VS_VOICE0, ...(p.preset ? { preset: p.preset } : {}) })),
+  finish: st.finish, sfx: st.sfx.filter((x) => x.audio) });
+// what a take's settings do, in a few words (shown on its row)
+const vsSummary = (p) => { const c = p.clean || {}, v = p.voice || {}, on = VS_CLEAN_ROWS.filter(([k]) => c[k]).length + (c.denoise && c.denoise !== "off" ? 1 : 0);
+  const pr = VS_PRESETS.find(([k]) => k === p.preset && k !== "natural");
+  const vo = pr ? pr[1] : [v.pitch ? `${v.pitch > 0 ? "+" : ""}${v.pitch} st` : "", v.speed && v.speed !== 1 ? `${v.speed}×` : "", v.echo && v.echo !== "none" ? v.echo : "", v.look && v.look !== "none" ? v.look : "", v.autotune && v.autotune !== "off" ? `autotune ${v.autotune}${v.scale === "chromatic" ? " chromatic" : (v.key || "auto") === "auto" && (v.scale || "auto") === "auto" ? " (finds the key)" : ` ${(v.key || "auto") === "auto" ? "key found" : v.key} ${(v.scale || "auto") === "auto" ? "" : v.scale}`.trimEnd()}` : ""].filter(Boolean).join(" · ");
+  return [on ? `✨ ${on} clean` : "", vo ? `🎭 ${vo}` : ""].filter(Boolean).join("  ") || "as recorded"; };
+function vsSnap() { VS.hist.push(JSON.stringify(VS.st)); if (VS.hist.length > 60) VS.hist.shift(); VS.fut.length = 0; }
+function vsChanged(root, what = "all") { MODAL.dirty = true; vsResultNote(root); if (what === "all" || what === "takes") vsTakes(root); if (what === "all" || what === "polish") vsPolish(root); vsUndoBtns(root); }
+function vsUndoBtns(root) { const u = $(".vs-undo", root), r = $(".vs-redo", root); if (u) u.disabled = !VS.hist.length; if (r) r.disabled = !VS.fut.length; }
+function vsResultNote(root) {
+  if (!$(".vs-res-note", root)) return;
+  const fresh = VS.preview && VS.previewKey === JSON.stringify(vsPlanOf(VS.st));
+  $(".vs-res-note", root).textContent = !VS.st.pieces.length ? "Record a take (or add a clip) first." : fresh ? `The result: ${secs(VS.preview.duration)} s.${VS.preview.keys?.length ? ` Autotune found: ${VS.preview.keys.join("; ")}.` : ""}` : VS.preview ? "Changed since you heard it: ▶ to hear it again." : "Hear it before you save: it's made from your takes and settings.";
+}
+
+// ---- waveforms
+async function vsPeaks(url, n = 240) {
+  if (Array.isArray(VS_PEAKS[url])) return VS_PEAKS[url];
+  if (VS_PEAKS[url]) return VS_PEAKS[url];
+  VS_PEAKS[url] = (async () => {
+    const buf = await fetch(url).then((r) => r.arrayBuffer());
+    const au = await vsAc().decodeAudioData(buf), ch = au.getChannelData(0), step = Math.max(1, Math.floor(ch.length / n)), out = [];
+    for (let i = 0; i < n; i++) { let m = 0; for (let j = i * step, e = Math.min(ch.length, j + step); j < e; j += 4) m = Math.max(m, Math.abs(ch[j])); out.push(m); }
+    const top = Math.max(0.05, ...out);
+    return (VS_PEAKS[url] = out.map((x) => x / top));
+  })().catch(() => (VS_PEAKS[url] = []));
+  return VS_PEAKS[url];
+}
+function vsDraw(cv, peaks, from = 0, to = 1, at = -1, cut = -1) {
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 400, h = cv.clientHeight || 48;
+  cv.width = w * dpr; cv.height = h * dpr;
+  const g = cv.getContext("2d"); g.scale(dpr, dpr); g.clearRect(0, 0, w, h);
+  const css = getComputedStyle(document.documentElement), on = css.getPropertyValue("--accent").trim() || "#6aa8ff", off = css.getPropertyValue("--muted").trim() || "#888";
+  const bw = w / Math.max(1, peaks.length);
+  peaks.forEach((p, i) => { const x = i * bw, f = (i + 0.5) / peaks.length, bh = Math.max(1.5, p * (h - 6));
+    g.fillStyle = f >= from && f <= to ? on : off; g.globalAlpha = f >= from && f <= to ? 0.95 : 0.3; g.fillRect(x + 0.5, (h - bh) / 2, Math.max(1, bw - 1), bh); });
+  g.globalAlpha = 1;
+  if (cut >= 0) { g.fillStyle = css.getPropertyValue("--warn").trim() || "#e8a33d"; g.fillRect(cut * w - 1, 0, 2, h); g.beginPath(); g.moveTo(cut * w - 5, 0); g.lineTo(cut * w + 5, 0); g.lineTo(cut * w, 6); g.fill(); }
+  if (at >= 0) { g.fillStyle = css.getPropertyValue("--text").trim() || "#fff"; g.fillRect(at * w, 0, 1.5, h); }
+}
+
+// a take's waveform: its kept part bright, its cut line (orange) where the waveform was clicked, and where it's playing
+function vsWave(box, i, at = -1) {
+  const p = VS.st.pieces[i], cv = $(`.vs-take[data-i="${i}"] .vs-wave`, box);
+  if (!p || !cv) return;
+  vsPeaks(p.url).then((pk) => { if (!cv.isConnected) return; vsDraw(cv, pk, (p.from || 0) / p.duration, (p.to > 0 ? p.to : p.duration) / p.duration, at >= 0 ? at / p.duration : -1, VS.cursor[i] != null ? VS.cursor[i] / p.duration : -1); });
+}
+// ---- the takes
+function vsTakes(root) {
+  const ps = VS.st.pieces, box = $(".vs-takes", root);
+  if (!box) return;
+  const total = ps.reduce((t, p) => t + Math.max(0, (p.to > 0 ? p.to : p.duration) - (p.from || 0)) + (p.gap || 0), 0);
+  $(".vs-total", root).textContent = ps.length ? `· ${ps.length} · about ${secs(total)} s` : "";
+  if (VS.st.sel >= ps.length) VS.st.sel = Math.max(0, ps.length - 1);
+  box.innerHTML = ps.length ? ps.map((p, i) => `<div class="vs-take ${i === VS.st.sel ? "sel" : ""}" data-i="${i}">
+      <span class="vs-grip" draggable="true" data-tip="Drag to reorder" aria-label="Drag to reorder" role="img">⠿</span>
+      <button type="button" class="small icon-only vs-tplay" data-tip="Listen to this one (its start to its end)" aria-label="Listen">▶</button>
+      <div class="vs-tmain"><div class="row" style="gap:6px"><input class="vs-tname" value="${esc(p.name || `Take ${i + 1}`)}" maxlength="40" aria-label="Its name"><span class="muted" style="font-size:12px;white-space:nowrap">${secs(p.duration)} s${p.piece ? "" : " · from Catalog"}</span>
+          <button type="button" class="vs-tset ${i === VS.st.sel ? "on" : ""}" data-tip="Its own cleaning and voice: edit them below">${esc(vsSummary(p))}</button></div>
+        <canvas class="vs-wave" height="44"></canvas>
+        <div class="vs-tnums"><label>Starts <input type="number" class="vs-from" min="0" max="${secs(p.duration)}" step="any" value="${secs(p.from || 0)}"> s</label>
+          <label>Ends <input type="number" class="vs-to" min="0" max="${secs(p.duration)}" step="any" value="${p.to > 0 ? secs(p.to) : ""}" placeholder="${secs(p.duration)}"> s</label>
+          <label>Gap after <input type="number" class="vs-gap" min="0" max="10" step="any" value="${p.gap || ""}" placeholder="0"> s</label>
+          <label>Volume <input type="number" class="vs-vol" min="0" max="300" step="any" value="${p.volume ?? 100}"> %</label></div></div>
+      <div class="vs-tbtns"><button type="button" class="mini-btn vs-split" aria-label="Split it in two" data-tip="Split it in two: where you clicked its waveform (the orange line), else in the middle">✂</button><button type="button" class="mini-btn vs-up" ${i ? "" : "disabled"} aria-label="Earlier" data-tip="Earlier">↑</button><button type="button" class="mini-btn vs-down" ${i < ps.length - 1 ? "" : "disabled"} aria-label="Later" data-tip="Later">↓</button><button type="button" class="mini-btn vs-del" aria-label="Take it out" data-tip="Take it out">${ICON.cross}</button></div></div>`).join("")
+    : `<div class="vs-empty">🎙 No takes yet. Press the red button and speak: each recording becomes a take here.</div>`;
+  ps.forEach((p, i) => vsWave(box, i));
+}
+async function vsAddPiece(root, blob, name, filename) {
+  const note = $(".vs-rec-state", root);
+  note.textContent = "Bringing it in…";
+  const d = await call("POST", "voice-studio/piece", blob, { "X-Filename": encodeURIComponent(filename) }).catch(() => null);
+  if (!d) { note.textContent = "That didn't come in: try again."; return; }
+  vsSnap();
+  VS.st.pieces.push({ piece: d.id, url: "/" + d.url.split("/").map(encodeURIComponent).join("/"), duration: d.duration, name, from: 0, to: 0, gap: 0, volume: 100, ...vsNewSettings() });
+  VS.st.sel = VS.st.pieces.length - 1;
+  note.textContent = `${name}: ${secs(d.duration)} s. Record another, or shape it below.`;
+  vsChanged(root);   // the takes and their settings below (the new take is the one picked)
+}
+
+// ---- recording
+async function vsMics(root) {
+  try {
+    const ds = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "audioinput");
+    const sel = $(".vs-mic", root); if (!sel) return;
+    const was = sel.value;
+    sel.innerHTML = `<option value="">The Mac's default</option>${ds.map((d, n) => `<option value="${esc(d.deviceId)}">${esc(d.label || `Microphone ${n + 1}`)}</option>`).join("")}`;
+    sel.value = was;
+  } catch { /* no list */ }
+}
+async function vsRecord(root) {
+  if (VS_REC.rec) return vsStopRec(root);
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return toast("This browser can't record here.");
+  const state = $(".vs-rec-state", root);
+  try {
+    const mic = $(".vs-mic", root).value, ns = $(".vs-bns", root).checked;
+    VS_REC.stream = await navigator.mediaDevices.getUserMedia({ audio: { ...(mic ? { deviceId: { exact: mic } } : {}), noiseSuppression: ns, echoCancellation: false, autoGainControl: false } });
+  } catch (e) { state.textContent = "The microphone isn't allowed: allow it for this page in the browser (the address bar's 🎤), then try again."; return; }
+  vsMics(root);
+  if ($(".vs-countin", root).checked) {
+    const c = $(".vs-count", root); c.hidden = false;
+    for (const n of [3, 2, 1]) { c.textContent = n; await new Promise((r) => setTimeout(r, 650)); if (!$("#modal").open) { vsStop(); return; } }
+    c.hidden = true;
+  }
+  const mime = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus", "audio/webm"].find((m) => MediaRecorder.isTypeSupported?.(m)) || "";
+  const rec = VS_REC.rec = new MediaRecorder(VS_REC.stream, mime ? { mimeType: mime } : undefined);
+  VS_REC.chunks = []; VS_REC.t0 = performance.now(); VS_REC.pausedFor = 0; VS_REC.paused = false;
+  rec.ondataavailable = (e) => { if (e.data.size) VS_REC.chunks.push(e.data); };
+  rec.onstop = () => {
+    const type = rec.mimeType || mime || "audio/webm", ext = type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
+    const blob = new Blob(VS_REC.chunks, { type }), n = VS.st.pieces.filter((p) => p.piece).length + 1;
+    vsMeterOff(); VS_REC.stream?.getTracks().forEach((t) => t.stop()); VS_REC.stream = null; VS_REC.rec = null;
+    root.querySelector(".vs-rec").classList.remove("on"); $(".vs-pause", root).hidden = true;
+    if (blob.size > 2000) vsAddPiece(root, blob, `Take ${n}`, `take-${n}.${ext}`); else state.textContent = "That take was empty.";
+  };
+  rec.start(250);
+  root.querySelector(".vs-rec").classList.add("on"); $(".vs-pause", root).hidden = false; $(".vs-pause", root).textContent = "⏸ Pause";
+  state.textContent = "Recording… press ■ (or R) to stop.";
+  vsMeterOn(root);
+  const pr = $(".vs-prompter", root), wpm = Number($(".vs-wpm", root).value), words = (VS.opts.script || "").split(/\s+/).filter(Boolean).length;
+  pr.scrollTop = 0;
+  VS_REC.tick = setInterval(() => {
+    const el = (performance.now() - VS_REC.t0 - VS_REC.pausedFor - (VS_REC.paused ? performance.now() - VS_REC.pausedAt : 0)) / 1000;
+    $(".vs-time", root).textContent = `${Math.floor(el / 60)}:${(el % 60).toFixed(1).padStart(4, "0")}`;
+    if ($(".vs-roll", root).checked && words && !VS_REC.paused) { const span = pr.scrollHeight - pr.clientHeight, dur = words / wpm * 60; pr.scrollTop = Math.min(span, span * el / Math.max(1, dur)); }
+    if (el > 600) vsStopRec(root);   // 10 minutes a take at most
+  }, 100);
+}
+function vsStopRec(root) { clearInterval(VS_REC.tick); if (VS_REC.rec && VS_REC.rec.state !== "inactive") VS_REC.rec.stop(); $(".vs-rec-state", root).textContent = "Bringing it in…"; }
+function vsMeterOn(root) {
+  try {
+    const ac = vsAc(); ac.resume?.();
+    const src = ac.createMediaStreamSource(VS_REC.stream), an = ac.createAnalyser(); an.fftSize = 1024; src.connect(an); VS_REC.an = { src, an };
+    const buf = new Float32Array(an.fftSize), bar = $(".vs-meter i", root), meter = $(".vs-meter", root);
+    const loop = () => { an.getFloatTimeDomainData(buf); let pk = 0, sum = 0; for (const v of buf) { pk = Math.max(pk, Math.abs(v)); sum += v * v; }
+      const db = 20 * Math.log10(Math.sqrt(sum / buf.length) || 1e-5); bar.style.width = Math.max(0, Math.min(100, (db + 60) / 60 * 100)) + "%";
+      meter.classList.toggle("hot", pk > 0.97); VS_REC.raf = requestAnimationFrame(loop); };
+    loop();
+  } catch { /* no meter */ }
+}
+function vsMeterOff() { cancelAnimationFrame(VS_REC.raf); try { VS_REC.an?.src.disconnect(); } catch { /* gone */ } VS_REC.an = null;
+  const bar = $(".vs-meter i"); if (bar) bar.style.width = "0"; $(".vs-meter")?.classList.remove("hot"); }
+function vsStop() {   // the pop-up closed: the microphone and any sound stop
+  clearInterval(VS_REC.tick); vsMeterOff();
+  if (VS_REC.rec && VS_REC.rec.state !== "inactive") { VS_REC.rec.onstop = null; VS_REC.rec.stop(); }
+  VS_REC.stream?.getTracks().forEach((t) => t.stop()); VS_REC.stream = null; VS_REC.rec = null;
+  VS.audio?.pause(); VS.audio = null;
+}
+function vsPlay(url, from = 0, to = 0, btn = null, onTime = null) {
+  const unmark = (b) => { b.classList.remove("vs-playing"); b.textContent = b.dataset.label || "▶"; };
+  if (VS.audio) { const was = VS.audio; was.pause(); VS.audio = null; was._end?.(); $$(".vs-playing").forEach(unmark); if (was._url === url && (was._btn === btn || !btn)) return; }
+  const a = new Audio(url); a._url = url; a._btn = btn; VS.audio = a;
+  a.currentTime = from;
+  if (btn) { btn.dataset.label ||= btn.textContent; btn.classList.add("vs-playing"); btn.textContent = btn.dataset.label.length > 2 ? "⏸ Stop" : "⏸"; }
+  const end = () => { a._end = null; if (VS.audio === a) VS.audio = null; if (btn) unmark(btn); onTime?.(-1); };
+  a._end = end;
+  a.ontimeupdate = () => { onTime?.(a.currentTime); if (to > 0 && a.currentTime >= to) { a.pause(); end(); } };
+  a.onended = end;
+  a.play().catch(end);
+}
+
+// ---- the polish tabs
+function vsPolish(root) {
+  if (VS.fxOnly && !["clean", "voice"].includes(VS.tab)) VS.tab = "voice";   // the Effects pop-up: Clean and Voice only
+  const st = VS.st, t = VS.tab, cur = st.pieces[st.sel];
+  $(".vs-ptabs", root).innerHTML = [["clean", "✨ Clean"], ["voice", "🎭 Voice"], ...(VS.fxOnly ? [] : [["sfx", `🔊 Sound effects${st.sfx.length ? ` · ${st.sfx.length}` : ""}`], ["finish", "🎚 Finish"]])].map(([k, l]) => `<button type="button" role="tab" class="re-tab ${t === k ? "on" : ""}" aria-selected="${t === k}" data-vst="${k}">${l}</button>`).join("");
+  const c = cur?.clean || VS_CLEAN0, v = cur?.voice || VS_VOICE0, f = st.finish, sfxA = sfxAudio().filter((a) => a.kind === "effect" || a.kind !== "voice");
+  const sl = (cls, label, min, max, step, val, unit, tip) => `<label>${label}${tip ? ` ${help(tip)}` : ""}</label><span class="row" style="gap:8px"><input type="range" class="${cls}" min="${min}" max="${max}" step="${step}" value="${val}" style="flex:1"><span class="vs-v">${val}${unit}</span></span>`;
+  const forTake = ["clean", "voice"].includes(t), whose = VS.fxOnly ? `<div class="vs-for"><span class="muted" style="font-size:12px">Put on every voice made with “${esc(cur?.name || "")}”, after it's made.</span></div>` : forTake ? (cur ? `<div class="vs-for"><span>Settings for</span><select class="vs-forsel" aria-label="Which take">${st.pieces.map((p, i) => `<option value="${i}" ${i === st.sel ? "selected" : ""}>${esc(p.name || `Take ${i + 1}`)}</option>`).join("")}</select>
+      ${st.pieces.length > 1 ? `<button type="button" class="ghost small vs-same" data-tip="Give every take this one's cleaning and voice">⧉ Same for every take</button>` : ""}<span class="muted" style="font-size:12px">each take has its own: click a take (or its ✨ 🎭 button) to change its</span></div>` : `<div class="muted" style="font-size:12px;margin-bottom:8px">Record a take first: each take has its own cleaning and voice.</div>`)
+    : `<div class="vs-for"><span class="muted" style="font-size:12px">For the whole voice (all the takes together).</span></div>`;
+  $(".vs-pbody", root).innerHTML = whose + (forTake && !cur ? "" : t === "clean" ? `<div class="row" style="gap:8px;margin-bottom:8px;flex-wrap:wrap"><button type="button" class="small vs-autoclean">✨ Make it clean</button><span class="muted" style="font-size:12px">turns on the usual ones for a voice recorded at a desk</span></div>
+      <div class="vs-switches">${VS_CLEAN_ROWS.map(([k, l, tip]) => `<label class="vs-switch"><input type="checkbox" data-vc="${k}" ${c[k] ? "checked" : ""}><span>${l}</span>${help(tip)}</label>`).join("")}
+        <div class="vs-switch"><span>Remove background noise</span>${help("Takes out steady noise (fans, hiss, a room's hum). Light keeps the voice natural; strong removes more and may sound a little thin.")}
+          <span class="row" style="gap:4px;margin-left:auto">${["off", "light", "strong"].map((k) => `<button type="button" class="tog small vs-dn" data-dn="${k}" aria-pressed="${c.denoise === k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</span></div></div>`
+    : t === "voice" ? `<div class="vs-presets">${VS_PRESETS.map(([k, l]) => `<button type="button" class="vs-chip ${cur?.preset === k ? "on" : ""}" data-preset="${k}">${l}</button>`).join("")}</div>
+      <div class="ss-grid" style="margin-top:10px">${sl("vs-pitch", "Pitch", -12, 12, 1, v.pitch, " semitones", "Higher or deeper, keeping its speed (and its own character: formants kept).")}${sl("vs-speed", "Speed", 0.5, 2, 0.05, v.speed, "×", "Faster or slower, keeping its pitch.")}
+        ${sl("vs-bass", "Bass", -10, 10, 1, v.bass, " dB", "Warmth: more or less of the low part of the voice.")}${sl("vs-treble", "Treble", -10, 10, 1, v.treble, " dB", "Clarity: more or less of the high part.")}
+        <label>Echo</label><select class="vs-echo">${[["none", "None"], ["room", "A room"], ["hall", "A hall"], ["cave", "A cave"]].map(([k, l]) => `<option value="${k}" ${v.echo === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+        <label>Autotune ${help("Moves the voice onto the notes of a key, the way singers are tuned: Soft keeps it natural (it glides and corrects most of the way), Hard snaps to each note (the robotic sound). “Find it” works out the take's key (and whether it's major or minor) from the notes it sings most, and the result says which key it found. Or pick the key and scale of the music under it, or Chromatic for every note. Light: it finds the pitch every 20 ms and shifts it, no AI model.")}</label>
+        <span class="row" style="gap:6px;flex-wrap:wrap">${["off", "soft", "hard"].map((k) => `<button type="button" class="tog small vs-at" data-at="${k}" aria-pressed="${(v.autotune || "off") === k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}
+          <select class="vs-key" aria-label="Key" style="width:auto" ${(v.autotune || "off") === "off" || v.scale === "chromatic" ? "disabled" : ""}><option value="auto" ${(v.key || "auto") === "auto" ? "selected" : ""}>Key: find it</option>${VS_KEYS.map((k) => `<option ${v.key === k ? "selected" : ""}>${k}</option>`).join("")}</select>
+          <select class="vs-scale" aria-label="Scale" style="width:auto" ${(v.autotune || "off") === "off" ? "disabled" : ""}>${[["auto", "Major or minor: find it"], ["major", "Major"], ["minor", "Minor"], ["chromatic", "Chromatic (every note)"]].map(([k, l]) => `<option value="${k}" ${(v.scale || "auto") === k ? "selected" : ""}>${l}</option>`).join("")}</select></span>
+        <label>Sounds like</label><select class="vs-look">${[["none", "Itself"], ["radio", "An old radio"], ["telephone", "A telephone"], ["robot", "A robot"]].map(([k, l]) => `<option value="${k}" ${v.look === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>`
+    : t === "sfx" ? `<div class="muted" style="font-size:12px;margin-bottom:6px">Sound effects from Catalog → Audios, each at a moment of the voice (seconds from its start).</div>
+      <div class="vs-sfx">${st.sfx.map((x, i) => `<div class="vs-sfx-row" data-i="${i}"><select class="vs-sa">${sfxA.map((a) => `<option value="${esc(a.id)}" ${a.id === x.audio ? "selected" : ""}>${a.kind === "effect" ? "🔊" : "🎵"} ${esc(a.name)}</option>`).join("")}</select>
+          <label>At <input type="number" class="vs-sat" min="0" max="600" step="any" value="${x.at ?? 0}"> s</label><label>Volume <input type="number" class="vs-svol" min="0" max="300" step="any" value="${x.volume ?? 70}"> %</label>
+          <button type="button" class="small icon-only vs-splay" aria-label="Listen" data-tip="Listen">▶</button><button type="button" class="mini-btn vs-sdel" aria-label="Take it out" data-tip="Take it out">${ICON.cross}</button></div>`).join("") || `<div class="muted" style="font-size:12px">None yet.</div>`}</div>
+      ${st.sfx.length >= 12 ? "" : `<button type="button" class="ghost small vs-sadd" style="margin-top:6px" ${sfxA.length ? "" : `disabled data-tip="Add sound effects in Catalog → Audios first"`}>＋ A sound effect</button>`}`
+    : `<div class="ss-grid">${sl("vs-fin", "Fade in", 0, 5, 0.1, f.fade_in, " s")}${sl("vs-fout", "Fade out", 0, 5, 0.1, f.fade_out, " s")}${sl("vs-gain", "Louder or softer", -12, 12, 1, f.gain, " dB", "After everything else. A limiter keeps the loudest moments from clipping either way.")}</div>`);
+}
+
+function wireVoiceStudio(root) {
+  const st = () => VS.st;
+  vsTakes(root); vsPolish(root); vsResultNote(root); vsUndoBtns(root);
+  vsMics(root);
+  // Enter in a field doesn't close or save the studio (its fields keep what you typed)
+  root.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches("input:not(.tag-in)")) { e.preventDefault(); e.target.blur?.(); } });
+  root.addEventListener("click", async (e) => {
+    const t = e.target;
+    if (t.closest(".vs-recbtn")) return vsRecord(root);
+    if (t.closest(".vs-pause") && VS_REC.rec) {
+      if (VS_REC.rec.state === "recording") { VS_REC.rec.pause(); VS_REC.paused = true; VS_REC.pausedAt = performance.now(); t.textContent = "▶ Go on"; $(".vs-rec-state", root).textContent = "Paused."; }
+      else { VS_REC.rec.resume(); VS_REC.paused = false; VS_REC.pausedFor += performance.now() - VS_REC.pausedAt; t.textContent = "⏸ Pause"; $(".vs-rec-state", root).textContent = "Recording…"; }
+      return;
+    }
+    if (t.closest(".vs-undo") && VS.hist.length) { VS.fut.push(JSON.stringify(VS.st)); VS.st = JSON.parse(VS.hist.pop()); return vsChanged(root); }
+    if (t.closest(".vs-redo") && VS.fut.length) { VS.hist.push(JSON.stringify(VS.st)); VS.st = JSON.parse(VS.fut.pop()); return vsChanged(root); }
+    const tk = t.closest(".vs-take"), i = tk ? Number(tk.dataset.i) : -1, p = tk ? st().pieces[i] : null;
+    const box = $(".vs-takes", root);
+    if (p && t.closest(".vs-tplay")) return vsPlay(p.url, VS.cursor[i] ?? p.from ?? 0, p.to || 0, t.closest(".vs-tplay"), (s0) => vsWave(box, i, s0));
+    if (p && t.closest(".vs-split")) {   // (2026-12-02) one take into two: at its cut line, else in the middle of its kept part
+      const a0 = p.from || 0, b0 = p.to > 0 ? p.to : p.duration, cut = VS.cursor[i] != null && VS.cursor[i] > a0 + 0.1 && VS.cursor[i] < b0 - 0.1 ? VS.cursor[i] : (a0 + b0) / 2;
+      if (b0 - a0 < 0.3) return toast("It's too short to split.");
+      vsSnap();
+      const base = (p.name || `Take ${i + 1}`).replace(/ [ab]$/, "").slice(0, 37).trim(), second = { ...JSON.parse(JSON.stringify(p)), from: +cut.toFixed(2), name: `${base} b` };   // room for " a" / " b"
+      Object.assign(p, { to: +cut.toFixed(2), gap: 0, name: `${base} a` });
+      st().pieces.splice(i + 1, 0, second);
+      delete VS.cursor[i];
+      toast(`Split at ${secs(cut)} s: “${p.name}” and “${second.name}”`);
+      return vsChanged(root);
+    }
+    if (p && t.closest(".vs-up, .vs-down")) { vsSnap(); const j = i + (t.closest(".vs-up") ? -1 : 1); [st().pieces[i], st().pieces[j]] = [st().pieces[j], st().pieces[i]]; if (st().sel === i) st().sel = j; else if (st().sel === j) st().sel = i; VS.cursor = {}; return vsChanged(root); }
+    if (p && t.closest(".vs-del")) { vsSnap(); st().pieces.splice(i, 1); VS.cursor = {}; if (st().sel >= i && st().sel > 0) st().sel--; return vsChanged(root); }
+    if (p && t.closest(".vs-wave")) {   // a click on its waveform: its cut line there (for ✂), and it plays from there
+      const r = t.getBoundingClientRect(), at = Math.max(0, Math.min(p.duration, (e.clientX - r.left) / r.width * p.duration));
+      VS.cursor = { [i]: at };
+      if (st().sel !== i) { st().sel = i; vsTakes(root); vsPolish(root); }
+      $$(".vs-wave", box).forEach((_, k) => k !== i && vsWave(box, k));
+      return vsPlay(p.url, at, p.to || 0, $(`.vs-take[data-i="${i}"] .vs-tplay`, box), (s0) => vsWave(box, i, s0));
+    }
+    if (p && (t.closest(".vs-tset") || !t.closest("input, button, select, label, canvas"))) {   // a take picked: the settings below are its
+      if (st().sel !== i) { st().sel = i; vsTakes(root); vsPolish(root); }
+      if (t.closest(".vs-tset")) { if (!["clean", "voice"].includes(VS.tab)) { VS.tab = "clean"; vsPolish(root); } $(".vs-polish", root).scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+      return;
+    }
+    if (t.closest(".vs-same")) { const cur = st().pieces[st().sel]; vsSnap(); st().pieces.forEach((x) => { x.clean = { ...cur.clean }; x.voice = { ...cur.voice }; x.preset = cur.preset; }); toast("Every take has these settings now"); return vsChanged(root); }
+    const tab = t.closest("[data-vst]"); if (tab) { VS.tab = tab.dataset.vst; return vsPolish(root); }
+    const cur = st().pieces[st().sel];
+    if (cur && t.closest(".vs-autoclean")) { vsSnap(); Object.assign(cur.clean, { trim_silence: true, rumble: true, denoise: "light", deess: true, compress: true, normalize: true }); return vsChanged(root); }
+    const dn = t.closest(".vs-dn"); if (cur && dn) { vsSnap(); cur.clean.denoise = dn.dataset.dn; return vsChanged(root); }
+    const at = t.closest(".vs-at"); if (cur && at) { vsSnap(); cur.voice.autotune = at.dataset.at; cur.preset = ""; return vsChanged(root); }
+    const pre = t.closest("[data-preset]"); if (cur && pre) { vsSnap(); const pr = VS_PRESETS.find(([k]) => k === pre.dataset.preset); cur.voice = { ...VS_VOICE0, ...pr[2] }; cur.preset = pr[0]; return vsChanged(root); }
+    if (t.closest(".vs-sadd")) { vsSnap(); const a = sfxAudio().find((x) => x.kind === "effect") || sfxAudio()[0]; st().sfx.push({ audio: a.id, at: 0, volume: 70 }); return vsChanged(root, "polish"); }
+    const sr = t.closest(".vs-sfx-row");
+    if (sr && t.closest(".vs-sdel")) { vsSnap(); st().sfx.splice(Number(sr.dataset.i), 1); return vsChanged(root, "polish"); }
+    if (sr && t.closest(".vs-splay")) { const a = audioOf(st().sfx[Number(sr.dataset.i)].audio); if (a) vsPlay(audUrl(a), 0, 0, t.closest(".vs-splay")); return; }
+    if (t.closest(".vs-hear")) return vsHear(root, t.closest(".vs-hear"));
+    const rw = t.closest(".vs-res-wave"); if (rw && VS.preview) { const r = rw.getBoundingClientRect(); return vsPlay(VS.preview.url, (e.clientX - r.left) / r.width * VS.preview.duration, 0, $(".vs-hear", root)); }
+  });
+  // numbers and switches: kept as they change (one undo step for each field you change)
+  let snapFor = null;
+  root.addEventListener("input", (e) => {
+    const t = e.target, tk = t.closest(".vs-take"), p = tk ? st().pieces[Number(tk.dataset.i)] : null;
+    if (!t.closest(".vs-takes, .vs-pbody")) return;
+    e.stopPropagation();
+    if (t.matches(".vs-forsel")) { st().sel = Number(t.value); vsTakes(root); vsPolish(root); return; }
+    if (snapFor !== t) { vsSnap(); snapFor = t; }
+    const n = (min, max) => Math.min(max, Math.max(min, Number(t.value) || 0));
+    if (p) {
+      if (t.matches(".vs-tname")) p.name = t.value;
+      if (t.matches(".vs-from")) p.from = n(0, p.duration - 0.1);
+      if (t.matches(".vs-to")) p.to = t.value === "" ? 0 : n(0, p.duration);
+      if (t.matches(".vs-gap")) p.gap = n(0, 10);
+      if (t.matches(".vs-vol")) p.volume = n(0, 300);
+      if (t.matches(".vs-from, .vs-to")) { const cv = $(".vs-wave", tk); vsPeaks(p.url).then((pk) => vsDraw(cv, pk, (p.from || 0) / p.duration, (p.to > 0 ? p.to : p.duration) / p.duration)); }
+      MODAL.dirty = true; vsResultNote(root); vsUndoBtns(root); return;
+    }
+    const cur = st().pieces[st().sel], v = cur?.voice || {}, f = st().finish, show = () => { const o = t.parentElement.querySelector(".vs-v"); if (o) o.textContent = t.value + (o.textContent.match(/[^\d.-].*$/)?.[0] || ""); };
+    if (cur && t.matches("[data-vc]")) { cur.clean[t.dataset.vc] = t.checked; snapFor = null; }
+    const vset = (k, val) => { if (!cur) return; v[k] = val; cur.preset = ""; };
+    if (t.matches(".vs-pitch")) vset("pitch", Number(t.value));
+    if (t.matches(".vs-speed")) vset("speed", Number(t.value));
+    if (t.matches(".vs-bass")) vset("bass", Number(t.value));
+    if (t.matches(".vs-treble")) vset("treble", Number(t.value));
+    if (t.matches(".vs-echo")) { vset("echo", t.value); snapFor = null; }
+    if (t.matches(".vs-look")) { vset("look", t.value); snapFor = null; }
+    if (t.matches(".vs-key")) { vset("key", t.value); snapFor = null; }
+    if (t.matches(".vs-scale")) { vset("scale", t.value); snapFor = null; const k = $(".vs-key", root); if (k) k.disabled = t.value === "chromatic"; }
+    if (t.matches(".vs-fin")) f.fade_in = Number(t.value);
+    if (t.matches(".vs-fout")) f.fade_out = Number(t.value);
+    if (t.matches(".vs-gain")) f.gain = Number(t.value);
+    const sr = t.closest(".vs-sfx-row");
+    if (sr) { const x = st().sfx[Number(sr.dataset.i)]; if (t.matches(".vs-sa")) x.audio = t.value; if (t.matches(".vs-sat")) x.at = n(0, 600); if (t.matches(".vs-svol")) x.volume = n(0, 300); }
+    show();
+    $$(".vs-chip", root).forEach((b) => b.classList.toggle("on", b.dataset.preset === cur?.preset));
+    if (cur && t.closest(".vs-pbody") && !t.closest(".vs-sfx-row")) { const sb = $(`.vs-take[data-i="${st().sel}"] .vs-tset`, root); if (sb) sb.textContent = vsSummary(cur); }
+    MODAL.dirty = true; vsResultNote(root); vsUndoBtns(root);
+  });
+  root.addEventListener("change", (e) => { if (e.target.closest(".vs-takes, .vs-pbody")) { e.stopPropagation(); snapFor = null; } });
+  $(".vs-addaud", root)?.addEventListener("change", (e) => {
+    const a = audioOf(e.target.value); e.target.value = ""; if (!a) return;
+    vsSnap(); st().pieces.push({ audio: a.id, url: audUrl(a), duration: a.duration, name: a.name.slice(0, 40), from: 0, to: 0, gap: 0, volume: 100, ...vsNewSettings() }); st().sel = st().pieces.length - 1; vsChanged(root);
+  });
+  $(".vs-file", root)?.addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) vsAddPiece(root, f, f.name.replace(/\.[^.]*$/, "").slice(0, 40), f.name); });
+  // drag a take up or down
+  let dragI = -1;
+  const takes = $(".vs-takes", root) || document.createElement("div");   // (none in the Effects pop-up)
+  takes.addEventListener("dragstart", (e) => { const tk = e.target.closest?.(".vs-grip") && e.target.closest(".vs-take"); if (!tk) return; dragI = Number(tk.dataset.i); tk.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", String(dragI)); } catch { /* fine */ } });
+  takes.addEventListener("dragover", (e) => { const tk = e.target.closest?.(".vs-take"); if (dragI < 0 || !tk) return; e.preventDefault(); const below = e.clientY > tk.getBoundingClientRect().top + tk.offsetHeight / 2;
+    $$(".vs-take", takes).forEach((x) => x.classList.remove("drop-above", "drop-below")); if (Number(tk.dataset.i) !== dragI) tk.classList.add(below ? "drop-below" : "drop-above"); });
+  takes.addEventListener("dragend", () => { dragI = -1; $$(".vs-take", takes).forEach((x) => x.classList.remove("dragging", "drop-above", "drop-below")); });
+  takes.addEventListener("drop", (e) => {
+    const tk = e.target.closest?.(".vs-take"); if (dragI < 0 || !tk) return;
+    e.preventDefault();
+    const to = Number(tk.dataset.i) + (tk.classList.contains("drop-below") ? 1 : 0), from = dragI; dragI = -1;
+    if (to === from || to === from + 1) return vsTakes(root);
+    vsSnap(); const selP = st().pieces[st().sel], [p] = st().pieces.splice(from, 1); st().pieces.splice(to > from ? to - 1 : to, 0, p); st().sel = Math.max(0, st().pieces.indexOf(selP)); VS.cursor = {}; vsChanged(root);
+  });
+  // R records or stops; ⌘Z and ⇧⌘Z undo and redo in the studio (not the page's), while it's open
+  if (VS.keys) document.removeEventListener("keydown", VS.keys, true);   // the one from an earlier opening
+  if (VS.fxOnly) return;   // the Effects pop-up: no recording keys
+  const keys = VS.keys = (e) => {
+    if (!$("#modal").open || !root.isConnected || !$(".vs", root)) { VS.keys = null; return document.removeEventListener("keydown", keys, true); }
+    const typing = e.target.matches?.("input:not([type=range]):not([type=checkbox]), textarea, select");
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && !typing) { e.preventDefault(); e.stopPropagation(); $(e.shiftKey ? ".vs-redo" : ".vs-undo", root).click(); return; }
+    if (!typing && !e.metaKey && !e.ctrlKey && e.key.toLowerCase() === "r") { e.preventDefault(); vsRecord(root); }
+  };
+  document.addEventListener("keydown", keys, true);
+}
+async function vsHear(root, btn) {
+  if (!VS.st.pieces.length) return toast("Record a take (or add a clip) first.");
+  const key = JSON.stringify(vsPlanOf(VS.st));
+  if (VS.preview && VS.previewKey === key) return vsPlay(VS.preview.url, 0, 0, btn, (s0) => vsResWave(root, s0));
+  if (VS.audio?._btn === btn) return vsPlay(VS.audio._url, 0, 0, btn);   // it's playing: stop
+  if (VS.busy) return;
+  VS.busy = true; btn.disabled = true; btn.dataset.label ||= btn.textContent; const was = btn.dataset.label; btn.textContent = "Making it…";
+  const d = await call("POST", "voice-studio/render", vsPlanOf(VS.st)).catch(() => null);
+  VS.busy = false; btn.disabled = false; btn.textContent = was;
+  if (!d) return;
+  VS.preview = { url: "/" + d.url.split("/").map(encodeURIComponent).join("/"), duration: d.duration, keys: d.keys || [] }; VS.previewKey = key;
+  vsResultNote(root); vsResWave(root, -1);
+  vsPlay(VS.preview.url, 0, 0, btn, (s0) => vsResWave(root, s0));
+}
+function vsResWave(root, s0) {
+  const cv = $(".vs-res-wave", root); if (!cv || !VS.preview) return;
+  cv.hidden = false;
+  vsPeaks(VS.preview.url, 400).then((pk) => vsDraw(cv, pk, 0, 1, s0 < 0 ? -1 : s0 / VS.preview.duration));
+}
+async function vsSave(fd) {
+  if (!VS.st.pieces.length) { toast("Record a take (or add a clip) first."); return false; }
+  const name = String(fd.get("name") || "").trim(), tags = String(fd.get("tags") || "").split(",").map((x) => x.trim()).filter(Boolean);
+  if (!name) { toast("Give it a name."); return false; }
+  const btn = $(".vs-save-btn"); if (btn) { btn.disabled = true; btn.textContent = "Saving…"; }
+  const t = VS.opts.target;
+  const d = await call("POST", "voice-studio/save", { plan: vsPlanOf(VS.st), name, tags, ...(t ? { reel: t.reel, clip: t.clip } : {}) }).catch(() => null);
+  if (btn) { btn.disabled = false; btn.textContent = t ? "💾 Save as this scene's voice" : "💾 Save to Catalog → Audios"; }
+  if (!d) return false;
+  MODAL.dirty = false;
+  toast(t ? `Saved as the scene's voice: ${secs(d.clip?.voice?.duration || d.audio?.duration || 0)} s${d.clip?.voice?.words ? `, ${d.clip.voice.words.length} words timed` : ""} (also in Catalog → Audios)` : `“${name}” is in Catalog → Audios`);
+  VS.opts.saved?.(d);
 }
 
 // ------------------------------------------------------------ Instructions (README.md for people, agents/ for agents)
@@ -12596,7 +13377,7 @@ function wireTabBar(root, attr, onPick, { panes = null, panesIn = null } = {}) {
 // ------------------------------------------------------------ modals
 // Every pop-up has × at the top right. Closing one with changes not saved (×, Esc, Cancel) asks first:
 // Save, Don't save, or Keep editing. "Changes" = anything typed or picked in it, or a part of it marked .dirty.
-const MODAL = { dirty: false };
+const MODAL = { dirty: false, tidy: [] };   // tidy: the open pop-up's tidy-ups (its classes off, its onClose)
 const modalDirty = () => MODAL.dirty || !!$("#modal-body .dirty");
 // The button that saves this pop-up: one marked data-save (in the changed part first), else its Save / main button.
 function modalSaveButton() {
@@ -12631,21 +13412,34 @@ async function closeModal() {
 }
 $("#modal").addEventListener("cancel", (e) => { e.preventDefault(); closeModal(); });   // Esc
 $("#modal .modal-x").addEventListener("click", closeModal);
-["input", "change"].forEach((ev) => $("#modal-body").addEventListener(ev, (e) => {
-  if (!e.target.closest("[data-nodirty], [type=search], [readonly], .we-tabs, .list-bar")) MODAL.dirty = true;
-}));
-$("#modal").addEventListener("close", () => { MODAL.dirty = false; });
+// (2026-12-02) Every pop-up gets a fresh frame (#modal-body): listeners a pop-up added to it went on living in the
+// pop-ups after it, so a pop-up opened twice ran each click twice (the voice studio's record and play cancelled
+// themselves out). The frame's own listener (a change marks the pop-up as changed) is added to each new frame.
+function wireModalFrame(body) {
+  ["input", "change"].forEach((ev) => body.addEventListener(ev, (e) => {
+    if (!e.target.closest("[data-nodirty], [type=search], [readonly], .we-tabs, .list-bar")) MODAL.dirty = true;
+  }));
+}
+wireModalFrame($("#modal-body"));
+$("#modal").addEventListener("close", () => { if (!$("#modal").open) MODAL.dirty = false; });
 // opts: cls = classes for the pop-up while it's open ("wide", "wide xwide", "wide src-pop"…), taken off when it closes;
 // nodirty = its choices aren't changes to save; onClose = run when it closes.
 function modal(html, onSubmit, { cls = "", nodirty = false, onClose = null } = {}) {
   const m = $("#modal");
-  if (!m.open) MODAL.dirty = false;   // drawn again while open: keep what's changed
+  if (!m.open) { MODAL.dirty = false; MODAL.tidy.splice(0).forEach((f) => f(true)); }   // a new pop-up: the one before is tidied first (its classes off); drawn again while open: keep what's changed
+  { const old = $("#modal-body"), body = old.cloneNode(false); old.replaceWith(body); wireModalFrame(body); }   // a fresh frame: no listeners from earlier pop-ups
   $("#modal-body").removeAttribute("data-nodirty");   // a pop-up whose choices aren't changes to save sets it
   $("#modal-body").innerHTML = html;
   if (nodirty) $("#modal-body").dataset.nodirty = "";
   const cs = cls.split(/\s+/).filter(Boolean);
   if (cs.length) m.classList.add(...cs);
-  if (cs.length || onClose) m.addEventListener("close", () => { m.classList.remove(...cs); onClose?.(); }, { once: true });
+  // (2026-12-02) its tidy-up runs when it really closes: a "close" event that arrives after another pop-up already
+  // opened (one closed just before this one was drawn) is the earlier pop-up's, not this one's
+  if (cs.length || onClose) {
+    const done = (force) => { if (!force && m.open) return; m.removeEventListener("close", onEv); MODAL.tidy = MODAL.tidy.filter((f) => f !== done); m.classList.remove(...cs); onClose?.(); };
+    const onEv = () => done(false);
+    m.addEventListener("close", onEv); MODAL.tidy.push(done);
+  }
   $("#modal-body").onsubmit = async (e) => {
     if (e.submitter?.value === "cancel") { if (modalDirty()) { e.preventDefault(); closeModal(); } return; }
     e.preventDefault();

@@ -45,7 +45,7 @@ The fastest way to make a whole video: **write it as one JSON document and impor
 
 **Overlaps (2026-12-01).** The import check (`…/import` without `apply`, and `POST /api/reels/import`) estimates where each scene's characters (and things placed by hand, with x and y) end up, from the template's cast, the scene's own cast and layers, and each picture's measured footprint (media.md: `fit`, the drawing as it stands; a rigged one's `fit.reach`, a swung sword, isn't counted since 2026-12-01: a sword passing over someone in a fight isn't two people standing in each other), and reports each pair that covers the other as an issue `scenes[i].overlap[k]`: “characters.0 (Ranveer) overlaps characters.1 (Bhola) by 8% of the frame's width”, with choices **`apart`** (the default: each moved away, into the scene's `images.layers` x, each kept wholly inside the frame; when there's no room for that, **`smaller`** is the default and `apart` changes nothing), **`smaller`** (both sizes, into its layers) or **`keep`**. A check of a document that adds its own images (`images` with `picture`) measures the pictures they will have, the same as the import itself. Compile draws each scene and measures the same at the moment everyone is in, and asks before compiling when something overlaps. **When it's meant** (a crowd in rows, a thing held or worn), set **`overlap_ok: true`** on the cast member (`cast.characters[n]`, `cast.things.items[n]`) or on the scene's layer (`images.layers["characters.0"]`). Plan the cast so they don't: two characters at size 52 stand about 29% of the frame's width apart in the frame (each 1:2 box is 52 × 16/9 / 2 ≈ 46% of the frame's width at most); a broad character or a raised sword needs more. Subtitles and big text are always drawn above the cast (since 2026-12-01; before, a cast given its own front-to-back order covered them).
 
-**Only the video's or project's own (2026-12-01).** A scene only uses what is its video's or its project's own: its pictures (`images.place`, `characters`, `things`) are their cards (a Catalog picture that one of those cards uses also counts), its `bg.video` is one of their video cards, and its own `elements` are ready ones from their Components → Elements (the same action and picture; settings and moves may differ) or its template's own. In an import, anything else is an issue with the choices **add** (the default: made a card, a video card or a ready element of this video) or **skip** (left out of the scene). Through the API (`POST /api/reels/<id>/clips/<cid>`) it's refused with a 400 that says how to add it. Older scenes that have one anyway don't show it (nor count it as missing). So: add to the video first (`POST /api/reels/<id>/images {kind, name}` then `POST /api/reels/<id>/images/<card>/image?from_image=<image id>`; `POST /api/reels/<id>/videos {video, name}`; the video's `elements`), then use it.
+**Only the video's or project's own (2026-12-01).** A scene only uses what is its video's or its project's own: its pictures (`images.place`, `characters`, `things`) are their cards (a Catalog picture that one of those cards uses also counts), its `bg.video` is one of their video cards, and its own `elements` are ready ones from their Components → BG Elements (the same action and picture; settings and moves may differ) or its template's own. In an import, anything else is an issue with the choices **add** (the default: made a card, a video card or a ready element of this video) or **skip** (left out of the scene). Through the API (`POST /api/reels/<id>/clips/<cid>`) it's refused with a 400 that says how to add it. Older scenes that have one anyway don't show it (nor count it as missing). So: add to the video first (`POST /api/reels/<id>/images {kind, name}` then `POST /api/reels/<id>/images/<card>/image?from_image=<image id>`; `POST /api/reels/<id>/videos {video, name}`; the video's `elements`), then use it.
 
 **Background elements across a cut (2026-12-01).** A scene's background element (`elements[n]`) with the same `element` (block) and `image` (picture card) as one of the scene before's carries on from where it was (positions, paths, phases and its own movements). Its `carry` chooses: `"place"` (default, left out: only when the scene keeps the place, `bg.same`), `"any"` or `"never"`.
 
@@ -81,7 +81,7 @@ The first position is the rest; the studio hides the others until a movement sho
 
 **Components (2026-11-30):** a project's page tabs are Videos, Default settings, Branding, Components (Images, Videos, Audio) and User instructions (Instructions and Creation style). `project.audios` lists sounds from Catalog → Audios the project uses (`POST /api/projects {id, audios}`); prefer them for its music.
 
-**Background elements in documents (2026-12-01):** a video document's `elements` = the video's ready background elements (Components → Elements: `[{name, element, image, settings?, moves?}]`), and a scene's `elements` = that scene's own (instead of its template's; `[]` = none, `null` = the template's). A project document's `project.elements` = the project's ready ones. Actions (BG elements blocks), pictures and movements by name or id. For different pictures in one background, add the same action several times, each with its own picture. A rigged picture's parts can move (`moves`). The full guide: [templates.md](templates.md) 4c.
+**Background elements in documents (2026-12-01):** a video document's `elements` = the video's ready background elements (Components → BG Elements: `[{name, element, image, settings?, moves?}]`), and a scene's `elements` = that scene's own (instead of its template's; `[]` = none, `null` = the template's). A project document's `project.elements` = the project's ready ones. Actions (BG elements blocks), pictures and movements by name or id. For different pictures in one background, add the same action several times, each with its own picture. A rigged picture's parts can move (`moves`). The full guide: [templates.md](templates.md) 4c.
 
 ## Projects: voices, creation style, instructions
 
@@ -107,3 +107,26 @@ A scene's `images` is `{place?, characters?: [up to 20], things?: [up to 30], th
 **2026-12-02 (import rules):** a scene id named twice: the second goes into the next scene; characters and things named for a scene are added to its own (up to 20 and 30); two video cards with one name: the second is left out; appending counts the video's scenes toward 200; a scene's block picture settings (a background's picture) must be the video's or project's own pictures (the import asks to add them). The layer rules in video-format.json now match the server (x −150…250; characters' y −30…60; things' y −150…250; `overlap_ok`, `carry`).
 
 **2026-12-02:** a video's settings also take `voice_volume` (50–300 %) and `loudness` (`off` or `normal`).
+
+**2026-12-02:** `images.layers` also takes `text` and `captions` ({z, hide} only). A scene's `voice_pick` can name the video's own voices (its `voices`) or the project's. `bg.motion: []` keeps "no motion" over the template's own `bg_motion`.
+
+**2026-12-02:** `images.layers.text` / `captions` also take `x`, `y`: the centre, 0–100 % across and down.
+
+## Voices and their effects (2026-12-02)
+
+A project's voice cards (`project.voices` in a project file; `POST /api/projects {id, voices}`) and a **video's own** (`voices` at the top of a video document; `POST /api/reels/<id> {voices}`) can each carry **`effects`**: the voice studio's settings, put on every voice that card makes, right after it's made and before its words are timed. Write only what differs from "as made":
+
+```json
+"voices": [
+  {"name": "Narrator", "model": "lm-goonj", "voice": "hi_atul", "default": true,
+   "effects": {"clean": {"trim_silence": true, "rumble": true, "denoise": "light", "compress": true, "normalize": true},
+               "voice": {"pitch": -2, "bass": 3, "echo": "room"}}},
+  {"name": "Messenger", "effects": {"voice": {"look": "radio"}}},
+  {"name": "Bard", "effects": {"voice": {"autotune": "soft", "key": "auto", "scale": "auto"}}}
+]
+```
+
+- `clean`: `trim_silence`, `denoise` (off | light | strong), `rumble`, `gate`, `deess`, `compress`, `normalize` (booleans unless said).
+- `voice`: `pitch` (-12…12 semitones, its speed kept), `speed` (0.5…2, its pitch kept), `bass`, `treble` (-10…10 dB), `echo` (none | room | hall | cave), `look` (none | radio | telephone | robot), `autotune` (off | soft | hard) with `key` (auto | C … B) and `scale` (auto | chromatic | major | minor).
+- A scene's `voice_pick` names a card (the video's own first, then the project's). The check (`POST /api/reels/import` without `apply`) reports a bad `effects` and leaves the voices out.
+- All of it is light audio work on this Mac (ffmpeg), no AI model. A voice made before the effects changed keeps how it was: mark the scenes `voice_remake: true` to make them again.

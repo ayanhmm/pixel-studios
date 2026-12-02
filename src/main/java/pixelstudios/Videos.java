@@ -324,7 +324,8 @@ final class Videos {
             if (U.num(m, "start") > 0) out.put("start", U.round2(U.num(m, "start")));
         }
         List<String> mo = motions(m.get("motion"));
-        if (mo != null && !mo.isEmpty()) out.put("motion", new ArrayList<Object>(mo));
+        // (2026-12-02) a list kept even empty: the scene's own "no motion" over its template's Backgrounds → Motion on top
+        if (mo != null && (!mo.isEmpty() || m.get("motion") instanceof List)) out.put("motion", new ArrayList<Object>(mo));
         return out;
     }
 
