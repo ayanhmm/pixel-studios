@@ -46,7 +46,7 @@ final class Cutout {
             if (q.upload() == null || !Images.EXT.contains(Main.ext(Path.of(q.filename())))) return Api.Resp.err(400, "Choose the picture the site gave you.");
             String via = q.query().getOrDefault("via", U.str(U.map(parent.get("cutout_wait")), "site"));
             synchronized (Store.LOCK) {
-                try { return Api.Resp.ok(U.obj("image", Library.imageOut(keep(parent, q.upload(), q.filename(), via)))); }
+                try { Map<String, Object> k = keep(parent, q.upload(), q.filename(), via); return Api.Resp.ok(U.obj("image", Library.imageOut(parent), "variant", k.get("variant"))); }
                 catch (IllegalArgumentException e) { return Api.Resp.err(400, e.getMessage()); }
             }
         }
@@ -65,7 +65,7 @@ final class Cutout {
                 if (!Boolean.TRUE.equals(Transparency.ofBytes(png))) return Api.Resp.err(502, U.str(local, "name") + " answered, but what came back still has its background.");
                 tmp = Files.createTempFile("pixel-cutout-", ".png");
                 Files.write(tmp, png);
-                synchronized (Store.LOCK) { return Api.Resp.ok(U.obj("image", Library.imageOut(keep(parent, tmp, "cutout.png", via)))); }
+                synchronized (Store.LOCK) { Map<String, Object> k = keep(parent, tmp, "cutout.png", via); return Api.Resp.ok(U.obj("image", Library.imageOut(parent), "variant", k.get("variant"))); }
             } catch (IllegalArgumentException e) {
                 return Api.Resp.err(400, e.getMessage());
             } catch (IOException e) {
@@ -91,23 +91,18 @@ final class Cutout {
         return switch (Main.ext(f)) { case ".png" -> "image/png"; case ".webp" -> "image/webp"; case ".gif" -> "image/gif"; default -> "image/jpeg"; };
     }
 
-    /** Keeps a cut-out of parent (from file) as a hidden picture beside it. Under the lock. */
+    /** Keeps a cut-out of parent (from file) as its variant "No background" (2026-12-03; before, a hidden picture
+     *  beside it). Returns {id: the picture's, variant: the new variant's id, name, file}. Under the lock. */
     static Map<String, Object> keep(Map<String, Object> parent, Path file, String filename, String via) throws IOException {
         String name = U.str(parent, "name");
         String saved = Images.save(file, filename, "library", name + " (no background)", 2048);
-        List<Object> tags = new ArrayList<>(List.of(TAG));
         String by = removerName(via);
-        Map<String, Object> img = Library.addImage(name, saved, by.isBlank() ? "background removal" : "background removal: " + by, tags);   // who made it is its source
-        img.put("hidden", true);
-        img.put("parent", U.str(parent, "id"));
-        img.put("cutout_by", via);
-        img.put("transparent", true);
-        for (String k : List.of("description", "aliases", "license", "license_name", "license_url", "creator", "credit", "landing")) if (parent.get(k) != null) img.put(k, parent.get(k));
-        Store.writeJson(Library.imageDir().resolve(U.str(img, "id") + ".json"), img);
+        Map<String, Object> v = Variants.add(parent, Variants.freeName(parent, Variants.NO_BG), saved, by.isBlank() ? "background removal" : "background removal: " + by);   // who made it is its source
+        v.put("transparent", true);
+        v.put("cutout_by", via);
         parent.remove("cutout_wait");
-        save(parent);
-        Library.writeIndex();
-        return img;
+        Variants.save(parent);
+        return U.obj("id", U.str(parent, "id"), "variant", U.str(v, "id"), "name", name, "file", saved);
     }
 
     static String removerName(String via) {
@@ -130,11 +125,12 @@ final class Cutout {
         }
     }
 
-    /** The hidden cut-out of a picture, or null. */
+    /** A picture's newest variant without its background, or null. */
     static Map<String, Object> of(String parentId) {
-        Map<String, Object> best = null;
-        for (Map<String, Object> x : Store.IMAGES.values())
-            if (U.str(x, "parent").equals(parentId) && (best == null || U.str(x, "created").compareTo(U.str(best, "created")) > 0)) best = x;
+        Map<String, Object> img = Store.IMAGES.get(parentId), best = null;
+        if (img == null) return null;
+        for (Map<String, Object> v : Variants.list(img))
+            if (U.truthy(v, "cutout_by") && (best == null || U.str(v, "created").compareTo(U.str(best, "created")) > 0)) best = v;
         return best;
     }
 

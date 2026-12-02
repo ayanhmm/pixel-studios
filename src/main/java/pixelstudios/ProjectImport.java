@@ -122,6 +122,8 @@ final class ProjectImport {
             String pic = U.truthy(x, "picture") ? r.picture(String.valueOf(x.get("picture")), where + ".picture", name) : null;
             if ("skip-item".equals(pic)) return null;
             Map<String, Object> card = U.obj("name", name, "kind", kind, "notes", notes, "picture", pic == null || pic.equals("none") ? null : pic);
+            String var = pic == null || pic.equals("none") ? "" : r.cardVariant(x, where, name, pic);   // (2026-12-03) the card's own variant, by name
+            if (!var.isEmpty()) card.put("variant", var);
             if (x.get("gen") != null) {   // got from a prompt at Compile (Generate), as on a video's cards
                 String bad = Generate.specError(x.get("gen"), "image", kind);
                 if (bad != null) note("project." + where + ".gen", "project → " + name, bad + ": kept without it."); else card.put("gen", x.get("gen"));
@@ -202,7 +204,7 @@ final class ProjectImport {
                         : U.obj("kind", im.get("kind"), "name", im.get("name"), "notes", im.get("notes"), "gen", im.get("gen")), new byte[0], null, ""));
                 if (r == null || r.status() != 200) { failed("images", "common picture “" + U.str(im, "name") + "”", r); continue; }   // (2026-12-02 #20c)
                 if (im.get("picture") != null) {
-                    Api.Resp pr = Api.handleLocked(new Api.Req("POST", List.of("projects", pid, "images", U.str(U.map(r.body()), "id"), "image"), U.obj("from_image", im.get("picture")), new byte[0], null, ""));
+                    Api.Resp pr = Api.handleLocked(new Api.Req("POST", List.of("projects", pid, "images", U.str(U.map(r.body()), "id"), "image"), im.get("variant") == null ? U.obj("from_image", im.get("picture")) : U.obj("from_image", im.get("picture"), "variant", im.get("variant")), new byte[0], null, ""));
                     if (pr == null || pr.status() != 200) failed("images", "the picture of “" + U.str(im, "name") + "”", pr);
                 }
             }

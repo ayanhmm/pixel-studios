@@ -545,6 +545,10 @@
             "type": "string",
             "description": "Its picture from your images (Catalog → Images), by name or id."
           },
+          "variant": {
+            "type": "string",
+            "description": "(2026-12-03) Which variant of its picture this card shows, by name (Catalog → Images → ✎ → Variants: e.g. Battle armour, Night, No background); every scene shows it unless a scene picks another. Left out: its picture's default. Not one it has: an issue, with its variants to choose from."
+          },
           "gen": {
             "type": "object",
             "description": "Its ✨ Generate settings: its picture got from a prompt at Compile when it has none ({prompt, via, options?, tries?, on_fail?, score?, cutout?}; via and the source's options from /state → generators). See gen in the video format."

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "pixel-studios-video",
   "title": "A Pixel Studios video",
-  "description": "A whole video as one document: what the video editor's ⤒ Export gives and ⤓ Import takes (GET /api/reels/<id>/export, POST /api/reels/<id>/import). Every part is optional: what's left out stays as it is, and null clears a part. Pictures, sounds, templates and blocks are named by their name (or id) in the studio; a name that isn't found becomes an issue to fix before importing (pick the nearest one, add it without a picture, or leave it out), so nothing is imported half-understood. Only the video's or its project's own (2026-12-01): a scene's pictures must be the video's or project's cards (a Catalog picture one of those cards uses also counts), its bg.video one of their video cards, and its own elements ready ones from their Components → Elements (or its template's own). A picture, video or element named here that isn't is an issue: add it to this video (the default: a card, a video card or a ready element is made) or leave it out of the scene. Through the API such a scene is refused; one that has them anyway (older data) doesn't show them.",
+  "description": "A whole video as one document: what the video editor's \u2912 Export gives and \u2913 Import takes (GET /api/reels/<id>/export, POST /api/reels/<id>/import). Every part is optional: what's left out stays as it is, and null clears a part. Pictures, sounds, templates and blocks are named by their name (or id) in the studio; a name that isn't found becomes an issue to fix before importing (pick the nearest one, add it without a picture, or leave it out), so nothing is imported half-understood. Only the video's or its project's own (2026-12-01): a scene's pictures must be the video's or project's cards (a Catalog picture one of those cards uses also counts), its bg.video one of their video cards, and its own elements ready ones from their Components \u2192 Elements (or its template's own). A picture, video or element named here that isn't is an issue: add it to this video (the default: a card, a video card or a ready element is made) or leave it out of the scene. Through the API such a scene is refused; one that has them anyway (older data) doesn't show them.",
   "type": "object",
   "properties": {
     "format": {
@@ -42,12 +42,12 @@
             "hinglish",
             ""
           ],
-          "description": "Setup → Voice → Language: the narration's language."
+          "description": "Setup \u2192 Voice \u2192 Language: the narration's language."
         },
         "voice": {
           "type": "string",
           "maxLength": 80,
-          "description": "Setup → Voice → Voice: the voice's name (a voice model's voice, e.g. hi_meera, or any you type)."
+          "description": "Setup \u2192 Voice \u2192 Voice: the voice's name (a voice model's voice, e.g. hi_meera, or any you type)."
         },
         "voice_style": {
           "enum": [
@@ -55,41 +55,41 @@
             "expressive",
             ""
           ],
-          "description": "Setup → Voice → Voice made: plain (read in one go) or expressive (line by line, with emotions and pauses)."
+          "description": "Setup \u2192 Voice \u2192 Voice made: plain (read in one go) or expressive (line by line, with emotions and pauses)."
         },
         "voice_model": {
           "type": "string",
           "maxLength": 80,
-          "description": "Setup → Voice → Voice model: a locally hosted voice model's id (Connections → Audio)."
+          "description": "Setup \u2192 Voice \u2192 Voice model: a locally hosted voice model's id (Connections \u2192 Audio)."
         },
         "subtitles": {
           "type": [
             "boolean",
             "null"
           ],
-          "description": "Setup → Subtitles: true shows the narration on the video as it's spoken, false hides it."
+          "description": "Setup \u2192 Subtitles: true shows the narration on the video as it's spoken, false hides it."
         },
         "template": {
           "type": "string",
-          "description": "Setup → Visuals → Template: the template every scene uses unless it has its own (a template's name or id; Catalog → Templates)."
+          "description": "Setup \u2192 Visuals \u2192 Template: the template every scene uses unless it has its own (a template's name or id; Catalog \u2192 Templates)."
         },
         "camera": {
           "type": "string",
           "maxLength": 80,
-          "description": "Setup → Visuals → Camera: the camera move for every scene, e.g. slow push-in."
+          "description": "Setup \u2192 Visuals \u2192 Camera: the camera move for every scene, e.g. slow push-in."
         },
         "maker": {
           "type": "string",
-          "description": "Setup → Visuals → Scenes are made: site (the project's video site), render (from a template, on this Mac), custom (Claude writes the scene), or site:<site id>."
+          "description": "Setup \u2192 Visuals \u2192 Scenes are made: site (the project's video site), render (from a template, on this Mac), custom (Claude writes the scene), or site:<site id>."
         },
         "music_mood": {
           "type": "string",
           "maxLength": 80,
-          "description": "Setup → Visuals → Music mood, e.g. Calm."
+          "description": "Setup \u2192 Visuals \u2192 Music mood, e.g. Calm."
         },
         "sound": {
           "type": "string",
-          "description": "Setup → Visuals → Music (sound): a Sound block's name or id; empty = the template's."
+          "description": "Setup \u2192 Visuals \u2192 Music (sound): a Sound block's name or id; empty = the template's."
         }
       },
       "additionalProperties": false
@@ -99,7 +99,7 @@
       "items": {
         "type": "string"
       },
-      "description": "Components → Templates: the templates this video's scenes can use, next to the project's (names or ids). A scene's template list shows only these and the project's."
+      "description": "Components \u2192 Templates: the templates this video's scenes can use, next to the project's (names or ids). A scene's template list shows only these and the project's."
     },
     "captions": {
       "enum": [
@@ -107,32 +107,32 @@
         "site",
         null
       ],
-      "description": "Branding → Captions: none, a caption site (site), or null for the project's choice."
+      "description": "Branding \u2192 Captions: none, a caption site (site), or null for the project's choice."
     },
     "crop": {
       "type": [
         "object",
         "null"
       ],
-      "description": "Branding → Crop & watermark: one crop for every scene of this video, {top, bottom, left, right} in % of the picture; null = the project's."
+      "description": "Branding \u2192 Crop & watermark: one crop for every scene of this video, {top, bottom, left, right} in % of the picture; null = the project's."
     },
     "brand": {
       "type": [
         "object",
         "null"
       ],
-      "description": "Branding → Crop & watermark: this video's own watermarks (as the editor saves them); null = the project's."
+      "description": "Branding \u2192 Crop & watermark: this video's own watermarks (as the editor saves them); null = the project's."
     },
     "background_music": {
       "type": [
         "object",
         "null"
       ],
-      "description": "Components → Background music: one track under the whole video. null = none.",
+      "description": "Components \u2192 Background music: one track under the whole video. null = none.",
       "properties": {
         "track": {
           "type": "string",
-          "description": "One of your music tracks (Catalog → Audios), by name or id."
+          "description": "One of your music tracks (Catalog \u2192 Audios), by name or id."
         },
         "volume": {
           "type": "number",
@@ -159,7 +159,7 @@
         "object",
         "null"
       ],
-      "description": "Components → Audio: music and voiceovers mixed in when you compile. null = the project's.",
+      "description": "Components \u2192 Audio: music and voiceovers mixed in when you compile. null = the project's.",
       "properties": {
         "clip_volume": {
           "type": "number",
@@ -176,7 +176,7 @@
             "properties": {
               "track": {
                 "type": "string",
-                "description": "One of your sounds (Catalog → Audios), by name or id."
+                "description": "One of your sounds (Catalog \u2192 Audios), by name or id."
               },
               "volume": {
                 "type": "number",
@@ -220,7 +220,7 @@
     },
     "images": {
       "type": "array",
-      "description": "Components → Images: the video's characters, places and things (cards). Matched by name to the video's own (changed) or added. A scene names them in its images (place, characters, things), by name or by the id given here.",
+      "description": "Components \u2192 Images: the video's characters, places and things (cards). Matched by name to the video's own (changed) or added. A scene names them in its images (place, characters, things), by name or by the id given here.",
       "items": {
         "type": "object",
         "required": [
@@ -247,7 +247,11 @@
           },
           "picture": {
             "type": "string",
-            "description": "Its picture: one of your images (Catalog → Images), by name or id. Not found: it's added without a picture (pick or make one later), or you choose another."
+            "description": "Its picture: one of your images (Catalog \u2192 Images), by name or id. Not found: it's added without a picture (pick or make one later), or you choose another."
+          },
+          "variant": {
+            "type": "string",
+            "description": "(2026-12-03) Which variant of its picture this card shows, by name (Catalog \u2192 Images \u2192 \u270e \u2192 Variants: e.g. Battle armour, Night, No background); every scene shows it unless a scene picks another. Left out: its picture's default. Not one it has: an issue, with its variants to choose from."
           },
           "id": {
             "type": "string",
@@ -255,7 +259,7 @@
           },
           "gen": {
             "type": "object",
-            "description": "Got from a prompt at Compile (✨ Generate on the card), when the card has no file yet. via is one of /state → generators (a search: wikimedia-commons, openverse-images, lottiefiles for characters and things, wikimedia-commons-videos for a video card; or a picture model on this Mac). options are that source's own (generators[].options, e.g. Commons {type: \"svg\"}). score and cutout name tools on this Mac.",
+            "description": "Got from a prompt at Compile (\u2728 Generate on the card), when the card has no file yet. via is one of /state \u2192 generators (a search: wikimedia-commons, openverse-images, lottiefiles for characters and things, wikimedia-commons-videos for a video card; or a picture model on this Mac). options are that source's own (generators[].options, e.g. Commons {type: \"svg\"}). score and cutout name tools on this Mac.",
             "required": [
               "prompt",
               "via"
@@ -307,7 +311,7 @@
     },
     "videos": {
       "type": "array",
-      "description": "Components → Videos: this video's video cards, which scenes play behind them (bg.video, by the card's name or the id given here), next to the project's. A plain name is a video from Catalog → Videos made into a card.",
+      "description": "Components \u2192 Videos: this video's video cards, which scenes play behind them (bg.video, by the card's name or the id given here), next to the project's. A plain name is a video from Catalog \u2192 Videos made into a card.",
       "items": {
         "oneOf": [
           {
@@ -331,11 +335,11 @@
               },
               "video": {
                 "type": "string",
-                "description": "A video from Catalog → Videos, by name or id. Left out: the card has none yet (gen makes one at Compile)."
+                "description": "A video from Catalog \u2192 Videos, by name or id. Left out: the card has none yet (gen makes one at Compile)."
               },
               "gen": {
                 "type": "object",
-                "description": "Got from a prompt at Compile (✨ Generate on the card), when the card has no file yet. via is one of /state → generators (a search: wikimedia-commons, openverse-images, lottiefiles for characters and things, wikimedia-commons-videos for a video card; or a picture model on this Mac). options are that source's own (generators[].options, e.g. Commons {type: \"svg\"}). score and cutout name tools on this Mac.",
+                "description": "Got from a prompt at Compile (\u2728 Generate on the card), when the card has no file yet. via is one of /state \u2192 generators (a search: wikimedia-commons, openverse-images, lottiefiles for characters and things, wikimedia-commons-videos for a video card; or a picture model on this Mac). options are that source's own (generators[].options, e.g. Commons {type: \"svg\"}). score and cutout name tools on this Mac.",
                 "required": [
                   "prompt",
                   "via"
@@ -389,35 +393,35 @@
     },
     "elements": {
       "type": "array",
-      "description": "Components → Elements (2026-12-01): this video's own ready background elements (a picture with an action: birds flying across, stars twinkling, the sun shining), each with a name; at most 40. Its scenes' template pop-ups offer them first (Background → Elements). They aren't drawn by themselves: a scene shows the elements of its template, or its own (scenes[].elements).",
+      "description": "Components \u2192 Elements (2026-12-01): this video's own ready background elements (a picture with an action: birds flying across, stars twinkling, the sun shining), each with a name; at most 40. Its scenes' template pop-ups offer them first (Background \u2192 Elements). They aren't drawn by themselves: a scene shows the elements of its template, or its own (scenes[].elements).",
       "items": {
         "type": "object",
         "properties": {
           "name": {
             "type": "string",
-            "description": "Its name here (Crows, Night stars…), shown when a scene picks it."
+            "description": "Its name here (Crows, Night stars\u2026), shown when a scene picks it."
           },
           "element": {
             "type": "string",
-            "description": "What it does: a BG elements action by name or id (Flying across / el-fly, Drifting slowly, Twinkling, Shining, Falling, Rising, Floating in place, Swaying, Turning, Flickering, or your own from Catalog → Template blocks → BG elements)."
+            "description": "What it does: a BG elements action by name or id (Flying across / el-fly, Drifting slowly, Twinkling, Shining, Falling, Rising, Floating in place, Swaying, Turning, Flickering, or your own from Catalog \u2192 Template blocks \u2192 BG elements)."
           },
           "image": {
             "type": "string",
-            "description": "Its picture: one of your images (Catalog → Images) by name or id, best with a see-through background. Without one it isn't drawn. For different pictures in one sky (a crow and a sparrow), add the same action twice, each with its own picture."
+            "description": "Its picture: one of your images (Catalog \u2192 Images) by name or id, best with a see-through background. Without one it isn't drawn. For different pictures in one sky (a crow and a sparrow), add the same action twice, each with its own picture."
           },
           "settings": {
             "type": "object",
-            "description": "Its action's settings (each action has the ones that fit): count (1–40 copies), size (% wide), x_from/x_to and y_from/y_to (the area, % across and down), duration (s), amount, direction, spin, mirror, glow, opacity. Left out: the action's own."
+            "description": "Its action's settings (each action has the ones that fit): count (1\u201340 copies), size (% wide), x_from/x_to and y_from/y_to (the area, % across and down), duration (s), amount, direction, spin, mirror, glow, opacity. Left out: the action's own."
           },
           "moves": {
             "type": "array",
-            "description": "Only for a rigged picture (parts named ps-wing-l, ps-tail…): movements its parts do all the time, each copy a little out of step (at most 4). Its picture's own Movements (✎ Edit → Movements, idle loops) play too.",
+            "description": "Only for a rigged picture (parts named ps-wing-l, ps-tail\u2026): movements its parts do all the time, each copy a little out of step (at most 4). Its picture's own Movements (\u270e Edit \u2192 Movements, idle loops) play too.",
             "items": {
               "type": "object",
               "properties": {
                 "movement": {
                   "type": "string",
-                  "description": "A movement from Catalog → Templates → Movements, by name or id (Flap, Wag tail…)."
+                  "description": "A movement from Catalog \u2192 Templates \u2192 Movements, by name or id (Flap, Wag tail\u2026)."
                 },
                 "speed": {
                   "type": "number",
@@ -440,7 +444,7 @@
     "voices": {
       "type": "array",
       "maxItems": 12,
-      "description": "(2026-12-02) The video's own voice cards (its Setup → Voice), as a project's: named voices (a voice model, its voice, style, speed, language, a note, and effects: the voice studio's settings put on every voice it makes). Its scenes' voice_pick may name them (the video's first, then the project's); a scene without a pick speaks with this video's ★ default, else the project's. [] = none of its own.",
+      "description": "(2026-12-02) The video's own voice cards (its Setup \u2192 Voice), as a project's: named voices (a voice model, its voice, style, speed, language, a note, and effects: the voice studio's settings put on every voice it makes). Its scenes' voice_pick may name them (the video's first, then the project's); a scene without a pick speaks with this video's \u2605 default, else the project's. [] = none of its own.",
       "items": {
         "type": "object",
         "required": [
@@ -453,7 +457,7 @@
           },
           "model": {
             "type": "string",
-            "description": "a voice model's id (Connections → Audio based); empty = the project's"
+            "description": "a voice model's id (Connections \u2192 Audio based); empty = the project's"
           },
           "voice": {
             "type": "string"
@@ -647,35 +651,35 @@
           "narration": {
             "type": "string",
             "maxLength": 3000,
-            "description": "Scene tab → Narration: the words spoken (Hindi in Devanagari, English in English letters)."
+            "description": "Scene tab \u2192 Narration: the words spoken (Hindi in Devanagari, English in English letters)."
           },
           "on_screen_text": {
             "type": "string",
             "maxLength": 300,
-            "description": "Scene tab → On-screen text: big words or a caption shown."
+            "description": "Scene tab \u2192 On-screen text: big words or a caption shown."
           },
           "camera": {
             "type": "string",
             "maxLength": 80,
-            "description": "Scene tab → Camera: its own camera move."
+            "description": "Scene tab \u2192 Camera: its own camera move."
           },
           "length": {
             "type": "number",
             "minimum": 0.5,
             "maximum": 600,
-            "description": "Scene tab → Length in seconds; left out = the narration's length."
+            "description": "Scene tab \u2192 Length in seconds; left out = the narration's length."
           },
           "maker": {
             "type": "string",
-            "description": "Scene tab → Made: site, render, custom or site:<site id>; left out = the video's."
+            "description": "Scene tab \u2192 Made: site, render, custom or site:<site id>; left out = the video's."
           },
           "template": {
             "type": "string",
-            "description": "Scene tab → Template: its own template (name or id). Only the video's and project's templates are offered in the editor: add others in templates first."
+            "description": "Scene tab \u2192 Template: its own template (name or id). Only the video's and project's templates are offered in the editor: add others in templates first."
           },
           "overrides": {
             "type": "object",
-            "description": "✎ Change the template for this scene only (a pop-up in the Scene tab): {slot: block}, e.g. {\"things\": \"Spread evenly\"} or {\"transition\": \"Crossfade\"} (how this scene goes into the next one; without it, the template's). Slots: layout, background, character, things, big_text, captions, camera, transition, sound."
+            "description": "\u270e Change the template for this scene only (a pop-up in the Scene tab): {slot: block}, e.g. {\"things\": \"Spread evenly\"} or {\"transition\": \"Crossfade\"} (how this scene goes into the next one; without it, the template's). Slots: layout, background, character, things, big_text, captions, camera, transition, sound."
           },
           "template_settings": {
             "type": "object",
@@ -690,11 +694,11 @@
           },
           "images": {
             "type": "object",
-            "description": "Images tab: this scene's place, characters and things: the video's or project's cards (by name, or by the id the document gives a card), even before they have a picture (Compile generates a card with gen first), or your images (Catalog → Images) by name or id. Given, it replaces the scene's pictures as a whole ({} or null clears them). Only the video's or project's own (2026-12-01): a picture from your images that isn't one of their cards is an issue: add it to the video's images (the default) or leave it out of the scene.",
+            "description": "Images tab: this scene's place, characters and things: the video's or project's cards (by name, or by the id the document gives a card), even before they have a picture (Compile generates a card with gen first), or your images (Catalog \u2192 Images) by name or id. Given, it replaces the scene's pictures as a whole ({} or null clears them). Only the video's or project's own (2026-12-01): a picture from your images that isn't one of their cards is an issue: add it to the video's images (the default) or leave it out of the scene.",
             "properties": {
               "place": {
                 "type": "string",
-                "description": "BG tab → Picture: the scene's background (its place). A bg.video, when given, is shown instead."
+                "description": "BG tab \u2192 Picture: the scene's background (its place). A bg.video, when given, is shown instead."
               },
               "characters": {
                 "type": "array",
@@ -702,7 +706,7 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "👤 Characters: the first one speaks. Up to 20: more than its template shows are drawn too (spread evenly, a little smaller); place each with layers."
+                "description": "\ud83d\udc64 Characters: the first one speaks. Up to 20: more than its template shows are drawn too (spread evenly, a little smaller); place each with layers."
               },
               "things": {
                 "type": "array",
@@ -710,7 +714,7 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "◆ Things: up to 30; more than the template's Things block shows are spread out as best they fit (place each with layers)."
+                "description": "\u25c6 Things: up to 30; more than the template's Things block shows are spread out as best they fit (place each with layers)."
               },
               "thing_sizes": {
                 "type": "array",
@@ -724,41 +728,233 @@
               },
               "morphs": {
                 "type": "object",
-                "description": "How each of these pictures looks in this scene (Images tab → ◐ Morph), applied while it's drawn: {\"place\" | \"characters.<n>\" | \"things.<n>\": {brightness: -80 to 80 (darken / brighten), blur: 0 to 20 (soften), saturation: -100 to 100, contrast: -60 to 60, grayscale: 0 to 100, tint: \"#rrggbb\", tint_amount: 0 to 100, vignette: 0 to 100 (dark edges, the place only), focus_x and focus_y: 0 to 100 (which part of the place stays in the frame; 50 = the middle), flip: true (mirror it), preset?: readable | calm | pop | tinted | bw}}. Readable background = {brightness: -35, blur: 3}: text reads well over a photo.",
+                "description": "How each of these pictures looks in this scene (Images tab \u2192 \u25d0 Morph), applied while it's drawn: {\"place\" | \"characters.<n>\" | \"things.<n>\": {brightness: -80 to 80 (darken / brighten), blur: 0 to 20 (soften), saturation: -100 to 100, contrast: -60 to 60, grayscale: 0 to 100, tint: \"#rrggbb\", tint_amount: 0 to 100, vignette: 0 to 100 (dark edges, the place only), focus_x and focus_y: 0 to 100 (which part of the place stays in the frame; 50 = the middle), flip: true (mirror it), preset?: readable | calm | pop | tinted | bw}}. Readable background = {brightness: -35, blur: 3}: text reads well over a photo.",
                 "additionalProperties": {
                   "type": "object"
                 }
               },
+              "variants": {
+                "type": "object",
+                "description": "(2026-12-03) \ud83c\udfad Variant: which version of each picture this scene shows, and the moments it changes to another (the lamp goes out, armour on, night falls). {\"place\" | \"characters.<n>\" | \"things.<n>\": \"<variant name>\" or {use?: \"<variant name>\", switch?: [{to: \"<variant name>\", when, offset?}] (at most 6)}}. when is a moment as an SFX's (start, end, text, word:first, word:last, word:<n>, in:characters.<n>, action:characters.<n>.<k>\u2026), offset -5 to 30 s. Left out: as its card shows it. Names are the picture's own variants (Catalog \u2192 Images \u2192 \u270e \u2192 Variants, or image-index.json \u2192 variants); one it doesn't have is an issue with its variants to choose from. A rigged picture's variants have its parts, so its movements play on every one. (2026-12-03, later) Each switch may have style (cut, the default | fade: the two cross over | flash: a burst of light) and duration (0.1\u20135 s; fade 0.8, flash 0.4 when left out). The key \"all\" is the whole scene: {all: {switch: [{to: \"<variant name>\", when, offset?, style?, duration?}]}}: every picture with a variant of that name changes to it (night falls). Each change is a moment others can follow: variant:<key>.<k> (e.g. variant:characters.0.0, variant:all.0) as an SFX's, a camera move's or an action's when. A picture the scene before also shows (the same card) starts as that scene ended it, unless use says otherwise.",
+                "additionalProperties": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "use": {
+                          "type": "string"
+                        },
+                        "switch": {
+                          "type": "array",
+                          "maxItems": 6,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "to",
+                              "when"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "to": {
+                                "type": "string"
+                              },
+                              "when": {
+                                "type": "string"
+                              },
+                              "offset": {
+                                "type": "number",
+                                "minimum": -5,
+                                "maximum": 30
+                              },
+                              "style": {
+                                "enum": [
+                                  "cut",
+                                  "fade",
+                                  "flash"
+                                ]
+                              },
+                              "duration": {
+                                "type": "number",
+                                "minimum": 0.1,
+                                "maximum": 5
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": [
+                  {
+                    "characters.0": "Battle armour"
+                  },
+                  {
+                    "things.1": {
+                      "use": "Lamp lit",
+                      "switch": [
+                        {
+                          "to": "Lamp off",
+                          "when": "word:6",
+                          "offset": 0.2
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "place": {
+                      "switch": [
+                        {
+                          "to": "Night",
+                          "when": "end",
+                          "offset": -2
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "all": {
+                      "switch": [
+                        {
+                          "to": "Night",
+                          "when": "end",
+                          "offset": -2,
+                          "style": "fade",
+                          "duration": 1.5
+                        }
+                      ]
+                    },
+                    "characters.0": {
+                      "switch": [
+                        {
+                          "to": "Battle armour",
+                          "when": "in:characters.0",
+                          "style": "flash"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
               "layers": {
                 "type": "object",
-                "description": "📐 Layers (the scene's template pop-up → Layers): where each picture ends up in this scene and which is in front, over what its template's cast says. Keys \"characters.<n>\" or \"things.<n>\" (in the order above). Each: {x: across, -150 to 250 % (off screen is fine); y: a character's how far it's raised (-30 to 60 %), a thing's how far down (-150 to 250 %); size: a character's height (5 to 150 %) or a thing's width (2 to 150 % of the frame); rotate: -180 to 180 degrees; opacity: 5 to 100 %; z: 0 to 99 (higher is in front; give every picture one to set the whole order); hide: true (left out of this scene); overlap_ok: true (it may overlap others: meant, like a crowd or a thing held); carry (characters only): place, any or never}. A thing given x and y is always drawn there. Leave a setting out for where the template puts it.",
+                "description": "\ud83d\udcd0 Layers (the scene's template pop-up \u2192 Layers): where each picture ends up in this scene and which is in front, over what its template's cast says. Keys \"characters.<n>\" or \"things.<n>\" (in the order above). Each: {x: across, -150 to 250 % (off screen is fine); y: a character's how far it's raised (-30 to 60 %), a thing's how far down (-150 to 250 %); size: a character's height (5 to 150 %) or a thing's width (2 to 150 % of the frame); rotate: -180 to 180 degrees; opacity: 5 to 100 %; z: 0 to 99 (higher is in front; give every picture one to set the whole order); hide: true (left out of this scene); overlap_ok: true (it may overlap others: meant, like a crowd or a thing held); carry (characters only): place, any or never}. A thing given x and y is always drawn there. Leave a setting out for where the template puts it.",
                 "patternProperties": {
                   "^characters\\.\\d{1,2}$": {
                     "type": "object",
                     "properties": {
-                      "x": { "type": "number", "minimum": -150, "maximum": 250 },
-                      "y": { "type": "number", "minimum": -30, "maximum": 60, "description": "how far it's raised (its lift)" },
-                      "size": { "type": "number", "minimum": 5, "maximum": 150 },
-                      "rotate": { "type": "number", "minimum": -180, "maximum": 180 },
-                      "opacity": { "type": "number", "minimum": 5, "maximum": 100 },
-                      "z": { "type": "number", "minimum": 0, "maximum": 99 },
-                      "hide": { "type": "boolean" },
-                      "overlap_ok": { "type": "boolean" },
-                      "carry": { "enum": ["place", "any", "never"], "description": "its loops going on from the scene before: when the place stays (place, the default), at any cut (any), or start fresh (never)" }
+                      "x": {
+                        "type": "number",
+                        "minimum": -150,
+                        "maximum": 250
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": -30,
+                        "maximum": 60,
+                        "description": "how far it's raised (its lift)"
+                      },
+                      "size": {
+                        "type": "number",
+                        "minimum": 5,
+                        "maximum": 150
+                      },
+                      "rotate": {
+                        "type": "number",
+                        "minimum": -180,
+                        "maximum": 180
+                      },
+                      "opacity": {
+                        "type": "number",
+                        "minimum": 5,
+                        "maximum": 100
+                      },
+                      "z": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 99
+                      },
+                      "hide": {
+                        "type": "boolean"
+                      },
+                      "overlap_ok": {
+                        "type": "boolean"
+                      },
+                      "carry": {
+                        "enum": [
+                          "place",
+                          "any",
+                          "never"
+                        ],
+                        "description": "its loops going on from the scene before: when the place stays (place, the default), at any cut (any), or start fresh (never)"
+                      },
+                      "faces": {
+                        "enum": [
+                          "left",
+                          "right",
+                          "as drawn"
+                        ],
+                        "description": "(2026-12-03) which way it looks in this scene, whatever its place (wins over its cast's faces; a picture drawn looking left is mirrored to look right)"
+                      },
+                      "talks": {
+                        "type": "boolean",
+                        "description": "(2026-12-03) its mouth moves with the words in this scene; when no character says, the first one talks"
+                      }
                     },
                     "additionalProperties": false
                   },
                   "^things\\.\\d{1,2}$": {
                     "type": "object",
                     "properties": {
-                      "x": { "type": "number", "minimum": -150, "maximum": 250 },
-                      "y": { "type": "number", "minimum": -150, "maximum": 250, "description": "how far down" },
-                      "size": { "type": "number", "minimum": 2, "maximum": 150 },
-                      "rotate": { "type": "number", "minimum": -180, "maximum": 180 },
-                      "opacity": { "type": "number", "minimum": 5, "maximum": 100 },
-                      "z": { "type": "number", "minimum": 0, "maximum": 99 },
-                      "hide": { "type": "boolean" },
-                      "overlap_ok": { "type": "boolean" }
+                      "x": {
+                        "type": "number",
+                        "minimum": -150,
+                        "maximum": 250
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": -150,
+                        "maximum": 250,
+                        "description": "how far down"
+                      },
+                      "size": {
+                        "type": "number",
+                        "minimum": 2,
+                        "maximum": 150
+                      },
+                      "rotate": {
+                        "type": "number",
+                        "minimum": -180,
+                        "maximum": 180
+                      },
+                      "opacity": {
+                        "type": "number",
+                        "minimum": 5,
+                        "maximum": 100
+                      },
+                      "z": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 99
+                      },
+                      "hide": {
+                        "type": "boolean"
+                      },
+                      "overlap_ok": {
+                        "type": "boolean"
+                      },
+                      "faces": {
+                        "enum": [
+                          "left",
+                          "right",
+                          "as drawn"
+                        ],
+                        "description": "(2026-12-03) which way it looks in this scene"
+                      }
                     },
                     "additionalProperties": false
                   }
@@ -767,13 +963,55 @@
                   "text": {
                     "type": "object",
                     "description": "(2026-12-02) The big text's place in the order (z: 0 to 99, higher is in front; without one it's in front of every picture), or hidden in this scene.",
-                    "properties": { "x": { "type": "number", "minimum": 0, "maximum": 100, "description": "its centre, % across" }, "y": { "type": "number", "minimum": 0, "maximum": 100, "description": "its centre, % down" }, "z": { "type": "number", "minimum": 0, "maximum": 99 }, "hide": { "type": "boolean" } },
+                    "properties": {
+                      "x": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "its centre, % across"
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "its centre, % down"
+                      },
+                      "z": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 99
+                      },
+                      "hide": {
+                        "type": "boolean"
+                      }
+                    },
                     "additionalProperties": false
                   },
                   "captions": {
                     "type": "object",
                     "description": "(2026-12-02) The captions' place in the order (z: 0 to 99, higher is in front; without one they're in front of everything), or hidden in this scene.",
-                    "properties": { "x": { "type": "number", "minimum": 0, "maximum": 100, "description": "its centre, % across" }, "y": { "type": "number", "minimum": 0, "maximum": 100, "description": "its centre, % down" }, "z": { "type": "number", "minimum": 0, "maximum": 99 }, "hide": { "type": "boolean" } },
+                    "properties": {
+                      "x": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "its centre, % across"
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "its centre, % down"
+                      },
+                      "z": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 99
+                      },
+                      "hide": {
+                        "type": "boolean"
+                      }
+                    },
                     "additionalProperties": false
                   }
                 },
@@ -788,7 +1026,7 @@
             "properties": {
               "video": {
                 "type": "string",
-                "description": "A video card (the video's or project's, by name or the document's id; generated first at Compile when it has gen and no video yet), or a video from Catalog → Videos by name or id: played behind the scene, muted, looped to its length, with images.morphs.place as its look (darker, softer…). Only the video's or project's own (2026-12-01): a Catalog video that isn't one of their video cards is an issue: add it to the video's videos (the default) or leave it out."
+                "description": "A video card (the video's or project's, by name or the document's id; generated first at Compile when it has gen and no video yet), or a video from Catalog \u2192 Videos by name or id: played behind the scene, muted, looped to its length, with images.morphs.place as its look (darker, softer\u2026). Only the video's or project's own (2026-12-01): a Catalog video that isn't one of their video cards is an issue: add it to the video's videos (the default) or leave it out."
               },
               "start": {
                 "type": "number",
@@ -850,23 +1088,23 @@
           },
           "emotion": {
             "type": "string",
-            "description": "🎙 Voice (expressive voices): the scene's emotion."
+            "description": "\ud83c\udf99 Voice (expressive voices): the scene's emotion."
           },
           "intensity": {
             "type": "number",
-            "description": "🎙 Voice: how strong the emotion is."
+            "description": "\ud83c\udf99 Voice: how strong the emotion is."
           },
           "speed": {
             "type": "number",
-            "description": "🎙 Voice: how fast it's spoken."
+            "description": "\ud83c\udf99 Voice: how fast it's spoken."
           },
           "pause_after": {
             "type": "number",
-            "description": "🎙 Voice: seconds of silence after it."
+            "description": "\ud83c\udf99 Voice: seconds of silence after it."
           },
           "lines": {
             "type": "array",
-            "description": "🎙 Voice: its narration line by line, [{text, emotion?, intensity?, speed?, pause_after?}] (at most 60)."
+            "description": "\ud83c\udf99 Voice: its narration line by line, [{text, emotion?, intensity?, speed?, pause_after?}] (at most 60)."
           },
           "edit": {
             "type": "object",
@@ -888,7 +1126,7 @@
           },
           "voice_pick": {
             "type": "string",
-            "description": "Who speaks this scene (its Voice tab → Speaks with): \"\" = the project's default voice, \"same\" = the same as the scene before (followed back), or one of the project's voices by name or id (its page → Default settings → Voice → Voices of this project). (2026-12-02) It may also name one of the video's own voices (top-level voices); the video's come first."
+            "description": "Who speaks this scene (its Voice tab \u2192 Speaks with): \"\" = the project's default voice, \"same\" = the same as the scene before (followed back), or one of the project's voices by name or id (its page \u2192 Default settings \u2192 Voice \u2192 Voices of this project). (2026-12-02) It may also name one of the video's own voices (top-level voices); the video's come first."
           },
           "sfx": {
             "type": [
@@ -896,7 +1134,7 @@
               "null"
             ],
             "maxItems": 12,
-            "description": "🔊 SFX: this scene's sound effects, each pinned to a moment, so they follow the scene when its length or template changes (its template pop-up → 🔊 SFX). Given, they replace its template's sounds ([] = none here); null = its template's. when: start | end | text (the big text appears) | word:first | word:last | word:<n> (the n-th spoken word, from 0) | enter | in | exit | path | pathend followed by :characters.<n> or :things.<n> (it starts coming in, is in, starts going out, starts or stops moving across). offset: seconds after that moment (-5 to 30); volume: 0 to 300 %. audio: a sound from Catalog → Audios by name (or id).",
+            "description": "\ud83d\udd0a SFX: this scene's sound effects, each pinned to a moment, so they follow the scene when its length or template changes (its template pop-up \u2192 \ud83d\udd0a SFX). Given, they replace its template's sounds ([] = none here); null = its template's. when: start | end | text (the big text appears) | word:first | word:last | word:<n> (the n-th spoken word, from 0) | enter | in | exit | path | pathend followed by :characters.<n> or :things.<n> (it starts coming in, is in, starts going out, starts or stops moving across). offset: seconds after that moment (-5 to 30); volume: 0 to 300 %. audio: a sound from Catalog \u2192 Audios by name (or id).",
             "items": {
               "type": "object",
               "required": [
@@ -929,38 +1167,38 @@
               "object",
               "null"
             ],
-            "description": "This scene's own cast (its template pop-up → 👥 Cast), instead of its template's: the same fields as a template's cast (agents/templates.md §4): characters [{x, lift, size, rotate, opacity, z, flip, delay, block, settings, moves, enter, exit, path}], things {count, items: [{x, y, size, rotate, opacity, z, move, delay, settings, enter, exit, path}]}. null = its template's. For a one-off position change, layers (in images) is lighter."
+            "description": "This scene's own cast (its template pop-up \u2192 \ud83d\udc65 Cast), instead of its template's: the same fields as a template's cast (agents/templates.md \u00a74): characters [{x, lift, size, rotate, opacity, z, flip, delay, block, settings, moves, enter, exit, path}], things {count, items: [{x, y, size, rotate, opacity, z, move, delay, settings, enter, exit, path}]}. null = its template's. For a one-off position change, layers (in images) is lighter."
           },
           "elements": {
             "type": [
               "array",
               "null"
             ],
-            "description": "This scene's own background elements, instead of its template's (at most 8; [] = none here; null or left out = the template's). Each as in elements, without a name. Only the video's or project's own (2026-12-01): each must be one of the video's or project's ready elements (Components → Elements, the same action and picture; its settings and moves may differ) or its template's; one that isn't is an issue: add it to the video's Components → Elements (the default) or leave it out.",
+            "description": "This scene's own background elements, instead of its template's (at most 8; [] = none here; null or left out = the template's). Each as in elements, without a name. Only the video's or project's own (2026-12-01): each must be one of the video's or project's ready elements (Components \u2192 Elements, the same action and picture; its settings and moves may differ) or its template's; one that isn't is an issue: add it to the video's Components \u2192 Elements (the default) or leave it out.",
             "items": {
               "type": "object",
               "properties": {
                 "element": {
                   "type": "string",
-                  "description": "What it does: a BG elements action by name or id (Flying across / el-fly, Drifting slowly, Twinkling, Shining, Falling, Rising, Floating in place, Swaying, Turning, Flickering, or your own from Catalog → Template blocks → BG elements)."
+                  "description": "What it does: a BG elements action by name or id (Flying across / el-fly, Drifting slowly, Twinkling, Shining, Falling, Rising, Floating in place, Swaying, Turning, Flickering, or your own from Catalog \u2192 Template blocks \u2192 BG elements)."
                 },
                 "image": {
                   "type": "string",
-                  "description": "Its picture: one of your images (Catalog → Images) by name or id, best with a see-through background. Without one it isn't drawn. For different pictures in one sky (a crow and a sparrow), add the same action twice, each with its own picture."
+                  "description": "Its picture: one of your images (Catalog \u2192 Images) by name or id, best with a see-through background. Without one it isn't drawn. For different pictures in one sky (a crow and a sparrow), add the same action twice, each with its own picture."
                 },
                 "settings": {
                   "type": "object",
-                  "description": "Its action's settings (each action has the ones that fit): count (1–40 copies), size (% wide), x_from/x_to and y_from/y_to (the area, % across and down), duration (s), amount, direction, spin, mirror, glow, opacity. Left out: the action's own."
+                  "description": "Its action's settings (each action has the ones that fit): count (1\u201340 copies), size (% wide), x_from/x_to and y_from/y_to (the area, % across and down), duration (s), amount, direction, spin, mirror, glow, opacity. Left out: the action's own."
                 },
                 "moves": {
                   "type": "array",
-                  "description": "Only for a rigged picture (parts named ps-wing-l, ps-tail…): movements its parts do all the time, each copy a little out of step (at most 4). Its picture's own Movements (✎ Edit → Movements, idle loops) play too.",
+                  "description": "Only for a rigged picture (parts named ps-wing-l, ps-tail\u2026): movements its parts do all the time, each copy a little out of step (at most 4). Its picture's own Movements (\u270e Edit \u2192 Movements, idle loops) play too.",
                   "items": {
                     "type": "object",
                     "properties": {
                       "movement": {
                         "type": "string",
-                        "description": "A movement from Catalog → Templates → Movements, by name or id (Flap, Wag tail…)."
+                        "description": "A movement from Catalog \u2192 Templates \u2192 Movements, by name or id (Flap, Wag tail\u2026)."
                       },
                       "speed": {
                         "type": "number",
@@ -976,6 +1214,10 @@
                 "note": {
                   "type": "string",
                   "description": "A note on how it should look (agents read it)."
+                },
+                "variant": {
+                  "type": "string",
+                  "description": "(2026-12-03) Shown only while the scene's place shows this variant (its name, e.g. Night, or its id): stars at night, birds by day. When the place changes variant at a moment (images.variants.place.switch), it comes and goes with it. Left out: always."
                 }
               }
             }

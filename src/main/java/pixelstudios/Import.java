@@ -99,7 +99,11 @@ final class Import {
         List<Object> imgs = new ArrayList<>();
         for (Map<String, Object> x : U.maps(reel.get("images"))) {
             Map<String, Object> o = U.obj("name", U.str(x, "name"), "kind", U.str(x, "kind"), "notes", U.str(x, "notes"));
-            if (U.truthy(x, "library") && Store.IMAGES.containsKey(U.str(x, "library"))) o.put("picture", imageRef(U.str(x, "library")));
+            if (U.truthy(x, "library") && Store.IMAGES.containsKey(U.str(x, "library"))) {
+                o.put("picture", imageRef(U.str(x, "library")));
+                Map<String, Object> var = Variants.find(Store.IMAGES.get(U.str(x, "library")), U.str(x, "variant"));   // (2026-12-03) the card's own variant
+                if (var != null) o.put("variant", U.str(var, "name"));
+            }
             if (x.get("gen") instanceof Map) o.put("gen", genOut(x.get("gen")));
             imgs.add(o);
         }
@@ -117,6 +121,7 @@ final class Import {
                 else if (k.equals("images")) {
                     Map<String, Object> pics = new LinkedHashMap<>(U.map(v));
                     if (U.truthy(pics, "place")) pics.put("place", picRef(reel, U.str(pics, "place")));
+                    if (pics.get("variants") != null) pics.put("variants", variantsOut(reel, U.map(c.get("images"))));   // by name (2026-12-03)
                     for (String part : List.of("characters", "things")) if (pics.get(part) != null) { List<Object> l = new ArrayList<>(); for (Object id : U.list(pics.get(part))) l.add(picRef(reel, String.valueOf(id))); pics.put(part, l); }
                     v = pics;
                 }
@@ -179,6 +184,24 @@ final class Import {
         for (var e : Store.IMAGES.entrySet()) if (U.str(e.getValue(), "name").equalsIgnoreCase(r)) hits.add(e.getKey());
         return hits.size() == 1 ? hits.get(0) : null;
     }
+    /** (2026-12-03) A scene's variants with each variant by its name: {key: "Night"} when it only picks one, else {use?, switch}. */
+    static Map<String, Object> variantsOut(Map<String, Object> reel, Map<String, Object> images) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        for (var e : U.map(images.get("variants")).entrySet()) {
+            if (e.getKey().equals("all")) { out.put("all", e.getValue()); continue; }   // (by name already)
+            Map<String, Object> img = Variants.imageOf(reel, Variants.slotPic(images, e.getKey())), s = U.map(e.getValue());
+            java.util.function.Function<String, String> nm = (id) -> { Map<String, Object> f = img == null ? null : Variants.find(img, id); return f == null ? id : U.str(f, "name"); };
+            if (U.list(s.get("switch")).isEmpty()) { if (U.truthy(s, "use")) out.put(e.getKey(), nm.apply(U.str(s, "use"))); continue; }
+            Map<String, Object> o = new LinkedHashMap<>();
+            if (U.truthy(s, "use")) o.put("use", nm.apply(U.str(s, "use")));
+            List<Object> sw = new ArrayList<>();
+            for (Map<String, Object> w : U.maps(s.get("switch"))) { Map<String, Object> x = new LinkedHashMap<>(w); x.put("to", nm.apply(U.str(w, "to"))); sw.add(x); }
+            o.put("switch", sw);
+            out.put(e.getKey(), o);
+        }
+        return out;
+    }
+
     /** Background elements from a document, as they're saved: actions, pictures and movements by name or id ("picture"
      *  is taken for "image"). A bad one is left out and said in bad; one whose picture isn't found is kept without it. */
     static List<Object> elementsIn(Object raw, boolean named, int max, List<String> bad) {
@@ -591,11 +614,87 @@ final class Import {
                 for (Map<String, Object> y : U.maps(reel.get("images"))) if (U.str(y, "name").equalsIgnoreCase(name)) existing = y;
                 if (existing == null && U.list(reel.get("images")).size() + added >= Story.MAX) { note(where, name, "A video has at most " + Story.MAX + " images: left out."); continue; }
                 if (existing != null) updated++; else added++;
+                String var = cardVariant(x, where, name, pic);   // (2026-12-03) the card's own variant, by name
                 if (!apply) checkImage(x, where, name, kind, pic, existing);
-                else saveImage(x, where, name, kind, notes, pic, existing);
+                else saveImage(x, where, name, kind, notes, pic, existing, var);
             }
             summary.put("images_added", (long) added);
             summary.put("images_updated", (long) updated);
+        }
+
+        /** A card's variant (2026-12-03): one of its picture's, by name or id; "" for none (or its default). */
+        String cardVariant(Map<String, Object> x, String where, String name, String pic) {
+            if (!U.truthy(x, "variant")) return "";
+            Map<String, Object> img = pic == null ? null : Store.IMAGES.get(pic);
+            if (img == null) { note(where + ".variant", name, "A variant is picked from its picture's variants, and it has no picture from your images: left out."); return ""; }
+            String v = variantOf(img, String.valueOf(x.get("variant")), where + ".variant", name);
+            return v == null || v.equals(U.str(img, "variant_id")) ? "" : v;
+        }
+
+        /** A variant of img by name or id, or the owner's choice (another of its variants, or null: its default). */
+        String variantOf(Map<String, Object> img, String want, String id, String where) {
+            Map<String, Object> f = Variants.find(img, want);
+            if (f != null) return U.str(f, "id");
+            List<String> opts = new ArrayList<>(List.of("default", "Show its default (“" + Variants.defaultName(img) + "”)"));
+            for (Map<String, Object> v : Variants.list(img)) { opts.add("use:" + U.str(v, "id")); opts.add("Use “" + U.str(v, "name") + "”"); }
+            String chosen = issue(id, where, "“" + U.str(img, "name") + "” has no variant “" + want + "”" + (Variants.list(img).isEmpty() ? " (it has none yet: Catalog → Images → ✎ → Variants)" : "") + ".", "default", opts.toArray(new String[0]));
+            return chosen.startsWith("use:") ? chosen.substring(4) : null;
+        }
+
+        /** The Catalog image behind a picture a scene names: one of your images, a card's, or one this import gives a card. */
+        Map<String, Object> imageFor(String pid) {
+            if (pid == null) return null;
+            if (Store.IMAGES.containsKey(pid)) return Store.IMAGES.get(pid);
+            Map<String, Object> card = Story.item(reel, pid);
+            if (newPics.containsKey(pid)) return Store.IMAGES.get(newPics.get(pid));
+            return card == null ? null : Store.IMAGES.get(U.str(card, "library"));
+        }
+
+        /** A scene's variants (2026-12-03): {key: "Name" | {use?, switch?: [{to, when, offset?}]}}, names made ids. */
+        void sceneVariants(Map<String, Object> m, Map<String, Object> out, String where, String label) {
+            if (m.get("variants") == null) return;
+            if (!(m.get("variants") instanceof Map)) { note(where + ".images.variants", label + " → variants", "variants is {place | characters.<n> | things.<n>: a variant's name, or {use, switch}}: left out."); return; }
+            Map<String, Object> res = new LinkedHashMap<>();
+            for (var e : U.map(m.get("variants")).entrySet()) {
+                String key = e.getKey(), w = where + ".images.variants." + key, l = label + " → variants → " + key;
+                if (!Variants.KEY.matcher(key).matches()) { note(w, l, "Not a picture of the scene (place, characters.<n>, things.<n>, or all): left out."); continue; }
+                if (key.equals("all")) {   // (2026-12-03) the whole scene, by name: kept as names
+                    Map<String, Object> o = e.getValue() instanceof Map<?, ?> mm ? new LinkedHashMap<>(U.map(mm)) : U.obj();
+                    String bad = Variants.sceneError(U.obj("variants", U.obj("all", o)), null);
+                    if (bad != null) { note(w, l, "Variants: " + bad + ": left out."); continue; }
+                    if (!o.isEmpty()) res.put("all", o);
+                    continue;
+                }
+                Map<String, Object> img = imageFor(Variants.slotPic(out, key));
+                if (img == null) { note(w, l, "The scene has no picture from your images there, so it has no variants: left out."); continue; }
+                Map<String, Object> s = e.getValue() instanceof String str ? U.obj("use", str) : U.map(e.getValue()), o = new LinkedHashMap<>();
+                if (U.truthy(s, "use")) { String v = variantOf(img, U.str(s, "use"), w + ".use", l); if (v != null) o.put("use", v); }
+                List<Object> sw = new ArrayList<>();
+                int k = 0;
+                for (Map<String, Object> x : U.maps(s.get("switch"))) {
+                    String v = variantOf(img, U.str(x, "to"), w + ".switch[" + k + "]", l + " → switch");
+                    k++;
+                    if (v == null) v = Variants.defaultId(img);
+                    Map<String, Object> y = new LinkedHashMap<>(x);
+                    y.put("to", v);
+                    sw.add(y);
+                }
+                if (!sw.isEmpty()) o.put("switch", sw);
+                String bad = Variants.sceneError(U.obj("variants", U.obj(key, o)), null);
+                if (bad != null) { note(w, l, "Variants: " + bad + ": left out."); continue; }
+                if (!o.isEmpty()) res.put(key, o);
+            }
+            if (!res.isEmpty()) out.put("variants", res);
+        }
+
+        /** (2026-12-03) flip is replaced by faces: an old document's flips are taken out, each with a note. */
+        void dropFlips(Object cast, String where, String label) {
+            if (!(cast instanceof Map)) return;
+            Map<String, Object> c = U.map(cast);
+            int k = 0;
+            for (Map<String, Object> x : U.maps(c.get("characters"))) { if (x.remove("flip") != null) note(where + ".cast.characters[" + k + "].flip", label + " → character " + (k + 1), "flip is no longer used: say which way it looks with faces (left, right or as drawn). Left out."); k++; }
+            k = 0;
+            for (Map<String, Object> x : U.maps(U.map(c.get("things")).get("items"))) { if (x.remove("flip") != null) note(where + ".cast.things[" + k + "].flip", label + " → thing " + (k + 1), "flip is no longer used: say faces (left, right or as drawn). Left out."); k++; }
         }
 
         /** An image's name (cut to 60 characters), or null (with a note) when it has none. */
@@ -625,7 +724,7 @@ final class Import {
         }
 
         /** Importing: the image added (or changed), then given its picture. */
-        void saveImage(Map<String, Object> x, String where, String name, String kind, String notes, String pic, Map<String, Object> existing) {
+        void saveImage(Map<String, Object> x, String where, String name, String kind, String notes, String pic, Map<String, Object> existing, String var) {
             Map<String, Object> body = U.obj("kind", kind, "name", name, "notes", notes);
             if (existing != null) body.put("id", U.str(existing, "id"));
             if (x.containsKey("gen")) {   // got from a prompt at Compile (Generate)
@@ -637,8 +736,8 @@ final class Import {
             if (got == null) return;
             String sid = U.str(got, "id");
             itemIds.put(name.toLowerCase(Locale.ROOT), sid);
-            if (pic != null && !pic.equals("none") && (existing == null || !pic.equals(U.str(existing, "library")))) {
-                call("POST", U.obj("from_image", pic), "reels", rid, "images", sid, "image");
+            if (pic != null && !pic.equals("none") && (existing == null || !pic.equals(U.str(existing, "library")) || !var.equals(U.str(existing, "variant")))) {
+                call("POST", var.isEmpty() ? U.obj("from_image", pic) : U.obj("from_image", pic, "variant", var), "reels", rid, "images", sid, "image");
                 linked.add(pic);
             }
         }
@@ -894,7 +993,7 @@ final class Import {
             if (v == null) { b.put("images", new LinkedHashMap<>()); return; }
             if (!(v instanceof Map)) { note(where + ".images", label + " → images", "images must be {place, characters, things, thing_sizes}: left out."); return; }
             Map<String, Object> m = U.map(v), out = new LinkedHashMap<>();
-            for (String k : m.keySet()) if (!List.of("place", "characters", "things", "thing_sizes", "morphs", "layers").contains(k)) note(where + ".images." + k, label + " → images → " + k, "Not a part of a scene's images (place, characters, things, thing_sizes, morphs, layers): left out.");
+            for (String k : m.keySet()) if (!List.of("place", "characters", "things", "thing_sizes", "morphs", "layers", "variants").contains(k)) note(where + ".images." + k, label + " → images → " + k, "Not a part of a scene's images (place, characters, things, thing_sizes, morphs, layers, variants): left out.");
             if (m.get("layers") != null) {   // where each picture ends up (its Layers): checked; bad ones are left out
                 String bad = Templates.layersError(m.get("layers"));
                 if (bad != null) note(where + ".images.layers", label + " → layers", "Layers: " + bad + ": left out.");
@@ -906,6 +1005,7 @@ final class Import {
                 else out.put("morphs", m.get("morphs"));
             }
             scenePictureRefs(m, out, where, label);
+            sceneVariants(m, out, where, label);
             if (m.get("thing_sizes") != null) {
                 // (code review 2026-12-02 #20e) compared as numbers (100 and 100.0 are the same size), at most MAX_THINGS (was 10)
                 List<Object> given = U.list(m.get("thing_sizes")), sz = new ArrayList<>();
@@ -919,6 +1019,7 @@ final class Import {
                 out.put("thing_sizes", sz);
             }
             Map<String, Object> chk = new LinkedHashMap<>(out);   // a card this import adds isn't there yet while checking
+            chk.remove("variants");   // (checked as they were made from names: a pending card would shift the places)
             if (U.truthy(chk, "place") && pendingPic(chk.get("place"))) chk.remove("place");   // (a card this import adds isn't there yet)
             for (String k : List.of("characters", "things")) if (chk.get(k) != null) chk.put(k, new ArrayList<>(U.list(chk.get(k)).stream().filter(o -> !pendingPic(o)).toList()));
             String bad = Templates.picturesError(chk, reel);
@@ -1002,7 +1103,7 @@ final class Import {
         void sceneSounds(Map<String, Object> s, Map<String, Object> b, String where, String label, Map<String, Object> target) {
             if (s.containsKey("cast")) {
                 if (s.get("cast") == null) b.put("cast", null);
-                else { String bad = Templates.castError(s.get("cast")); if (bad != null) note(where + ".cast", label + " → cast", "Its cast: " + bad + ": left out."); else b.put("cast", s.get("cast")); }
+                else { dropFlips(s.get("cast"), where, label); String bad = Templates.castError(s.get("cast")); if (bad != null) note(where + ".cast", label + " → cast", "Its cast: " + bad + ": left out."); else b.put("cast", s.get("cast")); }
             }
             if (s.containsKey("elements")) {   // its own background elements (its template pop-up → Background → Elements); null = the template's
                 if (s.get("elements") == null) b.put("elements", null);

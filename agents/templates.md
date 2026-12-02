@@ -57,7 +57,8 @@ A template in `/state` looks like this: `{id, name, note, slots: {slot: block id
 | `x` | 0–100 | Across, % of the frame (centre of the character) |
 | `lift` | -30–60 | Raised above the bottom, % (feet position) |
 | `size` | 10–120 | Height, % of the frame |
-| `flip` | true / false | Mirrored |
+| `faces` | `left` / `right` / `as drawn` | Which way it looks on screen (2026-12-03), whatever its place: nothing is turned by itself. A picture drawn looking left (its `drawn_facing`) is mirrored to look right. Replaces `flip` (refused now). |
+| `talks` | true / false | Its mouth moves with the words. When no character in the scene says, the first one talks (if its Characters block talks, waves or walks in). |
 | `delay` | 0–30 s | When it comes in |
 | `block` | a Characters block id | Its own block (e.g. `breathe` for a silent figure, `talking` for the narrator) |
 | `settings` | `{key: value}` | That block's settings for it alone |
@@ -77,7 +78,7 @@ A template in `/state` looks like this: `{id, name, note, slots: {slot: block id
 | `move` | `still`, `float`, `sway`, `wiggle`, `breathe`, `spin`, `tilt`, `pulse` | Its loop while on screen |
 | `delay` | 0–30 s | When it comes in |
 | `enter`, `exit`, `path` | as for characters | (`path` `y` is down for things) |
-| `flip`, `rotate`, `opacity`, `z` | as above | |
+| `faces`, `rotate`, `opacity`, `z` | as above | (`faces` replaces `flip`, which did nothing on a thing) |
 | `settings` | `{enter, amount, backing, backing_colour, plays}` | Its Things-block settings for it alone; each value is checked like the block's own (2026-12-02): `backing_colour` is `#rrggbb`, `amount` 1–10, choices from the block's list. A character's `settings` are checked the same way against its Characters block's settings. |
 
 **Styles and phase options**
@@ -137,6 +138,13 @@ For characters with joints (`ps-arm-r` holding a nested `ps-forearm-r`, `ps-leg-
 - **Plays once:** a movement with **`once: true`** (`POST /api/movements {id, once}`; a picture's own move may override it with `once: true | false` in `moves.custom[n]`) plays each step one cycle from when it starts (its `when`, or the start of the phase it's in), then the part is back at rest; without it, steps loop for as long as the movement plays (all scene, while talking, or during a phase). To play it at a chosen moment, use an action (below). The fixed kinds keep their 0–3 amount; for big angles use keys.
 
 **Actions: a movement once, at a moment.** A cast character or thing (template `cast.characters[n]` / `cast.things.items[n]`, or a scene's own cast) may have **`actions: [{move, when, offset?}]`** (at most 6): `move` a movement from the catalog (made of steps), played **once** (each step one cycle), starting at `when` + `offset` (-5–30 s). `when` takes the same moments as SFX (`start`, `end`, `text`, `word:<n>`, `enter|in|exit|path|pathend:characters.<n>|things.<n>`) and **`action:characters.<n>.<k>`** / **`action:things.<n>.<k>`**: another action's start, so a reaction follows a strike (`{move: <recoil>, when: "action:characters.0.0", offset: 0.25}`). Times are worked out when the scene is drawn (the page and Compile), so they follow the words. Template SFX can use `action:…` too (a clang 0.45 s into a chop). In the editor: the cast's **⚡ Actions** tab; SFX lists the actions under "Actions". Feet can still slide when the whole body glides along a path; keep paths short and add the step dip.
+
+## 4f. Text and captions as layers, background motion, the Custom layout, variants (2026-12-02/03)
+
+- **Big text and captions are layers** too: `cast.layers.text` and `cast.layers.captions` (a template) or `images.layers.text` / `captions` (a scene) take `{x?, y?, z?, hide?}`: x and y are its **centre** (0–100 % across and down), z its order among the pictures (0–99; behind a picture it's drawn with the camera), hide leaves it out. A scene with its own cast still gets the template's text and caption places.
+- **Background motion belongs to the template:** `bg_motion` (a list of up to 6 of particles, clouds, parallax, snow, rain, fireflies, bokeh, stars, dust, rays, fog, leaves, bubbles, sparkles, glow; Backgrounds → Motion on top). A scene's `bg.motion` wins; `[]` means none in that scene.
+- **The Custom layout** (`layout: "custom-cast"`): no arrangement of its own; every member stands where the cast's Layers put it. Use it when you place each one yourself.
+- **Variants in scenes:** which version of each picture a scene shows, and when it changes, is the scene's `images.variants` (see [video-json.md](video-json.md) → *Variants in a video document*); a background element can belong to one variant of the place (`elements[n].variant`). A change can cut, fade or flash; `variant:<key>.<k>` / `variant:all.<k>` are moments for SFX, camera moves and actions.
 
 ## 5. Changing a template for one scene only
 

@@ -80,3 +80,13 @@ Worked examples are in the folders on this Mac: `user-data/models/goonj-voice/`,
 **2026-12-02 (hosts answer only the studio):** every bundled host refuses a request whose `Host` isn't `127.0.0.1:<port>` or `localhost:<port>`, or that carries an `Origin` (a web page). A host you write should do the same; the studio sends neither a different Host nor an Origin.
 
 **Goonj start failure "phontab: No such file or directory" (2026-12-02):** macOS clears old files in the temp folder, leaving a half-empty pixel-espeak-* copy; serve.py now replaces any copy without phontab, so starting the model again works. If it ever recurs, delete the pixel-espeak-* folder in the temp folder (python3 -c "import tempfile;print(tempfile.gettempdir())").
+
+## Recorded and uploaded voices, word timing, the voice studio (2026-12-02)
+
+- **A scene's voice can be the owner's:** uploaded (`POST /reels/<rid>/clips/<cid>/voice/upload?name=`, raw audio, header X-Filename) or recorded in the voice studio (the page). Its `voice.source` is `upload` or `recording`; it's kept in Catalog → Audios tagged **user recording**. Its words are timed by the project's word timing from what it heard; when the timer heard only part of it, the words are laid over its speech by length (`heard_partial`). `POST …/voice/retime` times it again; `POST …/voice/use-heard` puts the heard words in as the narration. **A recorded voice is never replaced by a generated one** when the narration changes: don't tick `voice_remake` on it unless the owner asks.
+- **Word timing per project:** `timing_model` (a word-timing model from Connections, e.g. Whisper; `""` = the first one; `"none"` = words spread evenly).
+- **The voice studio** (record, join, split, clean, change the voice, autotune with key detection, sound effects) is ffmpeg and plain Java on this Mac, no AI model. Its saved audio keeps its plan (`studio`) so it opens again for editing. Agents set the same effects on voice cards (`effects`, see [scripts.md](scripts.md) → *Voices and their effects*), not through the studio.
+
+## Rendering a scene waits its turn (2026-12-03)
+
+`POST /reels/<rid>/clips/<cid>/render` waits in the **build queue** (one heavy job at a time: never beside a video build). Scenes go ahead of videos still waiting; the one under way is never stopped. While it waits or is made, `GET /api/builds` lists it as `{kind: "scene", video, clip, scene, state, position, percent?}`. `DELETE /api/builds/<rid>--<cid>` takes a waiting one out of line (its request answers 409); one being made can't be stopped. So don't fire many renders at once expecting them to run together: they queue.

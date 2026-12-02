@@ -177,16 +177,21 @@ final class Story {
         }
         if (action.equals("image") && q.method().equals("POST")) {
             String fromImage = q.query().getOrDefault("from_image", U.str(body, "from_image"));
-            if (!fromImage.isEmpty()) {   // one of your images (Catalog → Images), copied: …/image?from_image=<id>
+            if (!fromImage.isEmpty()) {   // one of your images (Catalog → Images), copied: …/image?from_image=<id>[&variant=<id or name>]
                 Map<String, Object> img = Store.IMAGES.get(fromImage);
                 if (img == null) return Api.Resp.err(400, "There's no such picture in your images.");
-                Path src = Config.UD.resolve(U.str(img, "file"));
+                String want = q.query().getOrDefault("variant", U.str(body, "variant"));
+                Map<String, Object> var = want.isBlank() ? null : Variants.find(img, want);   // (2026-12-03) the card's own variant
+                if (!want.isBlank() && var == null) return Api.Resp.err(400, "“" + U.str(img, "name") + "” has no variant '" + want + "'" + Variants.variantsHint(img) + ".");
+                Path src = Config.UD.resolve(var != null ? U.str(var, "file") : U.str(img, "file"));
                 if (!Files.isRegularFile(src)) return Api.Resp.err(400, "That picture's file is missing.");
+                if (var != null && !U.truthy(var, "default")) x.put("variant", U.str(var, "id")); else x.remove("variant");
                 x.put("library", fromImage);   // which of your images it is, so a scene's Images tab can offer it
                 setPicture(owner, x, src, src.getFileName().toString());
                 return Api.Resp.ok(out(x));
             }
             x.remove("library");   // a picture of its own: not one of your images
+            x.remove("variant");
             if (q.upload() == null || !Images.EXT.contains(Main.ext(Path.of(q.filename())))) return Api.Resp.err(400, "Choose a picture.");
             setPicture(owner, x, q.upload(), q.filename());
             return Api.Resp.ok(out(x));

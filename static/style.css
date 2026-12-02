@@ -1923,3 +1923,19 @@ select.ex-speed { width: auto; flex: 0 0 auto; min-width: 0; padding: 2px 4px; f
 .vs .tag-ed:focus-within + .tag-sugs { display: flex; }
 .vs .tag-sugs:active, .vs .tag-sugs:has(:active) { display: flex; }
 #errbox .eb-copy { flex: none; margin-left: auto; align-self: flex-start; background: transparent; border: 1px solid var(--line); color: var(--text); border-radius: 7px; padding: 2px 8px; font-size: 12px; cursor: pointer; white-space: nowrap; }   /* 2026-12-02: copy the whole error */
+
+/* Variants (2026-12-03): Edit image → Variants as cards; a scene's 🎭 Variant */
+.vr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 8px; }
+.vr-card { border: 1px solid var(--line); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px; background: var(--panel2); }
+.vr-card.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.vr-pic { aspect-ratio: 1; border-radius: 8px; background: repeating-conic-gradient(#8881 0 25%, transparent 0 50%) 0 0 / 16px 16px; display: grid; place-items: center; overflow: hidden; }
+.vr-pic img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.vr-name { font-weight: 600; }
+.vr-badges { display: flex; flex-wrap: wrap; gap: 4px; min-height: 0; }
+.vr-new { justify-content: flex-start; border-style: dashed; }
+.vr-ideas { display: flex; flex-wrap: wrap; gap: 4px; }
+.spv-cards { display: flex; flex-wrap: wrap; gap: 6px; }
+.spv-card { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 92px; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); cursor: pointer; font-size: 12px; color: var(--text); }
+.spv-card img { width: 72px; height: 72px; object-fit: contain; }
+.spv-card.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.spv-row select { width: auto; max-width: 220px; }

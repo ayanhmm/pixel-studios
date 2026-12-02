@@ -80,8 +80,9 @@ final class Overlaps {
             double size = ly.get("size") instanceof Number v ? v.doubleValue() : cc.get("size") instanceof Number v2 && v2.doubleValue() > 0 ? v2.doubleValue() : size0;
             double lift = ly.get("y") instanceof Number v ? v.doubleValue() : U.num(cc, "lift");
             Map<String, Object> morph = U.map(U.map(images.get("morphs")).get("characters." + i));
-            boolean flip = ((i == 1) != Boolean.TRUE.equals(morph.get("flip"))) != Boolean.TRUE.equals(cc.get("flip"));
             Map<String, Object> im = picture(reel, String.valueOf(chars.get(i)), pics);
+            Map<String, Object> drawnOf = Variants.imageOf(reel, String.valueOf(chars.get(i)));   // (2026-12-03) its faces, as drawn now
+            boolean flip = Facing.mirrored(Facing.facesOf(ly, cc), drawnOf == null ? "" : U.str(drawnOf, "drawn_facing")) != Boolean.TRUE.equals(morph.get("flip"));
             double[] fp = footprint(im);   // x, y, w, h in parts of the picture; ar = its width / height
             double bh = size / 100 * H, bw = bh / 2, ar = fp[4] > 0 ? fp[4] : 0.5;
             double dh = ar <= 0.5 ? bh : bw / ar, dw = ar <= 0.5 ? bh * ar : bw;

@@ -40,3 +40,7 @@ Part of the Pixel Studios guide for AI agents. Start at [main.md](main.md); alwa
 8. **YouTube AI disclosure:** keep `synthetic: true` for realistic AI content (YouTube requires disclosure). Only set it false for clearly unrealistic content, and only if the owner agrees.
 9. The server only accepts requests from `127.0.0.1` / `localhost`.
 10. **Deleting moves things to Recently deleted** (`user-data/work/bin/`), where the owner can restore them. Delete things only when the owner asks. **Delete for good** (`POST /bin/delete`) only when the owner asks for it, or a User's instruction tells you to in that case; say what you removed.
+
+**2026-12-03:** every heavy job on this Mac goes through one build queue, single scene renders included (they wait, ahead of waiting videos). A picture's **variants** are the owner's data like the picture: add, rename or delete one only when the owner asks; deleting goes to Recently deleted. Error pop-ups in the page have ⧉ Copy: ask the owner to paste the full error when something fails for them.
+
+**2026-12-03 (the owner):** no hidden automatic behaviour: when you rely on how a picture faces, who talks, where it stands or when it comes in, write it in the document (faces, talks, x, delay…) rather than trusting a default; video-json.md lists the defaults.

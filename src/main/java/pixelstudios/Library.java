@@ -49,6 +49,7 @@ final class Library {
         o.put("kind", !U.str(a, "lottie").isEmpty() ? "lottie" : U.str(a, "file").toLowerCase(Locale.ROOT).endsWith(".svg") ? "svg" : "picture");   // an animation (its picture is its still), drawn in code, or a picture
         if (!U.str(a, "lottie").isEmpty()) o.put("lottie_url", "user-data/" + U.str(a, "lottie"));
         if (!o.containsKey("tags")) o.put("tags", List.of());
+        if (!Variants.list(a).isEmpty()) o.put("variants", Variants.out(a));   // (2026-12-03) its other versions, each with its url
         return o;
     }
 
@@ -248,6 +249,7 @@ final class Library {
         if (bad != null) return bad;
         if (body.containsKey("name") && U.str(body, "name").strip().length() > MAX_NAME) return "Give it a name of at most " + MAX_NAME + " characters.";
         if (body.containsKey("tags") && tags(body.get("tags")) == null) return TAGS_ERROR;
+        if (body.get("drawn_facing") != null && !List.of("left", "right", "").contains(U.str(body, "drawn_facing"))) return "drawn_facing is left or right (which way the picture is drawn looking; \"\" = not said: right)";
         return null;
     }
 
@@ -256,6 +258,7 @@ final class Library {
     static void applyEdit(Map<String, Object> e, Map<String, Object> body, boolean withTags) {
         applyDetails(e, body);
         if (body.containsKey("hidden")) { if (U.truthy(body, "hidden")) e.put("hidden", true); else e.remove("hidden"); }   // left out of lists and pickers
+        if (body.containsKey("drawn_facing")) { if (U.truthy(body, "drawn_facing")) e.put("drawn_facing", U.str(body, "drawn_facing")); else e.remove("drawn_facing"); }   // (2026-12-03) which way it's drawn looking
         if (body.containsKey("name") && !U.str(body, "name").isBlank()) e.put("name", U.str(body, "name").strip());
         if (withTags && body.containsKey("tags")) e.put("tags", tags(body.get("tags")));
     }
@@ -295,9 +298,17 @@ final class Library {
             List<Object> all = new ArrayList<>();
             for (Object o : list(Store.IMAGES)) {
                 Map<String, Object> x = U.map(o), e = new java.util.LinkedHashMap<>();
-                for (String k : List.of("id", "name", "description", "aliases", "tags", "rig", "moves", "file", "source", "license", "license_name", "creator", "credit", "landing", "lottie", "transparent", "hidden", "parent", "accuracy", "created")) if (x.get(k) != null && !"".equals(x.get(k))) e.put(k, x.get(k));
+                for (String k : List.of("id", "name", "description", "aliases", "tags", "rig", "moves", "file", "source", "license", "license_name", "creator", "credit", "landing", "lottie", "transparent", "hidden", "parent", "accuracy", "created", "variant_id", "variant_name", "variant_description", "variant_tags", "drawn_facing")) if (x.get(k) != null && !"".equals(x.get(k))) e.put(k, x.get(k));
                 e.put("kind", !U.str(x, "lottie").isEmpty() ? "lottie" : U.str(x, "file").toLowerCase(Locale.ROOT).endsWith(".svg") ? "svg" : "picture");
                 e.put("url", "/user-data/" + U.str(x, "file"));
+                List<Object> vs = new ArrayList<>();   // (2026-12-03) its variants: what a scene or card may pick
+                for (Map<String, Object> v : Variants.list(x)) {
+                    Map<String, Object> vo = U.obj("id", U.str(v, "id"), "name", U.str(v, "name"), "url", "/user-data/" + U.str(v, "file"));
+                    if (U.truthy(v, "description")) vo.put("description", U.str(v, "description"));   // what's different about it (2026-12-03)
+                    if (!U.list(v.get("tags")).isEmpty()) vo.put("tags", v.get("tags"));
+                    vs.add(vo);
+                }
+                if (!vs.isEmpty()) e.put("variants", vs);
                 all.add(e);
             }
             Map<String, Object> idx = U.obj("_note", "Every image in Pixel Studios (Catalog → Images), kept up to date by the studio. Check here first: use an image that's already here before searching online or making one.",
@@ -537,7 +548,9 @@ final class Library {
                 return Api.Resp.ok(imageOut(e));
             }
             if (q.method().equals("DELETE")) {
-                toBin(Store.IMAGES, "image", e, imageDir().resolve(U.str(e, "id") + ".json"), Bin.picture(U.str(e, "file")), Lottie.owned(U.str(e, "lottie")));
+                List<Path> files = new ArrayList<>(java.util.Arrays.asList(Bin.picture(U.str(e, "file")), Lottie.owned(U.str(e, "lottie"))));
+                for (Map<String, Object> v : Variants.list(e)) files.add(Bin.picture(U.str(v, "file")));   // its variants go with it
+                toBin(Store.IMAGES, "image", e, imageDir().resolve(U.str(e, "id") + ".json"), files.toArray(new Path[0]));
                 writeIndex();
                 return Api.Resp.ok(U.obj("ok", true));
             }

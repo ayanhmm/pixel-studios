@@ -4333,6 +4333,7 @@ function imageLibrary() {
   const item = (x) => `<figure class="img-item ${x.kind === "svg" ? "is-svg" : ""} ${x.hidden ? "is-hidden" : ""} ${x.transparent && x.kind === "picture" ? "is-bare" : ""}" data-img="${esc(x.id)}" ${x.lottie_url ? `data-anim="/${esc(x.lottie_url)}"` : ""}><img data-src="/${esc(x.url)}" alt="">
       <figcaption><span class="im-nm" data-tip="${esc(x.name)}">${esc(x.name)}</span>
         <button type="button" class="ghost small im-edit" data-tip="Edit: details, remove background, accuracy score" aria-label="Edit ${esc(x.name)}">✎ Edit</button>
+        ${(x.variants || []).length ? `<span class="badge" data-tip="Its variants: ${esc([x.variant_name || "Default", ...x.variants.map((v) => v.name)].join(", "))} (✎ → Variants)">🎭 ${x.variants.length + 1} variants</span>` : ""}
         ${x.hidden ? (x.parent ? `<span class="badge im-hid" data-tip="Hidden: a copy without its background, made from “${esc(mediaOf("images", x.parent)?.name || "another picture")}”. Lists show only the main picture.">hidden · no background</span>` : `<span class="badge im-hid">hidden</span>`) : ""}
         <span class="im-tagline">${(x.tags || []).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("") || `<span class="muted">no tags of yours</span>`}</span>
         <span class="muted im-src" ${x.rig ? `data-tip="🦴 = rigged: its parts (head, eyes, mouth, arms, legs) are named, so scenes can move them"` : ""}>${x.rig ? `🦴 rigged: ${esc(rigSummary(x.rig))}` : x.kind === "lottie" ? `<span data-tip="${esc(x.credit || "")}">▶ animation · LottieFiles</span>${blankNote(x)}` : x.kind === "svg" ? (x.source === "code" ? "SVG code" : "SVG file") : x.parent ? `no background · ${esc(x.tags?.[1] || "removed here")}` : esc(sourceName(x).toLowerCase() || "uploaded")}</span></figcaption></figure>`;
@@ -4608,8 +4609,9 @@ function wireMovesPanel(root, x, opts = {}) {
   });
   $(".mv-go", box).onclick = play;
   const save = async (mv) => {
-    const d = await call("POST", `images/${x.id}`, { moves: (mv.custom || []).length || Object.keys(mv.moves || {}).length ? mv : null }).catch(() => null);
+    const d = opts.save ? await opts.save(mv).catch(() => null) : await call("POST", `images/${x.id}`, { moves: (mv.custom || []).length || Object.keys(mv.moves || {}).length ? mv : null }).catch(() => null);
     if (!d) return;
+    if (opts.save) { MV.id = ""; toast("Movements saved for this variant: scenes use them from now on"); $("#modal").close(); return; }
     Object.assign(x, { moves: d.moves }); MV.id = "";
     const at = (S.images || []).findIndex((y) => y.id === x.id); if (at >= 0) S.images[at] = { ...S.images[at], moves: d.moves };
     toast("Movements saved: scenes use them from now on");
@@ -4618,7 +4620,8 @@ function wireMovesPanel(root, x, opts = {}) {
   wireMovesPanel.play = play;
   if (opts.embedded) { draw(); play(); return; }
   $(".mv-save", box).onclick = () => { tidy(); save({ ...(Object.keys(st.moves).length ? { moves: st.moves } : {}), ...(st.custom.length ? { custom: st.custom } : {}) }); };
-  $(".mv-reset", box).onclick = () => { if (confirm("Back to how it moves as built (every change here goes)?")) save({}); };
+  if (opts.resetLabel) $(".mv-reset", box).textContent = opts.resetLabel;
+  $(".mv-reset", box).onclick = () => { if (confirm(opts.save ? "Play the picture's movements again (this variant's own go)?" : "Back to how it moves as built (every change here goes)?")) save({}); };
   $("#modal").addEventListener("close", () => { $(".mv-stage", box)?._stop?.(); MV.id = ""; }, { once: true });
   draw(); play();
 }
@@ -4920,6 +4923,7 @@ const DC_TOOLS = [["select", "↖", "Select and drag (Delete removes, arrows nud
 function drawBoard(mode = "character", opts = {}) {
   const b = dcState(mode);
   b.edit = opts.edit || null;   // a picture of yours being changed (Edit → Drawing desk, 2026-12-01): saved back into it
+  b.variant = opts.variant || null;   // (2026-12-03) a variant of it: {image, id ("" = a new one), name, of}
   MV.id = "";   // its Movements start empty (a picture being changed: its own)
   if (b.edit) { MV.id = "draft-" + mode; MV.st = structuredClone(b.edit.moves || {}); }
   b.gone = new AbortController();   // the desk's own listeners on the shared pop-up body end when it closes
@@ -4969,7 +4973,7 @@ function dcState(mode) {
 function dcBoardHtml(b) {
   const { mode, M, W, H, LAYERS, PRE, KIND_TAG, st, layerBtn } = b;
   const ci = (n) => PRE.findIndex(([c]) => c === n), opts = (n) => (PRE[ci(n)]?.[1] || []).map(([nm], i) => `<option value="${i}">${esc(nm)}</option>`).join("");
-  return `<h2>${b.edit ? `Change “${esc(b.edit.name)}”` : b.build ? "🏞 Build a scene" : esc(M.title)}</h2>
+  return `<h2>${b.variant ? (b.variant.id ? `Change the variant “${esc(b.variant.name)}” of “${esc(b.variant.of)}”` : `A new variant of “${esc(b.variant.of)}”`) : b.edit ? `Change “${esc(b.edit.name)}”` : b.build ? "🏞 Build a scene" : esc(M.title)}</h2>
     ${tabBar([["desk", b.build ? "Scene" : "Drawing desk"], ["moves", "Movements"], ["details", "Details"]], "desk", { attr: "dct", cls: "imp-tabs dc-tabs", label: "Making it" })}
     <div class="dc-pane" data-dcp="desk"><div class="dc-wrap"><div class="dc-left">
       <div class="dc-tools">${DC_TOOLS.filter(([k]) => !b.build || k === "select" || k === "fill").map(([k, ic, tip]) => `<button type="button" class="tog dc-tool" data-tool="${k}" aria-pressed="${k === st.tool}" data-tip="${esc(tip)}">${ic}</button>`).join("")}
@@ -5090,6 +5094,14 @@ async function dcSave(b, fd) {
   const name = String(fd.get("name") || "").trim();
   if (!name) { toast("Give it a name (Details tab)."); showTab("details"); return false; }
   if (!$$("[data-shape]", root).length) { toast("Draw something first."); return false; }
+  if (b.variant) {   // (2026-12-03) a variant: a new one, or its drawing changed (and its name)
+    const v = b.variant, body = { svg: exportSvg(name), ...(v.id && name !== v.name ? { name } : {}) };
+    const d = await call("POST", v.id ? `images/${v.image}/variants/${v.id}` : `images/${v.image}/variants`, v.id ? body : { ...body, name }).catch(() => null);
+    if (!d) return false;
+    MV.id = ""; await refresh(true);
+    toast(v.id ? `The variant “${name}” changed` : `“${v.of}” has a new variant: “${name}”`);
+    return;
+  }
   if (b.edit) {   // a picture of yours: its drawing replaced (the one before is kept: Edit → Drawing desk → Undo), then its details and movements
     const id = b.edit.id, d0 = await call("POST", `images/${id}/svg`, { svg: exportSvg(name) }).catch(() => null);
     if (!d0) return false;
@@ -5270,7 +5282,7 @@ function dcWirePresets(b) {
     st.undo = []; st.redo = []; MODAL.dirty = false;
     $$(".dc-tool", root).forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.tool === "select"))); st.tool = "select"; svg.style.cursor = "default";
     b.counts?.(); showMouth(); select(null); refresh();
-    toast(`“${im.name}” is on the desk${parts.length ? `: ${parts.length} moving parts on their layers` : ""}. Save changes keeps the drawing before (Undo is in its Edit).`);
+    toast(`“${im.name}” is on the desk${parts.length ? `: ${parts.length} moving parts on their layers` : ""}. ${b.variant ? (b.variant.id ? "Save changes changes this variant." : "Change what's different (an outfit, a colour), then Save changes: it's kept as a variant, with the same parts.") : "Save changes keeps the drawing before (Undo is in its Edit)."}`);
     return true;
   };
   const drawPresets = () => {
@@ -7268,7 +7280,7 @@ function wireThumb(r) {
   $("#th-file").onchange = (e) => { const f = e.target.files[0]; if (f) step(`Uploaded a YouTube thumbnail for “${short(r.title)}”`, () => call("POST", `reels/${r.id}/thumbnail/upload`, f, { "X-Filename": encodeURIComponent(f.name) })); };
   $("#th-del")?.addEventListener("click", () => confirm("Remove this video's YouTube thumbnail? Its picture is deleted (make or upload another any time).") && call("DELETE", `reels/${r.id}/thumbnail`).catch(() => {}));
   $("#th-pick")?.addEventListener("click", async () => {
-    const id = await pickImage({ title: "A thumbnail from your images", kind: "thumbnail" });
+    const id = pickParts(await pickImage({ title: "A thumbnail from your images", kind: "thumbnail" })).id;
     if (id) step(`Set the YouTube thumbnail of “${short(r.title)}” from your images`, () => call("POST", `reels/${r.id}/thumbnail`, { image: id }));
   });
   $("#th-keep")?.addEventListener("click", () => call("POST", `reels/${r.id}/thumbnail/keep`).then(() => toast("Kept in Catalog → Images")).catch(() => {}));
@@ -7650,16 +7662,37 @@ function sceneParts(r, c, settingsNow = null, opts = {}) {
   const all = [...(reelProject(r)?.images || []), ...(r.images || [])];
   const refs = (c.image_refs || []).map((id) => all.find((x) => x.id === id)).filter(Boolean);
   const bc = c.bg?.same ? bgClipOf(r, c) || c : c, bown = bc.images || {}, bbg = bc.bg?.same ? {} : bc.bg || {};   // where its background comes from
-  const own = c.images || {}, img = (id) => picOf(r, id), imgUrl = (id) => { const p = img(id); if (p?.url && p.image?.moves) URL_MOVES[p.url] = p.image.moves; if (p?.url && p.image?.tags) URL_TAGS[p.url] = p.image.tags; return p?.url || ""; };   // a card (or an older Catalog id); its Movements by its address
+  const own = c.images || {}, img = (id) => picOf(r, id);
+  // a card (or an older Catalog id) as the variant the scene picks (2026-12-03); its Movements and tags by its address
+  const reg = (x) => { if (x?.url && x.moves) URL_MOVES[x.url] = x.moves; if (x?.url && x.tags) URL_TAGS[x.url] = x.tags; return x?.url || ""; };
+  const varSel = (key) => (key === "place" ? bown : own).variants?.[key] || null;
+  const useOf = (id, key) => varSel(key)?.use || carriedVariant(r, c, id);   // its own pick, else as the scene before ended it (2026-12-03)
+  const imgUrl = (id, key) => reg(slotPicOf(r, id, key ? useOf(id, key) : ""));
+  const switchList = (id, key) => {   // its own changes and the whole scene's (by name: only a picture with that variant changes)
+    const im = img(id)?.image;
+    return [...(varSel(key)?.switch || []).map((w, k) => ({ ...w, ev: `${key}.${k}` })),
+      ...(own.variants?.all?.switch || []).map((w, k) => ({ ...w, to: variantByName(im, w.to)?.id, ev: `all.${k}` })).filter((w) => w.to)];
+  };
+  const switchesOf = (id, key) => switchList(id, key).map((w) => ({ u: reg(slotPicOf(r, id, w.to)), when: w.when, offset: w.offset, style: w.style, duration: w.duration, ev: w.ev })).filter((w) => w.u);
   const gen = (id) => !!img(id)?.card?.gen;   // a card generated at Compile (first): not missing
-  const places = bown.place && img(bown.place) ? [{ name: img(bown.place)?.name || "its place", url: imgUrl(bown.place), gen: gen(bown.place) }] : bown.place ? [] : bc !== c ? [] : refs.filter((x) => x.kind === "place").map((x) => ({ name: x.name, url: storyPic(x) }));
-  const people = (own.characters || []).length ? own.characters.map((id) => img(id) ? { name: img(id).name || "a character", url: imgUrl(id), gen: gen(id) } : { name: "", url: "", hidden: true })   // (not the video's or project's: not shown)
+  const places = bown.place && img(bown.place) ? [{ name: img(bown.place)?.name || "its place", url: imgUrl(bown.place, "place"), gen: gen(bown.place) }] : bown.place ? [] : bc !== c ? [] : refs.filter((x) => x.kind === "place").map((x) => ({ name: x.name, url: storyPic(x) }));
+  const drawnOf = (id) => img(id)?.image?.drawn_facing || "";   // which way its picture is drawn looking (2026-12-03)
+  const people = (own.characters || []).length ? own.characters.map((id, k) => img(id) ? { name: img(id).name || "a character", url: imgUrl(id, `characters.${k}`), gen: gen(id), sw: switchesOf(id, `characters.${k}`), drawn: drawnOf(id) } : { name: "", url: "", hidden: true })   // (not the video's or project's: not shown)
     : refs.filter((x) => x.kind === "character").map((x) => ({ name: x.name, url: storyPic(x) }));
-  const ownThings = (own.things || []).map((id, k) => ({ u: imgUrl(id), m: own.morphs?.[`things.${k}`] })).filter((x) => x.u);
+  const ownThings = (own.things || []).map((id, k) => ({ u: imgUrl(id, `things.${k}`), m: own.morphs?.[`things.${k}`], sw: switchesOf(id, `things.${k}`), drawn: drawnOf(id) })).filter((x) => x.u);
   const things = ownThings.length ? ownThings.map((x) => x.u) : refs.filter((x) => x.kind === "thing").map(storyPic).filter(Boolean).slice(0, 3);
   const bgv = vidRefOf(r, bbg.video)?.video, bgVideo = bgv ? { url: vidUrl(bgv) + (bbg.start ? `#t=${+Number(bbg.start).toFixed(2)}` : "") } : null;   // its BG tab: a video, or motion over the picture
   const morphs = { place: bown.place || bgVideo ? bown.morphs?.place : null, chars: (own.characters || []).length ? own.characters.map((_, k) => own.morphs?.[`characters.${k}`] || null) : [], things: ownThings.map((x) => x.m || null) };
   const duration = sceneSecs(c);
+  // (2026-12-03) the moments a picture changes to another variant, lined up with chars / things as drawn
+  const chosenPeople = ((own.characters || []).length ? people.slice(0, Math.max(0, own.characters.length)) : []).filter((x) => x.url);
+  const switchChars = chosenPeople.map((x) => x.sw || []), switchThings = ownThings.length ? ownThings.map((x) => x.sw || []) : [];
+  const switchPlace = bown.place && img(bown.place) && !bgVideo ? switchesOf(bown.place, "place") : [];
+  // (2026-12-03) the place's variants over the scene by id (background elements tied to one show only then)
+  const plImg = bown.place ? img(bown.place) : null, plIm = plImg?.image, plSel = varSel("place");
+  const placeVar = plIm && (plIm.variants || []).length && !bgVideo ? { base: plSel?.use || carriedVariant(r, c, bown.place) || plImg.card?.variant || plIm.variant_id || "default", sw: switchList(bown.place, "place").map((w) => ({ to: w.to, when: w.when, offset: w.offset, style: w.style, duration: w.duration })), names: Object.fromEntries(variantsOf(plIm).map((v) => [v.name.toLowerCase(), v.id])) } : null;
+  const switchUrls = [...switchChars.flat(), ...switchThings.flat()].map((w) => w.u);
+  const hasSwitch = switchUrls.length || switchPlace.length;
   let keepBgIn = 0;   // kept from the scene before: its background's movement goes on from where those scenes left it
   if (bc !== c) for (let x = sceneAt(r, c, -1), n = 0; x && n < 60; x = x.id === bc.id ? null : sceneAt(r, x, -1), n++) keepBgIn += sceneSecs(x);
   const nx = sceneAt(r, c, 1), keepBgOut = !!nx?.bg?.same;   // the next scene keeps this background: the transition leaves it in place
@@ -7668,7 +7701,7 @@ function sceneParts(r, c, settingsNow = null, opts = {}) {
   const need = !ov.layout && Number.isFinite(t.needs?.characters) ? t.needs.characters : blockOf(slots.layout)?.needs?.characters ?? 0;   // the template's What it needs (the owner may set it)
   const missing = [...(!bgVideo && !(bbg.video && vidRefOf(r, bbg.video)?.card?.gen) && places.length && !places.some((x) => x.url || x.gen) ? [`a picture of ${places[0].name}`] : []), ...people.slice(0, need).filter((x) => !x.url && !x.gen && !x.hidden).map((x) => `a picture of ${x.name}`)];
   return { slots, settings, duration, missing,
-    content: { subtitles: r.setup?.subtitles !== false, place: places.map((x) => x.url).find(Boolean) || "", ...(bgVideo ? { bgVideo } : { motion: Array.isArray(bbg.motion) || typeof bbg.motion === "string" ? bbg.motion : tplOf(bc.template_effective)?.bg_motion || [] }), ...(keepBgIn ? { keepBgIn } : {}), ...(keepBgOut ? { keepBgOut } : {}), ...(carry.some(Boolean) ? { carry } : {}), ...(elCarry.some(Boolean) ? { elCarry } : {}), chars: ((own.characters || []).length ? people.slice(0, Math.max(need, own.characters.length)) : people.slice(0, need)).map((x) => x.url).filter(Boolean), ...((own.characters || []).length > need ? { moreChars: true } : {}), layers: own.layers || {}, things, morphs, ownThings: (own.things || []).length ? things.length : 0, thingSizes: own.thing_sizes || [], text: c.on_screen_text || "", narration: c.narration || "",
+    content: { subtitles: r.setup?.subtitles !== false, place: places.map((x) => x.url).find(Boolean) || "", ...(bgVideo ? { bgVideo } : { motion: Array.isArray(bbg.motion) || typeof bbg.motion === "string" ? bbg.motion : tplOf(bc.template_effective)?.bg_motion || [] }), ...(keepBgIn ? { keepBgIn } : {}), ...(keepBgOut ? { keepBgOut } : {}), ...(carry.some(Boolean) ? { carry } : {}), ...(elCarry.some(Boolean) ? { elCarry } : {}), chars: ((own.characters || []).length ? people.slice(0, Math.max(need, own.characters.length)) : people.slice(0, need)).map((x) => x.url).filter(Boolean), ...((own.characters || []).length > need ? { moreChars: true } : {}), layers: own.layers || {}, things, morphs, ...(hasSwitch ? { switchChars, switchThings, switchPlace, switchUrls: [...switchUrls, ...switchPlace.map((w) => w.u)] } : {}), ...(placeVar ? { placeVar } : {}), charDrawn: ((own.characters || []).length ? people.slice(0, Math.max(need, own.characters.length)) : people.slice(0, need)).filter((x) => x.url).map((x) => x.drawn || ""), thingDrawn: ownThings.map((x) => x.drawn || ""), ownThings: (own.things || []).length ? things.length : 0, thingSizes: own.thing_sizes || [], text: c.on_screen_text || "", narration: c.narration || "",
       ...(c.voice?.words?.length ? { words: c.voice.words.map((w) => ({ ...w, start: w.start + 0.15, end: w.end + 0.15 })) } : {}) } };
 }
 // ---- Expressive voices (Voice made → Expressive: new projects start with it; older ones only if chosen). The project's emotion table: each emotion's
@@ -7836,6 +7869,39 @@ function wireMorphs(el, r, c, i, base) {
     draw();
   });
 }
+// (2026-12-03) A scene picture's variant: the one it shows, and the moments it changes to another (images.variants).
+// a change's style (cut, fade, flash) and length
+const varStyleFields = (w) => `<select class="spv-style" aria-label="How it changes" data-tip="Cut: at once · Fade: the two cross over · Flash: a burst of light over the change">${VAR_STYLES.map(([k, l]) => `<option value="${k}" ${(w.style || "cut") === k ? "selected" : ""}>${l}</option>`).join("")}</select>${(w.style || "cut") === "cut" ? "" : `<input type="number" class="spv-dur" step="0.1" min="0.1" max="5" value="${Number(w.duration) || (w.style === "fade" ? 0.8 : 0.4)}" style="width:64px" aria-label="How long it takes, in seconds" data-tip="How long the ${w.style === "fade" ? "fade" : "flash"} takes (s)"><span class="muted" style="font-size:12px">s</span>`}`;
+// (2026-12-03) The whole scene's changes: every picture with a variant of that name changes at once (night falls).
+function sceneVariantsAll(r, c) {
+  const own = c.images || {}, ids = [own.place, ...(own.characters || []), ...(own.things || [])].filter(Boolean);
+  const names = [...new Set(ids.flatMap((id) => variantsOf(picOf(r, id)?.image).map((v) => v.name)))];
+  if (!names.length) return "";
+  const sw = own.variants?.all?.switch || [], st = sceneParts(r, c)?.settings || {}, t = tplOf(c.template_effective), needs = t?.needs || { characters: 2 };
+  const words = (c.voice?.words || []).map((w) => w.word || w.text || "").filter(Boolean), moments = sfxMoments(st, needs, words.length ? words : String(c.narration || "").split(/\s+/).filter(Boolean), variantMoments(r, c).filter(([k]) => !k.startsWith("variant:all.")));
+  const when = (w) => `<select class="spv-when" aria-label="When it changes">${moments.map(([g, xs]) => `<optgroup label="${esc(g)}">${xs.map(([k, l]) => `<option value="${esc(k)}" ${k === w ? "selected" : ""}>${esc(l)}</option>`).join("")}</optgroup>`).join("")}</select>`;
+  return `<div class="spv spv-all" data-key="all" style="margin:8px 0"><div class="row" style="gap:6px"><b style="font-size:13px">🌗 The whole scene</b>${help("Everything in this scene that has a variant of that name changes to it at once (each place, character and thing; ones without it stay as they are): night falls, everyone in armour.")}</div>
+    <div class="spv-sw">${sw.map((w, k) => `<div class="row spv-row" data-k="${k}" style="gap:6px;flex-wrap:wrap;margin:6px 0"><span class="muted" style="font-size:12px">Everything changes to</span><select class="spv-to" aria-label="Changes to">${[...new Set([...names, w.to])].map((n) => `<option ${n === w.to ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>${when(w.when)}<input type="number" class="spv-off" step="0.1" min="-5" max="30" value="${Number(w.offset) || 0}" style="width:70px" aria-label="Seconds after that moment"><span class="muted" style="font-size:12px">s</span>${varStyleFields(w)}<button type="button" class="ghost small icon-only spv-del" aria-label="Remove this change">✕</button></div>`).join("")}</div>
+    ${sw.length < 6 ? `<button type="button" class="ghost small spv-add" data-tip="At a moment, everything with a variant of that name changes to it">＋ Everything changes at a moment</button>` : ""}</div>`;
+}
+function variantPane(r, c, key, id) {
+  const p = picOf(r, id), im = p?.image, list = variantsOf(im);
+  if (!p) return `<div class="muted" style="font-size:12px">Pick its picture first.</div>`;
+  if (!im) return `<div class="muted" style="font-size:12px">Its picture isn't one of your images (it was uploaded to its card), so it has no variants. Pick one of your images for its card to use variants.</div>`;
+  const addB = `<button type="button" class="ghost small sp-var-edit" data-img="${esc(im.id)}" data-tip="Catalog → Images → “${esc(im.name)}” → Variants: add or change its versions (an outfit, on/off, day/night…)">🎭 Its variants…</button>`;
+  if (!list.length) return `<div class="muted" style="font-size:12px;margin-bottom:6px">“${esc(im.name)}” has no variants yet: versions of it (an outfit, lamp on/off, day/night) to show instead, or to change to at a moment.</div>${addB}`;
+  const sel = c.images?.variants?.[key] || {}, cardV = p.card?.variant ? variantOf(im, p.card.variant) : null, carried = sel.use ? "" : carriedVariant(r, c, id);
+  const opt = (v, cur) => `<option value="${esc(v.id)}" ${v.id === cur ? "selected" : ""}>${esc(v.name)}${v.default ? " ★" : ""}</option>`;
+  const st = sceneParts(r, c)?.settings || {}, t = tplOf(c.template_effective), needs = t?.needs || { characters: 2 };
+  const words = (c.voice?.words || []).map((w) => w.word || w.text || "") .filter(Boolean);
+  const moments = sfxMoments(st, needs, words.length ? words : String(c.narration || "").split(/\s+/).filter(Boolean), variantMoments(r, c).filter(([k]) => !k.startsWith(`variant:${key}.`)));
+  const when = (w) => `<select class="spv-when" aria-label="When it changes">${moments.map(([g, xs]) => `<optgroup label="${esc(g)}">${xs.map(([k, l]) => `<option value="${esc(k)}" ${k === w ? "selected" : ""}>${esc(l)}</option>`).join("")}</optgroup>`).join("")}</select>`;
+  return `<div class="spv" data-key="${esc(key)}" data-img="${esc(im.id)}" data-spic="${esc(id)}">
+    <div class="spv-cards">${list.map((v) => `<button type="button" class="spv-card ${(sel.use || carried || cardV?.id || im.variant_id || "default") === v.id ? "on" : ""}" data-v="${esc(v.id)}" aria-pressed="${(sel.use || carried || cardV?.id || im.variant_id || "default") === v.id}" data-tip="Show “${esc(v.name)}” in this scene"><img src="${esc(v.url)}" alt="" loading="lazy"><span>${esc(v.name)}${v.default ? " ★" : ""}</span></button>`).join("")}</div>
+    <div class="muted" style="font-size:12px;margin:4px 0 8px">${sel.use ? `This scene shows “${esc(variantOf(im, sel.use)?.name || "?")}”. <button type="button" class="ghost small spv-reset">↺ As its card</button>` : carried ? `“${esc(variantOf(im, carried)?.name || "?")}”, as the scene before ended it (it carries across the cut; pick another to change it here).` : `As its card: “${esc((cardV || variantOf(im, im.variant_id || "default")).name)}”${cardV ? " (the card's own)" : ""}.`}</div>
+    <div class="spv-sw">${(sel.switch || []).map((w, k) => `<div class="row spv-row" data-k="${k}" style="gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="muted" style="font-size:12px">Changes to</span><select class="spv-to" aria-label="Changes to">${list.map((v) => opt(v, w.to)).join("")}</select>${when(w.when)}<input type="number" class="spv-off" step="0.1" min="-5" max="30" value="${Number(w.offset) || 0}" style="width:70px" aria-label="Seconds after that moment" data-tip="Seconds after that moment (− before)"><span class="muted" style="font-size:12px">s</span>${varStyleFields(w)}<button type="button" class="ghost small icon-only spv-del" aria-label="Remove this change">✕</button></div>`).join("")}</div>
+    <div class="row" style="gap:6px">${(sel.switch || []).length < 6 ? `<button type="button" class="ghost small spv-add" data-tip="It changes to another variant at a moment of the scene: the lamp goes out, armour on, night falls">＋ Change at a moment</button>` : ""}${addB}</div></div>`;
+}
 function scenePictures(r, c) {
   const t = tplOf(c.template_effective), own = c.images || {};
   const baseSlots = t && blockOf({ ...t.slots, ...(c.overrides || {}) }.things)?.motion === "spread" ? 5 : 3;   // Spread evenly starts with 5
@@ -7861,17 +7927,23 @@ function scenePictures(r, c) {
     return `<div class="sp-member" data-who="${who}" ${ui.who === who ? "" : "hidden"}>${tabBar(tabs, on, { attr: "spt", cls: "imp-tabs tpe-itabs cast-tabs", label: "Its parts" })}
       ${Object.entries(html).map(([k, h]) => `<div class="sp-comp" data-spc="${k}" ${k === on ? "" : "hidden"}>${h}</div>`).join("")}</div>`; };
   const charPane = (i) => { const id = (own.characters || [])[i], carry = ly[`characters.${i}`]?.carry || "place";
-    return pane(`c${i}`, [["pic", "🖼 Picture"], ["look", "◐ Look"], ["cuts", "⏯ Across cuts"]], {
-      pic: `<div class="ss-grid"><label>Picture</label><span class="sp-row">${pick("characters", "character", id, i)}</span></div>${i === 0 ? `<div class="muted" style="font-size:12px;margin-top:6px">The first character speaks (its mouth follows the words).</div>` : ""}`,
+    return pane(`c${i}`, [["pic", "🖼 Picture"], ["var", "🎭 Variant"], ["look", "◐ Look"], ["cuts", "⏯ Across cuts"]], {
+      var: variantPane(r, c, `characters.${i}`, id),
+      pic: `<div class="ss-grid"><label>Picture</label><span class="sp-row">${pick("characters", "character", id, i)}</span>
+        <label>Faces</label><select class="sp-faces" data-key="characters.${i}" style="width:auto" data-tip="Which way it looks in this scene (left or right whatever its place; as drawn)"><option value="" ${ly[`characters.${i}`]?.faces === undefined ? "selected" : ""}>As its cast says</option>${FACES.map(([k, l]) => `<option value="${k || "as drawn"}" ${ly[`characters.${i}`]?.faces === (k || "as drawn") ? "selected" : ""}>${l}</option>`).join("")}</select>
+        <label>Talks</label><select class="sp-talks" data-key="characters.${i}" style="width:auto" data-tip="Its mouth moves with the words in this scene"><option value="" ${ly[`characters.${i}`]?.talks === undefined ? "selected" : ""}>As its cast says</option><option value="yes" ${ly[`characters.${i}`]?.talks === true ? "selected" : ""}>Yes</option><option value="no" ${ly[`characters.${i}`]?.talks === false ? "selected" : ""}>No</option></select></div>
+        <div class="muted" style="font-size:12px;margin-top:6px">When no character says who talks, the first one does (its mouth follows the words).</div>`,
       look: lookPane("characters", id, i),
       cuts: `<div class="muted" style="font-size:12px;margin-bottom:8px">When the scene before has this same card, its looping moves (a fight stance, a sway) can go on from where they were at the cut, so it doesn't stand still for a second or snap back straight. It's then already there (no way in). Talking, actions and paths are this scene's own either way. ${help("Only its picture's own loops and the movements both scenes give it go on; a movement only this scene gives it starts at the cut. A character with no way in (Comes in: Already there) starts its loops at once even when nothing is carried on.")}</div>
         <div class="ss-grid"><label>Across the cut</label><select class="sp-carry" data-i="${i}">${CARRY.map(([k, l]) => `<option value="${k}" ${carry === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>` }); };
   const thingPane = (i) => { const id = (own.things || [])[i];
-    return pane(`t${i}`, [["pic", "🖼 Picture"], ["look", "◐ Look"]], {
-      pic: `<div class="ss-grid"><label>Picture</label><span class="sp-thing sp-row">${pick("things", "thing", id, i)}${size(i)}${id ? `<button type="button" class="ghost small icon-only sp-del" data-i="${i}" data-tip="Take this thing out of the scene" aria-label="Take thing ${i + 1} out">✕</button>` : ""}</span></div>`,
+    return pane(`t${i}`, [["pic", "🖼 Picture"], ["var", "🎭 Variant"], ["look", "◐ Look"]], {
+      var: variantPane(r, c, `things.${i}`, id),
+      pic: `<div class="ss-grid"><label>Faces</label><select class="sp-faces" data-key="things.${i}" style="width:auto"><option value="" ${ly[`things.${i}`]?.faces === undefined ? "selected" : ""}>As its cast says</option>${FACES.map(([k, l]) => `<option value="${k || "as drawn"}" ${ly[`things.${i}`]?.faces === (k || "as drawn") ? "selected" : ""}>${l}</option>`).join("")}</select><label>Picture</label><span class="sp-thing sp-row">${pick("things", "thing", id, i)}${size(i)}${id ? `<button type="button" class="ghost small icon-only sp-del" data-i="${i}" data-tip="Take this thing out of the scene" aria-label="Take thing ${i + 1} out">✕</button>` : ""}</span></div>`,
       look: lookPane("things", id, i) }); };
   return `<details class="pd-sec sp-box" id="cs-pics"><summary>Images ${help("Pick this scene's characters and things from this video's and its project's cards (Components → Images, or the project's page): their descriptions also go into its prompt. A card can be picked before it has its picture: Compile generates it first (✨ on the card). A rigged SVG character talks, blinks and moves. Its background (place) is in the BG tab.")}</summary>
     <div class="muted" style="font-size:12px;margin-top:6px">From this video's and its project's images ${help("Only this video's and its project's images are offered. For more here, add them first: this video's Components → Images (＋ From your images), or the project's page → Images.")}</div>
+    ${sceneVariantsAll(r, c)}
     <div class="ss-grid" style="margin-top:6px"><label>Showing</label><span class="row" style="gap:6px;flex-wrap:wrap">${members.length ? `<select class="sp-who" style="width:auto;max-width:280px" aria-label="Which character or thing">${members.map(([k, l]) => `<option value="${k}" ${ui.who === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>` : `<span class="muted">No characters or things yet</span>`}
       ${nC < MAX_CHARS ? `<button type="button" class="ghost small sp-morec" data-tip="Another character in this scene (up to ${MAX_CHARS}), even beyond what its template shows: more are spread evenly and drawn a little smaller. Place each in the Layers tab.">＋ Character</button>` : ""}
       ${thingSlots < MAX_THINGS ? `<button type="button" class="ghost small sp-more" data-tip="Another thing in this scene (up to ${MAX_THINGS}). More than its template shows are spread out over the free space, smaller, as best they fit; one that can't fit is left out. Place each in the Layers tab.">＋ Thing</button>` : ""}</span></div>
@@ -8701,7 +8773,8 @@ const CARD_KINDS = {
     pic: (x) => x.waiting ? `<span class="sc-wait">⏳ waiting for ${esc(siteOf(x.waiting.site)?.name || "the site")}<button type="button" class="ghost small sc-cancel">Stop</button></span>`
       : storyPic(x) ? `<img src="${esc(storyPic(x))}" alt="">` : `<span class="sc-none">${storyIcon(x)}${x.gen ? "<small>✨ generated at Compile</small>" : ""}</span>`,
     name: (x, nameIn) => `<div class="row" style="gap:4px">${nameIn}<select class="sc-kind" aria-label="Kind">${["character", "place", "thing"].map((k) => `<option ${k === x.kind ? "selected" : ""}>${k}</option>`).join("")}</select></div>`,
-    buttons: (x) => `<label class="ghost-btn small icon-only" data-tip="Upload its picture from your Mac" aria-label="Upload">📁<input type="file" class="sc-file" accept="image/*,.heic,.svg" hidden></label>
+    buttons: (x) => `${(() => { const im = x.library && mediaOf("images", x.library), vs = variantsOf(im); return vs.length ? `<select class="sc-var" aria-label="Its variant" data-tip="Which version of “${esc(im.name)}” this card shows (every scene, unless a scene picks another)">${vs.map((v) => `<option value="${esc(v.id)}" ${(x.variant || im.variant_id || "default") === v.id ? "selected" : ""}>🎭 ${esc(v.name)}</option>`).join("")}</select>` : ""; })()}
+        <label class="ghost-btn small icon-only" data-tip="Upload its picture from your Mac" aria-label="Upload">📁<input type="file" class="sc-file" accept="image/*,.heic,.svg" hidden></label>
         ${(S.images || []).length ? `<button type="button" class="ghost small icon-only sc-from" data-tip="Choose one of your images (ones tagged “${esc(x.kind)}” first). A rigged SVG character talks, blinks and moves." aria-label="Choose one of your images">🖼</button>` : ""}
         ${pageSites("images").length ? `<button type="button" class="ghost small icon-only sc-make" data-tip="Make its picture on an image website: its description is copied and the site opens" aria-label="Make on an image website">🎨</button>` : ""}
         <button type="button" class="ghost small icon-only sc-gen ${x.gen ? "on" : ""}" data-tip="${x.gen ? `Generated from “${esc(short(x.gen.prompt, 60))}”: change it or generate now` : "Generate its picture from a prompt (searched or made, scored, its background removed): Compile makes it when it has none"}" aria-label="Generate">✨</button>`,
@@ -8757,14 +8830,14 @@ function cardsPanel(kind, items, opts = {}) {
 // ＋ From your images: one of your images (Catalog → Images) becomes one of a video's or project's images, its kind
 // from its tags (character, place or thing; else a thing). path: reels/<rid>/images or projects/<pid>/images.
 async function addFromImages(path, whose) {
-  const id = await pickImage({ title: `Add one of your images to ${whose}` });
+  const got = await pickImage({ title: `Add one of your images to ${whose}` }), id = pickParts(got).id;
   const im = id && imageOf(id);
   if (!im) return;
   const kind = ["character", "place", "thing"].find((k) => (im.tags || []).includes(k)) || (im.rig ? "character" : "thing");
   let sid = "";
   act(`Added “${short(im.name)}” to ${whose}`, async () => {
     const x = await call("POST", path, { kind, name: String(im.name || "Image").slice(0, 60), notes: "" }); sid = x.id;
-    await call("POST", `${path}/${sid}/image?from_image=${encodeURIComponent(id)}`, {});
+    await call("POST", `${path}/${sid}/image?${fromImageQ(got)}`, {});
   }, () => call("DELETE", `${path}/${sid}`)).then(() => toast(`“${im.name}” added as a ${kind}: change it in its card if that's wrong`)).catch(() => {});
 }
 function splitPoint(t) {   // the sentence break nearest the middle, else the space nearest it
@@ -8870,7 +8943,7 @@ async function renderScene(r, c, i) {
   const parts = sceneParts(r, c);
   if (!parts) return null;
   await fitsReady(parts.content.things);
-  await svgChars([...elementSvgs(parts.settings), ...svgPlace(parts.content.place)]);   // rigged background elements and a moving place: their SVGs, so their parts move
+  await svgChars([...elementSvgs(parts.settings), ...svgPlace(parts.content.place), ...(parts.content.switchUrls || [])]);   // rigged background elements and a moving place: their SVGs, so their parts move (and variants switched to)
   const doc = sceneDoc(parts.slots, parts.settings, { ...parts.content, chars: await svgChars(parts.content.chars), things: await svgChars(parts.content.things || []) }, { duration: parts.duration });
   const html = await withLottie(doc.html), duration = doc.duration;
   const ahead = BUILDS.jobs.filter((j) => j.state === "building" || (j.state === "queued" && j.kind === "scene")).length;   // (2026-12-03) it waits its turn in the build queue, ahead of waiting videos
@@ -9510,6 +9583,46 @@ function wireClipPictures(k) {
   $(".sp-morec", el)?.addEventListener("click", () => { const n = $$('[data-pic="characters"]', el).length; SP_MOREC[c.id] = Math.min(MAX_CHARS, n + 1); (SP_UI[c.id] ||= { tab: {} }).who = `c${n}`; KEEP_OPEN.add("cs-pics"); render(); });
   $(".sp-who", el)?.addEventListener("change", (e) => { const ui = SP_UI[c.id] ||= { tab: {} }; ui.who = e.target.value; $$(".sp-member", el).forEach((m) => { m.hidden = m.dataset.who !== ui.who; }); });
   $$(".sp-member", el).forEach((m) => wireTabBar(m, "spt", (k) => { (SP_UI[c.id] ||= { who: m.dataset.who, tab: {} }).tab[m.dataset.who[0]] = k; }, { panes: [".sp-comp", "data-spc"] }));
+  // (2026-12-03) a picture's variant in this scene, and the moments it changes
+  const saveVar = (box, change, what) => {
+    const own = c.images || {}, key = box.dataset.key, vs = structuredClone(own.variants || {}), cur = vs[key] || {};
+    change(cur);
+    if (!cur.use) delete cur.use;
+    if (!(cur.switch || []).length) delete cur.switch;
+    if (Object.keys(cur).length) vs[key] = cur; else delete vs[key];
+    const images = { ...own, variants: vs };
+    if (!Object.keys(vs).length) delete images.variants;
+    KEEP_OPEN.add(key === "place" ? "cs-bg" : "cs-pics");
+    editStep(`${what} in ${clipLabel(c, i)}`, base, { images }, { images: own }, pagePath(), false).catch(() => {});
+  };
+  const swOf = (box) => $$(".spv-row", box).map((row) => { const style = $(".spv-style", row)?.value || "cut", dur = Number($(".spv-dur", row)?.value);
+    return { to: $(".spv-to", row).value, when: $(".spv-when", row).value, ...(Number($(".spv-off", row).value) ? { offset: Math.max(-5, Math.min(30, Number($(".spv-off", row).value))) } : {}),
+      ...(style !== "cut" ? { style, ...(dur ? { duration: Math.max(0.1, Math.min(5, dur)) } : {}) } : {}) }; });
+  $$(".spv", el).forEach((box) => {
+    const im = mediaOf("images", box.dataset.img);
+    $$(".spv-card", box).forEach((b) => b.onclick = () => saveVar(box, (cur) => {
+      const p = picOf(r, box.dataset.spic), cardV = p?.card?.variant || "";
+      cur.use = b.dataset.v === (cardV || im?.variant_id || "default") ? "" : b.dataset.v;   // as its card: nothing kept
+    }, `Showed “${b.textContent.trim()}”`));
+    $(".spv-reset", box)?.addEventListener("click", () => saveVar(box, (cur) => { cur.use = ""; }, "Back to the card's variant"));
+    $(".spv-add", box)?.addEventListener("click", () => saveVar(box, (cur) => {   // to one it isn't showing then
+      if (box.dataset.key === "all") { const names = [...$(".spv-to", box)?.options || []].map((o) => o.value); const first = c.images || {}, ids = [first.place, ...(first.characters || []), ...(first.things || [])].filter(Boolean);
+        const all = [...new Set(ids.flatMap((pid) => variantsOf(picOf(r, pid)?.image).filter((v) => !v.default).map((v) => v.name)))];
+        cur.switch = [...swOf(box), { to: all[0] || names[0] || "Night", when: "end", offset: -2, style: "fade", duration: 1.5 }]; return; }
+      const shown = $(".spv-card.on", box)?.dataset.v, last = swOf(box).at(-1)?.to || shown, to = variantsOf(im).find((v) => v.id !== last)?.id || last;
+      cur.switch = [...swOf(box), { to, when: "word:first" }];
+    }, "Added a variant change"));
+    box.addEventListener("change", (e) => { if (e.target.closest(".spv-row")) saveVar(box, (cur) => { cur.switch = swOf(box); }, "Changed when a variant changes"); });
+    $$(".spv-del", box).forEach((b) => b.onclick = () => saveVar(box, (cur) => { cur.switch = swOf(box).filter((_, k) => k !== Number(b.closest(".spv-row").dataset.k)); }, "Removed a variant change"));
+  });
+  $$(".sp-var-edit", el).forEach((b) => b.onclick = () => mediaEdit("images", b.dataset.img, "variants"));
+  $$(".sp-faces, .sp-talks", el).forEach((sel) => sel.addEventListener("change", () => {   // (2026-12-03) which way it looks, who talks: this scene's layer
+    const own = c.images || {}, layers = { ...(own.layers || {}) }, key = sel.dataset.key, l = { ...(layers[key] || {}) }, f = sel.matches(".sp-faces") ? "faces" : "talks";
+    if (!sel.value) delete l[f]; else l[f] = f === "talks" ? sel.value === "yes" : sel.value;
+    if (Object.keys(l).length) layers[key] = l; else delete layers[key];
+    KEEP_OPEN.add("cs-pics");
+    editStep(`Changed how ${key.replace("characters.", "character ").replace("things.", "thing ")} ${f === "faces" ? "faces" : "talks"} in ${clipLabel(c, i)}`, base, { images: { ...own, layers } }, { images: own }, pagePath(), false).catch(() => {});
+  }));
   $$(".sp-carry", el).forEach((sel) => sel.addEventListener("change", () => {   // a character's loops across the cut (kept in the scene's layers)
     const own = c.images || {}, layers = { ...(own.layers || {}) }, key = `characters.${sel.dataset.i}`, l = { ...(layers[key] || {}) };
     if (sel.value === "place") delete l.carry; else l.carry = sel.value;
@@ -9544,6 +9657,11 @@ function wireClipPictures(k) {
     keptC.forEach((k, n) => { if (ol[`characters.${k}`]) layers[`characters.${n}`] = ol[`characters.${k}`]; });
     kept.forEach((k, n) => { if (ol[`things.${k}`]) layers[`things.${n}`] = ol[`things.${k}`]; });
     if (Object.keys(layers).length) now.layers = layers;
+    const ov = c.images?.variants || {}, oi = c.images || {}, variants = {};   // (2026-12-03) a variant stays with its picture (not with a new one)
+    if (now.place && ov.place && now.place === oi.place) variants.place = ov.place;
+    keptC.forEach((k, n) => { if (ov[`characters.${k}`] && (oi.characters || [])[k] === now.characters[n]) variants[`characters.${n}`] = ov[`characters.${k}`]; });
+    kept.forEach((k, n) => { if (ov[`things.${k}`] && (oi.things || [])[k] === now.things[n]) variants[`things.${n}`] = ov[`things.${k}`]; });
+    if (Object.keys(variants).length) now.variants = variants;
     editStep(`Changed the pictures in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { images: now }, { images: c.images || {} }, pagePath(), false).catch(() => {});
   }));
   $$(".sp-size", el).forEach((sel) => sel.addEventListener("change", () => {   // a thing's own size in this scene (50–200%)
@@ -9551,7 +9669,7 @@ function wireClipPictures(k) {
     editStep(`Changed a thing's size in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { images: { ...own, thing_sizes: sizes } }, { images: own }, pagePath(), false).catch(() => {});   // (its morphs stay: ...own)
   }));
   $(".sp-clear", el)?.addEventListener("click", () => {   // characters and things only: the background (BG tab) stays
-    const own = c.images || {}, keep = own.place ? { place: own.place, ...(own.morphs?.place ? { morphs: { place: own.morphs.place } } : {}) } : {};
+    const own = c.images || {}, keep = own.place ? { place: own.place, ...(own.morphs?.place ? { morphs: { place: own.morphs.place } } : {}), ...(own.variants?.place ? { variants: { place: own.variants.place } } : {}) } : {};
     editStep(`Cleared the images chosen for ${clipLabel(c, i)}`, base, { images: keep }, { images: own }, pagePath(), false).catch(() => {});
   });
 }
@@ -9712,7 +9830,11 @@ function wireImageCard(card, x, path, save) {
   $(".sc-kind", card).onchange = (e) => save("kind", e.target.value, `Changed what “${x.name}” is`);
   $(".sc-from", card)?.addEventListener("click", async () => {
     const id = await pickImage({ title: `A picture of “${x.name}”`, kind: x.kind });
-    if (id) call("POST", `${sp}/image?from_image=${encodeURIComponent(id)}`, {}).then(() => toast(`“${x.name}” has its picture`)).catch(() => {});
+    if (id) call("POST", `${sp}/image?${fromImageQ(id)}`, {}).then(() => toast(`“${x.name}” has its picture`)).catch(() => {});
+  });
+  $(".sc-var", card)?.addEventListener("change", (e) => {   // (2026-12-03) the card shows another variant of its picture
+    const im = mediaOf("images", x.library), v = variantOf(im, e.target.value);
+    call("POST", `${sp}/image?from_image=${encodeURIComponent(x.library)}${v && !v.default ? `&variant=${encodeURIComponent(v.id)}` : ""}`, {}).then(() => toast(`“${x.name}” shows “${v?.name}”`)).catch(() => {});
   });
   $(".sc-file", card).onchange = async (e) => { const f = e.target.files[0]; if (f) await call("POST", `${sp}/image`, f, { "X-Filename": encodeURIComponent(f.name) }).catch(() => {}); };
   $(".sc-cancel", card)?.addEventListener("click", () => call("POST", `${sp}/cancel`).catch(() => {}));
@@ -9796,8 +9918,8 @@ function mediaEdit(kind, id, tab) {
   const x = mediaOf(kind, id);
   if (!x) return;
   const what = MEDIA_KINDS[kind][0], img = kind === "images";
-  const canCut = img && !x.parent && x.kind === "picture", canDraw = img && deskable(x);
-  const tabs = [["details", "Details"], ...(canDraw ? [["desk", "Drawing desk"]] : []), ...(img && (x.rig || []).length ? [["moves", "Movements"]] : []), ...(canCut ? [["cutout", "Remove background"]] : []), ["score", "Accuracy score"]];
+  const canCut = img && !x.parent && x.kind === "picture", canDraw = img && deskable(x), canVar = img && x.kind !== "lottie";
+  const tabs = [["details", "Details"], ...(canVar ? [["variants", `Variants${(x.variants || []).length ? ` (${x.variants.length + 1})` : ""}`]] : []), ...(canDraw ? [["desk", "Drawing desk"]] : []), ...(img && (x.rig || []).length ? [["moves", "Movements"]] : []), ...(canCut ? [["cutout", "Remove background"]] : []), ["score", "Accuracy score"]];
   let on = tab || ME_TAB[kind] || "details";
   if (!tabs.some(([k]) => k === on)) on = "details";
   const pic = img ? `<img class="me-pic ${x.kind === "svg" ? "is-svg" : ""}" src="/${esc(x.url)}" alt="">` : kind === "videos" && x.poster_url ? `<img class="me-pic" src="${esc(vidPoster(x))}" alt="">` : "";
@@ -9812,26 +9934,29 @@ function mediaEdit(kind, id, tab) {
         ${kind === "audio" ? `<div><label>Kind</label><select name="kind">${[["music", "🎵 Music"], ["effect", "🔊 Sound effect"], ["voice", "🎙 Voiceover"]].map(([k, l]) => `<option value="${k}" ${(x.kind || "music") === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>` : ""}</div>
       <label>Aliases <span class="muted" style="font-weight:400">other names to find it by, one per line (what it was searched as is added by itself)</span></label><textarea name="aliases" rows="2" placeholder="e.g. horseshoe magnet">${esc((x.aliases || []).join("\n"))}</textarea>
       <label>Tags</label>${tagEditor("tags", (x.tags || []).join(", "))}
+      ${img ? `<label>Drawn looking ${help("Which way the picture itself looks (its face, its front). A scene's faces left or right then means what it says: one drawn looking left is mirrored to look right. Not said: right.")}</label><select name="drawn_facing" style="width:auto"><option value="" ${!x.drawn_facing ? "selected" : ""}>Not said (right)</option><option value="right" ${x.drawn_facing === "right" ? "selected" : ""}>Right</option><option value="left" ${x.drawn_facing === "left" ? "selected" : ""}>Left</option></select>` : ""}
       <label class="check" style="margin-top:10px" data-tip="Hidden: left out of lists and pickers (Show hidden shows it). What already uses it keeps it."><input type="checkbox" name="hidden" ${x.hidden ? "checked" : ""}> Hidden${x.parent ? ` <span class="muted" style="font-weight:400">(a copy without its background: picked through “${esc(mediaOf("images", x.parent)?.name || "its picture")}”)</span>` : ""}</label>
       ${kind === "audio" ? `<label>Note</label><input name="note" maxlength="200" value="${esc(x.note || "")}" placeholder="e.g. licence: Pixabay, no credit needed">` : ""}
       ${x.credit ? `<label>Credit line</label><div class="row" style="gap:8px;align-items:flex-start"><div class="muted grow" style="font-size:12px">${esc(x.credit)}</div><button type="button" class="ghost small me-credit">Copy</button></div>` : ""}
       <div class="row between" style="margin-top:16px"><button type="button" class="ghost danger me-del">Delete</button><span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" data-save>Save</button></span></div>
     </div>
     ${canDraw ? `<div class="me-pane" data-mp="desk" ${on === "desk" ? "" : "hidden"}>${deskPanel(x)}</div>` : ""}
-    ${img && (x.rig || []).length ? `<div class="me-pane" data-mp="moves" ${on === "moves" ? "" : "hidden"}>${movesPanel(x)}</div>` : ""}
+    ${canVar ? `<div class="me-pane" data-mp="variants" ${on === "variants" ? "" : "hidden"}>${variantsPanel(x)}</div>` : ""}
+    ${img && (x.rig || []).length ? `<div class="me-pane" data-mp="moves" ${on === "moves" ? "" : "hidden"}>${movesForPanel(x)}</div>` : ""}
     ${canCut ? `<div class="me-pane" data-mp="cutout" ${on === "cutout" ? "" : "hidden"}>${cutoutPanel(x)}</div>` : ""}
     <div class="me-pane" data-mp="score" ${on === "score" ? "" : "hidden"}>${scorePanel(kind, x)}</div>`,
   async (fd) => {
     const body = { name: String(fd.get("name") || "").trim() || x.name, description: String(fd.get("description") || ""), source: String(fd.get("source") || "").trim(),
       aliases: String(fd.get("aliases") || "").split("\n").map((t) => t.trim()).filter(Boolean), tags: String(fd.get("tags") || ""), hidden: fd.get("hidden") === "on",
-      ...(kind === "audio" ? { kind: String(fd.get("kind")), note: String(fd.get("note") || "") } : {}) };
-    const was = { name: x.name, description: x.description || "", source: x.source || "", aliases: x.aliases || [], tags: x.tags || [], hidden: !!x.hidden, ...(kind === "audio" ? { kind: x.kind || "music", note: x.note || "" } : {}) };
+      ...(kind === "audio" ? { kind: String(fd.get("kind")), note: String(fd.get("note") || "") } : {}), ...(img ? { drawn_facing: String(fd.get("drawn_facing") || "") } : {}) };
+    const was = { ...(img ? { drawn_facing: x.drawn_facing || "" } : {}), name: x.name, description: x.description || "", source: x.source || "", aliases: x.aliases || [], tags: x.tags || [], hidden: !!x.hidden, ...(kind === "audio" ? { kind: x.kind || "music", note: x.note || "" } : {}) };
     return editStep(`Changed the ${what} “${x.name}”`, `${kind}/${id}`, body, was, location.pathname, false).then(() => true).catch(() => false);
   }, { cls: "wide" });
   const root = $("#modal-body"), m = $("#modal");
   wireTagEditors(root);
   wireTabBar(root, "me", (k) => { on = ME_TAB[kind] = k; }, { panes: [".me-pane", "data-mp"] });
-  if ($(".mv-box", root)) wireMovesPanel(root, x);
+  if ($(".mv-box", root)) wireMovesFor($(".me-pane[data-mp=moves]", root), x);
+  if (canVar) wireVariantsPanel($(".me-pane[data-mp=variants]", root), x, root);
   $(".me-credit", root)?.addEventListener("click", () => navigator.clipboard.writeText(x.credit).then(() => toast("Credit copied"), () => toast("Couldn't copy")));
   $(".me-del", root).onclick = async () => {
     if (!confirm(`Delete “${x.name}”? It moves to Recently deleted (⚙ ▾), where you can restore it.`)) return;
@@ -9844,6 +9969,104 @@ function mediaEdit(kind, id, tab) {
   if (canCut) wireCutoutPanel($(".me-pane[data-mp=cutout]", root), x, () => {});
   if (canDraw) wireDeskPanel($(".me-pane[data-mp=desk]", root), x);
   wireScorePanel($(".me-pane[data-mp=score]", root), kind, x);
+}
+
+// ---- Edit → Variants (2026-12-03, Ayan): versions of this picture as cards: its default (★, named), and the others
+// (an outfit, lamp on/off, day/night, without its background), each a file of its own. ★ makes another the default; a
+// rigged picture's variants keep its parts, so its movements work on every one (a variant may have its own: Movements).
+const VARIANT_IDEAS = { character: ["Royal outfit", "Battle armour", "Disguise", "Young", "Old", "Hurt", "Wet"], thing: ["On", "Off", "Lit", "Broken", "Decorated", "Open", "Closed"],
+  place: ["Day", "Night", "Rain", "Snow", "Ruined", "Festive", "Dawn"] };
+const variantKind = (x) => deskModeOf(x) === "scene" ? "place" : deskModeOf(x) === "character" ? "character" : "thing";
+function variantsPanel(x) {
+  const all = variantsOf(x).length ? variantsOf(x) : [variantOf(x, x.variant_id || "default")], ideas = VARIANT_IDEAS[variantKind(x)].filter((n) => !all.some((v) => v.name.toLowerCase() === n.toLowerCase()));
+  const card = (v) => { const own = (x.variants || []).find((y) => y.id === v.id) || {}, miss = own.missing || [];
+    return `<div class="vr-card ${v.default ? "on" : ""}" data-v="${esc(v.id)}"><div class="vr-pic"><img src="${esc(v.url)}" alt="" loading="lazy"></div>
+      <input class="vr-name" maxlength="40" value="${esc(v.name)}" aria-label="Its name" data-tip="Its name: what scenes, cards and scripts call it">
+      <textarea class="vr-desc" rows="2" maxlength="1000" aria-label="What's different about it" placeholder="What's different: e.g. gold crown, red cape" data-tip="Its description: what's different about this version (agents read it to pick one)">${esc(v.description || "")}</textarea>
+      <input class="vr-tags" maxlength="200" value="${esc((v.tags || []).join(", "))}" aria-label="Its tags" placeholder="Tags: e.g. night, armour" data-tip="Its own tags, comma separated (agents can find a variant by them)">
+      <div class="vr-badges">${v.default ? `<span class="badge ready">★ Default</span>` : ""}${own.cutout_by ? `<span class="badge">✂ no background</span>` : ""}${own.moves ? `<span class="badge">🎞 its own movements</span>` : ""}${miss.length ? `<span class="badge error" data-tip="The default has parts this one lacks: ${esc(miss.join(", "))}. Add them on the desk so its movements work.">⚠ lacks ${miss.length} part${miss.length > 1 ? "s" : ""}</span>` : ""}</div>
+      <div class="row vr-acts" style="gap:4px">${v.default ? "" : `<button type="button" class="ghost small vr-def" data-tip="Make this the default: how “${esc(x.name)}” is shown unless a card or scene picks another">★</button>`}
+        ${/\.svg$/i.test(v.url) && deskable(x) ? `<button type="button" class="ghost small vr-desk" data-tip="Change this drawing on the drawing desk">🎨</button>` : ""}
+        ${(x.rig || []).length && !v.default ? `<button type="button" class="ghost small vr-moves" data-tip="Its movements (it plays the picture's unless it needs its own)">🎞</button>` : ""}
+        ${v.default ? "" : `<button type="button" class="ghost small danger vr-del" data-tip="Delete this variant (to Recently deleted)">🗑</button>`}</div></div>`; };
+  return `<div class="muted" style="font-size:13px;margin:8px 0">Versions of “${esc(x.name)}”: ${variantKind(x) === "character" ? "an outfit, armour, a disguise, younger or older" : variantKind(x) === "place" ? "day or night, rain, ruined" : "on or off, broken, decorated"}. The ★ default is how it's shown; a card or a scene can show another, or change to one at a moment (a scene's Images → 🎭 Variant). ${(x.rig || []).length ? "It's rigged: each variant is an SVG with at least its parts, so its movements work on all of them." : ""} ${help("Scripts and agents name a variant by its name: a card's \"variant\" and a scene's images.variants (see the video format).")}</div>
+    <div class="vr-grid" data-nodirty>${all.map(card).join("")}
+      <div class="vr-card vr-new"><b>＋ New variant</b><input class="vr-newname" maxlength="40" placeholder="Its name, e.g. ${esc(ideas[0] || "Night")}" aria-label="The new variant's name">
+        ${ideas.length ? `<div class="vr-ideas">${ideas.slice(0, 5).map((n) => `<button type="button" class="tog small vr-idea">${esc(n)}</button>`).join("")}</div>` : ""}
+        <div class="row" style="gap:4px;flex-wrap:wrap">${deskable(x) ? `<button type="button" class="small vr-draw" data-tip="Starts as a copy of the default on the drawing desk: change the outfit, the colours, turn the lamp off…">🎨 Draw it</button>` : ""}
+          <label class="ghost-btn small" data-tip="A picture from your Mac${(x.rig || []).length ? " (an SVG with the same parts)" : ""}">⬆ Upload<input type="file" class="vr-file" accept="${(x.rig || []).length ? ".svg,image/svg+xml" : "image/*,.svg"}" hidden></label>
+          ${x.kind === "picture" ? `<button type="button" class="ghost small vr-cut" data-tip="Without its background: the Remove background tab">✂ No background</button>` : ""}</div></div></div>`;
+}
+function wireVariantsPanel(pane, x, root) {
+  if (!pane) return;
+  const url = (vid) => `images/${x.id}/variants/${encodeURIComponent(vid)}`;
+  const again = async (msg) => { await refresh(true); const nx = mediaOf("images", x.id); if (!nx) return; Object.assign(x, nx); pane.innerHTML = variantsPanel(x); wireVariantsPanel(pane, x, root); const tb = $('[data-me="variants"]', root); if (tb) tb.textContent = `Variants${(x.variants || []).length ? ` (${x.variants.length + 1})` : ""}`; if (msg) toast(msg); };
+  const newName = () => { const n = $(".vr-newname", pane).value.trim(); if (!n) { toast("Give the new variant a name first."); $(".vr-newname", pane).focus(); } return n; };
+  pane.addEventListener("change", async (e) => {
+    const c = e.target.closest(".vr-card[data-v]");
+    if (c && e.target.matches(".vr-desc, .vr-tags")) {   // (2026-12-03) its own description and tags
+      const desc = e.target.matches(".vr-desc"), body = desc ? { description: e.target.value.trim() } : { tags: e.target.value };
+      const d = await call("POST", url(c.dataset.v), body).catch(() => null);
+      if (d) again(desc ? "Description saved" : "Tags saved");
+      return;
+    }
+    if (e.target.matches(".vr-name") && c) {
+      const v = variantOf(x, c.dataset.v), n = e.target.value.trim();
+      if (!n || n === v?.name) { e.target.value = v?.name || ""; return; }
+      const d = await call("POST", url(c.dataset.v), { name: n }).catch(() => null);
+      if (d) again(`Renamed to “${n}”`); else e.target.value = v?.name || "";
+    }
+    if (e.target.matches(".vr-file")) {
+      const f = e.target.files[0], n = $(".vr-newname", pane).value.trim() || f?.name.replace(/\.[^.]*$/, "");
+      if (!f) return;
+      const d = await call("POST", `images/${x.id}/variants/upload?name=${encodeURIComponent(n)}`, f, { "X-Filename": encodeURIComponent(f.name) }).catch(() => null);
+      e.target.value = "";
+      if (d) again(`Added the variant “${n}”`);
+    }
+  });
+  pane.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches("input")) { e.preventDefault(); e.target.blur(); } });   // Enter keeps the name (it doesn't close the pop-up)
+  pane.addEventListener("click", async (e) => {
+    const b = e.target.closest("button"), c = e.target.closest(".vr-card[data-v]");
+    if (!b) return;
+    if (b.matches(".vr-idea")) { $(".vr-newname", pane).value = b.textContent; return; }
+    if (b.matches(".vr-cut")) return $('[data-me="cutout"]', root)?.click();
+    if (b.matches(".vr-draw")) { const n = newName(); if (!n) return;
+      if ((x.variants || []).some((v) => v.name.toLowerCase() === n.toLowerCase()) || (x.variant_name || "Default").toLowerCase() === n.toLowerCase()) return toast(`“${n}” is already a variant of “${x.name}”.`);
+      MODAL.dirty = false; $("#modal").close(); return setTimeout(() => drawBoard(deskModeOf(x), { edit: { ...x, name: n }, variant: { image: x.id, id: "", name: n, of: x.name } }), 0); }
+    if (!c) return;
+    const v = variantOf(x, c.dataset.v);
+    if (b.matches(".vr-def")) { const d = await call("POST", `${url(c.dataset.v)}/default`).catch(() => null); if (d) again(`“${v.name}” is the default now`); }
+    if (b.matches(".vr-del")) { if (!confirm(`Delete the variant “${v.name}” of “${x.name}”? It moves to Recently deleted (⚙ ▾), where you can restore it. Scenes and cards that show it show the default instead.`)) return;
+      const d = await call("DELETE", url(c.dataset.v)).catch(() => null); if (d) again(`Deleted “${v.name}”`); }
+    if (b.matches(".vr-desk")) { MODAL.dirty = false; $("#modal").close();
+      setTimeout(() => drawBoard(deskModeOf(x), v.default ? { edit: x } : { edit: { ...x, url: v.url.replace(/^\//, ""), name: v.name, moves: v.moves }, variant: { image: x.id, id: v.id, name: v.name, of: x.name } }), 0); }
+    if (b.matches(".vr-moves")) { const tb = $('[data-me="moves"]', root); MV_FOR[x.id] = v.id; if (tb) { tb.click(); const sel = $(".mv-forsel", root); if (sel) { sel.value = v.id; sel.dispatchEvent(new Event("change")); } } }
+  });
+}
+// Movements for the picture (every variant plays them) or for one variant of its own (only when it needs it, 2026-12-03)
+const MV_FOR = {};
+function movesForPanel(x) {
+  const vs = x.variants || [];
+  if (!vs.length) return movesPanel(x);
+  const cur = MV_FOR[x.id] || "";
+  return `<div class="row mv-for" style="gap:8px;margin:6px 0" data-nodirty><label style="margin:0">For</label><select class="mv-forsel" style="width:auto">
+      <option value="">Every variant (the picture's movements)</option>${vs.map((v) => `<option value="${esc(v.id)}" ${v.id === cur ? "selected" : ""}>“${esc(v.name)}” only${v.moves ? " (its own)" : " (plays the picture's)"}</option>`).join("")}</select>${help("A variant plays the picture's movements, so you set them once. Give one its own only when it needs them (armour that's stiffer, a lamp that flickers when lit): saved here, they're that variant's alone. ↺ Use the picture's movements gives that up.")}</div>
+    <div class="mv-host">${movesPanel(movesTarget(x, cur))}</div>`;
+}
+function movesTarget(x, vid) {
+  const v = vid ? (x.variants || []).find((y) => y.id === vid) : null;
+  return v ? { ...x, id: `${x.id}~${v.id}`, name: `${x.name} – ${v.name}`, rig: v.rig || x.rig, url: v.url, moves: v.moves || x.moves, _variant: v } : x;
+}
+function wireMovesFor(pane, x) {
+  if (!pane) return;
+  const wire = () => {
+    const vid = $(".mv-forsel", pane)?.value || "", t = movesTarget(x, vid);
+    if (!t._variant) return wireMovesPanel(pane, x);
+    if (!t._variant.moves) $(".mv-host", pane).insertAdjacentHTML("afterbegin", `<div class="muted" style="font-size:12px;margin-bottom:6px">“${esc(t._variant.name)}” plays the picture's movements. Change them here only if it needs its own: Save movements keeps them for it alone.</div>`);
+    wireMovesPanel(pane, t, { resetLabel: "↺ Use the picture's movements", save: (mv) => call("POST", `images/${x.id}/variants/${t._variant.id}`, { moves: (mv.custom || []).length || Object.keys(mv.moves || {}).length ? mv : null }).then(async (d) => { await refresh(true); return d; }) });
+  };
+  $(".mv-forsel", pane)?.addEventListener("change", (e) => { MV_FOR[x.id] = e.target.value; $(".mv-stage", pane)?._stop?.(); $(".mv-host", pane).innerHTML = movesPanel(movesTarget(x, e.target.value)); wire(); });
+  wire();
 }
 
 // ---- Edit → Drawing desk (2026-12-01): an SVG of yours (Catalog → Images) opened on the drawing desk to change it, its
@@ -9925,9 +10148,9 @@ const connOptions = (list) => {   // on this Mac first, then open APIs, then web
   return g.map(([l, xs]) => `<optgroup label="${l}">${xs.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}</optgroup>`).join("");
 };
 function cutoutPanel(x) {
-  const have = (S.images || []).filter((y) => y.parent === x.id), list = removers(), wait = x.cutout_wait;
-  return `<div class="muted" style="font-size:13px;margin:8px 0">Cuts “${esc(x.name)}” out of its background, so it can be a prop (a scene's thing or character). The result is kept as a new picture with the same name, tagged <b>no background</b> and with the connection's name, and <b>hidden</b>: lists show only this picture, and choosing it “without its background” uses the cut-out.</div>
-    ${have.length ? `<div class="cut-have">${have.map((y) => `<figure><img src="/${esc(y.url)}" alt=""><figcaption>Cut out ${esc(fmtDate(y.created))}${y.tags?.[1] ? ` by ${esc(y.tags[1])}` : ""}</figcaption></figure>`).join("")}</div>` : ""}
+  const have = (x.variants || []).filter((y) => y.cutout_by), list = removers(), wait = x.cutout_wait;
+  return `<div class="muted" style="font-size:13px;margin:8px 0">Cuts “${esc(x.name)}” out of its background, so it can be a prop (a scene's thing or character). The result is kept as its variant <b>No background</b> (the Variants tab): choosing it “without its background” uses that variant.</div>
+    ${have.length ? `<div class="cut-have">${have.map((y) => `<figure><img src="/${esc(y.url)}" alt=""><figcaption>${esc(y.name)} · ${esc(fmtDate(y.created))}${y.source ? ` · ${esc(y.source)}` : ""}</figcaption></figure>`).join("")}</div>` : ""}
     ${wait ? `<div class="alert warn cut-wait" style="margin:8px 0">Waiting for the picture from <b>${esc(siteOf(wait.site)?.name || wait.site)}</b>: remove the background there and download the result; it's picked up from your Downloads. <button type="button" class="ghost small cut-stop">Stop waiting</button></div>` : ""}
     ${list.length ? `<label>Remove it with</label><select class="cut-via" name="cut-via"><option value="">Choose a background remover…</option>${connOptions(list)}</select>
       <div class="muted cut-about" style="font-size:12px;margin-top:4px"></div>
@@ -9945,7 +10168,7 @@ function wireCutoutPanel(box, x, onDone) {
     if ($(".cut-about", box)) $(".cut-about", box).innerHTML = s ? `<div class="muted" style="margin-bottom:4px">${s.local ? "Done at once, on this Mac." : "It opens in a new tab: remove the background there and download the result."}</div>${connInfo(s.id)}` : "";
   });
   $(".cut-stop", box)?.addEventListener("click", () => call("POST", `images/${x.id}/cutout/cancel`).then(() => { $(".cut-wait", box)?.remove(); }).catch(() => {}));
-  const done = (im) => { toast(`Saved “${im.name}” without its background (hidden)`); onDone(im); };
+  const done = (im, variant) => { toast(`“${im.name}” has its variant without its background`); onDone(im, variant); };
   go?.addEventListener("click", async () => {
     const via = $(".cut-via", box)?.value;
     if (!via) return;
@@ -9957,13 +10180,13 @@ function wireCutoutPanel(box, x, onDone) {
     if (!d || (d.image && !d.waiting) || !d.url) tab?.close();
     if (!d) return;
     note.textContent = "";
-    if (d.image && !d.waiting) return done(d.image);
+    if (d.image && !d.waiting) return done(d.image, d.variant);
     if (tab) tab.go(d.url); else window.open(d.url, "_blank", "noopener");
     note.textContent = `${siteOf(via)?.name || "The site"} is open: remove the background there and download the result. It's picked up from your Downloads (or add it by hand).`;
-    const t0 = Date.now(), seen = new Set((S.images || []).filter((y) => y.parent === x.id).map((y) => y.id));
+    const t0 = Date.now(), seen = new Set((x.variants || []).map((y) => y.id));
     const tick = setInterval(() => {   // the watcher keeps it; the page hears of it on its next refresh
-      const im = (S.images || []).find((y) => y.parent === x.id && !seen.has(y.id));
-      if (im) { clearInterval(tick); note.textContent = ""; done(im); }
+      const now = mediaOf("images", x.id), v = (now?.variants || []).find((y) => y.cutout_by && !seen.has(y.id));
+      if (v) { clearInterval(tick); note.textContent = ""; done(now, v.id); }
       else if (!document.body.contains(box)) clearInterval(tick);
       else if (Date.now() - t0 > 30 * 60 * 1000) { clearInterval(tick); showError(`No picture came from ${siteOf(via)?.name || "the site"} in 30 minutes: download it there and add it by hand, or try another remover.`); }
     }, 1500);
@@ -9975,16 +10198,19 @@ function wireCutoutPanel(box, x, onDone) {
     note.classList.remove("err");
     const d = await call("POST", `images/${x.id}/cutout/upload?via=${encodeURIComponent(via)}`, f, { "X-Filename": encodeURIComponent(f.name) }).catch((e) => { note.textContent = "✕ " + (e?.message || "It didn't work"); note.classList.add("err"); return null; });
     if (d) note.textContent = "";
-    if (d?.image) done(d.image);
+    if (d?.image) done(d.image, d.variant);
   });
 }
 // The picture to use when one is wanted without its background: itself when it has none (an SVG, an animation, a see-through
 // PNG), else its cut-out; with none yet, a pop-up offers to remove it (null when that's cancelled or still being made).
+// (2026-12-03) Its variant without a background: answered as "<image id>~<variant id>" (pickParts splits it).
+const pickParts = (v) => { const [id, variant = ""] = String(v || "").split("~"); return { id, variant }; };
+const fromImageQ = (v) => { const { id, variant } = pickParts(v); return `from_image=${encodeURIComponent(id)}${variant ? `&variant=${encodeURIComponent(variant)}` : ""}`; };
 function noBgOf(id) {
   const x = mediaOf("images", id);
   if (!x || x.transparent === true || x.kind !== "picture") return Promise.resolve(id);
-  const have = (S.images || []).filter((y) => y.parent === id).sort((a, b) => (b.created || "").localeCompare(a.created || ""))[0];
-  if (have) return Promise.resolve(have.id);
+  const have = (x.variants || []).filter((y) => y.cutout_by || y.transparent).sort((a, b) => (b.created || "").localeCompare(a.created || ""))[0];
+  if (have) return Promise.resolve(`${id}~${have.id}`);
   return new Promise((resolve) => {
     let got = null;
     modal(`<h2>Remove the background of “${esc(x.name)}”?</h2><div class="muted" style="font-size:13px">It has a background, and there's no copy of it without one yet. Pick how to remove it: the copy is kept (hidden) and used here.</div>
@@ -9993,7 +10219,7 @@ function noBgOf(id) {
     { cls: "wide", nodirty: true, onClose: () => resolve(got) });
     const m = $("#modal"), root = $("#modal-body");
     $(".cut-anyway", root).onclick = () => { got = id; m.close(); };
-    wireCutoutPanel($(".cut-pop", root), x, (im) => { got = im.id; m.close(); });
+    wireCutoutPanel($(".cut-pop", root), x, (im, variant) => { got = variant ? `${x.id}~${variant}` : im.id; m.close(); });
   });
 }
 
@@ -10143,8 +10369,9 @@ function dropThing(c, n) {
   const own = c.images || {}, things = [...(own.things || [])], sizes = [...(own.thing_sizes || [])];
   things.splice(n, 1); if (sizes.length > n) sizes.splice(n, 1);
   const shift = (obj) => { const out = {}; Object.entries(obj || {}).forEach(([k, v]) => { const m = /^things\.(\d+)$/.exec(k); if (!m) out[k] = v; else if (Number(m[1]) < n) out[k] = v; else if (Number(m[1]) > n) out[`things.${Number(m[1]) - 1}`] = v; }); return out; };
-  const morphs = shift(own.morphs), layers = shift(own.layers);   // each morph and layer stays with its thing
-  const images = { ...own, things, ...(sizes.length ? { thing_sizes: sizes } : {}), morphs, layers };
+  const morphs = shift(own.morphs), layers = shift(own.layers), variants = shift(own.variants);   // each morph, layer and variant stays with its thing
+  const images = { ...own, things, ...(sizes.length ? { thing_sizes: sizes } : {}), morphs, layers, variants };
+  if (!Object.keys(variants).length) delete images.variants;
   if (!things.length) { delete images.things; delete images.thing_sizes; }
   if (!Object.keys(morphs).length) delete images.morphs;
   if (!Object.keys(layers).length) delete images.layers;
@@ -10166,6 +10393,65 @@ function picOf(r, id) {
   if (c) return { name: c.name, url: storyPic(c), card: c, image: mediaOf("images", c.library) };
   const via = cardsOf(r).images.find((x) => x.library === id), im = via ? mediaOf("images", id) : null;
   return im ? { name: im.name, url: "/" + im.url, card: via, image: im } : null;
+}
+// ---- Variants (2026-12-03): versions of one picture (an outfit, lamp on/off, day/night, without its background).
+// An image's variant by id: {id, name, url, moves (its own, else the image's), default?}, or null.
+function variantOf(im, vid) {
+  if (!im || !vid) return null;
+  if (vid === im.variant_id || vid === "default") return { id: im.variant_id || "default", name: im.variant_name || "Default", url: "/" + im.url, moves: im.moves, default: true, description: im.variant_description || "", tags: im.variant_tags || [] };
+  const v = (im.variants || []).find((x) => x.id === vid);
+  return v ? { ...v, url: "/" + v.url, moves: v.moves || im.moves, own: !!v.moves } : null;
+}
+// (2026-12-03, Ayan) Which way a picture looks: faces "left" | "right" | "as drawn" (the default), from the scene's
+// layer, else its cast member; a picture drawn looking left (its drawn_facing) is mirrored to face right. Nothing is
+// turned by its place in the cast any more (the second character used to be).
+const FACES = [["", "As drawn"], ["left", "Left"], ["right", "Right"]];
+const facesMirror = (faces, drawn) => faces === "left" ? drawn !== "left" : faces === "right" && drawn === "left";
+// (2026-12-03) A variant by its name (any case), or null.
+const variantByName = (im, name) => variantsOf(im).find((v) => v.name.toLowerCase() === String(name || "").toLowerCase()) || null;
+const VAR_STYLES = [["cut", "Cut"], ["fade", "Fade"], ["flash", "Flash"]];
+// The seconds a change's moment comes at in a scene, roughly (for "which change was last"): its words, start, end.
+function roughMoment(c, when, offset) {
+  const words = c.voice?.words || [], d = sceneSecs(c), off = Number(offset) || 0;
+  const t = when === "start" ? 0 : when === "end" ? d : when === "word:first" ? words[0]?.start : when === "word:last" ? words.at(-1)?.start : /^word:\d+$/.test(when) ? words[Number(when.slice(5))]?.start : d / 2;
+  return (Number.isFinite(t) ? t : d / 2) + off;
+}
+// (2026-12-03, Ayan) Variants carry across cuts: a picture (the same card) the scene before also shows starts this
+// scene as that one ended it (its last change, else what it showed, else what it carried in). "" = none.
+function carriedVariant(r, c, id, depth = 0) {
+  const prev = id && depth < 30 ? sceneAt(r, c, -1) : null;
+  if (!prev) return "";
+  const pi = prev.images || {}, key = pi.place === id ? "place" : (pi.characters || []).includes(id) ? `characters.${pi.characters.indexOf(id)}` : (pi.things || []).includes(id) ? `things.${pi.things.indexOf(id)}` : "";
+  if (!key) return "";
+  const im = picOf(r, id)?.image, sel = pi.variants?.[key] || {};
+  const sw = [...(sel.switch || []), ...(pi.variants?.all?.switch || []).map((w) => ({ ...w, to: variantByName(im, w.to)?.id })).filter((w) => w.to)]
+    .map((w) => ({ ...w, t: roughMoment(prev, w.when, w.offset) })).sort((a, b) => a.t - b.t);
+  return sw.at(-1)?.to || sel.use || carriedVariant(r, prev, id, depth + 1);
+}
+// The moments a scene's variant changes come at, for sounds, the camera and actions to follow: [[when, label]]
+function variantMoments(r, c) {
+  const vs = c.images?.variants || {}, out = [];
+  const slot = (key) => key === "place" ? "The place" : key.startsWith("characters.") ? `Character ${Number(key.split(".")[1]) + 1}` : `Thing ${Number(key.split(".")[1]) + 1}`;
+  Object.entries(vs).forEach(([key, sel]) => (sel?.switch || []).forEach((w, k) => {
+    if (key === "all") return out.push([`variant:all.${k}`, `Everything changes to “${w.to}”`]);
+    const id = key === "place" ? c.images?.place : (c.images?.[key.split(".")[0]] || [])[Number(key.split(".")[1])];
+    out.push([`variant:${key}.${k}`, `${slot(key)} changes to “${variantOf(picOf(r, id)?.image, w.to)?.name || "?"}”`]);
+  }));
+  return out;
+}
+// Every variant of an image, its default first ([] when it has none besides its default).
+const variantsOf = (im) => im && (im.variants || []).length ? [variantOf(im, im.variant_id || "default"), ...im.variants.map((v) => variantOf(im, v.id))] : [];
+// A scene's picture shown as one variant (vid; none: as its card shows it): {url, moves, tags}. A card's picture is
+// a copy of its own variant (its default when it has none).
+function slotPicOf(r, id, vid) {
+  const p = picOf(r, id);
+  if (!p) return null;
+  const im = p.image, cardV = p.card?.variant || "";
+  const base = { url: p.url, moves: (cardV && variantOf(im, cardV)?.moves) || im?.moves, tags: im?.tags };
+  if (!vid || !im || vid === cardV) return base;
+  const v = variantOf(im, vid);
+  if (!v || (v.default && !cardV)) return base;
+  return { url: v.url, moves: v.moves, tags: im.tags };
 }
 // A scene's background video, by a video card's id or a Catalog id: {name, video (null when the card has none yet), card?}
 function vidRefOf(r, id) {   // (2026-12-01) only the video's or its project's own: a video card, or a Catalog video one of them uses
@@ -10195,9 +10481,9 @@ function pickCard(r, { title = "Choose a card", kind = "", noneLabel = "" } = {}
       if (!$("#pc-nobg").checked || !lib || lib.transparent === true || lib.kind !== "picture") return ctx.finish(id);
       ctx.later(async () => {   // its picture without its background: made (if needed) once this pop-up has closed, then the card uses it
         const cut = await noBgOf(lib.id);
-        if (cut && cut !== lib.id) {
+        if (cut && cut !== lib.id && pickParts(cut).variant !== x.variant) {   // the card shows its variant without a background
           const path = (r.images || []).some((y) => y.id === x.id) ? `reels/${r.id}/images` : `projects/${reelProject(r)?.id}/images`;
-          await call("POST", `${path}/${x.id}/image?from_image=${encodeURIComponent(cut)}`, {}).catch(() => null);
+          await call("POST", `${path}/${x.id}/image?${fromImageQ(cut)}`, {}).catch(() => null);
         }
         return cut ? id : null;
       });
@@ -10311,6 +10597,7 @@ function sceneBg(r, c) {
       <label>Picture</label><span class="sp-row"><button type="button" class="sp-pick" data-pic="place" data-i="0" data-kind="place" data-val="${esc(own.place || "")}" data-tip="Choose a place card (this video's or the project's)">
         <span class="sp-thumb">${img(own.place)?.url ? `<img src="/${esc(img(own.place).url)}" alt="" style="${esc(morphThumbCss(m))}">` : img(own.place) ? "📍" : "—"}</span><span class="sp-name">${img(own.place) ? `${esc(img(own.place).name)}${morphBadge(m) ? `<span class="sp-badge">${esc(morphBadge(m))}</span>` : ""}` : "None"}</span><span class="muted">▾</span></button>${morphB(img(own.place)?.url)}</span>
       ${img(own.place)?.url && open && !vref ? `<div class="sp-mpanel">${morphEditor("place", img(own.place), m)}</div>` : ""}
+      ${own.place && !vref ? `<label>Variant</label><div>${variantPane(r, c, "place", own.place)}</div>` : ""}
       <label>Motion on top</label><div><span class="muted" style="font-size:12px">${mo.length ? esc(mo.map((k) => BG_MOTIONS.find(([x]) => x === k)?.[1] || k).join(", ")) : "None"} · ${motionOwnHere ? "this scene's own" : "as its template"}</span> <button type="button" class="ghost small bg-mo-ed" data-tip="Change it in this scene's template pop-up → Backgrounds → Motion on top">✎ Change</button>
         ${help("Subtle movement drawn over the picture (CSS, nothing to download). It's part of the template now (2026-12-02): Template blocks → Backgrounds → Motion on top. ✎ Change opens this scene's template pop-up there, to change it for this scene only.")}</div></div>`;
   const videoPart = `<div style="margin-top:8px">${vids.length ? `<div class="bg-vids">${vids.map((x) => { const vv = vidOf(x.video); return `<button type="button" class="bg-vid ${x.id === bg.video ? "on" : ""}" data-vid="${esc(x.id)}" aria-pressed="${x.id === bg.video}" data-tip="${esc(vv ? `${x.name} · ${secs(vv.duration)} s · ${vqName(vv.quality)}` : `${x.name}: no video yet${x.gen ? " (generated at Compile)" : ""}`)}">${vv && vidPoster(vv) ? `<img src="${esc(vidPoster(vv))}" alt="">` : `<span class="bg-none">🎞 ${x.gen ? "✨" : "no video yet"}</span>`}<span>${esc(short(x.name, 22))}</span></button>`; }).join("")}</div>`
@@ -10501,7 +10788,7 @@ ${sel} .g2{right:-40cqw;bottom:-20cqw;background:radial-gradient(circle,rgba(255
 // opts: {duration (s), preview (show the sound label)}. Returns {html, duration}.
 function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
   // cast actions pinned to moments of members drawn later (or to other actions): drawn once to learn every moment, then again
-  if (!opts._ev && [...(settings.cast?.characters || []), ...(settings.cast?.things?.items || [])].some((o) => (o?.actions || []).length)) {
+  if (!opts._ev && ([...(settings.cast?.characters || []), ...(settings.cast?.things?.items || [])].some((o) => (o?.actions || []).length) || JSON.stringify(settings).includes('"variant:'))) {   // (or something follows a variant change, 2026-12-03)
     const first = sceneDoc(slots, settings, content, { ...opts, _ev: {} });
     return sceneDoc(slots, settings, content, { ...opts, _ev: first.events });
   }
@@ -10650,23 +10937,38 @@ function sceneBackground(ctx) {
   const bgAnim = bg.motion === "zoom" ? A("bg", `from{transform:scale(${num("background", "from", 100) / 100})}to{transform:scale(${num("background", "to", 112) / 100})}`, num("background", "duration", 6), goOn, { neg: true })
     : bg.motion === "pan" ? (() => { const d = (val("background", "direction") === "right" ? 1 : -1) * num("background", "distance", 10); return A("bg", `from{transform:scale(1.25) translateX(${-d / 2}%)}to{transform:scale(1.25) translateX(${d / 2}%)}`, num("background", "duration", 6), goOn, { neg: true }); })() : "";
   const bgCu = ctx.CU("background", "bg");   // its own movement: made here, before the CSS collects the keyframes (made in sceneHtml it had none)
+  const swPl = !bgVid && !libPic && place && bg.motion !== "colour" ? sceneSwitch(ctx, "pl", content.switchPlace, (u, k, an) => {   // (2026-12-03) the place's other variants, at their moments
+    const pm = content.morphs?.place, sv = svgChar(u);
+    if (typeof sv === "object" && sv?.svg && /id\s*=\s*["']ps-/.test(sv.svg)) {   // one with moving parts moves (its own movements, else the picture's)
+      const rg = scenePlaceRig(ctx, sv.svg, movesOf(u), `plv${k}`);
+      return `<div class="plv${k}" style="position:absolute;inset:0;background:#0b0c0e;animation:${an}">${rg.html}</div>`;
+    }
+    return `<div class="bgsw" style="position:absolute;inset:0;background:url('${String(u).replace(/'/g, "%27")}') ${pm?.focus_x ?? 50}% ${pm?.focus_y ?? 50}%/cover;animation:${an}"></div>`;
+  }) : null;
+  const swPlace = swPl ? swPl.extra + swPl.flash.replace("inset:-15%", "inset:0").replace("closest-side", "farthest-side") : "";
+  ctx.placeSegs = placeSegs(ctx, content.placeVar);   // which variant the place shows when (for elements tied to one)
   const elHtml = sceneElements(ctx, bg.motion === "blur" ? `filter:blur(${num("background", "blur", 6) / 3}cqh) brightness(${1 - num("background", "dim", 30) / 100});` : "");
-  return { bgLook, placeMorph, bgVidHtml: bgVidHtml + (placeRig?.html || ""), bgm, pxBg, pxFg, bgAnim, bgCu, elHtml };
+  return { bgLook, placeMorph, bgVidHtml: bgVidHtml + (placeRig?.html || "") + swPlace, bgm, pxBg, pxFg, bgAnim, bgCu, elHtml };
 }
 // A place picture with moving parts, as its SVG (covering the frame) with its movements: its elements' own (always) and
 // its scene timeline (each from a time, or after another ends, for some seconds or till the end).
-function scenePlaceRig(ctx, svgText, mv) {
+function scenePlaceRig(ctx, svgText, mv, scope = "") {   // scope: a switched-to variant's own box (2026-12-03): its parts move by its own movements
   const { id, S_, A, partCss, said } = ctx;
-  const rig = rigSvg(svgText, `${id}pl`, "xMidYMid slice"), PA = {};
+  const rig = rigSvg(svgText, `${id}pl${scope}`, "xMidYMid slice"), PA = {};
   const P = (part, list) => { if (rig.parts.includes(part) || part === "whole") (PA[part] ||= []).push(...list); };
   const custom = mv?.custom || [], tl = custom.filter((c) => c.element && c.from != null), at = [];
   tl.forEach((c, k) => { const len = c.to != null ? c.to - c.from : null; let st0 = c.from;
     if (c.after != null && c.after < k && at[c.after]) { const p = at[c.after]; st0 = p.len != null ? p.s + p.len : p.s; }
     at[k] = { s: st0, len }; });
   const fixed = custom.map((c) => { const k = tl.indexOf(c); return k < 0 ? c : { ...c, from: at[k].s, to: at[k].len != null ? at[k].s + at[k].len : undefined }; });
-  ownMoves({ ...(mv || {}), custom: fixed }, rig.parts, "pl", 0, said || [], P, A, []);
+  ownMoves({ ...(mv || {}), custom: fixed }, rig.parts, `pl${scope}`, 0, said || [], P, A, []);
+  if (scope) {
+    partCss.push(`${S_} .bg .${scope}>svg{position:absolute;inset:0;width:100%;height:100%;display:block}`);
+    Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .bg .${scope} ${part === "whole" ? ">svg" : `.p-${part}`}{animation:${list.join(",")}}`));
+    return { html: rig.html };
+  }
   partCss.push(`${S_} .bg>svg{position:absolute;inset:0;width:100%;height:100%;display:block}`);
-  Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .bg ${part === "whole" ? ">svg" : `.p-${part}`}{animation:${list.join(",")}}`));
+  Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .bg>svg ${part === "whole" ? "" : `.p-${part}`}{animation:${list.join(",")}}`.replace(">svg {", ">svg{")));   // (its own svg only: a switched-to variant's parts have their own)
   return { html: rig.html };
 }
 const svgPlace = (u) => (u && /\.svg(\?|$)/i.test(u) ? [u] : []);   // a scene's place, loaded before it's drawn for a build (its parts may move)
@@ -10695,9 +10997,12 @@ function sceneElements(ctx, filter = "") {
   const name = (n, frames) => { const nm = `${id}-${n}`; kf.push(`@keyframes ${nm}{${frames}}`); return nm; };
   const runBase = (nm, dur, delay, easing = "ease-in-out", iter = "infinite") => `${nm} ${Math.max(0.05, dur).toFixed(3)}s ${easing} ${delay.toFixed(3)}s ${iter} none`;
   const rndBase = (n, k, j) => { const v = Math.sin(n * 127.1 + k * 311.7 + j * 74.7) * 43758.5453; return v - Math.floor(v); };   // the same "random" every time
+  // (2026-12-03, Ayan) the same card (action and picture) tied to different variants of the place: one goes on as the
+  // other when the place changes variant, so it's spread and timed as the first of them (same spots, same moment)
+  const twinOf = els.map((e, n) => e.variant ? els.findIndex((f, m) => m < n && f.variant && f.variant !== e.variant && f.element === e.element && (f.image || "") === (e.image || "")) : -1);
   const out = els.map((e, n) => {
     // going on from the scene before (2026-12-01): everything it does is ct seconds further on, spread as it started
-    const ec = ctx.content?.elCarry?.[n], ct = ec?.t || 0, seed = ec?.seed ?? n;
+    const tw = twinOf[n] >= 0 ? twinOf[n] : n, ec = ctx.content?.elCarry?.[tw], ct = ec?.t || 0, seed = ec?.seed ?? tw;
     const rnd = (_, k, j) => rndBase(seed, k, j), run = (nm, dur, delay, easing, iter) => runBase(nm, dur, delay - ct, easing, iter);
     const b = blockOf(e.element);
     if (!b || b.kind !== "bg_element" || !EL_MOTIONS.includes(b.motion)) return "";
@@ -10769,12 +11074,74 @@ function sceneElements(ctx, filter = "") {
       }
       return `<div class="bge" style="position:absolute;left:${left.toFixed(2)}%;top:${top.toFixed(2)}%;width:${w.toFixed(2)}cqw;${an(outer)}"><div style="transform:translate(-50%,-50%)${mirror ? " scaleX(-1)" : ""}"><div style="${an(spin)}"><img src="${esc(url)}" alt="" style="display:block;width:100%;transform-origin:${origin};${an(img)}"></div></div></div>`;
     });
-    return `<div class="bges bges${n}" style="position:absolute;inset:0;opacity:${op};pointer-events:none">${copies.join("")}</div>`;
+    return `<div class="bges bges${n}" style="position:absolute;inset:0;opacity:${op};pointer-events:none;${elementShown(ctx, `elv${n}`, e.variant, op)}">${copies.join("")}</div>`;
   }).join("");
   return out ? `<div class="bgel" style="position:absolute;inset:0;overflow:hidden;pointer-events:none;${filter}">${out}</div>` : "";
 }
 // characters: a picture moves as one piece; a rigged SVG character (parts ps-head, ps-eyes, ps-mouth-open, ps-arm-l…)
 // also blinks, talks with the words (the first character speaks), nods, waves and walks
+// (2026-12-03) A picture that changes variant at moments: the first drawing's opacity animation (shown until the first
+// change), and the other drawings (each shown from its moment to the next), stacked on it. make(u, k, anim) → html.
+// (2026-12-03) Each change has a style: cut (at once), fade (the two cross over its duration) or flash (a burst of light
+// over the cut); its moment is variant:<key>.<k> (or variant:all.<k>) for sounds, the camera and actions to follow.
+const varFade = (w) => w?.style === "fade" ? Math.max(0.1, Math.min(5, Number(w.duration) || 0.8)) : 0;
+function varFrames(D, pts) {   // [[t, opacity, fade-to-next?]] → keyframes, held between points unless fading
+  const pct = (t) => (Math.max(0, Math.min(D, t)) / D * 100).toFixed(2);
+  return pts.map(([t, o, lin]) => `${pct(t)}%{opacity:${o};animation-timing-function:${lin ? "linear" : "step-end"}}`).join("");
+}
+function sceneSwitch(ctx, name, sw, make) {
+  const D = ctx.D, list = (sw || []).map((w) => ({ ...w, t: ctx.at(w.when, w.offset) })).filter((w) => w.t != null && w.t < D).sort((a, b) => a.t - b.t);
+  list.forEach((w) => { if (w.ev) ctx.EV[`variant:${w.ev}`] = w.t; });
+  if (!list.length) return { base: "", extra: "", flash: "" };
+  const seg = (a, b, wIn, wOut, k) => {   // shown from a to b, fading in and out as its changes say
+    const fi = Math.min(varFade(wIn), Math.max(0, b - a)), fo = varFade(wOut), pts = [];
+    if (a <= 0) pts.push([0, 1]); else { pts.push([0, 0]); if (fi) pts.push([a, 0, true], [a + fi, 1]); else pts.push([a, 1]); }
+    if (b < D) { if (fo) pts.push([b, 1, true], [Math.min(D, b + fo), 0]); else pts.push([b, 0]); }
+    pts.push([D, b < D ? 0 : 1]);
+    return ctx.A(`${name}v${k}`, varFrames(D, pts), D, 0, { easing: "step-end" });
+  };
+  const flash = list.map((w, k) => {
+    if (w.style !== "flash") return "";
+    const d = Math.max(0.1, Math.min(5, Number(w.duration) || 0.4));
+    return `<div class="vflash" style="position:absolute;inset:-15%;pointer-events:none;z-index:5;background:radial-gradient(closest-side, rgba(255,255,255,.95), rgba(255,255,255,.4) 60%, rgba(255,255,255,0));animation:${ctx.A(`${name}fl${k}`, varFrames(D, [[0, 0], [Math.max(0, w.t - d / 3), 0, true], [w.t, 1, true], [Math.min(D, w.t + d * 2 / 3), 0], [D, 0]]), D, 0, { easing: "step-end" })}"></div>`;
+  }).join("");
+  return { base: seg(0, list[0].t, null, list[0], 0), extra: list.map((w, k) => make(w.u, k + 1, seg(w.t, list[k + 1]?.t ?? D, w, list[k + 1], k + 1))).join(""), flash };
+}
+// (2026-12-03) The place's variants over the scene: [{v, from, to}] (null when it has none)
+function placeSegs(ctx, pv) {
+  if (!pv) return null;
+  const D = ctx.D, sw = (pv.sw || []).map((w) => ({ v: w.to, t: ctx.at(w.when, w.offset), fade: varFade(w) })).filter((w) => w.t != null && w.t < D).sort((a, b) => a.t - b.t);
+  const out = [];
+  let v = pv.base, from = 0, fade = 0;
+  sw.forEach((w) => { if (w.t > from) out.push({ v, from, to: w.t, fade }); v = w.v; from = w.t; fade = w.fade; });
+  out.push({ v, from, to: D, fade });
+  return out;
+}
+// a background element tied to a variant of the place: shown only while the place shows it ("" = always; "none" = never)
+function elementShown(ctx, name, vid, op) {
+  const segs = ctx.placeSegs;
+  if (!vid) return "";
+  vid = ctx.content?.placeVar?.names?.[String(vid).toLowerCase()] || vid;   // by its id, or its name (a video document)
+  if (!segs) return "opacity:0;";   // the place has no variants (or isn't shown): it never shows that one
+  const on = segs.filter((s) => s.v === vid);
+  if (!on.length) return "opacity:0;";
+  if (on.length === segs.length) return "";
+  const D = ctx.D, pts = [];   // in and out with the place's changes (fading when they fade)
+  segs.forEach((s, k) => {
+    const o = s.v === vid ? op : 0, before = k ? (segs[k - 1].v === vid ? op : 0) : o;
+    if (!k) pts.push([0, o]);
+    else if (s.fade && o !== before) pts.push([s.from, before, true], [Math.min(D, s.from + s.fade), o]);
+    else pts.push([s.from, o]);
+  });
+  pts.push([D, segs.at(-1).v === vid ? op : 0]);
+  return `animation:${ctx.A(name, varFrames(D, pts), D, 0, { easing: "step-end" })};`;
+}
+// a switched-to drawing: its SVG (its parts move as the first's, by their classes) when it's been read, else a picture
+function switchDrawing(ctx, u, prefix, align) {
+  const sv = svgChar(u);
+  const rig = typeof sv === "object" && sv?.svg ? rigSvg(sv.svg, prefix, align) : null;
+  return { rig, url: typeof sv === "object" ? sv.url : u };
+}
 function sceneCharacters(ctx) {
   const chars = ctx.xs.map((x, i) => ctx.content.chars?.[i] ? [x, ctx.content.chars[i], i] : null).filter(Boolean);
   return chars.map(([x, pic, i]) => sceneCharacter(ctx, x, pic, i)).join("");
@@ -10803,7 +11170,7 @@ function sceneCharacter(ctx, x, pic, i) {
   const bob = num("character", "bob", 0);
   const inner = [bob ? A(`b${i}`, `0%,100%{translate:0 0}50%{translate:0 -${bob}%}`, 1.6, delay + enter, { iter: "infinite", fill: "none" }) : "",
     ch.motion === "breathe" ? A(`r${i}`, `0%,100%{scale:1}50%{scale:${1 + num("character", "amount", 2) / 100}}`, 2.4, 0, { iter: "infinite", fill: "none" }) : ""];
-  const cm = content.morphs?.chars?.[i], flipped = ((i === 1 && ctx.layout.motion !== "custom") !== !!cm?.flip) !== !!cc.flip, cf = morphFilter(cm);   // its own morph: flip (the second faces the first unless flipped; a Custom layout turns none round itself, 2026-12-02), filters
+  const cm = content.morphs?.chars?.[i], flipped = facesMirror(content.layers?.[`characters.${i}`]?.faces ?? cc.faces ?? "", content.charDrawn?.[i] || "") !== !!cm?.flip, cf = morphFilter(cm);   // its own morph: flip (the second faces the first unless flipped; a Custom layout turns none round itself, 2026-12-02), filters
   const ly = LY[`characters.${i}`] || {}, zc = ctx.zOf(`characters.${i}`, 30 + i);   // (listed in the Layers tab even while hidden)
   if (ly.hide) return "";
   if (Number.isFinite(ly.x)) x = ly.x;
@@ -10811,8 +11178,13 @@ function sceneCharacter(ctx, x, pic, i) {
   const [r0, r1] = ctx.turn(`characters.${i}`, "50% 92%");
   ctx.phaseEvents(`characters.${i}`, cc, delay, enter);
   const cm2 = ctx.castMotion(cr ? { ...cc, enter: { ...(cc.enter || {}), style: "none" } } : cc, `c${i}`, delay, (y) => `bottom:${(3 + Number(y)).toFixed(1)}%`), outerA = cm2.skip || cr ? "" : outer;   // its own way in (none when carried on), way out and path
-  if (rig) return `<div class="c c${i}" style="left:${x}%;height:${cs}%;${lift}${zc}${anims([outerA, ctx.CU("character", "ch"), ...cm2.list])}">${r0}<div class="rig" style="${flipped ? "transform:scaleX(-1);" : ""}${cf ? `filter:${cf};` : ""}${anims([...inner, walkBob])}">${rig.html}</div>${r1}</div>`;
-  return `<div class="c c${i}" style="left:${x}%;height:${cs}%;${lift}${zc}${anims([outerA, ctx.CU("character", "ch"), ...cm2.list])}">${r0}<img src="${esc(url)}" alt="" style="${flipped ? "transform:scaleX(-1);" : ""}${cf ? `filter:${cf};` : ""}${anims([...inner, walkBob])}">${r1}</div>`;
+  const look = `${flipped ? "transform:scaleX(-1);" : ""}${cf ? `filter:${cf};` : ""}`;
+  const sw = sceneSwitch(ctx, `c${i}`, content.switchChars?.[i], (u, k, an) => {   // its other variants, at their moments
+    const d = switchDrawing(ctx, u, `${id}c${i}v${k}`);
+    return d.rig ? `<div class="rig" style="position:absolute;inset:0;${look}${anims([...inner, walkBob, an])}">${d.rig.html}</div>` : `<img src="${esc(d.url)}" alt="" style="position:absolute;inset:0;${look}${anims([...inner, walkBob, an])}">`;
+  });
+  if (rig) return `<div class="c c${i}" style="left:${x}%;height:${cs}%;${lift}${zc}${anims([outerA, ctx.CU("character", "ch"), ...cm2.list])}">${r0}<div class="rig" style="${look}${anims([...inner, walkBob, sw.base])}">${rig.html}</div>${sw.extra}${sw.flash}${r1}</div>`;
+  return `<div class="c c${i}" style="left:${x}%;height:${cs}%;${lift}${zc}${anims([outerA, ctx.CU("character", "ch"), ...cm2.list])}">${r0}<img src="${esc(url)}" alt="" style="${look}${anims([...inner, walkBob, sw.base])}">${sw.extra}${sw.flash}${r1}</div>`;
 }
 // A rigged character's parts: blinks, talks, nods, waves, walks, idle loops and moves of its own (into ctx.partCss)
 function sceneCharRig(ctx, c) {
@@ -10824,7 +11196,9 @@ function sceneCharRig(ctx, c) {
     P("eyes", [A(`bl${i}`, "0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}", every, 0.8 + i * 0.7, { easing: "linear", iter: "infinite", fill: "none" })]);
     ["eye-l", "eye-r", ...rig.parts.filter((p) => /^eyes-/.test(p) && !["eyes-happy", "eyes-closed"].includes(p))].forEach((e) => P(e, [A(`bl${i}`, "0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}", every, 0.8 + i * 0.7, { easing: "linear", iter: "infinite", fill: "none" })]));   // eyes shown wide or narrowed blink too
   }
-  const talks = i === 0 && said.length && ["talk", "wave", "walk-in"].includes(ch.motion);
+  // who talks (2026-12-03): the characters the scene says (talks, its layer or cast); none said: the first, when its block lets it
+  const said_ = (j) => ctx.content.layers?.[`characters.${j}`]?.talks ?? ctx.castC[j]?.talks, anySaid = Array.from({ length: Math.max(ctx.castC.length, 20) }, (_, j) => said_(j)).some((v) => v !== undefined);
+  const talks = said.length && (anySaid ? said_(i) === true : i === 0 && ["talk", "wave", "walk-in"].includes(ch.motion));
   if (talks && on("talk") && !ovr("talk")) {   // the mouth opens and closes through each word; the head nods a little while speaking
     const flap = 0.22 / sp("talk"), op = [], cl = [];
     if (rig.parts.includes("mouth-open")) hear(snd("talk"), { times: said.map((w) => w.start), end: said.at(-1).end });
@@ -10968,9 +11342,13 @@ function sceneThingBox(ctx, u, i, w, x, y, behind) {
   const lt = rig ? "" : lottieOf(url);   // a saved LottieFiles animation: played by lottie-web (its still shows until it starts)
   const plays = tv.plays || val("things", "plays") || "loop";
   const tm = content.morphs?.things?.[i], tf = morphFilter(tm), fl = tf ? `filter:${tf} drop-shadow(0 .4cqh .8cqh rgba(0,0,0,.35));` : "";   // its own morph
-  const look0 = rig ? `<div class="rig${rig.parts.length ? "" : " plain"}" style="${mv}${fl}${anims([f])}">${rig.html}</div>`
-    : lt ? `<div class="lt" data-lottie="${esc(lt)}" data-plays="${esc(plays)}" data-best="${ft?.best ?? 0.5}"${ft?.seg ? ` data-seg="${ft.seg.join(",")}"` : ""} style="${mv}${fl}${anims([f])}"><img src="${esc(url)}" alt=""></div>` : `<img src="${esc(url)}" alt="" style="${mv}${fl}${anims([f])}">`;
-  const look = tm?.flip ? `<div class="fx">${look0}</div>` : look0;
+  const sw = sceneSwitch(ctx, `t${i}`, content.switchThings?.[i], (u2, k, an) => {   // (2026-12-03) its other variants, at their moments
+    const d2 = switchDrawing(ctx, u2, `${id}t${i}v${k}`, "xMidYMid meet");
+    return d2.rig ? `<div class="rig${d2.rig.parts.length ? "" : " plain"}" style="position:absolute;inset:0;${mv}${fl}${anims([f, an])}">${d2.rig.html}</div>` : `<img src="${esc(d2.url)}" alt="" style="position:absolute;inset:0;${mv}${fl}${anims([f, an])}">`;
+  });
+  const look0 = (rig ? `<div class="rig${rig.parts.length ? "" : " plain"}" style="${mv}${fl}${anims([f, sw.base])}">${rig.html}</div>`
+    : lt ? `<div class="lt" data-lottie="${esc(lt)}" data-plays="${esc(plays)}" data-best="${ft?.best ?? 0.5}"${ft?.seg ? ` data-seg="${ft.seg.join(",")}"` : ""} style="${mv}${fl}${anims([f, sw.base])}"><img src="${esc(url)}" alt=""></div>` : `<img src="${esc(url)}" alt="" style="${mv}${fl}${anims([f, sw.base])}">`) + sw.extra + sw.flash;
+  const look = facesMirror(content.layers?.[`things.${i}`]?.faces ?? it.faces ?? "", content.thingDrawn?.[i] || "") !== !!tm?.flip ? `<div class="fx">${look0}</div>` : look0;   // faces (2026-12-03), and its morph's flip
   // a backing behind it (opt-in): a soft light, or a rounded card, round the drawing itself
   const bk = tv.backing || val("things", "backing") || "none", bc = String(tv.backing_colour || val("things", "backing_colour") || "#ffffff").replace(/[^#0-9a-fA-F]/g, "");   // only a colour (code review 2026-12-02 #2)
   let back = "";
@@ -11926,7 +12304,7 @@ function castPanel(st, ro, needs, ui = TPED, resetLabel = st.cast ? "↺ The who
       ${parts.length ? `<div class="vis-list">${parts.map((p) => `<label class="check vis-row"><input type="checkbox" class="${kind === "char" ? "cc" : "ti"}-vis" data-part="${esc(p)}" ${(o.hide || []).includes(p) ? "" : "checked"} ${d}> ${esc(name(p))} <span class="muted">(${esc(p)})</span></label>`).join("")}</div>` : `<div class="muted">Its picture has no named parts.</div>`}
       ${(o.hide || []).length && !ro ? `<button type="button" class="ghost small vis-all" style="margin-top:8px">Show every part</button>` : ""}`; };
   // its actions (2026-12-01): a movement played once at a moment of the scene (like an SFX's), plus or minus seconds
-  const actions = (o, key) => { const acts = o.actions || [], moments = sfxMoments(st, needs, ui.words || []).map(([g, xs]) => [g, xs.filter(([k]) => !k.startsWith(`action:${key}.`))]).filter(([, xs]) => xs.length), mvs = (S.movements || []).filter((m) => !m.action);
+  const actions = (o, key) => { const acts = o.actions || [], moments = sfxMoments(st, needs, ui.words || [], ui.varMoments || []).map(([g, xs]) => [g, xs.filter(([k]) => !k.startsWith(`action:${key}.`))]).filter(([, xs]) => xs.length), mvs = (S.movements || []).filter((m) => !m.action);
     return `<div class="muted" style="font-size:12px;margin-bottom:6px">Movements it does once, at a moment: a sword chop on a word, a recoil just after the other's strike. ${help("Each plays its movement once (a keys movement like a strike suits it best), starting at a moment of the scene: its start, a word, when someone comes in, or another's action (for a reaction), plus or minus some seconds. A sound can follow an action too (SFX → Actions).")}</div>
       ${acts.map((a, k) => `<div class="act-row" data-k="${k}"><span class="muted">${k + 1}</span><select class="act-mv" ${d} aria-label="Movement">${mvs.some((m) => m.id === a.move) ? "" : `<option value="${esc(a.move)}" selected>${esc(a.move)}</option>`}${mvs.map((m) => `<option value="${esc(m.id)}" ${m.id === a.move ? "selected" : ""}>${esc(m.name)}</option>`).join("")}</select>
         <select class="act-when" ${d} aria-label="When">${moments.some(([, xs]) => xs.some(([w]) => w === a.when)) ? "" : `<option value="${esc(a.when)}" selected>${esc(a.when)}</option>`}${moments.map(([g, xs]) => `<optgroup label="${esc(g)}">${xs.map(([w, l]) => `<option value="${esc(w)}" ${a.when === w ? "selected" : ""}>${esc(l)}</option>`).join("")}</optgroup>`).join("")}</select>
@@ -11967,7 +12345,8 @@ function castPanel(st, ro, needs, ui = TPED, resetLabel = st.cast ? "↺ The who
   if (kindOf === "char") { const i = Number(who.slice(1)), c = cs?.[i] || {}, cur = c.block || st.slots.character, b = blockOf(cur);
     body = `<div class="cast-c" data-cc="${i}">` + comp("place", `<div class="ss-grid">${rng("cc-x", "Across", ...lyRange("characters.0", "x"), 1, c.x ?? defX(nC, i))}${rng("cc-lift", "Raised", ...lyRange("characters.0", "y"), 1, c.lift ?? 0)}${rng("cc-size", "Size", ...lyRange("characters.0", "size"), 1, c.size ?? 55)}${look(c, "cc")}
         <label>Comes in after</label><span class="row" style="gap:6px"><input type="number" class="cc-delay" min="0" max="30" step="0.1" value="${c.delay ?? ""}" placeholder="${(i * 0.25).toFixed(2)}" ${d} style="width:80px"> s</span>
-        <label>Faces</label><label class="check" style="margin:0"><input type="checkbox" class="cc-flip" ${c.flip ? "checked" : ""} ${d}> The other way</label></div>
+        <label>Faces ${help("Which way it looks on screen: left or right whatever its place (a picture drawn looking left is mirrored to look right), or as it's drawn. Nothing is turned by itself. A scene's Layers can say otherwise for one scene.")}</label><select class="cc-faces" ${d} style="width:auto">${FACES.map(([k, l]) => `<option value="${k}" ${(c.faces || "") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+        <label>Talks ${help("Its mouth moves with the words. When no character in the scene says, the first one talks (if its Characters block talks, waves or walks in).")}</label><select class="cc-talks" ${d} style="width:auto"><option value="" ${c.talks === undefined ? "selected" : ""}>Not said</option><option value="yes" ${c.talks === true ? "selected" : ""}>Yes</option><option value="no" ${c.talks === false ? "selected" : ""}>No</option></select></div>
         <div class="muted" style="font-size:12px;margin-top:6px">Or drag it into place in 📐 Layers (on the left), where the order front to back is set too.</div>`)
       + comp("inout", inout(c)) + comp("path", pathPart(c, "raised")) + comp("vis", vis(c, "char", i))
       + comp("move", `<div class="muted" style="font-size:12px;margin-bottom:6px">How this character moves once it's in: ${esc(kindNote("character"))}</div>
@@ -12132,7 +12511,8 @@ function wireCastPanel(root, st, ro, needs, changed, redraw, ui = TPED, reset = 
       num("cc-x", "x"); num("cc-lift", "lift"); num("cc-size", "size"); num("cc-delay", "delay");
       if (t.classList.contains("cc-rot")) { if (Number(t.value)) o.rotate = Number(t.value); else delete o.rotate; }
       if (t.classList.contains("cc-op")) { if (Number(t.value) < 100) o.opacity = Number(t.value); else delete o.opacity; }
-      if (t.classList.contains("cc-flip")) { if (t.checked) o.flip = true; else delete o.flip; }
+      if (t.classList.contains("cc-faces")) { if (t.value) o.faces = t.value; else delete o.faces; }   // (2026-12-03) faces, not flip
+      if (t.classList.contains("cc-talks")) { if (t.value) o.talks = t.value === "yes"; else delete o.talks; }
       if (t.classList.contains("cc-vis")) { const set = new Set(o.hide || []); if (t.checked) set.delete(t.dataset.part); else set.add(t.dataset.part); if (set.size) o.hide = [...set]; else delete o.hide; }   // its Visibility
       if (t.classList.contains("cc-mv-add")) { if (t.value) { o.moves = [...(o.moves || []), t.value]; putBack(m); tidy(); changed(); redraw(); } return; }
       if (t.hasAttribute("data-ccs")) { const b = blockOf(o.block) || blockOf(st.slots.character), sdef = (b?.settings || []).find((x) => x.key === t.dataset.ccs); if (sdef) { o.settings = { ...(o.settings || {}) }; o.settings[sdef.key] = sdef.type === "number" ? Number(t.value) : t.value; } }
@@ -12250,7 +12630,7 @@ function tplEditorGrid(ed) {
 // A moving camera's start (2026-12-01): at its seconds, or at a moment of the scene (the moments sounds and actions use)
 // plus seconds after it.
 function camWhenFields(ed, needs) {
-  const v = ed.st.settings.camera || {}, w = v.when || "", d = ed.ro ? "disabled" : "", groups = sfxMoments(ed.st, needs, ed.words || ed.ui?.words || []);
+  const v = ed.st.settings.camera || {}, w = v.when || "", d = ed.ro ? "disabled" : "", groups = sfxMoments(ed.st, needs, ed.words || ed.ui?.words || [], ed.ui?.varMoments || []);
   const known = new Set(groups.flatMap(([, xs]) => xs.map(([k]) => k)));
   return `<div class="ss-grid" style="margin-top:8px"><label>Starts ${help("At its seconds (Delay above), or at a moment of the scene: a word, a character's action (its hit is a little after it starts: add seconds), a path's end… It then follows the real voice, so it lands on the word even when the voice is slower or faster than guessed. If the moment isn't in the scene (no word 7, an action taken out), it uses its seconds and the scene's page says so.")}</label>
     <select class="cam-when" ${d} aria-label="When the camera starts"><option value="" ${w ? "" : "selected"}>At its seconds</option>${w && !known.has(w) ? `<option value="${esc(w)}" selected>${esc(w)}</option>` : ""}${groups.map(([g, xs]) => `<optgroup label="${esc(g)}">${xs.map(([k, l]) => `<option value="${esc(k)}" ${w === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</optgroup>`).join("")}</select>
@@ -12364,6 +12744,7 @@ function elementsPanel(ed) {
   return `<div class="el-box">${head}
     <div class="ss-grid"><label>Showing</label><select class="el-who">${els.map((x, i) => `<option value="${i}" ${i === ui.eltab ? "selected" : ""}>${esc(label(x, i))}</option>`).join("")}</select></div>
     ${isComp ? "" : `<div class="ss-grid"><label>Across cuts ${help("When the scene before has an element with this same picture and action, this one can go on from where it was (clouds keep drifting, birds keep flying, lights keep their timing) instead of starting again. One only this scene has starts at the cut.")}</label><select class="el-carry" ${d}>${CARRY.map(([k, l]) => `<option value="${k}" ${(e.carry || "place") === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>`}
+    ${scene && ed.placeVariants?.().length ? `<div class="ss-grid"><label>With the place ${help("Show it only while the scene's place shows this variant: birds by Day, stars at Night. When the place changes variant at a moment (Images → BG → Variant → ＋ Change at a moment), it comes and goes with it.")}</label><select class="el-var" ${d}><option value="">Any variant (always)</option>${ed.placeVariants().map((v) => `<option value="${esc(v.id)}" ${e.variant === v.id ? "selected" : ""}>Only “${esc(v.name)}”</option>`).join("")}</select></div>` : ""}
     ${isComp ? `<div class="ss-grid"><label>Name</label><input class="el-name" maxlength="80" value="${esc(e.name || "")}" placeholder="${esc(b?.name || "Its name")}, e.g. Crows, Night stars" ${d}></div>` : ""}
     ${notOk}<div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0">${fromReady}${add}${ro ? "" : `<button type="button" class="ghost small danger el-del">Take this one off</button>`}
       ${scene && !ro && !sameJson(els, ed.base.elements || []) ? `<button type="button" class="ghost small el-reset">↺ As the template</button>` : ""}</div>
@@ -12410,6 +12791,7 @@ function wireElements(root, ed, changed) {
     }
     const x = cur(), row = t.closest(".elm-row");
     if (x && t.matches(".el-carry")) { if (t.value === "place") delete x.carry; else x.carry = t.value; changed(); return; }   // across cuts (2026-12-01)
+    if (x && t.matches(".el-var")) { if (t.value) x.variant = t.value; else delete x.variant; changed(); return; }   // with a variant of the place (2026-12-03)
     if (x && row && t.matches(".elm-mv")) { x.moves[Number(row.dataset.k)].movement = t.value; changed(); }
   });
   box.addEventListener("click", (e) => {
@@ -12448,7 +12830,7 @@ function wireElements(root, ed, changed) {
   });
 }
 // 🔊 SFX: each sound pinned to a moment of the scene ({audio, when, offset?, volume?}); kept in st.sfx.
-function sfxMoments(st, needs, words) {
+function sfxMoments(st, needs, words, varMoments = []) {
   const nC = Array.isArray(st.cast?.characters) ? st.cast.characters.length : needs.characters, nT = Number.isFinite(st.cast?.things?.count) ? st.cast.things.count : 3;
   const who = (kind, n, label) => Array.from({ length: n }, (_, i) => [[`enter:${kind}.${i}`, `${label} ${i + 1} starts coming in`], [`in:${kind}.${i}`, `${label} ${i + 1} is in`], [`exit:${kind}.${i}`, `${label} ${i + 1} starts going out`], [`path:${kind}.${i}`, `${label} ${i + 1} starts moving across`], [`pathend:${kind}.${i}`, `${label} ${i + 1} stops moving across`]]).flat();
   return [["The scene", [["start", "When the scene starts"], ["end", "As the scene ends"], ["text", "When the big text appears"]]],
@@ -12456,12 +12838,13 @@ function sfxMoments(st, needs, words) {
     ...(nC ? [["Characters", who("characters", nC, "Character")]] : []), ...(nT ? [["Things", who("things", nT, "Thing")]] : []),
     ...(() => { const acts = [...(Array.isArray(st.cast?.characters) ? st.cast.characters : []).flatMap((c, i) => (c?.actions || []).map((a, k) => [`action:characters.${i}.${k}`, `Character ${i + 1}'s action ${k + 1} (${movementOf(a.move)?.name || "?"})`])),
       ...(st.cast?.things?.items || []).flatMap((t, i) => (t?.actions || []).map((a, k) => [`action:things.${i}.${k}`, `Thing ${i + 1}'s action ${k + 1} (${movementOf(a.move)?.name || "?"})`]))];
-      return acts.length ? [["Actions", acts]] : []; })()];
+      return acts.length ? [["Actions", acts]] : []; })(),
+    ...(varMoments.length ? [["Variant changes", varMoments]] : [])];   // (2026-12-03) when a picture changes variant
 }
 const SFX_KIND_ORDER = { effect: 0, music: 1, voice: 2 };   // sound effects first, then music; scene voices last
 const sfxAudio = () => [...(S.audio || [])].sort((a, b) => ((SFX_KIND_ORDER[a.kind] ?? 1) - (SFX_KIND_ORDER[b.kind] ?? 1)) || String(a.name).localeCompare(b.name));
 function sfxPanel(ed, needs) {
-  const { st, ro } = ed, list = st.sfx || [], groups = sfxMoments(st, needs, ed.words), auds = sfxAudio(), d = ro ? "disabled" : "";
+  const { st, ro } = ed, list = st.sfx || [], groups = sfxMoments(st, needs, ed.words, ed.ui?.varMoments || []), auds = sfxAudio(), d = ro ? "disabled" : "";
   const known = new Set(groups.flatMap(([, xs]) => xs.map(([k]) => k)));
   const row = (x, i) => `<div class="sfx-row" data-i="${i}">
       <div class="sfx-line"><select class="sfx-when" ${d} aria-label="When">${known.has(x.when) ? "" : `<option value="${esc(x.when)}" selected>${esc(x.when)}</option>`}${groups.map(([g, xs]) => `<optgroup label="${esc(g)}">${xs.map(([k, l]) => `<option value="${esc(k)}" ${x.when === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</optgroup>`).join("")}</select>
@@ -12510,7 +12893,7 @@ async function sendSfxTimes(r) {
   for (const c of r.clips || []) {
     const p = sceneParts(r, c);
     if (!p) continue;
-    await svgChars([...elementSvgs(p.settings), ...svgPlace(p.content.place)]);
+    await svgChars([...elementSvgs(p.settings), ...svgPlace(p.content.place), ...(p.content.switchUrls || [])]);
     const sfx = p.settings.sfx || [], doc = sceneDoc(p.slots, p.settings, { ...p.content, chars: await svgChars(p.content.chars || []), things: await svgChars(p.content.things || []) }, { duration: p.duration });   // drawn as the render draws it (rigged parts known: their movements' sounds)
     const times = [...sfxTimes(doc.events, sfx), ...doc.moveSfx.filter((x) => (S.audio || []).some((a) => a.id === x.audio))].slice(0, 48);   // the template's, then its pictures' movements'
     const cm = doc.camMiss, note = cm ? `The camera's moment “${cm.when}” isn't in this scene, so it started at ${Math.round(cm.used * 100) / 100} s instead.` : "";
@@ -12613,10 +12996,12 @@ function sceneTplDialog(r, c, i, base) {
   const sceneNow = () => { const dif = sceneDiff(t, st); return { ...c, overrides: dif.overrides, template_settings: dif.template_settings, cast: dif.cast, sfx: dif.sfx, elements: dif.elements, images: { ...own, layers: lyClean() }, bg: bgNow() }; };
   const words = String(c.narration || "").split(/\s+/).filter(Boolean).slice(0, 120);
   ui.words = words;   // the cast's ⚡ Actions can start on a word
+  ui.varMoments = variantMoments(r, c);   // (2026-12-03) its variant changes, as moments to follow
   const ed = { mode: "scene", id: c.id, st, ro: false, ui, base: t, words,
     // the video's and project's own pictures (Catalog ids their cards use), for a block's picture settings (2026-12-02)
     ownPics: () => { const seen = new Set(); return cardsOf(r).images.filter((x) => x.library && !seen.has(x.library) && seen.add(x.library)).map((x) => ({ id: x.library, name: x.name })); },
     compEls: () => [...(r.elements || []).map((x) => ({ ...x, group: "This video" })), ...(projectOf(r.project)?.elements || []).map((x) => ({ ...x, group: `The project (${projectOf(r.project)?.name || ""})` }))],
+    placeVariants: () => { const bc = c.bg?.same ? bgClipOf(r, c) || c : c, p = bc.images?.place ? picOf(r, bc.images.place) : null; return variantsOf(p?.image); },   // (2026-12-03) its place's variants
     parts: () => sceneParts(r, sceneNow()),
     content: () => { const p = sceneParts(r, sceneNow()); return p && (p.content.place || p.content.text || p.content.narration) ? p.content : null; },
     duration: () => sceneParts(r, sceneNow())?.duration || PREVIEW_SECS,

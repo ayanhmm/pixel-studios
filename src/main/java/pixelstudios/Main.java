@@ -64,6 +64,9 @@ public final class Main {
         VoiceStudio.tidy();   // the voice studio's unsaved takes and previews from before yesterday
         synchronized (Store.LOCK) {
             Media.dropCroppedCopies();   // cropping now happens at Build
+            Variants.fromCutouts();   // (2026-12-03) pictures without their background are a variant of their picture now
+            Templates.load();
+            Facing.convert();   // (2026-12-03) the second character's automatic turn written out, once, so nothing turns
             for (Map<String, Object> reel : Store.REELS.values()) Media.ensureProbed(reel);   // length and size of every clip, saved
             for (Map<String, Object> reel : Store.REELS.values()) if (Voice.dropFingerprintWords(reel)) Store.saveReel(reel);   // (2026-12-02) wrong subtitle timings from a bug
             for (Map<String, Object> reel : Store.REELS.values())
@@ -153,6 +156,7 @@ public final class Main {
                 || (parts.size() == 2 && List.of("audio", "images", "videos").contains(parts.get(0)) && last.equals("upload"))       // Catalog → Audios / Images / Videos
                 || (parts.size() == 4 && parts.get(0).equals("reels") && parts.get(2).equals("captions") && last.equals("upload"))   // a captioned version
                 || (parts.size() == 4 && parts.get(0).equals("images") && parts.get(2).equals("cutout") && last.equals("upload"))   // a picture without its background
+                || (parts.size() == 4 && parts.get(0).equals("images") && parts.get(2).equals("variants") && last.equals("upload"))   // a variant from the Mac (2026-12-03)
                 || (parts.size() == 3 && parts.get(0).equals("sites") && last.equals("icon"))                                    // a site's own icon
                 || (parts.size() == 2 && parts.get(0).equals("backup") && last.equals("inspect"))                                // a backup to bring back
                 || (parts.size() == 2 && parts.get(0).equals("voice-studio") && last.equals("piece"))                            // a take from the voice studio (2026-12-02)

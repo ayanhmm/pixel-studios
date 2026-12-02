@@ -327,6 +327,7 @@ final class Generate {
                 Cards.save(owner, isReel);
             } else {
                 card.put("library", id);   // which of your images it is
+                if (U.truthy(kept, "variant")) card.put("variant", U.str(kept, "variant")); else card.remove("variant");   // (2026-12-03) its no-background variant
                 Story.setPicture(new Story.Owner(isReel ? owner : null, isReel ? null : owner), card, Config.UD.resolve(U.str(kept, "file")), Path.of(U.str(kept, "file")).getFileName().toString());
             }
             if (isReel) Store.touchReel(owner);

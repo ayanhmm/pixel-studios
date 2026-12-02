@@ -476,6 +476,7 @@ public final class Api {
         if (r == null) r = Brand.route(q);
         if (r == null) r = Extras.libraryRoute(q);
         if (r == null) r = Cards.route(q);   // a project's and a video's video cards
+        if (r == null) r = Variants.route(q);   // (2026-12-03) an image's variants
         if (r == null) r = Library.route(q);
         if (r == null) r = Videos.route(q);   // Catalog → Videos: rename, tags, delete
         if (r == null) r = AgentScripts.route(q);

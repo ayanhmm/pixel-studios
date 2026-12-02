@@ -246,7 +246,8 @@ final class Templates {
             if (!(c.get("characters") instanceof List) || U.list(c.get("characters")).size() > MAX_CHARS) return "cast.characters is a list of 0 to " + MAX_CHARS;
             for (Object o : U.list(c.get("characters"))) {
                 Map<String, Object> x = U.map(o);
-                for (String k : x.keySet()) if (!List.of("x", "lift", "size", "flip", "delay", "block", "settings", "moves", "enter", "exit", "path", "rotate", "opacity", "z", "actions", "overlap_ok", "hide").contains(k)) return "a character has x, lift, size, flip, delay, block, settings, moves, hide, actions, overlap_ok, enter, exit, path, rotate, opacity and z";
+                if (x.containsKey("flip")) return "a character's flip is replaced by faces (2026-12-03): \"left\", \"right\" or \"as drawn\", which way it looks on screen, whatever its place in the cast (nothing is turned by itself any more)";
+                for (String k : x.keySet()) if (!List.of("x", "lift", "size", "faces", "talks", "delay", "block", "settings", "moves", "enter", "exit", "path", "rotate", "opacity", "z", "actions", "overlap_ok", "hide").contains(k)) return "a character has x, lift, size, faces, talks, delay, block, settings, moves, hide, actions, overlap_ok, enter, exit, path, rotate, opacity and z";
                 String badLook = placeError(x, true, "lift");
                 if (badLook != null) return "a character's " + badLook;
                 String badMotion = motionError(x);
@@ -258,7 +259,9 @@ final class Templates {
                     for (Object m : U.list(x.get("moves"))) { Map<String, Object> mv = Movements.get(String.valueOf(m)); if (mv == null || U.truthy(mv, "action")) return "no movement '" + m + "' (made of steps) in Catalog → Templates → Movements"; }
                 }
                 if (!inRange(x.get("delay"), 0, 30)) return "a character's delay is 0–30 s";
-                if (x.get("flip") != null && !(x.get("flip") instanceof Boolean)) return "flip is true or false";
+                String badFaces = Facing.error(x.get("faces"));
+                if (badFaces != null) return "a character's " + badFaces;
+                if (x.get("talks") != null && !(x.get("talks") instanceof Boolean)) return "a character's talks is true or false (its mouth moves with the words)";
                 if (U.truthy(x, "block")) { Map<String, Object> b = block(U.str(x, "block")); if (b == null || !U.str(b, "kind").equals("character")) return "a character's block is a Characters block"; }
             }
         }
@@ -271,7 +274,10 @@ final class Templates {
                 if (!(t.get("items") instanceof List) || U.list(t.get("items")).size() > MAX_THINGS) return "cast.things.items is a list of at most " + MAX_THINGS;
                 for (Object o : U.list(t.get("items"))) {
                     Map<String, Object> x = U.map(o);
-                    for (String k : x.keySet()) if (!List.of("x", "y", "size", "move", "delay", "enter", "exit", "path", "flip", "rotate", "opacity", "z", "settings", "actions", "overlap_ok", "hide").contains(k)) return "a thing has x, y, size, move, delay, actions, overlap_ok, hide, enter, exit, path, flip, rotate, opacity, z and settings";
+                    if (x.containsKey("flip")) return "a thing's flip is replaced by faces (2026-12-03): \"left\", \"right\" or \"as drawn\"";
+                    String badTf = Facing.error(x.get("faces"));
+                    if (badTf != null) return "a thing's " + badTf;
+                    for (String k : x.keySet()) if (!List.of("x", "y", "size", "move", "delay", "enter", "exit", "path", "faces", "rotate", "opacity", "z", "settings", "actions", "overlap_ok", "hide").contains(k)) return "a thing has x, y, size, move, delay, actions, overlap_ok, hide, enter, exit, path, faces, rotate, opacity, z and settings";
                     String badLook = placeError(x, false, "y");
                     if (badLook != null) return "a thing's " + badLook;
                     if (x.get("settings") != null) {   // its own Things-block settings: how it comes in, how much it moves, its backing, how it plays
@@ -509,7 +515,7 @@ final class Templates {
         if (v == null) return null;
         if (!(v instanceof Map)) return "images must be {place, characters, things}";
         Map<String, Object> m = U.map(v);
-        for (String k : m.keySet()) if (!List.of("place", "characters", "things", "thing_sizes", "morphs", "layers").contains(k)) return "unknown part '" + k + "' (place, characters, things, thing_sizes, morphs or layers)";
+        for (String k : m.keySet()) if (!List.of("place", "characters", "things", "thing_sizes", "morphs", "layers", "variants").contains(k)) return "unknown part '" + k + "' (place, characters, things, thing_sizes, morphs, layers or variants)";
         String badMorph = morphsError(m.get("morphs"));
         if (badMorph != null) return badMorph;
         String badLayers = layersError(m.get("layers"));
@@ -525,6 +531,8 @@ final class Templates {
             for (String id : all) if (!Cards.ownPicture(reel, id)) return "'" + id + "' isn't one of this video's or its project's images (add it to the video's Images first: POST /api/reels/<id>/images {kind, name}, then POST /api/reels/<id>/images/<card id>/image?from_image=<image id>)";
         }
         if (U.truthy(m, "place") && Cards.picture(reel, U.str(m, "place")) == null) return "no image or card '" + U.str(m, "place") + "'";
+        String badVar = Variants.sceneError(m, reel);   // (2026-12-03) the variant each picture shows, and when it changes
+        if (badVar != null) return badVar;
         for (String k : List.of("characters", "things")) {
             if (m.get(k) != null && !(m.get(k) instanceof List)) return k + " must be a list of image ids";
             List<Object> ids = U.list(m.get(k));
@@ -589,7 +597,10 @@ final class Templates {
             if (!k.matches("(characters|things)\\.\\d{1,2}")) return "layers: no picture '" + k + "' (characters.<n>, things.<n>, text or captions)";
             if (!(e.getValue() instanceof Map)) return "layers → " + k + " must be an object";
             Map<String, Object> x = U.map(e.getValue());
-            for (String f : x.keySet()) if (!List.of("x", "y", "size", "rotate", "opacity", "z", "hide", "overlap_ok", "carry").contains(f)) return "layers → " + k + ": unknown setting '" + f + "' (x, y, size, rotate, opacity, z, hide, overlap_ok, carry)";
+            for (String f : x.keySet()) if (!List.of("x", "y", "size", "rotate", "opacity", "z", "hide", "overlap_ok", "carry", "faces", "talks").contains(f)) return "layers → " + k + ": unknown setting '" + f + "' (x, y, size, rotate, opacity, z, hide, overlap_ok, carry, faces, talks)";
+            String badFaces = Facing.error(x.get("faces"));   // (2026-12-03) which way it looks in this scene
+            if (badFaces != null) return "layers → " + k + ": " + badFaces;
+            if (x.get("talks") != null && (!ch || !(x.get("talks") instanceof Boolean))) return "layers → " + k + ": talks is true or false, for a character";
             // a character's loops across a cut (2026-12-01): go on from the scene before when the place does (place,
             // the default), at any cut (any), or start fresh (never)
             if (x.get("carry") != null && (!k.startsWith("characters.") || !List.of("place", "any", "never").contains(U.str(x, "carry")))) return "layers → " + k + ": carry is place, any or never (a character's loops going on from the scene before)";
@@ -615,6 +626,9 @@ final class Templates {
         Map<String, Object> ly = new LinkedHashMap<>();   // each picture's layer (empty ones left out)
         for (var e : U.map(m.get("layers")).entrySet()) if (e.getValue() instanceof Map<?, ?> x && !x.isEmpty()) ly.put(e.getKey(), e.getValue());
         if (!ly.isEmpty()) out.put("layers", ly);
+        Map<String, Object> va = new LinkedHashMap<>();   // (2026-12-03) each picture's variant and its changes (empty ones left out)
+        for (var e : U.map(m.get("variants")).entrySet()) if (e.getValue() instanceof Map<?, ?> x && !x.isEmpty()) va.put(e.getKey(), e.getValue());
+        if (!va.isEmpty()) out.put("variants", va);
         return out;
     }
 
@@ -788,7 +802,7 @@ final class Templates {
      *  (at most 12). when: start | end | text (the big text appears) | word:first | word:last | word:&lt;n&gt; (the n-th spoken word,
      *  from 0) | enter | in | exit | path | pathend : characters.&lt;n&gt; | things.&lt;n&gt; (it starts coming in, is in, starts going
      *  out, starts or ends its path). A template's are for every scene made with it; a scene's own replace them. */
-    static final java.util.regex.Pattern SFX_WHEN = java.util.regex.Pattern.compile("start|end|text|word:(first|last|\\d{1,3})|(enter|in|exit|path|pathend):(characters|things)\\.\\d{1,2}|action:(characters|things)\\.\\d{1,2}\\.\\d");
+    static final java.util.regex.Pattern SFX_WHEN = java.util.regex.Pattern.compile("start|end|text|word:(first|last|\\d{1,3})|(enter|in|exit|path|pathend):(characters|things)\\.\\d{1,2}|action:(characters|things)\\.\\d{1,2}\\.\\d|variant:(place|all|(characters|things)\\.\\d{1,2})\\.\\d");   // variant: a scene's variant change (2026-12-03)
     static String sfxError(Object v) {
         if (v == null) return null;
         if (!(v instanceof List) || U.list(v).size() > 12) return "sfx is a list of at most 12 sounds {audio, when, offset?, volume?}";
@@ -815,7 +829,7 @@ final class Templates {
         if (v == null) return null;
         if (!(v instanceof List) || U.list(v).size() > max) return "elements is a list of at most " + max + " background elements {" + (named ? "name, " : "") + "element, image, settings?, moves?}";
         int i = 0;
-        List<String> keys = named ? List.of("name", "element", "image", "settings", "moves", "note") : List.of("element", "image", "settings", "moves", "note", "carry");   // carry: across cuts (2026-12-01)
+        List<String> keys = named ? List.of("name", "element", "image", "settings", "moves", "note") : List.of("element", "image", "settings", "moves", "note", "carry", "variant");   // carry: across cuts (2026-12-01); variant: only while the place shows it (2026-12-03)
         for (Object o : U.list(v)) {
             i++;
             if (!(o instanceof Map)) return "each element is {" + (named ? "name, " : "") + "element, image, settings?, moves?}";
@@ -853,6 +867,7 @@ final class Templates {
             if (!U.map(x.get("settings")).isEmpty()) e.put("settings", new LinkedHashMap<>(U.map(x.get("settings"))));
             if (U.truthy(x, "note")) e.put("note", U.str(x, "note").strip());
             if (List.of("any", "never").contains(U.str(x, "carry"))) e.put("carry", U.str(x, "carry"));   // across cuts ("place", the default, left out)
+            if (U.truthy(x, "variant")) e.put("variant", U.str(x, "variant"));   // (2026-12-03) only while the scene's place shows that variant
             if (!U.list(x.get("moves")).isEmpty()) {
                 List<Object> ms = new ArrayList<>();
                 for (Map<String, Object> m : U.maps(x.get("moves"))) {

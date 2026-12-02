@@ -142,6 +142,7 @@ final class Bin {
                 owner.put("videos", items);
                 if ("reel".equals(U.str(meta, "owner"))) Store.saveReel(owner); else Store.saveProject(owner);
             }
+            case "variant" -> Variants.restore(meta);   // (2026-12-03) back into its picture
             case "library" -> readInto(Store.LIBRARY, Layout.dir("library").resolve(id + ".json"));   // a caption or hashtag card
             case "local-model" -> LocalModels.load();
             case "instruction" -> Instructions.load();

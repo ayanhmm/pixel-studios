@@ -72,10 +72,11 @@ export async function run() {
     const b = base(), on = draw(b.slots, { ...b.settings, bg_motion: ["snow"] }).html, off = draw(b.slots, { ...b.settings, bg_motion: ["snow"] }, { motion: [] }).html;
     return on.includes("snow") && !off.includes("snow") || JSON.stringify({ on: on.includes("snow"), off: off.includes("snow") });
   });
-  await check("the Custom layout turns no character round by itself", () => {
+  await check("no layout turns a character round by itself; faces left turns it (2026-12-03)", () => {
     const b = base(), two = draw({ ...b.slots, layout: "two-facing" }, b.settings).html, custom = draw({ ...b.slots, layout: "custom-cast" }, b.settings).html;
     const flips = (h) => (h.match(/scaleX\(-1\)|class="fx"|scale\(-1,\s*1\)/g) || []).length;
-    return blockOf("custom-cast")?.motion === "custom" && flips(custom) < flips(two) || JSON.stringify({ two: flips(two), custom: flips(custom) });
+    const left = draw({ ...b.slots, layout: "two-facing" }, { ...b.settings, cast: { characters: [{ faces: "left" }, {}] } }).html;
+    return flips(custom) === flips(two) && flips(left) === flips(two) + 1 || JSON.stringify({ two: flips(two), custom: flips(custom), left: flips(left) });
   });
   await check("a pop-up opened twice runs a click once (each pop-up gets a fresh frame)", async () => {
     let n = 0;
