@@ -254,9 +254,11 @@ class FakeInstagram(_Base):
             return self.send({"like_count": 88, "comments_count": 5})
         if "permalink" in f:
             return self.send({"permalink": "https://www.instagram.com/reel/FAKE/"})
-        if u.path.endswith("/PAGEID"):   # a Facebook Page: answers, but has no username
-            return self.send({"id": "PAGEID"})
-        if u.path.endswith("/FBUSER"):   # a Facebook user
+        if u.path.endswith("/990001"):   # a Facebook Page: answers, but has no username
+            return self.send({"id": "990001"})
+        if u.path.endswith("/990003"):   # an answer that repeats the address it was asked (with its token)
+            return self.send({"error": {"message": f"Bad request {self.path}", "code": 100}}, 400)
+        if u.path.endswith("/990002"):   # a Facebook user
             return self.send({"error": {"message": "(#12) username field is deprecated for versions v2.0 and higher", "code": 12}}, 400)
         if "username" in f:
             return self.send({"username": "test_account"})
@@ -917,10 +919,15 @@ def t_accounts(ctx):
     n = len(state()["accounts"]["instagram"])
     st, d = call("POST", "/api/accounts/instagram", {"name": "Broken", "ig_user_id": "444", "access_token": "WRONG"})
     assert st == 400 and "190" in d["error"] and "Nothing was saved" in d["error"]
-    st, d = call("POST", "/api/accounts/instagram", {"name": "Page", "ig_user_id": "PAGEID", "access_token": "IGTOKEN"})
+    st, d = call("POST", "/api/accounts/instagram", {"name": "Page", "ig_user_id": "990001", "access_token": "IGTOKEN"})
     assert st == 400 and "Facebook Page" in d["error"] and "instagram_business_account" in d["error"], d
-    st, d = call("POST", "/api/accounts/instagram", {"name": "Me", "ig_user_id": "FBUSER", "access_token": "IGTOKEN"})
+    st, d = call("POST", "/api/accounts/instagram", {"name": "Me", "ig_user_id": "990002", "access_token": "IGTOKEN"})
     assert st == 400 and "Facebook user" in d["error"], d
+    # (2026-12-02 #31) an id is a number; an error that repeats the address never shows the token
+    st, d = call("POST", "/api/accounts/instagram", {"name": "Odd", "ig_user_id": "12 34?x=1", "access_token": "IGTOKEN"})
+    assert st == 400 and "is a number" in d["error"], d
+    st, d = call("POST", "/api/accounts/instagram", {"name": "Echo", "ig_user_id": "990003", "access_token": "IGTOKEN"})
+    assert st == 400 and "access_token=" in d["error"] and "IGTOKEN" not in d["error"], d
     assert len(state()["accounts"]["instagram"]) == n
     assert ok(f"/api/accounts/instagram/{b['id']}", {"name": "Second"})["account"]["label"] == "Second"
     # a project linked to one account only
@@ -3486,7 +3493,7 @@ def t_round_1130(ctx):
     x = ok(f"/api/reels/{r['id']}", {"posted": {"where": "TikTok", "url": "https://example.com/v/1"}})
     assert x["posted"]["where"] == "TikTok" and x["posted"]["at"], x
     assert "posted" not in ok(f"/api/reels/{r['id']}", {"posted": None})
-    acc = ig_account("TEST hand", "HAND1")
+    acc = ig_account("TEST hand", "555001")
     ok("/api/projects", {"id": p["id"], "accounts": {"instagram": [acc["id"]], "youtube": []}})
     base = f"/api/reels/{r['id']}/publish/instagram/{acc['id']}/mark"
     assert call("POST", base, {"posted": "yes"})[0] == 400

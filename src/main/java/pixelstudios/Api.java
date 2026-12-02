@@ -141,7 +141,12 @@ public final class Api {
                     if (id != null && ig == null) return Resp.err(404, "No such Instagram account.");
                     boolean isNew = ig == null;
                     if (isNew) ig = U.obj("id", Accounts.newId("instagram"), "name", U.str(q.body(), "name").strip(), "created", U.stamp());
-                    if (q.body().containsKey("ig_user_id")) ig.put("ig_user_id", U.str(q.body(), "ig_user_id").strip());
+                    if (q.body().containsKey("ig_user_id")) {
+                        String uid = U.str(q.body(), "ig_user_id").strip();
+                        // (2026-12-02 #31) digits only: it goes into the Graph API's address
+                        if (!uid.matches("\\d{1,30}")) return Resp.err(400, "An Instagram user ID is a number (it usually starts with 1784)." + Instagram.WHERE_ID);
+                        ig.put("ig_user_id", uid);
+                    }
                     if (U.truthy(q.body(), "access_token")) {
                         String tok = U.str(q.body(), "access_token").strip();
                         if (!tok.equals(U.str(ig, "access_token"))) ig.put("token_saved", U.stamp());   // for the "expires soon" warning

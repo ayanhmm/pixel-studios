@@ -26,9 +26,16 @@ final class Net {
         PubError(String m) { this(m, false); }
 
         PubError(String m, boolean auth) {
-            super(m);
+            super(redact(m));   // (2026-12-02 #31) a message never carries a token, whatever echoed it
             this.auth = auth;
         }
+    }
+
+    /** A message with every token, secret and code cut out (an address or an answer that echoes one). */
+    static String redact(String m) {
+        if (m == null) return null;
+        return m.replaceAll("(?i)((?:access_token|refresh_token|client_secret|id_token|code|token)=)[^&\\s\"']+", "$1…")
+                .replaceAll("(?i)(Bearer|OAuth)\\s+[A-Za-z0-9._~+/=-]{8,}", "$1 …");
     }
 
     record Res(int status, Map<String, String> headers, byte[] body) {

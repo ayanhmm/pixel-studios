@@ -739,7 +739,7 @@ function inboxCard(x) {
     <span class="muted" style="font-size:12px">${x.by ? `by ${esc(x.by)} · ` : ""}${esc(fmtDate(x.modified))}</span></div>`;
   if (!x.ok) return `<div class="card" data-script="${esc(x.name)}">${head}
     <div class="err">${esc(x.error)}</div><div class="muted" style="font-size:12px;margin-top:4px">File: <code>${esc(x.name)}</code>. Ask the agent to fix it, or set it aside.</div>
-    <div class="row" style="margin-top:8px"><span class="grow"></span><button class="danger small ib-discard">Set aside</button></div></div>`;
+    <div class="row" style="margin-top:8px"><span class="grow"></span><button type="button" class="danger small ib-discard">Set aside</button></div></div>`;
   const v = (k) => esc(inboxValue(x, k));
   const pid = inboxValue(x, "project");
   return `<div class="card" data-script="${esc(x.name)}">${head}
@@ -786,11 +786,11 @@ function inboxCard(x) {
       <div class="muted" style="font-size:12px;margin-top:4px">Used for every account the project posts to. Empty fields use the project's templates.</div>
     </details>
     <div class="row" style="margin-top:10px">
-      <button class="ib-create" data-stage="making">Create &amp; start making clips</button>
-      <button class="ghost ib-create" data-stage="script">Save as script for later</button>
+      <button type="button" class="ib-create" data-stage="making">Create &amp; start making clips</button>
+      <button type="button" class="ghost ib-create" data-stage="script">Save as script for later</button>
       <button type="button" class="ghost ib-save" data-save>Save changes</button>
       <span class="grow"></span>
-      <button class="danger small ib-discard">Set aside</button>
+      <button type="button" class="danger small ib-discard">Set aside</button>
     </div>
     <div class="muted" style="font-size:11px;margin-top:6px">File: <code>${esc(x.name)}</code></div>
   </div>`;
@@ -798,7 +798,7 @@ function inboxCard(x) {
 
 function navItem(id, label, meta, active, logo) {
   if (!logo) console.error(`Left menu entry "${label}" has no logo. Every entry needs one (see navItem).`);
-  return `<div class="style-item ${active ? "active" : ""}" data-nav="${esc(id)}">
+  return `<div class="style-item ${active ? "active" : ""}" data-nav="${esc(id)}" role="link" tabindex="0" ${active ? 'aria-current="page"' : ""}>
     ${logo || avatar(null)}<div><div>${esc(label)}</div></div></div>`;   // the name only: no counts in the left menu
 }
 // One of the app's built-in pictures, from static/icons/ (or the app logo).
@@ -1128,13 +1128,43 @@ function artFor(el) {
   for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   el.dataset.art = String(h % 6);
 }
+// (2026-12-02 #25) for the keyboard and screen readers: a button that shows only a sign (↶, ⇆, a picture) is named by its
+// tooltip; a label is tied to the control after it, so a screen reader says what a slider or menu is.
+let A11Y_N = 0;
+const A11Y_CTL = "input:not([type=hidden]):not([hidden]), select:not([hidden]), textarea:not([hidden])";
+function a11y(n) {
+  const btns = n.matches("button") ? [n] : [...n.querySelectorAll("button")];
+  for (const b of btns) {
+    if (b.hasAttribute("aria-label") || b.hasAttribute("aria-labelledby")) continue;
+    const tip = b.dataset.tip || b.getAttribute("title");
+    if (tip && !/[\p{L}\p{N}]/u.test(b.textContent)) b.setAttribute("aria-label", tip);
+  }
+  const labels = n.matches("label") ? [n] : [...n.querySelectorAll("label")];
+  for (const l of labels) {
+    if (l.htmlFor || l.querySelector("input, select, textarea")) continue;
+    const nx = l.nextElementSibling;
+    const c = nx && (nx.matches(A11Y_CTL) ? nx : nx.matches("span, div") ? nx.querySelector(A11Y_CTL) : null);
+    if (!c || c.labels?.length) continue;
+    if (!c.id) c.id = "a11y-" + (++A11Y_N);
+    l.htmlFor = c.id;
+  }
+}
 new MutationObserver((list) => {
   for (const m of list) for (const n of m.addedNodes) {
     if (n.nodeType !== 1) continue;
     if (n.matches(ART_SEL) && !n.dataset.art) artFor(n);
     n.querySelectorAll?.(ART_SEL).forEach((x) => { if (!x.dataset.art) artFor(x); });
+    a11y(n);
   }
 }).observe(document.documentElement, { childList: true, subtree: true });
+// Enter or Space on something that acts as a button or link (a menu entry, a card) presses it, unless it handles keys itself
+document.addEventListener("keydown", (e) => {
+  if (e.defaultPrevented || (e.key !== "Enter" && e.key !== " ")) return;
+  const t = e.target;
+  if (!(t instanceof Element) || !t.matches('[role="button"][tabindex], [role="link"][tabindex]') || t.matches("button, a, input, select, textarea")) return;
+  e.preventDefault();
+  t.click();
+});
 
 // ------------------------------------------------------------ Videos load only when you ask
 // Every video shows a "▶ Load" button first; nothing is downloaded until it's pressed (like pictures in Scriptorium).
@@ -1514,14 +1544,26 @@ function wireAccountCard(pl, a) {
     if (r) toast(r.username ? `Connected as @${r.username}` : "Saved");
   };
   $("#yt-resign")?.addEventListener("click", async () => {
+    const tab = tabNow();
     const r = await call("POST", `${base}/signin`).catch(() => null);
-    if (r?.auth_url) { window.open(r.auth_url, "_blank"); toast("Finish signing in in the new tab, choosing this channel"); }
+    if (r?.auth_url) { tab.go(r.auth_url); toast("Finish signing in in the new tab, choosing this channel"); } else tab.close();
   });
   $("#acc-test")?.addEventListener("click", () => call("POST", `${base}/test`).then(() => toast(`${a.label}: sign-in works`)).catch(() => {}));
   $("#acc-remove").onclick = async () => {
     const what = pl === "instagram" ? "The token is deleted from this Mac." : "The sign-in is revoked at Google and deleted from this Mac.";
     if (!confirm(`Remove ${a.label} from the studio? ${what} Projects stop publishing to it; videos already posted stay posted.`)) return;
     await call("DELETE", base).then(() => { prefs["dashacc" + pl] = ""; savePrefs(); toast("Removed"); }).catch(() => {});
+  };
+}
+
+// (2026-12-02 #29) a tab opened during the click, pointed at its address when the studio answers: a tab opened after
+// a round-trip is a pop-up Safari blocks. go(url) fills it (or opens one if it was blocked); close() when there's none.
+function tabNow(name = "_blank") {
+  let w = null;
+  try { w = window.open("about:blank", name); if (w) w.opener = null; } catch { w = null; }
+  return {
+    go: (url) => { if (!/^https?:\/\//i.test(String(url || ""))) { w?.close(); return; } if (w && !w.closed) w.location.href = url; else window.open(url, name, "noopener"); },
+    close: () => { try { w?.close(); } catch { /* gone */ } },
   };
 }
 
@@ -1534,9 +1576,10 @@ function addAccount(pl) {
       <label>Name in the studio (optional)</label><input name="name" placeholder="e.g. Nature channel">
       <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Sign in with Google</button></div>`,
     async (fd) => {
+      const tab = tabNow();
       const r = await call("POST", "accounts/youtube", { name: fd.get("name") }).catch(() => null);
-      if (!r) return false;
-      window.open(r.auth_url, "_blank");
+      if (!r) { tab.close(); return false; }
+      tab.go(r.auth_url);
       toast("Finish signing in in the new tab");
     });
   }
@@ -1790,10 +1833,13 @@ function renderAlerts() {
   errorsList.forEach((e) => items.push({ cls: "bad", key: "err" + e.id, err: e.id,
     html: `${esc(e.msg)}${e.n > 1 ? ` <span class="muted">(×${e.n})</span>` : ""} <span class="muted" style="font-size:11px">${new Date(e.at).toLocaleTimeString()}</span>` }));
   const shown = items.filter((i) => !hidden.includes(i.key));
-  box.innerHTML = shown.map((i, n) => `<div class="alert ${i.cls}" role="alert" data-alert="${n}">
+  const html = shown.map((i, n) => `<div class="alert ${i.cls}" role="alert" data-alert="${n}">
       <span class="alert-icon">${i.cls === "warn" ? "⚠" : "⛔"}</span><div class="grow">${i.html}</div>
       ${(i.actions || []).map(([label, act]) => `<button class="small ${act === "reconnect" ? "" : "ghost"}" data-act="${act}">${label}</button>`).join("")}
-      ${i.sticky ? "" : `<button class="ghost small alert-x" title="${i.err ? "Close" : "Hide until next time"}">✕</button>`}</div>`).join("");
+      ${i.sticky ? "" : `<button class="ghost small alert-x" title="${i.err ? "Close" : "Hide until next time"}" aria-label="${i.err ? "Close" : "Hide until next time"}">✕</button>`}</div>`).join("");
+  if (html === renderAlerts.html && box.childElementCount === shown.length) return;   // (2026-12-02 #25) nothing new: not read out again
+  renderAlerts.html = html;
+  box.innerHTML = html;
   const dismiss = (i) => {
     clearTimeout(alertTimers.get(i.key));
     alertTimers.delete(i.key);
@@ -2326,7 +2372,7 @@ function projectVoices(p) {
         <label>Language</label><select class="pv-lang"><option value="">As the project</option>${langs.map(([k, l]) => `<option value="${esc(k)}" ${v.language === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>
       <input class="pv-note" maxlength="200" value="${esc(v.note || "")}" placeholder="Who it is, how it sounds (optional; agents read it)"></div>`; };
   return `<div class="pv-box"><div class="row between" style="margin-top:12px"><b style="font-size:13px">Voices of this project</b>${help("Named voices: each one a voice model with its own voice, way of speaking, speed and language. A scene picks one in its Voice tab (or the same as the scene before); scenes without a pick speak with the ★ default. Without any voices here, the settings above are used.")}</div>
-    <div class="pv-grid">${vs.map(card).join("")}<button type="button" class="pv-card pv-add" ${models.length ? "" : `disabled data-tip="Add a voice model in Connections → Audio based first"`}>＋ A voice</button></div>
+    <div class="pv-grid">${vs.map(card).join("")}${vs.length >= 12 ? "" : `<button type="button" class="pv-card pv-add" ${models.length ? "" : `disabled data-tip="Add a voice model in Connections → Audio based first"`}>＋ A voice</button>`}</div>${vs.length >= 12 ? `<div class="muted" style="font-size:12px">12 voices is the most a project keeps.</div>` : ""}
     <div class="row" style="gap:8px;margin-top:6px"><button type="button" class="small pv-save" disabled>Save voices</button><span class="muted pv-state" style="font-size:12px"></span></div></div>`;
 }
 function wireProjectVoices(p) {
@@ -2356,7 +2402,8 @@ function wireProjectVoices(p) {
   }));
   box.addEventListener("click", async (e) => {
     const c = e.target.closest("[data-pv]");
-    if (e.target.closest(".pv-add")) { vs.push({ name: `Voice ${vs.length + 1}`, ...(vs.length ? {} : { default: true }) }); return redraw(); }
+    if (e.target.closest(".pv-add")) { if (vs.length >= 12) return;   // (2026-12-02 #30) the studio keeps at most 12
+      vs.push({ name: `Voice ${vs.length + 1}`, ...(vs.length ? {} : { default: true }) }); return redraw(); }
     if (e.target.closest(".pv-del") && c) { vs.splice(Number(c.dataset.pv), 1); if (vs.length && !vs.some((x) => x.default)) vs[0].default = true; return redraw(); }
     if (e.target.closest(".pv-def") && c) { vs.forEach((x, k) => { if (k === Number(c.dataset.pv)) x.default = true; else delete x.default; }); return redraw(); }
     if (e.target.closest(".pv-save")) {
@@ -3009,7 +3056,7 @@ function wireLocalCard(card, x, kind) {
     };
     $(".lm-start", card)?.addEventListener("click", (e) => run(x.start ? "start" : "check", e.target));
     $(".lm-stop", card)?.addEventListener("click", (e) => run("stop", e.target));
-    $(".lm-open", card)?.addEventListener("click", async (e) => { const d = await run("start", e.target); if (d) window.open(d.address, "pixelstudios-local-" + x.id); });
+    $(".lm-open", card)?.addEventListener("click", async (e) => { const tab = tabNow("pixelstudios-local-" + x.id); const d = await run("start", e.target); if (d) tab.go(d.address); else tab.close(); });
     $(".lm-test", card).addEventListener("click", (e) => x.role === "voice" && x.type !== "page" ? voiceTestDialog(x, (body) => run("test", e.target, body)) : run("test", e.target));
     const show = (t) => { LM_LOG[x.id] = t; const el = $("#modal-body .lm-log"); if (el) el.textContent = t; };   // the pop-up may have been drawn again meanwhile
     const log = () => fetch(`/api/local-models/${x.id}/log`).then((r) => r.json()).then((d) => show(d.log || "Nothing yet.")).catch(() => show("Couldn't read its log."));
@@ -4895,14 +4942,14 @@ function sceneMovesPane(b) {
   const nameOf = (e) => `${b.els[e].name} (${e})`, partsOf = (e) => b.els[e]?.parts || [];
   const mvs = (e) => (S.movements || []).filter((m) => !m.action).sort((p, q) => (moveFits(q, partsOf(e)) - moveFits(p, partsOf(e))) || p.name.localeCompare(q.name));
   const row = (t, i) => `<div class="sm-row" data-i="${i}"><b class="sm-n">${i + 1}</b>
-      <select class="sm-e" aria-label="Element">${on.map((e) => `<option value="${e}" ${t.element === e ? "selected" : ""}>${esc(nameOf(e))}</option>`).join("")}</select>
+      <select class="sm-e" aria-label="Element">${on.map((e) => `<option value="${esc(e)}" ${t.element === e ? "selected" : ""}>${esc(nameOf(e))}</option>`).join("")}</select>
       <select class="sm-m" aria-label="Movement"><option value="">Pick a movement…</option>${mvs(t.element).map((m) => `<option value="${esc(m.id)}" ${t.movement === m.id ? "selected" : ""}>${moveFits(m, partsOf(t.element)) ? "" : "✕ "}${esc(m.name)}</option>`).join("")}</select>
       <select class="sm-after" aria-label="Starts"><option value="">starts at</option>${b.timeline.slice(0, i).map((_, k) => `<option value="${k}" ${t.after === k ? "selected" : ""}>starts after #${k + 1} ends</option>`).join("")}</select>
       <span class="sm-at" ${t.after != null ? "hidden" : ""}><input type="number" class="sm-from" min="0" max="600" step="0.1" value="${t.from ?? 0}" aria-label="Starts at (seconds)"> s</span>
       <span>for <input type="number" class="sm-for" min="0.1" max="600" step="0.1" value="${t.to != null ? +(t.to - (t.from || 0)).toFixed(2) : ""}" placeholder="till the end" aria-label="For (seconds)"> s</span>
       <button type="button" class="ghost small icon-only sm-del" aria-label="Take it off" data-tip="Take it off">✕</button></div>`;
   pane.innerHTML = `${tabBar([["els", "🧩 Elements"], ["tl", "🎬 Scene timeline"]], ui.tab, { attr: "smt", cls: "imp-tabs", label: "Scene movements" })}
-    <div class="sm-p" data-smp="els" ${ui.tab === "els" ? "" : "hidden"}><div class="ss-grid" style="margin:8px 0"><label>Showing</label><select class="sm-el" aria-label="Which element">${on.map((e) => `<option value="${e}" ${e === ui.el ? "selected" : ""}>${esc(nameOf(e))}</option>`).join("")}</select></div>
+    <div class="sm-p" data-smp="els" ${ui.tab === "els" ? "" : "hidden"}><div class="ss-grid" style="margin:8px 0"><label>Showing</label><select class="sm-el" aria-label="Which element">${on.map((e) => `<option value="${esc(e)}" ${e === ui.el ? "selected" : ""}>${esc(nameOf(e))}</option>`).join("")}</select></div>
       <div class="muted" style="font-size:12px;margin-bottom:6px">This element's own movements, always on in the scene (as on its picture): turn one off, change its speed or amount, or add more. Combine them over time in 🎬 Scene timeline.</div><div class="sm-elpane"></div></div>
     <div class="sm-p" data-smp="tl" ${ui.tab === "tl" ? "" : "hidden"}><div class="muted" style="font-size:12px;margin:8px 0">Combine the elements' movements over time: each starts at a time or after another ends, and runs for some seconds or till the end. They can overlap (birds flap while the lights flicker) or follow each other. ✕ in a list: that movement doesn't fit the element's parts.</div>
       <div class="sm-rows">${b.timeline.map(row).join("") || `<div class="muted" style="font-size:12px">Nothing on the timeline yet.</div>`}</div>
@@ -5096,6 +5143,7 @@ function dcWirePresets(b) {
       b.els = {}; b.elMoves = {}; b.timeline = cu.filter((c) => c.element && c.from != null).map((c) => ({ ...c })); b.ownCustom = cu.filter((c) => !c.element);
       for (const x of [...src.querySelectorAll("[data-el]")]) {
         const e = x.dataset.el, s0 = imageOf(x.dataset.src);
+        if (!/^e\d{1,3}$/.test(e)) { delete x.dataset.el; continue; }   // (2026-12-02 #32) only ids like e12: anything else stays plain drawing
         x.remove();
         const g = document.createElementNS("http://www.w3.org/2000/svg", "g"), inn = document.createElementNS("http://www.w3.org/2000/svg", "g");
         if (place) inn.setAttribute("transform", place);
@@ -5399,7 +5447,8 @@ function dcExport(b) {
     [c, ...c.querySelectorAll("[data-el]")].filter((y) => y.dataset?.el).forEach((y) => {   // a scene's moving element: its parts in a group of its own (ps-e1)
       const e = y.dataset.el; if ([...y.children].some((z) => z.id === `ps-${e}`)) return;
       const w = document.createElementNS("http://www.w3.org/2000/svg", "g"); w.id = `ps-${e}`; while (y.firstChild) w.appendChild(y.firstChild); y.appendChild(w); });
-    return c.outerHTML; }).join("");
+    // (2026-12-02 #28) written as XML: outerHTML writes a non-breaking space as &nbsp;, which an SVG file can't hold
+    return new XMLSerializer().serializeToString(c).replace(/^(<[\w:-]+) xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, "$1"); }).join("");
   // the drawing desk is measured even while another tab is open (a hidden board has no sizes)
   const exportSvg = (name) => {
     const desk = $('[data-dcp="desk"]', root);
@@ -9662,12 +9711,14 @@ function wireCutoutPanel(box, x, onDone) {
     if (!via) return;
     go.disabled = true; note.textContent = siteOf(via)?.local ? "Removing the background on this Mac…" : "";
     note.classList.remove("err");
+    const tab = siteOf(via)?.local ? null : tabNow();
     const d = await call("POST", `images/${x.id}/cutout`, { via }).catch((e) => { note.textContent = "✕ " + (e?.message || "It didn't work"); note.classList.add("err"); return null; });
     go.disabled = false;
+    if (!d || (d.image && !d.waiting) || !d.url) tab?.close();
     if (!d) return;
     note.textContent = "";
     if (d.image && !d.waiting) return done(d.image);
-    window.open(d.url, "_blank", "noopener");
+    if (tab) tab.go(d.url); else window.open(d.url, "_blank", "noopener");
     note.textContent = `${siteOf(via)?.name || "The site"} is open: remove the background there and download the result. It's picked up from your Downloads (or add it by hand).`;
     const t0 = Date.now(), seen = new Set((S.images || []).filter((y) => y.parent === x.id).map((y) => y.id));
     const tick = setInterval(() => {   // the watcher keeps it; the page hears of it on its next refresh
@@ -11538,7 +11589,7 @@ function blockDialog(b, editing) {
   const draft = () => { DRAFT_BLOCKS["draft-block"] = { ...b, id: "draft-block", custom: CUSTOM_KINDS.includes(b.kind) ? readCustom(root) : null }; return { ...soloSlots(b), [b.kind]: "draft-block" }; };   // played as it is now, before it's saved
   const pv = wirePreviewBox($(".tp-pv", root), () => b.kind === "bg_element" ? (draft(), elementSolo({ ...b, id: "draft-block" }, readBlockFields(root, b))) : [draft(), { [b.kind]: readBlockFields(root, b) }]);
   const play = () => { $(".bk-instr", root).textContent = fillInstr(b, readBlockFields(root, b)); pv.refresh(); };
-  root.addEventListener("input", (e) => { if (e.target.matches("[data-bs]")) { const sv = e.target.parentElement.querySelector(".bs-v"); if (sv) sv.textContent = e.target.value + (sv.textContent.match(/\s.*$/)?.[0] || ""); play(); }
+  root.addEventListener("input", (e) => { if (e.target.matches("[data-bs]")) { const sv = e.target.parentElement.querySelector(".bs-v"); if (sv) sv.textContent = e.target.value + (sv.textContent.match(/\s.*$/)?.[0] || ""); clearTimeout(play.t); play.t = setTimeout(play, 200); }
     if (e.target.closest(".cu-box")) { clearTimeout(play.t); play.t = setTimeout(play, 500); } });
   root.addEventListener("change", (e) => { if (e.target.matches("[data-bs]") || e.target.closest(".cu-box")) play(); });
   root.addEventListener("click", (e) => { const p = e.target.closest("[data-cu-preset]"); if (!p) return; const box = $(".cu-box", root); $(".cu-on", box).checked = true; $(".cu-kf", box).value = CU_PRESETS[p.dataset.cuPreset][1]; box.classList.add("on"); play(); });
@@ -11933,7 +11984,8 @@ function wireTplEditor(root, ed) {
   });
   ed.pv = pv;
   const play = () => { const b = TPL_SLOTS.includes(ui.slot) ? blockOf(st.slots[ui.slot]) : null; if (b && $(".tpe-instr-part", root)) $(".tpe-instr-part", root).textContent = fillInstr(b, { ...Object.fromEntries((b.settings || []).map((x) => [x.key, x.default])), ...(st.settings[ui.slot] || {}) }); pv.refresh(); };
-  const changed = () => { ed.changed(); play(); };
+  // (2026-12-02 #27) kept at once; the preview drawn again 200 ms after the last change (a dragged slider rebuilt the scene each step)
+  const changed = () => { ed.changed(); clearTimeout(play.t); play.t = setTimeout(play, 200); };
   $$(".tpe-part", root).forEach((b) => b.onclick = () => { ui.slot = b.dataset.part; ed.redraw(); });
   wireTabBar(root, "itab", (k) => { ui.itab = k; }, { panes: [".tpe-ip", "data-ip"] });
   $$(".tpe-solo", root).forEach((b) => b.onclick = () => { ui.solo = !!b.dataset.solo; $$(".tpe-solo", root).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); if (!$(".tp-big", root).classList.contains("on")) $(".tp-big .tp-pv-play", root).click(); else pv.refresh(); });

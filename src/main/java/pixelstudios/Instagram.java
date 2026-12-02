@@ -20,6 +20,8 @@ final class Instagram {
         if (ig == null) throw new Net.PubError("That Instagram account isn't in the studio any more.");
         if (!U.truthy(ig, "ig_user_id") || !U.truthy(ig, "access_token"))
             throw new Net.PubError("This Instagram account isn't connected. Open Dashboards → Instagram and connect it.");
+        if (!U.str(ig, "ig_user_id").matches("\\d{1,30}"))   // (2026-12-02 #31) it goes into the address
+            throw new Net.PubError("This Instagram account's user ID isn't a number. Open Dashboards → Instagram and fix it." + WHERE_ID);
         if (Config.get("graphApi").isEmpty() || Config.get("graphVersion").isEmpty())
             throw new Net.PubError("graphApi and graphVersion must be set in settings.txt.");
         return new Conn(U.str(ig, "ig_user_id"), U.str(ig, "access_token"),
