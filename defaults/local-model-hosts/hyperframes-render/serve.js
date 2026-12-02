@@ -57,10 +57,16 @@ http.createServer((req, res) => {
   if (req.method === "GET" && req.url === "/health") return send(res, 200, { ok: fs.existsSync(CLI), role: "render", name: "HyperFrames", busy, browser: BROWSER || "HyperFrames' own Chrome" });
   if (req.method !== "POST" || req.url !== "/render") return send(res, 404, { error: "Not found" });
   if (busy) return send(res, 429, { error: "A render is already running: try again when it's done." });
+  // (Pixel Studios code review 2026-12-02 #33) taken at once: two requests arriving together both got past the check
+  // while their bodies were still being read
+  busy = true;
+  let ended = false;
+  req.on("close", () => { if (!ended) busy = false; });   // the request broke off (or was too big) before its end
   const chunks = [];
   let size = 0;
   req.on("data", (c) => { size += c.length; if (size > 20e6) req.destroy(); else chunks.push(c); });
   req.on("end", async () => {
+    ended = true;
     let job;
     try {
       const b = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
@@ -69,7 +75,6 @@ http.createServer((req, res) => {
       if (typeof b.html !== "string" || !b.html.trim()) return send(res, 400, { error: "html is needed" });
       if (w < 64 || w > 4096 || h < 64 || h > 4096 || w % 2 || h % 2) return send(res, 400, { error: "width and height are even numbers from 64 to 4096" });
       if (fps < 1 || fps > 60 || !(duration > 0 && duration <= 600)) return send(res, 400, { error: "fps is 1 to 60, duration 0 to 600 s" });
-      busy = true;
       job = fs.mkdtempSync(path.join(HERE, "jobs", "job-"));
       fs.writeFileSync(path.join(job, "index.html"), wrap(b.html, w, h, fps, duration));
       for (const [name, from] of Object.entries(b.files || {})) {

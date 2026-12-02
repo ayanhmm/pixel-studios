@@ -112,15 +112,14 @@ public final class Api {
         if (post && p.size() == 6 && p.get(0).equals("reels") && p.get(2).equals("publish") && Store.PLATFORMS.contains(p.get(3))
                 && p.get(5).equals("stats"))
             return Publish.refreshStats(p.get(3), p.get(4), List.of(p.get(1)));
+        if (q.is("GET", "watcher")) return Resp.ok(U.obj("scans", Watcher.SCANS.get()));   // download-folder scans finished (for tests)
         Resp lm = LocalModels.network(q);   // starting, stopping and testing local models: outside the lock
         if (lm != null) return lm;
         if (q.is("GET", "openverse", "search")) return Openverse.search(q.query());   // free, openly licensed audio (Catalog → Audios)
-        if (q.is("GET", "commons", "search")) return Commons.search(q.query());   // Wikimedia Commons pictures and SVGs (Catalog → Images)
         if (q.is("POST", "commons", "save")) return withAlias(Commons.save(q.body()), "image", Store.IMAGES, q.body());
         if (q.is("GET", "lottie", "search")) return Lottie.search(q.query());   // LottieFiles animations (Catalog → Images)
-        if (q.is("POST", "lottie", "save")) return withAlias(Lottie.save(q.body()), "image", Store.IMAGES, q.body());   // free, openly licensed audio (Catalog → Audios)
-        if (q.is("POST", "openverse", "save")) return withAlias(Openverse.save(q.body()), "audio", Store.AUDIO, q.body());
-        if (q.is("GET", "openverse", "images", "search")) return Openverse.imageSearch(q.query());   // free, openly licensed pictures (Catalog → Images)
+        if (q.is("POST", "lottie", "save")) return withAlias(Lottie.save(q.body()), "image", Store.IMAGES, q.body());   // a LottieFiles animation (Catalog → Images)
+        if (q.is("POST", "openverse", "save")) return withAlias(Openverse.save(q.body()), "audio", Store.AUDIO, q.body());   // free, openly licensed audio (Catalog → Audios)
         if (q.is("POST", "openverse", "images", "save")) return withAlias(Openverse.imageSave(q.body()), "image", Store.IMAGES, q.body());
         if (q.is("GET", "openverse", "related")) return Openverse.related(q.query());
         if (q.is("GET", "commons", "depicts")) return Commons.depicts(q.query());   // Wikidata items by name, for depicts=
@@ -481,12 +480,12 @@ public final class Api {
         if (r == null) r = Videos.route(q);   // Catalog → Videos: rename, tags, delete
         if (r == null) r = AgentScripts.route(q);
         if (r == null) r = Templates.route(q);
-        if (r == null) r = Instructions.route(q);
+        if (r == null) r = Instructions.route(q);   // the owner's own rules for AI agents (Concepts → User's instructions)
         if (r == null) r = Styles.route(q);   // User's instructions → Creation style
         if (r == null) r = Guides.route(q);   // User's instructions → Guides
         if (r == null) r = Movements.route(q);   // Catalog → Templates → Movements
         if (r == null) r = Aspects.route(q);   // Catalog → Templates → Movable aspects
-        if (r == null) r = Bin.route(q);   // Settings → Recently deleted   // the owner's own rules for AI agents (Concepts → User's instructions)
+        if (r == null) r = Bin.route(q);   // Settings → Recently deleted
         if (r == null) r = LocalModels.route(q);   // locally hosted tools and models (Connections → Locally hosted)
         if (r == null) r = Backup.route(q);
         return r;

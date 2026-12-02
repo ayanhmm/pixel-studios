@@ -200,11 +200,7 @@ final class Openverse {
             HttpResponse<InputStream> r = CLIENT.send(HttpRequest.newBuilder(URI.create(src)).timeout(Duration.ofSeconds(120)).header("User-Agent", "PixelStudios/1 (local app)").GET().build(), HttpResponse.BodyHandlers.ofInputStream());
             if (r.statusCode() != 200) return Api.Resp.err(502, "Its file couldn't be downloaded (" + r.statusCode() + ").");
             long limit = svg ? Images.SVG_MAX : 25L * 1024 * 1024;
-            try (InputStream in = r.body(); var outS = Files.newOutputStream(tmp)) {
-                byte[] buf = new byte[65536];
-                long n = 0;
-                for (int k; (k = in.read(buf)) > 0; ) { n += k; if (n > limit) throw new IOException("over " + (limit / 1_000_000) + " MB"); outS.write(buf, 0, k); }
-            }
+            Net.copyCapped(r.body(), tmp, limit, "over " + (limit / 1_000_000) + " MB");
             synchronized (Store.LOCK) {
                 String name = U.str(o, "title").length() > 80 ? U.str(o, "title").substring(0, 80) : U.str(o, "title");
                 String saved = svg ? Images.saveSvg(Layout.dir("images").resolve("library"), Files.readString(tmp), name) : Images.save(tmp, "x" + ext, "library", name, 2048);
@@ -218,15 +214,8 @@ final class Openverse {
                 Library.writeIndex();
                 return Api.Resp.ok(U.obj("image", Library.imageOut(img), "existing", false));
             }
-        } catch (Net.PubError e) {
-            return Api.Resp.err(502, "Couldn't reach Openverse: " + e.getMessage());
-        } catch (IllegalArgumentException e) {
-            return Api.Resp.err(400, e.getMessage());
-        } catch (IOException | RuntimeException e) {
-            return Api.Resp.err(502, "Couldn't save it: " + e.getMessage());
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return Api.Resp.err(500, "Interrupted");
+        } catch (Net.PubError | IOException | InterruptedException | RuntimeException e) {
+            return Net.saveFailed(e, "Openverse");
         } finally {
             if (tmp != null) try { Files.deleteIfExists(tmp); } catch (IOException ignored) { /* best effort */ }
         }
@@ -281,15 +270,7 @@ final class Openverse {
             HttpResponse<InputStream> r = CLIENT.send(HttpRequest.newBuilder(URI.create(src)).timeout(Duration.ofSeconds(180))
                     .header("User-Agent", "PixelStudios/1 (local app)").GET().build(), HttpResponse.BodyHandlers.ofInputStream());
             if (r.statusCode() != 200) return Api.Resp.err(502, "Its file couldn't be downloaded (" + r.statusCode() + ").");
-            try (InputStream in = r.body(); var outS = Files.newOutputStream(tmp)) {
-                byte[] buf = new byte[65536];
-                long n = 0;
-                for (int k; (k = in.read(buf)) > 0; ) {
-                    n += k;
-                    if (n > MAX_BYTES) throw new IOException("over 80 MB");
-                    outS.write(buf, 0, k);
-                }
-            }
+            Net.copyCapped(r.body(), tmp, MAX_BYTES, "over " + (MAX_BYTES / 1_000_000) + " MB");
             double d = Media.duration(tmp);
             if (d <= 0) return Api.Resp.err(400, "The downloaded file couldn't be read as audio.");
             if (!Library.AUDIO_EXT.contains(ext)) {   // another kind (AIFF, Opus, WMA…): made into an MP3 the studio can use
@@ -314,13 +295,8 @@ final class Openverse {
                 Store.writeJson(Library.audioDir().resolve(U.str(a, "id") + ".json"), a);
                 return Api.Resp.ok(U.obj("audio", Library.audioOut(a), "existing", false));
             }
-        } catch (Net.PubError e) {
-            return Api.Resp.err(502, "Couldn't reach Openverse: " + e.getMessage());
-        } catch (IOException | RuntimeException e) {
-            return Api.Resp.err(502, "Couldn't save it: " + e.getMessage());
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return Api.Resp.err(500, "Interrupted");
+        } catch (Net.PubError | IOException | InterruptedException | RuntimeException e) {
+            return Net.saveFailed(e, "Openverse");
         } finally {
             if (tmp != null) try { Files.deleteIfExists(tmp); } catch (IOException ignored) { /* best effort */ }
         }

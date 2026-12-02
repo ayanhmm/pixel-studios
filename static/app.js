@@ -1474,6 +1474,7 @@ function renderDash(pl) {
     e.target.disabled = true; e.target.textContent = "Fetching…";
     const res = await call("POST", `publish/${pl}/${acc}/stats`).catch(() => null);
     if (res) toast(`Stats updated for ${res.updated}`);
+    else if (e.target.isConnected) { e.target.disabled = false; e.target.textContent = "Refresh stats"; }   // (code review 2026-12-02 #34) it failed: try again
   };
   $$("[data-row]").forEach((row) => wireDashRow(pl, acc, reelOf(row.dataset.row), row));
   const focus = prefs["dash" + pl + "focus"];
@@ -2634,8 +2635,10 @@ function editIdea(idea) {
   const note = { html: idea.html || "", text: idea.text || "" };
   const wire = () => {
     wireRich("ei-text", (html, text) => { note.html = html; note.text = text; });
-    $$("[data-cap]").forEach((c) => c.onchange = () => editStep(`Changed a picture caption of “${short(idea.title)}”`, `ideas/${idea.id}/images/${c.dataset.cap}`,
-      { caption: c.value }, { caption: (idea.images || []).find((x) => x.id === c.dataset.cap)?.caption || "" }, "/ideas").catch(() => {}));
+    // (code review 2026-12-02 #34) the caption before this edit is the box's own last value (the idea drawn here is
+    // from before the first edit, so a second undo went back past it)
+    $$("[data-cap]").forEach((c) => { c.dataset.was = c.value; c.onchange = () => { const was = c.dataset.was; c.dataset.was = c.value;
+      editStep(`Changed a picture caption of “${short(idea.title)}”`, `ideas/${idea.id}/images/${c.dataset.cap}`, { caption: c.value }, { caption: was }, "/ideas").catch(() => { c.dataset.was = was; }); }; });
     $$("[data-rm]").forEach((b) => b.onclick = async () => {
       if (!confirm("Remove this picture?")) return;
       const i = await call("DELETE", `ideas/${idea.id}/images/${b.dataset.rm}`).catch(() => null);
@@ -5014,7 +5017,9 @@ async function dcSave(b, fd) {
     const id = b.edit.id, d0 = await call("POST", `images/${id}/svg`, { svg: exportSvg(name) }).catch(() => null);
     if (!d0) return false;
     const desc = String(fd.get("description") || "").trim(), mv = mode === "scene" ? b.sceneMoves() : MV.id === "draft-" + mode ? MV.st : null;
-    await call("POST", `images/${id}`, { name, tags: String(fd.get("tags") || ""), description: desc, ...(d0.rig && mv ? { moves: { ...(Object.keys(mv.moves || {}).length ? { moves: mv.moves } : {}), ...((mv.custom || []).length ? { custom: mv.custom } : {}) } } : {}) }).catch(() => null);
+    // (code review 2026-12-02 #34) the drawing is saved; when its details or movements aren't, say so (the pop-up stays to try again)
+    const kept = await call("POST", `images/${id}`, { name, tags: String(fd.get("tags") || ""), description: desc, ...(d0.rig && mv ? { moves: { ...(Object.keys(mv.moves || {}).length ? { moves: mv.moves } : {}), ...((mv.custom || []).length ? { custom: mv.custom } : {}) } } : {}) }).then(() => true).catch(() => false);
+    if (!kept) { toast("The drawing is saved, but its name, details or movements weren't. Press Save changes again."); return false; }
     MV.id = ""; await refresh(true);
     toast(`“${name}” changed${d0.rig ? `: rigged (${rigSummary(d0.rig)})` : ""}. The drawing before is kept (Edit → Drawing desk → Undo).`);
     return;
@@ -5022,8 +5027,9 @@ async function dcSave(b, fd) {
   const d = await call("POST", "images/code", { name, tags: String(fd.get("tags") || ""), svg: exportSvg(name) }).catch(() => null);
   if (!d) return false;
   const desc = String(fd.get("description") || "").trim(), mv = mode === "scene" ? b.sceneMoves() : MV.id === "draft-" + mode ? MV.st : null, tidyMv = mv ? { ...(Object.keys(mv.moves || {}).length ? { moves: mv.moves } : {}), ...((mv.custom || []).length ? { custom: mv.custom } : {}) } : {};
-  if (desc || (d.rig && Object.keys(tidyMv).length)) await call("POST", `images/${d.id}`, { ...(desc ? { description: desc } : {}), ...(d.rig && Object.keys(tidyMv).length ? { moves: tidyMv } : {}) }).catch(() => null);
+  const kept = !(desc || (d.rig && Object.keys(tidyMv).length)) || await call("POST", `images/${d.id}`, { ...(desc ? { description: desc } : {}), ...(d.rig && Object.keys(tidyMv).length ? { moves: tidyMv } : {}) }).then(() => true).catch(() => false);
   MV.id = "";
+  if (!kept) return toast(`“${d.name}” is added, but its description or movements weren't saved: add them in Catalog → Images (✎ Edit).`);
   toast(d.rig ? `“${d.name}” added: rigged (${rigSummary(d.rig)})${Object.keys(tidyMv).length ? ", with its movements" : ""}` : `“${d.name}” added to SVG and code images`);
 }
 // What the other parts share: a shape's moves, selection, history (undo and redo), layer counts, the mouth layers
@@ -7936,7 +7942,8 @@ window.addEventListener("beforeunload", (e) => {   // leaving while this page ge
   if (COMPILE.local && COMPILE.p?.state === "preparing") { e.preventDefault(); e.returnValue = "Compile is getting a video ready in this page: leaving stops it (you can resume it later)."; }
 });
 // Before it joins the queue, Compile makes what's missing or out of date, on this Mac, for the scenes the studio makes
-// (made "from a template"): a voice for a scene with words and no voice, or whose words changed since; then the scene,
+// (made "from a template"): a voice for a scene with words and no voice, or one marked Needs remake, or whose recording is
+// gone (changed words alone keep the voice: the scene's Voice tab says so; code review 2026-12-02 #35); then the scene,
 // when it isn't made or what it's drawn from changed since (pictures, morphs, template, words, subtitles, length).
 // It checks first and asks when something would be missing (no template, pictures missing, a scene from a site not
 // downloaded yet). Its steps show on the final video and on the Compiling page.
@@ -10280,6 +10287,11 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
 // What every part of a scene shares: its length, its id (its @keyframes are named after it, so two scenes on one page
 // never mix), its blocks and their settings, where the characters stand, the words and when each is said, its moments
 // (EV, for the SFX), the Layers tab (LY) and the lists the parts add to (kf: @keyframes, partCss, exitsAt, order).
+// Where n characters stand across the scene (%) when the cast doesn't say: one in the middle (left for "one-left"), two
+// either side of the layout's gap, three at 20/50/80, more spread evenly. The cast panel's sliders start here too.
+function castXs(n, layoutMotion, gap = 30) {
+  return n === 1 ? [layoutMotion === "one-left" ? 28 : 50] : n === 2 ? [50 - gap / 2 - 10, 50 + gap / 2 + 10] : n === 3 ? [20, 50, 80] : Array.from({ length: n }, (_, i) => 8 + 84 * i / (n - 1));
+}
 function sceneCtx(slots, settings, content, opts) {
   const D = Math.max(1, Number(opts.duration) || PREVIEW_SECS), id = "ps" + Math.random().toString(36).slice(2, 9), S_ = `#${id}`;
   const B = (k) => blockOf(slots[k]) || (k === "things" && blockOf("things-corners")) || { motion: "none", settings: [] };   // a template from before the Things slot: small in the corners
@@ -10288,7 +10300,7 @@ function sceneCtx(slots, settings, content, opts) {
   const layout = B("layout"), bg = B("background"), ch = B("character"), castC = Array.isArray(settings.cast?.characters) ? settings.cast.characters : [], th = B("things"), bt = B("big_text"), cap = B("captions"), cam = B("camera"), tr = B("transition"), snd = B("sound");
   const n = Math.max(Array.isArray(settings.cast?.characters) ? castC.length : layout.needs?.characters ?? 0, content.moreChars ? (content.chars || []).length : 0), fontCss = (k) => { const f = fontOf(val(k, "font")); return `font-family:'${f.css}';font-weight:${f.weight}`; };
   const textAt = layout.motion === "one-left" ? "right" : val("layout", "text_at") || "top";
-  const xs0 = n === 1 ? [layout.motion === "one-left" ? 28 : 50] : n === 2 ? [50 - num("layout", "gap", 30) / 2 - 10, 50 + num("layout", "gap", 30) / 2 + 10] : n === 3 ? [20, 50, 80] : Array.from({ length: n }, (_, i) => 8 + 84 * i / (n - 1));   // more: spread evenly
+  const xs0 = castXs(n, layout.motion, num("layout", "gap", 30));
   const xs = xs0.map((x, i) => Number.isFinite(castC[i]?.x) ? castC[i].x : x);   // the cast's own places
   const size = num("layout", "size", 55) * (n > 3 ? Math.max(0.4, Math.sqrt(3 / n)) : 1);   // more than 3: a little smaller each
   const kf = [];   // @keyframes, named after this scene so two scenes on one page never mix
@@ -11222,6 +11234,7 @@ setTimeout(() => [...SAMPLE.chars, ...SAMPLE.things].forEach(svgChar), 0);   // 
 const svgChars = async (urls) => { await Promise.all(urls.map((u) => (svgChar(u), SVG_TEXT[u]))); return urls.map(svgChar); };
 // Plays a scene made of these blocks on a stage element, with sample pictures: the same HTML a renderer gets, looping.
 // play = false draws it still (as it looks a moment before it ends). Calling it again on the same stage replaces it.
+// (code review 2026-12-02 #35) it always plays; play stays a parameter so the callers' places don't move
 function tplPreview(stage, slots, settings = {}, play = true, content = null, duration = PREVIEW_SECS, sfx = []) {
   stage._stop?.();
   const sounds = [];   // its SFX, played at their moments each time it plays (a preview only)
@@ -11231,17 +11244,15 @@ function tplPreview(stage, slots, settings = {}, play = true, content = null, du
     if (!stage.isConnected) return stage._stop?.();   // its page was left
     const c0 = content || { place: SAMPLE.place, chars: Array.from({ length: Math.max(nChars, 0) }, (_, i) => SAMPLE.chars[i % SAMPLE.chars.length]), things: SAMPLE.things, text: SAMPLE.text, narration: SAMPLE.narration };
     const { html, events, moveSfx } = sceneDoc(slots, settings, { ...c0, chars: (c0.chars || []).map(svgChar), things: (c0.things || []).map(svgChar) }, { duration, preview: true });
-    if (play && ((sfx || []).length || moveSfx.length)) { hush(); [...sfxTimes(events, sfx), ...moveSfx].forEach((x) => { const a = audioOf(x.audio); if (!a) return; const s0 = { t: setTimeout(() => { s0.a = new Audio(audUrl(a)); s0.a.volume = Math.min(1, (x.volume ?? 100) / 100); s0.a.play().catch(() => {}); }, x.at * 1000) }; sounds.push(s0); }); }
+    if ((sfx || []).length || moveSfx.length) { hush(); [...sfxTimes(events, sfx), ...moveSfx].forEach((x) => { const a = audioOf(x.audio); if (!a) return; const s0 = { t: setTimeout(() => { s0.a = new Audio(audUrl(a)); s0.a.volume = Math.min(1, (x.volume ?? 100) / 100); s0.a.play().catch(() => {}); }, x.at * 1000) }; sounds.push(s0); }); }
     stage._lt?.(); stage._lt = null;
     stage.innerHTML = html;
-    playLotties(stage, play).then((stop) => { stage._lt = stop; });
-    if (!play) stage.querySelectorAll("*").forEach((el) => { el.style.animationPlayState = "paused"; el.style.animationDelay = "-4.5s"; });
+    playLotties(stage, true).then((stop) => { stage._lt = stop; });
   };
   draw();
   const loading = [...Object.values(SVG_TEXT).filter((v) => v instanceof Promise),   // an SVG character still loading, or a thing being measured: draw again once it's here
     ...(content || { things: SAMPLE.things }).things?.map((u) => FIT[fitKey(u)]).filter((v) => v instanceof Promise) || []];
-  if (loading.length) Promise.all(loading).then(() => { if (stage.isConnected && (stage._stop || !play)) draw(); });
-  if (!play) return;
+  if (loading.length) Promise.all(loading).then(() => { if (stage.isConnected && stage._stop) draw(); });
   const timer = setInterval(draw, duration * 1000 + 350);
   stage._stop = () => { clearInterval(timer); hush(); stage._lt?.(); stage._lt = null; stage._stop = null; };
 }
@@ -11681,7 +11692,9 @@ function castPanel(st, ro, needs, ui = TPED, resetLabel = st.cast ? "↺ The who
       ${ro || acts.length >= 6 || !mvs.length ? "" : `<button type="button" class="ghost small act-add" style="margin-top:6px">＋ An action</button>`}`; };
   const comps = COMPS[kindOf] || [];
   if (comps.length && !comps.some(([k]) => k === ui.ccomp)) ui.ccomp = comps[0][0];
-  const defX = (k, i) => k === 1 ? 50 : k === 2 ? [30, 70][i] : k === 3 ? [20, 50, 80][i] : Math.round(8 + 84 * i / (k - 1));
+  // (code review 2026-12-02 #34) the slider starts where the character is drawn (it said 30/70 for two drawn at 25/75)
+  const lb = blockOf(st.slots?.layout), gapV = Number(st.settings?.layout?.gap ?? (lb?.settings || []).find((x) => x.key === "gap")?.default ?? 30);
+  const defX = (k, i) => Math.round(castXs(k, lb?.motion, Number.isFinite(gapV) ? gapV : 30)[i]);
   const rng = (cls, l, min, max, step, v, unit = "%") => `<label>${l}</label><span class="row" style="gap:8px"><input type="range" class="${cls}" min="${min}" max="${max}" step="${step}" value="${v}" ${d} style="flex:1"><span class="bs-v">${v} ${unit}</span></span>`;
   const look = (o, pre) => `${rng(`${pre}-rot`, "Turned", -180, 180, 1, o.rotate ?? 0, "°")}${rng(`${pre}-op`, "Seen", 5, 100, 1, o.opacity ?? 100)}`;
   // movements done during a phase (coming in, going out, moving across): chips and a menu to add one
@@ -11777,15 +11790,25 @@ function wireTplLayers(root, st, ro, needs, changed, redraw) {
   });
 }
 // The cast's motion fields → {enter?, exit?, path?} on a character or thing (unset ones are taken off; their movements stay).
+// (code review 2026-12-02 #34) a number box's value held to its own min and max, which are the studio's limits: a cast
+// timing typed past them (an exit 90 s before the end) was refused on save and the change lost
+function boxNum(el) {
+  if (!el || el.value === "") return NaN;
+  let v = Number(el.value);
+  if (!Number.isFinite(v)) return NaN;
+  if (el.min !== "") v = Math.max(Number(el.min), v);
+  if (el.max !== "") v = Math.min(Number(el.max), v);
+  return v;
+}
 function readCastMotion(box, o) {
   const keep = (k) => (o[k]?.moves ? { moves: o[k].moves } : {}), ease = (cls) => ($(cls, box)?.value ? { ease: $(cls, box).value } : {});
-  if ($(".mo-en", box)) { const en = $(".mo-en", box).value || "block", end = $(".mo-en-d", box)?.value; if (en === "block" && !o.enter?.moves) delete o.enter; else o.enter = { style: en, ...(end && !["block", "none"].includes(en) ? { duration: Number(end) } : {}), ...(["block", "none"].includes(en) ? {} : ease(".mo-en-e")), ...keep("enter") }; }
-  if ($(".mo-ex", box)) { const ex = $(".mo-ex", box).value || "", exat = $(".mo-ex-at", box)?.value, exd = $(".mo-ex-d", box)?.value; if (!ex) delete o.exit; else o.exit = { style: ex, ...(exat ? { at: Number(exat) } : {}), ...(exd ? { duration: Number(exd) } : {}), ...ease(".mo-ex-e"), ...keep("exit") }; }
+  if ($(".mo-en", box)) { const en = $(".mo-en", box).value || "block", end = $(".mo-en-d", box)?.value; if (en === "block" && !o.enter?.moves) delete o.enter; else o.enter = { style: en, ...(end && !["block", "none"].includes(en) ? { duration: boxNum($(".mo-en-d", box)) } : {}), ...(["block", "none"].includes(en) ? {} : ease(".mo-en-e")), ...keep("enter") }; }
+  if ($(".mo-ex", box)) { const ex = $(".mo-ex", box).value || "", exat = $(".mo-ex-at", box)?.value, exd = $(".mo-ex-d", box)?.value; if (!ex) delete o.exit; else o.exit = { style: ex, ...(exat ? { at: boxNum($(".mo-ex-at", box)) } : {}), ...(exd ? { duration: boxNum($(".mo-ex-d", box)) } : {}), ...ease(".mo-ex-e"), ...keep("exit") }; }
   if ($(".mo-pa", box)) {
     const pa = $(".mo-pa", box).value || "";
     if (!pa) delete o.path;
-    else { const pts = $$(".mo-pt", box).map((r) => ({ x: Number($(".mo-px", r).value) || 0, y: Number($(".mo-py", r).value) || 0 }));
-      o.path = { points: pts.length >= 2 ? pts : JSON.parse(JSON.stringify(PATH_PRESETS.across[1])), duration: Number($(".mo-pa-d", box)?.value) || 4, mode: pa, ...($(".mo-pa-s", box)?.value ? { start: Number($(".mo-pa-s", box).value) } : {}), ...ease(".mo-pa-e"), ...($(".mo-pa-f", box)?.checked ? { face: true } : {}), ...keep("path") }; }
+    else { const pts = $$(".mo-pt", box).map((r) => ({ x: boxNum($(".mo-px", r)) || 0, y: boxNum($(".mo-py", r)) || 0 }));
+      o.path = { points: pts.length >= 2 ? pts : JSON.parse(JSON.stringify(PATH_PRESETS.across[1])), duration: boxNum($(".mo-pa-d", box)) || 4, mode: pa, ...($(".mo-pa-s", box)?.value ? { start: boxNum($(".mo-pa-s", box)) } : {}), ...ease(".mo-pa-e"), ...($(".mo-pa-f", box)?.checked ? { face: true } : {}), ...keep("path") }; }
   }
   return o;
 }
@@ -11853,7 +11876,7 @@ function wireCastPanel(root, st, ro, needs, changed, redraw, ui = TPED, reset = 
     }
     if (t.matches(".ph-add")) { if (t.value) { const ph = t.closest(".ph-moves").dataset.phase; m.o[ph] = { ...(m.o[ph] || (ph === "enter" ? { style: "block" } : {})), moves: [...(m.o[ph]?.moves || []), t.value] }; putBack(m); tidy(); changed(); redraw(); } return; }
     const structural = t.matches(".mo-en, .mo-ex, .mo-pa");   // fields that show or hide others
-    const o = m.o, num = (cls, key) => { if (t.classList.contains(cls)) { if (t.value === "") delete o[key]; else o[key] = Number(t.value); } };
+    const o = m.o, num = (cls, key) => { if (t.classList.contains(cls)) { if (t.value === "" || !Number.isFinite(boxNum(t))) delete o[key]; else o[key] = boxNum(t); } };
     if (m.ti == null) {
       num("cc-x", "x"); num("cc-lift", "lift"); num("cc-size", "size"); num("cc-delay", "delay");
       if (t.classList.contains("cc-rot")) { if (Number(t.value)) o.rotate = Number(t.value); else delete o.rotate; }
@@ -13162,3 +13185,6 @@ document.addEventListener("keydown", (e) => {
 applySide();
 
 refresh(true);
+
+// (code review 2026-12-02 #37) ?selftest=1: the page checks its own parts (static/selftest.js; tests/api_test.py → page_checks)
+if (new URLSearchParams(location.search).get("selftest") === "1") import("/selftest.js").then((m) => m.run()).catch((e) => { const o = document.createElement("pre"); o.id = "selftest-out"; o.textContent = JSON.stringify([{ name: "load", ok: false, got: String(e) }]); document.body.appendChild(o); });

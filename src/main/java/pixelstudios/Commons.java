@@ -121,7 +121,7 @@ final class Commons {
         }
         String cat = q.getOrDefault("cat", "").strip().replace('_', ' ');
         if (!cat.isEmpty()) {
-            if (!cat.matches("[\\p{L}\\p{N} ,.'()&-]{1,100}")) return "!That category name has characters Commons' search can't take.";
+            if (!cat.matches("[\\p{L}\\p{M}\\p{N} ,.'()&-]{1,100}")) return "!That category name has characters Commons' search can't take.";
             f.append(deep ? " deepcat:\"" : " incategory:\"").append(cat.replace(' ', '_')).append('"');
         }
         String dep = q.getOrDefault("depicts", "").strip().toUpperCase(Locale.ROOT);
@@ -133,7 +133,7 @@ final class Commons {
         for (String w : q.getOrDefault("not", "").split(",")) {
             w = w.strip();
             if (w.isEmpty()) continue;
-            if (!w.matches("[\\p{L}\\p{N}-]{1,30}")) return "!Each word to leave out is one word (letters and numbers)";
+            if (!w.matches("[\\p{L}\\p{M}\\p{N}-]{1,30}")) return "!Each word to leave out is one word (letters and numbers)";
             f.append(" -").append(w);
         }
         return f.toString();
@@ -252,15 +252,7 @@ final class Commons {
             HttpResponse<InputStream> r = CLIENT.send(HttpRequest.newBuilder(URI.create(src)).timeout(Duration.ofSeconds(120)).header("User-Agent", UA).GET().build(), HttpResponse.BodyHandlers.ofInputStream());
             if (r.statusCode() != 200) return Api.Resp.err(502, "Its file couldn't be downloaded (" + r.statusCode() + ").");
             long limit = svg ? Images.SVG_MAX : MAX_BYTES;
-            try (InputStream in = r.body(); var outS = Files.newOutputStream(tmp)) {
-                byte[] buf = new byte[65536];
-                long n = 0;
-                for (int k; (k = in.read(buf)) > 0; ) {
-                    n += k;
-                    if (n > limit) throw new IOException("over " + (limit / 1_000_000) + " MB");
-                    outS.write(buf, 0, k);
-                }
-            }
+            Net.copyCapped(r.body(), tmp, limit, "over " + (limit / 1_000_000) + " MB");
             synchronized (Store.LOCK) {
                 String saved = svg ? Images.saveSvg(Layout.dir("images").resolve("library"), Files.readString(tmp), U.str(o, "name"))   // its code, cleaned
                         : Images.save(tmp, "x" + ext, "library", U.str(o, "name"), 2048);
@@ -272,15 +264,8 @@ final class Commons {
                 Library.writeIndex();
                 return Api.Resp.ok(U.obj("image", Library.imageOut(img), "existing", false));
             }
-        } catch (Net.PubError e) {
-            return Api.Resp.err(502, "Couldn't reach Wikimedia Commons: " + e.getMessage());
-        } catch (IllegalArgumentException e) {
-            return Api.Resp.err(400, e.getMessage());
-        } catch (IOException | RuntimeException e) {
-            return Api.Resp.err(502, "Couldn't save it: " + e.getMessage());
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return Api.Resp.err(500, "Interrupted");
+        } catch (Net.PubError | IOException | InterruptedException | RuntimeException e) {
+            return Net.saveFailed(e, "Wikimedia Commons");
         } finally {
             if (tmp != null) try { Files.deleteIfExists(tmp); } catch (IOException ignored) { /* best effort */ }
         }

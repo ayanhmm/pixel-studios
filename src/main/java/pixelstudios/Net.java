@@ -31,6 +31,28 @@ final class Net {
         }
     }
 
+    /** (code review 2026-12-02 #35) A download written to a file, stopped once it passes limit bytes (tooBig says why). */
+    static void copyCapped(java.io.InputStream in, java.nio.file.Path to, long limit, String tooBig) throws IOException {
+        try (in; var out = java.nio.file.Files.newOutputStream(to)) {
+            byte[] buf = new byte[65536];
+            long n = 0;
+            for (int k; (k = in.read(buf)) > 0; ) {
+                n += k;
+                if (n > limit) throw new IOException(tooBig);
+                out.write(buf, 0, k);
+            }
+        }
+    }
+
+    /** (code review 2026-12-02 #35) The answer when bringing something in from a site fails: the site out of reach (502),
+     *  a wrong request (400), the save itself (502), or the studio stopping (500). */
+    static Api.Resp saveFailed(Exception e, String site) {
+        if (e instanceof PubError) return Api.Resp.err(502, "Couldn't reach " + site + ": " + e.getMessage());
+        if (e instanceof IllegalArgumentException) return Api.Resp.err(400, e.getMessage());
+        if (e instanceof InterruptedException) { Thread.currentThread().interrupt(); return Api.Resp.err(500, "Interrupted"); }
+        return Api.Resp.err(502, "Couldn't save it: " + e.getMessage());
+    }
+
     /** A message with every token, secret and code cut out (an address or an answer that echoes one). */
     static String redact(String m) {
         if (m == null) return null;

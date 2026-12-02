@@ -15,6 +15,7 @@ import argparse
 import datetime
 import base64
 import hashlib
+import html
 import json, re
 import os
 import plistlib
@@ -836,7 +837,7 @@ def t_watcher(ctx):
     ok(f"/api/reels/{a['id']}/clips/{ac['id']}/await")
     time.sleep(1.1)
     drop("e_untagged.mp4", v["tall"])
-    time.sleep(6)
+    scans_past(3)   # a download is taken after two scans see its size settle: three finished scans prove it wasn't
     assert (inbox / "e_untagged.mp4").exists() and reel(a["id"])["clips"][0]["status"] == "waiting"
     c = ok(f"/api/reels/{a['id']}/clips/{ac['id']}/cancel")
     assert c["status"] == "ready"
@@ -851,6 +852,15 @@ def t_watcher(ctx):
     wait(lambda: reel(k["id"])["clips"][0]["source_name"] == "k2.mp4" and reel(k["id"])["clips"][0]["status"] == "ready", "extra folder pick-up")
     assert not f.exists()
     ok("/api/settings", {"watch_folders": []})
+
+
+def scans_past(n, limit=60):
+    """Wait until the download watcher has finished n more scans (code review 2026-12-02 #37)."""
+    start = ok("/api/watcher", method="GET")["scans"]
+    t0 = time.time()
+    while ok("/api/watcher", method="GET")["scans"] < start + n:
+        assert time.time() - t0 < limit, "the watcher stopped scanning"
+        time.sleep(0.2)
 
 
 def ig_account(name, uid, token="IGTOKEN"):
@@ -5306,11 +5316,43 @@ def t_review_fixes_3(ctx):
     ok(f"/api/projects/{pr['id']}", method="DELETE")
 
 
+CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+
+
+def t_page_checks(ctx):
+    """Code review 2026-12-02 #37: the page's own checks (static/selftest.js) in headless Chrome against this server:
+    keyboard menu entries, the cast's default places, number limits, names and labels, undo steps, every template
+    drawing a scene, SVG written as XML. Skipped when Google Chrome isn't installed."""
+    if not Path(CHROME).exists():
+        print("    (skipped: Google Chrome isn't installed)")
+        return
+    prof = Path(tempfile.mkdtemp(prefix="pixelstudios-chrome-"))
+    try:
+        r = subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
+                            f"--user-data-dir={prof}", "--virtual-time-budget=20000", "--dump-dom",
+                            f"http://127.0.0.1:{PORT}/home?selftest=1"], capture_output=True, text=True, timeout=120)
+    finally:
+        shutil.rmtree(prof, ignore_errors=True)
+    m = re.search(r'<pre id="selftest-out">(.*?)</pre>', r.stdout, re.S)
+    assert m, ("no page check results", r.stdout[-500:], r.stderr[-800:])
+    res = json.loads(html.unescape(m.group(1)))
+    bad = [x for x in res if not x["ok"]]
+    assert len(res) >= 7 and not bad, bad or res
+
+
+def t_review_fixes_4(ctx):
+    """Code review 2026-12-02 #33: very deep JSON is refused, not a crash."""
+    deep = "[" * 5000 + "]" * 5000
+    st, d = call("POST", "/api/settings", raw=deep.encode(), headers={"Content-Type": "application/json"})
+    assert st == 400 and d.get("error") == "Bad JSON", (st, d)
+    assert ok("/api/watcher", method="GET")["scans"] >= 0
+
+
 GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, "projects": t_projects, "sites": t_sites,
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide, "guides": t_guides, "review_fixes": t_review_fixes, "examples_kept": t_examples_kept, "review_fixes_2": t_review_fixes_2, "damaged_scene": t_damaged_scene, "review_fixes_3": t_review_fixes_3}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide, "guides": t_guides, "review_fixes": t_review_fixes, "examples_kept": t_examples_kept, "review_fixes_2": t_review_fixes_2, "damaged_scene": t_damaged_scene, "review_fixes_3": t_review_fixes_3, "review_fixes_4": t_review_fixes_4, "page_checks": t_page_checks}
 
 
 # ================================================================ runner

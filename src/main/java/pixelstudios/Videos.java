@@ -186,15 +186,7 @@ final class Videos {
             tmp = Files.createTempFile("pixel-commons-video-", ".bin");
             HttpResponse<InputStream> r = CLIENT.send(HttpRequest.newBuilder(URI.create(src)).timeout(Duration.ofMinutes(10)).header("User-Agent", UA).GET().build(), HttpResponse.BodyHandlers.ofInputStream());
             if (r.statusCode() != 200) return Api.Resp.err(502, "Its file couldn't be downloaded (" + r.statusCode() + ").");
-            try (InputStream in = r.body(); var os = Files.newOutputStream(tmp)) {
-                byte[] buf = new byte[65536];
-                long n = 0;
-                for (int k; (k = in.read(buf)) > 0; ) {
-                    n += k;
-                    if (n > MAX_DOWNLOAD) throw new IOException("it's over " + (MAX_DOWNLOAD / 1_000_000) + " MB: pick a lower quality");
-                    os.write(buf, 0, k);
-                }
-            }
+            Net.copyCapped(r.body(), tmp, MAX_DOWNLOAD, "it's over " + (MAX_DOWNLOAD / 1_000_000) + " MB: pick a lower quality");
             Map<String, Object> made = convert(tmp, U.str(o, "name"), quality, sp[0], sp[1]);
             synchronized (Store.LOCK) {
                 Map<String, Object> v = add(U.str(o, "name"), made, "commons", tags);
@@ -206,15 +198,8 @@ final class Videos {
                 Store.writeJson(dir().resolve(U.str(v, "id") + ".json"), v);
                 return Api.Resp.ok(U.obj("video", out(v), "existing", false));
             }
-        } catch (Net.PubError e) {
-            return Api.Resp.err(502, "Couldn't reach Wikimedia Commons: " + e.getMessage());
-        } catch (IllegalArgumentException e) {
-            return Api.Resp.err(400, e.getMessage());
-        } catch (IOException | RuntimeException e) {
-            return Api.Resp.err(502, "Couldn't save it: " + e.getMessage());
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return Api.Resp.err(500, "Interrupted");
+        } catch (Net.PubError | IOException | InterruptedException | RuntimeException e) {
+            return Net.saveFailed(e, "Wikimedia Commons");
         } finally {
             U.deleteQuietly(tmp);
         }

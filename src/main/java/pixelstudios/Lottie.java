@@ -196,12 +196,8 @@ final class Lottie {
                 Library.writeIndex();
                 return Api.Resp.ok(U.obj("image", Library.imageOut(img), "existing", false));
             }
-        } catch (Net.PubError e) {
-            return Api.Resp.err(502, "Couldn't reach LottieFiles: " + e.getMessage());
-        } catch (IllegalArgumentException e) {
-            return Api.Resp.err(400, e.getMessage());
-        } catch (IOException | RuntimeException e) {
-            return Api.Resp.err(502, "Couldn't save it: " + e.getMessage());
+        } catch (Net.PubError | IOException | RuntimeException e) {
+            return Net.saveFailed(e, "LottieFiles");
         } finally {
             if (poster != null) try { Files.deleteIfExists(poster); } catch (IOException ignored) { /* best effort */ }
         }

@@ -39,6 +39,15 @@ public final class Main {
             Map.entry(".mp4", "video/mp4"), Map.entry(".mov", "video/quicktime"), Map.entry(".webm", "video/webm"),
             Map.entry(".m4v", "video/x-m4v"));
 
+    /** (code review 2026-12-02 #33) upload parts left when the studio stopped mid-upload: unfinished copies, never a whole file. */
+    static void dropStaleUploads() {
+        Path dir = Config.UD.resolve("downloads");
+        if (!Files.isDirectory(dir)) return;
+        try (var ds = Files.newDirectoryStream(dir, ".incoming-*.part")) {
+            for (Path p : ds) Files.deleteIfExists(p);
+        } catch (IOException e) { System.err.println("Couldn't tidy unfinished uploads: " + e.getMessage()); }
+    }
+
     public static void main(String[] args) throws Exception {
         Config.load();
         for (String tool : List.of("ffmpeg", "ffprobe")) {
@@ -51,6 +60,7 @@ public final class Main {
         Accounts.migrateSingleConnections();   // one Instagram/YouTube connection each -> accounts
         Config.UD = Config.UD.toRealPath();   // the true path (macOS /var is a link to /private/var)
         Store.loadAll();
+        dropStaleUploads();
         synchronized (Store.LOCK) {
             Media.dropCroppedCopies();   // cropping now happens at Build
             for (Map<String, Object> reel : Store.REELS.values()) Media.ensureProbed(reel);   // length and size of every clip, saved
@@ -68,8 +78,8 @@ public final class Main {
         LocalModels.startWatching();
         Extras.startScheduler();
         Watcher.start();
-        Builds.start();
-        Transparency.start();   // saved pictures not yet looked at: with or without a background (once)   // the build queue: a build stopped by the last quit goes first in line again
+        Builds.start();   // the build queue: a build stopped by the last quit goes first in line again
+        Transparency.start();   // saved pictures not yet looked at: with or without a background (once)
         Store.startAutosave();
         AgentScripts.startWatching();
         Runtime.getRuntime().addShutdownHook(new Thread(Store::flush));   // Ctrl+C or a normal stop saves what's waiting
@@ -149,6 +159,7 @@ public final class Main {
             Files.createDirectories(dir);
             upload = dir.resolve(".incoming-" + U.hex(6) + ".part");
             try (InputStream in = ex.getRequestBody()) { Files.copy(in, upload, StandardCopyOption.REPLACE_EXISTING); }
+            catch (IOException e) { Files.deleteIfExists(upload); throw e; }   // (code review 2026-12-02 #33) a broken-off upload leaves no part behind
         } else {
             try (InputStream in = ex.getRequestBody()) { raw = in.readAllBytes(); }
         }

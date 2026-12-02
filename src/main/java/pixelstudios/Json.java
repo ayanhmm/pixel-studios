@@ -36,11 +36,18 @@ public final class Json {
 
         IllegalArgumentException err(String m) { return new IllegalArgumentException(m + " at " + i); }
 
+        /** (code review 2026-12-02 #33) how deep the lists and objects go: a very deep one would overflow the stack. */
+        int depth;
+        static final int MAX_DEPTH = 200;
+
         Object value() {
             if (i >= s.length()) throw err("Unexpected end");
-            return switch (s.charAt(i)) {
-                case '{' -> object();
-                case '[' -> array();
+            char c0 = s.charAt(i);
+            if (c0 == '{' || c0 == '[') {
+                if (++depth > MAX_DEPTH) throw err("Nested too deeply");
+                try { return c0 == '{' ? object() : array(); } finally { depth--; }
+            }
+            return switch (c0) {
                 case '"' -> string();
                 case 't' -> { expect("true"); yield Boolean.TRUE; }
                 case 'f' -> { expect("false"); yield Boolean.FALSE; }

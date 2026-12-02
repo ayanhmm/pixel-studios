@@ -7,7 +7,7 @@ A small website that runs only on your Mac. It brings your AI video sites (Kling
 3. Pixel Studios finds the new video by itself, checks which site it came from, and files it under that site and video. It cuts off the watermark strip and fits the clip to the project's shape: **vertical 9:16** (1080×1920) or **landscape 16:9** (1920×1080).
 4. Join the clips into one video. Then, in **Dashboards**, upload it to Instagram and YouTube and follow its stats.
 
-It's light: one small Java program (it keeps itself under 256 MB of memory and usually uses far less), plus ffmpeg for a few seconds while it crops or joins clips. It doesn't install anything else or run any AI on your Mac.
+It's light: one small Java program (it keeps itself under 256 MB of memory and usually uses far less), plus ffmpeg for a few seconds while it crops or joins clips. On its own it installs nothing else and runs no AI on your Mac. If you choose, it can use free models you set up on this Mac in **Connections → Locally hosted**: voices (Goonj, Kokoro), word timing (Whisper), a picture model, background removal and a scene renderer (HyperFrames). Each one is optional and runs only while you use it.
 
 ---
 

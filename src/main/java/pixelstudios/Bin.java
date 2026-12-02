@@ -93,13 +93,22 @@ final class Bin {
 
     static void restore(Map<String, Object> x) throws IOException {
         Path files = dir().resolve(U.str(x, "id")).resolve("files");
-        for (Object o : U.list(x.get("files"))) {
-            Path from = files.resolve(String.valueOf(o)), to = Config.UD.resolve(String.valueOf(o));
-            if (!Files.exists(from)) continue;
-            Files.createDirectories(to.getParent());
-            Files.move(from, to);
-            Store.touch(to);
+        // (code review 2026-12-02 #33) all or nothing: a move that fails puts the ones already moved back in the bin, so
+        // the restore can be tried again (it used to find them "already where it was")
+        List<Path[]> moved = new ArrayList<>();
+        try {
+            for (Object o : U.list(x.get("files"))) {
+                Path from = files.resolve(String.valueOf(o)), to = Config.UD.resolve(String.valueOf(o));
+                if (!Files.exists(from)) continue;
+                Files.createDirectories(to.getParent());
+                Files.move(from, to);
+                moved.add(new Path[] {from, to});
+            }
+        } catch (IOException e) {
+            for (Path[] m : moved.reversed()) try { Files.move(m[1], m[0]); } catch (IOException back) { System.err.println("Couldn't put " + m[1] + " back in the bin: " + back.getMessage()); }
+            throw e;
         }
+        for (Path[] m : moved) Store.touch(m[1]);
         reread(x);
         Store.deleteTree(dir().resolve(U.str(x, "id")));
     }

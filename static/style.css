@@ -685,6 +685,7 @@ details[open]:not(.side-group) > summary::before { transform: rotate(45deg); mar
 .re-paper { min-height: 46vh; resize: vertical; font-family: Georgia, "Iowan Old Style", serif; font-size: 15px; line-height: 1.65; padding: 16px 18px;
   background: color-mix(in srgb, #fdf6e3 6%, var(--bg)); border-radius: 8px; }
 :root[data-theme="light"] .re-paper { background: #fffdf6; }
+/* Auto on a light Mac too (code review 2026-12-02 #34) */ @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .re-paper { background: #fffdf6; } }
 .re-stage { padding: 12px; display: grid; place-items: center; min-height: 360px; background: var(--stage); position: relative; }
 .re-stage .clip-ed { width: 100%; display: grid; justify-items: center; }
 .re-stage .crop-stage { width: auto !important; height: min(62vh, 560px); max-width: 100%; }
@@ -1315,6 +1316,7 @@ select.dc-layers, select.dc-cats { width: 100%; }
 /* ===== The writing desk: a page with its parts in colour (2026-11-28) ===== */
 .wd-editor { position: relative; height: 100%; min-height: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: auto; }
 :root[data-theme="light"] .wd-editor { background: #fffdf8; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .wd-editor { background: #fffdf8; } }
 .wd-emoji-wrap { position: relative; }
 .wd-emoji { position: absolute; z-index: 20; top: 110%; left: 0; width: 300px; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
 .wd-emoji[hidden] { display: none; }
@@ -1800,11 +1802,13 @@ select.ex-speed { width: auto; flex: 0 0 auto; min-width: 0; padding: 2px 4px; f
    heading. A soft tint of the accent, readable in light and dark. */
 :root { --head-bg: color-mix(in srgb, var(--accent) 24%, var(--panel)); --head-line: color-mix(in srgb, var(--accent) 55%, var(--line)); }
 :root[data-theme="light"] { --head-bg: color-mix(in srgb, var(--accent) 10%, var(--panel)); --head-line: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --head-bg: color-mix(in srgb, var(--accent) 10%, var(--panel)); --head-line: color-mix(in srgb, var(--accent) 35%, var(--line)); } }
 .card.proj-head, .card.dash-head { background: linear-gradient(135deg, var(--head-bg), color-mix(in srgb, var(--head-bg) 70%, var(--panel))); border-color: var(--head-line); }
 /* the other pages' tab bars (Resources, Branding, Connections…): a violet tint, like the page's own glow (Ayan: the blue
    suits projects and dashboards only) */
 :root { --tabs-bg: color-mix(in srgb, #8a5cf6 20%, var(--panel)); --tabs-line: color-mix(in srgb, #8a5cf6 45%, var(--line)); }
 :root[data-theme="light"] { --tabs-bg: color-mix(in srgb, #8a5cf6 9%, var(--panel)); --tabs-line: color-mix(in srgb, #8a5cf6 30%, var(--line)); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --tabs-bg: color-mix(in srgb, #8a5cf6 9%, var(--panel)); --tabs-line: color-mix(in srgb, #8a5cf6 30%, var(--line)); } }
 .page-tabs { background: linear-gradient(135deg, var(--tabs-bg), color-mix(in srgb, var(--tabs-bg) 70%, var(--panel))); border-color: var(--tabs-line); }
 .page-tabs .pt-title { border-right-color: var(--tabs-line); }
 /* the desk a page is (Templates desk, Video desk) */

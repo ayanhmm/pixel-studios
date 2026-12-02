@@ -219,7 +219,7 @@ final class Media {
         Path destDir = Store.downloadsDir(reel);
         Files.createDirectories(destDir);
         String base = U.truthy(clip, "source_name") ? U.str(clip, "source_name") : src.getFileName().toString();
-        String name = base.replaceAll("[^\\p{L}\\p{N}_.\\- ]+", "_");
+        String name = base.replaceAll("[^\\p{L}\\p{M}\\p{N}_.\\- ]+", "_");   // \p{M}: Devanagari vowel signs stay (code review 2026-12-02 #33)
         if (name.length() > 80) name = U.head(name, 80);
         // (code review 2026-12-02 #8) the new video is brought in first (a failed copy loses nothing), then a video it
         // replaces goes to Recently deleted instead of being deleted for good

@@ -91,6 +91,9 @@ final class Watcher {
         return null;
     }
 
+    /** (code review 2026-12-02 #37) How many scans have finished since the start: a test waits for scans, not seconds. */
+    static final java.util.concurrent.atomic.AtomicLong SCANS = new java.util.concurrent.atomic.AtomicLong();
+
     private static void loop() {
         Map<Path, Long> sizes = new HashMap<>();
         Set<String> skipped = new HashSet<>();
@@ -100,6 +103,8 @@ final class Watcher {
                 tick(sizes, skipped);   // takes the lock itself, only for what it reads and changes
             } catch (Exception e) {
                 System.err.println("watcher: " + e);
+            } finally {
+                SCANS.incrementAndGet();
             }
         }
     }

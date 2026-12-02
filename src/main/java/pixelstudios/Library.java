@@ -330,10 +330,16 @@ final class Library {
         String base = name.replaceAll("[/\\\\:*?\"<>|\\p{Cntrl}]+", " ").strip();
         if (base.isEmpty()) base = "file";
         if (base.length() > 60) base = U.head(base, 60).strip();
-        Path f = dir.resolve(base + ext);
-        for (int n = 2; Files.exists(f); n++) f = dir.resolve(base + " (" + n + ")" + ext);
-        return f;
+        // (code review 2026-12-02 #33) a name handed out is kept for this run: two saves of one name at once (outside the
+        // lock) each get their own file
+        synchronized (GIVEN) {
+            Path f = dir.resolve(base + ext);
+            for (int n = 2; Files.exists(f) || GIVEN.contains(f); n++) f = dir.resolve(base + " (" + n + ")" + ext);
+            GIVEN.add(f);
+            return f;
+        }
     }
+    private static final java.util.Set<Path> GIVEN = new java.util.HashSet<>();
 
     /** Keep a picture already in user-data/media/images/ in the image library too (a copy, so each can go its own way). */
     static Map<String, Object> keepImage(Path src, String name, String source) throws IOException {

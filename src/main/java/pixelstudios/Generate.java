@@ -389,11 +389,7 @@ final class Generate {
         temps.add(tmp);
         HttpResponse<InputStream> r = CLIENT.send(HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofMinutes(5)).header("User-Agent", UA).GET().build(), HttpResponse.BodyHandlers.ofInputStream());
         if (r.statusCode() != 200) throw new IOException("“" + name + "” couldn't be downloaded (" + r.statusCode() + ")");
-        try (InputStream in = r.body(); var os = Files.newOutputStream(tmp)) {
-            byte[] buf = new byte[65536];
-            long n = 0;
-            for (int k; (k = in.read(buf)) > 0; ) { n += k; if (n > 150L * 1024 * 1024) throw new IOException("over 150 MB"); os.write(buf, 0, k); }
-        }
+        Net.copyCapped(r.body(), tmp, 150L * 1024 * 1024, "over 150 MB");
         return new Cand(name, tmp, x);
     }
 
