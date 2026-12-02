@@ -16,6 +16,7 @@ final class Clips {
         String m = q.method();
         List<Map<String, Object>> clips = U.maps(reel.get("clips"));
         if (sub.equals(List.of("clips")) && m.equals("POST")) {
+            if (U.list(reel.get("clips")).size() >= Import.MAX_SCENES) return Api.Resp.err(400, "A video has at most " + Import.MAX_SCENES + " scenes.");   // (2026-12-02 #20h)
             String bad = Scenes.sceneError(body);
             if (bad != null) return Api.Resp.err(400, bad);
             Map<String, Object> clip = Scenes.clipFrom(body);

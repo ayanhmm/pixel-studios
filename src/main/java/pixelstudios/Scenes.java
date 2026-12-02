@@ -26,12 +26,14 @@ final class Scenes {
     private Scenes() {}
 
     /** Settings a video has, each defaulting to its project's. */
-    static final List<String> VIDEO_KEYS = List.of("language", "voice", "subtitles", "template", "music_mood", "maker", "camera", "voice_style", "voice_model");
+    /** (2026-12-02, asked by the script session for Ayan: the narrator came out at about -27 dB) voice_volume: how loud the
+     *  scenes' voices are mixed, 50–300 %; loudness: "off" or "normal" (the finished sound levelled to about -16 LUFS). */
+    static final List<String> VIDEO_KEYS = List.of("language", "voice", "subtitles", "template", "music_mood", "maker", "camera", "voice_style", "voice_model", "voice_volume", "loudness");
     /** What a scene has besides its idea (prompt). */
     static final List<String> SCENE_KEYS = List.of("narration", "on_screen_text", "camera", "length", "maker", "emotion", "intensity", "speed", "pause_after", "lines");   // the last five: an expressive voice (see Voice)
     static final List<String> LANGUAGES = List.of("en", "hi", "hinglish");
     static final List<String> MAKERS = List.of("site", "render", "custom");
-    static final Map<String, Object> DEFAULTS = U.obj("language", "", "voice", "", "subtitles", null, "template", "", "music_mood", "", "maker", "site", "camera", "", "voice_style", "plain", "voice_model", "");
+    static final Map<String, Object> DEFAULTS = U.obj("language", "", "voice", "", "subtitles", null, "template", "", "music_mood", "", "maker", "site", "camera", "", "voice_style", "plain", "voice_model", "", "voice_volume", 100.0, "loudness", "off");
 
     private static Map<String, Object> options;
 
@@ -77,6 +79,8 @@ final class Scenes {
                 case "voice_style" -> "".equals(v) || Voice.STYLES.contains(String.valueOf(v)) ? null : "voice_style must be plain or expressive";
                 case "maker" -> "".equals(v) ? null : makerError(v);
                 case "template" -> "".equals(v) || Templates.resolve(v) != null ? null : "No template called “" + v + "” (Catalog → Templates)";
+                case "voice_volume" -> v instanceof Number n && n.doubleValue() >= 50 && n.doubleValue() <= 300 ? null : "voice_volume must be 50 to 300 (%)";
+                case "loudness" -> List.of("off", "normal").contains(String.valueOf(v)) || "".equals(v) ? null : "loudness must be off or normal";
                 default -> text(body, k, 80);
             };
             if (bad != null) return bad;
@@ -171,6 +175,7 @@ final class Scenes {
 
     /** Checks the scenes in a list (strings or objects) and the story items of a new video; the problem, or null. */
     static String scenesError(List<Object> prompts, Object storyItems) {
+        if (prompts.size() > Import.MAX_SCENES) return "A video has at most " + Import.MAX_SCENES + " scenes.";   // (2026-12-02 #20h)
         int n = 0;
         for (Object o : prompts) {
             n++;

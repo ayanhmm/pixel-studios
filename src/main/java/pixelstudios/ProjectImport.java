@@ -96,6 +96,10 @@ final class ProjectImport {
             for (Object o : U.list(doc.get("images"))) {
                 String where = "images[" + i + "]";
                 i++;
+                if (images.size() >= Story.MAX) {   // (code review 2026-12-02 #20c) the check says so, as the import does
+                    note(where, "images", "A project has at most " + Story.MAX + " common pictures: the ones after the " + Story.MAX + "th are left out.");
+                    break;
+                }
                 Map<String, Object> card = commonImage(r, o, where);
                 if (card == null) continue;
                 images.add(card);
@@ -175,6 +179,7 @@ final class ProjectImport {
                     Map<String, Object> body = new LinkedHashMap<>(U.map(e.getValue())); body.put("header", e.getKey()); body.put("by", "import");
                     Api.Resp sr = Api.handleLocked(new Api.Req("POST", List.of("styles"), body, new byte[0], null, ""));
                     if (sr != null && sr.status() == 200) sid = U.str(U.map(sr.body()), "id");
+                    else failed("styles." + e.getKey(), "style under “" + e.getKey() + "”", sr);   // (2026-12-02 #20c)
                 }
                 if (sid != null) picks.put(e.getKey(), sid);
             }
@@ -185,7 +190,8 @@ final class ProjectImport {
         void makeInstructions(String pid) throws IOException {
             for (Map<String, Object> ins : instructions) {
                 Map<String, Object> body = new LinkedHashMap<>(ins); body.put("project", pid); body.put("by", "import");
-                Api.handleLocked(new Api.Req("POST", List.of("instructions"), body, new byte[0], null, ""));
+                Api.Resp ir = Api.handleLocked(new Api.Req("POST", List.of("instructions"), body, new byte[0], null, ""));
+                if (ir == null || ir.status() != 200) failed("instructions", "instruction “" + U.str(ins, "title") + "”", ir);   // (2026-12-02 #20c)
             }
         }
 
@@ -194,9 +200,17 @@ final class ProjectImport {
             for (Map<String, Object> im : images) {
                 Api.Resp r = Api.handleLocked(new Api.Req("POST", List.of("projects", pid, "images"), im.get("gen") == null ? U.obj("kind", im.get("kind"), "name", im.get("name"), "notes", im.get("notes"))
                         : U.obj("kind", im.get("kind"), "name", im.get("name"), "notes", im.get("notes"), "gen", im.get("gen")), new byte[0], null, ""));
-                if (r != null && r.status() == 200 && im.get("picture") != null)
-                    Api.handleLocked(new Api.Req("POST", List.of("projects", pid, "images", U.str(U.map(r.body()), "id"), "image"), U.obj("from_image", im.get("picture")), new byte[0], null, ""));
+                if (r == null || r.status() != 200) { failed("images", "common picture “" + U.str(im, "name") + "”", r); continue; }   // (2026-12-02 #20c)
+                if (im.get("picture") != null) {
+                    Api.Resp pr = Api.handleLocked(new Api.Req("POST", List.of("projects", pid, "images", U.str(U.map(r.body()), "id"), "image"), U.obj("from_image", im.get("picture")), new byte[0], null, ""));
+                    if (pr == null || pr.status() != 200) failed("images", "the picture of “" + U.str(im, "name") + "”", pr);
+                }
             }
+        }
+
+        /** Something the import couldn't save, kept as an issue (as a video that couldn't be made is). */
+        void failed(String where, String what, Api.Resp r) {
+            note(where + ".apply", what, "Couldn't be saved: " + (r == null ? "no answer" : U.map(r.body()).get("error")));
         }
 
         /** Each video made in the project, then filled by an import of its document; their ids. What couldn't be
@@ -293,7 +307,12 @@ final class ProjectImport {
             if (in.containsKey("brand")) { String bad = Brand.error(in.get("brand")); if (bad == null) b.put("brand", in.get("brand")); else note("project.brand", "project → brand", "Watermark: " + bad + ": left out."); }
             if (in.containsKey("audio")) { String bad = Library.projectAudioError(in.get("audio")); if (bad == null) b.put("audio", in.get("audio")); else note("project.audio", "project → audio", "Sound: " + bad + ": left out."); }
             if (in.containsKey("times")) { String bad = Config.timesError(in.get("times")); if (bad == null) b.put("times", in.get("times")); else note("project.times", "project → times", "Timed marks: " + bad + ": its site's are used."); }
-            if (in.containsKey("crops")) { if (in.get("crops") instanceof List<?> l && l.size() <= 4) b.put("crops", in.get("crops")); else note("project.crops", "project → crops", "crops must be a list of at most 4 crop versions: left out."); }
+            if (in.containsKey("crops")) {   // (code review 2026-12-02 #20g) checked exactly as the project's save checks them
+                Map<String, Object> chk = U.obj("crops", in.get("crops"));
+                String bad = in.get("crops") instanceof List ? Api.cleanProjectCrops(chk) : "crops must be a list of at most 4 crop versions";
+                if (bad != null) note("project.crops", "project → crops", "Crop versions: " + bad + " Left out.");
+                else b.put("crops", chk.get("crops"));
+            }
             if (in.containsKey("caption_site")) {
                 String c = U.str(in, "caption_site"), id = null;
                 if (c.equals("none") || c.isEmpty()) id = c;

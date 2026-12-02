@@ -54,13 +54,14 @@ final class Story {
     }
 
     /** "In this scene" (image_refs, the Idea tab's ticks) is part of the Images tab since 2026-11-29: each ticked card goes
-     *  into the scene's own pictures (a place when it has none; characters and things when it has none of that kind, at
-     *  most 3 and 10), and image_refs goes. Still accepted from scripts, the API and imports. True when it changed. */
+     *  into the scene's own pictures (a place when it has none; characters and things added to the ones it has, up to
+     *  Templates.MAX_CHARS and MAX_THINGS: code review 2026-12-02 #20b, they used to stop at 3 and 10 and be ignored when
+     *  the scene had any), and image_refs goes. Still accepted from scripts, the API and imports. True when it changed. */
     static boolean refsToImages(Map<String, Object> reel, Map<String, Object> clip) {
         if (!clip.containsKey("image_refs")) return false;
         List<Object> refs = U.list(clip.remove("image_refs"));
         Map<String, Object> pics = new LinkedHashMap<>(U.map(clip.get("images")));
-        boolean hadPlace = U.truthy(pics, "place"), hadChars = !U.list(pics.get("characters")).isEmpty(), hadThings = !U.list(pics.get("things")).isEmpty();
+        boolean hadPlace = U.truthy(pics, "place");
         List<Object> chars = new ArrayList<>(U.list(pics.get("characters"))), things = new ArrayList<>(U.list(pics.get("things")));
         for (Object o : refs) {
             Map<String, Object> x = item(reel, String.valueOf(o));
@@ -68,8 +69,8 @@ final class Story {
             String id = U.str(x, "id");
             switch (U.str(x, "kind")) {
                 case "place" -> { if (!hadPlace && !U.truthy(pics, "place")) pics.put("place", id); }
-                case "thing" -> { if (!hadThings && !things.contains(id) && things.size() < 10) things.add(id); }
-                default -> { if (!hadChars && !chars.contains(id) && chars.size() < 3) chars.add(id); }
+                case "thing" -> { if (!things.contains(id) && things.size() < Templates.MAX_THINGS) things.add(id); }
+                default -> { if (!chars.contains(id) && chars.size() < Templates.MAX_CHARS) chars.add(id); }
             }
         }
         if (!chars.isEmpty()) pics.put("characters", chars);

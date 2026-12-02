@@ -353,7 +353,10 @@ final class Builds {
         for (Map<String, Object> c : ready)   // the clip's own crop and watermark win over the video's, which win over the project's
             parts.add(new Media.Part(Config.UD.resolve(U.str(c, "original")), Brand.crop(project, reel, c), U.num(c, "duration"), Brand.effective(project, reel, c),
                     U.map(c.get("edit"))));
-        Map<String, Object> sound = Library.withBackground(Library.withSfx(Library.withVoices(Library.audioFor(project, reel), ready, parts), ready, parts), reel);   // music etc., each scene's voice and sound effects at its scene, and the background music
+        Map<String, Object> eff = Scenes.effective(project, reel);
+        double voiceVol = eff.get("voice_volume") instanceof Number n ? n.doubleValue() : 100;   // (2026-12-02) the video's voice volume
+        Map<String, Object> sound = Library.withBackground(Library.withSfx(Library.withVoices(Library.audioFor(project, reel), ready, parts, voiceVol), ready, parts), reel);
+        if ("normal".equals(U.str(eff, "loudness"))) { sound = new LinkedHashMap<>(sound == null ? U.obj("clip_volume", 100.0) : sound); sound.put("loudness", "normal"); }   // music etc., each scene's voice and sound effects at its scene, and the background music
         List<Map<String, Object>> versions = new ArrayList<>(Model.versions(project));
         int finishStep = steps.size() - 1 - versions.size();
         Progress.start(rid, steps);
@@ -386,7 +389,8 @@ final class Builds {
             clips.add(U.obj("id", c.get("id"), "status", c.get("status"), "original", c.get("original"), "duration", c.get("duration"), "edit", c.get("edit"),
                     "crop", c.get("crop"), "brand", c.get("brand"), "voice", U.map(c.get("voice")).get("file"), "sfx", c.get("sfx_times")));
         Map<String, Object> s = U.obj("clips", clips, "crop", reel.get("crop"), "brand", reel.get("brand"), "audio", reel.get("audio"), "background_music", reel.get("background_music"),
-                "p_crop", project.get("crop"), "p_crops", project.get("crops"), "p_brand", project.get("brand"), "p_format", project.get("format"), "p_audio", project.get("audio"));
+                "p_crop", project.get("crop"), "p_crops", project.get("crops"), "p_brand", project.get("brand"), "p_format", project.get("format"), "p_audio", project.get("audio"),
+                "voice_volume", Scenes.effective(project, reel).get("voice_volume"), "loudness", Scenes.effective(project, reel).get("loudness"));   // (2026-12-02)
         return Json.write(s);
     }
 

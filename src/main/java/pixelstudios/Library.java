@@ -622,7 +622,9 @@ final class Library {
      * length needs nothing else. A voice already among the video's tracks (added by hand) isn't added again.
      * Other tracks (music) are kept as they are. Returns audio unchanged when there's no voice to add.
      */
-    static Map<String, Object> withVoices(Map<String, Object> audio, List<Map<String, Object>> clips, List<Media.Part> parts) {
+    static Map<String, Object> withVoices(Map<String, Object> audio, List<Map<String, Object>> clips, List<Media.Part> parts) { return withVoices(audio, clips, parts, 100); }
+    /** voiceVolume: the video's voice volume (%), 100 = as made (2026-12-02). */
+    static Map<String, Object> withVoices(Map<String, Object> audio, List<Map<String, Object>> clips, List<Media.Part> parts, double voiceVolume) {
         List<Map<String, Object>> tracks = new ArrayList<>(U.maps(audio == null ? null : audio.get("tracks")));
         java.util.Set<String> have = new java.util.HashSet<>();
         for (Map<String, Object> t : tracks) have.add(U.str(t, "id"));
@@ -634,7 +636,7 @@ final class Library {
             String id = U.str(U.map(clips.get(i).get("voice")), "audio");
             if (!id.isEmpty() && Store.AUDIO.containsKey(id) && !have.contains(id)) {
                 double start = at + Math.min(0.15, len / 4);
-                tracks.add(U.obj("id", id, "volume", 100.0, "start", start, "end", at + len, "offset", 0.0, "loop", false, "fade_out", 0.05, "voice", true));
+                tracks.add(U.obj("id", id, "volume", voiceVolume, "start", start, "end", at + len, "offset", 0.0, "loop", false, "fade_out", 0.05, "voice", true));
                 have.add(id);
                 added++;
             }
@@ -683,7 +685,7 @@ final class Library {
         List<Map<String, Object>> ts = new ArrayList<>();
         for (Map<String, Object> t : U.maps(audio.get("tracks"))) if (Store.AUDIO.containsKey(U.str(t, "id"))) ts.add(t);
         double cv = audio.get("clip_volume") == null ? 100 : U.num(audio, "clip_volume");
-        if (ts.isEmpty() && cv == 100) return null;
+        if (ts.isEmpty() && cv == 100 && !"normal".equals(U.str(audio, "loudness"))) return null;
         StringBuilder f = new StringBuilder(String.format(Locale.ROOT, "[a]volume=%.2f[a0];", cv / 100));
         StringBuilder mixIn = new StringBuilder("[a0]");
         int k = 0;
@@ -704,7 +706,10 @@ final class Library {
             k++;
         }
         double fade = Math.max(0, total - 1);
-        f.append(mixIn).append(String.format(Locale.ROOT, "amix=inputs=%d:duration=first:normalize=0,afade=t=out:st=%.3f:d=1[aout]", k + 1, fade));
+        // (2026-12-02) levelled to about -16 LUFS when the video asks for it; always a limiter at -1 dB last, so a raised voice
+        // plus effects can't clip
+        String level = "normal".equals(U.str(audio, "loudness")) ? ",loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100" : "";
+        f.append(mixIn).append(String.format(Locale.ROOT, "amix=inputs=%d:duration=first:normalize=0%s,alimiter=limit=0.891:level=false,afade=t=out:st=%.3f:d=1[aout]", k + 1, level, fade));
         return f.toString();
     }
 

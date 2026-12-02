@@ -34,7 +34,7 @@ final class Templates {
     static final String ELEMENT = "bg_element";
     static final List<String> BLOCK_KINDS = java.util.stream.Stream.concat(SLOTS.stream(), java.util.stream.Stream.of(ELEMENT)).toList();
     private static Map<String, Object> builtinFile, builtinTemplatesFile;
-    private static final Map<String, Map<String, Object>> MY_BLOCKS = new LinkedHashMap<>(), MY_TEMPLATES = new LinkedHashMap<>();
+    static final Map<String, Map<String, Object>> MY_BLOCKS = new LinkedHashMap<>(), MY_TEMPLATES = new LinkedHashMap<>();
     private static boolean loaded;
     /** The block a slot gets in a template made before that slot existed (things: small in the corners, as they were). */
     static final Map<String, String> SLOT_DEFAULTS = Map.of("things", "things-corners");
@@ -226,8 +226,9 @@ final class Templates {
         return out;
     }
 
-    /** A template's cast: {characters?: [{x?: 0–100 %, lift?: -30–60 %, size?: 10–120 %, flip?, delay?: 0–30 s, block?: a
-     *  Characters block}] (0 to 3; its count is how many characters it shows), things?: {size?: 25–300 %, max?: 0–10}}. */
+    /** A template's cast: {characters?: [{x?: -150–250 %, lift?: -30–60 %, size?: 5–150 %, flip?, delay?: 0–30 s, block?: a
+     *  Characters block, …}] (0 to MAX_CHARS; its count is how many characters it shows), things?: {size?: 25–300 %, max?,
+     *  count?, items?}} (ranges in PLACE_X, LIFT, DOWN, CHAR_SIZE, THING_SIZE). */
     static String castError(Object v) {
         if (v == null) return null;
         if (!(v instanceof Map)) return "cast must be {characters, things}";
@@ -555,9 +556,10 @@ final class Templates {
         return null;
     }
 
-    /** A scene's layers (its Layers tab): {"characters.<n>" | "things.<n>": {x?: 0–100 %, y?: % (a character's is how far it's
-     *  raised, -30–60; a thing's how far down, 0–100), size?: % (a character's height 5–150, a thing's width 2–150), rotate?: -180–180°,
-     *  opacity?: 5–100 %, z?: 0–99 (higher is in front), hide?: true}}; null when fine. */
+    /** A scene's layers (its Layers tab): {"characters.<n>" | "things.<n>": {x?: -150–250 %, y?: % (a character's is how far
+     *  it's raised, -30–60; a thing's how far down, -150–250), size?: % (a character's height 5–150, a thing's width 2–150),
+     *  rotate?: -180–180°, opacity?: 5–100 %, z?: 0–99 (higher is in front), hide?, overlap_ok?, carry? (characters)}};
+     *  null when fine. static/video-format.json says the same (a test compares them). */
     static String layersError(Object v) {
         if (v == null) return null;
         if (!(v instanceof Map)) return "layers must be {characters.<n> | things.<n>: {x, y, size, rotate, opacity, z, hide}}";
@@ -610,7 +612,20 @@ final class Templates {
         for (Map.Entry<String, Object> e : U.map(body.get("template_settings")).entrySet()) {
             if (!SLOTS.contains(e.getKey())) return "template_settings: no slot " + e.getKey();
             String bad = valuesError(block(U.str(slots, e.getKey())), U.map(e.getValue()));
+            if (bad == null) bad = ownImagesError(reel, block(U.str(slots, e.getKey())), U.map(e.getValue()));
             if (bad != null) return bad;
+        }
+        return null;
+    }
+
+    /** A scene's picture settings (a background block's picture…) only name the video's or its project's own pictures, as
+     *  its Images do (code review 2026-12-02 #21: this was a way round that rule). Templates themselves aren't held to it. */
+    static String ownImagesError(Map<String, Object> reel, Map<String, Object> blk, Map<String, Object> values) {
+        for (Map<String, Object> st : U.maps(blk.get("settings"))) {
+            if (!"image".equals(U.str(st, "type"))) continue;
+            String v = U.str(values, U.str(st, "key"));
+            if (!v.isEmpty() && !Cards.ownPicture(reel, v))
+                return U.str(blk, "name") + " → " + U.str(st, "key") + ": “" + U.str(Store.IMAGES.get(v), "name") + "” isn't one of this video's or its project's images (add it to the video's images first)";
         }
         return null;
     }

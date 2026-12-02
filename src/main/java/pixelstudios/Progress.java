@@ -92,6 +92,14 @@ final class Progress {
         NOW.put(rid, p);
         return true;
     }
+    /** Whether another run has this video now (code review 2026-12-02 #17): it's in the build queue or building, or another
+     *  page getting it ready is still there (a stalled one may be taken over by Resume). */
+    static synchronized boolean takenByOther(String rid, String run) {
+        Map<String, Object> was = NOW.get(rid);
+        if (was == null || run.equals(U.str(was, "run"))) return false;
+        if (List.of("queued", "running").contains(U.str(was, "state"))) return true;
+        return "preparing".equals(was.get("state")) && System.currentTimeMillis() - (long) U.num(was, "beat_ms") <= STALL_MS;
+    }
     /** The page that's getting it ready is still there (its heartbeat): false when that run isn't the one getting ready. */
     static synchronized boolean beat(String rid, String run) {
         Map<String, Object> p = NOW.get(rid);

@@ -46,6 +46,8 @@ public final class Api {
                 Map<String, Object> b = q.body();
                 if (!List.of("preparing", "beat", "cancelled", "failed").contains(U.str(b, "state"))) return Resp.err(400, "state must be preparing, beat, cancelled or failed");
                 if (U.str(b, "state").equals("beat")) { Progress.beat(pp.get(1), U.str(b, "run")); return Resp.ok(Progress.get(pp.get(1))); }   // still there (the answer says if it was cancelled meanwhile)
+                if (U.str(b, "state").equals("preparing") && Progress.takenByOther(pp.get(1), U.str(b, "run")))
+                    return Resp.err(409, "This video is already being made (in the build queue, building, or getting ready in another page). Wait for it, or cancel it on the Compiling page.");
                 if (U.str(b, "state").equals("preparing")) Progress.preparing(pp.get(1), U.str(b, "now"), U.num(b, "percent"), U.list(b.get("steps")), U.str(b, "run"));
                 else if (U.str(b, "state").equals("cancelled")) Progress.cancel(pp.get(1));
                 else Progress.failed(pp.get(1), U.truthy(b, "error") ? U.str(b, "error") : "Stopped", U.list(b.get("steps")));
@@ -1014,7 +1016,10 @@ public final class Api {
             String badVideo = Scenes.videoError(body);
             if (badVideo == null) badVideo = Templates.listsError(body, true);
             if (badVideo != null) return Resp.err(400, badVideo);
+            Map<String, Object> soundWas = Scenes.effective(Model.project(reel), reel);
             Scenes.applyVideo(reel, body);
+            Map<String, Object> soundNow = Scenes.effective(Model.project(reel), reel);   // (2026-12-02) a louder or levelled voice: build again
+            if (U.truthy(reel, "final") && (!String.valueOf(soundWas.get("voice_volume")).equals(String.valueOf(soundNow.get("voice_volume"))) || !String.valueOf(soundWas.get("loudness")).equals(String.valueOf(soundNow.get("loudness"))))) reel.put("final_stale", true);
             Templates.applyLists(reel, body, true);   // more templates for this video, and its own sound
             if (body.containsKey("captions") && body.get("captions") != null && !List.of("none", "site").contains(U.str(body, "captions")))
                 return Resp.err(400, "captions must be \"none\", \"site\" or null (the project's choice)");

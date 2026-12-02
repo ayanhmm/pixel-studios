@@ -222,3 +222,5 @@ curl -s -X POST $B/reels/<rid>/publish/instagram/<ig-account-id>/upload
 **2026-12-02 (voice and the built video):** making a scene's voice (`POST /api/reels/<id>/clips/<cid>/voice`) marks a built video `final_stale` (voices are mixed in at Build): Compile again to hear the new voice in the finished video.
 
 **2026-12-02 (requests):** a request body must be sent with `Content-Type: application/json` (else 415; uploads keep their own type). Project and site ids are letters, digits, - and _ only.
+
+**2026-12-02 (voice volume, loudness):** two more video settings, given by the project and changed per video (`POST /api/projects {id, voice_volume, loudness}`, `POST /api/reels/<rid> {voice_volume, loudness}`; null = the project's): `voice_volume` 50–300 (%, default 100: how loud the scenes' voices are mixed at Build; sound effects and music keep their own volumes) and `loudness` `off` (default) or `normal` (the finished sound levelled to about -16 LUFS). Every mixed build ends with a limiter at -1 dB, so a raised voice can't clip. Changing either marks a built video out of date.

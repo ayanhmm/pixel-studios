@@ -112,13 +112,25 @@ final class Transparency {
         finally { U.deleteQuietly(in); }
     }
 
+    /** The picture's bytes, or null when it's bigger than max. (code review 2026-12-02 #24) Read as it comes and stopped at
+     *  max: four 30–80 MB originals at once used to arrive whole in the studio's 256 MB before the size was looked at. */
     private static byte[] fetch(String url, int max) {
         if (url == null || !url.startsWith("http")) return null;
         try {
-            Net.Res r = Net.request("GET", url, Map.of("User-Agent", UA, "Accept", "image/*,*/*"), null, 15);
-            if (r.status() != 200 || r.body().length > max) return null;
-            return r.body();
-        } catch (Net.PubError e) { return null; }
+            java.net.http.HttpRequest req = java.net.http.HttpRequest.newBuilder(java.net.URI.create(url)).timeout(java.time.Duration.ofSeconds(15))
+                    .header("User-Agent", UA).header("Accept", "image/*,*/*").GET().build();
+            java.net.http.HttpResponse<java.io.InputStream> r = Net.CLIENT.send(req, java.net.http.HttpResponse.BodyHandlers.ofInputStream());
+            try (java.io.InputStream in = r.body()) {
+                if (r.statusCode() != 200 || r.headers().firstValueAsLong("Content-Length").orElse(0) > max) return null;
+                byte[] b = in.readNBytes(max + 1);
+                return b.length > max ? null : b;
+            }
+        } catch (java.io.IOException | IllegalArgumentException e) {
+            return null;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return null;
+        }
     }
 
     /** One search result → {key, type, thumb, url}: how to name and check it. */

@@ -192,6 +192,18 @@ final class Movements {
         return null;
     }
 
+    /** Whether this part of a template, cast or element list names the movement: a character's moves, an action's move,
+     *  an element's moves. */
+    static boolean names(Object o, String id) {
+        if (o instanceof Map<?, ?> m) {
+            Map<String, Object> x = U.map(m);
+            if (id.equals(x.get("movement")) || id.equals(x.get("move"))) return true;
+            if (x.get("moves") instanceof List<?> l && l.contains(id)) return true;
+            for (Object v : x.values()) if (names(v, id)) return true;
+        } else if (o instanceof List<?> l) for (Object v : l) if (names(v, id)) return true;
+        return false;
+    }
+
     static Api.Resp route(Api.Req q) {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("movements")) return null;
@@ -261,6 +273,14 @@ final class Movements {
             List<String> users = new ArrayList<>();
             for (Map<String, Object> im : Store.IMAGES.values())
                 for (Object c : U.list(U.map(im.get("moves")).get("custom"))) if (U.str(U.map(c), "movement").equals(id)) users.add(U.str(im, "name"));
+            // (code review 2026-12-02 #22) templates' casts and elements, projects' and videos' elements, scenes' own casts
+            // and elements: a template using a deleted movement could no longer be saved
+            for (Map<String, Object> t : Templates.MY_TEMPLATES.values()) if (names(t, id)) users.add("template “" + U.str(t, "name") + "”");
+            for (Map<String, Object> pr : Store.PROJECTS.values()) if (names(pr.get("elements"), id)) users.add("project “" + U.str(pr, "name") + "”");
+            for (Map<String, Object> r : Store.REELS.values()) {
+                if (names(r.get("elements"), id)) users.add("video “" + U.str(r, "title") + "”");
+                else for (Map<String, Object> c : U.maps(r.get("clips"))) if (names(c.get("cast"), id) || names(c.get("elements"), id)) { users.add("a scene of “" + U.str(r, "title") + "”"); break; }
+            }
             if (!users.isEmpty()) return Api.Resp.err(400, "It's used by " + String.join(", ", users.subList(0, Math.min(5, users.size()))) + (users.size() > 5 ? "…" : "") + ". Take it off them first.");
             MINE.remove(id);
             Bin.put("movement", U.str(gone, "name"), List.of(dir().resolve(id + ".json")), U.obj("id", id));

@@ -80,6 +80,9 @@ final class CardLibrary {
     /** A card's own fields: problem, or null. */
     String error(Map<String, Object> x) {
         String t = U.str(x, "title").strip(), body = U.str(x, "text").strip();
+        // (code review 2026-12-02 #23) these become one line (or a heading) of the agents' instructions: a line break in one
+        // could add a heading and rules of its own
+        for (String k : List.of("title", "when", "by", key)) if (U.str(x, k).matches("(?s).*[\\r\\n\\u2028\\u2029].*")) return "The " + (k.equals(key) ? folder : k) + " is one line (no line breaks).";
         if (t.isEmpty() || t.length() > 100) return "Give it a title of at most 100 characters.";
         if (body.isEmpty()) return "Write " + textWhat + ".";
         if (textMax > 0 && body.length() > textMax) return "Write " + textWhat + " (at most " + String.format("%,d", textMax) + " characters).";

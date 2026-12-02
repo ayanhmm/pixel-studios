@@ -103,3 +103,7 @@ A scene's `images` is `{place?, characters?: [up to 20], things?: [up to 30], th
 - **Sound effects:** put them in the template's or the scene's `sfx` (pinned to moments: someone coming in or going out, a word…), not in the video's `audio.tracks` in seconds: they then follow each scene when lengths change.
 
 **Searches (2026-11-30):** in the page, "-word" or "not word" leaves things out; tag filters have ⊘ (not that tag).
+
+**2026-12-02 (import rules):** a scene id named twice: the second goes into the next scene; characters and things named for a scene are added to its own (up to 20 and 30); two video cards with one name: the second is left out; appending counts the video's scenes toward 200; a scene's block picture settings (a background's picture) must be the video's or project's own pictures (the import asks to add them). The layer rules in video-format.json now match the server (x −150…250; characters' y −30…60; things' y −150…250; `overlap_ok`, `carry`).
+
+**2026-12-02:** a video's settings also take `voice_volume` (50–300 %) and `loudness` (`off` or `normal`).

@@ -6715,7 +6715,7 @@ function defaultsCard(p) {
     <details class="pd-sec" id="pd-voice"><summary>Voice<span class="ep-hint">${esc([langName(p.language), p.voice, p.voice_style === "expressive" ? "expressive" : ""].filter(Boolean).join(" · ") || "the studio's")}</span></summary>
       <div class="row" style="gap:6px;margin-top:6px"><span class="muted" style="font-size:12px">Every video starts with these; each video (and each scene's maker and camera) can change its own.</span>
         ${help("For videos the studio makes itself: the language and voice of the narration, words on the video, the template, the music's mood, and how scenes are made (on the video site, from a template, or a custom scene by Claude) with their camera move. The camera also goes into prompts copied to video sites.")}</div>
-      <div class="ss-grid">${pdf.language}${pdf.voice}${pdf.voice_style}${pdf.voice_model}</div>
+      <div class="ss-grid">${pdf.language}${pdf.voice}${pdf.voice_style}${pdf.voice_model}${pdf.voice_volume}${pdf.loudness}</div>
       ${projectVoices(p)}
       ${emotionTable(p)}</details>
     <details class="pd-sec" id="pd-style"><summary>Style<span class="ep-hint">${esc([tplOf(p.template)?.name, p.music_mood].filter(Boolean).join(" · ") || "how its scenes look")}</span></summary>
@@ -6850,12 +6850,13 @@ function wireSound(r) {
 // ---- Voice & style: how a video is made by the studio (and the defaults for its scenes). Set on the project (every
 // video's default), on a video (its own, else the project's) and partly on a scene (maker and camera). Any text is
 // allowed for voice, template, music mood and camera; the lists are only suggestions (defaults/render-options.json).
-const SS_KEYS = ["language", "voice", "subtitles", "template", "music_mood", "maker", "camera", "voice_style", "voice_model"];
-const SS_DEFAULTS = { language: "", voice: "", subtitles: null, template: "", music_mood: "", maker: "site", camera: "", voice_style: "plain", voice_model: "" };
+// voice_volume and loudness (2026-12-02): how loud the voices are mixed (50–300 %), and the finished sound levelled or not
+const SS_KEYS = ["language", "voice", "subtitles", "template", "music_mood", "maker", "camera", "voice_style", "voice_model", "voice_volume", "loudness"];
+const SS_DEFAULTS = { language: "", voice: "", subtitles: null, template: "", music_mood: "", maker: "site", camera: "", voice_style: "plain", voice_model: "", voice_volume: 100, loudness: "off" };
 const RO = () => S.render_options || {};
 const langName = (v) => (RO().languages || []).find(([k]) => k === v)?.[1] || v || "";
 const makerName = (v) => v === "site" ? "on the project's site" : v === "render" ? "from a template" : v === "custom" ? "custom (Claude)" : String(v || "").startsWith("site:") ? `on ${siteOf(v.slice(5))?.name || v.slice(5)}` : v || "";
-const ssShow = (k, v) => k === "voice_style" ? (v === "expressive" ? "expressive" : "plain") : k === "voice_model" ? (S.local_models || []).find((x) => x.id === v)?.name || "the first voice model" : k === "template" ? tplOf(v)?.name || "none" : k === "language" ? langName(v) || "none" : k === "subtitles" ? (v === false ? "off" : v === true ? "on" : "none") : k === "maker" ? makerName(v) : v || "none";
+const ssShow = (k, v) => k === "voice_volume" ? `${v ?? 100} %` : k === "loudness" ? (v === "normal" ? "levelled" : "as mixed") : k === "voice_style" ? (v === "expressive" ? "expressive" : "plain") : k === "voice_model" ? (S.local_models || []).find((x) => x.id === v)?.name || "the first voice model" : k === "template" ? tplOf(v)?.name || "none" : k === "language" ? langName(v) || "none" : k === "subtitles" ? (v === false ? "off" : v === true ? "on" : "none") : k === "maker" ? makerName(v) : v || "none";
 const projectSS = (p) => Object.fromEntries(SS_KEYS.map((k) => [k, p?.[k] ?? SS_DEFAULTS[k]]));
 // A template picker: the given ones first (a project's), then the rest, built in and yours. attr = its data attribute.
 // onlyPreferred: just the given ones (a scene: its project's and video's templates), plus the one it has if that's another.
@@ -6994,6 +6995,8 @@ function styleFields(own = {}, above = SS_DEFAULTS, aboveName = "the project", p
       <option value="plain" ${own.voice_style === "plain" ? "selected" : ""}>Plain: the narration read in one go</option>
       <option value="expressive" ${own.voice_style === "expressive" ? "selected" : ""}>Expressive: line by line, with emotions and pauses (new projects start with it)</option></select>`,
     voice_model: `<label>Voice model</label><select data-ss="voice_model"><option value="">${aboveName === null ? "The first voice model in Connections" : esc(same("voice_model"))}</option>${(S.local_models || []).filter((x) => x.role === "voice").map((x) => `<option value="${esc(x.id)}" ${own.voice_model === x.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>` };
+  rows.voice_volume = `<label>Voice volume ${help("How loud the scenes' voices are in the finished video: 100 % as made, up to 300 %. Sound effects and music keep their own volumes. A limiter stops the loudest moments from clipping.")}</label><span class="row" style="gap:6px"><input type="number" data-ss="voice_volume" min="50" max="300" step="5" value="${esc(own.voice_volume ?? "")}" placeholder="${aboveName === null ? "100" : esc(String(above.voice_volume ?? 100))}" style="width:90px"> %</span>`;
+  rows.loudness = `<label>Loudness</label><select data-ss="loudness"><option value="">${aboveName === null ? "As mixed (default)" : esc(same("loudness"))}</option><option value="off" ${own.loudness === "off" ? "selected" : ""}>As mixed</option><option value="normal" ${own.loudness === "normal" ? "selected" : ""}>Levelled (about -16 LUFS, like most reels)</option></select>`;
   if (grouped) return rows;   // the caller puts them in its own sections (a video's Setup tab)
   return `<div class="ss-grid">${SS_KEYS.map((k) => rows[k]).join("")}</div>`;
 }
@@ -7001,7 +7004,7 @@ function styleFields(own = {}, above = SS_DEFAULTS, aboveName = "the project", p
 function readStyle(root) {
   return Object.fromEntries($$("[data-ss]", root).map((f) => {
     const v = f.value.trim();
-    return [f.dataset.ss, f.dataset.ss === "subtitles" ? (v === "on" ? true : v === "off" ? false : null) : v || null];
+    return [f.dataset.ss, f.dataset.ss === "subtitles" ? (v === "on" ? true : v === "off" ? false : null) : f.dataset.ss === "voice_volume" ? (v === "" ? null : Number(v)) : v || null];
   }));
 }
 // A scene's own fields: what's spoken, the words shown, its camera, length and maker. above = the video's settings.
@@ -7918,14 +7921,21 @@ async function compileVideo(r0, resume = false) {
 }
 async function compileSteps(r0, resume) {
   const rid = r0.id;
-  // another page may be getting it ready: say so (a stalled one can be resumed here: its page went away)
-  const now = await fetch(`/api/reels/${encodeURIComponent(rid)}/progress`).then((x) => x.json()).catch(() => null);
-  if (now?.state === "preparing" && COMPILE.local !== rid) { toast("Another page is getting this video ready: wait for it, or cancel it there (or on the Compiling page)."); render(); return; }
   if (COMPILE.local === rid) { toast("This page is already getting it ready."); return; }
+  COMPILE.local = rid;   // (code review 2026-12-02 #17) claimed before the first request: a double press can't start two runs
+  // another page may be getting it ready, or it's in the build queue: say so (a stalled one can be resumed here: its page went away)
+  const now = await fetch(`/api/reels/${encodeURIComponent(rid)}/progress`).then((x) => x.json()).catch(() => null);
+  const building = now?.state === "queued" || now?.state === "running";
+  if (now?.state === "preparing" || building) {
+    COMPILE.local = "";
+    toast(building ? "It's in the build queue or building now: wait for it, or cancel it on the Compiling page." : "Another page is getting this video ready: wait for it, or cancel it there (or on the Compiling page).");
+    render(); return;
+  }
   RE.sel = "final";
   COMPILE.stop = false;
   Object.assign(COMPILE, { rid, local: rid, run: Math.random().toString(36).slice(2, 10), p: { state: "preparing", percent: 0, now: resume ? "Resuming: checking what's left…" : "Checking the scenes…", steps: [] } });
-  prepSay(rid, { state: "preparing", now: COMPILE.p.now, percent: 0, steps: [] });
+  const first = await prepSay(rid, { state: "preparing", now: COMPILE.p.now, percent: 0, steps: [] });
+  if (first?.error) { COMPILE.local = ""; COMPILE.p = null; toast(first.error); render(); return; }   // the studio refused: another run has it
   prepBeat(rid);
   render();
   const fresh = async () => {
@@ -8657,7 +8667,9 @@ async function makeAllScenes(rid, opts = {}) {
       const label = clipLabel(c, i);
       if (c.edit?.skip) { report.skipped.push(`${label}: left out`); continue; }
       if (!clipMaker(c, site).here) { report.skipped.push(`${label}: made on a site`); continue; }
-      if (c.rendered && c.file && !opts.again && sceneCurrent(r, c) && !c.voice_remake && !c.voice_missing) { report.skipped.push(`${label}: already made`); continue; }
+      // (code review 2026-12-02 #18) a scene with words and no voice yet isn't "already made" when a voice model can speak it (as at Compile)
+      const needsFirstVoice = opts.voices !== false && canSpeak && !c.voice && (String(c.narration || "").trim() || (c.lines || []).length);
+      if (c.rendered && c.file && !opts.again && sceneCurrent(r, c) && !c.voice_remake && !c.voice_missing && !needsFirstVoice) { report.skipped.push(`${label}: already made`); continue; }
       MAKE_ALL.step = `${label} (${i + 1} of ${r.clips.length})`; render();
       if (opts.voices !== false && canSpeak && (String(c.narration || "").trim() || (c.lines || []).length) && (!c.voice || c.voice_remake || c.voice_missing || opts.again)) {
         toast(`Making the voice of ${label}…`);
@@ -8952,7 +8964,7 @@ function reelStyleTab(v) {
   const f = styleFields(r, projectSS(p), "the project", [...(p.templates || []), ...(r.templates || [])], true);
   const own = (ks) => ks.filter((k) => r[k] != null && r[k] !== "").length, hint = (ks) => own(ks) ? `${own(ks)} of its own` : "the project's";
   return `<div class="re-sec" id="video-style"><div class="row" style="gap:6px"><h3 class="re-h">Setup</h3>${help("How the studio makes this video: the narration's language and voice, words on the video, the template, how its scenes are made and their camera move, and the music. Empty = the project's (its page → Default settings → Voice & style). A scene can still choose its own maker and camera (Clip tab → Scene).")}</div>
-  <details class="pd-sec" id="su-voice"><summary>Voice<span class="ep-hint">${hint(["language", "voice", "voice_style", "voice_model"])}</span></summary><div class="ss-grid">${f.language}${f.voice}${f.voice_style}${f.voice_model}</div></details>
+  <details class="pd-sec" id="su-voice"><summary>Voice<span class="ep-hint">${hint(["language", "voice", "voice_style", "voice_model", "voice_volume"])}</span></summary><div class="ss-grid">${f.language}${f.voice}${f.voice_style}${f.voice_model}${f.voice_volume}${f.loudness}</div></details>
   <details class="pd-sec" id="su-words"><summary>Subtitles<span class="ep-hint">${hint(["subtitles"])}</span></summary><div class="ss-grid">${f.subtitles}</div></details>
   <details class="pd-sec" id="su-scenes"><summary>Visuals<span class="ep-hint">${hint(["template", "camera", "maker", "music_mood", "sound"])}</span></summary><div class="ss-grid">${setupTemplate(r, p)}${f.camera}${f.maker}${f.music_mood}<label>Music (sound)</label><select data-vsound><option value="">${esc(`The template's`)}</option>${TPL().blocks.filter((b) => b.kind === "sound").map((b) => `<option value="${esc(b.id)}" ${r.sound === b.id ? "selected" : ""}>${esc(b.name)}${b.builtin ? "" : " (yours)"}</option>`).join("")}</select></div></details>
   <div class="row" style="margin-top:10px"><button type="button" id="vs-save" data-save disabled>Save</button></div></div>`;
@@ -11458,14 +11470,16 @@ function renderTemplates() {
   });
 }
 // The fields for a block's settings (numbers with sliders, colours, choices, fonts); values = what's set now.
-function blockSettingsFields(b, values = {}, attr = "data-bs", disabled = false) {
+// pics: the pictures a picture setting may name ({id, name}); a scene's editor passes only its video's and project's own
+// (code review 2026-12-02 #21: the server refuses others there); elsewhere every Catalog picture
+function blockSettingsFields(b, values = {}, attr = "data-bs", disabled = false, pics = null) {
   if (!(b.settings || []).length) return `<div class="muted" style="font-size:12px">This block has no settings.</div>`;
   return `<div class="ss-grid">${b.settings.map((s) => {
     const v = values[s.key] ?? s.default, a = `${attr}="${esc(s.key)}" ${disabled ? "disabled" : ""}`;
     const input = s.type === "number" ? `<span class="row" style="gap:8px"><input type="range" ${a} min="${s.min}" max="${s.max}" step="${s.step}" value="${v}" style="flex:1"><span class="bs-v">${v}${esc(s.unit ? " " + s.unit : "")}</span></span>`
       : s.type === "colour" ? `<input type="color" ${a} value="${esc(v)}" style="width:52px;height:30px;padding:2px">`
       : s.type === "select" ? `<select ${a}>${s.options.map((o) => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`
-      : s.type === "image" ? `<select ${a}><option value="">The scene's place</option>${(S.images || []).map((x) => `<option value="${esc(x.id)}" ${x.id === v ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>`
+      : s.type === "image" ? `<select ${a}><option value="">The scene's place</option>${(pics || S.images || []).map((x) => `<option value="${esc(x.id)}" ${x.id === v ? "selected" : ""}>${esc(x.name)}</option>`).join("")}${v && pics && !pics.some((x) => x.id === v) ? `<option value="${esc(v)}" selected>${esc(imageOf(v)?.name || v)} (not this video's: pick another)</option>` : ""}</select>`
       : s.type === "audio" ? `<select ${a}><option value="">Picked by the mood</option>${(S.audio || []).filter((x) => x.kind !== "voice").map((x) => `<option value="${esc(x.id)}" ${x.id === v ? "selected" : ""}>${x.kind === "effect" ? "🔊" : "🎵"} ${esc(x.name)}${x.license ? ` (${esc(ovLicence(x))})` : ""}</option>`).join("")}</select>`
       : s.type === "font" ? `<select ${a}>${(S.watermark_fonts || []).map((f) => `<option value="${esc(f.id)}" ${f.id === v ? "selected" : ""} style="font-family:'${esc(f.css)}';font-weight:${f.weight}">${esc(f.name)}</option>`).join("")}</select>` : "";
     return `<label>${esc(s.label)}</label>${input}`;
@@ -11891,7 +11905,7 @@ function tplEditorGrid(ed) {
             </div>
           </div><div class="tpe-ip" data-ip="settings" ${ui.itab === "settings" ? "" : "hidden"}>
           <div class="muted" style="font-size:12px;margin:6px 0">${esc(b0?.name || "")}: its settings for ${where} (the block itself stays as it is).</div>
-          ${b0 ? blockSettingsFields(b0, st.settings[k0] || {}, `data-ts-${k0}`, ro) : ""}
+          ${b0 ? blockSettingsFields(b0, st.settings[k0] || {}, `data-ts-${k0}`, ro, ed.ownPics ? ed.ownPics() : null) : ""}
           ${k0 === "camera" && CAM_WHEN.includes(b0?.motion) ? camWhenFields(ed, needs) : ""}
           ${own(k0) && !ro ? `<button type="button" class="ghost small tp-reset" data-slot="${k0}" style="margin-top:8px">↺ ${scene ? "This part as the template" : "The block's own settings"}</button>` : ""}</div>
           ${k0 === "background" ? `<div class="tpe-ip" data-ip="elements" ${ui.itab === "elements" ? "" : "hidden"}>${elementsPanel(ed)}</div>` : ""}
@@ -12243,6 +12257,8 @@ function sceneTplDialog(r, c, i, base) {
   const words = String(c.narration || "").split(/\s+/).filter(Boolean).slice(0, 120);
   ui.words = words;   // the cast's ⚡ Actions can start on a word
   const ed = { mode: "scene", id: c.id, st, ro: false, ui, base: t, words,
+    // the video's and project's own pictures (Catalog ids their cards use), for a block's picture settings (2026-12-02)
+    ownPics: () => { const seen = new Set(); return cardsOf(r).images.filter((x) => x.library && !seen.has(x.library) && seen.add(x.library)).map((x) => ({ id: x.library, name: x.name })); },
     compEls: () => [...(r.elements || []).map((x) => ({ ...x, group: "This video" })), ...(projectOf(r.project)?.elements || []).map((x) => ({ ...x, group: `The project (${projectOf(r.project)?.name || ""})` }))],
     parts: () => sceneParts(r, sceneNow()),
     content: () => { const p = sceneParts(r, sceneNow()); return p && (p.content.place || p.content.text || p.content.narration) ? p.content : null; },

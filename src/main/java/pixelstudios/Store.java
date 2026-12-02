@@ -222,12 +222,19 @@ public final class Store {
         return m == null ? dflt : m;
     }
 
+    /** Saved versions oldest first: by their stamp (to the second), then by when their content was written (kept by the
+     *  copy). Names alone put two versions of one second in a random order (their suffix is random). */
+    static final java.util.Comparator<Path> VERSION_ORDER = java.util.Comparator
+            .comparing((Path f) -> f.getFileName().toString().substring(0, Math.min(15, f.getFileName().toString().length())))
+            .thenComparing(f -> { try { return Files.getLastModifiedTime(f).toInstant(); } catch (IOException e) { return java.time.Instant.EPOCH; } })
+            .thenComparing(f -> f.getFileName().toString());
+
     /** The newest saved version of a file that reads as JSON, or null. */
     static Map<String, Object> latestVersion(Path p) {
         Path vdir = ud().resolve("versions").resolve(udRel(p));
         if (!Files.isDirectory(vdir)) return null;
         List<Path> all;
-        try (Stream<Path> s = Files.list(vdir)) { all = new ArrayList<>(s.sorted().toList()); } catch (IOException e) { return null; }
+        try (Stream<Path> s = Files.list(vdir)) { all = new ArrayList<>(s.sorted(VERSION_ORDER).toList()); } catch (IOException e) { return null; }
         for (int i = all.size() - 1; i >= 0; i--) { Map<String, Object> m = readJson(all.get(i)); if (m != null) return m; }
         return null;
     }
@@ -238,7 +245,7 @@ public final class Store {
         Files.copy(p, vdir.resolve(LocalDateTime.now().format(VERSION_NAME) + "-" + U.hex(2) + suffix),
                 StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
         List<Path> all;
-        try (Stream<Path> s = Files.list(vdir)) { all = new ArrayList<>(s.sorted().toList()); }
+        try (Stream<Path> s = Files.list(vdir)) { all = new ArrayList<>(s.sorted(VERSION_ORDER).toList()); }
         for (int i = 0; i < all.size() - KEEP_VERSIONS; i++) Files.deleteIfExists(all.get(i));
     }
 

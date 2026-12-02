@@ -251,7 +251,8 @@ final class Import {
      *  its scenes ({@link #scenes()}, each scene's fields checked by {@link #sceneBody}). */
     static final class Run extends ImportIssues {
         final Map<String, Object> reel, doc;
-        final boolean apply, removeExtra;
+        final boolean apply;
+        boolean removeExtra;   // (2026-12-02) off when the file's scene list was cut short
         final String mode, rid;
         final Map<String, Object> summary = new LinkedHashMap<>();
         /** The video's and project's images by name (lower case) → item id ("new:<name>" for one added by this import while checking). */
@@ -259,6 +260,7 @@ final class Import {
         /** Catalog images used by scenes that need adding to the video's images: library id → kind. */
         final Map<String, String> toLink = new LinkedHashMap<>();
         final Set<String> linked = new HashSet<>();
+        final Set<String> videoCardNames = new HashSet<>();   // (2026-12-02) names of this file's video cards so far
         /** (2026-12-01) a scene only uses the video's or its project's own: Catalog videos and ready background elements
          *  the owner chose to add to the video (Components → Videos, → Elements) before its scenes use them. */
         final Set<String> vidsToAdd = new LinkedHashSet<>(), vidsAdded = new HashSet<>();
@@ -471,6 +473,16 @@ final class Import {
                 else card.put("video", id);
             }
             if (!U.truthy(card, "name") && U.truthy(card, "video")) card.put("name", U.str(Store.VIDEOS.get(U.str(card, "video")), "name"));   // no name and no video: left out below (was a 500)
+            // (code review 2026-12-02 #20d) the same name twice in one file would give two cards one id: the second is left out
+            if (U.truthy(card, "name") && !videoCardNames.add(U.str(card, "name").strip().toLowerCase(java.util.Locale.ROOT))) {
+                note("videos[" + i + "]", "videos → " + U.str(card, "name"), "A second video card called “" + U.str(card, "name") + "”: left out (give it another name).");
+                return null;
+            }
+            if (U.str(card, "name").length() > 60 || U.str(card, "notes").length() > 1000) {
+                note("videos[" + i + "]", "videos → " + U.cut(U.str(card, "name"), 40), "A video card's name is at most 60 characters and its notes 1,000: cut to fit.");
+                card.put("name", U.head(U.str(card, "name"), 60).strip());
+                card.put("notes", U.head(U.str(card, "notes"), 1000));
+            }
             if (U.truthy(card, "name")) return card;
             note("videos[" + i + "]", "videos", "A video card needs a name: left out.");
             return null;
@@ -618,14 +630,22 @@ final class Import {
             if (doc.get("scenes") == null) { summary.put("scenes_new", 0L); summary.put("scenes_updated", 0L); return; }
             if (!(doc.get("scenes") instanceof List)) { note("scenes", "scenes", "scenes must be a list: left out."); return; }
             List<Object> list = new ArrayList<>(U.list(doc.get("scenes")));
-            if (list.size() > MAX_SCENES) { note("scenes.max", "scenes", "A video has at most " + MAX_SCENES + " scenes here: the ones after the " + MAX_SCENES + "th are left out."); list = list.subList(0, MAX_SCENES); }
             List<Map<String, Object>> have = new ArrayList<>(U.maps(reel.get("clips")));
+            // (code review 2026-12-02 #20h) at most MAX_SCENES in the video: appending counts the scenes it has; a list cut
+            // short never removes the video's scenes past it
+            int room = mode.equals("update") ? MAX_SCENES : Math.max(0, MAX_SCENES - have.size());
+            if (list.size() > room) {
+                note("scenes.max", "scenes", "A video has at most " + MAX_SCENES + " scenes: " + (list.size() - room) + " of this file's are left out" + (mode.equals("update") ? "" : " (the video has " + have.size() + " already)") + (removeExtra ? ", and the video's other scenes are kept." : "."));
+                list = list.subList(0, room);
+                removeExtra = false;
+            }
             Set<String> haveIds = new HashSet<>(), named = new HashSet<>();
             for (Map<String, Object> c : have) haveIds.add(U.str(c, "id"));
             for (Object o : list) if (o instanceof Map<?, ?> m && haveIds.contains(String.valueOf(m.get("id")))) named.add(String.valueOf(m.get("id")));
             List<Map<String, Object>> pool = new ArrayList<>();   // the video's scenes no scene of the document names, in order
             if (mode.equals("update")) for (Map<String, Object> c : have) if (!named.contains(U.str(c, "id"))) pool.add(c);
             List<String> order = new ArrayList<>();
+            Set<String> used = new HashSet<>();   // (code review 2026-12-02 #20a) a video scene named by two of the file's scenes
             int fresh = 0, updated = 0;
             for (int i = 0; i < list.size(); i++) {
                 String where = "scenes[" + i + "]", label = "scene " + (i + 1);
@@ -633,7 +653,12 @@ final class Import {
                 Map<String, Object> s = o instanceof String str ? U.obj("prompt", str) : o instanceof Map<?, ?> m ? new LinkedHashMap<>(U.map(m)) : null;
                 if (s == null) { note(where, label, "A scene must be an object (or the idea as text): left out."); continue; }
                 for (var a : SCENE_ALIASES.entrySet()) if (s.containsKey(a.getKey()) && !s.containsKey(a.getValue())) s.put(a.getValue(), s.remove(a.getKey()));
+                if (mode.equals("update") && U.truthy(s, "id") && !used.add(U.str(s, "id"))) {
+                    note(where + ".id", label, "Scene “" + U.str(s, "id") + "” is named twice in this file: this one is put in the next scene in order (or added).");
+                    s.remove("id");
+                }
                 Map<String, Object> target = sceneTarget(s, where, label, have, haveIds, pool);
+                if (target != null) used.add(U.str(target, "id"));
                 Map<String, Object> body = sceneBody(s, where, label, target);
                 String cid;
                 if (target != null) { cid = U.str(target, "id"); updated++; }
@@ -694,7 +719,7 @@ final class Import {
             scenePictures(s, b, where, label);
             sceneBg(s, b, where, label);
             sceneLooks(s, b, where, label);
-            sceneSounds(s, b, where, label);
+            sceneSounds(s, b, where, label, target);
             sceneVoice(s, b, where, label);
             sceneOverlaps(b, where, label, target);
             return b;
@@ -783,8 +808,26 @@ final class Import {
                 }
             }
             if (s.containsKey("template_settings")) {
+                // (code review 2026-12-02 #21) a picture setting that isn't the video's or project's own: add it, or leave the
+                // setting out; one being added is left out of the check (it's the video's by the time the scene is saved)
+                Map<String, Object> ts = new LinkedHashMap<>(), chk = new LinkedHashMap<>();
+                for (var e : U.map(s.get("template_settings")).entrySet()) {
+                    Map<String, Object> vals = new LinkedHashMap<>(U.map(e.getValue())), cv = new LinkedHashMap<>(vals);
+                    for (String k : new ArrayList<>(vals.keySet())) {
+                        String pic = String.valueOf(vals.get(k));
+                        if (!Store.IMAGES.containsKey(pic)) continue;
+                        if (!ownOrAdd(pic, where + ".template_settings." + e.getKey() + "." + k, label + " → " + e.getKey() + " → " + k)) { vals.remove(k); cv.remove(k); }
+                        else {
+                            want(pic, "place");   // added to the video's images (as a place: it's a background), unless already its own
+                            if (pendingPic(pic) || toLink.containsKey(pic)) cv.remove(k);
+                        }
+                    }
+                    ts.put(e.getKey(), vals);
+                    chk.put(e.getKey(), cv);
+                }
+                if (s.get("template_settings") instanceof Map) s.put("template_settings", ts);
                 Map<String, Object> probe = new LinkedHashMap<>(b);
-                probe.put("template_settings", s.get("template_settings"));
+                probe.put("template_settings", s.get("template_settings") instanceof Map ? chk : s.get("template_settings"));
                 String bad = Templates.tweaksError(reel, target == null ? new LinkedHashMap<>() : target, probe);
                 if (bad != null) note(where + ".template_settings", label + " → template_settings", bad + ": left out.");
                 else b.put("template_settings", s.get("template_settings"));
@@ -845,10 +888,15 @@ final class Import {
             }
             scenePictureRefs(m, out, where, label);
             if (m.get("thing_sizes") != null) {
-                List<Object> sz = new ArrayList<>();
-                for (Object o : U.list(m.get("thing_sizes"))) sz.add(o instanceof Number n ? Math.max(50, Math.min(200, n.doubleValue())) : 100.0);
-                if (sz.size() > 10) sz = sz.subList(0, 10);
-                if (!sz.equals(U.list(m.get("thing_sizes")))) note(where + ".images.thing_sizes", label + " → thing_sizes", "Thing sizes are 50 to 200 (%), at most 10: changed to fit.");
+                // (code review 2026-12-02 #20e) compared as numbers (100 and 100.0 are the same size), at most MAX_THINGS (was 10)
+                List<Object> given = U.list(m.get("thing_sizes")), sz = new ArrayList<>();
+                boolean changed = given.size() > Templates.MAX_THINGS;
+                for (Object o : given.subList(0, Math.min(given.size(), Templates.MAX_THINGS))) {
+                    double size = o instanceof Number n ? Math.max(50, Math.min(200, n.doubleValue())) : 100.0;
+                    if (!(o instanceof Number n) || n.doubleValue() != size) changed = true;
+                    sz.add(size);
+                }
+                if (changed) note(where + ".images.thing_sizes", label + " → thing_sizes", "Thing sizes are 50 to 200 (%), at most " + Templates.MAX_THINGS + ": changed to fit.");
                 out.put("thing_sizes", sz);
             }
             Map<String, Object> chk = new LinkedHashMap<>(out);   // a card this import adds isn't there yet while checking
@@ -932,7 +980,7 @@ final class Import {
 
         /** Its own cast (its template pop-up → Cast) and sound effects pinned to moments (sounds by name or id); null =
          *  the template's. */
-        void sceneSounds(Map<String, Object> s, Map<String, Object> b, String where, String label) {
+        void sceneSounds(Map<String, Object> s, Map<String, Object> b, String where, String label, Map<String, Object> target) {
             if (s.containsKey("cast")) {
                 if (s.get("cast") == null) b.put("cast", null);
                 else { String bad = Templates.castError(s.get("cast")); if (bad != null) note(where + ".cast", label + " → cast", "Its cast: " + bad + ": left out."); else b.put("cast", s.get("cast")); }
@@ -946,7 +994,10 @@ final class Import {
                     if (els != null) {   // (2026-12-01) only the video's or project's ready elements (or ones the owner adds to the video now)
                         List<Object> kept = new ArrayList<>();
                         int i = 0;
-                        Object tref = s.get("template") != null ? Templates.resolve(s.get("template")) : Scenes.effective(Model.project(reel), reel).get("template");   // its template's own elements count too
+                        // its template's own elements count too: the file's, else the scene's own, else the video's (as the
+                        // server checks it; code review 2026-12-02 #20f: an existing scene's own template was skipped)
+                        Object tref = s.get("template") != null ? Templates.resolve(s.get("template"))
+                                : target != null && U.truthy(target, "template") ? U.str(target, "template") : Scenes.effective(Model.project(reel), reel).get("template");
                         List<Map<String, Object>> tplEls = U.maps(U.map(Templates.rawTemplate(String.valueOf(tref))).get("elements"));
                         for (Map<String, Object> e : U.maps(els)) {
                             i++;

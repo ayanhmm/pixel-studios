@@ -264,6 +264,7 @@ final class Videos {
             if (o instanceof Map<?, ?> m) {
                 Map<String, Object> x = U.map(m);
                 if (!U.truthy(x, "name") && !Store.VIDEOS.containsKey(U.str(x, "video"))) return "each video card needs a name";
+                if (U.str(x, "name").strip().length() > 60 || U.str(x, "notes").length() > 1000) return "a video card's name is at most 60 characters and its notes 1,000";   // (2026-12-02 #20d) as image cards
                 if (U.truthy(x, "video") && !Store.VIDEOS.containsKey(U.str(x, "video"))) return "no video '" + U.str(x, "video") + "' in Catalog → Videos";
                 if (x.get("gen") != null) { String bad = Generate.specError(x.get("gen"), "video", ""); if (bad != null) return bad; }
             } else if (!Store.VIDEOS.containsKey(String.valueOf(o)) && !String.valueOf(o).startsWith("v-")) return "no video '" + o + "' in Catalog → Videos";

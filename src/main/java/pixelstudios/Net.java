@@ -35,7 +35,7 @@ final class Net {
         String header(String name) { return headers.getOrDefault(name.toLowerCase(java.util.Locale.ROOT), ""); }
     }
 
-    private static final HttpClient CLIENT = HttpClient.newBuilder()
+    static final HttpClient CLIENT = HttpClient.newBuilder()
             .version(HttpClient.Version.HTTP_1_1)
             .followRedirects(HttpClient.Redirect.NEVER)   // YouTube answers 308 while an upload is unfinished
             .connectTimeout(Duration.ofSeconds(30))
