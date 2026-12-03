@@ -100,7 +100,9 @@ final class CardLibrary {
         String g = builtin.get(0);
         java.util.regex.Pattern line = java.util.regex.Pattern.compile("^- \\*\\*(.+?):\\*\\* (.+)$");
         try {
-            for (String l : Files.readAllLines(Config.APP.resolve("agents").resolve(samplesFile))) {
+            Path docs = AddOns.agentDocs();   // the samples come with the agent files
+            if (docs == null) return out;
+            for (String l : Files.readAllLines(docs.resolve(samplesFile))) {
                 if (l.startsWith("## ")) { g = l.substring(3).strip(); continue; }
                 java.util.regex.Matcher m = line.matcher(l);
                 if (!m.matches()) continue;

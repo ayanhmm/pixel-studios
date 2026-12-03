@@ -41,21 +41,6 @@ final class Lottie {
     static final Pattern BRAND = Pattern.compile("\\b(logo|logos|brand|instagram|facebook|youtube|whatsapp|twitter|tiktok|snapchat|telegram|linkedin|google|apple|android|microsoft|amazon|netflix|spotify|nike|adidas|coca ?cola|pepsi|mcdonald'?s?|disney|marvel|dc|pixar|pokemon|pikachu|mickey|minnie|spider ?man|batman|superman|iron ?man|hulk|avengers|mario|sonic|minions?|barbie|hello kitty|doraemon|shin ?chan|naruto|goku|bitcoin|ethereum|binance|paypal|visa|mastercard)\\b");
 
     static String api() { return Config.get("lottieApi").replaceAll("/+$", ""); }
-    static Path dir() { return Layout.dir("images").resolve("lottie"); }
-
-    /** Animation files are served only from images/lottie/, and only as .json. */
-    static boolean served(Path p) {
-        Path a = p.toAbsolutePath().normalize();
-        return a.startsWith(dir().toAbsolutePath().normalize()) && Main.ext(a).equals(".json");
-    }
-
-    /** A saved animation file (a path inside user-data/), or null when it isn't one. */
-    static Path owned(String udPath) {
-        if (udPath == null || udPath.isEmpty()) return null;
-        Path p = Config.UD.resolve(udPath).toAbsolutePath().normalize();
-        return served(p) ? p : null;
-    }
-
     private static Map<String, Object> gql(String query, Map<String, Object> vars) throws Net.PubError {
         byte[] body = Json.write(U.obj("query", query, "variables", vars)).getBytes(StandardCharsets.UTF_8);
         Net.Res r = Net.request("POST", api(), Map.of("Content-Type", "application/json", "Accept", "application/json", "User-Agent", UA), Net.bytes(body), 30);
@@ -182,7 +167,7 @@ final class Lottie {
             Map<String, Object> am = U.map(anim);
             synchronized (Store.LOCK) {
                 String name = U.str(o, "name");
-                Path f = Library.freeFile(dir(), name, ".json");
+                Path f = Library.freeFile(SavedAnimations.dir(), name, ".json");
                 Files.writeString(f, text);
                 String saved = Images.save(poster, "x.png", "library", name, 1024);
                 Map<String, Object> img = Library.addImage(name, saved, "lottiefiles", tags);

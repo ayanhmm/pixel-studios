@@ -1,0 +1,13 @@
+/* the open APIs' search boxes: result cards and More filters */
+.cm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.cm-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel2); }
+.cm-pic { display: block; aspect-ratio: 4 / 3; background: var(--stage); }
+.cm-card.is-svg .cm-pic { background: repeating-conic-gradient(rgba(127,127,127,.18) 0 25%, transparent 0 50%) 0 0 / 12px 12px; }
+.cm-pic img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.cm-body { display: flex; flex-direction: column; gap: 3px; padding: 6px 8px 8px; flex: 1; }
+.cm-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-sub { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.src-more { margin-top: 8px; }
+.src-grid { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); }
+.src-grid > label { margin: 0; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.src-grid select, .src-grid input { margin: 0; }

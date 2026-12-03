@@ -1,0 +1,6 @@
+{
+  "id": "openverse-api",
+  "name": "Openverse API",
+  "what": "What Openverse's functionalities share. They're in user-accessible-api-functionalities/.",
+  "holds": "user-accessible-api-functionalities"
+}

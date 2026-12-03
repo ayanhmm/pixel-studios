@@ -1,0 +1,69 @@
+// ---- What the open APIs' search boxes share (each box is in its own folder beside this one): the results part's waiting/error/not-searched states, the licence badge, Save (or "saved"), "More like"
+// and the page buttons; sourceSearch wires the search, Enter, paging, "more like this" and Save. Each source keeps its
+// own filters, request, cards and save call. A source's state (st) holds q, results, busy and error, plus page (paging
+// "page") or a stack of offsets (paging: ["offsets", 0]).
+// No background (for props): a search result's transparent, true | false | null (not checked).
+const bareBadge = (x) => x.transparent === true ? `<span class="badge ready" data-tip="No background: it can be a prop (a scene's thing or character)">no background</span>` : x.transparent === false ? `<span class="badge" data-tip="It has a background: fine for a place, not for a prop">has background</span>` : "";
+// How many of a box's narrower filters are set (shown beside "More filters").
+const moreCount = (xs) => xs.filter(Boolean).length ? ` <span class="badge">${xs.filter(Boolean).length} set</span>` : "";
+const srcStates = (st, busy) => st.busy ? `<div class="muted" style="margin-top:10px">${busy}</div>`
+  : st.error ? `<div class="err" style="margin-top:10px">${esc(st.error)}</div>`
+  : !st.results ? `<div class="muted" style="font-size:12px;margin-top:8px">Search to see results here.</div>` : "";
+const srcLicence = (x, href, tip, label) => `<a class="badge ${x.safe ? "ready" : "waiting"}" href="${safeHref(href)}" target="_blank" rel="noopener" data-tip="${esc(tip)}">${esc(label)}</a>`;
+const srcSave = (saved, pre) => saved ? `<span class="badge ready">saved</span>` : `<button type="button" class="small ${pre}-save">Save</button>`;
+const srcRelated = (st, pre) => st.related ? `<div class="row" style="gap:8px;margin-top:8px"><span class="muted" style="font-size:12px">More like “${esc(st.related)}”</span><button type="button" class="ghost small ${pre}-back">← Back to the search</button></div>` : "";
+const srcPager = (pre, prev, next, more) => `<div class="row" style="gap:6px;margin-top:8px">${prev ? `<button type="button" class="ghost small ${pre}-prev">← Previous</button>` : ""}${next ? `<button type="button" class="ghost small ${pre}-next">${more ? "More →" : "Next →"}</button>` : ""}</div>`;
+// o: { st, box, pre (class prefix), draw (the results' HTML), read (inputs → st), url, params(page or offset), take(d) → st,
+//   paging: "page" | [stack key, first], card: [selector, (card) → its result], like: { url, name, query: (x) → related query },
+//   save: { ask(x), send(x), done(d, x), busy(x), keep } (keep: the Save button stays), rows(api): the source's own extras }
+function sourceSearch(o) {
+  const { st, box, pre } = o, [stack, first] = o.paging === "page" ? [] : o.paging;
+  const redraw = () => { $(`.${pre}-res`, box).innerHTML = o.draw(); wireRows(); };
+  const search = async (at) => {
+    o.read();
+    if (!st.q) return toast("Type what to search for.");
+    Object.assign(st, { busy: true, error: "" }, stack ? {} : { page: at }); redraw();
+    try {
+      const r = await fetch(o.url + "?" + new URLSearchParams(o.params(at))), d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Search failed");
+      Object.assign(st, o.take(d));
+    } catch (e) { st.error = e.message; st.results = null; }
+    st.busy = false; redraw();
+  };
+  const restart = () => { if (stack) { st[stack] = [first]; search(first); } else search(1); };
+  $(`.${pre}-go`, box).onclick = restart;
+  $(`.${pre}-q`, box).onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); restart(); } };
+  const wireRows = () => {
+    if (stack) {
+      $(`.${pre}-next`, box)?.addEventListener("click", () => { st[stack].push(st.next); search(st.next); });
+      $(`.${pre}-prev`, box)?.addEventListener("click", () => { st[stack].pop(); search(st[stack].at(-1)); });
+    } else {
+      $(`.${pre}-next`, box)?.addEventListener("click", () => search(st.page + 1));
+      $(`.${pre}-prev`, box)?.addEventListener("click", () => search(st.page - 1));
+      $(`.${pre}-back`, box)?.addEventListener("click", () => search(st.page));
+    }
+    $$(o.card[0], box).forEach((card) => {
+      const x = o.card[1](card);
+      $(`.${pre}-like`, card)?.addEventListener("click", async (e) => {   // more like this one (Openverse's own "related")
+        e.preventDefault();
+        Object.assign(st, { busy: true, error: "" }); redraw();
+        try { const r = await fetch(o.like.url + "?" + new URLSearchParams(o.like.query(x))), d = await r.json(); if (!r.ok) throw new Error(d.error || `Couldn't ask ${o.like.name}`);
+          Object.assign(st, { results: d.results, related: x.title }); } catch (err) { st.error = err.message; }
+        st.busy = false; redraw();
+      });
+      $(`.${pre}-save`, card)?.addEventListener("click", async (e) => {
+        const s = o.save, b = e.currentTarget;
+        if (!x.safe && !confirm(s.ask(x))) return;
+        b.disabled = true; b.textContent = s.busy?.(x) || "Saving…";
+        const d = await s.send(x).catch(() => null);
+        if (!d || s.keep) { b.disabled = false; b.textContent = "Save"; }
+        if (!d) return;
+        s.done(d, x);
+        if (!s.keep) b.replaceWith(Object.assign(document.createElement("span"), { className: "badge ready", textContent: "saved" }));
+      });
+      o.card[2]?.(card, x);
+    });
+    o.rows?.({ restart });
+  };
+  wireRows();
+}

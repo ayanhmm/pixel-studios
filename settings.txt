@@ -26,19 +26,6 @@ youtubeThumbnail = https://www.googleapis.com/upload/youtube/v3/thumbnails/set
 # Links to a video once it is up ({id} = the video's id).
 youtubeWatchUrl = https://www.youtube.com/watch?v={id}
 youtubeShortsUrl = https://www.youtube.com/shorts/{id}
-# Openverse: WordPress's free search of openly licensed audio (no account, no key). Catalog > Audios > Openverse searches it.
-openverseApi = https://api.openverse.org/v1
-
-# Wikimedia Commons: the free media library behind Wikipedia (no account, no key). Catalog > Images > Wikimedia Commons searches it
-# for SVG drawings and pictures under free licences (CC0, public domain, CC BY; CC BY-SA when you ask).
-commonsApi = https://commons.wikimedia.org/w/api.php
-
-# Wikidata (no account, no key): finds what a picture should show by name, for the Commons search's "Depicts" filter.
-wikidataApi = https://www.wikidata.org/w/api.php
-
-# LottieFiles: free animations made by animators (no account, no key). Catalog > Images > LottieFiles searches it; a saved
-# animation plays as a scene's thing. Free ones use the Lottie Simple License (free for commercial use, credit encouraged).
-lottieApi = https://graphql.lottiefiles.com/2022-08
 
 # ---------------------------------------------------------------- site catalog
 # scoringsite: sites that rate a generation (a picture, a video, a sound) against what it was meant to show, shown in
@@ -85,7 +72,6 @@ videosite = Higgsfield | https://higgsfield.ai/ | Some free credits; camera-move
 videosite = Grok Imagine | https://grok.com/imagine | Free use with limits (needs an X / Grok account).
 videosite = Meta AI | https://www.meta.ai/ | Free video generation in the Meta AI app and site, with limits.
 videosite = Hedra | https://www.hedra.com/ | Talking characters from a picture plus voice; small free allowance.
-videoapi = Wikimedia Commons videos | https://commons.wikimedia.org/wiki/Category:Videos | Free videos (time-lapses, nature, space, cities, old films): CC0, public domain and CC BY, no account or key. Search and save them in Catalog > Videos > Wikimedia Commons, at the quality you choose (a blurred background needs only 480 or 720), as a scene's background (BG tab). Commons' own smaller copies are downloaded when they're enough. | upload.wikimedia.org | free | https://commons.wikimedia.org/w/api.php?action=query&list=search&srsearch=clouds%20filetype%3Avideo&srnamespace=6&srlimit=1&format=json
 
 # ---------------------------------------------------------------- clipping sites
 # Sites that cut LONG videos into shorts (find the moments, reframe to 9:16, add captions). Shown under
@@ -173,7 +159,6 @@ renderapi = Motion Canvas | https://motioncanvas.io/docs/ | Open source (MIT): T
 # ---------------------------------------------------------------- audio sites
 # Music and voiceovers for a video's Components > Audio. Download from the site, then add the file in Catalog > Audios.
 # Check each track's licence before posting on a monetised account. Researched 2026-11-27.
-audioapi = Openverse | https://openverse.org/search/audio | Music, sound effects and ambience: over 800,000 openly licensed files. Search and save them in Catalog > Audios > Openverse (no account, no key, no limit in the studio). Prefer CC0; CC BY needs a credit line (kept with each file). | | free | https://api.openverse.org/v1/audio/?q=rain&page_size=1
 audiosite = YouTube Audio Library | https://studio.youtube.com | Music: free music and sound effects in YouTube Studio > Audio Library. Not claimed by Content ID and fine to monetise on YouTube; credit Creative Commons tracks (or filter Attribution not required). Safest for Shorts. | | free
 audiosite = Pixabay Music | https://pixabay.com/music/ | Music: free, no credit needed, fine in monetised videos. Some tracks are in Content ID, so a claim can happen: dispute it with your Pixabay licence. | | free
 audiosite = Uppbeat | https://uppbeat.io/browse/music | Music: free plan covers part of the catalogue, with a few downloads a month; paste its credit code into YouTube descriptions to avoid claims. | | free + paid
@@ -187,9 +172,6 @@ audiosite = Murf AI | https://murf.ai | Voice: polished studio voiceovers. The f
 # ---------------------------------------------------------------- image sites
 # Sites that make pictures (thumbnails, characters, places and things). Download from the site, then add the picture in Catalog > Images.
 # Researched 2026-11-27; check each site's terms before using free images on a monetised account.
-imageapi = Wikimedia Commons | https://commons.wikimedia.org | Over 100 million free pictures, photos and SVG drawings (the library behind Wikipedia). Search and save them in Catalog > Images > Wikimedia Commons (no account, no key): SVGs are kept as code, only free-to-use licences (CC0, public domain, CC BY; share-alike when you ask), with the credit line kept. | upload.wikimedia.org | free | https://commons.wikimedia.org/w/api.php?action=query&list=search&srsearch=cat&srnamespace=6&srlimit=1&format=json
-imageapi = LottieFiles | https://lottiefiles.com | Thousands of free vector animations made by animators (animals, space, objects). Search and save them in Catalog > Images > LottieFiles (no account, no key): each plays as a scene's thing. Free ones use the Lottie Simple License: free for commercial use, credit encouraged (kept), not to be resold. | assets-v2.lottiefiles.com | free | https://graphql.lottiefiles.com/2022-08 | {"query":"{featuredPublicAnimations(first:1){edges{node{name}}}}"}
-imageapi = Openverse images | https://openverse.org/search/image | Hundreds of millions of openly licensed photos and illustrations (Flickr, museums, Wikimedia and more). Search and save them in Catalog > Images > Openverse (no account, no key): only CC0, public domain and CC BY unless you ask, with the credit line kept. | | free | https://api.openverse.org/v1/images/?q=cat&page_size=1
 imagesite = Ideogram | https://ideogram.ai | The best at readable text inside pictures, good for thumbnails. Free: 30 credits a week, and free images are public. | | free + paid
 imagesite = Bing Image Creator | https://www.bing.com/images/create | Free with a Microsoft account (some fast boosts, then slower). Its terms say personal, non-commercial use only, so risky for monetised thumbnails. | | free
 imagesite = Google Flow images | https://labs.google/flow | Google's image models (Nano Banana) with free daily credits; Gemini images carry a small sparkle watermark and an invisible SynthID mark. Free limits change often. | | free + paid

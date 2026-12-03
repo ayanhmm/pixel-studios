@@ -1,0 +1,5 @@
+# Openverse: its own web addresses and Connections card, read with the studio's settings.txt
+# (a line of the same name there wins). Change an address here; restart the studio.
+
+# Openverse: WordPress's free search of openly licensed audio (no account, no key). Catalog > Audios > Openverse searches it.
+openverseApi = https://api.openverse.org/v1

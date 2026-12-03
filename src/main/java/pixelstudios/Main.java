@@ -96,7 +96,6 @@ public final class Main {
         Watcher.start();
         Builds.start();   // the build queue: a build stopped by the last quit goes first in line again
         Transparency.start();   // saved pictures not yet looked at: with or without a background (once)
-        AgentScripts.startWatching();
         }
         Store.startAutosave();
         Runtime.getRuntime().addShutdownHook(new Thread(Store::flush));   // Ctrl+C or a normal stop saves what's waiting
@@ -128,7 +127,7 @@ public final class Main {
                 if (VIDEO_EXT.contains(ext(target))) file(ex, target, List.of(Layout.dir("reels"), Config.UD.resolve("downloads"), LocalModels.testsDir(), Videos.filesDir()));
                 else if (ext(target).equals(".png") && target.normalize().startsWith(LocalModels.testsDir().normalize())) file(ex, target, List.of(LocalModels.testsDir()));   // a background remover's Test result
                 else if (Images.served(target)) file(ex, target, Images.pictureRoots());
-                else if (Lottie.served(target)) file(ex, target, List.of(Lottie.dir()));   // saved LottieFiles animations (their JSON, nothing else)
+                else if (SavedAnimations.served(target)) file(ex, target, List.of(SavedAnimations.dir()));   // saved LottieFiles animations (their JSON, nothing else)
                 else if (Library.AUDIO_EXT.contains(ext(target))) file(ex, target, List.of(Layout.dir("audio").resolve("files"), LocalModels.testsDir()));
                 else if (AddOns.served(ext(target)) != null) file(ex, target, List.of(AddOns.served(ext(target))));   // an add-on's files (the 3D player's models)
                 else sendJson(ex, 403, U.obj("error", "Forbidden"));

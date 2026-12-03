@@ -1,0 +1,6 @@
+# Wikimedia Commons: its own web addresses and Connections card, read with the studio's settings.txt
+# (a line of the same name there wins). Change an address here; restart the studio.
+
+# Wikimedia Commons: the free media library behind Wikipedia (no account, no key). Catalog > Images > Wikimedia Commons searches it
+# for SVG drawings and pictures under free licences (CC0, public domain, CC BY; CC BY-SA when you ask).
+commonsApi = https://commons.wikimedia.org/w/api.php

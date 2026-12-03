@@ -252,7 +252,6 @@ main, #sidebar, .modal, dialog { overflow-wrap: break-word; }
 .save-btn:not(:disabled) { background: var(--accent); color: #fff; border-color: var(--accent); }
 
 /* Script inbox */
-.agent-notes { background: var(--panel2); border-left: 3px solid var(--accent); border-radius: 6px; padding: 8px 10px; margin-top: 8px; font-size: 13px; white-space: pre-wrap; }
 
 /* alerts fade away by themselves */
 .alert.leaving { opacity: 0; transform: translateY(-6px); }
@@ -519,6 +518,7 @@ details[open]:not(.side-group) > summary::before { transform: rotate(45deg); mar
 
 /* "?" help buttons and their pop-up */
 .help-i { width: 18px; height: 18px; padding: 0 0 1px !important; border-radius: 50%; font-size: 11px; font-weight: 700; line-height: 1; display: inline-grid; place-items: center; background: transparent; color: var(--muted); border: 1px solid var(--line); flex: none; cursor: help; vertical-align: middle; box-sizing: border-box; min-width: 18px; min-height: 18px; letter-spacing: 0; text-transform: none; text-indent: 0; font-style: normal; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; align-self: center; margin: 0; }
+.help-plus { font-size: 13px; }
 .help-i:hover { color: var(--accent); border-color: var(--accent); filter: none; }
 #help-pop { position: fixed; z-index: 1001; padding: 10px 12px; border-radius: 10px; font-size: 12.5px; line-height: 1.45; white-space: pre-wrap;
   background: var(--panel); color: var(--text); border: 1px solid var(--accent); box-shadow: 0 12px 30px rgba(0,0,0,.4); }
@@ -863,10 +863,8 @@ details[open]:not(.side-group) > summary::before { transform: rotate(45deg); mar
 .tp-check { margin-top: 8px; font-size: 12px; color: var(--warn, #d9a441); }
 .tp-ok { margin-top: 8px; font-size: 12px; color: var(--ok, #4fbf7a); }
 
-/* ---- Openverse search, licence lines on audio */
-.ov-row { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-top: 1px solid var(--line); }
-.ov-title { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ov-warn { font-size: 11.5px; color: var(--warn, #d9a441); }
+/* ---- licence lines on audio */
+.au-warn { font-size: 11.5px; color: var(--warn, #d9a441); }
 .au-lic { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); padding-left: 4px; }
 
 /* ---- Your audio as cards */
@@ -1032,14 +1030,6 @@ button.sp-pick:hover { border-color: var(--accent); }
 #snd-ed .snd-body > * { min-width: 0; }
 
 /* Wikimedia Commons results: picture cards */
-.cm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.cm-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel2); }
-.cm-pic { display: block; aspect-ratio: 4 / 3; background: var(--stage); }
-.cm-card.is-svg .cm-pic { background: repeating-conic-gradient(rgba(127,127,127,.18) 0 25%, transparent 0 50%) 0 0 / 12px 12px; }
-.cm-pic img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.cm-body { display: flex; flex-direction: column; gap: 3px; padding: 6px 8px 8px; flex: 1; }
-.cm-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cm-sub { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* wide pop-ups (the drawing desk's board) */
 dialog.xwide { width: min(1180px, 97vw); }
@@ -1155,7 +1145,6 @@ dialog.xwide { width: min(1180px, 97vw); }
 
 .tp-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 2px; }
 .tp-search { margin: 2px 0 8px; justify-content: flex-end; align-items: center; gap: 8px; }
-.src-btn { white-space: nowrap; }
 #modal.src-pop #modal-body > .card { margin: 0; border: 0; padding: 0; background: transparent; box-shadow: none; }
 
 /* a video card's two buttons: 📁 open its project, ✎ edit it (2026-11-28) */
@@ -1267,12 +1256,6 @@ dialog.xwide { width: min(1180px, 97vw); }
   background: linear-gradient(transparent calc(50% - 1px), color-mix(in srgb, var(--muted) 45%, transparent) calc(50% - 1px), color-mix(in srgb, var(--muted) 45%, transparent) calc(50% + 1px), transparent calc(50% + 1px)); }
 .wd-doc.empty::before { top: 26px; left: 36px; }
 
-/* ===== The free sources' More filters (2026-11-28) ===== */
-.src-more { margin-top: 8px; }
-.src-grid { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); }
-.src-grid > label { margin: 0; font-size: 12px; color: var(--muted); white-space: nowrap; }
-.src-grid select, .src-grid input { margin: 0; }
-.ov-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
 .tag-chip.muted-chip { opacity: .7; }
 #modal.src-pop #modal-body > .card > .row.between:first-child { padding-right: 34px; }   /* clear of the pop-up's × */
 

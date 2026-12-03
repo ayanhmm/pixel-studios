@@ -11,15 +11,16 @@ import java.util.Map;
 
 /**
  * Add-ons (2026-12-03, Ayan): bigger tools not every owner needs live in folders of their own, in
- * {@code Pixel Studios/user-additional-features/<folder>} (the voice studio, the drawing desk). A folder that's there is
+ * {@code Pixel Studios/user-additional-features/<folder>} (the voice studio, the drawing desk), or in a group folder
+ * there, or in the folder an add-on there "holds" ({@code open apis/user-accessible-apis/<api>/…}). A folder in its place is
  * used; one that isn't leaves the studio without that tool (its buttons say how to get it). Read once at start: add or
  * remove a folder, then restart.
  *
- * <p>A folder has {@code addon.json}: {@code {id, name, what, server?: "<class>", scripts?: [paths], styles?: [paths],
+ * <p>A folder has {@code addon.json}: {@code {id, name, what, holds?: "user-accessible-…", server?: "<class>", scripts?: [paths], styles?: [paths],
  * standalone?: "<path>"}}. Its {@code server/*.java} are built with the studio (run.sh) in this package; the class named
  * {@code server} implements {@link Server} (and any other interface here it offers). Its page files are served at
  * {@code /addons/<id>/<path>}, and the page loads its scripts and styles. A folder taken away leaves its built classes
- * behind until the next build: only the folder decides.
+ * behind until the next build: only the folder decides. A folder's own {@code settings.txt} and {@code logos/} count too.
  */
 final class AddOns {
     private AddOns() {}
@@ -38,6 +39,58 @@ final class AddOns {
         default List<Map<String, Object>> movements() { return List.of(); }
         /** Movable aspects it brings to Catalog → Templates → Movable aspects (the 3D player's fingers, toes, face shapes). */
         default List<Map<String, Object>> aspects() { return List.of(); }
+        /** What it adds to the studio's config as the page gets it. */
+        default Map<String, Object> config() { return Map.of(); }
+    }
+
+    /**
+     * An open API (2026-12-03, Ayan): a free online library in a folder of its own (user-additional-features/open apis/).
+     * Its page part adds its card under ＋ Add → Online libraries; here are its routes and what Generate can fetch from it.
+     */
+    interface OpenApi {
+        /** Its routes, answered outside the studio's lock (a search waits on the site), or null when it isn't one of them. */
+        Api.Resp ask(Api.Req q);
+        /** What Generate can fetch: [{id (its Connections entry), medium: image | video, order, things_only?, things_only_why?, options}]. */
+        List<Map<String, Object>> searches();
+        /** A search's starting query for a card's slot (place, characters.0…), and what stays whatever the options say. */
+        default Map<String, String> starting(String via, String key) { return Map.of(); }
+        default Map<String, String> fixed(String via) { return Map.of(); }
+        /** Runs a search: {results: [...]}. */
+        Api.Resp search(String via, Map<String, String> q);
+        /** Another slot word to try when nothing was found (a looser search), or null. */
+        default String wider(String via, String key, Map<String, Object> opts) { return null; }
+        /** A result's file to look at. */
+        default Found file(String via, Map<String, Object> x) throws IOException {
+            String url = U.str(x, "thumb"), low = url.toLowerCase(java.util.Locale.ROOT);
+            return new Found(url, U.str(x, "name"), low.contains(".png") ? ".png" : low.contains(".svg") ? ".svg" : ".jpg");
+        }
+        /** Saves a result into the Catalog the way its own Save does: {image: …} or {video: …}. */
+        Api.Resp keep(String via, Map<String, Object> x, String prompt, Map<String, Object> opts);
+    }
+
+    record Found(String url, String name, String ext) {}
+
+    /** The installed open APIs' searches, in their order. */
+    static List<Map<String, Object>> searches() {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (AddOn a : ON.values()) if (a.problem() == null && a.server() != null && a.server() instanceof OpenApi o) out.addAll(o.searches());
+        out.sort(java.util.Comparator.comparingDouble((Map<String, Object> m) -> U.num(m, "order")));
+        return out;
+    }
+
+    /** The installed open API that has this search, or null. */
+    static OpenApi searching(String via) {
+        for (AddOn a : ON.values()) if (a.problem() == null && a.server() != null && a.server() instanceof OpenApi o)
+            for (Map<String, Object> s : o.searches()) if (U.str(s, "id").equals(via)) return o;
+        return null;
+    }
+
+    static Api.Resp openApi(Api.Req q) {
+        for (AddOn a : ON.values()) if (a.problem() == null && a.server() != null && a.server() instanceof OpenApi o) {
+            Api.Resp r = o.ask(q);
+            if (r != null) return r;
+        }
+        return null;
     }
 
     /** The 3D player's: a scene about to be rendered gets what its 3D characters need (the runtime, three.js, the models) put inside it. */
@@ -56,16 +109,43 @@ final class AddOns {
         return env != null && !env.isBlank() ? Path.of(env) : Config.APP.resolve("user-additional-features");
     }
 
+    /** The folders that are add-ons, only in their proper places: directly in user-additional-features/ with an
+     *  addon.json; or, where such an add-on names a folder of its own in "holds" (user-accessible-…), directly in that
+     *  one (and so on down). A folder put anywhere else is ignored (run.sh builds by the same rule). */
+    static List<Path> folders() {
+        List<Path> out = new ArrayList<>();
+        for (Path f : inside(dir())) collect(f, 0, out);
+        out.sort(null);   // an outer folder before the ones inside it
+        return out;
+    }
+
+    private static void collect(Path f, int depth, List<Path> out) {
+        if (depth > 4 || !Files.isRegularFile(f.resolve("addon.json"))) return;
+        out.add(f);
+        String holds;
+        try { holds = U.str(U.map(Json.parse(Files.readString(f.resolve("addon.json")))), "holds"); }
+        catch (IOException | RuntimeException e) { return; }   // (load() says its addon.json can't be read)
+        if (holds.matches("user-accessible-[a-z-]{1,40}")) for (Path g : inside(f.resolve(holds))) collect(g, depth + 1, out);
+    }
+
+    private static List<Path> inside(Path d) {
+        List<Path> out = new ArrayList<>();
+        if (!Files.isDirectory(d)) return out;
+        try (DirectoryStream<Path> ds = Files.newDirectoryStream(d)) { for (Path f : ds) if (Files.isDirectory(f)) out.add(f); }
+        catch (IOException e) { System.err.println("Add-ons: " + e.getMessage()); }
+        return out;
+    }
+
+    /** An installed add-on's logo for a Connections entry (its logos/<id>.png) as the page asks for it, or "". */
+    static String logo(String id) {
+        for (AddOn a : ON.values()) if (a.problem() == null && Files.isRegularFile(a.folder().resolve("logos").resolve(id + ".png"))) return "/addons/" + a.id() + "/logos/" + id + ".png";
+        return "";
+    }
+
     /** Each folder with an addon.json, its server part made. */
     static synchronized void load() {
         ON.clear();
-        Path d = dir();
-        if (!Files.isDirectory(d)) return;
-        List<Path> folders = new ArrayList<>();
-        try (DirectoryStream<Path> ds = Files.newDirectoryStream(d)) { for (Path f : ds) if (Files.isRegularFile(f.resolve("addon.json"))) folders.add(f); }
-        catch (IOException e) { System.err.println("Add-ons: " + e.getMessage()); }
-        folders.sort(null);
-        for (Path f : folders) {
+        for (Path f : folders()) {
             Map<String, Object> m;
             try { m = U.map(Json.parse(Files.readString(f.resolve("addon.json")))); }
             catch (IOException | RuntimeException e) { System.err.println("Add-on " + f.getFileName() + ": its addon.json can't be read: " + e.getMessage()); continue; }
@@ -87,6 +167,12 @@ final class AddOns {
 
     static void start() { for (AddOn a : ON.values()) if (a.server() != null) try { a.server().start(); } catch (RuntimeException e) { System.err.println("Add-on " + a.id() + ": " + e.getMessage()); } }
 
+    /** What a missing agent-autopilot add-on says (2026-12-03, Ayan). */
+    static final String NO_AGENT = "Agent cannot connect. Ask the administrator.";
+
+    /** The instructions AI agents read (the agent autopilot add-on's agents/ folder), or null when it isn't installed. */
+    static Path agentDocs() { return has("agent-autopilot") ? folder("agent-autopilot").resolve("agents") : null; }
+
     static boolean has(String id) { AddOn a = ON.get(id); return a != null && a.problem() == null; }
 
     /** An installed add-on's folder (its own files: the drawing desk's ready-made shapes…), or a path that isn't there. */
@@ -107,6 +193,12 @@ final class AddOns {
     static Path served(String ext) {
         for (AddOn a : ON.values()) if (a.server() != null && a.problem() == null) { Path p = a.server().served().get(ext); if (p != null) return p; }
         return null;
+    }
+
+    static Map<String, Object> config() {
+        Map<String, Object> out = new LinkedHashMap<>();
+        for (AddOn a : ON.values()) if (a.server() != null && a.problem() == null) out.putAll(a.server().config());
+        return out;
     }
 
     /** The movable aspects the installed add-ons bring. */
@@ -135,7 +227,7 @@ final class AddOns {
             List<Object> scripts = new ArrayList<>(), styles = new ArrayList<>();
             for (Object s : U.list(a.manifest().get("scripts"))) scripts.add("/addons/" + a.id() + "/" + s);
             for (Object s : U.list(a.manifest().get("styles"))) styles.add("/addons/" + a.id() + "/" + s);
-            Map<String, Object> o = U.obj("id", a.id(), "name", a.name(), "folder", a.folder().getFileName().toString(), "what", U.str(a.manifest(), "what"), "scripts", scripts, "styles", styles);
+            Map<String, Object> o = U.obj("id", a.id(), "name", a.name(), "folder", dir().relativize(a.folder()).toString(), "what", U.str(a.manifest(), "what"), "scripts", scripts, "styles", styles);
             if (a.problem() != null) o.put("problem", a.problem());
             out.add(o);
         }
@@ -147,6 +239,8 @@ final class AddOns {
         AddOn a = ON.get(id);
         if (a == null || rel.isBlank()) return null;
         Path f = a.folder().resolve(rel).normalize();
-        return f.startsWith(a.folder().normalize()) && !f.startsWith(a.folder().resolve("server").normalize()) && !f.startsWith(a.folder().resolve("user-data").normalize()) && Files.isRegularFile(f) ? f : null;
+        if (!f.startsWith(a.folder().normalize()) || !Files.isRegularFile(f)) return null;
+        for (Path part : a.folder().normalize().relativize(f)) if (part.toString().equals("server") || part.toString().equals("user-data")) return null;   // (its own, or an add-on's inside it)
+        return f;
     }
 }

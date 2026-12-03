@@ -2,6 +2,8 @@
 
 This folder is for AI coding agents (Claude Code and similar) that operate Pixel Studios for its owner. Humans should read `README.md`. This file is the entry: read it, then read **only the files your task needs** (the table below). `GET /api/docs/agents` returns the whole folder as one text (`{name, text, updated}`), this file first.
 
+**Where this is:** `user-additional-features/agent autopilot/agents/` in the Pixel Studios folder (the *agent autopilot* add-on). Paths such as `user-data/`, `src/` or `README.md` in these files are from the Pixel Studios folder.
+
 Pixel Studios is a local HTTP app (Java 21 standard library only, in `src/main/java/pixelstudios/`, plus ffmpeg; `run.sh` builds it into `build/` and starts it) at `http://127.0.0.1:8765`. It stores **projects** (one site from Connections, one shape, fixed prompt words, crop and formats, Instagram/YouTube text templates) and **reels** (videos: an ordered list of **clips**, or scenes the studio makes itself). It joins the clips into `final.mp4` and can publish to the owner's **Instagram** and **YouTube**.
 
 **Since 2026-11-29:** scenes name **cards** (the video's or project's), not ticks: a scene's Images tab (`images.place / characters / things`) and BG tab (`bg.video`) take card ids. The Idea tab's "In this scene" (`image_refs`) is gone (still read as input and moved into `images`). Prefer a card with `gen` (Generate) to searching and saving pictures by hand; Compile makes what's missing first and never replaces a file the owner picked.

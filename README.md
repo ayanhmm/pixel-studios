@@ -43,7 +43,7 @@ Open the studio in **the browser where you're signed in to the video sites**, so
 | Section | What's there |
 |---|---|
 | **Home** | The front page (it opens first, and the logo at the top leads back to it): what the studio does, a few counts, and how to get started. **Take the tour** (or the **←** at the top left of any page) opens the intro page, `/intro`: the features with short clips, and **Start creating**. |
-| **Resources → Concepts** | One page with a menu at the top: **AI Scripts** (video scripts written by an AI agent, waiting for you to read, change and turn into videos) and the **Idea Board** (notes for later: a title, text, links and pictures; pin, colour-tag, search, turn one into a video). |
+| **Resources → Concepts** | One page with a menu at the top: **AI Scripts** (video scripts written by an AI agent, waiting for you to read, change and turn into videos) and the **Idea Board** (notes for later: a title, text, links and pictures; pin, colour-tag, search, turn one into a video). AI Scripts and User's instructions need the *agent autopilot* add-on. |
 | **Resources → Connections** (it was called Catalog) | One page with a menu at the top: **Video** (the 17 built-in AI sites that make video from your words, plus your own), **Clipping** (sites that cut a long video into shorts), **Captions** (sites that caption a finished video), **Audio** (music and voice sites, and voice models on this Mac; your own audio files are in Catalog → Audios) , **Images** (image sites and image models on this Mac; your own pictures are in Catalog → Images) and **Scoring** (sites and models that score what a model made against what it was meant to show; listed only for now). It opens on the part you used last. |
 | **Resources → Branding** | One page with a menu at the top: **Hashtags** and **Captions** (texts you reuse) and **Watermarks** (your own). |
 | **Resources → Catalog** | How scenes the studio makes look and move: templates, and the blocks they're made of; your audios, images and videos. Shared by every project. |
@@ -51,7 +51,7 @@ Open the studio in **the browser where you're signed in to the video sites**, so
 | **Compiling** | The build queue as a page: the video (or single scene made on this Mac, marked 🎞 with its scene) building now (its progress bar and what it's doing) and each one waiting, with its place in line, its project, when it was asked, a link to its editor and **Cancel**. It stays current while it's open. |
 | **Projects** | Your projects. Each has one site, one shape and one look. Make new videos here. Projects without a folder sit at the top; the rest are grouped in **folders** (📁), which open and close like the groups. **Drag** a project to reorder it or to move it into a folder (drop it on the folder's name) or out of one (drop it among the top projects, or on *Drop here to take it out of its folder* at the bottom); drag a folder's name to reorder folders. Under the list, **＋** makes a new project and the **folder icon** a new folder; point at a folder's name for ✎ rename and × remove (its projects move to the top; nothing is deleted). You can also pick a folder in **Edit project → Folder**. Icon-only buttons show their name when you point at them. |
 | **Dashboards → Instagram / YouTube** | Everything to do with that platform: an account menu at the top (as many accounts and channels as you like), connecting each one, what's ready to post, captions and titles, uploading, and stats. |
-| **⚙ ▾ → How to use** (top right) | The guides, on a page of their own (no left menu): How to use (this guide), Connect Instagram, Clipping projects, Idea Board, AI Scripts and For AI agents (the `agents/` folder), switched with the row at the top, each as a header card and numbered chapters you open one at a time (a preview line under each title), with contents and search. **For AI agents** only hands the job over: a ready message for an AI agent such as Claude Code, **Copy this message** and **Copy the whole guide**. The guide itself is the `agents/` folder: `agents/main.md` is the entry, and it points the agent to the one or two files its task needs (scripts, video JSON, connections, media, local models, the API…), plus the owner's instructions (`agents/user-instructions.md`) for every task. The **←** in the top bar takes you back to the page you were on. |
+| **⚙ ▾ → How to use** (top right) | The guides, on a page of their own (no left menu): How to use (this guide), Connect Instagram, Clipping projects, Idea Board, AI Scripts and For AI agents (the `user-additional-features/agent autopilot/agents/` folder), switched with the row at the top, each as a header card and numbered chapters you open one at a time (a preview line under each title), with contents and search. **For AI agents** only hands the job over: a ready message for an AI agent such as Claude Code, **Copy this message** and **Copy the whole guide**. The guide itself is the `user-additional-features/agent autopilot/agents/` folder (the agent autopilot add-on): its `main.md` is the entry, and it points the agent to the one or two files its task needs (scripts, video JSON, connections, media, local models, the API…), plus the owner's instructions (`user-instructions.md` there) for every task. The **←** in the top bar takes you back to the page you were on. |
 
 The **←** at the top left, before the app's name, goes back to the page you were on (like the browser's Back button). On the first page you open, it goes to the intro page.
 
@@ -171,7 +171,7 @@ user-data/
 - A video's folders are named after its title when it is made, and keep that name even if you rename it.
 - `.gitignore` keeps `user-data/` out of git.
 
-**App files** (not your data): `src/main/java/pixelstudios/` (the server, in Java), `run.sh` and `start.command` (build and start), `static/` (the page), `defaults/projects/` (the example projects copied in on first start), `settings.txt`, `tests/` (the test suite), this README and `agents/main.md`. `build/` holds the compiled app and can always be deleted.
+**App files** (not your data): `src/main/java/pixelstudios/` (the server, in Java), `run.sh` and `start.command` (build and start), `static/` (the page), `defaults/projects/` (the example projects copied in on first start), `settings.txt`, `tests/` (the test suite), this README and `user-additional-features/agent autopilot/agents/main.md`. `build/` holds the compiled app and can always be deleted.
 
 ---
 
@@ -239,7 +239,7 @@ Every page lists its sites in separate groups: **Your websites** (ones you added
 
 ## settings.txt: Connections sites and outside addresses
 
-Every address outside your Mac that the app uses is in **`settings.txt`**, never in the code: the port, Instagram's and YouTube's API addresses, Google's sign-in addresses, and the **catalog of sites**. Each site is one line:
+Every address outside your Mac that the app uses is in **`settings.txt`**, never in the code (an add-on's own addresses are in a `settings.txt` in its folder, e.g. the open APIs'; a line of the same name in the main file wins): the port, Instagram's and YouTube's API addresses, Google's sign-in addresses, and the **catalog of sites**. Each site is one line:
 
 ```
 videosite = Kling | https://app.klingai.com/global/ | About 66 free credits a day … watermark.
@@ -253,7 +253,7 @@ The 17 built-in sites: Kling, Seedance (Dreamina), PixVerse, Hailuo (MiniMax), G
 
 ![A site's pop-up: its limit, how much is used, and where its watermark is](/guide/site-popup.jpg)
 
-**Connections** shows each site as a small card with its logo (kept with the app in `static/site-logos/`), its plan and how much of its limit is used. Click a card to open the site in a pop-up: its notes, **Limit**, where downloads are recognised from, which projects use it, and its watermark marks. Click its icon to give it your own picture (**↺ icon** goes back to its logo; yours are kept in `user-data/connections/site-icons/`).
+**Connections** shows each site as a small card with its logo (kept with the app in `static/site-logos/`, or with its open API's folder), its plan and how much of its limit is used. Click a card to open the site in a pop-up: its notes, **Limit**, where downloads are recognised from, which projects use it, and its watermark marks. Click its icon to give it your own picture (**↺ icon** goes back to its logo; yours are kept in `user-data/connections/site-icons/`).
 
 **Limits:** every site has a limit, like *6 a day* or *2 a week*, so you know when to stop and switch sites. Defaults are estimates from each free plan (`defaults/site-limits.json`); change one in the site's pop-up if you pay for more (**Use the default** goes back; 0 = no limit; yours are kept in `user-data/connections/site-settings/`). Everything that arrives from a site counts (videos, captioned versions, pictures); **− / +** correct the count for things made outside the studio, and **Already used … Set** sets it to a number you type (uses on another device, or before you started), so the limit counts them. The counts stay current by themselves: a download that arrives, or an hour or day going by, shows within half a minute, on the cards and in an open pop-up. Day and month counts start at midnight and on the 1st; hour and week counts are the last 60 minutes and 7 days. At the limit, its card turns red and **Copy prompt & open** asks before going on.
 
@@ -424,7 +424,7 @@ Every list in the Catalog (and Catalog → Images and Audio) is **one list of ca
 - **Your own tags:** **⋮ → 🏷 Tags** on a template, a block (built-in ones too) or an audio file, and **✎** under an image. Up to 12 tags, each up to 30 characters. Tags on templates and blocks are kept in `user-data/catalog/tags.json`.
 - **Template blocks** has a **tab along the top for each kind of block** (Layouts, Backgrounds, Characters, Things, Big text, Captions, Camera, Transitions, Sound) instead of folders; each tab has its own tag filter and search.
 - **Scene voices** are in the same audio list, tagged *scene voice*: search a video's title to find its voices.
-- **Free sources open as pop-ups:** small buttons beside your files, **🔎 Wikimedia Commons** and **▶ LottieFiles** (images) and **🔎 Openverse** (audio), open the search in a pop-up; what you save lands in the list behind it.
+- **Online libraries:** **＋ Add** (images, audio or videos) → the **Online libraries** tab has a card for each free library (**Wikimedia Commons**, **Openverse**, **LottieFiles**); a card opens its search, **← All libraries** goes back, and what you save lands in the list behind it. The cards are the installed open API folders (see **Add-ons**).
 
 ### Images: pictures, SVG and code images, tags
 
@@ -549,13 +549,13 @@ The scene is made with it the next time it's made (Compile makes changed scenes 
 **Catalog → Videos** keeps short videos to play behind scenes. It's laid out like Catalog → Images: one list of cards (each shows its still and plays while the pointer is on it, with its length, quality, size and where it came from), a search box, **🏷 Filter by tag**, names you can change, tags (✎) and ✕ to remove (it asks first if a project, video or scene uses it; removed ones go to Recently deleted).
 - **New videos come in at** a **quality** you choose: **Original**, **1080p**, **720p** (good for most), **480p** (enough for a background that's darkened or blurred) or **360p** (smallest): the short side at most that many pixels. A background is usually darkened or softened anyway, so a lower quality looks the same in the scene and takes far less space. **From … s, keep … s** keeps only part of it (empty = all of it). Videos are kept as MP4 **without sound** (backgrounds play muted).
 - **Add video files…** adds MP4, MOV, WebM or M4V files from your Mac at that quality (converting can take a minute).
-- **🔎 Wikimedia Commons** opens a pop-up to search Commons' free videos (time-lapses, clouds, the sea, space, cities, old films): each result shows its length, size, licence and the sizes Commons has ready. **Save at** picks the quality; Commons keeps smaller copies of every video, and the studio downloads the smallest one that's still good enough (a 98 MB 1080p clip saved at 480p, keeping 8 seconds, came in as a 0.6 MB file in about 4 seconds). Only free-to-use licences (CC0, public domain, CC BY; share-alike only when you choose it, and saving one asks first), with the credit line kept and the tag *wikimedia commons*.
+- **＋ Add videos → Online libraries → Wikimedia Commons** searches Commons' free videos (time-lapses, clouds, the sea, space, cities, old films): each result shows its length, size, licence and the sizes Commons has ready. **Save at** picks the quality; Commons keeps smaller copies of every video, and the studio downloads the smallest one that's still good enough (a 98 MB 1080p clip saved at 480p, keeping 8 seconds, came in as a 0.6 MB file in about 4 seconds). Only free-to-use licences (CC0, public domain, CC BY; share-alike only when you choose it, and saving one asks first), with the credit line kept and the tag *wikimedia commons*.
 
 **Using them:** a project's **Default settings → Videos** and a video's **Components → Videos** list the videos they use (**＋ Add videos** opens a pop-up with a tick for each, ✕ takes one off). A scene's **BG** tab offers only those, so each project keeps its own set.
 
 **Using them in a video:** each character, place or thing in a video's **Components → Images** (or a project's **Images** tab) has **🖼**, which opens your images in a pop-up with the ones tagged with its kind first (*character*, *place*, *thing*); **＋ From your images** adds a new one straight from them. The picture is copied into the video's (or project's) images, and a rigged SVG stays rigged. A template's background block can also show one of your images (its **Picture** setting).
 
-**Wikimedia Commons** (the **🔎 Wikimedia Commons** button by your images opens it as a pop-up, in **Catalog → Images**): search the free media library behind Wikipedia (over 100 million files) and **Save** what you need into your images. Filters:
+**Wikimedia Commons** (**Catalog → Images → ＋ Add images → Online libraries → Wikimedia Commons**): search the free media library behind Wikipedia (over 100 million files) and **Save** what you need into your images. Filters:
 - **Kind of file:** SVG drawings (the default), PNG pictures, photos (JPEG), or any picture.
 - **Shape:** any, **tall** (fits 9:16 backgrounds), wide or square-ish.
 - **Licence:** only free-to-use ones are ever shown, and the **Licence** list narrows them: **Free to use** (CC0, public domain and CC BY; the default), **No credit needed** (CC0 and public domain), **CC0 only**, **Public domain only**, **CC BY only** (credit the author), **Share-alike only** (CC BY-SA, marked; saving one asks first), or **All free, with share-alike**. **Logos too** also shows files that look like a brand's **logo** (a logo can be a trademark even when the file is free), marked; saving one asks first. Files Commons marks as trademarked are never shown.
@@ -566,9 +566,9 @@ The scene is made with it the next time it's made (Compile makes changed scenes 
 
 An SVG is saved as its **code** (cleaned like any other), never as a picture of it, so it stays sharp, shows in **SVG and code images**, and a drawn character can be rigged. Each saved file keeps its licence, author, **credit line** and source page. The thumbnails come straight from Wikimedia while you search.
 
-**Openverse: free photos and illustrations** (the **🔎 Openverse** button by your images opens it as a pop-up): search hundreds of millions of openly licensed pictures (Flickr, museums, Wikimedia and more). Filters: the **kind** (photos, illustrations, artwork), the **shape** (tall fits 9:16 backgrounds), the **size**, **All licences**, and under **More filters** the file type and which sources to use or leave out. Only CC0, Public Domain and CC BY are shown unless you tick All licences. **Save** puts it in your images with its licence, credit and tags (plus **openverse**); **more like this** under a result finds similar ones. **More filters** also has **Background-less only (for props)**, as Commons does (pick PNG or SVG as the file type for more of them); results show **no background** or **has background**. Your saved pictures remember it too: choosing a picture with a background for a scene's thing or character marks it **has background** in the picker (it would show as a box).
+**Openverse: free photos and illustrations** (**Catalog → Images → ＋ Add images → Online libraries → Openverse**): search hundreds of millions of openly licensed pictures (Flickr, museums, Wikimedia and more). Filters: the **kind** (photos, illustrations, artwork), the **shape** (tall fits 9:16 backgrounds), the **size**, **All licences**, and under **More filters** the file type and which sources to use or leave out. Only CC0, Public Domain and CC BY are shown unless you tick All licences. **Save** puts it in your images with its licence, credit and tags (plus **openverse**); **more like this** under a result finds similar ones. **More filters** also has **Background-less only (for props)**, as Commons does (pick PNG or SVG as the file type for more of them); results show **no background** or **has background**. Your saved pictures remember it too: choosing a picture with a background for a scene's thing or character marks it **has background** in the picker (it would show as a box).
 
-**LottieFiles: free animations** (the **▶ LottieFiles** button by your images opens it as a pop-up, in **Catalog → Images**): search thousands of small vector animations made by real animators (a walking elephant, a spinning planet, a launching rocket) and **Save** what you need. Each result shows as a moving preview, with its size, its creator and how often it's been downloaded.
+**LottieFiles: free animations** (**Catalog → Images → ＋ Add images → Online libraries → LottieFiles**): search thousands of small vector animations made by real animators (a walking elephant, a spinning planet, a launching rocket) and **Save** what you need. Each result shows as a moving preview, with its size, its creator and how often it's been downloaded.
 - **Sort:** best match (the default), most downloaded or most liked. Search is fuzzy, so only the first results are usually on-topic: one animal or object per search works best.
 - **Left out unless you ask:** **user-interface animations** (loaders, spinners, buttons, progress bars; tick **UI animations too**), animations that look like a **brand, logo or famous character** (tick **Brands too**; they're marked and saving one asks first, because a file is only as safe as whoever uploaded it), and files over 3 MB.
 - **Tags for what you save:** like Commons; everything also gets **lottiefiles** and **animated**.
@@ -642,7 +642,7 @@ Add `data-pivot="x y"` (in the SVG's own units) to turn a part around another po
 1. **In the studio:** Catalog → Images → **＋** → **Build a character** (quick) or **Draw a character** (from scratch), above.
 2. **In a design app:** draw the character in layers, name the layers (groups) `ps-head`, `ps-eyes`, `ps-mouth-closed`, `ps-mouth-open`, `ps-arm-l`, `ps-arm-r`, `ps-leg-l`, `ps-leg-r`, export as SVG with layer names as ids, and add the file in **Catalog → Images**. Tag it *character*.
 3. **Ask an AI agent:** paste this into Claude Code, with your description:
-   > Read agents/main.md in the Pixel Studios folder, then agents/media.md, the part "SVG characters". Draw a rigged SVG character for Pixel Studios: <who: age, clothes, colours, hair>. Follow the rig exactly (ids ps-head, ps-eyes, ps-mouth-closed, ps-mouth-open with opacity 0, ps-arm-l, ps-arm-r, ps-leg-l, ps-leg-r, with data-pivot), viewBox 0 0 200 400, flat colours, no scripts or outside links. Add it with POST /api/images/code, tagged character, person, rigged.
+   > Read user-additional-features/agent autopilot/agents/main.md in the Pixel Studios folder, then user-additional-features/agent autopilot/agents/media.md, the part "SVG characters". Draw a rigged SVG character for Pixel Studios: <who: age, clothes, colours, hair>. Follow the rig exactly (ids ps-head, ps-eyes, ps-mouth-closed, ps-mouth-open with opacity 0, ps-arm-l, ps-arm-r, ps-leg-l, ps-leg-r, with data-pivot), viewBox 0 0 200 400, flat colours, no scripts or outside links. Add it with POST /api/images/code, tagged character, person, rigged.
 4. **Copy a demo one:** open its file in `user-data/media/images/library/`, change the colours or shapes, and add it again with **＋ SVG code**.
 
 **🦴 means rigged:** the character's parts are named, so scenes can move them (a skeleton). Its card says what it can do (talks, blinks, waves, walks, nods). Make any drawn character rigged in **＋ → Paste SVG code → 🦴 Make it move (rig)**, or build one with **＋ → Build a character**.
@@ -705,6 +705,8 @@ It only looks while a clip is *waiting*, only at video files (`.mp4 .mov .webm .
 
 ## AI Scripts: scripts from an AI agent
 
+> **Needs the *agent autopilot* add-on** (`user-additional-features/agent autopilot/`). Without it, this page says **"Agent cannot connect. Ask the administrator."**; what you saved stays in `user-data/`.
+
 ![AI Scripts: copy the message, your agent writes, you review and create](/guide/ai-scripts.svg)
 
 ![AI Scripts: a card per script, grouped by project](/guide/ai-scripts.jpg)
@@ -713,8 +715,8 @@ It only looks while a clip is *waiting*, only at video files (`.mp4 .mov .webm .
 
 Let an AI agent (such as Claude Code) write scripts, then decide yourself which become videos.
 
-1. Open **Resources → Concepts → AI Scripts**. Press **＋** (**Ask an AI agent for scripts**), pick the project and how many scripts you want, press **Copy message**, and paste it to your agent. It tells the agent where the rules are (`agents/main.md`) and to only write into the inbox.
-2. The agent's scripts appear in the inbox by themselves (within a couple of seconds), one card each: title, script, clip ideas, Instagram caption and YouTube text, plus the agent's **notes** (sources, doubts, questions). The left menu shows how many are waiting.
+1. Open **Resources → Concepts → AI Scripts**. Press **＋** (**Ask an AI agent for scripts**), pick the project and how many scripts you want, press **Copy message**, and paste it to your agent. It tells the agent where the rules are (`user-additional-features/agent autopilot/agents/main.md`) and to only write into the inbox.
+2. Press **⟳ Refresh** on AI Scripts to see the agent's scripts (the page doesn't look for them by itself), one card each: title, script, clip ideas, Instagram caption and YouTube text, plus the agent's **notes** (sources, doubts, questions). The left menu shows how many are waiting.
 3. Read and change anything. Pick a **Project** if the agent didn't (or named one you don't have). **Save changes** keeps your edits in the script's file for later.
 4. Then:
    - **Create & start making clips**: makes the video and starts it, like *Create & start making clips* in a project.
@@ -1230,7 +1232,7 @@ Make a folder in `user-data/models/`, put the model in it, and write a host that
 
 Or ask an AI agent. Paste this into Claude Code, with your folder and role:
 
-> Read agents/main.md in the Pixel Studios folder, then agents/local-models.md. Make a Pixel Studios host for the model in `user-data/models/<folder>/` with the role `<voice | timing | render>`: write `serve.py` (or `serve.js`) and `pixel-host.json` in that folder only, install its packages inside the folder, and test the address yourself. Don't add it to Connections; I'll do that.
+> Read user-additional-features/agent autopilot/agents/main.md in the Pixel Studios folder, then user-additional-features/agent autopilot/agents/local-models.md. Make a Pixel Studios host for the model in `user-data/models/<folder>/` with the role `<voice | timing | render>`: write `serve.py` (or `serve.js`) and `pixel-host.json` in that folder only, install its packages inside the folder, and test the address yourself. Don't add it to Connections; I'll do that.
 
 Then add it in Connections and press **Test**.
 
@@ -1268,13 +1270,13 @@ Each Python model folder has a `requirements.txt` with the exact versions used h
 
 **Your audio** (in Catalog → Audios) shows each file as a card (scene voices made for videos too, tagged *scene voice*), **← All folders** to go back): **▶** plays it (one at a time: its file is loaded only when you press ▶, and let go again when it ends or another one starts), with its kind, length and licence; the bar filters (music, sound effects, voiceovers, from Openverse, needing a credit), searches and sorts; **＋** adds files; **⋮** renames it, changes its kind or note, copies its credit, opens its source, or deletes it.
 
-**Catalog → Audios** (and **Catalog → Audios**) has an **Openverse** search (the **🔎 Openverse** button opens it as a pop-up): WordPress's free search of over 800,000 openly licensed audio files (music, sound effects, ambience). No account, and no limit in the studio (Openverse itself allows a limited number of searches an hour). Openverse is also a card in Catalog → Audios. Under **More filters**: where it comes from (Jamendo for music, Freesound for sound effects, or Wikimedia), sources to leave out, the file type, and only licences that allow commercial use and changes. Results show their genres and tags; **more like this** finds similar ones.
+**Catalog → Audios → ＋ Add audio → Online libraries → Openverse** is WordPress's free search of over 800,000 openly licensed audio files (music, sound effects, ambience). No account, and no limit in the studio (Openverse itself allows a limited number of searches an hour). Openverse is also a card in Catalog → Audios. Under **More filters**: where it comes from (Jamendo for music, Freesound for sound effects, or Wikimedia), sources to leave out, the file type, and only licences that allow commercial use and changes. Results show their genres and tags; **more like this** finds similar ones.
 
 - Type what you want (for example *temple bells*, *calm flute*, *whoosh*), choose **Music** or **Sound effects** and a length, and press **Search**. **▶** plays a result (streamed from its source only when you press it).
 - **Save** puts it in your audio with its **licence**, **creator**, **source** link and **credit line** kept beside it. Saving the same file twice doesn't make a copy.
 - **Licences:** by default only **CC0**, **Public Domain** and **CC BY** are shown: they allow monetised videos and changes (trimming, looping, lowering it under a voice). CC BY needs a credit: **📋 Copy credit** on the file, then paste it into the caption or description. Tick **All licences** to also see ones with limits (non-commercial, no changes, share-alike): they're marked ⚠, and saving one asks first.
 - Openverse asks you to double-check each licence on the source page (**source ↗**). Some openly licensed tracks are wrongly registered in YouTube's Content ID, so for monetised videos CC0 is safest.
-- The search goes from the studio to Openverse's address in `settings.txt` (`openverseApi`); the page never talks to Openverse.
+- The search goes from the studio to Openverse's address in `open apis/user-accessible-apis/openverse api/settings.txt` (`openverseApi`); the page never talks to Openverse.
 
 ## Captions: a captioned version
 
@@ -1298,13 +1300,15 @@ In **Resources → Branding**: **Hashtags** and **Captions** are two tabs of the
 
 ## User's instructions: your own rules for AI agents
 
+> **Needs the *agent autopilot* add-on** (`user-additional-features/agent autopilot/`). Without it, this page says **"Agent cannot connect. Ask the administrator."**; what you saved stays in `user-data/`. A project's **User instructions** tab and the buttons that copy a message for an agent say the same.
+
 It has two tabs (2026-11-30): **🧭 Global Instructions** (the rules below, each on or off) and **🎨 Creation style** (styles a project picks from; see the end of this section).
 
 **Resources → Concepts → User's instructions** keeps your own custom instructions for AI agents (Claude Code or any other) that you connect to the studio: how you like scripts written, projects set up and videos made. They're **cards**, grouped by topic (Language & voice, Tools & models, Pictures & media, Scripts & style, Projects & videos, Posting & safety, Other, and your own), like the Idea Board. Every topic starts closed: click one to open it.
 
 - **Your own topics** work like folders: **📁+** (next to ＋) makes one, for example *Mythology videos* or *Thumbnails*; it shows even while empty. Hover a topic of yours for **＋** (a new instruction in it), **✎** rename (its instructions follow) and **✕** remove (its instructions move to *Other*; nothing is deleted). In an instruction's **Topic** list, **＋ New topic…** makes one on the spot.
 
-- **＋ From samples** lists sample instructions that have worked well (picked from the ones made for this studio, written for anyone): tick the ones you want and they become your own cards, on, to change as you like. Ones you already have are marked. They live in `agents/sample-user-instructions.md`.
+- **＋ From samples** lists sample instructions that have worked well (picked from the ones made for this studio, written for anyone): tick the ones you want and they become your own cards, on, to change as you like. Ones you already have are marked. They live in `user-additional-features/agent autopilot/agents/sample-user-instructions.md`.
 - **Turn a card on or off** with its switch: on, agents follow it; off, they ignore it (it stays, dimmed, for later). The tab shows how many are on.
 - **＋** adds a card: a title, the instruction in plain words (one rule per card is easiest to turn on and off), its topic, and whether it's on. Click a card to edit it; its **⋮** menu duplicates or deletes it. Search, the All / On / Off filter and the sort work as on the Idea Board.
 - **How agents get them:** the studio keeps **`user-data/work/user-instructions.md`** up to date with the cards that are on, grouped by topic. The message **＋ → Ask an AI agent** gives an agent (in AI Scripts) and the one in **How to use → For AI agents** both tell it to read that file and follow every rule in it. They come before agents/main.md's defaults but never above its safety rules (passwords, posting, deleting, git).
@@ -1316,7 +1320,7 @@ It has two tabs (2026-11-30): **🧭 Global Instructions** (the rules below, eac
 **User's instructions → 🎨 Creation style** (2026-11-30) is a library of the ways you like videos made, written once and picked per project. It works like Global Instructions (folders of cards, search, ⋮ to edit, duplicate or delete, **＋ From samples**), but a style has no on/off: it counts only where a project picks it.
 
 - **Headers** are the folders: Visual style, Character design, Colour & light, Places & backgrounds, Camera & framing, Animation & motion, Narration & tone, Story & script, Music & sound, Pacing & editing, Text & captions, Thumbnails & covers. **📁+** adds your own (for example *Lettering*); yours can be renamed (projects' picks follow) or removed once empty.
-- **A style** is a title and how it's done, written like a skill: what it looks or sounds like, what to do and what never to do (as long as it needs: no length limit since 2026-12-01; the same for User's instructions). **＋ From samples** offers about 30 to start from (`agents/sample-creation-styles.md`).
+- **A style** is a title and how it's done, written like a skill: what it looks or sounds like, what to do and what never to do (as long as it needs: no length limit since 2026-12-01; the same for User's instructions). **＋ From samples** offers about 30 to start from (`user-additional-features/agent autopilot/agents/sample-creation-styles.md`).
 - **A project picks them** on its page → **User instructions → 🎨 Creation style**: one style per header, or *None: the agent chooses*; **＋** beside a header writes a new style for it. Saved at once.
 - **Skills are saved here:** ask an AI agent to "save this as a skill" (or it works out a way of making something worth reusing) and it saves it as a style card under the right header (its name shows as *from Claude*), and picks it for the project when it's for one. Rules (do this, never that) stay in Global Instructions; pictures and drawn components are images.
 - **How agents get them:** a project's picks, with each style's full text, are in `user-data/work/project-instructions/<project id>.md` (with its own instructions); the whole library is in `user-data/work/creation-styles.md`. Deleting a style takes it off the projects that picked it (it goes to Recently deleted).
@@ -1414,15 +1418,15 @@ YouTube uploads go through Google's official YouTube Data API. You make a free "
 
 The studio searches these free, open services for you, with no account, no key and no cost. Thanks to the people who run them, and to everyone who shares their work there.
 
-| Service | What it gives you | Where in the studio | Its address (in `settings.txt`) | Licences you'll see |
+| Service | What it gives you | Where in the studio | Its address (in its folder's `settings.txt`) | Licences you'll see |
 |---|---|---|---|---|
-| **[Wikimedia Commons](https://commons.wikimedia.org)** (Wikimedia Foundation) | Over 100 million free pictures, photos and SVG drawings: the library behind Wikipedia | Catalog → Images → **Wikimedia Commons** | `commonsApi` | CC0, public domain, CC BY (and CC BY-SA when you ask) |
-| **[Wikimedia Commons videos](https://commons.wikimedia.org/wiki/Category:Videos)** | Free videos (time-lapses, nature, space, cities, old films), saved at the quality you choose | Catalog → Videos → **🔎 Wikimedia Commons** | `commonsApi` | CC0, public domain, CC BY (and CC BY-SA when you ask) |
-| **[Openverse](https://openverse.org)** (WordPress) | Over 800,000 openly licensed music tracks, sound effects and ambience | Catalog → Audios → **🔎 Openverse** | `openverseApi` | CC0, public domain, CC BY (others when you ask) |
-| **[LottieFiles](https://lottiefiles.com)** | Thousands of free vector animations made by animators | Catalog → Images → **▶ LottieFiles** | `lottieApi` | Lottie Simple License |
-| **[Openverse images](https://openverse.org)** (WordPress) | Hundreds of millions of openly licensed photos and illustrations | Catalog → Images → **🔎 Openverse** | `openverseApi` | CC0, public domain, CC BY (others when you ask) |
+| **[Wikimedia Commons](https://commons.wikimedia.org)** (Wikimedia Foundation) | Over 100 million free pictures, photos and SVG drawings: the library behind Wikipedia | Catalog → Images → ＋ Add → Online libraries | `commonsApi` (wikimedia commons api) | CC0, public domain, CC BY (and CC BY-SA when you ask) |
+| **[Wikimedia Commons videos](https://commons.wikimedia.org/wiki/Category:Videos)** | Free videos (time-lapses, nature, space, cities, old films), saved at the quality you choose | Catalog → Videos → ＋ Add → Online libraries | `commonsApi` (wikimedia commons api) | CC0, public domain, CC BY (and CC BY-SA when you ask) |
+| **[Openverse](https://openverse.org)** (WordPress) | Over 800,000 openly licensed music tracks, sound effects and ambience | Catalog → Audios → ＋ Add → Online libraries | `openverseApi` (openverse api) | CC0, public domain, CC BY (others when you ask) |
+| **[LottieFiles](https://lottiefiles.com)** | Thousands of free vector animations made by animators | Catalog → Images → ＋ Add → Online libraries | `lottieApi` (lottiefiles api) | Lottie Simple License |
+| **[Openverse images](https://openverse.org)** (WordPress) | Hundreds of millions of openly licensed photos and illustrations | Catalog → Images → ＋ Add → Online libraries | `openverseApi` (openverse api) | CC0, public domain, CC BY (others when you ask) |
 
-They're also listed in **Connections → Video**, **Connections → Audio** and **Connections → Images** under **Open APIs**, with the **Hugging Face Spaces API** in **Connections → Scoring**.
+They're also listed in **Connections → Video**, **Connections → Audio** and **Connections → Images** under **Open APIs**, with the **Hugging Face Spaces API** in **Connections → Scoring**. Each library is a folder you can take out (see **Add-ons**); the **+** beside the **?** on those lists says whom to ask for more.
 
 **How to use them:**
 1. Open the search box (each starts closed), type one or two words (*tiger*, *temple bells*, *moon*), and use the filters beside it.
@@ -1499,6 +1503,19 @@ Both start out installed.
 
 The four share `user-additional-features/addon-start.sh` (each folder's `start.sh` calls it).
 
+**Agent autopilot** (`agent autopilot/`) holds the instructions an AI agent needs to operate the studio
+(`agents/`, start at `main.md`) and the whole script inbox agents hand scripts into: its server (`server/`) and the AI Scripts screen (`page/`). Without it, AI Scripts, User's instructions, a project's User instructions and the
+buttons that copy a message for an agent say **"Agent cannot connect. Ask the administrator."**
+
+**Open APIs** (the free online libraries) are add-ons too, all in **`user-additional-features/open apis/`**, with no
+window of their own. `open apis/` holds what every one needs (the search box); in `user-accessible-apis/` is one folder
+per API (`wikimedia commons api/`, `openverse api/`, `lottiefiles api/`) with what that API needs, and in its
+`user-accessible-api-functionalities/` one folder per thing it gives (`pictures/`, `videos/`, `sounds/`, `animations/`).
+All of theirs is in there: code, styles, web addresses (`settings.txt`), Connections cards and logos. Take out an API or
+one functionality and its card under **Online libraries**, its **Generate** choice and its Connections card are gone;
+files already saved from it stay (saved animations still play). A folder only loads from its proper place; put
+elsewhere it's ignored. See `open apis/README.md`.
+
 Each folder has its own `README.md`, an `addon.json` (its id, name, server class, page scripts and styles), its page
 files (`page/`), and its server code (`server/`, built with the studio). An add-on's page can also
 open inside the studio at `/addon/<id>`. What an add-on keeps when used on its own is in that add-on's own **`user-data/`**
@@ -1508,7 +1525,8 @@ example projects, captions, guides, instructions and the studio's own jobs.
 
 **Add → Online libraries** (2026-12-03): in ＋ Add images / audio / videos, the online libraries (open APIs)
 are one tab with a card each (images: Wikimedia Commons, Openverse, LottieFiles; audio: Openverse; videos: Wikimedia
-Commons); a card opens that library's search, and **← All libraries** goes back.
+Commons); a card opens that library's search, and **← All libraries** goes back. The cards are the installed folders of
+`open apis/`; the **+** beside the **?** says whom to ask for more.
 
 **The drawing desk's ready-made shapes** (2026-12-03) are packs in its folder: `drawing desk/user-readymade-shapes/<pack
 name>.json` (one file per pack, each shape's SVG inside it), read each time the desk opens, in the studio or with its start.sh. It comes

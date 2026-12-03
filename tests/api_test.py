@@ -1928,8 +1928,12 @@ def t_inbox(ctx):
         "youtube_title": "Why snow leopards can't roar", "youtube_tags": ["snow leopard", "facts"],
         "notes": "Source: snowleopard.org", "by": "Test agent", "evil": "<script>"}))
     (inbox / "broken.json").write_text("{not json")
-    # the page hears about new files without any API call
-    wait(lambda: outline()["config"]["agent_scripts"] == 2, "inbox count")
+    # nothing watches the folder (2026-12-03, Ayan): the page's Refresh button looks, and the count follows it
+    rev = outline()["rev"]
+    time.sleep(4.5)
+    assert outline()["rev"] == rev, "the inbox folder is still being watched"
+    d = ok("/api/agent-scripts/refresh", {})
+    assert len(d["scripts"]) == 2 and outline()["config"]["agent_scripts"] == 2 and outline()["rev"] != rev
     d = ok("/api/agent-scripts", method="GET")
     by = {x["name"]: x for x in d["scripts"]}
     a = by["leopard.json"]
@@ -5731,11 +5735,77 @@ def t_faces_migrate(ctx):
     run(second)
 
 
+def one_open_api_alone(ctx):
+    """Each open API, and each of its functionalities, can go on its own: here only Wikimedia Commons' videos stay (with
+    the folders they sit in), and the studio builds (run.sh) and runs."""
+    base = Path(ctx["data"]).parent / "one-api"
+    addons, app = base / "addons", base / "app"
+    real = ROOT / "user-additional-features" / "open apis"
+    api = Path("user-accessible-apis") / "wikimedia commons api"
+    for outer in (Path("."), api):   # each outer folder's own files
+        (addons / "open apis" / outer).mkdir(parents=True, exist_ok=True)
+        for x in (real / outer).iterdir():
+            if x.name in ("addon.json", "settings.txt"): shutil.copy(x, addons / "open apis" / outer / x.name)
+            elif x.name in ("server", "page", "logos"): shutil.copytree(x, addons / "open apis" / outer / x.name)
+    videos = api / "user-accessible-api-functionalities" / "videos"
+    shutil.copytree(real / videos, addons / "open apis" / videos)
+    app.mkdir(parents=True)
+    shutil.copytree(ROOT / "src", app / "src")
+    shutil.copy(ROOT / "run.sh", app / "run.sh")
+    port = 8783
+    env = {**os.environ, "PIXEL_STUDIOS_ADDONS": str(addons), "PIXEL_STUDIOS_APP": str(ROOT), "PIXEL_STUDIOS_DATA": str(base / "data"),
+           "PIXEL_STUDIOS_PORT": str(port), "PIXEL_STUDIOS_SETTINGS": str(Path(ctx["data"]).parent / "settings.txt")}
+
+    def run(check):
+        subprocess.run([str(app / "run.sh"), "--build-only"], env=env, check=True, capture_output=True, timeout=300)
+        log = open(base / "server.log", "a")
+        proc = subprocess.Popen(["java", "-cp", str(app / "build/classes"), "pixelstudios.Main"], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+        try:
+            wait(lambda: call_on(port, "GET", "/api/state")[0] == 200 or proc.poll() is not None, "one open API server start", 120)
+            check(call_on(port, "GET", "/api/state")[1])
+        finally:
+            os.killpg(proc.pid, signal.SIGTERM)
+            proc.wait(15)
+            log.close()
+
+    def videos_only(s):
+        assert [g["id"] for g in s["generators"] if g["kind"] == "search"] == ["wikimedia-commons-videos"], s["generators"]
+        assert call_on(port, "GET", "/api/commons/search?q=clouds&type=video")[0] == 200
+        assert call_on(port, "GET", "/api/commons/search?q=moon")[0] == 404 and call_on(port, "GET", "/api/openverse/search?q=flute")[0] == 404
+        mine = {x["id"] for x in s["sites"]} & {"wikimedia-commons", "wikimedia-commons-videos", "openverse", "openverse-images", "lottiefiles"}
+        assert mine == {"wikimedia-commons-videos"}, mine
+    run(videos_only)
+    # misplaced folders are ignored, by the loader and the build: an API inside another add-on, a functionality outside
+    # its holding folder (its Java would not even compile there without its API)
+    other = addons / "other tool"
+    other.mkdir()
+    (other / "addon.json").write_text('{"id": "other-tool", "name": "Other tool"}')
+    shutil.copytree(real / "user-accessible-apis" / "openverse api", other / "user-accessible-apis" / "openverse api")
+    shutil.copytree(real / "user-accessible-apis" / "openverse api" / "user-accessible-api-functionalities" / "sounds", addons / "open apis" / "sounds")
+
+    def ignored(s):
+        assert {a["id"] for a in s["addons"]} == {"open-apis-search", "wikimedia-commons-api", "wikimedia-commons-videos", "other-tool"}, [a["id"] for a in s["addons"]]
+        videos_only(s)
+    run(ignored)
+
+
 def t_addons(ctx):
     """2026-12-03 (Ayan): bigger tools are add-ons in user-additional-features/ (the voice studio). Installed: listed in
     the state, its page files served (never its server code). Absent: its routes say how to get it, voice cards keep
     their effects (checked, not applied), and the studio works."""
     st = state()
+    apis = {a["id"]: a for a in st.get("addons", []) if a["folder"] == "open apis" or a["folder"].startswith("open apis/")}
+    assert set(apis) == {"open-apis-search", "wikimedia-commons-api", "wikimedia-commons-pictures", "wikimedia-commons-videos", "openverse-api", "openverse-pictures", "openverse-sounds", "lottiefiles-api", "lottiefiles-animations"} and not any(a.get("problem") for a in apis.values()), st.get("addons")
+    assert apis["openverse-sounds"]["folder"] == "open apis/user-accessible-apis/openverse api/user-accessible-api-functionalities/sounds", apis["openverse-sounds"]["folder"]
+    for bad in ("open-apis-search/user-accessible-apis/openverse api/server/Openverse.java", "openverse-api/user-accessible-api-functionalities/sounds/server/OpenverseSounds.java"):
+        try: urllib.request.urlopen(f"http://127.0.0.1:{PORT}/addons/{urllib.parse.quote(bad)}"); raise AssertionError("served " + bad)   # (an inner add-on's server code, asked through an outer one)
+        except urllib.error.HTTPError as e: assert e.code in (404, 403), (bad, e.code)
+    icons = {x["id"]: x["icon"] for x in st["sites"]}
+    for i in ("wikimedia-commons", "wikimedia-commons-videos", "openverse", "openverse-images", "lottiefiles"):
+        assert icons[i].startswith("/addons/") and urllib.request.urlopen(f"http://127.0.0.1:{PORT}{icons[i]}").status == 200, (i, icons.get(i))
+    assert not any(w in (ROOT / "settings.txt").read_text() for w in ("commonsApi", "openverseApi", "lottieApi", "wikidataApi", "Openverse |", "LottieFiles |")), "an open API's line is back in settings.txt"
+    one_open_api_alone(ctx)
+    assert [g["id"] for g in st["generators"] if g["kind"] == "search"] == ["wikimedia-commons", "openverse-images", "lottiefiles", "wikimedia-commons-videos"], st["generators"]
     vs = next((a for a in st.get("addons", []) if a["id"] == "voice-studio"), None)
     assert vs and vs["scripts"] == ["/addons/voice-studio/page/voice-studio.js"] and not vs.get("problem"), st.get("addons")
     base = f"http://127.0.0.1:{PORT}"
@@ -5760,7 +5830,10 @@ def t_addons(ctx):
     # an add-on's page script declares nothing the studio's page already does (one page, one global scope)
     top = lambda t: set(re.findall(r"^(?:const|let|var|function|async function|class)\s+([A-Za-z_$][\w$]*)", t, re.M))
     core = top((ROOT / "static" / "app.js").read_text())
-    for f in (ROOT / "user-additional-features").glob("*/page/*.js"):
+    pages = list((ROOT / "user-additional-features").glob("**/page/*.js"))
+    assert "ai-scripts.js" in {f.name for f in pages}
+    assert {"search.js", "openverse-sounds.js", "openverse-pictures.js", "lottiefiles-animations.js", "commons-pictures.js", "commons-videos.js", "commons-shared.js"} <= {f.name for f in pages}
+    for f in pages:
         assert not (top(f.read_text()) & core), (f.name, top(f.read_text()) & core)
     # a studio without it (its folder absent): the same build, another add-ons folder
     port = 8783
@@ -5779,6 +5852,28 @@ def t_addons(ctx):
         stc, d = call_on(port, "POST", "/api/voice-studio/render", {"pieces": []})
         d = json.loads(d) if isinstance(d, str) else d
         assert stc == 404 and "isn't installed" in d["error"], (stc, d)
+        for method, path in (("GET", "/api/commons/search?q=moon"), ("GET", "/api/openverse/search?q=flute"), ("GET", "/api/lottie/search?q=cat"), ("POST", "/api/videos/commons")):
+            stc, d = call_on(port, method, path, {} if method == "POST" else None)
+            d = json.loads(d) if isinstance(d, str) else d
+            assert stc == 404, (path, stc, d)
+        assert not [g for g in s2["generators"] if g["kind"] == "search"], s2["generators"]
+        assert not {x["id"] for x in s2["sites"]} & {"wikimedia-commons", "wikimedia-commons-videos", "openverse", "openverse-images", "lottiefiles"}, "a removed open API keeps its Connections card"
+        anim = data / "media" / "images" / "lottie"   # a saved animation is still served without its open API
+        anim.mkdir(parents=True, exist_ok=True)
+        (anim / "kept.json").write_text("{}")
+        assert urllib.request.urlopen(f"http://127.0.0.1:{port}/user-data/media/images/lottie/kept.json").status == 200
+        for method, path in (("POST", "/api/agent-scripts"), ("POST", "/api/agent-scripts/refresh")):
+            stc, d = call_on(port, method, path, {"title": "x"})
+            d = json.loads(d) if isinstance(d, str) else d
+            assert stc == 404 and d["error"] == "Agent cannot connect. Ask the administrator.", (path, stc, d)
+        assert "agent_scripts" not in s2["config"], s2["config"]
+        for path in ("/api/docs/agents", "/api/agent-scripts"):
+            stc, d = call_on(port, "GET", path)
+            d = json.loads(d) if isinstance(d, str) else d
+            assert stc == 404 and d["error"] == "Agent cannot connect. Ask the administrator.", (stc, d)
+        for path in ("/api/instructions/samples", "/api/styles/samples"):
+            stc, d = call_on(port, "GET", path)
+            assert stc == 200 and (json.loads(d) if isinstance(d, str) else d)["samples"] == [], (path, stc, d)
         stc, pr = call_on(port, "POST", "/api/projects", {"name": "No add-ons", "topic": "t", "site": "kling", "format": "vertical"})
         stc, d = call_on(port, "POST", "/api/projects", {"id": pr["id"], "voices": [{"name": "Deep", "effects": {"voice": {"pitch": 40}}}]})
         d = json.loads(d) if isinstance(d, str) else d
@@ -6189,7 +6284,10 @@ def main():
                  "googleRevoke": f"http://127.0.0.1:{G_PORT}/revoke", "youtubeApi": f"http://127.0.0.1:{G_PORT}/yt",
                  "youtubeUpload": f"http://127.0.0.1:{G_PORT}/upload", "youtubeThumbnail": f"http://127.0.0.1:{G_PORT}/thumb", "openverseApi": f"http://127.0.0.1:{OV_PORT}/v1",
                  "commonsApi": f"http://127.0.0.1:{CM_PORT}/w/api.php", "wikidataApi": f"http://127.0.0.1:{CM_PORT}/wikidata", "lottieApi": f"http://127.0.0.1:{LT_PORT}/graphql"}.items():
+        found = any(line.split("=")[0].strip() == k for line in settings.splitlines())
         settings = "\n".join(f"{k} = {v}" if line.split("=")[0].strip() == k else line for line in settings.splitlines())
+        if not found:   # an add-on's own address (the open APIs'): a line here wins over its folder's, so no test goes outside
+            settings += f"\n{k} = {v}"
     (tmp / "settings.txt").write_text(settings)
     videos = {"tall": make_video(tmp / "tall.mp4", 720, 1280, 3, audio=True, rate=24),
               "wide": make_video(tmp / "wide.mp4", 1280, 720, 3, audio=False, rate=25)}

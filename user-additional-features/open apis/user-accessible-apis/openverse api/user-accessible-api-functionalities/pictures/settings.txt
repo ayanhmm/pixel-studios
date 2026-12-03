@@ -1,0 +1,4 @@
+# Openverse pictures: its own web addresses and Connections card, read with the studio's settings.txt
+# (a line of the same name there wins). Change an address here; restart the studio.
+
+imageapi = Openverse images | https://openverse.org/search/image | Hundreds of millions of openly licensed photos and illustrations (Flickr, museums, Wikimedia and more). Search and save them in Catalog > Images > Openverse (no account, no key): only CC0, public domain and CC BY unless you ask, with the credit line kept. | | free | https://api.openverse.org/v1/images/?q=cat&page_size=1

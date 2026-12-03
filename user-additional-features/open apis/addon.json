@@ -1,0 +1,8 @@
+{
+  "id": "open-apis-search",
+  "name": "Open APIs",
+  "what": "What every open API here needs (the search box they're all made with). The APIs are in user-accessible-apis/.",
+  "holds": "user-accessible-apis",
+  "scripts": ["page/search.js"],
+  "styles": ["page/search.css"]
+}

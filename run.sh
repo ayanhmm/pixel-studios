@@ -14,7 +14,22 @@ JAVA="${JAVA_HOME:+$JAVA_HOME/bin/}java"
 # an add-on folder added or taken away changes the list, so it's built again. (Folder names may have spaces.)
 STAMP=build/classes/.built
 ADDONS_DIR="${PIXEL_STUDIOS_ADDONS:-user-additional-features}"
-sources() { find src/main/java -name '*.java'; [ -d "$ADDONS_DIR" ] && find "$ADDONS_DIR" -path '*/server/*.java'; return 0; }
+# Only add-ons in their proper places are built (the same rule as AddOns.folders): directly in the add-ons folder, or
+# directly in the "user-accessible-…" folder such an add-on's addon.json "holds", and so on down.
+addon_sources() {
+  [ -f "$1/addon.json" ] || return 0
+  [ -d "$1/server" ] && find "$1/server" -name '*.java'
+  local held inner
+  held="$(sed -n 's/.*"holds"[[:space:]]*:[[:space:]]*"\(user-accessible-[a-z-]*\)".*/\1/p' "$1/addon.json")"
+  [ -n "$held" ] && for inner in "$1/$held"/*/; do addon_sources "${inner%/}"; done
+  return 0
+}
+sources() {
+  find src/main/java -name '*.java'
+  local d
+  for d in "$ADDONS_DIR"/*/; do addon_sources "${d%/}"; done
+  return 0
+}
 LIST="$(sources | sort)"
 if [ ! -f "$STAMP" ] || [ "$LIST" != "$(cat build/classes/.sources 2>/dev/null)" ] \
    || [ -n "$(find src -name '*.java' -newer "$STAMP" 2>/dev/null)" ] \

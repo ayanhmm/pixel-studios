@@ -17,7 +17,7 @@ import java.util.Map;
  * <p>Limits come from defaults/site-limits.json (estimated from each free plan); the owner's own (for a subscription)
  * are kept in user-data/catalog/site-settings/&lt;id&gt;.json. {count: 0} means no limit. Usage is every video, captioned version
  * or picture that arrived from the site, plus what the owner adds by hand, in user-data/catalog/site-usage/&lt;id&gt;.json.
- * Icons: the owner's own (user-data/catalog/site-icons/), else the site's logo kept with the app (static/site-logos/&lt;id&gt;.png).
+ * Icons: the owner's own (user-data/catalog/site-icons/), else the site's logo kept with the app (static/site-logos/&lt;id&gt;.png) or with its add-on (logos/).
  */
 final class Sites {
     private Sites() {}
@@ -125,7 +125,7 @@ final class Sites {
         o.put("used", used(id, U.str(l, "per").isEmpty() ? "day" : U.str(l, "per")));
         String own = U.str(U.map(Store.SITE_SETTINGS.get(id)), "icon");
         o.put("icon", !own.isEmpty() && Files.isRegularFile(Config.UD.resolve(own)) ? "/user-data/" + own
-                : Files.isRegularFile(Config.STATIC.resolve("site-logos").resolve(id + ".png")) ? "/site-logos/" + id + ".png" : "");
+                : Files.isRegularFile(Config.STATIC.resolve("site-logos").resolve(id + ".png")) ? "/site-logos/" + id + ".png" : AddOns.logo(id));
         o.put("icon_own", !own.isEmpty());
         Object t = U.map(Store.SITE_SETTINGS.get(id)).get("last_test");
         if (t != null) o.put("last_test", t);

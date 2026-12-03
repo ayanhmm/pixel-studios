@@ -24,7 +24,8 @@ import java.util.regex.Pattern;
  * notes?, by?, language?, voice?, subtitles?, template?, music_mood?, maker?, camera?, story_items?: [{kind, name, notes}]}.
  * A scene is a line of text (the idea) or {visual, narration, characters, places, things, on_screen_text, camera, length, maker}
  * (see Scenes). Agents may write the file themselves (the studio needn't be running) or POST /api/agent-scripts.
- * Nothing becomes a video until the owner presses Create in the Script inbox.
+ * Nothing becomes a video until the owner presses Create in the Script inbox. The folder isn't watched (2026-12-03,
+ * Ayan): the AI Scripts page reads it when asked, with its Refresh button (POST /api/agent-scripts/refresh).
  */
 public final class AgentScripts {
     private AgentScripts() {}
@@ -49,28 +50,6 @@ public final class AgentScripts {
     }
 
     static int count() { return files().size(); }
-
-    /** Every 2 s: if an agent added, changed or removed a file, count it as a change so the page's badge updates. */
-    static void startWatching() {
-        U.daemon(() -> {
-            String last = signature();
-            while (true) {
-                U.sleep(2);
-                String now = signature();
-                if (!now.equals(last)) { last = now; Store.REV.incrementAndGet(); }
-            }
-        });
-    }
-
-    /** A cheap fingerprint of the inbox (names, sizes and times), so the page hears about files an agent drops in. */
-    static String signature() {
-        StringBuilder sb = new StringBuilder();
-        for (Path f : files()) {
-            try { sb.append(f.getFileName()).append(Files.size(f)).append(Files.getLastModifiedTime(f).toMillis()).append(';'); }
-            catch (IOException ignored) { /* gone meanwhile */ }
-        }
-        return sb.toString();
-    }
 
     /** One file as the page sees it: the cleaned script, or an error the owner can read. */
     static Map<String, Object> read(Path f) {
@@ -154,17 +133,19 @@ public final class AgentScripts {
         Store.REV.incrementAndGet();
     }
 
+    private static Api.Resp list() {
+        List<Object> out = new ArrayList<>();
+        for (Path f : files()) out.add(read(f));
+        return Api.Resp.ok(U.obj("scripts", out, "folder", dir().toString()));
+    }
+
     /** /api/agent-scripts routes (called under Store.LOCK). */
     static Api.Resp route(Api.Req q) throws IOException {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("agent-scripts")) return null;
         String m = q.method();
         Map<String, Object> body = q.body();
-        if (p.size() == 1 && m.equals("GET")) {
-            List<Object> list = new ArrayList<>();
-            for (Path f : files()) list.add(read(f));
-            return Api.Resp.ok(U.obj("scripts", list, "folder", dir().toString()));
-        }
+        if (p.size() == 1 && m.equals("GET")) return list();
         if (p.size() == 1 && m.equals("POST")) {   // an agent hands in a script through the API
             Map<String, Object> s = clean(body);
             if (U.str(s, "title").isEmpty() && U.str(s, "script").isEmpty() && U.list(s.get("prompts")).isEmpty())
@@ -176,6 +157,7 @@ public final class AgentScripts {
             Store.writeJson(dir().resolve(name), s);
             return Api.Resp.ok(read(dir().resolve(name)));
         }
+        if (p.size() == 2 && m.equals("POST") && p.get(1).equals("refresh")) return list();   // the owner's Refresh button: look again
         if (p.size() < 2) return null;
         Path f = file(p.get(1));
         if (f == null) return Api.Resp.err(404, "That script isn't in the inbox any more.");

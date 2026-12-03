@@ -1,0 +1,7 @@
+{
+  "id": "lottiefiles-animations",
+  "name": "LottieFiles animations",
+  "what": "Free animations from LottieFiles (no account or key): search and save them as pictures that move in scenes; Generate can fetch them. Saved ones play without this folder.",
+  "server": "pixelstudios.LottieAddOn",
+  "scripts": ["page/lottiefiles-animations.js"]
+}

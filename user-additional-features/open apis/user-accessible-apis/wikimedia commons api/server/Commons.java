@@ -16,31 +16,21 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Wikimedia Commons (the free media library behind Wikipedia, no account or key): find SVG drawings, photos and other
- * pictures and save one into your images (Catalog → Images) with its licence, author, credit line and source page.
+ * What the two Wikimedia Commons folders (pictures, videos) share: its address ({@code commonsApi}, in this folder's
+ * settings.txt), the search with its licences and filters, and reading a result. The studio itself has none of it.
  *
- * <p>Its address is {@code commonsApi} in settings.txt (the MediaWiki API). Searches and downloads are made by the
- * studio (never the page), outside the lock. Only free-to-use licences are offered: CC0, public domain and CC BY by
- * default; CC BY-SA (share-alike) when asked for, marked, and saved only when the owner says so. Anything else (GFDL
- * only, unknown, fair use) is never shown or saved. An SVG is saved as its code (cleaned, see {@link Images#cleanSvg}),
- * never as a picture of it.
- *
- * <p>GET /api/commons/search?q=&amp;type=svg|photo|png|any&amp;shape=any|tall|wide|square&amp;license=&amp;logos=1&amp;offset=
+ * <p>GET /api/commons/search?q=&amp;type=svg|photo|png|any|video&amp;shape=any|tall|wide|square&amp;license=&amp;logos=1&amp;offset=
  * and the narrower filters Commons' own search understands: quality=quality|featured, minw=, minh= (pixels), cat= (a
  * category; deep=1 takes its sub-categories too, falling back to the category alone when that's too big), depicts=Q…
  * (a Wikidata item the picture shows), plain=1 (leave out diagrams, maps, charts and logos), not=word,word (leave out).
- * type=video finds videos (each with its duration and the qualities it can be saved at; saved by {@link Videos}).
- * GET /api/commons/depicts?q= finds Wikidata items by name for depicts=. POST /api/commons/save {title, tags?, allow?: true}.
+ * Only free-to-use licences are offered: CC0, public domain and CC BY by default; CC BY-SA when asked for and marked.
  */
 final class Commons {
     private Commons() {}
 
-    static final long MAX_BYTES = 25L * 1024 * 1024;
-    private static final String UA = "PixelStudios/1.0 (local video studio app)";
-    private static final HttpClient CLIENT = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).connectTimeout(Duration.ofSeconds(20)).build();
+    static final String UA = "PixelStudios/1.0 (local video studio app)";
+    static final HttpClient CLIENT = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).connectTimeout(Duration.ofSeconds(20)).build();
     private static final String META = "LicenseShortName|License|LicenseUrl|Artist|Credit|ObjectName|AttributionRequired|UsageTerms|Restrictions|Categories|ImageDescription";
-    static String wikidata() { return Config.get("wikidataApi").replaceAll("/+$", ""); }
-
     static String api() { return Config.get("commonsApi").replaceAll("/+$", ""); }
 
     /** A licence as a short code: cc0, pd, by, by-sa, or "" when it isn't one the studio offers. */
@@ -96,13 +86,7 @@ final class Commons {
     }
 
     /** One video's page from Commons (videoinfo with its ready-made copies), or null. */
-    static Map<String, Object> videoPage(String title) throws Net.PubError {
-        Map<String, Object> d = getJson(videoQuery("&titles=" + Net.enc(title)));
-        List<Map<String, Object>> pages = U.maps(U.map(d.get("query")).get("pages"));
-        return pages.isEmpty() ? null : pages.get(0);
-    }
-
-    private static String videoQuery(String extra) {
+    static String videoQuery(String extra) {
         return api() + "?action=query&format=json&formatversion=2&prop=videoinfo&viprop=url%7Cmime%7Csize%7Cextmetadata%7Cderivatives&viurlwidth=320&viextmetadatafilter=" + Net.enc(META) + extra;
     }
 
@@ -139,22 +123,7 @@ final class Commons {
         return f.toString();
     }
 
-    /** Wikidata items by name, for depicts= (a picture that shows this). */
-    static Api.Resp depicts(Map<String, String> q) {
-        String words = q.getOrDefault("q", "").strip();
-        if (words.isEmpty() || words.length() > 100) return Api.Resp.err(400, "Type what the picture should show.");
-        if (wikidata().isEmpty()) return Api.Resp.err(400, "wikidataApi isn't set in settings.txt.");
-        try {
-            Map<String, Object> d = getJson(wikidata() + "?action=wbsearchentities&format=json&language=en&uselang=en&type=item&limit=8&search=" + Net.enc(words));
-            List<Object> out = new ArrayList<>();
-            for (Map<String, Object> x : U.maps(d.get("search"))) out.add(U.obj("id", U.str(x, "id"), "label", U.str(x, "label"), "description", U.str(x, "description")));
-            return Api.Resp.ok(U.obj("results", out));
-        } catch (Net.PubError | RuntimeException e) {
-            return Api.Resp.err(502, "Couldn't look it up on Wikidata: " + e.getMessage());
-        }
-    }
-
-    private static Map<String, Object> getJson(String url) throws Net.PubError {
+    static Map<String, Object> getJson(String url) throws Net.PubError {
         Net.Res r = Net.request("GET", url, Map.of("Accept", "application/json", "User-Agent", UA), null, 30);
         if (r.status() == 429) throw new Net.PubError("Wikimedia Commons says too many searches for now. Try again in a minute.");
         if (r.status() != 200) throw new Net.PubError("Wikimedia Commons answered " + r.status() + ".");
@@ -163,7 +132,7 @@ final class Commons {
         return U.map(m);
     }
 
-    private static String query(String extra) {
+    static String query(String extra) {
         return api() + "?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=url%7Cmime%7Csize%7Cextmetadata&iiurlwidth=320&iiextmetadatafilter=" + Net.enc(META) + extra;
     }
 
@@ -223,50 +192,6 @@ final class Commons {
                     "searched", (words + mime + narrow).strip(), "note", note));
         } catch (Net.PubError | RuntimeException e) {
             return Api.Resp.err(502, "Couldn't search Wikimedia Commons: " + e.getMessage());
-        }
-    }
-
-    static Api.Resp save(Map<String, Object> body) {
-        String title = U.str(body, "title").strip();
-        if (!title.startsWith("File:") || title.length() > 300 || title.contains("|")) return Api.Resp.err(400, "Pick a result to save.");
-        List<Object> tags = Library.tags(body.get("tags"));
-        if (tags == null) return Api.Resp.err(400, Library.TAGS_ERROR);
-        synchronized (Store.LOCK) {   // saved before: the same picture
-            for (Map<String, Object> x : Store.IMAGES.values())
-                if (U.str(x, "commons_title").equals(title)) return Api.Resp.ok(U.obj("image", Library.imageOut(x), "existing", true));
-        }
-        Path tmp = null;
-        try {
-            Map<String, Object> d = getJson(query("&titles=" + Net.enc(title)));   // its details from Commons itself, not from the page
-            List<Map<String, Object>> pages = U.maps(U.map(d.get("query")).get("pages"));
-            Map<String, Object> o = pages.isEmpty() ? null : out(pages.get(0));
-            if (o == null) return Api.Resp.err(400, "Its licence isn't one the studio uses (only CC0, public domain, CC BY and, when you allow it, CC BY-SA).");
-            if (!U.truthy(o, "safe") && !U.truthy(body, "allow"))
-                return Api.Resp.err(400, "Its licence (" + U.str(o, "license_name") + ") is share-alike: " + U.str(o, "warning") + " Save it anyway only if that's fine for this use.");
-            boolean svg = U.str(o, "mime").equals("image/svg+xml");
-            String ext = svg ? ".svg" : switch (U.str(o, "mime")) { case "image/png" -> ".png"; case "image/jpeg" -> ".jpg"; case "image/webp" -> ".webp"; case "image/gif" -> ".gif"; default -> ""; };
-            if (ext.isEmpty()) return Api.Resp.err(400, "It isn't a picture the studio can use (" + U.str(o, "mime") + ").");
-            String src = U.str(o, "url");
-            if (!src.startsWith("https://") && !src.startsWith("http://")) return Api.Resp.err(400, "Wikimedia Commons has no file for this one.");
-            tmp = Files.createTempFile("pixel-commons-", ext);
-            HttpResponse<InputStream> r = CLIENT.send(HttpRequest.newBuilder(URI.create(src)).timeout(Duration.ofSeconds(120)).header("User-Agent", UA).GET().build(), HttpResponse.BodyHandlers.ofInputStream());
-            if (r.statusCode() != 200) return Api.Resp.err(502, "Its file couldn't be downloaded (" + r.statusCode() + ").");
-            long limit = svg ? Images.SVG_MAX : MAX_BYTES;
-            Net.copyCapped(r.body(), tmp, limit, "over " + (limit / 1_000_000) + " MB");
-            synchronized (Store.LOCK) {
-                String saved = svg ? Images.saveSvg(Layout.dir("images").resolve("library"), Files.readString(tmp), U.str(o, "name"))   // its code, cleaned
-                        : Images.save(tmp, "x" + ext, "library", U.str(o, "name"), 2048);
-                Map<String, Object> img = Library.addImage(U.str(o, "name"), saved, "commons", tags);
-                for (String k : List.of("license", "license_name", "license_url", "creator", "credit", "landing")) img.put(k, o.get(k));
-                img.put("commons_title", title);
-                if (!U.truthy(o, "safe")) img.put("license_warning", U.str(o, "warning"));
-                Library.saveImageAndIndex(img);
-                return Api.Resp.ok(U.obj("image", Library.imageOut(img), "existing", false));
-            }
-        } catch (Net.PubError | IOException | InterruptedException | RuntimeException e) {
-            return Net.saveFailed(e, "Wikimedia Commons");
-        } finally {
-            U.deleteQuietly(tmp);
         }
     }
 }

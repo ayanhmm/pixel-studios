@@ -16,7 +16,7 @@ public final class Config {
     private Config() {}
 
     public static final List<String> KEYS = List.of("graphApi", "graphUpload", "graphVersion", "googleAuth", "googleToken",
-            "googleRevoke", "youtubeScopes", "youtubeApi", "youtubeUpload", "youtubeWatchUrl", "youtubeShortsUrl", "openverseApi", "commonsApi", "wikidataApi");
+            "googleRevoke", "youtubeScopes", "youtubeApi", "youtubeUpload", "youtubeWatchUrl", "youtubeShortsUrl");
 
     public static Path APP, STATIC, DEFAULTS, SETTINGS_TXT, UD;
     public static int PORT;
@@ -41,21 +41,30 @@ public final class Config {
         TOOL = env("PIXEL_STUDIOS_TOOL", "");
         CHUNK = Integer.parseInt(env("PIXEL_STUDIOS_CHUNK", String.valueOf(8 * 1024 * 1024)));
         if (!Files.exists(SETTINGS_TXT)) fail("Missing " + SETTINGS_TXT);
+        read(SETTINGS_TXT, false);
+        // an add-on's own settings.txt (the open APIs' addresses and Connections cards), the studio's own lines winning
+        for (Path f : AddOns.folders()) if (Files.isRegularFile(f.resolve("settings.txt"))) read(f.resolve("settings.txt"), true);
+        String port = env("PIXEL_STUDIOS_PORT", VALUES.getOrDefault("port", "8765"));
+        PORT = Integer.parseInt(port.isEmpty() ? "8765" : port);
+    }
+
+    private static void read(Path file, boolean addOn) {
+        String where = addOn ? APP.relativize(file.toAbsolutePath().normalize()).toString() : "settings.txt";
         List<String> lines;
-        try { lines = Files.readAllLines(SETTINGS_TXT); } catch (IOException e) { throw new IllegalStateException(e); }
+        try { lines = Files.readAllLines(file); } catch (IOException e) { throw new IllegalStateException(e); }
         int n = 0;
         for (String raw : lines) {
             n++;
             String line = raw.strip();
             if (line.isEmpty() || line.startsWith("#")) continue;
             int eq = line.indexOf('=');
-            if (eq < 0) fail("settings.txt line " + n + ": expected 'name = value'");
+            if (eq < 0) fail(where + " line " + n + ": expected 'name = value'");
             String key = line.substring(0, eq).strip(), val = line.substring(eq + 1).strip();
             if (SITE_KEYS.containsKey(key)) {   // a site in Connections: video, clipping, captions, audio, images or scoring (a website or an open API)
                 String[] parts = val.split("\\|", -1);
                 for (int i = 0; i < parts.length; i++) parts[i] = parts[i].strip();
                 if (parts.length < 2 || !parts[1].startsWith("https://"))
-                    fail("settings.txt line " + n + ": " + key + " = Name | https://address | note | extra download domains | plan");
+                    fail(where + " line " + n + ": " + key + " = Name | https://address | note | extra download domains | plan");
                 Map<String, Object> site = U.obj("id", U.slug(parts[0], "item"), "name", parts[0], "url", parts[1],
                         "note", parts.length > 2 ? parts[2] : "",
                         "domains", U.splitDomains(parts.length > 3 ? parts[3] : ""),
@@ -64,13 +73,11 @@ public final class Config {
                 if (KEY_MEDIA.containsKey(key)) site.put("media", List.of(KEY_MEDIA.get(key)));   // which media a scorer or remover works on
                 if (parts.length > 5 && parts[5].startsWith("https://")) site.put("test", parts[5]);   // an open API's Test address
                 if (parts.length > 6 && parts[6].startsWith("{")) site.put("test_body", parts[6]);    // and what it sends (JSON: then it's a POST)
-                BUILTIN_SITES.put((String) site.get("id"), site);
+                if (addOn) BUILTIN_SITES.putIfAbsent((String) site.get("id"), site); else BUILTIN_SITES.put((String) site.get("id"), site);
             } else {
-                VALUES.put(key, val);
+                if (addOn) VALUES.putIfAbsent(key, val); else VALUES.put(key, val);
             }
         }
-        String port = env("PIXEL_STUDIOS_PORT", VALUES.getOrDefault("port", "8765"));
-        PORT = Integer.parseInt(port.isEmpty() ? "8765" : port);
     }
 
     /** The folder holding settings.txt: found from where the compiled code lives (…/build/classes), so the studio

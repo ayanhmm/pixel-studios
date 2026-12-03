@@ -1,0 +1,7 @@
+{
+  "id": "wikimedia-commons-videos",
+  "name": "Wikimedia Commons videos",
+  "what": "Free videos from Wikimedia Commons (no account or key): search and save them at the quality you choose, with their licence and credit; Generate can fetch them.",
+  "server": "pixelstudios.CommonsVideosAddOn",
+  "scripts": ["page/commons-videos.js"]
+}

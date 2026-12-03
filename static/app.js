@@ -397,7 +397,7 @@ function resetFolds() {   // a new page: every section closed again
   for (const k in FOLD_STATE) delete FOLD_STATE[k];
   KEEP_OPEN.clear(); openDetails.clear(); openMarks.clear();
   for (const k in SEARCH) delete SEARCH[k];
-  inboxOpenIdea = "";
+  addOn("agent-autopilot")?.reset();
 }
 function render() {
   if (!PAGES.includes(view.page) && !projectOf(view.page)) view.page = "home";
@@ -616,246 +616,19 @@ function foldCards() {
 // RULE: every entry in the left menu has a logo. Pass one: appIcon("<name>") for the app's own pages
 // (a file in static/icons/, part of the website, never user data), avatar(project) for projects
 // (the only pictures the user sets), platformIcon(platform) for dashboards.
-// ------------------------------------------------------------ Script inbox: scripts AI agents wrote, for you to review
-// Files in user-data/work/agent-scripts/. Fetched only while this page is open; your changes stay in the form (inboxDraft)
-// until you press Save changes or Create.
-const inbox = { rev: -1, list: null, folder: "" };
-const inboxDraft = {};
-const INBOX_FIELDS = ["project", "title", "script", "prompts", "caption", "youtube_title", "youtube_description", "youtube_tags"];
-async function loadInbox() {
-  const want = REV;
-  inbox.rev = want;
-  try {
-    const d = await fetch("/api/agent-scripts").then((r) => r.json());
-    inbox.list = d.scripts || [];
-    inbox.folder = d.folder || "";
-  } catch { inbox.list = inbox.list || []; }
-  for (const k of Object.keys(inboxDraft)) if (!inbox.list.some((x) => x.name === k)) delete inboxDraft[k];
-  if (view.page === "inbox" && !typing()) renderInbox();
-}
-function inboxValue(x, k) {
-  const d = inboxDraft[x.name];
-  if (d && k in d) return d[k];
-  if (k === "prompts") return (x.prompts || []).map((p) => typeof p === "string" ? { visual: p } : { ...p });   // each scene as an object
-  if (k === "images") return (x.images || []).map((y) => ({ ...y }));
-  if (SS_KEYS.includes(k)) return x[k] ?? null;
-  return x[k] || "";
-}
-let inboxOpenIdea = "";   // "<file>#<n>": a clip idea just added, shown open
-// Titles already used in this project: its videos, and scripts waiting in the inbox for it (so an agent doesn't repeat them).
-function existingTitles(pid) {
-  const seen = new Set();
-  return [...S.reels.filter((r) => r.project_id === pid).map((r) => r.title), ...(inbox.list || []).filter((x) => x.ok !== false && (!x.project || x.project === pid)).map((x) => x.title)]
-    .map((t) => String(t || "").trim()).filter((t) => t && !seen.has(t.toLowerCase()) && seen.add(t.toLowerCase()));
-}
-function handoffText() {
-  const pid = prefs.inboxProject || S.projects[0]?.id || "";
-  const n = prefs.inboxCount || 5;
-  const p = projectOf(pid);
-  return `Read agents/main.md in "${S.config?.app_dir || "the Pixel Studios folder"}" and the files it points to for writing scripts (agents/scripts.md), and my instructions in user-data/work/user-instructions.md (follow every one there). `
-    + `Then write ${n} video script${n === 1 ? "" : "s"} for my "${p ? p.name : "…"}" project${p ? ` (id ${p.id}: ${p.topic || ""})` : ""} into the script inbox. `
-    + `Give each a title, a short voiceover script, 3 to 6 clip ideas, an Instagram caption and YouTube text. `
-    + `Only write to the inbox: don't create videos, change anything else or upload.`
-    + (existingTitles(pid).length ? ` These videos already exist or are waiting in the inbox, so don't repeat them or make near-copies of them: `
-      + existingTitles(pid).slice(0, 80).map((t) => `"${t}"`).join("; ") + "." : "");
-}
-
-const INBOX_SORTS = { newest: ["Newest first", (a, b) => (b.modified || "").localeCompare(a.modified || "")], oldest: ["Oldest first", (a, b) => (a.modified || "").localeCompare(b.modified || "")],
-  title: ["Title A–Z", (a, b) => String(a.title || a.name).localeCompare(String(b.title || b.name))] };
-const INBOX_FILTERS = { all: ["All", () => true], ideas: ["With scenes", (x) => x.ok && (x.prompts || []).length > 0], notes: ["With agent's notes", (x) => !!x.notes],
-  noproject: ["No project", (x) => x.ok && !projectOf(inboxValue(x, "project"))], broken: ["Can't be read", (x) => !x.ok] };
+// ---- Agent autopilot (2026-12-03, Ayan): the files an AI agent reads are an add-on; without it, what's for agents says so.
+const NO_AGENT = "Agent cannot connect. Ask the administrator.";
+const AGENT_DOCS = "user-additional-features/agent autopilot/agents";
+const agentsOn = () => (S.addons || []).some((a) => a.id === "agent-autopilot" && !a.problem);
+const noAgent = (title) => `<div class="card"><h2>${title}</h2><div class="empty">${NO_AGENT}</div></div>`;
+function noAgentPage(title) { $("#main").innerHTML = noAgent(title); pageTabs(); }
+// ---- Concepts → AI Scripts: the screen is the agent autopilot add-on's (its page/ai-scripts.js, 2026-12-03)
 function renderInbox() {
-  if (inbox.rev !== REV) loadInbox();
-  const list = inbox.list;
-  const ctl = list ? cardControls("inbox", INBOX_SORTS, INBOX_FILTERS, list, (x) => [x.title, x.name, x.script, x.by, x.notes, ...(x.prompts || []).map((p) => typeof p === "string" ? p : [p.visual, p.narration, p.on_screen_text].join(" "))].join(" ")) : null;
-  $("#main").innerHTML = `
-    <div class="card">
-      <div class="row between"><div class="row" style="gap:6px"><h2>📥 AI Scripts</h2>${help("AI agents (Claude Code and others) write video scripts here. Open one, change what you like, pick a project, then make it a video. Nothing is created until you press a Create button. Files live in user-data/work/agent-scripts/.")}</div>
-        <span class="row" style="gap:8px"><span class="muted">${list ? `${list.length} to review` : "Loading…"}</span>
-          <button type="button" class="icon-only" id="ib-ask" data-tip="Ask an AI agent for scripts" aria-label="Ask an AI agent for scripts">＋</button></span></div>
-    </div>
-    ${list === null ? `<div class="empty">Loading…</div>` : list.length ? ctl.html + (ctl.list.length ? inboxGroups(ctl.list, ctl.searching) : emptyBox())
-      : `<div class="empty">No AI scripts waiting. Press <b>＋</b> to ask an agent for some.</div>`}`;
+  if (!agentsOn()) return noAgentPage("📥 AI Scripts");
+  const a = addOn("agent-autopilot");
+  if (a) return a.page();
+  $("#main").innerHTML = `<div class="card"><h2>📥 AI Scripts</h2><div class="empty">Loading…</div></div>`;   // (its script is on the way)
   pageTabs();
-  ctl?.wire(renderInbox);
-  $("#ib-ask").onclick = askAgentDialog;
-  $$("[data-script-card]").forEach((card) => card.onclick = () => openInboxScript(card.dataset.scriptCard));
-  foldCards();
-  lazyMedia();
-}
-// ＋ (Script inbox): the message to hand an AI agent, for the project and number you pick.
-function askAgentDialog() {
-  modal(`<h2>Ask an AI agent for scripts</h2>
-    <div class="row" style="margin-top:6px">
-      <label style="margin:0">Project</label>${projectSelect("ib-project", prefs.inboxProject || S.projects[0]?.id, "Choose a project…")}
-      <label style="margin:0 0 0 12px">How many</label><input id="ib-count" type="number" min="1" max="20" value="${esc(prefs.inboxCount || 5)}" style="width:70px">
-    </div>
-    <textarea id="ib-handoff" rows="6" readonly style="margin-top:8px">${esc(handoffText())}</textarea>
-    <div class="muted" style="font-size:12px;margin-top:6px">Paste it to your agent. Its scripts show up in AI Scripts by themselves.</div>
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button><button value="save">Copy message</button></div>`,
-  () => copyToast(handoffText(), "Copied: paste it to your agent"));
-  $("#modal-body").dataset.nodirty = "";
-  $("#ib-project").onchange = (e) => { prefs.inboxProject = e.target.value; savePrefs(); $("#ib-handoff").value = handoffText(); };
-  $("#ib-count").onchange = (e) => { prefs.inboxCount = Math.max(1, Math.min(20, Number(e.target.value) || 5)); savePrefs(); $("#ib-handoff").value = handoffText(); };
-}
-// What a scene in AI Scripts still lacks for its template (counted from the names it gives).
-function inboxNeeds(sc, x) {
-  const tid = sc.template || inboxValue(x, "template") || projectOf(inboxValue(x, "project"))?.template || "";
-  const t = tplOf(tid);
-  if (!t) return "";
-  const l = blockOf({ ...t.slots, ...(sc.overrides || {}) }.layout), n = l?.needs?.characters ?? t.needs.characters;
-  const chars = (sc.characters || []).length, places = (sc.places || []).length, out = [];
-  if (chars < n) out.push(`needs ${n} character${n === 1 ? "" : "s"}, names ${chars}`);
-  else if (chars > n) out.push(n ? `shows only ${n} character${n === 1 ? "" : "s"}` : "shows no characters");
-  if (t.needs.place === "required" && !places) out.push("needs a place");
-  if (t.needs.text === "required" && !(sc.on_screen_text || "").trim()) out.push("needs on-screen text");
-  return out.length ? `<div class="tp-check">⚠ ${esc(t.name)}: ${out.map(esc).join("; ")}</div>` : `<div class="tp-ok">✓ Has what “${esc(t.name)}” needs.</div>`;
-}
-// One script, opened from its card as a pop-up: read and change it, then make it a video or set it aside.
-function openInboxScript(name) {
-  const x = (inbox.list || []).find((y) => y.name === name);
-  if (!x) return;
-  const m = $("#modal");
-  modal(`${inboxCard(x)}<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide" });
-  const card = $("#modal-body [data-script]");
-  const again = () => { const top = $("#modal-body").scrollTop; openInboxScript(name); $("#modal-body").scrollTop = top; };
-  $$("[data-f]", card).forEach((f) => f.oninput = f.onchange = () => { (inboxDraft[x.name] ||= {})[f.dataset.f] = f.value; });
-  const body = () => {
-    const b = {};
-    INBOX_FIELDS.forEach((k) => { b[k] = inboxValue(x, k); });
-    b.prompts = b.prompts.map((sc) => ({ ...sc, visual: (sc.visual || "").trim() })).filter((sc) => sc.visual || (sc.narration || "").trim());
-    SS_KEYS.forEach((k) => { b[k] = inboxValue(x, k); });
-    b.images = inboxValue(x, "images").filter((it) => (it.name || "").trim());
-    return b;
-  };
-  const ideas = () => ((inboxDraft[x.name] ||= {}).prompts ||= inboxValue(x, "prompts"));
-  const items = () => ((inboxDraft[x.name] ||= {}).images ||= inboxValue(x, "images"));
-  $$("[data-pi]", card).forEach((f) => f.addEventListener("input", () => {
-    const sc = ideas()[Number(f.dataset.pi)], k = f.dataset.pk;
-    sc[k] = ["characters", "places", "things"].includes(k) ? f.value.split(",").map((v) => v.trim()).filter(Boolean) : k === "length" ? (f.value === "" ? null : Number(f.value)) : f.value;
-    if (k === "visual" || k === "narration") {
-      const sum = f.closest("details").querySelector(".clip-sum"), t = sc.visual || sc.narration || "";
-      if (sum) sum.textContent = " · " + t.slice(0, 60) + (t.length > 60 ? "…" : "");
-    }
-  }));
-  $$("[data-pi][data-pk=maker], [data-pi][data-pk=template]", card).forEach((f) => f.addEventListener("change", () => { ideas()[Number(f.dataset.pi)][f.dataset.pk] = f.value || null; if (f.dataset.pk === "template") again(); }));
-  ideas().forEach((sc, n) => $$(`[data-pov-${n}]`, card).forEach((f) => f.addEventListener("change", () => {
-    sc.overrides = Object.fromEntries($$(`[data-pov-${n}]`, card).filter((x) => x.value).map((x) => [x.getAttribute(`data-pov-${n}`), x.value]));
-  })));
-  $$(".ib-rmclip", card).forEach((b) => b.onclick = () => { ideas().splice(Number(b.dataset.rm), 1); again(); });
-  $(".ib-addclip", card)?.addEventListener("click", () => {
-    ideas().push({ visual: "" });
-    inboxOpenIdea = x.name + "#" + (ideas().length - 1);
-    again();
-    $(`#modal-body textarea[data-pi="${ideas().length - 1}"]`)?.focus();
-  });
-  $$("[data-si]", card).forEach((f) => f.addEventListener(f.tagName === "SELECT" ? "change" : "input", () => { items()[Number(f.dataset.si)][f.dataset.sk] = f.value; }));
-  $$(".ib-rmitem", card).forEach((b) => b.onclick = () => { items().splice(Number(b.dataset.rm), 1); again(); });
-  $(".ib-additem", card)?.addEventListener("click", () => { items().push({ kind: "character", name: "", notes: "" }); again(); });
-  const st = $(".ib-style", card);
-  ["input", "change"].forEach((ev) => st?.addEventListener(ev, () => Object.assign((inboxDraft[x.name] ||= {}), readStyle(st))));
-  $(".ib-save", card)?.addEventListener("click", async () => {
-    const r = await call("POST", `agent-scripts/${encodeURIComponent(x.name)}`, body()).catch(() => null);
-    if (r) { delete inboxDraft[x.name]; toast("Changes kept in the script file"); m.close(); loadInbox(); }
-  });
-  $$(".ib-create", card).forEach((btn) => btn.addEventListener("click", async () => {
-    const b = body();
-    if (!b.project) return toast("Pick a project first.");
-    btn.disabled = true;
-    const r = await call("POST", `agent-scripts/${encodeURIComponent(x.name)}/create`, { ...b, project_id: b.project, stage: btn.dataset.stage }).catch(() => null);
-    btn.disabled = false;
-    if (!r) return;
-    delete inboxDraft[x.name];
-    m.close();
-    toast(btn.dataset.stage === "making" ? "Video created: start making its clips" : "Saved as a script-only video");
-    go(r.project_id, r.id);
-  }));
-  $(".ib-discard", card).onclick = async () => {
-    if (!confirm(`Set "${x.title || x.name}" aside? It moves to agent-scripts/discarded/ (not deleted).`)) return;
-    await call("DELETE", `agent-scripts/${encodeURIComponent(x.name)}`).catch(() => null);
-    delete inboxDraft[x.name];
-    m.close();
-    loadInbox();
-  };
-}
-
-// The scripts grouped by the project they're for (in the left menu's order), each group a dropdown; scripts without a
-// project (or naming one that isn't here) come last.
-function inboxGroups(list, open = false) {
-  const pidOf = (x) => { const v = x.ok ? inboxValue(x, "project") : ""; return projectOf(v) ? v : ""; };
-  const groups = [...S.projects.map((p) => [p, list.filter((x) => pidOf(x) === p.id)]), [null, list.filter((x) => !pidOf(x))]].filter(([, xs]) => xs.length);
-  return groups.map(([p, xs]) => `<details class="ib-group" id="ibg-${esc(p ? p.id : "none")}" ${open ? "open" : ""}><summary>${p ? avatar(p, 20) : "📄"} ${esc(p ? p.name : "No project chosen")}<span class="ep-hint">${xs.length} script${xs.length === 1 ? "" : "s"}</span></summary>
-    <div class="card-grid script-grid">${xs.map(scriptCard).join("")}</div></details>`).join("");
-}
-// A script in the inbox as a small card; click it to open it.
-function scriptCard(x) {
-  const n = x.ok ? inboxValue(x, "prompts").length : 0, edited = !!inboxDraft[x.name];
-  return `<button type="button" class="scard ${x.ok ? "" : "bad"}" data-script-card="${esc(x.name)}">
-    <span class="scard-title">${esc(x.ok ? inboxValue(x, "title") || "Untitled script" : x.name)}</span>
-    <span class="scard-text">${esc(x.ok ? short(inboxValue(x, "script"), 150) : x.error)}</span>
-    <span class="scard-sub">${x.ok ? `${n} scene${n === 1 ? "" : "s"}${inboxValue(x, "prompts").some((sc) => sc.narration) ? " · 🎙 narration" : ""}` : "can't be read"}${x.notes ? " · 🗒 notes" : ""}${edited ? " · ✎ changed" : ""}</span>
-    <span class="scard-sub muted">${x.by ? `by ${esc(x.by)} · ` : ""}${esc(fmtDate(x.modified))}</span></button>`;
-}
-function inboxCard(x) {
-  const head = `<div class="row between"><h3>${esc(x.title || (x.ok ? "Untitled script" : x.name))}</h3>
-    <span class="muted" style="font-size:12px">${x.by ? `by ${esc(x.by)} · ` : ""}${esc(fmtDate(x.modified))}</span></div>`;
-  if (!x.ok) return `<div class="card" data-script="${esc(x.name)}">${head}
-    <div class="err">${esc(x.error)}</div><div class="muted" style="font-size:12px;margin-top:4px">File: <code>${esc(x.name)}</code>. Ask the agent to fix it, or set it aside.</div>
-    <div class="row" style="margin-top:8px"><span class="grow"></span><button type="button" class="danger small ib-discard">Set aside</button></div></div>`;
-  const v = (k) => esc(inboxValue(x, k));
-  const pid = inboxValue(x, "project");
-  return `<div class="card" data-script="${esc(x.name)}">${head}
-    ${x.notes ? `<div class="agent-notes"><b>Agent's notes:</b> ${linkify(x.notes)}</div>` : ""}
-    ${x.project_unknown ? `<div class="err">The agent named a project that isn't here (“${esc(x.project_unknown)}”). Pick one below.</div>` : ""}
-    <div class="row" style="margin-top:6px"><label style="margin:0">Project</label>
-      ${projectSelect("", pid, "Choose a project…", 'data-f="project"')}</div>
-    <label>Title</label><input data-f="title" value="${v("title")}">
-    <label>Script: voiceover, on-screen text, notes</label><textarea data-f="script" rows="6">${v("script")}</textarea>
-    <label>Scenes <span class="muted" style="font-weight:400">(each becomes one clip)</span></label>
-    <div class="clip-ideas">${inboxValue(x, "prompts").map((sc, n) => `<details class="clip-idea" ${inboxOpenIdea === x.name + "#" + n ? "open" : ""}>
-        <summary>Scene ${n + 1}<span class="muted clip-sum"> · ${esc((sc.visual || sc.narration || "").slice(0, 60))}${(sc.visual || sc.narration || "").length > 60 ? "…" : ""}</span></summary>
-        <label>What's shown</label><textarea data-pi="${n}" data-pk="visual" rows="2" placeholder="One visible action: subject + action + setting">${esc(sc.visual || "")}</textarea>
-        <div class="ss-grid">
-          <label>Narration</label><textarea data-pi="${n}" data-pk="narration" rows="2" placeholder="The words spoken in this scene">${esc(sc.narration || "")}</textarea>
-          <label>Characters</label><input data-pi="${n}" data-pk="characters" value="${esc((sc.characters || []).join(", "))}" placeholder="names, comma-separated">
-          <label>Places</label><input data-pi="${n}" data-pk="places" value="${esc((sc.places || []).join(", "))}" placeholder="names, comma-separated">
-          <label>Things</label><input data-pi="${n}" data-pk="things" value="${esc((sc.things || []).join(", "))}" placeholder="names, comma-separated">
-          <label>On-screen text</label><input data-pi="${n}" data-pk="on_screen_text" maxlength="300" value="${esc(sc.on_screen_text || "")}">
-          <label>Camera</label><input data-pi="${n}" data-pk="camera" maxlength="80" value="${esc(sc.camera || "")}" placeholder="e.g. slow push-in">
-          <label>Length</label><input data-pi="${n}" data-pk="length" type="number" min="0.5" max="600" step="0.5" value="${sc.length ?? ""}" placeholder="auto" style="width:90px">
-          <label>Made</label>${makerPick(`data-pi="${n}" data-pk="maker"`, sc.maker, "Same as the video")}
-          <label>Template</label>${tplSelect(`data-pi="${n}" data-pk="template"`, sc.template, "Same as the video", projectOf(pid)?.templates || [])}
-        </div>
-        ${inboxNeeds(sc, x)}
-        <details class="clip-prompt"><summary>Change a part of the template for this scene${Object.keys(sc.overrides || {}).length ? ` (${Object.keys(sc.overrides).map(kindName).join(", ")})` : ""}</summary>
-          ${overrideFields(`data-pov-${n}`, sc.overrides || {}, sc.template || inboxValue(x, "template") || projectOf(pid)?.template || "")}</details>
-        <button type="button" class="ghost small ib-rmclip" data-rm="${n}" style="margin-top:6px">Remove this scene</button></details>`).join("")
-      || `<div class="muted" style="font-size:12px">No scenes yet.</div>`}</div>
-    <button type="button" class="ghost small ib-addclip" style="margin-top:6px">＋ Add scene</button>
-    <details class="d-box"><summary style="cursor:pointer;font-size:12px;margin-top:8px">Characters, places &amp; things (${inboxValue(x, "images").length})</summary>
-      <div class="muted" style="font-size:12px;margin:4px 0">They become the video's images (characters, places and things), with these descriptions; scenes name them. Names the project already has are used from there.</div>
-      ${inboxValue(x, "images").map((it, n) => `<div class="row ib-item" style="gap:6px;margin-top:4px"><select data-si="${n}" data-sk="kind" style="width:auto">${["character", "place", "thing"].map((k) => `<option ${k === it.kind ? "selected" : ""}>${k}</option>`).join("")}</select>
-        <input data-si="${n}" data-sk="name" maxlength="60" value="${esc(it.name || "")}" placeholder="Name" style="width:160px"><input data-si="${n}" data-sk="notes" maxlength="1000" value="${esc(it.notes || "")}" placeholder="What it looks like" style="flex:1">
-        <button type="button" class="mini-btn ib-rmitem" data-rm="${n}" aria-label="Remove">${ICON.cross}</button></div>`).join("")}
-      <button type="button" class="ghost small ib-additem" style="margin-top:6px">＋ Add one</button></details>
-    <details class="d-box"><summary style="cursor:pointer;font-size:12px;margin-top:8px">Voice &amp; style${SS_KEYS.some((k) => inboxValue(x, k) != null) ? " (set by the script)" : ""}</summary>
-      <div class="ib-style">${styleFields(Object.fromEntries(SS_KEYS.map((k) => [k, inboxValue(x, k)])), projectSS(projectOf(pid)), pid ? "the project" : "the project you pick")}</div></details>
-    <details class="d-box"><summary style="cursor:pointer;font-size:12px;margin-top:8px">Instagram and YouTube text</summary>
-      <label>Instagram caption</label><textarea data-f="caption" rows="3">${v("caption")}</textarea>
-      <label>YouTube title (max 100 characters)</label><input data-f="youtube_title" maxlength="100" value="${v("youtube_title")}">
-      <label>YouTube description</label><textarea data-f="youtube_description" rows="3">${v("youtube_description")}</textarea>
-      <label>YouTube tags, comma-separated</label><input data-f="youtube_tags" value="${v("youtube_tags")}">
-      <div class="muted" style="font-size:12px;margin-top:4px">Used for every account the project posts to. Empty fields use the project's templates.</div>
-    </details>
-    <div class="row" style="margin-top:10px">
-      <button type="button" class="ib-create" data-stage="making">Create &amp; start making clips</button>
-      <button type="button" class="ghost ib-create" data-stage="script">Save as script for later</button>
-      <button type="button" class="ghost ib-save" data-save>Save changes</button>
-      <span class="grow"></span>
-      <button type="button" class="danger small ib-discard">Set aside</button>
-    </div>
-    <div class="muted" style="font-size:11px;margin-top:6px">File: <code>${esc(x.name)}</code></div>
-  </div>`;
 }
 
 function navItem(id, label, meta, active, logo) {
@@ -1111,8 +884,8 @@ function connPageOf(x) {
 }
 const BRANDING_TABS = [["hashtags", "Hashtags", "hashtags", () => (S.library || []).filter((x) => x.kind === "hashtags").length], ["captions", "Captions", "caption-library", () => (S.library || []).filter((x) => x.kind === "caption").length],
   ["watermarks", "Watermarks", "watermarks", () => marksList().length]];
-const CONCEPT_TABS = [["inbox", "AI Scripts", "script-inbox", () => (inbox.list || []).length || S.config?.agent_scripts || 0], ["ideas", "Idea Board", "idea-board", () => (S.ideas || []).length],
-  ["instructions", "User's instructions", "user-instructions", () => (S.instructions || []).filter((x) => x.enabled && !x.project).length]];
+const CONCEPT_TABS = [["inbox", "AI Scripts", "script-inbox", () => agentsOn() ? addOn("agent-autopilot")?.waiting() || S.config?.agent_scripts || 0 : 0], ["ideas", "Idea Board", "idea-board", () => (S.ideas || []).length],
+  ["instructions", "User's instructions", "user-instructions", () => agentsOn() ? (S.instructions || []).filter((x) => x.enabled && !x.project).length : 0]];
 // The menu at the top of a Connections or Concepts page (put first in #main; the page remembers which one you were on).
 function pageTabs() {
   const pg = view.page === "library" ? "hashtags" : view.page;
@@ -1142,8 +915,8 @@ function renderSidebar() {
     ${navItem("home", "Home", "start here", pg === "home", appIcon("logo"))}
     ${navItem("all", "All generations", `${S.reels.length} videos · ${posted} posted`, pg === "all", appIcon("all-generations"))}
     ${navItem("compiling", "Compiling", "", pg === "compiling", appIcon("compiling"))}
-    ${sideGroup("resources", "Resources", S.config?.agent_scripts ? `${S.config.agent_scripts} to review` : "",
-      navItem(CONCEPT_TABS.some(([k]) => k === prefs.conceptPage) ? prefs.conceptPage : "inbox", "Concepts", `${S.config?.agent_scripts ? `${S.config.agent_scripts} AI scripts to review` : "AI scripts"} · ${(S.ideas || []).length} ideas`, CONCEPT_TABS.some(([k]) => k === pg), appIcon("concepts"))
+    ${sideGroup("resources", "Resources", agentsOn() && S.config?.agent_scripts ? `${S.config.agent_scripts} to review` : "",
+      navItem(CONCEPT_TABS.some(([k]) => k === prefs.conceptPage) ? prefs.conceptPage : "inbox", "Concepts", `${agentsOn() && S.config?.agent_scripts ? `${S.config.agent_scripts} AI scripts to review` : "AI scripts"} · ${(S.ideas || []).length} ideas`, CONCEPT_TABS.some(([k]) => k === pg), appIcon("concepts"))
         + navItem(CATALOG_TABS.some(([k]) => k === prefs.catalogPage) ? prefs.catalogPage : "sites", "Connections", `${S.sites.length} sites · ${(S.audio || []).length} sounds · ${(S.images || []).length} pictures`, CATALOG_TABS.some(([k]) => k === pg), appIcon("catalog"))
         + navItem(BRANDING_TABS.some(([k]) => k === prefs.brandingPage) ? prefs.brandingPage : "hashtags", "Branding", `${(S.library || []).filter((x) => x.kind === "hashtags").length} hashtag sets · ${(S.library || []).filter((x) => x.kind === "caption").length} captions · ${marksList().length} watermarks`, pg === "library" || BRANDING_TABS.some(([k]) => k === pg), appIcon("branding"))
         + navItem("templates", "Catalog", `${TPL().templates.length} templates · ${TPL().blocks.length} blocks`, pg === "templates" || pg === "template", appIcon("templates")),
@@ -2189,7 +1962,7 @@ const LIBS = {
 // User's instructions has two tabs: Global Instructions (rules, each on or off) and Creation style (a library of styles,
 // like skills, that a project picks from, one per header).
 const uiSubNav = (tab) => `<nav class="re-tabs sub-nav" aria-label="User's instructions">${[["", "🧭", "Global Instructions", LIBS.instructions.items().length], ["styles", "🎨", "Creation style", LIBS.styles.items().length], ["guides", "📘", "Guides", LIBS.guides.items().length]].map(([k, ic, l, n]) => `<a href="${addr("instructions", k)}" class="re-tab ${k === tab ? "on" : ""}" ${k === tab ? 'aria-current="page"' : ""}>${ic} ${l} <span class="muted">${n}</span></a>`).join("")}</nav>`;
-function renderInstructions() { renderCardLibrary(LIBS[view.reelId === "styles" ? "styles" : view.reelId === "guides" ? "guides" : "instructions"]); }
+function renderInstructions() { if (!agentsOn()) return noAgentPage("User's instructions"); renderCardLibrary(LIBS[view.reelId === "styles" ? "styles" : view.reelId === "guides" ? "guides" : "instructions"]); }
 function renderCardLibrary(L) {
   const all = L.items(), ctl = cardControls(L.searchKey, L.sorts, L.filters, all, (x) => `${x.title} ${x.text} ${x[L.key]} ${x.by || ""}`);
   const card = (x) => libCardHtml(L, x);
@@ -2351,7 +2124,7 @@ function projectAudios(p) {
   return `<div id="proj-auds"><div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small pa-add" data-tip="Add one of your sounds (Catalog → Audios) to this project">＋ From your audio</button>
       <span class="muted" style="font-size:12px">Sounds this project uses. Default settings → Sound lists them first.</span></div>
     ${list.length ? `<div class="pa-list">${list.map((a) => { const [ic, kn] = audKind(a); return `<div class="pa-row" data-aud="${esc(a.id)}"><button type="button" class="ghost small icon-only pa-play" aria-label="Play" data-tip="Play">▶</button>
-      <span class="grow"><b>${esc(a.name)}</b> <span class="muted" style="font-size:12px">${ic} ${kn} · ${secs(a.duration)} s${a.license ? ` · ${esc(ovLicence(a))}` : ""}</span></span>
+      <span class="grow"><b>${esc(a.name)}</b> <span class="muted" style="font-size:12px">${ic} ${kn} · ${secs(a.duration)} s${a.license ? ` · ${esc(licenceCode(a))}` : ""}</span></span>
       <button type="button" class="mini-btn pa-del" aria-label="Take it off this project" data-tip="Take it off this project (it stays in Catalog → Audios)">${ICON.cross}</button></div>`; }).join("")}</div>`
       : `<div class="empty" style="margin-top:8px">No sounds yet: press ＋ From your audio.</div>`}</div>`;
 }
@@ -2552,6 +2325,7 @@ function wireProjectVoices(p, o = {}) {
 // project only. Agents read them with yours (user-data/work/project-instructions/<id>.md beside user-instructions.md).
 let PUI_TAB = "own";   // a project's User instructions: its own instructions, or its creation style
 function projectInstructions(p) {
+  if (!agentsOn()) return `<h3>User instructions for this project</h3><div class="empty">${NO_AGENT}</div>`;
   const tabs = tabBar([["own", "🧭 Instructions"], ["style", "🎨 Creation style"]], PUI_TAB, { attr: "puitab", cls: "imp-tabs pui-tabs", label: "User instructions" });
   return tabs + `<div class="pui-pane" data-pp="own" ${PUI_TAB === "own" ? "" : "hidden"}>${projectOwnInstructions(p)}</div><div class="pui-pane" data-pp="style" ${PUI_TAB === "style" ? "" : "hidden"}>${projectStyles(p)}</div>`;
 }
@@ -2565,7 +2339,7 @@ function projectOwnInstructions(p) {
 }
 function wireProjectInstructions(p) {
   const pane = $("#proj-ui");
-  if (!pane) return;
+  if (!pane || !agentsOn()) return;
   $(".pui-new", pane).onclick = () => instructionDialog(null, "", p.id);
   $(".pui-all", pane).onclick = (e) => { e.preventDefault(); go("instructions"); };
   wireTabBar(pane, "puitab", (k) => { PUI_TAB = k; }, { panes: [".pui-pane", "data-pp"] });
@@ -3090,7 +2864,7 @@ function renderSites(kind = "video", medium = "") {
     ${mine.length ? `<div class="side-title">Your websites</div><div class="site-grid">${mine.map(siteCard).join("")}</div>` : ""}
     ${builtIn.length ? `<div class="side-title">Built-in websites ${from}</div>
     <div class="site-grid">${builtIn.map(siteCard).join("")}</div>` : ""}
-    <div class="side-title row" style="gap:8px;align-items:center">Open APIs ${help("Free services the studio (or you, or an AI agent) can ask directly, with no account or key: built-in ones from settings.txt, and yours (＋ → Open API). Where the studio already uses one, its note says where (for example Catalog → Images → Openverse).")}</div>
+    <div class="side-title row" style="gap:8px;align-items:center">Open APIs ${help("Free services the studio (or you, or an AI agent) can ask directly, with no account or key: built-in ones from settings.txt, and yours (＋ → Open API). Where the studio already uses one, its note says where (for example Catalog → Images → Openverse).")}${helpMore(MORE_APIS)}</div>
     ${apis.length ? `<div class="site-grid">${apis.map(siteCard).join("")}</div>` : `<div class="muted" style="font-size:12px;margin:6px 0 14px">None here yet. Press ＋ and choose Open API to add one.</div>`}
     ${localSection(kind)}`;
   pageTabs();
@@ -3297,19 +3071,19 @@ function audioLibrary() {
         <button type="button" class="ghost small au-studio" data-tip="${a.studio ? "Open it in the voice studio again: its takes and settings, to change and save as a new voiceover" : "Edit the sound itself in the voice studio (trim, clean, pitch, autotune, effects…): saved as a new voiceover, this one stays"}" aria-label="Edit ${esc(a.name)} in the voice studio">🎙 Studio</button>
         <button type="button" class="ghost small au-edit" data-tip="Edit: details, accuracy score" aria-label="Edit ${esc(a.name)}">✎ Edit</button></div>
       <div class="au-bar"><i></i></div>
-      ${a.license ? `<div class="au-lic"><a class="badge ${a.license_warning ? "waiting" : "ready"}" href="${safeHref(a.license_url || "#")}" target="_blank" rel="noopener" data-tip="${esc(a.license_warning || (a.license === "by" ? "Fine for monetised videos; credit the creator" : "Fine for monetised videos, no credit needed"))}">${esc(ovLicence(a))}</a>
+      ${a.license ? `<div class="au-lic"><a class="badge ${a.license_warning ? "waiting" : "ready"}" href="${safeHref(a.license_url || "#")}" target="_blank" rel="noopener" data-tip="${esc(a.license_warning || (a.license === "by" ? "Fine for monetised videos; credit the creator" : "Fine for monetised videos, no credit needed"))}">${esc(licenceCode(a))}</a>
         <span class="muted">${a.creator ? `by ${esc(a.creator)}` : ""} · Openverse</span></div>` : `<div class="au-lic muted">${esc(a.note || "your file")}</div>`}
-      ${a.license_warning ? `<div class="ov-warn">⚠ ${esc(a.license_warning)}</div>` : ""}</div>`; };
+      ${a.license_warning ? `<div class="au-warn">⚠ ${esc(a.license_warning)}</div>` : ""}</div>`; };
   const pg = pageOf("aud", list), bar = pageBar("aud", pg, list.length);
   return `<div class="card nofold" id="aud-lib">${mTabsBar("audio")}<div class="row between" style="margin-top:10px"><h3>${atab ? esc(atab.name) : "Your audio"}</h3>
       <span class="row" style="gap:8px"><span class="muted" style="font-size:12px">${everything.length} file${everything.length === 1 ? "" : "s"}</span>
-        <button type="button" class="small" id="au-add" data-tip="Upload audio files, or find free music and sounds on Openverse">＋ Add audio</button></span></div>
+        <button type="button" class="small" id="au-add" data-tip="Upload audio files, or find free music and sounds in Online libraries">＋ Add audio</button></span></div>
     <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><span class="grow"></span><label class="check" style="margin:0" data-tip="Also show the hidden sounds"><input type="checkbox" id="au-hidden" ${SHOW_HIDDEN_AUD ? "checked" : ""}> Show hidden${hiddenN ? ` (${hiddenN})` : ""}</label>${searchBox("aud", "Search names, descriptions, aliases, tags…")}
       <select class="au-sort" aria-label="Sort" style="width:auto">${Object.entries(AUD_SORTS).map(([k, [l]]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${l}</option>`).join("")}</select></div>
     <span class="muted" id="au-note" style="font-size:12px"></span>
     ${tf.html}
     ${everything.length ? `<div data-pg-anchor="aud"></div>${bar}<div class="card-grid au-grid">${pg.items.map(card).join("") || emptyBox()}</div>${bar}`
-      : `<div class="empty">No audio yet. Press ＋ to add music you may use or a voiceover, or find free ones with Openverse.</div>`}</div>`;
+      : `<div class="empty">No audio yet. Press ＋ to add music you may use or a voiceover, or find free ones in Online libraries.</div>`}</div>`;
 }
 // A catalog sound's address (its url is relative, e.g. audios/x.mp3). A voice file under user-data uses imgUrl.
 const audUrl = (a) => "/" + String(a.url).replace(/^\//, "").split("/").map(encodeURIComponent).join("/");
@@ -3346,7 +3120,6 @@ function wireAudioLibrary() {
   $("#au-hidden")?.addEventListener("change", (e) => { SHOW_HIDDEN_AUD = e.target.checked; again(); });
   $(".au-sort")?.addEventListener("change", (e) => { prefs.audsort = e.target.value; savePrefs(); again(); });
   wirePageBars($("#aud-lib"), () => { listenStop(); render(); });
-  wireSourceButtons($("#aud-lib"));
   $("#au-add").onclick = () => addDialog("audio");
   wireMTabs("audio", () => { listenStop(); render(); });
   $$(".au-card").forEach((card) => {
@@ -3360,336 +3133,8 @@ function wireAudioLibrary() {
       name: `${short(a.name, 60)} (edited)`, start: [{ audio: a.id }], saved: () => refresh(true) });   // (2026-12-02)
   });
 }
-// ---- The free-source search pop-ups (Openverse audio and pictures, Wikimedia Commons pictures and videos, LottieFiles)
-// share these: the results part's waiting/error/not-searched states, the licence badge, Save (or "saved"), "More like"
-// and the page buttons; sourceSearch wires the search, Enter, paging, "more like this" and Save. Each source keeps its
-// own filters, request, cards and save call. A source's state (st) holds q, results, busy and error, plus page (paging
-// "page") or a stack of offsets (paging: ["offsets", 0]).
-const srcStates = (st, busy) => st.busy ? `<div class="muted" style="margin-top:10px">${busy}</div>`
-  : st.error ? `<div class="err" style="margin-top:10px">${esc(st.error)}</div>`
-  : !st.results ? `<div class="muted" style="font-size:12px;margin-top:8px">Search to see results here.</div>` : "";
-const srcLicence = (x, href, tip, label) => `<a class="badge ${x.safe ? "ready" : "waiting"}" href="${safeHref(href)}" target="_blank" rel="noopener" data-tip="${esc(tip)}">${esc(label)}</a>`;
-const srcSave = (saved, pre) => saved ? `<span class="badge ready">saved</span>` : `<button type="button" class="small ${pre}-save">Save</button>`;
-const srcRelated = (st, pre) => st.related ? `<div class="row" style="gap:8px;margin-top:8px"><span class="muted" style="font-size:12px">More like “${esc(st.related)}”</span><button type="button" class="ghost small ${pre}-back">← Back to the search</button></div>` : "";
-const srcPager = (pre, prev, next, more) => `<div class="row" style="gap:6px;margin-top:8px">${prev ? `<button type="button" class="ghost small ${pre}-prev">← Previous</button>` : ""}${next ? `<button type="button" class="ghost small ${pre}-next">${more ? "More →" : "Next →"}</button>` : ""}</div>`;
-// o: { st, box, pre (class prefix), draw (the results' HTML), read (inputs → st), url, params(page or offset), take(d) → st,
-//   paging: "page" | [stack key, first], card: [selector, (card) → its result], like: (x) → related query (Openverse),
-//   save: { ask(x), send(x), done(d, x), busy(x), keep } (keep: the Save button stays), rows(api): the source's own extras }
-function sourceSearch(o) {
-  const { st, box, pre } = o, [stack, first] = o.paging === "page" ? [] : o.paging;
-  const redraw = () => { $(`.${pre}-res`, box).innerHTML = o.draw(); wireRows(); };
-  const search = async (at) => {
-    o.read();
-    if (!st.q) return toast("Type what to search for.");
-    Object.assign(st, { busy: true, error: "" }, stack ? {} : { page: at }); redraw();
-    try {
-      const r = await fetch(o.url + "?" + new URLSearchParams(o.params(at))), d = await r.json();
-      if (!r.ok) throw new Error(d.error || "Search failed");
-      Object.assign(st, o.take(d));
-    } catch (e) { st.error = e.message; st.results = null; }
-    st.busy = false; redraw();
-  };
-  const restart = () => { if (stack) { st[stack] = [first]; search(first); } else search(1); };
-  $(`.${pre}-go`, box).onclick = restart;
-  $(`.${pre}-q`, box).onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); restart(); } };
-  const wireRows = () => {
-    if (stack) {
-      $(`.${pre}-next`, box)?.addEventListener("click", () => { st[stack].push(st.next); search(st.next); });
-      $(`.${pre}-prev`, box)?.addEventListener("click", () => { st[stack].pop(); search(st[stack].at(-1)); });
-    } else {
-      $(`.${pre}-next`, box)?.addEventListener("click", () => search(st.page + 1));
-      $(`.${pre}-prev`, box)?.addEventListener("click", () => search(st.page - 1));
-      $(`.${pre}-back`, box)?.addEventListener("click", () => search(st.page));
-    }
-    $$(o.card[0], box).forEach((card) => {
-      const x = o.card[1](card);
-      $(`.${pre}-like`, card)?.addEventListener("click", async (e) => {   // more like this one (Openverse's own "related")
-        e.preventDefault();
-        Object.assign(st, { busy: true, error: "" }); redraw();
-        try { const r = await fetch("/api/openverse/related?" + new URLSearchParams(o.like(x))), d = await r.json(); if (!r.ok) throw new Error(d.error || "Couldn't ask Openverse");
-          Object.assign(st, { results: d.results, related: x.title }); } catch (err) { st.error = err.message; }
-        st.busy = false; redraw();
-      });
-      $(`.${pre}-save`, card)?.addEventListener("click", async (e) => {
-        const s = o.save, b = e.currentTarget;
-        if (!x.safe && !confirm(s.ask(x))) return;
-        b.disabled = true; b.textContent = s.busy?.(x) || "Saving…";
-        const d = await s.send(x).catch(() => null);
-        if (!d || s.keep) { b.disabled = false; b.textContent = "Save"; }
-        if (!d) return;
-        s.done(d, x);
-        if (!s.keep) b.replaceWith(Object.assign(document.createElement("span"), { className: "badge ready", textContent: "saved" }));
-      });
-      o.card[2]?.(card, x);
-    });
-    o.rows?.({ restart });
-  };
-  wireRows();
-}
-// ---- Openverse (settings.txt → openverseApi): free, openly licensed music, sound effects and ambience. The studio
-// searches and downloads (the page never talks to Openverse); saved files go into your audio with their licence and
-// credit. Only licences that allow commercial use and changes are shown unless you tick "all licences".
-const OV = { q: "", category: "", length: "", all: false, page: 1, results: null, busy: false, error: "", count: 0, pages: 0, source: "", exclude: "", ext: "", ltype: false, related: "" };
-const ovLicence = (x) => `${String(x.license || "").toUpperCase()}${x.license_version && x.license !== "cc0" && x.license !== "pdm" ? " " + x.license_version : ""}`;
-function openverseBox() {
-  return `<div class="card" id="ov-box"><div class="row between"><div class="row" style="gap:6px"><h3>🔎 Openverse: free music &amp; sounds</h3>${help("Openverse is WordPress's free search of over 800,000 openly licensed audio files: music, sound effects, ambience. No account, no limit in the studio (Openverse itself allows a limited number of searches an hour). Press ▶ to listen; Save puts it in your audio with its licence and credit. By default only CC0, Public Domain and CC BY are shown: they allow monetised videos and changes. CC BY needs its credit line in your caption or description (it's kept with the file: Copy credit). Openverse asks you to double-check each licence on the source page (↗).")}</div></div>
-    <div class="ov-ctl">${ovControls()}</div><div class="ov-res">${ovResults()}</div></div>`;
-}
-const ovControls = () => `<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">
-    <input type="search" class="ov-q" value="${esc(OV.q)}" placeholder="e.g. temple bells, calm flute, whoosh" style="flex:1;min-width:200px" data-nodirty>
-    <select class="ov-cat" style="width:auto"><option value="">Everything</option><option value="music" ${OV.category === "music" ? "selected" : ""}>Music</option><option value="sound_effect" ${OV.category === "sound_effect" ? "selected" : ""}>Sound effects</option></select>
-    <select class="ov-len" style="width:auto"><option value="">Any length</option><option value="short" ${OV.length === "short" ? "selected" : ""}>Short (under 30 s)</option><option value="medium" ${OV.length === "medium" ? "selected" : ""}>Medium (30 s–2 min)</option><option value="long" ${OV.length === "long" ? "selected" : ""}>Long (over 2 min)</option></select>
-    <label class="check" style="margin:0" data-tip="Also show licences with limits (non-commercial, no changes, share-alike). They're marked, and saving one asks first."><input type="checkbox" class="ov-all" ${OV.all ? "checked" : ""}> All licences</label>
-    <button type="button" class="ov-go">Search</button></div>
-  <details class="clip-prompt src-more"><summary>More filters${moreCount([OV.source, OV.exclude, OV.ext, OV.ltype])}</summary>
-    <div class="src-grid">
-      <label>From</label><span class="row" style="gap:6px;flex-wrap:wrap"><select class="ov-src" style="width:auto">${[["", "Any source"], ["jamendo", "Jamendo (music)"], ["freesound", "Freesound (sound effects)"], ["wikimedia_audio", "Wikimedia"]].map(([k, l]) => `<option value="${k}" ${OV.source === k ? "selected" : ""}>${l}</option>`).join("")}${OV.source && !["jamendo", "freesound", "wikimedia_audio"].includes(OV.source) ? `<option selected>${esc(OV.source)}</option>` : ""}</select>
-        <input class="ov-ex" placeholder="leave out sources, e.g. freesound" value="${esc(OV.exclude)}" style="flex:1;min-width:150px"></span>
-      <label>File type</label><select class="ov-ext" style="width:auto">${[["", "Any"], ["mp3", "MP3"], ["wav", "WAV"], ["ogg", "OGG"], ["flac", "FLAC"]].map(([k, l]) => `<option value="${k}" ${OV.ext === k ? "selected" : ""}>${l}</option>`).join("")}</select>
-      <label>Use</label><label class="check" style="margin:0" data-tip="Only licences that allow monetised videos and changes (matters when All licences is ticked)"><input type="checkbox" class="ov-lt" ${OV.ltype ? "checked" : ""}> commercial use and changes allowed</label>
-    </div></details>`;
-function ovResults() {
-  const top = srcStates(OV, "Searching Openverse…");
-  if (top) return top;
-  if (!OV.results.length) return nothingFound(OV.all ? "" : ", or tick All licences");
-  const saved = new Set((S.audio || []).map((a) => a.openverse_id).filter(Boolean));
-  return `${srcRelated(OV, "ov")}
-    <div class="muted" style="font-size:12px;margin:8px 0">${OV.related ? `${OV.results.length} like it` : `${OV.count} found · page ${OV.page} of ${OV.pages || 1}`}</div>
-    ${OV.results.map((x) => `<div class="ov-row" data-ov="${esc(x.id)}">
-      <button type="button" class="ghost small icon-only ov-play" data-tip="Listen" aria-label="Listen">▶</button>
-      <div class="grow" style="min-width:0"><div class="ov-title">${esc(x.title)}</div>
-        <div class="muted" style="font-size:12px">${x.creator ? `by ${esc(x.creator)} · ` : ""}${secs(x.duration)} s · ${esc(x.category ? x.category.replace("_", " ") : "audio")} · ${esc(x.source || "")}
-          ${x.landing ? ` · <a href="${safeHref(x.landing)}" target="_blank" rel="noopener">source ↗</a>` : ""} · <a href="#" class="ov-like" data-tip="Find more like this one">more like this</a></div>
-        ${(x.genres || []).length || (x.tags || []).length ? `<div class="ov-tags">${[...(x.genres || []).map((g) => `<span class="tag-chip small">${esc(g)}</span>`), ...(x.tags || []).slice(0, 5).map((t) => `<span class="tag-chip small muted-chip">${esc(t.name)}</span>`)].join("")}</div>` : ""}
-        ${x.warning ? `<div class="ov-warn">⚠ ${esc(x.warning)}</div>` : ""}</div>
-      ${srcLicence(x, x.license_url || "#", x.safe ? (x.license === "by" ? "Fine for monetised videos; credit the creator" : "Fine for monetised videos, no credit needed") : "Has limits: check before using", ovLicence(x))}
-      ${srcSave(saved.has(x.id), "ov")}</div>`).join("")}
-    ${srcPager("ov", OV.page > 1, OV.page < (OV.pages || 1))}`;
-}
-function wireOpenverse() {
-  const box = $("#ov-box");
-  if (!box) return;
-  sourceSearch({ st: OV, box, pre: "ov", draw: ovResults, paging: "page", url: "/api/openverse/search",
-    read: () => { OV.q = $(".ov-q", box).value.trim(); OV.category = $(".ov-cat", box).value; OV.length = $(".ov-len", box).value; OV.all = $(".ov-all", box).checked;
-      Object.assign(OV, { source: $(".ov-src", box).value, exclude: $(".ov-ex", box).value.trim(), ext: $(".ov-ext", box).value, ltype: $(".ov-lt", box).checked, related: "" }); },
-    params: (page) => ({ q: OV.q, page: String(page), ...(OV.category ? { category: OV.category } : {}), ...(OV.length ? { length: OV.length } : {}), ...(OV.all ? { all: "1" } : {}),
-      ...(OV.source ? { source: OV.source } : {}), ...(OV.exclude ? { excluded_source: OV.exclude.replace(/\s+/g, "") } : {}), ...(OV.ext ? { extension: OV.ext } : {}), ...(OV.ltype ? { license_type: "commercial,modification" } : {}) }),
-    take: (d) => ({ results: d.results, count: d.count, pages: d.pages }),
-    like: (x) => ({ kind: "audio", id: x.id }),
-    card: [".ov-row", (row) => OV.results.find((y) => y.id === row.dataset.ov), (row, x) => {
-      // one preview at a time, streamed from the source only when you press it
-      $(".ov-play", row).onclick = (e) => playToggle("ov:" + x.id, x.preview, { btn: e.currentTarget, group: $$(".ov-play", box), fail: "Couldn't play it here; open its source page ↗" });
-    }],
-    save: { ask: (x) => `“${x.title}” is ${ovLicence(x)}: ${x.warning}\n\nSave it anyway? Only if you've checked it's fine for how you'll use it.`,
-      send: (x) => call("POST", "openverse/save", { id: x.id, q: OV.q, ...(x.safe ? {} : { allow: true }) }),
-      done: (d, x) => toast(d.existing ? "Already in your audio" : `Saved “${d.audio.name}” to your audio${x.license === "by" ? " (credit line kept with it)" : ""}`) } });
-}
-
-// ---- Wikimedia Commons (Catalog → Images): free pictures and SVG drawings, saved
-// into your images with their licence and credit. Only free-to-use licences; SVGs are kept as code.
-const CM = { q: "", type: "svg", shape: "any", license: "free", logos: false, tags: "", offsets: [0], next: null, results: null, hidden: 0, busy: false, error: "",
-  quality: "", minw: "", minh: "", cat: "", deep: false, depicts: "", depictsName: "", depictsList: [], plain: true, not: "", note: "", searched: "", bare: false };
-// No background (for props): a search result's transparent, true | false | null (not checked).
-const bareBadge = (x) => x.transparent === true ? `<span class="badge ready" data-tip="No background: it can be a prop (a scene's thing or character)">no background</span>` : x.transparent === false ? `<span class="badge" data-tip="It has a background: fine for a place, not for a prop">has background</span>` : "";
-
-// How many of a box's narrower filters are set (shown beside "More filters").
-const moreCount = (xs) => xs.filter(Boolean).length ? ` <span class="badge">${xs.filter(Boolean).length} set</span>` : "";
-function commonsBox() {
-  return `<div class="card" id="cm-box"><div class="row between"><div class="row" style="gap:6px"><h3>🔎 Wikimedia Commons: free pictures &amp; SVG drawings</h3>${help("Wikimedia Commons is the free media library behind Wikipedia: over 100 million pictures, photos and SVG drawings. Search it here and save what you need into your images, with its licence, author and credit line kept beside it. Only free-to-use licences are shown: CC0 and public domain (no credit needed) and CC BY (credit the author; the credit line is kept). The Licence list narrows it (no credit needed, CC0 only, CC BY only…); share-alike (CC BY-SA) and files that look like a brand's logo (Logos too) only when you choose them, and saving one asks first. Everything you save is tagged “wikimedia commons”. SVGs are saved as their code, so they stay sharp, can be tagged as characters, places or things, and a drawn character can be rigged.")}</div>
-      <a href="https://commons.wikimedia.org" target="_blank" rel="noopener" class="small">commons.wikimedia.org ↗</a></div>
-    <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">
-      <input type="search" class="cm-q" value="${esc(CM.q)}" placeholder="e.g. moon, rocket, village house, cartoon cat" style="flex:1;min-width:200px" data-nodirty>
-      <select class="cm-type" style="width:auto" data-tip="What kind of file">${[["svg", "SVG drawings"], ["png", "PNG pictures"], ["photo", "Photos (JPEG)"], ["any", "Any picture"]].map(([k, l]) => `<option value="${k}" ${CM.type === k ? "selected" : ""}>${l}</option>`).join("")}</select>
-      <select class="cm-shape" style="width:auto" data-tip="Its shape: tall ones fit 9:16 backgrounds">${[["any", "Any shape"], ["tall", "Tall (for 9:16)"], ["wide", "Wide"], ["square", "Square-ish"]].map(([k, l]) => `<option value="${k}" ${CM.shape === k ? "selected" : ""}>${l}</option>`).join("")}</select>
-      <select class="cm-lic" style="width:auto" data-tip="Which licences to show. Only free-to-use ones are ever offered; share-alike is marked and asks before saving.">${[["free", "Free to use (CC0, public domain, CC BY)"], ["nocredit", "No credit needed (CC0, public domain)"], ["cc0", "CC0 only"], ["pd", "Public domain only"], ["by", "CC BY only (credit kept)"], ["by-sa", "Share-alike only (CC BY-SA)"], ["all", "All free, with share-alike"]].map(([k, l]) => `<option value="${k}" ${CM.license === k ? "selected" : ""}>${l}</option>`).join("")}</select>
-      <label class="check" style="margin:0" data-tip="Also show files that look like a brand's logo: a logo can be a trademark even when the file is free. They're marked, and saving one asks first."><input type="checkbox" class="cm-logos" ${CM.logos ? "checked" : ""}> Logos too</label>
-      <button type="button" class="cm-go">Search</button></div>
-    <details class="clip-prompt src-more"><summary>More filters${moreCount([CM.quality, CM.minw, CM.minh, CM.cat, CM.depicts, CM.not, CM.bare])}</summary>
-      <div class="src-grid">
-        <label>For props</label><label class="check" style="margin:0" data-tip="Only pictures without a background, to use as a scene's thing or character: SVG drawings, and PNGs whose edges are see-through (each is checked once; a slower search)"><input type="checkbox" class="cm-bare" ${CM.bare ? "checked" : ""}> Background-less only</label>
-        <label>Quality</label><select class="cm-quality" data-tip="Pictures Commons' community has judged good">${[["", "Any"], ["quality", "Quality images"], ["featured", "Featured pictures (the very best)"]].map(([k, l]) => `<option value="${k}" ${CM.quality === k ? "selected" : ""}>${l}</option>`).join("")}</select>
-        <label>At least</label><span class="row" style="gap:6px"><input class="cm-minw" type="number" min="0" max="99999" placeholder="width" value="${esc(CM.minw)}" style="width:90px"> × <input class="cm-minh" type="number" min="0" max="99999" placeholder="height" value="${esc(CM.minh)}" style="width:90px"> px
-          <button type="button" class="ghost small cm-bgpreset" data-tip="Big enough for a 9:16 background: at least 1900 px high, a photo, quality images">Background preset</button></span>
-        <label>Category</label><span class="row" style="gap:6px;flex-wrap:wrap"><input class="cm-cat" placeholder="e.g. Moon drawings" value="${esc(CM.cat)}" style="flex:1;min-width:160px">
-          <label class="check" style="margin:0" data-tip="Its sub-categories too (a very big tree falls back to the category alone)"><input type="checkbox" class="cm-deep" ${CM.deep ? "checked" : ""}> and its sub-categories</label></span>
-        <label>Shows</label><span class="row" style="gap:6px;flex-wrap:wrap"><input class="cm-dep-q" placeholder="what the picture shows, e.g. cat" value="${esc(CM.depictsName)}" style="flex:1;min-width:160px">
-          <button type="button" class="ghost small cm-dep-find" data-tip="Find it on Wikidata, then pick the right one">Find</button>
-          <select class="cm-dep" style="width:auto"><option value="">Anything</option>${CM.depictsList.map((x) => `<option value="${esc(x.id)}" ${CM.depicts === x.id ? "selected" : ""}>${esc(x.label)}${x.description ? ` (${esc(short(x.description, 40))})` : ""}</option>`).join("")}${CM.depicts && !CM.depictsList.some((x) => x.id === CM.depicts) ? `<option value="${esc(CM.depicts)}" selected>${esc(CM.depicts)}</option>` : ""}</select></span>
-        <label>Leave out</label><span class="row" style="gap:6px;flex-wrap:wrap"><label class="check" style="margin:0"><input type="checkbox" class="cm-plain" ${CM.plain ? "checked" : ""}> diagrams, maps, charts and logos</label>
-          <input class="cm-not" placeholder="other words, with commas" value="${esc(CM.not)}" style="flex:1;min-width:140px"></span>
-      </div></details>
-    <div class="row" style="gap:8px;margin-top:8px;align-items:flex-start"><span class="muted" style="font-size:12px;padding-top:6px;white-space:nowrap">Tags for what you save</span><div class="grow cm-tags">${tagEditor("cm_tags", CM.tags)}</div></div>
-    <div class="cm-res">${cmResults()}</div></div>`;
-}
-const cmLicence = (x) => x.license === "cc0" ? "CC0" : x.license === "pd" ? "Public domain" : x.license_name || x.license.toUpperCase();
-function cmResults() {
-  const top = srcStates(CM, `Searching Wikimedia Commons…${CM.bare ? " (and checking which have no background)" : ""}`);
-  if (top) return top;
-  const saved = new Set((S.images || []).map((x) => x.commons_title).filter(Boolean));
-  return `<div class="muted" style="font-size:12px;margin:8px 0">${CM.results.length} shown${CM.hidden ? ` · ${CM.hidden} left out (licence${CM.bare ? ", shape or background" : " or shape"})` : ""}${CM.note && !/with a background/.test(CM.note) ? ` · ${esc(CM.note)}` : ""}</div>
-    ${CM.results.length ? `<div class="cm-grid">${CM.results.map((x) => `<div class="cm-card ${x.mime === "image/svg+xml" ? "is-svg" : ""}" data-cm="${esc(x.title)}">
-      <a href="${safeHref(x.landing)}" target="_blank" rel="noopener" class="cm-pic" data-tip="Open its page on Commons"><img src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>
-      <div class="cm-body"><div class="cm-name" data-tip="${esc([x.name, x.description, (x.categories || []).length ? "Categories: " + x.categories.join(", ") : ""].filter(Boolean).join(" · "))}">${esc(x.name)}</div>
-        <div class="muted cm-sub">${x.mime === "image/svg+xml" ? "SVG" : x.mime === "image/png" ? "PNG" : "JPEG"} · ${x.width}×${x.height}${x.creator ? ` · ${esc(x.creator)}` : ""}</div>
-        ${bareBadge(x) ? `<div class="cm-sub">${bareBadge(x)}</div>` : ""}
-        <div class="row" style="gap:4px;margin-top:auto">${srcLicence(x, x.license_url || x.landing, x.safe ? (x.license === "by" ? "Free to use; credit the author (the credit line is kept)" : "Free to use, no credit needed") : x.warning, cmLicence(x))}
-          <span class="grow"></span>${srcSave(saved.has(x.title), "cm")}</div></div></div>`).join("")}</div>`
-      : nothingFound(`${CM.type === "svg" ? ", or another kind of file" : ""}${CM.license === "free" || CM.license === "all" ? "" : ", or another licence"}`)}
-    ${srcPager("cm", CM.offsets.length > 1, CM.next != null, true)}`;
-}
-function wireCommons() {
-  const box = $("#cm-box");
-  if (!box) return;
-  wireTagEditors($(".cm-tags", box));
-  $("[name=cm_tags]", box).addEventListener("input", (e) => { CM.tags = e.target.value; });
-  sourceSearch({ st: CM, box, pre: "cm", draw: cmResults, paging: ["offsets", 0], url: "/api/commons/search",
-    read: () => { CM.q = $(".cm-q", box).value.trim(); CM.type = $(".cm-type", box).value; CM.shape = $(".cm-shape", box).value; CM.license = $(".cm-lic", box).value; CM.logos = $(".cm-logos", box).checked;
-      Object.assign(CM, { quality: $(".cm-quality", box).value, minw: $(".cm-minw", box).value.trim(), minh: $(".cm-minh", box).value.trim(), cat: $(".cm-cat", box).value.trim(),
-        deep: $(".cm-deep", box).checked, depicts: $(".cm-dep", box).value, plain: $(".cm-plain", box).checked, not: $(".cm-not", box).value.trim(), bare: $(".cm-bare", box).checked }); },
-    params: (offset) => ({ q: CM.q, type: CM.type, shape: CM.shape, license: CM.license, offset: String(offset), ...(CM.logos ? { logos: "1" } : {}),
-      ...(CM.quality ? { quality: CM.quality } : {}), ...(CM.minw ? { minw: CM.minw } : {}), ...(CM.minh ? { minh: CM.minh } : {}), ...(CM.cat ? { cat: CM.cat } : {}),
-      ...(CM.cat && CM.deep ? { deep: "1" } : {}), ...(CM.depicts ? { depicts: CM.depicts } : {}), ...(CM.plain ? { plain: "1" } : {}), ...(CM.not ? { not: CM.not } : {}), ...(CM.bare ? { transparent: "1" } : {}) }),
-    take: (d) => ({ results: d.results, hidden: d.hidden, next: d.next, note: d.note || "", searched: d.searched || "" }),
-    card: [".cm-card", (card) => CM.results.find((y) => y.title === card.dataset.cm)],
-    save: { ask: (x) => `“${x.name}” is ${cmLicence(x)}: ${x.warning}\n\nSave it anyway? Only if that's fine for how you'll use it.`,
-      send: (x) => call("POST", "commons/save", { title: x.title, tags: CM.tags, q: CM.q, ...(x.safe ? {} : { allow: true }) }),
-      done: (d, x) => toast(d.existing ? "Already in your images" : `Saved “${d.image.name}” to your images${d.image.kind === "svg" ? " (as SVG code)" : ""}${x.license === "by" || x.license === "by-sa" ? ", credit line kept" : ""}`) } });
-  $(".cm-bgpreset", box).onclick = () => { $(".cm-minh", box).value = 1900; $(".cm-quality", box).value = "quality"; $(".cm-type", box).value = "photo"; $(".cm-shape", box).value = "tall"; };
-  const findDepicts = async () => {   // Wikidata items by that name: pick the one meant
-    const w = $(".cm-dep-q", box).value.trim(); if (!w) return;
-    const r = await fetch("/api/commons/depicts?" + new URLSearchParams({ q: w })), d = await r.json().catch(() => ({}));
-    if (!r.ok) return toast(d.error || "Couldn't look it up");
-    CM.depictsName = w; CM.depictsList = d.results || [];
-    const sel = $(".cm-dep", box);
-    sel.innerHTML = `<option value="">Anything</option>${CM.depictsList.map((x) => `<option value="${esc(x.id)}">${esc(x.label)}${x.description ? ` (${esc(short(x.description, 40))})` : ""}</option>`).join("")}`;
-    sel.value = "";   // never picked for you: Wikidata's matches are loose (an exact name can be an obscure item)
-    if (CM.depictsList.length) { sel.focus(); sel.showPicker?.(); }
-    toast(CM.depictsList.length ? `Found ${CM.depictsList.length}: pick the one you mean in the list` : "Nothing found by that name");
-  };
-  $(".cm-dep-find", box).onclick = findDepicts;
-  $(".cm-dep-q", box).onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); findDepicts(); } };
-}
-
-// ---- Openverse pictures (Catalog → Images): free photos, illustrations and artwork, saved into your images with their
-// licence, credit and tags. Searched and saved by the studio (GET openverse/images/search, POST openverse/images/save).
-const OI = { q: "", category: "", shape: "", size: "", ext: "", all: false, source: "", exclude: "", tags: "", page: 1, pages: 0, count: 0, results: null, busy: false, error: "", related: "", bare: false, hidden: 0 };
-function ovImagesBox() {
-  const opt = (v, list) => list.map(([k, l]) => `<option value="${k}" ${v === k ? "selected" : ""}>${l}</option>`).join("");
-  return `<div class="card" id="oi-box"><div class="row between"><div class="row" style="gap:6px"><h3>Openverse: free photos &amp; illustrations</h3>${help("Openverse (by WordPress) searches hundreds of millions of openly licensed pictures from Flickr, museums, Wikimedia and more. By default only CC0, Public Domain and CC BY (free for monetised videos; CC BY needs its credit, which is kept) are shown. Save puts one in your images with its licence, credit and tags.")}</div>
-      <a href="https://openverse.org" target="_blank" rel="noopener" class="small">openverse.org ↗</a></div>
-    <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">
-      <input type="search" class="oi-q" value="${esc(OI.q)}" placeholder="e.g. temple at night, banana, planet" style="flex:1;min-width:200px" data-nodirty>
-      <select class="oi-cat" style="width:auto">${opt(OI.category, [["", "Any kind"], ["photograph", "Photos"], ["illustration", "Illustrations"], ["digitized_artwork", "Artwork"]])}</select>
-      <select class="oi-shape" style="width:auto" data-tip="Tall ones fit 9:16 backgrounds">${opt(OI.shape, [["", "Any shape"], ["tall", "Tall (for 9:16)"], ["wide", "Wide"], ["square", "Square"]])}</select>
-      <select class="oi-size" style="width:auto">${opt(OI.size, [["", "Any size"], ["large", "Large"], ["medium", "Medium"], ["small", "Small"]])}</select>
-      <label class="check" style="margin:0" data-tip="Also show licences with limits (non-commercial, no changes, share-alike). They're marked, and saving one asks first."><input type="checkbox" class="oi-all" ${OI.all ? "checked" : ""}> All licences</label>
-      <button type="button" class="oi-go">Search</button></div>
-    <details class="clip-prompt src-more"><summary>More filters${moreCount([OI.ext, OI.source, OI.exclude, OI.bare])}</summary>
-      <div class="src-grid">
-        <label>For props</label><label class="check" style="margin:0" data-tip="Only pictures without a background, to use as a scene's thing or character: SVGs, and PNGs whose edges are see-through (each is checked once; a slower search). Pick PNG or SVG as the file type for more of them."><input type="checkbox" class="oi-bare" ${OI.bare ? "checked" : ""}> Background-less only</label>
-        <label>File type</label><select class="oi-ext" style="width:auto">${opt(OI.ext, [["", "Any"], ["jpg", "JPEG"], ["png", "PNG"], ["svg", "SVG"], ["gif", "GIF"]])}</select>
-        <label>From</label><span class="row" style="gap:6px;flex-wrap:wrap"><input class="oi-src" placeholder="only these sources, e.g. flickr,wikimedia" value="${esc(OI.source)}" style="flex:1;min-width:150px">
-          <input class="oi-ex" placeholder="leave out sources" value="${esc(OI.exclude)}" style="flex:1;min-width:120px"></span>
-      </div></details>
-    <div class="row" style="gap:8px;margin-top:8px;align-items:flex-start"><span class="muted" style="font-size:12px;padding-top:6px;white-space:nowrap">Tags for what you save</span><div class="grow oi-tags">${tagEditor("oi_tags", OI.tags)}</div></div>
-    <div class="oi-res">${oiResults()}</div></div>`;
-}
-function oiResults() {
-  const top = srcStates(OI, `Searching Openverse…${OI.bare ? " (and checking which have no background)" : ""}`);
-  if (top) return top;
-  const saved = new Set((S.images || []).map((x) => x.openverse_id).filter(Boolean));
-  return `${srcRelated(OI, "oi")}
-    <div class="muted" style="font-size:12px;margin:8px 0">${OI.related ? `${OI.results.length} like it` : `${OI.count} found · page ${OI.page} of ${OI.pages || 1}${OI.hidden ? ` · ${OI.hidden} on this page left out (with a background, or couldn't be checked)` : ""}`}</div>
-    ${OI.results.length ? `<div class="cm-grid">${OI.results.map((x) => `<div class="cm-card" data-oi="${esc(x.id)}">
-      <a href="${safeHref(x.landing || x.url)}" target="_blank" rel="noopener" class="cm-pic" data-tip="Open its page"><img src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>
-      <div class="cm-body"><div class="cm-name" data-tip="${esc([x.title, (x.tags || []).map((t) => t.name).join(", ")].filter(Boolean).join(" · "))}">${esc(x.title)}</div>
-        <div class="muted cm-sub">${esc((x.filetype || "").toUpperCase())}${x.width ? ` · ${x.width}×${x.height}` : ""}${x.source ? ` · ${esc(x.source)}` : ""}${x.creator ? ` · ${esc(x.creator)}` : ""}</div>
-        <div class="muted cm-sub"><a href="#" class="oi-like" data-tip="Find more like this one">more like this</a>${bareBadge(x) ? ` ${bareBadge(x)}` : ""}</div>
-        <div class="row" style="gap:4px;margin-top:auto">${srcLicence(x, x.license_url || "#", x.safe ? (x.license === "by" ? "Free to use; credit the creator (the credit line is kept)" : "Free to use, no credit needed") : x.warning, ovLicence(x))}
-          <span class="grow"></span>${srcSave(saved.has(x.id), "oi")}</div></div></div>`).join("")}</div>`
-      : nothingFound(OI.all ? "" : ", or tick All licences")}
-    ${OI.related ? "" : srcPager("oi", OI.page > 1, OI.page < (OI.pages || 1))}`;
-}
-function wireOvImages() {
-  const box = $("#oi-box");
-  if (!box) return;
-  wireTagEditors($(".oi-tags", box));
-  $("[name=oi_tags]", box).addEventListener("input", (e) => { OI.tags = e.target.value; });
-  sourceSearch({ st: OI, box, pre: "oi", draw: oiResults, paging: "page", url: "/api/openverse/images/search",
-    read: () => Object.assign(OI, { q: $(".oi-q", box).value.trim(), category: $(".oi-cat", box).value, shape: $(".oi-shape", box).value, size: $(".oi-size", box).value, all: $(".oi-all", box).checked,
-      ext: $(".oi-ext", box).value, source: $(".oi-src", box).value.replace(/\s+/g, ""), exclude: $(".oi-ex", box).value.replace(/\s+/g, ""), related: "", bare: $(".oi-bare", box).checked }),
-    params: (page) => ({ q: OI.q, page: String(page), ...(OI.category ? { category: OI.category } : {}), ...(OI.shape ? { aspect_ratio: OI.shape } : {}), ...(OI.size ? { size: OI.size } : {}),
-      ...(OI.ext ? { extension: OI.ext } : {}), ...(OI.source ? { source: OI.source } : {}), ...(OI.exclude ? { excluded_source: OI.exclude } : {}), ...(OI.all ? { all: "1" } : {}), ...(OI.bare ? { transparent: "1" } : {}) }),
-    take: (d) => ({ results: d.results, count: d.count, pages: d.pages, hidden: d.hidden || 0 }),
-    like: (x) => ({ kind: "images", id: x.id, ...(OI.all ? { all: "1" } : {}) }),
-    card: [".cm-card", (card) => OI.results.find((y) => y.id === card.dataset.oi)],
-    save: { ask: (x) => `“${x.title}” is ${ovLicence(x)}: ${x.warning}\n\nSave it anyway? Only if that's fine for how you'll use it.`,
-      send: (x) => call("POST", "openverse/images/save", { id: x.id, tags: OI.tags, q: OI.q, ...(x.safe ? {} : { allow: true }) }),
-      done: (d, x) => toast(d.existing ? "Already in your images" : `Saved “${d.image.name}” to your images${x.license === "by" ? ", credit line kept" : ""}`) } });
-}
-
-// ---- LottieFiles: free animations made by animators (Catalog → Images). A saved one is a picture (its still) plus its
-// animation file, and plays as a scene's thing. Searched and saved by the studio (GET lottie/search, POST lottie/save).
-const LT = { q: "", sort: "best", ui: false, brands: false, tags: "", afters: [""], next: null, results: null, hidden: 0, busy: false, error: "", maxkb: "", minfps: "", creator: "" };
-function lottieBox() {
-  return `<div class="card" id="lt-box"><div class="row between"><div class="row" style="gap:6px"><h3>🎞 LottieFiles: free animations</h3>${help("LottieFiles holds thousands of small vector animations made by real animators: a walking elephant, a spinning planet, a launching rocket. Search it here and save what you need into your images: it's kept as a picture (its still) plus its animation, and plays as a scene's thing in previews and in videos made on this Mac. Free ones use the Lottie Simple License: free for commercial use and changes, credit not required (a credit line is kept anyway); the animation itself can't be resold. Hidden unless you ask: user-interface animations (loaders, buttons…) and ones that look like a brand, logo or famous character, since a file is only as safe as whoever uploaded it. Saving one of those asks first. Everything you save is tagged “lottiefiles” and “animated”. Search is fuzzy: only the first results are usually on-topic.")}</div>
-      <a href="https://lottiefiles.com" target="_blank" rel="noopener" class="small">lottiefiles.com ↗</a></div>
-    <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">
-      <input type="search" class="lt-q" value="${esc(LT.q)}" placeholder="e.g. tiger, rocket, atom, octopus" style="flex:1;min-width:200px" data-nodirty>
-      <select class="lt-sort" style="width:auto" data-tip="The order of the results on this page">${[["best", "Best match"], ["downloads", "Most downloaded"], ["likes", "Most liked"]].map(([k, l]) => `<option value="${k}" ${LT.sort === k ? "selected" : ""}>${l}</option>`).join("")}</select>
-      <label class="check" style="margin:0" data-tip="Also show user-interface animations: loaders, spinners, buttons, ticks, progress bars."><input type="checkbox" class="lt-ui" ${LT.ui ? "checked" : ""}> UI animations too</label>
-      <label class="check" style="margin:0" data-tip="Also show ones that look like a brand, logo or famous character. They're marked, and saving one asks first."><input type="checkbox" class="lt-brands" ${LT.brands ? "checked" : ""}> Brands too</label>
-      <button type="button" class="lt-go">Search</button></div>
-    <details class="clip-prompt src-more"><summary>More filters${moreCount([LT.maxkb, LT.minfps, LT.creator])}</summary>
-      <div class="src-grid">
-        <label>File size</label><select class="lt-max" style="width:auto" data-tip="Smaller files load and render faster">${[["", "Up to 3 MB"], ["1024", "Up to 1 MB"], ["300", "Up to 300 KB"], ["100", "Up to 100 KB"]].map(([k, l]) => `<option value="${k}" ${LT.maxkb === k ? "selected" : ""}>${l}</option>`).join("")}</select>
-        <label>Smoothness</label><select class="lt-fps" style="width:auto">${[["", "Any"], ["24", "24 frames a second or more"], ["30", "30 or more"], ["60", "60 (very smooth)"]].map(([k, l]) => `<option value="${k}" ${LT.minfps === k ? "selected" : ""}>${l}</option>`).join("")}</select>
-        <label>Animator</label><span class="row" style="gap:6px"><input class="lt-creator" placeholder="only this animator's (username), for one style" value="${esc(LT.creator)}" style="flex:1;min-width:180px"></span>
-      </div><div class="muted" style="font-size:11px;margin-top:4px">LottieFiles' search takes only words, so these are worked out by the studio from the results (fewer may be shown).</div></details>
-    <div class="row" style="gap:8px;margin-top:8px;align-items:flex-start"><span class="muted" style="font-size:12px;padding-top:6px;white-space:nowrap">Tags for what you save</span><div class="grow lt-tags">${tagEditor("lt_tags", LT.tags)}</div></div>
-    <div class="lt-res">${ltResults()}</div></div>`;
-}
-const kb = (n) => n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`;
-function ltResults() {
-  const top = srcStates(LT, "Searching LottieFiles…");
-  if (top) return top;
-  const saved = new Set((S.images || []).map((x) => x.lottie_id).filter(Boolean).map(String));
-  return `<div class="muted" style="font-size:12px;margin:8px 0">${LT.results.length} shown${LT.hidden ? ` · ${LT.hidden} left out (user-interface, brands, or by the size, smoothness or animator filters)` : ""}</div>
-    ${LT.results.length ? `<div class="cm-grid">${LT.results.map((x) => `<div class="cm-card" data-lt="${esc(String(x.id))}">
-      <a href="${safeHref(x.landing)}" target="_blank" rel="noopener" class="cm-pic" data-tip="Open its page on LottieFiles"><img src="${esc(x.gif || x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>
-      <div class="cm-body"><div class="cm-name" data-tip="${esc(x.name)}">${esc(x.name)}</div>
-        <div class="muted cm-sub">${x.size ? kb(x.size) : ""}${x.fps ? ` · ${Math.round(x.fps)} fps` : ""}${x.downloads ? ` · ⬇ ${x.downloads}` : ""}${x.likes ? ` · ♥ ${x.likes}` : ""}</div>
-        ${x.creator ? `<div class="muted cm-sub">by ${esc(x.creator)}${x.creator_username ? ` · <a href="#" class="lt-only" data-creator="${esc(x.creator_username)}" data-tip="Search only this animator's work, for one style">only theirs</a>` : ""}</div>` : ""}
-        <div class="row" style="gap:4px;margin-top:auto">${srcLicence(x, x.license_url, x.safe ? "Free to use in your videos, credit not required (a credit line is kept). Not to be resold as an animation." : x.warning, "Lottie licence")}
-          ${x.ui ? `<span class="badge" data-tip="Looks like a user-interface animation">UI</span>` : ""}
-          <span class="grow"></span>${srcSave(saved.has(String(x.id)), "lt")}</div></div></div>`).join("")}</div>`
-      : emptyBox("Nothing found. Try other or simpler words (one animal or object works best).")}
-    ${srcPager("lt", LT.afters.length > 1, LT.next, true)}`;
-}
-function wireLottie() {
-  const box = $("#lt-box");
-  if (!box) return;
-  wireTagEditors($(".lt-tags", box));
-  $("[name=lt_tags]", box).addEventListener("input", (e) => { LT.tags = e.target.value; });
-  sourceSearch({ st: LT, box, pre: "lt", draw: ltResults, paging: ["afters", ""], url: "/api/lottie/search",
-    read: () => { LT.q = $(".lt-q", box).value.trim(); LT.sort = $(".lt-sort", box).value; LT.ui = $(".lt-ui", box).checked; LT.brands = $(".lt-brands", box).checked;
-      Object.assign(LT, { maxkb: $(".lt-max", box).value, minfps: $(".lt-fps", box).value, creator: $(".lt-creator", box).value.trim() }); },
-    params: (after) => ({ q: LT.q, sort: LT.sort, ...(after ? { after } : {}), ...(LT.ui ? { ui: "1" } : {}), ...(LT.brands ? { brands: "1" } : {}),
-      ...(LT.maxkb ? { maxkb: LT.maxkb } : {}), ...(LT.minfps ? { minfps: LT.minfps } : {}), ...(LT.creator ? { creator: LT.creator } : {}) }),
-    take: (d) => ({ results: d.results, hidden: d.hidden, next: d.next }),
-    rows: ({ restart }) => $$(".lt-only", box).forEach((a) => a.onclick = (e) => { e.preventDefault(); $(".lt-creator", box).value = a.dataset.creator; box.querySelector(".src-more").open = true; restart(); }),
-    card: [".cm-card", (card) => LT.results.find((y) => String(y.id) === card.dataset.lt)],
-    save: { ask: (x) => `“${x.name}”: ${x.warning}\n\nSave it anyway? Only if that's fine for how you'll use it.`,
-      send: (x) => call("POST", "lottie/save", { id: x.id, tags: LT.tags, q: LT.q, ...(x.safe ? {} : { allow: true }) }),
-      done: (d) => {
-        toast(d.existing ? "Already in your images" : `Saved “${d.image.name}” to your images as an animation, credit line kept`);
-        if (!d.existing) {   // looked at across its loop now: measured for scenes, and flagged if it goes blank
-          S.images = [...(S.images || []).filter((y) => y.id !== d.image.id), d.image];
-          const key = "/" + d.image.url; fitOf(key);
-          Promise.resolve(FIT[key]).then((f) => { if (f?.blank >= 0.25) toast(`“${d.image.name}” shows next to nothing for about ${Math.round(f.blank * 100)}% of its loop. In scenes, set Things → “Animations play” to once or still.`); });
-        }
-      } } });
-}
+// A licence code and its version as shown (your audio carries them too, whichever open APIs are installed).
+const licenceCode = (x) => `${String(x.license || "").toUpperCase()}${x.license_version && x.license !== "cc0" && x.license !== "pdm" ? " " + x.license_version : ""}`;
 // An animation that shows next to nothing for a good part of its loop (it draws in, then vanishes): flagged, with the fix.
 const blankNote = (x) => x.fit?.blank >= 0.25 ? ` <span class="badge waiting" data-tip="It shows next to nothing for about ${Math.round(x.fit.blank * 100)}% of its loop (it draws in, then vanishes). In a scene, set the Things block's “Animations play” to once or still.">⚠ blank ${Math.round(x.fit.blank * 100)}% of its loop</span>` : "";
 // The Lottie player (lottie-web's light build, MIT, in static/vendor/lottie/: never runs code from a file), loaded once.
@@ -4210,19 +3655,6 @@ function editTags(name, tags, save) {
   wireTagEditors($("#modal-body"));
   setTimeout(() => $("#modal-body .tag-in")?.focus(), 0);
 }
-// The free sources (Openverse, Wikimedia Commons, LottieFiles) open as pop-ups from small buttons beside your files.
-const SOURCES = { openverse: ["🔎 Openverse", "Free music and sounds", () => openverseBox(), () => wireOpenverse()],
-  commons: ["🔎 Wikimedia Commons", "Free pictures and SVG drawings", () => commonsBox(), () => wireCommons()],
-  ovimages: ["🔎 Openverse", "Free photos, illustrations and artwork", () => ovImagesBox(), () => wireOvImages()],
-  lottie: ["▶ LottieFiles", "Free animations", () => lottieBox(), () => wireLottie()] };
-const sourceButtons = (ks) => ks.map((k) => `<button type="button" class="ghost small src-btn" data-source="${k}" data-tip="${esc(SOURCES[k][1])}: search and save into your files">${SOURCES[k][0]}</button>`).join("");
-function wireSourceButtons(root) {
-  $$("[data-source]", root).forEach((b) => b.onclick = () => {
-    const [, , box, wire] = SOURCES[b.dataset.source];
-    modal(`${box()}<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide src-pop", nodirty: true });
-    wire();
-  });
-}
 const IMG_AUTO = ["picture", "svg", "animation", "rigged", "hidden", "wikimedia commons", "openverse", "lottiefiles", "uploaded", "background removal"];
 const imgTagsOf = (x) => [x.kind === "svg" ? "svg" : x.kind === "lottie" ? "animation" : "picture", ...(x.rig ? ["rigged"] : []), ...(x.hidden ? ["hidden"] : []),
   ...(x.source && SOURCE_NAMES[x.source] ? [SOURCE_NAMES[x.source].toLowerCase()] : []), ...(x.tags || [])];   // where it came from is its source, shown as a tag here
@@ -4318,15 +3750,17 @@ function mTabDialog(m, t, redraw) {
 // and each free source (Wikimedia Commons, Openverse, LottieFiles). It opens on the tab used last.
 const ADD_TABS = { images: [["upload", "Upload files"], ["svg", "Make an SVG"], ["model3d", "Make a 3D model"], ["free", "Online libraries"]],
   audio: [["upload", "Upload files"], ["studio", "🎙 Voiceover"], ["free", "Online libraries"]], videos: [["upload", "Upload files"], ["free", "Online libraries"]] };
-// (2026-12-03, Ayan) the online libraries (open APIs) are one tab: a card each, then that library's search.
-// [source key, icon, name]; what each has is its SOURCES / SOURCES_VIDEO line.
-const FREE_LIBS = { images: [["commons", "🏛", "Wikimedia Commons"], ["ovimages", "🖼", "Openverse"], ["lottie", "▶", "LottieFiles"]],
-  audio: [["openverse", "🎵", "Openverse"]], videos: [["commonsv", "🎬", "Wikimedia Commons"]] };
+// (2026-12-03, Ayan) the online libraries (open APIs) are one tab: a card each, then that library's search. Each library
+// is an add-on in user-additional-features/open apis/; its page part lists what it offers in ADDONS[id].libraries:
+// [{kind: images | audio | videos, key, order, icon, name, what, box(), wire()}].
+const libraries = (kind) => Object.values(ADDONS).flatMap((a) => a.libraries || []).filter((l) => l.kind === kind).sort((a, b) => a.order - b.order);
 const ADD_ON = {}, ADD_LIB = {};   // the tab last open, and the library last open in Online libraries (per kind)
+const MORE_APIS = "If you want to add internally pre-installed open APIs, contact the administrator.";   // (2026-12-03, Ayan) the + beside the ?
 function freeLibCards(kind) {
-  const srcs = kind === "videos" ? SOURCES_VIDEO : SOURCES;
-  return `<div class="muted" style="font-size:13px">Free files from open libraries on the web: pick one to search it, then save what you like into your ${kind === "audio" ? "audio" : kind}. Check each file's licence before posting.</div>
-    <div class="choices lib-choices">${FREE_LIBS[kind].map(([k, icon, name]) => `<button type="button" class="choice lib-choice" data-freelib="${k}"><span class="lib-ic" aria-hidden="true">${icon}</span><b>${esc(name)}</b><span class="muted">${esc(srcs[k][1])}</span></button>`).join("")}</div>`;
+  const libs = libraries(kind);
+  return `<div class="row" style="gap:8px;align-items:flex-start"><div class="muted grow" style="font-size:13px">Free files from open libraries on the web: pick one to search it, then save what you like into your ${kind === "audio" ? "audio" : kind}. Check each file's licence before posting.</div>
+      ${help("Each card is a free online library (an open API: no account or key). Search it, then save what you like into your files, with its licence and credit kept beside it.")}${helpMore(MORE_APIS)}</div>
+    ${libs.length ? `<div class="choices lib-choices">${libs.map((l) => `<button type="button" class="choice lib-choice" data-freelib="${esc(l.key)}"><span class="lib-ic" aria-hidden="true">${l.icon}</span><b>${esc(l.name)}</b><span class="muted">${esc(l.what)}</span></button>`).join("")}</div>` : emptyBox("No online libraries yet.")}`;
 }
 const addNav = (kind, on) => tabBar(ADD_TABS[kind].map(([k, l]) => [k, esc(l)]), on, { attr: "addtab", cls: "imp-tabs add-tabs", label: "Ways to add" });
 function addUploadBox(kind) {
@@ -4358,7 +3792,8 @@ function model3dDialog(group = "") {
 }
 function addDialog(kind, tab) {
   let on = tab || ADD_ON[kind] || "upload";
-  if (FREE_LIBS[kind].some(([k]) => k === on)) { ADD_LIB[kind] = on; on = "free"; }   // a library asked for by its own name
+  if (libraries(kind).some((l) => l.key === on)) { ADD_LIB[kind] = on; on = "free"; }   // a library asked for by its own name
+  if (!ADD_TABS[kind].some(([k]) => k === on)) on = "upload";
   ADD_ON[kind] = on;
   const wireNav = () => $$("[data-addtab]", $("#modal-body")).forEach((b) => b.onclick = () => { if (b.dataset.addtab !== on) addDialog(kind, b.dataset.addtab); });
   if (on === "studio") {   // (2026-12-02) 🎙 record a voiceover in the voice studio, kept in Catalog → Audios
@@ -4377,16 +3812,15 @@ function addDialog(kind, tab) {
     wireNav();
     return;
   }
-  const lib = on === "free" ? ADD_LIB[kind] || "" : "", libName = (FREE_LIBS[kind].find(([k]) => k === lib) || [])[2];
-  const src = lib ? (kind === "videos" ? SOURCES_VIDEO[lib] : SOURCES[lib]) : null;
-  const body = on === "free" ? (src ? `<div class="row" style="gap:8px;margin-bottom:8px"><button type="button" class="ghost small lib-back">← All libraries</button><b>${esc(libName)}</b></div>${src[2]()}` : freeLibCards(kind)) : addUploadBox(kind);
+  const src = on === "free" ? libraries(kind).find((l) => l.key === ADD_LIB[kind]) : null;
+  const body = on === "free" ? (src ? `<div class="row" style="gap:8px;margin-bottom:8px"><button type="button" class="ghost small lib-back">← All libraries</button><b>${esc(src.name)}</b></div>${src.box()}` : freeLibCards(kind)) : addUploadBox(kind);
   modal(`<h2>Add ${kind === "audio" ? "audio" : kind}</h2>${addNav(kind, on)}${body}<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide src-pop", nodirty: true });
   const m = $("#modal"), root = $("#modal-body");
   wireNav();
   if (on === "free") {
     $$("[data-freelib]", root).forEach((b) => b.onclick = () => { ADD_LIB[kind] = b.dataset.freelib; addDialog(kind, "free"); });   // (not data-lib: that marks a box that gets ＃ Insert)
     $(".lib-back", root)?.addEventListener("click", () => { ADD_LIB[kind] = ""; addDialog(kind, "free"); });
-    src?.[3]();
+    src?.wire();
     return;
   }
   $(".vq-q", root)?.addEventListener("change", (e) => { VQ.quality = e.target.value; });
@@ -4426,7 +3860,7 @@ function imageLibrary() {
       <span class="grow"></span><label class="check" style="margin:0" data-tip="Also show the hidden pictures: copies without their background, made from another picture"><input type="checkbox" id="im-hidden" ${SHOW_HIDDEN ? "checked" : ""}> Show hidden${hiddenN ? ` (${hiddenN})` : ""}</label>${searchBox("img", "Search names, descriptions, aliases, tags…")}</div>
     <span class="muted" id="im-note" style="font-size:12px"></span>
     ${tf.html}
-    <div data-pg-anchor="img"></div>${bar}<div class="img-grid">${pg.items.map(item).join("") || emptyBox(all.length ? NOTHING : "No images yet: add some, make an SVG with ＋, or find free ones with the buttons above.")}</div>${bar}</div>`;
+    <div data-pg-anchor="img"></div>${bar}<div class="img-grid">${pg.items.map(item).join("") || emptyBox(all.length ? NOTHING : "No images yet: press ＋ to add some, make an SVG, or find free ones in Online libraries.")}</div>${bar}</div>`;
 }
 // ---- Movements (2026-11-30). Catalog → Templates → Movements keeps one shared set: the studio's own actions (talk,
 // blink, nod, wave, walk, idle loops) and movements made of steps (a named part and one move each; several steps make a
@@ -4730,7 +4164,6 @@ function wireImageLibrary() {
   const again = () => { delete PG.img; renderPage(); lazyMedia(); };
   wireTagFilter("img", again);
   wireSearch("img", again);
-  wireSourceButtons($("#img-lib"));
   wirePageBars($("#img-lib"), () => {   // another page: the shown pictures are let go first
     $$("#img-lib .img-item img").forEach((im) => { im.removeAttribute("src"); im.removeAttribute("data-src"); });
     renderPage();
@@ -6283,6 +5716,7 @@ function keepOpen() {
 // A link to a How to use page: "? Instructions".
 const guideLink = (page, tip) => `<a class="guide-link" href="/${page}" data-tip="${esc(tip)}"><span class="help-i" aria-hidden="true">?</span>Instructions</a>`;
 const help = (text) => `<button type="button" class="help-i" data-help="${esc(text)}" aria-label="How this works">?</button>`;
+const helpMore = (text) => `<button type="button" class="help-i help-plus" data-help="${esc(text)}" aria-label="Adding more">+</button>`;
 const HELP_POP = document.createElement("div");
 HELP_POP.id = "help-pop"; HELP_POP.hidden = true;
 document.body.append(HELP_POP);
@@ -8732,6 +8166,7 @@ function wireClipVoice(k) {
 function wireClipMaking(k) {
   const { r, c, i, base, el } = k;
   $(".c-spec", el)?.addEventListener("click", async () => {
+    if (!agentsOn()) return toast(NO_AGENT);
     const spec = await call("GET", `${base}/template-spec`).catch(() => null);
     if (!spec) return;
     const sc = spec.scene || {}, f = spec.frame || {};
@@ -8873,7 +8308,7 @@ function renderTemplateMedia(tab) {
     $("#main").innerHTML = `
     ${catalogNav(tab)}
     <div class="card"><div class="row" style="gap:6px"><h2>Videos</h2>
-      ${help("Short videos to play behind a scene (a scene's BG tab → Video): uploaded, or free ones from Wikimedia Commons. Each is kept at the quality you choose, without sound, only the part you keep. A project or video picks the ones it uses (the project's Default settings → Videos, a video's Components → Videos); a scene offers only those.")}</div></div>
+      ${help("Short videos to play behind a scene (a scene's BG tab → Video): uploaded, or free ones from Online libraries. Each is kept at the quality you choose, without sound, only the part you keep. A project or video picks the ones it uses (the project's Default settings → Videos, a video's Components → Videos); a scene offers only those.")}</div></div>
     ${videoLibrary()}`;
     wireVideoLibrary(); foldCards(); lazyMedia();
     return;
@@ -9212,7 +8647,6 @@ const vqName = (q) => q === "original" ? "original" : `${q}p`;
 const vidTagsOf = (x) => ["video", x.source === "commons" ? "wikimedia commons" : x.source === "upload" ? "uploaded" : sourceName(x).toLowerCase(), ...(x.tags || [])].filter(Boolean);
 const qualitySelect = (cls, val, tip) => `<select class="${cls}" style="width:auto" data-tip="${esc(tip)}">${(S.video_qualities || Object.keys(VQ_LABEL)).map((k) => `<option value="${k}" ${String(val) === String(k) ? "selected" : ""}>${esc(VQ_LABEL[k] || k)}</option>`).join("")}</select>`;
 const spanFields = (cls) => `<span class="row" style="gap:4px;font-size:12px" data-tip="Keep only part of it (empty = from the start, all of it). Shorter is smaller: a scene's background loops anyway."><span class="muted">From</span><input type="number" class="${cls}-start" min="0" step="0.5" value="${esc(VQ.start)}" placeholder="0" style="width:64px"><span class="muted">s, keep</span><input type="number" class="${cls}-len" min="0" max="600" step="0.5" value="${esc(VQ.length)}" placeholder="all" style="width:64px"><span class="muted">s</span></span>`;
-const SOURCES_VIDEO = { commonsv: ["Wikimedia Commons", "Free videos (time-lapses, nature, space, cities)", () => commonsVideoBox(), () => wireCommonsVideo()] };
 function videoLibrary() {
   const vtab = mTab("videos"), every = (S.videos || []).filter((x) => inMTab("videos", vtab, x)), hiddenN = every.filter((x) => x.hidden).length, all = SHOW_HIDDEN_VID ? every : every.filter((x) => !x.hidden), tf = tagFilter("vid", all, vidTagsOf);
   const shown = tf.list.filter((x) => matches("vid", [mediaText(x), ...vidTagsOf(x)].join(" ")));
@@ -9224,11 +8658,11 @@ function videoLibrary() {
         <span class="muted im-src">${esc(vqName(x.quality))}${x.width ? ` · ${x.width}×${x.height}` : ""} · ${esc(fmtBytes(x.size))} · ${x.source === "commons" ? `<a href="${safeHref(x.landing || "#")}" target="_blank" rel="noopener" data-tip="${esc(x.credit || "")}">Commons ${esc(x.license === "cc0" ? "CC0" : x.license === "pd" ? "public domain" : x.license_name || "")}</a>` : "uploaded"}</span></figcaption></figure>`;
   const pg = pageOf("vid", shown), bar = pageBar("vid", pg, shown.length);
   return `<div class="card nofold" id="vid-lib">${mTabsBar("videos")}<div class="row between" style="margin-top:10px"><h3>${vtab ? esc(vtab.name) : "Your videos"}</h3><span class="muted" style="font-size:12px">${all.length} video${all.length === 1 ? "" : "s"} · ${esc(fmtBytes(all.reduce((a, x) => a + (x.size || 0), 0)))}</span></div>
-    <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><button type="button" class="small" id="vid-add" data-tip="Upload video files, or find free ones on Wikimedia Commons">＋ Add videos</button>
+    <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><button type="button" class="small" id="vid-add" data-tip="Upload video files, or find free ones in Online libraries">＋ Add videos</button>
       <span class="grow"></span><label class="check" style="margin:0" data-tip="Also show the hidden videos"><input type="checkbox" id="vid-hidden" ${SHOW_HIDDEN_VID ? "checked" : ""}> Show hidden${hiddenN ? ` (${hiddenN})` : ""}</label>${searchBox("vid", "Search names, descriptions, aliases, tags…")}</div>
     <span class="muted" id="vid-note" style="font-size:12px"></span>
     ${tf.html}
-    <div data-pg-anchor="vid"></div>${bar}<div class="img-grid">${pg.items.map(item).join("") || emptyBox(all.length ? NOTHING : "No videos yet: add some, or find free ones on Wikimedia Commons.")}</div>${bar}</div>`;
+    <div data-pg-anchor="vid"></div>${bar}<div class="img-grid">${pg.items.map(item).join("") || emptyBox(all.length ? NOTHING : "No videos yet: add some, or find free ones in Online libraries.")}</div>${bar}</div>`;
 }
 const readSpan = (root, cls) => { VQ.start = $(`.${cls}-start`, root)?.value.trim() ?? VQ.start; VQ.length = $(`.${cls}-len`, root)?.value.trim() ?? VQ.length; return { ...(VQ.start ? { start: VQ.start } : {}), ...(VQ.length ? { length: VQ.length } : {}) }; };
 function wireVideoLibrary() {
@@ -9249,59 +8683,13 @@ function wireVideoLibrary() {
     $(".im-edit", fig).onclick = () => mediaEdit("videos", id);
   });
 }
-// Wikimedia Commons videos (a pop-up from Catalog → Videos): search, then Save at the quality chosen.
-const VC = { q: "", license: "free", shape: "any", tags: "", offsets: [0], next: null, results: null, hidden: 0, busy: false, error: "" };
-function commonsVideoBox() {
-  return `<div class="card" id="cv-box"><div class="row between"><div class="row" style="gap:6px"><h3>🔎 Wikimedia Commons: free videos</h3>${help("Free videos from Wikimedia Commons (time-lapses, clouds, the sea, space, cities, old films), with their licence, author and credit line kept. Only free-to-use licences are shown (CC0, public domain, CC BY; share-alike when you choose it, and saving one asks first). Each is saved at the quality chosen: Commons' own smaller copy is downloaded when it's enough, so a 480p background never downloads a 4K file. Saved videos are tagged “wikimedia commons” and play without sound.")}</div>
-      <a href="https://commons.wikimedia.org/wiki/Category:Videos" target="_blank" rel="noopener" class="small">commons.wikimedia.org ↗</a></div>
-    <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">
-      <input type="search" class="cv-q" value="${esc(VC.q)}" placeholder="e.g. clouds timelapse, ocean waves, night sky, city traffic" style="flex:1;min-width:200px" data-nodirty>
-      <select class="cv-shape" style="width:auto" data-tip="Its shape: most are wide; a scene crops it to fill">${[["any", "Any shape"], ["tall", "Tall (for 9:16)"], ["wide", "Wide"]].map(([k, l]) => `<option value="${k}" ${VC.shape === k ? "selected" : ""}>${l}</option>`).join("")}</select>
-      <select class="cv-lic" style="width:auto">${[["free", "Free to use (CC0, public domain, CC BY)"], ["nocredit", "No credit needed (CC0, public domain)"], ["all", "All free, with share-alike"]].map(([k, l]) => `<option value="${k}" ${VC.license === k ? "selected" : ""}>${l}</option>`).join("")}</select>
-      <button type="button" class="cv-go">Search</button></div>
-    <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><span class="muted" style="font-size:12px">Save at</span>${qualitySelect("cv-quality", VQ.quality, "Its short side at most this: 480 or 720 is plenty for a background")}${spanFields("cv")}</div>
-    <div class="row" style="gap:8px;margin-top:8px;align-items:flex-start"><span class="muted" style="font-size:12px;padding-top:6px;white-space:nowrap">Tags for what you save</span><div class="grow cv-tags">${tagEditor("cv_tags", VC.tags)}</div></div>
-    <div class="cv-res">${cvResults()}</div></div>`;
-}
-function cvResults() {
-  const top = srcStates(VC, "Searching Wikimedia Commons…");
-  if (top) return top;
-  const saved = new Set((S.videos || []).map((x) => x.commons_title).filter(Boolean));
-  return `<div class="muted" style="font-size:12px;margin:8px 0">${VC.results.length} shown${VC.hidden ? ` · ${VC.hidden} left out (licence or shape)` : ""}</div>
-    ${VC.results.length ? `<div class="cm-grid">${VC.results.map((x) => `<div class="cm-card" data-cv="${esc(x.title)}">
-      <a href="${safeHref(x.landing)}" target="_blank" rel="noopener" class="cm-pic" data-tip="Open its page on Commons"><img src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>
-      <div class="cm-body"><div class="cm-name" data-tip="${esc([x.name, x.description].filter(Boolean).join(" · "))}">${esc(x.name)}</div>
-        <div class="muted cm-sub">${secs(x.duration)} s · ${x.width}×${x.height} · ${esc(fmtBytes(x.size))} original${x.creator ? ` · ${esc(x.creator)}` : ""}</div>
-        <div class="muted cm-sub" data-tip="The sizes Commons has ready (short side): the smallest one that's at least the quality chosen is downloaded">ready at ${esc((x.sizes || []).map((s) => s + "p").join(", ") || "its own size")}</div>
-        <div class="row" style="gap:4px;margin-top:auto">${srcLicence(x, x.license_url || x.landing, x.safe ? (x.license === "by" ? "Free to use; credit the author (the credit line is kept)" : "Free to use, no credit needed") : x.warning, cmLicence(x))}
-          <span class="grow"></span>${saved.has(x.title) ? `<span class="badge ready" data-tip="Saved before (Save again keeps another copy at another quality or part)">saved</span>` : ""}<button type="button" class="small cv-save">Save</button></div></div></div>`).join("")}</div>`
-      : nothingFound(VC.license === "nocredit" ? ", or another licence" : "")}
-    ${srcPager("cv", VC.offsets.length > 1, VC.next != null, true)}`;
-}
-function wireCommonsVideo() {
-  const box = $("#cv-box");
-  if (!box) return;
-  wireTagEditors($(".cv-tags", box));
-  $("[name=cv_tags]", box).addEventListener("input", (e) => { VC.tags = e.target.value; });
-  $(".cv-quality", box).onchange = (e) => { VQ.quality = e.target.value; };
-  sourceSearch({ st: VC, box, pre: "cv", draw: cvResults, paging: ["offsets", 0], url: "/api/commons/search",
-    read: () => { VC.q = $(".cv-q", box).value.trim(); VC.shape = $(".cv-shape", box).value; VC.license = $(".cv-lic", box).value; },
-    params: (offset) => ({ q: VC.q, type: "video", shape: VC.shape, license: VC.license, offset: String(offset) }),
-    take: (d) => ({ results: d.results, hidden: d.hidden, next: d.next }),
-    card: ["[data-cv]", (card) => VC.results.find((y) => y.title === card.dataset.cv)],
-    save: { keep: true, ask: (x) => `“${x.name}” is ${cmLicence(x)}: ${x.warning}\n\nSave it anyway? Only if that's fine for how you'll use it.`,
-      busy: () => `Saving at ${vqName(VQ.quality)}…`,
-      send: (x) => { const span = readSpan(box, "cv");
-        return call("POST", "videos/commons", { title: x.title, quality: VQ.quality, q: VC.q, ...Object.fromEntries(Object.entries(span).map(([k, v]) => [k, Number(v)])), tags: VC.tags, ...(x.safe ? {} : { allow: true }) }); },
-      done: (d, x) => toast(d.existing ? "Already in your videos at that quality" : `Saved “${d.video.name}” to your videos at ${vqName(d.video.quality)} (${fmtBytes(d.video.size)})${x.license === "by" || x.license === "by-sa" ? ", credit line kept" : ""}`) } });
-}
 // Catalog → Videos to pick one (a video card's video): resolves with its id, "" for "No video" (shown when it has one), or null.
 function pickVideo(title, cur = "") {
   const all = (S.videos || []).filter((v) => !v.hidden || v.id === cur);
   return pickDialog({ title, key: "pv",
     body: () => all.length ? `<div class="tp-pick-grid">${all.map((v) => `<button type="button" class="tp-pick vid-tick" data-pv="${esc(v.id)}" aria-pressed="${v.id === cur}"><b>${v.id === cur ? "✓ " : ""}${esc(v.name)}</b>
         ${vidPoster(v) ? `<img src="${esc(vidPoster(v))}" alt="">` : ""}<span class="muted" style="font-size:11px">${secs(v.duration)} s · ${esc(vqName(v.quality))} · ${esc(fmtBytes(v.size))}</span></button>`).join("")}</div>`
-      : `<div class="empty">No videos yet: add some in <a href="/catalog/videos">Catalog → Videos</a> (uploads, or free ones from Wikimedia Commons).</div>`,
+      : `<div class="empty">No videos yet: add some in <a href="/catalog/videos">Catalog → Videos</a> (uploads, or free ones from Online libraries).</div>`,
     foot: `<div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px">${cur ? `<button type="button" class="ghost" data-pk-none>No video</button>` : ""}<button value="cancel" class="ghost" formnovalidate>Cancel</button></div>` });
 }
 // Images → ✕ on a thing: take it out of the scene (its size, morph and generate settings go with it; the ones after move up).
@@ -11126,7 +10514,7 @@ function blockSettingsFields(b, values = {}, attr = "data-bs", disabled = false,
       : s.type === "colour" ? `<input type="color" ${a} value="${esc(v)}" style="width:52px;height:30px;padding:2px">`
       : s.type === "select" ? `<select ${a}>${s.options.map((o) => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`
       : s.type === "image" ? `<select ${a}><option value="">The scene's place</option>${(pics || S.images || []).map((x) => `<option value="${esc(x.id)}" ${x.id === v ? "selected" : ""}>${esc(x.name)}</option>`).join("")}${v && pics && !pics.some((x) => x.id === v) ? `<option value="${esc(v)}" selected>${esc(imageOf(v)?.name || v)} (not this video's: pick another)</option>` : ""}</select>`
-      : s.type === "audio" ? `<select ${a}><option value="">Picked by the mood</option>${(S.audio || []).filter((x) => x.kind !== "voice").map((x) => `<option value="${esc(x.id)}" ${x.id === v ? "selected" : ""}>${x.kind === "effect" ? "🔊" : "🎵"} ${esc(x.name)}${x.license ? ` (${esc(ovLicence(x))})` : ""}</option>`).join("")}</select>`
+      : s.type === "audio" ? `<select ${a}><option value="">Picked by the mood</option>${(S.audio || []).filter((x) => x.kind !== "voice").map((x) => `<option value="${esc(x.id)}" ${x.id === v ? "selected" : ""}>${x.kind === "effect" ? "🔊" : "🎵"} ${esc(x.name)}${x.license ? ` (${esc(licenceCode(x))})` : ""}</option>`).join("")}</select>`
       : s.type === "font" ? `<select ${a}>${(S.watermark_fonts || []).map((f) => `<option value="${esc(f.id)}" ${f.id === v ? "selected" : ""} style="font-family:'${esc(f.css)}';font-weight:${f.weight}">${esc(f.name)}</option>`).join("")}</select>` : "";
     return `<label>${esc(s.label)}</label>${input}`;
   }).join("")}</div>`;
@@ -12070,7 +11458,7 @@ const docQuery = { human: "", agents: "", instagram: "", ideas: "", inbox: "", c
 const DOC_PAGES = {
   human: { title: "How to use Pixel Studios", file: "human", blurb: "The full guide, the same as <code>README.md</code> in the app folder." },
   agents: { title: "Instructions for AI agents", file: "agents",
-    blurb: "What an AI agent (for example Claude Code) needs to run the studio for you: what it may and may not do, the API, and a recipe. The same as the <code>agents</code> folder in the app folder (start at <code>agents/main.md</code>)." },
+    blurb: "What an AI agent (for example Claude Code) needs to run the studio for you: what it may and may not do, the API, and a recipe. The same as the <code>user-additional-features/agent autopilot/agents</code> folder in the app folder (start at <code>agents/main.md</code>)." },
   instagram: { title: "Connect Instagram", file: "instagram",
     blurb: "Every step, from switching to a Creator account to pasting the token, plus what to do when something goes wrong. The same as <code>docs/CONNECT-INSTAGRAM.md</code>." },
   ideas: { title: "Idea Board", file: "human", section: "Idea Board", blurb: "How to keep ideas, notes and pictures for later, and turn one into a video. Part of <code>README.md</code>." },
@@ -12178,15 +11566,16 @@ function mdToHtml(md) {
 
 async function renderDocs(kind) {
   const page = DOC_PAGES[kind];
-  if (!DOCS[page.file] || docsShown === "") {
+  const off = kind === "agents" && !agentsOn();
+  if (!off && (!DOCS[page.file] || docsShown === "")) {
     try { DOCS[page.file] = await (await fetch(`/api/docs/${page.file}`)).json(); }
     catch { $("#main").innerHTML = `<div class="empty">Couldn't load the guide.</div>`; return; }
   }
   if (docsShown === kind) return;   // already on screen: keep scroll position and search
   docsShown = kind;
-  const whole = DOCS[page.file];
+  const whole = off ? { text: "" } : DOCS[page.file];
   const doc = { ...whole, text: page.section ? docSection(whole.text, page.section) : whole.text };
-  const agentPath = `${S.config.app_dir || ""}/agents/main.md`;
+  const agentPath = `${S.config.app_dir || ""}/${AGENT_DOCS}/main.md`;
   const handoff = `Read ${agentPath} and follow it, and my own instructions in ${S.config.app_dir || ""}/user-data/work/user-instructions.md (follow every one there). Pixel Studios runs at http://127.0.0.1:${location.port || 80}. Never post anything unless I ask for that specific video and platform.`;
   const icon = (GUIDES.find(([, k]) => k === kind) || [])[3] || "";
   $("#main").innerHTML = `
@@ -12195,7 +11584,7 @@ async function renderDocs(kind) {
     <div class="doc-hero">
       <div class="doc-hero-ic">${icon.replace(/width="20" height="20"/g, 'width="34" height="34"')}</div>
       <div class="doc-hero-t"><h2>${esc(page.title)}</h2><div class="doc-hero-blurb">${page.blurb}</div>
-      ${kind === "agents" ? `
+      ${off ? `<div class="empty">${NO_AGENT}</div>` : kind === "agents" ? `
         <label class="doc-hand-l">Paste this to your AI agent to hand it the job</label>
         <div class="full-prompt doc-hand" id="handoff">${esc(handoff)}</div>
         <div class="row" style="margin-top:10px;gap:8px"><button class="small" id="copy-handoff">Copy this message</button>

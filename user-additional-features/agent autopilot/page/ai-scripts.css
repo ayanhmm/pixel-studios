@@ -1,0 +1,2 @@
+/* the agent's notes on a script (the rest of the screen uses the studio's own styles) */
+.agent-notes { background: var(--panel2); border-left: 3px solid var(--accent); border-radius: 6px; padding: 8px 10px; margin-top: 8px; font-size: 13px; white-space: pre-wrap; }

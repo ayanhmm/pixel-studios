@@ -55,8 +55,9 @@ public final class Api {
             }
             Resp bq = Builds.route(q);   // the build queue: answered while a build runs
             if (bq != null) return bq;
-            // picture searches only read settings, and may wait on the site and on transparency checks: outside the lock
-            if (q.is("GET", "commons", "search")) return Commons.search(q.query());
+            // the installed open APIs (free online libraries): searches and saves wait on the site, so outside the lock
+            Resp oa = AddOns.openApi(q);
+            if (oa != null) return oa;
             if (q.is("POST", "videos", "upload")) return Videos.upload(q);   // Catalog → Videos: converting takes a while, so outside the lock
             Resp cut = Cutout.route(q);   // Remove background (a local model takes a moment; a site is waited for): outside the lock
             if (cut != null) return cut;
@@ -64,8 +65,6 @@ public final class Api {
             if (sc != null) return sc;
             Resp gn = Generate.route(q);   // a card's file got from a prompt (searching, downloading, scoring): outside the lock
             if (gn != null) return gn;
-            if (q.is("POST", "videos", "commons")) return withAlias(Videos.saveCommons(q.body()), "video", Store.VIDEOS, q.body());
-            if (q.is("GET", "openverse", "images", "search")) return Openverse.imageSearch(q.query());
             if (q.method().equals("POST") && pp.size() == 3 && pp.get(0).equals("reels") && pp.get(2).equals("build") && "1".equals(q.query().get("wait"))) {
                 synchronized (Store.LOCK) { r = locked(q); }   // put in line (or refused at once)
                 if (r == null || r.status() != 200) return r;
@@ -84,6 +83,7 @@ public final class Api {
             if (r != null) return r;
             r = network(q);
             if (r != null) return r;
+            if (!pp.isEmpty() && (pp.get(0).equals("agent-scripts") || q.is("GET", "docs", "agents"))) return Resp.err(404, AddOns.NO_AGENT);   // the agent autopilot add-on isn't there
             return Resp.err(404, "No route " + q.method() + " /api/" + String.join("/", q.parts()));
         } finally {
             Store.DEFER.set(false);
@@ -115,14 +115,6 @@ public final class Api {
         if (q.is("GET", "watcher")) return Resp.ok(U.obj("scans", Watcher.SCANS.get()));   // download-folder scans finished (for tests)
         Resp lm = LocalModels.network(q);   // starting, stopping and testing local models: outside the lock
         if (lm != null) return lm;
-        if (q.is("GET", "openverse", "search")) return Openverse.search(q.query());   // free, openly licensed audio (Catalog → Audios)
-        if (q.is("POST", "commons", "save")) return withAlias(Commons.save(q.body()), "image", Store.IMAGES, q.body());
-        if (q.is("GET", "lottie", "search")) return Lottie.search(q.query());   // LottieFiles animations (Catalog → Images)
-        if (q.is("POST", "lottie", "save")) return withAlias(Lottie.save(q.body()), "image", Store.IMAGES, q.body());   // a LottieFiles animation (Catalog → Images)
-        if (q.is("POST", "openverse", "save")) return withAlias(Openverse.save(q.body()), "audio", Store.AUDIO, q.body());   // free, openly licensed audio (Catalog → Audios)
-        if (q.is("POST", "openverse", "images", "save")) return withAlias(Openverse.imageSave(q.body()), "image", Store.IMAGES, q.body());
-        if (q.is("GET", "openverse", "related")) return Openverse.related(q.query());
-        if (q.is("GET", "commons", "depicts")) return Commons.depicts(q.query());   // Wikidata items by name, for depicts=
         if (q.is("POST", "connections", "check")) {
             Map<String, Object> result = Connections.checkAll();
             return Resp.ok(U.obj("result", result, "accounts", Accounts.allOut()));
@@ -298,8 +290,9 @@ public final class Api {
                 "redirect_uri", Config.redirectUri()));
         st.put("config", U.obj("watch_folders", s.get("watch_folders"), "ffmpeg_threads", s.get("ffmpeg_threads"),
                 "accept_unknown_source", s.getOrDefault("accept_unknown_source", true), "autosave", s.get("autosave"),
-                "custom_sizes", U.list(s.get("custom_sizes")), "unsaved", (long) Store.unsaved(), "saved_at", Store.savedAt(), "agent_scripts", (long) AgentScripts.count(),
+                "custom_sizes", U.list(s.get("custom_sizes")), "unsaved", (long) Store.unsaved(), "saved_at", Store.savedAt(),
                 "inbox", Store.downloadsDir(null).toString(), "user_data", Config.UD.toString(), "app_dir", Config.APP.toString(), "page_version", pageVersion()));
+        U.map(st.get("config")).putAll(AddOns.config());   // what add-ons add (the script inbox's count)
         return st;
     }
 
@@ -346,26 +339,6 @@ public final class Api {
         return r;
     }
 
-    /** The guide for AI agents as one text: agents/main.md, then each file it links to, in that order, then any others. */
-    static Map<String, Object> agentsGuide() throws IOException {
-        Path dir = Config.APP.resolve("agents");
-        List<String> order = new ArrayList<>(List.of("main.md"));
-        String main = Files.exists(dir.resolve("main.md")) ? Files.readString(dir.resolve("main.md")) : "";
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\]\\(([a-z0-9-]+\\.md)\\)").matcher(main);
-        while (m.find()) if (!order.contains(m.group(1))) order.add(m.group(1));
-        try (var ds = Files.newDirectoryStream(dir, "*.md")) { List<String> rest = new ArrayList<>(); for (Path f : ds) rest.add(f.getFileName().toString()); rest.sort(null); for (String f : rest) if (!order.contains(f)) order.add(f); }
-        catch (IOException e) { /* no folder */ }
-        StringBuilder text = new StringBuilder();
-        long newest = 0;
-        for (String f : order) {
-            Path p = dir.resolve(f);
-            if (!Files.isRegularFile(p)) continue;
-            if (text.length() > 0) text.append("\n\n---\n\n<!-- agents/").append(f).append(" -->\n\n");
-            text.append(Files.readString(p).strip());
-            newest = Math.max(newest, Files.getLastModifiedTime(p).toMillis());
-        }
-        return U.obj("name", "agents/main.md", "files", order, "text", text.toString(), "updated", U.stamp(newest == 0 ? System.currentTimeMillis() : newest));
-    }
 
     // ------------------------------------------------------------ routes that need no network
     private static Resp locked(Req q) throws IOException {
@@ -384,8 +357,7 @@ public final class Api {
         }
         if (q.is("GET", "ideas")) return Resp.ok(U.obj("ids", Ideas.find(q.query().getOrDefault("q", ""))));   // search all the notes
 
-        if (q.method().equals("GET") && q.parts().size() == 2 && q.parts().get(0).equals("docs")) {   // the guides shown in Instructions
-            if (q.parts().get(1).equals("agents")) return Resp.ok(agentsGuide());   // the agents/ folder, main.md first
+        if (q.method().equals("GET") && q.parts().size() == 2 && q.parts().get(0).equals("docs") && !q.parts().get(1).equals("agents")) {   // the guides shown in Instructions (the agents' one is the agent autopilot add-on's)
             String name = switch (q.parts().get(1)) {
                 case "human" -> "README.md";
                 case "instagram" -> "docs/CONNECT-INSTAGRAM.md";
@@ -481,7 +453,6 @@ public final class Api {
         if (r == null) r = Variants.route(q);   // (2026-12-03) an image's variants
         if (r == null) r = Library.route(q);
         if (r == null) r = Videos.route(q);   // Catalog → Videos: rename, tags, delete
-        if (r == null) r = AgentScripts.route(q);
         if (r == null) r = Templates.route(q);
         if (r == null) r = Instructions.route(q);   // the owner's own rules for AI agents (Concepts → User's instructions)
         if (r == null) r = Styles.route(q);   // User's instructions → Creation style

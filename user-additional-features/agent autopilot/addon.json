@@ -1,0 +1,8 @@
+{
+  "id": "agent-autopilot",
+  "name": "Agent autopilot",
+  "server": "pixelstudios.AgentAutopilotAddOn",
+  "scripts": ["page/ai-scripts.js"],
+  "styles": ["page/ai-scripts.css"],
+  "what": "What an AI agent needs to operate Pixel Studios: its instructions (agents/, start at main.md), the one-piece guide and the script inbox it hands scripts into. Without this folder the AI Scripts and User's instructions pages, a project's User instructions and the buttons that copy a message for an agent say that an agent cannot connect."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "wikimedia-commons-api",
+  "name": "Wikimedia Commons API",
+  "what": "What Wikimedia Commons's functionalities share. They're in user-accessible-api-functionalities/.",
+  "holds": "user-accessible-api-functionalities",
+  "scripts": ["page/commons-shared.js"]
+}
