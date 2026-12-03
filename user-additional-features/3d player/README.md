@@ -26,7 +26,14 @@ Keep this folder directly at `Pixel Studios/user-additional-features/3d player/`
 Beyond the jointed parts: `thumb-`, `index-`, `middle-`, `ring-`, `pinky-l/-r` and `fingers-l/-r` (curl: `deg`), `toe1-…toe5-`, `toes-l/-r`, `body`
 (the whole character: `deg` turns it round, 90 faces the screen's right) and, on a built character, every small face shape `f-<name>` (0 to 100).
 The player brings ready movements to Catalog → Templates → Movements (`server/Player3dMovements.java`): walking and running side on, standing side
-on or three-quarter, turning round, bowing, cheering, jumping, sitting, fists, pointing, wiggling fingers and toes, a wink, an eyebrow, a pout.
+on or three-quarter, turning round, bowing, cheering, jumping, sitting, fists, pointing, wiggling fingers and toes, a wink, an eyebrow, a pout;
+and (2026-12-03) head gestures, four face expressions, explaining, hands on hips, thinking, namaste, clapping, raising a hand, saluting,
+shrugging, punching, kicking, crouching, kneeling and dancing.
+
+**Grown-up parts** (`breast-l/-r`, `seat-l/-r`, `pelvis`; keys `y` up is minus, `swing`, `deg`): only on a character built by 3D characters
+with `age` 25 or more, read from inside its `.glb` (`PS3D.grownUp`). On anyone else (younger, or a model of unknown age) the whole of any
+movement that uses them is skipped, and such a picture isn't offered it. **Pec bounce**, **Pelvic bounce** and **Pretty walk** use them.
+Keep this rule when adding movements: it is enforced in `page/ps3d.js`, not only in the menus.
 
 ## 3D things, and the angle they're seen from (2026-12-03)
 

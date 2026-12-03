@@ -232,7 +232,7 @@ final class Movements {
     }
 
     static String stepsError(Object v) {
-        if (!(v instanceof List) || U.list(v).isEmpty() || U.list(v).size() > 12) return "steps must be a list of 1 to 12 {part, kind}";
+        if (!(v instanceof List) || U.list(v).isEmpty() || U.list(v).size() > 24) return "steps must be a list of 1 to 24 {part, kind}";
         for (Object o : U.list(v)) {
             Map<String, Object> s = U.map(o);
             for (String k : s.keySet()) if (!List.of("part", "kind", "amount", "speed", "mirror", "keys", "duration", "phase", "delay", "position").contains(k)) return "a step has part, kind, position, amount, speed, mirror, keys, duration, phase and delay";

@@ -5917,6 +5917,28 @@ def t_addons_3d(ctx):
     mv = {m["id"]: m for m in state()["movements"]}
     assert {"m3d-walk-right", "m3d-run-left", "m3d-bow", "m3d-fist", "m3d-wink"} <= set(mv) and mv["m3d-walk-right"]["builtin"], list(mv)
     assert any(s["part"] == "body" for s in mv["m3d-walk-right"]["steps"]) and mv["m3d-bow"]["once"]
+    # (2026-12-03) gestures, faces and body moves; only the three named ones move the chest, seat or pelvis (the player plays those
+    # on a character built grown up and on nobody else)
+    assert {"m3d-nod-yes", "m3d-shake-no", "m3d-smile", "m3d-explain", "m3d-namaste", "m3d-clap", "m3d-salute", "m3d-kick", "m3d-kneel", "m3d-dance",
+            "m3d-pec-bounce", "m3d-pelvic", "m3d-walk-pretty"} <= set(mv), sorted(i for i in mv if i.startswith("m3d"))
+    soft = re.compile(r"^(breast-[lr]|seat-[lr]|pelvis)$")
+    assert {i for i, m in mv.items() if any(soft.match(s["part"]) for s in m.get("steps", []))} == {"m3d-pec-bounce", "m3d-pelvic", "m3d-walk-pretty"}
+    assert {"breast-l", "seat-r", "pelvis"} <= {a["id"] for a in state()["aspects"]}
+    assert "&& !grown) continue;" in (ROOT / "user-additional-features/3d player/page/ps3d.js").read_text()   # (the drawing loop: needs a screen to run)
+    node = shutil.which("node")
+    if node:   # the player's rules run for real: who is grown up, walking in, sounds
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            json.dump(state()["movements"], f)
+        r = subprocess.run([node, str(ROOT / "tests/p3_plan.js"), f.name], capture_output=True, text=True, timeout=60)
+        os.unlink(f.name)
+        assert r.returncode == 0, r.stderr[-1500:]
+    else:
+        print("  (3D player rules skipped: no node)")
+    # (2026-12-04) a movement may have 24 steps, so every built-in one can be duplicated to change
+    for m in [m for m in mv.values() if m["id"].startswith("m3d-")]:
+        copy = ok("/api/movements", {"from": m["id"], "name": "TEST copy", "type": "3d", "steps": m["steps"], "when": m["when"]})
+        ok("/api/movements/" + copy["id"], method="DELETE")
+    assert call("POST", "/api/movements", {"name": "TEST long", "steps": [{"part": "head", "kind": "nod"}] * 25})[0] == 400
     assert call("DELETE", "/api/movements/m3d-bow")[0] == 400
     assert call("POST", "/api/movements", {"name": "Bow", "steps": [{"part": "head", "kind": "nod"}]})[0] == 400
     keyed = {"name": "TEST 3d swing", "steps": [{"part": "index-l", "kind": "keys", "keys": [{"at": 0, "swing": -20}, {"at": 1, "twist": 15}]}]}

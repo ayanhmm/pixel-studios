@@ -62,28 +62,58 @@ function p3Action(name, { arm = "arm-r" } = {}) {   // a built-in action as move
     p3Keys("spine", 1, "deg", [[0, 2], [0.5, -2], [1, 2]]), { part: "whole", kind: "bob", amount: 0.6, duration: 0.5 }];
   return [];
 }
+/** Whether a movement's steps are a way of walking: both legs swing, one forward as the other goes back. (A movement that only
+ *  turns or bobs the body, or poses the legs, isn't one: the character still walks in with the built-in walk.) */
+function p3IsWalk(steps) {
+  const at = (part, u) => (steps || []).filter((s) => s.part === part).reduce((sum, s) => {
+    const k = s.keys;
+    if (s.kind === "swing") return sum + (s.mirror ? -1 : 1) * Number(s.amount ?? 1) * 20 * Math.sin((u - (Number(s.phase) || 0)) * 2 * Math.PI);
+    if (s.kind !== "keys" || !k?.length) return sum;
+    const p = ((u - (Number(s.phase) || 0)) % 1 + 1) % 1, j = k.findIndex((x) => x.at >= p), b = k[j < 0 ? k.length - 1 : j], a = k[Math.max(0, (j < 0 ? k.length : j) - 1)];
+    const f = b.at > a.at ? Math.min(1, Math.max(0, (p - a.at) / (b.at - a.at))) : 1;
+    return sum + (Number(a.swing) || 0) + ((Number(b.swing) || 0) - (Number(a.swing) || 0)) * f;
+  }, 0);
+  const us = Array.from({ length: 24 }, (_, i) => i / 24), l = us.map((u) => at("leg-l", u)), r = us.map((u) => at("leg-r", u));
+  const mean = (v) => v.reduce((a, b) => a + b, 0) / v.length, ml = mean(l), mr = mean(r), wide = (v) => Math.max(...v) - Math.min(...v);
+  return wide(l) > 8 && wide(r) > 8 && l.reduce((a, v, i) => a + (v - ml) * (r[i] - mr), 0) < 0;
+}
+const p3Soft = (list) => (list || []).some((s) => PS3D.GROWN.test(String(s.part)));   // moves the chest, seat or pelvis
+/** Whether the studio knows this model to be a grown-up's (a character built here, 25 or more), as the player decides itself. */
+const p3GrownSpec = (spec) => PS3D.grownUp({ pixelstudios: spec && { maker: "3d-characters", spec } });
+function p3Grown(model) {
+  for (const x of S.images || []) for (const v of [x, ...(x.variants || [])]) if (v.model === model) return p3GrownSpec(v.character_spec);
+  return false;
+}
 /** What a scene's 3D character does: its built-in actions and its movements as timed steps. c: {mv (its Movements), tags, said:
- *  [{start, end}], speaks, motion (the template's), x, i, start (when its loops begin), delay, enter, walk}. */
+ *  [{start, end}], speaks, motion (the template's), x, i, start (when its loops begin), delay, enter, walk, grown (p3Grown)}. */
 function p3Plan(c) {
   const mv = c.mv || {}, on = (a) => mv.moves?.[a]?.on !== false, sp = (a) => Number(mv.moves?.[a]?.speed) || 1, am = (a) => mv.moves?.[a]?.amount ?? 1;
   const said = (c.said || []).map((w) => ({ start: w.start, end: w.end })), s0 = said[0]?.start ?? 0, s1 = said.at(-1)?.end ?? 0, steps = [], sounds = [];
-  const heard = (sfx, start, cycle, once) => { if ((sfx || []).length) sounds.push([sfx, { start, cycle: Math.max(0.1, cycle), ...(once ? { iter: 1 } : {}) }]); };
-  const add = (list, speed, amount, more) => list.forEach((st) => steps.push({ ...st, amount: Number(st.amount ?? 1) * Number(amount), speed: Number(st.speed || 1) * Number(speed), ...more }));
-  const act = (a, def, more) => { const list = mv.moves?.[a]?.steps || def; add(list, sp(a), am(a), more); heard(mv.moves?.[a]?.sfx, more.start, (Number(list[0]?.duration) || 1.2) / sp(a), a === "wave"); };
+  // A movement of the chest, seat or pelvis is marked whole: the player plays none of it on a character that isn't grown up, so
+  // it makes no sound there either.
+  const heard = (list, sfx, start, cycle, once) => { if ((sfx || []).length && (c.grown || !p3Soft(list))) sounds.push([sfx, { start, cycle: Math.max(0.1, cycle), ...(once ? { iter: 1 } : {}) }]); };
+  const add = (list, speed, amount, more) => { const soft = p3Soft(list); list.forEach((st) => steps.push({ ...st, amount: Number(st.amount ?? 1) * Number(amount), speed: Number(st.speed || 1) * Number(speed), ...more, ...(soft ? { grown: true } : {}) })); };
+  const act = (a, def, more) => { const list = mv.moves?.[a]?.steps || def; add(list, sp(a), am(a), more); heard(list, mv.moves?.[a]?.sfx, more.start, (Number(list[0]?.duration) || 1.2) / sp(a), a === "wave"); };
   if (c.speaks && said.length && on("nod")) act("nod", p3Action("nod"), { start: s0, end: s1 });
   if (c.motion === "wave" && on("wave")) { const arm = mv.moves?.wave?.part || ((c.x > 50) !== (c.i === 1) ? "arm-r" : "arm-l"); act("wave", p3Action("wave", { arm }), { start: c.delay + c.enter }); }
-  const bodyMove = (mv.custom || []).some((m) => m.on !== false && typeFits(m.movement, "3d") && (moveSteps(m, c.tags || [])?.steps || []).some((s) => s.part === "body"));   // (its own way of walking: side view…)
-  if (c.walk && on("walk") && !bodyMove) act("walk", p3Action("walk"), { start: c.delay, end: c.delay + c.enter });
-  (mv.custom || []).forEach((m) => {
-    if (m.on === false || !typeFits(m.movement, "3d")) return;   // (a drawn picture's movement, e.g. from a cast: not for a 3D body)
-    const ms = moveSteps(m, c.tags || []); if (!ms) return;
+  const custom = (mv.custom || []).filter((m) => m.on !== false && typeFits(m.movement, "3d"))   // (not a drawn picture's movement, e.g. from a cast)
+    .map((m) => ({ m, ms: moveSteps(m, c.tags || []) })).filter((x) => x.ms);
+  const arrive = (c.delay || 0) + (c.enter || 0);
+  const walks = c.walk ? custom.filter((x) => p3IsWalk(x.ms.steps) && !(x.m.from != null && Number(x.m.from) >= arrive)) : [];   // its own ways of walking in
+  const own = walks.some((x) => c.grown || !p3Soft(x.ms.steps)), walking = c.walk && on("walk") && !own;
+  // (a walk only a grown-up plays, on a character the studio doesn't know to be one: the built-in walk is there, and steps
+  // aside only if the player finds the model grown up)
+  if (walking) act("walk", p3Action("walk"), { start: c.delay, end: arrive, ...(walks.length ? { otherwise: true } : {}) });
+  custom.forEach(({ m, ms }) => {
     const moment = m.from != null && m.to != null && Number(m.to) <= Number(m.from);   // an action: once, at that moment
     const when = moment ? "moment" : m.from != null && m.to != null ? "window" : m.when || ms.when || "always";
     if (when === "talking" && !said.length) return;
     const time = when === "window" ? { start: Number(m.from), end: Number(m.to) } : when === "talking" ? { start: s0, end: s1 } : when === "still" && said.length ? { start: s1 } : { start: Number(m.from ?? c.start ?? 0) };
+    // what moves the legs without being a walk (a kick, a kneel) waits until it has walked in
+    if (walking && when === "always" && m.from == null && !p3IsWalk(ms.steps) && (ms.steps || []).some((s) => /^(leg|shin|foot)-/.test(s.part))) time.start = Math.max(time.start, arrive);
     const once = moment || (m.once ?? ms.once);
     add(ms.steps || [], m.speed || 1, m.amount ?? 1, { ...time, ...(once ? { once: true } : {}), ...(moment ? { end: time.start + Math.max(0.2, ...(ms.steps || []).map((s) => (Number(s.duration) || 1.2) / (Number(m.speed) || 1))) } : {}) });
-    heard(m.sfx, time.start, (Number(ms.steps?.[0]?.duration) || 1.2) / (Number(m.speed) || 1), m.once ?? ms.once);
+    heard(ms.steps, m.sfx, time.start, (Number(ms.steps?.[0]?.duration) || 1.2) / (Number(m.speed) || 1), m.once ?? ms.once);
   });
   return { steps, sounds, said: c.speaks && on("talk") ? said : [], opts: { ...(on("idle") ? {} : { idle: false }), ...(on("blink") ? {} : { blink: false }) } };
 }
@@ -94,7 +124,7 @@ function p3Attrs(im, moves = [], said = [], opts = {}) {
 }
 /** For a scene: {attrs, sounds: [[sfx list, {start, cycle, iter}]]} (the sounds of the movements it plays). */
 function p3Scene(model, c) {
-  const p = p3Plan(c);
+  const p = p3Plan({ ...c, grown: p3Grown(model) });
   const view = p3ViewOf(model);
   return { attrs: p3Attrs({ model }, p.steps, p.said, { ...p.opts, ...(view ? { view } : {}), ...(c.thing ? { center: true } : {}) }), sounds: p.sounds };
 }
@@ -105,7 +135,8 @@ const p3Parts = (x) => {
   const had = x.model_meta?.joints || [];
   const j = x.character_spec ? [...new Set([...had, "hand-l", "hand-r", "foot-l", "foot-r", ...P3_DIGITS])] : had;   // (characters saved before these were found: a built body always has them)
   const f = (x.model_meta?.shapes || []).length ? ["eyes", "mouth", "mouth-open", "brows", "eyebrows"] : [];
-  return [...new Set([...(j.includes("head") ? ["head"] : []), ...j, ...f, ...(x.model_meta?.units || []), ...(j.length ? ["body"] : []), "whole"])];
+  const g = p3GrownSpec(x.character_spec) ? ["breast-l", "breast-r", "seat-l", "seat-r", "pelvis"] : [];
+  return [...new Set([...(j.includes("head") ? ["head"] : []), ...j, ...f, ...(x.model_meta?.units || []), ...g, ...(j.length ? ["body"] : []), "whole"])];
 };
 
 /** The Movements panel's preview for a 3D picture: pic {model, tags, aspect}, played as a scene of this motion would, over and over. */
@@ -125,12 +156,23 @@ async function p3Play(box, pic, moves, motion = "talk") {
       if (box._p3 !== live) return st.dispose();
       live.stage = st; if (live.set) st.set(live.set);
       PS3D.orbit(host, live.view, () => st.set(live.view));
-      const tick = () => { if (box._p3 !== live || !host.isConnected) { st.dispose(); return; } st.seek(((performance.now() - live.t0) / 1000) % 8); requestAnimationFrame(tick); };
+      const tick = () => { if (box._p3 !== live || !host.isConnected) { st.dispose(); return; } const t = (performance.now() - live.t0) / 1000; st.seek(live.again ? t % live.again : t); requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
     }).catch((e) => { host.textContent = "This model couldn't be shown: " + String(e?.message || e).slice(0, 160); });
   }
   const walk = motion === "walk-in";
-  const plan = p3Plan({ mv: moves, tags: pic.tags || [], said: motion === "still" ? [] : [{ start: 0.6, end: 7 }], speaks: true, motion, x: 50, i: 0, start: 0, delay: 0.2, enter: walk ? 6 : 0.2, walk });
+  const say = (n) => motion === "still" ? [] : Array.from({ length: n }, (_, i) => ({ start: 8 * i + 0.6, end: 8 * i + 7 }));
+  const make = (n) => p3Plan({ mv: moves, tags: pic.tags || [], said: say(n), speaks: true, motion, x: 50, i: 0, start: 0, delay: 0.2, enter: walk ? 6 : 0.2, walk, grown: p3Grown(pic.model) });
+  // Something that happens once (a wave, a bow, the way in), at set times, or after the talking is shown again by starting
+  // over. When everything goes over and over, time just runs on and the talking comes round: winding it back would jump in the
+  // middle of a cycle.
+  const custom = (moves?.custom || []).filter((m) => m.on !== false && typeFits(m.movement, "3d"));
+  const ends = custom.filter((m) => m.from != null).map((m) => (m.to != null && Number(m.to) > Number(m.from) ? Number(m.to) : Number(m.from) + 3) + 1);   // set times
+  const still = motion !== "still" && custom.some((m) => m.from == null && (m.when || moveSteps(m, pic.tags || [])?.when) === "still");
+  const first = make(1), once = first.steps.some((s) => s.once || (!s.otherwise && s.end != null && s.end < 7));
+  const again = once || still || ends.length ? Math.max(8, still ? 12 : 0, ...ends) : 0;
+  const plan = !again ? make(450) : still || again <= 8 ? first : make(Math.ceil(again / 8));
+  live.again = again;
   live.set = { moves: plan.steps, said: plan.said, idle: plan.opts.idle !== false, blink: plan.opts.blink !== false };
   live.stage?.set(live.set); live.t0 = performance.now();
 }

@@ -121,19 +121,27 @@
   // a face movement's positions ("show" steps, as on drawn faces) → the face shape that does it
   const SHOW = { smile: "smile", grin: "smile", laugh: "smile", happy: "smile", angry: "angry", shout: "mouth", open: "mouth", surprised: "surprised", wide: "surprised", raised: "surprised", worried: "worried", frown: "worried", closed: "blink", narrow: "blink" };
 
+  // (2026-12-03) soft parts: the chest, the seat and the hips, moved only on a character known to be grown up: one built by
+  // 3D characters with an age of 25 or more (written inside its .glb; 25 because the builder's body is still partly its child shape below that). On a child, or a model of unknown age, neither these
+  // parts nor anything else of a movement that uses them plays.
+  PS3D.GROWN = /^(breast-[lr]|seat-[lr]|pelvis)$/;
+  PS3D.grownUp = (extras) => { const m = extras?.pixelstudios; return !!m && m.maker === "3d-characters" && Number(m.spec?.sliders?.age ?? 25) >= 25; };
+
   // a seeded hash: the same "random" at the same time, every render
   const hash = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
   const ease = (t) => t * t * (3 - 2 * t);
-  const keyAt = (keys, u, field) => {   // the value of a movement's key list at u (0 to 1)
-    const ks = keys.filter((k) => Number.isFinite(Number(k[field]))).sort((a, b) => a.at - b.at);
+  const keyAt = (keys, u, field) => {   // the value of a movement's key list at u (0 to 1); a key that doesn't say it is at 0,
+    const ks = [...keys].sort((a, b) => a.at - b.at), of = (k) => Number(k[field]) || 0;   // as on a drawn character (and in the form)
     if (!ks.length) return 0;
-    if (u <= ks[0].at) return Number(ks[0][field]);
+    if (u <= ks[0].at) return of(ks[0]);
     for (let i = 1; i < ks.length; i++) if (u <= ks[i].at) {
       const a = ks[i - 1], b = ks[i], f = (u - a.at) / Math.max(1e-6, b.at - a.at);
-      return Number(a[field]) + (Number(b[field]) - Number(a[field])) * (b.ease === "linear" ? f : ease(f));
+      return of(a) + (of(b) - of(a)) * (b.ease === "linear" ? f : ease(f));
     }
-    return Number(ks.at(-1)[field]);
+    return of(ks.at(-1));
   };
+  PS3D.keyAt = keyAt;
+
   // the kinds a movement step can have, as a value at time t: [turn in degrees, move across (% of the height), move up, scale, spin]
   const KINDS = {
     swing: (a, p) => ({ deg: 12 * a * Math.sin(p * 2 * Math.PI), dur: 1.2 }),
@@ -165,6 +173,8 @@
     const rim = new THREE.DirectionalLight(0xbfd4ff, 0.9); rim.position.set(-1, 0.6, -1); scene.add(rim);
     root.updateMatrixWorld(true);
     const bones = []; root.traverse((o) => { if (o.isBone) bones.push(o); });
+    const grown = PS3D.grownUp(gltf.parser.json.extras), soft = {};   // the soft parts' bones, by the screen's side
+    if (grown) for (const b of bones) { const m = /^(breast|pelvis)\.?([LR])$/.exec(String(b.userData?.name || b.name)); if (m) soft[`${m[1] === "breast" ? "breast" : "seat"}-${m[2] === "L" ? "r" : "l"}`] = b; }
     const rest = new Map(bones.map((b) => [b, { q: b.quaternion.clone(), p: b.position.clone(), s: b.scale.clone() }]));
     const joints = PS3D.mapSkeleton(bones);
     const parentQ = new Map(bones.map((b) => { const q = new THREE.Quaternion(); if (b.parent) b.parent.getWorldQuaternion(q); return [b, q]; }));   // at rest
@@ -248,6 +258,26 @@
       bone.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(ax, deg * Math.PI / 180));
     };
 
+    // a soft part's bone is slid up or down and tipped; what hangs from a seat bone (the leg) is put back where it was, so
+    // only the flesh moves and the feet stay on the ground
+    const slide = (bone, up, out = 0) => { const s = new THREE.Vector3(); bone.parent?.getWorldScale(s); bone.position.add(new THREE.Vector3(0, up, out).multiplyScalar(fr.h / 100 / (s.y || 1)).applyQuaternion(parentQ.get(bone).clone().invert())); };
+    const soften = (push, X, Z) => {
+      for (const side of ["l", "r"]) {
+        const chest = soft[`breast-${side}`], c = push[`breast-${side}`];
+        if (chest && c) { slide(chest, c.up, Math.max(0, c.up) * 0.3);   // (rising, it swells forward too: a plain shirt shows it)
+          turnBone(chest, X, c.swing); turnBone(chest, Z, -c.deg); }
+        const seat = soft[`seat-${side}`], q = push[`seat-${side}`], h = push.pelvis;
+        if (!seat || (!q && !h)) continue;
+        const was = { p: seat.position.clone(), q: seat.quaternion.clone() };
+        slide(seat, (q?.up || 0) + (h?.up || 0)); turnBone(seat, X, (q?.swing || 0) + (h?.swing || 0)); turnBone(seat, Z, -((q?.deg || 0) + (h?.deg || 0)));
+        const undo = seat.quaternion.clone().invert();
+        for (const leg of seat.children.filter((x) => x.isBone)) {
+          const at = leg.position.clone().applyQuaternion(was.q).add(was.p).sub(seat.position).applyQuaternion(undo);
+          leg.quaternion.premultiply(undo.clone().multiply(was.q)); leg.position.copy(at);
+        }
+      }
+    };
+
     const pose = (t) => {
       for (const b of bones) { const r = rest.get(b); b.quaternion.copy(r.q); b.position.copy(r.p); b.scale.copy(r.s); }
       root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.scale.set(1, 1, 1);
@@ -262,6 +292,7 @@
       const Z = new THREE.Vector3(0, 0, 1), X = new THREE.Vector3(1, 0, 0);
       const turn = turnBone;
       let pitch = 0;
+      const push = {};   // soft part → {up (% of the height), swing, deg}, summed over the steps
       const twist = (bone, deg) => { if (bone && deg) bone.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), deg * Math.PI / 180)); };
       // the idle breathing and a slow head, like a drawn character's idle loops
       if (!state.still && state.idle !== false) {
@@ -283,6 +314,8 @@
           if (t >= from && (!st.once || t < from + len)) setMorph(String(st.part).startsWith("f-") ? face.units[st.part] : face[SHOW[st.position]], 1);
           continue;
         }
+        if ((st.grown || PS3D.GROWN.test(String(st.part))) && !grown) continue;
+        if (st.otherwise && grown) continue;
         const k = KINDS[st.kind], keyed = st.kind === "keys" && Array.isArray(st.keys) && st.keys.length;
         if (!k && !keyed) continue;
         const dur = (keyed ? Number(st.duration) || 1.2 : Number(st.duration) || k(a, 0).dur) / speed;
@@ -292,12 +325,14 @@
         const part = String(st.part || "");
         if (part.startsWith("f-")) { setMorph(face.units[part], keyed ? Math.abs(v.deg || 0) / 100 : Math.min(1, Math.abs(a)) * Math.sin(p * Math.PI)); continue; }   // a face shape: how much
         if (part === "body") { spin += (v.deg || 0) + (v.spin || 0); pitch += v.swing || 0; up += v.up || 0; across += v.across || 0; scale *= v.scale || 1; continue; }   // the whole character turned round (deg) or tipped (swing)
+        if (PS3D.GROWN.test(part)) { const q = (push[part] ||= { up: 0, swing: 0, deg: 0 }); q.up += v.up || 0; q.swing += v.swing || 0; q.deg += (v.deg || 0) + (v.spin || 0); continue; }
         if (groups[part] || chains[part]) { curl(part, (v.deg || 0) + (v.swing || 0)); continue; }
         if (part === "whole") { up += v.up || 0; across += v.across || 0; scale *= v.scale || 1; spin += v.spin || 0; if (v.deg) spin += v.deg; continue; }
         const bone = joints[part];
         if (bone) { turn(bone, Z, -(v.deg || 0) - (v.spin || 0)); turn(bone, X, v.swing || 0); twist(bone, v.twist || 0); }
         else if (part === "mouth" || part === "mouth-open") setMorph(face.mouth, Math.abs(v.deg || v.scale - 1 || 0) / 10);
       }
+      soften(push, X, Z);
       // talking: the mouth opens and shuts while a word is said (a seeded rhythm, about 7 openings a second)
       for (const w of state.said) if (t >= w.start && t <= w.end) {
         const n = Math.floor((t - w.start) * 7), f = ((t - w.start) * 7) % 1;

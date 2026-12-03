@@ -3878,7 +3878,8 @@ const KEY_PRESETS = {
   recoil: ["Recoil (hit back)", 0.8, [{ at: 0 }, { at: 0.1, deg: -15, x: -6, ease: "out" }, { at: 0.5, deg: -4, x: -2 }, { at: 1 }]],
 };
 const KEY_EASE_NAMES = [["in-out", "smooth"], ["linear", "steady"], ["in", "speeding up"], ["out", "slowing down"], ["snap", "snap"], ["back", "overshoot"], ["ease", "ease"]];
-const keyRow = (k, ro) => `<div ${(k.swing || k.twist) ? `data-more="${esc(JSON.stringify({ ...(k.swing ? { swing: k.swing } : {}), ...(k.twist ? { twist: k.twist } : {}) }))}"` : ""} class="mf-key"><label>at <input type="number" class="mk-at" min="0" max="1" step="0.05" value="${k.at ?? 0}" ${ro ? "disabled" : ""}></label><label>turn <input type="number" class="mk-deg" min="-360" max="360" step="5" value="${k.deg ?? 0}" ${ro ? "disabled" : ""}>°</label>
+const keyAngle = (k, f, label, ro, cls = "") => `<label class="${cls}">${label} <input type="number" class="mk-${f}" min="-360" max="360" step="5" value="${k[f] ?? 0}" ${ro ? "disabled" : ""}>°</label>`;
+const keyRow = (k, ro) => `<div class="mf-key"><label>at <input type="number" class="mk-at" min="0" max="1" step="0.05" value="${k.at ?? 0}" ${ro ? "disabled" : ""}></label>${keyAngle(k, "deg", "turn", ro)}${keyAngle(k, "swing", "swing", ro, "mk-3d")}${keyAngle(k, "twist", "twist", ro, "mk-3d")}
     <label>x <input type="number" class="mk-x" min="-100" max="100" step="1" value="${k.x ?? 0}" ${ro ? "disabled" : ""}>%</label><label>y <input type="number" class="mk-y" min="-100" max="100" step="1" value="${k.y ?? 0}" ${ro ? "disabled" : ""}>%</label>
     <select class="mk-ease" ${ro ? "disabled" : ""} title="How it goes on to the next key">${KEY_EASE_NAMES.map(([v, l]) => `<option value="${v}" ${(k.ease || "in-out") === v ? "selected" : ""}>${l}</option>`).join("")}</select>${ro ? "" : `<button type="button" class="mini-btn mk-del" aria-label="Take this key off">✕</button>`}</div>`;
 const MOVE_WHEN = [["always", "Always"], ["talking", "While talking"], ["still", "When not talking"]];
@@ -3887,15 +3888,19 @@ const COMMON_PARTS = ["head", "eyes", "brows", "mouth", "eye-l", "eye-r", "mouth
 const MOVE_ACTS = { talk: [["mouth-open"], "Talk"], blink: [["eyes", "eye-l", "eye-r"], "Blink"], nod: [["head"], "Nod while talking"], wave: [["arm-l", "arm-r"], "Wave hello"],
   walk: [["leg-l", "leg-r"], "Walk in"], idle: [["tail", "wing-l", "wing-r", "ear-l", "ear-r", "fin", "petals", "leaves", "spin", "glow", "flame"], "Idle loops"] };
 const moveParts = (m) => m.action ? MOVE_ACTS[m.action][0] : [...new Set((m.steps || []).map((x) => x.part))];
-const moveFits = (m, parts) => m.action ? MOVE_ACTS[m.action][0].some((p) => parts.includes(p)) : (m.steps || []).some((x) => parts.includes(x.part));
+// (a movement of the chest, seat or hips fits only a character that has those parts: one built grown up; see the 3D player)
+const moveFits = (m, parts) => m.action ? MOVE_ACTS[m.action][0].some((p) => parts.includes(p)) : (m.steps || []).some((x) => parts.includes(x.part)) && (m.steps || []).every((x) => !/^(breast-[lr]|seat-[lr]|pelvis)$/.test(x.part) || parts.includes(x.part));
 // (2026-12-01) every part it moves is in the picture (the steps it would use for a picture with these tags; "whole" is
 // always there): what Assign movement offers
-const moveFitsAll = (m, parts, tags = []) => { const steps = wayFor(m, tags)?.steps || m.steps || [], ps = [...new Set(steps.map((x) => x.part))];
+// (A 3D movement's small face shapes, f-…, are extras on top of what it moves otherwise: a face without them still takes it.
+// So are a face movement's fists.)
+const moveFitsAll = (m, parts, tags = []) => { const steps = wayFor(m, tags)?.steps || m.steps || [], all = [...new Set(steps.map((x) => x.part))];
+  const face = steps.some((x) => x.kind === "show"), main = all.filter((p) => !p.startsWith("f-") && !(face && p.startsWith("fingers-"))), ps = main.some((p) => p !== "whole" && parts.includes(p)) ? main : all;
   return ps.length > 0 && ps.every((p) => p === "whole" || parts.includes(p)); };
 function movementForm(m = {}, ro = false) {
   const steps = m.steps?.length ? m.steps : [{ part: "head", kind: "nod" }], d = ro ? "disabled" : "";
   const step = (x) => stepRow(x, ro);   // the same row everywhere (keys, phase and delay too, 2026-12-01)
-  return `<div class="mf"><datalist id="mf-parts">${COMMON_PARTS.map((p) => `<option value="${p}">`).join("")}</datalist>
+  return `<div class="mf">
     <label>Name</label><input class="mf-name" maxlength="40" value="${esc(m.name || "")}" placeholder="e.g. Happy bounce" ${d}>
     <label>Description <span class="muted" style="font-weight:400">what it looks like and when to use it (agents read it)</span></label><textarea class="mf-desc" rows="2" maxlength="300" ${d}>${esc(m.description || "")}</textarea>
     <label>Tags</label>${ro ? `<div>${(m.tags || []).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join(" ") || `<span class="muted">none</span>`}</div>` : tagEditor("mf_tags", (m.tags || []).join(", "))}
@@ -3905,7 +3910,7 @@ function movementForm(m = {}, ro = false) {
     <div class="mf-steps">${steps.map(step).join("")}</div>${ro ? "" : `<button type="button" class="ghost small mf-add" style="margin-top:6px">＋ A step</button>`}</div>`;
 }
 // Steps on their own: a picture's own way of a movement (its override), or a movement's way for a kind of picture.
-const stepRow = (x, ro = false) => `<div class="mf-step"><input class="mf-part" list="mf-parts" maxlength="31" value="${esc(x.part || "")}" placeholder="part, e.g. head" aria-label="Part" ${ro ? "disabled" : ""}>
+const stepRow = (x, ro = false) => `<div class="mf-step"><input class="mf-part" maxlength="31" value="${esc(x.part || "")}" placeholder="part, e.g. head" aria-label="Part" ${ro ? "disabled" : ""}>
     <select class="mf-kind" aria-label="Move" ${ro ? "disabled" : ""}>${Object.entries(MOVE_KIND_NAMES).map(([k, l]) => `<option value="${k}" ${x.kind === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>
     <label class="mo-n">Amount <input type="number" class="mf-amount" min="0" max="3" step="0.1" value="${x.amount ?? 1}" ${ro ? "disabled" : ""}></label><label class="mo-n">Speed <input type="number" class="mf-speed" min="0.25" max="4" step="0.25" value="${x.speed ?? 1}" ${ro ? "disabled" : ""}></label>
     <label class="check mo-n" data-tip="The other way round (for the second of a pair: the right wing of two)"><input type="checkbox" class="mf-mirror" ${x.mirror ? "checked" : ""} ${ro ? "disabled" : ""}> Mirror</label>${ro ? "" : `<button type="button" class="ghost small icon-only mf-del" aria-label="Remove this step" data-tip="Remove this step">✕</button>`}
@@ -3917,8 +3922,17 @@ const stepRow = (x, ro = false) => `<div class="mf-step"><input class="mf-part" 
     <div class="mf-keysbox" ${x.kind === "keys" ? "" : "hidden"}><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><label class="mo-n">One cycle <input type="number" class="mf-dur" min="0.1" max="20" step="0.1" value="${x.duration ?? 1.2}" ${ro ? "disabled" : ""}> s</label>
         ${ro ? "" : `<select class="mf-preset" style="width:auto"><option value="">Start from…</option>${Object.entries(KEY_PRESETS).map(([k, [l]]) => `<option value="${k}">${esc(l)}</option>`).join("")}</select>`}
         ${help("Your own beats: each key says where the part is (turned some degrees, moved across x and down y in % of its own size) at a point of its cycle (at 0 to 1), and how it gets to the next. A strike: hold, wind back slowly, hit fast, settle. Part “whole” moves the whole picture (a dip on each step). Amount scales the keys.")}</div>
+      <div class="mk-3d muted" style="font-size:12px;margin:4px 0">3D: <b>turn</b> tilts it sideways, in the screen's plane (on “body” it turns the whole character round: 90 faces right); <b>swing</b> bends it forward and back (minus: an arm or leg comes towards you; plus: the spine or head leans towards you); <b>twist</b> rotates it about its own length (head: looks left or right). <b>x</b> and <b>y</b> move only “body” and “whole”.</div>
       <div class="mf-keys">${(x.keys?.length ? x.keys : [{ at: 0 }, { at: 0.5, deg: 30 }, { at: 1 }]).map((k) => keyRow(k, ro)).join("")}</div>${ro ? "" : `<button type="button" class="ghost small mk-add">＋ A key</button>`}</div></div>`;
-const stepsBox = (steps, ro = false, cls = "") => `<div class="steps-box ${cls}"><datalist id="mf-poss">${[...new Set((S.aspects || []).flatMap((a) => (a.positions || []).map((p) => p.id)))].map((p) => `<option value="${p}">`).join("")}</datalist><datalist id="mf-parts">${[...new Set([...COMMON_PARTS, ...(S.aspects || []).flatMap((a) => a.positions ? a.positions.map((p) => `${a.id}-${p.id}`) : [a.id])])].map((p) => `<option value="${p}">`).join("")}</datalist>
+// The parts a step can name, for a drawn picture or a 3D body (each its own: face shapes and toes mean nothing on a drawing).
+const WORDS_3D = ["head", "neck", "eyes", "mouth", "mouth-open", "brows", "spine", "body", "arm-l", "arm-r", "forearm-l", "forearm-r", "hand-l", "hand-r", "leg-l", "leg-r", "shin-l", "shin-r", "foot-l", "foot-r", "whole"];
+const moveWords = (three) => [...new Set([...(three ? WORDS_3D : COMMON_PARTS), ...(S.aspects || []).filter((a) => (moveType(a) === "3d") === three).flatMap((a) => a.positions ? a.positions.map((p) => `${a.id}-${p.id}`) : [a.id])])];
+document.addEventListener("focusin", (e) => {   // a part box offers its movement's type's names (.for-3d: a 3D one)
+  const box = e.target.closest?.(".mf-part"); if (!box) return;
+  const three = !!box.closest(".for-3d"), id = `mf-parts-${three ? "3d" : "2d"}`, list = document.getElementById(id) || document.body.appendChild(Object.assign(document.createElement("datalist"), { id }));
+  list.innerHTML = moveWords(three).map((p) => `<option value="${esc(p)}">`).join(""); box.setAttribute("list", id);
+});
+const stepsBox = (steps, ro = false, cls = "") => `<div class="steps-box ${cls}"><datalist id="mf-poss">${[...new Set((S.aspects || []).flatMap((a) => (a.positions || []).map((p) => p.id)))].map((p) => `<option value="${p}">`).join("")}</datalist>
   <div class="mf-steps">${(steps?.length ? steps : [{ part: "head", kind: "bob" }]).map((x) => stepRow(x, ro)).join("")}</div>${ro ? "" : `<button type="button" class="ghost small sb-add" style="margin-top:6px">＋ A step</button>`}</div>`;
 const readSteps = (box) => $$(".mf-step", box).map((r) => { const kind = $(".mf-kind", r).value, ph = Math.min(0.95, Math.max(0, Number($(".mf-phase", r)?.value) || 0)), dl = Math.min(30, Math.max(0, Number($(".mf-delay", r)?.value) || 0));
   const keys = kind === "keys" ? readKeys(r) : null;
@@ -3928,9 +3942,8 @@ const readSteps = (box) => $$(".mf-step", box).map((r) => { const kind = $(".mf-
     ...(keys ? { keys, duration: Math.min(20, Math.max(0.1, Number($(".mf-dur", r).value) || 1.2)) } : {}) }; }).filter((x) => x.part);
 // a keys step's keys, in order, each later than the one before (repeats of an at are dropped)
 const readKeys = (r) => { const out = []; $$(".mf-key", r).map((k) => { const n = (c, lo, hi) => Math.min(hi, Math.max(lo, Number($(c, k).value) || 0)), o = { at: n(".mk-at", 0, 1) };
-    const deg = n(".mk-deg", -360, 360), x = n(".mk-x", -100, 100), y = n(".mk-y", -100, 100), ease = $(".mk-ease", k).value;
-    Object.assign(o, JSON.parse(k.dataset.more || "{}"));   // (a 3D movement's swing and twist: kept as they were)
-    if (deg) o.deg = deg; if (x) o.x = x; if (y) o.y = y; if (ease && ease !== "in-out") o.ease = ease; return o; }).sort((a, b) => a.at - b.at).forEach((o) => { if (!out.length || o.at > out.at(-1).at) out.push(o); });
+    const deg = n(".mk-deg", -360, 360), swing = n(".mk-swing", -360, 360), twist = n(".mk-twist", -360, 360), x = n(".mk-x", -100, 100), y = n(".mk-y", -100, 100), ease = $(".mk-ease", k).value;
+    if (deg) o.deg = deg; if (swing) o.swing = swing; if (twist) o.twist = twist; if (x) o.x = x; if (y) o.y = y; if (ease && ease !== "in-out") o.ease = ease; return o; }).sort((a, b) => a.at - b.at).forEach((o) => { if (!out.length || o.at > out.at(-1).at) out.push(o); });
   return out.length >= 2 ? out : [{ at: 0 }, { at: 1 }]; };
 // a keys step's own controls (any box of step rows): show its keys, start from a ready-made one, add or take off a key
 document.addEventListener("change", (e) => {
@@ -4015,6 +4028,7 @@ function movesPanel(x, embedded = false) {
 }
 function wireMovesPanel(root, x, opts = {}) {
   const box = $(".mv-box", root), parts = opts.parts ? opts.parts() : x.model ? addOn("3d-player")?.parts(x) || [] : x.rig || [], st = MV.st, type = x.model ? "3d" : "rigged-2d";
+  box.classList.toggle("for-3d", type === "3d");
   st.moves ||= {}; st.custom ||= [];
   const acts = opts.noActs ? [] : Object.entries(MOVE_ACTS).filter(([k, [need]]) => need.some((p) => parts.includes(p)) || (k === "idle" && x.model));   // (a scene's element: its own movements only)
   const draw = () => {
@@ -10371,7 +10385,7 @@ function renderMovements() {
     <div class="tp-play card mvc-side" role="region" aria-label="Play area"><div class="row between" style="gap:6px;flex-wrap:wrap"><b>${cur ? esc(cur.name || "A new movement") : "Play area"}</b>
         <span class="row" style="gap:6px"><select class="mvc-on" style="width:auto" aria-label="Played on">${curType === "3d" ? (rigged.length ? "" : `<option value="">No 3D character yet</option>`) : `<option value="">Sample character</option>`}${rigged.map((x) => `<option value="${esc(x.id)}" ${MVC.on === x.id ? "selected" : ""}>${esc(short(x.name, 30))}</option>`).join("")}</select>${tryWith(cur?.action === "wave" ? "wave" : cur?.action === "walk" ? "walk-in" : "talk")}</span></div>
       <div class="mvc-stage tp-stage"></div>
-      <div class="mvc-form">${cur ? (cur.action ? `<div class="muted" style="font-size:13px;margin-top:8px">${esc(cur.description)}</div><div class="muted" style="font-size:12px;margin-top:6px">Drawn by the studio itself: a picture's ✎ Edit → Movements sets how fast and how big, or its own way.</div>${waysBox(cur)}<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="small mvc-ways">Save the ways</button></div>`
+      <div class="mvc-form ${curType === "3d" ? "for-3d" : ""}">${cur ? (cur.action ? `<div class="muted" style="font-size:13px;margin-top:8px">${esc(cur.description)}</div><div class="muted" style="font-size:12px;margin-top:6px">Drawn by the studio itself: a picture's ✎ Edit → Movements sets how fast and how big, or its own way.</div>${waysBox(cur)}<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="small mvc-ways">Save the ways</button></div>`
         : `${MVC.draft && !MVC.draft.from ? `<label>For</label><select class="mvc-type" style="width:auto">${Object.entries(MOVE_TYPES).map(([k, l]) => `<option value="${k}" ${curType === k ? "selected" : ""}>${l}</option>`).join("")}</select>` : `<div class="muted" style="font-size:12px;margin-top:6px">For ${MOVE_TYPES[curType].toLowerCase()}.</div>`}${movementForm(cur, cur.builtin)}${waysBox(cur)}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px">${cur.builtin ? `<button type="button" class="small mvc-ways">Save the ways</button><button type="button" class="ghost small mvc-dup">⧉ Duplicate to change</button>`
           : `${MVC.draft ? "" : `<button type="button" class="ghost danger small mvc-del">Delete</button>`}<button type="button" class="ghost small mvc-cancel">${MVC.draft ? "Cancel" : "Close"}</button><button type="button" class="small mvc-save">${MVC.draft ? "Add to the catalog" : "Save"}</button>`}</div>`)
         : `<div class="muted" style="font-size:13px;margin-top:8px">Click a movement to play it here and see its steps, or ＋ to make one.</div>`}</div></div></div>`;

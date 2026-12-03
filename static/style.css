@@ -1685,6 +1685,9 @@ select.ex-speed { width: auto; flex: 0 0 auto; min-width: 0; padding: 2px 4px; f
 .mf-key { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); min-width: 0; }
 .mf-key label { display: inline-flex; align-items: center; gap: 4px; margin: 0; font-weight: 500; min-width: 88px; }
 .mf-key input { width: 54px; padding: 2px 4px; }
+.mk-3d { display: none !important; }   /* swing and twist: only for a 3D character's movement */
+.for-3d .mk-3d { display: block !important; }
+.for-3d label.mk-3d { display: inline-flex !important; }
 .mf-key select { padding: 2px 4px; font-size: 12px; }
 .mf-dur { width: 60px; }
 .act-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
