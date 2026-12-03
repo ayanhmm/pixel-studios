@@ -11,22 +11,33 @@ const P3_TEST_MOVES = [   // what the page's buttons play: steps like a movement
   { name: "Bob", moves: [{ part: "whole", kind: "bob", amount: 1 }] },
 ];
 
-async function p3Read(file) {   // a .glb read on a hidden canvas: its poster and what it has
+const P3_FRONT = { turn: 0, tilt: 0, spin: 0 };
+/** The angle a model is looked at from (its picture's or variant's model_meta.view), or undefined for one saved without. */
+function p3ViewOf(model) {
+  for (const x of S.images || []) {
+    if (x.model === model) return x.model_meta?.view;
+    const v = (x.variants || []).find((y) => y.model === model);
+    if (v) return v.model_meta?.view;
+  }
+}
+
+async function p3Read(file, view = P3_FRONT) {   // a .glb read on a hidden canvas: its poster and what it has
   const buffer = await file.arrayBuffer();
   const host = document.createElement("div");
   host.style.cssText = "position:fixed;left:-10000px;top:0;width:512px;height:768px";
   document.body.append(host);
   try {
-    const stage = await PS3D.stage(host, { buffer, still: true });
+    const stage = await PS3D.stage(host, { buffer, still: true, view });
     const i = stage.info;
-    return { buffer, poster: stage.poster(512), meta: { bones: i.bones, joints: i.joints, clips: i.clips, shapes: i.shapes, units: i.units, aspect: Math.round(i.aspect * 1000) / 1000, height: Math.round(i.height * 1000) / 1000, three: "0.170" } };
+    return { buffer, poster: stage.poster(512), meta: { view, bones: i.bones, joints: i.joints, clips: i.clips, shapes: i.shapes, units: i.units, aspect: Math.round(i.aspect * 1000) / 1000, height: Math.round(i.height * 1000) / 1000, three: "0.170" } };
   } finally { host.remove(); }
 }
 
 /** Add a model file as a picture of Catalog → Images; returns the picture (null when the file couldn't be read). */
 async function p3Import(file, name = "", opts = {}) {
   let r;
-  try { r = await p3Read(file); }
+  const was = opts.id && !opts.variant ? (S.images || []).find((x) => x.id === opts.id)?.model_meta?.view : undefined;   // made again: seen from the same angle
+  try { r = await p3Read(file, was || P3_FRONT); }
   catch (e) { showError(`“${file.name}” couldn't be read as a 3D model (${String(e?.message || e).slice(0, 160)}).`); return null; }
   const title = (name || file.name.replace(/\.[^.]*$/, "")).slice(0, opts.variant ? 40 : 80);
   const up = await upload(`3d-player/upload?name=${encodeURIComponent(title)}`, new Blob([r.buffer]), file.name);
@@ -84,7 +95,8 @@ function p3Attrs(im, moves = [], said = [], opts = {}) {
 /** For a scene: {attrs, sounds: [[sfx list, {start, cycle, iter}]]} (the sounds of the movements it plays). */
 function p3Scene(model, c) {
   const p = p3Plan(c);
-  return { attrs: p3Attrs({ model }, p.steps, p.said, p.opts), sounds: p.sounds };
+  const view = p3ViewOf(model);
+  return { attrs: p3Attrs({ model }, p.steps, p.said, { ...p.opts, ...(view ? { view } : {}), ...(c.thing ? { center: true } : {}) }), sounds: p.sounds };
 }
 
 /** The parts a model's movements can move (for the Movements panel, which drawn and 3D pictures share). */
@@ -109,7 +121,7 @@ async function p3Play(box, pic, moves, motion = "talk") {
     box.append(host);
     live = box._p3 = { model: pic.model, host, view: {}, t0: performance.now(), stage: null, set: null };
     box._stop = () => { live.stage?.dispose(); box._p3 = null; };
-    PS3D.stage(host, { buffer: `/user-data/${pic.model}`, room: true }).then((st) => {
+    PS3D.stage(host, { buffer: `/user-data/${pic.model}`, room: true, view: p3ViewOf(pic.model) }).then((st) => {
       if (box._p3 !== live) return st.dispose();
       live.stage = st; if (live.set) st.set(live.set);
       PS3D.orbit(host, live.view, () => st.set(live.view));
@@ -123,20 +135,57 @@ async function p3Play(box, pic, moves, motion = "talk") {
   live.stage?.set(live.set); live.t0 = performance.now();
 }
 
+// ---- the angle a model is seen from (a character or a thing): turned, tipped, or slowly turning; its poster is made again ----
+const P3_TABLE = [[0, "Stands still"], [14, "Turns slowly (14 s a turn)"], [8, "Turns (8 s a turn)"], [4, "Turns fast (4 s a turn)"]];
+async function p3ViewDialog(x) {
+  const view = { ...P3_FRONT, ...(x.model_meta?.view || {}) };
+  let stage = null, live = true;
+  const sl = (k, label, max) => `<label class="row" style="gap:8px;align-items:center">${label}<input type="range" class="p3v" data-k="${k}" min="${-max}" max="${max}" step="1" value="${view[k]}" style="flex:1"><output style="width:46px">${view[k]}°</output></label>`;
+  modal(`<h2>🧊 View angle: ${esc(short(x.name, 40))}</h2>
+    <div class="row" style="gap:18px;align-items:flex-start;flex-wrap:wrap"><div class="c3-view p3v-view" style="position:relative;width:280px;height:340px"></div>
+      <div style="flex:1;min-width:260px;display:flex;flex-direction:column;gap:12px">${sl("turn", "Turn", 180)}${sl("tilt", "Tilt", 60)}
+        <label class="row" style="gap:8px;align-items:center">Turntable <select class="p3v-spin" style="width:auto">${P3_TABLE.map(([v, l]) => `<option value="${v}" ${view.spin === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+        <div class="muted" style="font-size:12px">Scenes show it from this angle, and its poster is made from it. A card that already copied the old poster keeps that copy until it's picked again.</div></div></div>
+    <div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button value="save" data-save>Save the angle</button></div>`, async () => {
+    if (!stage) return false;
+    const poster = stage.poster(512), aspect = Math.round(stage.setView(view) * 1000) / 1000;
+    await call("POST", "3d-player/models", { id: x.id, name: x.name, file: x.model, poster, meta: { ...(x.model_meta || {}), view: { ...view }, aspect } });
+    toast("Angle saved");
+    return true;
+  }, { cls: "wide", nodirty: true, onClose: () => { live = false; stage?.dispose(); refresh(true); } });
+  const root = $("#modal-body"), host = $(".p3v-view", root);
+  const changed = () => stage?.setView(view);
+  $$(".p3v", root).forEach((i) => i.oninput = () => { view[i.dataset.k] = +i.value; i.nextElementSibling.textContent = `${i.value}°`; changed(); });
+  $(".p3v-spin", root).onchange = (e) => { view.spin = +e.target.value; changed(); };
+  try {
+    stage = await PS3D.stage(host, { buffer: `/user-data/${x.model}`, view });
+    if (!live) return stage.dispose();
+    stage.set({ still: true }); changed();
+    const t0 = performance.now();
+    const tick = () => { if (!live || !host.isConnected) return; stage.seek((performance.now() - t0) / 1000); requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  } catch (e) { host.textContent = "This model couldn't be shown: " + String(e?.message || e).slice(0, 160); }
+}
+document.addEventListener("click", (e) => {   // 🧊 View angle in a model's ✎ Edit pop-up
+  const b = e.target.closest?.(".me-view3d"), x = b && (S.images || []).find((o) => o.id === b.dataset.id);
+  if (!x) return;
+  e.preventDefault(); MODAL.dirty = false; $("#modal").close(); p3ViewDialog(x);
+});
+
 const P3_LIVE = [];   // the stages the page is showing (so they stop when the page redraws)
 function p3Page(main) {
   P3_LIVE.splice(0).forEach((s) => { try { s.stop = true; s.dispose(); } catch { /* gone */ } });
   const ms = p3Models();
   main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🧊 3D player</h2>
       <label class="ghost-btn" data-tip="A 3D character from your Mac: a .glb file (one file with the body, its bones and its look)">⬆ Import a 3D model<input type="file" class="p3-file" accept=".glb,.gltf,model/gltf-binary" multiple hidden></label></div>
-    <div class="muted" style="margin-top:6px">3D characters (.glb) play in scenes like drawn ones: placed, sized and timed the same way, and moved by the same movements when the player knows their skeleton (head, arms, forearms, legs, shins). Each is also a picture in Catalog → Images (its poster).</div></div>
+    <div class="muted" style="margin-top:6px">3D characters and things (.glb) play in scenes like drawn ones (🧊 View angle chooses the side they're seen from): placed, sized and timed the same way, and moved by the same movements when the player knows their skeleton (head, arms, forearms, legs, shins). Each is also a picture in Catalog → Images (its poster).</div></div>
     ${ms.length ? ms.map((m) => `<div class="card p3-card" data-id="${esc(m.id)}"><div class="row" style="gap:16px;align-items:flex-start;flex-wrap:wrap">
       <div class="p3-view" style="position:relative;width:200px;height:${Math.round(200 / (m.model_meta?.aspect || 0.6))}px;background:repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%) 0 0/16px 16px;border-radius:8px"><img src="/${esc(m.url)}" alt="" style="position:absolute;inset:0;width:100%;height:100%" class="p3-poster"></div>
       <div style="flex:1;min-width:220px"><b>${esc(m.name)}</b>
         <div class="muted p3-info" style="font-size:13px;margin:4px 0">Loading…</div>
         <div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0"><select class="p3-clip" style="width:auto" aria-label="Its own animation"></select>
           ${P3_TEST_MOVES.map((t, k) => `<button type="button" class="ghost small p3-try" data-k="${k}">${esc(t.name)}</button>`).join("")}
-          <button type="button" class="ghost small p3-talk">Talk</button><button type="button" class="ghost small p3-stop">Still</button></div></div></div></div>`).join("")
+          <button type="button" class="ghost small p3-view-btn">🧊 View angle</button><button type="button" class="ghost small p3-talk">Talk</button><button type="button" class="ghost small p3-stop">Still</button></div></div></div></div>`).join("")
       : `<div class="card muted">No 3D models yet: ⬆ Import a 3D model.</div>`}`;
   onFiles($(".p3-file", main), async (files) => {
     for (const f of files) await p3Import(f);
@@ -145,16 +194,17 @@ function p3Page(main) {
   $$(".p3-card", main).forEach(async (card) => {
     const m = (S.images || []).find((x) => x.id === card.dataset.id), view = $(".p3-view", card), info = $(".p3-info", card);
     try {
-      const stage = await PS3D.stage(view, { buffer: `/user-data/${m.model}` });
+      const stage = await PS3D.stage(view, { buffer: `/user-data/${m.model}`, view: m.model_meta?.view });
       P3_LIVE.push(stage); $(".p3-poster", card).style.opacity = "0";
       const turned = {}; PS3D.orbit(view, turned, () => stage.set(turned));
       const i = stage.info, sel = $(".p3-clip", card);
       sel.innerHTML = `<option value="">${i.clips.length ? "Its own animation…" : "No animation of its own"}</option>${i.clips.map((c) => `<option value="${esc(c.name)}">${esc(c.name || "clip")} (${c.seconds.toFixed(1)} s)</option>`).join("")}`;
-      info.textContent = `${i.bones} bones, ${i.joints.length ? "knows: " + i.joints.join(", ") : "its skeleton isn't one the player knows, so only its own animation plays"}; face shapes: ${i.shapes.length ? i.shapes.join(", ") : "none"}.`;
+      info.textContent = !i.bones ? `A thing (no skeleton): it moves as a whole${i.clips.length ? " and plays its own animation" : ""}.` : `${i.bones} bones, ${i.joints.length ? "knows: " + i.joints.join(", ") : "its skeleton isn't one the player knows, so only its own animation plays"}; face shapes: ${i.shapes.length ? i.shapes.join(", ") : "none"}.`;
       let t0 = performance.now(), mode = { moves: [], said: [] };
       const play = (o) => { mode = o; stage.set({ moves: o.moves || [], said: o.said || [], still: false }); t0 = performance.now(); };
       sel.onchange = () => { stage.set({ clip: sel.value }); t0 = performance.now(); };
       $$(".p3-try", card).forEach((b) => b.onclick = () => play({ moves: P3_TEST_MOVES[b.dataset.k].moves }));
+      $(".p3-view-btn", card).onclick = () => p3ViewDialog(m);
       $(".p3-talk", card).onclick = () => play({ said: [{ start: 0, end: 600 }] });
       $(".p3-stop", card).onclick = () => play({});
       const tick = () => { if (stage.stop || !card.isConnected) { try { stage.dispose(); } catch { /* gone */ } return; } stage.seek((performance.now() - t0) / 1000); requestAnimationFrame(tick); };
@@ -163,4 +213,4 @@ function p3Page(main) {
   });
 }
 
-ADDONS["3d-player"] = { import: p3Import, attrs: p3Attrs, scene: p3Scene, play: p3Play, parts: p3Parts, models: p3Models, mount: (root) => PS3D.mountAll(root), page: p3Page };
+ADDONS["3d-player"] = { import: p3Import, attrs: p3Attrs, scene: p3Scene, play: p3Play, parts: p3Parts, models: p3Models, viewAngle: p3ViewDialog, mount: (root) => PS3D.mountAll(root), page: p3Page };

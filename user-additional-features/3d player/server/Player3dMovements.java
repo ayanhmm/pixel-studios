@@ -114,6 +114,10 @@ final class Player3dMovements {
             m("m3d-wiggle-toes", "Wiggle toes", "3D: the toes curl and stretch (bare feet).", "always", false, List.of(U.obj("part", "toes-l", "kind", "swing", "amount", 3), U.obj("part", "toes-r", "kind", "swing", "amount", 3, "phase", 0.5))),
             m("m3d-wink", "Wink", "3D face: one eye shuts for a moment.", "always", true, List.of(k("f-eye-closure-r", 0.9, "deg", 0, 0, 0.25, 100, 0.65, 100, 1, 0))),
             m("m3d-brow", "Raise one eyebrow", "3D face: one eyebrow goes up: doubt, a question.", "always", false, List.of(hold("f-eyebrows-up-r", "deg", 100), hold("f-eyebrows-extern-up-r", "deg", 100))),
+            m("m3d-obj-spin", "Spin round (3D)", "3D: turns round on the spot, over and over: a thing shown from every side.", "always", false, List.of(U.obj("part", "whole", "kind", "spin"))),
+            m("m3d-obj-bob", "Bob up and down (3D)", "3D: the whole model rises and settles: floating, hovering.", "always", false, List.of(U.obj("part", "whole", "kind", "bob"))),
+            m("m3d-obj-pulse", "Pulse (3D)", "3D: the whole model swells a little and back.", "always", false, List.of(U.obj("part", "whole", "kind", "pulse"))),
+            m("m3d-obj-shake", "Shake (3D)", "3D: the whole model trembles side to side.", "always", false, List.of(U.obj("part", "whole", "kind", "shake"))),
             m("m3d-pout", "Pout", "3D face: lips pushed out.", "always", false, List.of(hold("f-mouth-pursing", "deg", 75))));
     }
 }

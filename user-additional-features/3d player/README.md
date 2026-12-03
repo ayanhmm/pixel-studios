@@ -28,6 +28,16 @@ Beyond the jointed parts: `thumb-`, `index-`, `middle-`, `ring-`, `pinky-l/-r` a
 The player brings ready movements to Catalog → Templates → Movements (`server/Player3dMovements.java`): walking and running side on, standing side
 on or three-quarter, turning round, bowing, cheering, jumping, sitting, fists, pointing, wiggling fingers and toes, a wink, an eyebrow, a pout.
 
+## 3D things, and the angle they're seen from (2026-12-03)
+
+- A `.glb` with no skeleton is a **thing**: put it on a thing card and pick it in a scene's things. It is drawn live over its poster,
+  with the Things block's place, size, entrance and gentle move, moved by 3D movements of the **whole** model (Spin round, Bob, Pulse,
+  Shake) and playing its own animation. Wide or flat objects are framed to their shape.
+- **🧊 View angle** (this add-on's page, or the model's ✎ Edit pop-up): turn, tilt and an optional turntable. Saving makes the poster
+  again from that angle (`model_meta.view {turn, tilt, spin}`). A card that already copied the old poster keeps that copy.
+- Not yet: moving one part of a thing, holding it in a hand, many moving copies (background elements show the poster), 3D places;
+  a scene's change to another variant of a thing shows that variant's poster.
+
 ## What it needs
 
 A `.glb` (one file; a `.gltf` only when it holds everything inside it). Up to 60 MB. Y up, facing +z, metres.

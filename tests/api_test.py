@@ -5950,6 +5950,12 @@ def t_addons_3d(ctx):
         try: urllib.request.urlopen(base + gone); raise AssertionError("still there: " + gone)
         except urllib.error.HTTPError as e: assert e.code in (404, 403), (gone, e.code)
     assert call("POST", "/api/3d-player/models", {"id": "img-nope", "name": "X", "file": up2["file"], "poster": png})[0] == 404
+    # (2026-12-03) another view angle: the same .glb with a new poster keeps the model's file, and the angle is kept
+    turned = ok("/api/3d-player/models", {"id": im["id"], "name": "Renamed", "file": up2["file"], "poster": png, "meta": {"view": {"turn": 35, "tilt": 20, "spin": 8}, "aspect": 1.4}})
+    assert turned["model"] == up2["file"] and turned["model_meta"]["view"] == {"turn": 35, "tilt": 20, "spin": 8} and turned["url"] != im2["url"], turned
+    assert urllib.request.urlopen(base + "/user-data/" + up2["file"]).read(4) == b"glTF"
+    ids = {m["id"] for m in state()["movements"]}
+    assert {"m3d-obj-spin", "m3d-obj-bob", "m3d-obj-pulse", "m3d-obj-shake"} <= ids, sorted(i for i in ids if i.startswith("m3d"))
     # the characters builder: the sliders, then a body baked from a spec (the same spec twice: the same file)
     cat = ok("/api/3d-characters/catalog", method="GET")
     assert len(cat["details"]) > 150 and {"belt", "crown"} <= set(cat["pieces"]) and not any(d["group"] == "genitals" for d in cat["details"]), len(cat["details"])

@@ -146,9 +146,9 @@
 
   // ---- one model on one canvas ------------------------------------------------------------------------------------------
   /** Where the camera looks: the model's box (at rest) with a little room; the same for the poster, so the picture and the canvas agree. */
-  PS3D.framing = (box) => {
-    const h = (box.max.y - box.min.y) * 1.06, cx = (box.max.x + box.min.x) / 2, cy = (box.max.y + box.min.y) / 2;
-    const w = Math.max(h * 0.6, (box.max.x - box.min.x) * 1.12);
+  PS3D.framing = (box, prop = false) => {
+    const bw = box.max.x - box.min.x, h = Math.max(box.max.y - box.min.y, prop ? bw * 0.35 : 0, 1e-4) * 1.06, cx = (box.max.x + box.min.x) / 2, cy = (box.max.y + box.min.y) / 2;
+    const w = Math.max(h * (prop ? 0.35 : 0.6), bw * 1.12);   // a thing may be wide or flat; a body keeps room beside it
     return { cx, cy, w, h, aspect: w / h, depth: (box.max.z - box.min.z) + (box.max.y - box.min.y) };
   };
 
@@ -189,9 +189,29 @@
       const axis = dir.clone().cross(into);
       curlAt[key] = axis.lengthSq() > 1e-8 ? axis.normalize() : new THREE.Vector3(1, 0, 0);
     }
-    const box = new THREE.Box3().setFromObject(root, true), fr = PS3D.framing(box);
-    const cam = new THREE.OrthographicCamera(-fr.w / 2, fr.w / 2, fr.h / 2, -fr.h / 2, 0.01, fr.depth * 10 + 10);
-    cam.position.set(fr.cx, fr.cy, box.max.z + fr.depth * 2 + 1); cam.lookAt(fr.cx, fr.cy, 0);
+    // how it is looked at: mover (what movements move) > stand (the chosen angle, and its turntable) > pivot > the model;
+    // it turns about its own middle. view: {turn, tilt (degrees), spin (seconds for a turn, 0: none)}
+    const box0 = new THREE.Box3().setFromObject(root, true), mid = box0.getCenter(new THREE.Vector3()), ext = box0.getSize(new THREE.Vector3());
+    const mover = new THREE.Group(), stand = new THREE.Group(), pivot = new THREE.Group();
+    pivot.position.copy(mid).negate(); pivot.add(root); stand.position.y = mid.y; stand.add(pivot); mover.position.set(mid.x, 0, mid.z); mover.add(stand); scene.add(mover);
+    const prop = !!opts.view && !Object.keys(joints).length && !Object.keys(chains).length;   // a thing, not a body (only models saved with a view: older posters keep their framing)
+    const view = { turn: 0, tilt: 0, spin: 0 };
+    const angle = (t) => stand.rotation.set(view.tilt * Math.PI / 180, (view.turn + (view.spin > 0 ? 360 * t / view.spin : 0)) * Math.PI / 180, 0, "XYZ");
+    const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 100);
+    let fr;
+    const reframe = (v) => {
+      for (const k of ["turn", "tilt", "spin"]) view[k] = Number(v?.[k]) || 0;
+      mover.position.set(mid.x, 0, mid.z); mover.rotation.set(0, 0, 0); mover.scale.set(1, 1, 1); angle(0); mover.updateMatrixWorld(true);
+      let box;
+      if (view.spin > 0) {   // a turntable: wide and tall enough for every side of it
+        const r = Math.hypot(ext.x, ext.z) / 2, a = Math.abs(view.tilt) * Math.PI / 180, up = ext.y / 2 * Math.cos(a) + r * Math.sin(a);
+        box = new THREE.Box3(new THREE.Vector3(mid.x - r, mid.y - up, mid.z - r), new THREE.Vector3(mid.x + r, mid.y + up, mid.z + r));
+      } else box = view.turn || view.tilt ? new THREE.Box3().setFromObject(mover, true) : box0;
+      fr = PS3D.framing(box, prop);
+      cam.far = fr.depth * 10 + 10; cam.position.set(fr.cx, fr.cy, box.max.z + fr.depth * 2 + 1); cam.lookAt(fr.cx, fr.cy, 0);
+      return fr.aspect;
+    };
+    reframe(opts.view);
     const canvas = document.createElement("canvas");
     canvas.setAttribute("data-ps3d-canvas", "");
     // placed in its box exactly as the poster is (contained, standing on the bottom), never stretched to the box's shape
@@ -210,9 +230,10 @@
     const frame = (room) => { cam.left = -fr.w * (0.5 + room.x); cam.right = fr.w * (0.5 + room.x); cam.top = fr.h * (0.5 + room.top); cam.bottom = -fr.h * (0.5 + room.bottom); };
     const fit = () => {
       const W = host.offsetWidth || 256, H = host.offsetHeight || W / fr.aspect;
-      const bh = Math.max(2, Math.min(H, W / fr.aspect)), bw = bh * fr.aspect;   // the poster's own place in the box: contained, on its bottom
-      if (opts.room) Object.assign(canvas.style, { inset: "auto", left: `${(W - bw) / 2 - ROOM.x * bw}px`, top: `${H - bh * (1 + ROOM.top)}px`, width: `${bw * (1 + 2 * ROOM.x)}px`, height: `${bh * (1 + ROOM.top + ROOM.bottom)}px`, objectFit: "fill", maxWidth: "none" });
-      const k = Math.min(1, 2048 / (bh * (1 + ROOM.top + ROOM.bottom)));
+      const bh = Math.max(2, Math.min(H, W / fr.aspect)), bw = bh * fr.aspect;   // the poster's own place in the box: contained, on its bottom (a thing: in its middle)
+      const foot = state.center ? (H + bh) / 2 : H;
+      if (opts.room) Object.assign(canvas.style, { inset: "auto", left: `${(W - bw) / 2 - ROOM.x * bw}px`, top: `${foot - bh * (1 + ROOM.top)}px`, width: `${bw * (1 + 2 * ROOM.x)}px`, height: `${bh * (1 + ROOM.top + ROOM.bottom)}px`, objectFit: "fill", maxWidth: "none" });
+      const k = Math.min(1, 2048 / Math.max(bh * (1 + ROOM.top + ROOM.bottom), bw * (1 + 2 * ROOM.x)));
       const w = Math.max(2, Math.round(bw * (1 + 2 * ROOM.x) * k)), h = Math.max(2, Math.round(bh * (1 + ROOM.top + ROOM.bottom) * k));
       if (w !== size[0] || h !== size[1]) { size = [w, h]; renderer.setPixelRatio(1); renderer.setSize(w, h, false); }
       frame(ROOM);
@@ -286,15 +307,17 @@
       }
       // an expression a movement shows: its face shape at full
       if (state.expression) setMorph(face.units[state.expression] || face[state.expression], 1);
-      root.position.x = across / 100 * fr.h; root.position.y = up / 100 * fr.h;
-      root.scale.setScalar(scale);
-      root.rotation.order = "YXZ"; root.rotation.x = pitch * Math.PI / 180;
-      root.rotation.y = (spin + (Number(state.yaw) || 0)) * Math.PI / 180;   // yaw: turned by hand (PS3D.orbit)
+      angle(t);
+      mover.position.set(mid.x + across / 100 * fr.h, up / 100 * fr.h, mid.z);
+      mover.scale.setScalar(scale);
+      mover.rotation.order = "YXZ"; mover.rotation.x = pitch * Math.PI / 180;
+      mover.rotation.y = (spin + (Number(state.yaw) || 0)) * Math.PI / 180;   // yaw: turned by hand (PS3D.orbit)
     };
     const api = {
-      info: { bones: bones.length, joints: [...Object.keys(joints), ...Object.keys(groups), ...Object.keys(chains)], units: Object.keys(face.units), clips: gltf.animations.map((c) => ({ name: c.name, seconds: c.duration })), shapes: Object.keys(face).filter((k) => k !== "all" && k !== "units"), aspect: fr.aspect, height: box.max.y - box.min.y, THREE },
+      info: { bones: bones.length, joints: [...Object.keys(joints), ...Object.keys(groups), ...Object.keys(chains)], units: Object.keys(face.units), clips: gltf.animations.map((c) => ({ name: c.name, seconds: c.duration })), shapes: Object.keys(face).filter((k) => k !== "all" && k !== "units"), aspect: fr.aspect, height: ext.y, THREE },
       joints, root, scene, camera: cam, renderer, canvas,
       set(o) { Object.assign(state, o); },
+      setView(v) { return reframe(v); },   // another angle: its new proportions
       seek(t) { fit(); pose(Number(t) || 0); const z = Number(state.zoom) || 1; cam.zoom = z; cam.position.y = fr.cy + (z - 1) / z * fr.h * 0.47; cam.updateProjectionMatrix(); renderer.render(scene, cam); },   // zoomed in: towards the head
       /** A PNG of it at time t (a poster), w pixels wide at the model's own proportions. */
       poster(w = 512, t = 0) {
@@ -327,7 +350,9 @@
   const over = (img) => {
     const host = document.createElement("div");
     host.style.cssText = img.style.cssText;
-    Object.assign(host.style, { position: "absolute", left: "0", top: "0", width: "100%", height: "100%", pointerEvents: "none", transformOrigin: img.style.transformOrigin || "50% 50%" });
+    const placed = img.style.position === "absolute" && img.style.width;   // a thing's picture, placed so its drawing fills its box: the model goes exactly there
+    Object.assign(host.style, { position: "absolute", ...(placed ? {} : { left: "0", top: "0", width: "100%", height: "100%" }), pointerEvents: "none", transformOrigin: img.style.transformOrigin || "50% 50%" });
+    if (img.closest(".th")) host.style.filter = getComputedStyle(img).filter;
     img.after(host);
     return host;
   };
@@ -343,8 +368,8 @@
       try {
         if (getComputedStyle(img.parentElement).position === "static") img.parentElement.style.position = "relative";
         const host = over(img);
-        const stage = await PS3D.stage(host, { buffer: img.dataset.ps3d, room: true });
-        stage.set({ ...JSON.parse(img.dataset.ps3dOpts || "{}"), moves: JSON.parse(img.dataset.ps3dMoves || "[]"), said: JSON.parse(img.dataset.ps3dSaid || "[]") });
+        const o = JSON.parse(img.dataset.ps3dOpts || "{}"), stage = await PS3D.stage(host, { buffer: img.dataset.ps3d, room: true, view: o.view });
+        stage.set({ ...o, moves: JSON.parse(img.dataset.ps3dMoves || "[]"), said: JSON.parse(img.dataset.ps3dSaid || "[]") });
         rec.stage = stage; img.style.visibility = "hidden";
         const tick = () => { if (!img.isConnected) { stage.dispose(); return; } stage.seek((performance.now() - rec.t0) / 1000); requestAnimationFrame(tick); };
         requestAnimationFrame(tick);
@@ -365,8 +390,8 @@
         const b64 = models64[img.dataset.ps3d];
         if (!b64) continue;
         const host = over(img);
-        const u = await open(b64), stage = await PS3D.stage(host, { buffer: u.buffer, srcs, room: true });
-        stage.set({ ...JSON.parse(img.dataset.ps3dOpts || "{}"), moves: JSON.parse(img.dataset.ps3dMoves || "[]"), said: JSON.parse(img.dataset.ps3dSaid || "[]") });
+        const o = JSON.parse(img.dataset.ps3dOpts || "{}"), u = await open(b64), stage = await PS3D.stage(host, { buffer: u.buffer, srcs, room: true, view: o.view });
+        stage.set({ ...o, moves: JSON.parse(img.dataset.ps3dMoves || "[]"), said: JSON.parse(img.dataset.ps3dSaid || "[]") });
         img.style.visibility = "hidden"; stages.push(stage);
       }
     })();

@@ -8356,6 +8356,7 @@ function mediaEdit(kind, id, tab) {
       <label>Aliases <span class="muted" style="font-weight:400">other names to find it by, one per line (what it was searched as is added by itself)</span></label><textarea name="aliases" rows="2" placeholder="e.g. horseshoe magnet">${esc((x.aliases || []).join("\n"))}</textarea>
       <label>Tags</label>${tagEditor("tags", (x.tags || []).join(", "))}
       ${img ? `<label>Drawn looking ${help("Which way the picture itself looks (its face, its front). A scene's faces left or right then means what it says: one drawn looking left is mirrored to look right. Not said: right.")}</label><select name="drawn_facing" style="width:auto"><option value="" ${!x.drawn_facing ? "selected" : ""}>Not said (right)</option><option value="right" ${x.drawn_facing === "right" ? "selected" : ""}>Right</option><option value="left" ${x.drawn_facing === "left" ? "selected" : ""}>Left</option></select>` : ""}
+      ${x.model && addOn("3d-player") ? `<div style="margin-top:10px"><button type="button" class="ghost small me-view3d" data-id="${esc(x.id)}" data-tip="The side this 3D model is seen from, and whether it turns">🧊 View angle</button></div>` : ""}
       <label class="check" style="margin-top:10px" data-tip="Hidden: left out of lists and pickers (Show hidden shows it). What already uses it keeps it."><input type="checkbox" name="hidden" ${x.hidden ? "checked" : ""}> Hidden${x.parent ? ` <span class="muted" style="font-weight:400">(a copy without its background: picked through “${esc(mediaOf("images", x.parent)?.name || "its picture")}”)</span>` : ""}</label>
       ${kind === "audio" ? `<label>Note</label><input name="note" maxlength="200" value="${esc(x.note || "")}" placeholder="e.g. licence: Pixabay, no credit needed">` : ""}
       ${x.credit ? `<label>Credit line</label><div class="row" style="gap:8px;align-items:flex-start"><div class="muted grow" style="font-size:12px">${esc(x.credit)}</div><button type="button" class="ghost small me-credit">Copy</button></div>` : ""}
@@ -9685,8 +9686,17 @@ function sceneThingBox(ctx, u, i, w, x, y, behind) {
     const d2 = switchDrawing(ctx, u2, `${id}t${i}v${k}`, "xMidYMid meet");
     return d2.rig ? `<div class="rig${d2.rig.parts.length ? "" : " plain"}" style="position:absolute;inset:0;${mv}${fl}${anims([f, an])}">${d2.rig.html}</div>` : `<img src="${esc(d2.url)}" alt="" style="position:absolute;inset:0;${mv}${fl}${anims([f, an])}">`;
   });
+  // (2026-12-03) a 3D thing (the 3D player add-on): drawn over its poster, moved by its movements and playing its own animation
+  const p3 = (() => {
+    const model = !rig && !lt && url && (URL_MODEL[url] || (S.images || []).find((o) => o.model && "/" + o.url === url)?.model), pl = model && addOn("3d-player");
+    if (!pl) return "";
+    const mv0 = movesOf(u), ph = phaseMoves(it, d, 0.7, D, ctx, `things.${i}`);
+    const plan = pl.scene(model, { mv: ph.length ? { ...mv0, custom: [...(mv0.custom || []), ...ph] } : mv0, tags: tagsOfPic(u), said: [], speaks: false, motion: "", x, i, start: d + 0.6, delay: d, enter: 0.6, walk: false, thing: true });
+    plan.sounds.forEach(([sfx, at]) => ctx.hear(sfx, at));
+    return plan.attrs;
+  })();
   const look0 = (rig ? `<div class="rig${rig.parts.length ? "" : " plain"}" style="${mv}${fl}${anims([f, sw.base])}">${rig.html}</div>`
-    : lt ? `<div class="lt" data-lottie="${esc(lt)}" data-plays="${esc(plays)}" data-best="${ft?.best ?? 0.5}"${ft?.seg ? ` data-seg="${ft.seg.join(",")}"` : ""} style="${mv}${fl}${anims([f, sw.base])}"><img src="${esc(url)}" alt=""></div>` : `<img src="${esc(url)}" alt="" style="${mv}${fl}${anims([f, sw.base])}">`) + sw.extra + sw.flash;
+    : lt ? `<div class="lt" data-lottie="${esc(lt)}" data-plays="${esc(plays)}" data-best="${ft?.best ?? 0.5}"${ft?.seg ? ` data-seg="${ft.seg.join(",")}"` : ""} style="${mv}${fl}${anims([f, sw.base])}"><img src="${esc(url)}" alt=""></div>` : `<img src="${esc(url)}" alt="" style="${mv}${fl}${anims([f, sw.base])}"${p3}>`) + sw.extra + sw.flash;
   const look = facesMirror(content.layers?.[`things.${i}`]?.faces ?? it.faces ?? "", content.thingDrawn?.[i] || "") !== !!tm?.flip ? `<div class="fx">${look0}</div>` : look0;   // faces (2026-12-03), and its morph's flip
   // a backing behind it (opt-in): a soft light, or a rounded card, round the drawing itself
   const bk = tv.backing || val("things", "backing") || "none", bc = String(tv.backing_colour || val("things", "backing_colour") || "#ffffff").replace(/[^#0-9a-fA-F]/g, "");   // only a colour (code review 2026-12-02 #2)
