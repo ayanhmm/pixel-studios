@@ -103,19 +103,22 @@ const typing = () => ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeEle
 let REV = 0;
 // ---- Add-ons (2026-12-03, Ayan): bigger tools in Pixel Studios/user-additional-features/<folder>, used when their
 // folder is there (the studio reads them at start). Each one's page part registers what it offers in ADDONS; a button
-// for one that isn't installed shows how to get it.
+// for one that isn't installed says to contact the app administrator (2026-12-03, Ayan).
 const ADDONS = {};   // id → what its page part offers, once its scripts have loaded
 const ADDON_INFO = {
   "voice-studio": { name: "Voice studio", folder: "voice studio", what: "record and edit voiceovers (takes, cleaning, voice changes, autotune, sound effects), edit any voice, and put a voice card's effects on the voices it makes" },
   "drawing-desk": { name: "Drawing desk", folder: "drawing desk", what: "draw and change SVG pictures layer by layer (characters with moving parts, objects, scenes), build characters from skeletons, add expressions, draw variants" },
+  "3d-player": { name: "3D player", folder: "3d player", what: "play 3D characters (.glb files) in scenes: add a model as a picture, place and time it, move it with the studio's movements, make it talk and blink" },
+  "3d-characters": { name: "3D characters", folder: "3d characters", what: "build 3D characters (body, face, outfit) from sliders, and keep each as a model the 3D player plays" },
 };
 const addOn = (id) => ADDONS[id] || null;
-function needAddOn(id) {   // what it offers, or null after a pop-up saying how to get it
+const ADDON_ASK = "Contact the app administrator to get it.";   // (2026-12-03, Ayan) what a missing add-on says: no folders or commands
+function needAddOn(id) {   // what it offers, or null after a pop-up saying who to ask for it
   if (ADDONS[id]) return ADDONS[id];
   const i = ADDON_INFO[id] || { name: id, folder: id, what: "" }, there = (S.addons || []).find((x) => x.id === id);
   modal(`<h2>${esc(i.name)} isn't ${there ? "ready" : "installed"}</h2>
     <div class="muted" style="font-size:13px;margin:8px 0">${esc(i.name)} is an add-on: ${esc(i.what)}.</div>
-    ${there?.problem ? `<div class="alert warn">${esc(there.problem)}</div>` : `<div style="font-size:13px">To use it, put its folder <b>${esc(i.folder)}</b> into <code>Pixel Studios/user-additional-features/</code>, then restart the studio (<code>./run.sh</code>, which builds it).</div>`}
+    <div style="font-size:13px">${there ? "It's there but can't start yet. " : ""}${ADDON_ASK}</div>
     <div class="row" style="margin-top:14px;justify-content:flex-end"><button value="cancel" formnovalidate>OK</button></div>`, () => {}, { nodirty: true });
   return null;
 }
@@ -123,7 +126,7 @@ function needAddOn(id) {   // what it offers, or null after a pop-up saying how 
 function renderAddOnPage(id) {
   const a = addOn(id), i = ADDON_INFO[id] || { name: id, folder: id, what: "" };
   if (a?.page) return a.page($("#main"));
-  $("#main").innerHTML = `<div class="card"><h2>${esc(i.name)}</h2><div class="muted">${(S.addons || []).some((x) => x.id === id) ? "It's loading…" : `${esc(i.name)} (an add-on) isn't installed: put its folder <b>${esc(i.folder)}</b> into <code>Pixel Studios/user-additional-features/</code> and restart the studio.`}</div></div>`;
+  $("#main").innerHTML = `<div class="card"><h2>${esc(i.name)}</h2><div class="muted">${(S.addons || []).some((x) => x.id === id) ? "It's loading…" : `${esc(i.name)} (an add-on) isn't installed. ${ADDON_ASK}`}</div></div>`;
 }
 if (new URLSearchParams(location.search).get("alone")) document.documentElement.classList.add("alone");   // (an add-on on its own)
 const ADDON_LOAD = { done: false };
@@ -3736,6 +3739,7 @@ async function measureFit(key) {
 // Cropped when it's see-through, has empty margins (more than 3% of a side) and can be (as Library.cropError says: in
 // Catalog → Images, SVG or PNG, not rigged, not a place or background)
 function cropWanted(im, f) {
+  if (im.model) return false;   // (2026-12-03) a 3D picture's poster is the model's own view: cut, the model would no longer sit on it
   if (!/^media\/images\/library\//.test(im.file || "") || !/\.(svg|png)$/i.test(im.file || "") || im.kind === "lottie" || im.lottie) return false;
   if ((im.rig || []).length || (im.tags || []).some((t) => t === "place" || t === "background" || t === "component") || im.transparent === false) return false;   // components sit where they're drawn on a character
   if (f.w >= 1 && f.h >= 1) return false;   // nothing to cut (or no see-through parts: measured whole)
@@ -4277,13 +4281,13 @@ function mTabDialog(m, t, redraw) {
 }
 // ＋ Add (Catalog → Images, Audios, Videos): one pop-up, a tab for each way to add: upload files, make an SVG (images),
 // and each free source (Wikimedia Commons, Openverse, LottieFiles). It opens on the tab used last.
-const ADD_TABS = { images: [["upload", "Upload files"], ["svg", "Make an SVG"], ["free", "Free online libraries"]],
-  audio: [["upload", "Upload files"], ["studio", "🎙 Voiceover"], ["free", "Free online libraries"]], videos: [["upload", "Upload files"], ["free", "Free online libraries"]] };
-// (2026-12-03, Ayan) the free online libraries (open APIs) are one tab: a card each, then that library's search.
+const ADD_TABS = { images: [["upload", "Upload files"], ["svg", "Make an SVG"], ["model3d", "Make a 3D model"], ["free", "Online libraries"]],
+  audio: [["upload", "Upload files"], ["studio", "🎙 Voiceover"], ["free", "Online libraries"]], videos: [["upload", "Upload files"], ["free", "Online libraries"]] };
+// (2026-12-03, Ayan) the online libraries (open APIs) are one tab: a card each, then that library's search.
 // [source key, icon, name]; what each has is its SOURCES / SOURCES_VIDEO line.
 const FREE_LIBS = { images: [["commons", "🏛", "Wikimedia Commons"], ["ovimages", "🖼", "Openverse"], ["lottie", "▶", "LottieFiles"]],
   audio: [["openverse", "🎵", "Openverse"]], videos: [["commonsv", "🎬", "Wikimedia Commons"]] };
-const ADD_ON = {}, ADD_LIB = {};   // the tab last open, and the library last open in Free online libraries (per kind)
+const ADD_ON = {}, ADD_LIB = {};   // the tab last open, and the library last open in Online libraries (per kind)
 function freeLibCards(kind) {
   const srcs = kind === "videos" ? SOURCES_VIDEO : SOURCES;
   return `<div class="muted" style="font-size:13px">Free files from open libraries on the web: pick one to search it, then save what you like into your ${kind === "audio" ? "audio" : kind}. Check each file's licence before posting.</div>
@@ -4298,7 +4302,24 @@ function addUploadBox(kind) {
     ${kind === "videos" ? `<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><span class="muted" style="font-size:12px">They come in at</span>${qualitySelect("vq-q", VQ.quality, "Its short side at most this. A background that's darkened or blurred needs only 480 or 720, and takes far less space.")}${spanFields("vq")}
       ${help("Videos are kept without sound (backgrounds play muted) as MP4, at the quality chosen here. Lower is smaller on disk and quicker to render. Only the part you keep (From, keep … s) is saved.")}</div>` : ""}
     ${tag ? `<div class="muted" style="font-size:12px;margin-top:8px">They're tagged “${esc(tag)}” (the tag you're filtering by).</div>` : ""}
+    ${kind === "images" ? `<label class="add-drop add-3d" style="margin-top:10px">Choose 3D models (.glb files)…<input type="file" class="add-3d-file" accept=".glb,.gltf,model/gltf-binary" multiple hidden></label>` : ""}
     <div class="muted add-note" style="font-size:12px;margin-top:8px"></div></div>`;
+}
+// Make a 3D model: Build from skeleton → Build a character (the 3D characters builder, with its tabs)
+const M3D = { skeleton: ["🦴", "Build from skeleton", "Shape a ready body with sliders and dress it. It comes out as a 3D model: it talks, blinks, waves and walks in scenes.", [
+  ["character", "🧍", "Build a character", "A 3D person: body, face, skin, eyes, hair, clothes and pieces."]]] };
+function model3dDialog(group = "") {
+  const g = M3D[group], btn = (k, ic, t, d) => `<button type="button" class="nsv-choice" data-m3d="${k}"><span class="nsv-ic">${ic}</span><b>${t}</b><span class="muted">${d}</span></button>`;
+  modal(`<h2>${g ? `${g[0]} ${g[1]}` : "Make a 3D model"}</h2>
+    <div class="nsv-choices">${g ? g[3].map(([k, ic, t, d]) => btn(k, ic, t, d)).join("") : Object.entries(M3D).map(([k, [ic, t, d]]) => btn(k, ic, t, d)).join("")}</div>
+    <div class="row" style="margin-top:16px;justify-content:${g ? "space-between" : "flex-end"}">${g ? `<button type="button" class="ghost m3d-back">← Back</button>` : ""}<button value="cancel" class="ghost" formnovalidate>Cancel</button></div>`, () => {});
+  $(".m3d-back", $("#modal-body"))?.addEventListener("click", () => model3dDialog());
+  $$("[data-m3d]", $("#modal-body")).forEach((b) => b.onclick = () => {
+    const k = b.dataset.m3d;
+    if (M3D[k]) return model3dDialog(k);   // a group: its own choices
+    const builder = needAddOn("3d-characters");
+    if (builder) { $("#modal").close(); setTimeout(() => builder.build(), 0); }
+  });
 }
 function addDialog(kind, tab) {
   let on = tab || ADD_ON[kind] || "upload";
@@ -4315,9 +4336,15 @@ function addDialog(kind, tab) {
     wireNav();
     return;
   }
+  if (on === "model3d") {   // (2026-12-03, Ayan) Make a 3D model, laid out as Make an SVG: its own pop-up of cards, with these tabs above
+    model3dDialog();
+    $("#modal-body").insertAdjacentHTML("afterbegin", addNav(kind, on));
+    wireNav();
+    return;
+  }
   const lib = on === "free" ? ADD_LIB[kind] || "" : "", libName = (FREE_LIBS[kind].find(([k]) => k === lib) || [])[2];
   const src = lib ? (kind === "videos" ? SOURCES_VIDEO[lib] : SOURCES[lib]) : null;
-  const body = on === "free" ? (src ? `<div class="row" style="gap:8px;margin-bottom:8px"><button type="button" class="ghost small lib-back">← All free libraries</button><b>${esc(libName)}</b></div>${src[2]()}` : freeLibCards(kind)) : addUploadBox(kind);
+  const body = on === "free" ? (src ? `<div class="row" style="gap:8px;margin-bottom:8px"><button type="button" class="ghost small lib-back">← All libraries</button><b>${esc(libName)}</b></div>${src[2]()}` : freeLibCards(kind)) : addUploadBox(kind);
   modal(`<h2>Add ${kind === "audio" ? "audio" : kind}</h2>${addNav(kind, on)}${body}<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide src-pop", nodirty: true });
   const m = $("#modal"), root = $("#modal-body");
   wireNav();
@@ -4328,6 +4355,12 @@ function addDialog(kind, tab) {
     return;
   }
   $(".vq-q", root)?.addEventListener("change", (e) => { VQ.quality = e.target.value; });
+  $(".add-3d", root)?.addEventListener("click", (e) => { if (!addOn("3d-player")) { e.preventDefault(); needAddOn("3d-player"); } });   // (2026-12-03) 3D models: the 3D player add-on
+  $(".add-3d-file", root)?.addEventListener("change", async (e) => {
+    const note = $(".add-note", root), pl = addOn("3d-player"), files = [...e.target.files];
+    for (const f of files) { note.textContent = `Adding ${f.name}…`; await pl.import(f).catch(() => {}); }
+    note.textContent = files.length ? `Added ${files.length} 3D model${files.length === 1 ? "" : "s"}.` : ""; e.target.value = "";
+  });
   $(".add-file", root).onchange = async (e) => {
     const note = $(".add-note", root), files = [...e.target.files], span = kind === "videos" ? readSpan(root, "vq") : null;
     for (const f of files) {
@@ -4352,7 +4385,7 @@ function imageLibrary() {
         ${(x.variants || []).length ? `<span class="badge" data-tip="Its variants: ${esc([x.variant_name || "Default", ...x.variants.map((v) => v.name)].join(", "))} (✎ → Variants)">🎭 ${x.variants.length + 1} variants</span>` : ""}
         ${x.hidden ? (x.parent ? `<span class="badge im-hid" data-tip="Hidden: a copy without its background, made from “${esc(mediaOf("images", x.parent)?.name || "another picture")}”. Lists show only the main picture.">hidden · no background</span>` : `<span class="badge im-hid">hidden</span>`) : ""}
         <span class="im-tagline">${(x.tags || []).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("") || `<span class="muted">no tags of yours</span>`}</span>
-        <span class="muted im-src" ${x.rig ? `data-tip="🦴 = rigged: its parts (head, eyes, mouth, arms, legs) are named, so scenes can move them"` : ""}>${x.rig ? `🦴 rigged: ${esc(rigSummary(x.rig))}` : x.kind === "lottie" ? `<span data-tip="${esc(x.credit || "")}">▶ animation · LottieFiles</span>${blankNote(x)}` : x.kind === "svg" ? (x.source === "code" ? "SVG code" : "SVG file") : x.parent ? `no background · ${esc(x.tags?.[1] || "removed here")}` : esc(sourceName(x).toLowerCase() || "uploaded")}</span></figcaption></figure>`;
+        <span class="muted im-src" ${x.model ? `data-tip="A 3D model: it plays in scenes with the 3D player; without it only this poster shows"` : x.rig ? `data-tip="🦴 = rigged: its parts (head, eyes, mouth, arms, legs) are named, so scenes can move them"` : ""}>${x.model ? (addOn("3d-player") ? `🧊 ${esc(sourceName(x).toLowerCase())}` : "⚠ 3D model: the 3D player isn't installed, so only its poster shows") : x.rig ? `🦴 rigged: ${esc(rigSummary(x.rig))}` : x.kind === "lottie" ? `<span data-tip="${esc(x.credit || "")}">▶ animation · LottieFiles</span>${blankNote(x)}` : x.kind === "svg" ? (x.source === "code" ? "SVG code" : "SVG file") : x.parent ? `no background · ${esc(x.tags?.[1] || "removed here")}` : esc(sourceName(x).toLowerCase() || "uploaded")}</span></figcaption></figure>`;
   const pg = pageOf("img", shown), bar = pageBar("img", pg, shown.length);
   return `<div class="card nofold" id="img-lib">${imgTabsBar()}<div class="row between" style="margin-top:10px"><h3>${tab ? esc(tab.name) : "Your images"}</h3><span class="muted" style="font-size:12px">${all.length} image${all.length === 1 ? "" : "s"}${tab ? ` · ${esc(imgTabText(tab))}` : ""}</span></div>
     <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><button type="button" class="small" id="im-add" data-tip="Upload pictures or SVG files, make an SVG, or find free ones (Wikimedia Commons, Openverse, LottieFiles)">＋ Add images</button>
@@ -4377,11 +4410,11 @@ const KEY_PRESETS = {
   recoil: ["Recoil (hit back)", 0.8, [{ at: 0 }, { at: 0.1, deg: -15, x: -6, ease: "out" }, { at: 0.5, deg: -4, x: -2 }, { at: 1 }]],
 };
 const KEY_EASE_NAMES = [["in-out", "smooth"], ["linear", "steady"], ["in", "speeding up"], ["out", "slowing down"], ["snap", "snap"], ["back", "overshoot"], ["ease", "ease"]];
-const keyRow = (k, ro) => `<div class="mf-key"><label>at <input type="number" class="mk-at" min="0" max="1" step="0.05" value="${k.at ?? 0}" ${ro ? "disabled" : ""}></label><label>turn <input type="number" class="mk-deg" min="-360" max="360" step="5" value="${k.deg ?? 0}" ${ro ? "disabled" : ""}>°</label>
+const keyRow = (k, ro) => `<div ${(k.swing || k.twist) ? `data-more="${esc(JSON.stringify({ ...(k.swing ? { swing: k.swing } : {}), ...(k.twist ? { twist: k.twist } : {}) }))}"` : ""} class="mf-key"><label>at <input type="number" class="mk-at" min="0" max="1" step="0.05" value="${k.at ?? 0}" ${ro ? "disabled" : ""}></label><label>turn <input type="number" class="mk-deg" min="-360" max="360" step="5" value="${k.deg ?? 0}" ${ro ? "disabled" : ""}>°</label>
     <label>x <input type="number" class="mk-x" min="-100" max="100" step="1" value="${k.x ?? 0}" ${ro ? "disabled" : ""}>%</label><label>y <input type="number" class="mk-y" min="-100" max="100" step="1" value="${k.y ?? 0}" ${ro ? "disabled" : ""}>%</label>
     <select class="mk-ease" ${ro ? "disabled" : ""} title="How it goes on to the next key">${KEY_EASE_NAMES.map(([v, l]) => `<option value="${v}" ${(k.ease || "in-out") === v ? "selected" : ""}>${l}</option>`).join("")}</select>${ro ? "" : `<button type="button" class="mini-btn mk-del" aria-label="Take this key off">✕</button>`}</div>`;
 const MOVE_WHEN = [["always", "Always"], ["talking", "While talking"], ["still", "When not talking"]];
-const COMMON_PARTS = ["head", "eyes", "brows", "mouth", "eye-l", "eye-r", "mouth-open", "mouth-closed", "arm-l", "arm-r", "forearm-l", "forearm-r", "leg-l", "leg-r", "shin-l", "shin-r", "held", "held-l", "whole", "tail", "wing-l", "wing-r", "ear-l", "ear-r", "fin", "petals", "leaves", "spin", "glow", "flame"];
+const COMMON_PARTS = ["head", "eyes", "brows", "mouth", "eye-l", "eye-r", "mouth-open", "mouth-closed", "arm-l", "arm-r", "forearm-l", "forearm-r", "leg-l", "leg-r", "shin-l", "shin-r", "hand-l", "hand-r", "foot-l", "foot-r", "body", "fingers-l", "fingers-r", "index-l", "index-r", "thumb-l", "thumb-r", "toes-l", "toes-r", "held", "held-l", "whole", "tail", "wing-l", "wing-r", "ear-l", "ear-r", "fin", "petals", "leaves", "spin", "glow", "flame"];
 // What a built-in action needs, and which picture setting it is.
 const MOVE_ACTS = { talk: [["mouth-open"], "Talk"], blink: [["eyes", "eye-l", "eye-r"], "Blink"], nod: [["head"], "Nod while talking"], wave: [["arm-l", "arm-r"], "Wave hello"],
   walk: [["leg-l", "leg-r"], "Walk in"], idle: [["tail", "wing-l", "wing-r", "ear-l", "ear-r", "fin", "petals", "leaves", "spin", "glow", "flame"], "Idle loops"] };
@@ -4428,6 +4461,7 @@ const readSteps = (box) => $$(".mf-step", box).map((r) => { const kind = $(".mf-
 // a keys step's keys, in order, each later than the one before (repeats of an at are dropped)
 const readKeys = (r) => { const out = []; $$(".mf-key", r).map((k) => { const n = (c, lo, hi) => Math.min(hi, Math.max(lo, Number($(c, k).value) || 0)), o = { at: n(".mk-at", 0, 1) };
     const deg = n(".mk-deg", -360, 360), x = n(".mk-x", -100, 100), y = n(".mk-y", -100, 100), ease = $(".mk-ease", k).value;
+    Object.assign(o, JSON.parse(k.dataset.more || "{}"));   // (a 3D movement's swing and twist: kept as they were)
     if (deg) o.deg = deg; if (x) o.x = x; if (y) o.y = y; if (ease && ease !== "in-out") o.ease = ease; return o; }).sort((a, b) => a.at - b.at).forEach((o) => { if (!out.length || o.at > out.at(-1).at) out.push(o); });
   return out.length >= 2 ? out : [{ at: 0 }, { at: 1 }]; };
 // a keys step's own controls (any box of step rows): show its keys, start from a ready-made one, add or take off a key
@@ -4472,6 +4506,7 @@ function wireMovementForm(root, changed = () => {}) {
 }
 // Plays moves on a picture (its SVG code, or a sample character) in a sample scene: talking, waving, walking in or still.
 async function playMoves(stage, pic, moves, motion = "talk", text = "") {
+  if (pic?.model) return addOn("3d-player")?.play(stage, pic, moves, motion);   // (2026-12-03) a 3D picture: played on the model itself
   const svg = pic?.svg ?? (pic?.url ? (SVG_TEXT[pic.url] && typeof SVG_TEXT[pic.url] === "string" ? SVG_TEXT[pic.url] : await fetch(pic.url).then((r) => r.text()).catch(() => "")) : "");
   const cb = TPL().blocks.find((b) => b.kind === "character" && b.motion === motion) || blockOf("wave-hello");
   tplPreview(stage, { ...soloSlots(cb), layout: "one-centre" }, {}, true, { place: SAMPLE.place, chars: [{ svg, url: "", moves, tags: pic?.tags || [] }], text: text || "Moves", narration: "Hello! This is how I move in a scene, talking for a few seconds." });
@@ -4511,9 +4546,9 @@ function movesPanel(x, embedded = false) {
     ${embedded ? `<div class="muted" style="font-size:12px;margin-top:10px">They're kept with the drawing when you add it.</div>` : `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button type="button" class="ghost mv-reset">Back to as built</button><button type="button" class="mv-save">Save movements</button></div>`}</div>`;
 }
 function wireMovesPanel(root, x, opts = {}) {
-  const box = $(".mv-box", root), parts = opts.parts ? opts.parts() : x.rig || [], st = MV.st;
+  const box = $(".mv-box", root), parts = opts.parts ? opts.parts() : x.model ? addOn("3d-player")?.parts(x) || [] : x.rig || [], st = MV.st;
   st.moves ||= {}; st.custom ||= [];
-  const acts = opts.noActs ? [] : Object.entries(MOVE_ACTS).filter(([, [need]]) => need.some((p) => parts.includes(p)));   // (a scene's element: its own movements only)
+  const acts = opts.noActs ? [] : Object.entries(MOVE_ACTS).filter(([k, [need]]) => need.some((p) => parts.includes(p)) || (k === "idle" && x.model));   // (a scene's element: its own movements only)
   const draw = () => {
     const cardA = ([k, [, l]]) => { const m = st.moves[k] || {}; return `<button type="button" class="mv-card ${MV.sel === k ? "on" : ""} ${m.on === false ? "off" : ""}" data-sel="${k}"><b>${esc(l)}</b><span class="muted">${m.on === false ? "off" : [m.speed && m.speed !== 1 ? `speed ${m.speed}×` : "", m.amount != null && m.amount !== 1 ? `amount ${m.amount}×` : "", (m.sfx || []).length ? `🔊 ${m.sfx.length}` : ""].filter(Boolean).join(" · ") || "as built"}</span><span class="badge">built in</span></button>`; };
     const cardC = (c, n) => { const mv = movementOf(c.movement), name = mv?.name || c.name || "Move"; const miss = mv && !moveFits(mv, parts);
@@ -4572,7 +4607,7 @@ function wireMovesPanel(root, x, opts = {}) {
     else if (MV.sel.startsWith("c")) { const c = all.custom[Number(MV.sel.slice(1))]; moves = { moves: { ...quiet, talk: all.moves.talk || {} }, custom: c ? [{ ...c, on: true }] : [] }; label = movementOf(c?.movement)?.name || c?.name || "Move"; }
     else { const a = MV.sel; moves = { moves: { ...quiet, [a]: { ...(all.moves[a] || {}), on: true }, ...(a === "nod" ? { talk: all.moves.talk || {} } : {}) } }; motion = a === "wave" ? "wave" : a === "walk" ? "walk-in" : "talk"; label = MOVE_ACTS[a]?.[1] || a; }
     $(".mv-playing", box).textContent = `Playing: ${label}`;
-    playMoves($(".mv-stage", box), opts.pic ? { ...opts.pic(), tags: x.tags || [] } : { url: "/" + x.url, tags: x.tags || [] }, moves, motion, x.name);
+    playMoves($(".mv-stage", box), opts.pic ? { ...opts.pic(), tags: x.tags || [] } : { url: "/" + x.url.replace(/^\//, ""), tags: x.tags || [], model: x.model, aspect: x.model_meta?.aspect }, moves, motion, x.name);
   };
   box.addEventListener("click", async (e) => {
     const card = e.target.closest("[data-sel]"), add = e.target.closest("[data-add]");
@@ -4603,7 +4638,7 @@ function wireMovesPanel(root, x, opts = {}) {
     if (t.matches(".mvs-speed, .mvs-amount")) { const k = t.matches(".mvs-speed") ? "speed" : "amount"; c[k] = Number(t.value); if (c[k] === 1) delete c[k]; t.parentElement.querySelector(".mvs-v").textContent = Number(t.value).toFixed(2) + "×"; }
     else if (t.matches(".mvs-note")) { if (t.value.trim()) c.note = t.value.trim(); else delete c.note; }
     else if (t.closest(".msx-row")) { if (t.matches("select")) return; setSfx(c, readMoveSfx(box)); tidy(); clearTimeout(play.t); play.t = setTimeout(play, 500); return; }
-    else if (t.matches(".mv-q")) { const q = t.value.trim().toLowerCase(); $$("[data-add]", box).forEach((b) => { b.hidden = !!q && !b.dataset.text.includes(q); }); return; }
+    else if (t.matches(".mv-q")) { const words = t.value.trim().toLowerCase().split(/\s+/).filter(Boolean); $$("[data-add]", box).forEach((b) => { b.hidden = !words.every((w) => b.dataset.text.includes(w)); }); return; }   // every word, in any order
     else return;
     tidy(); clearTimeout(play.t); play.t = setTimeout(() => { draw(); play(); }, 350);
   });
@@ -6589,7 +6624,7 @@ function sceneParts(r, c, settingsNow = null, opts = {}) {
   const bc = c.bg?.same ? bgClipOf(r, c) || c : c, bown = bc.images || {}, bbg = bc.bg?.same ? {} : bc.bg || {};   // where its background comes from
   const own = c.images || {}, img = (id) => picOf(r, id);
   // a card (or an older Catalog id) as the variant the scene picks (2026-12-03); its Movements and tags by its address
-  const reg = (x) => { if (x?.url && x.moves) URL_MOVES[x.url] = x.moves; if (x?.url && x.tags) URL_TAGS[x.url] = x.tags; return x?.url || ""; };
+  const reg = (x) => { if (x?.url && x.moves) URL_MOVES[x.url] = x.moves; if (x?.url && x.tags) URL_TAGS[x.url] = x.tags; if (x?.url && x.model) URL_MODEL[x.url] = x.model; return x?.url || ""; };
   const varSel = (key) => (key === "place" ? bown : own).variants?.[key] || null;
   const useOf = (id, key) => varSel(key)?.use || carriedVariant(r, c, id);   // its own pick, else as the scene before ended it (2026-12-03)
   const imgUrl = (id, key) => reg(slotPicOf(r, id, key ? useOf(id, key) : ""));
@@ -6686,7 +6721,7 @@ function sceneVoiceOf(r, c) {
 // say so, and offer to make the narration what it says (editable). Timings lost to a bug: offer to time them again.
 function ownVoiceNotes(c, v) {
   const out = [];
-  if (v.effects_skipped) out.push(`<div class="tp-check">⚠ Made without its voice card's effects: the voice studio (an add-on) isn't installed. Add it, then make the voice again to have them.</div>`);   // (2026-12-03)
+  if (v.effects_skipped) out.push(`<div class="tp-check">⚠ Made without its voice card's effects: the voice studio (an add-on) isn't installed. Contact the app administrator to get it, then make the voice again to have them.</div>`);   // (2026-12-03)
   if (v.words_lost) out.push(`<div class="tp-check">⚠ Its subtitle timings were wrong (a studio bug, fixed on 2 December) and were taken off, so its words are spread evenly. Press ⟳ Time its words.</div>`);
   if (v.mismatch) out.push(`<div class="tp-check vo-mis">⚠ It doesn't say the scene's narration, so the subtitles (the narration's words) can't follow it. It sounds like: <i>“${esc(short(v.heard || "", 220))}”</i>
       <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="small vo-useheard">Use what it says as the narration…</button><span class="muted" style="font-size:12px">or change the narration (Scene tab), then ⟳ Time its words</span></div></div>`);
@@ -6895,6 +6930,7 @@ function layerEditor(box, opts) {
     const doc = sceneDoc(p.slots, p.settings, { ...p.content, chars: (p.content.chars || []).map(svgChar), things: (p.content.things || []).map(svgChar) }, { duration: p.duration, preview: true });
     order = doc.order;
     stage._stop?.(); stage.innerHTML = doc.html;
+    addOn("3d-player")?.mount(stage);   // (2026-12-03) 3D characters come alive over their posters
     if (!playing) { const t = (doc.hold ?? Math.max(0, p.duration - 0.7)) * 1000; stage.getAnimations({ subtree: true }).forEach((a) => { a.pause(); a.currentTime = t; }); }
     if (!order.some((o) => o.key === LY_SEL[opts.id])) LY_SEL[opts.id] = order.at(-1)?.key;
     const [kind, k] = (LY_SEL[opts.id] || "").split(".");
@@ -8835,7 +8871,7 @@ function renderTemplateMedia(tab) {
 // by (a search it was saved from adds one by itself).
 const MEDIA_KINDS = { images: ["picture", () => S.images || []], audio: ["sound", () => S.audio || []], videos: ["video", () => S.videos || []] };
 const mediaOf = (kind, id) => MEDIA_KINDS[kind][1]().find((x) => x.id === id);
-const SOURCE_NAMES = { commons: "Wikimedia Commons", openverse: "Openverse", lottiefiles: "LottieFiles", upload: "Uploaded", code: "SVG code", thumbnail: "Kept thumbnail", "background removal": "Background removal" };
+const SOURCE_NAMES = { commons: "Wikimedia Commons", openverse: "Openverse", lottiefiles: "LottieFiles", upload: "Uploaded", code: "SVG code", thumbnail: "Kept thumbnail", "background removal": "Background removal", "3d characters": "3D characters builder", "3d model": "Imported 3D model", "voice studio": "Voice studio" };
 const sourceName = (x) => SOURCE_NAMES[x.source] || x.source || "";
 const mediaText = (x) => [x.name, x.description, ...(x.aliases || []), sourceName(x), x.credit, x.creator, ...(x.tags || [])].filter(Boolean).join(" ");   // what a search looks through
 // The tab Edit opens on, per kind, so a second Edit opens where you were.
@@ -8845,7 +8881,7 @@ function mediaEdit(kind, id, tab) {
   if (!x) return;
   const what = MEDIA_KINDS[kind][0], img = kind === "images";
   const canCut = img && !x.parent && x.kind === "picture", canDraw = img && deskable(x), canVar = img && x.kind !== "lottie";
-  const tabs = [["details", "Details"], ...(canVar ? [["variants", `Variants${(x.variants || []).length ? ` (${x.variants.length + 1})` : ""}`]] : []), ...(canDraw ? [["desk", "Drawing desk"]] : []), ...(img && (x.rig || []).length ? [["moves", "Movements"]] : []), ...(canCut ? [["cutout", "Remove background"]] : []), ["score", "Accuracy score"]];
+  const tabs = [["details", "Details"], ...(canVar ? [["variants", `Variants${(x.variants || []).length ? ` (${x.variants.length + 1})` : ""}`]] : []), ...(img && ((x.rig || []).length || x.model) ? [["moves", "Movements"]] : []), ...(canCut ? [["cutout", "Remove background"]] : []), ["score", "Accuracy score"]];
   let on = tab || ME_TAB[kind] || "details";
   if (!tabs.some(([k]) => k === on)) on = "details";
   const pic = img ? `<img class="me-pic ${x.kind === "svg" ? "is-svg" : ""}" src="/${esc(x.url)}" alt="">` : kind === "videos" && x.poster_url ? `<img class="me-pic" src="${esc(vidPoster(x))}" alt="">` : "";
@@ -8866,9 +8902,8 @@ function mediaEdit(kind, id, tab) {
       ${x.credit ? `<label>Credit line</label><div class="row" style="gap:8px;align-items:flex-start"><div class="muted grow" style="font-size:12px">${esc(x.credit)}</div><button type="button" class="ghost small me-credit">Copy</button></div>` : ""}
       <div class="row between" style="margin-top:16px"><button type="button" class="ghost danger me-del">Delete</button><span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" data-save>Save</button></span></div>
     </div>
-    ${canDraw ? `<div class="me-pane" data-mp="desk" ${on === "desk" ? "" : "hidden"}>${addOn("drawing-desk") ? addOn("drawing-desk").deskPanel(x) : `<div class="muted" style="font-size:13px;margin:8px 0">The drawing desk (an add-on) isn't installed. <button type="button" class="ghost small me-getdesk">How to get it</button></div>`}</div>` : ""}
     ${canVar ? `<div class="me-pane" data-mp="variants" ${on === "variants" ? "" : "hidden"}>${variantsPanel(x)}</div>` : ""}
-    ${img && (x.rig || []).length ? `<div class="me-pane" data-mp="moves" ${on === "moves" ? "" : "hidden"}>${movesForPanel(x)}</div>` : ""}
+    ${img && ((x.rig || []).length || x.model) ? `<div class="me-pane" data-mp="moves" ${on === "moves" ? "" : "hidden"}>${movesForPanel(x)}</div>` : ""}
     ${canCut ? `<div class="me-pane" data-mp="cutout" ${on === "cutout" ? "" : "hidden"}>${cutoutPanel(x)}</div>` : ""}
     <div class="me-pane" data-mp="score" ${on === "score" ? "" : "hidden"}>${scorePanel(kind, x)}</div>`,
   async (fd) => {
@@ -8881,7 +8916,7 @@ function mediaEdit(kind, id, tab) {
   const root = $("#modal-body"), m = $("#modal");
   wireTagEditors(root);
   wireTabBar(root, "me", (k) => { on = ME_TAB[kind] = k; }, { panes: [".me-pane", "data-mp"] });
-  if ($(".mv-box", root)) wireMovesFor($(".me-pane[data-mp=moves]", root), x);
+  if ($(".mv-box, .p3mv", root)) wireMovesFor($(".me-pane[data-mp=moves]", root), x);
   if (canVar) wireVariantsPanel($(".me-pane[data-mp=variants]", root), x, root);
   $(".me-credit", root)?.addEventListener("click", () => navigator.clipboard.writeText(x.credit).then(() => toast("Credit copied"), () => toast("Couldn't copy")));
   $(".me-del", root).onclick = async () => {
@@ -8893,7 +8928,6 @@ function mediaEdit(kind, id, tab) {
     MODAL.dirty = false; m.close();
   };
   if (canCut) wireCutoutPanel($(".me-pane[data-mp=cutout]", root), x, () => {});
-  if (canDraw) { addOn("drawing-desk")?.wireDeskPanel($(".me-pane[data-mp=desk]", root), x); $(".me-getdesk", root)?.addEventListener("click", () => needAddOn("drawing-desk")); }
   wireScorePanel($(".me-pane[data-mp=score]", root), kind, x);
 }
 
@@ -8902,7 +8936,7 @@ function mediaEdit(kind, id, tab) {
 // rigged picture's variants keep its parts, so its movements work on every one (a variant may have its own: Movements).
 const VARIANT_IDEAS = { character: ["Royal outfit", "Battle armour", "Disguise", "Young", "Old", "Hurt", "Wet"], thing: ["On", "Off", "Lit", "Broken", "Decorated", "Open", "Closed"],
   place: ["Day", "Night", "Rain", "Snow", "Ruined", "Festive", "Dawn"] };
-const variantKind = (x) => deskModeOf(x) === "scene" ? "place" : deskModeOf(x) === "character" ? "character" : "thing";
+const variantKind = (x) => x?.character_spec ? "character" : deskModeOf(x) === "scene" ? "place" : deskModeOf(x) === "character" ? "character" : "thing";
 function variantsPanel(x) {
   const all = variantsOf(x).length ? variantsOf(x) : [variantOf(x, x.variant_id || "default")], ideas = VARIANT_IDEAS[variantKind(x)].filter((n) => !all.some((v) => v.name.toLowerCase() === n.toLowerCase()));
   const card = (v) => { const own = (x.variants || []).find((y) => y.id === v.id) || {}, miss = own.missing || [];
@@ -8912,19 +8946,21 @@ function variantsPanel(x) {
       <input class="vr-tags" maxlength="200" value="${esc((v.tags || []).join(", "))}" aria-label="Its tags" placeholder="Tags: e.g. night, armour" data-tip="Its own tags, comma separated (agents can find a variant by them)">
       <div class="vr-badges">${v.default ? `<span class="badge ready">★ Default</span>` : ""}${own.cutout_by ? `<span class="badge">✂ no background</span>` : ""}${own.moves ? `<span class="badge">🎞 its own movements</span>` : ""}${miss.length ? `<span class="badge error" data-tip="The default has parts this one lacks: ${esc(miss.join(", "))}. Add them on the desk so its movements work.">⚠ lacks ${miss.length} part${miss.length > 1 ? "s" : ""}</span>` : ""}</div>
       <div class="row vr-acts" style="gap:4px">${v.default ? "" : `<button type="button" class="ghost small vr-def" data-tip="Make this the default: how “${esc(x.name)}” is shown unless a card or scene picks another">★</button>`}
-        ${/\.svg$/i.test(v.url) && deskable(x) ? `<button type="button" class="ghost small vr-desk" data-tip="Change this drawing on the drawing desk">🎨</button>` : ""}
-        ${(x.rig || []).length && !v.default ? `<button type="button" class="ghost small vr-moves" data-tip="Its movements (it plays the picture's unless it needs its own)">🎞</button>` : ""}
+        ${/\.svg$/i.test(v.url) && deskable(x) ? `<button type="button" class="ghost small vr-desk" data-tip="Change this drawing on the drawing desk">🎨</button>${v.default ? addOn("drawing-desk")?.deskTools(x) || "" : ""}` : ""}
+        ${x.model && (v.default ? x.character_spec : own.character_spec) ? `<button type="button" class="ghost small vr-3d" data-tip="Open it in the character builder">🧍</button>` : ""}
+        ${((x.rig || []).length || x.model) && !v.default ? `<button type="button" class="ghost small vr-moves" data-tip="Its movements (it plays the picture's unless it needs its own)">🎞</button>` : ""}
         ${v.default ? "" : `<button type="button" class="ghost small danger vr-del" data-tip="Delete this variant (to Recently deleted)">🗑</button>`}</div></div>`; };
   return `<div class="muted" style="font-size:13px;margin:8px 0">Versions of “${esc(x.name)}”: ${variantKind(x) === "character" ? "an outfit, armour, a disguise, younger or older" : variantKind(x) === "place" ? "day or night, rain, ruined" : "on or off, broken, decorated"}. The ★ default is how it's shown; a card or a scene can show another, or change to one at a moment (a scene's Images → 🎭 Variant). ${(x.rig || []).length ? "It's rigged: each variant is an SVG with at least its parts, so its movements work on all of them." : ""} ${help("Scripts and agents name a variant by its name: a card's \"variant\" and a scene's images.variants (see the video format).")}</div>
     <div class="vr-grid" data-nodirty>${all.map(card).join("")}
       <div class="vr-card vr-new"><b>＋ New variant</b><input class="vr-newname" maxlength="40" placeholder="Its name, e.g. ${esc(ideas[0] || "Night")}" aria-label="The new variant's name">
         ${ideas.length ? `<div class="vr-ideas">${ideas.slice(0, 5).map((n) => `<button type="button" class="tog small vr-idea">${esc(n)}</button>`).join("")}</div>` : ""}
-        <div class="row" style="gap:4px;flex-wrap:wrap">${deskable(x) ? `<button type="button" class="small vr-draw" data-tip="Starts as a copy of the default on the drawing desk: change the outfit, the colours, turn the lamp off…">🎨 Draw it</button>` : ""}
-          <label class="ghost-btn small" data-tip="A picture from your Mac${(x.rig || []).length ? " (an SVG with the same parts)" : ""}">⬆ Upload<input type="file" class="vr-file" accept="${(x.rig || []).length ? ".svg,image/svg+xml" : "image/*,.svg"}" hidden></label>
-          ${x.kind === "picture" ? `<button type="button" class="ghost small vr-cut" data-tip="Without its background: the Remove background tab">✂ No background</button>` : ""}</div></div></div>`;
+        <div class="row" style="gap:4px;flex-wrap:wrap">${x.model && x.character_spec ? `<button type="button" class="small vr-build" data-tip="Starts as a copy of the default in the character builder: change the clothes, the hair, the age…">🧍 Build it</button>` : ""}${deskable(x) ? `<button type="button" class="small vr-draw" data-tip="Starts as a copy of the default on the drawing desk: change the outfit, the colours, turn the lamp off…">🎨 Draw it</button>` : ""}
+          <label class="ghost-btn small" data-tip="${x.model ? "A 3D model (.glb) from your Mac" : `A picture from your Mac${(x.rig || []).length ? " (an SVG with the same parts)" : ""}`}">⬆ Upload<input type="file" class="vr-file" accept="${x.model ? ".glb,.gltf" : (x.rig || []).length ? ".svg,image/svg+xml" : "image/*,.svg"}" hidden></label>
+          ${x.kind === "picture" && !x.model ? `<button type="button" class="ghost small vr-cut" data-tip="Without its background: the Remove background tab">✂ No background</button>` : ""}</div></div></div>`;
 }
 function wireVariantsPanel(pane, x, root) {
   if (!pane) return;
+  addOn("drawing-desk")?.wireDeskPanel(pane, x);   // 🙂 and ↶ on the default's card
   const url = (vid) => `images/${x.id}/variants/${encodeURIComponent(vid)}`;
   const again = async (msg) => { await refresh(true); const nx = mediaOf("images", x.id); if (!nx) return; Object.assign(x, nx); pane.innerHTML = variantsPanel(x); wireVariantsPanel(pane, x, root); const tb = $('[data-me="variants"]', root); if (tb) tb.textContent = `Variants${(x.variants || []).length ? ` (${x.variants.length + 1})` : ""}`; if (msg) toast(msg); };
   const newName = () => { const n = $(".vr-newname", pane).value.trim(); if (!n) { toast("Give the new variant a name first."); $(".vr-newname", pane).focus(); } return n; };
@@ -8945,6 +8981,7 @@ function wireVariantsPanel(pane, x, root) {
     if (e.target.matches(".vr-file")) {
       const f = e.target.files[0], n = $(".vr-newname", pane).value.trim() || f?.name.replace(/\.[^.]*$/, "");
       if (!f) return;
+      if (x.model) { const pl = needAddOn("3d-player"); if (pl && await pl.import(f, n, { id: x.id, variant: "new" }).catch(() => null)) again(`Added the variant “${n}”`); e.target.value = ""; return; }
       const d = await call("POST", `images/${x.id}/variants/upload?name=${encodeURIComponent(n)}`, f, { "X-Filename": encodeURIComponent(f.name) }).catch(() => null);
       e.target.value = "";
       if (d) again(`Added the variant “${n}”`);
@@ -8956,6 +8993,9 @@ function wireVariantsPanel(pane, x, root) {
     if (!b) return;
     if (b.matches(".vr-idea")) { $(".vr-newname", pane).value = b.textContent; return; }
     if (b.matches(".vr-cut")) return $('[data-me="cutout"]', root)?.click();
+    if (b.matches(".vr-build")) { const n = newName(); if (!n) return;
+      if ((x.variants || []).some((v) => v.name.toLowerCase() === n.toLowerCase()) || (x.variant_name || "Default").toLowerCase() === n.toLowerCase()) return toast(`“${n}” is already a variant of “${x.name}”.`);
+      const mk = needAddOn("3d-characters"); if (!mk) return; MODAL.dirty = false; $("#modal").close(); return setTimeout(() => mk.build({ image: x, variant: { id: "new", name: n } }), 0); }
     if (b.matches(".vr-draw")) { const n = newName(); if (!n) return;
       if ((x.variants || []).some((v) => v.name.toLowerCase() === n.toLowerCase()) || (x.variant_name || "Default").toLowerCase() === n.toLowerCase()) return toast(`“${n}” is already a variant of “${x.name}”.`);
       const desk = needAddOn("drawing-desk"); if (!desk) return;
@@ -8965,6 +9005,7 @@ function wireVariantsPanel(pane, x, root) {
     if (b.matches(".vr-def")) { const d = await call("POST", `${url(c.dataset.v)}/default`).catch(() => null); if (d) again(`“${v.name}” is the default now`); }
     if (b.matches(".vr-del")) { if (!confirm(`Delete the variant “${v.name}” of “${x.name}”? It moves to Recently deleted (⚙ ▾), where you can restore it. Scenes and cards that show it show the default instead.`)) return;
       const d = await call("DELETE", url(c.dataset.v)).catch(() => null); if (d) again(`Deleted “${v.name}”`); }
+    if (b.matches(".vr-3d")) { const mk = needAddOn("3d-characters"); if (!mk) return; MODAL.dirty = false; $("#modal").close(); return setTimeout(() => mk.build({ image: x, variant: v.default ? null : { id: v.id, name: v.name } }), 0); }
     if (b.matches(".vr-desk")) { const desk = needAddOn("drawing-desk"); if (!desk) return; MODAL.dirty = false; $("#modal").close();
       setTimeout(() => desk.drawBoard(deskModeOf(x), v.default ? { edit: x } : { edit: { ...x, url: v.url.replace(/^\//, ""), name: v.name, moves: v.moves }, variant: { image: x.id, id: v.id, name: v.name, of: x.name } }), 0); }
     if (b.matches(".vr-moves")) { const tb = $('[data-me="moves"]', root); MV_FOR[x.id] = v.id; if (tb) { tb.click(); const sel = $(".mv-forsel", root); if (sel) { sel.value = v.id; sel.dispatchEvent(new Event("change")); } } }
@@ -8973,6 +9014,7 @@ function wireVariantsPanel(pane, x, root) {
 // Movements for the picture (every variant plays them) or for one variant of its own (only when it needs it, 2026-12-03)
 const MV_FOR = {};
 function movesForPanel(x) {
+  if (x.model && !addOn("3d-player")) return `<div class="muted" style="font-size:13px;margin:8px 0">The 3D player (an add-on) isn't installed. ${ADDON_ASK}</div>`;
   const vs = x.variants || [];
   if (!vs.length) return movesPanel(x);
   const cur = MV_FOR[x.id] || "";
@@ -8982,10 +9024,10 @@ function movesForPanel(x) {
 }
 function movesTarget(x, vid) {
   const v = vid ? (x.variants || []).find((y) => y.id === vid) : null;
-  return v ? { ...x, id: `${x.id}~${v.id}`, name: `${x.name} – ${v.name}`, rig: v.rig || x.rig, url: v.url, moves: v.moves || x.moves, _variant: v } : x;
+  return v ? { ...x, id: `${x.id}~${v.id}`, name: `${x.name} – ${v.name}`, rig: v.rig || x.rig, url: v.url, moves: v.moves || x.moves, model: v.model || x.model, model_meta: v.model_meta || x.model_meta, _variant: v } : x;
 }
 function wireMovesFor(pane, x) {
-  if (!pane) return;
+  if (!pane || (x.model && !addOn("3d-player"))) return;
   const wire = () => {
     const vid = $(".mv-forsel", pane)?.value || "", t = movesTarget(x, vid);
     if (!t._variant) return wireMovesPanel(pane, x);
@@ -9321,11 +9363,11 @@ function slotPicOf(r, id, vid) {
   const p = picOf(r, id);
   if (!p) return null;
   const im = p.image, cardV = p.card?.variant || "";
-  const base = { url: p.url, moves: (cardV && variantOf(im, cardV)?.moves) || im?.moves, tags: im?.tags };
+  const base = { url: p.url, moves: (cardV && variantOf(im, cardV)?.moves) || im?.moves, tags: im?.tags, model: (cardV && variantOf(im, cardV)?.model) || im?.model };
   if (!vid || !im || vid === cardV) return base;
   const v = variantOf(im, vid);
   if (!v || (v.default && !cardV)) return base;
-  return { url: v.url, moves: v.moves, tags: im.tags };
+  return { url: v.url, moves: v.moves, tags: im.tags, model: v.default ? im.model : v.model };
 }
 // A scene's background video, by a video card's id or a Catalog id: {name, video (null when the card has none yet), card?}
 function vidRefOf(r, id) {   // (2026-12-01) only the video's or its project's own: a video card, or a Catalog video one of them uses
@@ -10058,7 +10100,18 @@ function sceneCharacter(ctx, x, pic, i) {
     return d.rig ? `<div class="rig" style="position:absolute;inset:0;${look}${anims([...inner, walkBob, an])}">${d.rig.html}</div>` : `<img src="${esc(d.url)}" alt="" style="position:absolute;inset:0;${look}${anims([...inner, walkBob, an])}">`;
   });
   if (rig) return `<div class="c c${i}" style="left:${x}%;height:${cs}%;${lift}${zc}${anims([outerA, ctx.CU("character", "ch"), ...cm2.list])}">${r0}<div class="rig" style="${look}${anims([...inner, walkBob, sw.base])}">${rig.html}</div>${sw.extra}${sw.flash}${r1}</div>`;
-  return `<div class="c c${i}" style="left:${x}%;height:${cs}%;${lift}${zc}${anims([outerA, ctx.CU("character", "ch"), ...cm2.list])}">${r0}<img src="${esc(url)}" alt="" style="${look}${anims([...inner, walkBob, sw.base])}">${sw.extra}${sw.flash}${r1}</div>`;
+  // (2026-12-03) a 3D model (the 3D player add-on): its poster is the picture; the player draws the model over it, moved by the
+  // character's own movements and talking with the words
+  const p3 = (() => {
+    const model = url && (URL_MODEL[url] || (S.images || []).find((o) => o.model && "/" + o.url === url)?.model), pl = model && addOn("3d-player");
+    if (!pl) return "";
+    const talks = content.layers?.[`characters.${i}`]?.talks ?? castC[i]?.talks;
+    const cast = [...(cc.moves || []).map((m) => ({ movement: m })), ...phaseMoves(cc, delay, enter, ctx.D, ctx, `characters.${i}`)];   // the template's or scene's movements for it: all along, in its ways in and out, along its path, its actions
+    const plan = pl.scene(model, { mv: cast.length ? { ...mv, custom: [...(mv.custom || []), ...cast] } : mv, tags: ptags, said: ctx.said || [], speaks: talks !== undefined ? !!talks : i === 0, motion: ch.motion, x, i, start: T, delay, enter, walk });
+    plan.sounds.forEach(([sfx, at]) => ctx.hear(sfx, at));   // its movements' sounds, timed as a drawn character's
+    return plan.attrs;
+  })();
+  return `<div class="c c${i}" style="left:${x}%;height:${cs}%;${lift}${zc}${anims([outerA, ctx.CU("character", "ch"), ...cm2.list])}">${r0}<img src="${esc(url)}" alt="" style="${look}${anims([...inner, walkBob, sw.base])}"${p3}>${sw.extra}${sw.flash}${r1}</div>`;
 }
 // A rigged character's parts: blinks, talks, nods, waves, walks, idle loops and moves of its own (into ctx.partCss)
 function sceneCharRig(ctx, c) {
@@ -10594,6 +10647,7 @@ function rigSvg(code, prefix, align = "xMidYMax meet") {
 }
 // A picture's own Movements (✎ Edit → Movements), by its address: {moves: {talk|blink|nod|wave|walk|idle: {on, speed, amount, part, note}}, custom: [...]}.
 const URL_MOVES = {};   // a scene picture's address → its picture's Movements (a card's picture is a copy of a library one)
+const URL_MODEL = {};   // … and the 3D model of a picture that is one (the 3D player add-on, 2026-12-03)
 const URL_TAGS = {};   // … and its tags (a movement can have its own way for pictures tagged animal, bird…)
 function tagsOfPic(pic) {
   if (pic && typeof pic === "object" && pic.tags) return pic.tags;
@@ -10741,6 +10795,7 @@ function tplPreview(stage, slots, settings = {}, play = true, content = null, du
     if ((sfx || []).length || moveSfx.length) { hush(); [...sfxTimes(events, sfx), ...moveSfx].forEach((x) => { const a = audioOf(x.audio); if (!a) return; const s0 = { t: setTimeout(() => { s0.a = new Audio(audUrl(a)); s0.a.volume = Math.min(1, (x.volume ?? 100) / 100); s0.a.play().catch(() => {}); }, x.at * 1000) }; sounds.push(s0); }); }
     stage._lt?.(); stage._lt = null;
     stage.innerHTML = html;
+    addOn("3d-player")?.mount(stage);
     playLotties(stage, true).then((stop) => { stage._lt = stop; });
   };
   draw();

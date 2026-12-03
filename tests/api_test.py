@@ -16,7 +16,7 @@ import datetime
 import base64
 import hashlib
 import html
-import json, re
+import json, re, struct
 import os
 import plistlib
 import shutil
@@ -2394,6 +2394,8 @@ class H(BaseHTTPRequestHandler):
             req = json.loads(body)
             if "/template-samples/" in req["html"] or "/user-data/" in req["html"]:
                 return self.send(400, {"error": "pictures were not put inside the scene"})
+            if "data-ps3d=" in req["html"] and not ('data-ps3d="m0"' in req["html"] and "PS3D.boot(" in req["html"] and "hf-seek" in req["html"] and '"m0":"H4sI' in req["html"]):
+                return self.send(400, {"error": "a 3D model was not put inside the scene"})   # (2026-12-03) the 3D player's runtime, three.js and the model (gzip, in base64)
             for name, p in (req.get("files") or {}).items():   # a background video: a file on this Mac, named in the scene
                 if not os.path.isfile(p) or f'src="{name}"' not in req["html"]:
                     return self.send(400, {"error": "files: " + name + " missing"})
@@ -2559,6 +2561,16 @@ def t_local_models(ctx):
     d = ok(f"/api/reels/{rr['id']}/clips/{c1}/render", {"html": vscene, "duration": 1.5})
     assert d["rendered"]["renderer"] == re_["id"], d
     ok(f"/api/videos/{bv['id']}?force=1", method="DELETE")
+    # (2026-12-03) a 3D character in a scene (the 3D player add-on): its model, the player and three.js go inside the page
+    glb = make_test_glb(ctx)
+    if glb:
+        up = ok_raw("/api/3d-player/upload?name=Render%20model", glb)
+        tscene = f'<div class="ps-scene"><div class="c"><img src="/template-samples/character-a.svg" data-ps3d="/user-data/{up["file"]}" data-ps3d-moves="[]"></div></div>'
+        d3 = ok(f"/api/reels/{rr['id']}/clips/{c1}/render", {"html": tscene, "duration": 1.5})
+        assert d3["rendered"]["renderer"] == re_["id"], d3
+        bad3 = tscene.replace(up["file"], "media/images/models/../../../settings.txt")
+        st_, d3 = call("POST", f"/api/reels/{rr['id']}/clips/{c1}/render", {"html": bad3, "duration": 1.5})
+        assert st_ == 502 and ("3D model was not put inside" in d3["error"] or "pictures were not put inside" in d3["error"]), (st_, d3)   # a path outside the models folder is left alone, never read
     assert d["rendered"]["renderer"] == re_["id"] and d["rendered"]["width"] == 1080 and d["rendered"]["height"] == 1920 and not d.get("rendering"), d
     wait(lambda: reel(rr["id"])["clips"][0]["status"] == "ready", "rendered clip processed", 60)
     cl = reel(rr["id"])["clips"][0]
@@ -5779,6 +5791,118 @@ def t_addons(ctx):
         log.close()
 
 
+def make_test_glb(ctx):
+    """The 3D player's test model (needs Python 3 with numpy: left out, with a note, when this Python hasn't got it)."""
+    out = Path(ctx["data"]).parent / "box-man.glb"
+    if subprocess.run(["python3", "-I", "-c", "import numpy"], capture_output=True).returncode != 0:
+        return None
+    subprocess.run(["python3", "-I", str(ROOT / "user-additional-features" / "3d player" / "tools" / "make-test-model.py"), str(out)], check=True, capture_output=True)
+    return out
+
+
+def t_addons_3d(ctx):
+    """2026-12-03: the 3D player and 3D characters add-ons: a model is kept as a picture (poster) with its .glb, served,
+    replaced in place, listed; the characters builder bakes a spec into a .glb (cached by its hash) and keeps the spec."""
+    st = state()
+    by = {a["id"]: a for a in st.get("addons", [])}
+    assert {"3d-player", "3d-characters"} <= set(by) and not by["3d-player"].get("problem") and not by["3d-characters"].get("problem"), st.get("addons")
+    assert by["3d-player"]["scripts"] == ["/addons/3d-player/page/ps3d.js", "/addons/3d-player/page/3d-player.js"], by["3d-player"]["scripts"]
+    base = f"http://127.0.0.1:{PORT}"
+    for u in by["3d-player"]["scripts"] + by["3d-characters"]["scripts"] + ["/addons/3d-player/page/vendor/three.module.js", "/addons/3d-player/page/vendor/GLTFLoader.js", "/addons/3d-player/page/vendor/BufferGeometryUtils.js"]:
+        assert urllib.request.urlopen(base + u).status == 200, u
+    for bad in ("/addons/3d-player/server/Player3dAddOn.java", "/addons/3d-characters/user-data/makehuman-source/makehuman-master/LICENSE.md"):
+        try: urllib.request.urlopen(base + bad); raise AssertionError("served " + bad)   # (its server code and its MakeHuman data are never served)
+        except urllib.error.HTTPError as e: assert e.code in (404, 403), (bad, e.code)
+    glb = make_test_glb(ctx)
+    if not glb:
+        print("  (3D model checks skipped: python3 has no numpy)")
+        return
+    ctx["glb3d"] = glb
+    # (2026-12-03) the 3D player brings ready movements to the catalog; they can't be changed or have their names taken
+    mv = {m["id"]: m for m in state()["movements"]}
+    assert {"m3d-walk-right", "m3d-run-left", "m3d-bow", "m3d-fist", "m3d-wink"} <= set(mv) and mv["m3d-walk-right"]["builtin"], list(mv)
+    assert any(s["part"] == "body" for s in mv["m3d-walk-right"]["steps"]) and mv["m3d-bow"]["once"]
+    assert call("DELETE", "/api/movements/m3d-bow")[0] == 400
+    assert call("POST", "/api/movements", {"name": "Bow", "steps": [{"part": "head", "kind": "nod"}]})[0] == 400
+    keyed = {"name": "TEST 3d swing", "steps": [{"part": "index-l", "kind": "keys", "keys": [{"at": 0, "swing": -20}, {"at": 1, "twist": 15}]}]}
+    own = ok("/api/movements", keyed)   # keys may carry swing and twist
+    assert own["steps"][0]["keys"][0]["swing"] == -20, own
+    assert call("POST", "/api/movements", {"name": "TEST bad", "steps": [{"part": "head", "kind": "keys", "keys": [{"at": 0, "swing": 900}, {"at": 1}]}]})[0] == 400
+    ok("/api/movements/" + own["id"], method="DELETE")
+    # upload: only a model, only a real one
+    assert call("POST", "/api/3d-player/upload", raw=b"hello", headers={"X-Filename": "notes.txt"})[0] == 400
+    assert call("POST", "/api/3d-player/upload", raw=b"not really a model file", headers={"X-Filename": "fake.glb"})[0] == 400
+    ext = b'{"asset":{"version":"2.0"},"buffers":[{"uri":"model.bin","byteLength":4}]}'
+    st_, d = call("POST", "/api/3d-player/upload", raw=ext, headers={"X-Filename": "outside.gltf"})
+    assert st_ == 400 and "one .glb" in d["error"], d
+    up = ok_raw("/api/3d-player/upload?name=Box%20man", glb)
+    assert up["file"].startswith("media/images/models/box-man-") and up["file"].endswith(".glb") and up["bytes"] == glb.stat().st_size, up
+    assert urllib.request.urlopen(base + "/user-data/" + up["file"]).read(4) == b"glTF"   # served, nothing else in that folder
+    # a model is a picture: its poster; one more field, model
+    png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+    for bad in ({"name": "", "file": up["file"], "poster": png}, {"name": "X", "file": "media/images/models/../../../settings.txt", "poster": png},
+                {"name": "X", "file": up["file"], "poster": "data:image/png;base64,AAAA"}, {"name": "X", "file": up["file"], "poster": "nope"}):
+        assert call("POST", "/api/3d-player/models", bad)[0] == 400, bad
+    im = ok("/api/3d-player/models", {"name": "Box man", "file": up["file"], "poster": png, "meta": {"joints": ["head"], "aspect": 0.6}})
+    assert im["model"] == up["file"] and im["kind"] == "picture" and im["url"].endswith(".png") and "3d" in im["tags"] and im["model_meta"]["aspect"] == 0.6, im
+    assert urllib.request.urlopen(base + "/" + im["url"]).read(4) == b"\x89PNG"
+    assert [m["id"] for m in ok("/api/3d-player/models", method="GET")["models"]] == [im["id"]]
+    # made again (✎ Edit): the same picture, new files; the old ones are gone
+    up2 = ok_raw("/api/3d-player/upload?name=Box%20man%202", glb)
+    im2 = ok("/api/3d-player/models", {"id": im["id"], "name": "Renamed", "file": up2["file"], "poster": png, "rename": True})
+    assert im2["id"] == im["id"] and im2["model"] == up2["file"] and im2["name"] == "Renamed" and im2["url"] != im["url"], im2
+    for gone in ("/user-data/" + up["file"], "/" + im["url"]):
+        try: urllib.request.urlopen(base + gone); raise AssertionError("still there: " + gone)
+        except urllib.error.HTTPError as e: assert e.code in (404, 403), (gone, e.code)
+    assert call("POST", "/api/3d-player/models", {"id": "img-nope", "name": "X", "file": up2["file"], "poster": png})[0] == 404
+    # the characters builder: the sliders, then a body baked from a spec (the same spec twice: the same file)
+    cat = ok("/api/3d-characters/catalog", method="GET")
+    assert len(cat["details"]) > 150 and {"belt", "crown"} <= set(cat["pieces"]) and not any(d["group"] == "genitals" for d in cat["details"]), len(cat["details"])
+    assert call("POST", "/api/3d-characters/build", {})[0] == 400
+    spec = {"name": "Test", "sliders": {"gender": 1, "age": 30, "height": 0.6}, "colors": {"skin": "#c68642"}, "pieces": [{"piece": "crown", "color": "#e8b923"}]}
+    b1 = ok("/api/3d-characters/build", {"spec": spec})
+    assert b1["file"].startswith("media/images/models/previews/") and b1["bytes"] > 500_000, b1
+    assert urllib.request.urlopen(base + "/user-data/" + b1["file"]).read(4) == b"glTF"
+    raw = urllib.request.urlopen(base + "/user-data/" + b1["file"]).read()
+    gl = json.loads(raw[20:20 + struct.unpack("<I", raw[12:16])[0]])
+    names = gl["meshes"][0]["extras"]["targetNames"]
+    if len(names) > 6:   # the packs' data is there: every face shape by itself, kept sparse
+        assert {"blink", "mouthOpen", "f-eye-closure-l", "f-eyebrows-up-r", "f-mouth-pursing"} <= set(names) and len(names) >= 38, names
+        assert "sparse" in gl["accessors"][gl["meshes"][0]["primitives"][0]["targets"][0]["POSITION"]]
+    assert ok("/api/3d-characters/build", {"spec": spec})["file"] == b1["file"]
+    assert ok("/api/3d-characters/build", {"spec": {**spec, "sliders": {**spec["sliders"], "gender": 0}}})["file"] != b1["file"]
+    sp = ok("/api/3d-characters/spec", {"id": im["id"], "spec": spec})
+    assert sp["character_spec"]["sliders"]["age"] == 30 and "3d character" in sp["tags"], sp
+    assert call("POST", "/api/3d-characters/spec", {"id": "img-nope", "spec": spec})[0] == 404
+    assert sp["source"] == "3d characters", sp   # (2026-12-03) a built character says where it came from
+    # a variant of a 3D character: its own model and spec; as the default it takes them along; deleted, its model goes
+    up3 = ok_raw("/api/3d-player/upload?name=Armoured", glb)
+    vim = ok("/api/3d-player/models", {"id": im["id"], "variant": "new", "name": "Armoured", "file": up3["file"], "poster": png})
+    v = next(x for x in vim["variants"] if x["name"] == "Armoured")
+    assert v["model"] == up3["file"] and vim["model"] == up2["file"], vim
+    vim = ok("/api/3d-characters/spec", {"id": im["id"], "variant": v["id"], "spec": {**spec, "name": "Armoured"}})
+    v = next(x for x in vim["variants"] if x["id"] == v["id"])
+    assert v["character_spec"]["name"] == "Armoured" and v["source"] == "3d characters", v
+    assert call("POST", "/api/3d-player/models", {"id": im["id"], "variant": "v-nope", "name": "X", "file": up3["file"], "poster": png})[0] == 404
+    swapped = ok(f"/api/images/{im['id']}/variants/{v['id']}/default")
+    assert swapped["model"] == up3["file"] and swapped["character_spec"]["name"] == "Armoured", swapped
+    other = swapped["variants"][0]
+    assert other["model"] == up2["file"] and other["character_spec"]["name"] == "Test", other
+    back = ok(f"/api/images/{im['id']}/variants/{other['id']}/default")
+    assert back["model"] == up2["file"], back
+    arm = back["variants"][0]
+    ok(f"/api/images/{im['id']}/variants/{arm['id']}", method="DELETE")
+    try: urllib.request.urlopen(base + "/user-data/" + up3["file"]); raise AssertionError("a deleted variant's model is still there")
+    except urllib.error.HTTPError as e: assert e.code in (404, 403), e.code
+    ok(f"/api/images/{im['id']}", method="DELETE")
+    try: urllib.request.urlopen(base + "/user-data/" + up2["file"]); raise AssertionError("the deleted picture's model is still there")   # its .glb goes with it
+    except urllib.error.HTTPError as e: assert e.code in (404, 403), e.code
+    x = next(i for i in ok("/api/bin", method="GET")["items"] if i["meta"].get("id") == im["id"])
+    ok("/api/bin/restore", {"ids": [x["id"]]})
+    assert urllib.request.urlopen(base + "/user-data/" + up2["file"]).read(4) == b"glTF"   # and comes back with it
+    ok(f"/api/images/{im['id']}", method="DELETE")
+
+
 def t_tool_only(ctx):
     """2026-12-03 (Ayan): an add-on on its own (start.sh: PIXEL_STUDIOS_TOOL) keeps only what it uses in its user-data/:
     settings at start; a saved voice adds media/ and versions/; no example projects, captions, guides or downloads/."""
@@ -5862,6 +5986,7 @@ def t_voice_studio(ctx):
     # saved to Catalog → Audios: a voiceover tagged "user recording"
     sv = ok("/api/voice-studio/save", {"plan": plan, "name": "TEST vs catalog", "tags": ["hero"]})
     assert sv["audio"]["kind"] == "voice" and sv["audio"]["tags"][:2] == ["user recording", "hero"], sv
+    assert next(a for a in state()["audio"] if a["id"] == sv["audio"]["id"]).get("source") == "voice studio"   # (2026-12-03) where it came from
     # saved as the scene's voice: each take with its own settings (one split in two), kept to open again
     per = {"pieces": [{"piece": a["id"], "to": 1.0, "name": "Take 1 a", "clean": {"normalize": True}, "voice": {"pitch": 2}},
                       {"piece": a["id"], "from": 1.0, "name": "Take 1 b", "clean": {"denoise": "strong"}, "voice": {"look": "robot"}}],
@@ -5922,7 +6047,7 @@ GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, 
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide, "guides": t_guides, "review_fixes": t_review_fixes, "examples_kept": t_examples_kept, "review_fixes_2": t_review_fixes_2, "damaged_scene": t_damaged_scene, "review_fixes_3": t_review_fixes_3, "review_fixes_4": t_review_fixes_4, "page_checks": t_page_checks, "studio_requests_dec2": t_studio_requests_dec2, "voice_studio": t_voice_studio, "video_doc_voices": t_video_doc_voices, "variants": t_variants, "variants_migrate": t_variants_migrate, "faces": t_faces, "faces_migrate": t_faces_migrate, "addons": t_addons, "tool_only": t_tool_only}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide, "guides": t_guides, "review_fixes": t_review_fixes, "examples_kept": t_examples_kept, "review_fixes_2": t_review_fixes_2, "damaged_scene": t_damaged_scene, "review_fixes_3": t_review_fixes_3, "review_fixes_4": t_review_fixes_4, "page_checks": t_page_checks, "studio_requests_dec2": t_studio_requests_dec2, "voice_studio": t_voice_studio, "video_doc_voices": t_video_doc_voices, "variants": t_variants, "variants_migrate": t_variants_migrate, "faces": t_faces, "faces_migrate": t_faces_migrate, "addons": t_addons, "addons_3d": t_addons_3d, "tool_only": t_tool_only}
 
 
 # ================================================================ runner

@@ -39,11 +39,12 @@ final class Movements {
         for (Object o : U.list(v)) {
             if (!(o instanceof Map)) return "each key is {at, deg?, x?, y?, ease?}";
             Map<String, Object> k = U.map(o);
-            for (String f : k.keySet()) if (!List.of("at", "deg", "x", "y", "ease").contains(f)) return "a key has at, deg, x, y and ease";
+            for (String f : k.keySet()) if (!List.of("at", "deg", "x", "y", "ease", "swing", "twist").contains(f)) return "a key has at, deg, x, y and ease (and, for a 3D character, swing and twist)";
             if (!(k.get("at") instanceof Number a) || a.doubleValue() < 0 || a.doubleValue() > 1) return "a key's at is 0 to 1 (how far through its cycle)";
             if (a.doubleValue() <= last) return "keys go in order of at, each later than the one before";
             last = a.doubleValue();
             if (!Templates.inRange(k.get("deg"), -360, 360) || (k.get("deg") != null && !(k.get("deg") instanceof Number))) return "a key's deg is -360 to 360";
+            for (String f : List.of("swing", "twist")) if (k.get(f) != null && (!(k.get(f) instanceof Number) || !Templates.inRange(k.get(f), -360, 360))) return "a key's " + f + " is -360 to 360";
             for (String f : List.of("x", "y")) if (k.get(f) != null && (!(k.get(f) instanceof Number) || !Templates.inRange(k.get(f), -100, 100))) return "a key's " + f + " is -100 to 100 (% of the part)";
             if (k.get("ease") != null && !KEY_EASES.contains(U.str(k, "ease"))) return "a key's ease is one of " + KEY_EASES;
         }
@@ -113,6 +114,13 @@ final class Movements {
         builtin("m-glow", "Glow", "A part (ps-glow) fades softly in and out, like a light.", List.of("light"), null, List.of(step("glow", "glow", 1, false)), "always"),
         builtin("m-spin", "Spin", "A part (ps-spin) turns round and round, like a wheel or a fan.", List.of("machine"), null, List.of(step("spin", "spin", 1, false)), "always"));
 
+    /** The studio's own ready ones, and the installed add-ons' (2026-12-03: the 3D player's). */
+    static List<Map<String, Object>> builtins() {
+        List<Map<String, Object>> out = new ArrayList<>(BUILTIN);
+        out.addAll(AddOns.movements());
+        return out;
+    }
+
     static void load() {
         MINE.clear();
         Store.loadDir(dir(), "id", MINE, "the movements");
@@ -129,7 +137,7 @@ final class Movements {
     static boolean overlay(Map<String, Object> m) { return U.truthy(m, "overlay"); }
 
     static Map<String, Object> get(String id) {
-        for (Map<String, Object> b : BUILTIN) if (U.str(b, "id").equals(id)) return withOverlay(b);
+        for (Map<String, Object> b : builtins()) if (U.str(b, "id").equals(id)) return withOverlay(b);
         Map<String, Object> m = MINE.get(id);
         return m == null || overlay(m) ? null : m;
     }
@@ -168,7 +176,7 @@ final class Movements {
         mine.sort((a, b) -> U.str(b, "created").compareTo(U.str(a, "created")));
         List<Object> out = new ArrayList<>();
         for (Map<String, Object> m : mine) { if (overlay(m)) continue; Map<String, Object> o = new LinkedHashMap<>(m); o.put("builtin", false); out.add(o); }
-        for (Map<String, Object> b : BUILTIN) out.add(withOverlay(b));
+        for (Map<String, Object> b : builtins()) out.add(withOverlay(b));
         return out;
     }
 
@@ -211,7 +219,7 @@ final class Movements {
         if (p.size() == 1 && q.method().equals("GET")) return Api.Resp.ok(U.obj("movements", list()));
         if (p.size() == 1 && q.method().equals("POST")) {
             String id = U.str(body, "id");
-            boolean isBuiltin = BUILTIN.stream().anyMatch(b -> U.str(b, "id").equals(id));
+            boolean isBuiltin = builtins().stream().anyMatch(b -> U.str(b, "id").equals(id));
             if (isBuiltin) {   // a built-in one: only its ways for kinds of picture (variants) can be set
                 for (String k : body.keySet()) if (!List.of("id", "variants").contains(k)) return Api.Resp.err(400, "Built-in movements can't be changed, only given ways for kinds of picture (variants): duplicate it (send from) to change the rest.");
                 String badV = variantsError(body.get("variants"));
@@ -230,7 +238,7 @@ final class Movements {
             String name = body.containsKey("name") ? U.str(body, "name").strip() : from != null ? U.str(from, "name") + " (mine)" : U.str(m, "name");
             if (name.isEmpty() || name.length() > 40) return Api.Resp.err(400, "Give the movement a name of at most 40 characters.");
             for (Map<String, Object> o : MINE.values()) if (!U.str(o, "id").equals(U.str(m, "id")) && U.str(o, "name").equalsIgnoreCase(name)) return Api.Resp.err(400, "There's already a movement called “" + name + "”.");
-            for (Map<String, Object> o : BUILTIN) if (U.str(o, "name").equalsIgnoreCase(name)) return Api.Resp.err(400, "“" + name + "” is a built-in movement's name: pick another.");
+            for (Map<String, Object> o : builtins()) if (U.str(o, "name").equalsIgnoreCase(name)) return Api.Resp.err(400, "“" + name + "” is a built-in movement's name: pick another.");
             m.put("name", name);
             String desc = body.containsKey("description") ? U.str(body, "description").strip() : from != null ? U.str(from, "description") : U.str(m, "description");
             if (desc.length() > 300) return Api.Resp.err(400, "The description is at most 300 characters.");
@@ -267,7 +275,7 @@ final class Movements {
         }
         if (p.size() == 2 && q.method().equals("DELETE")) {
             String id = p.get(1);
-            if (BUILTIN.stream().anyMatch(b -> U.str(b, "id").equals(id))) return Api.Resp.err(400, "Built-in movements can't be removed.");
+            if (builtins().stream().anyMatch(b -> U.str(b, "id").equals(id))) return Api.Resp.err(400, "Built-in movements can't be removed.");
             Map<String, Object> gone = MINE.get(id);
             if (gone == null) return Api.Resp.err(404, "No such movement.");
             List<String> users = new ArrayList<>();

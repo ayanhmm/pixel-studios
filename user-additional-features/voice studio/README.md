@@ -13,7 +13,7 @@ builds it). It then opens from:
 - **Catalog → Audios** → ＋ Add audio → **🎙 Voiceover**, and **🎙 Studio** on any audio;
 - a voice card's **🎛 Effects** (projects and videos): the effects are put on every voice the card makes.
 
-Without this folder, those buttons say how to get it. A voice card keeps its effects but doesn't apply them (the card
+Without this folder, those buttons say "Contact the app administrator to get it." A voice card keeps its effects but doesn't apply them (the card
 and the scene's voice say so); everything else works.
 
 ## On its own

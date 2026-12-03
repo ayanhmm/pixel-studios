@@ -1,0 +1,2 @@
+/* 3D player (2026-12-03): the page's own look is the studio's; only what's special to it. */
+.p3-view canvas { image-rendering: auto; }

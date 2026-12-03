@@ -1542,7 +1542,7 @@ dialog#modal .modal-x { top: 8px; right: 10px; }
 .img-tabs .re-tab .muted { font-weight: 500; margin-left: 3px; }
 .img-tab-add, .img-tab-ed { color: var(--accent); }
 .add-tabs { margin: 8px 0 12px; border-radius: 10px 10px 0 0; }
-/* (2026-12-03) Add → Free online libraries: a card for each library */
+/* (2026-12-03) Add → Online libraries: a card for each library */
 .lib-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 10px; }
 .lib-choice { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; text-align: left; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel2); color: var(--text); cursor: pointer; font-weight: 400; }
 .lib-choice:hover, .lib-choice:focus-visible { border-color: var(--accent); }
@@ -1568,6 +1568,7 @@ dialog#modal .modal-x { top: 8px; right: 10px; }
 .mv-card .badge { justify-self: start; }
 .mv-card.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
 .mv-card.off { opacity: .6; }
+.mv-card[hidden] { display: none; }   /* (2026-12-03) the movements search hides the cards that don't match: the card's own display used to win */
 .mv-right { position: sticky; top: 0; }
 .mv-right .mv-stage { width: 100%; max-width: 240px; }
 .mv-sel { margin-top: 10px; }
@@ -1819,3 +1820,9 @@ select.ex-speed { width: auto; flex: 0 0 auto; min-width: 0; padding: 2px 4px; f
 html.alone #sidebar, html.alone .top { display: none !important; }
 html.alone .layout { grid-template-columns: minmax(0, 1fr); min-height: 100vh; }
 html.alone #main { max-width: 1100px; width: 100%; margin: 0 auto; }
+/* (2026-12-03) the cards of Add → Make an SVG and Make a 3D model (moved here from the drawing desk: both use them) */
+.nsv-choice .muted { font-size: 12px; line-height: 1.4; }
+.nsv-choice { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; text-align: left; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel2); color: var(--text); cursor: pointer; }
+.nsv-choice:hover { border-color: var(--accent); }
+.nsv-ic { font-size: 26px; }
+.nsv-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-top: 10px; }

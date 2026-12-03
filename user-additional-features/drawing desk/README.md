@@ -13,7 +13,7 @@ Keep this folder directly at `Pixel Studios/user-additional-features/drawing des
 - a picture's **✎ Edit → Variants** (**🎨 Draw it**, and 🎨 on a variant);
 - its own page: **/addon/drawing-desk** (your drawings, and a new one).
 
-Without this folder those buttons say how to get it. Your SVGs stay in the Catalog and keep working in scenes (their
+Without this folder those buttons say "Contact the app administrator to get it." Your SVGs stay in the Catalog and keep working in scenes (their
 moving parts, movements and variants are the studio's own); only drawing and changing them needs the desk.
 
 ## On its own

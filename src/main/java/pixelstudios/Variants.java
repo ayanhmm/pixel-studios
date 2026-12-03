@@ -34,6 +34,8 @@ final class Variants {
     private Variants() {}
 
     static final int MAX = 12;
+    /** What is a version's own and moves with it when it becomes the default (model…: a 3D picture's, 2026-12-03). */
+    static final List<String> OWN = List.of("file", "rig", "transparent", "fit", "cropped", "edited", "model", "model_meta", "character_spec");
     static final String NO_BG = "No background";
 
     static List<Map<String, Object>> list(Map<String, Object> img) { return U.maps(img.get("variants")); }
@@ -203,7 +205,9 @@ final class Variants {
             List<Object> vs = new ArrayList<>(U.list(img.get("variants")));
             vs.removeIf(o -> U.str(U.map(o), "id").equals(vid));
             if (vs.isEmpty()) img.remove("variants"); else img.put("variants", vs);
-            Bin.put("variant", U.str(img, "name") + " – " + U.str(v, "name"), List.of(Config.UD.resolve(U.str(v, "file"))), U.obj("image", U.str(img, "id"), "variant", new LinkedHashMap<>(v)));
+            List<Path> gone = new ArrayList<>(List.of(Config.UD.resolve(U.str(v, "file"))));
+            if (U.truthy(v, "model")) gone.add(Config.UD.resolve(U.str(v, "model")));
+            Bin.put("variant", U.str(img, "name") + " – " + U.str(v, "name"), gone, U.obj("image", U.str(img, "id"), "variant", new LinkedHashMap<>(v)));
             save(img);
             return Api.Resp.ok(Library.imageOut(img));
         }
@@ -271,8 +275,10 @@ final class Variants {
             if (!lacking.isEmpty()) return Api.Resp.err(400, "“" + U.str(v, "name") + "” has parts that " + String.join(", ", lacking) + " lack, so it can't be the default: the default's parts must be in every variant. Add those parts to them on the desk first.");
         }
         Map<String, Object> was = new LinkedHashMap<>();
-        for (String k : List.of("file", "rig", "transparent", "fit", "cropped", "edited")) { if (img.get(k) != null) was.put(k, img.get(k)); img.remove(k); }
-        for (String k : List.of("file", "rig", "transparent", "fit", "cropped", "edited")) if (v.get(k) != null) img.put(k, v.get(k));
+        for (String k : OWN) { if (img.get(k) != null) was.put(k, img.get(k)); img.remove(k); }
+        for (String k : OWN) if (v.get(k) != null) img.put(k, v.get(k));
+        Object source = v.get("source");
+        if (U.truthy(v, "model") && source != null) img.put("source", source);   // a 3D version says where it came from itself
         Object shared = img.get("moves");
         if (v.get("moves") != null) {   // its own movements are the image's now; the old default keeps what it played
             img.put("moves", v.get("moves"));

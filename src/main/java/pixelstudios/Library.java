@@ -549,7 +549,8 @@ final class Library {
             }
             if (q.method().equals("DELETE")) {
                 List<Path> files = new ArrayList<>(java.util.Arrays.asList(Bin.picture(U.str(e, "file")), Lottie.owned(U.str(e, "lottie"))));
-                for (Map<String, Object> v : Variants.list(e)) files.add(Bin.picture(U.str(v, "file")));   // its variants go with it
+                for (Map<String, Object> v : Variants.list(e)) { files.add(Bin.picture(U.str(v, "file"))); files.add(Bin.ud(U.str(v, "model"))); }   // its variants go with it
+                files.add(Bin.ud(U.str(e, "model")));   // (2026-12-03) a 3D model's .glb goes with its poster (and comes back with it)
                 toBin(Store.IMAGES, "image", e, imageDir().resolve(U.str(e, "id") + ".json"), files.toArray(new Path[0]));
                 writeIndex();
                 return Api.Resp.ok(U.obj("ok", true));

@@ -1,0 +1,144 @@
+// 3D characters: the builder's page part (2026-12-03). One builder: a live preview on the left (the 3D player's runtime) and tabs
+// on the right: Basics (body, colours, outfit), Additional settings (pieces, faces) and Details (every shape slider, by part of
+// the body). Each change asks the server for a new body (tools/make-body.py, about a second) and shows it. Save bakes it into a
+// .glb picture of Catalog → Images (the 3D player's import, which also keeps the slider spec so ✎ Edit can reopen it).
+// Registers ADDONS["3d-characters"]. Names start with c3 so they never meet app.js's.
+
+const C3 = { cat: null, catErr: "", tab: "basics", group: "head" };
+const C3_DEFAULT = { name: "My character", sliders: { gender: 0.5, age: 25, height: 0.5, weight: 0.5, muscle: 0.5, proportions: 0.5, african: 0, asian: 0, caucasian: 1 }, colors: { skin: "#d9a78a", hair: "#ffffff" }, tints: {}, pieces: [] };
+const C3_BASICS = [["gender", "Gender: female ↔ male", 0, 1, 0.01], ["age", "Age (years)", 1, 90, 1], ["height", "Height", 0, 1, 0.01], ["weight", "Weight", 0, 1, 0.01], ["muscle", "Muscle", 0, 1, 0.01], ["proportions", "Proportions", 0, 1, 0.01]];
+const C3_PIECES = [["crown", "Crown", "#e8b923"], ["armband-l", "Armband (left arm)", "#e8b923"], ["armband-r", "Armband (right arm)", "#e8b923"], ["belt", "Belt", "#aa3322"]];
+const C3_FACES = ["blink", "mouthOpen", "smile", "angry", "surprised", "worried"];
+
+async function c3Catalog() {
+  if (C3.cat || C3.catErr) return C3.cat;
+  try { C3.cat = await (await fetch("/api/3d-characters/catalog")).json().then((d) => { if (d.error) throw new Error(d.error); return d; }); }
+  catch (e) { C3.catErr = String(e.message || e); }
+  return C3.cat;
+}
+
+/** The builder pop-up. opts: {image?: a saved 3D character to edit}. */
+async function c3Builder(opts = {}) {
+  const player = needAddOn("3d-player");
+  if (!player) return;
+  const cat = await c3Catalog();
+  if (!cat) { showError(C3.catErr || "The builder isn't ready."); return; }
+  const editing = opts.image || null, vr = editing ? opts.variant || null : null;   // vr: {id | "new", name}: a variant of it
+  const kept = vr && vr.id !== "new" ? (editing.variants || []).find((v) => v.id === vr.id)?.character_spec : null;
+  const spec = JSON.parse(JSON.stringify(kept || editing?.character_spec || C3_DEFAULT));
+  if (vr) spec.name = vr.name;
+  spec.sliders ||= {}; spec.colors ||= {}; spec.pieces ||= []; spec.tints ||= {};
+  const view = {};   // how the preview is turned (drag) and how close (scroll)
+  let stage = null, wantBuild = 0, busy = false, face = "", t0 = performance.now(), live = true, built = null;
+  const groups = [...new Set(cat.details.map((d) => d.group))];
+  const val = (k, d) => spec.sliders[k] ?? d;
+  const sl = (k, label, lo, hi, step, d) => `<div class="c3-sl"><label>${esc(label)}</label><input type="range" data-k="${esc(k)}" min="${lo}" max="${hi}" step="${step}" value="${val(k, d)}"><output>${(+val(k, d)).toFixed(step < 1 ? 2 : 0)}</output></div>`;
+  const female = () => (spec.sliders.gender ?? 0.5) < 0.5;
+  const worn = () => spec.clothes || [female() ? "female_casualsuit01" : "male_casualsuit01", "shoes01"].filter((id) => (cat.clothes || []).some((c) => c.id === id));
+  const nice = (id) => id.replace(/^(toigo|elvs|wdg|mindfront)_/, "").replace(/_/g, " ").replace(/0(\d)/, " $1");
+  const pick = (key, label, list, auto) => `<label class="c3-pick"><span>${label}</span><select class="c3-sel" data-key="${key}">${auto ? `<option value="">${auto}</option>` : ""}${list.map(([v, l]) => `<option value="${esc(v)}" ${spec[key] === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
+  const looks = () => `<h4 style="margin:12px 0 4px">Body and skin</h4><div class="c3-picks">
+      ${pick("body", "Body", [["light", "Lighter (fewer points)"], ["muscle", "Muscular shape"]].filter(([v]) => (cat.bodies || []).includes(v)), "Detailed (full mesh)")}
+      ${pick("skin", "Skin", [...(cat.skins || []).map((k) => [k, nice(k)]), ["plain", "One plain colour"]], "Matches age, gender and origin")}
+      ${pick("eyes", "Eyes", (cat.eyes || []).map((k) => [k, k]), "Matches origin")}
+      <label class="c3-pick" data-tip="Colours the skin picture: white keeps it as it is; a tan or brown darkens and warms it"><span>Skin tint</span><input type="color" class="c3-skintint" value="${esc(spec.tints?.skin || "#ffffff")}"></label>
+      <label class="c3-pick"><span>Plain skin colour</span><input type="color" class="c3-col" data-c="skin" value="${esc(spec.colors.skin || "#d9a78a")}"></label></div>
+    <h4 style="margin:12px 0 4px">Hair</h4><div class="c3-picks">
+      ${pick("hair", "Hair", [...(cat.hair || []).map((k) => [k, nice(k)]), ["none", "No hair"]], "Usual for the gender")}
+      ${pick("eyebrows", "Eyebrows", [...(cat.eyebrows || []).map((k) => [k, nice(k)]), ["none", "None"]], "Usual")}
+      <label class="c3-pick" data-tip="White keeps the hair's own colour; a darker colour darkens it"><span>Hair tint</span><input type="color" class="c3-col" data-c="hair" value="${esc(spec.colors.hair || "#ffffff")}"></label></div>
+    <h4 style="margin:12px 0 4px">Clothes</h4><div class="muted" style="font-size:12px">The tint colours a piece (white: its own colour). With nothing covering the body, a plain shirt and shorts are put on.</div>
+      ${(cat.clothes || []).map((c) => `<div class="row" style="gap:10px;margin:5px 0;align-items:center"><label class="check" style="margin:0;flex:1"><input type="checkbox" class="c3-cl" data-id="${esc(c.id)}" ${worn().includes(c.id) ? "checked" : ""}> ${esc(nice(c.id))} <span class="muted">(${esc(c.covers)})</span></label><input type="color" class="c3-tint" data-id="${esc(c.id)}" value="${esc(spec.tints?.[c.id] || "#ffffff")}" aria-label="Tint"></div>`).join("") || `<div class="muted">No clothes are downloaded: a plain shirt and shorts.</div>`}`;
+  const body = () => ({
+    basics: `${C3_BASICS.map(([k, l, lo, hi, st]) => sl(k, l, lo, hi, st, k === "age" ? 25 : 0.5)).join("")}
+      <h4 style="margin:12px 0 4px">Where they come from <span class="muted" style="font-weight:400">(blended)</span></h4>
+      ${[["african", "African"], ["asian", "Asian"], ["caucasian", "Caucasian"]].map(([k, l]) => sl(k, l, 0, 1, 0.01, k === "caucasian" ? 1 : 0)).join("")}
+      ${looks()}`,
+    extra: `<h4 style="margin:0 0 4px">Pieces</h4><div class="muted" style="font-size:12px">Crowns, armbands and a belt, made from simple shapes on the skeleton: they move with the body.</div>
+      ${C3_PIECES.map(([k, l, c]) => { const p = spec.pieces.find((x) => x.piece === k); return `<div class="row" style="gap:10px;margin:6px 0"><label class="row" style="gap:6px;flex:1"><input type="checkbox" class="c3-pc" data-p="${k}" ${p ? "checked" : ""}> ${esc(l)}</label><input type="color" class="c3-pcol" data-p="${k}" value="${esc(p?.color || c)}"></div>`; }).join("")}
+      <h4 style="margin:14px 0 4px">Try a face</h4><div class="row" style="gap:6px;flex-wrap:wrap">${C3_FACES.map((f) => `<button type="button" class="ghost small c3-face" data-f="${f}">${esc(f)}</button>`).join("")}<button type="button" class="ghost small c3-face" data-f="">Neutral</button></div>
+      <div class="row" style="gap:8px;margin-top:8px;align-items:center"><span style="font-size:12px">One shape</span><select class="c3-unit" style="width:auto"><option value="">Choose a face shape…</option></select></div>
+      <div class="muted" style="font-size:12px;margin-top:6px">These faces are saved with the character: a scene's expression movements use them.</div>`,
+    details: `<div class="row" style="gap:8px;align-items:center;margin-bottom:6px"><select class="c3-group" style="width:auto">${groups.map((g) => `<option value="${esc(g)}" ${g === C3.group ? "selected" : ""}>${esc(g)}</option>`).join("")}</select><button type="button" class="ghost small c3-reset">Reset this part</button></div>
+      ${cat.details.filter((d) => d.group === C3.group).map((d) => sl(d.key, d.label, d.kind === "range" ? -1 : 0, 1, 0.01, 0)).join("")}`,
+  });
+  const html = () => `<h2>${vr ? `${vr.id === "new" ? "🧍 Build" : "✎ Edit"} the variant “${esc(vr.name)}” of “${esc(editing.name)}”` : `${editing ? "✎ Edit" : "🧍 Build"} a 3D character`}</h2>
+    <div class="row" style="gap:18px;align-items:flex-start;flex-wrap:wrap">
+      <div><div class="c3-view" style="width:230px;height:380px"></div><div class="muted" style="font-size:12px">Drag to turn · scroll to come closer · double-click: front</div><div class="muted c3-note" style="font-size:12px;margin-top:6px;max-width:230px"></div></div>
+      <div style="flex:1;min-width:320px;max-height:62vh;overflow:auto;padding-right:6px">
+        <div class="row" style="gap:8px;margin-bottom:8px"><label style="flex:1">${vr ? "Variant name" : "Name"} <input class="c3-name" maxlength="${vr ? 40 : 80}" value="${esc(spec.name || "")}" ${vr ? "disabled" : ""}></label></div>
+        ${tabBar([["basics", "Basics"], ["extra", "Additional settings"], ["details", "Details"]], C3.tab, { attr: "c3tab", cls: "imp-tabs", label: "Parts of the builder" })}
+        <div class="c3-body">${body()[C3.tab]}</div></div></div>
+    <div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button value="save" data-save class="c3-save">${vr?.id === "new" ? "Add the variant" : editing ? "Save changes" : "Save the character"}</button></div>`;
+  modal(html(), async () => {
+    if (!built) { toast("Wait a moment: the body is still being made."); return false; }
+    const name = ($(".c3-name", $("#modal-body")).value || "My character").trim().slice(0, 80);
+    spec.name = name;
+    $(".c3-save", $("#modal-body")).disabled = true;
+    const bytes = await fetch(`/user-data/${built}`).then((r) => r.arrayBuffer());
+    const im = await player.import(new File([bytes], `${name}.glb`), name, { id: editing?.id, rename: !!editing && !vr, ...(vr ? { variant: vr.id } : {}) });
+    if (!im) { $(".c3-save", $("#modal-body"))?.removeAttribute("disabled"); return false; }
+    const made = vr ? (vr.id === "new" ? (im.variants || []).find((v) => v.name.toLowerCase() === name.toLowerCase())?.id : vr.id) : "";
+    await call("POST", "3d-characters/spec", { id: im.id, spec, ...(made ? { variant: made } : {}) });
+    toast(vr ? `The variant “${name}” of “${editing.name}” is saved` : `“${name}” saved to Catalog → Images`);
+    return true;
+  }, { cls: "wide xwide", nodirty: true, onClose: () => { live = false; stage?.dispose(); refresh(true); } });
+
+  const root = () => $("#modal-body");
+  const fillUnits = () => { const sel = $(".c3-unit", root()), units = stage?.info.units || []; if (sel && units.length && sel.options.length !== units.length + 1) sel.innerHTML = `<option value="">Choose a face shape… (${units.length})</option>${units.map((u) => `<option value="${esc(u)}" ${u === face ? "selected" : ""}>${esc(u.slice(2).replace(/-([lr])$/, (m, s) => s === "l" ? " (screen left)" : " (screen right)").replace(/-/g, " "))}</option>`).join("")}`; };
+  const note = (t) => { const n = $(".c3-note", root()); if (n) n.textContent = t; };
+  const show = async () => {   // a new body: asked for, then put on the preview
+    if (busy) { wantBuild = 1; return; }
+    busy = true; wantBuild = 0; note("Making the body…");
+    try {
+      const r = await (await fetch("/api/3d-characters/build", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ spec }) })).json();
+      if (r.error) throw new Error(r.error);
+      built = r.file;
+      if (!live) return;
+      const host = $(".c3-view", root());
+      stage?.dispose();
+      stage = await PS3D.stage(host, { buffer: `/user-data/${r.file}`, still: true });
+      stage.set({ expression: face, still: true, ...view });
+      stage.seek(0); fillUnits();
+      PS3D.orbit(host, view, () => { stage?.set(view); stage?.seek(0); });
+      note(`${stage.info.bones} bones · ${(r.bytes / 1e6).toFixed(1)} MB. It will be a picture in Catalog → Images.`);
+    } catch (e) { note("The body couldn't be made: " + String(e.message || e).slice(0, 200)); }
+    finally { busy = false; if (wantBuild && live) show(); }
+  };
+  let timer = 0;
+  const changed = () => { clearTimeout(timer); timer = setTimeout(show, 350); };
+  const wire = () => {
+    const r = root();
+    $$("input[type=range]", r).forEach((i) => i.oninput = () => { spec.sliders[i.dataset.k] = +i.value; i.nextElementSibling.textContent = (+i.value).toFixed(+i.step < 1 ? 2 : 0); changed(); });
+    $$("[data-c3tab]", r).forEach((b) => b.onclick = () => { C3.tab = b.dataset.c3tab; $(".c3-body", r).innerHTML = body()[C3.tab]; $$("[data-c3tab]", r).forEach((x) => x.classList.toggle("on", x === b)); wire(); });
+    $$(".c3-col", r).forEach((i) => i.oninput = () => { spec.colors[i.dataset.c] = i.value; changed(); });
+    $$(".c3-sel", r).forEach((i) => i.onchange = () => { if (i.value) spec[i.dataset.key] = i.value; else delete spec[i.dataset.key]; changed(); });
+    $$(".c3-cl", r).forEach((i) => i.onchange = () => { const id = i.dataset.id, covers = (v) => (cat.clothes.find((c) => c.id === v) || {}).covers; let list = worn().filter((x) => x !== id);
+      if (i.checked) { const k = covers(id); list = list.filter((x) => covers(x) !== k && !(k === "full" && ["top", "bottom"].includes(covers(x))) && !(["top", "bottom"].includes(k) && covers(x) === "full")); list.push(id); }
+      spec.clothes = list; $$(".c3-cl", r).forEach((x) => { x.checked = list.includes(x.dataset.id); }); changed(); });
+    $(".c3-skintint", r) && ($(".c3-skintint", r).oninput = (e) => { spec.tints.skin = e.target.value; changed(); });
+    $$(".c3-tint", r).forEach((i) => i.oninput = () => { spec.tints[i.dataset.id] = i.value; changed(); });
+    $$(".c3-pc", r).forEach((i) => i.onchange = () => { const k = i.dataset.p, col = $(`.c3-pcol[data-p="${k}"]`, r).value; spec.pieces = spec.pieces.filter((x) => x.piece !== k); if (i.checked) spec.pieces.push({ piece: k, color: col }); changed(); });
+    $$(".c3-pcol", r).forEach((i) => i.oninput = () => { const p = spec.pieces.find((x) => x.piece === i.dataset.p); if (p) { p.color = i.value; changed(); } });
+    $$(".c3-face", r).forEach((b) => b.onclick = () => { face = b.dataset.f; stage?.set({ expression: face }); stage?.seek(0); });
+    fillUnits();
+    $(".c3-unit", r) && ($(".c3-unit", r).onchange = (e) => { face = e.target.value; stage?.set({ expression: face }); stage?.seek(0); });
+    $(".c3-group", r) && ($(".c3-group", r).onchange = (e) => { C3.group = e.target.value; $(".c3-body", r).innerHTML = body().details; wire(); });
+    $(".c3-reset", r) && ($(".c3-reset", r).onclick = () => { cat.details.filter((d) => d.group === C3.group).forEach((d) => delete spec.sliders[d.key]); $(".c3-body", r).innerHTML = body().details; wire(); changed(); });
+  };
+  wire();
+  show();
+}
+
+function c3Page(main) {
+  const mine = (S.images || []).filter((x) => x.character_spec);
+  main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🧍 3D characters</h2><button type="button" class="c3-new">🧍 Build a 3D character</button></div>
+    <div class="muted" style="margin-top:6px">Build a character from sliders (body, face, clothes and pieces); it becomes a 3D model in Catalog → Images, played by the 3D player. Its skeleton and face shapes come with it, so a built character plays even without this add-on.</div></div>
+    <div class="card"><div class="row" style="gap:8px"><h3 style="margin:0">Your 3D characters</h3><span class="muted">${mine.length}</span></div>
+    ${mine.length ? mine.map((m) => `<div class="row" style="gap:12px;padding:8px 0;border-top:1px solid var(--line);align-items:center"><img src="/${esc(m.url)}" alt="" style="height:64px;background:var(--line);border-radius:6px"><b style="flex:1;min-width:0">${esc(m.name)}</b><button type="button" class="ghost small c3-edit" data-id="${esc(m.id)}">✎ Edit</button></div>`).join("")
+      : `<div class="muted">Nothing yet: 🧍 Build a 3D character.</div>`}</div>`;
+  $(".c3-new", main).onclick = () => c3Builder();
+  $$(".c3-edit", main).forEach((b) => b.onclick = () => c3Builder({ image: (S.images || []).find((x) => x.id === b.dataset.id) }));
+}
+
+ADDONS["3d-characters"] = { build: c3Builder, page: c3Page };

@@ -32,7 +32,14 @@ final class AddOns {
         default void start() {}
         /** Whether this request's body is a file to stream to disk (an upload). */
         default boolean isUpload(String method, List<String> parts) { return false; }
+        /** Files of the studio's data it lets the browser fetch: extension (".glb") → the one folder they may be in. */
+        default Map<String, Path> served() { return Map.of(); }
+        /** Ready movements it brings to Catalog → Templates → Movements while it is installed (the 3D player's). */
+        default List<Map<String, Object>> movements() { return List.of(); }
     }
+
+    /** The 3D player's: a scene about to be rendered gets what its 3D characters need (the runtime, three.js, the models) put inside it. */
+    interface SceneHtml { String expand(String html) throws IOException; }
 
     /** The voice studio's: a made voice with a voice card's effects on it (a new WAV). */
     interface VoiceEffects { Path apply(Path wav, Map<String, Object> fx) throws IOException, InterruptedException; }
@@ -61,14 +68,14 @@ final class AddOns {
             try { m = U.map(Json.parse(Files.readString(f.resolve("addon.json")))); }
             catch (IOException | RuntimeException e) { System.err.println("Add-on " + f.getFileName() + ": its addon.json can't be read: " + e.getMessage()); continue; }
             String id = U.str(m, "id");
-            if (!id.matches("[a-z][a-z0-9-]{1,40}")) { System.err.println("Add-on " + f.getFileName() + ": its id must be lower-case letters, digits and -"); continue; }
+            if (!id.matches("[a-z0-9][a-z0-9-]{1,40}")) { System.err.println("Add-on " + f.getFileName() + ": its id must be lower-case letters, digits and -"); continue; }
             Server server = null;
             String problem = null;
             if (U.truthy(m, "server")) {
                 try {
                     Object o = Class.forName(U.str(m, "server")).getDeclaredConstructor().newInstance();
                     if (o instanceof Server s) server = s; else problem = "its server class isn't an add-on";
-                } catch (ReflectiveOperationException | LinkageError e) { problem = "its server part isn't built (restart the studio with ./run.sh, which builds it)"; }
+                } catch (ReflectiveOperationException | LinkageError e) { problem = "its server part isn't built (the studio's run.sh builds it)"; }
             }
             if (problem != null) System.err.println("Add-on " + id + ": " + problem);
             ON.put(id, new AddOn(id, U.truthy(m, "name") ? U.str(m, "name") : id, f, m, server, problem));
@@ -94,6 +101,19 @@ final class AddOns {
         return null;
     }
 
+    /** The folder an installed add-on lets files of this extension be fetched from (/user-data/…), or null. */
+    static Path served(String ext) {
+        for (AddOn a : ON.values()) if (a.server() != null && a.problem() == null) { Path p = a.server().served().get(ext); if (p != null) return p; }
+        return null;
+    }
+
+    /** The movements the installed add-ons bring. */
+    static List<Map<String, Object>> movements() {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (AddOn a : ON.values()) if (a.server() != null && a.problem() == null) out.addAll(a.server().movements());
+        return out;
+    }
+
     static boolean isUpload(String method, List<String> parts) {
         for (AddOn a : ON.values()) if (a.server() != null && a.server().isUpload(method, parts)) return true;
         return false;
@@ -113,11 +133,11 @@ final class AddOns {
         return out;
     }
 
-    /** A page file of an add-on (/addons/<id>/<path>), inside its folder only; null when there's none. */
+    /** A page file of an add-on (/addons/<id>/<path>), inside its folder only (never its server code or its user-data/); null when there's none. */
     static Path file(String id, String rel) {
         AddOn a = ON.get(id);
         if (a == null || rel.isBlank()) return null;
         Path f = a.folder().resolve(rel).normalize();
-        return f.startsWith(a.folder().normalize()) && !f.startsWith(a.folder().resolve("server").normalize()) && Files.isRegularFile(f) ? f : null;
+        return f.startsWith(a.folder().normalize()) && !f.startsWith(a.folder().resolve("server").normalize()) && !f.startsWith(a.folder().resolve("user-data").normalize()) && Files.isRegularFile(f) ? f : null;
     }
 }

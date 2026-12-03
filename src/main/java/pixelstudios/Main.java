@@ -129,6 +129,7 @@ public final class Main {
                 else if (Images.served(target)) file(ex, target, Images.pictureRoots());
                 else if (Lottie.served(target)) file(ex, target, List.of(Lottie.dir()));   // saved LottieFiles animations (their JSON, nothing else)
                 else if (Library.AUDIO_EXT.contains(ext(target))) file(ex, target, List.of(Layout.dir("audio").resolve("files"), LocalModels.testsDir()));
+                else if (AddOns.served(ext(target)) != null) file(ex, target, List.of(AddOns.served(ext(target))));   // an add-on's files (the 3D player's models)
                 else sendJson(ex, 403, U.obj("error", "Forbidden"));
                 return;
             }

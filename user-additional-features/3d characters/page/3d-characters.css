@@ -1,0 +1,11 @@
+/* 3D characters (2026-12-03) */
+.c3-sl { display: grid; grid-template-columns: 140px 1fr 46px; gap: 8px; align-items: center; margin: 4px 0; font-size: 13px; }
+.c3-sl input[type=range] { width: 100%; }
+.c3-view { position: relative; background: repeating-conic-gradient(var(--line) 0 25%, transparent 0 50%) 0 0/16px 16px; border-radius: 8px; }
+.c3-body input[type=checkbox] { width: auto; flex: none; margin: 0; }
+.c3-body input[type=color] { width: 44px; height: 30px; padding: 0; flex: none; }
+.c3-body label.row { align-items: center; }
+.c3-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.c3-pick { display: flex; flex-direction: column; gap: 3px; font-size: 12px; margin: 0; }
+.c3-body input.check, .c3-body .check input { width: auto; }
+.c3-body input[type=color].c3-col { align-self: flex-start; }

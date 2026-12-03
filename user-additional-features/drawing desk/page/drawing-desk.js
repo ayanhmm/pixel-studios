@@ -171,8 +171,8 @@ const dcNeck = `<rect x="92" y="124" width="16" height="30" rx="6" fill="${SKIN1
 // pack, each shape's SVG inside it), read each time the desk opens (GET /api/drawing-desk/packs). DESK_PRE[mode] = the shape lists as the
 // board uses them: [category, [[shape name, [[layer ("" = the one you're on), markup]], its own viewBox?]], viewBox].
 const DESK_PRE = { character: [], scene: [], object: [] };
-// (2026-12-03, Ayan) the ? beside Ready-made shapes: how to get more
-const DESK_MORE_SHAPES = "To get more ready-made shapes, add a pack: one .json file holding its shapes (someone can send you theirs). Put it in the drawing desk's folder, in user-readymade-shapes/ (Pixel Studios/user-additional-features/drawing desk/user-readymade-shapes/). Get a pack from someone who shares one, or make your own: the desk's README.md says how. Then close the desk and open it again: no restart needed. ★ Your SVGs, at the bottom of this list, also lets you reuse your own pictures.";
+// (2026-12-03, Ayan) the ? beside Ready-made shapes: who to ask for more (no folders or files named, as for a missing add-on)
+const DESK_MORE_SHAPES = "To get more ready-made shapes, contact the app administrator. ★ Your SVGs, at the bottom of this list, also lets you reuse your own pictures.";
 async function deskPacks() {
   const d = await fetch("/api/drawing-desk/packs", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).catch(() => null);
   if (!d) { toast("The ready-made shapes couldn't be read (user-readymade-shapes): the desk opens without them."); return; }
@@ -1040,16 +1040,14 @@ function svgCodeDialog() {
 // parts on their layers (a character's joints kept); Save changes replaces its drawing and keeps the one before (Undo).
 // A character can be given the face's expressions (eyebrows, eyes, mouths) in one go.
 const FACE_DONE = (x) => ["brows-rest", "brows", "eyes-happy", "mouth-laugh"].some((p) => (x.rig || []).includes(p));
-function deskPanel(x) {
-  const mode = deskModeOf(x), ch = mode === "character";
-  return `<div class="muted" style="font-size:13px;margin:8px 0">Opens “${esc(x.name)}” on the drawing desk${ch ? " as a character: each moving part on its own layer (head, eyes, mouth, arms, legs, what its hands hold; a forearm or shin stays inside its arm or leg, so its joints keep working)" : mode === "scene" ? " as a place" : " as an object"}. Change, add or recolour anything, then <b>Save changes</b>: this picture gets the new drawing (the one before is kept: Undo puts it back). Videos already made keep their own copy.</div>
-    <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="dk-open">🎨 Open on the drawing desk</button>
-      ${ch && !FACE_DONE(x) ? `<button type="button" class="ghost dk-face" data-tip="Eyebrows (raised, angry, worried), eyes (wide, narrowed, happy, closed, looking left or right) and mouths (smile, grin, laugh, angry, shout, surprised, frown), so its face can change in scenes">＋ Add expressions</button>` : ""}
-      ${x.edited?.previous ? `<button type="button" class="ghost dk-undo" data-tip="Put back the drawing from before the last change (${esc(fmtDate(x.edited.at))})">↶ Undo the last change</button>` : ""}</div>
-    ${ch && FACE_DONE(x) ? `<div class="muted" style="font-size:12px;margin-top:8px">Its face has expressions: show them with Laugh (face), Angry (face)… in Movements, or as an action in a scene.</div>` : ""}`;
+// On the default variant's card (✎ Edit → Variants), beside 🎨: expressions for a character that has none, and undo.
+// (2026-12-03: the separate Drawing desk tab went; Variants opens every version, the picture itself included, on the desk.)
+function deskTools(x) {
+  const ch = deskModeOf(x) === "character";
+  return `${ch && !FACE_DONE(x) ? `<button type="button" class="ghost small dk-face" data-tip="＋ Add expressions: eyebrows, eyes and mouths, so its face can change in scenes">🙂</button>` : ""}
+    ${x.edited?.previous ? `<button type="button" class="ghost small dk-undo" data-tip="Put back the drawing from before the last change (${esc(fmtDate(x.edited.at))})">↶</button>` : ""}`;
 }
 function wireDeskPanel(pane, x) {
-  $(".dk-open", pane)?.addEventListener("click", () => { MODAL.dirty = false; $("#modal").close(); setTimeout(() => drawBoard(deskModeOf(x), { edit: x }), 0); });
   $(".dk-undo", pane)?.addEventListener("click", async (e) => {
     if (!confirm(`Put back “${x.name}” as it was before its last change?`)) return;
     e.target.disabled = true;
@@ -1104,4 +1102,4 @@ function deskPage(main) {
 }
 
 // What the studio's page calls (2026-12-03)
-ADDONS["drawing-desk"] = { drawBoard, newSvgDialog, deskPanel, wireDeskPanel, faceLayers, page: deskPage };
+ADDONS["drawing-desk"] = { drawBoard, newSvgDialog, deskTools, wireDeskPanel, faceLayers, page: deskPage };

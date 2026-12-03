@@ -552,6 +552,8 @@ final class LocalModels {
             Map<String, Object> files = new LinkedHashMap<>();   // background videos, as files the renderer copies into its job folder
             try {
                 String full = inlinePictures(withVideoFiles(html, duration, files));
+                AddOns.SceneHtml threeD = AddOns.as("3d-player", AddOns.SceneHtml.class);   // 3D characters (the 3D player add-on): its runtime and their models go inside the scene
+                if (threeD != null) full = threeD.expand(full);
                 Map<String, Object> ask = U.obj("html", full, "width", w, "height", h, "fps", fps, "duration", duration, "quality", quality);
                 if (!files.isEmpty()) ask.put("files", files);
                 byte[] req = Json.write(ask).getBytes(StandardCharsets.UTF_8);
@@ -663,7 +665,7 @@ final class LocalModels {
             if (ar != null) return ar;
         } catch (Exception e) { return Api.Resp.err(500, "An add-on failed: " + e.getMessage()); }
         if (q.parts().size() >= 1 && q.parts().get(0).equals("voice-studio") && !AddOns.has("voice-studio"))
-            return Api.Resp.err(404, "The voice studio isn't installed: put its folder (voice studio) into Pixel Studios/user-additional-features/ and restart the studio.");
+            return Api.Resp.err(404, "The voice studio isn't installed. Contact the app administrator to get it.");
         if (p.size() != 3 || !p.get(0).equals("local-models") || !q.method().equals("POST")) return null;
         String id = p.get(1);
         if (entry(id) == null) return Api.Resp.err(404, "No such entry.");

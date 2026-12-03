@@ -1,0 +1,54 @@
+# 🧊 3D player (an add-on of Pixel Studios)
+
+Plays **3D characters** (`.glb` files) in scenes the way drawn ones play: a 3D model is a picture of Catalog → Images (its
+**poster**, made when you add it) and a scene shows it as a see-through canvas on top of the poster, placed, sized and timed like
+any character. three.js (MIT, in `page/vendor/`) runs in the browser and inside the renderer; no AI model, no network.
+
+## In Pixel Studios
+
+Keep this folder directly at `Pixel Studios/user-additional-features/3d player/` and (re)start the studio (`./run.sh` builds it).
+
+- **Catalog → Images → Add images → 🧊 Add a 3D model (.glb)**, or this add-on's own page (`/addon/3d-player`: import, and each model alive with
+  its own animations, test movements and talking).
+- A model's picture works everywhere a picture does (cards, scenes, exports). In a scene it is **moved by the same movements** when the
+  player knows its skeleton: it finds the head, neck, arms, forearms, legs and shins by their bone names (MakeHuman, Mixamo, Ready Player Me,
+  VRM, plain names) and moves them as the drawn jointed parts (`head`, `arm-l`, `forearm-r`, `hand-l`, `leg-l`, `shin-r`, `foot-r`…; as on drawn characters, `-l` is the one on the left of the screen). Movement keys may also carry `swing` (forward and back) and `twist` (about the bone's own length), which a flat drawing has no use for.
+  Its face shapes (morph targets: mouth open, blink, smile, angry, surprised, worried) give talking, blinking and expressions.
+  A model with an animation of its own plays it (the first, looped); the page lets you pick another.
+- **When the studio renders a scene** the runtime, three.js and the models are put inside the scene's page (about 2 MB plus each model),
+  and the renderer's clock (`hf-seek`) draws each frame: the same time always draws the same picture.
+- **Drag to turn, scroll to come closer**, double-click to face the front (builder, this add-on's page, ✎ Edit → Movements).
+- **✎ Edit → Movements** on a 3D picture: the built-in actions (breathing, blinking, talking, nodding, waving, walking) and any catalog movement whose parts the model has.
+- **Without this add-on** a model is still a picture (its poster) with a warning where it is used: "Contact the app administrator to get it."
+
+## Parts and movements (2026-12-03)
+
+Beyond the jointed parts: `thumb-`, `index-`, `middle-`, `ring-`, `pinky-l/-r` and `fingers-l/-r` (curl: `deg`), `toe1-…toe5-`, `toes-l/-r`, `body`
+(the whole character: `deg` turns it round, 90 faces the screen's right) and, on a built character, every small face shape `f-<name>` (0 to 100).
+The player brings ready movements to Catalog → Templates → Movements (`server/Player3dMovements.java`): walking and running side on, standing side
+on or three-quarter, turning round, bowing, cheering, jumping, sitting, fists, pointing, wiggling fingers and toes, a wink, an eyebrow, a pout.
+
+## What it needs
+
+A `.glb` (one file; a `.gltf` only when it holds everything inside it). Up to 60 MB. Y up, facing +z, metres.
+
+## On its own
+
+```bash
+./start.sh
+```
+
+(Short steps: `user-standalone-launch-instructions.md`.) It runs Pixel Studios on a private data folder (this folder's `user-data/`) and opens
+just the 3D player's page at <http://127.0.0.1:8793/addon/3d-player?alone=1>. This folder must sit directly in `user-additional-features/`.
+
+## What's in this folder
+
+| Path | What |
+|---|---|
+| `addon.json` | id `3d-player`, its server class, scripts and styles |
+| `server/Player3dAddOn.java` | upload (`POST /api/3d-player/upload`), add or replace a model (`POST /api/3d-player/models`), list (`GET`), and putting the player inside a scene about to be rendered |
+| `page/ps3d.js` | the runtime (plain script; also goes inside rendered scenes): load, frame, pose, move, talk, `seek(t)` |
+| `page/3d-player.js` | the studio's part: import with a poster, the page, what a scene's picture carries |
+| `page/vendor/` | three.js 0.170.0 (`three.module.js`, `GLTFLoader.js`, `BufferGeometryUtils.js`) and its licence; edits noted in `vendor/README.md` |
+| `tools/glbwrite.py`, `tools/make-test-model.py` | our small `.glb` writer (numpy) and a test character (boxes on a MakeHuman-named skeleton) |
+| `user-data/` | what the standalone tool keeps |

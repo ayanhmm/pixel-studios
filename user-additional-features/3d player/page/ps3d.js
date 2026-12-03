@@ -1,0 +1,379 @@
+// ps3d.js: the 3D player's runtime (2026-12-03). A plain script with no link to the studio's page (app.js): the studio's page
+// loads it for previews, and the studio's renderer gets a copy inside each scene that has a 3D character
+// (server/Player3dAddOn.java puts it there). It plays a .glb as a see-through canvas on top of the picture's poster:
+//
+//   * every frame is a pure function of the time t (seek(t)): the same t gives the same picture, so renders are repeatable;
+//   * three.js (MIT, vendor/) is read from text and run from blob: addresses, so the same code works from the studio's
+//     server, from a scene's own HTML, and without a network;
+//   * a model's own animation clips play; known skeletons (MakeHuman, Mixamo, Ready Player Me, VRM, plain names) are mapped
+//     to the studio's jointed part names (head, arm-l, forearm-r, leg-l, shin-r…), so a movement card's steps
+//     {part, kind, amount, speed, keys…} move the 3D character the way they move a drawn one (keys may also carry
+//     swing (forward/back) and twist (about the bone's own length), which a flat drawing has no use for);
+//   * face shapes (morph targets: mouth open, blink, smile…) give talking, blinking and expressions.
+(function () {
+  "use strict";
+  const PS3D = (window.PS3D = window.PS3D || {});
+  PS3D.version = 1;
+
+  // ---- three.js from text (no import map, no network) -------------------------------------------------------------
+  let LIB = null;
+  PS3D.lib = (srcs) => LIB || (LIB = (async () => {
+    const blob = (s) => URL.createObjectURL(new Blob([s], { type: "text/javascript" }));
+    const three = blob(srcs.three);
+    const bgu = blob(srcs.bgu.replace(/from 'three'/g, `from '${three}'`));
+    const gltf = blob(srcs.gltf.replace(/from 'three'/g, `from '${three}'`).replace("'./BufferGeometryUtils.js'", `'${bgu}'`));
+    const THREE = await import(three);
+    const { GLTFLoader } = await import(gltf);
+    return { THREE, GLTFLoader };
+  })());
+  /** The three sources fetched from the studio's server (the studio's page). */
+  PS3D.fetchSrcs = async (base = "/addons/3d-player/page/vendor/") => {
+    const get = (n) => fetch(base + n).then((r) => { if (!r.ok) throw new Error(n + " " + r.status); return r.text(); });
+    const [three, gltf, bgu] = await Promise.all([get("three.module.js"), get("GLTFLoader.js"), get("BufferGeometryUtils.js")]);
+    return { three, gltf, bgu };
+  };
+
+  // ---- the studio's jointed part names, found in a skeleton's bone names ------------------------------------------------
+  const sideOf = (n) => /(^|[^a-z])(l|left)([^a-z]|$)/.test(n) || /left/.test(n) ? "l" : /(^|[^a-z])(r|right)([^a-z]|$)/.test(n) || /right/.test(n) ? "r" : "";
+  const ROLES = [   // first match wins; the last digit of a MakeHuman bone (upperarm01…) picks its first piece only
+    ["head", /(^|[^a-z])head($|[^a-z])|^head\d*$|headtop|^head_|^head$/],
+    ["neck", /neck/],
+    ["forearm", /lowerarm0?1?(?!\d)|forearm|fore_arm|lower_arm|lowerarm_|arm_lower|^arm2|elbow/],
+    ["arm", /upperarm0?1?(?!\d)|upper_arm|arm_upper|^uparm|(^|left|right|[._-])arm($|[._-]|0?1?(?!\d)[._-])/],
+    ["shoulder", /shoulder|clavicle/],   // only an upper arm in a skeleton that has nothing better (see below)
+    ["shin", /lowerleg0?1?(?!\d)|shin|calf|lower_leg|^leg_lower|^leg2|knee|(left|right)leg$/],
+    ["leg", /upperleg0?1?(?!\d)|upleg|thigh|upper_leg|^leg(?!_lower)|^leg[._]|upperleg/],
+    ["hand", /hand|wrist/],
+    ["foot", /foot|ankle/],
+    ["spine", /spine|chest|torso|upperchest/],
+    ["hips", /hips|pelvis|root$/],
+  ];
+  /** {head, neck, arm-l, arm-r, forearm-l, …, spine, hips} → THREE.Bone (the first bone of each; fingers and twist bones are left alone). */
+  PS3D.mapSkeleton = (bones) => {
+    const out = {}, seen = [];
+    for (const b of bones) {
+      // the name as the file has it: the loader drops dots ("wrist.L" → "wristL"), and then the side can't be read
+      const raw = String(b.userData?.name || b.name || "").toLowerCase().replace(/^mixamorig:?/, "").replace(/^(def|deform|ctrl)[-_.:]?/, "");
+      if (/finger|thumb|index|middle|ring|pinky|little|toe|twist|roll|metacarpal|ik|pole|eye|jaw|tongue|teeth|breast|nipple|genital/.test(raw) && !/^head/.test(raw)) continue;
+      const role = ROLES.find(([, re]) => re.test(raw));
+      if (!role) continue;
+      const r = role[0], paired = ["arm", "forearm", "shoulder", "leg", "shin", "hand", "foot"].includes(r);
+      let key = r;
+      // as in the studio's drawn characters, "-l" is the one on the LEFT OF THE SCREEN (facing us): the body's own right
+      if (paired) { const s = sideOf(raw); if (!s) continue; key = `${r}-${s === "l" ? "r" : "l"}`; }
+      if (!out[key]) { out[key] = b; seen.push(key); }
+    }
+    for (const s of ["l", "r"]) { if (!out[`arm-${s}`] && out[`shoulder-${s}`] && !/clavicle/i.test(out[`shoulder-${s}`].userData?.name || out[`shoulder-${s}`].name)) out[`arm-${s}`] = out[`shoulder-${s}`]; delete out[`shoulder-${s}`]; }
+    return out;
+  };
+
+  // ---- fingers and toes: each a chain of bones that curls together (MakeHuman finger2-1.L…, Mixamo LeftHandIndex1…) -----------
+  const DIGITS = ["thumb", "index", "middle", "ring", "pinky"];
+  /** {"index-l": [bones, root first], …, "toe1-r": [...]} by the screen's side, as the joints are. */
+  PS3D.mapChains = (bones) => {
+    const found = {};
+    const put = (key, order, b) => (found[key] ||= []).push([order, b]);
+    for (const b of bones) {
+      const n = String(b.userData?.name || b.name || "");
+      let m = /^finger([1-5])-([1-4])\.?([LR])$/.exec(n);
+      if (m) { put(`${DIGITS[m[1] - 1]}-${m[3] === "L" ? "r" : "l"}`, +m[2], b); continue; }
+      m = /^toe([1-5])-([1-4])\.?([LR])$/.exec(n);
+      if (m) { put(`toe${m[1]}-${m[3] === "L" ? "r" : "l"}`, +m[2], b); continue; }
+      m = /(Left|Right)Hand(Thumb|Index|Middle|Ring|Pinky)([1-3])$/.exec(n);
+      if (m) { put(`${m[2].toLowerCase()}-${m[1] === "Left" ? "r" : "l"}`, +m[3], b); continue; }
+      m = /(Left|Right)ToeBase$/.exec(n);
+      if (m) put(`toe1-${m[1] === "Left" ? "r" : "l"}`, 1, b);
+    }
+    return Object.fromEntries(Object.entries(found).map(([k, v]) => [k, v.sort((a, b) => a[0] - b[0]).map((x) => x[1])]));
+  };
+  /** The parts that move several chains at once: fingers-l (all five), toes-l (all toes). */
+  PS3D.groups = (chains) => {
+    const out = {};
+    for (const s of ["l", "r"]) {
+      const f = DIGITS.map((d) => `${d}-${s}`).filter((k) => chains[k]), t = [1, 2, 3, 4, 5].map((i) => `toe${i}-${s}`).filter((k) => chains[k]);
+      if (f.length) out[`fingers-${s}`] = f;
+      if (t.length) out[`toes-${s}`] = t;
+    }
+    return out;
+  };
+
+  // ---- face shapes (morph targets) ------------------------------------------------------------------------------------
+  const FACE = {   // part → name patterns of morph targets
+    mouth: /jawopen|mouthopen|mouth_open|viseme_aa|^aa$|^a$|vrc\.v_aa|mouthopen/i,
+    blink: /eyeblink|blink|eyesclosed|eyes_closed|eyeclosed/i,
+    smile: /mouthsmile|smile|happy|joy/i,
+    angry: /angry|browdown|anger/i,
+    surprised: /surpris|browup|browinnerup|wide/i,
+    worried: /worried|sad|browsad/i,
+  };
+  const faceShapes = (root) => {
+    const found = { all: [], units: {} };
+    root.traverse((o) => {
+      if (!o.isMesh || !o.morphTargetDictionary) return;
+      for (const [name, idx] of Object.entries(o.morphTargetDictionary))
+        if (name.startsWith("f-")) { (found.units[name] ||= []).push({ mesh: o, idx, name }); continue; }   // one small face shape on its own
+        for (const [k, re] of Object.entries(FACE)) if (re.test(name)) (found[k] ||= []).push({ mesh: o, idx, name });
+      found.all.push(o);
+    });
+    return found;
+  };
+
+  // a face movement's positions ("show" steps, as on drawn faces) → the face shape that does it
+  const SHOW = { smile: "smile", grin: "smile", laugh: "smile", happy: "smile", angry: "angry", shout: "mouth", open: "mouth", surprised: "surprised", wide: "surprised", raised: "surprised", worried: "worried", frown: "worried", closed: "blink", narrow: "blink" };
+
+  // a seeded hash: the same "random" at the same time, every render
+  const hash = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+  const ease = (t) => t * t * (3 - 2 * t);
+  const keyAt = (keys, u, field) => {   // the value of a movement's key list at u (0 to 1)
+    const ks = keys.filter((k) => Number.isFinite(Number(k[field]))).sort((a, b) => a.at - b.at);
+    if (!ks.length) return 0;
+    if (u <= ks[0].at) return Number(ks[0][field]);
+    for (let i = 1; i < ks.length; i++) if (u <= ks[i].at) {
+      const a = ks[i - 1], b = ks[i], f = (u - a.at) / Math.max(1e-6, b.at - a.at);
+      return Number(a[field]) + (Number(b[field]) - Number(a[field])) * (b.ease === "linear" ? f : ease(f));
+    }
+    return Number(ks.at(-1)[field]);
+  };
+  // the kinds a movement step can have, as a value at time t: [turn in degrees, move across (% of the height), move up, scale, spin]
+  const KINDS = {
+    swing: (a, p) => ({ deg: 12 * a * Math.sin(p * 2 * Math.PI), dur: 1.2 }),
+    nod: (a, p) => ({ deg: a * (p < 0.3 ? 8 * Math.sin(p / 0.3 * Math.PI / 2) : p < 0.6 ? 8 - 11 * (p - 0.3) / 0.3 : -3 + 3 * (p - 0.6) / 0.4), dur: 1.4 }),
+    bob: (a, p) => ({ up: 4 * a * Math.sin(p * Math.PI), dur: 1.6 }),
+    pulse: (a, p) => ({ scale: 1 + 0.08 * Math.abs(a) * Math.sin(p * Math.PI), dur: 1.2 }),
+    spin: (a, p) => ({ spin: (a < 0 ? -360 : 360) * p, dur: 3 }),
+    shake: (a, p) => ({ across: 2 * a * (p < 0.25 ? p / 0.25 : p < 0.75 ? 1 - (p - 0.25) / 0.25 : -1 + (p - 0.75) / 0.25), dur: 0.3 }),
+  };
+
+  // ---- one model on one canvas ------------------------------------------------------------------------------------------
+  /** Where the camera looks: the model's box (at rest) with a little room; the same for the poster, so the picture and the canvas agree. */
+  PS3D.framing = (box) => {
+    const h = (box.max.y - box.min.y) * 1.06, cx = (box.max.x + box.min.x) / 2, cy = (box.max.y + box.min.y) / 2;
+    const w = Math.max(h * 0.6, (box.max.x - box.min.x) * 1.12);
+    return { cx, cy, w, h, aspect: w / h, depth: (box.max.z - box.min.z) + (box.max.y - box.min.y) };
+  };
+
+  /** Load a model and put it on a canvas inside host. host: the element that holds the canvas (position relative or absolute).
+   *  opts: {buffer: ArrayBuffer | url, srcs?, onlyPose?: true}. Returns {seek(t), set({moves, said, clip, expression, still}), poster(w), info, dispose()}. */
+  PS3D.stage = async (host, opts) => {
+    const { THREE, GLTFLoader } = await PS3D.lib(opts.srcs || (await PS3D.fetchSrcs()));
+    const buffer = opts.buffer instanceof ArrayBuffer ? opts.buffer : await fetch(opts.buffer).then((r) => r.arrayBuffer());
+    const gltf = await new Promise((ok, no) => new GLTFLoader().parse(buffer, "", ok, no));
+    const root = gltf.scene, scene = new THREE.Scene();
+    scene.add(root);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x6f6660, 1.15));
+    const key = new THREE.DirectionalLight(0xfff1de, 1.9); key.position.set(0.9, 1.3, 1.6); scene.add(key);
+    const rim = new THREE.DirectionalLight(0xbfd4ff, 0.9); rim.position.set(-1, 0.6, -1); scene.add(rim);
+    root.updateMatrixWorld(true);
+    const bones = []; root.traverse((o) => { if (o.isBone) bones.push(o); });
+    const rest = new Map(bones.map((b) => [b, { q: b.quaternion.clone(), p: b.position.clone(), s: b.scale.clone() }]));
+    const joints = PS3D.mapSkeleton(bones);
+    const parentQ = new Map(bones.map((b) => { const q = new THREE.Quaternion(); if (b.parent) b.parent.getWorldQuaternion(q); return [b, q]; }));   // at rest
+    // fingers and toes: the line each segment curls about, worked out from how the hand and foot stand at rest
+    const chains = PS3D.mapChains(bones), groups = PS3D.groups(chains), curlAt = {};
+    const at = (b) => b.getWorldPosition(new THREE.Vector3());
+    for (const [key, chain] of Object.entries(chains)) {
+      const side = key.slice(-1), first = at(chain[0]);
+      const tip = chain[1] ? at(chain[1]) : chain[0].children[0] ? at(chain[0].children[0]) : first.clone().add(new THREE.Vector3(0, 0, 1));
+      const dir = tip.clone().sub(first).normalize();
+      let into;   // the way it bends: toes down; fingers towards the palm; the thumb across it
+      if (key.startsWith("toe")) into = new THREE.Vector3(0, -1, 0);
+      else {
+        const wrist = joints[`hand-${side}`], idx = chains[`index-${side}`], pink = chains[`pinky-${side}`], thumb = chains[`thumb-${side}`];
+        if (!wrist || !idx || !pink) into = new THREE.Vector3(side === "l" ? 1 : -1, 0, 0);
+        else {
+          const w = at(wrist), n = at(idx[0]).sub(w).cross(at(pink[0]).sub(w)).normalize();
+          if (thumb && at(thumb[1] || thumb[0]).sub(w).dot(n) < 0) n.negate();
+          into = key.startsWith("thumb") ? at(pink[0]).sub(first).normalize().addScaledVector(n, 0.4) : n;
+        }
+      }
+      const axis = dir.clone().cross(into);
+      curlAt[key] = axis.lengthSq() > 1e-8 ? axis.normalize() : new THREE.Vector3(1, 0, 0);
+    }
+    const box = new THREE.Box3().setFromObject(root, true), fr = PS3D.framing(box);
+    const cam = new THREE.OrthographicCamera(-fr.w / 2, fr.w / 2, fr.h / 2, -fr.h / 2, 0.01, fr.depth * 10 + 10);
+    cam.position.set(fr.cx, fr.cy, box.max.z + fr.depth * 2 + 1); cam.lookAt(fr.cx, fr.cy, 0);
+    const canvas = document.createElement("canvas");
+    canvas.setAttribute("data-ps3d-canvas", "");
+    // placed in its box exactly as the poster is (contained, standing on the bottom), never stretched to the box's shape
+    canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block;object-fit:contain;object-position:bottom";
+    host.appendChild(canvas);
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
+    renderer.setClearColor(0x000000, 0);
+    const mixer = gltf.animations.length ? new THREE.AnimationMixer(root) : null;
+    const face = faceShapes(root);
+    const clipsByName = Object.fromEntries(gltf.animations.map((c) => [c.name, c]));
+    const state = { moves: [], said: [], clip: opts.clip || "", expression: "", still: !!opts.still, idle: true, blink: true, yaw: 0, zoom: 1 };
+    let size = [0, 0];
+    // opts.room: in a scene (and the Movements preview) the canvas reaches beyond the picture's box, so raised arms, a long
+    // stride or a jump aren't cut off; the body stays exactly where the poster has it.
+    const ROOM = opts.room ? { x: 0.45, top: 0.3, bottom: 0.08 } : { x: 0, top: 0, bottom: 0 };
+    const frame = (room) => { cam.left = -fr.w * (0.5 + room.x); cam.right = fr.w * (0.5 + room.x); cam.top = fr.h * (0.5 + room.top); cam.bottom = -fr.h * (0.5 + room.bottom); };
+    const fit = () => {
+      const W = host.offsetWidth || 256, H = host.offsetHeight || W / fr.aspect;
+      const bh = Math.max(2, Math.min(H, W / fr.aspect)), bw = bh * fr.aspect;   // the poster's own place in the box: contained, on its bottom
+      if (opts.room) Object.assign(canvas.style, { inset: "auto", left: `${(W - bw) / 2 - ROOM.x * bw}px`, top: `${H - bh * (1 + ROOM.top)}px`, width: `${bw * (1 + 2 * ROOM.x)}px`, height: `${bh * (1 + ROOM.top + ROOM.bottom)}px`, objectFit: "fill", maxWidth: "none" });
+      const k = Math.min(1, 2048 / (bh * (1 + ROOM.top + ROOM.bottom)));
+      const w = Math.max(2, Math.round(bw * (1 + 2 * ROOM.x) * k)), h = Math.max(2, Math.round(bh * (1 + ROOM.top + ROOM.bottom) * k));
+      if (w !== size[0] || h !== size[1]) { size = [w, h]; renderer.setPixelRatio(1); renderer.setSize(w, h, false); }
+      frame(ROOM);
+    };
+    // morph targets: a name's weight from several shapes at once
+    const setMorph = (list, v) => { for (const s of list || []) s.mesh.morphTargetInfluences[s.idx] = Math.max(0, Math.min(1, v)); };
+    const resetMorphs = () => { for (const m of face.all) if (m.morphTargetInfluences) m.morphTargetInfluences.fill(0); };
+    const curl = (part, deg) => { for (const key of groups[part] || (chains[part] ? [part] : [])) for (const b of chains[key]) turnBone(b, curlAt[key], deg * (key.startsWith("thumb") ? 0.6 : 0.95)); };
+    const turnBone = (bone, axisWorld, deg) => {   // turn a bone about a world axis at its own joint, on top of how it stands now
+      if (!bone || !deg) return;
+      const ax = axisWorld.clone().applyQuaternion(parentQ.get(bone).clone().invert());
+      bone.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(ax, deg * Math.PI / 180));
+    };
+
+    const pose = (t) => {
+      for (const b of bones) { const r = rest.get(b); b.quaternion.copy(r.q); b.position.copy(r.p); b.scale.copy(r.s); }
+      root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.scale.set(1, 1, 1);
+      if (mixer) {
+        const name = state.clip || gltf.animations[0].name, clip = clipsByName[name] || gltf.animations[0];
+        mixer.stopAllAction();
+        const act = mixer.clipAction(clip); act.play();
+        mixer.setTime(clip.duration > 0 ? t % clip.duration : 0);
+      }
+      resetMorphs();
+      let up = 0, across = 0, scale = 1, spin = 0;
+      const Z = new THREE.Vector3(0, 0, 1), X = new THREE.Vector3(1, 0, 0);
+      const turn = turnBone;
+      let pitch = 0;
+      const twist = (bone, deg) => { if (bone && deg) bone.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), deg * Math.PI / 180)); };
+      // the idle breathing and a slow head, like a drawn character's idle loops
+      if (!state.still && state.idle !== false) {
+        const bp = (t / 3.4) % 1;
+        if (joints.spine) turn(joints.spine, Z, 0.6 * Math.sin(bp * 2 * Math.PI));
+        if (joints.head) turn(joints.head, Z, 2 * Math.sin(t / 3.2 * 2 * Math.PI));
+      }
+      if (!state.still && state.blink !== false) {   // blinks every 3.4 s
+        const bt = (t % 3.4) / 3.4;
+        setMorph(face.blink, bt > 0.94 && bt < 1 ? Math.sin((bt - 0.94) / 0.06 * Math.PI) : 0);
+      }
+      // the movement steps: {part, kind, amount, speed, delay, phase, mirror, keys, duration, deg, swing, twist}
+      for (const m of state.moves) {
+        const st = m, a = Number(st.amount ?? 1) * (st.mirror ? -1 : 1), speed = Number(st.speed || 1);
+        const start = Number(st.start) || 0;
+        if (t < start || (st.end != null && t > Number(st.end))) continue;
+        if (st.kind === "show") {   // a face position: held while it plays (once: for its duration)
+          const from = start + (Number(st.delay) || 0), len = (Number(st.duration) || 1.5) / speed;
+          if (t >= from && (!st.once || t < from + len)) setMorph(String(st.part).startsWith("f-") ? face.units[st.part] : face[SHOW[st.position]], 1);
+          continue;
+        }
+        const k = KINDS[st.kind], keyed = st.kind === "keys" && Array.isArray(st.keys) && st.keys.length;
+        if (!k && !keyed) continue;
+        const dur = (keyed ? Number(st.duration) || 1.2 : Number(st.duration) || k(a, 0).dur) / speed;
+        let p = (((t - start - (Number(st.delay) || 0)) / dur) - (Number(st.phase) || 0));
+        p = st.once && p >= 1 ? 1 : p - Math.floor(p);
+        const v = keyed ? { deg: keyAt(st.keys, p, "deg") * a, swing: keyAt(st.keys, p, "swing") * a, twist: keyAt(st.keys, p, "twist") * a, across: keyAt(st.keys, p, "x"), up: -keyAt(st.keys, p, "y") } : k(a, p);
+        const part = String(st.part || "");
+        if (part.startsWith("f-")) { setMorph(face.units[part], keyed ? Math.abs(v.deg || 0) / 100 : Math.min(1, Math.abs(a)) * Math.sin(p * Math.PI)); continue; }   // a face shape: how much
+        if (part === "body") { spin += (v.deg || 0) + (v.spin || 0); pitch += v.swing || 0; up += v.up || 0; across += v.across || 0; scale *= v.scale || 1; continue; }   // the whole character turned round (deg) or tipped (swing)
+        if (groups[part] || chains[part]) { curl(part, (v.deg || 0) + (v.swing || 0)); continue; }
+        if (part === "whole") { up += v.up || 0; across += v.across || 0; scale *= v.scale || 1; spin += v.spin || 0; if (v.deg) spin += v.deg; continue; }
+        const bone = joints[part];
+        if (bone) { turn(bone, Z, -(v.deg || 0) - (v.spin || 0)); turn(bone, X, v.swing || 0); twist(bone, v.twist || 0); }
+        else if (part === "mouth" || part === "mouth-open") setMorph(face.mouth, Math.abs(v.deg || v.scale - 1 || 0) / 10);
+      }
+      // talking: the mouth opens and shuts while a word is said (a seeded rhythm, about 7 openings a second)
+      for (const w of state.said) if (t >= w.start && t <= w.end) {
+        const n = Math.floor((t - w.start) * 7), f = ((t - w.start) * 7) % 1;
+        setMorph(face.mouth, (0.25 + 0.75 * hash(n + Math.round(w.start * 100))) * Math.sin(f * Math.PI));
+        // (2026-12-03) a slow, soft nod with the words, not a 7-a-second shake: the models have no mouth shapes to show syllables
+        if (joints.head) turn(joints.head, X, -1.5 * (0.5 - 0.5 * Math.cos(2 * Math.PI * 2.4 * (t - w.start))) * (0.5 + 0.5 * hash(Math.floor((t - w.start) * 2))));
+      }
+      // an expression a movement shows: its face shape at full
+      if (state.expression) setMorph(face.units[state.expression] || face[state.expression], 1);
+      root.position.x = across / 100 * fr.h; root.position.y = up / 100 * fr.h;
+      root.scale.setScalar(scale);
+      root.rotation.order = "YXZ"; root.rotation.x = pitch * Math.PI / 180;
+      root.rotation.y = (spin + (Number(state.yaw) || 0)) * Math.PI / 180;   // yaw: turned by hand (PS3D.orbit)
+    };
+    const api = {
+      info: { bones: bones.length, joints: [...Object.keys(joints), ...Object.keys(groups), ...Object.keys(chains)], units: Object.keys(face.units), clips: gltf.animations.map((c) => ({ name: c.name, seconds: c.duration })), shapes: Object.keys(face).filter((k) => k !== "all" && k !== "units"), aspect: fr.aspect, height: box.max.y - box.min.y, THREE },
+      joints, root, scene, camera: cam, renderer, canvas,
+      set(o) { Object.assign(state, o); },
+      seek(t) { fit(); pose(Number(t) || 0); const z = Number(state.zoom) || 1; cam.zoom = z; cam.position.y = fr.cy + (z - 1) / z * fr.h * 0.47; cam.updateProjectionMatrix(); renderer.render(scene, cam); },   // zoomed in: towards the head
+      /** A PNG of it at time t (a poster), w pixels wide at the model's own proportions. */
+      poster(w = 512, t = 0) {
+        const h = Math.round(w / fr.aspect);
+        const was = size.slice(); renderer.setSize(w, h, false); const yaw = state.yaw; state.yaw = 0; pose(t); state.yaw = yaw; frame({ x: 0, top: 0, bottom: 0 }); cam.zoom = 1; cam.position.y = fr.cy; cam.updateProjectionMatrix(); renderer.render(scene, cam);
+        const url = canvas.toDataURL("image/png");
+        renderer.setSize(was[0] || w, was[1] || h, false);
+        return url;
+      },
+      dispose() { try { renderer.dispose(); } catch { /* gone */ } canvas.remove(); },
+    };
+    api.seek(0);
+    return api;
+  };
+
+  // ---- turning it by hand: drag across to turn, scroll to come closer, double-click to face the front again ----------
+  /** el: what is dragged. view: {yaw, zoom} (kept by the caller, so it lasts when the model is made again). changed(): draw. */
+  PS3D.orbit = (el, view, changed = () => {}) => {
+    view.yaw ||= 0; view.zoom ||= 1;
+    el.style.cursor = "grab"; el.style.touchAction = "none"; el.style.pointerEvents = "auto";
+    let from = null;
+    el.onpointerdown = (e) => { from = { x: e.clientX, yaw: view.yaw }; el.setPointerCapture(e.pointerId); el.style.cursor = "grabbing"; e.preventDefault(); };
+    el.onpointermove = (e) => { if (!from) return; view.yaw = from.yaw + (e.clientX - from.x) * 0.9; changed(); };
+    el.onpointerup = el.onpointercancel = () => { from = null; el.style.cursor = "grab"; };
+    el.onwheel = (e) => { e.preventDefault(); view.zoom = Math.max(1, Math.min(3.5, view.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1))); changed(); };
+    el.ondblclick = () => { view.yaw = 0; view.zoom = 1; changed(); };
+  };
+
+  /** A box over a scene's poster that takes the poster's own look: how it is turned, filtered and animated. */
+  const over = (img) => {
+    const host = document.createElement("div");
+    host.style.cssText = img.style.cssText;
+    Object.assign(host.style, { position: "absolute", left: "0", top: "0", width: "100%", height: "100%", pointerEvents: "none", transformOrigin: img.style.transformOrigin || "50% 50%" });
+    img.after(host);
+    return host;
+  };
+
+  // ---- previews in the studio's page: every <img data-ps3d="…glb"> gets a canvas over it ---------------------------------------
+  const MOUNTED = new WeakMap();
+  /** Put a live model over each picture of root that names one (data-ps3d = the .glb's address; data-ps3d-moves, data-ps3d-said = JSON). */
+  PS3D.mountAll = async (root = document) => {
+    for (const img of root.querySelectorAll("img[data-ps3d]")) {
+      if (MOUNTED.has(img)) continue;
+      const rec = { t0: performance.now() };
+      MOUNTED.set(img, rec);
+      try {
+        if (getComputedStyle(img.parentElement).position === "static") img.parentElement.style.position = "relative";
+        const host = over(img);
+        const stage = await PS3D.stage(host, { buffer: img.dataset.ps3d, room: true });
+        stage.set({ ...JSON.parse(img.dataset.ps3dOpts || "{}"), moves: JSON.parse(img.dataset.ps3dMoves || "[]"), said: JSON.parse(img.dataset.ps3dSaid || "[]") });
+        rec.stage = stage; img.style.visibility = "hidden";
+        const tick = () => { if (!img.isConnected) { stage.dispose(); return; } stage.seek((performance.now() - rec.t0) / 1000); requestAnimationFrame(tick); };
+        requestAnimationFrame(tick);
+      } catch (e) { MOUNTED.delete(img); console.warn("3D player:", e); }
+    }
+  };
+
+  // ---- inside a scene that is being rendered: the studio's renderer drives it with hf-seek ------------------------------------
+  /** Called from a scene's own script: sources and models are inside the page (base64). */
+  PS3D.boot = (srcs64, models64) => {
+    const dec = (b) => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+    const open = async (b) => new Uint8Array(await new Response(new Blob([dec(b)]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());   // (squeezed, to fit the renderer)
+    const txt = async (b) => new TextDecoder().decode(await open(b));
+    const stages = [];
+    const ready = (async () => {
+      const srcs = { three: await txt(srcs64.three), gltf: await txt(srcs64.gltf), bgu: await txt(srcs64.bgu) };
+      for (const img of document.querySelectorAll("img[data-ps3d]")) {
+        const b64 = models64[img.dataset.ps3d];
+        if (!b64) continue;
+        const host = over(img);
+        const u = await open(b64), stage = await PS3D.stage(host, { buffer: u.buffer, srcs, room: true });
+        stage.set({ ...JSON.parse(img.dataset.ps3dOpts || "{}"), moves: JSON.parse(img.dataset.ps3dMoves || "[]"), said: JSON.parse(img.dataset.ps3dSaid || "[]") });
+        img.style.visibility = "hidden"; stages.push(stage);
+      }
+    })();
+    (window.__hf = window.__hf || {}).buildReady = window.__hf.buildReady || {};
+    window.__hf.buildReady.ps3d = ready;
+    let last = 0;
+    window.addEventListener("hf-seek", (e) => { last = e.detail.time; for (const s of stages) s.seek(last); });
+    ready.then(() => { for (const s of stages) s.seek(last); });
+  };
+})();

@@ -71,6 +71,9 @@ final class VoiceStudio {
 
     /** The studio's working files older than a day: takes and previews nobody saved. */
     static void tidy() {
+        synchronized (Store.LOCK) {   // (2026-12-03) recordings saved before they said where they came from
+            for (Map<String, Object> a : Store.AUDIO.values()) if (!U.truthy(a, "source") && U.list(a.get("tags")).contains("user recording")) from(a);
+        }
         Path d = dir();
         if (!Files.isDirectory(d)) return;
         long cut = System.currentTimeMillis() - 24L * 3600 * 1000;
@@ -276,6 +279,13 @@ final class VoiceStudio {
         return out;
     }
 
+    /** A voice made here says so (Source: where it came from). Under the lock. */
+    private static void from(Map<String, Object> a) {
+        if (a == null) return;
+        a.put("source", "voice studio");
+        Store.writeJson(Library.audioDir().resolve(U.str(a, "id") + ".json"), a);
+    }
+
     /** The plan rendered and kept: in Catalog → Audios as a voiceover, and as a scene's voice when one is named. */
     static Api.Resp save(Map<String, Object> body) throws IOException, InterruptedException {
         String name = U.str(body, "name").strip();
@@ -292,12 +302,13 @@ final class VoiceStudio {
         Map<String, Object> studio = keep(plan);   // its takes and settings, to open it again as it was
         if (scene) {
             Api.Resp r = Voice.attachOwn(U.str(body, "reel"), U.str(body, "clip"), out, "recording", name, tags);
-            if (r.status() == 200) synchronized (Store.LOCK) { keepPlan(U.str(U.map(U.map(r.body()).get("audio")), "id"), studio); }
+            if (r.status() == 200) synchronized (Store.LOCK) { String id = U.str(U.map(U.map(r.body()).get("audio")), "id"); keepPlan(id, studio); from(Store.AUDIO.get(id)); }
             return r;
         }
         synchronized (Store.LOCK) {
             Map<String, Object> a = Library.keepAudio(out, name, "voice", tags, "Recorded in the voice studio");
             keepPlan(U.str(a, "id"), studio);
+            from(a);
             return Api.Resp.ok(U.obj("audio", Library.audioOut(a)));
         }
     }

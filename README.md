@@ -495,7 +495,7 @@ Every list in the Catalog (and Catalog → Images and Audio) is **one list of ca
 
 **Characters go on across a cut** (2026-12-01): when the next scene has the same character card (and, by default, keeps the place), its looping moves carry on from where they were, with no still second and no snap at the cut. Each character chooses in the clip editor → Images → its **Across cuts** tab: when the place carries on (default), at any cut, or start fresh. A character with no way in starts its loops at once. The clip editor's **Images** now shows one character or thing at a time (**Showing**), with its tabs: Picture, Look and Across cuts (things: Picture and Look).
 
-**Change a drawing after it's made** (2026-12-01): ✎ Edit on an SVG in Catalog → Images has a **Drawing desk** tab. **Open on the drawing desk** puts it back on the desk as drawn (a character's parts on their layers, its joints kept); **Save changes** gives the same picture the new drawing, and **Undo the last change** puts the one before back. **＋ Add expressions** gives a character its eyebrow, eye and mouth expressions in one go (a skeleton-built one), or opens the desk on Expressions for a face drawn another way.
+**Change a drawing after it's made** (2026-12-01; moved 2026-12-03): ✎ Edit on an SVG in Catalog → Images → **Variants**: 🎨 on the ★ default card opens the picture itself (🙂 adds expressions, ↶ undoes the last change). **🎨** puts it back on the desk as drawn (a character's parts on their layers, its joints kept); **Save changes** gives the same picture the new drawing, and **Undo the last change** puts the one before back. **＋ Add expressions** gives a character its eyebrow, eye and mouth expressions in one go (a skeleton-built one), or opens the desk on Expressions for a face drawn another way.
 
 **Faces that change** (2026-12-01): eyebrows (raised, angry, worried), eyes (wide, narrowed, happy, closed, looking left or right) and mouths (smile, grin, laugh, angry, shout, surprised, frown) are positions of their part (Catalog → Templates → Movable aspects). A movement's **Show a position** step shows one for a while; ready ones: Laugh, Smile, Angry, Shout, Surprised, Worried and Wince (face). Give a character one as an action at a moment of the scene. Characters built from a skeleton have them all; on the drawing board, **Expressions** adds eyebrow, eye and mouth sets.
 
@@ -1486,13 +1486,16 @@ Only this Mac can reach the studio: it listens on `127.0.0.1` and answers only t
 
 Bigger tools that not every owner needs are **add-ons**: folders in **`Pixel Studios/user-additional-features/`**. The
 studio reads them when it starts: a folder that's there is used; one that isn't leaves the studio without that tool, and
-its buttons show a pop-up saying how to get it (put its folder back, then restart with `./run.sh`, which builds it).
+its buttons, its page and its API answer say: **"Contact the app administrator to get it."** (To install one: put its
+folder back directly in `user-additional-features/`, then restart with `./run.sh`, which builds it.)
 Both start out installed.
 
 | Add-on | Folder | What it adds | On its own |
 |---|---|---|---|
 | 🎙 **Voice studio** | `voice studio/` | recording voiceovers, editing any voice, a voice card's 🎛 Effects (without it, a card keeps its effects but they aren't put on its voices: the card and the scene's voice say so) | `./start.sh` in its folder (the studio on the voice studio's own `user-data/`, only its page, port 8791) |
 | 🎨 **Drawing desk** | `drawing desk/` | ＋ Make an SVG (skeleton builders, draw a character / scene / object), Edit → Drawing desk, expressions, 🎨 Draw it for variants, its page `/addon/drawing-desk` | `./start.sh` in its folder (the studio on the desk's own `user-data/`, only the desk, port 8792) |
+| 🧊 **3D player** | `3d player/` | 3D characters (.glb) as pictures that play in scenes: **Catalog → Images → Add images → Upload files → Choose 3D models**, ✎ Edit → Movements, moved by the same movements (head, arms, forearms, legs, shins), talking and blinking with their face shapes, rendered into the video; its page `/addon/3d-player` | `./start.sh` in its folder (port 8793) |
+| 🧍 **3D characters** | `3d characters/` | **Catalog → Images → Add images → Make a 3D model → Build a character** (or `/addon/3d-characters`): body, 260 shape sliders, skin, eyes, hair, clothes and pieces; saved as a 3D model (needs the 3D player and Python 3 with numpy); ✎ Edit reopens it | `./start.sh` in its folder (port 8787) |
 
 Each folder has its own `README.md`, an `addon.json` (its id, name, server class, page scripts and styles), its page
 files (`page/`), and its server code (`server/`, built with the studio). An add-on's page can also
@@ -1501,9 +1504,9 @@ folder (like the studio's): yours, and not part of the project's history. It kee
 media and versions of what you save): start.sh starts the studio with `PIXEL_STUDIOS_TOOL=<id>`, which skips the
 example projects, captions, guides, instructions and the studio's own jobs.
 
-**Add → Free online libraries** (2026-12-03): in ＋ Add images / audio / videos, the free online libraries (open APIs)
+**Add → Online libraries** (2026-12-03): in ＋ Add images / audio / videos, the online libraries (open APIs)
 are one tab with a card each (images: Wikimedia Commons, Openverse, LottieFiles; audio: Openverse; videos: Wikimedia
-Commons); a card opens that library's search, and **← All free libraries** goes back.
+Commons); a card opens that library's search, and **← All libraries** goes back.
 
 **The drawing desk's ready-made shapes** (2026-12-03) are packs in its folder: `drawing desk/user-readymade-shapes/<pack
 name>.json` (one file per pack, each shape's SVG inside it), read each time the desk opens, in the studio or with its start.sh. It comes
