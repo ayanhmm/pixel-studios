@@ -5865,12 +5865,12 @@ def t_addons(ctx):
         for method, path in (("POST", "/api/agent-scripts"), ("POST", "/api/agent-scripts/refresh")):
             stc, d = call_on(port, method, path, {"title": "x"})
             d = json.loads(d) if isinstance(d, str) else d
-            assert stc == 404 and d["error"] == "Agent cannot connect. Ask the administrator.", (path, stc, d)
+            assert stc == 404 and d["error"].startswith("Agent autopilot cannot connect.") and d["error"].endswith("Ask the administrator."), (path, stc, d)
         assert "agent_scripts" not in s2["config"], s2["config"]
         for path in ("/api/docs/agents", "/api/agent-scripts"):
             stc, d = call_on(port, "GET", path)
             d = json.loads(d) if isinstance(d, str) else d
-            assert stc == 404 and d["error"] == "Agent cannot connect. Ask the administrator.", (stc, d)
+            assert stc == 404 and d["error"].startswith("Agent autopilot cannot connect.") and d["error"].endswith("Ask the administrator."), (stc, d)
         for path in ("/api/instructions/samples", "/api/styles/samples"):
             stc, d = call_on(port, "GET", path)
             assert stc == 200 and (json.loads(d) if isinstance(d, str) else d)["samples"] == [], (path, stc, d)
@@ -5884,6 +5884,212 @@ def t_addons(ctx):
         os.killpg(proc.pid, signal.SIGTERM)
         proc.wait(15)
         log.close()
+
+
+NO_PUBLISH = "Publishing cannot connect. Ask the administrator."
+
+
+def publishing_variant(ctx, name, platforms, seed, check):
+    """The studio built (run.sh) with only these publishing platforms (None: no publishing folder at all), beside the agent
+    autopilot, on a copy of the seeded data; check(port, data, state) while it runs."""
+    base = Path(ctx["data"]).parent / ("publishing-" + name)
+    addons, app, data = base / "addons", base / "app", base / "data"
+    real = ROOT / "user-additional-features"
+    shutil.copytree(real / "agent autopilot", addons / "agent autopilot")
+    if platforms is not None:
+        shutil.copytree(real / "publishing", addons / "publishing", ignore=shutil.ignore_patterns("user-accessible-dashboards"))
+        for p in platforms:
+            shutil.copytree(real / "publishing" / "user-accessible-dashboards" / p, addons / "publishing" / "user-accessible-dashboards" / p)
+    app.mkdir(parents=True)
+    shutil.copytree(ROOT / "src", app / "src")
+    shutil.copy(ROOT / "run.sh", app / "run.sh")
+    shutil.copytree(seed, data)
+    port = 8781
+    if call_on(port, "GET", "/api/state")[0] != 0:
+        raise AssertionError(f"port {port} is busy")
+    env = {**os.environ, "PIXEL_STUDIOS_ADDONS": str(addons), "PIXEL_STUDIOS_APP": str(ROOT), "PIXEL_STUDIOS_DATA": str(data),
+           "PIXEL_STUDIOS_PORT": str(port), "PIXEL_STUDIOS_SETTINGS": str(Path(ctx["data"]).parent / "settings.txt"), "PIXEL_STUDIOS_FAST_SCHEDULE": "1"}
+    subprocess.run([str(app / "run.sh"), "--build-only"], env=env, check=True, capture_output=True, timeout=300)
+    log = open(base / "server.log", "w")
+    proc = subprocess.Popen(["java", "-cp", str(app / "build/classes"), "pixelstudios.Main"], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+    try:
+        wait(lambda: call_on(port, "GET", "/api/state")[0] == 200 or proc.poll() is not None, name + " publishing server start", 120)
+        check(port, data, call_on(port, "GET", "/api/state")[1])
+    finally:
+        os.killpg(proc.pid, signal.SIGTERM)
+        proc.wait(15)
+        log.close()
+    shutil.rmtree(app, ignore_errors=True)
+
+
+def page_text(port, path):
+    """A page as headless Chrome draws it (its DOM), or None without Google Chrome."""
+    if not Path(CHROME).exists():
+        return None
+    prof = Path(tempfile.mkdtemp(prefix="pixelstudios-chrome-"))
+    try:
+        r = subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
+                            f"--user-data-dir={prof}", "--virtual-time-budget=8000", "--dump-dom", f"http://127.0.0.1:{port}{path}"],
+                           capture_output=True, text=True, timeout=120)
+    finally:
+        shutil.rmtree(prof, ignore_errors=True)
+    return r.stdout
+
+
+def t_publishing_addon(ctx):
+    """2026-12-04 (Ayan): all publishing is an add-on (publishing/, a folder per platform). Absent, or with one platform
+    only: it still builds; the missing places and routes say so; schedules that come due are marked failed; Mark as
+    posted, thumbnails and posting history keep working; sign-ins stay untouched."""
+    real = ROOT / "user-additional-features" / "publishing"
+    root_settings = (ROOT / "settings.txt").read_text()
+    for folder, keys in (("instagram", ("graphApi", "graphUpload", "graphVersion")), ("youtube", ("googleAuth", "googleToken", "googleRevoke", "youtubeScopes", "youtubeApi", "youtubeUpload", "youtubeThumbnail", "youtubeWatchUrl", "youtubeShortsUrl"))):
+        own = (real / "user-accessible-dashboards" / folder / "settings.txt").read_text()
+        for k in keys:
+            assert re.search(rf"^{k} = ", own, re.M) and not re.search(rf"^{k} *=", root_settings, re.M), k
+    ids = {a["id"] for a in state()["addons"] if not a.get("problem")}
+    assert {"publishing", "publishing-instagram", "publishing-youtube"} <= ids, ids
+    # data as the whole studio leaves it: an account on each, a video posted on Instagram, one scheduled on YouTube
+    ig = ig_account("Addon page", "4242")["id"]
+    yt_signin("GOODCODE")
+    yt = next(c for c in state()["accounts"]["youtube"] if c["channel_title"] == "Test Channel")["id"]
+    p = ok("/api/projects", {"name": "Addon publishing", "site": "kling", "accounts": {"instagram": [ig], "youtube": [yt]},
+                             "caption_template": "{title} #addon", "yt_title_template": "T {title}", "yt_privacy": "unlisted"})
+    r = new_reel(p["id"], "Addon video", ("a",))
+    import_and_wait(r, 0, ctx["videos"]["tall"])
+    built(r)
+    ok(f"/api/reels/{r['id']}/publish/instagram/{ig}/upload")
+    assert posted(r["id"], "instagram", ig)["state"] == "posted"
+    ok(f"/api/reels/{r['id']}/publish/youtube/{yt}/schedule", {"at": (datetime.datetime.now().astimezone() + datetime.timedelta(hours=2)).isoformat(timespec="seconds")})
+    r2 = new_reel(p["id"], "Addon second", ("a",))
+    import_and_wait(r2, 0, ctx["videos"]["tall"])
+    built(r2)
+    ok(f"/api/reels/{r2['id']}/publish/instagram/{ig}/schedule", {"at": (datetime.datetime.now().astimezone() + datetime.timedelta(hours=2)).isoformat(timespec="seconds")})
+    folder, folder2 = reel(r["id"])["folder"], reel(r2["id"])["folder"]
+    seed = Path(ctx["data"]).parent / "publishing-seed"
+    shutil.copytree(ctx["data"], seed, ignore=shutil.ignore_patterns("versions", "bin", "exports", "*.tmp"))
+    for rid in (r["id"], r2["id"]):
+        ok(f"/api/reels/{rid}", method="DELETE")
+    ok(f"/api/projects/{p['id']}", method="DELETE")
+    for pl, aid in (("instagram", ig), ("youtube", yt)):
+        if pl == "instagram":
+            ok(f"/api/accounts/{pl}/{aid}", method="DELETE")
+    # both schedules are an hour overdue in the copy (an add-on that's there says "wasn't running"; it never uploads late)
+    for f, pl, aid in ((folder, "youtube", yt), (folder2, "instagram", ig)):
+        rec = seed / "work" / "reels" / f / "publish" / pl / f"{aid}.json"
+        d = json.loads(rec.read_text())
+        d["schedule"]["at"] = (datetime.datetime.now().astimezone() - datetime.timedelta(hours=1)).isoformat(timespec="seconds")
+        rec.write_text(json.dumps(d))
+    signins = {f.relative_to(seed): f.read_bytes() for f in list((seed / "accounts").rglob("*.json")) + [seed / "youtube-client.json"]}
+
+    def parsed(res):
+        return res[0], json.loads(res[1]) if isinstance(res[1], str) and res[1].startswith("{") else res[1]
+
+    def gone(port, *routes):
+        for method, path, body in routes:
+            st, d = parsed(call_on(port, method, path, body))
+            assert st == 404 and d == {"error": NO_PUBLISH}, (method, path, st, d)
+
+    def routes(pl, aid, rid):
+        base = f"/api/reels/{rid}/publish/{pl}/{aid}"
+        out = [("POST", base, {"caption": "x"}), ("POST", base + "/upload", {}), ("POST", base + "/schedule", {"at": "2027-01-01T10:00:00+05:30"}),
+               ("POST", base + "/forget", {}), ("POST", base + "/stats", {}), ("POST", f"/api/publish/{pl}/stats", {}),
+               ("POST", f"/api/publish/{pl}/{aid}/stats", {}), ("POST", f"/api/accounts/{pl}", {"name": "x"}),
+               ("POST", f"/api/accounts/{pl}/{aid}", {"name": "x"}), ("POST", f"/api/accounts/{pl}/{aid}/test", {}), ("DELETE", f"/api/accounts/{pl}/{aid}", None)]
+        if pl == "youtube":
+            out += [("POST", "/api/youtube/client", {"client_id": "x"}), ("POST", f"/api/accounts/youtube/{aid}/signin", {})]
+        else:
+            out += [("GET", "/api/docs/instagram", None)]
+        return out
+
+    def record(port, rid, pl, aid):
+        return parsed(call_on(port, "GET", f"/api/reels/{rid}"))[1]["publish"][pl][aid]
+
+    def came_due(port, rid, pl, aid, words):
+        x = wait(lambda: (lambda x: x if not x.get("schedule") else None)(record(port, rid, pl, aid)), "the overdue schedule", 30)
+        assert x["state"] == "failed" and words in x["error"] and x["error"].startswith("Scheduled for "), x
+
+    def unchanged(data, platform=""):   # (the platform whose files must be as they were; "" = every sign-in)
+        for rel, b in signins.items():
+            if platform in str(rel):
+                assert (data / rel).read_bytes() == b, f"a sign-in file changed: {rel.parts[0]}"
+
+    def history_and_marking(port, data, s):
+        x = record(port, r["id"], "instagram", ig)
+        assert x["state"] == "posted" and x["media_id"] == "MEDIA42" and x["sent"]["caption"] == "Addon video #addon", x
+        assert next(a for a in s["accounts"]["instagram"] if a["id"] == ig)["label"] == "Addon page"
+        base = f"/api/reels/{r['id']}/publish/youtube/{yt}/mark"
+        st, d = parsed(call_on(port, "POST", base, {"posted": True, "url": "https://www.youtube.com/watch?v=BYHAND"}))
+        assert st == 200 and d["publish"]["youtube"][yt]["state"] == "posted" and d["publish"]["youtube"][yt]["manual"] is True, (st, d)
+        assert "error" not in d["publish"]["youtube"][yt]
+        st, d = parsed(call_on(port, "POST", base, {"posted": False}))
+        assert st == 200 and d["publish"]["youtube"][yt]["state"] == "ready", (st, d)
+        st, d = parsed(call_on(port, "POST", f"/api/reels/{r['id']}", {"posted": {"where": "elsewhere"}}))
+        assert st == 200 and d["posted"]["where"] == "elsewhere", (st, d)
+        st, d = parsed(call_on(port, "POST", f"/api/reels/{r['id']}/thumbnail", {"frame": 0.5}))
+        assert st == 200 and (data / d["thumb"]["file"]).exists(), (st, d)
+
+    def absent(port, data, s):
+        assert [a["id"] for a in s["addons"]] == ["agent-autopilot"] and "youtube_client" not in s, s["addons"]
+        came_due(port, r["id"], "youtube", yt, NO_PUBLISH)
+        came_due(port, r2["id"], "instagram", ig, NO_PUBLISH)
+        on_disk = json.loads((data / "work" / "reels" / folder / "publish" / "youtube" / f"{yt}.json").read_text())
+        assert on_disk["status"] == "error" and NO_PUBLISH in on_disk["error"] and "schedule" not in on_disk, on_disk
+        v = parsed(call_on(port, "GET", f"/api/reels/{r['id']}"))[1]
+        assert "youtube_kind" not in v and "details" not in v["publish"]["instagram"][ig], v["publish"]
+        assert call_on(port, "GET", "/api/outline")[0] == 200
+        gone(port, *routes("instagram", ig, r["id"]), *routes("youtube", yt, r["id"]), ("POST", "/api/connections/check", {}))
+        st, page = call_on(port, "GET", "/?state=x&code=y")
+        assert st == 404 and NO_PUBLISH in str(page), (st, page)
+        assert call_on(port, "GET", "/addons/publishing/page/publishing.js")[0] == 404
+        history_and_marking(port, data, s)
+        # a project saved meanwhile keeps its publishing settings and accounts
+        st, d = parsed(call_on(port, "POST", "/api/projects", {"id": p["id"], "name": "Renamed", "yt_privacy": "nonsense"}))
+        assert st == 200 and d["yt_privacy"] == "unlisted" and d["caption_template"] == "{title} #addon" and d["accounts"] == {"instagram": [ig], "youtube": [yt]}, (st, d)
+        # an agent's script still makes its video, and its captions wait in the records
+        st, d = parsed(call_on(port, "POST", "/api/agent-scripts", {"title": "Addon script", "project": p["id"], "caption": "kept caption", "youtube_title": "Kept title"}))
+        assert st == 200, (st, d)
+        st, made = parsed(call_on(port, "POST", f"/api/agent-scripts/{d['name']}/create", {}))
+        assert st == 200, (st, made)
+        kept = data / "work" / "reels" / made["folder"] / "publish"
+        assert json.loads((kept / "instagram" / f"{ig}.json").read_text())["caption"] == "kept caption"
+        assert json.loads((kept / "youtube" / f"{yt}.json").read_text())["title"] == "Kept title"
+        for path in ("/dash-instagram", "/dash-youtube", "/help-instagram"):
+            html_ = page_text(port, path)
+            if html_ is not None:
+                assert NO_PUBLISH in html_ and "Publishing sends your finished videos" in html_ and 'data-nav="dash-instagram"' in html_ and 'data-nav="dash-youtube"' in html_, path
+        unchanged(data)
+
+    def only(here, there, here_id, there_id, here_rid, there_rid):
+        def check(port, data, s):
+            on = {a["id"] for a in s["addons"] if not a.get("problem")}
+            assert on == {"agent-autopilot", "publishing", "publishing-" + here}, on
+            assert ("youtube_client" in s) == (here == "youtube")
+            assert "connected" in next(a for a in s["accounts"][here] if a["id"] == here_id)
+            assert "connected" not in next(a for a in s["accounts"][there] if a["id"] == there_id)
+            came_due(port, there_rid, there, there_id, NO_PUBLISH)
+            came_due(port, here_rid, here, here_id, "wasn't running")
+            gone(port, *routes(there, there_id, r["id"]))
+            st, d = parsed(call_on(port, "POST", f"/api/accounts/{here}/{here_id}/test", {}))
+            assert st == 200, (st, d)
+            st, d = parsed(call_on(port, "POST", "/api/connections/check", {}))
+            assert st == 200 and here_id in d["result"] and there_id not in d["result"], (st, d)
+            st, d = parsed(call_on(port, "POST", f"/api/reels/{here_rid}/publish/{here}/{here_id}", {"reset": True}))
+            assert st == 200 and d["publish"][here][here_id]["details"], (st, d)
+            if here == "instagram":
+                st, d = parsed(call_on(port, "GET", "/api/docs/instagram"))
+                assert st == 200 and "instagram_business_account" in d["text"], st
+            history_and_marking(port, data, s)
+            shown, hidden = page_text(port, f"/dash-{here}"), page_text(port, f"/dash-{there}")
+            if shown is not None:
+                assert NO_PUBLISH not in shown.split('<main id="main">')[1].split("</main>")[0] and 'id="acct-add"' in shown, here
+                assert NO_PUBLISH in hidden and 'id="acct-add"' not in hidden, there
+            unchanged(data, there)
+        return check
+
+    publishing_variant(ctx, "none", None, seed, absent)
+    publishing_variant(ctx, "youtube", ["youtube"], seed, only("youtube", "instagram", yt, ig, r["id"], r2["id"]))
+    publishing_variant(ctx, "instagram", ["instagram"], seed, only("instagram", "youtube", ig, yt, r2["id"], r["id"]))
+    shutil.rmtree(seed, ignore_errors=True)
 
 
 def make_test_glb(ctx):
@@ -6243,7 +6449,7 @@ GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, 
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide, "guides": t_guides, "review_fixes": t_review_fixes, "examples_kept": t_examples_kept, "review_fixes_2": t_review_fixes_2, "damaged_scene": t_damaged_scene, "review_fixes_3": t_review_fixes_3, "review_fixes_4": t_review_fixes_4, "page_checks": t_page_checks, "studio_requests_dec2": t_studio_requests_dec2, "voice_studio": t_voice_studio, "video_doc_voices": t_video_doc_voices, "variants": t_variants, "variants_migrate": t_variants_migrate, "faces": t_faces, "faces_migrate": t_faces_migrate, "addons": t_addons, "addons_3d": t_addons_3d, "movement_types": t_movement_types, "tool_only": t_tool_only}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide, "guides": t_guides, "review_fixes": t_review_fixes, "examples_kept": t_examples_kept, "review_fixes_2": t_review_fixes_2, "damaged_scene": t_damaged_scene, "review_fixes_3": t_review_fixes_3, "review_fixes_4": t_review_fixes_4, "page_checks": t_page_checks, "studio_requests_dec2": t_studio_requests_dec2, "voice_studio": t_voice_studio, "video_doc_voices": t_video_doc_voices, "variants": t_variants, "variants_migrate": t_variants_migrate, "faces": t_faces, "faces_migrate": t_faces_migrate, "addons": t_addons, "publishing_addon": t_publishing_addon, "addons_3d": t_addons_3d, "movement_types": t_movement_types, "tool_only": t_tool_only}
 
 
 # ================================================================ runner

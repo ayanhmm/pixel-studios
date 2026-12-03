@@ -8,8 +8,8 @@ const ctx = { console, ADDONS: {}, S: { images: [] }, document: { addEventListen
 ctx.window = ctx;
 vm.createContext(ctx);
 for (const f of ["ps3d.js", "3d-player.js"]) vm.runInContext(fs.readFileSync(path.join(__dirname, "../user-additional-features/3d player/page", f), "utf8"), ctx, { filename: f });
-vm.runInContext("this.t = { p3Plan, p3IsWalk, p3Grown, PS3D }", ctx);
-const { p3Plan, p3IsWalk, p3Grown, PS3D } = ctx.t, of = (id) => movements.find((m) => m.id === id);
+vm.runInContext("this.t = { p3Plan, p3IsWalk, p3Grown, p3Soft, PS3D }", ctx);
+const { p3Plan, p3IsWalk, p3Grown, p3Soft, PS3D } = ctx.t, of = (id) => movements.find((m) => m.id === id);
 
 const built = (sliders, maker = "3d-characters") => ({ pixelstudios: { maker, spec: { sliders } } });
 assert(PS3D.grownUp(built({ age: 25 })) && PS3D.grownUp(built({ age: 60 })) && PS3D.grownUp(built({})));   // (no age said: built at 25)
@@ -34,4 +34,5 @@ assert(builtIn(way("m3d-walk-right", true, { from: 9, to: 12 })).length === 1, "
 // a key that leaves a value out is at 0 there (the form leaves zeros out)
 const keys = [{ at: 0 }, { at: 0.5, deg: 30, ease: "linear" }, { at: 1, ease: "linear" }];
 assert(PS3D.keyAt(keys, 0, "deg") === 0 && Math.abs(PS3D.keyAt(keys, 0.25, "deg") - 15) < 1e-9 && PS3D.keyAt(keys, 1, "deg") === 0);
+assert(PS3D.GROWN.test("cigarette") && p3Soft([{ part: "arm-r" }, { part: "cigarette" }]), "a cigarette is for grown-ups only");
 console.log("3D player rules ok");

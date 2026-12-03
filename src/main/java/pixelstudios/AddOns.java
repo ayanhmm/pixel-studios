@@ -4,10 +4,12 @@ import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
 
 /**
  * Add-ons (2026-12-03, Ayan): bigger tools not every owner needs live in folders of their own, in
@@ -69,6 +71,59 @@ final class AddOns {
     }
 
     record Found(String url, String name, String ext) {}
+
+    /** What the studio asks of a platform videos are posted to (2026-12-04, Ayan): a folder of its own in the publishing
+     *  add-on (publishing/user-accessible-dashboards/<platform>/). Without it the studio keeps the platform's name, its
+     *  accounts and what was posted; everything else there says {@link #NO_PUBLISH}. */
+    interface Platform {
+        /** Which one: an id of {@link Store#PLATFORMS}. */
+        String platform();
+        /** A post record's own settings (its caption, title…): kept when the post is forgotten or marked by hand. */
+        List<String> recordFields();
+        /** What would be sent for a video to one account. */
+        Map<String, Object> details(Map<String, Object> reel, String accountId);
+        /** The part of those that lists of videos carry (GET /api/outline). */
+        default Map<String, Object> brief(Map<String, Object> details) { return Map.of(); }
+        /** Why this built video can't go there, or "". */
+        default String unsuitable(Map<String, Object> reel) { return ""; }
+        /** What it adds to a video as the page gets it (out, its publish records already in it). */
+        default void decorate(Map<String, Object> reel, Map<String, Object> out) {}
+        /** What the page may see of one of its accounts (never tokens or secrets), added to the studio's names for it. */
+        default void account(Map<String, Object> account, Map<String, Object> out) {}
+        /** What it adds to the state the page gets. */
+        default Map<String, Object> state() { return Map.of(); }
+        /** Its settings of a project, and those of them that are text. */
+        default List<String> projectFields() { return List.of(); }
+        default List<String> projectText() { return List.of(); }
+        /** The studio's project setting they're written after (a project's file keeps one order). */
+        default String projectFieldsAfter() { return "thumb_pool"; }
+        /** Why its settings in a New/Edit project body can't be used (the whole message), or null. */
+        default String projectError(Map<String, Object> body) { return null; }
+        /** Its settings from a project document into the body, each checked; note(key, what's wrong) for one left out. */
+        default void importProject(Map<String, Object> in, Map<String, Object> body, BiConsumer<String, String> note) {}
+        /** An outside sign-in sent the browser back (/?state=…): the page to show, or null when it isn't its own. */
+        default byte[] signInReturn(Map<String, String> query) { return null; }
+    }
+
+    /** The publishing add-on's: a post scheduled for the studio is due (the schedule is already taken off its record;
+     *  call under the lock; the record is saved after). */
+    interface Scheduler { void postDue(Map<String, Object> reel, String platform, String accountId, OffsetDateTime at, double now); }
+
+    /** What a missing publishing add-on, or a missing platform of it, says (2026-12-04, Ayan). */
+    static final String NO_PUBLISH = "Publishing cannot connect. Ask the administrator.";
+
+    /** The installed platforms (none without the publishing add-on itself). */
+    static List<Platform> platforms() {
+        List<Platform> out = new ArrayList<>();
+        if (has("publishing")) for (AddOn a : ON.values()) if (a.problem() == null && a.server() != null && a.server() instanceof Platform p) out.add(p);
+        return out;
+    }
+
+    /** That platform's add-on, or null when it (or publishing) isn't installed. */
+    static Platform platform(String id) {
+        for (Platform p : platforms()) if (p.platform().equals(id)) return p;
+        return null;
+    }
 
     /** The installed open APIs' searches, in their order. */
     static List<Map<String, Object>> searches() {
@@ -168,7 +223,7 @@ final class AddOns {
     static void start() { for (AddOn a : ON.values()) if (a.server() != null) try { a.server().start(); } catch (RuntimeException e) { System.err.println("Add-on " + a.id() + ": " + e.getMessage()); } }
 
     /** What a missing agent-autopilot add-on says (2026-12-03, Ayan). */
-    static final String NO_AGENT = "Agent cannot connect. Ask the administrator.";
+    static final String NO_AGENT = "Agent autopilot cannot connect. With it, an AI agent can write your scripts, build your videos and manage your library for you. Ask the administrator.";
 
     /** The instructions AI agents read (the agent autopilot add-on's agents/ folder), or null when it isn't installed. */
     static Path agentDocs() { return has("agent-autopilot") ? folder("agent-autopilot").resolve("agents") : null; }

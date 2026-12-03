@@ -15,17 +15,12 @@ import java.util.Set;
 public final class Config {
     private Config() {}
 
-    public static final List<String> KEYS = List.of("graphApi", "graphUpload", "graphVersion", "googleAuth", "googleToken",
-            "googleRevoke", "youtubeScopes", "youtubeApi", "youtubeUpload", "youtubeWatchUrl", "youtubeShortsUrl");
-
     public static Path APP, STATIC, DEFAULTS, SETTINGS_TXT, UD;
     public static int PORT;
     /** (2026-12-03, Ayan) One add-on on its own (its start.sh: "voice-studio", "drawing-desk"): its user-data/ keeps only
      *  what that tool uses, so no example projects, captions, guides or instructions, and none of the studio's own jobs. */
     public static String TOOL = "";
     public static boolean tool() { return !TOOL.isEmpty(); }
-    /** YouTube upload piece size: a multiple of 256 KB (PIXEL_STUDIOS_CHUNK only for tests). */
-    public static int CHUNK;
     private static final Map<String, String> VALUES = new LinkedHashMap<>();
     /** Built-in sites, in file order: id -> site. */
     public static final Map<String, Map<String, Object>> BUILTIN_SITES = new LinkedHashMap<>();
@@ -39,10 +34,10 @@ public final class Config {
         SETTINGS_TXT = Path.of(env("PIXEL_STUDIOS_SETTINGS", APP.resolve("settings.txt").toString()));   // override only for tests
         UD = Path.of(env("PIXEL_STUDIOS_DATA", APP.resolve("user-data").toString())).toAbsolutePath().normalize();
         TOOL = env("PIXEL_STUDIOS_TOOL", "");
-        CHUNK = Integer.parseInt(env("PIXEL_STUDIOS_CHUNK", String.valueOf(8 * 1024 * 1024)));
         if (!Files.exists(SETTINGS_TXT)) fail("Missing " + SETTINGS_TXT);
         read(SETTINGS_TXT, false);
-        // an add-on's own settings.txt (the open APIs' addresses and Connections cards), the studio's own lines winning
+        // an add-on's own settings.txt (the open APIs' addresses and Connections cards, each publishing platform's addresses),
+        // the studio's own lines winning
         for (Path f : AddOns.folders()) if (Files.isRegularFile(f.resolve("settings.txt"))) read(f.resolve("settings.txt"), true);
         String port = env("PIXEL_STUDIOS_PORT", VALUES.getOrDefault("port", "8765"));
         PORT = Integer.parseInt(port.isEmpty() ? "8765" : port);
@@ -99,9 +94,6 @@ public final class Config {
         System.err.println(msg);
         System.exit(1);
     }
-
-    /** Where Google sends the browser back after YouTube sign-in (a "Desktop app" loopback address). */
-    public static String redirectUri() { return "http://127.0.0.1:" + PORT; }   // Google sign-in comes back to the loopback address
 
     /** The name the studio is opened at (settings.txt "host"): any name ending in .localhost is this Mac, no setup needed. */
     public static String host() { String h = VALUES.getOrDefault("host", "pixelstudios.localhost").strip(); return h.isEmpty() ? "pixelstudios.localhost" : h; }

@@ -1,0 +1,19 @@
+# Publishing to Instagram (add-on)
+
+The Instagram dashboard: accounts connected with a user ID and token, Reels, scheduling (the studio posts at the time)
+and stats.
+
+```
+addon.json
+settings.txt                       Instagram's API addresses and Graph API version
+docs/CONNECT-INSTAGRAM.md          the step-by-step guide (⚙ ▾ → How to use → Connect Instagram)
+server/InstagramAddOn.java         the caption; project setting; adding and changing accounts; the guide
+server/Instagram.java              the Instagram Graph API: check, upload, stats
+page/instagram.js                  its parts of the pages
+```
+
+## How to
+
+**Connect an account:** follow the guide, then Dashboards → Instagram → ＋ Add account → user ID and token → Add & test.
+Each account is kept in `user-data/accounts/instagram/`. Renew its token about every 60 days (the account's card → Save
+& test). Raise `graphVersion` in `settings.txt` about once a year.

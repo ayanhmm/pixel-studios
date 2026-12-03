@@ -83,7 +83,9 @@ public final class Api {
             if (r != null) return r;
             r = network(q);
             if (r != null) return r;
+            if (needsPublishing(q)) return Resp.err(404, AddOns.NO_PUBLISH);   // the publishing add-on, or that platform of it, isn't there
             if (!pp.isEmpty() && (pp.get(0).equals("agent-scripts") || q.is("GET", "docs", "agents"))) return Resp.err(404, AddOns.NO_AGENT);   // the agent autopilot add-on isn't there
+            if (q.method().equals("GET") && pp.size() == 2 && pp.get(0).equals("docs")) return Resp.err(404, "No such guide");
             return Resp.err(404, "No route " + q.method() + " /api/" + String.join("/", q.parts()));
         } finally {
             Store.DEFER.set(false);
@@ -98,104 +100,22 @@ public final class Api {
         }
     }
 
-    /** Calls that go over the network: outside the lock, so the page stays responsive. */
+    /** Calls that go over the network: outside the lock, so the page stays responsive. (The add-ons' routes, the publishing
+     *  ones among them, are asked from here too: LocalModels.network.) */
     private static Resp network(Req q) {
-        List<String> p = q.parts();
-        boolean post = q.method().equals("POST");
-        // stats: /publish/<platform>/stats (every account), /publish/<platform>/<account>/stats, /reels/<id>/publish/<platform>/<account>/stats
-        if (post && p.size() >= 3 && p.get(0).equals("publish") && Store.PLATFORMS.contains(p.get(1)) && p.get(p.size() - 1).equals("stats")
-                && p.size() <= 4) {
-            List<String> ids = null;
-            if (q.body().get("reel_ids") instanceof List<?> l) { ids = new ArrayList<>(); for (Object o : l) ids.add(String.valueOf(o)); }
-            return Publish.refreshStats(p.get(1), p.size() == 4 ? p.get(2) : null, ids);
-        }
-        if (post && p.size() == 6 && p.get(0).equals("reels") && p.get(2).equals("publish") && Store.PLATFORMS.contains(p.get(3))
-                && p.get(5).equals("stats"))
-            return Publish.refreshStats(p.get(3), p.get(4), List.of(p.get(1)));
         if (q.is("GET", "watcher")) return Resp.ok(U.obj("scans", Watcher.SCANS.get()));   // download-folder scans finished (for tests)
-        Resp lm = LocalModels.network(q);   // starting, stopping and testing local models: outside the lock
-        if (lm != null) return lm;
-        if (q.is("POST", "connections", "check")) {
-            Map<String, Object> result = Connections.checkAll();
-            return Resp.ok(U.obj("result", result, "accounts", Accounts.allOut()));
-        }
-        if (p.isEmpty() || !p.get(0).equals("accounts") || p.size() < 2 || !Store.PLATFORMS.contains(p.get(1))) return null;
-        String platform = p.get(1), id = p.size() > 2 ? p.get(2) : null;
-        try {
-            // add an Instagram account, or change one's user ID / token (then test it)
-            if (post && platform.equals("instagram") && (p.size() == 2 || (p.size() == 3 && (q.body().containsKey("ig_user_id")
-                    || U.truthy(q.body(), "access_token"))))) {
-                String aid;
-                Map<String, Object> newIg = null;
-                synchronized (Store.LOCK) {
-                    Map<String, Object> ig = id == null ? null : Accounts.get("instagram", id);
-                    if (id != null && ig == null) return Resp.err(404, "No such Instagram account.");
-                    boolean isNew = ig == null;
-                    if (isNew) ig = U.obj("id", Accounts.newId("instagram"), "name", U.str(q.body(), "name").strip(), "created", U.stamp());
-                    if (q.body().containsKey("ig_user_id")) {
-                        String uid = U.str(q.body(), "ig_user_id").strip();
-                        // (2026-12-02 #31) digits only: it goes into the Graph API's address
-                        if (!uid.matches("\\d{1,30}")) return Resp.err(400, "An Instagram user ID is a number (it usually starts with 1784)." + Instagram.WHERE_ID);
-                        ig.put("ig_user_id", uid);
-                    }
-                    if (U.truthy(q.body(), "access_token")) {
-                        String tok = U.str(q.body(), "access_token").strip();
-                        if (!tok.equals(U.str(ig, "access_token"))) ig.put("token_saved", U.stamp());   // for the "expires soon" warning
-                        ig.put("access_token", tok);
-                    }
-                    if (q.body().containsKey("name")) ig.put("name", U.str(q.body(), "name").strip());
-                    if (!U.truthy(ig, "ig_user_id") || !U.truthy(ig, "access_token"))
-                        return Resp.err(400, "An Instagram account needs its user ID (a number) and an access token.");
-                    for (Map<String, Object> other : Accounts.list("instagram"))
-                        if (!U.str(other, "id").equals(U.str(ig, "id")) && U.str(other, "ig_user_id").equals(U.str(ig, "ig_user_id")))
-                            return Resp.err(400, "That Instagram account is already here (" + U.str(Accounts.out("instagram", other), "label") + "). Edit it instead.");
-                    aid = U.str(ig, "id");
-                    if (isNew) newIg = ig;   // a new account is saved only once its ID and token work (below)
-                    else Accounts.save("instagram", ig);
-                }
-                if (newIg != null) {
-                    Map<String, Object> me;
-                    try {
-                        me = Instagram.check(Instagram.base(), U.str(newIg, "ig_user_id"), U.str(newIg, "access_token"));
-                    } catch (Net.PubError e) {
-                        return Resp.err(400, e.getMessage() + " (Nothing was saved: fix it and press Add & test again.)");
-                    }
-                    synchronized (Store.LOCK) {
-                        newIg.put("username", U.str(me, "username"));
-                        newIg.put("checked", U.stamp());
-                        Accounts.save("instagram", newIg);
-                        Accounts.linkToUnlinkedProjects("instagram", aid);
-                    }
-                    return Resp.ok(U.obj("account", Accounts.out("instagram", Accounts.get("instagram", aid)), "username", me.get("username")));
-                }
-                Map<String, Object> me;
-                try {
-                    me = Instagram.test(aid);
-                } catch (Net.PubError e) {
-                    Connections.problem("instagram", aid, e);
-                    return Resp.err(400, e.getMessage() + " (The account was saved; fix the token and press Save & test again.)");
-                }
-                return Resp.ok(U.obj("account", Accounts.out("instagram", Accounts.get("instagram", aid)), "username", me.get("username")));
-            }
-            if (post && p.size() == 4 && p.get(3).equals("test")) {
-                if (Accounts.get(platform, id) == null) return Resp.err(404, "No such account.");
-                Map<String, Object> r = platform.equals("instagram") ? Instagram.test(id) : YouTube.channel(id);
-                return Resp.ok(U.obj("account", Accounts.out(platform, Accounts.get(platform, id)), "result", r));
-            }
-            if (q.method().equals("DELETE") && p.size() == 3) {   // remove an account (YouTube: revoke the sign-in at Google first)
-                if (Accounts.get(platform, id) == null) return Resp.err(404, "No such account.");
-                if (platform.equals("youtube")) YouTube.revoke(id);
-                synchronized (Store.LOCK) {
-                    Accounts.unlinkEverywhere(platform, id);
-                    Accounts.delete(platform, id);
-                }
-                return Resp.ok(U.obj("ok", true));
-            }
-        } catch (Net.PubError e) {
-            if (id != null) Connections.problem(platform, id, e);
-            return Resp.err(400, e.getMessage());
-        }
-        return null;
+        return LocalModels.network(q);   // starting, stopping and testing local models: outside the lock
+    }
+
+    /** A publishing route whose add-on, or platform, isn't installed (nothing answered it). */
+    private static boolean needsPublishing(Req q) {
+        List<String> p = q.parts();
+        if (q.is("POST", "connections", "check")) return AddOns.platforms().isEmpty();
+        String platform = q.is("GET", "docs", "instagram") ? "instagram"
+                : p.size() >= 2 && (p.get(0).equals("publish") || p.get(0).equals("accounts")) ? p.get(1)
+                : p.size() >= 2 && p.get(0).equals("youtube") ? "youtube"
+                : p.size() >= 5 && p.get(0).equals("reels") && p.get(2).equals("publish") ? p.get(3) : "";
+        return Store.PLATFORMS.contains(platform) && AddOns.platform(platform) == null;
     }
 
     // ------------------------------------------------------------ state
@@ -286,8 +206,7 @@ public final class Api {
         st.put("generators", Generate.generators());   // what can get a scene's picture or video from a prompt (BG / Images → Generate)
         st.put("video_qualities", Videos.QUALITIES);
         st.put("accounts", Accounts.allOut());
-        st.put("youtube_client", U.obj("has_client", U.truthy(Accounts.client(), "client_id"), "client_id", U.str(Accounts.client(), "client_id"),
-                "redirect_uri", Config.redirectUri()));
+        for (AddOns.Platform p : AddOns.platforms()) st.putAll(p.state());   // (YouTube: its Google app)
         st.put("config", U.obj("watch_folders", s.get("watch_folders"), "ffmpeg_threads", s.get("ffmpeg_threads"),
                 "accept_unknown_source", s.getOrDefault("accept_unknown_source", true), "autosave", s.get("autosave"),
                 "custom_sizes", U.list(s.get("custom_sizes")), "unsaved", (long) Store.unsaved(), "saved_at", Store.savedAt(),
@@ -357,13 +276,8 @@ public final class Api {
         }
         if (q.is("GET", "ideas")) return Resp.ok(U.obj("ids", Ideas.find(q.query().getOrDefault("q", ""))));   // search all the notes
 
-        if (q.method().equals("GET") && q.parts().size() == 2 && q.parts().get(0).equals("docs") && !q.parts().get(1).equals("agents")) {   // the guides shown in Instructions (the agents' one is the agent autopilot add-on's)
-            String name = switch (q.parts().get(1)) {
-                case "human" -> "README.md";
-                case "instagram" -> "docs/CONNECT-INSTAGRAM.md";
-                default -> null;
-            };
-            if (name == null) return Resp.err(404, "No such guide");
+        if (q.is("GET", "docs", "human")) {   // the guide shown in Instructions (the other guides that are files of their own are add-ons')
+            String name = "README.md";
             Path f = Config.APP.resolve(name);
             boolean exists = Files.exists(f);
             return Resp.ok(U.obj("name", name, "text", exists ? Files.readString(f) : "",
@@ -404,37 +318,6 @@ public final class Api {
             }
             Store.writeJson(Store.settingsPath(), s);
             return Resp.ok(U.map(publicState().get("config")));
-        }
-        // ---- the Google Cloud app all YouTube channels share
-        if (q.is("POST", "youtube", "client")) {
-            String cid = U.str(body, "client_id").strip(), secret = U.str(body, "client_secret").strip();
-            if (!cid.endsWith(".apps.googleusercontent.com"))
-                return Resp.err(400, "That doesn't look like a Google OAuth client ID (it ends in .apps.googleusercontent.com).");
-            Map<String, Object> c = Accounts.client();
-            boolean changed = !U.str(c, "client_id").equals(cid);
-            if (changed) c = new LinkedHashMap<>();
-            c.put("client_id", cid);
-            if (!secret.isEmpty()) c.put("client_secret", secret);
-            if (!U.truthy(c, "client_secret")) return Resp.err(400, "Paste the app's client secret too.");
-            Accounts.saveClient(c);
-            return Resp.ok(U.obj("ok", true, "changed", changed && !Accounts.list("youtube").isEmpty()));
-        }
-        // ---- add a YouTube channel (or sign an existing one in again): returns Google's sign-in address
-        if (q.is("POST", "accounts", "youtube") || (q.method().equals("POST") && q.parts().size() == 4
-                && q.parts().get(0).equals("accounts") && q.parts().get(1).equals("youtube") && q.parts().get(3).equals("signin"))) {
-            String id = q.parts().size() == 4 ? q.parts().get(2) : null;
-            if (id != null && Accounts.get("youtube", id) == null) return Resp.err(404, "No such YouTube channel.");
-            try { return Resp.ok(U.obj("auth_url", YouTube.authUrl(id, U.str(body, "name").strip()))); }
-            catch (Net.PubError e) { return Resp.err(400, e.getMessage()); }
-        }
-        // ---- rename an account (no network)
-        if (q.method().equals("POST") && q.parts().size() == 3 && q.parts().get(0).equals("accounts") && Store.PLATFORMS.contains(q.parts().get(1))
-                && !body.containsKey("ig_user_id") && !U.truthy(body, "access_token")) {
-            Map<String, Object> a = Accounts.get(q.parts().get(1), q.parts().get(2));
-            if (a == null) return Resp.err(404, "No such account.");
-            if (body.containsKey("name")) a.put("name", U.str(body, "name").strip());
-            Accounts.save(q.parts().get(1), a);
-            return Resp.ok(U.obj("account", Accounts.out(q.parts().get(1), a)));
         }
         if (q.is("POST", "reveal-data")) {
             U.run("open", Config.UD.toString());
@@ -585,18 +468,27 @@ public final class Api {
     }
 
     // ------------------------------------------------------------ projects
-    public static final List<String> PROJECT_FIELDS = List.of("name", "topic", "description", "folder", "site", "source_url", "credit", "clip_length", "format", "prompt_prefix", "prompt_suffix",
-            "caption_template", "color", "crop", "crops", "brand", "yt_thumb_style", "trim", "times", "audio", "caption_site", "thumb_mode", "thumb_pool", "yt_title_template", "yt_description_template", "yt_tags", "yt_privacy",
-            "yt_category", "yt_made_for_kids", "yt_synthetic", "accounts", "timing_model");
-    static final List<String> PRIVACY = List.of("public", "unlisted", "private");
+    private static final List<String> OWN_FIELDS = List.of("name", "topic", "description", "folder", "site", "source_url", "credit", "clip_length", "format", "prompt_prefix", "prompt_suffix",
+            "color", "crop", "crops", "brand", "yt_thumb_style", "trim", "times", "audio", "caption_site", "thumb_mode", "thumb_pool", "accounts", "timing_model");
+    /** A project's settings: the studio's, and each installed platform's own (a missing platform's stay as they are). */
+    static List<String> projectFields() {
+        List<String> out = new ArrayList<>(OWN_FIELDS);
+        for (AddOns.Platform p : AddOns.platforms()) out.addAll(out.indexOf(p.projectFieldsAfter()) + 1, p.projectFields());
+        return out;
+    }
     /** A project's text settings: each text of at most MAX_PROJECT_TEXT characters (or null). */
-    static final List<String> PROJECT_TEXT = List.of("topic", "description", "folder", "prompt_prefix", "prompt_suffix", "caption_template", "yt_title_template", "yt_description_template", "yt_tags", "source_url", "credit");
+    static List<String> projectText() {
+        List<String> out = new ArrayList<>(List.of("topic", "description", "folder", "prompt_prefix", "prompt_suffix"));
+        for (AddOns.Platform p : AddOns.platforms()) out.addAll(p.projectText());
+        out.addAll(List.of("source_url", "credit"));
+        return out;
+    }
     static final int MAX_PROJECT_NAME = 80, MAX_PROJECT_TEXT = 5000, MAX_TITLE = 200, MAX_SCRIPT = 100_000;
 
     /** A project's name and text settings, as far as they're sent: the problem, or null. */
     static String projectError(Map<String, Object> body) {
         if (body.get("name") != null && (!(body.get("name") instanceof String s) || s.strip().length() > MAX_PROJECT_NAME)) return "Names are at most " + MAX_PROJECT_NAME + " characters";
-        for (String k : PROJECT_TEXT) if (body.get(k) != null && (!(body.get(k) instanceof String v) || v.length() > MAX_PROJECT_TEXT)) return k + " must be text (at most 5,000 characters)";
+        for (String k : projectText()) if (body.get(k) != null && (!(body.get(k) instanceof String v) || v.length() > MAX_PROJECT_TEXT)) return k + " must be text (at most 5,000 characters)";
         return null;
     }
 
@@ -763,7 +655,7 @@ public final class Api {
         if (U.truthy(body, "id") && !Store.okId(U.str(body, "id"))) return "A project's id is letters, digits, - and _ only.";   // (2026-12-02) it names its file
         String bad = projectSettingsError(body);
         if (bad == null) bad = cleanProjectCrops(body);
-        if (bad == null && body.get("yt_privacy") != null && !PRIVACY.contains(U.str(body, "yt_privacy"))) bad = "yt_privacy must be public, unlisted or private";
+        for (AddOns.Platform p : AddOns.platforms()) if (bad == null) bad = p.projectError(body);
         if (bad == null) bad = cleanProjectAccounts(body);
         return bad;
     }
@@ -856,7 +748,7 @@ public final class Api {
         for (String pl : Store.PLATFORMS) {
             List<Object> ids = new ArrayList<>();
             for (Object o : U.list(U.map(body.get("accounts")).get(pl))) {
-                if (Accounts.get(pl, String.valueOf(o)) == null) return "Unknown " + Connections.name(pl) + " account: " + o;
+                if (Accounts.get(pl, String.valueOf(o)) == null) return "Unknown " + Accounts.name(pl) + " account: " + o;
                 if (!ids.contains(String.valueOf(o))) ids.add(String.valueOf(o));
             }
             links.put(pl, ids);
@@ -883,7 +775,7 @@ public final class Api {
     /** The checked body's settings put into the project: its fields, what its videos get by default, its emotion
      *  table, lists (templates, voices, styles, audios, videos), thumbnails and folder. */
     static void applyProject(Map<String, Object> p, Map<String, Object> body) {
-        for (String k : PROJECT_FIELDS) if (body.containsKey(k)) p.put(k, body.get(k));
+        for (String k : projectFields()) if (body.containsKey(k)) p.put(k, body.get(k));
         Scenes.applyVideo(p, body);   // what its videos get by default: language, voice, subtitles, template, music mood, maker, camera, voice style and model
         if (body.containsKey("emotions")) { if (body.get("emotions") == null || U.map(body.get("emotions")).isEmpty()) p.remove("emotions"); else p.put("emotions", Voice.cleanEmotions(body.get("emotions"))); }
         Templates.applyLists(p, body, false);   // the templates it uses (its default among them)

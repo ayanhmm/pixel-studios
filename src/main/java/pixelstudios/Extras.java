@@ -3,110 +3,22 @@ package pixelstudios;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.OffsetDateTime;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 /**
- * Scheduled posting, YouTube thumbnails, and the caption &amp; hashtag library.
+ * Thumbnails, and the caption &amp; hashtag library. (Posting and scheduling are the publishing add-on's.)
  *
- * <p><b>Scheduling.</b> A post record may hold {@code schedule: {at, mode}}. mode "studio": the studio starts the upload at
- * that time (it must be running then; a post more than 15 minutes late is never sent, it's marked missed instead, because
- * posting is public). mode "youtube" (YouTube only): the video is uploaded now as private with YouTube's own publishAt, so
- * YouTube makes it public at that time even when this Mac is off.
- *
- * <p><b>Thumbnails</b> (YouTube): {@code reel.thumb = {file, kind: frame | upload | project}}, the picture in
- * images/thumbs/. A project may have a thumbnail template (a picture; the video's title is written over it). It's sent
- * after the video is uploaded; YouTube only accepts custom thumbnails from verified channels, so a refusal is noted
- * without failing the post.
+ * <p><b>Thumbnails</b>: {@code reel.thumb = {file, kind: frame | upload | project}}, the picture in images/thumbs/. A
+ * project may have a thumbnail template (a picture; the video's title is written over it). Preparing one needs no
+ * add-on; publishing to YouTube sends it after the video.
  *
  * <p><b>Library</b>: user-data/branding/library/&lt;id&gt;.json, {id, kind: caption | hashtags, name, text}.
  */
 final class Extras {
     private Extras() {}
-
-    static final long LATE_SECONDS = 15 * 60;
-    /** Tests only (PIXEL_STUDIOS_FAST_SCHEDULE=1): times may be 2 s ahead, and the clock is checked every second. */
-    static final boolean FAST = "1".equals(System.getenv("PIXEL_STUDIOS_FAST_SCHEDULE"));
-
-    // ------------------------------------------------------------ scheduling
-    static OffsetDateTime parseAt(String at) {
-        try { return OffsetDateTime.parse(at); } catch (DateTimeParseException e) { return null; }
-    }
-
-    /** POST /reels/&lt;id&gt;/publish/&lt;platform&gt;/&lt;account&gt;/schedule {at, mode?} or {cancel: true}. Under the lock. */
-    static Api.Resp schedule(Map<String, Object> reel, String platform, String account, Map<String, Object> body) {
-        Map<String, Object> rec = Publish.rec(reel, platform, account);
-        if (U.truthy(body, "cancel")) {
-            Map<String, Object> s = U.map(rec.get("schedule"));
-            if (U.str(s, "mode").equals("youtube") && U.truthy(rec, "video_id"))
-                return Api.Resp.err(400, "It's already on YouTube, set to go public at that time. Change or cancel that in YouTube Studio.");
-            rec.remove("schedule");
-            Store.savePublish(reel, platform, account);
-            return Api.Resp.ok(Model.reelOut(reel));
-        }
-        OffsetDateTime at = parseAt(U.str(body, "at"));
-        if (at == null) return Api.Resp.err(400, "at must be a date and time like 2026-12-01T18:30:00+05:30.");
-        if (at.toEpochSecond() < U.now() + (FAST ? 2 : 60)) return Api.Resp.err(400, "Pick a time at least a minute from now.");
-        if (at.toEpochSecond() > U.now() + 180L * 24 * 3600) return Api.Resp.err(400, "Pick a time within the next 6 months.");
-        String mode = U.truthy(body, "mode") ? U.str(body, "mode") : "studio";
-        if (!List.of("studio", "youtube").contains(mode) || (mode.equals("youtube") && !platform.equals("youtube")))
-            return Api.Resp.err(400, "mode must be 'studio'" + (platform.equals("youtube") ? " or 'youtube'" : "") + ".");
-        String state = Model.platformState(reel, platform, account);
-        if (state.equals("posted") || state.equals("uploading")) return Api.Resp.err(400, "It's already " + state + " there.");
-        if (state.equals("not linked")) return Api.Resp.err(400, "This video's project isn't linked to " + Connections.label(platform, account) + ".");
-        rec.put("schedule", U.obj("at", at.toString(), "mode", mode, "set", U.stamp()));
-        if (mode.equals("youtube")) {   // upload now, private until then
-            Api.Resp r = Publish.start(reel, platform, account);
-            if (r.status() != 200) { rec.remove("schedule"); Store.savePublish(reel, platform, account); }
-            return r;
-        }
-        if (rec.get("status") != null && U.str(rec, "status").equals("error")) { rec.put("status", ""); rec.put("error", ""); }
-        Store.savePublish(reel, platform, account);
-        return Api.Resp.ok(Model.reelOut(reel));
-    }
-
-    /** Every 20 seconds: start the studio-scheduled posts that are due; mark the ones missed while the studio was closed. */
-    static void startScheduler() {
-        U.daemon(() -> {
-            while (true) {
-                U.sleep(FAST ? 1 : 20);
-                try { tick(); } catch (RuntimeException e) { System.err.println("scheduler: " + e.getMessage()); }
-            }
-        });
-    }
-
-    static void tick() {
-        synchronized (Store.LOCK) {
-            double now = U.now();
-            for (Map<String, Object> reel : new ArrayList<>(Store.REELS.values()))
-                for (String p : Store.PLATFORMS)
-                    for (var e : new ArrayList<>(U.map(U.map(reel.get("publish")).get(p)).entrySet())) {
-                        Map<String, Object> rec = U.map(e.getValue());
-                        Map<String, Object> s = U.map(rec.get("schedule"));
-                        if (!U.str(s, "mode").equals("studio")) continue;
-                        OffsetDateTime at = parseAt(U.str(s, "at"));
-                        if (at == null || at.toEpochSecond() > now) continue;
-                        rec.remove("schedule");
-                        String when = at.toString().replace('T', ' ');
-                        if (now - at.toEpochSecond() > LATE_SECONDS) {
-                            rec.put("status", "error");
-                            rec.put("error", "Scheduled for " + when + ", but Pixel Studios wasn't running then, so nothing was posted. Upload it now or schedule it again.");
-                            Store.savePublish(reel, p, e.getKey());
-                            continue;
-                        }
-                        Api.Resp r = Publish.start(reel, p, e.getKey());
-                        if (r.status() != 200) {
-                            rec.put("status", "error");
-                            rec.put("error", "Scheduled for " + when + ", but it couldn't be posted: " + U.str(U.map(r.body()), "error"));
-                        }
-                        Store.savePublish(reel, p, e.getKey());
-                    }
-        }
-    }
 
     // ------------------------------------------------------------ thumbnails
     static Path thumbDir() { return Layout.dir("images").resolve("thumbs"); }

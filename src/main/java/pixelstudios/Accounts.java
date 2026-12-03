@@ -13,7 +13,9 @@ import java.util.Map;
 /**
  * Instagram accounts and YouTube channels: any number of each. One private file per account in
  * user-data/accounts/&lt;platform&gt;/&lt;account-id&gt;.json (tokens; readable only by the user, never versioned).
- * YouTube channels share one Google Cloud app (user-data/youtube-client.json): sign in once per channel.
+ * YouTube channels share one Google Cloud app (user-data/youtube-client.json). Here are the files and the names, which
+ * posting history is shown with; connecting, signing in and posting are the publishing add-on's
+ * (user-additional-features/publishing/), which is why the files stay in user-data/ (agreed with the owner).
  *
  * <p>Instagram account: id, name, ig_user_id, access_token, username, token_saved, checked, problem, created.
  * YouTube account: id, name, refresh_token, access_token, access_expires, channel_id, channel_title, checked, problem, created.
@@ -26,6 +28,14 @@ final class Accounts {
     static Path path(String platform, String id) { return dir(platform).resolve(id + ".json"); }
 
     static Path clientPath() { return Config.UD.resolve("youtube-client.json"); }
+
+    static String name(String platform) { return platform.equals("instagram") ? "Instagram" : "YouTube"; }
+
+    /** "YouTube (Nature channel)", or just the platform's name when there's no such account. */
+    static String label(String platform, String accountId) {
+        Map<String, Object> a = get(platform, accountId);
+        return a == null ? name(platform) : name(platform) + " (" + U.str(out(platform, a), "label") + ")";
+    }
 
     static String newId(String platform) { return U.newId(platform.equals("instagram") ? "ig" : "yt"); }
 
@@ -56,34 +66,16 @@ final class Accounts {
         U.deleteQuietly(path(platform, id));   // already gone: fine
     }
 
-    static Map<String, Object> client() { return U.clean(Store.readJson(clientPath(), Map.of())); }
-
-    static void saveClient(Map<String, Object> c) { Store.writeJson(clientPath(), c, true); }
-
-    static boolean connected(String platform, Map<String, Object> a) {
-        if (a == null) return false;
-        return platform.equals("instagram") ? U.truthy(a, "ig_user_id") && U.truthy(a, "access_token") : U.truthy(a, "refresh_token");
-    }
-
-    /** What the page may see: never tokens or secrets. */
+    /** What the page may see: never tokens or secrets. The names posting history is shown with, and what the platform's
+     *  add-on adds (whether it's connected, a sign-in problem…). */
     static Map<String, Object> out(String platform, Map<String, Object> a) {
         boolean ig = platform.equals("instagram");
         String handle = ig ? (U.truthy(a, "username") ? "@" + U.str(a, "username") : "") : U.str(a, "channel_title");
         String label = U.truthy(a, "name") ? U.str(a, "name") : !handle.isEmpty() ? handle : (ig ? "Instagram account" : "YouTube channel");
         Map<String, Object> o = U.obj("id", a.get("id"), "platform", platform, "name", U.str(a, "name"), "label", label, "handle", handle,
-                "connected", connected(platform, a), "checked", U.str(a, "checked"), "problem", a.get("problem"), "created", U.str(a, "created"));
-        if (ig) {
-            long age = Connections.tokenAgeDays(a);
-            o.put("ig_user_id", U.str(a, "ig_user_id"));
-            o.put("username", U.str(a, "username"));
-            o.put("token_saved", U.str(a, "token_saved"));
-            o.put("token_age_days", age);
-            o.put("token_lifetime_days", (long) Connections.IG_LIFETIME_DAYS);
-            o.put("expires_soon", U.truthy(a, "access_token") && age >= Connections.IG_WARN_DAYS);
-        } else {
-            o.put("channel_id", U.str(a, "channel_id"));
-            o.put("channel_title", U.str(a, "channel_title"));
-        }
+                "created", U.str(a, "created"));
+        AddOns.Platform p = AddOns.platform(platform);
+        if (p != null) p.account(a, o);
         return o;
     }
 
@@ -97,31 +89,6 @@ final class Accounts {
         return out;
     }
 
-    /** A new account is linked to every project that isn't linked to any account of that platform yet. Call under the lock. */
-    static void linkToUnlinkedProjects(String platform, String id) {
-        for (Map<String, Object> p : Store.PROJECTS.values()) {
-            Map<String, Object> links = U.map(p.get("accounts"));
-            if (U.list(links.get(platform)).isEmpty()) {
-                List<Object> l = new ArrayList<>(List.of(id));
-                links.put(platform, l);
-                p.put("accounts", links);
-                Store.saveProject(p);
-            }
-        }
-    }
-
-    /** Remove an account from every project's links. Call under the lock. */
-    static void unlinkEverywhere(String platform, String id) {
-        for (Map<String, Object> p : Store.PROJECTS.values()) {
-            Map<String, Object> links = U.map(p.get("accounts"));
-            List<Object> l = U.list(links.get(platform));
-            if (l.remove(id)) {
-                p.put("accounts", links);
-                Store.saveProject(p);
-            }
-        }
-    }
-
     // ------------------------------------------------------------ moving older data (one connection per platform) over
     private static final Map<String, String> LEGACY = new LinkedHashMap<>();
     /** Accounts made from an old single connection in this run: linked to every project once projects are loaded. */
@@ -133,12 +100,12 @@ final class Accounts {
             Path old = Config.UD.resolve(p + ".json");
             Map<String, Object> c = U.clean(Store.readJson(old, Map.of()));
             if (!Files.exists(old)) continue;
-            if (p.equals("youtube") && U.truthy(c, "client_id") && !U.truthy(client(), "client_id")) {
+            if (p.equals("youtube") && U.truthy(c, "client_id") && !U.truthy(U.clean(Store.readJson(clientPath(), Map.of())), "client_id")) {
                 Map<String, Object> cl = U.obj("client_id", c.get("client_id"));
                 if (U.truthy(c, "client_secret")) cl.put("client_secret", c.get("client_secret"));
-                saveClient(cl);
+                Store.writeJson(clientPath(), cl, true);
             }
-            if (connected(p, c) || U.truthy(c, "channel_id") || U.truthy(c, "ig_user_id")) {
+            if (U.truthy(c, "refresh_token") || U.truthy(c, "channel_id") || U.truthy(c, "ig_user_id")) {
                 Map<String, Object> a = new LinkedHashMap<>();
                 a.put("id", newId(p));
                 a.put("name", "");

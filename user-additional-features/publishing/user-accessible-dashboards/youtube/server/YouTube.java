@@ -15,7 +15,8 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /** YouTube through the YouTube Data API v3: Google sign-in ("Desktop app" OAuth with PKCE) once per channel, all channels
- *  sharing one Google Cloud app (Accounts.client()); resumable chunked uploads; stats. */
+ *  sharing one Google Cloud app ({@link #client()}, user-data/youtube-client.json); resumable chunked uploads; stats.
+ *  Its addresses are in this add-on's settings.txt. */
 final class YouTube {
     private YouTube() {}
 
@@ -24,9 +25,20 @@ final class YouTube {
 
     private static final Map<String, Pending> PENDING = new HashMap<>();
 
+    /** Upload piece size: a multiple of 256 KB (PIXEL_STUDIOS_CHUNK only for tests). */
+    private static final int CHUNK = Integer.parseInt(System.getenv().getOrDefault("PIXEL_STUDIOS_CHUNK", String.valueOf(8 * 1024 * 1024)));
+
+    // ------------------------------------------------------------ the Google Cloud app all channels share
+    static Map<String, Object> client() { return U.clean(Store.readJson(Accounts.clientPath(), Map.of())); }
+
+    static void saveClient(Map<String, Object> c) { Store.writeJson(Accounts.clientPath(), c, true); }
+
+    /** Where Google sends the browser back after YouTube sign-in (a "Desktop app" loopback address). */
+    static String redirectUri() { return "http://127.0.0.1:" + Config.PORT; }   // Google sign-in comes back to the loopback address
+
     // ------------------------------------------------------------ sign-in
     static String authUrl(String accountId, String name) throws Net.PubError {
-        Map<String, Object> client = Accounts.client();
+        Map<String, Object> client = client();
         if (!U.truthy(client, "client_id")) throw new Net.PubError("Add your Google Cloud app's client ID and secret first (Dashboards → YouTube).");
         byte[] rnd = new byte[64];
         U.RANDOM.nextBytes(rnd);
@@ -41,7 +53,7 @@ final class YouTube {
         }
         Map<String, String> q = new LinkedHashMap<>();
         q.put("client_id", U.str(client, "client_id"));
-        q.put("redirect_uri", Config.redirectUri());
+        q.put("redirect_uri", redirectUri());
         q.put("response_type", "code");
         q.put("scope", Config.get("youtubeScopes"));
         q.put("code_challenge", challenge);
@@ -50,6 +62,11 @@ final class YouTube {
         q.put("access_type", "offline");
         q.put("prompt", "consent select_account");   // pick the channel each time
         return Config.get("googleAuth") + "?" + Net.form(q);
+    }
+
+    /** Google's invalid_grant means the sign-in is the problem. */
+    private static Map<String, Object> answer(Net.Res r, String who) throws Net.PubError {
+        return Publish.jsonOrError(r, who, err -> "invalid_grant".equals(String.valueOf(err)));
     }
 
     private static byte[] sha256(String s) {
@@ -73,22 +90,22 @@ final class YouTube {
         Pending p;
         synchronized (PENDING) { p = PENDING.remove(state); }
         if (p == null || U.now() - p.at() > 900) throw new Net.PubError("This sign-in link is old or wasn't started here. Press Sign in again.");
-        Map<String, Object> client = Accounts.client();
+        Map<String, Object> client = client();
         Map<String, String> f = new LinkedHashMap<>();
         f.put("client_id", U.str(client, "client_id"));
         f.put("client_secret", U.str(client, "client_secret"));
         f.put("code", code);
         f.put("code_verifier", p.verifier());
         f.put("grant_type", "authorization_code");
-        f.put("redirect_uri", Config.redirectUri());
-        Map<String, Object> tok = Net.jsonOrError(googleToken(f), "Google sign-in");
+        f.put("redirect_uri", redirectUri());
+        Map<String, Object> tok = answer(googleToken(f), "Google sign-in");
         if (!U.truthy(tok, "refresh_token")) throw new Net.PubError("Google didn't return a lasting sign-in (no refresh token). Press Sign in again.");
         // which channel is this? (asked with the new token before anything is saved)
         Map<String, String> q = new LinkedHashMap<>();
         q.put("part", "snippet");
         q.put("mine", "true");
         String url = Config.get("youtubeApi").replaceAll("/+$", "") + "/channels?" + Net.form(q);
-        List<Map<String, Object>> items = U.maps(Net.jsonOrError(Net.request("GET", url,
+        List<Map<String, Object>> items = U.maps(answer(Net.request("GET", url,
                 Map.of("Authorization", "Bearer " + U.str(tok, "access_token")), null, 60), "YouTube API").get("items"));
         if (items.isEmpty()) throw new Net.PubError("This Google account has no YouTube channel yet. Create one on YouTube, then sign in again.");
         String channelId = U.str(items.get(0), "id"), title = U.str(U.map(items.get(0).get("snippet")), "title");
@@ -109,7 +126,7 @@ final class YouTube {
             acc.put("checked", U.stamp());
             acc.remove("problem");
             Accounts.save("youtube", acc);
-            if (isNew) Accounts.linkToUnlinkedProjects("youtube", U.str(acc, "id"));
+            if (isNew) Publish.linkToUnlinkedProjects("youtube", U.str(acc, "id"));
             return acc;
         }
     }
@@ -119,7 +136,7 @@ final class YouTube {
         if (yt == null) throw new Net.PubError("That YouTube channel isn't in the studio any more.");
         if (!U.truthy(yt, "refresh_token")) throw new Net.PubError("This YouTube channel isn't signed in. Open Dashboards → YouTube and sign in.");
         if (U.truthy(yt, "access_token") && U.num(yt, "access_expires") > U.now()) return U.str(yt, "access_token");
-        Map<String, Object> client = Accounts.client();
+        Map<String, Object> client = client();
         Map<String, String> f = new LinkedHashMap<>();
         f.put("client_id", U.str(client, "client_id"));
         f.put("client_secret", U.str(client, "client_secret"));
@@ -129,7 +146,7 @@ final class YouTube {
         if (r.status() == 400 && new String(r.body(), StandardCharsets.UTF_8).contains("invalid_grant"))
             throw new Net.PubError("The YouTube sign-in for “" + U.str(yt, "channel_title") + "” has expired or was removed. Sign in again. "
                     + "If this happens every 7 days, your Google Cloud app is still in Testing: publish it (README → Connect YouTube).", true);
-        Map<String, Object> tok = Net.jsonOrError(r, "Google sign-in");
+        Map<String, Object> tok = answer(r, "Google sign-in");
         synchronized (Store.LOCK) {
             yt = Accounts.get("youtube", accountId);
             if (yt != null) {
@@ -143,7 +160,7 @@ final class YouTube {
 
     private static Map<String, Object> api(String accountId, String path, Map<String, String> params) throws Net.PubError {
         String url = Config.get("youtubeApi").replaceAll("/+$", "") + "/" + path + (params == null ? "" : "?" + Net.form(params));
-        return Net.jsonOrError(Net.request("GET", url, Map.of("Authorization", "Bearer " + accessToken(accountId)), null, 60), "YouTube API");
+        return answer(Net.request("GET", url, Map.of("Authorization", "Bearer " + accessToken(accountId)), null, 60), "YouTube API");
     }
 
     static Map<String, Object> channel(String accountId) throws Net.PubError {
@@ -184,7 +201,7 @@ final class YouTube {
         long total = path.toFile().length();
         Map<String, Object> meta = U.obj(
                 "snippet", U.obj("title", d.get("title"), "description", d.get("description"),
-                        "tags", Model.ytTags(U.str(d, "tags")), "categoryId", d.get("category")),
+                        "tags", tags(U.str(d, "tags")), "categoryId", d.get("category")),
                 "status", U.obj("privacyStatus", d.get("privacy"), "selfDeclaredMadeForKids", d.get("made_for_kids"),
                         "containsSyntheticMedia", d.get("synthetic")));
         if (U.truthy(d, "publish_at")) {   // scheduled on YouTube: private until then, YouTube makes it public at that time
@@ -201,7 +218,7 @@ final class YouTube {
         Net.Res r = Net.request("POST", Config.get("youtubeUpload") + "?uploadType=resumable&part=" + Net.enc("snippet,status"),
                 start, Net.bytes(Json.write(meta).getBytes(StandardCharsets.UTF_8)), 60);
         if (r.status() != 200 || r.header("location").isEmpty()) {
-            Net.jsonOrError(r.status() >= 300 ? r : new Net.Res(500, r.headers(), r.body()), "YouTube upload");
+            answer(r.status() >= 300 ? r : new Net.Res(500, r.headers(), r.body()), "YouTube upload");
         }
         String session = r.header("location");
         long sent = 0;
@@ -209,7 +226,7 @@ final class YouTube {
         try (RandomAccessFile f = new RandomAccessFile(path.toFile(), "r")) {
             while (true) {
                 status.accept("uploading " + (total == 0 ? 0 : sent * 100 / total) + "%");
-                byte[] chunk = new byte[(int) Math.min(Config.CHUNK, total - sent)];
+                byte[] chunk = new byte[(int) Math.min(CHUNK, total - sent)];
                 f.seek(sent);
                 f.readFully(chunk);
                 long end = sent + chunk.length - 1;
@@ -241,7 +258,7 @@ final class YouTube {
                     if (q.status() == 308) sent = afterRange(q);
                     continue;
                 }
-                Net.jsonOrError(res, "YouTube upload");
+                answer(res, "YouTube upload");
                 throw new Net.PubError("YouTube upload failed (" + res.status() + ")");
             }
         } catch (IOException e) {
@@ -263,14 +280,14 @@ final class YouTube {
         String type = picture.toString().toLowerCase(java.util.Locale.ROOT).endsWith(".png") ? "image/png" : "image/jpeg";
         Net.Res r = Net.request("POST", Config.get("youtubeThumbnail") + "?videoId=" + Net.enc(videoId),
                 Map.of("Authorization", "Bearer " + accessToken(accountId), "Content-Type", type), Net.bytes(bytes), 120);
-        Net.jsonOrError(r, "YouTube thumbnail");
+        answer(r, "YouTube thumbnail");
     }
 
     static Map<String, Object> upload(String accountId, Map<String, Object> reel, Map<String, Object> details, Consumer<String> status)
             throws Net.PubError {
         Map<String, Object> video = send(accountId, reel, details, status);
         String vid = U.str(video, "id");
-        String kind = Model.youtubeKind(reel);
+        String kind = kind(reel);
         String tmpl = Config.get(kind.equals("short") ? "youtubeShortsUrl" : "youtubeWatchUrl");
         String privacy = U.str(U.map(video.get("status")), "privacyStatus");
         return U.obj("video_id", vid, "url", tmpl.replace("{id}", vid), "kind", kind,
@@ -301,6 +318,36 @@ final class YouTube {
             for (String vid : batch) if (!found.contains(vid)) out.put(ids.get(vid), U.obj("problem", "not found on YouTube (deleted?)", "fetched", U.stamp()));
         }
         return out;
+    }
+
+    // ------------------------------------------------------------ what YouTube takes
+    /** YouTube forbids &lt; and &gt;; titles are at most 100 characters, descriptions 5000 bytes. */
+    static String clean(String text, int limitChars, int limitBytes) {
+        String t = (text == null ? "" : text).replaceAll("[<>]", "");
+        if (limitChars > 0 && t.codePointCount(0, t.length()) > limitChars) t = t.substring(0, t.offsetByCodePoints(0, limitChars));
+        if (limitBytes > 0) while (t.getBytes(StandardCharsets.UTF_8).length > limitBytes) t = t.substring(0, t.length() - 1);
+        return t;
+    }
+
+    /** Comma-separated tags, kept within YouTube's 500-character total (a tag with spaces counts 2 extra). */
+    private static List<Object> tags(String text) {
+        List<Object> out = new ArrayList<>();
+        int total = 0;
+        for (String raw : (text == null ? "" : text).replaceAll("[<>]", "").split(",")) {
+            String t = raw.strip();
+            if (t.isEmpty()) continue;
+            int cost = t.length() + (t.contains(" ") ? 2 : 0) + (out.isEmpty() ? 0 : 1);
+            if (total + cost > 500) break;
+            out.add(t);
+            total += cost;
+        }
+        return out;
+    }
+
+    /** YouTube files a square/vertical video of up to 3 minutes as a Short; anything else is a normal video. */
+    static String kind(Map<String, Object> reel) {
+        String fmt = U.truthy(reel, "final_format") ? U.str(reel, "final_format") : "vertical";
+        return fmt.equals("vertical") && U.num(reel, "final_duration") <= 180 ? "short" : "video";
     }
 
     private static Long count(Map<String, Object> s, String k) {

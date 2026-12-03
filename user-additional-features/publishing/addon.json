@@ -1,0 +1,9 @@
+{
+  "id": "publishing",
+  "name": "Publishing",
+  "what": "Post finished videos to Instagram and YouTube: the dashboards, accounts, uploads, scheduling, stats and sign-in checks. The platforms are in user-accessible-dashboards/. Without this folder the Dashboards pages and every posting place say that publishing cannot connect; what was posted stays on record, and Mark as posted and thumbnails keep working.",
+  "holds": "user-accessible-dashboards",
+  "server": "pixelstudios.PublishingAddOn",
+  "scripts": ["page/publishing.js"],
+  "styles": ["page/publishing.css"]
+}

@@ -197,20 +197,26 @@ public final class AgentScripts {
             if (r == null || r.status() != 200) return r;
             String rid = U.str(U.map(r.body()), "id");
             Map<String, Object> reel = Store.REELS.get(rid);
-            // the agent's caption and YouTube text go to every account the project posts to
-            for (String acc : Model.linked(reel, "instagram"))
-                if (!U.str(s, "caption").isEmpty())
-                    Api.call("POST", U.obj("caption", s.get("caption")), "reels", rid, "publish", "instagram", acc);
-            Map<String, Object> yt = new LinkedHashMap<>();
+            // the agent's caption and YouTube text go to every account the project posts to (kept in the video's records,
+            // whether or not the publishing add-on is there to send them)
+            Map<String, Object> ig = new LinkedHashMap<>(), yt = new LinkedHashMap<>();
+            if (!U.str(s, "caption").isEmpty()) ig.put("caption", s.get("caption"));
             if (!U.str(s, "youtube_title").isEmpty()) yt.put("title", U.str(s, "youtube_title"));
             if (!U.str(s, "youtube_description").isEmpty()) yt.put("description", U.str(s, "youtube_description"));
             if (!U.str(s, "youtube_tags").isEmpty()) yt.put("tags", U.str(s, "youtube_tags"));
-            if (!yt.isEmpty())
-                for (String acc : Model.linked(reel, "youtube"))
-                    Api.call("POST", yt, "reels", rid, "publish", "youtube", acc);
+            keepText(reel, "instagram", ig);
+            keepText(reel, "youtube", yt);
             moveTo(f, "done", U.obj("video", rid, "made", U.stamp()));
             return Api.Resp.ok(Model.reelOut(reel));
         }
         return null;
+    }
+
+    private static void keepText(Map<String, Object> reel, String platform, Map<String, Object> text) {
+        if (text.isEmpty()) return;
+        for (String acc : Model.linked(reel, platform)) {
+            Posts.rec(reel, platform, acc).putAll(text);
+            Store.savePublish(reel, platform, acc);
+        }
     }
 }

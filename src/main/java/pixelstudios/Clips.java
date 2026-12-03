@@ -87,51 +87,29 @@ final class Clips {
             }
             return Api.Resp.ok(U.obj("ok", true));
         }
-        if (sub.size() >= 3 && sub.get(0).equals("publish") && Store.PLATFORMS.contains(sub.get(1))) return publish(q, reel, sub);
+        if (sub.size() == 4 && sub.get(0).equals("publish") && Store.PLATFORMS.contains(sub.get(1)) && sub.get(3).equals("mark") && q.method().equals("POST"))
+            return mark(q, reel, sub.get(1), sub.get(2));
         if (sub.size() >= 2 && sub.get(0).equals("clips")) return clip(q, reel, sub);
         return null;
     }
 
-    // ------------------------------------------------------------ /reels/<id>/publish/<platform>/<account>[/upload|/forget]
-    private static Api.Resp publish(Api.Req q, Map<String, Object> reel, List<String> sub) {
+    // ------------------------------------------------------------ /reels/<id>/publish/<platform>/<account>/mark
+    /** Marked by hand: {posted: true, url?} (it was posted another way) or {posted: false} (it isn't up). Needs no add-on;
+     *  uploading, scheduling and the rest of publishing are the publishing add-on's routes. */
+    private static Api.Resp mark(Api.Req q, Map<String, Object> reel, String platform, String account) {
         Map<String, Object> body = q.body();
-        String platform = sub.get(1), account = sub.get(2), action = sub.size() > 3 ? sub.get(3) : "";
-        if (!q.method().equals("POST")) return null;
-        if (Accounts.get(platform, account) == null) return Api.Resp.err(404, "No such " + Connections.name(platform) + " account.");
-        if (action.equals("stats")) return null;   // goes over the network: handled outside the lock
-        if (action.equals("upload")) return Publish.start(reel, platform, account);   // (makes the record only if it goes ahead)
-        if (action.equals("schedule")) return Extras.schedule(reel, platform, account, body);
-        if (!action.isEmpty() && !action.equals("forget") && !action.equals("mark")) return null;
-        Map<String, Object> rec = Publish.rec(reel, platform, account);
-        List<String> fields = Model.PUBLISH_FIELDS.get(platform);
-        switch (action) {
-            case "" -> {
-                if (platform.equals("youtube") && body.get("privacy") != null && !Api.PRIVACY.contains(U.str(body, "privacy")))
-                    return Api.Resp.err(400, "privacy must be public, unlisted or private");
-                for (String k : fields) if (body.containsKey(k)) rec.put(k, body.get(k));
-                if (U.truthy(body, "reset")) fields.forEach(rec::remove);   // back to the project's templates
-                Store.savePublish(reel, platform, account);
-                return Api.Resp.ok(Model.reelOut(reel));
-            }
-            case "mark" -> {   // marked by hand: {posted: true, url?} (it was posted another way) or {posted: false} (it isn't up)
-                if (!(body.get("posted") instanceof Boolean on)) return Api.Resp.err(400, "posted is true or false");
-                String url = U.str(body, "url").strip();
-                if (!url.isEmpty() && !url.matches("https?://\\S{3,500}")) return Api.Resp.err(400, "url is the post's address (https://…)");
-                rec.keySet().removeIf(k -> !fields.contains(k));
-                if (on) {
-                    rec.put("status", "posted"); rec.put("posted_at", U.stamp()); rec.put("manual", true);
-                    if (!url.isEmpty()) rec.put("permalink", url);
-                }
-                Store.savePublish(reel, platform, account);
-                return Api.Resp.ok(Model.reelOut(reel));
-            }
-            case "forget" -> {   // the post was deleted on the platform: allow posting again
-                rec.keySet().removeIf(k -> !fields.contains(k));
-                Store.savePublish(reel, platform, account);
-                return Api.Resp.ok(Model.reelOut(reel));
-            }
-            default -> { return null; }
+        if (Accounts.get(platform, account) == null) return Api.Resp.err(404, "No such " + Accounts.name(platform) + " account.");
+        if (!(body.get("posted") instanceof Boolean on)) return Api.Resp.err(400, "posted is true or false");
+        String url = U.str(body, "url").strip();
+        if (!url.isEmpty() && !url.matches("https?://\\S{3,500}")) return Api.Resp.err(400, "url is the post's address (https://…)");
+        Map<String, Object> rec = Posts.rec(reel, platform, account);
+        Posts.keepSettings(rec, platform);
+        if (on) {
+            rec.put("status", "posted"); rec.put("posted_at", U.stamp()); rec.put("manual", true);
+            if (!url.isEmpty()) rec.put("permalink", url);
         }
+        Store.savePublish(reel, platform, account);
+        return Api.Resp.ok(Model.reelOut(reel));
     }
 
     // ------------------------------------------------------------ /reels/<id>/clips/<cid>[/action]

@@ -133,6 +133,7 @@ const ADDON_INFO = {
   "3d-characters": { name: "3D characters", folder: "3d characters", what: "build 3D characters (body, face, outfit) from sliders, and keep each as a model the 3D player plays" },
 };
 const addOn = (id) => ADDONS[id] || null;
+const installed = (id) => (S.addons || []).some((a) => a.id === id && !a.problem);
 const ADDON_ASK = "Contact the app administrator to get it.";   // (2026-12-03, Ayan) what a missing add-on says: no folders or commands
 function needAddOn(id) {   // what it offers, or null after a pop-up saying who to ask for it
   if (ADDONS[id]) return ADDONS[id];
@@ -340,32 +341,50 @@ const num = (v) => v == null ? "–" : Number(v).toLocaleString();
 const fmtWhen = (at) => new Date(at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });   // a date with its time
 const FORMATS = { vertical: "Vertical 9:16", landscape: "Landscape 16:9" };
 
-const PLAT = {
-  instagram: { name: "Instagram", color: "#d6609a",
-    stats: [["views", "Views"], ["reach", "Reach"], ["likes", "Likes"], ["comments", "Comments"], ["shares", "Shares"], ["saved", "Saves"]] },
-  youtube: { name: "YouTube", color: "#e5604f", stats: [["views", "Views"], ["likes", "Likes"], ["comments", "Comments"]] },
-};
+// The platforms videos can be posted to: their names. Everything else about them is the publishing add-on's.
+const PLAT = { instagram: { name: "Instagram" }, youtube: { name: "YouTube" } };
 const STATE_CLASS = { "ready": "ready", "posted": "posted", "uploading": "uploading", "failed": "error", "not suitable": "", "not ready": "", "scheduled": "waiting" };
-const whenText = (iso) => { const d = new Date(iso); return isNaN(d) ? iso : d.toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
 const stateBadge = (st, label) => `<span class="badge ${STATE_CLASS[st] ?? ""}">${esc(label || st)}</span>`;
 const phaseBadge = (r) => `<span class="badge ${r.phase === "ready" ? "ready" : r.phase === "in progress" ? "waiting" : ""}">${esc(r.phase === "ready" ? "built" : r.phase)}</span>`;
-const kindLabel = (r) => r.youtube_kind === "short" ? "Short" : "Video";
 const sumStat = (r, k) => PLATFORMS().reduce((n, pl) => n + Object.values((r.publish || {})[pl] || {}).reduce((m, x) => m + (Number(x.stats?.[k]) || 0), 0), 0);
 const totalViews = (r) => sumStat(r, "views");
 const totalLikes = (r) => sumStat(r, "likes");
-// The Instagram and YouTube marks, drawn here (no downloads), used to label their dashboards and accounts.
-let iconSeq = 0;   // each Instagram mark gets its own gradient id
-function platformIcon(pl, size = 18) {
-  if (pl === "youtube") return `<svg class="pf-icon" width="${size}" height="${size}" viewBox="0 0 24 24" role="img" aria-label="YouTube">
-    <rect x="1" y="4.5" width="22" height="15" rx="4.2" fill="#ff0033"/><path d="M9.75 8.6v6.8L15.6 12z" fill="#fff"/></svg>`;
-  const g = "igg" + (++iconSeq);
-  return `<svg class="pf-icon" width="${size}" height="${size}" viewBox="0 0 24 24" role="img" aria-label="Instagram">
-    <defs><radialGradient id="${g}" cx="0.28" cy="1.05" r="1.2">
-      <stop offset="0" stop-color="#fdd835"/><stop offset="0.25" stop-color="#fb8c00"/><stop offset="0.5" stop-color="#e91e63"/>
-      <stop offset="0.75" stop-color="#c2185b"/><stop offset="1" stop-color="#6a1b9a"/></radialGradient></defs>
-    <rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="url(#${g})"/>
-    <rect x="5.6" y="5.6" width="12.8" height="12.8" rx="3.8" fill="none" stroke="#fff" stroke-width="1.7"/>
-    <circle cx="12" cy="12" r="3.1" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="16.3" cy="7.7" r="0.95" fill="#fff"/></svg>`;
+// A platform's mark, drawn by its add-on; its first letter without it.
+const platformIcon = (pl, size = 18) => addOn("publishing-" + pl)?.icon(size)
+  || `<span class="avatar letter pf-icon" style="width:${size}px;height:${size}px;background:#888;font-size:${Math.round(size * 0.55)}px" aria-hidden="true">${esc(PLAT[pl].name[0])}</span>`;
+
+// ------------------------------------------------------------ Publishing: an add-on (user-additional-features/publishing/,
+// with a folder per platform in its user-accessible-dashboards/). The studio keeps each platform's name, its accounts'
+// names and what was posted; everything else about posting is the add-on's, and fills the places below.
+const NO_PUBLISH = "Publishing cannot connect. Ask the administrator.";
+const PUBLISH_DOES = "Publishing sends your finished videos to your Instagram accounts and YouTube channels from the studio: you connect accounts, upload or schedule each video and see how posts are doing. What you've saved, and what was posted, stays on record meanwhile.";
+const pubThere = (pl) => installed("publishing") && (!pl || installed("publishing-" + pl));
+const publishing = () => pubThere() ? addOn("publishing") : null;   // its page part (null while missing, or loading)
+const platformPage = (pl) => publishing() && pubThere(pl) ? addOn("publishing-" + pl) : null;   // a platform's
+// What a place about publishing says while its add-on isn't there; pl names the platform where the place doesn't.
+const noPublish = (pl = "") => `<div class="muted no-publish" style="font-size:12px">${pl ? `${PLAT[pl].name}: ` : ""}${NO_PUBLISH}</div>`;
+// A whole page that needs it: head, then the message and what publishing does.
+function noPublishPage(head, pl) {
+  $("#main").innerHTML = head + `<div class="card">${pubThere(pl) ? `<div class="empty">Loading…</div>`   // (its script is on the way)
+    : `<div class="no-agent"><p><b>${NO_PUBLISH}</b></p><p class="muted">${PUBLISH_DOES}</p></div>`}</div>`;
+}
+function renderDashPage(pl) {
+  if (platformPage(pl)) return publishing().dashboard(pl);
+  noPublishPage(`<div class="card dash-head"><h2 class="row" style="gap:8px">${platformIcon(pl, 24)} ${PLAT[pl].name}</h2></div>`, pl);
+}
+// A project page's "Publishes to": its accounts (the add-on's buttons), and what's missing.
+const publishesTo = (p) => !pubThere() ? noPublish()
+  : (publishing()?.projectAccounts(p) || "") + PLATFORMS().filter((pl) => !pubThere(pl)).map((pl) => noPublish(pl)).join("");
+// Posts scheduled earlier that came due without their publishing add-on were marked failed: an alert says so too.
+function unsentAlerts() {
+  if (!S.addons) return [];
+  const missed = PLATFORMS().filter((pl) => !pubThere(pl)).flatMap((pl) => S.reels.flatMap((r) => recsOf(r, pl)
+    .filter(([, x]) => x.state === "failed" && String(x.error).startsWith("Scheduled for ") && x.error.endsWith(NO_PUBLISH)).map(([acc]) => ({ r, acc }))));
+  if (!missed.length) return [];
+  const { r } = missed[0];
+  return [{ cls: "bad", key: `unsent:${missed.map((m) => m.r.id + m.acc).join()}`, actions: [["Show", "show"]],
+    html: `<b>${missed.length === 1 ? "A scheduled post didn't" : `${missed.length} scheduled posts didn't`} go out.</b> ${NO_PUBLISH}`,
+    on: { show: () => { Object.assign(RE, { reel: r.id, sel: "", btab: "publish" }); go(r.project_id, r.id); } } }];
 }
 
 // ------------------------------------------------------------ rendering
@@ -464,7 +483,11 @@ function renderPage() {
   renderSidebar();
   if (view.page === "help") return renderDocs("human");
   if (view.page === "help-agents") return renderDocs("agents");
-  if (view.page === "help-instagram") return renderDocs("instagram");
+  if (view.page === "help-instagram") {   // the guide is the Instagram add-on's
+    if (platformPage("instagram")) return renderDocs("instagram");
+    docsShown = "";
+    return noPublishPage(guideTabs("instagram"), "instagram");
+  }
   if (view.page === "help-ideas") return renderDocs("ideas");
   if (view.page === "help-inbox") return renderDocs("inbox");
   if (view.page === "help-templates") return renderDocs("templates");
@@ -485,8 +508,8 @@ function renderPage() {
   if (view.page === "templates") return renderTemplates();
   if (view.page === "template") return renderTemplatePage(view.reelId || "new");
   if (CONN_PAGE[view.page]) return renderSites(CONN_PAGE[view.page].kind, CONN_PAGE[view.page].medium);   // Connections
-  if (view.page === "dash-instagram") return renderDash("instagram");
-  if (view.page === "dash-youtube") return renderDash("youtube");
+  if (view.page === "dash-instagram") return renderDashPage("instagram");
+  if (view.page === "dash-youtube") return renderDashPage("youtube");
   const reel = reelOf(view.reelId);
   if (reel) renderReel(reel);
   else if (projectOf(view.page)) renderProject(projectOf(view.page));
@@ -617,10 +640,23 @@ function foldCards() {
 // (a file in static/icons/, part of the website, never user data), avatar(project) for projects
 // (the only pictures the user sets), platformIcon(platform) for dashboards.
 // ---- Agent autopilot (2026-12-03, Ayan): the files an AI agent reads are an add-on; without it, what's for agents says so.
-const NO_AGENT = "Agent cannot connect. Ask the administrator.";
+const NO_AGENT = "Agent autopilot cannot connect. With it, an AI agent can write your scripts, build your videos and manage your library for you. Ask the administrator.";
+// Where a whole page or tab needs the add-on: what it is for and everything an agent can do with it (its agents/rules.md).
+const NO_AGENT_CAN = [["Write your video scripts", "scenes, narration and on-screen text, handed to you to review in AI Scripts"],
+  ["Make and change whole videos and projects", "voices, templates, characters, places, things and their movements"],
+  ["Look after your library", "find free pictures, sounds and videos, tag them, remove backgrounds and draw characters"],
+  ["Plan your channel", "topics, titles, captions, YouTube and Instagram text, and ideas on the Idea Board"],
+  ["Do the heavy work", "render scenes with a voice and build the finished videos on this Mac, when you ask"],
+  ["Publish and report", "post to Instagram and YouTube once you've connected them, only when you ask, and tell you how posts are doing"],
+  ["Work your way", "follow your User's instructions and creation styles, and add video sites to Connections"]];
+const noAgentNote = () => `<div class="no-agent"><p><b>Agent autopilot cannot connect.</b></p>
+  <p>Agent autopilot lets an AI agent (Claude Code or another) run the studio with you: you say what you want, and it does the work. With it, an agent can:</p>
+  <ul>${NO_AGENT_CAN.map(([a, b]) => `<li><b>${a}:</b> ${b}.</li>`).join("")}</ul>
+  <p class="muted">It never handles your passwords or connects your accounts, and clips made on other video sites are still generated by you.</p>
+  <p><b>Ask the administrator to turn agent autopilot on.</b> What you've saved stays where it is meanwhile.</p></div>`;
 const AGENT_DOCS = "user-additional-features/agent autopilot/agents";
-const agentsOn = () => (S.addons || []).some((a) => a.id === "agent-autopilot" && !a.problem);
-const noAgent = (title) => `<div class="card"><h2>${title}</h2><div class="empty">${NO_AGENT}</div></div>`;
+const agentsOn = () => installed("agent-autopilot");
+const noAgent = (title) => `<div class="card"><h2>${title}</h2>${noAgentNote()}</div>`;
 function noAgentPage(title) { $("#main").innerHTML = noAgent(title); pageTabs(); }
 // ---- Concepts → AI Scripts: the screen is the agent autopilot add-on's (its page/ai-scripts.js, 2026-12-03)
 function renderInbox() {
@@ -646,18 +682,6 @@ function avatar(p, size = 26) {
   if (p.picture) return `<img class="avatar" src="/user-data/${esc(p.picture)}" alt="" style="width:${size}px;height:${size}px">`;
   const letter = ([...(p.name || "?").trim()][0] || "?").toUpperCase();
   return `<span class="avatar letter" style="width:${size}px;height:${size}px;background:${esc(p.color || "#888")};font-size:${Math.round(size * 0.48)}px">${esc(letter)}</span>`;
-}
-
-function dashMeta(p) {
-  const accs = accountsOf(p);
-  const ready = S.reels.reduce((n, r) => n + recsOf(r, p).filter(([, x]) => ["ready", "failed"].includes(x.state)).length, 0);
-  const posted = S.reels.reduce((n, r) => n + recsOf(r, p).filter(([, x]) => x.state === "posted").length, 0);
-  const word = p === "instagram" ? "account" : "channel";
-  if (!accs.length) return `no ${word}s yet`;
-  const count = `${accs.length} ${word}${accs.length === 1 ? "" : "s"}`;
-  if (accs.some((a) => a.problem)) return `⚠ reconnect needed · ${count} · ${ready} to post`;
-  if (accs.some((a) => a.expires_soon)) return `⚠ token expires soon · ${count}`;
-  return `${count} · ${ready} to post · ${posted} posted`;
 }
 
 // A collapsible group in the left column. It starts closed; what you open stays open while you move between pages
@@ -909,7 +933,6 @@ function pageTabs() {
 function renderSidebar() {
   if (DRAG) { renderSidebar.pending = true; return; }   // never redraw under a drag
   const posted = S.reels.filter(postedAnywhere).length;
-  const toPost = PLATFORMS().reduce((n, p) => n + S.reels.reduce((m, r) => m + recsOf(r, p).filter(([, x]) => ["ready", "failed"].includes(x.state)).length, 0), 0);
   const pg = view.page;
   $("#sidebar").innerHTML = `
     ${navItem("home", "Home", "start here", pg === "home", appIcon("logo"))}
@@ -926,8 +949,8 @@ function renderSidebar() {
         + `<button type="button" class="ghost icon-btn" id="new-folder" data-tip="New folder" aria-label="New folder">${ICON.folderPlus}</button>`
         + `<span class="side-hint">drag to reorder</span></div>`,
       !!projectOf(pg))}
-    ${sideGroup("dashboards", "Dashboards", toPost ? `${toPost} to post` : "",
-      PLATFORMS().map((p) => navItem("dash-" + p, PLAT[p].name, dashMeta(p), pg === "dash-" + p, platformIcon(p, 26))).join(""), pg.startsWith("dash-"))}
+    ${sideGroup("dashboards", "Dashboards", publishing()?.toPost() || "",
+      PLATFORMS().map((p) => navItem("dash-" + p, PLAT[p].name, platformPage(p) ? publishing().meta(p) : "", pg === "dash-" + p, platformIcon(p, 26))).join(""), pg.startsWith("dash-"))}
 `;
   $$("[data-nav]").forEach((el) => el.onclick = () => go(el.dataset.nav));
   $("#new-project").onclick = () => editProject(null);
@@ -1031,26 +1054,11 @@ function thumb(r, w = 90) {
     : `<div class="placeholder" style="width:${w}px">${r.phase === "script" ? "Script" : "Not built"}</div>`;
 }
 
-// ------------------------------------------------------------ Accounts: several Instagram accounts and YouTube channels
+// ------------------------------------------------------------ Accounts and what was posted on them (shown with or without publishing)
 const accountsOf = (pl) => (S.accounts || {})[pl] || [];
 const accountOf = (pl, id) => accountsOf(pl).find((a) => a.id === id);
 const recsOf = (r, pl) => Object.entries((r.publish || {})[pl] || {});   // [[account id, record]]
 const accLabel = (pl, id) => accountOf(pl, id)?.label || "removed account";
-function selectedAccount(pl) {   // the account a dashboard shows (remembered)
-  const want = prefs["dashacc" + pl];
-  return accountOf(pl, want) ? want : accountsOf(pl)[0]?.id || "";
-}
-function accDot(a) {
-  const c = a.problem ? "var(--bad)" : a.expires_soon ? "var(--warn)" : a.connected ? "var(--ok)" : "var(--muted)";
-  return `<span class="dot" style="display:inline-block;background:${c}" title="${a.problem ? "needs reconnecting" : a.expires_soon ? "token expires soon" : a.connected ? "connected" : "not connected"}"></span>`;
-}
-function openDash(pl, acc, focusReel) {
-  if (acc) prefs["dashacc" + pl] = acc;
-  if (focusReel) prefs["dash" + pl + "focus"] = focusReel;
-  savePrefs();
-  go("dash-" + pl);
-}
-
 // ------------------------------------------------------------ All generations (overview; publishing happens in the dashboards)
 const SORTS = {
   newest: ["Newest first", (a, b) => (b.created || "").localeCompare(a.created || "")],
@@ -1261,158 +1269,6 @@ function renderAll() {
   wireVideoPlayer($("#main"));
 }
 
-// ------------------------------------------------------------ Dashboards: one per platform, an account menu at the top
-const DASH_SORTS = {
-  newest: ["Newest first", (a, b) => (b.created || "").localeCompare(a.created || "")],
-  posted: ["Recently posted", (a, b) => (b._x.posted_at || "").localeCompare(a._x.posted_at || "")],
-  views: ["Most views", (a, b) => (b._x.stats?.views ?? -1) - (a._x.stats?.views ?? -1)],
-  likes: ["Most likes", (a, b) => (b._x.stats?.likes ?? -1) - (a._x.stats?.likes ?? -1)],
-  comments: ["Most comments", (a, b) => (b._x.stats?.comments ?? -1) - (a._x.stats?.comments ?? -1)],
-  title: ["Title A–Z", (a, b) => a.title.localeCompare(b.title)],
-};
-const DASH_FILTERS = {
-  todo: ["To post", (r) => ["ready", "failed"].includes(r._x.state)], posted: ["Posted", (r) => r._x.state === "posted"],
-  uploading: ["Uploading", (r) => r._x.state === "uploading"], failed: ["Failed", (r) => r._x.state === "failed"],
-  notready: ["Not built yet", (r) => r._x.state === "not ready"], unsuitable: ["Not suitable", (r) => r._x.state === "not suitable"],
-  all: ["All", () => true],
-};
-
-function accountMenu(pl, acc) {
-  return `<div class="acct-menu" role="tablist" aria-label="${PLAT[pl].name} accounts">
-    ${accountsOf(pl).map((x) => `<button class="acct-tab ${x.id === acc ? "on" : ""}" role="tab" data-acct="${esc(x.id)}" title="${esc(x.handle || x.label)}">
-      ${accDot(x)} ${esc(x.label)}</button>`).join("")}
-    <button class="acct-tab add" id="acct-add">＋ Add ${pl === "instagram" ? "account" : "channel"}</button>
-    ${pl === "youtube" ? `<button class="acct-tab plain" id="yt-app" title="The Google Cloud app all channels sign in through">⚙ Google app</button>` : ""}
-  </div>`;
-}
-
-function renderDash(pl) {
-  const P = PLAT[pl];
-  const acc = selectedAccount(pl), a = accountOf(pl, acc);
-  const head = `<div class="card dash-head">
-      <div class="row between"><h2 class="row" style="gap:8px">${platformIcon(pl, 24)} ${P.name}</h2>
-        ${a ? `<button class="ghost small" id="d-refresh">Refresh stats</button>` : ""}</div>
-      ${accountMenu(pl, acc)}
-    </div>`;
-  if (!a) {
-    $("#main").innerHTML = head + `<div class="card"><h3>No ${pl === "instagram" ? "Instagram accounts" : "YouTube channels"} yet</h3>
-      <div class="muted" style="margin-top:6px">Add as many as you like. Each project then chooses which of them its videos go to (Edit project → Publish to).</div>
-      ${pl === "youtube" && !S.youtube_client?.has_client ? `<div class="muted" style="margin-top:6px">First, set up the Google app that all your channels sign in through.</div>` : ""}
-      <div class="row" style="margin-top:12px"><button id="acct-add2">＋ Add ${pl === "instagram" ? "an Instagram account" : "a YouTube channel"}</button></div></div>`;
-    wireDashMenu(pl);
-    $("#acct-add2").onclick = () => addAccount(pl);
-    return;
-  }
-  const list = S.reels.filter((r) => (r.publish[pl] || {})[acc]).map((r) => ({ ...r, _x: r.publish[pl][acc] }));
-  const posted = list.filter((r) => r._x.state === "posted");
-  const totals = P.stats.map(([k, l]) => [l, posted.reduce((n, r) => n + (Number(r._x.stats?.[k]) || 0), 0)]);
-  const key = "dash" + pl, c = cardControls(key, DASH_SORTS, DASH_FILTERS, list, titleAndProject, projectPick(key), { keep: inProject(key), placeholder: "Search titles…" });
-  const pg = pageOf(key, c.list, prefs[key + "focus"]), bar = pageBar(key, pg, c.list.length);
-  const linkedProjects = S.projects.filter((p) => (p.accounts?.[pl] || []).includes(acc));
-  $("#main").innerHTML = head + `
-    <div class="card">
-      <div class="row" style="gap:18px">
-        ${totals.map(([l, v]) => `<div><div style="font-size:20px;font-weight:600">${num(v)}</div><div class="muted" style="font-size:12px">total ${l.toLowerCase()}</div></div>`).join("")}
-        <div><div style="font-size:20px;font-weight:600">${posted.length}</div><div class="muted" style="font-size:12px">posted</div></div>
-      </div>
-    </div>
-    ${accountCard(pl, a, linkedProjects)}
-    ${pl === "youtube" ? `<div class="muted" style="font-size:12px;margin:-4px 0 12px">Vertical videos up to 3 minutes become <b>Shorts</b>; landscape or longer ones become <b>normal videos</b>. YouTube decides this from the video itself. Daily limit: 100 uploads for all channels together (one Google app).</div>`
-      : `<div class="muted" style="font-size:12px;margin:-4px 0 12px">Vertical videos of 3 s–15 min, up to 300 MB. Landscape videos belong on YouTube. Stay under 50 posts a day per account.</div>`}
-    ${linkedProjects.length ? c.html : ""}
-    ${!linkedProjects.length && !list.length ? `<div class="empty">No project publishes to ${esc(a.label)} yet. Tick it under <b>Publish to</b> in a project (Edit project), or use the boxes above.</div>`
-      : pg.items.length ? `<div data-pg-anchor="${esc(key)}">${bar}${pg.items.map((r) => dashRow(pl, acc, r)).join("")}${bar}</div>` : `<div class="empty">Nothing here.</div>`}`;
-  if (linkedProjects.length) c.wire(() => { delete PG[key]; render(); });   // a new filter, search or order starts at page 1
-  wirePageBars($("#main"), () => render());
-  wireDashMenu(pl);
-  wireAccountCard(pl, a);
-  $("#d-refresh").onclick = async (e) => {
-    e.target.disabled = true; e.target.textContent = "Fetching…";
-    const res = await call("POST", `publish/${pl}/${acc}/stats`).catch(() => null);
-    if (res) toast(`Stats updated for ${res.updated}`);
-    else if (e.target.isConnected) { e.target.disabled = false; e.target.textContent = "Refresh stats"; }   // (code review 2026-12-02 #34) it failed: try again
-  };
-  $$("[data-row]").forEach((row) => wireDashRow(pl, acc, reelOf(row.dataset.row), row));
-  const focus = prefs["dash" + pl + "focus"];
-  if (focus) { prefs["dash" + pl + "focus"] = ""; savePrefs(); $(`[data-row="${focus}"]`)?.scrollIntoView({ block: "center" }); }
-}
-
-function wireDashMenu(pl) {
-  $$("[data-acct]").forEach((b) => b.onclick = () => { prefs["dashacc" + pl] = b.dataset.acct; savePrefs(); render(); });
-  $("#acct-add").onclick = () => addAccount(pl);
-  $("#yt-app")?.addEventListener("click", () => googleAppDialog());
-}
-
-function connBadge(a) {
-  if (a.problem) return `<span class="badge error">needs reconnecting</span>`;
-  if (a.connected && a.expires_soon) return `<span class="badge waiting">expires soon</span>`;
-  return a.connected ? `<span class="badge ready">connected${a.handle ? " · " + esc(a.handle) : ""}</span>` : `<span class="badge">not connected</span>`;
-}
-
-function connProblem(pl, a) {
-  if (a.problem) return `<div class="alert bad" style="margin:10px 0 0">
-      <b>${esc(a.label)}: sign-in expired.</b> ${esc(a.problem.message)}
-      <div class="muted" style="font-size:11px;margin-top:4px">Noticed ${esc(fmtDate(a.problem.at))}. ${esc(a.problem.detail || "")}</div></div>`;
-  if (pl === "instagram" && a.connected && a.expires_soon) return `<div class="alert warn" style="margin:10px 0 0">
-      <b>This token is ${a.token_age_days} days old.</b> Long-lived tokens stop working after about ${a.token_lifetime_days} days.
-      Make a new one now (steps 3 and 5 of "Connect Instagram") and paste it below, so posting doesn't stop.</div>`;
-  return "";
-}
-
-function accountCard(pl, a, linkedProjects) {
-  const needsWork = !a.connected || a.problem || a.expires_soon;
-  const projectBoxes = S.projects.length ? `<div class="row" style="gap:6px;margin-top:6px">${S.projects.map((p) => `<label class="check proj-link" style="margin:0">
-      <input type="checkbox" data-proj-link="${esc(p.id)}" ${(p.accounts?.[pl] || []).includes(a.id) ? "checked" : ""}> ${avatar(p, 16)} ${esc(p.name)}</label>`).join("")}</div>`
-    : `<div class="muted" style="font-size:12px">No projects yet.</div>`;
-  const ig = pl === "instagram";
-  return `<div class="card" id="conn">
-    <div class="row between"><h3 class="row" style="gap:8px">${accDot(a)} ${esc(a.label)}</h3>${connBadge(a)}</div>
-    ${connProblem(pl, a)}
-    <label>Projects that publish here</label>${projectBoxes}
-    <details><summary class="muted" style="cursor:pointer;margin-top:10px">${ig ? "Name, token, test or remove" : "Name, sign in again, test or remove"}</summary>
-      <label>Name in the studio (optional)</label><input id="acc-name" value="${esc(a.name)}" placeholder="${esc(a.handle || "")}">
-      ${ig ? `<label>Instagram user ID (number)</label><input id="ig-id" value="${esc(a.ig_user_id)}">
-      <label>Access token ${a.connected ? "(saved; paste a new one to replace it)" : ""}</label><input id="ig-token" type="password" autocomplete="off" placeholder="${a.connected ? "••••••••" : "paste token"}">
-      <div class="muted" style="font-size:12px;margin-top:4px">Token: Graph API Explorer with <code>instagram_basic</code>, <code>instagram_content_publish</code>, <code>pages_show_list</code>, <code>pages_read_engagement</code>, <code>instagram_manage_insights</code>, then extended to 60 days (README → "Connect Instagram").</div>`
-      : `<div class="muted" style="font-size:12px;margin-top:6px">Channel: <b>${esc(a.channel_title || "–")}</b>${a.channel_id ? ` (${esc(a.channel_id)})` : ""}. "Sign in again" opens Google; choose this channel's account.</div>`}
-      <div class="row" style="margin-top:10px">
-        <button id="acc-save">${ig ? "Save &amp; test" : "Save name"}</button>
-        ${ig ? "" : `<button class="ghost" id="yt-resign">Sign in again</button>`}
-        ${a.connected ? `<button class="ghost" id="acc-test">Test</button>` : ""}
-        <span class="grow"></span><button class="danger" id="acc-remove">Remove ${ig ? "account" : "channel"}</button>
-      </div>
-    </details></div>`;
-}
-
-function wireAccountCard(pl, a) {
-  const base = `accounts/${pl}/${a.id}`;
-  $$("[data-proj-link]").forEach((cb) => cb.onchange = async () => {
-    const p = projectOf(cb.dataset.projLink);
-    const links = { instagram: [...(p.accounts?.instagram || [])], youtube: [...(p.accounts?.youtube || [])] };
-    links[pl] = cb.checked ? [...links[pl].filter((x) => x !== a.id), a.id] : links[pl].filter((x) => x !== a.id);
-    await editStep(`${p.name} ${cb.checked ? "now publishes to" : "no longer publishes to"} ${a.label}`, "projects", { id: p.id, accounts: links },
-      { id: p.id, accounts: { instagram: [...(p.accounts?.instagram || [])], youtube: [...(p.accounts?.youtube || [])] } })
-      .then(() => toast(`${p.name} ${cb.checked ? "now publishes to" : "no longer publishes to"} ${a.label}`)).catch(() => {});
-  });
-  $("#acc-save").onclick = async () => {
-    const body = { name: $("#acc-name").value };
-    if (pl === "instagram") { body.ig_user_id = $("#ig-id").value; if ($("#ig-token").value) body.access_token = $("#ig-token").value; }
-    const r = await call("POST", base, body).catch(() => null);
-    if (r) toast(r.username ? `Connected as @${r.username}` : "Saved");
-  };
-  $("#yt-resign")?.addEventListener("click", async () => {
-    const tab = tabNow();
-    const r = await call("POST", `${base}/signin`).catch(() => null);
-    if (r?.auth_url) { tab.go(r.auth_url); toast("Finish signing in in the new tab, choosing this channel"); } else tab.close();
-  });
-  $("#acc-test")?.addEventListener("click", () => call("POST", `${base}/test`).then(() => toast(`${a.label}: sign-in works`)).catch(() => {}));
-  $("#acc-remove").onclick = async () => {
-    const what = pl === "instagram" ? "The token is deleted from this Mac." : "The sign-in is revoked at Google and deleted from this Mac.";
-    if (!confirm(`Remove ${a.label} from the studio? ${what} Projects stop publishing to it; videos already posted stay posted.`)) return;
-    await call("DELETE", base).then(() => { prefs["dashacc" + pl] = ""; savePrefs(); toast("Removed"); }).catch(() => {});
-  };
-}
-
 // (2026-12-02 #29) a tab opened during the click, pointed at its address when the studio answers: a tab opened after
 // a round-trip is a pop-up Safari blocks. go(url) fills it (or opens one if it was blocked); close() when there's none.
 function tabNow(name = "_blank") {
@@ -1422,131 +1278,6 @@ function tabNow(name = "_blank") {
     go: (url) => { if (!/^https?:\/\//i.test(String(url || ""))) { w?.close(); return; } if (w && !w.closed) w.location.href = url; else window.open(url, name, "noopener"); },
     close: () => { try { w?.close(); } catch { /* gone */ } },
   };
-}
-
-function addAccount(pl) {
-  if (pl === "youtube") {
-    if (!S.youtube_client?.has_client) return googleAppDialog(true);
-    return modal(`
-      <h2>Add a YouTube channel</h2>
-      <div class="muted">A Google tab opens: choose the account (or brand account) that owns the channel, and allow. You come back here and the channel is added. Do this once per channel.</div>
-      <label>Name in the studio (optional)</label><input name="name" placeholder="e.g. Nature channel">
-      <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Sign in with Google</button></div>`,
-    async (fd) => {
-      const tab = tabNow();
-      const r = await call("POST", "accounts/youtube", { name: fd.get("name") }).catch(() => null);
-      if (!r) { tab.close(); return false; }
-      tab.go(r.auth_url);
-      toast("Finish signing in in the new tab");
-    });
-  }
-  modal(`
-    <h2>Add an Instagram account</h2>
-    <div class="muted">A Business or Creator account linked to a Facebook Page. Get its user ID and a 60-day token as in README → "Connect Instagram" (one token per account).</div>
-    <label>Name in the studio (optional)</label><input name="name" placeholder="e.g. Main page">
-    <label>Instagram user ID (number)</label><input name="ig_user_id" required>
-    <label>Access token</label><input name="access_token" type="password" autocomplete="off" required>
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Add &amp; test</button></div>`,
-  async (fd) => {
-    const r = await call("POST", "accounts/instagram", Object.fromEntries(fd)).catch(() => null);
-    if (!r) return false;
-    prefs.dashaccinstagram = r.account.id; savePrefs();
-    toast(`Added ${r.account.label}`);
-    render();
-  });
-}
-
-function googleAppDialog(thenAdd) {
-  const c = S.youtube_client || {};
-  modal(`
-    <h2>Google app for YouTube</h2>
-    <div class="muted">All your channels sign in through one free app you make in Google Cloud. Set it up once:</div>
-    <ol class="muted" style="font-size:12px;margin:8px 0 0 18px;padding:0">
-      <li>At console.cloud.google.com make a project and turn on <b>YouTube Data API v3</b>.</li>
-      <li><b>OAuth consent screen</b>: External, add your Google accounts as test users, then <b>Publish app</b> (in Testing, sign-ins expire every 7 days).</li>
-      <li><b>Credentials → Create OAuth client ID → Desktop app</b>. Paste its client ID and secret here.</li></ol>
-    <label>OAuth client ID</label><input name="client_id" value="${esc(c.client_id || "")}" placeholder="…apps.googleusercontent.com" required>
-    <label>Client secret ${c.has_client ? "(saved; leave empty to keep it)" : ""}</label><input name="client_secret" type="password" autocomplete="off">
-    ${c.has_client && accountsOf("youtube").length ? `<div class="alert warn" style="margin-top:10px;font-size:12px">Changing to a <b>different</b> app means every channel must sign in again.</div>` : ""}
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Save</button></div>`,
-  async (fd) => {
-    const r = await call("POST", "youtube/client", Object.fromEntries(fd)).catch(() => null);
-    if (!r) return false;
-    toast(r.changed ? "Saved. Sign each channel in again (Sign in again)." : "Google app saved");
-    if (thenAdd) setTimeout(() => addAccount("youtube"), 50);
-  });
-}
-
-function statsLine(pl, x) {
-  if (x.state !== "posted") return "";
-  const st = x.stats || {};
-  if (!st.fetched) return `<div class="muted" style="font-size:12px;margin-top:6px">No stats yet: press <b>Stats</b>.</div>`;
-  const cells = PLAT[pl].stats.map(([k, l]) => `<div><b>${num(st[k])}</b> <span class="muted">${l}</span></div>`).join("");
-  const watch = st.ig_reels_avg_watch_time != null ? `<div><b>${(st.ig_reels_avg_watch_time / 1000).toFixed(1)} s</b> <span class="muted">avg watch</span></div>` : "";
-  const ytInfo = pl === "youtube" && st.privacy ? ` · ${esc(st.privacy)}${st.upload_status && st.upload_status !== "processed" ? ", " + esc(st.upload_status) : ""}` : "";
-  return `<div class="row" style="gap:14px;font-size:12px;margin-top:6px">${cells}${watch}</div>
-    <div class="muted" style="font-size:11px;margin-top:2px">Updated ${esc(fmtDate(st.fetched))}${ytInfo}${st.insights_error ? " · views/reach need the <code>instagram_manage_insights</code> permission" : ""}</div>
-    ${st.problem ? `<div class="err">YouTube: ${esc(st.problem)}</div>` : ""}`;
-}
-
-function detailsEditor(pl, r) {
-  const d = reelFull(r.id, openDetails.has(pl + r._x.account + r.id))?.publish?.[pl]?.[r._x.account]?.details;
-  if (!d) return `<div class="muted" style="font-size:12px;margin-top:6px">Loading…</div>`;
-  if (pl === "instagram") return `<label>Caption</label><textarea class="d-field" data-k="caption" data-lib rows="4">${esc(d.caption)}</textarea>`;
-  const cats = { 1: "Film & Animation", 2: "Autos & Vehicles", 10: "Music", 15: "Pets & Animals", 17: "Sports", 19: "Travel & Events", 20: "Gaming", 22: "People & Blogs", 23: "Comedy", 24: "Entertainment", 25: "News & Politics", 26: "Howto & Style", 27: "Education", 28: "Science & Technology" };
-  return `
-    <label>Title (max 100 characters)</label><input class="d-field" data-k="title" maxlength="100" value="${esc(d.title)}">
-    <label>Description</label><textarea class="d-field" data-k="description" data-lib rows="4">${esc(d.description)}</textarea>
-    <label>Tags, comma-separated</label><input class="d-field" data-k="tags" data-lib value="${esc(d.tags)}">
-    <div class="row">
-      <div><label>Visibility</label><select class="d-field" data-k="privacy">${["public", "unlisted", "private"].map((v) => `<option ${v === d.privacy ? "selected" : ""}>${v}</option>`).join("")}</select></div>
-      <div><label>Category</label><select class="d-field" data-k="category">${Object.entries(cats).map(([k, v]) => `<option value="${k}" ${String(k) === String(d.category) ? "selected" : ""}>${v}</option>`).join("")}</select></div>
-    </div>
-    <label class="check"><input type="checkbox" class="d-field" data-k="synthetic" ${d.synthetic ? "checked" : ""}> Disclose as altered or synthetic (realistic AI) content</label>
-    <label class="check"><input type="checkbox" class="d-field" data-k="made_for_kids" ${d.made_for_kids ? "checked" : ""}> Made for kids</label>`;
-}
-
-function dashRow(pl, acc, r) {
-  const x = r._x, p = reelProject(r), a = accountOf(pl, acc);
-  const ready = r.clips.filter((c) => c.status === "ready").length;
-  const key = pl + acc + r.id;
-  const canEdit = x.state !== "posted" && x.state !== "uploading";
-  return `<div class="card gen" data-row="${esc(r.id)}">${thumb(r)}
-    <div class="grow">
-      <div class="row between"><h3>${esc(r.title)}</h3>
-        <span class="row">${pl === "youtube" && r.phase === "ready" ? `<span class="badge">${kindLabel(r)}</span>` : ""}${stateBadge(x.state, x.state === "uploading" ? x.status : x.state)}</span></div>
-      <div class="muted" style="font-size:12px;margin-top:2px">${avatar(p, 16)}
-        ${esc(p?.name || "?")} · ${esc(FORMATS[r.final_format || r.format])}${r.final_duration ? ` · ${esc(r.final_duration)} s` : ""}${x.posted_at ? ` · posted ${esc(fmtDate(x.posted_at))}` : ""}</div>
-      ${x.why_not ? `<div class="muted" style="font-size:12px;margin-top:4px">${esc(x.why_not)}</div>` : ""}
-      ${x.state === "not ready" ? `<div class="muted" style="font-size:12px;margin-top:4px">${r.phase === "script" ? "Still a script." : r.final_stale ? "Clips changed since the last build." : `${ready} of ${r.clips.length} clips ready; not built yet.`}</div>` : ""}
-      ${x.state === "not linked" ? `<div class="muted" style="font-size:12px;margin-top:4px">Its project no longer publishes to ${esc(a?.label || "this account")}.</div>` : ""}
-      ${x.error && x.state !== "posted" ? `<div class="err">${esc(x.error)}</div>` : ""}
-      ${a?.problem && ["ready", "failed"].includes(x.state) ? `<div class="err">${esc(a.label)} needs reconnecting before this can be uploaded. <a href="#" class="d-reconnect">Reconnect</a></div>` : ""}
-      ${x.schedule && x.state === "scheduled" ? `<div class="sched-line">⏰ Scheduled for <b>${esc(whenText(x.schedule.at))}</b>. Pixel Studios posts it then, so keep it running (a post more than 15 minutes late is never sent).
-        ${r.phase !== "ready" ? `<span class="err">Build it before then, or it won't go out.</span>` : ""} <a href="#" class="d-unsched">Cancel</a></div>` : ""}
-      ${x.schedule?.mode === "youtube" ? `<div class="sched-line">⏰ On YouTube as private; YouTube makes it public on <b>${esc(whenText(x.schedule.at))}</b>.</div>` : ""}
-      ${x.thumbnail_error ? `<div class="muted" style="font-size:12px">${esc(x.thumbnail_error)}</div>` : ""}
-      ${statsLine(pl, x)}
-      ${canEdit && x.state !== "not linked" ? `<details class="d-box" ${openDetails.has(key) ? "open" : ""}><summary style="cursor:pointer;font-size:12px;margin-top:8px">Edit ${pl === "instagram" ? "caption" : "title, description and settings"} for this ${pl === "instagram" ? "account" : "channel"}</summary>
-        ${detailsEditor(pl, r)}<button class="ghost small d-reset" style="margin-top:8px">Reset to the project's template</button></details>` : ""}
-      <div class="row" style="margin-top:8px">
-        ${["ready", "failed"].includes(x.state) ? `<button class="small d-upload">${x.state === "failed" ? "Try again" : `Upload to ${esc(a?.label || PLAT[pl].name)}`}</button>` : ""}
-        ${["ready", "failed", "not ready"].includes(x.state) && r.phase !== "script" ? `<button class="ghost small d-sched">⏰ Schedule…</button>` : ""}
-        ${x.state === "not ready" && r.phase !== "script" && ready ? `<button class="ghost small d-build">Build</button>` : ""}
-        ${x.state === "posted" ? `<button class="ghost small d-stats">Stats</button>` : ""}
-        ${x.permalink || x.url ? `<a href="${safeHref(x.permalink || x.url)}" target="_blank" rel="noopener" style="font-size:12px">View on ${PLAT[pl].name} ↗</a>` : ""}
-        <button class="ghost small d-open">Open video</button>
-        ${["ready", "failed", "not ready", "not suitable"].includes(x.state) ? `<button class="ghost small d-mark" data-tip="Posted it there yourself? Mark it as posted">Mark as posted</button>` : ""}
-        ${x.state === "posted" ? `<button class="ghost small d-forget" title="If you deleted it on ${PLAT[pl].name}, or it was marked by mistake">${x.manual ? "Mark as not posted" : "Deleted there? Allow posting again"}</button>` : ""}
-      </div>
-      <div class="sched-form" hidden>
-        <label class="b-range">Post on <input type="datetime-local" class="s-at"></label>
-        ${pl === "youtube" ? `<label class="check" style="margin:0"><input type="radio" name="s-mode-${esc(r.id)}" value="studio" checked> Pixel Studios uploads it then (keep it running)</label>
-          <label class="check" style="margin:0"><input type="radio" name="s-mode-${esc(r.id)}" value="youtube"> Upload now as private; YouTube makes it public then (works with this Mac off)</label>`
-          : `<span class="muted" style="font-size:12px">Instagram can't schedule through its API, so Pixel Studios posts it then: keep it running.</span>`}
-        <span class="row" style="gap:6px"><button type="button" class="small s-go">Schedule</button><button type="button" class="ghost small s-cancel">Cancel</button></span>
-      </div>
-    </div></div>`;
 }
 
 // Marked as posted (or not) by hand: on one account (pl, acc), or for the video itself (posted another way).
@@ -1569,51 +1300,6 @@ function markPosted(r, pl, acc, posted) {
     toast("Marked as posted");
   });
 }
-function wireDashRow(pl, acc, r, row) {
-  const base = `reels/${r.id}/publish/${pl}/${acc}`, x0 = r._x;
-  const a = accountOf(pl, acc);
-  $(".d-open", row).onclick = () => go(r.project_id, r.id);
-  $(".d-reconnect", row)?.addEventListener("click", (e) => { e.preventDefault(); reconnect(pl, acc); });
-  $(".d-build", row)?.addEventListener("click", () => call("POST", `reels/${r.id}/build`).then(() => toast("Built")).catch(() => {}));
-  $(".d-stats", row)?.addEventListener("click", () => call("POST", `${base}/stats`).then(() => toast("Stats updated")).catch(() => {}));
-  $(".d-forget", row)?.addEventListener("click", () => confirm(`Only do this if the post is gone from ${a?.label || PLAT[pl].name} (or was marked by mistake). Forget it here so it can be posted again?`) && call("POST", `${base}/forget`));
-  $(".d-mark", row)?.addEventListener("click", () => markPosted(r, pl, acc, true));
-  const box = $(".d-box", row);
-  box?.addEventListener("toggle", () => {
-    if (box.open) { openDetails.add(pl + acc + r.id); if (!REELS_FULL.has(r.id)) loadFull("reels", r.id, REELS_FULL); }
-    else openDetails.delete(pl + acc + r.id);
-  });
-  $$(".d-field", row).forEach((f) => f.onchange = () => edit(base, { [f.dataset.k]: f.type === "checkbox" ? f.checked : f.value }));
-  $(".d-reset", row)?.addEventListener("click", () => edit(base, { reset: true }));
-  $(".d-sched", row)?.addEventListener("click", () => {
-    const f = $(".sched-form", row);
-    f.hidden = !f.hidden;
-    const d = new Date(Date.now() + 60 * 60 * 1000); d.setMinutes(0, 0, 0); d.setHours(d.getHours() + 1);
-    const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-    if (!$(".s-at", f).value) $(".s-at", f).value = local;
-  });
-  $(".s-cancel", row)?.addEventListener("click", () => { $(".sched-form", row).hidden = true; });
-  $(".s-go", row)?.addEventListener("click", async () => {
-    const v = $(".s-at", row).value;
-    if (!v) return toast("Pick a day and time.");
-    const at = new Date(v).toISOString(), mode = $(`input[name="s-mode-${CSS.escape(r.id)}"]:checked`, row)?.value || "studio";
-    if (mode === "youtube" && !confirm(`Upload "${r.title}" to ${a?.label || "YouTube"} now as private, to go public on ${whenText(at)}?`)) return;
-    await act(`Scheduled “${short(r.title)}” for ${a?.label || PLAT[pl].name} on ${whenText(at)}`, () => call("POST", `${base}/schedule`, { at, mode }),
-      () => call("POST", `${base}/schedule`, { cancel: true }), pagePath())
-      .then(() => toast(mode === "youtube" ? "Uploading as private; YouTube will publish it then." : `Scheduled for ${whenText(at)}`)).catch(() => {});
-  });
-  $(".d-unsched", row)?.addEventListener("click", (e) => { e.preventDefault();
-    const was = x0.schedule;
-    act(`Cancelled the schedule of “${short(r.title)}”`, () => call("POST", `${base}/schedule`, { cancel: true }), () => call("POST", `${base}/schedule`, { at: was.at, mode: was.mode }), pagePath()).catch(() => {});
-  });
-  $(".d-upload", row)?.addEventListener("click", async () => {
-    const d = r._x.details;
-    const what = pl === "youtube" ? `${kindLabel(r)}, ${d.privacy}` : "public Reel";
-    if (!confirm(`Upload "${r.title}" to ${a?.label || PLAT[pl].name} now (${what})?`)) return;
-    await call("POST", `${base}/upload`).then(() => toast("Uploading…")).catch(() => {});
-  });
-}
-
 // ------------------------------------------------------------ Alerts: error boxes under the top bar
 // Expired sign-ins, the studio not answering, and anything that failed. Each one fades away by itself after
 // ALERT_SECONDS (paused while the pointer is on it) and doesn't come back until something changes. Lasting problems
@@ -1672,24 +1358,6 @@ function showError(msg, detail = {}) {
 
 function hiddenAlerts() { try { return JSON.parse(sessionStorage.getItem("pixelstudios-hidden-alerts") || "[]"); } catch { return []; } }
 
-function reconnect(pl, acc) {
-  openDash(pl, acc);
-  setTimeout(() => {
-    $("#conn details")?.setAttribute("open", "");
-    $("#conn")?.scrollIntoView({ block: "center" });
-    (pl === "instagram" ? $("#ig-token") : $("#yt-resign"))?.focus();
-  }, 150);
-}
-
-async function checkConnections() {
-  toast("Checking your sign-ins…");
-  const r = await call("POST", "connections/check").catch(() => null);
-  if (!r) return;
-  const words = Object.entries(r.result).filter(([, v]) => v !== "not connected")
-    .map(([id, v]) => `${accLabel(id.startsWith("ig-") ? "instagram" : "youtube", id)}: ${v}`);
-  toast(words.length ? words.join(" · ") : "Nothing is connected yet.");
-}
-
 const PAGE_VERSION = { first: 0 };
 function renderAlerts() {
   const box = $("#alerts");
@@ -1701,15 +1369,7 @@ function renderAlerts() {
     html: `<b>Pixel Studios was updated since this page was opened.</b> Reload it so scenes are made with the new code (an old page can make them the old way).`, actions: [["Reload", "reload"]] }); }
   if (S.offline) items.push({ cls: "bad", key: "offline", sticky: true,
     html: `<b>Pixel Studios isn't responding.</b> It may have stopped, or your Mac was asleep. Start it again with <code>start.command</code> (or <code>./run.sh</code>); this page reconnects by itself. Changes made meanwhile aren't saved.` });
-  for (const pl of PLATFORMS()) {
-    for (const c of accountsOf(pl)) {
-      if (c.problem) items.push({ cls: "bad", key: `${c.id}:${c.problem.at}`, pl, acc: c.id,
-        html: `<b>${PLAT[pl].name} · ${esc(c.label)} needs reconnecting.</b> ${esc(c.problem.message)}`, actions: [["Reconnect", "reconnect"], ["Check again", "check"]] });
-      else if (pl === "instagram" && c.connected && c.expires_soon) items.push({ cls: "warn", key: `soon:${c.id}:${c.token_saved}`, pl, acc: c.id,
-        html: `<b>The Instagram token for ${esc(c.label)} is ${c.token_age_days} days old</b> and stops working after about ${c.token_lifetime_days} days. Renew it now so posting doesn't stop.`,
-        actions: [["Renew token", "reconnect"]] });
-    }
-  }
+  items.push(...(publishing()?.alerts() || []), ...unsentAlerts());   // sign-ins (the publishing add-on's), posts that didn't go out
   errorsList.forEach((e) => items.push({ cls: "bad", key: "err" + e.id, err: e.id, actions: [["⧉ Copy", "copy"]], full: errorText(e.msg, e.detail, e.at),
     html: `${esc(e.msg)}${e.n > 1 ? ` <span class="muted">(×${e.n})</span>` : ""} <span class="muted" style="font-size:11px">${new Date(e.at).toLocaleTimeString()}</span>` }));
   const shown = items.filter((i) => !hidden.includes(i.key));
@@ -1737,7 +1397,7 @@ function renderAlerts() {
   $$("[data-alert]", box).forEach((el) => {
     const i = shown[Number(el.dataset.alert)];
     el.dataset.key = i.key;
-    $$("[data-act]", el).forEach((b) => b.onclick = () => b.dataset.act === "copy" ? copyText(i.full || "", b) : b.dataset.act === "reload" ? location.reload() : b.dataset.act === "reconnect" ? reconnect(i.pl, i.acc) : checkConnections());
+    $$("[data-act]", el).forEach((b) => b.onclick = () => b.dataset.act === "copy" ? copyText(i.full || "", b) : b.dataset.act === "reload" ? location.reload() : i.on?.[b.dataset.act]?.());
     $(".alert-x", el)?.addEventListener("click", () => dismiss(i));
     if (i.sticky) return;
     if (!alertTimers.has(i.key)) later(i, el, ALERT_SECONDS);
@@ -2325,7 +1985,7 @@ function wireProjectVoices(p, o = {}) {
 // project only. Agents read them with yours (user-data/work/project-instructions/<id>.md beside user-instructions.md).
 let PUI_TAB = "own";   // a project's User instructions: its own instructions, or its creation style
 function projectInstructions(p) {
-  if (!agentsOn()) return `<h3>User instructions for this project</h3><div class="empty">${NO_AGENT}</div>`;
+  if (!agentsOn()) return `<h3>User instructions for this project</h3>${noAgentNote()}`;
   const tabs = tabBar([["own", "🧭 Instructions"], ["style", "🎨 Creation style"]], PUI_TAB, { attr: "puitab", cls: "imp-tabs pui-tabs", label: "User instructions" });
   return tabs + `<div class="pui-pane" data-pp="own" ${PUI_TAB === "own" ? "" : "hidden"}>${projectOwnInstructions(p)}</div><div class="pui-pane" data-pp="style" ${PUI_TAB === "style" ? "" : "hidden"}>${projectStyles(p)}</div>`;
 }
@@ -3889,7 +3549,7 @@ const MOVE_ACTS = { talk: [["mouth-open"], "Talk"], blink: [["eyes", "eye-l", "e
   walk: [["leg-l", "leg-r"], "Walk in"], idle: [["tail", "wing-l", "wing-r", "ear-l", "ear-r", "fin", "petals", "leaves", "spin", "glow", "flame"], "Idle loops"] };
 const moveParts = (m) => m.action ? MOVE_ACTS[m.action][0] : [...new Set((m.steps || []).map((x) => x.part))];
 // (a movement of the chest, seat or hips fits only a character that has those parts: one built grown up; see the 3D player)
-const moveFits = (m, parts) => m.action ? MOVE_ACTS[m.action][0].some((p) => parts.includes(p)) : (m.steps || []).some((x) => parts.includes(x.part)) && (m.steps || []).every((x) => !/^(breast-[lr]|seat-[lr]|pelvis)$/.test(x.part) || parts.includes(x.part));
+const moveFits = (m, parts) => m.action ? MOVE_ACTS[m.action][0].some((p) => parts.includes(p)) : (m.steps || []).some((x) => parts.includes(x.part)) && (m.steps || []).every((x) => !/^(breast-[lr]|seat-[lr]|pelvis|cigarette)$/.test(x.part) || parts.includes(x.part));
 // (2026-12-01) every part it moves is in the picture (the steps it would use for a picture with these tags; "whole" is
 // always there): what Assign movement offers
 // (A 3D movement's small face shapes, f-…, are extras on top of what it moves otherwise: a face without them still takes it.
@@ -4970,9 +4630,7 @@ function renderProject(p) {
       <dl class="pj-facts">
         <dt>Made by</dt><dd>${site?.local ? `On this Mac, by <a href="/sites">${esc(site.name)}</a>` : site ? `<a href="${safeHref(site.url)}" target="_blank" rel="noopener">${esc(site.name)} ↗</a>${site.plan || site.note ? `<div class="muted pj-note">${esc(site.plan || "")}${site.plan && site.note ? ": " : ""}${esc(site.note || "")}</div>` : ""}` : `<span class="err">Site “${esc(p.site)}” is missing</span>`}</dd>
         <dt>Shape</dt><dd>${esc(FORMATS[fmt])} <span class="muted">${fmt === "vertical" ? "· Instagram Reels, and YouTube Shorts (up to 3 min) or videos" : "· normal YouTube videos"}</span></dd>
-        <dt>Publishes to</dt><dd><div class="row" style="gap:6px">${PLATFORMS().flatMap((pl) => (p.accounts?.[pl] || []).filter((id) => accountOf(pl, id)).map((id) =>
-            `<button class="ghost small" data-pdash="${pl}" data-acc="${esc(id)}">${platformIcon(pl, 14)} ${esc(accLabel(pl, id))}</button>`)).join("")
-            || `<span class="muted">No accounts yet: choose them in <b>Edit project → Publish to</b>.</span>`}</div></dd>
+        <dt>Publishes to</dt><dd>${publishesTo(p)}</dd>
         ${isClipping(p) ? `<dt>Long videos from</dt><dd>${p.source_url ? `<a href="${safeHref(p.source_url)}" target="_blank" rel="noopener">${esc(p.source_url)} ↗</a>` : `<span class="muted">not set (Edit project)</span>`}</dd>
         <dt>Credit · length</dt><dd>${esc(p.credit || "no credit line")} · about ${esc(p.clip_length || 30)} s</dd>`
           : `<dt>Every prompt</dt><dd><span class="pj-prompt"><b>${esc(p.prompt_prefix)}</b>, <i>your idea</i>, <b>${esc(p.prompt_suffix)}</b></span></dd>`}
@@ -5036,7 +4694,7 @@ function renderProject(p) {
     if (saved) toast(reelsOf(p.id).some((r) => r.final_file) ? "Crop saved. Rebuild a video to use it there." : "Crop saved. Videos use it when they're built.");
   };
   $("#edit-project").onclick = $("#proj-avatar").onclick = () => editProject(p);
-  $$("[data-pdash]").forEach((b) => b.onclick = () => openDash(b.dataset.pdash, b.dataset.acc));
+  publishing()?.wireProject();
   $("#new-video").onclick = () => newVideoDialog(p);
 }
 const PROJ_SORTS = Object.fromEntries(Object.entries(SORTS).filter(([k]) => k !== "project"));
@@ -5681,9 +5339,10 @@ function wireCaptions(r) {
 }
 
 // YouTube thumbnail: a frame of the finished video, a picture of yours, or the project's template with the title written on it.
+// Preparing one needs no add-on; what YouTube does with it is the publishing add-on's (its thumb texts).
 function thumbSection(r, p) {
-  const t = r.thumb, tpl = p?.yt_thumb?.image;
-  return `<details class="thumb-ed" id="thumb-ed"><summary>YouTube thumbnail<span class="ep-hint">${t ? { frame: "a frame of the video", upload: "your picture", project: "the project's template" }[t.kind] || "set" : tpl && p.yt_thumb.auto !== false ? "the project's template (made at upload)" : "YouTube picks one"}</span></summary>
+  const t = r.thumb, tpl = p?.yt_thumb?.image, yt = platformPage("youtube");
+  return `<details class="thumb-ed" id="thumb-ed"><summary>YouTube thumbnail<span class="ep-hint">${t ? { frame: "a frame of the video", upload: "your picture", project: "the project's template" }[t.kind] || "set" : tpl && p.yt_thumb.auto !== false ? `the project's template${yt ? " (made at upload)" : ""}` : "YouTube picks one"}</span></summary>
     <div class="row" style="align-items:flex-start;gap:14px;margin-top:8px">
       ${t ? `<img class="thumb-pre" src="/user-data/${esc(t.file)}?m=${esc(t.made || "")}" alt="The thumbnail">` : `<div class="thumb-pre empty">No thumbnail chosen</div>`}
       <div class="grow" style="display:grid;gap:8px">
@@ -5695,8 +5354,9 @@ function thumbSection(r, p) {
         <div class="row" style="gap:8px"><a href="/images" class="small">Make one on an image site ↗</a>
           ${t ? `<button type="button" class="ghost small" id="th-keep" data-tip="Save this thumbnail in Catalog → Images, to use again later">Keep in Images</button>` : ""}</div>
         <div class="row" style="gap:8px"><label class="small" style="margin:0;cursor:pointer;color:var(--accent)">Upload a picture…<input type="file" id="th-file" accept="image/png,image/jpeg,image/webp,image/heic" hidden></label>
-          ${tpl ? `<button type="button" class="ghost small" id="th-tpl" data-tip="The project's template with this video's title written over it">Use the project's template</button>` : `<span class="muted" style="font-size:12px">A project-wide template: Edit project → YouTube.</span>`}
-          ${t ? `<button type="button" class="ghost small" id="th-del">Remove</button>` : ""}${help("Sent with the YouTube upload. Load the video above to see the frame while you slide. YouTube takes custom thumbnails only from verified channels, and Shorts mostly ignore them; if it refuses, the video is still posted and the dashboard says so.")}</div>
+          ${tpl ? `<button type="button" class="ghost small" id="th-tpl" data-tip="The project's template with this video's title written over it">Use the project's template</button>` : yt ? `<span class="muted" style="font-size:12px">A project-wide template: Edit project → YouTube.</span>` : ""}
+          ${t ? `<button type="button" class="ghost small" id="th-del">Remove</button>` : ""}${help(yt ? yt.thumbHelp : "Load the video above to see the frame while you slide.")}</div>
+        ${pubThere("youtube") ? "" : noPublish()}
         ${!t && reelProject(r)?.thumb_mode === "pool" && r.thumb_pick ? `<div class="muted" style="font-size:12px">From the project: <b>${esc(imageOf(r.thumb_pick)?.name || "a picture")}</b> (given in turn) is used at upload, unless you choose another here.</div>` : ""}
       </div></div></details>`;
 }
@@ -7181,17 +6841,23 @@ function publishInfo(r) {
     ? `<div class="row" style="gap:8px;flex-wrap:wrap"><span class="badge posted">✓ Marked as posted</span><span class="muted" style="font-size:12px">${esc(fmtDate(r.posted.at))}${r.posted.where ? ` · ${esc(r.posted.where)}` : ""}</span>${r.posted.url ? `<a href="${safeHref(r.posted.url)}" target="_blank" rel="noopener" style="font-size:12px">View ↗</a>` : ""}
         <button type="button" class="ghost small pub-unmark">Mark as not posted</button></div>`
     : `<div class="row" style="gap:8px;flex-wrap:wrap"><span class="muted" style="font-size:12px">Posted it yourself (another app, account or site)? Mark it, so lists and filters count it as posted.</span><button type="button" class="ghost small pub-mark">Mark as posted…</button></div>`}</div>`;
-  if (!r.final) return `<div class="re-sec muted">Build the video first; then it can be posted from the dashboards.</div>${byHand}`;
-  return `${byHand}<div class="re-sec"><h3 class="re-h">Publish</h3>${PLATFORMS().map((pl) => {
-    const recs = recsOf(r, pl);
-    if (!recs.length) return `<div class="row" style="margin-top:6px">${platformIcon(pl, 16)} <span class="muted" style="font-size:12px">${PLAT[pl].name}: this project isn't linked to any ${pl === "instagram" ? "account" : "channel"} (Edit project → Publish to).</span></div>`;
-    return recs.map(([acc, x]) => `<div class="row" style="margin-top:6px">${platformIcon(pl, 16)} <b>${esc(accLabel(pl, acc))}</b>${stateBadge(x.state)}
-      ${pl === "youtube" ? `<span class="badge">${kindLabel(r)}</span>` : ""}
-      <button class="ghost small" data-dash="${pl}" data-acc="${esc(acc)}">Open in dashboard</button>
+  if (!r.final) return `<div class="re-sec muted">${pubThere() ? "Build the video first; then it can be posted from the dashboards." : NO_PUBLISH}</div>${byHand}`;
+  return `${byHand}<div class="re-sec"><h3 class="re-h">Publish</h3>${pubThere() ? "" : noPublish()}${PLATFORMS().map((pl) =>
+    platformPage(pl) ? publishing().videoRows(r, pl) : pubThere(pl) ? "" : recordRows(r, pl)).join("")}</div>`;
+}
+// A video's row for one account: what's recorded there, and marking it by hand (no add-on needed). extra: the add-on's
+// buttons; note: a line under it.
+function postRow(r, pl, acc, x, extra = "", note = "") {
+  return `<div class="row" style="margin-top:6px">${platformIcon(pl, 16)} <b>${esc(accLabel(pl, acc))}</b>${stateBadge(x.state)}
+      ${extra}
       ${x.state === "posted" ? `<button class="ghost small" data-mark="0" data-pl="${pl}" data-acc="${esc(acc)}" data-tip="${x.manual ? "It was marked by hand" : "Only if it's gone from there"}">Mark as not posted</button>` : ["uploading", "scheduled"].includes(x.state) ? "" : `<button class="ghost small" data-mark="1" data-pl="${pl}" data-acc="${esc(acc)}" data-tip="Posted it there yourself? Mark it as posted">Mark as posted</button>`}
       ${x.permalink || x.url ? `<a href="${safeHref(x.permalink || x.url)}" target="_blank" rel="noopener" style="font-size:12px">View ↗</a>` : ""}</div>
-      ${x.why_not ? `<div class="muted" style="font-size:12px">${esc(x.why_not)}</div>` : ""}`).join("");
-  }).join("")}</div>`;
+      ${note}`;
+}
+// A platform whose add-on isn't there: its accounts here as recorded, with why one failed.
+function recordRows(r, pl) {
+  return `<div class="row" style="margin-top:6px">${platformIcon(pl, 16)} <b>${PLAT[pl].name}</b>${pubThere() ? ` <span class="muted" style="font-size:12px">${NO_PUBLISH}</span>` : ""}</div>`
+    + recsOf(r, pl).map(([acc, x]) => postRow(r, pl, acc, x, "", x.error && x.state !== "posted" ? `<div class="err" style="font-size:12px">${esc(x.error)}</div>` : "")).join("");
 }
 // A video's or project's images (characters, places and things): a picture each (uploaded, or made on an image site), a name and notes.
 // A project keeps common ones (its page → Images); every video shows those (to tick on its clips) and has its own.
@@ -7902,7 +7568,7 @@ function wireReelBoardTabs(v) {
   wireCards("videos", $("#vcards-ed"), `reels/${r.id}/videos`, r.videos || [], `“${short(r.title)}”`);
   wireCompElements(r, "reels");
   $(".cmp-from-img")?.addEventListener("click", () => addFromImages(`reels/${r.id}/images`, `“${short(r.title)}”`));
-  $$("[data-dash]").forEach((b) => b.onclick = () => { prefs["dash" + b.dataset.dash + "filter"] = "all"; openDash(b.dataset.dash, b.dataset.acc, r.id); });
+  publishing()?.wireVideo(r);
   $$("[data-mark]").forEach((b) => b.onclick = () => markPosted(r, b.dataset.pl, b.dataset.acc, b.dataset.mark === "1"));
   $(".pub-mark")?.addEventListener("click", () => markPosted(r, "", "", true));
   $(".pub-unmark")?.addEventListener("click", () => markPosted(r, "", "", false));
@@ -10366,7 +10032,7 @@ const waysBox = (m) => `<div class="ways"><div class="row between" style="margin
   <button type="button" class="ghost small way-add" style="margin-top:6px">＋ A way for a kind of picture</button></div>`;
 const readWays = (root) => $$(".way", root).map((w) => ({ tags: $(".way-tags", w).value.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean), ...($(".way-when", w).value ? { when: $(".way-when", w).value } : {}), steps: readSteps($(".way-steps", w)) })).filter((w) => w.tags.length && w.steps.length);
 // Catalog → Templates → Movements: every movement as a card (yours first), the player and the chosen one on the right.
-const MVC = { sel: "", draft: null, on: "" };
+const MVC = { sel: "", draft: null, on: "", variant: "" };   // on: the picture it plays on; variant: one of its variants ("" = its default)
 function renderMovements() {
   const all = S.movements || [], sk = "mvc", tagsOf = (m) => [m.builtin ? "built in" : "yours", moveType(m) === "3d" ? "3d movement" : "2d movement", ...(m.action ? ["drawn by the studio"] : (m.steps || []).length > 1 ? ["complex"] : []), ...(m.tags || [])];
   const tf = tagFilter(sk, all, tagsOf), list = tf.list.filter((m) => matches(sk, [m.name, m.description, ...tagsOf(m)].join(" ")));
@@ -10383,14 +10049,27 @@ function renderMovements() {
         <div class="muted" style="font-size:11px">${m.action ? "drawn by the studio" : esc(moveParts(m).join(", "))}</div>
         <div class="row" style="gap:4px;margin-top:auto"><span class="badge ${m.builtin ? "" : "ready"}">${m.builtin ? "built in" : "yours"}</span><span class="badge">${moveType(m) === "3d" ? "3D" : "2D"}</span>${(m.steps || []).length > 1 ? `<span class="badge">${m.steps.length} steps</span>` : ""}</div></div></div>`).join("") || emptyBox()}</div></div>
     <div class="tp-play card mvc-side" role="region" aria-label="Play area"><div class="row between" style="gap:6px;flex-wrap:wrap"><b>${cur ? esc(cur.name || "A new movement") : "Play area"}</b>
-        <span class="row" style="gap:6px"><select class="mvc-on" style="width:auto" aria-label="Played on">${curType === "3d" ? (rigged.length ? "" : `<option value="">No 3D character yet</option>`) : `<option value="">Sample character</option>`}${rigged.map((x) => `<option value="${esc(x.id)}" ${MVC.on === x.id ? "selected" : ""}>${esc(short(x.name, 30))}</option>`).join("")}</select>${tryWith(cur?.action === "wave" ? "wave" : cur?.action === "walk" ? "walk-in" : "talk")}</span></div>
+        <span class="row" style="gap:6px"><select class="mvc-on" style="width:auto" aria-label="Played on">${curType === "3d" ? (rigged.length ? "" : `<option value="">No 3D character yet</option>`) : `<option value="">Sample character</option>`}${rigged.map((x) => `<option value="${esc(x.id)}" ${MVC.on === x.id ? "selected" : ""}>${esc(short(x.name, 30))}</option>`).join("")}</select><select class="mvc-var" style="width:auto" aria-label="Variant" hidden></select>${tryWith(cur?.action === "wave" ? "wave" : cur?.action === "walk" ? "walk-in" : "talk")}</span></div>
       <div class="mvc-stage tp-stage"></div>
       <div class="mvc-form ${curType === "3d" ? "for-3d" : ""}">${cur ? (cur.action ? `<div class="muted" style="font-size:13px;margin-top:8px">${esc(cur.description)}</div><div class="muted" style="font-size:12px;margin-top:6px">Drawn by the studio itself: a picture's ✎ Edit → Movements sets how fast and how big, or its own way.</div>${waysBox(cur)}<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="small mvc-ways">Save the ways</button></div>`
         : `${MVC.draft && !MVC.draft.from ? `<label>For</label><select class="mvc-type" style="width:auto">${Object.entries(MOVE_TYPES).map(([k, l]) => `<option value="${k}" ${curType === k ? "selected" : ""}>${l}</option>`).join("")}</select>` : `<div class="muted" style="font-size:12px;margin-top:6px">For ${MOVE_TYPES[curType].toLowerCase()}.</div>`}${movementForm(cur, cur.builtin)}${waysBox(cur)}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px">${cur.builtin ? `<button type="button" class="small mvc-ways">Save the ways</button><button type="button" class="ghost small mvc-dup">⧉ Duplicate to change</button>`
           : `${MVC.draft ? "" : `<button type="button" class="ghost danger small mvc-del">Delete</button>`}<button type="button" class="ghost small mvc-cancel">${MVC.draft ? "Cancel" : "Close"}</button><button type="button" class="small mvc-save">${MVC.draft ? "Add to the catalog" : "Save"}</button>`}</div>`)
         : `<div class="muted" style="font-size:13px;margin-top:8px">Click a movement to play it here and see its steps, or ＋ to make one.</div>`}</div></div></div>`;
   const side = $(".mvc-side"), stage = $(".mvc-stage", side);
-  const pic = () => { const im = rigged.find((x) => x.id === $(".mvc-on", side).value) || (curType === "3d" ? rigged[0] : null); return im ? { url: "/" + im.url, tags: im.tags || [], model: im.model, aspect: im.model_meta?.aspect } : { url: SAMPLE.chars[0] }; };
+  const chosen = () => rigged.find((x) => x.id === $(".mvc-on", side).value) || (curType === "3d" ? rigged[0] : null);
+  const fillVariants = () => {   // a second list beside the character's, only when it has variants
+    const box = $(".mvc-var", side), vs = chosen()?.variants || [];
+    if (!vs.some((v) => v.id === MVC.variant)) MVC.variant = "";
+    box.hidden = !vs.length;
+    box.innerHTML = vs.length ? `<option value="">${esc(short(chosen().variant_name || "Default", 30))}</option>${vs.map((v) => `<option value="${esc(v.id)}" ${v.id === MVC.variant ? "selected" : ""}>${esc(short(v.name, 30))}</option>`).join("")}` : "";
+  };
+  const pic = () => {
+    const im = chosen();
+    if (!im) return { url: SAMPLE.chars[0] };
+    const x = movesTarget(im, MVC.variant);   // the variant's own drawing or model
+    return { url: "/" + x.url.replace(/^\//, ""), tags: im.tags || [], model: x.model, aspect: x.model_meta?.aspect };
+  };
+  fillVariants();
   const play = () => {
     if (!cur || (curType === "3d" && !rigged.length)) return;
     const f = !cur.action && $(".mf", side) ? readMovementForm(side) : cur;
@@ -10410,7 +10089,8 @@ function renderMovements() {
       S.movements = (S.movements || []).map((m) => m.id === d.id ? d : m); toast(`Saved the ways of “${d.name}”`); renderMovements();
     });
   }
-  $(".mvc-on", side).onchange = (e) => { MVC.on = e.target.value; play(); };
+  $(".mvc-on", side).onchange = (e) => { MVC.on = e.target.value; MVC.variant = ""; fillVariants(); play(); };
+  $(".mvc-var", side).onchange = (e) => { MVC.variant = e.target.value; play(); };
   $(".mvc-type", side)?.addEventListener("change", (e) => { MVC.draft = { ...MVC.draft, ...readMovementForm(side), type: e.target.value }; MVC.on = ""; renderMovements(); });
   $(".mv-with", side).onchange = play;
   wireTagFilter(sk, renderMovements); wireSearch(sk, renderMovements);
@@ -11477,14 +11157,12 @@ function saveSceneTemplate(r, c, i, base) {
 // ------------------------------------------------------------ Instructions (README.md for people, agents/ for agents)
 const DOCS = {};          // kind -> {text, updated}
 let docsShown = "";       // what #main currently shows, so the 2-second refresh doesn't reset scroll or search
-const docQuery = { human: "", agents: "", instagram: "", ideas: "", inbox: "", clipping: "" };
+const docQuery = { human: "", agents: "", ideas: "", inbox: "", clipping: "" };
 // Each Instructions page: its title, a line about it, and where its text comes from (a whole file, or one "## " part of README.md).
 const DOC_PAGES = {
   human: { title: "How to use Pixel Studios", file: "human", blurb: "The full guide, the same as <code>README.md</code> in the app folder." },
   agents: { title: "Instructions for AI agents", file: "agents",
     blurb: "What an AI agent (for example Claude Code) needs to run the studio for you: what it may and may not do, the API, and a recipe. The same as the <code>user-additional-features/agent autopilot/agents</code> folder in the app folder (start at <code>agents/main.md</code>)." },
-  instagram: { title: "Connect Instagram", file: "instagram",
-    blurb: "Every step, from switching to a Creator account to pasting the token, plus what to do when something goes wrong. The same as <code>docs/CONNECT-INSTAGRAM.md</code>." },
   ideas: { title: "Idea Board", file: "human", section: "Idea Board", blurb: "How to keep ideas, notes and pictures for later, and turn one into a video. Part of <code>README.md</code>." },
   clipping: { title: "Clipping projects", file: "human", section: "Clipping projects",
     blurb: "How to make shorts from long videos with the clipping sites, and which videos you're allowed to clip. Part of <code>README.md</code>." },
@@ -11494,8 +11172,9 @@ const DOC_PAGES = {
   local: { title: "Local models", file: "human", section: "Local models", blurb: "Add tools and models that run on your own Mac: roles, the folder each model lives in, pixel-host.json, testing, and step-by-step setups for the ones on this Mac. Part of <code>README.md</code>." },
   templates: { title: "Catalog: templates", file: "human", section: "Templates", blurb: "The Catalog section: how scenes the studio makes look and move: blocks, templates, what they need, and using them on projects, videos and scenes. Part of <code>README.md</code>." },
 };
-// The guides, in the order of the row at the top of the page: [page, DOC_PAGES key, label, logo]
-const GUIDES = [["help", "human", "How to use", appIcon("how-to-use", 20)], ["help-instagram", "instagram", "Connect Instagram", platformIcon("instagram", 20)],
+// The guides, in the order of the row at the top of the page: [page, DOC_PAGES key, label, logo]. (Connect Instagram is
+// added by the Instagram publishing add-on.)
+const GUIDES = [["help", "human", "How to use", appIcon("how-to-use", 20)],
   ["help-clipping", "clipping", "Clipping projects", appIcon("video-clipping", 20)], ["help-ideas", "ideas", "Idea Board", appIcon("idea-board", 20)],
   ["help-inbox", "inbox", "AI Scripts", appIcon("script-inbox", 20)], ["help-templates", "templates", "Catalog", appIcon("templates", 20)], ["help-catalog", "catalog", "Connections", appIcon("catalog", 20)], ["help-local", "local", "Local models", appIcon("local-models", 20)], ["help-agents", "agents", "For AI agents", appIcon("ai-agents", 20)]];
 // One "## <name>…" part of a guide, up to the next "## ".
@@ -11588,6 +11267,9 @@ function mdToHtml(md) {
   return out.join("\n");
 }
 
+// The row of guides at the top of a guide's page.
+const guideTabs = (kind) => `<nav class="guide-tabs" aria-label="Guides"><a href="/home" class="guide-tab guide-home" data-tip="Back to the studio's home page"><img src="/logo.svg" alt="" width="20" height="20"><span>Home</span></a>${GUIDES.map(([pg, k, label, ic]) =>
+  `<a href="/${pg}" class="guide-tab ${k === kind ? "on" : ""}" ${k === kind ? 'aria-current="page"' : ""}>${ic}<span>${esc(label)}</span></a>`).join("")}</nav>`;
 async function renderDocs(kind) {
   const page = DOC_PAGES[kind];
   const off = kind === "agents" && !agentsOn();
@@ -11603,12 +11285,11 @@ async function renderDocs(kind) {
   const handoff = `Read ${agentPath} and follow it, and my own instructions in ${S.config.app_dir || ""}/user-data/work/user-instructions.md (follow every one there). Pixel Studios runs at http://127.0.0.1:${location.port || 80}. Never post anything unless I ask for that specific video and platform.`;
   const icon = (GUIDES.find(([, k]) => k === kind) || [])[3] || "";
   $("#main").innerHTML = `
-    <nav class="guide-tabs" aria-label="Guides"><a href="/home" class="guide-tab guide-home" data-tip="Back to the studio's home page"><img src="/logo.svg" alt="" width="20" height="20"><span>Home</span></a>${GUIDES.map(([pg, k, label, ic]) =>
-      `<a href="/${pg}" class="guide-tab ${k === kind ? "on" : ""}" ${k === kind ? 'aria-current="page"' : ""}>${ic}<span>${esc(label)}</span></a>`).join("")}</nav>
+    ${guideTabs(kind)}
     <div class="doc-hero">
       <div class="doc-hero-ic">${icon.replace(/width="20" height="20"/g, 'width="34" height="34"')}</div>
       <div class="doc-hero-t"><h2>${esc(page.title)}</h2><div class="doc-hero-blurb">${page.blurb}</div>
-      ${off ? `<div class="empty">${NO_AGENT}</div>` : kind === "agents" ? `
+      ${off ? noAgentNote() : kind === "agents" ? `
         <label class="doc-hand-l">Paste this to your AI agent to hand it the job</label>
         <div class="full-prompt doc-hand" id="handoff">${esc(handoff)}</div>
         <div class="row" style="margin-top:10px;gap:8px"><button class="small" id="copy-handoff">Copy this message</button>
@@ -11788,12 +11469,12 @@ function modal(html, onSubmit, { cls = "", nodirty = false, onClose = null } = {
 $("#modal").addEventListener("close", () => { if (refresh.pending) { refresh.pending = false; render(); } });
 
 function editProject(p, siteId = "") {
-  const st = p || { name: "", topic: "", site: siteId || S.sites[0]?.id, format: "vertical", prompt_prefix: "", prompt_suffix: "vertical 9:16 framing",
-    caption_template: "{title}\n\n#aivideo", color: "#6aa8ff", crop: {},
-    yt_title_template: "{title}", yt_description_template: "{title}\n\n{script}\n\n#aivideo", yt_tags: "ai video", yt_privacy: "public", yt_category: "22", yt_synthetic: true, yt_made_for_kids: false };
+  const st = p || Object.assign({ name: "", topic: "", site: siteId || S.sites[0]?.id, format: "vertical", prompt_prefix: "", prompt_suffix: "vertical 9:16 framing",
+    color: "#6aa8ff", crop: {} }, ...PLATFORMS().map((pl) => platformPage(pl)?.projectDefaults || {}));
+  // each platform's own section: {hint, html, collect(body, fd), wire(), saved(project) → true when it did something}
+  const forms = Object.fromEntries(PLATFORMS().map((pl) => [pl, platformPage(pl)?.projectForm(st, p)]));
   const cr = st.crop || {};
   const kind0 = p || siteId ? (siteKind(siteOf(st.site)) === "render" ? "video" : siteKind(siteOf(st.site))) : "";   // a renderer is the video task's   // a new project chooses its task first, then its site
-  const cats = { 1: "Film & Animation", 10: "Music", 15: "Pets & Animals", 17: "Sports", 19: "Travel & Events", 20: "Gaming", 22: "People & Blogs", 23: "Comedy", 24: "Entertainment", 26: "Howto & Style", 27: "Education", 28: "Science & Technology" };
   modal(`
     <h2>${p ? "Edit project" : "New project"}</h2>
     ${p ? "" : importNav("ep-import", "A whole project from JSON: its settings, its images and all its videos with their scenes (made by an AI agent, or written by hand)")}
@@ -11848,37 +11529,11 @@ function editProject(p, siteId = "") {
     ${brandPanel(st.brand)}
     </div></details>
     <details class="ep-sec"><summary>Publish to<span class="ep-hint">${PLATFORMS().reduce((n, pl) => n + (st.accounts?.[pl] || []).length, 0) || "no"} accounts</span></summary><div class="ep-body">
-    <div class="muted" style="font-size:12px">This project's videos can be uploaded only to the accounts ticked here.</div>
-    ${PLATFORMS().map((pl) => `<div class="row" style="gap:6px;margin-top:6px">${platformIcon(pl, 16)} <b style="width:70px">${PLAT[pl].name}</b>
-      ${accountsOf(pl).length ? accountsOf(pl).map((a) => `<label class="check proj-link" style="margin:0"><input type="checkbox" name="acc_${pl}" value="${esc(a.id)}"
-        ${(st.accounts?.[pl] || []).includes(a.id) ? "checked" : ""}> ${esc(a.label)}</label>`).join("")
-        : `<span class="muted" style="font-size:12px">No ${pl === "instagram" ? "accounts" : "channels"} yet (Dashboards → ${PLAT[pl].name} → Add)</span>`}</div>`).join("")}
+    ${!pubThere() ? noPublish() : publishing()?.accountPicks(st) || ""}
     </div></details>
-    <details class="ep-sec"><summary>${platformIcon("instagram", 16)} Instagram<span class="ep-hint">caption template</span></summary><div class="ep-body">
-    <label>Caption template ({title} = video title, {script} = its script)</label><textarea name="caption_template" data-lib rows="3">${esc(st.caption_template)}</textarea>
-    </div></details>
-    <details class="ep-sec"><summary>${platformIcon("youtube", 16)} YouTube<span class="ep-hint">title, description, tags, visibility</span></summary><div class="ep-body">
-    <label>Title template</label><input name="yt_title_template" value="${esc(st.yt_title_template || "{title}")}">
-    <label>Description template</label><textarea name="yt_description_template" data-lib rows="3">${esc(st.yt_description_template ?? "")}</textarea>
-    <label>Tags, comma-separated</label><input name="yt_tags" data-lib value="${esc(st.yt_tags ?? "")}">
-    <label>Thumbnail template <span class="muted" style="font-weight:400">(a picture; each video's title is written over it)</span></label>
-    <div class="row" style="gap:10px">${st.yt_thumb?.image ? `<img class="thumb-pre small" src="/user-data/${esc(st.yt_thumb.image)}" alt="">` : ""}
-      <label class="small" style="margin:0;cursor:pointer;color:var(--accent)">${st.yt_thumb?.image ? "Change picture…" : "Choose a picture…"}<input type="file" id="tt-file" accept="image/png,image/jpeg,image/webp,image/heic" hidden></label>
-      ${st.yt_thumb?.image ? `<button type="button" class="ghost small" id="tt-del">Remove</button>` : ""}
-      ${(S.images || []).length ? `<select name="tt_from" style="width:auto"><option value="">or one from your images…</option>${(S.images || []).map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select>` : ""}
-      <span class="muted" id="tt-note" style="font-size:12px"></span></div>
-    <div class="row" style="gap:12px;margin-top:6px">
-      <label class="b-range">Title colour <input type="color" name="tt_color" value="${esc(st.yt_thumb?.color || "#ffffff")}" style="width:44px;height:28px;padding:2px"></label>
-      <label class="b-range">Title at <select name="tt_place">${["top", "middle", "bottom"].map((x) => `<option ${x === (st.yt_thumb?.place || "bottom") ? "selected" : ""}>${x}</option>`).join("")}</select></label>
-      <span class="muted" style="font-size:12px">Videos without a thumbnail of their own get: <b>${esc(TMODE_NAMES[thumbModeOf(st)])}</b> (Default settings → Thumbnails)</span>
-      ${p ? `<button type="button" class="ghost small" id="tt-mode" data-tip="Open this project's Default settings → Thumbnails">Change it</button>` : ""}</div>
-    <div class="row">
-      <div><label>Visibility</label><select name="yt_privacy">${["public", "unlisted", "private"].map((v) => `<option ${v === (st.yt_privacy || "public") ? "selected" : ""}>${v}</option>`).join("")}</select></div>
-      <div><label>Category</label><select name="yt_category">${Object.entries(cats).map(([k, v]) => `<option value="${k}" ${String(k) === String(st.yt_category || "22") ? "selected" : ""}>${v}</option>`).join("")}</select></div>
-    </div>
-    <label class="check"><input type="checkbox" name="yt_synthetic" ${st.yt_synthetic !== false ? "checked" : ""}> Disclose as altered or synthetic (realistic AI) content</label>
-    <label class="check"><input type="checkbox" name="yt_made_for_kids" ${st.yt_made_for_kids ? "checked" : ""}> Made for kids</label>
-    </div></details>
+    ${PLATFORMS().map((pl) => `<details class="ep-sec"><summary>${platformIcon(pl, 16)} ${PLAT[pl].name}<span class="ep-hint">${forms[pl]?.hint || ""}</span></summary><div class="ep-body">
+    ${forms[pl]?.html || (pubThere(pl) ? "" : noPublish())}
+    </div></details>`).join("")}
     </div>
     </div>
     <div class="row" style="margin-top:16px;justify-content:space-between">
@@ -11891,13 +11546,8 @@ function editProject(p, siteId = "") {
     delete body.folder_new;
     Object.assign(body, collectCrops($("#modal-body .crop-versions")));
     body.brand = $("#modal-body .brand-panel").value?.() ?? null;
-    body.yt_thumb_style = { color: body.tt_color, place: body.tt_place };   // whether it's used: Default settings → Thumbnails (thumb_mode)
-    const ttFrom = body.tt_from;
-    ["tt_color", "tt_place", "tt_from"].forEach((k) => delete body[k]);
-    body.yt_synthetic = fd.get("yt_synthetic") === "on";
-    body.yt_made_for_kids = fd.get("yt_made_for_kids") === "on";
-    body.accounts = Object.fromEntries(PLATFORMS().map((pl) => [pl, fd.getAll("acc_" + pl)]));
-    PLATFORMS().forEach((pl) => delete body["acc_" + pl]);
+    Object.values(forms).forEach((f) => f?.collect?.(body, fd));
+    publishing()?.collectAccounts(body, fd, st);   // (without publishing, the project's accounts stay as they are)
     if (p) body.id = p.id;
     let pid = p?.id;
     const was = p && Object.fromEntries(Object.keys(body).map((k) => [k, p[k] ?? (k === "folder" ? "" : k === "crops" ? [] : null)]).filter(([, v]) => v !== null));
@@ -11906,22 +11556,14 @@ function editProject(p, siteId = "") {
       () => p ? call("POST", "projects", was) : call("DELETE", `projects/${pid}`), p ? "/" + p.id : "").catch(() => null);
     if (!saved) return false;
     if (pic.file) await upload(`projects/${saved.id}/picture`, pic.file).catch(() => {});
-    if (tt.file) await upload(`projects/${saved.id}/thumbnail`, tt.file).catch(() => {});
-    else if (ttFrom) await call("POST", `projects/${saved.id}/thumbnail-from`, { image: ttFrom }).catch(() => {});
-    else if (tt.remove) await call("DELETE", `projects/${saved.id}/thumbnail`).catch(() => {});
-    else if (pic.remove) await call("DELETE", `projects/${saved.id}/picture`).catch(() => {});
+    let done = false;
+    for (const f of Object.values(forms)) done = !!(await f?.saved?.(saved)) || done;
+    if (!done && pic.remove) await call("DELETE", `projects/${saved.id}/picture`).catch(() => {});
     if (p && saved.videos_kept) toast(`Saved. New videos get these settings; the ${saved.videos_kept} existing video${saved.videos_kept === 1 ? "" : "s"} kept what ${saved.videos_kept === 1 ? "it" : "they"} had (change one on its own page).`);
     go(saved.id);
   });
-  const pic = { file: null, remove: false }, tt = { file: null, remove: false };
-  onFiles($("#tt-file"), ([f]) => { tt.file = f || null; tt.remove = false; $("#tt-note").textContent = tt.file ? tt.file.name + " (saved when you press Save)" : ""; });
-  $("#tt-del")?.addEventListener("click", () => { tt.remove = true; tt.file = null; $("#tt-note").textContent = "Removed when you press Save"; });
-  $("#tt-mode")?.addEventListener("click", async () => {   // to the project's Default settings → Thumbnails (asks first if this has changes)
-    await closeModal();
-    if ($("#modal").open) return;
-    PJ_TAB = "defaults"; go(p.id);
-    setTimeout(() => { const d = $("#pd-thumb"); if (d) { d.open = true; d.scrollIntoView({ block: "center" }); } }, 50);
-  });
+  const pic = { file: null, remove: false };
+  Object.values(forms).forEach((f) => f?.wire?.());
   const showKind = () => {   // clipping projects ask for a source and a credit instead of style words
     const task = $("#ep-task").value;
     $$(".ep-gen").forEach((x) => x.hidden = task !== "video");
@@ -12009,7 +11651,8 @@ function openSettings() {
     <textarea name="watch_folders" rows="2" placeholder="e.g. ~/Downloads">${esc((c.watch_folders || []).join("\n"))}</textarea>
     <label class="check"><input type="checkbox" name="accept_unknown_source" ${c.accept_unknown_source ? "checked" : ""}>
       Take videos whose source my Mac didn't record (given to the oldest waiting clip)</label>
-    <div class="muted" style="font-size:12px;margin-top:14px">Instagram and YouTube are connected in <b>Dashboards</b>.</div>
+    <div class="muted" style="font-size:12px;margin-top:14px">${pubThere() ? "Instagram and YouTube are connected in <b>Dashboards</b>." : NO_PUBLISH}</div>
+    ${pubThere() ? PLATFORMS().filter((pl) => !pubThere(pl)).map((pl) => noPublish(pl)).join("") : ""}
     <div class="row" style="margin-top:16px;justify-content:flex-end">
       <button value="cancel" class="ghost" formnovalidate>Close</button><button value="save">Save</button>
     </div>`, async (fd) => {

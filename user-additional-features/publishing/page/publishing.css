@@ -1,0 +1,14 @@
+/* Publishing (the add-on): the dashboards' account menu, a project's tick boxes, scheduling. Add no [hidden] rules. */
+
+/* Dashboards: account menu */
+.acct-menu { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.acct-tab { background: var(--panel2); color: var(--text); border: 1px solid var(--line); font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+.acct-tab.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.acct-tab.add { background: transparent; color: var(--accent); border-style: dashed; }
+.acct-tab.plain { background: transparent; color: var(--muted); }
+label.proj-link { background: var(--panel2); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px 2px 6px; font-size: 12px; }
+
+/* Scheduling */
+.sched-line { font-size: 12px; margin-top: 6px; padding: 6px 10px; border-radius: 8px; background: var(--warn-bg); color: var(--text); }
+.sched-form { display: grid; gap: 6px; margin-top: 8px; padding: 10px; border: 1px dashed var(--line); border-radius: 8px; }
+.sched-form .s-at { width: auto; min-width: 230px; }

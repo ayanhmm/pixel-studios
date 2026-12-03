@@ -37,9 +37,6 @@ public final class Model {
     public static List<Map<String, Object>> versions(Map<String, Object> project) { return U.maps(project == null ? null : project.get("crops")); }
     public static final List<String> UPLOADING = List.of("queued", "creating container", "uploading video",
             "instagram is processing", "publishing", "starting upload");
-    public static final Map<String, List<String>> PUBLISH_FIELDS = Map.of(
-            "instagram", List.of("caption"),
-            "youtube", List.of("title", "description", "tags", "privacy", "category", "made_for_kids", "synthetic"));
 
     /** A video's project, as that video sees it: the project's settings, except the ones that changed after the video was
      *  made, which it keeps as they were then (reel.frozen = {field: {v: value}}). Read only: never save what this returns. */
@@ -56,11 +53,17 @@ public final class Model {
     }
 
     /** The project settings a video uses, which it keeps when the project's defaults change later (only new videos get
-     *  the new defaults). Not frozen: its name, folder, picture, story items and the accounts it may post to. */
-    public static final List<String> FROZEN = List.of("site", "format", "crop", "crops", "brand", "trim", "times", "prompt_prefix", "prompt_suffix", "credit",
-            "clip_length", "source_url", "audio", "caption_site", "caption_template", "thumb_mode", "yt_thumb", "yt_title_template", "yt_description_template",
-            "yt_tags", "yt_privacy", "yt_category", "yt_made_for_kids", "yt_synthetic", "templates",
+     *  the new defaults), besides each installed platform's own (its caption or title templates…). Not frozen: its name,
+     *  folder, picture, story items and the accounts it may post to. */
+    private static final List<String> FROZEN = List.of("site", "format", "crop", "crops", "brand", "trim", "times", "prompt_prefix", "prompt_suffix", "credit",
+            "clip_length", "source_url", "audio", "caption_site", "thumb_mode", "yt_thumb", "templates",
             "language", "voice", "subtitles", "template", "music_mood", "maker", "camera");
+
+    private static List<String> frozenKeys() {
+        List<String> out = new ArrayList<>(FROZEN);
+        for (AddOns.Platform p : AddOns.platforms()) out.addAll(p.projectFields());
+        return out;
+    }
 
     /** Whether the project has any videos (a picture they may still use isn't deleted then). */
     public static boolean hasVideos(Map<String, Object> project) {
@@ -72,7 +75,7 @@ public final class Model {
      *  changed (unless it already kept one). Call under the lock. Returns how many videos kept something. */
     public static int freezeForVideos(Map<String, Object> before, Map<String, Object> after) {
         List<String> changed = new ArrayList<>();
-        for (String k : FROZEN) if (!Json.write(before.get(k)).equals(Json.write(after.get(k)))) changed.add(k);
+        for (String k : frozenKeys()) if (!Json.write(before.get(k)).equals(Json.write(after.get(k)))) changed.add(k);
         if (changed.isEmpty()) return 0;
         int n = 0;
         for (Map<String, Object> r : Store.REELS.values()) {
@@ -150,76 +153,6 @@ public final class Model {
                 .replace("{credit}", credit);
     }
 
-    /** YouTube forbids &lt; and &gt;; titles are at most 100 characters, descriptions 5000 bytes. */
-    public static String ytClean(String text, int limitChars, int limitBytes) {
-        String t = (text == null ? "" : text).replaceAll("[<>]", "");
-        if (limitChars > 0 && t.codePointCount(0, t.length()) > limitChars) t = t.substring(0, t.offsetByCodePoints(0, limitChars));
-        if (limitBytes > 0) while (t.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > limitBytes) t = t.substring(0, t.length() - 1);
-        return t;
-    }
-
-    /** Comma-separated tags, kept within YouTube's 500-character total (a tag with spaces counts 2 extra). */
-    public static List<Object> ytTags(String text) {
-        List<Object> out = new ArrayList<>();
-        int total = 0;
-        for (String raw : (text == null ? "" : text).replaceAll("[<>]", "").split(",")) {
-            String t = raw.strip();
-            if (t.isEmpty()) continue;
-            int cost = t.length() + (t.contains(" ") ? 2 : 0) + (out.isEmpty() ? 0 : 1);
-            if (total + cost > 500) break;
-            out.add(t);
-            total += cost;
-        }
-        return out;
-    }
-
-    /** The text that will be sent: the video's own edits, else the project's templates. */
-    public static Map<String, Object> publishDetails(Map<String, Object> reel, String platform, String accountId) {
-        Map<String, Object> project = project(reel);
-        Map<String, Object> rec = record(reel, platform, accountId);
-        if (platform.equals("instagram")) {
-            return U.obj("caption", rec.get("caption") != null ? U.str(rec, "caption")
-                    : fill(project.containsKey("caption_template") ? U.str(project, "caption_template") : "{title}", reel));
-        }
-        String titleSrc = rec.get("title") != null ? U.str(rec, "title")
-                : fill(U.truthy(project, "yt_title_template") ? U.str(project, "yt_title_template") : "{title}", reel);
-        String title = ytClean(titleSrc, 100, 0);
-        if (title.isEmpty()) title = ytClean(U.str(reel, "title"), 100, 0);
-        String desc = ytClean(rec.get("description") != null ? U.str(rec, "description")
-                : fill(U.str(project, "yt_description_template"), reel), 0, 5000);
-        String privacy = U.truthy(rec, "privacy") ? U.str(rec, "privacy") : U.truthy(project, "yt_privacy") ? U.str(project, "yt_privacy") : "public";
-        String category = U.truthy(rec, "category") ? U.str(rec, "category") : U.truthy(project, "yt_category") ? U.str(project, "yt_category") : "22";
-        boolean kids = rec.containsKey("made_for_kids") ? U.truthy(rec, "made_for_kids") : U.truthy(project, "yt_made_for_kids");
-        boolean synthetic = rec.containsKey("synthetic") ? U.truthy(rec, "synthetic")
-                : !project.containsKey("yt_synthetic") || U.truthy(project, "yt_synthetic");
-        return U.obj("title", title, "description", desc,
-                "tags", rec.get("tags") != null ? U.str(rec, "tags") : U.str(project, "yt_tags"),
-                "privacy", privacy, "category", category, "made_for_kids", kids, "synthetic", synthetic);
-    }
-
-    /** YouTube files a square/vertical video of up to 3 minutes as a Short; anything else is a normal video. */
-    public static String youtubeKind(Map<String, Object> reel) {
-        String fmt = U.truthy(reel, "final_format") ? U.str(reel, "final_format") : "vertical";
-        return fmt.equals("vertical") && U.num(reel, "final_duration") <= 180 ? "short" : "video";
-    }
-
-    /** Why this built video can't go to this platform, or "". */
-    public static String unsuitable(Map<String, Object> reel, String platform) {
-        if (!U.truthy(reel, "final")) return "";
-        Path f = Library.postFile(reel);
-        double d = f.toString().equals(Config.UD.resolve(U.str(reel, "final")).toString()) ? U.num(reel, "final_duration") : U.num(U.map(reel.get("captioned")), "duration");
-        long size = 0;
-        try {
-            if (Files.exists(f)) size = Files.size(f);
-        } catch (IOException ignored) { /* treat as 0 */ }
-        if (platform.equals("instagram")) {
-            if (U.str(reel, "final_format").equals("landscape")) return "Landscape (16:9) videos aren't suited to Reels. Use YouTube for this one.";
-            if (d < 3 || d > 900) return "Instagram Reels must be 3 seconds to 15 minutes long; this one is " + num(d) + " s.";
-            if (size > 300L * 1024 * 1024) return "Instagram Reels must be 300 MB or smaller.";
-        }
-        return "";
-    }
-
     static String num(double d) { return d == Math.rint(d) ? String.valueOf((long) d) + ".0" : String.valueOf(d); }
 
     public static boolean isUploading(String status) { return UPLOADING.contains(status) || status.startsWith("uploading"); }
@@ -227,6 +160,12 @@ public final class Model {
     /** The video's record for one account, without creating it ({} if none). */
     public static Map<String, Object> record(Map<String, Object> reel, String platform, String accountId) {
         return U.map(U.map(U.map(reel.get("publish")).get(platform)).get(accountId));
+    }
+
+    /** Why this built video can't go to this platform, or "" (also when its add-on isn't there to say). */
+    static String unsuitable(Map<String, Object> reel, String platform) {
+        AddOns.Platform p = AddOns.platform(platform);
+        return p == null ? "" : p.unsuitable(reel);
     }
 
     /** The accounts this video's project publishes to (that still exist), in the project's order. */
@@ -283,6 +222,7 @@ public final class Model {
         // publish.<platform>.<account id>: every linked account, plus any other account this video already has a record for
         Map<String, Object> pub = new LinkedHashMap<>();
         for (String p : Store.PLATFORMS) {
+            AddOns.Platform platform = AddOns.platform(p);
             List<String> ids = new ArrayList<>(linked(reel, p));
             for (var e : U.map(U.map(reel.get("publish")).get(p)).entrySet())   // unlinked accounts only if there's something to show
                 if (!ids.contains(e.getKey()) && U.map(e.getValue()).values().stream().anyMatch(U::truthy)) ids.add(e.getKey());
@@ -293,20 +233,19 @@ public final class Model {
                 rec.put("linked", linked(reel, p).contains(id));
                 rec.put("state", platformState(reel, p, id));
                 rec.put("why_not", unsuitable(reel, p));
-                rec.put("details", publishDetails(reel, p, id));
-                if (p.equals("youtube")) rec.put("kind", youtubeKind(reel));
+                if (platform != null) rec.put("details", platform.details(reel, id));
                 byAcc.put(id, rec);
             }
             pub.put(p, byAcc);
         }
         out.put("publish", pub);
-        out.put("youtube_kind", youtubeKind(reel));
+        for (AddOns.Platform p : AddOns.platforms()) p.decorate(reel, out);
         return out;
     }
 
     /**
      * A video for lists (GET /api/outline): clips as {id, status} only, no script (has_script instead), and publish
-     * records without their editable details (YouTube keeps privacy, shown before uploading). GET /api/reels/<id> has the rest.
+     * records without their editable details (but what the platform shows in lists). GET /api/reels/<id> has the rest.
      */
     public static Map<String, Object> reelLight(Map<String, Object> reel) {
         Map<String, Object> out = reelOut(reel);
@@ -315,12 +254,13 @@ public final class Model {
         out.put("clips", clips);
         out.put("has_script", !U.str(reel, "script").isBlank());
         out.remove("script");
-        for (Object byAcc : U.map(out.get("publish")).values())
-            for (Object rec : U.map(byAcc).values()) {
+        for (var byPlatform : U.map(out.get("publish")).entrySet()) {
+            AddOns.Platform platform = AddOns.platform(byPlatform.getKey());
+            for (Object rec : U.map(byPlatform.getValue()).values()) {
                 Map<String, Object> r = U.map(rec);
-                Map<String, Object> d = U.map(r.get("details"));
-                r.put("details", d.containsKey("privacy") ? U.obj("privacy", d.get("privacy")) : U.obj());
+                r.put("details", platform == null ? U.obj() : new LinkedHashMap<>(platform.brief(U.map(r.get("details")))));
             }
+        }
         out.put("light", true);
         return out;
     }

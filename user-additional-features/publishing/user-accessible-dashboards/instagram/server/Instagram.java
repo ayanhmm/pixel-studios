@@ -7,7 +7,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 
-/** Instagram Reels through the official Graph API (Instagram API with Facebook Login), resumable upload. */
+/** Instagram Reels through the official Graph API (Instagram API with Facebook Login), resumable upload. Its addresses
+ *  are in this add-on's settings.txt. */
 final class Instagram {
     private Instagram() {}
 
@@ -26,12 +27,17 @@ final class Instagram {
     }
 
     private static Map<String, Object> get(String url, Map<String, String> params) throws Net.PubError {
-        return Net.jsonOrError(Net.request("GET", url + (url.contains("?") ? "&" : "?") + Net.form(params), null, null, 60), "Instagram API");
+        return answer(Net.request("GET", url + (url.contains("?") ? "&" : "?") + Net.form(params), null, null, 60));
     }
 
     private static Map<String, Object> post(String url, Map<String, String> params) throws Net.PubError {
-        return Net.jsonOrError(Net.request("POST", url, Map.of("Content-Type", "application/x-www-form-urlencoded"),
-                Net.bytes(Net.form(params).getBytes(java.nio.charset.StandardCharsets.UTF_8)), 60), "Instagram API");
+        return answer(Net.request("POST", url, Map.of("Content-Type", "application/x-www-form-urlencoded"),
+                Net.bytes(Net.form(params).getBytes(java.nio.charset.StandardCharsets.UTF_8)), 60));
+    }
+
+    /** Meta's code 190 (a bad or expired token) or 102 (the session) means the sign-in is the problem. */
+    private static Map<String, Object> answer(Net.Res r) throws Net.PubError {
+        return Publish.jsonOrError(r, "Instagram API", err -> err instanceof Map<?, ?> e && java.util.List.of("190", "102").contains(String.valueOf(e.get("code"))));
     }
 
     private static Map<String, String> p(String... kv) {
@@ -64,7 +70,7 @@ final class Instagram {
 
     static String base() throws Net.PubError {
         if (Config.get("graphApi").isEmpty() || Config.get("graphVersion").isEmpty())
-            throw new Net.PubError("graphApi and graphVersion must be set in settings.txt.");
+            throw new Net.PubError("graphApi and graphVersion must be set in the Instagram add-on's settings.txt.");
         return Config.get("graphApi").replaceAll("/+$", "") + "/" + Config.get("graphVersion");
     }
 
@@ -98,8 +104,8 @@ final class Instagram {
         long size = path.toFile().length();
         HttpRequest.BodyPublisher file;
         try { file = HttpRequest.BodyPublishers.ofFile(path); } catch (FileNotFoundException e) { throw new Net.PubError("The video file is missing. Build it again."); }
-        Net.jsonOrError(Net.request("POST", uploadUrl, Map.of("Authorization", "OAuth " + c.token(), "offset", "0",
-                "file_size", String.valueOf(size)), file, 900), "Instagram API");
+        answer(Net.request("POST", uploadUrl, Map.of("Authorization", "OAuth " + c.token(), "offset", "0",
+                "file_size", String.valueOf(size)), file, 900));
         status.accept("instagram is processing");
         // Meta asks for at most one status check a minute, for no more than 5 minutes; short reels are usually
         // ready within seconds, so check after 10 s, then every 30 s, up to about 5 minutes.

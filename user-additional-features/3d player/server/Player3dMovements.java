@@ -207,6 +207,10 @@ final class Player3dMovements {
     static List<Map<String, Object>> aspects() {
         List<Map<String, Object>> out = new ArrayList<>();
         out.add(part("body", "Body (3D, turns round)", "The whole 3D character: turned round (deg), tipped (swing) or moved (x, y).", "bottom"));
+        out.add(part("scarf", "Scarf (3D)", "A checked scarf the player draws. A keys step's deg says how it is worn from that key on: 1 round the neck, 2 an end in each hand, 3 across the face, 4 wound, ends in the hands, 5 wound, ends let fall.", "centre"));
+        out.add(part("belt", "Belt (3D)", "A belt the player draws round the waist; its sides ride with the hands. A keys step with deg 1.", "centre"));
+        out.add(part("collar", "Collar (3D)", "The clothes' collar, pulled towards a hand that has hold of it. A keys step with deg 1.", "centre"));
+        out.add(part("cigarette", "Cigarette (3D, grown-up)", "A cigarette the player draws. A keys step's deg says where it is from that key on: 1 in the mouth, 2 between the fingers (screen's right hand), 3 thrown. Only on a built character aged 25 or more.", "centre"));
         out.add(part("pelvis", "Pelvis (3D, grown-up)", "The pelvis rocks (swing, deg) and rides up or down (y). Only on a built character aged 25 or more.", "centre"));
         for (String s : List.of("l", "r")) {
             String side = s.equals("l") ? "left of the screen" : "right of the screen";

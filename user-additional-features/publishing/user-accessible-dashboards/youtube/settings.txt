@@ -1,0 +1,14 @@
+# Publishing to YouTube: its outside addresses (never in the code). One setting per line: name = value.
+# A line with the same name in Pixel Studios/settings.txt wins. Restart Pixel Studios after changing this file.
+
+# YouTube (YouTube Data API v3) and Google sign-in addresses. Change them only if Google moves them.
+googleAuth = https://accounts.google.com/o/oauth2/v2/auth
+googleToken = https://oauth2.googleapis.com/token
+googleRevoke = https://oauth2.googleapis.com/revoke
+youtubeScopes = https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly
+youtubeApi = https://www.googleapis.com/youtube/v3
+youtubeUpload = https://www.googleapis.com/upload/youtube/v3/videos
+youtubeThumbnail = https://www.googleapis.com/upload/youtube/v3/thumbnails/set
+# Links to a video once it is up ({id} = the video's id).
+youtubeWatchUrl = https://www.youtube.com/watch?v={id}
+youtubeShortsUrl = https://www.youtube.com/shorts/{id}

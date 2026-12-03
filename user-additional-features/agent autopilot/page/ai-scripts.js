@@ -236,10 +236,10 @@ function inboxCard(x) {
     <details class="d-box"><summary style="cursor:pointer;font-size:12px;margin-top:8px">Voice &amp; style${SS_KEYS.some((k) => inboxValue(x, k) != null) ? " (set by the script)" : ""}</summary>
       <div class="ib-style">${styleFields(Object.fromEntries(SS_KEYS.map((k) => [k, inboxValue(x, k)])), projectSS(projectOf(pid)), pid ? "the project" : "the project you pick")}</div></details>
     <details class="d-box"><summary style="cursor:pointer;font-size:12px;margin-top:8px">Instagram and YouTube text</summary>
-      <label>Instagram caption</label><textarea data-f="caption" rows="3">${v("caption")}</textarea>
-      <label>YouTube title (max 100 characters)</label><input data-f="youtube_title" maxlength="100" value="${v("youtube_title")}">
+      ${!pubThere() ? noPublish() : (pubThere("instagram") ? `<label>Instagram caption</label><textarea data-f="caption" rows="3">${v("caption")}</textarea>` : noPublish("instagram"))
+        + (pubThere("youtube") ? `<label>YouTube title (max 100 characters)</label><input data-f="youtube_title" maxlength="100" value="${v("youtube_title")}">
       <label>YouTube description</label><textarea data-f="youtube_description" rows="3">${v("youtube_description")}</textarea>
-      <label>YouTube tags, comma-separated</label><input data-f="youtube_tags" value="${v("youtube_tags")}">
+      <label>YouTube tags, comma-separated</label><input data-f="youtube_tags" value="${v("youtube_tags")}">` : noPublish("youtube"))}
       <div class="muted" style="font-size:12px;margin-top:4px">Used for every account the project posts to. Empty fields use the project's templates.</div>
     </details>
     <div class="row" style="margin-top:10px">

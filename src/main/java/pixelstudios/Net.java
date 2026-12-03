@@ -9,11 +9,10 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.StringJoiner;
 
-/** Talking to Instagram and Google: one request at a time, no redirects followed, errors as PubError. */
+/** Talking to outside sites: one request at a time, no redirects followed, errors as PubError. */
 final class Net {
     private Net() {}
 
@@ -97,33 +96,4 @@ final class Net {
     }
 
     static String enc(String s) { return URLEncoder.encode(s == null ? "" : s, StandardCharsets.UTF_8); }
-
-    /** The JSON answer, or a PubError saying what went wrong (with Meta's own error code when it gives one). */
-    static Map<String, Object> jsonOrError(Res r, String who) throws PubError {
-        String text = new String(r.body(), StandardCharsets.UTF_8);
-        Map<String, Object> obj = new LinkedHashMap<>();
-        try {
-            Object v = Json.parse(text.isBlank() ? "{}" : text);
-            if (v instanceof Map) obj = U.map(v);
-        } catch (IllegalArgumentException ignored) { /* not JSON */ }
-        if (r.status() >= 200 && r.status() < 300) return obj;
-        Object err = obj.get("error");
-        String msg;
-        // The sign-in is the problem: HTTP 401, Meta's code 190 (bad/expired token) or 102 (session), Google's invalid_grant.
-        boolean auth = r.status() == 401 || "invalid_grant".equals(String.valueOf(err))
-                || (err instanceof Map<?, ?> em && (List.of("190", "102").contains(String.valueOf(em.get("code")))));
-        if (err instanceof Map<?, ?>) {
-            Map<String, Object> e = U.map(err);
-            msg = U.truthy(e, "message") ? U.str(e, "message") : Json.write(e);
-            Object code = e.get("code");
-            if (code != null && !(code instanceof Number n && n.longValue() == r.status())) msg = "(code " + code + ") " + msg;   // e.g. 190 = bad token
-        } else if (U.truthy(obj, "error_description")) {
-            msg = U.str(obj, "error_description");
-        } else if (err != null) {
-            msg = err.toString();
-        } else {
-            msg = text.length() > 300 ? text.substring(0, 300) : text;
-        }
-        throw new PubError(who + " " + r.status() + ": " + msg, auth);
-    }
 }

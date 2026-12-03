@@ -1,0 +1,7 @@
+{
+  "id": "publishing-instagram",
+  "name": "Publishing to Instagram",
+  "what": "The Instagram dashboard: accounts connected with a token, Reels, scheduling and stats, and the Connect Instagram guide.",
+  "server": "pixelstudios.InstagramAddOn",
+  "scripts": ["page/instagram.js"]
+}

@@ -35,6 +35,16 @@ with `age` 25 or more, read from inside its `.glb` (`PS3D.grownUp`). On anyone e
 movement that uses them is skipped, and such a picture isn't offered it. **Pec bounce**, **Pelvic bounce** and **Pretty walk** use them.
 Keep this rule when adding movements: it is enforced in `page/ps3d.js`, not only in the menus.
 
+**Belt and collar** (2026-12-04): parts `belt` (drawn round the waist, to the outline of the clothes; each side rides with that hand) and
+`collar` (the clothes' own collar, pulled towards a hand near it). A keys step with `deg` 1 turns either on.
+
+**Scarf** (2026-12-04): part `scarf`, a checked scarf; a keys step's `deg`: 1 round the neck, 2 an end in each hand, 3 across the
+face, 4 wound round the face with the ends in the hands, 5 wound, ends let fall. The wound part is fitted to the face's outline.
+
+**The cigarette** (2026-12-04): part `cigarette`, a keys step whose `deg` says where it is from
+that key on (1 mouth, 2 between the fingers of the screen's right hand, 3 thrown: it tumbles to the screen's right and lies on the ground).
+Grown-ups only, like the parts above: the whole movement is skipped for anyone else.
+
 ## 3D things, and the angle they're seen from (2026-12-03)
 
 - A `.glb` with no skeleton is a **thing**: put it on a thing card and pick it in a scene's things. It is drawn live over its poster,

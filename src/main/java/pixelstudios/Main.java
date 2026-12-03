@@ -84,15 +84,14 @@ public final class Main {
             System.out.println("Only " + Config.TOOL + " (its own user-data/ keeps only what it uses)");
         } else {
         synchronized (Store.LOCK) { Accounts.linkMigrated(); }
-        Publish.markInterrupted();
-        Connections.startHealthChecks();
+        Posts.markInterrupted();
         Sites.startClock();
         synchronized (Store.LOCK) { Library.writeIndex(); }   // user-data/media/image-index.json, up to date from the start
         synchronized (Store.LOCK) { Instructions.load(); Styles.load(); Guides.load(); Movements.load(); Aspects.load(); }   // and user-data/work/user-instructions.md, up to date
         synchronized (Store.LOCK) { Movements.splitTypes(); }   // (once, 2026-12-03) 2D and 3D movements part ways
         LocalModels.load();
         LocalModels.startWatching();
-        Extras.startScheduler();
+        Posts.startClock();   // scheduled posts: sent by the publishing add-on, or marked failed without it
         Watcher.start();
         Builds.start();   // the build queue: a build stopped by the last quit goes first in line again
         Transparency.start();   // saved pictures not yet looked at: with or without a background (once)
@@ -119,7 +118,7 @@ public final class Main {
             if (path.startsWith("/api/")) { api(ex, method, rawPath); return; }
             if (!method.equals("GET") && !method.equals("HEAD")) { sendJson(ex, 404, U.obj("error", "Not found")); return; }
             Map<String, String> query = query(uri.getRawQuery());
-            if (path.equals("/") && query.containsKey("state")) { oauthReturn(ex, query); return; }   // back from Google sign-in
+            if (path.equals("/") && query.containsKey("state")) { signInReturn(ex, query); return; }   // back from Google sign-in
             if (path.startsWith("/user-data/")) {
                 // only videos inside reels/ and downloads/, and pictures in the picture folders (Images.pictureRoots), are ever served; never JSON, settings or tokens
                 if (!localOnly(ex)) { sendJson(ex, 403, U.obj("error", "Local use only.")); return; }
@@ -224,28 +223,15 @@ public final class Main {
         return q;
     }
 
-    /** Google sends the browser back here after YouTube sign-in. */
-    private static void oauthReturn(HttpExchange ex, Map<String, String> q) throws IOException {
+    /** An outside sign-in sends the browser back here (Google, after YouTube's): its platform's page. */
+    private static void signInReturn(HttpExchange ex, Map<String, String> q) throws IOException {
         if (!localOnly(ex)) { sendJson(ex, 403, U.obj("error", "Local use only.")); return; }
-        if (q.containsKey("error")) { send(ex, 200, "text/html; charset=utf-8", oauthPage(false, "Google said: " + q.get("error") + ". Nothing was changed.")); return; }
-        try {
-            Map<String, Object> acc = YouTube.finishSignIn(q.get("state"), q.getOrDefault("code", ""));
-            send(ex, 200, "text/html; charset=utf-8",
-                    oauthPage(true, "Signed in to the channel “" + U.str(acc, "channel_title") + "”."));
-        } catch (Net.PubError e) {
-            send(ex, 200, "text/html; charset=utf-8", oauthPage(false, e.getMessage()));
+        for (AddOns.Platform p : AddOns.platforms()) {
+            byte[] page = p.signInReturn(q);
+            if (page != null) { send(ex, 200, "text/html; charset=utf-8", page); return; }
         }
-    }
-
-    private static byte[] oauthPage(boolean ok, String message) {
-        String msg = message.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
-        String home = Config.siteUrl() + "dash-youtube";   // back to the studio's own address (the sign-in returns to 127.0.0.1)
-        String back = ok ? "<script>setTimeout(() => location.href = '" + home + "', 1500)</script>" : "";
-        return ("<!doctype html><meta charset=utf-8><title>YouTube sign-in</title>"
-                + "<body style='font:15px -apple-system,sans-serif;background:#111316;color:#e8eaed;padding:40px'>"
-                + "<h2 style='color:" + (ok ? "#4fbf7a" : "#e5604f") + "'>" + (ok ? "YouTube connected" : "YouTube sign-in failed") + "</h2>"
-                + "<p>" + msg + "</p><p><a style='color:#6aa8ff' href='" + home + "'>Back to Pixel Studios</a></p>" + back)
-                .getBytes(StandardCharsets.UTF_8);
+        send(ex, 404, "text/html; charset=utf-8", ("<!doctype html><meta charset=utf-8><title>Sign-in</title><p>" + AddOns.NO_PUBLISH + "</p>"
+                + "<p><a href='" + Config.siteUrl() + "'>Back to Pixel Studios</a></p>").getBytes(StandardCharsets.UTF_8));
     }
 
     /** Refuse requests other websites could make through the browser (DNS rebinding / CSRF). */

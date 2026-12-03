@@ -1,0 +1,101 @@
+package pixelstudios;
+
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The publishing add-on: what every platform shares (uploading, scheduling, stats, accounts, sign-in checks). Each
+ * platform is an add-on of its own in user-accessible-dashboards/ ({@link Publish.Channel}), with the routes only it has.
+ * A request for a platform that isn't installed is nobody's here, so the studio answers {@link AddOns#NO_PUBLISH}.
+ */
+public final class PublishingAddOn implements AddOns.Server, AddOns.Scheduler {
+    @Override public void start() { if (!Config.tool()) Connections.startHealthChecks(); }   // (one tool on its own posts nothing)
+
+    @Override public void postDue(Map<String, Object> reel, String platform, String accountId, OffsetDateTime at, double now) {
+        Scheduling.postDue(reel, platform, accountId, at, now);
+    }
+
+    @Override public Api.Resp route(Api.Req q) {
+        List<String> p = q.parts();
+        boolean post = q.method().equals("POST");
+        // stats: /publish/<platform>/stats (every account), /publish/<platform>/<account>/stats, /reels/<id>/publish/<platform>/<account>/stats
+        if (post && p.size() >= 3 && p.size() <= 4 && p.get(0).equals("publish") && p.get(p.size() - 1).equals("stats")) {
+            if (Publish.channel(p.get(1)) == null) return null;
+            List<String> ids = null;
+            if (q.body().get("reel_ids") instanceof List<?> l) { ids = new ArrayList<>(); for (Object o : l) ids.add(String.valueOf(o)); }
+            return Publish.refreshStats(p.get(1), p.size() == 4 ? p.get(2) : null, ids);
+        }
+        if (p.size() >= 5 && p.get(0).equals("reels") && p.get(2).equals("publish") && Publish.channel(p.get(3)) != null) {
+            if (post && p.size() == 6 && p.get(5).equals("stats")) return Publish.refreshStats(p.get(3), p.get(4), List.of(p.get(1)));
+            synchronized (Store.LOCK) { return record(q, p); }
+        }
+        if (q.is("POST", "connections", "check")) {
+            if (AddOns.platforms().isEmpty()) return null;
+            Map<String, Object> result = Connections.checkAll();
+            return Api.Resp.ok(U.obj("result", result, "accounts", Accounts.allOut()));
+        }
+        if (p.size() >= 3 && p.get(0).equals("accounts") && Publish.channel(p.get(1)) != null) return account(q, p.get(1), p.get(2));
+        return null;
+    }
+
+    /** /reels/&lt;id&gt;/publish/&lt;platform&gt;/&lt;account&gt;[/upload|/schedule|/forget]. Under the lock. */
+    private static Api.Resp record(Api.Req q, List<String> p) {
+        Map<String, Object> body = q.body();
+        Map<String, Object> reel = Store.REELS.get(p.get(1));
+        if (reel == null) return Api.Resp.err(404, "Reel not found");
+        String platform = p.get(3), account = p.get(4), action = p.size() > 5 ? p.get(5) : "";
+        if (!q.method().equals("POST") || p.size() > 6) return null;
+        if (Accounts.get(platform, account) == null) return Api.Resp.err(404, "No such " + Accounts.name(platform) + " account.");
+        if (action.equals("upload")) return Publish.start(reel, platform, account);   // (makes the record only if it goes ahead)
+        if (action.equals("schedule")) return Scheduling.schedule(reel, platform, account, body);
+        if (!action.isEmpty() && !action.equals("forget")) return null;
+        Publish.Channel channel = Publish.channel(platform);
+        if (action.isEmpty()) {   // the video's own text and settings for this account
+            String bad = channel.recordError(body);
+            if (bad != null) return Api.Resp.err(400, bad);
+            Map<String, Object> rec = Posts.rec(reel, platform, account);
+            for (String k : channel.recordFields()) if (body.containsKey(k)) rec.put(k, body.get(k));
+            if (U.truthy(body, "reset")) channel.recordFields().forEach(rec::remove);   // back to the project's templates
+        } else Posts.keepSettings(Posts.rec(reel, platform, account), platform);   // forget: deleted on the platform, so it can be posted again
+        Store.savePublish(reel, platform, account);
+        return Api.Resp.ok(Model.reelOut(reel));
+    }
+
+    /** /accounts/&lt;platform&gt;/&lt;account&gt;[/test]: rename, test, remove. (Adding and connecting are each platform's own.) */
+    private static Api.Resp account(Api.Req q, String platform, String id) {
+        Publish.Channel channel = Publish.channel(platform);
+        List<String> p = q.parts();
+        try {
+            if (q.method().equals("POST") && p.size() == 4 && p.get(3).equals("test")) {
+                if (Accounts.get(platform, id) == null) return Api.Resp.err(404, "No such account.");
+                Map<String, Object> r = channel.test(id);
+                return Api.Resp.ok(U.obj("account", Accounts.out(platform, Accounts.get(platform, id)), "result", r));
+            }
+            if (q.method().equals("DELETE") && p.size() == 3) {   // remove an account (YouTube: revoke the sign-in at Google first)
+                if (Accounts.get(platform, id) == null) return Api.Resp.err(404, "No such account.");
+                channel.beforeRemove(id);
+                synchronized (Store.LOCK) {
+                    Publish.unlinkEverywhere(platform, id);
+                    Accounts.delete(platform, id);
+                }
+                return Api.Resp.ok(U.obj("ok", true));
+            }
+        } catch (Net.PubError e) {
+            Connections.problem(platform, id, e);
+            return Api.Resp.err(400, e.getMessage());
+        }
+        // rename (no network); a new token or user ID is the platform's own route
+        if (q.method().equals("POST") && p.size() == 3 && !q.body().containsKey("ig_user_id") && !U.truthy(q.body(), "access_token")) {
+            synchronized (Store.LOCK) {
+                Map<String, Object> a = Accounts.get(platform, id);
+                if (a == null) return Api.Resp.err(404, "No such account.");
+                if (q.body().containsKey("name")) a.put("name", U.str(q.body(), "name").strip());
+                Accounts.save(platform, a);
+                return Api.Resp.ok(U.obj("account", Accounts.out(platform, a)));
+            }
+        }
+        return null;
+    }
+}

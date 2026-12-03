@@ -1,0 +1,223 @@
+package pixelstudios;
+
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+
+/** Uploading a video to one platform account in the background, and fetching stats, per account. */
+final class Publish {
+    private Publish() {}
+
+    /** A platform's side of publishing (its add-on in user-accessible-dashboards/): what the studio needs of it
+     *  ({@link AddOns.Platform}) and what posting there takes. */
+    interface Channel extends AddOns.Platform {
+        /** Whether this account has what it needs to post. */
+        boolean connected(Map<String, Object> account);
+        Map<String, Object> upload(String accountId, Map<String, Object> reel, Map<String, Object> details, Consumer<String> status)
+                throws Net.PubError;
+        /** What goes after the video is up (a thumbnail): returns why it didn't, or "". */
+        default String afterUpload(String accountId, Map<String, Object> result, Object prepared) { return ""; }
+        /** Read before the upload starts, for {@link #afterUpload} (the thumbnail's file). Call outside the lock. */
+        default Object prepare(Map<String, Object> reel) { return null; }
+        Map<String, Map<String, Object>> stats(String accountId, Map<String, Map<String, Object>> recs) throws Net.PubError;
+        /** A record's key for the post's id there. */
+        String idKey();
+        /** Asks the platform whether the sign-in works (the Test button and the health checks). */
+        Map<String, Object> test(String accountId) throws Net.PubError;
+        /** Before an account is removed here (best effort). */
+        default void beforeRemove(String accountId) {}
+        /** What to do about an expired sign-in. */
+        String advice();
+        /** Why a change to a record's settings can't be taken, or null. */
+        default String recordError(Map<String, Object> body) { return null; }
+        /** The schedule mode in which the platform itself publishes at the time (the video is uploaded now), or null. */
+        default String publishAtMode() { return null; }
+        /** Why such a schedule can't be cancelled here once the video is up. */
+        default String cantCancel() { return ""; }
+
+        @Override default void account(Map<String, Object> account, Map<String, Object> out) {
+            out.put("connected", connected(account));
+            out.put("checked", U.str(account, "checked"));
+            out.put("problem", account.get("problem"));
+        }
+    }
+
+    /** That platform's side, or null when its add-on isn't installed. */
+    static Channel channel(String platform) { return AddOns.platform(platform) instanceof Channel c ? c : null; }
+
+    /** Checks, then starts the upload in the background. Call under the lock. */
+    static Api.Resp start(Map<String, Object> reel, String platform, String accountId) {
+        Map<String, Object> acc = Accounts.get(platform, accountId);
+        if (acc == null) return Api.Resp.err(404, "No such " + Accounts.name(platform) + " account.");
+        Channel channel = channel(platform);
+        if (channel == null) return Api.Resp.err(404, AddOns.NO_PUBLISH);
+        String who = Accounts.label(platform, accountId);
+        if (!Model.linked(reel, platform).contains(accountId))
+            return Api.Resp.err(400, "This video's project isn't linked to " + who + ". Link it in Edit project → Publish to, if it should go there.");
+        String state = Model.platformState(reel, platform, accountId);
+        if (state.equals("posted")) return Api.Resp.err(400, "Already on " + who + ".");
+        if (state.equals("uploading")) return Api.Resp.err(400, "Already uploading to " + who + ".");
+        if (!Model.phase(reel).equals("ready")) return Api.Resp.err(400, "Build the video first (and rebuild if its clips changed).");
+        String why = channel.unsuitable(reel);
+        if (!why.isEmpty()) return Api.Resp.err(400, why);
+        if (!channel.connected(acc))
+            return Api.Resp.err(400, who + " isn't connected. Open Dashboards → " + Accounts.name(platform) + " and connect it.");
+        if (Connections.problemOf(platform, accountId) != null)
+            return Api.Resp.err(409, who + " needs reconnecting first. " + channel.advice());
+        Map<String, Object> rec = Posts.rec(reel, platform, accountId);
+        rec.put("status", "queued");
+        rec.put("error", "");
+        Store.savePublish(reel, platform, accountId);
+        String rid = U.str(reel, "id");
+        U.daemon(() -> worker(rid, channel, accountId));
+        return Api.Resp.ok(Model.reelOut(reel));
+    }
+
+    private static void worker(String rid, Channel channel, String accountId) {
+        String platform = channel.platform();
+        Map<String, Object> reel, details, rec;
+        synchronized (Store.LOCK) {
+            reel = Store.REELS.get(rid);
+            if (reel == null) return;
+            details = channel.details(reel, accountId);
+            rec = Posts.rec(reel, platform, accountId);
+            Map<String, Object> sched = U.map(rec.get("schedule"));
+            if (U.str(sched, "mode").equals(channel.publishAtMode())) details.put("publish_at", U.str(sched, "at"));   // the platform makes it public then
+        }
+        Object prepared = channel.prepare(reel);
+        Map<String, Object> r = reel;
+        try {
+            Map<String, Object> result = channel.upload(accountId, reel, details, s -> {
+                synchronized (Store.LOCK) {
+                    rec.put("status", s);
+                    Store.savePublish(r, platform, accountId);
+                }
+            });
+            Connections.ok(platform, accountId);
+            String after = channel.afterUpload(accountId, result, prepared);   // (YouTube: the thumbnail)
+            synchronized (Store.LOCK) {
+                rec.put("thumbnail_error", after);
+                rec.putAll(result);
+                rec.put("status", "posted");
+                rec.put("posted_at", U.stamp());
+                rec.put("error", "");
+                rec.put("sent", details);
+                Store.savePublish(reel, platform, accountId);
+            }
+        } catch (Exception e) {
+            if (e instanceof Net.PubError pe) Connections.problem(platform, accountId, pe);
+            synchronized (Store.LOCK) {
+                rec.put("status", "error");
+                rec.put("error", e instanceof Net.PubError pe && pe.auth
+                        ? Accounts.label(platform, accountId) + " sign-in expired: nothing was posted. Reconnect it, then try again. ("
+                          + e.getMessage() + ")"
+                        : String.valueOf(e.getMessage()));
+                Store.savePublish(reel, platform, accountId);
+            }
+        }
+    }
+
+    /** Fetch stats for posted videos: one account (or all accounts when accountId is null), optionally only some videos.
+     *  Network calls happen outside the lock. */
+    static Api.Resp refreshStats(String platform, String accountId, List<String> reelIds) {
+        Channel channel = channel(platform);
+        if (channel == null) return Api.Resp.err(404, AddOns.NO_PUBLISH);
+        String key = channel.idKey();
+        int updated = 0;
+        String lastError = null;
+        boolean authProblem = false;
+        for (Map<String, Object> acc : Accounts.list(platform)) {
+            String aid = U.str(acc, "id");
+            if (accountId != null && !accountId.equals(aid)) continue;
+            Map<String, Map<String, Object>> recs = new LinkedHashMap<>();
+            synchronized (Store.LOCK) {
+                for (var e : Store.REELS.entrySet()) {
+                    Map<String, Object> rec = U.map(U.map(U.map(e.getValue().get("publish")).get(platform)).get(aid));
+                    if (U.truthy(rec, key) && (reelIds == null || reelIds.contains(e.getKey()))) recs.put(e.getKey(), new LinkedHashMap<>(rec));
+                }
+            }
+            if (recs.isEmpty()) continue;
+            if (!channel.connected(acc)) { lastError = Accounts.label(platform, aid) + " isn't connected."; continue; }
+            Map<String, Map<String, Object>> stats;
+            try {
+                stats = channel.stats(aid, recs);
+                Connections.ok(platform, aid);
+            } catch (Net.PubError e) {
+                Connections.problem(platform, aid, e);
+                authProblem |= e.auth;
+                lastError = e.auth ? Accounts.label(platform, aid) + " needs reconnecting. " + channel.advice() : e.getMessage();
+                continue;
+            }
+            synchronized (Store.LOCK) {
+                for (var e : stats.entrySet()) {
+                    Map<String, Object> reel = Store.REELS.get(e.getKey());
+                    if (reel == null) continue;
+                    Posts.rec(reel, platform, aid).put("stats", e.getValue());
+                    Store.savePublish(reel, platform, aid);
+                }
+            }
+            updated += stats.size();
+        }
+        if (updated == 0) return Api.Resp.err(authProblem ? 409 : 400, lastError != null ? lastError : "Nothing posted there yet.");
+        return Api.Resp.ok(U.obj("updated", (long) updated, "errors", lastError == null ? List.of() : List.of(lastError)));
+    }
+
+    // ------------------------------------------------------------ which projects an account is linked to
+    /** A new account is linked to every project that isn't linked to any account of that platform yet. Call under the lock. */
+    static void linkToUnlinkedProjects(String platform, String id) {
+        for (Map<String, Object> p : Store.PROJECTS.values()) {
+            Map<String, Object> links = U.map(p.get("accounts"));
+            if (U.list(links.get(platform)).isEmpty()) {
+                List<Object> l = new ArrayList<>(List.of(id));
+                links.put(platform, l);
+                p.put("accounts", links);
+                Store.saveProject(p);
+            }
+        }
+    }
+
+    /** Remove an account from every project's links. Call under the lock. */
+    static void unlinkEverywhere(String platform, String id) {
+        for (Map<String, Object> p : Store.PROJECTS.values()) {
+            Map<String, Object> links = U.map(p.get("accounts"));
+            List<Object> l = U.list(links.get(platform));
+            if (l.remove(id)) {
+                p.put("accounts", links);
+                Store.saveProject(p);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------ the platforms' answers
+    /** The JSON answer, or a PubError saying what went wrong (with the platform's own error code when it gives one).
+     *  The sign-in is the problem on HTTP 401, or when signedOut says so of the answer's "error". */
+    static Map<String, Object> jsonOrError(Net.Res r, String who, Predicate<Object> signedOut) throws Net.PubError {
+        String text = new String(r.body(), StandardCharsets.UTF_8);
+        Map<String, Object> obj = new LinkedHashMap<>();
+        try {
+            Object v = Json.parse(text.isBlank() ? "{}" : text);
+            if (v instanceof Map) obj = U.map(v);
+        } catch (IllegalArgumentException ignored) { /* not JSON */ }
+        if (r.status() >= 200 && r.status() < 300) return obj;
+        Object err = obj.get("error");
+        String msg;
+        boolean auth = r.status() == 401 || signedOut.test(err);
+        if (err instanceof Map<?, ?>) {
+            Map<String, Object> e = U.map(err);
+            msg = U.truthy(e, "message") ? U.str(e, "message") : Json.write(e);
+            Object code = e.get("code");
+            if (code != null && !(code instanceof Number n && n.longValue() == r.status())) msg = "(code " + code + ") " + msg;   // e.g. 190 = bad token
+        } else if (U.truthy(obj, "error_description")) {
+            msg = U.str(obj, "error_description");
+        } else if (err != null) {
+            msg = err.toString();
+        } else {
+            msg = text.length() > 300 ? text.substring(0, 300) : text;
+        }
+        throw new Net.PubError(who + " " + r.status() + ": " + msg, auth);
+    }
+}

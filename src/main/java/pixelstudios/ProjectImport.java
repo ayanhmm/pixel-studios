@@ -243,10 +243,11 @@ final class ProjectImport {
          *  Null when it can't be made (no name, or no video or clipping site). The parts are checked in this order. */
         Map<String, Object> projectBody(Map<String, Object> in) {
             Map<String, Object> b = new LinkedHashMap<>();
-            List<String> known = new ArrayList<>(Api.PROJECT_FIELDS);
+            List<String> known = new ArrayList<>(Api.projectFields());
             known.addAll(Scenes.VIDEO_KEYS);
             known.addAll(List.of("templates", "videos", "emotions", "id", "audios", "instructions", "styles", "voices", "elements"));
-            for (String k : in.keySet()) if (!known.contains(k)) note("project." + k, "project → " + k, "Not a setting of a project, so it's left out.");
+            String maybe = AddOns.platforms().size() < Store.PLATFORMS.size() ? " (If it's a publishing setting: " + AddOns.NO_PUBLISH + ")" : "";
+            for (String k : in.keySet()) if (!known.contains(k)) note("project." + k, "project → " + k, "Not a setting of a project, so it's left out." + maybe);
             if (!projectName(in, b) || !projectSite(in, b)) return null;
             projectLooks(in, b);
             projectThumbnails(in, b);
@@ -296,7 +297,7 @@ final class ProjectImport {
 
         /** Its texts, format, color, clip length, crop, watermark, sound, timed marks, crop versions and caption site. */
         void projectLooks(Map<String, Object> in, Map<String, Object> b) {
-            for (String k : Api.PROJECT_TEXT) {
+            for (String k : Api.projectText()) {
                 if (!in.containsKey(k) || in.get(k) == null) continue;
                 String bad = Api.projectError(U.obj(k, in.get(k)));
                 if (bad != null) { note("project." + k, "project → " + k, bad + ": left out."); continue; }
@@ -336,17 +337,15 @@ final class ProjectImport {
             b.put("thumb_pool", ids);
         }
 
-        /** Its YouTube settings and the accounts its videos may be posted on (the ones there are; others are left out). */
+        /** Its platforms' publishing settings and the accounts its videos may be posted on (the ones there are; others are left out). */
         void projectPublishing(Map<String, Object> in, Map<String, Object> b) {
-            if (in.containsKey("yt_privacy")) { if (Api.PRIVACY.contains(U.str(in, "yt_privacy"))) b.put("yt_privacy", in.get("yt_privacy")); else note("project.yt_privacy", "project → yt_privacy", "yt_privacy must be public, unlisted or private: left out."); }
-            for (String k : List.of("yt_category")) if (in.containsKey(k)) b.put(k, String.valueOf(in.get(k)));
-            for (String k : List.of("yt_made_for_kids", "yt_synthetic")) if (in.containsKey(k)) { if (in.get(k) instanceof Boolean) b.put(k, in.get(k)); else note("project." + k, "project → " + k, k + " must be true or false: left out."); }
+            for (AddOns.Platform p : AddOns.platforms()) p.importProject(in, b, (k, wrong) -> note("project." + k, "project → " + k, wrong));
             if (in.get("yt_thumb_style") instanceof Map) b.put("yt_thumb_style", in.get("yt_thumb_style"));
             if (in.containsKey("accounts")) {
                 Map<String, Object> links = new LinkedHashMap<>();
                 for (String pl : Store.PLATFORMS) {
                     List<Object> ids = new ArrayList<>();
-                    for (Object o : U.list(U.map(in.get("accounts")).get(pl))) { if (Accounts.get(pl, String.valueOf(o)) != null) ids.add(String.valueOf(o)); else note("project.accounts." + pl + "." + o, "project → accounts", "No " + Connections.name(pl) + " account “" + o + "”: left out (connect it, then add it in Edit project)."); }
+                    for (Object o : U.list(U.map(in.get("accounts")).get(pl))) { if (Accounts.get(pl, String.valueOf(o)) != null) ids.add(String.valueOf(o)); else note("project.accounts." + pl + "." + o, "project → accounts", "No " + Accounts.name(pl) + " account “" + o + "”: left out (connect it, then add it in Edit project)."); }
                     links.put(pl, ids);
                 }
                 b.put("accounts", links);

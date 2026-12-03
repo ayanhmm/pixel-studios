@@ -171,7 +171,7 @@ user-data/
 - A video's folders are named after its title when it is made, and keep that name even if you rename it.
 - `.gitignore` keeps `user-data/` out of git.
 
-**App files** (not your data): `src/main/java/pixelstudios/` (the server, in Java), `run.sh` and `start.command` (build and start), `static/` (the page), `defaults/projects/` (the example projects copied in on first start), `settings.txt`, `tests/` (the test suite), this README and `user-additional-features/agent autopilot/agents/main.md`. `build/` holds the compiled app and can always be deleted.
+**App files** (not your data): `src/main/java/pixelstudios/` (the server, in Java), `run.sh` and `start.command` (build and start), `static/` (the page), `user-additional-features/` (the add-ons, publishing among them), `defaults/projects/` (the example projects copied in on first start), `settings.txt`, `tests/` (the test suite), this README and `user-additional-features/agent autopilot/agents/main.md`. `build/` holds the compiled app and can always be deleted.
 
 ---
 
@@ -239,7 +239,7 @@ Every page lists its sites in separate groups: **Your websites** (ones you added
 
 ## settings.txt: Connections sites and outside addresses
 
-Every address outside your Mac that the app uses is in **`settings.txt`**, never in the code (an add-on's own addresses are in a `settings.txt` in its folder, e.g. the open APIs'; a line of the same name in the main file wins): the port, Instagram's and YouTube's API addresses, Google's sign-in addresses, and the **catalog of sites**. Each site is one line:
+Every address outside your Mac that the app uses is in **`settings.txt`**, never in the code (an add-on's own addresses are in a `settings.txt` in its folder, e.g. the open APIs', and Instagram's and YouTube's API and sign-in addresses in their publishing folders; a line of the same name in the main file wins): the port and the **catalog of sites**. Each site is one line:
 
 ```
 videosite = Kling | https://app.klingai.com/global/ | About 66 free credits a day … watermark.
@@ -455,7 +455,7 @@ Every list in the Catalog (and Catalog → Images and Audio) is **one list of ca
 
 **Rigged drawings are tagged "rigged"** (2026-11-30): an SVG drawing with named parts (`ps-head`, `ps-arm-l`…) gets the tag *rigged* when it's added. You can take the tag off. Adding *rigged* to a picture by hand checks its drawing again: with named parts it becomes rigged; without, a small error says so (rig it first). Filter by it, or make a **Rigged** tab.
 
-**Movements** (2026-11-30). **Catalog → Templates → Movements** keeps one shared set of movements for rigged pictures, as cards (name, description, tags) with a play area on the right: pick a card to play it on a sample character or one of your rigged pictures, talking, waving, walking in or standing still. The first six are drawn by the studio itself (**Talk** with the words, **Blink**, **Nod while talking**, **Wave hello**, **Walk in**, **Idle loops** of tails and wings); the others are made of **steps**: a named part and a move (**swing**, **nod**, **bob**, **pulse**, **spin**, **blink**, **glow**, **shake**), with amount, speed and **mirror** (for the second of a pair). Several steps make a **complex movement** (several parts at once, or one part that swings and pulses together; for example **Excited** or **Shiver**). **＋** makes a new one and it plays as you change it; built-in ones can be duplicated to change.
+**Movements** (2026-11-30). **Catalog → Templates → Movements** keeps one shared set of movements for rigged pictures, as cards (name, description, tags) with a play area on the right: pick a card to play it on a sample character or one of your rigged pictures, talking, waving, walking in or standing still. When the picture you pick has variants (a drawing's or a 3D character's), a second list beside it picks which variant it plays on. The first six are drawn by the studio itself (**Talk** with the words, **Blink**, **Nod while talking**, **Wave hello**, **Walk in**, **Idle loops** of tails and wings); the others are made of **steps**: a named part and a move (**swing**, **nod**, **bob**, **pulse**, **spin**, **blink**, **glow**, **shake**), with amount, speed and **mirror** (for the second of a pair). Several steps make a **complex movement** (several parts at once, or one part that swings and pulses together; for example **Excited** or **Shiver**). **＋** makes a new one and it plays as you change it; built-in ones can be duplicated to change.
 
 **Ways for kinds of picture** (2026-11-30): a movement is like a parent, and kinds of picture can do it their own way: under **Ways for kinds of picture**, each way is for pictures tagged with all of its tags (for example *animal*, or *bird*), with its own steps (and when). A picture tagged that way does the movement its kind's way; others do it the movement's own way. Built-in movements can have ways too (an animal's **Walk in** with four legs), set with **Save the ways**. **▶** plays a way on its own.
 
@@ -709,7 +709,7 @@ It only looks while a clip is *waiting*, only at video files (`.mp4 .mov .webm .
 
 ## AI Scripts: scripts from an AI agent
 
-> **Needs the *agent autopilot* add-on** (`user-additional-features/agent autopilot/`). Without it, this page says **"Agent cannot connect. Ask the administrator."**; what you saved stays in `user-data/`.
+> **Needs the *agent autopilot* add-on** (`user-additional-features/agent autopilot/`). Without it, this page says **"Agent autopilot cannot connect"**, with what an agent can do with it (write scripts, make and change videos and projects, look after the library, plan, render, publish when asked) and **Ask the administrator**; what you saved stays in `user-data/`.
 
 ![AI Scripts: copy the message, your agent writes, you review and create](/guide/ai-scripts.svg)
 
@@ -821,13 +821,14 @@ In the dashboards, **⏰ Schedule…** next to Upload picks a day and time.
 - **Instagram:** its API can't schedule, so Pixel Studios uploads it at that time. Keep the studio running (and the Mac awake). If the studio wasn't running then, nothing is posted later by surprise: once it's more than 15 minutes late it's marked **missed**, and you upload it or schedule it again.
 - **YouTube:** choose either the same (Pixel Studios uploads it then), or **Upload now as private; YouTube makes it public then**, which works even with the Mac off.
 - A scheduled video shows **scheduled** with its time and a **Cancel** link. Build it before the time, or it won't go out.
+- Scheduling needs the **publishing add-on** (see **Add-ons**). A post scheduled earlier that comes due without it (or without that platform's folder) isn't dropped quietly: it's marked **failed** with *Publishing cannot connect. Ask the administrator.*, an alert says so, and the video's **Publish** tab shows it.
 
 ## YouTube thumbnails
 
 **One setting decides (2026-12-01):** what a video without a thumbnail of its own gets is set in one place, the project's **Default settings → Thumbnails** (the project's template with the title, pictures given in turn, or none). Edit project's YouTube section keeps the template picture and says which mode is on, with **Change it**. (The old "Use it for every video…" box is gone; projects that had it off on the template read as "none".)
 
 
-Under the finished video, **YouTube thumbnail** sets the picture YouTube shows:
+Under the finished video, **YouTube thumbnail** sets the picture YouTube shows (preparing it needs no add-on; sending it is the YouTube publishing folder's):
 - **🖼 From your images…**: opens your pictures in a pop-up (search and tag filter) to pick one from **Catalog → Images** (upload your own there, or make one on an image site, download it and add it). **Make one on an image site ↗** goes there.
 - **Keep in Images** saves the thumbnail you made (a frame, the template with the title) in Catalog → Images, to use again.
 - **A frame of the video**: slide to the moment (with the video loaded, it follows) and **Use this frame**.
@@ -1304,7 +1305,7 @@ In **Resources → Branding**: **Hashtags** and **Captions** are two tabs of the
 
 ## User's instructions: your own rules for AI agents
 
-> **Needs the *agent autopilot* add-on** (`user-additional-features/agent autopilot/`). Without it, this page says **"Agent cannot connect. Ask the administrator."**; what you saved stays in `user-data/`. A project's **User instructions** tab and the buttons that copy a message for an agent say the same.
+> **Needs the *agent autopilot* add-on** (`user-additional-features/agent autopilot/`). Without it, this page says **"Agent autopilot cannot connect"**, with what an agent can do with it (write scripts, make and change videos and projects, look after the library, plan, render, publish when asked) and **Ask the administrator**; what you saved stays in `user-data/`. A project's **User instructions** tab and the buttons that copy a message for an agent say the same.
 
 It has two tabs (2026-11-30): **🧭 Global Instructions** (the rules below, each on or off) and **🎨 Creation style** (styles a project picks from; see the end of this section).
 
@@ -1348,7 +1349,9 @@ Pictures are shrunk to at most 1600 px (never enlarged) and kept in `user-data/m
 
 ## Dashboards
 
-Each platform has its own dashboard. **All publishing happens there.**
+Each platform has its own dashboard. **All publishing happens there.** (They're the **publishing add-on**, one folder per platform: see **Add-ons**.)
+
+**How to:** to post a video, 1. add the account (**Dashboards → Instagram** or **YouTube → ＋ Add**), 2. tick it in the project (**Edit project → Publish to**), 3. build the video, 4. in the dashboard press **Upload**, or **⏰ Schedule…**. Posted it yourself instead? **Mark as posted** (this works without the add-on too).
 
 - **Account menu** at the top: one button per Instagram account or YouTube channel (a dot shows its state: green connected, amber token expiring, red needs reconnecting, grey not connected), plus **＋ Add account / ＋ Add channel**, and for YouTube **⚙ Google app**. Pick an account and the rest of the page is about that account.
 - **The account's card**: which projects publish to it (tick or untick them right there), its name in the studio, and (folded) its token or sign-in, **Test** and **Remove**.
@@ -1374,7 +1377,7 @@ Stats are fetched when you press the button, not automatically, and kept in the 
 
 Instagram only lets outside apps post to **Business or Creator** accounts. That's free; switch in the Instagram app under Settings → Account type and tools. You do this setup yourself. Pixel Studios never asks for your Instagram password.
 
-**The full step-by-step guide is in the studio under ⚙ ▾ → How to use → Connect Instagram** (the same text is in `docs/CONNECT-INSTAGRAM.md`), with what to do when a step looks different or fails. In short:
+**The full step-by-step guide is in the studio under ⚙ ▾ → How to use → Connect Instagram** (the same text is in `user-additional-features/publishing/user-accessible-dashboards/instagram/docs/CONNECT-INSTAGRAM.md`), with what to do when a step looks different or fails. In short:
 
 1. Make the Instagram account a **Creator** or **Business** account, and **link it to a Facebook Page** (Page → Settings → Linked accounts → Instagram).
 2. Register as a Meta developer and **create an app** (use case **Other**, type **Business**; not "Manage messaging & content on Instagram").
@@ -1391,7 +1394,7 @@ For another account, link it to a Page and repeat steps 3–6 for it (the same M
 - Landscape videos aren't offered for Reels; send those to YouTube.
 - It uses **Instagram API with Facebook Login** (`graph.facebook.com` and `rupload.facebook.com`), the only kind that can upload a video straight from your Mac.
 - Upload steps: create a Reels container, send the file, check its status every 30 seconds for up to 5 minutes as Meta asks, then publish.
-- **API version:** `graphVersion` in `settings.txt` is `v26.0`. Meta switches off each version about two years after release. Raise it once a year; the changelog link is in `settings.txt`.
+- **API version:** `graphVersion` in the Instagram publishing folder's `settings.txt` is `v26.0`. Meta switches off each version about two years after release. Raise it once a year; the changelog link is beside it.
 
 ---
 
@@ -1498,6 +1501,21 @@ its buttons, its page and its API answer say: **"Contact the app administrator t
 folder back directly in `user-additional-features/`, then restart with `./run.sh`, which builds it.)
 Both start out installed.
 
+**Publishing** (`publishing/`) is an add-on too, with no window of its own: `publishing/` holds what every platform needs
+(uploading, scheduling, stats, accounts, sign-in checks, the dashboards), and in `publishing/user-accessible-dashboards/`
+is one folder per platform (`youtube/`, `instagram/`) with its code, its addresses (`settings.txt`), its pages and, for
+Instagram, the Connect Instagram guide. Without `publishing/` the **Dashboards** menu entries stay and open to
+**"Publishing cannot connect. Ask the administrator."**, the posting places on a video, a project, Edit project and AI
+Scripts say the same, and scheduling is refused (a schedule made earlier is marked failed with those words when its time
+comes). With one platform's folder missing, only that platform's places say it. Either way **Mark as posted** and
+preparing a thumbnail keep working, what was posted stays on **All generations** and each video's **Publish** tab, and
+your sign-ins stay in `user-data/accounts/` and `user-data/youtube-client.json`, untouched, for when the folder is back.
+See `publishing/README.md`.
+
+**How to remove or put back publishing (or one platform):** stop the studio, move `user-additional-features/publishing/`
+(or `publishing/user-accessible-dashboards/<platform>/`) out of there, or back into that exact place, then start with
+`./run.sh`.
+
 | Add-on | Folder | What it adds | On its own |
 |---|---|---|---|
 | 🎙 **Voice studio** | `voice studio/` | recording voiceovers, editing any voice, a voice card's 🎛 Effects (without it, a card keeps its effects but they aren't put on its voices: the card and the scene's voice say so) | `./start.sh` in its folder (the studio on the voice studio's own `user-data/`, only its page, port 8791) |
@@ -1509,7 +1527,7 @@ The four share `user-additional-features/addon-start.sh` (each folder's `start.s
 
 **Agent autopilot** (`agent autopilot/`) holds the instructions an AI agent needs to operate the studio
 (`agents/`, start at `main.md`) and the whole script inbox agents hand scripts into: its server (`server/`) and the AI Scripts screen (`page/`). Without it, AI Scripts, User's instructions, a project's User instructions and the
-buttons that copy a message for an agent say **"Agent cannot connect. Ask the administrator."**
+buttons that copy a message for an agent say **"Agent autopilot cannot connect"**, with what an agent can do with it (write scripts, make and change videos and projects, look after the library, plan, render, publish when asked) and **Ask the administrator** (the buttons in a short line).
 
 **Open APIs** (the free online libraries) are add-ons too, all in **`user-additional-features/open apis/`**, with no
 window of their own. `open apis/` holds what every one needs (the search box); in `user-accessible-apis/` is one folder
