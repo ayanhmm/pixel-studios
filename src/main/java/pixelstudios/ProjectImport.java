@@ -159,7 +159,7 @@ final class ProjectImport {
 
         /** The project made through New project, then its styles, instructions, images and videos; the answer. */
         Api.Resp make(Map<String, Object> pb, List<Map<String, Object>> images, List<Map<String, Object>> vdocs) throws IOException {
-            Api.Resp made = Api.handleLocked(new Api.Req("POST", List.of("projects"), new LinkedHashMap<>(pb), new byte[0], null, ""));
+            Api.Resp made = Api.call("POST", new LinkedHashMap<>(pb), "projects");
             if (made == null || made.status() != 200) return made == null ? Api.Resp.err(500, "The project couldn't be made.") : made;
             String pid = U.str(U.map(made.body()), "id");
             makeStyles(pid);
@@ -179,20 +179,20 @@ final class ProjectImport {
                 String sid = e.getValue() instanceof String x ? x : null;
                 if (sid == null) {
                     Map<String, Object> body = new LinkedHashMap<>(U.map(e.getValue())); body.put("header", e.getKey()); body.put("by", "import");
-                    Api.Resp sr = Api.handleLocked(new Api.Req("POST", List.of("styles"), body, new byte[0], null, ""));
+                    Api.Resp sr = Api.call("POST", body, "styles");
                     if (sr != null && sr.status() == 200) sid = U.str(U.map(sr.body()), "id");
                     else failed("styles." + e.getKey(), "style under “" + e.getKey() + "”", sr);   // (2026-12-02 #20c)
                 }
                 if (sid != null) picks.put(e.getKey(), sid);
             }
-            if (!picks.isEmpty()) Api.handleLocked(new Api.Req("POST", List.of("projects"), U.obj("id", pid, "styles", picks), new byte[0], null, ""));
+            if (!picks.isEmpty()) Api.call("POST", U.obj("id", pid, "styles", picks), "projects");
         }
 
         /** Its own user instructions, as cards of this project. */
         void makeInstructions(String pid) throws IOException {
             for (Map<String, Object> ins : instructions) {
                 Map<String, Object> body = new LinkedHashMap<>(ins); body.put("project", pid); body.put("by", "import");
-                Api.Resp ir = Api.handleLocked(new Api.Req("POST", List.of("instructions"), body, new byte[0], null, ""));
+                Api.Resp ir = Api.call("POST", body, "instructions");
                 if (ir == null || ir.status() != 200) failed("instructions", "instruction “" + U.str(ins, "title") + "”", ir);   // (2026-12-02 #20c)
             }
         }
@@ -200,11 +200,11 @@ final class ProjectImport {
         /** Its common images, each with its picture. */
         void makeImages(String pid, List<Map<String, Object>> images) throws IOException {
             for (Map<String, Object> im : images) {
-                Api.Resp r = Api.handleLocked(new Api.Req("POST", List.of("projects", pid, "images"), im.get("gen") == null ? U.obj("kind", im.get("kind"), "name", im.get("name"), "notes", im.get("notes"))
-                        : U.obj("kind", im.get("kind"), "name", im.get("name"), "notes", im.get("notes"), "gen", im.get("gen")), new byte[0], null, ""));
+                Api.Resp r = Api.call("POST", im.get("gen") == null ? U.obj("kind", im.get("kind"), "name", im.get("name"), "notes", im.get("notes"))
+                        : U.obj("kind", im.get("kind"), "name", im.get("name"), "notes", im.get("notes"), "gen", im.get("gen")), "projects", pid, "images");
                 if (r == null || r.status() != 200) { failed("images", "common picture “" + U.str(im, "name") + "”", r); continue; }   // (2026-12-02 #20c)
                 if (im.get("picture") != null) {
-                    Api.Resp pr = Api.handleLocked(new Api.Req("POST", List.of("projects", pid, "images", U.str(U.map(r.body()), "id"), "image"), im.get("variant") == null ? U.obj("from_image", im.get("picture")) : U.obj("from_image", im.get("picture"), "variant", im.get("variant")), new byte[0], null, ""));
+                    Api.Resp pr = Api.call("POST", im.get("variant") == null ? U.obj("from_image", im.get("picture")) : U.obj("from_image", im.get("picture"), "variant", im.get("variant")), "projects", pid, "images", U.str(U.map(r.body()), "id"), "image");
                     if (pr == null || pr.status() != 200) failed("images", "the picture of “" + U.str(im, "name") + "”", pr);
                 }
             }
@@ -223,7 +223,7 @@ final class ProjectImport {
                 Map<String, Object> vd = vdocs.get(i);
                 String title = U.truthy(vd, "title") && U.str(vd, "title").length() <= Api.MAX_TITLE ? U.str(vd, "title").strip() : "Video " + (i + 1);
                 String stage = "script".equals(vd.get("stage")) ? "script" : "making";
-                Api.Resp nr = Api.handleLocked(new Api.Req("POST", List.of("reels"), U.obj("project_id", pid, "title", title, "stage", stage, "prompts", new ArrayList<Object>()), new byte[0], null, ""));
+                Api.Resp nr = Api.call("POST", U.obj("project_id", pid, "title", title, "stage", stage, "prompts", new ArrayList<Object>()), "reels");
                 if (nr == null || nr.status() != 200) { note("videos[" + i + "].apply", "video " + (i + 1), "Couldn't be made: " + (nr == null ? "no answer" : U.map(nr.body()).get("error"))); continue; }
                 String rid = U.str(U.map(nr.body()), "id");
                 rids.add(rid);

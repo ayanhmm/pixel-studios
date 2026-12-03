@@ -198,7 +198,7 @@ final class Media {
         U.Run run = onTime == null ? U.run(cmd, null) : U.runLines(cmd, (line) -> {
             if (line.startsWith("out_time_us=")) { long us = Long.parseLong(line.substring(12).strip()); if (us >= 0) onTime.accept(us / 1e6); }
         });
-        for (Path t : temp) { try { Files.deleteIfExists(t); } catch (IOException ignored) { /* a temp file */ } }
+        for (Path t : temp) U.deleteQuietly(t);   // temp files
         if (run.code() != 0) throw new IllegalStateException(run.err().isEmpty() ? "ffmpeg failed" : U.tail(run.err(), 500));
     }
 

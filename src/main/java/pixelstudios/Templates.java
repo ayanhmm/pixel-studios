@@ -1,7 +1,6 @@
 package pixelstudios;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -44,8 +43,7 @@ final class Templates {
     static Path templatePath(String id) { return dir().resolve("templates").resolve(id + ".json"); }
 
     private static Map<String, Object> readApp(String name) {
-        try { return Json.parse(Files.readString(Config.APP.resolve("templates").resolve(name))) instanceof Map<?, ?> m ? U.map(m) : U.obj(); }
-        catch (IOException | RuntimeException e) { return U.obj(); }
+        return Store.readJson(Config.APP.resolve("templates").resolve(name), U.obj());
     }
 
     /** The owner's blocks and templates, read once (then kept in step with every change). */

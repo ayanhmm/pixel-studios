@@ -33,7 +33,7 @@ final class Player3dMovements {
         return U.obj("part", "body", "kind", "keys", "duration", duration, "keys", out);
     }
     private static Map<String, Object> m(String id, String name, String description, String when, boolean once, List<Object> steps) {
-        Map<String, Object> m = U.obj("id", id, "name", name, "description", description, "tags", List.of("3d"), "builtin", true, "steps", steps, "when", when);
+        Map<String, Object> m = U.obj("id", id, "name", name, "description", description, "tags", List.of("3d"), "type", "3d", "builtin", true, "steps", steps, "when", when);
         if (once) m.put("once", true);
         return m;
     }
@@ -55,6 +55,31 @@ final class Player3dMovements {
     private static List<Object> fingers(String side, double thumb, double index, double rest) {
         return List.of(hold("thumb-" + side, "deg", thumb), hold("index-" + side, "deg", index),
             hold("middle-" + side, "deg", rest), hold("ring-" + side, "deg", rest), hold("pinky-" + side, "deg", rest));
+    }
+
+    private static Map<String, Object> part(String id, String name, String description, String pivot) {
+        return U.obj("id", id, "name", name, "description", description, "tags", List.of("character"), "pivot", pivot, "type", "3d", "builtin", true);
+    }
+    private static final List<String> FACE_BOTH = List.of("eye-closure", "eye-opened-up", "eye-slit", "eyebrows-down", "eyebrows-extern-up", "eyebrows-inner-up", "eyebrows-up", "nose-dilatation", "nose-elevation");
+    private static final List<String> FACE_ONE = List.of("mouth-compression", "mouth-corner-puller", "mouth-depression", "mouth-depression-retraction", "mouth-elevation", "mouth-eversion", "mouth-open", "mouth-parling",
+            "mouth-part-later", "mouth-protusion", "mouth-pursing", "mouth-retraction", "mouth-upward-retraction", "neck-platysma", "nose-compression", "nose-depression");
+
+    /** The parts only a 3D body has (Catalog → Templates → Movable aspects): the whole body, hands, feet, fingers, toes and every face shape. */
+    static List<Map<String, Object>> aspects() {
+        List<Map<String, Object>> out = new ArrayList<>();
+        out.add(part("body", "Body (3D, turns round)", "The whole 3D character: turned round (deg), tipped (swing) or moved (x, y).", "bottom"));
+        for (String s : List.of("l", "r")) {
+            String side = s.equals("l") ? "left of the screen" : "right of the screen";
+            out.add(part("hand-" + s, "Hand, " + side + " (3D)", "Turns at the wrist.", "top"));
+            out.add(part("foot-" + s, "Foot, " + side + " (3D)", "Turns at the ankle.", "top"));
+            out.add(part("fingers-" + s, "All fingers, " + side + " (3D)", "Every finger of that hand curls (deg).", "top"));
+            for (String f : List.of("thumb", "index", "middle", "ring", "pinky")) out.add(part(f + "-" + s, Character.toUpperCase(f.charAt(0)) + f.substring(1) + " finger, " + side + " (3D)", "Curls (deg).", "top"));
+            out.add(part("toes-" + s, "All toes, " + side + " (3D)", "Every toe of that foot curls (deg).", "top"));
+            for (int i = 1; i <= 5; i++) out.add(part("toe" + i + "-" + s, "Toe " + i + ", " + side + " (3D)", "Curls (deg); toe 1 is the big one.", "top"));
+        }
+        for (String f : FACE_BOTH) for (String s : List.of("l", "r")) out.add(part("f-" + f + "-" + s, "Face: " + f.replace('-', ' ') + ", " + (s.equals("l") ? "left" : "right") + " of the screen (3D)", "A face shape, 0 to 100.", "centre"));
+        for (String f : FACE_ONE) out.add(part(("f-" + f), "Face: " + f.replace('-', ' ') + " (3D)", "A face shape, 0 to 100.", "centre"));
+        return out;
     }
 
     static List<Map<String, Object>> all() {

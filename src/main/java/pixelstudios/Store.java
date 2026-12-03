@@ -348,9 +348,7 @@ public final class Store {
         forget(p);
         if (!Files.exists(p)) return;
         try (Stream<Path> s = Files.walk(p)) {
-            s.sorted((a, b) -> b.getNameCount() - a.getNameCount()).forEach(x -> {
-                try { Files.deleteIfExists(x); } catch (IOException ignored) { /* best effort */ }
-            });
+            s.sorted((a, b) -> b.getNameCount() - a.getNameCount()).forEach(U::deleteQuietly);
         } catch (IOException ignored) { /* best effort */ }
     }
 
@@ -538,10 +536,10 @@ public final class Store {
                 byAcc.put(acc, merged);
                 writeJson(folder.resolve("publish").resolve(p).resolve(acc + ".json"), merged);
             }
-            try { Files.deleteIfExists(legacy); } catch (IOException ignored) { /* tried */ }
+            U.deleteQuietly(legacy);
         }
         if (changedReel) saveReel(r);
-        try { Files.deleteIfExists(statsFile); } catch (IOException ignored) { /* harmless */ }
+        U.deleteQuietly(statsFile);
     }
 
     // ------------------------------------------------------------ saving

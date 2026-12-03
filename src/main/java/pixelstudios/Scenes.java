@@ -1,6 +1,5 @@
 package pixelstudios;
 
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -40,10 +39,7 @@ final class Scenes {
     /** Suggestions shown in the page (voices, templates, music moods, camera moves, languages). */
     static synchronized Map<String, Object> options() {
         if (options == null) {
-            Map<String, Object> m = null;
-            try { m = Json.parse(Files.readString(Config.DEFAULTS.resolve("render-options.json"))) instanceof Map<?, ?> x ? U.map(x) : null; }
-            catch (java.io.IOException | RuntimeException ignored) { /* none */ }
-            options = m == null ? new LinkedHashMap<>() : m;
+            options = Store.readJson(Config.DEFAULTS.resolve("render-options.json"), new LinkedHashMap<>());
             options.remove("_note");
         }
         return options;

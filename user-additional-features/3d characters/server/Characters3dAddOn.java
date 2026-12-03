@@ -54,7 +54,7 @@ public final class Characters3dAddOn implements AddOns.Server {
                 boolean changed = U.truthy(e, "character_spec") && U.str(e, "source").equals("3d model");
                 if (changed) e.put("source", SOURCE);
                 for (Map<String, Object> v : Variants.list(e)) if (U.truthy(v, "character_spec") && U.str(v, "source").equals("3d model")) { v.put("source", SOURCE); changed = true; }
-                if (changed) Store.writeJson(Library.imageDir().resolve(U.str(e, "id") + ".json"), e);
+                if (changed) Library.saveImage(e);
             }
         }
         try {
@@ -74,7 +74,7 @@ public final class Characters3dAddOn implements AddOns.Server {
                     String py = python();
                     if (py == null) return Api.Resp.err(503, NEEDS);
                     U.Run r = U.run(List.of(py, "-I", tools().resolve("make-body.py").toString(), "--catalog"), null);
-                    if (r.code() != 0) return Api.Resp.err(500, NEEDS + " (" + r.err().lines().reduce((a, b) -> b).orElse("") + ")");
+                    if (r.code() != 0) return Api.Resp.err(500, NEEDS + " (" + r.lastErr() + ")");
                     catalog = r.outText();
                 }
                 return Api.Resp.ok(Json.parse(catalog));
@@ -99,7 +99,7 @@ public final class Characters3dAddOn implements AddOns.Server {
                 try {
                     Files.writeString(spec, text);
                     U.Run r = U.run(List.of(py, "-I", tools().resolve("make-body.py").toString(), spec.toString(), tmp.toString()), null);
-                    if (r.code() != 0 || !Files.isRegularFile(tmp)) return Api.Resp.err(500, "The body couldn't be made: " + r.err().lines().reduce((a, b) -> b).orElse("") + " " + (r.code() == 1 ? "" : NEEDS));
+                    if (r.code() != 0 || !Files.isRegularFile(tmp)) return Api.Resp.err(500, "The body couldn't be made: " + r.lastErr() + " " + (r.code() == 1 ? "" : NEEDS));
                     Files.move(tmp, out, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
                 } finally { Files.deleteIfExists(spec); Files.deleteIfExists(tmp); }
             }
@@ -112,14 +112,13 @@ public final class Characters3dAddOn implements AddOns.Server {
                 if (e == null || !U.truthy(e, "model")) return Api.Resp.err(404, "No such 3D model.");
                 if (!(q.body().get("spec") instanceof Map<?, ?> m)) return Api.Resp.err(400, "Send {id, spec}.");
                 String vid = U.str(q.body(), "variant");
-                Map<String, Object> target = vid.isEmpty() || vid.equals(U.str(e, "variant_id")) ? e : Variants.list(e).stream().filter(v -> U.str(v, "id").equals(vid)).findFirst().orElse(null);
+                Map<String, Object> target = vid.isEmpty() || vid.equals(U.str(e, "variant_id")) ? e : Variants.byId(e, vid);
                 if (target == null) return Api.Resp.err(404, "No such variant of that character.");
                 target.put("character_spec", U.map(m));
                 target.put("source", SOURCE);
                 List<Object> tags = new ArrayList<>(U.list(e.get("tags")));
                 if (!tags.contains("3d character") && tags.size() < 12) { tags.add("3d character"); e.put("tags", tags); }
-                Store.writeJson(Library.imageDir().resolve(U.str(e, "id") + ".json"), e);
-                Library.writeIndex();
+                Library.saveImageAndIndex(e);
                 return Api.Resp.ok(Library.imageOut(e));
             }
         }

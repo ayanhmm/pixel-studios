@@ -53,8 +53,7 @@ class Data:
                 elif t[0] == "g":
                     cur = t[1]
                 elif t[0] == "f":
-                    c = [tuple(int(i) - 1 if i else -1 for i in (w.split("/") + ["", ""])[:2]) for w in t[1:]]
-                    faces.append((cur, c))
+                    faces.append((cur, wear.corners(t[1:])))
         return np.array(v, "f8"), np.array(vt, "f8"), faces
 
     def target(self, rel):
@@ -279,6 +278,12 @@ def crown(center, radius, height, points=7):
     return np.array(pos, "f8"), np.array(tri, "i4")
 
 
+def skinned(g, P, N, J, W):
+    """What every skinned primitive has: its points, their normals, and which bones carry each point, how much."""
+    return {"POSITION": g.accessor(P, "VEC3", "f4", 34962, True), "NORMAL": g.accessor(N, "VEC3", "f4", 34962),
+            "JOINTS_0": g.accessor(J, "VEC4", "u2", 34962), "WEIGHTS_0": g.accessor(W, "VEC4", "f4", 34962)}
+
+
 def build(spec, data, out):
     s = spec.get("sliders", {})
     cat = detail_catalog(data)
@@ -319,8 +324,7 @@ def build(spec, data, out):
     def strongest(table):   # the 4 strongest bones of each point
         j = np.argsort(-table, axis=1)[:, :4]
         w = np.take_along_axis(table, j, axis=1)
-        w = w / np.where(w.sum(axis=1, keepdims=True) == 0, 1, w.sum(axis=1, keepdims=True))
-        return j.astype("u2"), w.astype("f4")
+        return j.astype("u2"), wear.per_row(w).astype("f4")
 
     shapes = {}   # face shapes, as offsets of the base mesh's points
     for name, parts in FACE_SHAPES.items():
@@ -359,8 +363,7 @@ def build(spec, data, out):
         return len(materials) - 1
 
     def mesh(name, P, N, tris, J, W, mat, uv=None, morphs=None):
-        attrs = {"POSITION": g.accessor(P, "VEC3", "f4", 34962, True), "NORMAL": g.accessor(N, "VEC3", "f4", 34962),
-                 "JOINTS_0": g.accessor(J, "VEC4", "u2", 34962), "WEIGHTS_0": g.accessor(W, "VEC4", "f4", 34962)}
+        attrs = skinned(g, P, N, J, W)
         if uv is not None:
             attrs["TEXCOORD_0"] = g.accessor(uv * [1, -1] + [0, 1], "VEC2", "f4", 34962)
         prim = {"attributes": attrs, "indices": g.accessor(tris.reshape(-1), "SCALAR", "u4", 34963), "material": mat}
@@ -567,8 +570,7 @@ def pieces(specs, vm, src, pos, nrm, tris, J, W, order, index, head, g, material
             if gm is None:
                 continue
             materials.append({"name": name, "pbrMetallicRoughness": {"baseColorFactor": col + [1], "metallicFactor": 0, "roughnessFactor": 0.85}, "doubleSided": True})
-            attrs = {"POSITION": g.accessor(gm[0], "VEC3", "f4", 34962, True), "NORMAL": g.accessor(gm[1], "VEC3", "f4", 34962),
-                     "JOINTS_0": g.accessor(gm[3], "VEC4", "u2", 34962), "WEIGHTS_0": g.accessor(gm[4], "VEC4", "f4", 34962)}
+            attrs = skinned(g, gm[0], gm[1], gm[3], gm[4])
             out.append({"name": name, "primitives": [{"attributes": attrs, "indices": g.accessor(gm[2].reshape(-1), "SCALAR", "u4", 34963), "material": len(materials) - 1}]})
             continue
         if P is None:
@@ -576,8 +578,7 @@ def pieces(specs, vm, src, pos, nrm, tris, J, W, order, index, head, g, material
         Wt = np.zeros((len(P), 4), "f4"); Wt[:, 0] = 1
         Jt = np.zeros((len(P), 4), "u2"); Jt[:, 0] = index[bone]
         materials.append({"name": name, "pbrMetallicRoughness": {"baseColorFactor": col + [1], "metallicFactor": 0.15, "roughnessFactor": 0.35}, "emissiveFactor": [c * 0.12 for c in col], "doubleSided": True})
-        attrs = {"POSITION": g.accessor(P, "VEC3", "f4", 34962, True), "NORMAL": g.accessor(normals(P, T), "VEC3", "f4", 34962),
-                 "JOINTS_0": g.accessor(Jt, "VEC4", "u2", 34962), "WEIGHTS_0": g.accessor(Wt, "VEC4", "f4", 34962)}
+        attrs = skinned(g, P, normals(P, T), Jt, Wt)
         out.append({"name": name, "primitives": [{"attributes": attrs, "indices": g.accessor(T.reshape(-1), "SCALAR", "u4", 34963), "material": len(materials) - 1}]})
     return out
 

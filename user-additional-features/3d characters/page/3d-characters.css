@@ -7,5 +7,4 @@
 .c3-body label.row { align-items: center; }
 .c3-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
 .c3-pick { display: flex; flex-direction: column; gap: 3px; font-size: 12px; margin: 0; }
-.c3-body input.check, .c3-body .check input { width: auto; }
 .c3-body input[type=color].c3-col { align-self: flex-start; }

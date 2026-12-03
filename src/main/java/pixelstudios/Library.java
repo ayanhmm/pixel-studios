@@ -95,6 +95,22 @@ final class Library {
         return null;
     }
 
+    /** Why these Movements can't be a picture's of this type (Movements.pictureType), or null. */
+    static String movesError(Object v, String pictureType) {
+        String bad = movesError(v);
+        if (bad != null || v == null) return bad;
+        Map<String, Object> m = U.map(v);
+        if (U.map(m.get("moves")).isEmpty() && U.list(m.get("custom")).isEmpty()) return null;
+        if (pictureType.isEmpty()) return "This picture isn't rigged (it has no named parts), so it does no movements.";
+        for (Object o : U.list(m.get("custom"))) {
+            Map<String, Object> c = U.map(o), mv = c.containsKey("movement") ? Movements.get(U.str(c, "movement")) : null;
+            if (mv == null) continue;
+            String wrong = Movements.typeError(mv, pictureType);
+            if (wrong != null) return wrong + ".";
+        }
+        return null;
+    }
+
     static String movesError(Object v) {
         if (v == null) return null;
         if (!(v instanceof Map)) return "moves must be {moves: {action: {…}}, custom: [...]}";
@@ -322,18 +338,25 @@ final class Library {
     /** A new picture in the image library, from a file saved in user-data/; an SVG's rig parts are noted. */
     static Map<String, Object> addImage(String title, String saved, String source, List<Object> tags) throws IOException {
         Map<String, Object> e = U.obj("id", U.newId("img"), "name", title, "file", saved, "source", source, "tags", tags, "created", U.stamp());
-        Boolean bare = Transparency.ofFile(Config.UD.resolve(saved));   // no background: it can be a prop
-        if (bare != null) e.put("transparent", bare);
-        if (saved.endsWith(".svg")) {
-            List<String> rig = Images.rigParts(Files.readString(Config.UD.resolve(saved)));
-            if (!rig.isEmpty()) e.put("rig", rig);
-        }
+        Transparency.note(e, Config.UD.resolve(saved));   // no background: it can be a prop
+        if (saved.endsWith(".svg")) Images.noteRig(e, Config.UD.resolve(saved));
         syncRig(e);   // a rigged drawing is tagged "rigged"
         Store.IMAGES.put(U.str(e, "id"), e);
-        Store.writeJson(imageDir().resolve(U.str(e, "id") + ".json"), e);
-        writeIndex();   // user-data/media/image-index.json has every picture, uploads too
+        saveImageAndIndex(e);
         return e;
     }
+
+    /** Writes a Catalog image's record (the index is not rewritten). */
+    static void saveImage(Map<String, Object> e) { Store.writeJson(imageDir().resolve(U.str(e, "id") + ".json"), e); }
+
+    /** Writes a Catalog image's record, then the image index (user-data/media/image-index.json has every picture). */
+    static void saveImageAndIndex(Map<String, Object> e) {
+        saveImage(e);
+        writeIndex();
+    }
+
+    /** Writes a Catalog audio's record. */
+    static void saveAudio(Map<String, Object> a) { Store.writeJson(audioDir().resolve(U.str(a, "id") + ".json"), a); }
 
     /** (2026-12-02) A WAV made in the studio (a recorded or uploaded voice), moved into Catalog → Audios with its tags.
      *  Call under the lock. */
@@ -343,7 +366,7 @@ final class Library {
         Map<String, Object> a = U.obj("id", U.newId("aud"), "name", name, "kind", kind, "file", Store.udRel(dst), "duration", Media.duration(dst),
                 "created", U.stamp(), "note", note, "tags", new ArrayList<>(tags));
         Store.AUDIO.put(U.str(a, "id"), a);
-        Store.writeJson(audioDir().resolve(U.str(a, "id") + ".json"), a);
+        saveAudio(a);
         return a;
     }
 
@@ -370,12 +393,9 @@ final class Library {
         Path dst = freeFile(Layout.dir("images").resolve("library"), name, ext);
         Files.copy(src, dst);
         Map<String, Object> e = U.obj("id", U.newId("img"), "name", name, "file", Store.udRel(dst), "source", source, "created", U.stamp());
-        Boolean bare = Transparency.ofFile(dst);
-        if (bare != null) e.put("transparent", bare);
+        Transparency.note(e, dst);
         Store.IMAGES.put(U.str(e, "id"), e);
-        Store.writeJson(imageDir().resolve(U.str(e, "id") + ".json"), e);
-        writeIndex();
-        writeIndex();
+        saveImageAndIndex(e);
         return e;
     }
 
@@ -407,7 +427,7 @@ final class Library {
                 String ext = Main.ext(name);
                 if (q.upload() == null || !AUDIO_EXT.contains(ext)) return Api.Resp.err(400, "Choose an audio file (MP3, M4A, WAV, AAC, OGG or FLAC).");
                 String title = q.query().getOrDefault("name", "").strip();
-                if (title.isEmpty()) title = name.toString().replaceFirst("\\.[^.]*$", "");
+                if (title.isEmpty()) title = U.stem(name.toString());
                 String kind = List.of("voice", "effect").contains(q.query().getOrDefault("kind", "")) ? q.query().get("kind") : "music";
                 Path dst = freeFile(audioDir().resolve("files"), title, ext);
                 Files.move(q.upload(), dst, StandardCopyOption.REPLACE_EXISTING);
@@ -418,7 +438,7 @@ final class Library {
                 List<Object> tg = tags(List.of(q.query().getOrDefault("tags", "").split(",")).stream().map(String::strip).filter(x -> !x.isEmpty()).map(x -> (Object) x).toList());
                 if (tg != null && !tg.isEmpty()) a.put("tags", tg);   // (2026-12-02) e.g. "uploaded voice"
                 Store.AUDIO.put(U.str(a, "id"), a);
-                Store.writeJson(audioDir().resolve(U.str(a, "id") + ".json"), a);
+                saveAudio(a);
                 return Api.Resp.ok(audioOut(a));
             }
             if (parts.size() != 2) return null;
@@ -430,7 +450,7 @@ final class Library {
                 applyEdit(a, body, true);
                 if (List.of("music", "voice", "effect").contains(U.str(body, "kind"))) a.put("kind", U.str(body, "kind"));
                 if (body.containsKey("note")) a.put("note", U.str(body, "note").strip());
-                Store.writeJson(audioDir().resolve(U.str(a, "id") + ".json"), a);
+                saveAudio(a);
                 return Api.Resp.ok(audioOut(a));
             }
             if (q.method().equals("DELETE")) {
@@ -443,7 +463,7 @@ final class Library {
             if (q.is("POST", "images", "upload")) {
                 if (q.upload() == null || !Images.EXT.contains(Main.ext(Path.of(q.filename())))) return Api.Resp.err(400, "Choose a picture.");
                 String title = q.query().getOrDefault("name", "").strip();
-                if (title.isEmpty()) title = Path.of(q.filename()).getFileName().toString().replaceFirst("\\.[^.]*$", "");
+                if (title.isEmpty()) title = U.stem(Path.of(q.filename()).getFileName().toString());
                 List<Object> tags = tags(q.query().get("tags"));
                 if (tags == null) return Api.Resp.err(400, TAGS_ERROR);
                 String saved;
@@ -474,14 +494,11 @@ final class Library {
                 } else svg = U.str(body, "svg");
                 try { Images.replaceSvg(e, svg); }
                 catch (IllegalArgumentException x) { return Api.Resp.err(400, x.getMessage()); }
-                List<String> rig = Images.rigParts(Files.readString(Config.UD.resolve(U.str(e, "file"))));
-                if (rig.isEmpty()) e.remove("rig"); else e.put("rig", rig);
+                Images.noteRig(e, Config.UD.resolve(U.str(e, "file")));
                 syncRig(e);
-                Boolean bare = Transparency.ofFile(Config.UD.resolve(U.str(e, "file")));
-                if (bare != null) e.put("transparent", bare);
+                Transparency.note(e, Config.UD.resolve(U.str(e, "file")));
                 e.put("updated", U.stamp());
-                Store.writeJson(imageDir().resolve(U.str(e, "id") + ".json"), e);
-                writeIndex();
+                saveImageAndIndex(e);
                 return Api.Resp.ok(imageOut(e));
             }
             if (parts.size() == 3 && parts.get(2).equals("crop") && q.method().equals("POST")) {   // cut a see-through picture's empty margins (2026-12-01)
@@ -491,8 +508,7 @@ final class Library {
                 if (bad != null) return Api.Resp.err(400, bad);
                 try { Images.crop(e, U.num(body, "x"), U.num(body, "y"), U.num(body, "w"), U.num(body, "h")); }
                 catch (IOException | RuntimeException x) { return Api.Resp.err(400, "It couldn't be cropped: " + x.getMessage()); }
-                Store.writeJson(imageDir().resolve(U.str(e, "id") + ".json"), e);
-                writeIndex();
+                saveImageAndIndex(e);
                 return Api.Resp.ok(imageOut(e));
             }
             if (parts.size() != 2) return null;
@@ -538,13 +554,12 @@ final class Library {
                     e.put("tags", tags);
                 }
                 if (body.containsKey("moves")) {   // a rigged picture's Movements (✎ Edit → Movements)
-                    String bad = movesError(body.get("moves"));
+                    String bad = movesError(body.get("moves"), Movements.pictureType(e));
                     if (bad != null) return Api.Resp.err(400, bad);
                     if (body.get("moves") == null || (U.map(U.map(body.get("moves")).get("moves")).isEmpty() && U.list(U.map(body.get("moves")).get("custom")).isEmpty())) e.remove("moves");
                     else e.put("moves", U.clean(U.map(body.get("moves"))));
                 }
-                Store.writeJson(imageDir().resolve(U.str(e, "id") + ".json"), e);
-                writeIndex();
+                saveImageAndIndex(e);
                 return Api.Resp.ok(imageOut(e));
             }
             if (q.method().equals("DELETE")) {

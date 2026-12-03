@@ -192,14 +192,13 @@ final class Lottie {
                 img.put("lottie_info", U.obj("width", (long) U.num(am, "w"), "height", (long) U.num(am, "h"), "fps", U.num(am, "fr"),
                         "seconds", Math.round((U.num(am, "op") - U.num(am, "ip")) / U.num(am, "fr") * 10) / 10.0));
                 if (!U.truthy(o, "safe")) img.put("license_warning", U.str(o, "warning"));
-                Store.writeJson(Library.imageDir().resolve(U.str(img, "id") + ".json"), img);
-                Library.writeIndex();
+                Library.saveImageAndIndex(img);
                 return Api.Resp.ok(U.obj("image", Library.imageOut(img), "existing", false));
             }
         } catch (Net.PubError | IOException | RuntimeException e) {
             return Net.saveFailed(e, "LottieFiles");
         } finally {
-            if (poster != null) try { Files.deleteIfExists(poster); } catch (IOException ignored) { /* best effort */ }
+            U.deleteQuietly(poster);
         }
     }
 }

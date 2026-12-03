@@ -211,22 +211,21 @@ public final class AgentScripts {
             Map<String, Object> make = U.obj("project_id", pid, "title", s.get("title"), "script", s.get("script"), "prompts", s.get("prompts"), "stage", stage);
             for (String k : Scenes.VIDEO_KEYS) if (s.containsKey(k)) make.put(k, s.get(k));
             if (s.containsKey("images")) make.put("images", s.get("images"));
-            Api.Resp r = Api.handleLocked(new Api.Req("POST", List.of("reels"), make, new byte[0], null, ""));
+            Api.Resp r = Api.call("POST", make, "reels");
             if (r == null || r.status() != 200) return r;
             String rid = U.str(U.map(r.body()), "id");
             Map<String, Object> reel = Store.REELS.get(rid);
             // the agent's caption and YouTube text go to every account the project posts to
             for (String acc : Model.linked(reel, "instagram"))
                 if (!U.str(s, "caption").isEmpty())
-                    Api.handleLocked(new Api.Req("POST", List.of("reels", rid, "publish", "instagram", acc), U.obj("caption", s.get("caption")),
-                            new byte[0], null, ""));
+                    Api.call("POST", U.obj("caption", s.get("caption")), "reels", rid, "publish", "instagram", acc);
             Map<String, Object> yt = new LinkedHashMap<>();
             if (!U.str(s, "youtube_title").isEmpty()) yt.put("title", U.str(s, "youtube_title"));
             if (!U.str(s, "youtube_description").isEmpty()) yt.put("description", U.str(s, "youtube_description"));
             if (!U.str(s, "youtube_tags").isEmpty()) yt.put("tags", U.str(s, "youtube_tags"));
             if (!yt.isEmpty())
                 for (String acc : Model.linked(reel, "youtube"))
-                    Api.handleLocked(new Api.Req("POST", List.of("reels", rid, "publish", "youtube", acc), yt, new byte[0], null, ""));
+                    Api.call("POST", yt, "reels", rid, "publish", "youtube", acc);
             moveTo(f, "done", U.obj("video", rid, "made", U.stamp()));
             return Api.Resp.ok(Model.reelOut(reel));
         }

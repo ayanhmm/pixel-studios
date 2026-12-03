@@ -19,7 +19,15 @@ final class VoiceEffects {
 
     static final List<String> CLEAN = List.of("trim_silence", "denoise", "rumble", "gate", "deess", "compress", "normalize");
     static final List<String> VOICE = List.of("pitch", "speed", "echo", "look", "bass", "treble", "autotune", "key", "scale");
+    // what each setting may be, here and in the voice studio (a list's first value is the studio's default)
     static final List<String> KEYS = List.of("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B", "auto");
+    static final List<String> DENOISE = List.of("off", "light", "strong");
+    static final List<String> ECHO = List.of("none", "room", "hall", "cave");
+    static final List<String> LOOK = List.of("none", "radio", "telephone", "robot");
+    static final List<String> AUTOTUNE = List.of("off", "soft", "hard");
+    static final List<String> SCALE = List.of("chromatic", "auto", "major", "minor");
+    record Range(double lo, double hi) {}
+    static final Range PITCH = new Range(-12, 12), SPEED = new Range(0.5, 2), BASS = new Range(-10, 10), TREBLE = new Range(-10, 10);
 
     /** The voice studio's working folder (takes and previews; kept/ holds saved voices' takes). */
     static Path dir() { return Layout.dir("audio").resolve("files").resolve("voice-studio"); }
@@ -43,16 +51,16 @@ final class VoiceEffects {
         for (String k : c.keySet()) if (!CLEAN.contains(k)) return "effects.clean: no setting " + k;
         for (String k : vo.keySet()) if (!VOICE.contains(k)) return "effects.voice: no setting " + k;
         for (String k : CLEAN) if (!k.equals("denoise") && c.get(k) != null && !(c.get(k) instanceof Boolean)) return "effects: " + k + " is true or false";
-        String bad = pick(c, "denoise", List.of("off", "light", "strong"));
-        if (bad == null) bad = range(vo, "pitch", -12, 12);
-        if (bad == null) bad = range(vo, "speed", 0.5, 2);
-        if (bad == null) bad = range(vo, "bass", -10, 10);
-        if (bad == null) bad = range(vo, "treble", -10, 10);
-        if (bad == null) bad = pick(vo, "echo", List.of("none", "room", "hall", "cave"));
-        if (bad == null) bad = pick(vo, "look", List.of("none", "radio", "telephone", "robot"));
-        if (bad == null) bad = pick(vo, "autotune", List.of("off", "soft", "hard"));
+        String bad = pick(c, "denoise", DENOISE);
+        if (bad == null) bad = range(vo, "pitch", PITCH);
+        if (bad == null) bad = range(vo, "speed", SPEED);
+        if (bad == null) bad = range(vo, "bass", BASS);
+        if (bad == null) bad = range(vo, "treble", TREBLE);
+        if (bad == null) bad = pick(vo, "echo", ECHO);
+        if (bad == null) bad = pick(vo, "look", LOOK);
+        if (bad == null) bad = pick(vo, "autotune", AUTOTUNE);
         if (bad == null) bad = pick(vo, "key", KEYS);
-        if (bad == null) bad = pick(vo, "scale", List.of("chromatic", "auto", "major", "minor"));
+        if (bad == null) bad = pick(vo, "scale", SCALE);
         return bad == null ? null : "effects: " + bad;
     }
 
@@ -66,8 +74,9 @@ final class VoiceEffects {
         return v.get("autotune") != null && !"off".equals(U.str(v, "autotune"));
     }
 
-    private static String range(Map<String, Object> m, String k, double lo, double hi) {
+    private static String range(Map<String, Object> m, String k, Range r) {
         if (m.get(k) == null) return null;
+        double lo = r.lo(), hi = r.hi();
         return m.get(k) instanceof Number n && n.doubleValue() >= lo && n.doubleValue() <= hi ? null : k + " is " + (lo == Math.rint(lo) ? String.valueOf((long) lo) : String.valueOf(lo)) + " to " + (long) hi;
     }
     private static String pick(Map<String, Object> m, String k, List<String> ok) {

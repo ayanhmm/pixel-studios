@@ -98,10 +98,9 @@ final class Images {
             Files.writeString(file, svg.substring(0, root.start()) + t2 + svg.substring(root.end()));
         }
         Map<String, Object> was = U.map(e.get("cropped"));
-        e.put("cropped", U.obj("original", Store.udRel(keep), "box", U.obj("x", r4(x), "y", r4(y), "w", r4(w), "h", r4(h)), "at", U.stamp(), "times", (long) U.num(was, "times") + 1));
+        e.put("cropped", U.obj("original", Store.udRel(keep), "box", U.obj("x", Library.r4(x), "y", Library.r4(y), "w", Library.r4(w), "h", Library.r4(h)), "at", U.stamp(), "times", (long) U.num(was, "times") + 1));
         e.remove("fit");
     }
-    private static double r4(double v) { return Math.round(v * 10000) / 10000.0; }
     private static String n4(double v) { String s = String.format(Locale.ROOT, "%.4f", v).replaceAll("0+$", "").replaceAll("\\.$", ""); return s.equals("-0") ? "0" : s; }
     /** An SVG's viewBox [x, y, w, h], from its viewBox or its width and height (plain numbers or px); null when neither. */
     static double[] viewBox(String tag) {
@@ -141,6 +140,12 @@ final class Images {
         return s;
     }
 
+    /** Reads a saved SVG drawing's named parts into the record's rig (none: no rig). */
+    static void noteRig(Map<String, Object> e, Path svg) throws IOException {
+        List<String> rig = rigParts(Files.readString(svg));
+        if (rig.isEmpty()) e.remove("rig"); else e.put("rig", rig);
+    }
+
     /** The parts of a rigged SVG character (ids ps-head, ps-mouth-open, ps-arm-l…), or none. */
     static List<String> rigParts(String svg) {
         List<String> out = new java.util.ArrayList<>();
@@ -171,7 +176,7 @@ final class Images {
     static void delete(String udPath) {
         Path p = owned(udPath);
         if (p == null) return;
-        try { Files.deleteIfExists(p); } catch (IOException ignored) { /* already gone */ }
+        U.deleteQuietly(p);   // already gone: fine
     }
 
     /** A picture this app saved, as a path (only inside the folders it saves pictures in), or null. */

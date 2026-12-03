@@ -210,14 +210,13 @@ final class Openverse {
                 img.put("credit", U.str(o, "attribution"));
                 img.put("openverse_id", id);
                 if (!U.truthy(o, "safe")) img.put("license_warning", U.str(o, "warning"));
-                Store.writeJson(Library.imageDir().resolve(U.str(img, "id") + ".json"), img);
-                Library.writeIndex();
+                Library.saveImageAndIndex(img);
                 return Api.Resp.ok(U.obj("image", Library.imageOut(img), "existing", false));
             }
         } catch (Net.PubError | IOException | InterruptedException | RuntimeException e) {
             return Net.saveFailed(e, "Openverse");
         } finally {
-            if (tmp != null) try { Files.deleteIfExists(tmp); } catch (IOException ignored) { /* best effort */ }
+            U.deleteQuietly(tmp);
         }
     }
 
@@ -292,13 +291,13 @@ final class Openverse {
                         "license_version", U.str(o, "license_version"), "license_url", U.str(o, "license_url"), "creator", U.str(o, "creator"),
                         "creator_url", U.str(o, "creator_url"), "landing", U.str(o, "landing"), "credit", U.str(o, "attribution"), "license_warning", U.str(o, "warning"), "tags", new ArrayList<Object>());   // where it came from is its source
                 Store.AUDIO.put(U.str(a, "id"), a);
-                Store.writeJson(Library.audioDir().resolve(U.str(a, "id") + ".json"), a);
+                Library.saveAudio(a);
                 return Api.Resp.ok(U.obj("audio", Library.audioOut(a), "existing", false));
             }
         } catch (Net.PubError | IOException | InterruptedException | RuntimeException e) {
             return Net.saveFailed(e, "Openverse");
         } finally {
-            if (tmp != null) try { Files.deleteIfExists(tmp); } catch (IOException ignored) { /* best effort */ }
+            U.deleteQuietly(tmp);
         }
     }
 

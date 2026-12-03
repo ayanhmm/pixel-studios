@@ -178,7 +178,7 @@ final class Ideas {
             Map<String, Object> rb = U.obj("project_id", pid,
                     "title", U.str(idea, "title").isEmpty() ? "Idea from " + U.str(idea, "created").substring(0, 10) : U.str(idea, "title"),
                     "script", U.str(idea, "text"), "stage", "script", "prompts", U.list(body.get("prompts")));
-            Api.Resp r = Api.handleLocked(new Api.Req("POST", List.of("reels"), rb, new byte[0], null, ""));
+            Api.Resp r = Api.call("POST", rb, "reels");
             if (r == null || r.status() != 200) return r;
             String rid = U.str(U.map(r.body()), "id");
             List<Object> videos = U.list(idea.get("videos"));

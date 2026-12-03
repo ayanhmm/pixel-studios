@@ -172,11 +172,11 @@ final class VoiceStudio {
             double from = num(x, "from", 0, MAX_SECONDS, 0), to = num(x, "to", 0, MAX_SECONDS, 0), gap = num(x, "gap", 0, 10, 0), vol = num(x, "volume", 0, 300, 100);
             if (to > 0 && to <= from) throw new IllegalArgumentException("A piece ends before it starts.");
             Map<String, Object> cl = x.get("clean") instanceof Map ? U.map(x.get("clean")) : clean0, vo = x.get("voice") instanceof Map ? U.map(x.get("voice")) : voice0;
-            String tune = pick(vo, "autotune", List.of("off", "soft", "hard"));
+            String tune = pick(vo, "autotune", VoiceEffects.AUTOTUNE);
             if (!tune.equals("off")) {   // (2026-12-02) autotuned: trimmed and cleaned first, tuned, then the rest of its voice
                 Path tuned = Autotune.tune(file, String.format(Locale.ROOT, "aformat=sample_rates=48000:channel_layouts=mono,atrim=start=%s%s,asetpts=PTS-STARTPTS,volume=%s%s",
                         fmt(from), to > 0 ? ":end=" + fmt(to) : "", fmt(vol / 100), cleanFirst(cl).isEmpty() ? "" : "," + String.join(",", cleanFirst(cl))),
-                        tune.equals("hard"), pick(vo, "key", Autotune.KEY_PICKS), pick(vo, "scale", List.of("chromatic", "auto", "major", "minor")), U.str(x, "name"));
+                        tune.equals("hard"), pick(vo, "key", VoiceEffects.KEYS), pick(vo, "scale", VoiceEffects.SCALE), U.str(x, "name"));
                 temps.add(tuned);
                 List<String> rest = character(cl, vo);
                 args.addAll(List.of("-i", tuned.toString()));
@@ -216,7 +216,7 @@ final class VoiceStudio {
         List<String> chain = new ArrayList<>();
         if (U.truthy(clean, "trim_silence")) chain.add("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.15,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.25,areverse");
         if (U.truthy(clean, "rumble")) chain.add("highpass=f=80");
-        switch (pick(clean, "denoise", List.of("off", "light", "strong"))) {
+        switch (pick(clean, "denoise", VoiceEffects.DENOISE)) {
             case "light" -> chain.add("afftdn=nr=12:nf=-40");
             case "strong" -> chain.add("afftdn=nr=24:nf=-35");
             default -> { }
@@ -229,19 +229,19 @@ final class VoiceStudio {
     /** The voice's character (pitch, speed, tone, look, evenness, echo, level), after the cleaning and any autotune. */
     static List<String> character(Map<String, Object> clean, Map<String, Object> voice) {
         List<String> chain = new ArrayList<>();
-        double pitch = num(voice, "pitch", -12, 12, 0), speed = num(voice, "speed", 0.5, 2, 1);
+        double pitch = num(voice, "pitch", VoiceEffects.PITCH.lo(), VoiceEffects.PITCH.hi(), 0), speed = num(voice, "speed", VoiceEffects.SPEED.lo(), VoiceEffects.SPEED.hi(), 1);
         if (pitch != 0 || speed != 1) chain.add(String.format(Locale.ROOT, "rubberband=pitch=%.5f:tempo=%.4f:formant=preserved", Math.pow(2, pitch / 12), speed));
-        double bass = num(voice, "bass", -10, 10, 0), treble = num(voice, "treble", -10, 10, 0);
+        double bass = num(voice, "bass", VoiceEffects.BASS.lo(), VoiceEffects.BASS.hi(), 0), treble = num(voice, "treble", VoiceEffects.TREBLE.lo(), VoiceEffects.TREBLE.hi(), 0);
         if (bass != 0) chain.add("bass=g=" + fmt(bass) + ":f=120");
         if (treble != 0) chain.add("treble=g=" + fmt(treble) + ":f=4000");
-        switch (pick(voice, "look", List.of("none", "radio", "telephone", "robot"))) {
+        switch (pick(voice, "look", VoiceEffects.LOOK)) {
             case "radio" -> chain.add("highpass=f=250,lowpass=f=4000,acompressor=threshold=-20dB:ratio=4:makeup=3");
             case "telephone" -> chain.add("highpass=f=500,lowpass=f=2800,acompressor=threshold=-22dB:ratio=6:makeup=4");
             case "robot" -> chain.add("afftfilt=real='hypot(re,im)*sin(0)':imag='hypot(re,im)*cos(0)':win_size=512:overlap=0.75");
             default -> { }
         }
         if (U.truthy(clean, "compress")) chain.add("acompressor=threshold=-18dB:ratio=3:attack=10:release=150:makeup=2");
-        switch (pick(voice, "echo", List.of("none", "room", "hall", "cave"))) {
+        switch (pick(voice, "echo", VoiceEffects.ECHO)) {
             case "room" -> chain.add("aecho=0.8:0.6:40:0.25");
             case "hall" -> chain.add("aecho=0.8:0.7:90|180:0.3|0.2");
             case "cave" -> chain.add("aecho=0.8:0.8:300|600:0.35|0.25");
@@ -283,7 +283,7 @@ final class VoiceStudio {
     private static void from(Map<String, Object> a) {
         if (a == null) return;
         a.put("source", "voice studio");
-        Store.writeJson(Library.audioDir().resolve(U.str(a, "id") + ".json"), a);
+        Library.saveAudio(a);
     }
 
     /** The plan rendered and kept: in Catalog → Audios as a voiceover, and as a scene's voice when one is named. */
@@ -331,7 +331,7 @@ final class VoiceStudio {
         Map<String, Object> a = Store.AUDIO.get(audioId);
         if (a == null) return;
         a.put("studio", studio);
-        Store.writeJson(Library.audioDir().resolve(audioId + ".json"), a);
+        Library.saveAudio(a);
     }
 
     /**
@@ -342,8 +342,7 @@ final class VoiceStudio {
      */
     static final class Autotune {
         private Autotune() {}
-        static final List<String> KEYS = List.of("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B");
-        static final List<String> KEY_PICKS = List.of("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B", "auto");
+        static final List<String> KEYS = VoiceEffects.KEYS.subList(0, 12);   // the notes (without "auto")
         /** The keys found while rendering (for the page to say which), per request. */
         static final ThreadLocal<List<String>> FOUND = new ThreadLocal<>();
         static final int RATE = 16000, WIN = 1024, HOP = 320;

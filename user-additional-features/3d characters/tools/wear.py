@@ -105,11 +105,20 @@ def fit(info, verts):
     return (verts[info["refs"]] * info["w"][:, :, None]).sum(axis=1) + info["off"] * s
 
 
+def per_row(w):
+    """Rows of weights, each scaled to add up to 1 (a row of zeros stays zeros)."""
+    return w / np.where(w.sum(axis=1, keepdims=True) == 0, 1, w.sum(axis=1, keepdims=True))
+
+
 def carry(info, per_vertex):
     """A value of the base mesh's points (skin weights, a face shape) carried to the fitted mesh's points."""
-    w = np.clip(info["w"], 0, None)
-    w = w / np.where(w.sum(axis=1, keepdims=True) == 0, 1, w.sum(axis=1, keepdims=True))
+    w = per_row(np.clip(info["w"], 0, None))
     return (per_vertex[info["refs"]] * w[:, :, None]).sum(axis=1)
+
+
+def corners(words):
+    """An .obj face line's corners: (point, picture coordinate), counted from 0; -1 where one isn't given."""
+    return [tuple(int(i) - 1 if i else -1 for i in (w.split("/") + ["", ""])[:2]) for w in words]
 
 
 def read_obj(path):
@@ -124,7 +133,7 @@ def read_obj(path):
             elif t[0] == "vt":
                 vt.append([float(x) for x in t[1:3]])
             elif t[0] == "f":
-                faces.append([tuple(int(i) - 1 if i else -1 for i in (w.split("/") + ["", ""])[:2]) for w in t[1:]])
+                faces.append(corners(t[1:]))
     return np.array(v, "f8"), vt, faces
 
 

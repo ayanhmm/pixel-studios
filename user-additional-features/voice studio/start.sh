@@ -8,11 +8,4 @@ APP="$(cd "$HERE/../.." && pwd)"   # Pixel Studios: an add-on sits directly in i
 if [ "$(basename "$(dirname "$HERE")")" != "user-additional-features" ] || [ ! -f "$APP/run.sh" ]; then
   echo "Put this folder directly in Pixel Studios/user-additional-features/ (not in a folder inside it), then run it again."; exit 1
 fi
-PORT="${1:-8791}"
-if [ -z "$JAVA_HOME" ]; then JAVA_HOME="$(/usr/libexec/java_home -v 21+ 2>/dev/null || true)"; fi
-JAVA="${JAVA_HOME:+$JAVA_HOME/bin/}java"
-"$APP/run.sh" --build-only
-mkdir -p "$HERE/user-data"
-[ -z "$NO_OPEN" ] && ( sleep 3; open "http://127.0.0.1:$PORT/addon/voice-studio?alone=1" 2>/dev/null || true ) &
-cd "$APP"
-PIXEL_STUDIOS_TOOL=voice-studio PIXEL_STUDIOS_DATA="$HERE/user-data" PIXEL_STUDIOS_PORT="$PORT" exec "$JAVA" -Xms32m -Xmx256m -XX:+UseSerialGC -cp "$APP/build/classes" pixelstudios.Main
+. "$HERE/../addon-start.sh" voice-studio 8791 "$@"   # the rest is the same for every add-on

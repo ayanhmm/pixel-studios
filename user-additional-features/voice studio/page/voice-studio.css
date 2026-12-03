@@ -53,12 +53,10 @@
 .vs-result { display: flex; flex-direction: column; gap: 8px; }
 .vs-hear { font-weight: 600; }
 .vs-res-wave { width: 100%; height: 56px; border-radius: 8px; background: var(--panel2); cursor: pointer; }
-.vs-count[hidden] { display: none; }
 .vs-switch input { width: auto; flex: none; margin: 0; }
 .vs-switch > span { flex: 1; text-align: left; }
 .vs-addaud { max-width: 300px; }
-.vs-recset .ss-grid label.check { display: flex; align-items: center; gap: 6px; }
-.vs-recset .ss-grid label.check input { width: auto; }
+.vs-recset .ss-grid label.check { gap: 6px; }
 /* voice studio, 2026-12-02 (second pass): the picked take, its settings button, whose settings, quiet tag suggestions */
 .vs-take { cursor: pointer; }
 .vs-take.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; background: color-mix(in srgb, var(--accent) 6%, var(--panel)); }

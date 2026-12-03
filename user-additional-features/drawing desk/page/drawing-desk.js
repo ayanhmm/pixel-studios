@@ -311,7 +311,7 @@ function sceneMovesPane(b) {
   $(".tp-stage", pane)?._stop?.();
   if (!on.length) { pane.innerHTML = `<div class="muted" style="padding:12px">No moving elements yet. In ${b.build ? "Add items" : "Ready-made shapes"} pick ★ Your SVGs and add a rigged picture (🦴: birds, a city with window lights…): it comes in as an element with its movements, and they show here.</div>`; return; }
   const nameOf = (e) => `${b.els[e].name} (${e})`, partsOf = (e) => b.els[e]?.parts || [];
-  const mvs = (e) => (S.movements || []).filter((m) => !m.action).sort((p, q) => (moveFits(q, partsOf(e)) - moveFits(p, partsOf(e))) || p.name.localeCompare(q.name));
+  const mvs = (e) => (S.movements || []).filter((m) => !m.action && moveType(m) === "rigged-2d").sort((p, q) => (moveFits(q, partsOf(e)) - moveFits(p, partsOf(e))) || p.name.localeCompare(q.name));
   const row = (t, i) => `<div class="sm-row" data-i="${i}"><b class="sm-n">${i + 1}</b>
       <select class="sm-e" aria-label="Element">${on.map((e) => `<option value="${esc(e)}" ${t.element === e ? "selected" : ""}>${esc(nameOf(e))}</option>`).join("")}</select>
       <select class="sm-m" aria-label="Movement"><option value="">Pick a movement…</option>${mvs(t.element).map((m) => `<option value="${esc(m.id)}" ${t.movement === m.id ? "selected" : ""}>${moveFits(m, partsOf(t.element)) ? "" : "✕ "}${esc(m.name)}</option>`).join("")}</select>
@@ -452,13 +452,13 @@ function dcWirePresets(b) {
   // ready-made shapes: each goes onto its own layer(s); the layer you're on switches to the first one
   // your own SVG images (Catalog → Images): reuse what's already made. A rigged one's parts (ps-head, ps-arm-l…) go onto
   // the layers of the same name while drawing a character; anything else comes in as one shape on the layer you're on.
-  const mineList = () => { const q = ($(".dc-mine-q", root)?.value || "").trim().toLowerCase(), sw = searchWords(q);
-    return (S.images || []).filter((x) => !x.hidden && x.kind === "svg" && /\.svg(\?|$)/i.test(x.url || "")).filter((x) => { const t = mediaText(x).toLowerCase(); return sw.want.every((w) => t.includes(w)) && !sw.not.some((w) => t.includes(w)); })
+  const mineList = () => { const q = $(".dc-mine-q", root)?.value || "";
+    return (S.images || []).filter((x) => !x.hidden && x.kind === "svg" && /\.svg(\?|$)/i.test(x.url || "") && wordsMatch(q, mediaText(x)))
       .sort((a, b) => ((b.tags || []).includes(KIND_TAG) - (a.tags || []).includes(KIND_TAG)) || (b.created || "").localeCompare(a.created || "")); };
   const drawMine = () => {
     const xs = mineList();
     $(".dc-presets", root).innerHTML = xs.length ? xs.slice(0, 60).map((x) => `<button type="button" class="dc-pre" data-mine="${esc(x.id)}" data-tip="${esc(x.name)}${x.rig ? ` (rigged: ${esc(rigSummary(x.rig))})` : ""}"><img src="${esc(deskUrl(x.url))}" alt="" loading="lazy"><span>${x.rig ? "🦴 " : ""}${esc(x.name)}</span></button>`).join("")
-      : `<div class="muted" style="font-size:12px;grid-column:1/-1">No SVG images${$(".dc-mine-q", root).value ? " match" : " yet: what you make here is added to them"}.</div>`;
+      : `<div class="muted f-none" style="font-size:12px;grid-column:1/-1">${$(".dc-mine-q", root).value ? NOTHING : "No SVG images yet: what you make here is added to them."}</div>`;
   };
   const addMine = async (im) => {
     const text = await fetch(deskUrl(im.url)).then((r) => r.ok ? r.text() : "").catch(() => "");
@@ -764,14 +764,14 @@ function dcWireLayers(b) {
   };
   // ＋ A movable part: from Catalog → Templates → Movable aspects, only ones for this kind of drawing; a part with positions gets a layer each
   $(".dc-addpart", root).onclick = () => {
-    const have = new Set(LAYERS.map(([k]) => k)), list = (S.aspects || []).filter((a) => (a.tags || []).includes(KIND_TAG) && !(a.positions ? a.positions.map((p) => `${a.id}-${p.id}`) : [a.id]).every((k) => have.has(k)));
+    const have = new Set(LAYERS.map(([k]) => k)), list = (S.aspects || []).filter((a) => moveType(a) === "rigged-2d" && (a.tags || []).includes(KIND_TAG) && !(a.positions ? a.positions.map((p) => `${a.id}-${p.id}`) : [a.id]).every((k) => have.has(k)));
     const box = document.createElement("div");
     box.className = "dc-partpick";
     box.innerHTML = (list.length > 3 ? `<input type="search" class="dc-part-q" placeholder="Search ${list.length} parts…" aria-label="Search parts">` : "") + (list.length ? list.map((a) => `<button type="button" class="mv-card" data-asp="${esc(a.id)}" data-text="${esc([a.id, a.name, a.description, ...(a.tags || [])].join(" ").toLowerCase())}"><b>${esc(a.name)}</b><span class="muted">${esc(a.description || "")}</span><code class="muted" style="font-size:11px">ps-${esc(a.id)}${a.positions ? `-{${a.positions.map((p) => esc(p.id)).join(",")}}` : ""}</code></button>`).join("")
       : `<div class="muted" style="font-size:12px">Every movable part for a ${esc(KIND_TAG)} is already here. Add new kinds in Catalog → Templates → Movable aspects.</div>`);
     $(".dc-partpick", root)?.remove();
     $(".dc-addpart", root).parentElement.after(box);
-    $(".dc-part-q", box)?.addEventListener("input", (e) => { const q = e.target.value.trim().toLowerCase(); $$("[data-asp]", box).forEach((b) => { b.hidden = !!q && !b.dataset.text.includes(q); }); });
+    $(".dc-part-q", box)?.addEventListener("input", (e) => filterShown(e.target.value, $$("[data-asp]", box)));
     setTimeout(() => $(".dc-part-q", box)?.focus(), 0);
     box.addEventListener("click", (e) => {
       const b = e.target.closest("[data-asp]"); if (!b) return;
@@ -913,9 +913,9 @@ const NSV = {
   code: ["&lt;/&gt;", "Paste SVG code", "A drawing from a design app, an AI agent, or written by hand: a place, a thing, a logo, or your own rigged character.", null],
 };
 function newSvgDialog(group = "") {
-  const g = NSV[group], btn = (k, ic, t, d) => `<button type="button" class="nsv-choice" data-nsv="${k}"><span class="nsv-ic">${ic}</span><b>${t}</b><span class="muted">${d}</span></button>`;
+  const g = NSV[group], btn = (k, ic, t, d) => `<button type="button" class="choice nsv-choice" data-nsv="${k}"><span class="nsv-ic">${ic}</span><b>${t}</b><span class="muted">${d}</span></button>`;
   modal(`<h2>${g ? `${g[0]} ${g[1]}` : "Make an SVG image"}</h2>
-    <div class="nsv-choices">${g ? g[3].map(([k, ic, t, d]) => btn(k, ic, t, d)).join("") : Object.entries(NSV).map(([k, [ic, t, d]]) => btn(k, ic, t, d)).join("")}</div>
+    <div class="choices nsv-choices">${g ? g[3].map(([k, ic, t, d]) => btn(k, ic, t, d)).join("") : Object.entries(NSV).map(([k, [ic, t, d]]) => btn(k, ic, t, d)).join("")}</div>
     <div class="row" style="margin-top:16px;justify-content:${g ? "space-between" : "flex-end"}">${g ? `<button type="button" class="ghost nsv-back">← Back</button>` : ""}<button value="cancel" class="ghost" formnovalidate>Cancel</button></div>`, () => {});
   $(".nsv-back", $("#modal-body"))?.addEventListener("click", () => newSvgDialog());
   $$("[data-nsv]", $("#modal-body")).forEach((b) => b.onclick = () => {

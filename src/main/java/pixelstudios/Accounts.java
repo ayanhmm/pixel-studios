@@ -53,7 +53,7 @@ final class Accounts {
     static void save(String platform, Map<String, Object> account) { Store.writeJson(path(platform, U.str(account, "id")), account, true); }
 
     static void delete(String platform, String id) {
-        try { Files.deleteIfExists(path(platform, id)); } catch (IOException ignored) { /* already gone */ }
+        U.deleteQuietly(path(platform, id));   // already gone: fine
     }
 
     static Map<String, Object> client() { return U.clean(Store.readJson(clientPath(), Map.of())); }
@@ -148,7 +148,7 @@ final class Accounts {
                 LEGACY.put(p, U.str(a, "id"));
                 MIGRATED.put(p, U.str(a, "id"));
             }
-            try { Files.deleteIfExists(old); } catch (IOException ignored) { /* tried */ }
+            U.deleteQuietly(old);
         }
     }
 

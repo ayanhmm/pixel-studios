@@ -29,7 +29,7 @@ async function p3Import(file, name = "", opts = {}) {
   try { r = await p3Read(file); }
   catch (e) { showError(`“${file.name}” couldn't be read as a 3D model (${String(e?.message || e).slice(0, 160)}).`); return null; }
   const title = (name || file.name.replace(/\.[^.]*$/, "")).slice(0, opts.variant ? 40 : 80);
-  const up = await call("POST", `3d-player/upload?name=${encodeURIComponent(title)}`, new Blob([r.buffer]), { "X-Filename": encodeURIComponent(file.name) });
+  const up = await upload(`3d-player/upload?name=${encodeURIComponent(title)}`, new Blob([r.buffer]), file.name);
   const im = await call("POST", "3d-player/models", { name: title, file: up.file, poster: r.poster, meta: r.meta, ...(opts.id ? { id: opts.id, rename: !!opts.rename, ...(opts.variant ? { variant: opts.variant } : {}) } : {}) });
   if (!opts.id) toast(`“${title}” added to Catalog → Images (3D)`);
   return im;
@@ -61,10 +61,10 @@ function p3Plan(c) {
   const act = (a, def, more) => { const list = mv.moves?.[a]?.steps || def; add(list, sp(a), am(a), more); heard(mv.moves?.[a]?.sfx, more.start, (Number(list[0]?.duration) || 1.2) / sp(a), a === "wave"); };
   if (c.speaks && said.length && on("nod")) act("nod", p3Action("nod"), { start: s0, end: s1 });
   if (c.motion === "wave" && on("wave")) { const arm = mv.moves?.wave?.part || ((c.x > 50) !== (c.i === 1) ? "arm-r" : "arm-l"); act("wave", p3Action("wave", { arm }), { start: c.delay + c.enter }); }
-  const bodyMove = (mv.custom || []).some((m) => m.on !== false && (moveSteps(m, c.tags || [])?.steps || []).some((s) => s.part === "body"));   // (its own way of walking: side view…)
+  const bodyMove = (mv.custom || []).some((m) => m.on !== false && typeFits(m.movement, "3d") && (moveSteps(m, c.tags || [])?.steps || []).some((s) => s.part === "body"));   // (its own way of walking: side view…)
   if (c.walk && on("walk") && !bodyMove) act("walk", p3Action("walk"), { start: c.delay, end: c.delay + c.enter });
   (mv.custom || []).forEach((m) => {
-    if (m.on === false) return;
+    if (m.on === false || !typeFits(m.movement, "3d")) return;   // (a drawn picture's movement, e.g. from a cast: not for a 3D body)
     const ms = moveSteps(m, c.tags || []); if (!ms) return;
     const moment = m.from != null && m.to != null && Number(m.to) <= Number(m.from);   // an action: once, at that moment
     const when = moment ? "moment" : m.from != null && m.to != null ? "window" : m.when || ms.when || "always";
@@ -138,10 +138,10 @@ function p3Page(main) {
           ${P3_TEST_MOVES.map((t, k) => `<button type="button" class="ghost small p3-try" data-k="${k}">${esc(t.name)}</button>`).join("")}
           <button type="button" class="ghost small p3-talk">Talk</button><button type="button" class="ghost small p3-stop">Still</button></div></div></div></div>`).join("")
       : `<div class="card muted">No 3D models yet: ⬆ Import a 3D model.</div>`}`;
-  $(".p3-file", main).onchange = async (e) => {
-    for (const f of e.target.files) await p3Import(f);
-    e.target.value = ""; refresh(true);
-  };
+  onFiles($(".p3-file", main), async (files) => {
+    for (const f of files) await p3Import(f);
+    refresh(true);
+  });
   $$(".p3-card", main).forEach(async (card) => {
     const m = (S.images || []).find((x) => x.id === card.dataset.id), view = $(".p3-view", card), info = $(".p3-info", card);
     try {

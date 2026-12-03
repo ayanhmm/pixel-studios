@@ -259,7 +259,7 @@ final class Voice {
                 if (mid >= s0 && mid < s1) here.add(w);
             }
             if (here.size() == ws.length) {
-                for (int k = 0; k < ws.length; k++) out.add(U.obj("word", ws[k], "start", r3(U.num(here.get(k), "start")), "end", r3(U.num(here.get(k), "end"))));
+                for (int k = 0; k < ws.length; k++) out.add(U.obj("word", ws[k], "start", U.round3(U.num(here.get(k), "start")), "end", U.round3(U.num(here.get(k), "end"))));
                 continue;
             }
             double a = here.isEmpty() ? s0 : Math.max(s0, U.num(here.get(0), "start")), b = here.isEmpty() ? s1 : Math.min(s1, U.num(here.get(here.size() - 1), "end"));
@@ -269,14 +269,13 @@ final class Voice {
             double t = a;
             for (String w : ws) {
                 double d = (b - a) * weight(w) / total;
-                out.add(U.obj("word", w, "start", r3(t), "end", r3(t + d)));
+                out.add(U.obj("word", w, "start", U.round3(t), "end", U.round3(t + d)));
                 t += d;
             }
         }
         return out;
     }
     private static double weight(String w) { return 1 + w.replaceAll("[\\p{P}\\p{S}]", "").codePointCount(0, w.replaceAll("[\\p{P}\\p{S}]", "").length()); }
-    private static double r3(double x) { return Math.round(x * 1000) / 1000.0; }
 
     /** The word-timing model for a project's voices: its pick (timing_model: a model's id, "none" for none), else the first. */
     static Map<String, Object> timingModel(String pick) {
@@ -366,7 +365,7 @@ final class Voice {
             double at = 0;
             for (Piece pc : pcs) {
                 double sx = body.get("speed_x") instanceof Number nx ? nx.doubleValue() : 1;   // the project voice's own speed
-                byte[] req = Json.write(U.obj("text", pc.text(), "language", lang, "voice", voice, "speed", Math.round(pc.speed() * sx * 1000) / 1000.0)).getBytes(StandardCharsets.UTF_8);
+                byte[] req = Json.write(U.obj("text", pc.text(), "language", lang, "voice", voice, "speed", U.round3(pc.speed() * sx))).getBytes(StandardCharsets.UTF_8);
                 HttpResponse<byte[]> r = post(e, "/speak", req, "application/json", Map.of());
                 LocalModels.used(U.str(e, "id"));
                 if (r.statusCode() != 200) return Api.Resp.err(502, U.str(e, "name") + " couldn't speak “" + cut(pc.text(), 60) + "”: it answered " + r.statusCode() + ".");
@@ -422,7 +421,7 @@ final class Voice {
                         "created", U.stamp(), "note", (expressive ? "Expressive voice" : "Voice") + " made by " + U.str(e, "name") + (voice.isBlank() ? "" : " (" + voice + ")"),
                         "reel", rid, "clip", cid, "scene", (long) index, "tags", new ArrayList<Object>(List.of("generated voice")));
                 Store.AUDIO.put(U.str(a, "id"), a);
-                Store.writeJson(Library.audioDir().resolve(U.str(a, "id") + ".json"), a);
+                Library.saveAudio(a);
                 Map<String, Object> v = U.obj("audio", U.str(a, "id"), "file", Store.udRel(dst), "duration", dur, "style", expressive ? "expressive" : "plain",
                         "model", U.str(e, "id"), "voice", voice, "language", lang, "lines", (long) pcs.size(), "made", U.stamp(), "voice_name", U.str(body, "_voice_name"));
                 if (words != null && !words.isEmpty()) v.put("words", words);
@@ -494,7 +493,7 @@ final class Voice {
             }
             Map<String, Object> a = Library.keepAudio(wav, name, "voice", tags, (source.equals("upload") ? "Uploaded" : "Recorded in the voice studio") + " for “" + U.str(reel, "title") + "”");
             a.put("reel", rid); a.put("clip", cid);
-            Store.writeJson(Library.audioDir().resolve(U.str(a, "id") + ".json"), a);
+            Library.saveAudio(a);
             Map<String, Object> v = U.obj("audio", U.str(a, "id"), "file", U.str(a, "file"), "duration", U.num(a, "duration"), "style", "plain", "source", source,
                     "model", "", "voice", source.equals("upload") ? "uploaded" : "your recording", "language", lang, "lines", 1L, "made", U.stamp(), "voice_name", name);
             if (words != null && !words.isEmpty()) v.put("words", words);
@@ -536,7 +535,7 @@ final class Voice {
         if (hs.isEmpty()) return align(List.of(new Piece(text, 1, 0, 100, 0, 0)), List.<double[]>of(new double[] {0, dur}), List.of());
         List<Object> out = new ArrayList<>();
         if (hs.size() == ws.length) {
-            for (int k = 0; k < ws.length; k++) out.add(U.obj("word", ws[k], "start", r3(U.num(hs.get(k), "start")), "end", r3(U.num(hs.get(k), "end"))));
+            for (int k = 0; k < ws.length; k++) out.add(U.obj("word", ws[k], "start", U.round3(U.num(hs.get(k), "start")), "end", U.round3(U.num(hs.get(k), "end"))));
             return out;
         }
         int m = hs.size();
@@ -553,7 +552,7 @@ final class Voice {
             cum += weight(w);
             double a = timeAt(hs, fs, fe, p, true), b = timeAt(hs, fs, fe, q, false);
             if (b < a + 0.05) b = a + 0.05;
-            out.add(U.obj("word", w, "start", r3(a), "end", r3(b)));
+            out.add(U.obj("word", w, "start", U.round3(a), "end", U.round3(b)));
         }
         return out;
     }
@@ -577,7 +576,7 @@ final class Voice {
             double a = speechAt(speech, cum / wt * total, true);
             cum += weight(w);
             double b = speechAt(speech, cum / wt * total, false);
-            out.add(U.obj("word", w, "start", r3(a), "end", r3(Math.max(b, a + 0.05))));
+            out.add(U.obj("word", w, "start", U.round3(a), "end", U.round3(Math.max(b, a + 0.05))));
         }
         return out;
     }
@@ -603,12 +602,12 @@ final class Voice {
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("silence_(start|end): ([0-9.]+)").matcher(log);
             while (m.find()) {
                 double t = Double.parseDouble(m.group(2));
-                if (m.group(1).equals("start")) { if (t - at > 0.08) out.add(new double[] {r3(at), r3(t)}); }
+                if (m.group(1).equals("start")) { if (t - at > 0.08) out.add(new double[] {U.round3(at), U.round3(t)}); }
                 else at = t;
             }
             if (at < dur && dur - at > 0.08 && (out.isEmpty() || out.get(out.size() - 1)[1] <= at)) {   // talking until the end
                 boolean silentToEnd = log.lastIndexOf("silence_start") > log.lastIndexOf("silence_end");
-                if (!silentToEnd) out.add(new double[] {r3(at), r3(dur)});
+                if (!silentToEnd) out.add(new double[] {U.round3(at), U.round3(dur)});
             }
         } catch (IOException e) {
             return out;
@@ -643,7 +642,7 @@ final class Voice {
         for (Map<String, Object> h : U.maps(raw)) {
             String w = U.str(h, "word").strip();
             if (w.isEmpty() || !(h.get("start") instanceof Number) || !(h.get("end") instanceof Number)) continue;
-            out.add(U.obj("word", w, "start", r3(U.num(h, "start")), "end", r3(U.num(h, "end"))));
+            out.add(U.obj("word", w, "start", U.round3(U.num(h, "start")), "end", U.round3(U.num(h, "end"))));
         }
         return out;
     }
@@ -775,7 +774,7 @@ final class Voice {
         String title;
         synchronized (Store.LOCK) { Map<String, Object> reel = Store.REELS.get(rid); title = reel == null ? "" : U.str(reel, "title"); }
         String n = q.query().getOrDefault("name", "").strip();
-        if (n.isEmpty()) n = cut(title, 50) + " · " + name.toString().replaceFirst("\\.[^.]*$", "");
+        if (n.isEmpty()) n = cut(title, 50) + " · " + U.stem(name.toString());
         List<Object> tags = new ArrayList<>(List.of("uploaded voice"));
         try { return attachOwn(rid, cid, wav, "upload", U.head(n, 80), tags); }
         finally { Files.deleteIfExists(wav); }

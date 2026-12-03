@@ -498,7 +498,7 @@ final class Builds {
         return out;
     }
     private static Map<String, Object> readJob(Path f) {
-        try { return Json.parse(Files.readString(f)) instanceof Map<?, ?> m ? new LinkedHashMap<>(U.map(m)) : null; } catch (IOException | RuntimeException e) { return null; }
+        return Store.readJson(f);
     }
     private static void writeJob(Path f, Map<String, Object> j) {
         try {

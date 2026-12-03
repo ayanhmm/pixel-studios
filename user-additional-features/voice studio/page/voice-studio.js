@@ -154,7 +154,7 @@ function vsTakes(root) {
 async function vsAddPiece(root, blob, name, filename) {
   const note = $(".vs-rec-state", root);
   note.textContent = "Bringing it in…";
-  const d = await call("POST", "voice-studio/piece", blob, { "X-Filename": encodeURIComponent(filename) }).catch(() => null);
+  const d = await upload("voice-studio/piece", blob, filename).catch(() => null);
   if (!d) { note.textContent = "That didn't come in: try again."; return; }
   vsSnap();
   VS.st.pieces.push({ piece: d.id, url: "/" + d.url.split("/").map(encodeURIComponent).join("/"), duration: d.duration, name, from: 0, to: 0, gap: 0, volume: 100, ...vsNewSettings() });
@@ -377,7 +377,7 @@ function wireVoiceStudio(root) {
     const a = audioOf(e.target.value); e.target.value = ""; if (!a) return;
     vsSnap(); st().pieces.push({ audio: a.id, url: audUrl(a), duration: a.duration, name: a.name.slice(0, 40), from: 0, to: 0, gap: 0, volume: 100, ...vsNewSettings() }); st().sel = st().pieces.length - 1; vsChanged(root);
   });
-  $(".vs-file", root)?.addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) vsAddPiece(root, f, f.name.replace(/\.[^.]*$/, "").slice(0, 40), f.name); });
+  onFiles($(".vs-file", root), ([f]) => { if (f) vsAddPiece(root, f, f.name.replace(/\.[^.]*$/, "").slice(0, 40), f.name); });
   // drag a take up or down
   let dragI = -1;
   const takes = $(".vs-takes", root) || document.createElement("div");   // (none in the Effects pop-up)

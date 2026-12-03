@@ -239,7 +239,7 @@ public final class Api {
             // where its watermark is: the owner's own areas, else the researched default (with a note on how sure it is)
             String sid = U.str(x, "id");
             Map<String, Object> dflt = U.map(Config.watermarkDefaults().get(sid));
-            o.put("watermarks", Store.SITE_MARKS.containsKey(sid) ? Store.SITE_MARKS.get(sid) : U.list(dflt.get("areas")));
+            o.put("watermarks", Config.siteAreas(sid));
             o.put("watermarks_own", Store.SITE_MARKS.containsKey(sid));
             o.put("watermarks_default", U.list(dflt.get("areas")));
             o.put("watermarks_note", U.str(dflt, "note"));
@@ -327,8 +327,11 @@ public final class Api {
         return st;
     }
 
-    /** For code already holding Store.LOCK (the Idea Board making a video). */
-    static Resp handleLocked(Req q) throws IOException { return locked(q); }
+    /** A route called from inside the studio by code already holding Store.LOCK (the Idea Board making a video, an
+     *  import), so it's checked and saved as the page's own request is. */
+    static Resp call(String method, Map<String, Object> body, String... parts) throws IOException {
+        return locked(new Req(method, List.of(parts), body, new byte[0], null, ""));
+    }
 
     /** A file saved from a search keeps the words searched (body.q) as an alias, so searching them again finds it. */
     static Resp withAlias(Resp r, String key, Map<String, Map<String, Object>> all, Map<String, Object> body) {
@@ -337,9 +340,7 @@ public final class Api {
         synchronized (Store.LOCK) {
             Map<String, Object> e = all.get(U.str(out, "id"));
             if (e == null || !Library.addAlias(e, U.str(body, "q"))) return r;
-            Path p = key.equals("image") ? Library.imageDir() : key.equals("audio") ? Library.audioDir() : Videos.dir();
-            Store.writeJson(p.resolve(U.str(e, "id") + ".json"), e);
-            if (key.equals("image")) Library.writeIndex();
+            if (key.equals("image")) Library.saveImageAndIndex(e); else if (key.equals("audio")) Library.saveAudio(e); else Videos.save(e);
             out.put("aliases", e.get("aliases"));
         }
         return r;
@@ -534,7 +535,7 @@ public final class Api {
                 Store.SITE_MARKS.remove(sid);
                 Store.SITE_TRIMS.remove(sid);
                 Store.SITE_SHAPE_MARKS.remove(sid);
-                try { Files.deleteIfExists(Store.siteMarksPath(sid)); } catch (IOException ignored) { /* already gone */ }
+                U.deleteQuietly(Store.siteMarksPath(sid));
                 Store.touch(Store.siteMarksPath(sid));
                 return Resp.ok(U.obj("areas", U.list(U.map(Config.watermarkDefaults().get(sid)).get("areas")), "own", false));
             }
@@ -560,7 +561,7 @@ public final class Api {
             if (badTimes != null) return Resp.err(400, "Timed marks: " + badTimes);
             List<Object> areas = new ArrayList<>();
             if (!body.containsKey("areas"))   // only the start/end changed: keep the areas as they are
-                areas.addAll(Store.SITE_MARKS.containsKey(sid) ? Store.SITE_MARKS.get(sid) : U.list(U.map(Config.watermarkDefaults().get(sid)).get("areas")));
+                areas.addAll(Config.siteAreas(sid));
             String badAreas = cleanAreas(U.list(body.get("areas")), areas);
             if (badAreas != null) return Resp.err(400, badAreas);
             Store.SITE_MARKS.put(sid, areas);
@@ -581,7 +582,7 @@ public final class Api {
             for (Map<String, Object> p : Store.PROJECTS.values())
                 if (U.str(p, "site").equals(sid)) return Resp.err(400, "A project uses this site. Change or delete that project first.");
             Store.CUSTOM_SITES.remove(sid);
-            try { Files.deleteIfExists(Store.customSitePath(sid)); } catch (IOException ignored) { /* already gone */ }
+            U.deleteQuietly(Store.customSitePath(sid));
             return Resp.ok(U.obj("ok", true));
         }
         return null;
@@ -718,7 +719,7 @@ public final class Api {
             Map<String, Object> img = Store.IMAGES.get(U.str(body, "image"));
             if (p == null || img == null) return Resp.err(404, "No such project or picture.");
             try {
-                Map<String, Object> before = U.map(Json.parse(Json.write(p)));   // its existing videos keep the template they had
+                Map<String, Object> before = Json.copy(p);   // its existing videos keep the template they had
                 Map<String, Object> tpl = U.map(p.get("yt_thumb"));
                 String saved = Images.save(Config.UD.resolve(U.str(img, "file")), U.str(img, "file"), "thumbs", U.str(p, "name") + " template", 1920);
                 if (!Model.hasVideos(p)) Images.delete(U.str(tpl, "image"));
@@ -777,7 +778,7 @@ public final class Api {
             p = newProject(body, pid);
             pid = U.str(p, "id");
         }
-        Map<String, Object> before = U.map(Json.parse(Json.write(p)));   // what its existing videos have been using
+        Map<String, Object> before = Json.copy(p);   // what its existing videos have been using
         applyProject(p, body);
         Store.PROJECTS.put(pid, p);
         Store.saveProject(p);

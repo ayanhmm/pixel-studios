@@ -39,7 +39,7 @@ final class Cutout {
         if (parent == null) return Api.Resp.err(404, "No such picture.");
         if (U.truthy(parent, "parent")) return Api.Resp.err(400, "That's already a cut-out: remove the background of its main picture.");
         if (action.equals("cancel")) {
-            synchronized (Store.LOCK) { parent.remove("cutout_wait"); save(parent); }
+            synchronized (Store.LOCK) { parent.remove("cutout_wait"); Library.saveImage(parent); }
             return Api.Resp.ok(Library.imageOut(parent));
         }
         if (action.equals("upload")) {
@@ -81,8 +81,8 @@ final class Cutout {
         }
         if (site == null || !"background-removal".equals(Config.siteKind(site))) return Api.Resp.err(400, "Pick a connection from Connections → Image based → Background removal.");
         synchronized (Store.LOCK) {
-            parent.put("cutout_wait", U.obj("site", via, "since", System.currentTimeMillis() / 1000.0));
-            save(parent);
+            parent.put("cutout_wait", U.obj("site", via, "since", U.now()));
+            Library.saveImage(parent);
         }
         return Api.Resp.ok(U.obj("waiting", true, "url", U.str(site, "url"), "image", Library.imageOut(parent)));
     }
@@ -121,7 +121,7 @@ final class Cutout {
             if (!changed) continue;
             x.put("tags", tags);
             if (!U.str(x, "source").contains(":") && !by.isBlank()) x.put("source", "background removal: " + by);
-            save(x);
+            Library.saveImage(x);
         }
     }
 
@@ -133,6 +133,4 @@ final class Cutout {
             if (U.truthy(v, "cutout_by") && (best == null || U.str(v, "created").compareTo(U.str(best, "created")) > 0)) best = v;
         return best;
     }
-
-    static void save(Map<String, Object> img) { Store.writeJson(Library.imageDir().resolve(U.str(img, "id") + ".json"), img); }
 }

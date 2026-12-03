@@ -92,7 +92,7 @@ final class Videos {
         double d = Media.duration(dst);
         if (r.code() != 0 || d <= 0) {
             U.deleteQuietly(dst);
-            String why = r.err().isEmpty() ? "it isn't a video ffmpeg can read" : r.err().lines().reduce((a, b) -> b).orElse("");
+            String why = r.err().isEmpty() ? "it isn't a video ffmpeg can read" : r.lastErr();
             throw new IllegalArgumentException("That video couldn't be converted: " + why);
         }
         U.run(List.of("ffmpeg", "-y", "-v", "error", "-ss", String.format(Locale.ROOT, "%.2f", Math.min(1, d / 3)), "-i", dst.toString(), "-frames:v", "1", "-vf", "scale='min(640,iw)':-2", still.toString()), null);
@@ -108,9 +108,12 @@ final class Videos {
         Map<String, Object> e = U.obj("id", U.newId("vid"), "name", name, "source", source, "tags", tags, "created", U.stamp());
         e.putAll(made);
         Store.VIDEOS.put(U.str(e, "id"), e);
-        Store.writeJson(dir().resolve(U.str(e, "id") + ".json"), e);
+        save(e);
         return e;
     }
+
+    /** Writes a Catalog video's record. */
+    static void save(Map<String, Object> v) { Store.writeJson(dir().resolve(U.str(v, "id") + ".json"), v); }
 
     // ------------------------------------------------------------ bringing videos in (outside the lock)
     static Api.Resp upload(Api.Req q) {
@@ -122,7 +125,7 @@ final class Videos {
             double[] sp = span(q.query().get("start"), q.query().get("length"));
             if (sp == null) return Api.Resp.err(400, "start and length are seconds (length at most " + (long) MAX_LENGTH + ").");
             String title = q.query().getOrDefault("name", "").strip();
-            if (title.isEmpty()) title = Path.of(q.filename()).getFileName().toString().replaceFirst("\\.[^.]*$", "");
+            if (title.isEmpty()) title = U.stem(Path.of(q.filename()).getFileName().toString());
             if (title.length() > 80) title = title.substring(0, 80).strip();
             List<Object> tags = Library.tags(q.query().get("tags"));
             if (tags == null) return Api.Resp.err(400, Library.TAGS_ERROR);
@@ -195,7 +198,7 @@ final class Videos {
                 v.put("from", sp[0]);
                 v.put("length_asked", sp[1]);
                 if (!U.truthy(o, "safe")) v.put("license_warning", U.str(o, "warning"));
-                Store.writeJson(dir().resolve(U.str(v, "id") + ".json"), v);
+                save(v);
                 return Api.Resp.ok(U.obj("video", out(v), "existing", false));
             }
         } catch (Net.PubError | IOException | InterruptedException | RuntimeException e) {
@@ -215,7 +218,7 @@ final class Videos {
             String bad = Library.editError(body);
             if (bad != null) return Api.Resp.err(400, bad);
             Library.applyEdit(e, body, true);
-            Store.writeJson(dir().resolve(U.str(e, "id") + ".json"), e);
+            save(e);
             return Api.Resp.ok(out(e));
         }
         if (q.method().equals("DELETE")) {

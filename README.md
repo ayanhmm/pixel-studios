@@ -1497,6 +1497,8 @@ Both start out installed.
 | 🧊 **3D player** | `3d player/` | 3D characters (.glb) as pictures that play in scenes: **Catalog → Images → Add images → Upload files → Choose 3D models**, ✎ Edit → Movements, moved by the same movements (head, arms, forearms, legs, shins), talking and blinking with their face shapes, rendered into the video; its page `/addon/3d-player` | `./start.sh` in its folder (port 8793) |
 | 🧍 **3D characters** | `3d characters/` | **Catalog → Images → Add images → Make a 3D model → Build a character** (or `/addon/3d-characters`): body, 260 shape sliders, skin, eyes, hair, clothes and pieces; saved as a 3D model (needs the 3D player and Python 3 with numpy); ✎ Edit reopens it | `./start.sh` in its folder (port 8787) |
 
+The four share `user-additional-features/addon-start.sh` (each folder's `start.sh` calls it).
+
 Each folder has its own `README.md`, an `addon.json` (its id, name, server class, page scripts and styles), its page
 files (`page/`), and its server code (`server/`, built with the studio). An add-on's page can also
 open inside the studio at `/addon/<id>`. What an add-on keeps when used on its own is in that add-on's own **`user-data/`**

@@ -32,14 +32,17 @@ final class Transparency {
     private static final String UA = "PixelStudios/1.0 (local video studio app)";
     private static Map<String, Object> cache;
 
+    /** Records on a picture's record whether this saved file is see-through (left unsaid when that isn't known). */
+    static void note(Map<String, Object> e, Path file) {
+        Boolean bare = ofFile(file);
+        if (bare != null) e.put("transparent", bare);
+    }
+
     static Path cachePath() { return Layout.dir("images").getParent().resolve("transparency.json"); }
 
     private static synchronized Map<String, Object> cache() {
         if (cache == null) {
-            Map<String, Object> m = null;
-            try { if (Files.isRegularFile(cachePath())) m = Json.parse(Files.readString(cachePath())) instanceof Map<?, ?> x ? new LinkedHashMap<>(U.map(x)) : null; }
-            catch (IOException | RuntimeException ignored) { /* start afresh */ }
-            cache = m == null ? new LinkedHashMap<>() : m;
+            cache = Store.readJson(cachePath(), new LinkedHashMap<>());   // unreadable: start afresh
             cache.remove("_v"); cache.remove("_at");
         }
         return cache;
@@ -189,7 +192,7 @@ final class Transparency {
                     Map<String, Object> x = Store.IMAGES.get(e.getKey());
                     if (x == null || x.containsKey("transparent")) continue;
                     x.put("transparent", e.getValue());
-                    Store.writeJson(Library.imageDir().resolve(e.getKey() + ".json"), x);
+                    Library.saveImage(x);
                 }
                 Library.writeIndex();
             }

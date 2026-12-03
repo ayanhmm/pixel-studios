@@ -199,7 +199,7 @@ final class Story {
         if (action.equals("await") && q.method().equals("POST")) {
             String site = U.str(body, "site");
             if (!"images".equals(Config.siteKind(Config.allSites().get(site)))) return Api.Resp.err(400, "Pick an image site from Connections → Images.");
-            x.put("waiting", U.obj("site", site, "since", System.currentTimeMillis() / 1000.0));
+            x.put("waiting", U.obj("site", site, "since", U.now()));
             owner.save();
             Map<String, Object> project = owner.project() != null ? owner.project() : Model.project(reel);
             return Api.Resp.ok(U.obj("item", out(x), "prompt", picturePrompt(reel, project, x)));

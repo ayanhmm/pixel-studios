@@ -5903,6 +5903,79 @@ def t_addons_3d(ctx):
     ok(f"/api/images/{im['id']}", method="DELETE")
 
 
+def t_movement_types(ctx):
+    """2026-12-03 (Ayan): movements and movable aspects are 2D ("rigged-2d") or 3D; a picture takes only its own type, a
+    picture with no named parts none; mismatches made before are taken off once on start, listed in a marker file."""
+    mv = {m["id"]: m for m in state()["movements"]}
+    assert mv["m-head-bob"]["type"] == "rigged-2d" and mv["talk"]["type"] == "rigged-2d" and mv["m3d-bow"]["type"] == "3d", [(k, v.get("type")) for k, v in mv.items()][:5]
+    asp = {a["id"]: a for a in ok("/api/aspects", method="GET")["aspects"]}
+    assert asp["head"]["type"] == "rigged-2d" and asp["index-l"]["type"] == "3d" and asp["body"]["type"] == "3d" and asp["f-mouth-open"]["type"] == "3d" and asp["f-eye-closure-r"]["type"] == "3d", list(asp)[:5]
+    assert call("POST", "/api/aspects", {"id": "head", "type": "3d"})[0] == 400
+    own = ok("/api/movements", {"name": "TEST type own", "steps": [{"part": "head", "kind": "nod"}]})
+    assert own["type"] == "rigged-2d", own
+    three = ok("/api/movements", {"name": "TEST type three", "type": "3d", "steps": [{"part": "head", "kind": "nod"}]})
+    assert three["type"] == "3d" and call("POST", "/api/movements", {"id": three["id"], "type": "rigged-2d"})[0] == 400
+    assert call("POST", "/api/movements", {"name": "TEST type bad", "type": "4d", "steps": [{"part": "head", "kind": "nod"}]})[0] == 400
+    rigged = ok("/api/images/code", {"name": "TEST type rigged", "svg": RIGGED, "tags": ["thing"]})
+    plain = ok("/api/images/code", {"name": "TEST type plain", "svg": RIGGED.replace("ps-", "q-"), "tags": ["thing"]})
+    ok(f"/api/images/{rigged['id']}", {"moves": {"custom": [{"movement": own["id"]}]}})
+    for img, m, why in ((rigged, "m3d-bow", "3D characters"), (rigged, three["id"], "3D characters"), (plain, own["id"], "no named parts")):
+        st_, d = call("POST", f"/api/images/{img['id']}", {"moves": {"custom": [{"movement": m}]}})
+        assert st_ == 400 and why in d["error"], (img["name"], m, st_, d)
+    glb = make_test_glb(ctx)
+    if glb:
+        up = ok_raw("/api/3d-player/upload?name=Typed", glb)
+        png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+        im = ok("/api/3d-player/models", {"name": "TEST type 3d", "file": up["file"], "poster": png})
+        ok(f"/api/images/{im['id']}", {"moves": {"custom": [{"movement": "m3d-bow"}, {"movement": three["id"]}]}})
+        st_, d = call("POST", f"/api/images/{im['id']}", {"moves": {"custom": [{"movement": "m-head-bob"}]}})
+        assert st_ == 400 and "drawn (2D)" in d["error"], d
+        ok(f"/api/images/{im['id']}?force=1", method="DELETE")
+    # a studio from before: a drawn picture carrying a 3D movement loses it once on start, and says so
+    port = 8789
+    if call_on(port, "GET", "/api/state")[0] != 0:
+        raise AssertionError(f"port {port} is busy")
+    data = Path(ctx["data"]).parent / "types-data"
+    env = {**os.environ, "PIXEL_STUDIOS_DATA": str(data), "PIXEL_STUDIOS_PORT": str(port), "PIXEL_STUDIOS_SETTINGS": str(Path(ctx["data"]).parent / "settings.txt")}
+
+    def run(fn):
+        log = open(data.parent / "types-server.log", "a")
+        proc = subprocess.Popen(["java", "-cp", "build/classes", "pixelstudios.Main"], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+        try:
+            wait(lambda: call_on(port, "GET", "/api/state")[0] == 200 or proc.poll() is not None, "types server start", 120)
+            return fn()
+        finally:
+            os.killpg(proc.pid, signal.SIGTERM)
+            proc.wait(15)
+            log.close()
+
+    made = {}
+
+    def first():
+        st_, a = call_on(port, "POST", "/api/images/code", {"name": "Old bird", "svg": RIGGED, "tags": ["thing"]})
+        assert st_ == 200, a
+        made["id"] = a["id"]
+    run(first)
+    rec = next(data.rglob(f"{made['id']}.json"))
+    r = json.loads(rec.read_text())
+    r["moves"] = {"custom": [{"movement": "m3d-bow", "speed": 2}, {"movement": "m-head-bob"}]}
+    rec.write_text(json.dumps(r))
+    marker = data / "settings" / "movement-types.json"
+    assert marker.exists()
+    marker.unlink()   # as a studio from before this change
+
+    def second():
+        img = next(x for x in call_on(port, "GET", "/api/state")[1]["images"] if x["id"] == made["id"])
+        assert img["moves"]["custom"] == [{"movement": "m-head-bob"}], img["moves"]
+        m = json.loads(marker.read_text())
+        assert m["removed"][0]["name"] == "Bow" and m["removed"][0]["was"] == {"movement": "m3d-bow", "speed": 2}, m
+    run(second)
+    for i in (rigged, plain):
+        ok(f"/api/images/{i['id']}?force=1", method="DELETE")
+    for m in (own, three):
+        ok("/api/movements/" + m["id"], method="DELETE")
+
+
 def t_tool_only(ctx):
     """2026-12-03 (Ayan): an add-on on its own (start.sh: PIXEL_STUDIOS_TOOL) keeps only what it uses in its user-data/:
     settings at start; a saved voice adds media/ and versions/; no example projects, captions, guides or downloads/."""
@@ -6047,7 +6120,7 @@ GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, 
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide, "guides": t_guides, "review_fixes": t_review_fixes, "examples_kept": t_examples_kept, "review_fixes_2": t_review_fixes_2, "damaged_scene": t_damaged_scene, "review_fixes_3": t_review_fixes_3, "review_fixes_4": t_review_fixes_4, "page_checks": t_page_checks, "studio_requests_dec2": t_studio_requests_dec2, "voice_studio": t_voice_studio, "video_doc_voices": t_video_doc_voices, "variants": t_variants, "variants_migrate": t_variants_migrate, "faces": t_faces, "faces_migrate": t_faces_migrate, "addons": t_addons, "addons_3d": t_addons_3d, "tool_only": t_tool_only}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide, "guides": t_guides, "review_fixes": t_review_fixes, "examples_kept": t_examples_kept, "review_fixes_2": t_review_fixes_2, "damaged_scene": t_damaged_scene, "review_fixes_3": t_review_fixes_3, "review_fixes_4": t_review_fixes_4, "page_checks": t_page_checks, "studio_requests_dec2": t_studio_requests_dec2, "voice_studio": t_voice_studio, "video_doc_voices": t_video_doc_voices, "variants": t_variants, "variants_migrate": t_variants_migrate, "faces": t_faces, "faces_migrate": t_faces_migrate, "addons": t_addons, "addons_3d": t_addons_3d, "movement_types": t_movement_types, "tool_only": t_tool_only}
 
 
 # ================================================================ runner

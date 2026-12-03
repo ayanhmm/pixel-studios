@@ -109,6 +109,9 @@ public final class U {
     /** To the millisecond: how times inside a video are kept. */
     public static double round3(double v) { return Math.round(v * 1000) / 1000.0; }
 
+    /** A file name without its extension (what follows its last dot). */
+    public static String stem(String fileName) { return fileName.replaceFirst("\\.[^.]*$", ""); }
+
     // ------------------------------------------------------------ names and domains
     public static String slug(String text, String fallback) {
         String s = String.valueOf(text).toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("^-+|-+$", "");
@@ -142,6 +145,8 @@ public final class U {
     // ------------------------------------------------------------ running programs
     public record Run(int code, byte[] out, String err) {
         public String outText() { return new String(out).trim(); }
+        /** The last line of what it printed as errors ("" when nothing). */
+        public String lastErr() { return err.lines().reduce((a, b) -> b).orElse(""); }
     }
 
     public static Run run(List<String> cmd, byte[] stdin) {

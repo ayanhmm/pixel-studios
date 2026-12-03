@@ -444,8 +444,7 @@ final class Generate {
             for (String t : List.of("auto generated", base)) if (!tags.contains(t) && tags.size() < 12) tags.add(t);
             e.put("tags", tags);
             Library.addAlias(e, prompt);
-            Store.writeJson((video ? Videos.dir() : Library.imageDir()).resolve(U.str(e, "id") + ".json"), e);
-            if (!video) Library.writeIndex();
+            if (video) Videos.save(e); else Library.saveImageAndIndex(e);
             if (cutFile != null) return Cutout.keep(e, cutFile, "cutout.png", cutVia);   // the copy without its background is what the scene uses
             return e;
         }

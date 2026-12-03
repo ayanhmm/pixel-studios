@@ -40,6 +40,11 @@ final class Variants {
 
     static List<Map<String, Object>> list(Map<String, Object> img) { return U.maps(img.get("variants")); }
 
+    /** The other variant (not the default) with this id: the record itself; null if none. */
+    static Map<String, Object> byId(Map<String, Object> img, String id) {
+        return list(img).stream().filter(x -> U.str(x, "id").equals(id)).findFirst().orElse(null);
+    }
+
     /** The default variant's id, given once. */
     static String defaultId(Map<String, Object> img) {
         if (!U.truthy(img, "variant_id")) img.put("variant_id", U.newId("v"));
@@ -130,12 +135,8 @@ final class Variants {
     /** A new variant from a file kept in user-data (moved into the image's folder already). Under the lock. */
     static Map<String, Object> add(Map<String, Object> img, String name, String saved, String source) throws IOException {
         Map<String, Object> v = U.obj("id", U.newId("v"), "name", name.strip(), "file", saved, "source", source, "created", U.stamp());
-        Boolean bare = Transparency.ofFile(Config.UD.resolve(saved));
-        if (bare != null) v.put("transparent", bare);
-        if (saved.toLowerCase(Locale.ROOT).endsWith(".svg")) {
-            List<String> rig = Images.rigParts(Files.readString(Config.UD.resolve(saved)));
-            if (!rig.isEmpty()) v.put("rig", rig);
-        }
+        Transparency.note(v, Config.UD.resolve(saved));
+        if (saved.toLowerCase(Locale.ROOT).endsWith(".svg")) Images.noteRig(v, Config.UD.resolve(saved));
         defaultId(img);
         List<Object> vs = new ArrayList<>(U.list(img.get("variants")));
         vs.add(v);
@@ -146,8 +147,7 @@ final class Variants {
 
     static void save(Map<String, Object> img) {
         img.put("updated", U.stamp());
-        Store.writeJson(Library.imageDir().resolve(U.str(img, "id") + ".json"), img);
-        Library.writeIndex();
+        Library.saveImageAndIndex(img);
     }
 
     // ------------------------------------------------------------ routes
@@ -177,7 +177,7 @@ final class Variants {
         if (p.size() == 4 && p.get(3).equals("upload") && q.method().equals("POST")) {   // a file from the Mac
             if (q.upload() == null || !Images.EXT.contains(Main.ext(Path.of(q.filename())))) return Api.Resp.err(400, "Choose a picture.");
             String name = q.query().getOrDefault("name", "").strip();
-            if (name.isEmpty()) name = Path.of(q.filename()).getFileName().toString().replaceFirst("\\.[^.]*$", "");
+            if (name.isEmpty()) name = U.stem(Path.of(q.filename()).getFileName().toString());
             String bad = nameError(img, name, "");
             if (bad != null) return Api.Resp.err(400, bad);
             if (list(img).size() >= MAX) return Api.Resp.err(400, "At most " + MAX + " variants a picture.");
@@ -196,7 +196,7 @@ final class Variants {
         if (p.size() < 4) return null;
         String vid = p.get(3);
         boolean isDefault = vid.equals(U.str(img, "variant_id")) || vid.equals("default");   // (the page names the default "default" before it has an id)
-        Map<String, Object> v = isDefault ? null : list(img).stream().filter(x -> U.str(x, "id").equals(vid)).findFirst().orElse(null);
+        Map<String, Object> v = isDefault ? null : byId(img, vid);
         if (!isDefault && v == null) return Api.Resp.err(404, "No such variant of “" + U.str(img, "name") + "”.");
         if (p.size() == 5 && p.get(4).equals("default") && q.method().equals("POST")) return makeDefault(img, v);
         if (p.size() != 4) return null;
@@ -217,7 +217,8 @@ final class Variants {
             if (bad != null) return Api.Resp.err(400, bad);
         }
         if (body.containsKey("moves") && body.get("moves") != null) {
-            String bad = Library.movesError(body.get("moves"));
+            Map<String, Object> shown = isDefault || Movements.pictureType(v).isEmpty() ? img : v;
+            String bad = Library.movesError(body.get("moves"), Movements.pictureType(shown));
             if (bad != null) return Api.Resp.err(400, bad);
         }
         String badDetails = detailsError(body);
@@ -236,11 +237,9 @@ final class Variants {
             }
             try { Images.replaceSvg(target, U.str(body, "svg")); }
             catch (IllegalArgumentException x) { return Api.Resp.err(400, x.getMessage()); }
-            List<String> rig = Images.rigParts(Files.readString(Config.UD.resolve(U.str(target, "file"))));
-            if (rig.isEmpty()) target.remove("rig"); else target.put("rig", rig);
+            Images.noteRig(target, Config.UD.resolve(U.str(target, "file")));
             if (isDefault) Library.syncRig(img);
-            Boolean bare = Transparency.ofFile(Config.UD.resolve(U.str(target, "file")));
-            if (bare != null) target.put("transparent", bare);
+            Transparency.note(target, Config.UD.resolve(U.str(target, "file")));
         }
         applyDetails(isDefault ? img : v, body, isDefault ? "variant_description" : "description", isDefault ? "variant_tags" : "tags");
         if (isDefault) {
@@ -401,7 +400,7 @@ final class Variants {
             List<Object> vs = new ArrayList<>(U.list(parent.get("variants")));
             vs.add(v);
             parent.put("variants", vs);
-            Store.writeJson(Library.imageDir().resolve(U.str(parent, "id") + ".json"), parent);
+            Library.saveImage(parent);
             Store.IMAGES.remove(U.str(x, "id"));
             U.deleteQuietly(Library.imageDir().resolve(U.str(x, "id") + ".json"));
             moved.put(U.str(x, "id"), new String[]{U.str(parent, "id"), U.str(v, "id")});

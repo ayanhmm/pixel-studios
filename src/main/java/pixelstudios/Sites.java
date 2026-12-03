@@ -31,10 +31,7 @@ final class Sites {
 
     static synchronized Map<String, Object> limitDefaults() {
         if (defaults == null) {
-            Map<String, Object> m = null;
-            try { m = Json.parse(Files.readString(Config.DEFAULTS.resolve("site-limits.json"))) instanceof Map<?, ?> x ? U.map(x) : null; }
-            catch (IOException | RuntimeException ignored) { /* none */ }
-            defaults = m == null ? new LinkedHashMap<>() : m;
+            defaults = Store.readJson(Config.DEFAULTS.resolve("site-limits.json"), new LinkedHashMap<>());
         }
         return defaults;
     }
@@ -49,7 +46,7 @@ final class Sites {
 
     /** When the current period began (epoch seconds): the last hour, today, the last 7 days, this month. */
     static double periodStart(String per) {
-        double now = System.currentTimeMillis() / 1000.0;
+        double now = U.now();
         ZoneId z = ZoneId.systemDefault();
         return switch (per) {
             case "hour" -> now - 3600;
@@ -69,7 +66,7 @@ final class Sites {
     /** One more generation from this site (or one fewer). Older than 32 days is forgotten. Call under the lock. */
     static void record(String id, int add) {
         if (id == null || id.isEmpty()) return;
-        double now = System.currentTimeMillis() / 1000.0;
+        double now = U.now();
         List<Object> times = new ArrayList<>();
         for (Object t : U.list(U.map(Store.SITE_USAGE.get(id)).get("times"))) if (t instanceof Number x && x.doubleValue() > now - 32 * 86400) times.add(t);
         if (add > 0) times.add(Math.floor(now));
@@ -83,7 +80,7 @@ final class Sites {
      *  the count is set to n, newest uses taken off or uses added now. Call under the lock. */
     static void setUsed(String id, long n) {
         String per = U.str(limit(id), "per").isEmpty() ? "day" : U.str(limit(id), "per");
-        double from = periodStart(per), now = Math.floor(System.currentTimeMillis() / 1000.0);
+        double from = periodStart(per), now = Math.floor(U.now());
         List<Object> old = new ArrayList<>(), in = new ArrayList<>();
         for (Object t : U.list(U.map(Store.SITE_USAGE.get(id)).get("times")))
             if (t instanceof Number x) { if (x.doubleValue() >= from) in.add(t); else if (x.doubleValue() > now - 32 * 86400) old.add(t); }

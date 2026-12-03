@@ -89,6 +89,7 @@ public final class Main {
         Sites.startClock();
         synchronized (Store.LOCK) { Library.writeIndex(); }   // user-data/media/image-index.json, up to date from the start
         synchronized (Store.LOCK) { Instructions.load(); Styles.load(); Guides.load(); Movements.load(); Aspects.load(); }   // and user-data/work/user-instructions.md, up to date
+        synchronized (Store.LOCK) { Movements.splitTypes(); }   // (once, 2026-12-03) 2D and 3D movements part ways
         LocalModels.load();
         LocalModels.startWatching();
         Extras.startScheduler();

@@ -67,21 +67,28 @@ final class Aspects {
         Store.loadDir(dir(), "id", MINE, "the movable aspects");
     }
 
-    static Map<String, Object> builtin(String id) { for (Map<String, Object> b : BUILTIN) if (U.str(b, "id").equals(id)) return b; return null; }
+    /** The studio's own parts, and the installed add-ons' (the 3D player's, of type "3d"). */
+    static List<Map<String, Object>> builtins() {
+        List<Map<String, Object>> out = new ArrayList<>(BUILTIN);
+        out.addAll(AddOns.aspects());
+        return out;
+    }
+    static Map<String, Object> builtin(String id) { for (Map<String, Object> b : builtins()) if (U.str(b, "id").equals(id)) return b; return null; }
+    private static Map<String, Object> typed(Map<String, Object> m) { Map<String, Object> o = new LinkedHashMap<>(m); o.put("type", Movements.typeOf(m)); return o; }
 
     /** A part as it is now: a built-in one as the owner changed it (kept in a file of its id), else as built. */
     static Map<String, Object> get(String id) {
         Map<String, Object> b = builtin(id), m = MINE.get(id);
-        if (b != null && m != null) { Map<String, Object> o = new LinkedHashMap<>(m); o.put("builtin", true); o.put("edited", true); return o; }
-        if (b != null) return b;
+        if (b != null && m != null) { Map<String, Object> o = typed(m); o.put("builtin", true); o.put("edited", true); return o; }
+        if (b != null) return typed(b);
         if (m == null) return null;
-        Map<String, Object> o = new LinkedHashMap<>(m); o.put("builtin", false); return o;
+        Map<String, Object> o = typed(m); o.put("builtin", false); return o;
     }
 
     static List<Object> list() {
         List<Object> out = new ArrayList<>();
         for (String id : MINE.keySet()) if (builtin(id) == null) out.add(get(id));
-        for (Map<String, Object> b : BUILTIN) out.add(get(U.str(b, "id")));
+        for (Map<String, Object> b : builtins()) out.add(get(U.str(b, "id")));
         return out;
     }
 
@@ -106,6 +113,11 @@ final class Aspects {
             if (tags == null) return Api.Resp.err(400, Library.TAGS_ERROR);
             if (tags.stream().noneMatch(t -> KINDS.contains(String.valueOf(t)))) return Api.Resp.err(400, "Tag it with what can have it: character, place or thing (one or more).");
             m.put("tags", tags);
+            Map<String, Object> before = was != null ? was : b0;
+            String type = body.containsKey("type") ? U.str(body, "type") : before != null ? Movements.typeOf(before) : "rigged-2d";
+            if (!Movements.TYPES.contains(type)) return Api.Resp.err(400, "type is one of " + Movements.TYPES + " (what has this part)");
+            if (before != null && !type.equals(Movements.typeOf(before))) return Api.Resp.err(400, "A part's type can't change: make a new one.");
+            m.put("type", type);
             String pivot = body.containsKey("pivot") ? U.str(body, "pivot") : U.str(m, "pivot");
             if (pivot.isEmpty()) pivot = "centre";
             if (!PIVOTS.contains(pivot)) return Api.Resp.err(400, "pivot is where it turns from: " + PIVOTS);

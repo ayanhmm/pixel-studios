@@ -160,10 +160,7 @@ public final class Config {
     /** Where each built-in site puts its watermark, from defaults/watermarks.json ({site id: {areas, note, sources}}). */
     public static synchronized Map<String, Object> watermarkDefaults() {
         if (markDefaults == null) {
-            Map<String, Object> m = null;
-            try { m = Json.parse(java.nio.file.Files.readString(DEFAULTS.resolve("watermarks.json"))) instanceof Map<?, ?> x ? U.map(x) : null; }
-            catch (java.io.IOException | RuntimeException ignored) { /* none */ }
-            markDefaults = m == null ? new LinkedHashMap<>() : m;
+            markDefaults = Store.readJson(DEFAULTS.resolve("watermarks.json"), new LinkedHashMap<>());
         }
         return markDefaults;
     }

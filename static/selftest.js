@@ -92,6 +92,35 @@ export async function run() {
     const xml = new XMLSerializer().serializeToString(g);
     return !new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${xml}</svg>`, "image/svg+xml").querySelector("parsererror") || xml;
   });
+  await check("hidden means hidden, whatever display a style gives", () => {
+    const bad = [];
+    for (const sh of document.styleSheets) {
+      for (const r of sh.cssRules || []) {
+        if (!r.selectorText || !r.style.display || r.style.display === "none") continue;
+        const m = /^\.([a-zA-Z][\w-]*)$/.exec(r.selectorText.trim());
+        if (!m) continue;
+        const e = document.createElement("div"); e.className = m[1]; e.hidden = true; document.body.append(e);
+        if (getComputedStyle(e).display !== "none") bad.push(m[1]);
+        e.remove();
+      }
+    }
+    return bad.length === 0 || bad.slice(0, 10).join(", ");
+  });
+  await check("no style sheet writes a hidden rule of its own", () => {
+    const own = [];
+    for (const sh of document.styleSheets) for (const r of sh.cssRules || []) if (r.selectorText && /\[hidden\]/.test(r.selectorText) && !/:not\(\[hidden\]\)/.test(r.selectorText) && r.selectorText.trim() !== "[hidden]") own.push(r.selectorText);
+    return own.length === 0 || own.join(" | ");
+  });
+  await check("searches match the same way and say when nothing does", () => {
+    const d = document.createElement("div");
+    d.innerHTML = `<button class="mv-card" data-text="walk with knees">a</button><button class="mv-card" data-text="arms swing">b</button><button class="mv-card">Sword swing</button>`;
+    document.body.append(d);
+    const items = [...d.children];
+    const seen = () => items.filter((x) => getComputedStyle(x).display !== "none").length;
+    const got = [filterShown("swing arms", items), seen(), filterShown("swing -sword", items), seen(), filterShown("zzz", items), d.querySelectorAll(".f-none").length, filterShown("", items), seen(), d.querySelectorAll(".f-none").length];
+    d.remove();
+    return JSON.stringify(got) === JSON.stringify([1, 1, 1, 1, 0, 1, 3, 3, 0]) || JSON.stringify(got);
+  });
 
   const out = document.createElement("pre");
   out.id = "selftest-out";

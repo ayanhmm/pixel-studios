@@ -113,6 +113,18 @@ final class Bin {
         Store.deleteTree(dir().resolve(U.str(x, "id")));
     }
 
+    /** A card back into its owner's (video's or project's) list of that name, unless one with its id is there. */
+    private static void restoreCard(Map<String, Object> meta, String key) {
+        boolean reel = "reel".equals(U.str(meta, "owner"));
+        Map<String, Object> owner = reel ? Store.REELS.get(U.str(meta, "owner_id")) : Store.PROJECTS.get(U.str(meta, "owner_id"));
+        Map<String, Object> card = U.map(meta.get("card"));
+        if (owner == null || card.isEmpty()) return;
+        List<Object> items = new ArrayList<>(U.list(owner.get(key)));
+        if (items.stream().noneMatch(o -> U.str(U.map(o), "id").equals(U.str(card, "id")))) items.add(card);
+        owner.put(key, items);
+        Cards.save(owner, reel);
+    }
+
     /** Reads what came back into the studio, the way it reads it on start. */
     static void reread(Map<String, Object> x) {
         Map<String, Object> meta = U.map(x.get("meta"));
@@ -124,24 +136,8 @@ final class Bin {
             case "idea" -> readInto(Store.IDEAS, Layout.dir("ideas").resolve(id + ".json"));
             case "watermark" -> readInto(Store.WATERMARKS, Layout.dir("watermarks").resolve(id + ".json"));
             case "project" -> readInto(Store.PROJECTS, Store.projectPath(id));
-            case "card" -> {   // a video's or project's card: back into its list (the scenes that named it don't name it again)
-                Map<String, Object> owner = "reel".equals(U.str(meta, "owner")) ? Store.REELS.get(U.str(meta, "owner_id")) : Store.PROJECTS.get(U.str(meta, "owner_id"));
-                Map<String, Object> card = U.map(meta.get("card"));
-                if (owner == null || card.isEmpty()) return;
-                List<Object> items = new ArrayList<>(U.list(owner.get("images")));
-                if (items.stream().noneMatch(o -> U.str(U.map(o), "id").equals(U.str(card, "id")))) items.add(card);
-                owner.put("images", items);
-                if ("reel".equals(U.str(meta, "owner"))) Store.saveReel(owner); else Store.saveProject(owner);
-            }
-            case "video-card" -> {   // (2026-12-02) a video card: back into its owner's Videos
-                Map<String, Object> owner = "reel".equals(U.str(meta, "owner")) ? Store.REELS.get(U.str(meta, "owner_id")) : Store.PROJECTS.get(U.str(meta, "owner_id"));
-                Map<String, Object> card = U.map(meta.get("card"));
-                if (owner == null || card.isEmpty()) return;
-                List<Object> items = new ArrayList<>(U.list(owner.get("videos")));
-                if (items.stream().noneMatch(o -> U.str(U.map(o), "id").equals(U.str(card, "id")))) items.add(card);
-                owner.put("videos", items);
-                if ("reel".equals(U.str(meta, "owner"))) Store.saveReel(owner); else Store.saveProject(owner);
-            }
+            case "card" -> restoreCard(meta, "images");   // a video's or project's card: back into its list (the scenes that named it don't name it again)
+            case "video-card" -> restoreCard(meta, "videos");   // (2026-12-02) a video card: back into its owner's Videos
             case "variant" -> Variants.restore(meta);   // (2026-12-03) back into its picture
             case "library" -> readInto(Store.LIBRARY, Layout.dir("library").resolve(id + ".json"));   // a caption or hashtag card
             case "local-model" -> LocalModels.load();

@@ -252,7 +252,7 @@ final class Extras {
 
     /** /projects/&lt;id&gt;/thumbnail: POST raw picture (the template), DELETE. Under the lock. */
     static Api.Resp projectThumb(Api.Req q, Map<String, Object> p) throws IOException {
-        Map<String, Object> before = U.map(Json.parse(Json.write(p)));   // its existing videos keep the template they had
+        Map<String, Object> before = Json.copy(p);   // its existing videos keep the template they had
         boolean keepOld = Model.hasVideos(p);
         Map<String, Object> tpl = U.map(p.get("yt_thumb"));
         if (q.method().equals("DELETE")) {

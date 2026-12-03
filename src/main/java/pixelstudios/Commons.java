@@ -260,14 +260,13 @@ final class Commons {
                 for (String k : List.of("license", "license_name", "license_url", "creator", "credit", "landing")) img.put(k, o.get(k));
                 img.put("commons_title", title);
                 if (!U.truthy(o, "safe")) img.put("license_warning", U.str(o, "warning"));
-                Store.writeJson(Library.imageDir().resolve(U.str(img, "id") + ".json"), img);
-                Library.writeIndex();
+                Library.saveImageAndIndex(img);
                 return Api.Resp.ok(U.obj("image", Library.imageOut(img), "existing", false));
             }
         } catch (Net.PubError | IOException | InterruptedException | RuntimeException e) {
             return Net.saveFailed(e, "Wikimedia Commons");
         } finally {
-            if (tmp != null) try { Files.deleteIfExists(tmp); } catch (IOException ignored) { /* best effort */ }
+            U.deleteQuietly(tmp);
         }
     }
 }

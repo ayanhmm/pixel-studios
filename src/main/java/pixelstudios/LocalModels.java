@@ -584,7 +584,7 @@ final class LocalModels {
             } finally {
                 synchronized (Store.LOCK) { if (clip.remove("rendering") != null) Store.touchReel(reel); }
                 setStatus(id, "running", null);
-                if (tmp != null) try { Files.deleteIfExists(tmp); } catch (IOException ignored) { /* temp file */ }
+                U.deleteQuietly(tmp);
                 for (Object f : files.values()) U.deleteQuietly(Path.of(String.valueOf(f)));
             }
         }

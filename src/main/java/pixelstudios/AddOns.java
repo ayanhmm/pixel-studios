@@ -36,6 +36,8 @@ final class AddOns {
         default Map<String, Path> served() { return Map.of(); }
         /** Ready movements it brings to Catalog → Templates → Movements while it is installed (the 3D player's). */
         default List<Map<String, Object>> movements() { return List.of(); }
+        /** Movable aspects it brings to Catalog → Templates → Movable aspects (the 3D player's fingers, toes, face shapes). */
+        default List<Map<String, Object>> aspects() { return List.of(); }
     }
 
     /** The 3D player's: a scene about to be rendered gets what its 3D characters need (the runtime, three.js, the models) put inside it. */
@@ -105,6 +107,13 @@ final class AddOns {
     static Path served(String ext) {
         for (AddOn a : ON.values()) if (a.server() != null && a.problem() == null) { Path p = a.server().served().get(ext); if (p != null) return p; }
         return null;
+    }
+
+    /** The movable aspects the installed add-ons bring. */
+    static List<Map<String, Object>> aspects() {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (AddOn a : ON.values()) if (a.server() != null && a.problem() == null) out.addAll(a.server().aspects());
+        return out;
     }
 
     /** The movements the installed add-ons bring. */

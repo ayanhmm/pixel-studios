@@ -45,13 +45,15 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
                     if (!Files.isRegularFile(was) || !now.startsWith(Layout.dir("images").normalize())) continue;
                     Files.copy(was, now, StandardCopyOption.REPLACE_EXISTING);
                     e.remove("cropped"); e.remove("fit");
-                    Store.writeJson(Library.imageDir().resolve(U.str(e, "id") + ".json"), e);
+                    Library.saveImage(e);
                 } catch (IOException x) { System.err.println("3D player: a poster couldn't be put back whole: " + x.getMessage()); }
             }
         }
     }
 
     @Override public List<Map<String, Object>> movements() { return Player3dMovements.all(); }
+
+    @Override public List<Map<String, Object>> aspects() { return Player3dMovements.aspects(); }
 
     @Override public Map<String, Path> served() { return Map.of(".glb", modelsDir(), ".gltf", modelsDir()); }
 
@@ -73,7 +75,7 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
                     if (m.find()) return Api.Resp.err(400, "That .gltf points at other files (textures or a .bin). Save it as one .glb file instead.");
                 }
                 String name = q.query().getOrDefault("name", "").strip();
-                if (name.isEmpty()) name = Path.of(q.filename()).getFileName().toString().replaceFirst("\\.[^.]*$", "");
+                if (name.isEmpty()) name = U.stem(Path.of(q.filename()).getFileName().toString());
                 Files.createDirectories(modelsDir());
                 Path dst = modelsDir().resolve(U.slug(name, "model") + "-" + U.hex(3) + ext);
                 Files.move(q.upload(), dst, StandardCopyOption.REPLACE_EXISTING);
@@ -110,12 +112,11 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
                         if (bad != null) { Files.deleteIfExists(out); Files.deleteIfExists(glb); return Api.Resp.err(400, bad); }
                         v = Variants.add(old, title, Store.udRel(out), "3d model");
                     } else {
-                        v = Variants.list(old).stream().filter(x -> U.str(x, "id").equals(variant)).findFirst().orElse(null);
+                        v = Variants.byId(old, variant);
                         if (v == null) { Files.deleteIfExists(out); return Api.Resp.err(404, "No such variant of that model."); }
                         Path oldPoster = Config.UD.resolve(U.str(v, "file")).normalize(), oldGlb = Config.UD.resolve(U.str(v, "model")).normalize();
                         v.put("file", Store.udRel(out));
-                        if (oldPoster.startsWith(Layout.dir("images").resolve("library").normalize())) Files.deleteIfExists(oldPoster);
-                        if (U.truthy(v, "model") && oldGlb.startsWith(modelsDir().normalize()) && !oldGlb.equals(glb)) Files.deleteIfExists(oldGlb);
+                        dropReplaced(oldPoster, oldGlb, glb);
                     }
                     v.put("model", file);
                     if (b.get("meta") instanceof Map<?, ?> m) v.put("model_meta", U.map(m));
@@ -125,21 +126,17 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
                 if (old != null) {
                     Path oldPoster = Config.UD.resolve(U.str(old, "file")).normalize(), oldGlb = Config.UD.resolve(U.str(old, "model")).normalize();
                     old.put("file", Store.udRel(out)); old.put("model", file); old.remove("fit"); old.remove("transparent");
-                    Boolean bare = Transparency.ofFile(out);
-                    if (bare != null) old.put("transparent", bare);
+                    Transparency.note(old, out);
                     if (Boolean.TRUE.equals(b.get("rename"))) old.put("name", title);
                     if (b.get("meta") instanceof Map<?, ?> m) old.put("model_meta", U.map(m));
-                    if (oldPoster.startsWith(Layout.dir("images").resolve("library").normalize())) Files.deleteIfExists(oldPoster);
-                    if (oldGlb.startsWith(modelsDir().normalize()) && !oldGlb.equals(glb)) Files.deleteIfExists(oldGlb);
-                    Store.writeJson(Library.imageDir().resolve(U.str(old, "id") + ".json"), old);
-                    Library.writeIndex();
+                    dropReplaced(oldPoster, oldGlb, glb);
+                    Library.saveImageAndIndex(old);
                     return Api.Resp.ok(Library.imageOut(old));
                 }
                 e = Library.addImage(title, Store.udRel(out), "3d model", tags);
                 e.put("model", file);
                 if (b.get("meta") instanceof Map<?, ?> m) e.put("model_meta", U.map(m));
-                Store.writeJson(Library.imageDir().resolve(U.str(e, "id") + ".json"), e);
-                Library.writeIndex();
+                Library.saveImageAndIndex(e);
             }
             return Api.Resp.ok(Library.imageOut(e));
         }
@@ -149,6 +146,12 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
             return Api.Resp.ok(U.obj("models", out));
         }
         return null;
+    }
+
+    /** A model made again: the poster and the .glb it replaces go (only files in their own folders, and never the new .glb). */
+    private static void dropReplaced(Path oldPoster, Path oldGlb, Path glb) throws IOException {
+        if (oldPoster.startsWith(Layout.dir("images").resolve("library").normalize())) Files.deleteIfExists(oldPoster);
+        if (oldGlb.startsWith(modelsDir().normalize()) && !oldGlb.equals(glb)) Files.deleteIfExists(oldGlb);
     }
 
     // ---------------------------------------------------------------------------------------------------- inside a scene

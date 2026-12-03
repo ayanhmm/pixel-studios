@@ -19,16 +19,21 @@ class Glb:
         self.views = []
         self.accessors = []
 
-    def accessor(self, arr, atype, ctype, target=None, bounds=False):
-        a = np.ascontiguousarray(np.asarray(arr, dtype=ctype))
+    def _view(self, data, target=None):
+        """Adds bytes to the buffer, from a multiple of 4, as a new buffer view: the view's number."""
         while len(self.blob) % 4:
             self.blob.append(0)
-        view = {"buffer": 0, "byteOffset": len(self.blob), "byteLength": a.nbytes}
+        view = {"buffer": 0, "byteOffset": len(self.blob), "byteLength": len(data)}
         if target:
             view["target"] = target
-        self.blob += a.tobytes()
+        self.blob += data
         self.views.append(view)
-        acc = {"bufferView": len(self.views) - 1, "componentType": _CT[ctype], "count": int(a.shape[0]), "type": atype}
+        return len(self.views) - 1
+
+    def accessor(self, arr, atype, ctype, target=None, bounds=False):
+        a = np.ascontiguousarray(np.asarray(arr, dtype=ctype))
+        view = self._view(a.tobytes(), target)
+        acc = {"bufferView": view, "componentType": _CT[ctype], "count": int(a.shape[0]), "type": atype}
         if bounds:
             flat = a.reshape(a.shape[0], -1)
             acc["min"] = [float(x) for x in flat.min(axis=0)]
@@ -42,24 +47,14 @@ class Glb:
         at = np.flatnonzero(np.abs(a).max(axis=1) > 1e-6)
         if len(at) == 0:
             at = np.array([0])
-        views = []
-        for data in (at.astype("u4"), a[at]):
-            while len(self.blob) % 4:
-                self.blob.append(0)
-            self.views.append({"buffer": 0, "byteOffset": len(self.blob), "byteLength": data.nbytes})
-            self.blob += np.ascontiguousarray(data).tobytes()
-            views.append(len(self.views) - 1)
+        views = [self._view(np.ascontiguousarray(data).tobytes()) for data in (at.astype("u4"), a[at])]
         self.accessors.append({"componentType": _CT["f4"], "count": int(len(a)), "type": "VEC3",
                                "min": [float(x) for x in a.min(axis=0)], "max": [float(x) for x in a.max(axis=0)],
                                "sparse": {"count": int(len(at)), "indices": {"bufferView": views[0], "componentType": _CT["u4"]}, "values": {"bufferView": views[1]}}})
         return len(self.accessors) - 1
 
     def image(self, png_bytes):
-        while len(self.blob) % 4:
-            self.blob.append(0)
-        self.views.append({"buffer": 0, "byteOffset": len(self.blob), "byteLength": len(png_bytes)})
-        self.blob += png_bytes
-        return len(self.views) - 1
+        return self._view(png_bytes)
 
     def save(self, path, gltf):
         g = dict(gltf)

@@ -310,7 +310,7 @@ final class Brand {
         if (q.method().equals("POST") && parts.size() == 3 && parts.get(2).equals("await")) {   // made on an image site: the next picture from it
             String site = U.str(body, "site");
             if (!"images".equals(Config.siteKind(Config.allSites().get(site)))) return Api.Resp.err(400, "Pick an image site from Connections.");
-            w.put("waiting", U.obj("site", site, "since", System.currentTimeMillis() / 1000.0, "see_through", U.truthy(body, "see_through")));
+            w.put("waiting", U.obj("site", site, "since", U.now(), "see_through", U.truthy(body, "see_through")));
             w.put("kind", "picture");
             Store.writeJson(path(U.str(w, "id")), w);
             return Api.Resp.ok(out(w));

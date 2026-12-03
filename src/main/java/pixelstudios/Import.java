@@ -44,19 +44,28 @@ final class Import {
     static final Map<String, String> SCENE_ALIASES = Map.of("visual", "prompt", "idea", "prompt", "note", "description", "in_scene", "image_refs",
             "pictures", "images", "story_refs", "image_refs");
 
+    /** A video document as sent: the object (doc), or what's wrong with it (error). */
+    private record Pasted(Map<String, Object> doc, Api.Resp error) {}
+
+    /** body.doc, which is the document itself or its text as pasted. */
+    private static Pasted pasted(Object doc) {
+        if (doc instanceof String s) {   // the text as pasted
+            if (s.length() > MAX_CHARS) return new Pasted(null, Api.Resp.err(400, "That's too long to be a video (over 2 MB)."));
+            try { doc = Json.parse(s); } catch (RuntimeException e) { return new Pasted(null, Api.Resp.err(400, "That isn't JSON: " + e.getMessage())); }
+        }
+        if (!(doc instanceof Map<?, ?> dm)) return new Pasted(null, Api.Resp.err(400, "doc must be a JSON object: a video (see the format: /video-format.json)"));
+        return new Pasted(U.map(dm), null);
+    }
+
     static Api.Resp route(Api.Req q, Map<String, Object> reel, List<String> sub) throws IOException {
         if (sub.equals(List.of("export")) && q.method().equals("GET")) return Api.Resp.ok(export(reel));
         if (!sub.equals(List.of("import")) || !q.method().equals("POST")) return null;
         Map<String, Object> body = q.body();
-        Object doc = body.get("doc");
-        if (doc instanceof String s) {   // the text as pasted
-            if (s.length() > MAX_CHARS) return Api.Resp.err(400, "That's too long to be a video (over 2 MB).");
-            try { doc = Json.parse(s); } catch (RuntimeException e) { return Api.Resp.err(400, "That isn't JSON: " + e.getMessage()); }
-        }
-        if (!(doc instanceof Map<?, ?> dm)) return Api.Resp.err(400, "doc must be a JSON object: a video (see the format: /video-format.json)");
+        Pasted pasted = pasted(body.get("doc"));
+        if (pasted.error() != null) return pasted.error();
         String mode = U.truthy(body, "mode") ? U.str(body, "mode") : "update";
         if (!List.of("update", "append").contains(mode)) return Api.Resp.err(400, "mode must be update or append");
-        Run run = new Run(reel, U.map(dm), U.map(body.get("choices")), Boolean.TRUE.equals(body.get("apply")), mode, Boolean.TRUE.equals(body.get("remove_extra")));
+        Run run = new Run(reel, pasted.doc(), U.map(body.get("choices")), Boolean.TRUE.equals(body.get("apply")), mode, Boolean.TRUE.equals(body.get("remove_extra")));
         run.go();
         Map<String, Object> out = U.obj("ok", true, "applied", run.apply, "summary", run.summary, "issues", run.issues);
         if (run.apply) out.put("reel", Model.reelOut(reel));
@@ -335,7 +344,7 @@ final class Import {
          *  an "apply:" note. The answer, or null. */
         Api.Resp call(String method, Map<String, Object> body, String... parts) {
             try {
-                Api.Resp r = Api.handleLocked(new Api.Req(method, List.of(parts), body == null ? new LinkedHashMap<>() : body, new byte[0], null, ""));
+                Api.Resp r = Api.call(method, body == null ? new LinkedHashMap<>() : body, parts);
                 if (r == null || r.status() != 200) note("apply:" + String.join("/", parts) + ":" + issues.size(), String.join(" / ", parts),
                         "Couldn't be saved: " + (r == null ? "no answer" : String.valueOf(r.body() instanceof Map<?, ?> m ? m.get("error") : r.body())));
                 return r;
@@ -1285,13 +1294,9 @@ final class Import {
         Map<String, Object> body = q.body();
         Map<String, Object> project = Store.PROJECTS.get(U.str(body, "project_id"));
         if (project == null) return Api.Resp.err(400, "Pick the project it goes in (project_id).");
-        Object doc = body.get("doc");
-        if (doc instanceof String str) {
-            if (str.length() > MAX_CHARS) return Api.Resp.err(400, "That's too long to be a video (over 2 MB).");
-            try { doc = Json.parse(str); } catch (RuntimeException e) { return Api.Resp.err(400, "That isn't JSON: " + e.getMessage()); }
-        }
-        if (!(doc instanceof Map<?, ?> dm)) return Api.Resp.err(400, "doc must be a JSON object: a video (see the format: /video-format.json)");
-        Map<String, Object> vd = U.map(dm);
+        Pasted pasted = pasted(body.get("doc"));
+        if (pasted.error() != null) return pasted.error();
+        Map<String, Object> vd = pasted.doc();
         if (ProjectImport.FORMAT.equals(vd.get("format"))) return Api.Resp.err(400, "That's a whole project, not a video: use New project → Import from JSON.");
         Map<String, Object> choices = U.map(body.get("choices"));
         String pid = U.str(project, "id");
@@ -1306,7 +1311,7 @@ final class Import {
         try {
             String title = U.truthy(vd, "title") && U.str(vd, "title").length() <= Api.MAX_TITLE ? U.str(vd, "title").strip() : "Untitled video";
             String stage = "script".equals(vd.get("stage")) ? "script" : "making";
-            Api.Resp nr = Api.handleLocked(new Api.Req("POST", List.of("reels"), U.obj("project_id", pid, "title", title, "stage", stage, "prompts", new ArrayList<Object>()), new byte[0], null, ""));
+            Api.Resp nr = Api.call("POST", U.obj("project_id", pid, "title", title, "stage", stage, "prompts", new ArrayList<Object>()), "reels");
             if (nr == null || nr.status() != 200) return nr == null ? Api.Resp.err(500, "The video couldn't be made.") : nr;
             Map<String, Object> reel = Store.REELS.get(U.str(U.map(nr.body()), "id"));
             Run r = new Run(reel, vd, choices, true, "append", false);
