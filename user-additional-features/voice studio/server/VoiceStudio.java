@@ -9,7 +9,8 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * 🎙 Voice studio (2026-12-02, asked by Ayan): record a voice live in the page (or bring in files and Catalog audio), and
+ * 🎙 Voice studio (2026-12-02, asked by Ayan; an add-on since 2026-12-03: Pixel Studios/user-additional-features/voice
+ * studio, built with the studio when its folder is there, see AddOns): record a voice live in the page (or bring in files and Catalog audio), and
  * shape it with light ffmpeg filters, nothing heavy for an 8 GB Mac: join takes in any order with gaps, trim each, cut
  * silence, remove noise and rumble, a noise gate, de-ess, compress, level the loudness, change the pitch (rubberband) and
  * speed, echo, radio / telephone / robot looks, bass and treble, fades and gain, and sound effects at moments. The page
@@ -36,7 +37,7 @@ final class VoiceStudio {
     static final int MAX_PIECES = 40, MAX_SFX = 12;
     static final double MAX_SECONDS = 600;
 
-    static Path dir() { return Layout.dir("audio").resolve("files").resolve("voice-studio"); }
+    static Path dir() { return VoiceEffects.dir(); }   // (in the studio's core: the scene's Upload uses it too)
     /** The takes of saved voices (never cleared: the studio opens a saved voice again with them). */
     static Path keptDir() { return dir().resolve("kept"); }
 
@@ -120,9 +121,7 @@ final class VoiceStudio {
         return Api.Resp.ok(U.obj("id", out.getFileName().toString().replaceFirst("\\.wav$", ""), "url", url(out), "duration", d));
     }
 
-    static void toWav(Path in, Path out) throws IOException, InterruptedException {
-        ffmpeg(List.of("-i", in.toString(), "-vn", "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", out.toString()));
-    }
+    static void toWav(Path in, Path out) throws IOException, InterruptedException { VoiceEffects.toWav(in, out); }
 
     /** The file a plan's piece names: a studio piece, or a Catalog audio. */
     static Path pieceFile(Map<String, Object> x) {
@@ -303,28 +302,9 @@ final class VoiceStudio {
         }
     }
 
-    /** (2026-12-02) A voice card's effects {clean?, voice?} (the studio's Clean and Voice settings): the problem, or null. */
-    static String effectsError(Object v) {
-        if (v == null) return null;
-        if (!(v instanceof Map)) return "effects is {clean, voice} (the voice studio's settings)";
-        Map<String, Object> m = U.map(v);
-        for (String k : m.keySet()) if (!List.of("clean", "voice", "preset").contains(k)) return "effects has clean, voice and preset, not " + k;
-        for (String k : List.of("clean", "voice")) if (m.get(k) != null && !(m.get(k) instanceof Map)) return "effects." + k + " is an object";
-        Map<String, Object> c = U.map(m.get("clean")), vo = U.map(m.get("voice"));
-        for (String k : c.keySet()) if (!List.of("trim_silence", "denoise", "rumble", "gate", "deess", "compress", "normalize").contains(k)) return "effects.clean: no setting " + k;
-        for (String k : vo.keySet()) if (!List.of("pitch", "speed", "echo", "look", "bass", "treble", "autotune", "key", "scale").contains(k)) return "effects.voice: no setting " + k;
-        try {
-            chain(c, vo);
-            pick(vo, "autotune", List.of("off", "soft", "hard"));
-            pick(vo, "key", Autotune.KEY_PICKS);
-            pick(vo, "scale", List.of("chromatic", "auto", "major", "minor"));
-        } catch (IllegalArgumentException e) { return "effects: " + e.getMessage(); }
-        return null;
-    }
-    static boolean hasEffects(Map<String, Object> fx) {
-        Map<String, Object> c = U.map(fx.get("clean")), v = U.map(fx.get("voice"));
-        return !chain(c, v).isEmpty() || !"off".equals(pick(v, "autotune", List.of("off", "soft", "hard")));
-    }
+    /** (2026-12-02) A voice card's effects: checked in the core (VoiceEffects), kept even when the studio isn't installed. */
+    static String effectsError(Object v) { return VoiceEffects.error(v); }
+    static boolean hasEffects(Map<String, Object> fx) { return VoiceEffects.any(fx); }
     /** A made voice with a voice card's effects on it (cleaned, pitched, tuned…), as the studio would: a new WAV. */
     static Path applyEffects(Path wav, Map<String, Object> fx) throws IOException, InterruptedException {
         Files.createDirectories(dir());

@@ -1,0 +1,76 @@
+package pixelstudios;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * A voice card's effects (2026-12-02; split from the voice studio 2026-12-03, when the studio became an add-on): the
+ * voice studio's Clean and Voice settings, kept on the card and checked here even when the voice studio isn't installed
+ * (then they're kept, not applied: the page warns). {clean?: {trim_silence, denoise: off|light|strong, rumble, gate,
+ * deess, compress, normalize}, voice?: {pitch: -12–12, speed: 0.5–2, bass, treble: -10–10, echo: none|room|hall|cave,
+ * look: none|radio|telephone|robot, autotune: off|soft|hard, key: auto|C…B, scale: auto|chromatic|major|minor},
+ * preset?}. Also the studio's working folder and its WAV conversion, which the scene's Upload uses too.
+ */
+final class VoiceEffects {
+    private VoiceEffects() {}
+
+    static final List<String> CLEAN = List.of("trim_silence", "denoise", "rumble", "gate", "deess", "compress", "normalize");
+    static final List<String> VOICE = List.of("pitch", "speed", "echo", "look", "bass", "treble", "autotune", "key", "scale");
+    static final List<String> KEYS = List.of("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B", "auto");
+
+    /** The voice studio's working folder (takes and previews; kept/ holds saved voices' takes). */
+    static Path dir() { return Layout.dir("audio").resolve("files").resolve("voice-studio"); }
+
+    /** A file made 48 kHz mono WAV. */
+    static void toWav(Path in, Path out) throws IOException, InterruptedException {
+        List<String> cmd = new ArrayList<>(List.of("ffmpeg", "-y", "-v", "error", "-nostdin", "-i", in.toString(), "-vn", "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", out.toString()));
+        Process p = new ProcessBuilder(cmd).redirectErrorStream(true).start();
+        String log = new String(p.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        if (p.waitFor() != 0) throw new IOException("ffmpeg: " + U.head(log.strip(), 400));
+    }
+
+    /** Why these effects can't be kept, or null. */
+    static String error(Object v) {
+        if (v == null) return null;
+        if (!(v instanceof Map)) return "effects is {clean, voice} (the voice studio's settings)";
+        Map<String, Object> m = U.map(v);
+        for (String k : m.keySet()) if (!List.of("clean", "voice", "preset").contains(k)) return "effects has clean, voice and preset, not " + k;
+        for (String k : List.of("clean", "voice")) if (m.get(k) != null && !(m.get(k) instanceof Map)) return "effects." + k + " is an object";
+        Map<String, Object> c = U.map(m.get("clean")), vo = U.map(m.get("voice"));
+        for (String k : c.keySet()) if (!CLEAN.contains(k)) return "effects.clean: no setting " + k;
+        for (String k : vo.keySet()) if (!VOICE.contains(k)) return "effects.voice: no setting " + k;
+        for (String k : CLEAN) if (!k.equals("denoise") && c.get(k) != null && !(c.get(k) instanceof Boolean)) return "effects: " + k + " is true or false";
+        String bad = pick(c, "denoise", List.of("off", "light", "strong"));
+        if (bad == null) bad = range(vo, "pitch", -12, 12);
+        if (bad == null) bad = range(vo, "speed", 0.5, 2);
+        if (bad == null) bad = range(vo, "bass", -10, 10);
+        if (bad == null) bad = range(vo, "treble", -10, 10);
+        if (bad == null) bad = pick(vo, "echo", List.of("none", "room", "hall", "cave"));
+        if (bad == null) bad = pick(vo, "look", List.of("none", "radio", "telephone", "robot"));
+        if (bad == null) bad = pick(vo, "autotune", List.of("off", "soft", "hard"));
+        if (bad == null) bad = pick(vo, "key", KEYS);
+        if (bad == null) bad = pick(vo, "scale", List.of("chromatic", "auto", "major", "minor"));
+        return bad == null ? null : "effects: " + bad;
+    }
+
+    /** Whether they change anything (all at their defaults: nothing to do). */
+    static boolean any(Map<String, Object> fx) {
+        Map<String, Object> c = U.map(fx.get("clean")), v = U.map(fx.get("voice"));
+        for (String k : CLEAN) if (k.equals("denoise") ? c.get(k) != null && !"off".equals(U.str(c, k)) : Boolean.TRUE.equals(c.get(k))) return true;
+        for (String k : List.of("pitch", "bass", "treble")) if (v.get(k) instanceof Number n && n.doubleValue() != 0) return true;
+        if (v.get("speed") instanceof Number n && n.doubleValue() != 1) return true;
+        for (String k : List.of("echo", "look")) if (v.get(k) != null && !"none".equals(U.str(v, k))) return true;
+        return v.get("autotune") != null && !"off".equals(U.str(v, "autotune"));
+    }
+
+    private static String range(Map<String, Object> m, String k, double lo, double hi) {
+        if (m.get(k) == null) return null;
+        return m.get(k) instanceof Number n && n.doubleValue() >= lo && n.doubleValue() <= hi ? null : k + " is " + (lo == Math.rint(lo) ? String.valueOf((long) lo) : String.valueOf(lo)) + " to " + (long) hi;
+    }
+    private static String pick(Map<String, Object> m, String k, List<String> ok) {
+        return m.get(k) == null || ok.contains(String.valueOf(m.get(k))) ? null : k + " is " + String.join(", ", ok);
+    }
+}

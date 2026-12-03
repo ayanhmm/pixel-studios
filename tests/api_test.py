@@ -4146,7 +4146,7 @@ def _gf2_norm(obj, named):
             if k in s:
                 s = s.replace(k, seen[k])
         # a random ending: one with a digit, or (2026-12-03) any 6 after a folder's "--", letters only too ("parked--bbcbcc")
-        return _GF2_HEX.sub(lambda m: "-<hex>" if any(ch.isdigit() for ch in m.group(1)) or (len(m.group(1)) == 6 and m.start() > 0 and s[m.start() - 1] == "-") else m.group(0), s)
+        return _GF2_HEX.sub(lambda m: "-<hex>" if any(ch.isdigit() for ch in m.group(1)) or (len(m.group(1)) == 6 and ((m.start() > 0 and s[m.start() - 1] == "-") or s[m.end():m.end() + 1] == ".")) else m.group(0), s)   # (or a file's: "twins-daecba.svg")
     def walk(o):
         if isinstance(o, dict):
             return {fix(k): walk(v) for k, v in o.items()}
@@ -5719,6 +5719,93 @@ def t_faces_migrate(ctx):
     run(second)
 
 
+def t_addons(ctx):
+    """2026-12-03 (Ayan): bigger tools are add-ons in user-additional-features/ (the voice studio). Installed: listed in
+    the state, its page files served (never its server code). Absent: its routes say how to get it, voice cards keep
+    their effects (checked, not applied), and the studio works."""
+    st = state()
+    vs = next((a for a in st.get("addons", []) if a["id"] == "voice-studio"), None)
+    assert vs and vs["scripts"] == ["/addons/voice-studio/page/voice-studio.js"] and not vs.get("problem"), st.get("addons")
+    base = f"http://127.0.0.1:{PORT}"
+    assert urllib.request.urlopen(base + vs["scripts"][0]).status == 200
+    for bad in ("/addons/voice-studio/server/VoiceStudio.java", "/addons/voice-studio/../../run.sh", "/addons/nope/page/x.js"):
+        try: urllib.request.urlopen(base + bad); raise AssertionError("served " + bad)
+        except urllib.error.HTTPError as e: assert e.code == 404, (bad, e.code)
+    dd = next((a for a in st.get("addons", []) if a["id"] == "drawing-desk"), None)   # the drawing desk: page only
+    assert dd and dd["scripts"] == ["/addons/drawing-desk/page/drawing-desk.js"] and not dd.get("problem"), st.get("addons")
+    assert urllib.request.urlopen(base + dd["scripts"][0]).status == 200 and "desk-parts" not in urllib.request.urlopen(base + "/").read().decode()
+    # its ready-made shapes: packs in its folder (user-readymade-shapes/<pack>.json), read each time the desk opens
+    pk = call("GET", "/api/drawing-desk/packs")[1]
+    assert not pk["problems"], pk["problems"]
+    byname = {p["file"]: p for p in pk["packs"]}   # one file per pack (Ayan, 2026-12-03)
+    assert set(byname) >= {"characters.json", "backgrounds.json", "objects.json", "animals.json"}, list(byname)
+    cats = lambda f: [c["name"] for c in byname[f]["categories"]]
+    assert "Skies" in cats("backgrounds.json") and "Ground and water" in cats("backgrounds.json") and "Expressions" in cats("characters.json"), (cats("backgrounds.json"), cats("characters.json"))
+    assert byname["animals.json"]["for"] == ["character", "object"] and byname["backgrounds.json"]["for"] == ["scene"]
+    sh = byname["characters.json"]["categories"][0]["shapes"][0]
+    assert sh["svg"].startswith("<svg") and "data-desk-layer" in sh["svg"], sh
+    assert sum(len(c["shapes"]) for p in pk["packs"] for c in p["categories"]) >= 160
+    # an add-on's page script declares nothing the studio's page already does (one page, one global scope)
+    top = lambda t: set(re.findall(r"^(?:const|let|var|function|async function|class)\s+([A-Za-z_$][\w$]*)", t, re.M))
+    core = top((ROOT / "static" / "app.js").read_text())
+    for f in (ROOT / "user-additional-features").glob("*/page/*.js"):
+        assert not (top(f.read_text()) & core), (f.name, top(f.read_text()) & core)
+    # a studio without it (its folder absent): the same build, another add-ons folder
+    port = 8783
+    if call_on(port, "GET", "/api/state")[0] != 0:
+        raise AssertionError(f"port {port} is busy")
+    data, empty = Path(ctx["data"]).parent / "noaddons-data", Path(ctx["data"]).parent / "no-addons"
+    empty.mkdir(exist_ok=True)
+    env = {**os.environ, "PIXEL_STUDIOS_DATA": str(data), "PIXEL_STUDIOS_PORT": str(port), "PIXEL_STUDIOS_ADDONS": str(empty),
+           "PIXEL_STUDIOS_SETTINGS": str(Path(ctx["data"]).parent / "settings.txt")}
+    log = open(data.parent / "noaddons-server.log", "a")
+    proc = subprocess.Popen(["java", "-cp", "build/classes", "pixelstudios.Main"], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+    try:
+        wait(lambda: call_on(port, "GET", "/api/state")[0] == 200 or proc.poll() is not None, "no-add-ons server start", 120)
+        st2, s2 = call_on(port, "GET", "/api/state")
+        assert s2["addons"] == [], s2["addons"]
+        stc, d = call_on(port, "POST", "/api/voice-studio/render", {"pieces": []})
+        d = json.loads(d) if isinstance(d, str) else d
+        assert stc == 404 and "isn't installed" in d["error"], (stc, d)
+        stc, pr = call_on(port, "POST", "/api/projects", {"name": "No add-ons", "topic": "t", "site": "kling", "format": "vertical"})
+        stc, d = call_on(port, "POST", "/api/projects", {"id": pr["id"], "voices": [{"name": "Deep", "effects": {"voice": {"pitch": 40}}}]})
+        d = json.loads(d) if isinstance(d, str) else d
+        assert stc == 400 and "pitch" in d["error"], d   # still checked
+        stc, d = call_on(port, "POST", "/api/projects", {"id": pr["id"], "voices": [{"name": "Deep", "effects": {"voice": {"pitch": -3, "echo": "room"}}}]})
+        assert stc == 200 and d["voices"][0]["effects"] == {"voice": {"pitch": -3, "echo": "room"}}, d   # kept
+    finally:
+        os.killpg(proc.pid, signal.SIGTERM)
+        proc.wait(15)
+        log.close()
+
+
+def t_tool_only(ctx):
+    """2026-12-03 (Ayan): an add-on on its own (start.sh: PIXEL_STUDIOS_TOOL) keeps only what it uses in its user-data/:
+    settings at start; a saved voice adds media/ and versions/; no example projects, captions, guides or downloads/."""
+    port = 8784
+    if call_on(port, "GET", "/api/state")[0] != 0:
+        raise AssertionError(f"port {port} is busy")
+    data = Path(ctx["data"]).parent / "tool-data"
+    env = {**os.environ, "PIXEL_STUDIOS_DATA": str(data), "PIXEL_STUDIOS_PORT": str(port), "PIXEL_STUDIOS_TOOL": "voice-studio",
+           "PIXEL_STUDIOS_SETTINGS": str(Path(ctx["data"]).parent / "settings.txt")}
+    log = open(data.parent / "tool-server.log", "a")
+    proc = subprocess.Popen(["java", "-cp", "build/classes", "pixelstudios.Main"], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+    try:
+        wait(lambda: call_on(port, "GET", "/api/state")[0] == 200 or proc.poll() is not None, "tool-only server start", 120)
+        assert sorted(p.name for p in data.iterdir()) == ["settings"], sorted(p.name for p in data.iterdir())
+        wav = data.parent / "tool-tone.wav"
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=220:duration=1", str(wav)], check=True)
+        req = urllib.request.Request(f"http://127.0.0.1:{port}/api/voice-studio/piece", data=wav.read_bytes(), method="POST", headers={"X-Filename": "tone.wav"})
+        piece = json.loads(urllib.request.urlopen(req).read())
+        stc, d = call_on(port, "POST", "/api/voice-studio/save", {"plan": {"pieces": [{"piece": piece["id"]}]}, "name": "Tone", "tags": []})
+        assert stc == 200 and d["audio"]["name"] == "Tone", (stc, d)
+        assert sorted(p.name for p in data.iterdir()) == ["media", "settings", "versions"], sorted(p.name for p in data.iterdir())
+        assert not list((data / "media").glob(".uploads/*")), "an upload part was left"
+    finally:
+        os.killpg(proc.pid, signal.SIGTERM)
+        proc.wait(15)
+        log.close()
+
 def t_video_doc_voices(ctx):
     """2026-12-02: a video document's top-level voices (its own cards, with studio effects): checked, applied, exported;
     a scene's voice_pick may name one of them."""
@@ -5835,7 +5922,7 @@ GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, 
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide, "guides": t_guides, "review_fixes": t_review_fixes, "examples_kept": t_examples_kept, "review_fixes_2": t_review_fixes_2, "damaged_scene": t_damaged_scene, "review_fixes_3": t_review_fixes_3, "review_fixes_4": t_review_fixes_4, "page_checks": t_page_checks, "studio_requests_dec2": t_studio_requests_dec2, "voice_studio": t_voice_studio, "video_doc_voices": t_video_doc_voices, "variants": t_variants, "variants_migrate": t_variants_migrate, "faces": t_faces, "faces_migrate": t_faces_migrate}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide, "guides": t_guides, "review_fixes": t_review_fixes, "examples_kept": t_examples_kept, "review_fixes_2": t_review_fixes_2, "damaged_scene": t_damaged_scene, "review_fixes_3": t_review_fixes_3, "review_fixes_4": t_review_fixes_4, "page_checks": t_page_checks, "studio_requests_dec2": t_studio_requests_dec2, "voice_studio": t_voice_studio, "video_doc_voices": t_video_doc_voices, "variants": t_variants, "variants_migrate": t_variants_migrate, "faces": t_faces, "faces_migrate": t_faces_migrate, "addons": t_addons, "tool_only": t_tool_only}
 
 
 # ================================================================ runner

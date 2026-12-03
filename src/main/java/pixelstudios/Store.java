@@ -570,6 +570,10 @@ public final class Store {
         Path styles = ud().resolve("styles"), projects = ud().resolve("projects");
         if (Files.isDirectory(styles) && !Files.exists(projects) && !Files.exists(Layout.dir("projects"))) Files.move(styles, projects);   // "styles" were renamed "projects"
         Layout.migrate();   // an older user-data/ moves into folders (settings, work, branding, media, catalog)
+        if (Config.tool()) {   // one tool on its own: its settings only; its own folders are made when it saves
+            if (!Files.exists(settingsPath())) writeJson(settingsPath(), DEFAULT_SETTINGS);
+            return;
+        }
         for (String d : List.of("projects", "sites", "reels", "downloads", "versions", "images", "ideas")) Files.createDirectories(Layout.dir(d));
         if (!Files.exists(settingsPath())) writeJson(settingsPath(), DEFAULT_SETTINGS);
         // examples in Captions & hashtags, once (removing them doesn't bring them back)

@@ -39,9 +39,13 @@ public final class Main {
             Map.entry(".mp4", "video/mp4"), Map.entry(".mov", "video/quicktime"), Map.entry(".webm", "video/webm"),
             Map.entry(".m4v", "video/x-m4v"));
 
+    /** Where an upload is written while it arrives: downloads/, or for one tool on its own (Config.TOOL) media/.uploads/
+     *  (2026-12-03: its user-data/ keeps only what it uses). */
+    static Path uploadsDir() { return Config.tool() ? Config.UD.resolve("media").resolve(".uploads") : Config.UD.resolve("downloads"); }
+
     /** (code review 2026-12-02 #33) upload parts left when the studio stopped mid-upload: unfinished copies, never a whole file. */
     static void dropStaleUploads() {
-        Path dir = Config.UD.resolve("downloads");
+        Path dir = uploadsDir();
         if (!Files.isDirectory(dir)) return;
         try (var ds = Files.newDirectoryStream(dir, ".incoming-*.part")) {
             for (Path p : ds) Files.deleteIfExists(p);
@@ -57,12 +61,13 @@ public final class Main {
             }
         }
         Store.seedDefaults();
-        Accounts.migrateSingleConnections();   // one Instagram/YouTube connection each -> accounts
+        if (!Config.tool()) Accounts.migrateSingleConnections();   // one Instagram/YouTube connection each -> accounts
         Config.UD = Config.UD.toRealPath();   // the true path (macOS /var is a link to /private/var)
         Store.loadAll();
         dropStaleUploads();
-        VoiceStudio.tidy();   // the voice studio's unsaved takes and previews from before yesterday
-        synchronized (Store.LOCK) {
+        AddOns.load();   // (2026-12-03) the add-ons in user-additional-features/ (the voice studio, the drawing desk)
+        AddOns.start();
+        if (!Config.tool()) synchronized (Store.LOCK) {   // (one tool on its own: none of this applies)
             Media.dropCroppedCopies();   // cropping now happens at Build
             Variants.fromCutouts();   // (2026-12-03) pictures without their background are a variant of their picture now
             Templates.load();
@@ -73,6 +78,11 @@ public final class Main {
                 for (Map<String, Object> clip : U.maps(reel.get("clips")))
                     if (U.str(clip, "status").equals("processing") && U.truthy(clip, "original")) Media.reprocess(reel, clip);   // interrupted last time: redo
         }
+        if (Config.tool()) {   // (2026-12-03) one tool on its own (its start.sh): what it uses, nothing written at start
+            synchronized (Store.LOCK) { Movements.load(); Aspects.load(); }
+            if (Config.TOOL.equals("drawing-desk")) Transparency.start();
+            System.out.println("Only " + Config.TOOL + " (its own user-data/ keeps only what it uses)");
+        } else {
         synchronized (Store.LOCK) { Accounts.linkMigrated(); }
         Publish.markInterrupted();
         Connections.startHealthChecks();
@@ -85,8 +95,9 @@ public final class Main {
         Watcher.start();
         Builds.start();   // the build queue: a build stopped by the last quit goes first in line again
         Transparency.start();   // saved pictures not yet looked at: with or without a background (once)
-        Store.startAutosave();
         AgentScripts.startWatching();
+        }
+        Store.startAutosave();
         Runtime.getRuntime().addShutdownHook(new Thread(Store::flush));   // Ctrl+C or a normal stop saves what's waiting
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", Config.PORT), 0);
         server.createContext("/", Main::handle);
@@ -123,6 +134,14 @@ public final class Main {
             }
             // clean addresses: /intro is the intro page, /index.html and /intro.html move to them, and every other
             // address without a file extension (/home, /inbox, /<project>/<video>) is a page of the app itself
+            if (path.startsWith("/addons/")) {   // (2026-12-03) an add-on's page files, from its own folder
+                if (!localOnly(ex)) { sendJson(ex, 403, U.obj("error", "Local use only.")); return; }
+                String rest = path.substring("/addons/".length()), id = rest.contains("/") ? rest.substring(0, rest.indexOf('/')) : rest;
+                Path f = AddOns.file(id, rest.contains("/") ? decode(rest.substring(rest.indexOf('/') + 1)) : "");
+                if (f == null) { sendJson(ex, 404, U.obj("error", "Not found")); return; }
+                file(ex, f, List.of(f.getParent()));
+                return;
+            }
             if (path.equals("/index.html")) { redirect(ex, "/"); return; }
             if (path.equals("/intro.html")) { redirect(ex, "/intro"); return; }
             String name = path.equals("/") ? "index.html" : path.equals("/intro") || path.equals("/intro/") ? "intro.html" : path.substring(1);
@@ -159,11 +178,11 @@ public final class Main {
                 || (parts.size() == 4 && parts.get(0).equals("images") && parts.get(2).equals("variants") && last.equals("upload"))   // a variant from the Mac (2026-12-03)
                 || (parts.size() == 3 && parts.get(0).equals("sites") && last.equals("icon"))                                    // a site's own icon
                 || (parts.size() == 2 && parts.get(0).equals("backup") && last.equals("inspect"))                                // a backup to bring back
-                || (parts.size() == 2 && parts.get(0).equals("voice-studio") && last.equals("piece"))                            // a take from the voice studio (2026-12-02)
+                || AddOns.isUpload(method, parts)                                                                               // an add-on's (the voice studio's takes)
                 || (parts.size() == 6 && parts.get(0).equals("reels") && parts.get(4).equals("voice") && last.equals("upload"))  // a scene's voice from the Mac (2026-12-02)
                 || (parts.size() == 5 && List.of("reels", "projects").contains(parts.get(0)) && List.of("images", "story").contains(parts.get(2)) && last.equals("image")));   // a character, place or thing's picture
         if (isUpload) {   // stream files straight to disk instead of into memory
-            Path dir = Config.UD.resolve("downloads");
+            Path dir = uploadsDir();
             Files.createDirectories(dir);
             upload = dir.resolve(".incoming-" + U.hex(6) + ".part");
             try (InputStream in = ex.getRequestBody()) { Files.copy(in, upload, StandardCopyOption.REPLACE_EXISTING); }

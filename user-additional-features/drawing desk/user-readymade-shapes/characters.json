@@ -1,0 +1,390 @@
+{
+  "name": "Characters pack",
+  "for": [
+    "character"
+  ],
+  "order": 1,
+  "note": "Ready-made shapes for the drawing desk: one pack, one file. Each shape's svg is a whole SVG whose groups say which layer they go on (data-desk-layer; empty = the layer you're on); {ID} in a shape is replaced by a fresh id each time it's added.",
+  "categories": [
+    {
+      "name": "Faces",
+      "viewBox": "30 30 140 130",
+      "shapes": [
+        {
+          "name": "Round",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 30 140 130\">\n  <g data-desk-layer=\"head\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#c99567\"/><circle cx=\"55\" cy=\"97\" r=\"9\" fill=\"#c99567\"/><circle cx=\"145\" cy=\"97\" r=\"9\" fill=\"#c99567\"/><circle cx=\"100\" cy=\"92\" r=\"46\" fill=\"#e3ad78\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Oval",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 30 140 130\">\n  <g data-desk-layer=\"head\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#c99567\"/><circle cx=\"61\" cy=\"97\" r=\"9\" fill=\"#c99567\"/><circle cx=\"139\" cy=\"97\" r=\"9\" fill=\"#c99567\"/><ellipse cx=\"100\" cy=\"90\" rx=\"40\" ry=\"50\" fill=\"#e3ad78\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Square",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 30 140 130\">\n  <g data-desk-layer=\"head\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#c99567\"/><circle cx=\"56\" cy=\"97\" r=\"9\" fill=\"#c99567\"/><circle cx=\"144\" cy=\"97\" r=\"9\" fill=\"#c99567\"/><rect x=\"56\" y=\"48\" width=\"88\" height=\"90\" rx=\"26\" fill=\"#e3ad78\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Long",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 30 140 130\">\n  <g data-desk-layer=\"head\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#c99567\"/><circle cx=\"65\" cy=\"92\" r=\"9\" fill=\"#c99567\"/><circle cx=\"135\" cy=\"92\" r=\"9\" fill=\"#c99567\"/><ellipse cx=\"100\" cy=\"88\" rx=\"35\" ry=\"54\" fill=\"#e3ad78\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Pointed chin",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 30 140 130\">\n  <g data-desk-layer=\"head\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#c99567\"/><circle cx=\"57\" cy=\"90\" r=\"9\" fill=\"#c99567\"/><circle cx=\"143\" cy=\"90\" r=\"9\" fill=\"#c99567\"/><path d=\"M56 82 Q56 40 100 40 Q144 40 144 82 Q144 122 100 142 Q56 122 56 82Z\" fill=\"#e3ad78\"/></g>\n</svg>\n"
+        }
+      ]
+    },
+    {
+      "name": "Hair",
+      "viewBox": "30 20 140 150",
+      "shapes": [
+        {
+          "name": "Short",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"head\"><path d=\"M54 94 Q50 38 100 38 Q150 38 146 94 Q138 60 104 58 Q84 70 60 66 Q56 78 54 94Z\" fill=\"#1d1410\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Spiky",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"head\"><path d=\"M54 92 L58 56 L70 66 L74 40 L88 56 L98 32 L108 56 L122 40 L126 66 L140 56 L146 92 Q140 62 100 60 Q60 62 54 92Z\" fill=\"#1d1410\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Side part",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"head\"><path d=\"M54 96 Q50 38 104 40 Q150 42 146 96 Q144 64 120 58 Q96 74 62 68 Q56 80 54 96Z\" fill=\"#1d1410\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Long",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"hair-back\"><path d=\"M50 96 Q46 30 100 34 Q154 30 150 96 L156 210 Q100 232 44 210 Z\" fill=\"#1d1410\"/></g>\n  <g data-desk-layer=\"head\"><path d=\"M54 96 Q52 40 100 40 Q148 40 146 96 Q140 66 100 60 Q64 64 54 96Z\" fill=\"#1d1410\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Bob",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"hair-back\"><path d=\"M48 100 Q44 36 100 36 Q156 36 152 100 L152 138 Q100 148 48 138Z\" fill=\"#1d1410\"/></g>\n  <g data-desk-layer=\"head\"><path d=\"M54 92 Q52 40 100 40 Q148 40 146 92 Q140 70 100 72 Q60 70 54 92Z\" fill=\"#1d1410\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Braid",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"hair-back\"><path d=\"M52 96 Q48 32 100 36 Q152 32 148 96 L150 150 Q100 160 50 150 Z\" fill=\"#1d1410\"/><g fill=\"#1d1410\"><ellipse cx=\"146\" cy=\"150\" rx=\"11\" ry=\"12\"/><ellipse cx=\"144\" cy=\"170\" rx=\"11\" ry=\"12\"/><ellipse cx=\"143\" cy=\"190\" rx=\"11\" ry=\"12\"/><ellipse cx=\"143\" cy=\"210\" rx=\"11\" ry=\"12\"/><ellipse cx=\"144\" cy=\"230\" rx=\"11\" ry=\"12\"/></g><rect x=\"136\" y=\"246\" width=\"16\" height=\"7\" rx=\"3\" fill=\"#d8443c\"/></g>\n  <g data-desk-layer=\"head\"><path d=\"M54 94 Q52 40 100 40 Q148 40 146 94 Q132 60 100 62 Q70 60 54 94Z\" fill=\"#1d1410\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Ponytail",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"hair-back\"><path d=\"M140 70 Q176 84 168 150 Q162 176 150 190 Q156 150 146 110Z\" fill=\"#1d1410\"/></g>\n  <g data-desk-layer=\"head\"><path d=\"M54 94 Q52 40 100 40 Q148 40 146 94 Q136 62 100 62 Q66 62 54 94Z\" fill=\"#1d1410\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Bun",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"head\"><circle cx=\"100\" cy=\"44\" r=\"17\" fill=\"#b9b9b9\"/><path d=\"M54 94 Q52 44 100 44 Q148 44 146 94 Q136 64 100 62 Q64 64 54 94Z\" fill=\"#b9b9b9\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Curly",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"head\"><g fill=\"#1d1410\"><circle cx=\"56\" cy=\"82\" r=\"15\"/><circle cx=\"60.4\" cy=\"66\" r=\"15\"/><circle cx=\"73.6\" cy=\"52\" r=\"15\"/><circle cx=\"91.2\" cy=\"46\" r=\"15\"/><circle cx=\"108.8\" cy=\"46\" r=\"15\"/><circle cx=\"126.4\" cy=\"52\" r=\"15\"/><circle cx=\"139.6\" cy=\"66\" r=\"15\"/><circle cx=\"144\" cy=\"82\" r=\"15\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Bald on top",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"head\"><path d=\"M54 100 Q52 74 64 64 Q60 84 62 104Z M146 100 Q148 74 136 64 Q140 84 138 104Z\" fill=\"#e6e6e6\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Cap",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"head\"><path d=\"M52 78 Q52 32 100 32 Q148 32 148 78Z\" fill=\"#d8443c\"/><rect x=\"40\" y=\"70\" width=\"104\" height=\"11\" rx=\"5\" fill=\"#b8352f\"/></g>\n</svg>\n"
+        }
+      ]
+    },
+    {
+      "name": "Eyes",
+      "viewBox": "66 76 68 36",
+      "shapes": [
+        {
+          "name": "Dots",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"66 76 68 36\">\n  <g data-desk-layer=\"eyes\"><circle cx=\"83\" cy=\"95\" r=\"5\" fill=\"#2b1d14\"/><circle cx=\"117\" cy=\"95\" r=\"5\" fill=\"#2b1d14\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Shiny",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"66 76 68 36\">\n  <g data-desk-layer=\"eyes\"><ellipse cx=\"83\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"85\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"119\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Big",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"66 76 68 36\">\n  <g data-desk-layer=\"eyes\"><ellipse cx=\"83\" cy=\"94\" rx=\"9\" ry=\"11\" fill=\"#fff\"/><ellipse cx=\"117\" cy=\"94\" rx=\"9\" ry=\"11\" fill=\"#fff\"/><ellipse cx=\"84\" cy=\"96\" rx=\"6\" ry=\"8\" fill=\"#3b6fb6\"/><ellipse cx=\"116\" cy=\"96\" rx=\"6\" ry=\"8\" fill=\"#3b6fb6\"/><circle cx=\"84\" cy=\"96\" r=\"3.5\" fill=\"#2b1d14\"/><circle cx=\"116\" cy=\"96\" r=\"3.5\" fill=\"#2b1d14\"/><circle cx=\"86\" cy=\"92\" r=\"2\" fill=\"#fff\"/><circle cx=\"118\" cy=\"92\" r=\"2\" fill=\"#fff\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Happy",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"66 76 68 36\">\n  <g data-desk-layer=\"eyes\"><path d=\"M76 98 Q83 88 90 98 M110 98 Q117 88 124 98\" stroke=\"#2b1d14\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Sleepy",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"66 76 68 36\">\n  <g data-desk-layer=\"eyes\"><ellipse cx=\"83\" cy=\"96\" rx=\"6\" ry=\"5\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"96\" rx=\"6\" ry=\"5\" fill=\"#2b1d14\"/><path d=\"M75 94 Q83 88 91 94 M109 94 Q117 88 125 94\" stroke=\"#e3ad78\" stroke-width=\"5\" fill=\"none\"/></g>\n</svg>\n"
+        }
+      ]
+    },
+    {
+      "name": "Mouths (closed)",
+      "viewBox": "80 106 40 28",
+      "shapes": [
+        {
+          "name": "Smile",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"80 106 40 28\">\n  <g data-desk-layer=\"mouth-closed\"><path d=\"M89 119 Q100 128 111 119\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Straight",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"80 106 40 28\">\n  <g data-desk-layer=\"mouth-closed\"><path d=\"M90 121 H110\" stroke=\"#2b1d14\" stroke-width=\"3\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Grin",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"80 106 40 28\">\n  <g data-desk-layer=\"mouth-closed\"><path d=\"M86 116 Q100 132 114 116 Z\" fill=\"#fff\" stroke=\"#2b1d14\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Smirk",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"80 106 40 28\">\n  <g data-desk-layer=\"mouth-closed\"><path d=\"M90 121 Q102 124 112 115\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+        }
+      ]
+    },
+    {
+      "name": "Mouths (open, talking)",
+      "viewBox": "80 106 40 28",
+      "shapes": [
+        {
+          "name": "Open",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"80 106 40 28\">\n  <g data-desk-layer=\"mouth-open\"><ellipse cx=\"100\" cy=\"121\" rx=\"9\" ry=\"7.5\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"5.5\" ry=\"3\" fill=\"#e46a6a\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Big open",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"80 106 40 28\">\n  <g data-desk-layer=\"mouth-open\"><path d=\"M87 115 Q100 140 113 115 Z\" fill=\"#5e1a1a\"/><path d=\"M88 116 H112\" stroke=\"#fff\" stroke-width=\"3\"/><ellipse cx=\"100\" cy=\"128\" rx=\"6\" ry=\"3\" fill=\"#e46a6a\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Small o",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"80 106 40 28\">\n  <g data-desk-layer=\"mouth-open\"><ellipse cx=\"100\" cy=\"121\" rx=\"5\" ry=\"6\" fill=\"#5e1a1a\"/></g>\n</svg>\n"
+        }
+      ]
+    },
+    {
+      "name": "Expressions",
+      "viewBox": "60 60 80 90",
+      "shapes": [
+        {
+          "name": "Eyebrows: all moods",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 60 80 90\">\n  <g data-desk-layer=\"brows-rest\"><path d=\"M74 80 Q83 75 92 80 M108 80 Q117 75 126 80\" stroke=\"#1d1410\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n  <g data-desk-layer=\"brows-raised\"><path d=\"M74 73 Q83 66 92 72 M108 72 Q117 66 126 73\" stroke=\"#1d1410\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n  <g data-desk-layer=\"brows-angry\"><path d=\"M74 76 L92 83 M108 83 L126 76\" stroke=\"#1d1410\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n  <g data-desk-layer=\"brows-worried\"><path d=\"M74 81 L92 74 M108 74 L126 81\" stroke=\"#1d1410\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Thick eyebrows: all moods",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 60 80 90\">\n  <g data-desk-layer=\"brows-rest\"><path d=\"M74 80 Q83 75 92 80 M108 80 Q117 75 126 80\" stroke=\"#1d1410\" stroke-width=\"5.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n  <g data-desk-layer=\"brows-raised\"><path d=\"M74 73 Q83 66 92 72 M108 72 Q117 66 126 73\" stroke=\"#1d1410\" stroke-width=\"5.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n  <g data-desk-layer=\"brows-angry\"><path d=\"M74 76 L92 83 M108 83 L126 76\" stroke=\"#1d1410\" stroke-width=\"5.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n  <g data-desk-layer=\"brows-worried\"><path d=\"M74 81 L92 74 M108 74 L126 81\" stroke=\"#1d1410\" stroke-width=\"5.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Eyes: all moods",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 60 80 90\">\n  <g data-desk-layer=\"eyes\"><ellipse cx=\"83\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"85\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><ellipse cx=\"117\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"119\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g>\n  <g data-desk-layer=\"eyes-left\"><ellipse cx=\"79.5\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"81.5\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><ellipse cx=\"113.5\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"115.5\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g>\n  <g data-desk-layer=\"eyes-right\"><ellipse cx=\"86.5\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"88.5\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><ellipse cx=\"120.5\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"122.5\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g>\n  <g data-desk-layer=\"eyes-wide\"><ellipse cx=\"83\" cy=\"94\" rx=\"8\" ry=\"9.5\" fill=\"#fff\" stroke=\"#2b1d14\" stroke-width=\"1.6\"/><circle cx=\"83\" cy=\"95\" r=\"4.2\" fill=\"#2b1d14\"/><circle cx=\"84.6\" cy=\"93\" r=\"1.4\" fill=\"#fff\"/><ellipse cx=\"117\" cy=\"94\" rx=\"8\" ry=\"9.5\" fill=\"#fff\" stroke=\"#2b1d14\" stroke-width=\"1.6\"/><circle cx=\"117\" cy=\"95\" r=\"4.2\" fill=\"#2b1d14\"/><circle cx=\"118.6\" cy=\"93\" r=\"1.4\" fill=\"#fff\"/></g>\n  <g data-desk-layer=\"eyes-narrow\"><path d=\"M75 96 Q83 91 91 96 Q83 99 75 96Z\" fill=\"#2b1d14\"/><path d=\"M109 96 Q117 91 125 96 Q117 99 109 96Z\" fill=\"#2b1d14\"/></g>\n  <g data-desk-layer=\"eyes-happy\"><path d=\"M76 98 Q83 88 90 98 M110 98 Q117 88 124 98\" stroke=\"#2b1d14\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n  <g data-desk-layer=\"eyes-closed\"><path d=\"M76 95 Q83 101 90 95 M110 95 Q117 101 124 95\" stroke=\"#2b1d14\" stroke-width=\"3.2\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Mouths: all moods",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 60 80 90\">\n  <g data-desk-layer=\"mouth-closed\"><path d=\"M89 119 Q100 128 111 119\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g>\n  <g data-desk-layer=\"mouth-open\"><ellipse cx=\"100\" cy=\"121\" rx=\"9\" ry=\"7.5\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"5.5\" ry=\"3\" fill=\"#e46a6a\"/></g>\n  <g data-desk-layer=\"mouth-smile\"><path d=\"M84 116 Q100 133 116 116\" stroke=\"#2b1d14\" stroke-width=\"3.2\" fill=\"none\" stroke-linecap=\"round\"/></g>\n  <g data-desk-layer=\"mouth-grin\"><path d=\"M86 116 Q100 132 114 116 Z\" fill=\"#fff\" stroke=\"#2b1d14\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M88 119.5 Q100 122 112 119.5\" stroke=\"#2b1d14\" stroke-width=\"1.2\" fill=\"none\"/></g>\n  <g data-desk-layer=\"mouth-laugh\"><path d=\"M84 114 Q100 142 116 114 Z\" fill=\"#5e1a1a\" stroke=\"#2b1d14\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M87 115.5 H113\" stroke=\"#fff\" stroke-width=\"3.5\"/><ellipse cx=\"100\" cy=\"131\" rx=\"7\" ry=\"4\" fill=\"#e46a6a\"/></g>\n  <g data-desk-layer=\"mouth-angry\"><rect x=\"87\" y=\"115\" width=\"26\" height=\"10\" rx=\"3\" fill=\"#fff\" stroke=\"#2b1d14\" stroke-width=\"2\"/><path d=\"M93.5 115 V125 M100 115 V125 M106.5 115 V125 M87 120 H113\" stroke=\"#2b1d14\" stroke-width=\"1.2\"/></g>\n  <g data-desk-layer=\"mouth-shout\"><path d=\"M84 113 Q100 108 116 113 Q113 141 100 142 Q87 141 84 113Z\" fill=\"#5e1a1a\" stroke=\"#2b1d14\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M86 114 Q100 110 114 114\" stroke=\"#fff\" stroke-width=\"3\" fill=\"none\"/><ellipse cx=\"100\" cy=\"134\" rx=\"8\" ry=\"4.5\" fill=\"#e46a6a\"/></g>\n  <g data-desk-layer=\"mouth-surprised\"><ellipse cx=\"100\" cy=\"122\" rx=\"6.5\" ry=\"8.5\" fill=\"#5e1a1a\" stroke=\"#2b1d14\" stroke-width=\"1.5\"/></g>\n  <g data-desk-layer=\"mouth-frown\"><path d=\"M89 125 Q100 116 111 125\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+        }
+      ]
+    },
+    {
+      "name": "Face details",
+      "viewBox": "50 60 100 96",
+      "shapes": [
+        {
+          "name": "Eyebrows",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><path d=\"M74 80 Q83 75 92 80 M108 80 Q117 75 126 80\" stroke=\"#1d1410\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Cross eyebrows",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><path d=\"M74 76 L92 82 M108 82 L126 76\" stroke=\"#1d1410\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Nose",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><path d=\"M100 99 Q96 108 100 110\" stroke=\"#c99567\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Button nose",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><ellipse cx=\"100\" cy=\"106\" rx=\"5\" ry=\"4\" fill=\"#c99567\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Round glasses",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><g fill=\"none\" stroke=\"#3a3a3a\" stroke-width=\"2.5\"><circle cx=\"83\" cy=\"95\" r=\"12\"/><circle cx=\"117\" cy=\"95\" r=\"12\"/><path d=\"M95 95 H105 M71 93 L58 90 M129 93 L142 90\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Square glasses",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><g fill=\"none\" stroke=\"#3a3a3a\" stroke-width=\"2.5\"><rect x=\"70\" y=\"85\" width=\"26\" height=\"19\" rx=\"4\"/><rect x=\"104\" y=\"85\" width=\"26\" height=\"19\" rx=\"4\"/><path d=\"M96 93 H104 M70 92 L58 89 M130 92 L142 89\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Moustache",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><path d=\"M84 114 Q92 108 100 113 Q108 108 116 114 Q108 118 100 115 Q92 118 84 114Z\" fill=\"#1d1410\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Beard",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><path d=\"M60 104 Q62 146 100 148 Q138 146 140 104 Q126 132 100 132 Q74 132 60 104Z\" fill=\"#1d1410\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Bindi",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><circle cx=\"100\" cy=\"74\" r=\"3\" fill=\"#d8443c\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Rosy cheeks",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><circle cx=\"74\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".35\"/><circle cx=\"126\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".35\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Freckles",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><g fill=\"#9a5a3a\"><circle cx=\"76\" cy=\"106\" r=\"1.4\"/><circle cx=\"80\" cy=\"110\" r=\"1.4\"/><circle cx=\"72\" cy=\"110\" r=\"1.4\"/><circle cx=\"124\" cy=\"106\" r=\"1.4\"/><circle cx=\"120\" cy=\"110\" r=\"1.4\"/><circle cx=\"128\" cy=\"110\" r=\"1.4\"/></g></g>\n</svg>\n"
+        }
+      ]
+    },
+    {
+      "name": "Bodies",
+      "viewBox": "36 136 128 180",
+      "shapes": [
+        {
+          "name": "T-shirt",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 136 128 180\">\n  <g data-desk-layer=\"body\"><rect x=\"62\" y=\"148\" width=\"76\" height=\"108\" rx=\"24\" fill=\"#3f7fd9\"/><path d=\"M86 150 Q100 162 114 150\" stroke=\"#2f62ad\" stroke-width=\"4\" fill=\"none\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Kurta",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 136 128 180\">\n  <g data-desk-layer=\"body\"><rect x=\"62\" y=\"148\" width=\"76\" height=\"160\" rx=\"24\" fill=\"#f2b632\"/><path d=\"M84 150 L100 166 L116 150\" stroke=\"#d8443c\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Dress",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 136 128 180\">\n  <g data-desk-layer=\"body\"><path d=\"M66 152 Q100 140 134 152 L156 300 Q100 314 44 300Z\" fill=\"#e05a8a\"/><path d=\"M66 200 H134\" stroke=\"#fff\" stroke-width=\"4\" opacity=\".6\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Lab coat",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 136 128 180\">\n  <g data-desk-layer=\"body\"><rect x=\"62\" y=\"148\" width=\"76\" height=\"160\" rx=\"24\" fill=\"#f4f6f8\"/><path d=\"M86 150 L100 196 L114 150 Z\" fill=\"#3a6fd8\"/><path d=\"M86 150 L96 200 L92 300 M114 150 L104 200 L108 300\" stroke=\"#c9ced6\" stroke-width=\"2\" fill=\"none\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Hoodie",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 136 128 180\">\n  <g data-desk-layer=\"body\"><path d=\"M76 146 Q100 132 124 146 L120 160 Q100 152 80 160Z\" fill=\"#6a8f3a\"/><rect x=\"62\" y=\"150\" width=\"76\" height=\"110\" rx=\"24\" fill=\"#7aa344\"/><rect x=\"78\" y=\"214\" width=\"44\" height=\"22\" rx=\"8\" fill=\"#6a8f3a\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Robot",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 136 128 180\">\n  <g data-desk-layer=\"body\"><rect x=\"60\" y=\"148\" width=\"80\" height=\"108\" rx=\"8\" fill=\"#9aa3b2\"/><rect x=\"76\" y=\"168\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#3c4a5e\"/><circle cx=\"88\" cy=\"186\" r=\"5\" fill=\"#4fd1c5\"/><circle cx=\"112\" cy=\"186\" r=\"5\" fill=\"#f2c14e\"/></g>\n</svg>\n"
+        }
+      ]
+    },
+    {
+      "name": "Arms (both)",
+      "viewBox": "36 146 128 126",
+      "shapes": [
+        {
+          "name": "Short sleeves",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 146 128 126\">\n  <g data-desk-layer=\"arm-l\"><rect x=\"46\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"45\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#3f7fd9\"/><circle cx=\"54.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g>\n  <g data-desk-layer=\"arm-r\"><rect x=\"137\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"136\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#3f7fd9\"/><circle cx=\"145.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Long sleeves",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 146 128 126\">\n  <g data-desk-layer=\"arm-l\"><rect x=\"46\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"45\" y=\"154\" width=\"19\" height=\"96\" rx=\"9\" fill=\"#3f7fd9\"/><circle cx=\"54.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g>\n  <g data-desk-layer=\"arm-r\"><rect x=\"137\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"136\" y=\"154\" width=\"19\" height=\"96\" rx=\"9\" fill=\"#3f7fd9\"/><circle cx=\"145.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Bare arms",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 146 128 126\">\n  <g data-desk-layer=\"arm-l\"><rect x=\"46\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"45\" y=\"154\" width=\"19\" height=\"20\" rx=\"9\" fill=\"#e3ad78\"/><circle cx=\"54.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g>\n  <g data-desk-layer=\"arm-r\"><rect x=\"137\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"136\" y=\"154\" width=\"19\" height=\"20\" rx=\"9\" fill=\"#e3ad78\"/><circle cx=\"145.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Robot arms",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 146 128 126\">\n  <g data-desk-layer=\"arm-l\"><rect x=\"46\" y=\"154\" width=\"17\" height=\"100\" rx=\"4\" fill=\"#9aa3b2\"/><circle cx=\"54.5\" cy=\"204\" r=\"6\" fill=\"#3c4a5e\"/><rect x=\"44\" y=\"250\" width=\"21\" height=\"14\" rx=\"4\" fill=\"#3c4a5e\"/></g>\n  <g data-desk-layer=\"arm-r\"><rect x=\"137\" y=\"154\" width=\"17\" height=\"100\" rx=\"4\" fill=\"#9aa3b2\"/><circle cx=\"145.5\" cy=\"204\" r=\"6\" fill=\"#3c4a5e\"/><rect x=\"135\" y=\"250\" width=\"21\" height=\"14\" rx=\"4\" fill=\"#3c4a5e\"/></g>\n</svg>\n"
+        }
+      ]
+    },
+    {
+      "name": "Legs (both)",
+      "viewBox": "60 240 80 146",
+      "shapes": [
+        {
+          "name": "Trousers",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 240 80 146\">\n  <g data-desk-layer=\"leg-l\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#4a4f63\"/><path d=\"M75 380 Q75 366 89 366 Q105 366 107 380 Z\" fill=\"#2e2a2a\"/></g>\n  <g data-desk-layer=\"leg-r\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#4a4f63\"/><path d=\"M97 380 Q97 366 111 366 Q127 366 129 380 Z\" fill=\"#2e2a2a\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Shorts",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 240 80 146\">\n  <g data-desk-layer=\"leg-l\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#e3ad78\"/><rect x=\"77\" y=\"246\" width=\"24\" height=\"52\" rx=\"8\" fill=\"#c8a46a\"/><path d=\"M75 380 Q75 366 89 366 Q105 366 107 380 Z\" fill=\"#2e2a2a\"/></g>\n  <g data-desk-layer=\"leg-r\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#e3ad78\"/><rect x=\"99\" y=\"246\" width=\"24\" height=\"52\" rx=\"8\" fill=\"#c8a46a\"/><path d=\"M97 380 Q97 366 111 366 Q127 366 129 380 Z\" fill=\"#2e2a2a\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Boots",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 240 80 146\">\n  <g data-desk-layer=\"leg-l\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#4a4f63\"/><path d=\"M75 380 Q75 366 89 366 Q105 366 107 380 Z\" fill=\"#7a4b2a\"/><rect x=\"77\" y=\"330\" width=\"24\" height=\"44\" rx=\"5\" fill=\"#7a4b2a\"/></g>\n  <g data-desk-layer=\"leg-r\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#4a4f63\"/><path d=\"M97 380 Q97 366 111 366 Q127 366 129 380 Z\" fill=\"#7a4b2a\"/><rect x=\"99\" y=\"330\" width=\"24\" height=\"44\" rx=\"5\" fill=\"#7a4b2a\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Robot legs",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 240 80 146\">\n  <g data-desk-layer=\"leg-l\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"128\" rx=\"4\" fill=\"#9aa3b2\"/><circle cx=\"89\" cy=\"312\" r=\"6\" fill=\"#3c4a5e\"/><rect x=\"73\" y=\"368\" width=\"32\" height=\"12\" rx=\"3\" fill=\"#3c4a5e\"/></g>\n  <g data-desk-layer=\"leg-r\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"128\" rx=\"4\" fill=\"#9aa3b2\"/><circle cx=\"111\" cy=\"312\" r=\"6\" fill=\"#3c4a5e\"/><rect x=\"95\" y=\"368\" width=\"32\" height=\"12\" rx=\"3\" fill=\"#3c4a5e\"/></g>\n</svg>\n"
+        }
+      ]
+    },
+    {
+      "name": "Held items (right hand)",
+      "viewBox": "55 70 190 220",
+      "shapes": [
+        {
+          "name": "Sword",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"55 70 190 220\">\n  <g data-desk-layer=\"held\"><g transform=\"translate(145.5 256) rotate(-165)\"><path d=\"M-5 13 L5 13 L3.5 104 L0 118 L-3.5 104 Z\" fill=\"#d7dde3\" stroke=\"#5f6a75\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M0 16 L0 104\" stroke=\"#fff\" stroke-width=\"1.2\" opacity=\".7\"/><path d=\"M-15 8 Q0 2 15 8 L14 13 Q0 9 -14 13 Z\" fill=\"#d4a62a\" stroke=\"#3a2530\" stroke-width=\"1.3\"/><rect x=\"-4\" y=\"-12\" width=\"8\" height=\"21\" rx=\"3\" fill=\"#4a2c18\" stroke=\"#3a2530\" stroke-width=\"1.2\"/><circle cx=\"0\" cy=\"-15\" r=\"5.5\" fill=\"#d4a62a\" stroke=\"#3a2530\" stroke-width=\"1.3\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Talwar (curved sword)",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"55 70 190 220\">\n  <g data-desk-layer=\"held\"><g transform=\"translate(145.5 256) rotate(-150)\"><path d=\"M-5 10 L5 10 Q16 66 34 116 Q24 112 17 100 Q4 70 -5 10Z\" fill=\"#d7dde3\" stroke=\"#5f6a75\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-15 8 Q0 2 15 8 Q16 12 12 13 Q0 9 -12 13 Q-16 12 -15 8Z\" fill=\"#d4a62a\" stroke=\"#3a2530\" stroke-width=\"1.3\"/><rect x=\"-4\" y=\"-12\" width=\"8\" height=\"20\" rx=\"3\" fill=\"#4a2c18\" stroke=\"#3a2530\" stroke-width=\"1.2\"/><circle cx=\"0\" cy=\"-15\" r=\"6\" fill=\"#d4a62a\" stroke=\"#3a2530\" stroke-width=\"1.3\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Lathi (stick)",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"55 70 190 220\">\n  <g data-desk-layer=\"held\"><g transform=\"translate(145.5 256) rotate(12)\"><rect x=\"-3.5\" y=\"-70\" width=\"7\" height=\"180\" rx=\"3.5\" fill=\"#8b5a2b\" stroke=\"#4a2c18\" stroke-width=\"1.2\"/><rect x=\"-4.5\" y=\"-6\" width=\"9\" height=\"12\" rx=\"2\" fill=\"#c9a05a\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Staff",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"55 70 190 220\">\n  <g data-desk-layer=\"held\"><g transform=\"translate(145.5 256) rotate(0)\"><rect x=\"-3\" y=\"-150\" width=\"6\" height=\"250\" rx=\"3\" fill=\"#7a4b2a\" stroke=\"#4a2c18\" stroke-width=\"1.1\"/><circle cx=\"0\" cy=\"-156\" r=\"9\" fill=\"#d4a62a\" stroke=\"#7a5a12\" stroke-width=\"1.4\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Spear",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"55 70 190 220\">\n  <g data-desk-layer=\"held\"><g transform=\"translate(145.5 256) rotate(0)\"><rect x=\"-2.5\" y=\"-150\" width=\"5\" height=\"240\" rx=\"2.5\" fill=\"#8b5a2b\"/><path d=\"M0 -186 L8 -150 L-8 -150 Z\" fill=\"#cfd6dd\" stroke=\"#5f6a75\" stroke-width=\"1.2\"/><rect x=\"-4\" y=\"-152\" width=\"8\" height=\"5\" fill=\"#d4a62a\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Flag",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"55 70 190 220\">\n  <g data-desk-layer=\"held\"><g transform=\"translate(145.5 256) rotate(0)\"><rect x=\"-2.5\" y=\"-160\" width=\"5\" height=\"200\" rx=\"2.5\" fill=\"#6b4a2a\"/><path d=\"M2 -158 L70 -146 L2 -118 Z\" fill=\"#e8742c\" stroke=\"#a5481a\" stroke-width=\"1.4\"/><circle cx=\"0\" cy=\"-162\" r=\"4\" fill=\"#d4a62a\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Book",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"55 70 190 220\">\n  <g data-desk-layer=\"held\"><g transform=\"translate(145.5 256) rotate(0)\"><rect x=\"-18\" y=\"-6\" width=\"36\" height=\"46\" rx=\"3\" fill=\"#8a2b2b\" stroke=\"#4a1616\" stroke-width=\"1.4\"/><rect x=\"-15\" y=\"-3\" width=\"30\" height=\"40\" rx=\"2\" fill=\"#f4ecd8\"/><rect x=\"-18\" y=\"-6\" width=\"6\" height=\"46\" fill=\"#6e2020\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Diya (lamp)",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"55 70 190 220\">\n  <g data-desk-layer=\"held\"><g transform=\"translate(145.5 256) rotate(0)\"><path d=\"M-16 -10 Q0 6 16 -10 Q12 -2 0 0 Q-12 -2 -16 -10Z\" fill=\"#c4682c\" stroke=\"#7a3a14\" stroke-width=\"1.3\"/><path d=\"M0 -14 Q6 -24 0 -36 Q-6 -24 0 -14Z\" fill=\"#ffb627\"/><path d=\"M0 -17 Q3 -23 0 -29 Q-3 -23 0 -17Z\" fill=\"#fff3b0\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Torch (fire)",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"55 70 190 220\">\n  <g data-desk-layer=\"held\"><g transform=\"translate(145.5 256) rotate(0)\"><rect x=\"-4\" y=\"-40\" width=\"8\" height=\"70\" rx=\"3\" fill=\"#6b4a2a\"/><path d=\"M-9 -40 Q-12 -62 0 -82 Q4 -66 10 -60 Q12 -48 9 -40Z\" fill=\"#ff8c1a\"/><path d=\"M-4 -42 Q-5 -56 1 -68 Q4 -56 5 -42Z\" fill=\"#ffd84d\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Flower",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"55 70 190 220\">\n  <g data-desk-layer=\"held\"><g transform=\"translate(145.5 256) rotate(0)\"><path d=\"M0 0 Q4 -30 0 -60\" stroke=\"#3f8a3a\" stroke-width=\"3\" fill=\"none\"/><g fill=\"#e8507a\"><ellipse cx=\"0\" cy=\"-70\" rx=\"6\" ry=\"10\" transform=\"rotate(0 0 -62)\"/><ellipse cx=\"0\" cy=\"-70\" rx=\"6\" ry=\"10\" transform=\"rotate(72 0 -62)\"/><ellipse cx=\"0\" cy=\"-70\" rx=\"6\" ry=\"10\" transform=\"rotate(144 0 -62)\"/><ellipse cx=\"0\" cy=\"-70\" rx=\"6\" ry=\"10\" transform=\"rotate(216 0 -62)\"/><ellipse cx=\"0\" cy=\"-70\" rx=\"6\" ry=\"10\" transform=\"rotate(288 0 -62)\"/></g><circle cx=\"0\" cy=\"-62\" r=\"5\" fill=\"#ffd34d\"/></g></g>\n</svg>\n"
+        }
+      ]
+    },
+    {
+      "name": "Held items (left hand)",
+      "viewBox": "-45 70 190 220",
+      "shapes": [
+        {
+          "name": "Sword",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-45 70 190 220\">\n  <g data-desk-layer=\"held-l\"><g transform=\"translate(54.5 256) rotate(165) scale(-1 1)\"><path d=\"M-5 13 L5 13 L3.5 104 L0 118 L-3.5 104 Z\" fill=\"#d7dde3\" stroke=\"#5f6a75\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M0 16 L0 104\" stroke=\"#fff\" stroke-width=\"1.2\" opacity=\".7\"/><path d=\"M-15 8 Q0 2 15 8 L14 13 Q0 9 -14 13 Z\" fill=\"#d4a62a\" stroke=\"#3a2530\" stroke-width=\"1.3\"/><rect x=\"-4\" y=\"-12\" width=\"8\" height=\"21\" rx=\"3\" fill=\"#4a2c18\" stroke=\"#3a2530\" stroke-width=\"1.2\"/><circle cx=\"0\" cy=\"-15\" r=\"5.5\" fill=\"#d4a62a\" stroke=\"#3a2530\" stroke-width=\"1.3\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Talwar (curved sword)",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-45 70 190 220\">\n  <g data-desk-layer=\"held-l\"><g transform=\"translate(54.5 256) rotate(150) scale(-1 1)\"><path d=\"M-5 10 L5 10 Q16 66 34 116 Q24 112 17 100 Q4 70 -5 10Z\" fill=\"#d7dde3\" stroke=\"#5f6a75\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-15 8 Q0 2 15 8 Q16 12 12 13 Q0 9 -12 13 Q-16 12 -15 8Z\" fill=\"#d4a62a\" stroke=\"#3a2530\" stroke-width=\"1.3\"/><rect x=\"-4\" y=\"-12\" width=\"8\" height=\"20\" rx=\"3\" fill=\"#4a2c18\" stroke=\"#3a2530\" stroke-width=\"1.2\"/><circle cx=\"0\" cy=\"-15\" r=\"6\" fill=\"#d4a62a\" stroke=\"#3a2530\" stroke-width=\"1.3\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Lathi (stick)",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-45 70 190 220\">\n  <g data-desk-layer=\"held-l\"><g transform=\"translate(54.5 256) rotate(-12) scale(-1 1)\"><rect x=\"-3.5\" y=\"-70\" width=\"7\" height=\"180\" rx=\"3.5\" fill=\"#8b5a2b\" stroke=\"#4a2c18\" stroke-width=\"1.2\"/><rect x=\"-4.5\" y=\"-6\" width=\"9\" height=\"12\" rx=\"2\" fill=\"#c9a05a\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Staff",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-45 70 190 220\">\n  <g data-desk-layer=\"held-l\"><g transform=\"translate(54.5 256) rotate(0) scale(-1 1)\"><rect x=\"-3\" y=\"-150\" width=\"6\" height=\"250\" rx=\"3\" fill=\"#7a4b2a\" stroke=\"#4a2c18\" stroke-width=\"1.1\"/><circle cx=\"0\" cy=\"-156\" r=\"9\" fill=\"#d4a62a\" stroke=\"#7a5a12\" stroke-width=\"1.4\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Spear",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-45 70 190 220\">\n  <g data-desk-layer=\"held-l\"><g transform=\"translate(54.5 256) rotate(0) scale(-1 1)\"><rect x=\"-2.5\" y=\"-150\" width=\"5\" height=\"240\" rx=\"2.5\" fill=\"#8b5a2b\"/><path d=\"M0 -186 L8 -150 L-8 -150 Z\" fill=\"#cfd6dd\" stroke=\"#5f6a75\" stroke-width=\"1.2\"/><rect x=\"-4\" y=\"-152\" width=\"8\" height=\"5\" fill=\"#d4a62a\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Flag",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-45 70 190 220\">\n  <g data-desk-layer=\"held-l\"><g transform=\"translate(54.5 256) rotate(0) scale(-1 1)\"><rect x=\"-2.5\" y=\"-160\" width=\"5\" height=\"200\" rx=\"2.5\" fill=\"#6b4a2a\"/><path d=\"M2 -158 L70 -146 L2 -118 Z\" fill=\"#e8742c\" stroke=\"#a5481a\" stroke-width=\"1.4\"/><circle cx=\"0\" cy=\"-162\" r=\"4\" fill=\"#d4a62a\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Book",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-45 70 190 220\">\n  <g data-desk-layer=\"held-l\"><g transform=\"translate(54.5 256) rotate(0) scale(-1 1)\"><rect x=\"-18\" y=\"-6\" width=\"36\" height=\"46\" rx=\"3\" fill=\"#8a2b2b\" stroke=\"#4a1616\" stroke-width=\"1.4\"/><rect x=\"-15\" y=\"-3\" width=\"30\" height=\"40\" rx=\"2\" fill=\"#f4ecd8\"/><rect x=\"-18\" y=\"-6\" width=\"6\" height=\"46\" fill=\"#6e2020\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Diya (lamp)",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-45 70 190 220\">\n  <g data-desk-layer=\"held-l\"><g transform=\"translate(54.5 256) rotate(0) scale(-1 1)\"><path d=\"M-16 -10 Q0 6 16 -10 Q12 -2 0 0 Q-12 -2 -16 -10Z\" fill=\"#c4682c\" stroke=\"#7a3a14\" stroke-width=\"1.3\"/><path d=\"M0 -14 Q6 -24 0 -36 Q-6 -24 0 -14Z\" fill=\"#ffb627\"/><path d=\"M0 -17 Q3 -23 0 -29 Q-3 -23 0 -17Z\" fill=\"#fff3b0\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Torch (fire)",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-45 70 190 220\">\n  <g data-desk-layer=\"held-l\"><g transform=\"translate(54.5 256) rotate(0) scale(-1 1)\"><rect x=\"-4\" y=\"-40\" width=\"8\" height=\"70\" rx=\"3\" fill=\"#6b4a2a\"/><path d=\"M-9 -40 Q-12 -62 0 -82 Q4 -66 10 -60 Q12 -48 9 -40Z\" fill=\"#ff8c1a\"/><path d=\"M-4 -42 Q-5 -56 1 -68 Q4 -56 5 -42Z\" fill=\"#ffd84d\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Flower",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-45 70 190 220\">\n  <g data-desk-layer=\"held-l\"><g transform=\"translate(54.5 256) rotate(0) scale(-1 1)\"><path d=\"M0 0 Q4 -30 0 -60\" stroke=\"#3f8a3a\" stroke-width=\"3\" fill=\"none\"/><g fill=\"#e8507a\"><ellipse cx=\"0\" cy=\"-70\" rx=\"6\" ry=\"10\" transform=\"rotate(0 0 -62)\"/><ellipse cx=\"0\" cy=\"-70\" rx=\"6\" ry=\"10\" transform=\"rotate(72 0 -62)\"/><ellipse cx=\"0\" cy=\"-70\" rx=\"6\" ry=\"10\" transform=\"rotate(144 0 -62)\"/><ellipse cx=\"0\" cy=\"-70\" rx=\"6\" ry=\"10\" transform=\"rotate(216 0 -62)\"/><ellipse cx=\"0\" cy=\"-70\" rx=\"6\" ry=\"10\" transform=\"rotate(288 0 -62)\"/></g><circle cx=\"0\" cy=\"-62\" r=\"5\" fill=\"#ffd34d\"/></g></g>\n</svg>\n"
+        }
+      ]
+    }
+  ]
+}

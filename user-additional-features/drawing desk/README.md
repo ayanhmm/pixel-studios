@@ -1,0 +1,80 @@
+# 🎨 Drawing desk (an add-on of Pixel Studios)
+
+Draw and change SVG pictures layer by layer: characters with moving parts (or built from a skeleton: simple or
+jointed, with held items and expressions), objects, and scenes with moving elements and a timeline. Its ready-made
+shapes are files in this folder (**user-readymade-shapes/**), read each time the desk opens.
+
+## In Pixel Studios
+
+Keep this folder directly at `Pixel Studios/user-additional-features/drawing desk/` (one level: not in a folder inside it; the studio and `start.sh` look only there) and (re)start the studio. It then opens from:
+
+- **Catalog → Images → ＋ → Make an SVG** (build from a skeleton, draw a character / scene / object, paste SVG code);
+- a picture's **✎ Edit → Drawing desk** (change it; Undo; **＋ Add expressions**);
+- a picture's **✎ Edit → Variants** (**🎨 Draw it**, and 🎨 on a variant);
+- its own page: **/addon/drawing-desk** (your drawings, and a new one).
+
+Without this folder those buttons say how to get it. Your SVGs stay in the Catalog and keep working in scenes (their
+moving parts, movements and variants are the studio's own); only drawing and changing them needs the desk.
+
+## On its own
+
+(Short steps: `user-standalone-launch-instructions.md`.)
+
+`./start.sh` runs Pixel Studios on a private data folder (this folder's own `user-data/`) and opens just the desk's page
+at <http://127.0.0.1:8792/addon/drawing-desk?alone=1> (`./start.sh 8800` for another port; `NO_OPEN=1` not to open the
+browser), with movements and scene previews. ⬇ SVG on a drawing saves it as a file. This folder must sit directly in
+`user-additional-features/`. (There's no double-click page any more: Ayan, 2026-12-03, "standalone via start.sh only".)
+
+**What its `user-data/` keeps** (2026-12-03): only what this tool uses: `settings/`, and once you save, `media/` (your drawings, in `media/images/`)
+and `versions/` (each saved file's earlier versions). `start.sh` starts the studio in tool-only mode
+(`PIXEL_STUDIOS_TOOL=drawing-desk`): no example projects, captions, guides or instructions, and none of the studio's own jobs.
+
+
+## Ready-made shapes (packs)
+
+The shapes in **Ready-made shapes** come from the pack files in **`user-readymade-shapes/`** (one `.json` file per pack), read fresh each time the desk
+opens (inside the studio and with start.sh alike): add, change or remove a pack, then open the desk again. No restart.
+The **?** beside *Ready-made shapes* on the desk says the same in short.
+
+| Pack | For | What |
+|---|---|---|
+| `characters.json` | characters | faces, hair, eyes, mouths, expressions, face details, bodies, arms, legs, held items |
+| `backgrounds.json` | scenes | skies, sun/moon/clouds, far away, middle, ground and water, in front (Build a scene uses **Skies** and **Ground and water**) |
+| `objects.json` | objects | shapes, things |
+| `animals.json` | characters and objects | animal wings, torsos, heads, tails, legs |
+
+A pack is **one file**, `<pack name>.json` (Ayan, 2026-12-03: easy to hand around), with each shape's SVG written
+inside it:
+
+```json
+{ "name": "Mughal era pack", "for": ["scene"], "order": 3, "note": "…",
+  "categories": [ { "name": "Palaces", "viewBox": "0 0 540 960",
+                    "shapes": [ { "name": "Red fort gate",
+                                  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\"><g data-desk-layer=\"middle\">…</g></svg>" } ] } ] }
+```
+
+To share a pack, send its `.json` file; to add one, drop it into `user-readymade-shapes/`.
+
+- `for`: which desks show it: `character`, `scene`, `object` (one or more).
+- `order`: packs are listed by it (smaller first), then by name; categories keep their order in the file.
+- `viewBox`: the category's drawing area (the desk's own: character `0 0 400 600`, scene `0 0 540 960`, object
+  `0 0 400 400`); a shape with `"own_view": true` uses its SVG's own viewBox instead (it's fitted in).
+- `svg`: a whole SVG, written as a JSON string (quotes as `\"`). It puts its pieces in groups that say which layer they go on:
+  `<g data-desk-layer="head">…</g>` (the desk's layer names; empty `""` = the layer you're on). `{ID}` in a shape is
+  replaced by a fresh id each time it's added (for gradients).
+
+A pack or shape that can't be read is left out, and the desk says which (a folder in there is named too: packs are files). Taking away a pack the desk relies on (Skies,
+Ground and water for Build a scene; Expressions for ＋ Add expressions) just leaves that choice empty.
+
+## What's in this folder
+
+| Path | What |
+|---|---|
+| `addon.json` | its id (`drawing-desk`), name, page script and style, server part |
+| `page/drawing-desk.js` | the desk, Make an SVG (skeleton builders), its Edit tab, expressions, its own page; reads the packs as it opens (`deskPacks()`); all the SVG drawing code (also `svgLayers`, `RIG_PARTS`, moved from the studio) |
+| `page/drawing-desk.css` | its styles |
+| `server/DrawingDeskAddOn.java` | `GET /api/drawing-desk/packs`: the packs and their SVGs (built with the studio by run.sh) |
+| `user-readymade-shapes/` | the ready-made shapes, one `.json` file per pack (part of the project) |
+| `start.sh` | using it on its own with the studio's server |
+| `user-standalone-launch-instructions.md` | short steps for opening the desk on its own |
+| `user-data/` | what it keeps when used on its own (yours: not part of the project's history) |

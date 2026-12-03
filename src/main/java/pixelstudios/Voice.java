@@ -188,7 +188,7 @@ final class Voice {
         int defaults = 0;
         for (Object o : U.list(v)) {
             Map<String, Object> x = U.map(o);
-            String badFx = VoiceStudio.effectsError(x.get("effects"));   // (2026-12-02) the voice studio's settings, put on each voice it makes
+            String badFx = VoiceEffects.error(x.get("effects"));   // (2026-12-02) the voice studio's settings, put on each voice it makes
             if (badFx != null) return "“" + U.str(x, "name") + "”: " + badFx;
             for (String k : x.keySet()) if (!List.of("id", "name", "model", "voice", "style", "speed", "language", "default", "note", "effects").contains(k)) return "a voice has id, name, model, voice, style, speed, language, default and note";
             if (U.str(x, "name").isBlank() || U.str(x, "name").length() > 40) return "each voice needs a name of at most 40 characters";
@@ -335,7 +335,7 @@ final class Voice {
                 if (!U.truthy(body, "language") && U.truthy(pv, "language")) body.put("language", U.str(pv, "language"));
                 if (pv.get("speed") instanceof Number n && !body.containsKey("speed_x")) body.put("speed_x", n.doubleValue());
                 body.put("_voice_name", U.str(pv, "name"));
-                if (pv.get("effects") instanceof Map<?, ?> fx && VoiceStudio.hasEffects(U.map(fx))) effects = new LinkedHashMap<>(U.map(fx));
+                if (pv.get("effects") instanceof Map<?, ?> fx && VoiceEffects.any(U.map(fx))) effects = new LinkedHashMap<>(U.map(fx));
             }
             String style = STYLES.contains(U.str(body, "style")) ? U.str(body, "style") : U.str(eff, "voice_style");
             expressive = style.equals("expressive");
@@ -389,8 +389,10 @@ final class Voice {
             ffmpeg(List.of("-f", "concat", "-safe", "0", "-i", listFile.toString(), "-c:a", "pcm_s16le", joined.toString()));
             double dur = Media.duration(joined);
             if (dur <= 0) return Api.Resp.err(502, "The joined voice couldn't be read.");
-            if (effects != null) {   // its voice card's effects (cleaned, pitched, tuned…), before its words are timed
-                Path fxd = VoiceStudio.applyEffects(joined, effects);
+            AddOns.VoiceEffects studio = AddOns.as("voice-studio", AddOns.VoiceEffects.class);
+            boolean fxSkipped = effects != null && studio == null;   // (2026-12-03) the voice studio isn't installed: kept on the card, not applied
+            if (effects != null && studio != null) {   // its voice card's effects (cleaned, pitched, tuned…), before its words are timed
+                Path fxd = studio.apply(joined, effects);
                 Files.move(fxd, joined, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                 dur = Media.duration(joined);
             }
@@ -425,7 +427,8 @@ final class Voice {
                         "model", U.str(e, "id"), "voice", voice, "language", lang, "lines", (long) pcs.size(), "made", U.stamp(), "voice_name", U.str(body, "_voice_name"));
                 if (words != null && !words.isEmpty()) v.put("words", words);
                 v.put("said", saidThen);   // what it said, so Compile can tell when the scene's words changed since
-                if (effects != null) v.put("effects", effects);   // the card's studio effects it was made with
+                if (effects != null && !fxSkipped) v.put("effects", effects);   // the card's studio effects it was made with
+                if (fxSkipped) v.put("effects_skipped", true);   // its card has effects, not put on: the voice studio isn't installed
                 clip.put("voice", v);
                 // (2026-12-01) made again: its Needs remake is done, unless the words changed while it was being made
                 if (saidThen.equals(said(clip))) clip.remove("voice_remake"); else clip.put("voice_remake", true);
@@ -766,9 +769,9 @@ final class Voice {
     static Api.Resp upload(String rid, String cid, Api.Req q) throws IOException, InterruptedException {
         Path name = Path.of(q.filename() == null ? "voice" : q.filename()).getFileName();
         if (q.upload() == null || !Library.AUDIO_EXT.contains(Main.ext(name))) return Api.Resp.err(400, "Choose an audio file (MP3, M4A, WAV, AAC, OGG or FLAC).");
-        Files.createDirectories(VoiceStudio.dir());
-        Path wav = VoiceStudio.dir().resolve("piece-" + U.hex(6) + ".wav");
-        VoiceStudio.toWav(q.upload(), wav);
+        Files.createDirectories(VoiceEffects.dir());
+        Path wav = VoiceEffects.dir().resolve("piece-" + U.hex(6) + ".wav");
+        VoiceEffects.toWav(q.upload(), wav);
         String title;
         synchronized (Store.LOCK) { Map<String, Object> reel = Store.REELS.get(rid); title = reel == null ? "" : U.str(reel, "title"); }
         String n = q.query().getOrDefault("name", "").strip();

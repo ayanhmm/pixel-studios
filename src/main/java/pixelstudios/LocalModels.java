@@ -658,8 +658,12 @@ final class LocalModels {
             catch (IOException e) { return Api.Resp.err(502, "Timing didn't work: " + e.getMessage()); }
             catch (InterruptedException e) { Thread.currentThread().interrupt(); return Api.Resp.err(500, "Interrupted"); }
         }
-        Api.Resp vs = VoiceStudio.route(q);   // 🎙 the voice studio (2026-12-02)
-        if (vs != null) return vs;
+        try {   // (2026-12-03) the add-ons' routes (the voice studio: voice-studio/…), when they're installed
+            Api.Resp ar = AddOns.route(q);
+            if (ar != null) return ar;
+        } catch (Exception e) { return Api.Resp.err(500, "An add-on failed: " + e.getMessage()); }
+        if (q.parts().size() >= 1 && q.parts().get(0).equals("voice-studio") && !AddOns.has("voice-studio"))
+            return Api.Resp.err(404, "The voice studio isn't installed: put its folder (voice studio) into Pixel Studios/user-additional-features/ and restart the studio.");
         if (p.size() != 3 || !p.get(0).equals("local-models") || !q.method().equals("POST")) return null;
         String id = p.get(1);
         if (entry(id) == null) return Api.Resp.err(404, "No such entry.");

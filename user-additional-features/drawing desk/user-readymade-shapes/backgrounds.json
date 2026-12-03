@@ -1,0 +1,154 @@
+{
+  "name": "Backgrounds pack",
+  "for": [
+    "scene"
+  ],
+  "order": 1,
+  "note": "Ready-made shapes for the drawing desk: one pack, one file. Each shape's svg is a whole SVG whose groups say which layer they go on (data-desk-layer; empty = the layer you're on); {ID} in a shape is replaced by a fresh id each time it's added.",
+  "categories": [
+    {
+      "name": "Skies",
+      "viewBox": "0 0 540 960",
+      "shapes": [
+        {
+          "name": "Day sky",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\">\n  <g data-desk-layer=\"sky\"><defs><linearGradient id=\"{ID}\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#6fb3ea\"/><stop offset=\"1\" stop-color=\"#d7ecf8\"/></linearGradient></defs><rect width=\"540\" height=\"960\" fill=\"url(#{ID})\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Sunset",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\">\n  <g data-desk-layer=\"sky\"><defs><linearGradient id=\"{ID}\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#3d2c6b\"/><stop offset=\".55\" stop-color=\"#e7795b\"/><stop offset=\"1\" stop-color=\"#f7c473\"/></linearGradient></defs><rect width=\"540\" height=\"960\" fill=\"url(#{ID})\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Night",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\">\n  <g data-desk-layer=\"sky\"><defs><linearGradient id=\"{ID}\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#070b1f\"/><stop offset=\"1\" stop-color=\"#2b3a75\"/></linearGradient></defs><rect width=\"540\" height=\"960\" fill=\"url(#{ID})\"/><g fill=\"#fff\"><circle cx=\"0\" cy=\"0\" r=\"2\" opacity=\"0.4\"/><circle cx=\"97\" cy=\"53\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"194\" cy=\"106\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"291\" cy=\"159\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"388\" cy=\"212\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"485\" cy=\"265\" r=\"2\" opacity=\"0.9\"/><circle cx=\"42\" cy=\"318\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"139\" cy=\"371\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"236\" cy=\"424\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"333\" cy=\"477\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"430\" cy=\"530\" r=\"2\" opacity=\"0.8\"/><circle cx=\"527\" cy=\"23\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"84\" cy=\"76\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"181\" cy=\"129\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"278\" cy=\"182\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"375\" cy=\"235\" r=\"2\" opacity=\"0.7\"/><circle cx=\"472\" cy=\"288\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"29\" cy=\"341\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"126\" cy=\"394\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"223\" cy=\"447\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"320\" cy=\"500\" r=\"2\" opacity=\"0.6000000000000001\"/><circle cx=\"417\" cy=\"553\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"514\" cy=\"46\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"71\" cy=\"99\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"168\" cy=\"152\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"265\" cy=\"205\" r=\"2\" opacity=\"0.5\"/><circle cx=\"362\" cy=\"258\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"459\" cy=\"311\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"16\" cy=\"364\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"113\" cy=\"417\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"210\" cy=\"470\" r=\"2\" opacity=\"0.4\"/><circle cx=\"307\" cy=\"523\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"404\" cy=\"16\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"501\" cy=\"69\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"58\" cy=\"122\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"155\" cy=\"175\" r=\"2\" opacity=\"0.9\"/><circle cx=\"252\" cy=\"228\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"349\" cy=\"281\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"446\" cy=\"334\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"3\" cy=\"387\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"100\" cy=\"440\" r=\"2\" opacity=\"0.8\"/><circle cx=\"197\" cy=\"493\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"294\" cy=\"546\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"391\" cy=\"39\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"488\" cy=\"92\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"45\" cy=\"145\" r=\"2\" opacity=\"0.7\"/><circle cx=\"142\" cy=\"198\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"239\" cy=\"251\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"336\" cy=\"304\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"433\" cy=\"357\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"530\" cy=\"410\" r=\"2\" opacity=\"0.6000000000000001\"/><circle cx=\"87\" cy=\"463\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"184\" cy=\"516\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"281\" cy=\"9\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"378\" cy=\"62\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"475\" cy=\"115\" r=\"2\" opacity=\"0.5\"/><circle cx=\"32\" cy=\"168\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"129\" cy=\"221\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"226\" cy=\"274\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"323\" cy=\"327\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"420\" cy=\"380\" r=\"2\" opacity=\"0.4\"/><circle cx=\"517\" cy=\"433\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"74\" cy=\"486\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"171\" cy=\"539\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"268\" cy=\"32\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"365\" cy=\"85\" r=\"2\" opacity=\"0.9\"/><circle cx=\"462\" cy=\"138\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"19\" cy=\"191\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"116\" cy=\"244\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"213\" cy=\"297\" r=\"1.2\" opacity=\"0.7\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Room wall",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\">\n  <g data-desk-layer=\"sky\"><rect width=\"540\" height=\"960\" fill=\"#efe3c8\"/><rect y=\"690\" width=\"540\" height=\"14\" fill=\"#c8b48e\"/></g>\n</svg>\n"
+        }
+      ]
+    },
+    {
+      "name": "Sun, moon, clouds",
+      "viewBox": "0 100 540 400",
+      "shapes": [
+        {
+          "name": "Sun",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 100 540 400\">\n  <g data-desk-layer=\"sky\"><circle cx=\"400\" cy=\"230\" r=\"70\" fill=\"#ffd27f\"/><circle cx=\"400\" cy=\"230\" r=\"110\" fill=\"#ffd27f\" opacity=\".25\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Moon",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 100 540 400\">\n  <g data-desk-layer=\"sky\"><circle cx=\"150\" cy=\"220\" r=\"64\" fill=\"#f6ecc8\"/><g fill=\"#e3d6a8\" opacity=\".7\"><circle cx=\"132\" cy=\"206\" r=\"11\"/><circle cx=\"170\" cy=\"238\" r=\"8\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Cloud",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 100 540 400\">\n  <g data-desk-layer=\"sky\"><g fill=\"#fff\" opacity=\".9\"><ellipse cx=\"260\" cy=\"300\" rx=\"80\" ry=\"34\"/><ellipse cx=\"220\" cy=\"284\" rx=\"46\" ry=\"34\"/><ellipse cx=\"300\" cy=\"278\" rx=\"52\" ry=\"40\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Birds",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 100 540 400\">\n  <g data-desk-layer=\"sky\"><g stroke=\"#3b3550\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"><path d=\"M120 250 q12 -12 24 0 q12 -12 24 0\"/><path d=\"M170 220 q12 -12 24 0 q12 -12 24 0\"/><path d=\"M215 262 q12 -12 24 0 q12 -12 24 0\"/></g></g>\n</svg>\n"
+        }
+      ]
+    },
+    {
+      "name": "Far away",
+      "viewBox": "0 260 540 520",
+      "shapes": [
+        {
+          "name": "Mountains",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 260 540 520\">\n  <g data-desk-layer=\"far\"><path d=\"M-20 640 L120 380 L220 520 L330 330 L460 560 L560 440 V700 H-20Z\" fill=\"#6c6a9c\"/><path d=\"M120 380 L150 436 L132 430 L110 446 L96 424Z M330 330 L366 396 L344 386 L322 404 L304 382Z\" fill=\"#fff\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Hills",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 260 540 520\">\n  <g data-desk-layer=\"far\"><path d=\"M-20 650 Q120 520 270 610 T560 600 V720 H-20Z\" fill=\"#7fae6a\"/><path d=\"M-20 700 Q200 600 380 680 T560 660 V760 H-20Z\" fill=\"#5f9455\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "City skyline",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 260 540 520\">\n  <g data-desk-layer=\"far\"><g fill=\"#5c6f8f\"><rect x=\"0\" y=\"400\" width=\"120\" height=\"300\"/><rect x=\"110\" y=\"320\" width=\"90\" height=\"380\"/><rect x=\"195\" y=\"440\" width=\"120\" height=\"260\"/><rect x=\"305\" y=\"280\" width=\"100\" height=\"420\"/><rect x=\"400\" y=\"370\" width=\"140\" height=\"330\"/></g><g fill=\"#fff6c8\" opacity=\".7\"><rect x=\"12\" y=\"360\" width=\"10\" height=\"14\"/><rect x=\"49\" y=\"421\" width=\"10\" height=\"14\"/><rect x=\"86\" y=\"482\" width=\"10\" height=\"14\"/><rect x=\"123\" y=\"543\" width=\"10\" height=\"14\"/><rect x=\"160\" y=\"604\" width=\"10\" height=\"14\"/><rect x=\"197\" y=\"665\" width=\"10\" height=\"14\"/><rect x=\"234\" y=\"406\" width=\"10\" height=\"14\"/><rect x=\"271\" y=\"467\" width=\"10\" height=\"14\"/><rect x=\"308\" y=\"528\" width=\"10\" height=\"14\"/><rect x=\"345\" y=\"589\" width=\"10\" height=\"14\"/><rect x=\"382\" y=\"650\" width=\"10\" height=\"14\"/><rect x=\"419\" y=\"391\" width=\"10\" height=\"14\"/><rect x=\"456\" y=\"452\" width=\"10\" height=\"14\"/><rect x=\"493\" y=\"513\" width=\"10\" height=\"14\"/><rect x=\"530\" y=\"574\" width=\"10\" height=\"14\"/><rect x=\"47\" y=\"635\" width=\"10\" height=\"14\"/><rect x=\"84\" y=\"376\" width=\"10\" height=\"14\"/><rect x=\"121\" y=\"437\" width=\"10\" height=\"14\"/><rect x=\"158\" y=\"498\" width=\"10\" height=\"14\"/><rect x=\"195\" y=\"559\" width=\"10\" height=\"14\"/><rect x=\"232\" y=\"620\" width=\"10\" height=\"14\"/><rect x=\"269\" y=\"361\" width=\"10\" height=\"14\"/><rect x=\"306\" y=\"422\" width=\"10\" height=\"14\"/><rect x=\"343\" y=\"483\" width=\"10\" height=\"14\"/><rect x=\"380\" y=\"544\" width=\"10\" height=\"14\"/><rect x=\"417\" y=\"605\" width=\"10\" height=\"14\"/><rect x=\"454\" y=\"666\" width=\"10\" height=\"14\"/><rect x=\"491\" y=\"407\" width=\"10\" height=\"14\"/><rect x=\"528\" y=\"468\" width=\"10\" height=\"14\"/><rect x=\"45\" y=\"529\" width=\"10\" height=\"14\"/><rect x=\"82\" y=\"590\" width=\"10\" height=\"14\"/><rect x=\"119\" y=\"651\" width=\"10\" height=\"14\"/><rect x=\"156\" y=\"392\" width=\"10\" height=\"14\"/><rect x=\"193\" y=\"453\" width=\"10\" height=\"14\"/><rect x=\"230\" y=\"514\" width=\"10\" height=\"14\"/><rect x=\"267\" y=\"575\" width=\"10\" height=\"14\"/><rect x=\"304\" y=\"636\" width=\"10\" height=\"14\"/><rect x=\"341\" y=\"377\" width=\"10\" height=\"14\"/><rect x=\"378\" y=\"438\" width=\"10\" height=\"14\"/><rect x=\"415\" y=\"499\" width=\"10\" height=\"14\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Sea far away",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 260 540 520\">\n  <g data-desk-layer=\"far\"><rect y=\"560\" width=\"540\" height=\"60\" fill=\"#5a7fa6\"/><path d=\"M0 560 H540\" stroke=\"#a9c3df\" stroke-width=\"3\"/></g>\n</svg>\n"
+        }
+      ]
+    },
+    {
+      "name": "Middle",
+      "viewBox": "60 420 420 320",
+      "shapes": [
+        {
+          "name": "Tree",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 420 420 320\">\n  <g data-desk-layer=\"middle\"><rect x=\"250\" y=\"560\" width=\"26\" height=\"150\" rx=\"6\" fill=\"#7a4b2a\"/><circle cx=\"263\" cy=\"520\" r=\"70\" fill=\"#3f8a4a\"/><circle cx=\"215\" cy=\"560\" r=\"44\" fill=\"#4f9d58\"/><circle cx=\"312\" cy=\"556\" r=\"46\" fill=\"#4f9d58\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Pine trees",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 420 420 320\">\n  <g data-desk-layer=\"middle\"><g fill=\"#2f6b3d\"><path d=\"M120 520 L170 720 H70Z\"/><path d=\"M200 480 L250 680 H150Z\"/><path d=\"M400 540 L450 740 H350Z\"/></g><g fill=\"#5a3a20\"><rect x=\"113\" y=\"720\" width=\"14\" height=\"30\"/><rect x=\"193\" y=\"680\" width=\"14\" height=\"30\"/><rect x=\"393\" y=\"740\" width=\"14\" height=\"30\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "House",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 420 420 320\">\n  <g data-desk-layer=\"middle\"><rect x=\"170\" y=\"540\" width=\"200\" height=\"160\" fill=\"#e8d7b9\"/><path d=\"M150 545 L270 450 L390 545Z\" fill=\"#b8473c\"/><rect x=\"248\" y=\"610\" width=\"44\" height=\"90\" fill=\"#7a4b2a\"/><rect x=\"190\" y=\"580\" width=\"40\" height=\"36\" fill=\"#9fd3ff\" stroke=\"#fff\" stroke-width=\"4\"/><rect x=\"310\" y=\"580\" width=\"40\" height=\"36\" fill=\"#9fd3ff\" stroke=\"#fff\" stroke-width=\"4\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Hut",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 420 420 320\">\n  <g data-desk-layer=\"middle\"><rect x=\"200\" y=\"590\" width=\"140\" height=\"100\" fill=\"#c98b5a\"/><path d=\"M186 594 L270 510 L354 594Z\" fill=\"#7a4b2a\"/><rect x=\"256\" y=\"640\" width=\"28\" height=\"50\" fill=\"#4a2c18\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Palm tree",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 420 420 320\">\n  <g data-desk-layer=\"middle\"><path d=\"M300 700 Q290 600 320 500\" stroke=\"#8a5a32\" stroke-width=\"16\" fill=\"none\"/><g fill=\"#3f8a4a\"><ellipse cx=\"320\" cy=\"500\" rx=\"70\" ry=\"16\" transform=\"rotate(-60 320 500) translate(50 0)\"/><ellipse cx=\"320\" cy=\"500\" rx=\"70\" ry=\"16\" transform=\"rotate(-20 320 500) translate(50 0)\"/><ellipse cx=\"320\" cy=\"500\" rx=\"70\" ry=\"16\" transform=\"rotate(20 320 500) translate(50 0)\"/><ellipse cx=\"320\" cy=\"500\" rx=\"70\" ry=\"16\" transform=\"rotate(60 320 500) translate(50 0)\"/><ellipse cx=\"320\" cy=\"500\" rx=\"70\" ry=\"16\" transform=\"rotate(100 320 500) translate(50 0)\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Street lamp",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 420 420 320\">\n  <g data-desk-layer=\"middle\"><rect x=\"96\" y=\"480\" width=\"10\" height=\"230\" fill=\"#3a3d44\"/><path d=\"M80 480 H122 L114 466 H88Z\" fill=\"#3a3d44\"/><circle cx=\"101\" cy=\"490\" r=\"12\" fill=\"#ffe9a8\"/></g>\n</svg>\n"
+        }
+      ]
+    },
+    {
+      "name": "Ground and water",
+      "viewBox": "0 600 540 360",
+      "shapes": [
+        {
+          "name": "Grass",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 600 540 360\">\n  <g data-desk-layer=\"ground\"><path d=\"M0 690 Q270 650 540 690 V960 H0Z\" fill=\"#5d8f3a\"/><path d=\"M0 760 Q270 720 540 770 V960 H0Z\" fill=\"#4c7a2f\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Sand",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 600 540 360\">\n  <g data-desk-layer=\"ground\"><path d=\"M0 680 Q270 650 540 680 V960 H0Z\" fill=\"#e3c49b\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Sea",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 600 540 360\">\n  <g data-desk-layer=\"ground\"><rect y=\"620\" width=\"540\" height=\"340\" fill=\"#1f4f86\"/><g stroke=\"#8ec0f0\" stroke-width=\"3\" fill=\"none\" opacity=\".5\"><path d=\"M0 650 q16 -8 32 0\"/><path d=\"M83 687 q16 -8 32 0\"/><path d=\"M166 724 q16 -8 32 0\"/><path d=\"M249 761 q16 -8 32 0\"/><path d=\"M332 798 q16 -8 32 0\"/><path d=\"M415 835 q16 -8 32 0\"/><path d=\"M498 872 q16 -8 32 0\"/><path d=\"M81 909 q16 -8 32 0\"/><path d=\"M164 656 q16 -8 32 0\"/><path d=\"M247 693 q16 -8 32 0\"/><path d=\"M330 730 q16 -8 32 0\"/><path d=\"M413 767 q16 -8 32 0\"/><path d=\"M496 804 q16 -8 32 0\"/><path d=\"M79 841 q16 -8 32 0\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Road",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 600 540 360\">\n  <g data-desk-layer=\"ground\"><rect y=\"700\" width=\"540\" height=\"60\" fill=\"#b8b3aa\"/><rect y=\"760\" width=\"540\" height=\"200\" fill=\"#4a4d55\"/><g fill=\"#f2e6b8\"><rect x=\"10\" y=\"852\" width=\"60\" height=\"10\" rx=\"3\"/><rect x=\"130\" y=\"852\" width=\"60\" height=\"10\" rx=\"3\"/><rect x=\"250\" y=\"852\" width=\"60\" height=\"10\" rx=\"3\"/><rect x=\"370\" y=\"852\" width=\"60\" height=\"10\" rx=\"3\"/><rect x=\"490\" y=\"852\" width=\"60\" height=\"10\" rx=\"3\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Floor",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 600 540 360\">\n  <g data-desk-layer=\"ground\"><rect y=\"700\" width=\"540\" height=\"260\" fill=\"#9c7350\"/><g fill=\"#7f5c3f\"><rect y=\"752\" width=\"540\" height=\"2\"/><rect y=\"804\" width=\"540\" height=\"2\"/><rect y=\"856\" width=\"540\" height=\"2\"/><rect y=\"908\" width=\"540\" height=\"2\"/></g></g>\n</svg>\n"
+        }
+      ]
+    },
+    {
+      "name": "In front",
+      "viewBox": "0 780 540 180",
+      "shapes": [
+        {
+          "name": "Bushes",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 780 540 180\">\n  <g data-desk-layer=\"front\"><g fill=\"#3e7a3a\"><circle cx=\"60\" cy=\"900\" r=\"70\"/><circle cx=\"150\" cy=\"920\" r=\"60\"/><circle cx=\"470\" cy=\"910\" r=\"75\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Flowers",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 780 540 180\">\n  <g data-desk-layer=\"front\"><path d=\"M90 880 V940\" stroke=\"#3f8a4a\" stroke-width=\"4\"/><g fill=\"#f2789a\"><circle cx=\"82\" cy=\"880\" r=\"8\"/><circle cx=\"98\" cy=\"880\" r=\"8\"/><circle cx=\"90\" cy=\"872\" r=\"8\"/><circle cx=\"90\" cy=\"888\" r=\"8\"/></g><circle cx=\"90\" cy=\"880\" r=\"6\" fill=\"#f2c14e\"/><path d=\"M150 900 V960\" stroke=\"#3f8a4a\" stroke-width=\"4\"/><g fill=\"#f2789a\"><circle cx=\"142\" cy=\"900\" r=\"8\"/><circle cx=\"158\" cy=\"900\" r=\"8\"/><circle cx=\"150\" cy=\"892\" r=\"8\"/><circle cx=\"150\" cy=\"908\" r=\"8\"/></g><circle cx=\"150\" cy=\"900\" r=\"6\" fill=\"#f2c14e\"/><path d=\"M400 890 V950\" stroke=\"#3f8a4a\" stroke-width=\"4\"/><g fill=\"#f2789a\"><circle cx=\"392\" cy=\"890\" r=\"8\"/><circle cx=\"408\" cy=\"890\" r=\"8\"/><circle cx=\"400\" cy=\"882\" r=\"8\"/><circle cx=\"400\" cy=\"898\" r=\"8\"/></g><circle cx=\"400\" cy=\"890\" r=\"6\" fill=\"#f2c14e\"/><path d=\"M460 870 V930\" stroke=\"#3f8a4a\" stroke-width=\"4\"/><g fill=\"#f2789a\"><circle cx=\"452\" cy=\"870\" r=\"8\"/><circle cx=\"468\" cy=\"870\" r=\"8\"/><circle cx=\"460\" cy=\"862\" r=\"8\"/><circle cx=\"460\" cy=\"878\" r=\"8\"/></g><circle cx=\"460\" cy=\"870\" r=\"6\" fill=\"#f2c14e\"/></g>\n</svg>\n"
+        },
+        {
+          "name": "Fence",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 780 540 180\">\n  <g data-desk-layer=\"front\"><g fill=\"#d9b98a\"><path d=\"M8 960 V840 L22 824 L36 840 V960Z\"/><path d=\"M64 960 V840 L78 824 L92 840 V960Z\"/><path d=\"M120 960 V840 L134 824 L148 840 V960Z\"/><path d=\"M176 960 V840 L190 824 L204 840 V960Z\"/><path d=\"M232 960 V840 L246 824 L260 840 V960Z\"/><path d=\"M288 960 V840 L302 824 L316 840 V960Z\"/><path d=\"M344 960 V840 L358 824 L372 840 V960Z\"/><path d=\"M400 960 V840 L414 824 L428 840 V960Z\"/><path d=\"M456 960 V840 L470 824 L484 840 V960Z\"/><path d=\"M512 960 V840 L526 824 L540 840 V960Z\"/><rect y=\"870\" width=\"540\" height=\"12\"/><rect y=\"920\" width=\"540\" height=\"12\"/></g></g>\n</svg>\n"
+        },
+        {
+          "name": "Rocks",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 780 540 180\">\n  <g data-desk-layer=\"front\"><g fill=\"#8a8f98\"><path d=\"M30 960 Q40 880 110 890 Q170 900 170 960Z\"/><path d=\"M400 960 Q410 900 470 905 Q530 915 530 960Z\"/></g></g>\n</svg>\n"
+        }
+      ]
+    }
+  ]
+}

@@ -269,6 +269,7 @@ public final class Api {
         st.put("watermark_folders", Brand.folders());
         st.put("watermark_fonts", Brand.fontsOut());
         st.put("render_options", Scenes.options());
+        st.put("addons", AddOns.out());   // (2026-12-03) the add-ons installed (user-additional-features/)
         st.put("voice_emotions", Voice.DEFAULT_EMOTIONS);   // the emotion table every project starts with
         st.put("templates", Templates.out());
         st.put("local_models", LocalModels.list());

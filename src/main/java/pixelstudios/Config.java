@@ -20,6 +20,10 @@ public final class Config {
 
     public static Path APP, STATIC, DEFAULTS, SETTINGS_TXT, UD;
     public static int PORT;
+    /** (2026-12-03, Ayan) One add-on on its own (its start.sh: "voice-studio", "drawing-desk"): its user-data/ keeps only
+     *  what that tool uses, so no example projects, captions, guides or instructions, and none of the studio's own jobs. */
+    public static String TOOL = "";
+    public static boolean tool() { return !TOOL.isEmpty(); }
     /** YouTube upload piece size: a multiple of 256 KB (PIXEL_STUDIOS_CHUNK only for tests). */
     public static int CHUNK;
     private static final Map<String, String> VALUES = new LinkedHashMap<>();
@@ -34,6 +38,7 @@ public final class Config {
         DEFAULTS = APP.resolve("defaults");
         SETTINGS_TXT = Path.of(env("PIXEL_STUDIOS_SETTINGS", APP.resolve("settings.txt").toString()));   // override only for tests
         UD = Path.of(env("PIXEL_STUDIOS_DATA", APP.resolve("user-data").toString())).toAbsolutePath().normalize();
+        TOOL = env("PIXEL_STUDIOS_TOOL", "");
         CHUNK = Integer.parseInt(env("PIXEL_STUDIOS_CHUNK", String.valueOf(8 * 1024 * 1024)));
         if (!Files.exists(SETTINGS_TXT)) fail("Missing " + SETTINGS_TXT);
         List<String> lines;

@@ -90,3 +90,4 @@ Worked examples are in the folders on this Mac: `user-data/models/goonj-voice/`,
 ## Rendering a scene waits its turn (2026-12-03)
 
 `POST /reels/<rid>/clips/<cid>/render` waits in the **build queue** (one heavy job at a time: never beside a video build). Scenes go ahead of videos still waiting; the one under way is never stopped. While it waits or is made, `GET /api/builds` lists it as `{kind: "scene", video, clip, scene, state, position, percent?}`. `DELETE /api/builds/<rid>--<cid>` takes a waiting one out of line (its request answers 409); one being made can't be stopped. So don't fire many renders at once expecting them to run together: they queue.
+- **(2026-12-03)** The voice studio is an add-on (`user-additional-features/voice studio/`); recording and uploading a scene's voice through `…/voice/upload` is the studio's own and works without it.

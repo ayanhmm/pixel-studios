@@ -487,7 +487,7 @@ Every list in the Catalog (and Catalog → Images and Audio) is **one list of ca
 
 **Scenes that move** (2026-12-01): a rigged picture added to a scene (★ Your SVGs: a bird, a city with window lights) comes in as a **moving element** (e1, e2…) with its movements. The scene desk's **Movements** tab has **🧩 Elements** (each element's own movements, always on: turn off, speed, amount, add more) and **🎬 Scene timeline** (combine them: each entry an element's movement from a time or after another ends, for some seconds or till the end; ▶ plays it). Saved, the scene keeps them, and when it's a video's place (background) it's drawn live, so its birds flap and its lights flicker behind the characters. **＋ → Build from skeleton → Build a scene**: a sky and the ground to start, then add items (clouds, the sun, hills, houses, trees, your own pictures) and drag them into place; its elements' movements are set up the same way. On the drawing desk, **Edit selected layer** (bottom row) lets only the layer you draw on be touched, and **Other layers** shows, dims or hides the rest.
 
-**Drawing desk** (2026-12-01): **↓ / ↑** send a shape back or bring it forward one step in its layer (⤒ still brings it to the front); **Ready-made shapes** and **Layer you draw on** are dropdowns (each layer with its count of shapes); **Reorder layers** (collapsible) lets you drag layer names up (front) or down (back). A character is saved in that order too (so an animal can have its far legs behind the body and a tail in front); held items stay in their arm and face parts in the head, in their own order there. **🪣 Fill** recolours the one piece you click (Shift-click: its line), only on the layer you're on, so ready-made shapes can be restyled piece by piece. The object and character desks' Ready-made shapes also have **Animal wings, torsos, heads, tails and legs** (from the crow, sparrow, parrot, pigeon, kite, dog, cow, goat and cat; `static/desk-parts.js`): each goes on the layer you're on.
+**Drawing desk** (2026-12-01): **↓ / ↑** send a shape back or bring it forward one step in its layer (⤒ still brings it to the front); **Ready-made shapes** and **Layer you draw on** are dropdowns (each layer with its count of shapes); **Reorder layers** (collapsible) lets you drag layer names up (front) or down (back). A character is saved in that order too (so an animal can have its far legs behind the body and a tail in front); held items stay in their arm and face parts in the head, in their own order there. **🪣 Fill** recolours the one piece you click (Shift-click: its line), only on the layer you're on, so ready-made shapes can be restyled piece by piece. The object and character desks' Ready-made shapes also have **Animal wings, torsos, heads, tails and legs** (from the crow, sparrow, parrot, pigeon, kite, dog, cow, goat and cat; now the drawing desk's `animals pack`): each goes on the layer you're on.
 
 **Templates desk and Video desk** (2026-12-01): the template editor is the **Templates desk** and a video's editor the **Video desk**, each named in its top bar. In the Templates desk the left list is **Template blocks**: only each part's heading, with the block it uses on hover. **"<part> only"** under the screen now plays just that part (every other part turned off: a still background and standing characters, no text, captions, camera move or music), where before it looked the same as the whole template. A project's heading and the dashboards' headings have a soft blue tint, and the other pages' tab bars (Resources, Branding…) a violet one, so they stand apart from the page. Hashtag sets and captions (Resources → Branding) take **tags** like other cards, with a filter by tag (always shown on those pages).
 
@@ -1481,3 +1481,33 @@ The studio checks both sign-ins about 20 seconds after it starts and every 6 hou
 | "javac: command not found" or Java errors on start | Install a JDK 21 or newer (`brew install openjdk@21`), then start again. |
 
 Only this Mac can reach the studio: it listens on `127.0.0.1` and answers only to its own names (`pixelstudios.localhost`, `localhost`, `127.0.0.1`). Requests from other websites are refused. The page can play your videos, but never reads your settings or connection files.
+
+## Add-ons (2026-12-03)
+
+Bigger tools that not every owner needs are **add-ons**: folders in **`Pixel Studios/user-additional-features/`**. The
+studio reads them when it starts: a folder that's there is used; one that isn't leaves the studio without that tool, and
+its buttons show a pop-up saying how to get it (put its folder back, then restart with `./run.sh`, which builds it).
+Both start out installed.
+
+| Add-on | Folder | What it adds | On its own |
+|---|---|---|---|
+| 🎙 **Voice studio** | `voice studio/` | recording voiceovers, editing any voice, a voice card's 🎛 Effects (without it, a card keeps its effects but they aren't put on its voices: the card and the scene's voice say so) | `./start.sh` in its folder (the studio on the voice studio's own `user-data/`, only its page, port 8791) |
+| 🎨 **Drawing desk** | `drawing desk/` | ＋ Make an SVG (skeleton builders, draw a character / scene / object), Edit → Drawing desk, expressions, 🎨 Draw it for variants, its page `/addon/drawing-desk` | `./start.sh` in its folder (the studio on the desk's own `user-data/`, only the desk, port 8792) |
+
+Each folder has its own `README.md`, an `addon.json` (its id, name, server class, page scripts and styles), its page
+files (`page/`), and its server code (`server/`, built with the studio). An add-on's page can also
+open inside the studio at `/addon/<id>`. What an add-on keeps when used on its own is in that add-on's own **`user-data/`**
+folder (like the studio's): yours, and not part of the project's history. It keeps only what that tool uses (settings, and the
+media and versions of what you save): start.sh starts the studio with `PIXEL_STUDIOS_TOOL=<id>`, which skips the
+example projects, captions, guides, instructions and the studio's own jobs.
+
+**Add → Free online libraries** (2026-12-03): in ＋ Add images / audio / videos, the free online libraries (open APIs)
+are one tab with a card each (images: Wikimedia Commons, Openverse, LottieFiles; audio: Openverse; videos: Wikimedia
+Commons); a card opens that library's search, and **← All free libraries** goes back.
+
+**The drawing desk's ready-made shapes** (2026-12-03) are packs in its folder: `drawing desk/user-readymade-shapes/<pack
+name>.json` (one file per pack, each shape's SVG inside it), read each time the desk opens, in the studio or with its start.sh. It comes
+with a characters, a backgrounds, an objects and an animals pack; add your own (a Mughal era pack, a mythology pack) the
+same way (the **?** beside *Ready-made shapes* on the desk says how). The desk's README says how a pack is written. All the
+drawing and building code, and its styles, are in the desk's folder; the studio keeps only what plays, moves and stores
+pictures (Movements, variants, scenes).

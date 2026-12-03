@@ -9,3 +9,6 @@ __pycache__/
 
 # macOS
 .DS_Store
+
+# (2026-12-03) an add-on used on its own keeps what it saves in its own user-data/ folder: left out by "user-data/" above
+user-additional-features/*/user-data/
