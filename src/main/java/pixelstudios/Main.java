@@ -169,7 +169,7 @@ public final class Main {
                 (parts.size() == 5 && parts.get(0).equals("reels") && parts.get(2).equals("clips") && last.equals("upload"))   // a clip's video
                 || (parts.size() == 3 && parts.get(0).equals("projects") && last.equals("picture"))                          // a project's picture
                 || (parts.size() == 3 && parts.get(0).equals("ideas") && last.equals("images"))                              // an idea's picture
-                || (parts.size() == 3 && parts.get(0).equals("watermarks") && last.equals("image"))
+                || (parts.size() == 3 && parts.get(0).equals("watermarks") && last.equals("image"))                            // the watermarks add-on's (without it: its sentence, not "send JSON")
                 || (parts.size() == 4 && parts.get(0).equals("reels") && parts.get(2).equals("thumbnail") && last.equals("upload"))   // a thumbnail
                 || (parts.size() == 3 && parts.get(0).equals("projects") && last.equals("thumbnail"))
                 || (parts.size() == 2 && List.of("audio", "images", "videos").contains(parts.get(0)) && last.equals("upload"))       // Catalog → Audios / Images / Videos

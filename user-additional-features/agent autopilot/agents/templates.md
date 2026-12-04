@@ -141,6 +141,7 @@ For characters with joints (`ps-arm-r` holding a nested `ps-forearm-r`, `ps-leg-
 
 ## 4f. Text and captions as layers, background motion, the Custom layout, variants (2026-12-02/03)
 
+- **The watermark is a template layer** (2026-12-04, needs the watermarks add-on): `cast.layers.watermark` {x?, y? (centre %), size? (1–100), opacity?, z?, hide?} places the video's own watermarks inside scenes made with that template (a low z puts them behind characters); unset, they are stamped on top at Build. Templates only, not a scene's `images.layers`.
 - **Big text and captions are layers** too: `cast.layers.text` and `cast.layers.captions` (a template) or `images.layers.text` / `captions` (a scene) take `{x?, y?, z?, hide?}`: x and y are its **centre** (0–100 % across and down), z its order among the pictures (0–99; behind a picture it's drawn with the camera), hide leaves it out. A scene with its own cast still gets the template's text and caption places.
 - **Background motion belongs to the template:** `bg_motion` (a list of up to 6 of particles, clouds, parallax, snow, rain, fireflies, bokeh, stars, dust, rays, fog, leaves, bubbles, sparkles, glow; Backgrounds → Motion on top). A scene's `bg.motion` wins; `[]` means none in that scene.
 - **The Custom layout** (`layout: "custom-cast"`): no arrangement of its own; every member stands where the cast's Layers put it. Use it when you place each one yourself.

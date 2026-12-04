@@ -349,7 +349,10 @@ final class Builds {
 
     /** What a build needs, copied under the lock. */
     record Plan(String rid, Path dir, String fmt, List<Media.Part> parts, Map<String, Object> sound, List<Map<String, Object>> versions,
-                List<Integer> stepOf, int finishStep, String signature) {}
+                List<Integer> stepOf, int finishStep, String signature) {
+        /** Set to carry watermarks that can't be stamped on (no watermarks add-on). */
+        boolean unmarked() { return AddOns.watermarks() == null && parts.stream().anyMatch(p -> !p.brand().isEmpty()); }
+    }
 
     private static void build(String rid) {
         Plan plan;
@@ -374,7 +377,7 @@ final class Builds {
                 int k = 0;
                 while (k < ends.length - 1 && t >= ends[k]) k++;
                 if (t >= whole - 0.05) Progress.at(rid, plan.finishStep(), "Sound and finishing", share * 0.99);
-                else Progress.at(rid, plan.stepOf().get(k), String.format(java.util.Locale.ROOT, "Scene %d of %d: trimming, cropping, watermark and sound (%.1f of %.1f s made)", k + 1, ends.length, t, whole), share * t / whole);
+                else Progress.at(rid, plan.stepOf().get(k), String.format(java.util.Locale.ROOT, "Scene %d of %d: trimming, cropping%s and sound (%.1f of %.1f s made)", k + 1, ends.length, AddOns.watermarks() == null ? "" : ", watermark", t, whole), share * t / whole);
             });
             check(rid);
             for (int vi = 0; vi < plan.versions().size(); vi++) {   // the same video in each of the project's other formats
@@ -417,6 +420,7 @@ final class Builds {
                 reel.put("final_duration", Media.duration(fin));
                 reel.put("final_built", U.stamp());
                 reel.put("final_stale", changed);   // edited while it built: this build is out of date
+                if (plan.unmarked()) reel.put("final_unmarked", true); else reel.remove("final_unmarked");
                 reel.put("final_format", plan.fmt());
                 reel.put("final_versions", versions);
                 Map<String, Object> cap = U.map(reel.get("captioned"));   // a captioned version made from the old build is out of date
@@ -428,6 +432,7 @@ final class Builds {
                 return;
             }
             Progress.finish(rid, null);
+            if (Brand.unmarked(reel)) Progress.warn(rid, Brand.warning());
             if (changed) Progress.note(rid, "Built, but the video was changed while it was building: compile again for the changes.");
         }
     }
@@ -446,7 +451,7 @@ final class Builds {
             if (U.str(c, "status").equals("ready") && U.truthy(c, "original") && !U.truthy(U.map(c.get("edit")), "skip")) ready.add(c);
         List<Media.Part> parts = new ArrayList<>();
         for (Map<String, Object> c : ready)   // the clip's own crop and watermark win over the video's, which win over the project's
-            parts.add(new Media.Part(Config.UD.resolve(U.str(c, "original")), Brand.crop(project, reel, c), U.num(c, "duration"), Brand.effective(project, reel, c),
+            parts.add(new Media.Part(Config.UD.resolve(U.str(c, "original")), Media.crop(project, reel, c), U.num(c, "duration"), Brand.effective(project, reel, c),
                     U.map(c.get("edit"))));
         Map<String, Object> eff = Scenes.effective(project, reel);
         double voiceVol = eff.get("voice_volume") instanceof Number n ? n.doubleValue() : 100;   // (2026-12-02) the video's voice volume
@@ -469,7 +474,11 @@ final class Builds {
             String label = "Scene " + (i + 1) + (U.truthy(c, "name") ? ": " + U.str(c, "name") : "");
             if (U.truthy(U.map(c.get("edit")), "skip")) steps.add(Progress.step(label, "left out", "left out in the editor"));
             else if (!(U.str(c, "status").equals("ready") && U.truthy(c, "original"))) steps.add(Progress.step(label, "left out", "it has no video yet"));
-            else { if (stepOf != null) stepOf.add(steps.size()); steps.add(Progress.step(label, "waiting", "trimmed, cropped to " + fmt + ", its watermark")); }
+            else {
+                if (stepOf != null) stepOf.add(steps.size());
+                String stamped = AddOns.watermarks() != null ? ", its watermark" : Brand.effective(project, reel, c).isEmpty() ? "" : ", without its watermark";
+                steps.add(Progress.step(label, "waiting", "trimmed, cropped to " + fmt + stamped));
+            }
         }
         steps.add(Progress.step("Sound and finishing", "waiting", "the clips' sound, the voices, music and background music mixed in; the file made ready to post"));
         for (Map<String, Object> v : Model.versions(project)) steps.add(Progress.step(U.str(v, "name") + " version", "waiting", "the same video in that shape, from the originals"));

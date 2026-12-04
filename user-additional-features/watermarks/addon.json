@@ -1,0 +1,7 @@
+{
+  "id": "watermarks",
+  "name": "Watermarks",
+  "what": "Your own watermarks: pictures or lines of text, sorted into folders, placed for every video shape and stamped on at Build. Without this folder the Watermarks page and the watermark panels say that watermarks cannot connect; saved watermarks and settings stay as they are, and videos set to carry some are built without them, with a warning.",
+  "server": "pixelstudios.WatermarksAddOn",
+  "scripts": ["page/watermarks.js"]
+}

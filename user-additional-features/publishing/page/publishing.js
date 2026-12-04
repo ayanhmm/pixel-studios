@@ -207,7 +207,8 @@ function dashRow(pl, acc, r) {
       <div class="muted" style="font-size:12px;margin-top:2px">${avatar(p, 16)}
         ${esc(p?.name || "?")} · ${esc(FORMATS[r.final_format || r.format])}${r.final_duration ? ` · ${esc(r.final_duration)} s` : ""}${x.posted_at ? ` · posted ${esc(fmtDate(x.posted_at))}` : ""}</div>
       ${x.why_not ? `<div class="muted" style="font-size:12px;margin-top:4px">${esc(x.why_not)}</div>` : ""}
-      ${x.state === "not ready" ? `<div class="muted" style="font-size:12px;margin-top:4px">${r.phase === "script" ? "Still a script." : r.final_stale ? "Clips changed since the last build." : `${ready} of ${r.clips.length} clips ready; not built yet.`}</div>` : ""}
+      ${x.state === "posted" ? "" : noMarkNote(r)}
+      ${x.state === "not ready" ? `<div class="muted" style="font-size:12px;margin-top:4px">${r.phase === "script" ? "Still a script." : r.no_watermark && installed("watermarks") ? "Rebuild it first." : r.final_stale ? "Clips changed since the last build." : `${ready} of ${r.clips.length} clips ready; not built yet.`}</div>` : ""}
       ${x.state === "not linked" ? `<div class="muted" style="font-size:12px;margin-top:4px">Its project no longer publishes to ${esc(a?.label || "this account")}.</div>` : ""}
       ${x.error && x.state !== "posted" ? `<div class="err">${esc(x.error)}</div>` : ""}
       ${a?.problem && ["ready", "failed"].includes(x.state) ? `<div class="err">${esc(a.label)} needs reconnecting before this can be uploaded. <a href="#" class="d-reconnect">Reconnect</a></div>` : ""}
@@ -264,7 +265,7 @@ function wireDashRow(pl, acc, r, row) {
     const v = $(".s-at", row).value;
     if (!v) return toast("Pick a day and time.");
     const at = new Date(v).toISOString(), mode = $(`input[name="s-mode-${CSS.escape(r.id)}"]:checked`, row)?.value || "studio";
-    const ask = P.scheduleAsk?.(r, a, at, mode);
+    const ask = [r.no_watermark && `⚠ ${r.no_watermark}`, P.scheduleAsk?.(r, a, at, mode)].filter(Boolean).join("\n\n");
     if (ask && !confirm(ask)) return;
     await act(`Scheduled “${short(r.title)}” for ${a?.label || name} on ${whenText(at)}`, () => call("POST", `${base}/schedule`, { at, mode }),
       () => call("POST", `${base}/schedule`, { cancel: true }), pagePath())
@@ -275,7 +276,7 @@ function wireDashRow(pl, acc, r, row) {
     act(`Cancelled the schedule of “${short(r.title)}”`, () => call("POST", `${base}/schedule`, { cancel: true }), () => call("POST", `${base}/schedule`, { at: was.at, mode: was.mode }), pagePath()).catch(() => {});
   });
   $(".d-upload", row)?.addEventListener("click", async () => {
-    if (!confirm(`Upload "${r.title}" to ${a?.label || name} now (${P.uploadWhat(r, r._x.details)})?`)) return;
+    if (!confirm(`${r.no_watermark ? `⚠ ${r.no_watermark}\n\n` : ""}Upload "${r.title}" to ${a?.label || name} now (${P.uploadWhat(r, r._x.details)})?`)) return;
     await call("POST", `${base}/upload`).then(() => toast("Uploading…")).catch(() => {});
   });
 }

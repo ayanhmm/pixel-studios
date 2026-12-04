@@ -9,7 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * How a video's Compile (Build) is going, for the page's progress bar: {@code GET /reels/<rid>/progress} →
  * {state: idle | running | done | failed, percent, now, steps: [{label, state: waiting | now | done | left out, detail}],
- * started, finished?, error?}. Kept in memory only (the last one per video), and answered outside the studio's lock,
+ * started, finished?, error?, warning?}. Kept in memory only (the last one per video), and answered outside the studio's lock,
  * because a build holds that lock while it runs.
  */
 final class Progress {
@@ -211,6 +211,12 @@ final class Progress {
         p.put("state", "cancelled");
         p.put("now", "Cancelled: the video is as it was before");
         p.put("finished", U.stamp());
+    }
+
+    /** What a finished build should be warned about (made without its watermarks). */
+    static synchronized void warn(String rid, String text) {
+        Map<String, Object> p = NOW.get(rid);
+        if (p != null) p.put("warning", text);
     }
 
     /** A note on a finished build (built, but edited meanwhile). */

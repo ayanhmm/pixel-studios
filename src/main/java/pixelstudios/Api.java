@@ -84,6 +84,7 @@ public final class Api {
             r = network(q);
             if (r != null) return r;
             if (needsPublishing(q)) return Resp.err(404, AddOns.NO_PUBLISH);   // the publishing add-on, or that platform of it, isn't there
+            if (!pp.isEmpty() && pp.get(0).equals("watermarks") && AddOns.watermarks() == null) return Resp.err(404, AddOns.NO_WATERMARKS);
             if (!pp.isEmpty() && (pp.get(0).equals("agent-scripts") || q.is("GET", "docs", "agents"))) return Resp.err(404, AddOns.NO_AGENT);   // the agent autopilot add-on isn't there
             if (q.method().equals("GET") && pp.size() == 2 && pp.get(0).equals("docs")) return Resp.err(404, "No such guide");
             return Resp.err(404, "No route " + q.method() + " /api/" + String.join("/", q.parts()));
@@ -177,9 +178,9 @@ public final class Api {
         st.put("folders", folders());
         List<Object> marks = new ArrayList<>();
         for (Object w : Brand.all()) marks.add(Brand.out(U.map(w)));
-        st.put("watermarks", marks);
-        st.put("watermark_folders", Brand.folders());
-        st.put("watermark_fonts", Brand.fontsOut());
+        st.put("watermarks", marks);   // the saved ones; making and stamping them is the watermarks add-on's
+        st.put("watermark_folders", AddOns.watermarks() == null ? List.of() : AddOns.watermarks().folders());
+        st.put("watermark_fonts", Fonts.out());   // templates' font settings too
         st.put("render_options", Scenes.options());
         st.put("addons", AddOns.out());   // (2026-12-03) the add-ons installed (user-additional-features/)
         st.put("voice_emotions", Voice.DEFAULT_EMOTIONS);   // the emotion table every project starts with
@@ -330,7 +331,6 @@ public final class Api {
         if (r == null) r = projects(q);
         if (r == null) r = reels(q);
         if (r == null) r = Ideas.route(q);
-        if (r == null) r = Brand.route(q);
         if (r == null) r = Extras.libraryRoute(q);
         if (r == null) r = Cards.route(q);   // a project's and a video's video cards
         if (r == null) r = Variants.route(q);   // (2026-12-03) an image's variants

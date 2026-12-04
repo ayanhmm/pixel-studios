@@ -264,6 +264,7 @@ final class Clips {
     static Api.Resp export(String rid, Map<String, Object> body) throws IOException {
         Path src = null, dst, made = null;
         List<Media.Part> parts = null;
+        String warning = null;   // a copy without the watermarks it should have
         int[] size = null;
         double speed;
         synchronized (Store.LOCK) {
@@ -286,12 +287,15 @@ final class Clips {
                 int n = clips.indexOf(c) + 1;
                 dst = freeName(dir, title + " - clip " + n + fast);
                 made = dir.resolve("." + U.hex(6) + ".mp4");
-                parts = List.of(new Media.Part(Config.UD.resolve(U.str(c, "original")), Brand.crop(project, reel, c), U.num(c, "duration"),
+                parts = List.of(new Media.Part(Config.UD.resolve(U.str(c, "original")), Media.crop(project, reel, c), U.num(c, "duration"),
                         Brand.effective(project, reel, c), new java.util.LinkedHashMap<>(U.map(c.get("edit")))));
                 size = Model.SIZES.get(Model.projectFormat(project));
+                if (AddOns.watermarks() == null && !parts.get(0).brand().isEmpty()) warning = "This copy has no watermark: the clip is set to carry one. " + AddOns.NO_WATERMARKS;
             } else {
                 if (!U.truthy(reel, "final")) return Api.Resp.err(400, "Build the video first.");
                 if (U.truthy(reel, "final_stale")) return Api.Resp.err(400, "The clips changed since the last build. Rebuild first, so the copy is current.");
+                if (Brand.stale(reel)) return Api.Resp.err(400, "The last build has no watermark. Rebuild first, so the copy has it.");
+                if (Brand.unmarked(reel)) warning = Brand.warning();
                 String name;
                 if (what.equals("final")) { src = Config.UD.resolve(U.str(reel, "final")); name = title; }
                 else {
@@ -319,7 +323,9 @@ final class Clips {
             if (made != null) U.deleteQuietly(made);
         }
         if (!U.truthy(body, "quiet")) U.run("open", "-R", dst.toString());
-        return Api.Resp.ok(U.obj("file", Store.udRel(dst), "name", dst.getFileName().toString()));
+        Map<String, Object> out = U.obj("file", Store.udRel(dst), "name", dst.getFileName().toString());
+        if (warning != null) out.put("warning", warning);
+        return Api.Resp.ok(out);
     }
 
     static Path freeName(Path dir, String name) {

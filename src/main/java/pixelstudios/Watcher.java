@@ -164,7 +164,8 @@ final class Watcher {
         for (Map<String, Object> p : Store.PROJECTS.values())   // a project's common characters and places
             for (Map<String, Object> x : U.maps(p.get("images")))
                 if (x.get("waiting") instanceof Map) picWait.add(new PicWait(new Story.Owner(null, p), x, null));
-        for (Map<String, Object> w : Store.WATERMARKS.values()) if (w.get("waiting") instanceof Map) picWait.add(new PicWait(null, null, w));
+        if (AddOns.watermarks() != null)   // without the add-on a watermark waiting for a picture stays waiting
+            for (Map<String, Object> w : Store.WATERMARKS.values()) if (w.get("waiting") instanceof Map) picWait.add(new PicWait(null, null, w));
         for (Map<String, Object> im : Store.IMAGES.values()) if (im.get("cutout_wait") instanceof Map) picWait.add(new PicWait(null, im, null, true));   // Remove background on a website
         picWait.sort(Comparator.comparingDouble(PicWait::since));
         waiting.sort(Comparator.comparingDouble(w -> U.num(w.clip(), "waiting_since")));
@@ -191,7 +192,7 @@ final class Watcher {
                     String site = pw.site();
                     if (pw.cutout()) Cutout.keep(pw.item(), f, f.getFileName().toString(), site);
                     else if (pw.item() != null) Story.setPicture(pw.owner(), pw.item(), f, f.getFileName().toString());
-                    else Brand.attachPicture(pw.mark(), f);
+                    else AddOns.watermarks().attachPicture(pw.mark(), f);
                     Sites.record(site, 1);
                     Files.deleteIfExists(f);   // kept as a copy in the studio
                 } catch (IOException | IllegalArgumentException e) {

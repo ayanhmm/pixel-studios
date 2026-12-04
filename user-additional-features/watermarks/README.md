@@ -1,0 +1,35 @@
+# Watermarks (add-on)
+
+Your own watermarks, pictures or lines of text: made and sorted in **Resources → Branding → Watermarks**, added to a
+project, video or clip in its crop and watermark section, and stamped on when videos are built. A folder only loads from
+its proper place; put elsewhere it's ignored.
+
+```
+addon.json                    id "watermarks"
+server/WatermarksAddOn.java   the /api/watermarks routes, folders, a downloaded picture for a waiting watermark
+server/Stamp.java             stamping them on at Build: shapes, places, the ffmpeg filter
+page/watermarks.js            the Watermarks page and editor, the "Your watermarks" panels, drawing them on the crop box
+```
+
+## How to
+
+- **Add a watermark to videos:** Resources → Branding → Watermarks → ＋ (text or picture) → Save watermark; then add it
+  in Edit project → Branding (or a video's, or a clip's, crop and watermark) → Save, and build.
+- **Place a watermark inside scenes:** Catalog → Templates → a template of yours → 📐 Layers → **Watermark**: drag it, set
+  across, down, size and seen, or move it behind characters. It shows your first watermark; each video draws its own there.
+  Once set, the watermarks are drawn into the scene as it is made (Build doesn't stamp them again); after changing a
+  watermark, Compile makes those scenes again. A shape other than the video's own is cut from that picture, mark and all.
+  Left untouched, watermarks are stamped on top at Build.
+- **Remove watermarks:** stop the studio, take this folder out, start with `./run.sh`. The Watermarks entry stays and
+  says "Watermarks cannot connect. Ask the administrator." Videos set to carry watermarks are built without them, with a
+  warning that stays until they're rebuilt with them or set to carry none.
+- **Put it back:** the folder into the same place, then `./run.sh`. Videos built without their watermarks need a rebuild.
+
+## Kept in the studio
+
+Saved watermarks stay in the studio's `user-data/branding/watermarks/` (pictures in `pictures/`) and
+`user-data/branding/watermark-folders.json` (an agreed exception to an add-on keeping its data in its own folder), and
+each project's, video's and clip's choice in its `brand`. The studio itself loads them, backs them up and restores
+them, checks them on import, and restores them from Recently deleted (`Brand.java`). Cropping, the fonts and a site's
+watermark areas (Connections) are the studio's own. A video built without its watermarks has `final_unmarked` in its
+`reel.json`.

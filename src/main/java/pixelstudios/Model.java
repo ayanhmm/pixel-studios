@@ -143,7 +143,7 @@ public final class Model {
     /** Where the video itself is: script, in progress (clips being made / not built), ready (built and current). */
     public static String phase(Map<String, Object> reel) {
         if (U.str(reel, "stage").equals("script")) return "script";
-        if (U.truthy(reel, "final") && !U.truthy(reel, "final_stale")) return "ready";
+        if (U.truthy(reel, "final") && !Brand.stale(reel)) return "ready";
         return "in progress";
     }
 
@@ -202,10 +202,12 @@ public final class Model {
         for (Map<String, Object> c : U.maps(reel.get("clips"))) clips.add(clipOut(reel, c));
         out.put("clips", clips);
         out.put("final_file", U.truthy(reel, "final") ? "user-data/" + U.str(reel, "final") : "");
+        if (Brand.stale(reel)) out.put("final_stale", true);
+        if (Brand.unmarked(reel)) out.put("no_watermark", Brand.warning());   // built without the watermarks it's set to carry
         out.put("audio_effective", Library.audioFor(project(reel), reel));
         out.put("captions_off", Library.captionsOff(reel));
         Map<String, Object> bp = Progress.get(U.str(reel, "id"));   // its build: queued (and where), building (how far), done, failed, cancelled
-        if (!"idle".equals(bp.get("state"))) { Map<String, Object> b = U.obj("state", bp.get("state"), "percent", bp.get("percent"), "now", bp.get("now")); if (bp.get("position") != null) b.put("position", bp.get("position")); if (bp.get("error") != null) b.put("error", bp.get("error")); out.put("build", b); }
+        if (!"idle".equals(bp.get("state"))) { Map<String, Object> b = U.obj("state", bp.get("state"), "percent", bp.get("percent"), "now", bp.get("now")); if (bp.get("position") != null) b.put("position", bp.get("position")); if (bp.get("error") != null) b.put("error", bp.get("error")); if (bp.get("warning") != null && out.containsKey("no_watermark")) b.put("warning", bp.get("warning")); out.put("build", b); }
         out.put("setup", Scenes.effective(project(reel), reel));   // language, voice, subtitles, template, music mood, maker, camera   // no captions: its own choice or its project's   // its own sound, or the project's
         // the finished video in the project's other crop versions (built alongside it), and the versions not made yet
         List<Object> fv = new ArrayList<>(), missing = new ArrayList<>();

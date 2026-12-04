@@ -21,7 +21,7 @@ work/project-instructions/<project-id>.md   (a project's own instructions that a
 work/styles/<cs-id>.json, work/style-headers.json, work/creation-styles.md   (User's instructions → Creation style: the owner's skills, one card per file; the .md lists them all)
 work/bin/<id>/item.json, files/   (Recently deleted: each deleted thing's files at their old paths, until restored or deleted for good)
 work/exports/   (copies you exported: finished videos, formats, single cropped clips, and backups "Pixel Studios backup <date> <time>.zip"; never overwritten; work/exports/.incoming/ holds a backup being brought back, for an hour)
-branding/library/<id>.json (captions and hashtags), branding/watermarks/<id>.json (+ pictures/), branding/watermark-folders.json
+branding/library/<id>.json (captions and hashtags), branding/watermarks/<id>.json (+ pictures/), branding/watermark-folders.json (made and stamped by the watermarks add-on; loaded and backed up by the studio)
 media/audio/<id>.json, media/audio/files/   (Catalog → Audios; files from Openverse also have source, openverse_id, license, license_url, creator, landing, credit)
 media/image-library/<id>.json   (Catalog → Images)
 media/images/projects/ (project pictures), media/images/ideas/, media/images/thumbs/, media/images/library/, media/images/project-images/<project-id>/ (a project's common images), media/images/lottie/ (animation files of saved LottieFiles animations)

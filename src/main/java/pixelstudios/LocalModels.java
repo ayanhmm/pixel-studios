@@ -577,6 +577,12 @@ final class LocalModels {
                     if (sig.matches("[a-z0-9]{1,40}")) U.map(clip.get("rendered")).put("sig", sig);
                     Media.attachFile(reel, clip, tmp, true);
                     tmp = null;
+                    // (2026-12-04) its watermarks were drawn into this very file (a template's watermark layer): not stamped again
+                    if (U.truthy(body, "watermarks_drawn") && clip.get("rendered") != null) {
+                        U.map(clip.get("rendered")).put("marked_file", U.str(clip, "original"));
+                        if (U.str(body, "sig_plain").matches("[a-z0-9]{1,40}")) U.map(clip.get("rendered")).put("sig_plain", U.str(body, "sig_plain"));
+                        Store.saveReel(reel);
+                    }
                     return Api.Resp.ok(Model.clipOut(reel, clip));
                 }
             } catch (Exception ex) {

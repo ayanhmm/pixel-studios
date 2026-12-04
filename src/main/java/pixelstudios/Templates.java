@@ -233,10 +233,10 @@ final class Templates {
         Map<String, Object> c = U.map(v);
         for (String k : c.keySet()) if (!List.of("characters", "things", "layers").contains(k)) return "cast: unknown part '" + k + "'";
         if (c.get("layers") != null) {   // (2026-12-02) the big text's and captions' place in the Layers' order
-            if (!(c.get("layers") instanceof Map)) return "cast.layers is {text?, captions?}";
+            if (!(c.get("layers") instanceof Map)) return "cast.layers is {text?, captions?, watermark?}";
             for (var e : U.map(c.get("layers")).entrySet()) {
-                if (!TEXT_LAYERS.contains(e.getKey())) return "cast.layers: only text and captions";
-                String bad = textLayerError(e.getKey(), e.getValue());
+                if (!TEXT_LAYERS.contains(e.getKey()) && !e.getKey().equals("watermark")) return "cast.layers: only text and captions, and watermark";
+                String bad = e.getKey().equals("watermark") ? watermarkLayerError(e.getValue()) : textLayerError(e.getKey(), e.getValue());
                 if (bad != null) return "cast." + bad;
             }
         }
@@ -433,7 +433,7 @@ final class Templates {
             if (v instanceof Double d && d == Math.floor(d)) shown = String.valueOf(d.longValue());
             if (U.str(s, "type").equals("image")) shown = shown.isEmpty() ? "(none: use the place)" : shown + " (" + U.str(Store.IMAGES.getOrDefault(shown, U.obj()), "name") + ")";
             if (U.str(s, "type").equals("audio")) shown = shown.isEmpty() ? "(none: choose by mood)" : shown + " (" + U.str(Store.AUDIO.getOrDefault(shown, U.obj()), "name") + ")";
-            if (U.str(s, "type").equals("font")) for (String[] f : Brand.FONTS) if (f[0].equals(shown)) shown = f[1];
+            if (U.str(s, "type").equals("font")) for (String[] f : Fonts.ALL) if (f[0].equals(shown)) shown = f[1];
             text = text.replace("{" + k + "}", shown);
         }
         return text;
@@ -585,6 +585,16 @@ final class Templates {
         if (x.get("hide") != null && !(x.get("hide") instanceof Boolean)) return "layers → " + k + " → hide is true or false";
         return null;
     }
+    /** (2026-12-04) A template's watermark layer: {x?, y?: centre, 0–100 %; size?: 1–100 %; opacity?: 0–100; z?: 0–99; hide?}. */
+    static String watermarkLayerError(Object v) {
+        if (!(v instanceof Map)) return "layers → watermark must be an object";
+        Map<String, Object> x = U.map(v);
+        for (String f : x.keySet()) if (!List.of("x", "y", "size", "opacity", "z", "hide").contains(f)) return "layers → watermark: only x, y, size, opacity, z and hide";
+        for (String[] r : new String[][]{{"x", "0", "100"}, {"y", "0", "100"}, {"size", "1", "100"}, {"opacity", "0", "100"}, {"z", "0", "99"}})
+            if (x.get(r[0]) != null && (!(x.get(r[0]) instanceof Number) || !inRange(x.get(r[0]), Double.parseDouble(r[1]), Double.parseDouble(r[2])))) return "layers → watermark → " + r[0] + " is " + r[1] + " to " + r[2];
+        if (x.get("hide") != null && !(x.get("hide") instanceof Boolean)) return "layers → watermark → hide is true or false";
+        return null;
+    }
     static String layersError(Object v) {
         if (v == null) return null;
         if (!(v instanceof Map)) return "layers must be {characters.<n> | things.<n>: {x, y, size, rotate, opacity, z, hide}}";
@@ -707,7 +717,7 @@ final class Templates {
                 }
                 case "colour" -> { if (!(v instanceof String c) || !c.matches("#[0-9a-fA-F]{6}")) return name + " must be a colour like #ffcc00"; }
                 case "select" -> { if (!U.list(s.get("options")).contains(v)) return name + " must be one of " + U.list(s.get("options")); }
-                case "font" -> { if (Brand.FONTS.stream().noneMatch(f -> f[0].equals(String.valueOf(v)))) return name + ": unknown font"; }
+                case "font" -> { if (Fonts.ALL.stream().noneMatch(f -> f[0].equals(String.valueOf(v)))) return name + ": unknown font"; }
                 case "image" -> { if (!"".equals(v) && !Store.IMAGES.containsKey(String.valueOf(v))) return name + ": no such picture in Catalog → Images"; }
                 case "audio" -> { if (!"".equals(v) && !Store.AUDIO.containsKey(String.valueOf(v))) return name + ": no such audio in Catalog → Audios"; }
                 default -> { return name + ": can't be set"; }

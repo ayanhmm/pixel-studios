@@ -59,8 +59,8 @@ final class Extras {
             String color = U.str(tpl, "color").matches("#[0-9a-fA-F]{6}") ? "0x" + U.str(tpl, "color").substring(1) : "white";
             String place = U.str(tpl, "place");
             String y = place.equals("top") ? "60" : place.equals("middle") ? "(h-text_h)/2" : "h-text_h-60";
-            String vf = "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,drawtext=fontfile=" + Brand.q(Brand.font())
-                    + ":textfile=" + Brand.q(text.toString()) + ":expansion=none:fontsize=84:line_spacing=12:fontcolor=" + color
+            String vf = "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,drawtext=fontfile=" + Media.q(Fonts.fallback())
+                    + ":textfile=" + Media.q(text.toString()) + ":expansion=none:fontsize=84:line_spacing=12:fontcolor=" + color
                     + ":box=1:boxcolor=black@0.45:boxborderw=24:x=(w-text_w)/2:y=" + y;
             U.Run r = U.run(List.of("ffmpeg", "-y", "-v", "error", "-i", img.toString(), "-frames:v", "1", "-vf", vf, "-q:v", "3", out.toString()), null);
             if (r.code() != 0 || !Files.exists(out)) throw new IOException(r.err().isEmpty() ? "couldn't make the thumbnail" : U.tail(r.err(), 300));

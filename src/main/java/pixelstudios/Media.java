@@ -33,6 +33,16 @@ final class Media {
     }
 
     // ------------------------------------------------------------ ffmpeg
+    /** The crop that applies to a clip: its own, else its video's ("the same size for every clip"), else the project's. */
+    static Map<String, Object> crop(Map<String, Object> project, Map<String, Object> reel, Map<String, Object> clip) {
+        if (clip != null && U.truthy(clip, "crop")) return U.map(clip.get("crop"));
+        if (reel != null && U.truthy(reel, "crop")) return U.map(reel.get("crop"));
+        return U.map(project == null ? null : project.get("crop"));
+    }
+
+    /** Quoted for an ffmpeg filter option: '…' keeps spaces and colons; a ' inside is closed, escaped and reopened. */
+    static String q(String s) { return "'" + s.replace("'", "'\\''") + "'"; }
+
     static String cropFilter(Map<String, Object> crop, int[] wh) {
         double t = U.num(crop, "top"), b = U.num(crop, "bottom"), l = U.num(crop, "left"), r = U.num(crop, "right");
         return String.format(Locale.ROOT, "crop=iw*%.4f:ih*%.4f:iw*%.4f:ih*%.4f,", (100 - l - r) / 100, (100 - t - b) / 100, l / 100, t / 100)
@@ -149,6 +159,7 @@ final class Media {
         int extra = parts.size();
         List<String> silent = new ArrayList<>();   // extra inputs (silence for clips without sound, watermark pictures), in order
         List<Path> temp = new ArrayList<>();
+        AddOns.Watermarks marks = AddOns.watermarks();   // without it a build is made without them (and says so)
         for (int i = 0; i < parts.size(); i++) {
             Part p = parts.get(i);
             double full = p.duration() > 0 ? p.duration() : Math.max(0.1, duration(p.src()));
@@ -163,11 +174,11 @@ final class Media {
             }
             String cut = keepExpr == null ? String.format(Locale.ROOT, "trim=start=%.3f:end=%.3f,setpts=(PTS-STARTPTS)/%.4f,", s0, s1, sp)
                     : String.format(Locale.ROOT, "fps=30,select='%s',setpts=N/30/TB/%.4f,", keepExpr, sp);
-            if (p.brand() == null || p.brand().isEmpty()) f.append('[').append(i).append(":v:0]").append(cut).append(cropFilter(p.crop(), wh)).append(",setpts=PTS-STARTPTS[v").append(i).append("];");
-            else {   // crop and fit, then stamp the owner's watermarks on the finished picture
+            if (p.brand() == null || p.brand().isEmpty() || marks == null) f.append('[').append(i).append(":v:0]").append(cut).append(cropFilter(p.crop(), wh)).append(",setpts=PTS-STARTPTS[v").append(i).append("];");
+            else {   // crop and fit, then stamp the owner's watermarks on the finished picture (the watermarks add-on)
                 f.append('[').append(i).append(":v:0]").append(cut).append(cropFilter(p.crop(), wh)).append(",setpts=PTS-STARTPTS[c").append(i).append("];");
                 List<String> pic = new ArrayList<>();
-                try { f.append(Brand.filter(p.brand(), wh, "[c" + i + "]", "[v" + i + "]", pic, extra, temp)).append(';'); }
+                try { f.append(marks.filter(p.brand(), wh, "[c" + i + "]", "[v" + i + "]", pic, extra, temp)).append(';'); }
                 catch (IOException e) { throw new UncheckedIOException(e); }
                 silent.addAll(pic);
                 extra += java.util.Collections.frequency(pic, "-i");

@@ -3941,12 +3941,16 @@ const MAX_VERSIONS = 4;
 const mainShapeNote = (fmt) => SHAPES[fmt][0] + (fmt === "landscape" ? " · YouTube videos" : " · Instagram Reels, YouTube Shorts") + " · the project's shape, used for posting";
 const cropSummary = (c = {}) => EDGES.some((k) => Number(c[k] || 0)) ? EDGES.map((k) => `${k} ${+Number(c[k] || 0).toFixed(1)}%`).join(" · ") : "nothing cut off";
 const cropsSummary = (crop, crops = []) => cropSummary(crop) + (crops.length ? ` · +${crops.length} version${crops.length === 1 ? "" : "s"}` : "");
-// ---- Your own watermarks: saved pictures or lines of text, made in Resources → Watermarks and stamped on at Build.
+// ---- Your own watermarks: an add-on (user-additional-features/watermarks/). The studio keeps the saved ones and the
+// settings that name them; making, placing, drawing and stamping them are the add-on's, and fill the places below.
 // A setting lists which go on a video: {marks: [{mark, x?, y?, size?, opacity?}, …]} (what's left out comes from the
 // watermark's own place for the video's shape), {off: true} = none, and "not set" = the same as the level up
 // (clip → video → project). Older settings were one {mark, x, y, size, opacity}; they still work.
-const BRAND_DEFAULT = { x: 85, y: 90, size: 18, opacity: 80 };
-const MAX_MARKS = 6;
+const NO_WATERMARKS = "Watermarks cannot connect. Ask the administrator.";
+const WATERMARKS_DO = "Watermarks are your own marks, pictures or lines of text, stamped on your videos when they're built.";
+const watermarks = () => installed("watermarks") ? addOn("watermarks") : null;   // its page part (null while missing, or loading)
+// A watermark setting as part of what's saved: left out without the add-on, so it stays as it is.
+const brandField = (b) => installed("watermarks") ? { brand: b ?? null } : {};
 const marksList = () => S.watermarks || [];
 const markOf = (id) => marksList().find((m) => m.id === id);
 const brandItems = (b) => !b || b.off ? [] : Array.isArray(b.marks) ? b.marks : b.mark ? [b] : [];
@@ -3957,414 +3961,28 @@ function brandOf(project, reel, clip) {
 }
 const cropOf = (project, reel, clip) => (clip?.crop) || (reel?.crop) || project?.crop || {};
 const brandSummary = (b) => { const xs = brandItems(b).filter((m) => markOf(m.mark)); return xs.length ? xs.map((m) => markOf(m.mark).name).join(", ") : "no watermark"; };
-// The shape closest to a width / height (as the studio picks it at Build), and where a watermark sits on it.
+// The shape closest to a width / height (as the studio picks it at Build).
 const shapeOfRatio = (r) => Object.keys(SHAPES).reduce((best, k) => Math.abs(Math.log(r / SHAPES[k][1])) < Math.abs(Math.log(r / SHAPES[best][1])) ? k : best, "vertical");
-const PLACE_KEYS = ["x", "y", "size", "opacity"];
-function placeFor(item, m, shape) {
-  const own = (m?.places || {})[shape] || {}, gen = m?.place || {};
-  return Object.fromEntries(PLACE_KEYS.map((k) => [k, typeof item?.[k] === "number" ? item[k] : typeof own[k] === "number" ? own[k] : typeof gen[k] === "number" ? gen[k] : BRAND_DEFAULT[k]]));
-}
+// The Mac fonts text is drawn in (templates' font settings, text watermarks).
 const fontOf = (id) => (S.watermark_fonts || []).find((f) => f.id === id) || (S.watermark_fonts || [])[0] || { id: "", name: "Arial Bold", css: "Arial", weight: 700 };
-const TEXT_STYLES = { shadow: "Shadow", outline: "Outline", box: "Dark box", plain: "Plain" };
-// A text watermark in the browser: the same Mac font, colour and style the build uses.
-function markTextCss(m) {
-  const f = fontOf(m.font), st = m.style || "shadow";
-  return `font-family:'${f.css}';font-weight:${f.weight};color:${m.color || "#fff"};`
-    + ({ outline: "-webkit-text-stroke:0.07em #000;paint-order:stroke fill;", box: "background:rgba(0,0,0,.5);padding:.15em .25em;", plain: "" }[st] ?? "text-shadow:0.06em 0.06em 0.08em rgba(0,0,0,.6);");
-}
-const markThumb = (m) => m.kind === "text" ? `<span class="b-thumb" style="${esc(markTextCss(m))};font-size:12px">Aa</span>`
-  : m.file || m._url ? `<img class="b-thumb" src="${esc(m._url || "/" + m.file)}" alt="">` : `<span class="b-thumb">?</span>`;
-// One watermark drawn on a picture: a picture as wide as `size` % of it, text as tall.
-function markEl(m, pl, draggable) {
-  const el = document.createElement("div");
-  el.className = "brand-mark" + (draggable ? " draggable" : "");
-  el.style.cssText = `left:${pl.x}%;top:${pl.y}%;opacity:${pl.opacity / 100};` + (m.kind === "text" ? `font-size:${pl.size}cqh;` : `width:${pl.size}%`);
-  el.innerHTML = m.kind === "text" ? `<span style="${esc(markTextCss(m))}">${esc(m.text || "Your text")}</span>`
-    : m.file || m._url ? `<img src="${esc(m._url || "/" + m.file)}" alt="">` : `<span>${esc(m.name || "Picture")}</span>`;
-  if (draggable) el.dataset.tip = "Drag to move it";
-  return el;
-}
-// Kept inside the picture, as the build does (a mark near an edge sits against it instead of running off).
-function fitInside(el, box) {
-  const b = box.getBoundingClientRect(), r = el.getBoundingClientRect();
-  if (!b.width || !r.width) return;
-  const cx = parseFloat(el.style.left) / 100 * b.width, cy = parseFloat(el.style.top) / 100 * b.height;
-  const x = Math.max(r.width / 2, Math.min(b.width - r.width / 2, cx)), y = Math.max(r.height / 2, Math.min(b.height - r.height / 2, cy));
-  el.style.left = (x / b.width * 100) + "%"; el.style.top = (y / b.height * 100) + "%";
-}
-function dragMark(el, box, onMove) {
-  el.addEventListener("pointerdown", (e) => {   // moving the watermark, not the crop box under it
-    e.preventDefault(); e.stopPropagation(); hideTip();
-    const kr = box.getBoundingClientRect();
-    pointerDrag(el, e, (ev) => {
-      const nx = Math.round(Math.max(0, Math.min(100, (ev.clientX - kr.left) / kr.width * 100)) * 10) / 10;
-      const ny = Math.round(Math.max(0, Math.min(100, (ev.clientY - kr.top) / kr.height * 100)) * 10) / 10;
-      el.style.left = nx + "%"; el.style.top = ny + "%"; fitInside(el, box);
-      onMove?.(nx, ny);
-    });
-  });
-}
-// Every watermark of a setting drawn on a crop box, inside the part that's kept.
-// Editable (draggable): the picked one (sel) can be dragged; clicking another picks it (onPick).
-function drawBrand(ed, b, draggable, onMove, sel = 0, onPick = null) {
-  const keep = $(".crop-keep", ed);
-  if (!keep) return;
-  $$(".brand-mark", keep).forEach((x) => x.remove());
-  const shape = shapeOfRatio(Number(ed.dataset.ratio) || 9 / 16);
-  brandItems(b).forEach((item, i) => {
-    const m = markOf(item.mark);
-    if (!m) return;
-    const live = draggable && (i === sel || !onPick);
-    const el = markEl(m, placeFor(item, m, shape), live);
-    if (draggable && onPick && i !== sel) {
-      el.classList.add("pickable"); el.dataset.tip = `${m.name}: click to pick it`;
-      el.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); onPick(i); });
-    }
-    if (live && onPick) el.classList.add("picked");
-    keep.append(el); fitInside(el, keep);
-    if (live) dragMark(el, keep, (x, y) => onMove?.(i, x, y));
-  });
-}
-const POSITIONS = [["↖", 12, 8], ["↑", 50, 8], ["↗", 88, 8], ["←", 12, 50], ["·", 50, 50], ["→", 88, 50], ["↙", 12, 92], ["↓", 50, 92], ["↘", 88, 92]];
-const posGrid = () => `<div class="b-pos" aria-label="Place">${POSITIONS.map(([g, x, y]) => `<button type="button" class="ghost small" data-pos="${x},${y}" aria-label="Place it ${g}">${g}</button>`).join("")}</div>`;
-// "+ Add a watermark…": the ones outside folders first, then one group per folder.
-function markPicker() {
-  const folders = S.watermark_folders || [], opt = (m) => `<option value="${esc(m.id)}">${m.kind === "text" ? "Aa" : "🖼"} ${esc(m.name)}</option>`;
-  if (!marksList().length) return `<span class="muted" style="font-size:12px">No watermarks yet.</span>`;
-  return `<select class="b-add" aria-label="Add a watermark"><option value="">+ Add a watermark…</option>
-    ${marksList().filter((m) => !folders.includes(m.folder || "")).map(opt).join("")}
-    ${folders.map((f) => { const xs = marksList().filter((m) => m.folder === f); return xs.length ? `<optgroup label="📁 ${esc(f)}">${xs.map(opt).join("")}</optgroup>` : ""; }).join("")}</select>`;
-}
-// The panel on a project, video or clip: which watermarks go on (several allowed), each with its size, see-through-ness
-// and place. Watermarks themselves are made in Resources → Watermarks.
-function brandPanel(b, inheritLabel = "") {
-  const mode = (b === undefined || b === null) && inheritLabel ? "inherit" : b?.off ? "off" : "own";
-  return `<div class="brand-panel">
-    <div class="row" style="gap:8px;align-items:center"><b style="font-size:13px">Your watermarks</b>
-      ${help("Watermarks you made in Resources → Watermarks, stamped on at Build, in this order. Add several if you like. Each starts at its own place for this shape (set in Resources → Watermarks); drag it on the picture, use the arrows, or change its size and opacity to place it differently here. ↺ puts it back at its own place.")}
-      ${inheritLabel ? `<select class="b-mode" aria-label="Whose watermarks"><option value="inherit" ${mode === "inherit" ? "selected" : ""}>${esc(inheritLabel)}</option>
-        <option value="own" ${mode === "own" ? "selected" : ""}>Its own</option><option value="off" ${mode === "off" ? "selected" : ""}>None</option></select>` : ""}</div>
-    <div class="b-list"></div>
-    <div class="row b-addrow" style="gap:8px">${markPicker()}<a href="/watermarks" class="small" data-tip="Make, edit or sort your watermarks into folders">Manage watermarks</a></div>
-  </div>`;
-}
+// The "Your watermarks" panel on a project, video or clip; without the add-on it says so, and the setting is kept.
+const brandPanel = (b, inheritLabel = "") => watermarks()?.panel(b, inheritLabel)
+  ?? `<div class="brand-panel"><b style="font-size:13px">Your watermarks</b><div class="muted no-watermarks" style="font-size:12px">${installed("watermarks") ? "Loading…" : NO_WATERMARKS}</div></div>`;
 // Wire a panel. stageEd = the crop box it's drawn on; panel.value() = the setting (undefined = the level above).
-function wireBrandPanel(panel, stageEd, initial, inherited, onChange = () => {}) {
-  const modeSel = $(".b-mode", panel);
-  let mode = modeSel ? modeSel.value : "own", touched = false;
-  let items = mode === "own" ? brandItems(initial).map((x) => ({ ...x })) : [];
-  let sel = -1;   // the watermark being edited: its controls show and it can be dragged
-  const shape = () => shapeOfRatio(Number(stageEd?.dataset.ratio) || 9 / 16);
-  panel.value = () => {
-    if (!touched) return initial === null ? undefined : initial;
-    if (mode === "inherit") return undefined;
-    if (mode === "off") return { off: true };
-    return { marks: items.map((it) => Object.fromEntries(Object.entries(it).filter(([k, v]) => k === "mark" || (PLACE_KEYS.includes(k) && typeof v === "number")))) };
-  };
-  const row = (it, i, editable) => {
-    const m = markOf(it.mark);
-    if (!m) return "";
-    const pl = placeFor(it, m, shape()), own = PLACE_KEYS.some((k) => typeof it[k] === "number");
-    const open = editable && i === sel;
-    return `<div class="b-row ${open ? "on" : ""} ${editable ? "pickable" : ""}" data-i="${i}" ${editable && !open ? `data-tip="Click to edit it"` : ""}>${markThumb(m)}<span class="b-name">${esc(m.name)}</span>
-      ${editable && !open ? `<span class="muted" style="font-size:11px">${own ? "placed here" : "its own place"} · ${Math.round(pl.size)}%</span>
-        <button type="button" class="mini-btn b-rm" data-tip="Take it off" aria-label="Take it off">${ICON.cross}</button>` : ""}
-      ${open ? `<label class="b-range">Size <input type="range" class="b-size" min="2" max="60" step="1" value="${pl.size}"><span class="b-v">${Math.round(pl.size)}%</span></label>
-        <label class="b-range">Opacity <input type="range" class="b-op" min="5" max="100" step="5" value="${pl.opacity}"><span class="b-v">${Math.round(pl.opacity)}%</span></label>
-        ${posGrid()}
-        ${own ? `<button type="button" class="mini-btn b-back" data-tip="Back to its own place (Resources → Watermarks)" aria-label="Its own place">↺</button>` : `<span class="muted" style="font-size:11px">its own place</span>`}
-        <button type="button" class="mini-btn b-rm" data-tip="Take it off" aria-label="Take it off">${ICON.cross}</button>`
-        : editable ? "" : `<span class="muted" style="font-size:11px">${Math.round(pl.size)}% · ${Math.round(pl.opacity)}% opaque</span>`}</div>`;
-  };
-  const pick = (i) => { sel = i; rows(); };
-  const onMove = (i, x, y) => { Object.assign(items[i], { x, y }); touched = true; rows(false); onChange(); };
-  const redraw = () => drawBrand(stageEd, mode === "own" ? { marks: items } : mode === "inherit" ? inherited : null, mode === "own", onMove, sel, pick);
-  const rows = (draw = true) => {
-    const show = mode === "own" ? items : mode === "inherit" ? brandItems(inherited) : [];
-    $(".b-list", panel).innerHTML = mode === "off" ? `<span class="muted" style="font-size:12px">No watermark.</span>`
-      : show.some((x) => markOf(x.mark)) ? show.map((it, i) => row(it, i, mode === "own")).join("")
-      : `<span class="muted" style="font-size:12px">${mode === "inherit" ? "None there." : "None yet: add one below."}</span>`;
-    $(".b-addrow", panel).hidden = mode === "off" || (mode === "own" && items.length >= MAX_MARKS);
-    if (draw) redraw();
-  };
-  const change = () => { touched = true; rows(); onChange(); };
-  modeSel?.addEventListener("change", () => {
-    mode = modeSel.value;
-    if (mode === "own" && !items.length) items = brandItems(inherited).map((x) => ({ ...x }));
-    change();
-  });
-  panel.addEventListener("change", (e) => {
-    if (!e.target.matches(".b-add") || !e.target.value) return;
-    if (mode !== "own") { items = mode === "inherit" ? brandItems(inherited).map((x) => ({ ...x })) : []; mode = "own"; if (modeSel) modeSel.value = "own"; }
-    items.push({ mark: e.target.value });
-    sel = items.length - 1;
-    e.target.value = "";
-    change();
-  });
-  panel.addEventListener("input", (e) => {
-    const r = e.target.closest(".b-row"), k = e.target.matches(".b-size") ? "size" : e.target.matches(".b-op") ? "opacity" : "";
-    if (!r || !k) return;
-    items[Number(r.dataset.i)][k] = Number(e.target.value);
-    e.target.nextElementSibling.textContent = e.target.value + "%";
-    touched = true; redraw(); onChange();
-  });
-  panel.addEventListener("click", (e) => {
-    const r = e.target.closest(".b-row");
-    if (!r) return;
-    const it = items[Number(r.dataset.i)], pos = e.target.closest("[data-pos]");
-    if (r.classList.contains("pickable") && !r.classList.contains("on") && !e.target.closest(".b-rm")) return pick(Number(r.dataset.i));
-    if (pos) { const [x, y] = pos.dataset.pos.split(",").map(Number); Object.assign(it, { x, y }); change(); }
-    if (e.target.closest(".b-back")) { PLACE_KEYS.forEach((k) => delete it[k]); change(); }
-    if (e.target.closest(".b-rm")) { items.splice(Number(r.dataset.i), 1); sel = -1; change(); }
-  });
-  rows();
+function wireBrandPanel(panel, stageEd, initial, inherited, onChange) {
+  if ($(".no-watermarks", panel)) { panel.value = () => initial ?? undefined; return; }
+  watermarks().wirePanel(panel, stageEd, initial, inherited, onChange);
 }
-
-// ------------------------------------------------------------ Resources → Watermarks: make, edit and sort them
-// Each has its own place for every shape (and may have a different one per shape), used wherever it's added.
-// Pictures are kept in user-data/branding/watermarks/pictures/, apart from the image catalog.
-const WM_TABS = ["vertical", "portrait", "square", "landscape", "pin", "classic"];
-const WM_SORTS = { name: ["Name A–Z", (a, b) => a.name.localeCompare(b.name)], newest: ["Newest first", (a, b) => (b.created || "").localeCompare(a.created || "")],
-  kind: ["Kind", (a, b) => (a.kind || "").localeCompare(b.kind || "") || a.name.localeCompare(b.name)] };
-const WM_FILTERS = { all: ["All", () => true], text: ["Text", (m) => m.kind === "text"], picture: ["Pictures", (m) => m.kind !== "text"], waiting: ["Waiting", (m) => !!m.waiting] };
+const drawBrand = (ed, b, draggable) => watermarks()?.draw(ed, b, draggable);   // a setting's watermarks on a crop box
+// Resources → Branding → Watermarks (and a watermark's own page): the add-on's.
 function renderWatermarks() {
-  if (view.reelId) return renderMarkPage(view.reelId);
-  const folders = S.watermark_folders || [], ctl = cardControls("wm", WM_SORTS, WM_FILTERS, marksList(), (m) => [m.name, m.text, m.folder].join(" "));
-  const list = ctl.list;
-  const card = (m) => `<div class="wm-card" data-wm="${esc(m.id)}" draggable="true" data-tip="Click to edit; drag it into a folder or out of one">
-      <div class="wm-card-pic">${m.waiting ? `<span class="wm-wait">⏳</span>` : m.kind === "text" ? `<span style="${esc(markTextCss(m))};font-size:20px">${esc(m.text || m.name)}</span>`
-        : m.file ? `<img src="/${esc(m.file)}" alt="">` : `<span class="muted">no picture</span>`}</div>
-      <div class="wm-card-name">${esc(m.name)}</div>
-      <div class="muted wm-card-sub">${m.waiting ? `waiting for ${esc(siteOf(m.waiting.site)?.name || m.waiting.site)} <button type="button" class="ghost small wm-cancel">Stop</button>`
-        : m.kind === "text" ? `${esc(fontOf(m.font).name)} · ${esc(TEXT_STYLES[m.style || "shadow"])}` : "picture"}${Object.keys(m.places || {}).length ? ` · ${Object.keys(m.places).length} own place${Object.keys(m.places).length === 1 ? "" : "s"}` : ""}</div>
-      <div class="wm-card-acts"><select class="wm-move" aria-label="Folder" data-tip="Move it to a folder"><option value="">No folder</option>${folders.map((f) => `<option ${f === (m.folder || "") ? "selected" : ""}>${esc(f)}</option>`).join("")}</select>
-        <button type="button" class="danger small icon-only wm-del" data-tip="Delete it" aria-label="Delete">🗑</button></div></div>`;
-  const loose = list.filter((m) => !folders.includes(m.folder || ""));
-  const searching = ctl.searching;
-  $("#main").innerHTML = `
-    <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Watermarks</h2>${help("Make your watermarks here: a picture (a PNG with a see-through background works best) or a line of text in a font, colour and style of your choice, with a live preview. Set where each sits for every video shape. Projects, videos and clips then add them in their Crop & watermark section (several at once if you like). Pictures are kept in user-data/branding/watermarks/pictures/, apart from Catalog → Images.")}</div>
-      <span class="row" style="gap:6px"><button type="button" class="icon-only" id="wm-new" data-tip="New watermark" aria-label="New watermark">＋</button>
-        <button type="button" class="ghost" id="wm-gen" data-tip="Describe a logo and have an image site from Connections draw it">🎨 Make on a site</button>
-        <button type="button" class="ghost icon-btn" id="wm-newfolder" data-tip="New folder" aria-label="New folder">${ICON.folderPlus}</button></span></div></div>
-    ${marksList().length ? ctl.html : ""}
-    <div class="wm-list">
-      ${!marksList().length && !folders.length ? `<div class="empty">No watermarks yet: press <b>＋</b>.</div>` : !list.length ? emptyBox() : ""}
-      <div class="card-grid wm-grid">${loose.map(card).join("")}</div>
-      ${folders.map((f, n) => { const xs = list.filter((m) => m.folder === f); if (searching && !xs.length) return ""; return `<details class="wm-folder" id="wmf-${n}-${esc(f.replace(/[^a-z0-9]+/gi, "-"))}" data-folder="${esc(f)}" ${searching ? "open" : ""}>
-        <summary>📁 <span class="grow">${esc(f)}</span><span class="side-count">${xs.length}</span>
-          <span class="folder-acts"><button type="button" class="mini-btn wmf-rename" data-tip="Rename folder" aria-label="Rename folder">${ICON.pen}</button><button type="button" class="mini-btn wmf-remove" data-tip="Remove folder (its watermarks stay, outside folders)" aria-label="Remove folder">${ICON.cross}</button></span></summary>
-        ${xs.length ? `<div class="card-grid wm-grid">${xs.map(card).join("")}</div>` : `<div class="folder-empty">Empty: drag watermarks here</div>`}</details>`; }).join("")}
-    </div>`;
+  if (watermarks()) return watermarks().list();
+  $("#main").innerHTML = `<div class="card"><h2>Watermarks</h2>${installed("watermarks") ? `<div class="empty">Loading…</div>`   // (its script is on the way)
+    : `<div class="no-agent"><p><b>${NO_WATERMARKS}</b></p><p class="muted">${WATERMARKS_DO}</p></div>`}</div>`;
   pageTabs();
-  ctl.wire();
-  $("#wm-new").onclick = () => go("watermarks", "new");
-  $("#wm-gen").onclick = () => markFromSite();
-  // drag a watermark onto a folder (or onto the list outside folders) to move it
-  const listBox = $(".wm-list");
-  listBox.addEventListener("dragstart", (e) => { const r = e.target.closest?.(".wm-card"); if (!r) return; e.dataTransfer.setData("text/x-wm", r.dataset.wm); e.dataTransfer.effectAllowed = "move"; r.classList.add("dragging"); hideTip(); });
-  listBox.addEventListener("dragend", () => $$(".wm-card.dragging, .drop-on").forEach((x) => x.classList.remove("dragging", "drop-on")));
-  listBox.addEventListener("dragover", (e) => {
-    if (!e.dataTransfer.types.includes("text/x-wm")) return;
-    e.preventDefault();
-    const t = e.target.closest(".wm-folder") || listBox;
-    $$(".drop-on").forEach((x) => x !== t && x.classList.remove("drop-on"));
-    t.classList.add("drop-on");
-    if (t.matches(".wm-folder") && !t.open) { clearTimeout(t._o); t._o = setTimeout(() => { t.open = true; }, 600); }
-  });
-  listBox.addEventListener("drop", (e) => {
-    const id = e.dataTransfer.getData("text/x-wm"), m = markOf(id);
-    if (!m) return;
-    e.preventDefault();
-    const f = e.target.closest(".wm-folder")?.dataset.folder || "";
-    $$(".drop-on").forEach((x) => x.classList.remove("drop-on"));
-    if ((m.folder || "") === f) return;
-    editStep(`Moved the watermark “${m.name}” ${f ? `to “${f}”` : "out of its folder"}`, "watermarks", { id, folder: f }, { id, folder: m.folder || "" }, pagePath(), false).catch(() => {});
-  });
-  $("#wm-newfolder").onclick = () => markFolderDialog();
-  $$(".wmf-rename, .wmf-remove").forEach((b) => b.onclick = (e) => {
-    e.preventDefault(); e.stopPropagation();
-    const f = b.closest(".wm-folder").dataset.folder;
-    if (b.matches(".wmf-rename")) return markFolderDialog(f);
-    const inside = marksList().filter((m) => m.folder === f).map((m) => m.id);
-    act(`Removed the watermark folder “${f}”`, () => call("DELETE", `watermarks/folders/${encodeURIComponent(f)}`),
-      async () => { await call("POST", "watermarks/folders", { name: f }); for (const id of inside) await call("POST", "watermarks", { id, folder: f }); }).catch(() => {});
-  });
-  $$("[data-wm]").forEach((el) => {
-    const m = markOf(el.dataset.wm);
-    el.onclick = (e) => { if (!e.target.closest("select, button")) go("watermarks", m.id); };
-    $(".wm-move", el).onchange = (e) => editStep(`Moved the watermark “${m.name}” ${e.target.value ? `to “${e.target.value}”` : "out of its folder"}`, "watermarks", { id: m.id, folder: e.target.value }, { id: m.id, folder: m.folder || "" }, pagePath(), false).catch(() => {});
-    $(".wm-cancel", el)?.addEventListener("click", () => call("POST", `watermarks/${m.id}/cancel`).catch(() => {}));
-    $(".wm-del", el).onclick = async () => {
-      if (!confirm(`Delete the watermark “${m.name}”? Videos already built keep it; new builds leave it off. It moves to Recently deleted (⚙ ▾), where you can restore it.`)) return;
-      await call("DELETE", `watermarks/${m.id}`).catch(() => null);
-      toast(`Deleted “${m.name}”`);
-    };
-  });
 }
-// 🎨 Make on a site: describe the logo; the prompt is copied and an image site opens. The first picture you download
-// from that site becomes the watermark (white made see-through, if ticked).
-function markFromSite() {
-  const sites = pageSites("images");
-  if (!sites.length) return toast("Add an image site in Catalog → Images first.");
-  modal(`<h2>Make a watermark on a site</h2>
-    <label>Name</label><input name="name" maxlength="40" required placeholder="e.g. Fox logo">
-    <label>Describe it</label><textarea name="desc" rows="3" required placeholder="e.g. a minimal orange fox head, flat vector style"></textarea>
-    <label>Site</label><select name="site">${byPlace(sites, (x) => `<option value="${esc(x.id)}" ${atLimit(x) ? "" : ""}>${esc(x.name)}${limitOf(x) ? ` (${esc(limitText(x))})` : ""}</option>`)}</select>
-    <label>Folder</label><select name="folder"><option value="">No folder</option>${(S.watermark_folders || []).map((f) => `<option>${esc(f)}</option>`).join("")}</select>
-    <label class="check"><input type="checkbox" name="see_through" checked> Make white see-through (image sites rarely give a transparent background)</label>
-    <div class="muted" style="font-size:12px;margin-top:6px">The prompt is copied and the site opens. Make the picture there and download it: the first picture downloaded from that site becomes this watermark.</div>
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Copy prompt &amp; open the site</button></div>`,
-  async (fd) => {
-    const name = String(fd.get("name") || "").trim(), desc = String(fd.get("desc") || "").trim(), site = siteOf(fd.get("site"));
-    if (!name || !desc || !site) return false;
-    if (!okAtLimit(site)) return false;
-    const prompt = `Logo for a video watermark: ${desc}. Centred, simple shapes, bold and readable when small, on a plain pure white background, no text unless asked, no frame.`;
-    let id = "";
-    try {
-      await act(`Started making the watermark “${name}” on ${site.name}`, async () => {
-        const w = await call("POST", "watermarks", { name, kind: "picture", folder: String(fd.get("folder") || "") }); id = w.id;
-        await call("POST", `watermarks/${id}/await`, { site: site.id, see_through: fd.get("see_through") === "on" });
-      }, () => call("DELETE", `watermarks/${id}`));
-    } catch { return false; }
-    await copyToast(prompt, `Prompt copied: paste it into ${site.name}, then download the picture`, "Couldn't copy the prompt");
-    openSite(site);
-  });
-}
-function markFolderDialog(old = "") {
-  nameDialog({ title: old ? "Rename folder" : "New watermark folder", old, ok: old ? "Rename" : "Create folder",
-    save: (name) => old ? act(`Renamed the watermark folder “${old}” to “${name}”`, () => call("POST", "watermarks/folders", { name, from: old }), () => call("POST", "watermarks/folders", { name: old, from: name })).then(() => true)
-      : act(`Made the watermark folder “${name}”`, () => call("POST", "watermarks/folders", { name }), () => call("DELETE", `watermarks/folders/${encodeURIComponent(name)}`)).then(() => true) });
-}
-// Make or edit one watermark on a page of its own (/watermarks/<id> or /watermarks/new), laid out like the video editor:
-// the form on the left, a large preview canvas in the middle with the shapes above it, its place on the right. Text uses
-// the same Mac font the build uses, so what you see is what's stamped. Its place: one for every shape, and optionally its
-// own for a shape ("Only for this shape"). Changes wait in memory (WMED) until Save, so a redraw or a visit elsewhere keeps them.
-const WMED = { id: "", st: null, file: null, tab: "vertical", dirty: false };
-function renderMarkPage(id) {
-  const m = id === "new" ? null : markOf(id);
-  if (id !== "new" && !m) { $("#main").innerHTML = `<div class="empty">That watermark isn't here any more. <a href="/watermarks">Back to the watermarks</a></div>`; return; }
-  const fonts = S.watermark_fonts || [];
-  if (WMED.id !== id || !WMED.st) Object.assign(WMED, { id, file: null, tab: "vertical", dirty: false,
-    st: m ? { ...m, place: { ...BRAND_DEFAULT, ...(m.place || {}) }, places: JSON.parse(JSON.stringify(m.places || {})) }
-      : { kind: "text", name: "", text: "", color: "#ffffff", font: fonts[0]?.id || "", style: "shadow", folder: "", place: { ...BRAND_DEFAULT, size: 5 }, places: {} } });
-  const st = WMED.st;
-  $("#main").innerHTML = `<div class="wm-page ${WMED.dirty ? "dirty" : ""}">
-    <div class="re-top">
-      <a href="/watermarks" class="re-back" data-tip="Back to the watermarks">←</a>
-      <input class="re-title we-name" maxlength="40" value="${esc(st.name)}" placeholder="Name, e.g. My logo" aria-label="Name">
-      <span class="badge">${m ? "editing" : "new"}</span><span class="grow"></span>
-      <span class="muted we-state" style="font-size:12px">${WMED.dirty ? "not saved yet" : ""}</span>
-      ${m ? `<button type="button" class="danger small icon-only we-del" data-tip="Delete it" aria-label="Delete">🗑</button>` : ""}
-      <button type="button" class="ghost we-cancel">${WMED.dirty ? "Discard changes" : "Close"}</button><button type="button" class="we-save">Save watermark</button>
-    </div>
-    <div class="wm-ed-grid">
-      <section class="re-desk wm-form">
-        <div class="re-pane-h">What it is</div>
-        <div class="row" style="gap:14px">${[["text", "Aa Text"], ["picture", "🖼 Picture"]].map(([k, l]) => `<label class="check" style="margin:0"><input type="radio" name="we-kind" value="${k}" ${st.kind === k ? "checked" : ""}> ${l}</label>`).join("")}</div>
-        <div class="we-text" ${st.kind === "text" ? "" : "hidden"}>
-          <label>Text</label><input class="we-words" maxlength="60" value="${esc(st.text || "")}" placeholder="e.g. @pixel.studios">
-          <label>Font</label><select class="we-font">${fonts.map((f) => `<option value="${esc(f.id)}" ${f.id === st.font ? "selected" : ""} style="font-family:'${esc(f.css)}';font-weight:${f.weight}">${esc(f.name)}</option>`).join("")}</select>
-          <div class="row" style="gap:10px;margin-top:8px"><label class="b-range">Colour <input type="color" class="we-color" value="${esc(st.color || "#ffffff")}" style="width:44px;height:30px;padding:2px"></label>
-            <label class="b-range">Style <select class="we-style">${Object.entries(TEXT_STYLES).map(([k, l]) => `<option value="${k}" ${k === (st.style || "shadow") ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
-        </div>
-        <div class="we-pic" ${st.kind === "picture" ? "" : "hidden"}>
-          <label>Picture</label>
-          <label class="ghost-btn small" style="cursor:pointer">${m?.file || WMED.file ? "Replace the picture…" : "Choose a picture…"}<input type="file" class="we-file" accept="image/png,image/jpeg,image/webp,image/heic" hidden></label>
-          <span class="muted we-file-name" style="font-size:12px">${WMED.file ? esc(WMED.file.name) : m?.file ? "" : "a PNG with a see-through background works best"}</span>
-        </div>
-        <label>Folder</label><select class="we-folder"><option value="">No folder</option>${(S.watermark_folders || []).map((f) => `<option ${f === st.folder ? "selected" : ""}>${esc(f)}</option>`).join("")}</select>
-      </section>
-      <section class="re-stage wm-canvas">
-        <div class="we-tabs">${WM_TABS.map((k) => `<button type="button" class="ghost small we-tab" data-shape="${k}">${esc(SHAPES[k][0])}</button>`).join("")}</div>
-        <div class="we-stage-box"><div class="we-stage"><div class="we-sample"><span>Your video</span></div></div></div>
-      </section>
-      <section class="re-insp wm-place">
-        <div class="re-pane-h">Where it sits ${help("Its place on every video it's added to: drag it on the canvas, use the arrows, and set its size (a picture: % of the width; text: % of the height) and opacity. Pick a shape above the canvas to see it there. Tick “Only for this shape” to give that shape a place of its own (a dot on its tab); the others keep the shared one. Projects, videos and clips can still move it for themselves.")}</div>
-        <div class="muted we-for" style="font-size:12px"></div>
-        <label class="check" style="margin:6px 0 0"><input type="checkbox" class="we-own"> Only for this shape</label>
-        <label class="b-range" style="margin-top:10px">Size <input type="range" class="we-size" min="2" max="60" step="1"><span class="b-v"></span></label>
-        <label class="b-range">Opacity <input type="range" class="we-op" min="5" max="100" step="5"><span class="b-v"></span></label>
-        <div style="margin-top:8px">${posGrid()}</div>
-      </section>
-    </div></div>`;
-  const root = $("#main .wm-page"), stage = $(".we-stage", root);
-  const cur = () => st.places[WMED.tab] || st.place;
-  const dirty = () => { if (!WMED.dirty) { WMED.dirty = true; root.classList.add("dirty"); $(".we-state", root).textContent = "not saved yet"; $(".we-cancel", root).textContent = "Discard changes"; } };
-  const draw = () => {
-    const tab = WMED.tab, R = SHAPES[tab][1];
-    $(".we-text", root).hidden = st.kind !== "text";
-    $(".we-pic", root).hidden = st.kind !== "picture";
-    stage.style.aspectRatio = String(R);
-    stage.style.width = R >= 1 ? "min(520px, 100%)" : `min(${Math.round(440 * R)}px, 100%)`;
-    $$(".we-tab", root).forEach((b) => { b.classList.toggle("on", b.dataset.shape === tab); b.classList.toggle("own", !!st.places[b.dataset.shape]); });
-    $(".we-own", root).checked = !!st.places[tab];
-    $(".we-for", root).textContent = `${SHAPES[tab][0]}: ${st.places[tab] ? "its own place" : "the place it has in every shape"}`;
-    const pl = cur();
-    $(".we-size", root).value = pl.size; $(".we-size", root).nextElementSibling.textContent = Math.round(pl.size) + "%";
-    $(".we-op", root).value = pl.opacity; $(".we-op", root).nextElementSibling.textContent = Math.round(pl.opacity) + "%";
-    $$(".brand-mark", stage).forEach((x) => x.remove());
-    const el = markEl(st, pl, true);
-    stage.append(el); fitInside(el, stage);
-    dragMark(el, stage, (x, y) => { Object.assign(cur(), { x, y }); dirty(); });
-  };
-  $(".we-name", root).addEventListener("input", (e) => { st.name = e.target.value; dirty(); });
-  root.addEventListener("change", (e) => {
-    const t = e.target;
-    if (t.name === "we-kind") { st.kind = t.value; if (!m) st.place.size = st.kind === "text" ? 5 : 18; }
-    else if (t.matches(".we-font")) st.font = t.value;
-    else if (t.matches(".we-style")) st.style = t.value;
-    else if (t.matches(".we-folder")) st.folder = t.value;
-    else if (t.matches(".we-own")) { if (t.checked) st.places[WMED.tab] = { ...st.place }; else delete st.places[WMED.tab]; }
-    else if (t.matches(".we-file") && t.files[0]) {
-      WMED.file = t.files[0]; st._url = URL.createObjectURL(WMED.file); st.kind = "picture";
-      $(".we-file-name", root).textContent = WMED.file.name;
-      $$("input[name=we-kind]", root).forEach((x) => { x.checked = x.value === "picture"; });
-    } else return;
-    dirty(); draw();
-  });
-  root.addEventListener("input", (e) => {
-    const t = e.target;
-    if (t.matches(".we-words")) st.text = t.value;
-    else if (t.matches(".we-color")) st.color = t.value;
-    else if (t.matches(".we-size")) cur().size = Number(t.value);
-    else if (t.matches(".we-op")) cur().opacity = Number(t.value);
-    else return;
-    dirty(); draw();
-  });
-  root.addEventListener("click", (e) => {
-    const tb = e.target.closest(".we-tab"), pos = e.target.closest("[data-pos]");
-    if (tb) { WMED.tab = tb.dataset.shape; draw(); }
-    if (pos) { const [x, y] = pos.dataset.pos.split(",").map(Number); Object.assign(cur(), { x, y }); dirty(); draw(); }
-  });
-  const close = () => { Object.assign(WMED, { id: "", st: null, file: null, dirty: false }); go("watermarks"); };
-  $(".we-cancel", root).onclick = () => { if (!WMED.dirty || confirm("Discard your changes to this watermark?")) close(); };
-  $(".we-del", root)?.addEventListener("click", async () => {
-    if (!confirm(`Delete the watermark “${m.name}”? Videos already built keep it; new builds leave it off. It moves to Recently deleted (⚙ ▾), where you can restore it.`)) return;
-    if (await call("DELETE", `watermarks/${m.id}`).catch(() => null)) { toast(`Deleted “${m.name}”`); close(); }
-  });
-  $(".we-save", root).onclick = async () => {
-    const name = String(st.name || "").trim();
-    if (!name) { $(".we-name", root).focus(); return toast("Give the watermark a name."); }
-    if (st.kind === "text" && !String(st.text || "").trim()) return toast("Write its text.");
-    if (st.kind === "picture" && !WMED.file && !m?.file) return toast("Choose a picture for it.");
-    const body = { name, kind: st.kind, text: st.text || "", color: st.color, font: st.font, style: st.style, folder: st.folder || "", place: st.place, places: st.places };
-    const file = WMED.file, sendPicture = (wid) => file ? upload(`watermarks/${wid}/image`, file) : null;
-    try {
-      if (m) {
-        const before = { id: m.id, name: m.name, kind: m.kind, text: m.text || "", color: m.color || "#ffffff", font: m.font || fonts[0]?.id, style: m.style || "shadow", folder: m.folder || "", place: m.place || { ...BRAND_DEFAULT }, places: m.places || {} };
-        await editStep(`Changed the watermark “${name}”`, "watermarks", { id: m.id, ...body }, before, "/watermarks", false);
-        await sendPicture(m.id);
-      } else {
-        let nid = "";
-        await act(`Made the watermark “${name}”`, async () => { const w = await call("POST", "watermarks", body); nid = w.id; await sendPicture(nid); return w; },
-          () => call("DELETE", `watermarks/${nid}`), "/watermarks");
-      }
-      toast(`Watermark “${name}” saved. Add it in any project's, video's or clip's Crop & watermark section.`);
-      close();
-    } catch { /* the error is shown */ }
-  };
-  draw();
-}
+// A finished video built without the watermarks it's set to carry (the studio says why): shown by it until rebuilt.
+const noMarkNote = (r, cls = "") => r?.no_watermark ? `<div class="err no-mark ${cls}">⚠ ${esc(r.no_watermark)}</div>` : "";
 
 // Where a site puts its watermark, drawn over a picture: shaded boxes marked "watermark" (Connections → the site → Watermark areas).
 const siteMarksFor = (site, shape) => (shape && site?.watermarks_by_shape?.[shape]) || site?.watermarks || [];
@@ -4680,8 +4298,8 @@ function renderProject(p) {
   wireCards("videos", $("#proj-vcards"), `projects/${p.id}/videos`, Cards_videos(p), `the project “${p.name}”`);
   $(".pj-from-img")?.addEventListener("click", () => addFromImages(`projects/${p.id}/images`, `the project “${p.name}”`));
   const cropBox = $("#proj-crop .crop-versions"), projPanel = $("#proj-crop .brand-panel");
-  const projLook = () => ({ ...collectCrops(cropBox), brand: projPanel.value?.() ?? null });
-  const cropStart = JSON.stringify({ ...collectCrops(cropBox), brand: p.brand ?? null });
+  const projLook = () => ({ ...collectCrops(cropBox), ...brandField(projPanel.value?.()) });
+  const cropStart = JSON.stringify({ ...collectCrops(cropBox), ...brandField(p.brand) });
   wireBrandPanel(projPanel, $(".crop-ed[data-main]", cropBox), p.brand, null, () => { $("#crop-save").disabled = JSON.stringify(projLook()) === cropStart; });
   wireCropVersions(cropBox, (x) => {
     $("#crop-save").disabled = JSON.stringify(projLook()) === cropStart;
@@ -4690,7 +4308,7 @@ function renderProject(p) {
   $("#crop-save").onclick = async () => {
     $("#crop-save").disabled = true;   // saved: a redraw may come now
     const saved = await editStep(`Changed the crop, formats & watermark of “${p.name}”`, "projects", { id: p.id, ...projLook() },
-      { id: p.id, crop: p.crop || {}, crops: p.crops || [], brand: p.brand ?? null }, pagePath(), false).catch(() => null);
+      { id: p.id, crop: p.crop || {}, crops: p.crops || [], ...brandField(p.brand) }, pagePath(), false).catch(() => null);
     if (saved) toast(reelsOf(p.id).some((r) => r.final_file) ? "Crop saved. Rebuild a video to use it there." : "Crop saved. Videos use it when they're built.");
   };
   $("#edit-project").onclick = $("#proj-avatar").onclick = () => editProject(p);
@@ -4784,7 +4402,11 @@ async function exportCopy(r, what, btn) {
   if (btn) { btn.disabled = true; btn.textContent = speed === 1 ? "Exporting…" : `Exporting at ${speed}×…`; }
   const d = await call("POST", `reels/${r.id}/export`, { what, speed }).catch(() => null);
   if (btn?.isConnected) { btn.disabled = false; btn.textContent = label; }
-  if (d) toast(`Saved a copy: ${d.name} (in user-data/work/exports/)`);
+  if (!d) return;
+  if (!d.warning) return toast(`Saved a copy: ${d.name} (in user-data/work/exports/)`);
+  modal(`<h2>⚠ Saved without a watermark</h2><div class="err">${esc(d.warning)}</div>
+    <div class="muted" style="font-size:13px;margin-top:8px">The copy is ${esc(d.name)} (in user-data/work/exports/).</div>
+    <div class="row" style="margin-top:14px;justify-content:flex-end"><button value="cancel" formnovalidate>OK</button></div>`, () => {}, { nodirty: true });
 }
 
 // ------------------------------------------------------------ Reel
@@ -4813,7 +4435,7 @@ function clipView(c, project, fmt) {
     <div class="clip-crop-bar">
       <span class="muted" style="font-size:11px">${c.crop ? "Its own crop" : clipReel?.crop ? "The video's crop" : "Project's crop"}${c.brand !== undefined ? ` · ${brandActive(c.brand) ? "its own watermarks" : "no watermark"}` : ""}</span>
       <span class="row" style="gap:4px"><button type="button" class="ghost small icon-only c-cropedit" data-tip="Crop and watermark for this clip (it then uses its own)" aria-label="Crop and watermark">✂</button>
-        ${c.crop || c.brand !== undefined ? `<button type="button" class="ghost small icon-only c-cropreset" data-tip="Reset: use the video's (or project's) crop and watermark again" aria-label="Reset">↺</button>` : ""}
+        ${c.crop || (c.brand !== undefined && installed("watermarks")) ? `<button type="button" class="ghost small icon-only c-cropreset" data-tip="Reset: use the video's (or project's) crop and watermark again" aria-label="Reset">↺</button>` : ""}
         <button type="button" class="small c-cropsave" hidden>Save</button><button type="button" class="ghost small c-cropcancel" hidden>Cancel</button>
 </span>
     </div>
@@ -4862,8 +4484,8 @@ function wireReelLook(r, p) {
   if (!card.closest(".crop-ed")) ed.ctl = card;
   const mode = () => $("input[name=rl-crop]:checked", card).value;
   const crop = () => Object.fromEntries(EDGES.map((k) => [k, Number($(`[data-edge=${k}]`, card).value) || 0]));
-  const look = () => ({ crop: mode() === "own" ? crop() : null, brand: panel.value() ?? null });
-  const start = JSON.stringify({ crop: r.crop ?? null, brand: r.brand ?? null });
+  const look = () => ({ crop: mode() === "own" ? crop() : null, ...brandField(panel.value?.()) });
+  const start = JSON.stringify({ crop: r.crop ?? null, ...brandField(r.brand) });
   const changed = () => { $("#rl-save").disabled = JSON.stringify(look()) === start; card.classList.toggle("dirty", !$("#rl-save").disabled); };
   wireCrop(ed, () => { if (mode() !== "own") $("input[value=own]", card).checked = true; changed(); });
   $$("input[name=rl-crop]", card).forEach((x) => x.onchange = () => {
@@ -4873,7 +4495,7 @@ function wireReelLook(r, p) {
   wireBrandPanel(panel, ed, r.brand, p.brand, changed);
   $("#rl-save").onclick = () => {
     card.classList.remove("dirty");
-    editStep(`Changed the crop & watermark of “${short(r.title)}”`, `reels/${r.id}`, look(), { crop: r.crop ?? null, brand: r.brand ?? null }, pagePath(), false)
+    editStep(`Changed the crop & watermark of “${short(r.title)}”`, `reels/${r.id}`, look(), { crop: r.crop ?? null, ...brandField(r.brand) }, pagePath(), false)
       .then(() => toast("Saved. Rebuild to use it.")).catch(() => {});
   };
 }
@@ -5792,8 +5414,10 @@ function sceneParts(r, c, settingsNow = null, opts = {}) {
   const elCarry = opts.noCarry ? [] : elCarryInto(r, c);   // … and background elements
   const need = !ov.layout && Number.isFinite(t.needs?.characters) ? t.needs.characters : blockOf(slots.layout)?.needs?.characters ?? 0;   // the template's What it needs (the owner may set it)
   const missing = [...(!bgVideo && !(bbg.video && vidRefOf(r, bbg.video)?.card?.gen) && places.length && !places.some((x) => x.url || x.gen) ? [`a picture of ${places[0].name}`] : []), ...people.slice(0, need).filter((x) => !x.url && !x.gen && !x.hidden).map((x) => `a picture of ${x.name}`)];
+  // a template that places the watermarks: the video's own are drawn into this scene (Build then doesn't stamp them again)
+  const wl = settings.cast?.layers?.watermark, marks = wl && Object.keys(wl).length && watermarks() ? watermarks().scene(brandOf(reelProject(r), r, c), wl, r.format || "vertical") : null;
   return { slots, settings, duration, missing,
-    content: { subtitles: r.setup?.subtitles !== false, place: places.map((x) => x.url).find(Boolean) || "", ...(bgVideo ? { bgVideo } : { motion: Array.isArray(bbg.motion) || typeof bbg.motion === "string" ? bbg.motion : tplOf(bc.template_effective)?.bg_motion || [] }), ...(keepBgIn ? { keepBgIn } : {}), ...(keepBgOut ? { keepBgOut } : {}), ...(carry.some(Boolean) ? { carry } : {}), ...(elCarry.some(Boolean) ? { elCarry } : {}), chars: ((own.characters || []).length ? people.slice(0, Math.max(need, own.characters.length)) : people.slice(0, need)).map((x) => x.url).filter(Boolean), ...((own.characters || []).length > need ? { moreChars: true } : {}), layers: own.layers || {}, things, morphs, ...(hasSwitch ? { switchChars, switchThings, switchPlace, switchUrls: [...switchUrls, ...switchPlace.map((w) => w.u)] } : {}), ...(placeVar ? { placeVar } : {}), charDrawn: ((own.characters || []).length ? people.slice(0, Math.max(need, own.characters.length)) : people.slice(0, need)).filter((x) => x.url).map((x) => x.drawn || ""), thingDrawn: ownThings.map((x) => x.drawn || ""), ownThings: (own.things || []).length ? things.length : 0, thingSizes: own.thing_sizes || [], text: c.on_screen_text || "", narration: c.narration || "",
+    content: { ...(marks ? { marks } : {}), subtitles: r.setup?.subtitles !== false, place: places.map((x) => x.url).find(Boolean) || "", ...(bgVideo ? { bgVideo } : { motion: Array.isArray(bbg.motion) || typeof bbg.motion === "string" ? bbg.motion : tplOf(bc.template_effective)?.bg_motion || [] }), ...(keepBgIn ? { keepBgIn } : {}), ...(keepBgOut ? { keepBgOut } : {}), ...(carry.some(Boolean) ? { carry } : {}), ...(elCarry.some(Boolean) ? { elCarry } : {}), chars: ((own.characters || []).length ? people.slice(0, Math.max(need, own.characters.length)) : people.slice(0, need)).map((x) => x.url).filter(Boolean), ...((own.characters || []).length > need ? { moreChars: true } : {}), layers: own.layers || {}, things, morphs, ...(hasSwitch ? { switchChars, switchThings, switchPlace, switchUrls: [...switchUrls, ...switchPlace.map((w) => w.u)] } : {}), ...(placeVar ? { placeVar } : {}), charDrawn: ((own.characters || []).length ? people.slice(0, Math.max(need, own.characters.length)) : people.slice(0, need)).filter((x) => x.url).map((x) => x.drawn || ""), thingDrawn: ownThings.map((x) => x.drawn || ""), ownThings: (own.things || []).length ? things.length : 0, thingSizes: own.thing_sizes || [], text: c.on_screen_text || "", narration: c.narration || "",
       ...(c.voice?.words?.length ? { words: c.voice.words.map((w) => ({ ...w, start: w.start + 0.15, end: w.end + 0.15 })) } : {}) } };
 }
 // ---- Expressive voices (Voice made → Expressive: new projects start with it; older ones only if chosen). The project's emotion table: each emotion's
@@ -6067,7 +5691,7 @@ function layerEditor(box, opts) {
     if (!order.some((o) => o.key === LY_SEL[opts.id])) LY_SEL[opts.id] = order.at(-1)?.key;
     const [kind, k] = (LY_SEL[opts.id] || "").split(".");
     if (k != null) $(`.${kind === "characters" ? "c" : "t"}${k}`, stage)?.classList.add("ly-on");
-    if (TEXT_LAYERS.includes(LY_SEL[opts.id])) $(LY_SEL[opts.id] === "captions" ? ".cap" : ".t", stage)?.classList.add("ly-on");   // the big text or captions picked: outlined
+    if (TPL_LAYERS.includes(LY_SEL[opts.id])) $({ captions: ".cap", text: ".t", watermark: ".wm-mark" }[LY_SEL[opts.id]], stage)?.classList.add("ly-on");   // the big text or captions picked: outlined
     const loading = [...Object.values(SVG_TEXT), ...Object.values(FIT)].filter((v) => v instanceof Promise);   // a picture still loading or being measured: drawn again once it's ready
     if (loading.length && !waitingFor) { waitingFor = true; Promise.all(loading).finally(() => { waitingFor = false; if (stage.isConnected) redraw(); }); }
   };
@@ -6078,10 +5702,19 @@ function layerEditor(box, opts) {
         ${opts.hide ? `<button type="button" class="mini-btn ly-eye" aria-pressed="${!l.hide}" data-tip="${l.hide ? "Hidden: show it" : "Hide it"}" aria-label="Show or hide">${l.hide ? "◌" : "👁"}</button>` : ""}
         <button type="button" class="mini-btn ly-fwd" ${n ? "" : "disabled"} data-tip="Forward (in front of the next one)" aria-label="Forward">↑</button><button type="button" class="mini-btn ly-bwd" ${n < front.length - 1 ? "" : "disabled"} data-tip="Backward" aria-label="Backward">↓</button></div>`; }).join("")
       : `<div class="empty">No characters, things or text to arrange yet.</div>`;
+    // (the template editor: the watermark layer is the watermarks add-on's; without it, said here, and what was set is kept)
+    if (opts.watermarkNote && !watermarks()) $(".ly-list", box).insertAdjacentHTML("beforeend", `<div class="muted ly-wm-off" style="font-size:12px;padding:6px 2px"><b>${TEXT_LAYER_NAME.watermark}</b>: ${installed("watermarks") ? "Loading…" : NO_WATERMARKS}</div>`);
   };
   const fields = () => {
     const key = LY_SEL[opts.id];
     if (!key) { $(".ly-fields", box).innerHTML = ""; return; }
+    if (key === "watermark") {
+      const l = opts.read(key), row = (f, label, min, hint) => `<label>${label}</label><span class="row" style="gap:6px"><input type="range" data-ly="${f}" min="${min}" max="100" step="1" value="${l[f] ?? hint}" style="flex:1"><input type="number" data-lyn="${f}" min="${min}" max="100" step="1" value="${l[f] ?? ""}" placeholder="auto" style="width:64px"> %</span>`;
+      $(".ly-fields", box).innerHTML = `<div class="muted" style="font-size:12px;margin:8px 0 4px"><b>${esc(opts.nameOf(key))}</b>: drag it on the screen, or set where its centre is. ${help("Shown with your first watermark. A video made with this template draws its own watermarks (project or video: Crop & watermark) here: “auto” is each watermark's own place and size. Once anything here is set, they are drawn into the scene as it is made, so they can sit behind a character; after changing a watermark, Compile makes those scenes again. Left untouched, they are stamped on top at Build, as before.")}</div>
+        <div class="ss-grid">${row("x", "Across", 0, 85)}${row("y", "Down", 0, 90)}${row("size", "Size", 1, 18)}${row("opacity", "Seen", 0, 80)}</div>
+        <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button type="button" class="ghost small ly-centre" data-tip="Centre it across the frame">⇔ Centre</button><button type="button" class="ghost small ly-front" data-tip="In front of everything">⤒ To front</button><button type="button" class="ghost small ly-back" data-tip="Behind everything">⤓ To back</button><button type="button" class="ghost small ly-one" data-tip="Back to each watermark's own place">↺ As the watermark</button></div>`;
+      return;
+    }
     if (TEXT_LAYERS.includes(key)) {   // (2026-12-02) the big text or the captions: where its centre is, and its place in the order
       const l = opts.read(key), row = (f, label, hint) => `<label>${label}</label><span class="row" style="gap:6px"><input type="range" data-ly="${f}" min="0" max="100" step="1" value="${l[f] ?? hint}" style="flex:1"><input type="number" data-lyn="${f}" min="0" max="100" step="1" value="${l[f] ?? ""}" placeholder="auto" style="width:64px"> %</span>`;
       $(".ly-fields", box).innerHTML = `<div class="muted" style="font-size:12px;margin:8px 0 4px"><b>${esc(opts.nameOf(key))}</b>: drag it on the screen, or set where its centre is. ${help("“auto” is where its block puts it (Template blocks → Big text or Captions). Without a place in the order it's in front of every picture; put behind a picture, it's drawn with the pictures, so it moves with the camera too.")}</div>
@@ -6099,7 +5732,7 @@ function layerEditor(box, opts) {
   const redraw = (all = true) => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { still(); list(); if (all) fields(); }); };
   const put = (key, f, v) => { opts.put(key, f, v == null || v === "" || Number.isNaN(v) ? null : v); opts.changed?.(); };
   const reorder = (keys) => keys.forEach((k, n) => put(k, "z", n + 1));   // back to front: 1, 2, 3…
-  const clamp = (key, f, v) => { const [a, b] = TEXT_LAYERS.includes(key) ? [0, 100] : opts.range(key, f); return Math.round(Math.min(b, Math.max(a, v))); };
+  const clamp = (key, f, v) => { const [a, b] = key === "watermark" ? [f === "size" ? 1 : 0, f === "z" ? 99 : 100] : TEXT_LAYERS.includes(key) ? [0, 100] : opts.range(key, f); return Math.round(Math.min(b, Math.max(a, v))); };
   const placeOf = (key, hit) => { const par = hit?.offsetParent || stage, cs = hit ? getComputedStyle(hit) : null, l = opts.read(key);
     return [l.x ?? (cs ? parseFloat(cs.left) / par.clientWidth * 100 : 50), l.y ?? (cs ? (isC(key) ? parseFloat(cs.bottom) / par.clientHeight * 100 - 3 : parseFloat(cs.top) / par.clientHeight * 100) : 0)]; };
   // (2026-12-02) drag a row up or down the list: front at the top, as the list reads
@@ -6132,7 +5765,7 @@ function layerEditor(box, opts) {
     const sel = LY_SEL[opts.id];
     if (sel && e.target.closest(".ly-centre")) { put(sel, "x", 50); return redraw(); }
     if (sel && e.target.closest(".ly-front, .ly-back")) { const ks = order.map((o) => o.key).filter((k) => k !== sel); if (e.target.closest(".ly-front")) ks.push(sel); else ks.unshift(sel); reorder(ks); return redraw(); }
-    if (sel && e.target.closest(".ly-one")) { (TEXT_LAYERS.includes(sel) ? ["x", "y", "z"] : ["x", "y", "size", "rotate", "opacity"]).forEach((f) => put(sel, f, null)); return redraw(); }
+    if (sel && e.target.closest(".ly-one")) { (TEXT_LAYERS.includes(sel) ? ["x", "y", "z"] : sel === "watermark" ? ["x", "y", "size", "opacity", "z", "hide"] : ["x", "y", "size", "rotate", "opacity"]).forEach((f) => put(sel, f, null)); return redraw(); }
     if (e.target.closest(".ly-play")) { playing = !playing; e.target.textContent = playing ? "⏸ Hold" : "▶ Play"; still(); if (playing) stage.getAnimations({ subtree: true }).forEach((a) => { a.currentTime = 0; a.play(); }); }
   });
   box.addEventListener("input", (e) => {
@@ -6149,9 +5782,10 @@ function layerEditor(box, opts) {
     // by the letters themselves (each line's box), not the whole block: the big text's block spans the frame's width
     // and could take a press meant for the captions under it (Ayan's clip 1: its big text moved instead)
     const onLetters = (el) => { const rg = document.createRange(); rg.selectNodeContents(el); return [...rg.getClientRects()].some((b) => b.width && e.clientX >= b.left - 4 && e.clientX <= b.right + 4 && e.clientY >= b.top - 4 && e.clientY <= b.bottom + 4); };
-    const tx = [...stage.querySelectorAll(".cap, .t")].find(onLetters);
+    const over = (el) => { const b = el.getBoundingClientRect(); return b.width && e.clientX >= b.left - 4 && e.clientX <= b.right + 4 && e.clientY >= b.top - 4 && e.clientY <= b.bottom + 4; };
+    const tx = [...stage.querySelectorAll(".wm-mark")].find(over) || [...stage.querySelectorAll(".cap, .t")].find(onLetters);
     if (tx) {
-      const key = tx.classList.contains("cap") ? "captions" : "text", sr = stage.getBoundingClientRect(), r0 = tx.getBoundingClientRect(), l = opts.read(key);
+      const key = tx.classList.contains("wm-mark") ? "watermark" : tx.classList.contains("cap") ? "captions" : "text", sr = stage.getBoundingClientRect(), r0 = tx.getBoundingClientRect(), l = opts.read(key);
       e.preventDefault(); stage.focus();
       LY_SEL[opts.id] = key; redraw();
       drag = { key, text: true, x0: l.x ?? (r0.left + r0.width / 2 - sr.left) / sr.width * 100, y0: l.y ?? (r0.top + r0.height / 2 - sr.top) / sr.height * 100, px: e.clientX, py: e.clientY, w: sr.width, h: sr.height };
@@ -6373,7 +6007,7 @@ async function compileSteps(r0, resume) {
   });
   const steps = [];
   plan.forEach((x) => { if (x.voice) steps.push({ label: `${x.label}: voice`, state: "waiting", detail: x.why }); if (x.scene) steps.push({ label: `${x.label}: scene`, state: "waiting", detail: x.why }); });
-  steps.push({ label: "Join the scenes (in the build queue)", state: "waiting", detail: "voices, music and watermarks, then each other format" });
+  steps.push({ label: "Join the scenes (in the build queue)", state: "waiting", detail: `voices${installed("watermarks") ? ", music and watermarks" : " and music"}, then each other format` });
   const say = (k, now) => {
     steps.forEach((x, n) => { if (x.state === "failed") return; if (n < k) x.state = "done"; else if (n === k) x.state = "now"; });
     COMPILE.p = { state: "preparing", percent: Math.round(k / steps.length * 100), now, steps: steps.map((x) => ({ ...x })) };
@@ -6559,7 +6193,7 @@ async function watchBuild(rid, once = false) {
     if (was !== p.state && (p.state === "stalled" || was === "stalled") && RE.reel === rid) render();   // the editor's stalled notice comes and goes
     if (!BUSY_BUILD(p.state)) {
       clearInterval(COMPILE.timer);
-      if (BUSY_BUILD(was)) { if (p.state === "failed") errorBox(`The video wasn't compiled: ${p.error || "its progress says where it stopped"}`); else toast(p.state === "done" ? (p.stale ? "Compiled, but the video changed meanwhile: compile again for the changes" : "The video is compiled") : "Cancelled: the video is as it was"); }
+      if (BUSY_BUILD(was)) { if (p.state === "failed") errorBox(`The video wasn't compiled: ${p.error || "its progress says where it stopped"}`); else toast(p.state === "done" ? (p.warning ? `Compiled. ⚠ ${p.warning}` : p.stale ? "Compiled, but the video changed meanwhile: compile again for the changes" : "The video is compiled") : "Cancelled: the video is as it was"); }
       if (BUSY_BUILD(was) || once) { refresh(true); render(); }
     }
   };
@@ -6574,6 +6208,7 @@ function compileBox(p) {
       <span class="row" style="gap:8px"><span class="muted">${["queued", "cancelled"].includes(p.state) ? "" : `${Math.round(p.percent || 0)}%`}</span>${p.state === "stalled" ? `<button type="button" class="small cp-resume" data-tip="Go on from where it stopped, in this page (the voices and scenes already made are kept)">Resume here</button>` : ""}${BUSY_BUILD(p.state) ? `<button type="button" class="ghost small cp-cancel" data-tip="${p.state === "preparing" ? "Stop after the voice or scene being made now (what's made is kept)" : p.state === "queued" ? "Take it out of the build queue" : "Stop building: the video stays as it was"}">Cancel</button>` : ""}</span></div>
     <div class="cp-bar ${p.state}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p.percent || 0)}"><i style="width:${Math.max(2, Math.min(100, p.percent || 0))}%"></i></div>
     <div class="${p.state === "failed" ? "err" : "muted"} cp-now" style="font-size:12px;margin-top:6px">${esc(p.error || p.now || "")}${all ? ` · ${doneN} of ${all} steps done` : ""}</div>
+    ${p.warning ? `<div class="err cp-warn" style="font-size:12px;margin-top:4px">⚠ ${esc(p.warning)}</div>` : ""}
     ${steps.length ? `<details class="cp-details" ${COMPILE.open ? "open" : ""}><summary>Details</summary><ol class="cp-steps">${steps.map((x) => `<li class="cp-${esc(x.state.replace(" ", "-"))}"><span class="cp-ic">${icon[x.state] || "○"}</span><span><b>${esc(x.label)}</b>${x.detail ? `<span class="muted"> · ${esc(x.state === "left out" ? x.detail : x.state === "done" ? "done" : x.detail)}</span>` : ""}</span></li>`).join("")}</ol></details>` : ""}</div>`;
 }
 function wireCompileBox() {
@@ -6828,6 +6463,7 @@ function finalInfoBody(r) {
   if (!r.final) return `<div class="re-sec muted">Not built yet. Press <b>Build</b> once your clips are ready: they join in the order on the board.</div>`;
   return `<div class="re-sec"><h3 class="re-h">Final video</h3>
     <div class="muted">${esc(r.final_duration)} s · ${r.final_format === "landscape" ? "1920×1080" : "1080×1920"} · built ${esc(fmtDate(r.final_built))}</div>
+    ${noMarkNote(r)}
     ${(r.final_versions || []).length || (r.versions_missing || []).length ? `<h4 class="re-h4" style="margin-top:12px">Other versions</h4>
       ${(r.final_versions || []).map((v) => `<div class="row" style="margin-top:4px;gap:8px"><b>${esc(v.name)}</b><span class="badge">${esc(SHAPES[v.shape]?.[0] || (v.shape === "custom" ? "custom size" : v.shape))}</span>
         <a href="/${esc(v.file)}?b=${esc(v.built)}" target="_blank" rel="noopener">Open ↗</a>
@@ -6842,7 +6478,7 @@ function publishInfo(r) {
         <button type="button" class="ghost small pub-unmark">Mark as not posted</button></div>`
     : `<div class="row" style="gap:8px;flex-wrap:wrap"><span class="muted" style="font-size:12px">Posted it yourself (another app, account or site)? Mark it, so lists and filters count it as posted.</span><button type="button" class="ghost small pub-mark">Mark as posted…</button></div>`}</div>`;
   if (!r.final) return `<div class="re-sec muted">${pubThere() ? "Build the video first; then it can be posted from the dashboards." : NO_PUBLISH}</div>${byHand}`;
-  return `${byHand}<div class="re-sec"><h3 class="re-h">Publish</h3>${pubThere() ? "" : noPublish()}${PLATFORMS().map((pl) =>
+  return `${byHand}<div class="re-sec"><h3 class="re-h">Publish</h3>${noMarkNote(r)}${pubThere() ? "" : noPublish()}${PLATFORMS().map((pl) =>
     platformPage(pl) ? publishing().videoRows(r, pl) : pubThere(pl) ? "" : recordRows(r, pl)).join("")}</div>`;
 }
 // A video's row for one account: what's recorded there, and marking it by hand (no add-on needed). extra: the add-on's
@@ -7040,7 +6676,8 @@ function sceneSig(parts) {
   return h1.toString(36) + h2.toString(36);
 }
 // Made, and made from what the scene is now (else Compile makes it again).
-const sceneCurrent = (r, c) => { const parts = sceneParts(r, c); return !!(parts && c.file && !c.file_missing && c.rendered?.sig && c.rendered.sig === sceneSig(parts)); };   // (its video gone: made again, 2026-12-01)
+// (without the watermarks add-on a scene made with them drawn in still counts as made: it would only lose them)
+const sceneCurrent = (r, c) => { const parts = sceneParts(r, c); if (!parts || !c.file || c.file_missing || !c.rendered?.sig) return false; const now = sceneSig(parts); return c.rendered.sig === now || !installed("watermarks") && c.rendered.sig_plain === now; };   // (its video gone: made again, 2026-12-01)
 async function renderScene(r, c, i) {
   const parts = sceneParts(r, c);
   if (!parts) return null;
@@ -7051,7 +6688,8 @@ async function renderScene(r, c, i) {
   const ahead = BUILDS.jobs.filter((j) => j.state === "building" || (j.state === "queued" && j.kind === "scene")).length;   // (2026-12-03) it waits its turn in the build queue, ahead of waiting videos
   toast(ahead ? `${clipLabel(c, i)} waits its turn in the build queue (${ahead} ahead, see Compiling), then takes about ${Math.ceil(duration * 4 + 10)} s…` : `Making ${clipLabel(c, i)} on this Mac: about ${Math.ceil(duration * 4 + 10)} s…`);
   setTimeout(buildsPoll, 400);   // it shows in ⏳ and Compiling while it waits and is made
-  const out = await call("POST", `reels/${r.id}/clips/${c.id}/render`, { html, duration, sig: sceneSig(parts) }).catch(() => null);
+  const drawn = parts.content.marks ? { watermarks_drawn: true, sig_plain: sceneSig({ ...parts, content: { ...parts.content, marks: undefined } }) } : {};
+  const out = await call("POST", `reels/${r.id}/clips/${c.id}/render`, { html, duration, sig: sceneSig(parts), ...drawn }).catch(() => null);
   buildsPoll();
   return out;
 }
@@ -7425,7 +7063,8 @@ function reelPageHtml(v) {
       ${scriptOnly ? `<button id="start-making">Start making clips</button>`
         : `<button id="build" ${ready ? "" : "disabled"} data-tip="Join the ready scenes, in the board's order, with their voices, music, crop and watermarks, into the finished video${r.final ? " (again)" : ""}. It joins the build queue: one video is built at a time, and you can keep working meanwhile">🎬 Compile</button>`}
     </div>
-    ${r.final_stale ? `<div class="err re-stale">Clips changed since the last build. Rebuild before posting.</div>` : ""}
+    ${r.final_stale && !(r.no_watermark && installed("watermarks")) ? `<div class="err re-stale">Clips changed since the last build. Rebuild before posting.</div>` : ""}
+    ${noMarkNote(r, "re-stale")}
     ${(() => { const b = COMPILE.rid === r.id && COMPILE.p ? COMPILE.p : r.build;   // a Compile stalled, or getting ready in another page (2026-12-01)
       return b?.state === "stalled" ? `<div class="err re-stale re-prep">⚠ ${esc(b.now || "Compile stalled")} <button type="button" class="small re-resume">Resume here</button> <button type="button" class="ghost small re-cancel-prep">Cancel</button></div>`
         : b?.state === "preparing" && COMPILE.local !== r.id ? `<div class="muted re-stale re-prep">Another page is getting this video ready for Compile: ${esc(b.now || "")} <button type="button" class="ghost small re-cancel-prep">Cancel it</button></div>` : ""; })()}
@@ -7899,7 +7538,7 @@ function wireClipCrop(k) {
         .then(() => toast("Saved. Rebuild to use it.")).catch(() => {});
     };
     $(".c-cropreset", ced)?.addEventListener("click", () => editStep(`Gave clip ${i + 1} of “${short(r.title)}” the video's crop and watermark again`, base,
-      { crop: null, brand: null }, { crop: c.crop ?? null, brand: c.brand ?? null }, pagePath(), false).catch(() => {}));
+      { crop: null, ...brandField(null) }, { crop: c.crop ?? null, ...brandField(c.brand) }, pagePath(), false).catch(() => {}));
 
   }
 }
@@ -8803,10 +8442,10 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
   }
   const ctx = sceneCtx(slots, settings, content, opts);
   // the parts in the order they are drawn: their @keyframes go into the CSS in this order
-  const back = sceneBackground(ctx), charHtml = sceneCharacters(ctx), things = sceneThings(ctx), textHtml = sceneBigText(ctx), capHtml = sceneCaptions(ctx);
+  const back = sceneBackground(ctx), charHtml = sceneCharacters(ctx), things = sceneThings(ctx), textHtml = sceneBigText(ctx), capHtml = sceneCaptions(ctx), wmHtml = sceneWatermark(ctx);
   const cam = sceneCamera(ctx), tr = sceneTransition(ctx), sndHtml = sceneSound(ctx);
   const css = sceneCss(ctx, back.bgm.css);
-  const html = sceneHtml(ctx, css, back, { charHtml, ...things, textHtml, capHtml, ...cam, ...tr, sndHtml });
+  const html = sceneHtml(ctx, css, back, { charHtml, ...things, textHtml, capHtml, wmHtml, ...cam, ...tr, sndHtml });
   return { html, duration: ctx.D, events: ctx.EV, loopStart: ctx.loopStart || {}, camMiss: ctx.camMiss || null, moveSfx: ctx.moveSfx.sort((a, b) => a.at - b.at), order: ctx.order.sort((a, b) => a.z - b.z), hold: Math.max(0.1, Math.min(tr.tat, ...ctx.exitsAt) - 0.05) };   // hold: the last moment all are in, before anyone leaves and before the transition out   // order: its pictures back to front (the Layers tab)
 }
 // What every part of a scene shares: its length, its id (its @keyframes are named after it, so two scenes on one page
@@ -8842,7 +8481,7 @@ function sceneCtx(slots, settings, content, opts) {
   const LY = {}, lyOf = (o) => Object.fromEntries(["rotate", "opacity", "z"].filter((k) => Number.isFinite(o?.[k])).map((k) => [k, o[k]]));
   castC.forEach((cc, i) => { if (Object.keys(lyOf(cc)).length) LY[`characters.${i}`] = lyOf(cc); });
   (settings.cast?.things?.items || []).forEach((it, i) => { if (Object.keys(lyOf(it)).length) LY[`things.${i}`] = lyOf(it); });
-  Object.entries(settings.cast?.layers || {}).forEach(([k, v]) => { if (TEXT_LAYERS.includes(k) && v && Object.keys(v).length) LY[k] = { ...v }; });   // a template's text and captions in the order
+  Object.entries(settings.cast?.layers || {}).forEach(([k, v]) => { if (TPL_LAYERS.includes(k) && v && Object.keys(v).length) LY[k] = { ...v }; });   // a template's text and captions in the order
   Object.entries(content.layers || {}).forEach(([k, v]) => { LY[k] = { ...(LY[k] || {}), ...v }; });   // the scene's own win
   const anyZ = Object.values(LY).some((l) => Number.isFinite(l?.z));
   const ctx = { settings, content, opts, D, id, S_, B, val, num, layout, bg, ch, castC, th, bt, cap, cam, tr, snd, n, fontCss, textAt, xs, size, kf, A, anims, said, EV, LY, anyZ,
@@ -9560,7 +9199,17 @@ function spreadPlaces(p) {
   return best;
 }
 // The Layers' entries that aren't pictures: the big text and the captions (their order, or hidden)
-const TEXT_LAYERS = ["text", "captions"], TEXT_LAYER_NAME = { text: "🔤 Big text", captions: "💬 Captions" };
+const TEXT_LAYERS = ["text", "captions"], TEXT_LAYER_NAME = { text: "🔤 Big text", captions: "💬 Captions", watermark: "💧 Watermark" };
+const TPL_LAYERS = [...TEXT_LAYERS, "watermark"];   // a template's cast also places the video's watermarks (2026-12-04)
+// A template's watermark layer: the video's watermarks drawn inside the scene, where and how deep the layer says (so they
+// can sit behind a character), instead of being stamped on top at Build. Without the watermarks add-on nothing is drawn.
+function sceneWatermark(ctx) {
+  const { content, opts, LY, anyZ } = ctx, w = watermarks(), l = LY.watermark || {};
+  const marks = w && (content.marks ?? (opts.preview && LY.watermark ? w.sample(l) : null));
+  if (!marks?.length) return "";
+  const z = content.markLayer ? ctx.zOf("watermark", 102) : anyZ ? `z-index:${Math.round((Number.isFinite(l.z) ? l.z : 102) * 10)};` : "";   // (listed in the template's Layers)
+  return l.hide ? "" : `<div class="wm" style="position:absolute;inset:0;pointer-events:none;${z}">${w.html(marks)}</div>`;
+}
 // (2026-12-02) moved in Layers: its centre at x % across and y % down (else where its block puts it)
 const textPos = (l) => { const x = Number.isFinite(l?.x) ? l.x : null, y = Number.isFinite(l?.y) ? l.y : null;
   if (x == null && y == null) return "";
@@ -9693,13 +9342,13 @@ ${kf.join("\n")}`;
 // transition; the sound's label. (The background's own block movement is named here, after the CSS is written.)
 function sceneHtml(ctx, css, back, p) {
   const { id, content, anims } = ctx, { bgLook, placeMorph, bgVidHtml, bgm, pxBg, pxFg, bgAnim, bgCu, elHtml } = back;
-  const { charHtml, thingBack, thingHtml, textHtml, capHtml, camAnims, camOrigin, trAnims, outAnims, sndHtml } = p;
+  const { charHtml, thingBack, thingHtml, textHtml, capHtml, wmHtml, camAnims, camOrigin, trAnims, outAnims, sndHtml } = p;
   const zOf = (k) => ctx.LY[k]?.z, behind = (k) => Number.isFinite(zOf(k)) && ctx.order.some((o) => /^(characters|things)\./.test(o.key) && o.z > zOf(k));
-  const textIn = behind("text") ? textHtml : "", capIn = behind("captions") ? capHtml : "";
+  const textIn = behind("text") ? textHtml : "", capIn = behind("captions") ? capHtml : "", wmIn = behind("watermark") ? wmHtml : "";
   return `<div id="${id}" class="ps-scene"><style>${css}</style>
-<div class="cam" style="${camOrigin}${anims([...camAnims, ...(content.keepBgOut ? [] : outAnims)])}">${pxBg ? `<div class="px" style="${anims([pxBg])}">` : ""}${placeMorph?.flip ? `<div class="mf">` : ""}<div class="bg" style="${bgLook};${anims([bgAnim, bgCu])}">${bgVidHtml}</div>${placeMorph?.flip ? "</div>" : ""}${pxBg ? "</div>" : ""}${bgm.html}${elHtml}${morphLayers(placeMorph)}${pxFg ? `<div class="px" style="${anims([pxFg])}">` : ""}${content.keepBgOut ? `<div style="position:absolute;inset:0;${anims(outAnims)}">` : ""}${thingBack}${charHtml}${thingHtml}${textIn}${capIn}${content.keepBgOut ? "</div>" : ""}${pxFg ? "</div>" : ""}</div>
+<div class="cam" style="${camOrigin}${anims([...camAnims, ...(content.keepBgOut ? [] : outAnims)])}">${pxBg ? `<div class="px" style="${anims([pxBg])}">` : ""}${placeMorph?.flip ? `<div class="mf">` : ""}<div class="bg" style="${bgLook};${anims([bgAnim, bgCu])}">${bgVidHtml}</div>${placeMorph?.flip ? "</div>" : ""}${pxBg ? "</div>" : ""}${bgm.html}${elHtml}${morphLayers(placeMorph)}${pxFg ? `<div class="px" style="${anims([pxFg])}">` : ""}${content.keepBgOut ? `<div style="position:absolute;inset:0;${anims(outAnims)}">` : ""}${thingBack}${charHtml}${thingHtml}${textIn}${capIn}${wmIn}${content.keepBgOut ? "</div>" : ""}${pxFg ? "</div>" : ""}</div>
 <div class="ov" style="${anims(outAnims)}">${textIn ? "" : textHtml}</div>
-${capIn ? "" : capHtml}<div class="tr" style="${anims(content.keepBgOut ? [] : trAnims)}"></div>${sndHtml}</div>`;
+${capIn ? "" : capHtml}${wmIn ? "" : wmHtml}<div class="tr" style="${anims(content.keepBgOut ? [] : trAnims)}"></div>${sndHtml}</div>`;
 }
 // A rigged SVG character made ready to sit inside a scene: its ids get a prefix (so two characters, or the same one
 // twice, never mix), each part named ps-<part> gets the class p-<part> and its pivot (data-pivot="x y" in the SVG's
@@ -10447,12 +10096,13 @@ function wireTplLayers(root, st, ro, needs, changed, redraw) {
   layerEditor($(".tpe-grid", root), {
     id: "tpl",
     parts: () => ({ slots: st.slots, settings: { ...st.settings, ...(st.cast ? { cast: st.cast } : {}) }, duration: PREVIEW_SECS,
-      content: { place: SAMPLE.place, chars: Array.from({ length: nOf() }, (_, i) => SAMPLE.chars[i % SAMPLE.chars.length]), things: Array.from({ length: nT() }, (_, i) => SAMPLE.things[i % SAMPLE.things.length]), ownThings: Number.isFinite(st.cast?.things?.count) ? st.cast.things.count : 0, text: SAMPLE.text, narration: SAMPLE.narration, showAll: true } }),
-    read: (key) => { if (TEXT_LAYERS.includes(key)) return { ...(st.cast?.layers?.[key] || {}) };
+      content: { place: SAMPLE.place, chars: Array.from({ length: nOf() }, (_, i) => SAMPLE.chars[i % SAMPLE.chars.length]), things: Array.from({ length: nT() }, (_, i) => SAMPLE.things[i % SAMPLE.things.length]), ownThings: Number.isFinite(st.cast?.things?.count) ? st.cast.things.count : 0, text: SAMPLE.text, narration: SAMPLE.narration, showAll: true, markLayer: true, marks: watermarks()?.sample(st.cast?.layers?.watermark) } }),
+    watermarkNote: true,
+    read: (key) => { if (TPL_LAYERS.includes(key)) return { ...(st.cast?.layers?.[key] || {}) };
       const [kind, k] = key.split("."), o = kind === "characters" ? st.cast?.characters?.[Number(k)] || {} : st.cast?.things?.items?.[Number(k)] || {};
       return { x: o.x, y: kind === "characters" ? o.lift : o.y, size: o.size, rotate: o.rotate, opacity: o.opacity, z: o.z }; },
     put: (key, f, v) => { if (ro) return toast("A built-in template: ⧉ Duplicate it to change it.");
-      if (TEXT_LAYERS.includes(key)) {   // (2026-12-02) the big text's or captions' order (or hidden)
+      if (TPL_LAYERS.includes(key)) {   // (2026-12-02) the big text's, captions' or watermark's place, order (or hidden)
         castNow(); const l = st.cast.layers = { ...(st.cast.layers || {}) }, o = l[key] = { ...(l[key] || {}) };
         if (v == null) delete o[f]; else o[f] = v;
         if (!Object.keys(o).length) delete l[key];
@@ -10467,7 +10117,7 @@ function wireTplLayers(root, st, ro, needs, changed, redraw) {
       const name = kind === "characters" && f === "y" ? "lift" : f;
       if (v == null) delete o[name]; else o[name] = v;
       tidy(); clearTimeout(t0); t0 = setTimeout(changed, 250); },
-    nameOf: (key) => { if (TEXT_LAYERS.includes(key)) return TEXT_LAYER_NAME[key]; const [kind, k] = key.split("."); return kind === "characters" ? `👤 Character ${Number(k) + 1}` : `◆ Thing ${Number(k) + 1}`; },
+    nameOf: (key) => { if (TPL_LAYERS.includes(key)) return TEXT_LAYER_NAME[key]; const [kind, k] = key.split("."); return kind === "characters" ? `👤 Character ${Number(k) + 1}` : `◆ Thing ${Number(k) + 1}`; },
     range: lyRange,
   });
   $(".tpl-ly-reset", root)?.addEventListener("click", () => {
@@ -11545,7 +11195,7 @@ function editProject(p, siteId = "") {
     if (body.folder === "__new") body.folder = String(body.folder_new || "").trim();
     delete body.folder_new;
     Object.assign(body, collectCrops($("#modal-body .crop-versions")));
-    body.brand = $("#modal-body .brand-panel").value?.() ?? null;
+    Object.assign(body, brandField($("#modal-body .brand-panel").value?.()));
     Object.values(forms).forEach((f) => f?.collect?.(body, fd));
     publishing()?.collectAccounts(body, fd, st);   // (without publishing, the project's accounts stay as they are)
     if (p) body.id = p.id;

@@ -2559,6 +2559,33 @@ def t_local_models(ctx):
     assert st_ == 400 and "online site" in d["error"], d   # that scene is made on Kling
     d = ok(f"/api/reels/{rr['id']}/clips/{c1}/render", {"html": scene, "duration": 1.5, "sig": "abc123"})
     assert d["rendered"]["sig"] == "abc123"   # what it was drawn from: Compile makes it again when that changes
+    # (2026-12-04) a template's watermark layer draws the watermarks into the scene: that file isn't stamped again at Build
+    wm = ok("/api/watermarks", {"name": "In scene", "kind": "text", "text": "@in", "color": "#ff0000", "place": {"x": 50, "y": 50, "size": 20, "opacity": 100}})["id"]
+    ok(f"/api/reels/{rr['id']}/clips/{c1}", {"brand": {"marks": [{"mark": wm}]}})
+    red = lambda: region(ctx["data"] / "work" / "reels" / reel(rr["id"])["folder"] / "final.mp4", 160, 800, 760, 320)
+    def made(**extra):
+        d = ok(f"/api/reels/{rr['id']}/clips/{c1}/render", {"html": scene, "duration": 1.5, "sig": "abc123", **extra})
+        ok(f"/api/reels/{rr['id']}/clips/{c2}", {"edit": {"skip": True}})
+        for _ in range(60):   # (the new file is read first)
+            code, said = call("POST", f"/api/reels/{rr['id']}/build?wait=1")
+            if code != 409: break
+            time.sleep(0.5)
+        assert code == 200, said
+        return d, red()
+    stamped, with_stamp = made()
+    assert "marked_file" not in stamped["rendered"], stamped["rendered"]
+    drawn, without = made(watermarks_drawn=True, sig_plain="plain1")
+    assert drawn["rendered"]["sig_plain"] == "plain1" and drawn["original_file"].endswith(drawn["rendered"]["marked_file"]), drawn["rendered"]
+    assert with_stamp != without, "the watermark is stamped on a plain scene, and not a second time on one drawn with it"
+    ok(f"/api/reels/{rr['id']}/clips/{c1}", {"brand": None})
+    ok(f"/api/reels/{rr['id']}/clips/{c2}", {"edit": None})
+    ok(f"/api/watermarks/{wm}", method="DELETE")
+    tpl = ok("/api/templates", {"name": "TEST marked tpl", "from": state()["templates"]["templates"][0]["id"]})
+    kept = ok("/api/templates", {"id": tpl["id"], "cast": {"layers": {"watermark": {"x": 20, "y": 30, "size": 25, "opacity": 60, "z": 3}}}})
+    assert kept["cast"]["layers"]["watermark"]["z"] == 3, kept.get("cast")
+    assert call("POST", "/api/templates", {"id": tpl["id"], "cast": {"layers": {"watermark": {"size": 200}}}})[0] == 400
+    assert call("POST", "/api/templates", {"id": tpl["id"], "cast": {"layers": {"watermark": {"rotate": 1}}}})[0] == 400
+    ok(f"/api/templates/{tpl['id']}", method="DELETE")
     # a background video (Catalog → Videos) is cut to the scene's length and sent as a file, never inside the HTML
     bv = ok_raw("/api/videos/upload?name=Render%20bg&quality=360", ctx["videos"]["wide"])
     vscene = f'<div class="ps-scene"><div class="bg"><video data-start="0" data-duration="1.5" muted playsinline src="/{urllib.parse.quote(bv["url"])}#t=0.5"></video></div></div>'
@@ -6092,6 +6119,196 @@ def t_publishing_addon(ctx):
     shutil.rmtree(seed, ignore_errors=True)
 
 
+NO_WATERMARKS = "Watermarks cannot connect. Ask the administrator."
+
+
+def watermarks_variant(ctx, name, there, data, check):
+    """The studio built (run.sh) beside the agent autopilot, with or without the watermarks add-on, on this data folder."""
+    base = Path(ctx["data"]).parent / ("watermarks-" + name)
+    addons, app = base / "addons", base / "app"
+    real = ROOT / "user-additional-features"
+    shutil.copytree(real / "agent autopilot", addons / "agent autopilot")
+    if there:
+        shutil.copytree(real / "watermarks", addons / "watermarks")
+    app.mkdir(parents=True)
+    shutil.copytree(ROOT / "src", app / "src")
+    shutil.copy(ROOT / "run.sh", app / "run.sh")
+    port = 8781
+    if call_on(port, "GET", "/api/state")[0] != 0:
+        raise AssertionError(f"port {port} is busy")
+    env = {**os.environ, "PIXEL_STUDIOS_ADDONS": str(addons), "PIXEL_STUDIOS_APP": str(ROOT), "PIXEL_STUDIOS_DATA": str(data),
+           "PIXEL_STUDIOS_PORT": str(port), "PIXEL_STUDIOS_SETTINGS": str(Path(ctx["data"]).parent / "settings.txt")}
+    subprocess.run([str(app / "run.sh"), "--build-only"], env=env, check=True, capture_output=True, timeout=300)
+    log = open(base / "server.log", "w")
+    proc = subprocess.Popen(["java", "-cp", str(app / "build/classes"), "pixelstudios.Main"], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+    try:
+        wait(lambda: call_on(port, "GET", "/api/state")[0] == 200 or proc.poll() is not None, name + " watermarks server start", 120)
+        check(port, data, call_on(port, "GET", "/api/state")[1])
+    finally:
+        os.killpg(proc.pid, signal.SIGTERM)
+        proc.wait(15)
+        log.close()
+    shutil.rmtree(app, ignore_errors=True)
+
+
+def t_watermarks_addon(ctx):
+    """2026-12-04 (Ayan): the owner's own watermarks are an add-on (watermarks/). Present: stamped on, no warning. Absent:
+    its routes say so, saved watermarks and settings stay as they are, a video set to carry some is built without them and
+    says so until it's built with them or set to carry none, a waiting watermark keeps waiting. Back again: that video
+    needs a rebuild."""
+    assert any(a["id"] == "watermarks" and not a.get("problem") for a in state()["addons"]), state()["addons"]
+    site = ok("/api/sites", {"name": "Mark maker", "url": "https://marks.example.org/make", "kind": "images"})["id"]
+    mark = ok("/api/watermarks", {"name": "Addon handle", "kind": "text", "text": "@addon", "color": "#ff0000", "place": {"x": 50, "y": 50, "size": 8, "opacity": 100}})["id"]
+    waiting = ok("/api/watermarks", {"name": "Addon waiting", "kind": "picture"})["id"]
+    ok(f"/api/watermarks/{waiting}/await", {"site": site})
+    ok("/api/watermarks/folders", {"name": "Addon folder"})
+    setting = {"marks": [{"mark": mark}]}
+    p = ok("/api/projects", {"name": "Addon marks", "topic": "t", "site": "kling", "format": "vertical", "brand": setting})
+    marked, plain = new_reel(p["id"], "Marked", ("a",)), new_reel(p["id"], "Plain", ("a",))
+    ok(f"/api/reels/{plain['id']}", {"brand": {"off": True}})
+    for r in (marked, plain):
+        import_and_wait(r, 0, ctx["videos"]["tall"])
+    cid = reel(marked["id"])["clips"][0]["id"]
+    ok(f"/api/reels/{marked['id']}/clips/{cid}", {"brand": setting})
+    for r in (marked, plain):
+        b = built(r)
+        assert "no_watermark" not in b and "final_unmarked" not in b and "warning" not in b["build"], b["build"]
+    area = lambda data, rid: region(data / "work" / "reels" / reel_folder[rid] / "final.mp4", 340, 900, 400, 120)
+    reel_folder = {r["id"]: reel(r["id"])["folder"] for r in (marked, plain)}
+    stamped = area(ctx["data"], marked["id"])
+    assert stamped != area(ctx["data"], plain["id"]), "the watermark should be stamped with the add-on"
+    ex = ok(f"/api/reels/{marked['id']}/export", {"what": "clip:" + cid, "quiet": True})
+    assert "warning" not in ex, ex
+
+    data = Path(ctx["data"]).parent / "watermarks-data"
+    shutil.copytree(ctx["data"], data, ignore=shutil.ignore_patterns("versions", "bin", "exports", "*.tmp"))
+    for r in (marked, plain):
+        ok(f"/api/reels/{r['id']}", method="DELETE")
+    ok(f"/api/projects/{p['id']}", method="DELETE")
+    for w in (mark, waiting):
+        ok(f"/api/watermarks/{w}", method="DELETE")
+    ok("/api/watermarks/folders/Addon%20folder", method="DELETE")
+    ok(f"/api/sites/{site}", method="DELETE")
+
+    def parsed(res):
+        return res[0], json.loads(res[1]) if isinstance(res[1], str) and res[1].startswith("{") else res[1]
+
+    def on(port, path, body=None, method=None):
+        st, d = parsed(call_on(port, method or ("GET" if body is None else "POST"), path, body))
+        assert st == 200, (path, st, d)
+        return d
+
+    def compile_(port, rid):
+        on(port, f"/api/reels/{rid}/build", {})
+        wait(lambda: on(port, f"/api/reels/{rid}/progress")["state"] in ("done", "failed"), "the build", 120)
+        pg = on(port, f"/api/reels/{rid}/progress")
+        assert pg["state"] == "done", pg
+        return pg, on(port, f"/api/reels/{rid}")
+
+    def saved_files():
+        d = data / "branding"
+        return {f.relative_to(d): f.read_bytes() for f in d.rglob("*") if f.is_file() and "watermark" in str(f.relative_to(d))}
+
+    def record(rid, *more):
+        d = data / "work" / "reels" / reel_folder[rid]
+        return json.loads((d.joinpath(*more) if more else d / "reel.json").read_text())
+
+    def absent(port, data, s):
+        assert [a["id"] for a in s["addons"]] == ["agent-autopilot"], s["addons"]
+        assert {mark, waiting} <= {w["id"] for w in s["watermarks"]} and s["watermark_folders"] == [] and s["watermark_fonts"], s["watermarks"]
+        before = saved_files()
+        for method, path, body in (("GET", "/api/watermarks", None), ("POST", "/api/watermarks", {"name": "x"}), ("POST", f"/api/watermarks/{mark}", {}),
+                                   ("DELETE", f"/api/watermarks/{mark}", None), ("POST", f"/api/watermarks/{waiting}/await", {"site": site}),
+                                   ("POST", f"/api/watermarks/{waiting}/cancel", {}), ("POST", "/api/watermarks/folders", {"name": "x"}),
+                                   ("DELETE", "/api/watermarks/folders/Addon%20folder", None)):
+            st, d = parsed(call_on(port, method, path, body))
+            assert st == 404 and d == {"error": NO_WATERMARKS}, (method, path, st, d)
+        req = urllib.request.Request(f"http://127.0.0.1:{port}/api/watermarks/{waiting}/image", data=b"\x89PNG", method="POST",
+                                     headers={"Content-Type": "image/png", "X-Filename": "a.png", "Host": f"127.0.0.1:{port}"})
+        try:
+            urllib.request.urlopen(req, timeout=5)
+            raise AssertionError("the picture upload was answered")
+        except urllib.error.HTTPError as e:
+            assert e.code == 404 and json.loads(e.read()) == {"error": NO_WATERMARKS}
+        assert call_on(port, "GET", "/addons/watermarks/page/watermarks.js")[0] == 404
+        # a picture downloaded from the site a watermark waits on: it keeps waiting
+        inbox = data / "downloads"
+        shutil.copy(FAKE_PNG(), inbox / "for-the-mark.png")
+        tag(inbox / "for-the-mark.png", "https://marks.example.org/x.png", "https://marks.example.org/make")
+        scans = on(port, "/api/watcher")["scans"]
+        wait(lambda: on(port, "/api/watcher")["scans"] >= scans + 4, "the watcher", 60)
+        w = next(w for w in on(port, "/api/state")["watermarks"] if w["id"] == waiting)
+        assert w["waiting"]["site"] == site and not w["image"] and (inbox / "for-the-mark.png").exists(), w
+        # settings saved meanwhile stay
+        assert on(port, "/api/projects", {"id": p["id"], "name": "Addon marks renamed"})["brand"] == setting
+        assert on(port, f"/api/reels/{marked['id']}", {"title": "Marked renamed"}).get("brand") is None
+        assert on(port, f"/api/reels/{marked['id']}/clips/{cid}", {"name": "Hook"})["brand"] == setting
+        assert on(port, f"/api/reels/{plain['id']}", {"title": "Plain renamed"})["brand"] == {"off": True}
+        doc = on(port, f"/api/reels/{marked['id']}/export")
+        assert doc["scenes"][0]["brand"] == setting, doc["scenes"][0]
+        copy = on(port, "/api/reels", {"project_id": p["id"], "title": "Imported", "prompts": ["a"]})
+        got = on(port, f"/api/reels/{copy['id']}/import", {"doc": {"format": doc["format"], "version": doc["version"], "brand": setting}, "apply": True})
+        assert on(port, f"/api/reels/{copy['id']}")["brand"] == setting, got
+        # built anyway, without the watermark, and said so
+        pg, v = compile_(port, marked["id"])
+        assert pg["warning"] == v["no_watermark"] == v["build"]["warning"] and NO_WATERMARKS in v["no_watermark"] and "no watermark" in v["no_watermark"], (pg, v.get("no_watermark"))
+        assert v["phase"] == "ready" and not v["final_stale"] and record(marked["id"])["final_unmarked"] is True, v["phase"]
+        assert area(data, marked["id"]) != stamped, "nothing is stamped without the add-on"
+        light = next(r for r in on(port, "/api/outline")["reels"] if r["id"] == marked["id"])
+        assert light["no_watermark"] == v["no_watermark"], light
+        for what in ("final", "clip:" + cid):
+            ex = on(port, f"/api/reels/{marked['id']}/export", {"what": what, "quiet": True})
+            assert NO_WATERMARKS in ex["warning"] and (data / ex["file"]).exists(), ex
+        pg, v = compile_(port, plain["id"])
+        assert "warning" not in pg and "no_watermark" not in v and "final_unmarked" not in record(plain["id"]), v
+        pcid = v["clips"][0]["id"]
+        for what in ("final", "clip:" + pcid):
+            assert "warning" not in on(port, f"/api/reels/{plain['id']}/export", {"what": what, "quiet": True})
+        for path, sees in (("/watermarks", (NO_WATERMARKS, "stamped on your videos", 'href="/watermarks"')), (f"/{p['id']}/{marked['id']}", ("This build has no watermark",))):
+            shown = page_text(port, path)
+            if shown is not None:
+                for words in sees:
+                    assert words in shown, (path, words)
+        # set to carry none: the warning goes; set again: it's back until the video is built with them
+        on(port, f"/api/reels/{marked['id']}/clips/{cid}", {"brand": {"off": True}})
+        v = on(port, f"/api/reels/{marked['id']}", {"brand": {"off": True}})
+        assert "no_watermark" not in v and v["final_stale"] is True, v.get("no_watermark")
+        on(port, f"/api/reels/{marked['id']}/clips/{cid}", {"brand": setting})
+        assert "no_watermark" in on(port, f"/api/reels/{marked['id']}")
+        pg, v = compile_(port, marked["id"])
+        assert "no_watermark" in v and not v["final_stale"]
+        assert saved_files() == before, "saved watermarks changed without the add-on"
+        z = on(port, "/api/backup/export", {"projects": [p["id"]], "media": False})
+        import zipfile
+        assert f"branding/watermarks/{mark}.json" in zipfile.ZipFile(data / z["file"]).namelist()
+        (inbox / "for-the-mark.png").unlink()
+
+    def back(port, data, s):
+        assert {"watermarks", "agent-autopilot"} == {a["id"] for a in s["addons"] if not a.get("problem")} and "Addon folder" in s["watermark_folders"], s["addons"]
+        v = on(port, f"/api/reels/{marked['id']}")
+        assert v["final_stale"] is True and v["phase"] == "in progress" and "Rebuild" in v["no_watermark"], (v["phase"], v.get("no_watermark"))
+        assert on(port, f"/api/reels/{plain['id']}")["phase"] == "ready"
+        st, d = parsed(call_on(port, "POST", f"/api/reels/{marked['id']}/export", {"what": "final", "quiet": True}))
+        assert st == 400 and "Rebuild" in d["error"], (st, d)
+        pg, v = compile_(port, marked["id"])
+        assert "warning" not in pg and "no_watermark" not in v and v["phase"] == "ready" and "final_unmarked" not in record(marked["id"]), v.get("no_watermark")
+        assert area(data, marked["id"]) != area(data, plain["id"]), "stamped again"
+        inbox = data / "downloads"
+        shutil.copy(FAKE_PNG(), inbox / "for-the-mark-2.png")
+        tag(inbox / "for-the-mark-2.png", "https://marks.example.org/y.png", "https://marks.example.org/make")
+        wait(lambda: next(w for w in on(port, "/api/state")["watermarks"] if w["id"] == waiting)["image"], "the waiting watermark's picture", 60)
+
+    def FAKE_PNG():
+        f = Path(ctx["data"]).parent / "mark-picture.png"
+        if not f.exists():
+            f.write_bytes(FakeCommons.PNG)
+        return f
+
+    watermarks_variant(ctx, "absent", False, data, absent)
+    watermarks_variant(ctx, "back", True, data, back)
+    shutil.rmtree(data, ignore_errors=True)
+
+
 def make_test_glb(ctx):
     """The 3D player's test model (needs Python 3 with numpy: left out, with a note, when this Python hasn't got it)."""
     out = Path(ctx["data"]).parent / "box-man.glb"
@@ -6449,7 +6666,7 @@ GROUPS = {"basics": t_basics, "migration": t_migration, "security": t_security, 
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide, "guides": t_guides, "review_fixes": t_review_fixes, "examples_kept": t_examples_kept, "review_fixes_2": t_review_fixes_2, "damaged_scene": t_damaged_scene, "review_fixes_3": t_review_fixes_3, "review_fixes_4": t_review_fixes_4, "page_checks": t_page_checks, "studio_requests_dec2": t_studio_requests_dec2, "voice_studio": t_voice_studio, "video_doc_voices": t_video_doc_voices, "variants": t_variants, "variants_migrate": t_variants_migrate, "faces": t_faces, "faces_migrate": t_faces_migrate, "addons": t_addons, "publishing_addon": t_publishing_addon, "addons_3d": t_addons_3d, "movement_types": t_movement_types, "tool_only": t_tool_only}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide, "guides": t_guides, "review_fixes": t_review_fixes, "examples_kept": t_examples_kept, "review_fixes_2": t_review_fixes_2, "damaged_scene": t_damaged_scene, "review_fixes_3": t_review_fixes_3, "review_fixes_4": t_review_fixes_4, "page_checks": t_page_checks, "studio_requests_dec2": t_studio_requests_dec2, "voice_studio": t_voice_studio, "video_doc_voices": t_video_doc_voices, "variants": t_variants, "variants_migrate": t_variants_migrate, "faces": t_faces, "faces_migrate": t_faces_migrate, "addons": t_addons, "publishing_addon": t_publishing_addon, "watermarks_addon": t_watermarks_addon, "addons_3d": t_addons_3d, "movement_types": t_movement_types, "tool_only": t_tool_only}
 
 
 # ================================================================ runner

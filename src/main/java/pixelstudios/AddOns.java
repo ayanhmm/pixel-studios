@@ -112,6 +112,25 @@ final class AddOns {
     /** What a missing publishing add-on, or a missing platform of it, says (2026-12-04, Ayan). */
     static final String NO_PUBLISH = "Publishing cannot connect. Ask the administrator.";
 
+    /** The watermarks add-on's (user-additional-features/watermarks/): the owner's own watermarks. The studio keeps the
+     *  saved files and the settings that name them ({@link Brand}); everything else about them is the add-on's, and
+     *  without it says {@link #NO_WATERMARKS}. */
+    interface Watermarks {
+        /** What to add to one clip's picture in a build: its watermarks in turn, turning [in] into [out]. Pictures need
+         *  inputs of their own (added to inputs, the first one's number is next); temp: files to delete after. */
+        String filter(List<Map<String, Object>> items, int[] wh, String in, String out, List<String> inputs, int next, List<Path> temp) throws IOException;
+        /** The watermark folders in order, empty ones too. */
+        List<String> folders();
+        /** A picture picked up from downloads for a watermark that was waiting for one. */
+        void attachPicture(Map<String, Object> mark, Path src) throws IOException;
+    }
+
+    /** What a missing watermarks add-on says (2026-12-04, Ayan). */
+    static final String NO_WATERMARKS = "Watermarks cannot connect. Ask the administrator.";
+
+    /** The installed watermarks add-on, or null. */
+    static Watermarks watermarks() { return as("watermarks", Watermarks.class); }
+
     /** The installed platforms (none without the publishing add-on itself). */
     static List<Platform> platforms() {
         List<Platform> out = new ArrayList<>();
