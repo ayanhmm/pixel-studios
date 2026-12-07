@@ -21,3 +21,5 @@ You need Java 21 or newer and ffmpeg (the same as Pixel Studios).
 - **Another port:** `./start.sh 8800` (then open `http://127.0.0.1:8800/addon/voice-studio?alone=1`).
 - **Without opening the browser:** `NO_OPEN=1 ./start.sh`.
 - **Your voices** are kept in this folder's `user-data/`.
+- **Lyrics:** type or paste them into the 📜 Lyrics box before you record: they scroll while you record and are saved (word-timed) with the voice.
+- **Your own voices:** in a take's 🎭 Voice tab, set the sliders, then ＋ Save as my voice; they're in the Voice dropdown from then on (✎ Rename, 💾 Update it, 🗑 Delete). Kept in this folder's `user-data/settings/`.

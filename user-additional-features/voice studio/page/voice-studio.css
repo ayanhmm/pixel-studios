@@ -42,9 +42,6 @@
 .vs-switches { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px; }
 .vs-switch { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; cursor: pointer; }
 .vs-switch:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
-.vs-presets { display: flex; flex-wrap: wrap; gap: 6px; }
-.vs-chip { border: 1px solid var(--line); background: var(--panel2); color: var(--text); border-radius: 999px; padding: 4px 12px; font-size: 13px; }
-.vs-chip.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, transparent); }
 .vs-v { min-width: 92px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .vs-sfx { display: flex; flex-direction: column; gap: 6px; }
 .vs-sfx-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; }
@@ -68,3 +65,7 @@
 .vs .tag-sugs { display: none; }
 .vs .tag-ed:focus-within + .tag-sugs { display: flex; }
 .vs .tag-sugs:active, .vs .tag-sugs:has(:active) { display: flex; }
+
+/* (2026-12-08) lyrics typed on the studio on its own; the Voice tab's dropdown and your own voices */
+.vs-lyrics { width: 100%; resize: vertical; font: inherit; }
+.vs-vpick { padding-bottom: 8px; border-bottom: 1px solid var(--line); }

@@ -4,6 +4,10 @@ Record voiceovers live, take after take; join, split and trim the takes; clean t
 de-ess, compression, loudness); change the voice (pitch, speed, bass, treble, echo, radio / telephone / robot, autotune
 with key detection); add fades and sound effects. Light ffmpeg work on this Mac, no AI model.
 
+**New on 2026-12-08:** the 🎭 Voice tab picks a voice from a **dropdown** (the ready-made ones, then your own with ★).
+**＋ Save as my voice** keeps a take's Voice and Clean settings under your name for it; **💾 Update it**, **✎ Rename** and **🗑 Delete** change it (they're kept in `user-data/settings/voice-studio-voices.json`). And when it isn't recording a scene's voice, its
+**📜 Lyrics** box takes your words (they scroll while you record) and saves them with the voice, each word timed.
+
 ## In Pixel Studios
 
 Keep this folder directly at `Pixel Studios/user-additional-features/voice studio/` (one level: not in a folder inside it; the studio and `start.sh` look only there) and (re)start the studio (`./run.sh`, which

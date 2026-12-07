@@ -6820,6 +6820,60 @@ def t_tool_only(ctx):
         proc.wait(15)
         log.close()
 
+def t_voice_studio_dec8(ctx):
+    """2026-12-08 (Ayan): the voice studio's own voices (named Voice and Clean settings, in the Voice tab's dropdown:
+    added, renamed, changed, deleted, checked like a voice card's effects) and lyrics on a voice not for a scene (kept on
+    the audio and its studio plan, each word timed; a scene's voice takes its words from the scene instead)."""
+    tmp = Path(tempfile.mkdtemp(prefix="ps-vs8-"))
+    out = tmp / "a.wav"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=220:duration=3", "-ar", "44100", str(out)], check=True)
+    st, a = call("POST", "/api/voice-studio/piece", raw=out.read_bytes(), headers={"X-Filename": "take-1.wav"})
+    assert st == 200, a
+    before = {v["id"] for v in ok("/api/voice-studio/voices", method="GET")["voices"]}
+    made, saved = [], []
+    try:
+        d = ok("/api/voice-studio/voices", {"name": "TEST My narrator", "voice": {"pitch": -2, "bass": 3, "echo": "room"}, "clean": {"denoise": "light", "normalize": True}})
+        v = d["voice"]; made.append(v["id"])
+        assert v["id"].startswith("vv-") and v["voice"] == {"pitch": -2, "bass": 3, "echo": "room"} and v["clean"] == {"denoise": "light", "normalize": True}, v
+        assert any(x["id"] == v["id"] for x in ok("/api/voice-studio/voices", method="GET")["voices"])
+        # names: unique (any case), 1-40 characters; settings checked like a voice card's effects; only these fields
+        assert call("POST", "/api/voice-studio/voices", {"name": "test my NARRATOR"})[0] == 409
+        assert call("POST", "/api/voice-studio/voices", {"name": ""})[0] == 400
+        assert call("POST", "/api/voice-studio/voices", {"name": "x" * 41})[0] == 400
+        assert call("POST", "/api/voice-studio/voices", {"name": "TEST bad", "voice": {"pitch": 30}})[0] == 400
+        assert call("POST", "/api/voice-studio/voices", {"name": "TEST bad", "clean": {"denoise": "max"}})[0] == 400
+        assert call("POST", "/api/voice-studio/voices", {"name": "TEST bad", "colour": "red"})[0] == 400
+        # renamed: its settings stay; changed: its name stays
+        r1 = ok("/api/voice-studio/voices", {"id": v["id"], "name": "TEST Deep narrator"})["voice"]
+        assert r1["name"] == "TEST Deep narrator" and r1["voice"] == v["voice"] and r1["clean"] == v["clean"], r1
+        r2 = ok("/api/voice-studio/voices", {"id": v["id"], "voice": {"pitch": -4}, "clean": {}})["voice"]
+        assert r2["name"] == "TEST Deep narrator" and r2["voice"] == {"pitch": -4} and r2["clean"] == {}, r2
+        assert call("POST", "/api/voice-studio/voices", {"id": "vv-nothere", "name": "x"})[0] == 404
+        # the settings work as a take's in a render
+        assert ok("/api/voice-studio/render", {"pieces": [{"piece": a["id"], "voice": r2["voice"], "clean": r2["clean"]}]})["duration"] > 2
+        # lyrics: kept and timed on a voice saved to Catalog → Audios
+        lyr = "Hello there my friend\nthis is a song"
+        sv = ok("/api/voice-studio/save", {"plan": {"pieces": [{"piece": a["id"]}]}, "name": "TEST vs lyrics", "tags": [], "lyrics": lyr})
+        au = sv["audio"]; saved.append(au["id"])
+        assert au["lyrics"] == lyr and [w["word"] for w in au["words"]] == lyr.split(), au.get("words")
+        assert all(0 <= w["start"] <= w["end"] <= 3.2 for w in au["words"]) and au["words"][-1]["end"] > au["words"][0]["start"], au["words"]
+        kept = next(x for x in state()["audio"] if x["id"] == au["id"])
+        assert kept["studio"]["lyrics"] == lyr and kept["lyrics"] == lyr, kept.get("studio")
+        assert call("POST", "/api/voice-studio/save", {"plan": {"pieces": [{"piece": a["id"]}]}, "name": "TEST vs long", "tags": [], "lyrics": "x" * 4001})[0] == 400
+        plain = ok("/api/voice-studio/save", {"plan": {"pieces": [{"piece": a["id"]}]}, "name": "TEST vs no lyrics", "tags": []})["audio"]; saved.append(plain["id"])
+        assert "lyrics" not in plain and "words" not in plain, plain
+        # deleted: gone from the list; what used its settings keeps them
+        assert v["id"] not in {x["id"] for x in ok(f"/api/voice-studio/voices/{v['id']}", method="DELETE")["voices"]}
+        made.remove(v["id"])
+        assert call("DELETE", f"/api/voice-studio/voices/{v['id']}")[0] == 404
+        assert {x["id"] for x in ok("/api/voice-studio/voices", method="GET")["voices"]} == before
+    finally:
+        for i in made:
+            call("DELETE", f"/api/voice-studio/voices/{i}")
+        for i in saved:
+            call("DELETE", f"/api/audio/{i}")
+
+
 def t_video_doc_voices(ctx):
     """2026-12-02: a video document's top-level voices (its own cards, with studio effects): checked, applied, exported;
     a scene's voice_pick may name one of them."""
@@ -6937,7 +6991,7 @@ GROUPS = {"clips_dec8": t_clips_dec8, "to_project": t_to_project, "step_names": 
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide, "guides": t_guides, "review_fixes": t_review_fixes, "examples_kept": t_examples_kept, "review_fixes_2": t_review_fixes_2, "damaged_scene": t_damaged_scene, "review_fixes_3": t_review_fixes_3, "review_fixes_4": t_review_fixes_4, "page_checks": t_page_checks, "studio_requests_dec2": t_studio_requests_dec2, "voice_studio": t_voice_studio, "video_doc_voices": t_video_doc_voices, "variants": t_variants, "variants_migrate": t_variants_migrate, "faces": t_faces, "faces_migrate": t_faces_migrate, "addons": t_addons, "publishing_addon": t_publishing_addon, "watermarks_addon": t_watermarks_addon, "addons_3d": t_addons_3d, "movement_types": t_movement_types, "tool_only": t_tool_only}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide, "guides": t_guides, "review_fixes": t_review_fixes, "examples_kept": t_examples_kept, "review_fixes_2": t_review_fixes_2, "damaged_scene": t_damaged_scene, "review_fixes_3": t_review_fixes_3, "review_fixes_4": t_review_fixes_4, "page_checks": t_page_checks, "studio_requests_dec2": t_studio_requests_dec2, "voice_studio": t_voice_studio, "voice_studio_dec8": t_voice_studio_dec8, "video_doc_voices": t_video_doc_voices, "variants": t_variants, "variants_migrate": t_variants_migrate, "faces": t_faces, "faces_migrate": t_faces_migrate, "addons": t_addons, "publishing_addon": t_publishing_addon, "watermarks_addon": t_watermarks_addon, "addons_3d": t_addons_3d, "movement_types": t_movement_types, "tool_only": t_tool_only}
 
 
 # ================================================================ runner
