@@ -10,7 +10,7 @@ only to be edited: ✎ Edit reopens the builder on the sliders it was made from.
 
 Keep this folder directly at `Pixel Studios/user-additional-features/3d characters/` beside `3d player/`, and (re)start the studio.
 **🧍 Build a 3D character** is in Catalog → Images → Add images, and on this add-on's page (`/addon/3d-characters`, with your characters and ✎ Edit).
-The builder has tabs **Basics** / **Additional settings** / **Details** and a live preview (each change makes a new body: about a second).
+The builder has tabs **Basics** / **Additional settings** / **Details** and a live preview (each change makes a new body: about a second). In the preview, drag across to turn it, drag up or down (or Shift-drag / right-drag) to move it (2026-12-08), scroll to come closer, double-click to put it back.
 
 ## What a character wears (2026-12-03)
 

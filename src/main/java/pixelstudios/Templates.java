@@ -347,7 +347,7 @@ final class Templates {
                 for (String k : a.keySet()) if (!List.of("move", "when", "offset").contains(k)) return "an action has move, when and offset";
                 Map<String, Object> mv = Movements.get(U.str(a, "move"));
                 if (mv == null || U.truthy(mv, "action")) return "an action's move is a movement (made of steps) from Catalog → Templates → Movements, not '" + U.str(a, "move") + "'";
-                if (!SFX_WHEN.matcher(U.str(a, "when")).matches()) return "an action's when is a moment like a sound's: start, end, text, word:<n>, in:characters.<n>, action:characters.<n>.<k>…";
+                if (!SFX_WHEN.matcher(U.str(a, "when")).matches() && !U.str(a, "when").matches("prev:(start|end)")) return "an action's when is a moment like a sound's (start, end, text, word:<n>, in:characters.<n>, action:characters.<n>.<k>, actionend:characters.<n>.<k>…) or prev:start|prev:end (its previous action's)";
                 if (a.get("offset") != null && (!(a.get("offset") instanceof Number) || !inRange(a.get("offset"), -5, 30))) return "an action's offset is -5–30 s";
             }
         }
@@ -704,7 +704,7 @@ final class Templates {
             if (s == null && "camera".equals(U.str(blk, "kind")) && List.of("push", "pull", "pan", "face", "shake").contains(U.str(blk, "motion")) && List.of("when", "offset").contains(e.getKey())) {
                 Object v = e.getValue();
                 if (e.getKey().equals("when") && v != null && !"".equals(v) && !SFX_WHEN.matcher(String.valueOf(v)).matches())
-                    return name + " is a moment like a sound's: start, end, text, word:first|last|<n>, enter|in|exit|path|pathend:characters.<n>|things.<n>, or action:characters.<n>.<k>|things.<n>.<k> (\"\" = at its seconds)";
+                    return name + " is a moment like a sound's: start, end, text, word:first|last|<n>, enter|in|exit|path|pathend:characters.<n>|things.<n>, or action|actionend:characters.<n>.<k>|things.<n>.<k> (\"\" = at its seconds)";
                 if (e.getKey().equals("offset") && (!(v instanceof Number n) || n.doubleValue() < -5 || n.doubleValue() > 30)) return name + " must be a number from -5 to 30 (seconds after the moment)";
                 continue;
             }
@@ -810,7 +810,7 @@ final class Templates {
      *  (at most 12). when: start | end | text (the big text appears) | word:first | word:last | word:&lt;n&gt; (the n-th spoken word,
      *  from 0) | enter | in | exit | path | pathend : characters.&lt;n&gt; | things.&lt;n&gt; (it starts coming in, is in, starts going
      *  out, starts or ends its path). A template's are for every scene made with it; a scene's own replace them. */
-    static final java.util.regex.Pattern SFX_WHEN = java.util.regex.Pattern.compile("start|end|text|word:(first|last|\\d{1,3})|(enter|in|exit|path|pathend):(characters|things)\\.\\d{1,2}|action:(characters|things)\\.\\d{1,2}\\.\\d|variant:(place|all|(characters|things)\\.\\d{1,2})\\.\\d");   // variant: a scene's variant change (2026-12-03)
+    static final java.util.regex.Pattern SFX_WHEN = java.util.regex.Pattern.compile("start|end|text|word:(first|last|\\d{1,3})|(enter|in|exit|path|pathend):(characters|things)\\.\\d{1,2}|action(end)?:(characters|things)\\.\\d{1,2}\\.\\d|variant:(place|all|(characters|things)\\.\\d{1,2})\\.\\d");   // variant: a scene's variant change (2026-12-03)
     static String sfxError(Object v) {
         if (v == null) return null;
         if (!(v instanceof List) || U.list(v).size() > 12) return "sfx is a list of at most 12 sounds {audio, when, offset?, volume?}";
@@ -819,7 +819,7 @@ final class Templates {
             Map<String, Object> x = U.map(o);
             for (String k : x.keySet()) if (!List.of("audio", "when", "offset", "volume").contains(k)) return "a sound has audio, when, offset and volume";
             if (!Store.AUDIO.containsKey(U.str(x, "audio"))) return "no sound '" + U.str(x, "audio") + "' in Catalog → Audios";
-            if (!SFX_WHEN.matcher(U.str(x, "when")).matches()) return "a sound's when is start, end, text, word:first|last|<n>, enter|in|exit|path|pathend:characters.<n>|things.<n>, or action:characters.<n>.<k>|things.<n>.<k>";
+            if (!SFX_WHEN.matcher(U.str(x, "when")).matches()) return "a sound's when is start, end, text, word:first|last|<n>, enter|in|exit|path|pathend:characters.<n>|things.<n>, or action|actionend:characters.<n>.<k>|things.<n>.<k>";
             for (String k : List.of("offset", "volume")) if (x.get(k) != null && !(x.get(k) instanceof Number)) return k + " must be a number";
             if (!inRange(x.get("offset"), -5, 30) || !inRange(x.get("volume"), 0, 300)) return "a sound's offset is -5–30 s, its volume 0–300 %";
         }
@@ -923,6 +923,69 @@ final class Templates {
         StringBuilder sb = new StringBuilder();
         for (Object o : els) sb.append(U.str(U.map(o), "instruction")).append('\n');
         return sb.toString().strip();
+    }
+
+    // ---- (2026-12-08, Ayan: deleting a character or thing in Staging → Layers) nothing left pointing at one that's gone ----
+    static final java.util.regex.Pattern MEMBER_REF = java.util.regex.Pattern.compile("(enter|in|exit|path|pathend|action|actionend|variant):(characters|things)\\.(\\d{1,2})(?:\\.(\\d{1,2}))?");
+
+    /** How many characters a cast has (-1: as its layout says, not known here) and how many things (as the page counts them). */
+    static int castCount(Map<String, Object> cast, String kind) {
+        if (kind.equals("characters")) return cast != null && cast.get("characters") instanceof List<?> l ? l.size() : -1;
+        Map<String, Object> th = cast == null ? Map.of() : U.map(cast.get("things"));
+        return th.get("count") instanceof Number n ? n.intValue() : th.get("max") instanceof Number n ? n.intValue() : 3;
+    }
+
+    /** A moment naming a character or thing the cast doesn't have (or an action it doesn't have). */
+    static boolean pointsPast(Map<String, Object> cast, Object when) {
+        java.util.regex.Matcher m = MEMBER_REF.matcher(String.valueOf(when));
+        if (when == null || !m.matches()) return false;
+        int n = Integer.parseInt(m.group(3)), count = castCount(cast, m.group(2));
+        if (count >= 0 && n >= count) return true;
+        if (!m.group(1).startsWith("action") || m.group(4) == null) return false;
+        List<Map<String, Object>> members = m.group(2).equals("characters") ? (cast != null && cast.get("characters") instanceof List ? U.maps(cast.get("characters")) : List.of()) : U.maps(U.map(cast == null ? null : cast.get("things")).get("items"));
+        if (count < 0 && members.isEmpty()) return false;   // as its layout says, none set: nothing to check against
+        List<Object> acts = n < members.size() ? U.list(members.get(n).get("actions")) : List.of();
+        return Integer.parseInt(m.group(4)) >= acts.size();
+    }
+
+    /** Each map of a list whose field names one that's gone starts at the scene's start instead (its seconds kept). How many. */
+    static int unpoint(Map<String, Object> cast, Object list, String field) {
+        int n = 0;
+        if (!(list instanceof List)) return 0;
+        for (Object o : U.list(list)) if (o instanceof Map<?, ?> && pointsPast(cast, U.map(o).get(field))) { U.map(o).put(field, "start"); n++; }
+        return n;
+    }
+
+    /** A template's or scene's own cast actions, sounds and camera: what names a missing one starts at the start. */
+    static int unpointAll(Map<String, Object> cast, Map<String, Object> ownCast, Object sfx, Map<String, Object> camera) {
+        int n = 0;
+        if (ownCast != null) {
+            if (ownCast.get("characters") instanceof List) for (Map<String, Object> c : U.maps(ownCast.get("characters"))) n += unpoint(cast, c.get("actions"), "when");
+            for (Map<String, Object> t : U.maps(U.map(ownCast.get("things")).get("items"))) n += unpoint(cast, t.get("actions"), "when");
+        }
+        n += unpoint(cast, sfx, "when");
+        if (camera != null && pointsPast(cast, camera.get("when"))) { camera.put("when", "start"); n++; }
+        return n;
+    }
+
+    /** A scene after a save: its own actions, sounds, camera and voice pieces naming a character or thing its cast doesn't
+     *  have start at the scene's start; its own pictures' layers, looks and variants of one that's gone are dropped. */
+    static void unpointScene(Map<String, Object> reel, Map<String, Object> clip) {
+        Map<String, Object> video = Scenes.effective(Model.project(reel), reel);
+        String tid = U.truthy(clip, "template") ? U.str(clip, "template") : U.str(video, "template");
+        Map<String, Object> t = rawTemplate(tid);
+        if (t == null) return;
+        Map<String, Object> cast = clip.get("cast") instanceof Map ? U.map(clip.get("cast")) : t.get("cast") instanceof Map ? U.map(t.get("cast")) : null;
+        Map<String, Object> ts = U.map(clip.get("template_settings"));
+        unpointAll(cast, clip.get("cast") instanceof Map ? U.map(clip.get("cast")) : null, clip.get("sfx"), ts.get("camera") instanceof Map ? U.map(ts.get("camera")) : null);
+        unpoint(cast, clip.get("voice_more"), "start");
+        if (clip.get("images") instanceof Map) {
+            Map<String, Object> im = U.map(clip.get("images"));
+            for (String part : List.of("layers", "morphs", "variants")) if (im.get(part) instanceof Map) {
+                U.map(im.get(part)).keySet().removeIf((k) -> { String[] kk = k.split("\\."); if (kk.length != 2 || !kk[1].matches("\\d+")) return false; int c = castCount(cast, kk[0]); return c >= 0 && Integer.parseInt(kk[1]) >= c; });
+                if (U.map(im.get(part)).isEmpty()) im.remove(part);
+            }
+        }
     }
 
     /** A template as a scene uses it: its blocks with the scene's own, and the scene's own cast and SFX when it has them. */
@@ -1109,6 +1172,8 @@ final class Templates {
                 for (var e : U.map(body.get("needs_own")).entrySet()) if (e.getValue() != null) no.put(e.getKey(), e.getValue() instanceof Number n ? (Object) n.longValue() : e.getValue());
                 if (no.isEmpty()) t.remove("needs_own"); else t.put("needs_own", no);
             }
+            if (t.get("cast") instanceof Map || t.get("sfx") instanceof List || U.map(t.get("settings")).get("camera") instanceof Map)   // (2026-12-08) nothing pointing at a character or thing it doesn't have
+                unpointAll(t.get("cast") instanceof Map ? U.map(t.get("cast")) : null, t.get("cast") instanceof Map ? U.map(t.get("cast")) : null, t.get("sfx"), U.map(t.get("settings")).get("camera") instanceof Map ? U.map(U.map(t.get("settings")).get("camera")) : null);
             MY_TEMPLATES.put(U.str(t, "id"), t);
             Store.writeJson(templatePath(U.str(t, "id")), t);
             return Api.Resp.ok(template(U.str(t, "id")));

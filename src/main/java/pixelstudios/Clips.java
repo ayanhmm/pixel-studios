@@ -38,6 +38,8 @@ final class Clips {
                         return Api.Resp.err(400, "each sound is {audio: a Catalog → Audios id, at: 0–120 s, volume?: 0–300}");
                 }
             }
+            String badV = VoiceMore.timesError(reel, body.get("voices"));   // (2026-12-08) {clip id: [{audio, at}]}: when each voice piece after the first starts
+            if (badV != null) return Api.Resp.err(400, badV);
             Map<String, Object> notes = U.map(body.get("camera_notes"));   // {clip id: "" | why its camera used its seconds} (2026-12-01)
             for (var e : notes.entrySet()) {
                 if (Model.findClip(reel, e.getKey()) == null) return Api.Resp.err(400, "no scene " + e.getKey());
@@ -52,6 +54,12 @@ final class Clips {
             for (var e : notes.entrySet()) {
                 Map<String, Object> c = Model.findClip(reel, e.getKey());
                 if (U.str(notes, e.getKey()).isBlank()) c.remove("camera_note"); else c.put("camera_note", U.str(notes, e.getKey()));
+                Store.saveClip(reel, c);
+            }
+            for (var e : U.map(body.get("voices")).entrySet()) {
+                Map<String, Object> c = Model.findClip(reel, e.getKey());
+                List<Object> ts = new ArrayList<>(U.list(e.getValue()));
+                if (ts.isEmpty()) c.remove("voice_times"); else c.put("voice_times", ts);
                 Store.saveClip(reel, c);
             }
             return Api.Resp.ok(U.obj("ok", true, "clips", by.size()));
@@ -112,6 +120,22 @@ final class Clips {
         return Api.Resp.ok(Model.reelOut(reel));
     }
 
+    /** What a scene's copy leaves out: its own video and what came with it (made, downloaded, cropped, trimmed), its made
+     *  voice (a copy makes its own), and what the studio works out again (SFX times, camera notes). Every other field is
+     *  copied, so a field added later is copied too: its template's own settings, cast (each one's place and size),
+     *  layers, morphs, variants, SFX, elements, background, voice pick, words, watermark choice. */
+    static final List<String> NOT_COPIED = List.of("id", "status", "original", "error", "source_name", "source_site", "rendered", "rendering",
+            "duration", "width", "height", "edit", "crop", "voice", "voice_remake", "voice_missing", "sfx_times", "voice_times", "camera_note", "waiting_since", "_v", "_at");
+    static Map<String, Object> duplicate(Map<String, Object> clip) {
+        @SuppressWarnings("unchecked") Map<String, Object> copy = (Map<String, Object>) Json.parse(Json.write(clip));
+        NOT_COPIED.forEach(copy::remove);
+        Map<String, Object> out = Api.newClip(U.str(copy, "prompt"));
+        copy.forEach((k, v) -> { if (!out.containsKey(k) || k.equals("prompt")) out.put(k, v); });
+        String n = U.str(clip, "name");
+        out.put("name", n.isBlank() ? "" : (n + " (copy)").substring(0, Math.min(Scenes.MAX_NAME, n.length() + 7)));
+        return out;
+    }
+
     // ------------------------------------------------------------ /reels/<id>/clips/<cid>[/action]
     private static Api.Resp clip(Api.Req q, Map<String, Object> reel, List<String> sub) throws IOException {
         Map<String, Object> body = q.body();
@@ -131,7 +155,7 @@ final class Clips {
                     if (badMark != null) return Api.Resp.err(400, "Watermark: " + badMark);
                     String badEdit = Media.editError(body.get("edit"));
                     if (badEdit != null) return Api.Resp.err(400, "Edit: " + badEdit);
-                    if (body.containsKey("name")) {   // its own name (double-click it on the video's page); empty = "Clip <n>" again
+                    if (body.containsKey("name")) {   // its own name (double-click it on the video's page); empty = a "Clip <n>" name again (ClipNames), never changed by moving it
                         String nm = U.str(body, "name").strip();
                         if (nm.length() > Scenes.MAX_NAME) return Api.Resp.err(400, "Clip names are at most " + Scenes.MAX_NAME + " characters.");
                         body.put("name", nm);
@@ -155,6 +179,7 @@ final class Clips {
                             return Api.Resp.err(400, "voice_pick is \"\", \"same\" or one of the video's or project's voices");
                     }
                     String badScene = Scenes.sceneError(body);
+                    if (badScene == null && body.get("voice_more") != null) badScene = VoiceMore.error(body.get("voice_more"), true);   // (2026-12-08) as exported, words and all (the Voice tab uses voice-more)
                     if (badScene == null) badScene = Templates.tweaksError(reel, clip, body);   // its own settings for its template's parts
                     if (badScene == null && body.get("elements") instanceof List) {   // (2026-12-01) its own background elements: only the video's or project's ready ones
                         int i = 0;
@@ -168,6 +193,7 @@ final class Clips {
                     Scenes.applyScene(clip, body);   // narration, on-screen text, camera, length, maker
                     for (String k : List.of("prompt", "crop", "description", "brand", "edit", "name", "image_refs")) if (body.containsKey(k)) clip.put(k, body.get(k));
                     if (body.containsKey("voice_pick")) { if (U.str(body, "voice_pick").isEmpty()) clip.remove("voice_pick"); else clip.put("voice_pick", U.str(body, "voice_pick")); }
+                    if (body.containsKey("voice_more")) { List<Object> vm = body.get("voice_more") == null ? List.of() : U.list(body.get("voice_more")); if (vm.isEmpty()) { clip.remove("voice_more"); clip.remove("voice_times"); } else clip.put("voice_more", new ArrayList<>(vm)); }
                     // (2026-12-01) its voice is made again (at Compile, or making every scene) only when this is on; it goes off once it's made
                     if (body.containsKey("voice_remake")) { if (Boolean.TRUE.equals(body.get("voice_remake"))) clip.put("voice_remake", true); else clip.remove("voice_remake"); }
                     // (2026-12-01) what it says changed (its words, lines, emotion, speed, pause or voice) and it has a voice: Needs
@@ -181,6 +207,7 @@ final class Clips {
                     }
                     if (body.containsKey("bg")) { Map<String, Object> bg = Videos.cleanBg(body.get("bg")); if (bg.isEmpty()) clip.remove("bg"); else clip.put("bg", bg); }
                     Story.refsToImages(reel, clip);   // "In this scene" ticks (image_refs) become its own pictures
+                    if (List.of("cast", "sfx", "template_settings", "images", "voice_more", "template").stream().anyMatch(body::containsKey)) Templates.unpointScene(reel, clip);   // (2026-12-08) nothing pointing at a character or thing it doesn't have
                     if (body.containsKey("edit") && U.num(clip, "duration") > 0) {   // the end is never past the clip's length; no edit = the whole clip
                         double d = U.num(clip, "duration");
                         Map<String, Object> e = body.get("edit") == null ? U.obj("start", 0.0, "end", U.round3(d)) : U.map(clip.get("edit"));
@@ -208,6 +235,15 @@ final class Clips {
                     Store.saveReel(reel);
                     return Api.Resp.ok(U.obj("ok", true));
                 }
+            }
+            case "duplicate" -> {   // (2026-12-08, Ayan: "the entire scene is not getting duplicated") everything that says what it shows, right after it
+                if (!m.equals("POST")) return null;
+                if (U.list(reel.get("clips")).size() >= Import.MAX_SCENES) return Api.Resp.err(400, "A video has at most " + Import.MAX_SCENES + " scenes.");
+                Map<String, Object> copy = duplicate(clip);
+                U.list(reel.get("clips")).add(U.list(reel.get("clips")).indexOf(clip) + 1, copy);
+                Store.saveClip(reel, copy);
+                Store.saveReel(reel);
+                return Api.Resp.ok(Model.clipOut(reel, copy));
             }
             case "await" -> {
                 clip.put("status", "waiting");

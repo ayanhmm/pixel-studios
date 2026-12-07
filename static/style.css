@@ -1515,8 +1515,13 @@ dialog#modal .modal-x { top: 8px; right: 10px; }
 .mf-steps { display: grid; gap: 6px; margin-top: 6px; }
 .mf-step { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; }
 .mf-step .mf-part { width: 120px; }
+.mf-step .mf-sname { flex: 1 1 100%; }
+.mf-pick-row { gap: 8px; align-items: center; margin: 4px 0 6px; }
+.mf-pick-row .mf-pick { width: auto; max-width: 320px; }
 .mf-step .mo-n { display: inline-flex; align-items: center; gap: 4px; margin: 0; font-size: 12px; font-weight: 500; }
 .mf-step .mo-n input[type=number] { width: 60px; }
+/* (2026-12-08) the movement editor can be taller than the window; it scrolls inside itself instead of hiding its lower half */
+@media (min-width: 901px) { .mvc-side { max-height: calc(100vh - 24px); overflow-y: auto; overscroll-behavior: contain; } }
 .mvc-side .mvc-stage { width: 100%; max-width: 240px; align-self: center; margin-top: 8px; flex: none; }
 .tp-card.on { border-color: var(--accent); }
 /* a block's movement of its own; New block */
@@ -1698,13 +1703,22 @@ select.ex-speed { width: auto; flex: 0 0 auto; min-width: 0; padding: 2px 4px; f
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --tabs-bg: color-mix(in srgb, #8a5cf6 9%, var(--panel)); --tabs-line: color-mix(in srgb, #8a5cf6 30%, var(--line)); } }
 .page-tabs { background: linear-gradient(135deg, var(--tabs-bg), color-mix(in srgb, var(--tabs-bg) 70%, var(--panel))); border-color: var(--tabs-line); }
 .page-tabs .pt-title { border-right-color: var(--tabs-line); }
-/* the desk a page is (Templates desk, Video desk) */
+/* the desk a page is (Templates desk, Clips editor) */
 .desk-name { font-size: 12px; font-weight: 600; color: var(--accent); background: var(--head-bg); border: 1px solid var(--head-line); border-radius: 99px; padding: 2px 10px; white-space: nowrap; flex: none; }
 /* (2026-12-01) the video's warnings, beside Import and Export */
 .re-warn { white-space: nowrap; flex: none; color: var(--warn); border-color: color-mix(in srgb, var(--warn) 50%, var(--line)); font-weight: 600; }
 /* (2026-12-01) a cast member's Visibility: its picture's parts, each shown or hidden */
 .vis-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px 12px; }
 .vis-row { margin: 0; font-size: 12.5px; }
+.vis-pop .vis-o { display: flex; gap: 8px; align-items: center; white-space: nowrap; }   /* (2026-12-08) Staging → Layers: Visibility, a searchable tick-list */
+.vis-pop .vis-o input { width: auto; margin: 0; }
+.vis-pop .vis-o:hover { background: var(--hover, rgba(127,127,127,.15)); color: inherit; }
+.vis-pop .vis-o:hover .muted { color: var(--muted); }
+.vis-pop-foot { padding: 6px 8px; border-top: 1px solid var(--line); }
+.vis-btn { min-width: 160px; text-align: left; }
+.act-row .act-l { display: inline-flex; gap: 6px; align-items: center; margin: 0; font-size: 12.5px; }
+.act-row .act-n { min-width: 1.2em; }
+.stage-tabs { margin: 6px 0 4px; }
 /* the video's warnings: a folder per scene, one per kind inside */
 .rw-tree { margin-top: 10px; display: grid; gap: 6px; max-height: 60vh; overflow: auto; }
 .rw-scene { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: var(--panel2); }
@@ -1763,3 +1777,10 @@ html.alone #main { max-width: 1100px; width: 100%; margin: 0 auto; }
 .nsv-ic { font-size: 26px; }
 .nsv-choices { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }   /* the rest: .choices and .choice above */
 .f-none { font-size: 12px; padding: 4px 0; grid-column: 1 / -1; flex-basis: 100%; }   /* a search that found nothing (2026-12-03) */
+/* (2026-12-08) a scene's voice pieces after its voice (Voice tab → More voice pieces) */
+.vm-row { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; margin-top: 6px; }
+.vm-row .vm-n { font-size: 12px; font-weight: 600; min-width: 18px; color: var(--muted); }
+.vm-row .vm-text { width: 100%; }
+
+/* (2026-12-08) a scene's pictures while a delete in its pop-up isn't saved yet: shown, not changeable */
+.stp-locked { opacity: .55; }

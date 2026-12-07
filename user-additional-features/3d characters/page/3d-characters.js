@@ -64,7 +64,7 @@ async function c3Builder(opts = {}) {
   });
   const html = () => `<h2>${vr ? `${vr.id === "new" ? "🧍 Build" : "✎ Edit"} the variant “${esc(vr.name)}” of “${esc(editing.name)}”` : `${editing ? "✎ Edit" : "🧍 Build"} a 3D character`}</h2>
     <div class="row" style="gap:18px;align-items:flex-start;flex-wrap:wrap">
-      <div><div class="c3-view" style="width:230px;height:380px"></div><div class="muted" style="font-size:12px">Drag to turn · scroll to come closer · double-click: front</div><div class="muted c3-note" style="font-size:12px;margin-top:6px;max-width:230px"></div></div>
+      <div><div class="c3-view" style="width:230px;height:380px"></div><div class="muted" style="font-size:12px">Drag across to turn · up or down to move it · Shift-drag to move it anywhere · scroll to come closer · double-click: as it was</div><div class="muted c3-note" style="font-size:12px;margin-top:6px;max-width:230px"></div></div>
       <div style="flex:1;min-width:320px;max-height:62vh;overflow:auto;padding-right:6px">
         <div class="row" style="gap:8px;margin-bottom:8px"><label style="flex:1">${vr ? "Variant name" : "Name"} <input class="c3-name" maxlength="${vr ? 40 : 80}" value="${esc(spec.name || "")}" ${vr ? "disabled" : ""}></label></div>
         ${tabBar([["basics", "Basics"], ["extra", "Additional settings"], ["details", "Details"]], C3.tab, { attr: "c3tab", cls: "imp-tabs", label: "Parts of the builder" })}

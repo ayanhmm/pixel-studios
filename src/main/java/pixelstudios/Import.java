@@ -38,7 +38,7 @@ final class Import {
     static final List<String> SETUP = new ArrayList<>(Scenes.VIDEO_KEYS);
     static { SETUP.add("sound"); }
     static final List<String> SCENE = new ArrayList<>(List.of("id", "name", "prompt", "description", "template", "overrides", "template_settings",
-            "image_refs", "images", "bg", "edit", "crop", "brand", "voice_pick", "cast", "sfx", "elements"));
+            "image_refs", "images", "bg", "edit", "crop", "brand", "voice_pick", "cast", "sfx", "elements", "voice_more"));
     static { SCENE.addAll(Scenes.SCENE_KEYS); }
     /** Other names a scene's fields may come under (an agent's script, the editor's words). */
     static final Map<String, String> SCENE_ALIASES = Map.of("visual", "prompt", "idea", "prompt", "note", "description", "in_scene", "image_refs",
@@ -135,6 +135,11 @@ final class Import {
                     v = pics;
                 }
                 else if (k.equals("elements")) v = elementsOut(v);   // its own background elements, by name
+                else if (k.equals("voice_more")) {   // (2026-12-08) its voice pieces after the first, their audio by name
+                    List<Object> l = new ArrayList<>();
+                    for (Map<String, Object> x : U.maps(v)) { Map<String, Object> o = new LinkedHashMap<>(x); o.put("audio", audioRef(U.str(x, "audio"))); l.add(o); }
+                    v = l;
+                }
                 else if (k.equals("sfx")) {   // its sounds by name
                     List<Object> l = new ArrayList<>();
                     for (Map<String, Object> x : U.maps(v)) { Map<String, Object> o = new LinkedHashMap<>(x); o.put("audio", audioRef(U.str(x, "audio"))); l.add(o); }
@@ -1146,6 +1151,21 @@ final class Import {
                     }
                 }
             }
+            if (s.get("voice_more") instanceof List<?> vm) {   // (2026-12-08) its voice pieces after the first, their audio by name or id
+                List<Object> l = new ArrayList<>();
+                int k = 0;
+                for (Map<String, Object> x : U.maps(vm)) {
+                    String id = audio(U.str(x, "audio"), where + ".voice_more[" + k + "].audio", label + " → voice_more → " + U.str(x, "audio"), "voice");
+                    k++;
+                    if (id == null) continue;
+                    Map<String, Object> o = new LinkedHashMap<>(x); o.put("audio", id);
+                    Map<String, Object> au = Store.AUDIO.get(id);
+                    if (au != null && U.num(au, "duration") > 0) o.put("duration", U.round3(U.num(au, "duration")));
+                    l.add(o);
+                }
+                String bad = VoiceMore.error(l, true);
+                if (bad != null) note(where + ".voice_more", label + " → voice_more", "Its voice pieces: " + bad + ": left out."); else if (!l.isEmpty()) b.put("voice_more", l);
+            } else if (s.containsKey("voice_more") && s.get("voice_more") != null) note(where + ".voice_more", label + " → voice_more", "voice_more must be a list of {audio, start, offset?, text?}: left out.");
             if (!s.containsKey("sfx")) return;
             if (s.get("sfx") == null) { b.put("sfx", null); return; }
             if (!(s.get("sfx") instanceof List)) { note(where + ".sfx", label + " → sfx", "sfx must be a list of {audio, when, offset?, volume?}: left out."); return; }

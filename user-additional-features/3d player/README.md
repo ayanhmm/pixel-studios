@@ -17,7 +17,7 @@ Keep this folder directly at `Pixel Studios/user-additional-features/3d player/`
   A model with an animation of its own plays it (the first, looped); the page lets you pick another.
 - **When the studio renders a scene** the runtime, three.js and the models are put inside the scene's page (about 2 MB plus each model),
   and the renderer's clock (`hf-seek`) draws each frame: the same time always draws the same picture.
-- **Drag to turn, scroll to come closer**, double-click to face the front (builder, this add-on's page, ✎ Edit → Movements).
+- **Drag across to turn, scroll to come closer**, double-click to put it back as it was (builder, this add-on's page, ✎ Edit → Movements, Catalog → Movements' play area). **(2026-12-08) Move it too:** drag up or down to move it up or down; Shift-drag (or right-drag) to move it anywhere, so a zoom comes close to the part you want (feet, a hand, the face). It moves the camera (`panX`/`panY` in the view, in the model's heights, at most 0.3 across and 0.5 up or down so it never leaves the view). Previews only: scenes and posters are as before.
 - **✎ Edit → Movements** on a 3D picture: the built-in actions (breathing, blinking, talking, nodding, waving, walking) and any catalog movement whose parts the model has.
 - **Without this add-on** a model is still a picture (its poster) with a warning where it is used: "Contact the app administrator to get it."
 

@@ -58,6 +58,9 @@ final class Builds {
 
     /** The line's name for one scene's job. */
     static String sceneKey(String rid, String cid) { return rid + "--" + cid; }
+    /** (2026-12-08, Ayan: "cancel build" on a clip) scenes whose making was stopped while it ran: the renderer's request is broken off. */
+    private static final java.util.Set<String> STOP_SCENE = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    static boolean sceneStopped(String rid, String cid) { return STOP_SCENE.contains(sceneKey(rid, cid)); }
 
     // ------------------------------------------------------------ asking for a build (under the lock)
 
@@ -81,7 +84,9 @@ final class Builds {
             Map<String, Object> c = clips.get(i), v = U.map(c.get("voice"));
             if (v.isEmpty() || U.truthy(U.map(c.get("edit")), "skip") || !U.str(c, "status").equals("ready")) continue;
             Map<String, Object> a = Store.AUDIO.get(U.str(v, "audio"));
-            if (a == null || !java.nio.file.Files.isRegularFile(Config.UD.resolve(U.str(a, "file")))) mute.add("scene " + (i + 1));
+            boolean gonePiece = false;   // (2026-12-08) or one of its voice pieces after the first
+            for (Map<String, Object> pc : U.maps(c.get("voice_more"))) { Map<String, Object> pa = Store.AUDIO.get(U.str(pc, "audio")); if (pa == null || !java.nio.file.Files.isRegularFile(Config.UD.resolve(U.str(pa, "file")))) gonePiece = true; }
+            if (a == null || !java.nio.file.Files.isRegularFile(Config.UD.resolve(U.str(a, "file"))) || gonePiece) mute.add("scene " + (i + 1));
         }
         List<String> gone = new ArrayList<>();   // a ready scene whose video file is gone
         for (int i = 0; i < clips.size(); i++) { Map<String, Object> c = clips.get(i);
@@ -179,7 +184,7 @@ final class Builds {
             String rid = p.get(1);
             boolean was;
             synchronized (Builds.class) {
-                if (current.equals(rid) && currentScene) return Api.Resp.err(409, "A scene being made can't be stopped midway: it takes a minute or two, then the line goes on.");
+                if (current.equals(rid) && currentScene) { STOP_SCENE.add(rid); return Api.Resp.ok(U.obj("ok", true, "was", "scene-making")); }   // (2026-12-08) stopped midway: nothing is saved
                 was = U.deleteQuietly(queued().resolve(rid + ".json"));
                 if (was && TURNS.containsKey(rid)) { positions(); return Api.Resp.ok(U.obj("ok", true, "was", "scene")); }   // its request sees it's gone
                 if (!was && current.equals(rid)) { cancelled = true; Process pr = process; if (pr != null) pr.destroy(); was = true; }
@@ -238,6 +243,7 @@ final class Builds {
 
     /** The scene has finished (made or not): the builder goes on to the next in line. */
     static void sceneDone(String rid, String cid) {
+        STOP_SCENE.remove(sceneKey(rid, cid));
         Turn t = TURNS.remove(sceneKey(rid, cid));
         if (t != null) t.done.countDown();
     }

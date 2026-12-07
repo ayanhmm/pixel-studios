@@ -395,6 +395,17 @@ final class LocalModels {
         return CLIENT.send(b.build(), HttpResponse.BodyHandlers.ofByteArray());
     }
 
+    /** (2026-12-08) post, broken off (null) as soon as stop says so: the host then stops its work (the renderer kills its job). */
+    private static HttpResponse<byte[]> postStoppable(Map<String, Object> e, String path, byte[] data, int timeout, java.util.function.BooleanSupplier stop) throws IOException, InterruptedException {
+        HttpRequest rq = HttpRequest.newBuilder(URI.create(base(e) + path)).timeout(Duration.ofSeconds(timeout)).header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofByteArray(data)).build();
+        var f = CLIENT.sendAsync(rq, HttpResponse.BodyHandlers.ofByteArray());
+        while (true) {
+            try { return f.get(300, java.util.concurrent.TimeUnit.MILLISECONDS); }
+            catch (java.util.concurrent.TimeoutException te) { if (stop.getAsBoolean()) { f.cancel(true); return null; } }
+            catch (java.util.concurrent.ExecutionException ee) { throw ee.getCause() instanceof IOException io ? io : new IOException(String.valueOf(ee.getCause())); }
+        }
+    }
+
     /** Calls a locally hosted model of a role (started if needed; one heavy job at a time): POST path with data; its answer's
      *  bytes, or an IOException saying why not. Outside the lock. */
     static byte[] callRole(String id, String role, String path, byte[] data, String type, int timeout) throws IOException, InterruptedException {
@@ -557,7 +568,8 @@ final class LocalModels {
                 Map<String, Object> ask = U.obj("html", full, "width", w, "height", h, "fps", fps, "duration", duration, "quality", quality);
                 if (!files.isEmpty()) ask.put("files", files);
                 byte[] req = Json.write(ask).getBytes(StandardCharsets.UTF_8);
-                HttpResponse<byte[]> r = post(e, "/render", req, "application/json", Map.of(), 900);
+                HttpResponse<byte[]> r = postStoppable(e, "/render", req, 900, () -> Builds.sceneStopped(rid, cid));
+                if (r == null) return Api.Resp.err(409, "Cancelled: you stopped making this scene, so nothing was saved. Its video is as it was.");
                 used(id);
                 if (r.statusCode() != 200) return Api.Resp.err(502, U.str(e, "name") + " couldn't render it: " + errorText(r));
                 tmp = Files.createTempFile("pixel-render-", ".mp4");
@@ -657,6 +669,11 @@ final class LocalModels {
         if (p.size() == 6 && p.get(0).equals("reels") && p.get(2).equals("clips") && p.get(4).equals("voice") && p.get(5).equals("upload") && q.method().equals("POST")) {
             try { return Voice.upload(p.get(1), p.get(3), q); }   // (2026-12-02) a voice from the Mac
             catch (IOException e) { return Api.Resp.err(502, "The voice couldn't be read: " + e.getMessage()); }
+            catch (InterruptedException e) { Thread.currentThread().interrupt(); return Api.Resp.err(500, "Interrupted"); }
+        }
+        if (p.size() == 5 && p.get(0).equals("reels") && p.get(2).equals("clips") && p.get(4).equals("voice-more") && q.method().equals("POST")) {
+            try { return VoiceMore.set(p.get(1), p.get(3), q.body()); }   // (2026-12-08) its voice pieces after the first
+            catch (IOException e) { return Api.Resp.err(502, "Its words couldn't be timed: " + e.getMessage()); }
             catch (InterruptedException e) { Thread.currentThread().interrupt(); return Api.Resp.err(500, "Interrupted"); }
         }
         if (p.size() == 6 && p.get(0).equals("reels") && p.get(2).equals("clips") && p.get(4).equals("voice") && p.get(5).equals("use-heard") && q.method().equals("POST"))

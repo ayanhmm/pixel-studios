@@ -235,7 +235,8 @@ final class Movements {
         if (!(v instanceof List) || U.list(v).isEmpty() || U.list(v).size() > 24) return "steps must be a list of 1 to 24 {part, kind}";
         for (Object o : U.list(v)) {
             Map<String, Object> s = U.map(o);
-            for (String k : s.keySet()) if (!List.of("part", "kind", "amount", "speed", "mirror", "keys", "duration", "phase", "delay", "position").contains(k)) return "a step has part, kind, position, amount, speed, mirror, keys, duration, phase and delay";
+            for (String k : s.keySet()) if (!List.of("name", "part", "kind", "amount", "speed", "mirror", "keys", "duration", "phase", "delay", "position").contains(k)) return "a step has name, part, kind, position, amount, speed, mirror, keys, duration, phase and delay";
+            if (s.containsKey("name") && (!(s.get("name") instanceof String n) || n.isBlank() || n.length() > 40)) return "a step's name is 1 to 40 characters (2026-12-08: steps can be named, like \"wind up\")";
             if (!U.str(s, "part").matches(PART_RE)) return "a step names one of the drawing's parts (e.g. head, tail, arm-l; whole = the whole picture)";
             if (!KINDS.contains(U.str(s, "kind"))) return "a step's kind is one of " + KINDS;
             if (U.str(s, "kind").equals("keys")) { String bad = keysError(s.get("keys")); if (bad != null) return bad; }

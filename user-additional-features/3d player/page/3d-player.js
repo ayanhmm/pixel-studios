@@ -148,7 +148,7 @@ async function p3Play(box, pic, moves, motion = "talk") {
     const host = document.createElement("div");
     host.className = "c3-view p3-play";
     host.style.cssText = `position:relative;height:300px;width:${Math.round(300 * (pic.aspect || 0.65))}px;margin:90px auto 24px`;   // room above for raised arms and jumps
-    host.title = "Drag to turn, scroll to come closer, double-click to face the front";
+    host.title = PS3D.ORBIT_HINT;
     box.append(host);
     live = box._p3 = { model: pic.model, host, view: {}, t0: performance.now(), stage: null, set: null };
     box._stop = () => { live.stage?.dispose(); box._p3 = null; };
@@ -238,7 +238,7 @@ function p3Page(main) {
     try {
       const stage = await PS3D.stage(view, { buffer: `/user-data/${m.model}`, view: m.model_meta?.view });
       P3_LIVE.push(stage); $(".p3-poster", card).style.opacity = "0";
-      const turned = {}; PS3D.orbit(view, turned, () => stage.set(turned));
+      const turned = {}; PS3D.orbit(view, turned, () => stage.set(turned)); view.title = PS3D.ORBIT_HINT;
       const i = stage.info, sel = $(".p3-clip", card);
       sel.innerHTML = `<option value="">${i.clips.length ? "Its own animation…" : "No animation of its own"}</option>${i.clips.map((c) => `<option value="${esc(c.name)}">${esc(c.name || "clip")} (${c.seconds.toFixed(1)} s)</option>`).join("")}`;
       info.textContent = !i.bones ? `A thing (no skeleton): it moves as a whole${i.clips.length ? " and plays its own animation" : ""}.` : `${i.bones} bones, ${i.joints.length ? "knows: " + i.joints.join(", ") : "its skeleton isn't one the player knows, so only its own animation plays"}; face shapes: ${i.shapes.length ? i.shapes.join(", ") : "none"}.`;

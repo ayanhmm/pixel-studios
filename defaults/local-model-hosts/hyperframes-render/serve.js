@@ -36,7 +36,7 @@ ${html}
 </div></body></html>`;
 }
 
-function render(job, quality) {
+function render(job, quality, res) {
   return new Promise((resolve, reject) => {
     const env = { ...process.env, HYPERFRAMES_CACHE_DIR: path.join(HERE, "cache") };
     if (BROWSER) env.HYPERFRAMES_BROWSER_PATH = BROWSER;
@@ -45,6 +45,8 @@ function render(job, quality) {
     p.stdout.on("data", (d) => { log = (log + d).slice(-4000); });
     p.stderr.on("data", (d) => { log = (log + d).slice(-4000); });
     const timer = setTimeout(() => { p.kill("SIGTERM"); reject(new Error("The render took over 10 minutes and was stopped.")); }, 600000);
+    // (2026-12-08) Pixel Studios hung up (its Cancel build): stop rendering at once
+    res?.on("close", () => { if (!res.writableEnded) p.kill("SIGTERM"); });
     p.on("close", (code) => { clearTimeout(timer); code === 0 ? resolve() : reject(new Error(`hyperframes render failed (exit ${code}): ${log.slice(-800)}`)); });
   });
 }
@@ -82,7 +84,7 @@ http.createServer((req, res) => {
           throw new Error(`files: ${name} must be a name like bg-0.mp4 and an MP4 file on this Mac`);
         fs.copyFileSync(from, path.join(job, name));
       }
-      await render(job, quality);
+      await render(job, quality, res);
       send(res, 200, fs.readFileSync(path.join(job, "out.mp4")), "video/mp4");
     } catch (e) {
       send(res, 500, { error: String(e.message || e) });

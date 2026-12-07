@@ -86,6 +86,16 @@ export async function run() {
     $("#modal").close();
     return n === 1 || `${n} runs`;
   });
+  await check("a scene's template pop-up holds its background and pictures; a template's editor doesn't (2026-12-08)", () => {
+    const t = TPL().templates.find((x) => (x.needs?.characters ?? 1) > 0) || TPL().templates[0];
+    if (!t) return "no template";
+    const st = { slots: { ...t.slots }, settings: {}, cast: t.cast ? JSON.parse(JSON.stringify(t.cast)) : null, sfx: [], elements: [], bg_motion: [] };
+    const grid = (scene, ui) => tplEditorGrid({ st, ro: false, ui, mode: scene ? "scene" : "template", base: t, layers: { all: () => ({}) } });
+    const bgS = grid(true, { slot: "background", itab: "scene" }), bgT = grid(false, { slot: "background", itab: "scene" });
+    const elS = grid(true, { slot: "staging", stab: "element", ctab: "c0", ccomp: "" }), elT = grid(false, { slot: "staging", stab: "element", ctab: "c0", ccomp: "" });
+    const got = [bgS.includes('data-host="bg"'), bgT.includes('data-host="bg"'), elS.includes('data-host="pics"'), elT.includes('data-host="pics"'), elS.includes("🖼 Picture")];
+    return JSON.stringify(got) === JSON.stringify([true, false, true, false, true]) || JSON.stringify(got);
+  });
   await check("a drawing is written as XML (a non-breaking space stays a character)", () => {
     const g = document.createElementNS("http://www.w3.org/2000/svg", "g"), t = document.createElementNS("http://www.w3.org/2000/svg", "text");
     t.textContent = "a b"; g.appendChild(t);
@@ -120,6 +130,25 @@ export async function run() {
     const got = [filterShown("swing arms", items), seen(), filterShown("swing -sword", items), seen(), filterShown("zzz", items), d.querySelectorAll(".f-none").length, filterShown("", items), seen(), d.querySelectorAll(".f-none").length];
     d.remove();
     return JSON.stringify(got) === JSON.stringify([1, 1, 1, 1, 0, 1, 3, 3, 0]) || JSON.stringify(got);
+  });
+
+  await check("a scene's voice pieces start where they say, on the first voice's words, and show in its captions (2026-12-08)", () => {
+    const b = base(), words = [{ word: "one", start: 0.2, end: 0.6 }, { word: "two", start: 0.6, end: 1 }, { word: "three", start: 1, end: 1.5 }];
+    const doc = draw(b.slots, b.settings, { words, voiceEnd: 1.65, voiceMore: [{ audio: "aud-a", start: "word:last", offset: 0.5, duration: 1, text: "hey you" }, { audio: "aud-b", start: "after", offset: 0.2, duration: 0.8 }] });
+    const plain = draw(b.slots, b.settings, { words });
+    const got = { voices: doc.voices, hey: doc.html.includes("hey"), plain: plain.voices };
+    return JSON.stringify(got) === JSON.stringify({ voices: [{ audio: "aud-a", at: 1.5 }, { audio: "aud-b", at: 2.7 }], hey: true, plain: [] }) || JSON.stringify(got);
+  });
+
+  await check("deleting a character renumbers what names the rest and starts what named it at the scene's start (2026-12-08)", () => {
+    const st = { settings: { camera: { when: "in:characters.1", offset: 0.5 } }, sfx: [{ audio: "a", when: "action:characters.2.0" }, { audio: "a", when: "in:things.0" }],
+      cast: { characters: [{ actions: [{ move: "m", when: "enter:characters.1" }, { move: "m", when: "actionend:characters.2.0", offset: 0.3 }] }, { x: 10 }, { actions: [{ move: "m", when: "prev:end" }] }] } };
+    const asked = refsToMember(st, "characters", 1), moved = castDelete(st, { characters: 3 }, "characters.1");
+    const ui = { ctab: "c2" }; showingAfterDelete(ui, "characters.1");
+    const got = { asked, moved, n: st.cast.characters.length, acts: st.cast.characters[0].actions.map((a) => a.when), cam: st.settings.camera, sfx: st.sfx.map((x) => x.when), ctab: ui.ctab,
+      keys: keysAfterDelete({ "characters.0": 1, "characters.1": 2, "characters.2": 3, "things.1": 4 }, "characters", 1) };
+    const want = { asked: 2, moved: 2, n: 2, acts: ["start", "actionend:characters.1.0"], cam: { when: "start", offset: 0.5 }, sfx: ["action:characters.1.0", "in:things.0"], ctab: "c1", keys: { "characters.0": 1, "characters.1": 3, "things.1": 4 } };
+    return JSON.stringify(got) === JSON.stringify(want) || JSON.stringify(got);
   });
 
   const out = document.createElement("pre");

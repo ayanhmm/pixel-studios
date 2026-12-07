@@ -689,6 +689,16 @@ final class Library {
                 have.add(id);
                 added++;
             }
+            // (2026-12-08) its voice pieces after the first, where the page timed them (seconds into the scene as drawn),
+            // after its trim and speed; one that starts in a cut-off part is left out, one running past the scene's end stops there
+            for (Map<String, Object> x : U.maps(clips.get(i).get("voice_times"))) {
+                String pid = U.str(x, "audio");
+                if (!Store.AUDIO.containsKey(pid)) continue;
+                double t = (U.num(x, "at") - p.start()) / p.speed();
+                if (t < 0 || t > len - 0.05) continue;
+                tracks.add(U.obj("id", pid, "volume", voiceVolume, "start", at + t, "end", at + len, "offset", 0.0, "loop", false, "fade_out", 0.05, "voice", true));
+                added++;
+            }
             at += len;
         }
         if (added == 0) return audio;

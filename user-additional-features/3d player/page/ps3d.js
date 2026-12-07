@@ -551,11 +551,11 @@
       joints, root, scene, camera: cam, renderer, canvas,
       set(o) { Object.assign(state, o); thrown.clear(); },
       setView(v) { return reframe(v); },   // another angle: its new proportions
-      seek(t) { fit(); pose(Number(t) || 0); const z = Number(state.zoom) || 1; cam.zoom = z; cam.position.y = fr.cy + (z - 1) / z * fr.h * 0.47; cam.updateProjectionMatrix(); renderer.render(scene, cam); },   // zoomed in: towards the head
+      seek(t) { fit(); pose(Number(t) || 0); const z = Number(state.zoom) || 1; cam.zoom = z; cam.position.x = fr.cx + (Number(state.panX) || 0) * fr.h; cam.position.y = fr.cy + (z - 1) / z * fr.h * 0.47 + (Number(state.panY) || 0) * fr.h; cam.updateProjectionMatrix(); renderer.render(scene, cam); },   // zoomed in: towards the head, moved by hand (panX/panY: PS3D.orbit)
       /** A PNG of it at time t (a poster), w pixels wide at the model's own proportions. */
       poster(w = 512, t = 0) {
         const h = Math.round(w / fr.aspect);
-        const was = size.slice(); renderer.setSize(w, h, false); const yaw = state.yaw; state.yaw = 0; pose(t); state.yaw = yaw; frame({ x: 0, top: 0, bottom: 0 }); cam.zoom = 1; cam.position.y = fr.cy; cam.updateProjectionMatrix(); renderer.render(scene, cam);
+        const was = size.slice(); renderer.setSize(w, h, false); const yaw = state.yaw; state.yaw = 0; pose(t); state.yaw = yaw; frame({ x: 0, top: 0, bottom: 0 }); cam.zoom = 1; cam.position.x = fr.cx; cam.position.y = fr.cy; cam.updateProjectionMatrix(); renderer.render(scene, cam);
         const url = canvas.toDataURL("image/png");
         renderer.setSize(was[0] || w, was[1] || h, false);
         return url;
@@ -566,18 +566,38 @@
     return api;
   };
 
-  // ---- turning it by hand: drag across to turn, scroll to come closer, double-click to face the front again ----------
-  /** el: what is dragged. view: {yaw, zoom} (kept by the caller, so it lasts when the model is made again). changed(): draw. */
+  // ---- turning it by hand: drag across to turn, up or down to move it, Shift-drag (or right-drag) to move it anywhere, ----
+  // scroll to come closer, double-click to face the front again. (2026-12-08, Ayan: "also allow to drag and reposition the
+  // character/camera position so that when we zoom in, we can see the body part we want to".) Moving shifts the camera,
+  // so it follows the pointer and a zoom then comes closer to what's in the middle.
+  /** el: what is dragged. view: {yaw, zoom, panX, panY} (kept by the caller, so it lasts when the model is made again;
+   *  panX/panY: how far the camera moved, in the model's heights). changed(): draw. */
+  PS3D.PAN_MAX = { x: 0.3, y: 0.5 };   // in the model's heights: far enough to bring its feet, head or a hand to the middle, never off the view
   PS3D.orbit = (el, view, changed = () => {}) => {
-    view.yaw ||= 0; view.zoom ||= 1;
+    view.yaw ||= 0; view.zoom ||= 1; view.panX ||= 0; view.panY ||= 0;
     el.style.cursor = "grab"; el.style.touchAction = "none"; el.style.pointerEvents = "auto";
+    const clamp = (v, k = "y") => Math.max(-PS3D.PAN_MAX[k], Math.min(PS3D.PAN_MAX[k], v));
     let from = null;
-    el.onpointerdown = (e) => { from = { x: e.clientX, yaw: view.yaw }; el.setPointerCapture(e.pointerId); el.style.cursor = "grabbing"; e.preventDefault(); };
-    el.onpointermove = (e) => { if (!from) return; view.yaw = from.yaw + (e.clientX - from.x) * 0.9; changed(); };
+    el.onpointerdown = (e) => {
+      from = { x: e.clientX, y: e.clientY, yaw: view.yaw, panX: view.panX, panY: view.panY, free: e.shiftKey || e.button === 2 || e.button === 1, axis: "" };
+      el.setPointerCapture(e.pointerId); el.style.cursor = from.free ? "move" : "grabbing"; e.preventDefault();
+    };
+    el.onpointermove = (e) => {
+      if (!from) return;
+      const dx = e.clientX - from.x, dy = e.clientY - from.y, per = 1 / Math.max(60, el.clientHeight || 300) / (view.zoom || 1);   // the model's heights a pixel is
+      if (from.free) { view.panX = clamp(from.panX - dx * per, "x"); view.panY = clamp(from.panY + dy * per); changed(); return; }
+      if (!from.axis && Math.hypot(dx, dy) > 6) from.axis = Math.abs(dx) >= Math.abs(dy) ? "turn" : "up";   // which way the drag went first decides
+      if (from.axis === "turn") view.yaw = from.yaw + dx * 0.9;
+      else if (from.axis === "up") view.panY = clamp(from.panY + dy * per);
+      else return;
+      changed();
+    };
     el.onpointerup = el.onpointercancel = () => { from = null; el.style.cursor = "grab"; };
+    el.oncontextmenu = (e) => e.preventDefault();   // right-drag moves it
     el.onwheel = (e) => { e.preventDefault(); view.zoom = Math.max(1, Math.min(3.5, view.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1))); changed(); };
-    el.ondblclick = () => { view.yaw = 0; view.zoom = 1; changed(); };
+    el.ondblclick = () => { view.yaw = 0; view.zoom = 1; view.panX = 0; view.panY = 0; changed(); };
   };
+  PS3D.ORBIT_HINT = "Drag across to turn · up or down to move it · Shift-drag (or right-drag) to move it anywhere · scroll to come closer · double-click: as it was";
 
   /** A box over a scene's poster that takes the poster's own look: how it is turned, filtered and animated. */
   const over = (img) => {

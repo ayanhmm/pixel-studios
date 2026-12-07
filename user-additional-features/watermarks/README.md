@@ -15,7 +15,7 @@ page/watermarks.js            the Watermarks page and editor, the "Your watermar
 
 - **Add a watermark to videos:** Resources → Branding → Watermarks → ＋ (text or picture) → Save watermark; then add it
   in Edit project → Branding (or a video's, or a clip's, crop and watermark) → Save, and build.
-- **Place a watermark inside scenes:** Catalog → Templates → a template of yours → 📐 Layers → **Watermark**: drag it, set
+- **Place a watermark inside scenes:** Catalog → Templates → a template of yours → 🎭 Staging → 📐 Layers → **Watermark** (it has no 🗑: only characters and things can be deleted there): drag it, set
   across, down, size and seen, or move it behind characters. It shows your first watermark; each video draws its own there.
   Once set, the watermarks are drawn into the scene as it is made (Build doesn't stamp them again); after changing a
   watermark, Compile makes those scenes again. A shape other than the video's own is cut from that picture, mark and all.

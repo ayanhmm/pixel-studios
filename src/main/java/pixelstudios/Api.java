@@ -872,6 +872,7 @@ public final class Api {
         Resp thumb = Extras.thumbRoute(q, reel, sub);
         if (thumb == null) thumb = Library.captionRoute(q, reel, sub);
         if (thumb == null) thumb = Story.route(q, reel, sub);
+        if (thumb == null) thumb = ToProject.route(q, reel, sub);   // (2026-12-08) a video's card moved to its project
         if (thumb == null) thumb = Import.route(q, reel, sub);   // the whole video as one JSON document (⤓ Import, ⤒ Export)
         if (thumb != null) return thumb;
         if (sub.isEmpty() && q.method().equals("POST")) {

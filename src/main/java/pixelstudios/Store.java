@@ -548,6 +548,7 @@ public final class Store {
     public static void saveScript(Map<String, Object> reel) { writeText(reelDir(reel).resolve("script.md"), U.str(reel, "script")); }
 
     public static void saveReel(Map<String, Object> reel) {
+        for (Map<String, Object> c : ClipNames.fill(reel)) saveClip(reel, c);   // (2026-12-08) a new clip keeps a name of its own: moving it never renames it
         Map<String, Object> body = new LinkedHashMap<>();
         reel.forEach((k, v) -> { if (!List.of("clips", "folder", "script", "publish", "damaged_clips").contains(k)) body.put(k, v); });
         List<Object> order = new ArrayList<>();
@@ -557,7 +558,10 @@ public final class Store {
         writeJson(reelDir(reel).resolve("reel.json"), body);
     }
 
-    public static void saveClip(Map<String, Object> reel, Map<String, Object> clip) { writeJson(clipPath(reel, U.str(clip, "id")), clip); }
+    public static void saveClip(Map<String, Object> reel, Map<String, Object> clip) {
+        if (U.str(clip, "name").isBlank()) for (Map<String, Object> c : ClipNames.fill(reel)) if (c != clip) writeJson(clipPath(reel, U.str(c, "id")), c);   // (2026-12-08) never left unnamed
+        writeJson(clipPath(reel, U.str(clip, "id")), clip);
+    }
 
     public static void savePublish(Map<String, Object> reel, String platform, String accountId) {
         writeJson(publishPath(reel, platform, accountId), U.map(U.map(U.map(reel.get("publish")).get(platform)).get(accountId)));

@@ -72,6 +72,7 @@ public final class Main {
             Variants.fromCutouts();   // (2026-12-03) pictures without their background are a variant of their picture now
             Templates.load();
             Facing.convert();   // (2026-12-03) the second character's automatic turn written out, once, so nothing turns
+            ClipNames.migrate();   // (2026-12-08) unnamed clips keep the label they showed, once, so reordering never renames them
             for (Map<String, Object> reel : Store.REELS.values()) Media.ensureProbed(reel);   // length and size of every clip, saved
             for (Map<String, Object> reel : Store.REELS.values()) if (Voice.dropFingerprintWords(reel)) Store.saveReel(reel);   // (2026-12-02) wrong subtitle timings from a bug
             for (Map<String, Object> reel : Store.REELS.values())
