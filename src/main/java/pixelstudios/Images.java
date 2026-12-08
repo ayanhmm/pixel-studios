@@ -128,11 +128,19 @@ final class Images {
         if (code == null || code.length() > SVG_MAX) throw new IllegalArgumentException("SVG code is needed (at most 2 MB).");
         String s = code.replace("\u0000", "").strip();
         s = s.replaceAll("(?is)<!DOCTYPE[^>\\[]*(\\[.*?\\])?\\s*>", "").replaceAll("(?is)<!ENTITY.*?>", "");
-        s = s.replaceAll("(?is)<\\?xml.*?\\?>", "").replaceAll("(?is)<!--.*?-->", "").strip();
+        // (code review 2026-12-08 #2) every processing instruction (<?…?>), not only <?xml…?>: put back into a page as HTML
+        // one can become a real tag. A CDATA block keeps its text, escaped (a <style>'s rules stay; no markup comes out of it).
+        s = s.replaceAll("(?is)<\\?.*?\\?>", "").replaceAll("(?is)<!--.*?-->", "").strip();
+        java.util.regex.Matcher cd = java.util.regex.Pattern.compile("(?is)<!\\[CDATA\\[(.*?)\\]\\]>").matcher(s);
+        StringBuilder sb = new StringBuilder();
+        while (cd.find()) cd.appendReplacement(sb, java.util.regex.Matcher.quoteReplacement(
+                cd.group(1).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")));
+        cd.appendTail(sb);
+        s = sb.toString().replaceAll("(?is)<!\\[CDATA\\[", "");   // an unclosed one: its opening goes
         if (!s.matches("(?is)<svg[\\s>].*</svg>")) throw new IllegalArgumentException("That isn't SVG code: it should start with <svg and end with </svg>.");
         s = s.replaceAll("(?is)<(script|foreignObject|iframe|object|embed|audio|video|handler|listener)\\b.*?</\\1\\s*>", "")
              .replaceAll("(?is)<(script|foreignObject|iframe|object|embed|audio|video|handler|listener)\\b[^>]*/?>", "")
-             .replaceAll("(?is)\\s+on[a-z]+\\s*=\\s*(\"[^\"]*\"|'[^']*'|[^\\s>]+)", "")
+             .replaceAll("(?is)[\\s/]on[a-z]+\\s*=\\s*(\"[^\"]*\"|'[^']*'|[^\\s>]+)", " ")   // (2026-12-08 #2) also after a "/"
              .replaceAll("(?is)\\s+(xlink:)?href\\s*=\\s*(\"(?!#|data:image/)[^\"]*\"|'(?!#|data:image/)[^']*')", "")
              .replaceAll("(?is)url\\(\\s*['\"]?(?!#|data:image/)[^)]*\\)", "none")
              .replaceAll("(?is)@import[^;]*;", "")

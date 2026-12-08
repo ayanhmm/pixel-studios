@@ -85,6 +85,7 @@ final class Bin {
         switch (U.str(x, "kind")) {
             case "video" -> { if (!U.str(meta, "project").isEmpty() && !Store.PROJECTS.containsKey(U.str(meta, "project"))) return "Its project is deleted: restore the project first."; }
             case "clip", "post-save" -> { if (!Store.REELS.containsKey(U.str(meta, "reel"))) return "Its video is deleted: restore the video first."; }
+            case "idea-picture" -> { if (!Store.IDEAS.containsKey(U.str(meta, "idea"))) return "Its idea is deleted: restore the idea first."; }   // (code review 2026-12-08 #6)
             case "card", "video-card" -> { if (!("reel".equals(U.str(meta, "owner")) ? Store.REELS : Store.PROJECTS).containsKey(U.str(meta, "owner_id"))) return "Its " + ("reel".equals(U.str(meta, "owner")) ? "video" : "project") + " is deleted: restore it first."; }
             default -> { }
         }
@@ -161,6 +162,15 @@ final class Bin {
                 reel.put("final_stale", U.truthy(reel, "final"));
                 Store.saveReel(reel);
                 Store.touchReel(reel);
+            }
+            case "idea-picture" -> {   // (code review 2026-12-08 #6) a picture removed from an idea: back in its pictures
+                Map<String, Object> idea = Store.IDEAS.get(U.str(meta, "idea")), pic = U.map(meta.get("picture"));
+                if (idea == null || pic.isEmpty()) return;
+                List<Object> list = new ArrayList<>(U.list(idea.get("images")));
+                if (list.stream().noneMatch(o -> U.str(U.map(o), "id").equals(U.str(pic, "id")))) list.add(pic);
+                idea.put("images", list);
+                idea.put("updated", U.stamp());
+                Ideas.save(idea);
             }
             case "post-save" -> {   // (2026-12-08) a saved post-production version: back in its video's list, newest first
                 Map<String, Object> reel = Store.REELS.get(U.str(meta, "reel")), v = U.map(meta.get("save"));

@@ -165,7 +165,10 @@ final class Ideas {
             if (m.equals("POST")) {
                 if (body.containsKey("caption")) img.put("caption", U.str(body, "caption"));
             } else if (m.equals("DELETE")) {
-                Images.delete(U.str(img, "file"));
+                // (code review 2026-12-08 #6) into Recently deleted, not deleted for good: restoring it puts it back in the idea
+                String cap = U.str(img, "caption").strip(), t = U.str(idea, "title").strip();
+                Bin.put("idea-picture", (cap.isEmpty() ? "A picture" : cap.length() > 60 ? cap.substring(0, 60) + "…" : cap) + (t.isEmpty() ? "" : " (from “" + (t.length() > 40 ? t.substring(0, 40) + "…" : t) + "”)"),
+                        java.util.Arrays.asList(Bin.picture(U.str(img, "file"))), U.obj("idea", U.str(idea, "id"), "picture", new java.util.LinkedHashMap<>(img)));
                 U.list(idea.get("images")).remove(img);
             } else return null;
             idea.put("updated", U.stamp());

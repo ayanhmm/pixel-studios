@@ -35,6 +35,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SERVERS = {"java": ["./run.sh"]}
+# (code review 2026-12-08 #4) the tests build the studio into a folder of their own (PIXEL_STUDIOS_CLASSES, set in main),
+# never into build/classes, which a studio running from this folder is using
+def classes():
+    return os.environ.get("PIXEL_STUDIOS_CLASSES", "build/classes")
 PORT, IG_PORT, G_PORT, OV_PORT, CM_PORT, LT_PORT = 8799, 8798, 8797, 8796, 8795, 8794
 B = f"http://127.0.0.1:{PORT}"
 CHUNK = 262144   # small upload pieces so a short test video needs several (and one can fail)
@@ -665,6 +669,14 @@ def t_ideas(ctx):
     b = ok(f"/api/ideas/{b['id']}/images/{pics[0]['id']}", {"caption": "colour mood"})
     assert b["images"][0]["caption"] == "colour mood"
     b = ok(f"/api/ideas/{b['id']}/images/{pics[0]['id']}", method="DELETE")
+    assert len(b["images"]) == 1 and not (ctx["data"] / pics[0]["file"]).exists()
+    # (code review 2026-12-08 #6) it went to Recently deleted, and restoring it puts it back in the idea (caption and all)
+    it = next(x for x in ok("/api/bin", method="GET")["items"] if x["kind"] == "idea-picture" and x["meta"]["idea"] == b["id"])
+    assert it["files"] == [pics[0]["file"]] and it["meta"]["picture"]["caption"] == "colour mood" and "colour mood" in it["name"], it
+    ok("/api/bin/restore", {"ids": [it["id"]]})
+    back = next(i for i in state()["ideas"] if i["id"] == b["id"])
+    assert [x["id"] for x in back["images"]] == [pics[1]["id"], pics[0]["id"]] and back["images"][1]["caption"] == "colour mood" and (ctx["data"] / pics[0]["file"]).exists(), back["images"]
+    b = ok(f"/api/ideas/{b['id']}/images/{pics[0]['id']}", method="DELETE")   # and off again, for what follows
     assert len(b["images"]) == 1 and not (ctx["data"] / pics[0]["file"]).exists()
     # edit and pin; pinned ideas come first
     b = ok(f"/api/ideas/{b['id']}", {"title": "Snow leopard series", "text": "Three parts: hunt, cubs, winter.", "pinned": True})
@@ -1978,6 +1990,18 @@ def t_backup(ctx):
     p = ok("/api/projects", {"name": "Backup Test", "site": "kling"})
     r = new_reel(p["id"], "Kept safe", ("a fox",))
     import_and_wait(r, 0, ctx["videos"]["tall"])
+    # (code review 2026-12-08 #1) a voice and a sound effect: Catalog entries the backup must carry
+    bk_wav = Path(tempfile.mkdtemp(prefix="ps-bk-")) / "v.wav"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=300:duration=1", str(bk_wav)], check=True)
+    cid0 = r["clips"][0]["id"]
+    st, vo = call("POST", f"/api/reels/{r['id']}/clips/{cid0}/voice/upload", raw=bk_wav.read_bytes(), headers={"X-Filename": "v.wav"})
+    assert st == 200, vo
+    voice_id = vo["clip"]["voice"]["audio"]
+    st, fx = call("POST", "/api/audio/upload?kind=effect&name=TEST%20backup%20sound", raw=bk_wav.read_bytes(), headers={"X-Filename": "fx.wav"})
+    assert st == 200, fx
+    ok(f"/api/reels/{r['id']}/clips/{cid0}", {"sfx": [{"audio": fx["id"], "when": "start"}]})
+    catalog = {a["id"]: a for a in state()["audio"] if a["id"] in (voice_id, fx["id"])}
+    assert len(catalog) == 2, catalog
     # obviously fake sign-ins, only in this throwaway folder
     fakes = {data / "accounts" / "instagram" / "ig-abc123.json":
              json.dumps({"_v": 1, "id": "ig-abc123", "name": "Fake", "ig_user_id": "111", "access_token": "test-not-real"}).encode(),
@@ -2012,15 +2036,21 @@ def t_backup(ctx):
         assert any(n.endswith(".mp4") and n.startswith(f"downloads/kling/{r['folder']}/") for n in names), names
         assert not any(n.startswith("accounts/") or n == "youtube-client.json" for n in names), names
         assert not any(n.endswith(".tmp") for n in names)
+        for a in catalog.values():   # the voice and the sound: entry and file
+            assert f"media/audio/{a['id']}.json" in names and a["url"][len("user-data/"):] in names, (a, names)
+            assert p["id"] in man["catalog_users"][a["id"]], man["catalog_users"]
         lite = ok("/api/backup/export", {"projects": [p["id"]], "media": False})   # only the JSON and scripts
         assert lite["name"] != d["name"] and lite["connections"] == 0
         lz = zipfile.ZipFile(data / lite["file"])
         assert not any(n.endswith(".mp4") for n in lz.namelist()) and "connections.enc" not in lz.namelist()
         assert f"work/reels/{r['folder']}/reel.json" in lz.namelist() and json.loads(lz.read("backup.json"))["media"] is False
 
-        # everything goes: the video, the project, the sign-ins
+        # everything goes: the video, the project, its voice and sound, the sign-ins
         ok(f"/api/reels/{r['id']}", method="DELETE")
         ok(f"/api/projects/{p['id']}", method="DELETE")
+        for a in catalog.values():
+            ok(f"/api/audio/{a['id']}", method="DELETE")
+            assert not (data / a["url"][len("user-data/"):]).exists()
         for f in fakes:
             f.unlink()
         assert not any(x["id"] == p["id"] for x in state()["projects"])
@@ -2044,6 +2074,11 @@ def t_backup(ctx):
             assert f.read_bytes() == b, f
             assert oct(f.stat().st_mode & 0o777) == "0o600", f
         assert any(a["id"] == "ig-abc123" for a in s["accounts"]["instagram"])
+        assert got["added"]["catalog"] == 2, got
+        back_audio = {a["id"]: a for a in s["audio"]}
+        for a in catalog.values():   # the voice and the sound are back in the Catalog, with their files
+            assert a["id"] in back_audio and (data / back_audio[a["id"]]["url"][len("user-data/"):]).exists(), a
+        assert back["clips"][0]["voice"]["audio"] == voice_id
         again = ok("/api/backup/import", {"token": ins["token"], "connections": True, "passphrase": "correct horse 123"})
         assert all(v == 0 for v in again["added"].values()), again
         kinds = {(x["kind"], x["id"]) for x in again["skipped"]}
@@ -2743,6 +2778,18 @@ def t_local_models(ctx):
     assert cl["length"] == round(vo3["duration"] + 0.8, 1) and cl.get("length_auto") is True, cl.get("length")
     ok(f"/api/reels/{rr['id']}/clips/{c1}", {"length": cl["length"]})   # sent again unchanged: still follows the voice
     assert reel(rr["id"])["clips"][0].get("length_auto") is True
+    # (code review 2026-12-08 #3) made again by the voice model with a voice piece after it: the piece stays in the
+    # scene's automatic length (it used to drop to the new voice alone + 0.8 s, cutting the piece off)
+    ptone = ctx["data"].parent / "lm-piece.wav"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=f=350:duration=1.5", str(ptone)], check=True)
+    st_, pa = call("POST", "/api/audio/upload?kind=voice&name=TEST%20lm%20piece", raw=ptone.read_bytes(), headers={"X-Filename": "piece.wav"})
+    assert st_ == 200, pa
+    pc = ok(f"/api/reels/{rr['id']}/clips/{c1}/voice-more", {"pieces": [{"audio": pa["id"], "start": "after", "offset": 0.2}]})["voice_more"][0]
+    vo4 = ok(f"/api/reels/{rr['id']}/clips/{c1}/voice", {})["voice"]
+    cl = reel(rr["id"])["clips"][0]
+    want = round(vo4["duration"] + 0.15 + 0.2 + pc["duration"] + 0.65, 1)
+    assert cl.get("length_auto") is True and abs(cl["length"] - want) < 0.11 and cl["length"] > round(vo4["duration"] + 0.8, 1) + 1, (cl["length"], want, vo4["duration"])
+    ok(f"/api/reels/{rr['id']}/clips/{c1}/voice-more", {"pieces": []})
     ok(f"/api/reels/{rr['id']}/clips/{c1}", {"length": 9})
     ok(f"/api/reels/{rr['id']}/clips/{c1}/voice", {})
     cl = reel(rr["id"])["clips"][0]
@@ -2796,6 +2843,13 @@ def t_svg_images(ctx):
     assert d["kind"] == "svg" and d["tags"] == ["thing", "prop"] and not d.get("rig") and d["file"].startswith("media/images/library/") and d["file"].endswith(".svg"), d
     r = urllib.request.urlopen(f"{B}/user-data/{d['file']}")
     assert r.headers["Content-Type"] == "image/svg+xml" and "default-src 'none'" in r.headers["Content-Security-Policy"]
+    # (code review 2026-12-08 #2) a processing instruction or CDATA block can't carry a tag through, nor a handler after a "/"
+    pi = ('<svg xmlns="http://www.w3.org/2000/svg"><?x a="><img src=&quot;x&quot;/onerror=document.body.dataset.pwned=1>"?>'
+          '<style><![CDATA[rect{fill:red} </style><img src=x onerror=alert(3)>]]></style><rect/onload=alert(4) width="5" height="5"/></svg>')
+    t = (ctx["data"] / ok("/api/images/code", {"name": "PI one", "svg": pi})["file"]).read_text()
+    for gone in ("<?", "<img", "onerror", "onload", "CDATA"):
+        assert gone not in t, (gone, t)
+    assert "rect{fill:red}" in t and "&lt;img" in t and "<rect" in t, t
     c = ok("/api/images/code", {"name": "Rigged one", "svg": RIGGED, "tags": ["character", "rigged"]})
     assert c["rig"] == ["leg-l", "head", "eyes", "mouth-closed", "mouth-open"], c
     kept = (ctx["data"] / c["file"]).read_text()
@@ -3591,6 +3645,16 @@ def t_voice_more(ctx):
         res = ok(f"/api/reels/{r2['id']}/import", {"doc": doc, "apply": True})
         got = [c for c in reel(r2["id"])["clips"] if c.get("voice_more")]
         assert got and got[0]["voice_more"][0]["audio"] == a["id"] and got[0]["voice_more"][0]["words"] == p0["words"], (res.get("issues"), got)
+        # (code review 2026-12-08 #3) a new first voice (uploaded here; made or recorded the same way) keeps the pieces after
+        # it in the scene's automatic length, instead of the voice alone + 0.8 s that cut them off
+        d = ok(vm, {"pieces": [{"audio": a["id"], "start": "after", "offset": 0.3, "text": "hello there"}]})
+        fv = Path(tempfile.mkdtemp(prefix="ps-vm3-")) / "v.wav"
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=250:duration=2", str(fv)], check=True)
+        st_, up = call("POST", f"/api/reels/{rid}/clips/{cid}/voice/upload", raw=fv.read_bytes(), headers={"X-Filename": "v.wav"})
+        assert st_ == 200, up
+        own = up["clip"]["voice"]["duration"]
+        want = round(own + 0.15 + 0.3 + d["voice_more"][0]["duration"] + 0.65, 1)
+        assert up["clip"].get("length_auto") and abs(up["clip"]["length"] - want) < 0.11 and up["clip"]["length"] > round(own + 0.8, 1) + 1, (up["clip"].get("length"), want, own)
         # an empty list takes them off, with their times
         d = ok(vm, {"pieces": []})
         assert "voice_more" not in d and "voice_times" not in clip(), d
@@ -6046,7 +6110,7 @@ def one_open_api_alone(ctx):
     shutil.copytree(ROOT / "src", app / "src")
     shutil.copy(ROOT / "run.sh", app / "run.sh")
     port = 8783
-    env = {**os.environ, "PIXEL_STUDIOS_ADDONS": str(addons), "PIXEL_STUDIOS_APP": str(ROOT), "PIXEL_STUDIOS_DATA": str(base / "data"),
+    env = {**os.environ, "PIXEL_STUDIOS_CLASSES": str(app / "build/classes"), "PIXEL_STUDIOS_ADDONS": str(addons), "PIXEL_STUDIOS_APP": str(ROOT), "PIXEL_STUDIOS_DATA": str(base / "data"),
            "PIXEL_STUDIOS_PORT": str(port), "PIXEL_STUDIOS_SETTINGS": str(Path(ctx["data"]).parent / "settings.txt")}
 
     def run(check):
@@ -6137,7 +6201,7 @@ def t_addons(ctx):
     env = {**os.environ, "PIXEL_STUDIOS_DATA": str(data), "PIXEL_STUDIOS_PORT": str(port), "PIXEL_STUDIOS_ADDONS": str(empty),
            "PIXEL_STUDIOS_SETTINGS": str(Path(ctx["data"]).parent / "settings.txt")}
     log = open(data.parent / "noaddons-server.log", "a")
-    proc = subprocess.Popen(["java", "-cp", "build/classes", "pixelstudios.Main"], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+    proc = subprocess.Popen(["java", "-cp", classes(), "pixelstudios.Main"], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     try:
         wait(lambda: call_on(port, "GET", "/api/state")[0] == 200 or proc.poll() is not None, "no-add-ons server start", 120)
         st2, s2 = call_on(port, "GET", "/api/state")
@@ -6200,7 +6264,7 @@ def publishing_variant(ctx, name, platforms, seed, check):
     port = 8781
     if call_on(port, "GET", "/api/state")[0] != 0:
         raise AssertionError(f"port {port} is busy")
-    env = {**os.environ, "PIXEL_STUDIOS_ADDONS": str(addons), "PIXEL_STUDIOS_APP": str(ROOT), "PIXEL_STUDIOS_DATA": str(data),
+    env = {**os.environ, "PIXEL_STUDIOS_CLASSES": str(app / "build/classes"), "PIXEL_STUDIOS_ADDONS": str(addons), "PIXEL_STUDIOS_APP": str(ROOT), "PIXEL_STUDIOS_DATA": str(data),
            "PIXEL_STUDIOS_PORT": str(port), "PIXEL_STUDIOS_SETTINGS": str(Path(ctx["data"]).parent / "settings.txt"), "PIXEL_STUDIOS_FAST_SCHEDULE": "1"}
     subprocess.run([str(app / "run.sh"), "--build-only"], env=env, check=True, capture_output=True, timeout=300)
     log = open(base / "server.log", "w")
@@ -6402,7 +6466,7 @@ def watermarks_variant(ctx, name, there, data, check):
     port = 8781
     if call_on(port, "GET", "/api/state")[0] != 0:
         raise AssertionError(f"port {port} is busy")
-    env = {**os.environ, "PIXEL_STUDIOS_ADDONS": str(addons), "PIXEL_STUDIOS_APP": str(ROOT), "PIXEL_STUDIOS_DATA": str(data),
+    env = {**os.environ, "PIXEL_STUDIOS_CLASSES": str(app / "build/classes"), "PIXEL_STUDIOS_ADDONS": str(addons), "PIXEL_STUDIOS_APP": str(ROOT), "PIXEL_STUDIOS_DATA": str(data),
            "PIXEL_STUDIOS_PORT": str(port), "PIXEL_STUDIOS_SETTINGS": str(Path(ctx["data"]).parent / "settings.txt")}
     subprocess.run([str(app / "run.sh"), "--build-only"], env=env, check=True, capture_output=True, timeout=300)
     log = open(base / "server.log", "w")
@@ -6757,7 +6821,7 @@ def t_movement_types(ctx):
 
     def run(fn):
         log = open(data.parent / "types-server.log", "a")
-        proc = subprocess.Popen(["java", "-cp", "build/classes", "pixelstudios.Main"], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+        proc = subprocess.Popen(["java", "-cp", classes(), "pixelstudios.Main"], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
         try:
             wait(lambda: call_on(port, "GET", "/api/state")[0] == 200 or proc.poll() is not None, "types server start", 120)
             return fn()
@@ -6803,7 +6867,7 @@ def t_tool_only(ctx):
     env = {**os.environ, "PIXEL_STUDIOS_DATA": str(data), "PIXEL_STUDIOS_PORT": str(port), "PIXEL_STUDIOS_TOOL": "voice-studio",
            "PIXEL_STUDIOS_SETTINGS": str(Path(ctx["data"]).parent / "settings.txt")}
     log = open(data.parent / "tool-server.log", "a")
-    proc = subprocess.Popen(["java", "-cp", "build/classes", "pixelstudios.Main"], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+    proc = subprocess.Popen(["java", "-cp", classes(), "pixelstudios.Main"], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     try:
         wait(lambda: call_on(port, "GET", "/api/state")[0] == 200 or proc.poll() is not None, "tool-only server start", 120)
         assert sorted(p.name for p in data.iterdir()) == ["settings"], sorted(p.name for p in data.iterdir())
@@ -7417,6 +7481,8 @@ def main():
     FakeLottie.PNG = FakeCommons.PNG
     for port, h in ((IG_PORT, FakeInstagram), (G_PORT, FakeGoogle), (OV_PORT, FakeOpenverse), (CM_PORT, FakeCommons), (LT_PORT, FakeLottie)):
         threading.Thread(target=ThreadingHTTPServer(("127.0.0.1", port), h).serve_forever, daemon=True).start()
+    built = Path(tempfile.mkdtemp(prefix="pixelstudios-test-classes-"))
+    os.environ["PIXEL_STUDIOS_CLASSES"] = str(built / "classes")   # (code review 2026-12-08 #4) never the real build/classes
     env = {**os.environ, "PIXEL_STUDIOS_DATA": str(data), "PIXEL_STUDIOS_PORT": str(PORT),
            "PIXEL_STUDIOS_SETTINGS": str(tmp / "settings.txt"), "PIXEL_STUDIOS_CHUNK": str(CHUNK), "PIXEL_STUDIOS_FAST_SCHEDULE": "1", "PIXEL_STUDIOS_RATE_WAIT": "1", "PIXEL_STUDIOS_STALL_MS": "1500", "PIXEL_STUDIOS_PREP_STUCK_MS": "5000", "PIXEL_STUDIOS_STALLED_FAIL_MS": "7000"}
     log = open(tmp / "server.log", "w")
@@ -7445,6 +7511,7 @@ def main():
         log.close()
         if failed:
             print("\n--- server log (last 40 lines) ---\n" + "\n".join((tmp / "server.log").read_text().splitlines()[-40:]))
+        shutil.rmtree(built, ignore_errors=True)
         if not a.keep and not failed:
             shutil.rmtree(tmp, ignore_errors=True)
         else:

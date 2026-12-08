@@ -433,7 +433,8 @@ final class Voice {
                 if (saidThen.equals(said(clip))) clip.remove("voice_remake"); else clip.put("voice_remake", true);
                 // the scene lasts as long as its voice (plus a short breath), unless the owner set its length by hand
                 if (!clip.containsKey("length") || U.truthy(clip, "length_auto")) {
-                    clip.put("length", Math.round((dur + 0.8) * 10) / 10.0);
+                    // (code review 2026-12-08 #3) its voice pieces after it count too (the same as dur + 0.8 when it has none)
+                    clip.put("length", Math.round((U.maps(clip.get("voice_more")).isEmpty() ? dur + 0.8 : VoiceMore.chainEnd(clip) + 0.65) * 10) / 10.0);
                     clip.put("length_auto", true);
                 }
                 // (2026-12-02) the built video has the old voice mixed in: it's out of date until Compile builds it again
@@ -508,7 +509,8 @@ final class Voice {
             clip.put("voice", v);
             clip.remove("voice_remake");
             if (!clip.containsKey("length") || U.truthy(clip, "length_auto")) {
-                clip.put("length", Math.round((U.num(a, "duration") + 0.8) * 10) / 10.0);
+                double own = U.num(a, "duration");   // (code review 2026-12-08 #3) with its voice pieces (dur + 0.8 when it has none)
+                clip.put("length", Math.round((U.maps(clip.get("voice_more")).isEmpty() ? own + 0.8 : VoiceMore.chainEnd(clip) + 0.65) * 10) / 10.0);
                 clip.put("length_auto", true);
             }
             if (U.truthy(reel, "final")) reel.put("final_stale", true);

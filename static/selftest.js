@@ -151,6 +151,20 @@ export async function run() {
     return JSON.stringify(got) === JSON.stringify(want) || JSON.stringify(got);
   });
 
+  await check("an SVG's processing instruction or CDATA can't put a tag into the page (code review 2026-12-08 #2)", async () => {
+    delete document.body.dataset.pwned;
+    const code = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><?x a="><img src=&quot;x&quot;/onerror=document.body.dataset.pwned=1>"?>`
+      + `<style><![CDATA[rect{fill:red} </style><img src=x onerror=document.body.dataset.pwned=2>]]></style><rect id="ps-head" width="5" height="5"/></svg>`;
+    const r = rigSvg(code, "selftest");
+    const d = document.createElement("div");
+    d.innerHTML = r ? r.html : "";
+    document.body.appendChild(d);
+    await wait(150);
+    const got = { rig: !!r, img: !!d.querySelector("img"), pwned: document.body.dataset.pwned || "", style: (d.querySelector("style")?.textContent || "").includes("rect{fill:red}"), parts: r ? r.parts : [] };
+    d.remove();
+    return JSON.stringify(got) === JSON.stringify({ rig: true, img: false, pwned: "", style: true, parts: ["head"] }) || JSON.stringify(got);
+  });
+
   const out = document.createElement("pre");
   out.id = "selftest-out";
   out.textContent = JSON.stringify(results);

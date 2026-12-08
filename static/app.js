@@ -2211,7 +2211,7 @@ function editIdea(idea) {
     $$("[data-cap]").forEach((c) => { c.dataset.was = c.value; c.onchange = () => { const was = c.dataset.was; c.dataset.was = c.value;
       editStep(`Changed a picture caption of “${short(idea.title)}”`, `ideas/${idea.id}/images/${c.dataset.cap}`, { caption: c.value }, { caption: was }, "/ideas").catch(() => { c.dataset.was = was; }); }; });
     $$("[data-rm]").forEach((b) => b.onclick = async () => {
-      if (!confirm("Remove this picture?")) return;
+      if (!confirm("Remove this picture? It moves to Recently deleted (⚙ ▾), where you can bring it back into this idea.")) return;
       const i = await call("DELETE", `ideas/${idea.id}/images/${b.dataset.rm}`).catch(() => null);
       if (i) { idea = i; refill(); }
     });
@@ -3728,15 +3728,15 @@ function wireMovesPanel(root, x, opts = {}) {
   box.classList.toggle("for-3d", type === "3d");
   st.moves ||= {}; st.custom ||= [];
   const acts = opts.noActs ? [] : Object.entries(MOVE_ACTS).filter(([k, [need]]) => need.some((p) => parts.includes(p)) || (k === "idle" && x.model));   // (a scene's element: its own movements only)
-  const draw = () => {
+  const drawCards = () => {   // (code review 2026-12-08 #5) the cards on the left alone: typing or sliding on the right keeps its focus
     const cardA = ([k, [, l]]) => { const m = st.moves[k] || {}; return `<button type="button" class="mv-card ${MV.sel === k ? "on" : ""} ${m.on === false ? "off" : ""}" data-sel="${k}"><b>${esc(l)}</b><span class="muted">${m.on === false ? "off" : [m.speed && m.speed !== 1 ? `speed ${m.speed}×` : "", m.amount != null && m.amount !== 1 ? `amount ${m.amount}×` : "", (m.sfx || []).length ? `🔊 ${m.sfx.length}` : ""].filter(Boolean).join(" · ") || "as built"}</span><span class="badge">built in</span></button>`; };
     const cardC = (c, n) => { const mv = movementOf(c.movement), name = mv?.name || c.name || "Move"; const miss = mv && !moveFits(mv, parts);
       return `<button type="button" class="mv-card ${MV.sel === "c" + n ? "on" : ""} ${c.on === false ? "off" : ""}" data-sel="c${n}"><b>${esc(name)}</b><span class="muted">${c.on === false ? "off" : esc(short(mv?.description || "", 70))}${(c.sfx || []).length && c.on !== false ? ` · 🔊 ${c.sfx.length}` : ""}</span>${miss ? `<span class="badge waiting" data-tip="It moves parts this drawing doesn't have">no such part</span>` : ""}</button>`; };
     $(".mv-left", box).innerHTML = `<div class="muted" style="font-size:12px;margin-bottom:6px">Parts: ${esc(parts.join(", "))}</div>
       <div class="mv-cards">${acts.map(cardA).join("")}${st.custom.map(cardC).join("")}</div>
       <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button type="button" class="ghost small mv-add">＋ Assign movement</button><button type="button" class="ghost small mv-new">＋ New movement</button></div>`;
-    drawSel();
   };
+  const draw = () => { drawCards(); drawSel(); };
   const drawSel = () => {
     const sel = $(".mv-sel", box);
     if (MV.mode === "add") {
@@ -3819,7 +3819,7 @@ function wireMovesPanel(root, x, opts = {}) {
     else if (t.closest(".msx-row")) { if (t.matches("select")) return; setSfx(c, readMoveSfx(box)); tidy(); clearTimeout(play.t); play.t = setTimeout(play, 500); return; }
     else if (t.matches(".mv-q")) { filterShown(t.value, $$(".mv-pick [data-add]", box)); return; }
     else return;
-    tidy(); clearTimeout(play.t); play.t = setTimeout(() => { draw(); play(); }, 350);
+    tidy(); clearTimeout(play.t); play.t = setTimeout(() => { drawCards(); play(); }, 350);   // (code review 2026-12-08 #5) not drawSel: it would rebuild the field being typed in
   });
   box.addEventListener("change", (e) => {
     const c = cur(), t = e.target;
@@ -9645,6 +9645,12 @@ function rigSvg(code, prefix, align = "xMidYMax meet") {
   const doc = new DOMParser().parseFromString(code, "image/svg+xml"), svg = doc.documentElement;
   if (svg.nodeName !== "svg" || doc.querySelector("parsererror")) return null;
   doc.querySelectorAll("script, foreignObject, iframe, object, embed").forEach((n) => n.remove());
+  // (code review 2026-12-08 #2) processing instructions and comments aren't elements, so the cleaning below doesn't see
+  // them, and put back into the page as HTML they can turn into real tags: removed. A CDATA block (often a <style>'s
+  // text) becomes plain text, which is escaped when serialised.
+  const odd = [], tw = doc.createTreeWalker(doc, NodeFilter.SHOW_PROCESSING_INSTRUCTION | NodeFilter.SHOW_COMMENT | NodeFilter.SHOW_CDATA_SECTION);
+  for (let n = tw.nextNode(); n; n = tw.nextNode()) odd.push(n);
+  odd.forEach((n) => { if (n.nodeType === Node.CDATA_SECTION_NODE) n.replaceWith(doc.createTextNode(n.data)); else n.remove(); });
   const parts = [], ids = new Map();
   doc.querySelectorAll("*").forEach((el) => {
     [...el.attributes].forEach((a) => { if (/^on/i.test(a.name) || /javascript:/i.test(a.value)) el.removeAttribute(a.name); });
@@ -11833,7 +11839,7 @@ $$("[data-menu]").forEach((b) => b.onclick = () => {
 // Deleting in the studio moves the files into user-data/work/bin/; they stay there until deleted for good here.
 const BIN_KIND = { project: ["📁", "Project"], video: ["🎬", "Video"], clip: ["🎞", "Scene"], image: ["🖼", "Image"], "catalog-video": ["📹", "Catalog video"], audio: ["🎵", "Audio"], idea: ["💡", "Idea"],
   instruction: ["📋", "Instruction"], style: ["🎨", "Creation style"], card: ["🖼", "Image card"], watermark: ["💧", "Watermark"], template: ["▤", "Template"], block: ["🧩", "Motion block"],
-  guide: ["📖", "Guide"], movement: ["🕺", "Movement"], aspect: ["🦴", "Movable part"], file: ["📄", "File"], "video-card": ["📹", "Video card"], library: ["#️⃣", "Caption / hashtag card"], "local-model": ["🖥", "Local model"] };
+  guide: ["📖", "Guide"], movement: ["🕺", "Movement"], aspect: ["🦴", "Movable part"], file: ["📄", "File"], "video-card": ["📹", "Video card"], library: ["#️⃣", "Caption / hashtag card"], "local-model": ["🖥", "Local model"], "idea-picture": ["💡", "Idea picture"] };
 async function binDialog(keep = {}) {
   const d = await call("GET", "bin").catch(() => null);
   if (!d) return;

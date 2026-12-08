@@ -1,6 +1,9 @@
 #!/bin/bash
 # Build (only when the Java sources changed) and start Pixel Studios.  ./run.sh [--open]
 # Needs Java 21+ (javac) and ffmpeg. No libraries, no Maven: plain javac into build/classes.
+# (code review 2026-12-08 #4) A build is made in a folder of its own and then swapped in, so a studio already running
+# from build/classes never finds it emptied, and a failed build leaves the old classes as they were.
+# PIXEL_STUDIOS_CLASSES builds into (and runs from) another folder instead: the tests use their own.
 set -e
 cd "$(dirname "$0")"
 
@@ -12,7 +15,8 @@ JAVA="${JAVA_HOME:+$JAVA_HOME/bin/}java"
 
 # The studio's sources, and each add-on's server part (user-additional-features/<folder>/server/*.java, 2026-12-03):
 # an add-on folder added or taken away changes the list, so it's built again. (Folder names may have spaces.)
-STAMP=build/classes/.built
+CLASSES="${PIXEL_STUDIOS_CLASSES:-build/classes}"
+STAMP="$CLASSES/.built"
 ADDONS_DIR="${PIXEL_STUDIOS_ADDONS:-user-additional-features}"
 # Only add-ons in their proper places are built (the same rule as AddOns.folders): directly in the add-ons folder, or
 # directly in the "user-accessible-…" folder such an add-on's addon.json "holds", and so on down.
@@ -31,18 +35,26 @@ sources() {
   return 0
 }
 LIST="$(sources | sort)"
-if [ ! -f "$STAMP" ] || [ "$LIST" != "$(cat build/classes/.sources 2>/dev/null)" ] \
+if [ ! -f "$STAMP" ] || [ "$LIST" != "$(cat "$CLASSES/.sources" 2>/dev/null)" ] \
    || [ -n "$(find src -name '*.java' -newer "$STAMP" 2>/dev/null)" ] \
    || { [ -d "$ADDONS_DIR" ] && [ -n "$(find "$ADDONS_DIR" -path '*/server/*.java' -newer "$STAMP" 2>/dev/null)" ]; }; then
   echo "Building Pixel Studios…"
-  rm -rf build/classes
-  mkdir -p build/classes
-  printf '%s\n' "$LIST" | tr '\n' '\0' | xargs -0 "$JAVAC" --release 21 -Xlint:all -Werror -encoding UTF-8 -d build/classes
-  printf '%s' "$LIST" > build/classes/.sources
-  touch "$STAMP"
+  NEW="$CLASSES.new-$$"
+  OLD="$CLASSES.old-$$"
+  trap 'rm -rf "$NEW"' EXIT
+  rm -rf "$NEW"
+  mkdir -p "$NEW"
+  printf '%s\n' "$LIST" | tr '\n' '\0' | xargs -0 "$JAVAC" --release 21 -Xlint:all -Werror -encoding UTF-8 -d "$NEW"
+  printf '%s' "$LIST" > "$NEW/.sources"
+  touch "$NEW/.built"
+  # swapped in: the old folder is moved aside first (a plain mv onto an existing folder would put the new one inside it)
+  if [ -d "$CLASSES" ]; then mv "$CLASSES" "$OLD"; fi
+  mv "$NEW" "$CLASSES"
+  rm -rf "$OLD"
+  trap - EXIT
 fi
 [ "$1" = "--build-only" ] && exit 0
 
 # Small memory settings: it's a light server on an 8 GB Mac. Videos are streamed, never held in memory.
 exec "$JAVA" -Xms32m -Xmx256m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k \
-  -cp build/classes pixelstudios.Main "$@"
+  -cp "$CLASSES" pixelstudios.Main "$@"

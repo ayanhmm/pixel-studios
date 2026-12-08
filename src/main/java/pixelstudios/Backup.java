@@ -55,9 +55,10 @@ final class Backup {
     private static final DateTimeFormatter NAME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH-mm");
     /** Top-level names a backup may hold (anything else, or any "..", refuses the whole backup). */
     private static final Set<String> ROOTS = Set.of("projects", "reels", "downloads", "images", "watermarks", "watermark-folders.json",
-            "sites", "site-marks", "site-settings", "site-icons", "library", "templates", "project-layout.json", "settings.json");
+            "sites", "site-marks", "site-settings", "site-icons", "library", "templates", "project-layout.json", "settings.json",
+            "audio", "videos", "image-library");   // (code review 2026-12-08 #1) the Catalog entries a project uses
     /** Where files a project or video points at may live (its picture, story pictures, thumbnails, clip originals). */
-    private static final Set<String> REF_ROOTS = Set.of("images", "downloads", "reels", "watermarks", "site-icons");
+    private static final Set<String> REF_ROOTS = Set.of("images", "downloads", "reels", "watermarks", "site-icons", "audio", "videos", "image-library");
     /** Never written back: the owner's own choices stay as they are. */
     private static final Set<String> NEVER_RESTORE = Set.of("settings.json", "project-layout.json", "watermark-folders.json");
 
@@ -106,6 +107,7 @@ final class Backup {
         // what belongs to whom: published path -> "project:<id>", "reel:<id>", "watermark:<id>", "site:<id>", "library:<id>" or "extra"
         Map<String, Object> names = new LinkedHashMap<>(), videoProjects = new LinkedHashMap<>(), videoFolders = new LinkedHashMap<>();
         Set<String> marks = new LinkedHashSet<>();
+        Map<String, Object> catalogUsers = new LinkedHashMap<>();   // (code review 2026-12-08 #1) Catalog id -> the projects using it
         for (String pid : pids) {
             Map<String, Object> proj = Store.PROJECTS.get(pid);
             names.put(pid, U.str(proj, "name"));
@@ -114,6 +116,8 @@ final class Backup {
             refs(proj, own, files, media);
             addTree(files, Layout.dir("images").resolve("project-images").resolve(pid), own, media);
             watermarkIds(proj, marks);
+            Set<String> used = new LinkedHashSet<>();
+            catalogIds(proj, used);
             for (Map<String, Object> r : Store.REELS.values()) {
                 if (!U.str(r, "project").equals(pid)) continue;
                 String rid = U.str(r, "id"), ro = "reel:" + rid;
@@ -127,6 +131,24 @@ final class Backup {
                 for (Path addOnDir : AddOns.reelFiles(r)) addTree(files, addOnDir, ro, media);   // (2026-12-08) add-ons' own files of it (the film editor's uploads and stills)
                 refs(r, ro, files, media);
                 watermarkIds(r, marks);
+                catalogIds(r, used);
+            }
+            // (code review 2026-12-08 #1) the voices, sounds, music, Catalog videos and pictures it uses (a scene's voice and
+            // voice pieces, sound effects, music, video cards…): their entries and files, and what those point at in turn
+            List<String> todo = new ArrayList<>(used);
+            for (int i = 0; i < todo.size(); i++) {
+                String id = todo.get(i);
+                Map<String, Object> e = catalogEntry(id);
+                if (e == null) continue;
+                List<Object> users = new ArrayList<>(U.list(catalogUsers.get(id)));
+                if (!users.contains(pid)) users.add(pid);
+                catalogUsers.put(id, users);
+                String co = catalogKind(id) + ":" + id;
+                add(files, catalogPath(id), co, media);
+                refs(e, co, files, media);
+                Set<String> more = new LinkedHashSet<>();
+                catalogIds(e, more);
+                for (String m : more) if (!todo.contains(m)) todo.add(m);
             }
         }
         if (extras) {
@@ -144,7 +166,7 @@ final class Backup {
         }
 
         manifest = U.obj("_v", 1L, "made", U.stamp(), "app", "Pixel Studios", "projects", new ArrayList<Object>(pids),
-                "names", names, "videos", rids, "video_projects", videoProjects, "video_folders", videoFolders,
+                "names", names, "videos", rids, "video_projects", videoProjects, "video_folders", videoFolders, "catalog_users", catalogUsers,
                 "media", media, "extras", extras, "connections", conns);
         if (conns) {
             Map<String, Object> count = new LinkedHashMap<>();
@@ -262,6 +284,30 @@ final class Backup {
         else if (o instanceof String s && Store.WATERMARKS.containsKey(s)) out.add(s);
     }
 
+    /** (code review 2026-12-08 #1) Catalog ids (audio, videos, pictures) anywhere in a project, video or entry. */
+    private static void catalogIds(Object o, Set<String> out) {
+        if (o instanceof Map<?, ?> m) for (Object v : m.values()) catalogIds(v, out);
+        else if (o instanceof List<?> l) for (Object v : l) catalogIds(v, out);
+        else if (o instanceof String s && s.length() < 64 && catalogEntry(s) != null) out.add(s);
+    }
+
+    private static Map<String, Object> catalogEntry(String id) {
+        Map<String, Object> e = Store.AUDIO.get(id);
+        if (e == null) e = Store.VIDEOS.get(id);
+        if (e == null) e = Store.IMAGES.get(id);
+        return e;
+    }
+
+    /** "audio", "video" or "image": the owner kind its files are listed under in a backup. */
+    private static String catalogKind(String id) {
+        return Store.AUDIO.containsKey(id) ? "audio" : Store.VIDEOS.containsKey(id) ? "video" : "image";
+    }
+
+    private static Path catalogPath(String id) {
+        Path dir = Store.AUDIO.containsKey(id) ? Library.audioDir() : Store.VIDEOS.containsKey(id) ? Videos.dir() : Library.imageDir();
+        return dir.resolve(id + ".json");
+    }
+
     // ------------------------------------------------------------ inspect: the zip arrives, nothing changes yet
     private static Api.Resp inspect(Api.Req q) throws IOException {
         if (q.upload() == null) return Api.Resp.err(400, "Send the backup file's bytes.");
@@ -365,7 +411,8 @@ final class Backup {
             Map<String, Object> videoProjects = U.map(man.get("video_projects")), videoFolders = U.map(man.get("video_folders"));
             Map<String, Object> names = U.map(man.get("names"));
             Set<String> newProjects = new LinkedHashSet<>(), newReels = new LinkedHashSet<>(), newMarks = new LinkedHashSet<>(),
-                    newSites = new LinkedHashSet<>(), newLib = new LinkedHashSet<>();
+                    newSites = new LinkedHashSet<>(), newLib = new LinkedHashSet<>(), newCatalog = new LinkedHashSet<>();
+            Map<String, Object> catalogUsers = U.map(man.get("catalog_users"));
             List<Object> skipped = new ArrayList<>();
             for (String pid : chosen) {
                 if (Store.PROJECTS.containsKey(pid)) skipped.add(U.obj("kind", "project", "id", pid, "name", U.str(names, pid)));
@@ -394,6 +441,10 @@ final class Backup {
                     case "site" -> extras && !Store.CUSTOM_SITES.containsKey(id) && !Config.BUILTIN_SITES.containsKey(id) && rel.startsWith("sites/");
                     case "library" -> extras && !Store.LIBRARY.containsKey(id) && rel.startsWith("library/");
                     case "extra" -> extras && !NEVER_RESTORE.contains(rel);
+                    // (code review 2026-12-08 #1) a voice, sound, Catalog video or picture a chosen project uses, only when missing
+                    case "audio" -> !Store.AUDIO.containsKey(id) && usedByChosen(catalogUsers, id, chosen) && rel.startsWith("audio/");
+                    case "video" -> !Store.VIDEOS.containsKey(id) && usedByChosen(catalogUsers, id, chosen) && rel.startsWith("videos/");
+                    case "image" -> !Store.IMAGES.containsKey(id) && usedByChosen(catalogUsers, id, chosen) && rel.startsWith("image-library/");
                     default -> false;
                 };
                 if (!want || !safe(rel) || !(ROOTS.contains(rel.split("/")[0]) || ("reel".equals(kind) && addOnRoots.contains(rel.split("/")[0])))) continue;
@@ -410,6 +461,7 @@ final class Backup {
                 if (rel.equals("watermarks/" + id + ".json") && kind.equals("watermark")) newMarks.add(id);
                 if (kind.equals("site")) newSites.add(id);
                 if (kind.equals("library")) newLib.add(id);
+                if (List.of("audio", "video", "image").contains(kind) && rel.equals(Layout.oldRel(Store.udRel(catalogPathFor(kind, id))))) newCatalog.add(kind + ":" + id);
                 if (rel.startsWith("site-marks/") || rel.startsWith("templates/")) Store.touch(dst);
                 if (rel.startsWith("templates/")) importedTemplates = true;
                 if (rel.startsWith("site-marks/") && rel.endsWith(".json")) loadSiteMarks(Store.readJson(dst));
@@ -451,6 +503,15 @@ final class Backup {
                 Map<String, Object> x = Store.readJson(Extras.libDir().resolve(lid + ".json"));
                 if (x != null) Store.LIBRARY.put(lid, U.clean(x));
             }
+            for (String kid : newCatalog) {   // (code review 2026-12-08 #1) into the Catalog, the way startup reads it
+                String kind = kid.substring(0, kid.indexOf(':')), id = kid.substring(kid.indexOf(':') + 1);
+                Path f = catalogPathFor(kind, id);
+                Map<String, Object> x = Store.readJson(f);
+                if (x == null || !id.equals(U.str(x, "id"))) continue;
+                (kind.equals("audio") ? Store.AUDIO : kind.equals("video") ? Store.VIDEOS : Store.IMAGES).putIfAbsent(id, U.clean(x));
+                Store.touch(f);
+            }
+            if (newCatalog.stream().anyMatch(k -> k.startsWith("image:"))) Library.writeIndex();
 
             long conns = 0;
             if (signins != null) {
@@ -469,11 +530,20 @@ final class Backup {
                 for (byte[] b : signins.values()) Arrays.fill(b, (byte) 0);
             }
             return Api.Resp.ok(U.obj("added", U.obj("projects", (long) newProjects.size(), "videos", (long) newReels.size(),
-                    "watermarks", (long) newMarks.size(), "sites", (long) newSites.size(), "library", (long) newLib.size(), "connections", conns),
+                    "watermarks", (long) newMarks.size(), "sites", (long) newSites.size(), "library", (long) newLib.size(), "catalog", (long) newCatalog.size(), "connections", conns),
                     "skipped", skipped));
         } catch (java.util.zip.ZipException e) {
             return Api.Resp.err(400, "That backup file is damaged.");
         }
+    }
+
+    private static boolean usedByChosen(Map<String, Object> users, String id, Set<String> chosen) {
+        for (Object o : U.list(users.get(id))) if (chosen.contains(String.valueOf(o))) return true;
+        return false;
+    }
+
+    private static Path catalogPathFor(String kind, String id) {
+        return (kind.equals("audio") ? Library.audioDir() : kind.equals("video") ? Videos.dir() : Library.imageDir()).resolve(id + ".json");
     }
 
     /** Imported projects go last in the left menu, and a folder they sit in appears there. */
