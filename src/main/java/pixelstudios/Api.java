@@ -933,6 +933,7 @@ public final class Api {
                     if (Files.isDirectory(d)) { files.add(d); siteDirs.add(siteDir); }
                 }
             } catch (IOException ignored) { /* nothing downloaded */ }
+            files.addAll(AddOns.reelFiles(reel));   // (2026-12-08) add-ons' own files of it (the film editor's uploads and frames)
             Bin.put("video", U.str(reel, "title"), files, U.obj("id", U.str(reel, "id"), "folder", U.str(reel, "folder"), "project", U.str(reel, "project")));   // into Recently deleted
             for (Path siteDir : siteDirs)
                 try (var rest = Files.list(siteDir)) { if (rest.findAny().isEmpty()) Files.deleteIfExists(siteDir); } catch (IOException ignored) { /* stays */ }   // that site has no reels left

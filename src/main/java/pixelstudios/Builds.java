@@ -429,6 +429,11 @@ final class Builds {
                 if (plan.unmarked()) reel.put("final_unmarked", true); else reel.remove("final_unmarked");
                 reel.put("final_format", plan.fmt());
                 reel.put("final_versions", versions);
+                // (2026-12-08) a newly compiled video is the Final video again; an edit made in the film editor is kept
+                // (its edit list and its last export), out of date until it's exported again
+                reel.remove("final_compiled");
+                Map<String, Object> post = U.map(reel.get("post"));
+                if (U.truthy(post, "file")) { post.put("use", false); post.put("stale", true); reel.put("post", post); }
                 Map<String, Object> cap = U.map(reel.get("captioned"));   // a captioned version made from the old build is out of date
                 if (U.truthy(cap, "file")) { cap.put("stale", true); reel.put("captioned", cap); }
                 Store.saveReel(reel);

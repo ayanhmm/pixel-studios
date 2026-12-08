@@ -124,7 +124,9 @@ public final class Main {
                 // only videos inside reels/ and downloads/, and pictures in the picture folders (Images.pictureRoots), are ever served; never JSON, settings or tokens
                 if (!localOnly(ex)) { sendJson(ex, 403, U.obj("error", "Local use only.")); return; }
                 Path target = Config.UD.resolve(path.substring("/user-data/".length()));
-                if (VIDEO_EXT.contains(ext(target))) file(ex, target, List.of(Layout.dir("reels"), Config.UD.resolve("downloads"), LocalModels.testsDir(), Videos.filesDir()));
+                Path own = AddOns.served(ext(target));   // (2026-12-08) inside an add-on's own folder (the film editor's files): its kinds only
+                if (own != null && target.toAbsolutePath().normalize().startsWith(own.toAbsolutePath().normalize())) file(ex, target, List.of(own));
+                else if (VIDEO_EXT.contains(ext(target))) file(ex, target, List.of(Layout.dir("reels"), Config.UD.resolve("downloads"), LocalModels.testsDir(), Videos.filesDir()));
                 else if (ext(target).equals(".png") && target.normalize().startsWith(LocalModels.testsDir().normalize())) file(ex, target, List.of(LocalModels.testsDir()));   // a background remover's Test result
                 else if (Images.served(target)) file(ex, target, Images.pictureRoots());
                 else if (SavedAnimations.served(target)) file(ex, target, List.of(SavedAnimations.dir()));   // saved LottieFiles animations (their JSON, nothing else)

@@ -340,6 +340,9 @@ final class Clips {
                     if (!U.truthy(b, "file") || v == null) return Api.Resp.err(400, "That format isn't built yet. Rebuild first.");
                     src = Config.UD.resolve(U.str(b, "file"));
                     name = title + " - " + U.str(v, "name").replaceAll("[/\\\\:*?\"<>|\\p{Cntrl}]+", " ").strip();
+                    Map<String, Object> post = U.map(reel.get("post"));   // (2026-12-08) the formats are built at Compile: the edit isn't in them
+                    if (U.truthy(post, "use") && U.str(reel, "final").equals(U.str(post, "file")))
+                        warning = "This format is the compiled video: the post-production edits are only in the main Final video.";
                 }
                 dst = freeName(dir, name + fast);
             }

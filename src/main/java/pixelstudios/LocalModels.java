@@ -676,6 +676,11 @@ final class LocalModels {
             catch (IOException e) { return Api.Resp.err(502, "Its words couldn't be timed: " + e.getMessage()); }
             catch (InterruptedException e) { Thread.currentThread().interrupt(); return Api.Resp.err(500, "Interrupted"); }
         }
+        if (p.size() == 6 && p.get(0).equals("reels") && p.get(2).equals("clips") && p.get(4).equals("voice-more") && p.get(5).equals("speak") && q.method().equals("POST")) {
+            try { return VoiceMore.speak(p.get(1), p.get(3), q.body()); }   // (2026-12-08) a voice piece's words, spoken
+            catch (IOException e) { return Api.Resp.err(502, "Making the voice didn't work: " + e.getMessage()); }
+            catch (InterruptedException e) { Thread.currentThread().interrupt(); return Api.Resp.err(500, "Interrupted"); }
+        }
         if (p.size() == 6 && p.get(0).equals("reels") && p.get(2).equals("clips") && p.get(4).equals("voice") && p.get(5).equals("use-heard") && q.method().equals("POST"))
             return Voice.useHeard(p.get(1), p.get(3), q.body());   // (2026-12-02) the narration made what its voice says
         if (p.size() == 6 && p.get(0).equals("reels") && p.get(2).equals("clips") && p.get(4).equals("voice") && p.get(5).equals("retime") && q.method().equals("POST")) {

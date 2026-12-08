@@ -13,7 +13,10 @@ settings/settings.json, settings/project-layout.json (menu order of projects and
 accounts/<platform>/<account-id>.json, youtube-client.json (private: never read them)
 work/projects/<project-id>.json
 work/reels/<title>--<id>/reel.json, script.md, clips/<clip-id>.json, images/ (its characters', places' and things' pictures), final.mp4, final--<format id>.mp4,
-                    publish/<platform>/<account-id>.json   (one record per account the video goes to)
+                    publish/<platform>/<account-id>.json   (one record per account the video goes to),
+                    post-production.json, post-production.mp4, post-production/ (2026-12-08, the film editor add-on: the edit list, its export, each scene's piece), post-production-saves/<name>-<hex>.mp4 (later 2026-12-08: 💾 saved versions, listed in reel.json `post_saves: [{id, name, file, duration, built}]`, newest first; deleted ones go to the bin as kind `post-save`)
+film-editor/<project id "fp-…">/project.json, media/, frames/, exports/   (2026-12-08: the film editor's own projects; video-<rid>/ holds what's brought into a video's edit)
+                    (video-<rid>/ moves to Recently deleted with its video and is in its project backups; reel.captioned.from = "final|final_built" it was made from)
 work/ideas/<idea-id>.json   (the Idea Board)
 work/agent-scripts/<name>.json   (scripts from AI agents, waiting for review; done/ and discarded/ after)
 work/instructions/<id>.json, work/instruction-topics.json, work/user-instructions.md   (User's instructions → Global Instructions: one card per file; the .md holds the ones that are on)

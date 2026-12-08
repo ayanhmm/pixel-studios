@@ -124,6 +124,7 @@ final class Backup {
                 try (Stream<Path> sites = Files.list(Config.UD.resolve("downloads"))) {   // its originals, under whichever site
                     for (Path siteDir : sites.toList()) addTree(files, siteDir.resolve(U.str(r, "folder")), ro, media);
                 } catch (IOException ignored) { /* nothing downloaded */ }
+                for (Path addOnDir : AddOns.reelFiles(r)) addTree(files, addOnDir, ro, media);   // (2026-12-08) add-ons' own files of it (the film editor's uploads and stills)
                 refs(r, ro, files, media);
                 watermarkIds(r, marks);
             }
@@ -320,7 +321,8 @@ final class Backup {
             for (Enumeration<? extends ZipEntry> en = zip.entries(); en.hasMoreElements(); ) {
                 String n = en.nextElement().getName();
                 if (n.equals("backup.json") || n.equals("connections.enc") || n.endsWith("/")) continue;
-                if (!safe(n) || !ROOTS.contains(Layout.oldRel(Layout.newRel(n)).split("/")[0]))   // backups from either layout
+                boolean videoAddOnFile = String.valueOf(U.map(man.get("files")).get(n)).startsWith("reel:");   // (2026-12-08) an add-on's file of a video: written back only where that add-on is installed
+                if (!safe(n) || !(ROOTS.contains(Layout.oldRel(Layout.newRel(n)).split("/")[0]) || videoAddOnFile))   // backups from either layout
                     return Api.Resp.err(400, "This backup holds a file outside the studio's folders (" + n + "), so nothing was brought back.");
             }
             List<String> inBackup = new ArrayList<>();
@@ -380,6 +382,7 @@ final class Backup {
             Map<String, String> files = new TreeMap<>();
             for (var e : U.map(man.get("files")).entrySet()) files.put(e.getKey(), String.valueOf(e.getValue()));
             boolean importedTemplates = false;
+            java.util.Set<String> addOnRoots = AddOns.dataRoots();   // (2026-12-08) a video's add-on files (film-editor/video-<id>/…), when that add-on is here
             for (var e : files.entrySet()) {
                 // rel in the old layout's names (what the checks below use), whichever layout the backup was made in
                 String zrel = e.getKey(), rel = Layout.oldRel(Layout.newRel(zrel)), owner = e.getValue();
@@ -393,7 +396,7 @@ final class Backup {
                     case "extra" -> extras && !NEVER_RESTORE.contains(rel);
                     default -> false;
                 };
-                if (!want || !safe(rel) || !ROOTS.contains(rel.split("/")[0])) continue;
+                if (!want || !safe(rel) || !(ROOTS.contains(rel.split("/")[0]) || ("reel".equals(kind) && addOnRoots.contains(rel.split("/")[0])))) continue;
                 ZipEntry ze = zip.getEntry(zrel);
                 Path dst = Config.UD.resolve(Layout.newRel(rel)).normalize();
                 if (ze == null || Files.exists(dst) || !dst.startsWith(Config.UD.normalize())) continue;   // never replace the owner's files

@@ -20,7 +20,7 @@ import java.util.Set;
  *   <li><b>Images</b> (Catalog → Images): pictures uploaded, or thumbnails kept for later, user-data/media/image-library/&lt;id&gt;.json
  *       with the picture in images/library/. Thumbnails can be made from them.</li>
  *   <li><b>Captioned version</b>: the finished video sent to a caption site and brought back with burned-in captions,
- *       {@code reel.captioned = {file, site, status: waiting | ready, use, stale}}. When it's ready and current, it's what's posted.</li>
+ *       {@code reel.captioned = {file, site, status: waiting | ready, use, stale, from}} (from: the Final video it was made from, "final|final_built", 2026-12-08). When it's ready and current, it's what's posted.</li>
  * </ul>
  */
 final class Library {
@@ -824,10 +824,14 @@ final class Library {
         cap.put("stale", false);
         cap.put("duration", Media.duration(dst));
         cap.put("made", U.stamp());
+        cap.put("from", captionSource(reel));   // (2026-12-08) which Final video it was made from: switching back to it makes it current again
         cap.remove("since");
         reel.put("captioned", cap);
         Store.saveReel(reel);
     }
+
+    /** The Final video a captioned version is made from: its file and when it was built. */
+    static String captionSource(Map<String, Object> reel) { return U.str(reel, "final") + "|" + U.str(reel, "final_built"); }
 
     /** No captions for this video: its own choice (reel.captions = "none"), else its project's (caption_site = "none"). */
     static boolean captionsOff(Map<String, Object> reel) {

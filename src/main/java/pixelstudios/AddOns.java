@@ -43,6 +43,8 @@ final class AddOns {
         default List<Map<String, Object>> aspects() { return List.of(); }
         /** What it adds to the studio's config as the page gets it. */
         default Map<String, Object> config() { return Map.of(); }
+        /** (2026-12-08) Its own files of a studio video, which go into Recently deleted with the video (and come back with it). */
+        default List<Path> reelFiles(Map<String, Object> reel) { return List.of(); }
     }
 
     /**
@@ -267,6 +269,25 @@ final class AddOns {
     static Path served(String ext) {
         for (AddOn a : ON.values()) if (a.server() != null && a.problem() == null) { Path p = a.server().served().get(ext); if (p != null) return p; }
         return null;
+    }
+
+    /** What the installed add-ons keep of this video outside its folder. */
+    static List<Path> reelFiles(Map<String, Object> reel) {
+        List<Path> out = new ArrayList<>();
+        for (AddOn a : ON.values()) if (a.server() != null) out.addAll(a.server().reelFiles(reel));
+        return out;
+    }
+
+    /** (2026-12-08) The top folders of user-data the installed add-ons keep their files in (from what they serve), e.g. "film-editor". */
+    static java.util.Set<String> dataRoots() {
+        java.util.Set<String> out = new java.util.TreeSet<>();
+        Path ud = Config.UD.toAbsolutePath().normalize();
+        for (AddOn a : ON.values()) if (a.server() != null && a.problem() == null)
+            for (Path p : a.server().served().values()) {
+                Path n = p.toAbsolutePath().normalize();
+                if (n.startsWith(ud) && !n.equals(ud)) out.add(ud.relativize(n).getName(0).toString());
+            }
+        return out;
     }
 
     static Map<String, Object> config() {

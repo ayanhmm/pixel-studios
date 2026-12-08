@@ -84,7 +84,7 @@ final class Bin {
             if (Files.exists(Config.UD.resolve(String.valueOf(o)))) return "Something new is already where it was (" + o + ").";
         switch (U.str(x, "kind")) {
             case "video" -> { if (!U.str(meta, "project").isEmpty() && !Store.PROJECTS.containsKey(U.str(meta, "project"))) return "Its project is deleted: restore the project first."; }
-            case "clip" -> { if (!Store.REELS.containsKey(U.str(meta, "reel"))) return "Its video is deleted: restore the video first."; }
+            case "clip", "post-save" -> { if (!Store.REELS.containsKey(U.str(meta, "reel"))) return "Its video is deleted: restore the video first."; }
             case "card", "video-card" -> { if (!("reel".equals(U.str(meta, "owner")) ? Store.REELS : Store.PROJECTS).containsKey(U.str(meta, "owner_id"))) return "Its " + ("reel".equals(U.str(meta, "owner")) ? "video" : "project") + " is deleted: restore it first."; }
             default -> { }
         }
@@ -159,6 +159,17 @@ final class Bin {
                 clips.removeIf(o -> U.str(U.map(o), "id").equals(id));
                 clips.add(Math.max(0, Math.min(clips.size(), (int) U.num(meta, "index"))), U.clean(c));
                 reel.put("final_stale", U.truthy(reel, "final"));
+                Store.saveReel(reel);
+                Store.touchReel(reel);
+            }
+            case "post-save" -> {   // (2026-12-08) a saved post-production version: back in its video's list, newest first
+                Map<String, Object> reel = Store.REELS.get(U.str(meta, "reel")), v = U.map(meta.get("save"));
+                if (reel == null || v.isEmpty()) return;
+                List<Object> list = new ArrayList<>(U.list(reel.get("post_saves")));
+                list.removeIf(o -> U.str(U.map(o), "id").equals(U.str(v, "id")));
+                list.add(v);
+                list.sort((a, b) -> U.str(U.map(b), "built").compareTo(U.str(U.map(a), "built")));
+                reel.put("post_saves", list);
                 Store.saveReel(reel);
                 Store.touchReel(reel);
             }

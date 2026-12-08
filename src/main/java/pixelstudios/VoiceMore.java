@@ -141,6 +141,63 @@ final class VoiceMore {
         } finally { Files.deleteIfExists(wav); }
     }
 
+    /** (2026-12-08, Ayan: "each of the voices have all 3: ✨ Generate, Upload and Voiceover") POST
+     *  /reels/&lt;rid&gt;/clips/&lt;cid&gt;/voice-more/speak {text, pick?}: a voice piece's words spoken by a voice model with
+     *  one of the video's or project's voices (pick: its id; empty = the scene's own), kept in Catalog → Audios as a
+     *  generated voiceover. Returns {audio}: the page then makes it the piece's audio (POST …/voice-more). Outside the lock. */
+    static Api.Resp speak(String rid, String cid, Map<String, Object> body) throws IOException, InterruptedException {
+        String text = U.str(body, "text").strip(), lang, voice, model, title, effName;
+        double speedX = 1;
+        Map<String, Object> effects = null;
+        if (text.isEmpty()) return Api.Resp.err(400, "Write what it says first.");
+        if (text.length() > MAX_TEXT) return Api.Resp.err(400, "What it says is at most " + MAX_TEXT + " characters.");
+        Map<String, Object> reel;
+        int index;
+        synchronized (Store.LOCK) {
+            reel = Store.REELS.get(rid);
+            Map<String, Object> clip = reel == null ? null : Model.findClip(reel, cid);
+            if (clip == null) return Api.Resp.err(404, "That scene isn't there any more.");
+            Map<String, Object> eff = Scenes.effective(Model.project(reel), reel), pv = null;
+            String pick = U.str(body, "pick");
+            if (!pick.isEmpty()) { for (Map<String, Object> v : Voice.voicesFor(reel)) if (U.str(v, "id").equals(pick)) pv = v; if (pv == null) return Api.Resp.err(400, "That voice isn't one of this video's or its project's any more."); }
+            else pv = Voice.voiceOf(reel, clip);
+            model = pv != null ? U.str(pv, "model") : "";
+            voice = pv != null && U.truthy(pv, "voice") ? U.str(pv, "voice") : U.str(eff, "voice");
+            lang = pv != null && U.truthy(pv, "language") ? U.str(pv, "language") : U.str(eff, "language").isBlank() ? "hinglish" : U.str(eff, "language");
+            if (pv != null && pv.get("speed") instanceof Number n) speedX = n.doubleValue();
+            if (pv != null && pv.get("effects") instanceof Map<?, ?> fx && VoiceEffects.any(U.map(fx))) effects = new LinkedHashMap<>(U.map(fx));
+            effName = pv == null ? "" : U.str(pv, "name");
+            title = U.str(reel, "title");
+            index = U.maps(reel.get("clips")).indexOf(clip) + 1;
+        }
+        Map<String, Object> e = Voice.modelFor(reel, model);
+        if (e == null) return Api.Resp.err(400, "No voice model to speak it: add one in Connections → Audio → Locally hosted (goonj, Kokoro…), or upload or record it.");
+        if (voice.isBlank() && !U.list(e.get("voices")).isEmpty()) voice = String.valueOf(U.list(e.get("voices")).get(0));
+        String bad = LocalModels.ensure(U.str(e, "id"));
+        if (bad != null) return Api.Resp.err(502, bad);
+        byte[] req = Json.write(U.obj("text", text, "language", lang, "voice", voice, "speed", U.round3(speedX))).getBytes(StandardCharsets.UTF_8);
+        HttpResponse<byte[]> r = Voice.post(e, "/speak", req, "application/json", Map.of());
+        LocalModels.used(U.str(e, "id"));
+        if (r.statusCode() != 200) return Api.Resp.err(502, U.str(e, "name") + " couldn't speak it: it answered " + r.statusCode() + ".");
+        Files.createDirectories(VoiceEffects.dir());
+        Path raw = VoiceEffects.dir().resolve("piece-" + U.hex(6) + ".audio"), wav = VoiceEffects.dir().resolve("piece-" + U.hex(6) + ".wav");
+        try {
+            Files.write(raw, r.body());
+            VoiceEffects.toWav(raw, wav);
+            AddOns.VoiceEffects studio = AddOns.as("voice-studio", AddOns.VoiceEffects.class);
+            if (effects != null && studio != null) { Path fxd = studio.apply(wav, effects); Files.move(fxd, wav, java.nio.file.StandardCopyOption.REPLACE_EXISTING); }
+            if (Media.duration(wav) <= 0) return Api.Resp.err(502, "The voice it made couldn't be read.");
+            synchronized (Store.LOCK) {
+                String name = Voice.cut(title, 50) + " · scene " + index + " voice piece";
+                Map<String, Object> a = Library.keepAudio(wav, name, "voice", new ArrayList<>(List.of("generated voice")),
+                        "Voice piece made by " + U.str(e, "name") + (voice.isBlank() ? "" : " (" + voice + ")") + (effName.isEmpty() ? "" : " as " + effName) + ": “" + Voice.cut(text, 80) + "”");
+                a.put("reel", rid); a.put("clip", cid);
+                Library.saveAudio(a);
+                return Api.Resp.ok(U.obj("audio", Library.audioOut(a)));
+            }
+        } finally { Files.deleteIfExists(raw); Files.deleteIfExists(wav); }
+    }
+
     /** The page's {voices: {clip id: [{audio, at}]}} beside the SFX times: when each piece starts, seconds into the scene. */
     static String timesError(Map<String, Object> reel, Object v) {
         for (var e : U.map(v).entrySet()) {

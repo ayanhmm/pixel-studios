@@ -6820,6 +6820,149 @@ def t_tool_only(ctx):
         proc.wait(15)
         log.close()
 
+def t_film_editor(ctx):
+    """2026-12-08 (Ayan: a film editor add-on, post production from the Final video): its edit list round trip, checks,
+    an export where a voice runs past a scene's cut (heard after the cut), two exports the same, the edited video as
+    the Final video and back, Compile again, a scene changed after the edit, and its own projects of any files.
+    Later 2026-12-08: Overlay above the scenes, a new scene pointed out once, captions following the Final video, the
+    edit's files in a backup and in Recently deleted with the video."""
+    import hashlib
+    import zipfile
+    tmp = ctx["data"].parent
+    def vol(path, a, b):   # mean loudness (dB) of a stretch of the export's sound
+        r = subprocess.run(["ffmpeg", "-v", "info", "-ss", str(a), "-t", str(b - a), "-i", str(path), "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True)
+        m = re.search(r"mean_volume: (-?[\d.]+|-inf) dB", r.stderr)
+        return -200.0 if not m or m.group(1) == "-inf" else float(m.group(1))
+    def frames(path):   # what it shows and sounds like, frame by frame (not the file's dates)
+        r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-f", "framemd5", "-"], capture_output=True, text=True)
+        return hashlib.sha256("\n".join(l for l in r.stdout.splitlines() if not l.startswith("#")).encode()).hexdigest()
+    tone = tmp / "fe-voice.wav"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=f=880:duration=2.5", str(tone)], check=True)
+    st_, au = call("POST", "/api/audio/upload?kind=voice&name=FE%20voice", raw=tone.read_bytes(), headers={"X-Filename": "fe-voice.wav"})
+    assert st_ == 200, au
+    aid = (au.get("audio") or au)["id"]
+    p = ok("/api/projects", {"name": "TEST film editor", "topic": "t", "site": "kling", "format": "vertical"})
+    r = new_reel(p["id"], "TEST film editor v", prompts=("a", "b"))
+    rid = r["id"]
+    try:
+        for i in (0, 1):
+            import_and_wait(r, i, ctx["videos"]["tall"])
+        built(r)
+        compiled = reel(rid)["final"]
+        d = ok(f"/api/film-editor/reel/{rid}", method="GET")
+        assert not d["saved"] and len(d["scenes"]) == 2, d
+        doc = d["doc"]
+        scenes = [x for x in doc["items"] if x["src"].get("scene")]
+        assert [x["track"] for x in scenes] == ["v1", "v1"] and scenes[0]["at"] == 0 and abs(scenes[1]["at"] - scenes[0]["len"]) < 0.01, scenes
+        cut = scenes[1]["at"]
+        # the scenes' own sound off, and a voice from 1 s before the cut to 1 s after it
+        for x in scenes:
+            x["mute"] = True
+        doc["items"].append({"id": "it-voice1", "track": "a1", "src": {"audio": aid}, "name": "Voice over the cut", "at": round(cut - 1, 3), "in": 0, "len": 2.0, "speed": 1, "volume": 100, "fade_in": 0, "fade_out": 0})
+        doc["end_fade"] = 0
+        # checks
+        bad = json.loads(json.dumps(doc)); bad["items"][-1]["track"] = "v1"
+        st_, e = call("POST", f"/api/film-editor/reel/{rid}", {"doc": bad}); assert st_ == 400 and "sound track" in e["error"], e
+        bad = json.loads(json.dumps(doc)); bad["items"][-1]["speed"] = 9
+        st_, e = call("POST", f"/api/film-editor/reel/{rid}", {"doc": bad}); assert st_ == 400 and "speed" in e["error"], e
+        bad = json.loads(json.dumps(doc)); bad["items"][-1]["src"] = {"media": "m-000000"}
+        st_, e = call("POST", f"/api/film-editor/reel/{rid}", {"doc": bad}); assert st_ == 400, e
+        # round trip
+        ok(f"/api/film-editor/reel/{rid}", {"doc": doc})
+        d2 = ok(f"/api/film-editor/reel/{rid}", method="GET")
+        assert d2["saved"] and d2["doc"]["items"] == doc["items"] and d2["doc"]["tracks"] == doc["tracks"], (d2["doc"]["items"], doc["items"])
+        # export: it becomes the Final video, the compiled one kept
+        x = ok(f"/api/film-editor/reel/{rid}/export")
+        rr = reel(rid)
+        assert rr["final"] == rr["post"]["file"] and rr["post"]["use"] and rr["final_compiled"]["file"] == compiled, rr
+        out = ctx["data"] / rr["final"]
+        assert abs(rr["final_duration"] - (scenes[1]["at"] + scenes[1]["len"])) < 0.15, rr["final_duration"]
+        check_spec(out, 1080, 1920)
+        # the voice is heard before and after the cut, nothing before it starts or after it ends
+        assert vol(out, 0.2, cut - 1.3) < -60, vol(out, 0.2, cut - 1.3)
+        assert vol(out, cut - 0.8, cut - 0.2) > -30, vol(out, cut - 0.8, cut - 0.2)
+        assert vol(out, cut + 0.2, cut + 0.8) > -30, vol(out, cut + 0.2, cut + 0.8)
+        assert vol(out, cut + 1.3, cut + 2.4) < -60, vol(out, cut + 1.3, cut + 2.4)
+        first = frames(out)
+        ok(f"/api/film-editor/reel/{rid}/export")
+        assert frames(ctx["data"] / reel(rid)["final"]) == first, "two exports of the same edit differ"
+        # the Final video back to the compiled one, and to the edit again
+        ok(f"/api/film-editor/reel/{rid}/use", {"edited": False})
+        rr = reel(rid)
+        assert rr["final"] == compiled and not rr.get("final_compiled") and rr["post"]["use"] is False, rr
+        ok(f"/api/film-editor/reel/{rid}/use", {"edited": True})
+        assert reel(rid)["final"] == reel(rid)["post"]["file"]
+        # Compile again: the compiled video is the Final video; the edit is kept, out of date
+        built(r)
+        rr = reel(rid)
+        assert rr["final"] == compiled and rr["post"]["use"] is False and rr["post"]["stale"] and not rr.get("final_compiled"), rr
+        # a scene trimmed after the edit: its piece keeps its place, its length fits
+        c1 = rr["clips"][1]["id"]
+        ok(f"/api/reels/{rid}/clips/{c1}", {"edit": {"start": 0, "end": 1.5}})
+        d3 = ok(f"/api/film-editor/reel/{rid}", method="GET")
+        s1 = next(x for x in d3["doc"]["items"] if x["src"].get("scene") == c1)
+        assert s1["changed"] and s1["len"] <= 1.52 and abs(s1["at"] - cut) < 0.01 and d3["notes"], (s1, d3["notes"])
+        # a still of a scene, served
+        fr = ok("/api/film-editor/frame", {"reel": rid, "src": {"scene": c1}, "t": 0.5})
+        st_, _ = call("GET", "/" + fr["url"]); assert st_ == 200, st_
+        # forget the edit: laid out as Compile joins it again
+        ok(f"/api/film-editor/reel/{rid}", method="DELETE")
+        d4 = ok(f"/api/film-editor/reel/{rid}", method="GET")
+        assert not d4["saved"], d4
+        # (later 2026-12-08) Overlay is above the scenes (the list is top to bottom), and every scene is known
+        assert [t["id"] for t in d4["doc"]["tracks"]][:2] == ["v2", "v1"] and sorted(d4["doc"]["scenes_seen"]) == sorted(c["id"] for c in rr["clips"]), d4["doc"]
+        # a scene the edit hasn't seen yet is pointed out once, and never put in by itself
+        c0 = rr["clips"][0]["id"]
+        doc4 = d4["doc"]; doc4["items"] = [x for x in doc4["items"] if x["src"].get("scene") != c1]; doc4["scenes_seen"] = [c0]
+        ok(f"/api/film-editor/reel/{rid}", {"doc": doc4})
+        d5 = ok(f"/api/film-editor/reel/{rid}", method="GET")
+        assert any("New in the video" in n for n in d5["notes"]) and not any(x["src"].get("scene") == c1 for x in d5["doc"]["items"]), d5["notes"]
+        assert not any("New in the video" in n for n in ok(f"/api/film-editor/reel/{rid}", method="GET")["notes"])
+        # a captioned version follows the Final video it was made from
+        ok(f"/api/film-editor/reel/{rid}/export")
+        ok(f"/api/reels/{rid}", {"captions": "site"})
+        cap = ctx["data"] / reel(rid)["final"]
+        st_, cr = call("POST", f"/api/reels/{rid}/captions/upload", raw=cap.read_bytes(), headers={"X-Filename": "captioned.mp4"})
+        assert st_ == 200 and cr["captioned"]["status"] == "ready" and not cr["captioned"]["stale"] and cr["captioned"]["from"].startswith(reel(rid)["final"] + "|"), cr.get("captioned")
+        assert ok(f"/api/film-editor/reel/{rid}/use", {"edited": False})["reel"]["captioned"]["stale"]
+        assert not ok(f"/api/film-editor/reel/{rid}/use", {"edited": True})["reel"]["captioned"]["stale"]
+        # the edit's own files (a still) go into a backup with the video, and into Recently deleted with it and back
+        bk = ok("/api/backup/export", {"projects": [p["id"]], "media": True})
+        with zipfile.ZipFile(ctx["data"] / bk["file"]) as z:
+            man = json.loads(z.read("backup.json"))
+            own = [n for n in man["files"] if n.startswith(f"film-editor/video-{rid}/")]
+            assert own and all(man["files"][n] == f"reel:{rid}" for n in own) and all(n in z.namelist() for n in own), own
+        (ctx["data"] / bk["file"]).unlink()
+        ok(f"/api/reels/{rid}", method="DELETE")
+        assert not (ctx["data"] / f"film-editor/video-{rid}").exists()
+        item = next(x for x in ok("/api/bin", method="GET")["items"] if x.get("meta", {}).get("id") == rid)
+        assert f"film-editor/video-{rid}" in item["files"], item
+        ok("/api/bin/restore", {"ids": [item["id"]]})
+        st_, _ = call("GET", "/" + fr["url"]); assert st_ == 200, st_
+    finally:
+        call("DELETE", f"/api/reels/{rid}")
+        call("DELETE", f"/api/projects/{p['id']}")
+    # its own projects: any files from the Mac
+    fp = ok("/api/film-editor/projects", {"name": "TEST film", "ratio": "landscape"})
+    pid = fp["id"]
+    st_, e = call("POST", "/api/film-editor/projects", {"name": "x", "ratio": "round"}); assert st_ == 400
+    st_, m = call("POST", f"/api/film-editor/media?project={pid}", raw=ctx["videos"]["wide"].read_bytes(), headers={"X-Filename": "wide.mp4"})
+    assert st_ == 200 and m["media"]["kind"] == "video" and m["media"]["duration"] > 2, m
+    st_, e = call("POST", f"/api/film-editor/media?project={pid}", raw=b"nope", headers={"X-Filename": "notes.txt"}); assert st_ == 400
+    st_, _ = call("GET", "/" + m["url"]); assert st_ == 200, st_
+    doc = ok(f"/api/film-editor/projects/{pid}", method="GET")["doc"]
+    doc["media"] = [m["media"]]
+    doc["items"] = [{"id": "it-a", "track": "v1", "src": {"media": m["media"]["id"]}, "name": "Wide", "at": 0, "in": 0.5, "len": 1.5, "speed": 1, "volume": 100},
+                    {"id": "it-b", "track": "v1", "src": {"media": m["media"]["id"]}, "name": "Wide fast", "at": 1.5, "in": 0, "len": 1.0, "speed": 2, "volume": 100, "fade_out": 0.3}]
+    ok(f"/api/film-editor/projects/{pid}", {"doc": doc})
+    assert any(x["id"] == pid for x in ok("/api/film-editor/projects", method="GET")["projects"])
+    ex = ok(f"/api/film-editor/projects/{pid}/export", {})
+    assert abs(ex["duration"] - 2.5) < 0.15, ex
+    check_spec(ctx["data"] / ex["file"], 1920, 1080)
+    ok(f"/api/film-editor/projects/{pid}", method="DELETE")
+    st_, _ = call("GET", f"/api/film-editor/projects/{pid}"); assert st_ == 404
+
+
 def t_voice_studio_dec8(ctx):
     """2026-12-08 (Ayan): the voice studio's own voices (named Voice and Clean settings, in the Voice tab's dropdown:
     added, renamed, changed, deleted, checked like a voice card's effects) and lyrics on a voice not for a scene (kept on
@@ -6873,6 +7016,199 @@ def t_voice_studio_dec8(ctx):
         for i in saved:
             call("DELETE", f"/api/audio/{i}")
 
+
+
+def t_film_editor_review(ctx):
+    """2026-12-08 (Ayan's review of the film editor): every voice of the video in the editor (a scene's own voice and the
+    pieces after it, and ones added after the edit was made), never two pieces at once on a track, a piece placed,
+    sized, cropped and cut into a shape on the frame (checked in the export's pixels), 💾 saved versions (kept, newest
+    first, the Final video unchanged; deleted into Recently deleted and back), and a voice piece's words spoken."""
+    tmp = ctx["data"].parent
+    def px(path, t, fx, fy):   # the colour (r, g, b) at a share of the frame, t seconds in
+        w, h = 1080, 1920
+        r = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", str(path), "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True)
+        i = (int(fy * h) * w + int(fx * w)) * 3
+        return tuple(r.stdout[i:i + 3])
+    def tone(name, f, d):
+        x = tmp / name
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"sine=f={f}:duration={d}", str(x)], check=True)
+        return x
+    p = ok("/api/projects", {"name": "TEST fe review", "topic": "t", "site": "kling", "format": "vertical"})
+    r = new_reel(p["id"], "TEST fe review v", prompts=("a", "b"))
+    rid = r["id"]
+    try:
+        for i in (0, 1):
+            import_and_wait(r, i, ctx["videos"]["tall"])
+        c0 = r["clips"][0]["id"]
+        st_, v = call("POST", f"/api/reels/{rid}/clips/{c0}/voice/upload", raw=tone("rv1.wav", 500, 1.5).read_bytes(), headers={"X-Filename": "rv1.wav"})
+        assert st_ == 200, v
+        main_voice = v["clip"]["voice"]["audio"]
+        st_, a2 = call("POST", "/api/audio/upload?kind=voice&name=Piece%20two", raw=tone("rv2.wav", 700, 1.0).read_bytes(), headers={"X-Filename": "rv2.wav"})
+        assert st_ == 200, a2
+        piece = (a2.get("audio") or a2)["id"]
+        # a piece at the scene's start: it overlaps the scene's own voice, so it goes on a voice track of its own
+        ok(f"/api/reels/{rid}/clips/{c0}/voice-more", {"pieces": [{"audio": piece, "start": "start", "offset": 0.3}]})
+        d = ok(f"/api/film-editor/reel/{rid}", method="GET")
+        voices = [x for x in d["doc"]["items"] if x["src"].get("audio")]
+        assert {x["src"]["audio"] for x in voices} == {main_voice, piece}, voices
+        assert len({x["track"] for x in voices}) == 2, voices   # never two at once on one track
+        names = {t["id"]: t["name"] for t in d["doc"]["tracks"]}
+        assert all("Voices" in names[x["track"]] for x in voices), (voices, names)   # on voice tracks (not Sound effects)
+        assert {x["audio"] for x in d["voices"]} == {main_voice, piece} and len(d["doc"]["voices_seen"]) == 2, d["voices"]
+        # saved; then a voice piece added after: put in once, with a note
+        ok(f"/api/film-editor/reel/{rid}", {"doc": d["doc"]})
+        st_, a3 = call("POST", "/api/audio/upload?kind=voice&name=Piece%20three", raw=tone("rv3.wav", 900, 0.6).read_bytes(), headers={"X-Filename": "rv3.wav"})
+        third = (a3.get("audio") or a3)["id"]
+        ok(f"/api/reels/{rid}/clips/{c0}/voice-more", {"pieces": [{"audio": piece, "start": "start", "offset": 0.3}, {"audio": third, "start": "after", "offset": 0.1}]})
+        d2 = ok(f"/api/film-editor/reel/{rid}", method="GET")
+        assert any(x["src"].get("audio") == third for x in d2["doc"]["items"]) and any("wasn't in your edit" in n for n in d2["notes"]), d2["notes"]
+        d3 = ok(f"/api/film-editor/reel/{rid}", method="GET")
+        assert sum(1 for x in d3["doc"]["items"] if x["src"].get("audio") == third) == 1 and not any("wasn't in your edit" in n for n in d3["notes"]), d3["notes"]
+        # a piece that starts after its scene ends (the voice before it is longer than the scene): listed in 🎙 Voices,
+        # marked, not put on the timeline (Compile leaves it out); once it's inside the scene it's put in
+        st_, a4 = call("POST", "/api/audio/upload?kind=voice&name=Piece%20four", raw=tone("rv4.wav", 800, 0.5).read_bytes(), headers={"X-Filename": "rv4.wav"})
+        fourth = (a4.get("audio") or a4)["id"]
+        two = [{"audio": piece, "start": "start", "offset": 0.3}, {"audio": third, "start": "after", "offset": 0.1}]
+        ok(f"/api/reels/{rid}/clips/{c0}/voice-more", {"pieces": two + [{"audio": fourth, "start": "after", "offset": 25}]})
+        d5 = ok(f"/api/film-editor/reel/{rid}", method="GET")
+        v4 = [x for x in d5["voices"] if x["audio"] == fourth]
+        assert len(v4) == 1 and v4[0].get("outside") == "after" and not any(x["src"].get("audio") == fourth for x in d5["doc"]["items"]), v4
+        ok(f"/api/reels/{rid}/clips/{c0}/voice-more", {"pieces": two + [{"audio": fourth, "start": "after", "offset": 0.1}]})
+        d3 = ok(f"/api/film-editor/reel/{rid}", method="GET")
+        assert sum(1 for x in d3["doc"]["items"] if x["src"].get("audio") == fourth) == 1 and not any(x.get("outside") for x in d3["voices"]), d3["voices"]
+        # two pieces at once on one track (sent anyway): the later one goes on another track
+        doc = d3["doc"]
+        sc = [x for x in doc["items"] if x["src"].get("scene")]
+        sc[1]["at"] = round(sc[0]["at"] + 0.5, 3)
+        ok(f"/api/film-editor/reel/{rid}", {"doc": doc})
+        d4 = ok(f"/api/film-editor/reel/{rid}", method="GET")
+        s4 = [x for x in d4["doc"]["items"] if x["src"].get("scene")]
+        assert s4[0]["track"] != s4[1]["track"] and len(d4["doc"]["tracks"]) == len(doc["tracks"]), d4["doc"]["tracks"]   # onto the free track above (Overlay)
+        v2 = next(t for t in d4["doc"]["tracks"] if t["id"] == s4[1]["track"])
+        assert v2["kind"] == "video" and [t["id"] for t in d4["doc"]["tracks"]].index(v2["id"]) < [t["id"] for t in d4["doc"]["tracks"]].index(s4[0]["track"]), d4["doc"]["tracks"]   # above it
+        # with Overlay taken there too, a new video track is added above
+        doc = d4["doc"]
+        s5 = [x for x in doc["items"] if x["src"].get("scene")]
+        doc["items"].append({**s5[1], "id": "it-third", "track": s5[0]["track"], "at": round(s5[0]["at"] + 0.7, 3)})
+        ok(f"/api/film-editor/reel/{rid}", {"doc": doc})
+        d5 = ok(f"/api/film-editor/reel/{rid}", method="GET")["doc"]
+        assert len(d5["tracks"]) == len(doc["tracks"]) + 1 and [t["kind"] for t in d5["tracks"]][:3] == ["video"] * 3, d5["tracks"]
+        ids = [t["id"] for t in d5["tracks"]]
+        for t in ids:   # nothing at once on any track
+            on = sorted((x["at"], x["at"] + x["len"]) for x in d5["items"] if x["track"] == t)
+            assert all(a[1] <= b[0] + 0.011 for a, b in zip(on, on[1:])), (t, on)
+        ok(f"/api/film-editor/reel/{rid}", method="DELETE")   # back to as Compile joins it
+        # place, size, crop and shape: checked, then drawn in the export as the page draws it
+        doc = ok(f"/api/film-editor/reel/{rid}", method="GET")["doc"]
+        pic = tmp / "fe-red.png"
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=red:s=400x400", "-frames:v", "1", str(pic)], check=True)
+        im = ok_raw("/api/images/upload?name=FE%20red", pic)
+        imid = (im.get("image") or im)["id"]
+        for x in doc["items"]:
+            if x["src"].get("scene"): x["mute"] = True
+        red = {"id": "it-red1", "track": "v2", "src": {"image": imid}, "name": "Red", "at": 0.2, "in": 0, "len": 2.0, "speed": 1, "volume": 100, "fade_in": 0, "fade_out": 0, "fit": "fill",
+               "box": {"x": 0.5, "y": 0.5, "w": 0.4, "h": 0.4 * 1080 / 1920}, "shape": "circle"}
+        for bad in ({"box": {"x": 0, "y": 0, "w": 0, "h": 1}}, {"crop": {"l": 0.6, "r": 0.6}}, {"shape": "blob"}, {"round": 2}):
+            b = json.loads(json.dumps(doc)); b["items"].append({**red, **bad})
+            st_, e = call("POST", f"/api/film-editor/reel/{rid}", {"doc": b}); assert st_ == 400, (bad, e)
+        b = json.loads(json.dumps(doc)); b["items"].append({**red, "track": "a1", "src": {"audio": piece}})
+        st_, e = call("POST", f"/api/film-editor/reel/{rid}", {"doc": b}); assert st_ == 400 and "video track" in e["error"], e
+        doc["items"].append(red)
+        doc["end_fade"] = 0
+        ok(f"/api/film-editor/reel/{rid}", {"doc": doc})
+        final_before = reel(rid).get("final")
+        # 💾 saved versions: kept, newest first, the Final video unchanged
+        s1 = ok(f"/api/film-editor/reel/{rid}/save", {"name": "Cut A"})["save"]
+        s2 = ok(f"/api/film-editor/reel/{rid}/save", {"name": ""})["save"]
+        rr = reel(rid)
+        assert [x["id"] for x in rr["post_saves"]] == [s2["id"], s1["id"]] and s1["name"] == "Cut A" and s2["name"] == "Version 2", rr["post_saves"]
+        assert rr.get("final") == final_before and not (rr.get("post") or {}).get("file"), rr.get("post")
+        out = ctx["data"] / s1["file"]
+        assert out.is_file() and abs(s1["duration"] - rr["post_saves"][0]["duration"]) < 0.05
+        cx, cy = 0.7, 0.5 + 0.2 * 1080 / 1920   # the circle's middle (its box: x 0.5–0.9)
+        mid, corner, out_of = px(out, 1.0, cx, cy), px(out, 1.0, 0.505, 0.505), px(out, 1.0, 0.3, 0.3)
+        assert mid[0] > 200 and mid[1] < 60 and mid[2] < 60, mid   # red inside the circle
+        isred = lambda c: c[0] > 200 and c[1] < 60 and c[2] < 60   # (the test video is magenta and green)
+        assert not isred(corner), corner   # its box's corner is outside the circle
+        assert not isred(out_of), out_of   # outside its box
+        assert not isred(px(out, 2.6, cx, cy)), px(out, 2.6, cx, cy)   # after it ends
+        # deleted into Recently deleted, and back
+        ok(f"/api/film-editor/reel/{rid}/saves/{s1['id']}", method="DELETE")
+        assert [x["id"] for x in reel(rid)["post_saves"]] == [s2["id"]] and not out.exists()
+        item = next(x for x in ok("/api/bin", method="GET")["items"] if x["kind"] == "post-save" and x["meta"].get("reel") == rid)
+        ok("/api/bin/restore", {"ids": [item["id"]]})
+        assert [x["id"] for x in reel(rid)["post_saves"]] == [s2["id"], s1["id"]] and out.is_file()
+        # a voice piece's words spoken: needs its words
+        st_, e = call("POST", f"/api/reels/{rid}/clips/{c0}/voice-more/speak", {"text": ""}); assert st_ == 400 and "Write" in e["error"], e
+        st_, e = call("POST", f"/api/reels/{rid}/clips/{c0}/voice-more/speak", {"text": "hi", "pick": "nope"}); assert st_ == 400, e
+    finally:
+        call("DELETE", f"/api/reels/{rid}")
+        call("DELETE", f"/api/projects/{p['id']}")
+
+
+def t_film_editor_tracks(ctx):
+    """2026-12-08 (Ayan's track functions): a track's volume, opacity, colour, height and sync lock are checked and kept
+    (100 % left out, as before), and the export uses them: a video track at 50 % opacity draws its picture half
+    see-through, a sound track at 0 % is silent and at 100 % is heard."""
+    tmp = ctx["data"].parent
+    def px(path, t, fx, fy):
+        w, h = 1080, 1920
+        r = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", str(path), "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True)
+        i = (int(fy * h) * w + int(fx * w)) * 3
+        return tuple(r.stdout[i:i + 3])
+    def loudest(path, t0, d):
+        r = subprocess.run(["ffmpeg", "-v", "info", "-ss", str(t0), "-t", str(d), "-i", str(path), "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True)
+        m = re.search(r"max_volume: (-?[\d.]+|-inf) dB", r.stderr)
+        return -999.0 if not m or m.group(1) == "-inf" else float(m.group(1))
+    p = ok("/api/projects", {"name": "TEST fe tracks", "topic": "t", "site": "kling", "format": "vertical"})
+    r = new_reel(p["id"], "TEST fe tracks v", prompts=("a",))
+    rid = r["id"]
+    try:
+        import_and_wait(r, 0, ctx["videos"]["tall"])
+        doc = ok(f"/api/film-editor/reel/{rid}", method="GET")["doc"]
+        tr = {t["id"]: t for t in doc["tracks"]}
+        for bad in ({"id": "a3", "volume": 250}, {"id": "a3", "opacity": 50}, {"id": "v2", "color": "beige"}, {"id": "v2", "size": "huge"}, {"id": "v2", "opacity": 120}):
+            b = json.loads(json.dumps(doc))
+            next(t for t in b["tracks"] if t["id"] == bad["id"]).update({k: v for k, v in bad.items() if k != "id"})
+            st_, e = call("POST", f"/api/film-editor/reel/{rid}", {"doc": b}); assert st_ == 400, (bad, e)
+        pic = tmp / "fe-red2.png"
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=red:s=400x400", "-frames:v", "1", str(pic)], check=True)
+        imid = (lambda im: (im.get("image") or im)["id"])(ok_raw("/api/images/upload?name=FE%20red%20two", pic))
+        tone = tmp / "fe-tone2.wav"
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=f=600:duration=2", str(tone)], check=True)
+        st_, a = call("POST", "/api/audio/upload?name=FE%20tone%20two", raw=tone.read_bytes(), headers={"X-Filename": "fe-tone2.wav"})
+        aid = (a.get("audio") or a)["id"]
+        for x in doc["items"]:
+            if x["src"].get("scene"): x["mute"] = True
+        tr["v1"]["hide"] = True   # black under the picture
+        tr["v2"].update({"opacity": 50, "color": "blue", "size": "big", "sync": True})
+        tr["a1"]["volume"] = 100
+        tr["a2"]["volume"] = 0
+        doc["items"] += [{"id": "it-red2", "track": "v2", "src": {"image": imid}, "name": "Red", "at": 0.2, "in": 0, "len": 2.0, "speed": 1, "volume": 100, "fade_in": 0, "fade_out": 0, "fit": "fill"},
+                         {"id": "it-tone2", "track": "a2", "src": {"audio": aid}, "name": "Tone", "at": 0.2, "in": 0, "len": 1.8, "speed": 1, "volume": 100, "fade_in": 0, "fade_out": 0}]
+        doc["items"] = [x for x in doc["items"] if x["track"] != "a1" or x["id"] == "it-tone2"]   # no voices
+        doc["end_fade"] = 0
+        ok(f"/api/film-editor/reel/{rid}", {"doc": doc})
+        got = {t["id"]: t for t in ok(f"/api/film-editor/reel/{rid}", method="GET")["doc"]["tracks"]}
+        assert got["v2"].get("opacity") == 50 and got["v2"].get("color") == "blue" and got["v2"].get("size") == "big" and got["v2"].get("sync") is True, got["v2"]
+        assert "volume" not in got["a1"] and got["a2"].get("volume") == 0, (got["a1"], got["a2"])
+        s1 = ok(f"/api/film-editor/reel/{rid}/save", {"name": "half"})["save"]
+        out = ctx["data"] / s1["file"]
+        c = px(out, 1.0, 0.5, 0.5)
+        assert 90 < c[0] < 170 and c[1] < 40 and c[2] < 40, c   # red at half over black
+        assert loudest(out, 0.4, 1.2) < -60, loudest(out, 0.4, 1.2)   # the sound track at 0 %
+        doc = ok(f"/api/film-editor/reel/{rid}", method="GET")["doc"]
+        for t in doc["tracks"]:
+            t.pop("volume", None); t.pop("opacity", None)
+        ok(f"/api/film-editor/reel/{rid}", {"doc": doc})
+        s2 = ok(f"/api/film-editor/reel/{rid}/save", {"name": "full"})["save"]
+        out2 = ctx["data"] / s2["file"]
+        c2 = px(out2, 1.0, 0.5, 0.5)
+        assert c2[0] > 220 and c2[1] < 40, c2   # the whole red
+        assert loudest(out2, 0.4, 1.2) > -40, loudest(out2, 0.4, 1.2)   # heard (silence is below -60)
+    finally:
+        call("DELETE", f"/api/reels/{rid}")
+        call("DELETE", f"/api/projects/{p['id']}")
 
 def t_video_doc_voices(ctx):
     """2026-12-02: a video document's top-level voices (its own cards, with studio effects): checked, applied, exported;
@@ -6991,7 +7327,7 @@ GROUPS = {"clips_dec8": t_clips_dec8, "to_project": t_to_project, "step_names": 
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide, "guides": t_guides, "review_fixes": t_review_fixes, "examples_kept": t_examples_kept, "review_fixes_2": t_review_fixes_2, "damaged_scene": t_damaged_scene, "review_fixes_3": t_review_fixes_3, "review_fixes_4": t_review_fixes_4, "page_checks": t_page_checks, "studio_requests_dec2": t_studio_requests_dec2, "voice_studio": t_voice_studio, "voice_studio_dec8": t_voice_studio_dec8, "video_doc_voices": t_video_doc_voices, "variants": t_variants, "variants_migrate": t_variants_migrate, "faces": t_faces, "faces_migrate": t_faces_migrate, "addons": t_addons, "publishing_addon": t_publishing_addon, "watermarks_addon": t_watermarks_addon, "addons_3d": t_addons_3d, "movement_types": t_movement_types, "tool_only": t_tool_only}
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide, "guides": t_guides, "review_fixes": t_review_fixes, "examples_kept": t_examples_kept, "review_fixes_2": t_review_fixes_2, "damaged_scene": t_damaged_scene, "review_fixes_3": t_review_fixes_3, "review_fixes_4": t_review_fixes_4, "page_checks": t_page_checks, "studio_requests_dec2": t_studio_requests_dec2, "voice_studio": t_voice_studio, "voice_studio_dec8": t_voice_studio_dec8, "film_editor": t_film_editor, "film_editor_review": t_film_editor_review, "film_editor_tracks": t_film_editor_tracks, "video_doc_voices": t_video_doc_voices, "variants": t_variants, "variants_migrate": t_variants_migrate, "faces": t_faces, "faces_migrate": t_faces_migrate, "addons": t_addons, "publishing_addon": t_publishing_addon, "watermarks_addon": t_watermarks_addon, "addons_3d": t_addons_3d, "movement_types": t_movement_types, "tool_only": t_tool_only}
 
 
 # ================================================================ runner

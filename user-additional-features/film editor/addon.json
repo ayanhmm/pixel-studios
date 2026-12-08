@@ -1,0 +1,9 @@
+{
+  "id": "film-editor",
+  "name": "Film editor",
+  "what": "Edit a finished video on a timeline (post production): each scene's video, its voices, sound effects and music as pieces you can trim, split, move, fade, speed up and turn up or down; a voice can run on into the next scene. Exporting makes the edited video the Final video (the compiled one is kept). On its own it edits any video, sound and picture files. ffmpeg on this Mac, no AI model.",
+  "server": "pixelstudios.FilmEditorAddOn",
+  "scripts": ["page/film-editor.js"],
+  "styles": ["page/film-editor.css"],
+  "standalone": "start.sh"
+}

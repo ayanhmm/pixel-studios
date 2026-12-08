@@ -131,6 +131,7 @@ const ADDON_INFO = {
   "drawing-desk": { name: "Drawing desk", folder: "drawing desk", what: "draw and change SVG pictures layer by layer (characters with moving parts, objects, scenes), build characters from skeletons, add expressions, draw variants" },
   "3d-player": { name: "3D player", folder: "3d player", what: "play 3D characters (.glb files) in scenes: add a model as a picture, place and time it, move it with the studio's movements, make it talk and blink" },
   "3d-characters": { name: "3D characters", folder: "3d characters", what: "build 3D characters (body, face, outfit) from sliders, and keep each as a model the 3D player plays" },
+  "film-editor": { name: "Film editor", folder: "film editor", what: "edit a finished video on a timeline (post production): trim, split, move, fade and speed up its scenes, voices, sound effects and music, then export it as the Final video" },
 };
 const addOn = (id) => ADDONS[id] || null;
 const installed = (id) => (S.addons || []).some((a) => a.id === id && !a.problem);
@@ -4962,13 +4963,13 @@ function captionSection(r) {
   if (!r.final) return `<details class="join-ed" id="cap-ed"><summary>Captions<span class="ep-hint">build first</span></summary><div class="snd-body">${choice}
     <div class="muted" style="font-size:12px">Build the video first: the caption site needs the finished video.</div></div></details>`;
   const c = r.captioned || {}, sites = pageSites("captions"), site = siteOf(c.site);
-  const status = c.status === "ready" ? (c.stale ? "out of date: the video was rebuilt" : c.use ? "captioned version is posted" : "captioned version not used")
+  const status = c.status === "ready" ? (c.stale ? "out of date: the Final video changed" : c.use ? "captioned version is posted" : "captioned version not used")
     : c.status === "waiting" ? `waiting for it from ${esc(site?.name || "the site")}` : "none";
   return `<details class="join-ed" id="cap-ed"><summary>Captions<span class="ep-hint">${status}</span></summary>
     <div class="snd-body">${choice}
       ${c.status === "ready" ? `<div class="row" style="align-items:flex-start;gap:12px">${videoBox(`/user-data/${c.file}?m=${c.made}`, r.final_format === "landscape" ? "width:240px;aspect-ratio:16/9" : "width:130px;aspect-ratio:9/16", true)}
         <div style="display:grid;gap:6px"><div class="muted" style="font-size:12px">From ${esc(site?.name || "a caption site")} · ${secs(c.duration)} s</div>
-          ${c.stale ? `<div class="err">The video was rebuilt after this was made, so it's not posted. Caption the new build, or rebuild nothing and add it again.</div>` : ""}
+          ${c.stale ? `<div class="err">The Final video changed after this was made (rebuilt, or switched between the compiled and the edited one), so it's not posted. Caption the new one, or switch back to the one it was made from.</div>` : ""}
           <label class="check" style="margin:0"><input type="checkbox" id="cap-use" ${c.use ? "checked" : ""} ${c.stale ? "disabled" : ""}> Post the captioned version (instead of the plain one)</label>
           <span><button type="button" class="ghost small" id="cap-del">Remove it</button></span></div></div>` : ""}
       ${sites.length ? `<div class="row" style="gap:8px"><select id="cap-site">${byPlace(sites, (x) => `<option value="${esc(x.id)}" ${x.id === (c.site || reelProject(r)?.caption_site) ? "selected" : ""}>${esc(x.name)} · ${esc(x.plan || "")}</option>`)}</select>
@@ -5528,7 +5529,7 @@ function ownVoiceNotes(c, v) {
 }
 // (2026-12-02, Ayan) how a scene gets its voice: made by a voice model (Generate), a file from the Mac (Upload), or
 // recorded and shaped in the 🎙 voice studio (Voiceover). The voice it has shows above them, whichever way it came.
-const VO_KIND = {};   // clip id → the way shown (not saved)
+const VO_KIND = {}, VO_OPEN = new Set();   // clip id → the way shown; clips whose voice 1 has its three ways open (✎) (not saved)
 const voiceSource = (v) => v?.source === "upload" ? "upload" : v?.source === "recording" ? "voiceover" : "generate";
 function voiceBox(r, c) {
   const style = (c.voice_style_effective || r.setup?.voice_style || "plain"), exp = style === "expressive";
@@ -5539,24 +5540,29 @@ function voiceBox(r, c) {
   const pickRow = pvs.length ? `<div class="ss-grid" style="margin-top:6px"><label>Speaks with ${help("One of this video's voices (Setup → Voice) or its project's (Default settings → Voice). “Same as the scene before” follows the scene before's voice, so a run of scenes keeps one voice and changes together. Without a pick, the video's ★ default speaks (else the project's). Change it, then make the voice again.")}</label>
       <select class="vo-pick"><option value="">The default (${esc((pvs.find((x) => x.default) || pvs[0]).name)})</option>${prev ? `<option value="same" ${c.voice_pick === "same" ? "selected" : ""}>Same as the scene before${c.voice_pick === "same" && speaks ? ` (${esc(speaks.name)})` : ""}</option>` : ""}${own.length && fromP.length ? `<optgroup label="This video's">${own.map(opt).join("")}</optgroup><optgroup label="The project's">${fromP.map(opt).join("")}</optgroup>` : pvs.map(opt).join("")}</select></div>` : "";
   const srcName = v ? (v.source === "upload" ? "uploaded" : v.source === "recording" ? "your recording" : v.style === "expressive" ? `expressive, ${v.lines} line${v.lines === 1 ? "" : "s"}` : "plain") : "";
-  const has = v ? `<div class="vo-has"><button type="button" class="small vo-play" data-tip="Listen">▶</button><div class="grow"><b>${esc(v.voice_name || (v.source ? srcName : models.find((x) => x.id === v.model)?.name || v.model || "Its voice"))}</b>
-      <span class="muted" style="font-size:12px">${esc(secs(v.duration))} s · ${esc(srcName)}${v.source ? "" : ` · ${esc(models.find((x) => x.id === v.model)?.name || v.model || "")}${v.voice ? ` (${esc(v.voice)})` : ""}`}${v.words ? ` · ${v.words.length} words timed` : ""} · ${esc(String(v.made || "").slice(0, 16).replace("T", " "))}</span></div><button type="button" class="ghost small vo-edit" data-tip="Open this voice in the voice studio: trim it, clean it, change how it sounds, autotune, add effects or more takes, then save it as this scene's voice (the one now goes to Recently deleted)">🎙 Edit in studio</button>${v.source ? `<button type="button" class="ghost small vo-retime" data-tip="Listen to it again with the project's word timing (Whisper) and time the narration's words to it: after you change the narration, or if the subtitles drift">⟳ Time its words</button>` : ""}</div>
-    ${v.source || v.effects_skipped ? ownVoiceNotes(c, v) : ""}` : `<div class="muted" style="font-size:12px;margin-top:6px">No voice yet: make one, upload one, or record one.</div>`;
+  // (2026-12-08, Ayan: the column was cluttered; no shared Generate/Upload/Voiceover) the scene's voice is row 1 of the
+  // list of its voices, like the pieces after it: its player and what it is; ✎ opens its three ways (open while it has none)
+  const vName = v ? v.voice_name || (v.source ? srcName : models.find((x) => x.id === v.model)?.name || v.model || "Its voice") : "";
+  const open = !v || VO_OPEN.has(c.id);
+  const has = `<div class="vm-row vo-main"><div class="row vo-top"><span class="vm-n">1</span>${v ? `<button type="button" class="mini-btn vo-play" data-tip="Listen" aria-label="Listen">▶</button><b class="grow vo-name" title="${esc(vName)}">${esc(vName)}</b>
+      <button type="button" class="mini-btn vo-edit" aria-label="Edit in the voice studio" data-tip="Open this voice in the voice studio: trim it, clean it, change how it sounds, autotune, add effects or more takes, then save it as this scene's voice (the one now goes to Recently deleted)">🎙</button>${v.source ? `<button type="button" class="mini-btn vo-retime" aria-label="Time its words" data-tip="Time its words: listen to it again with the project's word timing (Whisper) and time the narration's words to it, after you change the narration or if the subtitles drift">⟳</button>` : ""}
+      <button type="button" class="mini-btn vo-change" aria-pressed="${open}" aria-label="Change this voice" data-tip="${open ? "Close" : "Change it: make it again, upload one or record one"}">✎</button>` : `<b class="grow" style="font-size:13px">The scene's voice</b>`}</div>
+    ${v ? `<div class="muted vo-meta">${esc(secs(v.duration))} s · ${esc(srcName)}${v.source ? "" : ` · ${esc(models.find((x) => x.id === v.model)?.name || v.model || "")}${v.voice ? ` (${esc(v.voice)})` : ""}`}${v.words ? ` · ${v.words.length} words timed` : ""} · ${esc(String(v.made || "").slice(0, 16).replace("T", " "))}</div>
+    ${v.source || v.effects_skipped ? ownVoiceNotes(c, v) : ""}
+    <label class="check" style="margin:6px 0 0"><input type="checkbox" class="vo-remake" ${c.voice_remake ? "checked" : ""}> Needs remake ${help("A scene that already has a voice keeps it at Compile (and when every scene is made) unless this is on. It turns on by itself when what the scene says changes (its words, lines, emotion, speed, pause or voice), and off once the voice is made again, whichever way. Untick it to keep the old voice.")}</label>
+      ${c.voice_stale && !c.voice_remake ? `<div class="muted" style="font-size:12px;margin-top:4px">⚠ Its words changed since this voice was made: tick Needs remake to make it again at Compile.</div>` : ""}` : `<div class="muted" style="font-size:12px">No voice yet: make one, upload one, or record one.</div>`}`;
   const tabs = `<div class="row" style="gap:6px;margin-top:8px" role="group" aria-label="How it gets its voice">${[["generate", "✨ Generate"], ["upload", "⬆ Upload"], ["voiceover", "🎙 Voiceover"]].map(([k, l]) => `<button type="button" class="tog small vo-kind" data-k="${k}" aria-pressed="${kind === k}">${l}</button>`).join("")}</div>`;
   const uploadPart = `<div class="vo-pane" style="margin-top:8px"><label class="add-drop vo-drop">⬆ Choose a voice file from your Mac (MP3, M4A, WAV, AAC, OGG or FLAC)…<input type="file" class="vo-file" hidden accept=".mp3,.m4a,.wav,.aac,.ogg,.flac,audio/*"></label>
       <div class="muted" style="font-size:12px;margin-top:6px">It becomes this scene's voice (the one it has goes to Recently deleted), is kept in Catalog → Audios as a voiceover tagged “uploaded voice”, and its words are timed by the project's word timing (Default settings → Captions) when there is one.</div><div class="muted vo-up-note" style="font-size:12px"></div></div>`;
   const studioPart = `<div class="vo-pane vo-studio-card" style="margin-top:8px"><div class="vo-studio-ic">🎙</div><div class="grow"><b>Voice studio</b><div class="muted" style="font-size:12px">Record it yourself with the words in front of you, take after take; trim and join takes, clean the noise, change how it sounds, add sound effects, then save it as this scene's voice (kept in Catalog → Audios, tagged “user recording”).</div></div>
       <button type="button" class="small vo-studio">${v?.source === "recording" ? "Open it again" : "Open the voice studio"}</button></div>`;
-  const morePart = voiceMoreBox(r, c);
-  return `<details class="pd-sec vo-box" id="cs-voice"><summary>Voice${v ? ` <span class="ep-hint">${esc(String(v.duration))} s · ${esc(srcName)}${v.words ? ` · ${v.words.length} words timed` : ""}${(c.voice_more || []).length ? ` · +${c.voice_more.length} more` : ""}</span>` : ` <span class="ep-hint">none yet</span>`} ${help("Speaks this scene's narration with a voice model on this Mac (Connections → Audio → Locally hosted) and keeps it in Catalog → Audios under its video. With a word-timing model too, the talking character's mouth follows the words. Plain reads the narration in one go; Expressive (new projects start with it; Voice made, in the project's Voice & style or this video's Setup → Voice) speaks it line by line with emotions and pauses.")}</summary>
-    ${has}${morePart}${tabs}
+  return `<details class="pd-sec vo-box" id="cs-voice"><summary>Voice${v ? ` <span class="ep-hint">${esc(String(v.duration))} s · ${esc(srcName)}${v.words ? ` · ${v.words.length} words timed` : ""}${(c.voice_more || []).length ? ` · +${c.voice_more.length} more` : ""}</span>` : ` <span class="ep-hint">none yet</span>`} ${help("Speaks this scene's narration with a voice model on this Mac (Connections → Audio → Locally hosted) and keeps it in Catalog → Audios under its video. With a word-timing model too, the talking character's mouth follows the words. Plain reads the narration in one go; Expressive (new projects start with it; Voice made, in the project's Voice & style or this video's Setup → Voice) speaks it line by line with emotions and pauses. Voice 1 is the scene's own; the ones after it are more voice pieces.")}</summary>
+    ${voiceMoreBox(r, c, has + (open ? `${tabs}
     ${kind === "upload" ? uploadPart : kind === "voiceover" ? studioPart : `<div class="vo-pane">${models.length ? "" : `<div class="muted" style="font-size:12px;margin-top:8px">No voice model on this Mac yet: add one in Connections → Audio based (or upload or record the voice).</div>`}
     ${pickRow}
     <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap">
       <span class="grow"></span><span class="muted" style="font-size:12px">${exp ? "Expressive" : "Plain"} (Setup → Voice)</span>
       <button type="button" class="small vo-make" ${models.length ? "" : "disabled data-tip=\"Add a voice model in Connections → Audio → Locally hosted\""}>${v ? "🎙 Make it again" : "🎙 Make the voice"}</button></div>
-    ${v ? `<label class="check" style="margin:8px 0 0"><input type="checkbox" class="vo-remake" ${c.voice_remake ? "checked" : ""}> Needs remake ${help("A scene that already has a voice keeps it at Compile (and when every scene is made) unless this is on. It turns on by itself when what the scene says changes (its words, lines, emotion, speed, pause or voice), and off once the voice is made again, whichever way. Untick it to keep the old voice.")}</label>
-      ${c.voice_stale && !c.voice_remake ? `<div class="muted" style="font-size:12px;margin-top:4px">⚠ Its words changed since this voice was made: tick Needs remake to make it again at Compile.</div>` : ""}` : ""}
     ${exp ? `<div class="ss-grid" style="margin-top:8px">
       <label>Emotion</label><select data-sc="emotion"><option value="">neutral</option>${emos.filter((e) => e !== "neutral").map((e) => `<option ${c.emotion === e ? "selected" : ""}>${esc(e)}</option>`).join("")}</select>
       <label>Intensity</label><span class="row" style="gap:6px"><input type="range" data-sc="intensity" min="0" max="1" step="0.1" value="${c.intensity ?? 1}"><span class="muted vo-int">${c.intensity ?? 1}</span></span>
@@ -5564,7 +5570,7 @@ function voiceBox(r, c) {
       <label>Pause after</label><span class="row" style="gap:6px"><input type="number" data-sc="pause_after" min="0" max="5" step="0.1" value="${c.pause_after ?? ""}" placeholder="0" style="width:80px"><span class="muted" style="font-size:12px">seconds after the scene's last line</span></span>
       <label>Lines</label><div><textarea class="vo-lines" rows="4" placeholder="Empty = the narration, one line per sentence. Or one line each, like:\n(excited 0.8) Banana थोड़ा सा radioactive होता है! [pause 0.6]\n(calm) लेकिन डरने की कोई बात नहीं।">${esc(linesText(c.lines))}</textarea>
         <div class="muted" style="font-size:12px">Each line: optional <code>(emotion intensity)</code>, the words, and <code>[pause 0.6]</code> anywhere for a pause. Emotions: ${emos.map(esc).join(", ")}.</div></div>
-    </div>` : ""}</div>`}</details>`;
+    </div>` : ""}</div>`}` : "") + "</div>")}</details>`;
 }
 // Pictures in this scene: its place, characters and things, picked from your images (Catalog → Images), for this scene
 // only (cards of the video and its project). Their descriptions also go into the prompt copied for a video site.
@@ -6514,12 +6520,23 @@ function finalInfo(r) {
   if (cp && (BUSY_BUILD(COMPILE.p.state) || !r.final)) return cp;
   return cp + finalInfoBody(r);
 }
+// (2026-12-08, Ayan) 🎞 Post production: the film editor (an add-on) on this video; what the Final video is (the edit or the compiled one)
+function postInfo(r) {
+  const p = r.post, any = (r.clips || []).some((c) => c.status === "ready" && c.file);
+  const btn = `<button type="button" class="ghost small re-post" ${any ? "" : "disabled"} data-tip="${any ? "Post production: edit this video on a timeline (its scenes, voices, sound effects and music: trim, split, move, fade, speed). Exporting makes the edit the Final video; the compiled one is kept" : "Make a scene first: post production edits the scenes"}">🎞 Post production</button>`;
+  if (!p?.file) return `<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">${btn}</div>`;
+  return `<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">${btn}<span class="badge">${p.use ? "✂ The edited one (post production)" : "The compiled one"}</span>
+      ${p.use && r.final_compiled?.file ? `<button type="button" class="ghost small re-post-use" data-edited="0" data-tip="Make the compiled video (without the post-production edits) the Final video again; the edit is kept">↩ Use the compiled one</button>`
+        : !p.use ? `<button type="button" class="ghost small re-post-use" data-edited="1" data-tip="Make the last post-production export the Final video">Use the edited one</button>` : ""}</div>
+    ${p.stale ? `<div class="muted" style="font-size:12px">${p.use ? "The edit changed since its export: open 🎞 Post production and export again." : "Compiled again since the edit was exported: open 🎞 Post production and export again to use it."}</div>` : ""}`;
+}
 function finalInfoBody(r) {
-  if (!r.final) return `<div class="re-sec muted">Not built yet. Press <b>Build</b> once your clips are ready: they join in the order on the board.</div>`;
+  if (!r.final) return `<div class="re-sec muted">Not built yet. Press <b>Build</b> once your clips are ready: they join in the order on the board.${postInfo(r)}</div>`;
   return `<div class="re-sec"><h3 class="re-h">Final video</h3>
-    <div class="muted">${esc(r.final_duration)} s · ${r.final_format === "landscape" ? "1920×1080" : "1080×1920"} · built ${esc(fmtDate(r.final_built))}</div>
+    <div class="muted">${esc(r.final_duration)} s · ${r.final_format === "landscape" ? "1920×1080" : "1080×1920"} · ${r.post?.use && r.final === r.post.file ? `edited ${esc(fmtDate(r.final_built))}` : `built ${esc(fmtDate(r.final_built))}`}</div>
+    ${postInfo(r)}
     ${noMarkNote(r)}
-    ${(r.final_versions || []).length || (r.versions_missing || []).length ? `<h4 class="re-h4" style="margin-top:12px">Other versions</h4>
+    ${(r.final_versions || []).length || (r.versions_missing || []).length ? `<h4 class="re-h4" style="margin-top:12px">Other versions</h4>${r.post?.use && r.final === r.post.file ? `<div class="muted" style="font-size:12px">These are compiled: the post-production edits are only in the main Final video.</div>` : ""}
       ${(r.final_versions || []).map((v) => `<div class="row" style="margin-top:4px;gap:8px"><b>${esc(v.name)}</b><span class="badge">${esc(SHAPES[v.shape]?.[0] || (v.shape === "custom" ? "custom size" : v.shape))}</span>
         <a href="/${esc(v.file)}?b=${esc(v.built)}" target="_blank" rel="noopener">Open ↗</a>
         ${exportSpeedSel("small")}<button class="ghost small icon-only" data-export="${esc(v.id)}" data-tip="Export a copy to user-data/work/exports/ (shown in Finder), at the speed beside it" aria-label="Export">⬇</button></div>`).join("")}
@@ -7042,7 +7059,7 @@ function renderReel(light) {
   const fmt = r.format;
   clippingView = r.kind === "clipping"; clipReel = r;
   if (RE.reel !== r.id) Object.assign(RE, { reel: r.id, sel: r.clips[0]?.id || "final", btab: scriptOnly ? "script" : "scenes" });
-  if (RE.sel !== "final" && !r.clips.some((c) => c.id === RE.sel)) RE.sel = r.clips[0]?.id || "final";
+  if (RE.sel !== "final" && RE.sel !== "postsaves" && !r.clips.some((c) => c.id === RE.sel)) RE.sel = r.clips[0]?.id || "final";   // (2026-12-08) or its saved post-production videos
   const tabs = RE_TABS.filter(([k]) => !scriptOnly || ["scenes", "script", "style", "parts"].includes(k));
   if (!tabs.some(([k]) => k === RE.btab)) RE.btab = "scenes";
   const ci = r.clips.findIndex((c) => c.id === RE.sel), c = r.clips[ci];
@@ -7123,8 +7140,27 @@ function reelStage(v) {
   if (lookOn) return lookStage(r, p, fmt, c);
   if (c) return c.file && c.status !== "processing" ? clipView(c, p, fmt).replace('<span class="row" style="gap:4px"><button type="button" class="ghost small icon-only c-cropedit"', `<span class="row" style="gap:4px">${monIcons}<button type="button" class="ghost small icon-only c-cropedit"`) + trimPanel
     : `<div class="placeholder re-ph" style="aspect-ratio:${fmt === "landscape" ? "16/9" : "9/16"}">${c.status === "waiting" ? `Waiting for a new video in your downloads…${waitedMinutes(c) >= 1 ? ` (${waitedMinutes(c)} min)` : ""}` : c.status === "processing" ? "Reading the video…" : scriptOnly ? "Script only: no video yet" : "No video yet: press “Copy prompt & open”"}</div>` + (monIcons.trim() ? `<div class="clip-crop-bar re-mon-bar"><span></span><span class="row" style="gap:4px">${monIcons}</span></div>` : "");
+  if (RE.sel === "postsaves") { const ps = postSavePick(r);   // (2026-12-08) a saved post-production version
+    return ps ? `<div class="final">${videoBox(`/user-data/${ps.file}?b=${encodeURIComponent(ps.built)}`, fmt === "landscape" ? "aspect-ratio:16/9" : "aspect-ratio:9/16")}</div>`
+      : `<div class="placeholder re-ph" style="aspect-ratio:${fmt === "landscape" ? "16/9" : "9/16"}">No post-production video saved yet: 🎞 Post production → 💾 Save</div>`; }
   return r.final ? `<div class="final">${videoBox(`/${r.final_file}?b=${r.final_built}`, r.final_format === "landscape" ? "aspect-ratio:16/9" : "aspect-ratio:9/16")}</div>`
     : `<div class="placeholder re-ph" style="aspect-ratio:${fmt === "landscape" ? "16/9" : "9/16"}">Not built yet</div>`;
+}
+// (2026-12-08, Ayan: "videos saved after post production can be visible on the clips editor > timeline > post production
+// video, after the Final video"; he chose: keep every version, each can be deleted) 💾 Save in the film editor keeps the
+// edit as a video of its own (reel.post_saves, newest first); the Final video doesn't change
+const PS_PICK = {};   // video id → the version shown (not saved)
+const postSavePick = (r) => (r.post_saves || []).find((x) => x.id === PS_PICK[r.id]) || (r.post_saves || [])[0];
+function postSavesInfo(r) {
+  const list = r.post_saves || [], on = postSavePick(r);
+  return `<div class="re-sec"><h3 class="re-h">Post production video ${help("Versions saved from 🎞 Post production with 💾 Save: each is the edit as it was then, kept as a video of its own. The Final video (the one that's posted) doesn't change; ⬇ Export in the editor makes the edit the Final video.")}</h3>
+    ${list.length ? list.map((x) => `<div class="row ps-row" style="gap:6px;margin-top:6px;align-items:center">
+        <button type="button" class="ghost small ps-pick grow" data-ps="${esc(x.id)}" aria-pressed="${x.id === on?.id}" style="text-align:left">🎞 <b>${esc(x.name)}</b> <span class="muted" style="font-size:12px">${esc(secs(x.duration || 0))} s · ${esc(fmtDate(x.built))}</span></button>
+        <a class="ghost-btn small icon-only" href="/user-data/${esc(x.file)}" target="_blank" rel="noopener" data-tip="Open it in a new tab" aria-label="Open">↗</a>
+        <button type="button" class="ghost small icon-only ps-reveal" data-ps="${esc(x.id)}" data-tip="Show in Finder" aria-label="Show in Finder">📂</button>
+        <button type="button" class="ghost small icon-only ps-del" data-ps="${esc(x.id)}" data-tip="Delete this version (it goes to Recently deleted)" aria-label="Delete">🗑</button></div>`).join("")
+      : `<div class="muted">Nothing saved yet. Open 🎞 Post production (the Final video card) and press 💾 Save: each save is kept here as a version.</div>`}
+    <div class="row" style="margin-top:10px"><button type="button" class="ghost small re-post-open" data-tip="Open the film editor on this video">🎞 Post production</button></div></div>`;
 }
 // The video editor's page: the top bar, the player and the clip's inspector, and the board with its tabs
 function reelPageHtml(v) {
@@ -7153,8 +7189,8 @@ function reelPageHtml(v) {
         <section class="re-stage ${prefs.reBare ? "bare" : ""}">${reelStage(v)}
           <button type="button" class="tog re-eye" aria-pressed="${!prefs.reBare}" data-tip="${prefs.reBare ? "Show the crop box and watermarks on the video" : "Hide the crop box and watermarks, to see the video as it is"}" aria-label="Show or hide the crop and watermarks">👁</button></section>
         <section class="re-insp">
-          <div class="re-insp-h">${c ? `${clippingView ? "Moment" : "Scene"} ${ci + 1} of ${r.clips.length}` : "Final video"}</div>
-          <div class="re-body">${c ? clipTabs(clipInspector(r, c, ci, site, scriptOnly)) : finalInfo(r)}</div>
+          <div class="re-insp-h">${c ? `${clippingView ? "Moment" : "Scene"} ${ci + 1} of ${r.clips.length}` : RE.sel === "postsaves" ? "Post production video" : "Final video"}</div>
+          <div class="re-body">${c ? clipTabs(clipInspector(r, c, ci, site, scriptOnly)) : RE.sel === "postsaves" ? postSavesInfo(r) : finalInfo(r)}</div>
         </section>
       </div>
     </div>
@@ -7168,7 +7204,8 @@ function reelPageHtml(v) {
         ${scriptOnly ? "" : site?.local ? help(`Click a scene to work on it; drag to change the order (the video is joined in this order). This project's scenes are made on this Mac by ${site.name}, so there's no site to paste into: “Copy scene instructions” copies what's needed to make one, and 📎 adds a video you made. A scene can still be made on an online site (Scene → Made → Another video site or model…).`) : help(`Click a scene to work on it; drag to change the order (the video is joined in this order). Press “Copy prompt & open”, paste into ${site?.name || "the site"}, generate${fmt === "landscape" ? " in 16:9" : " in 9:16"}, then download: the studio picks up the new video by itself.`)}</div>
       <div class="rb-strip">${r.clips.map((x, i) => sceneCard(x, i, r)).join("")}
         <button type="button" class="rb-card rb-add" id="add-clip" data-tip="Add a clip at the end"><span class="rb-empty">＋</span><span class="rb-name">Add clip</span></button>
-        ${scriptOnly ? "" : `<button type="button" class="rb-card rb-final ${RE.sel === "final" ? "on" : ""}" data-pick="final" data-tip="The finished video"><span class="rb-empty">🎬</span><span class="rb-name">Final video</span><span class="rb-sub">${r.final ? `${esc(r.final_duration)} s` : "not built"}</span></button>`}</div>
+        ${scriptOnly ? "" : `<button type="button" class="rb-card rb-final ${RE.sel === "final" ? "on" : ""}" data-pick="final" data-tip="The finished video"><span class="rb-empty">🎬</span><span class="rb-name">Final video</span><span class="rb-sub">${r.final ? `${esc(r.final_duration)} s` : "not built"}</span></button>`}
+        ${scriptOnly || !(ADDONS["film-editor"] || (r.post_saves || []).length) ? "" : `<button type="button" class="rb-card rb-final rb-post ${RE.sel === "postsaves" ? "on" : ""}" data-pick="postsaves" data-tip="Post-production videos saved from 🎞 Post production (💾 Save)"><span class="rb-empty">🎞</span><span class="rb-name">Post production video</span><span class="rb-sub">${(r.post_saves || []).length ? `${r.post_saves.length} saved` : "none saved"}</span></button>`}</div>
       </div>
       <div class="re-bpane re-script" ${RE.btab === "script" ? "" : "hidden"}>
 
@@ -7214,6 +7251,24 @@ function wireReelPage(v) {
   $("#re-tpl")?.addEventListener("click", () => { const b = $(".sc-tpl-ed"); if (b) b.click(); else toast("Pick a scene made from a template first (its Scene tab: Template)."); });   // the picked scene's template pop-up
   refreshWarnBtn(r);
   $("#reveal")?.addEventListener("click", () => call("POST", `reels/${r.id}/reveal`, { what: "final" }));
+  $(".re-post")?.addEventListener("click", async (e) => {   // (2026-12-08) post production; first the page tells the studio when each scene's voice pieces start (only it knows), so the editor has every voice
+    const fe = needAddOn("film-editor"); if (!fe) return;
+    e.currentTarget.disabled = true;
+    await sendSfxTimes(r).catch(() => {});
+    fe.open({ reel: r.id });
+  });
+  $(".re-post-open")?.addEventListener("click", () => needAddOn("film-editor")?.open({ reel: r.id }));
+  $$(".ps-pick").forEach((b) => b.onclick = () => { PS_PICK[r.id] = b.dataset.ps; render(); });
+  $$(".ps-reveal").forEach((b) => b.onclick = () => { if (needAddOn("film-editor")) call("POST", `film-editor/reel/${r.id}/saves/${b.dataset.ps}/reveal`, {}).catch(() => {}); });
+  $$(".ps-del").forEach((b) => b.onclick = () => {   // into Recently deleted
+    if (!needAddOn("film-editor")) return;
+    const x = (r.post_saves || []).find((y) => y.id === b.dataset.ps);
+    if (!x || !confirm(`Delete the saved version “${x.name}”? It goes to Recently deleted (Settings), where it can be restored.`)) return;
+    call("DELETE", `film-editor/reel/${r.id}/saves/${x.id}`).then(() => { toast(`“${x.name}” is in Recently deleted`); refresh(true); }).catch(() => {});
+  });
+  $(".re-post-use")?.addEventListener("click", (e) => { const edited = e.currentTarget.dataset.edited === "1";
+    if (!needAddOn("film-editor")) return;   // (2026-12-08) without the add-on: the contact-the-administrator pop-up
+    call("POST", `film-editor/reel/${r.id}/use`, { edited }).then(() => toast(edited ? "The Final video is the edited one" : "The Final video is the compiled one again")).catch(() => {}); });
   $$("[data-export]").forEach((b) => b.onclick = () => exportCopy(r, b.dataset.export, b));
   $$(".ex-speed").forEach((s) => { s.value = String(exportSpeed); });
   $("#del-reel").onclick = async () => {
@@ -7523,7 +7578,23 @@ const VM_MAX = 5;
 const voiceChain = (c) => { let end = c.voice?.duration ? c.voice.duration + 0.15 : 0;
   return (c.voice_more || []).map((x) => { const off = Number(x.offset) || 0, at = Math.max(0, x.start === "start" ? off : end + Math.max(0, off)); end = at + (Number(x.duration) || 0); return { audio: x.audio, at: Math.round(at * 100) / 100 }; }); };
 const voiceMoreList = (c) => (c.voice_more || []).map(({ audio, start, offset, text }) => ({ audio, start, ...(offset ? { offset } : {}), ...(text ? { text } : {}) }));
-function voiceMoreBox(r, c) {
+// (2026-12-08, Ayan: "each of the voices have all 3: ✨ Generate, Upload and Voiceover") how each piece gets its audio,
+// like the scene's own voice: VM_WAY[clip:k] is the way shown under it (not saved); VM_DRAFT[clip] a piece being added
+// that has no audio yet (a row with its words and the three ways; saved once one of them gives it its audio)
+const VM_WAY = {}, VM_DRAFT = {};
+function vmWays(r, c, k, x, draft) {
+  const key = `${c.id}:${k}`, way = VM_WAY[key];
+  if (!draft && !(key in VM_WAY)) return "";   // (2026-12-08) closed until its ✎
+  const pvs = [...(r.voices || []), ...(reelProject(r)?.voices || [])], models = (S.local_models || []).filter((m) => m.role === "voice");
+  const pane = way === "generate" ? `<div class="row vm-pane" style="gap:6px;flex-wrap:wrap;margin-top:4px">${pvs.length ? `<select class="vm-pick" aria-label="Speaks with" style="width:auto;max-width:240px"><option value="">Speaks with the scene's voice</option>${pvs.map((v) => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join("")}</select>` : ""}
+      <button type="button" class="small vm-make" ${models.length ? "" : "disabled data-tip=\"Add a voice model in Connections → Audio → Locally hosted\""}>✨ Make it from its words</button>
+      ${models.length ? "" : `<span class="muted" style="font-size:12px">No voice model on this Mac yet: upload or record it instead.</span>`}</div>`
+    : way === "upload" ? `<label class="add-drop vm-drop" style="margin-top:4px">⬆ Choose a voice file from your Mac (MP3, M4A, WAV, AAC, OGG or FLAC)…<input type="file" class="vm-file" hidden accept=".mp3,.m4a,.wav,.aac,.ogg,.flac,audio/*"></label>`
+    : way === "voiceover" ? `<div class="row vm-pane" style="gap:8px;margin-top:4px;align-items:center"><span class="muted grow" style="font-size:12px">Record it in the voice studio with its words in front of you; it's saved in Catalog → Audios and becomes this piece.</span><button type="button" class="small vm-studio">🎙 Open the voice studio</button></div>` : "";
+  return `<div class="row" style="gap:6px;margin-top:4px" role="group" aria-label="How this piece gets its voice">${[["generate", "✨ Generate"], ["upload", "⬆ Upload"], ["voiceover", "🎙 Voiceover"]].map(([w, l]) => `<button type="button" class="tog small vm-way" data-w="${w}" aria-pressed="${way === w}">${l}</button>`).join("")}</div>${pane}`;
+}
+// (2026-12-08) one list of the scene's voices: \`first\` is voice 1 (the scene's own, voiceBox), then the pieces after it
+function voiceMoreBox(r, c, first) {
   const list = c.voice_more || [], auds = (S.audio || []).filter((a) => a.kind === "voice" || list.some((x) => x.audio === a.id));
   const t = tplOf(c.template_effective), st = sceneParts(r, c)?.settings || {}, needs = t?.needs || { characters: 2 };
   const words = (c.voice?.words || []).map((w) => w.word || w.text || "").filter(Boolean);
@@ -7532,28 +7603,63 @@ function voiceMoreBox(r, c) {
     return `<div class="vm-row" data-k="${k}"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
       <span class="vm-n">${k + 2}</span>
       <select class="vm-audio" aria-label="Its audio" style="width:auto;max-width:260px">${auds.map((a) => `<option value="${esc(a.id)}" ${a.id === x.audio ? "selected" : ""}>${esc(a.name)} · ${esc(secs(a.duration || 0))} s</option>`).join("")}</select>
-      <button type="button" class="mini-btn vm-play" data-tip="Listen" aria-label="Listen">▶</button>
+      <button type="button" class="mini-btn vm-play" data-tip="Listen" aria-label="Listen">▶</button><span class="grow"></span>
+      <button type="button" class="mini-btn vm-change" aria-pressed="${`${c.id}:${k}` in VM_WAY}" aria-label="Change this piece's voice" data-tip="${`${c.id}:${k}` in VM_WAY ? "Close" : "Change its voice: make it, upload one or record one"}">✎</button>
       <button type="button" class="mini-btn vm-del" data-tip="Take this piece off" aria-label="Take this piece off">${ICON.cross}</button></div>
       <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px">
       <label class="act-l">Starts <select class="vm-start" aria-label="When it starts"><optgroup label="This voice"><option value="after" ${after ? "selected" : ""}>When the one before ends</option></optgroup>${known ? "" : `<option value="${esc(x.start)}" selected>${esc(x.start)}</option>`}${groups.map(([g, xs]) => `<optgroup label="${esc(g)}">${xs.map(([w, l]) => `<option value="${esc(w)}" ${w === x.start ? "selected" : ""}>${esc(l)}</option>`).join("")}</optgroup>`).join("")}</select></label>
       <label class="mo-n">${after ? "gap" : "plus"} <input type="number" class="vm-off" min="${after ? 0 : -5}" max="30" step="0.1" value="${x.offset ?? 0}" style="width:70px"> s</label></div>
       <input class="vm-text" maxlength="600" value="${esc(x.text || "")}" placeholder="What it says (for the captions; empty = the mouth only)" aria-label="What it says" style="margin-top:4px">
-      ${x.text && !x.words ? `<div class="muted" style="font-size:12px">Its words are spread over it (not timed).</div>` : ""}</div>`; };
-  return `<div class="vm-box"><div class="re-pane-h" style="margin-top:10px">More voice pieces ${help("Other audios after the scene's voice: each one of your audios (Catalog → Audios, voiceovers first), starting when the one before ends (plus a gap) or at a moment of the scene (a word, someone coming in, an action ending…, plus seconds). Write what it says and its words are timed once (by the project's word-timing model, else spread over where it speaks), so the captions show it and the talking character's mouth follows it. With nothing written, only the mouth moves. The scene grows to fit them (unless you set its Length). They're mixed in when you compile the video.")}</div>
-    ${list.length ? `<div class="vm-list">${list.map(row).join("")}</div>` : `<div class="muted" style="font-size:12px">None: the scene's voice is all it says.</div>`}
-    ${list.length < VM_MAX ? (auds.length ? `<button type="button" class="ghost small vm-add" style="margin-top:6px" data-tip="Another audio after the voice (up to ${VM_MAX})">＋ Another voice piece</button>` : `<div class="muted" style="font-size:12px;margin-top:4px">No voiceovers in Catalog → Audios yet: add one there (or upload one) to use it here.</div>`) : ""}</div>`;
+      ${x.text && !x.words ? `<div class="muted" style="font-size:12px">Its words are spread over it (not timed).</div>` : ""}${vmWays(r, c, k, x)}</div>`; };
+  const draft = VM_DRAFT[c.id], draftRow = draft ? `<div class="vm-row" data-k="${list.length}" data-draft="1"><div class="row" style="gap:6px;align-items:center"><span class="vm-n">${list.length + 2}</span><b class="grow" style="font-size:13px">New voice piece</b>
+      <button type="button" class="mini-btn vm-undraft" data-tip="Don't add it" aria-label="Don't add it">${ICON.cross}</button></div>
+      <input class="vm-text" maxlength="600" value="${esc(draft.text || "")}" placeholder="What it says (to make it from, and for the captions)" aria-label="What it says" style="margin-top:4px">
+      <div class="muted" style="font-size:12px;margin-top:2px">Give it its voice: make it, upload it or record it. It starts when the one before ends (change that once it's added).</div>${vmWays(r, c, list.length, draft, true)}</div>` : "";
+  return `<div class="vm-box"><div class="vm-list">${first}${list.map(row).join("")}${draftRow}</div>
+    <div class="row" style="gap:6px;margin-top:6px;align-items:center">${list.length + (draft ? 1 : 0) < VM_MAX ? `<button type="button" class="ghost small vm-add" data-tip="Another voice after the scene's (up to ${VM_MAX}): one of your audios, or made, uploaded or recorded for it">＋ Another voice piece</button>` : ""} ${help("Other audios after the scene's voice: each one of your audios (Catalog → Audios, voiceovers first), starting when the one before ends (plus a gap) or at a moment of the scene (a word, someone coming in, an action ending…, plus seconds). Write what it says and its words are timed once (by the project's word-timing model, else spread over where it speaks), so the captions show it and the talking character's mouth follows it. With nothing written, only the mouth moves. The scene grows to fit them (unless you set its Length). They're mixed in when you compile the video.")}</div></div>`;
 }
 function wireVoiceMore(k) {
   const { r, c, i, el } = k, path = `reels/${r.id}/clips/${c.id}/voice-more`;
   const save = (now, what) => { KEEP_OPEN.add("cs-voice"); editStep(`${what} in ${clipLabel(c, i)}`, path, { pieces: now }, { pieces: voiceMoreList(c) }, pagePath(), false).catch(() => {}); };
-  const read = () => $$(".vm-row", el).map((row) => { const start = $(".vm-start", row).value, off = Number($(".vm-off", row).value) || 0, text = $(".vm-text", row).value.trim();
+  const read = () => $$(".vm-row:not([data-draft]):not(.vo-main)", el).map((row) => { const start = $(".vm-start", row).value, off = Number($(".vm-off", row).value) || 0, text = $(".vm-text", row).value.trim();
     return { audio: $(".vm-audio", row).value, start, ...(off ? { offset: Math.max(start === "after" ? 0 : -5, Math.min(30, off)) } : {}), ...(text ? { text } : {}) }; });
-  $(".vm-add", el)?.addEventListener("click", () => {
+  $(".vm-add", el)?.addEventListener("click", () => {   // (2026-12-08) a new piece starts as a draft: its words and the three ways (or pick one of your audios once it's added)
     const auds = (S.audio || []).filter((a) => a.kind === "voice"), used = new Set([c.voice?.audio, ...(c.voice_more || []).map((x) => x.audio)]);
-    const a = auds.find((x) => !used.has(x.id)) || auds[0];
-    if (a) save([...voiceMoreList(c), { audio: a.id, start: "after", offset: 0.3 }], "Added a voice piece");
+    const a = auds.find((x) => !used.has(x.id));
+    if (a && !VM_DRAFT[c.id]) return save([...voiceMoreList(c), { audio: a.id, start: "after", offset: 0.3 }], "Added a voice piece");
+    VM_DRAFT[c.id] = { text: "" }; VM_WAY[`${c.id}:${(c.voice_more || []).length}`] = "generate"; KEEP_OPEN.add("cs-voice"); render();
   });
-  $$(".vm-row", el).forEach((row) => {
+  $(".vm-undraft", el)?.addEventListener("click", () => { delete VM_DRAFT[c.id]; KEEP_OPEN.add("cs-voice"); render(); });
+  // a piece's audio from one of the three ways: the piece (or the draft, added now) speaks with it
+  const useAudio = (k, audio, text) => { const now = voiceMoreList(c), p = k < now.length ? { ...now[k], audio } : { audio, start: "after", offset: 0.3 };
+    if (text) p.text = text;
+    if (k >= now.length) delete VM_DRAFT[c.id];
+    delete VM_WAY[`${c.id}:${k}`];
+    save(k < now.length ? now.map((x, j) => j === k ? p : x) : [...now, p], k < now.length ? "Gave a voice piece a new voice" : "Added a voice piece"); };
+  $$(".vm-row:not(.vo-main)", el).forEach((row) => {
+    const k0 = Number(row.dataset.k), key = `${c.id}:${k0}`, words = () => $(".vm-text", row)?.value.trim() || "";
+    $(".vm-change", row)?.addEventListener("click", () => { if (key in VM_WAY) delete VM_WAY[key]; else VM_WAY[key] = ""; KEEP_OPEN.add("cs-voice"); render(); });
+    $$(".vm-way", row).forEach((b) => b.onclick = () => { VM_WAY[key] = VM_WAY[key] === b.dataset.w ? "" : b.dataset.w; if (row.dataset.draft) VM_DRAFT[c.id].text = words(); KEEP_OPEN.add("cs-voice"); render(); });
+    if (row.dataset.draft) $(".vm-text", row).oninput = (e) => { VM_DRAFT[c.id].text = e.target.value; };
+    $(".vm-make", row)?.addEventListener("click", async (e) => {
+      const text = words(); if (!text) return toast("Write what it says first: it's made from those words.");
+      const b = e.currentTarget; b.disabled = true; b.textContent = "Speaking…";
+      const d = await call("POST", `reels/${r.id}/clips/${c.id}/voice-more/speak`, { text, pick: $(".vm-pick", row)?.value || "" }).catch(() => null);
+      b.disabled = false; b.textContent = "✨ Make it from its words";
+      if (d?.audio) { toast(`Made: ${secs(d.audio.duration || 0)} s (kept in Catalog → Audios)`); useAudio(k0, d.audio.id, text); }
+    });
+    onFiles($(".vm-file", row), async ([f]) => {
+      if (!f) return;
+      toast(`Adding ${f.name}…`);
+      const a = await upload(`audio/upload?kind=voice&tags=${encodeURIComponent("uploaded voice")}&name=${encodeURIComponent(`${short(r.title, 40)} · ${f.name.replace(/\.[^.]*$/, "")}`)}`, f).catch(() => null);
+      if (a?.id) useAudio(k0, a.id, words());
+    });
+    $(".vm-studio", row)?.addEventListener("click", () => needAddOn("voice-studio")?.open({
+      title: `a voice piece of ${clipLabel(c, i)} in “${short(r.title)}”`, script: words(), target: null, name: `${short(r.title, 40)} · ${clipLabel(c, i)} voice piece`,
+      saved: (d) => { if (d?.audio?.id) useAudio(k0, d.audio.id, words()); },
+    }));
+  });
+  $$(".vm-row:not([data-draft]):not(.vo-main)", el).forEach((row) => {
     const k0 = Number(row.dataset.k);
     $(".vm-del", row).onclick = () => save(voiceMoreList(c).filter((_, j) => j !== k0), "Took a voice piece off");
     $(".vm-play", row).onclick = (e) => { const a = (S.audio || []).find((x) => x.id === $(".vm-audio", row).value); if (a) playToggle("vm-" + c.id + "-" + k0, audUrl(a), { btn: e.currentTarget }); };
@@ -7576,10 +7682,11 @@ function wireClipVoice(k) {
     playToggle("vo-" + c.id, imgUrl(c.voice.file), { btn: e.currentTarget });
   });
   $$(".vo-kind", el).forEach((b) => b.onclick = () => { VO_KIND[c.id] = b.dataset.k; KEEP_OPEN.add("cs-voice"); render(); });
+  $(".vo-change", el)?.addEventListener("click", () => { if (VO_OPEN.has(c.id)) VO_OPEN.delete(c.id); else VO_OPEN.add(c.id); KEEP_OPEN.add("cs-voice"); render(); });
   $(".vo-retime", el)?.addEventListener("click", async (e) => {   // its words timed again by the word-timing model
     const b = e.currentTarget; b.disabled = true; b.textContent = "Timing…";
     const d = await call("POST", `${base}/voice/retime`, {}).catch(() => null);
-    b.disabled = false; b.textContent = "⟳ Time its words";
+    b.disabled = false; b.textContent = "⟳";
     if (!d) return;
     KEEP_OPEN.add("cs-voice");
     toast(d.voice?.mismatch ? "Timed, but it says other words than the narration: see the note" : `${(d.voice?.words || []).length} words timed to the voice`);
@@ -7606,20 +7713,20 @@ function wireClipVoice(k) {
     const was = c.voice ? JSON.parse(JSON.stringify(c.voice)) : null;
     const d = await upload(`${base}/voice/upload?name=${encodeURIComponent(`${short(r.title, 40)} · ${f.name.replace(/\.[^.]*$/, "")}`)}`, f).catch(() => null);
     if (!d) { if (note) note.textContent = ""; return; }
-    KEEP_OPEN.add("cs-voice"); VO_KIND[c.id] = "upload";
+    KEEP_OPEN.add("cs-voice"); VO_KIND[c.id] = "upload"; VO_OPEN.delete(c.id);
     toast(`${clipLabel(c, i)} speaks with ${f.name}: ${secs(d.clip?.voice?.duration || 0)} s${d.clip?.voice?.words ? `, ${d.clip.voice.words.length} words timed` : ""}${was ? " (the voice before is in Recently deleted)" : ""}`);
     staleReel(r.id); refresh(true);
   });
   $(".vo-edit", el)?.addEventListener("click", () => needAddOn("voice-studio")?.open({   // (2026-12-02) the voice it has, generated or not, in the studio
     title: `${clipLabel(c, i)} of “${short(r.title)}”`, script: String(c.narration || "").trim() || (c.lines || []).map((x) => x.text || "").join("\n"),
     target: { reel: r.id, clip: c.id }, name: `${short(r.title, 40)} · ${clipLabel(c, i)} voice (edited)`, start: c.voice?.audio ? [{ audio: c.voice.audio }] : [],
-    saved: () => { KEEP_OPEN.add("cs-voice"); VO_KIND[c.id] = "voiceover"; staleReel(r.id); refresh(true); },
+    saved: () => { KEEP_OPEN.add("cs-voice"); VO_KIND[c.id] = "voiceover"; VO_OPEN.delete(c.id); staleReel(r.id); refresh(true); },
   }));
   $(".vo-studio", el)?.addEventListener("click", () => needAddOn("voice-studio")?.open({
     title: `${clipLabel(c, i)} of “${short(r.title)}”`, script: String(c.narration || "").trim() || (c.lines || []).map((x) => x.text || "").join("\n"),
     target: { reel: r.id, clip: c.id }, name: `${short(r.title, 40)} · ${clipLabel(c, i)} voiceover`,
     start: c.voice?.source === "recording" && c.voice.audio ? [{ audio: c.voice.audio }] : [],
-    saved: () => { KEEP_OPEN.add("cs-voice"); VO_KIND[c.id] = "voiceover"; staleReel(r.id); refresh(true); },
+    saved: () => { KEEP_OPEN.add("cs-voice"); VO_KIND[c.id] = "voiceover"; VO_OPEN.delete(c.id); staleReel(r.id); refresh(true); },
   }));
   $(".vo-lines", el)?.addEventListener("change", (e) => {
     const lines = readLines(e.target.value);
