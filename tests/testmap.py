@@ -18,6 +18,9 @@ METHODS = ROOT / "tests" / "test-map-methods.json"
 STAMP = ROOT / "build" / "test-stamp.json"
 SKIP_DIRS = {".git", "build", "user-data", "node_modules", "__pycache__", "models", ".claude"}
 ALL = "ALL"   # pick() answers this when everything has to run
+# Mostly the mapped groups, the whole suite once in a while (Ayan, 2026-12-09): --changed runs everything by itself
+# when the last full pass is older than this many days, or this many --changed runs have passed since, whichever first.
+FULL_SUITE_EVERY = {"days": 7, "runs": 10}
 BODY = "(class body)"   # a Java file's fields, initialisers and class lines: everything outside its methods
 
 
@@ -161,6 +164,20 @@ def write_stamp(st):
     STAMP.write_text(json.dumps(st, indent=0, sort_keys=True))
 
 
+def full_due(stamp):
+    """Why the whole suite is due (None when it isn't)."""
+    import time
+    last, runs = stamp.get("last_full"), stamp.get("changed_runs", 0)
+    if not last:
+        return "no full pass on record yet"
+    days = (time.time() - last) / 86400
+    if days >= FULL_SUITE_EVERY["days"]:
+        return f"the last full pass was {days:.0f} days ago (every {FULL_SUITE_EVERY['days']} days)"
+    if runs >= FULL_SUITE_EVERY["runs"]:
+        return f"{runs} --changed runs since the last full pass (every {FULL_SUITE_EVERY['runs']} runs)"
+    return None
+
+
 def changed_since(stamp):
     """Files added, changed or deleted since the stamp."""
     now = tracked()
@@ -196,13 +213,26 @@ def pick(m, paths, stamp):
     every = False
     for p in paths:
         if p in m["run_everything"]:
-            every = True; why.append((p, "everything", "a shared core file")); continue
+            every = True; why.append((p, "everything", "the test runner, the map or run.sh")); continue
         e = entry_for(m, p)
         if e is None:
             every = True; why.append((p, "everything", "not in the test map (a new file?)")); continue
         groups = e.get("groups", [])
         if e["how"] == "everything":
             every = True; why.append((p, "everything", e.get("why", "start-up code or data"))); continue
+        if e["how"] == "smoke":   # a shared core file: the smoke set, plus the groups that run its changed methods
+            picked.update(groups)
+            extra, note = set(), ""
+            if (ROOT / p).is_file() and stamp and p in stamp.get("java", {}) and p in m["methods"]:
+                old, new = stamp["java"][p], {k: v[2] for k, v in java_methods((ROOT / p).read_text(errors="replace")).items()}
+                for k in (k for k in set(old) | set(new) if old.get(k) != new.get(k)):
+                    g = m["methods"][p].get(k)
+                    if g and g != ALL:
+                        extra.update(g)
+                note = f", plus {len(extra - set(groups))} groups that run its changed methods" if extra - set(groups) else ""
+                picked.update(extra)
+            why.append((p, "the smoke set" + note, "a shared core file; the whole suite catches the rest once in a while"))
+            continue
         if e["how"] == "none":
             by_hand.append(p); why.append((p, "nothing", e.get("why", "no test reaches it") + ": check it by hand")); continue
         if p.endswith(".java") and (ROOT / p).is_file() and stamp and p in stamp.get("java", {}) and p in m["methods"]:

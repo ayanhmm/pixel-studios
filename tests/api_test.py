@@ -12,6 +12,7 @@ Needs: Python 3.9+ (standard library), ffmpeg/ffprobe, macOS xattr. Never touche
 """
 import re
 import argparse
+import atexit
 import datetime
 import base64
 import hashlib
@@ -2019,7 +2020,7 @@ def t_backup(ctx):
     r = new_reel(p["id"], "Kept safe", ("a fox",))
     import_and_wait(r, 0, ctx["videos"]["tall"])
     # (code review 2026-12-08 #1) a voice and a sound effect: Catalog entries the backup must carry
-    bk_wav = Path(tempfile.mkdtemp(prefix="ps-bk-")) / "v.wav"
+    bk_wav = _tmpdir("ps-bk-") / "v.wav"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=300:duration=1", str(bk_wav)], check=True)
     cid0 = r["clips"][0]["id"]
     st, vo = call("POST", f"/api/reels/{r['id']}/clips/{cid0}/voice/upload", raw=bk_wav.read_bytes(), headers={"X-Filename": "v.wav"})
@@ -2538,7 +2539,7 @@ def t_local_models(ctx):
     vr = new_reel(vp["id"], "TEST heard v", ("a", "b"))
     for c_, said_ in zip(vr["clips"], ("Hello there", "Completely different words said here today")):
         ok(f"/api/reels/{vr['id']}/clips/{c_['id']}", {"narration": said_})
-    wav = Path(tempfile.mkdtemp(prefix="ps-heard-")) / "v.wav"
+    wav = _tmpdir("ps-heard-") / "v.wav"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=200:duration=1.2", str(wav)], check=True)
     st, same = call("POST", f"/api/reels/{vr['id']}/clips/{vr['clips'][0]['id']}/voice/upload", raw=wav.read_bytes(), headers={"X-Filename": "v.wav"})
     sv = same["clip"]["voice"]
@@ -3686,7 +3687,7 @@ def t_voice_more(ctx):
         # (code review 2026-12-08 #3) a new first voice (uploaded here; made or recorded the same way) keeps the pieces after
         # it in the scene's automatic length, instead of the voice alone + 0.8 s that cut them off
         d = ok(vm, {"pieces": [{"audio": a["id"], "start": "after", "offset": 0.3, "text": "hello there"}]})
-        fv = Path(tempfile.mkdtemp(prefix="ps-vm3-")) / "v.wav"
+        fv = _tmpdir("ps-vm3-") / "v.wav"
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=250:duration=2", str(fv)], check=True)
         st_, up = call("POST", f"/api/reels/{rid}/clips/{cid}/voice/upload", raw=fv.read_bytes(), headers={"X-Filename": "v.wav"})
         assert st_ == 200, up
@@ -7077,7 +7078,7 @@ def t_voice_studio_dec8(ctx):
     """2026-12-08 (Ayan): the voice studio's own voices (named Voice and Clean settings, in the Voice tab's dropdown:
     added, renamed, changed, deleted, checked like a voice card's effects) and lyrics on a voice not for a scene (kept on
     the audio and its studio plan, each word timed; a scene's voice takes its words from the scene instead)."""
-    tmp = Path(tempfile.mkdtemp(prefix="ps-vs8-"))
+    tmp = _tmpdir("ps-vs8-")
     out = tmp / "a.wav"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=220:duration=3", "-ar", "44100", str(out)], check=True)
     st, a = call("POST", "/api/voice-studio/piece", raw=out.read_bytes(), headers={"X-Filename": "take-1.wav"})
@@ -7345,7 +7346,7 @@ def t_voice_studio(ctx):
     """2026-12-02 (Ayan): a scene's voice uploaded or recorded in the voice studio: takes in, a plan rendered (trimmed,
     joined, cleaned, pitched, echoed, an effect mixed in, faded), saved to Catalog → Audios tagged "user recording", and
     as a scene's voice; a voice file uploaded for a scene ("uploaded voice"); text and captions moved in Layers."""
-    tmp = Path(tempfile.mkdtemp(prefix="ps-vs-"))
+    tmp = _tmpdir("ps-vs-")
     def tone(name, f, d):
         out = tmp / name
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"sine=frequency={f}:duration={d}", "-ar", "44100", str(out)], check=True)
@@ -8387,6 +8388,44 @@ def t_test_map(ctx):
 GROUPS["test_map"] = t_test_map
 
 
+# ---------- temp folders (Ayan, 2026-12-09: the disk filled up with old test folders) ----------
+_MINE = []   # helper folders this run made: removed at the end, even after Ctrl+C (atexit)
+_SWEPT = ("pixelstudios-test-", "pixelstudios-chrome-", "ps-bk-", "ps-heard-", "ps-vm3-", "ps-vs8-", "ps-vs-")
+
+
+def _tmpdir(prefix):
+    d = Path(tempfile.mkdtemp(prefix=prefix))
+    _MINE.append(d)
+    return d
+
+
+def _remove_mine():
+    for d in _MINE:
+        shutil.rmtree(d, ignore_errors=True)
+    _MINE.clear()
+
+
+atexit.register(_remove_mine)
+
+
+def _sweep_old_temp():
+    """Earlier runs' leftovers: test folders older than a day go, and of those kept after a failure (or --keep) only the
+    3 newest stay; helper folders (Chrome profiles, ps-…) live only during a run, so they go after an hour. Nothing
+    touched in the last hour is removed (another run may be using it)."""
+    root, now, gone = Path(tempfile.gettempdir()), time.time(), []
+    found = [p for p in root.iterdir() if p.is_dir() and p.name.startswith(_SWEPT)] if root.is_dir() else []
+    kept = sorted((p for p in found if p.name.startswith("pixelstudios-test-") and not p.name.startswith("pixelstudios-test-classes-")),
+                  key=lambda p: p.stat().st_mtime, reverse=True)
+    for p in found:
+        age = now - p.stat().st_mtime
+        helper = not p.name.startswith("pixelstudios-test-")
+        if age > 86400 or (age > 3600 and (helper or p in kept[3:])):
+            shutil.rmtree(p, ignore_errors=True)
+            gone.append(p.name)
+    if gone:
+        print(f"Removed {len(gone)} old test folder{'s' if len(gone) != 1 else ''} from {root}: " + ", ".join(sorted(gone)))
+
+
 def _pick(a):
     """--changed / --files: the groups that run the changed code (tests/test-map.json), with the reasons printed."""
     import testmap
@@ -8401,6 +8440,10 @@ def _pick(a):
     if not paths:
         print("Nothing changed since the last passing run.")
         return []
+    due = testmap.full_due(stamp) if (a.changed and stamp) else None
+    if due:
+        print(f"{len(paths)} changed file{'s' if len(paths) != 1 else ''}; the whole suite is due ({due}), so everything runs.")
+        return list(GROUPS)
     try:
         m = testmap.load_map()
     except (OSError, ValueError):
@@ -8490,18 +8533,20 @@ def main():
     ap.add_argument("--changed", action="store_true", help="run only the groups that run what changed since the last passing run")
     ap.add_argument("--files", nargs="+", metavar="FILE", help="run only the groups that run these files")
     ap.add_argument("--list", action="store_true", help="with --changed or --files: only say which groups would run")
+    ap.add_argument("--full", action="store_true", help="run the whole suite (what --changed does by itself every 7 days or 10 runs)")
     ap.add_argument("groups", nargs="*")
     a = ap.parse_args()
     import testmap
-    full = not (a.changed or a.files or a.groups)
+    full = a.full or not (a.changed or a.files or a.groups)
     before = testmap.make_stamp(testmap.tracked()) if (full or a.changed) else None   # what this run tests, if it passes
-    if a.files:
+    if a.files and not a.full:
         before = testmap.make_stamp(_files_of(a.files), testmap.read_stamp())
-    groups = _pick(a) if (a.changed or a.files) else (a.groups or list(GROUPS))
+    groups = list(GROUPS) if a.full else _pick(a) if (a.changed or a.files) else (a.groups or list(GROUPS))
     if a.list or not groups:
         if not groups and before and not a.list:
-            testmap.write_stamp(before)
+            _save_stamp(before, False, False)
         sys.exit(0)
+    _sweep_old_temp()
     if _up():   # something else is on the test port: the tests would talk to it instead of their own server
         sys.exit(f"Port {PORT} is already in use (another Pixel Studios?). Stop it, then run the tests again.")
     tmp = Path(tempfile.mkdtemp(prefix="pixelstudios-test-"))
@@ -8537,6 +8582,7 @@ def main():
     for port, h in ((IG_PORT, FakeInstagram), (G_PORT, FakeGoogle), (OV_PORT, FakeOpenverse), (CM_PORT, FakeCommons), (LT_PORT, FakeLottie)):
         threading.Thread(target=ThreadingHTTPServer(("127.0.0.1", port), h).serve_forever, daemon=True).start()
     built = Path(tempfile.mkdtemp(prefix="pixelstudios-test-classes-"))
+    atexit.register(shutil.rmtree, built, True)   # gone even after Ctrl+C
     os.environ["PIXEL_STUDIOS_CLASSES"] = str(built / "classes")   # (code review 2026-12-08 #4) never the real build/classes
     env = {**os.environ, "PIXEL_STUDIOS_DATA": str(data), "PIXEL_STUDIOS_PORT": str(PORT),
            "PIXEL_STUDIOS_SETTINGS": str(tmp / "settings.txt"), "PIXEL_STUDIOS_CHUNK": str(CHUNK), "PIXEL_STUDIOS_FAST_SCHEDULE": "1", "PIXEL_STUDIOS_RATE_WAIT": "1", "PIXEL_STUDIOS_STALL_MS": "1500", "PIXEL_STUDIOS_PREP_STUCK_MS": "5000", "PIXEL_STUDIOS_STALLED_FAIL_MS": "7000"}
@@ -8575,15 +8621,25 @@ def main():
         if failed:
             print("\n--- server log (last 40 lines) ---\n" + "\n".join((tmp / "server.log").read_text().splitlines()[-40:]))
         shutil.rmtree(built, ignore_errors=True)
+        _remove_mine()
         if not a.keep and not failed:
             shutil.rmtree(tmp, ignore_errors=True)
         else:
             print(f"(test files kept in {tmp})")
-    if before and not failed:
-        testmap.write_stamp(before)   # --changed compares against this
+    if before and not failed:   # --changed compares against this
+        _save_stamp(before, set(passed) >= set(GROUPS), a.changed)
     skipped = SKIPPED
     print(f"\n{a.server}: {len(passed)} passed, {len(failed)} failed" + (f", {len(skipped)} part{'s' if len(skipped) > 1 else ''} skipped:\n" + "\n".join("  - " + x for x in skipped) if skipped else ""))
     sys.exit(1 if failed else 0)
+
+
+def _save_stamp(st, was_full, counted):
+    """The stamp, with when the whole suite last passed and how many --changed runs since (for "once in a while")."""
+    import testmap
+    old = testmap.read_stamp() or {}
+    st["last_full"] = time.time() if was_full else old.get("last_full")
+    st["changed_runs"] = 0 if was_full else old.get("changed_runs", 0) + (1 if counted else 0)
+    testmap.write_stamp(st)
 
 
 def _files_of(names):

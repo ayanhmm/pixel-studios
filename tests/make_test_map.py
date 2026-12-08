@@ -30,8 +30,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import testmap  # noqa: E402
 from testmap import ALL, BODY, ROOT  # noqa: E402
 
-CORE = ["src/main/java/pixelstudios/" + f + ".java" for f in ("Api", "Main", "Store", "Json", "U", "Config", "Layout", "AddOns")] + [
-    "run.sh", "tests/api_test.py", "tests/testmap.py", "tests/test-map.json", "tests/test-map-methods.json"]
+CORE_JAVA = ["src/main/java/pixelstudios/" + f + ".java" for f in ("Api", "Main", "Store", "Json", "U", "Config", "Layout", "AddOns")]
+CORE = ["run.sh", "tests/api_test.py", "tests/testmap.py", "tests/test-map.json", "tests/test-map-methods.json"]   # these run everything
+# A shared core file runs this broad smoke set (the core routes and one group per add-on, about 2½ minutes) plus the groups
+# that run its changed methods; the whole suite, run once in a while by --changed, catches the rest.
+SMOKE = ["basics", "security", "projects", "sites", "ideas", "settings", "reels", "saving", "editing", "media", "backup",
+         "templates", "scenes", "generate", "page_checks", "addons", "publishing_addon", "watermarks_addon", "addons_3d",
+         "voice_studio", "film_editor", "openverse", "commons", "lottie", "instagram", "youtube", "test_map"]
 PATTERNS = {   # files with no line of their own (new files land here too)
     "research/**": {"how": "none", "why": "research notes, not part of the studio"},
     "defaults/local-model-hosts/**": {"how": "none", "why": "a local model host: the tests use a stand-in host, so no test runs it"},
@@ -120,7 +125,8 @@ def main():
         per = ran.get(p, {})
         gs = sorted({g for v in per.values() if v != ALL for g in v}, key=groups.index)
         methods[p] = {k: (ALL if v == ALL else sorted(v, key=groups.index)) for k, v in sorted(per.items())}   # core files too: other files' "who reads it"
-        if p in CORE:
+        if p in CORE_JAVA:
+            entries[p] = {"how": "smoke", "groups": [g for g in SMOKE if g in groups], "why": "a shared core file: the smoke set"}
             continue
         entries[p] = {"how": "traced", "groups": gs} if gs else {"how": "everything", "why": "only runs while the studio starts, or no test runs it"}
 
