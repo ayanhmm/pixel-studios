@@ -232,6 +232,29 @@ final class Voice {
         return vs.get(0);
     }
 
+    /** The scenes right after this one that speak with "the same voice as the scene before" (in a row), each with the
+     *  voice it resolves to now. Under the lock. */
+    static Map<String, String> followers(Map<String, Object> reel, Map<String, Object> clip) {
+        Map<String, String> out = new LinkedHashMap<>();
+        List<Map<String, Object>> cs = U.maps(reel.get("clips"));
+        for (int i = cs.indexOf(clip) + 1; i > 0 && i < cs.size() && U.str(cs.get(i), "voice_pick").equals("same"); i++)
+            { Map<String, Object> v = voiceOf(reel, cs.get(i)); out.put(U.str(cs.get(i), "id"), v == null ? "" : U.str(v, "id")); }
+        return out;
+    }
+
+    /** (code review 2026-12-08 #21) After a scene's voice pick changed: each following "same voice" scene whose voice is now
+     *  another, with a voice made by a model (not uploaded or recorded), gets Needs remake, as the scene itself does. */
+    static void remakeFollowers(Map<String, Object> reel, Map<String, Object> clip, Map<String, String> before) {
+        for (Map.Entry<String, String> e : followers(reel, clip).entrySet()) {
+            if (!before.containsKey(e.getKey()) || before.get(e.getKey()).equals(e.getValue())) continue;
+            Map<String, Object> c = Model.findClip(reel, e.getKey());
+            if (c != null && c.get("voice") instanceof Map<?, ?> vm && !List.of("upload", "recording").contains(String.valueOf(vm.get("source")))) {
+                c.put("voice_remake", true);
+                Store.saveClip(reel, c);
+            }
+        }
+    }
+
     static Map<String, Object> modelFor(Map<String, Object> reel, String asked) {
         Map<String, Object> eff = Scenes.effective(Model.project(reel), reel);
         String id = !asked.isBlank() ? asked : U.str(eff, "voice_model");

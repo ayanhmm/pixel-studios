@@ -32,7 +32,7 @@ async function c3Builder(opts = {}) {
   let stage = null, wantBuild = 0, busy = false, face = "", t0 = performance.now(), live = true, built = null;
   const groups = [...new Set(cat.details.map((d) => d.group))];
   const val = (k, d) => spec.sliders[k] ?? d;
-  const sl = (k, label, lo, hi, step, d) => `<div class="c3-sl"><label>${esc(label)}</label><input type="range" data-k="${esc(k)}" min="${lo}" max="${hi}" step="${step}" value="${val(k, d)}"><output>${(+val(k, d)).toFixed(step < 1 ? 2 : 0)}</output></div>`;
+  const sl = (k, label, lo, hi, step, d) => `<div class="c3-sl"><label>${esc(label)}</label><input type="range" data-k="${esc(k)}" min="${lo}" max="${hi}" step="${step}" value="${esc(val(k, d))}"><output>${(+val(k, d)).toFixed(step < 1 ? 2 : 0)}</output></div>`;
   const female = () => (spec.sliders.gender ?? 0.5) < 0.5;
   const worn = () => spec.clothes || [female() ? "female_casualsuit01" : "male_casualsuit01", "shoes01"].filter((id) => (cat.clothes || []).some((c) => c.id === id));
   const nice = (id) => id.replace(/^(toigo|elvs|wdg|mindfront)_/, "").replace(/_/g, " ").replace(/0(\d)/, " $1");

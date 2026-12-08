@@ -1,6 +1,7 @@
 package pixelstudios;
 
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -94,7 +95,7 @@ final class Publish {
             Map<String, Object> result = channel.upload(accountId, reel, details, s -> {
                 synchronized (Store.LOCK) {
                     rec.put("status", s);
-                    Store.savePublish(r, platform, accountId);
+                    save(r, platform, accountId, rid);
                 }
             });
             Connections.ok(platform, accountId);
@@ -106,7 +107,7 @@ final class Publish {
                 rec.put("posted_at", U.stamp());
                 rec.put("error", "");
                 rec.put("sent", details);
-                Store.savePublish(reel, platform, accountId);
+                save(reel, platform, accountId, rid);
             }
         } catch (Exception e) {
             if (e instanceof Net.PubError pe) Connections.problem(platform, accountId, pe);
@@ -116,9 +117,25 @@ final class Publish {
                         ? Accounts.label(platform, accountId) + " sign-in expired: nothing was posted. Reconnect it, then try again. ("
                           + e.getMessage() + ")"
                         : String.valueOf(e.getMessage()));
-                Store.savePublish(reel, platform, accountId);
+                // (code review 2026-12-08 #30) "the platform makes it public later" failed: its time is cleared, so a retry
+                // doesn't send a time that may have passed
+                Map<String, Object> sched = U.map(rec.get("schedule"));
+                if (channel.publishAtMode() != null && U.str(sched, "mode").equals(channel.publishAtMode())) {
+                    rec.remove("schedule");
+                    rec.put("error", U.str(rec, "error") + " (Its public time, " + U.str(sched, "at").replace('T', ' ') + ", was cleared: upload it again to post it now, or schedule it again.)");
+                }
+                save(reel, platform, accountId, rid);
             }
         }
+    }
+
+    /** (code review 2026-12-08 #29) The post's record, saved where the video is now: in its folder, or, when the video
+     *  was deleted while it uploaded, into its copy in Recently deleted (so restoring it brings the post back). Never a
+     *  new folder where the deleted video was (that blocked its restore). Under the lock. */
+    static void save(Map<String, Object> reel, String platform, String accountId, String rid) {
+        if (Store.REELS.get(rid) == reel) { Store.savePublish(reel, platform, accountId); return; }
+        Path in = Bin.binned(Store.publishPath(reel, platform, accountId));
+        if (in != null) Store.writeJson(in, U.map(U.map(U.map(reel.get("publish")).get(platform)).get(accountId)));
     }
 
     /** Fetch stats for posted videos: one account (or all accounts when accountId is null), optionally only some videos.

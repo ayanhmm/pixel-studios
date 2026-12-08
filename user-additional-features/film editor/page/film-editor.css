@@ -68,6 +68,7 @@ html.fe-open { overflow: hidden; }
 .fe-item.sound { background: #3f7a6a; }
 .fe-item.clipsound { background: #4a6789; }
 .fe-item.sel { outline: 2px solid #ffd54a; outline-offset: -1px; z-index: 2; }
+.fe-item:focus-visible { box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 4px var(--accent, #6aa8ff); z-index: 3; }   /* (code review 2026-12-08 #43) the piece the keyboard is on */
 .fe-item.missing { background: repeating-linear-gradient(45deg, #5a2a2a 0 6px, #3a1c1c 6px 12px); }
 .fe-art { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; pointer-events: none; background-size: 100% 100%; opacity: .9; }
 .fe-art.thumb { background-size: auto 100%; background-repeat: repeat-x; opacity: .55; }

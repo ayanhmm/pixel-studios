@@ -202,6 +202,8 @@ final class Variants {
         if (p.size() != 4) return null;
         if (q.method().equals("DELETE")) {
             if (isDefault) return Api.Resp.err(400, "The default variant is the picture itself: make another one the default first, or delete the whole picture.");
+            List<String> users = Library.usesOf(vid, U.str(img, "id"), false);   // (code review 2026-12-08 #10) not while a scene or template switches to it
+            if (!users.isEmpty()) return Api.Resp.err(400, Library.inUse(users));
             List<Object> vs = new ArrayList<>(U.list(img.get("variants")));
             vs.removeIf(o -> U.str(U.map(o), "id").equals(vid));
             if (vs.isEmpty()) img.remove("variants"); else img.put("variants", vs);

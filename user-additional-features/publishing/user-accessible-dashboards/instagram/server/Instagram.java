@@ -135,7 +135,14 @@ final class Instagram {
         Map<String, Map<String, Object>> out = new LinkedHashMap<>();
         for (var e : recs.entrySet()) {
             String media = U.str(e.getValue(), "media_id");
-            Map<String, Object> basic = get(c.base() + "/" + media, p("fields", "like_count,comments_count,permalink", "access_token", c.token()));
+            Map<String, Object> basic;
+            try { basic = get(c.base() + "/" + media, p("fields", "like_count,comments_count,permalink", "access_token", c.token())); }
+            catch (Net.PubError ex) {   // (code review 2026-12-08 #31) one post's problem (deleted there) is that post's, as on YouTube
+                if (ex.auth) throw ex;   // a sign-in problem stops them all, as before
+                String m = String.valueOf(ex.getMessage());
+                out.put(e.getKey(), U.obj("problem", m.contains("does not exist") || m.contains("code 100") ? "not found on Instagram (deleted?)" : m, "fetched", U.stamp()));
+                continue;
+            }
             Map<String, Object> st = U.obj("likes", basic.get("like_count"), "comments", basic.get("comments_count"), "fetched", U.stamp());
             try {
                 Map<String, Object> ins = get(c.base() + "/" + media + "/insights", p("metric", METRICS, "access_token", c.token()));

@@ -62,7 +62,12 @@ abstract class ImportIssues {
         return ids;
     }
 
-    static String slug(String s) { return s.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", ""); }
+    /** A name's letters and digits, lower case, in every script (code review 2026-12-08 #25: only a-z and 0-9 were
+     *  kept, so every Hindi or Japanese name came out empty and they all matched each other). */
+    static String slug(String s) { return s.toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{M}\\p{N}]+", ""); }
+
+    /** Two names the same once spaces, marks and case are set aside; never two names with no letters at all. */
+    static boolean sameSlug(String a, String b) { String x = slug(a); return !x.isEmpty() && x.equals(slug(b)); }
 
     /** The template whose name is nearest: the same letters, one name starting with the other, or a couple of letters
      *  off (a typo); null when none is close. */

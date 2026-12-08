@@ -754,13 +754,19 @@ final class Templates {
 
     static List<String> usesOfBlock(String id) {
         List<String> out = new ArrayList<>();
-        for (String tid : MY_TEMPLATES.keySet()) if (U.map(MY_TEMPLATES.get(tid).get("slots")).containsValue(id) || usesElement(MY_TEMPLATES.get(tid), id)) out.add("template “" + U.str(MY_TEMPLATES.get(tid), "name") + "”");
+        for (String tid : MY_TEMPLATES.keySet()) if (U.map(MY_TEMPLATES.get(tid).get("slots")).containsValue(id) || usesElement(MY_TEMPLATES.get(tid), id) || castBlock(MY_TEMPLATES.get(tid), id)) out.add("template “" + U.str(MY_TEMPLATES.get(tid), "name") + "”");
         for (Map<String, Object> p : Store.PROJECTS.values()) if (usesElement(p, id)) out.add("project “" + U.str(p, "name") + "” (Components → Elements)");
         for (Map<String, Object> r : Store.REELS.values()) {
             if (U.str(r, "sound").equals(id) || usesElement(r, id)) out.add("video “" + U.str(r, "title") + "”");
-            else for (Map<String, Object> c : U.maps(r.get("clips"))) if (U.map(c.get("overrides")).containsValue(id) || usesElement(c, id)) { out.add("a scene of “" + U.str(r, "title") + "”"); break; }
+            else for (Map<String, Object> c : U.maps(r.get("clips"))) if (U.map(c.get("overrides")).containsValue(id) || usesElement(c, id) || castBlock(c, id)) { out.add("a scene of “" + U.str(r, "title") + "”"); break; }
         }
         return out;
+    }
+    /** (code review 2026-12-08 #10) a cast member (its template's or a scene's own cast) drawn by this Characters block. */
+    private static boolean castBlock(Map<String, Object> x, String id) {
+        Map<String, Object> cast = U.map(x.get("cast"));
+        return U.maps(cast.get("characters")).stream().anyMatch(m -> U.str(m, "block").equals(id))
+            || U.maps(U.map(cast.get("things")).get("items")).stream().anyMatch(m -> U.str(m, "block").equals(id));
     }
     private static boolean usesElement(Map<String, Object> x, String id) { return U.maps(x.get("elements")).stream().anyMatch(e -> U.str(e, "element").equals(id)); }
 
@@ -1139,6 +1145,9 @@ final class Templates {
             if (U.str(t, "note").length() > 300) return Api.Resp.err(400, "The note is at most 300 characters.");
             t.put("slots", slots);
             t.put("settings", settings);
+            // (code review 2026-12-08 #27) a copy (from) keeps every part of its template the body leaves out, as ⧉ Duplicate does
+            if (from != null) for (String k : List.of("instructions_own", "cast", "sfx", "elements", "bg_motion", "needs_own"))
+                if (!body.containsKey(k) && from.get(k) != null) t.put(k, Json.parse(Json.write(from.get(k))));
             if (body.containsKey("instructions_own")) {   // the owner's own words for renderers and agents (✨ writes them from the template)
                 String io = body.get("instructions_own") == null ? "" : U.str(body, "instructions_own").strip();
                 if (io.length() > 6000) return Api.Resp.err(400, "Its instructions are at most 6,000 characters.");

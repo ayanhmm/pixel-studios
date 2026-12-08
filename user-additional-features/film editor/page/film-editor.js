@@ -71,8 +71,9 @@ const feProgKey = () => FE.ctx.reel ? `reel:${FE.ctx.reel}` : `project:${FE.ctx.
 
 // opts: {reel} (a studio video) or {project} (one of its own)
 async function filmEditor(opts) {
-  if (FE.root) feClose();
+  if (FE.root) { await feClose(); if (FE.root) return; }   // (still open: its unsaved changes were kept)
   FE.ctx = opts;
+  if (FE.clipFrom !== feProgKey()) FE.clip = null;   // (code review 2026-12-08 #16) a copy from another editor's files can't be pasted here
   FE.root = Object.assign(document.createElement("div"), { className: "fe", id: "fe" });
   FE.root.setAttribute("role", "dialog");
   FE.root.setAttribute("aria-label", "Film editor");
@@ -102,7 +103,16 @@ async function filmEditor(opts) {
 function feUnload(e) { if (FE.dirty) { feSave(); e.preventDefault(); } }
 async function feClose() {
   if (!FE.root) return;
-  if (FE.dirty) await feSave();
+  const root = FE.root;
+  // (code review 2026-12-08 #14) wait for a save that's still sending, then send what changed meanwhile; if it still
+  // couldn't be saved, ask before closing (closing used to drop those edits)
+  for (let n = 0; n < 2 && (FE.saving || FE.dirty); n++) {
+    while (FE.saving) await new Promise((r) => setTimeout(r, 100));
+    if (FE.dirty) await feSave();
+  }
+  if (FE.root !== root) return;
+  if (FE.dirty && !confirm("Your last changes couldn't be saved. Close anyway and lose them?")) return;
+  FE.dirty = false; clearTimeout(FE.saveT);
   fePause();
   for (const el of FE.els.values()) feDropEl(el);
   FE.els.clear();
@@ -279,7 +289,9 @@ function feItemHtml(x) {
   const art = t.kind === "audio" || what === "sound" ? "wave" : "thumb";
   // the source drawn across its whole length, shifted so the part in use lines up with the piece
   const full = Number.isFinite(info.len) && info.len > 0 ? info.len / sp * z : 0, off = (x.in || 0) / sp * z;
+  // (code review 2026-12-08 #43) a piece takes focus (Tab), and Enter or Space selects it (⇧: adds it)
   return `<div class="fe-item ${role} ${FE.sel.has(x.id) ? "sel" : ""} ${x.missing ? "missing" : ""}" data-id="${esc(x.id)}" style="left:${x.at * z}px;width:${Math.max(2, x.len * z)}px"
+      tabindex="0" role="button" aria-pressed="${FE.sel.has(x.id)}" aria-label="${esc(`${x.name || info.name}, ${feTime(x.at)} to ${feTime(feEnd(x))}`)}"
       data-tip="${esc(`${x.name || info.name}: ${feTime(x.at)} to ${feTime(feEnd(x))} (${+x.len.toFixed(2)} s)${x.changed ? ". Its scene changed since you edited it" : ""}${x.missing ? ". Its scene isn't in the video any more: it's left out" : ""}`)}">
     <div class="fe-art ${art}" data-src="${esc(info.url)}" ${full ? `style="left:${-off}px;width:${full}px"` : ""}></div>
     ${fi ? `<svg class="fe-fade in" style="width:${fi}px" viewBox="0 0 10 10" preserveAspectRatio="none"><path d="M0 10 L10 0 L0 0 Z"/></svg>` : ""}
@@ -526,7 +538,7 @@ function feField(x, f) {
     else if (k === "in") { x.in = feRound(Math.max(0, Math.min(v, Number.isFinite(info.len) ? info.len - 0.05 : v))); x.len = feRound(Math.max(0.04, Math.min(x.len, feMaxLen(x)))); }
     else if (k === "at") { const d = feFreeShift([{ track: x.track, at: x.at, len: x.len }], Math.max(0, v) - x.at, new Set([x.id])); if (d != null) x.at = feRound(x.at + d); }
     else if (k === "track") { const d = feFreeShift([{ track: v, at: x.at, len: x.len }], 0, new Set([x.id])); x.track = v; if (d) x.at = feRound(x.at + d); }
-    else if (["fade_in", "fade_out"].includes(k)) x[k] = feRound(Math.max(0, Math.min(v, x.len)));
+    else if (["fade_in", "fade_out"].includes(k)) x[k] = feRound(Math.max(0, Math.min(v, x.len / 2)));   // (code review 2026-12-08 #17) at most half the piece, as the export does
     else if (typeof v === "boolean") { if (v) x[k] = true; else delete x[k]; }
     else x[k] = v;
   }, { draw: f.type !== "range" });
@@ -651,7 +663,7 @@ function feDuplicate() {
     FE.doc.items.push(...made); feSettle(made); FE.sel = new Set(made.map((x) => x.id));
   });
 }
-function feCopy() { FE.clip = [...FE.sel].map(feItem).filter(Boolean).map((x) => JSON.parse(JSON.stringify(x))); if (FE.clip.length) toast(`Copied ${FE.clip.length} piece${FE.clip.length === 1 ? "" : "s"}`); }
+function feCopy() { FE.clipFrom = feProgKey(); FE.clip = [...FE.sel].map(feItem).filter(Boolean).map((x) => JSON.parse(JSON.stringify(x))); if (FE.clip.length) toast(`Copied ${FE.clip.length} piece${FE.clip.length === 1 ? "" : "s"}`); }
 function fePaste() {
   if (!FE.clip?.length) return toast("Copy a piece first (⌘C)");
   const t0 = Math.min(...FE.clip.map((x) => x.at));
@@ -993,7 +1005,8 @@ function feSync(seek) {
       FE.els.set(x.id, el);
     }
     const local = t - x.at, sp = feSpeed(x);
-    const fade = Math.min(1, x.fade_in > 0 ? local / x.fade_in : 1, x.fade_out > 0 ? (feEnd(x) - t) / x.fade_out : 1);
+    const fin = Math.min(x.fade_in || 0, x.len / 2), fout = Math.min(x.fade_out || 0, x.len / 2);   // capped at half the piece, as the export does
+    const fade = Math.min(1, fin > 0 ? local / fin : 1, fout > 0 ? (feEnd(x) - t) / fout : 1);
     if (kind !== "audio") {
       const w = el._w;
       w.style.display = on ? "" : "none";
@@ -1143,6 +1156,23 @@ function feKey(e) {
   const k = e.key, cmd = e.metaKey || e.ctrlKey;
   if (k === "Escape") { if (FE.menu) feMenuClose(); else if (typingIn) document.activeElement.blur(); else if (FE.sel.size) { FE.sel.clear(); feDraw(); } e.stopPropagation(); return; }
   if (typingIn) return;
+  // (code review 2026-12-08 #43) a focused piece: Enter or Space selects it; a focused slider keeps its arrows, and a
+  // focused button its Space and Enter
+  const act = document.activeElement;
+  if (!cmd && act?.classList?.contains("fe-item") && FE.root.contains(act) && (k === "Enter" || k === " ")) {
+    const id = act.dataset.id, x = feItem(id);
+    e.preventDefault(); e.stopPropagation();
+    if (!x) return;
+    if (feTrack(x.track).lock) { toast("That track is locked (🔒 on its left)"); return; }
+    if (e.shiftKey) { if (FE.sel.has(id)) FE.sel.delete(id); else FE.sel.add(id); } else FE.sel = new Set([id]);
+    feDraw();
+    $(`.fe-item[data-id="${CSS.escape(id)}"]`, FE.root)?.focus();
+    return;
+  }
+  if (!cmd && act && act !== document.body && !act.classList?.contains("fe-item")) {
+    if (act.type === "range" && /^(Arrow|Home$|End$|Page)/.test(k)) return;
+    if ((k === " " || k === "Enter") && (act.matches?.("button, a[href], summary, [role=button], input[type=checkbox], input[type=radio]"))) return;
+  }
   const did = (() => {
     if (cmd && k.toLowerCase() === "z") { feUndo(e.shiftKey); return true; }
     if (cmd && k.toLowerCase() === "y") { feUndo(true); return true; }

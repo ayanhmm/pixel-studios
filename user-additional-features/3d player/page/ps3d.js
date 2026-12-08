@@ -130,14 +130,26 @@
 
   // a seeded hash: the same "random" at the same time, every render
   const hash = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
-  const ease = (t) => t * t * (3 - 2 * t);
-  const keyAt = (keys, u, field) => {   // the value of a movement's key list at u (0 to 1); a key that doesn't say it is at 0,
-    const ks = [...keys].sort((a, b) => a.at - b.at), of = (k) => Number(k[field]) || 0;   // as on a drawn character (and in the form)
+  // (code review 2026-12-08 #34) keys play as on a drawn character (app.js keysFrames): a first key after 0 starts from
+  // rest, a last before 1 goes back to the first; each key's own ease takes it to the next, with the same seven curves
+  const CURVES = { ease: [0.25, 0.1, 0.25, 1], in: [0.42, 0, 1, 1], out: [0, 0, 0.58, 1], "in-out": [0.42, 0, 0.58, 1], snap: [0.7, 0, 0.2, 1], back: [0.3, 1.6, 0.5, 1] };
+  const curve = (name, x) => {   // a CSS cubic-bezier at x (0–1); "linear" is straight; anything else is in-out, as drawn
+    if (name === "linear") return x;
+    const [x1, y1, x2, y2] = CURVES[name] || CURVES["in-out"], b = (p1, p2, t) => 3 * (1 - t) * (1 - t) * t * p1 + 3 * (1 - t) * t * t * p2 + t * t * t;
+    let lo = 0, hi = 1, t = x;
+    for (let i = 0; i < 40; i++) { t = (lo + hi) / 2; if (b(x1, x2, t) < x) lo = t; else hi = t; }
+    return b(y1, y2, t);
+  };
+  PS3D.curve = curve;
+  const keyAt = (keys, u, field) => {   // the value of a movement's key list at u (0 to 1); a key that doesn't say it is 0
+    const ks = [...keys].filter((k) => Number.isFinite(Number(k.at))).sort((a, b) => a.at - b.at), of = (k) => Number(k[field]) || 0;
     if (!ks.length) return 0;
+    if (ks[0].at > 0) ks.unshift({ at: 0 });
+    if (ks.at(-1).at < 1) ks.push({ ...ks[0], at: 1 });
     if (u <= ks[0].at) return of(ks[0]);
     for (let i = 1; i < ks.length; i++) if (u <= ks[i].at) {
       const a = ks[i - 1], b = ks[i], f = (u - a.at) / Math.max(1e-6, b.at - a.at);
-      return of(a) + (of(b) - of(a)) * (b.ease === "linear" ? f : ease(f));
+      return of(a) + (of(b) - of(a)) * curve(a.ease, f);
     }
     return of(ks.at(-1));
   };
@@ -163,9 +175,19 @@
 
   /** Load a model and put it on a canvas inside host. host: the element that holds the canvas (position relative or absolute).
    *  opts: {buffer: ArrayBuffer | url, srcs?, onlyPose?: true}. Returns {seek(t), set({moves, said, clip, expression, still}), poster(w), info, dispose()}. */
+  // (code review 2026-12-08 #36) a model's file, fetched once for the previews that redraw it (the last few kept; a
+  // model made again has a new address); a failed fetch isn't kept
+  const MODELS = new Map();
+  PS3D.fetchModel = (url) => {
+    if (!MODELS.has(url)) {
+      MODELS.set(url, fetch(url).then((r) => { if (!r.ok) throw new Error(`the model answered ${r.status}`); return r.arrayBuffer(); }).catch((e) => { MODELS.delete(url); throw e; }));
+      while (MODELS.size > 6) MODELS.delete(MODELS.keys().next().value);
+    }
+    return MODELS.get(url);
+  };
   PS3D.stage = async (host, opts) => {
     const { THREE, GLTFLoader } = await PS3D.lib(opts.srcs || (await PS3D.fetchSrcs()));
-    const buffer = opts.buffer instanceof ArrayBuffer ? opts.buffer : await fetch(opts.buffer).then((r) => r.arrayBuffer());
+    const buffer = opts.buffer instanceof ArrayBuffer ? opts.buffer : await PS3D.fetchModel(opts.buffer);
     const gltf = await new Promise((ok, no) => new GLTFLoader().parse(buffer, "", ok, no));
     const root = gltf.scene, scene = new THREE.Scene();
     scene.add(root);
@@ -225,6 +247,7 @@
     };
     reframe(opts.view);
     const canvas = document.createElement("canvas");
+    let disposed = false;
     canvas.setAttribute("data-ps3d-canvas", "");
     // placed in its box exactly as the poster is (contained, standing on the bottom), never stretched to the box's shape
     canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block;object-fit:contain;object-position:bottom";
@@ -513,7 +536,7 @@
         const dur = (keyed ? Number(st.duration) || 1.2 : Number(st.duration) || k(a, 0).dur) / speed;
         let p = (((t - start - (Number(st.delay) || 0)) / dur) - (Number(st.phase) || 0));
         p = st.once && p >= 1 ? 1 : p - Math.floor(p);
-        const v = keyed ? { deg: keyAt(st.keys, p, "deg") * a, swing: keyAt(st.keys, p, "swing") * a, twist: keyAt(st.keys, p, "twist") * a, across: keyAt(st.keys, p, "x"), up: -keyAt(st.keys, p, "y") } : k(a, p);
+        const v = keyed ? { deg: keyAt(st.keys, p, "deg") * a, swing: keyAt(st.keys, p, "swing") * a, twist: keyAt(st.keys, p, "twist") * a, across: keyAt(st.keys, p, "x") * a, up: -keyAt(st.keys, p, "y") * Number(st.amount ?? 1) } : k(a, p);   // (#34: x mirrored and scaled, y scaled, as drawn)
         const part = String(st.part || "");
         if (part === "belt" || part === "collar") { if ((v.deg || 0) >= 0.5) wear[part] = true; continue; }
         if (part === "scarf") { if (keyed) scarfed = { st, p }; continue; }
@@ -560,7 +583,19 @@
         renderer.setSize(was[0] || w, was[1] || h, false);
         return url;
       },
-      dispose() { try { renderer.dispose(); } catch { /* gone */ } canvas.remove(); },
+      // (code review 2026-12-08 #36) its graphics context let go at once (Chrome keeps about 16), with its shapes and textures
+      dispose() {
+        if (disposed) return;
+        disposed = true;
+        try {
+          scene.traverse((o) => {
+            o.geometry?.dispose?.();
+            for (const m of [].concat(o.material || [])) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose?.(); }
+          });
+          renderer.dispose(); renderer.forceContextLoss();
+        } catch { /* gone */ }
+        canvas.remove();
+      },
     };
     api.seek(0);
     return api;

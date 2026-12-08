@@ -48,7 +48,13 @@ public final class PublishingAddOn implements AddOns.Server, AddOns.Scheduler {
         String platform = p.get(3), account = p.get(4), action = p.size() > 5 ? p.get(5) : "";
         if (!q.method().equals("POST") || p.size() > 6) return null;
         if (Accounts.get(platform, account) == null) return Api.Resp.err(404, "No such " + Accounts.name(platform) + " account.");
-        if (action.equals("upload")) return Publish.start(reel, platform, account);   // (makes the record only if it goes ahead)
+        if (action.equals("upload")) {   // (makes the record only if it goes ahead)
+            // (code review 2026-12-08 #28) not while the studio is to post it at a set time: that would post it twice
+            Map<String, Object> sched = U.map(U.map(U.map(U.map(reel.get("publish")).get(platform)).get(account)).get("schedule"));
+            if (U.str(sched, "mode").equals("studio"))
+                return Api.Resp.err(409, "It's scheduled to post at " + U.str(sched, "at").replace('T', ' ') + ". Cancel the schedule first to upload it now.");
+            return Publish.start(reel, platform, account);
+        }
         if (action.equals("schedule")) return Scheduling.schedule(reel, platform, account, body);
         if (!action.isEmpty() && !action.equals("forget")) return null;
         Publish.Channel channel = Publish.channel(platform);

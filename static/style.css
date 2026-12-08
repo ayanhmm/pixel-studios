@@ -7,6 +7,7 @@
   --bg: #111316; --panel: #1a1d22; --panel2: #22262c; --line: #2f343b;
   --text: #e8eaed; --muted: #9aa1ab; --accent: #6aa8ff; --ok: #4fbf7a; --warn: #e0a33a; --bad: #e5604f; --stage: #0b0c0e;
   --on-accent: #0b1220; --ok-bg: #1d3b29; --warn-bg: #3a2f17; --bad-bg: #3d1e1a; --bad-line: #5a2b26;
+  --ok-ink: var(--ok); --warn-ink: var(--warn); --bad-ink: var(--bad);
   --crop-bg: #2a3a4f; --mark: #6b5a1c;
   --glow1: rgba(138, 92, 246, .30); --glow2: rgba(244, 125, 72, .20); --dots: rgba(255, 255, 255, .085); --glow3: rgba(106, 168, 255, .07); --topbar: rgba(17, 19, 22, .82);
   color-scheme: dark;
@@ -15,6 +16,7 @@
   --bg: #f4f6f9; --panel: #ffffff; --panel2: #eaeef3; --line: #d6dce4;
   --text: #1c2027; --muted: #5d6673; --accent: #2f6fd6; --ok: #1e8a4c; --warn: #a86a10; --bad: #c8412f;
   --on-accent: #ffffff; --ok-bg: #dcf3e5; --warn-bg: #fbefd6; --bad-bg: #fbe1dc; --bad-line: #efb7ae;
+  --ok-ink: #18733f; --warn-ink: #8a560a; --bad-ink: #ad3524;   /* (code review 2026-12-08 #43) badge text: 5:1 on its light background */
   --crop-bg: #c9d6e6; --mark: #ffe58a;
   --glow1: rgba(138, 92, 246, .20); --glow2: rgba(244, 125, 72, .16); --dots: rgba(20, 30, 50, .11); --glow3: rgba(47, 111, 214, .05); --topbar: rgba(244, 246, 249, .85);
   color-scheme: light;
@@ -24,6 +26,7 @@
     --bg: #f4f6f9; --panel: #ffffff; --panel2: #eaeef3; --line: #d6dce4;
     --text: #1c2027; --muted: #5d6673; --accent: #2f6fd6; --ok: #1e8a4c; --warn: #a86a10; --bad: #c8412f;
     --on-accent: #ffffff; --ok-bg: #dcf3e5; --warn-bg: #fbefd6; --bad-bg: #fbe1dc; --bad-line: #efb7ae;
+    --ok-ink: #18733f; --warn-ink: #8a560a; --bad-ink: #ad3524;   /* (code review 2026-12-08 #43) badge text: 5:1 on its light background */
     --crop-bg: #c9d6e6; --mark: #ffe58a;
     --glow1: rgba(138, 92, 246, .20); --glow2: rgba(244, 125, 72, .16); --dots: rgba(20, 30, 50, .11); --glow3: rgba(47, 111, 214, .05); --topbar: rgba(244, 246, 249, .85);
     color-scheme: light;
@@ -83,6 +86,7 @@ body.guide-mode main { margin: 0 auto; width: 100%; }
 .menu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 270px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px; box-shadow: 0 12px 30px rgba(0,0,0,.3); z-index: 30; display: grid; }
 .menu button { background: transparent; color: var(--text); border: 0; text-align: left; padding: 7px 10px; font-weight: 500; border-radius: 6px; display: flex; align-items: baseline; gap: 8px; }
 .menu button:hover, .menu button:focus-visible { background: var(--panel2); filter: none; outline: none; }
+.menu button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }   /* (code review 2026-12-08 #43) seen with the keyboard */
 .menu button.on::after { content: "✓"; margin-left: auto; color: var(--accent); }
 .menu-hint { color: var(--muted); font-size: 11px; margin-left: auto; }
 .menu button.on .menu-hint { margin-left: 0; }
@@ -109,9 +113,9 @@ main { padding: 18px 22px; max-width: 1100px; }
 .row.between { justify-content: space-between; }
 .grow { flex: 1; }
 .badge { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--panel2); color: var(--muted); white-space: nowrap; }
-.badge.ready, .badge.posted { background: var(--ok-bg); color: var(--ok); }
-.badge.waiting, .badge.processing, .badge.queued, .badge.uploading { background: var(--warn-bg); color: var(--warn); }
-.badge.error { background: var(--bad-bg); color: var(--bad); }
+.badge.ready, .badge.posted { background: var(--ok-bg); color: var(--ok-ink); }
+.badge.waiting, .badge.processing, .badge.queued, .badge.uploading { background: var(--warn-bg); color: var(--warn-ink); }
+.badge.error { background: var(--bad-bg); color: var(--bad-ink); }
 .clip { display: grid; grid-template-columns: 1fr 150px; gap: 14px; border-top: 1px solid var(--line); padding: 14px 0; }
 .clip:first-of-type { border-top: 0; }
 .clip video, .final video { width: 150px; aspect-ratio: 9/16; background: #000; border-radius: 6px; object-fit: cover; }
@@ -187,6 +191,7 @@ img.viewer { display: block; max-width: 100%; max-height: 72vh; margin: 10px aut
 .rich-color.hl { background: var(--mark); }
 .rich-color input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; padding: 0; }
 .rich-text { min-height: 80px; max-height: 360px; overflow: auto; padding: 8px 10px; outline: none; margin-top: 0; white-space: normal; }
+.rich-text:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }   /* (code review 2026-12-08 #43) */
 .rich-text:empty::before { content: attr(data-placeholder); color: var(--muted); }
 .idea-text.formatted { white-space: normal; }
 .idea-text ul, .idea-text ol { margin: 4px 0; padding-left: 20px; }
@@ -1000,6 +1005,7 @@ button.sp-pick:hover { border-color: var(--accent); }
 /* The tag editor */
 .tag-ed { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); cursor: text; }
 .tag-ed .tag-in { flex: 1; min-width: 120px; border: 0; background: transparent; padding: 3px 2px; outline: none; }
+.tag-ed:has(.tag-in:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }   /* (code review 2026-12-08 #43) the box shows where typing goes */
 .tag-chips { display: contents; }
 .tag-chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 4px 1px 9px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 22%, transparent); font-size: 12px; }
 .tag-chip button { border: 0; background: none; color: inherit; cursor: pointer; padding: 0 4px; font-size: 13px; line-height: 1; }

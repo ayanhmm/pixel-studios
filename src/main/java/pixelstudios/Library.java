@@ -355,6 +355,41 @@ final class Library {
         writeIndex();
     }
 
+    /** (code review 2026-12-08 #10) Where a Catalog id (a sound, picture or variant) is named: your templates and blocks,
+     *  projects, videos and their scenes, other pictures' movements (not skipImage) and your movements. sceneVoice: false
+     *  leaves out a scene's own voice. */
+    static List<String> usesOf(String id, String skipImage, boolean noSceneVoice) {
+        List<String> out = new ArrayList<>();
+        for (Map<String, Object> t : Templates.MY_TEMPLATES.values()) if (names(t, id)) out.add("template “" + U.str(t, "name") + "”");
+        for (Map<String, Object> b : Templates.MY_BLOCKS.values()) if (names(b, id)) out.add("block “" + U.str(b, "name") + "”");
+        for (Map<String, Object> p : Store.PROJECTS.values()) if (names(p, id)) out.add("project “" + U.str(p, "name") + "”");
+        for (Map<String, Object> r : Store.REELS.values()) {
+            Map<String, Object> top = new java.util.LinkedHashMap<>(r);
+            top.remove("clips");
+            if (names(top, id)) { out.add("video “" + U.str(r, "title") + "”"); continue; }
+            for (Map<String, Object> c : U.maps(r.get("clips"))) {
+                Map<String, Object> cc = c;
+                if (noSceneVoice) { cc = new java.util.LinkedHashMap<>(c); cc.remove("voice"); }
+                if (names(cc, id)) { out.add("a scene of “" + U.str(r, "title") + "”"); break; }
+            }
+        }
+        if (skipImage != null) for (Map<String, Object> im : Store.IMAGES.values())
+            if (!U.str(im, "id").equals(skipImage) && !U.str(im, "id").equals(id) && (names(im.get("moves"), id) || Variants.list(im).stream().anyMatch(v -> names(v.get("moves"), id))))
+                out.add("picture “" + U.str(im, "name") + "” (its movements)");
+        for (Map<String, Object> m : Movements.MINE.values()) if (names(m, id)) out.add("movement “" + U.str(m, "name") + "”");
+        return out;
+    }
+
+    static String inUse(List<String> users) {
+        return "It's used by " + String.join(", ", users.subList(0, Math.min(5, users.size()))) + (users.size() > 5 ? " and " + (users.size() - 5) + " more" : "") + ". Take it off them first.";
+    }
+
+    private static boolean names(Object o, String id) {
+        if (o instanceof Map<?, ?> m) { for (Object v : m.values()) if (names(v, id)) return true; return false; }
+        if (o instanceof List<?> l) { for (Object v : l) if (names(v, id)) return true; return false; }
+        return o instanceof String s && s.equals(id);
+    }
+
     /** Writes a Catalog audio's record. */
     static void saveAudio(Map<String, Object> a) { Store.writeJson(audioDir().resolve(U.str(a, "id") + ".json"), a); }
 
@@ -454,6 +489,10 @@ final class Library {
                 return Api.Resp.ok(audioOut(a));
             }
             if (q.method().equals("DELETE")) {
+                // (code review 2026-12-08 #10) not while a template, scene, project, video, picture or movement uses it (their
+                // saves would be refused after). A scene's own voice isn't counted: a missing voice is shown and made again.
+                List<String> users = usesOf(U.str(a, "id"), "", true);
+                if (!users.isEmpty()) return Api.Resp.err(400, inUse(users));
                 toBin(Store.AUDIO, "audio", a, audioDir().resolve(U.str(a, "id") + ".json"), Bin.ud(U.str(a, "file")));
                 return Api.Resp.ok(U.obj("ok", true));
             }
@@ -563,6 +602,9 @@ final class Library {
                 return Api.Resp.ok(imageOut(e));
             }
             if (q.method().equals("DELETE")) {
+                List<String> users = usesOf(U.str(e, "id"), U.str(e, "id"), false);   // (code review 2026-12-08 #10)
+                for (Map<String, Object> v : Variants.list(e)) for (String u : usesOf(U.str(v, "id"), U.str(e, "id"), false)) if (!users.contains(u)) users.add(u);
+                if (!users.isEmpty()) return Api.Resp.err(400, inUse(users));
                 List<Path> files = new ArrayList<>(java.util.Arrays.asList(Bin.picture(U.str(e, "file")), SavedAnimations.owned(U.str(e, "lottie"))));
                 for (Map<String, Object> v : Variants.list(e)) { files.add(Bin.picture(U.str(v, "file"))); files.add(Bin.ud(U.str(v, "model"))); }   // its variants go with it
                 files.add(Bin.ud(U.str(e, "model")));   // (2026-12-03) a 3D model's .glb goes with its poster (and comes back with it)
@@ -691,9 +733,11 @@ final class Library {
             }
             // (2026-12-08) its voice pieces after the first, where the page timed them (seconds into the scene as drawn),
             // after its trim and speed; one that starts in a cut-off part is left out, one running past the scene's end stops there
+            java.util.Set<String> pieces = new java.util.HashSet<>();   // (code review 2026-12-08 #22) only the pieces it has now
+            for (Map<String, Object> pc : U.maps(clips.get(i).get("voice_more"))) pieces.add(U.str(pc, "audio"));
             for (Map<String, Object> x : U.maps(clips.get(i).get("voice_times"))) {
                 String pid = U.str(x, "audio");
-                if (!Store.AUDIO.containsKey(pid)) continue;
+                if (!Store.AUDIO.containsKey(pid) || !pieces.contains(pid)) continue;
                 double t = (U.num(x, "at") - p.start()) / p.speed();
                 if (t < 0 || t > len - 0.05) continue;
                 tracks.add(U.obj("id", pid, "volume", voiceVolume, "start", at + t, "end", at + len, "offset", 0.0, "loop", false, "fade_out", 0.05, "voice", true));

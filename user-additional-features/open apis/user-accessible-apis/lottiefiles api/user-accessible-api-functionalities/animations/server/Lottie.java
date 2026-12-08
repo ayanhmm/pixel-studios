@@ -74,7 +74,7 @@ final class Lottie {
         if (name.isEmpty()) name = "Animation " + U.str(n, "id");
         boolean b = brand(name);
         return U.obj("id", n.get("id"), "name", name.length() > 80 ? name.substring(0, 80) : name, "landing", U.str(n, "url"), "gif", U.str(n, "gifUrl"),
-                "thumb", U.str(n, "imageUrl"), "size", n.get("lottieFileSize"), "fps", n.get("frameRate"), "downloads", n.get("downloads"), "likes", n.get("likesCount"),
+                "thumb", U.str(n, "imageUrl"), "size", U.number(n.get("lottieFileSize")), "fps", U.number(n.get("frameRate")), "downloads", U.number(n.get("downloads")), "likes", U.number(n.get("likesCount")),
                 "creator", creator, "creator_username", U.str(by, "username").replaceFirst("^/", ""), "license", "lottie", "license_name", LICENCE, "license_url", LICENCE_URL,
                 "credit", "“" + name + "”" + (creator.isEmpty() ? "" : " by " + creator) + ", " + LICENCE + ", via LottieFiles" + (U.str(n, "url").isEmpty() ? "" : " (" + U.str(n, "url") + ")"),
                 "ui", ui(name), "safe", !b,

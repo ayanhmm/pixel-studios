@@ -40,6 +40,8 @@ public final class U {
 
     public static String str(Map<String, Object> m, String k) { Object v = m.get(k); return v == null ? "" : v.toString(); }
 
+    /** A number from an outside answer, or null when it isn't one (code review 2026-12-08 #32: never text into the page). */
+    public static Number number(Object v) { return v instanceof Number n && Double.isFinite(n.doubleValue()) ? n : null; }
     public static double num(Map<String, Object> m, String k) { Object v = m.get(k); return v instanceof Number n ? n.doubleValue() : 0; }
 
     /** Python-style truth: missing, null, false, "", 0, {} and [] are false. */

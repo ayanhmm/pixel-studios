@@ -39,35 +39,40 @@ final class Cards {
     /** A scene's pictures, background video and background elements must be the video's or its project's own (Ayan:
      *  "an element can only be added to clip if its card is either in project or in video"): a card by its id, or a
      *  Catalog id that one of those cards uses (older scenes name pictures so). */
-    static boolean ownPicture(Map<String, Object> reel, String id) {
+    static boolean ownPicture(Map<String, Object> reel, String id) { return ownPicture(reel, reel == null ? null : Model.project(reel), id); }
+    /** The same, with its project given (an import's check has a stand-in project; code review 2026-12-08 #24). */
+    static boolean ownPicture(Map<String, Object> reel, Map<String, Object> project, String id) {
         if (reel == null || id == null || id.isEmpty()) return false;
         if (Story.item(reel, id) != null) return true;
-        for (Map<String, Object> o : java.util.Arrays.asList(reel, Model.project(reel)))
+        for (Map<String, Object> o : java.util.Arrays.asList(reel, project))
             if (o != null) for (Map<String, Object> c : U.maps(o.get("images"))) if (id.equals(U.str(c, "library"))) return true;
         return false;
     }
     /** A video card of the video or its project by its id, or a Catalog video one of them uses. */
-    static boolean ownVideo(Map<String, Object> reel, String id) {
+    static boolean ownVideo(Map<String, Object> reel, String id) { return ownVideo(reel, reel == null ? null : Model.project(reel), id); }
+    static boolean ownVideo(Map<String, Object> reel, Map<String, Object> project, String id) {
         if (reel == null || id == null || id.isEmpty()) return false;
-        if (videoCard(reel, id) != null) return true;
-        for (Map<String, Object> o : java.util.Arrays.asList(reel, Model.project(reel)))
+        if (videoCard(reel, project, id) != null) return true;
+        for (Map<String, Object> o : java.util.Arrays.asList(reel, project))
             if (o != null) for (Map<String, Object> c : videos(o)) if (id.equals(U.str(c, "video"))) return true;
         return false;
     }
     /** A background element that is one of the video's or project's ready ones (Components → Elements): the same action
      *  and the same picture (the scene's own copy may change its settings and movements). */
-    static boolean ownElement(Map<String, Object> reel, Map<String, Object> e) {
+    static boolean ownElement(Map<String, Object> reel, Map<String, Object> e) { return ownElement(reel, reel == null ? null : Model.project(reel), e); }
+    static boolean ownElement(Map<String, Object> reel, Map<String, Object> project, Map<String, Object> e) {
         if (reel == null) return false;
         String el = Templates.resolveBlock(Templates.ELEMENT, e.get("element")), im = U.str(e, "image");
-        for (Map<String, Object> o : java.util.Arrays.asList(reel, Model.project(reel)))
+        for (Map<String, Object> o : java.util.Arrays.asList(reel, project))
             if (o != null) for (Map<String, Object> x : U.maps(o.get("elements")))
                 if (U.str(x, "element").equals(el) && U.str(x, "image").equals(im)) return true;
         return false;
     }
 
     /** A video card of the video, else of its project. */
-    static Map<String, Object> videoCard(Map<String, Object> reel, String id) {
-        for (Map<String, Object> o : java.util.Arrays.asList(reel, Model.project(reel))) {
+    static Map<String, Object> videoCard(Map<String, Object> reel, String id) { return videoCard(reel, Model.project(reel), id); }
+    static Map<String, Object> videoCard(Map<String, Object> reel, Map<String, Object> project, String id) {
+        for (Map<String, Object> o : java.util.Arrays.asList(reel, project)) {
             if (o == null) continue;
             for (Map<String, Object> c : videos(o)) if (U.str(c, "id").equals(id)) return c;
         }
@@ -132,20 +137,23 @@ final class Cards {
             save(owner, reel);
             // (code review 2026-12-02 #8) kept in Recently deleted, and the scenes that showed it as their background
             // stop naming it (else their next BG save was refused)
-            Bin.put("video-card", U.str(gone, "name"), List.of(), U.obj("owner", reel ? "reel" : "project", "owner_id", p.get(1), "card", new java.util.LinkedHashMap<>(gone)));
+            List<Object> usedBy = new ArrayList<>();   // (code review 2026-12-08 #9) which scenes showed it, so restoring it puts it back there
+            Map<String, Object> meta = U.obj("owner", reel ? "reel" : "project", "owner_id", p.get(1), "card", new java.util.LinkedHashMap<>(gone), "used_by", usedBy);
             for (Map<String, Object> r : Store.REELS.values()) {
                 if (reel ? !U.str(r, "id").equals(p.get(1)) : !U.str(r, "project").equals(p.get(1))) continue;
                 if (!reel && videoCard(r, p.get(3)) != null) continue;   // the video has its own card of that id
                 for (Map<String, Object> c : U.maps(r.get("clips"))) {
                     Map<String, Object> bg = U.map(c.get("bg"));
                     if (!U.str(bg, "video").equals(p.get(3))) continue;
+                    usedBy.add(U.obj("reel", U.str(r, "id"), "clip", U.str(c, "id")));
                     bg = new java.util.LinkedHashMap<>(bg);
                     bg.remove("video");
                     if (bg.isEmpty()) c.remove("bg"); else c.put("bg", bg);
                     Store.saveClip(r, c);
                 }
             }
-            return Api.Resp.ok(U.obj("ok", true));
+            String bin = Bin.put("video-card", U.str(gone, "name"), List.of(), meta);
+            return Api.Resp.ok(U.obj("ok", true, "bin", bin));   // (code review 2026-12-08 #9) the page's undo restores this item
         }
         if (!q.method().equals("POST")) return null;
         String id = U.str(body, "id");

@@ -58,6 +58,9 @@ final class FilmEditor {
     static final double MAX_SECONDS = 1800;
     static final Set<String> IMAGE_EXT = Set.of(".png", ".jpg", ".jpeg", ".webp");
     static final Map<String, Map<String, Object>> PROGRESS = new ConcurrentHashMap<>();
+    /** What's exporting or saving now ("reel:<id>", "project:<id>"): taken with add (one at a time) and only removed by
+     *  whoever took it (code review 2026-12-08 #13: opening the editor used to clear the guard, so two exports ran at once). */
+    static final Set<String> BUSY = ConcurrentHashMap.newKeySet();
 
     static Path home() { return Config.UD.resolve("film-editor"); }
     static Path space(String key) { return home().resolve(key); }   // a project's folder, or "video-<rid>" for a studio video's files
@@ -127,14 +130,16 @@ final class FilmEditor {
         Files.createDirectories(dir);
         List<Scene> out = new ArrayList<>();
         String pk = "reel:" + rid;
+        boolean mine = false;   // its progress is shown only when nothing else (an export) is showing one, and only its own is removed
         try {
             for (int i = 0; i < clips.size(); i++) {
                 Map<String, Object> c = clips.get(i);
                 String cid = U.str(c, "id");
                 Path f = dir.resolve("scene-" + cid + "-" + keys.get(i) + ".mp4");
                 if (!Files.isRegularFile(f)) {
-                    PROGRESS.put(pk, U.obj("state", "working", "now", "Getting scene " + (i + 1) + " of " + clips.size() + " ready", "percent", 100.0 * i / clips.size()));
-                    Path tmp = dir.resolve("scene-" + cid + ".making.mp4");
+                    Map<String, Object> pr = U.obj("state", "working", "now", "Getting scene " + (i + 1) + " of " + clips.size() + " ready", "percent", 100.0 * i / clips.size());
+                    if (mine) PROGRESS.put(pk, pr); else mine = PROGRESS.putIfAbsent(pk, pr) == null;
+                    Path tmp = dir.resolve(".scene-" + cid + "-" + U.hex(3) + ".making.mp4");   // its own name: two at once don't share a file
                     Media.build(List.of(parts.get(i)), wh, tmp);
                     Files.move(tmp, f, StandardCopyOption.REPLACE_EXISTING);
                     try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir, "scene-" + cid + "-*.mp4")) {   // its older pieces
@@ -145,7 +150,7 @@ final class FilmEditor {
                 double full = pt.duration() > 0 ? pt.duration() : Math.max(0.1, Media.duration(pt.src()));
                 out.add(new Scene(cid, U.truthy(c, "name") ? U.str(c, "name") : "Scene " + (i + 1), f, pt.length(full), Media.hasAudio(f)));
             }
-        } finally { PROGRESS.remove(pk); }
+        } finally { if (mine) PROGRESS.remove(pk); }
         return out;
     }
 
@@ -434,6 +439,21 @@ final class FilmEditor {
 
     /** (Ayan's choice) a scene rebuilt since the edit was made keeps its place and trims where they still fit; a scene
      *  that's gone is marked so (left out of the export). */
+    /** Each scene piece's length of its scene (follow changes it when the scene was remade), and the scenes on the timeline
+     *  that the editor saw when it opened (scenes_seen) but the video hasn't got now. A scene already gone when it opened
+     *  isn't counted: the editor showed it as left out. */
+    static String sceneState(Map<String, Object> doc, List<Scene> scenes) {
+        Set<String> now = new HashSet<>(), seen = new HashSet<>();
+        for (Scene s : scenes) now.add(s.cid());
+        for (Object o : U.list(doc.get("scenes_seen"))) seen.add(String.valueOf(o));
+        StringBuilder b = new StringBuilder();
+        for (Map<String, Object> it : U.maps(doc.get("items"))) {
+            String cid = U.str(U.map(it.get("src")), "scene");
+            if (!cid.isEmpty()) b.append(U.str(it, "id")).append(':').append(U.round3(U.num(it, "src_len"))).append(':').append(seen.contains(cid) && !now.contains(cid)).append(';');
+        }
+        return b.toString();
+    }
+
     static void follow(Map<String, Object> doc, List<Scene> scenes, List<Object> notes) {
         Map<String, Scene> by = new LinkedHashMap<>();
         for (Scene s : scenes) by.put(s.cid(), s);
@@ -499,7 +519,8 @@ final class FilmEditor {
             if (reel == null) return Api.Resp.err(404, "That video isn't there any more.");
             Path f = reelDoc(reel);
             Map<String, Object> was = Files.isRegularFile(f) ? Store.readJson(f) : null;
-            U.deleteQuietly(f);
+            // (code review 2026-12-08 #7) the edit list goes to Recently deleted (restoring it brings the edit back)
+            if (Files.isRegularFile(f)) Bin.put("file", "Post production edit of “" + U.str(reel, "title") + "”", List.of(f), U.obj());
             Store.forget(f);
             return Api.Resp.ok(U.obj("was", was));
         }
@@ -679,7 +700,7 @@ final class FilmEditor {
                 String fades = (fi > 0 ? ",fade=t=in:st=0:d=" + f3(fi) + ":alpha=1" : "") + (fo > 0 ? ",fade=t=out:st=" + f3(len - fo) + ":d=" + f3(fo) + ":alpha=1" : "");
                 String cut = s.picture() ? "fps=30,trim=duration=" + f3(len) + ",setpts=PTS-STARTPTS"
                         : "trim=start=" + f3(U.num(it, "in")) + ":duration=" + f3(len * sp) + ",setpts=(PTS-STARTPTS)/" + String.format(Locale.ROOT, "%.4f", sp) + ",fps=30";
-                Geo g = placed(it) ? geo(it, w, h, Media.dims(s.file())) : null;
+                Geo g = placed(it) ? geo(it, w, h, Media.shownDims(s.file())) : null;
                 if (g == null) {   // the whole frame, as before 2026-12-08
                     String fit = "fill".equals(U.str(it, "fit"))
                             ? String.format(Locale.ROOT, "scale=%d:%d:force_original_aspect_ratio=increase,crop=%d:%d,setsar=1,format=yuva420p", w, h, w, h)
@@ -687,7 +708,7 @@ final class FilmEditor {
                     f.append('[').append(mi).append(":v:0]").append(cut).append(',').append(fit).append(fades).append(see(t)).append(",setpts=PTS+").append(f3(at)).append("/TB[p").append(mi).append("];");
                     f.append("[b").append(b).append("][p").append(mi).append(String.format(Locale.ROOT, "]overlay=eof_action=pass:enable='between(t,%s,%s)'[b%d];", f3(at), f3(at + len), b + 1));
                 } else {   // (2026-12-08, Ayan) placed and sized on the frame, its edges cropped, in a shape
-                    Path mask = mask(g, U.str(it, "shape"), U.num(it, "round"), dst.getParent());
+                    Path mask = mask(g, U.str(it, "shape"), it.get("round") == null ? 0.12 : U.num(it, "round"), dst.getParent());   // (code review 2026-12-08 #17) 0 % is square, as in the preview
                     f.append('[').append(mi).append(":v:0]").append(cut).append(',').append(g.chain()).append(",format=yuva420p");
                     if (mask != null) {
                         temps.add(mask);
@@ -791,7 +812,7 @@ final class FilmEditor {
     /** The shape in a box w × h (the page draws the same points: feShapePath). */
     static java.awt.Shape shape(String shape, double round, double w, double h) {
         switch (shape) {
-            case "rounded" -> { double r = Math.max(0, Math.min(0.5, round > 0 ? round : 0.12)) * Math.min(w, h); return new java.awt.geom.RoundRectangle2D.Double(0, 0, w, h, 2 * r, 2 * r); }
+            case "rounded" -> { double r = Math.max(0, Math.min(0.5, round)) * Math.min(w, h); return new java.awt.geom.RoundRectangle2D.Double(0, 0, w, h, 2 * r, 2 * r); }
             case "circle" -> { return new java.awt.geom.Ellipse2D.Double(0, 0, w, h); }
             case "diamond" -> { java.awt.geom.Path2D.Double p = new java.awt.geom.Path2D.Double(); p.moveTo(w / 2, 0); p.lineTo(w, h / 2); p.lineTo(w / 2, h); p.lineTo(0, h / 2); p.closePath(); return p; }
             case "star" -> {
@@ -909,7 +930,11 @@ final class FilmEditor {
     /** The edit made into a video: the Final video (saveName null: ⬇ Export) or a saved version (💾 Save). */
     static Api.Resp renderReel(String rid, String saveName) throws IOException {
         String key = "reel:" + rid;
-        if (PROGRESS.containsKey(key)) return Api.Resp.err(409, "It's already busy (getting scenes ready or exporting).");
+        if (PROGRESS.containsKey(key) || !BUSY.add(key)) return Api.Resp.err(409, "It's already busy (getting scenes ready or exporting).");
+        try { return renderReel(rid, saveName, key); } finally { BUSY.remove(key); }
+    }
+
+    static Api.Resp renderReel(String rid, String saveName, String key) throws IOException {
         List<Scene> scenes;
         try { scenes = scenes(rid); }
         catch (IllegalArgumentException e) { return Api.Resp.err(404, e.getMessage()); }
@@ -922,12 +947,21 @@ final class FilmEditor {
             if (reel == null) return Api.Resp.err(404, "That video isn't there any more.");
             Path f = reelDoc(reel);
             doc = Files.isRegularFile(f) ? Store.readJson(f) : laidOut(reel, scenes);
-            follow(doc, scenes, new ArrayList<>());
+            // (code review 2026-12-08 #19) a scene remade or taken out since the editor opened: say so, rather than
+            // exporting something different from the preview
+            String was = sceneState(doc, scenes);
+            List<Object> notes = new ArrayList<>();
+            follow(doc, scenes, notes);
+            if (!was.equals(sceneState(doc, scenes))) {
+                List<String> said = new ArrayList<>();
+                for (Object n : notes) if (!String.valueOf(n).startsWith("New in the video")) said.add(String.valueOf(n));
+                return Api.Resp.err(409, "The video changed since the editor opened" + (said.isEmpty() ? "" : " (" + String.join(" ", said) + ")") + ": close the editor and open it again to see it, then export.");
+            }
             Map<String, Path> files = new LinkedHashMap<>();
             for (Scene s : scenes) files.put(s.cid(), s.file());
             if (saveName == null) {
                 out = Store.reelDir(reel).resolve("post-production.mp4");
-                tmp = Store.reelDir(reel).resolve("post-production.making.mp4");
+                tmp = Store.reelDir(reel).resolve(".post-production-" + U.hex(3) + ".making.mp4");
             } else {
                 Path dir = Store.reelDir(reel).resolve("post-production-saves");
                 Files.createDirectories(dir);
@@ -1081,7 +1115,11 @@ final class FilmEditor {
         Path f = projectFile(id);
         if (!Files.isRegularFile(f)) return Api.Resp.err(404, "No such project.");
         String key = "project:" + id;
-        if (PROGRESS.containsKey(key)) return Api.Resp.err(409, "It's already exporting.");
+        if (!BUSY.add(key)) return Api.Resp.err(409, "It's already exporting.");
+        try { return exportProject(id, body, f, key); } finally { BUSY.remove(key); }
+    }
+
+    static Api.Resp exportProject(String id, Map<String, Object> body, Path f, String key) throws IOException {
         Map<String, Object> doc = Store.readJson(f);
         Path dir = space(id).resolve("exports");
         Files.createDirectories(dir);
@@ -1138,6 +1176,10 @@ final class FilmEditor {
         Map<String, Object> it = U.obj("src", U.map(body.get("src")));
         Src s;
         Map<String, Object> doc = sp.startsWith("fp-") ? Store.readJson(projectFile(sp)) : U.obj();
+        if (sp.startsWith("video-")) synchronized (Store.LOCK) {   // (code review 2026-12-08 #15) its files brought in are in its own edit list
+            Map<String, Object> reel = Store.REELS.get(sp.substring(6));
+            if (reel != null && Files.isRegularFile(reelDoc(reel))) doc = Store.readJson(reelDoc(reel));
+        }
         if (sp.startsWith("video-") && U.map(body.get("src")).containsKey("scene")) {
             Map<String, Path> files = new LinkedHashMap<>();
             for (Scene x : scenes(sp.substring(6))) files.put(x.cid(), x.file());

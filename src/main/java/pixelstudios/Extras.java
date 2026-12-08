@@ -23,14 +23,22 @@ final class Extras {
     // ------------------------------------------------------------ thumbnails
     static Path thumbDir() { return Layout.dir("images").resolve("thumbs"); }
 
-    /** A new picture for the video's thumbnail: the old one goes (a new file each time; nothing is renamed). */
-    static void setThumb(Map<String, Object> reel, String file, String kind, Object at) {
-        Map<String, Object> old = U.map(reel.get("thumb"));
-        if (U.truthy(old, "file") && !U.str(old, "file").equals(file)) Images.delete(U.str(old, "file"));
+    /** A new picture for the video's thumbnail (a new file each time; nothing is renamed). The old one goes to Recently
+     *  deleted (code review 2026-12-08 #7, #8: it may be the owner's upload); returns that item's id, or null. */
+    static String setThumb(Map<String, Object> reel, String file, String kind, Object at) {
         Map<String, Object> t = U.obj("file", file, "kind", kind, "made", U.stamp());
         if (at != null) t.put("at", at);
+        return setThumb(reel, t);
+    }
+
+    static String setThumb(Map<String, Object> reel, Map<String, Object> t) {
+        Map<String, Object> old = U.map(reel.get("thumb"));
+        String binned = null;
+        if (U.truthy(old, "file") && !U.str(old, "file").equals(U.str(t, "file")) && Images.owned(U.str(old, "file")) != null)
+            binned = Bin.put("thumbnail", "Thumbnail of “" + U.str(reel, "title") + "”", List.of(Images.owned(U.str(old, "file"))), U.obj("reel", U.str(reel, "id"), "thumb", new java.util.LinkedHashMap<>(old)));
         reel.put("thumb", t);
         Store.saveReel(reel);
+        return binned;
     }
 
     static Path newThumbPath(Map<String, Object> reel) throws IOException {
@@ -134,8 +142,8 @@ final class Extras {
         if (!q.method().equals("POST")) return null;
         if (sub.size() == 2 && sub.get(1).equals("upload")) {
             if (q.upload() == null || !Images.EXT.contains(Main.ext(Path.of(q.filename())))) return Api.Resp.err(400, "Choose a picture (JPEG or PNG).");
-            setThumb(reel, Images.save(q.upload(), q.filename(), "thumbs", U.str(reel, "title"), 1280), "upload", null);
-            return Api.Resp.ok(Model.reelOut(reel));
+            String was = setThumb(reel, Images.save(q.upload(), q.filename(), "thumbs", U.str(reel, "title"), 1280), "upload", null);
+            return Api.Resp.ok(thumbOut(reel, was));
         }
         if (sub.size() == 2 && sub.get(1).equals("keep")) {   // keep the thumbnail in Catalog → Images for later
             Map<String, Object> t = U.map(reel.get("thumb"));
@@ -144,22 +152,30 @@ final class Extras {
             return Api.Resp.ok(Library.imageOut(e));
         }
         if (sub.size() != 1) return null;
+        String was;
         try {
             if (U.truthy(body, "image")) {   // a picture from Catalog → Images (a copy, sized for YouTube)
                 Map<String, Object> img = Store.IMAGES.get(U.str(body, "image"));
                 if (img == null) return Api.Resp.err(404, "That picture isn't in Catalog → Images.");
-                setThumb(reel, Images.save(Config.UD.resolve(U.str(img, "file")), U.str(img, "file"), "thumbs", U.str(reel, "title"), 1280), "image", null);
+                was = setThumb(reel, Images.save(Config.UD.resolve(U.str(img, "file")), U.str(img, "file"), "thumbs", U.str(reel, "title"), 1280), "image", null);
             }
-            else if (U.truthy(body, "project")) setThumb(reel, fromTemplate(reel, Model.project(reel)), "project", null);
+            else if (U.truthy(body, "project")) was = setThumb(reel, fromTemplate(reel, Model.project(reel)), "project", null);
             else if (body.get("frame") instanceof Number) {
                 if (!U.truthy(reel, "final")) return Api.Resp.err(400, "Build the video first, then pick a frame from it.");
                 double t = Math.min(U.num(body, "frame"), Math.max(0, U.num(reel, "final_duration") - 0.05));
-                setThumb(reel, frame(reel, t), "frame", U.round3(t));
+                was = setThumb(reel, frame(reel, t), "frame", U.round3(t));
             } else return Api.Resp.err(400, "Send {frame: seconds} or {project: true}.");
         } catch (IOException e) {
             return Api.Resp.err(400, e.getMessage());
         }
-        return Api.Resp.ok(Model.reelOut(reel));
+        return Api.Resp.ok(thumbOut(reel, was));
+    }
+
+    /** The video, and (code review 2026-12-08 #8) the Recently deleted item holding the thumbnail it replaced, for undo. */
+    private static Map<String, Object> thumbOut(Map<String, Object> reel, String was) {
+        Map<String, Object> o = new java.util.LinkedHashMap<>(Model.reelOut(reel));
+        if (was != null) o.put("thumb_was", was);
+        return o;
     }
 
     /** /projects/&lt;id&gt;/thumbnail: POST raw picture (the template), DELETE. Under the lock. */

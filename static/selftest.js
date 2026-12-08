@@ -160,9 +160,173 @@ export async function run() {
     d.innerHTML = r ? r.html : "";
     document.body.appendChild(d);
     await wait(150);
-    const got = { rig: !!r, img: !!d.querySelector("img"), pwned: document.body.dataset.pwned || "", style: (d.querySelector("style")?.textContent || "").includes("rect{fill:red}"), parts: r ? r.parts : [] };
+    const got = { rig: !!r, img: !!d.querySelector("img"), pwned: document.body.dataset.pwned || "", style: /rect\s*\{\s*fill:\s*red/.test(d.querySelector("style")?.textContent || ""), parts: r ? r.parts : [] };
     d.remove();
     return JSON.stringify(got) === JSON.stringify({ rig: true, img: false, pwned: "", style: true, parts: ["head"] }) || JSON.stringify(got);
+  });
+
+  await check("an SVG's own style stays in that drawing, and its url(#…) follows the new ids (code review 2026-12-08 #33)", () => {
+    const svg = (col, extra = "") => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><defs><linearGradient id="g"><stop offset="0" stop-color="#0f0"/></linearGradient></defs>`
+      + `<style>.cls-1{fill:${col}} ${extra}</style><rect class="cls-1" id="ps-head" width="5" height="5"/><circle class="cls-2" r="2"/></svg>`;
+    const a = rigSvg(svg("#ff0000"), "sta"), b = rigSvg(svg("#0000ff", "svg .cls-2{fill:url(#g)}"), "stb");
+    const d = document.createElement("div");
+    d.innerHTML = (a ? a.html : "") + (b ? b.html : "");
+    document.body.appendChild(d);
+    const [ra, rb] = d.querySelectorAll("rect"), cb = d.querySelectorAll("circle")[1];
+    const got = { a: ra && getComputedStyle(ra).fill, b: rb && getComputedStyle(rb).fill, grad: cb && getComputedStyle(cb).fill.includes("stb-g") };
+    d.remove();
+    return JSON.stringify(got) === JSON.stringify({ a: "rgb(255, 0, 0)", b: "rgb(0, 0, 255)", grad: true }) || JSON.stringify(got);
+  });
+
+  await check("a video that can't be fetched isn't asked for again and again (code review 2026-12-08 #37)", async () => {
+    const f0 = window.fetch, r0 = window.render, id = "r-selftest-gone";
+    let n = 0;
+    window.fetch = async (u, o) => { if (String(u).includes(id)) { n++; return new Response("{}", { status: 500 }); } return f0(u, o); };
+    window.render = () => {};
+    try {
+      reelFull(id); await wait(60);
+      reelFull(id); reelFull(id); await wait(60);
+      return n === 1 || `fetched ${n} times`;
+    } finally { window.fetch = f0; window.render = r0; if (typeof FULL_FAILED !== "undefined") FULL_FAILED.delete("reels" + id); }
+  });
+
+  await check("undoing a change made on a three-part page goes back to that very page (code review 2026-12-08 #38)", async () => {
+    const g0 = window.go, n = HIST.length;
+    let got = null;
+    window.go = (a, b) => { got = [a, b]; };
+    HIST.push({ label: "selftest", run: async () => {}, back: async () => {}, where: "/connections/video/generation" });
+    try { await stepHistory("undo"); }
+    finally { window.go = g0; HIST.length = n; undoButtons(); }
+    return JSON.stringify(got) === JSON.stringify(["connections", "video/generation"]) || JSON.stringify(got);
+  });
+
+  await check("voice cards follow voices added meanwhile, and kept edits can still be saved (code review 2026-12-08 #39)", () => {
+    const p = { id: "p-selftest-voices", name: "Selftest", voices: [{ name: "A", default: true }] }, d = document.createElement("div");
+    document.body.appendChild(d);
+    const draw = () => { d.innerHTML = projectVoices(p); wireProjectVoices(p); };
+    try {
+      draw();
+      p.voices = [...p.voices, { name: "B" }];   // an agent added a voice
+      draw();
+      const names = [...d.querySelectorAll(".pv-name")].map((i) => i.value).join(",");
+      const inp = d.querySelector(".pv-name"); inp.value = "A2"; inp.dispatchEvent(new Event("input", { bubbles: true }));
+      draw();   // the page drawn again with that edit unsaved
+      const kept = d.querySelector(".pv-name").value, canSave = !d.querySelector(".pv-save").disabled;
+      return (names === "A,B" && kept === "A2" && canSave) || JSON.stringify({ names, kept, canSave });
+    } finally { d.remove(); delete PV_EDIT[p.id]; if (typeof PV_BASE !== "undefined") delete PV_BASE[p.id]; }
+  });
+
+  await check("the automatic crop of a see-through picture shows no error and doesn't force a redraw (code review 2026-12-08 #40)", async () => {
+    const keep = { fetch: window.fetch, measurePicture: window.measurePicture, showError: window.showError, refresh: window.refresh };
+    let errors = 0, forced = 0, answer = 400;
+    const ims = [1, 2].map((n) => ({ id: `img-selftest-crop${n}`, url: `user-data/media/images/library/selftest-crop${n}.png`, file: `media/images/library/selftest-crop${n}.png`, tags: [] }));
+    S.images.push(...ims);
+    window.measurePicture = async () => ({ x: 0.2, y: 0.2, w: 0.5, h: 0.5, ar: 1 });
+    window.fetch = async (u, o) => String(u).includes("/crop") ? new Response(JSON.stringify(answer === 200 ? { cropped: { times: 1 } } : { error: "no" }), { status: answer, headers: { "Content-Type": "application/json" } })
+      : String(u).includes("img-selftest-crop") ? new Response("{}") : keep.fetch(u, o);
+    window.showError = () => { errors++; };
+    window.refresh = async (force) => { if (force) forced++; };
+    try {
+      await measureFit("/" + ims[0].url);
+      answer = 200;
+      await measureFit("/" + ims[1].url);
+    } finally { Object.assign(window, keep); S.images = S.images.filter((x) => !ims.includes(x)); }
+    return (errors === 0 && forced === 0) || JSON.stringify({ errors, forced });
+  });
+
+  await check("Enter in a pop-up's text box presses Save, not Cancel (code review 2026-12-08 #42)", async () => {
+    let saved = null;
+    modal(`<input name="n" value="Suggested name"><div class="row"><button value="cancel">Cancel</button><button value="save">Save</button></div>`, (fd) => { saved = fd.get("n"); });
+    $("#modal-body input[name=n]").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    await wait(50);
+    const open = $("#modal").open;
+    if (open) { MODAL.dirty = false; $("#modal").close(); }
+    return (saved === "Suggested name" && !open) || JSON.stringify({ saved, open });
+  });
+
+  await check("the searchable dropdown says which choice is highlighted; light badges are readable (code review 2026-12-08 #43)", async () => {
+    const s = document.createElement("select");
+    s.setAttribute("aria-label", "Selftest pick");
+    s.innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i}">Choice ${i}</option>`).join("");
+    s.value = "3"; document.body.appendChild(s);
+    openSelPop(s);
+    const q = $(".sel-pop .sel-q"), act = q && document.getElementById(q.getAttribute("aria-activedescendant") || "-");
+    const aria = { role: q?.getAttribute("role"), active: act?.textContent, selected: act?.getAttribute("aria-selected") };
+    closeSelPop(); s.remove();
+    const was = document.documentElement.dataset.theme, b = document.createElement("span");
+    document.documentElement.dataset.theme = "light"; b.className = "badge ready"; b.textContent = "Ready"; document.body.appendChild(b);
+    const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    const cs = getComputedStyle(b), a = lum(cs.color), z = lum(cs.backgroundColor), ratio = (Math.max(a, z) + 0.05) / (Math.min(a, z) + 0.05);
+    b.remove(); if (was == null) delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = was;
+    return (aria.role === "combobox" && aria.active === "Choice 3" && aria.selected === "true" && ratio >= 4.5) || JSON.stringify({ ...aria, ratio });
+  });
+
+  await check("a voice piece whose audio is gone says so in its Voice tab (code review 2026-12-08 #22)", () => {
+    const c = { id: "c-selftest", voice_more: [{ audio: "aud-gone", start: "after", offset: 0.3 }] }, r = { id: "r-selftest", project: "", clips: [c] };
+    const d = document.createElement("div"); d.innerHTML = voiceMoreBox(r, c, "");
+    const got = d.querySelector(".vm-audio")?.selectedOptions[0]?.textContent || "";
+    return got.startsWith("⚠ Its audio is gone") || got;
+  });
+  // (code review 2026-12-08 #14, #16) the film editor (an add-on: checked when it's installed). Its server calls and
+  // the page's redraw are stood in for, so nothing is sent or changed.
+  const stand = (names, fns) => { const was = names.map((n) => window[n]); names.forEach((n, i) => { window[n] = fns[i]; }); return () => names.forEach((n, i) => { window[n] = was[i]; }); };
+  const fakeEditor = () => { const r = document.createElement("div"); r.innerHTML = `<button class="fe-play"></button><span class="fe-saved"></span>`; document.body.appendChild(r);
+    Object.assign(FE, { root: r, ctx: { project: "selftest" }, doc: { tracks: [], items: [], media: [] }, els: new Map(), dirty: false, saving: false, playing: false, menu: null }); return r; };
+  await check("closing the film editor during a save sends the changes made meanwhile, and asks when they couldn't be saved (code review 2026-12-08 #14)", async () => {
+    if (typeof feClose !== "function") return true;
+    const sent = [];
+    let fail = false, asked = 0;
+    const back = stand(["feSend", "refresh", "fePause", "confirm"], [async (m, path, body) => { sent.push(JSON.stringify(body)); if (fail) throw new Error("refused"); return {}; }, () => {}, () => {}, () => { asked++; return false; }]);
+    try {
+      fakeEditor();
+      FE.saving = true; FE.dirty = true; FE.doc.name = "changed meanwhile";
+      const closing = feClose();
+      await wait(250);
+      FE.saving = false;   // the save that was sending ends
+      await closing;
+      const first = { sent: sent.length, last: sent.at(-1)?.includes("changed meanwhile"), closed: FE.root === null };
+      const r = fakeEditor(); fail = true; FE.dirty = true;
+      await feClose();
+      const second = { asked, open: FE.root === r };
+      r.remove(); FE.root = null; FE.dirty = false; clearTimeout(FE.saveT);
+      const got = { first, second };
+      return JSON.stringify(got) === JSON.stringify({ first: { sent: 1, last: true, closed: true }, second: { asked: 1, open: true } }) || JSON.stringify(got);
+    } finally { back(); }
+  });
+  await check("a piece copied in one film editor isn't pasted into another's files (code review 2026-12-08 #16)", async () => {
+    if (typeof filmEditor !== "function") return true;
+    const back = stand(["feGet", "refresh", "fePause"], [async () => { throw new Error("stand-in"); }, () => {}, () => {}]);
+    try {
+      FE.root = null; FE.ctx = { project: "selftest-a" };
+      FE.clip = [{ id: "it-x", track: "v1", src: { media: "m-1" }, at: 0, len: 1 }]; FE.clipFrom = "project:selftest-a";
+      await filmEditor({ project: "selftest-b" });
+      const other = FE.clip;
+      FE.clip = [{ id: "it-y" }]; FE.clipFrom = "project:selftest-b";
+      await filmEditor({ project: "selftest-b" });
+      const same = FE.clip;
+      FE.clip = null; FE.clipFrom = undefined;
+      return other === null && Array.isArray(same) && same.length === 1 || JSON.stringify({ other, same });
+    } finally { back(); FE.root?.remove(); FE.root = null; document.documentElement.classList.remove("fe-open"); }
+  });
+
+  await check("pressing record again during the voice studio's 3-2-1 opens no second microphone (code review 2026-12-08 #23)", async () => {
+    if (typeof vsRecord !== "function") return true;   // the voice studio isn't installed
+    const md = navigator.mediaDevices, had = Object.getOwnPropertyDescriptor(Navigator.prototype, "mediaDevices");
+    let opened = 0, stopped = 0;
+    const fake = { getUserMedia: async () => { opened++; return { getTracks: () => [{ stop: () => { stopped++; } }] }; }, enumerateDevices: async () => [] };
+    Object.defineProperty(navigator, "mediaDevices", { value: fake, configurable: true });
+    const root = document.createElement("div");
+    root.innerHTML = `<select class="vs-mic"><option value=""></option></select><input type="checkbox" class="vs-bns"><input type="checkbox" class="vs-countin" checked><div class="vs-count" hidden></div><div class="vs-rec-state"></div>`;
+    document.body.appendChild(root);
+    try {
+      const first = vsRecord(root);
+      await wait(50);
+      await vsRecord(root);   // a second press during the count-in
+      await first;   // (the count-in ends: no pop-up is open here, so it stops and lets the microphone go)
+      return opened === 1 && stopped === 1 || JSON.stringify({ opened, stopped });
+    } finally {
+      root.remove(); delete navigator.mediaDevices; if (!had && md) Object.defineProperty(navigator, "mediaDevices", { value: md, configurable: true });
+    }
   });
 
   const out = document.createElement("pre");

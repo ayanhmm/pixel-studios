@@ -281,11 +281,11 @@ final class ProjectImport {
             List<String> ok = new ArrayList<>();
             for (var e : Config.allSites().entrySet()) if (List.of("video", "clipping", "render").contains(Config.siteKind(e.getValue()))) ok.add(e.getKey());
             if (ok.contains(sref)) site = sref;
-            else for (String id : ok) if (U.str(Config.allSites().get(id), "name").equalsIgnoreCase(sref) || slug(U.str(Config.allSites().get(id), "name")).equals(slug(sref))) site = id;
+            else for (String id : ok) if (U.str(Config.allSites().get(id), "name").equalsIgnoreCase(sref) || sameSlug(U.str(Config.allSites().get(id), "name"), sref)) site = id;
             if (site == null) {
                 List<String> opts = new ArrayList<>();
                 List<String> near = new ArrayList<>();
-                for (String id : ok) { String n = slug(U.str(Config.allSites().get(id), "name")); if (!slug(sref).isEmpty() && (n.contains(slug(sref)) || slug(sref).contains(n) || distance(n, slug(sref)) <= 2)) near.add(id); }
+                for (String id : ok) { String n = slug(U.str(Config.allSites().get(id), "name")); if (!slug(sref).isEmpty() && !n.isEmpty() && (n.contains(slug(sref)) || slug(sref).contains(n) || distance(n, slug(sref)) <= 2)) near.add(id); }
                 if (near.isEmpty()) near.addAll(ok.subList(0, Math.min(6, ok.size())));
                 for (String id : near) { opts.add(id); opts.add("Use " + U.str(Config.allSites().get(id), "name")); }
                 if (opts.isEmpty()) { note("project.site", "project → site", "There's no video or clipping site in Connections to make it on."); return false; }
@@ -374,6 +374,10 @@ final class ProjectImport {
                 List<Object> ids = new ArrayList<>();
                 int i = 0;
                 for (Object o : U.list(in.get("videos"))) {
+                    if (ids.size() >= Cards.MAX_VIDEOS) {   // (code review 2026-12-08 #26) as for a video
+                        note("project.videos.max", "project → videos", "A project has at most " + Cards.MAX_VIDEOS + " videos: the ones after the " + Cards.MAX_VIDEOS + "th are left out.");
+                        break;
+                    }
                     String id = Import.videoId(o);
                     if (id == null) note("project.videos[" + i + "]", "project → videos → " + o, "No video called “" + o + "” in Catalog → Videos (add it there first): left out.");
                     else if (!ids.contains(id)) ids.add(id);

@@ -27,7 +27,7 @@ final class OpenversePictures {
         return U.obj("id", U.str(x, "id"), "title", U.str(x, "title").isBlank() ? "Untitled" : U.str(x, "title"), "creator", U.str(x, "creator"),
                 "creator_url", U.webUrl(x.get("creator_url")), "license", lic, "license_version", U.str(x, "license_version"), "license_url", U.webUrl(x.get("license_url")),
                 "landing", U.webUrl(x.get("foreign_landing_url")), "url", U.str(x, "url"), "thumb", U.str(x, "thumbnail").isBlank() ? U.str(x, "url") : U.str(x, "thumbnail"),
-                "width", x.get("width"), "height", x.get("height"), "filetype", U.str(x, "filetype"), "category", U.str(x, "category"), "source", U.str(x, "source"),
+                "width", U.number(x.get("width")), "height", U.number(x.get("height")), "filetype", U.str(x, "filetype"), "category", U.str(x, "category"), "source", U.str(x, "source"),
                 "attribution", U.str(x, "attribution"), "tags", Openverse.tagsOf(x), "safe", Openverse.safe(lic), "warning", Openverse.warning(lic));
     }
 

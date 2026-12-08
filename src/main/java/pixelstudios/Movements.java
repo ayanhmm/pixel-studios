@@ -335,8 +335,11 @@ final class Movements {
             Map<String, Object> gone = MINE.get(id);
             if (gone == null) return Api.Resp.err(404, "No such movement.");
             List<String> users = new ArrayList<>();
-            for (Map<String, Object> im : Store.IMAGES.values())
+            for (Map<String, Object> im : Store.IMAGES.values()) {
                 for (Object c : U.list(U.map(im.get("moves")).get("custom"))) if (U.str(U.map(c), "movement").equals(id)) users.add(U.str(im, "name"));
+                for (Map<String, Object> v : Variants.list(im))   // (code review 2026-12-08 #10) a variant's own movements too
+                    for (Object c : U.list(U.map(v.get("moves")).get("custom"))) if (U.str(U.map(c), "movement").equals(id)) { users.add(U.str(im, "name") + " – " + U.str(v, "name")); break; }
+            }
             // (code review 2026-12-02 #22) templates' casts and elements, projects' and videos' elements, scenes' own casts
             // and elements: a template using a deleted movement could no longer be saved
             for (Map<String, Object> t : Templates.MY_TEMPLATES.values()) if (names(t, id)) users.add("template “" + U.str(t, "name") + "”");

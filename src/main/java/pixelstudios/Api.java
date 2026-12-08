@@ -435,8 +435,8 @@ public final class Api {
             if (!Store.CUSTOM_SITES.containsKey(sid)) return Resp.err(400, "Only your own sites can be removed here; built-in ones live in settings.txt.");
             for (Map<String, Object> p : Store.PROJECTS.values())
                 if (U.str(p, "site").equals(sid)) return Resp.err(400, "A project uses this site. Change or delete that project first.");
-            Store.CUSTOM_SITES.remove(sid);
-            U.deleteQuietly(Store.customSitePath(sid));
+            Map<String, Object> gone = Store.CUSTOM_SITES.remove(sid);
+            Bin.put("site", U.str(gone, "name"), List.of(Store.customSitePath(sid)), U.obj("id", sid));   // (code review 2026-12-08 #7) to Recently deleted
             return Resp.ok(U.obj("ok", true));
         }
         return null;
@@ -543,10 +543,11 @@ public final class Api {
                 for (int k = 1; k <= bits.length; k++) { String path = String.join("/", java.util.Arrays.copyOf(bits, k)); if (!names.contains(path)) names.add(path); }   // its parents too
             }
             List<Object> order = new ArrayList<>();
+            for (Object o : U.list(body.get("items")))   // (code review 2026-12-08 #12) every id first: an unknown one changes nothing
+                if (!Store.PROJECTS.containsKey(U.str(U.map(o), "id"))) return Resp.err(400, "Unknown project: " + U.str(U.map(o), "id"));
             for (Object o : U.list(body.get("items"))) {
                 Map<String, Object> it = U.map(o);
                 Map<String, Object> p = Store.PROJECTS.get(U.str(it, "id"));
-                if (p == null) return Resp.err(400, "Unknown project: " + U.str(it, "id"));
                 String f = U.str(it, "folder").trim();
                 if (!f.isEmpty() && !names.contains(f)) names.add(f);
                 if (!f.equals(U.str(p, "folder").trim())) { p.put("folder", f); Store.saveProject(p); }
@@ -893,21 +894,27 @@ public final class Api {
             String badVideo = Scenes.videoError(body);
             if (badVideo == null) badVideo = Templates.listsError(body, true);
             if (badVideo != null) return Resp.err(400, badVideo);
+            // (code review 2026-12-08 #12) every check before the first change: a refused edit changes nothing
+            if (body.containsKey("captions") && body.get("captions") != null && !List.of("none", "site").contains(U.str(body, "captions")))
+                return Resp.err(400, "captions must be \"none\", \"site\" or null (the project's choice)");
+            if (body.get("posted") != null) {
+                Object pv = body.get("posted");
+                Map<String, Object> pm = U.map(pv);
+                String where = U.str(pm, "where").strip(), url = U.str(pm, "url").strip();
+                if (!(pv instanceof Map) || where.length() > 60 || (!url.isEmpty() && !url.matches("https?://\\S{3,500}"))) return Resp.err(400, "posted is {where?: at most 60 characters, url?: https://…} or null");
+            }
             Map<String, Object> soundWas = Scenes.effective(Model.project(reel), reel);
             Scenes.applyVideo(reel, body);
             Map<String, Object> soundNow = Scenes.effective(Model.project(reel), reel);   // (2026-12-02) a louder or levelled voice: build again
             if (U.truthy(reel, "final") && (!String.valueOf(soundWas.get("voice_volume")).equals(String.valueOf(soundNow.get("voice_volume"))) || !String.valueOf(soundWas.get("loudness")).equals(String.valueOf(soundNow.get("loudness"))))) reel.put("final_stale", true);
             Templates.applyLists(reel, body, true);   // more templates for this video, and its own sound
-            if (body.containsKey("captions") && body.get("captions") != null && !List.of("none", "site").contains(U.str(body, "captions")))
-                return Resp.err(400, "captions must be \"none\", \"site\" or null (the project's choice)");
             if (body.containsKey("captions")) { if (body.get("captions") == null) reel.remove("captions"); else reel.put("captions", body.get("captions")); }
             if (body.containsKey("posted")) {   // posted somewhere by hand (another app or account): {where?, url?} or null
                 Object pv = body.get("posted");
                 if (pv == null) reel.remove("posted");
                 else {
                     Map<String, Object> pm = U.map(pv);
-                    String where = U.str(pm, "where").strip(), url = U.str(pm, "url").strip();
-                    if (!(pv instanceof Map) || where.length() > 60 || (!url.isEmpty() && !url.matches("https?://\\S{3,500}"))) return Resp.err(400, "posted is {where?: at most 60 characters, url?: https://…} or null");
+                    String where = U.str(pm, "where").strip(), url = U.str(pm, "url").strip();   // checked above
                     Map<String, Object> was = U.map(reel.get("posted"));
                     reel.put("posted", U.obj("at", U.truthy(was, "at") ? U.str(was, "at") : U.stamp(), "where", where, "url", url));
                 }

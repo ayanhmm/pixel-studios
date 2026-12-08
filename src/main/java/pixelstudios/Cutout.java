@@ -39,13 +39,14 @@ final class Cutout {
         if (parent == null) return Api.Resp.err(404, "No such picture.");
         if (U.truthy(parent, "parent")) return Api.Resp.err(400, "That's already a cut-out: remove the background of its main picture.");
         if (action.equals("cancel")) {
-            synchronized (Store.LOCK) { parent.remove("cutout_wait"); Library.saveImage(parent); }
+            synchronized (Store.LOCK) { if (Store.IMAGES.get(id) != parent) return GONE.get(); parent.remove("cutout_wait"); Library.saveImage(parent); }
             return Api.Resp.ok(Library.imageOut(parent));
         }
         if (action.equals("upload")) {
             if (q.upload() == null || !Images.EXT.contains(Main.ext(Path.of(q.filename())))) return Api.Resp.err(400, "Choose the picture the site gave you.");
             String via = q.query().getOrDefault("via", U.str(U.map(parent.get("cutout_wait")), "site"));
             synchronized (Store.LOCK) {
+                if (Store.IMAGES.get(id) != parent) return GONE.get(); 
                 try { Map<String, Object> k = keep(parent, q.upload(), q.filename(), via); return Api.Resp.ok(U.obj("image", Library.imageOut(parent), "variant", k.get("variant"))); }
                 catch (IllegalArgumentException e) { return Api.Resp.err(400, e.getMessage()); }
             }
@@ -65,7 +66,7 @@ final class Cutout {
                 if (!Boolean.TRUE.equals(Transparency.ofBytes(png))) return Api.Resp.err(502, U.str(local, "name") + " answered, but what came back still has its background.");
                 tmp = Files.createTempFile("pixel-cutout-", ".png");
                 Files.write(tmp, png);
-                synchronized (Store.LOCK) { Map<String, Object> k = keep(parent, tmp, "cutout.png", via); return Api.Resp.ok(U.obj("image", Library.imageOut(parent), "variant", k.get("variant"))); }
+                synchronized (Store.LOCK) { if (Store.IMAGES.get(id) != parent) return GONE.get(); Map<String, Object> k = keep(parent, tmp, "cutout.png", via); return Api.Resp.ok(U.obj("image", Library.imageOut(parent), "variant", k.get("variant"))); }
             } catch (IllegalArgumentException e) {
                 return Api.Resp.err(400, e.getMessage());
             } catch (IOException e) {
@@ -81,11 +82,16 @@ final class Cutout {
         }
         if (site == null || !"background-removal".equals(Config.siteKind(site))) return Api.Resp.err(400, "Pick a connection from Connections → Image based → Background removal.");
         synchronized (Store.LOCK) {
+            if (Store.IMAGES.get(id) != parent) return GONE.get(); 
             parent.put("cutout_wait", U.obj("site", via, "since", U.now()));
             Library.saveImage(parent);
         }
         return Api.Resp.ok(U.obj("waiting", true, "url", U.str(site, "url"), "image", Library.imageOut(parent)));
     }
+
+    /** The answer when the picture was deleted while its background was being removed (review 2026-12-08 #11):
+     *  checked under the lock just before saving, so a deleted picture isn't written back. */
+    static final java.util.function.Supplier<Api.Resp> GONE = () -> Api.Resp.err(409, "The picture was deleted meanwhile, so nothing was saved.");
 
     static String mime(Path f) {
         return switch (Main.ext(f)) { case ".png" -> "image/png"; case ".webp" -> "image/webp"; case ".gif" -> "image/gif"; default -> "image/jpeg"; };

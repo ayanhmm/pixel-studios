@@ -202,25 +202,32 @@ function keep(map, id, v) {
   for (const k of [...map.keys()]) if (map.size > KEEP_FULL && k !== view.reelId) map.delete(k);
 }
 // A video's full copy, or null (then it's fetched and the page redrawn when it arrives).
+// (code review 2026-12-08 #37) A copy that couldn't be fetched isn't asked for again for a few seconds (the redraw
+// after a failure asked again at once, for ever); the page says so with ⟳ Retry.
+const FULL_FAILED = new Map();   // kind + id → {at, why}
+const fullFailedNow = (kind, id) => { const f = FULL_FAILED.get(kind + id); return !!f && Date.now() - f.at < 8000; };
 function reelFull(id, fetchIt = true) {
   const r = REELS_FULL.get(id);
   if (r) { keep(REELS_FULL, id, r); return r; }
-  if (fetchIt) loadFull("reels", id, REELS_FULL);
+  if (fetchIt && !fullFailedNow("reels", id)) loadFull("reels", id, REELS_FULL);
   return null;
 }
 function ideaFull(id, fetchIt = true) {
   const i = IDEAS_FULL.get(id);
   if (i) return i;
-  if (fetchIt) loadFull("ideas", id, IDEAS_FULL);
+  if (fetchIt && !fullFailedNow("ideas", id)) loadFull("ideas", id, IDEAS_FULL);
   return null;
 }
 async function loadFull(kind, id, map) {
   if (loading.has(kind + id)) return;
   loading.add(kind + id);
+  let why = "";
   try {
     const r = await fetch(`/api/${kind}/${encodeURIComponent(id)}`);
     if (r.ok) keep(map, id, await r.json());
-  } catch { /* shown as still loading; the next change tries again */ }
+    else why = r.status === 404 ? "it isn't there any more" : `the studio answered ${r.status}`;
+  } catch { why = "the studio didn't answer"; }
+  if (why) FULL_FAILED.set(kind + id, { at: Date.now(), why }); else FULL_FAILED.delete(kind + id);
   loading.delete(kind + id);
   if (!typing()) render(); else { refresh.pending = true; AFTER_RENDER.forEach((f) => f()); }   // a pop-up showing part of it still follows
 }
@@ -256,8 +263,8 @@ async function stepHistory(dir) {
   const from = dir === "undo" ? HIST : FUTURE, to = dir === "undo" ? FUTURE : HIST, e = from.at(-1);
   if (!e) return undoNote(`Nothing to ${dir}.`);
   if (e.where && e.where !== pagePath()) {
-    const [, a = "", b = ""] = e.where.split("/").map((x) => decodeURIComponent(x));
-    go(a, b);
+    const [, a = "", ...rest] = e.where.split("/").map((x) => decodeURIComponent(x));   // (code review 2026-12-08 #38) the whole address
+    go(a, rest.join("/"));
     return undoNote(`That ${dir} changes something on another page: “${e.label}”. Now showing it. Press ${dir === "undo" ? "↶ (⌘Z)" : "↷ (⇧⌘Z)"} again to ${dir} it.`, true);
   }
   stepping = true;
@@ -1900,10 +1907,17 @@ function wireProjectAudios(p) {
 // Saved at once (apart from the Default settings' Save).
 // (2026-12-02, Ayan) A video has the same cards in its Setup → Voice: its own voices, offered to its scenes first, with
 // its project's listed below them. o = {kind: "reels", project} for a video.
-const PV_EDIT = {};
+const PV_EDIT = {}, PV_BASE = {};   // the cards being edited, and the voices they were copied from
+// (code review 2026-12-08 #39) cards with no edits of their own follow the voices as they are now (an agent may have
+// added some): the copy is taken again; cards with edits are kept
+function pvCards(p) {
+  const now = JSON.stringify(p.voices || []);
+  if (!PV_EDIT[p.id] || (JSON.stringify(PV_EDIT[p.id]) === PV_BASE[p.id] && now !== PV_BASE[p.id])) { PV_EDIT[p.id] = JSON.parse(now); PV_BASE[p.id] = now; }
+  return PV_EDIT[p.id];
+}
 function projectVoices(p, o = {}) {
   const isV = o.kind === "reels", proj = isV ? o.project : p, pm = isV ? (p.voice_model || proj?.voice_model || "") : p.voice_model, whose = isV ? "the video" : "the project";
-  const vs = PV_EDIT[p.id] || (PV_EDIT[p.id] = JSON.parse(JSON.stringify(p.voices || []))), models = (S.local_models || []).filter((x) => x.role === "voice");
+  const vs = pvCards(p), models = (S.local_models || []).filter((x) => x.role === "voice");
   const langs = RO().languages || [];
   // (2026-12-02) the model a card really speaks with: its own, else the project's, else the first voice model (as its
   // Model menu says); its Voice is a menu of that model's voices (it was a typed box whose hints were often empty)
@@ -1981,9 +1995,10 @@ function wireProjectVoices(p, o = {}) {
       const d = await (isV ? editStep(`Changed the voices of “${short(p.title)}”`, `reels/${p.id}`, { voices: vs }, { voices: p.voices || [] }, location.pathname, false)
         : editStep(`Changed the voices of “${p.name}”`, "projects", { id: p.id, voices: vs }, { id: p.id, voices: p.voices || [] }, location.pathname, false)).catch(() => null);
       if (!d) return;
-      delete PV_EDIT[p.id]; toast("Voices saved");
+      delete PV_EDIT[p.id]; delete PV_BASE[p.id]; toast("Voices saved");
     }
   });
+  dirty();   // (code review 2026-12-08 #39) edits kept from before this drawing can still be saved
 }
 // A project's own user instructions (its page → User instructions): like Concepts → User's instructions, for this
 // project only. Agents read them with yours (user-data/work/project-instructions/<id>.md beside user-instructions.md).
@@ -2874,8 +2889,11 @@ async function measureFit(key) {
     // again: its box is the picture (the original is kept in media/images/originals/)
     if (f && im && !anim && cropWanted(im, f)) {
       const pad = 0.01, x = Math.max(0, f.x - pad), y = Math.max(0, f.y - pad), box = { x, y, w: Math.min(1 - x, f.w + 2 * pad), h: Math.min(1 - y, f.h + 2 * pad) };
-      const d = await call("POST", `images/${im.id}/crop`, box).catch(() => null);
-      if (d) { Object.assign(im, d); f = await measurePicture(key + `?c=${d.cropped?.times || 1}`); }
+      // (code review 2026-12-08 #40) a quiet request (no red error for something the user didn't do) and a normal
+      // refresh, which waits while the user is typing
+      const d = await fetch(`/api/images/${encodeURIComponent(im.id)}/crop`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(box) })
+        .then((r) => r.ok ? r.json() : null).catch(() => null);
+      if (d) { Object.assign(im, d); refresh(); f = await measurePicture(key + `?c=${d.cropped?.times || 1}`); }
     }
     f = f && FIT_LIMIT(f);
     if (f && im && (im.rig || []).length && !anim) { const rc = await measureReach(im).catch(() => null); if (rc) f.reach = rc; }   // how far its moving parts reach
@@ -3221,7 +3239,9 @@ function openSelPop(sel) {
   const opts = [...sel.options].map((o) => ({ v: o.value, t: o.textContent.trim(), g: o.parentElement.tagName === "OPTGROUP" ? o.parentElement.label : "", dis: o.disabled }));
   const el = document.createElement("div");
   el.className = "sel-pop";
-  el.innerHTML = `<input type="search" class="sel-q" placeholder="Search ${opts.length} choices…" aria-label="Search the choices"><div class="sel-list" role="listbox"></div>`;
+  // (code review 2026-12-08 #43) a combobox for screen readers: the highlighted choice is announced (active descendant)
+  const named = sel.getAttribute("aria-label") || sel.labels?.[0]?.textContent?.trim() || "the choices";
+  el.innerHTML = `<input type="search" class="sel-q" placeholder="Search ${opts.length} choices…" aria-label="Search ${esc(named)}" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="sel-pop-list"><div class="sel-list" id="sel-pop-list" role="listbox" aria-label="${esc(named)}"></div>`;
   (sel.closest("dialog") || document.body).appendChild(el);
   const r = sel.getBoundingClientRect(), below = window.innerHeight - r.bottom;
   Object.assign(el.style, { left: `${Math.max(6, Math.min(r.left, window.innerWidth - Math.max(r.width, 260) - 6))}px`, minWidth: `${Math.max(r.width, 260)}px`,
@@ -3234,7 +3254,8 @@ function openSelPop(sel) {
     at = Math.max(0, Math.min(at, shown.length - 1));
     let g = null;
     list.innerHTML = shown.map((o, i) => { const head = o.g !== g ? `<div class="sel-g">${esc(o.g)}</div>` : ""; g = o.g;
-      return `${o.g ? head : ""}<div class="sel-o ${o.v === sel.value ? "cur" : ""} ${i === at ? "at" : ""} ${o.dis ? "dis" : ""}" role="option" data-i="${i}">${esc(o.t) || "&nbsp;"}</div>`; }).join("") || `<div class="sel-none muted">${NOTHING}</div>`;
+      return `${o.g ? head : ""}<div class="sel-o ${o.v === sel.value ? "cur" : ""} ${i === at ? "at" : ""} ${o.dis ? "dis" : ""}" role="option" id="sel-pop-o${i}" aria-selected="${i === at}" ${o.dis ? `aria-disabled="true"` : ""} data-i="${i}">${esc(o.t) || "&nbsp;"}</div>`; }).join("") || `<div class="sel-none muted">${NOTHING}</div>`;
+    if (shown.length) q.setAttribute("aria-activedescendant", `sel-pop-o${at}`); else q.removeAttribute("aria-activedescendant");
     list.querySelector(".at")?.scrollIntoView({ block: "nearest" });
   };
   const pick = (o) => { if (!o || o.dis) return; closeSelPop(); if (sel.value !== o.v) { sel.value = o.v; sel.dispatchEvent(new Event("input", { bubbles: true })); sel.dispatchEvent(new Event("change", { bubbles: true })); } sel.focus(); };
@@ -3750,11 +3771,12 @@ function wireMovesPanel(root, x, opts = {}) {
       // (2026-12-01) the catalog's movements made for other parts: one can be the start of the new one (its steps copied, to
       // point at this picture's parts)
       const others = (S.movements || []).filter((m) => !m.action && moveType(m) === type && !moveFitsAll(m, parts, x.tags || [])), from = MV.newFrom ? movementOf(MV.newFrom) : null;
-      sel.innerHTML = `<div class="row between"><b>A new movement</b><button type="button" class="ghost small mv-back">Cancel</button></div><div class="muted" style="font-size:12px">It goes into Catalog → Templates → Movements first (so any picture can use it), then onto this one. It plays above as you change it.</div>
+      sel.innerHTML = `<div class="mv-new-box"><div class="row between"><b>A new movement</b><button type="button" class="ghost small mv-back">Cancel</button></div><div class="muted" style="font-size:12px">It goes into Catalog → Templates → Movements first (so any picture can use it), then onto this one. It plays above as you change it.</div>
         ${others.length ? `<details class="mv-others" ${MV.newFrom ? "open" : ""}><summary>Start from a movement made for other parts (${others.length})</summary><div class="muted" style="font-size:12px;margin:4px 0">Each moves a part this picture doesn't have (✕; it has ${esc(parts.join(", "))}). Pick one to copy its steps, then point those at its own parts.</div>
           <div class="mv-pick">${others.map((m) => `<button type="button" class="mv-card ${MV.newFrom === m.id ? "on" : ""}" data-from="${esc(m.id)}"><b>${esc(m.name)}</b><span class="muted">${esc(short(m.description || "", 80))}</span><span class="muted" style="font-size:11px">${moveParts(m).map((p) => `${p === "whole" || parts.includes(p) ? "✓" : "✕"} ${esc(p)}`).join(" · ")}</span></button>`).join("")}</div></details>` : ""}
-        ${movementForm(from ? { name: `${from.name} (for this)`.slice(0, 40), description: from.description || "", steps: structuredClone(from.steps || []), when: from.when, ...(from.once ? { once: true } : {}) } : { steps: [{ part: parts.find((p) => !p.startsWith("mouth")) || parts[0] || "head", kind: "swing" }] })}<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="small mv-new-save">Save to the catalog and add</button></div>`;
-      wireMovementForm(sel, () => { clearTimeout(drawSel.t); drawSel.t = setTimeout(play, 400); });
+        ${movementForm(from ? { name: `${from.name} (for this)`.slice(0, 40), description: from.description || "", steps: structuredClone(from.steps || []), when: from.when, ...(from.once ? { once: true } : {}) } : { steps: [{ part: parts.find((p) => !p.startsWith("mouth")) || parts[0] || "head", kind: "swing" }] })}<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="small mv-new-save">Save to the catalog and add</button></div></div>`;
+      // (code review 2026-12-08 #41) wired on the box just drawn: wiring the lasting panel again on every drawing made ＋ A step add two or three
+      wireMovementForm($(".mv-new-box", sel), () => { clearTimeout(drawSel.t); drawSel.t = setTimeout(play, 400); });
       return;
     }
     const isAct = !MV.sel.startsWith("c"), c = isAct ? (st.moves[MV.sel] || {}) : st.custom[Number(MV.sel.slice(1))];
@@ -3910,7 +3932,7 @@ function editSite(x, kind = "video", medium = "") {
     if (x) body.id = x.id;
     if (!["scoring", "background-removal"].includes(body.kind)) delete body.media;
     const page = connPageOf(body);   // show it in its own part of Connections
-    const was = x && { id: x.id, name: x.name, url: x.url, note: x.note || "", plan: x.plan, kind: siteKind(x), type: x.type || "website", test: x.test || "", domains: (x.domains || []).join(", ") };
+    const was = x && { id: x.id, name: x.name, url: x.url, note: x.note || "", plan: x.plan, kind: siteKind(x), type: x.type || "website", test: x.test || "", domains: (x.domains || []).join(", "), ...(x.media ? { media: x.media } : {}) };   // (code review 2026-12-08 #7) its "Works on" too
     let sid = x?.id;
     const saved = await act(x ? `Edited the site “${x.name}”` : `Added the site “${body.name}”`,
       async () => { const d = await call("POST", "sites", sid ? { ...body, id: sid } : body); sid = d.id; return d; },
@@ -3923,7 +3945,7 @@ function editSite(x, kind = "video", medium = "") {
   $('#modal-body [name="type"]').onchange = (e) => { $("#modal-body .api-only").hidden = e.target.value !== "api"; };
   $('#modal-body [name="kind"]').addEventListener("change", (e) => { $("#modal-body .site-media").hidden = !["scoring", "background-removal"].includes(e.target.value); });
   $("#site-del")?.addEventListener("click", async () => {
-    if (!confirm(`Remove "${x.name}"?`)) return;
+    if (!confirm(`Remove "${x.name}"? It moves to Recently deleted (⚙ ▾), where you can bring it back.`)) return;
     await call("DELETE", `sites/${x.id}`).then(() => $("#modal").close()).catch(() => {});
   });
 }
@@ -5026,7 +5048,9 @@ function wireThumb(r) {
   if (!box || !$("#th-t")) return;   // not built yet: nothing to wire
   const v = () => $(".final video");
   $("#th-t").oninput = (e) => { $("#th-tv").textContent = secs(e.target.value) + " s"; if (v()) v().currentTime = Number(e.target.value); };
-  const step = (label, run) => act(label, run, async () => { await call("DELETE", `reels/${r.id}/thumbnail`); }, pagePath()).catch(() => {});
+  // (code review 2026-12-08 #8) undo brings back the thumbnail it replaced (kept in Recently deleted), or removes it when there was none
+  const step = (label, run) => { let was = null; return act(label, async () => { const d = await run(); was = d?.thumb_was || null; return d; },
+    async () => { if (was) await call("POST", "bin/restore", { ids: [was] }).then((d) => { if (d.failed?.length) throw new Error(d.failed[0].error); }); else await call("DELETE", `reels/${r.id}/thumbnail`); }, pagePath()).catch(() => {}); };
   $("#th-frame").onclick = () => step(`Set the YouTube thumbnail of “${short(r.title)}” to a frame`, () => call("POST", `reels/${r.id}/thumbnail`, { frame: Number($("#th-t").value) }));
   $("#th-tpl")?.addEventListener("click", () => step(`Made the YouTube thumbnail of “${short(r.title)}” from the project's template`, () => call("POST", `reels/${r.id}/thumbnail`, { project: true })));
   onFiles($("#th-file"), ([f]) => f && step(`Uploaded a YouTube thumbnail for “${short(r.title)}”`, () => upload(`reels/${r.id}/thumbnail/upload`, f)));
@@ -6610,7 +6634,10 @@ const CARD_KINDS = {
     added: (box, name, whose) => [`Added the video card “${name}” to ${whose}`, { name }],
     renamed: (x) => `Renamed the video card “${x.name}”`,
     // a video card is taken off at once, and Undo puts it back
-    remove: (x, path) => confirm(`Remove the card “${x.name}”? Its video stays in Catalog → Videos; scenes that name it lose their background video.`) && act(`Removed the video card “${x.name}”`, () => call("DELETE", `${path}/${x.id}`), () => call("POST", path, { ...x, id: undefined })).catch(() => {}),
+    // (code review 2026-12-08 #9) undo restores the Recently deleted item the remove made: the same card, back in the scenes that showed it
+    remove: (x, path) => { let bin = null; return confirm(`Remove the card “${x.name}”? Its video stays in Catalog → Videos; scenes that name it lose their background video.`) && act(`Removed the video card “${x.name}”`,
+      async () => { const d = await call("DELETE", `${path}/${x.id}`); bin = d?.bin || null; return d; },
+      async () => { if (!bin) throw new Error("it isn't in Recently deleted any more"); const d = await call("POST", "bin/restore", { ids: [bin] }); if (d.failed?.length) throw new Error(d.failed[0].error); }).catch(() => {}); },
     wire: (card, x, path, save) => {
       $(".vc-pick", card).onclick = async () => {
         const v = await pickVideo(`A video for “${x.name}”`, x.video || "");
@@ -6979,7 +7006,7 @@ function writingDesk(r) {
     const k = e.key.toLowerCase();
     if ((e.metaKey || e.ctrlKey) && k === "z") { e.preventDefault(); e.stopPropagation(); e.shiftKey ? redo() : undo(); }
     if ((e.metaKey || e.ctrlKey) && k === "y") { e.preventDefault(); e.stopPropagation(); redo(); }
-    if (e.key === "Tab") { e.preventDefault(); insert("    "); }
+    if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); insert("    "); }   // (code review 2026-12-08 #43) Shift+Tab moves on, out of the desk
   });
   $(".wd-undo", root).onclick = undo; $(".wd-redo", root).onclick = redo;
 
@@ -7051,7 +7078,14 @@ function writingDesk(r) {
 
 function renderReel(light) {
   const r = reelFull(light.id);
-  if (!r) { $("#main").innerHTML = `<div class="empty">Loading “${esc(light.title)}”…</div>`; return; }
+  if (!r) {
+    const failed = FULL_FAILED.get("reels" + light.id);
+    $("#main").innerHTML = failed ? `<div class="empty">“${esc(light.title)}” couldn't be loaded (${esc(failed.why)}). <button type="button" class="btn reel-retry">⟳ Retry</button></div>`
+      : `<div class="empty">Loading “${esc(light.title)}”…</div>`;
+    const again = $(".reel-retry");
+    if (again) again.onclick = () => { FULL_FAILED.delete("reels" + light.id); again.disabled = true; again.textContent = "Loading…"; loadFull("reels", light.id, REELS_FULL); };
+    return;
+  }
   const p = reelProject(r) || { id: "", name: "?" };
   const site = siteOf(p.site);
   const scriptOnly = r.stage === "script";
@@ -7602,7 +7636,7 @@ function voiceMoreBox(r, c, first) {
   const row = (x, k) => { const after = !x.start || x.start === "after", known = after || groups.some(([, xs]) => xs.some(([w]) => w === x.start));
     return `<div class="vm-row" data-k="${k}"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
       <span class="vm-n">${k + 2}</span>
-      <select class="vm-audio" aria-label="Its audio" style="width:auto;max-width:260px">${auds.map((a) => `<option value="${esc(a.id)}" ${a.id === x.audio ? "selected" : ""}>${esc(a.name)} · ${esc(secs(a.duration || 0))} s</option>`).join("")}</select>
+      <select class="vm-audio" aria-label="Its audio" style="width:auto;max-width:260px">${auds.some((a) => a.id === x.audio) ? "" : `<option value="" selected disabled>⚠ Its audio is gone (Recently deleted?)</option>`}${auds.map((a) => `<option value="${esc(a.id)}" ${a.id === x.audio ? "selected" : ""}>${esc(a.name)} · ${esc(secs(a.duration || 0))} s</option>`).join("")}</select>
       <button type="button" class="mini-btn vm-play" data-tip="Listen" aria-label="Listen">▶</button><span class="grow"></span>
       <button type="button" class="mini-btn vm-change" aria-pressed="${`${c.id}:${k}` in VM_WAY}" aria-label="Change this piece's voice" data-tip="${`${c.id}:${k}` in VM_WAY ? "Close" : "Change its voice: make it, upload one or record one"}">✎</button>
       <button type="button" class="mini-btn vm-del" data-tip="Take this piece off" aria-label="Take this piece off">${ICON.cross}</button></div>
@@ -7624,7 +7658,8 @@ function wireVoiceMore(k) {
   const read = () => $$(".vm-row:not([data-draft]):not(.vo-main)", el).map((row) => { const start = $(".vm-start", row).value, off = Number($(".vm-off", row).value) || 0, text = $(".vm-text", row).value.trim();
     return { audio: $(".vm-audio", row).value, start, ...(off ? { offset: Math.max(start === "after" ? 0 : -5, Math.min(30, off)) } : {}), ...(text ? { text } : {}) }; });
   $(".vm-add", el)?.addEventListener("click", () => {   // (2026-12-08) a new piece starts as a draft: its words and the three ways (or pick one of your audios once it's added)
-    const auds = (S.audio || []).filter((a) => a.kind === "voice"), used = new Set([c.voice?.audio, ...(c.voice_more || []).map((x) => x.audio)]);
+    // (code review 2026-12-08 #20) never a scene's own voice or piece (they carry its clip): only a voiceover of yours
+    const auds = (S.audio || []).filter((a) => a.kind === "voice" && !a.clip && !a.reel), used = new Set([c.voice?.audio, ...(c.voice_more || []).map((x) => x.audio)]);
     const a = auds.find((x) => !used.has(x.id));
     if (a && !VM_DRAFT[c.id]) return save([...voiceMoreList(c), { audio: a.id, start: "after", offset: 0.3 }], "Added a voice piece");
     VM_DRAFT[c.id] = { text: "" }; VM_WAY[`${c.id}:${(c.voice_more || []).length}`] = "generate"; KEEP_OPEN.add("cs-voice"); render();
@@ -9641,6 +9676,28 @@ function posLayers(parts, part) {
 }
 // hidden until shown: a layer that's a part's position other than its first (ps-mouth-open, ps-eyes-wide, ps-brows-angry…)
 const posHidden = (layer) => (S.aspects || []).some((a) => a.positions?.length > 1 && layer.startsWith(a.id + "-") && a.positions.slice(1).some((p) => `${a.id}-${p.id}` === layer));
+// (code review 2026-12-08 #33) A drawing's own <style> applies only to that drawing: every selector is put under a
+// class on its <svg> (a leading "svg" becomes that svg itself), "#id" and url(#id) follow the new ids. Two characters
+// exported with the same .cls-1 keep their own colours, and a gradient named in the style text is still found.
+function scopeSvgStyles(doc, svg, prefix, ids) {
+  const styles = [...doc.querySelectorAll("style")];
+  if (!styles.length || typeof CSSStyleSheet !== "function") return;
+  const scope = `rs-${prefix}`.replace(/[^A-Za-z0-9_-]/g, "_");
+  svg.classList.add(scope);
+  const newId = (s) => s.replace(/#(-?[A-Za-z_][\w-]*)/g, (m, k) => ids.has(k) ? `#${CSS.escape(ids.get(k))}` : m);
+  const one = (sel) => { sel = newId(sel.trim()); return /^svg(?![\w-])/i.test(sel) ? `svg.${scope}${sel.slice(3)}` : `.${scope} ${sel}`; };
+  const fix = (rules) => [...rules].forEach((r) => {
+    if (r.selectorText != null) r.selectorText = r.selectorText.split(/,(?![^(]*\))/).map(one).join(", ");
+    if (r.cssRules && !(r instanceof CSSKeyframesRule)) fix(r.cssRules);
+  });
+  styles.forEach((st) => {
+    const sheet = new CSSStyleSheet();
+    try { sheet.replaceSync(st.textContent); } catch { st.remove(); return; }
+    fix(sheet.cssRules);
+    st.textContent = [...sheet.cssRules].map((r) => r.cssText).join("\n")
+      .replace(/url\(\s*["']?#([^)"'\s]+)["']?\s*\)/g, (m, k) => ids.has(k) ? `url("#${ids.get(k)}")` : m);
+  });
+}
 function rigSvg(code, prefix, align = "xMidYMax meet") {
   const doc = new DOMParser().parseFromString(code, "image/svg+xml"), svg = doc.documentElement;
   if (svg.nodeName !== "svg" || doc.querySelector("parsererror")) return null;
@@ -9661,6 +9718,7 @@ function rigSvg(code, prefix, align = "xMidYMax meet") {
     if (/(^|:)href$/.test(a.name) && v.startsWith("#") && ids.has(v.slice(1))) v = "#" + ids.get(v.slice(1));
     if (v !== a.value) el.setAttribute(a.name, v);
   }));
+  scopeSvgStyles(doc, svg, prefix, ids);
   doc.querySelectorAll(`[id^="${prefix}-ps-"]`).forEach((el) => {
     const part = el.id.slice(prefix.length + 4);
     parts.push(part);
@@ -11579,6 +11637,16 @@ function wireModalFrame(body) {
   ["input", "change"].forEach((ev) => body.addEventListener(ev, (e) => {
     if (!e.target.closest("[data-nodirty], [type=search], [readonly], .we-tabs, .list-bar")) MODAL.dirty = true;
   }));
+  // (code review 2026-12-08 #42) Enter in a text or number box presses the pop-up's Save (the browser pressed its first
+  // button, often Cancel); with no Save there, Enter does nothing. A box that uses Enter itself (tags…) stops it first.
+  body.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || e.defaultPrevented || e.isComposing || e.shiftKey || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!e.target.matches?.("input:not([type]), input[type=text], input[type=number]")) return;
+    e.preventDefault();
+    const btn = modalSaveButton();
+    if (!btn) return;
+    if (btn.type === "submit" && btn.form === body) body.requestSubmit(btn); else btn.click();
+  });
 }
 wireModalFrame($("#modal-body"));
 $("#modal").addEventListener("close", () => { if (!$("#modal").open) MODAL.dirty = false; });
@@ -11839,7 +11907,7 @@ $$("[data-menu]").forEach((b) => b.onclick = () => {
 // Deleting in the studio moves the files into user-data/work/bin/; they stay there until deleted for good here.
 const BIN_KIND = { project: ["📁", "Project"], video: ["🎬", "Video"], clip: ["🎞", "Scene"], image: ["🖼", "Image"], "catalog-video": ["📹", "Catalog video"], audio: ["🎵", "Audio"], idea: ["💡", "Idea"],
   instruction: ["📋", "Instruction"], style: ["🎨", "Creation style"], card: ["🖼", "Image card"], watermark: ["💧", "Watermark"], template: ["▤", "Template"], block: ["🧩", "Motion block"],
-  guide: ["📖", "Guide"], movement: ["🕺", "Movement"], aspect: ["🦴", "Movable part"], file: ["📄", "File"], "video-card": ["📹", "Video card"], library: ["#️⃣", "Caption / hashtag card"], "local-model": ["🖥", "Local model"], "idea-picture": ["💡", "Idea picture"] };
+  guide: ["📖", "Guide"], movement: ["🕺", "Movement"], aspect: ["🦴", "Movable part"], file: ["📄", "File"], "video-card": ["📹", "Video card"], library: ["#️⃣", "Caption / hashtag card"], "local-model": ["🖥", "Local model"], "idea-picture": ["💡", "Idea picture"], site: ["🌐", "Site"], "voice-preset": ["🎙", "Voice preset"], thumbnail: ["🖼", "Thumbnail"], "post-save": ["🎞", "Post production video"] };
 async function binDialog(keep = {}) {
   const d = await call("GET", "bin").catch(() => null);
   if (!d) return;

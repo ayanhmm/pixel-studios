@@ -298,8 +298,11 @@ final class VoiceStudio {
             String m = q.method();
             if (m.equals("GET") && p.size() == 2) return Api.Resp.ok(U.obj("voices", all));
             if (m.equals("DELETE") && p.size() == 3) {
-                if (!all.removeIf(v -> U.str(v, "id").equals(p.get(2)))) return Api.Resp.err(404, "There's no voice " + p.get(2) + ".");
+                Map<String, Object> gone = all.stream().filter(v -> U.str(v, "id").equals(p.get(2))).findFirst().orElse(null);
+                if (gone == null) return Api.Resp.err(404, "There's no voice " + p.get(2) + ".");
+                all.remove(gone);
                 Store.writeJson(voicesFile(), U.obj("voices", all));
+                Bin.put("voice-preset", U.str(gone, "name"), List.of(), U.obj("voice", gone));   // (code review 2026-12-08 #7) to Recently deleted
                 return Api.Resp.ok(U.obj("voices", all));
             }
             if (!m.equals("POST") || p.size() != 2) return null;

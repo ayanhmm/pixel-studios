@@ -29,6 +29,8 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
     public Player3dAddOn() {}
 
     static final long MAX_MODEL = 60_000_000;
+    /** (code review 2026-12-08 #35) What the scene renderer takes in one request (hyperframes-render/serve.js). */
+    static final long RENDER_MAX = 20_000_000;
     static Path modelsDir() { return Layout.dir("images").resolve("models"); }
 
     @Override public boolean isUpload(String method, List<String> parts) {
@@ -79,7 +81,12 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
                 Files.createDirectories(modelsDir());
                 Path dst = modelsDir().resolve(U.slug(name, "model") + "-" + U.hex(3) + ext);
                 Files.move(q.upload(), dst, StandardCopyOption.REPLACE_EXISTING);
-                return Api.Resp.ok(U.obj("file", Store.udRel(dst), "bytes", Files.size(dst)));
+                Map<String, Object> ok = U.obj("file", Store.udRel(dst), "bytes", Files.size(dst));
+                long packed = b64(dst).length();   // (code review 2026-12-08 #35) as it goes inside a scene to render
+                if (packed > RENDER_MAX * 3 / 4)
+                    ok.put("warning", "This model is " + mb(packed) + " MB packed for rendering, and a scene's renderer takes " + mb(RENDER_MAX)
+                            + " MB in all: it previews, but a scene with it " + (packed > RENDER_MAX ? "can't" : "may not") + " be made. A smaller model (fewer polygons, smaller textures) renders.");
+                return Api.Resp.ok(ok);
             } finally { if (q.upload() != null) Files.deleteIfExists(q.upload()); }
         }
         if (q.is("POST", "3d-player", "models")) {
@@ -109,14 +116,19 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
                     if (variant.equals("new")) {
                         String bad = Variants.nameError(old, title, "");
                         if (bad == null && Variants.list(old).size() >= Variants.MAX) bad = "At most " + Variants.MAX + " variants a picture.";
-                        if (bad != null) { Files.deleteIfExists(out); Files.deleteIfExists(glb); return Api.Resp.err(400, bad); }
+                        // (code review 2026-12-08 #7) the request's .glb only when nothing uses it (an API call can name another picture's model)
+                        if (bad != null) { Files.deleteIfExists(out); if (!modelInUse(file)) Files.deleteIfExists(glb); return Api.Resp.err(400, bad); }
                         v = Variants.add(old, title, Store.udRel(out), "3d model");
                     } else {
                         v = Variants.byId(old, variant);
                         if (v == null) { Files.deleteIfExists(out); return Api.Resp.err(404, "No such variant of that model."); }
                         Path oldPoster = Config.UD.resolve(U.str(v, "file")).normalize(), oldGlb = Config.UD.resolve(U.str(v, "model")).normalize();
                         v.put("file", Store.udRel(out));
-                        dropReplaced(oldPoster, oldGlb, glb);
+                        v.put("model", file);
+                        if (b.get("meta") instanceof Map<?, ?> m) v.put("model_meta", U.map(m));
+                        Variants.save(old);
+                        dropReplaced(oldPoster, oldGlb, glb, title);   // (code review 2026-12-08 #7) after the new record is saved
+                        return Api.Resp.ok(Library.imageOut(old));
                     }
                     v.put("model", file);
                     if (b.get("meta") instanceof Map<?, ?> m) v.put("model_meta", U.map(m));
@@ -129,8 +141,8 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
                     Transparency.note(old, out);
                     if (Boolean.TRUE.equals(b.get("rename"))) old.put("name", title);
                     if (b.get("meta") instanceof Map<?, ?> m) old.put("model_meta", U.map(m));
-                    dropReplaced(oldPoster, oldGlb, glb);
                     Library.saveImageAndIndex(old);
+                    dropReplaced(oldPoster, oldGlb, glb, U.str(old, "name"));   // (code review 2026-12-08 #7) after the new record is saved
                     return Api.Resp.ok(Library.imageOut(old));
                 }
                 e = Library.addImage(title, Store.udRel(out), "3d model", tags);
@@ -148,10 +160,22 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
         return null;
     }
 
-    /** A model made again: the poster and the .glb it replaces go (only files in their own folders, and never the new .glb). */
-    private static void dropReplaced(Path oldPoster, Path oldGlb, Path glb) throws IOException {
-        if (oldPoster.startsWith(Layout.dir("images").resolve("library").normalize())) Files.deleteIfExists(oldPoster);
-        if (oldGlb.startsWith(modelsDir().normalize()) && !oldGlb.equals(glb)) Files.deleteIfExists(oldGlb);
+    /** A model made again: the poster and the .glb it replaces go to Recently deleted (code review 2026-12-08 #7; only files
+     *  in their own folders, never the new .glb, nor one another picture or variant still uses). */
+    private static void dropReplaced(Path oldPoster, Path oldGlb, Path glb, String name) {
+        List<Path> out = new ArrayList<>();
+        if (oldPoster.startsWith(Layout.dir("images").resolve("library").normalize()) && !modelInUse(Store.udRel(oldPoster))) out.add(oldPoster);
+        if (oldGlb.startsWith(modelsDir().normalize()) && !oldGlb.equals(glb) && !modelInUse(Store.udRel(oldGlb))) out.add(oldGlb);
+        if (!out.isEmpty()) Bin.put("file", "Earlier 3D model of “" + name + "”", out, U.obj());
+    }
+
+    /** A picture's or variant's file or model is this path (inside user-data). */
+    private static boolean modelInUse(String rel) {
+        for (Map<String, Object> e : Store.IMAGES.values()) {
+            if (rel.equals(U.str(e, "model")) || rel.equals(U.str(e, "file"))) return true;
+            for (Map<String, Object> v : U.maps(e.get("variants"))) if (rel.equals(U.str(v, "model")) || rel.equals(U.str(v, "file"))) return true;
+        }
+        return false;
     }
 
     // ---------------------------------------------------------------------------------------------------- inside a scene
@@ -180,8 +204,14 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
         models.append('}');
         String b64 = "{\"three\":\"" + b64(page.resolve("vendor/three.module.js")) + "\",\"gltf\":\"" + b64(page.resolve("vendor/GLTFLoader.js")) + "\",\"bgu\":\"" + b64(page.resolve("vendor/BufferGeometryUtils.js")) + "\"}";
         String runtime = Files.readString(page.resolve("ps3d.js")).replace("</script", "<\\/script");
+        long total = (long) models.length() + b64.length() + runtime.length() + out.length();   // (code review 2026-12-08 #35)
+        if (total > RENDER_MAX)
+            throw new IOException("the scene's 3D characters are too big to render together (" + mb(total) + " MB packed; the renderer takes " + mb(RENDER_MAX)
+                    + " MB). Use a smaller model (fewer polygons, smaller textures) or fewer 3D characters in this scene.");
         return out + "\n<script>" + runtime + "</script>\n<script>PS3D.boot(" + b64 + "," + models + ");</script>";
     }
+
+    private static String mb(long bytes) { return String.format(java.util.Locale.ROOT, "%.1f", bytes / 1e6); }
 
     /** A file squeezed (gzip) and written as base64: the renderer takes at most 20 MB, and a dressed character is 4 to 6 MB. */
     private static String b64(Path f) throws IOException {

@@ -23,6 +23,7 @@ public final class DrawingDeskAddOn implements AddOns.Server {
 
     static final String SHAPES = "user-readymade-shapes";
     static final long MAX_PACK = 20_000_000;
+    static final String VIEWBOX = "-?[0-9.]+([ ,]+-?[0-9.]+){3}";   // a viewBox: four numbers
 
     @Override public Api.Resp route(Api.Req q) {
         if (!q.method().equals("GET") || !q.parts().equals(List.of("drawing-desk", "packs"))) return null;
@@ -52,11 +53,15 @@ public final class DrawingDeskAddOn implements AddOns.Server {
                 for (Map<String, Object> s : U.maps(c.get("shapes"))) {
                     String svg = U.str(s, "svg").strip();
                     if (!svg.matches("(?is)<svg[\\s>].*</svg>")) { problems.add("“" + file + "” → " + U.str(c, "name") + " → " + U.str(s, "name") + ": its svg isn't an SVG"); continue; }
+                    // (code review 2026-12-08 #32) a shared pack is cleaned like any SVG put into the page (no scripts, handlers or outside links)
+                    try { svg = Images.cleanSvg(svg); } catch (IllegalArgumentException bad) { problems.add("“" + file + "” → " + U.str(c, "name") + " → " + U.str(s, "name") + ": " + bad.getMessage()); continue; }
                     Map<String, Object> o = U.obj("name", U.str(s, "name"), "svg", svg);
                     if (U.truthy(s, "own_view")) o.put("own_view", true);
                     shapes.add(o);
                 }
-                cats.add(U.obj("name", U.str(c, "name"), "viewBox", U.str(c, "viewBox"), "shapes", shapes));
+                String vb = U.str(c, "viewBox").strip();   // only numbers (it's written into the page as an attribute)
+                if (!vb.matches(VIEWBOX)) { if (!vb.isEmpty()) problems.add("“" + file + "” → " + U.str(c, "name") + ": its viewBox is four numbers"); vb = ""; }
+                cats.add(U.obj("name", U.str(c, "name"), "viewBox", vb, "shapes", shapes));
             }
             packs.add(U.obj("file", file, "name", U.truthy(m, "name") ? U.str(m, "name") : file.replaceFirst("(?i)\\.json$", ""), "for", U.list(m.get("for")),
                     "order", m.get("order") instanceof Number n ? n : 50L, "categories", cats));

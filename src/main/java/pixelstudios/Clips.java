@@ -190,10 +190,11 @@ final class Clips {
                     }
                     if (badScene != null) return Api.Resp.err(400, "Scene: " + badScene);
                     String saidBefore = Voice.said(clip);
+                    Map<String, String> followersBefore = Voice.followers(reel, clip);   // (code review 2026-12-08 #21) the scenes after it speaking with "the same voice"
                     Scenes.applyScene(clip, body);   // narration, on-screen text, camera, length, maker
                     for (String k : List.of("prompt", "crop", "description", "brand", "edit", "name", "image_refs")) if (body.containsKey(k)) clip.put(k, body.get(k));
                     if (body.containsKey("voice_pick")) { if (U.str(body, "voice_pick").isEmpty()) clip.remove("voice_pick"); else clip.put("voice_pick", U.str(body, "voice_pick")); }
-                    if (body.containsKey("voice_more")) { List<Object> vm = body.get("voice_more") == null ? List.of() : U.list(body.get("voice_more")); if (vm.isEmpty()) { clip.remove("voice_more"); clip.remove("voice_times"); } else clip.put("voice_more", new ArrayList<>(vm)); }
+                    if (body.containsKey("voice_more")) { List<Object> vm = body.get("voice_more") == null ? List.of() : U.list(body.get("voice_more")); if (vm.isEmpty()) { clip.remove("voice_more"); clip.remove("voice_times"); } else { clip.put("voice_more", new ArrayList<>(vm)); VoiceMore.pruneTimes(clip); } }
                     // (2026-12-01) its voice is made again (at Compile, or making every scene) only when this is on; it goes off once it's made
                     if (body.containsKey("voice_remake")) { if (Boolean.TRUE.equals(body.get("voice_remake"))) clip.put("voice_remake", true); else clip.remove("voice_remake"); }
                     // (2026-12-01) what it says changed (its words, lines, emotion, speed, pause or voice) and it has a voice: Needs
@@ -201,6 +202,7 @@ final class Clips {
                     // (2026-12-02) a recorded or uploaded voice is never remade by a model because the words changed: its
                     // Voice tab says to time its words again (or to record it again)
                     else if (clip.get("voice") instanceof Map<?, ?> vm && !List.of("upload", "recording").contains(String.valueOf(vm.get("source"))) && !saidBefore.equals(Voice.said(clip))) clip.put("voice_remake", true);
+                    Voice.remakeFollowers(reel, clip, followersBefore);
                     if (body.containsKey("images")) {   // empty or null = the story's pictures again
                         Map<String, Object> pics = Templates.cleanPictures(body.get("images"));
                         if (pics.isEmpty()) clip.remove("images"); else clip.put("images", pics);

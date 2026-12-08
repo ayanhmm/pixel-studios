@@ -221,6 +221,18 @@ final class Media {
         } catch (RuntimeException e) { return new int[]{0, 0}; }
     }
 
+    /** Width and height as the video is shown, after its rotation (a phone's portrait clip is stored 1920×1080 with a
+     *  90° tag, and ffmpeg turns its frames): {0, 0} when it can't be read. Code review 2026-12-08 #18 (the film editor). */
+    static int[] shownDims(Path p) {
+        try {
+            String[] bits = probe(p, "stream=width,height:stream_tags=rotate:stream_side_data=rotation", "v:0").strip().split("[,\\s]+");
+            int w = Integer.parseInt(bits[0].strip()), h = Integer.parseInt(bits[1].strip());
+            for (int i = 2; i < bits.length; i++)
+                if (bits[i].matches("-?\\d+(\\.\\d+)?") && Math.abs(Math.round(Double.parseDouble(bits[i]))) % 180 == 90) return new int[]{h, w};
+            return new int[]{w, h};
+        } catch (RuntimeException e) { return new int[]{0, 0}; }
+    }
+
     // ------------------------------------------------------------ clips
     /**
      * Store a video as this clip's original and crop it. Call under the lock. It's filed under a readable name:

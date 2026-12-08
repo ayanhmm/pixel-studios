@@ -110,7 +110,7 @@ public final class WatermarksAddOn implements AddOns.Server, AddOns.Watermarks {
         if (q.method().equals("POST") && parts.size() == 3 && parts.get(2).equals("image")) {
             if (q.upload() == null || !Images.EXT.contains(Main.ext(Path.of(q.filename())))) return Api.Resp.err(400, "Choose a picture (a PNG with a see-through background works best).");
             String saved = Images.saveTo(Brand.picturesDir(), q.upload(), q.filename(), U.str(w, "name"), 1080);
-            Images.delete(U.str(w, "image"));   // a new picture replaces the old one (a new file; nothing is renamed)
+            Images.toBin(U.str(w, "image"), "Earlier picture of the watermark “" + U.str(w, "name") + "”");   // a new picture replaces the old one (a new file; the old one to Recently deleted: code review 2026-12-08 #7)
             w.put("image", saved);
             w.put("kind", "picture");
             Store.writeJson(Brand.path(U.str(w, "id")), w);
@@ -177,7 +177,7 @@ public final class WatermarksAddOn implements AddOns.Server, AddOns.Watermarks {
         }
         try {
             String saved = Images.saveTo(Brand.picturesDir(), use, use == tmp ? "mark.png" : src.getFileName().toString(), U.str(w, "name"), 1080);
-            Images.delete(U.str(w, "image"));
+            Images.toBin(U.str(w, "image"), "Earlier picture of the watermark “" + U.str(w, "name") + "”");   // (code review 2026-12-08 #7)
             w.put("image", saved);
             w.put("kind", "picture");
             w.remove("waiting");

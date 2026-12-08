@@ -25,7 +25,8 @@ final class Bin {
     static Path dir() { return Layout.dir("bin"); }
 
     /** Moves these files and folders (the ones that exist, inside user-data/) into the bin as one item. */
-    static void put(String kind, String name, List<Path> paths, Map<String, Object> meta) {
+    /** … and returns the new item's id (null when nothing was moved, so nothing was kept). */
+    static String put(String kind, String name, List<Path> paths, Map<String, Object> meta) {
         String id = "d-" + U.hex(4);
         Path item = dir().resolve(id);
         List<Object> moved = new ArrayList<>();
@@ -45,9 +46,22 @@ final class Bin {
                 Store.touch(abs);
             }
         } catch (IOException e) { System.err.println("Couldn't move into Recently deleted: " + e.getMessage()); }
-        if (moved.isEmpty() && !"card".equals(kind) && !"video-card".equals(kind)) return;   // (a card with no picture of its own is still kept, to restore)
+        if (moved.isEmpty() && !"card".equals(kind) && !"video-card".equals(kind) && !"voice-preset".equals(kind)) return null;   // (a card with no picture of its own is still kept, to restore; a voice preset is only its settings)
         Store.writeJson(item.resolve("item.json"), U.obj("id", id, "kind", kind, "name", name.isBlank() ? kind : name.strip(),
                 "deleted", U.stamp(), "files", moved, "meta", meta == null ? U.obj() : meta));
+        return id;
+    }
+
+    /** Where a file inside user-data/ is now if a bin item holds it (it, or a folder it's in, was deleted), else null.
+     *  (code review 2026-12-08 #29: an upload that ends after its video was deleted keeps its post record there.) */
+    static Path binned(Path original) {
+        String rel = Store.udRel(original.toAbsolutePath().normalize());
+        for (Map<String, Object> x : items())
+            for (Object o : U.list(x.get("files"))) {
+                String f = String.valueOf(o);
+                if (rel.equals(f) || rel.startsWith(f + "/")) return dir().resolve(U.str(x, "id")).resolve("files").resolve(rel);
+            }
+        return null;
     }
 
     /** A file named by its path inside user-data/, or null when there's none. */
@@ -84,7 +98,8 @@ final class Bin {
             if (Files.exists(Config.UD.resolve(String.valueOf(o)))) return "Something new is already where it was (" + o + ").";
         switch (U.str(x, "kind")) {
             case "video" -> { if (!U.str(meta, "project").isEmpty() && !Store.PROJECTS.containsKey(U.str(meta, "project"))) return "Its project is deleted: restore the project first."; }
-            case "clip", "post-save" -> { if (!Store.REELS.containsKey(U.str(meta, "reel"))) return "Its video is deleted: restore the video first."; }
+            case "clip", "post-save", "thumbnail" -> { if (!Store.REELS.containsKey(U.str(meta, "reel"))) return "Its video is deleted: restore the video first."; }
+            case "site" -> { if (Store.CUSTOM_SITES.containsKey(U.str(meta, "id")) || Config.BUILTIN_SITES.containsKey(U.str(meta, "id"))) return "A site with its id is already here."; }   // (code review 2026-12-08 #7)
             case "idea-picture" -> { if (!Store.IDEAS.containsKey(U.str(meta, "idea"))) return "Its idea is deleted: restore the idea first."; }   // (code review 2026-12-08 #6)
             case "card", "video-card" -> { if (!("reel".equals(U.str(meta, "owner")) ? Store.REELS : Store.PROJECTS).containsKey(U.str(meta, "owner_id"))) return "Its " + ("reel".equals(U.str(meta, "owner")) ? "video" : "project") + " is deleted: restore it first."; }
             default -> { }
@@ -124,6 +139,16 @@ final class Bin {
         if (items.stream().noneMatch(o -> U.str(U.map(o), "id").equals(U.str(card, "id")))) items.add(card);
         owner.put(key, items);
         Cards.save(owner, reel);
+        // (code review 2026-12-08 #9) the scenes that showed it as their background show it again (unless they have another one now)
+        for (Map<String, Object> u : U.maps(meta.get("used_by"))) {
+            Map<String, Object> r = Store.REELS.get(U.str(u, "reel"));
+            Map<String, Object> c = r == null ? null : U.maps(r.get("clips")).stream().filter(x -> U.str(x, "id").equals(U.str(u, "clip"))).findFirst().orElse(null);
+            if (c == null || U.truthy(U.map(c.get("bg")), "video")) continue;
+            Map<String, Object> bg = new java.util.LinkedHashMap<>(U.map(c.get("bg")));
+            bg.put("video", U.str(card, "id"));
+            c.put("bg", bg);
+            Store.saveClip(r, c);
+        }
     }
 
     /** Reads what came back into the studio, the way it reads it on start. */
@@ -162,6 +187,26 @@ final class Bin {
                 reel.put("final_stale", U.truthy(reel, "final"));
                 Store.saveReel(reel);
                 Store.touchReel(reel);
+            }
+            case "site" -> {   // (code review 2026-12-08 #7) your own site or open API, as startup reads it
+                Map<String, Object> s = Store.readJson(Store.customSitePath(id));
+                if (s == null) return;
+                Map<String, Object> site = U.clean(s);
+                site.put("custom", true);
+                Store.CUSTOM_SITES.put(id, site);
+            }
+            case "voice-preset" -> {   // (code review 2026-12-08 #7) one of the voice studio's "your voices": back in its list
+                Map<String, Object> v = U.map(meta.get("voice"));
+                Path f = Layout.dir("settings.json").getParent().resolve("voice-studio-voices.json");
+                List<Object> all = new ArrayList<>(U.list(Store.readJson(f, U.obj("voices", List.of())).get("voices")));
+                if (v.isEmpty() || all.stream().anyMatch(o -> U.str(U.map(o), "id").equals(U.str(v, "id")))) return;
+                all.add(v);
+                Store.writeJson(f, U.obj("voices", all));
+            }
+            case "thumbnail" -> {   // (code review 2026-12-08 #8) a video's earlier thumbnail: its thumbnail again (the one it has now goes here)
+                Map<String, Object> reel = Store.REELS.get(U.str(meta, "reel")), t = U.map(meta.get("thumb"));
+                if (reel == null || t.isEmpty()) return;
+                Extras.setThumb(reel, t);
             }
             case "idea-picture" -> {   // (code review 2026-12-08 #6) a picture removed from an idea: back in its pictures
                 Map<String, Object> idea = Store.IDEAS.get(U.str(meta, "idea")), pic = U.map(meta.get("picture"));

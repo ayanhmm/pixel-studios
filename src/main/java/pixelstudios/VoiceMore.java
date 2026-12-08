@@ -101,7 +101,7 @@ final class VoiceMore {
         synchronized (Store.LOCK) {
             Map<String, Object> clip = Store.sceneNow(rid, cid), reel = Store.REELS.get(rid);
             if (clip == null || reel == null) return Api.Resp.err(409, "The scene was deleted meanwhile, so nothing was saved.");
-            if (out.isEmpty()) { clip.remove("voice_more"); clip.remove("voice_times"); } else clip.put("voice_more", out);
+            if (out.isEmpty()) { clip.remove("voice_more"); clip.remove("voice_times"); } else { clip.put("voice_more", out); pruneTimes(clip); }
             if (!clip.containsKey("length") || U.truthy(clip, "length_auto")) {
                 double end = chainEnd(clip);
                 if (end > 0) { clip.put("length", Math.round((end + 0.65) * 10) / 10.0); clip.put("length_auto", true); }   // as the page counts it (sceneSecs): the voice alone is its length + 0.8
@@ -115,6 +115,16 @@ final class VoiceMore {
 
     /** Where its voice ends, the pieces counted one after another (a piece at a moment counted as following the one
      *  before): what an automatic length grows to. The page counts the same way (sceneSecs). */
+    /** (code review 2026-12-08 #22) the page's times of pieces the scene no longer has are dropped: they'd still be mixed in. */
+    static void pruneTimes(Map<String, Object> clip) {
+        if (!(clip.get("voice_times") instanceof List)) return;
+        java.util.Set<String> have = new java.util.HashSet<>();
+        for (Map<String, Object> pc : U.maps(clip.get("voice_more"))) have.add(U.str(pc, "audio"));
+        List<Object> keep = new ArrayList<>();
+        for (Map<String, Object> x : U.maps(clip.get("voice_times"))) if (have.contains(U.str(x, "audio"))) keep.add(x);
+        if (keep.isEmpty()) clip.remove("voice_times"); else clip.put("voice_times", keep);
+    }
+
     static double chainEnd(Map<String, Object> clip) {
         Map<String, Object> v = U.map(clip.get("voice"));
         double end = U.num(v, "duration") > 0 ? U.num(v, "duration") + 0.15 : 0;

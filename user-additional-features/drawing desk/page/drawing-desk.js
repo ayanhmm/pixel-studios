@@ -180,7 +180,8 @@ async function deskPacks() {
   const parse = (svg) => {
     const doc = new DOMParser().parseFromString(svg, "image/svg+xml"), root = doc.documentElement;
     if (root.nodeName !== "svg" || doc.querySelector("parsererror")) return null;
-    return { vb: root.getAttribute("viewBox") || "", parts: [...root.children].filter((g) => g.hasAttribute("data-desk-layer")).map((g) => [g.getAttribute("data-desk-layer"), g.innerHTML]) };
+    const vb = root.getAttribute("viewBox") || "";   // (code review 2026-12-08 #32) only numbers go into the page's markup
+    return { vb: /^-?[\d.]+([ ,]+-?[\d.]+){3}$/.test(vb.trim()) ? vb.trim() : "", parts: [...root.children].filter((g) => g.hasAttribute("data-desk-layer")).map((g) => [g.getAttribute("data-desk-layer"), g.innerHTML]) };
   };
   for (const mode of Object.keys(DESK_PRE)) {
     DESK_PRE[mode] = [...(d.packs || [])].filter((pk) => (pk.for || []).includes(mode)).sort((a, b) => (a.order - b.order) || a.name.localeCompare(b.name))

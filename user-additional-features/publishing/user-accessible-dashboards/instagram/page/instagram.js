@@ -55,6 +55,7 @@
     statsMore: (st) => ({
       cell: st.ig_reels_avg_watch_time != null ? `<div><b>${(st.ig_reels_avg_watch_time / 1000).toFixed(1)} s</b> <span class="muted">avg watch</span></div>` : "",
       info: st.insights_error ? " · views/reach need the <code>instagram_manage_insights</code> permission" : "",
+      below: st.problem ? `<div class="err">Instagram: ${esc(st.problem)}</div>` : "",   // (code review 2026-12-08 #31) this post's own problem
     }),
     scheduleChoice: () => `<span class="muted" style="font-size:12px">Instagram can't schedule through its API, so Pixel Studios posts it then: keep it running.</span>`,
     uploadWhat: () => "public Reel",

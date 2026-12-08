@@ -568,6 +568,8 @@ final class LocalModels {
                 Map<String, Object> ask = U.obj("html", full, "width", w, "height", h, "fps", fps, "duration", duration, "quality", quality);
                 if (!files.isEmpty()) ask.put("files", files);
                 byte[] req = Json.write(ask).getBytes(StandardCharsets.UTF_8);
+                if (req.length > 20_000_000)   // (code review 2026-12-08 #35) the renderer hangs up on more, which only said "Connection reset"
+                    return Api.Resp.err(413, String.format(java.util.Locale.ROOT, "This scene is %.1f MB to send, and %s takes at most 20 MB: use smaller pictures or 3D models in it.", req.length / 1e6, U.str(e, "name")));
                 HttpResponse<byte[]> r = postStoppable(e, "/render", req, 900, () -> Builds.sceneStopped(rid, cid));
                 if (r == null) return Api.Resp.err(409, "Cancelled: you stopped making this scene, so nothing was saved. Its video is as it was.");
                 used(id);

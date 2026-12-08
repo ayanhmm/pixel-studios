@@ -111,6 +111,8 @@ public final class Characters3dAddOn implements AddOns.Server {
                 Map<String, Object> e = Store.IMAGES.get(U.str(q.body(), "id"));
                 if (e == null || !U.truthy(e, "model")) return Api.Resp.err(404, "No such 3D model.");
                 if (!(q.body().get("spec") instanceof Map<?, ?> m)) return Api.Resp.err(400, "Send {id, spec}.");
+                String badSpec = specError(U.map(m));
+                if (badSpec != null) return Api.Resp.err(400, "spec: " + badSpec);
                 String vid = U.str(q.body(), "variant");
                 Map<String, Object> target = vid.isEmpty() || vid.equals(U.str(e, "variant_id")) ? e : Variants.byId(e, vid);
                 if (target == null) return Api.Resp.err(404, "No such variant of that character.");
@@ -122,6 +124,26 @@ public final class Characters3dAddOn implements AddOns.Server {
                 return Api.Resp.ok(Library.imageOut(e));
             }
         }
+        return null;
+    }
+
+    /** (code review 2026-12-08 #32) A character's spec is put back into the builder's page: its sliders are numbers, its
+     *  colours and tints #rrggbb, and no text in it carries markup (&lt; &gt; " &amp; `). Older specs' own keys (outfit…) stay. */
+    static String specError(Map<String, Object> spec) {
+        for (String k : List.of("sliders")) for (var e : U.map(spec.get(k)).entrySet())
+            if (!(e.getValue() instanceof Number n) || !Double.isFinite(n.doubleValue())) return k + "." + e.getKey() + " is a number";
+        for (String k : List.of("colors", "tints")) for (var e : U.map(spec.get(k)).entrySet())
+            if (!String.valueOf(e.getValue()).matches("#[0-9a-fA-F]{6}")) return k + "." + e.getKey() + " is a colour like #a1b2c3";
+        for (Map<String, Object> p : U.maps(spec.get("pieces")))
+            if (p.get("color") != null && !U.str(p, "color").matches("#[0-9a-fA-F]{6}")) return "a piece's color is a colour like #a1b2c3";
+        return plain(spec, 0);
+    }
+
+    private static String plain(Object v, int depth) {
+        if (depth > 6) return "it's nested too deeply";
+        if (v instanceof Map<?, ?> m) { for (var e : m.entrySet()) { String b = plain(String.valueOf(e.getKey()), depth + 1); if (b == null) b = plain(e.getValue(), depth + 1); if (b != null) return b; } return null; }
+        if (v instanceof List<?> l) { for (Object o : l) { String b = plain(o, depth + 1); if (b != null) return b; } return null; }
+        if (v instanceof String s && (s.length() > 200 || s.matches("(?s).*[<>\"&`].*"))) return "its text can't have < > \" & or ` (or be over 200 characters)";
         return null;
     }
 }

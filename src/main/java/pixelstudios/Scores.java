@@ -78,6 +78,8 @@ final class Scores {
         }
         entry.put("sent", U.obj("title", title, "description", description));
         synchronized (Store.LOCK) {
+            // Re-check under the lock (review 2026-12-08 #11): scoring can take minutes, and a deleted item mustn't be written back.
+            if (store(kind).get(id) != item) return Api.Resp.err(409, "It was deleted meanwhile, so the score wasn't saved.");
             List<Object> all = new ArrayList<>(U.list(item.get("accuracy")));
             all.add(0, entry);
             while (all.size() > 10) all.remove(all.size() - 1);

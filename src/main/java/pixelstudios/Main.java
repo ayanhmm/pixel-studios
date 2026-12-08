@@ -100,7 +100,15 @@ public final class Main {
         Store.startAutosave();
         Runtime.getRuntime().addShutdownHook(new Thread(Store::flush));   // Ctrl+C or a normal stop saves what's waiting
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", Config.PORT), 0);
-        server.createContext("/", Main::handle);
+        // (code review 2026-12-08 #44) Requests that change something (POST and the rest) can wait a long time (a build
+        // with wait=1, a scene rendering, a voice or score waiting its turn on a model, the folder window): they run on
+        // their own pool, which grows as needed, so the 16 threads for reading (the page's state, files) are never all
+        // taken, and Save or Cancel always gets a thread. The answers are the same.
+        java.util.concurrent.ExecutorService changes = Executors.newCachedThreadPool(r -> { Thread t = new Thread(r, "request"); t.setDaemon(true); return t; });
+        server.createContext("/", ex -> {
+            String m = ex.getRequestMethod().toUpperCase(Locale.ROOT);
+            if (m.equals("GET") || m.equals("HEAD")) handle(ex); else changes.execute(() -> handle(ex));
+        });
         server.setExecutor(Executors.newFixedThreadPool(16, r -> { Thread t = new Thread(r); t.setDaemon(true); return t; }));
         server.start();
         String url = Config.siteUrl();

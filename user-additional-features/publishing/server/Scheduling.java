@@ -52,6 +52,8 @@ final class Scheduling {
     /** A studio-scheduled post is due: start it, or mark it missed (the studio was closed then). Under the lock. */
     static void postDue(Map<String, Object> reel, String platform, String accountId, OffsetDateTime at, double now) {
         Map<String, Object> rec = Posts.rec(reel, platform, accountId);
+        String state = Model.platformState(reel, platform, accountId);
+        if (state.equals("posted") || state.equals("uploading")) return;   // (code review 2026-12-08 #28) already there: its record stays as it is
         if (now - at.toEpochSecond() > LATE_SECONDS) {
             rec.put("status", "error");
             rec.put("error", "Scheduled for " + Posts.when(at) + ", but Pixel Studios wasn't running then, so nothing was posted. Upload it now or schedule it again.");

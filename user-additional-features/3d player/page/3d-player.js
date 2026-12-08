@@ -26,11 +26,12 @@ async function p3Read(file, view = P3_FRONT) {   // a .glb read on a hidden canv
   const host = document.createElement("div");
   host.style.cssText = "position:fixed;left:-10000px;top:0;width:512px;height:768px";
   document.body.append(host);
+  let stage = null;
   try {
-    const stage = await PS3D.stage(host, { buffer, still: true, view });
+    stage = await PS3D.stage(host, { buffer, still: true, view });
     const i = stage.info;
     return { buffer, poster: stage.poster(512), meta: { view, bones: i.bones, joints: i.joints, clips: i.clips, shapes: i.shapes, units: i.units, aspect: Math.round(i.aspect * 1000) / 1000, height: Math.round(i.height * 1000) / 1000, three: "0.170" } };
-  } finally { host.remove(); }
+  } finally { stage?.dispose(); host.remove(); }   // (code review 2026-12-08 #36) its graphics context let go
 }
 
 /** Add a model file as a picture of Catalog → Images; returns the picture (null when the file couldn't be read). */
@@ -41,6 +42,7 @@ async function p3Import(file, name = "", opts = {}) {
   catch (e) { showError(`“${file.name}” couldn't be read as a 3D model (${String(e?.message || e).slice(0, 160)}).`); return null; }
   const title = (name || file.name.replace(/\.[^.]*$/, "")).slice(0, opts.variant ? 40 : 80);
   const up = await upload(`3d-player/upload?name=${encodeURIComponent(title)}`, new Blob([r.buffer]), file.name);
+  if (up.warning) showError(`“${title}”: ${up.warning}`);   // (code review 2026-12-08 #35) too big to render in a scene
   const im = await call("POST", "3d-player/models", { name: title, file: up.file, poster: r.poster, meta: r.meta, ...(opts.id ? { id: opts.id, rename: !!opts.rename, ...(opts.variant ? { variant: opts.variant } : {}) } : {}) });
   if (!opts.id) toast(`“${title}” added to Catalog → Images (3D)`);
   return im;
@@ -63,15 +65,13 @@ function p3Action(name, { arm = "arm-r" } = {}) {   // a built-in action as move
   return [];
 }
 /** Whether a movement's steps are a way of walking: both legs swing, one forward as the other goes back. (A movement that only
- *  turns or bobs the body, or poses the legs, isn't one: the character still walks in with the built-in walk.) */
+ *  turns or bobs the body, or poses the legs, isn't one: the character still walks in with the built-in walk.)
+ *  (code review 2026-12-08 #34) The legs' forward swing as the player plays it (PS3D.keyAt, amount and mirror): a "swing"
+ *  step turns a 3D leg sideways, not forward, so it isn't walking. */
 function p3IsWalk(steps) {
-  const at = (part, u) => (steps || []).filter((s) => s.part === part).reduce((sum, s) => {
-    const k = s.keys;
-    if (s.kind === "swing") return sum + (s.mirror ? -1 : 1) * Number(s.amount ?? 1) * 20 * Math.sin((u - (Number(s.phase) || 0)) * 2 * Math.PI);
-    if (s.kind !== "keys" || !k?.length) return sum;
-    const p = ((u - (Number(s.phase) || 0)) % 1 + 1) % 1, j = k.findIndex((x) => x.at >= p), b = k[j < 0 ? k.length - 1 : j], a = k[Math.max(0, (j < 0 ? k.length : j) - 1)];
-    const f = b.at > a.at ? Math.min(1, Math.max(0, (p - a.at) / (b.at - a.at))) : 1;
-    return sum + (Number(a.swing) || 0) + ((Number(b.swing) || 0) - (Number(a.swing) || 0)) * f;
+  const at = (part, u) => (steps || []).filter((s) => s.part === part && s.kind === "keys" && s.keys?.length).reduce((sum, s) => {
+    const p = ((u - (Number(s.phase) || 0)) % 1 + 1) % 1;
+    return sum + (s.mirror ? -1 : 1) * Number(s.amount ?? 1) * PS3D.keyAt(s.keys, p, "swing");
   }, 0);
   const us = Array.from({ length: 24 }, (_, i) => i / 24), l = us.map((u) => at("leg-l", u)), r = us.map((u) => at("leg-r", u));
   const mean = (v) => v.reduce((a, b) => a + b, 0) / v.length, ml = mean(l), mr = mean(r), wide = (v) => Math.max(...v) - Math.min(...v);
