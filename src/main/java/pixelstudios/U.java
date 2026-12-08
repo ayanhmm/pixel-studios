@@ -86,7 +86,6 @@ public final class U {
 
     public static String newId(String prefix) { return prefix + "-" + hex(3); }
 
-    /** Text cut to at most n characters, ending in "…" when it was longer. */
     /** An address from another site, kept only when it's a web address (http or https); else "". (code review
      *  2026-12-02 #9: a javascript: address from a search result would have become a clickable link in the studio.) */
     public static String webUrl(Object v) {
@@ -95,6 +94,7 @@ public final class U {
         return l.startsWith("https://") || l.startsWith("http://") ? t : "";
     }
 
+    /** Text cut to at most n characters, ending in "…" when it was longer. */
     public static String cut(String s, int n) { return s == null ? "" : s.length() > n ? head(s, Math.max(0, n - 1)) + "…" : s; }
     /** At most n chars of s, never ending half-way through an emoji or other two-char character (code review 2026-12-02
      *  #16: a title cut in the middle of 🐆 made Java refuse every file name made from it). */

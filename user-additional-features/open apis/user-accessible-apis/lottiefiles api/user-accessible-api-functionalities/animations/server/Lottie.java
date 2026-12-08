@@ -32,7 +32,9 @@ final class Lottie {
     private Lottie() {}
 
     static final long MAX_BYTES = 3L * 1024 * 1024;
-    static final String LICENCE = "Lottie Simple License", LICENCE_URL = "https://lottiefiles.com/page/license";
+    static final String LICENCE = "Lottie Simple License";
+    /** (code review 2026-12-08 #47) its licence page, from settings.txt (lottieLicence). */
+    static String licenceUrl() { return Config.get("lottieLicence"); }
     private static final String UA = "PixelStudios/1.0 (local video studio app)";
     private static final String FIELDS = "id name url gifUrl jsonUrl imageUrl lottieFileSize frameRate downloads likesCount createdBy { username firstName lastName }";
     /** Words in a name that mean a user-interface animation, not a thing for a scene. */
@@ -54,12 +56,26 @@ final class Lottie {
         return U.map(U.map(m).get("data"));
     }
 
+    /** A file from LottieFiles as text, at most max bytes (tooBig: the IllegalArgumentException's message, answered as 400),
+     *  or null when it couldn't be downloaded. */
+    static String capped(String url, long max, String tooBig) throws IOException, InterruptedException {
+        Path f = Files.createTempFile("pixel-lottie-", ".json");
+        try {
+            java.net.http.HttpResponse<java.io.InputStream> r = Net.fetchFile(url, api(), Map.of("User-Agent", UA), java.time.Duration.ofSeconds(60));
+            if (r.statusCode() != 200) { r.body().close(); return null; }
+            try { Net.copyCapped(r.body(), f, max, tooBig); } catch (IOException e) { if (tooBig.equals(e.getMessage())) throw new IllegalArgumentException(tooBig, e); throw e; }
+            return Files.readString(f, StandardCharsets.UTF_8);
+        } finally { U.deleteQuietly(f); }
+    }
+
     static boolean ui(String name) { return UI.matcher(name.toLowerCase(Locale.ROOT)).find(); }
     static boolean brand(String name) { return BRAND.matcher(name.toLowerCase(Locale.ROOT)).find(); }
 
-    /** An address on LottieFiles' own file servers, or on the server lottieApi points at (never anywhere else). */
+    /** An address on LottieFiles' own file servers (settings.txt: lottieFileHosts, "*" standing for letters, digits and
+     *  "-"), or on the server lottieApi points at (never anywhere else). */
     static boolean theirs(String url) {
-        if (url.matches("https://(assets[0-9a-z-]*|lottie)\\.lottiefiles\\.com/.+")) return true;
+        for (String h : Config.get("lottieFileHosts").trim().split("\\s+"))
+            if (!h.isEmpty() && url.matches("https://" + java.util.Arrays.stream(h.split("\\*", -1)).map(Pattern::quote).collect(java.util.stream.Collectors.joining("[0-9a-z-]*")) + "/.+")) return true;
         try {
             java.net.URI a = java.net.URI.create(api()), u = java.net.URI.create(url);
             return u.getScheme() != null && u.getScheme().equals(a.getScheme()) && u.getHost() != null && u.getHost().equals(a.getHost()) && u.getPort() == a.getPort();
@@ -75,7 +91,7 @@ final class Lottie {
         boolean b = brand(name);
         return U.obj("id", n.get("id"), "name", name.length() > 80 ? name.substring(0, 80) : name, "landing", U.str(n, "url"), "gif", U.str(n, "gifUrl"),
                 "thumb", U.str(n, "imageUrl"), "size", U.number(n.get("lottieFileSize")), "fps", U.number(n.get("frameRate")), "downloads", U.number(n.get("downloads")), "likes", U.number(n.get("likesCount")),
-                "creator", creator, "creator_username", U.str(by, "username").replaceFirst("^/", ""), "license", "lottie", "license_name", LICENCE, "license_url", LICENCE_URL,
+                "creator", creator, "creator_username", U.str(by, "username").replaceFirst("^/", ""), "license", "lottie", "license_name", LICENCE, "license_url", licenceUrl(),
                 "credit", "“" + name + "”" + (creator.isEmpty() ? "" : " by " + creator) + ", " + LICENCE + ", via LottieFiles" + (U.str(n, "url").isEmpty() ? "" : " (" + U.str(n, "url") + ")"),
                 "ui", ui(name), "safe", !b,
                 "warning", b ? "Looks like a brand, logo or famous character: it may belong to someone else whatever licence it shows. Use it only if it's yours or allowed." : "");
@@ -148,18 +164,20 @@ final class Lottie {
             if (!U.truthy(o, "safe") && !U.truthy(body, "allow")) return Api.Resp.err(400, U.str(o, "warning") + " Save it anyway only if that's fine for this use.");
             String json = U.str(n, "jsonUrl"), still = U.str(n, "imageUrl");
             if (!theirs(json)) return Api.Resp.err(400, "LottieFiles has no animation file for this one.");
-            Net.Res r = Net.request("GET", json, Map.of("User-Agent", UA), null, 60);
-            if (r.status() != 200) return Api.Resp.err(502, "Its animation file couldn't be downloaded (" + r.status() + ").");
-            if (r.body().length > MAX_BYTES) return Api.Resp.err(400, "Its animation file is over " + MAX_BYTES / 1_000_000 + " MB.");
-            String text = new String(r.body(), StandardCharsets.UTF_8);
+            String text = capped(json, MAX_BYTES, "Its animation file is over " + MAX_BYTES / 1_000_000 + " MB.");   // (code review 2026-12-08 #47) stopped at the cap, not read whole first
+            if (text == null) return Api.Resp.err(502, "Its animation file couldn't be downloaded.");
             Object anim;
             try { anim = Json.parse(text); } catch (RuntimeException e) { return Api.Resp.err(400, "It isn't a Lottie animation."); }
             String bad = badFile(anim);
             if (bad != null) return Api.Resp.err(400, bad);
             byte[] stillBytes = null;
             if (theirs(still)) {
-                Net.Res p = Net.request("GET", still, Map.of("User-Agent", UA), null, 60);
-                if (p.status() == 200 && p.body().length < 15_000_000) stillBytes = p.body();
+                Path s = Files.createTempFile("pixel-lottie-still-", ".bin");
+                try (var in = Net.fetchFile(still, api(), Map.of("User-Agent", UA), java.time.Duration.ofSeconds(60)).body()) {
+                    Net.copyCapped(in, s, 15_000_000, "too big");
+                    stillBytes = Files.readAllBytes(s);
+                } catch (IOException | IllegalArgumentException e) { stillBytes = null; }
+                finally { U.deleteQuietly(s); }
             }
             if (stillBytes == null) return Api.Resp.err(502, "Its preview picture couldn't be downloaded.");
             poster = Files.createTempFile("pixel-lottie-", ".png");
@@ -180,7 +198,7 @@ final class Lottie {
                 Library.saveImageAndIndex(img);
                 return Api.Resp.ok(U.obj("image", Library.imageOut(img), "existing", false));
             }
-        } catch (Net.PubError | IOException | RuntimeException e) {
+        } catch (Net.PubError | IOException | InterruptedException | RuntimeException e) {
             return Net.saveFailed(e, "LottieFiles");
         } finally {
             U.deleteQuietly(poster);

@@ -3,7 +3,6 @@ package pixelstudios;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
-import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
@@ -29,7 +28,6 @@ final class Commons {
     private Commons() {}
 
     static final String UA = "PixelStudios/1.0 (local video studio app)";
-    static final HttpClient CLIENT = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).connectTimeout(Duration.ofSeconds(20)).build();
     private static final String META = "LicenseShortName|License|LicenseUrl|Artist|Credit|ObjectName|AttributionRequired|UsageTerms|Restrictions|Categories|ImageDescription";
     static String api() { return Config.get("commonsApi").replaceAll("/+$", ""); }
 

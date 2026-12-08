@@ -28,6 +28,9 @@ public final class CommonsVideosAddOn implements AddOns.Server, AddOns.OpenApi {
 
     @Override public List<Map<String, Object>> searches() { return SEARCHES; }
 
+    /** (code review 2026-12-08 #47) its website for the page's link, from settings.txt (commonsVideosSite). */
+    @Override public Map<String, Object> config() { return Map.of("commons_videos_site", Config.get("commonsVideosSite")); }
+
     @Override public Map<String, String> starting(String via, String key) { return Map.of("type", "video"); }
 
     @Override public Map<String, String> fixed(String via) { return Map.of("type", "video"); }

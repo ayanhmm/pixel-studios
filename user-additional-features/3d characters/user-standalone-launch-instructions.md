@@ -22,5 +22,5 @@ You need Java 21 or newer and ffmpeg (the same as Pixel Studios).
 - **Without opening the browser:** `NO_OPEN=1 ./start.sh`.
 - **Your characters** are kept in this folder's `user-data/`.
 
-It needs the **3D player** folder beside this one (`Pixel Studios/user-additional-features/3d player/`), Python 3 with numpy (`pip3 install numpy`),
+It needs the **3D player** folder beside this one (`Pixel Studios/user-additional-features/3d player/`), Python 3 with numpy and Pillow (`pip3 install numpy pillow`),
 and MakeHuman's data in this folder's `user-data/makehuman-source/`.

@@ -57,6 +57,12 @@ public final class Characters3dAddOn implements AddOns.Server {
                 if (changed) Library.saveImage(e);
             }
         }
+        dropOldPreviews();
+    }
+
+    /** Previews not asked for in a day go: at start and after each new one (code review 2026-12-08 #48: they piled up
+     *  until the next start). A model saved from one has its own copy (Player3dAddOn). */
+    static void dropOldPreviews() {
         try {
             Path pv = Player3dAddOn.modelsDir().resolve("previews");
             if (!Files.isDirectory(pv)) return;
@@ -102,6 +108,7 @@ public final class Characters3dAddOn implements AddOns.Server {
                     if (r.code() != 0 || !Files.isRegularFile(tmp)) return Api.Resp.err(500, "The body couldn't be made: " + r.lastErr() + " " + (r.code() == 1 ? "" : NEEDS));
                     Files.move(tmp, out, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
                 } finally { Files.deleteIfExists(spec); Files.deleteIfExists(tmp); }
+                dropOldPreviews();
             }
             Files.setLastModifiedTime(out, FileTime.from(Instant.now()));
             return Api.Resp.ok(U.obj("file", Store.udRel(out), "bytes", Files.size(out)));

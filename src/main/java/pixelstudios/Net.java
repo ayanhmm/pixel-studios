@@ -43,6 +43,47 @@ final class Net {
         }
     }
 
+    /** (code review 2026-12-08 #47) A file from an open API: https only (plain http, this Mac and a private network only on
+     *  the API's own server, api: a stand-in or a mirror set in settings.txt), redirects followed here (at most 5), each
+     *  checked the same way. A refused address is an IllegalArgumentException whose message says why (answered as 400). */
+    static HttpResponse<java.io.InputStream> fetchFile(String url, String api, Map<String, String> headers, Duration timeout)
+            throws IOException, InterruptedException {
+        for (int hop = 0; hop <= 5; hop++) {
+            URI u = fileAddress(url, api);
+            HttpRequest.Builder b = HttpRequest.newBuilder(u).timeout(timeout).GET();
+            headers.forEach(b::header);
+            HttpResponse<java.io.InputStream> r = CLIENT.send(b.build(), HttpResponse.BodyHandlers.ofInputStream());
+            String to = r.headers().firstValue("location").orElse("");
+            if (r.statusCode() / 100 != 3 || to.isEmpty()) return r;
+            r.body().close();
+            url = u.resolve(to.strip()).toString();
+        }
+        throw new IllegalArgumentException("Its file is behind too many redirects.");
+    }
+
+    /** The address of a file to download, or why it's refused (fetchFile). */
+    static URI fileAddress(String url, String api) throws java.net.UnknownHostException {
+        URI u;
+        try { u = URI.create(url); } catch (IllegalArgumentException e) { throw new IllegalArgumentException("Its file's address isn't a web address.", e); }
+        if (sameServer(u, api)) return u;
+        if (!"https".equalsIgnoreCase(u.getScheme()) || u.getHost() == null || u.getHost().isEmpty())
+            throw new IllegalArgumentException("Its file isn't on a secure (https) address, so it isn't downloaded.");
+        for (java.net.InetAddress a : java.net.InetAddress.getAllByName(u.getHost())) {
+            byte[] ip = a.getAddress();
+            if (a.isLoopbackAddress() || a.isAnyLocalAddress() || a.isSiteLocalAddress() || a.isLinkLocalAddress() || (ip.length == 16 && (ip[0] & 0xfe) == 0xfc))
+                throw new IllegalArgumentException("Its file points at this Mac or a private network, so it isn't downloaded.");
+        }
+        return u;
+    }
+
+    /** The same scheme, host and port as the API's own address. */
+    static boolean sameServer(URI u, String api) {
+        try {
+            URI a = URI.create(api == null ? "" : api);
+            return u.getScheme() != null && u.getScheme().equalsIgnoreCase(a.getScheme()) && u.getHost() != null && u.getHost().equalsIgnoreCase(a.getHost()) && u.getPort() == a.getPort();
+        } catch (IllegalArgumentException e) { return false; }
+    }
+
     /** (code review 2026-12-02 #35) The answer when bringing something in from a site fails: the site out of reach (502),
      *  a wrong request (400), the save itself (502), or the studio stopping (500). */
     static Api.Resp saveFailed(Exception e, String site) {

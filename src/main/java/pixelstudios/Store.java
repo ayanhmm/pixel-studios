@@ -94,8 +94,6 @@ public final class Store {
     public static Path settingsPath() { return Layout.dir("settings.json"); }
     public static Path projectPath(String id) { return Layout.dir("projects").resolve(fileId(id) + ".json"); }
     public static Path customSitePath(String id) { return Layout.dir("sites").resolve(fileId(id) + ".json"); }
-    /** An id that names a file: letters, digits, - and _ only (code review 2026-12-02 #12: an id like ../../settings/settings
-     *  wrote outside its folder). Anything else is refused here, whoever asked. */
     /** A scene as it is in the studio now, found again by id, or null when it (or its video) was deleted: for a long job
      *  saving its result after working outside the lock (code review 2026-12-02 #13: a video deleted meanwhile was
      *  written back, and came back). Its result goes into this copy. Under the lock. */
@@ -103,6 +101,8 @@ public final class Store {
         Map<String, Object> reel = REELS.get(rid);
         return reel == null ? null : Model.findClip(reel, cid);
     }
+    /** An id that names a file: letters, digits, - and _ only (code review 2026-12-02 #12: an id like ../../settings/settings
+     *  wrote outside its folder). Anything else is refused here, whoever asked. */
     public static boolean okId(String id) { return id != null && id.matches("[A-Za-z0-9][A-Za-z0-9_-]{0,99}"); }
     static String fileId(String id) {
         if (!okId(id)) throw new IllegalArgumentException("Not a usable id: " + U.cut(String.valueOf(id), 40));

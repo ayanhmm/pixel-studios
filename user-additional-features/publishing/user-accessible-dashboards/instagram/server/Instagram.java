@@ -121,7 +121,12 @@ final class Instagram {
         }
         if (!done) throw new Net.PubError("Instagram is still processing the video after 5 minutes. Nothing was posted; try again later.");
         status.accept("publishing");
-        String mediaId = U.str(post(c.base() + "/" + c.userId() + "/media_publish", p("creation_id", cid, "access_token", c.token())), "id");
+        String mediaId;
+        try { mediaId = U.str(post(c.base() + "/" + c.userId() + "/media_publish", p("creation_id", cid, "access_token", c.token())), "id"); }
+        catch (Net.PubError e) {   // (code review 2026-12-08 #47) the answer was lost, not refused: it may have gone up anyway
+            if (e.auth || !e.getMessage().startsWith("Network error")) throw e;
+            throw new Net.PubError(e.getMessage() + ". It may already be up: look at the account on Instagram before posting it again.");
+        }
         String link = "";
         try { link = U.str(get(c.base() + "/" + mediaId, p("fields", "permalink", "access_token", c.token())), "permalink"); }
         catch (Net.PubError ignored) { /* the post is up; the link is a nicety */ }

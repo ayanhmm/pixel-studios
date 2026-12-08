@@ -164,7 +164,6 @@ final class Progress {
     }
     static String ordinal(int n) { return n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : switch (n % 10) { case 1 -> "st"; case 2 -> "nd"; case 3 -> "rd"; default -> "th"; }); }
 
-    /** Cancelled (taken out of line, or stopped while building): the old video stays. */
     /** The page's getting-ready stopped with an error: the steps it showed are kept (the one under way marked failed), so
      *  the Compiling page can say where it stopped. */
     static synchronized void failed(String rid, String error, List<Object> steps) {
@@ -203,6 +202,7 @@ final class Progress {
     /** Forget a failure (the Compiling page's ✕). */
     static synchronized void forget(String rid) { if ("failed".equals(U.str(NOW.get(rid), "state"))) NOW.remove(rid); }
 
+    /** Cancelled (taken out of line, or stopped while building): the old video stays. */
     static synchronized void cancel(String rid) {
         Map<String, Object> p = NOW.get(rid);
         if (p == null) { p = new LinkedHashMap<>(); p.put("steps", new ArrayList<Object>()); NOW.put(rid, p); }

@@ -641,7 +641,10 @@ final class FilmEditor {
         if (src.containsKey("audio")) { Map<String, Object> a = Store.AUDIO.get(U.str(src, "audio")); return a == null ? null : new Src(Config.UD.resolve(U.str(a, "file")), false, true); }
         if (src.containsKey("image")) { Map<String, Object> a = Store.IMAGES.get(U.str(src, "image")); return a == null ? null : new Src(Config.UD.resolve(U.str(a, "file")), true, false); }
         if (src.containsKey("video")) { Map<String, Object> a = Store.VIDEOS.get(U.str(src, "video")); return a == null ? null : new Src(Config.UD.resolve(U.str(a, "file")), false, true); }
-        if (src.containsKey("frame")) return new Src(space(space).resolve("frames").resolve(U.str(src, "frame")), true, false);
+        if (src.containsKey("frame")) {   // (code review 2026-12-08 #49) only a still of its own folder (never a path elsewhere)
+            String v = U.str(src, "frame");
+            return v.matches("fr-[0-9a-f]{8}\\.png") ? new Src(space(space).resolve("frames").resolve(v), true, false) : null;
+        }
         Map<String, Object> m = mediaOf(doc, U.str(src, "media"));
         if (m.isEmpty()) return null;
         return new Src(space(space).resolve("media").resolve(U.str(m, "file")), "image".equals(U.str(m, "kind")), !"image".equals(U.str(m, "kind")));
@@ -655,6 +658,17 @@ final class FilmEditor {
         Map<String, Src> out = new LinkedHashMap<>();
         for (Map<String, Object> it : U.maps(doc.get("items"))) { Src s = resolve(doc, it, space, sceneFiles); if (s != null && Files.isRegularFile(s.file())) out.put(U.str(it, "id"), s); }
         return out;
+    }
+
+    /** (code review 2026-12-08 #49) What an export leaves out because its file is gone (null when nothing is): said with
+     *  the answer, not silently. */
+    static String leftOut(Map<String, Object> doc, Map<String, Src> srcs) {
+        List<String> gone = new ArrayList<>();
+        for (Map<String, Object> it : U.maps(doc.get("items")))
+            if (!srcs.containsKey(U.str(it, "id"))) gone.add(U.truthy(it, "name") ? "“" + U.str(it, "name") + "”" : "a piece");
+        if (gone.isEmpty()) return null;
+        return "Left out " + gone.size() + (gone.size() == 1 ? " piece" : " pieces") + " whose file is gone: " + String.join(", ", gone.subList(0, Math.min(5, gone.size())))
+                + (gone.size() > 5 ? " and " + (gone.size() - 5) + " more" : "") + ".";
     }
 
     static String f3(double v) { return String.format(Locale.ROOT, "%.3f", v); }
@@ -988,12 +1002,12 @@ final class FilmEditor {
                 list.add(0, v);
                 reel.put("post_saves", list);
                 Store.saveReel(reel);
-                return Api.Resp.ok(U.obj("save", v, "reel", Model.reelOut(reel)));
+                return Api.Resp.ok(warned(U.obj("save", v, "reel", Model.reelOut(reel)), leftOut(doc, srcs)));
             }
             reel.put("post", U.obj("file", Store.udRel(out), "duration", Media.duration(out), "built", U.stamp(), "use", true));
             useEdited(reel);
             Store.saveReel(reel);
-            return Api.Resp.ok(U.obj("post", reel.get("post"), "reel", Model.reelOut(reel)));
+            return Api.Resp.ok(warned(U.obj("post", reel.get("post"), "reel", Model.reelOut(reel)), leftOut(doc, srcs)));
         }
     }
 
@@ -1139,8 +1153,10 @@ final class FilmEditor {
         finally { PROGRESS.remove(key); }
         Files.move(tmp, out, StandardCopyOption.REPLACE_EXISTING);
         if (U.truthy(body, "reveal")) U.run("open", "-R", out.toString());
-        return Api.Resp.ok(U.obj("file", Store.udRel(out), "url", url(out), "duration", Media.duration(out)));
+        return Api.Resp.ok(warned(U.obj("file", Store.udRel(out), "url", url(out), "duration", Media.duration(out)), leftOut(doc, srcs)));
     }
+
+    static Map<String, Object> warned(Map<String, Object> answer, String warning) { if (warning != null) answer.put("warning", warning); return answer; }
 
     // ------------------------------------------------------------ files brought in, stills
     /** Which folder a request's things go in: a project's, or a studio video's ("video-<rid>"). */

@@ -82,7 +82,7 @@ final class OpenversePictures {
             String ext = svg ? ".svg" : switch (ft) { case "png" -> ".png"; case "jpg", "jpeg" -> ".jpg"; case "webp" -> ".webp"; case "gif" -> ".gif"; default -> ""; };
             if (ext.isEmpty()) return Api.Resp.err(400, "It isn't a picture the studio can use (" + ft + ").");
             tmp = Files.createTempFile("pixel-openverse-", ext);
-            HttpResponse<InputStream> r = Openverse.CLIENT.send(HttpRequest.newBuilder(URI.create(src)).timeout(Duration.ofSeconds(120)).header("User-Agent", "PixelStudios/1 (local app)").GET().build(), HttpResponse.BodyHandlers.ofInputStream());
+            HttpResponse<InputStream> r = Net.fetchFile(src, Openverse.api(), Map.of("User-Agent", "PixelStudios/1 (local app)"), Duration.ofSeconds(120));   // (code review 2026-12-08 #47) https, no redirect to this Mac
             if (r.statusCode() != 200) return Api.Resp.err(502, "Its file couldn't be downloaded (" + r.statusCode() + ").");
             long limit = svg ? Images.SVG_MAX : 25L * 1024 * 1024;
             Net.copyCapped(r.body(), tmp, limit, "over " + (limit / 1_000_000) + " MB");

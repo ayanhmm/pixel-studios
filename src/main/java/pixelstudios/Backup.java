@@ -583,7 +583,6 @@ final class Backup {
             Store.SITE_TRIMS.putIfAbsent(sid, U.obj("start", U.num(m, "trim_start"), "end", U.num(m, "trim_end")));
     }
 
-    /** One video folder read the way Store.loadAll reads it at startup: clips in order, script, publish records. */
     // ------------------------------------------------------------ small helpers
     /** AES-256-GCM with a key from the passphrase (PBKDF2-HMAC-SHA256). */
     private static byte[] crypt(int mode, byte[] data, String pass, byte[] salt, byte[] iv, int iterations) throws GeneralSecurityException {

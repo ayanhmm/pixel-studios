@@ -187,6 +187,19 @@ Long lists come as cards, **20 to a page**, with **← Previous**, **Page n of N
 
 **Videos as cards with a player** (a project's **Videos in this project**, and **All generations**): each card shows the video's thumbnail (the YouTube thumbnail you chose, else a frame of the built video, else a placeholder picture). Click a card to play it in the **player** on the right (on a narrow window, above the list); a video not built yet says so there. Click it again, or **⏹ Stop**, to stop. Two small buttons on each card: **✎** edits the video, and **📁** (in All generations) opens its project. Posting is done in Dashboards.
 
+## Small things that changed after the code review (2026-12-08, findings 46–51)
+
+- **Compile's Details** stay open while the page redraws; the **writing desk** never brings back an old draft after ⌘S; **Replace all** puts in exactly what you typed (a `$` too); "Same as …" in a style's fields is no longer escaped twice; **Escape** closes a ⋮ menu; a refused move in the left menu goes back to where it was.
+- **Websites open in their own tab** without a link back to the studio (Captions → *Export & open* opens the tab first and closes it if the export fails).
+- **Open APIs' "see the site" links** (LottieFiles, Openverse, Wikimedia Commons) and LottieFiles' licence link and file hosts come from each add-on's own `settings.txt`, not the code.
+- **Downloads from open APIs** (Openverse, Wikimedia Commons, LottieFiles) take only https addresses (or the API's own server) and never follow a redirect to this Mac or the home network.
+- **Instagram**: when the connection drops while the post is being published, the error says it may already be up, so look on Instagram before posting again.
+- **Builds**: cancelling a video that was queued again stops it. **Project import**: when an entry in `videos` is left out, the later videos keep their own choices, and an untitled one is named by its place in the file (the 4th entry is "Video 4", as the import's notes call it). **3D**: a refused picture removes the .glb it brought; old previews go after a day.
+- **Film editor**: a frame name must be a real frame; export and save say which pieces were left out (⚠ "Left out 1 piece …").
+- **Import** checks a file's size before reading it (videos 2 MB of text, projects 8 MB).
+- **Names cut to length** (idea names in Recently deleted, imported names, copied scene names, downloaded video titles) never end half-way through an emoji.
+- **HyperFrames** (the HTML renderer) is pinned to version 0.9.102 with a lock file, so a reinstall gets the same version.
+
 ## Small things that changed after the code review (2026-12-08, findings 28–45)
 
 - **Enter in a pop-up's text or number box presses Save** (it used to press the first button, often Cancel). Boxes that use Enter themselves (tags, names that keep their pop-up open) are as before.
@@ -402,7 +415,7 @@ Getting videos ready to be made by the studio itself, with a voice and a templat
 - **Each video** has a **Voice & style** tab: language, voice, words on the video (on or off), template, music mood, and the default maker and camera for its scenes. Anything left empty is the project's.
 - **Each project** sets them for all its videos in **Default settings → Voice & style**. Anything that needn't be decided ahead can stay **None: decided when it's made** (language, voice, words on the video, template, music mood, camera): whatever makes the video then chooses. Scenes are made on the project's video site unless you choose otherwise.
 - The camera move is also added to the prompt copied to a video site.
-- The lists are suggestions; you can type your own voice, template, mood or camera move. The voice engine and the studio's own renderer come later: these settings are kept now so scripts and videos are ready for them.
+- The lists are suggestions; you can type your own voice, template, mood or camera move. Voices are made on this Mac by a voice model (Connections → Audio → Locally hosted), and scenes by the studio's own renderer (**▶ Generate on this Mac**): these settings are what they use.
 - **AI Scripts** carry all of this: each scene with its narration, characters, places, things, text, camera, length and maker; the video's voice & style; and its characters, places and things with their descriptions. Open a script to change any of it. **Create** makes the video with it all: the characters, places and things become its images (names the project already has are used from there).
 
 ## Templates: how scenes the studio makes look and move
@@ -1001,7 +1014,7 @@ user-data/models/goonj-voice/
 
 **What a renderer gets** (for anyone writing a host for the `render` role): one piece of HTML that fills its frame (`position:absolute; inset:0`), with every movement as a **CSS animation** timed from 0 s and **no scripts**, so frame N looks the same every time it's drawn. Sizes are in `cqh`/`%` of the frame; pictures are inside it as `data:` addresses. The host sizes it to `width` × `height` and records `duration` seconds at `fps`.
 
-**Not yet:** models are added and tested one by one. Choosing a model in those places records the choice; making the video with it comes with that step. Using them together (a scene's voice, then its word timings, then its render) comes later.
+**Together:** **Compile** uses them in turn for each scene that needs it: its voice, then its word timings (for the subtitles and the talking mouths), then its render; then it joins the scenes.
 
 ### Setting up common models, step by step
 

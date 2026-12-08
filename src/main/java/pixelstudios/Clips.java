@@ -132,7 +132,7 @@ final class Clips {
         Map<String, Object> out = Api.newClip(U.str(copy, "prompt"));
         copy.forEach((k, v) -> { if (!out.containsKey(k) || k.equals("prompt")) out.put(k, v); });
         String n = U.str(clip, "name");
-        out.put("name", n.isBlank() ? "" : (n + " (copy)").substring(0, Math.min(Scenes.MAX_NAME, n.length() + 7)));
+        out.put("name", n.isBlank() ? "" : U.head(n + " (copy)", Scenes.MAX_NAME));
         return out;
     }
 

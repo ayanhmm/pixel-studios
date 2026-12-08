@@ -68,7 +68,7 @@ final class CommonsVideos {
             String src = pick(info, quality);
             if (!src.startsWith("https://") && !src.startsWith("http://")) return Api.Resp.err(400, "Wikimedia Commons has no file for this one.");
             tmp = Files.createTempFile("pixel-commons-video-", ".bin");
-            HttpResponse<InputStream> r = Videos.CLIENT.send(HttpRequest.newBuilder(URI.create(src)).timeout(Duration.ofMinutes(10)).header("User-Agent", Videos.UA).GET().build(), HttpResponse.BodyHandlers.ofInputStream());
+            HttpResponse<InputStream> r = Net.fetchFile(src, Commons.api(), Map.of("User-Agent", Videos.UA), Duration.ofMinutes(10));   // (code review 2026-12-08 #47) https, no redirect to this Mac
             if (r.statusCode() != 200) return Api.Resp.err(502, "Its file couldn't be downloaded (" + r.statusCode() + ").");
             Net.copyCapped(r.body(), tmp, Videos.MAX_DOWNLOAD, "it's over " + (Videos.MAX_DOWNLOAD / 1_000_000) + " MB: pick a lower quality");
             Map<String, Object> made = Videos.convert(tmp, U.str(o, "name"), quality, sp[0], sp[1]);

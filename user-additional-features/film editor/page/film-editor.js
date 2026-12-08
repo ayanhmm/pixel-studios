@@ -1234,6 +1234,7 @@ async function feExport() {
     const d = await feSend("POST", `${fePath()}/export`, FE.ctx.project ? { reveal: true } : {});
     if (FE.ctx.reel) { FE.post = d.post; FE.compiled = d.reel?.final_compiled || FE.compiled; toast("Exported: the Final video is now this edit (the compiled one is kept)"); refresh(true); }
     else toast(`Exported ${feTime(d.duration)}: shown in Finder`);
+    if (d.warning) errorBox(`⚠ ${d.warning}`);   // (code review 2026-12-08 #49) pieces whose file is gone, left out
   } catch { /* the error was shown */ }
   finally { clearInterval(poll); FE.busy = ""; if (FE.root) { btn.disabled = false; btn.textContent = "⬇ Export"; feInsp(); } }
 }
@@ -1259,6 +1260,7 @@ async function feSaveVersionRun(name) {
     const d = await feSend("POST", `${fePath()}/save`, { name });
     FE.saves = d.reel?.post_saves || FE.saves;
     toast(`Saved “${d.save.name}”: the video's timeline → 🎞 Post production video`);
+    if (d.warning) errorBox(`⚠ ${d.warning}`);
     refresh(true);
   } catch { /* the error was shown */ }
   finally { clearInterval(poll); FE.busy = ""; if (FE.root) { btn.disabled = false; btn.textContent = "💾 Save"; } }

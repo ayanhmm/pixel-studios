@@ -31,6 +31,9 @@ public final class CommonsPicturesAddOn implements AddOns.Server, AddOns.OpenApi
 
     @Override public List<Map<String, Object>> searches() { return SEARCHES; }
 
+    /** (code review 2026-12-08 #47) its website for the page's link, from settings.txt (commonsSite). */
+    @Override public Map<String, Object> config() { return Map.of("commons_site", Config.get("commonsSite")); }
+
     @Override public Map<String, String> starting(String via, String key) { return Map.of("type", key.equals("place") ? "photo" : "any", "shape", key.equals("place") ? "tall" : "any"); }
 
     @Override public Api.Resp search(String via, Map<String, String> q) { return Commons.search(q); }

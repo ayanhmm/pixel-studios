@@ -190,7 +190,7 @@ final class Builds {
                 if (current.equals(rid) && currentScene) { STOP_SCENE.add(rid); return Api.Resp.ok(U.obj("ok", true, "was", "scene-making")); }   // (2026-12-08) stopped midway: nothing is saved
                 was = U.deleteQuietly(queued().resolve(rid + ".json"));
                 if (was && TURNS.containsKey(rid)) { positions(); return Api.Resp.ok(U.obj("ok", true, "was", "scene")); }   // its request sees it's gone
-                if (!was && current.equals(rid)) { cancelled = true; Process pr = process; if (pr != null) pr.destroy(); was = true; }
+                if (current.equals(rid)) { cancelled = true; Process pr = process; if (pr != null) pr.destroy(); was = true; }   // (code review 2026-12-08 #48) building and queued again: both stop
             }
             if (!was && Progress.preparingIds().contains(rid)) { Progress.cancel(rid); return Api.Resp.ok(U.obj("ok", true, "was", "preparing")); }   // getting ready (or stalled): its page stops at its next word
             if (!was) return Api.Resp.err(404, "That video isn't in the build queue.");

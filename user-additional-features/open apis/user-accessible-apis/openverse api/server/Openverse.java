@@ -1,8 +1,5 @@
 package pixelstudios;
 
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -18,7 +15,6 @@ final class Openverse {
     private Openverse() {}
 
     static final List<String> SAFE = List.of("cc0", "pdm", "by");
-    static final HttpClient CLIENT = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).connectTimeout(Duration.ofSeconds(20)).build();
 
     static String api() { return Config.get("openverseApi").replaceAll("/+$", ""); }
 

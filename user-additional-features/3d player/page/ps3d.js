@@ -126,6 +126,9 @@
   // 3D characters with an age of 25 or more (written inside its .glb; 25 because the builder's body is still partly its child shape below that). On a child, or a model of unknown age, neither these
   // parts nor anything else of a movement that uses them plays.
   PS3D.GROWN = /^(breast-[lr]|seat-[lr]|pelvis|cigarette)$/;   // (cigarette: a small thing drawn, see smoke below)
+  // (code review 2026-12-08 #46) where a cigarette key puts it (deg rounded, as it's drawn: 2.5 to 2.99 is thrown), and the key it's thrown at
+  PS3D.cigWhere = (k) => Math.round(Number(k?.deg) || 0);
+  PS3D.cigThrown = (keys) => keys.find((k) => PS3D.cigWhere(k) >= 3);
   PS3D.grownUp = (extras) => { const m = extras?.pixelstudios; return !!m && m.maker === "3d-characters" && Number(m.spec?.sliders?.age ?? 25) >= 25; };
 
   // a seeded hash: the same "random" at the same time, every render
@@ -318,7 +321,7 @@
     };
     const Y = new THREE.Vector3(0, 1, 0);
     const smoke = (t, s) => {
-      const keys = [...s.st.keys].sort((a, b) => a.at - b.at), at = keys.filter((k) => k.at <= s.p + 1e-9).at(-1), where = Math.round(Number(at?.deg) || 0);
+      const keys = [...s.st.keys].sort((a, b) => a.at - b.at), at = keys.filter((k) => k.at <= s.p + 1e-9).at(-1), where = PS3D.cigWhere(at);
       if (where < 1) return;
       const g = cigarette(), len = g.userData.len, place = (end, dir) => { g.quaternion.setFromUnitVectors(Y, dir.clone().normalize()); g.position.copy(end).addScaledVector(dir.clone().normalize(), len / 2); g.visible = true; };
       scene.updateMatrixWorld(true);
@@ -333,7 +336,7 @@
         const dir = new THREE.Vector3(-0.35, 0.15, 1).applyQuaternion(turned);
         place(p.addScaledVector(dir.clone().normalize(), -len * 0.35), dir);
       } else if (where >= 3) {
-        const from = keys.find((k) => Number(k.deg) >= 3).at, left = s.begin + from * s.dur, e = Math.max(0, s.st.once ? t - left : (s.p - from) * s.dur);
+        const from = PS3D.cigThrown(keys).at, left = s.begin + from * s.dur, e = Math.max(0, s.st.once ? t - left : (s.p - from) * s.dur);
         if (!thrown.has(left)) {
           thrown.set(left, null);
           pose(left - 0.002); thrown.set(left, g.visible ? g.position.clone() : null); pose(t);

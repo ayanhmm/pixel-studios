@@ -95,8 +95,7 @@ final class OpenverseSounds {
             String ext = fileExt(U.str(o, "filetype"), src);   // Openverse's own names ("mp32", "mpeg", "x-wav"…) as a file ending
             Files.createDirectories(Library.audioDir().resolve("files"));
             tmp = Library.audioDir().resolve("files").resolve(".openverse-" + U.hex(4) + ".part");
-            HttpResponse<InputStream> r = Openverse.CLIENT.send(HttpRequest.newBuilder(URI.create(src)).timeout(Duration.ofSeconds(180))
-                    .header("User-Agent", "PixelStudios/1 (local app)").GET().build(), HttpResponse.BodyHandlers.ofInputStream());
+            HttpResponse<InputStream> r = Net.fetchFile(src, Openverse.api(), Map.of("User-Agent", "PixelStudios/1 (local app)"), Duration.ofSeconds(180));   // (code review 2026-12-08 #47) https, no redirect to this Mac
             if (r.statusCode() != 200) return Api.Resp.err(502, "Its file couldn't be downloaded (" + r.statusCode() + ").");
             Net.copyCapped(r.body(), tmp, MAX_BYTES, "over " + (MAX_BYTES / 1_000_000) + " MB");
             double d = Media.duration(tmp);

@@ -3,7 +3,6 @@ package pixelstudios;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
-import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
@@ -37,7 +36,6 @@ final class Videos {
     static final long MAX_DOWNLOAD = 600L * 1024 * 1024;
     static final double MAX_LENGTH = 600;
     static final String UA = "PixelStudios/1.0 (local video studio app)";
-    static final HttpClient CLIENT = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).connectTimeout(Duration.ofSeconds(20)).build();
 
     static Path dir() { return Layout.dir("videos"); }
     static Path filesDir() { return dir().resolve("files"); }
@@ -126,7 +124,7 @@ final class Videos {
             if (sp == null) return Api.Resp.err(400, "start and length are seconds (length at most " + (long) MAX_LENGTH + ").");
             String title = q.query().getOrDefault("name", "").strip();
             if (title.isEmpty()) title = U.stem(Path.of(q.filename()).getFileName().toString());
-            if (title.length() > 80) title = title.substring(0, 80).strip();
+            if (title.length() > 80) title = U.head(title, 80).strip();
             List<Object> tags = Library.tags(q.query().get("tags"));
             if (tags == null) return Api.Resp.err(400, Library.TAGS_ERROR);
             Map<String, Object> made = convert(up, title, quality, sp[0], sp[1]);

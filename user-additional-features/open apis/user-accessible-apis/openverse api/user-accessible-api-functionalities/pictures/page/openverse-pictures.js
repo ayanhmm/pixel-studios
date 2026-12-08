@@ -5,7 +5,7 @@ const OI = { q: "", category: "", shape: "", size: "", ext: "", all: false, sour
 function ovImagesBox() {
   const opt = (v, list) => list.map(([k, l]) => `<option value="${k}" ${v === k ? "selected" : ""}>${l}</option>`).join("");
   return `<div class="card" id="oi-box"><div class="row between"><div class="row" style="gap:6px"><h3>Openverse: free photos &amp; illustrations</h3>${help("Openverse (by WordPress) searches hundreds of millions of openly licensed pictures from Flickr, museums, Wikimedia and more. By default only CC0, Public Domain and CC BY (free for monetised videos; CC BY needs its credit, which is kept) are shown. Save puts one in your images with its licence, credit and tags.")}</div>
-      <a href="https://openverse.org" target="_blank" rel="noopener" class="small">openverse.org ↗</a></div>
+      ${outLink(S.config?.openverse_site)}</div>
     <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">
       <input type="search" class="oi-q" value="${esc(OI.q)}" placeholder="e.g. temple at night, banana, planet" style="flex:1;min-width:200px" data-nodirty>
       <select class="oi-cat" style="width:auto">${opt(OI.category, [["", "Any kind"], ["photograph", "Photos"], ["illustration", "Illustrations"], ["digitized_artwork", "Artwork"]])}</select>

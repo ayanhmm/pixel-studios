@@ -47,6 +47,8 @@ final class ProjectImport {
         final List<Map<String, Object>> instructions = new ArrayList<>();
         /** Its creation style: header → a style's id, or {title, text} for a style to make first (2026-11-30). */
         final Map<String, Object> stylePicks = new LinkedHashMap<>();
+        /** (code review 2026-12-08 #48) each kept video's place in the document's list (a left-out entry shifts nothing). */
+        final List<Integer> videoAt = new ArrayList<>();
 
         Run(Map<String, Object> doc, Map<String, Object> choices, boolean apply) { super(choices); this.doc = doc; this.apply = apply; }
 
@@ -114,11 +116,11 @@ final class ProjectImport {
             Map<String, Object> x = o instanceof String str ? U.obj("name", str) : o instanceof Map<?, ?> mm ? U.map(mm) : null;
             if (x == null || U.str(x, "name").isBlank()) { note("project." + where, "project → " + where, "An image needs a name: left out."); return null; }
             String name = U.str(x, "name").strip();
-            if (name.length() > 60) name = name.substring(0, 60);
+            if (name.length() > 60) name = U.head(name, 60);
             String kind = Story.KINDS.contains(U.str(x, "kind")) ? U.str(x, "kind") : "character";
             if (U.truthy(x, "kind") && !Story.KINDS.contains(U.str(x, "kind"))) { note("project." + where + ".kind", "project → " + name, "Its kind isn't character, place or thing: it's a thing."); kind = "thing"; }
             String notes = U.str(x, "notes");
-            if (notes.length() > 1000) notes = notes.substring(0, 1000);
+            if (notes.length() > 1000) notes = U.head(notes, 1000);
             String pic = U.truthy(x, "picture") ? r.picture(String.valueOf(x.get("picture")), where + ".picture", name) : null;
             if ("skip-item".equals(pic)) return null;
             Map<String, Object> card = U.obj("name", name, "kind", kind, "notes", notes, "picture", pic == null || pic.equals("none") ? null : pic);
@@ -142,6 +144,7 @@ final class ProjectImport {
                 if (!(videos.get(i) instanceof Map<?, ?> vm)) { note("videos[" + i + "]", "video " + (i + 1), "A video must be an object (the video format): left out."); continue; }
                 Map<String, Object> vd = U.map(vm);
                 vdocs.add(vd);
+                videoAt.add(i);
                 if (apply) continue;
                 Map<String, Object> vstub = U.obj("id", "new-video-" + i, "title", "", "clips", new ArrayList<Object>(), "images", new ArrayList<Object>(), "project", "");
                 Import.Run vr = new Import.Run(vstub, vd, choices, false, "append", false);
@@ -219,8 +222,9 @@ final class ProjectImport {
          *  saved is kept as an issue. */
         List<Object> makeVideos(String pid, List<Map<String, Object>> vdocs) throws IOException {
             List<Object> rids = new ArrayList<>();
-            for (int i = 0; i < vdocs.size(); i++) {
-                Map<String, Object> vd = vdocs.get(i);
+            for (int k = 0; k < vdocs.size(); k++) {
+                Map<String, Object> vd = vdocs.get(k);
+                int i = k < videoAt.size() ? videoAt.get(k) : k;   // its place in the document, as the check named it
                 String title = U.truthy(vd, "title") && U.str(vd, "title").length() <= Api.MAX_TITLE ? U.str(vd, "title").strip() : "Video " + (i + 1);
                 String stage = "script".equals(vd.get("stage")) ? "script" : "making";
                 Api.Resp nr = Api.call("POST", U.obj("project_id", pid, "title", title, "stage", stage, "prompts", new ArrayList<Object>()), "reels");
@@ -270,7 +274,7 @@ final class ProjectImport {
         boolean projectName(Map<String, Object> in, Map<String, Object> b) {
             String name = U.str(in, "name").strip();
             if (name.isEmpty()) { note("project.name", "project → name", "A project needs a name."); return false; }
-            if (Api.projectError(U.obj("name", name)) != null) { note("project.name.long", "project → name", Api.projectError(U.obj("name", name)) + ": cut to " + Api.MAX_PROJECT_NAME + "."); name = name.substring(0, Api.MAX_PROJECT_NAME); }
+            if (Api.projectError(U.obj("name", name)) != null) { note("project.name.long", "project → name", Api.projectError(U.obj("name", name)) + ": cut to " + Api.MAX_PROJECT_NAME + "."); name = U.head(name, Api.MAX_PROJECT_NAME); }
             b.put("name", name);
             return true;
         }

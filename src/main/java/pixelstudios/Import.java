@@ -629,7 +629,7 @@ final class Import {
                 if (name == null) continue;
                 String kind = imageKind(x, where, name);
                 String notes = U.str(x, "notes");
-                if (notes.length() > 1000) { note(where + ".notes", name, "Its notes are over 1,000 characters: cut to 1,000."); notes = notes.substring(0, 1000); }
+                if (notes.length() > 1000) { note(where + ".notes", name, "Its notes are over 1,000 characters: cut to 1,000."); notes = U.head(notes, 1000); }
                 String pic = null;
                 if (U.truthy(x, "picture")) pic = picture(String.valueOf(x.get("picture")), where + ".picture", name);
                 if (pic != null && pic.equals("skip-item")) continue;
@@ -724,7 +724,7 @@ final class Import {
         String imageName(Map<String, Object> x, String where) {
             String name = U.str(x, "name").strip();
             if (name.isEmpty()) { note(where, where, "An image needs a name: left out."); return null; }
-            if (name.length() > 60) { note(where + ".name", where + " → " + name, "Names are at most 60 characters: cut to 60."); name = name.substring(0, 60); }
+            if (name.length() > 60) { note(where + ".name", where + " → " + name, "Names are at most 60 characters: cut to 60."); name = U.head(name, 60); }
             return name;
         }
 
@@ -909,14 +909,14 @@ final class Import {
             if (s.containsKey("name")) {
                 String n = U.str(s, "name").strip();
                 if (n.length() > Scenes.MAX_NAME) note(where + ".name", label, "A scene's name is at most " + Scenes.MAX_NAME + " characters: cut to " + Scenes.MAX_NAME + ".");
-                b.put("name", n.length() > Scenes.MAX_NAME ? n.substring(0, Scenes.MAX_NAME) : n);
+                b.put("name", n.length() > Scenes.MAX_NAME ? U.head(n, Scenes.MAX_NAME) : n);
             }
             for (String[] t : new String[][]{{"prompt", "" + Scenes.MAX_PROMPT}, {"description", "" + Scenes.MAX_DESCRIPTION}}) if (s.containsKey(t[0])) {
                 Object v = s.get(t[0]);
                 int max = Integer.parseInt(t[1]);
                 if (v != null && !(v instanceof String)) { note(where + "." + t[0], label + " → " + t[0], t[0] + " must be text: left out."); continue; }
                 String str = v == null ? "" : (String) v;
-                if (str.length() > max) { note(where + "." + t[0], label + " → " + t[0], "Over " + max + " characters: cut to " + max + "."); str = str.substring(0, max); }
+                if (str.length() > max) { note(where + "." + t[0], label + " → " + t[0], "Over " + max + " characters: cut to " + max + "."); str = U.head(str, max); }
                 b.put(t[0], str);
             }
             for (String k : Scenes.SCENE_KEYS) if (s.containsKey(k)) {
@@ -1002,7 +1002,7 @@ final class Import {
         String addCard(String name, String kind) {
             String id = null;
             if (apply) {
-                Map<String, Object> got = answer(call("POST", U.obj("kind", kind, "name", name.length() > 60 ? name.substring(0, 60) : name, "notes", ""), "reels", rid, "images"));
+                Map<String, Object> got = answer(call("POST", U.obj("kind", kind, "name", name.length() > 60 ? U.head(name, 60) : name, "notes", ""), "reels", rid, "images"));
                 if (got != null) { id = U.str(got, "id"); itemIds.put(name.toLowerCase(Locale.ROOT), id); }
             } else { id = "new:" + name; itemIds.put(name.toLowerCase(Locale.ROOT), id); }
             return id;
@@ -1151,7 +1151,7 @@ final class Import {
                                 Map<String, Object> ready = new LinkedHashMap<>(e);
                                 ready.remove("carry");
                                 String nm = blk + (U.truthy(e, "image") ? " · " + pic : "");
-                                ready.put("name", nm.length() > 80 ? nm.substring(0, 80) : nm);
+                                ready.put("name", nm.length() > 80 ? U.head(nm, 80) : nm);
                                 elsToAdd.add(ready);
                                 kept.add(e);
                             }
@@ -1225,7 +1225,7 @@ final class Import {
                 vidsToAdd.remove(v); vidsAdded.add(v);
                 summary.merge("videos_added", 1L, (a, b) -> ((Number) a).longValue() + 1);
                 String nm = U.str(Store.VIDEOS.get(v), "name");
-                if (apply) call("POST", U.obj("video", v, "name", nm.isEmpty() ? "Video" : nm.length() > 60 ? nm.substring(0, 60) : nm), "reels", rid, "videos");
+                if (apply) call("POST", U.obj("video", v, "name", nm.isEmpty() ? "Video" : nm.length() > 60 ? U.head(nm, 60) : nm), "reels", rid, "videos");
             }
             if (elsToAdd.isEmpty()) return;
             summary.merge("elements_added", (long) elsToAdd.size(), (a, b) -> ((Number) a).longValue() + ((Number) b).longValue());
@@ -1246,7 +1246,7 @@ final class Import {
                 if (!apply) continue;
                 Map<String, Object> img = Store.IMAGES.get(e.getKey());
                 String name = img == null ? e.getKey() : U.str(img, "name");
-                Map<String, Object> got = answer(call("POST", U.obj("kind", e.getValue(), "name", name.length() > 60 ? name.substring(0, 60) : name, "notes", ""), "reels", rid, "images"));
+                Map<String, Object> got = answer(call("POST", U.obj("kind", e.getValue(), "name", name.length() > 60 ? U.head(name, 60) : name, "notes", ""), "reels", rid, "images"));
                 if (got != null) call("POST", U.obj("from_image", e.getKey()), "reels", rid, "images", U.str(got, "id"), "image");
             }
         }

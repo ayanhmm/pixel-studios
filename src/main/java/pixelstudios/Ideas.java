@@ -45,7 +45,7 @@ final class Ideas {
             String text = U.str(i, "text");
             boolean formatted = !U.str(i, "html").isBlank();
             i.remove("html");
-            i.put("text", text.length() > PREVIEW ? text.substring(0, PREVIEW) : text);
+            i.put("text", text.length() > PREVIEW ? U.head(text, PREVIEW) : text);
             i.put("more", text.length() > PREVIEW || formatted);
             i.put("light", true);
             out.add(i);
@@ -139,7 +139,7 @@ final class Ideas {
             for (Map<String, Object> img : U.maps(idea.get("images"))) files.add(Bin.picture(U.str(img, "file")));
             Store.IDEAS.remove(U.str(idea, "id"));
             String t = U.str(idea, "title").isBlank() ? U.str(idea, "text").replaceAll("\\s+", " ").strip() : U.str(idea, "title");
-            Bin.put("idea", t.length() > 80 ? t.substring(0, 80) + "…" : t, files, U.obj("id", U.str(idea, "id")));
+            Bin.put("idea", t.length() > 80 ? U.head(t, 80) + "…" : t, files, U.obj("id", U.str(idea, "id")));
             return Api.Resp.ok(U.obj("ok", true));
         }
         if (sub.equals(List.of("images")) && m.equals("POST")) {
@@ -167,7 +167,7 @@ final class Ideas {
             } else if (m.equals("DELETE")) {
                 // (code review 2026-12-08 #6) into Recently deleted, not deleted for good: restoring it puts it back in the idea
                 String cap = U.str(img, "caption").strip(), t = U.str(idea, "title").strip();
-                Bin.put("idea-picture", (cap.isEmpty() ? "A picture" : cap.length() > 60 ? cap.substring(0, 60) + "…" : cap) + (t.isEmpty() ? "" : " (from “" + (t.length() > 40 ? t.substring(0, 40) + "…" : t) + "”)"),
+                Bin.put("idea-picture", (cap.isEmpty() ? "A picture" : cap.length() > 60 ? U.head(cap, 60) + "…" : cap) + (t.isEmpty() ? "" : " (from “" + (t.length() > 40 ? U.head(t, 40) + "…" : t) + "”)"),
                         java.util.Arrays.asList(Bin.picture(U.str(img, "file"))), U.obj("idea", U.str(idea, "id"), "picture", new java.util.LinkedHashMap<>(img)));
                 U.list(idea.get("images")).remove(img);
             } else return null;

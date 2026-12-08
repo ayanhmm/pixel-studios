@@ -1,4 +1,7 @@
 # Wikimedia Commons videos: its own web addresses and Connections card, read with the studio's settings.txt
 # (a line of the same name there wins). Change an address here; restart the studio.
 
+# (code review 2026-12-08 #47) its videos on the website (the search box's link)
+commonsVideosSite = https://commons.wikimedia.org/wiki/Category:Videos
+
 videoapi = Wikimedia Commons videos | https://commons.wikimedia.org/wiki/Category:Videos | Free videos (time-lapses, nature, space, cities, old films): CC0, public domain and CC BY, no account or key. Search and save them in Catalog > Videos > Wikimedia Commons, at the quality you choose (a blurred background needs only 480 or 720), as a scene's background (BG tab). Commons' own smaller copies are downloaded when they're enough. | upload.wikimedia.org | free | https://commons.wikimedia.org/w/api.php?action=query&list=search&srsearch=clouds%20filetype%3Avideo&srnamespace=6&srlimit=1&format=json

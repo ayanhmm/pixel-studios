@@ -40,6 +40,16 @@ SERVERS = {"java": ["./run.sh"]}
 def classes():
     return os.environ.get("PIXEL_STUDIOS_CLASSES", "build/classes")
 PORT, IG_PORT, G_PORT, OV_PORT, CM_PORT, LT_PORT = 8799, 8798, 8797, 8796, 8795, 8794
+# (code review 2026-12-08 #50) parts left out for want of a tool (Chrome, numpy, node, MakeHuman's data): listed and
+# counted as skipped at the end, and on the group's PASS line, never passed quietly
+SKIPPED, RUNNING = [], [""]
+
+
+def skip(what):
+    w = f"{RUNNING[0]}: {what}"
+    if w not in SKIPPED:
+        SKIPPED.append(w)
+    print(f"    (skipped: {what})")
 B = f"http://127.0.0.1:{PORT}"
 CHUNK = 262144   # small upload pieces so a short test video needs several (and one can fail)
 
@@ -51,7 +61,8 @@ class Mock:
     yt = {}
     tokens = {}
     flags = {"ig_expired": False, "yt_revoked": False,   # simulate an expired Instagram token / a revoked Google sign-in
-             "ig_slow": False, "ig_gone": False, "yt_bad_start": False, "bad_numbers": False}   # (code review 2026-12-08 #29–#32)
+             "ig_slow": False, "ig_gone": False, "yt_bad_start": False, "bad_numbers": False,   # (code review 2026-12-08 #29–#32)
+             "ig_publish_drop": False, "ov_redirect": ""}   # (#47) Instagram's last answer lost; Openverse's file redirected there
 
     @classmethod
     def reset(cls):
@@ -203,8 +214,10 @@ class FakeOpenverse(_Base):
                 "attribution": f'"{title}" by Test Artist is licensed under CC {lic.upper()} 4.0.'}
 
     IMG = ("dddddddd-1111-2222-3333-444444444444", "by", "Blue Planet")
-    def img(self):
+    RV47 = "eeeeeeee-1111-2222-3333-444444444444"   # rv47's own picture: no earlier group puts it in use
+    def img(self, own=""):
         id_, lic, title = self.IMG
+        if own: id_, title = own, "RV47 planet"
         return {"id": id_, "title": title, "creator": "Pic Maker", "license": lic, "license_version": "4.0", "license_url": "https://creativecommons.org/licenses/by/4.0/",
                 "foreign_landing_url": "http://example.invalid/pic", "url": f"http://127.0.0.1:{OV_PORT}/files/{id_}.png", "thumbnail": f"http://127.0.0.1:{OV_PORT}/files/{id_}.png",
                 "width": "<b>wide</b>" if Mock.flags["bad_numbers"] else 1080, "height": 1920, "filetype": "png", "category": "illustration", "source": "flickr", "attribution": f'"{title}" by Pic Maker is licensed under CC BY 4.0.',
@@ -219,9 +232,14 @@ class FakeOpenverse(_Base):
             return self.send({"result_count": 1, "page_count": 1, "results": [self.img()]})
         if self.path == f"/v1/images/{self.IMG[0]}/":
             return self.send(self.img())
+        if self.path == f"/v1/images/{self.RV47}/":
+            return self.send(self.img(self.RV47))
         if self.path.endswith("/related/"):
             return self.send({"results": [self.img()] if "/images/" in self.path else [self.rec("aaaaaaaa-1111-2222-3333-444444444444", "by", "Calm Flute")]})
-        if self.path == f"/files/{self.IMG[0]}.png":
+        if self.path in (f"/files/{self.IMG[0]}.png", f"/files/{self.RV47}.png") and Mock.flags["ov_redirect"]:
+            self.send_response(302); self.send_header("Location", Mock.flags["ov_redirect"]); self.send_header("Content-Length", "0"); self.end_headers()
+            return
+        if self.path in (f"/files/{self.IMG[0]}.png", f"/files/{self.IMG[0]}.png?hop", f"/files/{self.RV47}.png", f"/files/{self.RV47}.png?hop"):
             self.send_response(200); self.send_header("Content-Length", str(len(FakeCommons.PNG))); self.end_headers()
             return self.wfile.write(FakeCommons.PNG)
         if self.path.startswith("/v1/audio/?"):
@@ -289,6 +307,9 @@ class FakeInstagram(_Base):
             Mock.log.append(("ig upload", len(b), ok))
             return self.send({"success": True} if ok else {"error": {"message": "bad upload"}}, 200 if ok else 400)
         if p.endswith("/media_publish"):
+            if Mock.flags["ig_publish_drop"]:   # the connection closes with no answer
+                self.close_connection = True
+                return
             Mock.log.append(("ig publish", dict(urllib.parse.parse_qsl(b.decode())).get("creation_id")))
             return self.send({"id": "MEDIA42"})
         self.send({"error": {"message": "unknown"}}, 400)
@@ -5497,7 +5518,7 @@ GOLDEN_F2 = json.loads("{" + r"""
 "project_import_small": [[400, {"error": "A project needs its settings in \"project\": {name, site, …} (see the format: /project-format.json)."}], [400, {"error": "That's one video, not a project: import it in a video's editor (⤓ Import), or put it in a project's videos list."}], [400, {"error": "That isn't JSON: Expected key at 1"}], [400, {"error": "doc must be a JSON object: a project (see the format: /project-format.json)"}], [200, {"ok": true, "applied": false, "summary": {}, "issues": [{"id": "project.name", "where": "project → name", "problem": "A project needs a name.", "choices": [], "chosen": "ok"}], "blocked": "The project needs a name and a site."}], [200, {"ok": true, "applied": false, "summary": {"project": "X", "images_added": 0, "instructions": 0, "styles": 0, "videos": 0, "scenes": 0}, "issues": [{"id": "project.site", "where": "project → site", "problem": "A project needs its video site (or clipping site): pick one.", "choices": [{"value": "kling", "label": "Use Kling"}, {"value": "seedance-dreamina", "label": "Use Seedance (Dreamina)"}, {"value": "pixverse", "label": "Use PixVerse"}, {"value": "hailuo-minimax", "label": "Use Hailuo (MiniMax)"}, {"value": "google-flow-veo", "label": "Use Google Flow (Veo)"}, {"value": "google-vids", "label": "Use Google Vids"}], "chosen": "kling"}]}], [200, {"ok": true, "applied": false, "summary": {"project": "X", "images_added": 0, "instructions": 0, "styles": 0, "videos": 0, "scenes": 0}, "issues": [{"id": "project.site", "where": "project → site", "problem": "No video or clipping site called “Klingg” in Connections.", "choices": [{"value": "kling", "label": "Use Kling"}], "chosen": "kling"}]}], [200, {"ok": true, "applied": false, "summary": {"project": "X", "images_added": 0, "instructions": 0, "styles": 0, "videos": 0, "scenes": 0}, "issues": [{"id": "images", "where": "images", "problem": "images must be a list of {name, kind, notes, picture}: left out.", "choices": [], "chosen": "ok"}, {"id": "videos", "where": "videos", "problem": "videos must be a list of videos (each in the video format): left out.", "choices": [], "chosen": "ok"}]}], [200, {"ok": true, "applied": false, "summary": {"project": "X", "images_added": 0, "instructions": 0, "styles": 0, "videos": 200, "scenes": 0}, "issues": [{"id": "videos.max", "where": "videos", "problem": "At most 200 videos at once: the ones after the 200th are left out.", "choices": [], "chosen": "ok"}]}]],
 "project_import_apply": {"ok": true, "applied": true, "summary": {"project": "Gf2 Imported project ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp", "images_added": 7, "instructions": 1, "styles": 2, "videos": 3, "video_ids": ["<preel0>", "<preel1>", "<preel2>"]}, "issues": [{"id": "format", "where": "format", "problem": "It says it's “pixel-studios-projectx”, not a Pixel Studios project (pixel-studios-project): it's read as one anyway.", "choices": [], "chosen": "ok"}, {"id": "unknown:extra", "where": "extra", "problem": "Not a part of a project (project, images, videos), so it's left out.", "choices": [], "chosen": "ok"}, {"id": "project.mood", "where": "project → mood", "problem": "Not a setting of a project, so it's left out.", "choices": [], "chosen": "ok"}, {"id": "project.name.long", "where": "project → name", "problem": "Names are at most 80 characters: cut to 80.", "choices": [], "chosen": "ok"}, {"id": "project.site", "where": "project → site", "problem": "No video or clipping site called “Klingg” in Connections.", "choices": [{"value": "kling", "label": "Use Kling"}], "chosen": "kling"}, {"id": "project.topic", "where": "project → topic", "problem": "topic must be text (at most 5,000 characters): left out.", "choices": [], "chosen": "ok"}, {"id": "project.format", "where": "project → format", "problem": "format must be vertical or landscape: it's vertical.", "choices": [], "chosen": "ok"}, {"id": "project.color", "where": "project → color", "problem": "color must be like #6aa8ff: left out.", "choices": [], "chosen": "ok"}, {"id": "project.clip_length", "where": "project → clip_length", "problem": "clip_length must be a number: left out.", "choices": [], "chosen": "ok"}, {"id": "project.crop", "where": "project → crop", "problem": "Crop: top must be 0 to 90 %: its site's crop is used.", "choices": [], "chosen": "ok"}, {"id": "project.brand", "where": "project → brand", "problem": "Watermark: there's no saved watermark 'nope': left out.", "choices": [], "chosen": "ok"}, {"id": "project.audio", "where": "project → audio", "problem": "Sound: mode must be clips, music or mix: left out.", "choices": [], "chosen": "ok"}, {"id": "project.times", "where": "project → times", "problem": "Timed marks: timed marks must be a list of at most 8: its site's are used.", "choices": [], "chosen": "ok"}, {"id": "project.crops", "where": "project → crops", "problem": "Crop versions: A crop version's shape must be one of classic, landscape, pin, portrait, square, vertical. Left out.", "choices": [], "chosen": "ok"}, {"id": "project.caption_site", "where": "project → caption_site", "problem": "No caption site called “No caption site” in Connections → Captions: left out.", "choices": [], "chosen": "ok"}, {"id": "project.thumb_mode", "where": "project → thumb_mode", "problem": "thumb_mode must be template, pool or none: left out.", "choices": [], "chosen": "ok"}, {"id": "project.thumb_pool[1]", "where": "project → thumbnail pictures → Gf2 Twin", "problem": "Several of your images are called “Gf2 Twin”: the first is used unless you pick another.", "choices": [{"value": "<twin1>", "label": "Use “Gf2 Twin”"}, {"value": "<twin2>", "label": "Use “Gf2 Twin”"}, {"value": "skip", "label": "Leave it out"}], "chosen": "<twin1>"}, {"id": "project.thumb_pool[2]", "where": "project → thumbnail pictures → Missing pic", "problem": "There's no picture “Missing pic” in your images (Catalog → Images).", "choices": [{"value": "skip", "label": "Leave it out"}], "chosen": "skip"}, {"id": "project.yt_privacy", "where": "project → yt_privacy", "problem": "yt_privacy must be public, unlisted or private: left out.", "choices": [], "chosen": "ok"}, {"id": "project.yt_made_for_kids", "where": "project → yt_made_for_kids", "problem": "yt_made_for_kids must be true or false: left out.", "choices": [], "chosen": "ok"}, {"id": "project.accounts.instagram.nope", "where": "project → accounts", "problem": "No Instagram account “nope”: left out (connect it, then add it in Edit project).", "choices": [], "chosen": "ok"}, {"id": "project.template", "where": "project → template", "problem": "No template called “Talkng character” (Catalog → Templates).", "choices": [{"value": "use:talking-character", "label": "Use “Talking character”"}, {"value": "skip", "label": "Leave it out"}], "chosen": "use:talking-character"}, {"id": "project.voice_style", "where": "project → voice_style", "problem": "voice_style must be plain or expressive: left out.", "choices": [], "chosen": "ok"}, {"id": "project.templates[1]", "where": "project → templates → Nope tpl", "problem": "No template called “Nope tpl”.", "choices": [{"value": "skip", "label": "Leave it out"}], "chosen": "skip"}, {"id": "project.templates[2]", "where": "project → templates → Storry card", "problem": "No template called “Storry card”.", "choices": [{"value": "use:story-card", "label": "Use “Story card”"}, {"value": "skip", "label": "Leave it out"}], "chosen": "use:story-card"}, {"id": "project.videos[1]", "where": "project → videos → No such clip", "problem": "No video called “No such clip” in Catalog → Videos (add it there first): left out.", "choices": [], "chosen": "ok"}, {"id": "project.audios[1]", "where": "project → audios → Nope sound", "problem": "No sound called “Nope sound” in Catalog → Audios (add it there first): left out.", "choices": [], "chosen": "ok"}, {"id": "project.instructions[1]", "where": "project → instructions", "problem": "Give it a title of at most 100 characters. Left out.", "choices": [], "chosen": "ok"}, {"id": "project.styles.Gf2 New.new", "where": "project → styles → Gf2 New", "problem": "“Gf2 Bright” isn't one of your styles yet: it's added to User's instructions → Creation style.", "choices": [], "chosen": "ok"}, {"id": "project.styles.Gf2 Other", "where": "project → styles → Gf2 Other", "problem": "You have no Gf2 Other style called “Nope” (give {title, text} to add one): left out.", "choices": [], "chosen": "ok"}, {"id": "project.styles.", "where": "project → styles → ", "problem": "A header's name is 1 to 40 characters: left out.", "choices": [], "chosen": "ok"}, {"id": "project.styles.Gf2 Bad", "where": "project → styles → Gf2 Bad", "problem": "Give it a title of at most 100 characters. Left out.", "choices": [], "chosen": "ok"}, {"id": "project.emotions", "where": "project → emotions", "problem": "emotion 'x': speed is 0.5 to 2.0: left out.", "choices": [], "chosen": "ok"}, {"id": "project.images[3]", "where": "project → images[3]", "problem": "An image needs a name: left out.", "choices": [], "chosen": "ok"}, {"id": "project.images[4]", "where": "project → images[4]", "problem": "An image needs a name: left out.", "choices": [], "chosen": "ok"}, {"id": "project.images[5].kind", "where": "project → Wrong kind", "problem": "Its kind isn't character, place or thing: it's a thing.", "choices": [], "chosen": "ok"}, {"id": "project.images[7].gen", "where": "project → Bad gen", "problem": "Generate: pick what gets it (a picture search or a picture model on this Mac): kept without it.", "choices": [], "chosen": "ok"}, {"id": "project.images[1].picture", "where": "project → Ghost", "problem": "There's no picture “no such pic” in your images (Catalog → Images).", "choices": [{"value": "none", "label": "Add it without a picture (pick or make one later)"}, {"value": "skip-item", "label": "Leave this image out"}], "chosen": "none"}, {"id": "project.images[6].picture", "where": "project → Twin pic", "problem": "Several of your images are called “Gf2 Twin”: the first is used unless you pick another.", "choices": [{"value": "<twin1>", "label": "Use “Gf2 Twin”"}, {"value": "<twin2>", "label": "Use “Gf2 Twin”"}, {"value": "none", "label": "Add it without a picture (pick or make one later)"}, {"value": "skip-item", "label": "Leave this image out"}], "chosen": "<twin1>"}, {"id": "project.images[8].picture", "where": "project → Skipped", "problem": "There's no picture “Zzqx none” in your images (Catalog → Images).", "choices": [{"value": "none", "label": "Add it without a picture (pick or make one later)"}, {"value": "skip-item", "label": "Leave this image out"}], "chosen": "none"}, {"id": "videos[2]", "where": "video 3", "problem": "A video must be an object (the video format): left out.", "choices": [], "chosen": "ok"}], "project": {"id": "<imported-project>", "created": "<time>", "format": "vertical", "voice_style": "expressive", "crop": {"top": 0.0, "bottom": 5.0, "left": 0.0, "right": 0.0, "lock": false}, "trim": {"start": 0.0, "end": 0.0}, "times": [], "name": "Gf2 Imported project ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp", "description": "d", "site": "kling", "thumb_pool": ["<hero>", "<twin1>"], "yt_category": "22", "yt_synthetic": true, "accounts": {"instagram": [], "youtube": []}, "language": "hinglish", "subtitles": true, "template": "talking-character", "videos": [{"id": "<id1>", "name": "Gf2 Sky", "notes": "", "video": "<sky>", "created": "<time>"}], "voices": [{"name": "Narrator", "default": true, "id": "<id2>"}], "audios": ["<tune>"], "templates": ["talking-character", "story-card"], "yt_thumb": {"color": "#ffffff"}, "styles": {"Gf2 Tone": "<style>", "Gf2 New": "<new-style>"}, "images": [{"id": "<pimg:Hero>", "created": "<time>", "image": "media/images/project-images/<imported-project>/hero-<hex>.svg", "kind": "character", "name": "Hero", "notes": "", "library": "<hero>"}, {"id": "<pimg:Ghost>", "created": "<time>", "image": "", "kind": "character", "name": "Ghost", "notes": ""}, {"id": "<pimg:Plain>", "created": "<time>", "image": "", "kind": "character", "name": "Plain", "notes": ""}, {"id": "<pimg:Wrong kind>", "created": "<time>", "image": "", "kind": "thing", "name": "Wrong kind", "notes": ""}, {"id": "<pimg:Twin pic>", "created": "<time>", "image": "media/images/project-images/<imported-project>/twin-pic-<hex>.svg", "kind": "character", "name": "Twin pic", "notes": "", "library": "<twin1>"}, {"id": "<pimg:Bad gen>", "created": "<time>", "image": "", "kind": "character", "name": "Bad gen", "notes": ""}, {"id": "<pimg:Skipped>", "created": "<time>", "image": "", "kind": "character", "name": "Skipped", "notes": ""}]}},
 "project_import_project": {"id": "<imported-project>", "created": "<time>", "format": "vertical", "voice_style": "expressive", "crop": {"top": 0.0, "bottom": 5.0, "left": 0.0, "right": 0.0, "lock": false}, "trim": {"start": 0.0, "end": 0.0}, "times": [], "name": "Gf2 Imported project ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp", "description": "d", "site": "kling", "thumb_pool": ["<hero>", "<twin1>"], "yt_category": "22", "yt_synthetic": true, "accounts": {"instagram": [], "youtube": []}, "language": "hinglish", "subtitles": true, "template": "talking-character", "videos": [{"id": "<id1>", "name": "Gf2 Sky", "notes": "", "video": "<sky>", "created": "<time>"}], "voices": [{"name": "Narrator", "default": true, "id": "<id2>"}], "audios": ["<tune>"], "templates": ["talking-character", "story-card"], "yt_thumb": {"color": "#ffffff"}, "styles": {"Gf2 Tone": "<style>", "Gf2 New": "<new-style>"}, "images": [{"id": "<pimg:Hero>", "created": "<time>", "image": "media/images/project-images/<imported-project>/hero-<hex>.svg", "kind": "character", "name": "Hero", "notes": "", "library": "<hero>", "file": "user-data/media/images/project-images/<imported-project>/hero-<hex>.svg"}, {"id": "<pimg:Ghost>", "created": "<time>", "image": "", "kind": "character", "name": "Ghost", "notes": "", "file": ""}, {"id": "<pimg:Plain>", "created": "<time>", "image": "", "kind": "character", "name": "Plain", "notes": "", "file": ""}, {"id": "<pimg:Wrong kind>", "created": "<time>", "image": "", "kind": "thing", "name": "Wrong kind", "notes": "", "file": ""}, {"id": "<pimg:Twin pic>", "created": "<time>", "image": "media/images/project-images/<imported-project>/twin-pic-<hex>.svg", "kind": "character", "name": "Twin pic", "notes": "", "library": "<twin1>", "file": "user-data/media/images/project-images/<imported-project>/twin-pic-<hex>.svg"}, {"id": "<pimg:Bad gen>", "created": "<time>", "image": "", "kind": "character", "name": "Bad gen", "notes": "", "file": ""}, {"id": "<pimg:Skipped>", "created": "<time>", "image": "", "kind": "character", "name": "Skipped", "notes": "", "file": ""}]},
-"project_import_reels": [{"id": "<preel0>", "folder": "first--<hex>", "project": "<imported-project>", "title": "First", "stage": "making", "created": "<time>", "final": "", "script": "", "images": [{"id": "<id1>", "created": "<time>", "image": "", "kind": "character", "name": "Nobody", "notes": "", "file": ""}, {"id": "<id2>", "created": "<time>", "image": "work/reels/first--<hex>/images/gf2-scape-<hex>.svg", "kind": "place", "name": "Gf2 Scape", "notes": "", "library": "<scape>", "file": "user-data/work/reels/first--<hex>/images/gf2-scape-<hex>.svg"}], "phase": "in progress", "kind": "generation", "project_id": "<imported-project>", "gen_due": [], "format": "vertical", "clips": [{"id": "<preel0clip0>", "prompt": "", "status": "new", "original": "", "error": "", "name": "Clip 1", "narration": "Ek", "voice_pick": "pv-<hex>", "images": {"place": "<scape>", "characters": ["<pimg:Hero>", "<pimg:Plain>", "<id1>"]}, "maker_effective": "site", "camera_effective": "", "template_effective": "talking-character", "sound_effective": "soft-devotional", "template_check": ["shows only 1 character (3 ticked)", "Plain has no picture yet", "Nobody has no picture yet"], "full_prompt": ". Keep these consistent: Hero (character); Plain (character); Nobody (character)", "file": "", "original_file": ""}, {"id": "<preel0clip1>", "prompt": "second idea", "status": "new", "original": "", "error": "", "name": "Clip 2", "maker_effective": "site", "camera_effective": "", "template_effective": "talking-character", "sound_effective": "soft-devotional", "template_check": ["needs 1 character, has 0", "needs a place"], "full_prompt": "second idea", "file": "", "original_file": ""}], "final_file": "", "audio_effective": null, "captions_off": false, "setup": {"language": "hinglish", "voice": "", "subtitles": true, "template": "talking-character", "music_mood": "", "maker": "site", "camera": "", "voice_style": "expressive", "voice_model": "", "voice_volume": 100.0, "loudness": "off"}, "final_versions": [], "versions_missing": [], "downloads_folder": "downloads/kling/first--<hex>", "publish": {"instagram": {}, "youtube": {}}, "youtube_kind": "short"}, {"id": "<preel1>", "folder": "parked--<hex>", "project": "<imported-project>", "title": "Parked", "stage": "script", "created": "<time>", "final": "", "script": "Just a script", "images": [{"id": "<id1>", "created": "<time>", "image": "", "kind": "character", "name": "Hero", "notes": "", "file": ""}], "phase": "script", "kind": "generation", "project_id": "<imported-project>", "gen_due": [], "format": "vertical", "clips": [{"id": "<preel1clip0>", "prompt": "", "status": "new", "original": "", "error": "", "name": "Clip 1", "narration": "Do", "maker_effective": "site", "camera_effective": "", "template_effective": "talking-character", "sound_effective": "soft-devotional", "template_check": ["needs 1 character, has 0", "needs a place"], "full_prompt": "", "file": "", "original_file": ""}], "final_file": "", "audio_effective": null, "captions_off": false, "setup": {"language": "hinglish", "voice": "", "subtitles": true, "template": "talking-character", "music_mood": "", "maker": "site", "camera": "", "voice_style": "expressive", "voice_model": "", "voice_volume": 100.0, "loudness": "off"}, "final_versions": [], "versions_missing": [], "downloads_folder": "downloads/kling/parked--<hex>", "publish": {"instagram": {}, "youtube": {}}, "youtube_kind": "short"}, {"id": "<preel2>", "folder": "video-3--<hex>", "project": "<imported-project>", "title": "Video 3", "stage": "making", "created": "<time>", "final": "", "script": "", "phase": "in progress", "kind": "generation", "project_id": "<imported-project>", "gen_due": [], "format": "vertical", "clips": [], "final_file": "", "audio_effective": null, "captions_off": false, "setup": {"language": "hinglish", "voice": "", "subtitles": true, "template": "talking-character", "music_mood": "", "maker": "site", "camera": "", "voice_style": "expressive", "voice_model": "", "voice_volume": 100.0, "loudness": "off"}, "final_versions": [], "versions_missing": [], "downloads_folder": "downloads/kling/video-3--<hex>", "publish": {"instagram": {}, "youtube": {}}, "youtube_kind": "short"}],
+"project_import_reels": [{"id": "<preel0>", "folder": "first--<hex>", "project": "<imported-project>", "title": "First", "stage": "making", "created": "<time>", "final": "", "script": "", "images": [{"id": "<id1>", "created": "<time>", "image": "", "kind": "character", "name": "Nobody", "notes": "", "file": ""}, {"id": "<id2>", "created": "<time>", "image": "work/reels/first--<hex>/images/gf2-scape-<hex>.svg", "kind": "place", "name": "Gf2 Scape", "notes": "", "library": "<scape>", "file": "user-data/work/reels/first--<hex>/images/gf2-scape-<hex>.svg"}], "phase": "in progress", "kind": "generation", "project_id": "<imported-project>", "gen_due": [], "format": "vertical", "clips": [{"id": "<preel0clip0>", "prompt": "", "status": "new", "original": "", "error": "", "name": "Clip 1", "narration": "Ek", "voice_pick": "pv-<hex>", "images": {"place": "<scape>", "characters": ["<pimg:Hero>", "<pimg:Plain>", "<id1>"]}, "maker_effective": "site", "camera_effective": "", "template_effective": "talking-character", "sound_effective": "soft-devotional", "template_check": ["shows only 1 character (3 ticked)", "Plain has no picture yet", "Nobody has no picture yet"], "full_prompt": ". Keep these consistent: Hero (character); Plain (character); Nobody (character)", "file": "", "original_file": ""}, {"id": "<preel0clip1>", "prompt": "second idea", "status": "new", "original": "", "error": "", "name": "Clip 2", "maker_effective": "site", "camera_effective": "", "template_effective": "talking-character", "sound_effective": "soft-devotional", "template_check": ["needs 1 character, has 0", "needs a place"], "full_prompt": "second idea", "file": "", "original_file": ""}], "final_file": "", "audio_effective": null, "captions_off": false, "setup": {"language": "hinglish", "voice": "", "subtitles": true, "template": "talking-character", "music_mood": "", "maker": "site", "camera": "", "voice_style": "expressive", "voice_model": "", "voice_volume": 100.0, "loudness": "off"}, "final_versions": [], "versions_missing": [], "downloads_folder": "downloads/kling/first--<hex>", "publish": {"instagram": {}, "youtube": {}}, "youtube_kind": "short"}, {"id": "<preel1>", "folder": "parked--<hex>", "project": "<imported-project>", "title": "Parked", "stage": "script", "created": "<time>", "final": "", "script": "Just a script", "images": [{"id": "<id1>", "created": "<time>", "image": "", "kind": "character", "name": "Hero", "notes": "", "file": ""}], "phase": "script", "kind": "generation", "project_id": "<imported-project>", "gen_due": [], "format": "vertical", "clips": [{"id": "<preel1clip0>", "prompt": "", "status": "new", "original": "", "error": "", "name": "Clip 1", "narration": "Do", "maker_effective": "site", "camera_effective": "", "template_effective": "talking-character", "sound_effective": "soft-devotional", "template_check": ["needs 1 character, has 0", "needs a place"], "full_prompt": "", "file": "", "original_file": ""}], "final_file": "", "audio_effective": null, "captions_off": false, "setup": {"language": "hinglish", "voice": "", "subtitles": true, "template": "talking-character", "music_mood": "", "maker": "site", "camera": "", "voice_style": "expressive", "voice_model": "", "voice_volume": 100.0, "loudness": "off"}, "final_versions": [], "versions_missing": [], "downloads_folder": "downloads/kling/parked--<hex>", "publish": {"instagram": {}, "youtube": {}}, "youtube_kind": "short"}, {"id": "<preel2>", "folder": "video-4--<hex>", "project": "<imported-project>", "title": "Video 4", "stage": "making", "created": "<time>", "final": "", "script": "", "phase": "in progress", "kind": "generation", "project_id": "<imported-project>", "gen_due": [], "format": "vertical", "clips": [], "final_file": "", "audio_effective": null, "captions_off": false, "setup": {"language": "hinglish", "voice": "", "subtitles": true, "template": "talking-character", "music_mood": "", "maker": "site", "camera": "", "voice_style": "expressive", "voice_model": "", "voice_volume": 100.0, "loudness": "off"}, "final_versions": [], "versions_missing": [], "downloads_folder": "downloads/kling/video-4--<hex>", "publish": {"instagram": {}, "youtube": {}}, "youtube_kind": "short"}],
 """.strip().rstrip(",") + "}")
 
 
@@ -5797,20 +5818,26 @@ def t_page_checks(ctx):
     keyboard menu entries, the cast's default places, number limits, names and labels, undo steps, every template
     drawing a scene, SVG written as XML. Skipped when Google Chrome isn't installed."""
     if not Path(CHROME).exists():
-        print("    (skipped: Google Chrome isn't installed)")
+        skip("the page checks (Google Chrome isn't installed)")
         return
+    glb, extra = make_test_glb(ctx), ""   # (code review 2026-12-08 #36) a model for the 3D check: WebGL through SwiftShader
+    if glb and _addon("3d-player"):
+        extra = "&glb=" + urllib.parse.quote(ok_raw("/api/3d-player/upload?name=selftest", glb)["file"])
+    else:
+        skip("the page check of a 3D model's graphics (no test model)")
     prof = Path(tempfile.mkdtemp(prefix="pixelstudios-chrome-"))
     try:
-        r = subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
-                            f"--user-data-dir={prof}", "--virtual-time-budget=20000", "--dump-dom",
-                            f"http://127.0.0.1:{PORT}/home?selftest=1"], capture_output=True, text=True, timeout=120)
+        r = subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--enable-unsafe-swiftshader", "--no-first-run", "--no-default-browser-check",
+                            f"--user-data-dir={prof}", "--virtual-time-budget=40000", "--dump-dom",
+                            f"http://127.0.0.1:{PORT}/home?selftest=1{extra}"], capture_output=True, text=True, timeout=180)
     finally:
         shutil.rmtree(prof, ignore_errors=True)
     m = re.search(r'<pre id="selftest-out">(.*?)</pre>', r.stdout, re.S)
     assert m, ("no page check results", r.stdout[-500:], r.stderr[-800:])
     res = json.loads(html.unescape(m.group(1)))
     bad = [x for x in res if not x["ok"]]
-    assert len(res) >= 7 and not bad, bad or res
+    want = len(re.findall(r"^\s*await check\(", (ROOT / "static/selftest.js").read_text(), re.M)) + (1 if extra else 0)   # (code review 2026-12-08 #50) every check gave its result (+ the 3D one)
+    assert len(res) == want and not bad, bad or (len(res), want, [x["name"] for x in res])
 
 
 def t_review_fixes_4(ctx):
@@ -6300,6 +6327,7 @@ def publishing_variant(ctx, name, platforms, seed, check):
 def page_text(port, path):
     """A page as headless Chrome draws it (its DOM), or None without Google Chrome."""
     if not Path(CHROME).exists():
+        skip("pages drawn in Chrome (Google Chrome isn't installed)")
         return None
     prof = Path(tempfile.mkdtemp(prefix="pixelstudios-chrome-"))
     try:
@@ -6661,6 +6689,7 @@ def make_test_glb(ctx):
     """The 3D player's test model (needs Python 3 with numpy: left out, with a note, when this Python hasn't got it)."""
     out = Path(ctx["data"]).parent / "box-man.glb"
     if subprocess.run(["python3", "-I", "-c", "import numpy"], capture_output=True).returncode != 0:
+        skip("its 3D model checks (python3 has no numpy)")
         return None
     subprocess.run(["python3", "-I", str(ROOT / "user-additional-features" / "3d player" / "tools" / "make-test-model.py"), str(out)], check=True, capture_output=True)
     return out
@@ -6681,7 +6710,6 @@ def t_addons_3d(ctx):
         except urllib.error.HTTPError as e: assert e.code in (404, 403), (bad, e.code)
     glb = make_test_glb(ctx)
     if not glb:
-        print("  (3D model checks skipped: python3 has no numpy)")
         return
     ctx["glb3d"] = glb
     # (2026-12-03) the 3D player brings ready movements to the catalog; they can't be changed or have their names taken
@@ -6704,7 +6732,7 @@ def t_addons_3d(ctx):
         os.unlink(f.name)
         assert r.returncode == 0, r.stderr[-1500:]
     else:
-        print("  (3D player rules skipped: no node)")
+        skip("the 3D player's rules (no node)")
     # (2026-12-04) a movement may have 24 steps, so every built-in one can be duplicated to change
     for m in [m for m in mv.values() if m["id"].startswith("m3d-")]:
         copy = ok("/api/movements", {"from": m["id"], "name": "TEST copy", "type": "3d", "steps": m["steps"], "when": m["when"]})
@@ -6768,8 +6796,7 @@ def t_addons_3d(ctx):
         assert ok("/api/3d-characters/build", {"spec": spec})["file"] == b1["file"]
         assert ok("/api/3d-characters/build", {"spec": {**spec, "sliders": {**spec["sliders"], "gender": 0}}})["file"] != b1["file"]
     else:
-        ctx.setdefault("skipped", []).append("addons_3d: the 3D characters builder (no MakeHuman data in user-additional-features/3d characters/user-data/makehuman-source)")
-        print("    (skipped: the 3D characters builder; MakeHuman's data isn't in this copy)")
+        skip("the 3D characters builder (no MakeHuman data in user-additional-features/3d characters/user-data/makehuman-source)")
     sp = ok("/api/3d-characters/spec", {"id": im["id"], "spec": spec})
     assert sp["character_spec"]["sliders"]["age"] == 30 and "3d character" in sp["tags"], sp
     assert call("POST", "/api/3d-characters/spec", {"id": "img-nope", "spec": spec})[0] == 404
@@ -7414,7 +7441,10 @@ def _png(path, colour="red", size="64x64"):
 
 
 def _addon(aid):
-    return any(a["id"] == aid and not a.get("problem") for a in state()["addons"])
+    there = any(a["id"] == aid and not a.get("problem") for a in state()["addons"])
+    if not there:
+        skip(f"the {aid} add-on's checks (it isn't installed)")
+    return there
 
 
 def _bin_item(pred):
@@ -7946,8 +7976,19 @@ def t_rv32(ctx):
     for s in cat["shapes"]:
         assert "onclick" not in s["svg"] and "<script" not in s["svg"], s
     assert any(p["file"] == "characters.json" for p in pk["packs"]) and not [x for x in pk["problems"] if "zz-rv32" not in x], pk["problems"]   # the shipped packs are unaffected
-    # a 3D character's spec: numbers and colours only where the builder puts them into the page
+    # outside APIs: a number that isn't one is left out, never passed on as text
+    Mock.flags["bad_numbers"] = True
+    try:
+        lt = ok("/api/lottie/search?q=tiger", method="GET")["results"]
+        ov = ok("/api/openverse/images/search?q=planet", method="GET")["results"]
+    finally:
+        Mock.flags["bad_numbers"] = False
+    assert lt and all(x["downloads"] is None for x in lt), [x["downloads"] for x in lt]
+    assert ov and ov[0]["width"] is None and ov[0]["height"] == 1920, ov[0]
+    # a 3D character's spec: numbers and colours only where the builder puts them into the page (last: it needs numpy)
     glb = make_test_glb(ctx)
+    if not glb:
+        return
     up = ok_raw("/api/3d-player/upload?name=RV32%20man", glb)
     png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
     im = ok("/api/3d-player/models", {"name": "RV32 man", "file": up["file"], "poster": png})
@@ -7961,15 +8002,6 @@ def t_rv32(ctx):
     page = (ROOT / "user-additional-features" / "3d characters" / "page" / "3d-characters.js").read_text()
     assert 'value="${esc(val(k, d))}"' in page   # and the page escapes the slider value it writes
     ok(f"/api/images/{im['id']}", method="DELETE")
-    # outside APIs: a number that isn't one is left out, never passed on as text
-    Mock.flags["bad_numbers"] = True
-    try:
-        lt = ok("/api/lottie/search?q=tiger", method="GET")["results"]
-        ov = ok("/api/openverse/images/search?q=planet", method="GET")["results"]
-    finally:
-        Mock.flags["bad_numbers"] = False
-    assert lt and all(x["downloads"] is None for x in lt), [x["downloads"] for x in lt]
-    assert ov and ov[0]["width"] is None and ov[0]["height"] == 1920, ov[0]
 
 
 def t_rv44(ctx):
@@ -8003,7 +8035,342 @@ def t_rv44(ctx):
     ok(f"/api/local-models/{m['id']}", method="DELETE")
 
 
-GROUPS.update({"rv28": t_rv28, "rv29": t_rv29, "rv30": t_rv30, "rv31": t_rv31, "rv32": t_rv32, "rv44": t_rv44})   # (defined after GROUPS; run last)
+def t_rv50(ctx):
+    """Code review 2026-12-08 #50: routes that had no test: a clip's video read again (reprocess), a video's own
+    thumbnail uploaded and removed, and the film editor's progress while it exports."""
+    tmp = ctx["data"].parent
+    p = ok("/api/projects", {"name": "TEST rv50", "topic": "t", "site": "kling", "format": "vertical"})
+    r = new_reel(p["id"], "TEST rv50 v", prompts=("a", "b"))
+    try:
+        # reprocess: refused with no video yet; with one, it's read again and comes back as it was
+        c0, c1 = r["clips"][0]["id"], r["clips"][1]["id"]
+        st_, d = call("POST", f"/api/reels/{r['id']}/clips/{c1}/reprocess", {})
+        assert st_ == 400 and "No video" in d["error"], (st_, d)
+        first = import_and_wait(r, 0, ctx["videos"]["tall"])
+        d = ok(f"/api/reels/{r['id']}/clips/{c0}/reprocess", {})
+        assert d["status"] == "processing", d
+        wait(lambda: next(c for c in reel(r["id"])["clips"] if c["id"] == c0)["status"] in ("ready", "error"), "clip read again")
+        again = next(c for c in reel(r["id"])["clips"] if c["id"] == c0)
+        assert again["status"] == "ready" and again["file"] and (again["width"], again["height"]) == (first["width"], first["height"]) \
+            and abs(again["duration"] - first["duration"]) < 0.05, (first, again)
+        # thumbnail: a picture uploaded is the video's own (not a text file); removed, it has none
+        st_, d = call("POST", f"/api/reels/{r['id']}/thumbnail/upload", raw=b"not a picture", headers={"X-Filename": "notes.txt"})
+        assert st_ == 400 and "picture" in d["error"], (st_, d)
+        d = ok_raw(f"/api/reels/{r['id']}/thumbnail/upload", _png(tmp / "rv50-thumb.png", "blue", "640x360"))
+        t = reel(r["id"]).get("thumb") or {}
+        assert t.get("file") and (ctx["data"] / t["file"]).is_file(), (d, t)
+        d = ok(f"/api/reels/{r['id']}/thumbnail", method="DELETE")
+        assert not reel(r["id"]).get("thumb"), reel(r["id"]).get("thumb")
+        # the film editor's progress: idle, working (with how far) while it exports, idle again after
+        if _addon("film-editor"):
+            import_and_wait(r, 1, ctx["videos"]["tall"])
+            key = urllib.parse.quote(f"reel:{r['id']}")
+            assert ok(f"/api/film-editor/progress/{key}", method="GET") == {"state": "idle"}
+            ok(f"/api/film-editor/reel/{r['id']}", method="GET")
+            done, seen = {}, []
+            th = threading.Thread(target=lambda: done.update(out=call("POST", f"/api/film-editor/reel/{r['id']}/export", {})))
+            th.start()
+            while th.is_alive():
+                pr = ok(f"/api/film-editor/progress/{key}", method="GET")
+                if pr["state"] != "idle":
+                    seen.append(pr)
+                time.sleep(0.02)
+            th.join()
+            assert done["out"][0] == 200, done
+            assert seen and all(x["state"] == "working" and 0 <= x["percent"] <= 99 for x in seen), seen[:3]
+            assert ok(f"/api/film-editor/progress/{key}", method="GET") == {"state": "idle"}
+    finally:
+        ok(f"/api/reels/{r['id']}", method="DELETE")
+        ok(f"/api/projects/{p['id']}", method="DELETE")
+
+
+def t_rv50_start(ctx):
+    """Code review 2026-12-08 #50: every add-on's start.sh, run as Ayan runs it, on a copy of the studio (so nothing is
+    written into the real add-on folders): it builds, starts the studio as that one tool on the add-on's own
+    user-data/, which gets only its settings, and serves the tool's page; put one folder too deep and it says so."""
+    base = Path(ctx["data"]).parent / "start-sh"
+    app, addons = base / "Pixel Studios", base / "Pixel Studios" / "user-additional-features"
+    app.mkdir(parents=True)
+    shutil.copytree(ROOT / "src", app / "src")
+    shutil.copy(ROOT / "run.sh", app / "run.sh")
+    shutil.copytree(ROOT / "user-additional-features", addons, ignore=shutil.ignore_patterns("user-data", "node_modules", "__pycache__"))
+    starts = sorted(p.parent for p in addons.glob("*/start.sh"))
+    assert len(starts) >= 5, starts
+    env = {**os.environ, "NO_OPEN": "1", "PIXEL_STUDIOS_APP": str(ROOT), "PIXEL_STUDIOS_ADDONS": str(addons), "PIXEL_STUDIOS_SETTINGS": str(Path(ctx["data"]).parent / "settings.txt")}
+    env.pop("PIXEL_STUDIOS_CLASSES", None); env.pop("PIXEL_STUDIOS_DATA", None)   # (the copy's own build/classes; the data folder is the add-on's, as start.sh sets it)
+    port = 8782
+    for folder in starts:
+        aid = json.loads((folder / "addon.json").read_text())["id"]
+        assert call_on(port, "GET", "/api/state")[0] == 0, f"port {port} is busy"
+        log = open(base / "start.log", "a")
+        proc = subprocess.Popen(["bash", str(folder / "start.sh"), str(port)], cwd=base, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+        try:
+            wait(lambda: call_on(port, "GET", "/api/state")[0] == 200 or proc.poll() is not None, f"{folder.name}: start.sh", 300)
+            assert proc.poll() is None, (folder.name, (base / "start.log").read_text()[-2000:])
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/addon/{aid}?alone=1", timeout=30) as res:
+                assert res.status == 200 and "<html" in res.read().decode().lower(), (folder.name, res.status)
+            assert sorted(x.name for x in (folder / "user-data").iterdir()) == ["settings"], (folder.name, sorted(x.name for x in (folder / "user-data").iterdir()))
+        finally:
+            os.killpg(proc.pid, signal.SIGTERM)
+            proc.wait(15)
+            log.close()
+    # a folder put one level too deep is refused with a message, and nothing starts
+    deep = addons / "kept" / starts[0].name
+    shutil.copytree(starts[0], deep, ignore=shutil.ignore_patterns("user-data"))
+    r = subprocess.run(["bash", str(deep / "start.sh"), str(port)], cwd=base, env=env, capture_output=True, text=True, timeout=60)
+    assert r.returncode == 1 and "Put this folder directly in Pixel Studios/user-additional-features/" in r.stdout, (r.returncode, r.stdout, r.stderr)
+    assert not (deep / "user-data").exists()
+
+
+def t_rv47(ctx):
+    """Code review 2026-12-08 #47: an answer lost at Instagram's last step says the post may be up; an open API's file
+    comes over https only (plain http only from the API's own server, as these stand-ins are) and never by a redirect
+    to this Mac; the open APIs' website links and Lottie's licence page come from their settings.txt."""
+    acc = _rv_ig(ctx)
+    p, r = _rv_publish_video(ctx, "RV47 lost answer", instagram=[acc])
+    Mock.flags["ig_publish_drop"] = True
+    try:
+        ok(f"/api/reels/{r['id']}/publish/instagram/{acc}/upload")
+        rec = posted(r["id"], "instagram", acc)
+    finally:
+        Mock.flags["ig_publish_drop"] = False
+    assert rec["state"] == "failed" and "may already be up" in rec.get("error", ""), rec
+    ok(f"/api/reels/{r['id']}", method="DELETE")
+    ok(f"/api/projects/{p['id']}", method="DELETE")
+    pic = FakeOpenverse.RV47
+
+    def save(target):
+        Mock.flags["ov_redirect"] = target
+        try:
+            st_, d = call("POST", "/api/openverse/images/save", {"id": pic})
+            if st_ == 200 and d.get("existing"):   # saved by an earlier group: out of the way, then saved again
+                ok(f"/api/images/{d['image']['id']}", method="DELETE")
+                st_, d = call("POST", "/api/openverse/images/save", {"id": pic})
+            return st_, d
+        finally:
+            Mock.flags["ov_redirect"] = ""
+    for target, why in ((f"http://localhost:{OV_PORT}/files/{pic}.png?hop", "https"), ("https://127.0.0.1:9/files/x.png", "this Mac")):
+        st_, d = save(target)
+        assert st_ == 400 and why in d["error"], (target, st_, d)
+    st_, d = save(f"http://127.0.0.1:{OV_PORT}/files/{pic}.png?hop")   # a redirect on the API's own server is followed
+    assert st_ == 200 and not d.get("existing"), (st_, d)
+    ok(f"/api/images/{d['image']['id']}", method="DELETE")
+    cfg = state()["config"]
+    assert (cfg.get("openverse_site"), cfg.get("lottie_site"), cfg.get("commons_site"), cfg.get("commons_videos_site")) == (
+        "https://openverse.org", "https://lottiefiles.com", "https://commons.wikimedia.org", "https://commons.wikimedia.org/wiki/Category:Videos"), cfg
+    oa = ROOT / "user-additional-features" / "open apis" / "user-accessible-apis"
+    for f in (oa / "openverse api/user-accessible-api-functionalities/pictures/page/openverse-pictures.js", oa / "lottiefiles api/user-accessible-api-functionalities/animations/page/lottiefiles-animations.js",
+              oa / "wikimedia commons api/user-accessible-api-functionalities/pictures/page/commons-pictures.js", oa / "wikimedia commons api/user-accessible-api-functionalities/videos/page/commons-videos.js",
+              oa / "lottiefiles api/user-accessible-api-functionalities/animations/server/Lottie.java"):
+        assert not re.search(r"https?://[a-z]", f.read_text()), f.name   # (settings.txt holds outside addresses)
+    hf = json.loads((ROOT / "defaults/local-model-hosts/hyperframes-render/package.json").read_text())
+    assert all(re.fullmatch(r"\d+\.\d+\.\d+", v) for v in hf.get("dependencies", {}).values()), hf.get("dependencies")   # pinned
+
+
+def t_rv48(ctx):
+    """Code review 2026-12-08 #48: Cancel on a video that is building and queued again stops both; a project import's
+    left-out video entry shifts no later video's place; a 3D model saved from a builder's preview gets its own copy,
+    and an add refused because its model or variant is gone leaves no uploaded .glb behind."""
+    big = make_video(ctx["data"].parent / "rv48-long.mp4", 1080, 1920, secs=20)
+    a = new_reel("cinematic-nature", "RV48 build", ("a",))
+    import_and_wait(a, 0, big)
+    try:
+        ok(f"/api/reels/{a['id']}/build")
+        wait(lambda: ok(f"/api/reels/{a['id']}/progress", method="GET")["state"] == "running", "building", timeout=20)
+        assert ok(f"/api/reels/{a['id']}/build")["already"] is False   # in line again while it builds
+        ok(f"/api/builds/{a['id']}", method="DELETE")
+        wait(lambda: ok(f"/api/reels/{a['id']}/progress", method="GET")["state"] in ("cancelled", "done", "failed"), "stopped", timeout=120)
+        assert ok(f"/api/reels/{a['id']}/progress", method="GET")["state"] == "cancelled" and not reel(a["id"])["final"], reel(a["id"]).get("build")
+        assert all(j["video"] != a["id"] for j in ok("/api/builds", method="GET")["jobs"])
+    finally:
+        ok(f"/api/reels/{a['id']}", method="DELETE")
+    # a project import: video 2 of the document stays video 2 when video 1 is left out
+    doc = {"format": "pixel-studios-project", "version": 1, "project": {"name": "RV48 import", "site": "kling"},
+           "videos": ["not a video", {"scenes": [{"narration": "Do"}]}]}
+    c = ok("/api/projects/import", {"doc": doc})
+    assert "videos[0]" in {x["id"] for x in c["issues"]}, c["issues"]
+    pa = ok("/api/projects/import", {"doc": doc, "apply": True})
+    pid = pa["project"]["id"]
+    made = [r for r in state()["reels"] if r["project"] == pid]
+    assert [r["title"] for r in made] == ["Video 2"], [r["title"] for r in made]
+    for r in made:
+        ok(f"/api/reels/{r['id']}", method="DELETE")
+    ok(f"/api/projects/{pid}", method="DELETE")
+    # 3D: a preview's copy, and nothing left by a refused add
+    glb = make_test_glb(ctx)
+    if not glb:
+        return
+    pv = ctx["data"] / "media" / "images" / "models" / "previews"
+    pv.mkdir(parents=True, exist_ok=True)
+    shutil.copy(glb, pv / "rv48preview.glb")
+    png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+    im = ok("/api/3d-player/models", {"name": "RV48 from preview", "file": "media/images/models/previews/rv48preview.glb", "poster": png})
+    assert not im["model"].startswith("media/images/models/previews/") and (ctx["data"] / im["model"]).is_file(), im["model"]
+    ok(f"/api/images/{im['id']}", method="DELETE")
+    # a model or variant that's gone: its upload can't be used, so it goes; a fixable refusal (no name, a bad poster)
+    # keeps it, so the same upload can be sent again
+    up = ok_raw("/api/3d-player/upload?name=RV48", glb)
+    st_, d = call("POST", "/api/3d-player/models", {"name": "RV48 none", "poster": png, "id": "no-such-image", "file": up["file"]})
+    assert st_ == 404 and not (ctx["data"] / up["file"]).exists(), (st_, d)
+    up = ok_raw("/api/3d-player/upload?name=RV48", glb)
+    assert call("POST", "/api/3d-player/models", {"name": "", "poster": png, "file": up["file"]})[0] == 400 and (ctx["data"] / up["file"]).exists()
+    im = ok("/api/3d-player/models", {"name": "RV48 again", "poster": png, "file": up["file"]})
+    up2 = ok_raw("/api/3d-player/upload?name=RV48", glb)
+    st_, d = call("POST", "/api/3d-player/models", {"id": im["id"], "variant": "v-nope", "name": "X", "poster": png, "file": up2["file"]})
+    assert st_ == 404 and not (ctx["data"] / up2["file"]).exists() and (ctx["data"] / im["model"]).exists(), (st_, d)
+
+
+def t_rv49(ctx):
+    """Code review 2026-12-08 #49: a still is taken only of the editor's own stills (a path anywhere else is refused),
+    and an export that leaves out a piece whose file is gone says so."""
+    if not _addon("film-editor"):
+        return
+    tmp = ctx["data"].parent
+    p, r = _fe_reel(ctx, "rv49", 1)
+    try:
+        outside = _png(tmp / "rv49-outside.png", "green", "64x64")
+        for bad in (str(outside), "../../../../rv49-outside.png", "fr-zzzz.png"):
+            st_, d = call("POST", "/api/film-editor/frame", {"reel": r["id"], "src": {"frame": bad}, "t": 0})
+            assert st_ == 404, (bad, st_, d)
+        st_, m = call("POST", f"/api/film-editor/media?reel={r['id']}", raw=_png(tmp / "rv49.png", "red", "400x400").read_bytes(), headers={"X-Filename": "rv49.png"})
+        assert st_ == 200, m
+        d = ok(f"/api/film-editor/reel/{r['id']}", method="GET")
+        doc = d["doc"]
+        doc["media"] = (doc.get("media") or []) + [m["media"]]
+        top = next(t["id"] for t in doc["tracks"] if t["kind"] == "video" and not any(x["track"] == t["id"] for x in doc["items"]))
+        doc["items"].append({"id": "it-rv49", "track": top, "src": {"media": m["media"]["id"]}, "name": "RV49 gone", "at": 0.0, "in": 0.0, "len": 1.0, "speed": 1, "volume": 0, "fade_in": 0, "fade_out": 0})
+        ok(f"/api/film-editor/reel/{r['id']}", {"doc": doc})
+        e = ok(f"/api/film-editor/reel/{r['id']}/export", {})
+        assert "warning" not in e, e.get("warning")
+        gone = [f for f in ctx["data"].rglob(m["media"]["file"])]
+        assert len(gone) == 1, gone
+        gone[0].unlink()
+        e = ok(f"/api/film-editor/reel/{r['id']}/export", {})
+        assert "RV49 gone" in e.get("warning", "") and "1 piece" in e["warning"], e.get("warning")
+    finally:
+        ok(f"/api/reels/{r['id']}", method="DELETE")
+        ok(f"/api/projects/{p['id']}", method="DELETE")
+
+
+def t_rv51(ctx):
+    """(code review 2026-12-08 #51) A name cut to length never ends half-way through an emoji: an idea's bin name."""
+    a = ok("/api/ideas", {"title": "x" * 79 + "\U0001F406 tail", "text": "words"})
+    ok(f"/api/ideas/{a['id']}", method="DELETE")
+    item = next(x for x in ok("/api/bin", method="GET")["items"] if x["meta"].get("id") == a["id"])
+    assert item["name"] == "x" * 79 + "\u2026", ascii(item["name"])
+
+
+def _bin_named(label_part):
+    return next((x for x in ok("/api/bin", method="GET")["items"] if label_part in x["name"]), None)
+
+
+def t_rv_more(ctx):
+    """Code review 2026-12-08: the fixes first checked only by reading. #7: a watermark's replaced picture, the film
+    editor's Start over and a remade 3D model go to Recently deleted and come back from there; #13: one export at a
+    time per video, and opening the editor meanwhile leaves the export's progress alone."""
+    import threading
+    tmp = ctx["data"].parent
+    if _addon("watermarks"):
+        wm = ok("/api/watermarks", {"name": "RVM mark", "kind": "picture"})
+        pics = []
+        for c in ("red", "blue"):
+            st_, d = call("POST", f"/api/watermarks/{wm['id']}/image", raw=_png(tmp / f"rvm-{c}.png", c, "120x60").read_bytes(), headers={"X-Filename": "m.png"})
+            assert st_ == 200, d
+            pics.append(d["image"])
+        assert not (ctx["data"] / pics[0]).exists() and (ctx["data"] / pics[1]).exists()
+        it = _bin_named("Earlier picture of the watermark “RVM mark”")
+        assert it, [x["name"] for x in ok("/api/bin", method="GET")["items"]][:8]
+        ok("/api/bin/restore", {"ids": [it["id"]]})
+        assert (ctx["data"] / pics[0]).exists(), pics[0]
+        ok(f"/api/watermarks/{wm['id']}", method="DELETE")
+    if _addon("film-editor"):
+        p, r = _fe_reel(ctx, "rvm", 2)
+        try:
+            d = ok(f"/api/film-editor/reel/{r['id']}", method="GET")
+            doc = d["doc"]; doc["name"] = "RVM edit kept"
+            ok(f"/api/film-editor/reel/{r['id']}", {"doc": doc})
+            ok(f"/api/film-editor/reel/{r['id']}", method="DELETE")   # ↺ Start over
+            assert ok(f"/api/film-editor/reel/{r['id']}", method="GET")["doc"].get("name") != "RVM edit kept"
+            it = _bin_named("Post production edit of “TEST rvm v”")
+            assert it, [x["name"] for x in ok("/api/bin", method="GET")["items"]][:8]
+            ok("/api/bin/restore", {"ids": [it["id"]]})
+            assert ok(f"/api/film-editor/reel/{r['id']}", method="GET")["doc"].get("name") == "RVM edit kept"
+            # #13: a second export (or a save) while one runs is refused; opening the editor leaves its progress
+            got = {}
+            th = threading.Thread(target=lambda: got.update(first=call("POST", f"/api/film-editor/reel/{r['id']}/export", {})))
+            th.start()
+            key = urllib.parse.quote(f"reel:{r['id']}")
+            wait(lambda: ok(f"/api/film-editor/progress/{key}", method="GET").get("state", "idle") != "idle" or not th.is_alive(), "export under way", 60)
+            assert th.is_alive(), ("the export ended before it could be checked", got)
+            st2, d2 = call("POST", f"/api/film-editor/reel/{r['id']}/export", {})
+            st3, d3 = call("POST", f"/api/film-editor/reel/{r['id']}/save", {"name": "RVM save"})
+            ok(f"/api/film-editor/reel/{r['id']}", method="GET")
+            still = ok(f"/api/film-editor/progress/{key}", method="GET").get("state", "idle")
+            th.join(180)
+            assert st2 == 409 and st3 == 409, (st2, d2, st3, d3)
+            assert still != "idle" or got["first"][0] == 200, still
+            assert got["first"][0] == 200, got["first"]
+        finally:
+            ok(f"/api/reels/{r['id']}", method="DELETE")
+            ok(f"/api/projects/{p['id']}", method="DELETE")
+    glb = make_test_glb(ctx)
+    if glb and _addon("3d-player"):
+        png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+        up = ok_raw("/api/3d-player/upload?name=RVM", glb)
+        im = ok("/api/3d-player/models", {"name": "RVM model", "file": up["file"], "poster": png})
+        up2 = ok_raw("/api/3d-player/upload?name=RVM2", glb)
+        im2 = ok("/api/3d-player/models", {"id": im["id"], "name": "RVM model", "file": up2["file"], "poster": png})
+        assert im2["model"] == up2["file"] and not (ctx["data"] / up["file"]).exists() and not (ctx["data"] / im["url"]).exists()
+        it = _bin_named("Earlier 3D model of “RVM model”")
+        assert it and len(it["files"]) == 2, it
+        ok(f"/api/images/{im['id']}", method="DELETE")
+
+
+def t_rv_intro(ctx):
+    """Code review 2026-12-08 #43: the welcome page's clips have their controls, and with reduced motion asked for they
+    don't loop or load ahead (and aren't started: the page's script skips play() then)."""
+    if not Path(CHROME).exists():
+        skip("the welcome page check (Google Chrome isn't installed)")
+        return
+    def dom(*flags):
+        prof = Path(tempfile.mkdtemp(prefix="pixelstudios-chrome-"))
+        try:
+            r = subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", *flags, f"--user-data-dir={prof}",
+                                "--virtual-time-budget=3000", "--dump-dom", f"http://127.0.0.1:{PORT}/intro.html"], capture_output=True, text=True, timeout=60)
+        finally:
+            shutil.rmtree(prof, ignore_errors=True)
+        return re.findall(r"<video[^>]*>", r.stdout)
+    still, moving = dom("--force-prefers-reduced-motion"), dom()
+    assert len(still) == len(moving) == 3, (still, moving)
+    assert all(" controls" in v and " loop" not in v and 'preload="metadata"' in v and "autoplay" not in v for v in still), still
+    assert all(" controls" in v and " loop" in v for v in moving), moving
+
+
+def t_rv_previews(ctx):
+    """Code review 2026-12-08 #48: 3D builder previews not asked for in a day go when the studio starts; newer ones stay."""
+    if not _addon("3d-characters"):
+        return
+    port = 8788
+    assert call_on(port, "GET", "/api/state")[0] == 0, f"port {port} is busy"
+    data = Path(ctx["data"]).parent / "previews-data"
+    pv = data / "media" / "images" / "models" / "previews"
+    pv.mkdir(parents=True)
+    (pv / "old.glb").write_bytes(b"glTF old"); (pv / "new.glb").write_bytes(b"glTF new")
+    two_days = time.time() - 2 * 86400
+    os.utime(pv / "old.glb", (two_days, two_days))
+    env = {**os.environ, "PIXEL_STUDIOS_DATA": str(data), "PIXEL_STUDIOS_PORT": str(port), "PIXEL_STUDIOS_SETTINGS": str(Path(ctx["data"]).parent / "settings.txt")}
+    log = open(data.parent / "previews-server.log", "a")
+    proc = subprocess.Popen(SERVERS["java"], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+    try:
+        wait(lambda: call_on(port, "GET", "/api/state")[0] == 200 or proc.poll() is not None, "previews server start", 120)
+        assert not (pv / "old.glb").exists() and (pv / "new.glb").exists(), sorted(x.name for x in pv.iterdir())
+    finally:
+        os.killpg(proc.pid, signal.SIGTERM)
+        proc.wait(15)
+        log.close()
+
+
+GROUPS.update({"rv28": t_rv28, "rv29": t_rv29, "rv30": t_rv30, "rv31": t_rv31, "rv32": t_rv32, "rv44": t_rv44, "rv47": t_rv47, "rv48": t_rv48, "rv49": t_rv49, "rv50": t_rv50, "rv50_start": t_rv50_start, "rv51": t_rv51, "rv_more": t_rv_more, "rv_previews": t_rv_previews, "rv_intro": t_rv_intro})   # (defined after GROUPS; run last)
 
 
 # ================================================================ runner
@@ -8107,10 +8474,12 @@ def main():
         ctx = {"data": data.resolve(), "videos": videos, "extra_watch": extra}
         for g in groups:
             t0 = time.time()
+            RUNNING[0], had = g, len(SKIPPED)
             try:
                 GROUPS[g](ctx)
                 passed.append(g)
-                print(f"  PASS  {g}  ({time.time() - t0:.1f}s)")
+                left = len(SKIPPED) - had
+                print(f"  PASS  {g}  ({time.time() - t0:.1f}s" + (f", {left} part{'s' if left > 1 else ''} skipped)" if left else ")"))
             except Exception:  # noqa: BLE001
                 failed.append(g)
                 print(f"  FAIL  {g}\n" + "".join("        " + l for l in traceback.format_exc().splitlines(True)))
@@ -8128,7 +8497,7 @@ def main():
             shutil.rmtree(tmp, ignore_errors=True)
         else:
             print(f"(test files kept in {tmp})")
-    skipped = (ctx.get("skipped") if "ctx" in locals() else None) or []
+    skipped = SKIPPED
     print(f"\n{a.server}: {len(passed)} passed, {len(failed)} failed" + (f", {len(skipped)} part{'s' if len(skipped) > 1 else ''} skipped:\n" + "\n".join("  - " + x for x in skipped) if skipped else ""))
     sys.exit(1 if failed else 0)
 

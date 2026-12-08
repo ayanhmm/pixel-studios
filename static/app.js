@@ -4,6 +4,8 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 // A link's address for href: only web (http, https), mail and the studio's own (/…, #…) addresses; anything else
 // (javascript:, data:…) becomes "#" (code review 2026-12-02 #9: addresses from Openverse and Commons went in as given)
 const safeHref = (u) => { const t = String(u ?? "").trim(); return esc(/^(https?:\/\/|mailto:|\/(?!\/)|#)/i.test(t) ? t : "#"); };
+// (code review 2026-12-08 #47) a link to an outside site whose address is in a settings.txt (an add-on's, given in S.config): its host as the words
+const outLink = (u) => { try { return `<a href="${safeHref(u)}" target="_blank" rel="noopener" class="small">${esc(new URL(u).host)} ↗</a>`; } catch { return ""; } };
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let S = { sites: [], projects: [], reels: [], connections: {}, config: {} };
 // Connections (2026-11-29): three groups along the top (Video based, Image based, Audio based), each with its sections as
@@ -678,7 +680,7 @@ function renderInbox() {
   pageTabs();
 }
 
-function navItem(id, label, meta, active, logo) {
+function navItem(id, label, meta, active, logo) {   // meta is no longer shown (no counts in the left menu); kept so callers and add-ons stay as they are
   if (!logo) console.error(`Left menu entry "${label}" has no logo. Every entry needs one (see navItem).`);
   return `<div class="style-item ${active ? "active" : ""}" data-nav="${esc(id)}" role="link" tabindex="0" ${active ? 'aria-current="page"' : ""}>
     ${logo || avatar(null)}<div><div>${esc(label)}</div></div></div>`;   // the name only: no counts in the left menu
@@ -697,7 +699,7 @@ function avatar(p, size = 26) {
 
 // A collapsible group in the left column. It starts closed; what you open stays open while you move between pages
 // (so the menu doesn't fold away under your click), and a reload closes it again (SIDE_OPEN is never saved).
-function sideGroup(id, title, count, inner, holdsActive) {
+function sideGroup(id, title, count, inner, holdsActive) {   // count is no longer shown; kept so callers stay as they are
   const closed = !SIDE_OPEN[id];
   return `<details class="side-group" data-group="${id}" ${closed ? "" : "open"}>
     <summary class="side-title"><span class="chev">▸</span>${esc(title)}
@@ -747,10 +749,12 @@ function projectTree(pg) {
 const layoutNow = () => ({ folders: projectFolders(), items: S.projects.map((p) => ({ id: p.id, folder: folderOf(p) })) });
 async function applyLayout(lay) {
   const byId = new Map(S.projects.map((p) => [p.id, p]));
+  const back = { projects: S.projects.slice(), folders: S.folders, in: S.projects.map((p) => [p, p.folder]) };   // (code review 2026-12-08 #46) a refused move goes back
   S.projects = lay.items.filter((it) => byId.has(it.id)).map((it) => { const p = byId.get(it.id); p.folder = it.folder; return p; });   // show it at once
   S.folders = lay.folders;
   renderSidebar();
-  await edit("projects/layout", { ...lay, items: lay.items.filter((it) => byId.has(it.id)) });
+  try { await edit("projects/layout", { ...lay, items: lay.items.filter((it) => byId.has(it.id)) }); }
+  catch (e) { S.projects = back.projects; back.in.forEach(([p, f]) => { p.folder = f; }); S.folders = back.folders; renderSidebar(); throw e; }
 }
 async function saveLayout(lay, label = "Changed the order in the left menu") {
   const before = layoutNow();
@@ -1094,6 +1098,15 @@ document.addEventListener("click", (e) => {
   if (btn) { e.stopPropagation(); const m = btn.nextElementSibling; m.hidden = !m.hidden; hideTip(); }
   if (pick) { e.stopPropagation(); pick.closest(".kb-menu").hidden = true; pick.closest(".kebab").parentElement.dispatchEvent(new CustomEvent("kebab", { detail: pick.dataset.kb, bubbles: true })); }
 });
+// (code review 2026-12-08 #46) Escape closes an open ⋮ menu or project picker (only that: a pop-up around it stays) and goes back to its button
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  const open = $$(".kb-menu, .pp-menu").filter((m) => !m.hidden);
+  if (!open.length) return;
+  e.preventDefault(); e.stopPropagation();
+  open.forEach((m) => { m.hidden = true; if (m.matches(".pp-menu")) m.previousElementSibling?.setAttribute("aria-expanded", "false"); });
+  open[0].previousElementSibling?.focus();
+}, true);
 // Search boxes: the words stay while you're on the page; typing redraws the list and keeps the cursor in the box.
 const SEARCH = {};
 const searchBox = (key, placeholder = "Search…") => `<input type="search" class="f-q" data-q="${esc(key)}" value="${esc(SEARCH[key] || "")}" placeholder="${esc(placeholder)}" data-tip="Words to find; “-word” or “not word” leaves things out" aria-label="Search">`;
@@ -1760,8 +1773,6 @@ async function folderPicked(fd, groups, path, word) {
   return g;
 }
 // The old names, still called from other screens.
-const samplesDialog = () => libSamplesDialog(LIBS.instructions), styleSamplesDialog = () => libSamplesDialog(LIBS.styles);
-const topicDialog = (old = "") => libFolderDialog(LIBS.instructions, old), styleHeaderDialog = (old = "") => libFolderDialog(LIBS.styles, old);
 const instructionDialog = (x, topic = "", project = "") => libCardDialog(LIBS.instructions, x, topic, project), styleDialog = (x, header = "") => libCardDialog(LIBS.styles, x, header);
 // A name for something (a folder, a topic, a header): one pop-up for all of them. save(name) returns a promise; a falsy result keeps it open.
 function nameDialog({ title, note = "", old = "", max = 40, ok = "Save", label = "Name", validate = null, save }) {
@@ -2151,7 +2162,7 @@ function newIdeaDialog() {
   box.addEventListener("dragover", (e) => { e.preventDefault(); box.classList.add("drop"); });
   box.addEventListener("dragleave", () => box.classList.remove("drop"));
   box.addEventListener("drop", (e) => { e.preventDefault(); box.classList.remove("drop"); addFiles(e.dataTransfer.files); });
-  $$("#modal-body [data-unpick]").forEach((b) => b.onclick = () => { ideaDraft.files.splice(Number(b.dataset.unpick), 1); renderIdeas(); });
+  $$("#modal-body [data-unpick]").forEach((b) => b.onclick = () => { const [gone] = ideaDraft.files.splice(Number(b.dataset.unpick), 1); if (gone?.url) URL.revokeObjectURL(gone.url); renderIdeas(); });   // (code review 2026-12-08 #46) previews let go
   $("#ni-save").onclick = async (e) => {
     const files = ideaDraft.files.map((x) => x.file);
     if (!ideaDraft.title.trim() && !ideaDraft.text.trim() && !files.length) return toast("Write something or add a picture first.");
@@ -2159,6 +2170,7 @@ function newIdeaDialog() {
     const idea = await call("POST", "ideas", { title: ideaDraft.title, text: ideaDraft.text, html: ideaDraft.html, color: ideaDraft.color,
       project_id: ideaDraft.project, expect_pictures: files.length > 0 }).catch(() => null);
     if (!idea) { e.target.disabled = false; return; }
+    ideaDraft.files.forEach((x) => { if (x.url) URL.revokeObjectURL(x.url); });
     Object.assign(ideaDraft, { title: "", text: "", html: "", color: "", project: "", files: [] });
     m.close();
     if (files.length) await uploadIdeaPictures(idea.id, files);
@@ -2169,7 +2181,11 @@ function newIdeaDialog() {
 function wireIdeaList(ideas) {
   $$("[data-idea]").forEach((card) => {
     const idea = ideas.find((i) => i.id === card.dataset.idea);
-    const open = async () => editIdea(ideaFull(idea.id, false) || await fetchFull("ideas", idea.id, IDEAS_FULL) || idea);
+    const open = async () => {   // (code review 2026-12-08 #46) never from the list's short copy: its notes are cut, and saving would write them over the full ones
+      const full = ideaFull(idea.id, false) || await fetchFull("ideas", idea.id, IDEAS_FULL);
+      if (full) return editIdea(full);
+      errorBox(`The idea couldn't be opened: ${FULL_FAILED.get("ideas" + idea.id)?.why || "its notes didn't load"}. Try again in a moment.`);
+    };
     card.onclick = (e) => { if (!e.target.closest("button, a, .kebab, [data-view]")) open(); };
     card.onkeydown = (e) => { if (e.target === card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(); } };
     $(".i-pin", card).onclick = () => editStep(`${idea.pinned ? "Unpinned" : "Pinned"} the idea “${short(idea.title || idea.text)}”`, `ideas/${idea.id}`,
@@ -2298,7 +2314,8 @@ const limitText = (x) => { const l = limitOf(x); return l ? `${x.used || 0} of $
 const atLimit = (x) => { const l = limitOf(x); return !!l && (x.used || 0) >= l.count; };
 // Before making something on a website: at its limit it asks first (false: don't). openSite: its window, one per site.
 const okAtLimit = (site) => !atLimit(site) || confirm(`${site.name}: ${limitText(site)}, which is its limit. Make another anyway?`);
-const openSite = (site) => window.open(site.url, "pixelstudios-" + site.id);
+// (code review 2026-12-08 #46) its tab gets no hold on the studio (no opener); tab: one opened at the click (tabNow), filled now
+const openSite = (site, tab = tabNow("pixelstudios-" + site.id)) => tab.go(site.url);
 function siteCard(x) {
   const l = limitOf(x), pct = l ? Math.min(100, (x.used || 0) / l.count * 100) : 0;
   return `<button type="button" class="site-tile ${atLimit(x) ? "full" : ""}" data-site-tile="${esc(x.id)}" data-tip="${esc(x.note || x.name)}">
@@ -2383,7 +2400,7 @@ function siteModal(x) {
   $(".sp-plus", root).onclick = () => usage(1);
   onFiles($(".sp-icon-file", root), async ([f]) => {   // (a model on this Mac has no icon to change)
     if (!f) return;
-    await upload(`sites/${encodeURIComponent(x.id)}/icon`, f).catch(() => null);
+    if (!await upload(`sites/${encodeURIComponent(x.id)}/icon`, f).then(() => true, () => false)) return;   // (code review 2026-12-08 #46) a failed upload says why (its error) and nothing else
     $("#modal").close(); toast(`New icon for ${x.name}`);
   });
   $(".sp-icon-reset", root)?.addEventListener("click", async () => { await call("DELETE", `sites/${encodeURIComponent(x.id)}/icon`).catch(() => null); $("#modal").close(); });
@@ -2499,7 +2516,6 @@ const SITE_KIND_WHAT = { video: "Video (makes video from words)", clipping: "Cli
   images: "Images (makes pictures)", scoring: "Scoring (rates a generation)", "background-removal": "Background removal (cuts a subject out)", render: "Renderer (turns a described scene into a video)" };   // the site editor's Kind menu
 const OLD_KIND = { generation: "video", caption: "captions", image: "images" };   // older names
 const siteKind = (x) => { const k = OLD_KIND[x?.kind] || x?.kind; return SITE_KINDS.includes(k) ? k : "video"; };
-const KIND_PAGE = { video: "sites", clipping: "clip-sites", captions: "cap-sites", audio: "audio", images: "images", scoring: "score-sites", "background-removal": "bg-sites", render: "render-sites" };   // a kind's page (scorers and removers: see connPageOf)
 const MEDIUM_WORD = { image: "pictures", video: "videos", audio: "sounds" };
 const KIND_INFO = {
   video: ["Video", "AI sites that make video from your words. Free plans change often, so check each one."],
@@ -3882,15 +3898,17 @@ const rigSummary = (rig) => [...new Set(RIG_ACTS.filter(([p]) => rig.includes(p)
 function wireImageLibrary() {
   setTimeout(measureLibrary, 1500);   // things not measured yet (new ones) are measured in the background
   $$("#img-lib .img-item[data-anim]").forEach((fig) => {   // an animation plays while the pointer is on it
-    let stop = null;
+    let stop = null, turn = 0;
     fig.addEventListener("mouseenter", async () => {
       if (stop || $(".lt-hover", fig)) return;
-      const spot = Object.assign(document.createElement("div"), { className: "lt-hover" });
+      const mine = ++turn, spot = Object.assign(document.createElement("div"), { className: "lt-hover" });
       spot.dataset.lottie = fig.dataset.anim;
       fig.prepend(spot);
-      stop = await playLotties(fig);
+      const s = await playLotties(fig);
+      if (mine !== turn) { s?.(); return; }   // (code review 2026-12-08 #46) left before it loaded: stopped, so the next hover plays it again
+      stop = s;
     });
-    fig.addEventListener("mouseleave", () => { stop?.(); stop = null; $(".lt-hover", fig)?.remove(); });
+    fig.addEventListener("mouseleave", () => { turn++; stop?.(); stop = null; $(".lt-hover", fig)?.remove(); });
   });
   $("#im-add").onclick = () => addDialog("images");
   wireMTabs("images", () => { renderPage(); lazyMedia(); });
@@ -4200,7 +4218,8 @@ function wireCrop(ed, onChange = () => {}) {
     const menu = $(".size-menu", picker), btn = $(".size-btn", picker);
     const open = (yes) => { menu.hidden = !yes; btn.setAttribute("aria-expanded", String(yes)); if (yes) menu.innerHTML = sizeMenu(picker.dataset.value); };
     btn.onclick = () => open(menu.hidden);
-    document.addEventListener("click", (e) => { if (!menu.hidden && !picker.contains(e.target)) open(false); });
+    const outside = (e) => { if (!picker.isConnected) { document.removeEventListener("click", outside); return; } if (!menu.hidden && !picker.contains(e.target)) open(false); };   // (code review 2026-12-08 #46) gone with its picker
+    document.addEventListener("click", outside);
     const choose = (id) => {
       const was = sizeInfo(picker.dataset.value), x = sizeInfo(id), name = $(".crop-name", ed);
       if (!name.value.trim() || name.value.trim() === was.name) name.value = x.name;   // a name you typed stays
@@ -4698,8 +4717,8 @@ function wireDefaults(p) {
     card.classList.remove("dirty");
     const was = { times: projectTimes(p), audio: p.audio ?? null, caption_site: p.caption_site ?? "", ...(timingModels().length ? { timing_model: p.timing_model ?? "" } : {}), thumb_mode: thumbModeOf(p), thumb_pool: p.thumb_pool ?? [],
       ...Object.fromEntries(SS_KEYS.map((k) => [k, p[k] ?? null])), ...(EMO_EDITED.has(p.id) ? { emotions: p.emotions || null } : {}), templates: p.templates || [] };
-    EMO_EDITED.delete(p.id);
-    editStep(`Changed the defaults of “${p.name}”`, "projects", { id: p.id, ...read() }, { id: p.id, ...was }, pagePath(), false).then(() => { dirty.start(); toast("Defaults saved"); }).catch(() => dirty());
+    const body = { id: p.id, ...read() };
+    editStep(`Changed the defaults of “${p.name}”`, "projects", body, { id: p.id, ...was }, pagePath(), false).then(() => { EMO_EDITED.delete(p.id); dirty.start(); toast("Defaults saved"); }).catch(() => dirty());   // (code review 2026-12-08 #46) a failed save keeps the emotion table's changes
   };
   dirty.start();
 }
@@ -4913,12 +4932,12 @@ document.addEventListener("change", (e) => {
 // (the project's for a video, the studio's defaults for a project); aboveName = "the project" / "the studio's default".
 // aboveName = null: a project's own settings, where empty means "none: decided when it's made" (maker: the site).
 function styleFields(own = {}, above = SS_DEFAULTS, aboveName = "the project", preferred = [], grouped = false) {
-  const same = (k) => aboveName === null ? (k === "maker" ? "On the project's video site (default)" : "None: decided when it's made") : `Same as ${aboveName} (${esc(ssShow(k, above[k]))})`;
+  const same = (k) => aboveName === null ? (k === "maker" ? "On the project's video site (default)" : "None: decided when it's made") : `Same as ${aboveName} (${ssShow(k, above[k])})`;   // plain text: escaped where it's used (code review 2026-12-08 #46)
   const txt = (k, list, ph) => { const [id, dl] = suggest(list); return `<input data-ss="${k}" list="${id}" maxlength="80" value="${esc(own[k] ?? "")}" placeholder="${aboveName === null ? esc(same(k) + ", or pick or type one") : above[k] ? esc(same(k)) : esc(ph)}">${dl}`; };
   const rows = {
-    language: `<label>Language</label><select data-ss="language"><option value="">${same("language")}</option>${(RO().languages || []).map(([k, l]) => `<option value="${k}" ${own.language === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`,
+    language: `<label>Language</label><select data-ss="language"><option value="">${esc(same("language"))}</option>${(RO().languages || []).map(([k, l]) => `<option value="${k}" ${own.language === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`,
     voice: `<label>Voice</label>${txt("voice", [...(RO().voices || []), ...localVoices()], "Pick or type a voice")}`,
-    subtitles: `<label>Subtitles</label><select data-ss="subtitles"><option value="">${same("subtitles")}</option><option value="on" ${own.subtitles === true ? "selected" : ""}>On: the narration is shown as it's spoken</option><option value="off" ${own.subtitles === false ? "selected" : ""}>Off</option></select>`,
+    subtitles: `<label>Subtitles</label><select data-ss="subtitles"><option value="">${esc(same("subtitles"))}</option><option value="on" ${own.subtitles === true ? "selected" : ""}>On: the narration is shown as it's spoken</option><option value="off" ${own.subtitles === false ? "selected" : ""}>Off</option></select>`,
     template: `<label>Template</label>${tplSelect('data-ss="template"', own.template, aboveName === null ? "None: decided when it's made" : `Same as ${aboveName} (${ssShow("template", above.template)})`, preferred)}`,
     music_mood: `<label>Music mood</label>${txt("music_mood", RO().music_moods, "Pick or type a mood")}`,
     maker: `<label>Scenes are made</label>${makerPick('data-ss="maker"', own.maker, same("maker"))}`,
@@ -5008,10 +5027,11 @@ function wireCaptions(r) {
   $("#cap-go")?.addEventListener("click", async (e) => {
     const site = siteOf($("#cap-site").value);
     e.target.disabled = true;
+    const tab = tabNow("pixelstudios-" + site.id);   // (code review 2026-12-08 #46) opened at the click: one opened after the export is a blocked pop-up
     const exp = await call("POST", `reels/${r.id}/export`, { what: "final" }).catch(() => null);
     e.target.disabled = false;
-    if (!exp) return;
-    openSite(site);
+    if (!exp) { tab.close(); return; }
+    openSite(site, tab);
     await call("POST", `reels/${r.id}/captions`, { site: site.id }).catch(() => {});
     toast(`Saved ${exp.name} (shown in Finder). Upload it to ${site.name}; the captioned download is picked up by itself.`);
   });
@@ -5144,7 +5164,7 @@ function renderLibrary(kind = "hashtags") {
   wireTagFilter("lib-" + kind, () => renderLibrary(kind));
   $("#l-new").onclick = () => libDialog(null, kind);
   $("#l-undemo")?.addEventListener("click", () => act(`Removed the ${demos.length} example ${word}s`, async () => { for (const x of demos) await call("DELETE", `library/${x.id}`); },
-    async () => { for (const x of demos) await call("POST", "library", { kind: x.kind, name: x.name, text: x.text, demo: true }); }, pagePath()).catch(() => {}));
+    async () => { for (const x of demos) await call("POST", "library", { kind: x.kind, name: x.name, text: x.text, tags: x.tags || [], demo: true }); }, pagePath()).catch(() => {}));
   $$(".lib-card").forEach((card) => {
     const x = libList().find((y) => y.id === card.dataset.libId);
     card.addEventListener("kebab", (e) => {
@@ -6068,7 +6088,7 @@ async function compileSteps(r0, resume) {
     const res = await generateDue(rid, genDue, (n) => {
       gsteps.forEach((x, m) => { if (x.state !== "failed") x.state = m < n ? "done" : m === n ? "now" : "waiting"; });
       COMPILE.p = { state: "preparing", percent: Math.round(n / (genDue.length + 1) * 30), now: `Generating “${genDue[n].name}” (${n + 1} of ${genDue.length})…`, steps: gsteps.map((x) => ({ ...x })) };
-      const box = $("#compile-box"); if (box) box.outerHTML = compileBox(COMPILE.p);
+      const box = $("#compile-box"); if (box) box.outerHTML = compileBox(COMPILE.p);   // (its Details stay open or shut: COMPILE.open, kept by the listener below)
       prepSay(rid, { state: "preparing", now: COMPILE.p.now, percent: COMPILE.p.percent, steps: COMPILE.p.steps });
     }, () => COMPILE.stop);
     if (COMPILE.stop) { await stopPreparing("cancelled"); return; }
@@ -6265,7 +6285,7 @@ const ordinal = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st"
 async function watchBuild(rid, once = false) {
   clearInterval(COMPILE.timer);
   COMPILE.rid = rid;
-  const draw = () => { const box = $("#compile-box"); if (box) { box.outerHTML = compileBox(COMPILE.p); wireCompileBox(); } else if (RE.reel === rid && RE.sel === "final") render(); };
+  const draw = () => { const box = $("#compile-box"); if (box) box.outerHTML = compileBox(COMPILE.p); else if (RE.reel === rid && RE.sel === "final") render(); };
   const poll = async () => {
     const p = await fetch(`/api/reels/${encodeURIComponent(rid)}/progress`).then((x) => x.json()).catch(() => null);
     if (!p || COMPILE.rid !== rid) return;
@@ -6293,10 +6313,8 @@ function compileBox(p) {
     ${p.warning ? `<div class="err cp-warn" style="font-size:12px;margin-top:4px">⚠ ${esc(p.warning)}</div>` : ""}
     ${steps.length ? `<details class="cp-details" ${COMPILE.open ? "open" : ""}><summary>Details</summary><ol class="cp-steps">${steps.map((x) => `<li class="cp-${esc(x.state.replace(" ", "-"))}"><span class="cp-ic">${icon[x.state] || "○"}</span><span><b>${esc(x.label)}</b>${x.detail ? `<span class="muted"> · ${esc(x.state === "left out" ? x.detail : x.state === "done" ? "done" : x.detail)}</span>` : ""}</span></li>`).join("")}</ol></details>` : ""}</div>`;
 }
-function wireCompileBox() {
-  const d = $("#compile-box .cp-details");
-  if (d) d.addEventListener("toggle", () => { COMPILE.open = d.open; });
-}
+// (code review 2026-12-08 #46) Details open or shut is remembered however the box was drawn (every step draws it again)
+document.addEventListener("toggle", (e) => { if (e.target.matches?.("#compile-box .cp-details")) COMPILE.open = e.target.open; }, true);
 // Cancel on the final video's progress (however the box was drawn)
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("#compile-box .cp-cancel");
@@ -6318,11 +6336,11 @@ const BUILDS = { jobs: [], timer: 0 };
 async function buildsPoll() {
   const d = await fetch("/api/builds").then((x) => x.json()).catch(() => null);
   if (!d) return;
-  const sceneSig = (js) => js.filter((j) => j.kind === "scene" && j.video === view.reelId).map((j) => j.clip).sort().join();
-  const before = sceneSig(BUILDS.jobs);
+  const sceneJobs = (js) => js.filter((j) => j.kind === "scene" && j.video === view.reelId).map((j) => j.clip).sort().join();   // not sceneSig: that name is the scene signature (code review 2026-12-08 #51)
+  const before = sceneJobs(BUILDS.jobs);
   BUILDS.jobs = d.jobs || [];
   BUILDS.failed = d.failed || [];
-  if (view.reelId && sceneSig(BUILDS.jobs) !== before && !document.activeElement?.matches?.("input, textarea, [contenteditable]")) refresh(true);   // (2026-12-08) its scenes' Cancel build shows and goes
+  if (view.reelId && sceneJobs(BUILDS.jobs) !== before && !document.activeElement?.matches?.("input, textarea, [contenteditable]")) refresh(true);   // (2026-12-08) its scenes' Cancel build shows and goes
   const b = $("#btn-builds"), n = BUILDS.jobs.length, building = BUILDS.jobs.filter((j) => j.state === "building" || j.state === "preparing").length;
   b.hidden = !n;
   $(".builds-n", b).textContent = n ? `${building ? `Building ${building}` : ""}${building && n - building ? " · " : ""}${n - building ? `${n - building} waiting` : ""}` : "";
@@ -6372,7 +6390,7 @@ const loadFormats = async (project) => {
   [VIDEO_FORMAT, PROJECT_FORMAT] = await Promise.all([VIDEO_FORMAT || fetch("/video-format.json").then((x) => x.json()).catch(() => ({})),
     !project ? PROJECT_FORMAT : PROJECT_FORMAT || fetch("/project-format.json").then((x) => x.json()).catch(() => ({}))]);
 };
-const IMPORT_MAX_BYTES = 8e6;
+const IMPORT_MAX_CHARS = { video: 2e6, project: 8e6 };   // (code review 2026-12-08 #48) as the studio takes them (Import.MAX_CHARS, ×4 for a project)
 // Along the top of the New video and New project pop-ups: "Set it up" (this pop-up) | "Import from JSON" (its button's class: cls).
 const importNav = (cls, tip, data = "") => `<nav class="re-tabs imp-tabs" role="tablist" aria-label="How to make it"><button type="button" role="tab" class="re-tab on" aria-selected="true">Set it up</button><button type="button" role="tab" class="re-tab ${cls}" ${data}aria-selected="false" data-tip="${tip}">Import from JSON</button></nav>`;
 function jsonImportDialog(cfg) {
@@ -6414,7 +6432,11 @@ function jsonImportDialog(cfg) {
     $(".imp-go-check", root).hidden = st.tab === "format";
     $(".imp-json", root)?.addEventListener("input", unchecked);
     cfg.wireOptions?.(root, { draw, unchecked });
-    onFiles($(".imp-file", root), async ([f]) => { if (!f) return; if (f.size > IMPORT_MAX_BYTES) return toast(`That file is over ${fmtBytes(IMPORT_MAX_BYTES)}`); st.text = await f.text(); st.check = null; draw(); toast(`Loaded ${f.name}: press Check`); });
+    onFiles($(".imp-file", root), async ([f]) => { if (!f) return; const max = IMPORT_MAX_CHARS[project ? "project" : "video"];
+      if (f.size > 4 * max) return toast(`That file is over ${fmtBytes(4 * max)}`);
+      const text = await f.text();
+      if (text.length > max) return toast(`That's too long to be a ${project ? "project" : "video"} (over ${fmtBytes(max)})`);
+      st.text = text; st.check = null; draw(); toast(`Loaded ${f.name}: press Check`); });
     $(".imp-load", root)?.addEventListener("click", async () => {
       const d = await call("GET", `reels/${$(".imp-from", root).value}/export`).catch(() => null);
       if (!d) return;
@@ -6945,7 +6967,10 @@ function writingDesk(r) {
     <div class="row" style="margin-top:10px;justify-content:space-between"><span class="muted" style="font-size:12px">⌘S saves · ⌘Z undo, ⇧⌘Z redo · drafts are kept on this Mac until saved</span>
       <span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button value="save">Save</button></span></div>`,
   (fd) => { const t = String(fd.get("script") ?? "");
-    const done = () => { try { localStorage.removeItem(key); } catch { /* */ } const box = $("#r-script"); if (box) box.value = t; return true; };
+    const done = () => {   // (code review 2026-12-08 #46) a draft count still waiting is dropped; writing typed after Save stays a draft
+      clearTimeout(doc._t);
+      try { const now = field.value; if (now !== t) localStorage.setItem(key, now); else localStorage.removeItem(key); } catch { /* */ }
+      const box = $("#r-script"); if (box) box.value = t; return true; };
     if (t === (r.script ?? "")) return done();
     return editStep(`Changed the script of “${short(r.title)}”`, `reels/${r.id}`, { script: t }, { script: r.script ?? "" }).then(done).catch(() => false); }, { cls: "wide script-pop" });
   const m = $("#modal"), root = $("#modal-body"), doc = $(".wd-doc", root), field = $('textarea[name="script"]', root), ed = $(".wd-editor", root);
@@ -7065,7 +7090,7 @@ function writingDesk(r) {
   q.oninput = found; q.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); next(); } };
   $(".wd-next", root).onclick = next;
   $(".wd-rep", root).onclick = () => { const t = getText(), [a, b] = lastSel; if (q.value && t.slice(a, b).toLowerCase() === q.value.toLowerCase()) { edit(t.slice(0, a) + rp.value + t.slice(b), a + rp.value.length); } next(); found(); };
-  $(".wd-all", root).onclick = () => { if (!q.value) return; const t = getText(), n = (t.match(reOf()) || []).length; edit(t.replace(reOf(), rp.value), 0); toast(`Replaced ${n}`); found(); };
+  $(".wd-all", root).onclick = () => { if (!q.value) return; const t = getText(), n = (t.match(reOf()) || []).length; edit(t.replace(reOf(), () => rp.value), 0); toast(`Replaced ${n}`); found(); };   // (code review 2026-12-08 #46) "$" in the replacement is plain text, as in Replace
   root.addEventListener("keydown", (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "f") { e.preventDefault(); $(".wd-find-btn", root).click(); }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") { e.preventDefault(); e.stopPropagation(); root.querySelector('button[value="save"]').click(); }
@@ -7278,7 +7303,7 @@ function wireReelPage(v) {
   }
   $("#build")?.addEventListener("click", (e) => { e.target.disabled = true; e.target.textContent = "Compiling…"; compileVideo(r); });
   $(".re-resume")?.addEventListener("click", (e) => { e.target.disabled = true; compileVideo(r, true); });
-  $(".re-cancel-prep")?.addEventListener("click", async (e) => { e.target.disabled = true; e.target.textContent = "Cancelling…"; await call("DELETE", `builds/${r.id}`).catch(() => null); COMPILE.p = { state: "cancelled", now: "Cancelled", steps: [] }; buildsPoll(); refresh(true); render(); });
+  $(".re-cancel-prep")?.addEventListener("click", async (e) => { e.target.disabled = true; e.target.textContent = "Cancelling…"; await call("DELETE", `builds/${r.id}`).catch(() => null); if (COMPILE.rid === r.id) COMPILE.p = { state: "cancelled", now: "Cancelled", steps: [] }; buildsPoll(); refresh(true); render(); });
   $("#re-import")?.addEventListener("click", () => importVideo(r));
   if (BUSY_BUILD(r.build?.state) && !(COMPILE.rid === r.id && COMPILE.timer)) { COMPILE.p = { ...r.build, steps: [] }; watchBuild(r.id); }
   $("#re-export")?.addEventListener("click", () => exportVideo(r));
@@ -9903,7 +9928,6 @@ function tplPreview(stage, slots, settings = {}, play = true, content = null, du
   const timer = setInterval(draw, duration * 1000 + 350);
   stage._stop = () => { clearInterval(timer); hush(); stage._lt?.(); stage._lt = null; stage._stop = null; };
 }
-// A preview stage that plays while the pointer is on its card (cards on a page don't all play at once).
 // A preview spot: empty until ▶ is pressed (nothing is built or animated before that), ⏹ stops it and empties it
 // again. get() gives [slots, settings] at the moment it plays, so changed settings show on the next ▶ (or refresh()).
 const previewBox = (cls) => `<div class="tp-pv ${cls}"><div class="tp-stage"></div><button type="button" class="tp-pv-play" data-tip="Play a preview with sample pictures" aria-label="Play the preview">▶</button><span class="tp-pv-note">Preview</span></div>`;
@@ -9928,9 +9952,9 @@ function fillInstr(b, values = {}) {
 }
 const tplInstr = (slots, settings = {}) => [...TPL_SLOTS.map((k) => fillInstr(blockOf(slots[k]), { ...(settings[k] || {}) })),
   ...(settings.elements || []).map((e) => { const b = blockOf(e.element), im = imageOf(e.image); return b ? fillInstr(b, { ...(e.settings || {}) }) + (im ? ` Its picture: “${im.name}”.` : " (No picture is set yet, so it isn't drawn.)") : ""; })].filter(Boolean).join("\n");
-// A block shown on its own: the "Story card" template with this block in its slot.
 // the SVGs of a scene's rigged background elements (loaded before it's drawn for a build)
 const elementSvgs = (settings) => (settings?.elements || []).map((e) => imageOf(e.image)).filter((im) => im && (im.rig || []).length && /\.svg$/i.test(im.url)).map((im) => "/" + im.url);
+// A block shown on its own: the "Story card" template with this block in its slot.
 const elementSolo = (b, values = {}) => [{ ...(tplOf("story-card")?.slots || {}), character: "still-character" }, { elements: [{ element: b.id, ...(Object.keys(values).length ? { settings: values } : {}) }] }];   // a BG element on the sample scene
 // (2026-12-01) the template editor's "<part> only": this template with every other part off (a still background and
 // standing characters, no big text, captions, camera move, transition or music), so only that part moves
@@ -10994,7 +11018,7 @@ function visRow(box, key, st, ro, needs, ui, onChange) {
   const parts = () => [...new Set([...(own || kindParts), ...(member().hide || [])])];
   const label = () => { const n = parts().length, h = (member().hide || []).length; return n ? (h ? `Shows ${n - h} of ${n} parts` : `Shows all ${n} parts`) : "No named parts"; };
   box.insertAdjacentHTML("beforeend", `<div class="ss-grid vis-line" style="margin-top:10px"><label>Visibility ${help(`${own ? "The parts of its picture in this scene" : "The parts a " + tag + "'s picture can have"}: untick one to hide it here, whatever its movements do (a part inside it goes too: an arm takes its hand). Hidden only here: the picture itself stays whole. A rider in a chariot without legs, a character behind a desk without its lower half.`)}</label>
-    <button type="button" class="ghost small vis-btn" ${parts().length ? "" : "disabled"} aria-haspopup="listbox">${label()} ▾</button></div>`);
+    <button type="button" class="ghost small vis-btn" ${parts().length ? "" : "disabled"} aria-haspopup="dialog">${label()} ▾</button></div>`);
   const btn = $(".vis-btn", box);
   const write = (p, show) => {
     const set = new Set(member().hide || []); if (show) set.delete(p); else set.add(p);
@@ -11006,7 +11030,7 @@ function visRow(box, key, st, ro, needs, ui, onChange) {
     closeSelPop();
     const el = document.createElement("div");
     el.className = "sel-pop vis-pop";
-    el.innerHTML = `<input type="search" class="sel-q" placeholder="Search ${parts().length} parts…" aria-label="Search the parts"><div class="sel-list" role="listbox" aria-multiselectable="true"></div>${ro ? "" : `<div class="row vis-pop-foot"><button type="button" class="ghost small vis-all">Show every part</button></div>`}`;
+    el.innerHTML = `<input type="search" class="sel-q" placeholder="Search ${parts().length} parts…" aria-label="Search the parts"><div class="sel-list" role="group" aria-label="Parts"></div>${ro ? "" : `<div class="row vis-pop-foot"><button type="button" class="ghost small vis-all">Show every part</button></div>`}`;
     (btn.closest("dialog") || document.body).appendChild(el);   // inside a pop-up: drawn above it
     const r = btn.getBoundingClientRect(), below = window.innerHeight - r.bottom;
     Object.assign(el.style, { left: `${Math.max(6, Math.min(r.left, window.innerWidth - 286))}px`, minWidth: "280px", ...(below > 360 || below > r.top ? { top: `${r.bottom + 2}px`, maxHeight: `${Math.max(180, Math.min(400, below - 12))}px` } : { bottom: `${window.innerHeight - r.top + 2}px`, maxHeight: `${Math.max(180, Math.min(400, r.top - 12))}px` }) });
@@ -11286,8 +11310,8 @@ function sceneTplDialog(r, c, i, base, keep = null) {   // keep: {st, ly, dirty}
   });
   $(".stp-spec-box", root).addEventListener("toggle", async (e) => {
     if (!e.target.open) return;
-    const d = await fetch(`/api/${base}/template-spec`).then((x) => x.json()).catch(() => null);
-    $(".stp-spec", root).textContent = d ? d.instructions : "Couldn't load the instructions.";
+    const d = await fetch(`/api/${base}/template-spec`).then((x) => x.ok ? x.json() : null).catch(() => null);
+    $(".stp-spec", root).textContent = typeof d?.instructions === "string" ? d.instructions : "Couldn't load the instructions.";   // (code review 2026-12-08 #46) not "undefined"
   });
   draw();
 }
@@ -11337,10 +11361,17 @@ function saveSceneTemplate(r, c, i, base) {
     const tplsWas = r.templates || [];
     const ok = await act(`Saved “${name}” as a template from ${clipLabel(c, i)}`, async () => {
       made = await call("POST", "templates", body);
-      if (tags.length) await call("POST", "templates/tags", { id: made.id, tags }).catch(() => null);
-      if (use) {
-        await call("POST", `reels/${r.id}`, { templates: [...new Set([...tplsWas, made.id])] });
-        await call("POST", base, { template: made.id, overrides: {}, template_settings: {}, cast: null, sfx: null, elements: null, bg: bgRest });
+      let listed = false;
+      try {
+        if (tags.length) await call("POST", "templates/tags", { id: made.id, tags }).catch(() => null);
+        if (use) {
+          await call("POST", `reels/${r.id}`, { templates: [...new Set([...tplsWas, made.id])] }); listed = true;
+          await call("POST", base, { template: made.id, overrides: {}, template_settings: {}, cast: null, sfx: null, elements: null, bg: bgRest });
+        }
+      } catch (e) {   // (code review 2026-12-08 #46) a step after it failed: the video's list as it was, the new template into Recently deleted
+        if (listed) await call("POST", `reels/${r.id}`, { templates: tplsWas }).catch(() => null);
+        await call("DELETE", `templates/${made.id}`).catch(() => null);
+        made = null; await refresh(true); throw e;
       }
       await refresh(true);
       return true;
@@ -11531,7 +11562,7 @@ async function renderDocs(kind) {
   });
   let n2 = 0;
   $("#doc-toc").innerHTML = `<div class="doc-toc-h">Contents</div>` + [...body.querySelectorAll("h2, h3")]
-    .map((h) => `<a href="#" data-to="${h.id}" class="${h.tagName === "H3" ? "sub" : ""}">${h.tagName === "H2" ? `<span class="toc-n">${++n2}</span>` : ""}<span>${h.textContent}</span></a>`).join("");
+    .map((h) => `<a href="#" data-to="${esc(h.id)}" class="${h.tagName === "H3" ? "sub" : ""}">${h.tagName === "H2" ? `<span class="toc-n">${++n2}</span>` : ""}<span>${esc(h.textContent)}</span></a>`).join("");   // (code review 2026-12-08 #46) a heading's words as text
   const markToc = () => $$("#doc-toc a").forEach((a) => { const d = document.getElementById(a.dataset.to)?.closest("details"); a.classList.toggle("open", !!d?.open && !a.classList.contains("sub")); });
   sections.forEach((s) => s.tagName === "DETAILS" && s.addEventListener("toggle", markToc));
   $$("[data-to]").forEach((a) => a.onclick = (e) => {   // open the part it's in, then go to it
@@ -11761,7 +11792,7 @@ function editProject(p, siteId = "") {
     publishing()?.collectAccounts(body, fd, st);   // (without publishing, the project's accounts stay as they are)
     if (p) body.id = p.id;
     let pid = p?.id;
-    const was = p && Object.fromEntries(Object.keys(body).map((k) => [k, p[k] ?? (k === "folder" ? "" : k === "crops" ? [] : null)]).filter(([, v]) => v !== null));
+    const was = p && Object.fromEntries(Object.keys(body).map((k) => [k, p[k] ?? (k === "folder" ? "" : k === "crops" ? [] : null)]));   // (code review 2026-12-08 #46) a field it never had goes back to none (null) on ↶
     const saved = await act(p ? `Edited the project “${p.name}”` : `Made the project “${body.name}”`,
       async () => { const d = await call("POST", "projects", pid ? { ...body, id: pid } : body); pid = d.id; return d; },
       () => p ? call("POST", "projects", was) : call("DELETE", `projects/${pid}`), p ? "/" + p.id : "").catch(() => null);

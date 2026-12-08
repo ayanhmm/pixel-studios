@@ -3,7 +3,7 @@
 const VC = { q: "", license: "free", shape: "any", tags: "", offsets: [0], next: null, results: null, hidden: 0, busy: false, error: "" };
 function commonsVideoBox() {
   return `<div class="card" id="cv-box"><div class="row between"><div class="row" style="gap:6px"><h3>🔎 Wikimedia Commons: free videos</h3>${help("Free videos from Wikimedia Commons (time-lapses, clouds, the sea, space, cities, old films), with their licence, author and credit line kept. Only free-to-use licences are shown (CC0, public domain, CC BY; share-alike when you choose it, and saving one asks first). Each is saved at the quality chosen: Commons' own smaller copy is downloaded when it's enough, so a 480p background never downloads a 4K file. Saved videos are tagged “wikimedia commons” and play without sound.")}</div>
-      <a href="https://commons.wikimedia.org/wiki/Category:Videos" target="_blank" rel="noopener" class="small">commons.wikimedia.org ↗</a></div>
+      ${outLink(S.config?.commons_videos_site)}</div>
     <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">
       <input type="search" class="cv-q" value="${esc(VC.q)}" placeholder="e.g. clouds timelapse, ocean waves, night sky, city traffic" style="flex:1;min-width:200px" data-nodirty>
       <select class="cv-shape" style="width:auto" data-tip="Its shape: most are wide; a scene crops it to fill">${[["any", "Any shape"], ["tall", "Tall (for 9:16)"], ["wide", "Wide"]].map(([k, l]) => `<option value="${k}" ${VC.shape === k ? "selected" : ""}>${l}</option>`).join("")}</select>

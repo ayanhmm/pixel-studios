@@ -42,4 +42,7 @@ assert(PS3D.keyAt([{ at: 0, ease: "in" }, { at: 1, deg: 10 }], 0.5, "deg") < 4, 
 assert(Math.max(...Array.from({ length: 50 }, (_, i) => PS3D.keyAt([{ at: 0, ease: "back" }, { at: 1, deg: 10 }], i / 50, "deg"))) > 10.5, "overshoot goes past");
 assert(Math.abs(PS3D.keyAt([{ at: 0, ease: "snap" }, { at: 1, deg: 10 }], 0.2, "deg") - PS3D.keyAt([{ at: 0 }, { at: 1, deg: 10 }], 0.2, "deg")) > 0.3, "snap isn't smooth");
 assert(!p3IsWalk([{ part: "leg-l", kind: "swing" }, { part: "leg-r", kind: "swing", mirror: true }]), "legs swinging sideways isn't walking");
+// (code review 2026-12-08 #46) a cigarette key of 2.5 to 2.99 is drawn as thrown, and its throw is found (it froze the player)
+assert(typeof PS3D.cigThrown === "function" && PS3D.cigWhere({ deg: 2.7 }) === 3 && PS3D.cigThrown([{ at: 0, deg: 1 }, { at: 0.4, deg: 2 }, { at: 0.6, deg: 2.7 }])?.at === 0.6, "a throw at deg 2.7");
+assert(PS3D.cigWhere({ deg: 2.4 }) === 2 && PS3D.cigWhere({}) === 0 && PS3D.cigThrown([{ at: 0, deg: 2.4 }]) === undefined, "2.4 is still in the fingers");
 console.log("3D player rules ok");

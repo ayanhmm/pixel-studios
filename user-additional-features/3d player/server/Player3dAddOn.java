@@ -92,9 +92,14 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
         if (q.is("POST", "3d-player", "models")) {
             Map<String, Object> b = q.body();
             String title = U.str(b, "name").strip(), file = U.str(b, "file"), poster = U.str(b, "poster");
-            if (title.isEmpty() || title.length() > 80) return Api.Resp.err(400, "Give it a name of at most 80 characters.");
             Path glb = Config.UD.resolve(file).normalize();
             if (!glb.startsWith(modelsDir().normalize()) || !Files.isRegularFile(glb)) return Api.Resp.err(400, "Upload the model first (POST /api/3d-player/upload).");
+            if (glb.startsWith(modelsDir().resolve("previews").normalize())) {   // (code review 2026-12-08 #48) a builder's preview is removed after a day: the model gets its own copy
+                Path own = modelsDir().resolve(U.slug(title, "model") + "-" + U.hex(3) + ".glb");
+                Files.copy(glb, own);
+                glb = own; file = Store.udRel(own);
+            }
+            if (title.isEmpty() || title.length() > 80) return Api.Resp.err(400, "Give it a name of at most 80 characters.");
             String pre = "data:image/png;base64,";
             if (!poster.startsWith(pre) || poster.length() > 14_000_000) return Api.Resp.err(400, "The poster must be a PNG (a data: address).");
             byte[] png;
@@ -109,7 +114,7 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
             Map<String, Object> e;
             synchronized (Store.LOCK) {
                 Map<String, Object> old = U.truthy(b, "id") ? Store.IMAGES.get(U.str(b, "id")) : null;   // a model made again (the 3D characters builder's Edit): same picture, new files
-                if (U.truthy(b, "id") && (old == null || !U.truthy(old, "model"))) { Files.deleteIfExists(out); return Api.Resp.err(404, "No such 3D model."); }
+                if (U.truthy(b, "id") && (old == null || !U.truthy(old, "model"))) { Files.deleteIfExists(out); return refused(glb, file, 404, "No such 3D model."); }
                 String variant = U.str(b, "variant");   // "new", or a variant's id: that version of the picture; empty (or the default's id): the picture itself
                 if (old != null && !variant.isEmpty() && !variant.equals("default") && !variant.equals(U.str(old, "variant_id"))) {
                     Map<String, Object> v;
@@ -121,7 +126,7 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
                         v = Variants.add(old, title, Store.udRel(out), "3d model");
                     } else {
                         v = Variants.byId(old, variant);
-                        if (v == null) { Files.deleteIfExists(out); return Api.Resp.err(404, "No such variant of that model."); }
+                        if (v == null) { Files.deleteIfExists(out); return refused(glb, file, 404, "No such variant of that model."); }
                         Path oldPoster = Config.UD.resolve(U.str(v, "file")).normalize(), oldGlb = Config.UD.resolve(U.str(v, "model")).normalize();
                         v.put("file", Store.udRel(out));
                         v.put("model", file);
@@ -167,6 +172,13 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
         if (oldPoster.startsWith(Layout.dir("images").resolve("library").normalize()) && !modelInUse(Store.udRel(oldPoster))) out.add(oldPoster);
         if (oldGlb.startsWith(modelsDir().normalize()) && !oldGlb.equals(glb) && !modelInUse(Store.udRel(oldGlb))) out.add(oldGlb);
         if (!out.isEmpty()) Bin.put("file", "Earlier 3D model of “" + name + "”", out, U.obj());
+    }
+
+    /** (code review 2026-12-08 #48) A refused add: the uploaded .glb goes (only one in the models folder itself, and only
+     *  when no picture or variant uses it: an API call can name another picture's model). */
+    private static Api.Resp refused(Path glb, String file, int status, String why) throws IOException {
+        if (glb.getParent() != null && glb.getParent().equals(modelsDir().normalize()) && !modelInUse(file)) Files.deleteIfExists(glb);
+        return Api.Resp.err(status, why);
     }
 
     /** A picture's or variant's file or model is this path (inside user-data). */

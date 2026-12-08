@@ -57,7 +57,7 @@ final class CommonsPictures {
             String src = U.str(o, "url");
             if (!src.startsWith("https://") && !src.startsWith("http://")) return Api.Resp.err(400, "Wikimedia Commons has no file for this one.");
             tmp = Files.createTempFile("pixel-commons-", ext);
-            HttpResponse<InputStream> r = Commons.CLIENT.send(HttpRequest.newBuilder(URI.create(src)).timeout(Duration.ofSeconds(120)).header("User-Agent", Commons.UA).GET().build(), HttpResponse.BodyHandlers.ofInputStream());
+            HttpResponse<InputStream> r = Net.fetchFile(src, Commons.api(), Map.of("User-Agent", Commons.UA), Duration.ofSeconds(120));   // (code review 2026-12-08 #47) https, no redirect to this Mac
             if (r.statusCode() != 200) return Api.Resp.err(502, "Its file couldn't be downloaded (" + r.statusCode() + ").");
             long limit = svg ? Images.SVG_MAX : MAX_BYTES;
             Net.copyCapped(r.body(), tmp, limit, "over " + (limit / 1_000_000) + " MB");
