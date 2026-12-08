@@ -21,6 +21,7 @@ import os
 import plistlib
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
@@ -7848,6 +7849,7 @@ def t_rv27(ctx):
 
 
 
+
 GROUPS = {"clips_dec8": t_clips_dec8, "to_project": t_to_project, "step_names": t_step_names, "member_delete": t_member_delete, "voice_more": t_voice_more, "basics": t_basics, "migration": t_migration, "security": t_security, "projects": t_projects, "sites": t_sites,
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
@@ -8373,6 +8375,55 @@ def t_rv_previews(ctx):
 GROUPS.update({"rv28": t_rv28, "rv29": t_rv29, "rv30": t_rv30, "rv31": t_rv31, "rv32": t_rv32, "rv44": t_rv44, "rv47": t_rv47, "rv48": t_rv48, "rv49": t_rv49, "rv50": t_rv50, "rv50_start": t_rv50_start, "rv51": t_rv51, "rv_more": t_rv_more, "rv_previews": t_rv_previews, "rv_intro": t_rv_intro})   # (defined after GROUPS; run last)
 
 
+def t_test_map(ctx):
+    """The test map (tests/test-map.json, which --changed picks groups from) names every group and covers every file."""
+    if os.environ.get("PIXEL_STUDIOS_TEST_TRACE"):
+        return   # the map is being rebuilt right now
+    import testmap
+    problems = testmap.check(testmap.load_map(), list(GROUPS))
+    assert not problems, "the test map is out of date (rebuild it with tests/make_test_map.py):\n  " + "\n  ".join(problems[:20])
+
+
+GROUPS["test_map"] = t_test_map
+
+
+def _pick(a):
+    """--changed / --files: the groups that run the changed code (tests/test-map.json), with the reasons printed."""
+    import testmap
+    stamp = testmap.read_stamp()
+    if a.files:
+        paths = _files_of(a.files)
+    elif stamp is None:
+        print("No record of a passing run yet (build/test-stamp.json), so everything runs this once; later --changed runs only what changed.")
+        return list(GROUPS)
+    else:
+        paths = testmap.changed_since(stamp)
+    if not paths:
+        print("Nothing changed since the last passing run.")
+        return []
+    try:
+        m = testmap.load_map()
+    except (OSError, ValueError):
+        print("No test map (tests/test-map.json), so everything runs. Build it with tests/make_test_map.py.")
+        return list(GROUPS)
+    problems = testmap.check(m, list(GROUPS))
+    picked, why, by_hand = testmap.pick(m, paths, stamp)
+    print(f"{len(paths)} changed file{'s' if len(paths) != 1 else ''}:")
+    for p, what, reason in why:
+        print(f"  {p}\n      -> {what}" + (f"  ({reason})" if reason else ""))
+    if problems:
+        print("The test map is out of date, so everything runs (rebuild it with tests/make_test_map.py):\n  " + "\n  ".join(problems[:10]))
+        return list(GROUPS)
+    if picked == testmap.ALL:
+        print("So everything runs.")
+        return list(GROUPS)
+    groups = [g for g in GROUPS if g in picked]
+    print(f"So {len(groups)} of {len(GROUPS)} groups run: {' '.join(groups) or '(none)'}")
+    if by_hand:
+        print("No test reaches " + ", ".join(by_hand) + ": check those by hand.")
+    return groups
+
+
 # ================================================================ runner
 
 def seed_old_layout(data):
@@ -8419,13 +8470,38 @@ def seed_old_layout(data):
     (data / "sites" / "old-pics.json").write_text(json.dumps({"_v": 1, "id": "old-pics", "name": "Old pics", "url": "https://example.com", "kind": "image", "domains": [], "plan": "free"}))
 
 
+def _trace(msg):
+    """Only while tests/make_test_map.py builds the map: tells its tracer (tests/MapTracer.java) which group starts now."""
+    spec = os.environ.get("PIXEL_STUDIOS_TEST_TRACE")
+    if not spec:
+        return
+    with socket.create_connection(("127.0.0.1", int(spec.split(",")[1])), timeout=30) as s:
+        s.sendall((msg + "\n").encode())
+        s.recv(16)
+
+
 def main():
+    if os.environ.get("PIXEL_STUDIOS_TEST_TRACE"):   # every java the tests start dials in to the map maker's tracer
+        os.environ["JDK_JAVA_OPTIONS"] = ("-agentlib:jdwp=transport=dt_socket,server=n,suspend=y,address=127.0.0.1:"
+                                          + os.environ["PIXEL_STUDIOS_TEST_TRACE"].split(",")[0])
     ap = argparse.ArgumentParser()
     ap.add_argument("--server", default="java", choices=SERVERS)
     ap.add_argument("--keep", action="store_true", help="keep the temp folder")
+    ap.add_argument("--changed", action="store_true", help="run only the groups that run what changed since the last passing run")
+    ap.add_argument("--files", nargs="+", metavar="FILE", help="run only the groups that run these files")
+    ap.add_argument("--list", action="store_true", help="with --changed or --files: only say which groups would run")
     ap.add_argument("groups", nargs="*")
     a = ap.parse_args()
-    groups = a.groups or list(GROUPS)
+    import testmap
+    full = not (a.changed or a.files or a.groups)
+    before = testmap.make_stamp(testmap.tracked()) if (full or a.changed) else None   # what this run tests, if it passes
+    if a.files:
+        before = testmap.make_stamp(_files_of(a.files), testmap.read_stamp())
+    groups = _pick(a) if (a.changed or a.files) else (a.groups or list(GROUPS))
+    if a.list or not groups:
+        if not groups and before and not a.list:
+            testmap.write_stamp(before)
+        sys.exit(0)
     if _up():   # something else is on the test port: the tests would talk to it instead of their own server
         sys.exit(f"Port {PORT} is already in use (another Pixel Studios?). Stop it, then run the tests again.")
     tmp = Path(tempfile.mkdtemp(prefix="pixelstudios-test-"))
@@ -8468,6 +8544,9 @@ def main():
     proc = subprocess.Popen(SERVERS[a.server], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     passed, failed = [], []
     try:
+        if os.environ.get("PIXEL_STUDIOS_TEST_TRACE"):   # building the map: start-up ends when the port opens (server.start() is the last step)
+            wait(lambda: _listening() or proc.poll() is not None, "server port", 300)
+            _trace("GROUP _ready")
         wait(lambda: _up() or proc.poll() is not None, "server start", 120)
         if proc.poll() is not None:
             raise SystemExit("The server stopped while starting:\n" + (tmp / "server.log").read_text()[-3000:])
@@ -8475,6 +8554,7 @@ def main():
         for g in groups:
             t0 = time.time()
             RUNNING[0], had = g, len(SKIPPED)
+            _trace("GROUP " + g)
             try:
                 GROUPS[g](ctx)
                 passed.append(g)
@@ -8484,12 +8564,14 @@ def main():
                 failed.append(g)
                 print(f"  FAIL  {g}\n" + "".join("        " + l for l in traceback.format_exc().splitlines(True)))
     finally:
+        _trace("GROUP _shutdown")
         try:
             os.killpg(proc.pid, signal.SIGTERM)
         except (ProcessLookupError, PermissionError):
             pass   # it already stopped (for example a build error, shown in the log below)
         proc.wait(10)
         log.close()
+        _trace("END")
         if failed:
             print("\n--- server log (last 40 lines) ---\n" + "\n".join((tmp / "server.log").read_text().splitlines()[-40:]))
         shutil.rmtree(built, ignore_errors=True)
@@ -8497,9 +8579,30 @@ def main():
             shutil.rmtree(tmp, ignore_errors=True)
         else:
             print(f"(test files kept in {tmp})")
+    if before and not failed:
+        testmap.write_stamp(before)   # --changed compares against this
     skipped = SKIPPED
     print(f"\n{a.server}: {len(passed)} passed, {len(failed)} failed" + (f", {len(skipped)} part{'s' if len(skipped) > 1 else ''} skipped:\n" + "\n".join("  - " + x for x in skipped) if skipped else ""))
     sys.exit(1 if failed else 0)
+
+
+def _files_of(names):
+    out = []
+    for f in names:
+        p = Path(f).resolve() if Path(f).exists() else ROOT / f
+        try:
+            out.append(p.resolve().relative_to(ROOT).as_posix())
+        except ValueError:
+            out.append(f)
+    return out
+
+
+def _listening():
+    try:
+        socket.create_connection(("127.0.0.1", PORT), timeout=1).close()
+        return True
+    except OSError:
+        return False
 
 
 def _up():
