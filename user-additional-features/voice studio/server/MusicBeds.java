@@ -60,18 +60,31 @@ final class MusicBeds {
 
     /** The settings checked and filled in from the mood; a seed left out is drawn. IllegalArgumentException says what is wrong. */
     static Map<String, Object> settings(Map<String, Object> in) {
-        for (String k : in.keySet()) if (!List.of("mood", "key", "tempo", "length", "instruments", "seed").contains(k)) throw new IllegalArgumentException("A music bed has mood, key, tempo, length, instruments and seed, not “" + k + "”.");
+        for (String k : in.keySet()) if (!List.of("mood", "key", "tempo", "length", "instruments", "seed", "abc", "melody").contains(k)) throw new IllegalArgumentException("A music bed has mood, key, tempo, length, instruments, seed, abc and melody, not “" + k + "”.");
+        AbcNotation.Tune tune = null;
+        String abc = null, melody = "flute";
+        if (in.get("abc") != null) {   // (2026-12-09) a tune written in ABC notation: it is the melody, its chord symbols the chords
+            if (!(in.get("abc") instanceof String a)) throw new IllegalArgumentException("abc is the tune written as text (ABC notation)");
+            tune = AbcNotation.parse(a);
+            abc = a;
+            if (in.get("melody") != null) melody = String.valueOf(in.get("melody"));
+            if (!List.of("flute", "piano").contains(melody)) throw new IllegalArgumentException("melody is flute or piano");
+        } else if (in.get("melody") != null) throw new IllegalArgumentException("melody goes with an abc tune");
         String mood = in.get("mood") == null ? "calm" : String.valueOf(in.get("mood"));
         Mood m = MOODS.get(mood);
         if (m == null) throw new IllegalArgumentException("mood is " + String.join(", ", MOOD_IDS));
-        String key = in.get("key") == null ? KEYS.get(m.key()) : String.valueOf(in.get("key"));
+        String key = in.get("key") == null ? KEYS.get(tune != null ? tune.tonic() : m.key()) : String.valueOf(in.get("key"));
         if (!KEYS.contains(key)) throw new IllegalArgumentException("key is " + String.join(", ", KEYS));
-        double tempo = VoiceStudio.num(in, "tempo", 40, 160, m.tempo()), length = VoiceStudio.num(in, "length", MIN_SECONDS, MAX_SECONDS, 30);
+        double dflt = tune != null && tune.quarterBpm() > 0 ? tune.quarterBpm() : m.tempo();
+        if (in.get("tempo") == null && (dflt < 40 || dflt > 160)) throw new IllegalArgumentException("the tune's Q: tempo is " + Math.round(dflt) + " quarter notes a minute; a music bed is 40 to 160 (change Q:)");
+        double tempo = VoiceStudio.num(in, "tempo", 40, 160, dflt);
+        double tuneSecs = tune == null ? 0 : tune.length() * 240 / Math.round(tempo);
+        double length = VoiceStudio.num(in, "length", MIN_SECONDS, MAX_SECONDS, tune == null ? 30 : Math.max(MIN_SECONDS, Math.min(MAX_SECONDS, Math.ceil(tuneSecs) + 2)));
         List<Object> ins = new ArrayList<>();
-        if (in.get("instruments") == null) ins.addAll(m.instruments());
+        if (in.get("instruments") == null) { ins.addAll(m.instruments()); if (tune != null) { ins.remove("flute"); ins.remove("piano"); } }
         else {
-            if (!(in.get("instruments") instanceof List<?> l) || l.isEmpty()) throw new IllegalArgumentException("instruments is a list of at least one of " + String.join(", ", INSTRUMENTS));
-            for (Object o : l) { String s = String.valueOf(o); if (!INSTRUMENTS.contains(s)) throw new IllegalArgumentException("an instrument is one of " + String.join(", ", INSTRUMENTS)); if (!ins.contains(s)) ins.add(s); }
+            if (!(in.get("instruments") instanceof List<?> l) || (l.isEmpty() && tune == null)) throw new IllegalArgumentException("instruments is a list of at least one of " + String.join(", ", INSTRUMENTS));
+            for (Object o : l) { String s = String.valueOf(o); if (!INSTRUMENTS.contains(s)) throw new IllegalArgumentException("an instrument is one of " + String.join(", ", INSTRUMENTS)); if (!ins.contains(s) && !(tune != null && (s.equals("flute") || s.equals("piano")))) ins.add(s); }   // (with an abc tune the melody instrument plays the tune)
         }
         long seed;
         if (in.get("seed") == null) seed = new Random().nextInt(Integer.MAX_VALUE);
@@ -79,7 +92,9 @@ final class MusicBeds {
             if (!(in.get("seed") instanceof Number n) || n.doubleValue() < 0 || n.doubleValue() > Integer.MAX_VALUE || n.doubleValue() != Math.rint(n.doubleValue())) throw new IllegalArgumentException("seed is a whole number, 0 to 2147483647");
             seed = n.longValue();
         }
-        return U.obj("mood", mood, "key", key, "tempo", Math.round(tempo), "length", Math.round(length), "instruments", ins, "seed", seed);
+        Map<String, Object> out = U.obj("mood", mood, "key", key, "tempo", Math.round(tempo), "length", Math.round(length), "instruments", ins, "seed", seed);
+        if (tune != null) { out.put("abc", abc); out.put("melody", melody); }
+        return out;
     }
 
     // ------------------------------------------------------------ routes
@@ -91,6 +106,11 @@ final class MusicBeds {
             if (q.method().equals("GET") && p.get(2).equals("moods")) return Api.Resp.ok(catalog());
             if (!q.method().equals("POST")) return null;
             switch (p.get(2)) {
+                case "abc": {   // (2026-12-09) read a tune's ABC text and say what is in it
+                    if (!(q.body().get("abc") instanceof String a)) throw new IllegalArgumentException("abc is the tune written as text (ABC notation)");
+                    AbcNotation.Tune t = AbcNotation.parse(a);
+                    return Api.Resp.ok(U.obj("title", t.title(), "key", t.key(), "tonic", KEYS.get(t.tonic()), "tempo", Math.round(t.quarterBpm()), "notes", t.noteCount(), "voices", t.voices().size(), "chords", t.chords().size(), "beats", Math.round(t.length() * 4 * 100) / 100.0));
+                }
                 case "render": {
                     Map<String, Object> s = settings(U.map(q.body().get("settings")));
                     Path out = render(s);
@@ -311,8 +331,72 @@ final class MusicBeds {
         }
     }
 
+    // ---- a tune written in ABC notation (2026-12-09): its notes are the melody, its chord symbols the pad and the bass
+
+    private static double midiHz(int m) { return 440 * Math.pow(2, (m - 69) / 12.0); }
+    /** Calls f with the start time (s) of each play of the tune, repeating it to fill secs. */
+    private static void eachLoop(AbcNotation.Tune tune, double tempo, double secs, java.util.function.DoubleConsumer f) {
+        double len = Math.max(0.5, tune.length() * 240 / tempo);
+        for (double off = 0; off < secs; off += len) f.accept(off);
+    }
+    private static void abcMelody(float[] mix, AbcNotation.Tune tune, boolean piano, double tempo, double secs, Random rnd) {
+        double w = 240 / tempo;
+        eachLoop(tune, tempo, secs, (off) -> {
+            for (List<AbcNotation.Note> v : tune.voices())
+                for (AbcNotation.Note n : v) {
+                    double at = off + n.start() * w, dur = n.dur() * w;
+                    if (at >= secs) continue;
+                    double g = 1 / Math.sqrt(n.midi().length);
+                    for (int midi : n.midi()) {
+                        double f = midiHz(midi);
+                        if (f < 30 || f > 4500) continue;
+                        if (piano) {
+                            double nd = Math.max(dur, 0.15), total = nd + 0.7;
+                            note(mix, at, total, f, 8, 0.06 * g, (h, t) -> Math.pow(h, -1.15) * Math.exp(-t / (1.9 / Math.pow(h, 0.55))) * Math.min(1, t / 0.003) * (t > nd ? Math.exp(-(t - nd) / 0.15) : 1), null);
+                        } else {
+                            double d = Math.max(dur * 0.98, 0.12), vibStart = 0.3 + rnd.nextDouble() * 0.2, vrate = 5 + rnd.nextDouble() * 0.6;
+                            note(mix, at, d, f, 3, 0.07 * g, (h, t) -> (h == 1 ? 1 : h == 2 ? 0.22 : 0.06) * sw(t, d, 0.06, 0.12), (h, t) -> 1 + 0.004 * Math.min(1, Math.max(0, (t - vibStart) / 0.5)) * sin(vrate * t));
+                            breath(mix, at, Math.min(d, secs - at), 0.012 * g, rnd);
+                        }
+                    }
+                }
+        });
+    }
+    /** The pad and the bass follow the tune's chord symbols; with none, they hold its key note and the fifth over it. */
+    private static void abcChords(float[] mix, AbcNotation.Tune tune, boolean pad, boolean bass, double tempo, double secs) {
+        double w = 240 / tempo, total = tune.length() * w;
+        List<AbcNotation.Chord> cs = tune.chords();
+        eachLoop(tune, tempo, secs, (off) -> {
+            if (cs.isEmpty()) { chordSpan(mix, tune.tonic(), new int[]{0, 7}, -1, off, total, pad, bass, secs); return; }
+            for (int i = 0; i < cs.size(); i++) {
+                AbcNotation.Chord c = cs.get(i);
+                double at = off + c.start() * w, end = i + 1 < cs.size() ? off + cs.get(i + 1).start() * w : off + total;
+                if (at >= secs) break;
+                if (end > at) chordSpan(mix, c.root(), c.tones(), c.bass(), at, end - at, pad, bass, secs);
+            }
+        });
+    }
+    private static void chordSpan(float[] mix, int root, int[] tones, int bassPc, double at, double dur, boolean pad, boolean bass, double secs) {
+        if (pad) {
+            double[] hv = {1, 0.42, 0.18, 0.07};
+            double d = dur + 1.2;
+            for (int k = 0; k < tones.length; k++) {
+                double f = hz(root, tones[k], k == 0 ? 3 : 4);
+                for (int x = 0; x < 2; x++) {
+                    final int xx = x;
+                    double detune = x == 0 ? 1.0035 : 0.9965, lfo = 0.09 + 0.03 * k;
+                    note(mix, at, d, f * detune, 4, 0.035, (h, t) -> hv[h - 1] * sw(t, d, 0.7, 1.0) * (0.9 + 0.1 * sin(lfo * t + 0.2 * xx)), null);
+                }
+            }
+        }
+        if (bass) {
+            double d = Math.min(dur * 0.95, 3);
+            note(mix, at, d, hz(bassPc >= 0 ? bassPc : root, 0, 2), 3, 0.09, (h, t) -> (h == 1 ? 1 : h == 2 ? 0.35 : 0.1) * sw(t, d, 0.015, 0.25) * Math.exp(-t / 1.4), null);
+        }
+    }
+
     /** A small hall: four combs side by side and two allpasses, mixed in at wet (0–1). */
-    private static void reverb(float[] x, double wet) {
+    static void reverb(float[] x, double wet) {
         int[] cd = {2381, 2851, 3217, 3539};
         double[] cf = {0.82, 0.8, 0.79, 0.77};
         float[][] cb = new float[4][];
@@ -350,13 +434,19 @@ final class MusicBeds {
         double tempo = ((Number) s.get("tempo")).doubleValue(), secs = ((Number) s.get("length")).doubleValue();
         long seed = ((Number) s.get("seed")).longValue();
         List<?> ins = (List<?>) s.get("instruments");
+        AbcNotation.Tune tune = s.get("abc") == null ? null : AbcNotation.parse(String.valueOf(s.get("abc")));
         float[] mix = new float[(int) Math.round(secs * SR)];
         // each instrument its own random stream, so adding one never changes another's notes
         if (ins.contains("tanpura")) tanpura(mix, key, tempo, secs, new Random(seed * 31 + 1));
-        if (ins.contains("pad")) pad(mix, m, key, tempo, secs);
-        if (ins.contains("bass")) bass(mix, m, key, tempo, secs);
-        if (ins.contains("piano")) piano(mix, m, key, tempo, secs, new Random(seed * 31 + 2));
-        if (ins.contains("flute")) flute(mix, m, key, tempo, secs, new Random(seed * 31 + 3));
+        if (tune != null) {
+            abcChords(mix, tune, ins.contains("pad"), ins.contains("bass"), tempo, secs);
+            abcMelody(mix, tune, "piano".equals(s.get("melody")), tempo, secs, new Random(seed * 31 + 3));
+        } else {
+            if (ins.contains("pad")) pad(mix, m, key, tempo, secs);
+            if (ins.contains("bass")) bass(mix, m, key, tempo, secs);
+            if (ins.contains("piano")) piano(mix, m, key, tempo, secs, new Random(seed * 31 + 2));
+            if (ins.contains("flute")) flute(mix, m, key, tempo, secs, new Random(seed * 31 + 3));
+        }
         if (ins.contains("tabla")) tabla(mix, m, key, tempo, secs, new Random(seed * 31 + 4));
         reverb(mix, m.reverb());
         // soft limit, fades, then the peak to -3 dB

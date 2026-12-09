@@ -1,6 +1,7 @@
 /* Cover maker (an add-on): its pop-up and its page on its own */
-.cvm-grid { display: grid; grid-template-columns: minmax(240px, 300px) 1fr; gap: 16px; margin-top: 12px; align-items: start; }
-.cvm-left { display: grid; gap: 6px; }
+.cvm-grid { display: grid; grid-template-columns: minmax(300px, 360px) 1fr; gap: 18px; margin-top: 14px; align-items: start; }
+.cvm-left { display: flex; flex-direction: column; min-width: 0; }
+.cvm-right { position: sticky; top: 0; min-width: 0; }
 .cvm-tpls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .cvm-tpl { display: grid; gap: 2px; text-align: left; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line, #3334); background: transparent; color: inherit; cursor: pointer; font-size: 12px; }
 .cvm-tpl.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
@@ -15,7 +16,8 @@
 .cvm-h { box-sizing: border-box; position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; background: #fff; border: 2px solid var(--accent, #5b8cff); border-radius: 3px; cursor: nwse-resize; opacity: 0; }
 .cvm-h.top { top: 0; bottom: auto; cursor: nesw-resize; }
 .cvm-box:hover .cvm-h, .cvm-box.on .cvm-h, .cvm-box:focus-visible .cvm-h { opacity: 1; }
-.cvm-charrow { display: grid; gap: 4px; padding: 6px 0; border-top: 1px solid var(--line, #3334); }
+.cvm-charrow { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line, #3334); border-radius: 10px; background: var(--panel2, #0002); }
+.cvm-chars { display: grid; gap: 10px; }
 /* Resources → Branding → Thumbnails: each card's cover, drawn at its own size */
 .cvt-pv { height: 170px; display: flex; align-items: center; justify-content: center; background: var(--panel2, #0002); border-radius: 10px 10px 0 0; overflow: hidden; }
 .cvt-cv { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; }
@@ -26,3 +28,17 @@
 .cvm-f > span.row { display: inline-flex; align-items: center; justify-self: start; }
 .cvm-sizepick .size-form input { width: 84px; }
 .cvm-sizepick .size-menu { width: 300px; }
+
+/* (2026-12-09) the pop-ups in segments: a bar on top (cover, size, how it is made), tabs, one card at a time, a preview that stays in view */
+.cvm-top { display: grid; gap: 10px; margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel2, #0002); }
+.cvm-toprow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.cvm-lbl { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.cvm-tabs { border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; }
+.cvm-tabs .re-tab { flex: 1 1 auto; text-align: center; padding: 8px 6px; white-space: nowrap; }
+.cvm-card { display: grid; gap: 14px; padding: 14px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 12px 12px; background: var(--panel, transparent); }
+.cvm-sec { display: grid; gap: 8px; }
+.cvm-sec + .cvm-sec { padding-top: 14px; border-top: 1px solid var(--line); }
+.cvm-sec > h3 { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.cvm-ways .seg-b { padding: 6px 12px; font-size: 13px; }
+.cvm-ways .seg-b:disabled { opacity: .5; }
+@media (max-width: 760px) { .cvm-right { position: static; } }

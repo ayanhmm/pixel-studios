@@ -88,8 +88,10 @@ final class VoiceStudio {
     static Api.Resp route(Api.Req q) {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("voice-studio")) return null;
-        if (p.size() >= 2 && p.get(1).equals("voices")) return voices(q, p);
-        if (p.size() == 3 && p.get(1).equals("music")) return MusicBeds.route(q);   // (2026-12-09) music beds   // (2026-12-08) the owner's own voices
+        if (p.size() >= 2 && p.get(1).equals("voices")) return voices(q, p);   // (2026-12-08) the owner's own voices
+        if (p.size() == 3 && p.get(1).equals("music")) return MusicBeds.route(q);   // (2026-12-09) music beds
+        if (p.size() == 3 && p.get(1).equals("sfx")) return SoundRecipes.route(q);   // (2026-12-09) sound effects from recipes
+        if (p.size() == 3 && p.get(1).equals("sfxr")) return SfxrSounds.route(q);   // (2026-12-09) sounds written as sfxr text
         if (p.size() != 2 || !q.method().equals("POST")) return null;
         try {
             return switch (p.get(1)) {

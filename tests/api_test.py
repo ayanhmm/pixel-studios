@@ -7168,6 +7168,162 @@ def t_music_beds(ctx):
     assert "MusicBeds" in (ROOT / "user-additional-features" / "voice studio" / "server" / "VoiceStudio.java").read_text()
 
 
+def t_sound_recipes(ctx):
+    """2026-12-09 (Ayan: "an option to add code pieces ... to create sound effects", he chose recipes): a sound effect is
+    a list of layers of plain settings, checked and rendered by the studio (nothing pasted ever runs); the same recipe
+    gives the same sound; saved as an effect with its recipe kept; the page and the docs say so."""
+    import array, hashlib, io, wave
+    cat = ok("/api/voice-studio/sfx/starters", method="GET")
+    assert [x["id"] for x in cat["starters"]] == ["bell", "whoosh", "drum", "impact", "zap", "ding", "wind", "heartbeat"], cat["starters"]
+    assert cat["sources"][0] == "sine" and cat["filters"] == ["low", "high", "band"] and cat["limits"]["layers"] == 8, cat
+    def made(recipe):
+        d = ok("/api/voice-studio/sfx/render", {"recipe": recipe})
+        st, raw = call("GET", "/" + d["url"])
+        assert st == 200 and raw[:4] == b"RIFF", (st, d)
+        return d, raw
+    for x in cat["starters"]:
+        d, raw = made(x["recipe"])
+        w = wave.open(io.BytesIO(raw))
+        assert (w.getframerate(), w.getnchannels(), w.getsampwidth()) == (48000, 1, 2) and abs(d["duration"] - x["recipe"]["length"]) < 0.01, x["id"]
+        xs = array.array("h"); xs.frombytes(w.readframes(w.getnframes()))
+        assert 0.6 < max(abs(v) for v in xs) / 32768 < 0.72, (x["id"], "its peak is about -3 dB")
+    rec = {"length": 1, "seed": 4, "layers": [{"source": "noise-white", "decay": 0.2}]}
+    _, a = made(rec)
+    _, b = made(rec)
+    _, c = made({**rec, "seed": 5})
+    assert hashlib.md5(a).hexdigest() == hashlib.md5(b).hexdigest() and hashlib.md5(a).hexdigest() != hashlib.md5(c).hexdigest(), "same recipe, same sound; another seed, other noise"
+    full = ok("/api/voice-studio/sfx/render", {"recipe": {"length": 1, "layers": [{"source": "sine", "freq": 300, "freq_end": 100}]}})["recipe"]["layers"][0]
+    assert full["source"] == "sine" and full["freq"] == 300 and full["freq_end"] == 100 and full["attack"] == 0.005 and full["gain"] == 80, full
+    two = lambda **k: {"length": 1, "layers": [{"source": "sine", **k}]}
+    for bad, why in (({"layers": []}, "1 to 8 layers"), ({"layers": [{}] * 9}, "1 to 8 layers"), ({"length": 20, "layers": [{}]}, "length is"), ({"layers": [{"source": "violin"}]}, "layer 1: source is"),
+                     ({"layers": [{"freq": 5}]}, "layer 1: freq is"), (two(filter={"type": "wobble", "freq": 100}), "filter type is"), (two(filter={"type": "low", "freq": 100, "cutoff": 3}), "A filter has"),
+                     (two(echo={"delay": 5}), "delay is"), (two(repeat={"count": 99}), "count is"), (two(colour=1), "A layer has"), ({"layers": [{}, {"gain": 500}]}, "layer 2: gain is"),
+                     ({"layers": [{}], "code": "x"}, "A recipe has"), ({"layers": ["os.system('x')"]}, "layer 1 is a group"), ({"seed": -1, "layers": [{}]}, "seed is")):
+        st, e = call("POST", "/api/voice-studio/sfx/render", {"recipe": bad})
+        assert st == 400 and why in e["error"], (bad, st, e)
+    # saved as an effect, its recipe kept
+    saved = ok("/api/voice-studio/sfx/save", {"recipe": cat["starters"][0]["recipe"], "name": "TEST bell", "tags": ["magic"]})["audio"]
+    try:
+        assert saved["kind"] == "effect" and saved["recipe"]["length"] == 3.5 and len(saved["recipe"]["layers"]) == 4 and abs(saved["duration"] - 3.5) < 0.1, saved
+        assert saved["tags"][:2] == ["sound effect", "made from a recipe"] and "magic" in saved["tags"], saved["tags"]
+        assert next(x for x in state()["audio"] if x["id"] == saved["id"])["recipe"]["seed"] == 1
+        for body in ({"recipe": cat["starters"][0]["recipe"], "name": ""}, {"recipe": {"layers": []}, "name": "TEST bad"}, {"recipe": cat["starters"][0]["recipe"], "name": "x" * 81}):
+            assert call("POST", "/api/voice-studio/sfx/save", body)[0] == 400, body
+    finally:
+        ok(f"/api/audio/{saved['id']}", method="DELETE")
+    vs = (ROOT / "user-additional-features" / "voice studio" / "page" / "voice-studio.js").read_text()
+    for part in ("async function soundMaker(", "voice-studio/sfx/render", "voice-studio/sfx/save", "sx-hear", "vsp-sfx", "sfx: soundMaker"):
+        assert part in vs, part
+    app = (ROOT / "static" / "app.js").read_text()
+    assert '["sfx", "🔊 Sound effect"]' in app and "au-recipe" in app
+    assert "SoundRecipes" in (ROOT / "user-additional-features" / "voice studio" / "server" / "VoiceStudio.java").read_text()
+
+
+def t_abc_tunes(ctx):
+    """2026-12-09 (Ayan: ABC notation, the standard text format for melodies, for music beds): a tune written in ABC is read
+    strictly (key, tempo, repeats, chord symbols, ties, tuplets; anything unknown refused with its line), its notes play at the
+    right pitches as flute or piano, its chord symbols drive the pad and bass, nothing in it runs; saved beds keep the text."""
+    import array, hashlib, io, wave, math
+    B = "/api/voice-studio/music/"
+    abc = 'X:1\nT:Twinkle\nM:4/4\nL:1/4\nQ:1/4=120\nK:C\n"C"CCGG|"F"AAG2|\n'
+    d = ok(B + "abc", {"abc": abc})
+    assert (d["title"], d["tonic"], d["tempo"], d["notes"], d["voices"], d["chords"], d["beats"]) == ("Twinkle", "C", 120, 7, 1, 2, 8.0), d
+    def samples(settings):
+        r = ok(B + "render", {"settings": settings})
+        st, raw = call("GET", "/" + r["url"])
+        assert st == 200 and raw[:4] == b"RIFF", st
+        w = wave.open(io.BytesIO(raw)); xs = array.array("h"); xs.frombytes(w.readframes(w.getnframes()))
+        return r, raw, xs
+    def freq(xs, t0, t1):   # the pitch (Hz) of a stretch of the melody alone, by autocorrelation (the first strong repeat)
+        seg = [v / 32768 for v in xs[int(t0 * 48000):int(t1 * 48000)]][:2400]
+        n = len(seg) - 330
+        cor = {lag: sum(seg[i] * seg[i + lag] for i in range(0, n, 2)) for lag in range(48, 330)}
+        best = max(cor.values())
+        lag = next(l for l in range(48, 330) if cor[l] > 0.9 * best and cor[l] >= cor.get(l - 1, 0) and cor[l] >= cor.get(l + 1, 0))
+        return 48000 / lag
+    for mel in ("flute", "piano"):
+        r, raw, xs = samples({"abc": abc, "melody": mel, "instruments": [], "length": 6, "seed": 1})
+        assert r["settings"]["tempo"] == 120 and r["settings"]["key"] == "C" and r["settings"]["abc"] == abc and r["settings"]["melody"] == mel, r["settings"]
+        assert max(abs(v) for v in xs) / 32768 > 0.5, mel
+        for i, hz in enumerate((261.6, 261.6, 392, 392, 440, 440, 392)):   # a note every half second at 120 quarter notes a minute
+            got = freq(xs, i * 0.5 + 0.12, i * 0.5 + 0.42)
+            assert abs(got - hz) / hz < 0.06, (mel, i, got, hz)
+    a = ok(B + "render", {"settings": {"abc": abc, "seed": 4}})
+    h = lambda r: hashlib.md5(call("GET", "/" + r["url"])[1]).hexdigest()
+    assert h(a) == h(ok(B + "render", {"settings": {"abc": abc, "seed": 4}})), "same tune, same seed, same track"
+    assert "flute" not in a["settings"]["instruments"] and "piano" not in a["settings"]["instruments"], a["settings"]["instruments"]
+    ok(B + "render", {"settings": {"abc": 'X:1\nL:1/8\nK:Am\nA2 c e a2 e c|', "length": 12}})   # no chord symbols: the key note and its fifth
+    for good, notes in (("X:1\nL:1/4\nK:C\n(3CDE F2|", 4), ("X:1\nL:1/4\nK:C\n|:CD:|EF|", 6), ("X:1\nL:1/4\nK:C\nC-C D|", 2), ("X:1\nL:1/4\nK:C\nV:1\nCD\nV:2\nEF", 4),
+                        ("X:1\nL:1/8\nK:G\nF G f ^F =F|F2 F/2 F3/2|", 8), ("X:1\nK:Dmix\n!trill!C {B}c [CEG]2|", 3)):
+        assert ok(B + "abc", {"abc": good})["notes"] == notes, good
+    for bad, why in (("", "empty"), ("X:1\nCDE", "header line"), ("X:1\nK:C\nC `", "isn't understood"), ("X:1\nK:C\n[K:G]C", "inline fields"), ("X:1\nK:C\nC|1 D :|2 E", "numbered endings"),
+                     ("X:1\nK:C\n\"foo\"C", "isn't a chord"), ("X:1\nM:3\nK:C\nC", "fraction"), ("X:1\nK:Hx\nC", "K: is a key"), ("X:1\nK:C\nz", "no notes"),
+                     ("X:1\nK:C\nV:1\nV:2\nV:3\nV:4\nC", "at most 3 voices"), ("X:1\nK:C\n" + "C" * 2100, "more than 2000 notes"), ("X:1\nK:C\n" + "C" * 9000, "at most 8000"),
+                     ("X:1\nK:C\nC\nK:G\nD", "changes inside the tune"), ("X:1\nK:C\nC & D", "isn't understood"), ("X:1\nL:1/4\nQ:abc\nK:C\nC", "Q:")):
+        st, e = call("POST", B + "abc", {"abc": bad})
+        assert st == 400 and why.lower() in e["error"].lower() or (bad == "" and st == 400), (bad[:30], st, e)
+    assert "line 3" in call("POST", B + "abc", {"abc": "X:1\nK:C\nC `"})[1]["error"], "the line is named"
+    for bad in ({"abc": 5}, {"melody": "flute"}, {"abc": abc, "melody": "tuba"}, {"abc": "X:1\nQ:1/4=300\nK:C\nC"}):
+        assert call("POST", B + "render", {"settings": bad})[0] == 400, bad
+    assert call("POST", B + "abc", {"abc": 5})[0] == 400
+    s = ok(B + "save", {"settings": {"abc": abc, "melody": "piano"}, "name": "TEST tune"})["audio"]
+    try:
+        assert s["music"]["abc"] == abc and s["music"]["melody"] == "piano" and s["kind"] == "music", s
+    finally:
+        ok(f"/api/audio/{s['id']}", method="DELETE")
+    vs = (ROOT / "user-additional-features" / "voice studio" / "page" / "voice-studio.js").read_text()
+    for part in ("mb-abc", "music/abc", "abcCheck", "Write the tune (ABC notation)"):
+        assert part in vs, part
+    assert "AbcNotation" in (ROOT / "user-additional-features" / "voice studio" / "server" / "MusicBeds.java").read_text()
+
+
+def t_sfxr_text(ctx):
+    """2026-12-09 (Ayan: a code-based generator in a strict, existing format): sounds written as sfxr / jsfxr text, a fixed
+    list of named numbers the studio checks and renders itself (nothing pasted runs); random ones drawn by kind on a seed;
+    saved as an effect with its text kept; the page and the docs say so."""
+    import array, hashlib, io, wave
+    cat = ok("/api/voice-studio/sfxr/presets", method="GET")
+    assert [x["id"] for x in cat["presets"]] == ["coin", "laser", "explosion", "powerup", "hit", "jump", "blip"], cat["presets"]
+    assert len(cat["parameters"]) == 24 and cat["parameters"][0]["name"] == "wave_type", len(cat["parameters"])
+    def made(params):
+        d = ok("/api/voice-studio/sfxr/render", {"params": params})
+        st, raw = call("GET", "/" + d["url"])
+        assert st == 200 and raw[:4] == b"RIFF", (st, d)
+        return d, raw
+    for x in cat["presets"]:
+        a = ok("/api/voice-studio/sfxr/make", {"preset": x["id"], "seed": 3})
+        assert a == ok("/api/voice-studio/sfxr/make", {"preset": x["id"], "seed": 3}), "the same seed draws the same sound"
+        assert a["params"] != ok("/api/voice-studio/sfxr/make", {"preset": x["id"], "seed": 4})["params"], x["id"]
+        d, raw = made(a["params"])
+        w = wave.open(io.BytesIO(raw))
+        assert (w.getframerate(), w.getnchannels(), w.getsampwidth()) == (48000, 1, 2) and 0.02 < d["duration"] < 8, (x["id"], d)
+        xs = array.array("h"); xs.frombytes(w.readframes(w.getnframes()))
+        assert max(abs(v) for v in xs) / 32768 > 0.3 and all(abs(v) < 32768 for v in xs), x["id"]
+    _, one = made({"wave_type": 2, "p_base_freq": 0.5, "p_env_decay": 0.3})
+    _, two = made({"wave_type": 2, "p_base_freq": 0.5, "p_env_decay": 0.3})
+    assert hashlib.md5(one).hexdigest() == hashlib.md5(two).hexdigest(), "the same text, the same sound"
+    assert ok("/api/voice-studio/sfxr/render", {"params": {}})["params"]["p_env_sustain"] == 0.3, "anything left out is neutral"
+    ok("/api/voice-studio/sfxr/render", {"params": {"oldParams": True, "sample_rate": 44100, "sample_size": 8, "wave_type": 3}})   # as jsfxr writes it
+    for bad, why in (({"os": 1}, "isn't a sfxr parameter"), ({"p_base_freq": 2}, "p_base_freq is 0 to 1"), ({"p_freq_ramp": -2}, "p_freq_ramp is -1 to 1"), ({"wave_type": 4}, "wave_type is"),
+                     ({"wave_type": 1.5}, "wave_type is"), ({"p_env_decay": "x"}, "p_env_decay is"), ({"sample_rate": 1234}, "sample_rate is"), ({"sample_size": 12}, "sample_size is"),
+                     ({"oldParams": "yes"}, "oldParams is")):
+        st, e = call("POST", "/api/voice-studio/sfxr/render", {"params": bad})
+        assert st == 400 and why in e["error"], (bad, st, e)
+    assert call("POST", "/api/voice-studio/sfxr/make", {"preset": "kazoo"})[0] == 400 and call("POST", "/api/voice-studio/sfxr/make", {"preset": "coin", "seed": -1})[0] == 400
+    saved = ok("/api/voice-studio/sfxr/save", {"params": {"wave_type": 0, "p_base_freq": 0.6, "p_env_decay": 0.25}, "name": "TEST coin", "tags": ["game"]})["audio"]
+    try:
+        assert saved["kind"] == "effect" and saved["sfxr"]["p_base_freq"] == 0.6 and saved["tags"][:2] == ["sound effect", "sfxr"] and "game" in saved["tags"], saved
+        for body in ({"params": {}, "name": ""}, {"params": {"bad": 1}, "name": "TEST bad"}, {"params": {}, "name": "x" * 81}):
+            assert call("POST", "/api/voice-studio/sfxr/save", body)[0] == 400, body
+    finally:
+        ok(f"/api/audio/{saved['id']}", method="DELETE")
+    vs = (ROOT / "user-additional-features" / "voice studio" / "page" / "voice-studio.js").read_text()
+    for part in ("async function sfxrMaker(", "voice-studio/sfxr/render", "voice-studio/sfxr/save", "sf-hear", "vsp-sfxr", "sfxr: sfxrMaker"):
+        assert part in vs, part
+    assert "au-sfxr" in (ROOT / "static" / "app.js").read_text()
+    assert "SfxrSounds" in (ROOT / "user-additional-features" / "voice studio" / "server" / "VoiceStudio.java").read_text()
+
+
 def t_voice_studio_dec8(ctx):
     """2026-12-08 (Ayan): the voice studio's own voices (named Voice and Clean settings, in the Voice tab's dropdown:
     added, renamed, changed, deleted, checked like a voice card's effects) and lyrics on a voice not for a scene (kept on
@@ -8468,7 +8624,7 @@ GROUPS = {"clips_dec8": t_clips_dec8, "to_project": t_to_project, "step_names": 
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide, "guides": t_guides, "review_fixes": t_review_fixes, "examples_kept": t_examples_kept, "review_fixes_2": t_review_fixes_2, "damaged_scene": t_damaged_scene, "review_fixes_3": t_review_fixes_3, "review_fixes_4": t_review_fixes_4, "page_checks": t_page_checks, "studio_requests_dec2": t_studio_requests_dec2, "voice_studio": t_voice_studio, "voice_studio_dec8": t_voice_studio_dec8, "music_beds": t_music_beds, "film_editor": t_film_editor, "film_editor_review": t_film_editor_review, "film_editor_tracks": t_film_editor_tracks, "video_doc_voices": t_video_doc_voices, "variants": t_variants, "variants_migrate": t_variants_migrate, "faces": t_faces, "faces_migrate": t_faces_migrate, "addons": t_addons, "publishing_addon": t_publishing_addon, "watermarks_addon": t_watermarks_addon, "addons_3d": t_addons_3d, "movement_types": t_movement_types, "tool_only": t_tool_only,
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide, "guides": t_guides, "review_fixes": t_review_fixes, "examples_kept": t_examples_kept, "review_fixes_2": t_review_fixes_2, "damaged_scene": t_damaged_scene, "review_fixes_3": t_review_fixes_3, "review_fixes_4": t_review_fixes_4, "page_checks": t_page_checks, "studio_requests_dec2": t_studio_requests_dec2, "voice_studio": t_voice_studio, "voice_studio_dec8": t_voice_studio_dec8, "music_beds": t_music_beds, "sound_recipes": t_sound_recipes, "sfxr_text": t_sfxr_text, "abc_tunes": t_abc_tunes, "film_editor": t_film_editor, "film_editor_review": t_film_editor_review, "film_editor_tracks": t_film_editor_tracks, "video_doc_voices": t_video_doc_voices, "variants": t_variants, "variants_migrate": t_variants_migrate, "faces": t_faces, "faces_migrate": t_faces_migrate, "addons": t_addons, "publishing_addon": t_publishing_addon, "watermarks_addon": t_watermarks_addon, "addons_3d": t_addons_3d, "movement_types": t_movement_types, "tool_only": t_tool_only,
           # code review 2026-12-08 fixes: last, so the older-data checks (migration) still run first
           "rv7": t_rv7, "rv8": t_rv8, "rv9": t_rv9, "rv10": t_rv10, "rv11": t_rv11, "rv12": t_rv12, "rv15": t_rv15, "rv17": t_rv17, "rv18": t_rv18, "rv19": t_rv19, "rv21": t_rv21, "rv22": t_rv22, "rv24": t_rv24, "rv25": t_rv25, "rv26": t_rv26, "rv27": t_rv27}
 
@@ -9110,6 +9266,14 @@ def t_cover_maker(ctx):
                 {"name": "Big title", "layout": lay}, {"name": "", "layout": lay}, {"id": "cv-hero", "name": "Mine"}, {"name": "TEST cover", "layout": lay, "x": 1}):
         st_, e = call("POST", "/api/cover-maker/templates", bad)
         assert st_ == 400, (bad, st_, e)
+    # (2026-12-09, Ayan: "allow specifying a rotation angle") a character place may be turned: rot, -180 to 180 degrees
+    c0 = lay["chars"][0]
+    for badrot in (181, -181, "30", True):
+        st_, e = call("POST", "/api/cover-maker/templates", {"name": "TEST rot", "layout": {**lay, "chars": [{**c0, "rot": badrot}]}})
+        assert st_ == 400 and "rot" in e["error"], (badrot, st_, e)
+    turned = ok("/api/cover-maker/templates", {"name": "TEST rot", "layout": {**lay, "chars": [{**c0, "rot": -25}] + lay["chars"][1:]}})
+    assert turned["layout"]["chars"][0]["rot"] == -25, turned
+    ok(f"/api/cover-maker/templates/{turned['id']}", method="DELETE")
     mine = ok("/api/cover-maker/templates", {"name": "TEST cover", "layout": {**lay, "dim": 55}})
     assert mine["id"].startswith("cv-") and mine["layout"]["dim"] == 55 and not mine["builtin"], mine
     dup = ok("/api/cover-maker/templates", {"from": "cv-face-off"})
@@ -9130,6 +9294,11 @@ def t_cover_maker(ctx):
     app = (ROOT / "static" / "app.js").read_text()
     assert 'id="th-cover"' in app and 'needAddOn("cover-maker")?.open(r)' in app and '"cover-maker": { name: "Cover maker"' in app
     cmjs = (ROOT / "user-additional-features" / "cover maker" / "page" / "cover-maker.js").read_text()   # (2026-12-09, "allow both") the second way: a still of a scene, drawn by sceneDoc
+    for part in ("const segBar =", 'data-pane="tpl"', 'data-pane="chars"', 'data-pane="title"', 'data-pane="bg"', "styleTitle(st.layout)", "restyle(root, st.layout)"):   # (2026-12-09) the pop-ups in tabs and cards
+        assert part in cmjs, part
+    assert ".cvm-card" in (ROOT / "user-additional-features" / "cover maker" / "page" / "cover-maker.css").read_text()
+    for part in ('class="cvm-who"', "const rotField =", "slot.rot", "wireRot(root", "ed.onPick"):   # (2026-12-09) one character's form at a time, and a turn angle
+        assert part in cmjs, part
     assert 'data-way="scene"' in cmjs and "async function sceneStill(" in cmjs and "sceneDoc(parts.slots" in cmjs and "subtitles: false" in cmjs and 'class="cvm-fit"' in cmjs, "scene way"
     # a cover saved as the thumbnail: the second one says which it replaced (undo brings that back)
     p = ok("/api/projects", {"name": "Cover Test", "site": "kling"})

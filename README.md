@@ -1671,3 +1671,9 @@ pictures (Movements, variants, scenes).
 **Character sheet** (2026-12-09): 🎭 Sheet on a jointed character's default variant card adds its expressions if missing (movable face parts), makes a Side view variant, and shows Happy, Sad, Angry and the side view as a sheet, so a cast looks the same in every video.
 
 **🎼 Music beds** (2026-12-09, voice studio add-on): quiet music made on this Mac by code from a mood, key, tempo, length, instruments and a seed (same settings, same track); ▶ Hear it, 💾 Save to Catalog → Audios (kind music, its settings kept). From the voice studio page, Catalog → Audios → ＋ Add audio → 🎼 Music bed, or 🎼 Bed on a bed's card. A synthesiser: best at drone and pad beds.
+
+**🔊 Sound effects from recipes** (2026-12-09, voice studio add-on): build a whoosh, bell, drum hit… from layers of tone and noise (pitch, glide, shape, filter, echo, repeat), start from a ready one, ▶ Hear it, 💾 Save to Catalog → Audios (kind effect, its recipe kept). Settings only, never pasted code. From the voice studio page, Catalog → Audios → ＋ Add audio → 🔊 Sound effect, or 🔊 Recipe on a card.
+
+**📝 Sounds from text** (2026-12-09, voice studio add-on): retro effects written in the existing sfxr / jsfxr format (a JSON of named numbers): paste one or 🎲 draw a coin, laser, explosion, power-up, hit, jump or blip; ▶ Hear it, 💾 Save to Catalog → Audios. Parameters only, checked, never run as code.
+
+**🎵 ABC tunes in music beds** (2026-12-09, voice studio add-on): write a melody in ABC notation (the standard text format); its chord symbols drive the pad and bass. **Thumbnail maker:** each character can be turned by an angle (-180 to 180°), and a character's settings are one form at a time chosen from a menu.

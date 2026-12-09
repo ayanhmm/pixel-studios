@@ -55,3 +55,9 @@ Pick a size (YouTube thumbnail, Shorts/Reels, Instagram, link, Pinterest or cust
 
 ## More covers per video
 The pop-up's **Cover** row switches between the Main cover and up to 10 named extra covers (＋ Add a cover, ✎ Rename, 🗑 Remove, ⬇ PNG). Branding → YouTube thumbnail lists them as small previews with **Use** (as the thumbnail) and **✎ Edit**. Stored as the video's `cover` (main) and `covers` (list, each with a `name`).
+
+## Turn and one-character form (2026-12-09)
+A character place in a cover layout can carry `rot` (-180 to 180 degrees, clockwise, about its middle; drawn before mirroring). Set it with the Turn slider/number (↺ resets) in a video's cover pop-up (once a picture is chosen) and in a template's editor. The per-character settings (Picture, Variant, Pose, Turn, Mirrored) show one character at a time: pick it in the Character menu (or click it on the preview), like the template editor's Staging → Element-wise.
+
+## The pop-ups in segments (2026-12-09)
+A video's 🎨 Cover maker and a template's editor show a top bar (cover, size, made from) and **tabs** (Template, Characters, Title, Background), one card at a time; the preview stays in view on the right. In the scene way only Title and Background (the scene, its fit and moment) show.

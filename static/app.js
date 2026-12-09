@@ -129,7 +129,7 @@ let REV = 0;
 // for one that isn't installed says to contact the app administrator (2026-12-03, Ayan).
 const ADDONS = {};   // id → what its page part offers, once its scripts have loaded
 const ADDON_INFO = {
-  "voice-studio": { name: "Voice studio", folder: "voice studio", what: "record and edit voiceovers (takes, cleaning, voice changes, autotune, sound effects), make music beds, edit any voice, and put a voice card's effects on the voices it makes" },
+  "voice-studio": { name: "Voice studio", folder: "voice studio", what: "record and edit voiceovers (takes, cleaning, voice changes, autotune, sound effects), make music beds and sound effects from recipes, edit any voice, and put a voice card's effects on the voices it makes" },
   "drawing-desk": { name: "Drawing desk", folder: "drawing desk", what: "draw and change SVG pictures layer by layer (characters with moving parts, objects, scenes), build characters from skeletons, add expressions, draw variants" },
   "3d-player": { name: "3D player", folder: "3d player", what: "play 3D characters (.glb files) in scenes: add a model as a picture, place and time it, move it with the studio's movements, make it talk and blink" },
   "3d-characters": { name: "3D characters", folder: "3d characters", what: "build 3D characters (body, face, outfit) from sliders, and keep each as a model the 3D player plays" },
@@ -2791,7 +2791,7 @@ function audioLibrary() {
   const card = (a) => { const [ic, kn] = audKind(a); return `<div class="au-card" data-aud="${esc(a.id)}">
       <div class="au-top"><button type="button" class="au-play" data-tip="Play" aria-label="Play">▶</button>
         <div class="grow" style="min-width:0"><div class="au-title" data-tip="${esc(a.name)}">${esc(a.name)}${a.hidden ? ` <span class="badge im-hid">hidden</span>` : ""}</div><div class="muted au-sub">${ic} ${kn} · ${secs(a.duration)} s</div>${(a.tags || []).length ? `<div class="au-tags">${a.tags.map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("")}</div>` : ""}</div>
-        <button type="button" class="ghost small au-studio" data-tip="${a.studio ? "Open it in the voice studio again: its takes and settings, to change and save as a new voiceover" : "Edit the sound itself in the voice studio (trim, clean, pitch, autotune, effects…): saved as a new voiceover, this one stays"}" aria-label="Edit ${esc(a.name)} in the voice studio">🎙 Studio</button>${a.music ? `<button type="button" class="ghost small au-bed" data-tip="Its mood, key, tempo and instruments: change them and save as a new music bed (this one stays)" aria-label="Change the music bed ${esc(a.name)}">🎼 Bed</button>` : ""}
+        <button type="button" class="ghost small au-studio" data-tip="${a.studio ? "Open it in the voice studio again: its takes and settings, to change and save as a new voiceover" : "Edit the sound itself in the voice studio (trim, clean, pitch, autotune, effects…): saved as a new voiceover, this one stays"}" aria-label="Edit ${esc(a.name)} in the voice studio">🎙 Studio</button>${a.sfxr ? `<button type="button" class="ghost small au-sfxr" data-tip="Its sfxr text: change it and save as a new sound effect (this one stays)" aria-label="Change the sound effect ${esc(a.name)} as text">📝 Text</button>` : ""}${a.recipe ? `<button type="button" class="ghost small au-recipe" data-tip="Its layers: change them and save as a new sound effect (this one stays)" aria-label="Change the sound effect ${esc(a.name)}">🔊 Recipe</button>` : ""}${a.music ? `<button type="button" class="ghost small au-bed" data-tip="Its mood, key, tempo and instruments: change them and save as a new music bed (this one stays)" aria-label="Change the music bed ${esc(a.name)}">🎼 Bed</button>` : ""}
         <button type="button" class="ghost small au-edit" data-tip="Edit: details, accuracy score" aria-label="Edit ${esc(a.name)}">✎ Edit</button></div>
       <div class="au-bar"><i></i></div>
       ${a.license ? `<div class="au-lic"><a class="badge ${a.license_warning ? "waiting" : "ready"}" href="${safeHref(a.license_url || "#")}" target="_blank" rel="noopener" data-tip="${esc(a.license_warning || (a.license === "by" ? "Fine for monetised videos; credit the creator" : "Fine for monetised videos, no credit needed"))}">${esc(licenceCode(a))}</a>
@@ -2852,6 +2852,8 @@ function wireAudioLibrary() {
       time: (au) => { bar.style.width = (au.currentTime / (au.duration || a.duration || 1) * 100) + "%"; },
       play: () => card.classList.add("playing"), stop: (ended) => { card.classList.remove("playing"); if (ended) bar.style.width = "0"; } });
     $(".au-edit", card).onclick = () => mediaEdit("audio", id);
+    $(".au-sfxr", card)?.addEventListener("click", () => needAddOn("voice-studio")?.sfxr({ start: a.sfxr, name: `${short(a.name, 60)} (changed)`, title: `(a new sound; “${short(a.name, 40)}” stays)`, saved: () => refresh(true) }));   // (2026-12-09)
+    $(".au-recipe", card)?.addEventListener("click", () => needAddOn("voice-studio")?.sfx({ start: a.recipe, name: `${short(a.name, 60)} (changed)`, title: `(a new sound; “${short(a.name, 40)}” stays)`, saved: () => refresh(true) }));   // (2026-12-09)
     $(".au-bed", card)?.addEventListener("click", () => needAddOn("voice-studio")?.music({ start: a.music, name: `${short(a.name, 60)} (changed)`, title: `(a new bed; “${short(a.name, 40)}” stays)`, saved: () => refresh(true) }));   // (2026-12-09)
     $(".au-studio", card).onclick = () => needAddOn("voice-studio")?.open({ title: `“${short(a.name, 50)}” (a new voiceover; this one stays)`, script: "", target: null,
       name: `${short(a.name, 60)} (edited)`, start: [{ audio: a.id }], saved: () => refresh(true) });   // (2026-12-02)
@@ -3480,7 +3482,7 @@ function mTabDialog(m, t, redraw) {
 // ＋ Add (Catalog → Images, Audios, Videos): one pop-up, a tab for each way to add: upload files, make an SVG (images),
 // and each free source (Wikimedia Commons, Openverse, LottieFiles). It opens on the tab used last.
 const ADD_TABS = { images: [["upload", "Upload files"], ["svg", "Make an SVG"], ["model3d", "Make a 3D model"], ["free", "Online libraries"]],
-  audio: [["upload", "Upload files"], ["studio", "🎙 Voiceover"], ["music", "🎼 Music bed"], ["free", "Online libraries"]], videos: [["upload", "Upload files"], ["free", "Online libraries"]] };
+  audio: [["upload", "Upload files"], ["studio", "🎙 Voiceover"], ["music", "🎼 Music bed"], ["sfx", "🔊 Sound effect"], ["free", "Online libraries"]], videos: [["upload", "Upload files"], ["free", "Online libraries"]] };
 // (2026-12-03, Ayan) the online libraries (open APIs) are one tab: a card each, then that library's search. Each library
 // is an add-on in user-additional-features/open apis/; its page part lists what it offers in ADDONS[id].libraries:
 // [{kind: images | audio | videos, key, order, icon, name, what, box(), wire()}].
@@ -3534,6 +3536,10 @@ function addDialog(kind, tab) {
   if (on === "music") {   // (2026-12-09) 🎼 a music bed made on this Mac by the voice studio, kept in Catalog → Audios
     ADD_ON[kind] = "upload";
     return needAddOn("voice-studio")?.music({ saved: () => refresh(true) });
+  }
+  if (on === "sfx") {   // (2026-12-09) 🔊 a sound effect built from a recipe in the voice studio, kept in Catalog → Audios
+    ADD_ON[kind] = "upload";
+    return needAddOn("voice-studio")?.sfx({ saved: () => refresh(true) });
   }
   if (on === "svg") {   // its own pop-up (with its own tabs), with these tabs above
     needAddOn("drawing-desk")?.newSvgDialog();

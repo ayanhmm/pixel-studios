@@ -20,7 +20,7 @@ import java.util.Map;
  * <pre>
  *   layout: {bg: "frame" | "place", dim: 0–80 (% darker), title: {x, y, w (% of the cover; x, y its middle), size (% of the
  *            cover's shorter side), color "#rrggbb", outline "#rrggbb" | "", band "#rrggbb" | "" (a strip behind it), caps: bool, align:
- *            left|center|right}, chars: [{x, y (% : its feet), h (% of the cover's shorter side), flip?: bool, pose?: a Poses id}] (0–3),
+ *            left|center|right}, chars: [{x, y (% : its feet), h (% of the cover's shorter side), flip?: bool, rot?: -180–180 (degrees, clockwise, about its middle), pose?: a Poses id}] (0–3),
  *            bgbox?: {x, y, w, h} (% of the cover: where the background is drawn, cut to fit; default the whole cover),
  *            fit?: "whole" | "fill" (a narrower picture, e.g. a vertical scene: whole with its sides blurred, or filling)}
  *   a template's size?: {w, h} (px, 200–4096; default 1280×720, the YouTube thumbnail). Everything else is in % of it.
@@ -101,17 +101,18 @@ public final class CoverMakerAddOn implements AddOns.Server {
             for (String k : List.of("x", "y")) if (!(b.get(k) instanceof Number) || !Templates.inRange(b.get(k), -100, 100)) return "the background's " + k + " is -100 to 100 (% of the cover: its top left corner)";
             for (String k : List.of("w", "h")) if (!(b.get(k) instanceof Number) || !Templates.inRange(b.get(k), 10, 300)) return "the background's " + k + " is 10 to 300 (% of the cover)";
         }
-        if (!(l.get("chars") instanceof List) || U.list(l.get("chars")).size() > 3) return "chars is a list of 0 to 3 {x, y, h, flip?, pose?}";
+        if (!(l.get("chars") instanceof List) || U.list(l.get("chars")).size() > 3) return "chars is a list of 0 to 3 {x, y, h, flip?, rot?, pose?}";
         for (Object o : U.list(l.get("chars"))) {
-            if (!(o instanceof Map)) return "each of chars is {x, y, h, flip?, pose?}";
+            if (!(o instanceof Map)) return "each of chars is {x, y, h, flip?, rot?, pose?}";
             Map<String, Object> c = U.map(o);
-            for (String k : c.keySet()) if (!(videoSlots ? List.of("x", "y", "h", "flip", "pose", "pic", "variant") : List.of("x", "y", "h", "flip", "pose")).contains(k))
-                return videoSlots ? "a character has x, y, h, flip, pose, pic and variant" : "a character has x, y, h, flip and pose (a template keeps no picture or variant: characters differ per video)";
+            for (String k : c.keySet()) if (!(videoSlots ? List.of("x", "y", "h", "flip", "rot", "pose", "pic", "variant") : List.of("x", "y", "h", "flip", "rot", "pose")).contains(k))
+                return videoSlots ? "a character has x, y, h, flip, rot, pose, pic and variant" : "a character has x, y, h, flip, rot and pose (a template keeps no picture or variant: characters differ per video)";
             if (c.get("pose") != null) { if (!(c.get("pose") instanceof String) || U.str(c, "pose").isEmpty()) return "a character's pose is a pose's id (Catalog → Templates → Poses)"; String badP = Poses.pickError(c.get("pose"), null); if (badP != null) return "a character's pose: " + badP; }
             for (String k : List.of("pic", "variant")) if (c.get(k) != null && !(c.get(k) instanceof String s0 && s0.matches(ID))) return "a character's " + k + " is an id (" + (k.equals("pic") ? "one of the video's pictures" : "one of that picture's variants, or default") + ")";
             for (String k : List.of("x", "y")) if (!(c.get(k) instanceof Number) || !Templates.inRange(c.get(k), 0, 100)) return "a character's " + k + " is 0 to 100 (% of the cover; y: where its feet are)";
             if (!(c.get("h") instanceof Number) || !Templates.inRange(c.get("h"), 10, 150)) return "a character's h is 10 to 150 (% of the cover's shorter side)";
             if (c.get("flip") != null && !(c.get("flip") instanceof Boolean)) return "a character's flip is true or false";
+            if (c.get("rot") != null && (!(c.get("rot") instanceof Number) || !Templates.inRange(c.get("rot"), -180, 180))) return "a character's rot is -180 to 180 (degrees it is turned, clockwise, about its middle)";
         }
         return null;
     }

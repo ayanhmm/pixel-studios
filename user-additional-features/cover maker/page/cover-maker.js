@@ -142,7 +142,12 @@
       const h = slot.h / 100 * U, w = img.width * h / img.height, x = slot.x / 100 * W - w / 2, y = slot.y / 100 * H - h;
       boxes.chars.push({ x, y, w, h });
       g.save();
-      if (slot.flip) { g.translate(x + w / 2, 0); g.scale(-1, 1); g.translate(-(x + w / 2), 0); }
+      if (slot.rot || slot.flip) {   // (2026-12-09) turned about its middle (clockwise degrees), then mirrored
+        g.translate(x + w / 2, y + h / 2);
+        if (slot.rot) g.rotate(slot.rot * Math.PI / 180);
+        if (slot.flip) g.scale(-1, 1);
+        g.translate(-(x + w / 2), -(y + h / 2));
+      }
       g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 24;
       g.drawImage(img, x, y, w, h);
       g.restore();
@@ -233,6 +238,19 @@
   // Thumbnails tab (a template).
   const field = (label, html) => `<label class="cvm-f"><span>${label}</span>${html}</label>`;
   const tplCards = () => CM.tpls.map((t) => `<button type="button" class="cvm-tpl ${t.id === CM.sel ? "on" : ""}" data-cm="${esc(t.id)}" data-tip="${esc(t.description || "")}"><b>${esc(t.name)}</b><span class="muted">${t.builtin ? "built in" : "yours"} · ${sizeOf(t).w}×${sizeOf(t).h}</span></button>`).join("");
+  // the style fields in two parts (2026-12-09: the pop-ups show them on different tabs): the background's and the title's
+  const styleBg = (l) => `<div class="cvm-style cvm-style-bg">
+      ${field("Background", `<select class="cvm-bg"><option value="frame" ${l.bg === "frame" ? "selected" : ""}>A frame of the video</option><option value="place" ${l.bg === "place" ? "selected" : ""}>A scene's place</option></select>`)}
+      ${field("Darker", `<input type="range" class="cvm-dim" min="0" max="80" value="${l.dim || 0}">`)}
+</div>`;
+  const styleTitle = (l) => `<div class="cvm-style cvm-style-title">
+      ${field("Title size", `<input type="range" class="cvm-size" min="3" max="30" value="${l.title.size}">`)}
+      ${field("Title colour", `<input type="color" class="cvm-color" value="${l.title.color}">`)}
+      ${field("Outline", `<span class="row" style="gap:4px"><input type="checkbox" class="cvm-out-on" ${l.title.outline ? "checked" : ""}><input type="color" class="cvm-out" value="${l.title.outline || "#000000"}"></span>`)}
+      ${field("Band behind", `<span class="row" style="gap:4px"><input type="checkbox" class="cvm-band-on" ${l.title.band ? "checked" : ""}><input type="color" class="cvm-band" value="${l.title.band || "#111111"}"></span>`)}
+      ${field("Capitals", `<input type="checkbox" class="cvm-caps" ${l.title.caps ? "checked" : ""}>`)}
+      ${field("Align", `<select class="cvm-align">${[["left", "Left"], ["center", "Centre"], ["right", "Right"]].map(([k, n]) => `<option value="${k}" ${(l.title.align || "center") === k ? "selected" : ""}>${n}</option>`).join("")}</select>`)}</div>`;
+  const restyle = (root, l) => { const bg = $(".cvm-style-bg", root), tt = $(".cvm-style-title", root); if (bg) bg.outerHTML = styleBg(l); if (tt) tt.outerHTML = styleTitle(l); };
   const styleFields = (l) => `<div class="cvm-style">
       ${field("Background", `<select class="cvm-bg"><option value="frame" ${l.bg === "frame" ? "selected" : ""}>A frame of the video</option><option value="place" ${l.bg === "place" ? "selected" : ""}>A scene's place</option></select>`)}
       ${field("Darker", `<input type="range" class="cvm-dim" min="0" max="80" value="${l.dim || 0}">`)}
@@ -242,6 +260,8 @@
       ${field("Band behind", `<span class="row" style="gap:4px"><input type="checkbox" class="cvm-band-on" ${l.title.band ? "checked" : ""}><input type="color" class="cvm-band" value="${l.title.band || "#111111"}"></span>`)}
       ${field("Capitals", `<input type="checkbox" class="cvm-caps" ${l.title.caps ? "checked" : ""}>`)}
       ${field("Align", `<select class="cvm-align">${[["left", "Left"], ["center", "Centre"], ["right", "Right"]].map(([k, n]) => `<option value="${k}" ${(l.title.align || "center") === k ? "selected" : ""}>${n}</option>`).join("")}</select>`)}</div>`;
+  const SEGS = [["tpl", "🧩 Template"], ["chars", "🧍 Characters"], ["title", "🔤 Title"], ["bg", "🖼 Background"]];   // the pop-ups' tabs
+  const segBar = (items, on) => tabBar(items, on, { attr: "cvmseg", cls: "cvm-tabs", label: "Cover settings" });
   const readStyle = (root, l) => {
     const v = (c) => root.querySelector(c);
     l.bg = v(".cvm-bg").value; l.dim = Number(v(".cvm-dim").value) || 0;
@@ -302,6 +322,7 @@
       if (!box) return;
       e.preventDefault();
       sel = box.dataset.el; ed.overlay(); ov.querySelector(`[data-el="${sel}"]`)?.focus({ preventScroll: true });
+      ed.onPick?.(sel);
       const r = cv.getBoundingClientRect();
       drag = { k: sel, x: e.clientX, y: e.clientY, w: r.width, h: r.height, resize: !!e.target.closest(".cvm-h"), base: clone(ed.layout()), moved: false };
       ed.drag0h = (ed.boxes?.title?.h || 1) / cv.height * 100;
@@ -380,7 +401,35 @@
   }
   const stageHtml = (z) => `<div class="cvm-stagebox"><canvas class="cvm-canvas" width="${z.w}" height="${z.h}" aria-label="The cover"></canvas><div class="cvm-ov" aria-label="The cover's parts"></div></div>
     <div class="row cvm-under" style="gap:8px;margin-top:8px;align-items:center"><button type="button" class="ghost small cvm-undo" disabled data-tip="Undo the last move, resize or size change (⌘Z)">↶ Undo</button><span class="muted" style="font-size:12px">Drag the background, characters and title; a corner resizes. Arrows move the one picked (Shift: more).</span></div>`;
-  const charRow = (i, html) => `<div class="cvm-charrow" data-i="${i}"><b style="font-size:12px">Character ${i + 1}</b>${html}</div>`;
+  // (2026-12-09, Ayan: "change them into choose dropdown then settings appear form, like templates editor > staging") one
+  // character's settings at a time: pick which in a menu, its form shows below.
+  const charRow = (i, html) => `<div class="cvm-charrow" data-i="${i}">${html}</div>`;
+  const whoSel = (n, sel, nameOf) => field("Character", `<select class="cvm-who" aria-label="Which character's settings">${Array.from({ length: n }, (_, k) => `<option value="${k}" ${k === sel ? "selected" : ""}>Character ${k + 1}${nameOf(k) ? ` · ${esc(short(nameOf(k), 24))}` : ""}</option>`).join("")}</select>`);
+  const rotField = (i, v) => field("Turn", `<span class="row cvm-rotrow" style="gap:6px;flex:1"><input type="range" class="cvm-rot" data-i="${i}" min="-180" max="180" step="1" value="${v || 0}" style="flex:1" aria-label="Turn by an angle"><input type="number" class="cvm-rot cvm-rotn" data-i="${i}" min="-180" max="180" step="1" value="${v || 0}" style="width:64px" aria-label="Angle in degrees">°<button type="button" class="ghost small cvm-rot0" data-i="${i}" data-tip="Straight again (0°)">↺</button></span>`);
+  // the angle in degrees, clockwise, about the character's middle; one undo step for each go at the slider
+  const wireRot = (root, get, redraw, ed) => {
+    let armed = true;
+    root.addEventListener("input", (e) => {
+      if (!e.target.matches(".cvm-rot")) return;
+      const i = Number(e.target.dataset.i), c = get(i);
+      if (!c) return;
+      if (armed) { ed.undoPush(clone(ed.layout())); armed = false; }
+      const v = Math.max(-180, Math.min(180, Math.round(Number(e.target.value)) || 0));
+      e.target.closest(".cvm-rotrow").querySelectorAll(".cvm-rot").forEach((x) => { if (x !== e.target) x.value = v; });
+      if (v) c.rot = v; else delete c.rot;
+      redraw();
+    });
+    root.addEventListener("change", (e) => { if (e.target.matches(".cvm-rot")) armed = true; });
+    root.addEventListener("click", (e) => {
+      const b = e.target.closest(".cvm-rot0");
+      if (!b) return;
+      const c = get(Number(b.dataset.i));
+      if (!c || !c.rot) return;
+      ed.undoPush(clone(ed.layout())); delete c.rot;
+      b.closest(".cvm-rotrow").querySelectorAll(".cvm-rot").forEach((x) => { x.value = 0; });
+      redraw();
+    });
+  };
   const slotPose = (i, type, sel, note = "") => field("Pose", `<select class="cvm-pose" data-i="${i}" ${type === "" ? "disabled" : ""}><option value="">${type === "" ? "None (this picture has no joints)" : "None"}</option>${type === "" ? "" : poseOptions(type, sel)}</select>`) + note;
 
   // ---- The pop-up for a studio video: its frames, characters and title. It opens with the video's own design (r.cover) if
@@ -403,40 +452,48 @@
     const at0 = was?.scene?.at ?? (scenes[sceneK]?.dur || 4) * 0.6;
     modal(`<h2>🎨 Cover maker</h2>
       <div class="muted" style="font-size:13px">A cover for “${esc(r.title)}” from its frames, its characters and its title, laid out by a cover template. The design is kept with the video.</div>
-      <div class="row cvm-covers" style="gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap"><b style="font-size:13px">Cover</b><select class="cvm-cover-pick" aria-label="Which cover of this video" style="width:auto">${[r.cover ? "Main cover" : "Main cover", ...extra.map((x) => x.name)].map((n, i) => `<option value="${i}" ${i === k ? "selected" : ""}>${esc(short(n, 30))}</option>`).join("")}</select>
+      <div class="cvm-top">
+        <div class="cvm-toprow cvm-covers"><span class="cvm-lbl">Cover</span><select class="cvm-cover-pick" aria-label="Which cover of this video" style="width:auto">${[r.cover ? "Main cover" : "Main cover", ...extra.map((x) => x.name)].map((n, i) => `<option value="${i}" ${i === k ? "selected" : ""}>${esc(short(n, 30))}</option>`).join("")}</select>
         <button type="button" class="ghost small cvm-cover-add" ${extra.length >= 10 ? "disabled" : ""} data-tip="Another cover of this video (a copy of this one to change: another size, another look)">＋ Add a cover</button>
         <button type="button" class="ghost small cvm-cover-name" ${k ? "" : "hidden"} data-tip="Rename this cover">✎ Rename</button><button type="button" class="ghost small cvm-cover-del" ${k ? "" : "hidden"} data-tip="Take this cover off the video">🗑 Remove</button></div>
+        <div class="cvm-toprow"><span class="cvm-lbl">Size</span>${sizePick(st.size)}<span class="cvm-lbl" style="margin-left:8px">Made from</span><div class="seg cvm-ways" role="group" aria-label="How the cover is made"><button type="button" class="seg-b cvm-way on" data-way="layout" aria-pressed="true">🧩 A cover layout</button><button type="button" class="seg-b cvm-way" data-way="scene" aria-pressed="false" ${scenes.length ? "" : "disabled"} data-tip="${scenes.length ? "A still of one of the video's scenes, drawn by its scene template with its characters and place, at a moment you choose; the title goes on top" : "None of the video's scenes is made from a template"}">🎬 From a scene template</button></div></div></div>
       <div class="cvm-grid"><div class="cvm-left">
-        <div class="row" style="gap:8px;align-items:center"><b style="font-size:13px">Size</b>${sizePick(st.size)}</div>
-        <div class="cvm-ways row" role="group" aria-label="How the cover is made" style="gap:6px;margin:4px 0 8px"><button type="button" class="small cvm-way on" data-way="layout" aria-pressed="true">🧩 A cover layout</button><button type="button" class="small ghost cvm-way" data-way="scene" aria-pressed="false" ${scenes.length ? "" : "disabled"} data-tip="${scenes.length ? "A still of one of the video's scenes, drawn by its scene template with its characters and place, at a moment you choose; the title goes on top" : "None of the video's scenes is made from a template"}">🎬 From a scene template</button></div>
-        <div class="cvm-scenebox" hidden>
+        ${segBar(SEGS, "tpl")}
+        <div class="cvm-card cvm-pane" data-pane="tpl"><div class="cvm-sec"><h3>Cover template</h3><div class="cvm-tpls">${tplCards()}</div>
+        <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small cvm-save-tpl" data-tip="Keep this layout, its size, places and colours as a cover template of your own (Branding → Thumbnails)">＋ Save as my template</button><button type="button" class="ghost small cvm-del-tpl" ${CM.tpls.find((t) => t.id === CM.sel)?.builtin ? "hidden" : ""}>🗑 Delete template</button></div></div></div>
+        <div class="cvm-card cvm-pane" data-pane="chars" hidden><div class="cvm-sec"><h3>Characters</h3><div class="cvm-chars"></div></div></div>
+        <div class="cvm-card cvm-pane" data-pane="title" hidden><div class="cvm-sec"><h3>Title</h3>
+${field("Title", `<input class="cvm-title" maxlength="120" value="${esc(was?.title ?? r.title ?? "")}">`)}
+          ${styleTitle(st.layout)}</div></div>
+        <div class="cvm-card cvm-pane" data-pane="bg" hidden>
+        <div class="cvm-scenebox cvm-sec" hidden><h3>Scene</h3>
           ${field("Scene", `<select class="cvm-scene">${scenes.map((x, k) => `<option value="${k}" ${k === sceneK ? "selected" : ""}>${esc(short(x.label, 40))}</option>`).join("")}</select>`)}
           ${field("Fit", `<select class="cvm-fit"><option value="whole" ${fitDef === "whole" ? "selected" : ""}>The whole scene, sides blurred</option><option value="fill" ${fitDef === "fill" ? "selected" : ""}>Fill the cover (cut to fit)</option></select>`)}
           ${field("Moment", `<span class="row" style="gap:6px"><input type="range" class="cvm-st" min="0" max="${scenes[sceneK]?.dur || 4}" step="0.1" value="${Number(at0).toFixed(1)}" style="flex:1"><span class="muted cvm-stv" style="font-size:12px"></span></span>`)}
           <div class="muted" style="font-size:12px;margin:2px 0 6px">The title's place comes from the cover layout picked last; its colours and size are below.</div></div>
-        <div class="cvm-lay">
-        <b style="font-size:13px">Cover template</b><div class="cvm-tpls">${tplCards()}</div>
-        <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small cvm-save-tpl" data-tip="Keep this layout, its size, places and colours as a cover template of your own (Branding → Thumbnails)">＋ Save as my template</button><button type="button" class="ghost small cvm-del-tpl" ${CM.tpls.find((t) => t.id === CM.sel)?.builtin ? "hidden" : ""}>🗑 Delete template</button></div></div>
-        ${field("Title", `<input class="cvm-title" maxlength="120" value="${esc(was?.title ?? r.title ?? "")}">`)}
-        <div class="cvm-lay">
+          <div class="cvm-lay cvm-sec"><h3>Background</h3>
         ${dur ? field("Frame", `<span class="row" style="gap:6px"><input type="range" class="cvm-t" min="0" max="${dur}" step="0.1" value="${Math.min(was?.frame ?? Math.min(1, dur / 3), dur).toFixed(1)}" style="flex:1"><span class="muted cvm-tv" style="font-size:12px"></span></span>`) : `<div class="muted" style="font-size:12px;margin:6px 0">No finished video yet: the background is a scene's place.</div>`}
-        ${pics.places.length > 1 ? field("Place", `<select class="cvm-place">${pics.places.map((p) => `<option value="${esc(p.id)}" ${p.id === was?.place ? "selected" : ""}>${esc(short(p.name, 30))}</option>`).join("")}</select>`) : ""}
-        <div class="cvm-chars"></div></div>
-        ${styleFields(st.layout)}
+        ${pics.places.length > 1 ? field("Place", `<select class="cvm-place">${pics.places.map((p) => `<option value="${esc(p.id)}" ${p.id === was?.place ? "selected" : ""}>${esc(short(p.name, 30))}</option>`).join("")}</select>`) : ""}</div>
+          <div class="cvm-sec"><h3>Look</h3>${styleBg(st.layout)}</div></div>
       </div><div class="cvm-right">${stageHtml(st.size)}</div></div>
       <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="ghost cvm-dl0" data-tip="Download this cover as a PNG (any size)">⬇ PNG</button><button type="button" class="ghost cvm-keep" data-tip="Keep this design with the video (it opens like this next time) without changing its thumbnail">💾 Keep the design</button><button type="button" class="cvm-use">Use as the thumbnail</button></div>`, () => {}, { cls: "wide", nodirty: true });
     const root = $("#modal-body");
+    let curSeg = "tpl";
+    const segPick = wireTabBar(root, "cvmseg", (k) => { curSeg = k; }, { panes: [".cvm-pane", "data-pane"] });
     let frame = null, still = null;
     const charPic = (i) => { const c = slot(i); if (!c?.pic) return null; return slotPicOf(r, c.pic, c.variant || "") || null; };
     const charType = (i) => { const p = charPic(i); if (!p) return null; if (p.model) return "3d"; const im = picOf(r, slot(i).pic)?.image; return pictureType(im) === "rigged-2d" ? "rigged-2d" : ""; };
-    const charRows = () => {   // one row per character place of the template: the picture, its variant, its pose, mirrored
+    let charSel = 0;   // which character place's form shows
+    const charRows = () => {   // the chosen character place of the template: its picture, variant, pose, turn, mirrored
       const n = (st.layout.chars || []).length;
-      $(".cvm-chars", root).innerHTML = n ? Array.from({ length: n }, (_, i) => {
+      charSel = Math.max(0, Math.min(charSel, n - 1));
+      $(".cvm-chars", root).innerHTML = n ? whoSel(n, charSel, (k) => pics.chars.find((p) => p.id === slot(k).pic)?.name || "") + [charSel].map((i) => {
         const c = slot(i), im = c.pic ? picOf(r, c.pic)?.image : null, vs = variantsOf(im), type = charType(i);
         const note3d = type === "3d" && !(addOn("3d-player") && window.PS3D) ? `<div class="muted" style="font-size:11px">Without the 3D player its poster is shown, not posed.</div>` : "";
         return charRow(i, field("Picture", `<select class="cvm-chp" data-i="${i}"><option value="">None</option>${pics.chars.map((p) => `<option value="${esc(p.id)}" ${c.pic === p.id ? "selected" : ""}>${esc(short(p.name, 30))}</option>`).join("")}</select>`)
           + (vs.length ? field("Variant", `<select class="cvm-var" data-i="${i}">${vs.map((v) => `<option value="${esc(v.default ? "" : v.id)}" ${(c.variant || "") === (v.default ? "" : v.id) ? "selected" : ""}>${esc(short(v.name, 30))}${v.default ? " (main)" : ""}</option>`).join("")}</select>`) : "")
           + (c.pic ? slotPose(i, type === "3d" && !(addOn("3d-player") && window.PS3D) ? "3d" : type, c.pose || "", note3d) : "")
+          + (c.pic ? rotField(i, c.rot) : "")
           + field("Mirrored", `<input type="checkbox" class="cvm-flip" data-i="${i}" ${c.flip ? "checked" : ""}>`));
       }).join("") : `<div class="muted" style="font-size:12px;margin:6px 0">This template has no characters.</div>`;
       if (n && !pics.chars.length) $(".cvm-chars", root).insertAdjacentHTML("beforeend", `<div class="muted" style="font-size:12px">The video's scenes have no characters yet.</div>`);
@@ -448,8 +505,10 @@
       hasBg: () => true,
       bg: async () => way === "scene" ? still : st.layout.bg === "frame" && frame ? frame : await loadImg(placeUrl()) || frame,
       char: (i) => way === "scene" ? null : charImage(charPic(i), slot(i)?.pose || ""),
-      onUndo: () => { $(".cvm-style", root).outerHTML = styleFields(st.layout); charRows(); const bgF = $(".cvm-bg", root)?.closest(".cvm-f"); if (bgF) bgF.hidden = way === "scene"; },
+      onUndo: () => { restyle(root, st.layout); charRows(); const bgF = $(".cvm-bg", root)?.closest(".cvm-f"); if (bgF) bgF.hidden = way === "scene"; },
     });
+    ed.onPick = (k) => { if (/^c\d+$/.test(k) && Number(k.slice(1)) !== charSel) { charSel = Number(k.slice(1)); charRows(); } };
+    wireRot(root, (i) => way === "scene" ? null : slot(i), () => redraw(), ed);
     const redraw = () => { if (way === "scene") st.layout.fit = $(".cvm-fit", root).value; else if (st.layout.fit) delete st.layout.fit; readStyle(root, st.layout); return ed.redraw(); };
     const grab = async () => { const t = Number($(".cvm-t", root)?.value || 0); if ($(".cvm-tv", root)) $(".cvm-tv", root).textContent = t.toFixed(1) + " s"; frame = await frameAt(r, t); redraw(); };
     const pick = (id) => {
@@ -460,7 +519,7 @@
       (st.layout.chars || []).forEach((c, i) => { c.pic = keep[i]?.pic ?? pics.chars[i]?.id ?? ""; if (keep[i]?.variant) c.variant = keep[i].variant; });
       ed.setSize(st.size, true);
       $(".cvm-tpls", root).innerHTML = tplCards();
-      $(".cvm-style", root).outerHTML = styleFields(st.layout);
+      restyle(root, st.layout);
       $(".cvm-del-tpl", root).hidden = !!t.builtin;
       charRows(); redraw();
     };
@@ -474,7 +533,9 @@
     };
     const setWay = (w) => {
       way = w;
-      root.querySelectorAll(".cvm-way").forEach((b) => { const on = b.dataset.way === w; b.classList.toggle("on", on); b.classList.toggle("ghost", !on); b.setAttribute("aria-pressed", String(on)); });
+      root.querySelectorAll(".cvm-way").forEach((b) => { const on = b.dataset.way === w; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+      root.querySelectorAll('[data-cvmseg="tpl"], [data-cvmseg="chars"]').forEach((x) => { x.hidden = w === "scene"; });   // (a scene's still has no template or character places of its own)
+      if (w === "scene" && (curSeg === "tpl" || curSeg === "chars")) segPick("bg");
       $(".cvm-scenebox", root).hidden = w !== "scene"; root.querySelectorAll(".cvm-lay").forEach((x) => { x.hidden = w === "scene"; });
       const bgF = $(".cvm-bg", root)?.closest(".cvm-f"); if (bgF) bgF.hidden = w === "scene";
       if (w === "scene") snap(); else redraw();
@@ -482,7 +543,7 @@
     // the design as the video keeps it (its cover field)
     const design = () => {
       const l = clone(readStyle(root, st.layout));
-      (l.chars || []).forEach((c) => { if (!c.pic) { delete c.pic; delete c.variant; } if (!c.variant) delete c.variant; if (!c.pose) delete c.pose; if (!c.flip) delete c.flip; });
+      (l.chars || []).forEach((c) => { if (!c.pic) { delete c.pic; delete c.variant; } if (!c.variant) delete c.variant; if (!c.pose) delete c.pose; if (!c.flip) delete c.flip; if (!c.rot) delete c.rot; });
       if (way !== "scene") delete l.fit;
       const d = { way, template: CM.sel, size: { ...st.size }, layout: l, title: $(".cvm-title", root).value.slice(0, 120) };
       if ($(".cvm-t", root)) d.frame = Number($(".cvm-t", root).value) || 0;
@@ -521,6 +582,7 @@
     root.addEventListener("input", (e) => { if (e.target.matches(".cvm-st")) { clearTimeout(snap.t); snap.t = setTimeout(snap, 200); return; } if (e.target.matches(".cvm-t")) { clearTimeout(grab.t); grab.t = setTimeout(grab, 150); } else if (e.target.closest(".cvm-style, .cvm-title, .cvm-place")) redraw(); });
     root.addEventListener("change", (e) => {
       const i = Number(e.target.dataset.i);
+      if (e.target.matches(".cvm-who")) { charSel = Number(e.target.value) || 0; return charRows(); }
       if (e.target.matches(".cvm-fit")) return redraw();
       if (e.target.matches(".cvm-scene")) { const x = scenes[Number(e.target.value) || 0]; const s0 = $(".cvm-st", root); s0.max = x.dur; s0.value = (x.dur * 0.6).toFixed(1); snap(); return; }
       if (e.target.matches(".cvm-chp")) { const c = slot(i); c.pic = e.target.value; delete c.variant; const ty = charType(i); if (c.pose && (!ty || moveType(poseOf(c.pose)) !== ty)) delete c.pose; charRows(); return redraw(); }
@@ -621,31 +683,42 @@
     modal(`<h2>${isNew ? "New thumbnail template" : ro ? `👁 ${esc(t.name)}` : `✎ ${esc(t.name)}`}</h2>
       <div class="muted" style="font-size:13px">${ro ? "A built-in template: change it here and save it as a copy of your own." : "Drag the background, characters and title; the corner of each resizes it. Shown with sample pictures."}</div>
       <div class="cvm-grid"><div class="cvm-left">
+        ${segBar([["tpl", "📝 Template"], ["chars", "🧍 Characters"], ["title", "🔤 Title"], ["bg", "🖼 Background"]], "tpl")}
+        <div class="cvm-card cvm-pane" data-pane="tpl"><div class="cvm-sec"><h3>Template</h3>
         ${field("Name", `<input class="cvt-name" maxlength="40" value="${esc(isNew || ro ? `${base.name} (mine)`.slice(0, 40) : t.name)}">`)}
         ${field("About", `<input class="cvt-desc" maxlength="200" value="${esc(base.description || "")}">`)}
-        <div class="row" style="gap:8px;align-items:center"><b style="font-size:13px">Size</b>${sizePick(st.size)}</div>
-        ${field("Title (sample)", `<input class="cvm-title" maxlength="120" value="${SAMPLE_TITLE}">`)}
+        <div class="cvm-toprow"><span class="cvm-lbl">Size</span>${sizePick(st.size)}</div></div></div>
+        <div class="cvm-card cvm-pane" data-pane="chars" hidden><div class="cvm-sec"><h3>Characters</h3>
         ${field("Characters", `<select class="cvt-n">${[0, 1, 2, 3].map((k) => `<option value="${k}" ${(st.layout.chars || []).length === k ? "selected" : ""}>${k}</option>`).join("")}</select>`)}
-        <div class="cvm-chars"></div>
-        ${styleFields(st.layout)}
+        <div class="cvm-chars"></div></div></div>
+        <div class="cvm-card cvm-pane" data-pane="title" hidden><div class="cvm-sec"><h3>Title</h3>
+        ${field("Title (sample)", `<input class="cvm-title" maxlength="120" value="${SAMPLE_TITLE}">`)}
+          ${styleTitle(st.layout)}</div></div>
+        <div class="cvm-card cvm-pane" data-pane="bg" hidden><div class="cvm-sec"><h3>Background</h3>${styleBg(st.layout)}</div></div>
       </div><div class="cvm-right">${stageHtml(st.size)}</div></div>
       <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="cvt-save">${ro || isNew ? "＋ Save as my template" : "💾 Save"}</button></div>`, () => {}, { cls: "wide", nodirty: true });
     const root = $("#modal-body");
+    wireTabBar(root, "cvmseg", null, { panes: [".cvm-pane", "data-pane"] });
+    let tSel = 0;   // which character place's form shows
     const charRows = () => {
       const n = (st.layout.chars || []).length;
-      $(".cvm-chars", root).innerHTML = n ? st.layout.chars.map((c, i) => charRow(i, slotPose(i, null, c.pose || "") + field("Mirrored", `<input type="checkbox" class="cvm-flip" data-i="${i}" ${c.flip ? "checked" : ""}>`))).join("")
-        + `<div class="muted" style="font-size:11px">A template keeps each place's pose; a video picks its own pictures and variants.</div>` : "";
+      tSel = Math.max(0, Math.min(tSel, n - 1));
+      $(".cvm-chars", root).innerHTML = n ? whoSel(n, tSel, () => "") + [tSel].map((i) => { const c = st.layout.chars[i]; return charRow(i, slotPose(i, null, c.pose || "") + rotField(i, c.rot) + field("Mirrored", `<input type="checkbox" class="cvm-flip" data-i="${i}" ${c.flip ? "checked" : ""}>`)); }).join("")
+        + `<div class="muted" style="font-size:11px">A template keeps each place's pose and turn; a video picks its own pictures and variants.</div>` : "";
     };
     const ed = editor(root, {
       state: st, title: () => $(".cvm-title", root).value,
       bg: () => loadImg(SAMPLES().place),
       char: (i) => charImage(sampleChar(i), st.layout.chars[i]?.pose || ""),
-      onUndo: () => { $(".cvm-style", root).outerHTML = styleFields(st.layout); charRows(); },
+      onUndo: () => { restyle(root, st.layout); charRows(); },
     });
     const redraw = () => { readStyle(root, st.layout); return ed.redraw(); };
+    ed.onPick = (k) => { if (/^c\d+$/.test(k) && Number(k.slice(1)) !== tSel) { tSel = Number(k.slice(1)); charRows(); } };
+    wireRot(root, (i) => st.layout.chars[i], redraw, ed);
     root.addEventListener("input", (e) => { if (e.target.closest(".cvm-style, .cvm-title")) redraw(); });
     root.addEventListener("change", (e) => {
       const i = Number(e.target.dataset.i);
+      if (e.target.matches(".cvm-who")) { tSel = Number(e.target.value) || 0; return charRows(); }
       if (e.target.matches(".cvt-n")) {
         ed.undoPush(clone(st.layout));
         const n = Number(e.target.value), cs = st.layout.chars || [];

@@ -562,7 +562,7 @@ async function musicBed(opts = {}) {
   let heard = "";
   const mood = () => cat.moods.find((m) => m.id === st.mood);
   modal(`<h2>🎼 A music bed${opts.title ? ` ${esc(opts.title)}` : ""}</h2>
-    <div class="muted" style="font-size:13px;margin-bottom:8px">Quiet music for under a voice, made on this Mac by code: no download, no AI model, no copyright. Same settings, same track. It is a synthesiser: best at slow drone and pad beds, okay for a simple tabla loop; don't expect a composed tune.</div>
+    <div class="muted" style="font-size:13px;margin-bottom:8px">Quiet music for under a voice, made on this Mac by code: no download, no AI model, no copyright. Same settings, same track. it is a synthesiser: best at slow drone and pad beds, okay for a simple tabla loop. For a tune of your own, write it in ABC notation below.</div>
     <div class="row" style="gap:6px;flex-wrap:wrap" data-nodirty>${cat.moods.map((m) => `<button type="button" class="tog mb-mood" data-m="${esc(m.id)}" aria-pressed="false" data-tip="${esc(m.about)}">${esc(m.name)}</button>`).join("")}</div>
     <div class="muted mb-about" style="font-size:12px;margin:4px 0 8px"></div>
     <div class="row" style="gap:12px;flex-wrap:wrap;align-items:end">
@@ -570,6 +570,10 @@ async function musicBed(opts = {}) {
       <label>Tempo (bpm)<br><input type="number" class="mb-tempo" min="${cat.limits.tempo[0]}" max="${cat.limits.tempo[1]}" style="width:84px"></label>
       <label>Length (seconds)<br><input type="number" class="mb-length" min="${cat.limits.length[0]}" max="${cat.limits.length[1]}" style="width:84px" data-tip="How long the track is (5 to 120). Make it as long as the video, or a little longer: it fades out at the end"></label>
       <label>Seed<br><span class="row" style="gap:4px"><input type="number" class="mb-seed" min="0" max="2147483647" style="width:120px"><button type="button" class="ghost small mb-dice" data-tip="Another track with the same settings: a new seed changes the notes">🎲</button></span></label></div>
+    <details class="mb-abc-box" style="margin:8px 0"${opts.start?.abc ? " open" : ""}><summary>🎵 Write the tune (ABC notation)</summary>
+      <div class="muted" style="font-size:12px;margin:6px 0">ABC is the standard plain-text format for tunes (abcnotation.com): notes <code>C D E F G A B c d</code>, lengths <code>C2 C/2</code>, rests <code>z</code>, bars <code>|</code>, repeats <code>|: :|</code>, chords in quotes <code>"Am"</code> (they drive the pad and bass). It starts with header lines and ends with the key, e.g. <code>L:1/4</code> <code>Q:1/4=90</code> <code>K:C</code>. It is only read as notes: nothing in it runs. The tune repeats to fill the length.</div>
+      <textarea class="mb-abc" rows="8" spellcheck="false" style="width:100%;font-family:ui-monospace,Menlo,monospace;font-size:12px" placeholder='X:1&#10;T:My tune&#10;M:4/4&#10;L:1/4&#10;Q:1/4=90&#10;K:C&#10;"C"CCGG|"F"AAG2|'></textarea>
+      <div class="row" style="gap:10px;align-items:center;margin-top:4px;flex-wrap:wrap"><label>Played by <select class="mb-melody"><option value="flute">🪈 flute</option><option value="piano">🎹 piano</option></select></label><button type="button" class="ghost small mb-abc-clear">✕ Without a tune</button><span class="muted mb-abc-state" style="font-size:12px"></span></div></details>
     <div class="row" style="gap:6px;flex-wrap:wrap;margin:10px 0">${cat.instruments.map((i) => `<button type="button" class="tog small mb-ins" data-i="${esc(i)}" aria-pressed="false">${MB_INS[i]?.[0] || "🎵"} ${esc(MB_INS[i]?.[1] || i)}</button>`).join("")}</div>
     <div class="row" style="gap:8px;align-items:center"><button type="button" class="mb-hear">▶ Hear it</button><span class="muted mb-state" style="font-size:12px"></span></div>
     <audio class="mb-audio" controls style="width:100%;margin-top:8px" hidden></audio>
@@ -592,7 +596,27 @@ async function musicBed(opts = {}) {
   $$$(".mb-seed").onchange = (e) => { st.seed = Math.max(0, Math.min(2147483647, Math.floor(Number(e.target.value) || 0))); heard = ""; };
   $$$(".mb-dice").onclick = () => { st.seed = Math.floor(Math.random() * 1e9); heard = ""; paint(); };
   $$$(".mb-name").oninput = (e) => { e.target.dataset.auto = "0"; };
+  // ABC notation: the text is read by the studio; its key, tempo and length fill the boxes, and the melody instrument is chosen here
+  const abcPaint = () => { $$$(".mb-abc").value = st.abc || ""; $$$(".mb-melody").value = st.melody || "flute"; };
+  const abcCheck = async () => {
+    const text = $$$(".mb-abc").value;
+    if (!text.trim()) { delete st.abc; delete st.melody; $$$(".mb-abc-state").textContent = ""; heard = ""; return; }
+    const d = await fetch("/api/voice-studio/music/abc", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ abc: text }) }).then((r) => r.json()).catch(() => null);
+    if (!root.isConnected) return;
+    if (!d || d.error) { $$$(".mb-abc-state").textContent = "✗ " + (d?.error || "The tune couldn't be checked."); $$$(".mb-abc-state").style.color = "var(--bad, #e66)"; delete st.abc; return; }
+    st.abc = text; st.melody = $$$(".mb-melody").value; heard = "";
+    st.key = d.tonic;
+    if (d.tempo >= cat.limits.tempo[0] && d.tempo <= cat.limits.tempo[1]) st.tempo = d.tempo;
+    st.length = Math.max(cat.limits.length[0], Math.min(cat.limits.length[1], Math.ceil(d.beats * 60 / st.tempo) + 2));
+    $$$(".mb-abc-state").style.color = "";
+    $$$(".mb-abc-state").textContent = `✓ ${d.title ? `“${d.title}”, ` : ""}${d.notes} notes, ${d.voices} voice${d.voices === 1 ? "" : "s"}, ${d.chords} chord${d.chords === 1 ? "" : "s"}, key ${d.key}${d.tempo && d.tempo !== st.tempo ? ` (Q: ${d.tempo} is outside ${cat.limits.tempo[0]}–${cat.limits.tempo[1]} bpm)` : ""}`;
+    paint();
+  };
+  $$$(".mb-abc").onchange = abcCheck;
+  $$$(".mb-melody").onchange = (e) => { if (st.abc) st.melody = e.target.value; heard = ""; };
+  $$$(".mb-abc-clear").onclick = () => { $$$(".mb-abc").value = ""; abcCheck(); };
   $$$(".mb-hear").onclick = async (e) => {
+    if ($$$(".mb-abc").value.trim() !== (st.abc || "").trim()) await abcCheck();   // (a tune typed but not left yet)
     e.target.disabled = true; $$$(".mb-state").textContent = "Making it…";
     const d = await call("POST", "voice-studio/music/render", { settings: st }).catch(() => null);
     e.target.disabled = false; $$$(".mb-state").textContent = "";
@@ -601,6 +625,7 @@ async function musicBed(opts = {}) {
     heard = JSON.stringify(st); $$$(".mb-state").textContent = `${Math.round(d.duration)} s, ready`;
   };
   $$$(".mb-save").onclick = async (e) => {
+    if ($$$(".mb-abc").value.trim() !== (st.abc || "").trim()) await abcCheck();
     const name = $$$(".mb-name").value.trim();
     if (!name) { toast("Give the bed a name first."); $$$(".mb-name").focus(); return; }
     e.target.disabled = true;
@@ -609,16 +634,169 @@ async function musicBed(opts = {}) {
     toast(`“${name}” is in Catalog → Audios (a ${mood().name.toLowerCase()} music bed)`);
     MODAL.dirty = false; $("#modal").close(); opts.saved?.();
   };
+  paint(); abcPaint();
+}
+
+// ------------------------------------------------------------ 🔊 Sound effects from recipes (2026-12-09, asked by Ayan)
+// A sound effect is a short list of layers (a tone or noise, its pitch and glide, its shape, a filter, an echo, a repeat),
+// plain settings the studio checks and renders on this Mac: nothing anyone writes here is ever run as code. Start from a
+// ready recipe (a bell, a whoosh, a drum hit…) and change it. GET/POST voice-studio/sfx/…
+const SX = { cat: null };
+const SX_SOURCES = { sine: "Sine (a pure tone)", triangle: "Triangle (soft, hollow)", square: "Square (buzzy)", saw: "Saw (bright, rough)", "noise-white": "White noise (hiss)", "noise-pink": "Pink noise (soft wind)", "noise-brown": "Brown noise (rumble)" };
+const SX_NUM = [   // [key, label, min, max, default, step, tip]
+  ["freq", "Pitch (Hz)", 20, 12000, 440, 1, "How high it is. Noise ignores it"], ["freq_end", "Glides to (Hz)", 20, 12000, "", 1, "Leave empty for a steady pitch; fill it for a drop, a rise or a zap"],
+  ["harmonics", "Harmonics", 1, 8, 1, 1, "A sine only: more of them make it brighter and richer"], ["wobble_rate", "Wobble (Hz)", 0.1, 30, "", 0.1, "How fast the pitch wavers (vibrato)"], ["wobble_depth", "Wobble (%)", 0, 50, 0, 1, "How far the pitch wavers"],
+  ["start", "Starts at (s)", 0, 10, 0, 0.01, "When this layer begins"], ["dur", "Lasts (s)", 0.01, 10, "", 0.01, "Empty: to the end"], ["attack", "Attack (s)", 0, 5, 0.005, 0.001, "How long it takes to reach full volume"],
+  ["hold", "Hold (s)", 0, 10, 0, 0.01, "How long it stays at full volume"], ["decay", "Decay (s)", 0.01, 10, 0.3, 0.01, "How fast it dies away (the time to fall to a third)"], ["release", "Fade-out (s)", 0, 5, 0.02, 0.01, "A gentle fade at its very end"],
+  ["gain", "Volume (%)", 0, 100, 80, 1, "How loud this layer is against the others"]];
+async function sxLoad() {
+  if (!SX.cat) SX.cat = await fetch("/api/voice-studio/sfx/starters").then((r) => r.json()).catch(() => null);
+  return SX.cat;
+}
+async function soundMaker(opts = {}) {
+  const cat = await sxLoad();
+  if (!cat) { toast("The sound maker can't be reached: is the voice studio add-on running?"); return; }
+  const st = structuredClone(opts.start || cat.starters[0].recipe);
+  if (!opts.start) st.seed = Math.floor(Math.random() * 1e9);
+  const root0 = { open: new Set([0]) };
+  const num = (l, [k, label, lo, hi, d, step, tip]) => `<label data-tip="${esc(tip)}">${esc(label)}<br><input type="number" data-k="${k}" min="${lo}" max="${hi}" step="${step}" value="${l[k] ?? ""}" placeholder="${d === "" ? "–" : d}" style="width:78px"></label>`;
+  const sub = (l, g, k, label, lo, hi, d, step, tip) => `<label data-tip="${esc(tip)}">${esc(label)}<br><input type="number" data-g="${g}" data-k="${k}" min="${lo}" max="${hi}" step="${step}" value="${l[g]?.[k] ?? ""}" placeholder="${d}" style="width:78px"></label>`;
+  const layerHtml = (l, i) => `<details class="sx-layer" data-i="${i}" ${root0.open.has(i) ? "open" : ""} style="border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0">
+      <summary style="cursor:pointer"><b>Layer ${i + 1}</b> · ${esc(SX_SOURCES[l.source] || l.source)}${l.freq_end ? ` · ${l.freq}→${l.freq_end} Hz` : l.source.startsWith("noise") ? "" : ` · ${l.freq} Hz`}</summary>
+      <div class="row" style="gap:10px;flex-wrap:wrap;align-items:end;margin-top:8px"><label>Sound<br><select data-k="source">${cat.sources.map((o) => `<option value="${esc(o)}" ${o === l.source ? "selected" : ""}>${esc(SX_SOURCES[o] || o)}</option>`).join("")}</select></label>
+        ${SX_NUM.map((f) => num(l, f)).join("")}</div>
+      <div class="row" style="gap:10px;flex-wrap:wrap;align-items:end;margin-top:8px"><label data-tip="Keeps only the low, the high or a band of the sound; the sweep moves it while the sound plays">Filter<br><select data-g="filter" data-k="type"><option value="">None</option>${cat.filters.map((o) => `<option value="${o}" ${l.filter?.type === o ? "selected" : ""}>${o === "low" ? "Low-pass (dull)" : o === "high" ? "High-pass (thin)" : "Band-pass (a band)"}</option>`).join("")}</select></label>
+        ${sub(l, "filter", "freq", "Cutoff (Hz)", 20, 16000, 1000, 1, "Where the filter cuts")}${sub(l, "filter", "freq_end", "Sweeps to (Hz)", 20, 16000, "–", 1, "Empty: it stays; else the cutoff glides here")}${sub(l, "filter", "q", "Sharpness", 0.3, 12, 0.8, 0.1, "Higher: a narrower, more ringing filter")}
+        ${sub(l, "echo", "delay", "Echo every (s)", 0.02, 1, "–", 0.01, "Empty: no echo")}${sub(l, "echo", "feedback", "Echo stays", 0, 0.85, 0.4, 0.05, "How much of each echo comes back (0 to 0.85)")}
+        ${sub(l, "repeat", "count", "Repeat (times)", 2, 8, "–", 1, "Empty: once; else the layer plays this many times")}${sub(l, "repeat", "every", "…every (s)", 0.02, 5, 0.3, 0.01, "The gap between repeats")}
+        ${st.layers.length > 1 ? `<button type="button" class="ghost small danger sx-del" data-tip="Take this layer out">🗑</button>` : ""}</div></details>`;
+  modal(`<h2>🔊 A sound effect${opts.title ? ` ${esc(opts.title)}` : ""}</h2>
+    <div class="muted" style="font-size:13px;margin-bottom:8px">Build a sound from layers: a tone or some noise, its pitch and shape, a filter, an echo. Start from a ready one and change it. Made on this Mac by code you can't break: these are settings, not a program. Same recipe, same sound.</div>
+    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:end"><label>Start from<br><select class="sx-start"><option value="">Pick a ready one…</option>${cat.starters.map((x) => `<option value="${esc(x.id)}" data-tip="${esc(x.about)}">${esc(x.name)}</option>`).join("")}</select></label>
+      <label>Length (s)<br><input type="number" class="sx-length" min="0.1" max="10" step="0.1" style="width:78px"></label>
+      <label data-tip="A room's echo over everything">Reverb (%)<br><input type="number" class="sx-reverb" min="0" max="60" style="width:78px"></label>
+      <label data-tip="Noise layers use it: another seed, another hiss">Seed<br><span class="row" style="gap:4px"><input type="number" class="sx-seed" min="0" max="2147483647" style="width:110px"><button type="button" class="ghost small sx-dice" data-tip="Another seed">🎲</button></span></label></div>
+    <div class="sx-layers"></div>
+    <div class="row" style="gap:8px;align-items:center;margin-top:6px"><button type="button" class="ghost small sx-add">＋ A layer</button><button type="button" class="sx-hear">▶ Hear it</button><span class="muted sx-state" style="font-size:12px"></span></div>
+    <audio class="sx-audio" controls style="width:100%;margin-top:8px" hidden></audio>
+    <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:180px">Name<br><input class="sx-name" maxlength="80" style="width:100%" value="${esc(opts.name || "")}"></label>
+      <label style="flex:1;min-width:160px">Tags<br><input class="sx-tags" maxlength="200" placeholder="e.g. magic, door" style="width:100%"></label>
+      <button type="button" class="sx-save">💾 Save to Catalog → Audios</button></div>`, () => true, { cls: "wide", nodirty: true });
+  const root = $("#modal-body"), q = (c) => root.querySelector(c);
+  const paint = () => {
+    q(".sx-length").value = st.length; q(".sx-reverb").value = st.reverb || 0; q(".sx-seed").value = st.seed;
+    q(".sx-layers").innerHTML = st.layers.map(layerHtml).join("");
+    q(".sx-add").hidden = st.layers.length >= 8;
+  };
+  const clean = (l) => { for (const g of ["filter", "echo", "repeat"]) if (l[g] && !Object.keys(l[g]).length) delete l[g]; };
+  const DEF = { filter: { type: "low", freq: 1000, q: 0.8 }, echo: { delay: 0.2, feedback: 0.4 }, repeat: { count: 2, every: 0.3 } };
+  q(".sx-start").onchange = (e) => { const x = cat.starters.find((o) => o.id === e.target.value); if (!x) return; Object.assign(st, structuredClone(x.recipe), { seed: st.seed }); root0.open = new Set([0]); if (!q(".sx-name").value || q(".sx-name").dataset.auto === "1") { q(".sx-name").value = x.name; q(".sx-name").dataset.auto = "1"; } paint(); };
+  q(".sx-name").oninput = (e) => { e.target.dataset.auto = "0"; };
+  q(".sx-length").onchange = (e) => { st.length = Math.max(0.1, Math.min(10, Number(e.target.value) || 2)); paint(); };
+  q(".sx-reverb").onchange = (e) => { st.reverb = Math.max(0, Math.min(60, Number(e.target.value) || 0)); paint(); };
+  q(".sx-seed").onchange = (e) => { st.seed = Math.max(0, Math.min(2147483647, Math.floor(Number(e.target.value) || 0))); };
+  q(".sx-dice").onclick = () => { st.seed = Math.floor(Math.random() * 1e9); paint(); };
+  q(".sx-add").onclick = () => { st.layers.push({ source: "sine", freq: 440, decay: 0.3, gain: 60 }); root0.open = new Set([st.layers.length - 1]); paint(); };
+  q(".sx-layers").addEventListener("toggle", (e) => { const d = e.target.closest?.(".sx-layer"); if (d) d.open ? root0.open.add(Number(d.dataset.i)) : root0.open.delete(Number(d.dataset.i)); }, true);
+  q(".sx-layers").addEventListener("click", (e) => { const b = e.target.closest(".sx-del"); if (!b) return; st.layers.splice(Number(b.closest(".sx-layer").dataset.i), 1); root0.open = new Set([0]); paint(); });
+  q(".sx-layers").addEventListener("change", (e) => {
+    const t = e.target, l = st.layers[Number(t.closest(".sx-layer")?.dataset.i)];
+    if (!l || !t.dataset.k) return;
+    const g = t.dataset.g, k = t.dataset.k, v = t.value === "" ? undefined : t.tagName === "SELECT" ? t.value : Number(t.value);
+    if (g) {
+      if (v === undefined && (k === "type" || (g !== "filter" && ["delay", "count"].includes(k)))) delete l[g];
+      else { l[g] = l[g] || structuredClone(DEF[g]); if (v === undefined) delete l[g][k]; else l[g][k] = v; }
+      clean(l);
+    } else if (v === undefined) delete l[k]; else l[k] = v;
+    paint();
+  });
+  q(".sx-hear").onclick = async (e) => {
+    e.target.disabled = true; q(".sx-state").textContent = "Making it…";
+    const d = await call("POST", "voice-studio/sfx/render", { recipe: st }).catch(() => null);
+    e.target.disabled = false; q(".sx-state").textContent = "";
+    if (!d || !root.isConnected) return;
+    const au = q(".sx-audio"); au.hidden = false; au.src = "/" + d.url + "?t=" + Date.now(); au.play().catch(() => {});
+    q(".sx-state").textContent = `${d.duration.toFixed(1)} s, ready`;
+  };
+  q(".sx-save").onclick = async (e) => {
+    const name = q(".sx-name").value.trim();
+    if (!name) { toast("Give the sound a name first."); q(".sx-name").focus(); return; }
+    e.target.disabled = true;
+    const d = await call("POST", "voice-studio/sfx/save", { recipe: st, name, tags: q(".sx-tags").value.split(",").map((t) => t.trim()).filter(Boolean) }).catch(() => null);
+    if (!d) { e.target.disabled = false; return; }
+    toast(`“${name}” is in Catalog → Audios (a sound effect)`);
+    MODAL.dirty = false; $("#modal").close(); opts.saved?.();
+  };
   paint();
+}
+
+// ------------------------------------------------------------ 📝 Sounds written as text: sfxr / jsfxr (2026-12-09, asked by Ayan)
+// A sound as an existing, strict text format: the small JSON of fixed parameters that sfxr and jsfxr use for retro effects
+// (coins, lasers, explosions, power-ups, hits, jumps). Paste or write it (or ask an AI agent for "jsfxr parameters"), or
+// draw a random one of a kind. The studio checks every name and number and renders the sound itself: it is parameters,
+// not a program, so nothing pasted can run. GET/POST voice-studio/sfxr/...
+const SF = { cat: null };
+async function sfLoad() {
+  if (!SF.cat) SF.cat = await fetch("/api/voice-studio/sfxr/presets").then((r) => r.json()).catch(() => null);
+  return SF.cat;
+}
+async function sfxrMaker(opts = {}) {
+  const cat = await sfLoad();
+  if (!cat) { toast("The sound maker can't be reached: is the voice studio add-on running?"); return; }
+  const text = (o) => JSON.stringify(o, null, 2);
+  modal(`<h2>📝 A sound from text (sfxr)${opts.title ? ` ${esc(opts.title)}` : ""}</h2>
+    <div class="muted" style="font-size:13px;margin-bottom:8px">Retro sound effects (coins, lasers, explosions, power-ups, hits, jumps) written as <b>sfxr / jsfxr</b> text: a small list of named numbers. Paste yours below, or have a random one drawn. It is only parameters: the studio checks each one and makes the sound itself, so nothing can run. (Bells, whooshes and beds are better in 🔊 A sound effect.)</div>
+    <div class="row" style="gap:6px;flex-wrap:wrap" data-nodirty>${cat.presets.map((x) => `<button type="button" class="tog small sf-make" data-p="${esc(x.id)}" aria-pressed="false" data-tip="${esc(x.about)} A new random one each click">🎲 ${esc(x.name)}</button>`).join("")}</div>
+    <textarea class="sf-text" rows="14" spellcheck="false" style="width:100%;margin-top:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px" placeholder='{"wave_type": 0, "p_base_freq": 0.5, "p_env_decay": 0.3}'>${esc(opts.start ? text(opts.start) : "")}</textarea>
+    <div class="muted" style="font-size:12px">wave_type 0 square, 1 saw, 2 sine, 3 noise · p_... values 0-1 (some -1 to 1) · anything left out is neutral · <button type="button" class="ghost small sf-pretty">tidy the text</button></div>
+    <div class="row" style="gap:8px;align-items:center;margin-top:8px"><button type="button" class="sf-hear">▶ Hear it</button><span class="muted sf-state" style="font-size:12px"></span></div>
+    <audio class="sf-audio" controls style="width:100%;margin-top:8px" hidden></audio>
+    <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:180px">Name<br><input class="sf-name" maxlength="80" style="width:100%" value="${esc(opts.name || "")}"></label>
+      <label style="flex:1;min-width:160px">Tags<br><input class="sf-tags" maxlength="200" placeholder="e.g. game, reward" style="width:100%"></label>
+      <button type="button" class="sf-save">💾 Save to Catalog → Audios</button></div>`, () => true, { cls: "wide", nodirty: true });
+  const root = $("#modal-body"), q = (c) => root.querySelector(c);
+  const read = () => {
+    try { const o = JSON.parse(q(".sf-text").value); if (!o || typeof o !== "object" || Array.isArray(o)) throw new Error("not an object"); return o; }
+    catch { toast("That isn't JSON text yet: it starts with { and has “name”: number pairs. Draw a random one to see how it looks."); return null; }
+  };
+  $$(".sf-make", root).forEach((b) => b.onclick = async () => {
+    const d = await call("POST", "voice-studio/sfxr/make", { preset: b.dataset.p }).catch(() => null);
+    if (!d || !root.isConnected) return;
+    q(".sf-text").value = text(d.params);
+    if (!q(".sf-name").value || q(".sf-name").dataset.auto === "1") { q(".sf-name").value = cat.presets.find((x) => x.id === b.dataset.p).name; q(".sf-name").dataset.auto = "1"; }
+    q(".sf-hear").click();
+  });
+  q(".sf-name").oninput = (e) => { e.target.dataset.auto = "0"; };
+  q(".sf-pretty").onclick = () => { const o = read(); if (o) q(".sf-text").value = text(o); };
+  q(".sf-hear").onclick = async (e) => {
+    const o = read(); if (!o) return;
+    e.target.disabled = true; q(".sf-state").textContent = "Making it…";
+    const d = await call("POST", "voice-studio/sfxr/render", { params: o }).catch(() => null);
+    e.target.disabled = false; q(".sf-state").textContent = "";
+    if (!d || !root.isConnected) return;
+    const au = q(".sf-audio"); au.hidden = false; au.src = "/" + d.url + "?t=" + Date.now(); au.play().catch(() => {});
+    q(".sf-state").textContent = `${d.duration.toFixed(2)} s, ready`;
+  };
+  q(".sf-save").onclick = async (e) => {
+    const o = read(); if (!o) return;
+    const name = q(".sf-name").value.trim();
+    if (!name) { toast("Give the sound a name first."); q(".sf-name").focus(); return; }
+    e.target.disabled = true;
+    const d = await call("POST", "voice-studio/sfxr/save", { params: o, name, tags: q(".sf-tags").value.split(",").map((t) => t.trim()).filter(Boolean) }).catch(() => null);
+    if (!d) { e.target.disabled = false; return; }
+    toast(`“${name}” is in Catalog → Audios (a sound effect)`);
+    MODAL.dirty = false; $("#modal").close(); opts.saved?.();
+  };
 }
 
 // Its own page, /addon/voice-studio (2026-12-03): in the studio, or on its own with start.sh (Ayan: "a completely
 // start.sh based app": no separate page). A new voice, and the voices made here (Catalog → Audios, "user recording").
 function voiceStudioPage(main) {
   const mine = (S.audio || []).filter((a) => (a.tags || []).includes("user recording")).sort((a, b) => String(b.created || "").localeCompare(String(a.created || "")));
+  const fxs = (S.audio || []).filter((a) => a.recipe || a.sfxr).sort((a, b) => String(b.created || "").localeCompare(String(a.created || "")));
   const beds = (S.audio || []).filter((a) => a.music).sort((a, b) => String(b.created || "").localeCompare(String(a.created || "")));
   const alone = document.documentElement.classList.contains("alone");
-  main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🎙 Voice studio</h2><span class="row" style="gap:6px"><button type="button" class="vsp-new">🎙 Record a new voice</button><button type="button" class="ghost vsp-music" data-tip="Quiet music for under a voice, made on this Mac by code">🎼 Make a music bed</button></span></div>
+  main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🎙 Voice studio</h2><span class="row" style="gap:6px"><button type="button" class="vsp-new">🎙 Record a new voice</button><button type="button" class="ghost vsp-music" data-tip="Quiet music for under a voice, made on this Mac by code">🎼 Make a music bed</button><button type="button" class="ghost vsp-sfx" data-tip="A whoosh, a bell, a drum hit… built from layers of tone and noise on this Mac">🔊 Make a sound effect</button><button type="button" class="ghost vsp-sfxr" data-tip="A retro sound (coin, laser, explosion…) written as sfxr / jsfxr text: paste it, or draw a random one">📝 Sound from text</button></span></div>
     <div class="muted" style="margin-top:6px">Record a voice live, take after take; join, split and trim the takes; clean them, change the voice, autotune it, add fades and sound effects. Everything runs on this Mac. ${alone ? "What you save is kept in this folder's user-data/ (its Catalog → Audios)." : "What you save goes to Catalog → Audios."}</div></div>
     <div class="card"><div class="row" style="gap:8px"><h3 style="margin:0">Your voices</h3><span class="muted">${mine.length}</span></div>
     ${mine.length ? mine.map((a) => `<div class="row vsp-row" style="gap:12px;padding:8px 0;border-top:1px solid var(--line)"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.name)}</b><span class="muted">${secs(a.duration)} s</span>
@@ -627,9 +805,16 @@ function voiceStudioPage(main) {
     <div class="card"><div class="row" style="gap:8px"><h3 style="margin:0">Your music beds</h3><span class="muted">${beds.length}</span></div>
     ${beds.length ? beds.map((a) => `<div class="row vsp-row" style="gap:12px;padding:8px 0;border-top:1px solid var(--line)"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.name)}</b><span class="muted">${esc(a.music.mood)} · ${esc(a.music.key)} · ${secs(a.duration)} s</span>
       <audio controls preload="none" src="${esc(audUrl(a))}" style="height:32px"></audio><button type="button" class="ghost small vsp-bed" data-aud="${esc(a.id)}" data-tip="Open its settings to change them: saved as a new bed, this one stays">🎼 Change</button></div>`).join("")
-      : `<div class="muted">None yet: 🎼 Make a music bed.</div>`}</div>`;
+      : `<div class="muted">None yet: 🎼 Make a music bed.</div>`}</div>
+    <div class="card"><div class="row" style="gap:8px"><h3 style="margin:0">Your sound effects</h3><span class="muted">${fxs.length}</span></div>
+    ${fxs.length ? fxs.map((a) => `<div class="row vsp-row" style="gap:12px;padding:8px 0;border-top:1px solid var(--line)"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.name)}</b><span class="muted">${a.recipe ? `${a.recipe.layers.length} layer${a.recipe.layers.length === 1 ? "" : "s"}` : "sfxr text"} · ${secs(a.duration)} s</span>
+      <audio controls preload="none" src="${esc(audUrl(a))}" style="height:32px"></audio><button type="button" class="ghost small vsp-fx" data-aud="${esc(a.id)}" data-tip="Open its recipe to change it: saved as a new sound, this one stays">🔊 Change</button></div>`).join("")
+      : `<div class="muted">None yet: 🔊 Make a sound effect.</div>`}</div>`;
   const back = () => { refresh(true); };
   $(".vsp-music", main).onclick = () => musicBed({ saved: back });
+  $(".vsp-sfx", main).onclick = () => soundMaker({ saved: back });
+  $(".vsp-sfxr", main).onclick = () => sfxrMaker({ saved: back });
+  $$(".vsp-fx", main).forEach((b) => b.onclick = () => { const a = audioOf(b.dataset.aud); if (a.sfxr) return sfxrMaker({ start: a.sfxr, name: `${short(a.name, 60)} (changed)`, title: `(a new sound; “${short(a.name, 40)}” stays)`, saved: back }); soundMaker({ start: a.recipe, name: `${short(a.name, 60)} (changed)`, title: `(a new sound; “${short(a.name, 40)}” stays)`, saved: back }); });
   $(".vsp-new", main).onclick = () => voiceStudio({ title: "a new voice", script: "", target: null, name: "My voice", saved: back });
   $$(".vsp-bed", main).forEach((b) => b.onclick = () => { const a = audioOf(b.dataset.aud); musicBed({ start: a.music, name: `${short(a.name, 60)} (changed)`, title: `(a new bed; “${short(a.name, 40)}” stays)`, saved: back }); });
   $$(".vsp-edit", main).forEach((b) => b.onclick = () => { const a = audioOf(b.dataset.aud);
@@ -637,4 +822,4 @@ function voiceStudioPage(main) {
 }
 
 // What the studio's page calls (2026-12-03)
-ADDONS["voice-studio"] = { open: voiceStudio, music: musicBed, effectsDialog: voiceEffectsDialog, summary: vsFxSummary, page: voiceStudioPage };
+ADDONS["voice-studio"] = { open: voiceStudio, music: musicBed, sfx: soundMaker, sfxr: sfxrMaker, effectsDialog: voiceEffectsDialog, summary: vsFxSummary, page: voiceStudioPage };
