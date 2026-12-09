@@ -1,0 +1,9 @@
+{
+  "id": "prop-maker",
+  "name": "Prop maker",
+  "what": "Make simple 3D props (sword, shield, bow, spear, mace, gada, wheel, pillar, throne, crown, lantern) from sliders, colours and materials, and save them as 3D things. The studio's own generator, no third-party code; each prop is a recipe file you can add to.",
+  "server": "pixelstudios.PropMakerAddOn",
+  "scripts": [
+    "page/prop-engine.js"
+  ]
+}

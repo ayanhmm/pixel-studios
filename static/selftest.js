@@ -645,6 +645,28 @@ export async function run() {
     } finally { HTMLCanvasElement.prototype.getContext = gc; }
   });
 
+  // (2026-12-09) the add-ons inside the 3D player work in the page: each prop engine that is installed makes a .glb, the Make a prop form
+  // opens, builds and shows a preview; the movement maker's BoneDry makes a clip. With none installed this passes (nothing to check).
+  await check("the 3D player's own add-ons make props and movements in the page", async () => {
+    const a = ADDONS["3d-player"], isGlb = (g) => g instanceof ArrayBuffer && new Uint8Array(g, 0, 4).join() === "103,108,84,70";
+    if (!a) return true;
+    for (const e of a.propEngines || []) {
+      const list = typeof e.recipes === "function" ? await e.recipes() : e.recipes;
+      if (!list.length) return e.id + ": no recipes";
+      if (!isGlb(await e.build(list[0], {}))) return e.id + ": " + list[0].id + " is not a .glb";
+    }
+    if (typeof a.makeClip === "function" && !isGlb(await a.makeClip("walk", {}))) return "BoneDry made no clip";
+    if ((a.propEngines || []).length) {
+      p3PropMaker();
+      let state = "";
+      for (let i = 0; i < 100 && !/^[✓✗]/.test(state); i++) { await new Promise((r) => setTimeout(r, 200)); state = document.querySelector("#modal-body .p3q-state")?.textContent || ""; }
+      const saveOn = !document.querySelector("#modal-body .p3q-go")?.disabled;
+      MODAL.dirty = false; $("#modal").close();
+      if (!state.startsWith("✓") || !saveOn) return "the Make a prop form: " + state;
+    }
+    return true;
+  });
+
   const out = document.createElement("pre");
   out.id = "selftest-out";
   out.textContent = JSON.stringify(results);

@@ -1,0 +1,14 @@
+{
+  "id": "movement-maker",
+  "name": "Movement maker",
+  "what": "Make 3D movements for built characters: pick a kind (walk, run, jump, dodge roll, crouch-walk, sword swing, hit reaction, idle breathing), set its sliders, watch it on a character and save it as a movement; or import a rigged movement clip (.glb). Runs BoneDry (MIT) in the page; eight ready clips come with it.",
+  "server": "pixelstudios.MovementMakerAddOn",
+  "scripts": [
+    "page/clip-retarget.js",
+    "page/bonedry-web.js",
+    "page/movement-maker.js"
+  ],
+  "styles": [
+    "page/movement-maker.css"
+  ]
+}

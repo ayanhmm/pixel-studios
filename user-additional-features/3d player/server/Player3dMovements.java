@@ -34,7 +34,7 @@ final class Player3dMovements {
         for (int i = 0; i < at.length; i++) out.add(U.obj("at", at[i], "deg", deg, "y", i % 2 == 1 ? -bob : 0));
         return U.obj("part", "body", "kind", "keys", "duration", duration, "keys", out);
     }
-    private static Map<String, Object> m(String id, String name, String description, String when, boolean once, List<Object> steps) {
+    static Map<String, Object> m(String id, String name, String description, String when, boolean once, List<Object> steps) {
         Map<String, Object> m = U.obj("id", id, "name", name, "description", description, "tags", List.of("3d"), "type", "3d", "builtin", true, "steps", steps, "when", when);
         if (once) m.put("once", true);
         return m;

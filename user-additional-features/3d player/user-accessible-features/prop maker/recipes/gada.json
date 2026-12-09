@@ -1,0 +1,9 @@
+{"id":"gada","name":"Gada (club)","what":"An Indian gada: a round head on a tapering handle, with a ring and a knob on top.",
+ "params":[{"key":"length","label":"Height (m)","type":"number","min":0.6,"max":1.6,"step":0.05,"def":1},
+  {"key":"head","label":"Head size","type":"number","min":0.6,"max":1.6,"step":0.05,"def":1},
+  {"key":"metal","label":"Gada","type":"choice","options":["gold","bronze","steel","iron","silver","stone"],"def":"gold"},
+  {"key":"trim","label":"Ring and knob","type":"choice","options":["bronze","gold","steel","iron","silver"],"def":"bronze"}],
+ "materials":{"body":{"preset":"$metal"},"trim":{"preset":"$trim"}},
+ "parts":[{"shape":"lathe","segs":40,"profile":[[0,0],["0.03*length",0],["0.028*length","0.40*length"],["0.05*length*head","0.50*length"],["0.12*length*head","0.60*length"],["0.17*length*head","0.72*length"],["0.17*length*head","0.82*length"],["0.12*length*head","0.92*length"],["0.05*length*head","0.97*length"],[0,"length"]],"mat":"body"},
+  {"shape":"torus","r":"0.05*length","tube":"0.012*length","arc":[0,360],"at":[0,"0.43*length",0],"rot":[90,0,0],"mat":"trim"},
+  {"shape":"sphere","r":"0.035*length","at":[0,"length*1.0",0],"mat":"trim"}]}

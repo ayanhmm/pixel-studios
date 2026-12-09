@@ -1,0 +1,12 @@
+{"id":"crown","name":"Crown","what":"A crown standing on a surface: a band, pointed tips with gems, and a gem at the front.",
+ "params":[{"key":"radius","label":"Radius (m)","type":"number","min":0.05,"max":0.2,"step":0.005,"def":0.1},
+  {"key":"height","label":"Band height (m)","type":"number","min":0.02,"max":0.1,"step":0.005,"def":0.045},
+  {"key":"points","label":"Points","type":"number","min":3,"max":12,"step":1,"def":7},
+  {"key":"tip","label":"Point height (m)","type":"number","min":0.02,"max":0.14,"step":0.005,"def":0.07},
+  {"key":"metal","label":"Metal","type":"choice","options":["gold","silver","bronze","copper","steel"],"def":"gold"},
+  {"key":"gem","label":"Gem colour","type":"color","def":"#c8202f"}],
+ "materials":{"metal":{"preset":"$metal"},"gem":{"color":"$gem","metal":0.1,"rough":0.1,"emit":0.25}},
+ "parts":[{"shape":"lathe","segs":48,"profile":[["radius*1.02",0],["radius*1.02","height"],["radius","height"],["radius",0]],"caps":true,"mat":"metal"},
+  {"shape":"cyl","r":"radius*0.07","h":"tip","r2":0,"at":["radius*0.92","height+tip/2-0.002",0],"segs":12,"repeat":{"count":"points","axis":"y"},"mat":"metal"},
+  {"shape":"sphere","r":"radius*0.07","at":["radius*0.92","height+tip",0],"segs":12,"repeat":{"count":"points","axis":"y"},"mat":"gem"},
+  {"shape":"sphere","r":"radius*0.09","at":[0,"height*0.5","radius*1.03"],"scale":[1,1,0.5],"segs":16,"mat":"gem"}]}

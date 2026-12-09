@@ -1,0 +1,12 @@
+{"id":"sword","name":"Sword","what":"A straight sword standing point up: blade, guard, grip and pommel.",
+ "params":[{"key":"length","label":"Blade length (m)","type":"number","min":0.4,"max":1.4,"step":0.05,"def":0.9},
+  {"key":"width","label":"Blade width (m)","type":"number","min":0.03,"max":0.14,"step":0.005,"def":0.07},
+  {"key":"guard","label":"Guard width (m)","type":"number","min":0.12,"max":0.5,"step":0.01,"def":0.28},
+  {"key":"blade","label":"Blade","type":"choice","options":["steel","silver","gold","bronze","iron"],"def":"steel"},
+  {"key":"fitting","label":"Guard and pommel","type":"choice","options":["gold","bronze","steel","silver","iron"],"def":"gold"},
+  {"key":"grip","label":"Grip","type":"choice","options":["leather","wood","dark wood","red cloth","blue cloth","black"],"def":"leather"}],
+ "materials":{"blade":{"preset":"$blade"},"fit":{"preset":"$fitting"},"grip":{"preset":"$grip"}},
+ "parts":[{"shape":"extrude","outline":[["-width/2",0],["width/2",0],["width/2","length*0.88"],[0,"length"],["-width/2","length*0.88"]],"depth":0.012,"at":[0,0.3,0],"mat":"blade"},
+  {"shape":"box","size":["guard",0.035,0.045],"at":[0,0.285,0],"mat":"fit"},
+  {"shape":"cyl","r":0.02,"h":0.23,"at":[0,0.16,0],"mat":"grip"},
+  {"shape":"sphere","r":0.035,"at":[0,0.03,0],"mat":"fit"}]}

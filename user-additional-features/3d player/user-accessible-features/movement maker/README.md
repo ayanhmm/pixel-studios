@@ -1,0 +1,49 @@
+# 🎞 Movement maker (a part of the 3D player, 2026-12-09)
+
+Makes **3D movements** for built characters, and brings movement clips in. It lives in `3d player/user-accessible-features/movement maker/` and
+needs the 3D player. Take the folder away and its buttons, scripts and the eight ready clips go with it; nothing else changes.
+
+## What you do
+
+On the 3D player's page (`/addon/3d-player`), **🎞 Make a movement**:
+
+- **Make one:** pick a kind, set its sliders, watch it on one of your 3D characters (live), name it, **Save as a movement**. It is an ordinary 3D movement card (Catalog → Templates → Movements): editable, duplicable, used by templates and scenes, drawn the same way in the video as every other movement.
+
+  | Kind | Sliders |
+  |---|---|
+  | Walk | stride, speed |
+  | Run | speed, stride |
+  | Jump | height, forward lean, length |
+  | Dodge roll | distance, direction, length |
+  | Crouch walk | speed |
+  | Sword swing | arm, reach, length |
+  | Hit reaction | strength, direction, length |
+  | Idle breathing | how much, length |
+
+- **Import a clip file:** a `.glb` with a skeleton and an animation (up to 8 MB and 20 seconds) is fitted onto the character the same way.
+
+You never type a script: the BoneDry script is made from the sliders (every number held to its slider's range, every choice to its list).
+
+## How it works
+
+- `page/bonedry-web.js` runs **BoneDry** as WebAssembly in the page (`wasm/bonedry.wasm`, unchanged) and holds the kinds and their sliders (`P3B_TYPES`).
+- `page/clip-retarget.js` fits any rigged clip onto the character's own MakeHuman joints (the method of the three.js test in `rt/index.html` of the AI-tools research): the two bodies are lined up from the hips and head; each limb is aimed the way the source limb points; a forearm follows the source bone's own long axis; a foot follows how far the source foot turned from rest; the pelvis' bob is scaled by leg length; BoneDry's slight hunch is taken off the spine. The turns are solved into the player's own *deg / swing / twist* per part, at most 16 keys a part. A clip that ends where it began loops; any other plays once (the movement's `once`). A turn past 360° (a tumble) is held at 360°.
+- `page/movement-maker.js` is the form; `page/movement-maker.css` its look.
+- `server/MovementMakerAddOn.java` brings the **starter pack** (`clips/starter-clips.json`): *Run, Jump, Dodge roll, Crouch walk, Sword swing, Hit reaction, Idle breathing, Gentle walk* as built-in 3D movements (`m3d-clip-…`, tag `clip`). ⧉ Duplicate to change one. They were made with BoneDry outside the app and looked at on built characters. Honest notes: BoneDry's figure is stiff; Run's arms swing straight; Idle breathing is very gentle; Crouch walk is only slightly lower; Dodge roll tumbles roughly (look at it before using it). All play **in place**: the character doesn't travel (walk-in and slides do that).
+- **Other rigs:** the bone names of each rig are one table, `P3C_RIGS` at the top of `clip-retarget.js` (BoneDry's: `pelvis, head, thigh_L/R, shin_L/R, foot_L/R, upper_arm_L/R, forearm_L/R`). Another rig is one more entry.
+- Refused in plain words: no file, not a .glb, no skeleton, a skeleton with no animation, longer than 20 s, bigger than 8 MB, a skeleton the importer doesn't know (it names the missing bones).
+- Not done: cloth and capes, lip-sync, paired fights, travel (root motion), 2D skinning.
+
+## BoneDry and its licence
+
+- **BoneDry** `bonedry-3d` 0.2.0 by wrong-nebula, <https://github.com/wrong-nebula/bonedry> (folder `npm/`), commit `8a24102c8b73fbead8049dce04d2fbd9a69c8183`. Not on npm under that name at the time of copying; copied from the AI-tools research's scratch copy.
+- Licence as its `package.json` declares (kept here as `wasm/bonedry-package.json`): **MIT OR Apache-2.0**. The package carried no LICENSE file; the licence text to include when this folder is shared is MIT's (or Apache-2.0's), copyright wrong-nebula.
+- `wasm/bonedry.wasm` is the unchanged file (sha256 `44747a14851530e6fb28a42ae9fee0bdb067794a4c0b5fbc3b0c638fdbdae252`). `page/bonedry-web.js` is our own page-side code that calls its exports the way BoneDry's own `lib/runtime.mjs` does.
+
+## Tests
+
+Group `movement_maker` (`tests/api_test.py`): the add-on is listed, its page files are served and its server code isn't; eight built-in clips (not deletable); `tests/movement_maker_test.mjs` (node) fits the BoneDry walk (`tests/fixtures/walkcape.glb`, from the AI-tools research) onto a MakeHuman-named skeleton, makes every kind with the real wasm, and checks the refusals; a studio built **without** this folder has no clips and no scripts.
+
+## For agents
+
+The maker and the importer run in the studio's page (they need three.js), so there is no API call that makes a movement. An agent can offer the eight clips (`GET /movements`, ids `m3d-clip-…`), tell the owner to use **🎞 Make a movement** for others, then use the new movement by its id. Movements the owner makes there have the tag `made`.

@@ -1,0 +1,34 @@
+package pixelstudios;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The 3D player's Movement maker (2026-12-09): the starter pack of movement clips as built-in 3D movements. The clips
+ * (clips/starter-clips.json) were made with BoneDry (MIT) outside the app, fitted onto a built character by this add-on's
+ * clip importer and looked at before they were kept; here they are plain keys movements ({@code m3d-clip-…}, tag {@code clip}).
+ * A missing or damaged file means no clips; the rest of the movements still load. The maker's form and importer run in the page.
+ */
+public final class MovementMakerAddOn implements AddOns.Server {
+    public MovementMakerAddOn() {}
+
+    @Override public List<Map<String, Object>> movements() {
+        Path f = AddOns.folder("movement-maker").resolve("clips").resolve("starter-clips.json");
+        List<Map<String, Object>> out = new ArrayList<>();
+        try {
+            if (!Files.isRegularFile(f)) return out;
+            for (Object o : U.list(U.map(Json.parse(Files.readString(f))).get("movements"))) {
+                Map<String, Object> c = U.map(o);
+                if (!U.str(c, "id").startsWith("m3d-clip-") || !(c.get("steps") instanceof List) || Movements.stepsError(c.get("steps")) != null) { System.err.println("Movement maker: a starter clip was left out (" + U.str(c, "id") + ")"); continue; }
+                Map<String, Object> m = Player3dMovements.m(U.str(c, "id"), U.str(c, "name"), U.str(c, "description"), U.str(c, "when").isEmpty() ? "always" : U.str(c, "when"), Boolean.TRUE.equals(c.get("once")), U.list(c.get("steps")));
+                m.put("tags", List.of("3d", "clip"));
+                out.add(m);
+            }
+        } catch (IOException | RuntimeException e) { System.err.println("Movement maker: the starter clips couldn't be read: " + e.getMessage()); }
+        return out;
+    }
+}

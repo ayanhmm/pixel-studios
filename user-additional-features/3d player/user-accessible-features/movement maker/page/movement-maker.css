@@ -1,0 +1,5 @@
+/* Movement maker (2026-12-09) */
+.p3m-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.p3m-tab { background: none; border: 0; border-bottom: 2px solid transparent; padding: 6px 12px; cursor: pointer; color: var(--muted); }
+.p3m-tab.on { color: var(--text); border-bottom-color: var(--accent, #6c8cff); }
+.p3m-view { height: 300px; border-radius: 10px; background: repeating-conic-gradient(var(--line) 0 25%, transparent 0 50%) 0 0/16px 16px; position: relative; overflow: hidden; }

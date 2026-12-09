@@ -1,0 +1,10 @@
+{"id":"shield","name":"Round shield","what":"A round shield standing up and facing you: face, rim, central boss and a handle behind.",
+ "params":[{"key":"radius","label":"Radius (m)","type":"number","min":0.2,"max":0.7,"step":0.01,"def":0.4},
+  {"key":"face","label":"Face","type":"choice","options":["wood","dark wood","red cloth","blue cloth","green cloth","steel","bronze"],"def":"red cloth"},
+  {"key":"rim","label":"Rim and boss","type":"choice","options":["bronze","steel","gold","iron","silver"],"def":"bronze"},
+  {"key":"boss","label":"Boss size","type":"number","min":0.1,"max":0.4,"step":0.01,"def":0.2}],
+ "materials":{"face":{"preset":"$face"},"rim":{"preset":"$rim"},"back":{"preset":"leather"}},
+ "parts":[{"shape":"cyl","r":"radius","h":0.03,"at":[0,"radius",0],"rot":[90,0,0],"segs":40,"mat":"face"},
+  {"shape":"torus","r":"radius","tube":0.02,"at":[0,"radius",0.0],"segs":48,"mat":"rim"},
+  {"shape":"sphere","r":"radius*boss","scale":[1,1,0.45],"at":[0,"radius",0.02],"mat":"rim"},
+  {"shape":"box","size":["radius*0.9",0.04,0.03],"at":[0,"radius",-0.05],"mat":"back"}]}

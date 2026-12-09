@@ -6740,7 +6740,7 @@ def t_addons_3d(ctx):
     st = state()
     by = {a["id"]: a for a in st.get("addons", [])}
     assert {"3d-player", "3d-characters"} <= set(by) and not by["3d-player"].get("problem") and not by["3d-characters"].get("problem"), st.get("addons")
-    assert by["3d-player"]["scripts"] == ["/addons/3d-player/page/ps3d.js", "/addons/3d-player/page/3d-player.js"], by["3d-player"]["scripts"]
+    assert by["3d-player"]["scripts"] == ["/addons/3d-player/page/ps3d.js", "/addons/3d-player/page/3d-player.js", "/addons/3d-player/page/prop-form.js"], by["3d-player"]["scripts"]
     base = f"http://127.0.0.1:{PORT}"
     for u in by["3d-player"]["scripts"] + by["3d-characters"]["scripts"] + ["/addons/3d-player/page/vendor/three.module.js", "/addons/3d-player/page/vendor/GLTFLoader.js", "/addons/3d-player/page/vendor/BufferGeometryUtils.js"]:
         assert urllib.request.urlopen(base + u).status == 200, u
@@ -6866,6 +6866,141 @@ def t_addons_3d(ctx):
     ok("/api/bin/restore", {"ids": [x["id"]]})
     assert urllib.request.urlopen(base + "/user-data/" + up2["file"]).read(4) == b"glTF"   # and comes back with it
     ok(f"/api/images/{im['id']}", method="DELETE")
+
+
+def player_variant(ctx, name, keep, check):
+    """The studio built (run.sh) with the 3D player, and of its nested add-ons only the ones named in keep, on fresh data;
+    check(port, state) while it runs. (2026-12-09: each nested add-on must drop out cleanly when its folder is gone.)"""
+    base = Path(ctx["data"]).parent / ("player-" + name)
+    addons, app, data = base / "addons", base / "app", base / "data"
+    real = ROOT / "user-additional-features" / "3d player"
+    shutil.copytree(real, addons / "3d player", ignore=shutil.ignore_patterns("user-accessible-features", "user-data"))
+    for k in keep:
+        shutil.copytree(real / "user-accessible-features" / k, addons / "3d player" / "user-accessible-features" / k, ignore=shutil.ignore_patterns("user-data"))
+    app.mkdir(parents=True)
+    shutil.copytree(ROOT / "src", app / "src")
+    shutil.copy(ROOT / "run.sh", app / "run.sh")
+    data.mkdir()
+    port = 8781
+    if call_on(port, "GET", "/api/state")[0] != 0:
+        raise AssertionError(f"port {port} is busy")
+    env = {**os.environ, "PIXEL_STUDIOS_CLASSES": str(app / "build/classes"), "PIXEL_STUDIOS_ADDONS": str(addons), "PIXEL_STUDIOS_APP": str(ROOT), "PIXEL_STUDIOS_DATA": str(data),
+           "PIXEL_STUDIOS_PORT": str(port), "PIXEL_STUDIOS_SETTINGS": str(Path(ctx["data"]).parent / "settings.txt")}
+    subprocess.run([str(app / "run.sh"), "--build-only"], env=env, check=True, capture_output=True, timeout=300)
+    log = open(base / "server.log", "w")
+    proc = subprocess.Popen(["java", "-cp", str(app / "build/classes"), "pixelstudios.Main"], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+    try:
+        wait(lambda: call_on(port, "GET", "/api/state")[0] == 200 or proc.poll() is not None, name + " 3D player server start", 120)
+        check(port, call_on(port, "GET", "/api/state")[1])
+    finally:
+        os.killpg(proc.pid, signal.SIGTERM)
+        proc.wait(15)
+        log.close()
+    log_text = (base / "server.log").read_text()
+    assert "Exception" not in log_text, log_text[-1500:]
+    shutil.rmtree(app, ignore_errors=True)
+
+
+def t_movement_maker(ctx):
+    """2026-12-09: the 3D player's Movement maker (user-accessible-features/movement maker, BoneDry in the page): a nested add-on,
+    its files served (not its server code), eight built-in clip movements, the importer and the maker run for real (node), and
+    without its folder there are no clips and no scripts."""
+    st = state()
+    by = {a["id"]: a for a in st.get("addons", [])}
+    assert "movement-maker" in by and not by["movement-maker"].get("problem"), list(by)
+    assert by["movement-maker"]["scripts"] == ["/addons/movement-maker/page/clip-retarget.js", "/addons/movement-maker/page/bonedry-web.js", "/addons/movement-maker/page/movement-maker.js"], by["movement-maker"]["scripts"]
+    base = f"http://127.0.0.1:{PORT}"
+    for u in by["movement-maker"]["scripts"] + ["/addons/movement-maker/wasm/bonedry.wasm", "/addons/movement-maker/clips/starter-clips.json"]:
+        assert urllib.request.urlopen(base + u).status == 200, u
+    for bad in ("/addons/movement-maker/server/MovementMakerAddOn.java", "/addons/movement-maker/user-data/x"):
+        try: urllib.request.urlopen(base + bad); raise AssertionError("served " + bad)
+        except urllib.error.HTTPError as e: assert e.code in (404, 403), (bad, e.code)
+    mv = {m["id"]: m for m in st["movements"]}
+    clip_ids = {"m3d-clip-" + n for n in ("run", "jump", "dodge-roll", "crouch-walk", "sword-swing", "hit-react", "idle-breathe", "gentle-walk")}
+    assert clip_ids <= set(mv) and all(mv[i]["builtin"] and mv[i]["type"] == "3d" and "clip" in mv[i]["tags"] for i in clip_ids), sorted(clip_ids - set(mv))
+    assert all(mv[i].get("once") for i in ("m3d-clip-jump", "m3d-clip-dodge-roll", "m3d-clip-sword-swing", "m3d-clip-hit-react")) and not any(mv[i].get("once") for i in ("m3d-clip-run", "m3d-clip-crouch-walk", "m3d-clip-idle-breathe", "m3d-clip-gentle-walk"))
+    assert call("DELETE", "/api/movements/m3d-clip-run")[0] == 400
+    node = shutil.which("node")
+    if node:
+        r = subprocess.run([node, str(ROOT / "user-additional-features/3d player/user-accessible-features/movement maker/tests/movement_maker_test.mjs")], capture_output=True, text=True, timeout=180)
+        assert r.returncode == 0, (r.stdout + r.stderr)[-1500:]
+    else:
+        skip("the movement maker's importer and generators (no node)")
+
+    def alone(port, state_):
+        ids = {a["id"] for a in state_.get("addons", [])}
+        assert "3d-player" in ids and not ids & {"movement-maker", "prop-maker", "sculta-prop-maker"}, ids
+        assert not any(m["id"].startswith("m3d-clip-") for m in state_["movements"]) and any(m["id"] == "m3d-walk-right" for m in state_["movements"])
+        scripts = next(a for a in state_["addons"] if a["id"] == "3d-player")["scripts"]
+        assert not any("movement" in x for x in scripts), scripts
+    player_variant(ctx, "alone", [], alone)
+
+
+
+def t_prop_maker(ctx):
+    """2026-12-09: the 3D player's Prop maker (user-accessible-features/prop maker: our own generator, recipes as data): a nested add-on,
+    its page and recipes served (not its server code), the recipes route, every recipe built for real (node); without its folder there
+    is no route and no script, and the player's page is still there."""
+    st = state()
+    by = {a["id"]: a for a in st.get("addons", [])}
+    assert "prop-maker" in by and not by["prop-maker"].get("problem"), list(by)
+    assert by["prop-maker"]["scripts"] == ["/addons/prop-maker/page/prop-engine.js"], by["prop-maker"]["scripts"]
+    assert "/addons/3d-player/page/prop-form.js" in by["3d-player"]["scripts"], by["3d-player"]["scripts"]
+    base = f"http://127.0.0.1:{PORT}"
+    assert urllib.request.urlopen(base + "/addons/prop-maker/page/prop-engine.js").status == 200
+    for bad in ("/addons/prop-maker/server/PropMakerAddOn.java", "/addons/prop-maker/user-data/x"):
+        try: urllib.request.urlopen(base + bad); raise AssertionError("served " + bad)
+        except urllib.error.HTTPError as e: assert e.code in (404, 403), (bad, e.code)
+    code, body = call("GET", "/api/prop-maker/recipes")
+    assert code == 200 and {"sword", "shield", "bow", "spear", "mace", "gada", "wheel", "pillar", "throne", "crown", "lamp"} <= {r["id"] for r in body["recipes"]}, body
+    assert all(r["params"] and r["parts"] for r in body["recipes"])
+    node = shutil.which("node")
+    if node:
+        r = subprocess.run([node, str(ROOT / "user-additional-features/3d player/user-accessible-features/prop maker/tests/prop_maker_test.mjs")], capture_output=True, text=True, timeout=300)
+        assert r.returncode == 0, (r.stdout + r.stderr)[-1500:]
+    else:
+        skip("the prop maker's generator (no node)")
+
+    def only_this(port, state_):
+        ids = {a["id"] for a in state_.get("addons", [])}
+        assert {"3d-player", "prop-maker"} <= ids and not ids & {"movement-maker", "sculta-prop-maker"}, ids
+        assert call_on(port, "GET", "/api/prop-maker/recipes")[0] == 200 and call_on(port, "GET", "/api/sculta-prop-maker/recipes")[0] != 200
+    player_variant(ctx, "props", ["prop maker"], only_this)
+
+
+def t_sculta_prop_maker(ctx):
+    """2026-12-09: the 3D player's Sculta prop maker (GPL-3.0, optional, its own folder): listed, its page, Sculta's files and licence
+    served (not its server code), recipes route, every recipe made with the real wasm (node); the GPL note and the licence are in
+    its folder; nothing outside it mentions Sculta's files; without the folder there's no engine."""
+    st = state()
+    by = {a["id"]: a for a in st.get("addons", [])}
+    assert "sculta-prop-maker" in by and not by["sculta-prop-maker"].get("problem"), list(by)
+    assert by["sculta-prop-maker"]["scripts"] == ["/addons/sculta-prop-maker/page/sculta-engine.js"], by["sculta-prop-maker"]["scripts"]
+    base = f"http://127.0.0.1:{PORT}"
+    for u in ("/addons/sculta-prop-maker/page/sculta-engine.js", "/addons/sculta-prop-maker/sculta/edge.js", "/addons/sculta-prop-maker/sculta/sculta.wasm", "/addons/sculta-prop-maker/sculta/LICENSE"):
+        assert urllib.request.urlopen(base + u).status == 200, u
+    try: urllib.request.urlopen(base + "/addons/sculta-prop-maker/server/ScultaPropMakerAddOn.java"); raise AssertionError("served its server code")
+    except urllib.error.HTTPError as e: assert e.code in (404, 403), e.code
+    code, body = call("GET", "/api/sculta-prop-maker/recipes")
+    assert code == 200 and {"goblet", "cogwheel", "arch-window", "trident", "vase"} <= {r["id"] for r in body["recipes"]}, body
+    folder = ROOT / "user-additional-features/3d player/user-accessible-features/sculta prop maker"
+    assert "GNU GENERAL PUBLIC LICENSE" in (folder / "sculta/LICENSE").read_text() and "GPL" in (folder / "README.md").read_text()
+    # the licence stays contained: no other file of the studio reads Sculta's files (the one place is its own folder)
+    for f in list(ROOT.glob("src/**/*.java")) + list(ROOT.glob("static/*.js")) + list((ROOT / "user-additional-features").glob("*/page/*.js")) + list((ROOT / "user-additional-features").glob("*/server/*.java")) \
+            + list((ROOT / "user-additional-features/3d player/user-accessible-features/movement maker").glob("page/*.js")) + list((ROOT / "user-additional-features/3d player/user-accessible-features/prop maker").glob("page/*.js")):
+        assert "sculta/edge" not in f.read_text(errors="ignore") and "sculta.wasm" not in f.read_text(errors="ignore"), "Sculta's files are used outside its folder: " + str(f)
+    node = shutil.which("node")
+    if node:
+        r = subprocess.run([node, str(folder / "tests/sculta_prop_maker_test.mjs")], capture_output=True, text=True, timeout=600)
+        assert r.returncode == 0, (r.stdout + r.stderr)[-1500:]
+    else:
+        skip("the Sculta prop maker's recipes (no node)")
+
+    def only_this(port, state_):
+        ids = {a["id"] for a in state_.get("addons", [])}
+        assert {"3d-player", "sculta-prop-maker"} <= ids and not ids & {"movement-maker", "prop-maker"}, ids
+        assert call_on(port, "GET", "/api/sculta-prop-maker/recipes")[0] == 200 and call_on(port, "GET", "/api/prop-maker/recipes")[0] != 200
+    player_variant(ctx, "sculta", ["sculta prop maker"], only_this)
 
 
 def t_movement_types(ctx):
@@ -9501,6 +9636,9 @@ GROUPS["cover_field"] = t_cover_field
 GROUPS["one_file"] = t_one_file
 GROUPS["poses"] = t_poses
 GROUPS["cover_maker"] = t_cover_maker
+GROUPS["movement_maker"] = t_movement_maker
+GROUPS["prop_maker"] = t_prop_maker
+GROUPS["sculta_prop_maker"] = t_sculta_prop_maker
 GROUPS["autopilot"] = t_autopilot
 def t_autopilot_missing_group(ctx):
     """(2026-12-09) Auto-pilot's tool groups are folders (user-accessible-functionalities/…). With one removed (deleting),

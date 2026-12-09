@@ -1,0 +1,12 @@
+{"id":"lamp","name":"Lantern","what":"A standing lantern with a glowing glass body, a roof, a base and a carrying ring.",
+ "params":[{"key":"height","label":"Height (m)","type":"number","min":0.15,"max":0.8,"step":0.01,"def":0.35},
+  {"key":"radius","label":"Radius (m)","type":"number","min":0.04,"max":0.25,"step":0.005,"def":0.08},
+  {"key":"metal","label":"Frame","type":"choice","options":["bronze","iron","gold","steel","copper"],"def":"bronze"},
+  {"key":"glow","label":"Glow colour","type":"color","def":"#ffcc66"}],
+ "vars":{"base":"height*0.12","roof":"height*0.2","body":"height-base-roof"},
+ "materials":{"metal":{"preset":"$metal"},"glass":{"color":"$glow","rough":0.2,"emit":0.9}},
+ "parts":[{"shape":"cyl","r":"radius*1.1","h":"base","r2":"radius*0.95","at":[0,"base/2",0],"mat":"metal"},
+  {"shape":"cyl","r":"radius*0.85","h":"body","r2":"radius*0.85","at":[0,"base+body/2",0],"segs":24,"mat":"glass"},
+  {"shape":"cyl","r":0.006,"h":"body","at":["radius*0.88","base+body/2",0],"segs":6,"repeat":{"count":4,"axis":"y"},"mat":"metal"},
+  {"shape":"cyl","r":"radius*1.15","h":"roof","r2":"radius*0.2","at":[0,"base+body+roof/2",0],"mat":"metal"},
+  {"shape":"torus","r":"radius*0.35","tube":0.006,"arc":[0,360],"at":[0,"height+radius*0.3",0],"segs":24,"mat":"metal"}]}

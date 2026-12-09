@@ -1,0 +1,10 @@
+{"id":"bow","name":"Bow","what":"A bow standing upright, bowed to the right as you look at it, strung.",
+ "params":[{"key":"length","label":"Height tip to tip (m)","type":"number","min":0.6,"max":1.8,"step":0.05,"def":1.2},
+  {"key":"bend","label":"How far it is bent (degrees)","type":"number","min":60,"max":150,"step":5,"def":110},
+  {"key":"wood","label":"Wood","type":"choice","options":["wood","dark wood","pale wood"],"def":"wood"},
+  {"key":"wrap","label":"Grip wrap","type":"choice","options":["leather","red cloth","blue cloth","black"],"def":"leather"}],
+ "vars":{"r":"length/2/sin(bend/2)","sx":"r*cos(bend/2)"},
+ "materials":{"wood":{"preset":"$wood"},"wrap":{"preset":"$wrap"},"string":{"color":"#d8d2c0","rough":0.9}},
+ "parts":[{"shape":"torus","r":"r","tube":0.014,"arc":["-bend/2","bend/2"],"at":["-sx","length/2",0],"segs":48,"mat":"wood"},
+  {"shape":"cyl","r":0.004,"h":"length","at":[0,"length/2",0],"segs":8,"mat":"string"},
+  {"shape":"cyl","r":0.022,"h":0.14,"at":["r-sx",  "length/2",0],"segs":16,"mat":"wrap"}]}

@@ -1,0 +1,10 @@
+{"id":"spear","name":"Spear","what":"A spear standing point up: shaft, leaf-shaped head, collar and butt cap.",
+ "params":[{"key":"length","label":"Length (m)","type":"number","min":1,"max":2.6,"step":0.05,"def":1.8},
+  {"key":"head","label":"Head size (m)","type":"number","min":0.1,"max":0.4,"step":0.01,"def":0.22},
+  {"key":"metal","label":"Head","type":"choice","options":["steel","bronze","iron","gold","silver"],"def":"steel"},
+  {"key":"wood","label":"Shaft","type":"choice","options":["wood","dark wood","pale wood"],"def":"wood"}],
+ "materials":{"metal":{"preset":"$metal"},"wood":{"preset":"$wood"}},
+ "parts":[{"shape":"cyl","r":0.016,"h":"length","at":[0,"length/2",0],"mat":"wood"},
+  {"shape":"extrude","outline":[[0,0],["head*0.22","head*0.28"],["head*0.2","head*0.55"],[0,"head"],["-head*0.2","head*0.55"],["-head*0.22","head*0.28"]],"depth":0.012,"at":[0,"length",0],"mat":"metal"},
+  {"shape":"cyl","r":0.026,"h":0.05,"at":[0,"length-0.01",0],"mat":"metal"},
+  {"shape":"cyl","r":0.02,"h":0.06,"r2":0.012,"at":[0,0.03,0],"mat":"metal"}]}

@@ -55,18 +55,17 @@ Grown-ups only, like the parts above: the whole movement is skipped for anyone e
 - Not yet: moving one part of a thing, holding it in a hand, many moving copies (background elements show the poster), 3D places;
   a scene's change to another variant of a thing shows that variant's poster.
 
-## What it needs
+## Add-ons inside the 3D player (2026-12-09)
 
-A `.glb` (one file; a `.gltf` only when it holds everything inside it). Up to 60 MB. Y up, facing +z, metres.
+The 3D player holds three add-ons of its own in `user-accessible-features/` (its `addon.json` says `"holds": "user-accessible-features"`): each is a folder with `addon.json`, `server/`, `page/`, `README.md` and `user-data/`, and drops out cleanly when its folder is removed.
 
-## On its own
+| Folder | What | Licence |
+|---|---|---|
+| `movement maker/` | 🎞 **Make a movement** (BoneDry as WebAssembly, sliders, live preview, saved as a 3D movement) and **Import a clip** (a rigged `.glb`, fitted onto our joints); the eight starter clips | BoneDry MIT OR Apache-2.0 |
+| `prop maker/` | 🧱 **Make a prop** engine of our own: recipes (data files) of basic shapes → a `.glb` | ours, no third-party code |
+| `sculta prop maker/` | an optional second engine for the same form (Sculta, for shapes with hollows and cut-outs) | **GPL-3.0**: kept apart, never imported elsewhere |
 
-```bash
-./start.sh
-```
-
-(Short steps: `user-standalone-launch-instructions.md`.) It runs Pixel Studios on a private data folder (this folder's `user-data/`) and opens
-just the 3D player's page at <http://127.0.0.1:8793/addon/3d-player?alone=1>. This folder must sit directly in `user-additional-features/`.
+The player itself owns the **🧱 Make a prop** form (`page/prop-form.js`) and a small registry (`ADDONS["3d-player"].tools` for toolbar buttons, `.propEngines` for prop engines). With no prop maker installed the button says "Contact the app administrator to get it."; with both installed the form asks which engine ("Pixel Studios (built-in)" or "Sculta"). Each add-on's README has its details and tests (groups `movement_maker`, `prop_maker`, `sculta_prop_maker`).
 
 ## What's in this folder
 
@@ -76,6 +75,8 @@ just the 3D player's page at <http://127.0.0.1:8793/addon/3d-player?alone=1>. Th
 | `server/Player3dAddOn.java` | upload (`POST /api/3d-player/upload`), add or replace a model (`POST /api/3d-player/models`), list (`GET`), and putting the player inside a scene about to be rendered |
 | `page/ps3d.js` | the runtime (plain script; also goes inside rendered scenes): load, frame, pose, move, talk, `seek(t)` |
 | `page/3d-player.js` | the studio's part: import with a poster, the page, what a scene's picture carries |
+| `page/prop-form.js` | the 🧱 Make a prop form shared by the prop makers (engine choice, sliders from the recipe, preview, Save as a 3D thing) |
+| `user-accessible-features/` | the three add-ons above |
 | `page/vendor/` | three.js 0.170.0 (`three.module.js`, `GLTFLoader.js`, `BufferGeometryUtils.js`) and its licence; edits noted in `vendor/README.md` |
 | `tools/glbwrite.py`, `tools/make-test-model.py` | our small `.glb` writer (numpy) and a test character (boxes on a MakeHuman-named skeleton) |
 | `user-data/` | what the standalone tool keeps |

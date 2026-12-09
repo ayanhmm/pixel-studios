@@ -5,10 +5,12 @@
   "server": "pixelstudios.Player3dAddOn",
   "scripts": [
     "page/ps3d.js",
-    "page/3d-player.js"
+    "page/3d-player.js",
+    "page/prop-form.js"
   ],
   "styles": [
     "page/3d-player.css"
   ],
-  "standalone": "start.sh"
+  "standalone": "start.sh",
+  "holds": "user-accessible-features"
 }
