@@ -52,6 +52,7 @@ final class ApTools {
         new Group("film", "Film editor", "allowed", "Read and change a video's edit (tracks, cuts, overlays), render it, save versions, and the film editor's own projects. Uses your Mac's time."),
         new Group("watermarks", "Watermarks", "allowed", "Make text watermarks and folders, and place watermarks on projects, videos and scenes."),
         new Group("characters3d", "3D characters", "allowed", "Build 3D characters from the builder's parts and save them (an Auto-pilot page saves the model; the studio opens one itself if none is open)."),
+        new Group("reviews", "Reviews", "allowed", "Read the owner's review comments on a video (pinned to a time on it or on a scene) and mark the ones it fixed as picked by the agent, with a note. Only the owner resolves them."),
         new Group("ideas", "Ideas", "allowed", "Add and change ideas on the Idea Board, and make a script-only video from one."),
         new Group("building", "Building videos", "ask", "Make a video's scenes on this Mac (voices, generated cards) and compile it, and save copies of a built video. Uses your Mac's time; an Auto-pilot page does it (the studio opens one itself if none is open)."),
         new Group("localmodels", "Models on this Mac", "ask", "Start, stop and check the voice, picture and render models on this Mac. Uses its memory."),

@@ -38,3 +38,5 @@ Learned while making real videos with the studio; follow them so the owner doesn
 
 
 - (2026-12-09, Ayan) Every video gets a cover and one or two more covers where the cover maker is installed, and every Catalog picture you make needs a description and tags (character, place or thing first); the tools refuse without them.
+
+- 2026-12-09: a stylesheet may not write its own `[hidden]` rule (page_checks); the base style hides hidden elements. A pinned chat's collapse must hide the whole box, not its body. Keys: ApData.keyList/keyOrder; "Test" and the router both go through ApRouter.callWithKeys.

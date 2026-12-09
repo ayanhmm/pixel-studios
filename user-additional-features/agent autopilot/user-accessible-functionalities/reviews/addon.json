@@ -1,0 +1,6 @@
+{
+  "id": "autopilot-reviews",
+  "name": "Auto-pilot: reviews",
+  "what": "Lets Auto-pilot read the owner's review comments on a video (pinned to a time on the video or one scene), fix them, and mark them picked by the agent with a note. Only the owner marks a review resolved. Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
+  "server": "pixelstudios.ApReviewTools"
+}

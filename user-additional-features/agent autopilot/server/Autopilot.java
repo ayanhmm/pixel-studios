@@ -43,6 +43,7 @@ final class Autopilot {
     static Map<String, Object> providerOut(Map<String, Object> p) {
         Map<String, Object> o = new LinkedHashMap<>(p);
         o.put("has_key", ApData.hasKey(U.str(p, "id")));
+        o.put("key_count", ApData.keyCount(U.str(p, "id")));   // how many, never the keys
         o.put("local", ApData.local(p));
         return o;
     }
@@ -115,10 +116,14 @@ final class Autopilot {
             return Api.Resp.ok(state());
         }
         if (p.size() == 4 && p.get(3).equals("key") && m.equals("POST")) {   // the key: in, never out
+            if (b.containsKey("remove")) {   // one of several keys, by its number (1 = the first)
+                ApData.removeKey(id, (int) U.num(b, "remove") - 1);
+                return Api.Resp.ok(U.obj("has_key", ApData.hasKey(id), "key_count", ApData.keyCount(id)));
+            }
             String key = U.str(b, "key");
             if (key.length() > 400 || key.matches(".*\\s.*\\s.*")) throw new IllegalArgumentException("That doesn't look like a key.");
-            ApData.setKey(id, key);
-            return Api.Resp.ok(U.obj("has_key", ApData.hasKey(id)));
+            if (U.truthy(b, "add")) ApData.addKey(id, key); else ApData.setKey(id, key);
+            return Api.Resp.ok(U.obj("has_key", ApData.hasKey(id), "key_count", ApData.keyCount(id)));
         }
         return Api.Resp.err(404, "No such route");
     }
@@ -159,7 +164,7 @@ final class Autopilot {
         prov.put("models", models);
         if (b.containsKey("last_test")) prov.put("last_test", b.get("last_test"));
         ApData.saveProviders(list);
-        if (!U.str(b, "key").isBlank()) ApData.setKey(id, U.str(b, "key"));
+        if (!U.str(b, "key").isBlank()) { if (U.truthy(b, "add_key")) ApData.addKey(id, U.str(b, "key")); else ApData.setKey(id, U.str(b, "key")); }
         return prov;
     }
 
@@ -172,7 +177,7 @@ final class Autopilot {
         long t0 = System.currentTimeMillis();
         Map<String, Object> res;
         try {
-            ApLlm.Answer a = ApLlm.call(U.str(prov, "style"), U.str(prov, "url"), ApData.key(id), model,
+            ApLlm.Answer a = ApRouter.callWithKeys(prov, model,
                     new ApLlm.Ask("", List.of(U.obj("role", "user", "text", "Reply with the word OK and nothing else.")), List.of(), 256), 60);
             ApRouter.learn(id + "/" + model, a.headers());
             res = U.obj("at", U.stamp(), "ok", true, "ms", System.currentTimeMillis() - t0, "model", model, "preview", U.cut(a.text(), 120), "tokens", a.tokensIn() + a.tokensOut());
@@ -223,6 +228,7 @@ final class Autopilot {
         if (b.containsKey("paid")) { if (!List.of("allowed", "ask", "never").contains(U.str(b, "paid"))) throw new IllegalArgumentException("paid must be allowed, ask or never"); s.put("paid", U.str(b, "paid")); }
         if (b.containsKey("currency")) s.put("currency", U.cut(U.str(b, "currency").strip(), 4));
         if (b.containsKey("paused")) s.put("paused", U.truthy(b, "paused"));
+        if (b.containsKey("auto_rank")) s.put("auto_rank", U.truthy(b, "auto_rank"));   // (2026-12-09) a job's models ordered by how often each recently worked
         if (b.containsKey("hidden_page")) s.put("hidden_page", U.truthy(b, "hidden_page"));   // (2026-12-09) the studio's own hidden page for builds
         for (String k : List.of("max_steps", "max_switches")) if (b.containsKey(k)) {
             long v = (long) U.num(b, k);

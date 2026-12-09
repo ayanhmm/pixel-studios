@@ -1795,3 +1795,53 @@ html.alone #main { max-width: 1100px; width: 100%; margin: 0 auto; }
 .vo-main .vo-name { font-size: 13px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vo-main .vo-meta { font-size: 12px; margin-top: 2px; }
 .vm-row .mini-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+
+/* Reviews (2026-12-09): notes pinned to a time; red = to do, yellow = picked by the agent, green = resolved */
+.fin-tabs { margin: 0 -12px 8px; padding: 4px 8px 0; background: transparent; }
+.rv-count { display: inline-block; min-width: 16px; padding: 0 5px; margin-left: 3px; border-radius: 9px; background: #d64545; color: #fff; font-size: 11px; line-height: 16px; text-align: center; }
+.rv-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.rv-legend { font-size: 12px; color: var(--muted, #888); display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.rv-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 2px 0 8px; }
+.rv-dot.open { background: #d64545; } .rv-dot.picked { background: #e0b020; } .rv-dot.resolved { background: #3aa655; }
+.rv-new { display: grid; gap: 6px; margin-bottom: 10px; }
+.rv-new textarea, .rv-reply textarea { width: 100%; resize: vertical; }
+.rv-new-row, .rv-acts, .rv-h, .rv-c-h { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rv-list { display: grid; gap: 8px; }
+.rv-card { border: 1px solid var(--line, #3a3a3a); border-left-width: 5px; border-radius: 8px; padding: 8px 10px; display: grid; gap: 6px; }
+.rv-card.rv-open { background: rgba(214, 69, 69, .14); border-left-color: #d64545; }
+.rv-card.rv-picked { background: rgba(224, 176, 32, .16); border-left-color: #e0b020; }
+.rv-card.rv-resolved { background: rgba(58, 166, 85, .15); border-left-color: #3aa655; }
+.rv-time { font-variant-numeric: tabular-nums; font-weight: 600; border: 1px solid currentColor; border-radius: 12px; padding: 1px 9px; background: transparent; color: inherit; cursor: pointer; font-size: 12px; }
+.rv-time.none { opacity: .55; font-weight: 400; cursor: default; }
+.rv-where { font-size: 12px; opacity: .75; }
+.rv-badge { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 10px; background: rgba(128, 128, 128, .25); }
+.rv-text { white-space: pre-wrap; word-break: break-word; }
+.rv-flag { font-size: 12px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.rv-thread summary { cursor: pointer; font-size: 12px; opacity: .85; }
+.rv-c { margin-top: 6px; padding: 6px 8px; border-radius: 6px; background: rgba(128, 128, 128, .12); border-left: 3px solid #d64545; }
+.rv-c.agent { border-left-color: #6a8; background: rgba(100, 160, 130, .12); }
+.rv-c.picked { border-left-color: #e0b020; } .rv-c.done { border-left-color: #3aa655; }
+.rv-c-t { white-space: pre-wrap; word-break: break-word; margin-top: 3px; }
+.rv-reply { display: grid; gap: 4px; margin-top: 6px; }
+.rv-empty { padding: 10px 2px; }
+.rv-flag { white-space: nowrap; } .rv-flag input { width: auto; margin: 0; flex: none; }
+.rv-acts .grow { flex: 1 1 0; min-width: 0; }
+.rv-chips { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.rv-chip { font-size: 12px; padding: 2px 9px; border-radius: 12px; background: transparent; color: inherit; border: 1px solid var(--line, #3a3a3a); cursor: pointer; }
+.rv-chip.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.rv-chip.open b { color: #d64545; } .rv-chip.picked b { color: #c99a10; } .rv-chip.resolved b { color: #3aa655; } .rv-chip.on b { color: inherit; }
+.rb-card { position: relative; }
+.rb-rv { position: absolute; top: 4px; right: 4px; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 10px; color: #fff; }
+.rb-rv.open { background: #d64545; } .rb-rv.picked { background: #c99a10; }
+/* Reviews: named, collapsible cards edited in place */
+details.rv-card > summary.rv-h { cursor: pointer; list-style: none; flex-wrap: nowrap; }
+details.rv-card > summary.rv-h::-webkit-details-marker { display: none; }
+details.rv-card > summary.rv-h::before { content: "▸"; opacity: .7; margin-right: 2px; }
+details.rv-card[open] > summary.rv-h::before { content: "▾"; }
+.rv-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 0 1 auto; }
+.rv-h .rv-where, .rv-h .rv-badge { white-space: nowrap; flex: none; }
+.rv-new input:not([type=checkbox]), .rv-edit-box input:not([type=number]), .rv-edit-box textarea { width: 100%; }
+.rv-flag { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.rv-flag input[type=checkbox] { width: auto; margin: 0; flex: none; }
+.rv-edit-box { display: grid; gap: 6px; }
+.rv-new select, .rv-edit-box select { max-width: 150px; }

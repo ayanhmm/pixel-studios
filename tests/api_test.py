@@ -7952,7 +7952,7 @@ def t_autopilot(ctx):
             setattr(FakeLlm, f"up{port}", True)
     st0 = ok("/api/autopilot", method="GET")
     assert st0["presets"] and all(p["url"].startswith(("https://", "http://127.0.0.1")) for p in st0["presets"]), st0["presets"]
-    allowed = ["reading", "guides", "pictures", "drafting", "creating", "scenes", "images", "drawing", "templates", "movements", "voices", "sounds", "film", "watermarks", "characters3d", "ideas"]
+    allowed = ["reading", "guides", "pictures", "drafting", "creating", "scenes", "images", "drawing", "templates", "movements", "voices", "sounds", "film", "watermarks", "characters3d", "ideas", "reviews"]
     assert {g["id"]: g["default"] for g in st0["groups"]} == {**{k: "allowed" for k in allowed}, "building": "ask", "localmodels": "ask", "instructions": "ask", "deleting": "ask",
                                                              "publishing": "never", "settings": "never"}, st0["groups"]
     # (2026-12-09) each group's tools come from its own folder (user-accessible-functionalities/…): every group but settings has
@@ -8027,6 +8027,19 @@ def t_autopilot(ctx):
     c = _ap_wait(cid)
     assert c["state"] in ("failed", "stopped") and not FakeLlm.LOGS[AP_REMOTE][1:], c["log"][-2:]
     ok("/api/autopilot/settings", {"paid": "ask"})
+    # several keys per provider: added, counted (never shown), one removed by its number; the router uses them in turn
+    kb = f"/api/autopilot/providers/{paid['id']}/key"
+    r = ok(kb, {"key": "sk-test-SECOND-456", "add": True}); assert r["key_count"] == 2, r
+    assert ok(kb, {"key": "sk-test-SECOND-456", "add": True})["key_count"] == 2, "the same key twice is one"
+    st = ok("/api/autopilot", method="GET"); pv = next(x for x in st["providers"] if x["id"] == paid["id"])
+    assert pv["key_count"] == 2 and "SECOND" not in json.dumps(st), "keys are counted, never sent"
+    _ap_script(AP_REMOTE, [{"status": 429, "headers": {"retry-after": "900"}}, {"text": "From the second key."}])
+    t = ok(f"/api/autopilot/providers/{paid['id']}/test", {})
+    assert t["ok"] and FakeLlm.LOGS[AP_REMOTE][1]["headers"]["x-api-key"] == "sk-test-SECOND-456", "a limited key hands over to the next"
+    assert ok(kb, {"remove": 1})["key_count"] == 1
+    # order by recent success: a setting; learned "can't use tools" rests a model for jobs that need tools
+    assert ok("/api/autopilot/settings", {"auto_rank": True})["settings"]["auto_rank"] is True
+    ok("/api/autopilot/settings", {"auto_rank": False})
 
     # 3. Gemini shape on a fresh chat (the local one still rests: its own job list)
     ok("/api/autopilot/settings", {"jobs": {"talking": [f"{gem['id']}/fake-gem"], "writing": [f"{gem['id']}/fake-gem"]}})
@@ -8262,6 +8275,23 @@ def t_autopilot(ctx):
     made = [x for x in c["log"] if x.get("tool") == "create_video" and "ok" in x][-2:]
     assert not made[0]["ok"] and "Not made yet" in made[0]["detail"] and made[1]["ok"], [(x["ok"], x["detail"][:160]) for x in made]
     ok(f"/api/reels/{made[1]['detail'].split('Made video ')[1].split(' ')[0]}", method="DELETE")
+    # reviews: the agent lists the open ones, fixes, picks with a note; it never resolves; the owner's new comment opens it again
+    rrv = ok("/api/reels", {"project_id": "cinematic-nature", "title": "AP reviewed", "prompts": ["a hill"]})
+    rv1 = ok(f"/api/reels/{rrv['id']}/reviews", {"text": "Hand floats", "clip": rrv["clips"][0]["id"], "at": 4})["review"]
+    rv2 = ok(f"/api/reels/{rrv['id']}/reviews", {"text": "Already done"})["review"]
+    ok(f"/api/reels/{rrv['id']}/reviews/{rv2['id']}", {"resolved": True})
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "load_tools", "args": {"groups": ["reviews"]}}]},
+                          {"calls": [{"name": "list_reviews", "args": {"video_id": rrv["id"]}}]},
+                          {"calls": [{"name": "pick_review", "args": {"video_id": rrv["id"], "review_id": rv1["id"], "note": "Moved the hand."}}]}, {"text": "Fixed."}])
+    ok(f"/api/autopilot/chats/{cid}/message", {"text": "fix the reviews"})
+    c = _ap_wait(cid)
+    lr = [x for x in c["log"] if x.get("tool") == "list_reviews"][-1]["detail"]
+    assert "Hand floats" in lr and "Already done" not in lr, lr[:300]
+    got = ok(f"/api/reels/{rrv['id']}/reviews", method="GET")["reviews"]
+    one = next(x for x in got if x["id"] == rv1["id"])
+    assert one["status"] == "picked" and not one["resolved"] and one["comments"][0]["by"] == "agent" and one["comments"][0]["text"] == "Moved the hand.", one
+    assert next(x for x in got if x["id"] == rv2["id"])["status"] == "resolved"
+    ok(f"/api/reels/{rrv['id']}", method="DELETE")
     # a video without a cover is refused while the cover maker is installed (the format has `cover`); an owner's as_is passes
     nocov = {"title": "No cover", "scenes": [{"prompt": "a hill"}]}
     _ap_script(AP_LOCAL, [{"calls": [{"name": "write_video_document", "args": {"project_id": "cinematic-nature", "brief": "x"}}]}, {"text": json.dumps(nocov)}, {"text": "Drafted."}])
@@ -9142,6 +9172,11 @@ def t_cover_field(ctx):
     for x in (rid, nid):
         ok(f"/api/reels/{x}", method="DELETE")
     ok(f"/api/projects/{p['id']}", method="DELETE")
+    # the drawing desk's character sheet (Happy, Sad, Angry as the face's own parts; only the Side view a variant): its button, the wiring and the pieces
+    desk = (ROOT / "user-additional-features" / "drawing desk" / "page" / "drawing-desk.js").read_text()
+    for part in ("dk-sheet", "async function characterSheet(", "function setFace(", "function sideView(", '["Happy"', '["Sad"', '["Angry"', 'SHEET_VIEW = ["Side view"'):
+        assert part in desk, part
+    assert "wireDeskPanel(pane, x, (msg) => again(msg))" in app
 
 
 def t_turn_axis(ctx):
@@ -9182,6 +9217,60 @@ def t_turn_axis(ctx):
 
 
 GROUPS["turn_axis"] = t_turn_axis
+
+
+def t_video_reviews(ctx):
+    """Reviews (2026-12-09): notes pinned to a time on a video or one scene; the agent picks them (with a note in the thread),
+    the owner resolves them; the owner's new comment opens a thread for the agent again; resolving covers the thread."""
+    r = ok("/api/reels", {"project_id": "cinematic-nature", "title": "TEST reviews", "prompts": ["a hill", "a bird"]})
+    rid, c0 = r["id"], r["clips"][0]["id"]
+    base = f"/api/reels/{rid}/reviews"
+    for bad in ({}, {"text": ""}, {"text": "x" * 2001}, {"text": "x", "clip": "c-nope"}, {"text": "x", "at": -1}, {"text": "x", "at": "soon"}, {"text": "x", "colour": 1}):
+        st, d = call("POST", base, bad); assert st == 400, (bad, st, d)
+    assert call("GET", "/api/reels/r-nope/reviews")[0] == 404
+    a = ok(base, {"text": "Hand floats here", "clip": c0, "at": 12})["review"]
+    b = ok(base, {"text": "Title is too small"})["review"]
+    assert a["status"] == "open" and a["at"] == 12 and a["clip"] == c0 and b["clip"] == "" and b["at"] is None and not a["picked"] and not a["resolved"], (a, b)
+    assert next(x for x in state()["reels"] if x["id"] == rid)["reviews"][0]["text"] == "Hand floats here"   # the page has them
+    # a name (at most 60) and a version (empty = the Final video, else a saved post-production video that exists)
+    for bad in ({"text": "x", "name": "n" * 61}, {"text": "x", "version": "ps-nope"}):
+        st, d = call("POST", base, bad); assert st == 400, (bad, st, d)
+    rv = ok(f"{base}/{a['id']}", {"name": "Hand", "version": ""})["review"]
+    assert rv["name"] == "Hand" and rv["version"] == "", rv
+    assert call("POST", f"{base}/{a['id']}", {"version": "ps-nope"})[0] == 400
+    # the agent picks one up: a comment in the thread (its own, already picked), then picked
+    rv = ok(f"{base}/{a['id']}/comments", {"text": "Moved the hand to the arm."})["review"]
+    assert rv["comments"][0]["by"] == "agent" and rv["comments"][0]["picked"] and rv["status"] == "open", rv
+    rv = ok(f"{base}/{a['id']}", {"picked": True})["review"]
+    assert rv["status"] == "picked" and rv["picked"] and rv["picked_at"], rv
+    assert [x["id"] for x in ok(base + "?open=1", method="GET")["reviews"]] == [b["id"]], "only the open one is for the agent"
+    # the owner's follow-up in the same thread opens it again (an owner's comment waits for the agent)
+    rv = ok(f"{base}/{a['id']}/comments", {"text": "Still floating at 0:12", "by": "owner"})["review"]
+    assert rv["status"] == "open" and rv["comments"][1]["by"] == "owner" and not rv["comments"][1]["picked"], rv
+    rv = ok(f"{base}/{a['id']}", {"picked": True})["review"]   # picking takes up the whole thread
+    assert rv["status"] == "picked" and all(c["picked"] for c in rv["comments"]), rv
+    # the owner resolves: the thread's comments too; the agent never sees it again; reopening sends it back
+    rv = ok(f"{base}/{a['id']}", {"resolved": True})["review"]
+    assert rv["status"] == "resolved" and all(c["resolved"] for c in rv["comments"]), rv
+    assert [x["id"] for x in ok(base + "?open=1", method="GET")["reviews"]] == [b["id"]]
+    rv = ok(f"{base}/{a['id']}", {"resolved": False})["review"]
+    assert rv["status"] == "open" and not rv["picked"], rv
+    # a comment can be picked and resolved by itself; a time and text can change; no time = null
+    cid = rv["comments"][1]["id"]
+    rv = ok(f"{base}/{a['id']}/comments/{cid}", {"picked": True, "resolved": True})["review"]
+    assert rv["comments"][1]["picked"] and rv["comments"][1]["resolved"], rv
+    rv = ok(f"{base}/{a['id']}", {"text": "Hand floats here (right hand)", "at": 3.5})["review"]
+    assert rv["at"] == 3.5 and "right hand" in rv["text"], rv
+    rv = ok(f"{base}/{a['id']}", {"at": None})["review"]
+    assert rv["at"] is None, rv
+    rv = ok(f"{base}/{a['id']}/comments/{cid}", method="DELETE")["review"]
+    assert len(rv["comments"]) == 1, rv
+    ok(f"{base}/{b['id']}", method="DELETE")
+    assert [x["id"] for x in ok(base, method="GET")["reviews"]] == [a["id"]]
+    # a scene that goes away can't be pinned to any more
+    assert call("POST", base, {"text": "x", "clip": "c-gone"})[0] == 400
+    ok(f"/api/reels/{rid}", method="DELETE")
+GROUPS["video_reviews"] = t_video_reviews
 GROUPS["cover_field"] = t_cover_field
 GROUPS["one_file"] = t_one_file
 GROUPS["poses"] = t_poses

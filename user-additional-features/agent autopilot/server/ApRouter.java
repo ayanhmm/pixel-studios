@@ -45,7 +45,38 @@ final class ApRouter {
             return out;
         }
         for (Object o : order) for (Pick p : all) if (p.pm().equals(String.valueOf(o))) out.add(p);
+        if (U.truthy(s, "auto_rank")) out = ranked(job, out);
         return out;
+    }
+
+    /**
+     * (2026-12-09, Ayan: "auto" routing by job, as FreeLLMAPI's auto) with Settings → Jobs → "Order by recent success" on, the job's
+     * models are asked best first: the share of the last 20 answers each gave for this job that worked (a model with fewer than
+     * 3 answers counts as 0.5, so new ones get a turn); ties keep the owner's order.
+     */
+    static List<Pick> ranked(String job, List<Pick> in) {
+        Map<String, Object> sc = ApData.read("scores.json");
+        List<Pick> out = new ArrayList<>(in);
+        java.util.function.ToDoubleFunction<Pick> score = p -> { List<Object> l = U.list(U.map(sc.get(p.pm())).get(job)); return l.size() < 3 ? 0.5 : l.stream().filter(o -> Boolean.TRUE.equals(o) || "1".equals(String.valueOf(o)) || Double.valueOf(1.0).equals(o)).count() / (double) l.size(); };
+        out.sort((a, b) -> Double.compare(score.applyAsDouble(b), score.applyAsDouble(a)));   // stable: ties keep the owner's order
+        return out;
+    }
+
+    /** One answer's outcome for a model on a job (the last 20 kept): 1 worked, 0 didn't (its fault: a failed or wrong answer, not a limit). */
+    static void score(String pm, String job, boolean worked) {
+        synchronized (ApData.LOCK) {
+            Map<String, Object> all = ApData.read("scores.json"), m = U.map(all.get(pm));
+            List<Object> l = new ArrayList<>(U.list(m.get(job)));
+            l.add(worked ? 1 : 0);
+            while (l.size() > 20) l.remove(0);
+            m.put(job, l); all.put(pm, m);
+            ApData.write("scores.json", all, false);
+        }
+    }
+
+    /** Remembers for a week that a model can't do something (tools, vision), so it isn't asked again. */
+    static void learnCant(String pm, String what) {
+        update(pm, m -> { Map<String, Object> c = U.map(m.get("cant")); c.put(what, U.obj("until", U.now() + 7 * 24 * 3600.0, "at", U.stamp())); m.put("cant", c); });
     }
 
     static List<Pick> allPicks() {
@@ -67,6 +98,10 @@ final class ApRouter {
         if (!ApData.local(p.provider()) && !ApData.hasKey(U.str(p.provider(), "id"))) return "no key";
         if (needPictures && !U.truthy(p.model(), "vision")) return "can't see pictures";
         if (needTools && p.model().containsKey("tools") && !U.truthy(p.model(), "tools")) return "can't use tools";
+        // (2026-12-09, Ayan: know what each model can do before asking it) what an earlier refusal taught: kept for a week
+        Map<String, Object> cant = U.map(limit(p.pm()).get("cant"));
+        if (needTools && U.num(U.map(cant.get("tools")), "until") > U.now()) return "can't use tools (learned)";
+        if (needPictures && U.num(U.map(cant.get("vision")), "until") > U.now()) return "can't see pictures (learned)";
         long ctx = (long) U.num(p.model(), "context");
         Map<String, Object> lim = limit(p.pm());
         if (U.num(lim, "context") > 0) ctx = ctx > 0 ? Math.min(ctx, (long) U.num(lim, "context")) : (long) U.num(lim, "context");
@@ -126,18 +161,20 @@ final class ApRouter {
             tried = p;
             long started = System.currentTimeMillis();
             try {
-                ApLlm.Answer a = ApLlm.call(U.str(p.provider(), "style"), U.str(p.provider(), "url"), ApData.key(U.str(p.provider(), "id")), U.str(p.model(), "id"), ask, 300);
+                ApLlm.Answer a = callWithKeys(p.provider(), U.str(p.model(), "id"), ask, 300);
                 learn(p.pm(), a.headers());
                 double cost = (a.tokensIn() * U.num(p.model(), "price_in") + a.tokensOut() * U.num(p.model(), "price_out")) / 1_000_000.0;
                 ApData.addUsage(p.pm(), job, a.tokensIn() > 0 ? a.tokensIn() : tokens, a.tokensOut(), cost);
                 clearHits(p.pm());
                 String wrong = check == null ? null : check.apply(a);
-                if (wrong != null) { why.add(label(p) + ": " + wrong); continue; }
+                if (wrong != null) { score(p.pm(), job, false); why.add(label(p) + ": " + wrong); continue; }
+                score(p.pm(), job, true);
                 notes.note("served", label(p) + " · " + (System.currentTimeMillis() - started) + " ms");
                 return new Result(a, p, null, null, null);
             } catch (ApLlm.Fail f) {
                 learn(p.pm(), f.headers);
                 why.add(label(p) + ": " + reason(f));
+                if (!f.kind.equals("limit") && !f.kind.equals("auth")) score(p.pm(), job, false);
                 if (f.kind.equals("limit") && f.retryMs > 0 && f.retryMs <= SHORT_WAIT_MS) shortest = Math.min(shortest, f.retryMs);
                 switch (f.kind) {
                     case "limit" -> {
@@ -158,7 +195,8 @@ final class ApRouter {
                     default -> {   // refused, bad: try the next one
                         // (2026-12-09, found testing on FreeLLMAPI: "needs tool calling, but none of your models support tools" was asked again every turn)
                         String msg = String.valueOf(f.getMessage()).toLowerCase(java.util.Locale.ROOT);
-                        if (needTools && msg.contains("tool") && (msg.contains("support") || msg.contains("not available") || msg.contains("unsupported"))) rest(p.pm(), 6 * 60 * 60_000L, "can't use tools");
+                        if (needTools && msg.contains("tool") && (msg.contains("support") || msg.contains("not available") || msg.contains("unsupported"))) { rest(p.pm(), 6 * 60 * 60_000L, "can't use tools"); learnCant(p.pm(), "tools"); }
+                        if (needPictures && (msg.contains("image") || msg.contains("vision") || msg.contains("multimodal")) && (msg.contains("support") || msg.contains("not available") || msg.contains("unsupported") || msg.contains("does not"))) learnCant(p.pm(), "vision");
                     }
                 }
             }
@@ -170,6 +208,25 @@ final class ApRouter {
             return call(job, ask, tokens, notes, gate, paidMode, maxSwitches, check, round + 1);
         }
         return new Result(null, null, "No model could answer. " + String.join("; ", why), null, null);
+    }
+
+    /** Asks with the provider's keys in turn: one that hits its limit or is refused rests, and the next is used at once. */
+    static ApLlm.Answer callWithKeys(Map<String, Object> pv, String model, ApLlm.Ask ask, int timeout) throws ApLlm.Fail {
+        String prov = U.str(pv, "id"), style = U.str(pv, "style"), url = U.str(pv, "url");
+        List<Integer> order = ApData.keyOrder(prov);
+        if (order.size() <= 1) return ApLlm.call(style, url, ApData.key(prov), model, ask, timeout);
+        List<String> keys = ApData.keyList(prov);
+        ApLlm.Fail last = null;
+        for (int n = 0; n < order.size(); n++) {
+            int i = order.get(n);
+            try { return ApLlm.call(style, url, keys.get(i), model, ask, timeout); }
+            catch (ApLlm.Fail f) {
+                last = f;
+                if (!(f.kind.equals("limit") || f.kind.equals("auth")) || n == order.size() - 1) throw f;
+                ApData.restKey(prov, i, f.kind.equals("auth") ? 5 * 60_000L : Math.max(f.retryMs, 60_000L));
+            }
+        }
+        throw last;
     }
 
     static String reason(ApLlm.Fail f) {

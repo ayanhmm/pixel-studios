@@ -330,6 +330,7 @@ public final class Api {
         if (r == null) r = sites(q);
         if (r == null) r = Story.projectRoute(q);   // a project's common characters and places
         if (r == null) r = projects(q);
+        if (r == null) r = Reviews.route(q);   // (2026-12-09) a video's reviews: comments pinned to a time
         if (r == null) r = reels(q);
         if (r == null) r = Ideas.route(q);
         if (r == null) r = Extras.libraryRoute(q);

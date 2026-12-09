@@ -44,7 +44,7 @@
   }
   async function pollChat() {
     clearTimeout(AP.timer);
-    if (!AP.cid || !onPage() && !AP.runner) return;
+    if (!AP.cid || !onPage() && !AP.runner && !dockShown()) return;
     try {
       const want = AP.cid, c = await api("GET", `/chats/${encodeURIComponent(want)}?since=${AP.since}`);
       if (want !== AP.cid) return;   // another chat was opened meanwhile
@@ -55,7 +55,7 @@
       AP.chat = c; AP.lastState[c.id] = c.state;
       if (was && was !== c.state && c.state === "waiting") notify(`“${c.title}” needs your answer`);
       if (was === "working" && ["done", "failed", "stopped"].includes(c.state)) { notify(`“${c.title}”: ${c.status || c.state}`); loadState(false); }
-      if (fresh.length || was !== c.state) drawChat();
+      if (fresh.length || was !== c.state) { drawChat(); drawDock(); }
     } catch (e) { if (/No such chat/i.test(e.message)) { AP.cid = ""; AP.chat = null; draw(); return; } }
     const busy = AP.chat && (AP.chat.state === "working" || AP.chat.queued || AP.chat.running);
     clearTimeout(AP.timer);   // (one timer, however many polls ran)
@@ -108,6 +108,7 @@
         ${help("Tell an AI model what you want and it makes it in the studio: it reads your projects and guides, writes video documents, makes videos and builds them, with the tools you allow (⚙ Settings → Permissions). Connect models under Connections → AI agents; Settings → Jobs says which model does what, and when one runs out it switches to the next and says so here. Your keys stay on this Mac; chats are kept in the add-on's user-data.")}</div>
         <span class="row" style="gap:8px">${st.settings.paused ? `<button type="button" class="badge waiting ap-paused" data-tip="Paused (Settings → Permissions): no tool runs until you turn it back on">paused</button>` : ""}
           <span class="muted" style="font-size:12px" data-tip="Tokens and money used today, all chats, and today's caps (Usage)">${num(st.today.tokens)}${st.settings.caps?.day_tokens ? ` of ${num(st.settings.caps.day_tokens)}` : ""} tokens today${st.today.cost || st.settings.caps?.day_money ? ` · ${money(st.today.cost)}${st.settings.caps?.day_money ? ` of ${money(st.settings.caps.day_money)}` : ""}` : ""}</span>
+          <button type="button" class="small" id="ap-pin" data-tip="Pin this chat to the corner of every other page, so you can chat while you work there (▾ folds it, ✕ closes it)">📌 Pin to screen</button>
           <button type="button" class="ghost small" id="ap-settings" data-tip="Shared by every chat: which models do each job, permissions, rules and saved prompts, caps">⚙ Settings</button>
           <a class="ghost small btn-link" href="/connections/agents/providers" data-tip="Add or change the AI models Auto-pilot can use">AI agents</a></span></div></div>
       ${ready ? "" : `<div class="card ap-empty"><b>Connect a model first.</b> <span class="muted">Open Connections → AI agents, add a provider (free ones: Groq, Google AI Studio (Gemini), OpenRouter… or a model on this Mac like Ollama), paste its key and press Test.</span>
@@ -119,7 +120,8 @@
         <div class="ap-main card" id="ap-main"></div>
         <div class="ap-side card" id="ap-side"></div>
       </div></div>`;
-    $("#ap-new").onclick = () => { if (view.page === "autopilot") { history.replaceState(null, "", "/autopilot"); view = parseHash(); } AP.cid = ""; AP.chat = null; AP.log = []; AP.since = 0; prefs.apChat = ""; savePrefs(); AP.draft = drafts().new || ""; const inp = $("#ap-input"); if (inp) inp.value = AP.draft; draw(); $("#ap-input")?.focus(); };
+    $("#ap-settings").onclick = () => openSettings();
+    $("#ap-pin").onclick = () => { DOCK.open = true; saveDock(); toast("Pinned: the chat is at the bottom right of every other page"); go("home"); };
     $("#ap-settings").onclick = () => openSettings();
     $(".ap-paused") && ($(".ap-paused").onclick = () => openSettings("perm"));
     $("#ap-q").oninput = (e) => { clearTimeout(AP.qTimer); AP.qTimer = setTimeout(() => search(e.target.value), 250); };
@@ -443,6 +445,8 @@
         <ol class="ap-order">${list.map((pm, i) => { const m = models.find((x) => x.pm === pm); return `<li><span class="grow">${esc(modelLabel(pm))}${m?.paid ? ` <span class="badge waiting">paid</span>` : ""}${m && !m.ready ? ` <span class="badge error" data-tip="No key yet">no key</span>` : ""}${!m ? ` <span class="badge error">gone</span>` : ""}</span>
           <button type="button" class="ghost icon-btn small" data-mv="-1" data-i="${i}" aria-label="Move up" ${i ? "" : "disabled"}>↑</button><button type="button" class="ghost icon-btn small" data-mv="1" data-i="${i}" aria-label="Move down" ${i < list.length - 1 ? "" : "disabled"}>↓</button><button type="button" class="ghost icon-btn small" data-rm="${i}" aria-label="Take off the list">×</button></li>`; }).join("")}</ol>
         <select class="ap-add" aria-label="Add a model to ${esc(j.name)}"><option value="">＋ Add a model…</option>${models.filter((m) => !list.includes(m.pm)).map((m) => `<option value="${esc(m.pm)}">${esc(m.label)}${m.paid ? " (paid)" : m.local ? " (this Mac)" : ""}</option>`).join("")}</select></details>`; }).join("")}
+      <label class="row" style="gap:8px;margin-top:10px;align-items:flex-start"><input type="checkbox" id="ap-auto-rank" style="width:auto;margin-top:3px" ${st.settings.auto_rank ? "checked" : ""}>
+        <span>Order by recent success ${help("Instead of always asking the models in the order above, ask first the ones that worked most often for this job lately (their last 20 answers; a model with fewer than 3 counts as middling, so new ones get a turn). Limits and rests don't count against a model. Off: your order is used as it is.")}</span></label>
       <label class="row ap-hidden-page" style="gap:8px;margin-top:10px;align-items:flex-start"><input type="checkbox" id="ap-hidden-page" style="width:auto;margin-top:3px" ${st.settings.hidden_page === false ? "" : "checked"}>
         <span>Open a hidden page by itself ${help("Building a video and saving a 3D character are done by a studio page. When one waits and no Auto-pilot tab is open, the studio opens Google Chrome by itself, hidden, does it, and closes it two minutes after the last one. Off: they wait for an open Auto-pilot tab.")}
         <span class="muted" style="font-size:12px;display:block">${st.hidden_page?.open ? "Open now (it closes two minutes after its last job)." : st.hidden_page?.chrome === false ? "Google Chrome isn't installed, so jobs wait for an open tab." : esc(st.hidden_page?.problem || "")}</span></span></label>`;
@@ -450,6 +454,7 @@
   function wireJobs(box) {
     const hp = $("#ap-hidden-page", box);
     if (hp) hp.onchange = () => saveSettings({ hidden_page: hp.checked });
+    const ar = $("#ap-auto-rank", box); if (ar) ar.onchange = () => saveSettings({ auto_rank: ar.checked });
     const save = async (job, list) => {
       const jobs = { ...AP.st.settings.jobs, [job]: list };
       try { AP.st = await api("POST", "/settings", { jobs }); KEEP_JOB.add(job); redrawPanels(); } catch (e) { toast(e.message); }
@@ -663,7 +668,9 @@
           <select name="plan">${["free", "free + paid", "paid"].map((s) => `<option ${p.plan === s ? "selected" : ""}>${s}</option>`).join("")}</select></div></div>
         <label>Address</label><input name="url" value="${esc(p.url)}" required placeholder="https://…/v1">
         ${local ? `<div class="muted" style="font-size:12px;margin-top:8px">On this Mac: most local servers need no key. Paste one only if yours asks for it (FreeLLMAPI: its unified API key, copied from the FreeLLMAPI app).</div>` : ""}<label>Key${local ? " (optional)" : ""} ${help("Pasted here, kept on this Mac only (in the add-on's user-data, readable by you alone), sent only to this provider. It is never shown again, nor sent to the page, the chats or the logs.")}</label>
-        <div class="row" style="gap:6px"><input name="key" type="password" autocomplete="off" spellcheck="false" placeholder="${p.has_key ? "saved: paste a new one to replace it" : "paste your key"}">${p.has_key ? `<button type="button" class="ghost small" id="pv-nokey">Remove key</button>` : ""}</div>
+        <div class="row" style="gap:6px"><input name="key" type="password" autocomplete="off" spellcheck="false" placeholder="${p.has_key ? "paste another key to add it" : "paste your key"}"></div>
+        ${p.has_key ? `<div class="muted" style="font-size:12px;margin-top:4px">${p.key_count || 1} key${(p.key_count || 1) === 1 ? "" : "s"} saved ${help("Several keys can share the load: each is used until it hits its limit, then the next takes over at once. Paste another key and press Save to add it. Keys are never shown again.")}</div>
+          <div class="row" style="gap:4px;flex-wrap:wrap;margin-top:4px">${Array.from({ length: p.key_count || 1 }, (_, i) => `<button type="button" class="ghost small pv-rmkey" data-n="${i + 1}" data-tip="Remove key ${i + 1}" aria-label="Remove key ${i + 1}">🗑 ${i + 1}</button>`).join("")}</div>` : ""}
         ${p.keys_at && !local ? `<div class="muted" style="font-size:12px;margin-top:4px">Get a key: ${outLink(p.keys_at)}</div>` : ""}
         <label class="ap-switch" style="margin-top:10px"><input type="checkbox" name="disabled" ${p.disabled ? "checked" : ""}> Turned off (Auto-pilot doesn't use it)</label></div>
       <div class="pv-pane" data-pane="models" hidden>
@@ -681,7 +688,7 @@
       readRows();
       const body = { id: p.id || "", preset: p.preset || "", keys_at: p.keys_at || "", name: fd.get("name"), style: fd.get("style"), url: fd.get("url"), plan: fd.get("plan"), disabled: fd.get("disabled") === "on", models, last_test: p.last_test };
       const key = (fd.get("key") || "").trim();
-      if (key) body.key = key;
+      if (key) { body.key = key; if (p.has_key) body.add_key = true; }   // (2026-12-09) a key pasted for a provider that has one is added (several share the load)
       try { await api("POST", "/providers", body); await loadState(false); agentsPage(); toast(isNew ? "Added. Pick its models, then Test." : "Saved."); }
       catch (e) { toast(e.message); return false; }
     }, { cls: "wide" });
@@ -723,9 +730,9 @@
       try { const r = await api("POST", `/providers/${encodeURIComponent(p.id)}/test`, { model: $("#pv-tmodel", root).value }); p.last_test = r.test || r; $("#pv-tout", root).innerHTML = testBox(p.last_test); loadState(false); }
       catch (e) { $("#pv-tout", root).innerHTML = `<div class="err">${esc(e.message)}</div>`; }
     };
-    $("#pv-nokey", root) && ($("#pv-nokey", root).onclick = async () => {
-      if (!confirm(`Remove the saved key for ${p.name}? Auto-pilot can't use it until you paste one again.`)) return;
-      try { await api("POST", `/providers/${encodeURIComponent(p.id)}/key`, { key: "" }); p.has_key = false; await loadState(false); toast("Key removed."); provModal({ ...p, models }, "details"); } catch (e) { toast(e.message); }
+    $$(".pv-rmkey", root).forEach((b) => b.onclick = async () => {
+      if (!confirm(`Remove key ${b.dataset.n} of ${p.name}? Auto-pilot can't use it until you paste it again.`)) return;
+      try { const r = await api("POST", `/providers/${encodeURIComponent(p.id)}/key`, { remove: +b.dataset.n }); p.has_key = r.has_key; p.key_count = r.key_count; await loadState(false); toast("Key removed."); provModal({ ...p, models }, "details"); } catch (e) { toast(e.message); }
     });
     $("#pv-remove", root) && ($("#pv-remove", root).onclick = async () => {
       if (!confirm(`Remove ${p.name} and its saved key? Jobs that list its models skip them.`)) return;
@@ -735,6 +742,94 @@
   }
   const testBox = (t) => t ? `<div class="row" style="gap:8px;flex-wrap:wrap"><span class="badge ${t.ok ? "ready" : "error"}">${t.ok ? "works" : "problem"}</span><span class="muted" style="font-size:12px">${esc(fmtWhen(t.at))} · ${esc(t.model || "")} · ${t.ms} ms${t.tokens ? ` · ${t.tokens} tokens` : ""}</span></div>
     ${t.error ? `<div class="err" style="font-size:12px;margin-top:4px">${esc(t.error)}</div>` : ""}${t.preview ? `<pre class="api-test-pre">${esc(t.preview)}</pre>` : ""}` : `<span class="muted" style="font-size:12px">Not tested yet.</span>`;
+
+  // ---------------------------------------------------------------- the pinned chat (2026-12-09, Ayan: "allow pinning the agent chat to the
+  // screen so we can chat and do other things together ... collapsible as well"). A small chat panel at the bottom right of every page of
+  // the studio except Auto-pilot's own, with the chat you were in; ▾ folds it to its title bar, ✕ to a button. Open or folded is kept.
+  const ALONE = !!new URLSearchParams(location.search).get("alone") && location.pathname.startsWith("/autopilot");   // (on its own the page is Auto-pilot: no pinned chat; AP.runner is set by any visit to the page, so it can't tell)
+  const DOCK = { open: !!prefs.apDock?.open, ctx: prefs.apDock?.ctx !== false, sig: "" };
+  const saveDock = () => { prefs.apDock = { open: DOCK.open, ctx: DOCK.ctx }; savePrefs(); };
+  const dockShown = () => agentsOn() && !onPage() && !ALONE;
+  function dockWhere() {   // what's on screen: the video and scene or Final video, so "fix this" means this
+    try {
+      if (typeof RE === "undefined" || !RE.reel || view.page === "autopilot") return "";
+      const reel = reelOf(RE.reel) || null, clip = reel && (reel.clips || []).findIndex((c) => c.id === RE.sel);
+      return `(The owner is looking at video ${RE.reel}${reel ? ` “${reel.title}”` : ""}${clip >= 0 ? `, scene ${clip + 1} (${RE.sel})` : RE.sel === "final" ? ", its Final video" : ""}.)`;
+    } catch { return ""; }
+  }
+  function drawDock() {
+    let d = $("#ap-dock");
+    if (!d) { d = document.createElement("div"); d.id = "ap-dock"; d.setAttribute("role", "complementary"); d.setAttribute("aria-label", "Auto-pilot chat"); document.body.append(d); }
+    const show = agentsOn() && !onPage() && !ALONE;
+    d.hidden = !show;
+    if (!show) return;
+    const c = AP.chat, working = c && (c.state === "working" || c.queued), waiting = c && c.state === "waiting";
+    const sig = [DOCK.open, AP.cid].join("|");
+    if (!DOCK.open) {   // collapsed: the whole box becomes a small bar at the bottom right, as a website's chat does
+      d.className = "ap-dock closed";
+      d.innerHTML = `<button type="button" class="ap-dock-launch" id="apd-open" data-tip="Open the Auto-pilot chat" aria-label="Open the Auto-pilot chat"><span class="apd-ic">${working ? `<span class="ap-spin"></span>` : "🤖"}</span><span class="apd-ltitle">${esc(c?.title || "Auto-pilot")}</span>${waiting ? `<span class="apd-wait" data-tip="Waiting for your answer">●</span>` : ""}<span class="apd-up">▴</span></button>`;
+      d.dataset.sig = ""; $("#apd-open").onclick = () => { DOCK.open = true; saveDock(); if (AP.cid) pollChat(); drawDock(); };
+      return;
+    }
+    d.className = "ap-dock";
+    const status = c ? `<span class="ap-status ${esc(c.state)}">${working ? `<span class="ap-spin"></span>` : ""}${esc(c.status || c.state)}</span>` : "";
+    if (d.dataset.sig !== sig) {   // the frame is drawn again only when something about it changed: what's typed stays
+      d.dataset.sig = sig;
+      const chats = (AP.st?.chats || []);
+      d.innerHTML = `<div class="apd-bar"><span class="apd-ic">🤖</span><b class="apd-title">Auto-pilot</b><span class="apd-status"></span><span class="grow"></span>
+          <button type="button" class="apd-btn" id="apd-full" data-tip="Open the full Auto-pilot page" aria-label="Open the Auto-pilot page">⤢</button>
+          <button type="button" class="apd-btn" id="apd-min" data-tip="Collapse to the bottom of the screen" aria-label="Collapse the chat">▾</button></div>
+        <div class="apd-body">
+          <select id="apd-chat" aria-label="Chat">${chats.slice(0, 40).map((x) => `<option value="${esc(x.id)}" ${x.id === AP.cid ? "selected" : ""}>${esc(x.title || "New chat")}</option>`).join("")}<option value="" ${AP.cid ? "" : "selected"}>＋ New chat</option></select>
+          <div class="ap-log apd-log" id="apd-log"></div>
+          <label class="apd-ctx" data-tip="Adds what you're looking at (the video and scene) to each message, so “fix this” knows where"><input type="checkbox" id="apd-ctx" ${DOCK.ctx ? "checked" : ""}><span>Tell it what I'm looking at</span></label>
+          <div class="apd-input-row"><textarea id="apd-input" rows="2" placeholder="Message Auto-pilot…" aria-label="Message"></textarea>
+            <div class="apd-btns"><button type="button" class="apd-btn stop" id="apd-stop" data-tip="Stop after the step under way" aria-label="Stop" hidden>■</button><button type="button" class="apd-btn send" id="apd-send" data-tip="Send (Enter)" aria-label="Send">➤</button></div></div></div>`;
+      $("#apd-min").onclick = () => { DOCK.open = false; saveDock(); drawDock(); };
+      $("#apd-full").onclick = () => { go("autopilot", AP.cid || ""); };
+      $("#apd-chat").onchange = (e) => { openChat(e.target.value); };
+      $("#apd-ctx").onchange = (e) => { DOCK.ctx = e.target.checked; saveDock(); };
+      $("#apd-stop").onclick = () => act("stop");
+      const inp = $("#apd-input"); inp.value = AP.draft || "";
+      inp.oninput = () => { AP.draft = inp.value; setDraft(inp.value); };
+      inp.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); dockSend(); } };
+      $("#apd-send").onclick = dockSend;
+      $("#apd-log").dataset.fresh = "1";
+    }
+    $(".apd-status", d).innerHTML = status;
+    $(".apd-title", d).textContent = c?.title || "Auto-pilot";
+    $("#apd-stop") && ($("#apd-stop").hidden = !working);
+    $("#apd-send") && ($("#apd-send").disabled = !!working);
+    const lg = $("#apd-log"); if (!lg) return;
+    const atEnd = lg.dataset.fresh === "1" || lg.scrollHeight - lg.scrollTop - lg.clientHeight < 40;
+    lg.dataset.fresh = "";
+    lg.innerHTML = c ? AP.log.map(entry).join("") : `<div class="ap-hello muted">Say what you'd like made or fixed. Try “fix the open reviews on this video”.</div>`;
+    if (atEnd) lg.scrollTop = lg.scrollHeight;
+    $$("[data-copy]", lg).forEach((b) => b.onclick = () => { const l = AP.log.find((x) => x.n === +b.dataset.copy); if (l) copyToast(l.text, "Copied."); });
+    $$("details.ap-step", lg).forEach((x) => x.addEventListener("toggle", () => { const n = +x.dataset.n; x.open ? AP.openSteps.add(n) : AP.openSteps.delete(n); }));
+    $$(".ap-ask.open", lg).forEach((card) => {
+      const id = card.dataset.ap;
+      $$("[data-k]", card).forEach((f) => f.addEventListener(f.type === "checkbox" ? "change" : "input", () => { (AP.edits[id] ||= {})[f.dataset.k] = f.type === "checkbox" ? f.checked : f.value; }));
+      $("[data-reason]", card)?.addEventListener("input", (e) => { AP.reasons[id] = e.target.value; });
+      $$("[data-how]", card).forEach((b) => { if (b.classList.contains("ap-hold")) holdButton(b, () => answer(id, b.dataset.how, card)); else b.onclick = () => answer(id, b.dataset.how, card); });
+    });
+  }
+  async function dockSend() {
+    const inp = $("#apd-input"); let text = inp.value.trim(); if (!text) return;
+    text = await expandSlash(text); if (!text) return;
+    const where = DOCK.ctx ? dockWhere() : ""; if (where) text += "\n\n" + where;
+    askNotices(); $("#apd-send").disabled = true;
+    try {
+      if (!AP.cid) {
+        const c = await api("POST", "/chats", { text });
+        AP.draft = ""; setDraft(""); AP.cid = c.id; prefs.apChat = c.id; savePrefs(); AP.log = []; AP.since = 0; AP.chat = null;
+        await loadState(false); DOCK.sig = ""; $("#ap-dock").dataset.sig = ""; drawDock(); pollChat();
+      } else { await api("POST", `/chats/${encodeURIComponent(AP.cid)}/message`, { text, since: AP.since }); AP.draft = ""; setDraft(""); inp.value = ""; pollChat(); }
+    } catch (e) { toast(e.message); $("#apd-send") && ($("#apd-send").disabled = false); }
+  }
+  // the pinned chat follows the studio's pages: shown off Auto-pilot's own page, hidden on it
+  setInterval(() => { try { dockTick(); } catch (e) { console.error("pinned chat:", e); } }, 1000);
+  const dockTick = () => { const d = $("#ap-dock"), want = agentsOn() && !onPage() && !ALONE; if (!d || d.hidden === want) { if (want && !AP.st) loadState(false).then(drawDock); drawDock(); if (dockShown() && AP.cid && !AP.timer) pollChat(); } };
 
   // In the background on any page of this tab: the chat list's dots and waiting builds stay current.
   setInterval(() => { if (onPage() && !typing() && !(AP.chat && AP.chat.state === "working")) loadState(); }, 15000);

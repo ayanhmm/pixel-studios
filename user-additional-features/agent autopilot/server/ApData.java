@@ -74,13 +74,50 @@ final class ApData {
     static List<Map<String, Object>> providers() { return U.maps(read("providers.json").get("providers")); }
     static void saveProviders(List<Map<String, Object>> list) { write("providers.json", U.obj("providers", new ArrayList<Object>(list)), false); }
     static Map<String, Object> provider(String id) { for (Map<String, Object> p : providers()) if (U.str(p, "id").equals(id)) return p; return null; }
-    static String key(String providerId) { return U.str(read("keys.json"), providerId); }
-    static void setKey(String providerId, String key) {
-        Map<String, Object> k = read("keys.json");
-        if (key == null || key.isBlank()) k.remove(providerId); else k.put(providerId, key.strip());
-        write("keys.json", k, true);
+    /**
+     * (2026-12-09, Ayan: several keys per provider, as FreeLLMAPI pools them) a provider's keys: keys.json holds one text or a
+     * list; they are never sent to the page, only counted. The router uses them in turn: one that hits its limit or is refused
+     * rests (keyrest.json) and the next is used at once.
+     */
+    static List<String> keyList(String providerId) {
+        Object v = read("keys.json").get(providerId);
+        List<String> out = new ArrayList<>();
+        if (v instanceof List<?> l) { for (Object o : l) if (!String.valueOf(o).isBlank()) out.add(String.valueOf(o).strip()); }
+        else if (v != null && !String.valueOf(v).isBlank()) out.add(String.valueOf(v).strip());
+        return out;
+    }
+    static String key(String providerId) { List<String> l = keyList(providerId); return l.isEmpty() ? "" : l.get(0); }
+    static int keyCount(String providerId) { return keyList(providerId).size(); }
+    private static void putKeys(String providerId, List<String> l) {
+        synchronized (LOCK) {
+            Map<String, Object> k = read("keys.json");
+            if (l.isEmpty()) k.remove(providerId); else k.put(providerId, l.size() == 1 ? l.get(0) : new ArrayList<Object>(l));
+            write("keys.json", k, true);
+        }
+    }
+    static void setKey(String providerId, String key) { putKeys(providerId, key == null || key.isBlank() ? List.of() : List.of(key.strip())); }
+    static void addKey(String providerId, String key) {
+        List<String> l = new ArrayList<>(keyList(providerId));
+        if (key != null && !key.isBlank() && !l.contains(key.strip())) l.add(key.strip());
+        putKeys(providerId, l);
+    }
+    static void removeKey(String providerId, int index) {
+        List<String> l = new ArrayList<>(keyList(providerId));
+        if (index >= 0 && index < l.size()) l.remove(index);
+        putKeys(providerId, l);
     }
     static boolean hasKey(String providerId) { return !key(providerId).isBlank(); }
+    /** The keys to try for a call, in order: those not resting first (then the resting ones, last). Indexes into keyList. */
+    static List<Integer> keyOrder(String providerId) {
+        Map<String, Object> rest = read("keyrest.json");
+        List<Integer> live = new ArrayList<>(), tired = new ArrayList<>();
+        for (int i = 0; i < keyCount(providerId); i++) (U.num(rest, providerId + "#" + i) > U.now() ? tired : live).add(i);
+        live.addAll(tired);
+        return live;
+    }
+    static void restKey(String providerId, int index, long ms) {
+        synchronized (LOCK) { Map<String, Object> rest = read("keyrest.json"); rest.put(providerId + "#" + index, U.now() + ms / 1000.0); write("keyrest.json", rest, false); }
+    }
 
     /** A provider is "local" (on this Mac: no key needed, never paid) when its address is 127.0.0.1 / localhost. */
     static boolean local(Map<String, Object> p) {
