@@ -1,7 +1,7 @@
 {
   "id": "voice-studio",
   "name": "Voice studio",
-  "what": "Record voiceovers live, join and split takes, clean them, change the voice (pitch, echo, radio, autotune), add sound effects; edit any voice; and put effects on the voices a voice card makes. Light ffmpeg work on this Mac, no AI model.",
+  "what": "Record voiceovers live, join and split takes, clean them, change the voice (pitch, echo, radio, autotune), add sound effects; make music beds (a mood, key, tempo and instruments, on a fixed seed); edit any voice; and put effects on the voices a voice card makes. Light ffmpeg work on this Mac, no AI model.",
   "server": "pixelstudios.VoiceStudioAddOn",
   "scripts": [
     "page/voice-studio.js"

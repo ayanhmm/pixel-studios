@@ -51,3 +51,6 @@ and `versions/` (each saved file's earlier versions). `start.sh` starts the stud
 | `start.sh` | using it on its own with the studio's server |
 | `user-standalone-launch-instructions.md` | short steps for opening it on its own |
 | `user-data/` | what it keeps when used on its own (yours: not part of the project's history) |
+
+## 🎼 Music beds (2026-12-09)
+Quiet music for under a voice, made on this Mac by code (`server/MusicBeds.java`: sine waves, envelopes, a little noise and reverb; no samples, no AI model, no outside service). Pick a mood (calm, tense, epic, playful, devotional), a key, a tempo, a length (5–120 s) and instruments (tanpura, pad, flute-like lead, tabla-like drums, bass, piano); the seed makes the notes, so the same settings always give the same track (🎲 for another). ▶ Hear it, then 💾 Save to Catalog → Audios (kind music, tagged “music bed” and the mood, its settings kept). Open it from the voice studio's page (🎼 Make a music bed), Catalog → Audios → ＋ Add audio → 🎼 Music bed, or 🎼 Bed on a bed's card to change its settings (saved as a new bed). It sounds like a synthesiser: best at drone and pad beds, okay for a simple tabla loop, not for composed melodies.

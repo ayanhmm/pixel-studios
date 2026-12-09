@@ -7111,6 +7111,63 @@ def t_film_editor(ctx):
     st_, _ = call("GET", f"/api/film-editor/projects/{pid}"); assert st_ == 404
 
 
+def t_music_beds(ctx):
+    """2026-12-09 (Ayan): music beds in the voice studio: quiet music made by code from a fixed seed (the same settings,
+    the same track), moods and instruments, checked settings, saved in Catalog → Audios as kind "music" with the settings
+    kept to make it again; the page and the docs say so."""
+    import hashlib, io, wave
+    cat = ok("/api/voice-studio/music/moods", method="GET")
+    assert [m["id"] for m in cat["moods"]] == ["calm", "tense", "epic", "playful", "devotional"], cat["moods"]
+    assert cat["instruments"] == ["tanpura", "pad", "flute", "tabla", "bass", "piano"] and cat["limits"]["length"] == [5, 120], cat
+    def made(settings):
+        d = ok("/api/voice-studio/music/render", {"settings": settings})
+        st, raw = call("GET", "/" + d["url"])
+        assert st == 200 and raw[:4] == b"RIFF", (st, d)
+        return d, raw
+    d1, a = made({"mood": "calm", "length": 6, "seed": 5})
+    d2, b = made({"mood": "calm", "length": 6, "seed": 5})
+    assert hashlib.md5(a).hexdigest() == hashlib.md5(b).hexdigest(), "the same settings give the same track"
+    _, c = made({"mood": "calm", "length": 6, "seed": 6})
+    assert hashlib.md5(a).hexdigest() != hashlib.md5(c).hexdigest(), "another seed, other notes"
+    w = wave.open(io.BytesIO(a))
+    assert (w.getframerate(), w.getnchannels(), w.getsampwidth(), w.getnframes()) == (48000, 1, 2, 6 * 48000), w.getparams()
+    pcm = w.readframes(w.getnframes())
+    import array
+    xs = array.array("h"); xs.frombytes(pcm)
+    assert 0.6 < max(abs(x) for x in xs) / 32768 < 0.72, "its peak is about -3 dB"
+    assert d1["settings"] == {"mood": "calm", "key": "C", "tempo": 60, "length": 6, "instruments": ["tanpura", "pad"], "seed": 5}, d1["settings"]
+    # every mood and instrument makes a track; an instrument added changes it
+    for m in ("tense", "epic", "playful", "devotional"):
+        d, raw = made({"mood": m, "length": 5, "seed": 1})
+        assert d["settings"]["mood"] == m and abs(d["duration"] - 5) < 0.01
+    _, with_flute = made({"mood": "calm", "length": 10, "seed": 5, "instruments": ["tanpura", "pad", "flute"]})
+    _, without = made({"mood": "calm", "length": 10, "seed": 5})
+    assert with_flute != without
+    # a seed left out is drawn and given back
+    assert isinstance(ok("/api/voice-studio/music/render", {"settings": {"length": 5}})["settings"]["seed"], int)
+    for bad, why in (({"mood": "jazz"}, "mood is"), ({"key": "H"}, "key is"), ({"tempo": 10}, "tempo is"), ({"length": 4}, "length is"), ({"length": 500}, "length is"),
+                     ({"instruments": []}, "instruments is"), ({"instruments": ["kazoo"]}, "instrument is"), ({"seed": -1}, "seed is"), ({"seed": 1.5}, "seed is"), ({"colour": 1}, "not")):
+        st, e = call("POST", "/api/voice-studio/music/render", {"settings": bad})
+        assert st == 400 and why in e["error"], (bad, st, e)
+    # saved in Catalog → Audios, its settings kept
+    saved = ok("/api/voice-studio/music/save", {"settings": {"mood": "devotional", "length": 8, "seed": 11}, "name": "TEST bed", "tags": ["temple"]})["audio"]
+    try:
+        assert saved["kind"] == "music" and saved["music"]["mood"] == "devotional" and saved["music"]["seed"] == 11 and abs(saved["duration"] - 8) < 0.1, saved
+        assert saved["tags"][:2] == ["music bed", "devotional"] and "temple" in saved["tags"], saved["tags"]
+        assert next(x for x in state()["audio"] if x["id"] == saved["id"])["music"]["key"] == "F"
+        for body in ({"settings": {}, "name": ""}, {"settings": {"mood": "x"}, "name": "TEST bad"}, {"settings": {}, "name": "x" * 81}, {"settings": {}, "name": "TEST bad", "tags": ["x" * 80]}):
+            assert call("POST", "/api/voice-studio/music/save", body)[0] == 400, body
+    finally:
+        ok(f"/api/audio/{saved['id']}", method="DELETE")
+    # the page and the docs
+    vs = (ROOT / "user-additional-features" / "voice studio" / "page" / "voice-studio.js").read_text()
+    for part in ("async function musicBed(", "voice-studio/music/render", "voice-studio/music/save", "mb-hear", "vsp-music", "music: musicBed"):
+        assert part in vs, part
+    app = (ROOT / "static" / "app.js").read_text()
+    assert '["music", "🎼 Music bed"]' in app and "au-bed" in app
+    assert "MusicBeds" in (ROOT / "user-additional-features" / "voice studio" / "server" / "VoiceStudio.java").read_text()
+
+
 def t_voice_studio_dec8(ctx):
     """2026-12-08 (Ayan): the voice studio's own voices (named Voice and Clean settings, in the Voice tab's dropdown:
     added, renamed, changed, deleted, checked like a voice card's effects) and lyrics on a voice not for a scene (kept on
@@ -8411,7 +8468,7 @@ GROUPS = {"clips_dec8": t_clips_dec8, "to_project": t_to_project, "step_names": 
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
           "saving": t_saving, "outline": t_outline, "inbox": t_inbox,
-          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide, "guides": t_guides, "review_fixes": t_review_fixes, "examples_kept": t_examples_kept, "review_fixes_2": t_review_fixes_2, "damaged_scene": t_damaged_scene, "review_fixes_3": t_review_fixes_3, "review_fixes_4": t_review_fixes_4, "page_checks": t_page_checks, "studio_requests_dec2": t_studio_requests_dec2, "voice_studio": t_voice_studio, "voice_studio_dec8": t_voice_studio_dec8, "film_editor": t_film_editor, "film_editor_review": t_film_editor_review, "film_editor_tracks": t_film_editor_tracks, "video_doc_voices": t_video_doc_voices, "variants": t_variants, "variants_migrate": t_variants_migrate, "faces": t_faces, "faces_migrate": t_faces_migrate, "addons": t_addons, "publishing_addon": t_publishing_addon, "watermarks_addon": t_watermarks_addon, "addons_3d": t_addons_3d, "movement_types": t_movement_types, "tool_only": t_tool_only,
+          "youtube-add": t_youtube_add, "clipping": t_clipping, "layout": t_layout, "versions": t_versions, "brand": t_brand, "editing": t_editing, "schedule": t_schedule, "media": t_media, "defaults": t_defaults, "cuts": t_cuts, "limits": t_limits, "story": t_story, "backup": t_backup, "round4": t_round4, "round5": t_round5, "scenes": t_scenes, "templates": t_templates, "openverse": t_openverse, "local_models": t_local_models, "template_spec": t_template_spec, "svg_images": t_svg_images, "import": t_import, "queue": t_queue, "project_import": t_project_import, "morphs": t_morphs, "video_import": t_video_import, "transparency": t_transparency, "videos": t_videos, "commons": t_commons, "lottie": t_lottie, "instructions": t_instructions, "bin": t_bin, "media_details": t_media_details, "generate": t_generate, "import_gen": t_import_gen, "round_1130": t_round_1130, "round_1130b": t_round_1130b, "round_1130c": t_round_1130c, "round_1130d": t_round_1130d, "round_1130e": t_round_1130e, "round_1130f": t_round_1130f, "round_1130g": t_round_1130g, "round_1130h": t_round_1130h, "round_1130i": t_round_1130i, "cleanup": t_cleanup, "failed_builds": t_failed_builds, "route_limits": t_route_limits, "golden_f2": t_golden_f2, "import_fixes": t_import_fixes, "fit_fields": t_fit_fields, "move_sfx_elements": t_move_sfx_elements, "card_lengths": t_card_lengths, "elements_components": t_elements_components, "keys_actions": t_keys_actions, "compile_stall": t_compile_stall, "overlaps_crop": t_overlaps_crop, "compile_stuck": t_compile_stuck, "faces": t_faces, "desk_edit": t_desk_edit, "carry": t_carry, "camera_when": t_camera_when, "library_tags": t_library_tags, "scene_elements": t_scene_elements, "element_carry": t_element_carry, "own_only": t_own_only, "off_screen": t_off_screen, "cast_hide": t_cast_hide, "guides": t_guides, "review_fixes": t_review_fixes, "examples_kept": t_examples_kept, "review_fixes_2": t_review_fixes_2, "damaged_scene": t_damaged_scene, "review_fixes_3": t_review_fixes_3, "review_fixes_4": t_review_fixes_4, "page_checks": t_page_checks, "studio_requests_dec2": t_studio_requests_dec2, "voice_studio": t_voice_studio, "voice_studio_dec8": t_voice_studio_dec8, "music_beds": t_music_beds, "film_editor": t_film_editor, "film_editor_review": t_film_editor_review, "film_editor_tracks": t_film_editor_tracks, "video_doc_voices": t_video_doc_voices, "variants": t_variants, "variants_migrate": t_variants_migrate, "faces": t_faces, "faces_migrate": t_faces_migrate, "addons": t_addons, "publishing_addon": t_publishing_addon, "watermarks_addon": t_watermarks_addon, "addons_3d": t_addons_3d, "movement_types": t_movement_types, "tool_only": t_tool_only,
           # code review 2026-12-08 fixes: last, so the older-data checks (migration) still run first
           "rv7": t_rv7, "rv8": t_rv8, "rv9": t_rv9, "rv10": t_rv10, "rv11": t_rv11, "rv12": t_rv12, "rv15": t_rv15, "rv17": t_rv17, "rv18": t_rv18, "rv19": t_rv19, "rv21": t_rv21, "rv22": t_rv22, "rv24": t_rv24, "rv25": t_rv25, "rv26": t_rv26, "rv27": t_rv27}
 

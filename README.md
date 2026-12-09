@@ -1669,3 +1669,5 @@ pictures (Movements, variants, scenes).
 **More covers per video** (2026-12-09): the cover maker keeps a Main cover and up to 10 named extra covers on a video (`cover`, `covers`); Branding → YouTube thumbnail shows each and uses one as the thumbnail.
 
 **Character sheet** (2026-12-09): 🎭 Sheet on a jointed character's default variant card adds its expressions if missing (movable face parts), makes a Side view variant, and shows Happy, Sad, Angry and the side view as a sheet, so a cast looks the same in every video.
+
+**🎼 Music beds** (2026-12-09, voice studio add-on): quiet music made on this Mac by code from a mood, key, tempo, length, instruments and a seed (same settings, same track); ▶ Hear it, 💾 Save to Catalog → Audios (kind music, its settings kept). From the voice studio page, Catalog → Audios → ＋ Add audio → 🎼 Music bed, or 🎼 Bed on a bed's card. A synthesiser: best at drone and pad beds.

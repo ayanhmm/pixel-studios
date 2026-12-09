@@ -544,22 +544,97 @@ function voiceEffectsDialog(card, done) {
   vsLoadMine(root);
 }
 
+// ------------------------------------------------------------ 🎼 Music beds (2026-12-09, asked by Ayan)
+// Quiet music under narration, made by code on this Mac from a fixed seed (the same settings always give the same track):
+// a mood, a key, a tempo, a length and the instruments. Best at ambient and drone beds (tanpura and pad) and simple
+// rhythmic ones (tabla and bass); it sounds like a synthesiser, not a recording. GET/POST voice-studio/music/…
+const MB = { moods: null };
+const MB_INS = { tanpura: ["🪕", "Tanpura drone"], pad: ["🎹", "Soft pad"], flute: ["🪈", "Flute-like lead"], tabla: ["🥁", "Tabla-like drums"], bass: ["🎸", "Bass"], piano: ["🎹", "Piano"] };
+async function mbLoad() {
+  if (!MB.moods) MB.moods = await fetch("/api/voice-studio/music/moods").then((r) => r.json()).catch(() => null);
+  return MB.moods;
+}
+async function musicBed(opts = {}) {
+  const cat = await mbLoad();
+  if (!cat) { toast("The music beds can't be reached: is the voice studio add-on running?"); return; }
+  const first = cat.moods.find((m) => m.id === opts.start?.mood) || cat.moods[0];
+  const st = { mood: first.id, key: first.key, tempo: first.tempo, length: 30, instruments: [...first.instruments], seed: Math.floor(Math.random() * 1e9), ...(opts.start || {}) };
+  let heard = "";
+  const mood = () => cat.moods.find((m) => m.id === st.mood);
+  modal(`<h2>🎼 A music bed${opts.title ? ` ${esc(opts.title)}` : ""}</h2>
+    <div class="muted" style="font-size:13px;margin-bottom:8px">Quiet music for under a voice, made on this Mac by code: no download, no AI model, no copyright. Same settings, same track. It is a synthesiser: best at slow drone and pad beds, okay for a simple tabla loop; don't expect a composed tune.</div>
+    <div class="row" style="gap:6px;flex-wrap:wrap" data-nodirty>${cat.moods.map((m) => `<button type="button" class="tog mb-mood" data-m="${esc(m.id)}" aria-pressed="false" data-tip="${esc(m.about)}">${esc(m.name)}</button>`).join("")}</div>
+    <div class="muted mb-about" style="font-size:12px;margin:4px 0 8px"></div>
+    <div class="row" style="gap:12px;flex-wrap:wrap;align-items:end">
+      <label>Key<br><select class="mb-key">${cat.keys.map((k) => `<option>${esc(k)}</option>`).join("")}</select></label>
+      <label>Tempo (bpm)<br><input type="number" class="mb-tempo" min="${cat.limits.tempo[0]}" max="${cat.limits.tempo[1]}" style="width:84px"></label>
+      <label>Length (seconds)<br><input type="number" class="mb-length" min="${cat.limits.length[0]}" max="${cat.limits.length[1]}" style="width:84px" data-tip="How long the track is (5 to 120). Make it as long as the video, or a little longer: it fades out at the end"></label>
+      <label>Seed<br><span class="row" style="gap:4px"><input type="number" class="mb-seed" min="0" max="2147483647" style="width:120px"><button type="button" class="ghost small mb-dice" data-tip="Another track with the same settings: a new seed changes the notes">🎲</button></span></label></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin:10px 0">${cat.instruments.map((i) => `<button type="button" class="tog small mb-ins" data-i="${esc(i)}" aria-pressed="false">${MB_INS[i]?.[0] || "🎵"} ${esc(MB_INS[i]?.[1] || i)}</button>`).join("")}</div>
+    <div class="row" style="gap:8px;align-items:center"><button type="button" class="mb-hear">▶ Hear it</button><span class="muted mb-state" style="font-size:12px"></span></div>
+    <audio class="mb-audio" controls style="width:100%;margin-top:8px" hidden></audio>
+    <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:180px">Name<br><input class="mb-name" maxlength="80" style="width:100%" value="${esc(opts.name || "")}"></label>
+      <label style="flex:1;min-width:160px">Tags<br><input class="mb-tags" maxlength="200" placeholder="e.g. temple, night" style="width:100%"></label>
+      <button type="button" class="mb-save">💾 Save to Catalog → Audios</button></div>`, () => true, { cls: "wide", nodirty: true });
+  const root = $("#modal-body"), $$$ = (q) => root.querySelector(q);
+  const paint = () => {
+    $$(".mb-mood", root).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.m === st.mood)));
+    $$(".mb-ins", root).forEach((b) => b.setAttribute("aria-pressed", String(st.instruments.includes(b.dataset.i))));
+    $$$(".mb-about").textContent = mood().about;
+    $$$(".mb-key").value = st.key; $$$(".mb-tempo").value = st.tempo; $$$(".mb-length").value = st.length; $$$(".mb-seed").value = st.seed;
+    if (!$$$(".mb-name").value || $$$(".mb-name").dataset.auto === "1") { $$$(".mb-name").value = `${mood().name} bed`; $$$(".mb-name").dataset.auto = "1"; }
+  };
+  $$(".mb-mood", root).forEach((b) => b.onclick = () => { const m = cat.moods.find((x) => x.id === b.dataset.m); Object.assign(st, { mood: m.id, key: m.key, tempo: m.tempo, instruments: [...m.instruments] }); heard = ""; paint(); });
+  $$(".mb-ins", root).forEach((b) => b.onclick = () => { const i = b.dataset.i, on = st.instruments.includes(i); if (on && st.instruments.length === 1) { toast("A bed needs at least one instrument."); return; } st.instruments = on ? st.instruments.filter((x) => x !== i) : [...st.instruments, i]; heard = ""; paint(); });
+  $$$(".mb-key").onchange = (e) => { st.key = e.target.value; heard = ""; };
+  $$$(".mb-tempo").onchange = (e) => { st.tempo = Math.max(cat.limits.tempo[0], Math.min(cat.limits.tempo[1], Number(e.target.value) || mood().tempo)); heard = ""; paint(); };
+  $$$(".mb-length").onchange = (e) => { st.length = Math.max(cat.limits.length[0], Math.min(cat.limits.length[1], Number(e.target.value) || 30)); heard = ""; paint(); };
+  $$$(".mb-seed").onchange = (e) => { st.seed = Math.max(0, Math.min(2147483647, Math.floor(Number(e.target.value) || 0))); heard = ""; };
+  $$$(".mb-dice").onclick = () => { st.seed = Math.floor(Math.random() * 1e9); heard = ""; paint(); };
+  $$$(".mb-name").oninput = (e) => { e.target.dataset.auto = "0"; };
+  $$$(".mb-hear").onclick = async (e) => {
+    e.target.disabled = true; $$$(".mb-state").textContent = "Making it…";
+    const d = await call("POST", "voice-studio/music/render", { settings: st }).catch(() => null);
+    e.target.disabled = false; $$$(".mb-state").textContent = "";
+    if (!d || !root.isConnected) return;
+    const au = $$$(".mb-audio"); au.hidden = false; au.src = "/" + d.url + "?t=" + Date.now(); au.play().catch(() => {});
+    heard = JSON.stringify(st); $$$(".mb-state").textContent = `${Math.round(d.duration)} s, ready`;
+  };
+  $$$(".mb-save").onclick = async (e) => {
+    const name = $$$(".mb-name").value.trim();
+    if (!name) { toast("Give the bed a name first."); $$$(".mb-name").focus(); return; }
+    e.target.disabled = true;
+    const d = await call("POST", "voice-studio/music/save", { settings: st, name, tags: $$$(".mb-tags").value.split(",").map((t) => t.trim()).filter(Boolean) }).catch(() => null);
+    if (!d) { e.target.disabled = false; return; }
+    toast(`“${name}” is in Catalog → Audios (a ${mood().name.toLowerCase()} music bed)`);
+    MODAL.dirty = false; $("#modal").close(); opts.saved?.();
+  };
+  paint();
+}
+
 // Its own page, /addon/voice-studio (2026-12-03): in the studio, or on its own with start.sh (Ayan: "a completely
 // start.sh based app": no separate page). A new voice, and the voices made here (Catalog → Audios, "user recording").
 function voiceStudioPage(main) {
   const mine = (S.audio || []).filter((a) => (a.tags || []).includes("user recording")).sort((a, b) => String(b.created || "").localeCompare(String(a.created || "")));
+  const beds = (S.audio || []).filter((a) => a.music).sort((a, b) => String(b.created || "").localeCompare(String(a.created || "")));
   const alone = document.documentElement.classList.contains("alone");
-  main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🎙 Voice studio</h2><button type="button" class="vsp-new">🎙 Record a new voice</button></div>
+  main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🎙 Voice studio</h2><span class="row" style="gap:6px"><button type="button" class="vsp-new">🎙 Record a new voice</button><button type="button" class="ghost vsp-music" data-tip="Quiet music for under a voice, made on this Mac by code">🎼 Make a music bed</button></span></div>
     <div class="muted" style="margin-top:6px">Record a voice live, take after take; join, split and trim the takes; clean them, change the voice, autotune it, add fades and sound effects. Everything runs on this Mac. ${alone ? "What you save is kept in this folder's user-data/ (its Catalog → Audios)." : "What you save goes to Catalog → Audios."}</div></div>
     <div class="card"><div class="row" style="gap:8px"><h3 style="margin:0">Your voices</h3><span class="muted">${mine.length}</span></div>
     ${mine.length ? mine.map((a) => `<div class="row vsp-row" style="gap:12px;padding:8px 0;border-top:1px solid var(--line)"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.name)}</b><span class="muted">${secs(a.duration)} s</span>
       <audio controls preload="none" src="${esc(audUrl(a))}" style="height:32px"></audio><button type="button" class="ghost small vsp-edit" data-aud="${esc(a.id)}">🎙 Edit</button></div>${a.lyrics ? `<div class="muted vsp-lyr" style="font-size:12px;margin:-4px 0 6px">📜 ${esc(short(a.lyrics.replace(/\s+/g, " "), 140))}${a.words?.length ? ` · ${a.words.length} words timed` : ""}</div>` : ""}`).join("")
-      : `<div class="muted">Nothing saved yet: 🎙 Record a new voice, then 💾 Save.</div>`}</div>`;
+      : `<div class="muted">Nothing saved yet: 🎙 Record a new voice, then 💾 Save.</div>`}</div>
+    <div class="card"><div class="row" style="gap:8px"><h3 style="margin:0">Your music beds</h3><span class="muted">${beds.length}</span></div>
+    ${beds.length ? beds.map((a) => `<div class="row vsp-row" style="gap:12px;padding:8px 0;border-top:1px solid var(--line)"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.name)}</b><span class="muted">${esc(a.music.mood)} · ${esc(a.music.key)} · ${secs(a.duration)} s</span>
+      <audio controls preload="none" src="${esc(audUrl(a))}" style="height:32px"></audio><button type="button" class="ghost small vsp-bed" data-aud="${esc(a.id)}" data-tip="Open its settings to change them: saved as a new bed, this one stays">🎼 Change</button></div>`).join("")
+      : `<div class="muted">None yet: 🎼 Make a music bed.</div>`}</div>`;
   const back = () => { refresh(true); };
+  $(".vsp-music", main).onclick = () => musicBed({ saved: back });
   $(".vsp-new", main).onclick = () => voiceStudio({ title: "a new voice", script: "", target: null, name: "My voice", saved: back });
+  $$(".vsp-bed", main).forEach((b) => b.onclick = () => { const a = audioOf(b.dataset.aud); musicBed({ start: a.music, name: `${short(a.name, 60)} (changed)`, title: `(a new bed; “${short(a.name, 40)}” stays)`, saved: back }); });
   $$(".vsp-edit", main).forEach((b) => b.onclick = () => { const a = audioOf(b.dataset.aud);
     voiceStudio({ title: `“${short(a.name, 50)}” (a new voice; this one stays)`, script: "", target: null, name: `${short(a.name, 60)} (edited)`, start: [{ audio: a.id }], saved: back }); });
 }
 
 // What the studio's page calls (2026-12-03)
-ADDONS["voice-studio"] = { open: voiceStudio, effectsDialog: voiceEffectsDialog, summary: vsFxSummary, page: voiceStudioPage };
+ADDONS["voice-studio"] = { open: voiceStudio, music: musicBed, effectsDialog: voiceEffectsDialog, summary: vsFxSummary, page: voiceStudioPage };
