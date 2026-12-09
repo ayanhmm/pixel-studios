@@ -31,7 +31,7 @@ def tracked():
         rel = p.relative_to(ROOT)
         if any(part in SKIP_DIRS for part in rel.parts[:-1]) or not p.is_file():
             continue
-        if p.name == ".DS_Store" or p.suffix == ".pyc" or rel.parts[0] in SKIP_DIRS:
+        if p.name == ".DS_Store" or p.suffix == ".pyc" or p.name.endswith(".index.json") or rel.parts[0] in SKIP_DIRS:   # .index.json: the drawing desk writes them beside its packs
             continue
         out.append(rel.as_posix())
     return sorted(out)

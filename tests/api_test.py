@@ -468,6 +468,13 @@ def own_for(base, pics=(), els=()):
         ok(f"/api/reels/{rid}", {"elements": have + [{"name": f"own {len(have) + k}", **{a: b for a, b in e.items() if a in ("element", "image")}} for k, e in enumerate(els)]})
 
 
+def free_port():
+    """A port nothing listens on now (the system picks it), for a second studio a test starts beside its own."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sk:
+        sk.bind(("127.0.0.1", 0))
+        return sk.getsockname()[1]
+
+
 def new_reel(project, title, prompts=("a",), **extra):
     return ok("/api/reels", {"project_id": project, "title": title, "prompts": list(prompts), **extra})
 
@@ -2086,7 +2093,7 @@ def t_backup(ctx):
         st, _ = call("POST", "/api/backup/inspect", raw=b"not a zip", headers={"X-Filename": "x.zip"})
         assert st == 400
         st, ins = call("POST", "/api/backup/inspect", raw=zipbytes, headers={"X-Filename": "backup.zip"})
-        assert st == 200 and ins["projects"] == [{"id": p["id"], "name": "Backup Test", "exists": False}] and ins["videos"] == 1, ins
+        assert st == 200 and ins["projects"] == [{"id": p["id"], "name": "Backup Test", "exists": False, "videos": 1, "new_videos": 1}] and ins["scope"] == "projects" and ins["videos"] == 1, ins
         assert ins["connections"] is True and ins["connections_count"]["instagram"] == n_ig and (data / "work" / "exports" / ".incoming" / f"{ins['token']}.zip").exists()
         st, e = call("POST", "/api/backup/import", {"token": ins["token"], "connections": True, "passphrase": "wrong horse 123"})
         assert st == 400 and e["error"] == "That passphrase doesn't open the sign-ins.", e
@@ -6231,6 +6238,36 @@ def t_addons(ctx):
     sh = byname["characters.json"]["categories"][0]["shapes"][0]
     assert sh["svg"].startswith("<svg") and "data-desk-layer" in sh["svg"], sh
     assert sum(len(c["shapes"]) for p in pk["packs"] for c in p["categories"]) >= 160
+    # (2026-12-09, Ayan: "add index files with each pack") an index per pack, kept beside it, not itself a pack; shapes by
+    # name; a character put together from pieces on the rig, jointed, recoloured, face under the hair
+    ix = call("GET", "/api/drawing-desk/packs/index")[1]["packs"]   # every pack, names only: one short answer
+    assert {p["pack"] + ".json" for p in ix} == set(byname) and len(json.dumps(ix)) < 12000, [p["pack"] for p in ix]
+    assert "Bun" in next(c for c in next(p for p in ix if p["pack"] == "characters")["categories"] if c["name"] == "Hair")["shapes"]
+    one = call("GET", "/api/drawing-desk/packs/index?pack=characters")[1]   # one pack: layers and colours
+    hair = next(c for c in one["categories"] if c["name"] == "Hair")
+    assert any(s["name"] == "Bun" and s["layers"] and s["colors"] for s in hair["shapes"]), hair
+    assert call("GET", "/api/drawing-desk/packs/index?pack=nope")[0] == 404
+    assert (ROOT / "user-additional-features/drawing desk/user-readymade-shapes/characters.index.json").is_file()
+    assert "characters.index.json" not in {p["file"] for p in call("GET", "/api/drawing-desk/packs")[1]["packs"]}, "an index isn't a pack"
+    got = call("GET", "/api/drawing-desk/shapes?pack=characters&category=Hair&names=" + urllib.parse.quote("Bun|Nope"))[1]
+    assert [x["name"] for x in got["shapes"]] == ["Bun"] and got["missing"] == ["Nope"] and "<svg" in got["shapes"][0]["svg"], got
+    bad = call("GET", "/api/drawing-desk/shapes?pack=characters&category=Hair&names=Nope")
+    assert bad[0] == 404 and "Ponytail" in json.dumps(bad[1]), "a wrong name gets the real names"
+    pcs = [{"pack": "characters", "category": c, "shape": n} for c, n in (("Hair", "Bun"), ("Faces", "Round"), ("Eyes", "Shiny"), ("Mouths (closed)", "Smile"),
+           ("Mouths (open, talking)", "Open"), ("Bodies", "Kurta"), ("Arms (both)", "Long sleeves"), ("Legs (both)", "Trousers"), ("Held items (right hand)", "Book"))]
+    pcs[0]["colors"] = {"#b9b9b9": "#b8b8b8"}
+    cm = call("POST", "/api/drawing-desk/compose", {"kind": "character", "name": "x", "jointed": True, "save": False, "pieces": pcs})[1]
+    svg = cm["svg"]
+    for part in ("ps-head", "ps-eyes", "ps-mouth-closed", "ps-mouth-open", "ps-arm-l", "ps-forearm-l", "ps-arm-r", "ps-forearm-r", "ps-held", "ps-leg-l", "ps-shin-l", "ps-leg-r", "ps-shin-r"):
+        assert f'id="{part}"' in svg, part
+    assert "#b8b8b8" in svg and svg.index('fill="#e3ad78"') < svg.index("#b8b8b8"), "recoloured, the face under the hair"
+    assert svg.index('id="ps-forearm-r"') < svg.index('id="ps-held"') < svg.index('id="ps-head"'), "the held item rides on the forearm"
+    assert call("POST", "/api/drawing-desk/compose", {"kind": "character", "pieces": [{"pack": "characters", "category": "Hair", "shape": "Nope"}]})[0] == 400
+    half = call("POST", "/api/drawing-desk/compose", {"kind": "character", "pieces": pcs[:2] + [{"pack": "characters", "category": "Hair", "shape": "Nope"}]})
+    assert half[0] == 400 and "Nothing saved" in json.dumps(half[1]), "a wrong piece isn't left out quietly"
+    sc = call("POST", "/api/drawing-desk/compose", {"kind": "scene", "name": "AP compose place", "pieces": [{"pack": "backgrounds", "category": "Skies", "shape": "Day sky"}, {"pack": "backgrounds", "category": "Ground and water", "shape": "Grass"}]})
+    assert sc[0] == 200 and sc[1]["id"].startswith("img-") and "place" in sc[1]["tags"], sc
+    call("DELETE", f"/api/images/{sc[1]['id']}")
     # an add-on's page script declares nothing the studio's page already does (one page, one global scope)
     top = lambda t: set(re.findall(r"^(?:const|let|var|function|async function|class)\s+([A-Za-z_$][\w$]*)", t, re.M))
     core = top((ROOT / "static" / "app.js").read_text())
@@ -6434,7 +6471,7 @@ def t_publishing_addon(ctx):
         assert st == 200 and (data / d["thumb"]["file"]).exists(), (st, d)
 
     def absent(port, data, s):
-        assert [a["id"] for a in s["addons"]] == ["agent-autopilot"] and "youtube_client" not in s, s["addons"]
+        assert [a["id"] for a in s["addons"] if not a["id"].startswith("autopilot-")] == ["agent-autopilot"] and "youtube_client" not in s, s["addons"]
         came_due(port, r["id"], "youtube", yt, NO_PUBLISH)
         came_due(port, r2["id"], "instagram", ig, NO_PUBLISH)
         on_disk = json.loads((data / "work" / "reels" / folder / "publish" / "youtube" / f"{yt}.json").read_text())
@@ -6467,7 +6504,7 @@ def t_publishing_addon(ctx):
     def only(here, there, here_id, there_id, here_rid, there_rid):
         def check(port, data, s):
             on = {a["id"] for a in s["addons"] if not a.get("problem")}
-            assert on == {"agent-autopilot", "publishing", "publishing-" + here}, on
+            assert {x for x in on if not x.startswith("autopilot-")} == {"agent-autopilot", "publishing", "publishing-" + here}, on
             assert ("youtube_client" in s) == (here == "youtube")
             assert "connected" in next(a for a in s["accounts"][here] if a["id"] == here_id)
             assert "connected" not in next(a for a in s["accounts"][there] if a["id"] == there_id)
@@ -6592,7 +6629,7 @@ def t_watermarks_addon(ctx):
         return json.loads((d.joinpath(*more) if more else d / "reel.json").read_text())
 
     def absent(port, data, s):
-        assert [a["id"] for a in s["addons"]] == ["agent-autopilot"], s["addons"]
+        assert [a["id"] for a in s["addons"] if not a["id"].startswith("autopilot-")] == ["agent-autopilot"], s["addons"]
         assert {mark, waiting} <= {w["id"] for w in s["watermarks"]} and s["watermark_folders"] == [] and s["watermark_fonts"], s["watermarks"]
         before = saved_files()
         for method, path, body in (("GET", "/api/watermarks", None), ("POST", "/api/watermarks", {"name": "x"}), ("POST", f"/api/watermarks/{mark}", {}),
@@ -6662,7 +6699,7 @@ def t_watermarks_addon(ctx):
         (inbox / "for-the-mark.png").unlink()
 
     def back(port, data, s):
-        assert {"watermarks", "agent-autopilot"} == {a["id"] for a in s["addons"] if not a.get("problem")} and "Addon folder" in s["watermark_folders"], s["addons"]
+        assert {"watermarks", "agent-autopilot"} == {a["id"] for a in s["addons"] if not a.get("problem") and not a["id"].startswith("autopilot-")} and "Addon folder" in s["watermark_folders"], s["addons"]
         v = on(port, f"/api/reels/{marked['id']}")
         assert v["final_stale"] is True and v["phase"] == "in progress" and "Rebuild" in v["no_watermark"], (v["phase"], v.get("no_watermark"))
         assert on(port, f"/api/reels/{plain['id']}")["phase"] == "ready"
@@ -7851,6 +7888,469 @@ def t_rv27(ctx):
 
 
 
+# ---------------------------------------------------------------- Auto-pilot (2026-12-08): the agent autopilot add-on's chats
+AP_LOCAL = free_port()   # (2026-12-09) ports the system picks: fixed ones clashed when two sessions ran the suite at once
+AP_REMOTE = next(p for p in iter(free_port, None) if p != AP_LOCAL)   # stand-in models: one "on this Mac", one acting as a paid online provider (PIXEL_STUDIOS_AUTOPILOT_REMOTE_PORTS)
+
+
+class FakeLlm(_Base):
+    """A stand-in AI provider answering in the OpenAI, Anthropic and Gemini shapes. Each server's queue holds the next
+    answers: {text?, calls?: [{name, args}], status?, headers?}; with nothing queued it says OK. Every request is kept."""
+    QUEUES, LOGS = {AP_LOCAL: [], AP_REMOTE: []}, {AP_LOCAL: [], AP_REMOTE: []}
+
+    def do_GET(self):
+        if self.path.endswith("/models"):
+            return self.send({"data": [{"id": "fake-small"}, {"id": "fake-big"}], "models": [{"name": "models/fake-gem", "supportedGenerationMethods": ["generateContent"]}]})
+        self.send({"error": "no"}, 404)
+
+    def do_POST(self):
+        port = self.server.server_address[1]
+        body = json.loads(self.body() or b"{}")
+        FakeLlm.LOGS[port].append({"path": self.path, "headers": {k.lower(): v for k, v in self.headers.items()}, "body": body})
+        q = FakeLlm.QUEUES[port]
+        r = q.pop(0) if q else {"text": "OK"}
+        if r.get("status"):
+            return self.send(r.get("body", {"error": {"message": "scripted error"}}), r["status"], r.get("headers"))
+        calls, n = r.get("calls", []), len(FakeLlm.LOGS[port])
+        if self.path.endswith("/chat/completions"):
+            msg = {"role": "assistant", "content": r.get("text", "")}
+            if calls:
+                msg["tool_calls"] = [{"id": f"call_{n}_{i}", "type": "function", "function": {"name": c["name"], "arguments": json.dumps(c.get("args", {}))}} for i, c in enumerate(calls)]
+            return self.send({"choices": [{"message": msg}], "usage": {"prompt_tokens": 100, "completion_tokens": 10}}, 200, r.get("headers"))
+        if self.path.endswith("/messages"):
+            content = [{"type": "thinking", "thinking": "", "signature": "sig"}] + ([{"type": "text", "text": r["text"]}] if r.get("text") else [])
+            content += [{"type": "tool_use", "id": f"toolu_{n}_{i}", "name": c["name"], "input": c.get("args", {})} for i, c in enumerate(calls)]
+            return self.send({"content": content, "stop_reason": "tool_use" if calls else "end_turn", "usage": {"input_tokens": 90, "output_tokens": 9}}, 200, r.get("headers"))
+        if ":generateContent" in self.path:
+            parts = ([{"text": r["text"]}] if r.get("text") else []) + [{"functionCall": {"name": c["name"], "args": c.get("args", {})}} for c in calls]
+            return self.send({"candidates": [{"content": {"role": "model", "parts": parts}}], "usageMetadata": {"promptTokenCount": 80, "candidatesTokenCount": 8}}, 200, r.get("headers"))
+        self.send({"error": "no route"}, 404)
+
+
+def _ap_script(port, replies):
+    FakeLlm.QUEUES[port][:] = replies
+    FakeLlm.LOGS[port].clear()
+
+
+def _ap_wait(cid, done=("done", "waiting", "stopped", "failed")):
+    return wait(lambda: (lambda c: c if c["state"] in done and not c.get("running") and not c.get("queued") else None)(ok(f"/api/autopilot/chats/{cid}", method="GET")), f"chat {cid}", 30)
+
+
+def _ap_open(c):
+    return [a for a in c["approvals"] if a["state"] == "open"]
+
+
+def t_autopilot(ctx):
+    """Auto-pilot (2026-12-08): providers (keys go in, never out), Test and model lists, the tool loop in all three API
+    shapes, a limit moving to the next model with a note, the paid-model question, Ask me / Never permissions, caps,
+    drafts → a made video, a build handed to an open page (claimed once), a denied delete, Revert, rename and delete."""
+    if not _addon("agent-autopilot"):
+        return
+    for port in (AP_LOCAL, AP_REMOTE):
+        if not getattr(FakeLlm, f"up{port}", False):
+            threading.Thread(target=ThreadingHTTPServer(("127.0.0.1", port), FakeLlm).serve_forever, daemon=True).start()
+            setattr(FakeLlm, f"up{port}", True)
+    st0 = ok("/api/autopilot", method="GET")
+    assert st0["presets"] and all(p["url"].startswith(("https://", "http://127.0.0.1")) for p in st0["presets"]), st0["presets"]
+    allowed = ["reading", "guides", "pictures", "drafting", "creating", "scenes", "images", "drawing", "templates", "movements", "voices", "sounds", "film", "watermarks", "characters3d", "ideas"]
+    assert {g["id"]: g["default"] for g in st0["groups"]} == {**{k: "allowed" for k in allowed}, "building": "ask", "localmodels": "ask", "instructions": "ask", "deleting": "ask",
+                                                             "publishing": "never", "settings": "never"}, st0["groups"]
+    # (2026-12-09) each group's tools come from its own folder (user-accessible-functionalities/…): every group but settings has
+    # one (settings, sign-ins and backups stay the owner's: the page says to contact the app administrator), and every tool
+    # belongs to an installed group
+    have = {g["id"] for g in st0["groups"] if g["installed"]}
+    assert have == {g["id"] for g in st0["groups"]} - {"settings"}, have
+    assert all(g["what"] for g in st0["groups"]), "every group says what it lets Auto-pilot do (its ? on the page)"
+    names = [t["name"] for t in st0["tools"]]
+    assert {t["group"] for t in st0["tools"] if t["name"] != "load_tools"} <= have and len(names) == len(set(names)) and len(names) >= 100, names
+    assert "load_tools" in names, "a chat loads the groups it needs (2026-12-09)"
+    assert all(t["description"] for t in st0["tools"]), "every tool has its ? text"
+    assert st0["hidden_page"]["on"] is True, st0["hidden_page"]
+    ok("/api/autopilot/settings", {"hidden_page": False})   # the tests hand page jobs over themselves: no hidden Chrome
+    assert "not_yet" not in st0
+    assert str(ctx["data"]) in st0["data"], "Auto-pilot keeps its files in the test's data folder"
+    # bad providers are refused
+    for bad in ({"name": "", "style": "openai", "url": "https://x.test/v1"}, {"name": "X", "style": "cobol", "url": "https://x.test/v1"}, {"name": "X", "style": "openai", "url": "http://x.test/v1"}):
+        assert call("POST", "/api/autopilot/providers", bad)[0] == 400, bad
+    # a local one (no key, never paid) and a "paid online" one in the Anthropic shape
+    loc = ok("/api/autopilot/providers", {"name": "Here", "style": "openai", "url": f"http://127.0.0.1:{AP_LOCAL}/v1", "plan": "paid", "models": [{"id": "fake-small"}]})["provider"]
+    assert loc["plan"] == "local", loc
+    t = ok(f"/api/autopilot/providers/{loc['id']}/test", {})
+    assert t["ok"] and t["preview"] == "OK", t
+    assert ok(f"/api/autopilot/providers/{loc['id']}/models", {})["models"] == ["fake-small", "fake-big"]
+    paid = ok("/api/autopilot/providers", {"name": "Far", "style": "anthropic", "url": f"http://127.0.0.1:{AP_REMOTE}/v1", "plan": "paid", "models": [{"id": "fake-c"}]})["provider"]
+    assert paid["plan"] == "paid", paid
+    assert call("POST", f"/api/autopilot/providers/{paid['id']}/test", {})[0] == 400, "no key yet: Test says to paste one"
+    ok(f"/api/autopilot/providers/{paid['id']}/key", {"key": "sk-test-SECRET-123"})
+    # a provider that echoes the key in its error: the key never reaches the page, the chat or the saved test
+    _ap_script(AP_REMOTE, [{"status": 401, "body": {"error": {"message": "Incorrect API key provided: sk-test-SECRET-123 (Bearer sk-test-SECRET-123)"}}}])
+    t = ok(f"/api/autopilot/providers/{paid['id']}/test", {})
+    assert not t["ok"] and "SECRET" not in json.dumps(t) and "Incorrect API key" in t["error"] and "•••" in t["error"], t
+    full = json.dumps(ok("/api/autopilot", method="GET"))
+    assert "SECRET" not in full and '"has_key": true' in full, "the key is never sent back"
+    keys = next(Path(ok("/api/autopilot", method="GET")["data"]).glob("keys.json"))
+    assert oct(keys.stat().st_mode & 0o777) == "0o600", oct(keys.stat().st_mode)
+    gem = ok("/api/autopilot/providers", {"name": "Gem", "style": "gemini", "url": f"http://127.0.0.1:{AP_LOCAL}/v1beta", "models": [{"id": "fake-gem"}]})["provider"]
+    ok("/api/autopilot/settings", {"jobs": {"talking": [f"{loc['id']}/fake-small", f"{paid['id']}/fake-c"], "writing": [f"{loc['id']}/fake-small"]}})
+    assert call("POST", "/api/autopilot/settings", {"permissions": {"nonsense": "allowed"}})[0] == 400
+    assert call("POST", "/api/autopilot/settings", {"permissions": {"reading": "maybe"}})[0] == 400
+
+    # 1. a tool, then an answer (OpenAI shape): the tool's result goes back to the model
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "studio_overview", "args": {}}]}, {"text": "Three projects."}])
+    c = _ap_wait(ok("/api/autopilot/chats", {"text": "What's in my studio?"})["id"])
+    c_first = c["id"]   # (its tool calls were made by an OpenAI-shape model)
+    cid = c["id"]
+    log = FakeLlm.LOGS[AP_LOCAL]
+    assert c["state"] == "done" and len(log) == 2 and log[1]["body"]["messages"][-1]["role"] == "tool", (c, len(log))
+    assert any(x["kind"] == "step" and x["tool"] == "studio_overview" and x["ok"] for x in c["log"]) and c["log"][-1]["text"] == "Three projects."
+    assert "authorization" not in log[0]["headers"] or "SECRET" not in log[0]["headers"]["authorization"], "the paid key never goes to another provider"
+    assert "- building" in json.dumps(log[0]["body"]) and any(t["function"]["name"] == "load_tools" for t in log[0]["body"]["tools"]), "Ask me groups can be loaded (More tools)"
+    since = c["log_n"]
+    assert ok(f"/api/autopilot/chats/{cid}?since={since}", method="GET")["log"] == [], "since: only newer entries"
+
+    # 2. a limit on the local one: it rests, the next is paid → asked first; allowed once → answered with the key
+    # (a rest longer than the router's short wait, 11 min, so "paid: Never" below stops instead of waiting)
+    _ap_script(AP_LOCAL, [{"status": 429, "headers": {"retry-after": "900"}}])
+    _ap_script(AP_REMOTE, [{"text": "From far away."}])
+    ok(f"/api/autopilot/chats/{cid}/message", {"text": "hello"})
+    c = _ap_wait(cid)
+    assert c["state"] == "waiting" and _ap_open(c)[0]["kind"] == "paid", c
+    ok(f"/api/autopilot/chats/{cid}/answer", {"approval": _ap_open(c)[0]["id"], "how": "once"})
+    c = _ap_wait(cid)
+    far = FakeLlm.LOGS[AP_REMOTE]
+    assert c["log"][-1]["text"] == "From far away." and far[0]["headers"]["x-api-key"] == "sk-test-SECRET-123" and far[0]["path"].endswith("/messages"), (c["log"][-3:], far)
+    out = next(o for o in ok("/api/autopilot/usage", method="GET")["outlook"] if o["pm"] == f"{loc['id']}/fake-small")
+    assert out.get("resting_until"), out
+    # paid: Never → no paid model, the chat stops saying so
+    ok("/api/autopilot/settings", {"paid": "never"})
+    ok(f"/api/autopilot/chats/{cid}/message", {"text": "again"})
+    c = _ap_wait(cid)
+    assert c["state"] in ("failed", "stopped") and not FakeLlm.LOGS[AP_REMOTE][1:], c["log"][-2:]
+    ok("/api/autopilot/settings", {"paid": "ask"})
+
+    # 3. Gemini shape on a fresh chat (the local one still rests: its own job list)
+    ok("/api/autopilot/settings", {"jobs": {"talking": [f"{gem['id']}/fake-gem"], "writing": [f"{gem['id']}/fake-gem"]}})
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "search_catalog", "args": {"query": "cat"}}]}, {"text": "No cats."}])
+    c = _ap_wait(ok("/api/autopilot/chats", {"text": "Any cats?"})["id"])
+    g = FakeLlm.LOGS[AP_LOCAL]
+    assert c["log"][-1]["text"] == "No cats." and ":generateContent" in g[0]["path"] and any("functionResponse" in p for m in g[1]["body"]["contents"] for p in m["parts"]), g[-1]["body"]["contents"][-1]
+    # (2026-12-09, found testing Google AI Studio) a chat moving to a Gemini model sends the earlier model's calls with the
+    # placeholder thought signature Google documents (else: "Function call is missing a thought_signature")
+    _ap_script(AP_LOCAL, [{"text": "Still here."}])
+    ok(f"/api/autopilot/chats/{c_first}/message", {"text": "and now?"})
+    _ap_wait(c_first)
+    calls = [p for m in FakeLlm.LOGS[AP_LOCAL][0]["body"]["contents"] for p in m["parts"] if "functionCall" in p]
+    assert calls and calls[0].get("thoughtSignature") == "skip_thought_signature_validator", calls[:2]
+
+    # 4. write → create → build (Ask me → a page job, claimed once) → delete denied → revert
+    doc = {"title": "Autopilot sunrise", "scenes": [{"prompt": "a sunrise over hills"}, {"prompt": "birds fly"}]}
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "write_video_document", "args": {"project_id": "cinematic-nature", "brief": "sunrise"}}]},
+                          {"text": "```json\n" + json.dumps(doc) + "\n```"}, {"text": "Drafted."}])
+    c = _ap_wait(ok("/api/autopilot/chats", {"text": "Make a sunrise video"})["id"])
+    cid = c["id"]
+    assert len(c["drafts"]) == 1 and "2 scenes" in next(x for x in c["log"] if x.get("tool") == "write_video_document")["detail"], c["log"]
+    # 4a (2026-12-09, Ayan) the project's own instructions reach the writing model and open_project; the owner's guides go
+    #    as an index only, and the writing model gets a guide's text when it asks for it (need_guides)
+    gd = ok("/api/guides", {"title": "AP story beats", "group": "Story writing", "when": "writing a short story video", "text": "ZZ-GUIDE-BODY: hook, turn, payoff."})
+    pin = ok("/api/instructions", {"title": "AP nature rule", "text": "ZZ-PROJECT-RULE: always end on a sunset.", "project": "cinematic-nature"})
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "open_project", "args": {"project_id": "cinematic-nature"}}]},
+                          {"calls": [{"name": "write_video_document", "args": {"project_id": "cinematic-nature", "brief": "dusk"}}]},
+                          {"text": json.dumps({"need_guides": [gd["id"], "gd-nope00"]})}, {"text": json.dumps(doc)}, {"text": "Drafted again."}])
+    c2 = _ap_wait(ok("/api/autopilot/chats", {"text": "Write a dusk short"})["id"])
+    g = [json.dumps(x["body"]) for x in FakeLlm.LOGS[AP_LOCAL]]
+    assert gd["id"] in g[0] and "ZZ-GUIDE-BODY" not in g[0], "the chat model gets the guides' index, not their text"
+    assert "ZZ-PROJECT-RULE" in g[1], "open_project carries the project's own instructions"
+    assert "ZZ-PROJECT-RULE" in g[2] and gd["id"] in g[2] and "ZZ-GUIDE-BODY" not in g[2], "the writing model: the project's rules and the index"
+    assert "Use the whole studio" in g[2] and "story-card" in g[2] and "templates.md" in g[2], "the writing model: the studio's resources and the format guides it may ask for"
+    assert "ZZ-GUIDE-BODY" in g[3], "the writing model is given the guide it asked for"
+    w = next(x for x in c2["log"] if x.get("tool") == "write_video_document")["detail"]
+    assert gd["id"] in w and "project's own instructions" in w and "gd-nope00" not in w and len(c2["drafts"]) == 1, w
+    ok(f"/api/autopilot/chats/{c2['id']}", method="DELETE"); ok(f"/api/guides/{gd['id']}", method="DELETE"); ok(f"/api/instructions/{pin['id']}", method="DELETE")
+
+    # 4b (2026-12-09, Ayan: "all functionalities that the website provides") the route tools: a drawing, a template, a
+    #    movement, a watermark given that picture (sent as an upload), an idea, a scene changed and copied, a voice preset,
+    #    a film project; an id with a slash is refused before any route; the writing model gets the studio's resources
+    ok("/api/autopilot/settings", {"permissions": {"deleting": "allowed"}})
+    rv = ok("/api/reels", {"project_id": "cinematic-nature", "title": "AP routes", "prompts": ["Hills", "River"]})
+    sv = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="gold"/></svg>'
+    wm0 = ok("/api/watermarks", {"name": "AP mark", "kind": "text", "text": "@ap"})
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "draw_picture", "args": {"name": "AP sun", "svg": sv, "tags": ["ap"]}}]},
+                          {"calls": [{"name": "save_template", "args": {"fields": {"from": "story-card", "name": "AP card"}}}]},
+                          {"calls": [{"name": "save_movement", "args": {"fields": {"name": "AP bob", "steps": [{"part": "body", "kind": "bob", "amount": 0.3}]}}}]},
+                          {"calls": [{"name": "add_idea", "args": {"fields": {"title": "AP idea"}}}]},
+                          {"calls": [{"name": "change_scene", "args": {"video_id": rv["id"], "scene_id": rv["clips"][0]["id"], "fields": {"narration": "ZZ said."}}}]},
+                          {"calls": [{"name": "duplicate_scene", "args": {"video_id": rv["id"], "scene_id": rv["clips"][0]["id"]}}]},
+                          {"calls": [{"name": "save_voice_preset", "args": {"fields": {"name": "AP deep", "voice": {"pitch": -3}}}}]},
+                          {"calls": [{"name": "new_film_project", "args": {"name": "AP cut", "ratio": "vertical"}}]},
+                          {"calls": [{"name": "set_video_settings", "args": {"video_id": "../x", "fields": {"title": "no"}}}]},
+                          {"calls": [{"name": "studio_resources", "args": {"project_id": "cinematic-nature"}}]},
+                          {"text": "Done."}])
+    c3 = _ap_wait(ok("/api/autopilot/chats", {"text": "Use the tools"})["id"])
+    steps = {x["tool"]: x for x in c3["log"] if x.get("kind") == "step"}
+    assert all(steps[t]["ok"] for t in ["draw_picture", "save_template", "save_movement", "add_idea", "change_scene", "duplicate_scene", "save_voice_preset", "new_film_project", "studio_resources"]), [(k, v["ok"], v.get("detail", "")[:120]) for k, v in steps.items()]
+    assert not steps["set_video_settings"]["ok"] and "must be an id" in steps["set_video_settings"]["detail"]
+    sent = json.dumps([x["body"] for x in FakeLlm.LOGS[AP_LOCAL]])
+    assert "story-card" in steps["studio_resources"]["detail"] and "AP sun" in sent, "studio_resources lists the templates and the new picture"
+    # (2026-12-09, found testing on FreeLLMAPI) a chat is offered the everyday tools and load_tools, not all of them; the
+    # "More tools" list names the rest
+    first = json.dumps(FakeLlm.LOGS[AP_LOCAL][0]["body"])
+    assert '"load_tools"' in first and '"draw_picture"' not in first and "More tools" in first and "templates:" in first, first[:400]
+    sun = next(i for i in ok("/api/state", method="GET")["images"] if i["name"] == "AP sun")
+    rv2 = ok(f"/api/reels/{rv['id']}", method="GET")
+    assert rv2["clips"][0]["narration"] == "ZZ said." and len(rv2["clips"]) == 3, rv2["clips"]
+    assert {m["kind"] for m in c3["made"]} >= {"image", "template", "movement", "idea", "video"}, c3["made"]
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "watermark_from_picture", "args": {"watermark_id": wm0["id"], "from_image": sun["id"]}}]},
+                          {"calls": [{"name": "delete_scene", "args": {"video_id": rv["id"], "scene_id": rv2["clips"][-1]["id"]}}]}, {"text": "Done."}])
+    ok(f"/api/autopilot/chats/{c3['id']}/message", {"text": "more"})
+    c3 = _ap_wait(c3["id"])
+    steps = {x["tool"]: x for x in c3["log"] if x.get("kind") == "step"}
+    assert steps["watermark_from_picture"]["ok"] and steps["delete_scene"]["ok"], [(k, v.get("detail", "")[:160]) for k, v in steps.items()]
+    assert next(w for w in ok("/api/state", method="GET")["watermarks"] if w["id"] == wm0["id"])["image"].endswith(".svg")
+    assert len(ok(f"/api/reels/{rv['id']}", method="GET")["clips"]) == 2
+    # load_tools adds a group for the rest of the chat; drawing a character needs the owner's drawing guide read first;
+    # read_drawing gives a drawing's SVG; search matches any word, best first
+    gch = ok("/api/guides", {"title": "AP jointed", "group": "Characters & rigs", "when": "drawing a jointed character", "text": "ZZ-RIG-GUIDE"})
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "load_tools", "args": {"groups": ["drawing", "nope"]}}]},
+                          {"calls": [{"name": "draw_picture", "args": {"name": "AP kid", "svg": sv, "tags": ["character"]}}]},
+                          {"calls": [{"name": "read_guide", "args": {"name": gch["id"]}}]},
+                          {"calls": [{"name": "draw_picture", "args": {"name": "AP kid", "svg": sv, "tags": ["character"]}}]},
+                          {"calls": [{"name": "read_drawing", "args": {"image_id": sun["id"]}}]},
+                          {"calls": [{"name": "search_catalog", "args": {"query": "zzqq AP sun"}}]},
+                          {"calls": [{"name": "draw_picture", "args": {"name": "ap KID", "svg": sv, "tags": ["character"]}}]},
+                          {"calls": [{"name": "look_at_picture", "args": {"image_id": sun["id"], "question": "ok?"}}]},
+                          {"calls": [{"name": "try_3d_character", "args": {"spec": {"saree": True, "sliders": {"age": 70}}}}]},
+                          {"calls": [{"name": "wait_for_page_jobs", "args": {}}]},
+                          {"calls": [{"name": "compose_from_shapes", "args": {"name": "AP composed", "kind": "object",
+                                      "pieces": json.dumps([{"pack": "objects", "category": "Things", "shape": "Ball"}])}}]}, {"text": "Done."}])
+    ok(f"/api/autopilot/chats/{c3['id']}/message", {"text": "draw a kid"})
+    c3 = _ap_wait(c3["id"])
+    st4 = [x for x in c3["log"] if x.get("kind") == "step"][-11:]
+    assert st4[10]["ok"] and "img-" in st4[10]["detail"], ("pieces sent as JSON text are read as a list", st4[10])
+    assert not st4[8]["ok"] and "saree" in st4[8]["detail"] and "sliders" in st4[8]["detail"], ("a spec the builder doesn't know is refused, with the format", st4[8])
+    assert st4[9]["ok"] and "no page jobs" in st4[9]["detail"], st4[9]
+    assert "Only PNG" not in st4[7]["detail"] and "couldn't be drawn" not in st4[7]["detail"], ("an SVG is drawn as a picture to look at", st4[7])
+    assert not st4[6]["ok"] and "already in the Catalog" in st4[6]["detail"] and "change_drawing" in st4[6]["detail"], "one name, one picture"
+    # older long tool answers and long call arguments are shortened in what is sent next (slim)
+    last = json.dumps(FakeLlm.LOGS[AP_LOCAL][-1]["body"])
+    assert "an older answer, shortened" in last or len(last) < 60000, len(last)
+    assert st4[0]["ok"] and "drawing" in st4[0]["detail"] and "nope" in st4[0]["detail"], st4[0]
+    assert not st4[1]["ok"] and gch["id"] in st4[1]["detail"] and "Nothing saved" in st4[1]["detail"], st4[1]
+    assert st4[3]["ok"] and "look_at_picture" in st4[3]["detail"], st4[3]
+    assert st4[4]["ok"] and "<svg" in st4[4]["detail"], st4[4]
+    assert st4[5]["ok"] and "AP sun" in st4[5]["detail"], "any word finds it"
+    assert '"draw_picture"' in json.dumps(FakeLlm.LOGS[AP_LOCAL][-1]["body"]), "the loaded group's tools are offered from then on"
+    for i in ok("/api/state", method="GET")["images"]:
+        if i["name"] == "AP composed": call("DELETE", f"/api/images/{i['id']}")
+    kid = [i for i in ok("/api/state", method="GET")["images"] if i["name"] == "AP kid"]
+    assert len(kid) == 1, kid
+    call("DELETE", f"/api/images/{kid[0]['id']}"); ok(f"/api/guides/{gch['id']}", method="DELETE")
+    ok("/api/autopilot/settings", {"permissions": {"deleting": "ask"}})
+    ok(f"/api/autopilot/chats/{c3['id']}", method="DELETE")
+    for m in c3["made"]:
+        if m["kind"] == "template": call("DELETE", f"/api/templates/{m['id']}")
+        if m["kind"] == "movement": call("DELETE", f"/api/movements/{m['id']}")
+        if m["kind"] == "idea": call("DELETE", f"/api/ideas/{m['id']}")
+    call("DELETE", f"/api/watermarks/{wm0['id']}"); call("DELETE", f"/api/reels/{rv['id']}"); call("DELETE", f"/api/images/{sun['id']}")
+
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "create_video", "args": {"draft_id": c["drafts"][0], "project_id": "cinematic-nature"}}]}, {"text": "Made."}])
+    ok(f"/api/autopilot/chats/{cid}/message", {"text": "make it"})
+    c = _ap_wait(cid)
+    rid = next(m["id"] for m in c["made"] if m["kind"] == "video")
+    assert ok(f"/api/reels/{rid}", method="GET")["title"] == "Autopilot sunrise"
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "build_video", "args": {"video_id": rid}}]}, {"text": "Queued."}])
+    ok(f"/api/autopilot/chats/{cid}/message", {"text": "build it"})
+    c = _ap_wait(cid)
+    assert c["state"] == "waiting" and _ap_open(c)[0]["tool"] == "build_video", c
+    assert call("POST", f"/api/autopilot/chats/{cid}/answer", {"approval": "ap-nope", "how": "once"})[0] in (400, 404, 409)
+    ok(f"/api/autopilot/chats/{cid}/answer", {"approval": _ap_open(c)[0]["id"], "how": "chat"})
+    c = _ap_wait(cid)
+    j = ok("/api/autopilot/jobs", method="GET")["jobs"]
+    assert len(j) == 1 and j[0]["video"] == rid, j
+    jp = f"/api/autopilot/chats/{cid}/jobs/{j[0]['id']}"
+    ok(jp, {"state": "taken"})
+    assert call("POST", jp, {"state": "taken"})[0] == 409, "a build is taken by one page only"
+    assert ok("/api/autopilot/jobs", method="GET")["jobs"] == []
+    _ap_script(AP_LOCAL, [{"text": "Built."}])
+    ok(jp, {"state": "done", "report": {"made": ["c1", "c2"], "failed": [], "built": True}})
+    c = _ap_wait(cid)
+    assert any("made 2 scene(s), compiled" in x["text"] for x in c["log"]), c["log"][-3:]
+    # allowed for this chat: a second build doesn't ask
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "build_video", "args": {"video_id": rid}}]}, {"text": "Queued again."}])
+    ok(f"/api/autopilot/chats/{cid}/message", {"text": "again"})
+    c = _ap_wait(cid)
+    assert not _ap_open(c) and c["state"] == "done", c["state"]
+    ok(f"/api/autopilot/chats/{cid}/jobs/{ok('/api/autopilot/jobs', method='GET')['jobs'][0]['id']}", {"state": "failed", "report": {"failed": ["stopped"]}})
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "delete_video", "args": {"video_id": rid}}]}, {"text": "Kept."}])
+    ok(f"/api/autopilot/chats/{cid}/message", {"text": "delete it"})
+    c = _ap_wait(cid)
+    ok(f"/api/autopilot/chats/{cid}/answer", {"approval": _ap_open(c)[0]["id"], "how": "deny"})
+    c = _ap_wait(cid)
+    assert call("GET", f"/api/reels/{rid}")[0] == 200, "denied: the video stays"
+    # Never: the tool isn't offered at all
+    ok("/api/autopilot/settings", {"permissions": {"deleting": "never"}})
+    _ap_script(AP_LOCAL, [{"text": "fine"}])
+    ok(f"/api/autopilot/chats/{cid}/message", {"text": "hi"})
+    _ap_wait(cid)
+    assert not any(fd["name"] == "delete_video" for m in [FakeLlm.LOGS[AP_LOCAL][0]["body"]] for t in m.get("tools", []) for fd in t.get("functionDeclarations", [])), "Never: not offered"
+    ok("/api/autopilot/settings", {"permissions": {"deleting": "ask"}})
+    r = ok(f"/api/autopilot/chats/{cid}/revert", {})
+    assert any("Recently deleted" in x for x in r["report"]) and call("GET", f"/api/reels/{rid}")[0] == 404, r
+
+    # 5. caps: a chat over its token cap stops
+    ok("/api/autopilot/settings", {"caps": {"chat_tokens": 50, "day_tokens": 0, "chat_money": 0, "day_money": 0}})
+    _ap_script(AP_LOCAL, [{"text": "one"}, {"text": "two"}])
+    c = _ap_wait(ok("/api/autopilot/chats", {"text": "first"})["id"])
+    ok(f"/api/autopilot/chats/{c['id']}/message", {"text": "second"})
+    c = _ap_wait(c["id"])
+    assert c["state"] in ("stopped", "failed") and "cap" in json.dumps(c["log"][-2:]).lower(), c["log"][-2:]
+    ok("/api/autopilot/settings", {"caps": {"chat_tokens": 0, "day_tokens": 0, "chat_money": 0, "day_money": 0}})
+
+    # 5b. (2026-12-09) rules for every chat, saved prompts, a bad answer moving on, changed values and a reason on a
+    # card, a money cap leaving paid models out, the paid card's cost
+    ok("/api/autopilot/settings", {"rules": "Videos are 30 seconds. RULE-MARK."})
+    assert ok("/api/autopilot", method="GET")["rules"].startswith("Videos are 30 seconds")
+    for bad in ([{"name": "Bad Name", "text": "x"}], [{"name": "a", "text": ""}], [{"name": "a", "text": "x"}, {"name": "a", "text": "y"}]):
+        assert call("POST", "/api/autopilot/settings", {"prompts": bad})[0] == 400, bad
+    assert ok("/api/autopilot/settings", {"prompts": [{"name": "Short", "text": "A video about {topic}."}]})["settings"]["prompts"] == [{"name": "short", "text": "A video about {topic}."}]
+    loc2 = ok("/api/autopilot/providers", {"name": "Here2", "style": "openai", "url": f"http://127.0.0.1:{AP_LOCAL}/v1", "models": [{"id": "fake-big"}]})["provider"]
+    ok("/api/autopilot/settings", {"jobs": {"talking": [f"{loc2['id']}/fake-big", f"{gem['id']}/fake-gem"], "writing": [f"{loc2['id']}/fake-big", f"{gem['id']}/fake-gem"]}})
+    _ap_script(AP_LOCAL, [{"text": ""}, {"text": "Fallback worked."}])
+    c = _ap_wait(ok("/api/autopilot/chats", {"text": "hi"})["id"])
+    cid = c["id"]
+    assert "RULE-MARK" in json.dumps(FakeLlm.LOGS[AP_LOCAL][0]["body"]), "the rules reach the model"
+    assert c["log"][-1]["text"] == "Fallback worked." and any(x["kind"] == "switch" and "empty answer" in x["text"] for x in c["log"]), c["log"][-3:]
+    # the writing model gives no JSON: the next one writes it
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "write_video_document", "args": {"project_id": "cinematic-nature", "brief": "sea"}}]}, {"text": "not a document"},
+                          {"text": json.dumps({"title": "Sea", "scenes": [{"prompt": "waves"}]})}, {"text": "Drafted."}])
+    ok(f"/api/autopilot/chats/{cid}/message", {"text": "write one"})
+    c = _ap_wait(cid)
+    assert len(c["drafts"]) == 1 and any(x["kind"] == "switch" and "JSON document" in x["text"] for x in c["log"]), c["log"][-4:]
+    # (2026-12-09, the owner) a draft using an emoji-like "(bold)" icon is written again without it; a made-up voice model
+    # ("lm-goonj") becomes the real voice model it names
+    icon = ok("/api/images/code", {"name": "AP scale (bold)", "svg": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"/></svg>', "tags": "thing, bold"})
+    vms = [m for m in ok("/api/state", method="GET").get("local_models", []) if m.get("role") == "voice"]
+    with_icon = {"title": "Scales", "voices": [{"name": "N", "model": "lm-" + (vms[0]["name"].split()[0].lower() if vms else "x"), "default": True}],
+                 "scenes": [{"prompt": "balance", "images": {"things": ["AP scale (bold)"]}}]}
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "write_video_document", "args": {"project_id": "cinematic-nature", "brief": "balance"}}]},
+                          {"text": json.dumps(with_icon)}, {"text": json.dumps({**with_icon, "scenes": [{"prompt": "balance, two hands weighing"}]})}, {"text": "Drafted."}])
+    ok(f"/api/autopilot/chats/{cid}/message", {"text": "write the balance one"})
+    c = _ap_wait(cid)
+    w = [x for x in c["log"] if x.get("tool") == "write_video_document"][-1]
+    sent = json.dumps(FakeLlm.LOGS[AP_LOCAL])
+    assert "emoji-like icons the owner doesn't want: AP scale (bold)" in sent and "[icon]" not in w["detail"] and "still uses emoji-like" not in w["detail"], w["detail"][:400]
+    assert "No emoji-like pictures" in sent and "icon = emoji-like" in sent, "the writer is told, and the list marks them"
+    if vms:
+        assert "Voice models corrected to real ones" in w["detail"] and vms[0]["id"] in w["detail"], w["detail"][:400]
+    ok(f"/api/images/{icon['id']}", method="DELETE")
+    # (2026-12-09) a draft whose characters don't move isn't made into a video unless the owner asked for it (as_is)
+    still = {"title": "Still", "images": [{"name": "AP walker", "kind": "character", "notes": "a walker"}], "scenes": [{"prompt": "a walk", "images": {"characters": ["AP walker"]}}]}
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "write_video_document", "args": {"project_id": "cinematic-nature", "brief": "walk"}}]}, {"text": json.dumps(still)}, {"text": json.dumps(still)}, {"text": "Drafted."}])
+    ok(f"/api/autopilot/chats/{cid}/message", {"text": "write the walk"})
+    c = _ap_wait(cid)
+    w = [x for x in c["log"] if x.get("tool") == "write_video_document"][-1]["detail"]
+    assert "don't move or act" in w, w[:300]
+    dr = w.split("Draft ")[1].split(":")[0]
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "create_video", "args": {"draft_id": dr, "project_id": "cinematic-nature"}}]},
+                          {"calls": [{"name": "create_video", "args": {"draft_id": dr, "project_id": "cinematic-nature", "as_is": True}}]}, {"text": "Made."}])
+    ok(f"/api/autopilot/chats/{cid}/message", {"text": "make it"})
+    c = _ap_wait(cid)
+    ap = _ap_open(c)   # as_is is the owner's to give: it asks even though creating is allowed
+    assert ap and ap[0]["tool"] == "create_video" and ap[0]["args"].get("as_is") is True, ap
+    ok(f"/api/autopilot/chats/{cid}/answer", {"approval": ap[0]["id"], "how": "once"})
+    c = _ap_wait(cid)
+    made = [x for x in c["log"] if x.get("tool") == "create_video" and "ok" in x][-2:]
+    assert not made[0]["ok"] and "Not made yet" in made[0]["detail"] and made[1]["ok"], [(x["ok"], x["detail"][:160]) for x in made]
+    ok(f"/api/reels/{made[1]['detail'].split('Made video ')[1].split(' ')[0]}", method="DELETE")
+    # an action ("talk") in a cast's moves and an unknown key are dropped so the cast stays ("talk" becomes talks); a cast
+    # the studio still can't take (x not a number) is asked again once, and create_video refuses it
+    fixable = {**still, "scenes": [{"prompt": "a walk", "images": {"characters": ["AP walker"]}, "cast": {"characters": [{"x": 50, "name": "AP walker", "moves": ["talk"]}]}}]}
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "write_video_document", "args": {"project_id": "cinematic-nature", "brief": "talk"}}]}, {"text": json.dumps(fixable)}, {"text": "Drafted."}])
+    ok(f"/api/autopilot/chats/{cid}/message", {"text": "write the walk talk"})
+    c = _ap_wait(cid)
+    w = [x for x in c["log"] if x.get("tool") == "write_video_document"][-1]["detail"]
+    assert "were dropped so the casts stay" in w and "1:name" in w and "1:move talk" in w and "would have left out" not in w and "don't move or act" not in w, w[:500]
+    talky = {**still, "scenes": [{"prompt": "a walk", "images": {"characters": ["AP walker"]}, "cast": {"characters": [{"x": "middle", "talks": True}]}}]}
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "write_video_document", "args": {"project_id": "cinematic-nature", "brief": "talk"}}]}, {"text": json.dumps(talky)}, {"text": json.dumps(talky)}, {"text": "Drafted."}])
+    ok(f"/api/autopilot/chats/{cid}/message", {"text": "write the talk"})
+    c = _ap_wait(cid)
+    sent = json.dumps(FakeLlm.LOGS[AP_LOCAL])
+    assert "would leave these out" in sent and "Movements for a cast member" in sent and "never in moves" in sent, "asked again, with the moves list"
+    dr = [x for x in c["log"] if x.get("tool") == "write_video_document"][-1]["detail"].split("Draft ")[1].split(":")[0]
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "create_video", "args": {"draft_id": dr, "project_id": "cinematic-nature"}}]}, {"text": "Not yet."}])
+    ok(f"/api/autopilot/chats/{cid}/message", {"text": "make it"})
+    c = _ap_wait(cid)
+    cv = [x for x in c["log"] if x.get("tool") == "create_video"][-1]
+    assert not cv["ok"] and "leave out these casts" in cv["detail"], cv["detail"][:300]
+    # an Ask me card: run with the owner's values; then a deny with a reason
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "build_video", "args": {"video_id": "rl-aaaaaa"}}]}, {"text": "ok"}])
+    ok(f"/api/autopilot/chats/{cid}/message", {"text": "build"})
+    c = _ap_wait(cid)
+    a = _ap_open(c)[0]
+    assert a["args"] == {"video_id": "rl-aaaaaa"}, a
+    assert call("POST", f"/api/autopilot/chats/{cid}/answer", {"approval": a["id"], "how": "once", "args": "nope"})[0] == 400, "changed values must be an object"
+    ok(f"/api/autopilot/chats/{cid}/answer", {"approval": a["id"], "how": "once", "args": {"video_id": "rl-bbbbbb"}})
+    c = _ap_wait(cid)
+    a = next(x for x in c["approvals"] if x["id"] == a["id"])
+    told = json.dumps(FakeLlm.LOGS[AP_LOCAL][-1]["body"]["messages"][-1])
+    assert a["edited"] and a["args"] == {"video_id": "rl-bbbbbb"} and "changed your input" in told and "rl-bbbbbb" in told, (a, told)
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "build_video", "args": {"video_id": "rl-aaaaaa"}}]}, {"text": "ok"}])
+    ok(f"/api/autopilot/chats/{cid}/message", {"text": "build again"})
+    c = _ap_wait(cid)
+    ok(f"/api/autopilot/chats/{cid}/answer", {"approval": _ap_open(c)[0]["id"], "how": "deny", "reason": "Not today, REASON-MARK"})
+    c = _ap_wait(cid)
+    assert "REASON-MARK" in json.dumps(FakeLlm.LOGS[AP_LOCAL][-1]["body"]["messages"][-1]) and "REASON-MARK" in c["log"][-2]["text"] + c["log"][-3]["text"], c["log"][-3:]
+    # a money cap: the paid model is left out, a free one goes on
+    far2 = ok("/api/autopilot/providers", {"name": "Far2", "style": "anthropic", "url": f"http://127.0.0.1:{AP_REMOTE}/v1", "plan": "paid", "models": [{"id": "fake-p", "price_in": 3, "price_out": 15}]})["provider"]
+    ok(f"/api/autopilot/providers/{far2['id']}/key", {"key": "sk-test-OTHER-456"})
+    ok("/api/autopilot/settings", {"paid": "allowed", "caps": {"chat_tokens": 0, "day_tokens": 0, "chat_money": 0.0001, "day_money": 0},
+                                   "jobs": {"talking": [f"{far2['id']}/fake-p", f"{gem['id']}/fake-gem"]}})
+    _ap_script(AP_REMOTE, [{"text": "paid answer"}, {"text": "should not be asked"}])
+    _ap_script(AP_LOCAL, [{"text": "free answer"}])
+    c = _ap_wait(ok("/api/autopilot/chats", {"text": "one"})["id"])
+    assert c["log"][-1]["text"] == "paid answer" and c["usage"]["cost"] > 0.0001, c["usage"]
+    ok(f"/api/autopilot/chats/{c['id']}/message", {"text": "two"})
+    c = _ap_wait(c["id"])
+    assert c["log"][-1]["text"] == "free answer" and len(FakeLlm.LOGS[AP_REMOTE]) == 1 and any("spending cap" in x["text"] and "free models" in x["text"] for x in c["log"]), c["log"][-3:]
+    # the paid card says what an answer may cost
+    ok("/api/autopilot/settings", {"paid": "ask", "caps": {"chat_tokens": 0, "day_tokens": 0, "chat_money": 0, "day_money": 0},
+                                   "jobs": {"talking": [f"{loc2['id']}/fake-big", f"{far2['id']}/fake-p"]}})
+    _ap_script(AP_LOCAL, [{"status": 429, "headers": {"retry-after": "1"}}])
+    c = _ap_wait(ok("/api/autopilot/chats", {"text": "three"})["id"])
+    card = _ap_open(c)[0]
+    assert card["kind"] == "paid" and card["cost"].startswith("This answer: about $") and "longest reply" in card["cost"], card
+    ok(f"/api/autopilot/chats/{c['id']}/answer", {"approval": card["id"], "how": "deny"})
+    _ap_wait(c["id"])
+    # (2026-12-09, found testing on FreeLLMAPI) every model only briefly limited ("free again in 1 s"): it waits that long
+    # and asks again instead of failing the chat; the rest is what the provider said, not two minutes
+    ok("/api/autopilot/settings", {"jobs": {"talking": [f"{loc2['id']}/fake-big"]}})
+    _ap_script(AP_LOCAL, [{"status": 429, "headers": {"retry-after": "1"}}, {"text": "After a short wait."}])
+    c = _ap_wait(ok("/api/autopilot/chats", {"text": "four"})["id"])
+    assert c["log"][-1]["text"] == "After a short wait." and any("busy for a moment" in x.get("text", "") for x in c["log"]), c["log"][-4:]
+    ok("/api/autopilot/settings", {"jobs": {"talking": [f"{loc2['id']}/fake-big", f"{far2['id']}/fake-p"]}})
+    ok("/api/autopilot/settings", {"rules": "", "prompts": []})
+    assert ok("/api/autopilot", method="GET")["rules"] == ""
+    # (2026-12-09) pinned chats can't be deleted; a search looks in names and in what was said
+    ok(f"/api/autopilot/chats/{cid}/pin", {"pinned": True})
+    assert next(x for x in ok("/api/autopilot/chats", method="GET")["chats"] if x["id"] == cid)["pinned"] and ok(f"/api/autopilot/chats/{cid}", method="GET")["pinned"]
+    assert call("DELETE", f"/api/autopilot/chats/{cid}")[0] in (400, 409), "a pinned chat can't be deleted"
+    ok(f"/api/autopilot/chats/{cid}/pin", {"pinned": False})
+    found = ok("/api/autopilot/chats?q=" + urllib.parse.quote("WORKED fallback"), method="GET")["chats"]
+    assert [x["id"] for x in found] == [cid] and "Fallback worked" in found[0]["hit"], found
+    assert ok("/api/autopilot/chats?q=zzz-nothing-here", method="GET")["chats"] == []
+    for p in (loc2, far2):
+        ok(f"/api/autopilot/providers/{p['id']}", method="DELETE")
+
+    # 6. rename, delete; a provider removed takes its key with it
+    ok(f"/api/autopilot/chats/{cid}/rename", {"title": "Sunrise"})
+    assert next(x for x in ok("/api/autopilot", method="GET")["chats"] if x["id"] == cid)["title"] == "Sunrise"
+    ok(f"/api/autopilot/chats/{cid}", method="DELETE")
+    assert call("GET", f"/api/autopilot/chats/{cid}")[0] == 404
+    ok(f"/api/autopilot/providers/{paid['id']}", method="DELETE")
+    assert "SECRET" not in keys.read_text()
+    for p in (loc, gem):
+        ok(f"/api/autopilot/providers/{p['id']}", method="DELETE")
+
+
 GROUPS = {"clips_dec8": t_clips_dec8, "to_project": t_to_project, "step_names": t_step_names, "member_delete": t_member_delete, "voice_more": t_voice_more, "basics": t_basics, "migration": t_migration, "security": t_security, "projects": t_projects, "sites": t_sites,
           "pictures": t_pictures, "ideas": t_ideas, "settings": t_settings_docs, "reels": t_reels, "watcher": t_watcher,
           "accounts": t_accounts, "instagram": t_instagram, "youtube": t_youtube, "expiry": t_expiry,
@@ -8101,7 +8601,7 @@ def t_rv50_start(ctx):
     assert len(starts) >= 5, starts
     env = {**os.environ, "NO_OPEN": "1", "PIXEL_STUDIOS_APP": str(ROOT), "PIXEL_STUDIOS_ADDONS": str(addons), "PIXEL_STUDIOS_SETTINGS": str(Path(ctx["data"]).parent / "settings.txt")}
     env.pop("PIXEL_STUDIOS_CLASSES", None); env.pop("PIXEL_STUDIOS_DATA", None)   # (the copy's own build/classes; the data folder is the add-on's, as start.sh sets it)
-    port = 8782
+    port = free_port()   # (2026-12-09) not a fixed 8782: two test runs at once (two sessions) each get their own
     for folder in starts:
         aid = json.loads((folder / "addon.json").read_text())["id"]
         assert call_on(port, "GET", "/api/state")[0] == 0, f"port {port} is busy"
@@ -8385,6 +8885,351 @@ def t_test_map(ctx):
     assert not problems, "the test map is out of date (rebuild it with tests/make_test_map.py):\n  " + "\n  ".join(problems[:20])
 
 
+def t_one_file(ctx):
+    """Export as one file (2026-12-09): a project, or one video with its project's settings, as a backup zip; brought back
+    into a project that's already here, only its missing videos are added. Sign-ins never go in."""
+    import io, zipfile
+    data = ctx["data"]
+    p = ok("/api/projects", {"name": "One File Test", "site": "kling"})
+    r1, r2 = new_reel(p["id"], "First of two", ("a fox",)), new_reel(p["id"], "Second of two", ("a hen",))
+    for body in ({"videos": []}, {"videos": "x"}, {"videos": ["no-such-video"]}, {"videos": [r1["id"]], "projects": [p["id"]]},
+                 {"videos": [r1["id"]], "connections": True, "passphrase": "correct horse 123"}):
+        st, e = call("POST", "/api/backup/export", body)
+        assert st == 400, (body, st, e)
+    d = ok("/api/backup/export", {"videos": [r1["id"]], "label": "First / of two", "connections": False})
+    assert d["name"].startswith("Pixel Studios – First of two ") and d["name"].endswith(".zip") and "/" not in d["name"], d
+    assert d["projects"] == 1 and d["videos"] == 1 and d["connections"] == 0, d
+    zipbytes = (data / d["file"]).read_bytes()
+    z = zipfile.ZipFile(io.BytesIO(zipbytes))
+    man, names = json.loads(z.read("backup.json")), z.namelist()
+    assert man["scope"] == "videos" and man["videos"] == [r1["id"]] and man["projects"] == [p["id"]], man
+    assert f"work/projects/{p['id']}.json" in names and f"work/reels/{r1['folder']}/reel.json" in names, names
+    assert not any(n.startswith(f"work/reels/{r2['folder']}/") for n in names), names
+    assert "connections.enc" not in names and not any(n.startswith("accounts/") or n == "youtube-client.json" for n in names)
+    whole = ok("/api/backup/export", {"projects": [p["id"]], "label": "One File Test"})
+    assert whole["name"].startswith("Pixel Studios – One File Test ") and whole["videos"] == 2, whole
+    assert "scope" not in json.loads(zipfile.ZipFile(data / whole["file"]).read("backup.json"))
+    st, ins = call("POST", "/api/backup/inspect", raw=zipbytes, headers={"X-Filename": "one.zip"})
+    assert st == 200 and ins["scope"] == "videos", ins
+    assert ins["projects"] == [{"id": p["id"], "name": "One File Test", "exists": True, "videos": 1, "new_videos": 0}], ins
+    ok(f"/api/reels/{r1['id']}", method="DELETE")   # gone from this Mac: the file brings it back into the project still here
+    st, ins = call("POST", "/api/backup/inspect", raw=zipbytes, headers={"X-Filename": "one.zip"})
+    assert ins["projects"][0]["new_videos"] == 1, ins
+    got = ok("/api/backup/import", {"token": ins["token"], "projects": [p["id"]]})
+    assert got["added"]["projects"] == 0 and got["added"]["videos"] == 1, got
+    back = [x for x in state()["reels"] if x["id"] == r1["id"]]
+    assert back and back[0]["title"] == "First of two" and back[0]["project"] == p["id"], back
+    assert sum(1 for x in state()["reels"] if x["project"] == p["id"]) == 2
+    ok(f"/api/reels/{r1['id']}", method="DELETE"); ok(f"/api/reels/{r2['id']}", method="DELETE"); ok(f"/api/projects/{p['id']}", method="DELETE")
+
+
+def t_poses(ctx):
+    """Catalog → Templates → Poses (2026-12-09): ready joint angles (built-in 2D, the 3D player's 3D, your own), picked by a
+    picture (moves.pose, of its own type) or a template's character (pose); in use, not deleted; deleted into Recently deleted."""
+    got = ok("/api/poses", method="GET")["poses"]
+    ids = {q["id"]: q for q in got}
+    for k in ("pose-sit", "pose-run", "pose-point", "pose-pray", "pose-fight"):
+        assert ids[k]["type"] == "rigged-2d" and ids[k]["builtin"] and ids[k]["joints"], ids.get(k)
+    assert ids["p3d-pray"]["type"] == "3d" and any(j["part"] == "forearm-l" and "twist" in j for j in ids["p3d-pray"]["joints"]), ids.get("p3d-pray")
+    assert [q["id"] for q in state()["poses"]] == [q["id"] for q in got]
+    for bad in ({"name": "TEST pose", "joints": [{"part": "arm-l", "swing": 10}]},   # swing is 3D only
+                {"name": "TEST pose", "joints": [{"part": "Arm L", "deg": 10}]}, {"name": "TEST pose", "joints": []},
+                {"name": "TEST pose", "joints": [{"part": "arm-l", "deg": 10}, {"part": "arm-l", "deg": 5}]},
+                {"name": "TEST pose", "joints": [{"part": "arm-l", "deg": 400}]}, {"name": "TEST pose", "joints": [{"part": "whole", "y": 101}]},
+                {"name": "TEST pose", "joints": [{"part": "arm-l", "bend": 3}]}, {"name": "sit", "joints": [{"part": "arm-l", "deg": 3}]},
+                {"name": "TEST pose", "type": "4d", "joints": [{"part": "arm-l", "deg": 3}]}, {"name": "", "joints": [{"part": "arm-l", "deg": 3}]},
+                {"id": "pose-sit", "name": "Mine now"}, {"name": "TEST pose", "joints": [{"part": "arm-l"}], "steps": []}):
+        st_, e = call("POST", "/api/poses", bad)
+        assert st_ == 400, (bad, st_, e)
+    mine = ok("/api/poses", {"name": "TEST salute", "tags": ["Gesture"], "joints": [{"part": "arm-r", "deg": -120}, {"part": "forearm-r", "deg": 70}, {"part": "whole", "y": 2}]})
+    assert mine["id"].startswith("ps-") and mine["type"] == "rigged-2d" and not mine["builtin"] and mine["tags"] == ["gesture"], mine
+    assert call("POST", "/api/poses", {"id": mine["id"], "type": "3d"})[0] == 400
+    ed = ok("/api/poses", {"id": mine["id"], "description": "A hand to the brow."})
+    assert ed["description"] == "A hand to the brow." and ed["joints"] == mine["joints"], ed
+    dup = ok("/api/poses", {"from": "pose-run"})
+    assert dup["name"] == "Run (mine)" and dup["joints"] == ids["pose-run"]["joints"], dup
+    three = ok("/api/poses", {"name": "TEST lean 3D", "type": "3d", "joints": [{"part": "spine", "swing": 20, "twist": -10}, {"part": "body", "deg": 30}]})
+    # a picture picks one of its own type; a template's character takes one too
+    rigged = ok("/api/images/code", {"name": "TEST pose rigged", "svg": RIGGED, "tags": ["thing"]})
+    plain = ok("/api/images/code", {"name": "TEST pose plain", "svg": RIGGED.replace("ps-", "q-"), "tags": ["thing"]})
+    d = ok(f"/api/images/{rigged['id']}", {"moves": {"pose": mine["id"], "custom": [{"movement": "m-head-bob"}]}})
+    assert d["moves"]["pose"] == mine["id"], d.get("moves")
+    d = ok(f"/api/images/{rigged['id']}", {"moves": {"pose": "pose-pray"}})   # a pose alone is kept
+    assert d["moves"] == {"pose": "pose-pray"} and next(i for i in state()["images"] if i["id"] == rigged["id"])["moves"] == {"pose": "pose-pray"}, d.get("moves")
+    d = ok(f"/api/images/{rigged['id']}", {"moves": {"pose": mine["id"], "custom": [{"movement": "m-head-bob"}]}})
+    for img, pose, why in ((rigged, three["id"], "3D characters"), (rigged, "no-such-pose", "no pose"), (plain, "pose-sit", "isn't rigged"), (rigged, 3, "pose is the id")):
+        st_, e = call("POST", f"/api/images/{img['id']}", {"moves": {"pose": pose}})
+        assert st_ == 400 and why in e["error"], (img["name"], pose, st_, e)
+    t = ok("/api/templates", {"name": "TEST posed", "from": "story-card"})
+    assert call("POST", "/api/templates", {"id": t["id"], "cast": {"characters": [{"pose": "no-such-pose"}]}})[0] == 400
+    t2 = ok("/api/templates", {"id": t["id"], "cast": {"characters": [{"pose": dup["id"], "moves": ["m-head-bob"]}]}})
+    assert t2["cast"]["characters"][0]["pose"] == dup["id"], t2.get("cast")
+    # in use: not deleted; built in: never
+    for pid, why in ((mine["id"], "TEST pose rigged"), (dup["id"], "TEST posed"), ("pose-sit", "Built-in")):
+        st_, e = call("DELETE", f"/api/poses/{pid}")
+        assert st_ == 400 and why in e["error"], (pid, st_, e)
+    ok(f"/api/images/{rigged['id']}", {"moves": None})
+    ok("/api/templates", {"id": t["id"], "cast": {"characters": [{}]}})
+    ok(f"/api/poses/{mine['id']}", method="DELETE")
+    assert mine["id"] not in {q["id"] for q in state()["poses"]}
+    item = next(x for x in ok("/api/bin", method="GET")["items"] if x["kind"] == "pose" and x["meta"].get("id") == mine["id"])
+    ok("/api/bin/restore", {"ids": [item["id"]]})
+    back = {q["id"]: q for q in state()["poses"]}
+    assert back[mine["id"]]["name"] == "TEST salute", back.get(mine["id"])
+    for pid in (mine["id"], dup["id"], three["id"]):
+        ok(f"/api/poses/{pid}", method="DELETE")
+    for img in (rigged, plain):
+        ok(f"/api/images/{img['id']}?force=1", method="DELETE")
+
+
+def t_cover_maker(ctx):
+    """The cover maker add-on (2026-12-09): cover templates (built in, yours, into Recently deleted and back), its page files
+    served, the button in a video's YouTube thumbnail panel, and a cover saved through the thumbnail route as an undoable step."""
+    tp = ok("/api/cover-maker/templates", method="GET")["templates"]
+    ids = {t["id"]: t for t in tp}
+    assert {"cv-big-title", "cv-hero", "cv-face-off", "cv-band", "cv-trio"} <= set(ids) and all(ids[k]["builtin"] for k in ("cv-big-title", "cv-hero", "cv-face-off", "cv-band", "cv-trio")), list(ids)
+    lay = json.loads(json.dumps(ids["cv-hero"]["layout"]))
+    for bad in ({"name": "TEST cover", "layout": {**lay, "bg": "sky"}}, {"name": "TEST cover", "layout": {**lay, "dim": 90}},
+                {"name": "TEST cover", "layout": {**lay, "chars": [{"x": 1, "y": 2, "h": 50}] * 4}},
+                {"name": "TEST cover", "layout": {**lay, "title": {**lay["title"], "color": "red"}}},
+                {"name": "TEST cover", "layout": {**lay, "title": {**lay["title"], "size": 50}}},
+                {"name": "TEST cover", "layout": {**lay, "chars": [{"x": 1, "y": 2, "h": 50, "turn": 3}]}},
+                {"name": "Big title", "layout": lay}, {"name": "", "layout": lay}, {"id": "cv-hero", "name": "Mine"}, {"name": "TEST cover", "layout": lay, "x": 1}):
+        st_, e = call("POST", "/api/cover-maker/templates", bad)
+        assert st_ == 400, (bad, st_, e)
+    mine = ok("/api/cover-maker/templates", {"name": "TEST cover", "layout": {**lay, "dim": 55}})
+    assert mine["id"].startswith("cv-") and mine["layout"]["dim"] == 55 and not mine["builtin"], mine
+    dup = ok("/api/cover-maker/templates", {"from": "cv-face-off"})
+    assert dup["name"] == "Face-off (mine)" and dup["layout"] == ids["cv-face-off"]["layout"], dup
+    assert (ctx["data"] / "cover-maker" / "templates" / f"{mine['id']}.json").is_file()
+    assert call("DELETE", "/api/cover-maker/templates/cv-hero")[0] == 400
+    ok(f"/api/cover-maker/templates/{mine['id']}", method="DELETE")
+    assert mine["id"] not in {t["id"] for t in ok("/api/cover-maker/templates", method="GET")["templates"]}
+    item = next(x for x in ok("/api/bin", method="GET")["items"] if x["kind"] == "cover-template" and x["meta"].get("id") == mine["id"])
+    ok("/api/bin/restore", {"ids": [item["id"]]})
+    assert mine["id"] in {t["id"] for t in ok("/api/cover-maker/templates", method="GET")["templates"]}
+    for t in (mine, dup):
+        ok(f"/api/cover-maker/templates/{t['id']}", method="DELETE")
+    # its page part is served and loaded; the studio's thumbnail panel opens it (or says who to ask)
+    st_, js = call("GET", "/addons/cover-maker/page/cover-maker.js")
+    assert st_ == 200 and 'ADDONS["cover-maker"]' in (js if isinstance(js, str) else js.decode()), st_
+    assert any(a["id"] == "cover-maker" for a in state()["addons"])
+    app = (ROOT / "static" / "app.js").read_text()
+    assert 'id="th-cover"' in app and 'needAddOn("cover-maker")?.open(r)' in app and '"cover-maker": { name: "Cover maker"' in app
+    cmjs = (ROOT / "user-additional-features" / "cover maker" / "page" / "cover-maker.js").read_text()   # (2026-12-09, "allow both") the second way: a still of a scene, drawn by sceneDoc
+    assert 'data-way="scene"' in cmjs and "async function sceneStill(" in cmjs and "sceneDoc(parts.slots" in cmjs and "subtitles: false" in cmjs and 'class="cvm-fit"' in cmjs, "scene way"
+    # a cover saved as the thumbnail: the second one says which it replaced (undo brings that back)
+    p = ok("/api/projects", {"name": "Cover Test", "site": "kling"})
+    r = new_reel(p["id"], "A cover for this", ("a fox",))
+    png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
+    st_, a = call("POST", f"/api/reels/{r['id']}/thumbnail/upload", raw=png, headers={"X-Filename": "cover.png"})
+    assert st_ == 200 and not a.get("thumb_was"), (st_, a)
+    st_, b = call("POST", f"/api/reels/{r['id']}/thumbnail/upload", raw=png, headers={"X-Filename": "cover.png"})
+    assert st_ == 200 and b.get("thumb_was"), (st_, b)
+    ok(f"/api/reels/{r['id']}", method="DELETE"); ok(f"/api/projects/{p['id']}", method="DELETE")
+
+
+def t_cover_field(ctx):
+    """(2026-12-09, Ayan: cover sizes, drag and drop, "make sure these settings are also present in import/export/duplicate…",
+    a Thumbnails tab, a character's variant and pose) Cover templates with a size, a background box and posed characters; a
+    video's cover design (its cover field) checked, kept, exported with names and scene numbers, and brought back on import
+    (a copy of the video included); wrong ones refused or left out with a note; the Thumbnails tab and the page's parts."""
+    pose2 = next(q for q in ok("/api/poses", method="GET")["poses"] if q.get("type", "rigged-2d") == "rigged-2d")
+    lay = ok("/api/cover-maker/templates", method="GET")["templates"]
+    lay = json.loads(json.dumps(next(t for t in lay if t["id"] == "cv-face-off")["layout"]))
+    tall = {**lay, "bgbox": {"x": -10, "y": 0, "w": 120, "h": 100}, "chars": [{**lay["chars"][0], "pose": pose2["id"]}, lay["chars"][1]]}
+    mine = ok("/api/cover-maker/templates", {"name": "TEST tall cover", "size": {"w": 1080, "h": 1920}, "layout": tall})
+    assert mine["size"] == {"w": 1080, "h": 1920} and mine["layout"]["chars"][0]["pose"] == pose2["id"] and mine["layout"]["bgbox"]["w"] == 120, mine
+    for bad, why in (({"size": {"w": 100, "h": 720}}, "width"), ({"size": {"w": 1280.5, "h": 720}}, "whole number"), ({"size": {"w": 1280, "h": 720, "x": 1}}, "size has"),
+                     ({"layout": {**lay, "chars": [{**lay["chars"][0], "pic": "img-1"}]}}, "template keeps no picture"),
+                     ({"layout": {**lay, "chars": [{**lay["chars"][0], "pose": "no-such-pose"}]}}, "no pose"),
+                     ({"layout": {**lay, "bgbox": {"x": 0, "y": 0, "w": 5, "h": 100}}}, "background's w"), ({"layout": {**lay, "fit": "zoom"}}, "fit is")):
+        st_, e = call("POST", "/api/cover-maker/templates", {"name": "TEST bad cover", "layout": lay, **bad})
+        assert st_ == 400 and why in e["error"], (bad, st_, e)
+    dup = ok("/api/cover-maker/templates", {"from": mine["id"], "name": "TEST tall copy"})
+    assert dup["size"] == mine["size"] and dup["layout"] == mine["layout"], dup
+    # a video's cover design: checked, kept, null takes it off
+    p = ok("/api/projects", {"name": "Cover Field Test", "site": "kling"})
+    r = new_reel(p["id"], "The fox and the lantern", ("a fox", "the woods"))
+    rid = r["id"]
+    fox = ok(f"/api/reels/{rid}/images", {"kind": "character", "name": "Fox"})
+    clips = reel(rid)["clips"]
+    cover = {"way": "scene", "template": "cv-face-off", "size": {"w": 1080, "h": 1350, "preset": "ig-portrait"},
+             "layout": {**lay, "chars": [{**lay["chars"][0], "pic": fox["id"], "pose": pose2["id"]}, lay["chars"][1]]},
+             "title": "Lantern night", "frame": 2.5, "scene": {"clip": clips[1]["id"], "at": 1.2, "fit": "whole"}}
+    for bad, why in (({**cover, "way": "film"}, "cover.way"), ({**cover, "colour": 1}, "unknown part 'colour'"), ({**cover, "size": {"w": 9000, "h": 720}}, "cover.size"),
+                     ({**cover, "scene": {"clip": clips[0]["id"], "at": 900}}, "cover.scene.at"), ({**cover, "title": "x" * 121}, "cover.title"),
+                     ({**cover, "layout": {**cover["layout"], "dim": 99}}, "cover.layout"), ({**cover, "frame": -1}, "cover.frame"),
+                     ({k: v for k, v in cover.items() if k != "scene"}, "which scene")):
+        st_, e = call("POST", f"/api/reels/{rid}", {"cover": bad})
+        assert st_ == 400 and why in e["error"], (why, st_, e)
+    assert "cover" not in reel(rid)
+    ok(f"/api/reels/{rid}", {"cover": cover})
+    assert reel(rid)["cover"] == cover, reel(rid).get("cover")
+    # more covers of the same video: named, at most 10, kept, exported and read back
+    short = {k: v for k, v in cover.items() if k not in ("scene", "template")}
+    short = {**short, "way": "layout", "size": {"w": 1080, "h": 1920, "preset": "yt-shorts"}, "name": "Shorts"}
+    for bad, why in (([{**short, "name": ""}], "needs a name"), ([short] * 11, "at most 10"), ([{**short, "way": "film"}], "covers[1]"), ("x", "list")):
+        st_, e = call("POST", f"/api/reels/{rid}", {"covers": bad})
+        assert st_ == 400 and why in e["error"], (why, st_, e)
+    ok(f"/api/reels/{rid}", {"covers": [short]})
+    assert reel(rid)["covers"] == [short], reel(rid).get("covers")
+    # exported with the picture's name and the scene's number; read back into a copy of the video (Another video's way)
+    doc = ok(f"/api/reels/{rid}/export", method="GET")
+    assert doc["cover"]["layout"]["chars"][0]["pic"] == "Fox" and doc["cover"]["scene"]["clip"] == 2 and doc["cover"]["size"]["preset"] == "ig-portrait", doc["cover"]
+    copy = json.loads(json.dumps(doc))
+    for x in copy.get("scenes") or []: x.pop("id", None)
+    chk = ok("/api/reels/import", {"doc": copy, "project_id": p["id"], "apply": False})
+    assert not [i for i in chk.get("issues", []) if i.get("where") == "cover"], chk.get("issues")
+    made = ok("/api/reels/import", {"doc": copy, "project_id": p["id"], "apply": True})
+    nid = made.get("id") or made.get("reel", {}).get("id")
+    got = reel(nid)
+    fox2 = next(x for x in got["images"] if x["name"] == "Fox")
+    assert got["covers"][0]["name"] == "Shorts" and got["covers"][0]["layout"]["chars"][0]["pic"] == fox2["id"], got.get("covers")
+    assert got["cover"]["layout"]["chars"][0]["pic"] == fox2["id"] and got["cover"]["scene"]["clip"] == got["clips"][1]["id"] and got["cover"]["title"] == "Lantern night", got.get("cover")
+    # a document's wrong cover: a note, the video keeps what it had
+    bad = {**doc, "cover": {**doc["cover"], "way": "film"}}
+    res = ok(f"/api/reels/{rid}/import", {"doc": bad, "apply": True})
+    assert any(i.get("where") == "cover" and "cover.way" in i.get("problem", "") for i in res.get("issues", [])), res.get("issues")
+    assert reel(rid)["cover"] == cover
+    gone = {**doc, "cover": {**doc["cover"], "layout": {**doc["cover"]["layout"], "chars": [{**doc["cover"]["layout"]["chars"][0], "pic": "Nobody"}]}}}
+    res = ok(f"/api/reels/{rid}/import", {"doc": gone, "apply": True})
+    assert any(i.get("where") == "cover" and "Nobody" in i.get("problem", "") for i in res.get("issues", [])) and "pic" not in reel(rid)["cover"]["layout"]["chars"][0], res.get("issues")
+    ok(f"/api/reels/{rid}", {"cover": None, "covers": None})
+    assert "cover" not in reel(rid) and "covers" not in reel(rid)
+    # the format and the agents' docs say what it is
+    fmt = json.loads((ROOT / "static" / "video-format.json").read_text())
+    assert "cover" in fmt["properties"] and "ig-portrait" in fmt["properties"]["cover"]["description"]
+    agents = ROOT / "user-additional-features" / "agent autopilot" / "agents"
+    assert "cover" in (agents / "video-json.md").read_text() and "cover?" in (agents / "api.md").read_text()
+    # Branding → Thumbnails: the tab, its icon, ADDON_ASK without the add-on; the page's sizes, drag, variant and pose
+    app = (ROOT / "static" / "app.js").read_text()
+    assert '["thumbnails", "Thumbnails", "thumbnails"' in app and "function renderThumbnails()" in app and "ADDON_ASK" in app.split("function renderThumbnails()")[1][:900]
+    assert (ROOT / "static" / "icons" / "thumbnails.svg").is_file()
+    cmjs = (ROOT / "user-additional-features" / "cover maker" / "page" / "cover-maker.js").read_text()
+    for part in ('"yt-shorts", "YouTube Shorts / Reels cover", 1080, 1920', '"ig-post", "Instagram post", 1080, 1080', '"ig-portrait", "Instagram portrait", 1080, 1350',
+                 '"fb-link", "Facebook / X link", 1200, 630', '"pin", "Pinterest pin", 1000, 1500', "function wireDrag(", "class=\"cvm-var\"", "class=\"cvm-pose\"",
+                 "async function posed2d(", "async function posed3d(", "async function thumbs(", "body.cover = d", "cvm-cover-add"):
+        assert part in cmjs, part
+    for x in (mine, dup):
+        ok(f"/api/cover-maker/templates/{x['id']}", method="DELETE")
+    for x in (rid, nid):
+        ok(f"/api/reels/{x}", method="DELETE")
+    ok(f"/api/projects/{p['id']}", method="DELETE")
+
+
+def t_turn_axis(ctx):
+    """A whole character turning about an axis (2026-12-09, Ayan: "rotate a charater slowly around some axis", then
+    "Coin turn for 2D too"): axis round / forward / sideways on a spin or keys step of the whole or body, once (a spin turns
+    round one time), hold (keys stay at their last key); a drawn movement or picture can't tip forward."""
+    k2 = [{"at": 0}, {"at": 1, "deg": 90}]
+    good = ok("/api/movements", {"name": "TEST slow turn", "type": "rigged-2d", "steps": [
+        {"part": "whole", "kind": "keys", "axis": "round", "hold": True, "duration": 6, "keys": k2},
+        {"part": "whole", "kind": "spin", "axis": "sideways", "once": True}]})
+    assert good["steps"][0]["axis"] == "round" and good["steps"][0]["hold"] is True and good["steps"][1]["once"] is True, good["steps"]
+    three = ok("/api/movements", {"name": "TEST tip 3D", "type": "3d", "steps": [
+        {"part": "body", "kind": "keys", "axis": "forward", "keys": [{"at": 0}, {"at": 1, "deg": 20, "twist": 10}]},
+        {"part": "body", "kind": "spin", "axis": "round", "once": True, "speed": 0.5}]})
+    assert three["steps"][0]["axis"] == "forward", three["steps"]
+    for bad, why in (({"part": "whole", "kind": "keys", "axis": "upside", "keys": k2}, "axis is one of"),
+                     ({"part": "head", "kind": "keys", "axis": "round", "keys": k2}, "whole character"),
+                     ({"part": "whole", "kind": "swing", "axis": "round"}, "spin or keys"),
+                     ({"part": "whole", "kind": "keys", "once": True, "keys": k2}, "spin step"),
+                     ({"part": "whole", "kind": "spin", "hold": True}, "keys step"),
+                     ({"part": "whole", "kind": "spin", "once": "yes"}, "spin step"),
+                     ({"part": "whole", "kind": "keys", "axis": "forward", "keys": k2}, "can't tip forward")):
+        st_, e = call("POST", "/api/movements", {"name": "TEST bad turn", "type": "rigged-2d", "steps": [bad]})
+        assert st_ == 400 and why in e["error"], (bad, st_, e)
+    # a drawn picture's own way of a movement: forward refused, round kept
+    rigged = ok("/api/images/code", {"name": "TEST turn rigged", "svg": RIGGED, "tags": ["thing"]})
+    st_, e = call("POST", f"/api/images/{rigged['id']}", {"moves": {"custom": [{"movement": good["id"], "steps": [{"part": "whole", "kind": "keys", "axis": "forward", "keys": k2}]}]}})
+    assert st_ == 400 and "can't tip forward" in e["error"], (st_, e)
+    d = ok(f"/api/images/{rigged['id']}", {"moves": {"custom": [{"movement": good["id"], "steps": [{"part": "whole", "kind": "spin", "axis": "round", "once": True}]}]}})
+    assert d["moves"]["custom"][0]["steps"][0]["axis"] == "round", d.get("moves")
+    # both players and the form know it
+    app, p3 = (ROOT / "static" / "app.js").read_text(), (ROOT / "user-additional-features" / "3d player" / "page" / "ps3d.js").read_text()
+    assert "function coinFrames(" in app and 'class="mf-axis"' in app and "keyValAt(st.keys, u, \"deg\", st.hold)" in app, "page"
+    assert 'st.axis === "sideways") roll += turnBy' in p3 and "mover.rotation.z = -roll" in p3 and "keyAt(st.keys, p, \"deg\", st.hold)" in p3, "3D player"
+    ok(f"/api/images/{rigged['id']}?force=1", method="DELETE")
+    for m in (good, three):
+        ok(f"/api/movements/{m['id']}", method="DELETE")
+
+
+GROUPS["turn_axis"] = t_turn_axis
+GROUPS["cover_field"] = t_cover_field
+GROUPS["one_file"] = t_one_file
+GROUPS["poses"] = t_poses
+GROUPS["cover_maker"] = t_cover_maker
+GROUPS["autopilot"] = t_autopilot
+def t_autopilot_missing_group(ctx):
+    """(2026-12-09) Auto-pilot's tool groups are folders (user-accessible-functionalities/…). With one removed (deleting),
+    the studio still starts with no add-on problem, that group shows not installed, none of its tools are offered, and a
+    chat that asks for it is told plainly it isn't installed (and a call to one of its tools that there's no such tool)."""
+    if not _addon("agent-autopilot"):
+        return
+    for port in (AP_LOCAL, AP_REMOTE):
+        if not getattr(FakeLlm, f"up{port}", False):
+            threading.Thread(target=ThreadingHTTPServer(("127.0.0.1", port), FakeLlm).serve_forever, daemon=True).start()
+            setattr(FakeLlm, f"up{port}", True)
+    base = Path(ctx["data"]).parent / "autopilot-no-deleting"
+    addons, app, data = base / "addons", base / "app", base / "data"
+    shutil.copytree(ROOT / "user-additional-features" / "agent autopilot", addons / "agent autopilot",
+                    ignore=lambda d, names: [n for n in names if n == "user-data" or (n == "deleting" and d.endswith("user-accessible-functionalities"))])
+    assert not (addons / "agent autopilot" / "user-accessible-functionalities" / "deleting").exists()
+    app.mkdir(parents=True)
+    data.mkdir(parents=True)
+    shutil.copytree(ROOT / "src", app / "src")
+    shutil.copy(ROOT / "run.sh", app / "run.sh")
+    port = free_port()   # (2026-12-09) not a fixed 8782: two test runs at once (two sessions) each get their own
+    if call_on(port, "GET", "/api/state")[0] != 0:
+        raise AssertionError(f"port {port} is busy")
+    env = {**os.environ, "PIXEL_STUDIOS_CLASSES": str(app / "build/classes"), "PIXEL_STUDIOS_ADDONS": str(addons), "PIXEL_STUDIOS_APP": str(ROOT), "PIXEL_STUDIOS_DATA": str(data),
+           "PIXEL_STUDIOS_PORT": str(port), "PIXEL_STUDIOS_SETTINGS": str(Path(ctx["data"]).parent / "settings.txt"), "PIXEL_STUDIOS_AUTOPILOT_REMOTE_PORTS": str(AP_REMOTE)}
+    subprocess.run([str(app / "run.sh"), "--build-only"], env=env, check=True, capture_output=True, timeout=300)
+    log = open(base / "server.log", "w")
+    proc = subprocess.Popen(["java", "-cp", str(app / "build/classes"), "pixelstudios.Main"], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+
+    def get(path, body=None, method=None):
+        st, d = call_on(port, method or ("POST" if body is not None else "GET"), path, body)
+        d = json.loads(d) if isinstance(d, (str, bytes)) and str(d[:1] if isinstance(d, str) else d[:1].decode()) == "{" else d
+        assert st == 200, (path, st, d)
+        return d
+    try:
+        wait(lambda: call_on(port, "GET", "/api/state")[0] == 200 or proc.poll() is not None, "studio without the deleting group", 120)
+        assert proc.poll() is None, (base / "server.log").read_text()[-2000:]
+        s = get("/api/state")
+        mine = [a for a in s.get("addons", []) if a.get("folder", "").startswith("agent autopilot")]
+        assert mine and not [a for a in mine if a.get("problem")], [(a.get("folder"), a.get("problem")) for a in mine]
+        assert not any("deleting" in a.get("folder", "") for a in mine), [a.get("folder") for a in mine]
+        ap = get("/api/autopilot")
+        groups = {g["id"]: g for g in ap["groups"]}
+        assert groups["deleting"]["installed"] is False and groups["reading"]["installed"] is True, groups["deleting"]
+        assert not [t for t in ap["tools"] if t["group"] == "deleting"] and "delete_video" not in {t["name"] for t in ap["tools"]}
+        get("/api/autopilot/settings", {"hidden_page": False})
+        loc = get("/api/autopilot/providers", {"name": "Here", "style": "openai", "url": f"http://127.0.0.1:{AP_LOCAL}/v1", "models": [{"id": "fake-small"}]})["provider"]
+        get("/api/autopilot/settings", {"jobs": {"talking": [f"{loc['id']}/fake-small"], "writing": [f"{loc['id']}/fake-small"]}})
+        _ap_script(AP_LOCAL, [{"calls": [{"name": "load_tools", "args": {"groups": ["deleting"]}}]},
+                              {"calls": [{"name": "delete_video", "args": {"video_id": "r-nope"}}]}, {"text": "Deleting isn't installed here."}])
+        cid = get("/api/autopilot/chats", {"text": "Delete my old video"})["id"]
+        c = wait(lambda: (lambda c: c if c["state"] in ("done", "waiting", "stopped", "failed") and not c.get("running") and not c.get("queued") else None)(get(f"/api/autopilot/chats/{cid}")), "chat without deleting", 30)
+        assert c["state"] == "done", (c["state"], c.get("status"))
+        steps = [x for x in c["log"] if x.get("kind") == "step"]
+        lt = next(x for x in steps if x["tool"] == "load_tools")
+        assert not lt["ok"] and "not installed" in lt["detail"] and "Deleting" in lt["detail"], lt["detail"]
+        dv = next(x for x in steps if x["tool"] == "delete_video")
+        assert not dv["ok"] and "no tool delete_video" in dv["detail"], dv["detail"]
+        offered = json.dumps(FakeLlm.LOGS[AP_LOCAL][0]["body"].get("tools", []))
+        assert '"delete_video"' not in offered and "- deleting" not in json.dumps(FakeLlm.LOGS[AP_LOCAL][0]["body"]), "a missing group isn't offered, not even under More tools"
+        text = (base / "server.log").read_text()
+        assert "Exception" not in text and "SEVERE" not in text, text[-2000:]
+    finally:
+        os.killpg(proc.pid, signal.SIGTERM)
+        proc.wait(15)
+        log.close()
+    shutil.rmtree(app, ignore_errors=True)
+
+
+GROUPS["autopilot_missing_group"] = t_autopilot_missing_group
 GROUPS["test_map"] = t_test_map
 
 
@@ -8584,7 +9429,7 @@ def main():
     built = Path(tempfile.mkdtemp(prefix="pixelstudios-test-classes-"))
     atexit.register(shutil.rmtree, built, True)   # gone even after Ctrl+C
     os.environ["PIXEL_STUDIOS_CLASSES"] = str(built / "classes")   # (code review 2026-12-08 #4) never the real build/classes
-    env = {**os.environ, "PIXEL_STUDIOS_DATA": str(data), "PIXEL_STUDIOS_PORT": str(PORT),
+    env = {**os.environ, "PIXEL_STUDIOS_DATA": str(data), "PIXEL_STUDIOS_PORT": str(PORT), "PIXEL_STUDIOS_AUTOPILOT_REMOTE_PORTS": str(AP_REMOTE),   # (test-only: that stand-in counts as a paid online provider)
            "PIXEL_STUDIOS_SETTINGS": str(tmp / "settings.txt"), "PIXEL_STUDIOS_CHUNK": str(CHUNK), "PIXEL_STUDIOS_FAST_SCHEDULE": "1", "PIXEL_STUDIOS_RATE_WAIT": "1", "PIXEL_STUDIOS_STALL_MS": "1500", "PIXEL_STUDIOS_PREP_STUCK_MS": "5000", "PIXEL_STUDIOS_STALLED_FAIL_MS": "7000"}
     log = open(tmp / "server.log", "w")
     proc = subprocess.Popen(SERVERS[a.server], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
