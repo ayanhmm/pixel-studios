@@ -1,0 +1,6 @@
+{
+  "id": "autopilot-localmodels",
+  "name": "Auto-pilot: models on this Mac",
+  "what": "Lets Auto-pilot start, stop and check the models on this Mac. Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
+  "server": "pixelstudios.ApLocalModelTools"
+}

@@ -38,6 +38,8 @@ Pixel Studios is a local HTTP app (Java 21 standard library only, in `src/main/j
 
 ## New since 2026-12-02 (read the part your task needs)
 
+- **Auto-pilot (2026-12-08):** the studio now has its own chat agent (left menu → Auto-pilot), which reads these same files (its writing model gets video-json.md and rules.md). You don't drive it; never read or change its `user-data/autopilot/` (it holds the owner's API keys), and don't press its approval buttons for the owner. Its routes are listed in [api.md](api.md) → Auto-pilot only so you can tell the owner what it did.
+
 **New on 2026-12-08** (the owner's list of 11, and deleting cast members):
 - **🎭 Staging** replaces a template's separate 👥 Cast and 📐 Layers parts: tabs **👥 Cast** (counts, things not placed), **📐 Layers** (place, size, turn, see-through, **Visibility**; the old Where tab is gone) and **◎ Element-wise** (⇄ Motion = where it goes; ↻ Moves = what its body does, with ⚡ Actions). New moments: an action can start at **`prev:end`** / **`prev:start`** (its own previous action), and actions and sounds at **`actionend:characters.<n>.<k>`**. [templates.md](templates.md) → *Actions*.
 - **Deleting a character or thing** in Staging → Layers (🗑, asks first, ↶ Undo): the rest are renumbered and what named the deleted one starts at the scene's start. The studio also cleans moments, layers and looks naming a member the cast doesn't have on every save. [templates.md](templates.md) → *Deleting a character or thing*.

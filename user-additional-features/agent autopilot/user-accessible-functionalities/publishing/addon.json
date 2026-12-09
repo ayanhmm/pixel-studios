@@ -1,0 +1,6 @@
+{
+  "id": "autopilot-publishing",
+  "name": "Auto-pilot: publishing",
+  "what": "Lets Auto-pilot set captions and details, post videos to your linked accounts and read their numbers. Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
+  "server": "pixelstudios.ApPublishTools"
+}

@@ -1,0 +1,6 @@
+{
+  "id": "autopilot-drawing",
+  "name": "Auto-pilot: drawing pictures",
+  "what": "Lets Auto-pilot draw pictures as SVG (with movable parts), change and crop drawings, and add variants. Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
+  "server": "pixelstudios.ApDrawingTools"
+}

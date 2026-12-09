@@ -1,0 +1,109 @@
+package pixelstudios;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Auto-pilot: 3D characters (2026-12-09, Ayan). One of Auto-pilot's groups of tools, in a folder of its own under the agent
+ * autopilot add-on's user-accessible-functionalities/. The parts list and a trial body are routes; saving needs the 3D
+ * player's poster (drawn with WebGL), so it is a page job: an open Auto-pilot page saves it, or the hidden one the studio
+ * opens by itself (ApPageRunner).
+ */
+public final class ApCharacter3dTools extends ApTools.RoutePart {
+    static final ApTools.Tool SAVE = new ApTools.Tool("save_3d_character", "characters3d",
+        "Save a 3D character built from a spec (as character_parts describes: sliders, colors, tints, pieces) to Catalog → Images as a .glb with its poster. Give image_id to change one you made before. Try the spec with try_3d_character first. Then call wait_for_page_jobs: it gives the saved picture's id; look at it with look_at_picture and, if it's off, save again with image_id.",
+        ApTools.schema("name", "string", "Its name (≤ 80)", true, "spec", "object", "The builder's spec", true, "image_id", "string", "A 3D character to change (optional)", false));
+    static final List<ApTools.RouteTool> ROUTES = List.of(
+        ApTools.rt("character_parts", "characters3d", "Read the 3D builder's parts", "The 3D character builder's parts: sliders, colours, clothes, hair, face shapes; what a spec may hold.", "GET", "3d-characters/catalog", null),
+        ApTools.rt("try_3d_character", "characters3d", "Tried a 3D character", "Make a body from a spec to check it builds (nothing saved). Its answer is a .glb file, which can't be looked at: to see it, save it (save_3d_character), wait_for_page_jobs, then look_at_picture on the picture id.", "POST", "3d-characters/build", null, "spec", "object", "The builder's spec", true));
+    @Override List<ApTools.RouteTool> routes() { return ROUTES; }
+    @Override public List<ApTools.Tool> tools() { List<ApTools.Tool> l = new ArrayList<>(super.tools()); l.add(SAVE); return l; }
+
+    @Override public String summary(String name, Map<String, Object> a) { return name.equals("save_3d_character") ? "Asked to save the 3D character " + U.cut(U.str(a, "name"), 60) : super.summary(name, a); }
+
+    /**
+     * (2026-12-09, found testing: asked for a grandmother in a saree, a model sent {head_age: "incr", saree: true…}, which the
+     * builder ignores, and saved the default young man in jeans) what a spec holds, sent with the parts list; a spec with
+     * keys or ids the builder doesn't know is refused, saying which.
+     */
+    static final String SPEC_HELP = """
+            How a spec looks (only these keys; anything else is ignored by the builder, so it is refused here):
+            {"name": "…",
+             "sliders": {"gender": 0-1 (0 woman, 1 man), "age": years (1-90), "height": 0-1, "weight": 0-1 (0.5 average, 0.8 plump), "muscle": 0-1, "proportions": 0-1,
+                         "african": 0-1, "asian": 0-1, "caucasian": 0-1 (mix; South Asian ≈ asian 0.6 + caucasian 0.4),
+                         and any detail's key from "details" below, e.g. "head/head-age-decr|incr": -1 to 1 (a range: -1 = the first end, 1 = the second)},
+             "colors": {"hair": "#rrggbb", "skin": "#rrggbb"},
+             "tints": {"skin": "#rrggbb", "<a clothes id>": "#rrggbb" (colours that piece of clothing)},
+             "clothes": [clothes ids from "clothes"; one "covers": "full", or a "top" with a "bottom"; shoes too],
+             "hair": a "hair" id, "eyebrows": an "eyebrows" id, "eyes": an "eyes" id, "skin": a "skins" id or "auto", "body": a "bodies" id,
+             "pieces": [{"piece": a "pieces" name, "color": "#rrggbb"}], "arms_down": degrees (24)}
+            Always choose "clothes" and "hair" yourself: left out, the builder puts on its defaults (a casual suit or T-shirt and jeans, long or short hair), whatever the brief says. Tint the clothes ("tints") to the brief's colours.
+            Nothing in the lists below fits exactly (no saree, no bun)? Take the closest (a saree ≈ the long full skirt with a top, both tinted; a bun ≈ the ponytail or bob, in the hair colour) and say so; the owner's guide on adding new things to 3D characters says how more can be added.
+            """;
+    static final java.util.Set<String> SPEC_KEYS = java.util.Set.of("name", "sliders", "colors", "tints", "clothes", "hair", "eyebrows", "eyelashes", "eyes", "skin", "body", "pieces", "arms_down", "outfit", "outfit_colors");
+
+    static String specProblem(Map<String, Object> spec) throws IOException {
+        List<String> bad = new ArrayList<>();
+        for (String k : spec.keySet()) if (!SPEC_KEYS.contains(k)) bad.add(k);
+        if (!bad.isEmpty()) return "The builder doesn't know " + bad + ". " + SPEC_HELP;
+        for (String k : List.of("colors", "tints")) for (var e : U.map(spec.get(k)).entrySet())
+            if (!String.valueOf(e.getValue()).matches("#[0-9a-fA-F]{6}")) bad.add(k + "." + e.getKey() + " must be a colour like #a1b2c3");
+        for (var e : U.map(spec.get("sliders")).entrySet()) if (!(e.getValue() instanceof Number)) bad.add("sliders." + e.getKey() + " must be a number");
+        if (!bad.isEmpty()) return "Fix: " + bad + ".";
+        Api.Resp r = ApTools.api("GET", null, "3d-characters", "catalog");
+        if (r.status() != 200) return null;
+        Map<String, Object> cat = U.map(r.body());
+        java.util.Set<String> details = new java.util.HashSet<>(List.of("gender", "age", "height", "weight", "muscle", "proportions", "african", "asian", "caucasian"));
+        for (Map<String, Object> d : U.maps(cat.get("details"))) details.add(U.str(d, "key"));
+        for (String k : U.map(spec.get("sliders")).keySet()) if (!details.contains(k)) bad.add("sliders." + k);
+        java.util.Set<String> clothes = new java.util.HashSet<>();
+        for (Map<String, Object> c : U.maps(cat.get("clothes"))) clothes.add(U.str(c, "id"));
+        for (Object c : U.list(spec.get("clothes"))) if (!clothes.contains(String.valueOf(c))) bad.add("clothes " + c + " (clothes ids are only: " + String.join(", ", clothes.stream().sorted().toList()) + ")");
+        for (String k : List.of("hair", "eyebrows", "eyes", "body")) {
+            String key = k.equals("body") ? "bodies" : k;
+            if (spec.get(k) != null && !U.list(cat.get(key)).contains(String.valueOf(spec.get(k))))
+                bad.add(k + " " + spec.get(k) + " (" + key + " are only: " + String.join(", ", U.list(cat.get(key)).stream().map(String::valueOf).toList()) + ")");
+        }
+        if (spec.get("skin") != null && !"auto".equals(spec.get("skin")) && !U.list(cat.get("skins")).contains(String.valueOf(spec.get("skin")))) bad.add("skin " + spec.get("skin"));
+        for (Map<String, Object> p : U.maps(spec.get("pieces"))) if (!U.list(cat.get("pieces")).contains(U.str(p, "piece"))) bad.add("piece " + U.str(p, "piece"));
+        return bad.isEmpty() ? null : "Not in the builder's parts: " + bad + ". Use only what character_parts lists.";
+    }
+
+    @Override public ApTools.Out run(ApChat.Ctx ctx, String name, Map<String, Object> a) throws IOException {
+        if (name.equals("character_parts")) {
+            // (2026-12-09, found testing: the hundreds of sliders came first, so the answer was cut into parts and the
+            // clothes and hair ids were never read; models made up ids) the short lists first, the sliders after, compact
+            Api.Resp r = ApTools.api("GET", null, "3d-characters", "catalog");
+            if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
+            Map<String, Object> cat = U.map(r.body());
+            StringBuilder t = new StringBuilder(SPEC_HELP).append("\nThe parts (ids to use):\n");
+            List<String> cl = new ArrayList<>();
+            for (Map<String, Object> c : U.maps(cat.get("clothes"))) cl.add(U.str(c, "id") + " (" + U.str(c, "covers") + ")");
+            t.append("- clothes: ").append(String.join(", ", cl)).append('\n');
+            for (String k : List.of("hair", "eyebrows", "eyes", "skins", "bodies", "pieces")) t.append("- ").append(k).append(": ").append(String.join(", ", U.list(cat.get(k)).stream().map(String::valueOf).toList())).append('\n');
+            t.append("- detail sliders (key: -1 … 1 for a range \"a|b\", 0 … 1 otherwise), by group:\n");
+            Map<String, List<String>> groups = new java.util.LinkedHashMap<>();
+            for (Map<String, Object> d : U.maps(cat.get("details"))) groups.computeIfAbsent(U.str(d, "group"), g -> new ArrayList<>()).add(U.str(d, "key"));
+            for (var e : groups.entrySet()) t.append("  ").append(e.getKey()).append(": ").append(String.join(", ", e.getValue())).append('\n');
+            return ApTools.Out.ok(ApTools.part(t.toString(), a));
+        }
+        if (name.equals("try_3d_character") && a.get("spec") instanceof Map<?, ?> sp) {
+            String bad = specProblem(U.map(sp));
+            if (bad != null) return ApTools.Out.err(bad);
+        }
+        if (!name.equals("save_3d_character")) return super.run(ctx, name, a);
+        String nm = U.str(a, "name").strip();
+        if (nm.isEmpty() || nm.length() > 80) return ApTools.Out.err("Give it a name of at most 80 characters.");
+        if (!(a.get("spec") instanceof Map<?, ?> spec)) return ApTools.Out.err("Send spec (an object).");
+        String bad = specProblem(U.map(spec));
+        if (bad != null) return ApTools.Out.err(bad);
+        Api.Resp r = ApTools.api("POST", U.obj("spec", spec), "3d-characters", "build");
+        if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
+        String id = U.str(a, "image_id");
+        return new ApTools.Out("The body builds. An Auto-pilot page saves it to Catalog → Images (the studio opens a hidden one itself when none is open); "
+                + "call wait_for_page_jobs to get its picture id, then look at it.", false, null,
+                U.clean(U.obj("kind", "character3d", "title", nm, "spec", spec, "image", id)));
+    }
+}

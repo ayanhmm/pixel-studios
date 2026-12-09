@@ -1,0 +1,6 @@
+{
+  "id": "autopilot-reading",
+  "name": "Auto-pilot: reading the studio",
+  "what": "Lets Auto-pilot look at your projects, videos and the Catalog, and how a build is going (changes nothing). Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
+  "server": "pixelstudios.ApReadingTools"
+}

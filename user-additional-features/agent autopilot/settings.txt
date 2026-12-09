@@ -1,0 +1,17 @@
+# Agent autopilot add-on: outside addresses (never in code).
+#
+# Auto-pilot (2026-12-08): the AI providers offered under Connections → AI agents → ＋ Add.
+#   aiagent = Name | api style | address | plan | where to get a key
+# api style: openai (most providers and local servers), anthropic or gemini.
+# plan: free, free + paid, paid, or local (on this Mac: no key, never paid).
+# You can also add any other OpenAI-style provider by hand in the studio (＋ Add → Other).
+aiagent = Groq | openai | https://api.groq.com/openai/v1 | free + paid | https://console.groq.com/keys
+aiagent = Google AI Studio (Gemini) | gemini | https://generativelanguage.googleapis.com/v1beta | free + paid | https://aistudio.google.com/apikey
+aiagent = OpenRouter | openai | https://openrouter.ai/api/v1 | free + paid | https://openrouter.ai/keys
+aiagent = Mistral | openai | https://api.mistral.ai/v1 | free + paid | https://console.mistral.ai/api-keys
+aiagent = Cerebras | openai | https://api.cerebras.ai/v1 | free + paid | https://cloud.cerebras.ai
+aiagent = Anthropic | anthropic | https://api.anthropic.com/v1 | paid | https://platform.claude.com/settings/keys
+aiagent = OpenAI | openai | https://api.openai.com/v1 | paid | https://platform.openai.com/api-keys
+aiagent = FreeLLMAPI | openai | http://127.0.0.1:31415/v1 | local |
+aiagent = Ollama | openai | http://127.0.0.1:11434/v1 | local | https://ollama.com/download
+aiagent = LM Studio | openai | http://127.0.0.1:1234/v1 | local | https://lmstudio.ai

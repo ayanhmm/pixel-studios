@@ -1,0 +1,6 @@
+{
+  "id": "autopilot-deleting",
+  "name": "Auto-pilot: deleting",
+  "what": "Lets Auto-pilot move videos to Recently deleted (they can be restored there). Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
+  "server": "pixelstudios.ApDeleteTools"
+}

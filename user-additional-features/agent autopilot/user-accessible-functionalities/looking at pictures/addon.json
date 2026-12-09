@@ -1,0 +1,6 @@
+{
+  "id": "autopilot-pictures",
+  "name": "Auto-pilot: looking at pictures",
+  "what": "Lets Auto-pilot show a Catalog picture to a model that can see, to check what's in it (changes nothing). Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
+  "server": "pixelstudios.ApPictureTools"
+}

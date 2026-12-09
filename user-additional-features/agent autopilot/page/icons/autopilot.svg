@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- "Auto-pilot": a chat bubble with a spark (an AI that makes things when you ask). Built into the website, not user data. -->
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fc7b0"/><stop offset="1" stop-color="#3b7fe0"/></linearGradient></defs>
+  <rect width="64" height="64" rx="32" fill="url(#g)"/>
+  <path d="M16 20a6 6 0 0 1 6-6h20a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H30l-8 7v-7a6 6 0 0 1-6-6z" fill="#fff"/>
+  <path d="M32 18.5l2.4 6.1 6.1 2.4-6.1 2.4L32 35.5l-2.4-6.1-6.1-2.4 6.1-2.4z" fill="#2f8fd0"/>
+  <circle cx="44" cy="44" r="7" fill="#fff"/><path d="M41 44l2 2 4-4" stroke="#2fa88f" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

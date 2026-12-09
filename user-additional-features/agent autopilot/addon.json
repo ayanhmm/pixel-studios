@@ -1,8 +1,15 @@
 {
   "id": "agent-autopilot",
   "name": "Agent autopilot",
+  "holds": "user-accessible-functionalities",
   "server": "pixelstudios.AgentAutopilotAddOn",
-  "scripts": ["page/ai-scripts.js"],
-  "styles": ["page/ai-scripts.css"],
-  "what": "What an AI agent needs to operate Pixel Studios: its instructions (agents/, start at main.md), the one-piece guide and the script inbox it hands scripts into. Without this folder the AI Scripts and User's instructions pages, a project's User instructions and the buttons that copy a message for an agent say that an agent cannot connect."
+  "scripts": [
+    "page/ai-scripts.js",
+    "page/autopilot.js"
+  ],
+  "styles": [
+    "page/ai-scripts.css",
+    "page/autopilot.css"
+  ],
+  "what": "What an AI agent needs to operate Pixel Studios: its instructions (agents/, start at main.md), the one-piece guide and the script inbox it hands scripts into. Without this folder the AI Scripts and User's instructions pages, a project's User instructions and the buttons that copy a message for an agent say that an agent cannot connect. It also holds Auto-pilot (2026-12-08): a page where you chat with an AI model you connect under Connections → AI agents, and it makes things in the studio with the tools you allow. Auto-pilot's tools are grouped by what they let it do, each group in a folder of its own under user-accessible-functionalities/ (reading the studio, reading the guides, looking at pictures, writing video documents, creating videos and projects, building videos, deleting); a group whose folder isn't there can't be used."
 }

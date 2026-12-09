@@ -1,0 +1,176 @@
+package pixelstudios;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.PosixFilePermissions;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Auto-pilot's own files (2026-12-08). They live in the add-on's {@code user-data/autopilot/} (Ayan: chats kept in the
+ * add-on's user-data). A studio running on other data (a scratch copy, the tests) keeps them in that data folder's
+ * {@code autopilot/} instead, so a test never touches the real ones; {@code PIXEL_STUDIOS_AUTOPILOT_DATA} names a folder.
+ *
+ * <p>providers.json (the owner's providers and their models; no keys), keys.json (the keys, readable only by the owner,
+ * never sent to the page or written into chats or logs), settings.json (jobs, permissions, caps, paid use),
+ * usage.json (per day, per model), limits.json (models resting after a limit, and limits learned from the providers),
+ * chats/&lt;id&gt;.json (each chat), chats/deleted/ (deleted chats, kept).
+ */
+final class ApData {
+    private ApData() {}
+
+    static final Object LOCK = new Object();
+
+    static Path dir() {
+        String env = System.getenv("PIXEL_STUDIOS_AUTOPILOT_DATA");
+        if (env != null && !env.isBlank()) return Path.of(env);
+        Path real = Config.APP.resolve("user-data").toAbsolutePath().normalize();
+        if (Config.UD.toAbsolutePath().normalize().equals(real)) return AddOns.folder("agent-autopilot").resolve("user-data").resolve("autopilot");
+        return Config.UD.resolve("autopilot");
+    }
+
+    static Map<String, Object> read(String name) {
+        Path p = dir().resolve(name);
+        if (!Files.isRegularFile(p)) return new LinkedHashMap<>();
+        try { return U.map(Json.parse(Files.readString(p))); }
+        catch (IOException | RuntimeException e) { System.err.println("Auto-pilot: " + name + " can't be read: " + (name.startsWith("keys") ? e.getClass().getSimpleName() : e.getMessage())); return new LinkedHashMap<>(); }   // (never a key's text)
+    }
+
+    /** Atomic write; priv = only the owner may read it (the keys). */
+    static void write(String name, Map<String, Object> obj, boolean priv) {
+        Path p = dir().resolve(name);
+        try {
+            Files.createDirectories(p.getParent());
+            Path tmp = p.resolveSibling(p.getFileName() + ".tmp-" + U.hex(3));
+            Files.writeString(tmp, Json.pretty(obj));
+            if (priv) try { Files.setPosixFilePermissions(tmp, PosixFilePermissions.fromString("rw-------")); } catch (UnsupportedOperationException ignored) { /* not a POSIX disk */ }
+            Files.move(tmp, p, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException e) { throw new UncheckedIOException(e); }
+    }
+
+    /** The owner's rules for every chat (rules.md, 2026-12-09): plain text added to what every model is told. */
+    static String rules() {
+        Path p = dir().resolve("rules.md");
+        try { return Files.isRegularFile(p) ? Files.readString(p) : ""; } catch (IOException e) { return ""; }
+    }
+    static void saveRules(String text) {
+        Path p = dir().resolve("rules.md");
+        try {
+            Files.createDirectories(p.getParent());
+            if (text.isBlank()) { Files.deleteIfExists(p); return; }
+            Path tmp = p.resolveSibling("rules.md.tmp-" + U.hex(3));
+            Files.writeString(tmp, text.strip() + "\n");
+            Files.move(tmp, p, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException e) { throw new UncheckedIOException(e); }
+    }
+
+    // ------------------------------------------------------------ providers and keys
+    static List<Map<String, Object>> providers() { return U.maps(read("providers.json").get("providers")); }
+    static void saveProviders(List<Map<String, Object>> list) { write("providers.json", U.obj("providers", new ArrayList<Object>(list)), false); }
+    static Map<String, Object> provider(String id) { for (Map<String, Object> p : providers()) if (U.str(p, "id").equals(id)) return p; return null; }
+    static String key(String providerId) { return U.str(read("keys.json"), providerId); }
+    static void setKey(String providerId, String key) {
+        Map<String, Object> k = read("keys.json");
+        if (key == null || key.isBlank()) k.remove(providerId); else k.put(providerId, key.strip());
+        write("keys.json", k, true);
+    }
+    static boolean hasKey(String providerId) { return !key(providerId).isBlank(); }
+
+    /** A provider is "local" (on this Mac: no key needed, never paid) when its address is 127.0.0.1 / localhost. */
+    static boolean local(Map<String, Object> p) {
+        String url = U.str(p, "url");
+        if (!loopback(url)) return false;
+        // TEST ONLY: PIXEL_STUDIOS_AUTOPILOT_REMOTE_PORTS (comma-separated ports) makes a stand-in on this Mac count as an online,
+        // payable provider. Unset (always, outside the tests) it does nothing.
+        String only = System.getenv().getOrDefault("PIXEL_STUDIOS_AUTOPILOT_REMOTE_PORTS", "").strip();
+        if (only.isEmpty()) return true;
+        String port = url.replaceFirst("^https?://[^/:]+:?(\\d*).*$", "$1");
+        return port.isEmpty() || !java.util.Arrays.asList(only.split("\\s*,\\s*")).contains(port);
+    }
+
+    /** On this Mac (http:// is allowed only here). */
+    static boolean loopback(String url) {
+        String host = U.hostOf(url);
+        return host.equals("127.0.0.1") || host.equals("localhost") || host.endsWith(".localhost") || host.equals("[::1]");
+    }
+
+    /** Whether a model costs money: its price, or its provider's plan, says so (a free model of a "free + paid" provider is free). */
+    static boolean paid(Map<String, Object> provider, Map<String, Object> model) {
+        if (local(provider)) return false;
+        if (U.num(model, "price_in") > 0 || U.num(model, "price_out") > 0) return true;
+        return U.str(provider, "plan").equals("paid") || U.truthy(model, "paid");
+    }
+
+    // ------------------------------------------------------------ settings
+    static final List<String> JOBS = List.of("talking", "writing", "reading", "pictures", "summarising");
+    static final Map<String, String> JOB_NAMES = new LinkedHashMap<>();
+    static {
+        JOB_NAMES.put("talking", "Talking and planning");
+        JOB_NAMES.put("writing", "Writing video documents");
+        JOB_NAMES.put("reading", "Reading and checking");
+        JOB_NAMES.put("pictures", "Looking at pictures");
+        JOB_NAMES.put("summarising", "Summarising");
+    }
+
+    /** settings.json with every default filled in: jobs {job: ["provider/model", …]}, permissions {group or tool: allowed |
+     *  ask | never}, caps {chat_tokens, day_tokens, chat_money, day_money} (0 = none), currency, paid (allowed | ask |
+     *  never), paused, max_steps, max_switches, prompts. */
+    static Map<String, Object> settings() {
+        Map<String, Object> s = read("settings.json");
+        Map<String, Object> jobs = U.map(s.get("jobs"));
+        for (String j : JOBS) if (!(jobs.get(j) instanceof List<?>)) jobs.put(j, new ArrayList<>());
+        s.put("jobs", jobs);
+        Map<String, Object> perm = U.map(s.get("permissions"));
+        for (Map.Entry<String, String> e : ApTools.GROUP_DEFAULTS.entrySet()) perm.putIfAbsent(e.getKey(), e.getValue());
+        s.put("permissions", perm);
+        Map<String, Object> caps = U.map(s.get("caps"));
+        for (String c : List.of("chat_tokens", "day_tokens", "chat_money", "day_money")) if (!(caps.get(c) instanceof Number)) caps.put(c, 0L);
+        s.put("caps", caps);
+        if (!List.of("allowed", "ask", "never").contains(U.str(s, "paid"))) s.put("paid", "ask");
+        if (U.str(s, "currency").isBlank()) s.put("currency", "$");
+        if (!(s.get("paused") instanceof Boolean)) s.put("paused", false);
+        if (U.num(s, "max_steps") < 1) s.put("max_steps", 30L);
+        if (U.num(s, "max_switches") < 1) s.put("max_switches", 6L);
+        if (!(s.get("prompts") instanceof List<?>)) s.put("prompts", new ArrayList<>());   // saved prompts [{name, text}]: /name in the chat
+        return s;
+    }
+
+    // ------------------------------------------------------------ usage (per day, per "provider/model")
+    static String today() { return LocalDate.now().toString(); }
+
+    static void addUsage(String pm, String job, long in, long out, double cost) {
+        synchronized (LOCK) {
+            Map<String, Object> u = read("usage.json");
+            Map<String, Object> days = U.map(u.get("days"));
+            Map<String, Object> day = U.map(days.get(today()));
+            Map<String, Object> m = U.map(day.get(pm));
+            m.put("requests", (long) U.num(m, "requests") + 1);
+            m.put("tokens_in", (long) U.num(m, "tokens_in") + in);
+            m.put("tokens_out", (long) U.num(m, "tokens_out") + out);
+            m.put("cost", U.num(m, "cost") + cost);
+            if (U.str(m, "first").isBlank()) m.put("first", U.stamp());
+            m.put("last", U.stamp());
+            Map<String, Object> jobs = U.map(m.get("jobs"));
+            jobs.put(job, (long) U.num(jobs, job) + 1);
+            m.put("jobs", jobs);
+            day.put(pm, m);
+            days.put(today(), day);
+            List<String> keys = new ArrayList<>(days.keySet());   // keep 31 days
+            keys.sort(null);
+            while (keys.size() > 31) days.remove(keys.remove(0));
+            u.put("days", days);
+            write("usage.json", u, false);
+        }
+    }
+
+    static Map<String, Object> usageToday() { return U.map(U.map(read("usage.json").get("days")).get(today())); }
+
+    static double spentToday() { double t = 0; for (Object v : usageToday().values()) t += U.num(U.map(v), "cost"); return t; }
+    static long tokensToday() { long t = 0; for (Object v : usageToday().values()) t += (long) (U.num(U.map(v), "tokens_in") + U.num(U.map(v), "tokens_out")); return t; }
+}

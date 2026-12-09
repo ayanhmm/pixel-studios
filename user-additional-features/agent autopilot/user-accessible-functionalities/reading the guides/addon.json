@@ -1,0 +1,6 @@
+{
+  "id": "autopilot-guides",
+  "name": "Auto-pilot: reading the guides",
+  "what": "Lets Auto-pilot read the guides for AI agents and your own how-to guides, or ask a reading model about them (changes nothing). Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
+  "server": "pixelstudios.ApGuideTools"
+}

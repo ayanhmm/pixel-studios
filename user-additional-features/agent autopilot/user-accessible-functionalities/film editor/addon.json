@@ -1,0 +1,6 @@
+{
+  "id": "autopilot-film",
+  "name": "Auto-pilot: film editor",
+  "what": "Lets Auto-pilot read and change a video's edit, render it and save versions, and work on film editor projects. Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
+  "server": "pixelstudios.ApFilmTools"
+}

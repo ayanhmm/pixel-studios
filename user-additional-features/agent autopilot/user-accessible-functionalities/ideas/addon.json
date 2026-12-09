@@ -1,0 +1,6 @@
+{
+  "id": "autopilot-ideas",
+  "name": "Auto-pilot: ideas",
+  "what": "Lets Auto-pilot add and change ideas on the Idea Board and make a video from one. Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
+  "server": "pixelstudios.ApIdeaTools"
+}

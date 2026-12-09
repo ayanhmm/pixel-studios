@@ -1,0 +1,6 @@
+{
+  "id": "autopilot-movements",
+  "name": "Auto-pilot: movements and movable parts",
+  "what": "Lets Auto-pilot make movements and movable aspects, and set how a rigged picture moves. Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
+  "server": "pixelstudios.ApMovementTools"
+}

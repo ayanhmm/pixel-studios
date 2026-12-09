@@ -6,9 +6,14 @@ import java.util.Map;
 public final class AgentAutopilotAddOn implements AddOns.Server {
     @Override public Api.Resp route(Api.Req q) throws Exception {
         if (q.is("GET", "docs", "agents")) return Api.Resp.ok(AgentGuide.text());
+        Api.Resp ap = Autopilot.route(q);   // (2026-12-08) Auto-pilot: chats with an AI model the owner connects
+        if (ap != null) return ap;
         if (q.parts().isEmpty() || !q.parts().get(0).equals("agent-scripts")) return null;
         synchronized (Store.LOCK) { return AgentScripts.route(q); }
     }
+
+    /** Auto-pilot's worker starts with the studio (a chat that was working when it stopped is marked stopped). */
+    @Override public void start() { ApChat.start(); if (!ApChat.waitingJobs().isEmpty()) ApPageRunner.wake(); }
 
     /** How many scripts wait for review (the left menu's count). */
     @Override public Map<String, Object> config() { return U.obj("agent_scripts", (long) AgentScripts.count()); }

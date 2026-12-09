@@ -1,0 +1,6 @@
+{
+  "id": "autopilot-drafting",
+  "name": "Auto-pilot: writing video documents",
+  "what": "Lets Auto-pilot have the writing model write video documents (drafts kept in the chat) and check them against a project or video. Nothing is made. Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
+  "server": "pixelstudios.ApDraftTools"
+}

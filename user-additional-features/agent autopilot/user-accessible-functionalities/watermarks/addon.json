@@ -1,0 +1,6 @@
+{
+  "id": "autopilot-watermarks",
+  "name": "Auto-pilot: watermarks",
+  "what": "Lets Auto-pilot make text watermarks and folders (pictures and placing them on videos go through video and project settings). Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
+  "server": "pixelstudios.ApWatermarkTools"
+}
