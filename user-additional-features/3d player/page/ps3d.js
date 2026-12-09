@@ -144,11 +144,11 @@
     return b(y1, y2, t);
   };
   PS3D.curve = curve;
-  const keyAt = (keys, u, field) => {   // the value of a movement's key list at u (0 to 1); a key that doesn't say it is 0
+  const keyAt = (keys, u, field, hold = false) => {   // the value of a movement's key list at u (0 to 1); a key that doesn't say it is 0
     const ks = [...keys].filter((k) => Number.isFinite(Number(k.at))).sort((a, b) => a.at - b.at), of = (k) => Number(k[field]) || 0;
     if (!ks.length) return 0;
     if (ks[0].at > 0) ks.unshift({ at: 0 });
-    if (ks.at(-1).at < 1) ks.push({ ...ks[0], at: 1 });
+    if (ks.at(-1).at < 1) ks.push({ ...(hold ? ks.at(-1) : ks[0]), at: 1 });   // (2026-12-09) held: stays at its last key
     if (u <= ks[0].at) return of(ks[0]);
     for (let i = 1; i < ks.length; i++) if (u <= ks[i].at) {
       const a = ks[i - 1], b = ks[i], f = (u - a.at) / Math.max(1e-6, b.at - a.at);
@@ -509,7 +509,7 @@
       let up = 0, across = 0, scale = 1, spin = 0;
       const Z = new THREE.Vector3(0, 0, 1), X = new THREE.Vector3(1, 0, 0);
       const turn = turnBone;
-      let pitch = 0;
+      let pitch = 0, roll = 0;   // tipped forward or back (swing), over to a side (twist, 2026-12-09)
       const push = {};   // soft part → {up (% of the height), swing, deg}, summed over the steps
       const twist = (bone, deg) => { if (bone && deg) bone.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), deg * Math.PI / 180)); };
       // the idle breathing and a slow head, like a drawn character's idle loops
@@ -538,14 +538,19 @@
         if (!k && !keyed) continue;
         const dur = (keyed ? Number(st.duration) || 1.2 : Number(st.duration) || k(a, 0).dur) / speed;
         let p = (((t - start - (Number(st.delay) || 0)) / dur) - (Number(st.phase) || 0));
-        p = st.once && p >= 1 ? 1 : p - Math.floor(p);
-        const v = keyed ? { deg: keyAt(st.keys, p, "deg") * a, swing: keyAt(st.keys, p, "swing") * a, twist: keyAt(st.keys, p, "twist") * a, across: keyAt(st.keys, p, "x") * a, up: -keyAt(st.keys, p, "y") * Number(st.amount ?? 1) } : k(a, p);   // (#34: x mirrored and scaled, y scaled, as drawn)
+        p = (st.once || st.hold) && p >= 1 ? 1 : p - Math.floor(p);   // (hold: a turn to an angle that stays)
+        const v = keyed ? { deg: keyAt(st.keys, p, "deg", st.hold) * a, swing: keyAt(st.keys, p, "swing", st.hold) * a, twist: keyAt(st.keys, p, "twist", st.hold) * a, across: keyAt(st.keys, p, "x") * a, up: -keyAt(st.keys, p, "y") * Number(st.amount ?? 1) } : k(a, p);   // (#34: x mirrored and scaled, y scaled, as drawn)
         const part = String(st.part || "");
         if (part === "belt" || part === "collar") { if ((v.deg || 0) >= 0.5) wear[part] = true; continue; }
         if (part === "scarf") { if (keyed) scarfed = { st, p }; continue; }
         if (part === "cigarette") { if (keyed) burning = { st, p, dur, begin: start + (Number(st.delay) || 0) }; continue; }
         if (part.startsWith("f-")) { setMorph(face.units[part], keyed ? Math.abs(v.deg || 0) / 100 : Math.min(1, Math.abs(a)) * Math.sin(p * Math.PI)); continue; }   // a face shape: how much
-        if (part === "body") { spin += (v.deg || 0) + (v.spin || 0); pitch += v.swing || 0; up += v.up || 0; across += v.across || 0; scale *= v.scale || 1; continue; }   // the whole character turned round (deg) or tipped (swing)
+        if ((part === "body" || part === "whole") && st.axis && (keyed || st.kind === "spin")) {   // (2026-12-09) a turn about an axis: round, forward (tips forward or back), sideways (over to a side)
+          const turnBy = (v.deg || 0) + (v.spin || 0);
+          if (st.axis === "forward") pitch += turnBy; else if (st.axis === "sideways") roll += turnBy; else spin += turnBy;
+          pitch += v.swing || 0; roll += v.twist || 0; up += v.up || 0; across += v.across || 0; scale *= v.scale || 1; continue;
+        }
+        if (part === "body") { spin += (v.deg || 0) + (v.spin || 0); pitch += v.swing || 0; roll += v.twist || 0; up += v.up || 0; across += v.across || 0; scale *= v.scale || 1; continue; }   // the whole character turned round (deg) or tipped (swing)
         if (PS3D.GROWN.test(part)) { const q = (push[part] ||= { up: 0, swing: 0, deg: 0 }); q.up += v.up || 0; q.swing += v.swing || 0; q.deg += (v.deg || 0) + (v.spin || 0); continue; }
         if (groups[part] || chains[part]) { curl(part, (v.deg || 0) + (v.swing || 0)); continue; }
         if (part === "whole") { up += v.up || 0; across += v.across || 0; scale *= v.scale || 1; spin += v.spin || 0; if (v.deg) spin += v.deg; continue; }
@@ -566,7 +571,7 @@
       angle(t);
       mover.position.set(mid.x + across / 100 * fr.h, up / 100 * fr.h, mid.z);
       mover.scale.setScalar(scale);
-      mover.rotation.order = "YXZ"; mover.rotation.x = pitch * Math.PI / 180;
+      mover.rotation.order = "YXZ"; mover.rotation.x = pitch * Math.PI / 180; mover.rotation.z = -roll * Math.PI / 180;   // + tips it over to the right, as a drawn picture's turn
       mover.rotation.y = (spin + (Number(state.yaw) || 0)) * Math.PI / 180;   // yaw: turned by hand (PS3D.orbit)
       dress(wear);
       wrap(scarfed);

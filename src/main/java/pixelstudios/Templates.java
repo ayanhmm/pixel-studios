@@ -245,7 +245,7 @@ final class Templates {
             for (Object o : U.list(c.get("characters"))) {
                 Map<String, Object> x = U.map(o);
                 if (x.containsKey("flip")) return "a character's flip is replaced by faces (2026-12-03): \"left\", \"right\" or \"as drawn\", which way it looks on screen, whatever its place in the cast (nothing is turned by itself any more)";
-                for (String k : x.keySet()) if (!List.of("x", "lift", "size", "faces", "talks", "delay", "block", "settings", "moves", "enter", "exit", "path", "rotate", "opacity", "z", "actions", "overlap_ok", "hide").contains(k)) return "a character has x, lift, size, faces, talks, delay, block, settings, moves, hide, actions, overlap_ok, enter, exit, path, rotate, opacity and z";
+                for (String k : x.keySet()) if (!List.of("x", "lift", "size", "faces", "talks", "delay", "block", "settings", "moves", "enter", "exit", "path", "rotate", "opacity", "z", "actions", "overlap_ok", "hide", "pose").contains(k)) return "a character has x, lift, size, faces, talks, delay, block, settings, moves, hide, actions, overlap_ok, enter, exit, path, rotate, opacity and z";
                 String badLook = placeError(x, true, "lift");
                 if (badLook != null) return "a character's " + badLook;
                 String badMotion = motionError(x);
@@ -256,6 +256,7 @@ final class Templates {
                     if (!(x.get("moves") instanceof List) || U.list(x.get("moves")).size() > 6) return "a character's moves are a list of at most 6 movement ids";
                     for (Object m : U.list(x.get("moves"))) { Map<String, Object> mv = Movements.get(String.valueOf(m)); if (mv == null || U.truthy(mv, "action")) return "no movement '" + m + "' (made of steps) in Catalog → Templates → Movements"; }
                 }
+                if (x.get("pose") != null) { String badP = Poses.pickError(x.get("pose"), null); if (badP != null) return "a character's " + badP; }   // (2026-12-09) held angles from Catalog → Templates → Poses
                 if (!inRange(x.get("delay"), 0, 30)) return "a character's delay is 0–30 s";
                 String badFaces = Facing.error(x.get("faces"));
                 if (badFaces != null) return "a character's " + badFaces;

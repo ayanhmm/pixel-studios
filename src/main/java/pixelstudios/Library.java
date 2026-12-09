@@ -100,14 +100,18 @@ final class Library {
         String bad = movesError(v);
         if (bad != null || v == null) return bad;
         Map<String, Object> m = U.map(v);
+        if (m.get("pose") != null) { String badP = Poses.pickError(m.get("pose"), pictureType); if (badP != null) return "moves.pose: " + badP + "."; }   // (2026-12-09) a pose from Catalog → Templates → Poses
         if (U.map(m.get("moves")).isEmpty() && U.list(m.get("custom")).isEmpty()) return null;
         if (pictureType.isEmpty()) return "This picture isn't rigged (it has no named parts), so it does no movements.";
         for (Object o : U.list(m.get("custom"))) {
             Map<String, Object> c = U.map(o), mv = c.containsKey("movement") ? Movements.get(U.str(c, "movement")) : null;
+            String noTip = Movements.typeTurnError(c.get("steps"), pictureType);   // (2026-12-09) a drawn picture's own steps can't tip forward
+            if (noTip != null) return noTip + ".";
             if (mv == null) continue;
             String wrong = Movements.typeError(mv, pictureType);
             if (wrong != null) return wrong + ".";
         }
+        for (Object a : U.map(m.get("moves")).values()) { String noTip = Movements.typeTurnError(U.map(a).get("steps"), pictureType); if (noTip != null) return noTip + "."; }
         return null;
     }
 
@@ -115,7 +119,7 @@ final class Library {
         if (v == null) return null;
         if (!(v instanceof Map)) return "moves must be {moves: {action: {…}}, custom: [...]}";
         Map<String, Object> m = U.map(v);
-        for (String k : m.keySet()) if (!List.of("moves", "custom").contains(k)) return "moves: unknown part '" + k + "' (moves, custom)";
+        for (String k : m.keySet()) if (!List.of("moves", "custom", "pose").contains(k)) return "moves: unknown part '" + k + "' (moves, custom, pose)";
         for (var e : U.map(m.get("moves")).entrySet()) {
             if (!Movements.ACTIONS.contains(e.getKey())) return "moves: '" + e.getKey() + "' isn't one of " + Movements.ACTIONS;
             String bad = moveError(U.map(e.getValue()), false);
@@ -595,7 +599,7 @@ final class Library {
                 if (body.containsKey("moves")) {   // a rigged picture's Movements (✎ Edit → Movements)
                     String bad = movesError(body.get("moves"), Movements.pictureType(e));
                     if (bad != null) return Api.Resp.err(400, bad);
-                    if (body.get("moves") == null || (U.map(U.map(body.get("moves")).get("moves")).isEmpty() && U.list(U.map(body.get("moves")).get("custom")).isEmpty())) e.remove("moves");
+                    if (body.get("moves") == null || (U.map(U.map(body.get("moves")).get("moves")).isEmpty() && U.list(U.map(body.get("moves")).get("custom")).isEmpty() && U.map(body.get("moves")).get("pose") == null)) e.remove("moves");   // (a pose alone is kept, 2026-12-09)
                     else e.put("moves", U.clean(U.map(body.get("moves"))));
                 }
                 saveImageAndIndex(e);

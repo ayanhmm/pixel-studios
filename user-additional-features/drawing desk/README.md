@@ -42,6 +42,7 @@ The **?** beside *Ready-made shapes* on the desk says the same in short.
 | `backgrounds.json` | scenes | skies, sun/moon/clouds, far away, middle, ground and water, in front (Build a scene uses **Skies** and **Ground and water**) |
 | `objects.json` | objects | shapes, things |
 | `animals.json` | characters and objects | animal wings, torsos, heads, tails, legs |
+| `hero-looks.json` | characters | the 2D Hero's pieces: five bodies (police uniform, leather jacket, field jacket and checked scarf, bare chest and wrestling shorts, open check shirt over vest), three hair and headwear pieces plus a red bandana, aviator shades, a thick moustache, sideburns |
 
 A pack is **one file**, `<pack name>.json` (Ayan, 2026-12-03: easy to hand around), with each shape's SVG written
 inside it:
@@ -54,6 +55,20 @@ inside it:
 ```
 
 To share a pack, send its `.json` file; to add one, drop it into `user-readymade-shapes/`.
+
+**Index files** (2026-12-09, Ayan: "add index files with each pack so that this process becomes faster"): beside each pack the
+studio keeps `<pack>.index.json`, a short list of its shapes without their SVG: per category its viewBox, per shape the layers
+it draws on and its colours. It's written again whenever the pack is newer, so a pack you add gets one by itself; you never
+need to edit or send one. A file ending `.index.json` is never read as a pack.
+
+**For Auto-pilot and other tools** (same day, so models can build good-looking characters from these pieces):
+- `GET /api/drawing-desk/packs/index`: every pack's categories and shape names (short); `?pack=characters`: that pack's index.
+- `GET /api/drawing-desk/shapes?pack=…&category=…&names=a|b`: chosen shapes' SVG (a wrong name answers with the real ones).
+- `POST /api/drawing-desk/compose` `{kind: character|scene|object, name, pieces: [{pack, category, shape, colors?: {"#old": "#new"}, move?: {x, y, scale}}], jointed?, tags?, save? (default true), image_id?}`:
+  puts the pieces together in the desk's layer order and saves the picture to Catalog → Images (or over `image_id`). A character
+  is built on the house rig (200 x 400) as the desk saves one: ps-head with the face, eyes, both mouths and expression layers in
+  it, ps-arm-l/r carrying what each hand holds, ps-leg-l/r; `jointed` also cuts each arm at the elbow (ps-forearm-*) and each leg at
+  the knee (ps-shin-*). A face piece always goes under the rest of the head. A wrong piece name saves nothing and says which.
 
 - `for`: which desks show it: `character`, `scene`, `object` (one or more).
 - `order`: packs are listed by it (smaller first), then by name; categories keep their order in the file.

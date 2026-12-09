@@ -1,0 +1,9 @@
+{
+  "id": "cover-maker",
+  "name": "Cover maker",
+  "what": "Make a video's YouTube thumbnail (1280×720) from its own frames, characters and title, laid out by cover templates (built in, or your own kept in user-data/cover-maker/templates/), and save it as the video's thumbnail; undo brings the old one back. Opened from a video's Branding → YouTube thumbnail → 🎨 Cover maker…. On its own it makes a cover from pictures on this Mac. Drawn in the browser, no AI model.",
+  "server": "pixelstudios.CoverMakerAddOn",
+  "scripts": ["page/cover-maker.js"],
+  "styles": ["page/cover-maker.css"],
+  "standalone": "start.sh"
+}

@@ -235,7 +235,7 @@ final class Movements {
         if (!(v instanceof List) || U.list(v).isEmpty() || U.list(v).size() > 24) return "steps must be a list of 1 to 24 {part, kind}";
         for (Object o : U.list(v)) {
             Map<String, Object> s = U.map(o);
-            for (String k : s.keySet()) if (!List.of("name", "part", "kind", "amount", "speed", "mirror", "keys", "duration", "phase", "delay", "position").contains(k)) return "a step has name, part, kind, position, amount, speed, mirror, keys, duration, phase and delay";
+            for (String k : s.keySet()) if (!List.of("name", "part", "kind", "amount", "speed", "mirror", "keys", "duration", "phase", "delay", "position", "axis", "once", "hold").contains(k)) return "a step has name, part, kind, position, amount, speed, mirror, keys, duration, phase and delay";
             if (s.containsKey("name") && (!(s.get("name") instanceof String n) || n.isBlank() || n.length() > 40)) return "a step's name is 1 to 40 characters (2026-12-08: steps can be named, like \"wind up\")";
             if (!U.str(s, "part").matches(PART_RE)) return "a step names one of the drawing's parts (e.g. head, tail, arm-l; whole = the whole picture)";
             if (!KINDS.contains(U.str(s, "kind"))) return "a step's kind is one of " + KINDS;
@@ -248,7 +248,32 @@ final class Movements {
             String badSA = speedAmountError(s, "");
             if (badSA != null) return badSA;
             if (s.get("mirror") != null && !(s.get("mirror") instanceof Boolean)) return "mirror is true or false";
+            String badT = turnError(s);
+            if (badT != null) return badT;
         }
+        return null;
+    }
+    /** (2026-12-09, Ayan: "rotate a character slowly around some axis") a whole character's turn: axis round (about its
+     *  own up line: a 3D character really turns, a drawn one does a coin turn, squashed and mirrored, its side and back
+     *  variants shown at the quarter turns), forward (tips forward or back: 3D only) or sideways (tips over to a side, or a
+     *  drawn picture's plain turn), on a spin or keys step of the whole or body. once: a spin turns round one time; hold: keys
+     *  play once and stay at their last key (turn to an angle and hold). */
+    static final List<String> AXES = List.of("round", "forward", "sideways");
+    static String turnError(Map<String, Object> s) {
+        String kind = U.str(s, "kind"), part = U.str(s, "part");
+        if (s.get("axis") != null) {
+            if (!AXES.contains(U.str(s, "axis"))) return "a step's axis is one of " + AXES;
+            if (!part.equals("whole") && !part.equals("body")) return "axis is for the whole character (part whole or body)";
+            if (!kind.equals("spin") && !kind.equals("keys")) return "axis goes with a spin or keys step";
+        }
+        if (s.get("once") != null && (!(s.get("once") instanceof Boolean) || !kind.equals("spin"))) return "once (true or false) goes with a spin step: it turns round one time";
+        if (s.get("hold") != null && (!(s.get("hold") instanceof Boolean) || !kind.equals("keys"))) return "hold (true or false) goes with a keys step: it stays at its last key";
+        return null;
+    }
+    /** A drawn (2D) movement can't tip forward or back: it has no depth. */
+    static String typeTurnError(Object steps, String type) {
+        if (!"rigged-2d".equals(type) || !(steps instanceof List)) return null;
+        for (Object o : U.list(steps)) if (o instanceof Map && "forward".equals(U.str(U.map(o), "axis"))) return "a drawn (2D) picture can't tip forward or back: use round (a coin turn) or sideways";
         return null;
     }
 
@@ -305,6 +330,7 @@ final class Movements {
             m.put("tags", tags);
             Object steps = body.containsKey("steps") ? body.get("steps") : from != null ? from.get("steps") : m.get("steps");
             String bad = stepsError(steps);
+            if (bad == null) bad = typeTurnError(steps, type);
             if (bad != null) return Api.Resp.err(400, bad);
             List<Object> clean = new ArrayList<>();
             for (Object o : U.list(steps)) clean.add(U.clean(U.map(o)));

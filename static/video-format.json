@@ -123,6 +123,26 @@
       ],
       "description": "Branding \u2192 Crop & watermark: this video's own watermarks (as the editor saves them); null = the project's."
     },
+    "covers": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "description": "(the cover maker add-on) More covers of the same video, at most 10: each is a cover like `cover` plus a required name (at most 40 characters). Wrong ones are left out with a note; null removes them.",
+      "items": { "type": "object", "required": ["name", "way", "size", "layout"] }
+    },
+    "cover": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "(the cover maker add-on; left out where it isn't installed) The video's cover design, what the cover maker opens with: {way: \"layout\" | \"scene\", template?: the cover template it started from, size: {w, h (whole pixels 200-4096), preset?: yt-thumb | yt-shorts | ig-post | ig-portrait | fb-link | pin | custom}, layout: {bg: frame | place, dim: 0-80, title: {x, y (0-100, its middle), w (10-100), size (3-30, % of the shorter side), color #rrggbb, outline/band #rrggbb or \"\", caps, align left|center|right}, chars: [{x, y (0-100: its feet), h (10-150, % of the shorter side), flip?, pose?: a pose's id (Catalog \u2192 Templates \u2192 Poses), pic?: one of the video's pictures (by name), variant?: one of its variants' ids}] (0-3), bgbox?: {x, y (-100-100), w, h (10-300)} (% of the cover), fit?: whole | fill}, title?: its own wording (at most 120), frame?: s into the finished video (0-3600), place?: a place picture (by name), scene?: {clip: the scene's number (1, 2…), at: s into it (0-600), fit?: whole | fill}}. Anything else is refused with a note; null removes it.",
+      "properties": {
+        "way": { "enum": ["layout", "scene"] },
+        "size": { "type": "object", "properties": { "w": { "type": "integer", "minimum": 200, "maximum": 4096 }, "h": { "type": "integer", "minimum": 200, "maximum": 4096 }, "preset": { "type": "string" } }, "required": ["w", "h"] }
+      },
+      "required": ["way", "size", "layout"]
+    },
     "background_music": {
       "type": [
         "object",
@@ -1167,7 +1187,7 @@
               "object",
               "null"
             ],
-            "description": "This scene's own cast (its template pop-up \u2192 \ud83d\udc65 Cast), instead of its template's: the same fields as a template's cast (agents/templates.md \u00a74): characters [{x, lift, size, rotate, opacity, z, flip, delay, block, settings, moves, enter, exit, path}], things {count, items: [{x, y, size, rotate, opacity, z, move, delay, settings, enter, exit, path}]}. null = its template's. For a one-off position change, layers (in images) is lighter."
+            "description": "This scene's own cast (its template pop-up \u2192 \ud83d\udc65 Cast), instead of its template's: the same fields as a template's cast (agents/templates.md \u00a74): characters [{x, lift, size, rotate, opacity, z, flip, delay, block, settings, moves, pose, enter, exit, path}], things {count, items: [{x, y, size, rotate, opacity, z, move, delay, settings, enter, exit, path}]}. null = its template's. For a one-off position change, layers (in images) is lighter."
           },
           "elements": {
             "type": [

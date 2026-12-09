@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- "Thumbnails": a video cover with a big title and a figure on it. Built into the website, not user data. -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5b8cff"/><stop offset="1" stop-color="#9b5bff"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="32" fill="url(#g)"/>
+  <rect x="12" y="19" width="40" height="26" rx="4" fill="#fff"/>
+  <rect x="16" y="24" width="18" height="4" rx="1.5" fill="#9b5bff"/>
+  <rect x="16" y="31" width="13" height="4" rx="1.5" fill="#9b5bff"/>
+  <circle cx="42" cy="28" r="4" fill="#5b8cff"/>
+  <path d="M35 45c0-6 3-10 7-10s7 4 7 10z" fill="#5b8cff"/>
+</svg>

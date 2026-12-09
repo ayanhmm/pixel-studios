@@ -95,6 +95,7 @@ final class Import {
         if (!U.list(reel.get("elements")).isEmpty()) d.put("elements", elementsOut(reel.get("elements")));   // Components → Elements
         if (!U.list(reel.get("voices")).isEmpty()) d.put("voices", reel.get("voices"));   // (2026-12-02) Setup → Voice: its own voice cards, with their effects
         for (String k : List.of("captions", "crop", "brand")) if (reel.get(k) != null) d.put(k, reel.get(k));
+        for (String f : AddOns.videoFields()) if (reel.get(f) != null) { Object o = AddOns.videoFieldOut(f, reel.get(f), reel); if (o != null) d.put(f, o); }   // (2026-12-09) an add-on's own field (the cover maker's cover)
         Map<String, Object> bg = U.map(reel.get("background_music"));
         if (!bg.isEmpty()) { Map<String, Object> b = new LinkedHashMap<>(bg); b.remove("id"); b.put("track", audioRef(U.str(bg, "id"))); d.put("background_music", b); }
         Map<String, Object> au = U.map(reel.get("audio"));
@@ -373,7 +374,28 @@ final class Import {
             video();
             readVideoCards();
             images();
+            List<String> before = U.maps(Store.REELS.getOrDefault(rid, reel).get("clips")).stream().map(x -> U.str(x, "id")).toList();
             scenes();
+            addOnFields(before);
+        }
+
+        /** (2026-12-09) The add-ons' own fields of the video (the cover maker's cover), last: they may name its pictures and
+         *  scenes, which exist only now. A scene number is the document's scene (the ones this import added, else the
+         *  video's in order). */
+        void addOnFields(List<String> before) {
+            Map<String, Object> now = Store.REELS.getOrDefault(rid, reel);
+            List<String> all = U.maps(now.get("clips")).stream().map(x -> U.str(x, "id")).toList(), added = all.stream().filter(x -> !before.contains(x)).toList();
+            int docScenes = doc.get("scenes") instanceof List<?> l ? l.size() : 0;
+            List<String> sceneIds = !apply ? java.util.Collections.nCopies(Math.max(docScenes, all.size()), "pending") : !added.isEmpty() && added.size() == docScenes ? added : all;
+            for (String f : AddOns.videoFields()) {
+                if (!doc.containsKey(f)) continue;
+                List<String> problems = new ArrayList<>();
+                Object v = doc.get(f) == null ? null : AddOns.videoFieldIn(f, doc.get(f), now, sceneIds, !apply, problems);
+                for (int k = 0; k < problems.size(); k++) note(f + (k == 0 ? "" : "." + k), f, problems.get(k) + ".");
+                if (doc.get(f) != null && v == null) continue;
+                if (summary.get("settings") instanceof List<?> ch) { List<Object> l2 = new ArrayList<>(ch); l2.add(f); summary.put("settings", l2); }
+                if (apply) call("POST", U.obj(f, v), "reels", rid);
+            }
         }
 
         /** The document's format and version, and its parts that aren't a video's: notes. */
@@ -382,7 +404,7 @@ final class Import {
                 note("format", "format", "It says it's “" + doc.get("format") + "”, not a Pixel Studios video (" + FORMAT + "): it's read as one anyway.");
             if (doc.get("version") instanceof Number n && n.intValue() > VERSION)
                 note("version", "version", "It was written for a newer version of the format (" + n + "): parts this studio doesn't know are left out.");
-            for (String k : doc.keySet()) if (!TOP.contains(k) && !SETUP.contains(k) && !k.equals("project") && !k.equals("stage"))
+            for (String k : doc.keySet()) if (!TOP.contains(k) && !SETUP.contains(k) && !k.equals("project") && !k.equals("stage") && !AddOns.videoFields().contains(k))
                 note("unknown:" + k, k, "Not a part of a video, so it's left out (the format lists what a video has).");
         }
 

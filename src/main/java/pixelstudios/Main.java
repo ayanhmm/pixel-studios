@@ -80,7 +80,7 @@ public final class Main {
                     if (U.str(clip, "status").equals("processing") && U.truthy(clip, "original")) Media.reprocess(reel, clip);   // interrupted last time: redo
         }
         if (Config.tool()) {   // (2026-12-03) one tool on its own (its start.sh): what it uses, nothing written at start
-            synchronized (Store.LOCK) { Movements.load(); Aspects.load(); }
+            synchronized (Store.LOCK) { Movements.load(); Aspects.load(); Poses.load(); }
             if (Config.TOOL.equals("drawing-desk")) Transparency.start();
             System.out.println("Only " + Config.TOOL + " (its own user-data/ keeps only what it uses)");
         } else {
@@ -88,7 +88,7 @@ public final class Main {
         Posts.markInterrupted();
         Sites.startClock();
         synchronized (Store.LOCK) { Library.writeIndex(); }   // user-data/media/image-index.json, up to date from the start
-        synchronized (Store.LOCK) { Instructions.load(); Styles.load(); Guides.load(); Movements.load(); Aspects.load(); }   // and user-data/work/user-instructions.md, up to date
+        synchronized (Store.LOCK) { Instructions.load(); Styles.load(); Guides.load(); Movements.load(); Aspects.load(); Poses.load(); }   // and user-data/work/user-instructions.md, up to date
         synchronized (Store.LOCK) { Movements.splitTypes(); }   // (once, 2026-12-03) 2D and 3D movements part ways
         LocalModels.load();
         LocalModels.startWatching();

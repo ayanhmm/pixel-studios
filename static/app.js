@@ -17,7 +17,7 @@ const CONN_GROUPS = [
   ["image", "Image based", "images", [["images", "generation", "Generation", "images", "", "images"], ["score-sites", "scoring", "Scoring", "scoring", "image", "scoring"],
     ["bg-sites", "background-removal", "Background removal", "background-removal", "image", "background-removal"]]],
   ["audio", "Audio based", "audio", [["audio", "generation", "Generation", "audio", "", "audio"], ["cap-sites", "captions", "Captions", "captions", "", "captions"],
-    ["score-audio", "scoring", "Scoring", "scoring", "audio", "scoring"]]]];
+    ["score-audio", "scoring", "Scoring", "scoring", "audio", "scoring"]]]];   // (add-ons add groups of their own: addOnConnGroup)
 const CONN_PAGE = {};
 CONN_GROUPS.forEach(([g, gl, gic, subs]) => subs.forEach(([pg, sub, l, kind, medium, ic]) => { CONN_PAGE[pg] = { group: g, groupLabel: gl, groupIcon: gic, sub, label: l, kind, medium, icon: ic }; }));
 const CONN_ADDR = Object.fromEntries(Object.entries(CONN_PAGE).map(([pg, x]) => [pg, `${x.group}/${x.sub}`]));
@@ -133,9 +133,33 @@ const ADDON_INFO = {
   "drawing-desk": { name: "Drawing desk", folder: "drawing desk", what: "draw and change SVG pictures layer by layer (characters with moving parts, objects, scenes), build characters from skeletons, add expressions, draw variants" },
   "3d-player": { name: "3D player", folder: "3d player", what: "play 3D characters (.glb files) in scenes: add a model as a picture, place and time it, move it with the studio's movements, make it talk and blink" },
   "3d-characters": { name: "3D characters", folder: "3d characters", what: "build 3D characters (body, face, outfit) from sliders, and keep each as a model the 3D player plays" },
+  "cover-maker": { name: "Cover maker", folder: "cover maker", what: "make a video's YouTube thumbnail from its own frames, characters and title, laid out by cover templates (built in or your own), and save it as the video's thumbnail (undo brings the old one back)" },
   "film-editor": { name: "Film editor", folder: "film editor", what: "edit a finished video on a timeline (post production): trim, split, move, fade and speed up its scenes, voices, sound effects and music, then export it as the Final video" },
 };
 const addOn = (id) => ADDONS[id] || null;
+// (2026-12-09, Ayan: an add-on's screens and connections live in the add-on) what an add-on's page part adds to the
+// studio's menus itself, so nothing of it is in this file: a page with a left-menu entry after Compiling, and a group of
+// sections in Connections. Called when its script loads; the page on screen is looked up again (its address may be one
+// of them). Without the add-on they simply aren't there.
+const ADDON_PAGES = {};   // page id → {label, icon (an /addons/… address or a built-in icon's name), render()}
+function addOnPage(id, { label, icon, render }) {
+  ADDON_PAGES[id] = { label, icon, render };
+  if (!PAGES.includes(id)) PAGES.push(id);
+  addOnReparse();
+}
+// [group, label, icon, [[page, address, label, kind, medium, icon, {render(), list()}]]]: list() gives the cards counted on its tabs
+function addOnConnGroup([g, gl, gic, subs]) {
+  if (CONN_GROUPS.some(([x]) => x === g)) return;
+  CONN_GROUPS.push([g, gl, gic, subs]);
+  for (const [pg, sub, l, kind, medium, ic, fns = {}] of subs) {
+    CONN_PAGE[pg] = { group: g, groupLabel: gl, groupIcon: gic, sub, label: l, kind, medium, icon: ic, render: fns.render, list: fns.list };
+    CONN_ADDR[pg] = `${g}/${sub}`; ADDR_CONN[`${g}/${sub}`] = pg;
+    if (!PAGES.includes(pg)) PAGES.push(pg);
+    CATALOG_TABS.push([pg, `${gl}: ${l}`, ic, () => connSites(pg).length]);
+  }
+  addOnReparse();
+}
+function addOnReparse() { const v = parseHash(); if (v.page !== view.page || v.reelId !== view.reelId) view = v; }
 const installed = (id) => (S.addons || []).some((a) => a.id === id && !a.problem);
 const ADDON_ASK = "Contact the app administrator to get it.";   // (2026-12-03, Ayan) what a missing add-on says: no folders or commands
 function needAddOn(id) {   // what it offers, or null after a pop-up saying who to ask for it
@@ -398,7 +422,7 @@ function unsentAlerts() {
 }
 
 // ------------------------------------------------------------ rendering
-const PAGES = ["addon", "home", "all", "compiling", "render-sites", "bg-sites", "bg-video", "score-video", "score-audio", "ideas", "instructions", "library", "hashtags", "captions", "inbox", "watermarks", "templates", "template", "cap-sites", "score-sites", "audio", "images", "clip-sites", "help-clipping", "help-instagram", "help-ideas", "help-inbox", "help-templates", "help-catalog", "help-local", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
+const PAGES = ["addon", "home", "all", "compiling", "render-sites", "bg-sites", "bg-video", "score-video", "score-audio", "ideas", "instructions", "library", "hashtags", "captions", "inbox", "watermarks", "thumbnails", "templates", "template", "cap-sites", "score-sites", "audio", "images", "clip-sites", "help-clipping", "help-instagram", "help-ideas", "help-inbox", "help-templates", "help-catalog", "help-local", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
 // The guides (⚙ ▾ → How to use) are a page of their own, without the left menu. The ← in the top bar goes to the
 // intro page everywhere else; on the guides it goes back to the page you were on before opening them.
 const isGuide = (pg) => pg === "help" || pg.startsWith("help-");
@@ -511,6 +535,7 @@ function renderPage() {
   if (view.page === "home") return renderHome();
   if (view.page === "all") return renderAll();
   if (view.page === "compiling") return renderCompiling();
+  if (ADDON_PAGES[view.page]) return ADDON_PAGES[view.page].render();   // a page an add-on added (addOnPage)
   if (view.page === "addon") return renderAddOnPage(view.reelId);   // (2026-12-03) an add-on's own page: /addon/<id>
   if (view.page === "ideas") return renderIdeas();
   if (view.page === "instructions") return renderInstructions();
@@ -518,8 +543,10 @@ function renderPage() {
   if (view.page === "captions") return renderLibrary("caption");
   if (view.page === "inbox") return renderInbox();
   if (view.page === "watermarks") return renderWatermarks();
+  if (view.page === "thumbnails") return renderThumbnails();
   if (view.page === "templates") return renderTemplates();
   if (view.page === "template") return renderTemplatePage(view.reelId || "new");
+  if (CONN_PAGE[view.page]?.render) return CONN_PAGE[view.page].render();   // a Connections section an add-on added (addOnConnGroup)
   if (CONN_PAGE[view.page]) return renderSites(CONN_PAGE[view.page].kind, CONN_PAGE[view.page].medium);   // Connections
   if (view.page === "dash-instagram") return renderDashPage("instagram");
   if (view.page === "dash-youtube") return renderDashPage("youtube");
@@ -687,7 +714,7 @@ function navItem(id, label, meta, active, logo) {   // meta is no longer shown (
 }
 // One of the app's built-in pictures, from static/icons/ (or the app logo).
 const appIcon = (name, size = 26) =>
-  `<img class="avatar" src="${name === "logo" ? "/logo.svg" : `/icons/${esc(name)}.svg`}" alt="" style="width:${size}px;height:${size}px">`;
+  `<img class="avatar" src="${name === "logo" ? "/logo.svg" : name.startsWith("/addons/") ? esc(name) : `/icons/${esc(name)}.svg`}" alt="" style="width:${size}px;height:${size}px">`;   // (an add-on's own: its /addons/… address)
 
 // A project's picture, or a coloured circle with its first letter when it has none.
 function avatar(p, size = 26) {
@@ -915,14 +942,14 @@ addEventListener("scroll", hideTip, true);
 // Pages that share one entry in the left menu, with a menu along the top to switch between them.
 const CATALOG_TABS = Object.entries(CONN_PAGE).map(([pg, x]) => [pg, `${x.groupLabel}: ${x.label}`, x.icon, () => connSites(pg).length]);
 // The sites of a Connections page: its kind, and for scorers and removers its medium (local models count as sites).
-const connSites = (pg) => { const c = CONN_PAGE[pg]; return c ? sitesOfKind(c.kind).filter((x) => !c.medium || siteMedia(x).includes(c.medium)) : []; };
+const connSites = (pg) => { const c = CONN_PAGE[pg]; if (c?.list) return c.list() || []; return c ? sitesOfKind(c.kind).filter((x) => !c.medium || siteMedia(x).includes(c.medium)) : []; };
 // The Connections page a site (or a local model's role) is shown on.
 function connPageOf(x) {
   const k = siteKind(x), m = ["scoring", "background-removal"].includes(k) ? siteMedia(x)[0] : "";
   return Object.keys(CONN_PAGE).find((pg) => CONN_PAGE[pg].kind === k && CONN_PAGE[pg].medium === m) || "sites";
 }
 const BRANDING_TABS = [["hashtags", "Hashtags", "hashtags", () => (S.library || []).filter((x) => x.kind === "hashtags").length], ["captions", "Captions", "caption-library", () => (S.library || []).filter((x) => x.kind === "caption").length],
-  ["watermarks", "Watermarks", "watermarks", () => marksList().length]];
+  ["watermarks", "Watermarks", "watermarks", () => marksList().length], ["thumbnails", "Thumbnails", "thumbnails", () => addOn("cover-maker")?.count?.() || 0]];
 const CONCEPT_TABS = [["inbox", "AI Scripts", "script-inbox", () => agentsOn() ? addOn("agent-autopilot")?.waiting() || S.config?.agent_scripts || 0 : 0], ["ideas", "Idea Board", "idea-board", () => (S.ideas || []).length],
   ["instructions", "User's instructions", "user-instructions", () => agentsOn() ? (S.instructions || []).filter((x) => x.enabled && !x.project).length : 0]];
 // The menu at the top of a Connections or Concepts page (put first in #main; the page remembers which one you were on).
@@ -953,12 +980,13 @@ function renderSidebar() {
     ${navItem("home", "Home", "start here", pg === "home", appIcon("logo"))}
     ${navItem("all", "All generations", `${S.reels.length} videos · ${posted} posted`, pg === "all", appIcon("all-generations"))}
     ${navItem("compiling", "Compiling", "", pg === "compiling", appIcon("compiling"))}
+    ${Object.entries(ADDON_PAGES).map(([id, x]) => navItem(id, x.label, "", pg === id, appIcon(x.icon))).join("")}
     ${sideGroup("resources", "Resources", agentsOn() && S.config?.agent_scripts ? `${S.config.agent_scripts} to review` : "",
       navItem(CONCEPT_TABS.some(([k]) => k === prefs.conceptPage) ? prefs.conceptPage : "inbox", "Concepts", `${agentsOn() && S.config?.agent_scripts ? `${S.config.agent_scripts} AI scripts to review` : "AI scripts"} · ${(S.ideas || []).length} ideas`, CONCEPT_TABS.some(([k]) => k === pg), appIcon("concepts"))
         + navItem(CATALOG_TABS.some(([k]) => k === prefs.catalogPage) ? prefs.catalogPage : "sites", "Connections", `${S.sites.length} sites · ${(S.audio || []).length} sounds · ${(S.images || []).length} pictures`, CATALOG_TABS.some(([k]) => k === pg), appIcon("catalog"))
         + navItem(BRANDING_TABS.some(([k]) => k === prefs.brandingPage) ? prefs.brandingPage : "hashtags", "Branding", `${(S.library || []).filter((x) => x.kind === "hashtags").length} hashtag sets · ${(S.library || []).filter((x) => x.kind === "caption").length} captions · ${marksList().length} watermarks`, pg === "library" || BRANDING_TABS.some(([k]) => k === pg), appIcon("branding"))
         + navItem("templates", "Catalog", `${TPL().templates.length} templates · ${TPL().blocks.length} blocks`, pg === "templates" || pg === "template", appIcon("templates")),
-      ["ideas", "library", "hashtags", "captions", "inbox", "watermarks", "templates", "template", ...CATALOG_TABS.map(([k]) => k)].includes(pg))}
+      ["ideas", "library", "hashtags", "captions", "inbox", "watermarks", "thumbnails", "templates", "template", ...CATALOG_TABS.map(([k]) => k)].includes(pg))}
     ${sideGroup("projects", "Projects", S.projects.length, projectTree(pg)
         + `<div class="side-actions"><button type="button" class="ghost icon-btn" id="new-project" data-tip="New project" aria-label="New project">${ICON.plus}</button>`
         + `<button type="button" class="ghost icon-btn" id="new-folder" data-tip="New folder" aria-label="New folder">${ICON.folderPlus}</button>`
@@ -1193,7 +1221,7 @@ function videoCard(r, withProject = false) {
   return `<div class="vcard" data-vplay="${esc(r.id)}" tabindex="0" role="button" aria-label="Play ${esc(r.title)}">
     <span class="vcard-pic ${r.final_format === "landscape" || (!r.final_file && r.format === "landscape") ? "wide" : ""}">${pic}<span class="vcard-play" aria-hidden="true">▶</span></span>
     <span class="vcard-head"><span class="vcard-title" data-tip="${esc(r.title)}">${esc(r.title)}</span>
-      <span class="vcard-acts">${withProject && p ? `<button type="button" class="mini-btn vc-act" data-vact="project" data-tip="Open its project, ${esc(p.name)}" aria-label="Open its project">📁</button>` : ""}<button type="button" class="mini-btn vc-act" data-vact="edit" data-tip="Edit this video" aria-label="Edit this video">✎</button></span></span>
+      <span class="vcard-acts">${withProject && p ? `<button type="button" class="mini-btn vc-act" data-vact="project" data-tip="Open its project, ${esc(p.name)}" aria-label="Open its project">📁</button>` : ""}<button type="button" class="mini-btn vc-act" data-vact="export" data-tip="Export as one file: this video with its pictures, voices and settings (to back up or move to another Mac)" aria-label="Export this video as one file">⬇</button><button type="button" class="mini-btn vc-act" data-vact="edit" data-tip="Edit this video" aria-label="Edit this video">✎</button></span></span>
     <span class="vcard-sub">${withProject && p ? `${avatar(p, 14)} ${esc(p.name)} · ` : ""}${r.clips.length} clip${r.clips.length === 1 ? "" : "s"}${r.clips.length ? ` · ${ready} ready` : ""}${r.final_duration ? ` · ${esc(r.final_duration)} s` : ""}</span>
     <span class="vcard-tags">${phaseBadge(r)}${posted}</span></div>`;
 }
@@ -1236,7 +1264,7 @@ function wireVideoPlayer(root) {
     const toggle = () => { hideTip(); if (VP.id === r.id) stop(); else play(r, card); };
     card.onclick = (e) => {
       const b = e.target.closest("[data-vact]");
-      if (b) { e.stopPropagation(); hideTip(); if (b.dataset.vact === "edit") go(r.project_id, r.id); else go(r.project_id); return; }
+      if (b) { e.stopPropagation(); hideTip(); if (b.dataset.vact === "edit") go(r.project_id, r.id); else if (b.dataset.vact === "export") exportOneFile({ videos: [r.id] }, r.title, b); else go(r.project_id); return; }
       toggle();
     };
     card.onkeydown = (e) => { if (e.target === card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggle(); } };
@@ -3578,6 +3606,8 @@ const KEY_PRESETS = {
   thigh: ["Thigh swing (walk)", 0.8, [{ at: 0, deg: -25 }, { at: 0.5, deg: 25 }, { at: 1, deg: -25 }]],
   stepbob: ["Step dip (part: whole; two steps a cycle)", 0.8, [{ at: 0, y: 0 }, { at: 0.25, y: 3 }, { at: 0.5, y: 0 }, { at: 0.75, y: 3 }, { at: 1, y: 0 }]],
   recoil: ["Recoil (hit back)", 0.8, [{ at: 0 }, { at: 0.1, deg: -15, x: -6, ease: "out" }, { at: 0.5, deg: -4, x: -2 }, { at: 1 }]],
+  turnslow: ["Turn round slowly (part: whole, axis round)", 6, [{ at: 0, ease: "linear" }, { at: 1, deg: 360 }], { axis: "round" }],   // (2026-12-09)
+  turnhold: ["Turn to face right and hold (part: whole, axis round)", 1.5, [{ at: 0 }, { at: 1, deg: 90 }], { axis: "round", hold: true }],
 };
 const KEY_EASE_NAMES = [["in-out", "smooth"], ["linear", "steady"], ["in", "speeding up"], ["out", "slowing down"], ["snap", "snap"], ["back", "overshoot"], ["ease", "ease"]];
 const keyAngle = (k, f, label, ro, cls = "") => `<label class="${cls}">${label} <input type="number" class="mk-${f}" min="-360" max="360" step="5" value="${k[f] ?? 0}" ${ro ? "disabled" : ""}>°</label>`;
@@ -3618,6 +3648,7 @@ const stepRow = (x, ro = false) => `<div class="mf-step"><input class="mf-sname"
     <label class="check mo-n" data-tip="The other way round (for the second of a pair: the right wing of two)"><input type="checkbox" class="mf-mirror" ${x.mirror ? "checked" : ""} ${ro ? "disabled" : ""}> Mirror</label>${ro ? "" : `<button type="button" class="ghost small icon-only mf-del" aria-label="Remove this step" data-tip="Remove this step">✕</button>`}
     <div class="mf-more"><label class="mo-n" title="How far behind in its cycle (0.25: a quarter, like a knee behind its thigh)">Phase <input type="number" class="mf-phase" min="0" max="0.95" step="0.05" value="${x.phase ?? 0}" ${ro ? "disabled" : ""}></label>
       <label class="mo-n" title="Seconds before it starts">Delay <input type="number" class="mf-delay" min="0" max="30" step="0.1" value="${x.delay ?? 0}" ${ro ? "disabled" : ""}> s</label></div>
+    ${turnBox(x, ro)}
     <div class="mf-showbox row" style="gap:6px;flex-wrap:wrap;align-items:center" ${x.kind === "show" ? "" : "hidden"}><label class="mo-n">Position <input class="mf-pos" list="mf-poss" maxlength="16" value="${esc(x.position || "")}" placeholder="e.g. laugh" ${ro ? "disabled" : ""}></label>
       <label class="mo-n">For <input type="number" class="mf-sdur" min="0.1" max="20" step="0.1" value="${x.duration ?? 1.5}" ${ro ? "disabled" : ""}> s</label>
       ${help("Shows one of the part's positions (Catalog → Templates → Movable aspects: the mouth's laugh, the eyes' happy, the brows' angry…), its other positions hidden, for this long: all the time in a movement that's always on, once in an action. The drawing needs that position's layer, ps-<part>-<position> (ps-mouth-laugh); a character without it just keeps its face.")}</div>
@@ -3626,9 +3657,22 @@ const stepRow = (x, ro = false) => `<div class="mf-step"><input class="mf-sname"
         ${help("Your own beats: each key says where the part is (turned some degrees, moved across x and down y in % of its own size) at a point of its cycle (at 0 to 1), and how it gets to the next. A strike: hold, wind back slowly, hit fast, settle. Part “whole” moves the whole picture (a dip on each step). Amount scales the keys.")}</div>
       <div class="mk-3d muted" style="font-size:12px;margin:4px 0">3D: <b>turn</b> tilts it sideways, in the screen's plane (on “body” it turns the whole character round: 90 faces right); <b>swing</b> bends it forward and back (minus: an arm or leg comes towards you; plus: the spine or head leans towards you); <b>twist</b> rotates it about its own length (head: looks left or right). <b>x</b> and <b>y</b> move only “body” and “whole”.</div>
       <div class="mf-keys">${(x.keys?.length ? x.keys : [{ at: 0 }, { at: 0.5, deg: 30 }, { at: 1 }]).map((k) => keyRow(k, ro)).join("")}</div>${ro ? "" : `<button type="button" class="ghost small mk-add">＋ A key</button>`}</div></div>`;
+// (2026-12-09, Ayan: "rotate a charater slowly around some axis") a whole character's spin or keys step: which way it turns,
+// once round, or turn to an angle and hold
+const TURN_AXES = [["", "As before"], ["round", "Round (about its own up line)"], ["forward", "Forward / back (3D only)"], ["sideways", "Sideways (over to a side)"]];
+const turnFits = (part, kind) => (part === "whole" || part === "body") && (kind === "spin" || kind === "keys");
+const turnBox = (x, ro = false) => `<div class="mf-turnbox row" style="gap:6px;flex-wrap:wrap;align-items:center" ${turnFits(x.part, x.kind) ? "" : "hidden"}>
+      <label class="mo-n">Axis <select class="mf-axis" style="width:auto" ${ro ? "disabled" : ""}>${TURN_AXES.map(([k, l]) => `<option value="${k}" ${(x.axis || "") === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
+      <label class="check mo-n mf-oncebox" ${x.kind === "spin" ? "" : "hidden"}><input type="checkbox" class="mf-once" ${x.once ? "checked" : ""} ${ro ? "disabled" : ""}> Once round (360°), then stays</label>
+      <label class="check mo-n mf-holdbox" ${x.kind === "keys" ? "" : "hidden"}><input type="checkbox" class="mf-hold" ${x.hold ? "checked" : ""} ${ro ? "disabled" : ""}> Hold at the last key (turn to an angle and stay)</label>
+      ${help("The whole character turns about an axis. Round: a 3D character turns round (90 faces right); a drawn one does a coin turn (squashed to its edge, then mirrored), showing its variants named “Side…” and “Back…” at the quarter turns when it has them. Forward / back: it tips towards you or away (3D only). Sideways: it tips over to a side (a drawn picture's plain turn). Keys: turn sets the angle; slow it with a long cycle. As before: turn round on body (3D), in the screen's plane on a drawing.")}</div>`;
 // The parts a step can name, for a drawn picture or a 3D body (each its own: face shapes and toes mean nothing on a drawing).
 const WORDS_3D = ["head", "neck", "eyes", "mouth", "mouth-open", "brows", "spine", "body", "arm-l", "arm-r", "forearm-l", "forearm-r", "hand-l", "hand-r", "leg-l", "leg-r", "shin-l", "shin-r", "foot-l", "foot-r", "whole"];
 const moveWords = (three) => [...new Set([...(three ? WORDS_3D : COMMON_PARTS), ...(S.aspects || []).filter((a) => (moveType(a) === "3d") === three).flatMap((a) => a.positions ? a.positions.map((p) => `${a.id}-${p.id}`) : [a.id])])];
+// the axis row shows only for a whole character's spin or keys step
+function turnShow(r) { const tb = r?.querySelector(".mf-turnbox"); if (!tb) return; const kind = $(".mf-kind", r).value;
+  tb.hidden = !turnFits($(".mf-part", r).value.trim().replace(/^ps-/, ""), kind); $(".mf-oncebox", tb).hidden = kind !== "spin"; $(".mf-holdbox", tb).hidden = kind !== "keys"; }
+document.addEventListener("input", (e) => { const pt = e.target.closest?.(".mf-part"); if (pt) turnShow(pt.closest(".mf-step")); }, true);
 document.addEventListener("focusin", (e) => {   // a part box offers its movement's type's names (.for-3d: a 3D one)
   const box = e.target.closest?.(".mf-part"); if (!box) return;
   const three = !!box.closest(".for-3d"), id = `mf-parts-${three ? "3d" : "2d"}`, list = document.getElementById(id) || document.body.appendChild(Object.assign(document.createElement("datalist"), { id }));
@@ -3642,7 +3686,11 @@ const readSteps = (box) => $$(".mf-step", box).map((r) => { const kind = $(".mf-
   if (kind === "show") return { ...named, part: $(".mf-part", r).value.trim().replace(/^ps-/, ""), kind, position: ($(".mf-pos", r)?.value || "").trim().toLowerCase(), duration: Math.min(20, Math.max(0.1, Number($(".mf-sdur", r)?.value) || 1.5)), ...(dl ? { delay: dl } : {}) };
   return { ...named, part: $(".mf-part", r).value.trim().replace(/^ps-/, ""), kind, amount: Math.min(3, Math.max(0, Number($(".mf-amount", r).value) || 0)),
     speed: Math.min(4, Math.max(0.25, Number($(".mf-speed", r).value) || 1)), ...($(".mf-mirror", r).checked ? { mirror: true } : {}), ...(ph ? { phase: ph } : {}), ...(dl ? { delay: dl } : {}),
-    ...(keys ? { keys, duration: Math.min(20, Math.max(0.1, Number($(".mf-dur", r).value) || 1.2)) } : {}) }; }).filter((x) => x.part);
+    ...(keys ? { keys, duration: Math.min(20, Math.max(0.1, Number($(".mf-dur", r).value) || 1.2)) } : {}), ...turnOf(r, kind) }; }).filter((x) => x.part);
+// (2026-12-09) a step's axis, once and hold, when it turns the whole character
+const turnOf = (r, kind) => { const part = $(".mf-part", r).value.trim().replace(/^ps-/, ""), o = {}; if (!turnFits(part, kind)) return o;
+  const ax = $(".mf-axis", r)?.value; if (ax) o.axis = ax;
+  if (kind === "spin" && $(".mf-once", r)?.checked) o.once = true; if (kind === "keys" && $(".mf-hold", r)?.checked) o.hold = true; return o; };
 // a keys step's keys, in order, each later than the one before (repeats of an at are dropped)
 const readKeys = (r) => { const out = []; $$(".mf-key", r).map((k) => { const n = (c, lo, hi) => Math.min(hi, Math.max(lo, Number($(c, k).value) || 0)), o = { at: n(".mk-at", 0, 1) };
     const deg = n(".mk-deg", -360, 360), swing = n(".mk-swing", -360, 360), twist = n(".mk-twist", -360, 360), x = n(".mk-x", -100, 100), y = n(".mk-y", -100, 100), ease = $(".mk-ease", k).value;
@@ -3651,11 +3699,13 @@ const readKeys = (r) => { const out = []; $$(".mf-key", r).map((k) => { const n 
 // a keys step's own controls (any box of step rows): show its keys, start from a ready-made one, add or take off a key
 document.addEventListener("change", (e) => {
   const kind = e.target.closest?.(".mf-kind"), pre = e.target.closest?.(".mf-preset");
-  if (kind) { const r = kind.closest(".mf-step"), box = r?.querySelector(".mf-keysbox"), sb = r?.querySelector(".mf-showbox"); if (box) box.hidden = kind.value !== "keys"; if (sb) sb.hidden = kind.value !== "show"; }
+  if (kind) { const r = kind.closest(".mf-step"), box = r?.querySelector(".mf-keysbox"), sb = r?.querySelector(".mf-showbox"); if (box) box.hidden = kind.value !== "keys"; if (sb) sb.hidden = kind.value !== "show"; turnShow(r); }
   if (pre?.value) {
-    const [label, dur, keys] = KEY_PRESETS[pre.value], r = pre.closest(".mf-step");
+    const [label, dur, keys, turn] = KEY_PRESETS[pre.value], r = pre.closest(".mf-step");
     $(".mf-keys", r).innerHTML = keys.map((k) => keyRow(k, false)).join(""); $(".mf-dur", r).value = dur; pre.value = "";
     if (/part: whole/.test(label)) $(".mf-part", r).value = "whole";   // the step dip moves the whole picture
+    turnShow(r);   // (2026-12-09) a turn: its axis, and hold
+    if (turn && $(".mf-axis", r)) { $(".mf-axis", r).value = turn.axis || ""; $(".mf-hold", r).checked = !!turn.hold; }
     r.dispatchEvent(new Event("input", { bubbles: true }));
   }
 }, true);
@@ -3769,7 +3819,9 @@ function wireMovesPanel(root, x, opts = {}) {
     const cardA = ([k, [, l]]) => { const m = st.moves[k] || {}; return `<button type="button" class="mv-card ${MV.sel === k ? "on" : ""} ${m.on === false ? "off" : ""}" data-sel="${k}"><b>${esc(l)}</b><span class="muted">${m.on === false ? "off" : [m.speed && m.speed !== 1 ? `speed ${m.speed}×` : "", m.amount != null && m.amount !== 1 ? `amount ${m.amount}×` : "", (m.sfx || []).length ? `🔊 ${m.sfx.length}` : ""].filter(Boolean).join(" · ") || "as built"}</span><span class="badge">built in</span></button>`; };
     const cardC = (c, n) => { const mv = movementOf(c.movement), name = mv?.name || c.name || "Move"; const miss = mv && !moveFits(mv, parts);
       return `<button type="button" class="mv-card ${MV.sel === "c" + n ? "on" : ""} ${c.on === false ? "off" : ""}" data-sel="c${n}"><b>${esc(name)}</b><span class="muted">${c.on === false ? "off" : esc(short(mv?.description || "", 70))}${(c.sfx || []).length && c.on !== false ? ` · 🔊 ${c.sfx.length}` : ""}</span>${miss ? `<span class="badge waiting" data-tip="It moves parts this drawing doesn't have">no such part</span>` : ""}</button>`; };
+    const poses = (S.poses || []).filter((q) => moveType(q) === type);   // (2026-12-09) a ready pose from Catalog → Templates → Poses: held under every movement
     $(".mv-left", box).innerHTML = `<div class="muted" style="font-size:12px;margin-bottom:6px">Parts: ${esc(parts.join(", "))}</div>
+      ${opts.noActs || !poses.length ? "" : `<label class="row mv-pose-row" style="gap:6px;margin:0 0 8px;font-size:13px" data-tip="Holds its arms, legs and head at a ready pose's angles (Catalog → Templates → Poses); movements still play over it. Parts it hasn't got are left as drawn.">🧍 Pose <select class="mv-pose" style="width:auto"><option value="">None (as drawn)</option>${poses.map((q) => `<option value="${esc(q.id)}" ${st.pose === q.id ? "selected" : ""}>${esc(q.name)}${poseFits(q, parts) ? "" : " (some parts missing)"}</option>`).join("")}</select></label>`}
       <div class="mv-cards">${acts.map(cardA).join("")}${st.custom.map(cardC).join("")}</div>
       <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button type="button" class="ghost small mv-add">＋ Assign movement</button><button type="button" class="ghost small mv-new">＋ New movement</button></div>`;
   };
@@ -3820,10 +3872,12 @@ function wireMovesPanel(root, x, opts = {}) {
   const play = () => {
     const all = JSON.parse(JSON.stringify(st)), quiet = Object.fromEntries(Object.keys(MOVE_ACTS).map((k) => [k, { on: false }]));
     let moves, motion = "talk", label = "";
+    const posed = () => { if (all.pose && moves) moves.pose = all.pose; };
     if (MV.mode === "new") { const f = readMovementForm($(".mv-sel", box)); moves = { moves: { ...quiet, talk: all.moves.talk || {} }, custom: [{ steps: f.steps, when: f.when }] }; label = f.name || "The new movement"; }
     else if (MV.sel.startsWith("c")) { const c = all.custom[Number(MV.sel.slice(1))]; moves = { moves: { ...quiet, talk: all.moves.talk || {} }, custom: c ? [{ ...c, on: true }] : [] }; label = movementOf(c?.movement)?.name || c?.name || "Move"; }
     else { const a = MV.sel; moves = { moves: { ...quiet, [a]: { ...(all.moves[a] || {}), on: true }, ...(a === "nod" ? { talk: all.moves.talk || {} } : {}) } }; motion = a === "wave" ? "wave" : a === "walk" ? "walk-in" : "talk"; label = MOVE_ACTS[a]?.[1] || a; }
-    $(".mv-playing", box).textContent = `Playing: ${label}`;
+    posed();
+    $(".mv-playing", box).textContent = `Playing: ${label}${all.pose ? ` · pose ${poseOf(all.pose)?.name || ""}` : ""}`;
     playMoves($(".mv-stage", box), opts.pic ? { ...opts.pic(), tags: x.tags || [] } : { url: "/" + x.url.replace(/^\//, ""), tags: x.tags || [], model: x.model, aspect: x.model_meta?.aspect }, moves, motion, x.name);
   };
   box.addEventListener("click", async (e) => {
@@ -3860,6 +3914,7 @@ function wireMovesPanel(root, x, opts = {}) {
     tidy(); clearTimeout(play.t); play.t = setTimeout(() => { drawCards(); play(); }, 350);   // (code review 2026-12-08 #5) not drawSel: it would rebuild the field being typed in
   });
   box.addEventListener("change", (e) => {
+    if (e.target.matches(".mv-pose")) { if (e.target.value) st.pose = e.target.value; else delete st.pose; play(); return; }
     const c = cur(), t = e.target;
     if (t.matches(".mvs-on")) { if (t.checked) delete c.on; else c.on = false; }
     else if (t.matches(".mvs-own")) {   // its own way: starts as the way it's done now
@@ -3877,7 +3932,7 @@ function wireMovesPanel(root, x, opts = {}) {
   });
   $(".mv-go", box).onclick = play;
   const save = async (mv) => {
-    const d = opts.save ? await opts.save(mv).catch(() => null) : await call("POST", `images/${x.id}`, { moves: (mv.custom || []).length || Object.keys(mv.moves || {}).length ? mv : null }).catch(() => null);
+    const d = opts.save ? await opts.save(mv).catch(() => null) : await call("POST", `images/${x.id}`, { moves: (mv.custom || []).length || Object.keys(mv.moves || {}).length || mv.pose ? mv : null }).catch(() => null);
     if (!d) return;
     if (opts.save) { MV.id = ""; toast("Movements saved for this variant: scenes use them from now on"); $("#modal").close(); return; }
     Object.assign(x, { moves: d.moves }); MV.id = "";
@@ -3887,7 +3942,7 @@ function wireMovesPanel(root, x, opts = {}) {
   };
   wireMovesPanel.play = play;
   if (opts.embedded) { draw(); play(); return; }
-  $(".mv-save", box).onclick = () => { tidy(); save({ ...(Object.keys(st.moves).length ? { moves: st.moves } : {}), ...(st.custom.length ? { custom: st.custom } : {}) }); };
+  $(".mv-save", box).onclick = () => { tidy(); save({ ...(Object.keys(st.moves).length ? { moves: st.moves } : {}), ...(st.custom.length ? { custom: st.custom } : {}), ...(st.pose ? { pose: st.pose } : {}) }); };
   if (opts.resetLabel) $(".mv-reset", box).textContent = opts.resetLabel;
   $(".mv-reset", box).onclick = () => { if (confirm(opts.save ? "Play the picture's movements again (this variant's own go)?" : "Back to how it moves as built (every change here goes)?")) save({}); };
   $("#modal").addEventListener("close", () => { $(".mv-stage", box)?._stop?.(); MV.id = ""; }, { once: true });
@@ -4056,6 +4111,14 @@ function renderWatermarks() {
   if (watermarks()) return watermarks().list();
   $("#main").innerHTML = `<div class="card"><h2>Watermarks</h2>${installed("watermarks") ? `<div class="empty">Loading…</div>`   // (its script is on the way)
     : `<div class="no-agent"><p><b>${NO_WATERMARKS}</b></p><p class="muted">${WATERMARKS_DO}</p></div>`}</div>`;
+  pageTabs();
+}
+// (2026-12-09, Ayan) Branding → 🖼 Thumbnails: the cover maker add-on's cover templates; without it, who to ask
+function renderThumbnails() {
+  const cm = installed("cover-maker") ? addOn("cover-maker") : null;
+  if (cm?.thumbs) { cm.thumbs($("#main")).then(() => pageTabs(), () => pageTabs()); pageTabs(); return; }
+  $("#main").innerHTML = `<div class="card"><h2>Thumbnails</h2>${installed("cover-maker") ? `<div class="empty">Loading…</div>`
+    : `<div class="no-agent"><p><b>Thumbnail templates come with the Cover maker add-on.</b></p><p class="muted">${ADDON_ASK}</p></div>`}</div>`;
   pageTabs();
 }
 // A finished video built without the watermarks it's set to carry (the studio says why): shown by it until rebuilt.
@@ -4320,6 +4383,7 @@ function renderProject(p) {
         <div class="row" style="gap:14px"><span id="proj-avatar" style="cursor:pointer" title="Change the project's picture">${avatar(p, 52)}</span>
           <div><h2>${esc(p.name)}</h2><div class="muted">${esc(p.topic)}</div></div></div>
         <div class="row"><button class="icon-only" id="new-video" data-tip="New video" aria-label="New video">＋</button>
+          <button class="ghost small" id="export-project" data-tip="Export as one file: this project with its videos, pictures, voices and settings, to back up or move to another Mac (bring it back with ⚙ ▾ → Export &amp; import → Import). Sign-ins never go in.">⬇ Export as one file</button>
           <button class="ghost small" id="edit-project">Edit project</button></div>
       </div>
       <div class="project-desc ${p.description ? "" : "muted"}">${p.description ? linkify(p.description) : "No description yet. Add one with <b>Edit project</b>."}</div>
@@ -4390,6 +4454,7 @@ function renderProject(p) {
     if (saved) toast(reelsOf(p.id).some((r) => r.final_file) ? "Crop saved. Rebuild a video to use it there." : "Crop saved. Videos use it when they're built.");
   };
   $("#edit-project").onclick = $("#proj-avatar").onclick = () => editProject(p);
+  $("#export-project").onclick = (e) => exportOneFile({ projects: [p.id] }, p.name, e.currentTarget);
   publishing()?.wireProject();
   $("#new-video").onclick = () => newVideoDialog(p);
 }
@@ -5053,6 +5118,8 @@ function thumbSection(r, p) {
           <div class="row" style="gap:8px"><input type="range" id="th-t" min="0" max="${Number(r.final_duration) || 0}" step="${tstep()}" value="${t?.at ?? 0}" style="flex:1">
             <span class="muted" id="th-tv" style="font-size:12px">${secs(t?.at ?? 0)} s</span><button type="button" class="small" id="th-frame">Use this frame</button></div>
 </div>
+        <div class="row" style="gap:8px"><button type="button" class="ghost small" id="th-cover" data-tip="Cover maker (an add-on): a thumbnail from this video's own frames, characters and title, laid out by a cover template">🎨 Cover maker…</button></div>
+        ${installed("cover-maker") ? `<div id="th-covers" class="th-covers"></div>` : ""}
         ${(S.images || []).length ? `<div class="row" style="gap:8px"><button type="button" class="ghost small" id="th-pick" data-tip="Choose a picture from your images (Catalog → Images)">🖼 From your images…</button></div>` : ""}
         <div class="row" style="gap:8px"><a href="/images" class="small">Make one on an image site ↗</a>
           ${t ? `<button type="button" class="ghost small" id="th-keep" data-tip="Save this thumbnail in Catalog → Images, to use again later">Keep in Images</button>` : ""}</div>
@@ -5063,14 +5130,16 @@ function thumbSection(r, p) {
         ${!t && reelProject(r)?.thumb_mode === "pool" && r.thumb_pick ? `<div class="muted" style="font-size:12px">From the project: <b>${esc(imageOf(r.thumb_pick)?.name || "a picture")}</b> (given in turn) is used at upload, unless you choose another here.</div>` : ""}
       </div></div></details>`;
 }
+// (code review 2026-12-08 #8) setting a video's thumbnail as a step: undo brings back the one it replaced (kept in Recently
+// deleted), or removes it when there was none. Shared with the cover maker add-on (2026-12-09).
+const thumbStep = (r, label, run) => { let was = null; return act(label, async () => { const d = await run(); was = d?.thumb_was || null; return d; },
+  async () => { if (was) await call("POST", "bin/restore", { ids: [was] }).then((d) => { if (d.failed?.length) throw new Error(d.failed[0].error); }); else await call("DELETE", `reels/${r.id}/thumbnail`); }, pagePath()).catch(() => {}); };
 function wireThumb(r) {
   const box = $("#thumb-ed");
   if (!box || !$("#th-t")) return;   // not built yet: nothing to wire
   const v = () => $(".final video");
   $("#th-t").oninput = (e) => { $("#th-tv").textContent = secs(e.target.value) + " s"; if (v()) v().currentTime = Number(e.target.value); };
-  // (code review 2026-12-08 #8) undo brings back the thumbnail it replaced (kept in Recently deleted), or removes it when there was none
-  const step = (label, run) => { let was = null; return act(label, async () => { const d = await run(); was = d?.thumb_was || null; return d; },
-    async () => { if (was) await call("POST", "bin/restore", { ids: [was] }).then((d) => { if (d.failed?.length) throw new Error(d.failed[0].error); }); else await call("DELETE", `reels/${r.id}/thumbnail`); }, pagePath()).catch(() => {}); };
+  const step = (label, run) => thumbStep(r, label, run);
   $("#th-frame").onclick = () => step(`Set the YouTube thumbnail of “${short(r.title)}” to a frame`, () => call("POST", `reels/${r.id}/thumbnail`, { frame: Number($("#th-t").value) }));
   $("#th-tpl")?.addEventListener("click", () => step(`Made the YouTube thumbnail of “${short(r.title)}” from the project's template`, () => call("POST", `reels/${r.id}/thumbnail`, { project: true })));
   onFiles($("#th-file"), ([f]) => f && step(`Uploaded a YouTube thumbnail for “${short(r.title)}”`, () => upload(`reels/${r.id}/thumbnail/upload`, f)));
@@ -5079,6 +5148,8 @@ function wireThumb(r) {
     const id = pickParts(await pickImage({ title: "A thumbnail from your images", kind: "thumbnail" })).id;
     if (id) step(`Set the YouTube thumbnail of “${short(r.title)}” from your images`, () => call("POST", `reels/${r.id}/thumbnail`, { image: id }));
   });
+  addOn("cover-maker")?.strip?.(r, $("#th-covers"));   // (2026-12-09) this video's covers, to see and pick (the add-on draws them)
+  $("#th-cover")?.addEventListener("click", () => needAddOn("cover-maker")?.open(r));   // (2026-12-09) not installed: who to ask
   $("#th-keep")?.addEventListener("click", () => call("POST", `reels/${r.id}/thumbnail/keep`).then(() => toast("Kept in Catalog → Images")).catch(() => {}));
 }
 
@@ -5472,10 +5543,14 @@ function sceneParts(r, c, settingsNow = null, opts = {}) {
       ...(own.variants?.all?.switch || []).map((w, k) => ({ ...w, to: variantByName(im, w.to)?.id, ev: `all.${k}` })).filter((w) => w.to)];
   };
   const switchesOf = (id, key) => switchList(id, key).map((w) => ({ u: reg(slotPicOf(r, id, w.to)), when: w.when, offset: w.offset, style: w.style, duration: w.duration, ev: w.ev })).filter((w) => w.u);
+  const viewsOf = (id) => { const im = img(id)?.image, vs = variantsOf(im).slice(1), by = (re) => vs.find((v) => re.test(v.name || ""));   // (2026-12-09) its “side…” and “back…” variants
+    const sd = by(/^side\b|\bside view\b|\bside$/i), bk = by(/^back\b|\bback view\b|\bback$/i), o = {};
+    if (sd) o.side = reg(slotPicOf(r, id, sd.id)); if (bk) o.back = reg(slotPicOf(r, id, bk.id));
+    return o.side || o.back ? o : null; };
   const gen = (id) => !!img(id)?.card?.gen;   // a card generated at Compile (first): not missing
   const places = bown.place && img(bown.place) ? [{ name: img(bown.place)?.name || "its place", url: imgUrl(bown.place, "place"), gen: gen(bown.place) }] : bown.place ? [] : bc !== c ? [] : refs.filter((x) => x.kind === "place").map((x) => ({ name: x.name, url: storyPic(x) }));
   const drawnOf = (id) => img(id)?.image?.drawn_facing || "";   // which way its picture is drawn looking (2026-12-03)
-  const people = (own.characters || []).length ? own.characters.map((id, k) => img(id) ? { name: img(id).name || "a character", url: imgUrl(id, `characters.${k}`), gen: gen(id), sw: switchesOf(id, `characters.${k}`), drawn: drawnOf(id) } : { name: "", url: "", hidden: true })   // (not the video's or project's: not shown)
+  const people = (own.characters || []).length ? own.characters.map((id, k) => img(id) ? { name: img(id).name || "a character", url: imgUrl(id, `characters.${k}`), gen: gen(id), sw: switchesOf(id, `characters.${k}`), drawn: drawnOf(id), views: viewsOf(id) } : { name: "", url: "", hidden: true })   // (not the video's or project's: not shown)
     : refs.filter((x) => x.kind === "character").map((x) => ({ name: x.name, url: storyPic(x) }));
   const ownThings = (own.things || []).map((id, k) => ({ u: imgUrl(id, `things.${k}`), m: own.morphs?.[`things.${k}`], sw: switchesOf(id, `things.${k}`), drawn: drawnOf(id) })).filter((x) => x.u);
   const things = ownThings.length ? ownThings.map((x) => x.u) : refs.filter((x) => x.kind === "thing").map(storyPic).filter(Boolean).slice(0, 3);
@@ -5484,6 +5559,7 @@ function sceneParts(r, c, settingsNow = null, opts = {}) {
   const duration = sceneSecs(c);
   // (2026-12-03) the moments a picture changes to another variant, lined up with chars / things as drawn
   const chosenPeople = ((own.characters || []).length ? people.slice(0, Math.max(0, own.characters.length)) : []).filter((x) => x.url);
+  const viewChars = chosenPeople.map((x) => x.views || null);   // (2026-12-09) side and back variants, for a coin turn
   const switchChars = chosenPeople.map((x) => x.sw || []), switchThings = ownThings.length ? ownThings.map((x) => x.sw || []) : [];
   const switchPlace = bown.place && img(bown.place) && !bgVideo ? switchesOf(bown.place, "place") : [];
   // (2026-12-03) the place's variants over the scene by id (background elements tied to one show only then)
@@ -5501,7 +5577,7 @@ function sceneParts(r, c, settingsNow = null, opts = {}) {
   // a template that places the watermarks: the video's own are drawn into this scene (Build then doesn't stamp them again)
   const wl = settings.cast?.layers?.watermark, marks = wl && Object.keys(wl).length && watermarks() ? watermarks().scene(brandOf(reelProject(r), r, c), wl, r.format || "vertical") : null;
   return { slots, settings, duration, missing,
-    content: { ...(marks ? { marks } : {}), subtitles: r.setup?.subtitles !== false, place: places.map((x) => x.url).find(Boolean) || "", ...(bgVideo ? { bgVideo } : { motion: Array.isArray(bbg.motion) || typeof bbg.motion === "string" ? bbg.motion : tplOf(bc.template_effective)?.bg_motion || [] }), ...(keepBgIn ? { keepBgIn } : {}), ...(keepBgOut ? { keepBgOut } : {}), ...(carry.some(Boolean) ? { carry } : {}), ...(elCarry.some(Boolean) ? { elCarry } : {}), chars: ((own.characters || []).length ? people.slice(0, Math.max(need, own.characters.length)) : people.slice(0, need)).map((x) => x.url).filter(Boolean), ...((own.characters || []).length > need ? { moreChars: true } : {}), layers: own.layers || {}, things, morphs, ...(hasSwitch ? { switchChars, switchThings, switchPlace, switchUrls: [...switchUrls, ...switchPlace.map((w) => w.u)] } : {}), ...(placeVar ? { placeVar } : {}), charDrawn: ((own.characters || []).length ? people.slice(0, Math.max(need, own.characters.length)) : people.slice(0, need)).filter((x) => x.url).map((x) => x.drawn || ""), thingDrawn: ownThings.map((x) => x.drawn || ""), ownThings: (own.things || []).length ? things.length : 0, thingSizes: own.thing_sizes || [], text: c.on_screen_text || "", narration: c.narration || "",
+    content: { ...(marks ? { marks } : {}), subtitles: r.setup?.subtitles !== false, place: places.map((x) => x.url).find(Boolean) || "", ...(bgVideo ? { bgVideo } : { motion: Array.isArray(bbg.motion) || typeof bbg.motion === "string" ? bbg.motion : tplOf(bc.template_effective)?.bg_motion || [] }), ...(keepBgIn ? { keepBgIn } : {}), ...(keepBgOut ? { keepBgOut } : {}), ...(carry.some(Boolean) ? { carry } : {}), ...(elCarry.some(Boolean) ? { elCarry } : {}), chars: ((own.characters || []).length ? people.slice(0, Math.max(need, own.characters.length)) : people.slice(0, need)).map((x) => x.url).filter(Boolean), ...((own.characters || []).length > need ? { moreChars: true } : {}), layers: own.layers || {}, things, morphs, ...(viewChars.some(Boolean) ? { viewChars } : {}), ...(hasSwitch ? { switchChars, switchThings, switchPlace, switchUrls: [...switchUrls, ...switchPlace.map((w) => w.u)] } : {}), ...(placeVar ? { placeVar } : {}), charDrawn: ((own.characters || []).length ? people.slice(0, Math.max(need, own.characters.length)) : people.slice(0, need)).filter((x) => x.url).map((x) => x.drawn || ""), thingDrawn: ownThings.map((x) => x.drawn || ""), ownThings: (own.things || []).length ? things.length : 0, thingSizes: own.thing_sizes || [], text: c.on_screen_text || "", narration: c.narration || "",
       ...(c.voice?.words?.length ? { words: c.voice.words.map((w) => ({ ...w, start: w.start + 0.15, end: w.end + 0.15 })) } : {}),
       ...((c.voice_more || []).length ? { voiceMore: c.voice_more, voiceEnd: c.voice?.duration ? c.voice.duration + 0.15 : 0 } : {}) } };
 }
@@ -6828,7 +6904,7 @@ async function renderScene(r, c, i) {
   const parts = sceneParts(r, c);
   if (!parts) return null;
   await fitsReady(parts.content.things);
-  await svgChars([...elementSvgs(parts.settings), ...svgPlace(parts.content.place), ...(parts.content.switchUrls || [])]);   // rigged background elements and a moving place: their SVGs, so their parts move (and variants switched to)
+  await svgChars([...elementSvgs(parts.settings), ...svgPlace(parts.content.place), ...(parts.content.switchUrls || []), ...(parts.content.viewChars || []).flatMap((v) => Object.values(v || {}))]);   // rigged background elements and a moving place: their SVGs, so their parts move (and variants switched to)
   const doc = sceneDoc(parts.slots, parts.settings, { ...parts.content, chars: await svgChars(parts.content.chars), things: await svgChars(parts.content.things || []) }, { duration: parts.duration });
   const html = await withLottie(doc.html), duration = doc.duration;
   const ahead = BUILDS.jobs.filter((j) => j.state === "building" || (j.state === "queued" && j.kind === "scene")).length;   // (2026-12-03) it waits its turn in the build queue, ahead of waiting videos
@@ -7929,7 +8005,7 @@ const SAMPLE = { place: "/template-samples/place.svg", chars: ["/template-sample
 const tpUsedBy = (id) => S.projects.filter((p) => p.template === id || (p.templates || []).includes(id));
 
 // The menu along the top of Resources → Catalog (it was called Templates): templates, each kind of block, and your own audio and pictures.
-const tpTabs = (tab) => TP_TABS.filter((k) => !["motion", "movements", "aspects"].includes(k)).map((k) => `<a href="${addr("templates", k)}" class="pt-tab ${k === tab || (k === "templates" && ["motion", "movements", "aspects"].includes(tab)) ? "on" : ""}">${k === "templates" ? "▤ Templates" : k === "motion" ? "🎞 Template blocks" : k === "audios" ? "🎵 Audios" : k === "videos" ? "📹 Videos" : "🖼 Images"}
+const tpTabs = (tab) => TP_TABS.filter((k) => !["motion", "movements", "poses", "aspects"].includes(k)).map((k) => `<a href="${addr("templates", k)}" class="pt-tab ${k === tab || (k === "templates" && ["motion", "movements", "poses", "aspects"].includes(tab)) ? "on" : ""}">${k === "templates" ? "▤ Templates" : k === "motion" ? "🎞 Template blocks" : k === "audios" ? "🎵 Audios" : k === "videos" ? "📹 Videos" : "🖼 Images"}
   <span class="pt-n">${k === "templates" ? TPL().templates.length : k === "motion" ? TPL().blocks.length : k === "audios" ? (S.audio || []).length : k === "videos" ? (S.videos || []).length : (S.images || []).length}</span></a>`).join("");
 const catalogNav = (tab) => `<nav class="page-tabs" aria-label="Catalog"><span class="pt-title">${appIcon("templates", 22)} Catalog</span>${tpTabs(tab)}</nav>`;
 // Catalog → Audios / Images: the same files as Catalog → Audios / Images (one library), with adding,
@@ -8124,7 +8200,7 @@ function wireMovesFor(pane, x) {
     const vid = $(".mv-forsel", pane)?.value || "", t = movesTarget(x, vid);
     if (!t._variant) return wireMovesPanel(pane, x);
     if (!t._variant.moves) $(".mv-host", pane).insertAdjacentHTML("afterbegin", `<div class="muted" style="font-size:12px;margin-bottom:6px">“${esc(t._variant.name)}” plays the picture's movements. Change them here only if it needs its own: Save movements keeps them for it alone.</div>`);
-    wireMovesPanel(pane, t, { resetLabel: "↺ Use the picture's movements", save: (mv) => call("POST", `images/${x.id}/variants/${t._variant.id}`, { moves: (mv.custom || []).length || Object.keys(mv.moves || {}).length ? mv : null }).then(async (d) => { await refresh(true); return d; }) });
+    wireMovesPanel(pane, t, { resetLabel: "↺ Use the picture's movements", save: (mv) => call("POST", `images/${x.id}/variants/${t._variant.id}`, { moves: (mv.custom || []).length || Object.keys(mv.moves || {}).length || mv.pose ? mv : null }).then(async (d) => { await refresh(true); return d; }) });
   };
   $(".mv-forsel", pane)?.addEventListener("change", (e) => { MV_FOR[x.id] = e.target.value; $(".mv-stage", pane)?._stop?.(); $(".mv-host", pane).innerHTML = movesPanel(movesTarget(x, e.target.value)); wire(); });
   wire();
@@ -9163,7 +9239,10 @@ function sceneCharacter(ctx, x, pic, i) {
     const d = switchDrawing(ctx, u, `${id}c${i}v${k}`);
     return d.rig ? `<div class="rig" style="position:absolute;inset:0;${look}${anims([...inner, walkBob, an])}">${d.rig.html}</div>` : `<img src="${esc(d.url)}" alt="" style="position:absolute;inset:0;${look}${anims([...inner, walkBob, an])}">`;
   });
-  if (rig) return `<div class="c c${i}" style="left:${x}%;height:${cs}%;${lift}${zc}${anims([outerA, ctx.CU("character", "ch"), ...cm2.list])}">${r0}<div class="rig" style="${look}${anims([...inner, walkBob, sw.base])}">${rig.html}</div>${sw.extra}${sw.flash}${r1}</div>`;
+  // (2026-12-09) a coin turn's side and back views, over the picture, each shown only in its quarters of the turn
+  const coinViews = (ctx.coins?.[i] || []).map((cv, k) => { const u = content.viewChars?.[i]?.[cv.view]; if (!u) return ""; const d = switchDrawing(ctx, u, `${id}c${i}w${k}`);
+    return `<div class="coinv" style="position:absolute;inset:0;${look}${anims([...inner, walkBob])}">${d.rig ? `<div class="rig" style="position:absolute;inset:0">${d.rig.html.replace("<svg", `<svg style="animation:${cv.anims.filter(Boolean).join(",")}"`)}</div>` : `<img src="${esc(d.url)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:${cv.anims.filter(Boolean).join(",")}">`}</div>`; }).join("");
+  if (rig) return `<div class="c c${i}" style="left:${x}%;height:${cs}%;${lift}${zc}${anims([outerA, ctx.CU("character", "ch"), ...cm2.list])}">${r0}<div class="rig" style="${look}${anims([...inner, walkBob, sw.base])}">${rig.html}</div>${coinViews}${sw.extra}${sw.flash}${r1}</div>`;
   // (2026-12-03) a 3D model (the 3D player add-on): its poster is the picture; the player draws the model over it, moved by the
   // character's own movements and talking with the words
   const p3 = (() => {
@@ -9171,7 +9250,7 @@ function sceneCharacter(ctx, x, pic, i) {
     if (!pl) return "";
     const talks = content.layers?.[`characters.${i}`]?.talks ?? castC[i]?.talks;
     const cast = [...(cc.moves || []).map((m) => ({ movement: m })), ...phaseMoves(cc, delay, enter, ctx.D, ctx, `characters.${i}`)];   // the template's or scene's movements for it: all along, in its ways in and out, along its path, its actions
-    const plan = pl.scene(model, { mv: cast.length ? { ...mv, custom: [...(mv.custom || []), ...cast] } : mv, tags: ptags, said: ctx.said || [], speaks: talks !== undefined ? !!talks : i === 0, motion: ch.motion, x, i, start: T, delay, enter, walk });
+    const plan = pl.scene(model, { mv: cast.length ? { ...mv, custom: [...(mv.custom || []), ...cast] } : mv, tags: ptags, said: ctx.said || [], speaks: talks !== undefined ? !!talks : i === 0, motion: ch.motion, x, i, start: T, delay, enter, walk, pose: cc.pose });
     plan.sounds.forEach(([sfx, at]) => ctx.hear(sfx, at));   // its movements' sounds, timed as a drawn character's
     return plan.attrs;
   })();
@@ -9181,6 +9260,9 @@ function sceneCharacter(ctx, x, pic, i) {
 function sceneCharRig(ctx, c) {
   const { id, S_, A, anims, kf, partCss, said, D, hear } = ctx, { i, x, rig, mv, on, sp, am, ovr, ptags, cc, ch, num, walk, delay, enter, T = delay + enter, cr = null } = c;
   const PA = {}, P = (part, list) => { if (rig?.parts.includes(part) || part === "whole") (PA[part] ||= []).push(...list); };   // a part's moves, written once at the end ("whole": the whole picture)
+  P.views = ctx.content.viewChars?.[i] || null;   // (2026-12-09) its side and back variants, for a coin turn; P.coin: the views a turn shows
+  
+  { const pz = poseEntry(cc?.pose || mv.pose, "rigged-2d"); if (pz) ownMoves({ custom: [pz] }, rig.parts, `c${i}z`, 0, said, P, A, ptags); }   // (2026-12-09) its pose (the scene's character's, else the picture's): first, so its movements play over it
   const every = num("character", "blink", 3.6) / sp("blink"), snd = (a) => mv.moves?.[a]?.sfx;   // an action's sounds (🔊 in its Movements)
   if (on("blink") && !ovr("blink") && ["eyes", "eye-l", "eye-r"].some((p) => rig.parts.includes(p))) hear(snd("blink"), { start: 0.8 + i * 0.7, cycle: every });
   if (on("blink") && !ovr("blink")) {
@@ -9233,6 +9315,7 @@ function sceneCharRig(ctx, c) {
   if (ph.length) ownMoves({ custom: ph }, rig.parts, `c${i}p`, Math.max(0, T), said, P, A, ptags);   // moves of its own
   Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .c${i} ${partSel(part)}{${anims(list)}}`));
   hideParts(ctx, `.c${i}`, cc.hide);
+  if (P.coin?.length) (ctx.coins ||= {})[i] = P.coin;
 }
 const partSel = (part) => part === "whole" ? ".rig>svg" : `.p-${part}`;   // a part's CSS selector (whole: the picture itself)
 // (2026-12-01) a cast member's hidden parts (its Visibility tab): gone whatever its movements do (a part with positions,
@@ -9781,6 +9864,16 @@ function movesOf(pic) {
 // A picture's move (image.moves.custom[n]) as steps: a movement from Catalog → Templates → Movements, steps of its own
 // (a movement being made), or an older single part + kind.
 const movementOf = (id) => (S.movements || []).find((m) => m.id === id);
+// Poses (2026-12-09, Ayan): ready joint angles from Catalog → Templates → Poses. poseEntry: a pose as a movement entry both
+// players already play (each part held at its angles, the same fields as keys), put before every movement so they play over it.
+const poseOf = (id) => (S.poses || []).find((q) => q.id === id);
+const poseFits = (q, parts) => (q?.joints || []).every((j) => j.part === "whole" || j.part === "body" || parts.includes(j.part));
+function poseEntry(id, type) {
+  const q = id && typeof id === "object" ? id : id && poseOf(id);   // (a pose being made: the object itself)
+  if (!q || moveType(q) !== type) return null;
+  const at = (j, k) => { const o = { at: k }; ["deg", "swing", "twist", "x", "y"].forEach((f) => { if (Number(j[f])) o[f] = Number(j[f]); }); return o; };
+  return { name: q.name, when: "always", steps: (q.joints || []).map((j) => ({ part: j.part, kind: "keys", duration: 2, keys: [at(j, 0), at(j, 1)] })) };
+}
 // (2026-12-03, Ayan) 2D and 3D movements are two types; a picture is offered, and does, only its own (Movements.TYPES)
 const MOVE_TYPES = { "rigged-2d": "Drawn pictures (2D)", "3d": "3D characters" };
 const moveType = (m) => m?.type || "rigged-2d";
@@ -9807,12 +9900,57 @@ function moveSteps(c, tags = []) {
 // keys (2026-12-01): a step's own keyframes [{at 0–1, deg?, x?, y?, ease?}]: turn and move (x, y: % of the part's own
 // box), each key easing into the next. Amount scales them; mirror turns the other way. A first key after 0 starts from
 // rest, a last before 1 goes back to the first (a loop).
-const KEY_EASE = { linear: "linear", ease: "ease", in: "ease-in", out: "ease-out", "in-out": "ease-in-out", snap: "cubic-bezier(.7,0,.2,1)", back: "cubic-bezier(.3,1.6,.5,1)" };
-function keysFrames(keys, amt = 1, mirror = false) {
+// (2026-12-09) a key list as played: a first key after 0 starts from rest; a last before 1 goes back to the first (a loop),
+// or, held (hold: turn to an angle and stay), stays there
+function keyList(keys, hold = false) {
   const ks = [...(keys || [])].filter((k) => Number.isFinite(Number(k.at))).sort((p, q) => p.at - q.at);
-  if (!ks.length) return "";
+  if (!ks.length) return ks;
   if (ks[0].at > 0) ks.unshift({ at: 0 });
-  if (ks.at(-1).at < 1) ks.push({ ...ks[0], at: 1 });
+  if (ks.at(-1).at < 1) ks.push({ ...(hold ? ks.at(-1) : ks[0]), at: 1 });
+  return ks;
+}
+// The seven eases as curves (the same numbers as the 3D player's PS3D.curve, so a drawn coin turn and a 3D turn keep time)
+const EASE_CURVES = { ease: [0.25, 0.1, 0.25, 1], in: [0.42, 0, 1, 1], out: [0, 0, 0.58, 1], "in-out": [0.42, 0, 0.58, 1], snap: [0.7, 0, 0.2, 1], back: [0.3, 1.6, 0.5, 1] };
+function easeAt(name, x) {
+  if (name === "linear") return x;
+  const [x1, y1, x2, y2] = EASE_CURVES[name] || EASE_CURVES["in-out"], b = (p1, p2, t) => 3 * (1 - t) * (1 - t) * t * p1 + 3 * (1 - t) * t * t * p2 + t * t * t;
+  let lo = 0, hi = 1, t = x;
+  for (let i = 0; i < 40; i++) { t = (lo + hi) / 2; if (b(x1, x2, t) < x) lo = t; else hi = t; }
+  return b(y1, y2, t);
+}
+function keyValAt(keys, u, field, hold = false) {
+  const ks = keyList(keys, hold), of = (k) => Number(k[field]) || 0;
+  if (!ks.length) return 0;
+  for (let i = 1; i < ks.length; i++) if (u <= ks[i].at) { const a = ks[i - 1], b = ks[i]; return of(a) + (of(b) - of(a)) * easeAt(a.ease, (u - a.at) / Math.max(1e-6, b.at - a.at)); }
+  return of(ks.at(-1));
+}
+// (2026-12-09, Ayan: "Coin turn for 2D too") a drawn character turning round (axis round): it can't really turn, so it's
+// squashed to its edge and comes back mirrored, like a coin. With side and back variants (named “side…”, “back…”) each
+// quarter of the turn shows the nearest view, squashed in and out of its own quarter. Sampled every 1/72 of the cycle, on
+// the step's own eases: [scale frames, {front, side, back}: opacity frames, or null without views].
+const COIN_N = 72;
+function coinFrames(theta, views) {
+  const sc = [], op = { front: [], side: [], back: [] }, pc = (j) => (j / COIN_N * 100).toFixed(2);
+  const both = !!views?.side;   // the views need at least a side one; a back one is the front mirrored without it
+  for (let j = 0; j <= COIN_N; j++) {
+    const th = theta(j / COIN_N);
+    let sx = Math.cos(th * Math.PI / 180), view = sx >= 0 || !views?.back ? "front" : "back";
+    if (views?.back && !both) sx = Math.abs(sx);   // a back view, no side: the back drawn the right way round
+    if (both) {
+      const q = ((Math.round(th / 90) % 4) + 4) % 4, loc = th - Math.round(th / 90) * 90, sq = Math.max(0.02, Math.cos(2 * loc * Math.PI / 180));
+      view = ["front", "side", views.back ? "back" : "front", "side"][q];
+      sx = sq * (q === 3 || (q === 2 && !views.back) ? -1 : 1);
+    }
+    if (Math.abs(sx) < 0.02) sx = sx < 0 ? -0.02 : 0.02;
+    sc.push(`${pc(j)}%{scale:${sx.toFixed(3)} 1}`);
+    Object.keys(op).forEach((v) => op[v].push(`${pc(j)}%{opacity:${v === view ? 1 : 0}}`));
+  }
+  return [sc.join(""), views && (views.side || views.back) ? Object.fromEntries(Object.entries(op).filter(([v]) => v === "front" || views[v]).map(([v, l]) => [v, l.join("")])) : null];
+}
+const KEY_EASE = { linear: "linear", ease: "ease", in: "ease-in", out: "ease-out", "in-out": "ease-in-out", snap: "cubic-bezier(.7,0,.2,1)", back: "cubic-bezier(.3,1.6,.5,1)" };
+function keysFrames(keys, amt = 1, mirror = false, hold = false) {
+  const ks = keyList(keys, hold);
+  if (!ks.length) return "";
   const m = mirror ? -1 : 1, f = (v) => (Number(v) || 0) * amt;
   return ks.map((k) => `${(k.at * 100).toFixed(2)}%{rotate:${(f(k.deg) * m).toFixed(2)}deg;translate:${(f(k.x) * m).toFixed(2)}% ${f(k.y).toFixed(2)}%;animation-timing-function:${KEY_EASE[k.ease] || "ease-in-out"}}`).join("");
 }
@@ -9840,22 +9978,34 @@ function ownMoves(mv, parts, key, t0, said, P, A, tags = [], hear = null) {
         return;
       }
       const keyed = st.kind === "keys", f = OWN_MOVES[st.kind];
-      const part = pOf(st.part);
+      // (2026-12-09) a whole character's turn: round is a coin turn, sideways a plain turn (as before), forward is 3D only
+      const axis = (st.part === "whole" || st.part === "body") && (keyed || st.kind === "spin") ? st.axis || "" : "";
+      if (axis === "forward") return;
+      const part = axis ? pOf("whole") : pOf(st.part);
       if ((!f && !keyed) || (keyed && !(st.keys || []).length) || (!parts.includes(part) && part !== "whole")) return;
       const amt = Number(st.amount ?? 1) * Number(c.amount ?? 1), a = amt * (st.mirror ? -1 : 1), v = Number(st.speed || 1) * Number(c.speed || 1);
+      const one = once || !!st.once || !!st.hold, fill = st.hold ? "forwards" : "none";   // once: one turn round; hold: stays at its last key
+      const coin = axis === "round" ? coinFrames(keyed ? (u) => keyValAt(st.keys, u, "deg", st.hold) * a : (u) => (a < 0 ? -360 : 360) * u, P.views) : null;
       // a step's own duration (s) wins over its kind's (glow 1.6 s…), 2026-12-01; speed still divides it
-      const [frames, dur0, easing] = keyed ? [keysFrames(st.keys, amt, st.mirror), Number(st.duration) || 1.2, "linear"] : f(a), dur = Number(st.duration) > 0 ? Number(st.duration) : dur0, d = dur / v, nm = `om${key}${n}x${k}`, o = { fill: "none", easing: easing || "ease-in-out" };
+      const [frames, dur0, easing] = coin ? [coin[0], keyed ? Number(st.duration) || 1.2 : 3, "linear"] : keyed ? [keysFrames(st.keys, amt, st.mirror, st.hold), Number(st.duration) || 1.2, "linear"] : f(a), dur = Number(st.duration) > 0 ? Number(st.duration) : dur0, d = dur / v, nm = `om${key}${n}x${k}`, o = { fill, easing: easing || "ease-in-out" };
       // its delay (s) and phase (how far behind in its cycle: a knee a quarter behind its thigh)
       const wait = Number(st.delay) || 0, lag = ((Number(st.phase) || 0) % 1) * d;
-      const loop = (start) => once ? A(nm, frames, d, start + wait + lag, { ...o, iter: 1 })
-        : A(nm, frames, d, start + wait + (lag ? lag - d : 0), { ...o, iter: "infinite", neg: true });   // a cycle early, so it's already in step
+      const iterW = one ? 1 : Math.max(1, Math.floor(Math.max(d, (c.to ?? c.from + d) - c.from) / d)), iterT = one ? 1 : Math.max(1, Math.floor((s1 - s0) / d));
+      const run = (name, fr, oo = o) => when === "window" ? A(name, fr, d, c.from + wait + lag, { ...oo, iter: iterW })   // only while coming in, going out or moving across (or once: an action)
+        : when === "talking" ? (said.length ? A(name, fr, d, s0 + wait + lag, { ...oo, iter: iterT }) : "")
+        : one ? A(name, fr, d, (when === "still" && said.length ? s1 : tStart) + wait + lag, { ...oo, iter: 1 })
+        : A(name, fr, d, (when === "still" && said.length ? s1 : tStart) + wait + (lag ? lag - d : 0), { ...oo, iter: "infinite", neg: true });   // a cycle early, so it's already in step
       if (!heard) { heard = true;
-        if (when === "window") hear(c.sfx, { start: c.from, cycle: d, iter: once ? 1 : Math.max(1, Math.floor(Math.max(d, (c.to ?? c.from + d) - c.from) / d)) });
-        else if (when === "talking") { if (said.length) hear(c.sfx, { start: s0, cycle: d, iter: once ? 1 : Math.max(1, Math.floor((s1 - s0) / d)) }); }
-        else hear(c.sfx, { start: when === "still" && said.length ? s1 : tStart, cycle: d, ...(once ? { iter: 1 } : {}) }); }
-      if (when === "window") P(part, [A(nm, frames, d, c.from + wait + lag, { ...o, iter: once ? 1 : Math.max(1, Math.floor(Math.max(d, (c.to ?? c.from + d) - c.from) / d)) })]);   // only while coming in, going out or moving across (or once: an action)
-      else if (when === "talking") { if (said.length) P(part, [A(nm, frames, d, s0 + wait + lag, { ...o, iter: once ? 1 : Math.max(1, Math.floor((s1 - s0) / d)) })]); }
-      else P(part, [loop(when === "still" && said.length ? s1 : tStart)]);
+        if (when === "window") hear(c.sfx, { start: c.from, cycle: d, iter: iterW });
+        else if (when === "talking") { if (said.length) hear(c.sfx, { start: s0, cycle: d, iter: iterT }); }
+        else hear(c.sfx, { start: when === "still" && said.length ? s1 : tStart, cycle: d, ...(one ? { iter: 1 } : {}) }); }
+      const main = run(nm, frames);
+      if (main) P(part, [main]);
+      if (coin?.[1] && main) {   // its views: the front is the picture itself; the side and back are drawn over it (sceneCharacter), each shown in its quarters
+        const ov = { fill: "both", easing: "step-end" };
+        P(part, [run(nm + "f", coin[1].front, ov)]);
+        (P.coin ||= []).push(...["side", "back"].filter((w) => coin[1][w]).map((w) => ({ view: w, anims: [run(nm + w[0] + "s", frames, { ...o, fill: "both" }), run(nm + w[0], coin[1][w], ov)] })));
+      }
     });
   });
 }
@@ -9964,7 +10114,7 @@ const soloSlots = (b) => ({ ...(tplOf("story-card")?.slots || {}), ...(b.kind ==
 // Resources → Templates: Templates, Template blocks (every block, in a folder per kind: layouts, backgrounds,
 // characters, big text, captions, camera, transitions, sound), Audios and Images.
 // /templates/<kind> (older links) opens Template blocks with that folder open.
-const TP_TABS = ["templates", "motion", "movements", "aspects", "audios", "images", "videos"];
+const TP_TABS = ["templates", "motion", "movements", "poses", "aspects", "audios", "images", "videos"];
 let TP_PLAYING = "";
 let MI_KIND = "";   // the kind of block Template blocks shows (a tab along the top); TP_PLAYING: what the play area plays ("tpl:<id>" or "blk:<id>"), so it carries on when the page is drawn again
 const tplTagsOf = (t) => { const n = Number(t.needs?.characters || 0);
@@ -10031,7 +10181,7 @@ function renderAspects() {
   });
 }
 // Catalog → Templates' own tabs: Templates, Template blocks, Movements.
-const tplSubNav = (tab) => `<nav class="re-tabs sub-nav" aria-label="Templates">${[["templates", "▤", "Templates", TPL().templates.length], ["motion", "🧩", "Template blocks", TPL().blocks.length], ["movements", "🦴", "Movements", (S.movements || []).length], ["aspects", "🔩", "Movable aspects", (S.aspects || []).length]].map(([k, ic, l, n]) => `<a href="${addr("templates", k)}" class="re-tab ${k === tab ? "on" : ""}" ${k === tab ? 'aria-current="page"' : ""}>${ic} ${l} <span class="muted">${n}</span></a>`).join("")}</nav>`;
+const tplSubNav = (tab) => `<nav class="re-tabs sub-nav" aria-label="Templates">${[["templates", "▤", "Templates", TPL().templates.length], ["motion", "🧩", "Template blocks", TPL().blocks.length], ["movements", "🦴", "Movements", (S.movements || []).length], ["poses", "🧍", "Poses", (S.poses || []).length], ["aspects", "🔩", "Movable aspects", (S.aspects || []).length]].map(([k, ic, l, n]) => `<a href="${addr("templates", k)}" class="re-tab ${k === tab ? "on" : ""}" ${k === tab ? 'aria-current="page"' : ""}>${ic} ${l} <span class="muted">${n}</span></a>`).join("")}</nav>`;
 // A movement's ways for kinds of picture (its "sub-classes"): a picture tagged with all of a way's tags (animal, bird…)
 // does the movement that way; others do it the movement's own way. Built-in movements can have them too.
 const waysBox = (m) => `<div class="ways"><div class="row between" style="margin-top:12px"><b style="font-size:13px">Ways for kinds of picture</b>${help("Like a parent and its kinds: the movement is done one way by default, and its own way by pictures tagged, for example, animal or bird. A picture's ✎ Edit → Movements can still do it its own way (that wins over these).")}</div>
@@ -10121,11 +10271,84 @@ function renderMovements() {
   });
   if (cur) play();
 }
+// Catalog → Templates → Poses (2026-12-09, Ayan): ready poses as one-click picks, only joint angles, so they fit every
+// jointed character (2D drawings with ps-arm-l…, 3D characters). Built in or yours (＋, ⧉ Duplicate, Delete into Recently
+// deleted). Each joint: a part held at deg (turn in the picture's plane; arm-l + lifts it outward, arm-r −), and for 3D
+// swing (forward −) and twist; x and y move it (% of the part). A picture's ✎ Edit → Movements → 🧍 Pose picks one, a
+// template's or scene's character takes one as pose.
+const PSC = { sel: "", draft: null, on: "", variant: "" };
+const jointRow = (j, three) => `<div class="row pj-row" style="gap:4px;flex-wrap:wrap;margin-top:4px"><input class="pj-part" list="pj-parts" value="${esc(j.part || "")}" placeholder="part" aria-label="Part" style="width:120px">
+  ${["deg", ...(three ? ["swing", "twist"] : []), "x", "y"].map((f) => `<label class="mo-n" style="font-size:12px">${f} <input type="number" class="pj-${f}" value="${j[f] ?? ""}" min="${f === "x" || f === "y" ? -100 : -360}" max="${f === "x" || f === "y" ? 100 : 360}" step="1" style="width:62px"></label>`).join("")}
+  <button type="button" class="ghost small icon-only pj-del" aria-label="Remove this joint" data-tip="Remove this joint">✕</button></div>`;
+const readJoints = (root) => $$(".pj-row", root).map((r) => { const j = { part: $(".pj-part", r).value.trim() }; ["deg", "swing", "twist", "x", "y"].forEach((f) => { const v = $(`.pj-${f}`, r)?.value; if (v !== undefined && v !== "" && Number(v)) j[f] = Number(v); }); return j; }).filter((j) => j.part);
+function renderPoses() {
+  const all = S.poses || [], sk = "psc", tagsOf = (q) => [q.builtin ? "built in" : "yours", moveType(q) === "3d" ? "3d pose" : "2d pose", ...(q.tags || [])];
+  const tf = tagFilter(sk, all, tagsOf), list = tf.list.filter((q) => matches(sk, [q.name, q.description, ...tagsOf(q)].join(" ")));
+  const cur = PSC.draft || all.find((q) => q.id === PSC.sel) || null, curType = moveType(cur), three = curType === "3d", ro = !!cur?.builtin && !PSC.draft;
+  const rigged = (S.images || []).filter((x) => pictureType(x) === curType && !x.hidden);
+  $("#main").innerHTML = `
+    ${catalogNav("poses")}
+    ${tplSubNav("poses")}
+    <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Poses</h2>${help("Ready poses for jointed characters: only the angles their arms, legs, head and body are held at, so one pose fits every character with those parts (2D drawings with ps-arm-l, ps-forearm-r…, or 3D characters). Pick one in a picture's ✎ Edit → Movements (🧍 Pose), or for a character in a template or scene. Its movements still play over it; parts a picture hasn't got stay as drawn.")}</div>
+      <button type="button" class="icon-only psc-new" data-tip="New pose" aria-label="New pose">＋</button></div></div>
+    <div class="tp-layout"><div class="tp-list"><div class="row tp-search"><span class="grow"></span>${searchBox(sk, "Search poses…")}</div>${tf.html}
+      <div class="card-grid tp-grid">${list.map((q) => `<div class="tp-card ${cur?.id === q.id ? "on" : ""}" data-psc="${esc(q.id)}" tabindex="0" role="button"><div class="tp-card-body"><b class="tp-name">🧍 ${esc(q.name)}</b>
+        <div class="muted tp-note">${esc(q.description || "")}</div>${(q.tags || []).length ? `<div class="tag-line">${q.tags.map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("")}</div>` : ""}
+        <div class="muted" style="font-size:11px">${esc((q.joints || []).map((j) => j.part).join(", "))}</div>
+        <div class="row" style="gap:4px;margin-top:auto"><span class="badge ${q.builtin ? "" : "ready"}">${q.builtin ? "built in" : "yours"}</span><span class="badge">${moveType(q) === "3d" ? "3D" : "2D"}</span></div></div></div>`).join("") || `<div class="muted">No pose matches.</div>`}</div></div>
+    <div class="tp-play card psc-side" role="region" aria-label="Play area"><div class="row between" style="gap:6px;flex-wrap:wrap"><b>${cur ? esc(cur.name || "A new pose") : "Play area"}</b>
+        <span class="row" style="gap:6px"><select class="psc-on" style="width:auto" aria-label="Shown on">${three ? (rigged.length ? "" : `<option value="">No 3D character yet</option>`) : `<option value="">Sample character</option>`}${rigged.map((x) => `<option value="${esc(x.id)}" ${PSC.on === x.id ? "selected" : ""}>${esc(short(x.name, 30))}</option>`).join("")}</select></span></div>
+      <div class="psc-stage tp-stage"></div>
+      <div class="psc-form">${cur ? `
+        ${PSC.draft && !PSC.draft.from ? `<label>For</label><select class="psc-type" style="width:auto">${Object.entries(MOVE_TYPES).map(([k, l]) => `<option value="${k}" ${curType === k ? "selected" : ""}>${l}</option>`).join("")}</select>` : `<div class="muted" style="font-size:12px;margin-top:6px">For ${MOVE_TYPES[curType]}</div>`}
+        <label>Name</label><input class="psc-name" maxlength="40" value="${esc(cur.name || "")}" ${ro ? "readonly" : ""}>
+        <label>Description</label><input class="psc-desc" maxlength="300" value="${esc(cur.description || "")}" ${ro ? "readonly" : ""}>
+        <label>Tags</label><input class="psc-tags" value="${esc((cur.tags || []).join(", "))}" placeholder="e.g. rest, action" ${ro ? "readonly" : ""}>
+        <div class="row between" style="margin-top:10px"><b style="font-size:13px">Joints</b>${help(three ? "deg turns the part in the picture's plane (arm-l + lifts it out to the screen's left, arm-r − to the right; for body: round), swing turns it forward (−) or back (+), twist turns it about its own length. x and y move it (% of the part; body y: down)." : "deg turns the part about its joint (arm-l + lifts it out to the screen's left, arm-r − to the right; a forearm bends inside its arm). x and y move it (% of the part's own box; whole moves the whole picture: y + is down).")}</div>
+        <datalist id="pj-parts">${moveWords(three).map((w) => `<option value="${esc(w)}">`).join("")}</datalist>
+        <fieldset class="pj-list" ${ro ? "disabled" : ""} style="border:0;padding:0;margin:0">${(cur.joints || []).map((j) => jointRow(j, three)).join("")}</fieldset>
+        ${ro ? "" : `<button type="button" class="ghost small pj-add" style="margin-top:6px">＋ A joint</button>`}
+        <div class="row" style="justify-content:flex-end;gap:6px;margin-top:12px">${ro ? `<button type="button" class="ghost small psc-cancel">Close</button><button type="button" class="small psc-dup">⧉ Duplicate to change</button>`
+          : `${PSC.draft ? "" : `<button type="button" class="ghost small psc-dup">⧉ Duplicate</button><button type="button" class="ghost danger small psc-del">🗑 Delete</button>`}<button type="button" class="ghost small psc-cancel">${PSC.draft ? "Cancel" : "Close"}</button><button type="button" class="small psc-save">${PSC.draft ? "Add to the catalog" : "Save"}</button>`}</div>`
+        : `<div class="muted" style="font-size:13px;margin-top:8px">Click a pose to see it here, or ＋ to make one.</div>`}</div></div></div>`;
+  const side = $(".psc-side"), stage = $(".psc-stage", side);
+  const chosen = () => rigged.find((x) => x.id === $(".psc-on", side).value) || (three ? rigged[0] : null);
+  const pic = () => { const im = chosen(); if (!im) return { url: SAMPLE.chars[0] }; return { url: "/" + im.url.replace(/^\//, ""), tags: im.tags || [], model: im.model, aspect: im.model_meta?.aspect }; };
+  const form = () => ({ name: $(".psc-name", side).value.trim(), description: $(".psc-desc", side).value.trim(), tags: $(".psc-tags", side).value.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean), joints: readJoints(side) });
+  const quiet = Object.fromEntries(Object.keys(MOVE_ACTS).filter((k) => k !== "blink").map((k) => [k, { on: false }]));
+  const play = () => { if (!cur || (three && !rigged.length)) return; playMoves(stage, pic(), { moves: quiet, pose: { ...cur, ...form(), type: curType } }, "talk", cur.name); };
+  wireTagFilter(sk, renderPoses); wireSearch(sk, renderPoses);
+  $$("[data-psc]").forEach((el) => { el.onclick = () => { PSC.sel = el.dataset.psc; PSC.draft = null; renderPoses(); }; el.onkeydown = (e) => { if (e.key === "Enter") el.click(); }; });
+  $(".psc-new").onclick = () => { PSC.draft = { name: "", description: "", tags: [], type: "rigged-2d", joints: [{ part: "arm-r", deg: -60 }] }; renderPoses(); };
+  if (!cur) return;
+  $(".psc-on", side).onchange = (e) => { PSC.on = e.target.value; play(); };
+  $(".psc-type", side)?.addEventListener("change", (e) => { PSC.draft = { ...PSC.draft, ...form(), type: e.target.value }; PSC.on = ""; renderPoses(); });
+  side.addEventListener("input", (e) => { if (e.target.closest(".pj-list")) { clearTimeout(play.t); play.t = setTimeout(play, 300); } });
+  side.addEventListener("click", (e) => { if (e.target.closest(".pj-del")) { e.target.closest(".pj-row").remove(); play(); } });
+  $(".pj-add", side)?.addEventListener("click", () => { const t = document.createElement("div"); t.innerHTML = jointRow({}, three); $(".pj-list", side).append(t.firstElementChild); });
+  $(".psc-dup", side)?.addEventListener("click", () => { PSC.draft = { ...JSON.parse(JSON.stringify(cur)), ...(ro ? {} : form()), id: undefined, builtin: false, name: (cur.name + " (mine)").slice(0, 40), from: cur.id, type: curType }; renderPoses(); });
+  $(".psc-cancel", side)?.addEventListener("click", () => { PSC.draft = null; PSC.sel = ""; renderPoses(); });
+  $(".psc-del", side)?.addEventListener("click", async () => {
+    if (!confirm(`Delete the pose “${cur.name}”? It moves to Recently deleted (⚙ ▾).`)) return;
+    if (await call("DELETE", `poses/${cur.id}`).catch(() => null)) { S.poses = (S.poses || []).filter((q) => q.id !== cur.id); PSC.sel = ""; renderPoses(); toast("Deleted"); }
+  });
+  $(".psc-save", side)?.addEventListener("click", async () => {
+    const f = form();
+    if (!f.name) return toast("Give the pose a name.");
+    if (!f.joints.length) return toast("Add at least one joint.");
+    const d = await call("POST", "poses", PSC.draft ? { ...f, type: curType } : { id: cur.id, ...f }).catch(() => null);
+    if (!d) return;
+    S.poses = [d, ...(S.poses || []).filter((q) => q.id !== d.id)];
+    PSC.draft = null; PSC.sel = d.id; toast(`Saved “${d.name}”`); renderPoses();
+  });
+  play();
+}
 function renderTemplates() {
   const kindOpen = BLOCK_KINDS.includes(view.reelId) ? view.reelId : "";
   const tab = kindOpen ? "motion" : TP_TABS.includes(view.reelId) ? view.reelId : "templates";
   if (tab === "audios" || tab === "images" || tab === "videos") return renderTemplateMedia(tab);
   if (tab === "movements") return renderMovements();
+  if (tab === "poses") return renderPoses();
   if (tab === "aspects") return renderAspects();
   if (renderTemplates.tab !== tab) TP_PLAYING = "";   // another tab: nothing carries on
   renderTemplates.tab = tab;
@@ -10412,6 +10635,9 @@ function castPanel(st, ro, needs, ui = TPED, resetLabel = st.cast ? "↺ The who
   const mvsPart = (o, cls) => `<div class="muted" style="font-size:12px;margin-bottom:6px">Movements it does all through the scene, on top of its picture's own. Only while coming in, going out or moving across: the next section.</div>
         <div class="row" style="gap:6px;flex-wrap:wrap">${(o.moves || []).map((m, k) => `<span class="tag-chip">${esc(movementOf(m)?.name || m)}${ro ? "" : ` <button type="button" class="mini-btn ${cls}-mv-del" data-k="${k}" aria-label="Take it off">✕</button>`}</span>`).join("") || `<span class="muted" style="font-size:12px">None of its own.</span>`}
         ${ro || (o.moves || []).length >= 6 ? "" : `<select class="${cls}-mv-add" style="width:auto"><option value="">＋ A movement…</option>${moveOptions((S.movements || []).filter((m) => !m.action && !(o.moves || []).includes(m.id)), slotType)}</select>`}</div>`;
+  // (2026-12-09) its pose: a ready one from Catalog → Templates → Poses, held under its movements (else its picture's own)
+  const posePart = (o) => { const ps = (S.poses || []).filter((q) => !slotType || moveType(q) === slotType);
+    return `<div class="row" style="gap:6px;margin-top:10px;font-size:13px" data-tip="Holds its arms, legs and head at a ready pose's angles; its movements still play over it. Parts its picture hasn't got stay as drawn.">🧍 Pose <select class="cc-pose" ${d} style="width:auto"><option value="">Its picture's own (or none)</option>${ps.map((q) => `<option value="${esc(q.id)}" ${o.pose === q.id ? "selected" : ""}>${esc(q.name)}${slotType ? "" : ` (${moveType(q) === "3d" ? "3D" : "2D"})`}</option>`).join("")}${o.pose && !ps.some((q) => q.id === o.pose) ? `<option value="${esc(o.pose)}" selected>${esc(poseOf(o.pose)?.name || o.pose)} (doesn't fit)</option>` : ""}</select></div>`; };
   const secs = {}, comp = (k, html) => { secs[k] = html; return ""; };   // each part's fields, put in its tab's collapsible section below
   const groups = () => Object.entries(GROUPS[kindOf] || {}).map(([g, ks]) => `<div class="cc-comp" data-comp="${g}" ${ui.ccomp === g ? "" : "hidden"}>${ks.filter((k) => secs[k] != null).map((k) =>
     `<details class="cc-sec" data-sec="${k}" ${open[k] ? "open" : ""}><summary>${SEC[k]}</summary><div class="cc-sec-b">${secs[k]}</div></details>`).join("")}</div>`).join("");
@@ -10424,7 +10650,7 @@ function castPanel(st, ro, needs, ui = TPED, resetLabel = st.cast ? "↺ The who
       + comp("move", `<div class="muted" style="font-size:12px;margin-bottom:6px">How this character moves once it's in: ${esc(kindNote("character"))} ${help("A way in set in Motion (Comes in) wins over a block that walks it in.")}</div>
         <div class="tpe-blocks">${charBlocks.map((x) => `<button type="button" class="tpe-blk cc-blk ${x.id === cur ? "on" : ""}" data-blk="${esc(x.id)}" ${ro ? "disabled" : ""} data-tip="${esc(x.note || "")}"><b>${esc(x.name)}</b><span class="muted">${x.builtin ? "built in" : "yours"}</span></button>`).join("")}</div>
         ${b && (b.settings || []).length ? `<div class="re-pane-h" style="margin-top:10px">${esc(b.name)}: its settings for this character</div>${blockSettingsFields(b, { ...(c.block ? {} : st.settings.character || {}), ...(c.settings || {}) }, "data-ccs", ro)}` : ""}`)
-      + comp("mvs", mvsPart(c, "cc")) + comp("during", during(c)) + comp("acts", actions(c)) + groups() + `</div>`; }
+      + comp("mvs", mvsPart(c, "cc") + posePart(c)) + comp("during", during(c)) + comp("acts", actions(c)) + groups() + `</div>`; }
   if (kindOf === "thing") { const i = Number(who.slice(1)), t = items[i] || {}, tb = blockOf(st.slots.things), own = (tb?.settings || []).filter((x) => THING_OWN.includes(x.key));
     const vals = { ...(st.settings.things || {}), ...(t.settings || {}) }, enterOwn = own.filter((x) => x.key === "enter"), lookOwn = own.filter((x) => x.key !== "enter");
     const blockWay = enterOwn.length ? `<div class="mo-sub" style="display:block">${blockSettingsFields({ ...tb, settings: enterOwn }, vals, "data-tis", ro)}<div class="muted" style="font-size:12px">The way in its block (“${esc(tb?.name || "?")}”) gives it, for this thing.</div></div>` : "";
@@ -10648,6 +10874,7 @@ function wireCastPanel(root, st, ro, needs, changed, redraw, ui = TPED, reset = 
       if (t.classList.contains("cc-op")) { if (Number(t.value) < 100) o.opacity = Number(t.value); else delete o.opacity; }
       if (t.classList.contains("cc-faces")) { if (t.value) o.faces = t.value; else delete o.faces; }   // (2026-12-03) faces, not flip
       if (t.classList.contains("cc-talks")) { if (t.value) o.talks = t.value === "yes"; else delete o.talks; }
+      if (t.classList.contains("cc-pose")) { if (t.value) o.pose = t.value; else delete o.pose; }
       if (t.classList.contains("cc-mv-add")) { if (t.value) { o.moves = [...(o.moves || []), t.value]; putBack(m); tidy(); changed(); redraw(); } return; }
       if (t.hasAttribute("data-ccs")) { const b = blockOf(o.block) || blockOf(st.slots.character), sdef = (b?.settings || []).find((x) => x.key === t.dataset.ccs); if (sdef) { o.settings = { ...(o.settings || {}) }; o.settings[sdef.key] = sdef.type === "number" ? Number(t.value) : t.value; } }
     } else {
@@ -11099,7 +11326,7 @@ async function sendSfxTimes(r) {
   for (const c of r.clips || []) {
     const p = sceneParts(r, c);
     if (!p) { if ((c.voice_more || []).length || c.voice_times) voices[c.id] = voiceChain(c).filter((x) => (S.audio || []).some((a) => a.id === x.audio)); continue; }   // (2026-12-08) not drawn by a template: its pieces one after another
-    await svgChars([...elementSvgs(p.settings), ...svgPlace(p.content.place), ...(p.content.switchUrls || [])]);
+    await svgChars([...elementSvgs(p.settings), ...svgPlace(p.content.place), ...(p.content.switchUrls || []), ...(p.content.viewChars || []).flatMap((v) => Object.values(v || {}))]);
     const sfx = p.settings.sfx || [], doc = sceneDoc(p.slots, p.settings, { ...p.content, chars: await svgChars(p.content.chars || []), things: await svgChars(p.content.things || []) }, { duration: p.duration });   // drawn as the render draws it (rigged parts known: their movements' sounds)
     const times = [...sfxTimes(doc.events, sfx), ...doc.moveSfx.filter((x) => (S.audio || []).some((a) => a.id === x.audio))].slice(0, 48);   // the template's, then its pictures' movements'
     const cm = doc.camMiss, note = cm ? `The camera's moment “${cm.when}” isn't in this scene, so it started at ${Math.round(cm.used * 100) / 100} s instead.` : "";
@@ -12009,6 +12236,15 @@ async function binDialog(keep = {}) {
 // ------------------------------------------------------------ Export & import (⚙ ▾): a backup zip in user-data/work/exports/
 // Projects with their videos, the extras they use, and (only if ticked, with a passphrase) the sign-ins of every
 // Instagram account and YouTube channel, sealed so the zip alone can't be read. Importing only adds; nothing is replaced.
+// Export as one file (2026-12-09, Ayan): a project, or one video, with its pictures, voices and settings, as the same zip
+// ⚙ ▾ → Export & import makes (so Import brings it back on another Mac). Sign-ins never go in.
+async function exportOneFile(what, label, btn) {
+  if (btn) btn.disabled = true;
+  toast(`Exporting “${label}”…`);
+  const d = await call("POST", "backup/export", { ...what, media: true, extras: true, connections: false, label, reveal: true }).catch(() => null);
+  if (btn) btn.disabled = false;
+  if (d) toast(`Saved ${d.name}: ${d.videos} video${d.videos === 1 ? "" : "s"} (shown in Finder). Bring it back with ⚙ ▾ → Export & import → Import.`);
+}
 function backupDialog(tab = "export") {
   const m = $("#modal"), folders = [...new Set(S.projects.map((x) => x.folder || ""))];
   const nAcc = PLATFORMS().reduce((n, pl) => n + accountsOf(pl).length, 0);
@@ -12057,9 +12293,9 @@ function backupDialog(tab = "export") {
     const d = await upload("backup/inspect", f).catch(() => null);
     if (!d) { $(".bk-what", root).innerHTML = ""; return; }
     const cc = d.connections_count || {};
-    $(".bk-what", root).innerHTML = `<div class="sp-sec"><div class="muted" style="font-size:12px">Made ${esc(fmtDate(d.made))} · ${d.videos} video${d.videos === 1 ? "" : "s"} · ${d.media ? "with videos and pictures" : "settings and texts only"}</div>
+    $(".bk-what", root).innerHTML = `<div class="sp-sec"><div class="muted" style="font-size:12px">${d.scope === "videos" ? "One video's own file · " : ""}Made ${esc(fmtDate(d.made))} · ${d.videos} video${d.videos === 1 ? "" : "s"} · ${d.media ? "with videos and pictures" : "settings and texts only"}</div>
       <b style="display:block;margin-top:8px">Projects</b>
-      ${(d.projects || []).map((x) => `<label class="check" style="margin:0"><input type="checkbox" name="bi-p" value="${esc(x.id)}" ${x.exists ? "disabled" : "checked"}> ${esc(x.name || x.id)}${x.exists ? ` <span class="muted">(already here: skipped)</span>` : ""}</label>`).join("") || `<span class="muted">none</span>`}
+      ${(d.projects || []).map((x) => `<label class="check" style="margin:0"><input type="checkbox" name="bi-p" value="${esc(x.id)}" ${x.exists && !x.new_videos ? "disabled" : "checked"}> ${esc(x.name || x.id)}${x.exists ? ` <span class="muted">(already here: ${x.new_videos ? `only its ${x.new_videos} new video${x.new_videos === 1 ? "" : "s"} added` : "skipped"})</span>` : ""}</label>`).join("") || `<span class="muted">none</span>`}
       ${d.connections ? `<label class="check" style="margin-top:8px"><input type="checkbox" name="bi-conn"> Sign-ins: ${cc.instagram || 0} Instagram, ${cc.youtube || 0} YouTube${cc.google_app ? ", the Google app" : ""} <span class="muted">(only ones not here are added)</span></label>
         <div class="bi-pass" hidden><label>Its passphrase</label><input type="password" name="bi-pw" autocomplete="current-password"></div>` : ""}
       <div class="row" style="margin-top:12px;justify-content:flex-end"><button type="button" class="bi-go">Import</button></div></div>`;

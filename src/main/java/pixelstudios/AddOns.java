@@ -39,12 +39,26 @@ final class AddOns {
         default Map<String, Path> served() { return Map.of(); }
         /** Ready movements it brings to Catalog → Templates → Movements while it is installed (the 3D player's). */
         default List<Map<String, Object>> movements() { return List.of(); }
+        /** Ready poses it brings to Catalog → Templates → Poses while it is installed (2026-12-09: the 3D player's). */
+        default List<Map<String, Object>> poses() { return List.of(); }
+        /** (2026-12-09) Fields of a video this add-on keeps (e.g. the cover maker's cover), and what's wrong with a value of
+         *  one (null: fine). The studio keeps such a field wherever the video goes (import, duplicate, backup). */
+        default java.util.Set<String> videoFields() { return java.util.Set.of(); }
+        default String videoFieldError(String field, Object v) { return null; }
+        /** The field as a video document writes it (ids of the video's pictures and scenes as names and numbers, so a copy
+         *  in another video or studio finds its own), and back: problems get what was left out, and why. checking: a
+         *  document being checked, its pictures and scenes may not be made yet. */
+        default Object videoFieldOut(String field, Object v, Map<String, Object> reel) { return v; }
+        default Object videoFieldIn(String field, Object v, Map<String, Object> reel, List<String> sceneIds, boolean checking, List<String> problems) { return v; }
         /** Movable aspects it brings to Catalog → Templates → Movable aspects (the 3D player's fingers, toes, face shapes). */
         default List<Map<String, Object>> aspects() { return List.of(); }
         /** What it adds to the studio's config as the page gets it. */
         default Map<String, Object> config() { return Map.of(); }
         /** (2026-12-08) Its own files of a studio video, which go into Recently deleted with the video (and come back with it). */
         default List<Path> reelFiles(Map<String, Object> reel) { return List.of(); }
+        /** (2026-12-09) Folders of the add-on's own catalog in user-data (the cover maker's templates), kept in a full backup
+         *  like Catalog → Templates and brought back where the add-on is installed (never over a file that's there). */
+        default List<Path> backupDirs() { return List.of(); }
     }
 
     /**
@@ -278,6 +292,18 @@ final class AddOns {
         return out;
     }
 
+    static List<Path> backupDirs() {
+        List<Path> out = new ArrayList<>();
+        for (AddOn a : ON.values()) if (a.server() != null && a.problem() == null) out.addAll(a.server().backupDirs());
+        return out;
+    }
+    /** The user-data paths (relative, "/") under which an installed add-on's backed-up catalog may be written back. */
+    static List<String> backupRels() {
+        Path ud = Config.UD.toAbsolutePath().normalize();
+        List<String> out = new ArrayList<>();
+        for (Path p : backupDirs()) { Path n = p.toAbsolutePath().normalize(); if (n.startsWith(ud) && !n.equals(ud)) out.add(ud.relativize(n).toString().replace('\\', '/') + "/"); }
+        return out;
+    }
     /** (2026-12-08) The top folders of user-data the installed add-ons keep their files in (from what they serve), e.g. "film-editor". */
     static java.util.Set<String> dataRoots() {
         java.util.Set<String> out = new java.util.TreeSet<>();
@@ -307,6 +333,32 @@ final class AddOns {
     static List<Map<String, Object>> movements() {
         List<Map<String, Object>> out = new ArrayList<>();
         for (AddOn a : ON.values()) if (a.server() != null && a.problem() == null) out.addAll(a.server().movements());
+        return out;
+    }
+
+    /** (2026-12-09) The video fields the installed add-ons keep (cover…). */
+    static java.util.Set<String> videoFields() {
+        java.util.Set<String> out = new java.util.TreeSet<>();
+        for (AddOn a : ON.values()) if (a.server() != null && a.problem() == null) out.addAll(a.server().videoFields());
+        return out;
+    }
+    /** What's wrong with an add-on's video field (null: fine, or no installed add-on knows it: then it's kept as it is). */
+    static String videoFieldError(String field, Object v) {
+        for (AddOn a : ON.values()) if (a.server() != null && a.problem() == null && a.server().videoFields().contains(field)) return a.server().videoFieldError(field, v);
+        return null;
+    }
+    private static Server fieldOwner(String field) {
+        for (AddOn a : ON.values()) if (a.server() != null && a.problem() == null && a.server().videoFields().contains(field)) return a.server();
+        return null;
+    }
+    static Object videoFieldOut(String field, Object v, Map<String, Object> reel) { Server o = fieldOwner(field); return o == null ? v : o.videoFieldOut(field, v, reel); }
+    static Object videoFieldIn(String field, Object v, Map<String, Object> reel, List<String> sceneIds, boolean checking, List<String> problems) {
+        Server o = fieldOwner(field); return o == null ? v : o.videoFieldIn(field, v, reel, sceneIds, checking, problems);
+    }
+    /** The poses the installed add-ons bring. */
+    static List<Map<String, Object>> poses() {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (AddOn a : ON.values()) if (a.server() != null && a.problem() == null) out.addAll(a.server().poses());
         return out;
     }
 

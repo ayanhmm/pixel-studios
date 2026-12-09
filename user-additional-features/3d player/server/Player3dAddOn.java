@@ -54,6 +54,7 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
     }
 
     @Override public List<Map<String, Object>> movements() { return Player3dMovements.all(); }
+    @Override public List<Map<String, Object>> poses() { return Player3dMovements.poses(); }
 
     @Override public List<Map<String, Object>> aspects() { return Player3dMovements.aspects(); }
 

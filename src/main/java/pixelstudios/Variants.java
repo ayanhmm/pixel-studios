@@ -253,7 +253,7 @@ final class Variants {
             if (body.containsKey("name")) v.put("name", U.str(body, "name").strip());
             if (body.containsKey("moves")) {   // its own movements (null: it plays the image's again)
                 Map<String, Object> mv = U.map(body.get("moves"));
-                if (body.get("moves") == null || (U.map(mv.get("moves")).isEmpty() && U.list(mv.get("custom")).isEmpty())) v.remove("moves");
+                if (body.get("moves") == null || (U.map(mv.get("moves")).isEmpty() && U.list(mv.get("custom")).isEmpty() && mv.get("pose") == null)) v.remove("moves");   // (a pose alone is kept, 2026-12-09)
                 else v.put("moves", U.clean(mv));
             }
         }

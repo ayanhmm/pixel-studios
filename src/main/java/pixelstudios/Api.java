@@ -202,6 +202,7 @@ public final class Api {
         st.put("audio_tabs", Library.mediaTabs("audio"));
         st.put("video_tabs", Library.mediaTabs("videos"));
         st.put("movements", Movements.list());   // Catalog → Templates → Movements
+        st.put("poses", Poses.list());   // Catalog → Templates → Poses (2026-12-09)
         st.put("aspects", Aspects.list());   // Catalog → Templates → Movable aspects
         st.put("videos", Videos.all());   // Catalog → Videos
         st.put("generators", Generate.generators());   // what can get a scene's picture or video from a prompt (BG / Images → Generate)
@@ -341,6 +342,7 @@ public final class Api {
         if (r == null) r = Styles.route(q);   // User's instructions → Creation style
         if (r == null) r = Guides.route(q);   // User's instructions → Guides
         if (r == null) r = Movements.route(q);   // Catalog → Templates → Movements
+        if (r == null) r = Poses.route(q);   // Catalog → Templates → Poses
         if (r == null) r = Aspects.route(q);   // Catalog → Templates → Movable aspects
         if (r == null) r = Bin.route(q);   // Settings → Recently deleted
         if (r == null) r = LocalModels.route(q);   // locally hosted tools and models (Connections → Locally hosted)
@@ -895,6 +897,10 @@ public final class Api {
             if (badVideo == null) badVideo = Templates.listsError(body, true);
             if (badVideo != null) return Resp.err(400, badVideo);
             // (code review 2026-12-08 #12) every check before the first change: a refused edit changes nothing
+            for (String f : AddOns.videoFields()) if (body.containsKey(f) && body.get(f) != null) {   // (2026-12-09) an add-on's own field of a video (the cover maker's cover)
+                String badF = AddOns.videoFieldError(f, body.get(f));
+                if (badF != null) return Resp.err(400, badF);
+            }
             if (body.containsKey("captions") && body.get("captions") != null && !List.of("none", "site").contains(U.str(body, "captions")))
                 return Resp.err(400, "captions must be \"none\", \"site\" or null (the project's choice)");
             if (body.get("posted") != null) {
@@ -920,6 +926,7 @@ public final class Api {
                 }
             }
             for (String k : List.of("title", "stage", "source_url", "credit")) if (body.containsKey(k)) reel.put(k, body.get(k));
+            for (String f : AddOns.videoFields()) if (body.containsKey(f)) { if (body.get(f) == null) reel.remove(f); else reel.put(f, body.get(f) instanceof List<?> l ? new ArrayList<Object>(l.stream().map(x -> (Object) U.clean(U.map(x))).toList()) : U.clean(U.map(body.get(f)))); }   // (a design: not a reason to build again)
             for (String k : List.of("crop", "brand", "audio", "background_music")) if (body.containsKey(k)) {
                 if (body.get(k) == null) reel.remove(k); else reel.put(k, body.get(k));
                 if (U.truthy(reel, "final")) reel.put("final_stale", true);

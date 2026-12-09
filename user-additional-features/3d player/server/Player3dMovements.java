@@ -228,6 +228,44 @@ final class Player3dMovements {
         return out;
     }
 
+    /** (2026-12-09) The arm of a pose ({arm turn, swing, twist, forearm…, hand…} for the screen's right; "l" mirrors it) as joints. */
+    private static List<Object> armJoints(String side, double[] pose) {
+        double flip = side.equals("l") ? -1 : 1;
+        String[] parts = {"arm-", "forearm-", "hand-"};
+        List<Object> out = new ArrayList<>();
+        for (int j = 0; j < 3; j++) out.add(Poses.joint(parts[j] + side, flip * pose[j * 3], pose[j * 3 + 1], flip * pose[j * 3 + 2]));
+        return out;
+    }
+    private static List<Object> joints(Object... parts) {
+        List<Object> out = new ArrayList<>();
+        for (Object o : parts) if (o instanceof List<?> l) out.addAll(l); else out.add(o);
+        return out;
+    }
+    private static List<Object> fingerJoints(String side, double thumb, double index, double rest) {
+        return List.of(Poses.joint("thumb-" + side, thumb), Poses.joint("index-" + side, index), Poses.joint("middle-" + side, rest), Poses.joint("ring-" + side, rest), Poses.joint("pinky-" + side, rest));
+    }
+    /** The ready poses for 3D characters (Catalog → Templates → Poses): the same held angles as the movements below. */
+    static List<Map<String, Object>> poses() {
+        return List.of(
+            Poses.pose("p3d-sit", "Sit (3D)", "3D: sits, thighs forward and knees bent, lowered to a seat's height.", "3d", List.of("3d", "rest", "sit"),
+                joints(Poses.moved("body", 0, 21), Poses.joint("leg-l", 0, -86, 0), Poses.joint("leg-r", 0, -86, 0), Poses.joint("shin-l", 0, 86, 0), Poses.joint("shin-r", 0, 86, 0))),
+            Poses.pose("p3d-run", "Run (3D)", "3D: mid-stride, elbows bent, leaning into it.", "3d", List.of("3d", "action", "run"),
+                joints(Poses.joint("leg-l", 0, -48, 0), Poses.joint("leg-r", 0, 38, 0), Poses.joint("shin-l", 0, 20, 0), Poses.joint("shin-r", 0, 105, 0),
+                    Poses.joint("arm-l", 0, 45, 0), Poses.joint("arm-r", 0, -45, 0), Poses.joint("forearm-l", 0, -80, 0), Poses.joint("forearm-r", 0, -80, 0),
+                    Poses.joint("spine", 0, 10, 0), Poses.joint("fingers-l", 48), Poses.joint("fingers-r", 48))),
+            Poses.pose("p3d-point", "Point (3D)", "3D: the arm on the screen's right out, the index finger pointing.", "3d", List.of("3d", "gesture", "point"),
+                joints(Poses.joint("arm-r", -62, -35, 0), fingerJoints("r", 35, 0, 82))),
+            Poses.pose("p3d-pray", "Pray (3D)", "3D: palms joined in front of the chest, head bowed a little.", "3d", List.of("3d", "gesture", "pray"),
+                joints(armJoints("r", NAMASTE), armJoints("l", NAMASTE), Poses.joint("head", 0, 9, 0))),
+            Poses.pose("p3d-fight", "Fight stance (3D)", "3D: fists up on guard, feet apart, knees a little bent.", "3d", List.of("3d", "action", "fight"),
+                joints(armJoints("r", GUARD), armJoints("l", GUARD), Poses.joint("fingers-l", 82), Poses.joint("fingers-r", 82),
+                    Poses.joint("leg-l", 10, -8, 0), Poses.joint("leg-r", -10, -8, 0), Poses.joint("shin-l", 0, 16, 0), Poses.joint("shin-r", 0, 16, 0), Poses.moved("body", 0, 2))),
+            Poses.pose("p3d-arms-up", "Arms up (3D)", "3D: both arms thrown up: joy, victory.", "3d", List.of("3d", "gesture", "happy"),
+                joints(Poses.joint("arm-l", 138), Poses.joint("arm-r", -138))),
+            Poses.pose("p3d-hands-on-hips", "Hands on hips (3D)", "3D: both hands on the hips: confident, waiting.", "3d", List.of("3d", "rest", "attitude"),
+                joints(armJoints("r", ON_HIP), armJoints("l", ON_HIP), Poses.joint("fingers-l", 25), Poses.joint("fingers-r", 25))));
+    }
+
     static List<Map<String, Object>> all() {
         List<Object> point = new ArrayList<>(fingers("r", 35, 0, 82));
         point.add(k("arm-r", 2, "deg", 0, -62, 1, -62));

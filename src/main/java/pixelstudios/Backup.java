@@ -94,7 +94,22 @@ final class Backup {
         byte[] plain = null;
         synchronized (Store.LOCK) {
         Store.flush();   // held-back page edits belong in the backup too
-        if ("all".equals(body.get("projects"))) pids.addAll(Store.PROJECTS.keySet());
+        // (2026-12-09, Ayan: Export as one file) videos: [ids] backs up only those videos, each with its project's own
+        // settings and pictures (so the other Mac can make the project if it hasn't got it), never the project's other videos
+        Set<String> onlyVideos = null;
+        if (body.get("videos") != null) {
+            if (!(body.get("videos") instanceof List<?> vl) || vl.isEmpty()) return Api.Resp.err(400, "videos is a list of video ids.");
+            if (body.get("projects") != null) return Api.Resp.err(400, "Say projects or videos, not both.");
+            if (conns) return Api.Resp.err(400, "A video's own file never holds the sign-ins.");
+            onlyVideos = new LinkedHashSet<>();
+            for (Object o : vl) {
+                Map<String, Object> r = Store.REELS.get(String.valueOf(o));
+                if (r == null) return Api.Resp.err(400, "There's no video '" + o + "'.");
+                if (!Store.PROJECTS.containsKey(U.str(r, "project"))) return Api.Resp.err(400, "The video “" + U.str(r, "title") + "” has no project.");
+                onlyVideos.add(String.valueOf(o));
+                if (!pids.contains(U.str(r, "project"))) pids.add(U.str(r, "project"));
+            }
+        } else if ("all".equals(body.get("projects"))) pids.addAll(Store.PROJECTS.keySet());
         else if (body.get("projects") instanceof List<?> l) {
             for (Object o : l) {
                 String id = String.valueOf(o);
@@ -119,7 +134,7 @@ final class Backup {
             Set<String> used = new LinkedHashSet<>();
             catalogIds(proj, used);
             for (Map<String, Object> r : Store.REELS.values()) {
-                if (!U.str(r, "project").equals(pid)) continue;
+                if (!U.str(r, "project").equals(pid) || (onlyVideos != null && !onlyVideos.contains(U.str(r, "id")))) continue;
                 String rid = U.str(r, "id"), ro = "reel:" + rid;
                 rids.add(rid);
                 videoProjects.put(rid, pid);
@@ -161,6 +176,7 @@ final class Backup {
             for (Path f : listFiles(Layout.dir("sites"))) add(files, f, "site:" + stem(f), media);
             for (Path f : listFiles(Layout.dir("library"))) add(files, f, "library:" + stem(f), media);
             for (String d : List.of("site-marks", "site-settings", "site-icons", "templates")) addTree(files, Layout.dir(d), "extra", media);   // templates: your own blocks and templates
+            for (Path d : AddOns.backupDirs()) addTree(files, d, "addon-extra", media);   // (2026-12-09) an add-on's own catalog (the cover maker's templates)
             add(files, Store.layoutPath(), "extra", media);
             add(files, Store.settingsPath(), "extra", media);
         }
@@ -168,6 +184,7 @@ final class Backup {
         manifest = U.obj("_v", 1L, "made", U.stamp(), "app", "Pixel Studios", "projects", new ArrayList<Object>(pids),
                 "names", names, "videos", rids, "video_projects", videoProjects, "video_folders", videoFolders, "catalog_users", catalogUsers,
                 "media", media, "extras", extras, "connections", conns);
+        if (onlyVideos != null) manifest.put("scope", "videos");
         if (conns) {
             Map<String, Object> count = new LinkedHashMap<>();
             plain = connectionsZip(count);
@@ -192,7 +209,10 @@ final class Backup {
         manifest.put("files", new LinkedHashMap<String, Object>(files));
 
         Files.createDirectories(exportsDir());
-        String base = "Pixel Studios backup " + LocalDateTime.now().format(NAME);
+        // (2026-12-09) Export as one file names it after the project or video
+        String label = U.str(body, "label").replaceAll("[^\\p{L}\\p{N} ._()'-]", " ").replaceAll("\\s+", " ").strip();
+        if (label.length() > 60) label = label.substring(0, 60).strip();
+        String base = (label.isEmpty() ? "Pixel Studios backup " : "Pixel Studios – " + label + " ") + LocalDateTime.now().format(NAME);
         Path dst = exportsDir().resolve(base + ".zip");
         for (int n = 2; Files.exists(dst); n++) dst = exportsDir().resolve(base + " (" + n + ").zip");
         Path part = exportsDir().resolve("." + U.hex(6) + ".zip.part");
@@ -322,10 +342,15 @@ final class Backup {
             List<Object> projects = new ArrayList<>();
             Map<String, Object> names = U.map(man.get("names"));
             synchronized (Store.LOCK) {   // (2026-12-02) inspect runs outside the lock; only this reads the studio
-                for (Object id : U.list(man.get("projects")))
-                    projects.add(U.obj("id", String.valueOf(id), "name", U.str(names, String.valueOf(id)), "exists", Store.PROJECTS.containsKey(String.valueOf(id))));
+                Map<String, Object> vp = U.map(man.get("video_projects"));
+                for (Object id : U.list(man.get("projects"))) {
+                    String pid = String.valueOf(id);
+                    long nv = 0, fresh = 0;   // (2026-12-09) its videos in the file, and those not here: a project already here takes only those
+                    for (Object v : U.list(man.get("videos"))) if (pid.equals(U.str(vp, String.valueOf(v)))) { nv++; if (!Store.REELS.containsKey(String.valueOf(v))) fresh++; }
+                    projects.add(U.obj("id", pid, "name", U.str(names, pid), "exists", Store.PROJECTS.containsKey(pid), "videos", nv, "new_videos", fresh));
+                }
             }
-            return Api.Resp.ok(U.obj("token", token, "made", U.str(man, "made"), "projects", projects, "videos", (long) U.list(man.get("videos")).size(),
+            return Api.Resp.ok(U.obj("token", token, "made", U.str(man, "made"), "scope", U.truthy(man, "scope") ? U.str(man, "scope") : "projects", "projects", projects, "videos", (long) U.list(man.get("videos")).size(),
                     "media", U.truthy(man, "media"), "extras", U.truthy(man, "extras"), "connections", U.truthy(man, "connections"),
                     "connections_count", U.truthy(man, "connections") ? U.map(man.get("connections_count")) : U.obj()));
         } catch (IOException | RuntimeException e) {
@@ -367,7 +392,7 @@ final class Backup {
             for (Enumeration<? extends ZipEntry> en = zip.entries(); en.hasMoreElements(); ) {
                 String n = en.nextElement().getName();
                 if (n.equals("backup.json") || n.equals("connections.enc") || n.endsWith("/")) continue;
-                boolean videoAddOnFile = String.valueOf(U.map(man.get("files")).get(n)).startsWith("reel:");   // (2026-12-08) an add-on's file of a video: written back only where that add-on is installed
+                boolean videoAddOnFile = String.valueOf(U.map(man.get("files")).get(n)).startsWith("reel:") || "addon-extra".equals(String.valueOf(U.map(man.get("files")).get(n)));   // (2026-12-08) an add-on's file of a video: written back only where that add-on is installed
                 if (!safe(n) || !(ROOTS.contains(Layout.oldRel(Layout.newRel(n)).split("/")[0]) || videoAddOnFile))   // backups from either layout
                     return Api.Resp.err(400, "This backup holds a file outside the studio's folders (" + n + "), so nothing was brought back.");
             }
@@ -441,13 +466,14 @@ final class Backup {
                     case "site" -> extras && !Store.CUSTOM_SITES.containsKey(id) && !Config.BUILTIN_SITES.containsKey(id) && rel.startsWith("sites/");
                     case "library" -> extras && !Store.LIBRARY.containsKey(id) && rel.startsWith("library/");
                     case "extra" -> extras && !NEVER_RESTORE.contains(rel);
+                    case "addon-extra" -> extras && AddOns.backupRels().stream().anyMatch(rel::startsWith);   // (2026-12-09) only where that add-on is installed
                     // (code review 2026-12-08 #1) a voice, sound, Catalog video or picture a chosen project uses, only when missing
                     case "audio" -> !Store.AUDIO.containsKey(id) && usedByChosen(catalogUsers, id, chosen) && rel.startsWith("audio/");
                     case "video" -> !Store.VIDEOS.containsKey(id) && usedByChosen(catalogUsers, id, chosen) && rel.startsWith("videos/");
                     case "image" -> !Store.IMAGES.containsKey(id) && usedByChosen(catalogUsers, id, chosen) && rel.startsWith("image-library/");
                     default -> false;
                 };
-                if (!want || !safe(rel) || !(ROOTS.contains(rel.split("/")[0]) || ("reel".equals(kind) && addOnRoots.contains(rel.split("/")[0])))) continue;
+                if (!want || !safe(rel) || !(ROOTS.contains(rel.split("/")[0]) || ("reel".equals(kind) && addOnRoots.contains(rel.split("/")[0])) || "addon-extra".equals(kind))) continue;
                 ZipEntry ze = zip.getEntry(zrel);
                 Path dst = Config.UD.resolve(Layout.newRel(rel)).normalize();
                 if (ze == null || Files.exists(dst) || !dst.startsWith(Config.UD.normalize())) continue;   // never replace the owner's files
