@@ -93,3 +93,6 @@ Ground and water for Build a scene; Expressions for ＋ Add expressions) just le
 | `start.sh` | using it on its own with the studio's server |
 | `user-standalone-launch-instructions.md` | short steps for opening the desk on its own |
 | `user-data/` | what it keeps when used on its own (yours: not part of the project's history) |
+
+## Character sheet
+On the ★ default card of a jointed character (Catalog → Images → ✎ Edit → Variants), **🎭 Sheet** adds its expressions when it has none (movable face parts inside the one drawing, no copies), makes a **Side view** variant (tag “character sheet”) if it has none, and shows the sheet: As drawn, Happy, Sad, Angry and the side view. Show a look in a scene with a face movement or a cast action. Side view is made only for the studio's own body shape (200 × 400).

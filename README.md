@@ -1667,3 +1667,5 @@ pictures (Movements, variants, scenes).
 **Cover maker sizes and design** (2026-12-09): any cover size (presets or custom), drag and drop with undo, a variant and pose per character, the design kept on the video as its `cover` field (import/export, copy, backup, agents' docs), and Resources → Branding → 🖼 Thumbnails for the cover templates (shows who to ask without the add-on).
 
 **More covers per video** (2026-12-09): the cover maker keeps a Main cover and up to 10 named extra covers on a video (`cover`, `covers`); Branding → YouTube thumbnail shows each and uses one as the thumbnail.
+
+**Character sheet** (2026-12-09): 🎭 Sheet on a jointed character's default variant card adds its expressions if missing (movable face parts), makes a Side view variant, and shows Happy, Sad, Angry and the side view as a sheet, so a cast looks the same in every video.
