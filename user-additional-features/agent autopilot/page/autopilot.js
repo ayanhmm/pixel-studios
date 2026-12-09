@@ -596,6 +596,11 @@
         const im = await player.import(new File([bytes], `${j.title}.glb`), j.title, j.image ? { id: j.image, rename: true } : {});
         if (!im) throw new Error("The model couldn't be read.");
         await call("POST", "3d-characters/spec", { id: im.id, spec: { ...j.spec, name: j.title } });
+        // (2026-12-09) the description, tags and aliases the model gave, kept with what the import set; the source is Auto-pilot
+        if (j.description || (j.tags || []).length) {
+          const have = (await call("GET", `images/${im.id}`).catch(() => null))?.tags || im.tags || [];
+          await call("POST", `images/${im.id}`, { description: j.description, source: "Auto-pilot", ...(j.aliases ? { aliases: j.aliases } : {}), tags: [...new Set([...(j.tags || []), ...have])].slice(0, 12) });
+        }
         report = { made: [im.id], failed: [], image: im.id }; ok = true;
       } catch (e) { report = { made: [], failed: [String(e.message || e)] }; }
       try { await api("POST", path, { state: ok ? "done" : "failed", report }); } catch { /* reported next time */ }

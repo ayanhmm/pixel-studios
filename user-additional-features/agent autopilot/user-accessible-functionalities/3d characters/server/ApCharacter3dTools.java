@@ -14,7 +14,8 @@ import java.util.Map;
 public final class ApCharacter3dTools extends ApTools.RoutePart {
     static final ApTools.Tool SAVE = new ApTools.Tool("save_3d_character", "characters3d",
         "Save a 3D character built from a spec (as character_parts describes: sliders, colors, tints, pieces) to Catalog → Images as a .glb with its poster. Give image_id to change one you made before. Try the spec with try_3d_character first. Then call wait_for_page_jobs: it gives the saved picture's id; look at it with look_at_picture and, if it's off, save again with image_id.",
-        ApTools.schema("name", "string", "Its name (≤ 80)", true, "spec", "object", "The builder's spec", true, "image_id", "string", "A 3D character to change (optional)", false));
+        ApTools.schema("name", "string", "Its name (≤ 80)", true, "spec", "object", "The builder's spec", true, "image_id", "string", "A 3D character to change (optional)", false,
+            "description", "string", "What it shows, 20–2,000 characters: who it is, look, clothes, how it is meant to be used (required for a new one)", false, "tags", "array", "2–12 tags: character first, then what it is (girl, grandmother, village…), and 3d (required for a new one)", false, "aliases", "array", "Other names to find it by (optional)", false));
     static final List<ApTools.RouteTool> ROUTES = List.of(
         ApTools.rt("character_parts", "characters3d", "Read the 3D builder's parts", "The 3D character builder's parts: sliders, colours, clothes, hair, face shapes; what a spec may hold.", "GET", "3d-characters/catalog", null),
         ApTools.rt("try_3d_character", "characters3d", "Tried a 3D character", "Make a body from a spec to check it builds (nothing saved). Its answer is a .glb file, which can't be looked at: to see it, save it (save_3d_character), wait_for_page_jobs, then look_at_picture on the picture id.", "POST", "3d-characters/build", null, "spec", "object", "The builder's spec", true));
@@ -99,11 +100,13 @@ public final class ApCharacter3dTools extends ApTools.RoutePart {
         if (!(a.get("spec") instanceof Map<?, ?> spec)) return ApTools.Out.err("Send spec (an object).");
         String bad = specProblem(U.map(spec));
         if (bad != null) return ApTools.Out.err(bad);
+        String lacking = ApTools.detailsProblem("save_3d_character", a);
+        if (lacking != null) return ApTools.Out.err(lacking);
         Api.Resp r = ApTools.api("POST", U.obj("spec", spec), "3d-characters", "build");
         if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
         String id = U.str(a, "image_id");
         return new ApTools.Out("The body builds. An Auto-pilot page saves it to Catalog → Images (the studio opens a hidden one itself when none is open); "
                 + "call wait_for_page_jobs to get its picture id, then look at it.", false, null,
-                U.clean(U.obj("kind", "character3d", "title", nm, "spec", spec, "image", id)));
+                U.clean(U.obj("kind", "character3d", "title", nm, "spec", spec, "image", id, "description", U.str(a, "description").strip(), "tags", a.get("tags"), "aliases", a.get("aliases"))));
     }
 }

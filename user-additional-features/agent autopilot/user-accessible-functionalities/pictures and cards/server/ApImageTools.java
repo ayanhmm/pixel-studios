@@ -10,7 +10,7 @@ import java.util.List;
  */
 public final class ApImageTools extends ApTools.RoutePart {
     static final List<ApTools.RouteTool> ROUTES = List.of(
-        ApTools.rt("change_picture", "images", "Changed the picture", "Change a Catalog picture's name, tags, fit or movements (moves).", "POST", "images/{image_id}", "image", "image_id", "string", "The Catalog picture's id", true, "fields", "object", "{name?, tags?, fit?, moves?}", true),
+        ApTools.rt("change_picture", "images", "Changed the picture", "Change a Catalog picture's name, description, tags, aliases, fit or movements (moves). Every picture should have a description (what it shows) and tags (character, place or thing first).", "POST", "images/{image_id}", "image", "image_id", "string", "The Catalog picture's id", true, "fields", "object", "{name?, description?, tags?, aliases?, fit?, moves?}", true),
         ApTools.rt("remove_background", "images", "Took the background off", "Make the variant “No background” of a Catalog picture (uses a local model).", "POST", "images/{image_id}/cutout", "image", "image_id", "string", "The Catalog picture's id", true),
         ApTools.rt("search_open_pictures", "images", "Searched Openverse pictures for", "Search Openverse for open-licence pictures.", "GET", "openverse/images/search?q,page", null, "q", "string", "Words", true, "page", "string", "Page (1, 2…)", false),
         ApTools.rt("save_open_picture", "images", "Saved an Openverse picture", "Save an Openverse picture into Catalog → Images (with its licence and credit).", "POST", "openverse/images/save", "image", "id", "string", "The Openverse id from the search", true, "fields", "object", "{name?, tags?, allow?}", false),

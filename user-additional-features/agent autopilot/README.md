@@ -52,3 +52,7 @@ Keys are pasted by the owner into the page and never leave the server again. A p
 - `cleanCasts` removes unknown cast keys, non-step moves (`talk` becomes `talks`) and bad `hide`; `fixVoiceModels` replaces an invented voice model id.
 - Router: short waits up to 11 min are waited out; a shared limit is assumed only for equal short waits; models refusing tools rest 6 h. Gemini calls made by other models get a placeholder thoughtSignature.
 - Google AI Studio (Gemini) is a provider like the others; added models are guessed (vision on, speech/image/music disabled).
+
+## Covers and Catalog details (2026-12-09, Ayan)
+- **Covers:** where the cover maker add-on is installed, the writer is told to write `cover` (the video's own shape) and one or two named `covers` (YouTube thumbnail 1280×720, Instagram post 1080×1080) with the main characters by picture name, side by side. A draft without them says so, and `create_video` refuses a new video without a cover and covers (`as_is` asks the owner); `update_video` doesn't force one.
+- **Catalog items it makes** (`draw_picture`, `compose_from_shapes`, `save_3d_character`; not a redo with `image_id`): refused until it has a `description` (20–2,000 characters) and 2–12 tags (character, place or thing first; where it came from is never a tag; a 3D one also `3d`), optional `aliases`. After saving, the description, `source: "Auto-pilot"` and aliases are set (a 3D character's on its page job) and the answer lists the stored tags. `change_picture` takes description, tags, aliases too.

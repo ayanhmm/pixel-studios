@@ -87,8 +87,50 @@ final class ApTools {
             RouteTool r = find(name);
             if (r == null) return Out.err("No tool " + name);
             String first = guideFirst(ctx, r, a);
-            return first != null ? Out.err(first) : ApTools.route(r, a);
+            if (first != null) return Out.err(first);
+            String lacking = detailsProblem(name, a);
+            if (lacking != null) return Out.err(lacking);
+            Out out = ApTools.route(r, a);
+            return out.made() == null || !NEW_ITEM.contains(name) || !U.str(a, "image_id").isBlank() ? out : saveDetails(out, a);
         }
+    }
+
+    /** The tools that add a new picture to Catalog → Images. */
+    static final List<String> NEW_ITEM = List.of("draw_picture", "compose_from_shapes");
+    static final List<String> KINDS = List.of("character", "place", "thing");
+
+    /**
+     * (2026-12-09, Ayan: whatever Catalog items Auto-pilot makes must have proper tags, description and the other fields)
+     * a new Catalog picture is refused until it has a description (what it shows, 20–2,000 characters) and tags (2–12, each
+     * at most 30; character, place or thing first, then what it is, e.g. animal, jointed, 3d), plus optional aliases.
+     * Null when fine (or not a new picture).
+     */
+    static String detailsProblem(String tool, Map<String, Object> a) {
+        if ((!NEW_ITEM.contains(tool) && !tool.equals("save_3d_character")) || !U.str(a, "image_id").isBlank()) return null;
+        String d = U.str(a, "description").strip();
+        if (d.length() < 20 || d.length() > 2000) return "Nothing saved: give it a description (20–2,000 characters: what it shows, its look, who or what it is, how it is meant to be used) so the owner and later chats can find and judge it.";
+        List<String> tags = new ArrayList<>();
+        for (Object o : U.list(a.get("tags"))) tags.add(String.valueOf(o).strip().toLowerCase(java.util.Locale.ROOT));
+        if (tags.size() < 2 || tags.size() > 12 || tags.stream().anyMatch(t -> t.isBlank() || t.length() > 30))
+            return "Nothing saved: give 2–12 tags (each at most 30 characters): character, place or thing first, then what it is (boy, grandmother, fox, village, jointed, 3d…).";
+        if (!KINDS.contains(tags.get(0))) return "Nothing saved: the first tag must be character, place or thing (what kind of picture it is); then what it is.";
+        if (tags.stream().anyMatch(t -> List.of("wikimedia commons", "commons", "openverse", "ai", "ai generated", "auto-pilot", "autopilot").contains(t)))
+            return "Nothing saved: where it came from is its source, not a tag; leave it out of the tags (the studio sets the source).";
+        if (tool.equals("save_3d_character") && !tags.contains("3d")) return "Nothing saved: a 3D character's tags must include 3d.";
+        return null;
+    }
+
+    /** After a new picture is saved: its description, source (Auto-pilot) and aliases are set, and checked. */
+    static Out saveDetails(Out out, Map<String, Object> a) throws IOException {
+        String id = U.str(out.made(), "id");
+        if (id.isBlank()) return out;
+        Map<String, Object> body = U.obj("description", U.str(a, "description").strip(), "source", "Auto-pilot");
+        if (a.get("aliases") != null) body.put("aliases", a.get("aliases"));
+        Api.Resp r = api("POST", body, "images", id);
+        String note = r.status() == 200 ? "" : " Its description could not be saved (" + bad(r) + "): add it with change_picture.";
+        List<String> tags = new ArrayList<>();
+        synchronized (Store.LOCK) { Map<String, Object> im = Store.IMAGES.get(id); if (im != null) for (Object t : U.list(im.get("tags"))) tags.add(String.valueOf(t)); }
+        return new Out(out.text() + note + " Saved with description and tags [" + String.join(", ", tags) + "].", out.error(), out.made(), out.pageJob());
     }
 
     /** Shorthand for a route tool: name, group, label, description, method, path, then schema(…) triples. */
@@ -486,6 +528,13 @@ final class ApTools {
     }
 
     /** (2026-12-09, found testing) scenes that show characters but give none of them a movement or pose: a note for the draft's line. */
+    /** (2026-12-09, Ayan: write covers too) a note when the cover maker is installed and the document has no cover or covers. */
+    static String coverNote(Map<String, Object> doc) {
+        if (!AddOns.has("cover-maker")) return "";
+        boolean cover = doc.get("cover") instanceof Map<?, ?> m && !m.isEmpty(), more = !U.list(doc.get("covers")).isEmpty();
+        return cover && more ? "" : " It has no " + (!cover ? "cover" : "covers (one or two more)") + ": add " + (!cover ? "cover" : "covers") + " (the cover design, see the owner's format) so every video has its thumbnails.";
+    }
+
     static String stillCharacters(Map<String, Object> doc) {
         List<String> still = new ArrayList<>();
         int i = 0;

@@ -41,15 +41,16 @@ public final class ApCreateTools implements AddOns.Server, ApTools.Part {
      * six scenes of characters standing still) the owner's rules checked before a draft becomes a video: characters act and
      * no emoji-like icons, unless the owner asked for it (as_is).
      */
-    static String notYet(Map<String, Object> d, Map<String, Object> a, Map<String, Object> check) {
+    static String notYet(Map<String, Object> d, Map<String, Object> a, Map<String, Object> check, boolean isNew) {
         if (U.truthy(a, "as_is")) return null;
+        String noCover = isNew ? ApTools.coverNote(d) : "";
         String still = ApTools.stillCharacters(d);
         List<String> icons = ApTools.iconsIn(d);
         // (2026-12-09, found testing: casts with "talk"/"idle" in moves were left out of every scene and the video made anyway)
         List<String> casts = new ArrayList<>();
         for (String l : ApTools.lossy(check)) if (l.contains("cast")) casts.add(l);
-        if (still.isEmpty() && icons.isEmpty() && casts.isEmpty()) return null;
-        return "Not made yet:" + still + (casts.isEmpty() ? "" : " The check would leave out these casts (the characters wouldn't move): " + String.join(" | ", casts) + ".") + (icons.isEmpty() ? "" : " It uses emoji-like icon pictures the owner doesn't want: " + String.join(", ", icons) + ".")
+        if (still.isEmpty() && icons.isEmpty() && casts.isEmpty() && noCover.isEmpty()) return null;
+        return "Not made yet:" + still + noCover + (casts.isEmpty() ? "" : " The check would leave out these casts (the characters wouldn't move): " + String.join(" | ", casts) + ".") + (icons.isEmpty() ? "" : " It uses emoji-like icon pictures the owner doesn't want: " + String.join(", ", icons) + ".")
                 + " Fix the draft with write_video_document (draft_id + fix), then try again. Only if the owner asked for this, pass as_is: true.";
     }
 
@@ -57,7 +58,7 @@ public final class ApCreateTools implements AddOns.Server, ApTools.Part {
         Map<String, Object> d = ctx.draft(U.str(a, "draft_id"));
         if (d == null) return ApTools.Out.err("No draft " + U.str(a, "draft_id") + " in this chat.");
         Api.Resp dry = ApTools.api("POST", U.obj("project_id", U.str(a, "project_id"), "doc", d), "reels", "import");
-        String notYet = notYet(d, a, dry.status() == 200 ? U.map(dry.body()) : Map.of());
+        String notYet = notYet(d, a, dry.status() == 200 ? U.map(dry.body()) : Map.of(), true);
         if (notYet != null) return ApTools.Out.err(notYet);
         Api.Resp r = ApTools.api("POST", U.obj("project_id", U.str(a, "project_id"), "doc", d, "apply", true, "choices", ApTools.choices(a)), "reels", "import");
         if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
@@ -73,7 +74,7 @@ public final class ApCreateTools implements AddOns.Server, ApTools.Part {
         Api.Resp before = ApTools.api("GET", null, "reels", rid, "export");
         if (before.status() != 200) return ApTools.Out.err(ApTools.bad(before));
         Api.Resp dry = ApTools.api("POST", U.obj("doc", d, "mode", mode), "reels", rid, "import");
-        String notYet = notYet(d, a, dry.status() == 200 ? U.map(dry.body()) : Map.of());
+        String notYet = notYet(d, a, dry.status() == 200 ? U.map(dry.body()) : Map.of(), false);
         if (notYet != null) return ApTools.Out.err(notYet);
         String snap = ctx.keepSnapshot(rid, U.map(before.body()));
         Api.Resp r = ApTools.api("POST", U.obj("doc", d, "apply", true, "mode", mode, "choices", ApTools.choices(a)), "reels", rid, "import");

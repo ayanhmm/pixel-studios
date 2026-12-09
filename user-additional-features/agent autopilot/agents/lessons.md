@@ -36,3 +36,5 @@ Learned while making real videos with the studio; follow them so the owner doesn
 
 **Cards, not copies (2026-11-29).** The owner wants one generation reused everywhere: make a character, place, thing or background a card once (on the project when several videos share it), name it from every scene, and let Compile generate what's missing. Two controls choosing the same thing confused them ("In this scene" and the Images tab), so the Images tab is the only one now. A generated file never overwrites one they picked.
 
+
+- (2026-12-09, Ayan) Every video gets a cover and one or two more covers where the cover maker is installed, and every Catalog picture you make needs a description and tags (character, place or thing first); the tools refuse without them.

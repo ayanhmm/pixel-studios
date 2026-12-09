@@ -387,6 +387,10 @@ final class ApChat {
                     + "Characters the owner names to be together appear together in at least one scene. "
                     + "A voices entry's model is the id (lm-…) of a voice model listed under Models on this Mac, never a made-up name; leave voices out to use the project's own. "
                     + "No emoji-like pictures (2026-12-09, the owner): the Catalog pictures marked [icon] (the \"(bold)\" glow props: balance scale, lotus, brain, clock…) look like emojis; never put them in a scene unless the owner names one. "
+                    + (guide.indexOf("\"cover\"") >= 0 ? "Covers (2026-12-09, the owner: write covers too): every video gets a cover (the video's cover design) and one or two more in covers. "
+                    + "A cover is {way: \"layout\", template: a cover template id (cv-big-title, cv-hero, cv-face-off, cv-band or cv-trio), size: {w, h, preset}, layout: {bg: \"frame\" or \"place\", dim: 20–40, title: {x, y, w, size, color, outline, caps}, chars: [{x, y, h, pic: a picture of this video by name}]}, title: the hook in at most 6 words, frame: a second where the story shows}. "
+                    + "Sizes: cover = the video's own shape (vertical: 1080×1920 yt-shorts; landscape: 1280×720 yt-thumb); covers = 1–2 others with a name each (at most 40 characters: \"YouTube thumbnail\" 1280×720 yt-thumb, \"Instagram post\" 1080×1080 ig-post). "
+                    + "Put the video's main character(s), at most three, in chars by picture name, side by side without overlapping (one: x 70; two: x 30 and 70; three: x 20, 50, 80; y 95, h about 60–80); a light title colour with a dark outline over a dimmed background, never covering the faces. " : "")
                     + "Tell the story with characters acting it (2D rigged or 3D characters from the Catalog, with movements), places, and props drawn in the video's style (a card with Generate settings, or a Catalog drawing that isn't an icon).\n\n# The studio's resources\n\n" + U.cut(resources, 60_000)
                     + "\n\n# More format guides\n\nThe format guides " + ApTools.FORMAT_GUIDES + " explain templates and their settings, cast, slots, sfx and elements (templates.md), pictures, rigged parts, movements, variants and 3D (media.md), voices and the voice studio (local-models.md). "
                     + "Reply first with only {\"need_guides\": [names or gd- ids]} (at most 5) when you need one to use a resource well; you'll be given them, then write the document.";
@@ -412,7 +416,7 @@ final class ApChat {
                 if (doc != null && doc.containsKey("need_guides")) doc = null;
             }
             if (doc == null) return ApTools.Out.err("The writing model didn't give a JSON document. Its answer began: " + U.cut(ans.text(), 400));
-            String voiceFix = ApTools.cleanCasts(doc) + ApTools.fixVoiceModels(doc) + ApTools.stillCharacters(doc);
+            String voiceFix = ApTools.cleanCasts(doc) + ApTools.fixVoiceModels(doc) + ApTools.stillCharacters(doc) + ApTools.coverNote(doc);
             List<String> icons = ApTools.iconsIn(doc);
             if (!icons.isEmpty()) {   // (2026-12-09) the owner dislikes emoji-like icon props: one rewrite without them
                 msgs.add(U.obj("role", "assistant", "text", ans.text()));
@@ -420,7 +424,7 @@ final class ApChat {
                         + ". Write the whole document again without them: show those ideas with the characters acting, the place, or a prop drawn in the video's style (a card with Generate settings). Reply with only the JSON document."));
                 ApLlm.Answer again = llm("writing", a2 -> jsonIn(a2.text()) == null ? "it didn't give a JSON document" : null, new ApLlm.Ask(sys, msgs, List.of(), 16_000));
                 Map<String, Object> d2 = jsonIn(again.text());
-                if (d2 != null && !d2.containsKey("need_guides")) { doc = d2; voiceFix = ApTools.cleanCasts(doc) + ApTools.fixVoiceModels(doc) + ApTools.stillCharacters(doc); icons = ApTools.iconsIn(doc); }
+                if (d2 != null && !d2.containsKey("need_guides")) { doc = d2; voiceFix = ApTools.cleanCasts(doc) + ApTools.fixVoiceModels(doc) + ApTools.stillCharacters(doc) + ApTools.coverNote(doc); icons = ApTools.iconsIn(doc); }
             }
             String id = did.isBlank() ? "dr-" + U.hex(3) : did;
             // (2026-12-09, found testing: a cast written with "name" keys was left out of every scene, and the video was made
@@ -435,7 +439,7 @@ final class ApChat {
                 ApLlm.Answer fixAns = llm("writing", a2 -> jsonIn(a2.text()) == null ? "it didn't give a JSON document" : null, new ApLlm.Ask(sys, msgs, List.of(), 16_000));
                 Map<String, Object> d3 = jsonIn(fixAns.text());
                 if (d3 != null && !d3.containsKey("need_guides")) {
-                    String vf3 = ApTools.cleanCasts(d3) + ApTools.fixVoiceModels(d3) + ApTools.stillCharacters(d3);
+                    String vf3 = ApTools.cleanCasts(d3) + ApTools.fixVoiceModels(d3) + ApTools.stillCharacters(d3) + ApTools.coverNote(d3);
                     Api.Resp r3 = checkDoc(pid, rid, did, d3);
                     List<String> lossy3 = r3.status() == 200 ? ApTools.lossy(U.map(r3.body())) : lossy;
                     if (lossy3.size() < lossy.size()) {

@@ -8043,7 +8043,8 @@ def t_autopilot(ctx):
     assert calls and calls[0].get("thoughtSignature") == "skip_thought_signature_validator", calls[:2]
 
     # 4. write → create → build (Ask me → a page job, claimed once) → delete denied → revert
-    doc = {"title": "Autopilot sunrise", "scenes": [{"prompt": "a sunrise over hills"}, {"prompt": "birds fly"}]}
+    cv = {"way": "layout", "size": {"w": 1080, "h": 1920, "preset": "yt-shorts"}, "title": "Sunrise", "layout": {"bg": "frame", "dim": 30, "title": {"x": 50, "y": 20, "w": 80, "size": 10, "color": "#ffffff", "outline": "#000000", "caps": True}, "chars": []}}
+    doc = {"title": "Autopilot sunrise", "cover": cv, "covers": [{**cv, "name": "Instagram post", "size": {"w": 1080, "h": 1080, "preset": "ig-post"}}], "scenes": [{"prompt": "a sunrise over hills"}, {"prompt": "birds fly"}]}
     _ap_script(AP_LOCAL, [{"calls": [{"name": "write_video_document", "args": {"project_id": "cinematic-nature", "brief": "sunrise"}}]},
                           {"text": "```json\n" + json.dumps(doc) + "\n```"}, {"text": "Drafted."}])
     c = _ap_wait(ok("/api/autopilot/chats", {"text": "Make a sunrise video"})["id"])
@@ -8074,7 +8075,7 @@ def t_autopilot(ctx):
     rv = ok("/api/reels", {"project_id": "cinematic-nature", "title": "AP routes", "prompts": ["Hills", "River"]})
     sv = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="gold"/></svg>'
     wm0 = ok("/api/watermarks", {"name": "AP mark", "kind": "text", "text": "@ap"})
-    _ap_script(AP_LOCAL, [{"calls": [{"name": "draw_picture", "args": {"name": "AP sun", "svg": sv, "tags": ["ap"]}}]},
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "draw_picture", "args": {"name": "AP sun", "svg": sv, "description": "A test drawing made by the Auto-pilot test, used to check the details.", "tags": ["thing", "sun"]}}]},
                           {"calls": [{"name": "save_template", "args": {"fields": {"from": "story-card", "name": "AP card"}}}]},
                           {"calls": [{"name": "save_movement", "args": {"fields": {"name": "AP bob", "steps": [{"part": "body", "kind": "bob", "amount": 0.3}]}}}]},
                           {"calls": [{"name": "add_idea", "args": {"fields": {"title": "AP idea"}}}]},
@@ -8111,16 +8112,16 @@ def t_autopilot(ctx):
     # read_drawing gives a drawing's SVG; search matches any word, best first
     gch = ok("/api/guides", {"title": "AP jointed", "group": "Characters & rigs", "when": "drawing a jointed character", "text": "ZZ-RIG-GUIDE"})
     _ap_script(AP_LOCAL, [{"calls": [{"name": "load_tools", "args": {"groups": ["drawing", "nope"]}}]},
-                          {"calls": [{"name": "draw_picture", "args": {"name": "AP kid", "svg": sv, "tags": ["character"]}}]},
+                          {"calls": [{"name": "draw_picture", "args": {"name": "AP kid", "svg": sv, "description": "A test drawing made by the Auto-pilot test, used to check the details.", "tags": ["character", "kid"]}}]},
                           {"calls": [{"name": "read_guide", "args": {"name": gch["id"]}}]},
-                          {"calls": [{"name": "draw_picture", "args": {"name": "AP kid", "svg": sv, "tags": ["character"]}}]},
+                          {"calls": [{"name": "draw_picture", "args": {"name": "AP kid", "svg": sv, "description": "A test drawing made by the Auto-pilot test, used to check the details.", "tags": ["character", "kid"]}}]},
                           {"calls": [{"name": "read_drawing", "args": {"image_id": sun["id"]}}]},
                           {"calls": [{"name": "search_catalog", "args": {"query": "zzqq AP sun"}}]},
-                          {"calls": [{"name": "draw_picture", "args": {"name": "ap KID", "svg": sv, "tags": ["character"]}}]},
+                          {"calls": [{"name": "draw_picture", "args": {"name": "ap KID", "svg": sv, "description": "A test drawing made by the Auto-pilot test, used to check the details.", "tags": ["character", "kid"]}}]},
                           {"calls": [{"name": "look_at_picture", "args": {"image_id": sun["id"], "question": "ok?"}}]},
                           {"calls": [{"name": "try_3d_character", "args": {"spec": {"saree": True, "sliders": {"age": 70}}}}]},
                           {"calls": [{"name": "wait_for_page_jobs", "args": {}}]},
-                          {"calls": [{"name": "compose_from_shapes", "args": {"name": "AP composed", "kind": "object",
+                          {"calls": [{"name": "compose_from_shapes", "args": {"name": "AP composed", "kind": "object", "description": "A test drawing made by the Auto-pilot test, used to check the details.", "tags": ["thing", "ball"],
                                       "pieces": json.dumps([{"pack": "objects", "category": "Things", "shape": "Ball"}])}}]}, {"text": "Done."}])
     ok(f"/api/autopilot/chats/{c3['id']}/message", {"text": "draw a kid"})
     c3 = _ap_wait(c3["id"])
@@ -8261,6 +8262,31 @@ def t_autopilot(ctx):
     made = [x for x in c["log"] if x.get("tool") == "create_video" and "ok" in x][-2:]
     assert not made[0]["ok"] and "Not made yet" in made[0]["detail"] and made[1]["ok"], [(x["ok"], x["detail"][:160]) for x in made]
     ok(f"/api/reels/{made[1]['detail'].split('Made video ')[1].split(' ')[0]}", method="DELETE")
+    # a video without a cover is refused while the cover maker is installed (the format has `cover`); an owner's as_is passes
+    nocov = {"title": "No cover", "scenes": [{"prompt": "a hill"}]}
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "write_video_document", "args": {"project_id": "cinematic-nature", "brief": "x"}}]}, {"text": json.dumps(nocov)}, {"text": "Drafted."}])
+    ok(f"/api/autopilot/chats/{cid}/message", {"text": "write no cover"})
+    c = _ap_wait(cid)
+    assert "has no cover" in [x for x in c["log"] if x.get("tool") == "write_video_document"][-1]["detail"], "the draft says it has no cover"
+    dr0 = [x for x in c["log"] if x.get("tool") == "write_video_document"][-1]["detail"].split("Draft ")[1].split(":")[0]
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "create_video", "args": {"draft_id": dr0, "project_id": "cinematic-nature"}}]}, {"text": "No."}])
+    ok(f"/api/autopilot/chats/{cid}/message", {"text": "make no cover"})
+    c = _ap_wait(cid)
+    cv0 = [x for x in c["log"] if x.get("tool") == "create_video"][-1]
+    assert not cv0["ok"] and "no cover" in cv0["detail"], cv0["detail"][:300]
+    # a new Catalog picture needs a description and tags (character, place or thing first); it is saved with its source
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "load_tools", "args": {"groups": ["drawing"]}}]},
+                          {"calls": [{"name": "draw_picture", "args": {"name": "AP bare", "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><circle cx='5' cy='5' r='4'/></svg>", "tags": ["thing"]}}]},
+                          {"calls": [{"name": "draw_picture", "args": {"name": "AP bare", "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><circle cx='5' cy='5' r='4'/></svg>", "description": "A plain round dot used by the test to check details.", "tags": ["dot", "thing"]}}]},
+                          {"calls": [{"name": "draw_picture", "args": {"name": "AP bare", "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><circle cx='5' cy='5' r='4'/></svg>", "description": "A plain round dot used by the test to check details.", "tags": ["thing", "dot"], "aliases": ["ball dot"]}}]}, {"text": "Done."}])
+    ok(f"/api/autopilot/chats/{cid}/message", {"text": "draw a dot"})
+    c = _ap_wait(cid)
+    dp = [x for x in c["log"] if x.get("tool") == "draw_picture"][-3:]
+    assert not dp[0]["ok"] and "description" in dp[0]["detail"] and not dp[1]["ok"] and "first tag" in dp[1]["detail"] and dp[2]["ok"], [(x["ok"], x["detail"][:100]) for x in dp]
+    dot = next(m for m in c["made"] if m["kind"] == "image" and m["name"] == "AP bare")
+    got = next(i for i in ok("/api/state", method="GET")["images"] if i["id"] == dot["id"])
+    assert got["tags"][0] == "thing" and "dot" in got["tags"] and "plain round dot" in got["description"] and got["source"] == "Auto-pilot" and "ball dot" in got["aliases"], got
+    call("DELETE", f"/api/images/{dot['id']}")
     # an action ("talk") in a cast's moves and an unknown key are dropped so the cast stays ("talk" becomes talks); a cast
     # the studio still can't take (x not a number) is asked again once, and create_video refuses it
     fixable = {**still, "scenes": [{"prompt": "a walk", "images": {"characters": ["AP walker"]}, "cast": {"characters": [{"x": 50, "name": "AP walker", "moves": ["talk"]}]}}]}
