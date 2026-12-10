@@ -34,7 +34,9 @@ import testmap  # noqa: E402
 from testmap import ALL, BODY, ROOT  # noqa: E402
 
 CORE_JAVA = ["src/main/java/pixelstudios/" + f + ".java" for f in ("Api", "Main", "Store", "Json", "U", "Config", "Layout", "AddOns")]
-CORE = ["run.sh", "tests/api_test.py", "tests/testmap.py", "tests/test-map.json", "tests/test-map-methods.json"]   # these run everything
+CORE = ["run.sh", "tests/api_test.py", "tests/order.py", "tests/testmap.py", "tests/test-map.json", "tests/test-map-methods.json",
+        "tests/data/golden_f2.json"]
+CORE += sorted(p.relative_to(ROOT).as_posix() for d in ("helpers", "areas") for p in (ROOT / "tests" / d).rglob("*.py"))   # these run everything
 # A shared core file runs this broad smoke set (the core routes and one group per add-on, about 2½ minutes) plus the groups
 # that run its changed methods; the whole suite, run once in a while by --changed, catches the rest.
 SMOKE = ["basics", "security", "projects", "sites", "ideas", "settings", "reels", "saving", "editing", "media", "backup",
@@ -82,7 +84,8 @@ def free_port():
 def group_sources():
     """Each group's test code, with the helper functions it calls (and theirs), as one text."""
     import api_test as t
-    funcs = {n: f for n, f in vars(t).items() if inspect.isfunction(f) and f.__module__ == t.__name__ and n != "main"}
+    mine = [m for name, m in list(sys.modules.items()) if name.split(".")[0] in ("helpers", "areas")]   # the test code's own modules
+    funcs = {n: f for m in mine for n, f in vars(m).items() if inspect.isfunction(f) and f.__module__ == m.__name__}
     src = {n: inspect.getsource(f) for n, f in funcs.items()}
     out = {}
     for g, f in t.GROUPS.items():
