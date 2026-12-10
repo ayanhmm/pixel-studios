@@ -17,5 +17,5 @@ public final class VoiceStudioAddOn implements AddOns.Server, AddOns.VoiceEffect
         return method.equals("POST") && parts.size() == 2 && parts.get(0).equals("voice-studio") && parts.get(1).equals("piece");   // a take
     }
 
-    @Override public Path apply(Path wav, Map<String, Object> fx) throws IOException, InterruptedException { return VoiceStudio.applyEffects(wav, fx); }
+    @Override public Path apply(Path wav, Map<String, Object> fx) throws IOException, InterruptedException { return MyVoices.applyEffects(wav, fx); }
 }
