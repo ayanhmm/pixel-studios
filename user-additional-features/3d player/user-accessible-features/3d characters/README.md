@@ -39,6 +39,8 @@ Drop another MakeHuman clothes or hair folder there and the builder offers it (`
 
 ## How a body is made (`tools/make-body.py`)
 
+`make-body.py` builds the body; `body_data.py` reads MakeHuman's data, `body_sliders.py` turns sliders into shapes, `body_pieces.py` makes garments and pieces. Loading `make-body.py` still gives every name, so a script of your own can use or replace them.
+
 `python3 make-body.py spec.json out.glb` (spec: `{name, sliders, colors, outfit, outfit_colors, pieces}`; `--catalog` lists the sliders).
 The base mesh is shaped by blending target files (macro weights from the sliders, then each detail slider), the skeleton's joints are found on the
 shaped mesh, the skin weights keep the 4 strongest bones per vertex, the face shapes are written as morph targets, clothes are cut from the body's

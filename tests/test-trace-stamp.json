@@ -226,7 +226,7 @@
 "Captions.java": "06672ee1e829195a",
 "CardLibrary.java": "aa35911add2c0f9a",
 "Cards.java": "b5b943c701a627f0",
-"Characters3dAddOn.java": "65563b66133df737",
+"Characters3dAddOn.java": "0987c9272dcc0ac5",
 "ClipNames.java": "8c343eea372c4814",
 "Clips.java": "054acad5a3d78b39",
 "Commons.java": "0b63ded8a1c46014",
@@ -363,6 +363,6 @@
 "YouTube.java": "afb40cb5763d6e50",
 "YouTubeAddOn.java": "330e97bc4ce705e1"
 },
-"made_full": 1796884058.577931,
-"partials": 1
+"made_full": 1796886397.368195,
+"partials": 0
 }

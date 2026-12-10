@@ -89,7 +89,7 @@ Cards inside cards, each with ← Back (and a ← Back on the maker it opens):
 - **Draw from scratch** → *Draw a prop* (Sculta · Pixel Studios 3D props maker): add boxes, cylinders, cones, balls and rings one at a time, move, resize, turn and colour them with a live preview; Sculta can also cut a shape out of the others. Save as a 3D thing, or as a recipe that then appears under Build a prop with a Size slider (kept in `user-data/prop-maker/recipes/` or `user-data/sculta-prop-maker/recipes/`).
 - **Make a 3D movement** → *Build from skeleton* (Pixel Studios 3D movements maker, based on BoneDry) · *Import a clip file* (with the bone names the file needs)
 
-A card whose add-on isn't installed still shows, and says to contact the app administrator. The menu is `M3D` in `static/app.js`; the drawing form is `page/prop-draw.js`.
+A card whose add-on isn't installed still shows, and says to contact the app administrator. The menu is `M3D` in `static/js/catalog/images.js`; the drawing form is `page/prop-draw.js`.
 
 ### Named parts (2026-12-10)
 In **Draw a prop** each shape can have a **Part name** (lid, handle…). Shapes with the same name make one part. The `.glb` marks those nodes (`extras.psPart`), and the runtime (`page/runtime/`) groups them into one part that turns about its own middle: a movement step with `"part": "lid"` moves it (deg, swing, twist), and the name is listed with the model's joints. Words movements already use (body, whole, mouth…) get "-part" added.

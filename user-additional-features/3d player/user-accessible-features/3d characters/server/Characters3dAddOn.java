@@ -95,7 +95,7 @@ public final class Characters3dAddOn implements AddOns.Server {
             if (text.length() > 200_000) return Api.Resp.err(400, "That spec is too big.");
             String hash;
             long made = 0;   // a changed converter makes bodies afresh
-            for (String f : List.of("make-body.py", "wear.py")) if (Files.isRegularFile(tools().resolve(f))) made = Math.max(made, Files.getLastModifiedTime(tools().resolve(f)).toMillis());
+            for (String f : List.of("make-body.py", "body_data.py", "body_sliders.py", "body_pieces.py", "wear.py")) if (Files.isRegularFile(tools().resolve(f))) made = Math.max(made, Files.getLastModifiedTime(tools().resolve(f)).toMillis());
             try { hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest((made + text).getBytes(StandardCharsets.UTF_8))).substring(0, 20); }
             catch (java.security.NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
             Path dir = Player3dAddOn.modelsDir().resolve("previews"), out = dir.resolve(hash + ".glb");
