@@ -1,0 +1,146 @@
+// ------------------------------------------------------------ A scene as HTML and CSS (what a renderer is given)
+// One self-contained piece of HTML that fills its frame (position:absolute; inset:0), with every movement as a CSS
+// animation timed from 0 s. Nothing runs scripts, so any renderer can draw frame N the same way every time. The ▶
+// previews show this same piece, so a preview is what gets rendered. content: {place, chars: [picture], text,
+// narration, words?: [{word, start, end}]} (pictures as addresses; the studio puts them inside when it renders).
+// opts: {duration (s), preview (show the sound label)}. Returns {html, duration}.
+function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
+  // cast actions pinned to moments of members drawn later (or to other actions): drawn once to learn every moment, then again
+  if (!opts._ev && ([...(settings.cast?.characters || []), ...(settings.cast?.things?.items || [])].some((o) => (o?.actions || []).length) || JSON.stringify(settings).includes('"variant:') || (content.voiceMore || []).some((x) => x.start && x.start !== "after"))) {   // (or something follows a variant change, 2026-12-03)
+    const first = sceneDoc(slots, settings, content, { ...opts, _ev: {} });
+    return sceneDoc(slots, settings, content, { ...opts, _ev: first.events });
+  }
+  const ctx = sceneCtx(slots, settings, content, opts);
+  // the parts in the order they are drawn: their @keyframes go into the CSS in this order
+  const back = sceneBackground(ctx), charHtml = sceneCharacters(ctx), things = sceneThings(ctx), textHtml = sceneBigText(ctx), capHtml = sceneCaptions(ctx), wmHtml = sceneWatermark(ctx);
+  const cam = sceneCamera(ctx), tr = sceneTransition(ctx), sndHtml = sceneSound(ctx);
+  const css = sceneCss(ctx, back.bgm.css);
+  const html = sceneHtml(ctx, css, back, { charHtml, ...things, textHtml, capHtml, wmHtml, ...cam, ...tr, sndHtml });
+  return { html, duration: ctx.D, events: ctx.EV, voices: ctx.voices, loopStart: ctx.loopStart || {}, camMiss: ctx.camMiss || null, moveSfx: ctx.moveSfx.sort((a, b) => a.at - b.at), order: ctx.order.sort((a, b) => a.z - b.z), hold: Math.max(0.1, Math.min(tr.tat, ...ctx.exitsAt) - 0.05) };   // hold: the last moment all are in, before anyone leaves and before the transition out   // order: its pictures back to front (the Layers tab)
+}
+// What every part of a scene shares: its length, its id (its @keyframes are named after it, so two scenes on one page
+// never mix), its blocks and their settings, where the characters stand, the words and when each is said, its moments
+// (EV, for the SFX), the Layers tab (LY) and the lists the parts add to (kf: @keyframes, partCss, exitsAt, order).
+// Where n characters stand across the scene (%) when the cast doesn't say: one in the middle (left for "one-left"), two
+// either side of the layout's gap, three at 20/50/80, more spread evenly. The cast panel's sliders start here too.
+function castXs(n, layoutMotion, gap = 30) {
+  return n === 1 ? [layoutMotion === "one-left" ? 28 : 50] : n === 2 ? [50 - gap / 2 - 10, 50 + gap / 2 + 10] : n === 3 ? [20, 50, 80] : Array.from({ length: n }, (_, i) => 8 + 84 * i / (n - 1));
+}
+function sceneCtx(slots, settings, content, opts) {
+  const D = Math.max(1, Number(opts.duration) || PREVIEW_SECS), id = "ps" + Math.random().toString(36).slice(2, 9), S_ = `#${id}`;
+  const B = (k) => blockOf(slots[k]) || (k === "things" && blockOf("things-corners")) || { motion: "none", settings: [] };   // a template from before the Things slot: small in the corners
+  const val = (k, key) => { const s = (B(k).settings || []).find((x) => x.key === key); return settings[k]?.[key] ?? s?.default; };
+  const num = (k, key, d) => { const v = Number(val(k, key)); return Number.isFinite(v) && val(k, key) !== "" && val(k, key) != null ? v : d; };
+  const layout = B("layout"), bg = B("background"), ch = B("character"), castC = Array.isArray(settings.cast?.characters) ? settings.cast.characters : [], th = B("things"), bt = B("big_text"), cap = B("captions"), cam = B("camera"), tr = B("transition"), snd = B("sound");
+  const n = Math.max(Array.isArray(settings.cast?.characters) ? castC.length : layout.needs?.characters ?? 0, content.moreChars ? (content.chars || []).length : 0), fontCss = (k) => { const f = fontOf(val(k, "font")); return `font-family:'${f.css}';font-weight:${f.weight}`; };
+  const textAt = layout.motion === "one-left" ? "right" : val("layout", "text_at") || "top";
+  const xs0 = castXs(n, layout.motion, num("layout", "gap", 30));
+  const xs = xs0.map((x, i) => Number.isFinite(castC[i]?.x) ? castC[i].x : x);   // the cast's own places
+  const size = num("layout", "size", 55) * (n > 3 ? Math.max(0.4, Math.sqrt(3 / n)) : 1);   // more than 3: a little smaller each
+  const kf = [];   // @keyframes, named after this scene so two scenes on one page never mix
+  const A = (name, frames, dur, delay = 0, o = {}) => { const nm = `${id}-${name}`; kf.push(`@keyframes ${nm}{${frames}}`); return `${nm} ${Math.max(0.01, dur).toFixed(3)}s ${o.easing || "ease-in-out"} ${(o.neg ? delay : Math.max(0, delay)).toFixed(3)}s ${o.iter || 1} ${o.fill || "both"}${o.dir ? " " + o.dir : ""}`; };
+  const anims = (list) => list.filter(Boolean).length ? `animation:${list.filter(Boolean).join(",")};` : "";
+  // the words, and when each is said: from a timing model (content.words), else spread evenly over the scene
+  const said = content.words?.length ? content.words.map((w) => ({ ...w })) : (() => {
+    const vEnd = (content.voiceMore || []).length && content.voiceEnd > 1 ? content.voiceEnd : 0;   // with pieces after it: over the first voice only
+    const ws = String(content.narration || "").split(/\s+/).filter(Boolean), s0 = Math.min(0.4, D / 4), s1 = vEnd ? Math.max(s0 + 0.5, vEnd - 0.1) : Math.max(s0 + 0.5, D - 0.6), dt = (s1 - s0) / Math.max(1, ws.length);
+    return ws.map((w, i) => ({ word: w, start: s0 + i * dt, end: s0 + (i + 1) * dt }));
+  })();
+  // (2026-12-08, Ayan) the scene's voice pieces after the first: each starts after the one before (plus its gap) or at a
+  // moment of the scene (plus seconds; known from the first drawing); its words (timed when it was added, or spread over
+  // it) join the others, so the captions and the talking mouth follow it. A piece with no text moves the mouth only.
+  const voices = [], own = said.slice();   // its moments (a word…) are the first voice's words, as the menus list them
+  if ((content.voiceMore || []).length) {
+    let end = Number(content.voiceEnd) || (said.length ? said.at(-1).end : 0);
+    content.voiceMore.forEach((x) => {
+      const off = Number(x.offset) || 0, dur = Math.max(0.1, Number(x.duration) || 0);
+      const t0 = !x.start || x.start === "after" ? null : x.start === "start" ? 0 : x.start === "end" ? D : opts._ev?.[x.start];
+      const at = Math.max(0, Number.isFinite(t0) ? t0 + off : end + Math.max(0, off));
+      const ws = x.words?.length ? x.words.map((w) => ({ ...w, start: w.start + at, end: w.end + at }))
+        : x.text ? (() => { const t = String(x.text).split(/\s+/).filter(Boolean), dt = dur / Math.max(1, t.length); return t.map((w, i) => ({ word: w, start: at + i * dt, end: at + (i + 1) * dt })); })()
+        : [{ word: "", start: at, end: at + dur, mute: true }];
+      said.push(...ws);
+      voices.push({ audio: x.audio, at: Math.round(at * 100) / 100 });
+      end = at + dur;
+    });
+  }
+  const EV = { start: 0, end: D };   // the scene's moments, in seconds (its SFX are pinned to them)
+  if (own.length) { EV["word:first"] = own[0].start; EV["word:last"] = own.at(-1).start; own.forEach((w, n) => { EV[`word:${n}`] = w.start; }); }
+  // a scene's Layers tab: each picture's own place, size, turn, see-through and order (front/back), or hidden
+  const LY = {}, lyOf = (o) => Object.fromEntries(["rotate", "opacity", "z"].filter((k) => Number.isFinite(o?.[k])).map((k) => [k, o[k]]));
+  castC.forEach((cc, i) => { if (Object.keys(lyOf(cc)).length) LY[`characters.${i}`] = lyOf(cc); });
+  (settings.cast?.things?.items || []).forEach((it, i) => { if (Object.keys(lyOf(it)).length) LY[`things.${i}`] = lyOf(it); });
+  Object.entries(settings.cast?.layers || {}).forEach(([k, v]) => { if (TPL_LAYERS.includes(k) && v && Object.keys(v).length) LY[k] = { ...v }; });   // a template's text and captions in the order
+  Object.entries(content.layers || {}).forEach(([k, v]) => { LY[k] = { ...(LY[k] || {}), ...v }; });   // the scene's own win
+  const anyZ = Object.values(LY).some((l) => Number.isFinite(l?.z));
+  const ctx = { settings, content, opts, D, id, S_, B, val, num, layout, bg, ch, castC, th, bt, cap, cam, tr, snd, n, fontCss, textAt, xs, size, kf, A, anims, said, voices, EV, LY, anyZ,
+    order: [], partCss: [],
+    exitsAt: [] };   // when cast members start going out (the Layers' still is held before them)
+  ctx.castMotion = (...a) => sceneCastMotion(ctx, ...a);
+  ctx.CU = (k, name) => sceneCustom(ctx, k, name);
+  ctx.moveSfx = [];   // the sounds of pictures' movements ({audio, at, volume?}), timed as each movement is drawn
+  ctx.hear = (sfx, o) => sceneMoveSfx(ctx, sfx, o);
+  // a moment (an SFX's when) + offset, in seconds, or null: from this drawing, or the first drawing of this scene (a
+  // cast member's action can follow a moment of one drawn after it)
+  ctx.at = (when, off) => { const t = EV[when] ?? opts._ev?.[when]; return Number.isFinite(t) ? Math.max(0, t + (Number(off) || 0)) : null; };
+  ctx.phaseEvents = (key, o, delay, blockEnter) => scenePhaseEvents(ctx, key, o, delay, blockEnter);
+  ctx.zOf = (key, dflt) => { const z = Number.isFinite(LY[key]?.z) ? LY[key].z : dflt; ctx.order.push({ key, z }); return anyZ ? `z-index:${Math.round(z * 10)};` : ""; };
+  ctx.turn = (key, origin) => { const l = LY[key] || {}, r = Number(l.rotate) || 0, o = Number.isFinite(l.opacity) ? l.opacity : 100;
+    return r || o < 100 ? [`<div class="ro" style="position:absolute;inset:0;transform-origin:${origin};${r ? `rotate:${r}deg;` : ""}${o < 100 ? `opacity:${(o / 100).toFixed(2)};` : ""}">`, "</div>"] : ["", ""]; };
+  return ctx;
+}
+// A cast member's own way in, way out and path across the frame (the template's Cast): animations of their own
+// properties (translate, scale, rotate, opacity; left with bottom or top for the path), so they add to the block's.
+function sceneCastMotion(ctx, o, name, delay, yProp, thing = false) {
+  const { A, D, exitsAt } = ctx, out = [];
+  // a thing sits centred on its spot by translate (-50% -50%): its ways in and out move from there, not from 0 0
+  const T = (frames) => thing ? frames.replace(/translate:(-?[\d.]+)%? (-?[\d.]+)%?/g, (_, a, b) => `translate:${Number(a) - 50}% ${Number(b) - 50}%`) : frames;
+  let skip = false;
+  if (o.enter?.style && o.enter.style !== "block") { skip = true; if (CAST_ENTER[o.enter.style]) out.push(A(`en${name}`, T(CAST_ENTER[o.enter.style]), Number(o.enter.duration) || 0.7, delay, { easing: EASES[o.enter.ease] || (o.enter.style === "bounce" ? "linear" : "cubic-bezier(.2,.8,.3,1)") })); }
+  if (o.exit?.style && CAST_EXIT[o.exit.style]) { const du = Number(o.exit.duration) || 0.6, at = Number(o.exit.at) || 0; exitsAt.push(D - at - du); out.push(A(`ex${name}`, T(CAST_EXIT[o.exit.style]), du, Math.max(0, D - at - du), { easing: EASES[o.exit.ease] || "ease-in", fill: "forwards" })); }
+  const pts = o.path?.points || [];
+  if (pts.length >= 2) {
+    const n = pts.length - 1, mode = o.path.mode || "once", du = Number(o.path.duration) || 4, st = o.path.start ?? delay;
+    out.push(A(`pa${name}`, pts.map((p, k) => `${(k / n * 100).toFixed(1)}%{left:${p.x}%;${yProp(p.y)}}`).join(""), du, st, { easing: EASES[o.path.ease] || "ease-in-out", iter: mode === "once" ? 1 : "infinite", fill: mode === "once" ? "forwards" : "none", dir: mode === "pingpong" ? "alternate" : "" }));
+    if (o.path.face) {   // it faces the way it goes: mirrored on each stretch that goes left (keyframe times match the path's)
+      let s0 = 1;
+      const dirs = pts.slice(1).map((p, k) => (s0 = p.x < pts[k].x ? -1 : p.x > pts[k].x ? 1 : s0));
+      const seg = (from, to, sc) => `${from.toFixed(2)}%{scale:${sc} 1}${Math.max(from, to - 0.01).toFixed(2)}%{scale:${sc} 1}`;
+      const fwd = (k0, k1) => dirs.map((sc, k) => seg(k0 + (k1 - k0) * k / n, k0 + (k1 - k0) * (k + 1) / n, sc)).join("");
+      const frames = mode === "pingpong" ? fwd(0, 50) + dirs.map((sc, k) => seg(50 + 50 * (n - k - 1) / n, 50 + 50 * (n - k) / n, -sc)).reverse().join("") : fwd(0, 100);
+      out.push(A(`fa${name}`, frames, mode === "pingpong" ? du * 2 : du, st, { easing: "linear", iter: mode === "once" ? 1 : "infinite", fill: mode === "once" ? "forwards" : "none" }));
+    }
+  }
+  return { list: out, skip };
+}
+function sceneCustom(ctx, k, name) {   // a block's movement of its own (a block you made): its keyframes on its layer
+  const { B, D, A } = ctx, c = B(k).custom;
+  if (!c?.keyframes) return "";
+  const dur = Number(c.duration) || 1, at = c.at === "end" || (k === "transition" && c.at !== "start") ? Math.max(0, D - dur) : Number(c.delay) || 0;
+  return A(`cu${name}`, c.keyframes, dur, at, { easing: c.easing || "ease-in-out", iter: c.loop ? "infinite" : 1, fill: c.loop ? "none" : "both" });
+}
+// A movement's sounds (✎ Edit → Movements → 🔊 Sounds: [{audio, when: start | each | end, every?, offset?, volume?}]),
+// timed from how the movement is drawn: it starts at o.start and repeats every o.cycle s, o.iter times (or all through
+// the scene); or at given moments (o.times: talking, on each word). At most MOVE_SFX_SCENE in a scene (each one is mixed
+// into the video on its own).
+const MOVE_SFX_MAX = 4, MOVE_SFX_SCENE = 36, MOVE_SFX_WHEN = [["start", "When it starts"], ["each", "Each time it repeats"], ["end", "When it ends"]];
+function sceneMoveSfx(ctx, sfx, o) {
+  const { D } = ctx;
+  if (!(sfx || []).length) return;
+  const cycle = Math.max(0.05, Number(o.cycle) || 1), n = o.times ? o.times.length : Number.isFinite(o.iter) ? o.iter : Math.ceil((D - o.start) / cycle);
+  const reps = o.times || Array.from({ length: Math.max(0, Math.min(200, n)) }, (_, k) => o.start + k * cycle);
+  const end = o.end ?? (o.times ? null : Number.isFinite(o.iter) ? o.start + o.iter * cycle : null);
+  sfx.forEach((x) => {
+    if (!x?.audio || !reps.length) return;
+    const every = Math.min(20, Math.max(1, Math.round(Number(x.every) || 1))), off = Number(x.offset) || 0;
+    const at = x.when === "each" ? reps.filter((_, k) => k % every === 0) : x.when === "end" ? (end != null ? [end] : []) : [reps[0]];
+    at.forEach((t) => { const a = Math.round((t + off) * 100) / 100; if (a >= 0 && a <= D && ctx.moveSfx.length < MOVE_SFX_SCENE) ctx.moveSfx.push({ audio: x.audio, at: a, ...(x.volume != null ? { volume: x.volume } : {}) }); });
+  });
+}
+function scenePhaseEvents(ctx, key, o, delay, blockEnter) {   // a cast member's moments: comes in, is in, goes out, moves across
+  const { EV, D } = ctx;
+  EV[`enter:${key}`] = delay;
+  EV[`in:${key}`] = delay + (o.enter?.style && o.enter.style !== "block" ? (o.enter.style === "none" ? 0 : Number(o.enter.duration) || 0.7) : blockEnter);
+  if (o.exit?.style) EV[`exit:${key}`] = Math.max(0, D - (Number(o.exit.at) || 0) - (Number(o.exit.duration) || 0.6));
+  if ((o.path?.points || []).length >= 2) { const st = o.path.start ?? delay; EV[`path:${key}`] = st; if ((o.path.mode || "once") === "once") EV[`pathend:${key}`] = st + (Number(o.path.duration) || 4); }
+}

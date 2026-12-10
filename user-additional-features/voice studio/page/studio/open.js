@@ -1,4 +1,4 @@
-// 🎙 Voice studio: an add-on of Pixel Studios (2026-12-03). Loaded by the studio's page after app.js when this folder is
+// 🎙 Voice studio: an add-on of Pixel Studios (2026-12-03). Loaded by the studio's page after its own scripts when this folder is
 // in Pixel Studios/user-additional-features/ (it uses the page's helpers: modal, call, $, esc…). On its own it's the same
 // page (start.sh runs a private studio showing only /addon/voice-studio). It registers what it offers in ADDONS["voice-studio"].
 // ------------------------------------------------------------ 🎙 Voice studio (2026-12-02, asked by Ayan)

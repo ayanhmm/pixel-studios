@@ -1,0 +1,99 @@
+// ---- Add-ons (2026-12-03, Ayan): bigger tools in Pixel Studios/user-additional-features/<folder>, used when their
+// folder is there (the studio reads them at start). Each one's page part registers what it offers in ADDONS; a button
+// for one that isn't installed says to contact the app administrator (2026-12-03, Ayan).
+const ADDONS = {};   // id → what its page part offers, once its scripts have loaded
+const ADDON_INFO = {
+  "voice-studio": { name: "Voice studio", folder: "voice studio", what: "record and edit voiceovers (takes, cleaning, voice changes, autotune, sound effects), make music beds and sound effects from recipes, edit any voice, and put a voice card's effects on the voices it makes" },
+  "drawing-desk": { name: "Drawing desk", folder: "drawing desk", what: "draw and change SVG pictures layer by layer (characters with moving parts, objects, scenes), build characters from skeletons, add expressions, draw variants" },
+  "3d-player": { name: "3D player", folder: "3d player", what: "play 3D characters (.glb files) in scenes: add a model as a picture, place and time it, move it with the studio's movements, make it talk and blink" },
+  "movement-maker": { name: "Pixel Studios 3D movements maker", folder: "3d player/user-accessible-features/movement maker", what: "make 3D movements from sliders, or fit a clip file onto a 3D character" },
+  "prop-maker": { name: "Pixel Studios 3D props maker", folder: "3d player/user-accessible-features/prop maker", what: "make 3D props from sliders or from basic shapes" },
+  "sculta-prop-maker": { name: "Sculta prop maker", folder: "3d player/user-accessible-features/sculta prop maker", what: "make 3D props with Sculta, with real hollows and cut-outs" },
+  "3d-characters": { name: "Pixel Studios 3D character maker", folder: "3d player/user-accessible-features/3d characters", what: "build 3D characters (body, face, outfit) from sliders, and keep each as a model the 3D player plays" },
+  "cover-maker": { name: "Cover maker", folder: "cover maker", what: "make a video's YouTube thumbnail from its own frames, characters and title, laid out by cover templates (built in or your own), and save it as the video's thumbnail (undo brings the old one back)" },
+  "film-editor": { name: "Film editor", folder: "film editor", what: "edit a finished video on a timeline (post production): trim, split, move, fade and speed up its scenes, voices, sound effects and music, then export it as the Final video" },
+};
+const addOn = (id) => ADDONS[id] || null;
+// (2026-12-09, Ayan: an add-on's screens and connections live in the add-on) what an add-on's page part adds to the
+// studio's menus itself, so nothing of it is in this file: a page with a left-menu entry after Compiling, and a group of
+// sections in Connections. Called when its script loads; the page on screen is looked up again (its address may be one
+// of them). Without the add-on they simply aren't there.
+const ADDON_PAGES = {};   // page id → {label, icon (an /addons/… address or a built-in icon's name), render()}
+function addOnPage(id, { label, icon, render }) {
+  ADDON_PAGES[id] = { label, icon, render };
+  if (!PAGES.includes(id)) PAGES.push(id);
+  addOnReparse();
+}
+// [group, label, icon, [[page, address, label, kind, medium, icon, {render(), list()}]]]: list() gives the cards counted on its tabs
+function addOnConnGroup([g, gl, gic, subs]) {
+  if (CONN_GROUPS.some(([x]) => x === g)) return;
+  CONN_GROUPS.push([g, gl, gic, subs]);
+  for (const [pg, sub, l, kind, medium, ic, fns = {}] of subs) {
+    CONN_PAGE[pg] = { group: g, groupLabel: gl, groupIcon: gic, sub, label: l, kind, medium, icon: ic, render: fns.render, list: fns.list };
+    CONN_ADDR[pg] = `${g}/${sub}`; ADDR_CONN[`${g}/${sub}`] = pg;
+    if (!PAGES.includes(pg)) PAGES.push(pg);
+    CATALOG_TABS.push([pg, `${gl}: ${l}`, ic, () => connSites(pg).length]);
+  }
+  addOnReparse();
+}
+function addOnReparse() { const v = parseHash(); if (v.page !== view.page || v.reelId !== view.reelId) view = v; }
+const installed = (id) => (S.addons || []).some((a) => a.id === id && !a.problem);
+const ADDON_ASK = "Contact the app administrator to get it.";   // (2026-12-03, Ayan) what a missing add-on says: no folders or commands
+function needAddOn(id) {   // what it offers, or null after a pop-up saying who to ask for it
+  if (ADDONS[id]) return ADDONS[id];
+  const i = ADDON_INFO[id] || { name: id, folder: id, what: "" }, there = (S.addons || []).find((x) => x.id === id);
+  modal(`<h2>${esc(i.name)} isn't ${there ? "ready" : "installed"}</h2>
+    <div class="muted" style="font-size:13px;margin:8px 0">${esc(i.name)} is an add-on: ${esc(i.what)}.</div>
+    <div style="font-size:13px">${there ? "It's there but can't start yet. " : ""}${ADDON_ASK}</div>
+    <div class="row" style="margin-top:14px;justify-content:flex-end"><button value="cancel" formnovalidate>OK</button></div>`, () => {}, { nodirty: true });
+  return null;
+}
+// An add-on's own page (/addon/<id>; ?alone=1 shows it without the studio's menus: how an add-on opens on its own)
+function renderAddOnPage(id) {
+  const a = addOn(id), i = ADDON_INFO[id] || { name: id, folder: id, what: "" };
+  if (a?.page) return a.page($("#main"));
+  $("#main").innerHTML = `<div class="card"><h2>${esc(i.name)}</h2><div class="muted">${(S.addons || []).some((x) => x.id === id) ? "It's loading…" : `${esc(i.name)} (an add-on) isn't installed. ${ADDON_ASK}`}</div></div>`;
+}
+if (new URLSearchParams(location.search).get("alone")) document.documentElement.classList.add("alone");   // (an add-on on its own)
+const ADDON_LOAD = { done: false };
+function loadAddOns() {   // once: each installed add-on's styles and scripts (after the studio's own)
+  if (ADDON_LOAD.done || !S.addons) return;
+  ADDON_LOAD.done = true;
+  for (const a of S.addons) {
+    if (a.problem) continue;
+    (a.styles || []).forEach((href) => document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href })));
+    (a.scripts || []).forEach((src) => document.body.append(Object.assign(document.createElement("script"), { src, async: false, onload: () => render() })));
+  }
+}
+async function refresh(force = false) {
+  if (!refresh.measuring) { refresh.measuring = true; setTimeout(() => measureLibrary(), 6000); }   // pictures not measured (or cropped) yet, in the background
+  try {
+    const r = await fetch("/api/outline?since=" + REV);   // force = redraw even while typing (after your own action)
+    if (!r.ok) throw new Error("outline " + r.status);
+    const d = await r.json();
+    if (S.offline) { S.offline = false; renderAlerts(); }
+    if (d.same) { if (force) render(); return; }
+    REV = d.rev;
+    const byId = new Map(d.full ? [] : S.reels.map((x) => [x.id, x]));
+    for (const x of d.reels) {
+      byId.set(x.id, x);
+      if (REELS_FULL.has(x.id)) staleReel(x.id);   // it changed: its full copy is out of date
+    }
+    if (d.full) for (const id of [...REELS_FULL.keys()]) staleReel(id);
+    const { reels, reel_ids, rev, full, ...rest } = d;
+    S = { ...rest, reels: reel_ids.map((id) => byId.get(id)).filter(Boolean) };
+    loadAddOns();
+    for (const id of [...IDEAS_FULL.keys()]) {   // an idea that changed or went away drops its full copy
+      const i = S.ideas.find((x) => x.id === id);
+      if (!i || i.updated !== IDEAS_FULL.get(id).updated) IDEAS_FULL.delete(id);
+    }
+    ideaHits = null;
+    liveSitePop();
+    renderAlerts();
+    renderSaveState();
+    if (!typing() || force) render(); else refresh.pending = true;   // don't wipe what the user is typing
+  } catch {   // the studio isn't answering (stopped, or the Mac went to sleep)
+    if (!S.offline) { S.offline = true; renderAlerts(); }
+  }
+}
+

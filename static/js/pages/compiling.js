@@ -1,0 +1,75 @@
+// ---- Compiling (left menu, under All generations): the build queue as a page. The video building now (its progress
+// bar and what it's doing), then each waiting one with its place in line; each with Cancel and a link to its editor.
+// Kept current while it's open (buildsPoll redraws it).
+function renderCompiling() {
+  $("#main").innerHTML = `<div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Compiling</h2>${help("Videos you pressed Compile on, and scenes made on this Mac (a scene's ▶, or Compile making its scenes): one at a time, while you keep working. Videos go in the order asked; a scene goes ahead of the waiting videos (never stopping the one building). Cancel takes a waiting one out of line, or stops the one building; either way its finished video stays as it was.")}</div></div>
+    <div class="sub-tabs" role="tablist" style="margin-top:10px"><button type="button" class="tog small sub-tab" data-cqtab="ongoing" aria-pressed="${COMPILING_TAB === "ongoing"}">Ongoing <span class="pt-n">${BUILDS.jobs.length}</span></button><button type="button" class="tog small sub-tab" data-cqtab="failed" aria-pressed="${COMPILING_TAB === "failed"}">Failed <span class="pt-n">${(BUILDS.failed || []).length}</span></button></div>
+    <div class="cq-list">${COMPILING_TAB === "failed" ? failedList() : compilingList()}</div></div>`;
+  if (!renderCompiling.busy) { renderCompiling.busy = true; buildsPoll().finally(() => { renderCompiling.busy = false; }); }   // fresh as it opens
+}
+function compilingList() {
+  if (!BUILDS.jobs.length) return `<div class="empty">Nothing is compiling. Press <b>🎬 Compile</b> in a video's editor: it shows up here while it waits and builds.</div>`;
+  return BUILDS.jobs.map((j) => {
+    const r = reelOf(j.video), p = projectOf(r?.project), stalled = j.state === "stalled", on = j.state === "building" || j.state === "preparing", prep = j.state === "preparing";
+    const scene = j.kind === "scene", key = scene ? `${j.video}--${j.clip}` : j.video;   // (2026-12-03) one scene made on this Mac waits its turn here too
+    return `<div class="cq-job ${on ? "on" : ""}${scene ? " cq-scene" : ""}">${avatar(p, 32)}
+      <div class="grow"><div class="row" style="gap:8px"><a href="/${esc(r?.project || "")}/${esc(j.video)}"><b>${esc(r?.title || j.title || j.video)}</b></a>${scene ? `<span class="cq-what">🎞 ${esc(j.scene || "a scene")}</span>` : ""}
+        <span class="badge ${stalled ? "error" : on ? "ready" : "waiting"}">${stalled ? "stalled" : prep ? "making scenes" : on && scene ? "making the scene" : on ? "building" : j.position === 2 && BUILDS.jobs[0]?.state === "building" ? "next" : `${ordinal(j.position)} in line`}</span><span class="muted" style="font-size:12px">${esc(p?.name || "")}</span></div>
+        ${stalled ? `<div class="err" style="font-size:12px;margin-top:4px">${esc(j.now || "")}</div>` : on ? `<div class="cp-bar running"><i style="width:${Math.max(2, Math.min(100, j.percent || 0))}%"></i></div><div class="muted" style="font-size:12px;margin-top:4px">${Math.round(j.percent || 0)}% · ${esc(j.now || "")}</div>`
+          : `<div class="muted" style="font-size:12px;margin-top:4px">Asked ${esc(fmtWhen(j.requested))}</div>`}</div>
+      <span class="row" style="gap:6px">${stalled ? `<button type="button" class="small cq-resume" data-cq="${esc(j.video)}" data-tip="Go on from where it stopped, in this page (the voices and scenes already made are kept)">Resume here</button>` : ""}
+        ${`<button type="button" class="ghost small cq-cancel" data-cq="${esc(key)}" data-tip="${scene && on ? "Stop making this scene now: nothing is saved, its video stays as it was" : scene ? "Take this scene out of the build queue: it isn't made" : prep || stalled ? "Stop getting it ready (after the voice or scene being made now): what's made is kept, the video stays as it was" : on ? "Stop building: its video stays as it was" : "Take it out of the build queue"}">Cancel</button>`}</span></div>`;
+  }).join("");
+}
+document.addEventListener("click", async (e) => {   // Cancel (and Resume, for a stalled one) on the Compiling page
+  const rs = e.target.closest(".cq-resume");
+  if (rs) { const r = reelOf(rs.dataset.cq); if (r) { go(r.project, r.id); setTimeout(() => compileVideo(r, true), 300); } return; }
+  const b = e.target.closest(".cq-cancel");
+  if (!b) return;
+  b.disabled = true; b.textContent = "Cancelling…";
+  await call("DELETE", `builds/${b.dataset.cq}`).catch(() => null);
+  buildsPoll();
+});
+function renderAll() {
+  const c = cardControls("all", SORTS, FILTERS, S.reels, titleAndProject, projectPick("all"), { keep: inProject("all"), placeholder: "Search titles…" }), pg = pageOf("all", c.list), bar = pageBar("all", pg, c.list.length);
+  $("#main").innerHTML = `
+    <div class="card"><div class="row" style="gap:6px"><h2>All generations</h2>${help("Every video from every project, as cards in pages of 20. Click a card to play it in the player on the right; ✎ edits the video and 📁 opens its project. Uploading, captions and stats live in Dashboards.")}</div></div>
+    <div class="card">${c.html}
+    <div class="tp-layout"><div class="tp-list" data-pg-anchor="all">${pg.items.length ? `${bar}<div class="card-grid vcard-grid">${pg.items.map((r) => videoCard(r, true)).join("")}</div>${bar}` : `<div class="empty">Nothing here.</div>`}</div>
+      ${videoPlayer()}</div></div>`;
+  c.wire(() => { delete PG.all; render(); });   // a new filter, search or order starts at page 1
+  wirePageBars($("#main"), () => render());
+  wireVideoPlayer($("#main"));
+}
+
+// (2026-12-02 #29) a tab opened during the click, pointed at its address when the studio answers: a tab opened after
+// a round-trip is a pop-up Safari blocks. go(url) fills it (or opens one if it was blocked); close() when there's none.
+function tabNow(name = "_blank") {
+  let w = null;
+  try { w = window.open("about:blank", name); if (w) w.opener = null; } catch { w = null; }
+  return {
+    go: (url) => { if (!/^https?:\/\//i.test(String(url || ""))) { w?.close(); return; } if (w && !w.closed) w.location.href = url; else window.open(url, name, "noopener"); },
+    close: () => { try { w?.close(); } catch { /* gone */ } },
+  };
+}
+
+// Marked as posted (or not) by hand: on one account (pl, acc), or for the video itself (posted another way).
+function markPosted(r, pl, acc, posted) {
+  const who = pl ? accLabel(pl, acc) : "";
+  if (!posted) {
+    if (!confirm(pl ? `Mark it as not posted on ${who}? Only if it isn't there (or was deleted): it can then be uploaded again.` : "Take away the mark that it was posted?")) return;
+    const d = pl ? call("POST", `reels/${r.id}/publish/${pl}/${acc}/mark`, { posted: false }) : call("POST", `reels/${r.id}`, { posted: null });
+    d.then(() => toast("Marked as not posted")).catch(() => {});
+    return;
+  }
+  modal(`<h2>Mark as posted${pl ? ` on ${esc(who)}` : ""}</h2><div class="muted" style="font-size:13px">${pl ? `For a post you made on ${esc(PLAT[pl].name)} yourself: the studio won't offer to upload it there again.` : "For a post made another way (another app, account or site): lists and filters count it as posted."}</div>
+    ${pl ? "" : `<label>Where <span class="muted" style="font-weight:400">optional</span></label><input name="where" maxlength="60" placeholder="e.g. TikTok, a friend's channel">`}
+    <label>Link to the post <span class="muted" style="font-weight:400">optional</span></label><input name="url" type="url" maxlength="500" placeholder="https://…">
+    <div class="row" style="margin-top:16px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Mark as posted</button></div>`,
+  async (fd) => {
+    const url = String(fd.get("url") || "").trim(), where = String(fd.get("where") || "").trim();
+    const d = await (pl ? call("POST", `reels/${r.id}/publish/${pl}/${acc}/mark`, { posted: true, url }) : call("POST", `reels/${r.id}`, { posted: { where, url } })).catch(() => null);
+    if (!d) return false;
+    toast("Marked as posted");
+  });
+}

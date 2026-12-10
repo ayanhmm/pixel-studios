@@ -1,4 +1,4 @@
-// 🎨 Drawing desk: an add-on of Pixel Studios (2026-12-03). Loaded by the studio's page after app.js when this folder is
+// 🎨 Drawing desk: an add-on of Pixel Studios (2026-12-03). Loaded by the studio's page after its own scripts when this folder is
 // in Pixel Studios/user-additional-features/ (it uses the page's helpers: modal, call, $, esc, movesPanel…), or by
 // the same page on its own (start.sh, which runs a private studio showing only the desk). Build an SVG (skeletons: simple and jointed characters, held items),
 // draw a character, a scene or an object layer by layer, Edit → Drawing desk, expressions, variants drawn on it.

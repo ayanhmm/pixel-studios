@@ -1,0 +1,126 @@
+// Pixel Studios front end: plain JS, no build step.
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+// A link's address for href: only web (http, https), mail and the studio's own (/…, #…) addresses; anything else
+// (javascript:, data:…) becomes "#" (code review 2026-12-02 #9: addresses from Openverse and Commons went in as given)
+const safeHref = (u) => { const t = String(u ?? "").trim(); return esc(/^(https?:\/\/|mailto:|\/(?!\/)|#)/i.test(t) ? t : "#"); };
+// (code review 2026-12-08 #47) a link to an outside site whose address is in a settings.txt (an add-on's, given in S.config): its host as the words
+const outLink = (u) => { try { return `<a href="${safeHref(u)}" target="_blank" rel="noopener" class="small">${esc(new URL(u).host)} ↗</a>`; } catch { return ""; } };
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let S = { sites: [], projects: [], reels: [], connections: {}, config: {} };
+// Connections (2026-11-29): three groups along the top (Video based, Image based, Audio based), each with its sections as
+// sub-tabs. [group, label, icon, [[page, address, label, kind of site, medium (scorers and removers), icon]]]. Addresses:
+// /connections/<group>/<section>; the older one-part ones (/connections/video, /connections/scoring…) still open.
+const CONN_GROUPS = [
+  ["video", "Video based", "video-sites", [["sites", "generation", "Generation", "video", "", "video-sites"], ["clip-sites", "clipping", "Clipping", "clipping", "", "video-clipping"],
+    ["render-sites", "renderers", "Renderers", "render", "", "video-sites"], ["score-video", "scoring", "Scoring", "scoring", "video", "scoring"], ["bg-video", "background-removal", "Background removal", "background-removal", "video", "background-removal"]]],
+  ["image", "Image based", "images", [["images", "generation", "Generation", "images", "", "images"], ["score-sites", "scoring", "Scoring", "scoring", "image", "scoring"],
+    ["bg-sites", "background-removal", "Background removal", "background-removal", "image", "background-removal"]]],
+  ["audio", "Audio based", "audio", [["audio", "generation", "Generation", "audio", "", "audio"], ["cap-sites", "captions", "Captions", "captions", "", "captions"],
+    ["score-audio", "scoring", "Scoring", "scoring", "audio", "scoring"]]]];   // (add-ons add groups of their own: addOnConnGroup)
+const CONN_PAGE = {};
+CONN_GROUPS.forEach(([g, gl, gic, subs]) => subs.forEach(([pg, sub, l, kind, medium, ic]) => { CONN_PAGE[pg] = { group: g, groupLabel: gl, groupIcon: gic, sub, label: l, kind, medium, icon: ic }; }));
+const CONN_ADDR = Object.fromEntries(Object.entries(CONN_PAGE).map(([pg, x]) => [pg, `${x.group}/${x.sub}`]));
+const ADDR_CONN = { ...Object.fromEntries(Object.entries(CONN_ADDR).map(([k, v]) => [v, k])),
+  video: "sites", clipping: "clip-sites", captions: "cap-sites", audio: "audio", images: "images", image: "images", scoring: "score-sites", "background-removal": "bg-sites", render: "render-sites" };   // older addresses
+let view = parseHash();
+// Page choices only (sorting, filters, folded groups, theme). Carried over from the app's old name once.
+const prefs = JSON.parse(localStorage.getItem("pixelstudios-prefs") || localStorage.getItem("reelstudio-prefs") || "{}");
+const savePrefs = () => localStorage.setItem("pixelstudios-prefs", JSON.stringify(prefs));
+// Every collapsible section starts closed. What you open stays open only while you're on that page: changing page,
+// closing or reloading closes them all again. So open/closed is kept in memory, never saved.
+if ("folded" in prefs || "sideOpen" in prefs || "sideClosed" in prefs || "foldsVersion" in prefs) {
+  delete prefs.folded; delete prefs.sideClosed; delete prefs.sideOpen; delete prefs.foldsVersion; savePrefs();
+}
+const FOLD_STATE = {};   // card or clip -> closed?, for the page on screen
+const SIDE_OPEN = {};    // left-menu groups and folders you opened (until a reload)
+const openDetails = new Set();   // which "Edit details" boxes are open, kept across re-renders
+
+// Pages have plain addresses: /home, /inbox, /<project>/<video>. Old "#/…" links still work (they're turned into these).
+if (location.hash.startsWith("#/")) { history.replaceState(null, "", "/" + location.hash.slice(2)); view = parseHash(); }
+// Connections' sections and Catalog's tabs have addresses named as on screen: /connections/video, /catalog/images…
+// (inside, the pages keep short ids: "sites", "templates"…). Older addresses (/sites, /templates/images) still open.
+function addr(a, b = "") {   // a page (and its sub-page) → its address
+  if (CONN_ADDR[a] && !b) return `/connections/${CONN_ADDR[a]}`;
+  if (a === "templates") return `/catalog${b ? "/" + encodeURIComponent(b === "motion" ? "motion-instructions" : b) : ""}`;
+  return `/${encodeURIComponent(a)}${b ? "/" + encodeURIComponent(b) : ""}`;
+}
+function parseHash() {
+  const [, a = "", b = "", c = ""] = location.pathname.split("/").map((x) => decodeURIComponent(x));
+  if (a === "connections") return { page: ADDR_CONN[c ? `${b}/${c}` : b] || ADDR_CONN[b] || "sites", reelId: "" };
+  if (a === "catalog") return { page: "templates", reelId: b === "motion-instructions" ? "motion" : b };
+  if ((CONN_ADDR[a] && !b) || a === "templates") { history.replaceState(null, "", addr(a, b)); return parseHash(); }   // an older address
+  return { page: a, reelId: b };
+}
+function go(a, b = "") {
+  if (a === "connections" || a === "catalog") { history.pushState(null, "", `/${a}${b ? "/" + b.split("/").map(encodeURIComponent).join("/") : ""}`); view = parseHash(); window.scrollTo(0, 0); render(); return; }
+  const to = addr(a, b);
+  if (location.pathname !== to) history.pushState(null, "", to);
+  view = parseHash();
+  window.scrollTo(0, 0);
+  render();
+}
+window.addEventListener("popstate", () => { view = parseHash(); render(); });
+// Links inside the app (href="/inbox") change the page without reloading it.
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a[href^='/']");
+  if (!a || a.target || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+  const href = a.getAttribute("href");
+  if (/^\/(api|user-data|intro)\b/.test(href) || /\.[a-z0-9]{2,5}(\?|#|$)/i.test(href)) return;   // files and the intro page load normally
+  e.preventDefault();
+  if (a.closest("#modal")) $("#modal").close();
+  const [, x = "", ...rest] = href.split("#")[0].split("/");
+  go(decodeURIComponent(x), rest.map(decodeURIComponent).join("/"));
+});
+
+async function call(method, path, body, extraHeaders = {}) {
+  const opts = { method, headers: { ...extraHeaders } };
+  if (body instanceof Blob) opts.body = body;
+  else if (body !== undefined) { opts.body = JSON.stringify(body); opts.headers["Content-Type"] = "application/json"; }
+  let res;
+  try { res = await fetch("/api/" + path, opts); }
+  catch (e) { S.offline = true; renderAlerts(); showError("Pixel Studios didn't answer, so that wasn't done. Is it still running?", { method, path, status: "no answer", answer: String(e?.message || e) }); throw new Error("offline"); }
+  const raw = await res.text().catch(() => ""), data = (() => { try { return JSON.parse(raw); } catch { return {}; } })();
+  if (!res.ok) { showError(data.error || `Something went wrong (error ${res.status}).`, { method, path, status: res.status, answer: raw }); throw new Error(data.error); }
+  await refresh(true);
+  return data;
+}
+
+// Floating labels, pop-ups and messages go on the browser's top layer, so they show over an open pop-up (a <dialog>) too.
+function onTop(el) {
+  if (!el.popover) el.popover = "manual";
+  try { if (el.matches(":popover-open")) el.hidePopover(); el.showPopover(); } catch { /* an older browser: z-index still works outside pop-ups */ }
+}
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg; onTop(t); t.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+// ---- shared: use these, don't copy. For the studio's page and its add-ons' pages alike. Sending a file: upload,
+// onFiles. Dragging: pointerDrag. Letting a sound or video go: dropMedia. Elsewhere: copyText / copyToast (copying),
+// openSite / okAtLimit (a connection's website and its limit), emptyBox / nothingFound (nothing to show), fmtWhen
+// (a date with its time), edgeNum (a crop edge), catalogNav / importNav (those menus), tabBar (tabs).
+// A file sent as it is, with its name.
+const upload = (path, file, name = file.name) => call("POST", path, file, { "X-Filename": encodeURIComponent(name) });
+// A file input: run(files) when files are picked in it; then it's emptied, so picking the same file again works.
+function onFiles(input, run) {
+  if (input) input.onchange = async () => { try { await run([...input.files]); } finally { input.value = ""; } };
+}
+// Dragging, from a pointerdown on el: the pointer is held there; onMove(event) as it moves, onEnd() when it's let go.
+function pointerDrag(el, e, onMove, onEnd) {
+  el.setPointerCapture(e.pointerId);
+  const up = () => { onEnd?.(); el.removeEventListener("pointermove", onMove); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); };
+  el.addEventListener("pointermove", onMove);
+  el.addEventListener("pointerup", up);
+  el.addEventListener("pointercancel", up);
+}
+// Stops a sound or a video and lets its file go (memory too); remove: takes it off the page as well.
+function dropMedia(el, remove = false) { if (!el) return; el.pause(); el.removeAttribute("src"); el.load(); if (remove) el.remove(); }
+
+// (an unsaved crop on a project page counts too, so a background redraw never undoes the box you just dragged)
+const typing = () => ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName) || $("#modal").open
+  || ($("#crop-save") && !$("#crop-save").disabled) || !!$(".clip-ed.editing") || !!$("#reel-look.dirty") || !!$("#snd-ed.dirty") || !!$("#proj-defaults.dirty") || !!$("#video-style.dirty") || !!$(".mark-ed.dirty") || !!$(".wm-page.dirty") || !!$(".tpl-page.dirty") || !!$("#modal[open] .bk-ed") || !!DRAG;
+// The page keeps a light outline of everything (GET /api/outline) and asks only "what changed since <rev>?".
+// Heavy parts (a video's clips, script and publish details; an idea's full notes) are fetched when shown: see reelFull / ideaFull.
+let REV = 0;

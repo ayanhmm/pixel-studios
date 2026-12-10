@@ -1,4 +1,4 @@
-// 🎞 Film editor: an add-on of Pixel Studios (2026-12-08, asked by Ayan). Loaded by the studio's page after app.js when
+// 🎞 Film editor: an add-on of Pixel Studios (2026-12-08, asked by Ayan). Loaded by the studio's page after its own scripts when
 // this folder is in Pixel Studios/user-additional-features/ (it uses the page's helpers: call, $, esc, toast, showError…).
 // On its own (start.sh) it's the same page, showing only /addon/film-editor: projects of any files from the Mac.
 // Post production for a studio video: its Final video → 🎞 Post production. A timeline like most video editors: the

@@ -55,7 +55,7 @@ def t_examples_kept(ctx):
 
 
 def t_page_checks(ctx):
-    """Code review 2026-12-02 #37: the page's own checks (static/selftest.js) in headless Chrome against this server:
+    """Code review 2026-12-02 #37: the page's own checks (static/selftest/) in headless Chrome against this server:
     keyboard menu entries, the cast's default places, number limits, names and labels, undo steps, every template
     drawing a scene, SVG written as XML. Skipped when Google Chrome isn't installed."""
     if not Path(CHROME).exists():
@@ -77,7 +77,7 @@ def t_page_checks(ctx):
     assert m, ("no page check results", r.stdout[-500:], r.stderr[-800:])
     res = json.loads(html.unescape(m.group(1)))
     bad = [x for x in res if not x["ok"]]
-    want = len(re.findall(r"^\s*await check\(", (ROOT / "static/selftest.js").read_text(), re.M)) + (1 if extra else 0)   # (code review 2026-12-08 #50) every check gave its result (+ the 3D one)
+    want = len(re.findall(r"^\s*await check\(", "\n".join(p.read_text() for p in sorted((ROOT / "static/selftest").glob("*.js"))), re.M)) + (1 if extra else 0)   # (code review 2026-12-08 #50) every check gave its result (+ the 3D one)
     assert len(res) == want and not bad, bad or (len(res), want, [x["name"] for x in res])
 
 

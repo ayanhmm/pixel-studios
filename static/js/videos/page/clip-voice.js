@@ -1,0 +1,203 @@
+// (2026-12-08) one list of the scene's voices: \`first\` is voice 1 (the scene's own, voiceBox), then the pieces after it
+function voiceMoreBox(r, c, first) {
+  const list = c.voice_more || [], auds = (S.audio || []).filter((a) => a.kind === "voice" || list.some((x) => x.audio === a.id));
+  const t = tplOf(c.template_effective), st = sceneParts(r, c)?.settings || {}, needs = t?.needs || { characters: 2 };
+  const words = (c.voice?.words || []).map((w) => w.word || w.text || "").filter(Boolean);
+  const groups = t ? sfxMoments(st, needs, words.length ? words : String(c.narration || "").split(/\s+/).filter(Boolean), variantMoments(r, c)) : [["The scene", [["start", "When the scene starts"]]]];   // not a template's: no moments to know (voiceChain)
+  const row = (x, k) => { const after = !x.start || x.start === "after", known = after || groups.some(([, xs]) => xs.some(([w]) => w === x.start));
+    return `<div class="vm-row" data-k="${k}"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
+      <span class="vm-n">${k + 2}</span>
+      <select class="vm-audio" aria-label="Its audio" style="width:auto;max-width:260px">${auds.some((a) => a.id === x.audio) ? "" : `<option value="" selected disabled>⚠ Its audio is gone (Recently deleted?)</option>`}${auds.map((a) => `<option value="${esc(a.id)}" ${a.id === x.audio ? "selected" : ""}>${esc(a.name)} · ${esc(secs(a.duration || 0))} s</option>`).join("")}</select>
+      <button type="button" class="mini-btn vm-play" data-tip="Listen" aria-label="Listen">▶</button><span class="grow"></span>
+      <button type="button" class="mini-btn vm-change" aria-pressed="${`${c.id}:${k}` in VM_WAY}" aria-label="Change this piece's voice" data-tip="${`${c.id}:${k}` in VM_WAY ? "Close" : "Change its voice: make it, upload one or record one"}">✎</button>
+      <button type="button" class="mini-btn vm-del" data-tip="Take this piece off" aria-label="Take this piece off">${ICON.cross}</button></div>
+      <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px">
+      <label class="act-l">Starts <select class="vm-start" aria-label="When it starts"><optgroup label="This voice"><option value="after" ${after ? "selected" : ""}>When the one before ends</option></optgroup>${known ? "" : `<option value="${esc(x.start)}" selected>${esc(x.start)}</option>`}${groups.map(([g, xs]) => `<optgroup label="${esc(g)}">${xs.map(([w, l]) => `<option value="${esc(w)}" ${w === x.start ? "selected" : ""}>${esc(l)}</option>`).join("")}</optgroup>`).join("")}</select></label>
+      <label class="mo-n">${after ? "gap" : "plus"} <input type="number" class="vm-off" min="${after ? 0 : -5}" max="30" step="0.1" value="${x.offset ?? 0}" style="width:70px"> s</label></div>
+      <input class="vm-text" maxlength="600" value="${esc(x.text || "")}" placeholder="What it says (for the captions; empty = the mouth only)" aria-label="What it says" style="margin-top:4px">
+      ${x.text && !x.words ? `<div class="muted" style="font-size:12px">Its words are spread over it (not timed).</div>` : ""}${vmWays(r, c, k, x)}</div>`; };
+  const draft = VM_DRAFT[c.id], draftRow = draft ? `<div class="vm-row" data-k="${list.length}" data-draft="1"><div class="row" style="gap:6px;align-items:center"><span class="vm-n">${list.length + 2}</span><b class="grow" style="font-size:13px">New voice piece</b>
+      <button type="button" class="mini-btn vm-undraft" data-tip="Don't add it" aria-label="Don't add it">${ICON.cross}</button></div>
+      <input class="vm-text" maxlength="600" value="${esc(draft.text || "")}" placeholder="What it says (to make it from, and for the captions)" aria-label="What it says" style="margin-top:4px">
+      <div class="muted" style="font-size:12px;margin-top:2px">Give it its voice: make it, upload it or record it. It starts when the one before ends (change that once it's added).</div>${vmWays(r, c, list.length, draft, true)}</div>` : "";
+  return `<div class="vm-box"><div class="vm-list">${first}${list.map(row).join("")}${draftRow}</div>
+    <div class="row" style="gap:6px;margin-top:6px;align-items:center">${list.length + (draft ? 1 : 0) < VM_MAX ? `<button type="button" class="ghost small vm-add" data-tip="Another voice after the scene's (up to ${VM_MAX}): one of your audios, or made, uploaded or recorded for it">＋ Another voice piece</button>` : ""} ${help("Other audios after the scene's voice: each one of your audios (Catalog → Audios, voiceovers first), starting when the one before ends (plus a gap) or at a moment of the scene (a word, someone coming in, an action ending…, plus seconds). Write what it says and its words are timed once (by the project's word-timing model, else spread over where it speaks), so the captions show it and the talking character's mouth follows it. With nothing written, only the mouth moves. The scene grows to fit them (unless you set its Length). They're mixed in when you compile the video.")}</div></div>`;
+}
+function wireVoiceMore(k) {
+  const { r, c, i, el } = k, path = `reels/${r.id}/clips/${c.id}/voice-more`;
+  const save = (now, what) => { KEEP_OPEN.add("cs-voice"); editStep(`${what} in ${clipLabel(c, i)}`, path, { pieces: now }, { pieces: voiceMoreList(c) }, pagePath(), false).catch(() => {}); };
+  const read = () => $$(".vm-row:not([data-draft]):not(.vo-main)", el).map((row) => { const start = $(".vm-start", row).value, off = Number($(".vm-off", row).value) || 0, text = $(".vm-text", row).value.trim();
+    return { audio: $(".vm-audio", row).value, start, ...(off ? { offset: Math.max(start === "after" ? 0 : -5, Math.min(30, off)) } : {}), ...(text ? { text } : {}) }; });
+  $(".vm-add", el)?.addEventListener("click", () => {   // (2026-12-08) a new piece starts as a draft: its words and the three ways (or pick one of your audios once it's added)
+    // (code review 2026-12-08 #20) never a scene's own voice or piece (they carry its clip): only a voiceover of yours
+    const auds = (S.audio || []).filter((a) => a.kind === "voice" && !a.clip && !a.reel), used = new Set([c.voice?.audio, ...(c.voice_more || []).map((x) => x.audio)]);
+    const a = auds.find((x) => !used.has(x.id));
+    if (a && !VM_DRAFT[c.id]) return save([...voiceMoreList(c), { audio: a.id, start: "after", offset: 0.3 }], "Added a voice piece");
+    VM_DRAFT[c.id] = { text: "" }; VM_WAY[`${c.id}:${(c.voice_more || []).length}`] = "generate"; KEEP_OPEN.add("cs-voice"); render();
+  });
+  $(".vm-undraft", el)?.addEventListener("click", () => { delete VM_DRAFT[c.id]; KEEP_OPEN.add("cs-voice"); render(); });
+  // a piece's audio from one of the three ways: the piece (or the draft, added now) speaks with it
+  const useAudio = (k, audio, text) => { const now = voiceMoreList(c), p = k < now.length ? { ...now[k], audio } : { audio, start: "after", offset: 0.3 };
+    if (text) p.text = text;
+    if (k >= now.length) delete VM_DRAFT[c.id];
+    delete VM_WAY[`${c.id}:${k}`];
+    save(k < now.length ? now.map((x, j) => j === k ? p : x) : [...now, p], k < now.length ? "Gave a voice piece a new voice" : "Added a voice piece"); };
+  $$(".vm-row:not(.vo-main)", el).forEach((row) => {
+    const k0 = Number(row.dataset.k), key = `${c.id}:${k0}`, words = () => $(".vm-text", row)?.value.trim() || "";
+    $(".vm-change", row)?.addEventListener("click", () => { if (key in VM_WAY) delete VM_WAY[key]; else VM_WAY[key] = ""; KEEP_OPEN.add("cs-voice"); render(); });
+    $$(".vm-way", row).forEach((b) => b.onclick = () => { VM_WAY[key] = VM_WAY[key] === b.dataset.w ? "" : b.dataset.w; if (row.dataset.draft) VM_DRAFT[c.id].text = words(); KEEP_OPEN.add("cs-voice"); render(); });
+    if (row.dataset.draft) $(".vm-text", row).oninput = (e) => { VM_DRAFT[c.id].text = e.target.value; };
+    $(".vm-make", row)?.addEventListener("click", async (e) => {
+      const text = words(); if (!text) return toast("Write what it says first: it's made from those words.");
+      const b = e.currentTarget; b.disabled = true; b.textContent = "Speaking…";
+      const d = await call("POST", `reels/${r.id}/clips/${c.id}/voice-more/speak`, { text, pick: $(".vm-pick", row)?.value || "" }).catch(() => null);
+      b.disabled = false; b.textContent = "✨ Make it from its words";
+      if (d?.audio) { toast(`Made: ${secs(d.audio.duration || 0)} s (kept in Catalog → Audios)`); useAudio(k0, d.audio.id, text); }
+    });
+    onFiles($(".vm-file", row), async ([f]) => {
+      if (!f) return;
+      toast(`Adding ${f.name}…`);
+      const a = await upload(`audio/upload?kind=voice&tags=${encodeURIComponent("uploaded voice")}&name=${encodeURIComponent(`${short(r.title, 40)} · ${f.name.replace(/\.[^.]*$/, "")}`)}`, f).catch(() => null);
+      if (a?.id) useAudio(k0, a.id, words());
+    });
+    $(".vm-studio", row)?.addEventListener("click", () => needAddOn("voice-studio")?.open({
+      title: `a voice piece of ${clipLabel(c, i)} in “${short(r.title)}”`, script: words(), target: null, name: `${short(r.title, 40)} · ${clipLabel(c, i)} voice piece`,
+      saved: (d) => { if (d?.audio?.id) useAudio(k0, d.audio.id, words()); },
+    }));
+  });
+  $$(".vm-row:not([data-draft]):not(.vo-main)", el).forEach((row) => {
+    const k0 = Number(row.dataset.k);
+    $(".vm-del", row).onclick = () => save(voiceMoreList(c).filter((_, j) => j !== k0), "Took a voice piece off");
+    $(".vm-play", row).onclick = (e) => { const a = (S.audio || []).find((x) => x.id === $(".vm-audio", row).value); if (a) playToggle("vm-" + c.id + "-" + k0, audUrl(a), { btn: e.currentTarget }); };
+    row.addEventListener("change", (e) => { if (e.target.closest(".vm-audio, .vm-start, .vm-off, .vm-text")) save(read(), "Changed a voice piece"); });
+  });
+}
+function wireClipVoice(k) {
+  const { r, c, i, base, el } = k;
+  wireVoiceMore(k);
+  $(".vo-pick", el)?.addEventListener("change", (e) => { KEEP_OPEN.add("cs-voice");
+    editStep(`Changed who speaks ${clipLabel(c, i)}`, base, { voice_pick: e.target.value }, { voice_pick: c.voice_pick || "" }, pagePath(), false).catch(() => {}); });
+  $(".vo-make", el)?.addEventListener("click", async (e) => {
+    const b = e.currentTarget; b.disabled = true; b.textContent = "Speaking…";
+    toast(`Making the voice of ${clipLabel(c, i)} on this Mac…`);
+    const d = await call("POST", `${base}/voice`, {}).catch(() => null);
+    b.disabled = false; b.textContent = d ? "🎙 Make it again" : (c.voice ? "🎙 Make it again" : "🎙 Make the voice");
+    if (d) toast(`${clipLabel(c, i)} has its voice: ${d.voice?.duration} s${d.voice?.words ? `, ${d.voice.words.length} words timed` : ""}`);
+  });
+  $(".vo-play", el)?.addEventListener("click", (e) => {
+    playToggle("vo-" + c.id, imgUrl(c.voice.file), { btn: e.currentTarget });
+  });
+  $$(".vo-kind", el).forEach((b) => b.onclick = () => { VO_KIND[c.id] = b.dataset.k; KEEP_OPEN.add("cs-voice"); render(); });
+  $(".vo-change", el)?.addEventListener("click", () => { if (VO_OPEN.has(c.id)) VO_OPEN.delete(c.id); else VO_OPEN.add(c.id); KEEP_OPEN.add("cs-voice"); render(); });
+  $(".vo-retime", el)?.addEventListener("click", async (e) => {   // its words timed again by the word-timing model
+    const b = e.currentTarget; b.disabled = true; b.textContent = "Timing…";
+    const d = await call("POST", `${base}/voice/retime`, {}).catch(() => null);
+    b.disabled = false; b.textContent = "⟳";
+    if (!d) return;
+    KEEP_OPEN.add("cs-voice");
+    toast(d.voice?.mismatch ? "Timed, but it says other words than the narration: see the note" : `${(d.voice?.words || []).length} words timed to the voice`);
+    staleReel(r.id); refresh(true);
+  });
+  $(".vo-useheard", el)?.addEventListener("click", () => {   // the narration made what the voice says (corrected first)
+    modal(`<h2>Use what it says as the narration</h2><div class="muted" style="font-size:13px">The subtitles show the narration, each word when it's said. Here's what the word timing heard (it can misspell, or write Hindi in another script): correct it, then save. The narration before is replaced.</div>
+      <label>Narration</label><textarea name="text" rows="5" maxlength="3000">${esc(c.voice?.heard || "")}</textarea>
+      <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Use it</button></div>`,
+    async (fd) => {
+      const text = String(fd.get("text") || "").trim();
+      if (!text) { toast("Write the narration."); return false; }
+      const was = { narration: c.narration || "", lines: c.lines || null };
+      const d = await act(`Made the narration of ${clipLabel(c, i)} what its voice says`, () => call("POST", `${base}/voice/use-heard`, { text }),
+        () => call("POST", base, was).then(() => call("POST", `${base}/voice/retime`, {}))).catch(() => null);
+      if (!d) return false;
+      KEEP_OPEN.add("cs-voice"); toast(`The narration is what it says now: ${(d.voice?.words || []).length} words timed`);
+      staleReel(r.id); refresh(true);
+    });
+  });
+  onFiles($(".vo-file", el), async ([f]) => {   // (2026-12-02) a voice from the Mac
+    if (!f) return;
+    const note = $(".vo-up-note", el); if (note) note.textContent = `Adding ${f.name} (timing its words)…`;
+    const was = c.voice ? JSON.parse(JSON.stringify(c.voice)) : null;
+    const d = await upload(`${base}/voice/upload?name=${encodeURIComponent(`${short(r.title, 40)} · ${f.name.replace(/\.[^.]*$/, "")}`)}`, f).catch(() => null);
+    if (!d) { if (note) note.textContent = ""; return; }
+    KEEP_OPEN.add("cs-voice"); VO_KIND[c.id] = "upload"; VO_OPEN.delete(c.id);
+    toast(`${clipLabel(c, i)} speaks with ${f.name}: ${secs(d.clip?.voice?.duration || 0)} s${d.clip?.voice?.words ? `, ${d.clip.voice.words.length} words timed` : ""}${was ? " (the voice before is in Recently deleted)" : ""}`);
+    staleReel(r.id); refresh(true);
+  });
+  $(".vo-edit", el)?.addEventListener("click", () => needAddOn("voice-studio")?.open({   // (2026-12-02) the voice it has, generated or not, in the studio
+    title: `${clipLabel(c, i)} of “${short(r.title)}”`, script: String(c.narration || "").trim() || (c.lines || []).map((x) => x.text || "").join("\n"),
+    target: { reel: r.id, clip: c.id }, name: `${short(r.title, 40)} · ${clipLabel(c, i)} voice (edited)`, start: c.voice?.audio ? [{ audio: c.voice.audio }] : [],
+    saved: () => { KEEP_OPEN.add("cs-voice"); VO_KIND[c.id] = "voiceover"; VO_OPEN.delete(c.id); staleReel(r.id); refresh(true); },
+  }));
+  $(".vo-studio", el)?.addEventListener("click", () => needAddOn("voice-studio")?.open({
+    title: `${clipLabel(c, i)} of “${short(r.title)}”`, script: String(c.narration || "").trim() || (c.lines || []).map((x) => x.text || "").join("\n"),
+    target: { reel: r.id, clip: c.id }, name: `${short(r.title, 40)} · ${clipLabel(c, i)} voiceover`,
+    start: c.voice?.source === "recording" && c.voice.audio ? [{ audio: c.voice.audio }] : [],
+    saved: () => { KEEP_OPEN.add("cs-voice"); VO_KIND[c.id] = "voiceover"; VO_OPEN.delete(c.id); staleReel(r.id); refresh(true); },
+  }));
+  $(".vo-lines", el)?.addEventListener("change", (e) => {
+    const lines = readLines(e.target.value);
+    editStep(`Changed the voice lines of ${clipLabel(c, i)}`, base, { lines: lines.length ? lines : null }, { lines: c.lines || null }, pagePath(), false).catch(() => {});
+  });
+  $(".vo-box [data-sc=intensity]", el)?.addEventListener("input", (e) => { $(".vo-int", el).textContent = e.target.value; });
+}
+// making its video: copying the scene's instructions, or the prompt for a video site
+function wireClipMaking(k) {
+  const { r, c, i, base, el } = k;
+  $(".c-spec", el)?.addEventListener("click", async () => {
+    if (!agentsOn()) return toast(NO_AGENT);
+    const spec = await call("GET", `${base}/template-spec`).catch(() => null);
+    if (!spec) return;
+    const sc = spec.scene || {}, f = spec.frame || {};
+    const items = ["characters", "places", "things"].flatMap((k) => (sc[k] || []).map((x) => `- ${k.slice(0, -1)}: ${x.name}${x.notes ? ` (${x.notes})` : ""}${x.picture ? ` [picture: ${x.picture}]` : ""}`));
+    const text = [`Scene for “${r.title}”: ${f.width}×${f.height}, ${f.fps} fps${sc.length_hint ? `, about ${sc.length_hint} s` : ""}`,
+      sc.visual && `Visual: ${sc.visual}`, sc.narration && `Narration (${sc.language || "language not set"}${sc.voice ? `, voice ${sc.voice}` : ""}): ${sc.narration}`,
+      sc.on_screen_text && `On-screen text: ${sc.on_screen_text}`, sc.camera_words && `Camera: ${sc.camera_words}`,
+      items.length && `In it:\n${items.join("\n")}`, "", spec.instructions || ""].filter((x) => x !== false && x !== undefined && x !== null && x !== 0).join("\n");
+    await copyToast(text.trim(), "Scene instructions copied", "Couldn't copy. Open Scene → Change the template… → Instructions for this scene, and copy it from there.");
+  });
+  $(".c-go", el)?.addEventListener("click", async () => {
+    const site = clipMaker(c, siteOf(reelProject(r)?.site)).site;
+    if (!okAtLimit(site)) return;
+    const latest = await call("POST", base, { prompt: $(".c-prompt", el).value });
+    await copyToast(latest.full_prompt, "Prompt copied. Paste it into " + site.name, "Couldn't copy. Select the grey prompt text and copy it.");
+    openSite(site);
+    await call("POST", `${base}/await`);
+  });
+  $(".c-cancel", el)?.addEventListener("click", () => call("POST", `${base}/cancel`));
+}
+// its own crop and watermark, and exporting it
+function wireClipCrop(k) {
+  const { r, c, i, base, el } = k;
+  const ced = $(".clip-ed", el);
+  if (ced) {
+    const editing = (on) => {
+      ced.classList.toggle("editing", on);
+      $(".c-cropsave", ced).hidden = $(".c-cropcancel", ced).hidden = !on;
+      $(".c-cropedit", ced).hidden = on;
+    };
+    let cropDirty = false, brandDirty = false;
+    wireCrop(ced, () => { cropDirty = true; });
+    const panel = $(".clip-brand .brand-panel", ced);
+    const inherited = brandOf(reelProject(r), r, null);
+    drawBrand(ced, brandOf(reelProject(r), r, c), false);
+    const now = () => Object.fromEntries(EDGES.map((k) => [k, Number($(`[data-edge=${k}]`, ced).value) || 0]));
+    $(".c-cropedit", ced).onclick = () => {
+      editing(true);
+      $(".clip-brand", ced).hidden = false;
+      wireBrandPanel(panel, ced, c.brand, inherited, () => { brandDirty = true; });
+    };
+    $(".c-cropcancel", ced).onclick = () => { editing(false); render(); };
+    $(".c-cropsave", ced).onclick = () => {
+      editing(false);
+      const body = {}, was = {};
+      if (cropDirty) { body.crop = now(); was.crop = c.crop || null; }
+      if (brandDirty) { body.brand = panel.value() ?? null; was.brand = c.brand ?? null; }
+      if (!Object.keys(body).length) return render();
+      editStep(`Changed clip ${i + 1}'s ${Object.keys(body).map((k) => k === "crop" ? "crop" : "watermark").join(" and ")} in “${short(r.title)}”`, base, body, was, pagePath(), false)
+        .then(() => toast("Saved. Rebuild to use it.")).catch(() => {});
+    };
+    $(".c-cropreset", ced)?.addEventListener("click", () => editStep(`Gave clip ${i + 1} of “${short(r.title)}” the video's crop and watermark again`, base,
+      { crop: null, ...brandField(null) }, { crop: c.crop ?? null, ...brandField(c.brand) }, pagePath(), false).catch(() => {}));
+
+  }
+}

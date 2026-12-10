@@ -1,0 +1,129 @@
+// ---- Catalog → Images: your pictures (user-data/media/images/library/), for thumbnails
+// ------------------------------------------------------------ Pickers in a pop-up (images, audio) and the tag editor
+// pickDialog: the one "pick something" pop-up the pickers below share. A title, then `body` (its search box marked
+// data-pk-q, its filter buttons data-<filter.attr>, its list's element data-pk-list), and `foot` (its buttons). Searching
+// uses searchWords ("-word" or "not word" leaves things out) over text(x); a filter button keeps the items filter.match
+// says. draw(items, ctx) draws the list's inside (empty: when there are no items at all). A click on an element with
+// data-<key> picks it: pick(id, event, ctx), else it's the answer; a button marked data-pk-none answers "".
+// multi: the ticked ids to start with (each item a checkbox with its id as value, drawn ticked when ctx.chosen has it);
+// Done answers with the ticked ids. Resolves with the answer, or null when closed.
+function pickDialog({ title, body, foot, items = [], text = () => "", draw = null, empty = "", filter = null, key = "", pick = null, multi = null, onChange = null, onDone = null }) {
+  return new Promise((resolve) => {
+    let done = false, q = "", f = "", result = null;
+    const m = $("#modal"), chosen = multi ? new Set(multi) : null;
+    const finish = (v) => { if (done) return; done = true; onDone?.(); resolve(v); if (m.open) m.close(); };
+    // answered once the pop-up has closed (e.g. its picture without its background, made first): got() resolves the answer
+    const later = (got) => { done = true; m.addEventListener("close", () => got().then(resolve), { once: true }); m.close(); };
+    const ctx = { finish, later, chosen };
+    const shown = () => items.filter((x) => (!f || filter.match(x, f)) && wordsMatch(q, text(x)));
+    const list = () => { if (!draw) return ""; if (!items.length) return empty; const xs = shown(), html = draw(xs, ctx); return xs.length || html.includes(NOTHING) ? html : html + nothingLine(); };
+    modal(`<h2>${esc(title)}</h2>${body(list())}${foot}`,
+      multi ? () => { result = items.map((x) => x.id).filter((id) => chosen.has(id)); return true; } : () => {},
+      { cls: "wide", nodirty: true, onClose: () => finish(result) });
+    const root = $("#modal-body"), box = $("[data-pk-list]", root), redraw = () => { box.innerHTML = list(); };
+    const qIn = $("[data-pk-q]", root);
+    if (qIn) { qIn.oninput = (e) => { q = e.target.value.trim().toLowerCase(); redraw(); }; setTimeout(() => qIn.focus(), 0); }
+    if (filter) $$(`[data-${filter.attr}]`, root).forEach((b) => b.onclick = () => { f = b.getAttribute(`data-${filter.attr}`); $$(`[data-${filter.attr}]`, root).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); redraw(); });
+    $("[data-pk-none]", root)?.addEventListener("click", () => finish(""));
+    if (chosen) { (box || root).addEventListener("change", (e) => { const c = e.target.closest("input[type=checkbox][value]"); if (c) { if (c.checked) chosen.add(c.value); else chosen.delete(c.value); } onChange?.(ctx); }); onChange?.(ctx); }
+    if (key) (box || root).addEventListener("click", (e) => {
+      const c = e.target.closest(`[data-${key}]`);
+      if (c) pick ? pick(c.getAttribute(`data-${key}`), e, ctx) : finish(c.getAttribute(`data-${key}`));
+    });
+  });
+}
+// pickImage: your images as cards in a pop-up (search, tag filter; ones tagged with `kind` first). Resolves with the
+// chosen image id, "" for the none option, or null when closed.
+// only: the ids of the only images to offer (a scene's Images tab: the project's and video's); onlyEmpty: what to say when there are none.
+function pickImage({ title = "Choose one of your images", kind = "", noneLabel = "", only = null, onlyEmpty = "" } = {}) {
+  const all = (S.images || []).filter((x) => !x.hidden && (!only || only.includes(x.id))), tags = [...new Set(all.flatMap((x) => x.tags || []))].sort();
+  const prop = kind === "thing" || kind === "character";   // a prop: a picture with a background is marked
+  const card = (x) => `<button type="button" class="ip-card ${x.kind === "svg" ? "is-svg" : ""}" data-ip="${esc(x.id)}" data-tip="${esc(x.name)}${prop && x.transparent === false ? ": it has a background, so it shows as a box (a picture without one fits a thing or character better)" : ""}"><img src="/${esc(x.url)}" alt="" loading="lazy"><span class="ip-name">${x.rig ? "🦴 " : x.kind === "lottie" ? (x.fit?.blank >= 0.25 ? "⚠ ▶ " : "▶ ") : ""}${esc(x.name)}</span>${prop && x.transparent === false ? `<span class="ip-bg">has background</span>` : ""}</button>`;
+  return pickDialog({ title, items: all, text: mediaText, filter: { attr: "ipt", match: (x, t) => (x.tags || []).includes(t) }, key: "ip",
+    draw: (ok) => {
+      const first = kind ? ok.filter((x) => (x.tags || []).includes(kind)) : [], rest = ok.filter((x) => !first.includes(x));
+      return (first.length ? `<div class="im-sec">Tagged ${esc(kind)}</div><div class="ip-grid">${first.map(card).join("")}</div>` : "")
+        + (rest.length ? `${first.length ? `<div class="im-sec">Others</div>` : ""}<div class="ip-grid">${rest.map(card).join("")}</div>` : "")
+        + (ok.length ? "" : emptyBox());
+    },
+    empty: `<div class="empty">${esc(only ? onlyEmpty || "None to choose from." : "No images yet: add some in Catalog → Images.")}</div>`,
+    body: (list) => `
+      <div class="row" style="gap:8px;margin-top:6px"><input id="ip-q" data-pk-q placeholder="Search names, descriptions, aliases, tags…" style="flex:1">
+        <label class="check" style="margin:0" data-tip="Use it without its background (a prop). Its copy without one is used; with none yet, you're asked how to remove it."><input type="checkbox" id="ip-nobg" ${prop ? "checked" : ""}> Without its background</label>
+        ${noneLabel ? `<button type="button" class="ghost small" id="ip-none" data-pk-none>${esc(noneLabel)}</button>` : ""}<a href="/catalog/images" class="small">Add images ↗</a></div>
+      ${tags.length ? `<div class="im-tagbar">${tagFind(tags.length)}<button type="button" class="tog" data-ipt="" aria-pressed="true">All</button>${tags.map((t) => `<button type="button" class="tog" data-ipt="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join("")}</div>` : ""}
+      <div id="ip-list" class="ip-list" data-pk-list>${list}</div>`,
+    foot: `<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`,
+    // without its background: its cut-out (made now if needed), once this pop-up has closed
+    pick: (id, e, ctx) => $("#ip-nobg").checked ? ctx.later(() => noBgOf(id)) : ctx.finish(id) });
+}
+// pickAudio: your audio as cards (▶ to listen first), filter by kind. Resolves with the id, or null.
+function pickAudio({ title = "Choose a sound" } = {}) {
+  const all = (S.audio || []).filter((a) => !a.hidden);
+  return pickDialog({ title, items: all, text: (a) => `${a.name} ${a.note || ""} ${a.creator || ""}`, filter: { attr: "apk", match: (a, k) => (a.kind || "music") === k }, key: "ap",
+    draw: (ok) => ok.length ? `<div class="card-grid au-grid">${ok.map((a) => { const [ic, kn] = audKind(a); return `<div class="au-card ap-card" data-ap="${esc(a.id)}">
+          <div class="au-top"><button type="button" class="au-play ap-play" aria-label="Listen">▶</button>
+            <div class="grow" style="min-width:0"><div class="au-title">${esc(a.name)}</div><div class="muted au-sub">${ic} ${kn} · ${secs(a.duration)} s${a.license ? ` · ${esc(a.license.toUpperCase())}` : ""}</div></div>
+            <button type="button" class="small ap-use">Use</button></div></div>`; }).join("")}</div>` : emptyBox(),
+    empty: `<div class="empty">No audio yet: add some in Catalog → Audios.</div>`,
+    body: (list) => `
+      <div class="row" style="gap:8px;margin-top:6px"><input id="ap-q" data-pk-q placeholder="Search…" style="flex:1"><a href="/catalog/audios" class="small">Add audio ↗</a></div>
+      <div class="im-tagbar">${[["", "All"], ["music", "🎵 Music"], ["voice", "🎙 Voiceovers"], ["effect", "🔊 Effects"]].map(([k, l]) => `<button type="button" class="tog" data-apk="${k}" aria-pressed="${k === ""}">${l}</button>`).join("")}</div>
+      <div id="ap-list" style="margin-top:8px" data-pk-list>${list}</div>`,
+    foot: `<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`,
+    onDone: () => listenStop("pick"),
+    pick: (id, e, ctx) => {
+      const a = all.find((x) => x.id === id), play = e.target.closest(".ap-play");
+      if (!play) return ctx.finish(id);
+      playToggle(a.id, audUrl(a), { btn: play, group: $$(".ap-play", $("#modal-body")), tag: "pick" });   // listen first (one at a time)
+    } });
+}
+// The tag editor: tags as chips, a box to type a new one (Enter or comma adds it; Backspace on an empty box takes the
+// last one off), and suggestions (common tags and the ones already used) that add themselves when clicked. The tags go
+// in a hidden field `name`, comma-separated.
+const knownTags = () => [...new Set([...IMG_TAGS, ...(S.images || []).flatMap((x) => x.tags || [])])].sort();
+function tagEditor(name, value = "") {
+  const tags = String(value || "").split(",").map((t) => t.trim().toLowerCase()).filter(Boolean);
+  return `<div class="tag-ed" data-tag-ed><span class="tag-chips">${tags.map((t) => `<span class="tag-chip" data-t="${esc(t)}">${esc(t)}<button type="button" aria-label="Remove ${esc(t)}">×</button></span>`).join("")}</span>
+      <input class="tag-in" placeholder="Add a tag, then Enter…" maxlength="30" aria-label="Add a tag"><input type="hidden" name="${esc(name)}" value="${esc(tags.join(", "))}"></div>
+    <div class="tag-sugs"></div>`;
+}
+function wireTagEditors(root, known = knownTags) {
+  $$("[data-tag-ed]", root).forEach((ed) => {
+    const inp = $(".tag-in", ed), hidden = $("input[type=hidden]", ed), sugs = ed.nextElementSibling;
+    const cur = () => $$(".tag-chip", ed).map((c) => c.dataset.t);
+    const sync = () => { hidden.value = cur().join(", "); hidden.dispatchEvent(new Event("input", { bubbles: true })); drawSugs(); };
+    const add = (t) => {
+      t = String(t || "").trim().toLowerCase().replace(/\s+/g, " ").replace(/,/g, "");
+      if (!t || cur().includes(t)) return;
+      if (t.length > 30 || cur().length >= 12) { toast("At most 12 tags, each at most 30 characters."); return; }
+      $(".tag-chips", ed).insertAdjacentHTML("beforeend", `<span class="tag-chip" data-t="${esc(t)}">${esc(t)}<button type="button" aria-label="Remove ${esc(t)}">×</button></span>`);
+      sync();
+    };
+    const drawSugs = () => {
+      const typed = inp.value.trim().toLowerCase(), have = cur();
+      const list = known().filter((t) => !have.includes(t) && (!typed || t.includes(typed))).slice(0, 18);
+      sugs.innerHTML = list.map((t) => `<button type="button" class="tag-sug" data-sug="${esc(t)}">+ ${esc(t)}</button>`).join("")
+        + (typed && !known().includes(typed) && !have.includes(typed) ? `<button type="button" class="tag-sug new" data-sug="${esc(typed)}">+ “${esc(typed)}” (new)</button>` : "");
+    };
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === ",") { e.preventDefault(); add(inp.value); inp.value = ""; drawSugs(); }
+      else if (e.key === "Backspace" && !inp.value) { $$(".tag-chip", ed).at(-1)?.remove(); sync(); }
+    });
+    inp.addEventListener("input", (e) => { e.stopPropagation(); if (inp.value.includes(",")) { inp.value.split(",").forEach(add); inp.value = ""; } drawSugs(); });
+    inp.addEventListener("blur", () => { if (inp.value.trim()) { add(inp.value); inp.value = ""; } });
+    ed.addEventListener("click", (e) => { const x = e.target.closest(".tag-chip button"); if (x) { x.parentElement.remove(); sync(); } else if (e.target === ed) inp.focus(); });
+    sugs.addEventListener("click", (e) => { const s = e.target.closest("[data-sug]"); if (s) { add(s.dataset.sug); inp.value = ""; drawSugs(); inp.focus(); } });
+    drawSugs();
+  });
+}
+
+// Your images (Catalog → Images: one library). Two sections: pictures, and SVG and
+// code images (drawn in code: uploaded .svg files or pasted SVG code; a rigged one is a character that can talk, blink
+// and move). Every image can have tags (character, place, thing…), and the bar above filters by tag.
+const IMG_TAGS = ["character", "place", "thing", "person", "kid", "elder", "animal", "vehicle", "building", "nature", "city", "village",
+  "space", "sky", "sea", "night", "day", "indoor", "outdoor", "science", "food", "prop", "background", "rigged"];
+// A dropdown that filters a list to one tag (images, audio, templates, Template blocks): automatic tags (what a thing
+// is, yours or built in, what a template needs) and your own. TAGF[key] = the tag picked ("" = all); it folds again after
+// picking. tagsOf(x) = all of a thing's tags.
+const TAGF = {}, TAGF_OPEN = {};

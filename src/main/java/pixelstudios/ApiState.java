@@ -34,10 +34,10 @@ public final class ApiState {
         return reels;
     }
 
-    /** When the page's code last changed (static/app.js and static/js/): an open page that loaded older code offers to reload. */
+    /** When the page's code last changed (static/js/): an open page that loaded older code offers to reload. */
     static long pageVersion() {
         long newest = 0;
-        for (Path root : List.of(Config.STATIC.resolve("app.js"), Config.STATIC.resolve("js"))) {
+        for (Path root : List.of(Config.STATIC.resolve("js"))) {
             if (!Files.exists(root)) continue;
             try (var files = Files.walk(root)) {
                 for (Path f : files.filter(Files::isRegularFile).toList()) newest = Math.max(newest, Files.getLastModifiedTime(f).toMillis());
