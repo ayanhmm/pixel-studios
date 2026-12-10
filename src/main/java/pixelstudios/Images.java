@@ -1,5 +1,7 @@
 package pixelstudios;
 
+import pixelstudios.config.Config;
+import pixelstudios.util.U;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -10,10 +12,10 @@ import java.util.Set;
 
 /** Pictures the user adds (project pictures, Idea Board pictures), kept in user-data/media/images/.
  *  Resized with macOS's built-in sips, which also reads HEIC and WebP; PNGs stay PNG (transparency), the rest become JPEG. */
-final class Images {
+public final class Images {
     private Images() {}
 
-    static final Set<String> EXT = Set.of(".jpg", ".jpeg", ".png", ".gif", ".webp", ".heic", ".heif", ".tif", ".tiff", ".bmp", ".svg");
+    public static final Set<String> EXT = Set.of(".jpg", ".jpeg", ".png", ".gif", ".webp", ".heic", ".heif", ".tif", ".tiff", ".bmp", ".svg");
     static final Set<String> SERVED = Set.of(".jpg", ".jpeg", ".png", ".svg");
     static final int SVG_MAX = 2_000_000;
 

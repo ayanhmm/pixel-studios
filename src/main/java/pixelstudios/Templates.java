@@ -1,5 +1,7 @@
 package pixelstudios;
 
+import pixelstudios.config.Config;
+import pixelstudios.util.U;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -24,7 +26,7 @@ import java.util.Map;
  * and choose its own, and its own {@code sound} block over the template's; a scene picks a {@code template} and may
  * change parts of it ({@code overrides: {kind: block id}}).
  */
-final class Templates {
+public final class Templates {
     private Templates() {}
 
     static final List<String> SLOTS = List.of("layout", "background", "character", "things", "big_text", "captions", "camera", "transition", "sound");
@@ -66,7 +68,7 @@ final class Templates {
         if (added) t.put("slots", slots);
     }
 
-    static synchronized void reload() { loaded = false; MY_BLOCKS.clear(); MY_TEMPLATES.clear(); TAGS = null; load(); }
+    public static synchronized void reload() { loaded = false; MY_BLOCKS.clear(); MY_TEMPLATES.clear(); TAGS = null; load(); }
 
     // ------------------------------------------------------------ the owner's tags on templates and blocks (built-in ones too)
     // user-data/templates/tags.json = {template or block id: [tag, ...]}, filtered by in Catalog → Templates / Motion Instructions.

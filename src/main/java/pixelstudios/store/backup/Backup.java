@@ -1,5 +1,7 @@
-package pixelstudios;
+package pixelstudios.store.backup;
 
+import pixelstudios.Api;
+import pixelstudios.Layout;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -49,7 +51,7 @@ import javax.crypto.spec.SecretKeySpec;
  *                      (key from the owner's passphrase, PBKDF2-HMAC-SHA256). Their bytes are copied, never read.
  * </pre>
  */
-final class Backup {
+public final class Backup {
     private Backup() {}
 
     static final int ITERATIONS = 210_000;
@@ -68,7 +70,7 @@ final class Backup {
 
     static Path incomingDir() { return exportsDir().resolve(".incoming"); }
 
-    static Api.Resp route(Api.Req q) throws IOException {
+    public static Api.Resp route(Api.Req q) throws IOException {
         List<String> p = q.parts();
         if (p.size() != 2 || !p.get(0).equals("backup") || !q.method().equals("POST")) return null;
         BackupInspect.cleanIncoming();

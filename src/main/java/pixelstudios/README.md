@@ -5,7 +5,7 @@
 | Area | Classes |
 |---|---|
 | Routes | `Api` (dispatch), `ApiState`, `StudioRoutes`, `SiteRoutes`, `ProjectRoutes`, `ProjectChecks`, `ReelRoutes` |
-| Files on disk | `Store`, `Store…`, `Layout`, `Bin`, `Backup…` |
+| Files on disk | `Store`, `Store…`, `Layout`, `Bin`, `store/backup/` |
 | Videos | `Model`, `Clips`, `ClipNames`, `ToProject`, `Cards`, `Story`, `Reviews`, `Watcher`, `Captions` |
 | Building | `Builds`, `Builder`, `BuildPlan`, `Progress`, `Media`, `AudioMix`, `Overlaps`, `SceneRenderer` |
 | Scenes and templates | `Scenes`, `Facing`, `Template…`, `SceneElementFields`, `Movements`, `Poses`, `Aspects` |
@@ -13,6 +13,6 @@
 | Import | `Import…`, `ProjectImport` |
 | Catalog | `Library…`, `Media…`, `CardLibrary`, `Images`, `Videos`, `Variants`, `Transparency`, `Cutout`, `Scores`, `Generate`, `Ideas` |
 | Connections | `Sites`, `LocalModels`, `Model…` |
-| Instructions | `Instructions`, `Styles`, `Guides` |
+| Instructions | `instructions/` |
 | Accounts, branding | `Accounts`, `Posts`, `Brand`, `Extras` |
-| Shared | `Config`, `U`, `Json`, `Net`, `Fonts`, `AddOns` |
+| Shared | `util/`, `config/`, `AddOns` |

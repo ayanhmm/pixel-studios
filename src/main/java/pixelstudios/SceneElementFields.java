@@ -1,5 +1,8 @@
 package pixelstudios;
 
+import pixelstudios.instructions.Instructions;
+import pixelstudios.instructions.Styles;
+import pixelstudios.util.U;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;

@@ -1,5 +1,9 @@
-package pixelstudios;
+package pixelstudios.instructions;
 
+import pixelstudios.Api;
+import pixelstudios.CardLibrary;
+import pixelstudios.Store;
+import pixelstudios.util.U;
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -18,11 +22,11 @@ import java.util.Map;
  * /instructions {id?, title, text, enabled?, group?, by?, project?}; POST /instructions/&lt;id&gt;; DELETE
  * /instructions/&lt;id&gt;; topics and samples as in CardLibrary.
  */
-final class Instructions {
+public final class Instructions {
     private Instructions() {}
 
     static final List<String> GROUPS = List.of("Language & voice", "Tools & models", "Pictures & media", "Scripts & style", "Projects & videos", "Posting & safety", "Other");
-    static final CardLibrary LIB = new CardLibrary("instructions", "ui", "group", "topics", "topic", GROUPS, List.of("title", "text", "group", "by"),
+    public static final CardLibrary LIB = new CardLibrary("instructions", "ui", "group", "topics", "topic", GROUPS, List.of("title", "text", "group", "by"),
             0, "the instruction", true, "instruction", "sample-user-instructions.md", U.obj("enabled", true, "group", "Other", "by", "you"));
     static {
         LIB.changed = Instructions::writeText;
@@ -34,14 +38,14 @@ final class Instructions {
     }
     static final Map<String, Map<String, Object>> ALL = LIB.all;
 
-    static Path textPath() { return LIB.dir().getParent().resolve("user-instructions.md"); }
+    public static Path textPath() { return LIB.dir().getParent().resolve("user-instructions.md"); }
     /** A project's own instructions (cards with project = its id), as Markdown beside the owner's: work/project-instructions/<id>.md. */
     static Path projectDir() { return LIB.dir().getParent().resolve("project-instructions"); }
     static Path projectTextPath(String pid) { return projectDir().resolve(pid + ".md"); }
 
-    static void load() { LIB.load(); }
-    static List<String> topics() { return LIB.folders(); }
-    static List<Object> list() { return LIB.list(); }
+    public static void load() { LIB.load(); }
+    public static List<String> topics() { return LIB.folders(); }
+    public static List<Object> list() { return LIB.list(); }
 
     /** The cards that are on, as Markdown (what an agent reads). */
     static String enabledText() {
@@ -69,7 +73,7 @@ final class Instructions {
     }
 
     /** A project's own instructions as Markdown (what an agent reads when it works on that project's videos). */
-    static String projectText(String pid) {
+    public static String projectText(String pid) {
         Map<String, Object> p = Store.PROJECTS.get(pid);
         return "# Instructions for the project “" + U.str(p, "name") + "” (" + pid + ")\n\nThe owner's rules for this project only (its page → User instructions)."
                 + " Follow them, together with user-instructions.md (the owner's rules for everything), whenever you work on this project or its videos."
@@ -78,7 +82,7 @@ final class Instructions {
     }
 
     /** The Markdown copies: the owner's (the cards that are on), and each project's that has cards or picked styles. */
-    static void writeText() {
+    public static void writeText() {
         CardLibrary.writeMarkdown(textPath(), enabledText());
         java.util.Set<String> pids = new java.util.TreeSet<>();
         for (Map<String, Object> x : ALL.values()) if (!U.str(x, "project").isEmpty()) pids.add(U.str(x, "project"));
@@ -90,7 +94,7 @@ final class Instructions {
         } catch (IOException e) { System.err.println("Couldn't tidy project-instructions/: " + e.getMessage()); }
     }
 
-    static Api.Resp route(Api.Req q) {
+    public static Api.Resp route(Api.Req q) {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("instructions")) return null;
         if (p.size() == 1 && q.method().equals("GET")) {

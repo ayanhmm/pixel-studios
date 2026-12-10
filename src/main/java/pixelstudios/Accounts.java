@@ -1,5 +1,7 @@
 package pixelstudios;
 
+import pixelstudios.config.Config;
+import pixelstudios.util.U;
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -20,14 +22,14 @@ import java.util.Map;
  * <p>Instagram account: id, name, ig_user_id, access_token, username, token_saved, checked, problem, created.
  * YouTube account: id, name, refresh_token, access_token, access_expires, channel_id, channel_title, checked, problem, created.
  */
-final class Accounts {
+public final class Accounts {
     private Accounts() {}
 
     static Path dir(String platform) { return Config.UD.resolve("accounts").resolve(platform); }
 
     static Path path(String platform, String id) { return dir(platform).resolve(id + ".json"); }
 
-    static Path clientPath() { return Config.UD.resolve("youtube-client.json"); }
+    public static Path clientPath() { return Config.UD.resolve("youtube-client.json"); }
 
     static String name(String platform) { return platform.equals("instagram") ? "Instagram" : "YouTube"; }
 
@@ -39,7 +41,7 @@ final class Accounts {
 
     static String newId(String platform) { return U.newId(platform.equals("instagram") ? "ig" : "yt"); }
 
-    static boolean validId(String id) { return id != null && id.matches("(ig|yt)-[0-9a-f]{6}"); }
+    public static boolean validId(String id) { return id != null && id.matches("(ig|yt)-[0-9a-f]{6}"); }
 
     /** Read fresh from the file (null if there's no such account). */
     static Map<String, Object> get(String platform, String id) {

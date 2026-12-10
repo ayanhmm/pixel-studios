@@ -1,5 +1,8 @@
 package pixelstudios;
 
+import pixelstudios.config.Config;
+import pixelstudios.util.Json;
+import pixelstudios.util.U;
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -32,7 +35,7 @@ import java.util.stream.Stream;
  * ({@link #renameKeys}): a project's and video's story_items are images, a scene's pictures are images and its
  * story_refs image_refs, and site kinds are video, clipping, captions, audio, images and scoring.
  */
-final class Layout {
+public final class Layout {
     private Layout() {}
 
     /** What's in Connections (user-data/connections/, user-data/catalog/ in layout 2). */
@@ -53,13 +56,13 @@ final class Layout {
             new String[]{"^media/images/story(/|$)", "media/images/project-images$1"});
 
     /** user-data/'s path for a kind of thing, by its old top-level name ("reels", "settings.json", "models"…). */
-    static Path dir(String name) { return Config.UD.resolve(rel(name)); }
+    public static Path dir(String name) { return Config.UD.resolve(rel(name)); }
 
     /** Its path inside user-data/, e.g. "reels" → "work/reels". */
     static String rel(String name) { return PLACES.getOrDefault(name, name); }
 
     /** A path inside user-data/ as it was in the old layout → as it is now (anything else unchanged). */
-    static String newRel(String rel) {
+    public static String newRel(String rel) {
         if (rel.startsWith("versions/")) return "versions/" + newRel(rel.substring("versions/".length()));
         return inner(top(rel));
     }
@@ -80,7 +83,7 @@ final class Layout {
     }
 
     /** The reverse of {@link #newRel}: a path as it is now → as it was in the old layout (for checks written in old names). */
-    static String oldRel(String rel) {
+    public static String oldRel(String rel) {
         if (rel.startsWith("versions/")) return "versions/" + oldRel(rel.substring("versions/".length()));
         for (Map.Entry<String, String> e : PLACES.entrySet()) {
             String now = e.getValue();
@@ -145,7 +148,7 @@ final class Layout {
 
     /** Old-layout paths stored in a JSON file (e.g. "images/projects/x.jpg") → new ones. Only strings that name a
      *  file or folder that really exists in user-data/ are changed, so text like "audio/wav" is left alone. */
-    static boolean rewrite(Path f) {
+    public static boolean rewrite(Path f) {
         try {
             String text = Files.readString(f);
             Object o = Json.parse(text);

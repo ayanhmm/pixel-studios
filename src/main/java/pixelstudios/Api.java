@@ -1,5 +1,7 @@
 package pixelstudios;
 
+import pixelstudios.store.backup.Backup;
+import pixelstudios.util.U;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -14,8 +16,8 @@ public final class Api {
     private Api() {}
 
     public record Resp(int status, Object body) {
-        static Resp ok(Object b) { return new Resp(200, b); }
-        static Resp err(int s, String m) { return new Resp(s, U.obj("error", m)); }
+        public static Resp ok(Object b) { return new Resp(200, b); }
+        public static Resp err(int s, String m) { return new Resp(s, U.obj("error", m)); }
     }
 
     /**
@@ -24,7 +26,7 @@ public final class Api {
      */
     public record Req(String method, List<String> parts, Map<String, Object> body, byte[] raw, Path upload, String filename,
                       Map<String, String> query, boolean defer) {
-        Req(String method, List<String> parts, Map<String, Object> body, byte[] raw, Path upload, String filename) {
+        public Req(String method, List<String> parts, Map<String, Object> body, byte[] raw, Path upload, String filename) {
             this(method, parts, body, raw, upload, filename, Map.of(), false);
         }
         boolean is(String m, String... p) { return method.equals(m) && parts.equals(List.of(p)); }

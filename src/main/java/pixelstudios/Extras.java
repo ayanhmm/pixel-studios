@@ -1,5 +1,9 @@
 package pixelstudios;
 
+import pixelstudios.config.Config;
+import pixelstudios.util.Fonts;
+import pixelstudios.util.Json;
+import pixelstudios.util.U;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -17,7 +21,7 @@ import java.util.Map;
  *
  * <p><b>Library</b>: user-data/branding/library/&lt;id&gt;.json, {id, kind: caption | hashtags, name, text}.
  */
-final class Extras {
+public final class Extras {
     private Extras() {}
 
     // ------------------------------------------------------------ thumbnails
@@ -200,7 +204,7 @@ final class Extras {
     }
 
     // ------------------------------------------------------------ the caption & hashtag library
-    static Path libDir() { return Layout.dir("library"); }
+    public static Path libDir() { return Layout.dir("library"); }
 
     static List<Object> library() {
         List<Object> out = new ArrayList<>(Store.LIBRARY.values());

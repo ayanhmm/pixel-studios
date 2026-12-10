@@ -1,5 +1,6 @@
 package pixelstudios;
 
+import pixelstudios.util.U;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
@@ -28,7 +29,7 @@ import java.util.Map;
  * DELETE /api/videos/&lt;id&gt; (to Recently deleted). The two that bring a video in run outside the lock (downloading
  * and converting take a while). Search: GET /api/commons/search?type=video&amp;q=…
  */
-final class Videos {
+public final class Videos {
     private Videos() {}
 
     static final List<String> QUALITIES = List.of("original", "1080", "720", "480", "360");
@@ -37,7 +38,7 @@ final class Videos {
     static final double MAX_LENGTH = 600;
     static final String UA = "PixelStudios/1.0 (local video studio app)";
 
-    static Path dir() { return Layout.dir("videos"); }
+    public static Path dir() { return Layout.dir("videos"); }
     static Path filesDir() { return dir().resolve("files"); }
 
     static Map<String, Object> out(Map<String, Object> v) {

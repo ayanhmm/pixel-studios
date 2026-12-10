@@ -1,5 +1,6 @@
 package pixelstudios;
 
+import pixelstudios.config.Config;
 import java.nio.file.Path;
 
 /**

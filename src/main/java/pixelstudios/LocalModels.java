@@ -1,5 +1,7 @@
 package pixelstudios;
 
+import pixelstudios.config.Config;
+import pixelstudios.util.U;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.Socket;
@@ -39,7 +41,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * start command when asked (Start or Test), waits for /health, stops it after its idle minutes, on Stop, and when the
  * studio quits. It only ever talks to 127.0.0.1, and only runs start commands the owner saved.
  */
-final class LocalModels {
+public final class LocalModels {
     private LocalModels() {}
 
     static final List<String> ROLES = List.of("voice", "timing", "render", "image", "music", "score", "cutout", "other");   // cutout: cuts a picture's subject out (Connections → Background removal)   // score: rates a generation against its prompt (shown in Connections → Scoring; not used by projects yet)
@@ -192,7 +194,7 @@ final class LocalModels {
     /** Each locally hosted entry with a role that makes something, as a site of its Connections kind, so every place that
      *  picks a site (a project's site, who makes scenes, caption, audio and image sites) can pick it too. The id is the
      *  entry's id; "local": true marks it. Role "other" isn't offered anywhere. */
-    static Map<String, Map<String, Object>> asSites() {
+    public static Map<String, Map<String, Object>> asSites() {
         Map<String, Map<String, Object>> out = new LinkedHashMap<>();
         synchronized (Store.LOCK) {
             for (Map<String, Object> e : ALL.values()) {

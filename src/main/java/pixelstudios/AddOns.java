@@ -1,5 +1,8 @@
 package pixelstudios;
 
+import pixelstudios.config.Config;
+import pixelstudios.util.Json;
+import pixelstudios.util.U;
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -24,7 +27,7 @@ import java.util.function.BiConsumer;
  * {@code /addons/<id>/<path>}, and the page loads its scripts and styles. A folder taken away leaves its built classes
  * behind until the next build: only the folder decides. A folder's own {@code settings.txt} and {@code logos/} count too.
  */
-final class AddOns {
+public final class AddOns {
     private AddOns() {}
 
     /** An add-on's server part. */
@@ -202,7 +205,7 @@ final class AddOns {
     /** The folders that are add-ons, only in their proper places: directly in user-additional-features/ with an
      *  addon.json; or, where such an add-on names a folder of its own in "holds" (user-accessible-…), directly in that
      *  one (and so on down). A folder put anywhere else is ignored (run.sh builds by the same rule). */
-    static List<Path> folders() {
+    public static List<Path> folders() {
         List<Path> out = new ArrayList<>();
         for (Path f : inside(dir())) collect(f, 0, out);
         out.sort(null);   // an outer folder before the ones inside it
@@ -286,26 +289,26 @@ final class AddOns {
     }
 
     /** What the installed add-ons keep of this video outside its folder. */
-    static List<Path> reelFiles(Map<String, Object> reel) {
+    public static List<Path> reelFiles(Map<String, Object> reel) {
         List<Path> out = new ArrayList<>();
         for (AddOn a : ON.values()) if (a.server() != null) out.addAll(a.server().reelFiles(reel));
         return out;
     }
 
-    static List<Path> backupDirs() {
+    public static List<Path> backupDirs() {
         List<Path> out = new ArrayList<>();
         for (AddOn a : ON.values()) if (a.server() != null && a.problem() == null) out.addAll(a.server().backupDirs());
         return out;
     }
     /** The user-data paths (relative, "/") under which an installed add-on's backed-up catalog may be written back. */
-    static List<String> backupRels() {
+    public static List<String> backupRels() {
         Path ud = Config.UD.toAbsolutePath().normalize();
         List<String> out = new ArrayList<>();
         for (Path p : backupDirs()) { Path n = p.toAbsolutePath().normalize(); if (n.startsWith(ud) && !n.equals(ud)) out.add(ud.relativize(n).toString().replace('\\', '/') + "/"); }
         return out;
     }
     /** (2026-12-08) The top folders of user-data the installed add-ons keep their files in (from what they serve), e.g. "film-editor". */
-    static java.util.Set<String> dataRoots() {
+    public static java.util.Set<String> dataRoots() {
         java.util.Set<String> out = new java.util.TreeSet<>();
         Path ud = Config.UD.toAbsolutePath().normalize();
         for (AddOn a : ON.values()) if (a.server() != null && a.problem() == null)

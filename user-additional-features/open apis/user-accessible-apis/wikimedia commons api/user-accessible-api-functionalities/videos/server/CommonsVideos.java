@@ -1,5 +1,7 @@
 package pixelstudios;
 
+import pixelstudios.util.Net;
+import pixelstudios.util.U;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpRequest;

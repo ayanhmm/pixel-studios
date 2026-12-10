@@ -1,4 +1,4 @@
-package pixelstudios;
+package pixelstudios.util;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -6,12 +6,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** The Mac's own fonts the studio draws text in: thumbnails, templates' font settings and text watermarks. */
-final class Fonts {
+public final class Fonts {
     private Fonts() {}
 
     /** The fonts text can be drawn in: [id, name, CSS family, CSS weight, file]. Only those on this Mac are offered. */
     private static final String SUP = "/System/Library/Fonts/Supplemental/";
-    static final List<String[]> ALL = List.of(
+    public static final List<String[]> ALL = List.of(
             new String[]{"arial-bold", "Arial Bold", "Arial", "700", SUP + "Arial Bold.ttf"},
             new String[]{"arial", "Arial", "Arial", "400", SUP + "Arial.ttf"},
             new String[]{"arial-black", "Arial Black", "Arial Black", "900", SUP + "Arial Black.ttf"},
@@ -28,18 +28,18 @@ final class Fonts {
             new String[]{"brush", "Brush Script", "Brush Script MT", "400", SUP + "Brush Script.ttf"},
             new String[]{"chalkduster", "Chalkduster", "Chalkduster", "400", SUP + "Chalkduster.ttf"});
     /** The fonts for /state: [{id, name, css, weight}], only those whose file is on this Mac. */
-    static List<Object> out() {
+    public static List<Object> out() {
         List<Object> out = new ArrayList<>();
         for (String[] f : ALL) if (Files.isRegularFile(Path.of(f[4]))) out.add(U.obj("id", f[0], "name", f[1], "css", f[2], "weight", Integer.parseInt(f[3])));
         return out;
     }
     /** The font file for a font id (the first one on this Mac when it's unknown). */
-    static String file(String id) {
+    public static String file(String id) {
         for (String[] f : ALL) if (f[0].equals(id) && Files.isRegularFile(Path.of(f[4]))) return f[4];
         return fallback();
     }
     /** A font that every Mac has, for text watermarks and thumbnails. */
-    static String fallback() {
+    public static String fallback() {
         for (String f : List.of(SUP + "Arial Bold.ttf", "/System/Library/Fonts/Helvetica.ttc", "/Library/Fonts/Arial.ttf"))
             if (Files.isRegularFile(Path.of(f))) return f;
         return "";

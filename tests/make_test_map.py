@@ -34,7 +34,7 @@ import testmap  # noqa: E402
 from testmap import ALL, BODY, ROOT  # noqa: E402
 
 CORE_JAVA = ["src/main/java/pixelstudios/" + f + ".java" for f in ("Api", "ApiState", "StudioRoutes", "SiteRoutes", "ProjectChecks", "ProjectRoutes", "ReelRoutes", "Main",
-             "Store", "StoreChanges", "StoreFiles", "StoreLoader", "StoreSaves", "Json", "U", "Config", "Layout", "AddOns")]
+             "Store", "StoreChanges", "StoreFiles", "StoreLoader", "StoreSaves", "util/Json", "util/U", "config/Config", "Layout", "AddOns")]
 CORE = ["run.sh", "tests/api_test.py", "tests/order.py", "tests/testmap.py", "tests/test-map.json", "tests/test-map-methods.json",
         "tests/data/golden_f2.json"]
 CORE += sorted(p.relative_to(ROOT).as_posix() for d in ("helpers", "areas") for p in (ROOT / "tests" / d).rglob("*.py"))   # these run everything

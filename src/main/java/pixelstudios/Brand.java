@@ -1,5 +1,6 @@
 package pixelstudios;
 
+import pixelstudios.util.U;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -17,13 +18,13 @@ import java.util.Map;
  * (user-additional-features/watermarks/, {@link AddOns.Watermarks}). Without it a video set to carry some is built
  * without them and says so (the video's {@code final_unmarked}, until it's built with them or set to carry none).
  */
-final class Brand {
+public final class Brand {
     private Brand() {}
 
     static Path dir() { return Layout.dir("watermarks"); }
-    static Path path(String id) { return dir().resolve(id + ".json"); }
+    public static Path path(String id) { return dir().resolve(id + ".json"); }
     static Path picturesDir() { return dir().resolve("pictures"); }
-    static Path foldersPath() { return Layout.dir("watermark-folders.json"); }
+    public static Path foldersPath() { return Layout.dir("watermark-folders.json"); }
     static final int MAX_MARKS = 6;
 
     /** Every saved watermark, oldest first. */

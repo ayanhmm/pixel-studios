@@ -1,5 +1,11 @@
 package pixelstudios;
 
+import pixelstudios.config.Config;
+import pixelstudios.instructions.Guides;
+import pixelstudios.instructions.Instructions;
+import pixelstudios.instructions.Styles;
+import pixelstudios.util.Json;
+import pixelstudios.util.U;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
@@ -331,7 +337,7 @@ public final class Main {
         }
     }
 
-    static String ext(Path p) {
+    public static String ext(Path p) {
         String n = p.getFileName() == null ? "" : p.getFileName().toString().toLowerCase(Locale.ROOT);
         int dot = n.lastIndexOf('.');
         return dot < 0 ? "" : n.substring(dot);

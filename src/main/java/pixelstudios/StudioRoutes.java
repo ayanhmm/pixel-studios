@@ -1,5 +1,11 @@
 package pixelstudios;
 
+import pixelstudios.config.Config;
+import pixelstudios.instructions.Guides;
+import pixelstudios.instructions.Instructions;
+import pixelstudios.instructions.Styles;
+import pixelstudios.store.backup.Backup;
+import pixelstudios.util.U;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

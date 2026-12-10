@@ -1,5 +1,10 @@
-package pixelstudios;
+package pixelstudios.config;
 
+import pixelstudios.AddOns;
+import pixelstudios.LocalModels;
+import pixelstudios.Store;
+import pixelstudios.StoreFiles;
+import pixelstudios.util.U;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
@@ -192,10 +197,10 @@ public final class Config {
     }
 
     /** One timed mark: {from, to, end} in seconds; end = counted back from the end (from 2 to 0 = the last 2 s). */
-    static Map<String, Object> time(double from, double to, boolean end) { return U.obj("from", from, "to", to, "end", end); }
+    public static Map<String, Object> time(double from, double to, boolean end) { return U.obj("from", from, "to", to, "end", end); }
 
     /** From an older {start, end} trim: the first and last seconds. */
-    static List<Object> timesFromTrim(double start, double end) {
+    public static List<Object> timesFromTrim(double start, double end) {
         List<Object> out = new java.util.ArrayList<>();
         if (start > 0) out.add(time(0, start, false));
         if (end > 0) out.add(time(end, 0, true));

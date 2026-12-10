@@ -1,5 +1,8 @@
 package pixelstudios;
 
+import pixelstudios.config.Config;
+import pixelstudios.util.Json;
+import pixelstudios.util.U;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -11,13 +14,13 @@ import java.util.Map;
 import java.util.Set;
 
 /** Saving media files, and where they are used. */
-final class MediaStore {
+public final class MediaStore {
     /** user-data/media/image-index.json: every image in one file (id, name, kind, tags, rig, file, licence, source), so
      *  an AI agent (or anything else) finds an image that's already here with one read, before looking anywhere else.
      *  Written again after every change; never versioned. */
     static Path indexPath() { return Layout.dir("images").getParent().resolve("image-index.json"); }
 
-    static void writeIndex() {
+    public static void writeIndex() {
         try {
             List<Object> all = new ArrayList<>();
             for (Object o : Library.list(Store.IMAGES)) {

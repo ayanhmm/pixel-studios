@@ -1,4 +1,4 @@
-package pixelstudios;
+package pixelstudios.util;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

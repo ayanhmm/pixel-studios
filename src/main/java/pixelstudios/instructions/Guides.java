@@ -1,5 +1,9 @@
-package pixelstudios;
+package pixelstudios.instructions;
 
+import pixelstudios.Api;
+import pixelstudios.CardLibrary;
+import pixelstudios.Store;
+import pixelstudios.util.U;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -15,7 +19,7 @@ import java.util.Map;
  * a task matches. GET /guides → {guides, topics, file}; POST /guides {id?, title, text, when?, group?, by?}; POST
  * /guides/&lt;id&gt;; DELETE /guides/&lt;id&gt;; POST /guides/topics {name} | /topics/rename {from, to} | /topics/remove {name}.
  */
-final class Guides {
+public final class Guides {
     private Guides() {}
 
     static final List<String> GROUPS = List.of("Characters & rigs", "Animals & things", "Places & scenes", "Movement & timing", "Other");
@@ -28,9 +32,9 @@ final class Guides {
     static final Map<String, Map<String, Object>> ALL = LIB.all;
 
     static Path textPath() { return LIB.dir().getParent().resolve("guides.md"); }
-    static void load() { LIB.load(); }
-    static List<String> topics() { return LIB.folders(); }
-    static List<Object> list() { return LIB.list(); }
+    public static void load() { LIB.load(); }
+    public static List<String> topics() { return LIB.folders(); }
+    public static List<Object> list() { return LIB.list(); }
 
     /** The list agents see in user-instructions.md: each guide's title, id and when to read it (the text is in guides.md). */
     static String indexText() {
@@ -62,7 +66,7 @@ final class Guides {
         Instructions.writeText();   // its list is in user-instructions.md
     }
 
-    static Api.Resp route(Api.Req q) {
+    public static Api.Resp route(Api.Req q) {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("guides")) return null;
         if (p.size() == 1 && q.method().equals("GET")) return Api.Resp.ok(U.obj("guides", list(), "topics", topics(), "file", Store.udRel(textPath())));

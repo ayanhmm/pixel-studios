@@ -1,5 +1,10 @@
-package pixelstudios;
+package pixelstudios.instructions;
 
+import pixelstudios.Api;
+import pixelstudios.CardLibrary;
+import pixelstudios.Store;
+import pixelstudios.StoreSaves;
+import pixelstudios.util.U;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -18,7 +23,7 @@ import java.util.Map;
  * /styles/&lt;id&gt;; POST /styles/headers {name} | /headers/rename {from, to} | /headers/remove {name}. A project's
  * picks: POST /api/projects {id, styles: {header: card id}}.
  */
-final class Styles {
+public final class Styles {
     private Styles() {}
 
     static final List<String> HEADERS = List.of("Visual style", "Character design", "Colour & light", "Places & backgrounds", "Camera & framing",
@@ -43,14 +48,14 @@ final class Styles {
             }
         };
     }
-    static final Map<String, Map<String, Object>> ALL = LIB.all;
+    public static final Map<String, Map<String, Object>> ALL = LIB.all;
 
     static Path textPath() { return LIB.dir().getParent().resolve("creation-styles.md"); }
-    static void load() { LIB.load(); }
-    static List<String> headers() { return LIB.folders(); }
-    static List<Object> list() { return LIB.list(); }
-    static String headerError(String h) { return LIB.folderError(h); }
-    static String error(Map<String, Object> x) { return LIB.error(x); }
+    public static void load() { LIB.load(); }
+    public static List<String> headers() { return LIB.folders(); }
+    public static List<Object> list() { return LIB.list(); }
+    public static String headerError(String h) { return LIB.folderError(h); }
+    public static String error(Map<String, Object> x) { return LIB.error(x); }
 
     /** A project's picks as Markdown (part of project-instructions/<id>.md), or "" when it picked none. */
     static String projectText(Map<String, Object> p) {
@@ -79,7 +84,7 @@ final class Styles {
     }
 
     /** A project's picks: {header: card id}, at most one per header, each a card under that header; null when fine. */
-    static String picksError(Object v) {
+    public static String picksError(Object v) {
         if (v == null) return null;
         if (!(v instanceof Map)) return "styles is {header: style id}";
         for (var e : U.map(v).entrySet()) {
@@ -90,7 +95,7 @@ final class Styles {
         }
         return null;
     }
-    static Map<String, Object> cleanPicks(Object v) {
+    public static Map<String, Object> cleanPicks(Object v) {
         Map<String, Object> out = new LinkedHashMap<>();
         for (var e : U.map(v).entrySet()) if (e.getValue() != null && !"".equals(e.getValue())) out.put(e.getKey(), String.valueOf(e.getValue()));
         return out;
@@ -103,7 +108,7 @@ final class Styles {
         return out;
     }
 
-    static Api.Resp route(Api.Req q) {
+    public static Api.Resp route(Api.Req q) {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("styles")) return null;
         if (p.size() == 1 && q.method().equals("GET")) return Api.Resp.ok(U.obj("styles", list(), "headers", headers(), "file", Store.udRel(textPath())));

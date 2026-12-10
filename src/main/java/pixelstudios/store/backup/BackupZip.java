@@ -1,5 +1,9 @@
-package pixelstudios;
+package pixelstudios.store.backup;
 
+import pixelstudios.Images;
+import pixelstudios.Library;
+import pixelstudios.Main;
+import pixelstudios.config.Config;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;

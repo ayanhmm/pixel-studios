@@ -1,5 +1,7 @@
 package pixelstudios;
 
+import pixelstudios.config.Config;
+import pixelstudios.util.U;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.AtomicMoveNotSupportedException;
@@ -102,7 +104,7 @@ public final class StoreLoader {
     }
 
     /** One video from its folder (reel.json, its clips in order, script and posting state), or null. */
-    static Map<String, Object> readReel(Path folder) {
+    public static Map<String, Object> readReel(Path folder) {
         Map<String, Object> r = StoreFiles.readJson(folder.resolve("reel.json"));
         if (r == null || !U.truthy(r, "id")) return null;
         r = U.clean(r);

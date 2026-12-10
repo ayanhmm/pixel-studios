@@ -1,5 +1,6 @@
 package pixelstudios;
 
+import pixelstudios.util.U;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -18,46 +19,46 @@ import java.util.Map;
  * /&lt;folders&gt;/remove {name}; POST (new) or POST /&lt;id&gt; (change) {…fields}; DELETE /&lt;id&gt;. The GET of the
  * whole library stays with its class (each answers with its own extras).
  */
-final class CardLibrary {
+public final class CardLibrary {
     final String api, idPrefix, key, foldersKey, folder, textWhat, binKind, samplesFile;
     final List<String> builtin, fields;
     final int textMax;   // 0: no limit (both libraries since 2026-12-01: the owner wants cards as long as they need)
     /** true: removing a folder moves its cards to "Other"; false: a folder is removed only when it's empty. */
     final boolean moveOnRemove;
-    final Map<String, Map<String, Object>> all = new LinkedHashMap<>();
+    public final Map<String, Map<String, Object>> all = new LinkedHashMap<>();
     final List<String> own = new ArrayList<>();
     /** What a new card starts as. */
     final Map<String, Object> fresh;
     /** After any change: write the Markdown copies again. */
-    Runnable changed = () -> {};
+    public Runnable changed = () -> {};
     /** Extra checks and changes for a card (body, card-so-far → problem or null); see the two classes. */
-    java.util.function.BiFunction<Map<String, Object>, Map<String, Object>, String> extra = (b, x) -> null;
+    public java.util.function.BiFunction<Map<String, Object>, Map<String, Object>, String> extra = (b, x) -> null;
     /** A folder renamed (from, to) or a card deleted (id, null): what else follows (a project's picks). */
-    java.util.function.BiConsumer<String, String> folderRenamed = (a, b) -> {}, cardGone = (a, b) -> {};
+    public java.util.function.BiConsumer<String, String> folderRenamed = (a, b) -> {}, cardGone = (a, b) -> {};
 
-    CardLibrary(String api, String idPrefix, String key, String foldersKey, String folder, List<String> builtin, List<String> fields,
+    public CardLibrary(String api, String idPrefix, String key, String foldersKey, String folder, List<String> builtin, List<String> fields,
                 int textMax, String textWhat, boolean moveOnRemove, String binKind, String samplesFile, Map<String, Object> fresh) {
         this.api = api; this.idPrefix = idPrefix; this.key = key; this.foldersKey = foldersKey; this.folder = folder; this.builtin = builtin;
         this.fields = fields; this.textMax = textMax; this.textWhat = textWhat; this.moveOnRemove = moveOnRemove; this.binKind = binKind;
         this.samplesFile = samplesFile; this.fresh = fresh;
     }
 
-    Path dir() { return Layout.dir(api); }
+    public Path dir() { return Layout.dir(api); }
     Path foldersPath() { return dir().getParent().resolve(api.equals("instructions") ? "instruction-topics.json" : "style-headers.json"); }
 
     /** Every folder in order: the built-in ones, the owner's own, then any other a card uses. */
-    List<String> folders() {
+    public List<String> folders() {
         List<String> out = new ArrayList<>(builtin);
         for (String t : own) if (!out.contains(t)) out.add(t);
         for (Map<String, Object> x : all.values()) if (!U.str(x, key).isEmpty() && !out.contains(U.str(x, key))) out.add(U.str(x, key));
         return out;
     }
 
-    String folderError(String t) {
+    public String folderError(String t) {
         return t.isBlank() || t.strip().length() > 40 || t.chars().anyMatch(Character::isISOControl) ? "A " + folder + "'s name is 1 to 40 characters." : null;
     }
 
-    void load() {
+    public void load() {
         all.clear();
         own.clear();
         for (Object o : U.list(U.map(StoreFiles.readJson(foldersPath())).get(foldersKey))) if (folderError(String.valueOf(o)) == null) own.add(String.valueOf(o).strip());
@@ -67,7 +68,7 @@ final class CardLibrary {
     }
 
     /** All cards: by folder (in order; any other last), then oldest first. */
-    List<Object> list() {
+    public List<Object> list() {
         List<String> order = folders();
         List<Map<String, Object>> xs = new ArrayList<>(all.values());
         xs.sort((a, b) -> {
@@ -78,7 +79,7 @@ final class CardLibrary {
     }
 
     /** A card's own fields: problem, or null. */
-    String error(Map<String, Object> x) {
+    public String error(Map<String, Object> x) {
         String t = U.str(x, "title").strip(), body = U.str(x, "text").strip();
         // (code review 2026-12-02 #23) these become one line (or a heading) of the agents' instructions: a line break in one
         // could add a heading and rules of its own
@@ -115,7 +116,7 @@ final class CardLibrary {
     }
 
     /** The shared routes (see the class); null when it isn't one of them. */
-    Api.Resp route(Api.Req q) {
+    public Api.Resp route(Api.Req q) {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals(api)) return null;
         Map<String, Object> body = q.body();
@@ -150,7 +151,7 @@ final class CardLibrary {
     }
     private String noun() { return api.equals("instructions") ? "instruction" : "style"; }
     /** Whether a card may move to another folder (a style a project picked under its header may not); null when it may. */
-    java.util.function.Function<Map<String, Object>, String> moveCheck = (x) -> null;
+    public java.util.function.Function<Map<String, Object>, String> moveCheck = (x) -> null;
     private String moveError(Map<String, Object> was) { return moveCheck.apply(was); }
 
     /** Folders: add one (""), rename it (cards follow), or remove it (cards move to Other, or refused while it has cards). */
@@ -182,7 +183,7 @@ final class CardLibrary {
     }
 
     /** A Markdown file written whole (the copy agents read). */
-    static void writeMarkdown(Path p, String text) {
+    public static void writeMarkdown(Path p, String text) {
         try { StoreFiles.writeFileNow(p, text); } catch (IOException e) { System.err.println("Couldn't write " + p.getFileName() + ": " + e.getMessage()); }
     }
 }

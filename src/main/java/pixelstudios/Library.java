@@ -1,5 +1,6 @@
 package pixelstudios;
 
+import pixelstudios.util.U;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -23,13 +24,13 @@ import java.util.Set;
  *       {@code reel.captioned = {file, site, status: waiting | ready, use, stale, from}} (from: the Final video it was made from, "final|final_built", 2026-12-08). When it's ready and current, it's what's posted.</li>
  * </ul>
  */
-final class Library {
+public final class Library {
     private Library() {}
 
-    static final Set<String> AUDIO_EXT = Set.of(".mp3", ".m4a", ".wav", ".aac", ".ogg", ".flac");
+    public static final Set<String> AUDIO_EXT = Set.of(".mp3", ".m4a", ".wav", ".aac", ".ogg", ".flac");
 
-    static Path audioDir() { return Layout.dir("audio"); }
-    static Path imageDir() { return Layout.dir("image-library"); }
+    public static Path audioDir() { return Layout.dir("audio"); }
+    public static Path imageDir() { return Layout.dir("image-library"); }
 
     static List<Object> list(Map<String, Map<String, Object>> m) {
         List<Object> out = new ArrayList<>(m.values());
