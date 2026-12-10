@@ -126,8 +126,32 @@ A picture in Catalog → Images can have **variants**: named versions of it, eac
 - **Turned cover characters:** a cover layout's `chars[]` entries may carry `rot` (−180–180°, clockwise about the middle; 0 = straight).
 
 ## 3D props and movements made from parameters (2026-12-09)
-The 3D player holds three add-ons (folders in `3d player/user-accessible-features/`, each optional): **movement maker**, **prop maker**, **Sculta prop maker**. They run in the owner's page (they need three.js), so there is no API call that makes a prop or a movement; an agent tells the owner which button to press and then uses the result by its id.
+The 3D player holds add-ons (folders in `3d player/user-accessible-features/`, each optional): **movement maker**, **prop maker**, **Sculta prop maker**, and the **Pixel Studios 3D character maker**. The owner reaches them from Catalog → Images → Add images → **Make a 3D model** (Build from skeleton / Draw from scratch / Make a 3D movement). A clip file for import needs these bone names: pelvis, head, thigh_L/R, shin_L/R, foot_L/R, upper_arm_L/R, forearm_L/R. `POST /api/prop-maker/recipes {recipe}` (or `sculta-prop-maker`) keeps a new recipe; it then shows under Build a prop. They run in the owner's page (they need three.js), so there is no plain API call that makes a prop or a movement (Auto-pilot does it with its tools below, as page jobs); an agent tells the owner which button to press and then uses the result by its id.
 - **A prop** (sword, shield, bow, spear, mace, gada, wheel, pillar, throne, crown, lamp; with Sculta also goblet, cogwheel, arched window, trident, vase): the owner presses **🧱 Make a prop** on the 3D player's page, picks the prop, sets sliders and colours, **Save as a 3D thing**. It becomes a Catalog → Images entry with a `model` (a still 3D thing; whole-model movements can still move it). A recipe list: `GET /api/prop-maker/recipes` and `GET /api/sculta-prop-maker/recipes` (an add-on that isn't installed answers 404). A new prop is a new recipe file (data, no code), described in each add-on's README. If no prop maker is installed the button says to contact the app administrator.
 - **A movement:** eight ready **clip** movements are built in (tag `clip`): `m3d-clip-run`, `-jump`, `-dodge-roll`, `-crouch-walk`, `-sword-swing`, `-hit-react`, `-idle-breathe`, `-gentle-walk` (in place; look at the Dodge roll before using it). For others the owner presses **🎞 Make a movement** (walk, run, jump, dodge roll, crouch-walk, sword swing, hit reaction, idle breathe, from sliders; saved with the tag `made`) or imports a rigged `.glb` clip in the same dialog. Then `GET /movements` lists it and a scene uses it by id like any 3D movement.
 - Sculta itself (GPL-3.0) is only used inside its add-on's folder; an agent never copies its files elsewhere.
 
+
+**Named parts of a drawn prop (2026-12-10):** a prop drawn in Draw a prop may have named parts (listed in its `model_meta.joints`, e.g. `lid`); a movement step with that `part` turns it (deg, swing, twist) about its middle.
+A drawn part may turn about an edge instead of its middle (set when it was drawn): a door then opens with `twist`, a lid with `deg` (minus turns the other way).
+
+## Looking at a 3D object from any angle (2026-12-10)
+Look at a 3D prop or character before using it, from whatever sides you need. With the studio running:
+
+```bash
+node "user-additional-features/3d player/tools/look.mjs" "<its picture's id or name>" "front,right,back,top" /path/out.png
+```
+
+It prints the path of one PNG with a labelled panel per view; open it and look. Views: `front`, `right`, `left`, `back`, `top`, `bottom`, `three-quarter`, or your own `H:V` in degrees (H −180 to 180 turns it; V 90 looks from above, −90 from below), up to 12, comma-separated. Left out, you get front, right, back and top. It changes nothing. In a browser, the same page is `/addons/3d-player/page/look.html?model=<id>&views=…&variant=<name>`.
+The angle **scenes** use is the picture's saved one (`model_meta.view {turn, tilt, spin}`, set by the owner in 🧊 View angle); looking doesn't change it.
+
+**Auto-pilot's 3D tools (2026-12-10):** group 3D props and movements: `list_prop_recipes`, `make_3d_prop` (a recipe with slider values, or shapes drawn from scratch, with named parts and hinges; `save_recipe` keeps it), `save_prop_recipe`, `make_3d_movement` (walk, run, jump, dodge, crouch, sword, hit, idle, fitted on a 3D character), `import_3d_clip` (a .glb already in user data). They are page jobs: `wait_for_page_jobs` gives the id. Group Looking at 3D objects: `look_at_3d_object` (runs look.mjs, reads only, shows the picture in the chat). **Look at a 3D object from several sides before using it in a scene.** The movement and pose type `"3d"` is called **3D objects**.
+
+## Making pictures from the drawing desk's ready-made shapes
+Prefer this to drawing from nothing: the pieces look good and a character comes out rigged.
+1. **Index:** `drawing_shapes` (route `GET /api/drawing-desk/packs/index`): every pack's categories and shape names; with `pack`, also each shape's layers and colours.
+2. **Shapes (optional):** `get_shapes` (`GET /api/drawing-desk/shapes?pack&category&names=A|B`): the SVG of chosen pieces. Use the exact names from the index; a wrong one answers with the real ones.
+3. **Compose:** `compose_from_shapes` (`POST /api/drawing-desk/compose`): pieces back to front, recoloured with `colors`; `jointed: true` for elbows and knees; `image_id` to redo one. Then look at it and fix what's off.
+Routes and answers in full: api.md → "Making a picture from the ready-made shapes".
+
+**Accuracy scores in Auto-pilot (2026-12-10):** `search_catalog` shows each item's latest score; `accuracy_scores {kind, id}` all of them; `list_scorers` what can score; `score_catalog_item {kind, id, via, output?}` (group Models on this Mac, so it asks first) makes one. Only score when the owner asks.

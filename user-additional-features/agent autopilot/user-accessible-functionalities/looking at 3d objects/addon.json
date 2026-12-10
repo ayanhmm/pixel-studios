@@ -1,0 +1,6 @@
+{
+  "id": "autopilot-look3d",
+  "name": "Auto-pilot: looking at 3D objects",
+  "what": "Lets Auto-pilot look at a 3D prop or character from several sides. It only reads. Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
+  "server": "pixelstudios.ApLook3dTools"
+}

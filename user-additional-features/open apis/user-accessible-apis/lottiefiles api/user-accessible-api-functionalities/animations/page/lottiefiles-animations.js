@@ -64,5 +64,5 @@ function wireLottie() {
 }
 
 ADDONS["lottiefiles-animations"] = { libraries: [
-  { kind: "images", key: "lottie", order: 3, icon: "▶", name: "LottieFiles", what: "Free animations", box: lottieBox, wire: wireLottie },
+  { kind: "images", key: "lottie", order: 3, icon: "▶", name: "LottieFiles", what: "Free animations (played with lottie-web by Airbnb)", box: lottieBox, wire: wireLottie },
 ] };

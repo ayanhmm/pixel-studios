@@ -5,16 +5,17 @@
 // nothing of how an engine builds. A recipe's sliders are {key, label, type: number|choice|color, min, max, step, def | options}.
 // Names start with p3q.
 
-async function p3PropMaker() {
-  const engines = ADDONS["3d-player"].propEngines || [];
+async function p3PropMaker(opts = {}) {
+  const engines = (ADDONS["3d-player"].propEngines || []).filter((e) => !opts.engine || e.id === opts.engine);
   if (!engines.length) { toast(ADDON_ASK); return; }
   const lists = {};
   const recipesOf = async (e) => (lists[e.id] ||= typeof e.recipes === "function" ? await e.recipes() : e.recipes);
   try { await recipesOf(engines[0]); } catch (e) { showError("The props couldn't be loaded: " + String(e?.message || e).slice(0, 160)); return; }
-  modal(`<h2>🧱 Make a prop</h2>
+  modal(`<h2>🧱 ${opts.engine ? esc(engines[0].label) : "Make a prop"}</h2>
     <div class="row" style="gap:10px;flex-wrap:wrap;align-items:end">
       ${engines.length > 1 ? `<label>Made with<br><select class="p3q-engine">${engines.map((e) => `<option value="${esc(e.id)}">${esc(e.label)}</option>`).join("")}</select></label>` : ""}
       <label>Prop<br><select class="p3q-recipe"></select></label></div>
+    <div class="muted p3q-credit" style="font-size:12px;margin-top:4px"></div>
     <div class="muted p3q-what" style="font-size:13px;margin:6px 0"></div>
     <div class="row" style="gap:18px;flex-wrap:wrap;align-items:flex-start">
       <div class="p3q-controls" style="flex:1;min-width:260px"></div>
@@ -28,6 +29,7 @@ async function p3PropMaker() {
   const say = (t) => { q(".p3q-state").textContent = t; };
   async function pickEngine() {
     engine = engines.find((e) => e.id === (q(".p3q-engine")?.value || engines[0].id)) || engines[0];
+    q(".p3q-credit").textContent = engine.credit || "";
     let list; try { list = await recipesOf(engine); } catch (e) { say("✗ " + (e?.message || e)); return; }
     q(".p3q-recipe").innerHTML = list.map((r, i) => `<option value="${i}">${esc(r.name)}</option>`).join("");
     pickRecipe();
@@ -61,9 +63,9 @@ async function p3PropMaker() {
       dispose(); const host = q(".p3q-view"); host.hidden = false; host.innerHTML = "";
       stage = await PS3D.stage(host, { buffer: g, still: true });
       if (my !== busy || !root.isConnected) { dispose(); return; }
-      PS3D.orbit(host, view, () => { stage?.set(view); stage?.seek(0); }); host.title = PS3D.ORBIT_HINT;
+      PS3D.orbit(host, view, () => { stage?.set(view); stage?.seek(0); });
       stage.set(view); stage.seek(0);
-      say(`✓ ${(g.byteLength / 1024).toFixed(0)} KB, drag to turn it, scroll to come closer.`);
+      say(`✓ ${(g.byteLength / 1024).toFixed(0)} KB, drag to turn it (? shows the rest).`);
       q(".p3q-go").disabled = false;
     } catch (e) { if (my === busy) { glb = null; say("✗ " + (e?.message || e)); } }
   }

@@ -4,16 +4,23 @@
 
 function p3mOpen(opts = {}) {
   const models = p3Models().filter((m) => (m.model_meta?.joints || []).includes("leg-l") && (m.model_meta?.joints || []).includes("arm-l"));
-  if (!models.length) { toast("Add a 3D character first (Catalog → Images → 🧊 Add a 3D model): a movement is tried and fitted on one."); return; }
+  if (!models.length) {
+    const first = "Add a 3D character first (Catalog → Images → Add images → Make a 3D model → Build from skeleton → Build a character): a movement is tried and fitted on one.";
+    if (opts.mode !== "import") { modal(`<h2>🎞 Make a movement</h2><div>${first}</div><div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}); return; }
+    modal(`<h2>⬆ Import a clip file</h2>${p3mBoneHelp()}<div>${first}</div><div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide" });
+    return;
+  }
   const kinds = Object.entries(P3B_TYPES);
-  modal(`<h2>🎞 Make a movement</h2>
-    <div class="p3m-tabs" role="tablist"><button type="button" class="p3m-tab on" data-tab="make">Make one</button><button type="button" class="p3m-tab" data-tab="import">Import a clip file</button></div>
+  modal(`<h2>${opts.mode === "import" ? "⬆ Import a clip file" : opts.mode === "make" ? "🎞 Pixel Studios 3D movements maker" : "🎞 Make a movement"}</h2>
+    ${opts.mode === "make" ? `<div class="muted" style="font-size:13px">Based on BoneDry by wrong-nebula (MIT).</div>` : ""}
+    <div class="p3m-tabs" role="tablist" ${opts.mode ? "hidden" : ""}><button type="button" class="p3m-tab on" data-tab="make">Make one</button><button type="button" class="p3m-tab" data-tab="import">Import a clip file</button></div>
     <div class="row" style="gap:10px;flex-wrap:wrap;align-items:end;margin:8px 0"><label>Try it on<br><select class="p3m-model">${models.map((m, i) => `<option value="${i}">${esc(m.name || m.id)}</option>`).join("")}</select></label></div>
     <div class="p3m-pane" data-pane="make">
       <div class="row" style="gap:10px;flex-wrap:wrap;align-items:end"><label>Kind<br><select class="p3m-kind">${kinds.map(([k, t]) => `<option value="${k}">${esc(t.label)}</option>`).join("")}</select></label></div>
       <div class="muted p3m-what" style="font-size:13px;margin:6px 0"></div>
       <div class="p3m-sliders"></div></div>
     <div class="p3m-pane" data-pane="import" hidden>
+      ${p3mBoneHelp()}
       <div class="muted" style="font-size:13px;margin-bottom:8px">A <b>.glb</b> with a rig and an animation (made with BoneDry, for example; up to 8 MB and 20 seconds) is fitted onto the character. It is only read: nothing in the file runs. The movement stays in place (the character doesn't travel).</div>
       <div class="row" style="gap:10px;flex-wrap:wrap;align-items:end"><label>Clip file (.glb)<br><input type="file" class="p3m-file" accept=".glb,model/gltf-binary"></label>
         <label>Plays<br><select class="p3m-once"><option value="">Loops if it comes back to where it began</option><option value="loop">Loops</option><option value="once">Once</option></select></label></div></div>
@@ -22,6 +29,7 @@ function p3mOpen(opts = {}) {
     <div class="row p3m-save" hidden style="gap:8px;margin-top:10px;flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:180px">Name<br><input class="p3m-name" maxlength="80" style="width:100%"></label>
       <button type="button" class="p3m-go">💾 Save as a movement</button></div>`, () => true, { cls: "wide", nodirty: true });
   const root = $("#modal-body"), q = (c) => root.querySelector(c);
+  const view = {};   // how the preview is turned, kept from one character to the next
   let stage = null, stageFor = -1, result = null, raf = 0, t0 = 0, mode = "make", values = {}, busy = 0, clip = null, label = "";
   const stop = () => { cancelAnimationFrame(raf); raf = 0; stage?.dispose(); stage = null; stageFor = -1; };
   const watch = new MutationObserver(() => { if (!root.isConnected) { stop(); watch.disconnect(); } }); watch.observe(document.body, { childList: true, subtree: true });
@@ -58,6 +66,7 @@ function p3mOpen(opts = {}) {
       if (stageFor !== Number(q(".p3m-model").value)) {
         stop(); const host = q(".p3m-view"); host.hidden = false; host.innerHTML = "";
         stage = await PS3D.stage(host, { buffer: `/user-data/${m.model}`, view: m.model_meta?.view }); stageFor = Number(q(".p3m-model").value);
+        PS3D.orbit(host, view, () => stage?.set(view)); stage.set(view);
       }
       if (my !== busy) return;
       if (mode === "make") opt = { once: kindOf().once };
@@ -92,7 +101,22 @@ function p3mOpen(opts = {}) {
     toast(`“${name}” is in Catalog → Templates → Movements (3D)`);
     stop(); MODAL.dirty = false; $("#modal").close(); opts.saved?.(d);
   };
-  sliders(); run();
+  sliders();
+  if (opts.mode === "import") root.querySelector('.p3m-tab[data-tab="import"]').click();
+  else run();
+}
+
+// (2026-12-10, Ayan) the bone names a clip must use, so a person or an agent can rename theirs: read from the importer's own table
+const P3M_BONE_WHAT = { pelvis: "the hips (the root of the body)", head: "the head", thighL: "left upper leg", thighR: "right upper leg", shinL: "left lower leg", shinR: "right lower leg",
+  footL: "left foot", footR: "right foot", armL: "left upper arm", armR: "right upper arm", forearmL: "left forearm", forearmR: "right forearm" };
+const P3M_MIXAMO = { pelvis: "mixamorig:Hips", head: "mixamorig:Head", thighL: "mixamorig:LeftUpLeg", thighR: "mixamorig:RightUpLeg", shinL: "mixamorig:LeftLeg", shinR: "mixamorig:RightLeg",
+  footL: "mixamorig:LeftFoot", footR: "mixamorig:RightFoot", armL: "mixamorig:LeftArm", armR: "mixamorig:RightArm", forearmL: "mixamorig:LeftForeArm", forearmR: "mixamorig:RightForeArm" };
+function p3mBoneHelp() {
+  const rigs = Object.values(P3C_RIGS), names = rigs[0].bones;
+  return `<div class="p3m-bones"><b>Bone names your clip needs</b>
+    <div class="muted" style="font-size:13px;margin:4px 0">The file's skeleton must have bones with exactly these names (left and right are the character's own). Other bones may be there too; they're ignored. If yours are named differently, rename them in a 3D program such as Blender, or ask an AI agent to, then import the file.</div>
+    <table class="p3m-bonetable"><tr><th>Name it must be</th><th>Which bone</th><th>Called this in Mixamo files</th></tr>
+    ${Object.entries(names).map(([k, n]) => `<tr><td><code>${esc(n)}</code></td><td>${esc(P3M_BONE_WHAT[k] || k)}</td><td class="muted"><code>${esc(P3M_MIXAMO[k] || "")}</code></td></tr>`).join("")}</table></div>`;
 }
 
 if (typeof ADDONS !== "undefined" && ADDONS["3d-player"]) {

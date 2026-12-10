@@ -50,14 +50,14 @@ Grown-ups only, like the parts above: the whole movement is skipped for anyone e
 - A `.glb` with no skeleton is a **thing**: put it on a thing card and pick it in a scene's things. It is drawn live over its poster,
   with the Things block's place, size, entrance and gentle move, moved by 3D movements of the **whole** model (Spin round, Bob, Pulse,
   Shake) and playing its own animation. Wide or flat objects are framed to their shape.
-- **🧊 View angle** (this add-on's page, or the model's ✎ Edit pop-up): turn, tilt and an optional turntable. Saving makes the poster
+- **🧊 View angle** (this add-on's page, or the model's ✎ Edit pop-up): the horizontal angle (−180 to 180°), the vertical one (−90 to 90°: 90 looks straight down), by sliders or dragging, and an optional turntable. Saving makes the poster
   again from that angle (`model_meta.view {turn, tilt, spin}`). A card that already copied the old poster keeps that copy.
 - Not yet: moving one part of a thing, holding it in a hand, many moving copies (background elements show the poster), 3D places;
   a scene's change to another variant of a thing shows that variant's poster.
 
 ## Add-ons inside the 3D player (2026-12-09)
 
-The 3D player holds three add-ons of its own in `user-accessible-features/` (its `addon.json` says `"holds": "user-accessible-features"`): each is a folder with `addon.json`, `server/`, `page/`, `README.md` and `user-data/`, and drops out cleanly when its folder is removed.
+The 3D player holds four add-ons of its own (the three below and, since 2026-12-10, `3d characters/`, the **Pixel Studios 3D character maker**); the three that make props and movements in `user-accessible-features/` (its `addon.json` says `"holds": "user-accessible-features"`): each is a folder with `addon.json`, `server/`, `page/`, `README.md` and `user-data/`, and drops out cleanly when its folder is removed.
 
 | Folder | What | Licence |
 |---|---|---|
@@ -80,3 +80,22 @@ The player itself owns the **🧱 Make a prop** form (`page/prop-form.js`) and a
 | `page/vendor/` | three.js 0.170.0 (`three.module.js`, `GLTFLoader.js`, `BufferGeometryUtils.js`) and its licence; edits noted in `vendor/README.md` |
 | `tools/glbwrite.py`, `tools/make-test-model.py` | our small `.glb` writer (numpy) and a test character (boxes on a MakeHuman-named skeleton) |
 | `user-data/` | what the standalone tool keeps |
+
+## The way in: Catalog → Images → Add images → Make a 3D model (2026-12-10)
+
+Cards inside cards, each with ← Back (and a ← Back on the maker it opens):
+
+- **Build from skeleton** → *Build a prop* (Sculta · Pixel Studios 3D props maker) · *Build a character* (Pixel Studios 3D character maker)
+- **Draw from scratch** → *Draw a prop* (Sculta · Pixel Studios 3D props maker): add boxes, cylinders, cones, balls and rings one at a time, move, resize, turn and colour them with a live preview; Sculta can also cut a shape out of the others. Save as a 3D thing, or as a recipe that then appears under Build a prop with a Size slider (kept in `user-data/prop-maker/recipes/` or `user-data/sculta-prop-maker/recipes/`).
+- **Make a 3D movement** → *Build from skeleton* (Pixel Studios 3D movements maker, based on BoneDry) · *Import a clip file* (with the bone names the file needs)
+
+A card whose add-on isn't installed still shows, and says to contact the app administrator. The menu is `M3D` in `static/app.js`; the drawing form is `page/prop-draw.js`.
+
+### Named parts (2026-12-10)
+In **Draw a prop** each shape can have a **Part name** (lid, handle…). Shapes with the same name make one part. The `.glb` marks those nodes (`extras.psPart`), and the runtime (`ps3d.js`) groups them into one part that turns about its own middle: a movement step with `"part": "lid"` moves it (deg, swing, twist), and the name is listed with the model's joints. Words movements already use (body, whole, mouth…) get "-part" added.
+
+**Turns around (2026-12-10):** a named part turns about its middle, or about its top, bottom, left or right edge, like a hinge (the form's **Turns around**; `extras.psPivot` in the `.glb`, one per part). A door: left edge and `twist`; a lid: left or right edge and `deg` (a minus value turns the other way).
+
+**Looking round a preview (2026-12-10):** every live 3D preview (this page, Movements, Draw a prop, Build a prop, the character maker, the movement maker) turns both ways: drag across or up and down, or use the **Horizontal** and **Vertical** sliders under it; two fingers (or Shift-drag) move it, a pinch or a mouse wheel comes closer, double-click goes back. The **?** in its corner says so. This only changes the preview. The angle a scene shows is the saved one (🧊 View angle).
+
+**Looking from any angle, for agents (2026-12-10):** `node tools/look.mjs <id or name> [front,right,back,top | H:V,…] [out.png]` saves one picture with a panel per view (`page/look.html` in a hidden Chrome). Nothing is changed.

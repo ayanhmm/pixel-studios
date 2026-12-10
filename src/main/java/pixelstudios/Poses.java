@@ -109,7 +109,7 @@ final class Poses {
             if (!seen.add(U.str(j, "part"))) return "the part " + U.str(j, "part") + " is held twice: one joint per part";
             for (String f : ANGLES) if (j.get(f) != null && (!(j.get(f) instanceof Number) || !Templates.inRange(j.get(f), -360, 360))) return "a joint's " + f + " is -360 to 360";
             for (String f : MOVES) if (j.get(f) != null && (!(j.get(f) instanceof Number) || !Templates.inRange(j.get(f), -100, 100))) return "a joint's " + f + " is -100 to 100 (% of the part)";
-            if (!type.equals("3d") && (j.get("swing") != null || j.get("twist") != null)) return "swing and twist are for 3D characters' poses; a drawn picture's parts only turn (deg) and move (x, y)";
+            if (!type.equals("3d") && (j.get("swing") != null || j.get("twist") != null)) return "swing and twist are for 3D objects' poses; a drawn picture's parts only turn (deg) and move (x, y)";
         }
         return null;
     }
@@ -121,7 +121,7 @@ final class Poses {
         if (p == null) return "no pose '" + s + "' in Catalog → Templates → Poses";
         if (pictureType == null) return null;
         if (pictureType.isEmpty()) return "this picture isn't rigged (it has no named parts), so it takes no pose";
-        return Movements.typeOf(p).equals(pictureType) ? null : "“" + U.str(p, "name") + "” is a pose for " + (pictureType.equals("3d") ? "drawn (2D) pictures" : "3D characters") + ", and this picture is one of the " + (pictureType.equals("3d") ? "3D characters" : "drawn (2D) pictures");
+        return Movements.typeOf(p).equals(pictureType) ? null : "“" + U.str(p, "name") + "” is a pose for " + (pictureType.equals("3d") ? "drawn (2D) pictures" : "3D objects") + ", and this picture is one of the " + (pictureType.equals("3d") ? "3D characters" : "drawn (2D) pictures");
     }
 
     /** Whether this part of a picture, template, cast or scene holds the pose. */

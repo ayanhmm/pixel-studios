@@ -922,8 +922,7 @@ function newSvgDialog(group = "") {
   $$("[data-nsv]", $("#modal-body")).forEach((b) => b.onclick = () => {
     const k = b.dataset.nsv;
     if (NSV[k]?.[3]) return newSvgDialog(k);   // a group: its own choices
-    $("#modal").close();
-    setTimeout(() => k === "code" ? svgCodeDialog() : k === "draw" ? drawBoard("character") : k === "scene" ? drawBoard("scene") : k === "scenebuild" ? drawBoard("scene", { build: true }) : k === "object" ? drawBoard("object") : characterBuilder(k === "jointed"), 0);
+    openWithBack(() => newSvgDialog(group), () => k === "code" ? svgCodeDialog() : k === "draw" ? drawBoard("character") : k === "scene" ? drawBoard("scene") : k === "scenebuild" ? drawBoard("scene", { build: true }) : k === "object" ? drawBoard("object") : characterBuilder(k === "jointed"));
   });
 }
 // Build a character: choices on the left, the character talking on the right (the same as in a scene). jointed: its arms

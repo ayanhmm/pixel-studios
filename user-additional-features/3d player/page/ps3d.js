@@ -201,10 +201,24 @@
     const bones = []; root.traverse((o) => { if (o.isBone) bones.push(o); });
     const grown = PS3D.grownUp(gltf.parser.json.extras), soft = {};   // the soft parts' bones, by the screen's side
     if (grown) for (const b of bones) { const m = /^(breast|pelvis)\.?([LR])$/.exec(String(b.userData?.name || b.name)); if (m) soft[`${m[1] === "breast" ? "breast" : "seat"}-${m[2] === "L" ? "r" : "l"}`] = b; }
-    const rest = new Map(bones.map((b) => [b, { q: b.quaternion.clone(), p: b.position.clone(), s: b.scale.clone() }]));
+    // (2026-12-10) a drawn prop's named parts (nodes the prop makers tag psPart): each name's shapes become one part that movements
+    // can turn, about its middle, or about an edge when the part says so (psPivot: a hinge)
+    const named = {}, tagged = {};
+    root.traverse((o) => { const n = o.userData?.psPart; if (typeof n === "string" && /^[a-z][a-z0-9-]{0,30}$/.test(n)) (tagged[n] ||= []).push(o); });
+    for (const [n, list] of Object.entries(tagged)) {
+      const box = new THREE.Box3(); for (const o of list) box.expandByObject(o);
+      const at = box.getCenter(new THREE.Vector3()), edge = list.map((o) => o.userData.psPivot).find(Boolean);
+      if (edge === "top") at.y = box.max.y; else if (edge === "bottom") at.y = box.min.y; else if (edge === "left") at.x = box.min.x; else if (edge === "right") at.x = box.max.x;
+      const g = new THREE.Group(); g.position.copy(at); root.add(g); g.updateMatrixWorld(true);
+      for (const o of list) g.attach(o);
+      named[n] = g;
+    }
+    root.updateMatrixWorld(true);
+    const movable = [...bones, ...Object.values(named)];
+    const rest = new Map(movable.map((b) => [b, { q: b.quaternion.clone(), p: b.position.clone(), s: b.scale.clone() }]));
     const joints = PS3D.mapSkeleton(bones);
     const headRest = joints.head ? joints.head.getWorldQuaternion(new THREE.Quaternion()) : null;
-    const parentQ = new Map(bones.map((b) => { const q = new THREE.Quaternion(); if (b.parent) b.parent.getWorldQuaternion(q); return [b, q]; }));   // at rest
+    const parentQ = new Map(movable.map((b) => { const q = new THREE.Quaternion(); if (b.parent) b.parent.getWorldQuaternion(q); return [b, q]; }));   // at rest
     // fingers and toes: the line each segment curls about, worked out from how the hand and foot stand at rest
     const chains = PS3D.mapChains(bones), groups = PS3D.groups(chains), curlAt = {};
     const at = (b) => b.getWorldPosition(new THREE.Vector3());
@@ -233,19 +247,20 @@
     pivot.position.copy(mid).negate(); pivot.add(root); stand.position.y = mid.y; stand.add(pivot); mover.position.set(mid.x, 0, mid.z); mover.add(stand); scene.add(mover);
     const prop = !!opts.view && !Object.keys(joints).length && !Object.keys(chains).length;   // a thing, not a body (only models saved with a view: older posters keep their framing)
     const view = { turn: 0, tilt: 0, spin: 0 };
-    const angle = (t) => stand.rotation.set(view.tilt * Math.PI / 180, (view.turn + (view.spin > 0 ? 360 * t / view.spin : 0)) * Math.PI / 180, 0, "XYZ");
+    let byHand = 0;   // turned by hand (PS3D.orbit): about the model's own up line, so a tipped view doesn't roll over
+    const angle = (t) => stand.rotation.set(view.tilt * Math.PI / 180, (view.turn + byHand + (view.spin > 0 ? 360 * t / view.spin : 0)) * Math.PI / 180, 0, "XYZ");
     const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 100);
-    let fr;
+    let fr, camZ = 0;
     const reframe = (v) => {
       for (const k of ["turn", "tilt", "spin"]) view[k] = Number(v?.[k]) || 0;
-      mover.position.set(mid.x, 0, mid.z); mover.rotation.set(0, 0, 0); mover.scale.set(1, 1, 1); angle(0); mover.updateMatrixWorld(true);
+      mover.position.set(mid.x, 0, mid.z); mover.rotation.set(0, 0, 0); mover.scale.set(1, 1, 1); byHand = 0; angle(0); mover.updateMatrixWorld(true);
       let box;
       if (view.spin > 0) {   // a turntable: wide and tall enough for every side of it
         const r = Math.hypot(ext.x, ext.z) / 2, a = Math.abs(view.tilt) * Math.PI / 180, up = ext.y / 2 * Math.cos(a) + r * Math.sin(a);
         box = new THREE.Box3(new THREE.Vector3(mid.x - r, mid.y - up, mid.z - r), new THREE.Vector3(mid.x + r, mid.y + up, mid.z + r));
       } else box = view.turn || view.tilt ? new THREE.Box3().setFromObject(mover, true) : box0;
       fr = PS3D.framing(box, prop);
-      cam.far = fr.depth * 10 + 10; cam.position.set(fr.cx, fr.cy, box.max.z + fr.depth * 2 + 1); cam.lookAt(fr.cx, fr.cy, 0);
+      camZ = box.max.z + fr.depth * 2 + 1; cam.far = fr.depth * 10 + 10; cam.position.set(fr.cx, fr.cy, camZ); cam.quaternion.identity();
       return fr.aspect;
     };
     reframe(opts.view);
@@ -260,7 +275,7 @@
     const mixer = gltf.animations.length ? new THREE.AnimationMixer(root) : null;
     const face = faceShapes(root);
     const clipsByName = Object.fromEntries(gltf.animations.map((c) => [c.name, c]));
-    const state = { moves: [], said: [], clip: opts.clip || "", expression: "", still: !!opts.still, idle: true, blink: true, yaw: 0, zoom: 1 };
+    const state = { moves: [], said: [], clip: opts.clip || "", expression: "", still: !!opts.still, idle: true, blink: true, yaw: 0, lift: 0, zoom: 1 };
     let size = [0, 0];
     // opts.room: in a scene (and the Movements preview) the canvas reaches beyond the picture's box, so raised arms, a long
     // stride or a jump aren't cut off; the body stays exactly where the poster has it.
@@ -554,7 +569,7 @@
         if (PS3D.GROWN.test(part)) { const q = (push[part] ||= { up: 0, swing: 0, deg: 0 }); q.up += v.up || 0; q.swing += v.swing || 0; q.deg += (v.deg || 0) + (v.spin || 0); continue; }
         if (groups[part] || chains[part]) { curl(part, (v.deg || 0) + (v.swing || 0)); continue; }
         if (part === "whole") { up += v.up || 0; across += v.across || 0; scale *= v.scale || 1; spin += v.spin || 0; if (v.deg) spin += v.deg; continue; }
-        const bone = joints[part];
+        const bone = joints[part] || named[part];
         if (bone) { turn(bone, Z, -(v.deg || 0) - (v.spin || 0)); turn(bone, X, v.swing || 0); twist(bone, v.twist || 0); }
         else if (part === "mouth" || part === "mouth-open") setMorph(face.mouth, Math.abs(v.deg || v.scale - 1 || 0) / 10);
       }
@@ -568,25 +583,47 @@
       }
       // an expression a movement shows: its face shape at full
       if (state.expression) setMorph(face.units[state.expression] || face[state.expression], 1);
+      byHand = Number(state.yaw) || 0;
       angle(t);
       mover.position.set(mid.x + across / 100 * fr.h, up / 100 * fr.h, mid.z);
       mover.scale.setScalar(scale);
       mover.rotation.order = "YXZ"; mover.rotation.x = pitch * Math.PI / 180; mover.rotation.z = -roll * Math.PI / 180;   // + tips it over to the right, as a drawn picture's turn
-      mover.rotation.y = (spin + (Number(state.yaw) || 0)) * Math.PI / 180;   // yaw: turned by hand (PS3D.orbit)
+      mover.rotation.y = spin * Math.PI / 180;
       dress(wear);
       wrap(scarfed);
       if (burning) smoke(t, burning);
     };
+    // How much smaller it must be drawn so that, turned or looked at from higher by hand, it still fits its frame.
+    const fitsFrame = (lift) => {
+      if (!lift && !byHand) return 1;
+      const turned = new THREE.Quaternion().setFromEuler(new THREE.Euler(view.tilt * Math.PI / 180, (view.turn + byHand) * Math.PI / 180, 0, "XYZ"));
+      const back = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), lift);
+      let x = 0, y = 0;
+      for (let i = 0; i < 8; i++) {   // the corners of the model's box, as the camera sees them
+        const p = new THREE.Vector3((i & 1 ? 0.5 : -0.5) * ext.x, (i & 2 ? 0.5 : -0.5) * ext.y, (i & 4 ? 0.5 : -0.5) * ext.z).applyQuaternion(turned).applyQuaternion(back);
+        x = Math.max(x, Math.abs(p.x)); y = Math.max(y, Math.abs(p.y));
+      }
+      return Math.min(1, fr.w / 2 / (x || 1e-6), fr.h / 2 / (y || 1e-6));
+    };
+    // The camera for a zoom and a pan, looking from `lift` degrees above the model's middle (minus: from below). The model stays
+    // upright, so movements look the same from any height.
+    const aim = (z, panX, panY, lift) => {
+      const a = Math.max(-90, Math.min(90, lift)) * Math.PI / 180;
+      const x = fr.cx + panX * fr.h, y = fr.cy + (z - 1) / z * fr.h * 0.47 + panY * fr.h;   // zoomed in: towards the head, moved by hand
+      const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -a);
+      cam.position.set(x - mid.x, y - mid.y, camZ - mid.z).applyQuaternion(q).add(mid); cam.quaternion.copy(q);
+      cam.zoom = z * fitsFrame(a); cam.updateProjectionMatrix();
+    };
     const api = {
-      info: { bones: bones.length, joints: [...Object.keys(joints), ...Object.keys(groups), ...Object.keys(chains)], units: Object.keys(face.units), clips: gltf.animations.map((c) => ({ name: c.name, seconds: c.duration })), shapes: Object.keys(face).filter((k) => k !== "all" && k !== "units"), aspect: fr.aspect, height: ext.y, THREE },
+      info: { bones: bones.length, joints: [...Object.keys(joints), ...Object.keys(groups), ...Object.keys(chains), ...Object.keys(named)], units: Object.keys(face.units), clips: gltf.animations.map((c) => ({ name: c.name, seconds: c.duration })), shapes: Object.keys(face).filter((k) => k !== "all" && k !== "units"), aspect: fr.aspect, height: ext.y, THREE },
       joints, root, scene, camera: cam, renderer, canvas,
       set(o) { Object.assign(state, o); thrown.clear(); },
       setView(v) { return reframe(v); },   // another angle: its new proportions
-      seek(t) { fit(); pose(Number(t) || 0); const z = Number(state.zoom) || 1; cam.zoom = z; cam.position.x = fr.cx + (Number(state.panX) || 0) * fr.h; cam.position.y = fr.cy + (z - 1) / z * fr.h * 0.47 + (Number(state.panY) || 0) * fr.h; cam.updateProjectionMatrix(); renderer.render(scene, cam); },   // zoomed in: towards the head, moved by hand (panX/panY: PS3D.orbit)
+      seek(t) { fit(); pose(Number(t) || 0); aim(Number(state.zoom) || 1, Number(state.panX) || 0, Number(state.panY) || 0, Number(state.lift) || 0); renderer.render(scene, cam); },   // (panX/panY, yaw, lift: PS3D.orbit)
       /** A PNG of it at time t (a poster), w pixels wide at the model's own proportions. */
       poster(w = 512, t = 0) {
         const h = Math.round(w / fr.aspect);
-        const was = size.slice(); renderer.setSize(w, h, false); const yaw = state.yaw; state.yaw = 0; pose(t); state.yaw = yaw; frame({ x: 0, top: 0, bottom: 0 }); cam.zoom = 1; cam.position.x = fr.cx; cam.position.y = fr.cy; cam.updateProjectionMatrix(); renderer.render(scene, cam);
+        const was = size.slice(); renderer.setSize(w, h, false); const yaw = state.yaw; state.yaw = 0; pose(t); state.yaw = yaw; frame({ x: 0, top: 0, bottom: 0 }); aim(1, 0, 0, 0); renderer.render(scene, cam);
         const url = canvas.toDataURL("image/png");
         renderer.setSize(was[0] || w, was[1] || h, false);
         return url;
@@ -609,38 +646,78 @@
     return api;
   };
 
-  // ---- turning it by hand: drag across to turn, up or down to move it, Shift-drag (or right-drag) to move it anywhere, ----
-  // scroll to come closer, double-click to face the front again. (2026-12-08, Ayan: "also allow to drag and reposition the
-  // character/camera position so that when we zoom in, we can see the body part we want to".) Moving shifts the camera,
-  // so it follows the pointer and a zoom then comes closer to what's in the middle.
-  /** el: what is dragged. view: {yaw, zoom, panX, panY} (kept by the caller, so it lasts when the model is made again;
-   *  panX/panY: how far the camera moved, in the model's heights). changed(): draw. */
+  // ---- turning it by hand: drag across to turn it, up or down to see it from above or below, Shift-drag (or right-drag) to ----
+  // move it anywhere, scroll to come closer, double-click to face the front again; or set the two angles with the sliders.
+  // (2026-12-08, Ayan: "also allow to drag and reposition ... so that when we zoom in, we can see the body part we want to".
+  // 2026-12-10: "we can only rotate along the middle axis, unable to see the top views - add that", and set both angles.)
+  /** el: what is dragged. view: {yaw, lift, zoom, panX, panY} (kept by the caller, so it lasts when the model is made again;
+   *  yaw: turned, degrees; lift: seen from above (minus: below); panX/panY: how far the camera moved, in the model's heights).
+   *  changed(): draw. The two sliders go after el, or after opts.after (when el sits in a frame that would cut them off), or into
+   *  opts.bar; opts.bar false: none. A ? in el's corner says how to turn and move it. Returns a function that shows the
+   *  view's angles on the sliders again, for a caller that changes them itself. */
   PS3D.PAN_MAX = { x: 0.3, y: 0.5 };   // in the model's heights: far enough to bring its feet, head or a hand to the middle, never off the view
-  PS3D.orbit = (el, view, changed = () => {}) => {
-    view.yaw ||= 0; view.zoom ||= 1; view.panX ||= 0; view.panY ||= 0;
+  const wrap = (d) => ((d + 180) % 360 + 360) % 360 - 180;
+  PS3D.orbit = (el, view, changed = () => {}, opts = {}) => {
+    view.yaw ||= 0; view.lift ||= 0; view.zoom ||= 1; view.panX ||= 0; view.panY ||= 0;
     el.style.cursor = "grab"; el.style.touchAction = "none"; el.style.pointerEvents = "auto";
     const clamp = (v, k = "y") => Math.max(-PS3D.PAN_MAX[k], Math.min(PS3D.PAN_MAX[k], v));
+    const high = (v) => Math.max(-90, Math.min(90, v));
+    const anchor = opts.after || el;
+    anchor._psBar?.remove();
+    el.querySelector(":scope > .ps3d-help")?.remove();
+    if (typeof help === "function") {   // (the studio's own ? button)
+      if (getComputedStyle(el).position === "static") el.style.position = "relative";
+      el.insertAdjacentHTML("beforeend", help(PS3D.ORBIT_HELP));
+      el.lastElementChild.classList.add("ps3d-help");
+    }
+    let bar = null;
+    const sync = () => { for (const i of bar?.querySelectorAll("input") || []) { const v = Math.round(i.dataset.k === "yaw" ? wrap(view.yaw) : view.lift); i.value = v; i.nextElementSibling.textContent = `${v}°`; } };
+    const draw = () => { sync(); changed(); };
+    if (opts.bar !== false) {
+      bar = anchor._psBar = document.createElement("div");
+      bar.className = "ps3d-angles";
+      bar.innerHTML = [["yaw", "Horizontal", 180], ["lift", "Vertical", 90]].map(([k, l, m]) => `<label>${l}<input type="range" data-k="${k}" min="${-m}" max="${m}" step="1" aria-label="View angle, ${l.toLowerCase()}"><output></output></label>`).join("");
+      bar.oninput = (e) => { e.stopPropagation(); view[e.target.dataset.k] = Number(e.target.value); draw(); };   // looking round isn't an edit
+      bar.onchange = (e) => e.stopPropagation();
+      if (opts.bar) opts.bar.append(bar); else anchor.after(bar);
+      sync();
+    }
     let from = null;
     el.onpointerdown = (e) => {
-      from = { x: e.clientX, y: e.clientY, yaw: view.yaw, panX: view.panX, panY: view.panY, free: e.shiftKey || e.button === 2 || e.button === 1, axis: "" };
+      if (e.target.closest?.(".ps3d-help")) return;   // the ? is clicked, not dragged
+      from = { x: e.clientX, y: e.clientY, yaw: view.yaw, lift: view.lift, panX: view.panX, panY: view.panY, free: e.shiftKey || e.button === 2 || e.button === 1, moved: false };
       el.setPointerCapture(e.pointerId); el.style.cursor = from.free ? "move" : "grabbing"; e.preventDefault();
     };
     el.onpointermove = (e) => {
       if (!from) return;
       const dx = e.clientX - from.x, dy = e.clientY - from.y, per = 1 / Math.max(60, el.clientHeight || 300) / (view.zoom || 1);   // the model's heights a pixel is
-      if (from.free) { view.panX = clamp(from.panX - dx * per, "x"); view.panY = clamp(from.panY + dy * per); changed(); return; }
-      if (!from.axis && Math.hypot(dx, dy) > 6) from.axis = Math.abs(dx) >= Math.abs(dy) ? "turn" : "up";   // which way the drag went first decides
-      if (from.axis === "turn") view.yaw = from.yaw + dx * 0.9;
-      else if (from.axis === "up") view.panY = clamp(from.panY + dy * per);
-      else return;
-      changed();
+      if (from.free) { view.panX = clamp(from.panX - dx * per, "x"); view.panY = clamp(from.panY + dy * per); draw(); return; }
+      if (!from.moved && Math.hypot(dx, dy) <= 4) return;   // a click isn't a turn
+      from.moved = true;
+      view.yaw = from.yaw + dx * 0.9; view.lift = high(from.lift + dy * 0.6);
+      draw();
     };
     el.onpointerup = el.onpointercancel = () => { from = null; el.style.cursor = "grab"; };
     el.oncontextmenu = (e) => e.preventDefault();   // right-drag moves it
-    el.onwheel = (e) => { e.preventDefault(); view.zoom = Math.max(1, Math.min(3.5, view.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1))); changed(); };
-    el.ondblclick = () => { view.yaw = 0; view.zoom = 1; view.panX = 0; view.panY = 0; changed(); };
+    // Two fingers on a trackpad move it, a pinch comes closer (Chrome sends it as a wheel with Ctrl, Safari as a gesture), and so
+    // does a mouse's wheel (which turns in whole notches of 120).
+    const zoomTo = (z) => { view.zoom = Math.max(1, Math.min(3.5, z)); draw(); };
+    el.onwheel = (e) => {
+      e.preventDefault();
+      if (e.ctrlKey) return zoomTo(view.zoom * Math.exp(-e.deltaY * 0.01));
+      if (!e.deltaX && e.wheelDeltaY && Math.abs(e.wheelDeltaY) % 120 === 0) return zoomTo(view.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1));
+      const per = 1 / Math.max(60, el.clientHeight || 300) / (view.zoom || 1);
+      view.panX = clamp(view.panX + e.deltaX * per, "x"); view.panY = clamp(view.panY - e.deltaY * per);
+      draw();
+    };
+    let pinch = 1;
+    el.ongesturestart = (e) => { e.preventDefault(); pinch = view.zoom; };
+    el.ongesturechange = (e) => { e.preventDefault(); zoomTo(pinch * e.scale); };
+    el.ondblclick = (e) => {
+      if (e.target.closest?.(".ps3d-help")) return; view.yaw = 0; view.lift = 0; view.zoom = 1; view.panX = 0; view.panY = 0; draw(); };
+    return sync;
   };
-  PS3D.ORBIT_HINT = "Drag across to turn · up or down to move it · Shift-drag (or right-drag) to move it anywhere · scroll to come closer · double-click: as it was";
+  PS3D.ORBIT_HELP = "Rotate: drag with one finger (across turns it, up or down shows it from above or below). Move: swipe with two fingers, or hold Shift and drag with one. Zoom: pinch, or a mouse's scroll wheel. Double-click: as it was.";
 
   /** A box over a scene's poster that takes the poster's own look: how it is turned, filtered and animated. */
   const over = (img) => {

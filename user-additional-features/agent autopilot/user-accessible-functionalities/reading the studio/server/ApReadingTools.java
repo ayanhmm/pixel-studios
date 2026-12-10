@@ -18,6 +18,8 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
         new ApTools.Tool("open_video", "reading", "One video as its whole video document (the JSON the importer takes). Long: pass part to read the rest.", ApTools.schema("video_id", "string", "The video's id", true, "part", "integer", "Which part of a long answer (1, 2…)", false)),
         new ApTools.Tool("open_project", "reading", "One project's settings, voices, images (cards), videos, and its own instructions and creation style (project_instructions: follow them for this project; where they differ from the owner's general instructions, the project's win).", ApTools.schema("project_id", "string", "The project's id", true)),
         new ApTools.Tool("search_catalog", "reading", "Search the Catalog by words: images (characters, places, things, with variants), audio, videos. Reuse what's there before asking for new pictures, but look at a found picture (look_at_picture) before you rely on it matching what was asked; when the owner asks for a new one, make it.", ApTools.schema("query", "string", "Words to look for", true, "kind", "string", "images, audio or videos (all when left out)", false)),
+        new ApTools.Tool("list_scorers", "reading", "The scorers that can give a Catalog item an accuracy score (how well the file matches its words): models on this Mac (score_catalog_item runs them) and scoring websites (the owner runs those and gives you their answer).", ApTools.schema()),
+        new ApTools.Tool("accuracy_scores", "reading", "All the accuracy scores kept for one Catalog item (newest first, at most 10): who scored it, when, the score and the scorer's answer.", ApTools.schema("kind", "string", "images, audio or videos", true, "id", "string", "The item's id", true)),
         new ApTools.Tool("studio_resources", "reading", "Everything a video can use, in short lines: templates and blocks, a project's voice cards and cards, voice emotions, movements, movable aspects, Catalog pictures (3D, rigged, variants), sounds and music, background videos, watermarks, generators, models on this Mac. The writing model gets the same list.", ApTools.schema("project_id", "string", "A project, for its voice cards and cards (optional)", false, "part", "integer", "Which part of a long answer", false)),
         new ApTools.Tool("build_status", "reading", "How a video's build is going or went.", ApTools.schema("video_id", "string", "The video's id", true)),
         new ApTools.Tool("wait_for_page_jobs", "reading", "Wait (up to 5 minutes) for this chat's page jobs (a build, a 3D character being saved) to finish, and get what each made: a saved 3D character's picture id, to look at.", ApTools.schema()));
@@ -31,6 +33,8 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
             case "search_catalog" -> "Searched the Catalog for “" + U.cut(U.str(a, "query"), 60) + "”";
             case "build_status" -> "Checked the build of " + U.str(a, "video_id");
             case "studio_resources" -> "Read the studio's resources";
+            case "list_scorers" -> "Read the scorers";
+            case "accuracy_scores" -> "Read the scores of " + U.str(a, "id");
             case "wait_for_page_jobs" -> "Waited for the page jobs";
             default -> null;
         };
@@ -39,6 +43,8 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
     @Override public ApTools.Out run(ApChat.Ctx ctx, String name, Map<String, Object> a) throws IOException {
         return switch (name) {
             case "studio_overview" -> overview();
+            case "list_scorers" -> scorers();
+            case "accuracy_scores" -> scores(U.str(a, "kind"), U.str(a, "id"));
             case "wait_for_page_jobs" -> waitJobs(ctx);
             case "studio_resources" -> ApTools.Out.ok(ApTools.part(ApTools.studioResources(U.str(a, "project_id")), a));
             case "open_video" -> {
@@ -53,6 +59,30 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
             }
             default -> ApTools.Out.err("No tool " + name);
         };
+    }
+
+    private static Map<String, Object> brief(Map<String, Object> e) {
+        return U.clean(U.obj("score", e.get("score"), "scale", e.get("scale"), "by", U.str(e, "by_name"), "at", U.str(e, "at")));
+    }
+
+    private static ApTools.Out scores(String kind, String id) throws IOException {
+        if (!List.of("images", "audio", "videos").contains(kind)) return ApTools.Out.err("kind is images, audio or videos.");
+        for (Map<String, Object> x : U.maps(U.map(ApTools.api("GET", null, "state").body()).get(kind))) if (U.str(x, "id").equals(id)) {
+            List<Map<String, Object>> all = U.maps(x.get("accuracy"));
+            if (all.isEmpty()) return ApTools.Out.ok("“" + U.str(x, "name") + "” has no score yet.");
+            List<Object> out = new ArrayList<>();
+            for (Map<String, Object> e : all) { Map<String, Object> b = new LinkedHashMap<>(brief(e)); b.put("answer", U.cut(U.str(e, "output"), 300)); out.add(b); }
+            return ApTools.Out.ok(ApTools.json(U.obj("name", U.str(x, "name"), "accuracy", out)));
+        }
+        return ApTools.Out.err("No " + kind + " item " + id + ". search_catalog finds them.");
+    }
+
+    private static ApTools.Out scorers() throws IOException {
+        Map<String, Object> st = U.map(ApTools.api("GET", null, "state").body());
+        List<Object> mac = new ArrayList<>(), web = new ArrayList<>();
+        for (Map<String, Object> m : U.maps(st.get("local_models"))) if (U.str(m, "role").equals("score")) mac.add(U.clean(U.obj("via", U.str(m, "id"), "name", U.str(m, "name"))));
+        for (var e : Config.allSites().entrySet()) if ("scoring".equals(Config.siteKind(e.getValue()))) web.add(U.obj("via", e.getKey(), "name", U.str(e.getValue(), "name"), "scores", Config.siteMedia(e.getValue())));
+        return ApTools.Out.ok(ApTools.part(ApTools.json(U.obj("on_this_mac", mac, "websites_the_owner_runs", web)), Map.of()));
     }
 
     /** (2026-12-09, found testing: a model couldn't see the 3D character it had asked to save, so it guessed ids) */
@@ -141,6 +171,7 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
                 if (U.truthy(x, "model")) h.put("3d", true);
                 if (k.equals("images") && ApTools.icon(x)) h.put("icon", "emoji-like: the owner doesn't want these in videos");
                 if (x.get("duration") != null) h.put("duration", x.get("duration"));
+                if (!U.maps(x.get("accuracy")).isEmpty()) h.put("accuracy", brief(U.maps(x.get("accuracy")).get(0)));   // (2026-12-10, Ayan) its latest score
                 List<Object> vs = new ArrayList<>();
                 for (Map<String, Object> v : U.maps(x.get("variants"))) vs.add(U.str(v, "name"));
                 if (!vs.isEmpty()) h.put("variants", vs);

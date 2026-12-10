@@ -1,0 +1,104 @@
+package pixelstudios;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Auto-pilot: 3D props and movements (2026-12-10). One of Auto-pilot's groups of tools, in a folder of its own under the agent
+ * autopilot add-on's user-accessible-functionalities/. Recipes are the prop makers' routes; making a prop or a movement needs
+ * three.js, so those are page jobs: an open Auto-pilot page does them, or the hidden one the studio opens (ApPageRunner).
+ */
+public final class ApProp3dTools implements AddOns.Server, ApTools.Part {
+    static final List<String> SHAPES = List.of("box", "cylinder", "cone", "ball", "ring");
+    static final List<String> MOVES = List.of("walk", "run", "jump", "dodge", "crouch", "sword", "hit", "idle");
+
+    static final List<ApTools.Tool> TOOLS = List.of(
+        new ApTools.Tool("list_prop_recipes", "props3d", "The 3D prop recipes there are, by maker (engine builtin = Pixel Studios 3D props maker, sculta = Sculta prop maker), each with its sliders (the values make_3d_prop takes).", ApTools.schema()),
+        new ApTools.Tool("make_3d_prop", "props3d", "Make a 3D prop and save it to Catalog → Images. Give either recipe (an id from list_prop_recipes, with values for its sliders) or shapes (to draw it from scratch: up to 30 of {shape: box|cylinder|cone|ball|ring, x (-1.5 to 1.5, left/right), y (0 to 3, height of its middle), z (back/front), w, h, d (0.02 to 2), rx, ry, rz (degrees), color \"#rrggbb\", finish: matte|shiny|metal|glow, hole: true (engine sculta only: cuts it out), part: a name a movement can turn (lid, door), pivot: \"\"|top|bottom|left|right (turns about that edge, like a hinge)}). save_recipe true also keeps it as a recipe to use again. Then wait_for_page_jobs for its picture id, and look_at_3d_object from several sides.",
+            ApTools.schema("name", "string", "Its name (≤ 40)", true, "engine", "string", "builtin (default) or sculta", false, "recipe", "string", "A recipe id", false, "values", "object", "The recipe's slider values", false, "shapes", "array", "Shapes to draw it from", false, "save_recipe", "boolean", "Also keep it as a recipe", false,
+                "description", "string", "What it shows, 20–2,000 characters", true, "tags", "array", "2–12 tags: thing first, then what it is, and 3d", true, "aliases", "array", "Other names", false)),
+        new ApTools.Tool("save_prop_recipe", "props3d", "Keep a new prop recipe (a data file, no code) so it can be used again: {engine: builtin|sculta, recipe: {name (≤ 40), params: [up to 16 sliders {key, label, type: number|choice|color, def, …}], parts: [1–80 shapes], materials}}. Start from one list_prop_recipes shows.",
+            ApTools.schema("engine", "string", "builtin or sculta", false, "recipe", "object", "The recipe", true)),
+        new ApTools.Tool("make_3d_movement", "props3d", "Make a 3D movement from sliders, fitted on one of the 3D characters, and save it as a movement. kind: walk, run, jump, dodge (roll), crouch (walk), sword (swing), hit (reaction) or idle (breathing); values: that kind's slider values (left out = its defaults). Then wait_for_page_jobs for the movement's id.",
+            ApTools.schema("name", "string", "The movement's name (≤ 80)", true, "model", "string", "A 3D character's picture id, to fit it on", true, "kind", "string", "walk, run, jump, dodge, crouch, sword, hit or idle", true, "values", "object", "Slider values", false)),
+        new ApTools.Tool("import_3d_clip", "props3d", "Fit a rigged clip file (.glb, up to 8 MB and 20 s) that is already in the studio's user data onto a 3D character and save it as a movement. The file's bones must be named pelvis, head, thigh_L/R, shin_L/R, foot_L/R, upper_arm_L/R, forearm_L/R. The owner puts the file there; you can't download one.",
+            ApTools.schema("name", "string", "The movement's name (≤ 80)", true, "model", "string", "A 3D character's picture id", true, "file", "string", "The .glb's path inside user-data", true, "once", "boolean", "Plays once (left out = loops if it ends where it began)", false)));
+
+    @Override public List<ApTools.Tool> tools() { return TOOLS; }
+
+    @Override public String summary(String name, Map<String, Object> a) {
+        String n = U.cut(U.str(a, "name"), 60);
+        return switch (name) {
+            case "list_prop_recipes" -> "Read the prop recipes";
+            case "make_3d_prop" -> "Asked to make the 3D prop " + n;
+            case "save_prop_recipe" -> "Kept a prop recipe";
+            case "make_3d_movement" -> "Asked to make the movement " + n;
+            case "import_3d_clip" -> "Asked to import the clip " + n;
+            default -> null;
+        };
+    }
+
+    private static String route(String engine) { return engine.equals("sculta") ? "sculta-prop-maker" : "prop-maker"; }
+    private static String missing(String engine) { return "The " + (engine.equals("sculta") ? "Sculta prop maker" : "Prop maker") + " add-on isn't installed. Contact the app administrator to get it."; }
+
+    @Override public ApTools.Out run(ApChat.Ctx ctx, String name, Map<String, Object> a) throws IOException {
+        String engine = U.str(a, "engine").isBlank() ? "builtin" : U.str(a, "engine");
+        if (!engine.equals("builtin") && !engine.equals("sculta")) return ApTools.Out.err("engine is builtin or sculta.");
+        if (name.equals("list_prop_recipes")) {
+            StringBuilder t = new StringBuilder();
+            for (String e : List.of("builtin", "sculta")) {
+                Api.Resp r = ApTools.api("GET", null, route(e), "recipes");
+                if (r.status() != 200) { t.append(e).append(": not installed\n"); continue; }
+                t.append("engine ").append(e).append(":\n");
+                for (Map<String, Object> x : U.maps(U.map(r.body()).get("recipes"))) t.append("- ").append(U.str(x, "id")).append(" (").append(U.str(x, "name")).append("): ").append(U.cut(Json.write(x.get("params")), 600)).append('\n');
+            }
+            return ApTools.Out.ok(ApTools.part(t.toString(), a));
+        }
+        if (name.equals("save_prop_recipe")) {
+            if (!(a.get("recipe") instanceof Map<?, ?> rec)) return ApTools.Out.err("Send recipe (an object).");
+            Api.Resp r = ApTools.api("POST", U.obj("recipe", rec), route(engine), "recipes");
+            if (r.status() == 404) return ApTools.Out.err(missing(engine));
+            if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
+            return ApTools.Out.ok("Kept as recipe " + U.str(U.map(U.map(r.body()).get("recipe")), "id") + ".");
+        }
+        String nm = U.str(a, "name").strip();
+        if (name.equals("make_3d_prop")) {
+            if (nm.isEmpty() || nm.length() > 40) return ApTools.Out.err("Give it a name of at most 40 characters.");
+            Api.Resp r = ApTools.api("GET", null, route(engine), "recipes");
+            if (r.status() != 200) return ApTools.Out.err(missing(engine));
+            String recipe = U.str(a, "recipe");
+            List<Map<String, Object>> shapes = U.maps(a.get("shapes"));
+            if (recipe.isBlank() == shapes.isEmpty()) return ApTools.Out.err("Give either recipe (an id) or shapes, not both.");
+            if (shapes.size() > 30) return ApTools.Out.err("A drawing holds at most 30 shapes.");
+            for (Map<String, Object> s : shapes) if (!SHAPES.contains(U.str(s, "shape"))) return ApTools.Out.err("A shape is one of " + SHAPES + ".");
+            if (!recipe.isBlank() && U.maps(U.map(r.body()).get("recipes")).stream().noneMatch(x -> U.str(x, "id").equals(recipe))) return ApTools.Out.err("No recipe " + recipe + ". list_prop_recipes shows them.");
+            String lacking = ApTools.detailsProblem("make_3d_prop", a);
+            if (lacking != null) return ApTools.Out.err(lacking);
+            return job("prop3d", nm, "The prop waits for an Auto-pilot page to build it", U.clean(U.obj("engine", engine, "recipe", recipe, "values", a.get("values"), "shapes", shapes.isEmpty() ? null : a.get("shapes"), "save_recipe", U.truthy(a, "save_recipe"))), a);
+        }
+        if (!name.equals("make_3d_movement") && !name.equals("import_3d_clip")) return ApTools.Out.err("No tool " + name);
+        if (nm.isEmpty() || nm.length() > 80) return ApTools.Out.err("Give it a name of at most 80 characters.");
+        String model = U.str(a, "model"), glb;
+        synchronized (Store.LOCK) { Map<String, Object> im = Store.IMAGES.get(model); glb = im == null ? "" : U.str(im, "model"); }
+        if (glb.isBlank()) return ApTools.Out.err("model must be the picture id of a 3D character (search_catalog finds them).");
+        if (name.equals("make_3d_movement")) {
+            if (!MOVES.contains(U.str(a, "kind"))) return ApTools.Out.err("kind is one of " + MOVES + ".");
+            return job("movement3d", nm, "The movement waits for an Auto-pilot page to make it", U.clean(U.obj("model", model, "kind", U.str(a, "kind"), "values", a.get("values"))), a);
+        }
+        String file = U.str(a, "file");
+        Path p = Config.UD.resolve(file).normalize();
+        if (file.isBlank() || !file.toLowerCase(java.util.Locale.ROOT).endsWith(".glb") || !p.startsWith(Config.UD.normalize()) || !Files.isRegularFile(p)) return ApTools.Out.err("file must be a .glb that is already in the studio's user data.");
+        if (Files.size(p) > 8_000_000) return ApTools.Out.err("A clip file is at most 8 MB.");
+        return job("movement3d", nm, "The clip waits for an Auto-pilot page to fit it", U.clean(U.obj("model", model, "file", Config.UD.normalize().relativize(p).toString(), "once", a.get("once"))), a);
+    }
+
+    private static ApTools.Out job(String kind, String title, String say, Map<String, Object> spec, Map<String, Object> a) {
+        List<Object> aliases = new ArrayList<>(U.list(a.get("aliases")));
+        return new ApTools.Out(say + " (the studio opens a hidden one itself when none is open); call wait_for_page_jobs to get its id.", false, null,
+                U.clean(U.obj("kind", kind, "title", title, "spec", spec, "description", U.str(a, "description").strip(), "tags", a.get("tags"), "aliases", aliases.isEmpty() ? null : aliases)));
+    }
+}

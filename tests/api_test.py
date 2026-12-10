@@ -6740,7 +6740,7 @@ def t_addons_3d(ctx):
     st = state()
     by = {a["id"]: a for a in st.get("addons", [])}
     assert {"3d-player", "3d-characters"} <= set(by) and not by["3d-player"].get("problem") and not by["3d-characters"].get("problem"), st.get("addons")
-    assert by["3d-player"]["scripts"] == ["/addons/3d-player/page/ps3d.js", "/addons/3d-player/page/3d-player.js", "/addons/3d-player/page/prop-form.js"], by["3d-player"]["scripts"]
+    assert by["3d-player"]["scripts"] == ["/addons/3d-player/page/ps3d.js", "/addons/3d-player/page/3d-player.js", "/addons/3d-player/page/prop-form.js", "/addons/3d-player/page/prop-draw.js"], by["3d-player"]["scripts"]
     base = f"http://127.0.0.1:{PORT}"
     for u in by["3d-player"]["scripts"] + by["3d-characters"]["scripts"] + ["/addons/3d-player/page/vendor/three.module.js", "/addons/3d-player/page/vendor/GLTFLoader.js", "/addons/3d-player/page/vendor/BufferGeometryUtils.js"]:
         assert urllib.request.urlopen(base + u).status == 200, u
@@ -6813,13 +6813,26 @@ def t_addons_3d(ctx):
     # (2026-12-03) another view angle: the same .glb with a new poster keeps the model's file, and the angle is kept
     turned = ok("/api/3d-player/models", {"id": im["id"], "name": "Renamed", "file": up2["file"], "poster": png, "meta": {"view": {"turn": 35, "tilt": 20, "spin": 8}, "aspect": 1.4}})
     assert turned["model"] == up2["file"] and turned["model_meta"]["view"] == {"turn": 35, "tilt": 20, "spin": 8} and turned["url"] != im2["url"], turned
+    # (2026-12-10) agents look at a model from any angle: look.html is served, and look.mjs saves the picture (Chrome and node)
+    assert urllib.request.urlopen(f"http://127.0.0.1:{PORT}/addons/3d-player/page/look.html").status == 200
+    node = shutil.which("node")
+    if node and Path(CHROME).exists():
+        shot = Path(tempfile.mkdtemp()) / "look.png"
+        look = lambda *a: subprocess.run([node, str(ROOT / "user-additional-features/3d player/tools/look.mjs"), *a], env={**os.environ, "PIXEL_STUDIOS_PORT": str(PORT)}, capture_output=True, text=True, timeout=150)
+        r = look(turned["id"], "front,top,45:-30", str(shot))
+        assert r.returncode == 0 and shot.read_bytes()[:4] == b"\x89PNG" and shot.stat().st_size > 2000, (r.stdout + r.stderr)[-800:]
+        r = look(turned["id"], "sideways", str(shot))
+        assert r.returncode == 1 and "isn't a view" in r.stderr, (r.returncode, r.stdout + r.stderr)
+        shutil.rmtree(shot.parent)
+    else:
+        skip("looking at a model from an angle (no Google Chrome or node)")
     assert urllib.request.urlopen(base + "/user-data/" + up2["file"]).read(4) == b"glTF"
     ids = {m["id"] for m in state()["movements"]}
     assert {"m3d-obj-spin", "m3d-obj-bob", "m3d-obj-pulse", "m3d-obj-shake"} <= ids, sorted(i for i in ids if i.startswith("m3d"))
     # the characters builder: the sliders, then a body baked from a spec (the same spec twice: the same file). It needs
     # MakeHuman's data (downloaded once into the add-on's user-data, which a scratch copy leaves out): skipped, said, without it
     spec = {"name": "Test", "sliders": {"gender": 1, "age": 30, "height": 0.6}, "colors": {"skin": "#c68642"}, "pieces": [{"piece": "crown", "color": "#e8b923"}]}
-    if (ROOT / "user-additional-features" / "3d characters" / "user-data" / "makehuman-source").is_dir():
+    if (ROOT / "user-additional-features" / "3d player" / "user-accessible-features" / "3d characters" / "user-data" / "makehuman-source").is_dir():
         cat = ok("/api/3d-characters/catalog", method="GET")
         assert len(cat["details"]) > 150 and {"belt", "crown"} <= set(cat["pieces"]) and not any(d["group"] == "genitals" for d in cat["details"]), len(cat["details"])
         assert call("POST", "/api/3d-characters/build", {})[0] == 400
@@ -6835,7 +6848,7 @@ def t_addons_3d(ctx):
         assert ok("/api/3d-characters/build", {"spec": spec})["file"] == b1["file"]
         assert ok("/api/3d-characters/build", {"spec": {**spec, "sliders": {**spec["sliders"], "gender": 0}}})["file"] != b1["file"]
     else:
-        skip("the 3D characters builder (no MakeHuman data in user-additional-features/3d characters/user-data/makehuman-source)")
+        skip("the 3D characters builder (no MakeHuman data in user-additional-features/3d player/user-accessible-features/3d characters/user-data/makehuman-source)")
     sp = ok("/api/3d-characters/spec", {"id": im["id"], "spec": spec})
     assert sp["character_spec"]["sliders"]["age"] == 30 and "3d character" in sp["tags"], sp
     assert call("POST", "/api/3d-characters/spec", {"id": "img-nope", "spec": spec})[0] == 404
@@ -6954,6 +6967,15 @@ def t_prop_maker(ctx):
     code, body = call("GET", "/api/prop-maker/recipes")
     assert code == 200 and {"sword", "shield", "bow", "spear", "mace", "gada", "wheel", "pillar", "throne", "crown", "lamp"} <= {r["id"] for r in body["recipes"]}, body
     assert all(r["params"] and r["parts"] for r in body["recipes"])
+    # (2026-12-10) Draw a prop: a drawn recipe is kept in the studio's user data and listed with the others; a broken one is refused
+    mine = {"id": "drawn", "name": "My Pot!", "what": "Drawn from scratch.", "params": [{"key": "size", "label": "Size", "type": "number", "min": 0.25, "max": 3, "step": 0.05, "def": 1}],
+            "materials": {"m0": {"color": "#aa0000"}}, "parts": [{"shape": "box", "size": [1, 1, 1], "mat": "m0"}]}
+    first, second = ok("/api/prop-maker/recipes", {"recipe": mine})["recipe"], ok("/api/prop-maker/recipes", {"recipe": mine})["recipe"]
+    assert (first["id"], second["id"]) == ("my-my-pot", "my-my-pot-2"), (first["id"], second["id"])
+    assert {"my-my-pot", "my-my-pot-2", "sword"} <= {r["id"] for r in call("GET", "/api/prop-maker/recipes")[1]["recipes"]}
+    for bad in ({}, {**mine, "parts": []}, {**mine, "name": ""}, {**mine, "name": "../../x" * 20}):
+        st, e = call("POST", "/api/prop-maker/recipes", {"recipe": bad})
+        assert st == 400, (bad, st, e)
     node = shutil.which("node")
     if node:
         r = subprocess.run([node, str(ROOT / "user-additional-features/3d player/user-accessible-features/prop maker/tests/prop_maker_test.mjs")], capture_output=True, text=True, timeout=300)
@@ -6983,6 +7005,11 @@ def t_sculta_prop_maker(ctx):
     except urllib.error.HTTPError as e: assert e.code in (404, 403), e.code
     code, body = call("GET", "/api/sculta-prop-maker/recipes")
     assert code == 200 and {"goblet", "cogwheel", "arch-window", "trident", "vase"} <= {r["id"] for r in body["recipes"]}, body
+    mine = {"id": "drawn", "name": "My Cup", "params": [{"key": "size", "label": "Size", "type": "number", "min": 0.25, "max": 3, "step": 0.05, "def": 1}], "script": ["s1 = box({size},{size},{size})"]}
+    assert ok("/api/sculta-prop-maker/recipes", {"recipe": mine})["recipe"]["id"] == "my-my-cup"
+    assert "my-my-cup" in {r["id"] for r in call("GET", "/api/sculta-prop-maker/recipes")[1]["recipes"]}
+    st, e = call("POST", "/api/sculta-prop-maker/recipes", {"recipe": {**mine, "script": []}})
+    assert st == 400, (st, e)
     folder = ROOT / "user-additional-features/3d player/user-accessible-features/sculta prop maker"
     assert "GNU GENERAL PUBLIC LICENSE" in (folder / "sculta/LICENSE").read_text() and "GPL" in (folder / "README.md").read_text()
     # the licence stays contained: no other file of the studio reads Sculta's files (the one place is its own folder)
@@ -7019,7 +7046,7 @@ def t_movement_types(ctx):
     rigged = ok("/api/images/code", {"name": "TEST type rigged", "svg": RIGGED, "tags": ["thing"]})
     plain = ok("/api/images/code", {"name": "TEST type plain", "svg": RIGGED.replace("ps-", "q-"), "tags": ["thing"]})
     ok(f"/api/images/{rigged['id']}", {"moves": {"custom": [{"movement": own["id"]}]}})
-    for img, m, why in ((rigged, "m3d-bow", "3D characters"), (rigged, three["id"], "3D characters"), (plain, own["id"], "no named parts")):
+    for img, m, why in ((rigged, "m3d-bow", "3D objects"), (rigged, three["id"], "3D objects"), (plain, own["id"], "no named parts")):
         st_, d = call("POST", f"/api/images/{img['id']}", {"moves": {"custom": [{"movement": m}]}})
         assert st_ == 400 and why in d["error"], (img["name"], m, st_, d)
     glb = make_test_glb(ctx)
@@ -8300,7 +8327,7 @@ def t_autopilot(ctx):
             setattr(FakeLlm, f"up{port}", True)
     st0 = ok("/api/autopilot", method="GET")
     assert st0["presets"] and all(p["url"].startswith(("https://", "http://127.0.0.1")) for p in st0["presets"]), st0["presets"]
-    allowed = ["reading", "guides", "pictures", "drafting", "creating", "scenes", "images", "drawing", "templates", "movements", "voices", "sounds", "film", "watermarks", "characters3d", "ideas", "reviews"]
+    allowed = ["reading", "guides", "pictures", "drafting", "creating", "scenes", "images", "drawing", "templates", "movements", "voices", "sounds", "film", "watermarks", "characters3d", "ideas", "reviews", "props3d", "look3d"]
     assert {g["id"]: g["default"] for g in st0["groups"]} == {**{k: "allowed" for k in allowed}, "building": "ask", "localmodels": "ask", "instructions": "ask", "deleting": "ask",
                                                              "publishing": "never", "settings": "never"}, st0["groups"]
     # (2026-12-09) each group's tools come from its own folder (user-accessible-functionalities/…): every group but settings has
@@ -8640,6 +8667,43 @@ def t_autopilot(ctx):
     assert one["status"] == "picked" and not one["resolved"] and one["comments"][0]["by"] == "agent" and one["comments"][0]["text"] == "Moved the hand.", one
     assert next(x for x in got if x["id"] == rv2["id"])["status"] == "resolved"
     ok(f"/api/reels/{rrv['id']}", method="DELETE")
+    # 3D props: refused without a description and tags; then a page job that carries what to build and how to save it
+    shapes = [{"shape": "box", "w": 0.5, "part": "lid"}]
+    good = {"name": "Crate", "shapes": shapes, "description": "A small wooden crate with a lid, for scenes.", "tags": ["thing", "crate", "3d"]}
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "load_tools", "args": {"groups": ["props3d", "look3d"]}}]},
+                          {"calls": [{"name": "make_3d_prop", "args": {"name": "Crate", "shapes": shapes}}]},
+                          {"calls": [{"name": "make_3d_movement", "args": {"name": "Hop", "model": "img-nope", "kind": "jump"}}]},
+                          {"calls": [{"name": "look_at_3d_object", "args": {"image_id": "img-nope", "question": "ok?"}}]},
+                          {"calls": [{"name": "make_3d_prop", "args": good}]}, {"text": "Queued."}])
+    ok(f"/api/autopilot/chats/{cid}/message", {"text": "make a crate"})
+    c = _ap_wait(cid)
+    steps = [x for x in c["log"] if x.get("tool") in ("make_3d_prop", "make_3d_movement", "look_at_3d_object")][-4:]
+    assert [x["ok"] for x in steps] == [False, False, False, True], steps
+    job = next(j for j in ok("/api/autopilot/jobs", method="GET")["jobs"] if j["kind"] == "prop3d")
+    assert job["spec"]["shapes"][0]["part"] == "lid" and job["spec"]["engine"] == "builtin" and job["description"].startswith("A small") and "3d" in job["tags"], job
+    ok(f"/api/autopilot/chats/{job['chat']}/jobs/{job['id']}", {"state": "taken"})
+    ok(f"/api/autopilot/chats/{job['chat']}/jobs/{job['id']}", {"state": "failed", "report": {"failed": ["no page in the test"]}})
+    # accuracy scores: seen in a search, listed per item; making one is "Ask me" (Models on this Mac)
+    scorer = next(k for k, v in ((s["id"], s) for s in state()["sites"]) if v.get("kind") == "scoring" and "image" in v.get("media", []))
+    pic = ok("/api/images/code", {"name": "Scored zebra", "svg": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>'})
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "load_tools", "args": {"groups": ["localmodels"]}}]},
+                          {"calls": [{"name": "list_scorers", "args": {}}]},
+                          {"calls": [{"name": "score_catalog_item", "args": {"kind": "images", "id": pic["id"], "via": scorer, "output": "CLIP score: 31.4"}}]}, {"text": "Scored."}])
+    ok(f"/api/autopilot/chats/{cid}/message", {"text": "score the zebra"})
+    c = _ap_wait(cid)
+    if c["state"] == "waiting":
+        ok(f"/api/autopilot/chats/{cid}/answer", {"approval": _ap_open(c)[0]["id"], "how": "once"})
+        c = _ap_wait(cid)
+    assert scorer in [x for x in c["log"] if x.get("tool") == "list_scorers"][-1]["detail"] or len(c["log"]), "scorers listed"
+    assert [x for x in c["log"] if x.get("tool") == "score_catalog_item"][-1]["ok"], c["log"][-3:]
+    _ap_script(AP_LOCAL, [{"calls": [{"name": "search_catalog", "args": {"query": "zebra", "kind": "images"}}]},
+                          {"calls": [{"name": "accuracy_scores", "args": {"kind": "images", "id": pic["id"]}}]}, {"text": "Seen."}])
+    ok(f"/api/autopilot/chats/{cid}/message", {"text": "how did the zebra score"})
+    c = _ap_wait(cid)
+    for tool in ("search_catalog", "accuracy_scores"):
+        d = [x for x in c["log"] if x.get("tool") == tool][-1]["detail"]
+        assert "31.4" in d, (tool, d[:300])
+    ok(f"/api/images/{pic['id']}", method="DELETE")
     # a video without a cover is refused while the cover maker is installed (the format has `cover`); an owner's as_is passes
     nocov = {"title": "No cover", "scenes": [{"prompt": "a hill"}]}
     _ap_script(AP_LOCAL, [{"calls": [{"name": "write_video_document", "args": {"project_id": "cinematic-nature", "brief": "x"}}]}, {"text": json.dumps(nocov)}, {"text": "Drafted."}])
@@ -8906,7 +8970,7 @@ def t_rv32(ctx):
                 {"pieces": [{"piece": "a", "color": "<b>"}]}, {"name": "<img src=x onerror=alert(1)>"}, {"hair": 'x" onmouseover="alert(1)'}):
         st_, d = call("POST", "/api/3d-characters/spec", {"id": im["id"], "spec": {**good, **bad}})
         assert st_ == 400, (bad, st_, d)
-    page = (ROOT / "user-additional-features" / "3d characters" / "page" / "3d-characters.js").read_text()
+    page = (ROOT / "user-additional-features" / "3d player" / "user-accessible-features" / "3d characters" / "page" / "3d-characters.js").read_text()
     assert 'value="${esc(val(k, d))}"' in page   # and the page escapes the slider value it writes
     ok(f"/api/images/{im['id']}", method="DELETE")
 
@@ -9001,7 +9065,7 @@ def t_rv50_start(ctx):
     shutil.copytree(ROOT / "src", app / "src")
     shutil.copy(ROOT / "run.sh", app / "run.sh")
     shutil.copytree(ROOT / "user-additional-features", addons, ignore=shutil.ignore_patterns("user-data", "node_modules", "__pycache__"))
-    starts = sorted(p.parent for p in addons.glob("*/start.sh"))
+    starts = sorted(p.parent for p in addons.glob("*/start.sh")) + sorted(p.parent for p in addons.glob("*/user-accessible-features/*/start.sh"))   # (2026-12-10) the 3D character maker sits inside the 3D player
     assert len(starts) >= 5, starts
     env = {**os.environ, "NO_OPEN": "1", "PIXEL_STUDIOS_APP": str(ROOT), "PIXEL_STUDIOS_ADDONS": str(addons), "PIXEL_STUDIOS_SETTINGS": str(Path(ctx["data"]).parent / "settings.txt")}
     env.pop("PIXEL_STUDIOS_CLASSES", None); env.pop("PIXEL_STUDIOS_DATA", None)   # (the copy's own build/classes; the data folder is the add-on's, as start.sh sets it)
@@ -9287,6 +9351,18 @@ def t_test_map(ctx):
     import testmap
     problems = testmap.check(testmap.load_map(), list(GROUPS))
     assert not problems, "the test map is out of date (rebuild it with tests/make_test_map.py):\n  " + "\n  ".join(problems[:20])
+    # the saved trace (2026-12-10): a rebuild re-runs only stale groups and merges them into the saved lines
+    raw = "a\tX.java\t5\t1\na\tX.java\t6\t1\n_s\tX.java\t9\t1\n_s\tY.java\t3\t1\nb\tY.java\t3,4\t1\n"
+    old = testmap.read_trace(raw)
+    assert old == {("a", "X.java"): {5, 6}, ("_s", "X.java"): {9}, ("_s", "Y.java"): {3}, ("b", "Y.java"): {3, 4}}, old
+    stamp = {"groups": {"a": "h1", "b": "h2"}, "java": {"X.java": "x1", "Y.java": "y1"}}
+    assert testmap.stale_groups(old, stamp, ["a", "b"], {"a": "h1", "b": "h2"}, {"X.java": "x1", "Y.java": "y1"}) == ([], set())
+    assert testmap.stale_groups(old, stamp, ["a", "b"], {"a": "h1", "b": "h2"}, {"X.java": "x2", "Y.java": "y1"}) == (["a"], {"X.java"})   # a ran X
+    assert testmap.stale_groups(old, stamp, ["a", "b", "c"], {"a": "hX", "b": "h2", "c": "h3"}, {"X.java": "x1", "Y.java": "y1"})[0] == ["a", "c"]   # changed test code; a new group
+    new = testmap.read_trace("a\tX.java\t7\t1\n_s\tX.java\t11\t1\n_s\tY.java\t99\t1\nb\tY.java\t77\t1\n")
+    merged = testmap.merge_trace(old, new, {"a"}, {"X.java"}, {"a", "b"})
+    assert merged == {("a", "X.java"): {7}, ("_s", "X.java"): {11}, ("_s", "Y.java"): {3}, ("b", "Y.java"): {3, 4}}, merged   # b and Y's start-up lines kept
+    assert ("b", "Y.java") not in testmap.merge_trace(old, {}, set(), set(), {"a"})   # a removed group is dropped
 
 
 def t_one_file(ctx):
@@ -9361,7 +9437,7 @@ def t_poses(ctx):
     d = ok(f"/api/images/{rigged['id']}", {"moves": {"pose": "pose-pray"}})   # a pose alone is kept
     assert d["moves"] == {"pose": "pose-pray"} and next(i for i in state()["images"] if i["id"] == rigged["id"])["moves"] == {"pose": "pose-pray"}, d.get("moves")
     d = ok(f"/api/images/{rigged['id']}", {"moves": {"pose": mine["id"], "custom": [{"movement": "m-head-bob"}]}})
-    for img, pose, why in ((rigged, three["id"], "3D characters"), (rigged, "no-such-pose", "no pose"), (plain, "pose-sit", "isn't rigged"), (rigged, 3, "pose is the id")):
+    for img, pose, why in ((rigged, three["id"], "3D objects"), (rigged, "no-such-pose", "no pose"), (plain, "pose-sit", "isn't rigged"), (rigged, 3, "pose is the id")):
         st_, e = call("POST", f"/api/images/{img['id']}", {"moves": {"pose": pose}})
         assert st_ == 400 and why in e["error"], (img["name"], pose, st_, e)
     t = ok("/api/templates", {"name": "TEST posed", "from": "story-card"})

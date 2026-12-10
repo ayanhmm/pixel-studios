@@ -21,8 +21,33 @@ public final class PropMakerAddOn implements AddOns.Server {
     static final long MAX_RECIPE = 64_000;
 
     @Override public Api.Resp route(Api.Req q) {
-        if (!q.is("GET", "prop-maker", "recipes")) return null;
-        return Api.Resp.ok(U.obj("recipes", recipes(AddOns.folder("prop-maker").resolve("recipes"))));
+        if (q.is("GET", "prop-maker", "recipes")) {
+            List<Object> all = recipes(AddOns.folder("prop-maker").resolve("recipes"));
+            all.addAll(recipes(own()));
+            return Api.Resp.ok(U.obj("recipes", all));
+        }
+        if (q.is("POST", "prop-maker", "recipes")) return keep(U.map(q.body().get("recipe")));
+        return null;
+    }
+
+    /** The owner's recipes (drawn from scratch), in the studio's user data. */
+    private static Path own() { return Config.UD.resolve("prop-maker").resolve("recipes"); }
+
+    private static synchronized Api.Resp keep(Map<String, Object> r) {
+        try {
+            String base = U.str(r, "name").toLowerCase().replaceAll("[^a-z0-9]+", "-").replaceAll("^-+|-+$", "");
+            base = "my-" + (base.length() > 20 ? base.substring(0, 20) : base);
+            Path dir = own();
+            Files.createDirectories(dir);
+            String id = base;
+            for (int n = 2; Files.exists(dir.resolve(id + ".json")); n++) id = base + "-" + n;
+            r.put("id", id);
+            String bad = recipeError(r), text = Json.write(r);
+            if (bad == null && text.length() > MAX_RECIPE) bad = "it is too big";
+            if (bad != null) return Api.Resp.err(400, "That recipe can't be kept: " + bad + ".");
+            Files.writeString(dir.resolve(id + ".json"), text);
+            return Api.Resp.ok(U.obj("recipe", r));
+        } catch (IOException e) { return Api.Resp.err(500, "The recipe couldn't be saved: " + e.getMessage()); }
     }
 
     /** The recipes in a folder, by file name; a file that isn't a valid recipe is skipped. Also used for the Sculta prop maker's. */

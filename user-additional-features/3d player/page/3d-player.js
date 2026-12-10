@@ -150,14 +150,13 @@ async function p3Play(box, pic, moves, motion = "talk") {
     const host = document.createElement("div");
     host.className = "c3-view p3-play";
     host.style.cssText = `position:relative;height:300px;width:${Math.round(300 * (pic.aspect || 0.65))}px;margin:90px auto 24px`;   // room above for raised arms and jumps
-    host.title = PS3D.ORBIT_HINT;
     box.append(host);
     live = box._p3 = { model: pic.model, host, view: {}, t0: performance.now(), stage: null, set: null };
-    box._stop = () => { live.stage?.dispose(); box._p3 = null; };
+    box._stop = () => { live.stage?.dispose(); box._p3 = null; box._psBar?.remove(); };
     PS3D.stage(host, { buffer: `/user-data/${pic.model}`, room: true, view: p3ViewOf(pic.model) }).then((st) => {
       if (box._p3 !== live) return st.dispose();
       live.stage = st; if (live.set) st.set(live.set);
-      PS3D.orbit(host, live.view, () => st.set(live.view));
+      PS3D.orbit(host, live.view, () => st.set(live.view), { after: box });   // (the box is a 9:16 frame: sliders inside it were cut off)
       const tick = () => { if (box._p3 !== live || !host.isConnected) { st.dispose(); return; } const t = (performance.now() - live.t0) / 1000; st.seek(live.again ? t % live.again : t); requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
     }).catch((e) => { host.textContent = "This model couldn't be shown: " + String(e?.message || e).slice(0, 160); });
@@ -187,9 +186,9 @@ async function p3ViewDialog(x) {
   const sl = (k, label, max) => `<label class="row" style="gap:8px;align-items:center">${label}<input type="range" class="p3v" data-k="${k}" min="${-max}" max="${max}" step="1" value="${view[k]}" style="flex:1"><output style="width:46px">${view[k]}°</output></label>`;
   modal(`<h2>🧊 View angle: ${esc(short(x.name, 40))}</h2>
     <div class="row" style="gap:18px;align-items:flex-start;flex-wrap:wrap"><div class="c3-view p3v-view" style="position:relative;width:280px;height:340px"></div>
-      <div style="flex:1;min-width:260px;display:flex;flex-direction:column;gap:12px">${sl("turn", "Turn", 180)}${sl("tilt", "Tilt", 60)}
+      <div style="flex:1;min-width:260px;display:flex;flex-direction:column;gap:12px">${sl("turn", "Horizontal", 180)}${sl("tilt", "Vertical", 90)}
         <label class="row" style="gap:8px;align-items:center">Turntable <select class="p3v-spin" style="width:auto">${P3_TABLE.map(([v, l]) => `<option value="${v}" ${view.spin === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
-        <div class="muted" style="font-size:12px">Scenes show it from this angle, and its poster is made from it. A card that already copied the old poster keeps that copy until it's picked again.</div></div></div>
+        <div class="muted" style="font-size:12px">Drag the model or move the sliders. Vertical 90° looks straight down on it, −90° straight up. Scenes show it from this angle, and its poster is made from it. A card that already copied the old poster keeps that copy until it's picked again.</div></div></div>
     <div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button value="save" data-save>Save the angle</button></div>`, async () => {
     if (!stage) return false;
     const poster = stage.poster(512), aspect = Math.round(stage.setView(view) * 1000) / 1000;
@@ -199,7 +198,13 @@ async function p3ViewDialog(x) {
   }, { cls: "wide", nodirty: true, onClose: () => { live = false; stage?.dispose(); refresh(true); } });
   const root = $("#modal-body"), host = $(".p3v-view", root);
   const changed = () => stage?.setView(view);
-  $$(".p3v", root).forEach((i) => i.oninput = () => { view[i.dataset.k] = +i.value; i.nextElementSibling.textContent = `${i.value}°`; changed(); });
+  const hand = { yaw: view.turn, lift: view.tilt };   // dragging sets the same two angles as the sliders
+  const show = () => $$(".p3v", root).forEach((i) => { i.value = view[i.dataset.k]; i.nextElementSibling.textContent = `${i.value}°`; });
+  $$(".p3v", root).forEach((i) => i.oninput = () => { view[i.dataset.k] = +i.value; hand.yaw = view.turn; hand.lift = view.tilt; show(); changed(); });
+  PS3D.orbit(host, hand, () => {
+    view.turn = Math.round(((hand.yaw + 180) % 360 + 360) % 360 - 180); view.tilt = Math.round(hand.lift);
+    show(); changed(); stage?.set({ zoom: hand.zoom, panX: hand.panX, panY: hand.panY });
+  }, { bar: false });
   $(".p3v-spin", root).onchange = (e) => { view.spin = +e.target.value; changed(); };
   try {
     stage = await PS3D.stage(host, { buffer: `/user-data/${x.model}`, view });
@@ -242,7 +247,7 @@ function p3Page(main) {
     try {
       const stage = await PS3D.stage(view, { buffer: `/user-data/${m.model}`, view: m.model_meta?.view });
       P3_LIVE.push(stage); $(".p3-poster", card).style.opacity = "0";
-      const turned = {}; PS3D.orbit(view, turned, () => stage.set(turned)); view.title = PS3D.ORBIT_HINT;
+      const turned = {}; PS3D.orbit(view, turned, () => stage.set(turned), { bar: info.parentElement });
       const i = stage.info, sel = $(".p3-clip", card);
       sel.innerHTML = `<option value="">${i.clips.length ? "Its own animation…" : "No animation of its own"}</option>${i.clips.map((c) => `<option value="${esc(c.name)}">${esc(c.name || "clip")} (${c.seconds.toFixed(1)} s)</option>`).join("")}`;
       info.textContent = !i.bones ? `A thing (no skeleton): it moves as a whole${i.clips.length ? " and plays its own animation" : ""}.` : `${i.bones} bones, ${i.joints.length ? "knows: " + i.joints.join(", ") : "its skeleton isn't one the player knows, so only its own animation plays"}; face shapes: ${i.shapes.length ? i.shapes.join(", ") : "none"}.`;
@@ -262,4 +267,4 @@ function p3Page(main) {
 /** What the add-ons inside this one bring to the player's page (2026-12-09): tools = buttons {id, label, tip, open()}; propEngines =
  *  the ways to make a prop {id, label, recipes: [{id, name, params}], build(recipe, values) → a .glb as an ArrayBuffer}. */
 const P3_TOOLS = [], P3_PROP_ENGINES = [];
-ADDONS["3d-player"] = { tools: P3_TOOLS, propEngines: P3_PROP_ENGINES, import: p3Import, attrs: p3Attrs, scene: p3Scene, play: p3Play, parts: p3Parts, models: p3Models, viewAngle: p3ViewDialog, mount: (root) => PS3D.mountAll(root), page: p3Page };
+ADDONS["3d-player"] = { tools: P3_TOOLS, propEngines: P3_PROP_ENGINES, makeProp: (o) => p3PropMaker(o), drawProp: (o) => p3PropDraw(o), import: p3Import, attrs: p3Attrs, scene: p3Scene, play: p3Play, parts: p3Parts, models: p3Models, viewAngle: p3ViewDialog, mount: (root) => PS3D.mountAll(root), page: p3Page };

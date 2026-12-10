@@ -55,7 +55,20 @@ async function p3sBuild(recipe, values, engine) {
   try { bytes = await eng.mod.exportMesh(code, "glb", { scene: true, strict: true, wasm: eng.wasm }); }
   catch (e) { throw new Error("Sculta couldn't make that: " + String(e?.message || e).replace(/^ERR:\s*/, "").slice(0, 200)); }
   if (!bytes?.length || String.fromCharCode(...bytes.slice(0, 4)) !== "glTF") throw new Error("Sculta made no model.");
-  return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+  return p3sTagParts(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), recipe.named, recipe.pivots);
+}
+
+/** Marks the .glb's nodes that are named parts (Sculta names each node after its script line: s1, s2…), so movements can turn them. */
+function p3sTagParts(glb, named, pivots = {}) {
+  if (!named || !Object.keys(named).length) return glb;
+  const dv = new DataView(glb), len = dv.getUint32(12, true), json = JSON.parse(new TextDecoder().decode(new Uint8Array(glb, 20, len)));
+  for (const node of json.nodes || []) { const n = Object.hasOwn(named, node.name) ? named[node.name] : ""; if (/^[a-z][a-z0-9-]{0,30}$/.test(n)) node.extras = { ...(node.extras || {}), psPart: n, ...(["top", "bottom", "left", "right"].includes(pivots?.[n]) ? { psPivot: pivots[n] } : {}) }; }
+  let js = new TextEncoder().encode(JSON.stringify(json));
+  const pad = (4 - (js.length % 4)) % 4; if (pad) { const j2 = new Uint8Array(js.length + pad).fill(0x20); j2.set(js); js = j2; }
+  const rest = new Uint8Array(glb, 20 + len), out = new Uint8Array(20 + js.length + rest.length), o = new DataView(out.buffer);
+  o.setUint32(0, 0x46546c67, true); o.setUint32(4, 2, true); o.setUint32(8, out.length, true); o.setUint32(12, js.length, true); o.setUint32(16, 0x4e4f534a, true);
+  out.set(js, 20); out.set(rest, 20 + js.length);
+  return out.buffer;
 }
 
 let p3sRecipes = null;
@@ -66,6 +79,32 @@ async function p3sLoadRecipes() {
   p3sRecipes = (await r.json()).recipes || [];
   return p3sRecipes;
 }
+/** A drawing (the Draw a prop form's shapes) as a recipe with one slider, Size. A shape marked "hole" is cut out of every other.
+ *  The drawing's y is up and z comes forward; Sculta's z is up and -y comes forward. */
+function p3sFromShapes(shapes, name) {
+  const n = (v) => Math.round((Number(v) || 0) * 1000) / 1000, S = (v) => `${n(v)}*{size}`;
+  const finish = { matte: [0, 0.85], shiny: [0.1, 0.25], metal: [0.9, 0.35], glow: [0, 0.4] };
+  const body = (s) => {
+    const solid = { box: "box(1,1,1)", cylinder: "cyl(0.5,1)", cone: "cone(0.5,0.001,1)", ball: "sphere(0.5)", ring: "torus(0.4,0.1) | rot(90,0,0)" }[s.shape];
+    if (!solid) throw new Error("That shape isn't known: " + s.shape);
+    const depth = s.shape === "ring" ? s.d * 5 : s.d;
+    return `${solid} | scale(${S(s.w)},${S(depth)},${S(s.h)}) | rot(${n(s.rx)},${n(-s.rz)},${n(s.ry)}) | move(${S(s.x)},${S(-s.z)},${S(s.y)})`;
+  };
+  const holes = shapes.filter((s) => s.hole);
+  const named = Object.fromEntries(shapes.filter((s) => !s.hole).map((s, i) => [`s${i + 1}`, s.part || ""]).filter(([, p]) => p));
+  const pivots = Object.fromEntries(shapes.filter((s) => !s.hole && s.part && s.pivot).map((s) => [s.part, s.pivot]));
+  const script = shapes.filter((s) => !s.hole).map((s, i) => {
+    const [metal, rough] = finish[s.finish] || finish.matte, c = /^#[0-9a-f]{6}$/i.test(s.color) ? s.color : "#888888";
+    const rgb = [1, 3, 5].map((k) => n(parseInt(c.slice(k, k + 2), 16) / 255)).join(",");
+    return `s${i + 1} = ${body(s)}${holes.map((h) => ` | cut(${body(h)})`).join("")} | mat("m${i + 1}", color=(${rgb}), metallic=${metal}, roughness=${rough})`;
+  });
+  return { id: "drawn", name: String(name).slice(0, 40), what: "Drawn from scratch.", params: [{ key: "size", label: "Size", type: "number", min: 0.25, max: 3, step: 0.05, def: 1 }], script, named, pivots };
+}
+async function p3sSave(recipe) {
+  const kept = await p3dSaveRecipe("/api/sculta-prop-maker/recipes", recipe);
+  p3sRecipes = null;
+  return kept;
+}
 if (typeof ADDONS !== "undefined" && ADDONS["3d-player"]?.propEngines) {
-  ADDONS["3d-player"].propEngines.push({ id: "sculta", label: "Sculta", recipes: p3sLoadRecipes, build: (recipe, values) => p3sBuild(recipe, values) });
+  ADDONS["3d-player"].propEngines.push({ id: "sculta", label: "Sculta", credit: "Based on Sculta by wrong-nebula (GPL-3.0).", recipes: p3sLoadRecipes, build: (recipe, values) => p3sBuild(recipe, values), fromShapes: p3sFromShapes, save: p3sSave, holes: true });
 }

@@ -167,8 +167,8 @@ function p3pMesh(recipe, given) {
     if (!matIndex.has(key)) { matIndex.set(key, mats.length); mats.push({ color: c, metal: m, rough: r, emit: def.emit || 0 }); }
     return matIndex.get(key);
   };
-  const prims = new Map(), add = (mat, surfaces) => {
-    const g = prims.get(mat) || { mat, parts: [] }; prims.set(mat, g); g.parts.push(...surfaces);
+  const prims = new Map(), add = (mat, surfaces, name = "") => {
+    const key = `${mat}|${name}`, g = prims.get(key) || { mat, name, parts: [] }; prims.set(key, g); g.parts.push(...surfaces);
   };
   let triangles = 0;
   const emit = (part, extra = {}) => {
@@ -200,7 +200,7 @@ function p3pMesh(recipe, given) {
       }
     }
     const m = matOf(part.mat);
-    for (const [r, a, spin] of copies) { const placed = p3pPlace(sf, sc, r, a, spin); triangles += placed.reduce((t, s) => t + s.idx.length / 3, 0); if (triangles > P3P_MAX_TRIANGLES) throw new Error("That prop is too detailed (more than " + P3P_MAX_TRIANGLES + " triangles)."); add(m, placed); }
+    for (const [r, a, spin] of copies) { const placed = p3pPlace(sf, sc, r, a, spin); triangles += placed.reduce((t, s) => t + s.idx.length / 3, 0); if (triangles > P3P_MAX_TRIANGLES) throw new Error("That prop is too detailed (more than " + P3P_MAX_TRIANGLES + " triangles)."); add(m, placed, /^[a-z][a-z0-9-]{0,30}$/.test(part.name || "") ? part.name : ""); }
   };
   for (const part of recipe.parts || []) {
     if (part.if !== undefined && !E(part.if)) continue;
@@ -211,9 +211,10 @@ function p3pMesh(recipe, given) {
     const pos = [], idx = [];
     for (const s of g.parts) { const base = pos.length / 3; pos.push(...s.pos); for (const i of s.idx) idx.push(i + base); }
     // flat surfaces get their own normal per corner (the corners are already not shared); smooth ones share, as built
-    primitives.push({ mat: g.mat, pos: Float32Array.from(pos), idx: Uint32Array.from(idx), normal: p3pNormals({ pos, idx }) });
+    primitives.push({ mat: g.mat, name: g.name, pos: Float32Array.from(pos), idx: Uint32Array.from(idx), normal: p3pNormals({ pos, idx }) });
   }
-  return { materials: mats, primitives, triangles, values: vals };
+  const pivots = Object.fromEntries((recipe.parts || []).filter((p) => p.name && ["top", "bottom", "left", "right"].includes(p.pivot)).map((p) => [p.name, p.pivot]));
+  return { materials: mats, primitives, triangles, values: vals, pivots };
 }
 
 /** The prop as a binary glTF (an ArrayBuffer). */
@@ -230,8 +231,11 @@ function p3pGlb(mesh, name = "prop") {
     accessors.push({ bufferView: push(p.idx, 34963), componentType: 5125, count: p.idx.length, type: "SCALAR" });
     prims.push({ attributes: { POSITION: a, NORMAL: a + 1 }, indices: a + 2, material: p.mat, mode: 4 });
   }
+  const groups = [...new Set(mesh.primitives.map((p) => p.name || ""))];
   const json = {
-    asset: { version: "2.0", generator: "Pixel Studios prop maker" }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ name, mesh: 0 }], meshes: [{ name, primitives: prims }],
+    asset: { version: "2.0", generator: "Pixel Studios prop maker" }, scene: 0, scenes: [{ nodes: groups.map((_, i) => i) }],
+    nodes: groups.map((g, i) => ({ name: g || name, mesh: i, ...(g ? { extras: { psPart: g, ...(mesh.pivots?.[g] ? { psPivot: mesh.pivots[g] } : {}) } } : {}) })),   // a named part gets a node of its own
+    meshes: groups.map((g) => ({ name: g || name, primitives: prims.filter((_, i) => (mesh.primitives[i].name || "") === g) })),
     materials: mesh.materials.map((m, i) => ({ name: "m" + i, doubleSided: true, pbrMetallicRoughness: { baseColorFactor: [...p3pHex(m.color), 1], metallicFactor: m.metal, roughnessFactor: m.rough },
       ...(m.emit ? { emissiveFactor: p3pHex(m.color).map((c) => Math.min(1, c * m.emit)) } : {}) })),
     accessors, bufferViews: views, buffers: [{ byteLength: off }],
@@ -261,6 +265,24 @@ async function p3pLoadRecipes() {
   p3pRecipes = (await r.json()).recipes || [];
   return p3pRecipes;
 }
+/** A drawing (the Draw a prop form's shapes) as a recipe with one slider, Size. */
+function p3pFromShapes(shapes, name) {
+  const n = (v) => Math.round((Number(v) || 0) * 1000) / 1000, S = (v) => `${n(v)}*size`;
+  const finish = { matte: [0, 0.85], shiny: [0.1, 0.25], metal: [0.9, 0.35], glow: [0, 0.6] };
+  const materials = {}, parts = shapes.filter((s) => !s.hole).map((s, i) => {
+    const [metal, rough] = finish[s.finish] || finish.matte;
+    materials["m" + i] = { color: s.color, metal, rough, ...(s.finish === "glow" ? { emit: 0.8 } : {}) };
+    const base = { box: { shape: "box", size: [1, 1, 1] }, cylinder: { shape: "cyl", r: 0.5, h: 1 }, cone: { shape: "cyl", r: 0.5, r2: 0, h: 1 }, ball: { shape: "sphere", r: 0.5 }, ring: { shape: "torus", r: 0.4, tube: 0.1 } }[s.shape];
+    if (!base) throw new Error("That shape isn't known: " + s.shape);
+    return { ...base, scale: [S(s.w), S(s.h), S(s.shape === "ring" ? s.d * 5 : s.d)], rot: [n(s.rx), n(s.ry), n(s.rz)], at: [S(s.x), S(s.y), S(s.z)], mat: "m" + i, ...(s.part ? { name: s.part, ...(s.pivot ? { pivot: s.pivot } : {}) } : {}) };   // (the ring is 0.2 thick before it is scaled)
+  });
+  return { id: "drawn", name: String(name).slice(0, 40), what: "Drawn from scratch.", params: [{ key: "size", label: "Size", type: "number", min: 0.25, max: 3, step: 0.05, def: 1 }], materials, parts };
+}
+async function p3pSave(recipe) {
+  const kept = await p3dSaveRecipe("/api/prop-maker/recipes", recipe);
+  p3pRecipes = null;
+  return kept;
+}
 if (typeof ADDONS !== "undefined" && ADDONS["3d-player"]?.propEngines) {
-  ADDONS["3d-player"].propEngines.push({ id: "builtin", label: "Pixel Studios (built-in)", recipes: p3pLoadRecipes, build: async (recipe, values) => p3pBuild(recipe, values) });
+  ADDONS["3d-player"].propEngines.push({ id: "builtin", label: "Pixel Studios 3D props maker", recipes: p3pLoadRecipes, build: async (recipe, values) => p3pBuild(recipe, values), fromShapes: p3pFromShapes, save: p3pSave });
 }

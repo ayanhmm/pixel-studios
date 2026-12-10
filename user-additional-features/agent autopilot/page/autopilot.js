@@ -197,6 +197,7 @@
     }
     if (l.kind === "error") return `<div class="ap-note err">${esc(l.text)}</div>`;
     if (l.kind === "switch") return `<div class="ap-note switch">⇄ ${esc(l.text)}</div>`;
+    if (l.kind === "picture" && String(l.url || "").startsWith("/user-data/")) return `<figure class="ap-note ap-pic"><a href="${esc(l.url)}" target="_blank" rel="noopener"><img src="${esc(l.url)}" alt="${esc(l.text)}" style="max-width:100%;border-radius:8px"></a><figcaption class="muted" style="font-size:12px">${esc(l.text)}</figcaption></figure>`;
     if (l.kind === "page_job") return `<div class="ap-note job ${l.ok === false ? "err" : ""}">${esc(l.text)}</div>`;
     return `<div class="ap-note">${esc(l.text)}</div>`;
   }
@@ -585,6 +586,50 @@
     };
     setTimeout(tick, 1500);
   }
+  async function makePropJob(j) {
+    const player = ADDONS["3d-player"], s = j.spec || {};
+    if (!player) throw new Error("The 3D player add-on isn't installed. Contact the app administrator to get it.");
+    const engine = (player.propEngines || []).find((e) => e.id === (s.engine || "builtin"));
+    if (!engine) throw new Error("That prop maker add-on isn't installed. Contact the app administrator to get it.");
+    const base = { x: 0, y: 0.5, z: 0, w: 0.4, h: 0.4, d: 0.4, rx: 0, ry: 0, rz: 0, color: "#b8862f", finish: "matte", hole: false, part: "", pivot: "" };
+    const recipe = s.shapes ? engine.fromShapes(s.shapes.map((x) => ({ ...base, ...x })), j.title) : (await engine.recipes()).find((r) => r.id === s.recipe);
+    if (!recipe) throw new Error("No such recipe.");
+    const glb = await engine.build(recipe, s.values || {});
+    const im = await player.import(new File([glb], `${j.title.replace(/[^\w -]+/g, "") || "prop"}.glb`), j.title);
+    if (!im) throw new Error("The model couldn't be read.");
+    const have = im.tags || [];
+    await call("POST", `images/${im.id}`, { description: j.description, source: "Auto-pilot", ...(j.aliases ? { aliases: j.aliases } : {}), tags: [...new Set([...(j.tags || []), ...have])].slice(0, 12) });
+    if (s.save_recipe) await engine.save({ ...recipe, name: j.title });
+    return { made: [im.id], failed: [], image: im.id };
+  }
+  async function makeMovementJob(j) {
+    const player = ADDONS["3d-player"], s = j.spec || {};
+    if (!player?.retargetClip) throw new Error("The movement maker add-on isn't installed. Contact the app administrator to get it.");
+    const m = ((await call("GET", "state")).images || []).find((x) => x.id === s.model);
+    if (!m?.model) throw new Error("That 3D character isn't there any more.");
+    let buf, once = s.once, from;
+    if (s.file) {
+      const r = await fetch("/user-data/" + s.file.split("/").map(encodeURIComponent).join("/"));
+      if (!r.ok) throw new Error("The clip file couldn't be read.");
+      buf = await r.arrayBuffer(); from = "imported from a clip file";
+    } else {
+      const kind = P3B_TYPES[s.kind], values = {};
+      for (const p of kind.params) values[p.key] = p.def;
+      if (kind.length) values.length = kind.length.def;
+      buf = await player.makeClip(s.kind, { ...values, ...(s.values || {}) }); once = kind.once; from = `made with the movement maker (${kind.label}, BoneDry)`;
+    }
+    const host = document.createElement("div");
+    host.style.cssText = "position:fixed;left:-9999px;top:0;width:320px;height:320px";
+    document.body.append(host);
+    let stage = null;
+    try {
+      stage = await PS3D.stage(host, { buffer: `/user-data/${m.model}`, view: m.model_meta?.view });
+      const res = await player.retargetClip(buf, stage, { once });
+      const d = await call("POST", "movements", { name: j.title, description: `3D: ${from}, fitted on a 3D character. Edit its steps like any movement.`, tags: ["3d", "made"], type: "3d", steps: res.steps, when: "always", ...(res.loops ? {} : { once: true }) });
+      const id = d?.id || d?.movement?.id || "";
+      return { made: [id], failed: [], movement: id };
+    } finally { stage?.dispose(); host.remove(); }
+  }
   async function runJob(j) {
     const path = `/chats/${encodeURIComponent(j.chat)}/jobs/${encodeURIComponent(j.id)}`;
     try { await api("POST", path, { state: "taken" }); } catch { return; }   // another page took it
@@ -608,6 +653,14 @@
         }
         report = { made: [im.id], failed: [], image: im.id }; ok = true;
       } catch (e) { report = { made: [], failed: [String(e.message || e)] }; }
+      try { await api("POST", path, { state: ok ? "done" : "failed", report }); } catch { /* reported next time */ }
+      AP.jobBusy = "";
+      if (onPage() && AP.cid === j.chat) pollChat();
+      return;
+    }
+    if (j.kind === "prop3d" || j.kind === "movement3d") {   // (2026-12-10) a 3D prop or movement: made with the 3D player's own engines
+      try { report = await (j.kind === "prop3d" ? makePropJob(j) : makeMovementJob(j)); ok = true; }
+      catch (e) { report = { made: [], failed: [String(e.message || e)] }; }
       try { await api("POST", path, { state: ok ? "done" : "failed", report }); } catch { /* reported next time */ }
       AP.jobBusy = "";
       if (onPage() && AP.cid === j.chat) pollChat();

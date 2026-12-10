@@ -6,3 +6,16 @@
 .p3-row select, .p3-row input[type=color] { grid-column: 2 / 4; }
 .p3q-view { height: 320px; border-radius: 10px; background: repeating-conic-gradient(var(--line) 0 25%, transparent 0 50%) 0 0/16px 16px; position: relative; overflow: hidden; }
 .p3-tools { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.p3d-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.p3d-item.on { outline: 2px solid var(--accent, #6aa8ff); }
+.p3d-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+
+/* the two view angles under (or beside) a 3D preview (PS3D.orbit) */
+.ps3d-angles { display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: 280px; margin: 6px auto; pointer-events: auto; }
+.ps3d-angles label { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 12px; }
+.ps3d-angles label { white-space: nowrap; }
+.ps3d-angles input { flex: 1; min-width: 80px; }
+.ps3d-angles output { width: 40px; text-align: right; }
+
+.ps3d-help { position: absolute; top: 6px; right: 6px; z-index: 2; pointer-events: auto; }
+button.help-i.ps3d-help { width: 22px; height: 22px; font-size: 13px; background: var(--panel); color: var(--text); }

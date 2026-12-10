@@ -1,7 +1,10 @@
 """Builds tests/test-map.json (and test-map-methods.json): which test groups to run for which changed file.
 
-    python3 tests/make_test_map.py              # runs the whole suite once with the tracer, then writes the map
-    python3 tests/make_test_map.py --trace F    # writes the map from a trace made earlier
+    python3 tests/make_test_map.py              # re-runs (traced) only the groups whose test code or Java changed since the saved
+                                                # trace (tests/test-trace.tsv), merges them in, writes the map; a full traced run
+                                                # the first time, every 14 days and after 10 partial rebuilds
+    python3 tests/make_test_map.py --full       # a full traced run now
+    python3 tests/make_test_map.py --trace F    # writes the map from a trace made earlier (--adopt also saves it as the trace)
 
 Run it on a copy of the app, like the tests (the suite takes about as long as a full run, a little more). Rebuild the
 map after adding a test group or a source file; tests/api_test.py --changed says when the map is out of date.
@@ -47,14 +50,16 @@ NOT_TESTED = {
     ".gitignore": "git's list of files to leave out",
     "tests/MapTracer.java": "only used to build this map",
     "tests/make_test_map.py": "only used to build this map",
+    "tests/test-trace.tsv": "the saved trace the map is rebuilt from",
+    "tests/test-trace-stamp.json": "what the saved trace was made from",
     "start.command": "the double-click starter (it only calls run.sh)",
 }
 EVERYTHING = {"settings.txt": "every test server reads it at start-up"}
 DOCS = (".md", ".txt", "LICENSE")
 
 
-def run_trace(out):
-    """The whole suite once, with every test server reporting to the tracer."""
+def run_trace(out, only=None):
+    """The whole suite once (or just the groups named), with every test server reporting to the tracer."""
     jdwp, ctl = free_port(), free_port()
     env = {k: v for k, v in os.environ.items() if k != "JDK_JAVA_OPTIONS"}
     tracer = subprocess.Popen(["java", str(ROOT / "tests/MapTracer.java"), str(jdwp), str(ctl), str(out)], env=env,
@@ -62,9 +67,10 @@ def run_trace(out):
     if tracer.stdout.readline().strip() != "LISTENING":
         sys.exit("The tracer did not start:\n" + tracer.stdout.read())
     t0 = time.time()
-    r = subprocess.run([sys.executable, str(ROOT / "tests/api_test.py")], cwd=ROOT, env={**env, "PIXEL_STUDIOS_TEST_TRACE": f"{jdwp},{ctl}"})
+    r = subprocess.run([sys.executable, str(ROOT / "tests/api_test.py")] + list(only or []), cwd=ROOT, env={**env, "PIXEL_STUDIOS_TEST_TRACE": f"{jdwp},{ctl}"})
     tracer.wait(60)
-    print(f"(traced run: {time.time() - t0:.0f}s" + (", some groups failed: their part of the map may be short)" if r.returncode else ")"))
+    print(f"(traced run{' of ' + str(len(only)) + ' groups' if only else ''}: {time.time() - t0:.0f}s" + (", some groups failed: their part of the map may be short)" if r.returncode else ")"))
+    return r.returncode
 
 
 def free_port():
@@ -87,36 +93,74 @@ def group_sources():
                 continue
             seen.add(n)
             todo += [w for w in set(re.findall(r"\b([A-Za-z_]\w*)\s*\(", src[n])) if w in funcs]
-        out[g] = "\n".join(src[n] for n in seen)
+        out[g] = "\n".join(src[n] for n in sorted(seen))   # sorted: the saved trace compares hashes of this text
     return list(t.GROUPS), out
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--trace", help="a trace made earlier (tests/MapTracer.java's output)")
+    ap.add_argument("--trace", help="a trace made earlier (tests/MapTracer.java's output): the map is written from it, nothing is run")
+    ap.add_argument("--adopt", action="store_true", help="with --trace: keep that trace as the saved one (tests/test-trace.tsv) for the files as they are now")
+    ap.add_argument("--full", action="store_true", help="run every group traced, whatever is saved")
     a = ap.parse_args()
-    trace = Path(a.trace) if a.trace else ROOT / "build" / "test-trace.tsv"
-    if not a.trace:
-        trace.parent.mkdir(exist_ok=True)
-        run_trace(trace)
     groups, gsrc = group_sources()
     files = testmap.tracked()
+    jhash, ghash = testmap.java_hashes(files), testmap.group_hashes(gsrc)
+    stamp = None
+    try:
+        stamp = json.loads(testmap.TRACE_STAMP.read_text())
+    except (OSError, ValueError):
+        pass
+    tmp = ROOT / "build" / "test-trace.tsv"
+    if a.trace:
+        raw = testmap.read_trace(Path(a.trace).read_text())
+        if a.adopt:
+            testmap.write_trace(raw)
+            testmap.TRACE_STAMP.write_text(json.dumps({"made_full": time.time(), "partials": 0, "groups": ghash, "java": jhash}, indent=0, sort_keys=True) + "\n")
+            print(f"adopted {a.trace} as tests/test-trace.tsv")
+        trace = raw
+    else:
+        why = "--full" if a.full else testmap.trace_due(stamp)
+        tmp.parent.mkdir(exist_ok=True)
+        if why:
+            print(f"full traced run ({why})")
+            if run_trace(tmp):
+                print("Some groups failed: fix them, then run this again (the saved trace is untouched).")
+                sys.exit(1)
+            trace = testmap.read_trace(tmp.read_text())
+            partials, made = 0, time.time()
+        else:
+            old = testmap.read_trace(testmap.TRACE.read_text())
+            stale, changed = testmap.stale_groups(old, stamp, groups, ghash, jhash)
+            if stale:
+                print(f"{len(stale)} of {len(groups)} groups need a new trace: " + ", ".join(stale[:12]) + (" …" if len(stale) > 12 else ""))
+                if run_trace(tmp, stale):
+                    print("Some groups failed: fix them, then run this again (the saved trace is untouched).")
+                    sys.exit(1)
+                trace = testmap.merge_trace(old, testmap.read_trace(tmp.read_text()), set(stale), changed, set(groups))
+                partials, made = stamp.get("partials", 0) + 1, stamp.get("made_full", time.time())
+            else:
+                print("the saved trace is up to date: no group to run again")
+                trace, partials, made = testmap.merge_trace(old, {}, set(), set(), set(groups)), stamp.get("partials", 0), stamp.get("made_full", time.time())
+        testmap.write_trace(trace)
+        testmap.TRACE_STAMP.write_text(json.dumps({"made_full": made, "partials": partials, "groups": ghash, "java": jhash}, indent=0, sort_keys=True) + "\n")
+    files = testmap.tracked()   # again: the saved trace is a file too
     java = {p.rsplit("/", 1)[1]: p for p in files if p.endswith(".java")}
     parts = {p: testmap.java_methods((ROOT / p).read_text(errors="replace")) for p in java.values()}
 
     # Java: every method each group ran
     ran = {}   # path -> key -> set of groups (or ALL)
-    for line in trace.read_text().splitlines():
-        g, f, ln, _ = (line.split("\t") + ["", "", "", ""])[:4]
-        if f not in java or not ln.isdigit() or g == "_ready":   # _ready: the runner's "up yet?" requests during start-up
+    for (g, f), lns in sorted(trace.items()):
+        if f not in java or g == "_ready":   # _ready: the runner's "up yet?" requests during start-up
             continue
         p = java[f]
-        key = testmap.method_at(parts[p], int(ln))
-        slot = ran.setdefault(p, {})
-        if g.startswith("_"):
-            slot[key] = ALL
-        elif slot.get(key) != ALL:
-            slot.setdefault(key, set()).add(g)
+        for ln in sorted(lns):
+            key = testmap.method_at(parts[p], ln)
+            slot = ran.setdefault(p, {})
+            if g.startswith("_"):
+                slot[key] = ALL
+            elif slot.get(key) != ALL:
+                slot.setdefault(key, set()).add(g)
     entries, methods = {}, {}
     for p in java.values():
         if p in NOT_TESTED:

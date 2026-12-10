@@ -46,7 +46,7 @@ public final class Characters3dAddOn implements AddOns.Server {
         return null;
     }
 
-    private static final String NEEDS = "The 3D characters builder needs Python 3 with numpy and Pillow (in Terminal: pip3 install numpy pillow), and MakeHuman's data in its user-data/makehuman-source/ folder.";
+    private static final String NEEDS = "The Pixel Studios 3D character maker needs Python 3 with numpy and Pillow (in Terminal: pip3 install numpy pillow), and MakeHuman's data in its user-data/makehuman-source/ folder.";
 
     @Override public void start() {   // yesterday's previews go
         synchronized (Store.LOCK) {   // (2026-12-03) characters saved before they said where they came from

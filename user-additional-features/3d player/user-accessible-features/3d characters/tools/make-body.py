@@ -19,7 +19,7 @@ import sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "..", "3d player", "tools"))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools"))   # the 3D player's (this add-on sits in its user-accessible-features/)
 from glbwrite import Glb, translate  # noqa: E402
 sys.path.insert(0, HERE)
 import wear  # noqa: E402

@@ -6,7 +6,8 @@
   "scripts": [
     "page/ps3d.js",
     "page/3d-player.js",
-    "page/prop-form.js"
+    "page/prop-form.js",
+    "page/prop-draw.js"
   ],
   "styles": [
     "page/3d-player.css"

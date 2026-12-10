@@ -4,7 +4,7 @@ import fs from "fs"; import vm from "vm"; import path from "path"; import os fro
 const here = path.dirname(fileURLToPath(import.meta.url)), mm = path.join(here, ".."), player = path.join(mm, "../../page"), vendor = path.join(player, "vendor");
 const ctx = { console, TextEncoder, TextDecoder, ADDONS: {} }; ctx.window = ctx; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(mm, "page/prop-engine.js"), "utf8"), ctx, { filename: "prop-engine.js" });
-vm.runInContext("this.t = { p3pBuild, p3pMesh, p3pExpr, p3pValues, P3P_MATERIALS }", ctx);
+vm.runInContext("this.t = { p3pFromShapes, p3pBuild, p3pMesh, p3pExpr, p3pValues, P3P_MATERIALS }", ctx);
 const { p3pBuild, p3pMesh, p3pExpr, p3pValues, P3P_MATERIALS } = ctx.t;
 const recipes = fs.readdirSync(path.join(mm, "recipes")).filter((f) => f.endsWith(".json")).map((f) => [f, JSON.parse(fs.readFileSync(path.join(mm, "recipes", f), "utf8"))]);
 assert(recipes.length >= 10, "ten props or more: " + recipes.length);
@@ -33,7 +33,7 @@ function check(glb, what, maxTriangles = 120000) {
   return json;
 }
 let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-const sizeOf = (g) => { const j = check(g, "size"); const a = j.accessors.filter((x) => x.min); return [0, 1, 2].map((k) => Math.max(...a.map((x) => x.max[k])) - Math.min(...a.map((x) => x.min[k]))); };
+const sizeOf = (g) => { const j = JSON.parse(new TextDecoder().decode(new Uint8Array(g, 20, new DataView(g).getUint32(12, true)))); const a = j.accessors.filter((x) => x.min); return [0, 1, 2].map((k) => Math.max(...a.map((x) => x.max[k])) - Math.min(...a.map((x) => x.min[k]))); };
 for (const [f, r] of recipes) {
   check(p3pBuild(r, {}), r.id + " defaults");
   const num = r.params.filter((p) => p.type === "number");
@@ -63,4 +63,23 @@ hurt({ parts: [{ shape: "box", size: ["zzz", 1, 1], mat: "blade" }] }, /name it 
 hurt({ parts: [{ shape: "extrude", outline: [[0, 0], [1, 1], [1, 0], [0, 1]], depth: 0.1, mat: "blade" }] }, /crosses itself/);
 hurt({ parts: [{ shape: "sphere", r: 0.1, segs: 64, repeat: { count: 64 }, mat: "blade" }, { shape: "sphere", r: 0.1, segs: 64, repeat: { count: 64 }, mat: "blade" }] }, /too detailed/);
 hurt({ parts: [] }, /makes nothing/);
+// Draw a prop: a drawing of every shape becomes a recipe that builds, and its Size slider scales it
+const shapes = ["box", "cylinder", "cone", "ball", "ring"].map((shape, i) => ({ shape, x: (i - 2) * 0.3, y: 0.3, z: 0, w: 0.25, h: 0.35, d: shape === "ring" ? 0.06 : 0.2, rx: 15, ry: 30, rz: -10, color: "#b8862f", finish: ["matte", "shiny", "metal", "glow", "matte"][i], hole: false }));
+const drawn = ctx.t.p3pFromShapes(shapes, "Drawn thing");
+check(p3pBuild(drawn, {}), "a drawn prop");
+const one = ctx.t.p3pFromShapes([{ ...shapes[0], x: 0, rx: 0, ry: 0, rz: 0 }], "A box");
+assert(sizeOf(p3pBuild(one, {})).every((v, i) => Math.abs(v - [0.25, 0.35, 0.2][i]) < 1e-4), "a drawn box has its size: " + sizeOf(p3pBuild(one, {})));
+assert(Math.abs(sizeOf(p3pBuild(one, { size: 2 }))[1] - 0.7) < 1e-4, "Size scales it");
+const ringSize = sizeOf(p3pBuild(ctx.t.p3pFromShapes([{ ...shapes[4], x: 0, rx: 0, ry: 0, rz: 0 }], "A ring"), {}));
+assert(Math.abs(ringSize[2] - 0.06) < 0.004, "a ring is as deep as asked: " + ringSize);
+// named parts: each name is a node of its own, tagged for movements; shapes with one name share it
+const jsonOf = (g) => JSON.parse(new TextDecoder().decode(new Uint8Array(g, 20, new DataView(g).getUint32(12, true))));
+const parted = p3pBuild(ctx.t.p3pFromShapes([{ ...shapes[0], part: "lid" }, { ...shapes[1], part: "lid" }, { ...shapes[2], part: "handle" }, shapes[3]], "Pot"), {});
+check(parted, "a prop with named parts");
+const nodes = jsonOf(parted).nodes;
+assert.deepEqual(nodes.map((n) => n.extras?.psPart || "").sort(), ["", "handle", "lid"], "named parts: " + JSON.stringify(nodes));
+assert(jsonOf(parted).meshes[nodes.findIndex((n) => n.name === "lid")].primitives.length >= 1);
+// a part that turns around an edge says so on its node
+const hinged = jsonOf(p3pBuild(ctx.t.p3pFromShapes([{ ...shapes[0], part: "door", pivot: "left" }, { ...shapes[1], part: "knob" }], "Door"), {})).nodes;
+assert.deepEqual(hinged.map((n) => [n.extras.psPart, n.extras.psPivot || ""]), [["door", "left"], ["knob", ""]]);
 console.log("prop maker ok:", recipes.map(([, r]) => r.id).join(", "));

@@ -5,9 +5,9 @@ const here = path.dirname(fileURLToPath(import.meta.url)), dir = path.join(here,
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "sculta-"));
 fs.copyFileSync(path.join(dir, "sculta/edge.js"), path.join(tmp, "edge.mjs"));   // (the studio serves it as .js; node wants .mjs)
 const mod = await import(pathToFileURL(path.join(tmp, "edge.mjs"))), wasm = new Uint8Array(fs.readFileSync(path.join(dir, "sculta/sculta.wasm")));
-const ctx = { console, ADDONS: {} }; ctx.window = ctx; vm.createContext(ctx);
+const ctx = { console, ADDONS: {}, TextEncoder, TextDecoder, ArrayBuffer, Uint8Array, DataView }; ctx.window = ctx; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(dir, "page/sculta-engine.js"), "utf8"), ctx, { filename: "sculta-engine.js" });
-vm.runInContext("this.t = { p3sBuild, p3sScript, p3sValues }", ctx);
+vm.runInContext("this.t = { p3sFromShapes, p3sBuild, p3sScript, p3sValues }", ctx);
 const { p3sBuild, p3sScript, p3sValues } = ctx.t, engine = { mod, wasm };
 const recipes = fs.readdirSync(path.join(dir, "recipes")).filter((f) => f.endsWith(".json")).map((f) => [f, JSON.parse(fs.readFileSync(path.join(dir, "recipes", f), "utf8"))]);
 assert(recipes.length >= 5 && new Set(recipes.map(([, r]) => r.id)).size === recipes.length && recipes.every(([f, r]) => f === r.id + ".json"));
@@ -42,5 +42,18 @@ bad({ script: ["x = box({nothing},1,1)"] }, /slider it doesn't have/);
 bad({ params: gob.params.map((p) => (p.key === "metal" ? { ...p, map: { gold: "1); cut(box(1,1,1" } } : p)) }, /no colour/);
 await assert.rejects(() => p3sBuild({ ...gob, script: ["a = box(1,1"] }, {}, engine), /Sculta couldn't make that/);
 await assert.rejects(() => p3sBuild({ ...gob, script: ["a = 1"] }, {}, engine), /Sculta/);
+// Draw a prop: every shape, and a shape cut out of another
+const shapes = ["box", "cylinder", "cone", "ball", "ring"].map((shape, i) => ({ shape, x: (i - 2) * 0.3, y: 0.3, z: 0, w: 0.25, h: 0.35, d: shape === "ring" ? 0.06 : 0.2, rx: 15, ry: 30, rz: -10, color: "#b8862f", finish: ["matte", "shiny", "metal", "glow", "matte"][i], hole: false }));
+valid(await p3sBuild(ctx.t.p3sFromShapes(shapes, "Drawn thing"), {}, engine), "a drawn prop");
+const solid = { ...shapes[0], x: 0, y: 0.3, w: 0.5, h: 0.5, d: 0.5, rx: 0, ry: 0, rz: 0 }, hole = { ...shapes[3], x: 0, y: 0.45, z: 0.2, w: 0.3, h: 0.3, d: 0.3, hole: true };
+const whole = await p3sBuild(ctx.t.p3sFromShapes([solid], "Block"), {}, engine), cutOut = await p3sBuild(ctx.t.p3sFromShapes([solid, hole], "Block with a hole"), {}, engine);
+valid(cutOut, "a drawn prop with a hole");
+assert(cutOut.byteLength > whole.byteLength, "the hole changes the block");
+valid(await p3sBuild(ctx.t.p3sFromShapes(shapes, "Big"), { size: 3 }, engine), "a drawn prop, bigger");
+// named parts: the nodes Sculta makes for them are tagged, and the file is still a good .glb
+const parted = await p3sBuild(ctx.t.p3sFromShapes([{ ...shapes[0], part: "lid" }, { ...shapes[1], part: "lid" }, { ...shapes[2], part: "handle" }, shapes[3]], "Pot"), {}, engine);
+assert.deepEqual(valid(parted, "a prop with named parts").nodes.map((n) => n.extras?.psPart || ""), ["lid", "lid", "handle", ""]);
+const hinged = valid(await p3sBuild(ctx.t.p3sFromShapes([{ ...shapes[0], part: "door", pivot: "left" }, { ...shapes[1], part: "knob" }], "Door"), {}, engine), "a hinged part").nodes;
+assert.deepEqual(hinged.map((n) => [n.extras.psPart, n.extras.psPivot || ""]), [["door", "left"], ["knob", ""]]);
 fs.rmSync(tmp, { recursive: true });
 console.log("sculta prop maker ok:", recipes.map(([, r]) => r.id).join(", "));

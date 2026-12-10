@@ -52,6 +52,8 @@ final class ApTools {
         new Group("film", "Film editor", "allowed", "Read and change a video's edit (tracks, cuts, overlays), render it, save versions, and the film editor's own projects. Uses your Mac's time."),
         new Group("watermarks", "Watermarks", "allowed", "Make text watermarks and folders, and place watermarks on projects, videos and scenes."),
         new Group("characters3d", "3D characters", "allowed", "Build 3D characters from the builder's parts and save them (an Auto-pilot page saves the model; the studio opens one itself if none is open)."),
+        new Group("props3d", "3D props and movements", "allowed", "Make 3D props from recipes or shapes, keep prop recipes, and make or import 3D movements (an Auto-pilot page builds them)."),
+        new Group("look3d", "Looking at 3D objects", "allowed", "Look at a 3D prop or character from several sides; the picture shows in the chat. It only reads."),
         new Group("reviews", "Reviews", "allowed", "Read the owner's review comments on a video (pinned to a time on it or on a scene) and mark the ones it fixed as picked by the agent, with a note. Only the owner resolves them."),
         new Group("ideas", "Ideas", "allowed", "Add and change ideas on the Idea Board, and make a script-only video from one."),
         new Group("building", "Building videos", "ask", "Make a video's scenes on this Mac (voices, generated cards) and compile it, and save copies of a built video. Uses your Mac's time; an Auto-pilot page does it (the studio opens one itself if none is open)."),
@@ -107,7 +109,7 @@ final class ApTools {
      * Null when fine (or not a new picture).
      */
     static String detailsProblem(String tool, Map<String, Object> a) {
-        if ((!NEW_ITEM.contains(tool) && !tool.equals("save_3d_character")) || !U.str(a, "image_id").isBlank()) return null;
+        if ((!NEW_ITEM.contains(tool) && !tool.equals("save_3d_character") && !tool.equals("make_3d_prop")) || !U.str(a, "image_id").isBlank()) return null;
         String d = U.str(a, "description").strip();
         if (d.length() < 20 || d.length() > 2000) return "Nothing saved: give it a description (20–2,000 characters: what it shows, its look, who or what it is, how it is meant to be used) so the owner and later chats can find and judge it.";
         List<String> tags = new ArrayList<>();
@@ -117,7 +119,7 @@ final class ApTools {
         if (!KINDS.contains(tags.get(0))) return "Nothing saved: the first tag must be character, place or thing (what kind of picture it is); then what it is.";
         if (tags.stream().anyMatch(t -> List.of("wikimedia commons", "commons", "openverse", "ai", "ai generated", "auto-pilot", "autopilot").contains(t)))
             return "Nothing saved: where it came from is its source, not a tag; leave it out of the tags (the studio sets the source).";
-        if (tool.equals("save_3d_character") && !tags.contains("3d")) return "Nothing saved: a 3D character's tags must include 3d.";
+        if ((tool.equals("save_3d_character") || tool.equals("make_3d_prop")) && !tags.contains("3d")) return "Nothing saved: a 3D object's tags must include 3d.";
         return null;
     }
 

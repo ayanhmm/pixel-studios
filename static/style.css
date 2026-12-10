@@ -874,6 +874,8 @@ details[open]:not(.side-group) > summary::before { transform: rotate(45deg); mar
 .au-bar { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
 .au-bar i { display: block; height: 100%; width: 0; background: var(--accent); }
 .au-card .au-lic { padding: 0; flex-basis: auto; font-size: 11.5px; }
+.au-acts { display: flex; justify-content: flex-end; gap: 6px; margin-top: auto; }   /* icons only (their names are in their tips), so the name and tags get the card's width */
+.au-acts .icon-only { width: 34px; height: 30px; padding: 0 !important; display: grid; place-items: center; font-size: 16px; }
 
 /* ---- preview spots: empty until ▶ */
 .tp-pv { position: relative; background: var(--stage); border-radius: 10px; overflow: hidden; }

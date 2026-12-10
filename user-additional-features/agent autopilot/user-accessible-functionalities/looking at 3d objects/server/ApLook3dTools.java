@@ -1,0 +1,52 @@
+package pixelstudios;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Base64;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * Auto-pilot: looking at 3D objects (2026-12-10). One of Auto-pilot's groups of tools, in a folder of its own. It runs the
+ * 3D player's tools/look.mjs (headless Chrome; reads only), shows the picture in the chat and asks a model that sees.
+ */
+public final class ApLook3dTools implements AddOns.Server, ApTools.Part {
+    static final List<ApTools.Tool> TOOLS = List.of(
+        new ApTools.Tool("look_at_3d_object", "look3d", "Look at a 3D prop or character from several sides before using it in a scene. views: comma-separated front, right, left, back, top, bottom, three-quarter, or H:V degrees (up to 12; default front,right,back,top). The picture is shown in the chat and described by a model that can see. Changes nothing.",
+            ApTools.schema("image_id", "string", "The 3D object's picture id (img-…)", true, "question", "string", "What to check", true, "views", "string", "The views", false)));
+    @Override public List<ApTools.Tool> tools() { return TOOLS; }
+    @Override public String summary(String name, Map<String, Object> a) { return name.equals("look_at_3d_object") ? "Looked at the 3D object " + U.str(a, "image_id") : null; }
+
+    @Override public ApTools.Out run(ApChat.Ctx ctx, String name, Map<String, Object> a) throws IOException {
+        if (!name.equals("look_at_3d_object")) return ApTools.Out.err("No tool " + name);
+        String id = U.str(a, "image_id"), views = U.str(a, "views").isBlank() ? "front,right,back,top" : U.str(a, "views").replace(" ", "");
+        String what;
+        synchronized (Store.LOCK) {
+            Map<String, Object> im = Store.IMAGES.get(id);
+            if (im == null || U.str(im, "model").isBlank()) return ApTools.Out.err(id + " isn't a 3D object. search_catalog finds them.");
+            what = U.str(im, "name");
+        }
+        if (!views.matches("[a-z0-9:,.-]{1,200}") || views.split(",").length > 12) return ApTools.Out.err("views: up to 12 of front, right, left, back, top, bottom, three-quarter or H:V.");
+        Path player = AddOns.folder("3d-player"), script = player == null ? null : player.resolve("tools").resolve("look.mjs");
+        if (script == null || !Files.isRegularFile(script)) return ApTools.Out.err("The 3D player add-on isn't installed. Contact the app administrator to get it.");
+        String node = null;
+        for (String n : List.of("/opt/homebrew/bin/node", "/usr/local/bin/node", "/usr/bin/node")) if (node == null && Files.isExecutable(Path.of(n))) node = n;
+        if (node == null) return ApTools.Out.err("Looking at 3D objects needs Node 22 or newer, which isn't installed.");
+        Files.createDirectories(LocalModels.testsDir());
+        Path png = LocalModels.testsDir().resolve("ap-look-" + U.hex(4) + ".png"), log = Files.createTempFile("ap-look3d-", ".txt");
+        try {
+            ProcessBuilder pb = new ProcessBuilder(node, script.toString(), id, views, png.toString()).redirectErrorStream(true).redirectOutput(log.toFile());
+            pb.environment().put("PIXEL_STUDIOS_PORT", String.valueOf(Config.PORT));
+            Process pr = pb.start();
+            if (!pr.waitFor(100, TimeUnit.SECONDS)) { pr.destroyForcibly(); return ApTools.Out.err("It took too long to draw."); }
+            if (pr.exitValue() != 0 || !Files.isRegularFile(png)) return ApTools.Out.err("It couldn't be drawn: " + U.cut(Files.readString(log).strip(), 300));
+            ctx.picture("/user-data/" + Config.UD.normalize().relativize(png.normalize()), what + " (" + views + ")");
+            if (Files.size(png) > 4_500_000) return ApTools.Out.err("The picture is too big to send to a model; ask for fewer views.");
+            return ctx.look(U.obj("mime", "image/png", "b64", Base64.getEncoder().encodeToString(Files.readAllBytes(png))),
+                    "A 3D object (" + what + ") seen from these sides, one labelled panel each: " + views + ". " + U.str(a, "question"));
+        } catch (InterruptedException e) { Thread.currentThread().interrupt(); return ApTools.Out.err("Stopped."); }
+        finally { Files.deleteIfExists(log); }
+    }
+}

@@ -1278,7 +1278,7 @@ async function feReset() {
 // ---- its own page (/addon/film-editor): projects of any files, and the studio's videos
 async function filmEditorPage(main) {
   const alone = document.documentElement.classList.contains("alone");
-  main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🎞 Film editor</h2><button type="button" class="fep-new">＋ New project</button></div>
+  main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🎞 Film editor</h2><button type="button" class="fep-new">＋ New project</button></div><div class="muted" style="font-size:12px;margin-top:4px">Videos are cut and saved with FFmpeg.</div>
     <div class="muted" style="margin-top:6px">Edit videos on a timeline: bring in videos, sounds and pictures from your Mac, trim, split and move them, fade them, change their speed and volume, then export an mp4. Everything runs on this Mac (ffmpeg).${alone ? " What you make is kept in this folder's user-data/." : " A studio video's post production opens from its Final video → 🎞 Post production."}</div></div>
     <div class="card"><h3 style="margin:0 0 8px">Projects</h3><div class="fep-list muted">Loading…</div></div>`;
   $(".fep-new", main).onclick = () => modal(`<h2>＋ New film editor project</h2><label>Name<input name="name" maxlength="120" placeholder="My film"></label>

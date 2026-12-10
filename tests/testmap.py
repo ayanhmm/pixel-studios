@@ -269,3 +269,69 @@ def check(m, groups, files=None):
     problems += [f"no map entry names group {g}" for g in groups if g in m.get("groups", []) and g not in named and g != "test_map"]   # test_map runs no studio code: the map files themselves run everything
     problems += [f"{p} has no map entry" for p in files if p not in m["run_everything"] and entry_for(m, p) is None]
     return problems
+
+
+# ---------- the saved trace (2026-12-10): a rebuild re-runs only the groups whose code changed ----------
+
+TRACE = ROOT / "tests" / "test-trace.tsv"            # which Java lines each group ran, kept so the map can be rebuilt without a full traced run
+TRACE_STAMP = ROOT / "tests" / "test-trace-stamp.json"   # what the trace was made from: each group's test code, each Java file
+TRACE_FULL_EVERY = {"days": 14, "partials": 10}      # a full traced run once in a while catches what a partial one cannot (a new call between files)
+
+
+def read_trace(text):
+    """{(group, java file): set of lines}. Reads the tracer's raw lines (group, file, line, …) and the saved form (group, file, 1,2,3)."""
+    out = {}
+    for line in text.splitlines():
+        g, f, ln = (line.split("\t") + ["", "", ""])[:3]
+        nums = [int(x) for x in ln.split(",") if x.isdigit()]
+        if g and f and nums:
+            out.setdefault((g, f), set()).update(nums)
+    return out
+
+
+def write_trace(tr, path=None):
+    (path or TRACE).write_text("".join(f"{g}\t{f}\t{','.join(map(str, sorted(v)))}\n" for (g, f), v in sorted(tr.items())))
+
+
+def java_hashes(paths=None):
+    """{bare file name: hash} of the studio's Java files."""
+    return {p.rsplit("/", 1)[-1]: file_hash(p) for p in (paths or tracked()) if p.endswith(".java")}
+
+
+def group_hashes(gsrc):
+    return {g: hashlib.sha1(s.encode()).hexdigest()[:16] for g, s in gsrc.items()}
+
+
+def stale_groups(trace, stamp, groups, ghash, jhash):
+    """(groups to run again, Java files that changed). A group is stale when it has no trace yet, its test code changed,
+    or a Java file it ran changed. Startup lines ("_…" groups) of a changed Java file are taken from the new run too."""
+    changed = {f for f, h in jhash.items() if stamp["java"].get(f) != h}
+    ran = {}
+    for (g, f) in trace:
+        ran.setdefault(g, set()).add(f)
+    stale = [g for g in groups if g not in ran or stamp["groups"].get(g) != ghash[g] or ran[g] & changed]
+    return stale, changed
+
+
+def merge_trace(old, new, only, changed, groups):
+    """The old trace with the re-run groups replaced by the new run's lines (and a changed Java file's start-up lines);
+    groups that no longer exist are dropped."""
+    keep = {k: v for k, v in old.items()
+            if (k[0] in groups and k[0] not in only) or (k[0].startswith("_") and k[1] not in changed)}
+    for k, v in new.items():
+        if k[0] in only or (k[0].startswith("_") and k[1] in changed):
+            keep[k] = v
+    return keep
+
+
+def trace_due(stamp):
+    """Why a full traced run is due (None when a partial one will do)."""
+    import time
+    if not stamp or not TRACE.is_file():
+        return "no saved trace yet"
+    days = (time.time() - stamp.get("made_full", 0)) / 86400
+    if days >= TRACE_FULL_EVERY["days"]:
+        return f"the last full traced run was {days:.0f} days ago (every {TRACE_FULL_EVERY['days']} days)"
+    if stamp.get("partials", 0) >= TRACE_FULL_EVERY["partials"]:
+        return f"{stamp['partials']} partial rebuilds since the last full traced run (every {TRACE_FULL_EVERY['partials']})"
+    return None

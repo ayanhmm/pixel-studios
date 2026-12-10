@@ -29,7 +29,7 @@ final class Movements {
     static String typeOf(Map<String, Object> m) { return U.truthy(m, "type") ? U.str(m, "type") : "rigged-2d"; }
     /** A picture's type: "3d" with a model, "rigged-2d" with named parts, "" for any other: it does no movements. */
     static String pictureType(Map<String, Object> picture) { return U.truthy(picture, "model") ? "3d" : !U.list(picture.get("rig")).isEmpty() ? "rigged-2d" : ""; }
-    private static String typeName(String type) { return type.equals("3d") ? "3D characters" : "drawn (2D) pictures"; }
+    private static String typeName(String type) { return type.equals("3d") ? "3D objects" : "drawn (2D) pictures"; }
     /** Why this movement can't be on a picture of this type, or null. */
     static String typeError(Map<String, Object> movement, String pictureType) {
         if (pictureType.isEmpty()) return "this picture isn't rigged (it has no named parts), so it does no movements";

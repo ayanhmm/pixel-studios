@@ -132,7 +132,10 @@ const ADDON_INFO = {
   "voice-studio": { name: "Voice studio", folder: "voice studio", what: "record and edit voiceovers (takes, cleaning, voice changes, autotune, sound effects), make music beds and sound effects from recipes, edit any voice, and put a voice card's effects on the voices it makes" },
   "drawing-desk": { name: "Drawing desk", folder: "drawing desk", what: "draw and change SVG pictures layer by layer (characters with moving parts, objects, scenes), build characters from skeletons, add expressions, draw variants" },
   "3d-player": { name: "3D player", folder: "3d player", what: "play 3D characters (.glb files) in scenes: add a model as a picture, place and time it, move it with the studio's movements, make it talk and blink" },
-  "3d-characters": { name: "3D characters", folder: "3d characters", what: "build 3D characters (body, face, outfit) from sliders, and keep each as a model the 3D player plays" },
+  "movement-maker": { name: "Pixel Studios 3D movements maker", folder: "3d player/user-accessible-features/movement maker", what: "make 3D movements from sliders, or fit a clip file onto a 3D character" },
+  "prop-maker": { name: "Pixel Studios 3D props maker", folder: "3d player/user-accessible-features/prop maker", what: "make 3D props from sliders or from basic shapes" },
+  "sculta-prop-maker": { name: "Sculta prop maker", folder: "3d player/user-accessible-features/sculta prop maker", what: "make 3D props with Sculta, with real hollows and cut-outs" },
+  "3d-characters": { name: "Pixel Studios 3D character maker", folder: "3d player/user-accessible-features/3d characters", what: "build 3D characters (body, face, outfit) from sliders, and keep each as a model the 3D player plays" },
   "cover-maker": { name: "Cover maker", folder: "cover maker", what: "make a video's YouTube thumbnail from its own frames, characters and title, laid out by cover templates (built in or your own), and save it as the video's thumbnail (undo brings the old one back)" },
   "film-editor": { name: "Film editor", folder: "film editor", what: "edit a finished video on a timeline (post production): trim, split, move, fade and speed up its scenes, voices, sound effects and music, then export it as the Final video" },
 };
@@ -2790,13 +2793,13 @@ function audioLibrary() {
   const list = tf.list.filter((a) => matches("aud", [mediaText(a), a.note, a.license, ...audTagsOf(a), isSceneVoice(a) ? sceneVoiceVideo(a) : ""].join(" "))).sort(AUD_SORTS[sort][1]);
   const card = (a) => { const [ic, kn] = audKind(a); return `<div class="au-card" data-aud="${esc(a.id)}">
       <div class="au-top"><button type="button" class="au-play" data-tip="Play" aria-label="Play">▶</button>
-        <div class="grow" style="min-width:0"><div class="au-title" data-tip="${esc(a.name)}">${esc(a.name)}${a.hidden ? ` <span class="badge im-hid">hidden</span>` : ""}</div><div class="muted au-sub">${ic} ${kn} · ${secs(a.duration)} s</div>${(a.tags || []).length ? `<div class="au-tags">${a.tags.map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("")}</div>` : ""}</div>
-        <button type="button" class="ghost small au-studio" data-tip="${a.studio ? "Open it in the voice studio again: its takes and settings, to change and save as a new voiceover" : "Edit the sound itself in the voice studio (trim, clean, pitch, autotune, effects…): saved as a new voiceover, this one stays"}" aria-label="Edit ${esc(a.name)} in the voice studio">🎙 Studio</button>${a.sfxr ? `<button type="button" class="ghost small au-sfxr" data-tip="Its sfxr text: change it and save as a new sound effect (this one stays)" aria-label="Change the sound effect ${esc(a.name)} as text">📝 Text</button>` : ""}${a.recipe ? `<button type="button" class="ghost small au-recipe" data-tip="Its layers: change them and save as a new sound effect (this one stays)" aria-label="Change the sound effect ${esc(a.name)}">🔊 Recipe</button>` : ""}${a.music ? `<button type="button" class="ghost small au-bed" data-tip="Its mood, key, tempo and instruments: change them and save as a new music bed (this one stays)" aria-label="Change the music bed ${esc(a.name)}">🎼 Bed</button>` : ""}
-        <button type="button" class="ghost small au-edit" data-tip="Edit: details, accuracy score" aria-label="Edit ${esc(a.name)}">✎ Edit</button></div>
+        <div class="grow" style="min-width:0"><div class="au-title" data-tip="${esc(a.name)}">${esc(a.name)}${a.hidden ? ` <span class="badge im-hid">hidden</span>` : ""}</div><div class="muted au-sub">${ic} ${kn} · ${secs(a.duration)} s</div></div></div>
+      ${(a.tags || []).length ? `<div class="au-tags">${a.tags.map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("")}</div>` : ""}
       <div class="au-bar"><i></i></div>
       ${a.license ? `<div class="au-lic"><a class="badge ${a.license_warning ? "waiting" : "ready"}" href="${safeHref(a.license_url || "#")}" target="_blank" rel="noopener" data-tip="${esc(a.license_warning || (a.license === "by" ? "Fine for monetised videos; credit the creator" : "Fine for monetised videos, no credit needed"))}">${esc(licenceCode(a))}</a>
         <span class="muted">${a.creator ? `by ${esc(a.creator)}` : ""} · Openverse</span></div>` : `<div class="au-lic muted">${esc(a.note || "your file")}</div>`}
-      ${a.license_warning ? `<div class="au-warn">⚠ ${esc(a.license_warning)}</div>` : ""}</div>`; };
+      ${a.license_warning ? `<div class="au-warn">⚠ ${esc(a.license_warning)}</div>` : ""}
+      <div class="au-acts"><button type="button" class="ghost small icon-only au-studio" data-tip="${a.studio ? "Voice studio: open it again, with its takes and settings, to change and save as a new voiceover" : "Voice studio: edit the sound itself (trim, clean, pitch, autotune, effects…): saved as a new voiceover, this one stays"}" aria-label="Edit ${esc(a.name)} in the voice studio">🎙</button>${a.sfxr ? `<button type="button" class="ghost small icon-only au-sfxr" data-tip="Text: change its sfxr text it and save as a new sound effect (this one stays)" aria-label="Change the sound effect ${esc(a.name)} as text">📝</button>` : ""}${a.recipe ? `<button type="button" class="ghost small icon-only au-recipe" data-tip="Recipe: change its layers and save as a new sound effect (this one stays)" aria-label="Change the sound effect ${esc(a.name)}">🔊</button>` : ""}${a.music ? `<button type="button" class="ghost small icon-only au-bed" data-tip="Music bed: change its mood, key, tempo and instruments and save as a new music bed (this one stays)" aria-label="Change the music bed ${esc(a.name)}">🎼</button>` : ""}<button type="button" class="ghost small icon-only au-edit" data-tip="Edit: details, accuracy score" aria-label="Edit ${esc(a.name)}">✎</button></div></div>`; };
   const pg = pageOf("aud", list), bar = pageBar("aud", pg, list.length);
   return `<div class="card nofold" id="aud-lib">${mTabsBar("audio")}<div class="row between" style="margin-top:10px"><h3>${atab ? esc(atab.name) : "Your audio"}</h3>
       <span class="row" style="gap:8px"><span class="muted" style="font-size:12px">${everything.length} file${everything.length === 1 ? "" : "s"}</span>
@@ -3507,21 +3510,49 @@ function addUploadBox(kind) {
     ${kind === "images" ? `<label class="add-drop add-3d" style="margin-top:10px">Choose 3D models (.glb files)…<input type="file" class="add-3d-file" accept=".glb,.gltf,model/gltf-binary" multiple hidden></label>` : ""}
     <div class="muted add-note" style="font-size:12px;margin-top:8px"></div></div>`;
 }
-// Make a 3D model: Build from skeleton → Build a character (the 3D characters builder, with its tabs)
-const M3D = { skeleton: ["🦴", "Build from skeleton", "Shape a ready body with sliders and dress it. It comes out as a 3D model: it talks, blinks, waves and walks in scenes.", [
-  ["character", "🧍", "Build a character", "A 3D person: body, face, skin, eyes, hair, clothes and pieces."]]] };
-function model3dDialog(group = "") {
-  const g = M3D[group], btn = (k, ic, t, d) => `<button type="button" class="choice nsv-choice" data-m3d="${k}"><span class="nsv-ic">${ic}</span><b>${t}</b><span class="muted">${d}</span></button>`;
-  modal(`<h2>${g ? `${g[0]} ${g[1]}` : "Make a 3D model"}</h2>
-    <div class="choices nsv-choices">${g ? g[3].map(([k, ic, t, d]) => btn(k, ic, t, d)).join("") : Object.entries(M3D).map(([k, [ic, t, d]]) => btn(k, ic, t, d)).join("")}</div>
-    <div class="row" style="margin-top:16px;justify-content:${g ? "space-between" : "flex-end"}">${g ? `<button type="button" class="ghost m3d-back">← Back</button>` : ""}<button value="cancel" class="ghost" formnovalidate>Cancel</button></div>`, () => {});
-  $(".m3d-back", $("#modal-body"))?.addEventListener("click", () => model3dDialog());
-  $$("[data-m3d]", $("#modal-body")).forEach((b) => b.onclick = () => {
-    const k = b.dataset.m3d;
-    if (M3D[k]) return model3dDialog(k);   // a group: its own choices
-    const builder = needAddOn("3d-characters");
-    if (builder) { $("#modal").close(); setTimeout(() => builder.build(), 0); }
+// (2026-12-10, Ayan) Make a 3D model: cards inside cards. A card with "kids" opens its own cards (← Back goes up); a card with
+// "run" opens a maker, which gets a ← Back to the cards it came from. "needs": the add-ons the maker is in; with one missing the
+// card still shows, and says who to ask for it.
+const m3dPlayer = () => ADDONS["3d-player"];
+const m3dProp = (key, how) => [
+  { k: "sculta", ic: "🧊", t: "Sculta", d: (how === "draw" ? "Add shapes one at a time; a shape can also be cut out of the others." : "Goblets, cogwheels, arched windows, vases: shapes with real hollows, set up with sliders.") + " Based on Sculta.",
+    needs: ["3d-player", "sculta-prop-maker"], run: () => (how === "draw" ? m3dPlayer().drawProp({ engine: "sculta" }) : m3dPlayer().makeProp({ engine: "sculta" })) },
+  { k: "builtin", ic: "🧱", t: "Pixel Studios 3D props maker", d: how === "draw" ? "Add shapes one at a time, move, resize and colour them." : "Swords, shields, wheels, pillars, thrones, crowns, lamps: set up with sliders.",
+    needs: ["3d-player", "prop-maker"], run: () => (how === "draw" ? m3dPlayer().drawProp({ engine: "builtin" }) : m3dPlayer().makeProp({ engine: "builtin" })) }];
+const M3D = [
+  { k: "skeleton", ic: "🦴", t: "Build from skeleton", d: "Start from something ready-made and shape it with sliders.", kids: [
+    { k: "prop", ic: "🧱", t: "Build a prop", d: "A thing for your scenes: a sword, a throne, a goblet…", kids: m3dProp("prop", "build") },
+    { k: "character", ic: "🧍", t: "Build a character", d: "A 3D person who talks, blinks, waves and walks.", kids: [
+      { k: "maker", ic: "🧍", t: "Pixel Studios 3D character maker", d: "A 3D person: body, face, skin, eyes, hair, clothes and pieces. Based on MakeHuman's body data.", needs: ["3d-player", "3d-characters"], run: () => ADDONS["3d-characters"].build() }] }] },
+  { k: "scratch", ic: "✏️", t: "Draw from scratch", d: "Put your own thing together from basic shapes.", kids: [
+    { k: "prop", ic: "🧱", t: "Draw a prop", d: "Boxes, cylinders, cones, balls and rings, placed and coloured by you. Save it as a 3D thing, or as a recipe to use again.", kids: m3dProp("prop", "draw") }] },
+  { k: "movement", ic: "🎞", t: "Make a 3D movement", d: "How a 3D character moves: a walk, a jump, a sword swing…", kids: [
+    { k: "skeleton", ic: "🦴", t: "Build from skeleton", d: "Pick a kind of movement and set it up with sliders.", kids: [
+      { k: "maker", ic: "🎞", t: "Pixel Studios 3D movements maker", d: "Walk, run, jump, dodge roll, crouch-walk, sword swing, hit reaction, idle breathing. Based on BoneDry.", needs: ["3d-player", "movement-maker"], run: () => m3dPlayer().makeMovement({ mode: "make" }) }] },
+    { k: "import", ic: "⬆", t: "Import a clip file", d: "A .glb animation from your Mac, fitted onto your 3D character.", needs: ["3d-player", "movement-maker"], run: () => m3dPlayer().makeMovement({ mode: "import" }) }] },
+];
+function model3dDialog(path = []) {
+  let list = M3D, here = null;
+  for (const k of path) { here = list.find((n) => n.k === k); list = here.kids; }
+  const btn = (n) => `<button type="button" class="choice nsv-choice" data-m3d="${n.k}"><span class="nsv-ic">${n.ic}</span><b>${esc(n.t)}</b><span class="muted">${esc(n.d)}</span></button>`;
+  modal(`${addNav("images", "model3d")}<h2>${here ? `${here.ic} ${esc(here.t)}` : "Make a 3D model"}</h2>
+    <div class="choices nsv-choices">${list.map(btn).join("")}</div>
+    ${here ? "" : `<div class="muted" style="font-size:12px;margin-top:10px">3D is drawn with three.js.</div>`}
+    <div class="row" style="margin-top:16px;justify-content:${here ? "space-between" : "flex-end"}">${here ? `<button type="button" class="ghost m3d-back">← Back</button>` : ""}<button value="cancel" class="ghost" formnovalidate>Cancel</button></div>`, () => {});
+  const root = $("#modal-body");
+  $$("[data-addtab]", root).forEach((b) => b.onclick = () => { if (b.dataset.addtab !== "model3d") addDialog("images", b.dataset.addtab); });
+  $(".m3d-back", root)?.addEventListener("click", () => model3dDialog(path.slice(0, -1)));
+  $$("[data-m3d]", root).forEach((b) => b.onclick = () => {
+    const n = list.find((x) => x.k === b.dataset.m3d);
+    if (n.kids) return model3dDialog([...path, n.k]);
+    const missing = (n.needs || []).find((id) => !installed(id));
+    openWithBack(() => model3dDialog(path), () => (missing ? needAddOn(missing) : n.run()));
   });
+}
+// A card that opens another pop-up: the new one gets a ← Back to where the card was (modal() puts it in).
+function openWithBack(back, open) {
+  $("#modal").close();
+  setTimeout(() => { MODAL.nextBack = { back, at: Date.now() }; open(); }, 0);
 }
 function addDialog(kind, tab) {
   let on = tab || ADD_ON[kind] || "upload";
@@ -3531,15 +3562,15 @@ function addDialog(kind, tab) {
   const wireNav = () => $$("[data-addtab]", $("#modal-body")).forEach((b) => b.onclick = () => { if (b.dataset.addtab !== on) addDialog(kind, b.dataset.addtab); });
   if (on === "studio") {   // (2026-12-02) 🎙 record a voiceover in the voice studio, kept in Catalog → Audios
     ADD_ON[kind] = "upload";
-    return needAddOn("voice-studio")?.open({ title: "a voiceover for Catalog → Audios", script: "", target: null, name: "My voiceover", saved: () => refresh(true) });
+    return openWithBack(() => addDialog(kind, "upload"), () => needAddOn("voice-studio")?.open({ title: "a voiceover for Catalog → Audios", script: "", target: null, name: "My voiceover", saved: () => refresh(true) }));
   }
   if (on === "music") {   // (2026-12-09) 🎼 a music bed made on this Mac by the voice studio, kept in Catalog → Audios
     ADD_ON[kind] = "upload";
-    return needAddOn("voice-studio")?.music({ saved: () => refresh(true) });
+    return openWithBack(() => addDialog(kind, "upload"), () => needAddOn("voice-studio")?.music({ saved: () => refresh(true) }));
   }
   if (on === "sfx") {   // (2026-12-09) 🔊 a sound effect built from a recipe in the voice studio, kept in Catalog → Audios
     ADD_ON[kind] = "upload";
-    return needAddOn("voice-studio")?.sfx({ saved: () => refresh(true) });
+    return openWithBack(() => addDialog(kind, "upload"), () => needAddOn("voice-studio")?.sfx({ saved: () => refresh(true) }));
   }
   if (on === "svg") {   // its own pop-up (with its own tabs), with these tabs above
     needAddOn("drawing-desk")?.newSvgDialog();
@@ -3547,12 +3578,7 @@ function addDialog(kind, tab) {
     wireNav();
     return;
   }
-  if (on === "model3d") {   // (2026-12-03, Ayan) Make a 3D model, laid out as Make an SVG: its own pop-up of cards, with these tabs above
-    model3dDialog();
-    $("#modal-body").insertAdjacentHTML("afterbegin", addNav(kind, on));
-    wireNav();
-    return;
-  }
+  if (on === "model3d") return model3dDialog();   // (2026-12-03, Ayan) Make a 3D model: its own pop-up of cards, with these tabs above
   const src = on === "free" ? libraries(kind).find((l) => l.key === ADD_LIB[kind]) : null;
   const body = on === "free" ? (src ? `<div class="row" style="gap:8px;margin-bottom:8px"><button type="button" class="ghost small lib-back">← All libraries</button><b>${esc(src.name)}</b></div>${src.box()}` : freeLibCards(kind)) : addUploadBox(kind);
   modal(`<h2>Add ${kind === "audio" ? "audio" : kind}</h2>${addNav(kind, on)}${body}<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide src-pop", nodirty: true });
@@ -8255,14 +8281,14 @@ function variantsPanel(x) {
       <div class="vr-badges">${v.default ? `<span class="badge ready">★ Default</span>` : ""}${own.cutout_by ? `<span class="badge">✂ no background</span>` : ""}${own.moves ? `<span class="badge">🎞 its own movements</span>` : ""}${miss.length ? `<span class="badge error" data-tip="The default has parts this one lacks: ${esc(miss.join(", "))}. Add them on the desk so its movements work.">⚠ lacks ${miss.length} part${miss.length > 1 ? "s" : ""}</span>` : ""}</div>
       <div class="row vr-acts" style="gap:4px">${v.default ? "" : `<button type="button" class="ghost small vr-def" data-tip="Make this the default: how “${esc(x.name)}” is shown unless a card or scene picks another">★</button>`}
         ${/\.svg$/i.test(v.url) && deskable(x) ? `<button type="button" class="ghost small vr-desk" data-tip="Change this drawing on the drawing desk">🎨</button>${v.default ? addOn("drawing-desk")?.deskTools(x) || "" : ""}` : ""}
-        ${x.model && (v.default ? x.character_spec : own.character_spec) ? `<button type="button" class="ghost small vr-3d" data-tip="Open it in the character builder">🧍</button>` : ""}
+        ${x.model && (v.default ? x.character_spec : own.character_spec) ? `<button type="button" class="ghost small vr-3d" data-tip="Open it in the Pixel Studios 3D character maker">🧍</button>` : ""}
         ${((x.rig || []).length || x.model) && !v.default ? `<button type="button" class="ghost small vr-moves" data-tip="Its movements (it plays the picture's unless it needs its own)">🎞</button>` : ""}
         ${v.default ? "" : `<button type="button" class="ghost small danger vr-del" data-tip="Delete this variant (to Recently deleted)">🗑</button>`}</div></div>`; };
   return `<div class="muted" style="font-size:13px;margin:8px 0">Versions of “${esc(x.name)}”: ${variantKind(x) === "character" ? "an outfit, armour, a disguise, younger or older" : variantKind(x) === "place" ? "day or night, rain, ruined" : "on or off, broken, decorated"}. The ★ default is how it's shown; a card or a scene can show another, or change to one at a moment (a scene's Images → 🎭 Variant). ${(x.rig || []).length ? "It's rigged: each variant is an SVG with at least its parts, so its movements work on all of them." : ""} ${help("Scripts and agents name a variant by its name: a card's \"variant\" and a scene's images.variants (see the video format).")}</div>
     <div class="vr-grid" data-nodirty>${all.map(card).join("")}
       <div class="vr-card vr-new"><b>＋ New variant</b><input class="vr-newname" maxlength="40" placeholder="Its name, e.g. ${esc(ideas[0] || "Night")}" aria-label="The new variant's name">
         ${ideas.length ? `<div class="vr-ideas">${ideas.slice(0, 5).map((n) => `<button type="button" class="tog small vr-idea">${esc(n)}</button>`).join("")}</div>` : ""}
-        <div class="row" style="gap:4px;flex-wrap:wrap">${x.model && x.character_spec ? `<button type="button" class="small vr-build" data-tip="Starts as a copy of the default in the character builder: change the clothes, the hair, the age…">🧍 Build it</button>` : ""}${deskable(x) ? `<button type="button" class="small vr-draw" data-tip="Starts as a copy of the default on the drawing desk: change the outfit, the colours, turn the lamp off…">🎨 Draw it</button>` : ""}
+        <div class="row" style="gap:4px;flex-wrap:wrap">${x.model && x.character_spec ? `<button type="button" class="small vr-build" data-tip="Starts as a copy of the default in the Pixel Studios 3D character maker: change the clothes, the hair, the age…">🧍 Build it</button>` : ""}${deskable(x) ? `<button type="button" class="small vr-draw" data-tip="Starts as a copy of the default on the drawing desk: change the outfit, the colours, turn the lamp off…">🎨 Draw it</button>` : ""}
           <label class="ghost-btn small" data-tip="${x.model ? "A 3D model (.glb) from your Mac" : `A picture from your Mac${(x.rig || []).length ? " (an SVG with the same parts)" : ""}`}">⬆ Upload<input type="file" class="vr-file" accept="${x.model ? ".glb,.gltf" : (x.rig || []).length ? ".svg,image/svg+xml" : "image/*,.svg"}" hidden></label>
           ${x.kind === "picture" && !x.model ? `<button type="button" class="ghost small vr-cut" data-tip="Without its background: the Remove background tab">✂ No background</button>` : ""}</div></div></div>`;
 }
@@ -10015,7 +10041,7 @@ function poseEntry(id, type) {
   return { name: q.name, when: "always", steps: (q.joints || []).map((j) => ({ part: j.part, kind: "keys", duration: 2, keys: [at(j, 0), at(j, 1)] })) };
 }
 // (2026-12-03, Ayan) 2D and 3D movements are two types; a picture is offered, and does, only its own (Movements.TYPES)
-const MOVE_TYPES = { "rigged-2d": "Drawn pictures (2D)", "3d": "3D characters" };
+const MOVE_TYPES = { "rigged-2d": "Drawn pictures (2D)", "3d": "3D objects" };
 const moveType = (m) => m?.type || "rigged-2d";
 const pictureType = (x) => x?.model ? "3d" : (x?.rig || []).length ? "rigged-2d" : "";
 const typeFits = (id, type) => { const m = id ? movementOf(id) : null; return !m || moveType(m) === type; };   // an unknown or own one: left to its steps
@@ -10351,7 +10377,7 @@ function renderMovements() {
         <span class="row" style="gap:6px"><select class="mvc-on" style="width:auto" aria-label="Played on">${curType === "3d" ? (rigged.length ? "" : `<option value="">No 3D character yet</option>`) : `<option value="">Sample character</option>`}${rigged.map((x) => `<option value="${esc(x.id)}" ${MVC.on === x.id ? "selected" : ""}>${esc(short(x.name, 30))}</option>`).join("")}</select><select class="mvc-var" style="width:auto" aria-label="Variant" hidden></select>${tryWith(cur?.action === "wave" ? "wave" : cur?.action === "walk" ? "walk-in" : "talk")}</span></div>
       <div class="mvc-stage tp-stage"></div>
       <div class="mvc-form ${curType === "3d" ? "for-3d" : ""}">${cur ? (cur.action ? `<div class="muted" style="font-size:13px;margin-top:8px">${esc(cur.description)}</div><div class="muted" style="font-size:12px;margin-top:6px">Drawn by the studio itself: a picture's ✎ Edit → Movements sets how fast and how big, or its own way.</div>${waysBox(cur)}<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="small mvc-ways">Save the ways</button></div>`
-        : `${MVC.draft && !MVC.draft.from ? `<label>For</label><select class="mvc-type" style="width:auto">${Object.entries(MOVE_TYPES).map(([k, l]) => `<option value="${k}" ${curType === k ? "selected" : ""}>${l}</option>`).join("")}</select>` : `<div class="muted" style="font-size:12px;margin-top:6px">For ${MOVE_TYPES[curType].toLowerCase()}.</div>`}${movementForm(cur, cur.builtin)}${waysBox(cur)}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px">${cur.builtin ? `<button type="button" class="small mvc-ways">Save the ways</button><button type="button" class="ghost small mvc-dup">⧉ Duplicate to change</button>`
+        : `${MVC.draft && !MVC.draft.from ? `<label>For</label><select class="mvc-type" style="width:auto">${Object.entries(MOVE_TYPES).map(([k, l]) => `<option value="${k}" ${curType === k ? "selected" : ""}>${l}</option>`).join("")}</select>` : `<div class="muted" style="font-size:12px;margin-top:6px">For ${MOVE_TYPES[curType].replace(/^Drawn/, "drawn")}.</div>`}${movementForm(cur, cur.builtin)}${waysBox(cur)}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px">${cur.builtin ? `<button type="button" class="small mvc-ways">Save the ways</button><button type="button" class="ghost small mvc-dup">⧉ Duplicate to change</button>`
           : `${MVC.draft ? "" : `<button type="button" class="ghost danger small mvc-del">Delete</button>`}<button type="button" class="ghost small mvc-cancel">${MVC.draft ? "Cancel" : "Close"}</button><button type="button" class="small mvc-save">${MVC.draft ? "Add to the catalog" : "Save"}</button>`}</div>`)
         : `<div class="muted" style="font-size:13px;margin-top:8px">Click a movement to play it here and see its steps, or ＋ to make one.</div>`}</div></div></div>`;
   const side = $(".mvc-side"), stage = $(".mvc-stage", side);
@@ -11993,7 +12019,7 @@ function wireTabBar(root, attr, onPick, { panes = null, panesIn = null } = {}) {
 // ------------------------------------------------------------ modals
 // Every pop-up has × at the top right. Closing one with changes not saved (×, Esc, Cancel) asks first:
 // Save, Don't save, or Keep editing. "Changes" = anything typed or picked in it, or a part of it marked .dirty.
-const MODAL = { dirty: false, tidy: [] };   // tidy: the open pop-up's tidy-ups (its classes off, its onClose)
+const MODAL = { dirty: false, tidy: [], nextBack: null };   // nextBack: the next pop-up gets a ← Back (openWithBack)   // tidy: the open pop-up's tidy-ups (its classes off, its onClose)
 const modalDirty = () => MODAL.dirty || !!$("#modal-body .dirty");
 // The button that saves this pop-up: one marked data-save (in the changed part first), else its Save / main button.
 function modalSaveButton() {
@@ -12074,6 +12100,14 @@ function modal(html, onSubmit, { cls = "", nodirty = false, onClose = null } = {
   };
   if (!m.open) m.showModal();   // already open: its contents are replaced (a pop-up drawn again)
   libButtons($("#modal-body"));
+  const nb = MODAL.nextBack; MODAL.nextBack = null;
+  if (nb && Date.now() - nb.at < 15000) {   // (the time limit: a maker that failed to open leaves nothing behind for a later pop-up)
+    $("#modal-body").insertAdjacentHTML("afterbegin", `<button type="button" class="ghost small modal-back" style="margin-bottom:8px">← Back</button>`);
+    $("#modal-body .modal-back").onclick = () => {
+      if (modalDirty() && !window.confirm("Go back? What you changed here isn't saved.")) return;
+      MODAL.dirty = false; $("#modal").close(); setTimeout(nb.back, 0);
+    };
+  }
 }
 $("#modal").addEventListener("close", () => { if (refresh.pending) { refresh.pending = false; render(); } });
 

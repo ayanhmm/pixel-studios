@@ -63,8 +63,9 @@ async function c3Builder(opts = {}) {
       ${cat.details.filter((d) => d.group === C3.group).map((d) => sl(d.key, d.label, d.kind === "range" ? -1 : 0, 1, 0.01, 0)).join("")}`,
   });
   const html = () => `<h2>${vr ? `${vr.id === "new" ? "🧍 Build" : "✎ Edit"} the variant “${esc(vr.name)}” of “${esc(editing.name)}”` : `${editing ? "✎ Edit" : "🧍 Build"} a 3D character`}</h2>
+    <div class="muted" style="font-size:12px;margin-bottom:6px">Based on MakeHuman's body data (CC0).</div>
     <div class="row" style="gap:18px;align-items:flex-start;flex-wrap:wrap">
-      <div><div class="c3-view" style="width:230px;height:380px"></div><div class="muted" style="font-size:12px">Drag across to turn · up or down to move it · Shift-drag to move it anywhere · scroll to come closer · double-click: as it was</div><div class="muted c3-note" style="font-size:12px;margin-top:6px;max-width:230px"></div></div>
+      <div><div class="c3-view" style="width:230px;height:380px"></div><div class="muted c3-note" style="font-size:12px;margin-top:6px;max-width:230px"></div></div>
       <div style="flex:1;min-width:320px;max-height:62vh;overflow:auto;padding-right:6px">
         <div class="row" style="gap:8px;margin-bottom:8px"><label style="flex:1">${vr ? "Variant name" : "Name"} <input class="c3-name" maxlength="${vr ? 40 : 80}" value="${esc(spec.name || "")}" ${vr ? "disabled" : ""}></label></div>
         ${tabBar([["basics", "Basics"], ["extra", "Additional settings"], ["details", "Details"]], C3.tab, { attr: "c3tab", cls: "imp-tabs", label: "Parts of the builder" })}
@@ -132,7 +133,8 @@ async function c3Builder(opts = {}) {
 
 function c3Page(main) {
   const mine = (S.images || []).filter((x) => x.character_spec);
-  main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🧍 3D characters</h2><button type="button" class="c3-new">🧍 Build a 3D character</button></div>
+  main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🧍 Pixel Studios 3D character maker</h2><button type="button" class="c3-new">🧍 Build a 3D character</button></div>
+    <div class="muted" style="font-size:12px;margin-top:6px">Based on MakeHuman's body data (CC0).</div>
     <div class="muted" style="margin-top:6px">Build a character from sliders (body, face, clothes and pieces); it becomes a 3D model in Catalog → Images, played by the 3D player. Its skeleton and face shapes come with it, so a built character plays even without this add-on.</div></div>
     <div class="card"><div class="row" style="gap:8px"><h3 style="margin:0">Your 3D characters</h3><span class="muted">${mine.length}</span></div>
     ${mine.length ? mine.map((m) => `<div class="row" style="gap:12px;padding:8px 0;border-top:1px solid var(--line);align-items:center"><img src="/${esc(m.url)}" alt="" style="height:64px;background:var(--line);border-radius:6px"><b style="flex:1;min-width:0">${esc(m.name)}</b><button type="button" class="ghost small c3-edit" data-id="${esc(m.id)}">✎ Edit</button></div>`).join("")
