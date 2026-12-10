@@ -1,5 +1,21 @@
-# Auto-pilot: pictures and cards: server
+# Auto-pilot: pictures and cards
 
-The server part of the Auto-pilot: pictures and cards add-on.
+Auto-pilot's "Pictures and cards" tools: tidy Catalog pictures, find open-licence ones, set cards of videos and projects. Each is one studio route.
 
-- `ApImageTools.java`: Auto-pilot: pictures and cards
+A folder taken away takes its tools with it: Auto-pilot isn't offered them, and Settings → Permissions lists the group under Not available.
+
+## Classes
+
+- `ApImageTools`: its tools are all studio routes (`ApTools.RoutePart`).
+
+## Depends on
+
+The add-on's `tools` package.
+
+## Used by
+
+Nothing imports it: the studio loads it from `../addon.json`, and Auto-pilot (`tools.ApToolOffering`) finds it as an `ApTools.Part`.
+
+## Tests
+
+No test calls these tools by name; `test/AutopilotTests.java` checks how tools are offered and run.

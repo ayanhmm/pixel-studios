@@ -1,23 +1,22 @@
 # Checks of what is sent about videos
 
-One validator per request.
+Checks each request about a video before anything is changed.
 
 ## Classes
 
+- `VideoBodyValidator`: a new video, or an edit of one.
+- `ClipEditValidator`: a change to a scene.
+- `SfxTimesValidator`: the times sent for sounds, voice pieces and camera notes.
 - `ProgressReportValidator`: whether a progress report makes sense.
-- `VideoBodyValidator`: whether a new video, or an edit of one, can be kept.
-- `ClipEditValidator`: whether a change to a scene can be kept.
-- `SfxTimesValidator`: whether the times sent for sounds, voice pieces and camera notes can be kept.
 
 ## Depends on
 
-`videos.api`, `videos`, `projects.validation`, `scenes`, `scenes.validation`, `templates`, `voices`, `catalog`, `store`,
-`addons`, `util`.
+`addons`, `catalog`, `projects.validation`, `scenes`, `scenes.validation`, `store`, `templates`, `util`, `videos`, `videos.api`, `voices`.
 
 ## Used by
 
-`web.Api` and `videos.service`.
+`videos.service`, `web`.
 
 ## Tests
 
-`src/test/java/pixelstudios/web/builds/`.
+Unit tests: `src/test/java/pixelstudios/videos/validation/`. API tests: `src/test/java/pixelstudios/web/videos/` and `src/test/java/pixelstudios/web/builds/`.

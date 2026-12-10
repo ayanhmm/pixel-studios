@@ -1,7 +1,7 @@
 package pixelstudios.addons.player3d.movementmaker;
 
 import pixelstudios.util.Keys;
-import pixelstudios.addons.player3d.Player3dMovements;
+import pixelstudios.addons.player3d.api.Movement3d;
 import pixelstudios.addons.AddOns;
 import pixelstudios.catalog.Movements;
 import pixelstudios.util.Json;
@@ -30,7 +30,7 @@ public final class MovementMakerAddOn implements AddOns.Server {
             for (Object o : U.list(U.map(Json.parse(Files.readString(f))).get(Keys.MOVEMENTS))) {
                 Map<String, Object> c = U.map(o);
                 if (!U.str(c, Keys.ID).startsWith("m3d-clip-") || !(c.get(Keys.STEPS) instanceof List) || Movements.stepsError(c.get(Keys.STEPS)) != null) { System.err.println("Movement maker: a starter clip was left out (" + U.str(c, Keys.ID) + ")"); continue; }
-                Map<String, Object> m = Player3dMovements.m(U.str(c, Keys.ID), U.str(c, Keys.NAME), U.str(c, Keys.DESCRIPTION), U.str(c, Keys.WHEN).isEmpty() ? "always" : U.str(c, Keys.WHEN), Boolean.TRUE.equals(c.get(Keys.ONCE)), U.list(c.get(Keys.STEPS)));
+                Map<String, Object> m = Movement3d.m(U.str(c, Keys.ID), U.str(c, Keys.NAME), U.str(c, Keys.DESCRIPTION), U.str(c, Keys.WHEN).isEmpty() ? "always" : U.str(c, Keys.WHEN), Boolean.TRUE.equals(c.get(Keys.ONCE)), U.list(c.get(Keys.STEPS)));
                 m.put(Keys.TAGS, List.of("3d", "clip"));
                 out.add(m);
             }

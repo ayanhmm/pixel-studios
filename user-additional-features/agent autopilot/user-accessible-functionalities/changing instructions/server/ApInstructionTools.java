@@ -1,6 +1,6 @@
 package pixelstudios.addons.autopilot.instructions;
 
-import pixelstudios.addons.autopilot.ApTools;
+import pixelstudios.addons.autopilot.tools.ApTools;
 import java.util.List;
 
 /**

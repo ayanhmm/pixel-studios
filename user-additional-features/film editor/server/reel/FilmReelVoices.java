@@ -1,22 +1,22 @@
 package pixelstudios.addons.filmeditor.reel;
 
-import pixelstudios.addons.filmeditor.api.FilmEditorKeys;
 import pixelstudios.util.Keys;
-import pixelstudios.videos.VideoBuild;
-import pixelstudios.videos.Media;
 import pixelstudios.util.U;
 import pixelstudios.util.Probe;
+import pixelstudios.catalog.Brand;
 import pixelstudios.store.Store;
 import pixelstudios.store.Records;
+import pixelstudios.videos.Media;
+import pixelstudios.videos.VideoBuild;
 import pixelstudios.config.Config;
-import pixelstudios.catalog.Brand;
+import pixelstudios.addons.filmeditor.api.FilmEditorKeys;
 import pixelstudios.addons.filmeditor.export.FilmExportJob;
-import java.util.Set;
-import java.util.Map;
-import java.util.Locale;
-import java.util.List;
-import java.util.HashSet;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 /** The voices of a video as pieces on the editor's tracks. */
 public final class FilmReelVoices {
@@ -25,13 +25,13 @@ public final class FilmReelVoices {
     /** One voice of a scene: its key (scene, which voice, its audio), its audio, where it starts (seconds into the scene's
      *  piece, as Compile mixes it) and how long it plays. fits is false for a piece that starts outside its scene's
      *  piece (after its end, or in a part trimmed off): Compile leaves it out, so it's only in the bin's 🎙 Voices. */
-    record Voc(String key, String cid, String audio, double t, double len, boolean fits) {
+    public record Voc(String key, String cid, String audio, double t, double len, boolean fits) {
         Voc(String key, String cid, String audio, double t, double len) { this(key, cid, audio, t, len, true); }
     }
     /** (2026-12-08) Every voice of each ready scene: its own voice, and its voice pieces after it (where the page timed
      *  them, voice_times; a scene the page hasn't timed yet has them one after another, as the page counts a scene that
      *  isn't drawn from a template). As Library.withVoices places them, except a voice used again is kept too. */
-    static List<Voc> voices(List<Map<String, Object>> ready, List<VideoBuild.Part> parts) {
+    public static List<Voc> voices(List<Map<String, Object>> ready, List<VideoBuild.Part> parts) {
         List<Voc> out = new ArrayList<>();
         for (int i = 0; i < ready.size() && i < parts.size(); i++) {
             Map<String, Object> c = ready.get(i);
@@ -70,7 +70,7 @@ public final class FilmReelVoices {
     /** (2026-12-08) The voices the video has now that were never in this edit (made, uploaded or added after it was
      *  opened): put in once, where Compile puts them next to their scene's piece, on a voice track free there. An edit
      *  from before voices_seen counts a voice as in it when its audio is anywhere on the timeline. Under the lock. */
-    static void addVoices(Map<String, Object> doc, Map<String, Object> reel, List<Object> notes) {
+    public static void addVoices(Map<String, Object> doc, Map<String, Object> reel, List<Object> notes) {
         Map<String, Object> project = Records.project(reel);
         List<Map<String, Object>> ready = FilmReelDocument.ready(reel);
         List<VideoBuild.Part> parts = new ArrayList<>();
@@ -86,7 +86,7 @@ public final class FilmReelVoices {
             if (!v.fits() || (known ? seen.contains(v.key()) : onIt.contains(v.audio()))) continue;
             Map<String, Object> scene = null;   // its scene's piece on a video track
             for (Map<String, Object> it : U.maps(doc.get(Keys.ITEMS)))
-                if (v.cid().equals(U.str(U.map(it.get(Keys.SRC)), Keys.SCENE)) && !U.truthy(it, Keys.MISSING) && "video".equals(FilmReelDocument.kindOf(doc, U.str(it, Keys.TRACK)))) { scene = it; break; }
+                if (v.cid().equals(U.str(U.map(it.get(Keys.SRC)), Keys.SCENE)) && !U.truthy(it, Keys.MISSING) && "video".equals(FilmTracks.kindOf(doc, U.str(it, Keys.TRACK)))) { scene = it; break; }
             if (scene == null) continue;
             double at = U.num(scene, Keys.AT) + (v.t() - U.num(scene, FilmEditorKeys.IN)) / FilmExportJob.speed(scene);
             if (at < U.num(scene, Keys.AT) - 0.01 || at > U.num(scene, Keys.AT) + U.num(scene, FilmEditorKeys.LEN) - 0.05) continue;   // in a part of the scene that's trimmed off
@@ -96,7 +96,7 @@ public final class FilmReelVoices {
         List<Object> all = new ArrayList<>();
         for (Voc v : vs) if (v.fits()) all.add(v.key());   // one outside its scene isn't seen yet: put in once it's inside
         doc.put(FilmEditorKeys.VOICES_SEEN, all);
-        if (added > 0) { FilmReelDocument.untangle(doc); notes.add((added == 1 ? "A voice" : added + " voices") + " the video has now " + (added == 1 ? "wasn't" : "weren't") + " in your edit: put in next to " + (added == 1 ? "its scene" : "their scenes") + " on a voice track."); }
+        if (added > 0) { FilmTracks.untangle(doc); notes.add((added == 1 ? "A voice" : added + " voices") + " the video has now " + (added == 1 ? "wasn't" : "weren't") + " in your edit: put in next to " + (added == 1 ? "its scene" : "their scenes") + " on a voice track."); }
     }
     /** The first sound track that holds voices (else named Voices…), else the first sound track. */
     static String voiceTrack(Map<String, Object> doc) {
@@ -108,7 +108,7 @@ public final class FilmReelVoices {
             if (U.str(t, Keys.NAME).toLowerCase(Locale.ROOT).startsWith("voice")) return U.str(t, Keys.ID);
         }
         if (first != null) return first;
-        Map<String, Object> t = FilmReelDocument.track(FilmReelDocument.newTrackId(doc, "audio"), "audio", "Voices");
+        Map<String, Object> t = FilmTracks.track(FilmTracks.newTrackId(doc, "audio"), "audio", "Voices");
         U.list(doc.get(Keys.TRACKS)).add(t);
         return U.str(t, Keys.ID);
     }

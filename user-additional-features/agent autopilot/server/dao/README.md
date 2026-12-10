@@ -1,0 +1,23 @@
+# Agent autopilot: its files
+
+Where the add-on's own files are, and reading and writing them. Auto-pilot's are in the add-on's `user-data/autopilot/` (a studio on other data uses that folder's `autopilot/`; `PIXEL_STUDIOS_AUTOPILOT_DATA` names one).
+
+## Classes
+
+- `ApData`: the data folder, `providers.json`, `keys.json` (owner only), `keyrest.json`, `settings.json`, `rules.md`, `usage.json`, and the lock for them.
+- `ApChoices`: the settings, typed.
+- `ChatDao`: `chats/` and `chats/deleted/`.
+- `ScriptInboxDao`: the script inbox, `user-data/work/agent-scripts/` with `done/` and `discarded/`.
+- `PresetDao`: the add-on's `settings.txt`.
+
+## Depends on
+
+`api`; the studio's `addons`, `config`, `store`, `store.dao`, `util`.
+
+## Used by
+
+`llm`, `tools`, `chat`, `validation`, `service`, `web`, and the tool group `reading the studio`.
+
+## Tests
+
+`test/unit/AutopilotDaoTest.java`.

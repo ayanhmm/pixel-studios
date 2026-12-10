@@ -1,8 +1,21 @@
 # The test map
 
-`tests/test-map.json` says which groups run for which file.
+Works out which test groups to run for the files that changed. The result is saved in `tests/test-map.json`.
+
+## Classes
 
 - Using it (`--changed`, `--files`): `Choose`, `TestMap`, `Stamp` (what changed since the last passing run).
-- Building it (`--make-map`): `MakeMap`, `JavaEntries` (Java, by method, from a traced run), `OtherEntries` (other
-  files, by who reads them), `Rules` (the few hand-made choices), `SavedTrace`, `GroupSources`.
-- `JavaMethods` and `AppFiles` serve both.
+- Building it (`--make-map`): `MakeMap`, `MapTracer` (records which code each group runs), `JavaEntries` (Java files, by method), `OtherEntries` (other files, by who reads them), `Rules` (the few hand-made choices), `SavedTrace`, `GroupSources`.
+- Used by both: `JavaMethods`, `AppFiles`.
+
+## Depends on
+
+`testsupport.helpers`.
+
+## Used by
+
+`testsupport.runner`, `web.basics`.
+
+## Tests
+
+The `test_map` group, `MapTests` in `src/test/java/pixelstudios/web/basics/`.

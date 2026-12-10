@@ -1,5 +1,20 @@
 # Openverse API: server
 
-The server part of the Openverse API add-on.
+What the two Openverse folders (pictures, sounds) share: the address, licences and their warnings, the filters, and "more like this". Small enough to stay one package.
 
-- `Openverse.java`: What the two Openverse folders (pictures, sounds) share: its address (openverseApi, in this folder's settings.txt), licences and their warnings
+## Classes
+
+- `Openverse`: licences, shared filters, asking Openverse.
+- `OpenverseSettings`: its addresses in `settings.txt`.
+
+## Depends on
+
+`openapis.api`, and the studio's `config`, `http`, `util`.
+
+## Used by
+
+The `pictures` and `sounds` folders inside it.
+
+## Tests
+
+The open API groups of the running studio (`src/test/java/pixelstudios/web/`), and `open apis/test/OpenApiAloneChecks.java` (each folder can go on its own).

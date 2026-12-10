@@ -1,6 +1,10 @@
-# The studio's server (package pixelstudios)
+# The studio's server
 
-One package per use; the folder and the package name match. `app/Main` starts it.
+All the server code of Pixel Studios: one package per use, and the folder name matches the package name. `app.Main` starts it.
+
+## Classes
+
+No classes sit directly in this folder. The packages are:
 
 | Package | What is in it |
 |---|---|
@@ -15,7 +19,7 @@ One package per use; the folder and the package name match. `app/Main` starts it
 | `voices` | A scene's voice. |
 | `bin` | Recently deleted: bringing things back. |
 | `catalog` | The Catalog: what videos are made from. |
-| `imports` | Importing a video or a project from JSON or a zip, and exporting. |
+| `imports` | Importing a video or a project from JSON, and exporting. |
 | `ai` | Asking models, and what is made with their help. |
 | `connections` | Sites outside the studio. |
 | `addons` | How add-ons plug in. |
@@ -23,11 +27,29 @@ One package per use; the folder and the package name match. `app/Main` starts it
 | `config` | Paths and settings. |
 | `util` | Small helpers used everywhere. |
 
-Only what another package uses is `public`.
+## Depends on
 
-Dependencies run one way, with no two packages using each other (the `layout_guard` test checks it). `util`, `config`
-and `http` use nothing above them. Where a package needs something from one that already uses it, the interface is in
-that package's `api` sub-package, and `app.Main` connects the two.
+No outside libraries: only Java 21. The program also runs `ffmpeg` and `ffprobe`.
 
-A package's `api` sub-package holds its interfaces and the records of fixed request shapes; its `validation`
-sub-package holds the checks of them. Checks of a template's settings and parts are still in `templates`: they and the template code call each other.
+## Used by
+
+The add-ons in `user-additional-features/`, and the tests.
+
+## Tests
+
+API tests are in `src/test/java/pixelstudios/web/<area>/`; unit tests are in `src/test/java/pixelstudios/<package>/`; each add-on's tests are in `user-additional-features/<name>/test/`.
+
+## How the layers fit
+
+A request travels downwards:
+
+`web` (routes) → `<feature>.api` (interfaces and records) → `<feature>.service` (does the work) → `store.dao` (knows where files are) → `store` (reads and writes them).
+
+`util`, `config` and `http` are at the bottom. Not every package has all the layers, and routes and services also call the feature package's own classes directly.
+
+## Rules
+
+- Only what another package uses is `public`.
+- Dependencies run one way: no two packages use each other. `util`, `config` and `http` use nothing above them. The `layout_guard` test checks this.
+- Where a package needs something from one that already uses it, the interface goes in an `api` sub-package and `app.Main` connects the two.
+- A package's `api` sub-package holds its interfaces and the records of fixed request shapes; `validation` holds the checks of them. Checks of a template's settings and parts are still in `templates`, because they and the template code call each other.

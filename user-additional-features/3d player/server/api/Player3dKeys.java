@@ -8,4 +8,7 @@ public final class Player3dKeys {
     private Player3dKeys() {}
 
     public static final String CHARACTER_SPEC = "character_spec", DEF = "def", MAP = "map", MODEL_META = "model_meta", RENAME = "rename";
+
+    /** The folder of the 3D models, inside the studio's pictures folder (the add-ons it holds put their previews there). */
+    public static final String MODELS_FOLDER = "models";
 }

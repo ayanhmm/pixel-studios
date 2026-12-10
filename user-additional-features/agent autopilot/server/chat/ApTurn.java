@@ -1,43 +1,36 @@
 package pixelstudios.addons.autopilot.chat;
 
-import pixelstudios.addons.autopilot.ApChoices;
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
-import pixelstudios.util.Keys;
-import pixelstudios.addons.autopilot.ApData;
-import pixelstudios.addons.autopilot.ApLlm;
-import pixelstudios.addons.autopilot.ApPageRunner;
-import pixelstudios.addons.autopilot.ApRouter;
-import pixelstudios.addons.autopilot.ApTools;
+import pixelstudios.addons.autopilot.dao.ApChoices;
+import pixelstudios.addons.autopilot.dao.ApData;
+import pixelstudios.addons.autopilot.llm.ApLlm;
+import pixelstudios.addons.autopilot.llm.ApRouter;
+import pixelstudios.addons.autopilot.tools.ApCtx;
 import pixelstudios.addons.autopilot.tools.ApToolOffering;
+import pixelstudios.addons.autopilot.tools.ApTools;
+import pixelstudios.addons.autopilot.chat.ApChat.Wait;
+import static pixelstudios.addons.autopilot.chat.ApChat.*;
+import static pixelstudios.addons.autopilot.chat.ApOwnerActions.*;
+import static pixelstudios.addons.autopilot.chat.ApPrompt.*;
+import static pixelstudios.addons.autopilot.chat.ApSpending.*;
+import static pixelstudios.addons.autopilot.chat.ApPageJobs.*;
+import pixelstudios.util.Keys;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import pixelstudios.addons.autopilot.ApTools.*;
-import pixelstudios.addons.autopilot.ApChat.*;
-import static pixelstudios.addons.autopilot.ApTools.*;
-import static pixelstudios.addons.autopilot.ApChat.*;
-import static pixelstudios.addons.autopilot.tools.ApRouteTools.*;
-import static pixelstudios.addons.autopilot.tools.ApToolOffering.*;
-import static pixelstudios.addons.autopilot.tools.ApResources.*;
-import static pixelstudios.addons.autopilot.tools.ApDocFixes.*;
-import static pixelstudios.addons.autopilot.chat.ApOwnerActions.*;
-import static pixelstudios.addons.autopilot.chat.ApPrompt.*;
-import static pixelstudios.addons.autopilot.chat.ApWriteDocument.*;
-import static pixelstudios.addons.autopilot.chat.ApSpending.*;
-import static pixelstudios.addons.autopilot.chat.ApPageJobs.*;
 
 /** Auto-pilot: one turn of a chat: ask the model, run the tools it calls, keep the conversation small. */
-public final class ApTurn {
+final class ApTurn {
     private ApTurn() {}
 
     /** One turn: model, tools, model… until it answers, waits for the owner, or stops. */
-    public static void turn(String id) {
+    static void turn(String id) {
         Map<String, Object> c;
         synchronized (ApData.LOCK) { c = chat(id); if (c == null) return; c.put(Keys.STATE, "working"); save(c); }
-        Ctx ctx = new Ctx(c);
+        ApCtx ctx = new ApChatCtx(c);
         for (;;) {
             if (stopping(c)) return;
             ApChoices choices = ApChoices.load();
@@ -85,7 +78,7 @@ public final class ApTurn {
     }
 
     /** Runs the waiting tool calls in order; false when one waits for the owner (or the chat stopped). */
-    static boolean runPending(Map<String, Object> c, Ctx ctx, Map<String, Object> s) {
+    static boolean runPending(Map<String, Object> c, ApCtx ctx, Map<String, Object> s) {
         for (;;) {
             if (stopping(c)) return false;
             Map<String, Object> call;
@@ -173,7 +166,7 @@ public final class ApTurn {
         }
     }
 
-    static void compact(Map<String, Object> c, Ctx ctx, List<Map<String, Object>> tools) {
+    static void compact(Map<String, Object> c, ApCtx ctx, List<Map<String, Object>> tools) {
         List<Map<String, Object>> msgs = U.maps(c.get(AutopilotKeys.MESSAGES));
         long budget = 24_000;
         for (ApRouter.Pick p : ApRouter.candidates("talking")) if (ApRouter.unfit(p, false, false, 0) == null) { if (U.num(p.model(), AutopilotKeys.CONTEXT) > 0) budget = (long) (U.num(p.model(), AutopilotKeys.CONTEXT) * 0.6); break; }

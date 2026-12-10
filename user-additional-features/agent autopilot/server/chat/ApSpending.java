@@ -1,37 +1,26 @@
 package pixelstudios.addons.autopilot.chat;
 
-import pixelstudios.addons.autopilot.ApChoices;
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.addons.autopilot.dao.ApChoices;
+import pixelstudios.addons.autopilot.dao.ApData;
+import pixelstudios.addons.autopilot.llm.ApRouter;
+import pixelstudios.addons.autopilot.chat.ApChat.Wait;
+import static pixelstudios.addons.autopilot.chat.ApChat.*;
 import pixelstudios.util.Keys;
-import pixelstudios.addons.autopilot.ApData;
-import pixelstudios.addons.autopilot.ApRouter;
 import pixelstudios.util.U;
 import java.util.Map;
-import pixelstudios.addons.autopilot.ApTools.*;
-import pixelstudios.addons.autopilot.ApChat.*;
-import static pixelstudios.addons.autopilot.ApTools.*;
-import static pixelstudios.addons.autopilot.ApChat.*;
-import static pixelstudios.addons.autopilot.tools.ApRouteTools.*;
-import static pixelstudios.addons.autopilot.tools.ApToolOffering.*;
-import static pixelstudios.addons.autopilot.tools.ApResources.*;
-import static pixelstudios.addons.autopilot.tools.ApDocFixes.*;
-import static pixelstudios.addons.autopilot.chat.ApOwnerActions.*;
-import static pixelstudios.addons.autopilot.chat.ApPrompt.*;
-import static pixelstudios.addons.autopilot.chat.ApWriteDocument.*;
-import static pixelstudios.addons.autopilot.chat.ApTurn.*;
-import static pixelstudios.addons.autopilot.chat.ApPageJobs.*;
 
 /** Auto-pilot: paid models and caps: asking first, counting what a chat used, stopping at a limit. */
 public final class ApSpending {
     private ApSpending() {}
 
-    public static boolean paidOk(Map<String, Object> c) {
+    static boolean paidOk(Map<String, Object> c) {
         if (U.truthy(c, AutopilotKeys.PAID_CHAT)) return true;
         if (U.truthy(c, AutopilotKeys.PAID_ONCE)) { c.put(AutopilotKeys.PAID_ONCE, false); return true; }
         return false;
     }
 
-    public static void askPaid(Map<String, Object> c, ApRouter.Pick p, String job, long tokensIn, int maxOut) {
+    static void askPaid(Map<String, Object> c, ApRouter.Pick p, String job, long tokensIn, int maxOut) {
         for (Map<String, Object> a : openApprovals(c)) if (U.str(a, Keys.KIND).equals("paid")) return;
         String text = "Use a paid model? No free model can do this now; next is " + ApRouter.label(p) + " (" + ApData.JOB_NAMES.getOrDefault(job, job) + ").";
         String cost = costEstimate(p, tokensIn, maxOut);
@@ -49,7 +38,7 @@ public final class ApSpending {
     }
     static String money(double v) { return String.format(java.util.Locale.ROOT, v > 0 && v < 0.01 ? "%.4f" : "%.2f", v); }
 
-    public static void count(Map<String, Object> c, ApRouter.Result r) {
+    static void count(Map<String, Object> c, ApRouter.Result r) {
         Map<String, Object> u = U.map(c.get(AutopilotKeys.USAGE));
         double cost = (r.answer().tokensIn() * U.num(r.pick().model(), AutopilotKeys.PRICE_IN) + r.answer().tokensOut() * U.num(r.pick().model(), AutopilotKeys.PRICE_OUT)) / 1_000_000.0;
         u.put(AutopilotKeys.TOKENS_IN, (long) U.num(u, AutopilotKeys.TOKENS_IN) + r.answer().tokensIn());
@@ -62,7 +51,7 @@ public final class ApSpending {
     }
 
     /** A token cap reached: stop (Ayan: per chat and per day, tokens or money; 0 = none). Money caps: moneyCap. */
-    public static void capCheck(Map<String, Object> c) {
+    static void capCheck(Map<String, Object> c) {
         ApChoices choices = ApChoices.load();
         Map<String, Object> u = U.map(c.get(AutopilotKeys.USAGE));
         long chatTok = (long) (U.num(u, AutopilotKeys.TOKENS_IN) + U.num(u, AutopilotKeys.TOKENS_OUT));
@@ -71,7 +60,7 @@ public final class ApSpending {
     }
 
     /** A spending cap reached (2026-12-09), or null: then paid models are left out and free ones go on, instead of stopping. */
-    public static String moneyCap(Map<String, Object> c) {
+    static String moneyCap(Map<String, Object> c) {
         ApChoices choices = ApChoices.load();
         Map<String, Object> u = U.map(c.get(AutopilotKeys.USAGE));
         String cur = choices.currency();

@@ -1,5 +1,26 @@
-# A video, its clips, and building it.
+# A video, its clips, and building it
 
-`ClipExport` and `ClipCopies` (clips), `Model` (phases and what will be sent), `Extras` (thumbnails, captions library), `SceneRenderer` (making a scene on this Mac). Building: `Builds` (the queue), `BuildPlan`, `Builder`, `Progress`, `Media` and `VideoBuild` (ffmpeg), `AudioMix`, `Captions`.
+Everything about a video: its clips, thumbnail and captions, and joining the clips into the finished file with `ffmpeg`.
 
-Sub-packages: `api` (interfaces and request records), `validation` (checks of requests), `service` (what the routes about videos, clips, scenes, thumbnails, captions and the build queue ask for).
+## Classes
+
+- Clips: `ClipExport`, `ClipCopies`, `ClipViewsImpl` (a scene as the page is told about it).
+- `Model`: rules about phases and what will be sent.
+- `Extras`: thumbnails, and the caption and hashtag library.
+- `SceneRenderer`: makes a scene on this Mac.
+- Building: `Builds` (the queue), `Builder` (works through it in the background), `BuildPlan`, `Progress` (the progress bar).
+- `Media`, `VideoBuild`, `AudioMix`, `Captions`: the `ffmpeg` work (taking in clips, joining them, mixing sound, adding captions).
+
+## Depends on
+
+`addons`, `ai`, `catalog`, `config`, `connections`, `http`, `scenes`, `store`, `store.dao`, `util`, `videos.api`, `voices`.
+
+## Used by
+
+`app`, `bin.service`, `imports`, `imports.service`, `projects.service`, `projects.validation`, `store.backup`, `videos.service`, `videos.validation`, `web`. Add-ons: `addons.autopilot`, `addons.filmeditor`, `addons.publishing`, `addons.watermarks`.
+
+## Tests
+
+Unit tests: `src/test/java/pixelstudios/videos/validation/`. API tests: `src/test/java/pixelstudios/web/videos/` and `src/test/java/pixelstudios/web/builds/`.
+
+Sub-packages: `api` (interfaces and request records), `validation` (checks), `service` (what the routes ask for).

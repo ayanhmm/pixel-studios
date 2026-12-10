@@ -1,19 +1,19 @@
-# What the bin package offers to others
+# What Recently deleted offers
 
 The interface of Recently deleted.
 
 ## Classes
 
-- `BinService`: listing, restoring and deleting for good.
+- `BinService`: list what is in it, restore items, delete them for good.
 
 ## Depends on
 
-Only `util` and `http` (the layout guard test checks this).
+`http`. An `api` package may use only `util` and `http`; the `layout_guard` test checks this.
 
 ## Used by
 
-`bin.service` and `web.BinRoutes`.
+`bin.service`, `web`.
 
 ## Tests
 
-`src/test/java/pixelstudios/web/`: the `bin` group.
+`src/test/java/pixelstudios/web/catalog/` (`BinTests`, `BinRestoreTests`).

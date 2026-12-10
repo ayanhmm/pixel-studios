@@ -1,0 +1,40 @@
+package pixelstudios.addons.autopilot.dao;
+
+import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.util.Keys;
+import pixelstudios.util.U;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The owner's choices for Auto-pilot (its settings.json), typed. {@link ApData#settings} fills in the defaults;
+ * {@code all} is the whole map, for what needs the permissions or sends them on.
+ */
+public record ApChoices(Map<String, Object> all) {
+    public static ApChoices load() { return new ApChoices(ApData.settings()); }
+
+    /** The models chosen for a job, in order ("provider/model"); empty when none were. */
+    public List<Object> modelsFor(String job) { return U.list(U.map(all.get(Keys.JOBS)).get(job)); }
+
+    /** May a paid model be used: allowed, ask or never. */
+    public String paid() { return U.str(all, AutopilotKeys.PAID); }
+
+    public boolean paused() { return U.truthy(all, AutopilotKeys.PAUSED); }
+
+    /** The most steps one message may take. */
+    public long maxSteps() { return (long) U.num(all, AutopilotKeys.MAX_STEPS); }
+
+    /** The most times one request moves on to another model. */
+    public int maxSwitches() { return (int) U.num(all, AutopilotKeys.MAX_SWITCHES); }
+
+    /** Should the models of a job be put in order of how well they have done. */
+    public boolean autoRank() { return U.truthy(all, AutopilotKeys.AUTO_RANK); }
+
+    public String currency() { return U.str(all, AutopilotKeys.CURRENCY); }
+
+    /** A cap: chat_tokens, day_tokens, chat_money or day_money; 0 = none. */
+    public double cap(String which) { return U.num(U.map(all.get(Keys.CAPS)), which); }
+
+    /** May the studio work on a page of its own, out of sight (on unless turned off). */
+    public boolean hiddenPage() { return !Boolean.FALSE.equals(all.get(AutopilotKeys.HIDDEN_PAGE)); }
+}

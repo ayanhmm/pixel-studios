@@ -1,5 +1,21 @@
-# Auto-pilot: reviews: server
+# Auto-pilot: reviews
 
-The server part of the Auto-pilot: reviews add-on.
+Auto-pilot's "Reviews" tools: read the owner's review comments, mark a fixed one as picked by the agent, comment. It never resolves one.
 
-- `ApReviewTools.java`: Auto-pilot: reviews
+A folder taken away takes its tools with it: Auto-pilot isn't offered them, and Settings → Permissions lists the group under Not available.
+
+## Classes
+
+- `ApReviewTools`: its tools are all studio routes (`ApTools.RoutePart`).
+
+## Depends on
+
+The add-on's `api`, `tools` packages; the studio's `http`, `util`.
+
+## Used by
+
+Nothing imports it: the studio loads it from `../addon.json`, and Auto-pilot (`tools.ApToolOffering`) finds it as an `ApTools.Part`.
+
+## Tests
+
+In the add-on's `test/`: `AutopilotRules.java`.

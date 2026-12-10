@@ -1,6 +1,19 @@
 # Watermarks: server
 
-The server part of the Watermarks add-on.
+The owner's own watermarks: made, sorted into folders, and stamped on at Build.
 
-- `Stamp.java`: Stamping watermarks onto a clip at Build, after the crop, in the order listed (the watermarks add-on)
-- `WatermarksAddOn.java`: The watermarks add-on: the owner's own watermarks (a picture, or a line of text such as "@pixel.studios")
+## Classes
+
+- `WatermarksAddOn`: the add-on's entry: its routes, and what the studio asks of it (the build filter, the folders, a downloaded picture).
+
+## Depends on
+
+`api`, `service`, `web`, and the studio's `addons`, `http`.
+
+## Used by
+
+The studio's add-on loader (named in `addon.json`).
+
+## Tests
+
+`src/test/java/pixelstudios/web/publishing/BrandTests.java` and the `watermarks_addon` group.

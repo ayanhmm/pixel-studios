@@ -1,5 +1,23 @@
 package testsupport.unit;
 
+import addontests.autopilot.unit.AutopilotUnitTests;
+import addontests.covermaker.unit.CoverTemplatesTest;
+import addontests.covermaker.unit.CoverValidatorsTest;
+import addontests.drawingdesk.unit.ShapeLibraryTest;
+import addontests.filmeditor.unit.FilmDaoTest;
+import addontests.filmeditor.unit.FilmServicesTest;
+import addontests.filmeditor.unit.FilmValidationTest;
+import addontests.player3d.unit.ModelServiceTest;
+import addontests.player3d.unit.ModelValidatorTest;
+import addontests.publishing.instagram.unit.InstagramUnitTest;
+import addontests.publishing.unit.PublishingServicesTest;
+import addontests.publishing.unit.PublishingValidatorsTest;
+import addontests.publishing.youtube.unit.YouTubeUnitTest;
+import addontests.voicestudio.unit.VoiceStudioDaoTest;
+import addontests.voicestudio.unit.VoiceStudioServicesTest;
+import addontests.voicestudio.unit.VoiceStudioValidatorsTest;
+import addontests.watermarks.unit.WatermarkServicesTest;
+import addontests.watermarks.unit.WatermarkValidatorTest;
 import pixelstudios.catalog.validation.CatalogValidatorsTest;
 import pixelstudios.config.Config;
 import pixelstudios.connections.service.SiteServiceImplTest;
@@ -15,7 +33,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 
-/** The unit group: the tests under src/test/java/pixelstudios/ that call the studio's classes directly. They use no
+/** The unit group: the tests under src/test/java/pixelstudios/ and in the add-ons' test/unit/ folders that call the studio's classes directly. They use no
  *  running studio, only an empty data folder of their own. */
 public final class UnitGroups {
     private UnitGroups() {}
@@ -34,6 +52,24 @@ public final class UnitGroups {
             CatalogValidatorsTest.run();
             ProjectValidatorsTest.run();
             ProgressReportValidatorTest.run();
+            AutopilotUnitTests.run();
+            CoverTemplatesTest.run();
+            CoverValidatorsTest.run();
+            ShapeLibraryTest.run();
+            FilmDaoTest.run();
+            FilmServicesTest.run();
+            FilmValidationTest.run();
+            ModelServiceTest.run();
+            ModelValidatorTest.run();
+            InstagramUnitTest.run();
+            PublishingServicesTest.run();
+            PublishingValidatorsTest.run();
+            YouTubeUnitTest.run();
+            VoiceStudioDaoTest.run();
+            VoiceStudioServicesTest.run();
+            VoiceStudioValidatorsTest.run();
+            WatermarkServicesTest.run();
+            WatermarkValidatorTest.run();
         } finally {
             Config.UD = before;
         }

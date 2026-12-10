@@ -1,8 +1,19 @@
 # Publishing: server
 
-The server part of the Publishing add-on.
+What every platform shares: uploading, scheduling, stats, accounts and sign-in checks. Each platform is a folder of its own in `user-accessible-dashboards/`; nothing here imports one.
 
-- `Connections.java`: Keeps an eye on every platform sign-in so an expired one is noticed before an upload, not during it
-- `Publish.java`: Uploading a video to one platform account in the background, and fetching stats, per account
-- `PublishingAddOn.java`: The publishing add-on: what every platform shares (uploading, scheduling, stats, accounts, sign-in checks)
-- `Scheduling.java`: Scheduled posting
+## Classes
+
+- `PublishingAddOn`: the add-on's entry: makes the services, hands them to the routes and to the platform folders.
+
+## Depends on
+
+`api`, `channel`, `service`, `web`, and the studio's `addons`, `config`, `http`.
+
+## Used by
+
+The studio's add-on loader (named in `addon.json`).
+
+## Tests
+
+`src/test/java/pixelstudios/web/publishing/` (through the running studio).

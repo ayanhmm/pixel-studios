@@ -1,5 +1,28 @@
-# Scene templates.
+# Scene templates
 
-`Templates` is the way in; `TemplateScene`, `TemplateSpec`, `TemplateNeeds`, `TemplateMembers`, `TemplateElements`, `Facing` and the `…Checks`.
+Ready-made looks for scenes the studio makes itself, shared by every project. A template is built from blocks (layout, background, movement, captions, camera, transition, sound).
 
-Sub-packages: `api` (the interface of what can be done with templates), `validation` (checks of requests), `service` (saving, tagging and removing).
+## Classes
+
+- `Templates`: the way in; loading and finding templates and blocks.
+- `TemplateScene`: a scene's template fields.
+- `TemplateSpec`: the instructions text saying what to make.
+- `TemplateNeeds`: names, and what a template needs.
+- `TemplateElements`: checking and describing elements and sound effects.
+- `TemplateLayerChecks`, `TemplateSettingsChecks`: checks of pictures, layers and settings.
+- `TemplateMembers`: removing a character or thing wherever it is used.
+- `Facing`: which way a picture faces in a scene.
+
+## Depends on
+
+`catalog`, `config`, `store`, `store.dao`, `templates.api`, `util`.
+
+## Used by
+
+`app`, `bin.service`, `imports`, `projects`, `scenes`, `scenes.validation`, `store.backup`, `templates.service`, `templates.validation`, `videos.service`, `videos.validation`, `web`. Add-ons: `addons.autopilot`.
+
+## Tests
+
+No unit tests of its own. API tests: `src/test/java/pixelstudios/web/templates/`.
+
+Sub-packages: `api` (what can be done with templates), `validation` (checks of requests), `service` (saving, tagging and removing).

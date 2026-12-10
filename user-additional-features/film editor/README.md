@@ -124,7 +124,7 @@ keeps it as its Final video. Everything else works as before.
 ## Its files
 
 - `addon.json`: what the studio reads.
-- `server/FilmEditor.java`, `server/FilmEditorAddOn.java`: its routes (`/api/film-editor/…`), getting scenes ready,
+- `server/` (see `server/README.md`): its routes (`/api/film-editor/…`), getting scenes ready,
   checking an edit list, and the ffmpeg export. Built with the studio.
 - `page/*.js` (see `page/README.md`), `page/film-editor.css`: the editor itself.
 - `start.sh`: the editor on its own.

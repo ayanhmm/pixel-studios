@@ -1,19 +1,19 @@
-# Giving User's instructions
+# Giving the instructions
 
-The lists, each with the Markdown file agents read.
+Gives each list, together with the Markdown file agents read.
 
 ## Classes
 
-- `InstructionServiceImpl`: carries out each request of `InstructionService`.
+- `InstructionServiceImpl`: carries out `InstructionService`.
 
 ## Depends on
 
-`instructions`, `instructions.api`, `store`, `store.dao`, `http`, `util`.
+`http`, `instructions`, `instructions.api`, `store`, `store.dao`, `util`.
 
 ## Used by
 
-`app.Main` (which gives it to `web.InstructionRoutes`).
+`app`. `app.Main` gives it to `web.InstructionRoutes`.
 
 ## Tests
 
-Through the API, in `src/test/java/pixelstudios/web/`.
+API tests: `src/test/java/pixelstudios/web/instructions/` (groups `instructions`, `guides`).

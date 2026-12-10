@@ -1,0 +1,149 @@
+package pixelstudios.addons.autopilot.chat;
+
+import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.addons.autopilot.dao.ApData;
+import pixelstudios.addons.autopilot.dao.ChatDao;
+import static pixelstudios.addons.autopilot.chat.ApTurn.*;
+import pixelstudios.util.Keys;
+import pixelstudios.util.U;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.LinkedBlockingQueue;
+
+/**
+ * Auto-pilot's chats (2026-12-08, Ayan). The loop runs on the studio's server, not in the page, so it keeps going when
+ * the tab closes and keys never reach the browser: the owner's message → the Talking and planning model (with the
+ * tools not set to never) → each tool it asks for (allowed: run; ask: a card in the chat waits for Allow once / Allow
+ * for this chat / Deny; never: refused) → again, until it answers without tools. One chat works at a time (a queue).
+ *
+ * <p>A chat file (chats/&lt;id&gt;.json) holds: title, state (idle | working | waiting | done | stopped | failed), status,
+ * messages (for the model, neutral form, see ApLlm), summary (of older messages, written by the Summarising job), log
+ * (what the page shows, numbered), approvals, pending (tool calls not run yet), allow (tools allowed for this chat),
+ * paid_chat / paid_once, drafts (video documents written in this chat), snapshots (videos before an import, for
+ * Revert), made (what it created or changed), usage, page_jobs (builds an open Auto-pilot page does), notes (for the
+ * model at its next turn).
+ */
+public final class ApChat {
+    private ApChat() {}
+
+    static final Map<String, Map<String, Object>> CHATS = new LinkedHashMap<>();   // loaded chats (under ApData.LOCK)
+    static final LinkedBlockingQueue<String> QUEUE = new LinkedBlockingQueue<>();
+    static final Set<String> STOP = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    public static volatile String running = "";
+    private static Thread worker;
+
+    public static synchronized void start() {
+        if (worker != null) return;
+        worker = new Thread(() -> {
+            for (;;) {
+                String id;
+                try { id = QUEUE.take(); } catch (InterruptedException e) { return; }
+                running = id;
+                try { turn(id); }
+                catch (RuntimeException e) {
+                    synchronized (ApData.LOCK) { Map<String, Object> c = chat(id); if (c != null) { log(c, "error", "Auto-pilot stopped on an error: " + e); finish(c, "failed", "Stopped on an error"); } }
+                    e.printStackTrace();
+                } finally { running = ""; STOP.remove(id); }
+            }
+        }, "autopilot");
+        worker.setDaemon(true);
+        worker.start();
+        synchronized (ApData.LOCK) {   // chats that were working when the studio stopped
+            for (Map<String, Object> c : list()) if (List.of("working").contains(U.str(c, Keys.STATE))) { Map<String, Object> full = chat(U.str(c, Keys.ID)); if (full != null) finish(full, "stopped", "The studio restarted: press Continue"); }
+        }
+    }
+
+    static void queue(String id) { if (!QUEUE.contains(id) && !running.equals(id)) QUEUE.add(id); }
+
+    // ------------------------------------------------------------ files
+    public static Map<String, Object> chat(String id) {
+        if (!id.matches("ch-[a-z0-9]{6}")) return null;
+        Map<String, Object> c = CHATS.get(id);
+        if (c != null) return c;
+        Map<String, Object> d = ChatDao.read(id + ".json");
+        if (d.isEmpty()) return null;
+        CHATS.put(id, d);
+        return d;
+    }
+
+    public static void save(Map<String, Object> c) {
+        c.put(Keys.UPDATED, U.stamp());
+        ChatDao.write(U.str(c, Keys.ID), c);
+    }
+
+    /** Every chat, newest first, light (no messages). */
+    public static List<Map<String, Object>> list() { return list(""); }
+
+    /** (2026-12-09) Only the chats whose title or anything said or done in them holds every word of q (any case). */
+    public static List<Map<String, Object>> list(String q) {
+        List<String> words = new ArrayList<>();
+        for (String w : q.toLowerCase(java.util.Locale.ROOT).split("\\s+")) if (!w.isBlank()) words.add(w);
+        List<Map<String, Object>> out = new ArrayList<>();
+        try {
+            for (String f : ChatDao.fileNames()) {
+                String id = U.stem(f);
+                Map<String, Object> c = CHATS.containsKey(id) ? CHATS.get(id) : ChatDao.read(f);
+                String hit = "";
+                if (!words.isEmpty()) {
+                    StringBuilder all = new StringBuilder(U.str(c, Keys.TITLE)).append('\n');
+                    for (Map<String, Object> l : U.maps(c.get(Keys.LOG))) all.append(U.str(l, Keys.TEXT)).append(' ').append(U.str(l, Keys.DETAIL)).append('\n');
+                    String low = all.toString().toLowerCase(java.util.Locale.ROOT);
+                    if (!words.stream().allMatch(low::contains)) continue;
+                    int at = low.indexOf(words.get(0));   // a bit of what matched, for the list
+                    hit = all.substring(Math.max(0, at - 30), Math.min(all.length(), at + 70)).replaceAll("\\s+", " ").strip();
+                }
+                out.add(U.obj(Keys.ID, id, Keys.TITLE, U.str(c, Keys.TITLE), Keys.STATE, U.str(c, Keys.STATE), Keys.STATUS, U.str(c, Keys.STATUS), Keys.UPDATED, U.str(c, Keys.UPDATED), Keys.PINNED, U.truthy(c, Keys.PINNED), Keys.HIT, hit,
+                        Keys.WAITING, !openApprovals(c).isEmpty(), Keys.JOBS, U.maps(c.get(AutopilotKeys.PAGE_JOBS)).stream().filter(j -> !List.of("done", "failed").contains(U.str(j, Keys.STATE))).count()));
+            }
+        } catch (IOException e) { System.err.println("Auto-pilot chats: " + e.getMessage()); }
+        out.sort((a, b) -> U.str(b, Keys.UPDATED).compareTo(U.str(a, Keys.UPDATED)));
+        return out;
+    }
+
+    /** What the page sees of a chat: everything but the model's messages, drafts and snapshots; log items after since. */
+    public static Map<String, Object> out(Map<String, Object> c, long since) {
+        Map<String, Object> o = new LinkedHashMap<>();
+        for (String k : List.of("id", "title", "state", "status", "created", "updated", "model", "usage", "made", "pinned", "approvals", "page_jobs", "allow", "paid_chat")) if (c.containsKey(k)) o.put(k, c.get(k));
+        List<Object> log = new ArrayList<>();
+        for (Map<String, Object> l : U.maps(c.get(Keys.LOG))) if (U.num(l, AutopilotKeys.N) > since) log.add(l);
+        o.put(Keys.LOG, log);
+        o.put(AutopilotKeys.LOG_N, (long) U.num(c, AutopilotKeys.LOG_N));
+        o.put(AutopilotKeys.DRAFTS, new ArrayList<>(U.map(c.get(AutopilotKeys.DRAFTS)).keySet()));
+        o.put(AutopilotKeys.RUNNING, running.equals(U.str(c, Keys.ID)));
+        o.put(Keys.QUEUED, QUEUE.contains(U.str(c, Keys.ID)));
+        return o;
+    }
+
+    static Map<String, Object> log(Map<String, Object> c, String kind, String text, Object... more) {
+        long n = (long) U.num(c, AutopilotKeys.LOG_N) + 1;
+        c.put(AutopilotKeys.LOG_N, n);
+        Map<String, Object> l = U.obj(AutopilotKeys.N, n, Keys.AT, U.stamp(), Keys.KIND, kind, Keys.TEXT, text);
+        for (int i = 0; i + 1 < more.length; i += 2) if (more[i + 1] != null) l.put((String) more[i], more[i + 1]);
+        List<Object> all = U.list(c.get(Keys.LOG));
+        all.add(l);
+        c.put(Keys.LOG, all);
+        return l;
+    }
+
+    static void finish(Map<String, Object> c, String state, String status) {
+        c.put(Keys.STATE, state);
+        c.put(Keys.STATUS, status);
+        save(c);
+    }
+
+    static List<Map<String, Object>> openApprovals(Map<String, Object> c) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Map<String, Object> a : U.maps(c.get(AutopilotKeys.APPROVALS))) if (U.str(a, Keys.STATE).equals("open")) out.add(a);
+        return out;
+    }
+
+    /** Thrown when a model call needs the owner's yes to use a paid model (or a cap was reached): the tool call waits. */
+    static final class Wait extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+        Wait(String m) { super(m); }
+    }
+}

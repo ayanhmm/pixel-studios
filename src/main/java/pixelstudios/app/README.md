@@ -1,3 +1,21 @@
-# Starting the studio.
+# Starting the studio
 
-`Main` starts it and connects the parts to each other; `StartUp` reads user-data/; `Watcher` picks up new downloads. Requests are answered in `../web/`.
+Starts the program, connects the parts to each other, and runs the folder watcher. Requests are answered in `web`.
+
+## Classes
+
+- `Main`: the entry point; gives each route its service, loads data, starts the web server.
+- `StartUp`: reads everything in `user-data/` when the studio starts.
+- `Watcher`: every 2 seconds, while a clip is waiting, takes new videos from the watched download folders and gives them to that clip.
+
+## Depends on
+
+`addons`, `ai`, `ai.service`, `bin.service`, `catalog`, `catalog.service`, `config`, `connections`, `connections.service`, `http`, `imports.service`, `instructions`, `instructions.service`, `projects.service`, `store`, `store.backup.service`, `store.dao`, `templates`, `templates.service`, `util`, `videos`, `videos.service`, `voices`, `web`.
+
+## Used by
+
+No other package imports it.
+
+## Tests
+
+No unit tests of its own. Every API test starts the studio through it; see `src/test/java/pixelstudios/web/basics/` (`StartTests`) and `src/test/java/pixelstudios/web/videos/` (`WatcherTests`).

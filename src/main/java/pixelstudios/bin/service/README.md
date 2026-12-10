@@ -5,16 +5,16 @@ Restoring and deleting for good, behind the interface in `bin.api`.
 ## Classes
 
 - `BinServiceImpl`: the list, whether an item can go back, moving its files back, deleting for good.
-- `Reread`: reading a restored item back into the studio, by its kind.
+- `Reread`: reads a restored item back into the studio, according to its kind.
 
 ## Depends on
 
-`bin.api`, `store`, `store.dao`, `catalog`, `instructions`, `templates`, `videos`, `ai`, `config`, `http`, `util`.
+`ai`, `bin.api`, `catalog`, `config`, `http`, `instructions`, `store`, `store.dao`, `templates`, `util`, `videos`.
 
 ## Used by
 
-`web.BinRoutes` (through `bin.api.BinService`); `app.Main` connects the two.
+`app`. `web.BinRoutes` reaches it through `bin.api.BinService`.
 
 ## Tests
 
-`src/test/java/pixelstudios/web/`: the `bin` group.
+`src/test/java/pixelstudios/web/catalog/` (`BinTests`, `BinRestoreTests`).

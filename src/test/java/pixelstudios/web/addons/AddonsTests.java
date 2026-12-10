@@ -56,7 +56,7 @@ final class AddonsTests {
         J vs = all.findOrNull(a -> a.str("id").equals("voice-studio"));
         check(vs.truthy() && vs.get("scripts").get(0).str().equals("/addons/voice-studio/page/studio/open.js") && !vs.truthy("problem"), all);
         check(Support.status(vs.get("scripts").get(0).str()) == 200);
-        for (String bad : List.of("/addons/voice-studio/server/VoiceStudio.java", "/addons/voice-studio/../../run.sh", "/addons/nope/page/x.js")) {
+        for (String bad : List.of("/addons/voice-studio/server/VoiceStudioAddOn.java", "/addons/voice-studio/../../run.sh", "/addons/nope/page/x.js")) {
             int code = Support.status(bad);
             check(code == 404, bad, code);
         }

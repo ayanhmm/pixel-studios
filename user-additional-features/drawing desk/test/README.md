@@ -1,5 +1,19 @@
-# Tests: drawing desk (user-additional-features/drawing desk/test)
+# Tests: drawing desk
 
-The tests of one add-on.
+The add-on's tests through the running studio. Its unit tests are in `unit/`.
 
-- `DrawingDeskChecks.java`: Part of the addons group: the drawing desk's ready-made shapes
+## Classes
+
+- `DrawingDeskChecks`: part of the `addons` group: the ready-made shapes.
+
+## Depends on
+
+The studio's test helpers.
+
+## Used by
+
+`pixelstudios.web.addons.AddonsTests`.
+
+## Tests
+
+These are the tests.

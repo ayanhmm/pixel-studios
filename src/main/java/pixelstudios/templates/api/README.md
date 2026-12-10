@@ -1,19 +1,20 @@
-# What the templates package offers to others
+# What templates offer
 
 The interface of what can be done with the owner's templates.
 
 ## Classes
 
 - `TemplateService`: saving, tagging and removing templates and blocks.
+- `TemplateKeys`: names of the saved and sent fields only `templates` uses.
 
 ## Depends on
 
-Only `util` and `http` (the layout guard test checks this).
+`http`. An `api` package may use only `util` and `http`; the `layout_guard` test checks this.
 
 ## Used by
 
-`templates.service` and `web.TemplateRoutes`.
+`templates`, `templates.service`, `templates.validation`, `web`.
 
 ## Tests
 
-`src/test/java/pixelstudios/web/`: the template groups.
+No unit tests of its own. API tests: `src/test/java/pixelstudios/web/templates/`.

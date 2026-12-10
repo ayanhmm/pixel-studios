@@ -1,5 +1,26 @@
-# The Catalog: what videos are made from.
+# The Catalog
 
-Pictures (`Images`, `Variants` with `VariantsFromCutouts`, `Transparency`), sounds and videos (`Media…`, `Videos`, `SoundMoments`), cards (`Cards`, `CardLibrary`, `Story`), movements (`Movements`, `BuiltinMovements`, `Poses`, `Aspects`, `SavedAnimations`), the built-in `Library…`, watermarks (`Brand`).
+What videos are made from: pictures, sounds, videos, cards, movements, poses and watermarks.
 
-Its interfaces are in `api`, the services behind the routes in `service`, the checks of what is sent in `validation`.
+## Classes
+
+- Pictures: `Images`, `Variants` (versions of one picture), `VariantsFromCutouts` (turns old cut-outs into variants, once), `Transparency` (does a picture have a background).
+- Sounds and videos: `Library` (the owner's audio, and what is added to a finished video), `MediaStore` (saving files, where they are used), `MediaDetails` (tabs, descriptions, edits), `Videos`, `SoundMoments`.
+- Cards: `Cards`, `CardLibrary` (cards in named folders), `Story` (a story's characters, places and things).
+- Moving drawings: `LibraryRigs`, `Movements`, `BuiltinMovements`, `Poses`, `Aspects` (the named parts a drawing can have), `SavedAnimations`.
+- `Brand`: the owner's own watermarks.
+- `CatalogNeeds`: what the Catalog needs from other packages; `app.Main` fills it in.
+
+## Depends on
+
+`addons`, `ai.api`, `catalog.api`, `config`, `store`, `store.dao`, `util`.
+
+## Used by
+
+`ai`, `ai.service`, `app`, `bin.service`, `catalog.service`, `catalog.validation`, `connections.service`, `imports`, `instructions`, `projects`, `projects.service`, `projects.validation`, `scenes`, `scenes.validation`, `store.backup`, `templates`, `templates.service`, `templates.validation`, `videos`, `videos.service`, `videos.validation`, `voices`, `web`. Many of the add-ons (`pixelstudios.addons.<name>`, in `user-additional-features/`).
+
+## Tests
+
+Unit tests: `src/test/java/pixelstudios/catalog/validation/`. API tests: `src/test/java/pixelstudios/web/catalog/`. Movements and poses are also tested in `src/test/java/pixelstudios/web/templates/`, watermarks in `src/test/java/pixelstudios/web/publishing/` (`BrandTests`).
+
+Sub-packages: `api` (interfaces), `service` (the work behind the routes), `validation` (checks of what is sent).

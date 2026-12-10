@@ -1,13 +1,15 @@
 package pixelstudios.addons.filmeditor.export;
 
-import pixelstudios.addons.filmeditor.api.FilmEditorKeys;
 import pixelstudios.util.Keys;
-import pixelstudios.addons.filmeditor.FilmEditor;
-import pixelstudios.addons.filmeditor.validation.FilmDocCheck;
+import pixelstudios.util.U;
 import pixelstudios.store.Store;
 import pixelstudios.videos.Media;
 import pixelstudios.config.Config;
-import pixelstudios.util.U;
+import pixelstudios.addons.filmeditor.api.FilmEditorKeys;
+import pixelstudios.addons.filmeditor.api.PieceSource;
+import pixelstudios.addons.filmeditor.api.RenderJob;
+import pixelstudios.addons.filmeditor.dao.FilmDao;
+import pixelstudios.addons.filmeditor.validation.FilmDocCheck;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -19,40 +21,34 @@ import java.util.Map;
 /** What an export has to render. */
 public final class FilmExportJob {
     // ------------------------------------------------------------ export
-    /** A piece's source, worked out: its file, and what it is. */
-    public record Src(Path file, boolean picture, boolean sound) {}
-
     public static double speed(Map<String, Object> it) { double s = U.num(it, Keys.SPEED); return s >= 0.25 && s <= 4 ? s : 1; }
 
     /** Its file, or null (a scene that's gone). Under the lock. */
-    public static Src resolve(Map<String, Object> doc, Map<String, Object> it, String space, Map<String, Path> sceneFiles) {
+    public static PieceSource resolve(Map<String, Object> doc, Map<String, Object> it, String space, Map<String, Path> sceneFiles) {
         Map<String, Object> src = U.map(it.get(Keys.SRC));
-        if (src.containsKey(Keys.SCENE)) { Path f = sceneFiles.get(U.str(src, Keys.SCENE)); return f == null ? null : new Src(f, false, true); }
-        if (src.containsKey(Keys.AUDIO)) { Map<String, Object> a = Store.AUDIO.get(U.str(src, Keys.AUDIO)); return a == null ? null : new Src(Config.UD.resolve(U.str(a, Keys.FILE)), false, true); }
-        if (src.containsKey(Keys.IMAGE)) { Map<String, Object> a = Store.IMAGES.get(U.str(src, Keys.IMAGE)); return a == null ? null : new Src(Config.UD.resolve(U.str(a, Keys.FILE)), true, false); }
-        if (src.containsKey(Keys.VIDEO)) { Map<String, Object> a = Store.VIDEOS.get(U.str(src, Keys.VIDEO)); return a == null ? null : new Src(Config.UD.resolve(U.str(a, Keys.FILE)), false, true); }
+        if (src.containsKey(Keys.SCENE)) { Path f = sceneFiles.get(U.str(src, Keys.SCENE)); return f == null ? null : new PieceSource(f, false, true); }
+        if (src.containsKey(Keys.AUDIO)) { Map<String, Object> a = Store.AUDIO.get(U.str(src, Keys.AUDIO)); return a == null ? null : new PieceSource(Config.UD.resolve(U.str(a, Keys.FILE)), false, true); }
+        if (src.containsKey(Keys.IMAGE)) { Map<String, Object> a = Store.IMAGES.get(U.str(src, Keys.IMAGE)); return a == null ? null : new PieceSource(Config.UD.resolve(U.str(a, Keys.FILE)), true, false); }
+        if (src.containsKey(Keys.VIDEO)) { Map<String, Object> a = Store.VIDEOS.get(U.str(src, Keys.VIDEO)); return a == null ? null : new PieceSource(Config.UD.resolve(U.str(a, Keys.FILE)), false, true); }
         if (src.containsKey(Keys.FRAME)) {   // (code review 2026-12-08 #49) only a still of its own folder (never a path elsewhere)
             String v = U.str(src, Keys.FRAME);
-            return v.matches("fr-[0-9a-f]{8}\\.png") ? new Src(FilmEditor.space(space).resolve("frames").resolve(v), true, false) : null;
+            return v.matches("fr-[0-9a-f]{8}\\.png") ? new PieceSource(FilmDao.frames(space).resolve(v), true, false) : null;
         }
         Map<String, Object> m = FilmDocCheck.mediaOf(doc, U.str(src, Keys.MEDIA));
         if (m.isEmpty()) return null;
-        return new Src(FilmEditor.space(space).resolve("media").resolve(U.str(m, Keys.FILE)), "image".equals(U.str(m, Keys.KIND)), !"image".equals(U.str(m, Keys.KIND)));
+        return new PieceSource(FilmDao.media(space).resolve(U.str(m, Keys.FILE)), "image".equals(U.str(m, Keys.KIND)), !"image".equals(U.str(m, Keys.KIND)));
     }
 
-    /** What ffmpeg is given. */
-    public record Job(List<String> cmd, double total, List<Path> temps) {}
-
     /** Every piece's file, by its id (pieces whose source is gone are left out). Under the lock. */
-    public static Map<String, Src> sources(Map<String, Object> doc, String space, Map<String, Path> sceneFiles) {
-        Map<String, Src> out = new LinkedHashMap<>();
-        for (Map<String, Object> it : U.maps(doc.get(Keys.ITEMS))) { Src s = resolve(doc, it, space, sceneFiles); if (s != null && Files.isRegularFile(s.file())) out.put(U.str(it, Keys.ID), s); }
+    public static Map<String, PieceSource> sources(Map<String, Object> doc, String space, Map<String, Path> sceneFiles) {
+        Map<String, PieceSource> out = new LinkedHashMap<>();
+        for (Map<String, Object> it : U.maps(doc.get(Keys.ITEMS))) { PieceSource s = resolve(doc, it, space, sceneFiles); if (s != null && Files.isRegularFile(s.file())) out.put(U.str(it, Keys.ID), s); }
         return out;
     }
 
     /** (code review 2026-12-08 #49) What an export leaves out because its file is gone (null when nothing is): said with
      *  the answer, not silently. */
-    public static String leftOut(Map<String, Object> doc, Map<String, Src> srcs) {
+    public static String leftOut(Map<String, Object> doc, Map<String, PieceSource> srcs) {
         List<String> gone = new ArrayList<>();
         for (Map<String, Object> it : U.maps(doc.get(Keys.ITEMS)))
             if (!srcs.containsKey(U.str(it, Keys.ID))) gone.add(U.truthy(it, Keys.NAME) ? "“" + U.str(it, Keys.NAME) + "”" : "a piece");
@@ -64,7 +60,7 @@ public final class FilmExportJob {
     public static String f3(double v) { return String.format(Locale.ROOT, "%.3f", v); }
 
     /** The whole ffmpeg command for an edit list (video tracks drawn bottom first, every sound mixed in). */
-    public static Job job(Map<String, Object> doc, Map<String, Src> srcs, Path dst) {
+    public static RenderJob job(Map<String, Object> doc, Map<String, PieceSource> srcs, Path dst) {
         int w = (int) U.num(doc, Keys.W) / 2 * 2, h = (int) U.num(doc, Keys.H) / 2 * 2;
         Map<String, Map<String, Object>> tracks = new LinkedHashMap<>();
         for (Map<String, Object> t : U.maps(doc.get(Keys.TRACKS))) tracks.put(U.str(t, Keys.ID), t);
@@ -92,7 +88,7 @@ public final class FilmExportJob {
             for (Map<String, Object> it : items) if (U.str(it, Keys.TRACK).equals(U.str(t, Keys.ID))) on.add(it);
             on.sort((x, y) -> Double.compare(U.num(x, Keys.AT), U.num(y, Keys.AT)));
             for (Map<String, Object> it : on) {
-                Src s = srcs.get(U.str(it, Keys.ID));
+                PieceSource s = srcs.get(U.str(it, Keys.ID));
                 double at = U.num(it, Keys.AT), len = U.num(it, FilmEditorKeys.LEN), sp = speed(it);
                 if (at >= total) continue;
                 len = Math.min(len, total - at);
@@ -131,7 +127,7 @@ public final class FilmExportJob {
         for (Map<String, Object> it : items) {
             Map<String, Object> t = tracks.get(U.str(it, Keys.TRACK));
             if (!"audio".equals(U.str(t, Keys.KIND)) || U.truthy(t, Keys.MUTE)) continue;
-            Src s = srcs.get(U.str(it, Keys.ID));
+            PieceSource s = srcs.get(U.str(it, Keys.ID));
             double at = U.num(it, Keys.AT), len = Math.min(U.num(it, FilmEditorKeys.LEN), total - at), sp = speed(it);
             if (len < 0.04 || s.picture() || !Media.hasAudio(s.file())) continue;
             if (U.truthy(it, Keys.LOOP)) cmd.addAll(List.of("-stream_loop", "-1"));
@@ -157,6 +153,6 @@ public final class FilmExportJob {
         cmd.addAll(List.of("-filter_complex", f.toString(), "-map", "[v]", "-map", "[aout]", "-t", f3(total), "-r", "30"));
         cmd.addAll(Media.encode());
         cmd.addAll(List.of("-progress", "pipe:1", "-nostats", dst.toString()));
-        return new Job(cmd, total, temps);
+        return new RenderJob(cmd, total, temps);
     }
 }

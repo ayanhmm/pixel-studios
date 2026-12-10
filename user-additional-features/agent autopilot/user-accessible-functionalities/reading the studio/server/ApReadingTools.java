@@ -1,15 +1,15 @@
 package pixelstudios.addons.autopilot.reading;
 
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.addons.autopilot.chat.ApSpending;
+import pixelstudios.addons.autopilot.dao.ApData;
+import pixelstudios.addons.autopilot.tools.ApCtx;
+import pixelstudios.addons.autopilot.tools.ApDocFixes;
+import pixelstudios.addons.autopilot.tools.ApResources;
+import pixelstudios.addons.autopilot.tools.ApTools;
 import pixelstudios.util.Keys;
 import pixelstudios.store.SiteData;
 import pixelstudios.http.Resp;
-import pixelstudios.addons.autopilot.ApChat;
-import pixelstudios.addons.autopilot.ApData;
-import pixelstudios.addons.autopilot.ApTools;
-import pixelstudios.addons.autopilot.chat.ApSpending;
-import pixelstudios.addons.autopilot.tools.ApDocFixes;
-import pixelstudios.addons.autopilot.tools.ApResources;
 import pixelstudios.addons.AddOns;
 import pixelstudios.config.Config;
 import pixelstudios.util.U;
@@ -53,7 +53,7 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
         };
     }
 
-    @Override public ApTools.Out run(ApChat.Ctx ctx, String name, Map<String, Object> a) throws IOException {
+    @Override public ApTools.Out run(ApCtx ctx, String name, Map<String, Object> a) throws IOException {
         return switch (name) {
             case "studio_overview" -> overview();
             case "list_scorers" -> scorers();
@@ -99,7 +99,7 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
     }
 
     /** (2026-12-09, found testing: a model couldn't see the 3D character it had asked to save, so it guessed ids) */
-    private static ApTools.Out waitJobs(ApChat.Ctx ctx) {
+    private static ApTools.Out waitJobs(ApCtx ctx) {
         if (ctx == null) return ApTools.Out.err("No chat.");
         long until = System.currentTimeMillis() + 5 * 60_000L;
         while (true) {

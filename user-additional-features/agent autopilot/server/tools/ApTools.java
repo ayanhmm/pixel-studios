@@ -1,0 +1,137 @@
+package pixelstudios.addons.autopilot.tools;
+
+import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import static pixelstudios.addons.autopilot.tools.ApRouteTools.*;
+import static pixelstudios.addons.autopilot.tools.ApToolOffering.*;
+import pixelstudios.util.Keys;
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.addons.AddOns;
+import pixelstudios.web.RequestExecutor;
+import pixelstudios.util.Json;
+import pixelstudios.util.U;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Auto-pilot's tools (2026-12-08): a small, fixed list, not "call any route". Each runs through the studio's own API
+ * (RequestExecutor.call), so it is checked and saved exactly as the page's own request is. Tools are grouped; the owner sets each
+ * group (or one tool) to allowed, ask or never on the Auto-pilot page. A tool set to never isn't offered to the model at all.
+ *
+ * <p>(2026-12-09, Ayan) Each group's tools live in a folder of their own, under this add-on's
+ * {@code user-accessible-functionalities/} (like the open APIs' functionalities): a folder's server class is a {@link Part}.
+ * A group whose folder isn't there has no tools, and the Permissions tab says to contact the app administrator.
+ * What every group needs (the shared helpers below; the chat's context is {@link ApCtx}) stays in this package.
+ */
+public final class ApTools {
+    private ApTools() {}
+
+    /** One group of tools: its own folder under user-accessible-functionalities/ (its server class implements this). */
+    public interface Part {
+        /** Its tools (each names one of the groups in {@code api.ToolGroup}). */
+        List<Tool> tools();
+        /** Runs one of its tools. */
+        Out run(ApCtx ctx, String name, Map<String, Object> a) throws IOException;
+        /** A one-line description of a call for the chat ("Opened video r-1a2b3c"), or null for the tool's name. */
+        default String summary(String name, Map<String, Object> a) { return null; }
+    }
+
+    public record Tool(String name, String group, String description, Map<String, Object> schema) {}
+
+    /**
+     * (2026-12-09) A tool that is one studio route, as the page calls it: {@code path} may hold {arg} parts (filled from the
+     * call, checked as ids) and end in {@code ?a,b} (query values from the call); every other argument is the body, with
+     * {@code fields} (an object) as its base. {@code label} is the chat's one-line summary; {@code made} (a kind, or null)
+     * records what it made or changed in "Made or changed".
+     */
+    public record RouteTool(Tool tool, String method, String path, String label, String made) {}
+
+    /** A group's folder whose tools are all routes: list them and the rest is done here. */
+    public abstract static class RoutePart implements Part, AddOns.Server {
+        public abstract List<RouteTool> routes();
+        @Override public List<Tool> tools() { return routes().stream().map(RouteTool::tool).toList(); }
+        private RouteTool find(String name) { for (RouteTool r : routes()) if (r.tool().name().equals(name)) return r; return null; }
+        @Override public String summary(String name, Map<String, Object> a) {
+            RouteTool r = find(name);
+            if (r == null) return null;
+            for (String k : List.of("name", "title", "video_id", "image_id", "template_id", "project_id", "id", "query", "q")) if (!U.str(a, k).isBlank()) return r.label() + " " + U.cut(U.str(a, k), 60);
+            return r.label();
+        }
+        @Override public Out run(ApCtx ctx, String name, Map<String, Object> a) throws IOException {
+            RouteTool r = find(name);
+            if (r == null) return Out.err("No tool " + name);
+            String first = guideFirst(ctx, r, a);
+            if (first != null) return Out.err(first);
+            String lacking = detailsProblem(name, a);
+            if (lacking != null) return Out.err(lacking);
+            Out out = ApRouteTools.route(r, a);
+            return out.made() == null || !NEW_ITEM.contains(name) || !U.str(a, Keys.IMAGE_ID).isBlank() ? out : saveDetails(out, a);
+        }
+    }
+
+    /** Shorthand for a route tool: name, group, label, description, method, path, then schema(…) triples. */
+    public static RouteTool rt(String name, String group, String label, String description, String method, String path, String made, Object... props) {
+        return new RouteTool(new Tool(name, group, description, schema(props)), method, path, label, made);
+    }
+
+    /** An argument that is a JSON object (or list) the model fills in from the guide. */
+    static final String OBJ = "object";
+
+    public static Map<String, Object> schema(Object... props) {   // name, type, description, required(bool) …
+        Map<String, Object> p = new LinkedHashMap<>();
+        List<Object> req = new ArrayList<>();
+        for (int i = 0; i + 3 < props.length + 1; i += 4) {
+            String type = (String) props[i + 1];
+            Map<String, Object> d = U.obj(Keys.TYPE, type, Keys.DESCRIPTION, props[i + 2]);
+            // (2026-12-09) a list described as "[{…}]" holds objects (compose_from_shapes' pieces), else strings
+            if (type.equals("array")) d.put(Keys.ITEMS, U.obj(Keys.TYPE, String.valueOf(props[i + 2]).startsWith("[{") ? "object" : "string"));
+            p.put((String) props[i], d);
+            if (Boolean.TRUE.equals(props[i + 3])) req.add(props[i]);
+        }
+        return U.obj(Keys.TYPE, "object", AutopilotKeys.PROPERTIES, p, AutopilotKeys.REQUIRED, req);
+    }
+
+    // ------------------------------------------------------------ running
+    /** What a tool gives back: text for the model, and what the chat records (made: something created/changed, page_job: work for an open page). */
+    public record Out(String text, boolean error, Map<String, Object> made, Map<String, Object> pageJob) {
+        public static Out ok(String t) { return new Out(t, false, null, null); }
+        public static Out err(String t) { return new Out(t, true, null, null); }
+    }
+
+    /** The studio's own route, as the page calls it. */
+    public static Resp api(String method, Map<String, Object> body, String... parts) throws IOException {
+        return api(method, body, Map.of(), parts);
+    }
+    /** With a query (?wait=1, ?q=…), as the page sends it (2026-12-09). */
+    public static Resp api(String method, Map<String, Object> body, Map<String, String> query, String... parts) throws IOException {
+        return RequestExecutor.call(new Req(method, List.of(parts), body == null ? new LinkedHashMap<>() : body, new byte[0], null, "", query, false));
+    }
+
+    static final int PART = 12_000;   // a tool's answer is cut into parts of this many characters
+
+    public static String part(String text, Map<String, Object> a) {
+        int n = Math.max(1, (int) U.num(a, Keys.PART)), parts = Math.max(1, (text.length() + PART - 1) / PART);
+        if (n > parts) return "There are only " + parts + " part(s).";
+        String s = text.substring((n - 1) * PART, Math.min(text.length(), n * PART));
+        return parts == 1 ? s : s + "\n\n[part " + n + " of " + parts + (n < parts ? ": ask for part " + (n + 1) + " for more" : "") + "]";
+    }
+
+    public static String json(Object o) { return Json.write(o); }
+
+    public static String bad(Resp r) { return "The studio said (" + r.status() + "): " + U.str(U.map(r.body()), Keys.ERROR); }
+
+    public static Out run(ApCtx ctx, String name, Map<String, Object> a) {
+        try {
+            if (a.containsKey(AutopilotKeys._UNREADABLE)) return Out.err("Your arguments weren't readable JSON. Send them again as a JSON object.");
+            if (name.equals(LOAD.name())) return loadTools(ctx, a);
+            Part p = partOf(name);
+            return p == null ? Out.err("No tool " + name) : p.run(ctx, name, a);
+        } catch (IOException | RuntimeException e) {
+            return Out.err("It failed: " + e.getMessage());
+        }
+    }
+
+}

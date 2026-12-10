@@ -1,13 +1,30 @@
-# Tests: basics
+# API tests: basics
 
-- `CleanupLimitsTests.java`: groups `cleanup`, `route_limits`
-- `ExamplesKeptTests.java`: groups `examples_kept`, `tool_only`
-- `IntroPageTests.java`: groups `intro_reduced_motion`
-- `LayoutGuardTests.java`: groups `layout_guard` (package dependencies one way, package matches folder, file lengths)
-- `LayoutVersionsTests.java`: groups `layout`, `versions`
-- `MapTests.java`: groups `test_map`
-- `OneFileTests.java`: groups `one_file`
-- `PageChecksTests.java`: groups `page_checks`
-- `SavingOutlineTests.java`: groups `saving`, `outline`
-- `StartTests.java`: groups `basics`, `security`, `settings`, `migration`
-- `WebSafetyTests.java`: groups `web_safety`, `deep_json`, `no_outside_markup`
+Tests starting, saving, safety and the shape of the code itself.
+
+## Classes
+
+- `BasicsGroups`: registers this folder's groups.
+- `StartTests`: groups `basics`, `security`, `settings`, `migration`.
+- `SavingOutlineTests`: groups `saving`, `outline`.
+- `LayoutVersionsTests`: groups `layout`, `versions`.
+- `LayoutGuardTests`: group `layout_guard` (package dependencies go one way, packages match folders, no storage paths outside `store`, no routes outside `web`, files at most 500 lines).
+- `CleanupLimitsTests`: groups `cleanup`, `route_limits`.
+- `ExamplesKeptTests`: groups `examples_kept`, `tool_only`.
+- `WebSafetyTests`: groups `web_safety`, `deep_json`, `no_outside_markup`.
+- `PageChecksTests`: group `page_checks`.
+- `IntroPageTests`: group `intro_reduced_motion`.
+- `OneFileTests`: group `one_file`.
+- `MapTests`: group `test_map`.
+
+## Depends on
+
+`testsupport.helpers`, `testsupport.helpers.standins`, `testsupport.runner`, `testsupport.runner.map`, `web.backup`, `web.basics.layout`.
+
+## Used by
+
+`testsupport.runner`.
+
+## Tests
+
+These are API tests. Run one group with `tests/run.sh <group>`.

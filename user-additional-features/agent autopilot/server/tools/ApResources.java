@@ -1,6 +1,8 @@
 package pixelstudios.addons.autopilot.tools;
 
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import static pixelstudios.addons.autopilot.tools.ApTools.*;
+import static pixelstudios.addons.autopilot.tools.ApDocFixes.*;
 import pixelstudios.util.Keys;
 import pixelstudios.addons.AddOns;
 import pixelstudios.store.Store;
@@ -14,19 +16,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import pixelstudios.addons.autopilot.ApTools.*;
-import pixelstudios.addons.autopilot.ApChat.*;
-import static pixelstudios.addons.autopilot.ApTools.*;
-import static pixelstudios.addons.autopilot.ApChat.*;
-import static pixelstudios.addons.autopilot.tools.ApRouteTools.*;
-import static pixelstudios.addons.autopilot.tools.ApToolOffering.*;
-import static pixelstudios.addons.autopilot.tools.ApDocFixes.*;
-import static pixelstudios.addons.autopilot.chat.ApOwnerActions.*;
-import static pixelstudios.addons.autopilot.chat.ApPrompt.*;
-import static pixelstudios.addons.autopilot.chat.ApWriteDocument.*;
-import static pixelstudios.addons.autopilot.chat.ApSpending.*;
-import static pixelstudios.addons.autopilot.chat.ApTurn.*;
-import static pixelstudios.addons.autopilot.chat.ApPageJobs.*;
 
 /** Auto-pilot: the guides, and what a video can use, as short text for a model. */
 public final class ApResources {

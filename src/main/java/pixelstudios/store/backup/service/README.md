@@ -1,19 +1,19 @@
 # Doing backups
 
-Each request about backups, after dropping the uploaded ones that have waited too long.
+Carries out each backup request, first dropping uploaded backups that have waited too long.
 
 ## Classes
 
-- `BackupServiceImpl`: carries out each request of `BackupService`.
+- `BackupServiceImpl`: carries out `BackupService`.
 
 ## Depends on
 
-`store.backup`, `store.backup.api`, `http`.
+`http`, `store.backup`, `store.backup.api`.
 
 ## Used by
 
-`app.Main` (which gives it to `web.BackupRoutes`).
+`app`. `app.Main` gives it to `web.BackupRoutes`.
 
 ## Tests
 
-Through the API, in `src/test/java/pixelstudios/web/`.
+API tests: `src/test/java/pixelstudios/web/backup/` (group `backup`).

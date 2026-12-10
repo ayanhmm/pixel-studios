@@ -1,11 +1,13 @@
 package pixelstudios.addons.autopilot.tools;
 
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.addons.autopilot.tools.ApTools.Out;
+import pixelstudios.addons.autopilot.tools.ApTools.RouteTool;
+import static pixelstudios.addons.autopilot.tools.ApTools.*;
 import pixelstudios.util.Keys;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
-import pixelstudios.addons.autopilot.ApChat;
 import pixelstudios.web.RequestExecutor;
 import pixelstudios.store.Store;
 import pixelstudios.util.Json;
@@ -18,26 +20,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import pixelstudios.addons.autopilot.ApTools.*;
-import pixelstudios.addons.autopilot.ApChat.*;
-import static pixelstudios.addons.autopilot.ApTools.*;
-import static pixelstudios.addons.autopilot.ApChat.*;
-import static pixelstudios.addons.autopilot.tools.ApToolOffering.*;
-import static pixelstudios.addons.autopilot.tools.ApResources.*;
-import static pixelstudios.addons.autopilot.tools.ApDocFixes.*;
-import static pixelstudios.addons.autopilot.chat.ApOwnerActions.*;
-import static pixelstudios.addons.autopilot.chat.ApPrompt.*;
-import static pixelstudios.addons.autopilot.chat.ApWriteDocument.*;
-import static pixelstudios.addons.autopilot.chat.ApSpending.*;
-import static pixelstudios.addons.autopilot.chat.ApTurn.*;
-import static pixelstudios.addons.autopilot.chat.ApPageJobs.*;
 
 /** Auto-pilot: tools that are one studio route: the route is called as the page calls it; new Catalog items must come with their details. */
 public final class ApRouteTools {
     private ApRouteTools() {}
 
     /** The tools that add a new picture to Catalog → Images. */
-    public static final List<String> NEW_ITEM = List.of("draw_picture", "compose_from_shapes");
+    static final List<String> NEW_ITEM = List.of("draw_picture", "compose_from_shapes");
     static final List<String> KINDS = List.of("character", "place", "thing");
 
     /**
@@ -62,7 +51,7 @@ public final class ApRouteTools {
     }
 
     /** After a new picture is saved: its description, source (Auto-pilot) and aliases are set, and checked. */
-    public static Out saveDetails(Out out, Map<String, Object> a) throws IOException {
+    static Out saveDetails(Out out, Map<String, Object> a) throws IOException {
         String id = U.str(out.made(), Keys.ID);
         if (id.isBlank()) return out;
         Map<String, Object> body = U.obj(Keys.DESCRIPTION, U.str(a, Keys.DESCRIPTION).strip(), Keys.SOURCE, "Auto-pilot");
@@ -138,7 +127,7 @@ public final class ApRouteTools {
      * read the owner's guide that gives the joints, nesting and pivots) drawing a character or an animal needs that guide read
      * in this chat first: the owner's guides in "Characters & rigs" (a character) or "Animals & things" (an animal or bird).
      */
-    public static String guideFirst(ApChat.Ctx ctx, RouteTool r, Map<String, Object> a) {
+    static String guideFirst(ApCtx ctx, RouteTool r, Map<String, Object> a) {
         if (!List.of("draw_picture", "compose_from_shapes").contains(r.tool().name())) return null;
         // (2026-12-09, found testing: "Raju 2" was saved as a new picture four times while being fixed) one name, one picture
         String want = U.str(a, Keys.IMAGE_ID).isBlank() ? U.str(a, Keys.NAME).strip() : "";   // redoing a picture keeps its name

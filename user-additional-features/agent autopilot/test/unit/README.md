@@ -1,0 +1,22 @@
+# Unit tests: agent autopilot
+
+Fast tests of the add-on's files, checks and services. No studio is started; they use only the empty data folder the studio's `unit` group gives.
+
+## Classes
+
+- `AutopilotUnitTests`: runs them all (`AutopilotUnitTests.run()`).
+- `AutopilotDaoTest`: chat files and the script inbox's files.
+- `AutopilotValidatorsTest`: settings, providers, keys, chat names, scripts.
+- `AutopilotServicesTest`: a provider's keys, the script inbox, a chat that isn't there.
+
+## Depends on
+
+The add-on's `api`, `dao`, `validation`, `service`; `testsupport.helpers`.
+
+## Used by
+
+The studio's `unit` group (`testsupport.unit.UnitGroups`).
+
+## Tests
+
+These are the tests.

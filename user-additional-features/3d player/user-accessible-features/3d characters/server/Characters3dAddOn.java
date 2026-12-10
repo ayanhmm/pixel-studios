@@ -5,7 +5,7 @@ import pixelstudios.util.Keys;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
-import pixelstudios.addons.player3d.Player3dAddOn;
+import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.addons.AddOns;
 import pixelstudios.catalog.Library;
 import pixelstudios.catalog.MediaStore;
@@ -45,6 +45,9 @@ public final class Characters3dAddOn implements AddOns.Server {
 
     private static Path tools() { return AddOns.folder("3d-characters").resolve("tools"); }
 
+    /** The 3D player's models folder: previews go inside it, so the player can show them. */
+    private static Path modelsDir() { return CatalogDao.picturesDir().resolve(Player3dKeys.MODELS_FOLDER); }
+
     /** The first Python 3 that has numpy: PIXEL_STUDIOS_PYTHON, then the usual places. */
     private static synchronized String python() {
         if (python != null) return python;
@@ -74,10 +77,10 @@ public final class Characters3dAddOn implements AddOns.Server {
     }
 
     /** Previews not asked for in a day go: at start and after each new one (code review 2026-12-08 #48: they piled up
-     *  until the next start). A model saved from one has its own copy (Player3dAddOn). */
+     *  until the next start). A model saved from one has its own copy (made by the 3D player). */
     static void dropOldPreviews() {
         try {
-            Path pv = Player3dAddOn.modelsDir().resolve("previews");
+            Path pv = modelsDir().resolve("previews");
             if (!Files.isDirectory(pv)) return;
             FileTime old = FileTime.from(Instant.now().minusSeconds(86400));
             try (DirectoryStream<Path> ds = Files.newDirectoryStream(pv)) { for (Path f : ds) if (Files.getLastModifiedTime(f).compareTo(old) < 0) Files.deleteIfExists(f); }
@@ -109,7 +112,7 @@ public final class Characters3dAddOn implements AddOns.Server {
             for (String f : List.of("make-body.py", "body_data.py", "body_sliders.py", "body_pieces.py", "wear.py")) if (Files.isRegularFile(tools().resolve(f))) made = Math.max(made, Files.getLastModifiedTime(tools().resolve(f)).toMillis());
             try { hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest((made + text).getBytes(StandardCharsets.UTF_8))).substring(0, 20); }
             catch (java.security.NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
-            Path dir = Player3dAddOn.modelsDir().resolve("previews"), out = dir.resolve(hash + ".glb");
+            Path dir = modelsDir().resolve("previews"), out = dir.resolve(hash + ".glb");
             Files.createDirectories(dir);
             if (!Files.isRegularFile(out)) {
                 String py = python();

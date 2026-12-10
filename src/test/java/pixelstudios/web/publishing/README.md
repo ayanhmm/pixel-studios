@@ -1,15 +1,27 @@
-# Tests: publishing
+# API tests: publishing and watermarks
 
-- `AccountsTests.java`: groups `accounts`
-- `BrandTests.java`: groups `brand`
-- `ExpiryTests.java`: groups `expiry`
-- `LostAnswerTests.java`: groups `lost_post_answer`
-- `PlatformTests.java`: groups `instagram`, `youtube`
-- `Pub.java`: Small things the publishing groups share
-- `PublishingAddonTests.java`: groups `publishing_addon`
-- `PublishingChecks.java`: What publishing_addon looks at in a studio with no publishing, or with one platform only
-- `ScheduleTests.java`: groups `schedule`
-- `UploadStateTests.java`: groups `upload_while_scheduled`, `delete_while_uploading`, `failed_youtube_schedule`, `deleted_instagram_post`
-- `Variants.java`: A second studio with only some add-ons, on a copy of the data, and a page of it as Chrome draws it
-- `WatermarkChecks.java`: What watermarks_addon looks at in a studio without the add-on, and then with it back
-- `WatermarksAddonTests.java`: groups `watermarks_addon`
+Tests accounts, posting and scheduling against stand-in Instagram and YouTube sites, and watermarks. The publishing and watermarks add-ons have their tests here.
+
+## Classes
+
+- `PublishingGroups`: registers this folder's groups.
+- `AccountsTests`: groups `youtube-add`, `accounts`.
+- `PlatformTests`: groups `instagram`, `youtube`.
+- `ScheduleTests`, `ExpiryTests`, `BrandTests`: groups `schedule`, `expiry`, `brand`.
+- `UploadStateTests`: groups `upload_while_scheduled`, `delete_while_uploading`, `failed_youtube_schedule`, `deleted_instagram_post`.
+- `LostAnswerTests`: group `lost_post_answer`.
+- `PublishingAddonTests`, `PublishingChecks`: group `publishing_addon` (without publishing, or with one platform).
+- `WatermarksAddonTests`, `WatermarkChecks`: group `watermarks_addon` (without the add-on, then with it).
+- Helpers: `Pub` (shared bits), `Variants` (a second studio with only some add-ons).
+
+## Depends on
+
+`testsupport.helpers`, `testsupport.helpers.standins`.
+
+## Used by
+
+`testsupport.runner`.
+
+## Tests
+
+These are API tests. Run one group with `tests/run.sh <group>`.

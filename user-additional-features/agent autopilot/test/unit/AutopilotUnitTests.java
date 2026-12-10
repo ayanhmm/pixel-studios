@@ -1,0 +1,27 @@
+package addontests.autopilot.unit;
+
+import pixelstudios.addons.autopilot.dao.ApData;
+import pixelstudios.config.Config;
+import java.io.IOException;
+import java.nio.file.Path;
+
+import static testsupport.helpers.Check.check;
+
+/** The add-on's unit tests, in one call. They use no running studio, only the empty data folder the unit group gives. */
+public final class AutopilotUnitTests {
+    private AutopilotUnitTests() {}
+
+    public static void run() throws IOException {
+        Path before = Config.APP;
+        // where the app is (the studio sets it when it starts): any folder whose user-data isn't the unit data folder
+        if (before == null) Config.APP = Path.of("").toAbsolutePath();
+        try {
+            check(ApData.dir().startsWith(Config.UD), "unit tests only touch their own data folder", ApData.dir());
+            AutopilotDaoTest.run();
+            AutopilotValidatorsTest.run();
+            AutopilotServicesTest.run();
+        } finally {
+            Config.APP = before;
+        }
+    }
+}

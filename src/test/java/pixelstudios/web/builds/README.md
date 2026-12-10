@@ -1,7 +1,24 @@
-# Tests: builds
+# API tests: builds
 
-- `BuildsTests.java`: groups `failed_builds`, `queue`
-- `CompileTests.java`: groups `compile_stall`, `compile_stuck`
-- `OverlapsCropTests.java`: groups `overlaps_crop`
-- `RequeuedBuildTests.java`: groups `cancel_requeued_build`
-- `RotatedVideoTests.java`: groups `rotated_video_crop`
+Tests building videos and the build queue.
+
+## Classes
+
+- `BuildsGroups`: registers this folder's groups.
+- `BuildsTests`: groups `failed_builds`, `queue`.
+- `CompileTests`: groups `compile_stall`, `compile_stuck`.
+- `OverlapsCropTests`: group `overlaps_crop`.
+- `RequeuedBuildTests`: group `cancel_requeued_build`.
+- `RotatedVideoTests`: group `rotated_video_crop`.
+
+## Depends on
+
+`testsupport.helpers`.
+
+## Used by
+
+`testsupport.runner`.
+
+## Tests
+
+These are API tests. Run one group with `tests/run.sh <group>`.

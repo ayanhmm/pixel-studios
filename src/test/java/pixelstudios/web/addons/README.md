@@ -1,11 +1,25 @@
-# Tests: what every add-on shares (src/test/java/pixelstudios/web/addons)
+# API tests: what every add-on shares
 
-Tests of what all add-ons share, and the helpers their tests use.
+Tests of what all add-ons share, and helpers the add-ons' own tests use.
 
-- `AddonStartTests.java`: groups `addon_start_scripts`
-- `AddonsGroups.java`: registers this folder's groups
-- `AddonsTests.java`: groups `addons`
-- `AudioChecks.java`: Making test sounds, and looking inside the sounds and pictures the studio makes
-- `NoAddonsChecks.java`: Part of the addons group: a studio without any add-on (their folder absent): the same build, another add-ons folder
-- `SideStudio.java`: A second studio beside the one under test (its own add-ons folder, data and port)
-- `Support.java`: Small helpers the add-on groups share
+## Classes
+
+- `AddonsGroups`: registers this folder's groups.
+- `AddonsTests`: group `addons`.
+- `AddonStartTests`: group `addon_start_scripts` (every add-on's `start.sh` runs).
+- `NoAddonsChecks`: part of `addons`: a studio with no add-ons at all.
+- `SideStudio`: a second studio beside the one under test.
+- `AudioChecks`: makes test sounds, and looks inside sounds and pictures.
+- `Support`: small helpers the add-on groups share.
+
+## Depends on
+
+`addontests.drawingdesk`, `addontests.openapis`, `testsupport.helpers`.
+
+## Used by
+
+`testsupport.runner`. The add-ons' tests (`addontests.*`, in `user-additional-features/<name>/test/`).
+
+## Tests
+
+These are API tests. Run one group with `tests/run.sh <group>`.

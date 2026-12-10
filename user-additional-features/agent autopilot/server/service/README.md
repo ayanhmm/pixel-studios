@@ -1,0 +1,23 @@
+# Agent autopilot: services
+
+What is done for each route, behind the interfaces in `api`.
+
+## Classes
+
+- `AutopilotServiceImpl`: the state the page shows, the providers offered (`settings.txt`), saving settings, usage, page jobs.
+- `ProviderServiceImpl`: saving and removing providers and keys, fetching a provider's model list, Test.
+- `ChatServiceImpl`: what the page asks of a chat.
+- `ScriptInboxServiceImpl`: reading, handing in, changing, discarding scripts, and making a video from one.
+- `AgentGuideServiceImpl`: the `agents/` files joined into one guide.
+
+## Depends on
+
+`api`, `validation`, `chat`, `tools`, `llm`, `dao`; the studio's `addons`, `connections`, `http`, `store`, `util`, `videos`.
+
+## Used by
+
+`AgentAutopilotAddOn` (hands them to `web`).
+
+## Tests
+
+`test/unit/AutopilotServicesTest.java`; `test/AutopilotTests.java` and the other groups there, against a running studio.

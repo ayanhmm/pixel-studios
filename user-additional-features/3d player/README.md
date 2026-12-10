@@ -25,7 +25,7 @@ Keep this folder directly at `Pixel Studios/user-additional-features/3d player/`
 
 Beyond the jointed parts: `thumb-`, `index-`, `middle-`, `ring-`, `pinky-l/-r` and `fingers-l/-r` (curl: `deg`), `toe1-…toe5-`, `toes-l/-r`, `body`
 (the whole character: `deg` turns it round, 90 faces the screen's right) and, on a built character, every small face shape `f-<name>` (0 to 100).
-The player brings ready movements to Catalog → Templates → Movements (`server/Player3dMovements.java`): walking and running side on, standing side
+The player brings ready movements to Catalog → Templates → Movements (`server/movements/Player3dMovements.java`): walking and running side on, standing side
 on or three-quarter, turning round, bowing, cheering, jumping, sitting, fists, pointing, wiggling fingers and toes, a wink, an eyebrow, a pout;
 and (2026-12-03) head gestures, four face expressions, explaining, hands on hips, thinking, namaste, clapping, raising a hand, saluting,
 shrugging, punching, kicking, crouching, kneeling and dancing.
@@ -72,7 +72,7 @@ The player itself owns the **🧱 Make a prop** form (`page/prop-form.js`) and a
 | Path | What |
 |---|---|
 | `addon.json` | id `3d-player`, its server class, scripts and styles |
-| `server/Player3dAddOn.java` | upload (`POST /api/3d-player/upload`), add or replace a model (`POST /api/3d-player/models`), list (`GET`), and putting the player inside a scene about to be rendered |
+| `server/` (see `server/README.md`) | upload (`POST /api/3d-player/upload`), add or replace a model (`POST /api/3d-player/models`), list (`GET`), and putting the player inside a scene about to be rendered |
 | `page/runtime/` | the runtime (plain scripts; also go inside rendered scenes): load, frame, pose, move, talk, `seek(t)` |
 | `page/3d-player.js` | the studio's part: import with a poster, the page, what a scene's picture carries |
 | `page/prop-form.js` | the 🧱 Make a prop form shared by the prop makers (engine choice, sliders from the recipe, preview, Save as a 3D thing) |

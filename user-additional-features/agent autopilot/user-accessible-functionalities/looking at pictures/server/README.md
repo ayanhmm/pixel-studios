@@ -1,5 +1,21 @@
-# Auto-pilot: looking at pictures: server
+# Auto-pilot: looking at pictures
 
-The server part of the Auto-pilot: looking at pictures add-on.
+Auto-pilot's "Looking at pictures and videos" tool: shows a Catalog picture, or a moment of a built video, to a model that can see.
 
-- `ApPictureTools.java`: Auto-pilot: looking at pictures
+A folder taken away takes its tools with it: Auto-pilot isn't offered them, and Settings → Permissions lists the group under Not available.
+
+## Classes
+
+- `ApPictureTools`: its tools (`ApTools.Part`).
+
+## Depends on
+
+The add-on's `api`, `chat`, `tools` packages; the studio's `addons`, `config`, `store`, `util`.
+
+## Used by
+
+Nothing imports it: the studio loads it from `../addon.json`, and Auto-pilot (`tools.ApToolOffering`) finds it as an `ApTools.Part`.
+
+## Tests
+
+In the add-on's `test/`: `AutopilotRouteTools.java`.

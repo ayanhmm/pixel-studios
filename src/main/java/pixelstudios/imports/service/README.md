@@ -4,16 +4,16 @@ What each request about a JSON document does.
 
 ## Classes
 
-- `ImportServiceImpl`: carries out each request of `ImportService`.
+- `ImportServiceImpl`: carries out `ImportService`.
 
 ## Depends on
 
-`imports`, `imports.api`, `imports.validation`, `projects.validation`, `videos`, `store`, `http`, `util`.
+`http`, `imports`, `imports.api`, `imports.validation`, `projects.validation`, `store`, `util`, `videos`.
 
 ## Used by
 
-`app.Main` (which gives it to `web.ImportRoutes`).
+`app`. `app.Main` gives it to `web.ImportRoutes`.
 
 ## Tests
 
-`src/test/java/pixelstudios/web/`: the groups that import and export.
+No unit tests of its own. API tests: `src/test/java/pixelstudios/web/imports/` and `src/test/java/pixelstudios/web/projects/` (`ProjectImportTests`).

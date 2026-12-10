@@ -1,13 +1,26 @@
-# Tests: scenes
+# API tests: scenes
 
-- `ElementsComponentsTests.java`: groups `elements_components`
-- `FacesTests.java`: groups `faces`
-- `KeysActionsTests.java`: groups `keys_actions`
-- `MoveSfxTests.java`: groups `move_sfx_elements`
-- `MovingFacesTests.java`: groups `moving_faces`
-- `OwnOnlyTests.java`: groups `own_only`, `off_screen`, `cast_hide`
-- `RestartTests.java`: groups `damaged_scene`, `faces_migrate`
-- `SceneDetailTests.java`: groups `desk_edit`, `carry`, `camera_when`, `scene_elements`, `element_carry`
-- `SceneSfxTests.java`: groups `scene_sfx`
-- `ScenesTests.java`: groups `scenes`
-- `TurnAxisTests.java`: groups `turn_axis`
+Tests scenes and what is drawn in them.
+
+## Classes
+
+- `ScenesGroups`: registers this folder's groups.
+- `ScenesTests`: group `scenes`.
+- `SceneDetailTests`: groups `desk_edit`, `carry`, `camera_when`, `scene_elements`, `element_carry`.
+- `ElementsComponentsTests`, `KeysActionsTests`, `MoveSfxTests`: groups `elements_components`, `keys_actions`, `move_sfx_elements`.
+- `FacesTests`, `MovingFacesTests`, `TurnAxisTests`: groups `faces`, `moving_faces`, `turn_axis`.
+- `OwnOnlyTests`: groups `own_only`, `off_screen`, `cast_hide`.
+- `SceneSfxTests`: group `scene_sfx`.
+- `RestartTests`: groups `damaged_scene`, `faces_migrate` (they restart their own studio).
+
+## Depends on
+
+`testsupport.helpers`, `web.catalog`.
+
+## Used by
+
+`testsupport.runner`.
+
+## Tests
+
+These are API tests. Run one group with `tests/run.sh <group>`.

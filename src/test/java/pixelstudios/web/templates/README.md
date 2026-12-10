@@ -1,11 +1,24 @@
-# Tests: templates
+# API tests: templates
 
-- `CastTests.java`: groups `cast_and_aspects`, `cast_settings`, `cast_layers`
-- `MovementTypesTests.java`: groups `movement_types`
-- `PosesTests.java`: groups `poses`
-- `RefusedSaveTests.java`: groups `refused_saves`
-- `SpecMorphTests.java`: groups `template_spec`, `morphs`
-- `StylesLayersTests.java`: groups `styles_and_layers`
-- `TemplateCopyTests.java`: groups `template_copy`
-- `TemplateUse.java`: Part of the templates group: templates on projects, videos and scenes, and in AI Scripts
-- `TemplatesTests.java`: groups `templates`
+Tests scene templates, casts, poses and movements.
+
+## Classes
+
+- `TemplatesGroups`: registers this folder's groups.
+- `TemplatesTests`, `TemplateUse`: group `templates`.
+- `SpecMorphTests`: groups `template_spec`, `morphs`.
+- `CastTests`: groups `cast_and_aspects`, `cast_settings`, `cast_layers`.
+- `MovementTypesTests`, `PosesTests`: groups `movement_types`, `poses`.
+- `StylesLayersTests`, `TemplateCopyTests`, `RefusedSaveTests`: groups `styles_and_layers`, `template_copy`, `refused_saves`.
+
+## Depends on
+
+`testsupport.helpers`, `web.catalog`.
+
+## Used by
+
+`testsupport.runner`.
+
+## Tests
+
+These are API tests. Run one group with `tests/run.sh <group>`.

@@ -1,16 +1,28 @@
-# Tests: videos
+# API tests: videos
 
-- `ClippingTests.java`: groups `clipping`
-- `ClipsTests.java`: groups `clip_names_and_duplicate`, `card_lengths`, `fit_fields`
-- `CoverFieldTests.java`: groups `cover_field`
-- `EditingTests.java`: groups `editing`, `cuts`
-- `InboxTests.java`: groups `inbox`
-- `LimitsTests.java`: groups `limits`
-- `MediaTests.java`: groups `media`
-- `ReelsTests.java`: groups `reels`
-- `StoryTests.java`: groups `story`
-- `Vid.java`: Small things the video groups share
-- `VideoEditTests.java`: groups `refused_video_edit`, `reprocess_and_thumbnail`
-- `VideoOptionsTests.java`: groups `video_options`, `video_voice_and_layout`
-- `VideoReviewsTests.java`: groups `video_reviews`
-- `WatcherTests.java`: groups `watcher`
+Tests videos, clips, editing and the download watcher.
+
+## Classes
+
+- `VideosGroups`: registers this folder's groups.
+- `ReelsTests`, `EditingTests`: groups `reels`; `editing`, `cuts`.
+- `ClipsTests`: groups `clip_names_and_duplicate`, `card_lengths`, `fit_fields`.
+- `ClippingTests`, `CoverFieldTests`: groups `clipping`, `cover_field`.
+- `InboxTests`, `WatcherTests`: groups `inbox`, `watcher`.
+- `MediaTests`, `LimitsTests`, `StoryTests`: groups `media`, `limits`, `story`.
+- `VideoEditTests`: groups `refused_video_edit`, `reprocess_and_thumbnail`.
+- `VideoOptionsTests`: groups `video_options`, `video_voice_and_layout`.
+- `VideoReviewsTests`: group `video_reviews`.
+- `Vid`: small things these groups share.
+
+## Depends on
+
+`testsupport.helpers`.
+
+## Used by
+
+`testsupport.runner`.
+
+## Tests
+
+These are API tests. Run one group with `tests/run.sh <group>`.

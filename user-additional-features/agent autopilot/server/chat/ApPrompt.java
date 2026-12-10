@@ -1,10 +1,10 @@
 package pixelstudios.addons.autopilot.chat;
 
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
-import pixelstudios.util.Keys;
-import pixelstudios.addons.autopilot.ApData;
+import pixelstudios.addons.autopilot.dao.ApData;
 import pixelstudios.addons.autopilot.tools.ApResources;
 import pixelstudios.addons.autopilot.tools.ApToolOffering;
+import pixelstudios.util.Keys;
 import pixelstudios.instructions.Instructions;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
@@ -13,22 +13,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
-import pixelstudios.addons.autopilot.ApTools.*;
-import pixelstudios.addons.autopilot.ApChat.*;
-import static pixelstudios.addons.autopilot.ApTools.*;
-import static pixelstudios.addons.autopilot.ApChat.*;
-import static pixelstudios.addons.autopilot.tools.ApRouteTools.*;
-import static pixelstudios.addons.autopilot.tools.ApToolOffering.*;
-import static pixelstudios.addons.autopilot.tools.ApResources.*;
-import static pixelstudios.addons.autopilot.tools.ApDocFixes.*;
-import static pixelstudios.addons.autopilot.chat.ApOwnerActions.*;
-import static pixelstudios.addons.autopilot.chat.ApWriteDocument.*;
-import static pixelstudios.addons.autopilot.chat.ApSpending.*;
-import static pixelstudios.addons.autopilot.chat.ApTurn.*;
-import static pixelstudios.addons.autopilot.chat.ApPageJobs.*;
 
 /** Auto-pilot: auto-pilot's standing instructions to the model, and how big a request is. */
-public final class ApPrompt {
+final class ApPrompt {
     private ApPrompt() {}
 
     // ------------------------------------------------------------ the loop
@@ -71,7 +58,7 @@ public final class ApPrompt {
         return s.toString();
     }
 
-    public static long estimate(String system, List<Map<String, Object>> msgs, List<Map<String, Object>> tools) {
+    static long estimate(String system, List<Map<String, Object>> msgs, List<Map<String, Object>> tools) {
         long chars = system.length() + Json.write(tools).length();
         for (Map<String, Object> m : msgs) chars += U.str(m, Keys.TEXT).length() + Json.write(m.get(AutopilotKeys.CALLS) == null ? "" : m.get(AutopilotKeys.CALLS)).length() + 20;
         return chars / 4 + 50;

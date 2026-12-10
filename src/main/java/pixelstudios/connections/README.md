@@ -1,5 +1,23 @@
-# Sites outside the studio.
+# Sites outside the studio
 
-`Posts`, `Sites`. What can be asked about sites (adding and removing the user's own, watermarks, limits, usage, icons, an open API's Test) is declared in `api/`, checked in `validation/` and done in `service/`.
+What the studio keeps about outside sites: their settings, limits and icons, and the record of posts.
 
-`SiteSettings`: the owner's own settings of each site, typed.
+## Classes
+
+- `Sites`: each site's limit, how much was used, and its icon.
+- `SiteSettings`: the owner's own settings of a site.
+- `Posts`: records of posting, uploads cut off by a quit, and the clock for scheduled posts.
+
+## Depends on
+
+`addons`, `config`, `connections.api`, `store`, `store.dao`, `util`.
+
+## Used by
+
+`app`, `connections.service`, `connections.validation`, `videos`, `web`. Add-ons: `addons.autopilot`, `addons.publishing`.
+
+## Tests
+
+API tests: `src/test/java/pixelstudios/web/connections/` (`SitesTests`, `SiteUsageTests`); scheduling is in `src/test/java/pixelstudios/web/publishing/` (`ScheduleTests`). Unit tests: `src/test/java/pixelstudios/connections/service/` and `src/test/java/pixelstudios/connections/validation/`.
+
+Sub-packages: `api` (what can be asked), `validation` (checks), `service` (carrying it out).

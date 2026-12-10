@@ -1,35 +1,25 @@
-# Interfaces and request records of the Catalog
+# Interfaces of the Catalog
 
-What can be asked of the Catalog, and what is sent to change it.
+What can be asked of the Catalog, and the records of what is sent to change it.
 
 ## Classes
 
-- `LibraryTab`: one of the owner's tabs beside "All …".
-- `CropBox`: the part of a picture to keep.
-- `LibraryTabsService`: the owner's tabs.
-- `AudioService`: the sounds.
-- `ImageService`: adding and deleting pictures.
-- `ImageDetailsService`: what is kept about a picture.
-- `ImageDrawingService`: changing a picture's drawing.
-- `VariantService`: a picture's variants, the default one, deleting one.
-- `VariantAddService`: adding a variant.
-- `VariantEditService`: changing a variant.
-- `MovementService`: the movements.
-- `StoryService`: a story's characters, places and things.
-- `VideoCardService`: a project's and a video's video cards.
-- `CatalogVideoService`: the videos.
-- `PoseService`: the poses.
-- `AspectService`: the movable aspects.
-- `CardLibraryService`: one library of cards in folders.
+- Pictures: `ImageService` (add, delete), `ImageDetailsService` (what is kept about one), `ImageDrawingService` (change its drawing), `CropBox` (the part to keep).
+- Variants: `VariantService`, `VariantAddService`, `VariantEditService`.
+- Sounds and videos: `AudioService`, `CatalogVideoService`.
+- Moving drawings: `MovementService`, `PoseService`, `AspectService`.
+- Cards: `CardLibraryService` (one library of cards in folders), `StoryService` (a story's characters, places and things), `VideoCardService` (video cards).
+- Tabs: `LibraryTabsService`, `LibraryTab` (one of the owner's tabs beside "All …").
+- `CatalogKeys`: names of the saved and sent fields only `catalog` uses.
 
 ## Depends on
 
-Only `util` and `http` (the layout guard test checks this).
+`http`, `util`. An `api` package may use only `util` and `http`; the `layout_guard` test checks this.
 
 ## Used by
 
-`catalog.service` (which does the work), `catalog.validation`, and the Catalog's routes in `web`.
+`catalog`, `catalog.service`, `catalog.validation`, `web`.
 
 ## Tests
 
-`src/test/java/pixelstudios/web/catalog/`.
+No tests of its own (interfaces and records). Covered by `src/test/java/pixelstudios/web/catalog/` and the unit tests in `src/test/java/pixelstudios/catalog/validation/`.

@@ -1,20 +1,20 @@
-# Doing things with outside sites
+# Doing things with sites
 
-Adding, changing and removing the user's own sites, saving where a site puts its watermark, its limit, usage and icon, and testing an open API.
+Adding, changing and removing the owner's own sites, saving watermark areas, limits, usage and icons, and testing an open API.
 
 ## Classes
 
-- `SiteServiceImpl`: carries out each request of `SiteService`.
-- `SiteExtrasServiceImpl`: carries out each request of `SiteExtrasService`.
+- `SiteServiceImpl`: carries out `SiteService`.
+- `SiteExtrasServiceImpl`: carries out `SiteExtrasService`.
 
 ## Depends on
 
-`connections`, `connections.api`, `connections.validation`, `catalog`, `store`, `store.dao`, `config`, `http`, `util`.
+`catalog`, `config`, `connections`, `connections.api`, `connections.validation`, `http`, `store`, `store.dao`, `util`.
 
 ## Used by
 
-`app.Main` (which gives them to `web.SiteRoutes` and `web.SiteExtraRoutes`).
+`app`. `app.Main` gives them to `web.SiteRoutes` and `web.SiteExtraRoutes`.
 
 ## Tests
 
-`src/test/java/pixelstudios/web/connections/`.
+Unit tests: `src/test/java/pixelstudios/connections/service/`. API tests: `src/test/java/pixelstudios/web/connections/`.

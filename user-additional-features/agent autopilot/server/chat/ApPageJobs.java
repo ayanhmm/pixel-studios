@@ -1,32 +1,18 @@
 package pixelstudios.addons.autopilot.chat;
 
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.addons.autopilot.dao.ChatDao;
+import pixelstudios.addons.autopilot.tools.ApTools;
+import static pixelstudios.addons.autopilot.chat.ApChat.*;
 import pixelstudios.util.Keys;
 import pixelstudios.http.Resp;
-import pixelstudios.addons.autopilot.ApData;
-import pixelstudios.addons.autopilot.ApTools;
 import pixelstudios.util.U;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import pixelstudios.addons.autopilot.ApTools.*;
-import pixelstudios.addons.autopilot.ApChat.*;
-import static pixelstudios.addons.autopilot.ApTools.*;
-import static pixelstudios.addons.autopilot.ApChat.*;
-import static pixelstudios.addons.autopilot.tools.ApRouteTools.*;
-import static pixelstudios.addons.autopilot.tools.ApToolOffering.*;
-import static pixelstudios.addons.autopilot.tools.ApResources.*;
-import static pixelstudios.addons.autopilot.tools.ApDocFixes.*;
-import static pixelstudios.addons.autopilot.chat.ApOwnerActions.*;
-import static pixelstudios.addons.autopilot.chat.ApPrompt.*;
-import static pixelstudios.addons.autopilot.chat.ApWriteDocument.*;
-import static pixelstudios.addons.autopilot.chat.ApSpending.*;
-import static pixelstudios.addons.autopilot.chat.ApTurn.*;
 
 /** Auto-pilot: jobs the open page does (builds, 3D saves), reverting a chat's changes and deleting it. */
 public final class ApPageJobs {
@@ -110,9 +96,7 @@ public final class ApPageJobs {
 
     public static void delete(Map<String, Object> c) throws IOException {
         if (U.truthy(c, Keys.PINNED)) throw new IllegalStateException("Unpin it first: pinned chats can't be deleted.");
-        Path f = file(U.str(c, Keys.ID)), to = ApData.dir().resolve("chats").resolve("deleted").resolve(U.str(c, Keys.ID) + ".json");
-        Files.createDirectories(to.getParent());
-        if (Files.exists(f)) Files.move(f, to, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        ChatDao.moveToDeleted(U.str(c, Keys.ID));
         CHATS.remove(U.str(c, Keys.ID));
     }
 

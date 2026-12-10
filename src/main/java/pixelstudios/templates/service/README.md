@@ -1,6 +1,6 @@
 # What is done with templates
 
-Saving, tagging and removing the owner's templates and blocks, behind the interface in `templates.api`.
+Saving, tagging and removing the owner's templates and blocks.
 
 ## Classes
 
@@ -9,12 +9,12 @@ Saving, tagging and removing the owner's templates and blocks, behind the interf
 
 ## Depends on
 
-`templates`, `templates.api`, `templates.validation`, `catalog`, `store`, `http`, `util`.
+`catalog`, `http`, `store`, `templates`, `templates.api`, `templates.validation`, `util`.
 
 ## Used by
 
-`web.TemplateRoutes` (through `templates.api.TemplateService`); `app.Main` connects the two.
+`app`. `web.TemplateRoutes` reaches it through `templates.api.TemplateService`.
 
 ## Tests
 
-`src/test/java/pixelstudios/web/`: the template groups.
+No unit tests of its own. API tests: `src/test/java/pixelstudios/web/templates/`.

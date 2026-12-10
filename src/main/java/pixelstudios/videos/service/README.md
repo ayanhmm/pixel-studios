@@ -1,27 +1,25 @@
 # What is done with a video
 
-The work behind the routes about videos, behind the interfaces in `videos.api`.
+The work behind the routes about videos.
 
 ## Classes
 
-- `VideoServiceImpl`: a new video, an edit of one, and deleting one into Recently deleted.
-- `ClipServiceImpl`: adding and ordering clips, sound times, building, showing the files.
+- `VideoServiceImpl`: a new video, an edit, deleting into Recently deleted.
+- `ClipServiceImpl`: adding and ordering clips, sound times, building, showing files.
 - `SceneServiceImpl`: editing, deleting and duplicating one scene.
-- `ClipVideoServiceImpl`: waiting for, uploading, importing and re-reading a scene's video.
-- `ThumbnailServiceImpl`, `CaptionServiceImpl`: a video's thumbnail, and its captioned version.
-- `BuildQueueServiceImpl`: listing and cancelling builds (the queue is `videos.Builds`).
-- `SceneRenderServiceImpl`: a scene made on this Mac (`videos.SceneRenderer`) and its voice (`voices`).
-- `CaptionLibraryServiceImpl`: saving and deleting captions and hashtag sets.
+- `ClipVideoServiceImpl`: waiting for, uploading and re-reading a scene's video.
+- `ThumbnailServiceImpl`, `CaptionServiceImpl`, `CaptionLibraryServiceImpl`: thumbnail, captioned version, caption library.
+- `BuildQueueServiceImpl`: listing and cancelling builds.
+- `SceneRenderServiceImpl`: makes a scene and its voice on this Mac.
 
 ## Depends on
 
-`videos`, `videos.api`, `videos.validation`, `scenes`, `templates`, `voices`, `catalog`, `store`, `store.dao`, `config`,
-`addons`, `http`, `util`.
+`addons`, `catalog`, `config`, `http`, `scenes`, `store`, `store.dao`, `templates`, `util`, `videos`, `videos.api`, `videos.validation`, `voices`.
 
 ## Used by
 
-The routes about videos in `web` (through the interfaces in `videos.api`); `app.Main` connects them.
+`app`. `app.Main` connects them to the routes in `web`, which use the interfaces in `videos.api`.
 
 ## Tests
 
-`src/test/java/pixelstudios/web/`: the groups that make, edit and delete videos.
+No unit tests of its own. API tests: `src/test/java/pixelstudios/web/videos/` and `src/test/java/pixelstudios/web/builds/`.

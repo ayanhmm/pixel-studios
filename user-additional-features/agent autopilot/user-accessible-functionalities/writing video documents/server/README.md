@@ -1,5 +1,21 @@
-# Auto-pilot: writing video documents: server
+# Auto-pilot: writing video documents
 
-The server part of the Auto-pilot: writing video documents add-on.
+Auto-pilot's "Writing and checking video documents" tools: have the writing model write a draft, check it, show it.
 
-- `ApDraftTools.java`: Auto-pilot: writing video documents
+A folder taken away takes its tools with it: Auto-pilot isn't offered them, and Settings → Permissions lists the group under Not available.
+
+## Classes
+
+- `ApDraftTools`: its tools (`ApTools.Part`).
+
+## Depends on
+
+The add-on's `api`, `tools` packages; the studio's `addons`, `http`, `util`.
+
+## Used by
+
+Nothing imports it: the studio loads it from `../addon.json`, and Auto-pilot (`tools.ApToolOffering`) finds it as an `ApTools.Part`.
+
+## Tests
+
+In the add-on's `test/`: `AutopilotCatalog.java`, `AutopilotMaking.java`, `AutopilotRules.java`.

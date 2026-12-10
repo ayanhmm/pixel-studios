@@ -1,6 +1,6 @@
 # Where each saved thing is
 
-Only these classes (and `store` itself) know the folders and file names under `user-data/`. Everything else asks them.
+Each class says where one kind of thing is saved. Only these classes (and `store` itself) know the folders and file names under `user-data/`; everything else asks them.
 
 ## Classes
 
@@ -12,18 +12,20 @@ Only these classes (and `store` itself) know the folders and file names under `u
 - `IdeaDao`: ideas.
 - `ModelDao`: models on this Mac.
 - `SettingsDao`: the studio's settings.
-- `UserData`: the user-data folder, and paths written from it.
+- `UserData`: the `user-data` folder, and paths written from it.
 - `AddOnDao`: an add-on's own folder.
 - `BinDao`: what is in Recently deleted, and where it goes back to.
 
 ## Depends on
 
-`store`, `config`.
+`config`, `store`.
 
 ## Used by
 
-Every package that reads or writes a file in `user-data/`, and add-ons. The `layout_guard` test fails if one of them works out a path itself.
+`ai`, `ai.service`, `app`, `bin.service`, `catalog`, `catalog.service`, `connections`, `connections.service`, `instructions.service`, `projects`, `projects.service`, `templates`, `videos`, `videos.service`, `voices`, `web`. Many of the add-ons (`pixelstudios.addons.<name>`, in `user-additional-features/`).
 
 ## Tests
 
-`src/test/java/pixelstudios/web/basics/` (the layout groups).
+Unit tests: `src/test/java/pixelstudios/store/dao/`. API tests: `src/test/java/pixelstudios/web/basics/` (`LayoutVersionsTests`).
+
+The `layout_guard` test fails if code outside `store` works out a storage path itself.

@@ -1,0 +1,19 @@
+# 3D player: validation
+
+Checks an uploaded model file (.glb, or a self-contained .gltf, at most 60 MB), and a model's name and poster.
+
+## Classes
+
+- `ModelValidator`: why a file, or a name and poster, can't be taken.
+
+## Depends on
+
+Only Java's own library.
+
+## Used by
+
+`service`.
+
+## Tests
+
+`../../test/unit/ModelValidatorTest`; and `../../test/`: the group `addons_3d`.

@@ -1,14 +1,15 @@
 package pixelstudios.addons.autopilot.chat;
 
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
-import pixelstudios.util.Keys;
-import pixelstudios.http.Resp;
-import pixelstudios.addons.autopilot.ApChat;
-import pixelstudios.addons.autopilot.ApData;
-import pixelstudios.addons.autopilot.ApLlm;
-import pixelstudios.addons.autopilot.ApTools;
+import pixelstudios.addons.autopilot.dao.ApData;
+import pixelstudios.addons.autopilot.llm.ApLlm;
+import pixelstudios.addons.autopilot.tools.ApCtx;
 import pixelstudios.addons.autopilot.tools.ApDocFixes;
 import pixelstudios.addons.autopilot.tools.ApResources;
+import pixelstudios.addons.autopilot.tools.ApTools;
+import static pixelstudios.addons.autopilot.chat.ApChat.*;
+import pixelstudios.util.Keys;
+import pixelstudios.http.Resp;
 import pixelstudios.instructions.Instructions;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
@@ -18,25 +19,12 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import pixelstudios.addons.autopilot.ApTools.*;
-import pixelstudios.addons.autopilot.ApChat.*;
-import static pixelstudios.addons.autopilot.ApTools.*;
-import static pixelstudios.addons.autopilot.ApChat.*;
-import static pixelstudios.addons.autopilot.tools.ApRouteTools.*;
-import static pixelstudios.addons.autopilot.tools.ApToolOffering.*;
-import static pixelstudios.addons.autopilot.tools.ApResources.*;
-import static pixelstudios.addons.autopilot.tools.ApDocFixes.*;
-import static pixelstudios.addons.autopilot.chat.ApOwnerActions.*;
-import static pixelstudios.addons.autopilot.chat.ApPrompt.*;
-import static pixelstudios.addons.autopilot.chat.ApSpending.*;
-import static pixelstudios.addons.autopilot.chat.ApTurn.*;
-import static pixelstudios.addons.autopilot.chat.ApPageJobs.*;
 
 /** Auto-pilot: writing a whole video document with the writing model, then checking it. */
-public final class ApWriteDocument {
+final class ApWriteDocument {
     private ApWriteDocument() {}
 
-    public static ApTools.Out write(ApChat.Ctx ctx, Map<String, Object> a) throws IOException {
+    static ApTools.Out write(ApCtx ctx, Map<String, Object> a) throws IOException {
         Map<String, Object> c = ctx.c;
         String pid = U.str(a, Keys.PROJECT_ID), rid = U.str(a, Keys.VIDEO_ID), did = U.str(a, AutopilotKeys.DRAFT_ID);
         Map<String, Object> start = null;

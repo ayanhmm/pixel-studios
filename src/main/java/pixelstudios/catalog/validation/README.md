@@ -1,18 +1,14 @@
-# Checks of what is sent to the Catalog
+# Checks for the Catalog
 
-Whether what a request sends can be kept; each gives the problem as the reply says it, or nothing.
+Whether what a request sends can be kept. Each check gives the problem in the words of the reply, or nothing.
 
 ## Classes
 
-- `LibraryTabsValidator`: whether the tabs can be kept.
-- `CropBoxValidator`: whether a picture can be cropped to a box.
-- `PastedPictureValidator`: whether a picture pasted as SVG code can have its name.
-- `ImageFitValidator`: whether a picture's fit can be kept.
-- `VariantEditValidator`: whether a variant's new name, movements and details can be kept.
-- `MovementValidator`: whether what is sent for a movement can be kept.
-- `CardValidator`: whether a story's character, place or thing can be kept.
-- `PoseJointsValidator`: whether a pose's joints can be kept.
-- `AspectPositionsValidator`: whether a movable aspect's positions can be kept.
+- `LibraryTabsValidator`: the owner's tabs.
+- `CropBoxValidator`, `PastedPictureValidator`, `ImageFitValidator`: cropping a picture, naming a pasted SVG, a picture's fit.
+- `VariantEditValidator`: a variant's new name, movements and details.
+- `MovementValidator`, `PoseJointsValidator`, `AspectPositionsValidator`: a movement, a pose's joints, a movable aspect's positions.
+- `CardValidator`: a story's character, place or thing.
 
 ## Depends on
 
@@ -24,4 +20,4 @@ Whether what a request sends can be kept; each gives the problem as the reply sa
 
 ## Tests
 
-`src/test/java/pixelstudios/web/catalog/`.
+Unit tests: `src/test/java/pixelstudios/catalog/validation/`. API tests: `src/test/java/pixelstudios/web/catalog/`.

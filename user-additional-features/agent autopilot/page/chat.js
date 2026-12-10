@@ -1,5 +1,5 @@
 // Auto-pilot (2026-12-08, Ayan): chat with an AI model you connect (Connections → AI agents) and it makes things in the
-// studio with the tools you allow. The page part of the agent autopilot add-on; the server part is server/Autopilot.java
+// studio with the tools you allow. The page part of the agent autopilot add-on; the server part is server/web/AutopilotRoutes.java
 // (routes under /api/autopilot). Split into the files addon.json lists, which share the page's one scope (see README.md here);
 // what the studio calls is put on ADDONS["agent-autopilot"] (autopilot, agentsPage, providers). The page, its left-menu
 // entry and Connections → AI agents are added from here (addOnPage, addOnConnGroup: 2026-12-09), so none of it is in app.js.

@@ -1,7 +1,21 @@
 # Film editor: export
 
-The server part of the Film editor add-on (export).
+Turns an edit list into one ffmpeg command and runs it.
 
-- `FilmExport.java`: Rendering with ffmpeg, and the saved versions
-- `FilmExportJob.java`: What an export has to render
-- `FilmPlacement.java`: Where a placed piece sits on the frame, and each track's sound
+## Classes
+
+- `FilmExportJob`: what an export has to render: each piece's file, and the whole command.
+- `FilmPlacement`: where a placed piece sits on the frame, its shape, and each track's sound.
+- `FilmRender`: runs ffmpeg and reports its progress.
+
+## Depends on
+
+`api`, `validation` (a brought-in file's entry), `dao`; the studio's `videos`, `store`, `config`, `util`.
+
+## Used by
+
+`service`; `reel` (a piece's speed).
+
+## Tests
+
+`../../test/`: the groups `film_editor`, `film_editor_review`, `film_editor_tracks`, `film_freeze_frame`, `film_square_corners`, `film_remade_scene`, `film_stills`.

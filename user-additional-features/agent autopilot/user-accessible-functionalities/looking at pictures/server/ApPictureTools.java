@@ -1,10 +1,10 @@
 package pixelstudios.addons.autopilot.lookingpictures;
 
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.addons.autopilot.chat.ApPageRunner;
+import pixelstudios.addons.autopilot.tools.ApCtx;
+import pixelstudios.addons.autopilot.tools.ApTools;
 import pixelstudios.util.Keys;
-import pixelstudios.addons.autopilot.ApChat;
-import pixelstudios.addons.autopilot.ApPageRunner;
-import pixelstudios.addons.autopilot.ApTools;
 import pixelstudios.addons.AddOns;
 import pixelstudios.store.Store;
 import pixelstudios.config.Config;
@@ -31,11 +31,11 @@ public final class ApPictureTools implements AddOns.Server, ApTools.Part {
 
     @Override public String summary(String name, Map<String, Object> a) { return name.equals("look_at_picture") ? "Looked at picture " + U.str(a, Keys.IMAGE_ID) : null; }
 
-    @Override public ApTools.Out run(ApChat.Ctx ctx, String name, Map<String, Object> a) throws IOException {
+    @Override public ApTools.Out run(ApCtx ctx, String name, Map<String, Object> a) throws IOException {
         return name.equals("look_at_picture") ? lookAt(ctx, U.str(a, Keys.IMAGE_ID), U.str(a, AutopilotKeys.QUESTION), U.str(a, Keys.VARIANT)) : ApTools.Out.err("No tool " + name);
     }
 
-    private static ApTools.Out lookAt(ApChat.Ctx ctx, String id, String question, String variant) {
+    private static ApTools.Out lookAt(ApCtx ctx, String id, String question, String variant) {
         Map<String, Object> img;
         synchronized (Store.LOCK) { img = Store.IMAGES.get(id); img = img == null ? null : new LinkedHashMap<>(img); }
         if (img == null) return ApTools.Out.err("No picture " + id + ". search_catalog finds them.");

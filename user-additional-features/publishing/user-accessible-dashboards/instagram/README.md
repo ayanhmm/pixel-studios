@@ -7,8 +7,10 @@ and stats.
 addon.json
 settings.txt                       Instagram's API addresses and Graph API version
 docs/CONNECT-INSTAGRAM.md          the step-by-step guide (⚙ ▾ → How to use → Connect Instagram)
-server/InstagramAddOn.java         the caption; project setting; adding and changing accounts; the guide
-server/Instagram.java              the Instagram Graph API: check, upload, stats
+server/InstagramAddOn.java         the entry: the caption; project setting
+server/web/, server/service/       adding and changing accounts, the guide; the Instagram Graph API (check, upload, stats)
+server/api/, server/validation/    the account service's interface; checks
+test/unit/                         unit tests
 page/instagram.js                  its parts of the pages
 ```
 

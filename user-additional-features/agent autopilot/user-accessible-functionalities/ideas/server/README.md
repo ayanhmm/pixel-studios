@@ -1,5 +1,21 @@
-# Auto-pilot: ideas: server
+# Auto-pilot: ideas
 
-The server part of the Auto-pilot: ideas add-on.
+Auto-pilot's "Ideas" tools: the Idea Board. Each is one studio route.
 
-- `ApIdeaTools.java`: Auto-pilot: ideas
+A folder taken away takes its tools with it: Auto-pilot isn't offered them, and Settings → Permissions lists the group under Not available.
+
+## Classes
+
+- `ApIdeaTools`: its tools are all studio routes (`ApTools.RoutePart`).
+
+## Depends on
+
+The add-on's `tools` package.
+
+## Used by
+
+Nothing imports it: the studio loads it from `../addon.json`, and Auto-pilot (`tools.ApToolOffering`) finds it as an `ApTools.Part`.
+
+## Tests
+
+In the add-on's `test/`: `AutopilotRouteTools.java`.

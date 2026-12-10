@@ -8,12 +8,12 @@ What can be asked about backups.
 
 ## Depends on
 
-Only `util` and `http` (the layout guard test checks this).
+`http`. An `api` package may use only `util` and `http`; the `layout_guard` test checks this.
 
 ## Used by
 
-`store.backup.service` (which does the work), `web.BackupRoutes` and `app.Main`.
+`store.backup.service`, `web`.
 
 ## Tests
 
-Through the API, in `src/test/java/pixelstudios/web/`.
+API tests: `src/test/java/pixelstudios/web/backup/` (group `backup`).

@@ -1,5 +1,21 @@
-# Auto-pilot: models on this Mac: server
+# Auto-pilot: models on this mac
 
-The server part of the Auto-pilot: models on this Mac add-on.
+Auto-pilot's "Models on this Mac" tools: start, stop, check and score with the models on this Mac. Each is one studio route.
 
-- `ApLocalModelTools.java`: Auto-pilot: models on this Mac
+A folder taken away takes its tools with it: Auto-pilot isn't offered them, and Settings → Permissions lists the group under Not available.
+
+## Classes
+
+- `ApLocalModelTools`: its tools are all studio routes (`ApTools.RoutePart`).
+
+## Depends on
+
+The add-on's `tools` package.
+
+## Used by
+
+Nothing imports it: the studio loads it from `../addon.json`, and Auto-pilot (`tools.ApToolOffering`) finds it as an `ApTools.Part`.
+
+## Tests
+
+In the add-on's `test/`: `AutopilotCatalog.java`.

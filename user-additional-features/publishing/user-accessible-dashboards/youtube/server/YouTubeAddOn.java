@@ -1,33 +1,34 @@
 package pixelstudios.addons.publishing.youtube;
 
 import pixelstudios.addons.publishing.api.PublishingKeys;
+import pixelstudios.addons.publishing.channel.Channel;
+import pixelstudios.addons.publishing.youtube.service.YouTube;
+import pixelstudios.addons.publishing.youtube.service.YouTubeAccountServiceImpl;
+import pixelstudios.addons.publishing.youtube.service.YouTubeSignIn;
+import pixelstudios.addons.publishing.youtube.validation.YouTubeSettingsValidator;
+import pixelstudios.addons.publishing.youtube.web.SignInPage;
+import pixelstudios.addons.publishing.youtube.web.YouTubeRoutes;
 import pixelstudios.util.Keys;
 import pixelstudios.store.Records;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
-import pixelstudios.addons.publishing.Publish;
 import pixelstudios.addons.AddOns;
-import pixelstudios.store.Accounts;
-import pixelstudios.store.Store;
 import pixelstudios.videos.Extras;
 import pixelstudios.videos.Model;
-import pixelstudios.config.Config;
 import pixelstudios.util.Net;
 import pixelstudios.util.U;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
- * Publishing to YouTube: its side of the publishing add-on ({@link Publish.Channel}), a video's title and settings, its
+ * Publishing to YouTube: its side of the publishing add-on ({@link Channel}), a video's title and settings, its
  * project settings, the Google app, signing channels in, and the page Google sends the browser back to.
  */
-public final class YouTubeAddOn implements AddOns.Server, Publish.Channel {
-    private static final List<String> PRIVACY = List.of("public", "unlisted", "private");
+public final class YouTubeAddOn implements AddOns.Server, Channel {
+    private final YouTubeRoutes routes = new YouTubeRoutes(new YouTubeAccountServiceImpl());
 
     @Override public String platform() { return "youtube"; }
 
@@ -67,7 +68,7 @@ public final class YouTubeAddOn implements AddOns.Server, Publish.Channel {
     }
 
     @Override public String recordError(Map<String, Object> body) {
-        return body.get(PublishingKeys.PRIVACY) != null && !PRIVACY.contains(U.str(body, PublishingKeys.PRIVACY)) ? "privacy must be public, unlisted or private" : null;
+        return YouTubeSettingsValidator.recordError(body);
     }
 
     // ------------------------------------------------------------ project settings
@@ -75,20 +76,18 @@ public final class YouTubeAddOn implements AddOns.Server, Publish.Channel {
     @Override public List<String> projectText() { return List.of("yt_title_template", "yt_description_template", "yt_tags"); }
 
     @Override public String projectError(Map<String, Object> body) {
-        return body.get(PublishingKeys.YT_PRIVACY) != null && !PRIVACY.contains(U.str(body, PublishingKeys.YT_PRIVACY)) ? "yt_privacy must be public, unlisted or private" : null;
+        return YouTubeSettingsValidator.projectError(body);
     }
 
     @Override public void importProject(Map<String, Object> in, Map<String, Object> b, BiConsumer<String, String> note) {
-        if (in.containsKey(PublishingKeys.YT_PRIVACY)) { if (PRIVACY.contains(U.str(in, PublishingKeys.YT_PRIVACY))) b.put(PublishingKeys.YT_PRIVACY, in.get(PublishingKeys.YT_PRIVACY)); else note.accept("yt_privacy", "yt_privacy must be public, unlisted or private: left out."); }
-        if (in.containsKey(PublishingKeys.YT_CATEGORY)) b.put(PublishingKeys.YT_CATEGORY, String.valueOf(in.get(PublishingKeys.YT_CATEGORY)));
-        for (String k : List.of("yt_made_for_kids", "yt_synthetic")) if (in.containsKey(k)) { if (in.get(k) instanceof Boolean) b.put(k, in.get(k)); else note.accept(k, k + " must be true or false: left out."); }
+        YouTubeSettingsValidator.importProject(in, b, note);
     }
 
     // ------------------------------------------------------------ accounts
     @Override public boolean connected(Map<String, Object> a) { return U.truthy(a, Keys.REFRESH_TOKEN); }
 
     @Override public void account(Map<String, Object> a, Map<String, Object> out) {
-        Publish.Channel.super.account(a, out);
+        Channel.super.account(a, out);
         out.put(Keys.CHANNEL_ID, U.str(a, Keys.CHANNEL_ID));
         out.put(Keys.CHANNEL_TITLE, U.str(a, Keys.CHANNEL_TITLE));
     }
@@ -136,56 +135,9 @@ public final class YouTubeAddOn implements AddOns.Server, Publish.Channel {
     @Override public String cantCancel() { return "It's already on YouTube, set to go public at that time. Change or cancel that in YouTube Studio."; }
 
     // ------------------------------------------------------------ its routes
-    @Override public Resp route(Req q) {
-        List<String> p = q.parts();
-        if (q.is("POST", "youtube", "client")) { synchronized (Store.LOCK) { return saveClient(q.body()); } }
-        // add a YouTube channel (or sign an existing one in again): returns Google's sign-in address
-        if (q.is("POST", "accounts", "youtube") || (q.method().equals("POST") && p.size() == 4
-                && p.get(0).equals("accounts") && p.get(1).equals("youtube") && p.get(3).equals("signin"))) {
-            String id = p.size() == 4 ? p.get(2) : null;
-            synchronized (Store.LOCK) {
-                if (id != null && Accounts.get(Keys.YOUTUBE, id) == null) return Resp.err(404, "No such YouTube channel.");
-                try { return Resp.ok(U.obj(PublishingKeys.AUTH_URL, YouTubeSignIn.authUrl(id, U.str(q.body(), Keys.NAME).strip()))); }
-                catch (Net.PubError e) { return Resp.err(400, e.getMessage()); }
-            }
-        }
-        return null;
-    }
-
-    private static Resp saveClient(Map<String, Object> body) {
-        String cid = U.str(body, Keys.CLIENT_ID).strip(), secret = U.str(body, Keys.CLIENT_SECRET).strip();
-        if (!cid.endsWith(".apps.googleusercontent.com"))
-            return Resp.err(400, "That doesn't look like a Google OAuth client ID (it ends in .apps.googleusercontent.com).");
-        Map<String, Object> c = YouTubeSignIn.client();
-        boolean changed = !U.str(c, Keys.CLIENT_ID).equals(cid);
-        if (changed) c = new LinkedHashMap<>();
-        c.put(Keys.CLIENT_ID, cid);
-        if (!secret.isEmpty()) c.put(Keys.CLIENT_SECRET, secret);
-        if (!U.truthy(c, Keys.CLIENT_SECRET)) return Resp.err(400, "Paste the app's client secret too.");
-        YouTubeSignIn.saveClient(c);
-        return Resp.ok(U.obj(Keys.OK, true, Keys.CHANGED, changed && !Accounts.list("youtube").isEmpty()));
-    }
+    @Override public Resp route(Req q) { return routes.route(q); }
 
     // ------------------------------------------------------------ back from Google
     /** Google sends the browser back here after YouTube sign-in. */
-    @Override public byte[] signInReturn(Map<String, String> q) {
-        if (q.containsKey(Keys.ERROR)) return page(false, "Google said: " + q.get(Keys.ERROR) + ". Nothing was changed.");
-        try {
-            Map<String, Object> acc = YouTubeSignIn.finishSignIn(q.get(Keys.STATE), q.getOrDefault(PublishingKeys.CODE, ""));
-            return page(true, "Signed in to the channel “" + U.str(acc, Keys.CHANNEL_TITLE) + "”.");
-        } catch (Net.PubError e) {
-            return page(false, e.getMessage());
-        }
-    }
-
-    private static byte[] page(boolean ok, String message) {
-        String msg = message.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
-        String home = Config.siteUrl() + "dash-youtube";   // back to the studio's own address (the sign-in returns to 127.0.0.1)
-        String back = ok ? "<script>setTimeout(() => location.href = '" + home + "', 1500)</script>" : "";
-        return ("<!doctype html><meta charset=utf-8><title>YouTube sign-in</title>"
-                + "<body style='font:15px -apple-system,sans-serif;background:#111316;color:#e8eaed;padding:40px'>"
-                + "<h2 style='color:" + (ok ? "#4fbf7a" : "#e5604f") + "'>" + (ok ? "YouTube connected" : "YouTube sign-in failed") + "</h2>"
-                + "<p>" + msg + "</p><p><a style='color:#6aa8ff' href='" + home + "'>Back to Pixel Studios</a></p>" + back)
-                .getBytes(StandardCharsets.UTF_8);
-    }
+    @Override public byte[] signInReturn(Map<String, String> q) { return SignInPage.answer(q); }
 }

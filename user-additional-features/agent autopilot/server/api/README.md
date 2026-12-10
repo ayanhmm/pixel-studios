@@ -1,0 +1,25 @@
+# Agent autopilot: what it offers
+
+The interfaces the routes call, and the names and fixed lists every layer shares.
+
+## Classes
+
+- `AutopilotService`: the page as a whole: state, settings, usage, page jobs.
+- `ProviderService`: the owner's AI providers and their keys.
+- `ChatService`: the chats.
+- `ScriptInboxService`: the script inbox.
+- `AgentGuideService`: the guide for AI agents.
+- `ToolGroup`: a permission group of tools, and the list of all of them.
+- `AutopilotKeys`: the names of the add-on's fields in saved JSON, requests and replies.
+
+## Depends on
+
+The studio's `http` only.
+
+## Used by
+
+Every other package of the add-on.
+
+## Tests
+
+Through the packages that use them.

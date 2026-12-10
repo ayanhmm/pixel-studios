@@ -4,14 +4,14 @@ Whether what is sent about a site can be kept.
 
 ## Classes
 
-- `SiteFormValidator`: whether a site can be added or changed; the plans a site may have.
+- `SiteFormValidator`: whether a site can be added or changed.
 - `WatermarkAreaValidator`: whether watermark areas can be kept.
-- `SiteTimingValidator`: whether a site's start and end marks and timed marks can be kept.
-- `SiteUsageValidator`: whether a site's limit and used count can be kept.
+- `SiteTimingValidator`: whether start, end and timed marks can be kept.
+- `SiteUsageValidator`: whether a limit and used count can be kept.
 
 ## Depends on
 
-`connections`, `connections.api`, `config`, `store`, `util`.
+`config`, `connections`, `connections.api`, `store`, `util`.
 
 ## Used by
 
@@ -19,4 +19,4 @@ Whether what is sent about a site can be kept.
 
 ## Tests
 
-`src/test/java/pixelstudios/web/connections/`.
+Unit tests: `src/test/java/pixelstudios/connections/validation/`. API tests: `src/test/java/pixelstudios/web/connections/`.

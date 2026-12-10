@@ -1,12 +1,12 @@
 package pixelstudios.addons.autopilot.creating;
 
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
-import pixelstudios.util.Keys;
-import pixelstudios.http.Resp;
-import pixelstudios.addons.autopilot.ApChat;
-import pixelstudios.addons.autopilot.ApTools;
+import pixelstudios.addons.autopilot.tools.ApCtx;
 import pixelstudios.addons.autopilot.tools.ApDocFixes;
 import pixelstudios.addons.autopilot.tools.ApResources;
+import pixelstudios.addons.autopilot.tools.ApTools;
+import pixelstudios.util.Keys;
+import pixelstudios.http.Resp;
 import pixelstudios.addons.AddOns;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
@@ -37,7 +37,7 @@ public final class ApCreateTools implements AddOns.Server, ApTools.Part {
         };
     }
 
-    @Override public ApTools.Out run(ApChat.Ctx ctx, String name, Map<String, Object> a) throws IOException {
+    @Override public ApTools.Out run(ApCtx ctx, String name, Map<String, Object> a) throws IOException {
         return switch (name) {
             case "create_video" -> createVideo(ctx, a);
             case "update_video" -> updateVideo(ctx, a);
@@ -64,7 +64,7 @@ public final class ApCreateTools implements AddOns.Server, ApTools.Part {
                 + " Fix the draft with write_video_document (draft_id + fix), then try again. Only if the owner asked for this, pass as_is: true.";
     }
 
-    private static ApTools.Out createVideo(ApChat.Ctx ctx, Map<String, Object> a) throws IOException {
+    private static ApTools.Out createVideo(ApCtx ctx, Map<String, Object> a) throws IOException {
         Map<String, Object> d = ctx.draft(U.str(a, AutopilotKeys.DRAFT_ID));
         if (d == null) return ApTools.Out.err("No draft " + U.str(a, AutopilotKeys.DRAFT_ID) + " in this chat.");
         Resp dry = ApTools.api("POST", U.obj(Keys.PROJECT_ID, U.str(a, Keys.PROJECT_ID), Keys.DOC, d), "reels", "import");
@@ -77,7 +77,7 @@ public final class ApCreateTools implements AddOns.Server, ApTools.Part {
                 U.obj(Keys.KIND, "video", Keys.ID, U.str(reel, Keys.ID), Keys.NAME, U.str(reel, Keys.TITLE), Keys.PROJECT, U.str(reel, Keys.PROJECT_ID), Keys.ACTION, "created"), null);
     }
 
-    private static ApTools.Out updateVideo(ApChat.Ctx ctx, Map<String, Object> a) throws IOException {
+    private static ApTools.Out updateVideo(ApCtx ctx, Map<String, Object> a) throws IOException {
         Map<String, Object> d = ctx.draft(U.str(a, AutopilotKeys.DRAFT_ID));
         if (d == null) return ApTools.Out.err("No draft " + U.str(a, AutopilotKeys.DRAFT_ID) + " in this chat.");
         String rid = U.str(a, Keys.VIDEO_ID), mode = U.str(a, Keys.MODE).equals("append") ? "append" : "update";

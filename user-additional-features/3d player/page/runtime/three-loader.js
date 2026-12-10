@@ -1,6 +1,6 @@
 // The 3D player's runtime (2026-12-03). A plain script with no link to the studio's page (static/js/): the studio's page
 // loads it for previews, and the studio's renderer gets a copy inside each scene that has a 3D character
-// (server/Player3dAddOn.java puts it there). It plays a .glb as a see-through canvas on top of the picture's poster:
+// (server/service/SceneEmbedderImpl.java puts it there). It plays a .glb as a see-through canvas on top of the picture's poster:
 //
 //   * every frame is a pure function of the time t (seek(t)): the same t gives the same picture, so renders are repeatable;
 //   * three.js (MIT, vendor/) is read from text and run from blob: addresses, so the same code works from the studio's

@@ -1,11 +1,11 @@
 package pixelstudios.addons.autopilot.characters3d;
 
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.addons.autopilot.tools.ApCtx;
+import pixelstudios.addons.autopilot.tools.ApRouteTools;
+import pixelstudios.addons.autopilot.tools.ApTools;
 import pixelstudios.util.Keys;
 import pixelstudios.http.Resp;
-import pixelstudios.addons.autopilot.ApChat;
-import pixelstudios.addons.autopilot.ApTools;
-import pixelstudios.addons.autopilot.tools.ApRouteTools;
 import pixelstudios.util.U;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -79,7 +79,7 @@ public final class ApCharacter3dTools extends ApTools.RoutePart {
         return bad.isEmpty() ? null : "Not in the builder's parts: " + bad + ". Use only what character_parts lists.";
     }
 
-    @Override public ApTools.Out run(ApChat.Ctx ctx, String name, Map<String, Object> a) throws IOException {
+    @Override public ApTools.Out run(ApCtx ctx, String name, Map<String, Object> a) throws IOException {
         if (name.equals("character_parts")) {
             // (2026-12-09, found testing: the hundreds of sliders came first, so the answer was cut into parts and the
             // clothes and hair ids were never read; models made up ids) the short lists first, the sliders after, compact

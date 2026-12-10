@@ -1,9 +1,9 @@
 package pixelstudios.addons.autopilot.building;
 
+import pixelstudios.addons.autopilot.tools.ApCtx;
+import pixelstudios.addons.autopilot.tools.ApTools;
 import pixelstudios.util.Keys;
 import pixelstudios.http.Resp;
-import pixelstudios.addons.autopilot.ApChat;
-import pixelstudios.addons.autopilot.ApTools;
 import pixelstudios.util.U;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -30,7 +30,7 @@ public final class ApBuildTools extends ApTools.RoutePart {
 
     @Override public String summary(String name, Map<String, Object> a) { return name.equals("build_video") ? "Asked to build video " + U.str(a, Keys.VIDEO_ID) : super.summary(name, a); }
 
-    @Override public ApTools.Out run(ApChat.Ctx ctx, String name, Map<String, Object> a) throws IOException {
+    @Override public ApTools.Out run(ApCtx ctx, String name, Map<String, Object> a) throws IOException {
         if (!name.equals("build_video")) return super.run(ctx, name, a);
         String rid = U.str(a, Keys.VIDEO_ID);
         Resp r = ApTools.api("GET", null, "reels", rid);

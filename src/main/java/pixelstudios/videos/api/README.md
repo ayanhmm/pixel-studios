@@ -1,28 +1,26 @@
-# What the videos package offers to others
+# What videos offer
 
-Interfaces and request records of videos.
+The interfaces and request records of videos.
 
 ## Classes
 
-- `ClipViews`: a scene as the page is told about it.
-- `VideoService`: making, changing and removing videos.
-- `ClipService`: a video's list of clips (add, order, sound times, build, reveal, mark as posted).
-- `SceneService`: one scene (find, edit, delete, duplicate).
-- `ClipVideoService`: a scene's own video file.
-- `ThumbnailService`, `CaptionService`: a video's thumbnail, and its captioned version.
+- `VideoService`: make, change and remove videos.
+- `ClipService`, `SceneService`, `ClipVideoService`: a video's list of clips, one scene, a scene's own video file.
+- `ThumbnailService`, `CaptionService`, `CaptionLibraryService`: thumbnail, captioned version, caption and hashtag library.
 - `BuildQueueService`: the build queue as the page sees it.
 - `SceneRenderService`: making a scene and its voice on this Mac.
+- `ClipViews`: a scene as the page is told about it, for code outside `videos`.
 - `ProgressReport`: what the page says about a video it is getting ready to build.
-- `CaptionLibraryService`: the caption and hashtag library.
+- `VideoKeys`: names of the saved and sent fields only `videos` uses.
 
 ## Depends on
 
-Only `util` and `http` (the layout guard test checks this).
+`http`, `util`. An `api` package may use only `util` and `http`; the `layout_guard` test checks this.
 
 ## Used by
 
-`voices` (through `VoicesNeeds`), `videos.validation`, `videos.service` and `web`.
+`videos`, `videos.service`, `videos.validation`, `voices`, `web`. `voices` gets its `ClipViews` through `voices.VoicesNeeds`, which `app.Main` fills in.
 
 ## Tests
 
-`src/test/java/pixelstudios/web/voices/` and `src/test/java/pixelstudios/web/builds/`.
+No tests of its own (interfaces and records). Covered by `src/test/java/pixelstudios/web/videos/` and `src/test/java/pixelstudios/web/builds/` and `src/test/java/pixelstudios/web/voices/`.

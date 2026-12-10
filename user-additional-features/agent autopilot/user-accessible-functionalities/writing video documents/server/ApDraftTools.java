@@ -1,11 +1,11 @@
 package pixelstudios.addons.autopilot.drafts;
 
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.addons.autopilot.tools.ApCtx;
+import pixelstudios.addons.autopilot.tools.ApResources;
+import pixelstudios.addons.autopilot.tools.ApTools;
 import pixelstudios.util.Keys;
 import pixelstudios.http.Resp;
-import pixelstudios.addons.autopilot.ApChat;
-import pixelstudios.addons.autopilot.ApTools;
-import pixelstudios.addons.autopilot.tools.ApResources;
 import pixelstudios.addons.AddOns;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
@@ -35,7 +35,7 @@ public final class ApDraftTools implements AddOns.Server, ApTools.Part {
         };
     }
 
-    @Override public ApTools.Out run(ApChat.Ctx ctx, String name, Map<String, Object> a) throws IOException {
+    @Override public ApTools.Out run(ApCtx ctx, String name, Map<String, Object> a) throws IOException {
         return switch (name) {
             case "write_video_document" -> ctx.writeDocument(a);
             case "check_video_document" -> check(ctx, a);
@@ -47,7 +47,7 @@ public final class ApDraftTools implements AddOns.Server, ApTools.Part {
         };
     }
 
-    private static ApTools.Out check(ApChat.Ctx ctx, Map<String, Object> a) throws IOException {
+    private static ApTools.Out check(ApCtx ctx, Map<String, Object> a) throws IOException {
         Map<String, Object> d = ctx.draft(U.str(a, AutopilotKeys.DRAFT_ID));
         if (d == null) return ApTools.Out.err("No draft " + U.str(a, AutopilotKeys.DRAFT_ID) + " in this chat.");
         Resp r = !U.str(a, Keys.VIDEO_ID).isBlank() ? ApTools.api("POST", U.obj(Keys.DOC, d), "reels", U.str(a, Keys.VIDEO_ID), "import")

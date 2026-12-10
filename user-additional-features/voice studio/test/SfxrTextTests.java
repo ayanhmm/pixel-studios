@@ -77,6 +77,6 @@ final class SfxrTextTests {
         for (String part : List.of("async function sfxrMaker(", "voice-studio/sfxr/render", "voice-studio/sfxr/save", "sf-hear", "vsp-sfxr", "sfxr: sfxrMaker"))
             check(vs.contains(part), part);
         check(Api.pageSource().contains("au-sfxr"));
-        check(Text.read(Env.ROOT.resolve("user-additional-features/voice studio/server/VoiceStudio.java")).contains("SfxrSounds"));
+        check(Text.read(Env.ROOT.resolve("user-additional-features/voice studio/server/web/VoiceStudioRoutes.java")).contains("SfxrRoutes"));
     }
 }

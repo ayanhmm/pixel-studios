@@ -58,6 +58,36 @@ public final class Sources {
         return all;
     }
 
+    /** Every Java file of the add-ons' server parts. {@code declared} is its package; {@code folder} is what its folders
+     *  under server/ say the package ends in. */
+    public static List<Source> addOns() throws IOException {
+        List<Source> all = new ArrayList<>();
+        for (String path : live().keySet()) {
+            int at = path.indexOf("/server/");
+            if (!path.startsWith("user-additional-features/") || !path.endsWith(".java") || at < 0 || path.contains("/test/")) continue;
+            String text = Files.readString(Env.ROOT.resolve(path));
+            Matcher m = DECLARED.matcher(text);
+            String inside = path.substring(at + "/server/".length());
+            String folder = inside.contains("/") ? inside.substring(0, inside.lastIndexOf('/')).replace('/', '.') : "";
+            all.add(new Source(path, m.find() ? m.group(1) : "", folder, uses(text)));
+        }
+        return all;
+    }
+
+    /** The add-on a file belongs to: its folder right under user-additional-features/ (its features count as part of it). */
+    public static String addOnOf(Source s) { return s.path().split("/")[1]; }
+
+    /** Folders holding Java files, the studio's, the add-ons' and the tests', that have no README.md. */
+    public static List<String> withoutReadme() throws IOException {
+        Set<String> missing = new TreeSet<>();
+        for (String path : live().keySet()) {
+            if (!path.endsWith(".java")) continue;
+            String folder = path.substring(0, path.lastIndexOf('/'));
+            if (!Files.exists(Env.ROOT.resolve(folder).resolve("README.md"))) missing.add(folder);
+        }
+        return new ArrayList<>(missing);
+    }
+
     /** Storage paths worked out in code: Layout.dir and Store's path methods, which only store may call. */
     private static final Pattern STORAGE = Pattern.compile("\\bLayout\\.dir\\(|\\bStore\\.(settingsPath|projectPath|layoutPath|customSitePath|siteMarksPath|"
             + "reelDir|downloadsDir|clipPath|publishPath|udRel|ud)\\(|\\bStore::udRel\\b");

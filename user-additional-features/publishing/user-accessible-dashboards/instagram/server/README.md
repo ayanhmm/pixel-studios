@@ -1,6 +1,19 @@
 # Publishing to Instagram: server
 
-The server part of the Publishing to Instagram add-on.
+Instagram's side of publishing. Delete the platform's folder and the rest keeps working.
 
-- `Instagram.java`: Instagram Reels through the official Graph API (Instagram API with Facebook Login), resumable upload
-- `InstagramAddOn.java`: Publishing to Instagram: its side of the publishing add-on (Publish.Channel), its caption, its account fields, adding or changing an account
+## Classes
+
+- `InstagramAddOn`: the add-on's entry and its side of publishing: the caption, what can be a Reel, what the page sees of an account.
+
+## Depends on
+
+`service`, `validation`, `web`, publishing's `api` and `channel`, and the studio's `addons`, `config`, `http`, `store`, `util`, `videos`.
+
+## Used by
+
+The studio's add-on loader (named in `addon.json`); publishing, as a `Channel`.
+
+## Tests
+
+`src/test/java/pixelstudios/web/publishing/` (through the running studio).

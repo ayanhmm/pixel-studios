@@ -7,7 +7,7 @@
 // voice can run on past its scene's cut into the next), faded (drag the dots at its top corners), sped up or slowed down,
 // and turned up or down; a scene's own sound can be detached to move or trim it on its own (J and L cuts). Ayan's
 // choices: edits are a separate edit list (the scenes never change), exporting makes the edited video the Final video
-// (the compiled one is kept), and on its own it edits any files. The server exports with ffmpeg (FilmEditor.java).
+// (the compiled one is kept), and on its own it edits any files. The server exports with ffmpeg (server/).
 const FE = { ctx: null, doc: null, scenes: {}, urls: {}, catalog: {}, space: "", notes: [], post: null, compiled: null, saved: false,
   hist: [], fut: [], sel: new Set(), t: 0, playing: false, zoom: 60, snap: true, saveT: 0, saving: false, dirty: false, root: null,
   els: new Map(), raf: 0, clip: null, binTab: "scenes", busy: "", menu: null };

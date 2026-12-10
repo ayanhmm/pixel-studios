@@ -1,10 +1,10 @@
 package pixelstudios.addons.autopilot.guides;
 
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
-import pixelstudios.util.Keys;
-import pixelstudios.addons.autopilot.ApChat;
-import pixelstudios.addons.autopilot.ApTools;
+import pixelstudios.addons.autopilot.tools.ApCtx;
 import pixelstudios.addons.autopilot.tools.ApResources;
+import pixelstudios.addons.autopilot.tools.ApTools;
+import pixelstudios.util.Keys;
 import pixelstudios.addons.AddOns;
 import pixelstudios.util.U;
 import java.io.IOException;
@@ -35,7 +35,7 @@ public final class ApGuideTools implements AddOns.Server, ApTools.Part {
         };
     }
 
-    @Override public ApTools.Out run(ApChat.Ctx ctx, String name, Map<String, Object> a) throws IOException {
+    @Override public ApTools.Out run(ApCtx ctx, String name, Map<String, Object> a) throws IOException {
         return switch (name) {
             case "list_guides" -> listGuides();
             case "read_guide" -> { String t = ApResources.guideText(U.str(a, Keys.NAME)); yield t == null ? ApTools.Out.err("No guide " + U.str(a, Keys.NAME) + ". list_guides lists them.") : ApTools.Out.ok(ApTools.part(t, a)); }

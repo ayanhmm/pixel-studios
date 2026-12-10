@@ -1,5 +1,22 @@
 # Stand-in websites
 
-Small servers that behave the way the real sites' documents describe, so no test goes outside: Instagram, Google and
-YouTube, Openverse, Wikimedia Commons, LottieFiles. `StandIn` is what they share; `Mock` records what Instagram and
-Google saw and lets a test make them misbehave.
+Small local servers that behave the way the real sites' documents describe, so no test goes outside.
+
+## Classes
+
+- `StandIn`: what they share.
+- `FakeInstagram`, `FakeGoogle`: Instagram, and Google sign-in with YouTube.
+- `FakeOpenverse`, `FakeCommons`, `FakeLottie`: Openverse, Wikimedia Commons, LottieFiles.
+- `Mock`: records what Instagram and Google saw, and lets a test make them misbehave.
+
+## Depends on
+
+`testsupport.helpers`.
+
+## Used by
+
+`testsupport.helpers`, `testsupport.runner`, `web.basics`, `web.catalog`, `web.publishing`. The add-ons' tests (`addontests.*`, in `user-additional-features/<name>/test/`).
+
+## Tests
+
+No tests of its own.

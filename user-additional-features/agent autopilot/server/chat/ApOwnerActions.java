@@ -1,9 +1,11 @@
 package pixelstudios.addons.autopilot.chat;
 
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
-import pixelstudios.util.Keys;
-import pixelstudios.addons.autopilot.ApData;
+import pixelstudios.addons.autopilot.dao.ApData;
+import pixelstudios.addons.autopilot.dao.ChatDao;
 import pixelstudios.addons.autopilot.tools.ApToolOffering;
+import static pixelstudios.addons.autopilot.chat.ApChat.*;
+import pixelstudios.util.Keys;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
 import java.nio.file.Files;
@@ -11,19 +13,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import pixelstudios.addons.autopilot.ApTools.*;
-import pixelstudios.addons.autopilot.ApChat.*;
-import static pixelstudios.addons.autopilot.ApTools.*;
-import static pixelstudios.addons.autopilot.ApChat.*;
-import static pixelstudios.addons.autopilot.tools.ApRouteTools.*;
-import static pixelstudios.addons.autopilot.tools.ApToolOffering.*;
-import static pixelstudios.addons.autopilot.tools.ApResources.*;
-import static pixelstudios.addons.autopilot.tools.ApDocFixes.*;
-import static pixelstudios.addons.autopilot.chat.ApPrompt.*;
-import static pixelstudios.addons.autopilot.chat.ApWriteDocument.*;
-import static pixelstudios.addons.autopilot.chat.ApSpending.*;
-import static pixelstudios.addons.autopilot.chat.ApTurn.*;
-import static pixelstudios.addons.autopilot.chat.ApPageJobs.*;
 
 /** Auto-pilot: what the owner does to a chat: start, send, stop, continue, answer an approval. */
 public final class ApOwnerActions {
@@ -33,7 +22,7 @@ public final class ApOwnerActions {
     public static Map<String, Object> create(String text) {
         synchronized (ApData.LOCK) {
             String id;
-            do id = "ch-" + U.hex(3); while (Files.exists(file(id)));
+            do id = "ch-" + U.hex(3); while (Files.exists(ChatDao.file(id)));
             Map<String, Object> c = U.obj(Keys.ID, id, Keys.TITLE, U.cut(text.strip().replaceAll("\\s+", " "), 60), Keys.CREATED, U.stamp(), Keys.STATE, "idle", Keys.STATUS, "",
                     AutopilotKeys.MESSAGES, new ArrayList<>(), Keys.LOG, new ArrayList<>(), AutopilotKeys.LOG_N, 0L, AutopilotKeys.APPROVALS, new ArrayList<>(), AutopilotKeys.PENDING, new ArrayList<>(), Keys.ALLOW, new ArrayList<>(),
                     AutopilotKeys.DRAFTS, new LinkedHashMap<>(), AutopilotKeys.SNAPSHOTS, new LinkedHashMap<>(), Keys.MADE, new ArrayList<>(), AutopilotKeys.USAGE, U.obj(AutopilotKeys.TOKENS_IN, 0L, AutopilotKeys.TOKENS_OUT, 0L, AutopilotKeys.COST, 0.0),

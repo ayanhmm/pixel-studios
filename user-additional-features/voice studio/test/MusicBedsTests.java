@@ -82,6 +82,6 @@ final class MusicBedsTests {
             check(vs.contains(part), part);
         String app = Api.pageSource();
         check(app.contains("[\"music\", \"🎼 Music bed\"]") && app.contains("au-bed"));
-        check(Text.read(Env.ROOT.resolve("user-additional-features/voice studio/server/VoiceStudio.java")).contains("MusicBeds"));
+        check(Text.read(Env.ROOT.resolve("user-additional-features/voice studio/server/web/VoiceStudioRoutes.java")).contains("MusicBedRoutes"));
     }
 }

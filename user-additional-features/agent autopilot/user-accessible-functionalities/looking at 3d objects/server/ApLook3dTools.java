@@ -1,9 +1,9 @@
 package pixelstudios.addons.autopilot.looking3d;
 
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.addons.autopilot.tools.ApCtx;
+import pixelstudios.addons.autopilot.tools.ApTools;
 import pixelstudios.util.Keys;
-import pixelstudios.addons.autopilot.ApChat;
-import pixelstudios.addons.autopilot.ApTools;
 import pixelstudios.addons.AddOns;
 import pixelstudios.ai.LocalModels;
 import pixelstudios.store.Store;
@@ -28,7 +28,7 @@ public final class ApLook3dTools implements AddOns.Server, ApTools.Part {
     @Override public List<ApTools.Tool> tools() { return TOOLS; }
     @Override public String summary(String name, Map<String, Object> a) { return name.equals("look_at_3d_object") ? "Looked at the 3D object " + U.str(a, Keys.IMAGE_ID) : null; }
 
-    @Override public ApTools.Out run(ApChat.Ctx ctx, String name, Map<String, Object> a) throws IOException {
+    @Override public ApTools.Out run(ApCtx ctx, String name, Map<String, Object> a) throws IOException {
         if (!name.equals("look_at_3d_object")) return ApTools.Out.err("No tool " + name);
         String id = U.str(a, Keys.IMAGE_ID), views = U.str(a, Keys.VIEWS).isBlank() ? "front,right,back,top" : U.str(a, Keys.VIEWS).replace(" ", "");
         String what;

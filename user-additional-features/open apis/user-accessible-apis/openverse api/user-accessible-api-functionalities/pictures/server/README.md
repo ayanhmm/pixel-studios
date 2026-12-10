@@ -1,6 +1,20 @@
 # Openverse pictures: server
 
-The server part of the Openverse pictures add-on.
+Search and save Openverse pictures. Two classes, so no layers of its own.
 
-- `OpenversePictures.java`: Openverse pictures
-- `OpenversePicturesAddOn.java`: The Openverse pictures open API: its routes, and what Generate fetches from it
+## Classes
+
+- `OpenversePicturesAddOn`: the entry: its routes, and what Generate fetches from it.
+- `OpenversePictures`: searching, and saving a picture into Catalog → Images.
+
+## Depends on
+
+The Openverse API folder, `openapis.api`, and the studio's `addons`, `catalog`, `http`, `store`, `store.dao`, `util`, `web`.
+
+## Used by
+
+The studio's add-on loader (named in `addon.json`).
+
+## Tests
+
+The open API groups of the running studio (`src/test/java/pixelstudios/web/`), and `open apis/test/OpenApiAloneChecks.java` (each folder can go on its own).

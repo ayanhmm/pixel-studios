@@ -1,6 +1,6 @@
 package pixelstudios.addons.autopilot.watermarks;
 
-import pixelstudios.addons.autopilot.ApTools;
+import pixelstudios.addons.autopilot.tools.ApTools;
 import java.util.List;
 
 /**

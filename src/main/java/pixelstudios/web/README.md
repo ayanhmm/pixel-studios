@@ -1,10 +1,10 @@
-# The web side: requests in, answers out.
+# The web side: requests in, answers out
 
-A request goes `HttpDoor` (who may ask, reading the body) → `RequestExecutor` (checks, timing, one error reply) → `Api`
-(what is answered while a build holds the lock) → the routes. Routes read the request, call into the other packages and
-reply; nothing outside this package depends on them except `app.Main` and add-ons.
+Takes each request, finds the route for it, and replies. A request goes `HttpDoor` (who may ask, reading the body) → `RequestExecutor` (checks, timing, one error reply) → `Api` (what is answered while a build holds the lock) → the routes.
 
-| File | What it does |
+## Classes
+
+| Class | What it does |
 |---|---|
 | `HttpDoor` | Takes each web request. |
 | `FileServing` | The page's files and the few kinds of user file the browser may read. |
@@ -12,23 +12,33 @@ reply; nothing outside this package depends on them except `app.Main` and add-on
 | `RequestExecutor` | The one way into the API, for the browser and for add-ons. |
 | `Api` | Sends a request on, in the order that keeps slow work outside the lock. |
 | `StudioRoutes` | Routes that run under the lock; hands each area to its routes below. |
-| `ProjectRoutes`, `ReelRoutes`, `BinRoutes` | Projects, videos, and what was deleted. |
-| `MediaRoutes`, `VariantRoutes`, `MovementRoutes` | The Catalog's pictures and sounds, variants, movements. They only pick the service (`catalog.api`) that does the work. |
-| `TemplateRoutes`, `SiteRoutes`, `SiteExtraRoutes` | Scene templates; outside sites; a site's limit, usage, icon and Test. |
-| `CardRoutes`, `CatalogVideoRoutes`, `PoseRoutes`, `AspectRoutes` | Video cards, the Catalog's videos, poses, movable aspects. |
-| `InstructionRoutes`, `CardLibraryRoutes` | User's instructions, and the routes its three libraries of cards share. |
-| `BackupRoutes` | Backups. |
-| `ClipRoutes`, `ThumbRoutes`, `CaptionRoutes` | A video's clips, thumbnail and captioned version. |
-| `BuildRoutes` | The build queue (asked from `Api`, outside the lock). |
-| `StoryRoutes`, `ToProjectRoutes` | A story's characters, places and things; a video's card moved to its project. |
-| `CaptionLibraryRoutes` | The caption and hashtag library. |
-| `ImportRoutes` | A video or a project in from JSON, and a video out. |
-| `IdeaRoutes`, `ReviewRoutes` | The Idea Board, and a video's reviews. |
-| `CutoutRoutes`, `ScoreRoutes`, `GenerateRoutes` | Remove background, Accuracy score, a card's file from a prompt: outside the lock. |
 | `NetworkRoutes` | The last routes asked, outside the lock: scenes, add-ons, local models. |
-| `SceneRoutes`, `LocalModelRoutes` | Making a scene and its voice, and locally hosted models. |
 | `ApiState` | What the page reads about the whole studio. |
+| `ProjectRoutes`, `ToProjectRoutes`, `StoryRoutes` | Projects; a video's card moved to its project; a story's characters, places and things. |
+| `ReelRoutes`, `ClipRoutes`, `ThumbRoutes`, `CaptionRoutes`, `CaptionLibraryRoutes` | Videos, their clips, thumbnail, captioned version, and the caption library. |
+| `BuildRoutes` | The build queue (outside the lock). |
+| `MediaRoutes`, `VariantRoutes`, `CatalogVideoRoutes`, `CardRoutes` | The Catalog's pictures and sounds, variants, videos, video cards. |
+| `MovementRoutes`, `PoseRoutes`, `AspectRoutes`, `TemplateRoutes` | Movements, poses, movable aspects, scene templates. |
+| `InstructionRoutes`, `CardLibraryRoutes` | User's instructions, and what its three card libraries share. |
+| `SiteRoutes`, `SiteExtraRoutes` | The owner's own sites; a site's limit, usage, icon and Test. |
+| `ImportRoutes`, `BackupRoutes`, `BinRoutes` | Import and export, backups, Recently deleted. |
+| `IdeaRoutes`, `ReviewRoutes` | The Idea Board, a video's reviews. |
+| `CutoutRoutes`, `ScoreRoutes`, `GenerateRoutes` | Remove background, accuracy score, a file from a prompt (outside the lock). |
+| `SceneRoutes`, `LocalModelRoutes` | Making a scene and its voice; locally hosted models. |
 
-Every request is matched here and handled by a service; the layout guard fails on a route method anywhere else.
-One exception: `addons.AddOns.route` and `openApi` stay in `addons`, because that is the point where add-ons plug their
-own routes in. Add-ons keep their own routes in their own folders.
+## Depends on
+
+`addons`, `ai`, `ai.api`, `bin.api`, `catalog`, `catalog.api`, `config`, `connections`, `connections.api`, `http`, `imports.api`, `instructions`, `instructions.api`, `projects`, `projects.api`, `scenes`, `store`, `store.backup.api`, `store.dao`, `templates`, `templates.api`, `util`, `videos`, `videos.api`, `videos.validation`, `voices`.
+
+## Used by
+
+`app`. Add-ons: `addons.autopilot`, `addons.drawingdesk`, `addons.openapis`.
+
+## Tests
+
+No unit tests of its own. The API tests are all in `src/test/java/pixelstudios/web/<area>/`: `src/test/java/pixelstudios/web/addons/`, `src/test/java/pixelstudios/web/backup/`, `src/test/java/pixelstudios/web/basics/`, `src/test/java/pixelstudios/web/builds/`, `src/test/java/pixelstudios/web/catalog/`, `src/test/java/pixelstudios/web/connections/`, `src/test/java/pixelstudios/web/imports/`, `src/test/java/pixelstudios/web/instructions/`, `src/test/java/pixelstudios/web/projects/`, `src/test/java/pixelstudios/web/publishing/`, `src/test/java/pixelstudios/web/scenes/`, `src/test/java/pixelstudios/web/templates/`, `src/test/java/pixelstudios/web/videos/`, `src/test/java/pixelstudios/web/voices/`.
+
+## Rules
+
+- Routes read the request, call into other packages (mostly a service behind an `api` interface; `app.Main` supplies it) and reply. A few small things, such as saving the general settings in `StudioRoutes`, are done in the route itself.
+- Requests are routed only here. The `layout_guard` test fails on a route method anywhere else, except in `addons`, where add-ons plug in their own routes (`addons.AddOns.route` and `openApi`).

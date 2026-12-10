@@ -1,4 +1,6 @@
-# Checks of what is sent to the AI package
+# Checks for the AI package
+
+Checks of what is sent to the AI package before it is saved.
 
 ## Classes
 
@@ -14,4 +16,4 @@
 
 ## Tests
 
-`src/test/java/pixelstudios/web/`: the reviews group.
+No unit tests of its own. Checked through the API in `src/test/java/pixelstudios/web/videos/` (`VideoReviewsTests`).

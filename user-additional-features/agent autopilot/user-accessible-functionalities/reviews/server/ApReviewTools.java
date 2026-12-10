@@ -1,10 +1,10 @@
 package pixelstudios.addons.autopilot.reviews;
 
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.addons.autopilot.tools.ApCtx;
+import pixelstudios.addons.autopilot.tools.ApTools;
 import pixelstudios.util.Keys;
 import pixelstudios.http.Resp;
-import pixelstudios.addons.autopilot.ApChat;
-import pixelstudios.addons.autopilot.ApTools;
 import pixelstudios.util.U;
 import java.io.IOException;
 import java.util.List;
@@ -41,7 +41,7 @@ public final class ApReviewTools extends ApTools.RoutePart {
         };
     }
 
-    @Override public ApTools.Out run(ApChat.Ctx ctx, String name, Map<String, Object> a) throws IOException {
+    @Override public ApTools.Out run(ApCtx ctx, String name, Map<String, Object> a) throws IOException {
         if (!name.equals("pick_review") && !name.equals("comment_on_review")) {
             if (name.equals("list_reviews") && "0".equals(U.str(a, Keys.OPEN))) a.put(Keys.OPEN, "");
             else if (name.equals("list_reviews")) a.put(Keys.OPEN, "1");

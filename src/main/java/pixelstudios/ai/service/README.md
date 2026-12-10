@@ -1,11 +1,11 @@
-# What is done for the AI routes
+# What the AI routes do
 
 The work behind each interface in `ai.api`.
 
 ## Classes
 
-- `CutoutServiceImpl`: Remove background.
-- `ScoreServiceImpl`: Accuracy score.
+- `CutoutServiceImpl`: remove background.
+- `ScoreServiceImpl`: accuracy score.
 - `GenerateServiceImpl`: a card's file got from a prompt.
 - `ReviewServiceImpl`: a video's reviews and their comments.
 - `IdeaServiceImpl`: ideas and their pictures.
@@ -13,12 +13,12 @@ The work behind each interface in `ai.api`.
 
 ## Depends on
 
-`ai`, `ai.api`, `ai.validation`, `catalog`, `store`, `store.dao`, `config`, `http`, `util`.
+`ai`, `ai.api`, `ai.validation`, `catalog`, `config`, `http`, `store`, `store.dao`, `util`.
 
 ## Used by
 
-`app.Main` (which gives each to its routes in `web`).
+`app`. `app.Main` gives each service to its routes in `web`.
 
 ## Tests
 
-`src/test/java/pixelstudios/web/`: the groups for cut-outs, scores, generating, reviews, ideas and local models.
+`src/test/java/pixelstudios/web/catalog/` (`GenerateTests`, `IdeasTests`, `MediaDetailsTests` for background removal and scores), `src/test/java/pixelstudios/web/videos/` (`VideoReviewsTests`) and `src/test/java/pixelstudios/web/connections/` (`LocalModelsTests` and the other `Local…Tests`).

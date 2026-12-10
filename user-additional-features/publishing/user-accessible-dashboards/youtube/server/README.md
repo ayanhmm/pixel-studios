@@ -1,7 +1,19 @@
 # Publishing to YouTube: server
 
-The server part of the Publishing to YouTube add-on.
+YouTube's side of publishing. Delete the platform's folder and the rest keeps working.
 
-- `YouTube.java`: YouTube through the YouTube Data API v3: Google sign-in ("Desktop app" OAuth with PKCE) once per channel, all channels sharing one Google Cloud app
-- `YouTubeAddOn.java`: Publishing to YouTube: its side of the publishing add-on (Publish.Channel), a video's title and settings, its project settings, the Google app
-- `YouTubeSignIn.java`: Signing in to YouTube with Google, and calling it as the signed-in account
+## Classes
+
+- `YouTubeAddOn`: the add-on's entry and its side of publishing: title, description and settings, project settings, the thumbnail.
+
+## Depends on
+
+`service`, `validation`, `web`, publishing's `api` and `channel`, and the studio's `addons`, `http`, `store`, `util`, `videos`.
+
+## Used by
+
+The studio's add-on loader (named in `addon.json`); publishing, as a `Channel`.
+
+## Tests
+
+`src/test/java/pixelstudios/web/publishing/` (through the running studio).

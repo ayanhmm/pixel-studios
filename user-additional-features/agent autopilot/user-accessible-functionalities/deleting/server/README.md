@@ -1,5 +1,21 @@
-# Auto-pilot: deleting: server
+# Auto-pilot: deleting
 
-The server part of the Auto-pilot: deleting add-on.
+Auto-pilot's "Deleting" tools: videos, scenes, cards, pictures and the rest. They go to Recently deleted, never away for good.
 
-- `ApDeleteTools.java`: Auto-pilot: deleting
+A folder taken away takes its tools with it: Auto-pilot isn't offered them, and Settings → Permissions lists the group under Not available.
+
+## Classes
+
+- `ApDeleteTools`: its tools are all studio routes (`ApTools.RoutePart`).
+
+## Depends on
+
+The add-on's `tools` package; the studio's `http`, `util`.
+
+## Used by
+
+Nothing imports it: the studio loads it from `../addon.json`, and Auto-pilot (`tools.ApToolOffering`) finds it as an `ApTools.Part`.
+
+## Tests
+
+In the add-on's `test/`: `AutopilotBuild.java`, `AutopilotMissingGroupTests.java`, `AutopilotRouteTools.java`.

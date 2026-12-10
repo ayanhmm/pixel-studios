@@ -1,6 +1,20 @@
 # Wikimedia Commons videos: server
 
-The server part of the Wikimedia Commons videos add-on.
+Search and save Commons videos. Two classes, so no layers of its own.
 
-- `CommonsVideos.java`: Saving a Wikimedia Commons video into Catalog → Videos (POST /api/videos/commons)
-- `CommonsVideosAddOn.java`: The Wikimedia Commons videos open API: its routes, and what Generate fetches from it
+## Classes
+
+- `CommonsVideosAddOn`: the entry: its routes, and what Generate fetches from it.
+- `CommonsVideos`: saving a video into Catalog → Videos (POST /api/videos/commons).
+
+## Depends on
+
+The Commons API folder, `openapis.api`, and the studio's `addons`, `catalog`, `http`, `store`, `util`, `web`.
+
+## Used by
+
+The studio's add-on loader (named in `addon.json`).
+
+## Tests
+
+The open API groups of the running studio (`src/test/java/pixelstudios/web/`), and `open apis/test/OpenApiAloneChecks.java` (each folder can go on its own).

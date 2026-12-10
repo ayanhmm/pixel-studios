@@ -1,12 +1,26 @@
-# Tests: voice studio (user-additional-features/voice studio/test)
+# Tests: voice studio
 
-The tests of one add-on.
+The add-on's tests through the running studio. Its unit tests are in `unit/`.
 
-- `AbcTunesTests.java`: groups `abc_tunes`
-- `MusicBedsTests.java`: groups `music_beds`
-- `OwnStudioVoicesTests.java`: groups `voice_studio_own_voices`
-- `SfxrTextTests.java`: groups `sfxr_text`
-- `SoundRecipesTests.java`: groups `sound_recipes`
-- `VoiceStudioGroups.java`: registers this folder's groups
-- `VoiceStudioTests.java`: groups `voice_studio`
-- `VoiceTuneChecks.java`: Part of the voice_studio group: autotune, the key found from a take, and a voice edited from a Catalog audio
+## Classes
+
+- `AbcTunesTests`: group `abc_tunes`.
+- `MusicBedsTests`: group `music_beds`.
+- `OwnStudioVoicesTests`: group `voice_studio_own_voices`.
+- `SfxrTextTests`: group `sfxr_text`.
+- `SoundRecipesTests`: group `sound_recipes`.
+- `VoiceStudioTests`: group `voice_studio`.
+- `VoiceTuneChecks`: part of `voice_studio`: autotune, the key found from a take, a voice edited from a Catalog audio.
+- `VoiceStudioGroups`: registers this folder's groups.
+
+## Depends on
+
+The studio's test helpers (`testsupport.helpers`, `pixelstudios.web.addons`).
+
+## Used by
+
+The test runner.
+
+## Tests
+
+These are the tests.

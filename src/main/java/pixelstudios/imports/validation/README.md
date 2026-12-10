@@ -1,14 +1,14 @@
 # Checks of what is sent to be imported
 
-Whether what is sent as a document is one; each gives the document, or the reply that says what's wrong.
+Whether what was sent really is a document. It gives back the document, or the reply that says what is wrong.
 
 ## Classes
 
-- `ImportDocValidator`: a video's or a project's document, as an object or as pasted text.
+- `ImportDocValidator`: a video's or project's document, as an object or as pasted text.
 
 ## Depends on
 
-`imports`, `http`, `util`.
+`http`, `imports`, `util`.
 
 ## Used by
 
@@ -16,4 +16,4 @@ Whether what is sent as a document is one; each gives the document, or the reply
 
 ## Tests
 
-`src/test/java/pixelstudios/web/`: the groups that import.
+No unit tests of its own. API tests: `src/test/java/pixelstudios/web/imports/` and `src/test/java/pixelstudios/web/projects/` (`ProjectImportTests`).

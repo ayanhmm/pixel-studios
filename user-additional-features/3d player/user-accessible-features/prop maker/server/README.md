@@ -1,5 +1,19 @@
 # Prop maker: server
 
-The server part of the Prop maker add-on.
+The server part of the add-on: lists the prop recipes (its own in `recipes/`, and the owner's in user-data) and keeps new ones. One class, so it has no layers of its own.
 
-- `PropMakerAddOn.java`: The 3D player's Prop maker: the studio's own generator for simple 3D props (swords, wheels, thrones…), with no third-party code
+## Classes
+
+- `PropMakerAddOn`: the routes under `/api/prop-maker/`.
+
+## Depends on
+
+The 3D player's `api`; the studio's `addons`, `config`, `http`, `util`.
+
+## Used by
+
+The studio's add-on loader.
+
+## Tests
+
+`../../../test/`: the group `prop_maker`; the generator's Node test is in `../tests/`.

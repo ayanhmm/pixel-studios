@@ -1,12 +1,26 @@
-# Tests: 3d player (user-additional-features/3d player/test)
+# Tests: 3d player
 
-The tests of one add-on.
+The tests of the add-on and the ones it holds that run against a studio. The fast ones that call its classes directly are in `unit/`.
 
-- `Addons3dTests.java`: groups `addons_3d`
-- `BuilderPreviewTests.java`: groups `builder_preview_cleanup`
-- `Characters3dChecks.java`: Part of the addons_3d group: the characters builder and a 3D character's variants
-- `Models3dChecks.java`: Part of the addons_3d group: uploading a model, looking at it, and the characters builder
-- `MovementMakerTests.java`: groups `movement_maker`
-- `Player3dGroups.java`: registers this folder's groups
-- `PlayerVariant.java`: The studio built (run.sh) with the 3D player, and of its nested add-ons only the ones named, on fresh data
-- `PropMakerTests.java`: groups `prop_maker`, `sculta_prop_maker`
+## Classes
+
+- `Player3dGroups`: registers this folder's groups.
+- `Addons3dTests`: group `addons_3d`.
+- `Models3dChecks`: part of `addons_3d`: uploading a model, looking at it, and the characters builder.
+- `Characters3dChecks`: part of `addons_3d`: the characters builder and a 3D character's variants.
+- `BuilderPreviewTests`: group `builder_preview_cleanup`.
+- `MovementMakerTests`: group `movement_maker`.
+- `PropMakerTests`: groups `prop_maker`, `sculta_prop_maker`.
+- `PlayerVariant`: the studio built (run.sh) with the 3D player, and of its nested add-ons only the ones named, on fresh data.
+
+## Depends on
+
+`testsupport.helpers`.
+
+## Used by
+
+The test runner (`testsupport.runner.Registry`).
+
+## Tests
+
+These are the tests: `tests/run.sh <group>`.

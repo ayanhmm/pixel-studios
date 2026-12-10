@@ -1,6 +1,21 @@
 # LottieFiles animations: server
 
-The server part of the LottieFiles animations add-on.
+Search LottieFiles and save an animation. Three classes, so no layers of its own.
 
-- `Lottie.java`: LottieFiles (free animations made by animators, no account or key): find animations and save one into your images (Catalog → Images) as a picture
-- `LottieAddOn.java`: The LottieFiles open API: its routes, and what Generate fetches from it (animations, for characters and things)
+## Classes
+
+- `LottieAddOn`: the entry: its routes, and what Generate fetches from it.
+- `Lottie`: searching, checking and saving an animation into Catalog → Images.
+- `LottieSettings`: its addresses in `settings.txt`.
+
+## Depends on
+
+`openapis.api`, and the studio's `addons`, `catalog`, `config`, `http`, `store`, `store.dao`, `util`, `web`.
+
+## Used by
+
+The studio's add-on loader (named in `addon.json`).
+
+## Tests
+
+The open API groups of the running studio (`src/test/java/pixelstudios/web/`), and `open apis/test/OpenApiAloneChecks.java` (each folder can go on its own).

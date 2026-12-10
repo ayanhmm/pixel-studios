@@ -1,5 +1,21 @@
-# Auto-pilot: reading the studio: server
+# Auto-pilot: reading the studio
 
-The server part of the Auto-pilot: reading the studio add-on.
+Auto-pilot's "Reading the studio" tools: projects, videos, the Catalog, the studio's resources, how builds are going, and waiting for page jobs. Changes nothing.
 
-- `ApReadingTools.java`: Auto-pilot: reading the studio
+A folder taken away takes its tools with it: Auto-pilot isn't offered them, and Settings → Permissions lists the group under Not available.
+
+## Classes
+
+- `ApReadingTools`: its tools (`ApTools.Part`).
+
+## Depends on
+
+The add-on's `api`, `chat`, `dao`, `tools` packages; the studio's `addons`, `config`, `http`, `store`, `util`.
+
+## Used by
+
+Nothing imports it: the studio loads it from `../addon.json`, and Auto-pilot (`tools.ApToolOffering`) finds it as an `ApTools.Part`.
+
+## Tests
+
+In the add-on's `test/`: `AutopilotCatalog.java`, `AutopilotMaking.java`, `AutopilotRouteTools.java`, `AutopilotTests.java`.

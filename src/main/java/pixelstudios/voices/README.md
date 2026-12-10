@@ -1,3 +1,27 @@
-# A scene's voice.
+# A scene's voice
 
-`Voice` is the way in; making it (`VoiceMaker`), its timing (`VoiceTiming`, `VoiceRetime`, `SpeechAlign`), effects, extra pieces (`VoiceMore`, `VoiceLines`), your own recording (`OwnVoice`), a project's voices (`ProjectVoices`).
+Makes the spoken voice of a scene on this Mac, or takes the owner's own recording, and works out when each word is said.
+
+## Classes
+
+- `Voice`: the way in.
+- `VoiceMaker`: makes a scene's voice.
+- `VoiceLines`: the lines to speak.
+- `VoiceMore`: several voice pieces in one scene.
+- `VoiceTiming`, `VoiceRetime`, `SpeechAlign`: word timings, timing again and uploads, matching words to speech.
+- `VoiceEffects`: a voice card's effects.
+- `ProjectVoices`: a project's voices.
+- `OwnVoice`: the owner's own recording.
+- `VoicesNeeds`: what this package needs from others; `app.Main` fills it in.
+
+## Depends on
+
+`addons`, `ai`, `catalog`, `config`, `http`, `store`, `store.dao`, `util`, `videos.api`.
+
+## Used by
+
+`app`, `imports`, `projects.service`, `projects.validation`, `scenes`, `scenes.validation`, `videos`, `videos.service`, `videos.validation`, `web`. Add-ons: `addons.voicestudio`.
+
+## Tests
+
+No unit tests of its own. API tests: `src/test/java/pixelstudios/web/voices/`, and `src/test/java/pixelstudios/web/connections/` (`LocalVoiceTests`, `LocalHeardTests`, `LocalMixTests`).

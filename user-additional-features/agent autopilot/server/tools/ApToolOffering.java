@@ -1,9 +1,13 @@
 package pixelstudios.addons.autopilot.tools;
 
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.addons.autopilot.api.ToolGroup;
+import pixelstudios.addons.autopilot.dao.ApData;
+import pixelstudios.addons.autopilot.tools.ApTools.Out;
+import pixelstudios.addons.autopilot.tools.ApTools.Part;
+import pixelstudios.addons.autopilot.tools.ApTools.Tool;
+import static pixelstudios.addons.autopilot.tools.ApTools.*;
 import pixelstudios.util.Keys;
-import pixelstudios.addons.autopilot.ApChat;
-import pixelstudios.addons.autopilot.ApData;
 import pixelstudios.addons.AddOns;
 import pixelstudios.util.U;
 import java.util.ArrayList;
@@ -11,19 +15,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import pixelstudios.addons.autopilot.ApTools.*;
-import pixelstudios.addons.autopilot.ApChat.*;
-import static pixelstudios.addons.autopilot.ApTools.*;
-import static pixelstudios.addons.autopilot.ApChat.*;
-import static pixelstudios.addons.autopilot.tools.ApRouteTools.*;
-import static pixelstudios.addons.autopilot.tools.ApResources.*;
-import static pixelstudios.addons.autopilot.tools.ApDocFixes.*;
-import static pixelstudios.addons.autopilot.chat.ApOwnerActions.*;
-import static pixelstudios.addons.autopilot.chat.ApPrompt.*;
-import static pixelstudios.addons.autopilot.chat.ApWriteDocument.*;
-import static pixelstudios.addons.autopilot.chat.ApSpending.*;
-import static pixelstudios.addons.autopilot.chat.ApTurn.*;
-import static pixelstudios.addons.autopilot.chat.ApPageJobs.*;
 
 /** Auto-pilot: which tools there are (from the installed groups) and which a chat is offered; load_tools. */
 public final class ApToolOffering {
@@ -53,14 +44,14 @@ public final class ApToolOffering {
      * starts with the everyday groups; the rest are loaded when the task needs them (load_tools), and stay for that chat.
      */
     static final Set<String> CORE = Set.of("reading", "guides", "pictures", "drafting", "creating");
-    public static final Tool LOAD = new Tool("load_tools", "tools", "Load more groups of tools for this chat when the task needs them (they stay loaded). The groups are listed in your instructions under “More tools”.",
+    static final Tool LOAD = new Tool("load_tools", "tools", "Load more groups of tools for this chat when the task needs them (they stay loaded). The groups are listed in your instructions under “More tools”.",
             schema("groups", "array", "Group ids, e.g. [\"drawing\", \"templates\"]", true));
 
     /** The groups a chat can load: installed, not core, not set to never. */
-    static List<Group> loadable(Map<String, Object> settings) {
+    static List<ToolGroup> loadable(Map<String, Object> settings) {
         Set<String> have = installed();
-        List<Group> out = new ArrayList<>();
-        for (Group g : GROUPS) if (!CORE.contains(g.id()) && have.contains(g.id()) && !U.str(U.map(settings.get(AutopilotKeys.PERMISSIONS)), g.id()).equals("never")
+        List<ToolGroup> out = new ArrayList<>();
+        for (ToolGroup g : ToolGroup.ALL) if (!CORE.contains(g.id()) && have.contains(g.id()) && !U.str(U.map(settings.get(AutopilotKeys.PERMISSIONS)), g.id()).equals("never")
                 && !(U.str(U.map(settings.get(AutopilotKeys.PERMISSIONS)), g.id()).isEmpty() && g.mode().equals("never"))) out.add(g);
         return out;
     }
@@ -68,15 +59,15 @@ public final class ApToolOffering {
     /** The "More tools" lines for the chat model's instructions. */
     public static String moreTools(Map<String, Object> settings, List<Object> loaded) {
         StringBuilder b = new StringBuilder();
-        for (Group g : loadable(settings)) b.append("- ").append(g.id()).append(loaded.contains(g.id()) ? " (loaded)" : "").append(": ").append(g.name()).append(". ").append(g.what()).append("\n");
+        for (ToolGroup g : loadable(settings)) b.append("- ").append(g.id()).append(loaded.contains(g.id()) ? " (loaded)" : "").append(": ").append(g.name()).append(". ").append(g.what()).append("\n");
         return b.toString();
     }
 
-    public static Out loadTools(ApChat.Ctx ctx, Map<String, Object> a) {
+    static Out loadTools(ApCtx ctx, Map<String, Object> a) {
         Map<String, Object> s = ApData.settings();
         List<String> ok = new ArrayList<>(), bad = new ArrayList<>();
         Set<String> can = new LinkedHashSet<>();
-        for (Group g : loadable(s)) can.add(g.id());
+        for (ToolGroup g : loadable(s)) can.add(g.id());
         List<Object> loaded = U.list(ctx.c.get(AutopilotKeys.TOOL_GROUPS));
         for (Object o : U.list(a.get(AutopilotKeys.GROUPS))) { String g = String.valueOf(o).strip(); if (can.contains(g)) { if (!loaded.contains(g)) loaded.add(g); ok.add(g); } else bad.add(g); }
         ctx.c.put(AutopilotKeys.TOOL_GROUPS, new ArrayList<>(loaded));
@@ -86,8 +77,8 @@ public final class ApToolOffering {
         Set<String> have = installed();
         List<String> why = new ArrayList<>();
         for (String g : bad) {
-            Group known = null;
-            for (Group x : GROUPS) if (x.id().equals(g)) known = x;
+            ToolGroup known = null;
+            for (ToolGroup x : ToolGroup.ALL) if (x.id().equals(g)) known = x;
             why.add(known == null ? g + ": no such group"
                     : CORE.contains(g) && have.contains(g) ? g + ": already yours"
                     : !have.contains(g) ? g + " (" + known.name() + "): not installed in this studio, so its tools aren't available; tell the owner it would need adding"
@@ -97,7 +88,7 @@ public final class ApToolOffering {
         return ok.isEmpty() ? Out.err("Can't load " + whyText + ". You can load: " + can + ".")
                 : Out.ok("Loaded " + ok + (bad.isEmpty() ? "" : " (not " + whyText + ")") + ". Their tools are yours from your next step: " + String.join(", ", names) + ".");
     }
-    public static Part partOf(String tool) {
+    static Part partOf(String tool) {
         for (Part p : parts()) for (Tool t : p.tools()) if (t.name().equals(tool)) return p;
         return null;
     }
@@ -110,7 +101,7 @@ public final class ApToolOffering {
         Map<String, Object> perm = U.map(settings.get(AutopilotKeys.PERMISSIONS));
         String own = U.str(perm, "tool:" + t.name());
         String m = List.of("allowed", "ask", "never").contains(own) ? own : U.str(perm, t.group());
-        return List.of("allowed", "ask", "never").contains(m) ? m : GROUP_DEFAULTS.getOrDefault(t.group(), "ask");
+        return List.of("allowed", "ask", "never").contains(m) ? m : ToolGroup.DEFAULTS.getOrDefault(t.group(), "ask");
     }
 
     /** The tools offered to the model: every installed one not set to never. */

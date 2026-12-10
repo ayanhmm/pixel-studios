@@ -1,6 +1,19 @@
 # Voice studio: server
 
-`VoiceStudioAddOn` plugs it into the studio; `VoiceStudio` answers its routes.
+The server part of the Voice studio add-on. This package only plugs it into the studio; the work is in the folders beside it.
 
-- `VoiceRenderChain`: the ffmpeg filters. `voices/`: the owner's own voices and autotune.
-- `MusicBeds`, `AbcNotation`: music beds. `SoundRecipes`, `SfxrSounds`: sound effects.
+## Classes
+
+- `VoiceStudioAddOn`: its routes, its start-up tidy, its uploads, and voice cards' effects.
+
+## Depends on
+
+`api`, `service`, `web`, and the studio's `addons` and `http`.
+
+## Used by
+
+The studio, which makes it from the class name in `addon.json`.
+
+## Tests
+
+`voice studio/test/` (through the running studio).

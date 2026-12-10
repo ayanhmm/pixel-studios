@@ -1,6 +1,6 @@
-# Checks of the lists a project or video is given
+# Checks of scene lists
 
-Videos, voices, styles, elements, sounds and templates.
+Checks the lists a project or video is given: videos, voices, styles, elements, sounds and templates.
 
 ## Classes
 
@@ -8,12 +8,12 @@ Videos, voices, styles, elements, sounds and templates.
 
 ## Depends on
 
-`scenes`, `catalog`, `templates`, `voices`, `instructions`, `store`.
+`catalog`, `instructions`, `scenes`, `store`, `templates`, `util`, `voices`.
 
 ## Used by
 
-`web` and `imports`.
+`imports`, `projects.validation`, `videos.validation`.
 
 ## Tests
 
-`src/test/java/pixelstudios/web/scenes/` and `src/test/java/pixelstudios/web/imports/`.
+No unit tests of its own. API tests: `src/test/java/pixelstudios/web/scenes/` and `src/test/java/pixelstudios/web/imports/`.

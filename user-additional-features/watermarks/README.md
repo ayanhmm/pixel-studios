@@ -6,8 +6,11 @@ its proper place; put elsewhere it's ignored.
 
 ```
 addon.json                    id "watermarks"
-server/WatermarksAddOn.java   the /api/watermarks routes, folders, a downloaded picture for a waiting watermark
-server/Stamp.java             stamping them on at Build: shapes, places, the ffmpeg filter
+server/WatermarksAddOn.java   the entry (the folders below are in server/; each has a README)
+server/web/                   the /api/watermarks routes
+server/service/               watermarks, folders, a downloaded picture; Stamp = stamping them on at Build
+server/api/, server/validation/, server/dao/   interfaces and constants; checks; writing the saved files
+test/unit/                    unit tests
 page/marks-and-panels.js      drawing watermarks on the crop box, the "Your watermarks" panels
 page/marks-page.js            the Watermarks page
 page/mark-editor.js           making or editing one watermark

@@ -1,15 +1,16 @@
 package pixelstudios.addons.publishing.instagram;
 
 import pixelstudios.addons.publishing.api.PublishingKeys;
+import pixelstudios.addons.publishing.channel.Channel;
+import pixelstudios.addons.publishing.instagram.service.Instagram;
+import pixelstudios.addons.publishing.instagram.service.InstagramAccountServiceImpl;
+import pixelstudios.addons.publishing.instagram.validation.ReelValidator;
+import pixelstudios.addons.publishing.instagram.web.InstagramRoutes;
 import pixelstudios.util.Keys;
 import pixelstudios.store.Records;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
-import pixelstudios.addons.publishing.Connections;
-import pixelstudios.addons.publishing.Publish;
 import pixelstudios.addons.AddOns;
-import pixelstudios.store.Accounts;
-import pixelstudios.store.Store;
 import pixelstudios.videos.Captions;
 import pixelstudios.videos.Model;
 import pixelstudios.config.Config;
@@ -25,14 +26,15 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * Publishing to Instagram: its side of the publishing add-on ({@link Publish.Channel}), its caption, its account fields,
+ * Publishing to Instagram: its side of the publishing add-on ({@link Channel}), its caption, its account fields,
  * adding or changing an account (a user ID and a token) and the Connect Instagram guide.
  */
-public final class InstagramAddOn implements AddOns.Server, Publish.Channel {
+public final class InstagramAddOn implements AddOns.Server, Channel {
     /** Long-lived Instagram tokens last about 60 days; warn from this age on. */
     private static final int IG_WARN_DAYS = 50;
     private static final int IG_LIFETIME_DAYS = 60;
-    private static final String GUIDE = "docs/CONNECT-INSTAGRAM.md";
+
+    private final InstagramRoutes routes = new InstagramRoutes(new InstagramAccountServiceImpl());
 
     @Override public String platform() { return "instagram"; }
 
@@ -55,10 +57,7 @@ public final class InstagramAddOn implements AddOns.Server, Publish.Channel {
         try {
             if (Files.exists(f)) size = Files.size(f);
         } catch (IOException ignored) { /* treat as 0 */ }
-        if (U.str(reel, Keys.FINAL_FORMAT).equals("landscape")) return "Landscape (16:9) videos aren't suited to Reels. Use YouTube for this one.";
-        if (d < 3 || d > 900) return "Instagram Reels must be 3 seconds to 15 minutes long; this one is " + Model.num(d) + " s.";
-        if (size > 300L * 1024 * 1024) return "Instagram Reels must be 300 MB or smaller.";
-        return "";
+        return ReelValidator.unsuitable(U.str(reel, Keys.FINAL_FORMAT), d, size);
     }
 
     @Override public List<String> projectFields() { return List.of("caption_template"); }
@@ -69,7 +68,7 @@ public final class InstagramAddOn implements AddOns.Server, Publish.Channel {
     @Override public boolean connected(Map<String, Object> a) { return U.truthy(a, Keys.IG_USER_ID) && U.truthy(a, PublishingKeys.ACCESS_TOKEN); }
 
     @Override public void account(Map<String, Object> a, Map<String, Object> out) {
-        Publish.Channel.super.account(a, out);
+        Channel.super.account(a, out);
         long age = tokenAgeDays(a);
         out.put(Keys.IG_USER_ID, U.str(a, Keys.IG_USER_ID));
         out.put(Keys.USERNAME, U.str(a, Keys.USERNAME));
@@ -108,74 +107,5 @@ public final class InstagramAddOn implements AddOns.Server, Publish.Channel {
     @Override public Map<String, Object> test(String accountId) throws Net.PubError { return Instagram.test(accountId); }
 
     // ------------------------------------------------------------ its routes
-    @Override public Resp route(Req q) throws Exception {
-        if (q.is("GET", "docs", "instagram")) return guide();
-        List<String> p = q.parts();
-        // add an Instagram account, or change one's user ID / token (then test it)
-        if (q.method().equals("POST") && p.size() >= 2 && p.size() <= 3 && p.get(0).equals("accounts") && p.get(1).equals("instagram")
-                && (p.size() == 2 || q.body().containsKey(Keys.IG_USER_ID) || U.truthy(q.body(), PublishingKeys.ACCESS_TOKEN)))
-            return saveAccount(p.size() > 2 ? p.get(2) : null, q.body());
-        return null;
-    }
-
-    private static Resp guide() throws IOException {
-        Path f = AddOns.folder("publishing-instagram").resolve(GUIDE);
-        boolean exists = Files.exists(f);
-        return Resp.ok(U.obj(Keys.NAME, GUIDE, Keys.TEXT, exists ? Files.readString(f) : "",
-                Keys.UPDATED, exists ? U.stamp(Files.getLastModifiedTime(f).toMillis()) : U.stamp()));
-    }
-
-    private static Resp saveAccount(String id, Map<String, Object> body) {
-        String aid;
-        Map<String, Object> newIg = null;
-        synchronized (Store.LOCK) {
-            Map<String, Object> ig = id == null ? null : Accounts.get(Keys.INSTAGRAM, id);
-            if (id != null && ig == null) return Resp.err(404, "No such Instagram account.");
-            boolean isNew = ig == null;
-            if (isNew) ig = U.obj(Keys.ID, Accounts.newId("instagram"), Keys.NAME, U.str(body, Keys.NAME).strip(), Keys.CREATED, U.stamp());
-            if (body.containsKey(Keys.IG_USER_ID)) {
-                String uid = U.str(body, Keys.IG_USER_ID).strip();
-                // (2026-12-02 #31) digits only: it goes into the Graph API's address
-                if (!uid.matches("\\d{1,30}")) return Resp.err(400, "An Instagram user ID is a number (it usually starts with 1784)." + Instagram.WHERE_ID);
-                ig.put(Keys.IG_USER_ID, uid);
-            }
-            if (U.truthy(body, PublishingKeys.ACCESS_TOKEN)) {
-                String tok = U.str(body, PublishingKeys.ACCESS_TOKEN).strip();
-                if (!tok.equals(U.str(ig, PublishingKeys.ACCESS_TOKEN))) ig.put(PublishingKeys.TOKEN_SAVED, U.stamp());   // for the "expires soon" warning
-                ig.put(PublishingKeys.ACCESS_TOKEN, tok);
-            }
-            if (body.containsKey(Keys.NAME)) ig.put(Keys.NAME, U.str(body, Keys.NAME).strip());
-            if (!U.truthy(ig, Keys.IG_USER_ID) || !U.truthy(ig, PublishingKeys.ACCESS_TOKEN))
-                return Resp.err(400, "An Instagram account needs its user ID (a number) and an access token.");
-            for (Map<String, Object> other : Accounts.list("instagram"))
-                if (!U.str(other, Keys.ID).equals(U.str(ig, Keys.ID)) && U.str(other, Keys.IG_USER_ID).equals(U.str(ig, Keys.IG_USER_ID)))
-                    return Resp.err(400, "That Instagram account is already here (" + U.str(Accounts.out("instagram", other), Keys.LABEL) + "). Edit it instead.");
-            aid = U.str(ig, Keys.ID);
-            if (isNew) newIg = ig;   // a new account is saved only once its ID and token work (below)
-            else Accounts.save("instagram", ig);
-        }
-        if (newIg != null) {
-            Map<String, Object> me;
-            try {
-                me = Instagram.check(Instagram.base(), U.str(newIg, Keys.IG_USER_ID), U.str(newIg, PublishingKeys.ACCESS_TOKEN));
-            } catch (Net.PubError e) {
-                return Resp.err(400, e.getMessage() + " (Nothing was saved: fix it and press Add & test again.)");
-            }
-            synchronized (Store.LOCK) {
-                newIg.put(Keys.USERNAME, U.str(me, Keys.USERNAME));
-                newIg.put(PublishingKeys.CHECKED, U.stamp());
-                Accounts.save("instagram", newIg);
-                Publish.linkToUnlinkedProjects("instagram", aid);
-            }
-            return Resp.ok(U.obj(Keys.ACCOUNT, Accounts.out("instagram", Accounts.get(Keys.INSTAGRAM, aid)), Keys.USERNAME, me.get(Keys.USERNAME)));
-        }
-        Map<String, Object> me;
-        try {
-            me = Instagram.test(aid);
-        } catch (Net.PubError e) {
-            Connections.problem("instagram", aid, e);
-            return Resp.err(400, e.getMessage() + " (The account was saved; fix the token and press Save & test again.)");
-        }
-        return Resp.ok(U.obj(Keys.ACCOUNT, Accounts.out("instagram", Accounts.get(Keys.INSTAGRAM, aid)), Keys.USERNAME, me.get(Keys.USERNAME)));
-    }
+    @Override public Resp route(Req q) throws Exception { return routes.route(q); }
 }

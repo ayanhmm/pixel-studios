@@ -88,6 +88,6 @@ final class SoundRecipesTests {
             check(vs.contains(part), part);
         String app = Api.pageSource();
         check(app.contains("[\"sfx\", \"🔊 Sound effect\"]") && app.contains("au-recipe"));
-        check(Text.read(Env.ROOT.resolve("user-additional-features/voice studio/server/VoiceStudio.java")).contains("SoundRecipes"));
+        check(Text.read(Env.ROOT.resolve("user-additional-features/voice studio/server/web/VoiceStudioRoutes.java")).contains("SoundRecipeRoutes"));
     }
 }

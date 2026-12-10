@@ -1,6 +1,20 @@
 # Wikimedia Commons pictures: server
 
-The server part of the Wikimedia Commons pictures add-on.
+Search and save Commons pictures and SVG drawings. Two classes, so no layers of its own.
 
-- `CommonsPictures.java`: Saving a Wikimedia Commons picture or SVG drawing into Catalog → Images (POST /api/commons/save), and Wikidata's names
-- `CommonsPicturesAddOn.java`: The Wikimedia Commons pictures open API: its routes, and what Generate fetches from it
+## Classes
+
+- `CommonsPicturesAddOn`: the entry: its routes, and what Generate fetches from it.
+- `CommonsPictures`: saving a picture into Catalog → Images (POST /api/commons/save), and Wikidata's names.
+
+## Depends on
+
+The Commons API folder, `openapis.api`, and the studio's `addons`, `catalog`, `http`, `store`, `store.dao`, `util`, `web`.
+
+## Used by
+
+The studio's add-on loader (named in `addon.json`).
+
+## Tests
+
+The open API groups of the running studio (`src/test/java/pixelstudios/web/`), and `open apis/test/OpenApiAloneChecks.java` (each folder can go on its own).

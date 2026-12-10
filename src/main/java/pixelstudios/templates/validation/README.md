@@ -1,6 +1,6 @@
-# Checks of what is sent to save a template
+# Checks for saving a template
 
-The checks of a template's request body. The checks of its settings, blocks and parts are in `templates`.
+Checks a request to save a template or block. The checks of its settings, layers and parts are in `templates`.
 
 ## Classes
 
@@ -8,7 +8,7 @@ The checks of a template's request body. The checks of its settings, blocks and 
 
 ## Depends on
 
-`templates`, `catalog`, `util`.
+`catalog`, `templates`, `templates.api`, `util`.
 
 ## Used by
 
@@ -16,4 +16,4 @@ The checks of a template's request body. The checks of its settings, blocks and 
 
 ## Tests
 
-`src/test/java/pixelstudios/web/`: the template groups.
+No unit tests of its own. API tests: `src/test/java/pixelstudios/web/templates/`.

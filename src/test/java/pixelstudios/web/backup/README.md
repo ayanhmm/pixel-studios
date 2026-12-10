@@ -1,4 +1,21 @@
-# Tests: backup
+# API tests: backup
 
-- `BackupTests.java`: groups `backup`
-- `ZipFiles.java`: Looking inside a zip the studio made, and making one to give it
+Tests making and restoring backups.
+
+## Classes
+
+- `BackupGroups`: registers this folder's groups.
+- `BackupTests`: group `backup`.
+- `ZipFiles`: looks inside a zip the studio made, and makes one to give it.
+
+## Depends on
+
+`testsupport.helpers`.
+
+## Used by
+
+`testsupport.runner`, `web.basics`.
+
+## Tests
+
+These are API tests. Run one group with `tests/run.sh <group>`.

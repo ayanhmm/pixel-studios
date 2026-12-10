@@ -1,11 +1,11 @@
 package pixelstudios.addons.autopilot.props3d;
 
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.addons.autopilot.tools.ApCtx;
+import pixelstudios.addons.autopilot.tools.ApRouteTools;
+import pixelstudios.addons.autopilot.tools.ApTools;
 import pixelstudios.util.Keys;
 import pixelstudios.http.Resp;
-import pixelstudios.addons.autopilot.ApChat;
-import pixelstudios.addons.autopilot.ApTools;
-import pixelstudios.addons.autopilot.tools.ApRouteTools;
 import pixelstudios.addons.AddOns;
 import pixelstudios.store.Store;
 import pixelstudios.config.Config;
@@ -56,7 +56,7 @@ public final class ApProp3dTools implements AddOns.Server, ApTools.Part {
     private static String route(String engine) { return engine.equals("sculta") ? "sculta-prop-maker" : "prop-maker"; }
     private static String missing(String engine) { return "The " + (engine.equals("sculta") ? "Sculta prop maker" : "Prop maker") + " add-on isn't installed. Contact the app administrator to get it."; }
 
-    @Override public ApTools.Out run(ApChat.Ctx ctx, String name, Map<String, Object> a) throws IOException {
+    @Override public ApTools.Out run(ApCtx ctx, String name, Map<String, Object> a) throws IOException {
         String engine = U.str(a, AutopilotKeys.ENGINE).isBlank() ? "builtin" : U.str(a, AutopilotKeys.ENGINE);
         if (!engine.equals("builtin") && !engine.equals("sculta")) return ApTools.Out.err("engine is builtin or sculta.");
         if (name.equals("list_prop_recipes")) {
