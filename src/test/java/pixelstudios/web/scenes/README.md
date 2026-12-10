@@ -23,4 +23,4 @@ Tests scenes and what is drawn in them.
 
 ## Tests
 
-These are API tests. Run one group with `tests/run.sh <group>`.
+These are API tests. Run one group with `src/test/run.sh <group>`.

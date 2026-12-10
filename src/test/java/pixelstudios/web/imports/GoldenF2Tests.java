@@ -74,7 +74,7 @@ final class GoldenF2Tests {
             return;
         }
         // what each import of golden_f2 must still give (data/golden_f2.json)
-        J golden = Text.json(Env.ROOT.resolve("tests/data/golden_f2.json"));
+        J golden = Text.json(Env.ROOT.resolve("src/test/resources/golden_f2.json"));
         check(List.copyOf(g.got.keys()).equals(List.copyOf(golden.keys())), g.got.keys(), golden.keys());
         List<String> bad = new ArrayList<>();
         for (String k : g.got.keys()) {

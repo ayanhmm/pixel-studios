@@ -16,4 +16,4 @@ Only Java's own library.
 
 ## Tests
 
-`../../test/unit/ModelValidatorTest`; and `../../test/`: the group `addons_3d`.
+`../../test/java/unit/ModelValidatorTest`; and `../../test/`: the group `addons_3d`.

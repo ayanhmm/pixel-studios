@@ -17,4 +17,4 @@ Publishing's `api`, and the studio's `util`, `videos`.
 
 ## Tests
 
-`instagram/test/unit/`.
+`instagram/test/java/unit/`.

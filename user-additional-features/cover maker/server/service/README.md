@@ -18,4 +18,4 @@ The cover templates, and a video's covers as a video document writes them.
 
 ## Tests
 
-`cover maker/test/unit/` (`CoverTemplatesTest`) and `cover maker/test/`.
+`cover maker/test/java/unit/` (`CoverTemplatesTest`) and `cover maker/test/`.

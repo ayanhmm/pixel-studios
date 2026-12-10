@@ -24,4 +24,4 @@ Tests accounts, posting and scheduling against stand-in Instagram and YouTube si
 
 ## Tests
 
-These are API tests. Run one group with `tests/run.sh <group>`.
+These are API tests. Run one group with `src/test/run.sh <group>`.

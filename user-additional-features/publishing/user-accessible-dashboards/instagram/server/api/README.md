@@ -16,4 +16,4 @@ The studio's `http` only.
 
 ## Tests
 
-`instagram/test/unit/` (through the service).
+`instagram/test/java/unit/` (through the service).

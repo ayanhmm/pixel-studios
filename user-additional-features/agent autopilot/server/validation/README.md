@@ -19,4 +19,4 @@ Checks of what a request or a script file says, before anything is written.
 
 ## Tests
 
-`test/unit/AutopilotValidatorsTest.java`.
+`test/java/unit/AutopilotValidatorsTest.java`.

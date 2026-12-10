@@ -17,4 +17,4 @@ What the player does, behind the interfaces in `api`.
 
 ## Tests
 
-`../../test/unit/ModelServiceTest`; and `../../test/`: the group `addons_3d`.
+`../../test/java/unit/ModelServiceTest`; and `../../test/`: the group `addons_3d`.

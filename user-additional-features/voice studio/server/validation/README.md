@@ -21,4 +21,4 @@ Whether what was sent can be used, and the settings filled in where something wa
 
 ## Tests
 
-`voice studio/test/unit/` (`VoiceStudioValidatorsTest`).
+`voice studio/test/java/unit/` (`VoiceStudioValidatorsTest`).

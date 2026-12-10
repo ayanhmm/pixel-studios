@@ -118,7 +118,7 @@ public final class Sources {
     /** Every source file in use, with its number of lines. */
     public static Map<String, Integer> live() throws IOException {
         Map<String, Integer> lines = new TreeMap<>();
-        for (String top : List.of("src", "static", "tests", "user-additional-features")) {
+        for (String top : List.of("src", "static", "user-additional-features")) {
             Files.walkFileTree(Env.ROOT.resolve(top), new SimpleFileVisitor<>() {
                 @Override public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes a) {
                     return SKIPPED_FOLDERS.contains(dir.getFileName().toString()) ? FileVisitResult.SKIP_SUBTREE : FileVisitResult.CONTINUE;

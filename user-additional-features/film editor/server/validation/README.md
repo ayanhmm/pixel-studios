@@ -17,4 +17,4 @@ Checks an edit the page sends, and keeps only what belongs in the saved edit lis
 
 ## Tests
 
-`../../test/unit/FilmValidationTest`; and `../../test/`: the groups `film_editor`, `film_editor_review`, `film_editor_tracks`, `film_freeze_frame`, `film_square_corners`, `film_remade_scene`, `film_stills`.
+`../../test/java/unit/FilmValidationTest`; and `../../test/`: the groups `film_editor`, `film_editor_review`, `film_editor_tracks`, `film_freeze_frame`, `film_square_corners`, `film_remade_scene`, `film_stills`.

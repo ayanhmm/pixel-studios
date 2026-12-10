@@ -16,4 +16,4 @@ Whether a watermark or a folder's name can be saved.
 
 ## Tests
 
-`watermarks/test/unit/`.
+`watermarks/test/java/unit/`.

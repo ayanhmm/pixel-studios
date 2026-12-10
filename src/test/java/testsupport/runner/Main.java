@@ -20,14 +20,14 @@ import java.util.Map;
  * They start the studio on a throwaway data folder and port, with stand-in Instagram and Google/YouTube servers that
  * behave the way Meta's and Google's docs describe, and check every feature through the API and the files.
  *
- *     tests/run.sh                     # every group
- *     tests/run.sh basics projects     # only some groups
- *     tests/run.sh --changed           # only the groups that run what changed since the last passing run
- *     tests/run.sh --files a.java b.js # only the groups that run these files
- *     tests/run.sh --changed --list    # only say which groups would run
- *     tests/run.sh --full              # the whole suite (what --changed does by itself every 7 days or 10 runs)
- *     tests/run.sh --keep basics       # keep the temporary folder
- *     tests/run.sh --make-map          # rebuild the test map (runner/map/MakeMap.java)
+ *     src/test/run.sh                     # every group
+ *     src/test/run.sh basics projects     # only some groups
+ *     src/test/run.sh --changed           # only the groups that run what changed since the last passing run
+ *     src/test/run.sh --files a.java b.js # only the groups that run these files
+ *     src/test/run.sh --changed --list    # only say which groups would run
+ *     src/test/run.sh --full              # the whole suite (what --changed does by itself every 7 days or 10 runs)
+ *     src/test/run.sh --keep basics       # keep the temporary folder
+ *     src/test/run.sh --make-map          # rebuild the test map (runner/map/MakeMap.java)
  *
  * Needs: Java 21+, ffmpeg/ffprobe, macOS xattr. Never touches user-data/ or real accounts.
  */

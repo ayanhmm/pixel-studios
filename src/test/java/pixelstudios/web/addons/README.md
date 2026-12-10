@@ -22,4 +22,4 @@ Tests of what all add-ons share, and helpers the add-ons' own tests use.
 
 ## Tests
 
-These are API tests. Run one group with `tests/run.sh <group>`.
+These are API tests. Run one group with `src/test/run.sh <group>`.

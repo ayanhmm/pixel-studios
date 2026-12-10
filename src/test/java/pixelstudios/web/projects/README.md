@@ -20,4 +20,4 @@ Tests projects.
 
 ## Tests
 
-These are API tests. Run one group with `tests/run.sh <group>`.
+These are API tests. Run one group with `src/test/run.sh <group>`.

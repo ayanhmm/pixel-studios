@@ -82,7 +82,7 @@ final class OtherEntries {
         if (Rules.NOT_TESTED.containsKey(p)) return J.obj("how", "none", "why", Rules.NOT_TESTED.get(p));
         if (Rules.EVERYTHING.containsKey(p)) return J.obj("how", "everything", "why", Rules.EVERYTHING.get(p));
         if (Rules.patterns().keys().stream().anyMatch(pat -> TestMap.matches(p, pat))) {
-            if (p.startsWith("tests/deprecated-python-based/")) return null;
+            if (p.startsWith("archive/")) return null;
             Set<String> gs = fromTests(token(p));
             if (!gs.isEmpty() && p.startsWith("defaults/local-model-hosts/")) return named(gs, "the groups whose tests read it");
             if (p.startsWith("defaults/local-model-samples/")) {   // read only when a model is tried, by the code that names the folder
@@ -119,7 +119,7 @@ final class OtherEntries {
                 why.add("the groups that run " + AppFiles.base(q));
             }
         }
-        if (p.startsWith("static/") || p.contains("/page/")) {
+        if (p.startsWith("static/") || p.startsWith("src/test/frontend/") || p.contains("/page/")) {
             gs.add("page_checks");
             why.add("page files: the page checks run them");
             if (p.equals("static/intro.html")) gs.add("rv_intro");

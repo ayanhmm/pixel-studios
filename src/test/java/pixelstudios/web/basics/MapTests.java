@@ -21,11 +21,11 @@ import static testsupport.helpers.Check.eq;
 final class MapTests {
     private MapTests() {}
 
-    /** The test map (tests/test-map.json, which --changed picks groups from) names every group and covers every file. */
+    /** The test map (src/test/test-map/test-map.json, which --changed picks groups from) names every group and covers every file. */
     static void testMap(Ctx ctx) {
         if (System.getenv("PIXEL_STUDIOS_TEST_TRACE") != null) return;   // the map is being rebuilt right now
         List<String> problems = TestMap.check(TestMap.load(), Order.GROUPS, AppFiles.tracked());
-        check(problems.isEmpty(), "the test map is out of date (rebuild it with tests/run.sh --make-map):\n  "
+        check(problems.isEmpty(), "the test map is out of date (rebuild it with src/test/run.sh --make-map):\n  "
                 + String.join("\n  ", problems.subList(0, Math.min(20, problems.size()))));
         // the saved trace (2026-12-10): a rebuild re-runs only stale groups and merges them into the saved lines
         Map<Key, TreeSet<Integer>> old = SavedTrace.read("a\tX.java\t5\t1\na\tX.java\t6\t1\n_s\tX.java\t9\t1\n_s\tY.java\t3\t1\nb\tY.java\t3,4\t1\n");

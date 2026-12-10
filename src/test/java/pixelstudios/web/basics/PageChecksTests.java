@@ -22,7 +22,7 @@ final class PageChecksTests {
     private PageChecksTests() {}
 
     /**
-     * Code review 2026-12-02 #37: the page's own checks (static/selftest/) in headless Chrome against this server:
+     * Code review 2026-12-02 #37: the page's own checks (src/test/frontend/selftest/) in headless Chrome against this server:
      * keyboard menu entries, the cast's default places, number limits, names and labels, undo steps, every template
      * drawing a scene, SVG written as XML. Skipped when Google Chrome isn't installed.
      */
@@ -51,7 +51,7 @@ final class PageChecksTests {
         J res = J.parse(unescape(m.group(1)));
         List<J> bad = res.filter(x -> !x.get("ok").truthy());
         List<Path> files;
-        try (Stream<Path> s = Stream.of(Env.ROOT.resolve("static/selftest").toFile().listFiles()).map(java.io.File::toPath)) {
+        try (Stream<Path> s = Stream.of(Env.ROOT.resolve("src/test/frontend/selftest").toFile().listFiles()).map(java.io.File::toPath)) {
             files = s.filter(p -> p.getFileName().toString().endsWith(".js")).sorted().toList();
         }
         String all = String.join("\n", files.stream().map(Text::read).toList());

@@ -16,4 +16,4 @@ Tests adding and removing a site directly, on an empty data folder.
 
 ## Tests
 
-These are unit tests. Run them with `tests/run.sh unit`; `testsupport.unit.UnitGroups` calls them. The code they test is in `src/main/java/pixelstudios/connections/service/`.
+These are unit tests. Run them with `src/test/run.sh unit`; `testsupport.unit.UnitGroups` calls them. The code they test is in `src/main/java/pixelstudios/connections/service/`.

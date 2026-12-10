@@ -16,4 +16,4 @@ Writes the saved watermarks (`user-data/branding/watermarks/`) and the folder li
 
 ## Tests
 
-`watermarks/test/unit/` (`WatermarkServicesTest`).
+`watermarks/test/java/unit/` (`WatermarkServicesTest`).

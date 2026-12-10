@@ -19,4 +19,4 @@ The root package and `web`.
 
 ## Tests
 
-`youtube/test/unit/`; anything that reaches YouTube: `src/test/java/pixelstudios/web/publishing/` (through the running studio).
+`youtube/test/java/unit/`; anything that reaches YouTube: `src/test/java/pixelstudios/web/publishing/` (through the running studio).

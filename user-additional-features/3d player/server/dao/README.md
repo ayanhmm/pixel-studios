@@ -16,4 +16,4 @@ Where the 3D models are (`media/images/models/` in user-data), and a file read t
 
 ## Tests
 
-`../../test/unit/ModelServiceTest`.
+`../../test/java/unit/ModelServiceTest`.

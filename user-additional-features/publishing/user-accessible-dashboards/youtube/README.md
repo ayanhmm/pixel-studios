@@ -9,7 +9,7 @@ settings.txt                       Google's sign-in and YouTube's API addresses,
 server/YouTubeAddOn.java           the entry: title, description and settings; project settings
 server/web/, server/service/       the Google app and signing in; the YouTube Data API (upload, thumbnail, stats)
 server/api/, server/validation/    the account service's interface; checks
-test/unit/                         unit tests
+test/java/unit/                         unit tests
 page/youtube.js                    its parts of the pages
 ```
 

@@ -18,4 +18,4 @@ The root package; `web` through `api`.
 
 ## Tests
 
-`watermarks/test/unit/`; stamping: `src/test/java/pixelstudios/web/publishing/BrandTests.java` and the `watermarks_addon` group.
+`watermarks/test/java/unit/`; stamping: `src/test/java/pixelstudios/web/publishing/BrandTests.java` and the `watermarks_addon` group.

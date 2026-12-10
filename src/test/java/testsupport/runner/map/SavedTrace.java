@@ -18,9 +18,9 @@ import java.util.TreeSet;
 public final class SavedTrace {
     private SavedTrace() {}
 
-    static final Path FILE = Env.ROOT.resolve("tests/test-trace.tsv");
+    static final Path FILE = Env.ROOT.resolve("src/test/test-map/test-trace.tsv");
     /** What the trace was made from: each group's test code, each Java file. */
-    static final Path STAMP = Env.ROOT.resolve("tests/test-trace-stamp.json");
+    static final Path STAMP = Env.ROOT.resolve("src/test/test-map/test-trace-stamp.json");
     /** A full traced run once in a while catches what a partial one cannot (a new call between files). */
     private static final int DAYS = 14, PARTIALS = 10;
 
@@ -66,7 +66,7 @@ public final class SavedTrace {
     /** {bare file name: hash} of the studio's Java files (the tests' own are not traced). */
     static Map<String, String> javaHashes(List<String> files) {
         Map<String, String> out = new TreeMap<>();
-        for (String p : files) if (p.endsWith(".java") && !p.startsWith("tests/") && !AppFiles.isTestCode(p)) out.put(AppFiles.base(p), AppFiles.hash(p));
+        for (String p : files) if (p.endsWith(".java") && !p.startsWith("archive/") && !AppFiles.isTestCode(p)) out.put(AppFiles.base(p), AppFiles.hash(p));
         return out;
     }
 

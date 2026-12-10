@@ -16,4 +16,4 @@ Tests the checks of project fields.
 
 ## Tests
 
-These are unit tests. Run them with `tests/run.sh unit`; `testsupport.unit.UnitGroups` calls them. The code they test is in `src/main/java/pixelstudios/projects/validation/`.
+These are unit tests. Run them with `src/test/run.sh unit`; `testsupport.unit.UnitGroups` calls them. The code they test is in `src/main/java/pixelstudios/projects/validation/`.

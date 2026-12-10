@@ -19,4 +19,4 @@ The studio's `http` only.
 
 ## Tests
 
-`watermarks/test/unit/` (through the services).
+`watermarks/test/java/unit/` (through the services).

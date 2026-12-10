@@ -23,4 +23,4 @@ The work behind the routes, behind the interfaces in `api`.
 
 ## Tests
 
-`voice studio/test/unit/` (`VoiceStudioServicesTest`) and `voice studio/test/` (through the running studio).
+`voice studio/test/java/unit/` (`VoiceStudioServicesTest`) and `voice studio/test/` (through the running studio).

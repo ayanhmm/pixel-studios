@@ -18,4 +18,4 @@ Whether a template, a layout or a video's cover design can be kept. Each check s
 
 ## Tests
 
-`cover maker/test/unit/` (`CoverValidatorsTest`).
+`cover maker/test/java/unit/` (`CoverValidatorsTest`).

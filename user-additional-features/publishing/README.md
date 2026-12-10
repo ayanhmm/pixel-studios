@@ -11,7 +11,7 @@ server/web/                        the routes every platform shares (upload, sch
 server/service/                    uploading, stats, scheduled posts, sign-in checks, accounts
 server/channel/                    Channel = what a platform folder must give; what it may call here
 server/api/, server/validation/    the services' interfaces; checks
-test/unit/                         unit tests
+test/java/unit/                         unit tests
 page/dashboards.js                 the dashboards and their accounts
 page/dashboard-rows.js             one video's row on a dashboard
 page/publishing.js, publishing.css sign-ins and the posting places on videos, projects and Edit project

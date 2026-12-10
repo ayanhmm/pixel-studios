@@ -28,7 +28,7 @@ final class JavaEntries {
     static JavaEntries of(List<String> groups, List<String> files, Map<SavedTrace.Key, TreeSet<Integer>> trace, List<String> core) {
         JavaEntries out = new JavaEntries();
         for (String p : files)   // not the old tests: files go by bare name, so a copy there would hide the studio's own
-            if (p.endsWith(".java") && !core.contains(p) && !p.startsWith("tests/deprecated-python-based/")) out.java.put(AppFiles.base(p), p);
+            if (p.endsWith(".java") && !core.contains(p) && !p.startsWith("archive/")) out.java.put(AppFiles.base(p), p);
         Map<String, Map<String, JavaMethods.Part>> parts = new LinkedHashMap<>();
         for (String p : out.java.values()) parts.put(p, JavaMethods.of(AppFiles.read(p)));
 

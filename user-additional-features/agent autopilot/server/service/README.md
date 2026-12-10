@@ -20,4 +20,4 @@ What is done for each route, behind the interfaces in `api`.
 
 ## Tests
 
-`test/unit/AutopilotServicesTest.java`; `test/AutopilotTests.java` and the other groups there, against a running studio.
+`test/java/unit/AutopilotServicesTest.java`; `test/AutopilotTests.java` and the other groups there, against a running studio.

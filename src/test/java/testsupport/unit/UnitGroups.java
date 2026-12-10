@@ -33,7 +33,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 
-/** The unit group: the tests under src/test/java/pixelstudios/ and in the add-ons' test/unit/ folders that call the studio's classes directly. They use no
+/** The unit group: the tests under src/test/java/pixelstudios/ and in the add-ons' test/java/unit/ folders that call the studio's classes directly. They use no
  *  running studio, only an empty data folder of their own. */
 public final class UnitGroups {
     private UnitGroups() {}

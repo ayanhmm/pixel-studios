@@ -58,6 +58,11 @@ final class FileServing {
             file(ex, f, List.of(f.getParent()));
             return;
         }
+        if (path.startsWith("/selftest/")) {   // the page's own checks, loaded with ?selftest=1; they are kept with the tests
+            Path checks = Config.APP.resolve("src/test/frontend/selftest");
+            file(ex, checks.resolve(path.substring("/selftest/".length())), List.of(checks));
+            return;
+        }
         if (path.equals("/index.html")) { HttpDoor.redirect(ex, "/"); return; }
         if (path.equals("/intro.html")) { HttpDoor.redirect(ex, "/intro"); return; }
         String name = path.equals("/") ? "index.html" : path.equals("/intro") || path.equals("/intro/") ? "intro.html" : path.substring(1);

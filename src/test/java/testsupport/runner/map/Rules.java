@@ -22,8 +22,8 @@ final class Rules {
 
     /** Files that run everything when they change: the studio's starter, and the tests themselves. */
     static List<String> core(List<String> files) {
-        List<String> out = new ArrayList<>(List.of("run.sh", "tests/run.sh", "tests/test-map.json", "tests/test-map-methods.json",
-                "tests/data/golden_f2.json", "tests/data/stand_in_host.py"));
+        List<String> out = new ArrayList<>(List.of("run.sh", "src/test/run.sh", "src/test/test-map/test-map.json",
+                "src/test/test-map/test-map-methods.json", "src/test/resources/golden_f2.json", "src/test/resources/stand_in_host.py"));
         for (String p : files)
             if (AppFiles.isTestCode(p)) out.add(p);
         return out;
@@ -38,7 +38,7 @@ final class Rules {
     static J patterns() {
         Map<String, Object> p = new LinkedHashMap<>();
         p.put("research/**", J.obj("how", "none", "why", "research notes, not part of the studio"));
-        p.put("tests/deprecated-python-based/**", J.obj("how", "none", "why", "the old Python tests, kept but no longer run"));
+        p.put("archive/**", J.obj("how", "none", "why", "the old Python tests, kept but no longer run"));
         p.put("defaults/local-model-hosts/**", J.obj("how", "none", "why", "a local model host: the tests use a stand-in host, so no test runs it"));
         p.put("defaults/**", J.obj("how", "everything", "why", "built-in data the studio copies in or reads at start-up"));
         p.put("templates/**", J.obj("how", "everything", "why", "built-in templates the studio reads at start-up"));
@@ -47,8 +47,8 @@ final class Rules {
 
     static final Map<String, String> NOT_TESTED = Map.of(
             ".gitignore", "git's list of files to leave out",
-            "tests/test-trace.tsv", "the saved trace the map is rebuilt from",
-            "tests/test-trace-stamp.json", "what the saved trace was made from",
+            "src/test/test-map/test-trace.tsv", "the saved trace the map is rebuilt from",
+            "src/test/test-map/test-trace-stamp.json", "what the saved trace was made from",
             "start.command", "the double-click starter (it only calls run.sh)");
 
     static final Map<String, String> EVERYTHING = Map.of("settings.txt", "every test server reads it at start-up");

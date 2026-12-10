@@ -16,4 +16,4 @@ The studio's `http` only.
 
 ## Tests
 
-`youtube/test/unit/` (through the service).
+`youtube/test/java/unit/` (through the service).

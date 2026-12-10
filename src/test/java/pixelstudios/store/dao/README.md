@@ -16,4 +16,4 @@ Makes sure things are still saved where they always have been.
 
 ## Tests
 
-These are unit tests. Run them with `tests/run.sh unit`; `testsupport.unit.UnitGroups` calls them. The code they test is in `src/main/java/pixelstudios/store/dao/`.
+These are unit tests. Run them with `src/test/run.sh unit`; `testsupport.unit.UnitGroups` calls them. The code they test is in `src/main/java/pixelstudios/store/dao/`.

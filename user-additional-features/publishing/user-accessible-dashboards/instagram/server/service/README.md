@@ -18,4 +18,4 @@ The root package; `web` through `api`.
 
 ## Tests
 
-`instagram/test/unit/`; anything that reaches Instagram: `src/test/java/pixelstudios/web/publishing/` (through the running studio).
+`instagram/test/java/unit/`; anything that reaches Instagram: `src/test/java/pixelstudios/web/publishing/` (through the running studio).

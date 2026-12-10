@@ -17,4 +17,4 @@ The studio's `config`, `store`, `store.dao`, `voices`, `util`.
 
 ## Tests
 
-`voice studio/test/unit/` (`VoiceStudioDaoTest`).
+`voice studio/test/java/unit/` (`VoiceStudioDaoTest`).

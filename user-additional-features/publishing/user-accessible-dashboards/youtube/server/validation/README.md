@@ -17,4 +17,4 @@ Publishing's `api`, and the studio's `util`.
 
 ## Tests
 
-`youtube/test/unit/`.
+`youtube/test/java/unit/`.

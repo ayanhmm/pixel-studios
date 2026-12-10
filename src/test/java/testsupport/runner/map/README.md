@@ -1,6 +1,6 @@
 # The test map
 
-Works out which test groups to run for the files that changed. The result is saved in `tests/test-map.json`.
+Works out which test groups to run for the files that changed. The result is saved in `src/test/test-map/test-map.json`.
 
 ## Classes
 

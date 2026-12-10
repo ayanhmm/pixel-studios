@@ -16,4 +16,4 @@ The studio's `store`, `store.dao`, `config`.
 
 ## Tests
 
-`../../test/unit/FilmDaoTest`.
+`../../test/java/unit/FilmDaoTest`.

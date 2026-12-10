@@ -16,4 +16,4 @@ The studio's `connections`, `util`.
 
 ## Tests
 
-`publishing/test/unit/`.
+`publishing/test/java/unit/`.

@@ -18,4 +18,4 @@ The contract between publishing and a platform folder (Instagram, YouTube).
 
 ## Tests
 
-`publishing/test/unit/` (`PublishingValidatorsTest` reads answers).
+`publishing/test/java/unit/` (`PublishingValidatorsTest` reads answers).

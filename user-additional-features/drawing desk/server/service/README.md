@@ -20,4 +20,4 @@ The packs read and cleaned, shapes looked up, and pieces put together into a dra
 
 ## Tests
 
-`drawing desk/test/unit/` and `drawing desk/test/`.
+`drawing desk/test/java/unit/` and `drawing desk/test/`.

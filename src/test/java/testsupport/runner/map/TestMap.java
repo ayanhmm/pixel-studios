@@ -12,10 +12,10 @@ import java.util.TreeSet;
 import java.util.regex.Pattern;
 
 /**
- * The test map: which test groups to run for which changed files (used by tests/run.sh --changed / --files, written by
- * tests/run.sh --make-map).
+ * The test map: which test groups to run for which changed files (used by src/test/run.sh --changed / --files, written by
+ * src/test/run.sh --make-map).
  *
- * tests/test-map.json says, for every studio file, which groups run its code, built from what each group actually ran
+ * src/test/test-map/test-map.json says, for every studio file, which groups run its code, built from what each group actually ran
  * (a traced run of the whole suite) and, for files that are not Java, from who reads them. Java files are mapped down to
  * each method.
  */
@@ -27,9 +27,9 @@ public final class TestMap {
 
     /** The map, with the method map under "methods". */
     public static J load() {
-        J m = Text.json(Env.ROOT.resolve("tests/test-map.json"));
+        J m = Text.json(Env.ROOT.resolve("src/test/test-map/test-map.json"));
         try {
-            m.put("methods", Text.json(Env.ROOT.resolve("tests/test-map-methods.json")));
+            m.put("methods", Text.json(Env.ROOT.resolve("src/test/test-map/test-map-methods.json")));
         } catch (AssertionError | IllegalArgumentException none) {
             m.put("methods", J.obj());
         }
@@ -150,7 +150,7 @@ public final class TestMap {
                 for (J g : per.values()) if (g.isList()) named.addAll(g.strs());
         List<String> problems = new ArrayList<>();
         J known = m.has("groups") ? m.get("groups") : J.arr();
-        for (String g : groups) if (!known.contains(g)) problems.add("group " + g + " is not in the map (a new group? run tests/run.sh --make-map)");
+        for (String g : groups) if (!known.contains(g)) problems.add("group " + g + " is not in the map (a new group? run src/test/run.sh --make-map)");
         for (String g : groups)   // test_map runs no studio code: the map files themselves run everything
             if (known.contains(g) && !named.contains(g) && !g.equals("test_map")) problems.add("no map entry names group " + g);
         for (String p : files) if (!m.get("run_everything").contains(p) && entryFor(m, p).isNull()) problems.add(p + " has no map entry");

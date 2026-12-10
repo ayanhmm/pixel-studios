@@ -11,7 +11,7 @@ import java.util.Map;
 public final class Env {
     private Env() {}
 
-    /** The app folder (tests/run.sh starts the runner there). */
+    /** The app folder (src/test/run.sh starts the runner there). */
     public static final Path ROOT = Path.of(System.getProperty("ps.root", ".")).toAbsolutePath().normalize();
 
     // The studio under test and the stand-in sites. PS_TEST_PORT_BASE moves all six, so two runs can go side by side.

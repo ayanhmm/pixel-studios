@@ -83,5 +83,5 @@ applySide();
 
 refresh(true);
 
-// (code review 2026-12-02 #37) ?selftest=1: the page checks its own parts (static/selftest/; tests/run.sh page_checks)
+// (code review 2026-12-02 #37) ?selftest=1: the page checks its own parts (src/test/frontend/selftest/; src/test/run.sh page_checks)
 if (new URLSearchParams(location.search).get("selftest") === "1") import("/selftest/index.js").then((m) => m.run()).catch((e) => { const o = document.createElement("pre"); o.id = "selftest-out"; o.textContent = JSON.stringify([{ name: "load", ok: false, got: String(e) }]); document.body.appendChild(o); });

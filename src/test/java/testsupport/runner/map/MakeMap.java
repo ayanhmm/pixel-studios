@@ -21,16 +21,16 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
- * Builds tests/test-map.json (and test-map-methods.json): which test groups to run for which changed file.
+ * Builds src/test/test-map/test-map.json (and test-map-methods.json): which test groups to run for which changed file.
  *
- *     tests/run.sh --make-map                    # re-runs (traced) only the groups whose test code or Java changed since the
- *                                                # saved trace (tests/test-trace.tsv), merges them in, writes the map; a full
+ *     src/test/run.sh --make-map                    # re-runs (traced) only the groups whose test code or Java changed since the
+ *                                                # saved trace (src/test/test-map/test-trace.tsv), merges them in, writes the map; a full
  *                                                # traced run the first time, every 14 days and after 10 partial rebuilds
- *     tests/run.sh --make-map --full             # a full traced run now
- *     tests/run.sh --make-map --trace F          # writes the map from a trace made earlier (--adopt also saves it)
+ *     src/test/run.sh --make-map --full             # a full traced run now
+ *     src/test/run.sh --make-map --trace F          # writes the map from a trace made earlier (--adopt also saves it)
  *
  * Run it on a copy of the app, like the tests (it takes about as long as a full run, a little more). Rebuild the map
- * after adding a test group or a source file; tests/run.sh --changed says when the map is out of date.
+ * after adding a test group or a source file; src/test/run.sh --changed says when the map is out of date.
  */
 public final class MakeMap {
     private MakeMap() {}
@@ -60,7 +60,7 @@ public final class MakeMap {
             if (adopt) {
                 SavedTrace.write(trace);
                 SavedTrace.writeStamp(now, 0, groupHashes, javaHashes);
-                System.out.println("adopted " + given + " as tests/test-trace.tsv");
+                System.out.println("adopted " + given + " as src/test/test-map/test-trace.tsv");
             }
         } else {
             String why = full ? "--full" : SavedTrace.due(stamp);
@@ -110,7 +110,7 @@ public final class MakeMap {
             System.exit(1);
         }
         long t0 = System.currentTimeMillis();
-        ProcessBuilder suite = Proc.builder(Env.ROOT.resolve("tests/run.sh"), only).inheritIO();
+        ProcessBuilder suite = Proc.builder(Env.ROOT.resolve("src/test/run.sh"), only).inheritIO();
         suite.environment().remove("JDK_JAVA_OPTIONS");
         suite.environment().put("PIXEL_STUDIOS_TEST_TRACE", jdwp + "," + control);
         int code = suite.start().waitFor();
@@ -129,8 +129,8 @@ public final class MakeMap {
         Map<String, J> entries = new TreeMap<>(java.entries);
         OtherEntries.add(entries, groups, files, sources, java, core);
 
-        J m = J.obj("about", "Which test groups run for which changed file. Made by tests/run.sh --make-map from a traced run of the "
-                        + "whole suite; read by tests/run.sh --changed. Do not edit by hand: rebuild it.",
+        J m = J.obj("about", "Which test groups run for which changed file. Made by src/test/run.sh --make-map from a traced run of the "
+                        + "whole suite; read by src/test/run.sh --changed. Do not edit by hand: rebuild it.",
                 "made", LocalDate.now().toString(), "groups", groups, "run_everything", core, "patterns", Rules.patterns());
         List<String> lines = new ArrayList<>(List.of("{"));
         for (String k : m.keys()) lines.add("  " + J.of(k) + ": " + m.get(k) + ",");
@@ -138,13 +138,13 @@ public final class MakeMap {
         lines.add(String.join(",\n", entries.entrySet().stream().map(e -> "    " + J.of(e.getKey()) + ": " + e.getValue()).toList()));
         lines.add("  }");
         lines.add("}");
-        Text.write(Env.ROOT.resolve("tests/test-map.json"), String.join("\n", lines) + "\n");
-        Text.write(Env.ROOT.resolve("tests/test-map-methods.json"),
+        Text.write(Env.ROOT.resolve("src/test/test-map/test-map.json"), String.join("\n", lines) + "\n");
+        Text.write(Env.ROOT.resolve("src/test/test-map/test-map-methods.json"),
                 "{\n" + String.join(",\n", java.methods.entrySet().stream().map(e -> "  " + J.of(e.getKey()) + ": " + e.getValue()).toList()) + "\n}\n");
         m.put("files", entries).put("methods", java.methods);
         Map<String, Integer> hows = new TreeMap<>();
         entries.values().forEach(e -> hows.merge(e.str("how"), 1, Integer::sum));
-        System.out.println("tests/test-map.json: " + entries.size() + " files (" + String.join(", ", hows.entrySet().stream().map(e -> e.getValue() + " " + e.getKey()).toList())
+        System.out.println("src/test/test-map/test-map.json: " + entries.size() + " files (" + String.join(", ", hows.entrySet().stream().map(e -> e.getValue() + " " + e.getKey()).toList())
                 + "), " + core.size() + " core files run everything; " + java.methods.values().stream().mapToInt(J::size).sum() + " Java methods mapped.");
         for (String x : TestMap.check(m, groups, files)) System.out.println("  ! " + x);
     }

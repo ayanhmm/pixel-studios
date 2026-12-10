@@ -37,7 +37,7 @@ import java.util.TreeSet;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * Which studio source files each test group runs (tests/run.sh --make-map uses it to write tests/test-map.json).
+ * Which studio source files each test group runs (src/test/run.sh --make-map uses it to write src/test/test-map/test-map.json).
  * Only for building the map, never part of the studio. It uses the JDK's own debugger interface (JDWP): while the map
  * is made, every java the tests start (the main test server and the extra ones some groups start) dials in to this
  * program, which puts a breakpoint on the first line of every method of every pixelstudios class and notes the method

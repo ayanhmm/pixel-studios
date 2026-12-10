@@ -22,4 +22,4 @@ The studio's `http` and `util` only.
 
 ## Tests
 
-`publishing/test/unit/` (through the services).
+`publishing/test/java/unit/` (through the services).

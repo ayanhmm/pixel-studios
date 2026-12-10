@@ -93,7 +93,7 @@
 
   // On its own (/addon/agent-autopilot?alone=1) the add-on's page is Auto-pilot; inside the studio its page stays AI Scripts.
   const scriptsPage = ADDONS["agent-autopilot"]?.page;
-  Object.assign(ADDONS["agent-autopilot"] ||= {}, { page: (main) => view.page === "addon" ? apPage() : scriptsPage?.(main), autopilot: () => apPage(), agentsPage: () => agentsPage(), providers: () => providers(), autopilotState: () => AP, apParts: { entry, holdButton } });   // (apParts: for the page checks, static/selftest.js)
+  Object.assign(ADDONS["agent-autopilot"] ||= {}, { page: (main) => view.page === "addon" ? apPage() : scriptsPage?.(main), autopilot: () => apPage(), agentsPage: () => agentsPage(), providers: () => providers(), autopilotState: () => AP, apParts: { entry, holdButton } });   // (apParts: for the page checks, src/test/frontend/selftest.js)
   // Its place in the studio: the Auto-pilot page with its left-menu entry, and Connections → AI agents → Providers
   const offOr = (fn) => () => agentsOn() ? fn() : null;
   addOnPage("autopilot", { label: "Auto-pilot", icon: AP_ICON, render: () => agentsOn() ? apPage() : noAgentPage(`${appIcon(AP_ICON, 26)} Auto-pilot`) });

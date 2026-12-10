@@ -16,4 +16,4 @@ The studio's `addons` and `util`.
 
 ## Tests
 
-`drawing desk/test/unit/`.
+`drawing desk/test/java/unit/`.

@@ -38,7 +38,7 @@ public final class Choose {
         try {
             m = TestMap.load();
         } catch (AssertionError | IllegalArgumentException none) {
-            System.out.println("No test map (tests/test-map.json), so everything runs. Build it with tests/run.sh --make-map.");
+            System.out.println("No test map (src/test/test-map/test-map.json), so everything runs. Build it with src/test/run.sh --make-map.");
             return all;
         }
         List<String> problems = TestMap.check(m, all, AppFiles.tracked());
@@ -47,7 +47,7 @@ public final class Choose {
         for (TestMap.Why w : p.why())
             System.out.println("  " + w.path() + "\n      -> " + w.what() + (w.reason().isEmpty() ? "" : "  (" + w.reason() + ")"));
         if (!problems.isEmpty()) {
-            System.out.println("The test map is out of date, so everything runs (rebuild it with tests/run.sh --make-map):\n  "
+            System.out.println("The test map is out of date, so everything runs (rebuild it with src/test/run.sh --make-map):\n  "
                     + String.join("\n  ", problems.subList(0, Math.min(10, problems.size()))));
             return all;
         }

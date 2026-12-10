@@ -1,6 +1,6 @@
 # The tests' code
 
-All the test code, in plain Java with no libraries. `tests/run.sh` builds and runs it.
+All the test code, in plain Java with no libraries. `src/test/run.sh` builds and runs it.
 
 ## Classes
 
@@ -18,15 +18,15 @@ The studio's code under `src/main/java`.
 
 ## Used by
 
-`tests/run.sh`.
+`src/test/run.sh`.
 
 ## Tests
 
-This folder is the tests. An add-on's tests are in its own folder, `user-additional-features/<name>/test/`.
+This folder is the tests. An add-on's tests are in its own folder, `user-additional-features/<name>/test/java/`.
 
 ## To add a group
 
-Write a `static void name(Ctx ctx)` method in a class of its area, register it in that area's `...Groups.java`, add the name to `testsupport/runner/Order.java`, then run `tests/run.sh --make-map`.
+Write a `static void name(Ctx ctx)` method in a class of its area, register it in that area's `...Groups.java`, add the name to `testsupport/runner/Order.java`, then run `src/test/run.sh --make-map`.
 
 ## To add a unit test
 

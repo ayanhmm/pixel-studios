@@ -16,6 +16,6 @@ Runs all the unit tests on an empty data folder. It starts no studio and takes u
 
 ## Tests
 
-No tests of its own. Run it with `tests/run.sh unit`.
+No tests of its own. Run it with `src/test/run.sh unit`.
 
-An add-on's own unit tests are in its `test/unit/` folder and are listed in `UnitGroups` too.
+An add-on's own unit tests are in its `test/java/unit/` folder and are listed in `UnitGroups` too.

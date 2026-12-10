@@ -20,4 +20,4 @@ Where the add-on's own files are, and reading and writing them. Auto-pilot's are
 
 ## Tests
 
-`test/unit/AutopilotDaoTest.java`.
+`test/java/unit/AutopilotDaoTest.java`.

@@ -10,7 +10,7 @@ server/WatermarksAddOn.java   the entry (the folders below are in server/; each 
 server/web/                   the /api/watermarks routes
 server/service/               watermarks, folders, a downloaded picture; Stamp = stamping them on at Build
 server/api/, server/validation/, server/dao/   interfaces and constants; checks; writing the saved files
-test/unit/                    unit tests
+test/java/unit/                    unit tests
 page/marks-and-panels.js      drawing watermarks on the crop box, the "Your watermarks" panels
 page/marks-page.js            the Watermarks page
 page/mark-editor.js           making or editing one watermark

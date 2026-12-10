@@ -16,4 +16,4 @@ The studio's `config`, `store`, `util`.
 
 ## Tests
 
-`cover maker/test/unit/` (`CoverTemplatesTest`).
+`cover maker/test/java/unit/` (`CoverTemplatesTest`).

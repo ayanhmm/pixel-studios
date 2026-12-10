@@ -21,4 +21,4 @@ The root package (makes them); `web` and the platform folders through the interf
 
 ## Tests
 
-`publishing/test/unit/`; uploads, stats and schedules: `src/test/java/pixelstudios/web/publishing/` (through the running studio).
+`publishing/test/java/unit/`; uploads, stats and schedules: `src/test/java/pixelstudios/web/publishing/` (through the running studio).

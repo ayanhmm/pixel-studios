@@ -10,7 +10,7 @@ docs/CONNECT-INSTAGRAM.md          the step-by-step guide (⚙ ▾ → How to us
 server/InstagramAddOn.java         the entry: the caption; project setting
 server/web/, server/service/       adding and changing accounts, the guide; the Instagram Graph API (check, upload, stats)
 server/api/, server/validation/    the account service's interface; checks
-test/unit/                         unit tests
+test/java/unit/                         unit tests
 page/instagram.js                  its parts of the pages
 ```
 
