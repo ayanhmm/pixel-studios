@@ -1,5 +1,6 @@
 package pixelstudios.addons.drawingdesk;
 
+import pixelstudios.util.Keys;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.AddOns;
@@ -50,7 +51,7 @@ public final class DrawingDeskAddOn implements AddOns.Server {
     @Override public Resp route(Req q) {
         if (q.parts().size() < 2 || !q.parts().get(0).equals("drawing-desk")) return null;
         try {
-            if (q.method().equals("GET") && q.parts().equals(List.of("drawing-desk", "packs", "index"))) return index(q.query().getOrDefault("pack", ""));
+            if (q.method().equals("GET") && q.parts().equals(List.of("drawing-desk", "packs", "index"))) return index(q.query().getOrDefault(DrawingDeskKeys.PACK, ""));
             if (q.method().equals("GET") && q.parts().equals(List.of("drawing-desk", "shapes"))) return shapes(q.query());
             if (q.method().equals("POST") && q.parts().equals(List.of("drawing-desk", "compose"))) return ReadymadeCompose.compose(q.body());
         } catch (IOException e) { return Resp.err(500, e.getMessage()); }
@@ -81,25 +82,25 @@ public final class DrawingDeskAddOn implements AddOns.Server {
                 m = U.map(Json.parse(Files.readString(f)));
             } catch (IOException | RuntimeException e) { problems.add("“" + file + "” can't be read (a pack is JSON with name, for and categories)"); continue; }
             List<Object> cats = new ArrayList<>();
-            for (Map<String, Object> c : U.maps(m.get("categories"))) {
+            for (Map<String, Object> c : U.maps(m.get(Keys.CATEGORIES))) {
                 List<Object> shapes = new ArrayList<>();
-                for (Map<String, Object> s : U.maps(c.get("shapes"))) {
-                    String svg = U.str(s, "svg").strip();
-                    if (!svg.matches("(?is)<svg[\\s>].*</svg>")) { problems.add("“" + file + "” → " + U.str(c, "name") + " → " + U.str(s, "name") + ": its svg isn't an SVG"); continue; }
+                for (Map<String, Object> s : U.maps(c.get(Keys.SHAPES))) {
+                    String svg = U.str(s, Keys.SVG).strip();
+                    if (!svg.matches("(?is)<svg[\\s>].*</svg>")) { problems.add("“" + file + "” → " + U.str(c, Keys.NAME) + " → " + U.str(s, Keys.NAME) + ": its svg isn't an SVG"); continue; }
                     // (code review 2026-12-08 #32) a shared pack is cleaned like any SVG put into the page (no scripts, handlers or outside links)
-                    try { svg = Images.cleanSvg(svg); } catch (IllegalArgumentException bad) { problems.add("“" + file + "” → " + U.str(c, "name") + " → " + U.str(s, "name") + ": " + bad.getMessage()); continue; }
-                    Map<String, Object> o = U.obj("name", U.str(s, "name"), "svg", svg);
-                    if (U.truthy(s, "own_view")) o.put("own_view", true);
+                    try { svg = Images.cleanSvg(svg); } catch (IllegalArgumentException bad) { problems.add("“" + file + "” → " + U.str(c, Keys.NAME) + " → " + U.str(s, Keys.NAME) + ": " + bad.getMessage()); continue; }
+                    Map<String, Object> o = U.obj(Keys.NAME, U.str(s, Keys.NAME), Keys.SVG, svg);
+                    if (U.truthy(s, DrawingDeskKeys.OWN_VIEW)) o.put(DrawingDeskKeys.OWN_VIEW, true);
                     shapes.add(o);
                 }
-                String vb = U.str(c, "viewBox").strip();   // only numbers (it's written into the page as an attribute)
-                if (!vb.matches(VIEWBOX)) { if (!vb.isEmpty()) problems.add("“" + file + "” → " + U.str(c, "name") + ": its viewBox is four numbers"); vb = ""; }
-                cats.add(U.obj("name", U.str(c, "name"), "viewBox", vb, "shapes", shapes));
+                String vb = U.str(c, DrawingDeskKeys.VIEW_BOX).strip();   // only numbers (it's written into the page as an attribute)
+                if (!vb.matches(VIEWBOX)) { if (!vb.isEmpty()) problems.add("“" + file + "” → " + U.str(c, Keys.NAME) + ": its viewBox is four numbers"); vb = ""; }
+                cats.add(U.obj(Keys.NAME, U.str(c, Keys.NAME), DrawingDeskKeys.VIEW_BOX, vb, Keys.SHAPES, shapes));
             }
-            packs.add(U.obj("file", file, "name", U.truthy(m, "name") ? U.str(m, "name") : file.replaceFirst("(?i)\\.json$", ""), "for", U.list(m.get("for")),
-                    "order", m.get("order") instanceof Number n ? n : 50L, "categories", cats));
+            packs.add(U.obj(Keys.FILE, file, Keys.NAME, U.truthy(m, Keys.NAME) ? U.str(m, Keys.NAME) : file.replaceFirst("(?i)\\.json$", ""), DrawingDeskKeys.FOR, U.list(m.get(DrawingDeskKeys.FOR)),
+                    Keys.ORDER, m.get(Keys.ORDER) instanceof Number n ? n : 50L, Keys.CATEGORIES, cats));
         }
-        return U.obj("packs", packs, "problems", problems);
+        return U.obj(DrawingDeskKeys.PACKS, packs, DrawingDeskKeys.PROBLEMS, problems);
     }
 
     // ------------------------------------------------------------ indexes (2026-12-09)
@@ -114,29 +115,29 @@ public final class DrawingDeskAddOn implements AddOns.Server {
         List<Object> all = indexes();
         if (!pack.isBlank()) {
             for (Map<String, Object> p : U.maps(all)) if (named(p, pack)) return Resp.ok(p);
-            return Resp.err(404, "No pack " + pack + ". The packs: " + U.maps(all).stream().map(p -> U.str(p, "file").replaceFirst("\\.json$", "")).toList() + ".");
+            return Resp.err(404, "No pack " + pack + ". The packs: " + U.maps(all).stream().map(p -> U.str(p, Keys.FILE).replaceFirst("\\.json$", "")).toList() + ".");
         }
         List<Object> out = new ArrayList<>();
         for (Map<String, Object> p : U.maps(all)) {
             List<Object> cats = new ArrayList<>();
-            for (Map<String, Object> c : U.maps(p.get("categories"))) cats.add(U.obj("name", U.str(c, "name"), "shapes", U.maps(c.get("shapes")).stream().map(x -> U.str(x, "name")).toList()));
-            out.add(U.obj("pack", U.str(p, "file").replaceFirst("\\.json$", ""), "name", U.str(p, "name"), "for", p.get("for"), "categories", cats));
+            for (Map<String, Object> c : U.maps(p.get(Keys.CATEGORIES))) cats.add(U.obj(Keys.NAME, U.str(c, Keys.NAME), Keys.SHAPES, U.maps(c.get(Keys.SHAPES)).stream().map(x -> U.str(x, Keys.NAME)).toList()));
+            out.add(U.obj(DrawingDeskKeys.PACK, U.str(p, Keys.FILE).replaceFirst("\\.json$", ""), Keys.NAME, U.str(p, Keys.NAME), DrawingDeskKeys.FOR, p.get(DrawingDeskKeys.FOR), Keys.CATEGORIES, cats));
         }
-        return Resp.ok(U.obj("packs", out, "more", "Ask with ?pack=<pack> for each shape's layers and colours."));
+        return Resp.ok(U.obj(DrawingDeskKeys.PACKS, out, Keys.MORE, "Ask with ?pack=<pack> for each shape's layers and colours."));
     }
 
     static boolean named(Map<String, Object> p, String pack) {
-        return U.str(p, "file").equalsIgnoreCase(pack) || U.str(p, "name").equalsIgnoreCase(pack) || U.str(p, "file").equalsIgnoreCase(pack + ".json");
+        return U.str(p, Keys.FILE).equalsIgnoreCase(pack) || U.str(p, Keys.NAME).equalsIgnoreCase(pack) || U.str(p, Keys.FILE).equalsIgnoreCase(pack + ".json");
     }
 
     /** What a wrong name gets: the names that are there, in that pack's category (or the categories, or the packs). */
     static String choices(Map<String, Object> packs, String pack, String category) {
-        for (Map<String, Object> p : U.maps(packs.get("packs"))) if (named(p, pack)) {
-            for (Map<String, Object> c : U.maps(p.get("categories"))) if (U.str(c, "name").equalsIgnoreCase(category))
-                return " In " + pack + " → " + U.str(c, "name") + " there are: " + String.join(", ", U.maps(c.get("shapes")).stream().map(x -> U.str(x, "name")).toList()) + ".";
-            return " " + pack + " has the categories: " + String.join(", ", U.maps(p.get("categories")).stream().map(c -> U.str(c, "name")).toList()) + ".";
+        for (Map<String, Object> p : U.maps(packs.get(DrawingDeskKeys.PACKS))) if (named(p, pack)) {
+            for (Map<String, Object> c : U.maps(p.get(Keys.CATEGORIES))) if (U.str(c, Keys.NAME).equalsIgnoreCase(category))
+                return " In " + pack + " → " + U.str(c, Keys.NAME) + " there are: " + String.join(", ", U.maps(c.get(Keys.SHAPES)).stream().map(x -> U.str(x, Keys.NAME)).toList()) + ".";
+            return " " + pack + " has the categories: " + String.join(", ", U.maps(p.get(Keys.CATEGORIES)).stream().map(c -> U.str(c, Keys.NAME)).toList()) + ".";
         }
-        return " The packs: " + String.join(", ", U.maps(packs.get("packs")).stream().map(p -> U.str(p, "file").replaceFirst("\\.json$", "")).toList()) + ".";
+        return " The packs: " + String.join(", ", U.maps(packs.get(DrawingDeskKeys.PACKS)).stream().map(p -> U.str(p, Keys.FILE).replaceFirst("\\.json$", "")).toList()) + ".";
     }
 
     /** Each pack's index, from its .index.json when that is newer than the pack, else made now and written. */
@@ -151,7 +152,7 @@ public final class DrawingDeskAddOn implements AddOns.Server {
                 try { out.add(Json.parse(Files.readString(ix))); continue; } catch (RuntimeException bad) { /* made again below */ }
             }
             if (all == null) all = readPacks();
-            for (Map<String, Object> p : U.maps(all.get("packs"))) if (U.str(p, "file").equals(file)) {
+            for (Map<String, Object> p : U.maps(all.get(DrawingDeskKeys.PACKS))) if (U.str(p, Keys.FILE).equals(file)) {
                 Map<String, Object> idx = index(p);
                 out.add(idx);
                 try { Files.writeString(ix, Json.write(idx)); } catch (IOException e) { /* a read-only folder: the index is still answered */ }
@@ -172,42 +173,42 @@ public final class DrawingDeskAddOn implements AddOns.Server {
 
     static Map<String, Object> index(Map<String, Object> p) {
         List<Object> cats = new ArrayList<>();
-        for (Map<String, Object> c : U.maps(p.get("categories"))) {
+        for (Map<String, Object> c : U.maps(p.get(Keys.CATEGORIES))) {
             List<Object> shapes = new ArrayList<>();
-            for (Map<String, Object> sh : U.maps(c.get("shapes"))) {
-                String svg = U.str(sh, "svg");
+            for (Map<String, Object> sh : U.maps(c.get(Keys.SHAPES))) {
+                String svg = U.str(sh, Keys.SVG);
                 java.util.LinkedHashSet<String> layers = new java.util.LinkedHashSet<>(), colours = new java.util.LinkedHashSet<>();
                 for (var m = LAYER.matcher(svg); m.find(); ) layers.add(m.group(1).isEmpty() ? "(the layer you're on)" : m.group(1));
                 for (var m = COLOUR.matcher(svg); m.find() && colours.size() < 8; ) colours.add(m.group(1).toLowerCase());
-                shapes.add(U.obj("name", U.str(sh, "name"), "layers", new ArrayList<>(layers), "colors", new ArrayList<>(colours)));
+                shapes.add(U.obj(Keys.NAME, U.str(sh, Keys.NAME), Keys.LAYERS, new ArrayList<>(layers), DrawingDeskKeys.COLORS, new ArrayList<>(colours)));
             }
-            cats.add(U.obj("name", U.str(c, "name"), "viewBox", U.str(c, "viewBox"), "shapes", shapes));
+            cats.add(U.obj(Keys.NAME, U.str(c, Keys.NAME), DrawingDeskKeys.VIEW_BOX, U.str(c, DrawingDeskKeys.VIEW_BOX), Keys.SHAPES, shapes));
         }
-        return U.obj("file", U.str(p, "file"), "name", U.str(p, "name"), "for", p.get("for"), "categories", cats);
+        return U.obj(Keys.FILE, U.str(p, Keys.FILE), Keys.NAME, U.str(p, Keys.NAME), DrawingDeskKeys.FOR, p.get(DrawingDeskKeys.FOR), Keys.CATEGORIES, cats);
     }
 
     // ------------------------------------------------------------ shapes and composing (2026-12-09)
     static Map<String, Object> find(Map<String, Object> packs, String pack, String category, String shape) {
-        for (Map<String, Object> p : U.maps(packs.get("packs"))) {
+        for (Map<String, Object> p : U.maps(packs.get(DrawingDeskKeys.PACKS))) {
             if (!named(p, pack)) continue;
-            for (Map<String, Object> c : U.maps(p.get("categories"))) if (U.str(c, "name").equalsIgnoreCase(category))
-                for (Map<String, Object> sh : U.maps(c.get("shapes"))) if (U.str(sh, "name").equalsIgnoreCase(shape))
-                    return U.obj("name", U.str(sh, "name"), "category", U.str(c, "name"), "viewBox", U.str(c, "viewBox"), "svg", U.str(sh, "svg"));
+            for (Map<String, Object> c : U.maps(p.get(Keys.CATEGORIES))) if (U.str(c, Keys.NAME).equalsIgnoreCase(category))
+                for (Map<String, Object> sh : U.maps(c.get(Keys.SHAPES))) if (U.str(sh, Keys.NAME).equalsIgnoreCase(shape))
+                    return U.obj(Keys.NAME, U.str(sh, Keys.NAME), Keys.CATEGORY, U.str(c, Keys.NAME), DrawingDeskKeys.VIEW_BOX, U.str(c, DrawingDeskKeys.VIEW_BOX), Keys.SVG, U.str(sh, Keys.SVG));
         }
         return null;
     }
 
     static Resp shapes(Map<String, String> q) {
         Map<String, Object> all = readPacks();
-        String pack = q.getOrDefault("pack", ""), cat = q.getOrDefault("category", "");
+        String pack = q.getOrDefault(DrawingDeskKeys.PACK, ""), cat = q.getOrDefault(Keys.CATEGORY, "");
         List<Object> out = new ArrayList<>(), missing = new ArrayList<>();
-        for (String n : q.getOrDefault("names", "").split("\\|")) {
+        for (String n : q.getOrDefault(Keys.NAMES, "").split("\\|")) {
             if (n.isBlank()) continue;
             Map<String, Object> sh = find(all, pack, cat, n.strip());
             if (sh == null) missing.add(n.strip()); else out.add(sh);
         }
         if (out.isEmpty()) return Resp.err(404, "No such shapes in " + pack + " → " + cat + (missing.isEmpty() ? "" : ": " + missing) + "." + choices(all, pack, cat));
-        return Resp.ok(U.obj("shapes", out, "missing", missing));
+        return Resp.ok(U.obj(Keys.SHAPES, out, Keys.MISSING, missing));
     }
 
     /** The top-level groups of an SVG that say their layer: [[layer, inner markup]] (nested groups kept whole). */

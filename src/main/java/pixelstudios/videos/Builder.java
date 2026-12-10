@@ -1,5 +1,7 @@
 package pixelstudios.videos;
 
+import pixelstudios.util.Keys;
+import pixelstudios.videos.api.VideoKeys;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.store.dao.VideoDao;
 import pixelstudios.util.Probe;
@@ -27,7 +29,7 @@ public final class Builder {
             Files.createDirectories(Builds.queued());
             Files.createDirectories(Builds.building());
             for (Path d : List.of(Builds.building(), Builds.queued()))   // a scene's place in line: its request ended with the last run
-                for (Path f : BuildPlan.files(d)) if ("scene".equals(U.map(BuildPlan.readJob(f)).get("kind"))) U.deleteQuietly(f);
+                for (Path f : BuildPlan.files(d)) if ("scene".equals(U.map(BuildPlan.readJob(f)).get(Keys.KIND))) U.deleteQuietly(f);
             for (Path f : BuildPlan.files(Builds.building())) Files.move(f, Builds.queued().resolve(f.getFileName()), StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) { System.err.println("Build queue: " + e.getMessage()); }
         Builds.positions();
@@ -78,7 +80,7 @@ public final class Builder {
             String rid = job.getFileName().toString().replaceFirst("\\.json$", "");
             Map<String, Object> jb = BuildPlan.readJob(job);
             try {
-                if (jb != null && "scene".equals(jb.get("kind"))) giveTurn(job, rid, jb);
+                if (jb != null && "scene".equals(jb.get(Keys.KIND))) giveTurn(job, rid, jb);
                 else build(rid);
             }
             catch (RuntimeException e) { Progress.finish(rid, Builds.stuck != null ? Builds.stuck : String.valueOf(e.getMessage())); }
@@ -95,7 +97,7 @@ public final class Builder {
     private static void giveTurn(Path job, String key, Map<String, Object> jb) {
         Builds.Turn t = Builds.TURNS.get(key);
         if (t == null) return;   // no one waits for it any more
-        jb.put("started_ms", System.currentTimeMillis());
+        jb.put(VideoKeys.STARTED_MS, System.currentTimeMillis());
         BuildPlan.writeJob(job, jb);
         Builds.currentScene = true;
         t.go.countDown();
@@ -111,7 +113,7 @@ public final class Builder {
             Map<String, Object> bestJob = null;
             for (Path f : BuildPlan.files(Builds.queued())) {   // scenes first, then the oldest
                 Map<String, Object> j = BuildPlan.readJob(f);
-                if (j == null) j = U.obj("requested_ms", 0L);
+                if (j == null) j = U.obj(VideoKeys.REQUESTED_MS, 0L);
                 if (bestJob == null || Builds.lineOrder(j, bestJob) < 0) { bestJob = j; best = f; }
             }
             if (best == null) return null;
@@ -159,16 +161,16 @@ public final class Builder {
             BuildPlan.check(rid);
             for (int vi = 0; vi < plan.versions().size(); vi++) {   // the same video in each of the project's other formats
                 Map<String, Object> v = plan.versions().get(vi);
-                String vid = U.str(v, "id");
+                String vid = U.str(v, Keys.ID);
                 List<VideoBuild.Part> vp = new ArrayList<>();
                 for (VideoBuild.Part pt : plan.parts()) vp.add(new VideoBuild.Part(pt.src(), v, pt.duration(), pt.brand(), pt.edit()));
                 Path vo = plan.dir().resolve("final--" + vid + ".building.mp4");
                 made.add(vo);
                 final int at = plan.finishStep() + 1 + vi, n = vi + 1;
-                Progress.at(rid, at, U.str(v, "name") + " version: starting", share * n);
+                Progress.at(rid, at, U.str(v, Keys.NAME) + " version: starting", share * n);
                 try {
-                    VideoBuild.build(vp, Model.sizeOf(v), vo, plan.sound(), (t) -> Progress.at(rid, at, String.format(java.util.Locale.ROOT, "%s version: %.0f%%", U.str(v, "name"), Math.min(100, 100 * t / whole)), share * (n + t / whole)));
-                } catch (RuntimeException e) { throw new IllegalStateException(U.str(v, "name") + ": " + e.getMessage()); }
+                    VideoBuild.build(vp, Model.sizeOf(v), vo, plan.sound(), (t) -> Progress.at(rid, at, String.format(java.util.Locale.ROOT, "%s version: %.0f%%", U.str(v, Keys.NAME), Math.min(100, 100 * t / whole)), share * (n + t / whole)));
+                } catch (RuntimeException e) { throw new IllegalStateException(U.str(v, Keys.NAME) + ": " + e.getMessage()); }
                 BuildPlan.check(rid);
                 fv.put(vid, vo);
             }
@@ -189,24 +191,24 @@ public final class Builder {
                 for (var e : fv.entrySet()) {
                     Path dst = plan.dir().resolve("final--" + e.getKey() + ".mp4");
                     Files.move((Path) e.getValue(), dst, StandardCopyOption.REPLACE_EXISTING);
-                    versions.put(e.getKey(), U.obj("file", UserData.relative(dst), "built", U.stamp(), "duration", Probe.duration(dst)));
+                    versions.put(e.getKey(), U.obj(Keys.FILE, UserData.relative(dst), Keys.BUILT, U.stamp(), Keys.DURATION, Probe.duration(dst)));
                 }
-                for (String old : U.map(reel.get("final_versions")).keySet())   // formats removed from the project: their files go
+                for (String old : U.map(reel.get(VideoKeys.FINAL_VERSIONS)).keySet())   // formats removed from the project: their files go
                     if (!versions.containsKey(old)) Files.deleteIfExists(plan.dir().resolve("final--" + old + ".mp4"));
-                reel.put("final", UserData.relative(fin));
-                reel.put("final_duration", Probe.duration(fin));
-                reel.put("final_built", U.stamp());
-                reel.put("final_stale", changed);   // edited while it built: this build is out of date
-                if (plan.unmarked()) reel.put("final_unmarked", true); else reel.remove("final_unmarked");
-                reel.put("final_format", plan.fmt());
-                reel.put("final_versions", versions);
+                reel.put(Keys.FINAL, UserData.relative(fin));
+                reel.put(Keys.FINAL_DURATION, Probe.duration(fin));
+                reel.put(Keys.FINAL_BUILT, U.stamp());
+                reel.put(Keys.FINAL_STALE, changed);   // edited while it built: this build is out of date
+                if (plan.unmarked()) reel.put(Keys.FINAL_UNMARKED, true); else reel.remove(Keys.FINAL_UNMARKED);
+                reel.put(Keys.FINAL_FORMAT, plan.fmt());
+                reel.put(VideoKeys.FINAL_VERSIONS, versions);
                 // (2026-12-08) a newly compiled video is the Final video again; an edit made in the film editor is kept
                 // (its edit list and its last export), out of date until it's exported again
-                reel.remove("final_compiled");
-                Map<String, Object> post = U.map(reel.get("post"));
-                if (U.truthy(post, "file")) { post.put("use", false); post.put("stale", true); reel.put("post", post); }
-                Map<String, Object> cap = U.map(reel.get("captioned"));   // a captioned version made from the old build is out of date
-                if (U.truthy(cap, "file")) { cap.put("stale", true); reel.put("captioned", cap); }
+                reel.remove(Keys.FINAL_COMPILED);
+                Map<String, Object> post = U.map(reel.get(Keys.POST));
+                if (U.truthy(post, Keys.FILE)) { post.put(Keys.USE, false); post.put(Keys.STALE, true); reel.put(Keys.POST, post); }
+                Map<String, Object> cap = U.map(reel.get(Keys.CAPTIONED));   // a captioned version made from the old build is out of date
+                if (U.truthy(cap, Keys.FILE)) { cap.put(Keys.STALE, true); reel.put(Keys.CAPTIONED, cap); }
                 StoreSaves.saveReel(reel);
             } catch (IOException e) {
                 for (Path f : made) U.deleteQuietly(f);

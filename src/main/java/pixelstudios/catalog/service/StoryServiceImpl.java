@@ -1,5 +1,7 @@
 package pixelstudios.catalog.service;
 
+import pixelstudios.catalog.api.CatalogKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.store.SiteData;
 import pixelstudios.store.Records;
@@ -37,21 +39,21 @@ public final class StoryServiceImpl implements StoryService {
     @Override public Resp save(Map<String, Object> videoReel, Map<String, Object> project, Map<String, Object> body) {
         Story.Owner owner = new Story.Owner(videoReel, project);
         Map<String, Object> reel = owner.map();
-        List<Object> items = new ArrayList<>(U.list(reel.get("images")));
-        String id = U.str(body, "id");
+        List<Object> items = new ArrayList<>(U.list(reel.get(Keys.IMAGES)));
+        String id = U.str(body, Keys.ID);
         Map<String, Object> x = id.isEmpty() ? null : Story.own(reel, id);
         if (!id.isEmpty() && x == null) return Resp.err(404, "No such character or place.");
         if (x == null && items.size() >= Story.MAX) return Resp.err(400, "At most " + Story.MAX + " per video.");
         Map<String, Object> was = x == null ? U.obj() : x;
-        String name = body.containsKey("name") ? U.str(body, "name").strip() : U.str(was, "name");
-        String kind = body.containsKey("kind") ? U.str(body, "kind") : x == null ? "character" : U.str(x, "kind");
-        String notes = body.containsKey("notes") ? U.str(body, "notes") : U.str(was, "notes");
+        String name = body.containsKey(Keys.NAME) ? U.str(body, Keys.NAME).strip() : U.str(was, Keys.NAME);
+        String kind = body.containsKey(Keys.KIND) ? U.str(body, Keys.KIND) : x == null ? "character" : U.str(x, Keys.KIND);
+        String notes = body.containsKey(Keys.NOTES) ? U.str(body, Keys.NOTES) : U.str(was, Keys.NOTES);
         String refused = CardValidator.error(name, kind, notes, body);
         if (refused != null) return Resp.err(400, refused);
-        if (x == null) { x = U.obj("id", U.newId("s"), "created", U.stamp(), "image", ""); items.add(x); }
-        x.put("kind", kind); x.put("name", name); x.put("notes", notes);
-        if (body.containsKey("gen")) { if (body.get("gen") == null) x.remove("gen"); else x.put("gen", CatalogNeeds.generation.cleanSpec(body.get("gen"), U.map(x.get("gen")))); }
-        reel.put("images", items);
+        if (x == null) { x = U.obj(Keys.ID, U.newId("s"), Keys.CREATED, U.stamp(), Keys.IMAGE, ""); items.add(x); }
+        x.put(Keys.KIND, kind); x.put(Keys.NAME, name); x.put(Keys.NOTES, notes);
+        if (body.containsKey(Keys.GEN)) { if (body.get(Keys.GEN) == null) x.remove(Keys.GEN); else x.put(Keys.GEN, CatalogNeeds.generation.cleanSpec(body.get(Keys.GEN), U.map(x.get(Keys.GEN)))); }
+        reel.put(Keys.IMAGES, items);
         owner.save();
         return Resp.ok(Story.out(x));
     }
@@ -60,45 +62,45 @@ public final class StoryServiceImpl implements StoryService {
     @Override public Resp delete(Map<String, Object> videoReel, Map<String, Object> project, Map<String, Object> x) {
         Story.Owner owner = new Story.Owner(videoReel, project);
         Map<String, Object> reel = owner.map();
-        List<Object> items = new ArrayList<>(U.list(reel.get("images")));
-        Path pic = Images.owned(U.str(x, "image"));
+        List<Object> items = new ArrayList<>(U.list(reel.get(Keys.IMAGES)));
+        Path pic = Images.owned(U.str(x, Keys.IMAGE));
         if (pic != null && pic.startsWith(CatalogDao.libraryPictures().toAbsolutePath().normalize())) pic = null;
-        Bin.put("card", U.str(x, "name"), pic == null ? List.of() : List.of(pic), U.obj("owner", owner.reel() != null ? "reel" : "project", "owner_id", U.str(owner.map(), "id"), "card", new LinkedHashMap<>(x)));
-        items.removeIf(o -> U.str(U.map(o), "id").equals(U.str(x, "id")));
-        reel.put("images", items);
+        Bin.put(Keys.CARD, U.str(x, Keys.NAME), pic == null ? List.of() : List.of(pic), U.obj(Keys.OWNER, owner.reel() != null ? "reel" : "project", Keys.OWNER_ID, U.str(owner.map(), Keys.ID), Keys.CARD, new LinkedHashMap<>(x)));
+        items.removeIf(o -> U.str(U.map(o), Keys.ID).equals(U.str(x, Keys.ID)));
+        reel.put(Keys.IMAGES, items);
         for (Map<String, Object> r : owner.reel() != null ? List.of(owner.reel()) : Story.reelsOf(owner.project()))
-            for (Map<String, Object> c : U.maps(r.get("clips"))) {   // clips no longer name it
-                List<Object> refs = new ArrayList<>(U.list(c.get("image_refs")));
-                boolean changed = refs.remove(U.str(x, "id"));
-                if (changed) c.put("image_refs", refs);
-                Map<String, Object> pics = new LinkedHashMap<>(U.map(c.get("images")));   // its Images tab stops naming it
-                if (U.str(pics, "place").equals(U.str(x, "id"))) { pics.remove("place"); changed = true; }
-                for (String k : List.of("characters", "things")) { List<Object> l = new ArrayList<>(U.list(pics.get(k))); if (l.remove(U.str(x, "id"))) { changed = true; if (l.isEmpty()) pics.remove(k); else pics.put(k, l); } }
-                if (changed) { if (pics.isEmpty()) c.remove("images"); else c.put("images", pics); StoreSaves.saveClip(r, c); }
+            for (Map<String, Object> c : U.maps(r.get(Keys.CLIPS))) {   // clips no longer name it
+                List<Object> refs = new ArrayList<>(U.list(c.get(Keys.IMAGE_REFS)));
+                boolean changed = refs.remove(U.str(x, Keys.ID));
+                if (changed) c.put(Keys.IMAGE_REFS, refs);
+                Map<String, Object> pics = new LinkedHashMap<>(U.map(c.get(Keys.IMAGES)));   // its Images tab stops naming it
+                if (U.str(pics, Keys.PLACE).equals(U.str(x, Keys.ID))) { pics.remove(Keys.PLACE); changed = true; }
+                for (String k : List.of("characters", "things")) { List<Object> l = new ArrayList<>(U.list(pics.get(k))); if (l.remove(U.str(x, Keys.ID))) { changed = true; if (l.isEmpty()) pics.remove(k); else pics.put(k, l); } }
+                if (changed) { if (pics.isEmpty()) c.remove(Keys.IMAGES); else c.put(Keys.IMAGES, pics); StoreSaves.saveClip(r, c); }
             }
         owner.save();
-        return Resp.ok(U.obj("ok", true));
+        return Resp.ok(U.obj(Keys.OK, true));
     }
 
     @Override public Resp setPicture(Map<String, Object> videoReel, Map<String, Object> project, Map<String, Object> x,
                                      Map<String, String> query, Map<String, Object> body, Path upload, String filename) throws IOException {
         Story.Owner owner = new Story.Owner(videoReel, project);
-        String fromImage = query.getOrDefault("from_image", U.str(body, "from_image"));
+        String fromImage = query.getOrDefault(Keys.FROM_IMAGE, U.str(body, Keys.FROM_IMAGE));
         if (!fromImage.isEmpty()) {   // one of your images (Catalog → Images), copied: …/image?from_image=<id>[&variant=<id or name>]
             Map<String, Object> img = Store.IMAGES.get(fromImage);
             if (img == null) return Resp.err(400, "There's no such picture in your images.");
-            String want = query.getOrDefault("variant", U.str(body, "variant"));
+            String want = query.getOrDefault(Keys.VARIANT, U.str(body, Keys.VARIANT));
             Map<String, Object> var = want.isBlank() ? null : Variants.find(img, want);   // (2026-12-03) the card's own variant
-            if (!want.isBlank() && var == null) return Resp.err(400, "“" + U.str(img, "name") + "” has no variant '" + want + "'" + Variants.variantsHint(img) + ".");
-            Path src = Config.UD.resolve(var != null ? U.str(var, "file") : U.str(img, "file"));
+            if (!want.isBlank() && var == null) return Resp.err(400, "“" + U.str(img, Keys.NAME) + "” has no variant '" + want + "'" + Variants.variantsHint(img) + ".");
+            Path src = Config.UD.resolve(var != null ? U.str(var, Keys.FILE) : U.str(img, Keys.FILE));
             if (!Files.isRegularFile(src)) return Resp.err(400, "That picture's file is missing.");
-            if (var != null && !U.truthy(var, "default")) x.put("variant", U.str(var, "id")); else x.remove("variant");
-            x.put("library", fromImage);   // which of your images it is, so a scene's Images tab can offer it
+            if (var != null && !U.truthy(var, Keys.DEFAULT)) x.put(Keys.VARIANT, U.str(var, Keys.ID)); else x.remove(Keys.VARIANT);
+            x.put(Keys.LIBRARY, fromImage);   // which of your images it is, so a scene's Images tab can offer it
             Story.setPicture(owner, x, src, src.getFileName().toString());
             return Resp.ok(Story.out(x));
         }
-        x.remove("library");   // a picture of its own: not one of your images
-        x.remove("variant");
+        x.remove(Keys.LIBRARY);   // a picture of its own: not one of your images
+        x.remove(Keys.VARIANT);
         if (upload == null || !Images.EXT.contains(FileTypes.ext(Path.of(filename)))) return Resp.err(400, "Choose a picture.");
         Story.setPicture(owner, x, upload, filename);
         return Resp.ok(Story.out(x));
@@ -107,17 +109,17 @@ public final class StoryServiceImpl implements StoryService {
     @Override public Resp awaitPicture(Map<String, Object> videoReel, Map<String, Object> ownProject, Map<String, Object> x, Map<String, Object> body) {
         Story.Owner owner = new Story.Owner(videoReel, ownProject);
         Map<String, Object> reel = owner.map();
-        String site = U.str(body, "site");
+        String site = U.str(body, Keys.SITE);
         if (!"images".equals(Config.siteKind(SiteData.allSites().get(site)))) return Resp.err(400, "Pick an image site from Connections → Images.");
-        x.put("waiting", U.obj("site", site, "since", U.now()));
+        x.put(Keys.WAITING, U.obj(Keys.SITE, site, Keys.SINCE, U.now()));
         owner.save();
         Map<String, Object> project = owner.project() != null ? owner.project() : Records.project(reel);
-        return Resp.ok(U.obj("item", Story.out(x), "prompt", Story.picturePrompt(reel, project, x)));
+        return Resp.ok(U.obj(CatalogKeys.ITEM, Story.out(x), Keys.PROMPT, Story.picturePrompt(reel, project, x)));
     }
 
     @Override public Resp cancelAwait(Map<String, Object> videoReel, Map<String, Object> project, Map<String, Object> x) {
         Story.Owner owner = new Story.Owner(videoReel, project);
-        x.remove("waiting");
+        x.remove(Keys.WAITING);
         owner.save();
         return Resp.ok(Story.out(x));
     }

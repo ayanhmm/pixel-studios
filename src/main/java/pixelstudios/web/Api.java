@@ -1,5 +1,6 @@
 package pixelstudios.web;
 
+import pixelstudios.util.Keys;
 import pixelstudios.videos.api.ProgressReport;
 import pixelstudios.videos.validation.ProgressReportValidator;
 import pixelstudios.videos.ClipExport;
@@ -27,7 +28,7 @@ public final class Api {
 
     public static Resp handle(Req q) throws IOException {
         boolean change = !q.method().equals("GET");
-        if (q.is("POST", "save")) return Resp.ok(U.obj("saved", (long) StoreChanges.flush(), "saved_at", StoreChanges.savedAt()));
+        if (q.is("POST", "save")) return Resp.ok(U.obj(Keys.SAVED, (long) StoreChanges.flush(), Keys.SAVED_AT, StoreChanges.savedAt()));
         if (change && !q.defer()) StoreChanges.flush();   // a real action (create, build, upload, delete…) saves everything waiting first
         StoreChanges.DEFER.set(change && q.defer());
         try {
@@ -62,13 +63,13 @@ public final class Api {
             if (sc != null) return sc;
             Resp gn = GenerateRoutes.route(q);   // a card's file got from a prompt (searching, downloading, scoring): outside the lock
             if (gn != null) return gn;
-            if (q.method().equals("POST") && pp.size() == 3 && pp.get(0).equals("reels") && pp.get(2).equals("build") && "1".equals(q.query().get("wait"))) {
+            if (q.method().equals("POST") && pp.size() == 3 && pp.get(0).equals("reels") && pp.get(2).equals("build") && "1".equals(q.query().get(Keys.WAIT))) {
                 synchronized (Store.LOCK) { r = StudioRoutes.locked(q); }   // put in line (or refused at once)
                 if (r == null || r.status() != 200) return r;
                 Builds.waitFor(pp.get(1), 60L * 60 * 1000);   // then wait for it, outside the lock (the old way: answers with the built video)
                 Map<String, Object> pg = Progress.get(pp.get(1));
                 synchronized (Store.LOCK) {
-                    if (!"done".equals(pg.get("state"))) return Resp.err("cancelled".equals(pg.get("state")) ? 409 : 500, "cancelled".equals(pg.get("state")) ? "The build was cancelled." : U.str(pg, "error"));
+                    if (!"done".equals(pg.get(Keys.STATE))) return Resp.err("cancelled".equals(pg.get(Keys.STATE)) ? 409 : 500, "cancelled".equals(pg.get(Keys.STATE)) ? "The build was cancelled." : U.str(pg, Keys.ERROR));
                     Map<String, Object> reel = Store.REELS.get(pp.get(1));
                     return reel == null ? Resp.err(404, "Reel not found") : Resp.ok(Model.reelOut(reel));
                 }
@@ -101,7 +102,7 @@ public final class Api {
     /** Calls that go over the network: outside the lock, so the page stays responsive. (The add-ons' routes, the publishing
      *  ones among them, are asked from here too: NetworkRoutes.network.) */
     private static Resp network(Req q) {
-        if (q.is("GET", "watcher")) return Resp.ok(U.obj("scans", watcherScans.getAsLong()));   // download-folder scans finished (for tests)
+        if (q.is("GET", "watcher")) return Resp.ok(U.obj(Keys.SCANS, watcherScans.getAsLong()));   // download-folder scans finished (for tests)
         return NetworkRoutes.network(q);   // starting, stopping and testing local models: outside the lock
     }
 

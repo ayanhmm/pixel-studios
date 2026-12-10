@@ -1,5 +1,6 @@
 package pixelstudios.app;
 
+import pixelstudios.util.Keys;
 import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.store.dao.IdeaDao;
 import pixelstudios.store.dao.ProjectDao;
@@ -59,31 +60,31 @@ public final class StartUp {
         StoreLoader.loadDir(CatalogDao.watermarksDir(), Store.WATERMARKS);
         for (Path f : StoreLoader.sortedJson(SiteDao.marksDir())) {
             Map<String, Object> m = StoreFiles.readJson(f);
-            if (m != null && U.truthy(m, "site")) {
-                if (m.containsKey("areas")) Store.SITE_MARKS.put(U.str(m, "site"), U.list(m.get("areas")));
-                if (m.get("by_shape") instanceof Map<?, ?> by && !by.isEmpty()) Store.SITE_SHAPE_MARKS.put(U.str(m, "site"), U.map(by));
-                if (m.containsKey("times")) Store.SITE_TRIMS.put(U.str(m, "site"), U.obj("times", U.list(m.get("times"))));
-                else if (m.containsKey("trim_start") || m.containsKey("trim_end"))
-                    Store.SITE_TRIMS.put(U.str(m, "site"), U.obj("start", U.num(m, "trim_start"), "end", U.num(m, "trim_end")));
+            if (m != null && U.truthy(m, Keys.SITE)) {
+                if (m.containsKey(Keys.AREAS)) Store.SITE_MARKS.put(U.str(m, Keys.SITE), U.list(m.get(Keys.AREAS)));
+                if (m.get(Keys.BY_SHAPE) instanceof Map<?, ?> by && !by.isEmpty()) Store.SITE_SHAPE_MARKS.put(U.str(m, Keys.SITE), U.map(by));
+                if (m.containsKey(Keys.TIMES)) Store.SITE_TRIMS.put(U.str(m, Keys.SITE), U.obj(Keys.TIMES, U.list(m.get(Keys.TIMES))));
+                else if (m.containsKey(Keys.TRIM_START) || m.containsKey(Keys.TRIM_END))
+                    Store.SITE_TRIMS.put(U.str(m, Keys.SITE), U.obj(Keys.START, U.num(m, Keys.TRIM_START), Keys.END, U.num(m, Keys.TRIM_END)));
             }
         }
         Map<String, Object> wmf = StoreFiles.readJson(CatalogDao.watermarkFoldersFile());
-        if (wmf != null) Store.WM_FOLDERS.addAll(U.list(wmf.get("folders")));
+        if (wmf != null) Store.WM_FOLDERS.addAll(U.list(wmf.get(Keys.FOLDERS)));
         Map<String, Object> lay = StoreFiles.readJson(ProjectDao.layoutFile());
         if (lay != null) Store.LAYOUT.putAll(U.clean(lay));
         StoreLoader.loadDir(IdeaDao.dir(), Store.IDEAS);
         for (Path f : StoreLoader.sortedJson(SiteDao.dir())) {
             Map<String, Object> s = StoreFiles.readJson(f);
-            if (s != null && U.truthy(s, "id") && !Config.BUILTIN_SITES.containsKey(U.str(s, "id"))) {
+            if (s != null && U.truthy(s, Keys.ID) && !Config.BUILTIN_SITES.containsKey(U.str(s, Keys.ID))) {
                 Map<String, Object> site = U.clean(s);
                 Layout.renameKeys(site, "site");
-                site.put("custom", true);
-                Store.CUSTOM_SITES.put(U.str(s, "id"), site);
+                site.put(Keys.CUSTOM, true);
+                Store.CUSTOM_SITES.put(U.str(s, Keys.ID), site);
             }
         }
         for (Path f : StoreLoader.sortedJson(ProjectDao.dir())) {
             Map<String, Object> p = StoreFiles.readJson(f);
-            if (p != null && U.truthy(p, "id")) { Map<String, Object> x = U.clean(p); Layout.renameKeys(x, "project"); Store.PROJECTS.put(U.str(p, "id"), x); }
+            if (p != null && U.truthy(p, Keys.ID)) { Map<String, Object> x = U.clean(p); Layout.renameKeys(x, "project"); Store.PROJECTS.put(U.str(p, Keys.ID), x); }
         }
         List<Path> folders = new ArrayList<>();
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(VideoDao.root())) {
@@ -92,7 +93,7 @@ public final class StartUp {
         folders.sort(null);
         for (Path folder : folders) {
             Map<String, Object> r = StoreLoader.readReel(folder);
-            if (r != null) Store.REELS.put(U.str(r, "id"), r);
+            if (r != null) Store.REELS.put(U.str(r, Keys.ID), r);
         }
         Cards.migrate();   // older lists of Catalog videos → video cards
         Story.refsToImagesAll();   // "In this scene" ticks → each scene's Images

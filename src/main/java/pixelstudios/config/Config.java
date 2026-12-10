@@ -1,5 +1,6 @@
 package pixelstudios.config;
 
+import pixelstudios.util.Keys;
 import pixelstudios.util.U;
 import java.io.IOException;
 import java.net.URI;
@@ -40,7 +41,7 @@ public final class Config {
         // an add-on's own settings.txt (the open APIs' addresses and Connections cards, each publishing platform's addresses),
         // the studio's own lines winning
         for (Path f : AddOnFolders.folders()) if (Files.isRegularFile(f.resolve("settings.txt"))) read(f.resolve("settings.txt"), true);
-        String port = env("PIXEL_STUDIOS_PORT", VALUES.getOrDefault("port", "8765"));
+        String port = env("PIXEL_STUDIOS_PORT", VALUES.getOrDefault(Keys.PORT, "8765"));
         PORT = Integer.parseInt(port.isEmpty() ? "8765" : port);
     }
 
@@ -61,15 +62,15 @@ public final class Config {
                 for (int i = 0; i < parts.length; i++) parts[i] = parts[i].strip();
                 if (parts.length < 2 || !parts[1].startsWith("https://"))
                     fail(where + " line " + n + ": " + key + " = Name | https://address | note | extra download domains | plan");
-                Map<String, Object> site = U.obj("id", U.slug(parts[0], "item"), "name", parts[0], "url", parts[1],
-                        "note", parts.length > 2 ? parts[2] : "",
-                        "domains", U.splitDomains(parts.length > 3 ? parts[3] : ""),
-                        "plan", parts.length > 4 && !parts[4].isEmpty() ? parts[4] : "free + paid", "custom", false,
-                        "kind", SITE_KEYS.get(key), "type", key.endsWith("api") ? "api" : "website");
-                if (KEY_MEDIA.containsKey(key)) site.put("media", List.of(KEY_MEDIA.get(key)));   // which media a scorer or remover works on
-                if (parts.length > 5 && parts[5].startsWith("https://")) site.put("test", parts[5]);   // an open API's Test address
-                if (parts.length > 6 && parts[6].startsWith("{")) site.put("test_body", parts[6]);    // and what it sends (JSON: then it's a POST)
-                if (addOn) BUILTIN_SITES.putIfAbsent((String) site.get("id"), site); else BUILTIN_SITES.put((String) site.get("id"), site);
+                Map<String, Object> site = U.obj(Keys.ID, U.slug(parts[0], "item"), Keys.NAME, parts[0], Keys.URL, parts[1],
+                        Keys.NOTE, parts.length > 2 ? parts[2] : "",
+                        Keys.DOMAINS, U.splitDomains(parts.length > 3 ? parts[3] : ""),
+                        Keys.PLAN, parts.length > 4 && !parts[4].isEmpty() ? parts[4] : "free + paid", Keys.CUSTOM, false,
+                        Keys.KIND, SITE_KEYS.get(key), Keys.TYPE, key.endsWith("api") ? "api" : "website");
+                if (KEY_MEDIA.containsKey(key)) site.put(Keys.MEDIA, List.of(KEY_MEDIA.get(key)));   // which media a scorer or remover works on
+                if (parts.length > 5 && parts[5].startsWith("https://")) site.put(Keys.TEST, parts[5]);   // an open API's Test address
+                if (parts.length > 6 && parts[6].startsWith("{")) site.put(Keys.TEST_BODY, parts[6]);    // and what it sends (JSON: then it's a POST)
+                if (addOn) BUILTIN_SITES.putIfAbsent((String) site.get(Keys.ID), site); else BUILTIN_SITES.put((String) site.get(Keys.ID), site);
             } else {
                 if (addOn) VALUES.putIfAbsent(key, val); else VALUES.put(key, val);
             }
@@ -97,7 +98,7 @@ public final class Config {
     }
 
     /** The name the studio is opened at (settings.txt "host"): any name ending in .localhost is this Mac, no setup needed. */
-    public static String host() { String h = VALUES.getOrDefault("host", "pixelstudios.localhost").strip(); return h.isEmpty() ? "pixelstudios.localhost" : h; }
+    public static String host() { String h = VALUES.getOrDefault(Keys.HOST, "pixelstudios.localhost").strip(); return h.isEmpty() ? "pixelstudios.localhost" : h; }
     public static String siteUrl() { return "http://" + host() + ":" + PORT + "/"; }
 
     /** Connections' sections, as the screen names them: video (AI sites that make video), clipping (cut long videos into
@@ -112,7 +113,7 @@ public final class Config {
     static {
         Map<String, String> word = new LinkedHashMap<>();
         for (String k : KINDS) word.put(k, k);
-        word.put("caption", "captions"); word.put("image", "images");
+        word.put(Keys.CAPTION, "captions"); word.put(Keys.IMAGE, "images");
         for (var e : word.entrySet()) { SITE_KEYS.put(e.getKey() + "site", e.getValue()); SITE_KEYS.put(e.getKey() + "api", e.getValue()); }
         SITE_KEYS.putAll(Map.of("site", "video", "clipsite", "clipping", "capsite", "captions", "scoresite", "scoring", "scoreapi", "scoring",
                 "removalsite", "background-removal", "removalapi", "background-removal"));
@@ -132,10 +133,10 @@ public final class Config {
     public static List<String> siteMedia(Map<String, Object> site) {
         if (site == null || !BY_MEDIA.contains(siteKind(site))) return List.of();
         List<String> out = new ArrayList<>();
-        Object m = site.get("media");
+        Object m = site.get(Keys.MEDIA);
         for (Object o : m instanceof List<?> l ? l : m == null || "".equals(m) ? List.of() : List.of(m)) { String v = String.valueOf(o).strip(); if (MEDIA.contains(v) && !out.contains(v)) out.add(v); }
         if (!out.isEmpty()) return out;
-        String note = U.str(site, "note"), head = note.contains(":") ? note.substring(0, note.indexOf(':')).toLowerCase(java.util.Locale.ROOT) : "";
+        String note = U.str(site, Keys.NOTE), head = note.contains(":") ? note.substring(0, note.indexOf(':')).toLowerCase(java.util.Locale.ROOT) : "";
         if (head.length() < 40) {
             if (head.contains("image")) out.add("image");
             if (head.contains("video")) out.add("video");
@@ -152,7 +153,7 @@ public final class Config {
     }
     /** A kind as it's named now (older records said generation, caption and image). */
     public static String normKind(String k) { return switch (k) { case "generation" -> "video"; case "caption" -> "captions"; case "image" -> "images"; default -> k; }; }
-    public static String siteKind(Map<String, Object> site) { if (site == null) return ""; String k = normKind(U.str(site, "kind")); return KINDS.contains(k) ? k : "video"; }
+    public static String siteKind(Map<String, Object> site) { if (site == null) return ""; String k = normKind(U.str(site, Keys.KIND)); return KINDS.contains(k) ? k : "video"; }
 
     // ------------------------------------------------------------ sites (built-in + the user's own)
 
@@ -166,17 +167,17 @@ public final class Config {
         double[] cut = new double[4];   // top, bottom, left, right
         for (Object o : areas) {
             Map<String, Object> a = U.map(o);
-            double x = U.num(a, "x"), y = U.num(a, "y"), w = U.num(a, "w"), h = U.num(a, "h");
+            double x = U.num(a, Keys.X), y = U.num(a, Keys.Y), w = U.num(a, Keys.W), h = U.num(a, Keys.H);
             double[] need = {y + h, 100 - y, x + w, 100 - x};
             int best = 0;
             for (int i = 1; i < 4; i++) if (need[i] < need[best]) best = i;
             cut[best] = Math.max(cut[best], Math.min(40, Math.ceil(need[best] * 2) / 2));
         }
-        return U.obj("top", cut[0], "bottom", cut[1], "left", cut[2], "right", cut[3], "lock", false);
+        return U.obj(Keys.TOP, cut[0], Keys.BOTTOM, cut[1], Keys.LEFT, cut[2], Keys.RIGHT, cut[3], Keys.LOCK, false);
     }
 
     /** One timed mark: {from, to, end} in seconds; end = counted back from the end (from 2 to 0 = the last 2 s). */
-    public static Map<String, Object> time(double from, double to, boolean end) { return U.obj("from", from, "to", to, "end", end); }
+    public static Map<String, Object> time(double from, double to, boolean end) { return U.obj(Keys.FROM, from, Keys.TO, to, Keys.END, end); }
 
     /** From an older {start, end} trim: the first and last seconds. */
     public static List<Object> timesFromTrim(double start, double end) {
@@ -194,9 +195,9 @@ public final class Config {
         List<Map<String, Object>> ts = U.maps(o);
         if (!(o instanceof List) || ts.size() > 8) return "timed marks must be a list of at most 8";
         for (Map<String, Object> t : ts) {
-            double a = U.num(t, "from"), b = U.num(t, "to");
+            double a = U.num(t, Keys.FROM), b = U.num(t, Keys.TO);
             if (a < 0 || b < 0 || a > 600 || b > 600) return "times are 0 to 600 seconds";
-            if (U.truthy(t, "end") ? a < b + 0.1 : b < a + 0.1) return U.truthy(t, "end")
+            if (U.truthy(t, Keys.END) ? a < b + 0.1 : b < a + 0.1) return U.truthy(t, Keys.END)
                     ? "counted from the end, “from” is the larger number (from 2 to 0 = the last 2 s)" : "each mark needs an end at least 0.1 s after its start";
         }
         return null;
@@ -208,9 +209,9 @@ public final class Config {
     public static Set<String> siteDomains(Map<String, Object> site) {
         Set<String> out = new LinkedHashSet<>();
         String own = "";
-        try { own = U.baseDomain(URI.create(U.str(site, "url")).getHost()); } catch (Exception ignored) { /* bad address */ }
+        try { own = U.baseDomain(URI.create(U.str(site, Keys.URL)).getHost()); } catch (Exception ignored) { /* bad address */ }
         if (!own.isEmpty()) out.add(own);
-        for (Object d : U.list(site.get("domains"))) if (d != null && !d.toString().isEmpty()) out.add(d.toString());
+        for (Object d : U.list(site.get(Keys.DOMAINS))) if (d != null && !d.toString().isEmpty()) out.add(d.toString());
         return out;
     }
 

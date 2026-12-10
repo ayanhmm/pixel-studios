@@ -1,12 +1,13 @@
 package pixelstudios.http;
 
+import pixelstudios.util.Keys;
 import pixelstudios.util.Net;
 import pixelstudios.util.U;
 
 /** What a route answers: the status and the body sent back as JSON. */
 public record Resp(int status, Object body) {
     public static Resp ok(Object b) { return new Resp(200, b); }
-    public static Resp err(int s, String m) { return new Resp(s, U.obj("error", m)); }
+    public static Resp err(int s, String m) { return new Resp(s, U.obj(Keys.ERROR, m)); }
 
     /** (code review 2026-12-02 #35) The answer when bringing something in from a site fails: the site out of reach (502),
      *  a wrong request (400), the save itself (502), or the studio stopping (500). */

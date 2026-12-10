@@ -1,5 +1,7 @@
 package pixelstudios.addons.autopilot.chat;
 
+import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.addons.autopilot.ApData;
 import pixelstudios.addons.autopilot.tools.ApResources;
 import pixelstudios.addons.autopilot.tools.ApToolOffering;
@@ -62,16 +64,16 @@ public final class ApPrompt {
         String index = ApResources.guideIndex();   // (2026-12-09, Ayan) the index only: read a guide when the task needs it
         if (!index.isBlank()) s.append("\n# The owner's guides (index)\n\nHow-tos and skills the owner wrote. Read one with read_guide <id> when the task matches its \"when\" (for example a Story writing guide before writing a short); "
                 + "the writing model can ask for them itself. Don't read guides the task doesn't need.\n\n").append(U.cut(index, 20_000));
-        String more = ApToolOffering.moreTools(ApData.settings(), U.list(c.get("tool_groups")));
+        String more = ApToolOffering.moreTools(ApData.settings(), U.list(c.get(AutopilotKeys.TOOL_GROUPS)));
         if (!more.isBlank()) s.append("\n# More tools\n\nYou start with tools for reading the studio and guides, looking at pictures, writing and checking video documents, and creating videos and projects. "
                 + "When the task needs more, call load_tools with the groups it needs (one call, all of them; they stay for this chat), then use them:\n").append(more);
-        if (!U.str(c, "summary").isBlank()) s.append("\n# Earlier in this chat (summary)\n\n").append(U.str(c, "summary")).append("\n");
+        if (!U.str(c, Keys.SUMMARY).isBlank()) s.append("\n# Earlier in this chat (summary)\n\n").append(U.str(c, Keys.SUMMARY)).append("\n");
         return s.toString();
     }
 
     public static long estimate(String system, List<Map<String, Object>> msgs, List<Map<String, Object>> tools) {
         long chars = system.length() + Json.write(tools).length();
-        for (Map<String, Object> m : msgs) chars += U.str(m, "text").length() + Json.write(m.get("calls") == null ? "" : m.get("calls")).length() + 20;
+        for (Map<String, Object> m : msgs) chars += U.str(m, Keys.TEXT).length() + Json.write(m.get(AutopilotKeys.CALLS) == null ? "" : m.get(AutopilotKeys.CALLS)).length() + 20;
         return chars / 4 + 50;
     }
 }

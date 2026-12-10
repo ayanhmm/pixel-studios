@@ -1,5 +1,7 @@
 package pixelstudios.addons.player3d.characters;
 
+import pixelstudios.addons.player3d.api.Player3dKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
@@ -62,9 +64,9 @@ public final class Characters3dAddOn implements AddOns.Server {
     @Override public void start() {   // yesterday's previews go
         synchronized (Store.LOCK) {   // (2026-12-03) characters saved before they said where they came from
             for (Map<String, Object> e : Store.IMAGES.values()) {
-                boolean changed = U.truthy(e, "character_spec") && U.str(e, "source").equals("3d model");
-                if (changed) e.put("source", SOURCE);
-                for (Map<String, Object> v : Variants.list(e)) if (U.truthy(v, "character_spec") && U.str(v, "source").equals("3d model")) { v.put("source", SOURCE); changed = true; }
+                boolean changed = U.truthy(e, Player3dKeys.CHARACTER_SPEC) && U.str(e, Keys.SOURCE).equals("3d model");
+                if (changed) e.put(Keys.SOURCE, SOURCE);
+                for (Map<String, Object> v : Variants.list(e)) if (U.truthy(v, Player3dKeys.CHARACTER_SPEC) && U.str(v, Keys.SOURCE).equals("3d model")) { v.put(Keys.SOURCE, SOURCE); changed = true; }
                 if (changed) MediaStore.saveImage(e);
             }
         }
@@ -98,7 +100,7 @@ public final class Characters3dAddOn implements AddOns.Server {
             }
         }
         if (q.method().equals("POST") && path.equals("build")) {
-            Object sp = q.body().get("spec");
+            Object sp = q.body().get(Keys.SPEC);
             if (!(sp instanceof Map<?, ?>)) return Resp.err(400, "Send {spec}.");
             String text = Json.write(sp);
             if (text.length() > 200_000) return Resp.err(400, "That spec is too big.");
@@ -122,22 +124,22 @@ public final class Characters3dAddOn implements AddOns.Server {
                 dropOldPreviews();
             }
             Files.setLastModifiedTime(out, FileTime.from(Instant.now()));
-            return Resp.ok(U.obj("file", UserData.relative(out), "bytes", Files.size(out)));
+            return Resp.ok(U.obj(Keys.FILE, UserData.relative(out), Keys.BYTES, Files.size(out)));
         }
         if (q.method().equals("POST") && path.equals("spec")) {
             synchronized (Store.LOCK) {
-                Map<String, Object> e = Store.IMAGES.get(U.str(q.body(), "id"));
-                if (e == null || !U.truthy(e, "model")) return Resp.err(404, "No such 3D model.");
-                if (!(q.body().get("spec") instanceof Map<?, ?> m)) return Resp.err(400, "Send {id, spec}.");
+                Map<String, Object> e = Store.IMAGES.get(U.str(q.body(), Keys.ID));
+                if (e == null || !U.truthy(e, Keys.MODEL)) return Resp.err(404, "No such 3D model.");
+                if (!(q.body().get(Keys.SPEC) instanceof Map<?, ?> m)) return Resp.err(400, "Send {id, spec}.");
                 String badSpec = specError(U.map(m));
                 if (badSpec != null) return Resp.err(400, "spec: " + badSpec);
-                String vid = U.str(q.body(), "variant");
-                Map<String, Object> target = vid.isEmpty() || vid.equals(U.str(e, "variant_id")) ? e : Variants.byId(e, vid);
+                String vid = U.str(q.body(), Keys.VARIANT);
+                Map<String, Object> target = vid.isEmpty() || vid.equals(U.str(e, Keys.VARIANT_ID)) ? e : Variants.byId(e, vid);
                 if (target == null) return Resp.err(404, "No such variant of that character.");
-                target.put("character_spec", U.map(m));
-                target.put("source", SOURCE);
-                List<Object> tags = new ArrayList<>(U.list(e.get("tags")));
-                if (!tags.contains("3d character") && tags.size() < 12) { tags.add("3d character"); e.put("tags", tags); }
+                target.put(Player3dKeys.CHARACTER_SPEC, U.map(m));
+                target.put(Keys.SOURCE, SOURCE);
+                List<Object> tags = new ArrayList<>(U.list(e.get(Keys.TAGS)));
+                if (!tags.contains("3d character") && tags.size() < 12) { tags.add("3d character"); e.put(Keys.TAGS, tags); }
                 MediaStore.saveImageAndIndex(e);
                 return Resp.ok(Library.imageOut(e));
             }
@@ -152,8 +154,8 @@ public final class Characters3dAddOn implements AddOns.Server {
             if (!(e.getValue() instanceof Number n) || !Double.isFinite(n.doubleValue())) return k + "." + e.getKey() + " is a number";
         for (String k : List.of("colors", "tints")) for (var e : U.map(spec.get(k)).entrySet())
             if (!String.valueOf(e.getValue()).matches("#[0-9a-fA-F]{6}")) return k + "." + e.getKey() + " is a colour like #a1b2c3";
-        for (Map<String, Object> p : U.maps(spec.get("pieces")))
-            if (p.get("color") != null && !U.str(p, "color").matches("#[0-9a-fA-F]{6}")) return "a piece's color is a colour like #a1b2c3";
+        for (Map<String, Object> p : U.maps(spec.get(Keys.PIECES)))
+            if (p.get(Keys.COLOR) != null && !U.str(p, Keys.COLOR).matches("#[0-9a-fA-F]{6}")) return "a piece's color is a colour like #a1b2c3";
         return plain(spec, 0);
     }
 

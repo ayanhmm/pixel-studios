@@ -1,5 +1,6 @@
 package pixelstudios.addons.drawingdesk;
 
+import pixelstudios.util.Keys;
 import pixelstudios.util.U;
 import pixelstudios.http.Resp;
 import pixelstudios.http.Req;
@@ -17,7 +18,7 @@ public final class ReadymadeCompose {
     static final List<String> SCENE_ORDER = List.of("sky", "far", "middle", "ground", "front");
     static final List<String> OBJECT_ORDER = List.of("back", "main", "details", "front");
     static Resp compose(Map<String, Object> b) throws IOException {
-        String kind = U.str(b, "kind").isBlank() ? "character" : U.str(b, "kind");
+        String kind = U.str(b, Keys.KIND).isBlank() ? "character" : U.str(b, Keys.KIND);
         if (!List.of("character", "scene", "object").contains(kind)) return Resp.err(400, "kind is character, scene or object.");
         Map<String, Object> all = DrawingDeskAddOn.readPacks();
         String uid = "d" + Long.toHexString(System.nanoTime() & 0xffffffL);
@@ -25,50 +26,50 @@ public final class ReadymadeCompose {
         List<String> order = new ArrayList<>(kind.equals("character") ? CHAR_ORDER : kind.equals("scene") ? SCENE_ORDER : OBJECT_ORDER);
         List<Object> missing = new ArrayList<>();
         int n = 0;
-        for (Map<String, Object> pc : U.maps(b.get("pieces"))) {
-            Map<String, Object> sh = DrawingDeskAddOn.find(all, U.str(pc, "pack"), U.str(pc, "category"), U.str(pc, "shape"));
-            if (sh == null) { missing.add(U.str(pc, "pack") + " → " + U.str(pc, "category") + " → " + U.str(pc, "shape") + " (" + DrawingDeskAddOn.choices(all, U.str(pc, "pack"), U.str(pc, "category")).strip() + ")"); continue; }
-            String svg = U.str(sh, "svg").replace("{ID}", uid + "-" + (n++));
-            for (var e : U.map(pc.get("colors")).entrySet()) {
+        for (Map<String, Object> pc : U.maps(b.get(Keys.PIECES))) {
+            Map<String, Object> sh = DrawingDeskAddOn.find(all, U.str(pc, DrawingDeskKeys.PACK), U.str(pc, Keys.CATEGORY), U.str(pc, Keys.SHAPE));
+            if (sh == null) { missing.add(U.str(pc, DrawingDeskKeys.PACK) + " → " + U.str(pc, Keys.CATEGORY) + " → " + U.str(pc, Keys.SHAPE) + " (" + DrawingDeskAddOn.choices(all, U.str(pc, DrawingDeskKeys.PACK), U.str(pc, Keys.CATEGORY)).strip() + ")"); continue; }
+            String svg = U.str(sh, Keys.SVG).replace("{ID}", uid + "-" + (n++));
+            for (var e : U.map(pc.get(DrawingDeskKeys.COLORS)).entrySet()) {
                 String from = e.getKey(), to = String.valueOf(e.getValue());
                 if (!from.matches("#[0-9a-fA-F]{3,6}") || !to.matches("#[0-9a-fA-F]{3,6}")) return Resp.err(400, "colors maps a colour like #a1b2c3 to another.");
                 svg = svg.replaceAll("(?i)" + java.util.regex.Pattern.quote(from) + "(?![0-9a-fA-F])", to);
             }
             // (found testing: a model moved the diya out of the hand onto the chest) a character's pieces are drawn in place on
             // the rig, so they aren't moved; places and things can be
-            Map<String, Object> mv = kind.equals("character") ? Map.of() : U.map(pc.get("move"));
-            String tr = mv.isEmpty() ? "" : "translate(" + U.num(mv, "x") + " " + U.num(mv, "y") + ") scale(" + (U.num(mv, "scale") > 0 ? U.num(mv, "scale") : 1) + ")";
+            Map<String, Object> mv = kind.equals("character") ? Map.of() : U.map(pc.get(Keys.MOVE));
+            String tr = mv.isEmpty() ? "" : "translate(" + U.num(mv, Keys.X) + " " + U.num(mv, Keys.Y) + ") scale(" + (U.num(mv, Keys.SCALE) > 0 ? U.num(mv, Keys.SCALE) : 1) + ")";
             List<String[]> ls = DrawingDeskAddOn.layersOf(svg);
-            if (ls.isEmpty()) { missing.add(U.str(sh, "name") + " (no layers in it)"); continue; }
+            if (ls.isEmpty()) { missing.add(U.str(sh, Keys.NAME) + " (no layers in it)"); continue; }
             for (String[] l : ls) {
                 String layer = l[0].isEmpty() ? (kind.equals("character") ? "body" : order.get(Math.min(2, order.size() - 1))) : l[0];
                 if (!order.contains(layer)) order.add(kind.equals("character") ? order.indexOf("mouth-open") + 1 : order.size(), layer);
                 String part = tr.isEmpty() ? l[1] : "<g transform=\"" + tr + "\">" + l[1] + "</g>";
                 // (found trying it: a bun given before the face went behind it) a face is the bottom of its layer
-                if (U.str(sh, "category").toLowerCase().startsWith("faces")) by.computeIfAbsent(layer, k -> new StringBuilder()).insert(0, part);
+                if (U.str(sh, Keys.CATEGORY).toLowerCase().startsWith("faces")) by.computeIfAbsent(layer, k -> new StringBuilder()).insert(0, part);
                 else by.computeIfAbsent(layer, k -> new StringBuilder()).append(part);
             }
         }
         if (by.isEmpty()) return Resp.err(400, "No pieces could be used" + (missing.isEmpty() ? "" : ": " + missing) + ".");
         // (found testing) a piece with a wrong name isn't saved quietly without it
-        if (!missing.isEmpty() && !U.truthy(b, "skip_missing")) return Resp.err(400, "Nothing saved: these pieces aren't there: " + missing + ". Fix their names (or send skip_missing: true).");
-        String name = U.str(b, "name").isBlank() ? "Drawing" : U.cut(U.str(b, "name"), 80);
+        if (!missing.isEmpty() && !U.truthy(b, DrawingDeskKeys.SKIP_MISSING)) return Resp.err(400, "Nothing saved: these pieces aren't there: " + missing + ". Fix their names (or send skip_missing: true).");
+        String name = U.str(b, Keys.NAME).isBlank() ? "Drawing" : U.cut(U.str(b, Keys.NAME), 80);
         int w = kind.equals("character") ? 200 : kind.equals("scene") ? 540 : 200, h = kind.equals("character") ? 400 : kind.equals("scene") ? 960 : 200;
         StringBuilder out = new StringBuilder("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 " + w + " " + h + "\" width=\"" + w + "\" height=\"" + h + "\"><title>" + name.replaceAll("[<>&\"]", "") + "</title>");
         if (!kind.equals("character")) {
             for (String k : order) if (by.containsKey(k)) out.append("<g data-desk-layer=\"").append(k).append("\">").append(by.get(k)).append("</g>");
-        } else out.append(character(by, order, U.truthy(b, "jointed"), uid));
+        } else out.append(character(by, order, U.truthy(b, DrawingDeskKeys.JOINTED), uid));
         out.append("</svg>");
         String svg = out.toString();
-        if (b.containsKey("save") && !U.truthy(b, "save")) return Resp.ok(U.obj("svg", svg, "missing", missing));
-        List<Object> tags = new ArrayList<>(U.list(b.get("tags")));
+        if (b.containsKey(Keys.SAVE) && !U.truthy(b, Keys.SAVE)) return Resp.ok(U.obj(Keys.SVG, svg, Keys.MISSING, missing));
+        List<Object> tags = new ArrayList<>(U.list(b.get(Keys.TAGS)));
         String first = kind.equals("character") ? "character" : kind.equals("scene") ? "place" : "thing";
         if (!tags.contains(first)) tags.add(0, first);
-        String redo = U.str(b, "image_id");   // (2026-12-09) put together again over a drawing of the Catalog (its id stays)
+        String redo = U.str(b, Keys.IMAGE_ID);   // (2026-12-09) put together again over a drawing of the Catalog (its id stays)
         if (!redo.isBlank() && !redo.matches("[A-Za-z0-9_.:-]{1,100}")) return Resp.err(400, "image_id must be an id.");
-        Resp r = redo.isBlank() ? RequestExecutor.call(new Req("POST", List.of("images", "code"), U.obj("name", name, "svg", svg, "tags", tags), new byte[0], null, "", Map.of(), false))
-                : RequestExecutor.call(new Req("POST", List.of("images", redo, "svg"), U.obj("svg", svg), new byte[0], null, "", Map.of(), false));
-        if (r.status() == 200 && !missing.isEmpty() && r.body() instanceof Map<?, ?> m) { Map<String, Object> o = new java.util.LinkedHashMap<>(U.map(m)); o.put("missing", missing); return Resp.ok(o); }
+        Resp r = redo.isBlank() ? RequestExecutor.call(new Req("POST", List.of("images", "code"), U.obj(Keys.NAME, name, Keys.SVG, svg, Keys.TAGS, tags), new byte[0], null, "", Map.of(), false))
+                : RequestExecutor.call(new Req("POST", List.of("images", redo, "svg"), U.obj(Keys.SVG, svg), new byte[0], null, "", Map.of(), false));
+        if (r.status() == 200 && !missing.isEmpty() && r.body() instanceof Map<?, ?> m) { Map<String, Object> o = new java.util.LinkedHashMap<>(U.map(m)); o.put(Keys.MISSING, missing); return Resp.ok(o); }
         return r;
     }
     /** A character on the house rig, as the desk saves one: the layers as movable parts, each turning at its joint. */

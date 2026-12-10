@@ -1,5 +1,7 @@
 package pixelstudios.addons.autopilot.reviews;
 
+import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.autopilot.ApChat;
 import pixelstudios.addons.autopilot.ApTools;
@@ -41,16 +43,16 @@ public final class ApReviewTools extends ApTools.RoutePart {
 
     @Override public ApTools.Out run(ApChat.Ctx ctx, String name, Map<String, Object> a) throws IOException {
         if (!name.equals("pick_review") && !name.equals("comment_on_review")) {
-            if (name.equals("list_reviews") && "0".equals(U.str(a, "open"))) a.put("open", "");
-            else if (name.equals("list_reviews")) a.put("open", "1");
+            if (name.equals("list_reviews") && "0".equals(U.str(a, Keys.OPEN))) a.put(Keys.OPEN, "");
+            else if (name.equals("list_reviews")) a.put(Keys.OPEN, "1");
             return super.run(ctx, name, a);
         }
-        String vid = U.str(a, "video_id"), rid = U.str(a, "review_id"), text = U.str(a, name.equals("pick_review") ? "note" : "text").strip();
+        String vid = U.str(a, Keys.VIDEO_ID), rid = U.str(a, AutopilotKeys.REVIEW_ID), text = U.str(a, name.equals("pick_review") ? "note" : "text").strip();
         if (text.isEmpty() || text.length() > 500) return ApTools.Out.err("Write it in 1–500 characters.");
-        Resp c = ApTools.api("POST", U.obj("text", text, "by", "agent"), "reels", vid, "reviews", rid, "comments");
+        Resp c = ApTools.api("POST", U.obj(Keys.TEXT, text, Keys.BY, "agent"), "reels", vid, "reviews", rid, "comments");
         if (c.status() != 200) return ApTools.Out.err(ApTools.bad(c));
         if (name.equals("comment_on_review")) return ApTools.Out.ok("Commented.");
-        Resp p = ApTools.api("POST", U.obj("picked", true), "reels", vid, "reviews", rid);
+        Resp p = ApTools.api("POST", U.obj(Keys.PICKED, true), "reels", vid, "reviews", rid);
         if (p.status() != 200) return ApTools.Out.err(ApTools.bad(p));
         return ApTools.Out.ok("Marked as picked by the agent, with your note in its thread. The owner marks it resolved when they are happy.");
     }

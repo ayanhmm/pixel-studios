@@ -1,5 +1,6 @@
 package pixelstudios.instructions;
 
+import pixelstudios.util.Keys;
 import pixelstudios.catalog.CardLibrary;
 import pixelstudios.util.U;
 import java.nio.file.Path;
@@ -22,10 +23,10 @@ public final class Guides {
 
     static final List<String> GROUPS = List.of("Characters & rigs", "Animals & things", "Places & scenes", "Movement & timing", "Other");
     public static final CardLibrary LIB = new CardLibrary("guides", "gd", "group", "topics", "topic", GROUPS, List.of("title", "text", "group", "when", "by"),
-            0, "the guide", true, "guide", "sample-guides.md", U.obj("group", "Other", "by", "you"));
+            0, "the guide", true, "guide", "sample-guides.md", U.obj(Keys.GROUP, "Other", Keys.BY, "you"));
     static {
         LIB.changed = Guides::writeText;
-        LIB.extra = (body, x) -> U.str(x, "when").length() > 300 ? "“Read it when” is at most 300 characters." : null;
+        LIB.extra = (body, x) -> U.str(x, Keys.WHEN).length() > 300 ? "“Read it when” is at most 300 characters." : null;
     }
     static final Map<String, Map<String, Object>> ALL = LIB.all;
 
@@ -41,8 +42,8 @@ public final class Guides {
                 + " when a task matches one, read its full text in guides.md beside this file (under its title) and follow it. Keep the guides good: when you find one is wrong, out of date or missing something that would have made your task go better (a step that didn't work, a number that was off, a check you had to work out yourself), update it yourself so it serves the next task better: POST /api/guides/<id> {text, when?} (fix or add to the text; keep its title and topic; don't remove what still holds), or POST /api/guides for a new one. Say in your reply which guide you changed and why.\n\n");
         for (Object o : list()) {
             Map<String, Object> x = U.map(o);
-            sb.append("- **").append(U.str(x, "title")).append("** (").append(U.str(x, "id")).append(")");
-            if (!U.str(x, "when").isBlank()) sb.append(": read it when ").append(U.str(x, "when").strip().replaceFirst("^(?i)read it when\\s*", ""));
+            sb.append("- **").append(U.str(x, Keys.TITLE)).append("** (").append(U.str(x, Keys.ID)).append(")");
+            if (!U.str(x, Keys.WHEN).isBlank()) sb.append(": read it when ").append(U.str(x, Keys.WHEN).strip().replaceFirst("^(?i)read it when\\s*", ""));
             sb.append("\n");
         }
         return sb.toString();
@@ -54,10 +55,10 @@ public final class Guides {
         String g = null;
         for (Object o : list()) {
             Map<String, Object> x = U.map(o);
-            if (!U.str(x, "group").equals(g)) { g = U.str(x, "group"); sb.append("\n## ").append(g).append("\n"); }
-            sb.append("\n### ").append(U.str(x, "title")).append(" (").append(U.str(x, "id")).append(")\n\n");
-            if (!U.str(x, "when").isBlank()) sb.append("_Read it when ").append(U.str(x, "when").strip().replaceFirst("^(?i)read it when\\s*", "")).append("_\n\n");
-            sb.append(U.str(x, "text").strip()).append("\n");
+            if (!U.str(x, Keys.GROUP).equals(g)) { g = U.str(x, Keys.GROUP); sb.append("\n## ").append(g).append("\n"); }
+            sb.append("\n### ").append(U.str(x, Keys.TITLE)).append(" (").append(U.str(x, Keys.ID)).append(")\n\n");
+            if (!U.str(x, Keys.WHEN).isBlank()) sb.append("_Read it when ").append(U.str(x, Keys.WHEN).strip().replaceFirst("^(?i)read it when\\s*", "")).append("_\n\n");
+            sb.append(U.str(x, Keys.TEXT).strip()).append("\n");
         }
         if (ALL.isEmpty()) sb.append("\n(None yet.)\n");
         CardLibrary.writeMarkdown(textPath(), sb.toString());

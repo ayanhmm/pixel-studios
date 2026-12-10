@@ -1,5 +1,7 @@
 package pixelstudios.addons.voicestudio;
 
+import pixelstudios.addons.voicestudio.api.VoiceStudioKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.util.Probe;
 import pixelstudios.addons.voicestudio.voices.VoiceAutotune;
 import pixelstudios.voices.VoiceEffects;
@@ -16,10 +18,10 @@ import java.util.Map;
 public final class VoiceRenderChain {
     /** The plan rendered into a new WAV (48 kHz mono, peaks at -1 dB at most). */
     public static Path render(Map<String, Object> plan) throws IOException, InterruptedException {
-        List<Map<String, Object>> pieces = U.maps(plan.get("pieces"));
+        List<Map<String, Object>> pieces = U.maps(plan.get(Keys.PIECES));
         if (pieces.isEmpty() || pieces.size() > VoiceStudio.MAX_PIECES) throw new IllegalArgumentException("A voice needs 1 to " + VoiceStudio.MAX_PIECES + " pieces.");
-        Map<String, Object> clean0 = U.map(plan.get("clean")), voice0 = U.map(plan.get("voice")), fin = U.map(plan.get("finish"));
-        List<Map<String, Object>> sfx = U.maps(plan.get("sfx"));
+        Map<String, Object> clean0 = U.map(plan.get(Keys.CLEAN)), voice0 = U.map(plan.get(Keys.VOICE)), fin = U.map(plan.get(VoiceStudioKeys.FINISH));
+        List<Map<String, Object>> sfx = U.maps(plan.get(Keys.SFX));
         if (sfx.size() > VoiceStudio.MAX_SFX) throw new IllegalArgumentException("At most " + VoiceStudio.MAX_SFX + " sound effects.");
         Files.createDirectories(VoiceStudio.dir());
         // 1: the pieces joined, each trimmed, at its volume, with its gap after
@@ -32,12 +34,12 @@ public final class VoiceRenderChain {
             Path file = VoiceStudio.pieceFile(x);
             double from = VoiceStudio.num(x, "from", 0, VoiceStudio.MAX_SECONDS, 0), to = VoiceStudio.num(x, "to", 0, VoiceStudio.MAX_SECONDS, 0), gap = VoiceStudio.num(x, "gap", 0, 10, 0), vol = VoiceStudio.num(x, "volume", 0, 300, 100);
             if (to > 0 && to <= from) throw new IllegalArgumentException("A piece ends before it starts.");
-            Map<String, Object> cl = x.get("clean") instanceof Map ? U.map(x.get("clean")) : clean0, vo = x.get("voice") instanceof Map ? U.map(x.get("voice")) : voice0;
+            Map<String, Object> cl = x.get(Keys.CLEAN) instanceof Map ? U.map(x.get(Keys.CLEAN)) : clean0, vo = x.get(Keys.VOICE) instanceof Map ? U.map(x.get(Keys.VOICE)) : voice0;
             String tune = VoiceStudio.pick(vo, "autotune", VoiceEffects.AUTOTUNE);
             if (!tune.equals("off")) {   // (2026-12-02) autotuned: trimmed and cleaned first, tuned, then the rest of its voice
                 Path tuned = VoiceAutotune.Autotune.tune(file, String.format(Locale.ROOT, "aformat=sample_rates=48000:channel_layouts=mono,atrim=start=%s%s,asetpts=PTS-STARTPTS,volume=%s%s",
                         VoiceStudio.fmt(from), to > 0 ? ":end=" + VoiceStudio.fmt(to) : "", VoiceStudio.fmt(vol / 100), cleanFirst(cl).isEmpty() ? "" : "," + String.join(",", cleanFirst(cl))),
-                        tune.equals("hard"), VoiceStudio.pick(vo, "key", VoiceEffects.KEYS), VoiceStudio.pick(vo, "scale", VoiceEffects.SCALE), U.str(x, "name"));
+                        tune.equals("hard"), VoiceStudio.pick(vo, "key", VoiceEffects.KEYS), VoiceStudio.pick(vo, "scale", VoiceEffects.SCALE), U.str(x, Keys.NAME));
                 temps.add(tuned);
                 List<String> rest = character(cl, vo);
                 args.addAll(List.of("-i", tuned.toString()));
@@ -75,15 +77,15 @@ public final class VoiceRenderChain {
     /** The cleaning that comes before any change to the voice: silence, rumble, noise, gate, de-ess. */
     static List<String> cleanFirst(Map<String, Object> clean) {
         List<String> chain = new ArrayList<>();
-        if (U.truthy(clean, "trim_silence")) chain.add("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.15,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.25,areverse");
-        if (U.truthy(clean, "rumble")) chain.add("highpass=f=80");
+        if (U.truthy(clean, VoiceStudioKeys.TRIM_SILENCE)) chain.add("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.15,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.25,areverse");
+        if (U.truthy(clean, VoiceStudioKeys.RUMBLE)) chain.add("highpass=f=80");
         switch (VoiceStudio.pick(clean, "denoise", VoiceEffects.DENOISE)) {
             case "light" -> chain.add("afftdn=nr=12:nf=-40");
             case "strong" -> chain.add("afftdn=nr=24:nf=-35");
             default -> { }
         }
-        if (U.truthy(clean, "gate")) chain.add("agate=threshold=0.015:ratio=3:attack=5:release=150");
-        if (U.truthy(clean, "deess")) chain.add("deesser=i=0.5");
+        if (U.truthy(clean, VoiceStudioKeys.GATE)) chain.add("agate=threshold=0.015:ratio=3:attack=5:release=150");
+        if (U.truthy(clean, VoiceStudioKeys.DEESS)) chain.add("deesser=i=0.5");
         return chain;
     }
 
@@ -101,14 +103,14 @@ public final class VoiceRenderChain {
             case "robot" -> chain.add("afftfilt=real='hypot(re,im)*sin(0)':imag='hypot(re,im)*cos(0)':win_size=512:overlap=0.75");
             default -> { }
         }
-        if (U.truthy(clean, "compress")) chain.add("acompressor=threshold=-18dB:ratio=3:attack=10:release=150:makeup=2");
+        if (U.truthy(clean, VoiceStudioKeys.COMPRESS)) chain.add("acompressor=threshold=-18dB:ratio=3:attack=10:release=150:makeup=2");
         switch (VoiceStudio.pick(voice, "echo", VoiceEffects.ECHO)) {
             case "room" -> chain.add("aecho=0.8:0.6:40:0.25");
             case "hall" -> chain.add("aecho=0.8:0.7:90|180:0.3|0.2");
             case "cave" -> chain.add("aecho=0.8:0.8:300|600:0.35|0.25");
             default -> { }
         }
-        if (U.truthy(clean, "normalize")) chain.add("loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000");
+        if (U.truthy(clean, VoiceStudioKeys.NORMALIZE)) chain.add("loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000");
         return chain;
     }
 
@@ -125,7 +127,7 @@ public final class VoiceRenderChain {
         g.append("[m0];");
         int k = 1;
         for (Map<String, Object> s : sfx) {
-            Path file = VoiceStudio.pieceFile(U.obj("audio", U.str(s, "audio")));
+            Path file = VoiceStudio.pieceFile(U.obj(Keys.AUDIO, U.str(s, Keys.AUDIO)));
             double at = VoiceStudio.num(s, "at", 0, VoiceStudio.MAX_SECONDS, 0), vol = VoiceStudio.num(s, "volume", 0, 300, 100);
             a2.addAll(List.of("-i", file.toString()));
             long ms = Math.round(at * 1000);

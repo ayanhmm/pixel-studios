@@ -1,5 +1,6 @@
 package pixelstudios.scenes;
 
+import pixelstudios.util.Keys;
 import pixelstudios.templates.Facing;
 import pixelstudios.catalog.Story;
 import pixelstudios.catalog.Variants;
@@ -60,7 +61,7 @@ public final class Overlaps {
             Map<String, Object> smaller = new LinkedHashMap<>();
             smaller.put(a.key(), round(a.size() * f));
             smaller.put(b.key(), round(b.size() * f));
-            out.add(U.obj("a", a.key(), "b", b.key(), "a_name", a.name(), "b_name", b.name(), "across", round(across), "apart", apart, "smaller", smaller));
+            out.add(U.obj(Keys.A, a.key(), Keys.B, b.key(), Keys.A_NAME, a.name(), Keys.B_NAME, b.name(), Keys.ACROSS, round(across), Keys.APART, apart, Keys.SMALLER, smaller));
         }
         return out;
     }
@@ -68,47 +69,47 @@ public final class Overlaps {
     static List<Box> boxes(Map<String, Object> reel, Map<String, Object> tpl, Map<String, Object> sceneCast, Map<String, Object> images, Map<String, String> pics) {
         List<Box> out = new ArrayList<>();
         if (tpl == null) return out;
-        Map<String, Object> slots = U.map(tpl.get("slots")), settings = U.map(tpl.get("settings"));
-        Map<String, Object> cast = sceneCast != null ? sceneCast : U.map(tpl.get("cast")), layers = U.map(images.get("layers"));
-        Map<String, Object> layout = Templates.block(U.str(slots, "layout"));
-        List<Object> chars = U.list(images.get("characters"));
-        List<Map<String, Object>> castC = U.maps(cast.get("characters"));
-        int n = cast.get("characters") instanceof List ? castC.size() : (int) U.num(U.map(layout == null ? null : layout.get("needs")), "characters");
+        Map<String, Object> slots = U.map(tpl.get(Keys.SLOTS)), settings = U.map(tpl.get(Keys.SETTINGS));
+        Map<String, Object> cast = sceneCast != null ? sceneCast : U.map(tpl.get(Keys.CAST)), layers = U.map(images.get(Keys.LAYERS));
+        Map<String, Object> layout = Templates.block(U.str(slots, Keys.LAYOUT));
+        List<Object> chars = U.list(images.get(Keys.CHARACTERS));
+        List<Map<String, Object>> castC = U.maps(cast.get(Keys.CHARACTERS));
+        int n = cast.get(Keys.CHARACTERS) instanceof List ? castC.size() : (int) U.num(U.map(layout == null ? null : layout.get(Keys.NEEDS)), Keys.CHARACTERS);
         n = Math.min(n, chars.size());   // only the ones the scene has pictures for
         double size0 = num(settings, layout, "layout", "size", 55) * (n > 3 ? Math.max(0.4, Math.sqrt(3.0 / n)) : 1), gap = num(settings, layout, "layout", "gap", 30);
-        boolean oneLeft = layout != null && "one-left".equals(U.str(layout, "motion"));
+        boolean oneLeft = layout != null && "one-left".equals(U.str(layout, Keys.MOTION));
         for (int i = 0; i < n; i++) {
             Map<String, Object> cc = i < castC.size() ? castC.get(i) : U.obj(), ly = U.map(layers.get("characters." + i));
-            if (Boolean.TRUE.equals(cc.get("overlap_ok")) || Boolean.TRUE.equals(ly.get("overlap_ok")) || Boolean.TRUE.equals(ly.get("hide"))) continue;
+            if (Boolean.TRUE.equals(cc.get(Keys.OVERLAP_OK)) || Boolean.TRUE.equals(ly.get(Keys.OVERLAP_OK)) || Boolean.TRUE.equals(ly.get(Keys.HIDE))) continue;
             double x = n == 1 ? (oneLeft ? 28 : 50) : n == 2 ? (i == 0 ? 50 - gap / 2 - 10 : 50 + gap / 2 + 10) : n == 3 ? new double[]{20, 50, 80}[i] : 8 + 84.0 * i / (n - 1);
-            if (cc.get("x") instanceof Number v) x = v.doubleValue();
-            if (ly.get("x") instanceof Number v) x = v.doubleValue();
-            double size = ly.get("size") instanceof Number v ? v.doubleValue() : cc.get("size") instanceof Number v2 && v2.doubleValue() > 0 ? v2.doubleValue() : size0;
-            double lift = ly.get("y") instanceof Number v ? v.doubleValue() : U.num(cc, "lift");
-            Map<String, Object> morph = U.map(U.map(images.get("morphs")).get("characters." + i));
+            if (cc.get(Keys.X) instanceof Number v) x = v.doubleValue();
+            if (ly.get(Keys.X) instanceof Number v) x = v.doubleValue();
+            double size = ly.get(Keys.SIZE) instanceof Number v ? v.doubleValue() : cc.get(Keys.SIZE) instanceof Number v2 && v2.doubleValue() > 0 ? v2.doubleValue() : size0;
+            double lift = ly.get(Keys.Y) instanceof Number v ? v.doubleValue() : U.num(cc, Keys.LIFT);
+            Map<String, Object> morph = U.map(U.map(images.get(Keys.MORPHS)).get("characters." + i));
             Map<String, Object> im = picture(reel, String.valueOf(chars.get(i)), pics);
             Map<String, Object> drawnOf = Variants.imageOf(reel, String.valueOf(chars.get(i)));   // (2026-12-03) its faces, as drawn now
-            boolean flip = Facing.mirrored(Facing.facesOf(ly, cc), drawnOf == null ? "" : U.str(drawnOf, "drawn_facing")) != Boolean.TRUE.equals(morph.get("flip"));
+            boolean flip = Facing.mirrored(Facing.facesOf(ly, cc), drawnOf == null ? "" : U.str(drawnOf, Keys.DRAWN_FACING)) != Boolean.TRUE.equals(morph.get(Keys.FLIP));
             double[] fp = footprint(im);   // x, y, w, h in parts of the picture; ar = its width / height
             double bh = size / 100 * H, bw = bh / 2, ar = fp[4] > 0 ? fp[4] : 0.5;
             double dh = ar <= 0.5 ? bh : bw / ar, dw = ar <= 0.5 ? bh * ar : bw;
             double cx = x / 100 * W, bottom = H * (1 - (3 + lift) / 100), left = cx - dw / 2, top = bottom - dh;
             double fx = flip ? 1 - fp[0] - fp[2] : fp[0];
-            out.add(new Box("characters." + i, im == null ? "character " + (i + 1) : U.str(im, "name"), left + fx * dw, top + fp[1] * dh, left + (fx + fp[2]) * dw, top + (fp[1] + fp[3]) * dh, x, size, false));
+            out.add(new Box("characters." + i, im == null ? "character " + (i + 1) : U.str(im, Keys.NAME), left + fx * dw, top + fp[1] * dh, left + (fx + fp[2]) * dw, top + (fp[1] + fp[3]) * dh, x, size, false));
         }
-        List<Object> things = U.list(images.get("things"));
-        List<Map<String, Object>> items = U.maps(U.map(cast.get("things")).get("items"));
+        List<Object> things = U.list(images.get(Keys.THINGS));
+        List<Map<String, Object>> items = U.maps(U.map(cast.get(Keys.THINGS)).get(Keys.ITEMS));
         for (int i = 0; i < things.size(); i++) {   // only the ones placed by hand (the rest go where their block puts them)
             Map<String, Object> it = i < items.size() ? items.get(i) : U.obj(), ly = U.map(layers.get("things." + i));
-            if (Boolean.TRUE.equals(it.get("overlap_ok")) || Boolean.TRUE.equals(ly.get("overlap_ok")) || Boolean.TRUE.equals(ly.get("hide"))) continue;
-            Object ox = ly.get("x") != null ? ly.get("x") : it.get("x"), oy = ly.get("y") != null ? ly.get("y") : it.get("y");
+            if (Boolean.TRUE.equals(it.get(Keys.OVERLAP_OK)) || Boolean.TRUE.equals(ly.get(Keys.OVERLAP_OK)) || Boolean.TRUE.equals(ly.get(Keys.HIDE))) continue;
+            Object ox = ly.get(Keys.X) != null ? ly.get(Keys.X) : it.get(Keys.X), oy = ly.get(Keys.Y) != null ? ly.get(Keys.Y) : it.get(Keys.Y);
             if (!(ox instanceof Number xn) || !(oy instanceof Number yn)) continue;
-            double size = ly.get("size") instanceof Number v ? v.doubleValue() : it.get("size") instanceof Number v2 ? v2.doubleValue() : 18;
+            double size = ly.get(Keys.SIZE) instanceof Number v ? v.doubleValue() : it.get(Keys.SIZE) instanceof Number v2 ? v2.doubleValue() : 18;
             Map<String, Object> im = picture(reel, String.valueOf(things.get(i)), pics);
             double[] fp = footprint(im);
             double far = fp[4] > 0 ? fp[4] * fp[2] / Math.max(0.01, fp[3]) : 1;   // the drawing's own shape (a thing is drawn by its drawing)
             double dw = size / 100 * W, dh = dw / far, cx = xn.doubleValue() / 100 * W, cy = yn.doubleValue() / 100 * H;
-            out.add(new Box("things." + i, im == null ? "thing " + (i + 1) : U.str(im, "name"), cx - dw / 2, cy - dh / 2, cx + dw / 2, cy + dh / 2, xn.doubleValue(), size, true));
+            out.add(new Box("things." + i, im == null ? "thing " + (i + 1) : U.str(im, Keys.NAME), cx - dw / 2, cy - dh / 2, cx + dw / 2, cy + dh / 2, xn.doubleValue(), size, true));
         }
         return out;
     }
@@ -117,22 +118,22 @@ public final class Overlaps {
     static Map<String, Object> picture(Map<String, Object> reel, String ref, Map<String, String> pics) {
         if (pics.get(ref) != null) return Store.IMAGES.get(pics.get(ref));   // what an import being checked gives it
         Map<String, Object> card = Story.item(reel, ref);
-        String lib = card != null ? U.str(card, "library") : ref;
+        String lib = card != null ? U.str(card, Keys.LIBRARY) : ref;
         return Store.IMAGES.get(lib);
     }
 
     /** [x, y, w, h, ar] of what a picture covers: its measured drawing as it stands, else all of it. */
     static double[] footprint(Map<String, Object> im) {
-        Map<String, Object> fit = U.map(im == null ? null : im.get("fit"));
-        double ar = U.num(fit, "ar");
-        if (!fit.isEmpty() && U.num(fit, "w") > 0) return new double[]{U.num(fit, "x"), U.num(fit, "y"), U.num(fit, "w"), U.num(fit, "h"), ar};
+        Map<String, Object> fit = U.map(im == null ? null : im.get(Keys.FIT));
+        double ar = U.num(fit, Keys.AR);
+        if (!fit.isEmpty() && U.num(fit, Keys.W) > 0) return new double[]{U.num(fit, Keys.X), U.num(fit, Keys.Y), U.num(fit, Keys.W), U.num(fit, Keys.H), ar};
         return new double[]{0, 0, 1, 1, ar};
     }
 
     private static double num(Map<String, Object> settings, Map<String, Object> block, String slot, String key, double d) {
         Object v = U.map(settings.get(slot)).get(key);
         if (v instanceof Number n) return n.doubleValue();
-        if (block != null) for (Map<String, Object> s : U.maps(block.get("settings"))) if (U.str(s, "key").equals(key) && s.get("default") instanceof Number n) return n.doubleValue();
+        if (block != null) for (Map<String, Object> s : U.maps(block.get(Keys.SETTINGS))) if (U.str(s, Keys.KEY).equals(key) && s.get(Keys.DEFAULT) instanceof Number n) return n.doubleValue();
         return d;
     }
     private static double clamp(double v, double lo, double hi) { return Math.max(lo, Math.min(hi, v)); }

@@ -1,5 +1,6 @@
 package pixelstudios.config;
 
+import pixelstudios.util.Keys;
 import pixelstudios.util.U;
 import pixelstudios.util.Json;
 import java.util.List;
@@ -31,7 +32,7 @@ public final class AddOnFolders {
         if (depth > 4 || !Files.isRegularFile(f.resolve("addon.json"))) return;
         out.add(f);
         String holds;
-        try { holds = U.str(U.map(Json.parse(Files.readString(f.resolve("addon.json")))), "holds"); }
+        try { holds = U.str(U.map(Json.parse(Files.readString(f.resolve("addon.json")))), Keys.HOLDS); }
         catch (IOException | RuntimeException e) { return; }   // (load() says its addon.json can't be read)
         if (holds.matches("user-accessible-[a-z-]{1,40}")) for (Path g : inside(f.resolve(holds))) collect(g, depth + 1, out);
     }

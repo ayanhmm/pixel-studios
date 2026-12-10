@@ -1,5 +1,6 @@
 package pixelstudios.store;
 
+import pixelstudios.util.Keys;
 import pixelstudios.store.Accounts;
 import pixelstudios.util.U;
 import java.io.IOException;
@@ -29,13 +30,13 @@ public final class StoreLoader {
     /** One video from its folder (reel.json, its clips in order, script and posting state), or null. */
     public static Map<String, Object> readReel(Path folder) {
         Map<String, Object> r = StoreFiles.readJson(folder.resolve("reel.json"));
-        if (r == null || !U.truthy(r, "id")) return null;
+        if (r == null || !U.truthy(r, Keys.ID)) return null;
         r = U.clean(r);
-        r.put("folder", folder.getFileName().toString());
-        if (!U.truthy(r, "project")) r.put("project", U.str(r, "style"));   // older files said "style"
-        r.remove("style");
+        r.put(Keys.FOLDER, folder.getFileName().toString());
+        if (!U.truthy(r, Keys.PROJECT)) r.put(Keys.PROJECT, U.str(r, Keys.STYLE));   // older files said "style"
+        r.remove(Keys.STYLE);
         List<Object> clips = new ArrayList<>(), damaged = new ArrayList<>();
-        for (Object cid : U.list(r.get("clip_order"))) {
+        for (Object cid : U.list(r.get(Keys.CLIP_ORDER))) {
             Path cf = folder.resolve("clips").resolve(cid + ".json");
             Map<String, Object> c = StoreFiles.readJson(cf);
             if (c == null && Files.exists(cf)) {   // (code review 2026-12-02 #15) damaged: its latest saved version that reads
@@ -46,14 +47,14 @@ public final class StoreLoader {
             else if (Files.exists(cf)) damaged.add(String.valueOf(cid));   // kept, so a later save doesn't drop it from the video
         }
         Layout.renameKeys(r, "reel");
-        r.put("clips", clips);
-        if (damaged.isEmpty()) r.remove("damaged_clips"); else r.put("damaged_clips", damaged);
+        r.put(Keys.CLIPS, clips);
+        if (damaged.isEmpty()) r.remove(Keys.DAMAGED_CLIPS); else r.put(Keys.DAMAGED_CLIPS, damaged);
         try {
-            r.put("script", Files.isRegularFile(folder.resolve("script.md")) ? Files.readString(folder.resolve("script.md")) : "");
+            r.put(Keys.SCRIPT, Files.isRegularFile(folder.resolve("script.md")) ? Files.readString(folder.resolve("script.md")) : "");
         } catch (IOException e) {
-            r.put("script", "");
+            r.put(Keys.SCRIPT, "");
         }
-        r.putIfAbsent("stage", "making");
+        r.putIfAbsent(Keys.STAGE, "making");
         Map<String, Object> publish = new LinkedHashMap<>();
         for (String p : Store.PLATFORMS) {
             Map<String, Object> byAcc = new LinkedHashMap<>();
@@ -61,7 +62,7 @@ public final class StoreLoader {
                 byAcc.put(f.getFileName().toString().replaceFirst("\\.json$", ""), U.clean(StoreFiles.readJson(f, Map.of())));
             publish.put(p, byAcc);
         }
-        r.put("publish", publish);
+        r.put(Keys.PUBLISH, publish);
         migrateOldPublish(r, folder);
         return r;
     }
@@ -110,20 +111,20 @@ public final class StoreLoader {
             Path legacy = folder.resolve("publish").resolve(p + ".json");
             Map<String, Object> rec = U.clean(StoreFiles.readJson(legacy, Map.of()));
             if (p.equals("instagram") && (oldKeys.stream().anyMatch(r::containsKey) || Files.exists(statsFile))) {
-                if (U.truthy(r, "caption")) rec.putIfAbsent("caption", r.get("caption"));
-                String status = U.str(r, "post_status");
-                rec.putIfAbsent("status", status.equals("posted") ? "posted" : status.isEmpty() ? "" : "error");
+                if (U.truthy(r, Keys.CAPTION)) rec.putIfAbsent(Keys.CAPTION, r.get(Keys.CAPTION));
+                String status = U.str(r, Keys.POST_STATUS);
+                rec.putIfAbsent(Keys.STATUS, status.equals("posted") ? "posted" : status.isEmpty() ? "" : "error");
                 String[][] pairs = {{"post_error", "error"}, {"ig_media_id", "media_id"}, {"ig_permalink", "permalink"}, {"posted_at", "posted_at"}};
                 for (String[] kv : pairs) if (U.truthy(r, kv[0])) rec.putIfAbsent(kv[1], r.get(kv[0]));
                 Map<String, Object> stats = U.clean(StoreFiles.readJson(statsFile, Map.of()));
-                if (!stats.isEmpty()) rec.putIfAbsent("stats", stats);
+                if (!stats.isEmpty()) rec.putIfAbsent(Keys.STATS, stats);
                 oldKeys.forEach(r::remove);
                 changedReel = true;
             }
             boolean meaningful = rec.values().stream().anyMatch(U::truthy);
             if (meaningful) {
                 String acc = Accounts.legacyTarget(p);
-                Map<String, Object> byAcc = U.map(U.map(r.get("publish")).get(p));
+                Map<String, Object> byAcc = U.map(U.map(r.get(Keys.PUBLISH)).get(p));
                 Map<String, Object> merged = new LinkedHashMap<>(rec);
                 merged.putAll(U.map(byAcc.get(acc)));
                 byAcc.put(acc, merged);

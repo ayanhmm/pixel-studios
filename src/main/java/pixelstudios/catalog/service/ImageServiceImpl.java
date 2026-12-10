@@ -1,5 +1,6 @@
 package pixelstudios.catalog.service;
 
+import pixelstudios.util.Keys;
 import pixelstudios.catalog.Images;
 import pixelstudios.catalog.Library;
 import pixelstudios.catalog.MediaDetails;
@@ -25,9 +26,9 @@ import java.util.Map;
 public final class ImageServiceImpl implements ImageService {
     @Override public Resp upload(Path upload, String filename, Map<String, String> query) throws IOException {
         if (upload == null || !Images.EXT.contains(FileTypes.ext(Path.of(filename)))) return Resp.err(400, "Choose a picture.");
-        String title = query.getOrDefault("name", "").strip();
+        String title = query.getOrDefault(Keys.NAME, "").strip();
         if (title.isEmpty()) title = U.stem(Path.of(filename).getFileName().toString());
-        List<Object> tags = MediaDetails.tags(query.get("tags"));
+        List<Object> tags = MediaDetails.tags(query.get(Keys.TAGS));
         if (tags == null) return Resp.err(400, MediaDetails.TAGS_ERROR);
         String saved;
         try { saved = Images.save(upload, filename, "library", title, 2048); }
@@ -36,13 +37,13 @@ public final class ImageServiceImpl implements ImageService {
     }
 
     @Override public Resp addCode(Map<String, Object> body) throws IOException {
-        String title = U.str(body, "name").strip();
+        String title = U.str(body, Keys.NAME).strip();
         String bad = PastedPictureValidator.nameError(title);
         if (bad != null) return Resp.err(400, bad);
-        List<Object> tags = MediaDetails.tags(body.get("tags"));
+        List<Object> tags = MediaDetails.tags(body.get(Keys.TAGS));
         if (tags == null) return Resp.err(400, MediaDetails.TAGS_ERROR);
         String saved;
-        try { saved = Images.saveSvg(CatalogDao.libraryPictures(), U.str(body, "svg"), title); }
+        try { saved = Images.saveSvg(CatalogDao.libraryPictures(), U.str(body, Keys.SVG), title); }
         catch (IllegalArgumentException x) { return Resp.err(400, x.getMessage()); }
         return Resp.ok(Library.imageOut(MediaStore.addImage(title, saved, "code", tags)));
     }
@@ -50,15 +51,15 @@ public final class ImageServiceImpl implements ImageService {
     @Override public Resp delete(String id) throws IOException {
         Map<String, Object> e = Store.IMAGES.get(id);
         if (e == null) return missing();
-        List<String> users = MediaStore.usesOf(U.str(e, "id"), U.str(e, "id"), false);   // (code review 2026-12-08 #10)
-        for (Map<String, Object> v : Variants.list(e)) for (String u : MediaStore.usesOf(U.str(v, "id"), U.str(e, "id"), false)) if (!users.contains(u)) users.add(u);
+        List<String> users = MediaStore.usesOf(U.str(e, Keys.ID), U.str(e, Keys.ID), false);   // (code review 2026-12-08 #10)
+        for (Map<String, Object> v : Variants.list(e)) for (String u : MediaStore.usesOf(U.str(v, Keys.ID), U.str(e, Keys.ID), false)) if (!users.contains(u)) users.add(u);
         if (!users.isEmpty()) return Resp.err(400, MediaStore.inUse(users));
-        List<Path> files = new ArrayList<>(Arrays.asList(Images.picture(U.str(e, "file")), SavedAnimations.owned(U.str(e, "lottie"))));
-        for (Map<String, Object> v : Variants.list(e)) { files.add(Images.picture(U.str(v, "file"))); files.add(Bin.ud(U.str(v, "model"))); }   // its variants go with it
-        files.add(Bin.ud(U.str(e, "model")));   // (2026-12-03) a 3D model's .glb goes with its poster (and comes back with it)
-        MediaDetails.toBin(Store.IMAGES, "image", e, Library.imageDir().resolve(U.str(e, "id") + ".json"), files.toArray(new Path[0]));
+        List<Path> files = new ArrayList<>(Arrays.asList(Images.picture(U.str(e, Keys.FILE)), SavedAnimations.owned(U.str(e, Keys.LOTTIE))));
+        for (Map<String, Object> v : Variants.list(e)) { files.add(Images.picture(U.str(v, Keys.FILE))); files.add(Bin.ud(U.str(v, Keys.MODEL))); }   // its variants go with it
+        files.add(Bin.ud(U.str(e, Keys.MODEL)));   // (2026-12-03) a 3D model's .glb goes with its poster (and comes back with it)
+        MediaDetails.toBin(Store.IMAGES, "image", e, Library.imageDir().resolve(U.str(e, Keys.ID) + ".json"), files.toArray(new Path[0]));
         MediaStore.writeIndex();
-        return Resp.ok(U.obj("ok", true));
+        return Resp.ok(U.obj(Keys.OK, true));
     }
 
     @Override public Resp unanswered(String id) { return Store.IMAGES.get(id) == null ? missing() : null; }

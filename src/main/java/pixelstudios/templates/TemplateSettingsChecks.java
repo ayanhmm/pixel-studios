@@ -1,5 +1,6 @@
 package pixelstudios.templates;
 
+import pixelstudios.util.Keys;
 import pixelstudios.store.TemplateData;
 import pixelstudios.catalog.SoundMoments;
 import pixelstudios.store.Store;
@@ -16,13 +17,13 @@ public final class TemplateSettingsChecks {
     /** Checks values against a block's settings; the problem, or null. */
     public static String valuesError(Map<String, Object> blk, Map<String, Object> values) {
         Map<String, Map<String, Object>> byKey = new LinkedHashMap<>();
-        for (Map<String, Object> s : U.maps(blk.get("settings"))) byKey.put(U.str(s, "key"), s);
+        for (Map<String, Object> s : U.maps(blk.get(Keys.SETTINGS))) byKey.put(U.str(s, Keys.KEY), s);
         for (Map.Entry<String, Object> e : values.entrySet()) {
             Map<String, Object> s = byKey.get(e.getKey());
-            String name = U.str(blk, "name") + " → " + e.getKey();
+            String name = U.str(blk, Keys.NAME) + " → " + e.getKey();
             // (2026-12-01) a moving camera starts at a moment of the scene (when, like a sound's) plus offset seconds;
             // without when, at its seconds as before
-            if (s == null && "camera".equals(U.str(blk, "kind")) && List.of("push", "pull", "pan", "face", "shake").contains(U.str(blk, "motion")) && List.of("when", "offset").contains(e.getKey())) {
+            if (s == null && "camera".equals(U.str(blk, Keys.KIND)) && List.of("push", "pull", "pan", "face", "shake").contains(U.str(blk, Keys.MOTION)) && List.of("when", "offset").contains(e.getKey())) {
                 Object v = e.getValue();
                 if (e.getKey().equals("when") && v != null && !"".equals(v) && !SoundMoments.SFX_WHEN.matcher(String.valueOf(v)).matches())
                     return name + " is a moment like a sound's: start, end, text, word:first|last|<n>, enter|in|exit|path|pathend:characters.<n>|things.<n>, or action|actionend:characters.<n>.<k>|things.<n>.<k> (\"\" = at its seconds)";
@@ -31,13 +32,13 @@ public final class TemplateSettingsChecks {
             }
             if (s == null) return name + ": no such setting";
             Object v = e.getValue();
-            switch (U.str(s, "type")) {
+            switch (U.str(s, Keys.TYPE)) {
                 case "number" -> {
-                    if (!(v instanceof Number n) || n.doubleValue() < U.num(s, "min") || n.doubleValue() > U.num(s, "max"))
-                        return name + " must be a number from " + U.num(s, "min") + " to " + U.num(s, "max");
+                    if (!(v instanceof Number n) || n.doubleValue() < U.num(s, Keys.MIN) || n.doubleValue() > U.num(s, Keys.MAX))
+                        return name + " must be a number from " + U.num(s, Keys.MIN) + " to " + U.num(s, Keys.MAX);
                 }
                 case "colour" -> { if (!(v instanceof String c) || !c.matches("#[0-9a-fA-F]{6}")) return name + " must be a colour like #ffcc00"; }
-                case "select" -> { if (!U.list(s.get("options")).contains(v)) return name + " must be one of " + U.list(s.get("options")); }
+                case "select" -> { if (!U.list(s.get(Keys.OPTIONS)).contains(v)) return name + " must be one of " + U.list(s.get(Keys.OPTIONS)); }
                 case "font" -> { if (Fonts.ALL.stream().noneMatch(f -> f[0].equals(String.valueOf(v)))) return name + ": unknown font"; }
                 case "image" -> { if (!"".equals(v) && !Store.IMAGES.containsKey(String.valueOf(v))) return name + ": no such picture in Catalog → Images"; }
                 case "audio" -> { if (!"".equals(v) && !Store.AUDIO.containsKey(String.valueOf(v))) return name + ": no such audio in Catalog → Audios"; }
@@ -51,7 +52,7 @@ public final class TemplateSettingsChecks {
     public static String templateError(Map<String, Object> slots, Map<String, Object> settings) {
         for (String k : Templates.SLOTS) {
             Map<String, Object> b = Templates.block(U.str(slots, k));
-            if (b == null || !U.str(b, "kind").equals(k)) return "slot " + k + " needs a " + k.replace('_', ' ') + " block";
+            if (b == null || !U.str(b, Keys.KIND).equals(k)) return "slot " + k + " needs a " + k.replace('_', ' ') + " block";
         }
         for (String k : settings.keySet()) if (!Templates.SLOTS.contains(k)) return "settings: no slot " + k;
         for (String k : Templates.SLOTS) {
@@ -65,29 +66,29 @@ public final class TemplateSettingsChecks {
     public static List<String> usesOfTemplate(String id) {
         List<String> out = new ArrayList<>();
         for (Map<String, Object> p : Store.PROJECTS.values())
-            if (U.str(p, "template").equals(id) || U.list(p.get("templates")).contains(id)) out.add("project “" + U.str(p, "name") + "”");
+            if (U.str(p, Keys.TEMPLATE).equals(id) || U.list(p.get(Keys.TEMPLATES)).contains(id)) out.add("project “" + U.str(p, Keys.NAME) + "”");
         for (Map<String, Object> r : Store.REELS.values()) {
-            if (U.str(r, "template").equals(id) || U.list(r.get("templates")).contains(id)) out.add("video “" + U.str(r, "title") + "”");
-            else for (Map<String, Object> c : U.maps(r.get("clips"))) if (U.str(c, "template").equals(id)) { out.add("a scene of “" + U.str(r, "title") + "”"); break; }
+            if (U.str(r, Keys.TEMPLATE).equals(id) || U.list(r.get(Keys.TEMPLATES)).contains(id)) out.add("video “" + U.str(r, Keys.TITLE) + "”");
+            else for (Map<String, Object> c : U.maps(r.get(Keys.CLIPS))) if (U.str(c, Keys.TEMPLATE).equals(id)) { out.add("a scene of “" + U.str(r, Keys.TITLE) + "”"); break; }
         }
         return out;
     }
 
     public static List<String> usesOfBlock(String id) {
         List<String> out = new ArrayList<>();
-        for (String tid : TemplateData.MY_TEMPLATES.keySet()) if (U.map(TemplateData.MY_TEMPLATES.get(tid).get("slots")).containsValue(id) || usesElement(TemplateData.MY_TEMPLATES.get(tid), id) || castBlock(TemplateData.MY_TEMPLATES.get(tid), id)) out.add("template “" + U.str(TemplateData.MY_TEMPLATES.get(tid), "name") + "”");
-        for (Map<String, Object> p : Store.PROJECTS.values()) if (usesElement(p, id)) out.add("project “" + U.str(p, "name") + "” (Components → Elements)");
+        for (String tid : TemplateData.MY_TEMPLATES.keySet()) if (U.map(TemplateData.MY_TEMPLATES.get(tid).get(Keys.SLOTS)).containsValue(id) || usesElement(TemplateData.MY_TEMPLATES.get(tid), id) || castBlock(TemplateData.MY_TEMPLATES.get(tid), id)) out.add("template “" + U.str(TemplateData.MY_TEMPLATES.get(tid), Keys.NAME) + "”");
+        for (Map<String, Object> p : Store.PROJECTS.values()) if (usesElement(p, id)) out.add("project “" + U.str(p, Keys.NAME) + "” (Components → Elements)");
         for (Map<String, Object> r : Store.REELS.values()) {
-            if (U.str(r, "sound").equals(id) || usesElement(r, id)) out.add("video “" + U.str(r, "title") + "”");
-            else for (Map<String, Object> c : U.maps(r.get("clips"))) if (U.map(c.get("overrides")).containsValue(id) || usesElement(c, id) || castBlock(c, id)) { out.add("a scene of “" + U.str(r, "title") + "”"); break; }
+            if (U.str(r, Keys.SOUND).equals(id) || usesElement(r, id)) out.add("video “" + U.str(r, Keys.TITLE) + "”");
+            else for (Map<String, Object> c : U.maps(r.get(Keys.CLIPS))) if (U.map(c.get(Keys.OVERRIDES)).containsValue(id) || usesElement(c, id) || castBlock(c, id)) { out.add("a scene of “" + U.str(r, Keys.TITLE) + "”"); break; }
         }
         return out;
     }
     /** (code review 2026-12-08 #10) a cast member (its template's or a scene's own cast) drawn by this Characters block. */
     private static boolean castBlock(Map<String, Object> x, String id) {
-        Map<String, Object> cast = U.map(x.get("cast"));
-        return U.maps(cast.get("characters")).stream().anyMatch(m -> U.str(m, "block").equals(id))
-            || U.maps(U.map(cast.get("things")).get("items")).stream().anyMatch(m -> U.str(m, "block").equals(id));
+        Map<String, Object> cast = U.map(x.get(Keys.CAST));
+        return U.maps(cast.get(Keys.CHARACTERS)).stream().anyMatch(m -> U.str(m, Keys.BLOCK).equals(id))
+            || U.maps(U.map(cast.get(Keys.THINGS)).get(Keys.ITEMS)).stream().anyMatch(m -> U.str(m, Keys.BLOCK).equals(id));
     }
-    private static boolean usesElement(Map<String, Object> x, String id) { return U.maps(x.get("elements")).stream().anyMatch(e -> U.str(e, "element").equals(id)); }
+    private static boolean usesElement(Map<String, Object> x, String id) { return U.maps(x.get(Keys.ELEMENTS)).stream().anyMatch(e -> U.str(e, Keys.ELEMENT).equals(id)); }
 }

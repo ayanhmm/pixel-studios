@@ -1,5 +1,7 @@
 package pixelstudios.catalog;
 
+import pixelstudios.catalog.api.CatalogKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.util.Ranges;
 import pixelstudios.store.Store;
 import pixelstudios.config.Config;
@@ -18,18 +20,18 @@ public final class LibraryRigs {
      *  a filter or an agent finds it. (A tag added by hand later is checked in POST /images/<id>.) True when it changed. */
     public static boolean syncRig(Map<String, Object> e) {
         boolean changed = false;
-        if (U.str(e, "file").toLowerCase(Locale.ROOT).endsWith(".svg") && U.str(e, "lottie").isEmpty()) {
+        if (U.str(e, Keys.FILE).toLowerCase(Locale.ROOT).endsWith(".svg") && U.str(e, Keys.LOTTIE).isEmpty()) {
             List<String> rig;
-            try { rig = Images.rigParts(Files.readString(Config.UD.resolve(U.str(e, "file")))); } catch (IOException | RuntimeException x) { rig = null; }
+            try { rig = Images.rigParts(Files.readString(Config.UD.resolve(U.str(e, Keys.FILE)))); } catch (IOException | RuntimeException x) { rig = null; }
             if (rig != null) {
-                if (rig.isEmpty() && e.containsKey("rig")) { e.remove("rig"); changed = true; }
-                else if (!rig.isEmpty() && !rig.equals(U.list(e.get("rig")))) { e.put("rig", new ArrayList<Object>(rig)); changed = true; }
+                if (rig.isEmpty() && e.containsKey(Keys.RIG)) { e.remove(Keys.RIG); changed = true; }
+                else if (!rig.isEmpty() && !rig.equals(U.list(e.get(Keys.RIG)))) { e.put(Keys.RIG, new ArrayList<Object>(rig)); changed = true; }
             }
         }
-        List<Object> tags = new ArrayList<>(U.list(e.get("tags")));
-        boolean rigged = !U.list(e.get("rig")).isEmpty(), has = tags.contains("rigged");
-        if (rigged && !has && tags.size() < 12) { tags.add("rigged"); e.put("tags", tags); changed = true; }
-        if (!rigged && has) { tags.remove("rigged"); e.put("tags", tags); changed = true; }
+        List<Object> tags = new ArrayList<>(U.list(e.get(Keys.TAGS)));
+        boolean rigged = !U.list(e.get(Keys.RIG)).isEmpty(), has = tags.contains("rigged");
+        if (rigged && !has && tags.size() < 12) { tags.add("rigged"); e.put(Keys.TAGS, tags); changed = true; }
+        if (!rigged && has) { tags.remove(CatalogKeys.RIGGED); e.put(Keys.TAGS, tags); changed = true; }
         return changed;
     }
 
@@ -44,18 +46,18 @@ public final class LibraryRigs {
         String bad = movesError(v);
         if (bad != null || v == null) return bad;
         Map<String, Object> m = U.map(v);
-        if (m.get("pose") != null) { String badP = Poses.pickError(m.get("pose"), pictureType); if (badP != null) return "moves.pose: " + badP + "."; }   // (2026-12-09) a pose from Catalog → Templates → Poses
-        if (U.map(m.get("moves")).isEmpty() && U.list(m.get("custom")).isEmpty()) return null;
+        if (m.get(Keys.POSE) != null) { String badP = Poses.pickError(m.get(Keys.POSE), pictureType); if (badP != null) return "moves.pose: " + badP + "."; }   // (2026-12-09) a pose from Catalog → Templates → Poses
+        if (U.map(m.get(Keys.MOVES)).isEmpty() && U.list(m.get(Keys.CUSTOM)).isEmpty()) return null;
         if (pictureType.isEmpty()) return "This picture isn't rigged (it has no named parts), so it does no movements.";
-        for (Object o : U.list(m.get("custom"))) {
-            Map<String, Object> c = U.map(o), mv = c.containsKey("movement") ? Movements.get(U.str(c, "movement")) : null;
-            String noTip = Movements.typeTurnError(c.get("steps"), pictureType);   // (2026-12-09) a drawn picture's own steps can't tip forward
+        for (Object o : U.list(m.get(Keys.CUSTOM))) {
+            Map<String, Object> c = U.map(o), mv = c.containsKey(Keys.MOVEMENT) ? Movements.get(U.str(c, Keys.MOVEMENT)) : null;
+            String noTip = Movements.typeTurnError(c.get(Keys.STEPS), pictureType);   // (2026-12-09) a drawn picture's own steps can't tip forward
             if (noTip != null) return noTip + ".";
             if (mv == null) continue;
             String wrong = Movements.typeError(mv, pictureType);
             if (wrong != null) return wrong + ".";
         }
-        for (Object a : U.map(m.get("moves")).values()) { String noTip = Movements.typeTurnError(U.map(a).get("steps"), pictureType); if (noTip != null) return noTip + "."; }
+        for (Object a : U.map(m.get(Keys.MOVES)).values()) { String noTip = Movements.typeTurnError(U.map(a).get(Keys.STEPS), pictureType); if (noTip != null) return noTip + "."; }
         return null;
     }
 
@@ -64,30 +66,30 @@ public final class LibraryRigs {
         if (!(v instanceof Map)) return "moves must be {moves: {action: {…}}, custom: [...]}";
         Map<String, Object> m = U.map(v);
         for (String k : m.keySet()) if (!List.of("moves", "custom", "pose").contains(k)) return "moves: unknown part '" + k + "' (moves, custom, pose)";
-        for (var e : U.map(m.get("moves")).entrySet()) {
+        for (var e : U.map(m.get(Keys.MOVES)).entrySet()) {
             if (!Movements.ACTIONS.contains(e.getKey())) return "moves: '" + e.getKey() + "' isn't one of " + Movements.ACTIONS;
             String bad = moveError(U.map(e.getValue()), false);
             if (bad != null) return "moves." + e.getKey() + ": " + bad;
-            if (U.map(e.getValue()).get("steps") != null) { String badS = Movements.stepsError(U.map(e.getValue()).get("steps")); if (badS != null) return "moves." + e.getKey() + " (its own way): " + badS; }
+            if (U.map(e.getValue()).get(Keys.STEPS) != null) { String badS = Movements.stepsError(U.map(e.getValue()).get(Keys.STEPS)); if (badS != null) return "moves." + e.getKey() + " (its own way): " + badS; }
         }
-        if (m.get("custom") != null && !(m.get("custom") instanceof List)) return "moves.custom must be a list";
-        if (U.list(m.get("custom")).size() > 60) return "at most 60 moves of your own (a scene's elements' and its timeline's included)";
-        for (Object o : U.list(m.get("custom"))) {
+        if (m.get(Keys.CUSTOM) != null && !(m.get(Keys.CUSTOM) instanceof List)) return "moves.custom must be a list";
+        if (U.list(m.get(Keys.CUSTOM)).size() > 60) return "at most 60 moves of your own (a scene's elements' and its timeline's included)";
+        for (Object o : U.list(m.get(Keys.CUSTOM))) {
             Map<String, Object> c = U.map(o);
-            if (c.containsKey("movement")) {   // one of Catalog → Templates → Movements
-                Map<String, Object> mv = Movements.get(U.str(c, "movement"));
-                if (mv == null) return "there's no movement '" + U.str(c, "movement") + "' in Catalog → Templates → Movements";
-                if (U.truthy(mv, "action")) return "“" + U.str(mv, "name") + "” is one of the built-in actions: set it in moves." + U.str(mv, "action");
-                if (c.get("steps") != null) { String badS = Movements.stepsError(c.get("steps")); if (badS != null) return U.str(mv, "name") + " (its own way): " + badS; }
+            if (c.containsKey(Keys.MOVEMENT)) {   // one of Catalog → Templates → Movements
+                Map<String, Object> mv = Movements.get(U.str(c, Keys.MOVEMENT));
+                if (mv == null) return "there's no movement '" + U.str(c, Keys.MOVEMENT) + "' in Catalog → Templates → Movements";
+                if (U.truthy(mv, Keys.ACTION)) return "“" + U.str(mv, Keys.NAME) + "” is one of the built-in actions: set it in moves." + U.str(mv, Keys.ACTION);
+                if (c.get(Keys.STEPS) != null) { String badS = Movements.stepsError(c.get(Keys.STEPS)); if (badS != null) return U.str(mv, Keys.NAME) + " (its own way): " + badS; }
                 String bad = moveError(c, true);
-                if (bad != null) return U.str(mv, "name") + ": " + bad;
+                if (bad != null) return U.str(mv, Keys.NAME) + ": " + bad;
                 continue;
             }
-            if (U.str(c, "name").isBlank() || U.str(c, "name").length() > 40) return "each move of your own needs a name of at most 40 characters (or a movement from the catalog)";
-            if (!Movements.KINDS.contains(U.str(c, "kind"))) return "a move's kind is one of " + Movements.KINDS;
-            if (!U.str(c, "part").matches(Movements.PART_RE)) return "a move names one of the drawing's parts (e.g. tail, arm-l)";
+            if (U.str(c, Keys.NAME).isBlank() || U.str(c, Keys.NAME).length() > 40) return "each move of your own needs a name of at most 40 characters (or a movement from the catalog)";
+            if (!Movements.KINDS.contains(U.str(c, Keys.KIND))) return "a move's kind is one of " + Movements.KINDS;
+            if (!U.str(c, Keys.PART).matches(Movements.PART_RE)) return "a move names one of the drawing's parts (e.g. tail, arm-l)";
             String bad = moveError(c, true);
-            if (bad != null) return U.str(c, "name") + ": " + bad;
+            if (bad != null) return U.str(c, Keys.NAME) + ": " + bad;
         }
         return null;
     }
@@ -99,11 +101,11 @@ public final class LibraryRigs {
             if (!(o instanceof Map)) return "each sound is {audio, when, every?, offset?, volume?}";
             Map<String, Object> x = U.map(o);
             for (String k : x.keySet()) if (!List.of("audio", "when", "every", "offset", "volume").contains(k)) return "a sound has audio, when, every, offset and volume";
-            if (!Store.AUDIO.containsKey(U.str(x, "audio"))) return "no sound '" + U.str(x, "audio") + "' in Catalog → Audios";
-            if (!List.of("start", "each", "end").contains(U.str(x, "when"))) return "a sound's when is start, each (each time it repeats) or end";
+            if (!Store.AUDIO.containsKey(U.str(x, Keys.AUDIO))) return "no sound '" + U.str(x, Keys.AUDIO) + "' in Catalog → Audios";
+            if (!List.of("start", "each", "end").contains(U.str(x, Keys.WHEN))) return "a sound's when is start, each (each time it repeats) or end";
             for (String k : List.of("every", "offset", "volume")) if (x.get(k) != null && !(x.get(k) instanceof Number)) return k + " must be a number";
-            if (x.get("every") != null && (U.num(x, "every") < 1 || U.num(x, "every") > 20 || U.num(x, "every") != Math.floor(U.num(x, "every")))) return "every is a whole number 1–20";
-            if (!Ranges.inRange(x.get("offset"), -5, 30) || !Ranges.inRange(x.get("volume"), 0, 300)) return "a sound's offset is -5–30 s, its volume 0–300 %";
+            if (x.get(Keys.EVERY) != null && (U.num(x, Keys.EVERY) < 1 || U.num(x, Keys.EVERY) > 20 || U.num(x, Keys.EVERY) != Math.floor(U.num(x, Keys.EVERY)))) return "every is a whole number 1–20";
+            if (!Ranges.inRange(x.get(Keys.OFFSET), -5, 30) || !Ranges.inRange(x.get(Keys.VOLUME), 0, 300)) return "a sound's offset is -5–30 s, its volume 0–300 %";
         }
         return null;
     }
@@ -111,21 +113,21 @@ public final class LibraryRigs {
         for (String k : x.keySet()) if (!List.of("on", "speed", "amount", "part", "note", "name", "kind", "when", "movement", "steps", "sfx", "once", "element", "from", "to", "after").contains(k)) return "unknown setting '" + k + "'";
         // (2026-12-01) a scene's moving element (its parts are named e1-wing-l…), and the scene timeline: from (s), to (s;
         // none = until the end) or after another timeline entry (its number, from 0)
-        if (x.get("element") != null && !U.str(x, "element").matches("e[0-9]{1,2}")) return "element is one of the scene's elements (e1, e2…)";
-        if (!custom && (x.get("element") != null || x.get("from") != null || x.get("to") != null || x.get("after") != null)) return "element, from, to and after are for a picture's own moves";
+        if (x.get(Keys.ELEMENT) != null && !U.str(x, Keys.ELEMENT).matches("e[0-9]{1,2}")) return "element is one of the scene's elements (e1, e2…)";
+        if (!custom && (x.get(Keys.ELEMENT) != null || x.get(Keys.FROM) != null || x.get(Keys.TO) != null || x.get(Keys.AFTER) != null)) return "element, from, to and after are for a picture's own moves";
         for (String k : List.of("from", "to")) if (x.get(k) != null && (!(x.get(k) instanceof Number) || U.num(x, k) < 0 || U.num(x, k) > 600)) return k + " is a number of seconds, 0–600";
-        if (x.get("to") != null && x.get("from") == null) return "to needs a from";
-        if (x.get("to") != null && U.num(x, "to") <= U.num(x, "from")) return "to comes after from";
-        if (x.get("after") != null && (!(x.get("after") instanceof Number) || U.num(x, "after") < 0 || U.num(x, "after") > 59 || U.num(x, "after") != Math.floor(U.num(x, "after")))) return "after is the number of another timeline entry (0–59)";
-        if (x.get("once") != null && !(x.get("once") instanceof Boolean)) return "once is true or false";
-        String badSfx = moveSfxError(x.get("sfx"));
+        if (x.get(Keys.TO) != null && x.get(Keys.FROM) == null) return "to needs a from";
+        if (x.get(Keys.TO) != null && U.num(x, Keys.TO) <= U.num(x, Keys.FROM)) return "to comes after from";
+        if (x.get(Keys.AFTER) != null && (!(x.get(Keys.AFTER) instanceof Number) || U.num(x, Keys.AFTER) < 0 || U.num(x, Keys.AFTER) > 59 || U.num(x, Keys.AFTER) != Math.floor(U.num(x, Keys.AFTER)))) return "after is the number of another timeline entry (0–59)";
+        if (x.get(Keys.ONCE) != null && !(x.get(Keys.ONCE) instanceof Boolean)) return "once is true or false";
+        String badSfx = moveSfxError(x.get(Keys.SFX));
         if (badSfx != null) return badSfx;
-        if (x.get("on") != null && !(x.get("on") instanceof Boolean)) return "on is true or false";
+        if (x.get(Keys.ON) != null && !(x.get(Keys.ON) instanceof Boolean)) return "on is true or false";
         String badSA = Movements.speedAmountError(x, " (1 = as built)");
         if (badSA != null) return badSA;
-        if (x.get("part") != null && !U.str(x, "part").matches(Movements.PART_RE)) return "part is one of the drawing's parts";
-        if (U.str(x, "note").length() > 300) return "a note is at most 300 characters";
-        if (custom && x.get("when") != null && !Movements.WHEN.contains(U.str(x, "when"))) return "when is always, talking or still";
+        if (x.get(Keys.PART) != null && !U.str(x, Keys.PART).matches(Movements.PART_RE)) return "part is one of the drawing's parts";
+        if (U.str(x, Keys.NOTE).length() > 300) return "a note is at most 300 characters";
+        if (custom && x.get(Keys.WHEN) != null && !Movements.WHEN.contains(U.str(x, Keys.WHEN))) return "when is always, talking or still";
         return null;
     }
 

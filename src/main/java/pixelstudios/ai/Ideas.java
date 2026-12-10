@@ -1,5 +1,6 @@
 package pixelstudios.ai;
 
+import pixelstudios.util.Keys;
 import pixelstudios.store.dao.IdeaDao;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreFiles;
@@ -32,7 +33,7 @@ public final class Ideas {
 
     static Path path(String id) { return IdeaDao.file(id); }
 
-    public static void save(Map<String, Object> idea) { StoreFiles.writeJson(path(U.str(idea, "id")), idea); }
+    public static void save(Map<String, Object> idea) { StoreFiles.writeJson(path(U.str(idea, Keys.ID)), idea); }
 
     /** Pinned first, then the most recently changed. */
     /** Ideas for the board's list: notes cut to a short plain preview (GET /api/ideas/<id> has them in full). */
@@ -40,12 +41,12 @@ public final class Ideas {
         List<Object> out = new ArrayList<>();
         for (Object o : list()) {
             Map<String, Object> i = new LinkedHashMap<>(U.map(o));
-            String text = U.str(i, "text");
-            boolean formatted = !U.str(i, "html").isBlank();
-            i.remove("html");
-            i.put("text", text.length() > PREVIEW ? U.head(text, PREVIEW) : text);
-            i.put("more", text.length() > PREVIEW || formatted);
-            i.put("light", true);
+            String text = U.str(i, Keys.TEXT);
+            boolean formatted = !U.str(i, Keys.HTML).isBlank();
+            i.remove(Keys.HTML);
+            i.put(Keys.TEXT, text.length() > PREVIEW ? U.head(text, PREVIEW) : text);
+            i.put(Keys.MORE, text.length() > PREVIEW || formatted);
+            i.put(Keys.LIGHT, true);
             out.add(i);
         }
         return out;
@@ -58,17 +59,17 @@ public final class Ideas {
         List<Object> ids = new ArrayList<>();
         for (Object o : list()) {
             Map<String, Object> i = U.map(o);
-            StringBuilder hay = new StringBuilder(U.str(i, "title")).append(' ').append(U.str(i, "text"));
-            for (Map<String, Object> img : U.maps(i.get("images"))) hay.append(' ').append(U.str(img, "caption"));
-            if (needle.isEmpty() || hay.toString().toLowerCase(java.util.Locale.ROOT).contains(needle)) ids.add(i.get("id"));
+            StringBuilder hay = new StringBuilder(U.str(i, Keys.TITLE)).append(' ').append(U.str(i, Keys.TEXT));
+            for (Map<String, Object> img : U.maps(i.get(Keys.IMAGES))) hay.append(' ').append(U.str(img, Keys.CAPTION));
+            if (needle.isEmpty() || hay.toString().toLowerCase(java.util.Locale.ROOT).contains(needle)) ids.add(i.get(Keys.ID));
         }
         return ids;
     }
 
     public static List<Object> list() {
         List<Map<String, Object>> all = new ArrayList<>(Store.IDEAS.values());
-        all.sort(Comparator.comparing((Map<String, Object> i) -> !U.truthy(i, "pinned"))
-                .thenComparing(Comparator.comparing((Map<String, Object> i) -> U.str(i, "updated")).reversed()));
+        all.sort(Comparator.comparing((Map<String, Object> i) -> !U.truthy(i, Keys.PINNED))
+                .thenComparing(Comparator.comparing((Map<String, Object> i) -> U.str(i, Keys.UPDATED)).reversed()));
         return new ArrayList<>(all);
     }
 }

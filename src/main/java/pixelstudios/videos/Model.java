@@ -1,5 +1,7 @@
 package pixelstudios.videos;
 
+import pixelstudios.util.Keys;
+import pixelstudios.videos.api.VideoKeys;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.store.dao.VideoDao;
 import pixelstudios.store.SiteData;
@@ -35,8 +37,8 @@ public final class Model {
     /** The project's extra crop versions: [{id, name, shape, lock, top, bottom, left, right}]. */
     /** The pixel size a version is made at: its own width x height for a custom size, else its shape's. */
     public static int[] sizeOf(Map<String, Object> v) {
-        if (U.str(v, "shape").equals("custom")) return new int[]{(int) U.num(v, "width"), (int) U.num(v, "height")};
-        return SIZES.getOrDefault(U.str(v, "shape"), SIZES.get("vertical"));
+        if (U.str(v, Keys.SHAPE).equals("custom")) return new int[]{(int) U.num(v, Keys.WIDTH), (int) U.num(v, Keys.HEIGHT)};
+        return SIZES.getOrDefault(U.str(v, Keys.SHAPE), SIZES.get(VideoKeys.VERTICAL));
     }
     /** Why a custom size can't be made, or null: whole even numbers (the video encoder needs them), 64 to 4096 pixels. */
     public static String sizeError(Object w, Object h) {
@@ -48,7 +50,7 @@ public final class Model {
         }
         return null;
     }
-    public static List<Map<String, Object>> versions(Map<String, Object> project) { return U.maps(project == null ? null : project.get("crops")); }
+    public static List<Map<String, Object>> versions(Map<String, Object> project) { return U.maps(project == null ? null : project.get(Keys.CROPS)); }
 
 
     /** The project settings a video uses, which it keeps when the project's defaults change later (only new videos get
@@ -66,7 +68,7 @@ public final class Model {
 
     /** Whether the project has any videos (a picture they may still use isn't deleted then). */
     public static boolean hasVideos(Map<String, Object> project) {
-        for (Map<String, Object> r : Store.REELS.values()) if (U.str(r, "project").equals(U.str(project, "id"))) return true;
+        for (Map<String, Object> r : Store.REELS.values()) if (U.str(r, Keys.PROJECT).equals(U.str(project, Keys.ID))) return true;
         return false;
     }
 
@@ -78,12 +80,12 @@ public final class Model {
         if (changed.isEmpty()) return 0;
         int n = 0;
         for (Map<String, Object> r : Store.REELS.values()) {
-            if (!U.str(r, "project").equals(U.str(after, "id"))) continue;
-            Map<String, Object> frozen = new LinkedHashMap<>(U.map(r.get("frozen")));
+            if (!U.str(r, Keys.PROJECT).equals(U.str(after, Keys.ID))) continue;
+            Map<String, Object> frozen = new LinkedHashMap<>(U.map(r.get(Keys.FROZEN)));
             boolean any = false;
-            for (String k : changed) if (!frozen.containsKey(k)) { frozen.put(k, U.obj("v", Json.parse(Json.write(before.get(k))))); any = true; }
+            for (String k : changed) if (!frozen.containsKey(k)) { frozen.put(k, U.obj(Keys.V, Json.parse(Json.write(before.get(k))))); any = true; }
             if (!any) continue;
-            r.put("frozen", frozen);
+            r.put(Keys.FROZEN, frozen);
             StoreSaves.saveReel(r);
             StoreChanges.touchReel(r);
             n++;
@@ -94,7 +96,7 @@ public final class Model {
 
     public static String fullPrompt(Map<String, Object> project, String prompt) {
         List<String> parts = new ArrayList<>();
-        for (String p : new String[]{U.str(project, "prompt_prefix"), prompt, U.str(project, "prompt_suffix")}) {
+        for (String p : new String[]{U.str(project, VideoKeys.PROMPT_PREFIX), prompt, U.str(project, Keys.PROMPT_SUFFIX)}) {
             String t = p.strip().replaceAll("^,+|,+$", "").strip();
             if (!t.isEmpty()) parts.add(t);
         }
@@ -103,17 +105,17 @@ public final class Model {
 
     /** Is this a clipping project (its site cuts long videos into shorts) rather than a generation one? */
     public static boolean isClipping(Map<String, Object> project) {
-        Map<String, Object> site = SiteData.allSites().get(U.str(project, "site"));
+        Map<String, Object> site = SiteData.allSites().get(U.str(project, Keys.SITE));
         return site != null && Config.siteKind(site).equals("clipping");
     }
 
     /** What a clipping project copies for the site: the long video's link and the moment to cut. */
     public static String clippingPrompt(Map<String, Object> reel, Map<String, Object> project, String moment) {
         StringBuilder sb = new StringBuilder();
-        String src = U.truthy(reel, "source_url") ? U.str(reel, "source_url") : U.str(project, "source_url");
+        String src = U.truthy(reel, Keys.SOURCE_URL) ? U.str(reel, Keys.SOURCE_URL) : U.str(project, Keys.SOURCE_URL);
         if (!src.isEmpty()) sb.append("Source video: ").append(src).append('\n');
         if (!moment.isBlank()) sb.append("Moment to cut: ").append(moment.strip()).append('\n');
-        if (U.num(project, "clip_length") > 0) sb.append("Length: about ").append((long) U.num(project, "clip_length")).append(" seconds, vertical 9:16\n");
+        if (U.num(project, Keys.CLIP_LENGTH) > 0) sb.append("Length: about ").append((long) U.num(project, Keys.CLIP_LENGTH)).append(" seconds, vertical 9:16\n");
         return sb.toString().strip();
     }
 
@@ -122,29 +124,29 @@ public final class Model {
         Map<String, Object> project = Records.project(reel);
         String story = Story.promptAddition(reel, clip);   // a story's characters and places in this clip, kept consistent
         Scenes.addEffective(out, reel, clip);   // its maker and camera, or the video's / project's
-        Map<String, Object> vo = U.map(clip.get("voice"));   // its voice says other words than the scene now has (made before a change)
-        if (U.truthy(vo, "said")) out.put("voice_stale", !U.str(vo, "said").equals(VoiceRetime.said(clip)));
+        Map<String, Object> vo = U.map(clip.get(Keys.VOICE));   // its voice says other words than the scene now has (made before a change)
+        if (U.truthy(vo, Keys.SAID)) out.put(VideoKeys.VOICE_STALE, !U.str(vo, Keys.SAID).equals(VoiceRetime.said(clip)));
         // (2026-12-01) its voice recording or its made video is gone (Recently deleted, or the file missing): made again at Compile
-        if (!vo.isEmpty()) { Map<String, Object> a = Store.AUDIO.get(U.str(vo, "audio")); if (a == null || !java.nio.file.Files.isRegularFile(Config.UD.resolve(U.str(a, "file")))) out.put("voice_missing", true); }
-        if (U.truthy(clip, "original") && !java.nio.file.Files.isRegularFile(Config.UD.resolve(U.str(clip, "original")))) out.put("file_missing", true);
-        String camera = U.str(out, "camera_effective").strip();
-        out.put("full_prompt", isClipping(project) ? clippingPrompt(reel, project, U.str(clip, "prompt"))
-                : fullPrompt(project, U.str(clip, "prompt")) + (story.isEmpty() ? "" : ". " + story) + (camera.isEmpty() ? "" : ". Camera: " + camera));
-        out.put("file", U.truthy(clip, "original") ? "user-data/" + U.str(clip, "original") : "");   // the clip as downloaded; it's cropped at Build
-        out.put("original_file", U.truthy(clip, "original") ? "user-data/" + U.str(clip, "original") : "");
+        if (!vo.isEmpty()) { Map<String, Object> a = Store.AUDIO.get(U.str(vo, Keys.AUDIO)); if (a == null || !java.nio.file.Files.isRegularFile(Config.UD.resolve(U.str(a, Keys.FILE)))) out.put(VideoKeys.VOICE_MISSING, true); }
+        if (U.truthy(clip, Keys.ORIGINAL) && !java.nio.file.Files.isRegularFile(Config.UD.resolve(U.str(clip, Keys.ORIGINAL)))) out.put(VideoKeys.FILE_MISSING, true);
+        String camera = U.str(out, Keys.CAMERA_EFFECTIVE).strip();
+        out.put(VideoKeys.FULL_PROMPT, isClipping(project) ? clippingPrompt(reel, project, U.str(clip, Keys.PROMPT))
+                : fullPrompt(project, U.str(clip, Keys.PROMPT)) + (story.isEmpty() ? "" : ". " + story) + (camera.isEmpty() ? "" : ". Camera: " + camera));
+        out.put(Keys.FILE, U.truthy(clip, Keys.ORIGINAL) ? "user-data/" + U.str(clip, Keys.ORIGINAL) : "");   // the clip as downloaded; it's cropped at Build
+        out.put(VideoKeys.ORIGINAL_FILE, U.truthy(clip, Keys.ORIGINAL) ? "user-data/" + U.str(clip, Keys.ORIGINAL) : "");
         return out;
     }
 
     /** Where the video itself is: script, in progress (clips being made / not built), ready (built and current). */
     public static String phase(Map<String, Object> reel) {
-        if (U.str(reel, "stage").equals("script")) return "script";
-        if (U.truthy(reel, "final") && !Brand.stale(reel)) return "ready";
+        if (U.str(reel, Keys.STAGE).equals("script")) return "script";
+        if (U.truthy(reel, Keys.FINAL) && !Brand.stale(reel)) return "ready";
         return "in progress";
     }
 
     public static String fill(String template, Map<String, Object> reel) {
-        String credit = U.truthy(reel, "credit") ? U.str(reel, "credit") : U.str(Records.project(reel), "credit");
-        return (template == null ? "" : template).replace("{title}", U.str(reel, "title")).replace("{script}", U.str(reel, "script").strip())
+        String credit = U.truthy(reel, Keys.CREDIT) ? U.str(reel, Keys.CREDIT) : U.str(Records.project(reel), Keys.CREDIT);
+        return (template == null ? "" : template).replace("{title}", U.str(reel, Keys.TITLE)).replace("{script}", U.str(reel, Keys.SCRIPT).strip())
                 .replace("{credit}", credit);
     }
 
@@ -153,7 +155,7 @@ public final class Model {
 
     /** The video's record for one account, without creating it ({} if none). */
     public static Map<String, Object> record(Map<String, Object> reel, String platform, String accountId) {
-        return U.map(U.map(U.map(reel.get("publish")).get(platform)).get(accountId));
+        return U.map(U.map(U.map(reel.get(Keys.PUBLISH)).get(platform)).get(accountId));
     }
 
     /** Why this built video can't go to this platform, or "" (also when its add-on isn't there to say). */
@@ -165,7 +167,7 @@ public final class Model {
     /** The accounts this video's project publishes to (that still exist), in the project's order. */
     public static List<String> linked(Map<String, Object> reel, String platform) {
         List<String> out = new ArrayList<>();
-        for (Object id : U.list(U.map(Records.project(reel).get("accounts")).get(platform)))
+        for (Object id : U.list(U.map(Records.project(reel).get(Keys.ACCOUNTS)).get(platform)))
             if (Accounts.get(platform, String.valueOf(id)) != null && !out.contains(String.valueOf(id))) out.add(String.valueOf(id));
         return out;
     }
@@ -173,11 +175,11 @@ public final class Model {
     /** not linked, not ready, ready, not suitable, uploading, failed, posted. */
     public static String platformState(Map<String, Object> reel, String platform, String accountId) {
         Map<String, Object> rec = record(reel, platform, accountId);
-        String st = U.str(rec, "status");
+        String st = U.str(rec, Keys.STATUS);
         if (st.equals("posted")) return "posted";
         if (Records.isUploading(st)) return "uploading";
         if (!linked(reel, platform).contains(accountId)) return "not linked";
-        if (U.str(U.map(rec.get("schedule")), "mode").equals("studio")) return "scheduled";   // the studio posts it at that time
+        if (U.str(U.map(rec.get(Keys.SCHEDULE)), Keys.MODE).equals("studio")) return "scheduled";   // the studio posts it at that time
         if (!phase(reel).equals("ready")) return st.equals("error") ? "failed" : "not ready";
         if (!unsuitable(reel, platform).isEmpty()) return "not suitable";
         return st.equals("error") ? "failed" : "ready";
@@ -186,55 +188,55 @@ public final class Model {
     public static Map<String, Object> reelOut(Map<String, Object> reel) {
         Map<String, Object> out = new LinkedHashMap<>();
         reel.forEach((k, v) -> { if (!k.equals("clips") && !k.equals("publish")) out.put(k, v); });
-        out.put("phase", phase(reel));
-        out.put("kind", isClipping(Records.project(reel)) ? "clipping" : "generation");
-        out.put("project_id", reel.get("project"));
-        out.put("gen_due", Generate.dueFor(reel));   // cards to generate first (Compile does): its own, and its project's its scenes name
+        out.put(Keys.PHASE, phase(reel));
+        out.put(Keys.KIND, isClipping(Records.project(reel)) ? "clipping" : "generation");
+        out.put(Keys.PROJECT_ID, reel.get(Keys.PROJECT));
+        out.put(Keys.GEN_DUE, Generate.dueFor(reel));   // cards to generate first (Compile does): its own, and its project's its scenes name
         Cards.decorate(reel).forEach((k, v) -> { if (k.equals("images") || k.equals("videos")) out.put(k, v); });
-        out.put("format", Records.projectFormat(Records.project(reel)));
+        out.put(Keys.FORMAT, Records.projectFormat(Records.project(reel)));
         List<Object> clips = new ArrayList<>();
-        for (Map<String, Object> c : U.maps(reel.get("clips"))) clips.add(clipOut(reel, c));
-        out.put("clips", clips);
-        out.put("final_file", U.truthy(reel, "final") ? "user-data/" + U.str(reel, "final") : "");
-        if (Brand.stale(reel)) out.put("final_stale", true);
-        if (Brand.unmarked(reel)) out.put("no_watermark", Brand.warning());   // built without the watermarks it's set to carry
-        out.put("audio_effective", AudioMix.audioFor(Records.project(reel), reel));
-        out.put("captions_off", Captions.captionsOff(reel));
-        Map<String, Object> bp = Progress.get(U.str(reel, "id"));   // its build: queued (and where), building (how far), done, failed, cancelled
-        if (!"idle".equals(bp.get("state"))) { Map<String, Object> b = U.obj("state", bp.get("state"), "percent", bp.get("percent"), "now", bp.get("now")); if (bp.get("position") != null) b.put("position", bp.get("position")); if (bp.get("error") != null) b.put("error", bp.get("error")); if (bp.get("warning") != null && out.containsKey("no_watermark")) b.put("warning", bp.get("warning")); out.put("build", b); }
-        out.put("setup", Records.effective(Records.project(reel), reel));   // language, voice, subtitles, template, music mood, maker, camera   // no captions: its own choice or its project's   // its own sound, or the project's
+        for (Map<String, Object> c : U.maps(reel.get(Keys.CLIPS))) clips.add(clipOut(reel, c));
+        out.put(Keys.CLIPS, clips);
+        out.put(VideoKeys.FINAL_FILE, U.truthy(reel, Keys.FINAL) ? "user-data/" + U.str(reel, Keys.FINAL) : "");
+        if (Brand.stale(reel)) out.put(Keys.FINAL_STALE, true);
+        if (Brand.unmarked(reel)) out.put(VideoKeys.NO_WATERMARK, Brand.warning());   // built without the watermarks it's set to carry
+        out.put(VideoKeys.AUDIO_EFFECTIVE, AudioMix.audioFor(Records.project(reel), reel));
+        out.put(VideoKeys.CAPTIONS_OFF, Captions.captionsOff(reel));
+        Map<String, Object> bp = Progress.get(U.str(reel, Keys.ID));   // its build: queued (and where), building (how far), done, failed, cancelled
+        if (!"idle".equals(bp.get(Keys.STATE))) { Map<String, Object> b = U.obj(Keys.STATE, bp.get(Keys.STATE), Keys.PERCENT, bp.get(Keys.PERCENT), Keys.NOW, bp.get(Keys.NOW)); if (bp.get(Keys.POSITION) != null) b.put(Keys.POSITION, bp.get(Keys.POSITION)); if (bp.get(Keys.ERROR) != null) b.put(Keys.ERROR, bp.get(Keys.ERROR)); if (bp.get(Keys.WARNING) != null && out.containsKey(VideoKeys.NO_WATERMARK)) b.put(Keys.WARNING, bp.get(Keys.WARNING)); out.put(VideoKeys.BUILD, b); }
+        out.put(Keys.SETUP, Records.effective(Records.project(reel), reel));   // language, voice, subtitles, template, music mood, maker, camera   // no captions: its own choice or its project's   // its own sound, or the project's
         // the finished video in the project's other crop versions (built alongside it), and the versions not made yet
         List<Object> fv = new ArrayList<>(), missing = new ArrayList<>();
-        Map<String, Object> built = U.map(reel.get("final_versions"));
+        Map<String, Object> built = U.map(reel.get(VideoKeys.FINAL_VERSIONS));
         for (Map<String, Object> v : versions(Records.project(reel))) {
-            Map<String, Object> b = U.map(built.get(U.str(v, "id")));
-            if (U.truthy(b, "file")) fv.add(U.obj("id", v.get("id"), "name", v.get("name"), "shape", v.get("shape"),
-                    "file", "user-data/" + U.str(b, "file"), "built", b.get("built"), "duration", b.get("duration")));
-            else if (U.truthy(reel, "final")) missing.add(v.get("name"));
+            Map<String, Object> b = U.map(built.get(U.str(v, Keys.ID)));
+            if (U.truthy(b, Keys.FILE)) fv.add(U.obj(Keys.ID, v.get(Keys.ID), Keys.NAME, v.get(Keys.NAME), Keys.SHAPE, v.get(Keys.SHAPE),
+                    Keys.FILE, "user-data/" + U.str(b, Keys.FILE), Keys.BUILT, b.get(Keys.BUILT), Keys.DURATION, b.get(Keys.DURATION)));
+            else if (U.truthy(reel, Keys.FINAL)) missing.add(v.get(Keys.NAME));
         }
-        out.put("final_versions", fv);
-        out.put("versions_missing", missing);
-        out.put("downloads_folder", UserData.relative(VideoDao.downloads(reel)));
+        out.put(VideoKeys.FINAL_VERSIONS, fv);
+        out.put(VideoKeys.VERSIONS_MISSING, missing);
+        out.put(VideoKeys.DOWNLOADS_FOLDER, UserData.relative(VideoDao.downloads(reel)));
         // publish.<platform>.<account id>: every linked account, plus any other account this video already has a record for
         Map<String, Object> pub = new LinkedHashMap<>();
         for (String p : Store.PLATFORMS) {
             AddOns.Platform platform = AddOns.platform(p);
             List<String> ids = new ArrayList<>(linked(reel, p));
-            for (var e : U.map(U.map(reel.get("publish")).get(p)).entrySet())   // unlinked accounts only if there's something to show
+            for (var e : U.map(U.map(reel.get(Keys.PUBLISH)).get(p)).entrySet())   // unlinked accounts only if there's something to show
                 if (!ids.contains(e.getKey()) && U.map(e.getValue()).values().stream().anyMatch(U::truthy)) ids.add(e.getKey());
             Map<String, Object> byAcc = new LinkedHashMap<>();
             for (String id : ids) {
                 Map<String, Object> rec = new LinkedHashMap<>(record(reel, p, id));
-                rec.put("account", id);
-                rec.put("linked", linked(reel, p).contains(id));
-                rec.put("state", platformState(reel, p, id));
-                rec.put("why_not", unsuitable(reel, p));
-                if (platform != null) rec.put("details", platform.details(reel, id));
+                rec.put(Keys.ACCOUNT, id);
+                rec.put(VideoKeys.LINKED, linked(reel, p).contains(id));
+                rec.put(Keys.STATE, platformState(reel, p, id));
+                rec.put(VideoKeys.WHY_NOT, unsuitable(reel, p));
+                if (platform != null) rec.put(Keys.DETAILS, platform.details(reel, id));
                 byAcc.put(id, rec);
             }
             pub.put(p, byAcc);
         }
-        out.put("publish", pub);
+        out.put(Keys.PUBLISH, pub);
         for (AddOns.Platform p : AddOns.platforms()) p.decorate(reel, out);
         return out;
     }
@@ -246,18 +248,18 @@ public final class Model {
     public static Map<String, Object> reelLight(Map<String, Object> reel) {
         Map<String, Object> out = reelOut(reel);
         List<Object> clips = new ArrayList<>();
-        for (Map<String, Object> c : U.maps(out.get("clips"))) clips.add(U.obj("id", c.get("id"), "status", c.get("status")));
-        out.put("clips", clips);
-        out.put("has_script", !U.str(reel, "script").isBlank());
-        out.remove("script");
-        for (var byPlatform : U.map(out.get("publish")).entrySet()) {
+        for (Map<String, Object> c : U.maps(out.get(Keys.CLIPS))) clips.add(U.obj(Keys.ID, c.get(Keys.ID), Keys.STATUS, c.get(Keys.STATUS)));
+        out.put(Keys.CLIPS, clips);
+        out.put(VideoKeys.HAS_SCRIPT, !U.str(reel, Keys.SCRIPT).isBlank());
+        out.remove(Keys.SCRIPT);
+        for (var byPlatform : U.map(out.get(Keys.PUBLISH)).entrySet()) {
             AddOns.Platform platform = AddOns.platform(byPlatform.getKey());
             for (Object rec : U.map(byPlatform.getValue()).values()) {
                 Map<String, Object> r = U.map(rec);
-                r.put("details", platform == null ? U.obj() : new LinkedHashMap<>(platform.brief(U.map(r.get("details")))));
+                r.put(Keys.DETAILS, platform == null ? U.obj() : new LinkedHashMap<>(platform.brief(U.map(r.get(Keys.DETAILS)))));
             }
         }
-        out.put("light", true);
+        out.put(Keys.LIGHT, true);
         return out;
     }
 
@@ -269,7 +271,7 @@ public final class Model {
             if (x != null && !(x instanceof Number)) return k + " must be a number";
             if (U.num(c, k) < 0 || U.num(c, k) > 90) return k + " must be 0 to 90 %";
         }
-        if (U.num(c, "top") + U.num(c, "bottom") > 90 || U.num(c, "left") + U.num(c, "right") > 90) return "at least 10% of the picture must stay";
+        if (U.num(c, Keys.TOP) + U.num(c, Keys.BOTTOM) > 90 || U.num(c, Keys.LEFT) + U.num(c, Keys.RIGHT) > 90) return "at least 10% of the picture must stay";
         return null;
     }
 }

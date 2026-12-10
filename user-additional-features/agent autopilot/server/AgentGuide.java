@@ -1,5 +1,6 @@
 package pixelstudios.addons.autopilot;
 
+import pixelstudios.util.Keys;
 import pixelstudios.addons.AddOns;
 import pixelstudios.util.U;
 import java.io.IOException;
@@ -31,6 +32,6 @@ final class AgentGuide {
             text.append(Files.readString(p).strip());
             newest = Math.max(newest, Files.getLastModifiedTime(p).toMillis());
         }
-        return U.obj("name", "agents/main.md", "files", order, "text", text.toString(), "updated", U.stamp(newest == 0 ? System.currentTimeMillis() : newest));
+        return U.obj(Keys.NAME, "agents/main.md", Keys.FILES, order, Keys.TEXT, text.toString(), Keys.UPDATED, U.stamp(newest == 0 ? System.currentTimeMillis() : newest));
     }
 }

@@ -1,5 +1,6 @@
 package pixelstudios.store;
 
+import pixelstudios.util.Keys;
 import pixelstudios.config.Config;
 import pixelstudios.util.U;
 import java.io.IOException;
@@ -49,8 +50,8 @@ public final class Bin {
             }
         } catch (IOException e) { System.err.println("Couldn't move into Recently deleted: " + e.getMessage()); }
         if (moved.isEmpty() && !"card".equals(kind) && !"video-card".equals(kind) && !"voice-preset".equals(kind)) return null;   // (a card with no picture of its own is still kept, to restore; a voice preset is only its settings)
-        StoreFiles.writeJson(item.resolve("item.json"), U.obj("id", id, "kind", kind, "name", name.isBlank() ? kind : name.strip(),
-                "deleted", U.stamp(), "files", moved, "meta", meta == null ? U.obj() : meta));
+        StoreFiles.writeJson(item.resolve("item.json"), U.obj(Keys.ID, id, Keys.KIND, kind, Keys.NAME, name.isBlank() ? kind : name.strip(),
+                Keys.DELETED, U.stamp(), Keys.FILES, moved, Keys.META, meta == null ? U.obj() : meta));
         return id;
     }
 
@@ -59,9 +60,9 @@ public final class Bin {
     public static Path binned(Path original) {
         String rel = Store.udRel(original.toAbsolutePath().normalize());
         for (Map<String, Object> x : items())
-            for (Object o : U.list(x.get("files"))) {
+            for (Object o : U.list(x.get(Keys.FILES))) {
                 String f = String.valueOf(o);
-                if (rel.equals(f) || rel.startsWith(f + "/")) return dir().resolve(U.str(x, "id")).resolve("files").resolve(rel);
+                if (rel.equals(f) || rel.startsWith(f + "/")) return dir().resolve(U.str(x, Keys.ID)).resolve("files").resolve(rel);
             }
         return null;
     }
@@ -75,13 +76,13 @@ public final class Bin {
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir(), Files::isDirectory)) {
             for (Path d : ds) {
                 Map<String, Object> x = StoreFiles.readJson(d.resolve("item.json"));
-                if (x == null || !U.truthy(x, "id")) continue;
+                if (x == null || !U.truthy(x, Keys.ID)) continue;
                 x = new LinkedHashMap<>(x);
-                x.put("bytes", size(d.resolve("files")));
+                x.put(Keys.BYTES, size(d.resolve("files")));
                 out.add(x);
             }
         } catch (IOException ignored) { /* the bin is empty */ }
-        out.sort((a, b) -> U.str(b, "deleted").compareTo(U.str(a, "deleted")));
+        out.sort((a, b) -> U.str(b, Keys.DELETED).compareTo(U.str(a, Keys.DELETED)));
         return out;
     }
 

@@ -30,7 +30,7 @@ public final class Fonts {
     /** The fonts for /state: [{id, name, css, weight}], only those whose file is on this Mac. */
     public static List<Object> out() {
         List<Object> out = new ArrayList<>();
-        for (String[] f : ALL) if (Files.isRegularFile(Path.of(f[4]))) out.add(U.obj("id", f[0], "name", f[1], "css", f[2], "weight", Integer.parseInt(f[3])));
+        for (String[] f : ALL) if (Files.isRegularFile(Path.of(f[4]))) out.add(U.obj(Keys.ID, f[0], Keys.NAME, f[1], Keys.CSS, f[2], Keys.WEIGHT, Integer.parseInt(f[3])));
         return out;
     }
     /** The font file for a font id (the first one on this Mac when it's unknown). */

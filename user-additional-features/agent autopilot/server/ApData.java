@@ -1,5 +1,7 @@
 package pixelstudios.addons.autopilot;
 
+import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.addons.AddOns;
 import pixelstudios.config.Config;
 import pixelstudios.util.Json;
@@ -75,9 +77,9 @@ public final class ApData {
     }
 
     // ------------------------------------------------------------ providers and keys
-    static List<Map<String, Object>> providers() { return U.maps(read("providers.json").get("providers")); }
-    static void saveProviders(List<Map<String, Object>> list) { write("providers.json", U.obj("providers", new ArrayList<Object>(list)), false); }
-    static Map<String, Object> provider(String id) { for (Map<String, Object> p : providers()) if (U.str(p, "id").equals(id)) return p; return null; }
+    static List<Map<String, Object>> providers() { return U.maps(read("providers.json").get(AutopilotKeys.PROVIDERS)); }
+    static void saveProviders(List<Map<String, Object>> list) { write("providers.json", U.obj(AutopilotKeys.PROVIDERS, new ArrayList<Object>(list)), false); }
+    static Map<String, Object> provider(String id) { for (Map<String, Object> p : providers()) if (U.str(p, Keys.ID).equals(id)) return p; return null; }
     /**
      * (2026-12-09, Ayan: several keys per provider, as FreeLLMAPI pools them) a provider's keys: keys.json holds one text or a
      * list; they are never sent to the page, only counted. The router uses them in turn: one that hits its limit or is refused
@@ -125,11 +127,11 @@ public final class ApData {
 
     /** A provider is "local" (on this Mac: no key needed, never paid) when its address is 127.0.0.1 / localhost. */
     static boolean local(Map<String, Object> p) {
-        String url = U.str(p, "url");
+        String url = U.str(p, Keys.URL);
         if (!loopback(url)) return false;
         // TEST ONLY: PIXEL_STUDIOS_AUTOPILOT_REMOTE_PORTS (comma-separated ports) makes a stand-in on this Mac count as an online,
         // payable provider. Unset (always, outside the tests) it does nothing.
-        String only = System.getenv().getOrDefault("PIXEL_STUDIOS_AUTOPILOT_REMOTE_PORTS", "").strip();
+        String only = System.getenv().getOrDefault(AutopilotKeys.PIXEL_STUDIOS_AUTOPILOT_REMOTE_PORTS, "").strip();
         if (only.isEmpty()) return true;
         String port = url.replaceFirst("^https?://[^/:]+:?(\\d*).*$", "$1");
         return port.isEmpty() || !java.util.Arrays.asList(only.split("\\s*,\\s*")).contains(port);
@@ -144,19 +146,19 @@ public final class ApData {
     /** Whether a model costs money: its price, or its provider's plan, says so (a free model of a "free + paid" provider is free). */
     static boolean paid(Map<String, Object> provider, Map<String, Object> model) {
         if (local(provider)) return false;
-        if (U.num(model, "price_in") > 0 || U.num(model, "price_out") > 0) return true;
-        return U.str(provider, "plan").equals("paid") || U.truthy(model, "paid");
+        if (U.num(model, AutopilotKeys.PRICE_IN) > 0 || U.num(model, AutopilotKeys.PRICE_OUT) > 0) return true;
+        return U.str(provider, Keys.PLAN).equals("paid") || U.truthy(model, AutopilotKeys.PAID);
     }
 
     // ------------------------------------------------------------ settings
     static final List<String> JOBS = List.of("talking", "writing", "reading", "pictures", "summarising");
     public static final Map<String, String> JOB_NAMES = new LinkedHashMap<>();
     static {
-        JOB_NAMES.put("talking", "Talking and planning");
-        JOB_NAMES.put("writing", "Writing video documents");
-        JOB_NAMES.put("reading", "Reading and checking");
-        JOB_NAMES.put("pictures", "Looking at pictures");
-        JOB_NAMES.put("summarising", "Summarising");
+        JOB_NAMES.put(AutopilotKeys.TALKING, "Talking and planning");
+        JOB_NAMES.put(AutopilotKeys.WRITING, "Writing video documents");
+        JOB_NAMES.put(AutopilotKeys.READING, "Reading and checking");
+        JOB_NAMES.put(AutopilotKeys.PICTURES, "Looking at pictures");
+        JOB_NAMES.put(AutopilotKeys.SUMMARISING, "Summarising");
     }
 
     /** settings.json with every default filled in: jobs {job: ["provider/model", …]}, permissions {group or tool: allowed |
@@ -164,21 +166,21 @@ public final class ApData {
      *  never), paused, max_steps, max_switches, prompts. */
     public static Map<String, Object> settings() {
         Map<String, Object> s = read("settings.json");
-        Map<String, Object> jobs = U.map(s.get("jobs"));
+        Map<String, Object> jobs = U.map(s.get(Keys.JOBS));
         for (String j : JOBS) if (!(jobs.get(j) instanceof List<?>)) jobs.put(j, new ArrayList<>());
-        s.put("jobs", jobs);
-        Map<String, Object> perm = U.map(s.get("permissions"));
+        s.put(Keys.JOBS, jobs);
+        Map<String, Object> perm = U.map(s.get(AutopilotKeys.PERMISSIONS));
         for (Map.Entry<String, String> e : ApTools.GROUP_DEFAULTS.entrySet()) perm.putIfAbsent(e.getKey(), e.getValue());
-        s.put("permissions", perm);
-        Map<String, Object> caps = U.map(s.get("caps"));
+        s.put(AutopilotKeys.PERMISSIONS, perm);
+        Map<String, Object> caps = U.map(s.get(Keys.CAPS));
         for (String c : List.of("chat_tokens", "day_tokens", "chat_money", "day_money")) if (!(caps.get(c) instanceof Number)) caps.put(c, 0L);
-        s.put("caps", caps);
-        if (!List.of("allowed", "ask", "never").contains(U.str(s, "paid"))) s.put("paid", "ask");
-        if (U.str(s, "currency").isBlank()) s.put("currency", "$");
-        if (!(s.get("paused") instanceof Boolean)) s.put("paused", false);
-        if (U.num(s, "max_steps") < 1) s.put("max_steps", 30L);
-        if (U.num(s, "max_switches") < 1) s.put("max_switches", 6L);
-        if (!(s.get("prompts") instanceof List<?>)) s.put("prompts", new ArrayList<>());   // saved prompts [{name, text}]: /name in the chat
+        s.put(Keys.CAPS, caps);
+        if (!List.of("allowed", "ask", "never").contains(U.str(s, AutopilotKeys.PAID))) s.put(AutopilotKeys.PAID, "ask");
+        if (U.str(s, AutopilotKeys.CURRENCY).isBlank()) s.put(AutopilotKeys.CURRENCY, "$");
+        if (!(s.get(AutopilotKeys.PAUSED) instanceof Boolean)) s.put(AutopilotKeys.PAUSED, false);
+        if (U.num(s, AutopilotKeys.MAX_STEPS) < 1) s.put(AutopilotKeys.MAX_STEPS, 30L);
+        if (U.num(s, AutopilotKeys.MAX_SWITCHES) < 1) s.put(AutopilotKeys.MAX_SWITCHES, 6L);
+        if (!(s.get(Keys.PROMPTS) instanceof List<?>)) s.put(Keys.PROMPTS, new ArrayList<>());   // saved prompts [{name, text}]: /name in the chat
         return s;
     }
 
@@ -188,30 +190,30 @@ public final class ApData {
     static void addUsage(String pm, String job, long in, long out, double cost) {
         synchronized (LOCK) {
             Map<String, Object> u = read("usage.json");
-            Map<String, Object> days = U.map(u.get("days"));
+            Map<String, Object> days = U.map(u.get(AutopilotKeys.DAYS));
             Map<String, Object> day = U.map(days.get(today()));
             Map<String, Object> m = U.map(day.get(pm));
-            m.put("requests", (long) U.num(m, "requests") + 1);
-            m.put("tokens_in", (long) U.num(m, "tokens_in") + in);
-            m.put("tokens_out", (long) U.num(m, "tokens_out") + out);
-            m.put("cost", U.num(m, "cost") + cost);
-            if (U.str(m, "first").isBlank()) m.put("first", U.stamp());
-            m.put("last", U.stamp());
-            Map<String, Object> jobs = U.map(m.get("jobs"));
+            m.put(AutopilotKeys.REQUESTS, (long) U.num(m, AutopilotKeys.REQUESTS) + 1);
+            m.put(AutopilotKeys.TOKENS_IN, (long) U.num(m, AutopilotKeys.TOKENS_IN) + in);
+            m.put(AutopilotKeys.TOKENS_OUT, (long) U.num(m, AutopilotKeys.TOKENS_OUT) + out);
+            m.put(AutopilotKeys.COST, U.num(m, AutopilotKeys.COST) + cost);
+            if (U.str(m, Keys.FIRST).isBlank()) m.put(Keys.FIRST, U.stamp());
+            m.put(AutopilotKeys.LAST, U.stamp());
+            Map<String, Object> jobs = U.map(m.get(Keys.JOBS));
             jobs.put(job, (long) U.num(jobs, job) + 1);
-            m.put("jobs", jobs);
+            m.put(Keys.JOBS, jobs);
             day.put(pm, m);
             days.put(today(), day);
             List<String> keys = new ArrayList<>(days.keySet());   // keep 31 days
             keys.sort(null);
             while (keys.size() > 31) days.remove(keys.remove(0));
-            u.put("days", days);
+            u.put(AutopilotKeys.DAYS, days);
             write("usage.json", u, false);
         }
     }
 
-    static Map<String, Object> usageToday() { return U.map(U.map(read("usage.json").get("days")).get(today())); }
+    static Map<String, Object> usageToday() { return U.map(U.map(read("usage.json").get(AutopilotKeys.DAYS)).get(today())); }
 
-    public static double spentToday() { double t = 0; for (Object v : usageToday().values()) t += U.num(U.map(v), "cost"); return t; }
-    public static long tokensToday() { long t = 0; for (Object v : usageToday().values()) t += (long) (U.num(U.map(v), "tokens_in") + U.num(U.map(v), "tokens_out")); return t; }
+    public static double spentToday() { double t = 0; for (Object v : usageToday().values()) t += U.num(U.map(v), AutopilotKeys.COST); return t; }
+    public static long tokensToday() { long t = 0; for (Object v : usageToday().values()) t += (long) (U.num(U.map(v), AutopilotKeys.TOKENS_IN) + U.num(U.map(v), AutopilotKeys.TOKENS_OUT)); return t; }
 }

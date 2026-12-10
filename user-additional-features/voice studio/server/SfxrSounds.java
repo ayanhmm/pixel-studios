@@ -1,5 +1,7 @@
 package pixelstudios.addons.voicestudio;
 
+import pixelstudios.addons.voicestudio.api.VoiceStudioKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.util.Probe;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
@@ -60,13 +62,13 @@ final class SfxrSounds {
     static final List<String> PRESETS = List.of("coin", "laser", "explosion", "powerup", "hit", "jump", "blip");
     static final Map<String, String[]> PRESET_INFO = new LinkedHashMap<>();
     static {
-        PRESET_INFO.put("coin", new String[]{"Coin", "A bright pickup: a short rising ping."});
-        PRESET_INFO.put("laser", new String[]{"Laser", "A shot: a tone that falls fast."});
-        PRESET_INFO.put("explosion", new String[]{"Explosion", "A boom: rumbling noise that fades."});
-        PRESET_INFO.put("powerup", new String[]{"Power-up", "A rising sweep: a reward, a level up."});
-        PRESET_INFO.put("hit", new String[]{"Hit", "A short hurt or impact."});
-        PRESET_INFO.put("jump", new String[]{"Jump", "A quick rising chirp."});
-        PRESET_INFO.put("blip", new String[]{"Blip", "A tiny menu click."});
+        PRESET_INFO.put(VoiceStudioKeys.COIN, new String[]{"Coin", "A bright pickup: a short rising ping."});
+        PRESET_INFO.put(VoiceStudioKeys.LASER, new String[]{"Laser", "A shot: a tone that falls fast."});
+        PRESET_INFO.put(VoiceStudioKeys.EXPLOSION, new String[]{"Explosion", "A boom: rumbling noise that fades."});
+        PRESET_INFO.put(VoiceStudioKeys.POWERUP, new String[]{"Power-up", "A rising sweep: a reward, a level up."});
+        PRESET_INFO.put(Keys.HIT, new String[]{"Hit", "A short hurt or impact."});
+        PRESET_INFO.put(VoiceStudioKeys.JUMP, new String[]{"Jump", "A quick rising chirp."});
+        PRESET_INFO.put(VoiceStudioKeys.BLIP, new String[]{"Blip", "A tiny menu click."});
     }
 
     // ------------------------------------------------------------ checking
@@ -76,18 +78,18 @@ final class SfxrSounds {
         Map<String, Object> out = new LinkedHashMap<>();
         for (String k : in.keySet())
             if (!EXTRA.contains(k) && PARAMS.stream().noneMatch((p) -> p.name().equals(k))) throw new IllegalArgumentException("“" + k + "” isn't a sfxr parameter (a sound has wave_type and " + PARAMS.stream().map(P::name).reduce((a, b) -> a + ", " + b).orElse("") + ").");
-        Object w = in.get("wave_type");
+        Object w = in.get(VoiceStudioKeys.WAVE_TYPE);
         if (w != null && !(w instanceof Number n && n.doubleValue() >= 0 && n.doubleValue() <= 3 && n.doubleValue() == Math.rint(n.doubleValue()))) throw new IllegalArgumentException("wave_type is 0 (square), 1 (saw), 2 (sine) or 3 (noise)");
-        out.put("wave_type", w == null ? 0 : ((Number) w).intValue());
+        out.put(VoiceStudioKeys.WAVE_TYPE, w == null ? 0 : ((Number) w).intValue());
         for (P p : PARAMS) {
             Object v = in.get(p.name());
             if (v != null && !(v instanceof Number n && Double.isFinite(n.doubleValue()) && n.doubleValue() >= p.min() && n.doubleValue() <= p.max()))
                 throw new IllegalArgumentException(p.name() + " is " + fmt(p.min()) + " to " + fmt(p.max()));
             out.put(p.name(), v == null ? p.neutral() : Math.round(((Number) v).doubleValue() * 1e6) / 1e6);
         }
-        if (in.get("oldParams") != null && !(in.get("oldParams") instanceof Boolean)) throw new IllegalArgumentException("oldParams is true or false");
-        if (in.get("sample_rate") != null && !(in.get("sample_rate") instanceof Number n && RATES.contains(n.intValue()))) throw new IllegalArgumentException("sample_rate is " + RATES);
-        if (in.get("sample_size") != null && !(in.get("sample_size") instanceof Number n && (n.intValue() == 8 || n.intValue() == 16))) throw new IllegalArgumentException("sample_size is 8 or 16");
+        if (in.get(VoiceStudioKeys.OLD_PARAMS) != null && !(in.get(VoiceStudioKeys.OLD_PARAMS) instanceof Boolean)) throw new IllegalArgumentException("oldParams is true or false");
+        if (in.get(VoiceStudioKeys.SAMPLE_RATE) != null && !(in.get(VoiceStudioKeys.SAMPLE_RATE) instanceof Number n && RATES.contains(n.intValue()))) throw new IllegalArgumentException("sample_rate is " + RATES);
+        if (in.get(VoiceStudioKeys.SAMPLE_SIZE) != null && !(in.get(VoiceStudioKeys.SAMPLE_SIZE) instanceof Number n && (n.intValue() == 8 || n.intValue() == 16))) throw new IllegalArgumentException("sample_size is 8 or 16");
         return out;
     }
     private static String fmt(double v) { return v == Math.rint(v) ? String.valueOf((long) v) : String.valueOf(v); }
@@ -100,40 +102,40 @@ final class SfxrSounds {
         try {
             if (q.method().equals("GET") && p.get(2).equals("presets")) {
                 List<Object> pre = new ArrayList<>(), pars = new ArrayList<>();
-                for (String id : PRESETS) pre.add(U.obj("id", id, "name", PRESET_INFO.get(id)[0], "about", PRESET_INFO.get(id)[1]));
-                pars.add(U.obj("name", "wave_type", "min", 0, "max", 3, "neutral", 0));
-                for (P x : PARAMS) pars.add(U.obj("name", x.name(), "min", x.min(), "max", x.max(), "neutral", x.neutral()));
-                return Resp.ok(U.obj("presets", pre, "parameters", pars));
+                for (String id : PRESETS) pre.add(U.obj(Keys.ID, id, Keys.NAME, PRESET_INFO.get(id)[0], VoiceStudioKeys.ABOUT, PRESET_INFO.get(id)[1]));
+                pars.add(U.obj(Keys.NAME, "wave_type", Keys.MIN, 0, Keys.MAX, 3, Keys.NEUTRAL, 0));
+                for (P x : PARAMS) pars.add(U.obj(Keys.NAME, x.name(), Keys.MIN, x.min(), Keys.MAX, x.max(), Keys.NEUTRAL, x.neutral()));
+                return Resp.ok(U.obj(Keys.PRESETS, pre, Keys.PARAMETERS, pars));
             }
             if (!q.method().equals("POST")) return null;
             switch (p.get(2)) {
                 case "make": {
-                    String id = U.str(q.body(), "preset");
+                    String id = U.str(q.body(), Keys.PRESET);
                     if (!PRESETS.contains(id)) throw new IllegalArgumentException("preset is " + String.join(", ", PRESETS));
-                    Object sd = q.body().get("seed");
+                    Object sd = q.body().get(VoiceStudioKeys.SEED);
                     if (sd != null && !(sd instanceof Number n && n.doubleValue() >= 0 && n.doubleValue() <= Integer.MAX_VALUE && n.doubleValue() == Math.rint(n.doubleValue()))) throw new IllegalArgumentException("seed is a whole number, 0 to 2147483647");
                     long seed = sd == null ? new Random().nextInt(Integer.MAX_VALUE) : ((Number) sd).longValue();
-                    return Resp.ok(U.obj("params", params(generate(id, new Random(seed))), "seed", seed));
+                    return Resp.ok(U.obj(Keys.PARAMS, params(generate(id, new Random(seed))), VoiceStudioKeys.SEED, seed));
                 }
                 case "render": {
-                    Map<String, Object> pr = params(U.map(q.body().get("params")));
+                    Map<String, Object> pr = params(U.map(q.body().get(Keys.PARAMS)));
                     Path out = render(pr);
-                    return Resp.ok(U.obj("url", VoiceStudio.url(out), "duration", Probe.duration(out), "params", pr));
+                    return Resp.ok(U.obj(Keys.URL, VoiceStudio.url(out), Keys.DURATION, Probe.duration(out), Keys.PARAMS, pr));
                 }
                 case "save": {
-                    String name = U.str(q.body(), "name").strip();
+                    String name = U.str(q.body(), Keys.NAME).strip();
                     if (name.isEmpty() || name.length() > 80) return Resp.err(400, "Give it a name of at most 80 characters.");
-                    List<Object> tags = MediaDetails.tags(q.body().get("tags"));
+                    List<Object> tags = MediaDetails.tags(q.body().get(Keys.TAGS));
                     if (tags == null) return Resp.err(400, MediaDetails.TAGS_ERROR);
-                    Map<String, Object> pr = params(U.map(q.body().get("params")));
+                    Map<String, Object> pr = params(U.map(q.body().get(Keys.PARAMS)));
                     List<Object> all = new ArrayList<>(List.of("sound effect", "sfxr"));
                     for (Object t : tags) if (!all.contains(t) && all.size() < 12) all.add(t);
                     Path out = render(pr);
                     synchronized (Store.LOCK) {
                         Map<String, Object> a = MediaStore.keepAudio(out, name, "effect", all, "Made in the voice studio from sfxr text (a retro sound effect)");
-                        a.put("sfxr", pr);
+                        a.put(VoiceStudioKeys.SFXR, pr);
                         MediaStore.saveAudio(a);
-                        return Resp.ok(U.obj("audio", Library.audioOut(a)));
+                        return Resp.ok(U.obj(Keys.AUDIO, Library.audioOut(a)));
                     }
                 }
                 default: return null;
@@ -152,62 +154,62 @@ final class SfxrSounds {
         Map<String, Object> m = new LinkedHashMap<>();
         switch (kind) {
             case "coin": {
-                m.put("p_base_freq", 0.4 + r(z) * 0.5); m.put("p_env_attack", 0.0); m.put("p_env_sustain", r(z) * 0.1); m.put("p_env_decay", 0.1 + r(z) * 0.4); m.put("p_env_punch", 0.3 + r(z) * 0.3);
-                if (rn(z, 1) == 1) { m.put("p_arp_speed", 0.5 + r(z) * 0.2); int num = rn(z, 7) + 1, den = num + rn(z, 7) + 2; m.put("p_arp_mod", (double) num / den); }
+                m.put(VoiceStudioKeys.P_BASE_FREQ, 0.4 + r(z) * 0.5); m.put(VoiceStudioKeys.P_ENV_ATTACK, 0.0); m.put(VoiceStudioKeys.P_ENV_SUSTAIN, r(z) * 0.1); m.put(VoiceStudioKeys.P_ENV_DECAY, 0.1 + r(z) * 0.4); m.put(VoiceStudioKeys.P_ENV_PUNCH, 0.3 + r(z) * 0.3);
+                if (rn(z, 1) == 1) { m.put(VoiceStudioKeys.P_ARP_SPEED, 0.5 + r(z) * 0.2); int num = rn(z, 7) + 1, den = num + rn(z, 7) + 2; m.put(VoiceStudioKeys.P_ARP_MOD, (double) num / den); }
                 break;
             }
             case "laser": {
                 int wt = rn(z, 2);
                 if (wt == 2 && rn(z, 1) == 1) wt = rn(z, 1);
-                m.put("wave_type", wt);
-                if (rn(z, 2) == 0) { double b = 0.3 + r(z) * 0.6; m.put("p_base_freq", b); m.put("p_freq_limit", r(z) * 0.1); m.put("p_freq_ramp", -0.35 - r(z) * 0.3); }
-                else { double b = 0.5 + r(z) * 0.5; m.put("p_base_freq", b); m.put("p_freq_limit", Math.max(0.2, b - 0.2 - r(z) * 0.6)); m.put("p_freq_ramp", -0.15 - r(z) * 0.2); }
-                if (wt == 0 && rn(z, 1) == 1) { m.put("p_duty", r(z) * 0.5); m.put("p_duty_ramp", r(z) * 0.2); } else { m.put("p_duty", 0.4 + r(z) * 0.5); m.put("p_duty_ramp", -r(z) * 0.7); }
-                m.put("p_env_attack", 0.0); m.put("p_env_sustain", 0.1 + r(z) * 0.2); m.put("p_env_decay", r(z) * 0.4);
-                if (rn(z, 1) == 1) m.put("p_env_punch", r(z) * 0.3);
-                if (rn(z, 2) == 0) { m.put("p_pha_offset", r(z) * 0.2); m.put("p_pha_ramp", -r(z) * 0.2); }
-                if (rn(z, 1) == 1) m.put("p_hpf_freq", r(z) * 0.3);
+                m.put(VoiceStudioKeys.WAVE_TYPE, wt);
+                if (rn(z, 2) == 0) { double b = 0.3 + r(z) * 0.6; m.put(VoiceStudioKeys.P_BASE_FREQ, b); m.put(VoiceStudioKeys.P_FREQ_LIMIT, r(z) * 0.1); m.put(VoiceStudioKeys.P_FREQ_RAMP, -0.35 - r(z) * 0.3); }
+                else { double b = 0.5 + r(z) * 0.5; m.put(VoiceStudioKeys.P_BASE_FREQ, b); m.put(VoiceStudioKeys.P_FREQ_LIMIT, Math.max(0.2, b - 0.2 - r(z) * 0.6)); m.put(VoiceStudioKeys.P_FREQ_RAMP, -0.15 - r(z) * 0.2); }
+                if (wt == 0 && rn(z, 1) == 1) { m.put(VoiceStudioKeys.P_DUTY, r(z) * 0.5); m.put(VoiceStudioKeys.P_DUTY_RAMP, r(z) * 0.2); } else { m.put(VoiceStudioKeys.P_DUTY, 0.4 + r(z) * 0.5); m.put(VoiceStudioKeys.P_DUTY_RAMP, -r(z) * 0.7); }
+                m.put(VoiceStudioKeys.P_ENV_ATTACK, 0.0); m.put(VoiceStudioKeys.P_ENV_SUSTAIN, 0.1 + r(z) * 0.2); m.put(VoiceStudioKeys.P_ENV_DECAY, r(z) * 0.4);
+                if (rn(z, 1) == 1) m.put(VoiceStudioKeys.P_ENV_PUNCH, r(z) * 0.3);
+                if (rn(z, 2) == 0) { m.put(VoiceStudioKeys.P_PHA_OFFSET, r(z) * 0.2); m.put(VoiceStudioKeys.P_PHA_RAMP, -r(z) * 0.2); }
+                if (rn(z, 1) == 1) m.put(VoiceStudioKeys.P_HPF_FREQ, r(z) * 0.3);
                 break;
             }
             case "explosion": {
-                m.put("wave_type", 3);
-                if (rn(z, 1) == 1) { m.put("p_base_freq", 0.1 + r(z) * 0.4); m.put("p_freq_ramp", -0.1 + r(z) * 0.4); } else { m.put("p_base_freq", 0.2 + r(z) * 0.7); m.put("p_freq_ramp", -0.2 - r(z) * 0.2); }
-                m.put("p_base_freq", Math.pow((Double) m.get("p_base_freq"), 2));
-                if (rn(z, 4) == 0) m.put("p_freq_ramp", 0.0);
-                if (rn(z, 2) == 0) m.put("p_repeat_speed", 0.3 + r(z) * 0.5);
-                m.put("p_env_attack", 0.0); m.put("p_env_sustain", 0.1 + r(z) * 0.3); m.put("p_env_decay", r(z) * 0.5);
-                if (rn(z, 1) == 0) { m.put("p_pha_offset", -0.3 + r(z) * 0.9); m.put("p_pha_ramp", -r(z) * 0.3); }
-                m.put("p_env_punch", 0.2 + r(z) * 0.6);
-                if (rn(z, 1) == 1) { m.put("p_vib_strength", r(z) * 0.7); m.put("p_vib_speed", r(z) * 0.6); }
-                if (rn(z, 2) == 0) { m.put("p_arp_speed", 0.6 + r(z) * 0.3); m.put("p_arp_mod", 0.8 - r(z) * 1.6); }
+                m.put(VoiceStudioKeys.WAVE_TYPE, 3);
+                if (rn(z, 1) == 1) { m.put(VoiceStudioKeys.P_BASE_FREQ, 0.1 + r(z) * 0.4); m.put(VoiceStudioKeys.P_FREQ_RAMP, -0.1 + r(z) * 0.4); } else { m.put(VoiceStudioKeys.P_BASE_FREQ, 0.2 + r(z) * 0.7); m.put(VoiceStudioKeys.P_FREQ_RAMP, -0.2 - r(z) * 0.2); }
+                m.put(VoiceStudioKeys.P_BASE_FREQ, Math.pow((Double) m.get(VoiceStudioKeys.P_BASE_FREQ), 2));
+                if (rn(z, 4) == 0) m.put(VoiceStudioKeys.P_FREQ_RAMP, 0.0);
+                if (rn(z, 2) == 0) m.put(VoiceStudioKeys.P_REPEAT_SPEED, 0.3 + r(z) * 0.5);
+                m.put(VoiceStudioKeys.P_ENV_ATTACK, 0.0); m.put(VoiceStudioKeys.P_ENV_SUSTAIN, 0.1 + r(z) * 0.3); m.put(VoiceStudioKeys.P_ENV_DECAY, r(z) * 0.5);
+                if (rn(z, 1) == 0) { m.put(VoiceStudioKeys.P_PHA_OFFSET, -0.3 + r(z) * 0.9); m.put(VoiceStudioKeys.P_PHA_RAMP, -r(z) * 0.3); }
+                m.put(VoiceStudioKeys.P_ENV_PUNCH, 0.2 + r(z) * 0.6);
+                if (rn(z, 1) == 1) { m.put(VoiceStudioKeys.P_VIB_STRENGTH, r(z) * 0.7); m.put(VoiceStudioKeys.P_VIB_SPEED, r(z) * 0.6); }
+                if (rn(z, 2) == 0) { m.put(VoiceStudioKeys.P_ARP_SPEED, 0.6 + r(z) * 0.3); m.put(VoiceStudioKeys.P_ARP_MOD, 0.8 - r(z) * 1.6); }
                 break;
             }
             case "powerup": {
-                if (rn(z, 1) == 1) m.put("wave_type", 1); else m.put("p_duty", r(z) * 0.6);
-                if (rn(z, 1) == 1) { m.put("p_base_freq", 0.2 + r(z) * 0.3); m.put("p_freq_ramp", 0.1 + r(z) * 0.4); m.put("p_repeat_speed", 0.4 + r(z) * 0.4); }
-                else { m.put("p_base_freq", 0.2 + r(z) * 0.3); m.put("p_freq_ramp", 0.05 + r(z) * 0.2); if (rn(z, 1) == 1) { m.put("p_vib_strength", r(z) * 0.7); m.put("p_vib_speed", r(z) * 0.6); } }
-                m.put("p_env_attack", 0.0); m.put("p_env_sustain", r(z) * 0.4); m.put("p_env_decay", 0.1 + r(z) * 0.4);
+                if (rn(z, 1) == 1) m.put(VoiceStudioKeys.WAVE_TYPE, 1); else m.put(VoiceStudioKeys.P_DUTY, r(z) * 0.6);
+                if (rn(z, 1) == 1) { m.put(VoiceStudioKeys.P_BASE_FREQ, 0.2 + r(z) * 0.3); m.put(VoiceStudioKeys.P_FREQ_RAMP, 0.1 + r(z) * 0.4); m.put(VoiceStudioKeys.P_REPEAT_SPEED, 0.4 + r(z) * 0.4); }
+                else { m.put(VoiceStudioKeys.P_BASE_FREQ, 0.2 + r(z) * 0.3); m.put(VoiceStudioKeys.P_FREQ_RAMP, 0.05 + r(z) * 0.2); if (rn(z, 1) == 1) { m.put(VoiceStudioKeys.P_VIB_STRENGTH, r(z) * 0.7); m.put(VoiceStudioKeys.P_VIB_SPEED, r(z) * 0.6); } }
+                m.put(VoiceStudioKeys.P_ENV_ATTACK, 0.0); m.put(VoiceStudioKeys.P_ENV_SUSTAIN, r(z) * 0.4); m.put(VoiceStudioKeys.P_ENV_DECAY, 0.1 + r(z) * 0.4);
                 break;
             }
             case "hit": {
                 int wt = rn(z, 2);
-                m.put("wave_type", wt == 2 ? 3 : wt);
-                if ((Integer) m.get("wave_type") == 0) m.put("p_duty", r(z) * 0.6);
-                m.put("p_base_freq", 0.2 + r(z) * 0.6); m.put("p_freq_ramp", -0.3 - r(z) * 0.4);
-                m.put("p_env_attack", 0.0); m.put("p_env_sustain", r(z) * 0.1); m.put("p_env_decay", 0.1 + r(z) * 0.2);
-                if (rn(z, 1) == 1) m.put("p_hpf_freq", r(z) * 0.3);
+                m.put(VoiceStudioKeys.WAVE_TYPE, wt == 2 ? 3 : wt);
+                if ((Integer) m.get(VoiceStudioKeys.WAVE_TYPE) == 0) m.put(VoiceStudioKeys.P_DUTY, r(z) * 0.6);
+                m.put(VoiceStudioKeys.P_BASE_FREQ, 0.2 + r(z) * 0.6); m.put(VoiceStudioKeys.P_FREQ_RAMP, -0.3 - r(z) * 0.4);
+                m.put(VoiceStudioKeys.P_ENV_ATTACK, 0.0); m.put(VoiceStudioKeys.P_ENV_SUSTAIN, r(z) * 0.1); m.put(VoiceStudioKeys.P_ENV_DECAY, 0.1 + r(z) * 0.2);
+                if (rn(z, 1) == 1) m.put(VoiceStudioKeys.P_HPF_FREQ, r(z) * 0.3);
                 break;
             }
             case "jump": {
-                m.put("wave_type", 0); m.put("p_duty", r(z) * 0.6); m.put("p_base_freq", 0.3 + r(z) * 0.3); m.put("p_freq_ramp", 0.1 + r(z) * 0.2);
-                m.put("p_env_attack", 0.0); m.put("p_env_sustain", 0.1 + r(z) * 0.3); m.put("p_env_decay", 0.1 + r(z) * 0.2);
-                if (rn(z, 1) == 1) m.put("p_hpf_freq", r(z) * 0.3);
-                if (rn(z, 1) == 1) m.put("p_lpf_freq", 1 - r(z) * 0.6);
+                m.put(VoiceStudioKeys.WAVE_TYPE, 0); m.put(VoiceStudioKeys.P_DUTY, r(z) * 0.6); m.put(VoiceStudioKeys.P_BASE_FREQ, 0.3 + r(z) * 0.3); m.put(VoiceStudioKeys.P_FREQ_RAMP, 0.1 + r(z) * 0.2);
+                m.put(VoiceStudioKeys.P_ENV_ATTACK, 0.0); m.put(VoiceStudioKeys.P_ENV_SUSTAIN, 0.1 + r(z) * 0.3); m.put(VoiceStudioKeys.P_ENV_DECAY, 0.1 + r(z) * 0.2);
+                if (rn(z, 1) == 1) m.put(VoiceStudioKeys.P_HPF_FREQ, r(z) * 0.3);
+                if (rn(z, 1) == 1) m.put(VoiceStudioKeys.P_LPF_FREQ, 1 - r(z) * 0.6);
                 break;
             }
             default: {   // blip
-                m.put("wave_type", rn(z, 1)); if ((Integer) m.get("wave_type") == 0) m.put("p_duty", r(z) * 0.6);
-                m.put("p_base_freq", 0.2 + r(z) * 0.4); m.put("p_env_attack", 0.0); m.put("p_env_sustain", 0.1 + r(z) * 0.1); m.put("p_env_decay", r(z) * 0.2); m.put("p_hpf_freq", 0.1);
+                m.put(VoiceStudioKeys.WAVE_TYPE, rn(z, 1)); if ((Integer) m.get(VoiceStudioKeys.WAVE_TYPE) == 0) m.put(VoiceStudioKeys.P_DUTY, r(z) * 0.6);
+                m.put(VoiceStudioKeys.P_BASE_FREQ, 0.2 + r(z) * 0.4); m.put(VoiceStudioKeys.P_ENV_ATTACK, 0.0); m.put(VoiceStudioKeys.P_ENV_SUSTAIN, 0.1 + r(z) * 0.1); m.put(VoiceStudioKeys.P_ENV_DECAY, r(z) * 0.2); m.put(VoiceStudioKeys.P_HPF_FREQ, 0.1);
             }
         }
         return m;

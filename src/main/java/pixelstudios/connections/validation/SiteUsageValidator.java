@@ -1,5 +1,7 @@
 package pixelstudios.connections.validation;
 
+import pixelstudios.connections.api.ConnectionKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.connections.Sites;
 import pixelstudios.util.U;
 import java.util.Map;
@@ -10,15 +12,15 @@ public final class SiteUsageValidator {
 
     /** {count, per} */
     public static String limitError(Map<String, Object> body) {
-        if (!(body.get("count") instanceof Number) || U.num(body, "count") < 0 || U.num(body, "count") > 10000 || U.num(body, "count") != Math.floor(U.num(body, "count")))
+        if (!(body.get(Keys.COUNT) instanceof Number) || U.num(body, Keys.COUNT) < 0 || U.num(body, Keys.COUNT) > 10000 || U.num(body, Keys.COUNT) != Math.floor(U.num(body, Keys.COUNT)))
             return "count must be a whole number from 0 (no limit) to 10000.";
-        if (!Sites.PERIODS.contains(U.str(body, "per"))) return "per must be one of " + Sites.PERIODS + ".";
+        if (!Sites.PERIODS.contains(U.str(body, ConnectionKeys.PER))) return "per must be one of " + Sites.PERIODS + ".";
         return null;
     }
 
     /** {set: n} */
     public static String setError(Map<String, Object> body) {
-        if (!(body.get("set") instanceof Number) || U.num(body, "set") < 0 || U.num(body, "set") > 10000 || U.num(body, "set") != Math.floor(U.num(body, "set")))
+        if (!(body.get(Keys.SET) instanceof Number) || U.num(body, Keys.SET) < 0 || U.num(body, Keys.SET) > 10000 || U.num(body, Keys.SET) != Math.floor(U.num(body, Keys.SET)))
             return "set must be a whole number from 0 to 10000.";
         return null;
     }

@@ -1,5 +1,7 @@
 package pixelstudios.addons.autopilot.guides;
 
+import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.addons.autopilot.ApChat;
 import pixelstudios.addons.autopilot.ApTools;
 import pixelstudios.addons.autopilot.tools.ApResources;
@@ -27,8 +29,8 @@ public final class ApGuideTools implements AddOns.Server, ApTools.Part {
     @Override public String summary(String name, Map<String, Object> a) {
         return switch (name) {
             case "list_guides" -> "Listed the guides";
-            case "read_guide" -> "Read " + U.str(a, "name") + (U.num(a, "part") > 1 ? " (part " + (long) U.num(a, "part") + ")" : "");
-            case "ask_guides" -> "Asked the guides: " + U.cut(U.str(a, "question"), 80);
+            case "read_guide" -> "Read " + U.str(a, Keys.NAME) + (U.num(a, Keys.PART) > 1 ? " (part " + (long) U.num(a, Keys.PART) + ")" : "");
+            case "ask_guides" -> "Asked the guides: " + U.cut(U.str(a, AutopilotKeys.QUESTION), 80);
             default -> null;
         };
     }
@@ -36,8 +38,8 @@ public final class ApGuideTools implements AddOns.Server, ApTools.Part {
     @Override public ApTools.Out run(ApChat.Ctx ctx, String name, Map<String, Object> a) throws IOException {
         return switch (name) {
             case "list_guides" -> listGuides();
-            case "read_guide" -> { String t = ApResources.guideText(U.str(a, "name")); yield t == null ? ApTools.Out.err("No guide " + U.str(a, "name") + ". list_guides lists them.") : ApTools.Out.ok(ApTools.part(t, a)); }
-            case "ask_guides" -> ctx.askGuides(U.str(a, "question"), U.list(a.get("files")));
+            case "read_guide" -> { String t = ApResources.guideText(U.str(a, Keys.NAME)); yield t == null ? ApTools.Out.err("No guide " + U.str(a, Keys.NAME) + ". list_guides lists them.") : ApTools.Out.ok(ApTools.part(t, a)); }
+            case "ask_guides" -> ctx.askGuides(U.str(a, AutopilotKeys.QUESTION), U.list(a.get(Keys.FILES)));
             default -> ApTools.Out.err("No tool " + name);
         };
     }
@@ -48,7 +50,7 @@ public final class ApGuideTools implements AddOns.Server, ApTools.Part {
         if (dir != null) try (var ds = Files.newDirectoryStream(dir, "*.md")) { for (Path f : ds) files.add(f.getFileName() + " (" + Files.size(f) / 1000 + " kB)"); }
         Map<String, Object> g = U.map(ApTools.api("GET", null, "guides").body());
         List<Object> own = new ArrayList<>();
-        for (Map<String, Object> x : U.maps(g.get("guides"))) own.add(U.clean(U.obj("id", U.str(x, "id"), "title", U.str(x, "title"), "when", U.str(x, "when"))));
-        return ApTools.Out.ok(ApTools.part(ApTools.json(U.obj("agent_guide_files", files, "start_with", "main.md", "owners_guides", own)), Map.of()));
+        for (Map<String, Object> x : U.maps(g.get(Keys.GUIDES))) own.add(U.clean(U.obj(Keys.ID, U.str(x, Keys.ID), Keys.TITLE, U.str(x, Keys.TITLE), Keys.WHEN, U.str(x, Keys.WHEN))));
+        return ApTools.Out.ok(ApTools.part(ApTools.json(U.obj(AutopilotKeys.AGENT_GUIDE_FILES, files, AutopilotKeys.START_WITH, "main.md", AutopilotKeys.OWNERS_GUIDES, own)), Map.of()));
     }
 }

@@ -1,5 +1,7 @@
 package pixelstudios.addons.autopilot;
 
+import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.addons.autopilot.chat.ApPageJobs;
 import pixelstudios.config.Config;
 import pixelstudios.util.U;
@@ -29,10 +31,10 @@ public final class ApPageRunner {
     /** A tab asked for jobs (GET autopilot/jobs?runner=1). */
     static void polled() { lastPoll = System.currentTimeMillis(); }
 
-    static boolean on() { return !Boolean.FALSE.equals(ApData.settings().get("hidden_page")); }
+    static boolean on() { return ApChoices.load().hiddenPage(); }
 
     /** For state: is the hidden page open, and why not when it can't be. */
-    static synchronized Map<String, Object> status() { return U.obj("on", on(), "open", chrome != null && chrome.isAlive(), "problem", problem, "chrome", Files.isExecutable(CHROME)); }
+    static synchronized Map<String, Object> status() { return U.obj(Keys.ON, on(), Keys.OPEN, chrome != null && chrome.isAlive(), Keys.PROBLEM, problem, AutopilotKeys.CHROME, Files.isExecutable(CHROME)); }
 
     /** A job was added: make sure someone will look. */
     public static synchronized void wake() {

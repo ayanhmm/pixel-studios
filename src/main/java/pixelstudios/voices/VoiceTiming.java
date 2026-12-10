@@ -1,5 +1,6 @@
 package pixelstudios.voices;
 
+import pixelstudios.util.Keys;
 import pixelstudios.ai.LocalModels;
 import pixelstudios.store.Store;
 import pixelstudios.util.U;
@@ -31,21 +32,21 @@ final class VoiceTiming {
             List<Map<String, Object>> here = new ArrayList<>();
             for (Object o : heard) {
                 Map<String, Object> w = U.map(o);
-                double mid = (U.num(w, "start") + U.num(w, "end")) / 2;
+                double mid = (U.num(w, Keys.START) + U.num(w, Keys.END)) / 2;
                 if (mid >= s0 && mid < s1) here.add(w);
             }
             if (here.size() == ws.length) {
-                for (int k = 0; k < ws.length; k++) out.add(U.obj("word", ws[k], "start", U.round3(U.num(here.get(k), "start")), "end", U.round3(U.num(here.get(k), "end"))));
+                for (int k = 0; k < ws.length; k++) out.add(U.obj(Keys.WORD, ws[k], Keys.START, U.round3(U.num(here.get(k), Keys.START)), Keys.END, U.round3(U.num(here.get(k), Keys.END))));
                 continue;
             }
-            double a = here.isEmpty() ? s0 : Math.max(s0, U.num(here.get(0), "start")), b = here.isEmpty() ? s1 : Math.min(s1, U.num(here.get(here.size() - 1), "end"));
+            double a = here.isEmpty() ? s0 : Math.max(s0, U.num(here.get(0), Keys.START)), b = here.isEmpty() ? s1 : Math.min(s1, U.num(here.get(here.size() - 1), Keys.END));
             if (b - a < 0.05 * ws.length) { a = s0; b = s1; }
             double total = 0;
             for (String w : ws) total += weight(w);
             double t = a;
             for (String w : ws) {
                 double d = (b - a) * weight(w) / total;
-                out.add(U.obj("word", w, "start", U.round3(t), "end", U.round3(t + d)));
+                out.add(U.obj(Keys.WORD, w, Keys.START, U.round3(t), Keys.END, U.round3(t + d)));
                 t += d;
             }
         }
@@ -58,14 +59,14 @@ final class VoiceTiming {
         if ("none".equals(pick)) return null;
         synchronized (Store.LOCK) {
             Map<String, Object> own = pick == null || pick.isEmpty() ? null : LocalModels.ALL.get(pick);
-            if (own != null && U.str(own, "role").equals("timing")) return new LinkedHashMap<>(own);
-            for (Map<String, Object> x : LocalModels.ALL.values()) if (U.str(x, "role").equals("timing")) return new LinkedHashMap<>(x);
+            if (own != null && U.str(own, Keys.ROLE).equals("timing")) return new LinkedHashMap<>(own);
+            for (Map<String, Object> x : LocalModels.ALL.values()) if (U.str(x, Keys.ROLE).equals("timing")) return new LinkedHashMap<>(x);
         }
         return null;
     }
 
     static HttpResponse<byte[]> post(Map<String, Object> e, String path, byte[] data, String type, Map<String, String> headers) throws IOException, InterruptedException {
-        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + (long) U.num(e, "port") + path)).timeout(Duration.ofSeconds(300)).header("Content-Type", type).POST(HttpRequest.BodyPublishers.ofByteArray(data));
+        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + (long) U.num(e, Keys.PORT) + path)).timeout(Duration.ofSeconds(300)).header("Content-Type", type).POST(HttpRequest.BodyPublishers.ofByteArray(data));
         headers.forEach(b::header);
         return Voice.CLIENT.send(b.build(), HttpResponse.BodyHandlers.ofByteArray());
     }

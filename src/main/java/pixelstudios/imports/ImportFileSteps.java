@@ -1,5 +1,7 @@
 package pixelstudios.imports;
 
+import pixelstudios.imports.api.ImportKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.store.Store;
 import pixelstudios.util.U;
 import java.util.ArrayList;
@@ -14,12 +16,12 @@ final class ImportFileSteps {
             imp.toLink.remove(e.getKey());
             if (imp.linked.contains(e.getKey())) continue;
             imp.linked.add(e.getKey());
-            imp.summary.merge("images_added", 1L, (a, b) -> ((Number) a).longValue() + 1);
+            imp.summary.merge(ImportKeys.IMAGES_ADDED, 1L, (a, b) -> ((Number) a).longValue() + 1);
             if (!imp.apply) continue;
             Map<String, Object> img = Store.IMAGES.get(e.getKey());
-            String name = img == null ? e.getKey() : U.str(img, "name");
-            Map<String, Object> got = ImportRun.Run.answer(imp.call("POST", U.obj("kind", e.getValue(), "name", name.length() > 60 ? U.head(name, 60) : name, "notes", ""), "reels", imp.rid, "images"));
-            if (got != null) imp.call("POST", U.obj("from_image", e.getKey()), "reels", imp.rid, "images", U.str(got, "id"), "image");
+            String name = img == null ? e.getKey() : U.str(img, Keys.NAME);
+            Map<String, Object> got = ImportRun.Run.answer(imp.call("POST", U.obj(Keys.KIND, e.getValue(), Keys.NAME, name.length() > 60 ? U.head(name, 60) : name, Keys.NOTES, ""), "reels", imp.rid, "images"));
+            if (got != null) imp.call("POST", U.obj(Keys.FROM_IMAGE, e.getKey()), "reels", imp.rid, "images", U.str(got, Keys.ID), "image");
         }
     }
 
@@ -37,22 +39,22 @@ final class ImportFileSteps {
         if (Store.IMAGES.containsKey(r)) return r;
         List<String> exact = new ArrayList<>(), near = new ArrayList<>();
         for (var e : Store.IMAGES.entrySet()) {
-            String n = U.str(e.getValue(), "name");
+            String n = U.str(e.getValue(), Keys.NAME);
             if (n.equals(r)) exact.add(e.getKey());
             else if (n.equalsIgnoreCase(r) || ImportRun.Run.sameSlug(n, r)) near.add(e.getKey());
         }
         if (exact.size() == 1) return exact.get(0);
         if (exact.isEmpty() && near.size() == 1) return near.get(0);
         String item = itemId(imp, r);   // a video's or project's image by name: its picture
-        if (item != null) { Map<String, Object> x = imp.item(item); if (x != null && U.truthy(x, "library")) return U.str(x, "library"); }   // (a "new:" one is a project image still to be made)
+        if (item != null) { Map<String, Object> x = imp.item(item); if (x != null && U.truthy(x, Keys.LIBRARY)) return U.str(x, Keys.LIBRARY); }   // (a "new:" one is a project image still to be made)
         List<String> cands = new ArrayList<>(exact.isEmpty() ? near : exact);
         if (cands.isEmpty()) for (var e : Store.IMAGES.entrySet()) {   // the start of the name, or a word of it
-            String n = ImportRun.Run.slug(U.str(e.getValue(), "name")), s = ImportRun.Run.slug(r);
+            String n = ImportRun.Run.slug(U.str(e.getValue(), Keys.NAME)), s = ImportRun.Run.slug(r);
             if (!s.isEmpty() && (n.startsWith(s) || s.startsWith(n) && n.length() >= 3 || n.contains(s) && s.length() >= 4)) cands.add(e.getKey());
             if (cands.size() >= 4) break;
         }
         List<String> opts = new ArrayList<>();
-        for (String c : cands.subList(0, Math.min(4, cands.size()))) { opts.add(c); opts.add("Use “" + U.str(Store.IMAGES.get(c), "name") + "”"); }
+        for (String c : cands.subList(0, Math.min(4, cands.size()))) { opts.add(c); opts.add("Use “" + U.str(Store.IMAGES.get(c), Keys.NAME) + "”"); }
         boolean isItem = id.matches("images\\[\\d+]\\.picture");
         opts.add(isItem ? "none" : "skip");
         opts.add(isItem ? "Add it without a picture (pick or make one later)" : "Leave it out");
@@ -68,18 +70,18 @@ final class ImportFileSteps {
         String r = ref.strip();
         if (Store.AUDIO.containsKey(r)) return r;
         List<String> hits = new ArrayList<>();
-        for (var e : Store.AUDIO.entrySet()) if (U.str(e.getValue(), "name").equalsIgnoreCase(r) || ImportRun.Run.sameSlug(U.str(e.getValue(), "name"), r)) hits.add(e.getKey());
+        for (var e : Store.AUDIO.entrySet()) if (U.str(e.getValue(), Keys.NAME).equalsIgnoreCase(r) || ImportRun.Run.sameSlug(U.str(e.getValue(), Keys.NAME), r)) hits.add(e.getKey());
         if (hits.size() == 1) return hits.get(0);
         List<String> opts = new ArrayList<>();
         if (hits.isEmpty()) for (var e : Store.AUDIO.entrySet()) {
-            if (!kind.isEmpty() && !kind.equals(U.str(e.getValue(), "kind").isEmpty() ? "music" : U.str(e.getValue(), "kind"))) continue;
-            String n = ImportRun.Run.slug(U.str(e.getValue(), "name"));
+            if (!kind.isEmpty() && !kind.equals(U.str(e.getValue(), Keys.KIND).isEmpty() ? "music" : U.str(e.getValue(), Keys.KIND))) continue;
+            String n = ImportRun.Run.slug(U.str(e.getValue(), Keys.NAME));
             if (!ImportRun.Run.slug(r).isEmpty() && (n.contains(ImportRun.Run.slug(r)) || ImportRun.Run.slug(r).contains(n) && n.length() >= 3)) hits.add(e.getKey());
             if (hits.size() >= 4) break;
         }
-        for (String h : hits.subList(0, Math.min(4, hits.size()))) { opts.add(h); opts.add("Use “" + U.str(Store.AUDIO.get(h), "name") + "”"); }
+        for (String h : hits.subList(0, Math.min(4, hits.size()))) { opts.add(h); opts.add("Use “" + U.str(Store.AUDIO.get(h), Keys.NAME) + "”"); }
         opts.add("skip"); opts.add("Leave it out");
-        String c = imp.issue(id, where, hits.size() > 1 && Store.AUDIO.values().stream().filter(x -> U.str(x, "name").equalsIgnoreCase(r)).count() > 1
+        String c = imp.issue(id, where, hits.size() > 1 && Store.AUDIO.values().stream().filter(x -> U.str(x, Keys.NAME).equalsIgnoreCase(r)).count() > 1
                 ? "Several of your sounds are called “" + r + "”: pick one." : "There's no sound “" + r + "” in your audio (Catalog → Audios).", "skip", opts.toArray(new String[0]));
         return c.equals("skip") ? null : c;
     }

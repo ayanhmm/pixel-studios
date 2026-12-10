@@ -1,5 +1,6 @@
 package pixelstudios.web;
 
+import pixelstudios.util.Keys;
 import pixelstudios.catalog.api.CardLibraryService;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
@@ -18,7 +19,7 @@ public final class InstructionRoutes {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("instructions")) return null;
         if (p.size() == 1 && q.method().equals("GET"))
-            return service.instructions(q.query().getOrDefault("project", ""));   // ?project=<id>: that project's own, as an agent reads them
+            return service.instructions(q.query().getOrDefault(Keys.PROJECT, ""));   // ?project=<id>: that project's own, as an agent reads them
         return CardLibraryRoutes.route(q, "instructions", "topics", instructionCards);
     }
 

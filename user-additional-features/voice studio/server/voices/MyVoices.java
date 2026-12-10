@@ -1,5 +1,7 @@
 package pixelstudios.addons.voicestudio.voices;
 
+import pixelstudios.addons.voicestudio.api.VoiceStudioKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.store.dao.SettingsDao;
 import pixelstudios.util.Probe;
 import pixelstudios.http.Req;
@@ -32,7 +34,7 @@ public final class MyVoices {
     // nothing already set. Kept in user-data/settings/voice-studio-voices.json (on its own: this folder's user-data/).
     static final int MAX_VOICES = 60, MAX_NAME = 40;
     static Path voicesFile() { return SettingsDao.file().getParent().resolve("voice-studio-voices.json"); }
-    static List<Map<String, Object>> voiceList() { return U.maps(StoreFiles.readJson(voicesFile(), U.obj("voices", List.of())).get("voices")); }
+    static List<Map<String, Object>> voiceList() { return U.maps(StoreFiles.readJson(voicesFile(), U.obj(Keys.VOICES, List.of())).get(Keys.VOICES)); }
 
     /** GET voice-studio/voices; POST voice-studio/voices {id?, name, clean?, voice?} (a new one, or one renamed or
      *  changed: what isn't sent stays); DELETE voice-studio/voices/&lt;id&gt;. Each answers {voices}. */
@@ -40,83 +42,83 @@ public final class MyVoices {
         synchronized (Store.LOCK) {
             List<Map<String, Object>> all = new ArrayList<>(voiceList());
             String m = q.method();
-            if (m.equals("GET") && p.size() == 2) return Resp.ok(U.obj("voices", all));
+            if (m.equals("GET") && p.size() == 2) return Resp.ok(U.obj(Keys.VOICES, all));
             if (m.equals("DELETE") && p.size() == 3) {
-                Map<String, Object> gone = all.stream().filter(v -> U.str(v, "id").equals(p.get(2))).findFirst().orElse(null);
+                Map<String, Object> gone = all.stream().filter(v -> U.str(v, Keys.ID).equals(p.get(2))).findFirst().orElse(null);
                 if (gone == null) return Resp.err(404, "There's no voice " + p.get(2) + ".");
                 all.remove(gone);
-                StoreFiles.writeJson(voicesFile(), U.obj("voices", all));
-                Bin.put("voice-preset", U.str(gone, "name"), List.of(), U.obj("voice", gone));   // (code review 2026-12-08 #7) to Recently deleted
-                return Resp.ok(U.obj("voices", all));
+                StoreFiles.writeJson(voicesFile(), U.obj(Keys.VOICES, all));
+                Bin.put("voice-preset", U.str(gone, Keys.NAME), List.of(), U.obj(Keys.VOICE, gone));   // (code review 2026-12-08 #7) to Recently deleted
+                return Resp.ok(U.obj(Keys.VOICES, all));
             }
             if (!m.equals("POST") || p.size() != 2) return null;
             Map<String, Object> b = q.body();
             for (String k : b.keySet()) if (!List.of("id", "name", "clean", "voice").contains(k)) return Resp.err(400, "A voice has id, name, clean and voice, not " + k);
-            String id = U.str(b, "id");
-            Map<String, Object> was = id.isEmpty() ? null : all.stream().filter(v -> U.str(v, "id").equals(id)).findFirst().orElse(null);
+            String id = U.str(b, Keys.ID);
+            Map<String, Object> was = id.isEmpty() ? null : all.stream().filter(v -> U.str(v, Keys.ID).equals(id)).findFirst().orElse(null);
             if (!id.isEmpty() && was == null) return Resp.err(404, "There's no voice " + id + ".");
-            String name = b.containsKey("name") ? U.str(b, "name").strip() : U.str(was, "name");
+            String name = b.containsKey(Keys.NAME) ? U.str(b, Keys.NAME).strip() : U.str(was, Keys.NAME);
             if (name.isEmpty() || name.length() > MAX_NAME) return Resp.err(400, "Give the voice a name of 1 to " + MAX_NAME + " characters.");
-            if (all.stream().anyMatch(v -> v != was && U.str(v, "name").equalsIgnoreCase(name))) return Resp.err(409, "You already have a voice called “" + name + "”.");
-            Map<String, Object> clean = b.containsKey("clean") ? U.map(b.get("clean")) : U.map(was == null ? null : was.get("clean")),
-                    voice = b.containsKey("voice") ? U.map(b.get("voice")) : U.map(was == null ? null : was.get("voice"));
-            String bad = VoiceEffects.error(U.obj("clean", clean, "voice", voice));
+            if (all.stream().anyMatch(v -> v != was && U.str(v, Keys.NAME).equalsIgnoreCase(name))) return Resp.err(409, "You already have a voice called “" + name + "”.");
+            Map<String, Object> clean = b.containsKey(Keys.CLEAN) ? U.map(b.get(Keys.CLEAN)) : U.map(was == null ? null : was.get(Keys.CLEAN)),
+                    voice = b.containsKey(Keys.VOICE) ? U.map(b.get(Keys.VOICE)) : U.map(was == null ? null : was.get(Keys.VOICE));
+            String bad = VoiceEffects.error(U.obj(Keys.CLEAN, clean, Keys.VOICE, voice));
             if (bad != null) return Resp.err(400, bad.replace("effects", "the voice's settings"));
             if (was == null && all.size() >= MAX_VOICES) return Resp.err(400, "You can keep at most " + MAX_VOICES + " voices: delete one first.");
             Map<String, Object> v = new java.util.LinkedHashMap<>();
-            v.put("id", was == null ? "vv-" + U.hex(3) : id);
-            v.put("name", name);
-            v.put("clean", new java.util.LinkedHashMap<>(clean));
-            v.put("voice", new java.util.LinkedHashMap<>(voice));
+            v.put(Keys.ID, was == null ? "vv-" + U.hex(3) : id);
+            v.put(Keys.NAME, name);
+            v.put(Keys.CLEAN, new java.util.LinkedHashMap<>(clean));
+            v.put(Keys.VOICE, new java.util.LinkedHashMap<>(voice));
             if (was == null) all.add(v); else all.set(all.indexOf(was), v);
-            StoreFiles.writeJson(voicesFile(), U.obj("voices", all));
-            return Resp.ok(U.obj("voice", v, "voices", all));
+            StoreFiles.writeJson(voicesFile(), U.obj(Keys.VOICES, all));
+            return Resp.ok(U.obj(Keys.VOICE, v, Keys.VOICES, all));
         }
     }
 
     /** A voice made here says so (Source: where it came from). Under the lock. */
     public static void from(Map<String, Object> a) {
         if (a == null) return;
-        a.put("source", "voice studio");
+        a.put(Keys.SOURCE, "voice studio");
         MediaStore.saveAudio(a);
     }
 
     /** The plan rendered and kept: in Catalog → Audios as a voiceover, and as a scene's voice when one is named. */
     public static Resp save(Map<String, Object> body) throws IOException, InterruptedException {
-        String name = U.str(body, "name").strip();
+        String name = U.str(body, Keys.NAME).strip();
         if (name.isEmpty() || name.length() > 80) return Resp.err(400, "Give it a name of at most 80 characters.");
-        List<Object> tags = MediaDetails.tags(body.get("tags"));
+        List<Object> tags = MediaDetails.tags(body.get(Keys.TAGS));
         if (tags == null) return Resp.err(400, MediaDetails.TAGS_ERROR);
         if (!tags.contains("user recording")) { tags = new ArrayList<>(tags); tags.add(0, "user recording"); }
-        boolean scene = U.truthy(body, "reel") || U.truthy(body, "clip");
+        boolean scene = U.truthy(body, Keys.REEL) || U.truthy(body, Keys.CLIP);
         if (scene) {
-            synchronized (Store.LOCK) { if (Store.sceneNow(U.str(body, "reel"), U.str(body, "clip")) == null) return Resp.err(404, "That scene isn't there any more."); }
+            synchronized (Store.LOCK) { if (Store.sceneNow(U.str(body, Keys.REEL), U.str(body, Keys.CLIP)) == null) return Resp.err(404, "That scene isn't there any more."); }
         }
-        Map<String, Object> plan = U.map(body.get("plan"));
+        Map<String, Object> plan = U.map(body.get(Keys.PLAN));
         // (2026-12-08, Ayan: lyrics on the studio on its own, "kept and timed") a voice not for a scene may carry the
         // words it says: kept on the audio (lyrics) with each word's time (words, seconds into it), timed like a voice
         // piece's (the word-timing model when there is one, else laid over where it speaks); the studio opens it with them
-        String lyrics = scene ? "" : U.str(body, "lyrics").strip();
+        String lyrics = scene ? "" : U.str(body, VoiceStudioKeys.LYRICS).strip();
         if (lyrics.length() > VoiceStudio.MAX_LYRICS) return Resp.err(400, "The words are at most " + VoiceStudio.MAX_LYRICS + " characters.");
         Path out = VoiceRenderChain.render(plan);
         Map<String, Object> studio = VoiceStudio.keep(plan);   // its takes and settings, to open it again as it was
         List<Object> words = null;
         if (!lyrics.isEmpty()) {
-            studio.put("lyrics", lyrics);
-            String lang = Scenes.LANGUAGES.contains(U.str(body, "language")) ? U.str(body, "language") : "hinglish";   // (as a scene's, when not said)
+            studio.put(VoiceStudioKeys.LYRICS, lyrics);
+            String lang = Scenes.LANGUAGES.contains(U.str(body, Keys.LANGUAGE)) ? U.str(body, Keys.LANGUAGE) : "hinglish";   // (as a scene's, when not said)
             words = VoiceMore.time(out, Probe.duration(out), lyrics, lang, "");
         }
         if (scene) {
-            Resp r = OwnVoice.attachOwn(U.str(body, "reel"), U.str(body, "clip"), out, "recording", name, tags);
-            if (r.status() == 200) synchronized (Store.LOCK) { String id = U.str(U.map(U.map(r.body()).get("audio")), "id"); keepPlan(id, studio); from(Store.AUDIO.get(id)); }
+            Resp r = OwnVoice.attachOwn(U.str(body, Keys.REEL), U.str(body, Keys.CLIP), out, "recording", name, tags);
+            if (r.status() == 200) synchronized (Store.LOCK) { String id = U.str(U.map(U.map(r.body()).get(Keys.AUDIO)), Keys.ID); keepPlan(id, studio); from(Store.AUDIO.get(id)); }
             return r;
         }
         synchronized (Store.LOCK) {
             Map<String, Object> a = MediaStore.keepAudio(out, name, "voice", tags, "Recorded in the voice studio");
-            if (!lyrics.isEmpty()) { a.put("lyrics", lyrics); a.put("words", words); }
-            keepPlan(U.str(a, "id"), studio);
+            if (!lyrics.isEmpty()) { a.put(VoiceStudioKeys.LYRICS, lyrics); a.put(Keys.WORDS, words); }
+            keepPlan(U.str(a, Keys.ID), studio);
             from(a);
-            return Resp.ok(U.obj("audio", Library.audioOut(a)));
+            return Resp.ok(U.obj(Keys.AUDIO, Library.audioOut(a)));
         }
     }
 
@@ -129,7 +131,7 @@ public final class MyVoices {
         Path piece = VoiceStudio.dir().resolve("piece-" + U.hex(6) + ".wav");
         VoiceStudio.toWav(wav, piece);
         try {
-            return VoiceRenderChain.render(U.obj("pieces", List.of(U.obj("piece", piece.getFileName().toString().replaceFirst("\\.wav$", ""), "clean", U.map(fx.get("clean")), "voice", U.map(fx.get("voice"))))));
+            return VoiceRenderChain.render(U.obj(Keys.PIECES, List.of(U.obj(Keys.PIECE, piece.getFileName().toString().replaceFirst("\\.wav$", ""), Keys.CLEAN, U.map(fx.get(Keys.CLEAN)), Keys.VOICE, U.map(fx.get(Keys.VOICE))))));
         } finally { Files.deleteIfExists(piece); }
     }
 
@@ -137,7 +139,7 @@ public final class MyVoices {
     static void keepPlan(String audioId, Map<String, Object> studio) {
         Map<String, Object> a = Store.AUDIO.get(audioId);
         if (a == null) return;
-        a.put("studio", studio);
+        a.put(VoiceStudioKeys.STUDIO, studio);
         MediaStore.saveAudio(a);
     }
 }

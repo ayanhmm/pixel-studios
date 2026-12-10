@@ -1,5 +1,6 @@
 package pixelstudios.ai.service;
 
+import pixelstudios.util.Keys;
 import pixelstudios.ai.ModelRunner;
 import pixelstudios.ai.ModelTests;
 import pixelstudios.ai.Scores;
@@ -32,31 +33,31 @@ public final class ScoreServiceImpl implements ScoreService {
     }
 
     @Override public Resp score(String kind, String id, Map<String, Object> body) {
-        String via = U.str(body, "via");
+        String via = U.str(body, Keys.VIA);
         Map<String, Object> item;
         synchronized (Store.LOCK) { item = store(kind).get(id); }
         if (item == null) return Resp.err(404, "Not found.");
-        String title = U.str(item, "name"), description = U.str(item, "description");
+        String title = U.str(item, Keys.NAME), description = U.str(item, Keys.DESCRIPTION);
         Map<String, Object> local = ModelRunner.entry(via), site = SiteData.allSites().get(via);
         String medium = kind.equals("images") ? "image" : kind.equals("audio") ? "audio" : "video";
         if (site != null && "scoring".equals(Config.siteKind(site)) && !Config.siteMedia(site).contains(medium))
-            return Resp.err(400, U.str(site, "name") + " scores " + String.join(" and ", Config.siteMedia(site)) + ", not " + (medium.equals("image") ? "pictures" : medium.equals("audio") ? "sounds" : "videos") + ".");
+            return Resp.err(400, U.str(site, Keys.NAME) + " scores " + String.join(" and ", Config.siteMedia(site)) + ", not " + (medium.equals("image") ? "pictures" : medium.equals("audio") ? "sounds" : "videos") + ".");
         Map<String, Object> entry;
-        if (local != null && U.str(local, "role").equals("score")) {
-            Path file = Config.UD.resolve(U.str(item, "file"));
+        if (local != null && U.str(local, Keys.ROLE).equals("score")) {
+            Path file = Config.UD.resolve(U.str(item, Keys.FILE));
             String what = kind.equals("images") ? "image" : kind.equals("audio") ? "audio" : "video";
-            Map<String, Object> ask = U.obj("kind", what, "title", title, "description", description, "text", (title + (description.isBlank() ? "" : ". " + description)).strip(),
-                    "file", file.toString(), "mime", Scores.mime(file));
+            Map<String, Object> ask = U.obj(Keys.KIND, what, Keys.TITLE, title, Keys.DESCRIPTION, description, Keys.TEXT, (title + (description.isBlank() ? "" : ". " + description)).strip(),
+                    Keys.FILE, file.toString(), Keys.MIME, Scores.mime(file));
             try {
                 byte[] r = ModelTests.callRole(via, "score", "/score", Json.write(ask).getBytes(StandardCharsets.UTF_8), "application/json", 300);
                 String text = new String(r, StandardCharsets.UTF_8).strip();
                 Object parsed;
                 try { parsed = Json.parse(text); } catch (RuntimeException e) { parsed = null; }
                 Map<String, Object> m = parsed instanceof Map<?, ?> mm ? U.map(mm) : U.obj();
-                entry = U.obj("by", via, "by_name", U.str(local, "name"), "at", U.stamp(), "output", U.cut(text, 4000));
-                if (m.get("score") instanceof Number n) entry.put("score", n.doubleValue());
-                else { Double n = Scores.firstNumber(text); if (n != null) entry.put("score", n); }
-                if (m.get("scale") != null) entry.put("scale", U.str(m, "scale"));
+                entry = U.obj(Keys.BY, via, Keys.BY_NAME, U.str(local, Keys.NAME), Keys.AT, U.stamp(), Keys.OUTPUT, U.cut(text, 4000));
+                if (m.get(Keys.SCORE) instanceof Number n) entry.put(Keys.SCORE, n.doubleValue());
+                else { Double n = Scores.firstNumber(text); if (n != null) entry.put(Keys.SCORE, n); }
+                if (m.get(Keys.SCALE) != null) entry.put(Keys.SCALE, U.str(m, Keys.SCALE));
             } catch (IllegalArgumentException e) {
                 return Resp.err(400, e.getMessage());
             } catch (IOException e) {
@@ -67,23 +68,23 @@ public final class ScoreServiceImpl implements ScoreService {
             }
         } else {
             if (site == null || !"scoring".equals(Config.siteKind(site))) return Resp.err(400, "Pick a connection from Connections → Scoring.");
-            String output = U.str(body, "output").strip();
-            if (output.isEmpty()) return Resp.err(400, "Paste what " + U.str(site, "name") + " said (its score or answer).");
-            entry = U.obj("by", via, "by_name", U.str(site, "name"), "at", U.stamp(), "output", U.cut(output, 4000));
+            String output = U.str(body, Keys.OUTPUT).strip();
+            if (output.isEmpty()) return Resp.err(400, "Paste what " + U.str(site, Keys.NAME) + " said (its score or answer).");
+            entry = U.obj(Keys.BY, via, Keys.BY_NAME, U.str(site, Keys.NAME), Keys.AT, U.stamp(), Keys.OUTPUT, U.cut(output, 4000));
             Double n = Scores.firstNumber(output);
-            if (n != null) entry.put("score", n);
+            if (n != null) entry.put(Keys.SCORE, n);
         }
-        entry.put("sent", U.obj("title", title, "description", description));
+        entry.put(Keys.SENT, U.obj(Keys.TITLE, title, Keys.DESCRIPTION, description));
         synchronized (Store.LOCK) {
             // Re-check under the lock (review 2026-12-08 #11): scoring can take minutes, and a deleted item mustn't be written back.
             if (store(kind).get(id) != item) return Resp.err(409, "It was deleted meanwhile, so the score wasn't saved.");
-            List<Object> all = new ArrayList<>(U.list(item.get("accuracy")));
+            List<Object> all = new ArrayList<>(U.list(item.get(Keys.ACCURACY)));
             all.add(0, entry);
             while (all.size() > 10) all.remove(all.size() - 1);
-            item.put("accuracy", all);
+            item.put(Keys.ACCURACY, all);
             StoreFiles.writeJson(recordPath(kind, id), item);
             if (kind.equals("images")) MediaStore.writeIndex();
         }
-        return Resp.ok(U.obj("score", entry, "accuracy", item.get("accuracy")));
+        return Resp.ok(U.obj(Keys.SCORE, entry, Keys.ACCURACY, item.get(Keys.ACCURACY)));
     }
 }

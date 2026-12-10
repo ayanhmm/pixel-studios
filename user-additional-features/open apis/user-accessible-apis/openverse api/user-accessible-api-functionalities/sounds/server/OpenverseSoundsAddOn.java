@@ -1,5 +1,6 @@
 package pixelstudios.addons.openapis.openverse.sounds;
 
+import pixelstudios.util.Keys;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.openapis.openverse.Openverse;
@@ -18,7 +19,7 @@ public final class OpenverseSoundsAddOn implements AddOns.Server, AddOns.OpenApi
     @Override public Resp ask(Req q) {
         if (q.is("GET", "openverse", "search")) return OpenverseSounds.search(q.query());
         if (q.is("POST", "openverse", "save")) return ApiState.withAlias(OpenverseSounds.save(q.body()), "audio", Store.AUDIO, q.body());
-        if (q.is("GET", "openverse", "related") && !"images".equals(q.query().get("kind"))) return Openverse.related("audio", q.query(), OpenverseSounds::out);
+        if (q.is("GET", "openverse", "related") && !"images".equals(q.query().get(Keys.KIND))) return Openverse.related("audio", q.query(), OpenverseSounds::out);
         return null;
     }
 }

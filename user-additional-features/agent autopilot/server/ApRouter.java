@@ -1,5 +1,7 @@
 package pixelstudios.addons.autopilot;
 
+import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.util.U;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,9 +35,9 @@ public final class ApRouter {
 
     /** The candidates of a job, in order: its own list, else Talking and planning's, else every model there is (on this Mac first, then free, then paid). */
     public static List<Pick> candidates(String job) {
-        Map<String, Object> s = ApData.settings();
-        List<Object> order = U.list(U.map(s.get("jobs")).get(job));
-        if (order.isEmpty()) order = U.list(U.map(s.get("jobs")).get("talking"));
+        ApChoices choices = ApChoices.load();
+        List<Object> order = choices.modelsFor(job);
+        if (order.isEmpty()) order = choices.modelsFor(AutopilotKeys.TALKING);
         List<Pick> all = allPicks(), out = new ArrayList<>();
         if (order.isEmpty()) {
             for (int pass = 0; pass < 3; pass++) for (Pick p : all) {
@@ -45,7 +47,7 @@ public final class ApRouter {
             return out;
         }
         for (Object o : order) for (Pick p : all) if (p.pm().equals(String.valueOf(o))) out.add(p);
-        if (U.truthy(s, "auto_rank")) out = ranked(job, out);
+        if (choices.autoRank()) out = ranked(job, out);
         return out;
     }
 
@@ -76,40 +78,40 @@ public final class ApRouter {
 
     /** Remembers for a week that a model can't do something (tools, vision), so it isn't asked again. */
     static void learnCant(String pm, String what) {
-        ApRouterNotes.update(pm, m -> { Map<String, Object> c = U.map(m.get("cant")); c.put(what, U.obj("until", U.now() + 7 * 24 * 3600.0, "at", U.stamp())); m.put("cant", c); });
+        ApRouterNotes.update(pm, m -> { Map<String, Object> c = U.map(m.get(AutopilotKeys.CANT)); c.put(what, U.obj(AutopilotKeys.UNTIL, U.now() + 7 * 24 * 3600.0, Keys.AT, U.stamp())); m.put(AutopilotKeys.CANT, c); });
     }
 
     static List<Pick> allPicks() {
         List<Pick> out = new ArrayList<>();
         for (Map<String, Object> p : ApData.providers()) {
-            if (U.truthy(p, "disabled")) continue;
-            for (Map<String, Object> m : U.maps(p.get("models"))) {
-                if (U.truthy(m, "disabled")) continue;
-                out.add(new Pick(p, m, U.str(p, "id") + "/" + U.str(m, "id"), ApData.paid(p, m)));
+            if (U.truthy(p, AutopilotKeys.DISABLED)) continue;
+            for (Map<String, Object> m : U.maps(p.get(Keys.MODELS))) {
+                if (U.truthy(m, AutopilotKeys.DISABLED)) continue;
+                out.add(new Pick(p, m, U.str(p, Keys.ID) + "/" + U.str(m, Keys.ID), ApData.paid(p, m)));
             }
         }
         return out;
     }
 
-    public static String label(Pick p) { return U.str(p.provider(), "name") + " · " + (U.str(p.model(), "label").isBlank() ? U.str(p.model(), "id") : U.str(p.model(), "label")); }
+    public static String label(Pick p) { return U.str(p.provider(), Keys.NAME) + " · " + (U.str(p.model(), Keys.LABEL).isBlank() ? U.str(p.model(), Keys.ID) : U.str(p.model(), Keys.LABEL)); }
 
     /** Why this model can't take this call now, or null. */
     public static String unfit(Pick p, boolean needTools, boolean needPictures, long tokens) {
-        if (!ApData.local(p.provider()) && !ApData.hasKey(U.str(p.provider(), "id"))) return "no key";
-        if (needPictures && !U.truthy(p.model(), "vision")) return "can't see pictures";
-        if (needTools && p.model().containsKey("tools") && !U.truthy(p.model(), "tools")) return "can't use tools";
+        if (!ApData.local(p.provider()) && !ApData.hasKey(U.str(p.provider(), Keys.ID))) return "no key";
+        if (needPictures && !U.truthy(p.model(), AutopilotKeys.VISION)) return "can't see pictures";
+        if (needTools && p.model().containsKey(AutopilotKeys.TOOLS) && !U.truthy(p.model(), AutopilotKeys.TOOLS)) return "can't use tools";
         // (2026-12-09, Ayan: know what each model can do before asking it) what an earlier refusal taught: kept for a week
-        Map<String, Object> cant = U.map(ApRouterNotes.limit(p.pm()).get("cant"));
-        if (needTools && U.num(U.map(cant.get("tools")), "until") > U.now()) return "can't use tools (learned)";
-        if (needPictures && U.num(U.map(cant.get("vision")), "until") > U.now()) return "can't see pictures (learned)";
-        long ctx = (long) U.num(p.model(), "context");
+        Map<String, Object> cant = U.map(ApRouterNotes.limit(p.pm()).get(AutopilotKeys.CANT));
+        if (needTools && U.num(U.map(cant.get(AutopilotKeys.TOOLS)), AutopilotKeys.UNTIL) > U.now()) return "can't use tools (learned)";
+        if (needPictures && U.num(U.map(cant.get(AutopilotKeys.VISION)), AutopilotKeys.UNTIL) > U.now()) return "can't see pictures (learned)";
+        long ctx = (long) U.num(p.model(), AutopilotKeys.CONTEXT);
         Map<String, Object> lim = ApRouterNotes.limit(p.pm());
-        if (U.num(lim, "context") > 0) ctx = ctx > 0 ? Math.min(ctx, (long) U.num(lim, "context")) : (long) U.num(lim, "context");
+        if (U.num(lim, AutopilotKeys.CONTEXT) > 0) ctx = ctx > 0 ? Math.min(ctx, (long) U.num(lim, AutopilotKeys.CONTEXT)) : (long) U.num(lim, AutopilotKeys.CONTEXT);
         if (ctx > 0 && tokens > ctx * 0.9) return "the chat is too long for it (" + ctx + " tokens)";
-        double until = U.num(lim, "until");
-        if (until > U.now()) return "resting until " + clock(until) + (U.str(lim, "reason").isBlank() ? "" : " (" + U.str(lim, "reason") + ")");
-        long rpd = (long) Math.max(U.num(p.model(), "rpd"), 0);
-        if (rpd > 0 && U.num(U.map(ApData.usageToday().get(p.pm())), "requests") >= rpd) return "its " + rpd + " requests today are used";
+        double until = U.num(lim, AutopilotKeys.UNTIL);
+        if (until > U.now()) return "resting until " + clock(until) + (U.str(lim, AutopilotKeys.REASON).isBlank() ? "" : " (" + U.str(lim, AutopilotKeys.REASON) + ")");
+        long rpd = (long) Math.max(U.num(p.model(), AutopilotKeys.RPD), 0);
+        if (rpd > 0 && U.num(U.map(ApData.usageToday().get(p.pm())), AutopilotKeys.REQUESTS) >= rpd) return "its " + rpd + " requests today are used";
         return null;
     }
 
@@ -139,7 +141,7 @@ public final class ApRouter {
         List<Pick> list = candidates(job);
         long shortest = Long.MAX_VALUE;
         if (list.isEmpty()) return new Result(null, null, "No AI model is set up yet. Add a provider and its key in Connections → AI agents.", null, null);
-        boolean needTools = !ask.tools().isEmpty(), needPictures = ask.messages().stream().anyMatch(m -> !U.maps(m.get("images")).isEmpty());
+        boolean needTools = !ask.tools().isEmpty(), needPictures = ask.messages().stream().anyMatch(m -> !U.maps(m.get(Keys.IMAGES)).isEmpty());
         List<String> why = new ArrayList<>();
         Pick tried = null;
         int attempts = 0;
@@ -147,7 +149,7 @@ public final class ApRouter {
         for (Pick p : list) {
             String bad = unfit(p, needTools, needPictures, tokens);
             if (bad != null) {
-                long left = (long) ((U.num(ApRouterNotes.limit(p.pm()), "until") - U.now()) * 1000);
+                long left = (long) ((U.num(ApRouterNotes.limit(p.pm()), AutopilotKeys.UNTIL) - U.now()) * 1000);
                 if (bad.startsWith("resting") && left > 0 && left <= SHORT_WAIT_MS) shortest = Math.min(shortest, left);
                 why.add(label(p) + ": " + bad); continue;
             }
@@ -161,9 +163,9 @@ public final class ApRouter {
             tried = p;
             long started = System.currentTimeMillis();
             try {
-                ApLlm.Answer a = callWithKeys(p.provider(), U.str(p.model(), "id"), ask, 300);
+                ApLlm.Answer a = callWithKeys(p.provider(), U.str(p.model(), Keys.ID), ask, 300);
                 ApRouterNotes.learn(p.pm(), a.headers());
-                double cost = (a.tokensIn() * U.num(p.model(), "price_in") + a.tokensOut() * U.num(p.model(), "price_out")) / 1_000_000.0;
+                double cost = (a.tokensIn() * U.num(p.model(), AutopilotKeys.PRICE_IN) + a.tokensOut() * U.num(p.model(), AutopilotKeys.PRICE_OUT)) / 1_000_000.0;
                 ApData.addUsage(p.pm(), job, a.tokensIn() > 0 ? a.tokensIn() : tokens, a.tokensOut(), cost);
                 ApRouterNotes.clearHits(p.pm());
                 String wrong = check == null ? null : check.apply(a);
@@ -181,12 +183,12 @@ public final class ApRouter {
                         ApRouterNotes.rest(p.pm(), f.retryMs, "limit reached");
                         // (2026-12-09, found testing on FreeLLMAPI) two models of one provider saying the same wait = a limit on the
                         // whole provider: rest its other models too instead of asking each (every ask made its shared limit longer)
-                        String prov = U.str(p.provider(), "id");
+                        String prov = U.str(p.provider(), Keys.ID);
                         Long before = limitBy.put(prov, f.retryMs);
                         // only short waits (a rate window): a daily quota ends at the same time for every model but is each model's own
                         // (found testing Google AI Studio: two models out for the day rested all its models, and FreeLLMAPI's Claude, until 13:30)
                         if (before != null && f.retryMs > 0 && f.retryMs <= SHORT_WAIT_MS && Math.abs(before - f.retryMs) <= 5000)
-                            for (Pick o : list) if (U.str(o.provider(), "id").equals(prov) && U.num(ApRouterNotes.limit(o.pm()), "until") < U.now()) ApRouterNotes.restShared(o.pm(), f.retryMs);
+                            for (Pick o : list) if (U.str(o.provider(), Keys.ID).equals(prov) && U.num(ApRouterNotes.limit(o.pm()), AutopilotKeys.UNTIL) < U.now()) ApRouterNotes.restShared(o.pm(), f.retryMs);
                     }
                     case "auth" -> ApRouterNotes.rest(p.pm(), 5 * 60_000L, "key refused");
                     case "provider", "network" -> ApRouterNotes.rest(p.pm(), Math.max(f.retryMs, 90_000L), f.kind.equals("network") ? "couldn't reach it" : "its side failed");
@@ -212,7 +214,7 @@ public final class ApRouter {
 
     /** Asks with the provider's keys in turn: one that hits its limit or is refused rests, and the next is used at once. */
     static ApLlm.Answer callWithKeys(Map<String, Object> pv, String model, ApLlm.Ask ask, int timeout) throws ApLlm.Fail {
-        String prov = U.str(pv, "id"), style = U.str(pv, "style"), url = U.str(pv, "url");
+        String prov = U.str(pv, Keys.ID), style = U.str(pv, Keys.STYLE), url = U.str(pv, Keys.URL);
         List<Integer> order = ApData.keyOrder(prov);
         if (order.size() <= 1) return ApLlm.call(style, url, ApData.key(prov), model, ask, timeout);
         List<String> keys = ApData.keyList(prov);

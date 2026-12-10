@@ -1,5 +1,6 @@
 package pixelstudios.addons;
 
+import pixelstudios.util.Keys;
 import pixelstudios.config.AddOnFolders;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
@@ -83,8 +84,8 @@ public final class AddOns {
         default String wider(String via, String key, Map<String, Object> opts) { return null; }
         /** A result's file to look at. */
         default Found file(String via, Map<String, Object> x) throws IOException {
-            String url = U.str(x, "thumb"), low = url.toLowerCase(java.util.Locale.ROOT);
-            return new Found(url, U.str(x, "name"), low.contains(".png") ? ".png" : low.contains(".svg") ? ".svg" : ".jpg");
+            String url = U.str(x, Keys.THUMB), low = url.toLowerCase(java.util.Locale.ROOT);
+            return new Found(url, U.str(x, Keys.NAME), low.contains(".png") ? ".png" : low.contains(".svg") ? ".svg" : ".jpg");
         }
         /** Saves a result into the Catalog the way its own Save does: {image: …} or {video: …}. */
         Resp keep(String via, Map<String, Object> x, String prompt, Map<String, Object> opts);
@@ -168,14 +169,14 @@ public final class AddOns {
     public static List<Map<String, Object>> searches() {
         List<Map<String, Object>> out = new ArrayList<>();
         for (AddOn a : ON.values()) if (a.problem() == null && a.server() != null && a.server() instanceof OpenApi o) out.addAll(o.searches());
-        out.sort(java.util.Comparator.comparingDouble((Map<String, Object> m) -> U.num(m, "order")));
+        out.sort(java.util.Comparator.comparingDouble((Map<String, Object> m) -> U.num(m, Keys.ORDER)));
         return out;
     }
 
     /** The installed open API that has this search, or null. */
     public static OpenApi searching(String via) {
         for (AddOn a : ON.values()) if (a.problem() == null && a.server() != null && a.server() instanceof OpenApi o)
-            for (Map<String, Object> s : o.searches()) if (U.str(s, "id").equals(via)) return o;
+            for (Map<String, Object> s : o.searches()) if (U.str(s, Keys.ID).equals(via)) return o;
         return null;
     }
 
@@ -214,18 +215,18 @@ public final class AddOns {
             Map<String, Object> m;
             try { m = U.map(Json.parse(Files.readString(f.resolve("addon.json")))); }
             catch (IOException | RuntimeException e) { System.err.println("Add-on " + f.getFileName() + ": its addon.json can't be read: " + e.getMessage()); continue; }
-            String id = U.str(m, "id");
+            String id = U.str(m, Keys.ID);
             if (!id.matches("[a-z0-9][a-z0-9-]{1,40}")) { System.err.println("Add-on " + f.getFileName() + ": its id must be lower-case letters, digits and -"); continue; }
             Server server = null;
             String problem = null;
-            if (U.truthy(m, "server")) {
+            if (U.truthy(m, Keys.SERVER)) {
                 try {
-                    Object o = Class.forName(U.str(m, "server")).getDeclaredConstructor().newInstance();
+                    Object o = Class.forName(U.str(m, Keys.SERVER)).getDeclaredConstructor().newInstance();
                     if (o instanceof Server s) server = s; else problem = "its server class isn't an add-on";
                 } catch (ReflectiveOperationException | LinkageError e) { problem = "its server part isn't built (the studio's run.sh builds it)"; }
             }
             if (problem != null) System.err.println("Add-on " + id + ": " + problem);
-            ON.put(id, new AddOn(id, U.truthy(m, "name") ? U.str(m, "name") : id, f, m, server, problem));
+            ON.put(id, new AddOn(id, U.truthy(m, Keys.NAME) ? U.str(m, Keys.NAME) : id, f, m, server, problem));
         }
         if (!ON.isEmpty()) System.out.println("Add-ons: " + String.join(", ", ON.values().stream().map(AddOn::name).toList()));
     }

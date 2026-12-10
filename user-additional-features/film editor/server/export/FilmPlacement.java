@@ -1,5 +1,7 @@
 package pixelstudios.addons.filmeditor.export;
 
+import pixelstudios.addons.filmeditor.api.FilmEditorKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.addons.filmeditor.validation.FilmDocCheck;
 import pixelstudios.util.U;
 import java.io.IOException;
@@ -19,7 +21,7 @@ public final class FilmPlacement {
     static final List<String> SHAPES = List.of("rect", "rounded", "circle", "heart", "star", "diamond");
 
     static boolean placed(Map<String, Object> it) {
-        return it.get("box") instanceof Map || it.get("crop") instanceof Map || (U.truthy(it, "shape") && !"rect".equals(U.str(it, "shape")));
+        return it.get(Keys.BOX) instanceof Map || it.get(Keys.CROP) instanceof Map || (U.truthy(it, Keys.SHAPE) && !"rect".equals(U.str(it, Keys.SHAPE)));
     }
 
     /** Where it's drawn: its size (rw × rh, even) and place (rx, ry) on the frame, and the filters that make it that size. */
@@ -28,15 +30,15 @@ public final class FilmPlacement {
     static int even(double v) { return Math.max(2, (int) Math.round(v / 2) * 2); }
 
     static Geo geo(Map<String, Object> it, int w, int h, int[] dims) {
-        Map<String, Object> bx = U.map(it.get("box")), cr = U.map(it.get("crop"));
-        double x = bx.isEmpty() ? 0 : U.num(bx, "x"), y = bx.isEmpty() ? 0 : U.num(bx, "y"), bw = bx.isEmpty() ? 1 : U.num(bx, "w"), bh = bx.isEmpty() ? 1 : U.num(bx, "h");
+        Map<String, Object> bx = U.map(it.get(Keys.BOX)), cr = U.map(it.get(Keys.CROP));
+        double x = bx.isEmpty() ? 0 : U.num(bx, Keys.X), y = bx.isEmpty() ? 0 : U.num(bx, Keys.Y), bw = bx.isEmpty() ? 1 : U.num(bx, Keys.W), bh = bx.isEmpty() ? 1 : U.num(bx, Keys.H);
         int sw = dims[0] > 0 ? dims[0] : w, sh = dims[1] > 0 ? dims[1] : h;
-        int cx = (int) Math.floor(sw * U.num(cr, "l")), cy = (int) Math.floor(sh * U.num(cr, "t"));
-        int cw = Math.max(2, (int) Math.floor(sw * (1 - U.num(cr, "l") - U.num(cr, "r")))), ch = Math.max(2, (int) Math.floor(sh * (1 - U.num(cr, "t") - U.num(cr, "b"))));
+        int cx = (int) Math.floor(sw * U.num(cr, FilmEditorKeys.L)), cy = (int) Math.floor(sh * U.num(cr, FilmEditorKeys.T));
+        int cw = Math.max(2, (int) Math.floor(sw * (1 - U.num(cr, FilmEditorKeys.L) - U.num(cr, FilmEditorKeys.R)))), ch = Math.max(2, (int) Math.floor(sh * (1 - U.num(cr, FilmEditorKeys.T) - U.num(cr, Keys.B))));
         cw = Math.min(cw, sw - cx); ch = Math.min(ch, sh - cy);
         double pw = bw * w, ph = bh * h;
         String crop = String.format(Locale.ROOT, "crop=%d:%d:%d:%d", cw, ch, cx, cy);
-        if ("fill".equals(U.str(it, "fit"))) {   // it covers the box: scaled up to cover, the middle kept
+        if ("fill".equals(U.str(it, Keys.FIT))) {   // it covers the box: scaled up to cover, the middle kept
             double k = Math.max(pw / cw, ph / ch);
             int rw = even(pw), rh = even(ph), sx = Math.max(rw, even(cw * k + 1)), sy = Math.max(rh, even(ch * k + 1));
             return new Geo(rw, rh, (int) Math.round(x * w), (int) Math.round(y * h), String.format(Locale.ROOT, "%s,scale=%d:%d,crop=%d:%d:(iw-ow)/2:(ih-oh)/2,setsar=1", crop, sx, sy, rw, rh));
@@ -89,28 +91,28 @@ public final class FilmPlacement {
 
     /** What's wrong with a piece's place, crop and shape, or null. */
     public static String placeError(Map<String, Object> it, String kind) {
-        boolean any = it.get("box") != null || it.get("crop") != null || it.get("shape") != null || it.get("round") != null;
+        boolean any = it.get(Keys.BOX) != null || it.get(Keys.CROP) != null || it.get(Keys.SHAPE) != null || it.get(FilmEditorKeys.ROUND) != null;
         if (any && !"video".equals(kind)) return "only a piece on a video track has a place, crop or shape";
-        if (it.get("box") != null) {
-            Map<String, Object> b = U.map(it.get("box"));
-            if (!(it.get("box") instanceof Map) || !FilmDocCheck.inRange(b.get("x"), -1, 1.98) || !FilmDocCheck.inRange(b.get("y"), -1, 1.98) || !FilmDocCheck.inRange(b.get("w"), 0.02, 3) || !FilmDocCheck.inRange(b.get("h"), 0.02, 3))
+        if (it.get(Keys.BOX) != null) {
+            Map<String, Object> b = U.map(it.get(Keys.BOX));
+            if (!(it.get(Keys.BOX) instanceof Map) || !FilmDocCheck.inRange(b.get(Keys.X), -1, 1.98) || !FilmDocCheck.inRange(b.get(Keys.Y), -1, 1.98) || !FilmDocCheck.inRange(b.get(Keys.W), 0.02, 3) || !FilmDocCheck.inRange(b.get(Keys.H), 0.02, 3))
                 return "its place (box) is {x, y: -1 to 2, w, h: 0.02 to 3}, fractions of the frame";
         }
-        if (it.get("crop") != null) {
-            Map<String, Object> c = U.map(it.get("crop"));
-            if (!(it.get("crop") instanceof Map)) return "its crop is {l, t, r, b}";
+        if (it.get(Keys.CROP) != null) {
+            Map<String, Object> c = U.map(it.get(Keys.CROP));
+            if (!(it.get(Keys.CROP) instanceof Map)) return "its crop is {l, t, r, b}";
             for (String k : List.of("l", "t", "r", "b")) if (c.get(k) != null && !FilmDocCheck.inRange(c.get(k), 0, 0.9)) return "each edge of its crop is 0 to 0.9";
-            if (U.num(c, "l") + U.num(c, "r") > 0.95 || U.num(c, "t") + U.num(c, "b") > 0.95) return "its crop leaves at least 5% of it";
+            if (U.num(c, FilmEditorKeys.L) + U.num(c, FilmEditorKeys.R) > 0.95 || U.num(c, FilmEditorKeys.T) + U.num(c, Keys.B) > 0.95) return "its crop leaves at least 5% of it";
         }
-        if (it.get("shape") != null && !SHAPES.contains(U.str(it, "shape"))) return "its shape is " + String.join(", ", SHAPES);
-        if (it.get("round") != null && !FilmDocCheck.inRange(it.get("round"), 0, 0.5)) return "its corners (round) are 0 to 0.5";
+        if (it.get(Keys.SHAPE) != null && !SHAPES.contains(U.str(it, Keys.SHAPE))) return "its shape is " + String.join(", ", SHAPES);
+        if (it.get(FilmEditorKeys.ROUND) != null && !FilmDocCheck.inRange(it.get(FilmEditorKeys.ROUND), 0, 0.5)) return "its corners (round) are 0 to 0.5";
         return null;
     }
 
     /** (2026-12-08) A track's volume as a factor (1 when it has none), and a video track's opacity as a filter ("" when it has none). */
-    static double trackVol(Map<String, Object> t) { return t.get("volume") instanceof Number n ? n.doubleValue() / 100 : 1; }
+    static double trackVol(Map<String, Object> t) { return t.get(Keys.VOLUME) instanceof Number n ? n.doubleValue() / 100 : 1; }
     static String see(Map<String, Object> t) {
-        return t.get("opacity") instanceof Number n && n.doubleValue() < 100 - 1e-6 ? String.format(Locale.ROOT, ",lutyuv=a=val*%.4f", Math.max(0, n.doubleValue()) / 100) : "";
+        return t.get(Keys.OPACITY) instanceof Number n && n.doubleValue() < 100 - 1e-6 ? String.format(Locale.ROOT, ",lutyuv=a=val*%.4f", Math.max(0, n.doubleValue()) / 100) : "";
     }
 
     /** One piece's sound: cut, sped, its volume (times its track's) and fades, delayed to its place. Returns its label. */
@@ -120,11 +122,11 @@ public final class FilmPlacement {
         while (s > 2.0001) { tempo.append(",atempo=2"); s /= 2; }
         while (s < 0.4999) { tempo.append(",atempo=0.5"); s /= 0.5; }
         if (Math.abs(s - 1) > 1e-4) tempo.append(String.format(Locale.ROOT, ",atempo=%.4f", s));
-        double vol = it.get("volume") == null ? 100 : U.num(it, "volume");
-        double fi = Math.min(U.num(it, "fade_in"), len / 2), fo = Math.min(U.num(it, "fade_out"), len / 2);
-        long ms = Math.round(U.num(it, "at") * 1000);
+        double vol = it.get(Keys.VOLUME) == null ? 100 : U.num(it, Keys.VOLUME);
+        double fi = Math.min(U.num(it, Keys.FADE_IN), len / 2), fo = Math.min(U.num(it, Keys.FADE_OUT), len / 2);
+        long ms = Math.round(U.num(it, Keys.AT) * 1000);
         f.append(String.format(Locale.ROOT, "[%d:a:0]atrim=start=%s:duration=%s,asetpts=PTS-STARTPTS%s,aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=duration=%s,volume=%.3f%s%s,adelay=%d|%d[q%d];",
-                in, FilmExportJob.f3(U.num(it, "in")), FilmExportJob.f3(len * sp), tempo, FilmExportJob.f3(len), vol / 100 * trackVol,
+                in, FilmExportJob.f3(U.num(it, FilmEditorKeys.IN)), FilmExportJob.f3(len * sp), tempo, FilmExportJob.f3(len), vol / 100 * trackVol,
                 fi > 0 ? ",afade=t=in:st=0:d=" + FilmExportJob.f3(fi) : "", fo > 0 ? ",afade=t=out:st=" + FilmExportJob.f3(len - fo) + ":d=" + FilmExportJob.f3(fo) : "", ms, ms, in));
         return "[q" + in + "]";
     }

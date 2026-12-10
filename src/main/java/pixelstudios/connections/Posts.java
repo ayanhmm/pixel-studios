@@ -1,5 +1,6 @@
 package pixelstudios.connections;
 
+import pixelstudios.util.Keys;
 import pixelstudios.store.Accounts;
 import pixelstudios.store.Records;
 import pixelstudios.addons.AddOns;
@@ -33,10 +34,10 @@ public final class Posts {
 
     /** The video's record for one account (created empty if there's none yet). */
     public static Map<String, Object> rec(Map<String, Object> reel, String platform, String accountId) {
-        Map<String, Object> pub = U.map(reel.get("publish"));
+        Map<String, Object> pub = U.map(reel.get(Keys.PUBLISH));
         Map<String, Object> byAcc = U.map(pub.get(platform));
         pub.put(platform, byAcc);
-        reel.put("publish", pub);
+        reel.put(Keys.PUBLISH, pub);
         Map<String, Object> r = U.map(byAcc.get(accountId));
         byAcc.put(accountId, r);
         return r;
@@ -55,11 +56,11 @@ public final class Posts {
         synchronized (Store.LOCK) {
             for (Map<String, Object> reel : Store.REELS.values())
                 for (String p : Store.PLATFORMS)
-                    for (var e : U.map(U.map(reel.get("publish")).get(p)).entrySet()) {
+                    for (var e : U.map(U.map(reel.get(Keys.PUBLISH)).get(p)).entrySet()) {
                         Map<String, Object> rec = U.map(e.getValue());
-                        if (Records.isUploading(U.str(rec, "status"))) {
-                            rec.put("status", "error");
-                            rec.put("error", "Pixel Studios was closed while uploading. Check " + Accounts.label(p, e.getKey()) + " before trying again.");
+                        if (Records.isUploading(U.str(rec, Keys.STATUS))) {
+                            rec.put(Keys.STATUS, "error");
+                            rec.put(Keys.ERROR, "Pixel Studios was closed while uploading. Check " + Accounts.label(p, e.getKey()) + " before trying again.");
                             StoreSaves.savePublish(reel, p, e.getKey());
                         }
                     }
@@ -85,18 +86,18 @@ public final class Posts {
             double now = U.now();
             for (Map<String, Object> reel : new ArrayList<>(Store.REELS.values()))
                 for (String p : Store.PLATFORMS)
-                    for (var e : new ArrayList<>(U.map(U.map(reel.get("publish")).get(p)).entrySet())) {
+                    for (var e : new ArrayList<>(U.map(U.map(reel.get(Keys.PUBLISH)).get(p)).entrySet())) {
                         Map<String, Object> rec = U.map(e.getValue());
-                        Map<String, Object> s = U.map(rec.get("schedule"));
-                        if (!U.str(s, "mode").equals("studio")) continue;
-                        OffsetDateTime at = parseAt(U.str(s, "at"));
+                        Map<String, Object> s = U.map(rec.get(Keys.SCHEDULE));
+                        if (!U.str(s, Keys.MODE).equals("studio")) continue;
+                        OffsetDateTime at = parseAt(U.str(s, Keys.AT));
                         if (at == null || at.toEpochSecond() > now) continue;
-                        rec.remove("schedule");
+                        rec.remove(Keys.SCHEDULE);
                         AddOns.Scheduler publishing = AddOns.platform(p) == null ? null : AddOns.as("publishing", AddOns.Scheduler.class);
                         if (publishing != null) publishing.postDue(reel, p, e.getKey(), at, now);
                         else {
-                            rec.put("status", "error");
-                            rec.put("error", "Scheduled for " + when(at) + ", but nothing was posted. " + AddOns.NO_PUBLISH);
+                            rec.put(Keys.STATUS, "error");
+                            rec.put(Keys.ERROR, "Scheduled for " + when(at) + ", but nothing was posted. " + AddOns.NO_PUBLISH);
                         }
                         StoreSaves.savePublish(reel, p, e.getKey());
                     }

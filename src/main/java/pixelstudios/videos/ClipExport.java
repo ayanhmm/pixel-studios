@@ -1,5 +1,7 @@
 package pixelstudios.videos;
 
+import pixelstudios.util.Keys;
+import pixelstudios.videos.api.VideoKeys;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.store.dao.VideoDao;
 import pixelstudios.util.U;
@@ -32,10 +34,10 @@ public final class ClipExport {
         synchronized (Store.LOCK) {
             Map<String, Object> reel = Store.REELS.get(rid);
             if (reel == null) return Resp.err(404, "Reel not found");
-            List<Map<String, Object>> clips = U.maps(reel.get("clips"));
-            String what = U.truthy(body, "what") ? U.str(body, "what") : "final";
+            List<Map<String, Object>> clips = U.maps(reel.get(Keys.CLIPS));
+            String what = U.truthy(body, Keys.WHAT) ? U.str(body, Keys.WHAT) : "final";
             // how fast the copy plays (2026-12-01): 1 = as built; the name says the speed ("… (1.5x).mp4")
-            speed = body.get("speed") == null ? 1 : body.get("speed") instanceof Number n ? n.doubleValue() : -1;
+            speed = body.get(Keys.SPEED) == null ? 1 : body.get(Keys.SPEED) instanceof Number n ? n.doubleValue() : -1;
             if (!Media.exportSpeedOk(speed)) return Resp.err(400, "speed must be 0.25 to 3 (1 = as built).");
             speed = Math.round(speed * 100) / 100.0;
             String fast = speed == 1 ? "" : " (" + (speed == Math.rint(speed) ? String.valueOf((int) speed) : String.valueOf(speed)) + "x)";
@@ -45,29 +47,29 @@ public final class ClipExport {
             Map<String, Object> project = Records.project(reel);
             if (what.startsWith("clip:")) {
                 Map<String, Object> c = Records.findClip(reel, what.substring(5));
-                if (c == null || !U.truthy(c, "original")) return Resp.err(400, "That clip has no video yet.");
+                if (c == null || !U.truthy(c, Keys.ORIGINAL)) return Resp.err(400, "That clip has no video yet.");
                 int n = clips.indexOf(c) + 1;
                 dst = freeName(dir, title + " - clip " + n + fast);
                 made = dir.resolve("." + U.hex(6) + ".mp4");
-                parts = List.of(new VideoBuild.Part(Config.UD.resolve(U.str(c, "original")), Media.crop(project, reel, c), U.num(c, "duration"),
-                        Brand.effective(project, reel, c), new java.util.LinkedHashMap<>(U.map(c.get("edit")))));
+                parts = List.of(new VideoBuild.Part(Config.UD.resolve(U.str(c, Keys.ORIGINAL)), Media.crop(project, reel, c), U.num(c, Keys.DURATION),
+                        Brand.effective(project, reel, c), new java.util.LinkedHashMap<>(U.map(c.get(Keys.EDIT)))));
                 size = Model.SIZES.get(Records.projectFormat(project));
                 if (AddOns.watermarks() == null && !parts.get(0).brand().isEmpty()) warning = "This copy has no watermark: the clip is set to carry one. " + AddOns.NO_WATERMARKS;
             } else {
-                if (!U.truthy(reel, "final")) return Resp.err(400, "Build the video first.");
-                if (U.truthy(reel, "final_stale")) return Resp.err(400, "The clips changed since the last build. Rebuild first, so the copy is current.");
+                if (!U.truthy(reel, Keys.FINAL)) return Resp.err(400, "Build the video first.");
+                if (U.truthy(reel, Keys.FINAL_STALE)) return Resp.err(400, "The clips changed since the last build. Rebuild first, so the copy is current.");
                 if (Brand.stale(reel)) return Resp.err(400, "The last build has no watermark. Rebuild first, so the copy has it.");
                 if (Brand.unmarked(reel)) warning = Brand.warning();
                 String name;
-                if (what.equals("final")) { src = Config.UD.resolve(U.str(reel, "final")); name = title; }
+                if (what.equals("final")) { src = Config.UD.resolve(U.str(reel, Keys.FINAL)); name = title; }
                 else {
-                    Map<String, Object> b = U.map(U.map(reel.get("final_versions")).get(what));
-                    Map<String, Object> v = Model.versions(project).stream().filter(x -> U.str(x, "id").equals(what)).findFirst().orElse(null);
-                    if (!U.truthy(b, "file") || v == null) return Resp.err(400, "That format isn't built yet. Rebuild first.");
-                    src = Config.UD.resolve(U.str(b, "file"));
-                    name = title + " - " + U.str(v, "name").replaceAll("[/\\\\:*?\"<>|\\p{Cntrl}]+", " ").strip();
-                    Map<String, Object> post = U.map(reel.get("post"));   // (2026-12-08) the formats are built at Compile: the edit isn't in them
-                    if (U.truthy(post, "use") && U.str(reel, "final").equals(U.str(post, "file")))
+                    Map<String, Object> b = U.map(U.map(reel.get(VideoKeys.FINAL_VERSIONS)).get(what));
+                    Map<String, Object> v = Model.versions(project).stream().filter(x -> U.str(x, Keys.ID).equals(what)).findFirst().orElse(null);
+                    if (!U.truthy(b, Keys.FILE) || v == null) return Resp.err(400, "That format isn't built yet. Rebuild first.");
+                    src = Config.UD.resolve(U.str(b, Keys.FILE));
+                    name = title + " - " + U.str(v, Keys.NAME).replaceAll("[/\\\\:*?\"<>|\\p{Cntrl}]+", " ").strip();
+                    Map<String, Object> post = U.map(reel.get(Keys.POST));   // (2026-12-08) the formats are built at Compile: the edit isn't in them
+                    if (U.truthy(post, Keys.USE) && U.str(reel, Keys.FINAL).equals(U.str(post, Keys.FILE)))
                         warning = "This format is the compiled video: the post-production edits are only in the main Final video.";
                 }
                 dst = freeName(dir, name + fast);
@@ -87,9 +89,9 @@ public final class ClipExport {
         } finally {
             if (made != null) U.deleteQuietly(made);
         }
-        if (!U.truthy(body, "quiet")) U.run("open", "-R", dst.toString());
-        Map<String, Object> out = U.obj("file", UserData.relative(dst), "name", dst.getFileName().toString());
-        if (warning != null) out.put("warning", warning);
+        if (!U.truthy(body, VideoKeys.QUIET)) U.run("open", "-R", dst.toString());
+        Map<String, Object> out = U.obj(Keys.FILE, UserData.relative(dst), Keys.NAME, dst.getFileName().toString());
+        if (warning != null) out.put(Keys.WARNING, warning);
         return Resp.ok(out);
     }
     static Path freeName(Path dir, String name) {

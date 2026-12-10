@@ -1,5 +1,7 @@
 package pixelstudios.addons.publishing.youtube;
 
+import pixelstudios.addons.publishing.api.PublishingKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.store.Records;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
@@ -36,36 +38,36 @@ public final class YouTubeAddOn implements AddOns.Server, Publish.Channel {
     @Override public Map<String, Object> details(Map<String, Object> reel, String accountId) {
         Map<String, Object> project = Records.project(reel);
         Map<String, Object> rec = Model.record(reel, "youtube", accountId);
-        String titleSrc = rec.get("title") != null ? U.str(rec, "title")
-                : Model.fill(U.truthy(project, "yt_title_template") ? U.str(project, "yt_title_template") : "{title}", reel);
+        String titleSrc = rec.get(Keys.TITLE) != null ? U.str(rec, Keys.TITLE)
+                : Model.fill(U.truthy(project, PublishingKeys.YT_TITLE_TEMPLATE) ? U.str(project, PublishingKeys.YT_TITLE_TEMPLATE) : "{title}", reel);
         String title = YouTube.clean(titleSrc, 100, 0);
-        if (title.isEmpty()) title = YouTube.clean(U.str(reel, "title"), 100, 0);
-        String desc = YouTube.clean(rec.get("description") != null ? U.str(rec, "description")
-                : Model.fill(U.str(project, "yt_description_template"), reel), 0, 5000);
-        String privacy = U.truthy(rec, "privacy") ? U.str(rec, "privacy") : U.truthy(project, "yt_privacy") ? U.str(project, "yt_privacy") : "public";
-        String category = U.truthy(rec, "category") ? U.str(rec, "category") : U.truthy(project, "yt_category") ? U.str(project, "yt_category") : "22";
-        boolean kids = rec.containsKey("made_for_kids") ? U.truthy(rec, "made_for_kids") : U.truthy(project, "yt_made_for_kids");
-        boolean synthetic = rec.containsKey("synthetic") ? U.truthy(rec, "synthetic")
-                : !project.containsKey("yt_synthetic") || U.truthy(project, "yt_synthetic");
-        return U.obj("title", title, "description", desc,
-                "tags", rec.get("tags") != null ? U.str(rec, "tags") : U.str(project, "yt_tags"),
-                "privacy", privacy, "category", category, "made_for_kids", kids, "synthetic", synthetic);
+        if (title.isEmpty()) title = YouTube.clean(U.str(reel, Keys.TITLE), 100, 0);
+        String desc = YouTube.clean(rec.get(Keys.DESCRIPTION) != null ? U.str(rec, Keys.DESCRIPTION)
+                : Model.fill(U.str(project, PublishingKeys.YT_DESCRIPTION_TEMPLATE), reel), 0, 5000);
+        String privacy = U.truthy(rec, PublishingKeys.PRIVACY) ? U.str(rec, PublishingKeys.PRIVACY) : U.truthy(project, PublishingKeys.YT_PRIVACY) ? U.str(project, PublishingKeys.YT_PRIVACY) : "public";
+        String category = U.truthy(rec, Keys.CATEGORY) ? U.str(rec, Keys.CATEGORY) : U.truthy(project, PublishingKeys.YT_CATEGORY) ? U.str(project, PublishingKeys.YT_CATEGORY) : "22";
+        boolean kids = rec.containsKey(PublishingKeys.MADE_FOR_KIDS) ? U.truthy(rec, PublishingKeys.MADE_FOR_KIDS) : U.truthy(project, PublishingKeys.YT_MADE_FOR_KIDS);
+        boolean synthetic = rec.containsKey(PublishingKeys.SYNTHETIC) ? U.truthy(rec, PublishingKeys.SYNTHETIC)
+                : !project.containsKey(PublishingKeys.YT_SYNTHETIC) || U.truthy(project, PublishingKeys.YT_SYNTHETIC);
+        return U.obj(Keys.TITLE, title, Keys.DESCRIPTION, desc,
+                Keys.TAGS, rec.get(Keys.TAGS) != null ? U.str(rec, Keys.TAGS) : U.str(project, PublishingKeys.YT_TAGS),
+                PublishingKeys.PRIVACY, privacy, Keys.CATEGORY, category, PublishingKeys.MADE_FOR_KIDS, kids, PublishingKeys.SYNTHETIC, synthetic);
     }
 
     /** Lists keep the visibility, shown before uploading. */
     @Override public Map<String, Object> brief(Map<String, Object> details) {
-        return details.containsKey("privacy") ? U.obj("privacy", details.get("privacy")) : U.obj();
+        return details.containsKey(PublishingKeys.PRIVACY) ? U.obj(PublishingKeys.PRIVACY, details.get(PublishingKeys.PRIVACY)) : U.obj();
     }
 
     /** Whether the video will be a Short or a normal video. */
     @Override public void decorate(Map<String, Object> reel, Map<String, Object> out) {
         String kind = YouTube.kind(reel);
-        for (Object rec : U.map(U.map(out.get("publish")).get("youtube")).values()) U.map(rec).put("kind", kind);
-        out.put("youtube_kind", kind);
+        for (Object rec : U.map(U.map(out.get(Keys.PUBLISH)).get(Keys.YOUTUBE)).values()) U.map(rec).put(Keys.KIND, kind);
+        out.put(PublishingKeys.YOUTUBE_KIND, kind);
     }
 
     @Override public String recordError(Map<String, Object> body) {
-        return body.get("privacy") != null && !PRIVACY.contains(U.str(body, "privacy")) ? "privacy must be public, unlisted or private" : null;
+        return body.get(PublishingKeys.PRIVACY) != null && !PRIVACY.contains(U.str(body, PublishingKeys.PRIVACY)) ? "privacy must be public, unlisted or private" : null;
     }
 
     // ------------------------------------------------------------ project settings
@@ -73,28 +75,28 @@ public final class YouTubeAddOn implements AddOns.Server, Publish.Channel {
     @Override public List<String> projectText() { return List.of("yt_title_template", "yt_description_template", "yt_tags"); }
 
     @Override public String projectError(Map<String, Object> body) {
-        return body.get("yt_privacy") != null && !PRIVACY.contains(U.str(body, "yt_privacy")) ? "yt_privacy must be public, unlisted or private" : null;
+        return body.get(PublishingKeys.YT_PRIVACY) != null && !PRIVACY.contains(U.str(body, PublishingKeys.YT_PRIVACY)) ? "yt_privacy must be public, unlisted or private" : null;
     }
 
     @Override public void importProject(Map<String, Object> in, Map<String, Object> b, BiConsumer<String, String> note) {
-        if (in.containsKey("yt_privacy")) { if (PRIVACY.contains(U.str(in, "yt_privacy"))) b.put("yt_privacy", in.get("yt_privacy")); else note.accept("yt_privacy", "yt_privacy must be public, unlisted or private: left out."); }
-        if (in.containsKey("yt_category")) b.put("yt_category", String.valueOf(in.get("yt_category")));
+        if (in.containsKey(PublishingKeys.YT_PRIVACY)) { if (PRIVACY.contains(U.str(in, PublishingKeys.YT_PRIVACY))) b.put(PublishingKeys.YT_PRIVACY, in.get(PublishingKeys.YT_PRIVACY)); else note.accept("yt_privacy", "yt_privacy must be public, unlisted or private: left out."); }
+        if (in.containsKey(PublishingKeys.YT_CATEGORY)) b.put(PublishingKeys.YT_CATEGORY, String.valueOf(in.get(PublishingKeys.YT_CATEGORY)));
         for (String k : List.of("yt_made_for_kids", "yt_synthetic")) if (in.containsKey(k)) { if (in.get(k) instanceof Boolean) b.put(k, in.get(k)); else note.accept(k, k + " must be true or false: left out."); }
     }
 
     // ------------------------------------------------------------ accounts
-    @Override public boolean connected(Map<String, Object> a) { return U.truthy(a, "refresh_token"); }
+    @Override public boolean connected(Map<String, Object> a) { return U.truthy(a, Keys.REFRESH_TOKEN); }
 
     @Override public void account(Map<String, Object> a, Map<String, Object> out) {
         Publish.Channel.super.account(a, out);
-        out.put("channel_id", U.str(a, "channel_id"));
-        out.put("channel_title", U.str(a, "channel_title"));
+        out.put(Keys.CHANNEL_ID, U.str(a, Keys.CHANNEL_ID));
+        out.put(Keys.CHANNEL_TITLE, U.str(a, Keys.CHANNEL_TITLE));
     }
 
     @Override public Map<String, Object> state() {
         Map<String, Object> client = YouTubeSignIn.client();
-        return U.obj("youtube_client", U.obj("has_client", U.truthy(client, "client_id"), "client_id", U.str(client, "client_id"),
-                "redirect_uri", YouTubeSignIn.redirectUri()));
+        return U.obj(PublishingKeys.YOUTUBE_CLIENT, U.obj(PublishingKeys.HAS_CLIENT, U.truthy(client, Keys.CLIENT_ID), Keys.CLIENT_ID, U.str(client, Keys.CLIENT_ID),
+                PublishingKeys.REDIRECT_URI, YouTubeSignIn.redirectUri()));
     }
 
     @Override public String advice() {
@@ -115,7 +117,7 @@ public final class YouTubeAddOn implements AddOns.Server, Publish.Channel {
     /** The thumbnail goes after the video; a refusal doesn't undo the post. */
     @Override public String afterUpload(String accountId, Map<String, Object> result, Object thumb) {
         if (!(thumb instanceof Path picture)) return "";
-        try { YouTube.setThumbnail(accountId, U.str(result, "video_id"), picture); return ""; }
+        try { YouTube.setThumbnail(accountId, U.str(result, Keys.VIDEO_ID), picture); return ""; }
         catch (Net.PubError e) { return "The video is up, but YouTube didn't take the thumbnail: " + e.getMessage(); }
     }
 
@@ -142,8 +144,8 @@ public final class YouTubeAddOn implements AddOns.Server, Publish.Channel {
                 && p.get(0).equals("accounts") && p.get(1).equals("youtube") && p.get(3).equals("signin"))) {
             String id = p.size() == 4 ? p.get(2) : null;
             synchronized (Store.LOCK) {
-                if (id != null && Accounts.get("youtube", id) == null) return Resp.err(404, "No such YouTube channel.");
-                try { return Resp.ok(U.obj("auth_url", YouTubeSignIn.authUrl(id, U.str(q.body(), "name").strip()))); }
+                if (id != null && Accounts.get(Keys.YOUTUBE, id) == null) return Resp.err(404, "No such YouTube channel.");
+                try { return Resp.ok(U.obj(PublishingKeys.AUTH_URL, YouTubeSignIn.authUrl(id, U.str(q.body(), Keys.NAME).strip()))); }
                 catch (Net.PubError e) { return Resp.err(400, e.getMessage()); }
             }
         }
@@ -151,26 +153,26 @@ public final class YouTubeAddOn implements AddOns.Server, Publish.Channel {
     }
 
     private static Resp saveClient(Map<String, Object> body) {
-        String cid = U.str(body, "client_id").strip(), secret = U.str(body, "client_secret").strip();
+        String cid = U.str(body, Keys.CLIENT_ID).strip(), secret = U.str(body, Keys.CLIENT_SECRET).strip();
         if (!cid.endsWith(".apps.googleusercontent.com"))
             return Resp.err(400, "That doesn't look like a Google OAuth client ID (it ends in .apps.googleusercontent.com).");
         Map<String, Object> c = YouTubeSignIn.client();
-        boolean changed = !U.str(c, "client_id").equals(cid);
+        boolean changed = !U.str(c, Keys.CLIENT_ID).equals(cid);
         if (changed) c = new LinkedHashMap<>();
-        c.put("client_id", cid);
-        if (!secret.isEmpty()) c.put("client_secret", secret);
-        if (!U.truthy(c, "client_secret")) return Resp.err(400, "Paste the app's client secret too.");
+        c.put(Keys.CLIENT_ID, cid);
+        if (!secret.isEmpty()) c.put(Keys.CLIENT_SECRET, secret);
+        if (!U.truthy(c, Keys.CLIENT_SECRET)) return Resp.err(400, "Paste the app's client secret too.");
         YouTubeSignIn.saveClient(c);
-        return Resp.ok(U.obj("ok", true, "changed", changed && !Accounts.list("youtube").isEmpty()));
+        return Resp.ok(U.obj(Keys.OK, true, Keys.CHANGED, changed && !Accounts.list("youtube").isEmpty()));
     }
 
     // ------------------------------------------------------------ back from Google
     /** Google sends the browser back here after YouTube sign-in. */
     @Override public byte[] signInReturn(Map<String, String> q) {
-        if (q.containsKey("error")) return page(false, "Google said: " + q.get("error") + ". Nothing was changed.");
+        if (q.containsKey(Keys.ERROR)) return page(false, "Google said: " + q.get(Keys.ERROR) + ". Nothing was changed.");
         try {
-            Map<String, Object> acc = YouTubeSignIn.finishSignIn(q.get("state"), q.getOrDefault("code", ""));
-            return page(true, "Signed in to the channel “" + U.str(acc, "channel_title") + "”.");
+            Map<String, Object> acc = YouTubeSignIn.finishSignIn(q.get(Keys.STATE), q.getOrDefault(PublishingKeys.CODE, ""));
+            return page(true, "Signed in to the channel “" + U.str(acc, Keys.CHANNEL_TITLE) + "”.");
         } catch (Net.PubError e) {
             return page(false, e.getMessage());
         }

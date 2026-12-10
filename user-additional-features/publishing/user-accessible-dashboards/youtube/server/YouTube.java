@@ -1,7 +1,8 @@
 package pixelstudios.addons.publishing.youtube;
 
+import pixelstudios.addons.publishing.api.PublishingKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.videos.Captions;
-import pixelstudios.config.Config;
 import pixelstudios.util.Json;
 import pixelstudios.util.Net;
 import pixelstudios.util.U;
@@ -24,7 +25,7 @@ final class YouTube {
 
 
     /** Upload piece size: a multiple of 256 KB (PIXEL_STUDIOS_CHUNK only for tests). */
-    private static final int CHUNK = Integer.parseInt(System.getenv().getOrDefault("PIXEL_STUDIOS_CHUNK", String.valueOf(8 * 1024 * 1024)));
+    private static final int CHUNK = Integer.parseInt(System.getenv().getOrDefault(PublishingKeys.PIXEL_STUDIOS_CHUNK, String.valueOf(8 * 1024 * 1024)));
 
     // ------------------------------------------------------------ the Google Cloud app all channels share
 
@@ -47,22 +48,22 @@ final class YouTube {
         Path path = Captions.postFile(reel);
         long total = path.toFile().length();
         Map<String, Object> meta = U.obj(
-                "snippet", U.obj("title", d.get("title"), "description", d.get("description"),
-                        "tags", tags(U.str(d, "tags")), "categoryId", d.get("category")),
-                "status", U.obj("privacyStatus", d.get("privacy"), "selfDeclaredMadeForKids", d.get("made_for_kids"),
-                        "containsSyntheticMedia", d.get("synthetic")));
-        if (U.truthy(d, "publish_at")) {   // scheduled on YouTube: private until then, YouTube makes it public at that time
-            Map<String, Object> st = U.map(meta.get("status"));
-            st.put("privacyStatus", "private");
-            st.put("publishAt", U.str(d, "publish_at"));
+                PublishingKeys.SNIPPET, U.obj(Keys.TITLE, d.get(Keys.TITLE), Keys.DESCRIPTION, d.get(Keys.DESCRIPTION),
+                        Keys.TAGS, tags(U.str(d, Keys.TAGS)), PublishingKeys.CATEGORY_ID, d.get(Keys.CATEGORY)),
+                Keys.STATUS, U.obj(PublishingKeys.PRIVACY_STATUS, d.get(PublishingKeys.PRIVACY), PublishingKeys.SELF_DECLARED_MADE_FOR_KIDS, d.get(PublishingKeys.MADE_FOR_KIDS),
+                        PublishingKeys.CONTAINS_SYNTHETIC_MEDIA, d.get(PublishingKeys.SYNTHETIC)));
+        if (U.truthy(d, PublishingKeys.PUBLISH_AT)) {   // scheduled on YouTube: private until then, YouTube makes it public at that time
+            Map<String, Object> st = U.map(meta.get(Keys.STATUS));
+            st.put(PublishingKeys.PRIVACY_STATUS, "private");
+            st.put(PublishingKeys.PUBLISH_AT_2, U.str(d, PublishingKeys.PUBLISH_AT));
         }
         status.accept("starting upload");
         Map<String, String> start = new LinkedHashMap<>();
-        start.put("Authorization", "Bearer " + YouTubeSignIn.accessToken(accountId));
+        start.put(Keys.AUTHORIZATION, "Bearer " + YouTubeSignIn.accessToken(accountId));
         start.put("Content-Type", "application/json; charset=UTF-8");
         start.put("X-Upload-Content-Length", String.valueOf(total));
         start.put("X-Upload-Content-Type", "video/mp4");
-        Net.Res r = Net.request("POST", Config.get("youtubeUpload") + "?uploadType=resumable&part=" + Net.enc("snippet,status"),
+        Net.Res r = Net.request("POST", YouTubeSettings.uploadUrl() + "?uploadType=resumable&part=" + Net.enc("snippet,status"),
                 start, Net.bytes(Json.write(meta).getBytes(StandardCharsets.UTF_8)), 60);
         if (r.status() != 200 || r.header("location").isEmpty()) {
             YouTubeSignIn.answer(r.status() >= 300 ? r : new Net.Res(500, r.headers(), r.body()), "YouTube upload");
@@ -125,7 +126,7 @@ final class YouTube {
         byte[] bytes;
         try { bytes = java.nio.file.Files.readAllBytes(picture); } catch (IOException e) { throw new Net.PubError("Couldn't read the thumbnail: " + e.getMessage()); }
         String type = picture.toString().toLowerCase(java.util.Locale.ROOT).endsWith(".png") ? "image/png" : "image/jpeg";
-        Net.Res r = Net.request("POST", Config.get("youtubeThumbnail") + "?videoId=" + Net.enc(videoId),
+        Net.Res r = Net.request("POST", YouTubeSettings.thumbnailUrl() + "?videoId=" + Net.enc(videoId),
                 Map.of("Authorization", "Bearer " + YouTubeSignIn.accessToken(accountId), "Content-Type", type), Net.bytes(bytes), 120);
         YouTubeSignIn.answer(r, "YouTube thumbnail");
     }
@@ -133,12 +134,12 @@ final class YouTube {
     static Map<String, Object> upload(String accountId, Map<String, Object> reel, Map<String, Object> details, Consumer<String> status)
             throws Net.PubError {
         Map<String, Object> video = send(accountId, reel, details, status);
-        String vid = U.str(video, "id");
+        String vid = U.str(video, Keys.ID);
         String kind = kind(reel);
-        String tmpl = Config.get(kind.equals("short") ? "youtubeShortsUrl" : "youtubeWatchUrl");
-        String privacy = U.str(U.map(video.get("status")), "privacyStatus");
-        return U.obj("video_id", vid, "url", tmpl.replace("{id}", vid), "kind", kind,
-                "privacy", privacy.isEmpty() ? details.get("privacy") : privacy);
+        String tmpl = kind.equals("short") ? YouTubeSettings.shortsPage() : YouTubeSettings.watchPage();
+        String privacy = U.str(U.map(video.get(Keys.STATUS)), PublishingKeys.PRIVACY_STATUS);
+        return U.obj(Keys.VIDEO_ID, vid, Keys.URL, tmpl.replace("{id}", vid), Keys.KIND, kind,
+                PublishingKeys.PRIVACY, privacy.isEmpty() ? details.get(PublishingKeys.PRIVACY) : privacy);
     }
 
     // ------------------------------------------------------------ stats
@@ -146,23 +147,23 @@ final class YouTube {
     static Map<String, Map<String, Object>> stats(String accountId, Map<String, Map<String, Object>> recs) throws Net.PubError {
         Map<String, Map<String, Object>> out = new LinkedHashMap<>();
         Map<String, String> ids = new LinkedHashMap<>();
-        recs.forEach((rid, rec) -> ids.put(U.str(rec, "video_id"), rid));
+        recs.forEach((rid, rec) -> ids.put(U.str(rec, Keys.VIDEO_ID), rid));
         List<String> keys = new ArrayList<>(ids.keySet());
         for (int i = 0; i < keys.size(); i += 50) {
             List<String> batch = keys.subList(i, Math.min(keys.size(), i + 50));
             Map<String, String> q = new LinkedHashMap<>();
-            q.put("part", "statistics,status");
-            q.put("id", String.join(",", batch));
+            q.put(Keys.PART, "statistics,status");
+            q.put(Keys.ID, String.join(",", batch));
             List<String> found = new ArrayList<>();
-            for (Map<String, Object> it : U.maps(YouTubeSignIn.api(accountId, "videos", q).get("items"))) {
-                Map<String, Object> s = U.map(it.get("statistics")), st = U.map(it.get("status"));
-                String id = U.str(it, "id");
+            for (Map<String, Object> it : U.maps(YouTubeSignIn.api(accountId, "videos", q).get(Keys.ITEMS))) {
+                Map<String, Object> s = U.map(it.get(PublishingKeys.STATISTICS)), st = U.map(it.get(Keys.STATUS));
+                String id = U.str(it, Keys.ID);
                 found.add(id);
-                String problem = U.truthy(st, "rejectionReason") ? U.str(st, "rejectionReason") : U.str(st, "failureReason");
-                out.put(ids.get(id), U.obj("views", count(s, "viewCount"), "likes", count(s, "likeCount"), "comments", count(s, "commentCount"),
-                        "privacy", st.get("privacyStatus"), "upload_status", st.get("uploadStatus"), "problem", problem, "fetched", U.stamp()));
+                String problem = U.truthy(st, PublishingKeys.REJECTION_REASON) ? U.str(st, PublishingKeys.REJECTION_REASON) : U.str(st, PublishingKeys.FAILURE_REASON);
+                out.put(ids.get(id), U.obj(Keys.VIEWS, count(s, "viewCount"), Keys.LIKES, count(s, "likeCount"), Keys.COMMENTS, count(s, "commentCount"),
+                        PublishingKeys.PRIVACY, st.get(PublishingKeys.PRIVACY_STATUS), PublishingKeys.UPLOAD_STATUS, st.get(PublishingKeys.UPLOAD_STATUS_2), Keys.PROBLEM, problem, PublishingKeys.FETCHED, U.stamp()));
             }
-            for (String vid : batch) if (!found.contains(vid)) out.put(ids.get(vid), U.obj("problem", "not found on YouTube (deleted?)", "fetched", U.stamp()));
+            for (String vid : batch) if (!found.contains(vid)) out.put(ids.get(vid), U.obj(Keys.PROBLEM, "not found on YouTube (deleted?)", PublishingKeys.FETCHED, U.stamp()));
         }
         return out;
     }
@@ -193,8 +194,8 @@ final class YouTube {
 
     /** YouTube files a square/vertical video of up to 3 minutes as a Short; anything else is a normal video. */
     static String kind(Map<String, Object> reel) {
-        String fmt = U.truthy(reel, "final_format") ? U.str(reel, "final_format") : "vertical";
-        return fmt.equals("vertical") && U.num(reel, "final_duration") <= 180 ? "short" : "video";
+        String fmt = U.truthy(reel, Keys.FINAL_FORMAT) ? U.str(reel, Keys.FINAL_FORMAT) : "vertical";
+        return fmt.equals("vertical") && U.num(reel, Keys.FINAL_DURATION) <= 180 ? "short" : "video";
     }
 
     private static Long count(Map<String, Object> s, String k) {

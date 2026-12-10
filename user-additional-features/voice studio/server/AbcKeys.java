@@ -1,5 +1,7 @@
 package pixelstudios.addons.voicestudio;
 
+import pixelstudios.addons.voicestudio.api.VoiceStudioKeys;
+import pixelstudios.util.Keys;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
 import java.util.Map;
@@ -44,16 +46,16 @@ public final class AbcKeys {
     static {   // a mode's shift along the circle of fifths from its major key
         for (String m : new String[]{"maj", "major", "ion", "ionian", ""}) MODES.put(m, 0);
         for (String m : new String[]{"min", "minor", "aeo", "aeolian", "m"}) MODES.put(m, -3);
-        MODES.put("mix", -1); MODES.put("mixolydian", -1); MODES.put("dor", -2); MODES.put("dorian", -2);
-        MODES.put("phr", -4); MODES.put("phrygian", -4); MODES.put("lyd", 1); MODES.put("lydian", 1); MODES.put("loc", -5); MODES.put("locrian", -5);
+        MODES.put(VoiceStudioKeys.MIX, -1); MODES.put(VoiceStudioKeys.MIXOLYDIAN, -1); MODES.put(VoiceStudioKeys.DOR, -2); MODES.put(VoiceStudioKeys.DORIAN, -2);
+        MODES.put(VoiceStudioKeys.PHR, -4); MODES.put(VoiceStudioKeys.PHRYGIAN, -4); MODES.put(VoiceStudioKeys.LYD, 1); MODES.put(VoiceStudioKeys.LYDIAN, 1); MODES.put(VoiceStudioKeys.LOC, -5); MODES.put(VoiceStudioKeys.LOCRIAN, -5);
     }
 
     static {
-        QUAL.put("", new int[]{0, 4, 7}); QUAL.put("maj", new int[]{0, 4, 7}); QUAL.put("m", new int[]{0, 3, 7}); QUAL.put("min", new int[]{0, 3, 7});
+        QUAL.put("", new int[]{0, 4, 7}); QUAL.put(VoiceStudioKeys.MAJ, new int[]{0, 4, 7}); QUAL.put(VoiceStudioKeys.M, new int[]{0, 3, 7}); QUAL.put(Keys.MIN, new int[]{0, 3, 7});
         QUAL.put("7", new int[]{0, 4, 7, 10}); QUAL.put("9", new int[]{0, 4, 7, 10, 14}); QUAL.put("6", new int[]{0, 4, 7, 9}); QUAL.put("5", new int[]{0, 7});
-        QUAL.put("maj7", new int[]{0, 4, 7, 11}); QUAL.put("M7", new int[]{0, 4, 7, 11}); QUAL.put("maj9", new int[]{0, 4, 7, 11, 14});
-        QUAL.put("m7", new int[]{0, 3, 7, 10}); QUAL.put("min7", new int[]{0, 3, 7, 10}); QUAL.put("m9", new int[]{0, 3, 7, 10, 14}); QUAL.put("m6", new int[]{0, 3, 7, 9});
-        QUAL.put("dim", new int[]{0, 3, 6}); QUAL.put("dim7", new int[]{0, 3, 6, 9}); QUAL.put("aug", new int[]{0, 4, 8}); QUAL.put("+", new int[]{0, 4, 8});
-        QUAL.put("sus2", new int[]{0, 2, 7}); QUAL.put("sus4", new int[]{0, 5, 7}); QUAL.put("sus", new int[]{0, 5, 7}); QUAL.put("add9", new int[]{0, 4, 7, 14}); QUAL.put("7sus4", new int[]{0, 5, 7, 10});
+        QUAL.put(VoiceStudioKeys.MAJ7, new int[]{0, 4, 7, 11}); QUAL.put(VoiceStudioKeys.M7_2, new int[]{0, 4, 7, 11}); QUAL.put(VoiceStudioKeys.MAJ9, new int[]{0, 4, 7, 11, 14});
+        QUAL.put(VoiceStudioKeys.M7, new int[]{0, 3, 7, 10}); QUAL.put(VoiceStudioKeys.MIN7, new int[]{0, 3, 7, 10}); QUAL.put(VoiceStudioKeys.M9, new int[]{0, 3, 7, 10, 14}); QUAL.put(VoiceStudioKeys.M6, new int[]{0, 3, 7, 9});
+        QUAL.put(Keys.DIM, new int[]{0, 3, 6}); QUAL.put(VoiceStudioKeys.DIM7, new int[]{0, 3, 6, 9}); QUAL.put(VoiceStudioKeys.AUG, new int[]{0, 4, 8}); QUAL.put("+", new int[]{0, 4, 8});
+        QUAL.put(VoiceStudioKeys.SUS2, new int[]{0, 2, 7}); QUAL.put(VoiceStudioKeys.SUS4, new int[]{0, 5, 7}); QUAL.put(VoiceStudioKeys.SUS, new int[]{0, 5, 7}); QUAL.put(VoiceStudioKeys.ADD9, new int[]{0, 4, 7, 14}); QUAL.put("7sus4", new int[]{0, 5, 7, 10});
     }
 }

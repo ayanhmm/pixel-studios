@@ -1,5 +1,7 @@
 package pixelstudios.addons.autopilot.tools;
 
+import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.addons.autopilot.ApChat;
 import pixelstudios.addons.autopilot.ApData;
 import pixelstudios.addons.AddOns;
@@ -58,8 +60,8 @@ public final class ApToolOffering {
     static List<Group> loadable(Map<String, Object> settings) {
         Set<String> have = installed();
         List<Group> out = new ArrayList<>();
-        for (Group g : GROUPS) if (!CORE.contains(g.id()) && have.contains(g.id()) && !U.str(U.map(settings.get("permissions")), g.id()).equals("never")
-                && !(U.str(U.map(settings.get("permissions")), g.id()).isEmpty() && g.mode().equals("never"))) out.add(g);
+        for (Group g : GROUPS) if (!CORE.contains(g.id()) && have.contains(g.id()) && !U.str(U.map(settings.get(AutopilotKeys.PERMISSIONS)), g.id()).equals("never")
+                && !(U.str(U.map(settings.get(AutopilotKeys.PERMISSIONS)), g.id()).isEmpty() && g.mode().equals("never"))) out.add(g);
         return out;
     }
 
@@ -75,9 +77,9 @@ public final class ApToolOffering {
         List<String> ok = new ArrayList<>(), bad = new ArrayList<>();
         Set<String> can = new LinkedHashSet<>();
         for (Group g : loadable(s)) can.add(g.id());
-        List<Object> loaded = U.list(ctx.c.get("tool_groups"));
-        for (Object o : U.list(a.get("groups"))) { String g = String.valueOf(o).strip(); if (can.contains(g)) { if (!loaded.contains(g)) loaded.add(g); ok.add(g); } else bad.add(g); }
-        ctx.c.put("tool_groups", new ArrayList<>(loaded));
+        List<Object> loaded = U.list(ctx.c.get(AutopilotKeys.TOOL_GROUPS));
+        for (Object o : U.list(a.get(AutopilotKeys.GROUPS))) { String g = String.valueOf(o).strip(); if (can.contains(g)) { if (!loaded.contains(g)) loaded.add(g); ok.add(g); } else bad.add(g); }
+        ctx.c.put(AutopilotKeys.TOOL_GROUPS, new ArrayList<>(loaded));
         List<String> names = new ArrayList<>();
         for (Tool t : tools()) if (ok.contains(t.group())) names.add(t.name());
         // (2026-12-09) say plainly why a group can't be loaded: its folder isn't installed, the owner switched it off, or no such group
@@ -105,7 +107,7 @@ public final class ApToolOffering {
     /** allowed | ask | never for a tool: its own setting, else its group's. The pause switch makes every tool wait. */
     public static String mode(Map<String, Object> settings, Tool t) {
         if (t == LOAD) return "allowed";
-        Map<String, Object> perm = U.map(settings.get("permissions"));
+        Map<String, Object> perm = U.map(settings.get(AutopilotKeys.PERMISSIONS));
         String own = U.str(perm, "tool:" + t.name());
         String m = List.of("allowed", "ask", "never").contains(own) ? own : U.str(perm, t.group());
         return List.of("allowed", "ask", "never").contains(m) ? m : GROUP_DEFAULTS.getOrDefault(t.group(), "ask");
@@ -121,7 +123,7 @@ public final class ApToolOffering {
             if (mode(settings, t).equals("never")) continue;
             if (loaded != null && t != LOAD && !CORE.contains(t.group()) && !loaded.contains(t.group())) continue;
             if (loaded == null && t == LOAD) continue;
-            out.add(U.obj("name", t.name(), "description", t.description(), "schema", t.schema()));
+            out.add(U.obj(Keys.NAME, t.name(), Keys.DESCRIPTION, t.description(), AutopilotKeys.SCHEMA, t.schema()));
         }
         return out;
     }

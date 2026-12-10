@@ -1,5 +1,6 @@
 package pixelstudios.catalog.validation;
 
+import pixelstudios.util.Keys;
 import pixelstudios.catalog.CatalogNeeds;
 import pixelstudios.catalog.Story;
 import java.util.Map;
@@ -14,8 +15,8 @@ public final class CardValidator {
         if (name.length() > 60) return "Names are at most 60 characters.";
         if (!Story.KINDS.contains(kind)) return "kind must be one of " + Story.KINDS + ".";
         if (notes.length() > 1000) return "Notes are at most 1000 characters.";
-        if (body.containsKey("gen") && body.get("gen") != null) {   // its picture got from a prompt (Generate)
-            String bad = CatalogNeeds.generation.specError(body.get("gen"), "image", kind);
+        if (body.containsKey(Keys.GEN) && body.get(Keys.GEN) != null) {   // its picture got from a prompt (Generate)
+            String bad = CatalogNeeds.generation.specError(body.get(Keys.GEN), "image", kind);
             if (bad != null) return bad;
         }
         return null;

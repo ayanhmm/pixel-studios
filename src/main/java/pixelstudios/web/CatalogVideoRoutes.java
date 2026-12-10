@@ -1,5 +1,6 @@
 package pixelstudios.web;
 
+import pixelstudios.util.Keys;
 import pixelstudios.catalog.api.CatalogVideoService;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
@@ -23,7 +24,7 @@ public final class CatalogVideoRoutes {
         if (parts.size() != 2 || !parts.get(0).equals("videos") || List.of("upload", "commons").contains(parts.get(1))) return null;
         String id = parts.get(1);
         if (q.method().equals("POST")) return service.edit(id, q.body());
-        if (q.method().equals("DELETE")) return service.delete(id, "1".equals(q.query().get("force")));
+        if (q.method().equals("DELETE")) return service.delete(id, "1".equals(q.query().get(Keys.FORCE)));
         return service.unanswered(id);
     }
 }

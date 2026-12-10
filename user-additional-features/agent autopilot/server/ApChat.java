@@ -1,5 +1,7 @@
 package pixelstudios.addons.autopilot;
 
+import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.addons.autopilot.chat.ApWriteDocument;
 import pixelstudios.addons.autopilot.tools.ApResources;
 import pixelstudios.util.U;
@@ -63,7 +65,7 @@ public final class ApChat {
         worker.setDaemon(true);
         worker.start();
         synchronized (ApData.LOCK) {   // chats that were working when the studio stopped
-            for (Map<String, Object> c : list()) if (List.of("working").contains(U.str(c, "state"))) { Map<String, Object> full = chat(U.str(c, "id")); if (full != null) finish(full, "stopped", "The studio restarted: press Continue"); }
+            for (Map<String, Object> c : list()) if (List.of("working").contains(U.str(c, Keys.STATE))) { Map<String, Object> full = chat(U.str(c, Keys.ID)); if (full != null) finish(full, "stopped", "The studio restarted: press Continue"); }
         }
     }
 
@@ -83,8 +85,8 @@ public final class ApChat {
     }
 
     public static void save(Map<String, Object> c) {
-        c.put("updated", U.stamp());
-        ApData.write("chats/" + U.str(c, "id") + ".json", c, false);
+        c.put(Keys.UPDATED, U.stamp());
+        ApData.write("chats/" + U.str(c, Keys.ID) + ".json", c, false);
     }
 
     /** Every chat, newest first, light (no messages). */
@@ -103,18 +105,18 @@ public final class ApChat {
                 Map<String, Object> c = CHATS.containsKey(id) ? CHATS.get(id) : ApData.read("chats/" + f.getFileName());
                 String hit = "";
                 if (!words.isEmpty()) {
-                    StringBuilder all = new StringBuilder(U.str(c, "title")).append('\n');
-                    for (Map<String, Object> l : U.maps(c.get("log"))) all.append(U.str(l, "text")).append(' ').append(U.str(l, "detail")).append('\n');
+                    StringBuilder all = new StringBuilder(U.str(c, Keys.TITLE)).append('\n');
+                    for (Map<String, Object> l : U.maps(c.get(Keys.LOG))) all.append(U.str(l, Keys.TEXT)).append(' ').append(U.str(l, Keys.DETAIL)).append('\n');
                     String low = all.toString().toLowerCase(java.util.Locale.ROOT);
                     if (!words.stream().allMatch(low::contains)) continue;
                     int at = low.indexOf(words.get(0));   // a bit of what matched, for the list
                     hit = all.substring(Math.max(0, at - 30), Math.min(all.length(), at + 70)).replaceAll("\\s+", " ").strip();
                 }
-                out.add(U.obj("id", id, "title", U.str(c, "title"), "state", U.str(c, "state"), "status", U.str(c, "status"), "updated", U.str(c, "updated"), "pinned", U.truthy(c, "pinned"), "hit", hit,
-                        "waiting", !openApprovals(c).isEmpty(), "jobs", U.maps(c.get("page_jobs")).stream().filter(j -> !List.of("done", "failed").contains(U.str(j, "state"))).count()));
+                out.add(U.obj(Keys.ID, id, Keys.TITLE, U.str(c, Keys.TITLE), Keys.STATE, U.str(c, Keys.STATE), Keys.STATUS, U.str(c, Keys.STATUS), Keys.UPDATED, U.str(c, Keys.UPDATED), Keys.PINNED, U.truthy(c, Keys.PINNED), Keys.HIT, hit,
+                        Keys.WAITING, !openApprovals(c).isEmpty(), Keys.JOBS, U.maps(c.get(AutopilotKeys.PAGE_JOBS)).stream().filter(j -> !List.of("done", "failed").contains(U.str(j, Keys.STATE))).count()));
             }
         } catch (IOException e) { System.err.println("Auto-pilot chats: " + e.getMessage()); }
-        out.sort((a, b) -> U.str(b, "updated").compareTo(U.str(a, "updated")));
+        out.sort((a, b) -> U.str(b, Keys.UPDATED).compareTo(U.str(a, Keys.UPDATED)));
         return out;
     }
 
@@ -123,35 +125,35 @@ public final class ApChat {
         Map<String, Object> o = new LinkedHashMap<>();
         for (String k : List.of("id", "title", "state", "status", "created", "updated", "model", "usage", "made", "pinned", "approvals", "page_jobs", "allow", "paid_chat")) if (c.containsKey(k)) o.put(k, c.get(k));
         List<Object> log = new ArrayList<>();
-        for (Map<String, Object> l : U.maps(c.get("log"))) if (U.num(l, "n") > since) log.add(l);
-        o.put("log", log);
-        o.put("log_n", (long) U.num(c, "log_n"));
-        o.put("drafts", new ArrayList<>(U.map(c.get("drafts")).keySet()));
-        o.put("running", running.equals(U.str(c, "id")));
-        o.put("queued", QUEUE.contains(U.str(c, "id")));
+        for (Map<String, Object> l : U.maps(c.get(Keys.LOG))) if (U.num(l, AutopilotKeys.N) > since) log.add(l);
+        o.put(Keys.LOG, log);
+        o.put(AutopilotKeys.LOG_N, (long) U.num(c, AutopilotKeys.LOG_N));
+        o.put(AutopilotKeys.DRAFTS, new ArrayList<>(U.map(c.get(AutopilotKeys.DRAFTS)).keySet()));
+        o.put(AutopilotKeys.RUNNING, running.equals(U.str(c, Keys.ID)));
+        o.put(Keys.QUEUED, QUEUE.contains(U.str(c, Keys.ID)));
         return o;
     }
 
     public static Map<String, Object> log(Map<String, Object> c, String kind, String text, Object... more) {
-        long n = (long) U.num(c, "log_n") + 1;
-        c.put("log_n", n);
-        Map<String, Object> l = U.obj("n", n, "at", U.stamp(), "kind", kind, "text", text);
+        long n = (long) U.num(c, AutopilotKeys.LOG_N) + 1;
+        c.put(AutopilotKeys.LOG_N, n);
+        Map<String, Object> l = U.obj(AutopilotKeys.N, n, Keys.AT, U.stamp(), Keys.KIND, kind, Keys.TEXT, text);
         for (int i = 0; i + 1 < more.length; i += 2) if (more[i + 1] != null) l.put((String) more[i], more[i + 1]);
-        List<Object> all = U.list(c.get("log"));
+        List<Object> all = U.list(c.get(Keys.LOG));
         all.add(l);
-        c.put("log", all);
+        c.put(Keys.LOG, all);
         return l;
     }
 
     public static void finish(Map<String, Object> c, String state, String status) {
-        c.put("state", state);
-        c.put("status", status);
+        c.put(Keys.STATE, state);
+        c.put(Keys.STATUS, status);
         save(c);
     }
 
     public static List<Map<String, Object>> openApprovals(Map<String, Object> c) {
         List<Map<String, Object>> out = new ArrayList<>();
-        for (Map<String, Object> a : U.maps(c.get("approvals"))) if (U.str(a, "state").equals("open")) out.add(a);
+        for (Map<String, Object> a : U.maps(c.get(AutopilotKeys.APPROVALS))) if (U.str(a, Keys.STATE).equals("open")) out.add(a);
         return out;
     }
 
@@ -172,13 +174,13 @@ public final class ApChat {
         /** check: what's wrong with an answer, or null; a bad one goes on to the next model (2026-12-09). */
         public ApLlm.Answer llm(String job, java.util.function.Function<ApLlm.Answer, String> check, ApLlm.Ask ask) {
             capCheck(c);
-            Map<String, Object> s = ApData.settings();
+            ApChoices choices = ApChoices.load();
             String capped = moneyCap(c);   // a spending cap reached: free models and ones on this Mac go on (2026-12-09)
-            if (capped != null && !capped.equals(U.str(c, "cap_noted"))) synchronized (ApData.LOCK) { log(c, "note", capped + " Only free models and ones on this Mac from now on."); c.put("cap_noted", capped); save(c); }
+            if (capped != null && !capped.equals(U.str(c, AutopilotKeys.CAP_NOTED))) synchronized (ApData.LOCK) { log(c, "note", capped + " Only free models and ones on this Mac from now on."); c.put(AutopilotKeys.CAP_NOTED, capped); save(c); }
             long tokens = estimate(ask.system(), ask.messages(), ask.tools());
             ApRouter.Result r = ApRouter.call(job, ask, tokens,
-                    (kind, text) -> { synchronized (ApData.LOCK) { if (kind.equals("served")) c.put("model", text.replaceFirst(" · \\d+ ms$", "")); else log(c, kind, text, "job", job); save(c); } },
-                    p -> paidOk(c), capped != null ? "never" : U.str(s, "paid"), (int) U.num(s, "max_switches"), check);
+                    (kind, text) -> { synchronized (ApData.LOCK) { if (kind.equals("served")) c.put(Keys.MODEL, text.replaceFirst(" · \\d+ ms$", "")); else log(c, kind, text, "job", job); save(c); } },
+                    p -> paidOk(c), capped != null ? "never" : choices.paid(), choices.maxSwitches(), check);
             if ("paid".equals(r.need())) {
                 synchronized (ApData.LOCK) { askPaid(c, r.needPick(), job, tokens, ask.maxTokens()); }
                 throw new Wait("needs a yes for a paid model");
@@ -189,13 +191,13 @@ public final class ApChat {
             return r.answer();
         }
 
-        public Map<String, Object> draft(String id) { return U.map(c.get("drafts")).get(id) == null ? null : U.map(U.map(c.get("drafts")).get(id)); }
+        public Map<String, Object> draft(String id) { return U.map(c.get(AutopilotKeys.DRAFTS)).get(id) == null ? null : U.map(U.map(c.get(AutopilotKeys.DRAFTS)).get(id)); }
 
         public String keepSnapshot(String rid, Map<String, Object> doc) {
             String id = "sn-" + U.hex(3);
-            Map<String, Object> s = U.map(c.get("snapshots"));
-            s.put(id, U.obj("video", rid, "doc", doc, "at", U.stamp()));
-            c.put("snapshots", s);
+            Map<String, Object> s = U.map(c.get(AutopilotKeys.SNAPSHOTS));
+            s.put(id, U.obj(Keys.VIDEO, rid, Keys.DOC, doc, Keys.AT, U.stamp()));
+            c.put(AutopilotKeys.SNAPSHOTS, s);
             return id;
         }
 
@@ -209,7 +211,7 @@ public final class ApChat {
             }
             if (text.length() == 0) return ApTools.Out.err("None of those guides exist. list_guides lists them.");
             ApLlm.Answer a = llm("reading", new ApLlm.Ask("Answer the question from these Pixel Studios guides only. Quote exact field names, routes and values. Say so when the guides don't say.\n" + U.cut(text.toString(), 160_000),
-                    List.of(U.obj("role", "user", "text", question)), List.of(), 4096));
+                    List.of(U.obj(Keys.ROLE, "user", Keys.TEXT, question)), List.of(), 4096));
             return ApTools.Out.ok(a.text());
         }
 
@@ -217,7 +219,7 @@ public final class ApChat {
         public void picture(String url, String caption) { synchronized (ApData.LOCK) { log(c, "picture", caption, "url", url); save(c); } }
 
         public ApTools.Out look(Map<String, Object> image, String question) {
-            ApLlm.Answer a = llm("pictures", new ApLlm.Ask("Describe what you see, plainly and exactly, and answer the question.", List.of(U.obj("role", "user", "text", question, "images", List.of(image))), List.of(), 2048));
+            ApLlm.Answer a = llm("pictures", new ApLlm.Ask("Describe what you see, plainly and exactly, and answer the question.", List.of(U.obj(Keys.ROLE, "user", Keys.TEXT, question, Keys.IMAGES, List.of(image))), List.of(), 2048));
             return ApTools.Out.ok(a.text());
         }
 

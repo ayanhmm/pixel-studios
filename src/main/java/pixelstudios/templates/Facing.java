@@ -1,5 +1,7 @@
 package pixelstudios.templates;
 
+import pixelstudios.templates.api.TemplateKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.store.TemplateData;
 import pixelstudios.store.Records;
 import pixelstudios.store.Store;
@@ -50,8 +52,8 @@ public final class Facing {
 
     /** The faces in force: the scene's layer, else the cast member's. */
     public static String facesOf(Map<String, Object> layer, Map<String, Object> member) {
-        if (layer != null && layer.get("faces") != null) return U.str(layer, "faces");
-        return member == null ? "" : U.str(member, "faces");
+        if (layer != null && layer.get(TemplateKeys.FACES) != null) return U.str(layer, TemplateKeys.FACES);
+        return member == null ? "" : U.str(member, TemplateKeys.FACES);
     }
 
     // ------------------------------------------------------------ the one-time conversion
@@ -60,25 +62,25 @@ public final class Facing {
 
     /** Whether a template's layout arranges the cast itself (Custom: it never turned the second one). */
     static boolean custom(Map<String, Object> tpl, Map<String, Object> clip) {
-        String lay = clip != null && U.truthy(U.map(clip.get("overrides")), "layout") ? U.str(U.map(clip.get("overrides")), "layout") : U.str(U.map(tpl == null ? null : tpl.get("slots")), "layout");
+        String lay = clip != null && U.truthy(U.map(clip.get(Keys.OVERRIDES)), Keys.LAYOUT) ? U.str(U.map(clip.get(Keys.OVERRIDES)), Keys.LAYOUT) : U.str(U.map(tpl == null ? null : tpl.get(Keys.SLOTS)), Keys.LAYOUT);
         Map<String, Object> b = Templates.block(lay);
-        return b != null && "custom".equals(U.str(b, "motion"));
+        return b != null && "custom".equals(U.str(b, Keys.MOTION));
     }
 
     /** A cast's flips made faces, as the old rule showed them (custom: the layout never turned the second one).
      *  True when it changed. */
     static boolean castFaces(Map<String, Object> cast, boolean custom) {
         boolean changed = false;
-        List<Map<String, Object>> cs = U.maps(cast.get("characters"));
+        List<Map<String, Object>> cs = U.maps(cast.get(Keys.CHARACTERS));
         for (int i = 0; i < cs.size(); i++) {
             Map<String, Object> x = cs.get(i);
-            boolean flip = Boolean.TRUE.equals(x.remove("flip"));
+            boolean flip = Boolean.TRUE.equals(x.remove(Keys.FLIP));
             if (flip) changed = true;
-            if (x.containsKey("faces")) continue;
+            if (x.containsKey(TemplateKeys.FACES)) continue;
             boolean was = (i == 1 && !custom) != flip;   // mirrored before
-            if (was) { x.put("faces", "left"); changed = true; }
+            if (was) { x.put(TemplateKeys.FACES, "left"); changed = true; }
         }
-        for (Map<String, Object> it : U.maps(U.map(cast.get("things")).get("items"))) if (it.remove("flip") != null) changed = true;   // (a thing's flip did nothing)
+        for (Map<String, Object> it : U.maps(U.map(cast.get(Keys.THINGS)).get(Keys.ITEMS))) if (it.remove(Keys.FLIP) != null) changed = true;   // (a thing's flip did nothing)
         return changed;
     }
 
@@ -88,33 +90,33 @@ public final class Facing {
         if (Files.exists(marker())) return;
         int templates = 0, scenes = 0;
         for (Map<String, Object> t : new ArrayList<>(TemplateData.MY_TEMPLATES.values())) {
-            Map<String, Object> cast = U.map(t.get("cast"));
-            if (!cast.isEmpty() && castFaces(cast, custom(t, null))) { StoreFiles.writeJson(Templates.templatePath(U.str(t, "id")), t); templates++; }
+            Map<String, Object> cast = U.map(t.get(Keys.CAST));
+            if (!cast.isEmpty() && castFaces(cast, custom(t, null))) { StoreFiles.writeJson(Templates.templatePath(U.str(t, Keys.ID)), t); templates++; }
         }
         for (Map<String, Object> reel : new ArrayList<>(Store.REELS.values())) {
             Map<String, Object> video = Records.effective(Records.project(reel), reel);
-            for (Map<String, Object> c : U.maps(reel.get("clips"))) {
-                String tid = U.truthy(c, "template") ? U.str(c, "template") : U.str(video, "template");
+            for (Map<String, Object> c : U.maps(reel.get(Keys.CLIPS))) {
+                String tid = U.truthy(c, Keys.TEMPLATE) ? U.str(c, Keys.TEMPLATE) : U.str(video, Keys.TEMPLATE);
                 Map<String, Object> t = Templates.rawTemplate(tid);
                 boolean customHere = custom(t, c), changed = false;
-                Map<String, Object> own = U.map(c.get("cast"));
+                Map<String, Object> own = U.map(c.get(Keys.CAST));
                 if (!own.isEmpty() && castFaces(own, customHere)) changed = true;
-                Map<String, Object> cast = !own.isEmpty() ? own : U.map(t == null ? null : t.get("cast"));
-                Map<String, Object> images = U.map(c.get("images"));
-                int n = U.list(images.get("characters")).size();
+                Map<String, Object> cast = !own.isEmpty() ? own : U.map(t == null ? null : t.get(Keys.CAST));
+                Map<String, Object> images = U.map(c.get(Keys.IMAGES));
+                int n = U.list(images.get(Keys.CHARACTERS)).size();
                 if (n >= 2) {   // its second character: the old rule turned it (unless the layout was Custom)
-                    List<Map<String, Object>> cs = U.maps(cast.get("characters"));
-                    Map<String, Object> layers = new LinkedHashMap<>(U.map(images.get("layers"))), ly = new LinkedHashMap<>(U.map(layers.get("characters.1")));
-                    if (!ly.containsKey("faces")) {
+                    List<Map<String, Object>> cs = U.maps(cast.get(Keys.CHARACTERS));
+                    Map<String, Object> layers = new LinkedHashMap<>(U.map(images.get(Keys.LAYERS))), ly = new LinkedHashMap<>(U.map(layers.get("characters.1")));
+                    if (!ly.containsKey(TemplateKeys.FACES)) {
                         boolean customCast = own.isEmpty() ? custom(t, null) : customHere;   // the rule its cast was converted by
-                        boolean left = cs.size() > 1 && "left".equals(U.str(cs.get(1), "faces"));
+                        boolean left = cs.size() > 1 && "left".equals(U.str(cs.get(1), TemplateKeys.FACES));
                         boolean oldFlip = cs.size() > 1 && (left != !customCast);   // its flip before
                         boolean was = !customHere != oldFlip, now = left;   // mirrored before, and as its cast says now
                         if (was != now) {
-                            ly.put("faces", was ? "left" : "as drawn");
+                            ly.put(TemplateKeys.FACES, was ? "left" : "as drawn");
                             layers.put("characters.1", ly);
-                            images.put("layers", layers);
-                            c.put("images", images);
+                            images.put(Keys.LAYERS, layers);
+                            c.put(Keys.IMAGES, images);
                             changed = true;
                         }
                     }

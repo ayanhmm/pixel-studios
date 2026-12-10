@@ -1,5 +1,7 @@
 package pixelstudios.imports;
 
+import pixelstudios.imports.api.ImportKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.http.Internal;
 import pixelstudios.http.Resp;
 import pixelstudios.ai.Generate;
@@ -47,30 +49,30 @@ public final class ProjectImport {
         public Resp go() throws IOException {
             Resp wrong = checkHeader();
             if (wrong != null) return wrong;
-            Map<String, Object> pin = doc.get("project") instanceof Map<?, ?> m ? U.map(m) : null;
+            Map<String, Object> pin = doc.get(Keys.PROJECT) instanceof Map<?, ?> m ? U.map(m) : null;
             if (pin == null) return Resp.err(400, "A project needs its settings in \"project\": {name, site, …} (see the format: /project-format.json).");
             instructions.clear();
             Map<String, Object> pb = ProjectImportSettings.projectBody(this, pin);
-            if (pb == null) return Resp.ok(U.obj("ok", true, "applied", false, "summary", summary, "issues", issues, "blocked", "The project needs a name and a site."));
+            if (pb == null) return Resp.ok(U.obj(Keys.OK, true, ImportKeys.APPLIED, false, Keys.SUMMARY, summary, Keys.ISSUES, issues, Keys.BLOCKED, "The project needs a name and a site."));
             Map<String, Object> standIn = new LinkedHashMap<>(pb);   // the project-to-be its videos are checked against
-            standIn.put("images", new ArrayList<Object>());
+            standIn.put(Keys.IMAGES, new ArrayList<Object>());
             List<Map<String, Object>> images = commonImages(standIn);
-            summary.put("project", U.str(pb, "name"));
-            summary.put("images_added", (long) images.size());
-            summary.put("instructions", (long) instructions.size());
-            summary.put("styles", (long) stylePicks.size());
+            summary.put(Keys.PROJECT, U.str(pb, Keys.NAME));
+            summary.put(ImportKeys.IMAGES_ADDED, (long) images.size());
+            summary.put(Keys.INSTRUCTIONS, (long) instructions.size());
+            summary.put(Keys.STYLES, (long) stylePicks.size());
             List<Map<String, Object>> vdocs = new ArrayList<>();
             long scenes = checkVideos(standIn, vdocs);
-            summary.put("videos", (long) vdocs.size());
-            if (!apply) { summary.put("scenes", scenes); return Resp.ok(U.obj("ok", true, "applied", false, "summary", summary, "issues", issues)); }
+            summary.put(Keys.VIDEOS, (long) vdocs.size());
+            if (!apply) { summary.put(Keys.SCENES, scenes); return Resp.ok(U.obj(Keys.OK, true, ImportKeys.APPLIED, false, Keys.SUMMARY, summary, Keys.ISSUES, issues)); }
             return make(pb, images, vdocs);
         }
 
         /** The document's format (a video's is refused: a 400) and its parts that aren't a project's: notes. */
         Resp checkHeader() {
-            if (doc.containsKey("format") && !FORMAT.equals(doc.get("format"))) {
-                if ("pixel-studios-video".equals(doc.get("format"))) return Resp.err(400, "That's one video, not a project: import it in a video's editor (⤓ Import), or put it in a project's videos list.");
-                note("format", "format", "It says it's “" + doc.get("format") + "”, not a Pixel Studios project (" + FORMAT + "): it's read as one anyway.");
+            if (doc.containsKey(Keys.FORMAT) && !FORMAT.equals(doc.get(Keys.FORMAT))) {
+                if ("pixel-studios-video".equals(doc.get(Keys.FORMAT))) return Resp.err(400, "That's one video, not a project: import it in a video's editor (⤓ Import), or put it in a project's videos list.");
+                note("format", "format", "It says it's “" + doc.get(Keys.FORMAT) + "”, not a Pixel Studios project (" + FORMAT + "): it's read as one anyway.");
             }
             for (String k : doc.keySet()) if (!TOP.contains(k)) note("unknown:" + k, k, "Not a part of a project (project, images, videos), so it's left out.");
             return null;
@@ -80,14 +82,14 @@ public final class ProjectImport {
          *  notes, picture (library id or null), gen?} each, also added to the stand-in project. */
         List<Map<String, Object>> commonImages(Map<String, Object> standIn) {
             List<Map<String, Object>> images = new ArrayList<>();
-            if (doc.get("images") != null && !(doc.get("images") instanceof List)) { note("images", "images", "images must be a list of {name, kind, notes, picture}: left out."); return images; }
-            Map<String, Object> stub = U.obj("id", "new-video", "title", "", "clips", new ArrayList<Object>(), "images", new ArrayList<Object>(), "project", "");
-            ImportRun.Run r = new ImportRun.Run(stub, U.obj("images", doc.get("images")), choices, false, "update", false);
+            if (doc.get(Keys.IMAGES) != null && !(doc.get(Keys.IMAGES) instanceof List)) { note("images", "images", "images must be a list of {name, kind, notes, picture}: left out."); return images; }
+            Map<String, Object> stub = U.obj(Keys.ID, "new-video", Keys.TITLE, "", Keys.CLIPS, new ArrayList<Object>(), Keys.IMAGES, new ArrayList<Object>(), Keys.PROJECT, "");
+            ImportRun.Run r = new ImportRun.Run(stub, U.obj(Keys.IMAGES, doc.get(Keys.IMAGES)), choices, false, "update", false);
             r.project = new LinkedHashMap<>();
             r.prefix = "project.";
             r.wherePrefix = "project → ";
             int i = 0;
-            for (Object o : U.list(doc.get("images"))) {
+            for (Object o : U.list(doc.get(Keys.IMAGES))) {
                 String where = "images[" + i + "]";
                 i++;
                 if (images.size() >= Story.MAX) {   // (code review 2026-12-02 #20c) the check says so, as the import does
@@ -97,7 +99,7 @@ public final class ProjectImport {
                 Map<String, Object> card = commonImage(r, o, where);
                 if (card == null) continue;
                 images.add(card);
-                U.list(standIn.get("images")).add(U.obj("id", "new:" + U.str(card, "name"), "name", card.get("name"), "kind", card.get("kind"), "library", card.get("picture") == null ? "" : card.get("picture")));
+                U.list(standIn.get(Keys.IMAGES)).add(U.obj(Keys.ID, "new:" + U.str(card, Keys.NAME), Keys.NAME, card.get(Keys.NAME), Keys.KIND, card.get(Keys.KIND), Keys.LIBRARY, card.get(Keys.PICTURE) == null ? "" : card.get(Keys.PICTURE)));
             }
             issues.addAll(r.issues);
             return images;
@@ -105,22 +107,22 @@ public final class ProjectImport {
 
         /** One common image, or null when it's left out (no name, or its picture's issue says leave it out). */
         Map<String, Object> commonImage(ImportRun.Run r, Object o, String where) {
-            Map<String, Object> x = o instanceof String str ? U.obj("name", str) : o instanceof Map<?, ?> mm ? U.map(mm) : null;
-            if (x == null || U.str(x, "name").isBlank()) { note("project." + where, "project → " + where, "An image needs a name: left out."); return null; }
-            String name = U.str(x, "name").strip();
+            Map<String, Object> x = o instanceof String str ? U.obj(Keys.NAME, str) : o instanceof Map<?, ?> mm ? U.map(mm) : null;
+            if (x == null || U.str(x, Keys.NAME).isBlank()) { note("project." + where, "project → " + where, "An image needs a name: left out."); return null; }
+            String name = U.str(x, Keys.NAME).strip();
             if (name.length() > 60) name = U.head(name, 60);
-            String kind = Story.KINDS.contains(U.str(x, "kind")) ? U.str(x, "kind") : "character";
-            if (U.truthy(x, "kind") && !Story.KINDS.contains(U.str(x, "kind"))) { note("project." + where + ".kind", "project → " + name, "Its kind isn't character, place or thing: it's a thing."); kind = "thing"; }
-            String notes = U.str(x, "notes");
+            String kind = Story.KINDS.contains(U.str(x, Keys.KIND)) ? U.str(x, Keys.KIND) : "character";
+            if (U.truthy(x, Keys.KIND) && !Story.KINDS.contains(U.str(x, Keys.KIND))) { note("project." + where + ".kind", "project → " + name, "Its kind isn't character, place or thing: it's a thing."); kind = "thing"; }
+            String notes = U.str(x, Keys.NOTES);
             if (notes.length() > 1000) notes = U.head(notes, 1000);
-            String pic = U.truthy(x, "picture") ? ImportFileSteps.picture(r, String.valueOf(x.get("picture")), where + ".picture", name) : null;
+            String pic = U.truthy(x, Keys.PICTURE) ? ImportFileSteps.picture(r, String.valueOf(x.get(Keys.PICTURE)), where + ".picture", name) : null;
             if ("skip-item".equals(pic)) return null;
-            Map<String, Object> card = U.obj("name", name, "kind", kind, "notes", notes, "picture", pic == null || pic.equals("none") ? null : pic);
+            Map<String, Object> card = U.obj(Keys.NAME, name, Keys.KIND, kind, Keys.NOTES, notes, Keys.PICTURE, pic == null || pic.equals("none") ? null : pic);
             String var = pic == null || pic.equals("none") ? "" : ImportPictureSteps.cardVariant(r, x, where, name, pic);   // (2026-12-03) the card's own variant, by name
-            if (!var.isEmpty()) card.put("variant", var);
-            if (x.get("gen") != null) {   // got from a prompt at Compile (Generate), as on a video's cards
-                String bad = Generate.specError(x.get("gen"), "image", kind);
-                if (bad != null) note("project." + where + ".gen", "project → " + name, bad + ": kept without it."); else card.put("gen", x.get("gen"));
+            if (!var.isEmpty()) card.put(Keys.VARIANT, var);
+            if (x.get(Keys.GEN) != null) {   // got from a prompt at Compile (Generate), as on a video's cards
+                String bad = Generate.specError(x.get(Keys.GEN), "image", kind);
+                if (bad != null) note("project." + where + ".gen", "project → " + name, bad + ": kept without it."); else card.put(Keys.GEN, x.get(Keys.GEN));
             }
             return card;
         }
@@ -128,8 +130,8 @@ public final class ProjectImport {
         /** Its videos (at most 200), each a video document; while checking, each is checked against the project-to-be.
          *  The documents go into vdocs; the number of scenes they'd add. */
         long checkVideos(Map<String, Object> standIn, List<Map<String, Object>> vdocs) {
-            List<Object> videos = doc.get("videos") instanceof List<?> l ? new ArrayList<>(l) : new ArrayList<>();
-            if (doc.get("videos") != null && !(doc.get("videos") instanceof List)) note("videos", "videos", "videos must be a list of videos (each in the video format): left out.");
+            List<Object> videos = doc.get(Keys.VIDEOS) instanceof List<?> l ? new ArrayList<>(l) : new ArrayList<>();
+            if (doc.get(Keys.VIDEOS) != null && !(doc.get(Keys.VIDEOS) instanceof List)) note("videos", "videos", "videos must be a list of videos (each in the video format): left out.");
             if (videos.size() > 200) { note("videos.max", "videos", "At most 200 videos at once: the ones after the 200th are left out."); videos = videos.subList(0, 200); }
             long scenes = 0;
             for (int i = 0; i < videos.size(); i++) {
@@ -138,14 +140,14 @@ public final class ProjectImport {
                 vdocs.add(vd);
                 videoAt.add(i);
                 if (apply) continue;
-                Map<String, Object> vstub = U.obj("id", "new-video-" + i, "title", "", "clips", new ArrayList<Object>(), "images", new ArrayList<Object>(), "project", "");
+                Map<String, Object> vstub = U.obj(Keys.ID, "new-video-" + i, Keys.TITLE, "", Keys.CLIPS, new ArrayList<Object>(), Keys.IMAGES, new ArrayList<Object>(), Keys.PROJECT, "");
                 ImportRun.Run vr = new ImportRun.Run(vstub, vd, choices, false, "append", false);
                 vr.project = standIn;
                 vr.prefix = "videos[" + i + "].";
-                vr.wherePrefix = "video " + (i + 1) + (U.truthy(vd, "title") ? " (" + U.str(vd, "title") + ")" : "") + " → ";
+                vr.wherePrefix = "video " + (i + 1) + (U.truthy(vd, Keys.TITLE) ? " (" + U.str(vd, Keys.TITLE) + ")" : "") + " → ";
                 vr.go();
                 issues.addAll(vr.issues);
-                scenes += (long) U.num(vr.summary, "scenes_new");
+                scenes += (long) U.num(vr.summary, ImportKeys.SCENES_NEW);
             }
             return scenes;
         }
@@ -156,14 +158,14 @@ public final class ProjectImport {
         Resp make(Map<String, Object> pb, List<Map<String, Object>> images, List<Map<String, Object>> vdocs) throws IOException {
             Resp made = Internal.call("POST", new LinkedHashMap<>(pb), "projects");
             if (made == null || made.status() != 200) return made == null ? Resp.err(500, "The project couldn't be made.") : made;
-            String pid = U.str(U.map(made.body()), "id");
+            String pid = U.str(U.map(made.body()), Keys.ID);
             makeStyles(pid);
             makeInstructions(pid);
             makeImages(pid, images);
             List<Object> rids = makeVideos(pid, vdocs);
-            summary.put("video_ids", rids);
+            summary.put(ImportKeys.VIDEO_IDS, rids);
             Map<String, Object> project = Store.PROJECTS.get(pid);
-            return Resp.ok(U.obj("ok", true, "applied", true, "summary", summary, "issues", issues, "project", project == null ? U.obj("id", pid) : project));
+            return Resp.ok(U.obj(Keys.OK, true, ImportKeys.APPLIED, true, Keys.SUMMARY, summary, Keys.ISSUES, issues, Keys.PROJECT, project == null ? U.obj(Keys.ID, pid) : project));
         }
 
         /** Its creation style: new styles made first (as your cards), then the picks. */
@@ -173,41 +175,41 @@ public final class ProjectImport {
             for (var e : stylePicks.entrySet()) {
                 String sid = e.getValue() instanceof String x ? x : null;
                 if (sid == null) {
-                    Map<String, Object> body = new LinkedHashMap<>(U.map(e.getValue())); body.put("header", e.getKey()); body.put("by", "import");
+                    Map<String, Object> body = new LinkedHashMap<>(U.map(e.getValue())); body.put(Keys.HEADER, e.getKey()); body.put(Keys.BY, "import");
                     Resp sr = Internal.call("POST", body, "styles");
-                    if (sr != null && sr.status() == 200) sid = U.str(U.map(sr.body()), "id");
+                    if (sr != null && sr.status() == 200) sid = U.str(U.map(sr.body()), Keys.ID);
                     else failed("styles." + e.getKey(), "style under “" + e.getKey() + "”", sr);   // (2026-12-02 #20c)
                 }
                 if (sid != null) picks.put(e.getKey(), sid);
             }
-            if (!picks.isEmpty()) Internal.call("POST", U.obj("id", pid, "styles", picks), "projects");
+            if (!picks.isEmpty()) Internal.call("POST", U.obj(Keys.ID, pid, Keys.STYLES, picks), "projects");
         }
 
         /** Its own user instructions, as cards of this project. */
         void makeInstructions(String pid) throws IOException {
             for (Map<String, Object> ins : instructions) {
-                Map<String, Object> body = new LinkedHashMap<>(ins); body.put("project", pid); body.put("by", "import");
+                Map<String, Object> body = new LinkedHashMap<>(ins); body.put(Keys.PROJECT, pid); body.put(Keys.BY, "import");
                 Resp ir = Internal.call("POST", body, "instructions");
-                if (ir == null || ir.status() != 200) failed("instructions", "instruction “" + U.str(ins, "title") + "”", ir);   // (2026-12-02 #20c)
+                if (ir == null || ir.status() != 200) failed("instructions", "instruction “" + U.str(ins, Keys.TITLE) + "”", ir);   // (2026-12-02 #20c)
             }
         }
 
         /** Its common images, each with its picture. */
         void makeImages(String pid, List<Map<String, Object>> images) throws IOException {
             for (Map<String, Object> im : images) {
-                Resp r = Internal.call("POST", im.get("gen") == null ? U.obj("kind", im.get("kind"), "name", im.get("name"), "notes", im.get("notes"))
-                        : U.obj("kind", im.get("kind"), "name", im.get("name"), "notes", im.get("notes"), "gen", im.get("gen")), "projects", pid, "images");
-                if (r == null || r.status() != 200) { failed("images", "common picture “" + U.str(im, "name") + "”", r); continue; }   // (2026-12-02 #20c)
-                if (im.get("picture") != null) {
-                    Resp pr = Internal.call("POST", im.get("variant") == null ? U.obj("from_image", im.get("picture")) : U.obj("from_image", im.get("picture"), "variant", im.get("variant")), "projects", pid, "images", U.str(U.map(r.body()), "id"), "image");
-                    if (pr == null || pr.status() != 200) failed("images", "the picture of “" + U.str(im, "name") + "”", pr);
+                Resp r = Internal.call("POST", im.get(Keys.GEN) == null ? U.obj(Keys.KIND, im.get(Keys.KIND), Keys.NAME, im.get(Keys.NAME), Keys.NOTES, im.get(Keys.NOTES))
+                        : U.obj(Keys.KIND, im.get(Keys.KIND), Keys.NAME, im.get(Keys.NAME), Keys.NOTES, im.get(Keys.NOTES), Keys.GEN, im.get(Keys.GEN)), "projects", pid, "images");
+                if (r == null || r.status() != 200) { failed("images", "common picture “" + U.str(im, Keys.NAME) + "”", r); continue; }   // (2026-12-02 #20c)
+                if (im.get(Keys.PICTURE) != null) {
+                    Resp pr = Internal.call("POST", im.get(Keys.VARIANT) == null ? U.obj(Keys.FROM_IMAGE, im.get(Keys.PICTURE)) : U.obj(Keys.FROM_IMAGE, im.get(Keys.PICTURE), Keys.VARIANT, im.get(Keys.VARIANT)), "projects", pid, "images", U.str(U.map(r.body()), Keys.ID), "image");
+                    if (pr == null || pr.status() != 200) failed("images", "the picture of “" + U.str(im, Keys.NAME) + "”", pr);
                 }
             }
         }
 
         /** Something the import couldn't save, kept as an issue (as a video that couldn't be made is). */
         void failed(String where, String what, Resp r) {
-            note(where + ".apply", what, "Couldn't be saved: " + (r == null ? "no answer" : U.map(r.body()).get("error")));
+            note(where + ".apply", what, "Couldn't be saved: " + (r == null ? "no answer" : U.map(r.body()).get(Keys.ERROR)));
         }
 
         /** Each video made in the project, then filled by an import of its document; their ids. What couldn't be
@@ -217,18 +219,18 @@ public final class ProjectImport {
             for (int k = 0; k < vdocs.size(); k++) {
                 Map<String, Object> vd = vdocs.get(k);
                 int i = k < videoAt.size() ? videoAt.get(k) : k;   // its place in the document, as the check named it
-                String title = U.truthy(vd, "title") && U.str(vd, "title").length() <= ProjectValidator.MAX_TITLE ? U.str(vd, "title").strip() : "Video " + (i + 1);
-                String stage = "script".equals(vd.get("stage")) ? "script" : "making";
-                Resp nr = Internal.call("POST", U.obj("project_id", pid, "title", title, "stage", stage, "prompts", new ArrayList<Object>()), "reels");
-                if (nr == null || nr.status() != 200) { note("videos[" + i + "].apply", "video " + (i + 1), "Couldn't be made: " + (nr == null ? "no answer" : U.map(nr.body()).get("error"))); continue; }
-                String rid = U.str(U.map(nr.body()), "id");
+                String title = U.truthy(vd, Keys.TITLE) && U.str(vd, Keys.TITLE).length() <= ProjectValidator.MAX_TITLE ? U.str(vd, Keys.TITLE).strip() : "Video " + (i + 1);
+                String stage = "script".equals(vd.get(Keys.STAGE)) ? "script" : "making";
+                Resp nr = Internal.call("POST", U.obj(Keys.PROJECT_ID, pid, Keys.TITLE, title, Keys.STAGE, stage, Keys.PROMPTS, new ArrayList<Object>()), "reels");
+                if (nr == null || nr.status() != 200) { note("videos[" + i + "].apply", "video " + (i + 1), "Couldn't be made: " + (nr == null ? "no answer" : U.map(nr.body()).get(Keys.ERROR))); continue; }
+                String rid = U.str(U.map(nr.body()), Keys.ID);
                 rids.add(rid);
                 Map<String, Object> reel = Store.REELS.get(rid);
                 ImportRun.Run vr = new ImportRun.Run(reel, vd, choices, true, "append", false);
                 vr.prefix = "videos[" + i + "].";
                 vr.wherePrefix = "video " + (i + 1) + " → ";
                 vr.go();
-                for (Object o : vr.issues) if (U.str(U.map(o), "id").contains("apply:")) issues.add(o);
+                for (Object o : vr.issues) if (U.str(U.map(o), Keys.ID).contains("apply:")) issues.add(o);
             }
             return rids;
         }

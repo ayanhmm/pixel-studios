@@ -1,5 +1,7 @@
 package pixelstudios.addons.voicestudio;
 
+import pixelstudios.addons.voicestudio.api.VoiceStudioKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.util.Probe;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
@@ -64,12 +66,12 @@ final class SoundRecipes {
         only(in, List.of("length", "reverb", "seed", "layers"), "A recipe");
         double length = num(in, "length", 0.1, 10, 2), reverb = num(in, "reverb", 0, 60, 0);
         long seed;
-        if (in.get("seed") == null) seed = new Random().nextInt(Integer.MAX_VALUE);
+        if (in.get(VoiceStudioKeys.SEED) == null) seed = new Random().nextInt(Integer.MAX_VALUE);
         else {
-            if (!(in.get("seed") instanceof Number n) || n.doubleValue() < 0 || n.doubleValue() > Integer.MAX_VALUE || n.doubleValue() != Math.rint(n.doubleValue())) throw new IllegalArgumentException("seed is a whole number, 0 to 2147483647");
+            if (!(in.get(VoiceStudioKeys.SEED) instanceof Number n) || n.doubleValue() < 0 || n.doubleValue() > Integer.MAX_VALUE || n.doubleValue() != Math.rint(n.doubleValue())) throw new IllegalArgumentException("seed is a whole number, 0 to 2147483647");
             seed = n.longValue();
         }
-        if (!(in.get("layers") instanceof List<?> ls) || ls.isEmpty() || ls.size() > MAX_LAYERS) throw new IllegalArgumentException("A recipe has 1 to " + MAX_LAYERS + " layers.");
+        if (!(in.get(Keys.LAYERS) instanceof List<?> ls) || ls.isEmpty() || ls.size() > MAX_LAYERS) throw new IllegalArgumentException("A recipe has 1 to " + MAX_LAYERS + " layers.");
         List<Object> layers = new ArrayList<>();
         int n = 0;
         for (Object o : ls) {
@@ -78,48 +80,48 @@ final class SoundRecipes {
             try { layers.add(layer(U.map(m), length)); }
             catch (IllegalArgumentException e) { throw new IllegalArgumentException("layer " + n + ": " + e.getMessage()); }
         }
-        return U.obj("length", round(length), "reverb", round(reverb), "seed", seed, "layers", layers);
+        return U.obj(Keys.LENGTH, round(length), Keys.REVERB, round(reverb), VoiceStudioKeys.SEED, seed, Keys.LAYERS, layers);
     }
 
     private static double round(double v) { return Math.round(v * 1000) / 1000.0; }
 
     private static Map<String, Object> layer(Map<String, Object> l, double length) {
         only(l, LAYER_KEYS, "A layer");
-        String src = l.get("source") == null ? "sine" : String.valueOf(l.get("source"));
+        String src = l.get(Keys.SOURCE) == null ? "sine" : String.valueOf(l.get(Keys.SOURCE));
         if (!SOURCES.contains(src)) throw new IllegalArgumentException("source is " + String.join(", ", SOURCES));
-        Map<String, Object> o = U.obj("source", src);
-        o.put("freq", round(num(l, "freq", 20, 12000, 440)));
-        if (l.get("freq_end") != null) o.put("freq_end", round(num(l, "freq_end", 20, 12000, 440)));
-        o.put("harmonics", (long) num(l, "harmonics", 1, 8, 1));
-        if (l.get("wobble_rate") != null) o.put("wobble_rate", round(num(l, "wobble_rate", 0.1, 30, 5)));
-        o.put("wobble_depth", round(num(l, "wobble_depth", 0, 50, 0)));
+        Map<String, Object> o = U.obj(Keys.SOURCE, src);
+        o.put(VoiceStudioKeys.FREQ, round(num(l, "freq", 20, 12000, 440)));
+        if (l.get(VoiceStudioKeys.FREQ_END) != null) o.put(VoiceStudioKeys.FREQ_END, round(num(l, "freq_end", 20, 12000, 440)));
+        o.put(VoiceStudioKeys.HARMONICS, (long) num(l, "harmonics", 1, 8, 1));
+        if (l.get(VoiceStudioKeys.WOBBLE_RATE) != null) o.put(VoiceStudioKeys.WOBBLE_RATE, round(num(l, "wobble_rate", 0.1, 30, 5)));
+        o.put(VoiceStudioKeys.WOBBLE_DEPTH, round(num(l, "wobble_depth", 0, 50, 0)));
         double start = num(l, "start", 0, length, 0);
-        o.put("start", round(start));
-        if (l.get("dur") != null) o.put("dur", round(num(l, "dur", 0.01, 10, length - start)));
-        o.put("attack", round(num(l, "attack", 0, 5, 0.005)));
-        o.put("hold", round(num(l, "hold", 0, 10, 0)));
-        o.put("decay", round(num(l, "decay", 0.01, 10, 0.3)));
-        o.put("release", round(num(l, "release", 0, 5, 0.02)));
-        o.put("gain", round(num(l, "gain", 0, 100, 80)));
+        o.put(Keys.START, round(start));
+        if (l.get(VoiceStudioKeys.DUR) != null) o.put(VoiceStudioKeys.DUR, round(num(l, "dur", 0.01, 10, length - start)));
+        o.put(VoiceStudioKeys.ATTACK, round(num(l, "attack", 0, 5, 0.005)));
+        o.put(Keys.HOLD, round(num(l, "hold", 0, 10, 0)));
+        o.put(VoiceStudioKeys.DECAY, round(num(l, "decay", 0.01, 10, 0.3)));
+        o.put(VoiceStudioKeys.RELEASE, round(num(l, "release", 0, 5, 0.02)));
+        o.put(VoiceStudioKeys.GAIN, round(num(l, "gain", 0, 100, 80)));
         Map<String, Object> f = group(l, "filter");
         if (f != null) {
             only(f, List.of("type", "freq", "freq_end", "q"), "A filter");
-            String t = String.valueOf(f.get("type"));
+            String t = String.valueOf(f.get(Keys.TYPE));
             if (!FILTERS.contains(t)) throw new IllegalArgumentException("filter type is " + String.join(", ", FILTERS));
-            Map<String, Object> g = U.obj("type", t, "freq", round(num(f, "freq", 20, 16000, 1000)));
-            if (f.get("freq_end") != null) g.put("freq_end", round(num(f, "freq_end", 20, 16000, 1000)));
-            g.put("q", round(num(f, "q", 0.3, 12, 0.8)));
-            o.put("filter", g);
+            Map<String, Object> g = U.obj(Keys.TYPE, t, VoiceStudioKeys.FREQ, round(num(f, "freq", 20, 16000, 1000)));
+            if (f.get(VoiceStudioKeys.FREQ_END) != null) g.put(VoiceStudioKeys.FREQ_END, round(num(f, "freq_end", 20, 16000, 1000)));
+            g.put(Keys.Q, round(num(f, "q", 0.3, 12, 0.8)));
+            o.put(VoiceStudioKeys.FILTER, g);
         }
         Map<String, Object> e = group(l, "echo");
         if (e != null) {
             only(e, List.of("delay", "feedback"), "An echo");
-            o.put("echo", U.obj("delay", round(num(e, "delay", 0.02, 1, 0.2)), "feedback", round(num(e, "feedback", 0, 0.85, 0.4))));
+            o.put(VoiceStudioKeys.ECHO, U.obj(Keys.DELAY, round(num(e, "delay", 0.02, 1, 0.2)), VoiceStudioKeys.FEEDBACK, round(num(e, "feedback", 0, 0.85, 0.4))));
         }
         Map<String, Object> r = group(l, "repeat");
         if (r != null) {
             only(r, List.of("count", "every"), "A repeat");
-            o.put("repeat", U.obj("count", (long) num(r, "count", 2, 8, 2), "every", round(num(r, "every", 0.02, 5, 0.3))));
+            o.put(VoiceStudioKeys.REPEAT, U.obj(Keys.COUNT, (long) num(r, "count", 2, 8, 2), Keys.EVERY, round(num(r, "every", 0.02, 5, 0.3))));
         }
         return o;
     }
@@ -134,24 +136,24 @@ final class SoundRecipes {
             if (!q.method().equals("POST")) return null;
             switch (p.get(2)) {
                 case "render": {
-                    Map<String, Object> r = recipe(U.map(q.body().get("recipe")));
+                    Map<String, Object> r = recipe(U.map(q.body().get(Keys.RECIPE)));
                     Path out = render(r);
-                    return Resp.ok(U.obj("url", VoiceStudio.url(out), "duration", Probe.duration(out), "recipe", r));
+                    return Resp.ok(U.obj(Keys.URL, VoiceStudio.url(out), Keys.DURATION, Probe.duration(out), Keys.RECIPE, r));
                 }
                 case "save": {
-                    String name = U.str(q.body(), "name").strip();
+                    String name = U.str(q.body(), Keys.NAME).strip();
                     if (name.isEmpty() || name.length() > 80) return Resp.err(400, "Give it a name of at most 80 characters.");
-                    List<Object> tags = MediaDetails.tags(q.body().get("tags"));
+                    List<Object> tags = MediaDetails.tags(q.body().get(Keys.TAGS));
                     if (tags == null) return Resp.err(400, MediaDetails.TAGS_ERROR);
-                    Map<String, Object> r = recipe(U.map(q.body().get("recipe")));
+                    Map<String, Object> r = recipe(U.map(q.body().get(Keys.RECIPE)));
                     List<Object> all = new ArrayList<>(List.of("sound effect", "made from a recipe"));
                     for (Object t : tags) if (!all.contains(t) && all.size() < 12) all.add(t);
                     Path out = render(r);
                     synchronized (Store.LOCK) {
-                        Map<String, Object> a = MediaStore.keepAudio(out, name, "effect", all, "Made in the voice studio from a recipe of " + ((List<?>) r.get("layers")).size() + " layers");
-                        a.put("recipe", r);
+                        Map<String, Object> a = MediaStore.keepAudio(out, name, "effect", all, "Made in the voice studio from a recipe of " + ((List<?>) r.get(Keys.LAYERS)).size() + " layers");
+                        a.put(Keys.RECIPE, r);
                         MediaStore.saveAudio(a);
-                        return Resp.ok(U.obj("audio", Library.audioOut(a)));
+                        return Resp.ok(U.obj(Keys.AUDIO, Library.audioOut(a)));
                     }
                 }
                 default: return null;
@@ -162,9 +164,9 @@ final class SoundRecipes {
 
     static Map<String, Object> catalog() {
         List<Object> out = new ArrayList<>();
-        for (Map<String, Object> s : SoundStarters.STARTERS) out.add(U.obj("id", s.get("id"), "name", s.get("name"), "about", s.get("about"), "recipe", recipe(U.map(s.get("recipe")))));
-        return U.obj("starters", out, "sources", new ArrayList<Object>(SOURCES), "filters", new ArrayList<Object>(FILTERS),
-                "limits", U.obj("length", List.of(0.1, 10), "layers", MAX_LAYERS));
+        for (Map<String, Object> s : SoundStarters.STARTERS) out.add(U.obj(Keys.ID, s.get(Keys.ID), Keys.NAME, s.get(Keys.NAME), VoiceStudioKeys.ABOUT, s.get(VoiceStudioKeys.ABOUT), Keys.RECIPE, recipe(U.map(s.get(Keys.RECIPE)))));
+        return U.obj(VoiceStudioKeys.STARTERS, out, VoiceStudioKeys.SOURCES, new ArrayList<Object>(SOURCES), VoiceStudioKeys.FILTERS, new ArrayList<Object>(FILTERS),
+                VoiceStudioKeys.LIMITS, U.obj(Keys.LENGTH, List.of(0.1, 10), Keys.LAYERS, MAX_LAYERS));
     }
 
     // ------------------------------------------------------------ the sound
@@ -175,15 +177,15 @@ final class SoundRecipes {
 
     /** One layer drawn into its own buffer (its echo tail included), starting at 0. */
     private static float[] layer(Map<String, Object> l, double lengthSec, Random rnd) {
-        String src = String.valueOf(l.get("source"));
-        double start = dbl(l, "start"), dur = l.get("dur") != null ? dbl(l, "dur") : lengthSec - start;
+        String src = String.valueOf(l.get(Keys.SOURCE));
+        double start = dbl(l, "start"), dur = l.get(VoiceStudioKeys.DUR) != null ? dbl(l, "dur") : lengthSec - start;
         dur = Math.max(0.01, Math.min(dur, lengthSec - start));
-        Map<String, Object> echo = l.get("echo") == null ? null : U.map(l.get("echo"));
+        Map<String, Object> echo = l.get(VoiceStudioKeys.ECHO) == null ? null : U.map(l.get(VoiceStudioKeys.ECHO));
         double tail = 0;
         if (echo != null && dbl(echo, "feedback") > 0) tail = Math.min(3, dbl(echo, "delay") * Math.ceil(Math.log(0.01) / Math.log(dbl(echo, "feedback"))));
         int len = (int) Math.round(dur * SR), total = len + (int) Math.round(tail * SR);
         float[] x = new float[total];
-        double f0 = dbl(l, "freq"), f1 = l.get("freq_end") != null ? dbl(l, "freq_end") : f0, wr = l.get("wobble_rate") != null ? dbl(l, "wobble_rate") : 0, wd = dbl(l, "wobble_depth") / 100;
+        double f0 = dbl(l, "freq"), f1 = l.get(VoiceStudioKeys.FREQ_END) != null ? dbl(l, "freq_end") : f0, wr = l.get(VoiceStudioKeys.WOBBLE_RATE) != null ? dbl(l, "wobble_rate") : 0, wd = dbl(l, "wobble_depth") / 100;
         double atk = dbl(l, "attack"), hold = dbl(l, "hold"), dec = dbl(l, "decay"), rel = dbl(l, "release"), gain = dbl(l, "gain") / 100;
         int harm = (int) dbl(l, "harmonics");
         double hsum = 0;
@@ -212,7 +214,7 @@ final class SoundRecipes {
             if (rel > 0) e *= Math.min(1, (dur - t) / rel);
             x[i] = (float) (s * e * gain);
         }
-        if (l.get("filter") != null) filter(x, len, U.map(l.get("filter")), dur);
+        if (l.get(VoiceStudioKeys.FILTER) != null) filter(x, len, U.map(l.get(VoiceStudioKeys.FILTER)), dur);
         if (echo != null && dbl(echo, "feedback") > 0) {
             int d = Math.max(1, (int) Math.round(dbl(echo, "delay") * SR));
             double fb = dbl(echo, "feedback");
@@ -223,8 +225,8 @@ final class SoundRecipes {
 
     /** A swept low-, high- or band-pass (a biquad whose cutoff is recomputed every 32 samples, gliding from freq to freq_end). */
     private static void filter(float[] x, int len, Map<String, Object> f, double dur) {
-        String type = String.valueOf(f.get("type"));
-        double c0 = dbl(f, "freq"), c1 = f.get("freq_end") != null ? dbl(f, "freq_end") : c0, q = dbl(f, "q");
+        String type = String.valueOf(f.get(Keys.TYPE));
+        double c0 = dbl(f, "freq"), c1 = f.get(VoiceStudioKeys.FREQ_END) != null ? dbl(f, "freq_end") : c0, q = dbl(f, "q");
         double x1 = 0, x2 = 0, y1 = 0, y2 = 0, a0 = 1, a1 = 0, a2 = 0, b0 = 1, b1 = 0, b2 = 0;
         for (int i = 0; i < len; i++) {
             if (i % 32 == 0) {
@@ -245,14 +247,14 @@ final class SoundRecipes {
     /** The recipe rendered into a new 48 kHz mono WAV in the studio's working folder (16 bit, its peak at -3 dB). */
     static Path render(Map<String, Object> r) throws IOException {
         double length = dbl(r, "length");
-        long seed = ((Number) r.get("seed")).longValue();
+        long seed = ((Number) r.get(VoiceStudioKeys.SEED)).longValue();
         float[] mix = new float[(int) Math.round(length * SR)];
         int idx = 0;
-        for (Object o : (List<?>) r.get("layers")) {
+        for (Object o : (List<?>) r.get(Keys.LAYERS)) {
             Map<String, Object> l = U.map(o);
             float[] x = layer(l, length, new Random(seed * 131 + idx++));
-            int count = l.get("repeat") == null ? 1 : (int) dbl(U.map(l.get("repeat")), "count");
-            double every = l.get("repeat") == null ? 0 : dbl(U.map(l.get("repeat")), "every");
+            int count = l.get(VoiceStudioKeys.REPEAT) == null ? 1 : (int) dbl(U.map(l.get(VoiceStudioKeys.REPEAT)), "count");
+            double every = l.get(VoiceStudioKeys.REPEAT) == null ? 0 : dbl(U.map(l.get(VoiceStudioKeys.REPEAT)), "every");
             for (int k = 0; k < count; k++) {
                 int s0 = (int) Math.round((dbl(l, "start") + k * every) * SR);
                 for (int i = 0; i < x.length && s0 + i < mix.length; i++) mix[s0 + i] += x[i];

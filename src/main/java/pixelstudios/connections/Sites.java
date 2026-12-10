@@ -1,5 +1,7 @@
 package pixelstudios.connections;
 
+import pixelstudios.connections.api.ConnectionKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.store.dao.SiteDao;
 import pixelstudios.store.SiteData;
 import pixelstudios.addons.AddOns;
@@ -44,10 +46,10 @@ public final class Sites {
 
     /** The limit that applies: {count, per, note?}; count 0 = none. */
     public static Map<String, Object> limit(String id) {
-        Map<String, Object> own = U.map(U.map(Store.SITE_SETTINGS.get(id)).get("limit"));
+        Map<String, Object> own = SiteSettings.limit(id);
         if (!own.isEmpty()) return own;
         Map<String, Object> d = U.map(limitDefaults().get(id));
-        return d.isEmpty() ? U.obj("count", 0L, "per", "day") : d;
+        return d.isEmpty() ? U.obj(Keys.COUNT, 0L, ConnectionKeys.PER, "day") : d;
     }
 
     /** When the current period began (epoch seconds): the last hour, today, the last 7 days, this month. */
@@ -65,7 +67,7 @@ public final class Sites {
     public static long used(String id, String per) {
         double from = periodStart(per);
         long n = 0;
-        for (Object t : U.list(U.map(Store.SITE_USAGE.get(id)).get("times"))) if (t instanceof Number x && x.doubleValue() >= from) n++;
+        for (Object t : U.list(U.map(Store.SITE_USAGE.get(id)).get(Keys.TIMES))) if (t instanceof Number x && x.doubleValue() >= from) n++;
         return n;
     }
 
@@ -74,10 +76,10 @@ public final class Sites {
         if (id == null || id.isEmpty()) return;
         double now = U.now();
         List<Object> times = new ArrayList<>();
-        for (Object t : U.list(U.map(Store.SITE_USAGE.get(id)).get("times"))) if (t instanceof Number x && x.doubleValue() > now - 32 * 86400) times.add(t);
+        for (Object t : U.list(U.map(Store.SITE_USAGE.get(id)).get(Keys.TIMES))) if (t instanceof Number x && x.doubleValue() > now - 32 * 86400) times.add(t);
         if (add > 0) times.add(Math.floor(now));
         else if (add < 0 && !times.isEmpty()) times.remove(times.size() - 1);
-        Map<String, Object> u = U.obj("site", id, "times", times);
+        Map<String, Object> u = U.obj(Keys.SITE, id, Keys.TIMES, times);
         Store.SITE_USAGE.put(id, u);
         StoreFiles.writeJson(usagePath(id), u);
     }
@@ -85,15 +87,15 @@ public final class Sites {
     /** The owner says how many they've used in the current period (made elsewhere, or before the studio counted):
      *  the count is set to n, newest uses taken off or uses added now. Call under the lock. */
     public static void setUsed(String id, long n) {
-        String per = U.str(limit(id), "per").isEmpty() ? "day" : U.str(limit(id), "per");
+        String per = U.str(limit(id), ConnectionKeys.PER).isEmpty() ? "day" : U.str(limit(id), ConnectionKeys.PER);
         double from = periodStart(per), now = Math.floor(U.now());
         List<Object> old = new ArrayList<>(), in = new ArrayList<>();
-        for (Object t : U.list(U.map(Store.SITE_USAGE.get(id)).get("times")))
+        for (Object t : U.list(U.map(Store.SITE_USAGE.get(id)).get(Keys.TIMES)))
             if (t instanceof Number x) { if (x.doubleValue() >= from) in.add(t); else if (x.doubleValue() > now - 32 * 86400) old.add(t); }
         while (in.size() > n) in.remove(in.size() - 1);
         while (in.size() < n) in.add(now);
         old.addAll(in);
-        Map<String, Object> u = U.obj("site", id, "times", old);
+        Map<String, Object> u = U.obj(Keys.SITE, id, Keys.TIMES, old);
         Store.SITE_USAGE.put(id, u);
         StoreFiles.writeJson(usagePath(id), u);
     }
@@ -110,7 +112,7 @@ public final class Sites {
                     StringBuilder sig = new StringBuilder();
                     synchronized (Store.LOCK) {
                         for (String id : SiteData.allSites().keySet()) {
-                            String per = U.str(limit(id), "per");
+                            String per = U.str(limit(id), ConnectionKeys.PER);
                             sig.append(id).append(':').append(used(id, per.isEmpty() ? "day" : per)).append(';');
                         }
                     }
@@ -125,21 +127,21 @@ public final class Sites {
     /** What /state shows for a site: limit, used, icon. */
     public static void addOut(String id, Map<String, Object> o) {
         Map<String, Object> l = limit(id);
-        o.put("limit", l);
-        o.put("limit_default", limitDefaults().containsKey(id) ? limitDefaults().get(id) : U.obj("count", 0L, "per", "day"));
-        o.put("limit_own", !U.map(U.map(Store.SITE_SETTINGS.get(id)).get("limit")).isEmpty());
-        o.put("used", used(id, U.str(l, "per").isEmpty() ? "day" : U.str(l, "per")));
-        String own = U.str(U.map(Store.SITE_SETTINGS.get(id)), "icon");
-        o.put("icon", !own.isEmpty() && Files.isRegularFile(Config.UD.resolve(own)) ? "/user-data/" + own
+        o.put(ConnectionKeys.LIMIT, l);
+        o.put(ConnectionKeys.LIMIT_DEFAULT, limitDefaults().containsKey(id) ? limitDefaults().get(id) : U.obj(Keys.COUNT, 0L, ConnectionKeys.PER, "day"));
+        o.put(ConnectionKeys.LIMIT_OWN, !SiteSettings.limit(id).isEmpty());
+        o.put(Keys.USED, used(id, U.str(l, ConnectionKeys.PER).isEmpty() ? "day" : U.str(l, ConnectionKeys.PER)));
+        String own = SiteSettings.icon(id);
+        o.put(Keys.ICON, !own.isEmpty() && Files.isRegularFile(Config.UD.resolve(own)) ? "/user-data/" + own
                 : Files.isRegularFile(Config.STATIC.resolve("site-logos").resolve(id + ".png")) ? "/site-logos/" + id + ".png" : AddOns.logo(id));
-        o.put("icon_own", !own.isEmpty());
-        Object t = U.map(Store.SITE_SETTINGS.get(id)).get("last_test");
-        if (t != null) o.put("last_test", t);
+        o.put(ConnectionKeys.ICON_OWN, !own.isEmpty());
+        Object t = SiteSettings.lastTest(id);
+        if (t != null) o.put(Keys.LAST_TEST, t);
     }
 
     /** Writes the owner's own settings of a site. */
     public static void saveSettings(String id, Map<String, Object> s) {
-        s.put("site", id);
+        s.put(Keys.SITE, id);
         Store.SITE_SETTINGS.put(id, s);
         StoreFiles.writeJson(settingsPath(id), s);
     }

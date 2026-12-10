@@ -1,5 +1,6 @@
 package pixelstudios.addons.autopilot;
 
+import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.autopilot.chat.ApPageJobs;
@@ -22,5 +23,5 @@ public final class AgentAutopilotAddOn implements AddOns.Server {
     @Override public void start() { ApChat.start(); if (!ApPageJobs.waitingJobs().isEmpty()) ApPageRunner.wake(); }
 
     /** How many scripts wait for review (the left menu's count). */
-    @Override public Map<String, Object> config() { return U.obj("agent_scripts", (long) AgentScripts.count()); }
+    @Override public Map<String, Object> config() { return U.obj(AutopilotKeys.AGENT_SCRIPTS, (long) AgentScripts.count()); }
 }

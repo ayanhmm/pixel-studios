@@ -1,5 +1,6 @@
 package pixelstudios.catalog;
 
+import pixelstudios.util.Keys;
 import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.catalog.MediaStore;
 import pixelstudios.store.Store;
@@ -43,7 +44,7 @@ public final class Transparency {
     /** Records on a picture's record whether this saved file is see-through (left unsaid when that isn't known). */
     public static void note(Map<String, Object> e, Path file) {
         Boolean bare = ofFile(file);
-        if (bare != null) e.put("transparent", bare);
+        if (bare != null) e.put(Keys.TRANSPARENT, bare);
     }
 
     static Path cachePath() { return CatalogDao.catalogFile("transparency.json"); }
@@ -51,7 +52,7 @@ public final class Transparency {
     private static synchronized Map<String, Object> cache() {
         if (cache == null) {
             cache = StoreFiles.readJson(cachePath(), new LinkedHashMap<>());   // unreadable: start afresh
-            cache.remove("_v"); cache.remove("_at");
+            cache.remove(Keys._V); cache.remove(Keys._AT);
         }
         return cache;
     }
@@ -158,7 +159,7 @@ public final class Transparency {
             Item it = itemOf.apply(x);
             Boolean t = byType(it.type());
             if (t == null) t = cached(it.key());
-            x.put("transparent", t);
+            x.put(Keys.TRANSPARENT, t);
             if (t == null && check) { todo.add(x); items.add(it); }
         }
         if (todo.isEmpty()) return;
@@ -177,7 +178,7 @@ public final class Transparency {
             Boolean t = null;
             try { t = fs.get(i).get(Math.max(1, until - System.currentTimeMillis()), TimeUnit.MILLISECONDS); }
             catch (Exception e) { fs.get(i).cancel(true); }
-            todo.get(i).put("transparent", t);
+            todo.get(i).put(Keys.TRANSPARENT, t);
             if (t != null) found.put(items.get(i).key(), t);
         }
         pool.shutdownNow();
@@ -188,18 +189,18 @@ public final class Transparency {
     public static void start() {
         Thread t = new Thread(() -> {
             List<Map<String, Object>> todo = new ArrayList<>();
-            synchronized (Store.LOCK) { for (Map<String, Object> x : Store.IMAGES.values()) if (!x.containsKey("transparent")) todo.add(x); }
+            synchronized (Store.LOCK) { for (Map<String, Object> x : Store.IMAGES.values()) if (!x.containsKey(Keys.TRANSPARENT)) todo.add(x); }
             if (todo.isEmpty()) return;
             Map<String, Boolean> got = new LinkedHashMap<>();
             for (Map<String, Object> x : todo) {
-                Boolean v = U.truthy(x, "lottie") ? Boolean.TRUE : ofFile(Config.UD.resolve(U.str(x, "file")));
-                if (v != null) got.put(U.str(x, "id"), v);
+                Boolean v = U.truthy(x, Keys.LOTTIE) ? Boolean.TRUE : ofFile(Config.UD.resolve(U.str(x, Keys.FILE)));
+                if (v != null) got.put(U.str(x, Keys.ID), v);
             }
             synchronized (Store.LOCK) {
                 for (var e : got.entrySet()) {
                     Map<String, Object> x = Store.IMAGES.get(e.getKey());
-                    if (x == null || x.containsKey("transparent")) continue;
-                    x.put("transparent", e.getValue());
+                    if (x == null || x.containsKey(Keys.TRANSPARENT)) continue;
+                    x.put(Keys.TRANSPARENT, e.getValue());
                     MediaStore.saveImage(x);
                 }
                 MediaStore.writeIndex();

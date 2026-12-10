@@ -1,5 +1,6 @@
 package pixelstudios.projects;
 
+import pixelstudios.util.Keys;
 import pixelstudios.store.dao.VideoDao;
 import pixelstudios.catalog.Story;
 import pixelstudios.catalog.Images;
@@ -31,8 +32,8 @@ public final class ToProject {
     public static final int MAX_ELEMENTS = 40;   // Components → BG Elements (the page's MAX_COMP_ELEMENTS)
 
     public static String nameOf(Map<String, Object> x, String kind) {
-        String n = U.str(x, "name").strip();
-        if (n.isEmpty() && kind.equals("elements")) n = U.str(x, "element");
+        String n = U.str(x, Keys.NAME).strip();
+        if (n.isEmpty() && kind.equals("elements")) n = U.str(x, Keys.ELEMENT);
         return n;
     }
 
@@ -50,48 +51,48 @@ public final class ToProject {
     public static boolean swap(Map<String, Object> c, String kind, Map<String, Object> from, Map<String, Object> to) {
         boolean changed = false;
         if (kind.equals("images")) {
-            String a = U.str(from, "id"), b = U.str(to, "id");
-            Map<String, Object> pics = new LinkedHashMap<>(U.map(c.get("images")));
-            if (U.str(pics, "place").equals(a)) { pics.put("place", b); changed = true; }
+            String a = U.str(from, Keys.ID), b = U.str(to, Keys.ID);
+            Map<String, Object> pics = new LinkedHashMap<>(U.map(c.get(Keys.IMAGES)));
+            if (U.str(pics, Keys.PLACE).equals(a)) { pics.put(Keys.PLACE, b); changed = true; }
             for (String k : List.of("characters", "things")) {
                 List<Object> l = new ArrayList<>(U.list(pics.get(k)));
                 for (int i = 0; i < l.size(); i++) if (a.equals(String.valueOf(l.get(i)))) { l.set(i, b); changed = true; }
                 if (pics.containsKey(k)) pics.put(k, l);
             }
-            if (changed) c.put("images", pics);
-            List<Object> refs = new ArrayList<>(U.list(c.get("image_refs")));
+            if (changed) c.put(Keys.IMAGES, pics);
+            List<Object> refs = new ArrayList<>(U.list(c.get(Keys.IMAGE_REFS)));
             boolean r = false;
             for (int i = 0; i < refs.size(); i++) if (a.equals(String.valueOf(refs.get(i)))) { refs.set(i, b); r = true; }
-            if (r) { c.put("image_refs", refs); changed = true; }
+            if (r) { c.put(Keys.IMAGE_REFS, refs); changed = true; }
         } else if (kind.equals("videos")) {
-            Map<String, Object> bg = U.map(c.get("bg"));
-            if (U.str(bg, "video").equals(U.str(from, "id"))) { bg = new LinkedHashMap<>(bg); bg.put("video", U.str(to, "id")); c.put("bg", bg); changed = true; }
+            Map<String, Object> bg = U.map(c.get(Keys.BG));
+            if (U.str(bg, Keys.VIDEO).equals(U.str(from, Keys.ID))) { bg = new LinkedHashMap<>(bg); bg.put(Keys.VIDEO, U.str(to, Keys.ID)); c.put(Keys.BG, bg); changed = true; }
         } else {
-            String el = TemplateNeeds.resolveBlock(Templates.ELEMENT, from.get("element")), im = U.str(from, "image");
-            List<Object> els = new ArrayList<>(U.list(c.get("elements")));
+            String el = TemplateNeeds.resolveBlock(Templates.ELEMENT, from.get(Keys.ELEMENT)), im = U.str(from, Keys.IMAGE);
+            List<Object> els = new ArrayList<>(U.list(c.get(Keys.ELEMENTS)));
             for (int i = 0; i < els.size(); i++) {
                 Map<String, Object> e = U.map(els.get(i));
-                if (!TemplateNeeds.resolveBlock(Templates.ELEMENT, e.get("element")).equals(el) || !U.str(e, "image").equals(im)) continue;
+                if (!TemplateNeeds.resolveBlock(Templates.ELEMENT, e.get(Keys.ELEMENT)).equals(el) || !U.str(e, Keys.IMAGE).equals(im)) continue;
                 e = new LinkedHashMap<>(e);
-                e.put("element", to.get("element"));
-                e.put("image", U.str(to, "image"));
+                e.put(Keys.ELEMENT, to.get(Keys.ELEMENT));
+                e.put(Keys.IMAGE, U.str(to, Keys.IMAGE));
                 els.set(i, e);
                 changed = true;
             }
-            if (changed) c.put("elements", els);
+            if (changed) c.put(Keys.ELEMENTS, els);
         }
         return changed;
     }
 
     /** An image card's own picture, kept in the video's folder, moves to the project's (a Catalog picture stays). */
     public static void movePicture(Map<String, Object> reel, Map<String, Object> p, Map<String, Object> card) throws IOException {
-        Path pic = Images.owned(U.str(card, "image"));
+        Path pic = Images.owned(U.str(card, Keys.IMAGE));
         if (pic == null || !Files.isRegularFile(pic) || !pic.startsWith(VideoDao.dir(reel).toAbsolutePath().normalize())) return;
         Path dir = new Story.Owner(null, p).dir();
         Files.createDirectories(dir);
         Path to = dir.resolve(pic.getFileName().toString());
         for (int k = 2; Files.exists(to); k++) to = dir.resolve(k + "-" + pic.getFileName());
         Files.move(pic, to);
-        card.put("image", Config.UD.toAbsolutePath().normalize().relativize(to.toAbsolutePath().normalize()).toString().replace('\\', '/'));
+        card.put(Keys.IMAGE, Config.UD.toAbsolutePath().normalize().relativize(to.toAbsolutePath().normalize()).toString().replace('\\', '/'));
     }
 }

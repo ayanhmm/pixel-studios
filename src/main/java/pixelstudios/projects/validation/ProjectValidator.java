@@ -1,5 +1,6 @@
 package pixelstudios.projects.validation;
 
+import pixelstudios.util.Keys;
 import pixelstudios.videos.Model;
 import pixelstudios.addons.AddOns;
 import pixelstudios.util.U;
@@ -29,52 +30,52 @@ public final class ProjectValidator {
 
     /** A project's name and text settings, as far as they're sent: the problem, or null. */
     public static String projectError(Map<String, Object> body) {
-        if (body.get("name") != null && (!(body.get("name") instanceof String s) || s.strip().length() > MAX_PROJECT_NAME)) return "Names are at most " + MAX_PROJECT_NAME + " characters";
+        if (body.get(Keys.NAME) != null && (!(body.get(Keys.NAME) instanceof String s) || s.strip().length() > MAX_PROJECT_NAME)) return "Names are at most " + MAX_PROJECT_NAME + " characters";
         for (String k : projectText()) if (body.get(k) != null && (!(body.get(k) instanceof String v) || v.length() > MAX_PROJECT_TEXT)) return k + " must be text (at most 5,000 characters)";
         return null;
     }
 
     /** A video's title (1 to 200 characters; a new one's may be left blank: "Untitled reel") and script (at most 100,000), as far as they're sent: the problem, or null. */
     public static String reelTextError(Map<String, Object> body, boolean isNew) {
-        if (body.containsKey("title") && !(isNew && (body.get("title") == null || "".equals(U.str(body, "title").strip())))
-                && (!(body.get("title") instanceof String t) || t.isBlank() || t.length() > MAX_TITLE)) return "The title must be text of 1 to 200 characters";
-        if (body.get("script") != null && !(body.get("script") instanceof String)) return "The script must be text";
-        if (U.str(body, "script").length() > MAX_SCRIPT) return "The script is over 100,000 characters";
+        if (body.containsKey(Keys.TITLE) && !(isNew && (body.get(Keys.TITLE) == null || "".equals(U.str(body, Keys.TITLE).strip())))
+                && (!(body.get(Keys.TITLE) instanceof String t) || t.isBlank() || t.length() > MAX_TITLE)) return "The title must be text of 1 to 200 characters";
+        if (body.get(Keys.SCRIPT) != null && !(body.get(Keys.SCRIPT) instanceof String)) return "The script must be text";
+        if (U.str(body, Keys.SCRIPT).length() > MAX_SCRIPT) return "The script is over 100,000 characters";
         return null;
     }
 
     /** Its extra crop versions (at most 4), each made from every clip alongside the main one: each checked and put in
      *  its saved form {id, name, shape, preset, lock, top, bottom, left, right, width?, height?}. The 400 message, or null. */
     public static String cleanProjectCrops(Map<String, Object> body) {
-        if (!body.containsKey("crops")) return null;
+        if (!body.containsKey(Keys.CROPS)) return null;
         List<Object> vs = new ArrayList<>();
         List<String> ids = new ArrayList<>();
-        for (Object o : U.list(body.get("crops"))) {
+        for (Object o : U.list(body.get(Keys.CROPS))) {
             Map<String, Object> v = U.map(o);
-            String shape = U.str(v, "shape");
+            String shape = U.str(v, Keys.SHAPE);
             boolean custom = shape.equals("custom");
             if (custom) {
-                String bad = Model.sizeError(v.get("width"), v.get("height"));
+                String bad = Model.sizeError(v.get(Keys.WIDTH), v.get(Keys.HEIGHT));
                 if (bad != null) return "Custom size: " + bad + ".";
             }
             if (!custom && !Model.SIZES.containsKey(shape)) return "A crop version's shape must be one of " + String.join(", ", new java.util.TreeSet<>(Model.SIZES.keySet())) + ".";
-            String preset = U.str(v, "preset");   // which platform it's for ("ig-post-square"…): only a label for the page
+            String preset = U.str(v, Keys.PRESET);   // which platform it's for ("ig-post-square"…): only a label for the page
             if (!preset.matches("[a-z0-9-]{0,40}")) return "Bad preset.";
-            String name = U.str(v, "name").trim();
-            if (name.isEmpty()) name = custom ? (long) U.num(v, "width") + "×" + (long) U.num(v, "height") : Model.SHAPE_NAMES.get(shape);
+            String name = U.str(v, Keys.NAME).trim();
+            if (name.isEmpty()) name = custom ? (long) U.num(v, Keys.WIDTH) + "×" + (long) U.num(v, Keys.HEIGHT) : Model.SHAPE_NAMES.get(shape);
             if (name.length() > 40) return "Crop version names are at most 40 characters.";
             String bad = Model.cropError(v);
             if (bad != null) return name + ": " + bad;
-            String id = U.str(v, "id");
+            String id = U.str(v, Keys.ID);
             if (!id.matches("[a-z0-9-]{1,40}") || ids.contains(id)) id = U.newId("v");
             ids.add(id);
-            Map<String, Object> out = U.obj("id", id, "name", name, "shape", shape, "preset", preset, "lock", U.truthy(v, "lock"),
-                    "top", U.num(v, "top"), "bottom", U.num(v, "bottom"), "left", U.num(v, "left"), "right", U.num(v, "right"));
-            if (custom) { out.put("width", (long) U.num(v, "width")); out.put("height", (long) U.num(v, "height")); }
+            Map<String, Object> out = U.obj(Keys.ID, id, Keys.NAME, name, Keys.SHAPE, shape, Keys.PRESET, preset, Keys.LOCK, U.truthy(v, Keys.LOCK),
+                    Keys.TOP, U.num(v, Keys.TOP), Keys.BOTTOM, U.num(v, Keys.BOTTOM), Keys.LEFT, U.num(v, Keys.LEFT), Keys.RIGHT, U.num(v, Keys.RIGHT));
+            if (custom) { out.put(Keys.WIDTH, (long) U.num(v, Keys.WIDTH)); out.put(Keys.HEIGHT, (long) U.num(v, Keys.HEIGHT)); }
             vs.add(out);
         }
         if (vs.size() > 4) return "At most 4 extra crop versions.";
-        body.put("crops", vs);
+        body.put(Keys.CROPS, vs);
         return null;
     }
 }

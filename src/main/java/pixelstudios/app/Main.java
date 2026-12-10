@@ -1,5 +1,6 @@
 package pixelstudios.app;
 
+import pixelstudios.util.Keys;
 import com.sun.net.httpserver.HttpServer;
 import java.net.InetSocketAddress;
 import java.util.List;
@@ -192,8 +193,8 @@ public final class Main {
             for (Map<String, Object> reel : Store.REELS.values()) Media.ensureProbed(reel);   // length and size of every clip, saved
             for (Map<String, Object> reel : Store.REELS.values()) if (VoiceRetime.dropFingerprintWords(reel)) StoreSaves.saveReel(reel);   // (2026-12-02) wrong subtitle timings from a bug
             for (Map<String, Object> reel : Store.REELS.values())
-                for (Map<String, Object> clip : U.maps(reel.get("clips")))
-                    if (U.str(clip, "status").equals("processing") && U.truthy(clip, "original")) Media.reprocess(reel, clip);   // interrupted last time: redo
+                for (Map<String, Object> clip : U.maps(reel.get(Keys.CLIPS)))
+                    if (U.str(clip, Keys.STATUS).equals("processing") && U.truthy(clip, Keys.ORIGINAL)) Media.reprocess(reel, clip);   // interrupted last time: redo
         }
         if (Config.tool()) {   // (2026-12-03) one tool on its own (its start.sh): what it uses, nothing written at start
             synchronized (Store.LOCK) { Movements.load(); Aspects.load(); Poses.load(); }

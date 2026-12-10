@@ -1,5 +1,6 @@
 package pixelstudios.catalog.validation;
 
+import pixelstudios.util.Keys;
 import pixelstudios.catalog.Movements;
 import pixelstudios.util.U;
 import java.util.List;
@@ -12,14 +13,14 @@ public final class MovementValidator {
     /** A built-in one: only its ways for kinds of picture (variants) can be set. */
     public static String builtinError(Map<String, Object> body) {
         for (String k : body.keySet()) if (!List.of("id", "variants").contains(k)) return "Built-in movements can't be changed, only given ways for kinds of picture (variants): duplicate it (send from) to change the rest.";
-        return Movements.variantsError(body.get("variants"));
+        return Movements.variantsError(body.get(Keys.VARIANTS));
     }
 
     /** id: the movement being named, which may keep its own name. */
     public static String nameError(String name, String id) {
         if (name.isEmpty() || name.length() > 40) return "Give the movement a name of at most 40 characters.";
-        for (Map<String, Object> o : Movements.MINE.values()) if (!U.str(o, "id").equals(id) && U.str(o, "name").equalsIgnoreCase(name)) return "There's already a movement called “" + name + "”.";
-        for (Map<String, Object> o : Movements.builtins()) if (U.str(o, "name").equalsIgnoreCase(name)) return "“" + name + "” is a built-in movement's name: pick another.";
+        for (Map<String, Object> o : Movements.MINE.values()) if (!U.str(o, Keys.ID).equals(id) && U.str(o, Keys.NAME).equalsIgnoreCase(name)) return "There's already a movement called “" + name + "”.";
+        for (Map<String, Object> o : Movements.builtins()) if (U.str(o, Keys.NAME).equalsIgnoreCase(name)) return "“" + name + "” is a built-in movement's name: pick another.";
         return null;
     }
 

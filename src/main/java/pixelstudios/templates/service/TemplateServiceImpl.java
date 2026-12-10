@@ -1,5 +1,7 @@
 package pixelstudios.templates.service;
 
+import pixelstudios.templates.api.TemplateKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.catalog.MediaDetails;
 import pixelstudios.http.Resp;
 import pixelstudios.store.Bin;
@@ -22,46 +24,46 @@ public final class TemplateServiceImpl implements TemplateService {
     @Override public void load() { Templates.load(); }
 
     @Override public Resp tag(Map<String, Object> body) throws IOException {
-        String id = U.str(body, "id");
+        String id = U.str(body, Keys.ID);
         if (Templates.rawTemplate(id) == null && Templates.block(id) == null) return Resp.err(404, "No template or block '" + id + "'.");
-        List<Object> tags = MediaDetails.tags(body.get("tags"));
+        List<Object> tags = MediaDetails.tags(body.get(Keys.TAGS));
         if (tags == null) return Resp.err(400, MediaDetails.TAGS_ERROR);
         synchronized (Templates.class) {
             if (tags.isEmpty()) Templates.tagsMap().remove(id); else Templates.tagsMap().put(id, tags);
             StoreFiles.writeJson(Templates.tagsPath(), Templates.tagsMap());
         }
-        return Resp.ok(U.obj("id", id, "tags", tags));
+        return Resp.ok(U.obj(Keys.ID, id, Keys.TAGS, tags));
     }
 
     @Override public Resp saveBlock(Map<String, Object> body) throws IOException {
-        String id = U.str(body, "id");
+        String id = U.str(body, Keys.ID);
         Map<String, Object> mine = id.isEmpty() ? null : TemplateData.MY_BLOCKS.get(id);
         if (!id.isEmpty() && mine == null) return Resp.err(400, Templates.builtinBlock(id) != null ? "Built-in blocks can't be changed: duplicate it (send from) and change the copy." : "No such block.");
-        Map<String, Object> from = mine == null ? Templates.block(U.str(body, "from")) : null;
+        Map<String, Object> from = mine == null ? Templates.block(U.str(body, Keys.FROM)) : null;
         if (mine == null && from == null) return Resp.err(400, "Say which block to start from (from: a block id).");
-        String kind = mine != null ? U.str(mine, "kind") : U.str(from, "kind");
-        Map<String, Object> base = Templates.builtinBlock(mine != null ? U.str(mine, "base") : from.containsKey("base") ? U.str(from, "base") : U.str(from, "id"));
-        String name = body.containsKey("name") ? U.str(body, "name").strip() : mine != null ? U.str(mine, "name") : U.str(from, "name") + " (copy)";
+        String kind = mine != null ? U.str(mine, Keys.KIND) : U.str(from, Keys.KIND);
+        Map<String, Object> base = Templates.builtinBlock(mine != null ? U.str(mine, TemplateKeys.BASE) : from.containsKey(TemplateKeys.BASE) ? U.str(from, TemplateKeys.BASE) : U.str(from, Keys.ID));
+        String name = body.containsKey(Keys.NAME) ? U.str(body, Keys.NAME).strip() : mine != null ? U.str(mine, Keys.NAME) : U.str(from, Keys.NAME) + " (copy)";
         String badName = TemplateBodyValidator.blockNameError(name);
         if (badName != null) return Resp.err(400, badName);
-        Map<String, Object> values = new LinkedHashMap<>(mine != null ? U.map(mine.get("values")) : U.obj());
-        if (mine == null) for (Map<String, Object> s : U.maps(from.get("settings"))) values.put(U.str(s, "key"), s.get("default"));   // the copy starts as its source
-        if (body.get("values") != null) values.putAll(U.map(body.get("values")));
+        Map<String, Object> values = new LinkedHashMap<>(mine != null ? U.map(mine.get(Keys.VALUES)) : U.obj());
+        if (mine == null) for (Map<String, Object> s : U.maps(from.get(Keys.SETTINGS))) values.put(U.str(s, Keys.KEY), s.get(Keys.DEFAULT));   // the copy starts as its source
+        if (body.get(Keys.VALUES) != null) values.putAll(U.map(body.get(Keys.VALUES)));
         String bad = TemplateSettingsChecks.valuesError(base, values);
         if (bad != null) return Resp.err(400, bad);
-        if (body.containsKey("custom")) {   // its own movement, on top of what its base block does
-            String badC = Templates.customError(kind, body.get("custom"));
+        if (body.containsKey(Keys.CUSTOM)) {   // its own movement, on top of what its base block does
+            String badC = Templates.customError(kind, body.get(Keys.CUSTOM));
             if (badC != null) return Resp.err(400, badC);
         }
-        Map<String, Object> b = mine != null ? mine : U.obj("id", U.newId("b"), "kind", kind, "base", U.str(base, "id"), "created", U.stamp());
-        if (body.containsKey("custom")) { if (body.get("custom") == null) b.remove("custom"); else b.put("custom", U.clean(U.map(body.get("custom")))); }
-        else if (mine == null && from.get("custom") != null) b.put("custom", from.get("custom"));
-        b.put("name", name);
-        b.put("note", body.containsKey("note") ? U.str(body, "note").strip() : mine != null ? U.str(mine, "note") : U.str(from, "note"));
-        b.put("values", values);
-        TemplateData.MY_BLOCKS.put(U.str(b, "id"), b);
-        StoreFiles.writeJson(Templates.blockPath(kind, U.str(b, "id")), b);
-        return Resp.ok(Templates.block(U.str(b, "id")));
+        Map<String, Object> b = mine != null ? mine : U.obj(Keys.ID, U.newId("b"), Keys.KIND, kind, TemplateKeys.BASE, U.str(base, Keys.ID), Keys.CREATED, U.stamp());
+        if (body.containsKey(Keys.CUSTOM)) { if (body.get(Keys.CUSTOM) == null) b.remove(Keys.CUSTOM); else b.put(Keys.CUSTOM, U.clean(U.map(body.get(Keys.CUSTOM)))); }
+        else if (mine == null && from.get(Keys.CUSTOM) != null) b.put(Keys.CUSTOM, from.get(Keys.CUSTOM));
+        b.put(Keys.NAME, name);
+        b.put(Keys.NOTE, body.containsKey(Keys.NOTE) ? U.str(body, Keys.NOTE).strip() : mine != null ? U.str(mine, Keys.NOTE) : U.str(from, Keys.NOTE));
+        b.put(Keys.VALUES, values);
+        TemplateData.MY_BLOCKS.put(U.str(b, Keys.ID), b);
+        StoreFiles.writeJson(Templates.blockPath(kind, U.str(b, Keys.ID)), b);
+        return Resp.ok(Templates.block(U.str(b, Keys.ID)));
     }
 
     @Override public Resp deleteBlock(String id) throws IOException {
@@ -70,10 +72,10 @@ public final class TemplateServiceImpl implements TemplateService {
         List<String> uses = TemplateSettingsChecks.usesOfBlock(id);
         if (!uses.isEmpty()) return Resp.err(400, "It's used by " + String.join(", ", uses) + ". Change those first.");
         TemplateData.MY_BLOCKS.remove(id);
-        Path f = Templates.blockPath(U.str(mine, "kind"), id);
-        Bin.put("block", U.str(mine, "name"), List.of(f), U.obj("id", id));   // into Recently deleted
+        Path f = Templates.blockPath(U.str(mine, Keys.KIND), id);
+        Bin.put(Keys.BLOCK, U.str(mine, Keys.NAME), List.of(f), U.obj(Keys.ID, id));   // into Recently deleted
         StoreChanges.touch(f);
-        return Resp.ok(U.obj("ok", true));
+        return Resp.ok(U.obj(Keys.OK, true));
     }
 
     @Override public Resp saveTemplate(Map<String, Object> body) throws IOException {
@@ -85,8 +87,8 @@ public final class TemplateServiceImpl implements TemplateService {
         if (!TemplateData.MY_TEMPLATES.containsKey(id)) return Resp.err(404, "No such template.");
         List<String> uses = TemplateSettingsChecks.usesOfTemplate(id);
         if (!uses.isEmpty()) return Resp.err(400, "It's used by " + String.join(", ", uses) + ". Change those first.");
-        Bin.put("template", U.str(TemplateData.MY_TEMPLATES.remove(id), "name"), List.of(Templates.templatePath(id)), U.obj("id", id));   // into Recently deleted
+        Bin.put(Keys.TEMPLATE, U.str(TemplateData.MY_TEMPLATES.remove(id), Keys.NAME), List.of(Templates.templatePath(id)), U.obj(Keys.ID, id));   // into Recently deleted
         StoreChanges.touch(Templates.templatePath(id));
-        return Resp.ok(U.obj("ok", true));
+        return Resp.ok(U.obj(Keys.OK, true));
     }
 }

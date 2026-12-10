@@ -1,5 +1,6 @@
 package pixelstudios.catalog.service;
 
+import pixelstudios.util.Keys;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.catalog.Library;
 import pixelstudios.catalog.MediaDetails;
@@ -24,18 +25,18 @@ public final class AudioServiceImpl implements AudioService {
         Path name = Path.of(filename).getFileName();
         String ext = FileTypes.ext(name);
         if (upload == null || !Library.AUDIO_EXT.contains(ext)) return Resp.err(400, "Choose an audio file (MP3, M4A, WAV, AAC, OGG or FLAC).");
-        String title = query.getOrDefault("name", "").strip();
+        String title = query.getOrDefault(Keys.NAME, "").strip();
         if (title.isEmpty()) title = U.stem(name.toString());
-        String kind = List.of("voice", "effect").contains(query.getOrDefault("kind", "")) ? query.get("kind") : "music";
+        String kind = List.of("voice", "effect").contains(query.getOrDefault(Keys.KIND, "")) ? query.get(Keys.KIND) : "music";
         Path dst = MediaStore.freeFile(Library.audioDir().resolve("files"), title, ext);
         Files.move(upload, dst, StandardCopyOption.REPLACE_EXISTING);
         double d = Probe.duration(dst);
         if (d <= 0) { Files.deleteIfExists(dst); return Resp.err(400, "That file couldn't be read as audio."); }
-        Map<String, Object> a = U.obj("id", U.newId("aud"), "name", title, "kind", kind, "file", UserData.relative(dst), "duration", d,
-                "created", U.stamp(), "note", "");
-        List<Object> tg = MediaDetails.tags(List.of(query.getOrDefault("tags", "").split(",")).stream().map(String::strip).filter(x -> !x.isEmpty()).map(x -> (Object) x).toList());
-        if (tg != null && !tg.isEmpty()) a.put("tags", tg);   // (2026-12-02) e.g. "uploaded voice"
-        Store.AUDIO.put(U.str(a, "id"), a);
+        Map<String, Object> a = U.obj(Keys.ID, U.newId("aud"), Keys.NAME, title, Keys.KIND, kind, Keys.FILE, UserData.relative(dst), Keys.DURATION, d,
+                Keys.CREATED, U.stamp(), Keys.NOTE, "");
+        List<Object> tg = MediaDetails.tags(List.of(query.getOrDefault(Keys.TAGS, "").split(",")).stream().map(String::strip).filter(x -> !x.isEmpty()).map(x -> (Object) x).toList());
+        if (tg != null && !tg.isEmpty()) a.put(Keys.TAGS, tg);   // (2026-12-02) e.g. "uploaded voice"
+        Store.AUDIO.put(U.str(a, Keys.ID), a);
         MediaStore.saveAudio(a);
         return Resp.ok(Library.audioOut(a));
     }
@@ -46,8 +47,8 @@ public final class AudioServiceImpl implements AudioService {
         String bad = MediaDetails.editError(body);
         if (bad != null) return Resp.err(400, bad);
         MediaDetails.applyEdit(a, body, true);
-        if (List.of("music", "voice", "effect").contains(U.str(body, "kind"))) a.put("kind", U.str(body, "kind"));
-        if (body.containsKey("note")) a.put("note", U.str(body, "note").strip());
+        if (List.of("music", "voice", "effect").contains(U.str(body, Keys.KIND))) a.put(Keys.KIND, U.str(body, Keys.KIND));
+        if (body.containsKey(Keys.NOTE)) a.put(Keys.NOTE, U.str(body, Keys.NOTE).strip());
         MediaStore.saveAudio(a);
         return Resp.ok(Library.audioOut(a));
     }
@@ -57,10 +58,10 @@ public final class AudioServiceImpl implements AudioService {
         if (a == null) return missing();
         // (code review 2026-12-08 #10) not while a template, scene, project, video, picture or movement uses it (their
         // saves would be refused after). A scene's own voice isn't counted: a missing voice is shown and made again.
-        List<String> users = MediaStore.usesOf(U.str(a, "id"), "", true);
+        List<String> users = MediaStore.usesOf(U.str(a, Keys.ID), "", true);
         if (!users.isEmpty()) return Resp.err(400, MediaStore.inUse(users));
-        MediaDetails.toBin(Store.AUDIO, "audio", a, Library.audioDir().resolve(U.str(a, "id") + ".json"), Bin.ud(U.str(a, "file")));
-        return Resp.ok(U.obj("ok", true));
+        MediaDetails.toBin(Store.AUDIO, "audio", a, Library.audioDir().resolve(U.str(a, Keys.ID) + ".json"), Bin.ud(U.str(a, Keys.FILE)));
+        return Resp.ok(U.obj(Keys.OK, true));
     }
 
     @Override public Resp unanswered(String id) { return Store.AUDIO.get(id) == null ? missing() : null; }

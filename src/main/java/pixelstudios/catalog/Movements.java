@@ -1,5 +1,7 @@
 package pixelstudios.catalog;
 
+import pixelstudios.catalog.api.CatalogKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.addons.AddOnData;
 import pixelstudios.util.Ranges;
 import pixelstudios.store.Store;
@@ -31,18 +33,18 @@ public final class Movements {
     /** What a movement (or a movable aspect) is for (2026-12-03, Ayan): drawn pictures with named parts, or 3D models. A
      *  picture is offered, and takes, only those of its own type; the built-in actions are done each type's own way. */
     public static final List<String> TYPES = List.of("rigged-2d", "3d");
-    public static String typeOf(Map<String, Object> m) { return U.truthy(m, "type") ? U.str(m, "type") : "rigged-2d"; }
+    public static String typeOf(Map<String, Object> m) { return U.truthy(m, Keys.TYPE) ? U.str(m, Keys.TYPE) : "rigged-2d"; }
     /** A picture's type: "3d" with a model, "rigged-2d" with named parts, "" for any other: it does no movements. */
-    public static String pictureType(Map<String, Object> picture) { return U.truthy(picture, "model") ? "3d" : !U.list(picture.get("rig")).isEmpty() ? "rigged-2d" : ""; }
+    public static String pictureType(Map<String, Object> picture) { return U.truthy(picture, Keys.MODEL) ? "3d" : !U.list(picture.get(Keys.RIG)).isEmpty() ? "rigged-2d" : ""; }
     private static String typeName(String type) { return type.equals("3d") ? "3D objects" : "drawn (2D) pictures"; }
     /** Why this movement can't be on a picture of this type, or null. */
     static String typeError(Map<String, Object> movement, String pictureType) {
         if (pictureType.isEmpty()) return "this picture isn't rigged (it has no named parts), so it does no movements";
-        return typeOf(movement).equals(pictureType) ? null : "“" + U.str(movement, "name") + "” is a movement for " + typeName(typeOf(movement)) + ", and this picture is one of the " + typeName(pictureType);
+        return typeOf(movement).equals(pictureType) ? null : "“" + U.str(movement, Keys.NAME) + "” is a movement for " + typeName(typeOf(movement)) + ", and this picture is one of the " + typeName(pictureType);
     }
     public static Map<String, Object> typed(Map<String, Object> m) {
         Map<String, Object> o = new LinkedHashMap<>(m);
-        o.put("type", typeOf(m));
+        o.put(Keys.TYPE, typeOf(m));
         return o;
     }
 
@@ -54,29 +56,29 @@ public final class Movements {
         List<Object> removed = new ArrayList<>();
         for (Map<String, Object> img : Store.IMAGES.values()) {
             boolean changed = takeOff(img, img, pictureType(img), "", removed);
-            for (Map<String, Object> v : Variants.list(img)) changed |= takeOff(img, v, pictureType(v).isEmpty() ? pictureType(img) : pictureType(v), U.str(v, "name"), removed);
+            for (Map<String, Object> v : Variants.list(img)) changed |= takeOff(img, v, pictureType(v).isEmpty() ? pictureType(img) : pictureType(v), U.str(v, Keys.NAME), removed);
             if (changed) MediaStore.saveImage(img);
         }
-        StoreFiles.writeJson(marker, U.obj("done", U.stamp(), "removed", removed));
+        StoreFiles.writeJson(marker, U.obj(Keys.DONE, U.stamp(), CatalogKeys.REMOVED, removed));
         if (removed.isEmpty()) System.out.println("Movement types (2D and 3D): no picture had a movement of the other type.");
-        else for (Object o : removed) { Map<String, Object> r = U.map(o); System.out.println("Movement types: took “" + U.str(r, "name") + "” off “" + U.str(r, "picture") + "”" + (U.truthy(r, "variant") ? " (variant “" + U.str(r, "variant") + "”)" : "") + "; it stays in the catalog."); }
+        else for (Object o : removed) { Map<String, Object> r = U.map(o); System.out.println("Movement types: took “" + U.str(r, Keys.NAME) + "” off “" + U.str(r, Keys.PICTURE) + "”" + (U.truthy(r, Keys.VARIANT) ? " (variant “" + U.str(r, Keys.VARIANT) + "”)" : "") + "; it stays in the catalog."); }
         if (!removed.isEmpty()) MediaStore.writeIndex();
     }
     private static boolean takeOff(Map<String, Object> img, Map<String, Object> holder, String type, String variant, List<Object> removed) {
-        if (!(holder.get("moves") instanceof Map)) return false;
-        Map<String, Object> moves = U.map(holder.get("moves"));
-        List<Object> keep = new ArrayList<>(), custom = U.list(moves.get("custom"));
+        if (!(holder.get(Keys.MOVES) instanceof Map)) return false;
+        Map<String, Object> moves = U.map(holder.get(Keys.MOVES));
+        List<Object> keep = new ArrayList<>(), custom = U.list(moves.get(Keys.CUSTOM));
         for (Object o : custom) {
-            Map<String, Object> c = U.map(o), mv = c.containsKey("movement") ? get(U.str(c, "movement")) : null;
+            Map<String, Object> c = U.map(o), mv = c.containsKey(Keys.MOVEMENT) ? get(U.str(c, Keys.MOVEMENT)) : null;
             if (!type.isEmpty() && (mv == null || typeOf(mv).equals(type))) { keep.add(o); continue; }   // (an unknown one is left)
-            Map<String, Object> r = U.obj("picture", U.str(img, "name"), "id", U.str(img, "id"), "name", mv != null ? U.str(mv, "name") : U.str(c, "name"), "was", o);
-            if (!variant.isEmpty()) r.put("variant", variant);
+            Map<String, Object> r = U.obj(Keys.PICTURE, U.str(img, Keys.NAME), Keys.ID, U.str(img, Keys.ID), Keys.NAME, mv != null ? U.str(mv, Keys.NAME) : U.str(c, Keys.NAME), Keys.WAS, o);
+            if (!variant.isEmpty()) r.put(Keys.VARIANT, variant);
             removed.add(r);
         }
         if (keep.size() == custom.size()) return false;
         Map<String, Object> now = new LinkedHashMap<>(moves);
-        if (keep.isEmpty()) now.remove("custom"); else now.put("custom", keep);
-        if (U.map(now.get("moves")).isEmpty() && keep.isEmpty()) holder.remove("moves"); else holder.put("moves", now);
+        if (keep.isEmpty()) now.remove(Keys.CUSTOM); else now.put(Keys.CUSTOM, keep);
+        if (U.map(now.get(Keys.MOVES)).isEmpty() && keep.isEmpty()) holder.remove(Keys.MOVES); else holder.put(Keys.MOVES, now);
         return true;
     }
     static final List<String> KINDS = List.of("swing", "nod", "bob", "pulse", "spin", "blink", "glow", "shake", "keys", "show");
@@ -96,13 +98,13 @@ public final class Movements {
             if (!(o instanceof Map)) return "each key is {at, deg?, x?, y?, ease?}";
             Map<String, Object> k = U.map(o);
             for (String f : k.keySet()) if (!List.of("at", "deg", "x", "y", "ease", "swing", "twist").contains(f)) return "a key has at, deg, x, y and ease (and, for a 3D character, swing and twist)";
-            if (!(k.get("at") instanceof Number a) || a.doubleValue() < 0 || a.doubleValue() > 1) return "a key's at is 0 to 1 (how far through its cycle)";
+            if (!(k.get(Keys.AT) instanceof Number a) || a.doubleValue() < 0 || a.doubleValue() > 1) return "a key's at is 0 to 1 (how far through its cycle)";
             if (a.doubleValue() <= last) return "keys go in order of at, each later than the one before";
             last = a.doubleValue();
-            if (!Ranges.inRange(k.get("deg"), -360, 360) || (k.get("deg") != null && !(k.get("deg") instanceof Number))) return "a key's deg is -360 to 360";
+            if (!Ranges.inRange(k.get(Keys.DEG), -360, 360) || (k.get(Keys.DEG) != null && !(k.get(Keys.DEG) instanceof Number))) return "a key's deg is -360 to 360";
             for (String f : List.of("swing", "twist")) if (k.get(f) != null && (!(k.get(f) instanceof Number) || !Ranges.inRange(k.get(f), -360, 360))) return "a key's " + f + " is -360 to 360";
             for (String f : List.of("x", "y")) if (k.get(f) != null && (!(k.get(f) instanceof Number) || !Ranges.inRange(k.get(f), -100, 100))) return "a key's " + f + " is -100 to 100 (% of the part)";
-            if (k.get("ease") != null && !KEY_EASES.contains(U.str(k, "ease"))) return "a key's ease is one of " + KEY_EASES;
+            if (k.get(Keys.EASE) != null && !KEY_EASES.contains(U.str(k, Keys.EASE))) return "a key's ease is one of " + KEY_EASES;
         }
         return null;
     }
@@ -112,8 +114,8 @@ public final class Movements {
 
     /** speed (0.25 to 4) and amount (0 to 3) of a step or move, each optional; {@code hint} follows the message. */
     public static String speedAmountError(Map<String, Object> x, String hint) {
-        if (x.get("speed") != null && (!(x.get("speed") instanceof Number n) || n.doubleValue() < 0.25 || n.doubleValue() > 4)) return "speed is 0.25 to 4" + hint;
-        if (x.get("amount") != null && (!(x.get("amount") instanceof Number n) || n.doubleValue() < 0 || n.doubleValue() > 3)) return "amount is 0 to 3" + hint;
+        if (x.get(Keys.SPEED) != null && (!(x.get(Keys.SPEED) instanceof Number n) || n.doubleValue() < 0.25 || n.doubleValue() > 4)) return "speed is 0.25 to 4" + hint;
+        if (x.get(Keys.AMOUNT) != null && (!(x.get(Keys.AMOUNT) instanceof Number n) || n.doubleValue() < 0 || n.doubleValue() > 3)) return "amount is 0 to 3" + hint;
         return null;
     }
     public static final Map<String, Map<String, Object>> MINE = new LinkedHashMap<>();
@@ -136,16 +138,16 @@ public final class Movements {
 
     /** A built-in movement with the owner's ways for kinds of picture added (kept in a file of its id). */
     static Map<String, Object> withOverlay(Map<String, Object> b) {
-        Map<String, Object> ov = MINE.get(U.str(b, "id"));
-        if (ov == null || U.list(ov.get("variants")).isEmpty()) return b;
+        Map<String, Object> ov = MINE.get(U.str(b, Keys.ID));
+        if (ov == null || U.list(ov.get(Keys.VARIANTS)).isEmpty()) return b;
         Map<String, Object> o = new LinkedHashMap<>(b);
-        o.put("variants", ov.get("variants"));
+        o.put(Keys.VARIANTS, ov.get(Keys.VARIANTS));
         return o;
     }
-    public static boolean overlay(Map<String, Object> m) { return U.truthy(m, "overlay"); }
+    public static boolean overlay(Map<String, Object> m) { return U.truthy(m, CatalogKeys.OVERLAY); }
 
     public static Map<String, Object> get(String id) {
-        for (Map<String, Object> b : builtins()) if (U.str(b, "id").equals(id)) return withOverlay(b);
+        for (Map<String, Object> b : builtins()) if (U.str(b, Keys.ID).equals(id)) return withOverlay(b);
         Map<String, Object> m = MINE.get(id);
         return m == null || overlay(m) ? null : m;
     }
@@ -157,22 +159,22 @@ public final class Movements {
         for (Object o : U.list(v)) {
             Map<String, Object> x = U.map(o);
             for (String k : x.keySet()) if (!List.of("tags", "steps", "when").contains(k)) return "a way has tags, steps and when";
-            List<Object> tags = MediaDetails.tags(x.get("tags"));
+            List<Object> tags = MediaDetails.tags(x.get(Keys.TAGS));
             if (tags == null || tags.isEmpty() || tags.size() > 6) return "each way is for pictures with 1 to 6 tags (e.g. animal)";
-            String bad = stepsError(x.get("steps"));
+            String bad = stepsError(x.get(Keys.STEPS));
             if (bad != null) return "a way's " + bad;
-            if (x.get("when") != null && !U.str(x, "when").isEmpty() && !WHEN.contains(U.str(x, "when"))) return "when is always, talking or still";
+            if (x.get(Keys.WHEN) != null && !U.str(x, Keys.WHEN).isEmpty() && !WHEN.contains(U.str(x, Keys.WHEN))) return "when is always, talking or still";
         }
         return null;
     }
     public static List<Object> cleanVariants(Object v) {
         List<Object> out = new ArrayList<>();
         for (Object o : U.list(v)) {
-            Map<String, Object> x = U.map(o), c = U.obj("tags", MediaDetails.tags(x.get("tags")));
+            Map<String, Object> x = U.map(o), c = U.obj(Keys.TAGS, MediaDetails.tags(x.get(Keys.TAGS)));
             List<Object> steps = new ArrayList<>();
-            for (Object s : U.list(x.get("steps"))) steps.add(U.clean(U.map(s)));
-            c.put("steps", steps);
-            if (!U.str(x, "when").isEmpty()) c.put("when", U.str(x, "when"));
+            for (Object s : U.list(x.get(Keys.STEPS))) steps.add(U.clean(U.map(s)));
+            c.put(Keys.STEPS, steps);
+            if (!U.str(x, Keys.WHEN).isEmpty()) c.put(Keys.WHEN, U.str(x, Keys.WHEN));
             out.add(c);
         }
         return out;
@@ -181,9 +183,9 @@ public final class Movements {
     /** All movements, yours first (newest first), then the built-in ones. */
     public static List<Object> list() {
         List<Map<String, Object>> mine = new ArrayList<>(MINE.values());
-        mine.sort((a, b) -> U.str(b, "created").compareTo(U.str(a, "created")));
+        mine.sort((a, b) -> U.str(b, Keys.CREATED).compareTo(U.str(a, Keys.CREATED)));
         List<Object> out = new ArrayList<>();
-        for (Map<String, Object> m : mine) { if (overlay(m)) continue; Map<String, Object> o = typed(m); o.put("builtin", false); out.add(o); }
+        for (Map<String, Object> m : mine) { if (overlay(m)) continue; Map<String, Object> o = typed(m); o.put(Keys.BUILTIN, false); out.add(o); }
         for (Map<String, Object> b : builtins()) out.add(typed(withOverlay(b)));
         return out;
     }
@@ -193,18 +195,18 @@ public final class Movements {
         for (Object o : U.list(v)) {
             Map<String, Object> s = U.map(o);
             for (String k : s.keySet()) if (!List.of("name", "part", "kind", "amount", "speed", "mirror", "keys", "duration", "phase", "delay", "position", "axis", "once", "hold").contains(k)) return "a step has name, part, kind, position, amount, speed, mirror, keys, duration, phase and delay";
-            if (s.containsKey("name") && (!(s.get("name") instanceof String n) || n.isBlank() || n.length() > 40)) return "a step's name is 1 to 40 characters (2026-12-08: steps can be named, like \"wind up\")";
-            if (!U.str(s, "part").matches(PART_RE)) return "a step names one of the drawing's parts (e.g. head, tail, arm-l; whole = the whole picture)";
-            if (!KINDS.contains(U.str(s, "kind"))) return "a step's kind is one of " + KINDS;
-            if (U.str(s, "kind").equals("keys")) { String bad = keysError(s.get("keys")); if (bad != null) return bad; }
-            else if (s.get("keys") != null) return "keys go with kind keys";
-            if (U.str(s, "kind").equals("show") && !U.str(s, "position").matches(POSITION_RE)) return "a show step names the position it shows (e.g. mouth laugh, eyes happy, brows angry: the drawing's ps-<part>-<position>)";
-            if (!U.str(s, "kind").equals("show") && s.get("position") != null) return "position goes with kind show";
+            if (s.containsKey(Keys.NAME) && (!(s.get(Keys.NAME) instanceof String n) || n.isBlank() || n.length() > 40)) return "a step's name is 1 to 40 characters (2026-12-08: steps can be named, like \"wind up\")";
+            if (!U.str(s, Keys.PART).matches(PART_RE)) return "a step names one of the drawing's parts (e.g. head, tail, arm-l; whole = the whole picture)";
+            if (!KINDS.contains(U.str(s, Keys.KIND))) return "a step's kind is one of " + KINDS;
+            if (U.str(s, Keys.KIND).equals("keys")) { String bad = keysError(s.get(Keys.KEYS)); if (bad != null) return bad; }
+            else if (s.get(Keys.KEYS) != null) return "keys go with kind keys";
+            if (U.str(s, Keys.KIND).equals("show") && !U.str(s, Keys.POSITION).matches(POSITION_RE)) return "a show step names the position it shows (e.g. mouth laugh, eyes happy, brows angry: the drawing's ps-<part>-<position>)";
+            if (!U.str(s, Keys.KIND).equals("show") && s.get(Keys.POSITION) != null) return "position goes with kind show";
             for (String[] r : new String[][]{{"duration", "0.1", "20"}, {"phase", "0", "1"}, {"delay", "0", "30"}})
                 if (s.get(r[0]) != null && (!(s.get(r[0]) instanceof Number) || !Ranges.inRange(s.get(r[0]), Double.parseDouble(r[1]), Double.parseDouble(r[2])))) return "a step's " + r[0] + " is " + r[1] + " to " + r[2] + (r[0].equals("phase") ? " (how far behind in its cycle: 0.25 = a quarter)" : " s");
             String badSA = speedAmountError(s, "");
             if (badSA != null) return badSA;
-            if (s.get("mirror") != null && !(s.get("mirror") instanceof Boolean)) return "mirror is true or false";
+            if (s.get(CatalogKeys.MIRROR) != null && !(s.get(CatalogKeys.MIRROR) instanceof Boolean)) return "mirror is true or false";
             String badT = turnError(s);
             if (badT != null) return badT;
         }
@@ -217,20 +219,20 @@ public final class Movements {
      *  play once and stay at their last key (turn to an angle and hold). */
     static final List<String> AXES = List.of("round", "forward", "sideways");
     static String turnError(Map<String, Object> s) {
-        String kind = U.str(s, "kind"), part = U.str(s, "part");
-        if (s.get("axis") != null) {
-            if (!AXES.contains(U.str(s, "axis"))) return "a step's axis is one of " + AXES;
+        String kind = U.str(s, Keys.KIND), part = U.str(s, Keys.PART);
+        if (s.get(CatalogKeys.AXIS) != null) {
+            if (!AXES.contains(U.str(s, CatalogKeys.AXIS))) return "a step's axis is one of " + AXES;
             if (!part.equals("whole") && !part.equals("body")) return "axis is for the whole character (part whole or body)";
             if (!kind.equals("spin") && !kind.equals("keys")) return "axis goes with a spin or keys step";
         }
-        if (s.get("once") != null && (!(s.get("once") instanceof Boolean) || !kind.equals("spin"))) return "once (true or false) goes with a spin step: it turns round one time";
-        if (s.get("hold") != null && (!(s.get("hold") instanceof Boolean) || !kind.equals("keys"))) return "hold (true or false) goes with a keys step: it stays at its last key";
+        if (s.get(Keys.ONCE) != null && (!(s.get(Keys.ONCE) instanceof Boolean) || !kind.equals("spin"))) return "once (true or false) goes with a spin step: it turns round one time";
+        if (s.get(Keys.HOLD) != null && (!(s.get(Keys.HOLD) instanceof Boolean) || !kind.equals("keys"))) return "hold (true or false) goes with a keys step: it stays at its last key";
         return null;
     }
     /** A drawn (2D) movement can't tip forward or back: it has no depth. */
     public static String typeTurnError(Object steps, String type) {
         if (!"rigged-2d".equals(type) || !(steps instanceof List)) return null;
-        for (Object o : U.list(steps)) if (o instanceof Map && "forward".equals(U.str(U.map(o), "axis"))) return "a drawn (2D) picture can't tip forward or back: use round (a coin turn) or sideways";
+        for (Object o : U.list(steps)) if (o instanceof Map && "forward".equals(U.str(U.map(o), CatalogKeys.AXIS))) return "a drawn (2D) picture can't tip forward or back: use round (a coin turn) or sideways";
         return null;
     }
 
@@ -239,8 +241,8 @@ public final class Movements {
     public static boolean names(Object o, String id) {
         if (o instanceof Map<?, ?> m) {
             Map<String, Object> x = U.map(m);
-            if (id.equals(x.get("movement")) || id.equals(x.get("move"))) return true;
-            if (x.get("moves") instanceof List<?> l && l.contains(id)) return true;
+            if (id.equals(x.get(Keys.MOVEMENT)) || id.equals(x.get(Keys.MOVE))) return true;
+            if (x.get(Keys.MOVES) instanceof List<?> l && l.contains(id)) return true;
             for (Object v : x.values()) if (names(v, id)) return true;
         } else if (o instanceof List<?> l) for (Object v : l) if (names(v, id)) return true;
         return false;

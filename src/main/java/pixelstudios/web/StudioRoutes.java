@@ -1,5 +1,6 @@
 package pixelstudios.web;
 
+import pixelstudios.util.Keys;
 import pixelstudios.store.dao.SettingsDao;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
@@ -24,7 +25,7 @@ public final class StudioRoutes {
     public static Resp locked(Req q) throws IOException {
         Map<String, Object> body = q.body();
         if (q.is("GET", "state")) return Resp.ok(ApiState.publicState());
-        if (q.is("GET", "outline")) return Resp.ok(ApiState.outline(q.query().get("since")));
+        if (q.is("GET", "outline")) return Resp.ok(ApiState.outline(q.query().get(Keys.SINCE)));
         if (q.method().equals("GET") && q.parts().size() == 2 && q.parts().get(0).equals("reels") && Store.REELS.containsKey(q.parts().get(1)))
             Media.ensureProbed(Store.REELS.get(q.parts().get(1)));   // whenever it's fetched, missing lengths are read and saved
         if (q.method().equals("GET") && q.parts().size() == 2 && q.parts().get(0).equals("reels")) {   // one video in full
@@ -35,54 +36,54 @@ public final class StudioRoutes {
             Map<String, Object> idea = Store.IDEAS.get(q.parts().get(1));
             return idea == null ? Resp.err(404, "No such idea.") : Resp.ok(idea);
         }
-        if (q.is("GET", "ideas")) return Resp.ok(U.obj("ids", Ideas.find(q.query().getOrDefault("q", ""))));   // search all the notes
+        if (q.is("GET", "ideas")) return Resp.ok(U.obj(Keys.IDS, Ideas.find(q.query().getOrDefault(Keys.Q, ""))));   // search all the notes
 
         if (q.is("GET", "docs", "human")) {   // the guide shown in Instructions (the other guides that are files of their own are add-ons')
             String name = "README.md";
             Path f = Config.APP.resolve(name);
             boolean exists = Files.exists(f);
-            return Resp.ok(U.obj("name", name, "text", exists ? Files.readString(f) : "",
-                    "updated", exists ? U.stamp(Files.getLastModifiedTime(f).toMillis()) : U.stamp()));
+            return Resp.ok(U.obj(Keys.NAME, name, Keys.TEXT, exists ? Files.readString(f) : "",
+                    Keys.UPDATED, exists ? U.stamp(Files.getLastModifiedTime(f).toMillis()) : U.stamp()));
         }
 
         if (q.is("POST", "settings")) {
             Map<String, Object> s = StoreLoader.loadSettings();
-            if (body.containsKey("watch_folders")) {
+            if (body.containsKey(Keys.WATCH_FOLDERS)) {
                 List<Object> folders = new ArrayList<>();
-                for (Object x : U.list(body.get("watch_folders"))) if (x != null && !x.toString().isBlank()) folders.add(x.toString().strip());
-                s.put("watch_folders", folders);
+                for (Object x : U.list(body.get(Keys.WATCH_FOLDERS))) if (x != null && !x.toString().isBlank()) folders.add(x.toString().strip());
+                s.put(Keys.WATCH_FOLDERS, folders);
             }
-            if (body.containsKey("ffmpeg_threads")) {
-                long t = body.get("ffmpeg_threads") instanceof Number n ? n.longValue() : Long.parseLong(body.get("ffmpeg_threads").toString());
-                s.put("ffmpeg_threads", Math.max(1, Math.min(8, t)));
+            if (body.containsKey(Keys.FFMPEG_THREADS)) {
+                long t = body.get(Keys.FFMPEG_THREADS) instanceof Number n ? n.longValue() : Long.parseLong(body.get(Keys.FFMPEG_THREADS).toString());
+                s.put(Keys.FFMPEG_THREADS, Math.max(1, Math.min(8, t)));
             }
-            if (body.containsKey("accept_unknown_source")) s.put("accept_unknown_source", U.truthy(body.get("accept_unknown_source")));
-            if (body.containsKey("custom_sizes")) {   // the owner's own sizes for crop versions: [{id, name, width, height}]
+            if (body.containsKey(Keys.ACCEPT_UNKNOWN_SOURCE)) s.put(Keys.ACCEPT_UNKNOWN_SOURCE, U.truthy(body.get(Keys.ACCEPT_UNKNOWN_SOURCE)));
+            if (body.containsKey(Keys.CUSTOM_SIZES)) {   // the owner's own sizes for crop versions: [{id, name, width, height}]
                 List<Object> sizes = new ArrayList<>();
                 List<String> ids = new ArrayList<>();
-                for (Object o : U.list(body.get("custom_sizes"))) {
+                for (Object o : U.list(body.get(Keys.CUSTOM_SIZES))) {
                     Map<String, Object> c = U.map(o);
-                    String name = U.str(c, "name").strip(), id = U.str(c, "id");
+                    String name = U.str(c, Keys.NAME).strip(), id = U.str(c, Keys.ID);
                     if (name.isEmpty() || name.length() > 40) return Resp.err(400, "A custom size needs a name of at most 40 characters.");
-                    String bad = Model.sizeError(c.get("width"), c.get("height"));
+                    String bad = Model.sizeError(c.get(Keys.WIDTH), c.get(Keys.HEIGHT));
                     if (bad != null) return Resp.err(400, name + ": " + bad + ".");
                     if (!id.matches("[a-z0-9-]{1,40}") || ids.contains(id)) id = U.newId("s");
                     ids.add(id);
-                    sizes.add(U.obj("id", id, "name", name, "width", (long) U.num(c, "width"), "height", (long) U.num(c, "height")));
+                    sizes.add(U.obj(Keys.ID, id, Keys.NAME, name, Keys.WIDTH, (long) U.num(c, Keys.WIDTH), Keys.HEIGHT, (long) U.num(c, Keys.HEIGHT)));
                 }
                 if (sizes.size() > 50) return Resp.err(400, "At most 50 custom sizes.");
-                s.put("custom_sizes", sizes);
+                s.put(Keys.CUSTOM_SIZES, sizes);
             }
-            if (body.containsKey("autosave")) {   // seconds; 0 = off
-                long a = body.get("autosave") instanceof Number n ? n.longValue() : Long.parseLong(body.get("autosave").toString());
-                s.put("autosave", Math.max(0, Math.min(3600, a)));
+            if (body.containsKey(Keys.AUTOSAVE)) {   // seconds; 0 = off
+                long a = body.get(Keys.AUTOSAVE) instanceof Number n ? n.longValue() : Long.parseLong(body.get(Keys.AUTOSAVE).toString());
+                s.put(Keys.AUTOSAVE, Math.max(0, Math.min(3600, a)));
             }
             StoreFiles.writeJson(SettingsDao.file(), s);
-            return Resp.ok(U.map(ApiState.publicState().get("config")));
+            return Resp.ok(U.map(ApiState.publicState().get(Keys.CONFIG)));
         }
         if (q.is("POST", "reveal-data")) {
             U.run("open", Config.UD.toString());
-            return Resp.ok(U.obj("ok", true));
+            return Resp.ok(U.obj(Keys.OK, true));
         }
 
         Resp r = SiteExtraRoutes.route(q);

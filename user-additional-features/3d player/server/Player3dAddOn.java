@@ -1,5 +1,7 @@
 package pixelstudios.addons.player3d;
 
+import pixelstudios.addons.player3d.api.Player3dKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.util.FileTypes;
@@ -58,12 +60,12 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
     @Override public void start() {
         synchronized (Store.LOCK) {
             for (Map<String, Object> e : Store.IMAGES.values()) {
-                if (!U.truthy(e, "model") || !(e.get("cropped") instanceof Map<?, ?> c)) continue;
-                Path was = Config.UD.resolve(U.str(U.map(c), "original")).normalize(), now = Config.UD.resolve(U.str(e, "file")).normalize();
+                if (!U.truthy(e, Keys.MODEL) || !(e.get(Keys.CROPPED) instanceof Map<?, ?> c)) continue;
+                Path was = Config.UD.resolve(U.str(U.map(c), Keys.ORIGINAL)).normalize(), now = Config.UD.resolve(U.str(e, Keys.FILE)).normalize();
                 try {
                     if (!Files.isRegularFile(was) || !now.startsWith(CatalogDao.picturesDir().normalize())) continue;
                     Files.copy(was, now, StandardCopyOption.REPLACE_EXISTING);
-                    e.remove("cropped"); e.remove("fit");
+                    e.remove(Keys.CROPPED); e.remove(Keys.FIT);
                     MediaStore.saveImage(e);
                 } catch (IOException x) { System.err.println("3D player: a poster couldn't be put back whole: " + x.getMessage()); }
             }
@@ -94,22 +96,22 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
                     java.util.regex.Matcher m = Pattern.compile("\"uri\"\\s*:\\s*\"(?!data:)").matcher(text);
                     if (m.find()) return Resp.err(400, "That .gltf points at other files (textures or a .bin). Save it as one .glb file instead.");
                 }
-                String name = q.query().getOrDefault("name", "").strip();
+                String name = q.query().getOrDefault(Keys.NAME, "").strip();
                 if (name.isEmpty()) name = U.stem(Path.of(q.filename()).getFileName().toString());
                 Files.createDirectories(modelsDir());
                 Path dst = modelsDir().resolve(U.slug(name, "model") + "-" + U.hex(3) + ext);
                 Files.move(q.upload(), dst, StandardCopyOption.REPLACE_EXISTING);
-                Map<String, Object> ok = U.obj("file", UserData.relative(dst), "bytes", Files.size(dst));
+                Map<String, Object> ok = U.obj(Keys.FILE, UserData.relative(dst), Keys.BYTES, Files.size(dst));
                 long packed = b64(dst).length();   // (code review 2026-12-08 #35) as it goes inside a scene to render
                 if (packed > RENDER_MAX * 3 / 4)
-                    ok.put("warning", "This model is " + mb(packed) + " MB packed for rendering, and a scene's renderer takes " + mb(RENDER_MAX)
+                    ok.put(Keys.WARNING, "This model is " + mb(packed) + " MB packed for rendering, and a scene's renderer takes " + mb(RENDER_MAX)
                             + " MB in all: it previews, but a scene with it " + (packed > RENDER_MAX ? "can't" : "may not") + " be made. A smaller model (fewer polygons, smaller textures) renders.");
                 return Resp.ok(ok);
             } finally { if (q.upload() != null) Files.deleteIfExists(q.upload()); }
         }
         if (q.is("POST", "3d-player", "models")) {
             Map<String, Object> b = q.body();
-            String title = U.str(b, "name").strip(), file = U.str(b, "file"), poster = U.str(b, "poster");
+            String title = U.str(b, Keys.NAME).strip(), file = U.str(b, Keys.FILE), poster = U.str(b, Keys.POSTER);
             Path glb = Config.UD.resolve(file).normalize();
             if (!glb.startsWith(modelsDir().normalize()) || !Files.isRegularFile(glb)) return Resp.err(400, "Upload the model first (POST /api/3d-player/upload).");
             if (glb.startsWith(modelsDir().resolve("previews").normalize())) {   // (code review 2026-12-08 #48) a builder's preview is removed after a day: the model gets its own copy
@@ -124,17 +126,17 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
             try { png = Base64.getDecoder().decode(poster.substring(pre.length())); } catch (IllegalArgumentException e) { return Resp.err(400, "The poster isn't a PNG."); }
             if (png.length < 8 || png[1] != 'P' || png[2] != 'N' || png[3] != 'G') return Resp.err(400, "The poster isn't a PNG.");
             List<Object> tags = new ArrayList<>(List.of("3d"));
-            for (Object t : U.list(b.get("tags"))) if (t instanceof String s && !s.isBlank() && !tags.contains(s.strip()) && tags.size() < 12) tags.add(s.strip());
+            for (Object t : U.list(b.get(Keys.TAGS))) if (t instanceof String s && !s.isBlank() && !tags.contains(s.strip()) && tags.size() < 12) tags.add(s.strip());
             Path lib = CatalogDao.libraryPictures();
             Files.createDirectories(lib);
             Path out = lib.resolve(U.slug(title, "model") + "-" + U.hex(3) + ".png");
             Files.write(out, png);
             Map<String, Object> e;
             synchronized (Store.LOCK) {
-                Map<String, Object> old = U.truthy(b, "id") ? Store.IMAGES.get(U.str(b, "id")) : null;   // a model made again (the 3D characters builder's Edit): same picture, new files
-                if (U.truthy(b, "id") && (old == null || !U.truthy(old, "model"))) { Files.deleteIfExists(out); return refused(glb, file, 404, "No such 3D model."); }
-                String variant = U.str(b, "variant");   // "new", or a variant's id: that version of the picture; empty (or the default's id): the picture itself
-                if (old != null && !variant.isEmpty() && !variant.equals("default") && !variant.equals(U.str(old, "variant_id"))) {
+                Map<String, Object> old = U.truthy(b, Keys.ID) ? Store.IMAGES.get(U.str(b, Keys.ID)) : null;   // a model made again (the 3D characters builder's Edit): same picture, new files
+                if (U.truthy(b, Keys.ID) && (old == null || !U.truthy(old, Keys.MODEL))) { Files.deleteIfExists(out); return refused(glb, file, 404, "No such 3D model."); }
+                String variant = U.str(b, Keys.VARIANT);   // "new", or a variant's id: that version of the picture; empty (or the default's id): the picture itself
+                if (old != null && !variant.isEmpty() && !variant.equals("default") && !variant.equals(U.str(old, Keys.VARIANT_ID))) {
                     Map<String, Object> v;
                     if (variant.equals("new")) {
                         String bad = Variants.nameError(old, title, "");
@@ -145,40 +147,40 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
                     } else {
                         v = Variants.byId(old, variant);
                         if (v == null) { Files.deleteIfExists(out); return refused(glb, file, 404, "No such variant of that model."); }
-                        Path oldPoster = Config.UD.resolve(U.str(v, "file")).normalize(), oldGlb = Config.UD.resolve(U.str(v, "model")).normalize();
-                        v.put("file", UserData.relative(out));
-                        v.put("model", file);
-                        if (b.get("meta") instanceof Map<?, ?> m) v.put("model_meta", U.map(m));
+                        Path oldPoster = Config.UD.resolve(U.str(v, Keys.FILE)).normalize(), oldGlb = Config.UD.resolve(U.str(v, Keys.MODEL)).normalize();
+                        v.put(Keys.FILE, UserData.relative(out));
+                        v.put(Keys.MODEL, file);
+                        if (b.get(Keys.META) instanceof Map<?, ?> m) v.put(Player3dKeys.MODEL_META, U.map(m));
                         Variants.save(old);
                         dropReplaced(oldPoster, oldGlb, glb, title);   // (code review 2026-12-08 #7) after the new record is saved
                         return Resp.ok(Library.imageOut(old));
                     }
-                    v.put("model", file);
-                    if (b.get("meta") instanceof Map<?, ?> m) v.put("model_meta", U.map(m));
+                    v.put(Keys.MODEL, file);
+                    if (b.get(Keys.META) instanceof Map<?, ?> m) v.put(Player3dKeys.MODEL_META, U.map(m));
                     Variants.save(old);
                     return Resp.ok(Library.imageOut(old));
                 }
                 if (old != null) {
-                    Path oldPoster = Config.UD.resolve(U.str(old, "file")).normalize(), oldGlb = Config.UD.resolve(U.str(old, "model")).normalize();
-                    old.put("file", UserData.relative(out)); old.put("model", file); old.remove("fit"); old.remove("transparent");
+                    Path oldPoster = Config.UD.resolve(U.str(old, Keys.FILE)).normalize(), oldGlb = Config.UD.resolve(U.str(old, Keys.MODEL)).normalize();
+                    old.put(Keys.FILE, UserData.relative(out)); old.put(Keys.MODEL, file); old.remove(Keys.FIT); old.remove(Keys.TRANSPARENT);
                     Transparency.note(old, out);
-                    if (Boolean.TRUE.equals(b.get("rename"))) old.put("name", title);
-                    if (b.get("meta") instanceof Map<?, ?> m) old.put("model_meta", U.map(m));
+                    if (Boolean.TRUE.equals(b.get(Player3dKeys.RENAME))) old.put(Keys.NAME, title);
+                    if (b.get(Keys.META) instanceof Map<?, ?> m) old.put(Player3dKeys.MODEL_META, U.map(m));
                     MediaStore.saveImageAndIndex(old);
-                    dropReplaced(oldPoster, oldGlb, glb, U.str(old, "name"));   // (code review 2026-12-08 #7) after the new record is saved
+                    dropReplaced(oldPoster, oldGlb, glb, U.str(old, Keys.NAME));   // (code review 2026-12-08 #7) after the new record is saved
                     return Resp.ok(Library.imageOut(old));
                 }
                 e = MediaStore.addImage(title, UserData.relative(out), "3d model", tags);
-                e.put("model", file);
-                if (b.get("meta") instanceof Map<?, ?> m) e.put("model_meta", U.map(m));
+                e.put(Keys.MODEL, file);
+                if (b.get(Keys.META) instanceof Map<?, ?> m) e.put(Player3dKeys.MODEL_META, U.map(m));
                 MediaStore.saveImageAndIndex(e);
             }
             return Resp.ok(Library.imageOut(e));
         }
         if (q.is("GET", "3d-player", "models")) {
             List<Object> out = new ArrayList<>();
-            synchronized (Store.LOCK) { for (Map<String, Object> e : Store.IMAGES.values()) if (U.truthy(e, "model")) out.add(Library.imageOut(e)); }
-            return Resp.ok(U.obj("models", out));
+            synchronized (Store.LOCK) { for (Map<String, Object> e : Store.IMAGES.values()) if (U.truthy(e, Keys.MODEL)) out.add(Library.imageOut(e)); }
+            return Resp.ok(U.obj(Keys.MODELS, out));
         }
         return null;
     }
@@ -189,7 +191,7 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
         List<Path> out = new ArrayList<>();
         if (oldPoster.startsWith(CatalogDao.libraryPictures().normalize()) && !modelInUse(UserData.relative(oldPoster))) out.add(oldPoster);
         if (oldGlb.startsWith(modelsDir().normalize()) && !oldGlb.equals(glb) && !modelInUse(UserData.relative(oldGlb))) out.add(oldGlb);
-        if (!out.isEmpty()) Bin.put("file", "Earlier 3D model of “" + name + "”", out, U.obj());
+        if (!out.isEmpty()) Bin.put(Keys.FILE, "Earlier 3D model of “" + name + "”", out, U.obj());
     }
 
     /** (code review 2026-12-08 #48) A refused add: the uploaded .glb goes (only one in the models folder itself, and only
@@ -202,8 +204,8 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
     /** A picture's or variant's file or model is this path (inside user-data). */
     private static boolean modelInUse(String rel) {
         for (Map<String, Object> e : Store.IMAGES.values()) {
-            if (rel.equals(U.str(e, "model")) || rel.equals(U.str(e, "file"))) return true;
-            for (Map<String, Object> v : U.maps(e.get("variants"))) if (rel.equals(U.str(v, "model")) || rel.equals(U.str(v, "file"))) return true;
+            if (rel.equals(U.str(e, Keys.MODEL)) || rel.equals(U.str(e, Keys.FILE))) return true;
+            for (Map<String, Object> v : U.maps(e.get(Keys.VARIANTS))) if (rel.equals(U.str(v, Keys.MODEL)) || rel.equals(U.str(v, Keys.FILE))) return true;
         }
         return false;
     }

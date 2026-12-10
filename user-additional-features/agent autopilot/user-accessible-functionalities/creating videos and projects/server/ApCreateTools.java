@@ -1,5 +1,7 @@
 package pixelstudios.addons.autopilot.creating;
 
+import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.autopilot.ApChat;
 import pixelstudios.addons.autopilot.ApTools;
@@ -26,11 +28,11 @@ public final class ApCreateTools implements AddOns.Server, ApTools.Part {
     @Override public List<ApTools.Tool> tools() { return TOOLS; }
 
     @Override public String summary(String name, Map<String, Object> a) {
-        String d = U.str(a, "draft_id");
+        String d = U.str(a, AutopilotKeys.DRAFT_ID);
         return switch (name) {
-            case "create_video" -> "Made a video from draft " + d + " in project " + U.str(a, "project_id");
-            case "update_video" -> "Imported draft " + d + " into video " + U.str(a, "video_id");
-            case "create_project" -> U.truthy(a, "apply") || !a.containsKey("apply") ? "Made a project" : "Checked a project document";
+            case "create_video" -> "Made a video from draft " + d + " in project " + U.str(a, Keys.PROJECT_ID);
+            case "update_video" -> "Imported draft " + d + " into video " + U.str(a, Keys.VIDEO_ID);
+            case "create_project" -> U.truthy(a, Keys.APPLY) || !a.containsKey(Keys.APPLY) ? "Made a project" : "Checked a project document";
             default -> null;
         };
     }
@@ -50,7 +52,7 @@ public final class ApCreateTools implements AddOns.Server, ApTools.Part {
      * no emoji-like icons, unless the owner asked for it (as_is).
      */
     static String notYet(Map<String, Object> d, Map<String, Object> a, Map<String, Object> check, boolean isNew) {
-        if (U.truthy(a, "as_is")) return null;
+        if (U.truthy(a, AutopilotKeys.AS_IS)) return null;
         String noCover = isNew ? ApDocFixes.coverNote(d) : "";
         String still = ApDocFixes.stillCharacters(d);
         List<String> icons = ApDocFixes.iconsIn(d);
@@ -63,44 +65,44 @@ public final class ApCreateTools implements AddOns.Server, ApTools.Part {
     }
 
     private static ApTools.Out createVideo(ApChat.Ctx ctx, Map<String, Object> a) throws IOException {
-        Map<String, Object> d = ctx.draft(U.str(a, "draft_id"));
-        if (d == null) return ApTools.Out.err("No draft " + U.str(a, "draft_id") + " in this chat.");
-        Resp dry = ApTools.api("POST", U.obj("project_id", U.str(a, "project_id"), "doc", d), "reels", "import");
+        Map<String, Object> d = ctx.draft(U.str(a, AutopilotKeys.DRAFT_ID));
+        if (d == null) return ApTools.Out.err("No draft " + U.str(a, AutopilotKeys.DRAFT_ID) + " in this chat.");
+        Resp dry = ApTools.api("POST", U.obj(Keys.PROJECT_ID, U.str(a, Keys.PROJECT_ID), Keys.DOC, d), "reels", "import");
         String notYet = notYet(d, a, dry.status() == 200 ? U.map(dry.body()) : Map.of(), true);
         if (notYet != null) return ApTools.Out.err(notYet);
-        Resp r = ApTools.api("POST", U.obj("project_id", U.str(a, "project_id"), "doc", d, "apply", true, "choices", ApResources.choices(a)), "reels", "import");
+        Resp r = ApTools.api("POST", U.obj(Keys.PROJECT_ID, U.str(a, Keys.PROJECT_ID), Keys.DOC, d, Keys.APPLY, true, Keys.CHOICES, ApResources.choices(a)), "reels", "import");
         if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
-        Map<String, Object> reel = U.map(U.map(r.body()).get("reel"));
-        return new ApTools.Out("Made video " + U.str(reel, "id") + " (“" + U.str(reel, "title") + "”). " + ApResources.issues(U.map(r.body())), false,
-                U.obj("kind", "video", "id", U.str(reel, "id"), "name", U.str(reel, "title"), "project", U.str(reel, "project_id"), "action", "created"), null);
+        Map<String, Object> reel = U.map(U.map(r.body()).get(Keys.REEL));
+        return new ApTools.Out("Made video " + U.str(reel, Keys.ID) + " (“" + U.str(reel, Keys.TITLE) + "”). " + ApResources.issues(U.map(r.body())), false,
+                U.obj(Keys.KIND, "video", Keys.ID, U.str(reel, Keys.ID), Keys.NAME, U.str(reel, Keys.TITLE), Keys.PROJECT, U.str(reel, Keys.PROJECT_ID), Keys.ACTION, "created"), null);
     }
 
     private static ApTools.Out updateVideo(ApChat.Ctx ctx, Map<String, Object> a) throws IOException {
-        Map<String, Object> d = ctx.draft(U.str(a, "draft_id"));
-        if (d == null) return ApTools.Out.err("No draft " + U.str(a, "draft_id") + " in this chat.");
-        String rid = U.str(a, "video_id"), mode = U.str(a, "mode").equals("append") ? "append" : "update";
+        Map<String, Object> d = ctx.draft(U.str(a, AutopilotKeys.DRAFT_ID));
+        if (d == null) return ApTools.Out.err("No draft " + U.str(a, AutopilotKeys.DRAFT_ID) + " in this chat.");
+        String rid = U.str(a, Keys.VIDEO_ID), mode = U.str(a, Keys.MODE).equals("append") ? "append" : "update";
         Resp before = ApTools.api("GET", null, "reels", rid, "export");
         if (before.status() != 200) return ApTools.Out.err(ApTools.bad(before));
-        Resp dry = ApTools.api("POST", U.obj("doc", d, "mode", mode), "reels", rid, "import");
+        Resp dry = ApTools.api("POST", U.obj(Keys.DOC, d, Keys.MODE, mode), "reels", rid, "import");
         String notYet = notYet(d, a, dry.status() == 200 ? U.map(dry.body()) : Map.of(), false);
         if (notYet != null) return ApTools.Out.err(notYet);
         String snap = ctx.keepSnapshot(rid, U.map(before.body()));
-        Resp r = ApTools.api("POST", U.obj("doc", d, "apply", true, "mode", mode, "choices", ApResources.choices(a)), "reels", rid, "import");
+        Resp r = ApTools.api("POST", U.obj(Keys.DOC, d, Keys.APPLY, true, Keys.MODE, mode, Keys.CHOICES, ApResources.choices(a)), "reels", rid, "import");
         if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
         return new ApTools.Out("Imported into video " + rid + ". " + ApResources.issues(U.map(r.body())), false,
-                U.obj("kind", "video", "id", rid, "name", U.str(U.map(before.body()), "title"), "action", "changed", "snapshot", snap), null);
+                U.obj(Keys.KIND, "video", Keys.ID, rid, Keys.NAME, U.str(U.map(before.body()), Keys.TITLE), Keys.ACTION, "changed", AutopilotKeys.SNAPSHOT, snap), null);
     }
 
     private static ApTools.Out createProject(Map<String, Object> a) throws IOException {
         Map<String, Object> doc;
-        try { doc = U.map(Json.parse(U.str(a, "document_json"))); } catch (RuntimeException e) { return ApTools.Out.err("document_json isn't valid JSON: " + e.getMessage()); }
-        boolean apply = !a.containsKey("apply") || U.truthy(a, "apply");
-        Resp check = ApTools.api("POST", U.obj("doc", doc), "projects", "import");
+        try { doc = U.map(Json.parse(U.str(a, AutopilotKeys.DOCUMENT_JSON))); } catch (RuntimeException e) { return ApTools.Out.err("document_json isn't valid JSON: " + e.getMessage()); }
+        boolean apply = !a.containsKey(Keys.APPLY) || U.truthy(a, Keys.APPLY);
+        Resp check = ApTools.api("POST", U.obj(Keys.DOC, doc), "projects", "import");
         if (check.status() != 200) return ApTools.Out.err(ApTools.bad(check));
-        if (!apply || U.truthy(U.map(check.body()), "blocked")) return ApTools.Out.ok((apply ? "Not made: it is blocked. " : "") + ApResources.issues(U.map(check.body())));
-        Resp r = ApTools.api("POST", U.obj("doc", doc, "apply", true), "projects", "import");
+        if (!apply || U.truthy(U.map(check.body()), Keys.BLOCKED)) return ApTools.Out.ok((apply ? "Not made: it is blocked. " : "") + ApResources.issues(U.map(check.body())));
+        Resp r = ApTools.api("POST", U.obj(Keys.DOC, doc, Keys.APPLY, true), "projects", "import");
         if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
-        Map<String, Object> p = U.map(U.map(r.body()).get("project"));
-        return new ApTools.Out("Made project " + U.str(p, "id") + ". " + ApResources.issues(U.map(r.body())), false, U.obj("kind", "project", "id", U.str(p, "id"), "name", U.str(p, "name"), "action", "created"), null);
+        Map<String, Object> p = U.map(U.map(r.body()).get(Keys.PROJECT));
+        return new ApTools.Out("Made project " + U.str(p, Keys.ID) + ". " + ApResources.issues(U.map(r.body())), false, U.obj(Keys.KIND, "project", Keys.ID, U.str(p, Keys.ID), Keys.NAME, U.str(p, Keys.NAME), Keys.ACTION, "created"), null);
     }
 }

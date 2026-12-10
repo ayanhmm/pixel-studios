@@ -1,5 +1,7 @@
 package pixelstudios.ai;
 
+import pixelstudios.ai.api.AiKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.util.U;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -29,20 +31,20 @@ public final class Reviews {
     public static final int MAX_REVIEWS = 200, MAX_COMMENTS = 100;
 
     static String status(Map<String, Object> rv) {
-        if (U.truthy(rv, "resolved")) return "resolved";
-        if (!U.truthy(rv, "picked")) return "open";
-        for (Map<String, Object> c : U.maps(rv.get("comments")))
-            if (!U.str(c, "by").equals("agent") && !U.truthy(c, "picked") && !U.truthy(c, "resolved")) return "open";
+        if (U.truthy(rv, AiKeys.RESOLVED)) return "resolved";
+        if (!U.truthy(rv, Keys.PICKED)) return "open";
+        for (Map<String, Object> c : U.maps(rv.get(Keys.COMMENTS)))
+            if (!U.str(c, Keys.BY).equals("agent") && !U.truthy(c, Keys.PICKED) && !U.truthy(c, AiKeys.RESOLVED)) return "open";
         return "picked";
     }
 
     /** The reviews with their status added, in the order they were made. */
     public static List<Map<String, Object>> list(Map<String, Object> reel, boolean openOnly) {
         List<Map<String, Object>> out = new ArrayList<>();
-        for (Map<String, Object> rv : U.maps(reel.get("reviews"))) {
+        for (Map<String, Object> rv : U.maps(reel.get(AiKeys.REVIEWS))) {
             Map<String, Object> m = new LinkedHashMap<>(rv);
-            m.put("status", status(rv));
-            if (openOnly && !m.get("status").equals("open")) continue;
+            m.put(Keys.STATUS, status(rv));
+            if (openOnly && !m.get(Keys.STATUS).equals("open")) continue;
             out.add(m);
         }
         return out;
@@ -55,21 +57,21 @@ public final class Reviews {
 
     /** picked / resolved from a request: resolving also resolves the thread's comments; reopening makes it wait for the agent again. */
     public static void flags(Map<String, Object> m, Map<String, Object> body) {
-        boolean review = m.containsKey("comments");
-        if (body.containsKey("picked")) {
-            boolean on = U.truthy(body, "picked");
+        boolean review = m.containsKey(Keys.COMMENTS);
+        if (body.containsKey(Keys.PICKED)) {
+            boolean on = U.truthy(body, Keys.PICKED);
             mark(m, "picked", on);
-            if (review && on) for (Map<String, Object> c : U.maps(m.get("comments"))) if (!U.truthy(c, "picked")) mark(c, "picked", true);   // the agent took up the whole thread
-            if (!on) { if (U.truthy(m, "resolved")) mark(m, "resolved", false); }
+            if (review && on) for (Map<String, Object> c : U.maps(m.get(Keys.COMMENTS))) if (!U.truthy(c, Keys.PICKED)) mark(c, "picked", true);   // the agent took up the whole thread
+            if (!on) { if (U.truthy(m, AiKeys.RESOLVED)) mark(m, "resolved", false); }
         }
-        if (body.containsKey("resolved")) {
-            boolean on = U.truthy(body, "resolved");
+        if (body.containsKey(AiKeys.RESOLVED)) {
+            boolean on = U.truthy(body, AiKeys.RESOLVED);
             mark(m, "resolved", on);
-            if (on) { if (!U.truthy(m, "picked")) mark(m, "picked", true); }
-            else if (!body.containsKey("picked")) mark(m, "picked", false);   // not fixed after all: the agent picks it again
-            if (review) for (Map<String, Object> c : U.maps(m.get("comments"))) {
-                if (on) { mark(c, "resolved", true); if (!U.truthy(c, "picked")) mark(c, "picked", true); }
-                else if (!U.str(c, "by").equals("agent")) { mark(c, "resolved", false); if (!body.containsKey("picked")) mark(c, "picked", false); }
+            if (on) { if (!U.truthy(m, Keys.PICKED)) mark(m, "picked", true); }
+            else if (!body.containsKey(Keys.PICKED)) mark(m, "picked", false);   // not fixed after all: the agent picks it again
+            if (review) for (Map<String, Object> c : U.maps(m.get(Keys.COMMENTS))) {
+                if (on) { mark(c, "resolved", true); if (!U.truthy(c, Keys.PICKED)) mark(c, "picked", true); }
+                else if (!U.str(c, Keys.BY).equals("agent")) { mark(c, "resolved", false); if (!body.containsKey(Keys.PICKED)) mark(c, "picked", false); }
                 else mark(c, "resolved", false);
             }
         }
@@ -77,7 +79,7 @@ public final class Reviews {
 
     public static Map<String, Object> with(Map<String, Object> rv) {
         Map<String, Object> m = new LinkedHashMap<>(rv);
-        m.put("status", status(rv));
+        m.put(Keys.STATUS, status(rv));
         return m;
     }
 }

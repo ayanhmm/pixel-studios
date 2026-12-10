@@ -1,5 +1,7 @@
 package pixelstudios.addons.autopilot.lookingpictures;
 
+import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.addons.autopilot.ApChat;
 import pixelstudios.addons.autopilot.ApPageRunner;
 import pixelstudios.addons.autopilot.ApTools;
@@ -27,27 +29,27 @@ public final class ApPictureTools implements AddOns.Server, ApTools.Part {
             ApTools.schema("image_id", "string", "The picture's id (img-…)", true, "question", "string", "What to look for", true, "variant", "string", "A variant's id or name (else the default look)", false)));
     @Override public List<ApTools.Tool> tools() { return TOOLS; }
 
-    @Override public String summary(String name, Map<String, Object> a) { return name.equals("look_at_picture") ? "Looked at picture " + U.str(a, "image_id") : null; }
+    @Override public String summary(String name, Map<String, Object> a) { return name.equals("look_at_picture") ? "Looked at picture " + U.str(a, Keys.IMAGE_ID) : null; }
 
     @Override public ApTools.Out run(ApChat.Ctx ctx, String name, Map<String, Object> a) throws IOException {
-        return name.equals("look_at_picture") ? lookAt(ctx, U.str(a, "image_id"), U.str(a, "question"), U.str(a, "variant")) : ApTools.Out.err("No tool " + name);
+        return name.equals("look_at_picture") ? lookAt(ctx, U.str(a, Keys.IMAGE_ID), U.str(a, AutopilotKeys.QUESTION), U.str(a, Keys.VARIANT)) : ApTools.Out.err("No tool " + name);
     }
 
     private static ApTools.Out lookAt(ApChat.Ctx ctx, String id, String question, String variant) {
         Map<String, Object> img;
         synchronized (Store.LOCK) { img = Store.IMAGES.get(id); img = img == null ? null : new LinkedHashMap<>(img); }
         if (img == null) return ApTools.Out.err("No picture " + id + ". search_catalog finds them.");
-        String file = U.str(img, "file"), what = U.str(img, "name");
+        String file = U.str(img, Keys.FILE), what = U.str(img, Keys.NAME);
         if (!variant.isBlank()) {
             Map<String, Object> v = null;
-            for (Map<String, Object> x : U.maps(img.get("variants"))) if (U.str(x, "id").equals(variant) || U.str(x, "name").equalsIgnoreCase(variant)) v = x;
+            for (Map<String, Object> x : U.maps(img.get(Keys.VARIANTS))) if (U.str(x, Keys.ID).equals(variant) || U.str(x, Keys.NAME).equalsIgnoreCase(variant)) v = x;
             if (v == null) return ApTools.Out.err("“" + what + "” has no variant " + variant + ".");
-            file = U.str(v, "file"); what += " → " + U.str(v, "name");
+            file = U.str(v, Keys.FILE); what += " → " + U.str(v, Keys.NAME);
         }
         String low = file.toLowerCase(Locale.ROOT);
         String mime = low.endsWith(".png") ? "image/png" : low.endsWith(".jpg") || low.endsWith(".jpeg") ? "image/jpeg" : low.endsWith(".webp") ? "image/webp" : low.endsWith(".svg") ? "image/png" : "";
         if (mime.isEmpty()) return ApTools.Out.err("Only pictures and SVG drawings can be shown to a model that sees; this one is " + file + ". Its details: "
-                + ApTools.json(U.clean(U.obj("name", U.str(img, "name"), "description", U.str(img, "description"), "tags", img.get("tags")))));
+                + ApTools.json(U.clean(U.obj(Keys.NAME, U.str(img, Keys.NAME), Keys.DESCRIPTION, U.str(img, Keys.DESCRIPTION), Keys.TAGS, img.get(Keys.TAGS)))));
         Path tmp = null;
         try {
             Path p = Config.UD.resolve(file).normalize();
@@ -58,7 +60,7 @@ public final class ApPictureTools implements AddOns.Server, ApTools.Part {
                 p = tmp;
             }
             if (Files.size(p) > 4_500_000) return ApTools.Out.err("The picture is too big to send (over 4.5 MB).");
-            return ctx.look(U.obj("mime", mime, "b64", Base64.getEncoder().encodeToString(Files.readAllBytes(p))), "Picture " + id + " (" + what + "). " + question);
+            return ctx.look(U.obj(Keys.MIME, mime, AutopilotKeys.B64, Base64.getEncoder().encodeToString(Files.readAllBytes(p))), "Picture " + id + " (" + what + "). " + question);
         } catch (IOException e) { return ApTools.Out.err("Couldn't read it: " + e.getMessage()); }
         finally { if (tmp != null) try { Files.deleteIfExists(tmp); } catch (IOException ignored) { /* a temp file */ } }
     }

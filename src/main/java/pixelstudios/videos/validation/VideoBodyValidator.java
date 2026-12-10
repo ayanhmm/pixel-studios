@@ -1,5 +1,7 @@
 package pixelstudios.videos.validation;
 
+import pixelstudios.util.Keys;
+import pixelstudios.videos.api.VideoKeys;
 import pixelstudios.addons.AddOnData;
 import pixelstudios.catalog.Brand;
 import pixelstudios.projects.validation.ProjectValidator;
@@ -19,10 +21,10 @@ public final class VideoBodyValidator {
     public static String newError(Map<String, Object> body) {
         String badText = ProjectValidator.reelTextError(body, true);
         if (badText != null) return badText + ".";
-        String stage = body.containsKey("stage") ? U.str(body, "stage") : "making";
+        String stage = body.containsKey(Keys.STAGE) ? U.str(body, Keys.STAGE) : "making";
         if (!List.of("script", "making").contains(stage)) return "stage must be 'script' or 'making'";
-        List<Object> scenes = U.list(body.get(body.containsKey("scenes") ? "scenes" : "prompts"));
-        String badScene = Scenes.scenesError(scenes, body.get("images"));
+        List<Object> scenes = U.list(body.get(body.containsKey(Keys.SCENES) ? "scenes" : "prompts"));
+        String badScene = Scenes.scenesError(scenes, body.get(Keys.IMAGES));
         if (badScene == null) badScene = Scenes.videoError(body);
         if (badScene == null) badScene = SceneListsValidator.error(body, true);
         return badScene;
@@ -32,17 +34,17 @@ public final class VideoBodyValidator {
     public static String editError(Map<String, Object> body) {
         String badText = ProjectValidator.reelTextError(body, false);
         if (badText != null) return badText + ".";
-        if (body.get("stage") != null && !List.of("script", "making").contains(U.str(body, "stage")))
+        if (body.get(Keys.STAGE) != null && !List.of("script", "making").contains(U.str(body, Keys.STAGE)))
             return "stage must be 'script' or 'making'";
-        if (body.get("crop") != null) {   // one crop for every clip of this video ("the same size"), null = the project's
-            String bad = Model.cropError(U.map(body.get("crop")));
+        if (body.get(Keys.CROP) != null) {   // one crop for every clip of this video ("the same size"), null = the project's
+            String bad = Model.cropError(U.map(body.get(Keys.CROP)));
             if (bad != null) return "Crop: " + bad;
         }
-        String badMark = Brand.error(body.get("brand"));
+        String badMark = Brand.error(body.get(Keys.BRAND));
         if (badMark != null) return "Watermark: " + badMark;
-        String badAudio = AudioMix.audioError(body.get("audio"));
+        String badAudio = AudioMix.audioError(body.get(Keys.AUDIO));
         if (badAudio != null) return "Audio: " + badAudio;
-        String badBg = AudioMix.backgroundError(body.get("background_music"));
+        String badBg = AudioMix.backgroundError(body.get(Keys.BACKGROUND_MUSIC));
         if (badBg != null) return "Background music: " + badBg;
         String badVideo = Scenes.videoError(body);
         if (badVideo == null) badVideo = SceneListsValidator.error(body, true);
@@ -52,12 +54,12 @@ public final class VideoBodyValidator {
             String badF = AddOnData.videoFieldError(f, body.get(f));
             if (badF != null) return badF;
         }
-        if (body.containsKey("captions") && body.get("captions") != null && !List.of("none", "site").contains(U.str(body, "captions")))
+        if (body.containsKey(Keys.CAPTIONS) && body.get(Keys.CAPTIONS) != null && !List.of("none", "site").contains(U.str(body, Keys.CAPTIONS)))
             return "captions must be \"none\", \"site\" or null (the project's choice)";
-        if (body.get("posted") != null) {
-            Object pv = body.get("posted");
+        if (body.get(VideoKeys.POSTED) != null) {
+            Object pv = body.get(VideoKeys.POSTED);
             Map<String, Object> pm = U.map(pv);
-            String where = U.str(pm, "where").strip(), url = U.str(pm, "url").strip();
+            String where = U.str(pm, Keys.WHERE).strip(), url = U.str(pm, Keys.URL).strip();
             if (!(pv instanceof Map) || where.length() > 60 || (!url.isEmpty() && !url.matches("https?://\\S{3,500}"))) return "posted is {where?: at most 60 characters, url?: https://…} or null";
         }
         return null;

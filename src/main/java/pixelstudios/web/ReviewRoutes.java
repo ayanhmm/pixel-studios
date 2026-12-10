@@ -1,5 +1,6 @@
 package pixelstudios.web;
 
+import pixelstudios.util.Keys;
 import pixelstudios.ai.api.ReviewService;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
@@ -16,7 +17,7 @@ public final class ReviewRoutes {
         String reel = p.get(1), m = q.method();
         Resp missing = service.missingVideo(reel);
         if (missing != null) return missing;
-        if (p.size() == 3 && m.equals("GET")) return service.list(reel, "1".equals(q.query().get("open")) || "true".equals(q.query().get("open")));
+        if (p.size() == 3 && m.equals("GET")) return service.list(reel, "1".equals(q.query().get(Keys.OPEN)) || "true".equals(q.query().get(Keys.OPEN)));
         if (p.size() == 3 && m.equals("POST")) return service.add(reel, q.body());
         if (p.size() < 4) return noRoute();
         String review = p.get(3);

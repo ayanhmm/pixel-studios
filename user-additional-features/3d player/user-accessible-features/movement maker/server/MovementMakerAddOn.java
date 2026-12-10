@@ -1,5 +1,6 @@
 package pixelstudios.addons.player3d.movementmaker;
 
+import pixelstudios.util.Keys;
 import pixelstudios.addons.player3d.Player3dMovements;
 import pixelstudios.addons.AddOns;
 import pixelstudios.catalog.Movements;
@@ -26,11 +27,11 @@ public final class MovementMakerAddOn implements AddOns.Server {
         List<Map<String, Object>> out = new ArrayList<>();
         try {
             if (!Files.isRegularFile(f)) return out;
-            for (Object o : U.list(U.map(Json.parse(Files.readString(f))).get("movements"))) {
+            for (Object o : U.list(U.map(Json.parse(Files.readString(f))).get(Keys.MOVEMENTS))) {
                 Map<String, Object> c = U.map(o);
-                if (!U.str(c, "id").startsWith("m3d-clip-") || !(c.get("steps") instanceof List) || Movements.stepsError(c.get("steps")) != null) { System.err.println("Movement maker: a starter clip was left out (" + U.str(c, "id") + ")"); continue; }
-                Map<String, Object> m = Player3dMovements.m(U.str(c, "id"), U.str(c, "name"), U.str(c, "description"), U.str(c, "when").isEmpty() ? "always" : U.str(c, "when"), Boolean.TRUE.equals(c.get("once")), U.list(c.get("steps")));
-                m.put("tags", List.of("3d", "clip"));
+                if (!U.str(c, Keys.ID).startsWith("m3d-clip-") || !(c.get(Keys.STEPS) instanceof List) || Movements.stepsError(c.get(Keys.STEPS)) != null) { System.err.println("Movement maker: a starter clip was left out (" + U.str(c, Keys.ID) + ")"); continue; }
+                Map<String, Object> m = Player3dMovements.m(U.str(c, Keys.ID), U.str(c, Keys.NAME), U.str(c, Keys.DESCRIPTION), U.str(c, Keys.WHEN).isEmpty() ? "always" : U.str(c, Keys.WHEN), Boolean.TRUE.equals(c.get(Keys.ONCE)), U.list(c.get(Keys.STEPS)));
+                m.put(Keys.TAGS, List.of("3d", "clip"));
                 out.add(m);
             }
         } catch (IOException | RuntimeException e) { System.err.println("Movement maker: the starter clips couldn't be read: " + e.getMessage()); }

@@ -1,5 +1,6 @@
 package pixelstudios.videos;
 
+import pixelstudios.util.Keys;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.store.dao.VideoDao;
 import pixelstudios.util.Probe;
@@ -20,38 +21,38 @@ public final class Captions {
     // ------------------------------------------------------------ captioned version
     /** The captioned video arrived (from the downloads watcher or an upload): keep it next to final.mp4. Under the lock. */
     public static void attachCaptioned(Map<String, Object> reel, Path src, String site, String ext) throws IOException {
-        Map<String, Object> cap = U.map(reel.get("captioned"));
+        Map<String, Object> cap = U.map(reel.get(Keys.CAPTIONED));
         Path dst = VideoDao.dir(reel).resolve("captioned-" + U.hex(3) + ext);
         Files.move(src, dst, StandardCopyOption.REPLACE_EXISTING);
-        if (U.truthy(cap, "file") && !U.str(cap, "file").equals(UserData.relative(dst)))   // the one it replaces: into Recently deleted (2026-12-02)
-            Bin.put("file", "Captioned version of “" + U.str(reel, "title") + "”", List.of(Config.UD.resolve(U.str(cap, "file"))), U.obj("reel", U.str(reel, "id")));
-        cap.put("file", UserData.relative(dst));
-        cap.put("site", site);
-        cap.put("status", "ready");
-        cap.put("use", true);
-        cap.put("stale", false);
-        cap.put("duration", Probe.duration(dst));
-        cap.put("made", U.stamp());
-        cap.put("from", captionSource(reel));   // (2026-12-08) which Final video it was made from: switching back to it makes it current again
-        cap.remove("since");
-        reel.put("captioned", cap);
+        if (U.truthy(cap, Keys.FILE) && !U.str(cap, Keys.FILE).equals(UserData.relative(dst)))   // the one it replaces: into Recently deleted (2026-12-02)
+            Bin.put(Keys.FILE, "Captioned version of “" + U.str(reel, Keys.TITLE) + "”", List.of(Config.UD.resolve(U.str(cap, Keys.FILE))), U.obj(Keys.REEL, U.str(reel, Keys.ID)));
+        cap.put(Keys.FILE, UserData.relative(dst));
+        cap.put(Keys.SITE, site);
+        cap.put(Keys.STATUS, "ready");
+        cap.put(Keys.USE, true);
+        cap.put(Keys.STALE, false);
+        cap.put(Keys.DURATION, Probe.duration(dst));
+        cap.put(Keys.MADE, U.stamp());
+        cap.put(Keys.FROM, captionSource(reel));   // (2026-12-08) which Final video it was made from: switching back to it makes it current again
+        cap.remove(Keys.SINCE);
+        reel.put(Keys.CAPTIONED, cap);
         StoreSaves.saveReel(reel);
     }
 
     /** The Final video a captioned version is made from: its file and when it was built. */
-    public static String captionSource(Map<String, Object> reel) { return U.str(reel, "final") + "|" + U.str(reel, "final_built"); }
+    public static String captionSource(Map<String, Object> reel) { return U.str(reel, Keys.FINAL) + "|" + U.str(reel, Keys.FINAL_BUILT); }
 
     /** No captions for this video: its own choice (reel.captions = "none"), else its project's (caption_site = "none"). */
     public static boolean captionsOff(Map<String, Object> reel) {
-        String own = U.str(reel, "captions");
-        return own.isEmpty() ? U.str(Records.project(reel), "caption_site").equals("none") : own.equals("none");
+        String own = U.str(reel, Keys.CAPTIONS);
+        return own.isEmpty() ? U.str(Records.project(reel), Keys.CAPTION_SITE).equals("none") : own.equals("none");
     }
 
     /** The file that's posted: the captioned version when it's there, chosen and current (and captions aren't off); otherwise final.mp4. */
     public static Path postFile(Map<String, Object> reel) {
-        Map<String, Object> cap = U.map(reel.get("captioned"));
-        if (!captionsOff(reel) && U.truthy(cap, "use") && U.truthy(cap, "file") && !U.truthy(cap, "stale") && Files.isRegularFile(Config.UD.resolve(U.str(cap, "file"))))
-            return Config.UD.resolve(U.str(cap, "file"));
-        return Config.UD.resolve(U.str(reel, "final"));
+        Map<String, Object> cap = U.map(reel.get(Keys.CAPTIONED));
+        if (!captionsOff(reel) && U.truthy(cap, Keys.USE) && U.truthy(cap, Keys.FILE) && !U.truthy(cap, Keys.STALE) && Files.isRegularFile(Config.UD.resolve(U.str(cap, Keys.FILE))))
+            return Config.UD.resolve(U.str(cap, Keys.FILE));
+        return Config.UD.resolve(U.str(reel, Keys.FINAL));
     }
 }

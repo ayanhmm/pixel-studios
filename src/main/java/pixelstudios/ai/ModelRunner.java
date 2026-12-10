@@ -1,5 +1,7 @@
 package pixelstudios.ai;
 
+import pixelstudios.ai.api.AiKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreChanges;
 import pixelstudios.util.U;
@@ -25,7 +27,7 @@ public final class ModelRunner {
 
     public static boolean healthy(Map<String, Object> e) {
         try {
-            String path = U.str(e, "type").equals("page") ? U.str(e, "page_path") : U.str(e, "health");
+            String path = U.str(e, Keys.TYPE).equals("page") ? U.str(e, AiKeys.PAGE_PATH) : U.str(e, AiKeys.HEALTH);
             HttpResponse<Void> r = LocalModels.CLIENT.send(HttpRequest.newBuilder(URI.create(LocalModels.base(e) + path)).timeout(Duration.ofSeconds(4)).GET().build(), HttpResponse.BodyHandlers.discarding());
             return r.statusCode() >= 200 && r.statusCode() < 400;
         } catch (IOException | IllegalArgumentException e2) { return false; }
@@ -54,30 +56,30 @@ public final class ModelRunner {
             setStatus(id, "running", null);
             return null;
         }
-        String start = U.str(e, "start");
-        if (start.isBlank()) { setStatus(id, "stopped", "It isn't answering on port " + (long) U.num(e, "port") + ", and it has no start command: start it yourself, then press Check."); return LocalModels.ERROR.get(id); }
-        if (portTaken((long) U.num(e, "port"))) { setStatus(id, "error", "Port " + (long) U.num(e, "port") + " is in use by something else that doesn't answer " + U.str(e, "health") + "."); return LocalModels.ERROR.get(id); }
-        Path folder = LocalModels.folderOf(U.str(e, "folder"));
+        String start = U.str(e, Keys.START);
+        if (start.isBlank()) { setStatus(id, "stopped", "It isn't answering on port " + (long) U.num(e, Keys.PORT) + ", and it has no start command: start it yourself, then press Check."); return LocalModels.ERROR.get(id); }
+        if (portTaken((long) U.num(e, Keys.PORT))) { setStatus(id, "error", "Port " + (long) U.num(e, Keys.PORT) + " is in use by something else that doesn't answer " + U.str(e, AiKeys.HEALTH) + "."); return LocalModels.ERROR.get(id); }
+        Path folder = LocalModels.folderOf(U.str(e, Keys.FOLDER));
         if (folder == null || !Files.isDirectory(folder)) { setStatus(id, "error", "Its folder isn't there: " + folder); return LocalModels.ERROR.get(id); }
-        String cmd = start.replace("{port}", String.valueOf((long) U.num(e, "port"))).replace("{folder}", folder.toString());
+        String cmd = start.replace("{port}", String.valueOf((long) U.num(e, Keys.PORT))).replace("{folder}", folder.toString());
         try {
             Files.createDirectories(LocalModels.logPath(id).getParent());
             ProcessBuilder pb = new ProcessBuilder("/bin/sh", "-c", cmd).directory(folder.toFile()).redirectErrorStream(true)
                     .redirectOutput(ProcessBuilder.Redirect.appendTo(LocalModels.logPath(id).toFile()));
-            pb.environment().put("PORT", String.valueOf((long) U.num(e, "port")));
-            pb.environment().put("PIXEL_STUDIOS_MODEL", "1");
+            pb.environment().put(AiKeys.PORT, String.valueOf((long) U.num(e, Keys.PORT)));
+            pb.environment().put(AiKeys.PIXEL_STUDIOS_MODEL, "1");
             Files.writeString(LocalModels.logPath(id), "\n--- " + U.stamp() + " starting: " + cmd + "\n", StandardCharsets.UTF_8, java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
             Process proc = pb.start();
             LocalModels.RUNNING.put(id, new LocalModels.Run(proc, System.currentTimeMillis(), new long[]{System.currentTimeMillis()}));
             setStatus(id, "starting", null);
-            long until = System.currentTimeMillis() + (long) (U.num(e, "start_timeout") * 1000);
+            long until = System.currentTimeMillis() + (long) (U.num(e, AiKeys.START_TIMEOUT) * 1000);
             while (System.currentTimeMillis() < until) {
                 if (!proc.isAlive()) { LocalModels.RUNNING.remove(id); setStatus(id, "error", "It stopped while starting (exit " + proc.exitValue() + "). Last lines of its log:\n" + logTail(id, 15)); return LocalModels.ERROR.get(id); }
                 if (healthy(e)) { used(id); setStatus(id, "running", null); return null; }
                 U.sleep(0.5);
             }
             stop(id);
-            setStatus(id, "error", "It didn't answer " + U.str(e, "health") + " within " + (long) U.num(e, "start_timeout") + " s. Last lines of its log:\n" + logTail(id, 15));
+            setStatus(id, "error", "It didn't answer " + U.str(e, AiKeys.HEALTH) + " within " + (long) U.num(e, AiKeys.START_TIMEOUT) + " s. Last lines of its log:\n" + logTail(id, 15));
             return LocalModels.ERROR.get(id);
         } catch (IOException ex) {
             setStatus(id, "error", "Couldn't start it: " + ex.getMessage());
@@ -113,11 +115,11 @@ public final class ModelRunner {
                     List<Map<String, Object>> es;
                     synchronized (Store.LOCK) { es = new ArrayList<>(LocalModels.ALL.values()); }
                     for (Map<String, Object> e : es) {
-                        String id = U.str(e, "id");
+                        String id = U.str(e, Keys.ID);
                         LocalModels.Run r = LocalModels.RUNNING.get(id);
                         if (r != null && r.process() != null) {
                             if (!r.process().isAlive()) { LocalModels.RUNNING.remove(id); setStatus(id, "stopped", "It stopped by itself. Last lines of its log:\n" + logTail(id, 10)); continue; }
-                            double idle = U.num(e, "idle_minutes");
+                            double idle = U.num(e, AiKeys.IDLE_MINUTES);
                             if (idle > 0 && System.currentTimeMillis() - r.lastUsed()[0] > idle * 60_000 && !"busy".equals(LocalModels.STATUS.get(id))) { stop(id); continue; }
                         }
                         if (!"starting".equals(LocalModels.STATUS.get(id)) && !"busy".equals(LocalModels.STATUS.get(id))) {

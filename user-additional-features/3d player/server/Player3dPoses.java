@@ -1,5 +1,6 @@
 package pixelstudios.addons.player3d;
 
+import pixelstudios.util.Keys;
 import pixelstudios.util.U;
 import pixelstudios.catalog.Poses;
 import java.util.Map;
@@ -11,7 +12,7 @@ public final class Player3dPoses {
     private Player3dPoses() {}
 
     private static Map<String, Object> part(String id, String name, String description, String pivot) {
-        return U.obj("id", id, "name", name, "description", description, "tags", List.of("character"), "pivot", pivot, "type", "3d", "builtin", true);
+        return U.obj(Keys.ID, id, Keys.NAME, name, Keys.DESCRIPTION, description, Keys.TAGS, List.of("character"), Keys.PIVOT, pivot, Keys.TYPE, "3d", Keys.BUILTIN, true);
     }
     private static final List<String> FACE_BOTH = List.of("eye-closure", "eye-opened-up", "eye-slit", "eyebrows-down", "eyebrows-extern-up", "eyebrows-inner-up", "eyebrows-up", "nose-dilatation", "nose-elevation");
     private static final List<String> FACE_ONE = List.of("mouth-compression", "mouth-corner-puller", "mouth-depression", "mouth-depression-retraction", "mouth-elevation", "mouth-eversion", "mouth-open", "mouth-parling",

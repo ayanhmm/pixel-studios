@@ -1,5 +1,6 @@
 package pixelstudios.bin.service;
 
+import pixelstudios.util.Keys;
 import pixelstudios.ai.Ideas;
 import pixelstudios.ai.LocalModels;
 import pixelstudios.catalog.Aspects;
@@ -37,9 +38,9 @@ final class Reread {
 
     /** Reads what came back into the studio, the way it reads it on start. */
     static void reread(Map<String, Object> x) {
-        Map<String, Object> meta = U.map(x.get("meta"));
-        String id = U.str(meta, "id");
-        switch (U.str(x, "kind")) {
+        Map<String, Object> meta = U.map(x.get(Keys.META));
+        String id = U.str(meta, Keys.ID);
+        switch (U.str(x, Keys.KIND)) {
             case "image" -> { readInto(Store.IMAGES, CatalogDao.imageEntryFile(id)); MediaStore.writeIndex(); }
             case "audio" -> readInto(Store.AUDIO, CatalogDao.audioFile(id));
             case "catalog-video" -> readInto(Store.VIDEOS, CatalogDao.videoFile(id));
@@ -59,17 +60,17 @@ final class Reread {
             case "aspect" -> Aspects.load();
             case "template", "block" -> Templates.reload();
             case "video" -> {
-                Map<String, Object> r = StoreLoader.readReel(VideoDao.folder(U.str(meta, "folder")));
-                if (r != null) { Store.REELS.put(U.str(r, "id"), r); StoreChanges.touchReel(r); }
+                Map<String, Object> r = StoreLoader.readReel(VideoDao.folder(U.str(meta, Keys.FOLDER)));
+                if (r != null) { Store.REELS.put(U.str(r, Keys.ID), r); StoreChanges.touchReel(r); }
             }
             case "clip" -> {
-                Map<String, Object> reel = Store.REELS.get(U.str(meta, "reel"));
+                Map<String, Object> reel = Store.REELS.get(U.str(meta, Keys.REEL));
                 Map<String, Object> c = reel == null ? null : StoreFiles.readJson(VideoDao.clipFile(reel, id));
                 if (c == null) return;
-                List<Object> clips = U.list(reel.get("clips"));
-                clips.removeIf(o -> U.str(U.map(o), "id").equals(id));
-                clips.add(Math.max(0, Math.min(clips.size(), (int) U.num(meta, "index"))), U.clean(c));
-                reel.put("final_stale", U.truthy(reel, "final"));
+                List<Object> clips = U.list(reel.get(Keys.CLIPS));
+                clips.removeIf(o -> U.str(U.map(o), Keys.ID).equals(id));
+                clips.add(Math.max(0, Math.min(clips.size(), (int) U.num(meta, Keys.INDEX))), U.clean(c));
+                reel.put(Keys.FINAL_STALE, U.truthy(reel, Keys.FINAL));
                 StoreSaves.saveReel(reel);
                 StoreChanges.touchReel(reel);
             }
@@ -77,39 +78,39 @@ final class Reread {
                 Map<String, Object> s = StoreFiles.readJson(SiteDao.file(id));
                 if (s == null) return;
                 Map<String, Object> site = U.clean(s);
-                site.put("custom", true);
+                site.put(Keys.CUSTOM, true);
                 Store.CUSTOM_SITES.put(id, site);
             }
             case "voice-preset" -> {   // (code review 2026-12-08 #7) one of the voice studio's "your voices": back in its list
-                Map<String, Object> v = U.map(meta.get("voice"));
+                Map<String, Object> v = U.map(meta.get(Keys.VOICE));
                 Path f = BinDao.voicePresetsFile();
-                List<Object> all = new ArrayList<>(U.list(StoreFiles.readJson(f, U.obj("voices", List.of())).get("voices")));
-                if (v.isEmpty() || all.stream().anyMatch(o -> U.str(U.map(o), "id").equals(U.str(v, "id")))) return;
+                List<Object> all = new ArrayList<>(U.list(StoreFiles.readJson(f, U.obj(Keys.VOICES, List.of())).get(Keys.VOICES)));
+                if (v.isEmpty() || all.stream().anyMatch(o -> U.str(U.map(o), Keys.ID).equals(U.str(v, Keys.ID)))) return;
                 all.add(v);
-                StoreFiles.writeJson(f, U.obj("voices", all));
+                StoreFiles.writeJson(f, U.obj(Keys.VOICES, all));
             }
             case "thumbnail" -> {   // (code review 2026-12-08 #8) a video's earlier thumbnail: its thumbnail again (the one it has now goes here)
-                Map<String, Object> reel = Store.REELS.get(U.str(meta, "reel")), t = U.map(meta.get("thumb"));
+                Map<String, Object> reel = Store.REELS.get(U.str(meta, Keys.REEL)), t = U.map(meta.get(Keys.THUMB));
                 if (reel == null || t.isEmpty()) return;
                 Extras.setThumb(reel, t);
             }
             case "idea-picture" -> {   // (code review 2026-12-08 #6) a picture removed from an idea: back in its pictures
-                Map<String, Object> idea = Store.IDEAS.get(U.str(meta, "idea")), pic = U.map(meta.get("picture"));
+                Map<String, Object> idea = Store.IDEAS.get(U.str(meta, Keys.IDEA)), pic = U.map(meta.get(Keys.PICTURE));
                 if (idea == null || pic.isEmpty()) return;
-                List<Object> list = new ArrayList<>(U.list(idea.get("images")));
-                if (list.stream().noneMatch(o -> U.str(U.map(o), "id").equals(U.str(pic, "id")))) list.add(pic);
-                idea.put("images", list);
-                idea.put("updated", U.stamp());
+                List<Object> list = new ArrayList<>(U.list(idea.get(Keys.IMAGES)));
+                if (list.stream().noneMatch(o -> U.str(U.map(o), Keys.ID).equals(U.str(pic, Keys.ID)))) list.add(pic);
+                idea.put(Keys.IMAGES, list);
+                idea.put(Keys.UPDATED, U.stamp());
                 Ideas.save(idea);
             }
             case "post-save" -> {   // (2026-12-08) a saved post-production version: back in its video's list, newest first
-                Map<String, Object> reel = Store.REELS.get(U.str(meta, "reel")), v = U.map(meta.get("save"));
+                Map<String, Object> reel = Store.REELS.get(U.str(meta, Keys.REEL)), v = U.map(meta.get(Keys.SAVE));
                 if (reel == null || v.isEmpty()) return;
-                List<Object> list = new ArrayList<>(U.list(reel.get("post_saves")));
-                list.removeIf(o -> U.str(U.map(o), "id").equals(U.str(v, "id")));
+                List<Object> list = new ArrayList<>(U.list(reel.get(Keys.POST_SAVES)));
+                list.removeIf(o -> U.str(U.map(o), Keys.ID).equals(U.str(v, Keys.ID)));
                 list.add(v);
-                list.sort((a, b) -> U.str(U.map(b), "built").compareTo(U.str(U.map(a), "built")));
-                reel.put("post_saves", list);
+                list.sort((a, b) -> U.str(U.map(b), Keys.BUILT).compareTo(U.str(U.map(a), Keys.BUILT)));
+                reel.put(Keys.POST_SAVES, list);
                 StoreSaves.saveReel(reel);
                 StoreChanges.touchReel(reel);
             }
@@ -118,22 +119,22 @@ final class Reread {
     }
     /** A card back into its owner's (video's or project's) list of that name, unless one with its id is there. */
     private static void restoreCard(Map<String, Object> meta, String key) {
-        boolean reel = "reel".equals(U.str(meta, "owner"));
-        Map<String, Object> owner = reel ? Store.REELS.get(U.str(meta, "owner_id")) : Store.PROJECTS.get(U.str(meta, "owner_id"));
-        Map<String, Object> card = U.map(meta.get("card"));
+        boolean reel = "reel".equals(U.str(meta, Keys.OWNER));
+        Map<String, Object> owner = reel ? Store.REELS.get(U.str(meta, Keys.OWNER_ID)) : Store.PROJECTS.get(U.str(meta, Keys.OWNER_ID));
+        Map<String, Object> card = U.map(meta.get(Keys.CARD));
         if (owner == null || card.isEmpty()) return;
         List<Object> items = new ArrayList<>(U.list(owner.get(key)));
-        if (items.stream().noneMatch(o -> U.str(U.map(o), "id").equals(U.str(card, "id")))) items.add(card);
+        if (items.stream().noneMatch(o -> U.str(U.map(o), Keys.ID).equals(U.str(card, Keys.ID)))) items.add(card);
         owner.put(key, items);
         Cards.save(owner, reel);
         // (code review 2026-12-08 #9) the scenes that showed it as their background show it again (unless they have another one now)
-        for (Map<String, Object> u : U.maps(meta.get("used_by"))) {
-            Map<String, Object> r = Store.REELS.get(U.str(u, "reel"));
-            Map<String, Object> c = r == null ? null : U.maps(r.get("clips")).stream().filter(x -> U.str(x, "id").equals(U.str(u, "clip"))).findFirst().orElse(null);
-            if (c == null || U.truthy(U.map(c.get("bg")), "video")) continue;
-            Map<String, Object> bg = new LinkedHashMap<>(U.map(c.get("bg")));
-            bg.put("video", U.str(card, "id"));
-            c.put("bg", bg);
+        for (Map<String, Object> u : U.maps(meta.get(Keys.USED_BY))) {
+            Map<String, Object> r = Store.REELS.get(U.str(u, Keys.REEL));
+            Map<String, Object> c = r == null ? null : U.maps(r.get(Keys.CLIPS)).stream().filter(x -> U.str(x, Keys.ID).equals(U.str(u, Keys.CLIP))).findFirst().orElse(null);
+            if (c == null || U.truthy(U.map(c.get(Keys.BG)), Keys.VIDEO)) continue;
+            Map<String, Object> bg = new LinkedHashMap<>(U.map(c.get(Keys.BG)));
+            bg.put(Keys.VIDEO, U.str(card, Keys.ID));
+            c.put(Keys.BG, bg);
             StoreSaves.saveClip(r, c);
         }
     }

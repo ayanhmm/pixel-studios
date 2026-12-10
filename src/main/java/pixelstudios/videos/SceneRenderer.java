@@ -1,5 +1,7 @@
 package pixelstudios.videos;
 
+import pixelstudios.util.Keys;
+import pixelstudios.videos.api.VideoKeys;
 import pixelstudios.scenes.Scenes;
 import pixelstudios.util.Probe;
 import pixelstudios.store.Records;
@@ -39,13 +41,13 @@ public final class SceneRenderer {
     static Map<String, Object> rendererFor(Map<String, Object> reel, Map<String, Object> clip) {
         Map<String, Object> eff = new LinkedHashMap<>();
         Scenes.addEffective(eff, reel, clip);
-        String mk = U.str(eff, "maker_effective");
+        String mk = U.str(eff, Keys.MAKER_EFFECTIVE);
         if (mk.isEmpty()) mk = "site";
-        String sid = mk.startsWith("site:") ? mk.substring(5) : U.str(Records.project(reel), "site");
+        String sid = mk.startsWith("site:") ? mk.substring(5) : U.str(Records.project(reel), Keys.SITE);
         Map<String, Object> e = LocalModels.ALL.get(sid);
-        if (e != null && U.str(e, "role").equals("render")) return new LinkedHashMap<>(e);
+        if (e != null && U.str(e, Keys.ROLE).equals("render")) return new LinkedHashMap<>(e);
         if (mk.equals("render") || mk.equals("custom"))
-            for (Map<String, Object> x : LocalModels.ALL.values()) if (U.str(x, "role").equals("render")) return new LinkedHashMap<>(x);
+            for (Map<String, Object> x : LocalModels.ALL.values()) if (U.str(x, Keys.ROLE).equals("render")) return new LinkedHashMap<>(x);
         return null;
     }
 
@@ -66,21 +68,21 @@ public final class SceneRenderer {
             boolean wide = "landscape".equals(Records.projectFormat(Records.project(reel)));
             w = wide ? 1920 : 1080; h = wide ? 1080 : 1920;
         }
-        String html = U.str(body, "html");
-        double duration = U.num(body, "duration");
-        long fps = body.get("fps") instanceof Number n ? n.longValue() : 30;
+        String html = U.str(body, Keys.HTML);
+        double duration = U.num(body, Keys.DURATION);
+        long fps = body.get(Keys.FPS) instanceof Number n ? n.longValue() : 30;
         if (html.isBlank()) return Resp.err(400, "html is needed: the scene as HTML and CSS animations.");
         if (html.length() > 5_000_000) return Resp.err(400, "The scene's HTML is too big (over 5 MB before pictures).");
         if (!(duration >= 0.5 && duration <= 600)) return Resp.err(400, "duration is 0.5 to 600 seconds.");
         if (fps < 1 || fps > 60) return Resp.err(400, "fps is 1 to 60.");
-        String quality = List.of("draft", "standard", "high").contains(U.str(body, "quality")) ? U.str(body, "quality") : "standard";
-        String id = U.str(e, "id");
+        String quality = List.of("draft", "standard", "high").contains(U.str(body, Keys.QUALITY)) ? U.str(body, Keys.QUALITY) : "standard";
+        String id = U.str(e, Keys.ID);
         // (2026-12-03, Ayan) it waits its turn in the build queue (Builds): never rendered while a video builds
         String title, scene;
         synchronized (Store.LOCK) {
-            title = U.str(reel, "title");
-            List<Map<String, Object>> cs = U.maps(reel.get("clips"));
-            scene = U.truthy(clip, "name") ? "“" + U.str(clip, "name") + "”" : "scene " + (cs.indexOf(clip) + 1);
+            title = U.str(reel, Keys.TITLE);
+            List<Map<String, Object>> cs = U.maps(reel.get(Keys.CLIPS));
+            scene = U.truthy(clip, Keys.NAME) ? "“" + U.str(clip, Keys.NAME) + "”" : "scene " + (cs.indexOf(clip) + 1);
         }
         String wait = Builds.sceneTurn(rid, cid, title, scene, duration * 4 + 10, 60L * 60 * 1000);
         if (wait != null) return Resp.err(409, wait);
@@ -96,12 +98,12 @@ public final class SceneRenderer {
 
     private static Resp renderTurn(String rid, String cid, Map<String, Object> reel, Map<String, Object> clip, Map<String, Object> e,
                                        Map<String, Object> body, String html, double duration, long fps, String quality, long w, long h) {
-        String id = U.str(e, "id");
+        String id = U.str(e, Keys.ID);
         synchronized (LocalModels.JOB) {
             String bad = ModelRunner.ensure(id);
             if (bad != null) return Resp.err(502, bad);
             ModelRunner.setStatus(id, "busy", null);
-            synchronized (Store.LOCK) { clip.put("rendering", U.obj("by", U.str(e, "name"), "since", U.stamp())); StoreChanges.touchReel(reel); }
+            synchronized (Store.LOCK) { clip.put(VideoKeys.RENDERING, U.obj(Keys.BY, U.str(e, Keys.NAME), Keys.SINCE, U.stamp())); StoreChanges.touchReel(reel); }
             long t0 = System.currentTimeMillis();
             Path tmp = null;
             Map<String, Object> files = new LinkedHashMap<>();   // background videos, as files the renderer copies into its job folder
@@ -109,36 +111,36 @@ public final class SceneRenderer {
                 String full = inlinePictures(withVideoFiles(html, duration, files));
                 AddOns.SceneHtml threeD = AddOns.as("3d-player", AddOns.SceneHtml.class);   // 3D characters (the 3D player add-on): its runtime and their models go inside the scene
                 if (threeD != null) full = threeD.expand(full);
-                Map<String, Object> ask = U.obj("html", full, "width", w, "height", h, "fps", fps, "duration", duration, "quality", quality);
-                if (!files.isEmpty()) ask.put("files", files);
+                Map<String, Object> ask = U.obj(Keys.HTML, full, Keys.WIDTH, w, Keys.HEIGHT, h, Keys.FPS, fps, Keys.DURATION, duration, Keys.QUALITY, quality);
+                if (!files.isEmpty()) ask.put(Keys.FILES, files);
                 byte[] req = Json.write(ask).getBytes(StandardCharsets.UTF_8);
                 if (req.length > 20_000_000)   // (code review 2026-12-08 #35) the renderer hangs up on more, which only said "Connection reset"
-                    return Resp.err(413, String.format(java.util.Locale.ROOT, "This scene is %.1f MB to send, and %s takes at most 20 MB: use smaller pictures or 3D models in it.", req.length / 1e6, U.str(e, "name")));
+                    return Resp.err(413, String.format(java.util.Locale.ROOT, "This scene is %.1f MB to send, and %s takes at most 20 MB: use smaller pictures or 3D models in it.", req.length / 1e6, U.str(e, Keys.NAME)));
                 HttpResponse<byte[]> r = ModelTests.postStoppable(e, "/render", req, 900, () -> Builds.sceneStopped(rid, cid));
                 if (r == null) return Resp.err(409, "Cancelled: you stopped making this scene, so nothing was saved. Its video is as it was.");
                 ModelRunner.used(id);
-                if (r.statusCode() != 200) return Resp.err(502, U.str(e, "name") + " couldn't render it: " + ModelTests.errorText(r));
+                if (r.statusCode() != 200) return Resp.err(502, U.str(e, Keys.NAME) + " couldn't render it: " + ModelTests.errorText(r));
                 tmp = Files.createTempFile("pixel-render-", ".mp4");
                 Files.write(tmp, r.body());
-                if (Probe.duration(tmp) <= 0) return Resp.err(502, U.str(e, "name") + " sent something that isn't a video (" + r.body().length + " bytes).");
+                if (Probe.duration(tmp) <= 0) return Resp.err(502, U.str(e, Keys.NAME) + " sent something that isn't a video (" + r.body().length + " bytes).");
                 long ms = System.currentTimeMillis() - t0;
                 synchronized (Store.LOCK) {
                     Map<String, Object> now = Store.sceneNow(rid, cid);   // (2026-12-02) as it is now; gone: nothing is saved
                     if (now == null) return Resp.err(409, "The scene was deleted while it was being rendered, so nothing was saved.");
                     clip = now;
                     reel = Store.REELS.get(rid);
-                    clip.remove("rendering");
-                    clip.put("source_name", "Made on this Mac by " + U.str(e, "name") + ".mp4");
-                    clip.put("source_site", id);
-                    clip.put("rendered", U.obj("by", U.str(e, "name"), "renderer", id, "at", U.stamp(), "ms", ms, "duration", duration, "width", w, "height", h, "fps", fps));
-                    String sig = U.str(body, "sig");   // what the scene was drawn from (template, pictures, morphs, words, subtitles, length): Compile makes it again when that changes
-                    if (sig.matches("[a-z0-9]{1,40}")) U.map(clip.get("rendered")).put("sig", sig);
+                    clip.remove(VideoKeys.RENDERING);
+                    clip.put(Keys.SOURCE_NAME, "Made on this Mac by " + U.str(e, Keys.NAME) + ".mp4");
+                    clip.put(Keys.SOURCE_SITE, id);
+                    clip.put(Keys.RENDERED, U.obj(Keys.BY, U.str(e, Keys.NAME), VideoKeys.RENDERER, id, Keys.AT, U.stamp(), Keys.MS, ms, Keys.DURATION, duration, Keys.WIDTH, w, Keys.HEIGHT, h, Keys.FPS, fps));
+                    String sig = U.str(body, Keys.SIG);   // what the scene was drawn from (template, pictures, morphs, words, subtitles, length): Compile makes it again when that changes
+                    if (sig.matches("[a-z0-9]{1,40}")) U.map(clip.get(Keys.RENDERED)).put(Keys.SIG, sig);
                     Media.attachFile(reel, clip, tmp, true);
                     tmp = null;
                     // (2026-12-04) its watermarks were drawn into this very file (a template's watermark layer): not stamped again
-                    if (U.truthy(body, "watermarks_drawn") && clip.get("rendered") != null) {
-                        U.map(clip.get("rendered")).put("marked_file", U.str(clip, "original"));
-                        if (U.str(body, "sig_plain").matches("[a-z0-9]{1,40}")) U.map(clip.get("rendered")).put("sig_plain", U.str(body, "sig_plain"));
+                    if (U.truthy(body, VideoKeys.WATERMARKS_DRAWN) && clip.get(Keys.RENDERED) != null) {
+                        U.map(clip.get(Keys.RENDERED)).put(Keys.MARKED_FILE, U.str(clip, Keys.ORIGINAL));
+                        if (U.str(body, VideoKeys.SIG_PLAIN).matches("[a-z0-9]{1,40}")) U.map(clip.get(Keys.RENDERED)).put(VideoKeys.SIG_PLAIN, U.str(body, VideoKeys.SIG_PLAIN));
                         StoreSaves.saveReel(reel);
                     }
                     return Resp.ok(Model.clipOut(reel, clip));
@@ -146,7 +148,7 @@ public final class SceneRenderer {
             } catch (Exception ex) {
                 return Resp.err(502, "Rendering didn't work: " + (ex.getMessage() == null ? ex.toString() : ex.getMessage()));
             } finally {
-                synchronized (Store.LOCK) { if (clip.remove("rendering") != null) StoreChanges.touchReel(reel); }
+                synchronized (Store.LOCK) { if (clip.remove(VideoKeys.RENDERING) != null) StoreChanges.touchReel(reel); }
                 ModelRunner.setStatus(id, "running", null);
                 U.deleteQuietly(tmp);
                 for (Object f : files.values()) U.deleteQuietly(Path.of(String.valueOf(f)));

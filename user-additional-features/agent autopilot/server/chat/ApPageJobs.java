@@ -1,5 +1,7 @@
 package pixelstudios.addons.autopilot.chat;
 
+import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.autopilot.ApData;
 import pixelstudios.addons.autopilot.ApTools;
@@ -35,12 +37,12 @@ public final class ApPageJobs {
     public static List<Object> waitingJobs() {
         List<Object> out = new ArrayList<>();
         for (Map<String, Object> l : list()) {
-            Map<String, Object> c = chat(U.str(l, "id"));
+            Map<String, Object> c = chat(U.str(l, Keys.ID));
             if (c == null) continue;
-            for (Map<String, Object> j : U.maps(c.get("page_jobs"))) {
-                boolean stale = U.str(j, "state").equals("taken") && U.num(j, "taken_ms") < System.currentTimeMillis() - 20 * 60_000L;
-                if (U.str(j, "state").equals("waiting") || stale) out.add(U.clean(U.obj("chat", U.str(c, "id"), "id", U.str(j, "id"), "kind", U.str(j, "kind"), "video", U.str(j, "video"), "title", U.str(j, "title"),
-                        "spec", j.get("spec"), "image", U.str(j, "image"), "description", U.str(j, "description"), "tags", j.get("tags"), "aliases", j.get("aliases"))));   // (2026-12-09) what to make and save
+            for (Map<String, Object> j : U.maps(c.get(AutopilotKeys.PAGE_JOBS))) {
+                boolean stale = U.str(j, Keys.STATE).equals("taken") && U.num(j, AutopilotKeys.TAKEN_MS) < System.currentTimeMillis() - 20 * 60_000L;
+                if (U.str(j, Keys.STATE).equals("waiting") || stale) out.add(U.clean(U.obj(AutopilotKeys.CHAT, U.str(c, Keys.ID), Keys.ID, U.str(j, Keys.ID), Keys.KIND, U.str(j, Keys.KIND), Keys.VIDEO, U.str(j, Keys.VIDEO), Keys.TITLE, U.str(j, Keys.TITLE),
+                        Keys.SPEC, j.get(Keys.SPEC), Keys.IMAGE, U.str(j, Keys.IMAGE), Keys.DESCRIPTION, U.str(j, Keys.DESCRIPTION), Keys.TAGS, j.get(Keys.TAGS), Keys.ALIASES, j.get(Keys.ALIASES))));   // (2026-12-09) what to make and save
             }
         }
         return out;
@@ -52,30 +54,30 @@ public final class ApPageJobs {
 
     public static Map<String, Object> pageJob(Map<String, Object> c, String jobId, Map<String, Object> body) {
         Map<String, Object> j = null;
-        for (Map<String, Object> x : U.maps(c.get("page_jobs"))) if (U.str(x, "id").equals(jobId)) j = x;
+        for (Map<String, Object> x : U.maps(c.get(AutopilotKeys.PAGE_JOBS))) if (U.str(x, Keys.ID).equals(jobId)) j = x;
         if (j == null) throw new IllegalArgumentException("No such job");
-        String state = U.str(body, "state");
+        String state = U.str(body, Keys.STATE);
         if (state.equals("taken")) {
-            boolean stale = U.str(j, "state").equals("taken") && U.num(j, "taken_ms") < System.currentTimeMillis() - 20 * 60_000L;
-            if (!U.str(j, "state").equals("waiting") && !stale) throw new IllegalStateException("Another page took it.");
-            j.put("state", "taken"); j.put("taken_ms", System.currentTimeMillis());
-            log(c, "page_job", "An Auto-pilot page is making “" + U.str(j, "title") + "”", "job", jobId);
+            boolean stale = U.str(j, Keys.STATE).equals("taken") && U.num(j, AutopilotKeys.TAKEN_MS) < System.currentTimeMillis() - 20 * 60_000L;
+            if (!U.str(j, Keys.STATE).equals("waiting") && !stale) throw new IllegalStateException("Another page took it.");
+            j.put(Keys.STATE, "taken"); j.put(AutopilotKeys.TAKEN_MS, System.currentTimeMillis());
+            log(c, "page_job", "An Auto-pilot page is making “" + U.str(j, Keys.TITLE) + "”", "job", jobId);
         } else if (state.equals("done") || state.equals("failed")) {
-            Map<String, Object> rep = U.map(body.get("report"));
-            j.put("state", state); j.put("report", rep); j.put("finished", U.stamp());
-            String failed = U.list(rep.get("failed")).isEmpty() ? "" : ", failed: " + U.cut(String.join("; ", U.list(rep.get("failed")).stream().map(String::valueOf).toList()), 400);
-            String kind = U.str(j, "kind"), title = "“" + U.str(j, "title") + "”";
+            Map<String, Object> rep = U.map(body.get(AutopilotKeys.REPORT));
+            j.put(Keys.STATE, state); j.put(AutopilotKeys.REPORT, rep); j.put(Keys.FINISHED, U.stamp());
+            String failed = U.list(rep.get(Keys.FAILED)).isEmpty() ? "" : ", failed: " + U.cut(String.join("; ", U.list(rep.get(Keys.FAILED)).stream().map(String::valueOf).toList()), 400);
+            String kind = U.str(j, Keys.KIND), title = "“" + U.str(j, Keys.TITLE) + "”";
             boolean picture = kind.equals("character3d") || kind.equals("prop3d");
             String text = picture || kind.equals("movement3d")
                     ? (!state.equals("done") ? jobWhat(kind) + " " + title + " failed" + failed + "."
-                        : picture ? (kind.equals("prop3d") ? "The 3D prop " : "The 3D character ") + title + " is saved to Catalog → Images as picture " + U.str(rep, "image") + "."
-                        : "The movement " + title + " is saved as movement " + U.str(rep, "movement") + ".")
-                    : (state.equals("done") ? "Build of " : "Build failed for ") + title + ": made " + U.list(rep.get("made")).size() + " scene(s)" + failed
-                    + (U.truthy(rep, "built") ? ", compiled." : ", not compiled.");
-            if (picture && state.equals("done") && !U.str(rep, "image").isBlank())
-                U.list(c.get("made")).add(U.obj("kind", "image", "id", U.str(rep, "image"), "name", U.str(j, "title"), "action", U.str(j, "image").isBlank() ? "created" : "changed"));
+                        : picture ? (kind.equals("prop3d") ? "The 3D prop " : "The 3D character ") + title + " is saved to Catalog → Images as picture " + U.str(rep, Keys.IMAGE) + "."
+                        : "The movement " + title + " is saved as movement " + U.str(rep, Keys.MOVEMENT) + ".")
+                    : (state.equals("done") ? "Build of " : "Build failed for ") + title + ": made " + U.list(rep.get(Keys.MADE)).size() + " scene(s)" + failed
+                    + (U.truthy(rep, Keys.BUILT) ? ", compiled." : ", not compiled.");
+            if (picture && state.equals("done") && !U.str(rep, Keys.IMAGE).isBlank())
+                U.list(c.get(Keys.MADE)).add(U.obj(Keys.KIND, "image", Keys.ID, U.str(rep, Keys.IMAGE), Keys.NAME, U.str(j, Keys.TITLE), Keys.ACTION, U.str(j, Keys.IMAGE).isBlank() ? "created" : "changed"));
             log(c, "page_job", text, "job", jobId, "ok", state.equals("done"));
-            U.list(c.get("notes")).add(text);
+            U.list(c.get(Keys.NOTES)).add(text);
         } else throw new IllegalArgumentException("state must be taken, done or failed");
         save(c);
         return j;
@@ -84,35 +86,35 @@ public final class ApPageJobs {
     /** Puts back what this chat did, newest first: made videos and projects go to Recently deleted, changed videos get their earlier document back. */
     public static List<Object> revert(Map<String, Object> c) throws IOException {
         List<Object> report = new ArrayList<>();
-        List<Map<String, Object>> made = U.maps(c.get("made"));
+        List<Map<String, Object>> made = U.maps(c.get(Keys.MADE));
         for (int i = made.size() - 1; i >= 0; i--) {
             Map<String, Object> m = made.get(i);
-            if (U.truthy(m, "reverted")) continue;
-            String what = U.str(m, "kind") + " “" + U.str(m, "name") + "”";
+            if (U.truthy(m, AutopilotKeys.REVERTED)) continue;
+            String what = U.str(m, Keys.KIND) + " “" + U.str(m, Keys.NAME) + "”";
             Resp r = null;
-            if (U.str(m, "action").equals("created") && U.str(m, "kind").equals("video")) r = ApTools.api("DELETE", null, "reels", U.str(m, "id"));
-            else if (U.str(m, "action").equals("created") && U.str(m, "kind").equals("project")) r = ApTools.api("DELETE", null, "projects", U.str(m, "id"));
-            else if (U.str(m, "action").equals("changed")) {
-                Map<String, Object> snap = U.map(U.map(c.get("snapshots")).get(U.str(m, "snapshot")));
-                if (!snap.isEmpty()) r = ApTools.api("POST", U.obj("doc", snap.get("doc"), "apply", true, "mode", "update", "remove_extra", true), "reels", U.str(m, "id"), "import");
-            } else if (U.str(m, "action").equals("deleted")) { report.add(what + ": restore it from Recently deleted"); continue; }
+            if (U.str(m, Keys.ACTION).equals("created") && U.str(m, Keys.KIND).equals("video")) r = ApTools.api("DELETE", null, "reels", U.str(m, Keys.ID));
+            else if (U.str(m, Keys.ACTION).equals("created") && U.str(m, Keys.KIND).equals("project")) r = ApTools.api("DELETE", null, "projects", U.str(m, Keys.ID));
+            else if (U.str(m, Keys.ACTION).equals("changed")) {
+                Map<String, Object> snap = U.map(U.map(c.get(AutopilotKeys.SNAPSHOTS)).get(U.str(m, AutopilotKeys.SNAPSHOT)));
+                if (!snap.isEmpty()) r = ApTools.api("POST", U.obj(Keys.DOC, snap.get(Keys.DOC), Keys.APPLY, true, Keys.MODE, "update", Keys.REMOVE_EXTRA, true), "reels", U.str(m, Keys.ID), "import");
+            } else if (U.str(m, Keys.ACTION).equals("deleted")) { report.add(what + ": restore it from Recently deleted"); continue; }
             boolean ok = r != null && (r.status() == 200 || r.status() == 404);
-            if (ok) m.put("reverted", U.stamp());
-            report.add(what + ": " + (r == null ? "nothing to put back" : ok ? (U.str(m, "action").equals("changed") ? "put back as it was" : "moved to Recently deleted") : ApTools.bad(r)));
+            if (ok) m.put(AutopilotKeys.REVERTED, U.stamp());
+            report.add(what + ": " + (r == null ? "nothing to put back" : ok ? (U.str(m, Keys.ACTION).equals("changed") ? "put back as it was" : "moved to Recently deleted") : ApTools.bad(r)));
         }
         log(c, "note", "Reverted this chat's changes: " + String.join("; ", report.stream().map(String::valueOf).toList()));
-        U.list(c.get("notes")).add("The owner reverted this chat's changes: " + report);
+        U.list(c.get(Keys.NOTES)).add("The owner reverted this chat's changes: " + report);
         save(c);
         return report;
     }
 
     public static void delete(Map<String, Object> c) throws IOException {
-        if (U.truthy(c, "pinned")) throw new IllegalStateException("Unpin it first: pinned chats can't be deleted.");
-        Path f = file(U.str(c, "id")), to = ApData.dir().resolve("chats").resolve("deleted").resolve(U.str(c, "id") + ".json");
+        if (U.truthy(c, Keys.PINNED)) throw new IllegalStateException("Unpin it first: pinned chats can't be deleted.");
+        Path f = file(U.str(c, Keys.ID)), to = ApData.dir().resolve("chats").resolve("deleted").resolve(U.str(c, Keys.ID) + ".json");
         Files.createDirectories(to.getParent());
         if (Files.exists(f)) Files.move(f, to, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-        CHATS.remove(U.str(c, "id"));
+        CHATS.remove(U.str(c, Keys.ID));
     }
 
-    static Set<String> ids() { Set<String> s = new LinkedHashSet<>(); for (Map<String, Object> l : list()) s.add(U.str(l, "id")); return s; }
+    static Set<String> ids() { Set<String> s = new LinkedHashSet<>(); for (Map<String, Object> l : list()) s.add(U.str(l, Keys.ID)); return s; }
 }

@@ -1,5 +1,6 @@
 package pixelstudios.voices;
 
+import pixelstudios.util.Keys;
 import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.util.U;
 import java.io.IOException;
@@ -49,7 +50,7 @@ public final class VoiceEffects {
         Map<String, Object> m = U.map(v);
         for (String k : m.keySet()) if (!List.of("clean", "voice", "preset").contains(k)) return "effects has clean, voice and preset, not " + k;
         for (String k : List.of("clean", "voice")) if (m.get(k) != null && !(m.get(k) instanceof Map)) return "effects." + k + " is an object";
-        Map<String, Object> c = U.map(m.get("clean")), vo = U.map(m.get("voice"));
+        Map<String, Object> c = U.map(m.get(Keys.CLEAN)), vo = U.map(m.get(Keys.VOICE));
         for (String k : c.keySet()) if (!CLEAN.contains(k)) return "effects.clean: no setting " + k;
         for (String k : vo.keySet()) if (!VOICE.contains(k)) return "effects.voice: no setting " + k;
         for (String k : CLEAN) if (!k.equals("denoise") && c.get(k) != null && !(c.get(k) instanceof Boolean)) return "effects: " + k + " is true or false";
@@ -68,12 +69,12 @@ public final class VoiceEffects {
 
     /** Whether they change anything (all at their defaults: nothing to do). */
     public static boolean any(Map<String, Object> fx) {
-        Map<String, Object> c = U.map(fx.get("clean")), v = U.map(fx.get("voice"));
+        Map<String, Object> c = U.map(fx.get(Keys.CLEAN)), v = U.map(fx.get(Keys.VOICE));
         for (String k : CLEAN) if (k.equals("denoise") ? c.get(k) != null && !"off".equals(U.str(c, k)) : Boolean.TRUE.equals(c.get(k))) return true;
         for (String k : List.of("pitch", "bass", "treble")) if (v.get(k) instanceof Number n && n.doubleValue() != 0) return true;
-        if (v.get("speed") instanceof Number n && n.doubleValue() != 1) return true;
+        if (v.get(Keys.SPEED) instanceof Number n && n.doubleValue() != 1) return true;
         for (String k : List.of("echo", "look")) if (v.get(k) != null && !"none".equals(U.str(v, k))) return true;
-        return v.get("autotune") != null && !"off".equals(U.str(v, "autotune"));
+        return v.get(Keys.AUTOTUNE) != null && !"off".equals(U.str(v, Keys.AUTOTUNE));
     }
 
     private static String range(Map<String, Object> m, String k, Range r) {

@@ -1,5 +1,6 @@
 package pixelstudios.store.backup;
 
+import pixelstudios.util.Keys;
 import pixelstudios.addons.AddOnData;
 import pixelstudios.http.Resp;
 import pixelstudios.store.Accounts;
@@ -52,7 +53,7 @@ import javax.crypto.Cipher;
 public final class BackupRestore {
     // ------------------------------------------------------------ import: add what isn't here, never replace anything
     public static Resp restore(Map<String, Object> body) throws IOException {
-        String token = U.str(body, "token");
+        String token = U.str(body, Keys.TOKEN);
         Path kept = Backup.incomingDir().resolve(token + ".zip");
         if (!token.matches("[0-9a-f]{16}") || !Files.isRegularFile(kept))
             return Resp.err(400, "That backup isn't waiting any more: choose the file again.");
@@ -63,17 +64,17 @@ public final class BackupRestore {
             for (Enumeration<? extends ZipEntry> en = zip.entries(); en.hasMoreElements(); ) {
                 String n = en.nextElement().getName();
                 if (n.equals("backup.json") || n.equals("connections.enc") || n.endsWith("/")) continue;
-                boolean videoAddOnFile = String.valueOf(U.map(man.get("files")).get(n)).startsWith("reel:") || "addon-extra".equals(String.valueOf(U.map(man.get("files")).get(n)));   // (2026-12-08) an add-on's file of a video: written back only where that add-on is installed
+                boolean videoAddOnFile = String.valueOf(U.map(man.get(Keys.FILES)).get(n)).startsWith("reel:") || "addon-extra".equals(String.valueOf(U.map(man.get(Keys.FILES)).get(n)));   // (2026-12-08) an add-on's file of a video: written back only where that add-on is installed
                 if (!BackupZip.safe(n) || !(Backup.ROOTS.contains(Layout.oldRel(Layout.newRel(n)).split("/")[0]) || videoAddOnFile))   // backups from either layout
                     return Resp.err(400, "This backup holds a file outside the studio's folders (" + n + "), so nothing was brought back.");
             }
             List<String> inBackup = new ArrayList<>();
-            for (Object o : U.list(man.get("projects"))) {
+            for (Object o : U.list(man.get(Keys.PROJECTS))) {
                 if (!Store.okId(String.valueOf(o))) return Resp.err(400, "This backup names a project with an id that can't be a file name, so nothing was brought back.");   // (2026-12-02)
                 inBackup.add(String.valueOf(o));
             }
             Set<String> chosen = new LinkedHashSet<>();
-            if (body.get("projects") instanceof List<?> l) {
+            if (body.get(Keys.PROJECTS) instanceof List<?> l) {
                 for (Object o : l) {
                     if (!inBackup.contains(String.valueOf(o))) return Resp.err(400, "The backup has no project '" + o + "'.");
                     chosen.add(String.valueOf(o));
@@ -82,19 +83,19 @@ public final class BackupRestore {
 
             // the sign-ins are opened first, so a wrong passphrase changes nothing
             Map<String, byte[]> signins = null;
-            if (Boolean.TRUE.equals(body.get("connections"))) {
+            if (Boolean.TRUE.equals(body.get(Keys.CONNECTIONS))) {
                 ZipEntry enc = zip.getEntry("connections.enc");
-                Map<String, Object> cr = U.map(man.get("connections_crypto"));
+                Map<String, Object> cr = U.map(man.get(Keys.CONNECTIONS_CRYPTO));
                 if (enc == null || cr.isEmpty()) return Resp.err(400, "This backup has no sign-ins in it.");
-                String pass = U.str(body, "passphrase");
+                String pass = U.str(body, Keys.PASSPHRASE);
                 if (pass.isEmpty()) return Resp.err(400, "Type the passphrase the sign-ins were backed up with.");
-                long iter = (long) U.num(cr, "iterations");
+                long iter = (long) U.num(cr, Keys.ITERATIONS);
                 if (iter < 10_000 || iter > 10_000_000) return Resp.err(400, "This backup's sign-ins can't be read.");
                 byte[] sealed;
                 try (InputStream in = zip.getInputStream(enc)) { sealed = in.readAllBytes(); }
                 try {
-                    byte[] plain = BackupZip.crypt(Cipher.DECRYPT_MODE, sealed, pass, Base64.getDecoder().decode(U.str(cr, "salt")),
-                            Base64.getDecoder().decode(U.str(cr, "iv")), (int) iter);
+                    byte[] plain = BackupZip.crypt(Cipher.DECRYPT_MODE, sealed, pass, Base64.getDecoder().decode(U.str(cr, Keys.SALT)),
+                            Base64.getDecoder().decode(U.str(cr, Keys.IV)), (int) iter);
                     signins = BackupZip.unzip(plain);
                     Arrays.fill(plain, (byte) 0);
                 } catch (AEADBadTagException e) {
@@ -104,26 +105,26 @@ public final class BackupRestore {
                 }
             }
 
-            Map<String, Object> videoProjects = U.map(man.get("video_projects")), videoFolders = U.map(man.get("video_folders"));
-            Map<String, Object> names = U.map(man.get("names"));
+            Map<String, Object> videoProjects = U.map(man.get(Keys.VIDEO_PROJECTS)), videoFolders = U.map(man.get(Keys.VIDEO_FOLDERS));
+            Map<String, Object> names = U.map(man.get(Keys.NAMES));
             Set<String> newProjects = new LinkedHashSet<>(), newReels = new LinkedHashSet<>(), newMarks = new LinkedHashSet<>(),
                     newSites = new LinkedHashSet<>(), newLib = new LinkedHashSet<>(), newCatalog = new LinkedHashSet<>();
-            Map<String, Object> catalogUsers = U.map(man.get("catalog_users"));
+            Map<String, Object> catalogUsers = U.map(man.get(Keys.CATALOG_USERS));
             List<Object> skipped = new ArrayList<>();
             for (String pid : chosen) {
-                if (Store.PROJECTS.containsKey(pid)) skipped.add(U.obj("kind", "project", "id", pid, "name", U.str(names, pid)));
+                if (Store.PROJECTS.containsKey(pid)) skipped.add(U.obj(Keys.KIND, "project", Keys.ID, pid, Keys.NAME, U.str(names, pid)));
                 else newProjects.add(pid);
             }
-            for (Object o : U.list(man.get("videos"))) {
+            for (Object o : U.list(man.get(Keys.VIDEOS))) {
                 String rid = String.valueOf(o), folder = U.str(videoFolders, rid);
                 if (!chosen.contains(U.str(videoProjects, rid))) continue;
                 if (Store.REELS.containsKey(rid) || folder.isEmpty() || !BackupZip.safe(folder) || folder.contains("/")
-                        || Files.exists(Layout.dir("reels").resolve(folder))) skipped.add(U.obj("kind", "video", "id", rid));
+                        || Files.exists(Layout.dir("reels").resolve(folder))) skipped.add(U.obj(Keys.KIND, "video", Keys.ID, rid));
                 else newReels.add(rid);
             }
-            boolean extras = !Boolean.FALSE.equals(body.get("extras"));
+            boolean extras = !Boolean.FALSE.equals(body.get(Keys.EXTRAS));
             Map<String, String> files = new TreeMap<>();
-            for (var e : U.map(man.get("files")).entrySet()) files.put(e.getKey(), String.valueOf(e.getValue()));
+            for (var e : U.map(man.get(Keys.FILES)).entrySet()) files.put(e.getKey(), String.valueOf(e.getValue()));
             boolean importedTemplates = false;
             java.util.Set<String> addOnRoots = AddOnData.dataRoots();   // (2026-12-08) a video's add-on files (film-editor/video-<id>/…), when that add-on is here
             for (var e : files.entrySet()) {
@@ -164,7 +165,7 @@ public final class BackupRestore {
                 if (rel.startsWith("site-marks/") && rel.endsWith(".json")) loadSiteMarks(StoreFiles.readJson(dst));
                 if (rel.startsWith("site-settings/") && rel.endsWith(".json")) {
                     Map<String, Object> x = StoreFiles.readJson(dst);
-                    if (x != null && U.truthy(x, "site")) Store.SITE_SETTINGS.putIfAbsent(U.str(x, "site"), U.clean(x));
+                    if (x != null && U.truthy(x, Keys.SITE)) Store.SITE_SETTINGS.putIfAbsent(U.str(x, Keys.SITE), U.clean(x));
                 }
             }
 
@@ -192,7 +193,7 @@ public final class BackupRestore {
                 Map<String, Object> s = StoreFiles.readJson(Store.customSitePath(sid));
                 if (s == null) continue;
                 Map<String, Object> site = U.clean(s);
-                site.put("custom", true);
+                site.put(Keys.CUSTOM, true);
                 Store.CUSTOM_SITES.put(sid, site);
                 StoreChanges.touch(Store.customSitePath(sid));
             }
@@ -204,7 +205,7 @@ public final class BackupRestore {
                 String kind = kid.substring(0, kid.indexOf(':')), id = kid.substring(kid.indexOf(':') + 1);
                 Path f = catalogPathFor(kind, id);
                 Map<String, Object> x = StoreFiles.readJson(f);
-                if (x == null || !id.equals(U.str(x, "id"))) continue;
+                if (x == null || !id.equals(U.str(x, Keys.ID))) continue;
                 (kind.equals("audio") ? Store.AUDIO : kind.equals("video") ? Store.VIDEOS : Store.IMAGES).putIfAbsent(id, U.clean(x));
                 StoreChanges.touch(f);
             }
@@ -217,7 +218,7 @@ public final class BackupRestore {
                     boolean account = rel.matches("accounts/(instagram|youtube)/[^/]+\\.json") && Accounts.validId(rel.replaceAll(".*/|\\.json$", ""));
                     if (!account && !rel.equals("youtube-client.json")) continue;
                     Path dst = Config.UD.resolve(rel);
-                    if (Files.exists(dst)) { skipped.add(U.obj("kind", account ? "account" : "google_app", "id", account ? BackupZip.stem(dst) : "")); continue; }
+                    if (Files.exists(dst)) { skipped.add(U.obj(Keys.KIND, account ? "account" : "google_app", Keys.ID, account ? BackupZip.stem(dst) : "")); continue; }
                     Files.createDirectories(dst.getParent());
                     try (OutputStream out = Files.newOutputStream(dst, java.nio.file.StandardOpenOption.CREATE_NEW)) { out.write(e.getValue()); }
                     Files.setPosixFilePermissions(dst, PosixFilePermissions.fromString("rw-------"));
@@ -226,9 +227,9 @@ public final class BackupRestore {
                 }
                 for (byte[] b : signins.values()) Arrays.fill(b, (byte) 0);
             }
-            return Resp.ok(U.obj("added", U.obj("projects", (long) newProjects.size(), "videos", (long) newReels.size(),
-                    "watermarks", (long) newMarks.size(), "sites", (long) newSites.size(), "library", (long) newLib.size(), "catalog", (long) newCatalog.size(), "connections", conns),
-                    "skipped", skipped));
+            return Resp.ok(U.obj(Keys.ADDED, U.obj(Keys.PROJECTS, (long) newProjects.size(), Keys.VIDEOS, (long) newReels.size(),
+                    Keys.WATERMARKS, (long) newMarks.size(), Keys.SITES, (long) newSites.size(), Keys.LIBRARY, (long) newLib.size(), Keys.CATALOG, (long) newCatalog.size(), Keys.CONNECTIONS, conns),
+                    Keys.SKIPPED, skipped));
         } catch (java.util.zip.ZipException e) {
             return Resp.err(400, "That backup file is damaged.");
         }
@@ -246,14 +247,14 @@ public final class BackupRestore {
     /** Imported projects go last in the left menu, and a folder they sit in appears there. */
     private static void addToLayout(Set<String> pids) {
         if (pids.isEmpty()) return;
-        List<Object> order = new ArrayList<>(U.list(Store.LAYOUT.get("order")));
-        List<Object> folders = new ArrayList<>(U.list(Store.LAYOUT.get("folders")));
+        List<Object> order = new ArrayList<>(U.list(Store.LAYOUT.get(Keys.ORDER)));
+        List<Object> folders = new ArrayList<>(U.list(Store.LAYOUT.get(Keys.FOLDERS)));
         for (String pid : pids) {
             if (!order.isEmpty() && !order.contains(pid)) order.add(pid);
-            if (Store.PROJECTS.get(pid).get("folder") instanceof String f && !f.isBlank() && !folders.contains(f.trim())) folders.add(f.trim());
+            if (Store.PROJECTS.get(pid).get(Keys.FOLDER) instanceof String f && !f.isBlank() && !folders.contains(f.trim())) folders.add(f.trim());
         }
-        if (!order.isEmpty()) Store.LAYOUT.put("order", order);
-        Store.LAYOUT.put("folders", folders);
+        if (!order.isEmpty()) Store.LAYOUT.put(Keys.ORDER, order);
+        Store.LAYOUT.put(Keys.FOLDERS, folders);
         Store.saveLayout();
     }
 
@@ -264,19 +265,19 @@ public final class BackupRestore {
         try (InputStream in = zip.getInputStream(e)) { v = Json.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8)); }
         catch (IllegalArgumentException bad) { return; }
         boolean changed = false;
-        for (Object f : U.list(U.map(v).get("folders")))
+        for (Object f : U.list(U.map(v).get(Keys.FOLDERS)))
             if (f instanceof String s && !s.isBlank() && !Store.WM_FOLDERS.contains(s)) { Store.WM_FOLDERS.add(s); changed = true; }
-        if (changed) StoreFiles.writeJson(Brand.foldersPath(), U.obj("folders", new ArrayList<Object>(Store.WM_FOLDERS)));
+        if (changed) StoreFiles.writeJson(Brand.foldersPath(), U.obj(Keys.FOLDERS, new ArrayList<Object>(Store.WM_FOLDERS)));
     }
 
     /** One site's watermark marks (as Store.loadAll reads them). */
     private static void loadSiteMarks(Map<String, Object> m) {
-        if (m == null || !U.truthy(m, "site")) return;
-        String sid = U.str(m, "site");
-        if (m.containsKey("areas")) Store.SITE_MARKS.putIfAbsent(sid, U.list(m.get("areas")));
-        if (m.get("by_shape") instanceof Map<?, ?> by && !by.isEmpty()) Store.SITE_SHAPE_MARKS.putIfAbsent(sid, U.map(by));
-        if (m.containsKey("times")) Store.SITE_TRIMS.putIfAbsent(sid, U.obj("times", U.list(m.get("times"))));
-        else if (m.containsKey("trim_start") || m.containsKey("trim_end"))
-            Store.SITE_TRIMS.putIfAbsent(sid, U.obj("start", U.num(m, "trim_start"), "end", U.num(m, "trim_end")));
+        if (m == null || !U.truthy(m, Keys.SITE)) return;
+        String sid = U.str(m, Keys.SITE);
+        if (m.containsKey(Keys.AREAS)) Store.SITE_MARKS.putIfAbsent(sid, U.list(m.get(Keys.AREAS)));
+        if (m.get(Keys.BY_SHAPE) instanceof Map<?, ?> by && !by.isEmpty()) Store.SITE_SHAPE_MARKS.putIfAbsent(sid, U.map(by));
+        if (m.containsKey(Keys.TIMES)) Store.SITE_TRIMS.putIfAbsent(sid, U.obj(Keys.TIMES, U.list(m.get(Keys.TIMES))));
+        else if (m.containsKey(Keys.TRIM_START) || m.containsKey(Keys.TRIM_END))
+            Store.SITE_TRIMS.putIfAbsent(sid, U.obj(Keys.START, U.num(m, Keys.TRIM_START), Keys.END, U.num(m, Keys.TRIM_END)));
     }
 }

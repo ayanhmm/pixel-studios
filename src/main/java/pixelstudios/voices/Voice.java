@@ -1,5 +1,6 @@
 package pixelstudios.voices;
 
+import pixelstudios.util.Keys;
 import pixelstudios.util.U;
 import java.net.http.HttpClient;
 import java.time.Duration;
@@ -36,7 +37,7 @@ public final class Voice {
             {"curious", 1.0, 1.0, 0.0, 0.0, 0.35}, {"calm", 0.92, -0.5, -1.0, 0.1, 0.45}, {"sad", 0.86, -1.5, -2.0, 0.1, 0.6},
             {"serious", 0.95, -1.0, 0.0, 0.0, 0.4}, {"dramatic", 0.9, -1.0, 1.0, 0.25, 0.7}, {"whisper", 0.92, 0.0, -6.0, 0.05, 0.35},
             {"angry", 1.08, -0.5, 3.0, 0.0, 0.2}};
-        for (Object[] r : rows) DEFAULT_EMOTIONS.put((String) r[0], U.obj("speed", r[1], "pitch", r[2], "volume", r[3], "reverb", r[4], "pause", r[5]));
+        for (Object[] r : rows) DEFAULT_EMOTIONS.put((String) r[0], U.obj(Keys.SPEED, r[1], Keys.PITCH, r[2], Keys.VOLUME, r[3], Keys.REVERB, r[4], Keys.PAUSE, r[5]));
     }
     private static final double[][] LIMITS = {{0.5, 2}, {-6, 6}, {-12, 12}, {0, 1}, {0, 3}};
     private static final List<String> COLS = List.of("speed", "pitch", "volume", "reverb", "pause");
@@ -67,7 +68,7 @@ public final class Voice {
     public static Map<String, Object> cleanEmotions(Object v) {
         Map<String, Object> out = new LinkedHashMap<>();
         for (Map.Entry<String, Object> e : U.map(v).entrySet()) {
-            Map<String, Object> row = new LinkedHashMap<>(), d = U.map(DEFAULT_EMOTIONS.getOrDefault(e.getKey(), DEFAULT_EMOTIONS.get("neutral")));
+            Map<String, Object> row = new LinkedHashMap<>(), d = U.map(DEFAULT_EMOTIONS.getOrDefault(e.getKey(), DEFAULT_EMOTIONS.get(Keys.NEUTRAL)));
             for (String c : COLS) row.put(c, U.map(e.getValue()).get(c) instanceof Number n ? n.doubleValue() : d.get(c));
             out.put(e.getKey(), row);
         }
@@ -77,27 +78,27 @@ public final class Voice {
     /** The table that applies: the defaults, with the project's own rows over them. */
     static Map<String, Object> emotions(Map<String, Object> project) {
         Map<String, Object> out = new LinkedHashMap<>(DEFAULT_EMOTIONS);
-        if (project != null) out.putAll(U.map(project.get("emotions")));
+        if (project != null) out.putAll(U.map(project.get(Keys.EMOTIONS)));
         return out;
     }
 
     /** A scene's (or a line's) voice fields: emotion, intensity (0–1), speed (0.5–2), pause_after (0–5 s). */
     static String fieldsError(Map<String, Object> m, String where) {
-        if (m.get("emotion") != null && !(m.get("emotion") instanceof String s && s.length() <= 30)) return where + "emotion is a word (at most 30 characters)";
-        if (m.get("intensity") != null && !(m.get("intensity") instanceof Number n && n.doubleValue() >= 0 && n.doubleValue() <= 1)) return where + "intensity is 0 to 1";
-        if (m.get("speed") != null && !(m.get("speed") instanceof Number n && n.doubleValue() >= 0.5 && n.doubleValue() <= 2)) return where + "speed is 0.5 to 2";
-        if (m.get("pause_after") != null && !(m.get("pause_after") instanceof Number n && n.doubleValue() >= 0 && n.doubleValue() <= 5)) return where + "pause_after is 0 to 5 seconds";
+        if (m.get(Keys.EMOTION) != null && !(m.get(Keys.EMOTION) instanceof String s && s.length() <= 30)) return where + "emotion is a word (at most 30 characters)";
+        if (m.get(Keys.INTENSITY) != null && !(m.get(Keys.INTENSITY) instanceof Number n && n.doubleValue() >= 0 && n.doubleValue() <= 1)) return where + "intensity is 0 to 1";
+        if (m.get(Keys.SPEED) != null && !(m.get(Keys.SPEED) instanceof Number n && n.doubleValue() >= 0.5 && n.doubleValue() <= 2)) return where + "speed is 0.5 to 2";
+        if (m.get(Keys.PAUSE_AFTER) != null && !(m.get(Keys.PAUSE_AFTER) instanceof Number n && n.doubleValue() >= 0 && n.doubleValue() <= 5)) return where + "pause_after is 0 to 5 seconds";
         return null;
     }
 
     public static String sceneError(Map<String, Object> body) {
         String bad = fieldsError(body, "");
-        if (bad != null || body.get("lines") == null) return bad;
-        if (!(body.get("lines") instanceof List<?> ls) || ls.size() > 60) return "lines must be a list of at most 60 {text, emotion?, intensity?, speed?, pause_after?}";
+        if (bad != null || body.get(Keys.LINES) == null) return bad;
+        if (!(body.get(Keys.LINES) instanceof List<?> ls) || ls.size() > 60) return "lines must be a list of at most 60 {text, emotion?, intensity?, speed?, pause_after?}";
         int n = 0;
         for (Object o : ls) {
             n++;
-            if (!(o instanceof Map<?, ?> m) || !(U.map(m).get("text") instanceof String t) || t.isBlank() || t.length() > 600) return "line " + n + " needs text (at most 600 characters)";
+            if (!(o instanceof Map<?, ?> m) || !(U.map(m).get(Keys.TEXT) instanceof String t) || t.isBlank() || t.length() > 600) return "line " + n + " needs text (at most 600 characters)";
             bad = fieldsError(U.map(m), "line " + n + ": ");
             if (bad != null) return bad;
         }

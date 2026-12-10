@@ -1,5 +1,6 @@
 package pixelstudios.addons.filmeditor;
 
+import pixelstudios.util.Keys;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.store.dao.VideoDao;
 import pixelstudios.http.Req;
@@ -72,20 +73,20 @@ public final class FilmEditor {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("film-editor")) return null;
         String m = q.method();
-        if (p.size() == 3 && p.get(1).equals("progress") && m.equals("GET")) return Resp.ok(PROGRESS.getOrDefault(p.get(2), U.obj("state", "idle")));
+        if (p.size() == 3 && p.get(1).equals("progress") && m.equals("GET")) return Resp.ok(PROGRESS.getOrDefault(p.get(2), U.obj(Keys.STATE, "idle")));
         if (p.size() >= 3 && p.get(1).equals("reel")) {
             String rid = p.get(2);
             if (p.size() == 3 && m.equals("GET")) return FilmReelOpenSave.openReel(rid);
             if (p.size() == 3 && m.equals("POST")) return FilmReelOpenSave.saveReel(rid, q.body());
             if (p.size() == 3 && m.equals("DELETE")) return FilmReelOpenSave.forgetReel(rid);
             if (p.size() == 4 && p.get(3).equals("export") && m.equals("POST")) return FilmExport.exportReel(rid);
-            if (p.size() == 4 && p.get(3).equals("use") && m.equals("POST")) return FilmExport.use(rid, U.truthy(q.body(), "edited"));
+            if (p.size() == 4 && p.get(3).equals("use") && m.equals("POST")) return FilmExport.use(rid, U.truthy(q.body(), Keys.EDITED));
             if (p.size() == 4 && p.get(3).equals("save") && m.equals("POST")) return FilmExport.saveVersion(rid, q.body());   // (2026-12-08) a saved version
             if (p.size() == 5 && p.get(3).equals("saves") && m.equals("DELETE")) return FilmExport.deleteVersion(rid, p.get(4));
             if (p.size() == 6 && p.get(3).equals("saves") && p.get(5).equals("reveal") && m.equals("POST")) return FilmExport.revealVersion(rid, p.get(4));
         }
         if (p.size() == 2 && p.get(1).equals("projects")) {
-            if (m.equals("GET")) return Resp.ok(U.obj("projects", FilmProjects.projects()));
+            if (m.equals("GET")) return Resp.ok(U.obj(Keys.PROJECTS, FilmProjects.projects()));
             if (m.equals("POST")) return FilmProjects.newProject(q.body());
         }
         if (p.size() >= 3 && p.get(1).equals("projects")) {

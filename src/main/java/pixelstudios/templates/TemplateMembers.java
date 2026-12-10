@@ -1,5 +1,6 @@
 package pixelstudios.templates;
 
+import pixelstudios.util.Keys;
 import pixelstudios.store.Records;
 import pixelstudios.util.U;
 import java.util.LinkedHashMap;
@@ -13,9 +14,9 @@ public final class TemplateMembers {
 
     /** How many characters a cast has (-1: as its layout says, not known here) and how many things (as the page counts them). */
     static int castCount(Map<String, Object> cast, String kind) {
-        if (kind.equals("characters")) return cast != null && cast.get("characters") instanceof List<?> l ? l.size() : -1;
-        Map<String, Object> th = cast == null ? Map.of() : U.map(cast.get("things"));
-        return th.get("count") instanceof Number n ? n.intValue() : th.get("max") instanceof Number n ? n.intValue() : 3;
+        if (kind.equals("characters")) return cast != null && cast.get(Keys.CHARACTERS) instanceof List<?> l ? l.size() : -1;
+        Map<String, Object> th = cast == null ? Map.of() : U.map(cast.get(Keys.THINGS));
+        return th.get(Keys.COUNT) instanceof Number n ? n.intValue() : th.get(Keys.MAX) instanceof Number n ? n.intValue() : 3;
     }
 
     /** A moment naming a character or thing the cast doesn't have (or an action it doesn't have). */
@@ -25,9 +26,9 @@ public final class TemplateMembers {
         int n = Integer.parseInt(m.group(3)), count = castCount(cast, m.group(2));
         if (count >= 0 && n >= count) return true;
         if (!m.group(1).startsWith("action") || m.group(4) == null) return false;
-        List<Map<String, Object>> members = m.group(2).equals("characters") ? (cast != null && cast.get("characters") instanceof List ? U.maps(cast.get("characters")) : List.of()) : U.maps(U.map(cast == null ? null : cast.get("things")).get("items"));
+        List<Map<String, Object>> members = m.group(2).equals("characters") ? (cast != null && cast.get(Keys.CHARACTERS) instanceof List ? U.maps(cast.get(Keys.CHARACTERS)) : List.of()) : U.maps(U.map(cast == null ? null : cast.get(Keys.THINGS)).get(Keys.ITEMS));
         if (count < 0 && members.isEmpty()) return false;   // as its layout says, none set: nothing to check against
-        List<Object> acts = n < members.size() ? U.list(members.get(n).get("actions")) : List.of();
+        List<Object> acts = n < members.size() ? U.list(members.get(n).get(Keys.ACTIONS)) : List.of();
         return Integer.parseInt(m.group(4)) >= acts.size();
     }
 
@@ -43,11 +44,11 @@ public final class TemplateMembers {
     public static int unpointAll(Map<String, Object> cast, Map<String, Object> ownCast, Object sfx, Map<String, Object> camera) {
         int n = 0;
         if (ownCast != null) {
-            if (ownCast.get("characters") instanceof List) for (Map<String, Object> c : U.maps(ownCast.get("characters"))) n += unpoint(cast, c.get("actions"), "when");
-            for (Map<String, Object> t : U.maps(U.map(ownCast.get("things")).get("items"))) n += unpoint(cast, t.get("actions"), "when");
+            if (ownCast.get(Keys.CHARACTERS) instanceof List) for (Map<String, Object> c : U.maps(ownCast.get(Keys.CHARACTERS))) n += unpoint(cast, c.get(Keys.ACTIONS), "when");
+            for (Map<String, Object> t : U.maps(U.map(ownCast.get(Keys.THINGS)).get(Keys.ITEMS))) n += unpoint(cast, t.get(Keys.ACTIONS), "when");
         }
         n += unpoint(cast, sfx, "when");
-        if (camera != null && pointsPast(cast, camera.get("when"))) { camera.put("when", "start"); n++; }
+        if (camera != null && pointsPast(cast, camera.get(Keys.WHEN))) { camera.put(Keys.WHEN, "start"); n++; }
         return n;
     }
 
@@ -55,15 +56,15 @@ public final class TemplateMembers {
      *  have start at the scene's start; its own pictures' layers, looks and variants of one that's gone are dropped. */
     public static void unpointScene(Map<String, Object> reel, Map<String, Object> clip) {
         Map<String, Object> video = Records.effective(Records.project(reel), reel);
-        String tid = U.truthy(clip, "template") ? U.str(clip, "template") : U.str(video, "template");
+        String tid = U.truthy(clip, Keys.TEMPLATE) ? U.str(clip, Keys.TEMPLATE) : U.str(video, Keys.TEMPLATE);
         Map<String, Object> t = Templates.rawTemplate(tid);
         if (t == null) return;
-        Map<String, Object> cast = clip.get("cast") instanceof Map ? U.map(clip.get("cast")) : t.get("cast") instanceof Map ? U.map(t.get("cast")) : null;
-        Map<String, Object> ts = U.map(clip.get("template_settings"));
-        unpointAll(cast, clip.get("cast") instanceof Map ? U.map(clip.get("cast")) : null, clip.get("sfx"), ts.get("camera") instanceof Map ? U.map(ts.get("camera")) : null);
-        unpoint(cast, clip.get("voice_more"), "start");
-        if (clip.get("images") instanceof Map) {
-            Map<String, Object> im = U.map(clip.get("images"));
+        Map<String, Object> cast = clip.get(Keys.CAST) instanceof Map ? U.map(clip.get(Keys.CAST)) : t.get(Keys.CAST) instanceof Map ? U.map(t.get(Keys.CAST)) : null;
+        Map<String, Object> ts = U.map(clip.get(Keys.TEMPLATE_SETTINGS));
+        unpointAll(cast, clip.get(Keys.CAST) instanceof Map ? U.map(clip.get(Keys.CAST)) : null, clip.get(Keys.SFX), ts.get(Keys.CAMERA) instanceof Map ? U.map(ts.get(Keys.CAMERA)) : null);
+        unpoint(cast, clip.get(Keys.VOICE_MORE), "start");
+        if (clip.get(Keys.IMAGES) instanceof Map) {
+            Map<String, Object> im = U.map(clip.get(Keys.IMAGES));
             for (String part : List.of("layers", "morphs", "variants")) if (im.get(part) instanceof Map) {
                 U.map(im.get(part)).keySet().removeIf((k) -> { String[] kk = k.split("\\."); if (kk.length != 2 || !kk[1].matches("\\d+")) return false; int c = castCount(cast, kk[0]); return c >= 0 && Integer.parseInt(kk[1]) >= c; });
                 if (U.map(im.get(part)).isEmpty()) im.remove(part);
@@ -73,10 +74,10 @@ public final class TemplateMembers {
 
     /** A template as a scene uses it: its blocks with the scene's own, and the scene's own cast and SFX when it has them. */
     static Map<String, Object> forScene(Map<String, Object> t, Map<String, Object> clip) {
-        Map<String, Object> o = new LinkedHashMap<>(TemplateNeeds.withOverrides(t, U.map(clip.get("overrides"))));
-        if (clip.get("cast") instanceof Map) o.put("cast", clip.get("cast"));
-        if (clip.get("sfx") instanceof List) o.put("sfx", clip.get("sfx"));
-        if (clip.get("elements") instanceof List) o.put("elements", clip.get("elements"));
+        Map<String, Object> o = new LinkedHashMap<>(TemplateNeeds.withOverrides(t, U.map(clip.get(Keys.OVERRIDES))));
+        if (clip.get(Keys.CAST) instanceof Map) o.put(Keys.CAST, clip.get(Keys.CAST));
+        if (clip.get(Keys.SFX) instanceof List) o.put(Keys.SFX, clip.get(Keys.SFX));
+        if (clip.get(Keys.ELEMENTS) instanceof List) o.put(Keys.ELEMENTS, clip.get(Keys.ELEMENTS));
         return o;
     }
 }

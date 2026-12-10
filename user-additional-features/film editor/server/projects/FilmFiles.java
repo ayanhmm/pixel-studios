@@ -1,5 +1,7 @@
 package pixelstudios.addons.filmeditor.projects;
 
+import pixelstudios.addons.filmeditor.api.FilmEditorKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.util.Probe;
 import pixelstudios.util.FileTypes;
 import pixelstudios.http.Req;
@@ -25,7 +27,7 @@ public final class FilmFiles {
     // ------------------------------------------------------------ files brought in, stills
     /** Which folder a request's things go in: a project's, or a studio video's ("video-<rid>"). */
     static String spaceOf(Map<String, String> query, Map<String, Object> body) {
-        String rid = query.containsKey("reel") ? query.get("reel") : U.str(body, "reel"), pid = query.containsKey("project") ? query.get("project") : U.str(body, "project");
+        String rid = query.containsKey(Keys.REEL) ? query.get(Keys.REEL) : U.str(body, Keys.REEL), pid = query.containsKey(Keys.PROJECT) ? query.get(Keys.PROJECT) : U.str(body, Keys.PROJECT);
         if (!pid.isEmpty()) return pid.matches("fp-[0-9a-f]{6}") && Files.isRegularFile(FilmProjects.projectFile(pid)) ? pid : null;
         synchronized (Store.LOCK) { return Store.REELS.containsKey(rid) ? "video-" + rid : null; }
     }
@@ -46,21 +48,21 @@ public final class FilmFiles {
             double d = kind.equals("image") ? 0 : Probe.duration(dst);
             if (!kind.equals("image") && d <= 0) { U.deleteQuietly(dst); return Resp.err(400, "That file couldn't be read as " + kind + "."); }
             String name = U.cut(U.stem(Path.of(q.filename()).getFileName().toString()), 80);
-            return Resp.ok(U.obj("media", U.obj("id", id, "file", dst.getFileName().toString(), "name", name, "kind", kind, "duration", U.round3(d), "sound", !kind.equals("image") && Media.hasAudio(dst)), "url", FilmEditor.url(dst)));
+            return Resp.ok(U.obj(Keys.MEDIA, U.obj(Keys.ID, id, Keys.FILE, dst.getFileName().toString(), Keys.NAME, name, Keys.KIND, kind, Keys.DURATION, U.round3(d), Keys.SOUND, !kind.equals("image") && Media.hasAudio(dst)), Keys.URL, FilmEditor.url(dst)));
         } finally { if (q.upload() != null) U.deleteQuietly(q.upload()); }
     }
 
     public static Resp frame(Map<String, Object> body) throws IOException {
         String sp = spaceOf(Map.of(), body);
         if (sp == null) return Resp.err(404, "Open a project or a video first.");
-        Map<String, Object> it = U.obj("src", U.map(body.get("src")));
+        Map<String, Object> it = U.obj(Keys.SRC, U.map(body.get(Keys.SRC)));
         FilmExportJob.Src s;
         Map<String, Object> doc = sp.startsWith("fp-") ? StoreFiles.readJson(FilmProjects.projectFile(sp)) : U.obj();
         if (sp.startsWith("video-")) synchronized (Store.LOCK) {   // (code review 2026-12-08 #15) its files brought in are in its own edit list
             Map<String, Object> reel = Store.REELS.get(sp.substring(6));
             if (reel != null && Files.isRegularFile(FilmEditor.reelDoc(reel))) doc = StoreFiles.readJson(FilmEditor.reelDoc(reel));
         }
-        if (sp.startsWith("video-") && U.map(body.get("src")).containsKey("scene")) {
+        if (sp.startsWith("video-") && U.map(body.get(Keys.SRC)).containsKey(Keys.SCENE)) {
             Map<String, Path> files = new LinkedHashMap<>();
             for (FilmReelDocument.Scene x : FilmReelDocument.scenes(sp.substring(6))) files.put(x.cid(), x.file());
             synchronized (Store.LOCK) { s = FilmExportJob.resolve(doc, it, sp, files); }
@@ -70,10 +72,10 @@ public final class FilmFiles {
         Files.createDirectories(dir);
         String name = "fr-" + U.hex(4) + ".png";
         Path dst = dir.resolve(name);
-        double t = Math.max(0, U.num(body, "t"));
+        double t = Math.max(0, U.num(body, FilmEditorKeys.T));
         U.Run r = s.picture() ? U.run(List.of("ffmpeg", "-y", "-v", "error", "-i", s.file().toString(), "-frames:v", "1", dst.toString()), null)
                 : U.run(List.of("ffmpeg", "-y", "-v", "error", "-ss", FilmExportJob.f3(t), "-i", s.file().toString(), "-frames:v", "1", dst.toString()), null);
         if (r.code() != 0 || !Files.isRegularFile(dst)) return Resp.err(500, "Couldn't take a still there: " + U.tail(r.err(), 300));
-        return Resp.ok(U.obj("frame", name, "url", FilmEditor.url(dst)));
+        return Resp.ok(U.obj(Keys.FRAME, name, Keys.URL, FilmEditor.url(dst)));
     }
 }

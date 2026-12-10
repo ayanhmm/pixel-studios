@@ -1,5 +1,6 @@
 package pixelstudios.catalog;
 
+import pixelstudios.util.Keys;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.store.TemplateData;
@@ -33,20 +34,20 @@ public final class MediaStore {
             for (Object o : Library.list(Store.IMAGES)) {
                 Map<String, Object> x = U.map(o), e = new java.util.LinkedHashMap<>();
                 for (String k : List.of("id", "name", "description", "aliases", "tags", "rig", "moves", "file", "source", "license", "license_name", "creator", "credit", "landing", "lottie", "transparent", "hidden", "parent", "accuracy", "created", "variant_id", "variant_name", "variant_description", "variant_tags", "drawn_facing")) if (x.get(k) != null && !"".equals(x.get(k))) e.put(k, x.get(k));
-                e.put("kind", !U.str(x, "lottie").isEmpty() ? "lottie" : U.str(x, "file").toLowerCase(Locale.ROOT).endsWith(".svg") ? "svg" : "picture");
-                e.put("url", "/user-data/" + U.str(x, "file"));
+                e.put(Keys.KIND, !U.str(x, Keys.LOTTIE).isEmpty() ? "lottie" : U.str(x, Keys.FILE).toLowerCase(Locale.ROOT).endsWith(".svg") ? "svg" : "picture");
+                e.put(Keys.URL, "/user-data/" + U.str(x, Keys.FILE));
                 List<Object> vs = new ArrayList<>();   // (2026-12-03) its variants: what a scene or card may pick
                 for (Map<String, Object> v : Variants.list(x)) {
-                    Map<String, Object> vo = U.obj("id", U.str(v, "id"), "name", U.str(v, "name"), "url", "/user-data/" + U.str(v, "file"));
-                    if (U.truthy(v, "description")) vo.put("description", U.str(v, "description"));   // what's different about it (2026-12-03)
-                    if (!U.list(v.get("tags")).isEmpty()) vo.put("tags", v.get("tags"));
+                    Map<String, Object> vo = U.obj(Keys.ID, U.str(v, Keys.ID), Keys.NAME, U.str(v, Keys.NAME), Keys.URL, "/user-data/" + U.str(v, Keys.FILE));
+                    if (U.truthy(v, Keys.DESCRIPTION)) vo.put(Keys.DESCRIPTION, U.str(v, Keys.DESCRIPTION));   // what's different about it (2026-12-03)
+                    if (!U.list(v.get(Keys.TAGS)).isEmpty()) vo.put(Keys.TAGS, v.get(Keys.TAGS));
                     vs.add(vo);
                 }
-                if (!vs.isEmpty()) e.put("variants", vs);
+                if (!vs.isEmpty()) e.put(Keys.VARIANTS, vs);
                 all.add(e);
             }
-            Map<String, Object> idx = U.obj("_note", "Every image in Pixel Studios (Catalog → Images), kept up to date by the studio. Check here first: use an image that's already here before searching online or making one.",
-                    "updated", U.stamp(), "count", (long) all.size(), "images", all);
+            Map<String, Object> idx = U.obj(Keys._NOTE, "Every image in Pixel Studios (Catalog → Images), kept up to date by the studio. Check here first: use an image that's already here before searching online or making one.",
+                    Keys.UPDATED, U.stamp(), Keys.COUNT, (long) all.size(), Keys.IMAGES, all);
             StoreFiles.writeFileNow(indexPath(), Json.pretty(idx));
         } catch (IOException e) {
             System.err.println("Couldn't write the image index: " + e.getMessage());
@@ -55,17 +56,17 @@ public final class MediaStore {
 
     /** A new picture in the image library, from a file saved in user-data/; an SVG's rig parts are noted. */
     public static Map<String, Object> addImage(String title, String saved, String source, List<Object> tags) throws IOException {
-        Map<String, Object> e = U.obj("id", U.newId("img"), "name", title, "file", saved, "source", source, "tags", tags, "created", U.stamp());
+        Map<String, Object> e = U.obj(Keys.ID, U.newId("img"), Keys.NAME, title, Keys.FILE, saved, Keys.SOURCE, source, Keys.TAGS, tags, Keys.CREATED, U.stamp());
         Transparency.note(e, Config.UD.resolve(saved));   // no background: it can be a prop
         if (saved.endsWith(".svg")) Images.noteRig(e, Config.UD.resolve(saved));
         LibraryRigs.syncRig(e);   // a rigged drawing is tagged "rigged"
-        Store.IMAGES.put(U.str(e, "id"), e);
+        Store.IMAGES.put(U.str(e, Keys.ID), e);
         saveImageAndIndex(e);
         return e;
     }
 
     /** Writes a Catalog image's record (the index is not rewritten). */
-    public static void saveImage(Map<String, Object> e) { StoreFiles.writeJson(Library.imageDir().resolve(U.str(e, "id") + ".json"), e); }
+    public static void saveImage(Map<String, Object> e) { StoreFiles.writeJson(Library.imageDir().resolve(U.str(e, Keys.ID) + ".json"), e); }
 
     /** Writes a Catalog image's record, then the image index (user-data/media/image-index.json has every picture). */
     public static void saveImageAndIndex(Map<String, Object> e) {
@@ -78,23 +79,23 @@ public final class MediaStore {
      *  leaves out a scene's own voice. */
     public static List<String> usesOf(String id, String skipImage, boolean noSceneVoice) {
         List<String> out = new ArrayList<>();
-        for (Map<String, Object> t : TemplateData.MY_TEMPLATES.values()) if (names(t, id)) out.add("template “" + U.str(t, "name") + "”");
-        for (Map<String, Object> b : TemplateData.MY_BLOCKS.values()) if (names(b, id)) out.add("block “" + U.str(b, "name") + "”");
-        for (Map<String, Object> p : Store.PROJECTS.values()) if (names(p, id)) out.add("project “" + U.str(p, "name") + "”");
+        for (Map<String, Object> t : TemplateData.MY_TEMPLATES.values()) if (names(t, id)) out.add("template “" + U.str(t, Keys.NAME) + "”");
+        for (Map<String, Object> b : TemplateData.MY_BLOCKS.values()) if (names(b, id)) out.add("block “" + U.str(b, Keys.NAME) + "”");
+        for (Map<String, Object> p : Store.PROJECTS.values()) if (names(p, id)) out.add("project “" + U.str(p, Keys.NAME) + "”");
         for (Map<String, Object> r : Store.REELS.values()) {
             Map<String, Object> top = new java.util.LinkedHashMap<>(r);
-            top.remove("clips");
-            if (names(top, id)) { out.add("video “" + U.str(r, "title") + "”"); continue; }
-            for (Map<String, Object> c : U.maps(r.get("clips"))) {
+            top.remove(Keys.CLIPS);
+            if (names(top, id)) { out.add("video “" + U.str(r, Keys.TITLE) + "”"); continue; }
+            for (Map<String, Object> c : U.maps(r.get(Keys.CLIPS))) {
                 Map<String, Object> cc = c;
-                if (noSceneVoice) { cc = new java.util.LinkedHashMap<>(c); cc.remove("voice"); }
-                if (names(cc, id)) { out.add("a scene of “" + U.str(r, "title") + "”"); break; }
+                if (noSceneVoice) { cc = new java.util.LinkedHashMap<>(c); cc.remove(Keys.VOICE); }
+                if (names(cc, id)) { out.add("a scene of “" + U.str(r, Keys.TITLE) + "”"); break; }
             }
         }
         if (skipImage != null) for (Map<String, Object> im : Store.IMAGES.values())
-            if (!U.str(im, "id").equals(skipImage) && !U.str(im, "id").equals(id) && (names(im.get("moves"), id) || Variants.list(im).stream().anyMatch(v -> names(v.get("moves"), id))))
-                out.add("picture “" + U.str(im, "name") + "” (its movements)");
-        for (Map<String, Object> m : Movements.MINE.values()) if (names(m, id)) out.add("movement “" + U.str(m, "name") + "”");
+            if (!U.str(im, Keys.ID).equals(skipImage) && !U.str(im, Keys.ID).equals(id) && (names(im.get(Keys.MOVES), id) || Variants.list(im).stream().anyMatch(v -> names(v.get(Keys.MOVES), id))))
+                out.add("picture “" + U.str(im, Keys.NAME) + "” (its movements)");
+        for (Map<String, Object> m : Movements.MINE.values()) if (names(m, id)) out.add("movement “" + U.str(m, Keys.NAME) + "”");
         return out;
     }
 
@@ -109,16 +110,16 @@ public final class MediaStore {
     }
 
     /** Writes a Catalog audio's record. */
-    public static void saveAudio(Map<String, Object> a) { StoreFiles.writeJson(Library.audioDir().resolve(U.str(a, "id") + ".json"), a); }
+    public static void saveAudio(Map<String, Object> a) { StoreFiles.writeJson(Library.audioDir().resolve(U.str(a, Keys.ID) + ".json"), a); }
 
     /** (2026-12-02) A WAV made in the studio (a recorded or uploaded voice), moved into Catalog → Audios with its tags.
      *  Call under the lock. */
     public static Map<String, Object> keepAudio(Path wav, String name, String kind, List<Object> tags, String note) throws IOException {
         Path dst = freeFile(Library.audioDir().resolve("files"), name, ".wav");
         Files.move(wav, dst, StandardCopyOption.REPLACE_EXISTING);
-        Map<String, Object> a = U.obj("id", U.newId("aud"), "name", name, "kind", kind, "file", UserData.relative(dst), "duration", Probe.duration(dst),
-                "created", U.stamp(), "note", note, "tags", new ArrayList<>(tags));
-        Store.AUDIO.put(U.str(a, "id"), a);
+        Map<String, Object> a = U.obj(Keys.ID, U.newId("aud"), Keys.NAME, name, Keys.KIND, kind, Keys.FILE, UserData.relative(dst), Keys.DURATION, Probe.duration(dst),
+                Keys.CREATED, U.stamp(), Keys.NOTE, note, Keys.TAGS, new ArrayList<>(tags));
+        Store.AUDIO.put(U.str(a, Keys.ID), a);
         saveAudio(a);
         return a;
     }
@@ -145,9 +146,9 @@ public final class MediaStore {
         String ext = src.toString().toLowerCase(Locale.ROOT).endsWith(".png") ? ".png" : ".jpg";
         Path dst = freeFile(CatalogDao.libraryPictures(), name, ext);
         Files.copy(src, dst);
-        Map<String, Object> e = U.obj("id", U.newId("img"), "name", name, "file", UserData.relative(dst), "source", source, "created", U.stamp());
+        Map<String, Object> e = U.obj(Keys.ID, U.newId("img"), Keys.NAME, name, Keys.FILE, UserData.relative(dst), Keys.SOURCE, source, Keys.CREATED, U.stamp());
         Transparency.note(e, dst);
-        Store.IMAGES.put(U.str(e, "id"), e);
+        Store.IMAGES.put(U.str(e, Keys.ID), e);
         saveImageAndIndex(e);
         return e;
     }

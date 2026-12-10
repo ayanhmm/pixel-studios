@@ -1,5 +1,6 @@
 package pixelstudios.store;
 
+import pixelstudios.util.Keys;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
 import java.io.IOException;
@@ -88,8 +89,8 @@ public final class StoreFiles {
         if (exists && text.equals(last)) return;   // nothing changed
         if (exists && !priv) keepVersion(p, ".json");
         Map<String, Object> out = new LinkedHashMap<>();
-        out.put("_v", (long) Store.FORMAT);
-        out.put("_at", U.stamp());
+        out.put(Keys._V, (long) Store.FORMAT);
+        out.put(Keys._AT, U.stamp());
         out.putAll(body);
         atomicWrite(p, Json.pretty(out), priv);
         StoreChanges.LAST.put(p, text);

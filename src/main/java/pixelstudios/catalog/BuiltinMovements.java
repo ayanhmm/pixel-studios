@@ -1,5 +1,7 @@
 package pixelstudios.catalog;
 
+import pixelstudios.catalog.api.CatalogKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.util.U;
 import java.util.Map;
 import java.util.List;
@@ -9,17 +11,17 @@ public final class BuiltinMovements {
     private BuiltinMovements() {}
 
     private static Map<String, Object> step(String part, String kind, double amount, boolean mirror) {
-        Map<String, Object> s = U.obj("part", part, "kind", kind);
-        if (amount != 1) s.put("amount", amount);
-        if (mirror) s.put("mirror", true);
+        Map<String, Object> s = U.obj(Keys.PART, part, Keys.KIND, kind);
+        if (amount != 1) s.put(Keys.AMOUNT, amount);
+        if (mirror) s.put(CatalogKeys.MIRROR, true);
         return s;
     }
-    private static Map<String, Object> show(String part, String position, double duration) { return U.obj("part", part, "kind", "show", "position", position, "duration", duration); }
+    private static Map<String, Object> show(String part, String position, double duration) { return U.obj(Keys.PART, part, Keys.KIND, "show", Keys.POSITION, position, Keys.DURATION, duration); }
     private static Map<String, Object> builtin(String id, String name, String description, List<Object> tags, String action, List<Object> steps, String when) {
-        Map<String, Object> m = U.obj("id", id, "name", name, "description", description, "tags", tags, "builtin", true);
-        if (action != null) m.put("action", action);
-        if (steps != null) m.put("steps", steps);
-        if (when != null) m.put("when", when);
+        Map<String, Object> m = U.obj(Keys.ID, id, Keys.NAME, name, Keys.DESCRIPTION, description, Keys.TAGS, tags, Keys.BUILTIN, true);
+        if (action != null) m.put(Keys.ACTION, action);
+        if (steps != null) m.put(Keys.STEPS, steps);
+        if (when != null) m.put(Keys.WHEN, when);
         return m;
     }
     /** The ones every studio has. The first six are drawn by the studio itself (they follow the words, the scene's block). */

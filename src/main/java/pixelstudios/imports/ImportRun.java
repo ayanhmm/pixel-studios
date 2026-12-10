@@ -1,5 +1,6 @@
 package pixelstudios.imports;
 
+import pixelstudios.util.Keys;
 import pixelstudios.addons.AddOnData;
 import pixelstudios.http.Internal;
 import pixelstudios.http.Resp;
@@ -58,16 +59,16 @@ public final class ImportRun {
         public Run(Map<String, Object> reel, Map<String, Object> doc, Map<String, Object> choices, boolean apply, String mode, boolean removeExtra) {
             super(choices);
             this.reel = reel; this.doc = doc; this.apply = apply; this.mode = mode; this.removeExtra = removeExtra; this.view = reel;
-            this.rid = U.str(reel, "id");
-            Map<String, Object> pr = Store.PROJECTS.get(U.str(reel, "project"));
+            this.rid = U.str(reel, Keys.ID);
+            Map<String, Object> pr = Store.PROJECTS.get(U.str(reel, Keys.PROJECT));
             this.project = pr == null ? new LinkedHashMap<>() : pr;
         }
 
         void readVideoCards() {
             for (Map<String, Object> o : java.util.Arrays.asList(reel, project))
-                if (o != null) for (Map<String, Object> c : Cards.videos(o)) videoCards.putIfAbsent(U.str(c, "name").toLowerCase(Locale.ROOT), U.str(c, "id"));
-            if (!apply) for (Object o : U.list(doc.get("videos"))) if (o instanceof Map<?, ?> m && U.truthy(U.map(m), "name"))
-                videoCards.putIfAbsent(U.str(U.map(m), "name").strip().toLowerCase(Locale.ROOT), "new:" + U.str(U.map(m), "name").strip());
+                if (o != null) for (Map<String, Object> c : Cards.videos(o)) videoCards.putIfAbsent(U.str(c, Keys.NAME).toLowerCase(Locale.ROOT), U.str(c, Keys.ID));
+            if (!apply) for (Object o : U.list(doc.get(Keys.VIDEOS))) if (o instanceof Map<?, ?> m && U.truthy(U.map(m), Keys.NAME))
+                videoCards.putIfAbsent(U.str(U.map(m), Keys.NAME).strip().toLowerCase(Locale.ROOT), "new:" + U.str(U.map(m), Keys.NAME).strip());
         }
 
         /** A video card (the video's or its project's) by id, name, or the id the document gave it; null when none. */
@@ -81,8 +82,8 @@ public final class ImportRun {
 
         /** One of the video's images, else one of its project's, by id. */
         Map<String, Object> item(String id) {
-            for (Map<String, Object> x : U.maps(reel.get("images"))) if (U.str(x, "id").equals(id)) return x;
-            for (Map<String, Object> x : U.maps(project.get("images"))) if (U.str(x, "id").equals(id)) return x;
+            for (Map<String, Object> x : U.maps(reel.get(Keys.IMAGES))) if (U.str(x, Keys.ID).equals(id)) return x;
+            for (Map<String, Object> x : U.maps(project.get(Keys.IMAGES))) if (U.str(x, Keys.ID).equals(id)) return x;
             return null;
         }
 
@@ -92,7 +93,7 @@ public final class ImportRun {
             try {
                 Resp r = Internal.call(method, body == null ? new LinkedHashMap<>() : body, parts);
                 if (r == null || r.status() != 200) note("apply:" + String.join("/", parts) + ":" + issues.size(), String.join(" / ", parts),
-                        "Couldn't be saved: " + (r == null ? "no answer" : String.valueOf(r.body() instanceof Map<?, ?> m ? m.get("error") : r.body())));
+                        "Couldn't be saved: " + (r == null ? "no answer" : String.valueOf(r.body() instanceof Map<?, ?> m ? m.get(Keys.ERROR) : r.body())));
                 return r;
             } catch (IOException | RuntimeException e) {
                 note("apply:" + String.join("/", parts) + ":" + issues.size(), String.join(" / ", parts), "Couldn't be saved: " + e.getMessage());
@@ -110,7 +111,7 @@ public final class ImportRun {
             ImportVideoSteps.video(this);
             readVideoCards();
             ImportPictureSteps.images(this);
-            List<String> before = U.maps(Store.REELS.getOrDefault(rid, reel).get("clips")).stream().map(x -> U.str(x, "id")).toList();
+            List<String> before = U.maps(Store.REELS.getOrDefault(rid, reel).get(Keys.CLIPS)).stream().map(x -> U.str(x, Keys.ID)).toList();
             ImportSceneSteps.scenes(this);
             addOnFields(before);
         }
@@ -120,8 +121,8 @@ public final class ImportRun {
          *  video's in order). */
         void addOnFields(List<String> before) {
             Map<String, Object> now = Store.REELS.getOrDefault(rid, reel);
-            List<String> all = U.maps(now.get("clips")).stream().map(x -> U.str(x, "id")).toList(), added = all.stream().filter(x -> !before.contains(x)).toList();
-            int docScenes = doc.get("scenes") instanceof List<?> l ? l.size() : 0;
+            List<String> all = U.maps(now.get(Keys.CLIPS)).stream().map(x -> U.str(x, Keys.ID)).toList(), added = all.stream().filter(x -> !before.contains(x)).toList();
+            int docScenes = doc.get(Keys.SCENES) instanceof List<?> l ? l.size() : 0;
             List<String> sceneIds = !apply ? java.util.Collections.nCopies(Math.max(docScenes, all.size()), "pending") : !added.isEmpty() && added.size() == docScenes ? added : all;
             for (String f : AddOnData.videoFields()) {
                 if (!doc.containsKey(f)) continue;
@@ -129,16 +130,16 @@ public final class ImportRun {
                 Object v = doc.get(f) == null ? null : AddOnData.videoFieldIn(f, doc.get(f), now, sceneIds, !apply, problems);
                 for (int k = 0; k < problems.size(); k++) note(f + (k == 0 ? "" : "." + k), f, problems.get(k) + ".");
                 if (doc.get(f) != null && v == null) continue;
-                if (summary.get("settings") instanceof List<?> ch) { List<Object> l2 = new ArrayList<>(ch); l2.add(f); summary.put("settings", l2); }
+                if (summary.get(Keys.SETTINGS) instanceof List<?> ch) { List<Object> l2 = new ArrayList<>(ch); l2.add(f); summary.put(Keys.SETTINGS, l2); }
                 if (apply) call("POST", U.obj(f, v), "reels", rid);
             }
         }
 
         /** The document's format and version, and its parts that aren't a video's: notes. */
         void checkHeader() {
-            if (doc.containsKey("format") && !Import.FORMAT.equals(doc.get("format")))
-                note("format", "format", "It says it's “" + doc.get("format") + "”, not a Pixel Studios video (" + Import.FORMAT + "): it's read as one anyway.");
-            if (doc.get("version") instanceof Number n && n.intValue() > Import.VERSION)
+            if (doc.containsKey(Keys.FORMAT) && !Import.FORMAT.equals(doc.get(Keys.FORMAT)))
+                note("format", "format", "It says it's “" + doc.get(Keys.FORMAT) + "”, not a Pixel Studios video (" + Import.FORMAT + "): it's read as one anyway.");
+            if (doc.get(Keys.VERSION) instanceof Number n && n.intValue() > Import.VERSION)
                 note("version", "version", "It was written for a newer version of the format (" + n + "): parts this studio doesn't know are left out.");
             for (String k : doc.keySet()) if (!Import.TOP.contains(k) && !Import.SETUP.contains(k) && !k.equals("project") && !k.equals("stage") && !AddOnData.videoFields().contains(k))
                 note("unknown:" + k, k, "Not a part of a video, so it's left out (the format lists what a video has).");
@@ -147,14 +148,14 @@ public final class ImportRun {
         /** The names scenes may use: the video's and project's images (and the pictures they already have), and the ids
          *  the document gives its cards. */
         void readNames() {
-            for (Map<String, Object> x : U.maps(reel.get("images"))) itemIds.putIfAbsent(U.str(x, "name").toLowerCase(Locale.ROOT), U.str(x, "id"));
-            for (Map<String, Object> x : U.maps(project.get("images"))) itemIds.putIfAbsent(U.str(x, "name").toLowerCase(Locale.ROOT), U.str(x, "id"));
-            for (Map<String, Object> x : U.maps(reel.get("images"))) if (U.truthy(x, "library")) linked.add(U.str(x, "library"));
-            for (Map<String, Object> x : U.maps(project.get("images"))) if (U.truthy(x, "library")) linked.add(U.str(x, "library"));
-            for (Object o : U.list(doc.get("images"))) if (o instanceof Map<?, ?> m && U.truthy(U.map(m), "id") && U.truthy(U.map(m), "name"))
-                docIds.put(U.str(U.map(m), "id").strip().toLowerCase(Locale.ROOT), U.str(U.map(m), "name").strip().toLowerCase(Locale.ROOT));
-            for (Object o : U.list(doc.get("videos"))) if (o instanceof Map<?, ?> m && U.truthy(U.map(m), "id") && U.truthy(U.map(m), "name"))
-                docIds.put(U.str(U.map(m), "id").strip().toLowerCase(Locale.ROOT), U.str(U.map(m), "name").strip().toLowerCase(Locale.ROOT));
+            for (Map<String, Object> x : U.maps(reel.get(Keys.IMAGES))) itemIds.putIfAbsent(U.str(x, Keys.NAME).toLowerCase(Locale.ROOT), U.str(x, Keys.ID));
+            for (Map<String, Object> x : U.maps(project.get(Keys.IMAGES))) itemIds.putIfAbsent(U.str(x, Keys.NAME).toLowerCase(Locale.ROOT), U.str(x, Keys.ID));
+            for (Map<String, Object> x : U.maps(reel.get(Keys.IMAGES))) if (U.truthy(x, Keys.LIBRARY)) linked.add(U.str(x, Keys.LIBRARY));
+            for (Map<String, Object> x : U.maps(project.get(Keys.IMAGES))) if (U.truthy(x, Keys.LIBRARY)) linked.add(U.str(x, Keys.LIBRARY));
+            for (Object o : U.list(doc.get(Keys.IMAGES))) if (o instanceof Map<?, ?> m && U.truthy(U.map(m), Keys.ID) && U.truthy(U.map(m), Keys.NAME))
+                docIds.put(U.str(U.map(m), Keys.ID).strip().toLowerCase(Locale.ROOT), U.str(U.map(m), Keys.NAME).strip().toLowerCase(Locale.ROOT));
+            for (Object o : U.list(doc.get(Keys.VIDEOS))) if (o instanceof Map<?, ?> m && U.truthy(U.map(m), Keys.ID) && U.truthy(U.map(m), Keys.NAME))
+                docIds.put(U.str(U.map(m), Keys.ID).strip().toLowerCase(Locale.ROOT), U.str(U.map(m), Keys.NAME).strip().toLowerCase(Locale.ROOT));
         }
         /** The document's voices as they'll be kept, each with its id (given once, so its scenes' voice_pick can name it). */
         List<Object> docVoicesKept;

@@ -1,5 +1,6 @@
 package pixelstudios.voices;
 
+import pixelstudios.util.Keys;
 import pixelstudios.util.Probe;
 import pixelstudios.util.FileTypes;
 import pixelstudios.http.Req;
@@ -29,19 +30,19 @@ public final class VoiceRetime {
         synchronized (Store.LOCK) {
             Map<String, Object> clip = Store.sceneNow(rid, cid), reel = Store.REELS.get(rid);
             if (clip == null || reel == null) return Resp.err(404, "That scene isn't there any more.");
-            Map<String, Object> v = U.map(clip.get("voice"));
-            if (!(v.get("heard_words") instanceof List)) return Resp.err(400, "This voice has no heard words (it was made without word timing).");
-            String text = (U.truthy(body, "text") ? U.str(body, "text") : U.str(v, "heard")).strip();
+            Map<String, Object> v = U.map(clip.get(Keys.VOICE));
+            if (!(v.get(Keys.HEARD_WORDS) instanceof List)) return Resp.err(400, "This voice has no heard words (it was made without word timing).");
+            String text = (U.truthy(body, Keys.TEXT) ? U.str(body, Keys.TEXT) : U.str(v, Keys.HEARD)).strip();
             if (text.isEmpty() || text.length() > 3000) return Resp.err(400, "The narration is 1 to 3,000 characters.");
-            clip.put("narration", text);
-            clip.remove("lines");   // the lines were the old words
+            clip.put(Keys.NARRATION, text);
+            clip.remove(Keys.LINES);   // the lines were the old words
             Map<String, Object> nv = new java.util.LinkedHashMap<>(v);
-            nv.put("words", OwnVoice.alignOwn(text, U.list(v.get("heard_words")), U.num(v, "duration"), SpeechAlign.speechIn(v.get("speech"))));
-            nv.put("said", said(clip));
-            nv.remove("mismatch");
-            clip.put("voice", nv);
-            clip.remove("voice_remake");
-            if (U.truthy(reel, "final")) reel.put("final_stale", true);
+            nv.put(Keys.WORDS, OwnVoice.alignOwn(text, U.list(v.get(Keys.HEARD_WORDS)), U.num(v, Keys.DURATION), SpeechAlign.speechIn(v.get(Keys.SPEECH))));
+            nv.put(Keys.SAID, said(clip));
+            nv.remove(Keys.MISMATCH);
+            clip.put(Keys.VOICE, nv);
+            clip.remove(Keys.VOICE_REMAKE);
+            if (U.truthy(reel, Keys.FINAL)) reel.put(Keys.FINAL_STALE, true);
             StoreSaves.saveClip(reel, clip);
             StoreSaves.saveReel(reel);
             return Resp.ok(VoicesNeeds.clips.clipOut(reel, clip));
@@ -56,36 +57,36 @@ public final class VoiceRetime {
         synchronized (Store.LOCK) {
             Map<String, Object> clip = Store.sceneNow(rid, cid), reel = Store.REELS.get(rid);
             if (clip == null || reel == null) return Resp.err(404, "That scene isn't there any more.");
-            Map<String, Object> v = U.map(clip.get("voice"));
-            if (!U.truthy(v, "file")) return Resp.err(400, "This scene has no voice yet.");
-            file = Config.UD.resolve(U.str(v, "file"));
+            Map<String, Object> v = U.map(clip.get(Keys.VOICE));
+            if (!U.truthy(v, Keys.FILE)) return Resp.err(400, "This scene has no voice yet.");
+            file = Config.UD.resolve(U.str(v, Keys.FILE));
             text = spokenText(clip);
-            lang = U.str(v, "language").isBlank() ? "hinglish" : U.str(v, "language");
-            pick = U.str(Store.PROJECTS.getOrDefault(U.str(reel, "project"), U.obj()), "timing_model");
+            lang = U.str(v, Keys.LANGUAGE).isBlank() ? "hinglish" : U.str(v, Keys.LANGUAGE);
+            pick = U.str(Store.PROJECTS.getOrDefault(U.str(reel, Keys.PROJECT), U.obj()), Keys.TIMING_MODEL);
         }
         Map<String, Object> tm = VoiceTiming.timingModel(pick);
         if (tm == null) return Resp.err(400, "There's no word-timing model (add Whisper in Connections → Audio based → Captions, and pick it in the project's Default settings → Captions).");
-        String bad = ModelRunner.ensure(U.str(tm, "id"));
+        String bad = ModelRunner.ensure(U.str(tm, Keys.ID));
         if (bad != null) return Resp.err(502, bad);
         HttpResponse<byte[]> r = VoiceTiming.post(tm, "/timings", Files.readAllBytes(file), "audio/wav", Map.of("X-Language", lang));
-        ModelRunner.used(U.str(tm, "id"));
+        ModelRunner.used(U.str(tm, Keys.ID));
         if (r.statusCode() != 200) return Resp.err(502, "The word-timing model couldn't time it (" + r.statusCode() + ").");
-        List<Object> heard = SpeechAlign.cleanHeard(U.list(U.map(Json.parse(new String(r.body(), StandardCharsets.UTF_8))).get("words")));
+        List<Object> heard = SpeechAlign.cleanHeard(U.list(U.map(Json.parse(new String(r.body(), StandardCharsets.UTF_8))).get(Keys.WORDS)));
         List<double[]> sp = SpeechAlign.speech(file, Probe.duration(file));
         synchronized (Store.LOCK) {
             Map<String, Object> clip = Store.sceneNow(rid, cid), reel = Store.REELS.get(rid);
             if (clip == null || reel == null) return Resp.err(409, "The scene was deleted meanwhile.");
-            Map<String, Object> v = new java.util.LinkedHashMap<>(U.map(clip.get("voice")));
-            v.put("words", text.isBlank() ? List.of() : OwnVoice.alignOwn(text, heard, U.num(v, "duration"), sp));
-            v.put("heard_words", heard);
-            v.put("heard", SpeechAlign.heardText(heard));
-            v.put("speech", SpeechAlign.speechOut(sp));
-            if (OwnVoice.heardCovers(heard, sp) && SpeechAlign.saysOther(text, heard)) v.put("mismatch", true); else v.remove("mismatch");
-            if (OwnVoice.heardCovers(heard, sp)) v.remove("heard_partial"); else v.put("heard_partial", true);
-            v.put("said", said(clip));
-            v.remove("words_lost");
-            clip.put("voice", v);
-            if (U.truthy(reel, "final")) reel.put("final_stale", true);
+            Map<String, Object> v = new java.util.LinkedHashMap<>(U.map(clip.get(Keys.VOICE)));
+            v.put(Keys.WORDS, text.isBlank() ? List.of() : OwnVoice.alignOwn(text, heard, U.num(v, Keys.DURATION), sp));
+            v.put(Keys.HEARD_WORDS, heard);
+            v.put(Keys.HEARD, SpeechAlign.heardText(heard));
+            v.put(Keys.SPEECH, SpeechAlign.speechOut(sp));
+            if (OwnVoice.heardCovers(heard, sp) && SpeechAlign.saysOther(text, heard)) v.put(Keys.MISMATCH, true); else v.remove(Keys.MISMATCH);
+            if (OwnVoice.heardCovers(heard, sp)) v.remove(Keys.HEARD_PARTIAL); else v.put(Keys.HEARD_PARTIAL, true);
+            v.put(Keys.SAID, said(clip));
+            v.remove(Keys.WORDS_LOST);
+            clip.put(Keys.VOICE, v);
+            if (U.truthy(reel, Keys.FINAL)) reel.put(Keys.FINAL_STALE, true);
             StoreSaves.saveClip(reel, clip);
             StoreSaves.saveReel(reel);
             return Resp.ok(VoicesNeeds.clips.clipOut(reel, clip));
@@ -98,16 +99,16 @@ public final class VoiceRetime {
      *  the video changed. */
     public static boolean dropFingerprintWords(Map<String, Object> reel) {
         boolean changed = false;
-        for (Map<String, Object> clip : U.maps(reel.get("clips"))) {
-            Map<String, Object> v = U.map(clip.get("voice"));
-            List<Map<String, Object>> ws = U.maps(v.get("words"));
-            if (!List.of("upload", "recording").contains(U.str(v, "source")) || ws.size() != 1 || !U.str(ws.get(0), "word").matches("-?[0-9a-f]{1,8}")
-                    || !U.str(ws.get(0), "word").equals(U.str(v, "said"))) continue;
+        for (Map<String, Object> clip : U.maps(reel.get(Keys.CLIPS))) {
+            Map<String, Object> v = U.map(clip.get(Keys.VOICE));
+            List<Map<String, Object>> ws = U.maps(v.get(Keys.WORDS));
+            if (!List.of("upload", "recording").contains(U.str(v, Keys.SOURCE)) || ws.size() != 1 || !U.str(ws.get(0), Keys.WORD).matches("-?[0-9a-f]{1,8}")
+                    || !U.str(ws.get(0), Keys.WORD).equals(U.str(v, Keys.SAID))) continue;
             Map<String, Object> nv = new java.util.LinkedHashMap<>(v);
-            nv.remove("words");
-            nv.put("said", said(clip));
-            nv.put("words_lost", true);
-            clip.put("voice", nv);
+            nv.remove(Keys.WORDS);
+            nv.put(Keys.SAID, said(clip));
+            nv.put(Keys.WORDS_LOST, true);
+            clip.put(Keys.VOICE, nv);
             StoreSaves.saveClip(reel, clip);
             changed = true;
         }
@@ -122,8 +123,8 @@ public final class VoiceRetime {
         Path wav = VoiceEffects.dir().resolve("piece-" + U.hex(6) + ".wav");
         VoiceEffects.toWav(q.upload(), wav);
         String title;
-        synchronized (Store.LOCK) { Map<String, Object> reel = Store.REELS.get(rid); title = reel == null ? "" : U.str(reel, "title"); }
-        String n = q.query().getOrDefault("name", "").strip();
+        synchronized (Store.LOCK) { Map<String, Object> reel = Store.REELS.get(rid); title = reel == null ? "" : U.str(reel, Keys.TITLE); }
+        String n = q.query().getOrDefault(Keys.NAME, "").strip();
         if (n.isEmpty()) n = VoiceLines.cut(title, 50) + " · " + U.stem(name.toString());
         List<Object> tags = new ArrayList<>(List.of("uploaded voice"));
         try { return OwnVoice.attachOwn(rid, cid, wav, "upload", U.head(n, 80), tags); }
@@ -132,10 +133,10 @@ public final class VoiceRetime {
 
     /** What a scene says, as words: its narration, else its lines' words. */
     static String spokenText(Map<String, Object> clip) {
-        String n = U.str(clip, "narration").strip();
+        String n = U.str(clip, Keys.NARRATION).strip();
         if (!n.isEmpty()) return n;
         StringBuilder b = new StringBuilder();
-        for (Map<String, Object> l : U.maps(clip.get("lines"))) { String t = U.str(l, "text").strip(); if (!t.isEmpty()) b.append(b.length() == 0 ? "" : " ").append(t); }
+        for (Map<String, Object> l : U.maps(clip.get(Keys.LINES))) { String t = U.str(l, Keys.TEXT).strip(); if (!t.isEmpty()) b.append(b.length() == 0 ? "" : " ").append(t); }
         return b.toString();
     }
 

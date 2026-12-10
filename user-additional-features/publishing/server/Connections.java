@@ -1,5 +1,6 @@
 package pixelstudios.addons.publishing;
 
+import pixelstudios.util.Keys;
 import pixelstudios.store.Accounts;
 import pixelstudios.store.Store;
 import pixelstudios.util.Net;
@@ -24,9 +25,9 @@ public final class Connections {
         synchronized (Store.LOCK) {
             Map<String, Object> a = Accounts.get(platform, accountId);
             if (a == null) return;
-            Map<String, Object> old = U.map(a.get("problem"));
-            a.put("problem", U.obj("kind", "expired", "message", channel.advice(), "detail", e.getMessage(),
-                    "at", U.truthy(old, "at") ? old.get("at") : U.stamp()));
+            Map<String, Object> old = U.map(a.get(Keys.PROBLEM));
+            a.put(Keys.PROBLEM, U.obj(Keys.KIND, "expired", Keys.MESSAGE, channel.advice(), Keys.DETAIL, e.getMessage(),
+                    Keys.AT, U.truthy(old, Keys.AT) ? old.get(Keys.AT) : U.stamp()));
             Accounts.save(platform, a);
         }
     }
@@ -35,15 +36,15 @@ public final class Connections {
     public static void ok(String platform, String accountId) {
         synchronized (Store.LOCK) {
             Map<String, Object> a = Accounts.get(platform, accountId);
-            if (a == null || !a.containsKey("problem")) return;
-            a.remove("problem");
+            if (a == null || !a.containsKey(Keys.PROBLEM)) return;
+            a.remove(Keys.PROBLEM);
             Accounts.save(platform, a);
         }
     }
 
     static Map<String, Object> problemOf(String platform, String accountId) {
         Map<String, Object> a = Accounts.get(platform, accountId);
-        Object p = a == null ? null : a.get("problem");
+        Object p = a == null ? null : a.get(Keys.PROBLEM);
         return p instanceof Map ? U.map(p) : null;
     }
 
@@ -54,7 +55,7 @@ public final class Connections {
             Publish.Channel channel = Publish.channel(p);
             if (channel == null) continue;
             for (Map<String, Object> a : Accounts.list(p)) {
-                String id = U.str(a, "id");
+                String id = U.str(a, Keys.ID);
                 if (!channel.connected(a)) { out.put(id, "not connected"); continue; }
                 try {
                     channel.test(id);

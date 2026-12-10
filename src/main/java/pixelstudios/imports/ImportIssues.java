@@ -1,5 +1,7 @@
 package pixelstudios.imports;
 
+import pixelstudios.imports.api.ImportKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.templates.TemplateNeeds;
 import pixelstudios.templates.Templates;
 import pixelstudios.util.U;
@@ -29,11 +31,11 @@ abstract class ImportIssues {
     /** An issue and the choice made for it: the owner's (choices[id]) when it's one of the offered ones, else the default. */
     String issue(String id, String where, String problem, String dflt, String... opts) {
         List<Object> cs = new ArrayList<>();
-        for (int i = 0; i + 1 < opts.length; i += 2) cs.add(U.obj("value", opts[i], "label", opts[i + 1]));
+        for (int i = 0; i + 1 < opts.length; i += 2) cs.add(U.obj(Keys.VALUE, opts[i], Keys.LABEL, opts[i + 1]));
         String chosen = dflt;
         Object want = choices.get(prefix + id);
-        if (want != null) for (Object c : cs) if (U.str(U.map(c), "value").equals(String.valueOf(want))) chosen = String.valueOf(want);
-        issues.add(U.obj("id", prefix + id, "where", wherePrefix + where, "problem", problem, "choices", cs, "chosen", chosen));
+        if (want != null) for (Object c : cs) if (U.str(U.map(c), Keys.VALUE).equals(String.valueOf(want))) chosen = String.valueOf(want);
+        issues.add(U.obj(Keys.ID, prefix + id, Keys.WHERE, wherePrefix + where, Keys.PROBLEM, problem, Keys.CHOICES, cs, ImportKeys.CHOSEN, chosen));
         return chosen;
     }
 
@@ -80,10 +82,10 @@ abstract class ImportIssues {
         int bestD = 3;
         for (Object o : Templates.allTemplates()) {
             Map<String, Object> t = U.map(o);
-            String n = slug(U.str(t, "name"));
-            if (n.equals(s) || n.startsWith(s) || s.startsWith(n)) return U.str(t, "id");
+            String n = slug(U.str(t, Keys.NAME));
+            if (n.equals(s) || n.startsWith(s) || s.startsWith(n)) return U.str(t, Keys.ID);
             int d = distance(n, s);
-            if (d < bestD && d <= Math.max(1, Math.min(n.length(), s.length()) / 4)) { bestD = d; best = U.str(t, "id"); }
+            if (d < bestD && d <= Math.max(1, Math.min(n.length(), s.length()) / 4)) { bestD = d; best = U.str(t, Keys.ID); }
         }
         return best;
     }

@@ -1,5 +1,6 @@
 package pixelstudios.web;
 
+import pixelstudios.util.Keys;
 import pixelstudios.util.U;
 import pixelstudios.util.Json;
 import pixelstudios.http.Resp;
@@ -34,19 +35,19 @@ public final class HttpDoor {
             URI uri = ex.getRequestURI();
             String rawPath = uri.getRawPath() == null ? "/" : uri.getRawPath();
             String path = decode(rawPath);
-            if (!knownHost(ex)) { sendJson(ex, 403, U.obj("error", "Open Pixel Studios at " + Config.siteUrl())); return; }   // DNS-rebinding guard
+            if (!knownHost(ex)) { sendJson(ex, 403, U.obj(Keys.ERROR, "Open Pixel Studios at " + Config.siteUrl())); return; }   // DNS-rebinding guard
             if (path.startsWith("/api/")) { api(ex, method, rawPath); return; }
-            if (!method.equals("GET") && !method.equals("HEAD")) { sendJson(ex, 404, U.obj("error", "Not found")); return; }
+            if (!method.equals("GET") && !method.equals("HEAD")) { sendJson(ex, 404, U.obj(Keys.ERROR, "Not found")); return; }
             Map<String, String> query = query(uri.getRawQuery());
-            if (path.equals("/") && query.containsKey("state")) { signInReturn(ex, query); return; }   // back from Google sign-in
+            if (path.equals("/") && query.containsKey(Keys.STATE)) { signInReturn(ex, query); return; }   // back from Google sign-in
             FileServing.get(ex, path);
         } catch (Exception e) {
             e.printStackTrace();
-            try { sendJson(ex, 500, U.obj("error", String.valueOf(e.getMessage()))); } catch (IOException ignored) { /* client gone */ }
+            try { sendJson(ex, 500, U.obj(Keys.ERROR, String.valueOf(e.getMessage()))); } catch (IOException ignored) { /* client gone */ }
         }
     }
     static void api(HttpExchange ex, String method, String rawPath) throws IOException {
-        if (!localOnly(ex)) { sendJson(ex, 403, U.obj("error", "Local use only.")); return; }
+        if (!localOnly(ex)) { sendJson(ex, 403, U.obj(Keys.ERROR, "Local use only.")); return; }
         List<String> parts = new ArrayList<>();
         for (String p : rawPath.split("/")) if (!p.isEmpty()) parts.add(decode(p));
         parts = parts.subList(1, parts.size());
@@ -85,12 +86,12 @@ public final class HttpDoor {
         // (code review 2026-12-02 #10) a body is JSON sent as JSON: "text/plain; x=json", which any web page may send
         // without asking, used to be read as JSON too
         boolean json = ctype.split(";")[0].strip().equalsIgnoreCase("application/json");
-        if (raw.length > 0 && !json) { sendJson(ex, 415, U.obj("error", "Send JSON as Content-Type: application/json.")); return; }
+        if (raw.length > 0 && !json) { sendJson(ex, 415, U.obj(Keys.ERROR, "Send JSON as Content-Type: application/json.")); return; }
         if (raw.length > 0 && json) {
             try {
                 body = Json.parseObject(new String(raw, StandardCharsets.UTF_8));
             } catch (IllegalArgumentException e) {
-                sendJson(ex, 400, U.obj("error", "Bad JSON"));
+                sendJson(ex, 400, U.obj(Keys.ERROR, "Bad JSON"));
                 return;
             }
         }
@@ -114,7 +115,7 @@ public final class HttpDoor {
     }
     /** An outside sign-in sends the browser back here (Google, after YouTube's): its platform's page. */
     static void signInReturn(HttpExchange ex, Map<String, String> q) throws IOException {
-        if (!localOnly(ex)) { sendJson(ex, 403, U.obj("error", "Local use only.")); return; }
+        if (!localOnly(ex)) { sendJson(ex, 403, U.obj(Keys.ERROR, "Local use only.")); return; }
         for (AddOns.Platform p : AddOns.platforms()) {
             byte[] page = p.signInReturn(q);
             if (page != null) { send(ex, 200, "text/html; charset=utf-8", page); return; }

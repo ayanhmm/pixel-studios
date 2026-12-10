@@ -1,5 +1,6 @@
 package pixelstudios.instructions;
 
+import pixelstudios.util.Keys;
 import pixelstudios.catalog.CardLibrary;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreSaves;
@@ -28,22 +29,22 @@ public final class Styles {
     static final List<String> HEADERS = List.of("Visual style", "Character design", "Colour & light", "Places & backgrounds", "Camera & framing",
             "Animation & motion", "Narration & tone", "Story & script", "Music & sound", "Pacing & editing", "Text & captions", "Thumbnails & covers");
     public static final CardLibrary LIB = new CardLibrary("styles", "cs", "header", "headers", "header", HEADERS, List.of("header", "title", "text", "by"),
-            0, "how it's done", false, "style", "sample-creation-styles.md", U.obj("by", "you"));
+            0, "how it's done", false, "style", "sample-creation-styles.md", U.obj(Keys.BY, "you"));
     static {
         LIB.changed = Styles::writeText;
-        LIB.extra = (body, x) -> U.str(x, "header").isEmpty() ? "A header's name is 1 to 40 characters." : null;
-        LIB.moveCheck = (was) -> usedBy(U.str(was, "id")).isEmpty() ? null   // a style a project picked stays under its header
-                : "Projects picked it under " + U.str(was, "header") + " (" + String.join(", ", usedBy(U.str(was, "id")).stream().map(String::valueOf).toList()) + "): pick another there first, or duplicate it.";
+        LIB.extra = (body, x) -> U.str(x, Keys.HEADER).isEmpty() ? "A header's name is 1 to 40 characters." : null;
+        LIB.moveCheck = (was) -> usedBy(U.str(was, Keys.ID)).isEmpty() ? null   // a style a project picked stays under its header
+                : "Projects picked it under " + U.str(was, Keys.HEADER) + " (" + String.join(", ", usedBy(U.str(was, Keys.ID)).stream().map(String::valueOf).toList()) + "): pick another there first, or duplicate it.";
         LIB.folderRenamed = (from, to) -> {   // the projects' picks follow a header renamed
             for (Map<String, Object> pr : Store.PROJECTS.values()) {
-                Map<String, Object> st = U.map(pr.get("styles"));
-                if (st.containsKey(from)) { Map<String, Object> n = new LinkedHashMap<>(); st.forEach((k, v) -> n.put(k.equals(from) ? to : k, v)); pr.put("styles", n); StoreSaves.saveProject(pr); }
+                Map<String, Object> st = U.map(pr.get(Keys.STYLES));
+                if (st.containsKey(from)) { Map<String, Object> n = new LinkedHashMap<>(); st.forEach((k, v) -> n.put(k.equals(from) ? to : k, v)); pr.put(Keys.STYLES, n); StoreSaves.saveProject(pr); }
             }
         };
         LIB.cardGone = (id, unused) -> {   // projects that picked it: that header goes back to none
             for (Map<String, Object> pr : Store.PROJECTS.values()) {
-                Map<String, Object> st = U.map(pr.get("styles"));
-                if (st.containsValue(id)) { Map<String, Object> n = new LinkedHashMap<>(st); n.values().removeIf(id::equals); if (n.isEmpty()) pr.remove("styles"); else pr.put("styles", n); StoreSaves.saveProject(pr); }
+                Map<String, Object> st = U.map(pr.get(Keys.STYLES));
+                if (st.containsValue(id)) { Map<String, Object> n = new LinkedHashMap<>(st); n.values().removeIf(id::equals); if (n.isEmpty()) pr.remove(Keys.STYLES); else pr.put(Keys.STYLES, n); StoreSaves.saveProject(pr); }
             }
         };
     }
@@ -60,9 +61,9 @@ public final class Styles {
     static String projectText(Map<String, Object> p) {
         StringBuilder sb = new StringBuilder();
         for (String h : headers()) {
-            Map<String, Object> x = ALL.get(U.str(U.map(p.get("styles")), h));
+            Map<String, Object> x = ALL.get(U.str(U.map(p.get(Keys.STYLES)), h));
             if (x == null) continue;
-            sb.append("\n### ").append(h).append(": ").append(U.str(x, "title")).append("\n\n").append(U.str(x, "text").strip()).append("\n");
+            sb.append("\n### ").append(h).append(": ").append(U.str(x, Keys.TITLE)).append("\n\n").append(U.str(x, Keys.TEXT).strip()).append("\n");
         }
         return sb.isEmpty() ? "" : "\n## Creation style\n\nThe styles the owner picked for this project (its page → User instructions → Creation style), one per header."
                 + " Keep to them in everything you write and make for it: scripts, image prompts, characters, places, scenes, music and thumbnails.\n" + sb;
@@ -74,8 +75,8 @@ public final class Styles {
         String h = null;
         for (Object o : list()) {
             Map<String, Object> x = U.map(o);
-            if (!U.str(x, "header").equals(h)) { h = U.str(x, "header"); sb.append("\n## ").append(h).append("\n"); }
-            sb.append("\n### ").append(U.str(x, "title")).append(" (").append(U.str(x, "id")).append(")\n\n").append(U.str(x, "text").strip()).append("\n");
+            if (!U.str(x, Keys.HEADER).equals(h)) { h = U.str(x, Keys.HEADER); sb.append("\n## ").append(h).append("\n"); }
+            sb.append("\n### ").append(U.str(x, Keys.TITLE)).append(" (").append(U.str(x, Keys.ID)).append(")\n\n").append(U.str(x, Keys.TEXT).strip()).append("\n");
         }
         if (ALL.isEmpty()) sb.append("\n(None yet.)\n");
         CardLibrary.writeMarkdown(textPath(), sb.toString());
@@ -90,7 +91,7 @@ public final class Styles {
             if (e.getValue() == null || "".equals(e.getValue())) continue;
             Map<String, Object> x = ALL.get(String.valueOf(e.getValue()));
             if (x == null) return "no creation style '" + e.getValue() + "'";
-            if (!U.str(x, "header").equals(e.getKey())) return "the style “" + U.str(x, "title") + "” is under " + U.str(x, "header") + ", not " + e.getKey();
+            if (!U.str(x, Keys.HEADER).equals(e.getKey())) return "the style “" + U.str(x, Keys.TITLE) + "” is under " + U.str(x, Keys.HEADER) + ", not " + e.getKey();
         }
         return null;
     }
@@ -103,7 +104,7 @@ public final class Styles {
     /** Projects that picked this card: their names. */
     static List<Object> usedBy(String id) {
         List<Object> out = new ArrayList<>();
-        for (Map<String, Object> p : Store.PROJECTS.values()) if (U.map(p.get("styles")).containsValue(id)) out.add(U.str(p, "name"));
+        for (Map<String, Object> p : Store.PROJECTS.values()) if (U.map(p.get(Keys.STYLES)).containsValue(id)) out.add(U.str(p, Keys.NAME));
         return out;
     }
 

@@ -1,5 +1,6 @@
 package pixelstudios.web;
 
+import pixelstudios.util.Keys;
 import pixelstudios.ai.api.CutoutService;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
@@ -18,8 +19,8 @@ public final class CutoutRoutes {
         String id = p.get(1), action = p.size() == 4 ? p.get(3) : "";
         return switch (action) {
             case "cancel" -> service.cancel(id);
-            case "upload" -> service.upload(id, q.upload(), q.filename(), q.query().get("via"));
-            case "" -> service.remove(id, U.str(q.body(), "via"));
+            case "upload" -> service.upload(id, q.upload(), q.filename(), q.query().get(Keys.VIA));
+            case "" -> service.remove(id, U.str(q.body(), Keys.VIA));
             default -> service.refusal(id);   // a missing picture is said so; anything else isn't a route here
         };
     }

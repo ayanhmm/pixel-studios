@@ -1,5 +1,6 @@
 package pixelstudios.addons.voicestudio;
 
+import pixelstudios.util.Keys;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.util.Probe;
 import pixelstudios.http.Req;
@@ -57,10 +58,10 @@ public final class VoiceStudio {
         Files.createDirectories(keptDir());
         List<Object> ps = new ArrayList<>();
         Map<String, String> copied = new java.util.HashMap<>();   // a take split in two is kept once
-        for (Map<String, Object> x : U.maps(plan.get("pieces"))) {
+        for (Map<String, Object> x : U.maps(plan.get(Keys.PIECES))) {
             Map<String, Object> y = new java.util.LinkedHashMap<>(x);
             // a take, or (2026-12-02) a Catalog audio: kept as a copy, as editing a voice sends the one before to Recently deleted
-            String src = U.str(x, "piece").startsWith("piece-") ? U.str(x, "piece") : U.truthy(x, "audio") ? "audio:" + U.str(x, "audio") : "";
+            String src = U.str(x, Keys.PIECE).startsWith("piece-") ? U.str(x, Keys.PIECE) : U.truthy(x, Keys.AUDIO) ? "audio:" + U.str(x, Keys.AUDIO) : "";
             if (!src.isEmpty()) {
                 String id = copied.get(src);
                 if (id == null) {
@@ -68,22 +69,22 @@ public final class VoiceStudio {
                     if (src.startsWith("audio:")) toWav(pieceFile(x), keptDir().resolve(id + ".wav")); else Files.copy(pieceFile(x), keptDir().resolve(id + ".wav"));
                     copied.put(src, id);
                 }
-                y.remove("audio");
-                y.put("piece", id);
+                y.remove(Keys.AUDIO);
+                y.put(Keys.PIECE, id);
             }
-            if (U.truthy(y, "piece")) y.put("url", url((U.str(y, "piece").startsWith("kept-") ? keptDir() : dir()).resolve(U.str(y, "piece") + ".wav")));
-            if (U.str(y, "name").length() > 40) y.put("name", U.head(U.str(y, "name"), 40));
+            if (U.truthy(y, Keys.PIECE)) y.put(Keys.URL, url((U.str(y, Keys.PIECE).startsWith("kept-") ? keptDir() : dir()).resolve(U.str(y, Keys.PIECE) + ".wav")));
+            if (U.str(y, Keys.NAME).length() > 40) y.put(Keys.NAME, U.head(U.str(y, Keys.NAME), 40));
             ps.add(y);
         }
         Map<String, Object> out = new java.util.LinkedHashMap<>(plan);
-        out.put("pieces", ps);
+        out.put(Keys.PIECES, ps);
         return out;
     }
 
     /** The studio's working files older than a day: takes and previews nobody saved. */
     static void tidy() {
         synchronized (Store.LOCK) {   // (2026-12-03) recordings saved before they said where they came from
-            for (Map<String, Object> a : Store.AUDIO.values()) if (!U.truthy(a, "source") && U.list(a.get("tags")).contains("user recording")) MyVoices.from(a);
+            for (Map<String, Object> a : Store.AUDIO.values()) if (!U.truthy(a, Keys.SOURCE) && U.list(a.get(Keys.TAGS)).contains("user recording")) MyVoices.from(a);
         }
         Path d = dir();
         if (!Files.isDirectory(d)) return;
@@ -110,7 +111,7 @@ public final class VoiceStudio {
                     VoiceAutotune.Autotune.FOUND.set(new ArrayList<>());
                     try {
                         Path out = VoiceRenderChain.render(q.body());
-                        yield Resp.ok(U.obj("url", url(out), "duration", Probe.duration(out), "keys", new ArrayList<Object>(VoiceAutotune.Autotune.FOUND.get())));   // the keys autotune found
+                        yield Resp.ok(U.obj(Keys.URL, url(out), Keys.DURATION, Probe.duration(out), Keys.KEYS, new ArrayList<Object>(VoiceAutotune.Autotune.FOUND.get())));   // the keys autotune found
                     } finally { VoiceAutotune.Autotune.FOUND.remove(); }
                 }
                 case "save" -> MyVoices.save(q.body());
@@ -137,24 +138,24 @@ public final class VoiceStudio {
         double d = Probe.duration(out);
         if (d <= 0) { Files.deleteIfExists(out); return Resp.err(400, "That couldn't be read as audio."); }
         if (d > MAX_SECONDS) { Files.deleteIfExists(out); return Resp.err(400, "A piece is at most 10 minutes."); }
-        return Resp.ok(U.obj("id", out.getFileName().toString().replaceFirst("\\.wav$", ""), "url", url(out), "duration", d));
+        return Resp.ok(U.obj(Keys.ID, out.getFileName().toString().replaceFirst("\\.wav$", ""), Keys.URL, url(out), Keys.DURATION, d));
     }
 
     public static void toWav(Path in, Path out) throws IOException, InterruptedException { VoiceEffects.toWav(in, out); }
 
     /** The file a plan's piece names: a studio piece, or a Catalog audio. */
     static Path pieceFile(Map<String, Object> x) {
-        if (U.truthy(x, "piece")) {
-            String id = U.str(x, "piece");
+        if (U.truthy(x, Keys.PIECE)) {
+            String id = U.str(x, Keys.PIECE);
             if (!id.matches("(piece|kept)-[0-9a-f]{12}")) throw new IllegalArgumentException("No such piece: " + id);
             Path f = (id.startsWith("kept-") ? keptDir() : dir()).resolve(id + ".wav");
             if (!Files.isRegularFile(f)) throw new IllegalArgumentException("A take is gone (the studio keeps them a day): record it again.");
             return f;
         }
         Map<String, Object> a;
-        synchronized (Store.LOCK) { a = Store.AUDIO.get(U.str(x, "audio")); }
-        if (a == null) throw new IllegalArgumentException("There's no audio '" + U.str(x, "audio") + "' in Catalog → Audios.");
-        return Config.UD.resolve(U.str(a, "file"));
+        synchronized (Store.LOCK) { a = Store.AUDIO.get(U.str(x, Keys.AUDIO)); }
+        if (a == null) throw new IllegalArgumentException("There's no audio '" + U.str(x, Keys.AUDIO) + "' in Catalog → Audios.");
+        return Config.UD.resolve(U.str(a, Keys.FILE));
     }
 
     static double num(Map<String, Object> m, String k, double lo, double hi, double dflt) {

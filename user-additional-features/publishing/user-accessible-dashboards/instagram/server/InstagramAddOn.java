@@ -1,5 +1,7 @@
 package pixelstudios.addons.publishing.instagram;
 
+import pixelstudios.addons.publishing.api.PublishingKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.store.Records;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
@@ -41,19 +43,19 @@ public final class InstagramAddOn implements AddOns.Server, Publish.Channel {
     @Override public Map<String, Object> details(Map<String, Object> reel, String accountId) {
         Map<String, Object> project = Records.project(reel);
         Map<String, Object> rec = Model.record(reel, "instagram", accountId);
-        return U.obj("caption", rec.get("caption") != null ? U.str(rec, "caption")
-                : Model.fill(project.containsKey("caption_template") ? U.str(project, "caption_template") : "{title}", reel));
+        return U.obj(Keys.CAPTION, rec.get(Keys.CAPTION) != null ? U.str(rec, Keys.CAPTION)
+                : Model.fill(project.containsKey(PublishingKeys.CAPTION_TEMPLATE) ? U.str(project, PublishingKeys.CAPTION_TEMPLATE) : "{title}", reel));
     }
 
     @Override public String unsuitable(Map<String, Object> reel) {
-        if (!U.truthy(reel, "final")) return "";
+        if (!U.truthy(reel, Keys.FINAL)) return "";
         Path f = Captions.postFile(reel);
-        double d = f.toString().equals(Config.UD.resolve(U.str(reel, "final")).toString()) ? U.num(reel, "final_duration") : U.num(U.map(reel.get("captioned")), "duration");
+        double d = f.toString().equals(Config.UD.resolve(U.str(reel, Keys.FINAL)).toString()) ? U.num(reel, Keys.FINAL_DURATION) : U.num(U.map(reel.get(Keys.CAPTIONED)), Keys.DURATION);
         long size = 0;
         try {
             if (Files.exists(f)) size = Files.size(f);
         } catch (IOException ignored) { /* treat as 0 */ }
-        if (U.str(reel, "final_format").equals("landscape")) return "Landscape (16:9) videos aren't suited to Reels. Use YouTube for this one.";
+        if (U.str(reel, Keys.FINAL_FORMAT).equals("landscape")) return "Landscape (16:9) videos aren't suited to Reels. Use YouTube for this one.";
         if (d < 3 || d > 900) return "Instagram Reels must be 3 seconds to 15 minutes long; this one is " + Model.num(d) + " s.";
         if (size > 300L * 1024 * 1024) return "Instagram Reels must be 300 MB or smaller.";
         return "";
@@ -64,23 +66,23 @@ public final class InstagramAddOn implements AddOns.Server, Publish.Channel {
     @Override public String projectFieldsAfter() { return "prompt_suffix"; }
 
     // ------------------------------------------------------------ accounts
-    @Override public boolean connected(Map<String, Object> a) { return U.truthy(a, "ig_user_id") && U.truthy(a, "access_token"); }
+    @Override public boolean connected(Map<String, Object> a) { return U.truthy(a, Keys.IG_USER_ID) && U.truthy(a, PublishingKeys.ACCESS_TOKEN); }
 
     @Override public void account(Map<String, Object> a, Map<String, Object> out) {
         Publish.Channel.super.account(a, out);
         long age = tokenAgeDays(a);
-        out.put("ig_user_id", U.str(a, "ig_user_id"));
-        out.put("username", U.str(a, "username"));
-        out.put("token_saved", U.str(a, "token_saved"));
-        out.put("token_age_days", age);
-        out.put("token_lifetime_days", (long) IG_LIFETIME_DAYS);
-        out.put("expires_soon", U.truthy(a, "access_token") && age >= IG_WARN_DAYS);
+        out.put(Keys.IG_USER_ID, U.str(a, Keys.IG_USER_ID));
+        out.put(Keys.USERNAME, U.str(a, Keys.USERNAME));
+        out.put(PublishingKeys.TOKEN_SAVED, U.str(a, PublishingKeys.TOKEN_SAVED));
+        out.put(PublishingKeys.TOKEN_AGE_DAYS, age);
+        out.put(PublishingKeys.TOKEN_LIFETIME_DAYS, (long) IG_LIFETIME_DAYS);
+        out.put(PublishingKeys.EXPIRES_SOON, U.truthy(a, PublishingKeys.ACCESS_TOKEN) && age >= IG_WARN_DAYS);
     }
 
     /** Days since the Instagram token was pasted in (-1 if unknown). */
     private static long tokenAgeDays(Map<String, Object> ig) {
         try {
-            return Duration.between(OffsetDateTime.parse(U.str(ig, "token_saved")), OffsetDateTime.now()).toDays();
+            return Duration.between(OffsetDateTime.parse(U.str(ig, PublishingKeys.TOKEN_SAVED)), OffsetDateTime.now()).toDays();
         } catch (RuntimeException e) {
             return -1;
         }
@@ -111,7 +113,7 @@ public final class InstagramAddOn implements AddOns.Server, Publish.Channel {
         List<String> p = q.parts();
         // add an Instagram account, or change one's user ID / token (then test it)
         if (q.method().equals("POST") && p.size() >= 2 && p.size() <= 3 && p.get(0).equals("accounts") && p.get(1).equals("instagram")
-                && (p.size() == 2 || q.body().containsKey("ig_user_id") || U.truthy(q.body(), "access_token")))
+                && (p.size() == 2 || q.body().containsKey(Keys.IG_USER_ID) || U.truthy(q.body(), PublishingKeys.ACCESS_TOKEN)))
             return saveAccount(p.size() > 2 ? p.get(2) : null, q.body());
         return null;
     }
@@ -119,53 +121,53 @@ public final class InstagramAddOn implements AddOns.Server, Publish.Channel {
     private static Resp guide() throws IOException {
         Path f = AddOns.folder("publishing-instagram").resolve(GUIDE);
         boolean exists = Files.exists(f);
-        return Resp.ok(U.obj("name", GUIDE, "text", exists ? Files.readString(f) : "",
-                "updated", exists ? U.stamp(Files.getLastModifiedTime(f).toMillis()) : U.stamp()));
+        return Resp.ok(U.obj(Keys.NAME, GUIDE, Keys.TEXT, exists ? Files.readString(f) : "",
+                Keys.UPDATED, exists ? U.stamp(Files.getLastModifiedTime(f).toMillis()) : U.stamp()));
     }
 
     private static Resp saveAccount(String id, Map<String, Object> body) {
         String aid;
         Map<String, Object> newIg = null;
         synchronized (Store.LOCK) {
-            Map<String, Object> ig = id == null ? null : Accounts.get("instagram", id);
+            Map<String, Object> ig = id == null ? null : Accounts.get(Keys.INSTAGRAM, id);
             if (id != null && ig == null) return Resp.err(404, "No such Instagram account.");
             boolean isNew = ig == null;
-            if (isNew) ig = U.obj("id", Accounts.newId("instagram"), "name", U.str(body, "name").strip(), "created", U.stamp());
-            if (body.containsKey("ig_user_id")) {
-                String uid = U.str(body, "ig_user_id").strip();
+            if (isNew) ig = U.obj(Keys.ID, Accounts.newId("instagram"), Keys.NAME, U.str(body, Keys.NAME).strip(), Keys.CREATED, U.stamp());
+            if (body.containsKey(Keys.IG_USER_ID)) {
+                String uid = U.str(body, Keys.IG_USER_ID).strip();
                 // (2026-12-02 #31) digits only: it goes into the Graph API's address
                 if (!uid.matches("\\d{1,30}")) return Resp.err(400, "An Instagram user ID is a number (it usually starts with 1784)." + Instagram.WHERE_ID);
-                ig.put("ig_user_id", uid);
+                ig.put(Keys.IG_USER_ID, uid);
             }
-            if (U.truthy(body, "access_token")) {
-                String tok = U.str(body, "access_token").strip();
-                if (!tok.equals(U.str(ig, "access_token"))) ig.put("token_saved", U.stamp());   // for the "expires soon" warning
-                ig.put("access_token", tok);
+            if (U.truthy(body, PublishingKeys.ACCESS_TOKEN)) {
+                String tok = U.str(body, PublishingKeys.ACCESS_TOKEN).strip();
+                if (!tok.equals(U.str(ig, PublishingKeys.ACCESS_TOKEN))) ig.put(PublishingKeys.TOKEN_SAVED, U.stamp());   // for the "expires soon" warning
+                ig.put(PublishingKeys.ACCESS_TOKEN, tok);
             }
-            if (body.containsKey("name")) ig.put("name", U.str(body, "name").strip());
-            if (!U.truthy(ig, "ig_user_id") || !U.truthy(ig, "access_token"))
+            if (body.containsKey(Keys.NAME)) ig.put(Keys.NAME, U.str(body, Keys.NAME).strip());
+            if (!U.truthy(ig, Keys.IG_USER_ID) || !U.truthy(ig, PublishingKeys.ACCESS_TOKEN))
                 return Resp.err(400, "An Instagram account needs its user ID (a number) and an access token.");
             for (Map<String, Object> other : Accounts.list("instagram"))
-                if (!U.str(other, "id").equals(U.str(ig, "id")) && U.str(other, "ig_user_id").equals(U.str(ig, "ig_user_id")))
-                    return Resp.err(400, "That Instagram account is already here (" + U.str(Accounts.out("instagram", other), "label") + "). Edit it instead.");
-            aid = U.str(ig, "id");
+                if (!U.str(other, Keys.ID).equals(U.str(ig, Keys.ID)) && U.str(other, Keys.IG_USER_ID).equals(U.str(ig, Keys.IG_USER_ID)))
+                    return Resp.err(400, "That Instagram account is already here (" + U.str(Accounts.out("instagram", other), Keys.LABEL) + "). Edit it instead.");
+            aid = U.str(ig, Keys.ID);
             if (isNew) newIg = ig;   // a new account is saved only once its ID and token work (below)
             else Accounts.save("instagram", ig);
         }
         if (newIg != null) {
             Map<String, Object> me;
             try {
-                me = Instagram.check(Instagram.base(), U.str(newIg, "ig_user_id"), U.str(newIg, "access_token"));
+                me = Instagram.check(Instagram.base(), U.str(newIg, Keys.IG_USER_ID), U.str(newIg, PublishingKeys.ACCESS_TOKEN));
             } catch (Net.PubError e) {
                 return Resp.err(400, e.getMessage() + " (Nothing was saved: fix it and press Add & test again.)");
             }
             synchronized (Store.LOCK) {
-                newIg.put("username", U.str(me, "username"));
-                newIg.put("checked", U.stamp());
+                newIg.put(Keys.USERNAME, U.str(me, Keys.USERNAME));
+                newIg.put(PublishingKeys.CHECKED, U.stamp());
                 Accounts.save("instagram", newIg);
                 Publish.linkToUnlinkedProjects("instagram", aid);
             }
-            return Resp.ok(U.obj("account", Accounts.out("instagram", Accounts.get("instagram", aid)), "username", me.get("username")));
+            return Resp.ok(U.obj(Keys.ACCOUNT, Accounts.out("instagram", Accounts.get(Keys.INSTAGRAM, aid)), Keys.USERNAME, me.get(Keys.USERNAME)));
         }
         Map<String, Object> me;
         try {
@@ -174,6 +176,6 @@ public final class InstagramAddOn implements AddOns.Server, Publish.Channel {
             Connections.problem("instagram", aid, e);
             return Resp.err(400, e.getMessage() + " (The account was saved; fix the token and press Save & test again.)");
         }
-        return Resp.ok(U.obj("account", Accounts.out("instagram", Accounts.get("instagram", aid)), "username", me.get("username")));
+        return Resp.ok(U.obj(Keys.ACCOUNT, Accounts.out("instagram", Accounts.get(Keys.INSTAGRAM, aid)), Keys.USERNAME, me.get(Keys.USERNAME)));
     }
 }

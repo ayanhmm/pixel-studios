@@ -1,5 +1,6 @@
 package pixelstudios.catalog;
 
+import pixelstudios.util.Keys;
 import pixelstudios.util.U;
 import pixelstudios.store.StoreSaves;
 import pixelstudios.store.Store;
@@ -19,25 +20,25 @@ public final class VariantsFromCutouts {
     public static boolean fromCutouts() {
         Map<String, String[]> moved = new LinkedHashMap<>();   // old id -> {picture id, variant id}
         for (Map<String, Object> x : new ArrayList<>(Store.IMAGES.values())) {
-            Map<String, Object> parent = Store.IMAGES.get(U.str(x, "parent"));
-            if (!U.truthy(x, "parent") || parent == null || U.truthy(parent, "parent")) continue;
-            Map<String, Object> v = U.obj("id", U.newId("v"), "name", Variants.freeName(parent, Variants.NO_BG), "file", U.str(x, "file"), "source", U.str(x, "source"),
-                    "created", U.truthy(x, "created") ? U.str(x, "created") : U.stamp(), "transparent", true, "was", U.str(x, "id"));
-            if (U.truthy(x, "cutout_by")) v.put("cutout_by", U.str(x, "cutout_by"));
+            Map<String, Object> parent = Store.IMAGES.get(U.str(x, Keys.PARENT));
+            if (!U.truthy(x, Keys.PARENT) || parent == null || U.truthy(parent, Keys.PARENT)) continue;
+            Map<String, Object> v = U.obj(Keys.ID, U.newId("v"), Keys.NAME, Variants.freeName(parent, Variants.NO_BG), Keys.FILE, U.str(x, Keys.FILE), Keys.SOURCE, U.str(x, Keys.SOURCE),
+                    Keys.CREATED, U.truthy(x, Keys.CREATED) ? U.str(x, Keys.CREATED) : U.stamp(), Keys.TRANSPARENT, true, Keys.WAS, U.str(x, Keys.ID));
+            if (U.truthy(x, Keys.CUTOUT_BY)) v.put(Keys.CUTOUT_BY, U.str(x, Keys.CUTOUT_BY));
             Variants.defaultId(parent);
-            List<Object> vs = new ArrayList<>(U.list(parent.get("variants")));
+            List<Object> vs = new ArrayList<>(U.list(parent.get(Keys.VARIANTS)));
             vs.add(v);
-            parent.put("variants", vs);
+            parent.put(Keys.VARIANTS, vs);
             MediaStore.saveImage(parent);
-            Store.IMAGES.remove(U.str(x, "id"));
-            U.deleteQuietly(Library.imageDir().resolve(U.str(x, "id") + ".json"));
-            moved.put(U.str(x, "id"), new String[]{U.str(parent, "id"), U.str(v, "id")});
+            Store.IMAGES.remove(U.str(x, Keys.ID));
+            U.deleteQuietly(Library.imageDir().resolve(U.str(x, Keys.ID) + ".json"));
+            moved.put(U.str(x, Keys.ID), new String[]{U.str(parent, Keys.ID), U.str(v, Keys.ID)});
         }
         if (moved.isEmpty()) return false;
         for (Map<String, Object> o : new ArrayList<>(Store.PROJECTS.values())) if (remapCards(o, moved)) StoreSaves.saveProject(o);
         for (Map<String, Object> r : new ArrayList<>(Store.REELS.values())) {
             boolean changed = remapCards(r, moved);
-            for (Map<String, Object> c : U.maps(r.get("clips"))) if (remapClip(c, moved)) StoreSaves.saveClip(r, c);
+            for (Map<String, Object> c : U.maps(r.get(Keys.CLIPS))) if (remapClip(c, moved)) StoreSaves.saveClip(r, c);
             if (changed) StoreSaves.saveReel(r);
         }
         MediaStore.writeIndex();
@@ -46,40 +47,40 @@ public final class VariantsFromCutouts {
     }
     private static boolean remapCards(Map<String, Object> owner, Map<String, String[]> moved) {
         boolean changed = false;
-        for (Map<String, Object> card : U.maps(owner.get("images"))) {
-            String[] to = moved.get(U.str(card, "library"));
+        for (Map<String, Object> card : U.maps(owner.get(Keys.IMAGES))) {
+            String[] to = moved.get(U.str(card, Keys.LIBRARY));
             if (to == null) continue;
-            card.put("library", to[0]);
-            card.put("variant", to[1]);
+            card.put(Keys.LIBRARY, to[0]);
+            card.put(Keys.VARIANT, to[1]);
             changed = true;
         }
-        for (Map<String, Object> el : U.maps(owner.get("elements"))) {
-            String[] to = moved.get(U.str(el, "image"));
-            if (to != null) { el.put("image", to[0]); changed = true; }
+        for (Map<String, Object> el : U.maps(owner.get(Keys.ELEMENTS))) {
+            String[] to = moved.get(U.str(el, Keys.IMAGE));
+            if (to != null) { el.put(Keys.IMAGE, to[0]); changed = true; }
         }
         return changed;
     }
     private static boolean remapClip(Map<String, Object> c, Map<String, String[]> moved) {
-        Map<String, Object> pics = U.map(c.get("images"));
+        Map<String, Object> pics = U.map(c.get(Keys.IMAGES));
         if (pics.isEmpty()) return false;
         boolean changed = false;
-        Map<String, Object> vars = new LinkedHashMap<>(U.map(pics.get("variants")));
-        String[] pl = moved.get(U.str(pics, "place"));
-        if (pl != null) { pics.put("place", pl[0]); vars.put("place", U.obj("use", pl[1])); changed = true; }
+        Map<String, Object> vars = new LinkedHashMap<>(U.map(pics.get(Keys.VARIANTS)));
+        String[] pl = moved.get(U.str(pics, Keys.PLACE));
+        if (pl != null) { pics.put(Keys.PLACE, pl[0]); vars.put(Keys.PLACE, U.obj(Keys.USE, pl[1])); changed = true; }
         for (String k : List.of("characters", "things")) {
             List<Object> l = new ArrayList<>(U.list(pics.get(k)));
             for (int i = 0; i < l.size(); i++) {
                 String[] to = moved.get(String.valueOf(l.get(i)));
                 if (to == null) continue;
                 l.set(i, to[0]);
-                vars.put(k + "." + i, U.obj("use", to[1]));
+                vars.put(k + "." + i, U.obj(Keys.USE, to[1]));
                 changed = true;
             }
             if (changed) pics.put(k, l);
         }
         if (!changed) return false;
-        pics.put("variants", vars);
-        c.put("images", pics);
+        pics.put(Keys.VARIANTS, vars);
+        c.put(Keys.IMAGES, pics);
         return true;
     }
 }

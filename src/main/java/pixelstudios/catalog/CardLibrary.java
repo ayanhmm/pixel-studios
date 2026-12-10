@@ -1,5 +1,7 @@
 package pixelstudios.catalog;
 
+import pixelstudios.catalog.api.CatalogKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.addons.AddOns;
 import pixelstudios.store.StoreFiles;
@@ -79,14 +81,14 @@ public final class CardLibrary {
         List<Map<String, Object>> xs = new ArrayList<>(all.values());
         xs.sort((a, b) -> {
             int ga = order.indexOf(U.str(a, key)), gb = order.indexOf(U.str(b, key));
-            return ga != gb ? Integer.compare(ga < 0 ? 99 : ga, gb < 0 ? 99 : gb) : U.str(a, "created").compareTo(U.str(b, "created"));
+            return ga != gb ? Integer.compare(ga < 0 ? 99 : ga, gb < 0 ? 99 : gb) : U.str(a, Keys.CREATED).compareTo(U.str(b, Keys.CREATED));
         });
         return new ArrayList<>(xs);
     }
 
     /** A card's own fields: problem, or null. */
     public String error(Map<String, Object> x) {
-        String t = U.str(x, "title").strip(), body = U.str(x, "text").strip();
+        String t = U.str(x, Keys.TITLE).strip(), body = U.str(x, Keys.TEXT).strip();
         // (code review 2026-12-02 #23) these become one line (or a heading) of the agents' instructions: a line break in one
         // could add a heading and rules of its own
         for (String k : List.of("title", "when", "by", key)) if (U.str(x, k).matches("(?s).*[\\r\\n\\u2028\\u2029].*")) return "The " + (k.equals(key) ? folder : k) + " is one line (no line breaks).";
@@ -94,12 +96,12 @@ public final class CardLibrary {
         if (body.isEmpty()) return "Write " + textWhat + ".";
         if (textMax > 0 && body.length() > textMax) return "Write " + textWhat + " (at most " + String.format("%,d", textMax) + " characters).";
         if (!U.str(x, key).isEmpty() && folderError(U.str(x, key)) != null) return folderError(U.str(x, key));
-        if (U.str(x, "by").length() > 60) return "by is at most 60 characters.";
+        if (U.str(x, Keys.BY).length() > 60) return "by is at most 60 characters.";
         return null;
     }
 
     public void saveFolders() { StoreFiles.writeJson(foldersPath(), U.obj(foldersKey, new ArrayList<Object>(own))); }
-    public void save(Map<String, Object> x) { StoreFiles.writeJson(dir().resolve(U.str(x, "id") + ".json"), x); }
+    public void save(Map<String, Object> x) { StoreFiles.writeJson(dir().resolve(U.str(x, Keys.ID) + ".json"), x); }
 
     /** The samples file ("## Folder" then "- **Title:** text"), each with have: true when you have one with that title (there). */
     public List<Object> samples() {
@@ -114,8 +116,8 @@ public final class CardLibrary {
                 java.util.regex.Matcher m = line.matcher(l);
                 if (!m.matches()) continue;
                 String title = m.group(1).strip(), gg = g;
-                boolean have = all.values().stream().anyMatch(x -> U.str(x, "title").equalsIgnoreCase(title) && (key.equals("group") || U.str(x, key).equals(gg)));
-                out.add(U.obj(key, g, "title", title, "text", m.group(2).strip(), "have", have));
+                boolean have = all.values().stream().anyMatch(x -> U.str(x, Keys.TITLE).equalsIgnoreCase(title) && (key.equals("group") || U.str(x, key).equals(gg)));
+                out.add(U.obj(key, g, Keys.TITLE, title, Keys.TEXT, m.group(2).strip(), CatalogKeys.HAVE, have));
             }
         } catch (IOException e) { /* no samples */ }
         return out;

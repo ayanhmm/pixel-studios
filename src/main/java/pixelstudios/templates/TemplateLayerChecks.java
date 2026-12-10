@@ -1,5 +1,7 @@
 package pixelstudios.templates;
 
+import pixelstudios.templates.api.TemplateKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.util.Ranges;
 import pixelstudios.store.Records;
 import pixelstudios.catalog.Cards;
@@ -24,21 +26,21 @@ public final class TemplateLayerChecks {
         if (!(v instanceof Map)) return "images must be {place, characters, things}";
         Map<String, Object> m = U.map(v);
         for (String k : m.keySet()) if (!List.of("place", "characters", "things", "thing_sizes", "morphs", "layers", "variants").contains(k)) return "unknown part '" + k + "' (place, characters, things, thing_sizes, morphs, layers or variants)";
-        String badMorph = morphsError(m.get("morphs"));
+        String badMorph = morphsError(m.get(Keys.MORPHS));
         if (badMorph != null) return badMorph;
-        String badLayers = layersError(m.get("layers"));
+        String badLayers = layersError(m.get(Keys.LAYERS));
         if (badLayers != null) return badLayers;
-        if (m.get("thing_sizes") != null) {
-            if (!(m.get("thing_sizes") instanceof List<?> sz) || sz.size() > Cards.MAX_THINGS) return "thing_sizes must be a list of at most " + Cards.MAX_THINGS + " sizes";
+        if (m.get(Keys.THING_SIZES) != null) {
+            if (!(m.get(Keys.THING_SIZES) instanceof List<?> sz) || sz.size() > Cards.MAX_THINGS) return "thing_sizes must be a list of at most " + Cards.MAX_THINGS + " sizes";
             for (Object o : sz) if (!(o instanceof Number n) || n.doubleValue() < 50 || n.doubleValue() > 200) return "each thing size is 50 to 200 (%)";
         }
         if (reel != null) {   // (2026-12-01) only the video's or its project's own pictures
             List<String> all = new ArrayList<>();
-            if (U.truthy(m, "place")) all.add(U.str(m, "place"));
+            if (U.truthy(m, Keys.PLACE)) all.add(U.str(m, Keys.PLACE));
             for (String k : List.of("characters", "things")) if (m.get(k) instanceof List) for (Object o : U.list(m.get(k))) all.add(String.valueOf(o));
             for (String id : all) if (!Cards.ownPicture(reel, id)) return "'" + id + "' isn't one of this video's or its project's images (add it to the video's Images first: POST /api/reels/<id>/images {kind, name}, then POST /api/reels/<id>/images/<card id>/image?from_image=<image id>)";
         }
-        if (U.truthy(m, "place") && Cards.picture(reel, U.str(m, "place")) == null) return "no image or card '" + U.str(m, "place") + "'";
+        if (U.truthy(m, Keys.PLACE) && Cards.picture(reel, U.str(m, Keys.PLACE)) == null) return "no image or card '" + U.str(m, Keys.PLACE) + "'";
         String badVar = Variants.sceneError(m, reel);   // (2026-12-03) the variant each picture shows, and when it changes
         if (badVar != null) return badVar;
         for (String k : List.of("characters", "things")) {
@@ -90,9 +92,9 @@ public final class TemplateLayerChecks {
         if (!(v instanceof Map)) return "layers → " + k + " must be an object";
         Map<String, Object> x = U.map(v);
         for (String f : x.keySet()) if (!List.of("x", "y", "z", "hide").contains(f)) return "layers → " + k + ": only x, y (its centre, 0–100 % across and down), z (0–99, higher is in front) and hide";
-        if (x.get("z") != null && (!(x.get("z") instanceof Number) || !Ranges.inRange(x.get("z"), 0, 99))) return "layers → " + k + " → z is 0–99";
+        if (x.get(TemplateKeys.Z) != null && (!(x.get(TemplateKeys.Z) instanceof Number) || !Ranges.inRange(x.get(TemplateKeys.Z), 0, 99))) return "layers → " + k + " → z is 0–99";
         for (String f : List.of("x", "y")) if (x.get(f) != null && (!(x.get(f) instanceof Number) || !Ranges.inRange(x.get(f), 0, 100))) return "layers → " + k + " → " + f + " is 0–100 (%)";   // (2026-12-02) moved on the screen
-        if (x.get("hide") != null && !(x.get("hide") instanceof Boolean)) return "layers → " + k + " → hide is true or false";
+        if (x.get(Keys.HIDE) != null && !(x.get(Keys.HIDE) instanceof Boolean)) return "layers → " + k + " → hide is true or false";
         return null;
     }
     /** (2026-12-04) A template's watermark layer: {x?, y?: centre, 0–100 %; size?: 1–100 %; opacity?: 0–100; z?: 0–99; hide?}. */
@@ -102,7 +104,7 @@ public final class TemplateLayerChecks {
         for (String f : x.keySet()) if (!List.of("x", "y", "size", "opacity", "z", "hide").contains(f)) return "layers → watermark: only x, y, size, opacity, z and hide";
         for (String[] r : new String[][]{{"x", "0", "100"}, {"y", "0", "100"}, {"size", "1", "100"}, {"opacity", "0", "100"}, {"z", "0", "99"}})
             if (x.get(r[0]) != null && (!(x.get(r[0]) instanceof Number) || !Ranges.inRange(x.get(r[0]), Double.parseDouble(r[1]), Double.parseDouble(r[2])))) return "layers → watermark → " + r[0] + " is " + r[1] + " to " + r[2];
-        if (x.get("hide") != null && !(x.get("hide") instanceof Boolean)) return "layers → watermark → hide is true or false";
+        if (x.get(Keys.HIDE) != null && !(x.get(Keys.HIDE) instanceof Boolean)) return "layers → watermark → hide is true or false";
         return null;
     }
     public static String layersError(Object v) {
@@ -116,16 +118,16 @@ public final class TemplateLayerChecks {
             if (!(e.getValue() instanceof Map)) return "layers → " + k + " must be an object";
             Map<String, Object> x = U.map(e.getValue());
             for (String f : x.keySet()) if (!List.of("x", "y", "size", "rotate", "opacity", "z", "hide", "overlap_ok", "carry", "faces", "talks").contains(f)) return "layers → " + k + ": unknown setting '" + f + "' (x, y, size, rotate, opacity, z, hide, overlap_ok, carry, faces, talks)";
-            String badFaces = Facing.error(x.get("faces"));   // (2026-12-03) which way it looks in this scene
+            String badFaces = Facing.error(x.get(TemplateKeys.FACES));   // (2026-12-03) which way it looks in this scene
             if (badFaces != null) return "layers → " + k + ": " + badFaces;
-            if (x.get("talks") != null && (!ch || !(x.get("talks") instanceof Boolean))) return "layers → " + k + ": talks is true or false, for a character";
+            if (x.get(Keys.TALKS) != null && (!ch || !(x.get(Keys.TALKS) instanceof Boolean))) return "layers → " + k + ": talks is true or false, for a character";
             // a character's loops across a cut (2026-12-01): go on from the scene before when the place does (place,
             // the default), at any cut (any), or start fresh (never)
-            if (x.get("carry") != null && (!k.startsWith("characters.") || !List.of("place", "any", "never").contains(U.str(x, "carry")))) return "layers → " + k + ": carry is place, any or never (a character's loops going on from the scene before)";
-            if (x.get("overlap_ok") != null && !(x.get("overlap_ok") instanceof Boolean)) return "layers → " + k + ": overlap_ok is true or false (it may overlap others: meant)";
+            if (x.get(Keys.CARRY) != null && (!k.startsWith("characters.") || !List.of("place", "any", "never").contains(U.str(x, Keys.CARRY)))) return "layers → " + k + ": carry is place, any or never (a character's loops going on from the scene before)";
+            if (x.get(Keys.OVERLAP_OK) != null && !(x.get(Keys.OVERLAP_OK) instanceof Boolean)) return "layers → " + k + ": overlap_ok is true or false (it may overlap others: meant)";
             String bad = TemplateNeeds.placeError(x, ch, "y");
             if (bad != null) return "layers → " + k + ": " + bad;
-            if (x.get("hide") != null && !(x.get("hide") instanceof Boolean)) return "layers → " + k + " → hide is true or false";
+            if (x.get(Keys.HIDE) != null && !(x.get(Keys.HIDE) instanceof Boolean)) return "layers → " + k + " → hide is true or false";
         }
         return null;
     }
@@ -133,35 +135,35 @@ public final class TemplateLayerChecks {
     /** The pictures as kept: empty parts left out. */
     public static Map<String, Object> cleanPictures(Object v) {
         Map<String, Object> m = U.map(v), out = new LinkedHashMap<>();
-        if (U.truthy(m, "place")) out.put("place", U.str(m, "place"));
+        if (U.truthy(m, Keys.PLACE)) out.put(Keys.PLACE, U.str(m, Keys.PLACE));
         for (String k : List.of("characters", "things")) if (!U.list(m.get(k)).isEmpty()) out.put(k, new ArrayList<>(U.list(m.get(k))));
         List<Object> sz = new ArrayList<>();
-        for (Object o : U.list(m.get("thing_sizes"))) sz.add(Math.round(((Number) o).doubleValue()));
-        if (sz.stream().anyMatch(x -> ((Number) x).longValue() != 100)) out.put("thing_sizes", sz);   // all 100 = as the template says
+        for (Object o : U.list(m.get(Keys.THING_SIZES))) sz.add(Math.round(((Number) o).doubleValue()));
+        if (sz.stream().anyMatch(x -> ((Number) x).longValue() != 100)) out.put(Keys.THING_SIZES, sz);   // all 100 = as the template says
         Map<String, Object> mo = new LinkedHashMap<>();   // each picture's morph (empty ones left out)
-        for (var e : U.map(m.get("morphs")).entrySet()) if (e.getValue() instanceof Map<?, ?> x && !x.isEmpty()) mo.put(e.getKey(), e.getValue());
-        if (!mo.isEmpty()) out.put("morphs", mo);
+        for (var e : U.map(m.get(Keys.MORPHS)).entrySet()) if (e.getValue() instanceof Map<?, ?> x && !x.isEmpty()) mo.put(e.getKey(), e.getValue());
+        if (!mo.isEmpty()) out.put(Keys.MORPHS, mo);
         Map<String, Object> ly = new LinkedHashMap<>();   // each picture's layer (empty ones left out)
-        for (var e : U.map(m.get("layers")).entrySet()) if (e.getValue() instanceof Map<?, ?> x && !x.isEmpty()) ly.put(e.getKey(), e.getValue());
-        if (!ly.isEmpty()) out.put("layers", ly);
+        for (var e : U.map(m.get(Keys.LAYERS)).entrySet()) if (e.getValue() instanceof Map<?, ?> x && !x.isEmpty()) ly.put(e.getKey(), e.getValue());
+        if (!ly.isEmpty()) out.put(Keys.LAYERS, ly);
         Map<String, Object> va = new LinkedHashMap<>();   // (2026-12-03) each picture's variant and its changes (empty ones left out)
-        for (var e : U.map(m.get("variants")).entrySet()) if (e.getValue() instanceof Map<?, ?> x && !x.isEmpty()) va.put(e.getKey(), e.getValue());
-        if (!va.isEmpty()) out.put("variants", va);
+        for (var e : U.map(m.get(Keys.VARIANTS)).entrySet()) if (e.getValue() instanceof Map<?, ?> x && !x.isEmpty()) va.put(e.getKey(), e.getValue());
+        if (!va.isEmpty()) out.put(Keys.VARIANTS, va);
         return out;
     }
 
     /** A scene's own settings for its template's parts ({slot: {key: value}}), checked against the blocks it will use. */
     public static String tweaksError(Map<String, Object> reel, Map<String, Object> clip, Map<String, Object> body) {
-        if (!body.containsKey("template_settings") || body.get("template_settings") == null) return null;
-        if (!(body.get("template_settings") instanceof Map)) return "template_settings must be {slot: {setting: value}}";
+        if (!body.containsKey(Keys.TEMPLATE_SETTINGS) || body.get(Keys.TEMPLATE_SETTINGS) == null) return null;
+        if (!(body.get(Keys.TEMPLATE_SETTINGS) instanceof Map)) return "template_settings must be {slot: {setting: value}}";
         Map<String, Object> video = Records.effective(Records.project(reel), reel);
-        String tid = body.containsKey("template") ? String.valueOf(TemplateNeeds.resolve(body.get("template"))) : U.truthy(clip, "template") ? U.str(clip, "template") : U.str(video, "template");
+        String tid = body.containsKey(Keys.TEMPLATE) ? String.valueOf(TemplateNeeds.resolve(body.get(Keys.TEMPLATE))) : U.truthy(clip, Keys.TEMPLATE) ? U.str(clip, Keys.TEMPLATE) : U.str(video, Keys.TEMPLATE);
         Map<String, Object> t = Templates.rawTemplate(tid);
         if (t == null) return "Pick a template for this scene (or its video) before changing its settings.";
-        Map<String, Object> ov = new LinkedHashMap<>(U.map(clip.get("overrides")));
-        if (body.containsKey("overrides")) { ov.clear(); for (Map.Entry<String, Object> e : U.map(body.get("overrides")).entrySet()) { String b = TemplateNeeds.resolveBlock(e.getKey(), e.getValue()); if (b != null) ov.put(e.getKey(), b); } }
-        Map<String, Object> slots = U.map(TemplateNeeds.withOverrides(t, ov).get("slots"));
-        for (Map.Entry<String, Object> e : U.map(body.get("template_settings")).entrySet()) {
+        Map<String, Object> ov = new LinkedHashMap<>(U.map(clip.get(Keys.OVERRIDES)));
+        if (body.containsKey(Keys.OVERRIDES)) { ov.clear(); for (Map.Entry<String, Object> e : U.map(body.get(Keys.OVERRIDES)).entrySet()) { String b = TemplateNeeds.resolveBlock(e.getKey(), e.getValue()); if (b != null) ov.put(e.getKey(), b); } }
+        Map<String, Object> slots = U.map(TemplateNeeds.withOverrides(t, ov).get(Keys.SLOTS));
+        for (Map.Entry<String, Object> e : U.map(body.get(Keys.TEMPLATE_SETTINGS)).entrySet()) {
             if (!Templates.SLOTS.contains(e.getKey())) return "template_settings: no slot " + e.getKey();
             String bad = TemplateSettingsChecks.valuesError(Templates.block(U.str(slots, e.getKey())), U.map(e.getValue()));
             if (bad == null) bad = ownImagesError(reel, Templates.block(U.str(slots, e.getKey())), U.map(e.getValue()));
@@ -173,11 +175,11 @@ public final class TemplateLayerChecks {
     /** A scene's picture settings (a background block's picture…) only name the video's or its project's own pictures, as
      *  its Images do (code review 2026-12-02 #21: this was a way round that rule). Templates themselves aren't held to it. */
     static String ownImagesError(Map<String, Object> reel, Map<String, Object> blk, Map<String, Object> values) {
-        for (Map<String, Object> st : U.maps(blk.get("settings"))) {
-            if (!"image".equals(U.str(st, "type"))) continue;
-            String v = U.str(values, U.str(st, "key"));
+        for (Map<String, Object> st : U.maps(blk.get(Keys.SETTINGS))) {
+            if (!"image".equals(U.str(st, Keys.TYPE))) continue;
+            String v = U.str(values, U.str(st, Keys.KEY));
             if (!v.isEmpty() && !Cards.ownPicture(reel, v))
-                return U.str(blk, "name") + " → " + U.str(st, "key") + ": “" + U.str(Store.IMAGES.get(v), "name") + "” isn't one of this video's or its project's images (add it to the video's images first)";
+                return U.str(blk, Keys.NAME) + " → " + U.str(st, Keys.KEY) + ": “" + U.str(Store.IMAGES.get(v), Keys.NAME) + "” isn't one of this video's or its project's images (add it to the video's images first)";
         }
         return null;
     }
@@ -190,8 +192,8 @@ public final class TemplateLayerChecks {
             Map<String, Object> found = null;
             for (Object o : Templates.allBlocks()) {
                 Map<String, Object> b = U.map(o);
-                if (!U.str(b, "kind").equals(kind)) continue;
-                for (Map<String, Object> st : U.maps(b.get("settings"))) if (U.str(st, "key").equals(e.getKey())) { found = b; break; }
+                if (!U.str(b, Keys.KIND).equals(kind)) continue;
+                for (Map<String, Object> st : U.maps(b.get(Keys.SETTINGS))) if (U.str(st, Keys.KEY).equals(e.getKey())) { found = b; break; }
                 if (found != null) break;
             }
             if (found == null) return "setting '" + e.getKey() + "' isn't one of its block's";

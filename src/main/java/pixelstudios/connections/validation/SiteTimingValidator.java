@@ -1,5 +1,6 @@
 package pixelstudios.connections.validation;
 
+import pixelstudios.util.Keys;
 import pixelstudios.config.Config;
 import pixelstudios.util.U;
 import java.util.List;
@@ -14,7 +15,7 @@ public final class SiteTimingValidator {
         for (String k : List.of("trim_start", "trim_end"))
             if (body.get(k) != null && (!(body.get(k) instanceof Number) || U.num(body, k) < 0 || U.num(body, k) > 15))
                 return "Start and end marks are 0 to 15 seconds.";
-        String badTimes = Config.timesError(body.get("times"));
+        String badTimes = Config.timesError(body.get(Keys.TIMES));
         if (badTimes != null) return "Timed marks: " + badTimes;
         return null;
     }

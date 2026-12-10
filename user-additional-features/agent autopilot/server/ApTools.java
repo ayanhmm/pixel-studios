@@ -1,5 +1,7 @@
 package pixelstudios.addons.autopilot;
 
+import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.autopilot.tools.ApRouteTools;
@@ -108,7 +110,7 @@ public final class ApTools {
             String lacking = detailsProblem(name, a);
             if (lacking != null) return Out.err(lacking);
             Out out = ApRouteTools.route(r, a);
-            return out.made() == null || !NEW_ITEM.contains(name) || !U.str(a, "image_id").isBlank() ? out : saveDetails(out, a);
+            return out.made() == null || !NEW_ITEM.contains(name) || !U.str(a, Keys.IMAGE_ID).isBlank() ? out : saveDetails(out, a);
         }
     }
 
@@ -125,13 +127,13 @@ public final class ApTools {
         List<Object> req = new ArrayList<>();
         for (int i = 0; i + 3 < props.length + 1; i += 4) {
             String type = (String) props[i + 1];
-            Map<String, Object> d = U.obj("type", type, "description", props[i + 2]);
+            Map<String, Object> d = U.obj(Keys.TYPE, type, Keys.DESCRIPTION, props[i + 2]);
             // (2026-12-09) a list described as "[{…}]" holds objects (compose_from_shapes' pieces), else strings
-            if (type.equals("array")) d.put("items", U.obj("type", String.valueOf(props[i + 2]).startsWith("[{") ? "object" : "string"));
+            if (type.equals("array")) d.put(Keys.ITEMS, U.obj(Keys.TYPE, String.valueOf(props[i + 2]).startsWith("[{") ? "object" : "string"));
             p.put((String) props[i], d);
             if (Boolean.TRUE.equals(props[i + 3])) req.add(props[i]);
         }
-        return U.obj("type", "object", "properties", p, "required", req);
+        return U.obj(Keys.TYPE, "object", AutopilotKeys.PROPERTIES, p, AutopilotKeys.REQUIRED, req);
     }
 
     // ------------------------------------------------------------ running
@@ -153,7 +155,7 @@ public final class ApTools {
     static final int PART = 12_000;   // a tool's answer is cut into parts of this many characters
 
     public static String part(String text, Map<String, Object> a) {
-        int n = Math.max(1, (int) U.num(a, "part")), parts = Math.max(1, (text.length() + PART - 1) / PART);
+        int n = Math.max(1, (int) U.num(a, Keys.PART)), parts = Math.max(1, (text.length() + PART - 1) / PART);
         if (n > parts) return "There are only " + parts + " part(s).";
         String s = text.substring((n - 1) * PART, Math.min(text.length(), n * PART));
         return parts == 1 ? s : s + "\n\n[part " + n + " of " + parts + (n < parts ? ": ask for part " + (n + 1) + " for more" : "") + "]";
@@ -161,11 +163,11 @@ public final class ApTools {
 
     public static String json(Object o) { return Json.write(o); }
 
-    public static String bad(Resp r) { return "The studio said (" + r.status() + "): " + U.str(U.map(r.body()), "error"); }
+    public static String bad(Resp r) { return "The studio said (" + r.status() + "): " + U.str(U.map(r.body()), Keys.ERROR); }
 
     public static Out run(ApChat.Ctx ctx, String name, Map<String, Object> a) {
         try {
-            if (a.containsKey("_unreadable")) return Out.err("Your arguments weren't readable JSON. Send them again as a JSON object.");
+            if (a.containsKey(AutopilotKeys._UNREADABLE)) return Out.err("Your arguments weren't readable JSON. Send them again as a JSON object.");
             if (name.equals(LOAD.name())) return loadTools(ctx, a);
             Part p = partOf(name);
             return p == null ? Out.err("No tool " + name) : p.run(ctx, name, a);

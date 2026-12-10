@@ -1,5 +1,7 @@
 package pixelstudios.addons.autopilot;
 
+import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.util.Json;
 import pixelstudios.util.Net;
 import pixelstudios.util.U;
@@ -83,17 +85,17 @@ public final class ApLlm {
         switch (style) {
             case "anthropic" -> { h.put("x-api-key", key); h.put("anthropic-version", ApLlmShapes.ANTHROPIC_VERSION); url = trim(base) + "/models?limit=1000"; }
             case "gemini" -> { h.put("x-goog-api-key", key); url = trim(base) + "/models?pageSize=1000"; }
-            default -> { if (!key.isBlank()) h.put("Authorization", "Bearer " + key); url = trim(base) + "/models"; }
+            default -> { if (!key.isBlank()) h.put(Keys.AUTHORIZATION, "Bearer " + key); url = trim(base) + "/models"; }
         }
         Res r = send("GET", url, h, null, 30);
         Map<String, Object> d = r.json();
         List<String> out = new ArrayList<>();
         for (Map<String, Object> m : U.maps(d.get(style.equals("gemini") ? "models" : "data"))) {
-            String id = style.equals("gemini") ? U.str(m, "name").replaceFirst("^models/", "") : U.str(m, "id");
-            if (style.equals("gemini") && !U.list(m.get("supportedGenerationMethods")).contains("generateContent")) continue;
+            String id = style.equals("gemini") ? U.str(m, Keys.NAME).replaceFirst("^models/", "") : U.str(m, Keys.ID);
+            if (style.equals("gemini") && !U.list(m.get(AutopilotKeys.SUPPORTED_GENERATION_METHODS)).contains("generateContent")) continue;
             if (!id.isBlank()) out.add(id);
         }
-        if (out.isEmpty()) for (Map<String, Object> m : U.maps(d.get("models"))) if (!U.str(m, "id").isBlank()) out.add(U.str(m, "id"));   // (some local servers)
+        if (out.isEmpty()) for (Map<String, Object> m : U.maps(d.get(Keys.MODELS))) if (!U.str(m, Keys.ID).isBlank()) out.add(U.str(m, Keys.ID));   // (some local servers)
         return out;
     }
 
@@ -150,10 +152,10 @@ public final class ApLlm {
     private static String errorMessage(String text) {
         try {
             Map<String, Object> d = U.map(Json.parse(text));
-            Object e = d.get("error");
-            if (e instanceof Map<?, ?>) { String m = U.str(U.map(e), "message"); if (!m.isBlank()) return U.cut(m, 400); }
+            Object e = d.get(Keys.ERROR);
+            if (e instanceof Map<?, ?>) { String m = U.str(U.map(e), Keys.MESSAGE); if (!m.isBlank()) return U.cut(m, 400); }
             if (e instanceof String s) return U.cut(s, 400);
-            if (!U.str(d, "message").isBlank()) return U.cut(U.str(d, "message"), 400);
+            if (!U.str(d, Keys.MESSAGE).isBlank()) return U.cut(U.str(d, Keys.MESSAGE), 400);
         } catch (RuntimeException ignored) { /* not JSON */ }
         return U.cut(text.strip(), 400);
     }
@@ -190,6 +192,6 @@ public final class ApLlm {
         if (v instanceof Map<?, ?>) return U.map(v);
         String s = v == null ? "" : v.toString();
         if (s.isBlank()) return new LinkedHashMap<>();
-        try { return U.map(Json.parse(s)); } catch (RuntimeException e) { return U.obj("_unreadable", U.cut(s, 2000)); }
+        try { return U.map(Json.parse(s)); } catch (RuntimeException e) { return U.obj(AutopilotKeys._UNREADABLE, U.cut(s, 2000)); }
     }
 }

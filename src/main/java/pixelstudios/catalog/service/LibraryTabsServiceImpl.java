@@ -1,5 +1,6 @@
 package pixelstudios.catalog.service;
 
+import pixelstudios.util.Keys;
 import pixelstudios.catalog.LibraryRigs;
 import pixelstudios.catalog.MediaDetails;
 import pixelstudios.catalog.api.LibraryTab;
@@ -21,7 +22,7 @@ public final class LibraryTabsServiceImpl implements LibraryTabsService {
         if (bad != null) return Resp.err(400, bad);
         List<Object> out = new ArrayList<>();
         for (Object o : U.list(tabs)) out.add(LibraryTab.of(U.map(o)).saved());
-        StoreFiles.writeJson(MediaDetails.tabsPath(media), U.obj("tabs", out));
-        return Resp.ok(U.obj("tabs", out));
+        StoreFiles.writeJson(MediaDetails.tabsPath(media), U.obj(Keys.TABS, out));
+        return Resp.ok(U.obj(Keys.TABS, out));
     }
 }

@@ -1,5 +1,6 @@
 package pixelstudios.web;
 
+import pixelstudios.util.Keys;
 import pixelstudios.catalog.api.CardLibraryService;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
@@ -19,7 +20,7 @@ final class CardLibraryRoutes {
         Map<String, Object> body = q.body();
         if (p.size() == 2 && p.get(1).equals("samples") && q.method().equals("GET")) return library.samples();
         if (p.size() >= 2 && p.get(1).equals(foldersKey) && q.method().equals("POST")) return library.folders(p.size() > 2 ? p.get(2) : "", body);
-        String id = p.size() == 2 ? p.get(1) : U.str(body, "id");
+        String id = p.size() == 2 ? p.get(1) : U.str(body, Keys.ID);
         if ((p.size() == 1 || p.size() == 2) && q.method().equals("POST")) return library.save(id, body);
         if (p.size() == 2 && q.method().equals("DELETE")) return library.delete(id);
         return null;

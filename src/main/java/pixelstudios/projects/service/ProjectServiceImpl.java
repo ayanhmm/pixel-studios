@@ -1,5 +1,7 @@
 package pixelstudios.projects.service;
 
+import pixelstudios.projects.api.ProjectKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.config.Config;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
@@ -29,24 +31,24 @@ public final class ProjectServiceImpl implements ProjectService {
     // folders, reorders them, and keeps empty folders. Folders are only names, so renaming one = sending its projects with the new name.
     @Override public Resp saveLayout(Map<String, Object> body) {
         List<Object> names = new ArrayList<>();
-        String badFolder = ProjectLayoutValidator.cleanFolders(U.list(body.get("folders")), names);
+        String badFolder = ProjectLayoutValidator.cleanFolders(U.list(body.get(Keys.FOLDERS)), names);
         if (badFolder != null) return Resp.err(400, badFolder);
         List<Object> order = new ArrayList<>();
-        String badItem = ProjectLayoutValidator.itemsError(U.list(body.get("items")));
+        String badItem = ProjectLayoutValidator.itemsError(U.list(body.get(Keys.ITEMS)));
         if (badItem != null) return Resp.err(400, badItem);
-        for (Object o : U.list(body.get("items"))) {
+        for (Object o : U.list(body.get(Keys.ITEMS))) {
             Map<String, Object> it = U.map(o);
-            Map<String, Object> p = Store.PROJECTS.get(U.str(it, "id"));
-            String f = U.str(it, "folder").trim();
+            Map<String, Object> p = Store.PROJECTS.get(U.str(it, Keys.ID));
+            String f = U.str(it, Keys.FOLDER).trim();
             if (!f.isEmpty() && !names.contains(f)) names.add(f);
-            if (!f.equals(U.str(p, "folder").trim())) { p.put("folder", f); StoreSaves.saveProject(p); }
-            if (!order.contains(U.str(p, "id"))) order.add(U.str(p, "id"));
+            if (!f.equals(U.str(p, Keys.FOLDER).trim())) { p.put(Keys.FOLDER, f); StoreSaves.saveProject(p); }
+            if (!order.contains(U.str(p, Keys.ID))) order.add(U.str(p, Keys.ID));
         }
         for (String id : Store.PROJECTS.keySet()) if (!order.contains(id)) order.add(id);
-        Store.LAYOUT.put("folders", names);
-        Store.LAYOUT.put("order", order);
+        Store.LAYOUT.put(Keys.FOLDERS, names);
+        Store.LAYOUT.put(Keys.ORDER, order);
         Store.saveLayout();
-        return Resp.ok(U.obj("folders", ProjectFolders.all(), "order", order));
+        return Resp.ok(U.obj(Keys.FOLDERS, ProjectFolders.all(), Keys.ORDER, order));
     }
 
     // ---- New project and Edit project: POST /projects {id?, settings…}
@@ -57,53 +59,53 @@ public final class ProjectServiceImpl implements ProjectService {
     @Override public Resp save(Map<String, Object> body) {
         String bad = ProjectBodyValidator.error(body);
         if (bad != null) return Resp.err(400, bad);
-        String pid = U.str(body, "id");
+        String pid = U.str(body, Keys.ID);
         Map<String, Object> p = pid.isEmpty() ? null : Store.PROJECTS.get(pid);
         if (p == null) {
-            if (!U.truthy(body, "site")) return Resp.err(400, "Pick a site.");
+            if (!U.truthy(body, Keys.SITE)) return Resp.err(400, "Pick a site.");
             p = ProjectSettings.newProject(body, pid);
-            pid = U.str(p, "id");
+            pid = U.str(p, Keys.ID);
         }
         Map<String, Object> before = Json.copy(p);   // what its existing videos have been using
         ProjectSettings.apply(p, body);
         Store.PROJECTS.put(pid, p);
         StoreSaves.saveProject(p);
-        int kept = before.containsKey("id") ? Model.freezeForVideos(before, p) : 0;   // existing videos keep their settings; new ones get the new defaults
+        int kept = before.containsKey(Keys.ID) ? Model.freezeForVideos(before, p) : 0;   // existing videos keep their settings; new ones get the new defaults
         return Resp.ok(answer(p, kept));
     }
 
     /** The saved project as the page gets it back, with how many of its videos kept their old settings. */
     private static Map<String, Object> answer(Map<String, Object> p, int kept) {
         Map<String, Object> out = new LinkedHashMap<>(p);
-        out.put("recropping", false);
-        out.put("videos_kept", kept);
+        out.put(ProjectKeys.RECROPPING, false);
+        out.put(ProjectKeys.VIDEOS_KEPT, kept);
         return out;
     }
 
     @Override public Resp delete(String pid) {
         for (Map<String, Object> r : Store.REELS.values())
-            if (U.str(r, "project").equals(pid)) return Resp.err(400, "Delete this project's reels first.");
+            if (U.str(r, Keys.PROJECT).equals(pid)) return Resp.err(400, "Delete this project's reels first.");
         Map<String, Object> gone = Store.PROJECTS.remove(pid);
         if (gone != null) {
-            List<Path> files = new ArrayList<>(java.util.Arrays.asList(ProjectDao.file(pid), Images.picture(U.str(gone, "picture"))));   // into Recently deleted
-            for (Map<String, Object> x : U.maps(gone.get("images"))) files.add(Images.picture(U.str(x, "image")));
-            Bin.put("project", U.str(gone, "name"), files, U.obj("id", pid));
+            List<Path> files = new ArrayList<>(java.util.Arrays.asList(ProjectDao.file(pid), Images.picture(U.str(gone, Keys.PICTURE))));   // into Recently deleted
+            for (Map<String, Object> x : U.maps(gone.get(Keys.IMAGES))) files.add(Images.picture(U.str(x, Keys.IMAGE)));
+            Bin.put(Keys.PROJECT, U.str(gone, Keys.NAME), files, U.obj(Keys.ID, pid));
         }
-        return Resp.ok(U.obj("ok", true));
+        return Resp.ok(U.obj(Keys.OK, true));
     }
 
     @Override public Resp thumbnailFrom(String pid, Map<String, Object> body) {
         Map<String, Object> p = Store.PROJECTS.get(pid);
-        Map<String, Object> img = Store.IMAGES.get(U.str(body, "image"));
+        Map<String, Object> img = Store.IMAGES.get(U.str(body, Keys.IMAGE));
         if (p == null || img == null) return Resp.err(404, "No such project or picture.");
         try {
             Map<String, Object> before = Json.copy(p);   // its existing videos keep the template they had
-            Map<String, Object> tpl = U.map(p.get("yt_thumb"));
-            String saved = Images.save(Config.UD.resolve(U.str(img, "file")), U.str(img, "file"), "thumbs", U.str(p, "name") + " template", 1920);
-            if (!Model.hasVideos(p)) Images.delete(U.str(tpl, "image"));
-            tpl.put("image", saved);
-            if (!tpl.containsKey("auto")) tpl.put("auto", true);
-            p.put("yt_thumb", tpl);
+            Map<String, Object> tpl = U.map(p.get(Keys.YT_THUMB));
+            String saved = Images.save(Config.UD.resolve(U.str(img, Keys.FILE)), U.str(img, Keys.FILE), "thumbs", U.str(p, Keys.NAME) + " template", 1920);
+            if (!Model.hasVideos(p)) Images.delete(U.str(tpl, Keys.IMAGE));
+            tpl.put(Keys.IMAGE, saved);
+            if (!tpl.containsKey(Keys.AUTO)) tpl.put(Keys.AUTO, true);
+            p.put(Keys.YT_THUMB, tpl);
             StoreSaves.saveProject(p);
             Model.freezeForVideos(before, p);
             return Resp.ok(p);
@@ -123,12 +125,12 @@ public final class ProjectServiceImpl implements ProjectService {
         if (upload == null) return Resp.err(400, "Send the picture's bytes.");
         String saved;
         try {
-            saved = Images.save(upload, filename, "projects", U.str(p, "id"), 320);
+            saved = Images.save(upload, filename, "projects", U.str(p, Keys.ID), 320);
         } catch (IllegalArgumentException | IOException e) {
             return Resp.err(400, e.getMessage());
         }
-        Images.delete(U.str(p, "picture"));
-        p.put("picture", saved);
+        Images.delete(U.str(p, Keys.PICTURE));
+        p.put(Keys.PICTURE, saved);
         StoreSaves.saveProject(p);
         return Resp.ok(p);
     }
@@ -137,8 +139,8 @@ public final class ProjectServiceImpl implements ProjectService {
         Resp none = missing(pid);
         if (none != null) return none;
         Map<String, Object> p = Store.PROJECTS.get(pid);
-        Images.delete(U.str(p, "picture"));
-        p.remove("picture");
+        Images.delete(U.str(p, Keys.PICTURE));
+        p.remove(Keys.PICTURE);
         StoreSaves.saveProject(p);
         return Resp.ok(p);
     }

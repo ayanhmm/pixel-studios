@@ -1,11 +1,12 @@
 package pixelstudios.addons.publishing.instagram;
 
+import pixelstudios.addons.publishing.api.PublishingKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.addons.publishing.Connections;
 import pixelstudios.addons.publishing.Publish;
 import pixelstudios.store.Accounts;
 import pixelstudios.store.Store;
 import pixelstudios.videos.Captions;
-import pixelstudios.config.Config;
 import pixelstudios.util.Net;
 import pixelstudios.util.U;
 import java.io.FileNotFoundException;
@@ -25,13 +26,13 @@ final class Instagram {
     record Conn(String userId, String token, String base) {}
 
     static Conn settings(String accountId) throws Net.PubError {
-        Map<String, Object> ig = Accounts.get("instagram", accountId);
+        Map<String, Object> ig = Accounts.get(Keys.INSTAGRAM, accountId);
         if (ig == null) throw new Net.PubError("That Instagram account isn't in the studio any more.");
-        if (!U.truthy(ig, "ig_user_id") || !U.truthy(ig, "access_token"))
+        if (!U.truthy(ig, Keys.IG_USER_ID) || !U.truthy(ig, PublishingKeys.ACCESS_TOKEN))
             throw new Net.PubError("This Instagram account isn't connected. Open Dashboards → Instagram and connect it.");
-        if (!U.str(ig, "ig_user_id").matches("\\d{1,30}"))   // (2026-12-02 #31) it goes into the address
+        if (!U.str(ig, Keys.IG_USER_ID).matches("\\d{1,30}"))   // (2026-12-02 #31) it goes into the address
             throw new Net.PubError("This Instagram account's user ID isn't a number. Open Dashboards → Instagram and fix it." + WHERE_ID);
-        return new Conn(U.str(ig, "ig_user_id"), U.str(ig, "access_token"), base());
+        return new Conn(U.str(ig, Keys.IG_USER_ID), U.str(ig, PublishingKeys.ACCESS_TOKEN), base());
     }
 
     private static Map<String, Object> get(String url, Map<String, String> params) throws Net.PubError {
@@ -45,7 +46,7 @@ final class Instagram {
 
     /** Meta's code 190 (a bad or expired token) or 102 (the session) means the sign-in is the problem. */
     private static Map<String, Object> answer(Net.Res r) throws Net.PubError {
-        return Publish.jsonOrError(r, "Instagram API", err -> err instanceof Map<?, ?> e && java.util.List.of("190", "102").contains(String.valueOf(e.get("code"))));
+        return Publish.jsonOrError(r, "Instagram API", err -> err instanceof Map<?, ?> e && java.util.List.of("190", "102").contains(String.valueOf(e.get(PublishingKeys.CODE))));
     }
 
     private static Map<String, String> p(String... kv) {
@@ -71,25 +72,25 @@ final class Instagram {
                 throw new Net.PubError("Instagram doesn't know that ID with this token." + WHERE_ID + " (" + m + ")");
             throw e;
         }
-        if (!U.truthy(me, "username"))   // a Facebook Page (or other object) answers without a username
+        if (!U.truthy(me, Keys.USERNAME))   // a Facebook Page (or other object) answers without a username
             throw new Net.PubError("That ID isn't an Instagram account (it's probably the Facebook Page)." + WHERE_ID);
         return me;
     }
 
     static String base() throws Net.PubError {
-        if (Config.get("graphApi").isEmpty() || Config.get("graphVersion").isEmpty())
+        if (InstagramSettings.graph().isEmpty() || InstagramSettings.version().isEmpty())
             throw new Net.PubError("graphApi and graphVersion must be set in the Instagram add-on's settings.txt.");
-        return Config.get("graphApi").replaceAll("/+$", "") + "/" + Config.get("graphVersion");
+        return InstagramSettings.graph() + "/" + InstagramSettings.version();
     }
 
     static Map<String, Object> test(String accountId) throws Net.PubError {
         Conn c = settings(accountId);
         Map<String, Object> me = check(c.base(), c.userId(), c.token());
         synchronized (Store.LOCK) {
-            Map<String, Object> ig = Accounts.get("instagram", accountId);
+            Map<String, Object> ig = Accounts.get(Keys.INSTAGRAM, accountId);
             if (ig != null) {
-                ig.put("username", U.str(me, "username"));
-                ig.put("checked", U.stamp());
+                ig.put(Keys.USERNAME, U.str(me, Keys.USERNAME));
+                ig.put(PublishingKeys.CHECKED, U.stamp());
                 Accounts.save("instagram", ig);
             }
         }
@@ -104,10 +105,10 @@ final class Instagram {
         Path path = Captions.postFile(reel);
         status.accept("creating container");
         Map<String, Object> created = post(c.base() + "/" + c.userId() + "/media", p("media_type", "REELS", "upload_type", "resumable",
-                "caption", U.str(details, "caption"), "access_token", c.token()));
-        String cid = U.str(created, "id");
-        String uploadUrl = U.truthy(created, "uri") ? U.str(created, "uri")
-                : Config.get("graphUpload").replaceAll("/+$", "") + "/" + Config.get("graphVersion") + "/" + cid;
+                "caption", U.str(details, Keys.CAPTION), "access_token", c.token()));
+        String cid = U.str(created, Keys.ID);
+        String uploadUrl = U.truthy(created, PublishingKeys.URI) ? U.str(created, PublishingKeys.URI)
+                : InstagramSettings.upload() + "/" + InstagramSettings.version() + "/" + cid;
         status.accept("uploading video");
         long size = path.toFile().length();
         HttpRequest.BodyPublisher file;
@@ -121,24 +122,24 @@ final class Instagram {
         boolean done = false;
         for (int i = 0; i < 10 && !done; i++) {
             Map<String, Object> st = get(c.base() + "/" + cid, p("fields", "status_code,status", "access_token", c.token()));
-            String code = U.str(st, "status_code");
+            String code = U.str(st, PublishingKeys.STATUS_CODE);
             if (code.equals("FINISHED") || code.equals("PUBLISHED")) done = true;
             else if (code.equals("ERROR") || code.equals("EXPIRED"))
-                throw new Net.PubError("Instagram rejected the video: " + (U.truthy(st, "status") ? U.str(st, "status") : code));
+                throw new Net.PubError("Instagram rejected the video: " + (U.truthy(st, Keys.STATUS) ? U.str(st, Keys.STATUS) : code));
             else U.sleep(30);
         }
         if (!done) throw new Net.PubError("Instagram is still processing the video after 5 minutes. Nothing was posted; try again later.");
         status.accept("publishing");
         String mediaId;
-        try { mediaId = U.str(post(c.base() + "/" + c.userId() + "/media_publish", p("creation_id", cid, "access_token", c.token())), "id"); }
+        try { mediaId = U.str(post(c.base() + "/" + c.userId() + "/media_publish", p("creation_id", cid, "access_token", c.token())), Keys.ID); }
         catch (Net.PubError e) {   // (code review 2026-12-08 #47) the answer was lost, not refused: it may have gone up anyway
             if (e.auth || !e.getMessage().startsWith("Network error")) throw e;
             throw new Net.PubError(e.getMessage() + ". It may already be up: look at the account on Instagram before posting it again.");
         }
         String link = "";
-        try { link = U.str(get(c.base() + "/" + mediaId, p("fields", "permalink", "access_token", c.token())), "permalink"); }
+        try { link = U.str(get(c.base() + "/" + mediaId, p("fields", "permalink", "access_token", c.token())), Keys.PERMALINK); }
         catch (Net.PubError ignored) { /* the post is up; the link is a nicety */ }
-        return U.obj("media_id", mediaId, "permalink", link);
+        return U.obj(PublishingKeys.MEDIA_ID, mediaId, Keys.PERMALINK, link);
     }
 
     /** Numbers for posted reels. Likes/comments need only the posting permissions; views, reach, shares and saves need
@@ -147,24 +148,24 @@ final class Instagram {
         Conn c = settings(accountId);
         Map<String, Map<String, Object>> out = new LinkedHashMap<>();
         for (var e : recs.entrySet()) {
-            String media = U.str(e.getValue(), "media_id");
+            String media = U.str(e.getValue(), PublishingKeys.MEDIA_ID);
             Map<String, Object> basic;
             try { basic = get(c.base() + "/" + media, p("fields", "like_count,comments_count,permalink", "access_token", c.token())); }
             catch (Net.PubError ex) {   // (code review 2026-12-08 #31) one post's problem (deleted there) is that post's, as on YouTube
                 if (ex.auth) throw ex;   // a sign-in problem stops them all, as before
                 String m = String.valueOf(ex.getMessage());
-                out.put(e.getKey(), U.obj("problem", m.contains("does not exist") || m.contains("code 100") ? "not found on Instagram (deleted?)" : m, "fetched", U.stamp()));
+                out.put(e.getKey(), U.obj(Keys.PROBLEM, m.contains("does not exist") || m.contains("code 100") ? "not found on Instagram (deleted?)" : m, PublishingKeys.FETCHED, U.stamp()));
                 continue;
             }
-            Map<String, Object> st = U.obj("likes", basic.get("like_count"), "comments", basic.get("comments_count"), "fetched", U.stamp());
+            Map<String, Object> st = U.obj(Keys.LIKES, basic.get(PublishingKeys.LIKE_COUNT), Keys.COMMENTS, basic.get(PublishingKeys.COMMENTS_COUNT), PublishingKeys.FETCHED, U.stamp());
             try {
                 Map<String, Object> ins = get(c.base() + "/" + media + "/insights", p("metric", METRICS, "access_token", c.token()));
-                for (Map<String, Object> m : U.maps(ins.get("data"))) {
-                    var vals = U.maps(m.get("values"));
-                    st.put(U.str(m, "name"), !vals.isEmpty() ? vals.get(0).get("value") : U.map(m.get("total_value")).get("value"));
+                for (Map<String, Object> m : U.maps(ins.get(Keys.DATA))) {
+                    var vals = U.maps(m.get(Keys.VALUES));
+                    st.put(U.str(m, Keys.NAME), !vals.isEmpty() ? vals.get(0).get(Keys.VALUE) : U.map(m.get(PublishingKeys.TOTAL_VALUE)).get(Keys.VALUE));
                 }
             } catch (Net.PubError ex) {
-                st.put("insights_error", ex.getMessage());
+                st.put(PublishingKeys.INSIGHTS_ERROR, ex.getMessage());
             }
             out.put(e.getKey(), st);
         }

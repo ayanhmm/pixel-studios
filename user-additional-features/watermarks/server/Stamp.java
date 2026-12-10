@@ -1,5 +1,6 @@
 package pixelstudios.addons.watermarks;
 
+import pixelstudios.util.Keys;
 import pixelstudios.store.Store;
 import pixelstudios.videos.Media;
 import pixelstudios.config.Config;
@@ -43,7 +44,7 @@ final class Stamp {
     /** Where one watermark sits on a picture of this size: the setting's own values, else the watermark's place for the
      *  shape, else its general place, else the defaults (bottom right, 18 %, 80 % opaque). */
     static double[] placeFor(Map<String, Object> item, Map<String, Object> mark, int[] wh) {
-        Map<String, Object> shaped = U.map(U.map(mark.get("places")).get(shapeOf(wh[0], wh[1]))), general = U.map(mark.get("place"));
+        Map<String, Object> shaped = U.map(U.map(mark.get(Keys.PLACES)).get(shapeOf(wh[0], wh[1]))), general = U.map(mark.get(Keys.PLACE));
         double[] def = {85, 90, 18, 80};
         String[] keys = {"x", "y", "size", "opacity"};
         double[] out = new double[4];
@@ -66,19 +67,19 @@ final class Stamp {
         String cur = in;
         int n = 0, pics = 0;
         for (Map<String, Object> item : items) {
-            Map<String, Object> mark = Store.WATERMARKS.get(U.str(item, "mark"));
+            Map<String, Object> mark = Store.WATERMARKS.get(U.str(item, Keys.MARK));
             if (mark == null) continue;
             String to = ++n == items.size() ? out : in.replace("]", "_" + n + "]");
             double[] pl = placeFor(item, mark, wh);
             double x = pl[0], y = pl[1], size = pl[2], op = pl[3] / 100.0;
             if (f.length() > 0) f.append(';');
-            if (U.str(mark, "kind").equals("text")) {
+            if (U.str(mark, Keys.KIND).equals("text")) {
                 Path t = Files.createTempFile("pixelstudios-mark", ".txt");
-                Files.writeString(t, U.str(mark, "text"));
+                Files.writeString(t, U.str(mark, Keys.TEXT));
                 temp.add(t);
-                String color = U.str(mark, "color").matches("#[0-9a-fA-F]{6}") ? "0x" + U.str(mark, "color").substring(1) : "white";
+                String color = U.str(mark, Keys.COLOR).matches("#[0-9a-fA-F]{6}") ? "0x" + U.str(mark, Keys.COLOR).substring(1) : "white";
                 int fs = (int) Math.max(8, Math.round(wh[1] * size / 100.0));
-                String style = switch (U.str(mark, "style")) {
+                String style = switch (U.str(mark, Keys.STYLE)) {
                     case "outline" -> String.format(Locale.ROOT, ":borderw=%d:bordercolor=black@%.2f", Math.max(1, fs / 16), op);
                     case "box" -> String.format(Locale.ROOT, ":box=1:boxcolor=black@%.2f:boxborderw=%d", op * 0.5, Math.max(2, fs / 4));
                     case "plain" -> "";
@@ -86,9 +87,9 @@ final class Stamp {
                 };
                 f.append(String.format(Locale.ROOT, "%sdrawtext=fontfile=%s:textfile=%s:expansion=none:fontsize=%d:fontcolor=%s@%.2f%s"
                         + ":x='max(0,min(w-text_w,w*%.4f-text_w/2))':y='max(0,min(h-text_h,h*%.4f-text_h/2))'%s",
-                        cur, Media.q(Fonts.file(U.str(mark, "font"))), Media.q(t.toString()), fs, color, op, style, x / 100, y / 100, to));
+                        cur, Media.q(Fonts.file(U.str(mark, WatermarkKeys.FONT))), Media.q(t.toString()), fs, color, op, style, x / 100, y / 100, to));
             } else {
-                Path img = Config.UD.resolve(U.str(mark, "image"));
+                Path img = Config.UD.resolve(U.str(mark, Keys.IMAGE));
                 if (!Files.isRegularFile(img)) { f.append(cur).append("null").append(to); cur = to; continue; }
                 inputs.addAll(List.of("-loop", "1", "-i", img.toString()));
                 int input = next + pics++;

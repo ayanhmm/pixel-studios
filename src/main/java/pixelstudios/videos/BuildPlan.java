@@ -1,5 +1,7 @@
 package pixelstudios.videos;
 
+import pixelstudios.util.Keys;
+import pixelstudios.videos.api.VideoKeys;
 import pixelstudios.store.dao.VideoDao;
 import pixelstudios.store.Records;
 import pixelstudios.addons.AddOns;
@@ -23,22 +25,22 @@ final class BuildPlan {
 
     /** What a build of this video needs, and its steps (shown as it goes). Under the lock. */
     static Builder.Plan plan(Map<String, Object> reel) {
-        String rid = U.str(reel, "id");
+        String rid = U.str(reel, Keys.ID);
         Map<String, Object> project = Records.project(reel);
         String fmt = Records.projectFormat(project);
         List<Integer> stepOf = new ArrayList<>();
         List<Map<String, Object>> steps = stepsFor(reel, stepOf);
         List<Map<String, Object>> ready = new ArrayList<>();
-        for (Map<String, Object> c : U.maps(reel.get("clips")))
-            if (U.str(c, "status").equals("ready") && U.truthy(c, "original") && !U.truthy(U.map(c.get("edit")), "skip")) ready.add(c);
+        for (Map<String, Object> c : U.maps(reel.get(Keys.CLIPS)))
+            if (U.str(c, Keys.STATUS).equals("ready") && U.truthy(c, Keys.ORIGINAL) && !U.truthy(U.map(c.get(Keys.EDIT)), Keys.SKIP)) ready.add(c);
         List<VideoBuild.Part> parts = new ArrayList<>();
         for (Map<String, Object> c : ready)   // the clip's own crop and watermark win over the video's, which win over the project's
-            parts.add(new VideoBuild.Part(Config.UD.resolve(U.str(c, "original")), Media.crop(project, reel, c), U.num(c, "duration"), Brand.effective(project, reel, c),
-                    U.map(c.get("edit"))));
+            parts.add(new VideoBuild.Part(Config.UD.resolve(U.str(c, Keys.ORIGINAL)), Media.crop(project, reel, c), U.num(c, Keys.DURATION), Brand.effective(project, reel, c),
+                    U.map(c.get(Keys.EDIT))));
         Map<String, Object> eff = Records.effective(project, reel);
-        double voiceVol = eff.get("voice_volume") instanceof Number n ? n.doubleValue() : 100;   // (2026-12-02) the video's voice volume
+        double voiceVol = eff.get(Keys.VOICE_VOLUME) instanceof Number n ? n.doubleValue() : 100;   // (2026-12-02) the video's voice volume
         Map<String, Object> sound = AudioMix.withBackground(AudioMix.withSfx(AudioMix.withVoices(AudioMix.audioFor(project, reel), ready, parts, voiceVol), ready, parts), reel);
-        if ("normal".equals(U.str(eff, "loudness"))) { sound = new LinkedHashMap<>(sound == null ? U.obj("clip_volume", 100.0) : sound); sound.put("loudness", "normal"); }   // music etc., each scene's voice and sound effects at its scene, and the background music
+        if ("normal".equals(U.str(eff, Keys.LOUDNESS))) { sound = new LinkedHashMap<>(sound == null ? U.obj(Keys.CLIP_VOLUME, 100.0) : sound); sound.put(Keys.LOUDNESS, "normal"); }   // music etc., each scene's voice and sound effects at its scene, and the background music
         List<Map<String, Object>> versions = new ArrayList<>(Model.versions(project));
         int finishStep = steps.size() - 1 - versions.size();
         Progress.start(rid, steps);
@@ -50,12 +52,12 @@ final class BuildPlan {
         List<Map<String, Object>> steps = new ArrayList<>();
         Map<String, Object> project = Records.project(reel);
         String fmt = Records.projectFormat(project);
-        List<Map<String, Object>> clips = U.maps(reel.get("clips"));
+        List<Map<String, Object>> clips = U.maps(reel.get(Keys.CLIPS));
         for (int i = 0; i < clips.size(); i++) {
             Map<String, Object> c = clips.get(i);
-            String label = "Scene " + (i + 1) + (U.truthy(c, "name") ? ": " + U.str(c, "name") : "");
-            if (U.truthy(U.map(c.get("edit")), "skip")) steps.add(Progress.step(label, "left out", "left out in the editor"));
-            else if (!(U.str(c, "status").equals("ready") && U.truthy(c, "original"))) steps.add(Progress.step(label, "left out", "it has no video yet"));
+            String label = "Scene " + (i + 1) + (U.truthy(c, Keys.NAME) ? ": " + U.str(c, Keys.NAME) : "");
+            if (U.truthy(U.map(c.get(Keys.EDIT)), Keys.SKIP)) steps.add(Progress.step(label, "left out", "left out in the editor"));
+            else if (!(U.str(c, Keys.STATUS).equals("ready") && U.truthy(c, Keys.ORIGINAL))) steps.add(Progress.step(label, "left out", "it has no video yet"));
             else {
                 if (stepOf != null) stepOf.add(steps.size());
                 String stamped = AddOns.watermarks() != null ? ", its watermark" : Brand.effective(project, reel, c).isEmpty() ? "" : ", without its watermark";
@@ -63,7 +65,7 @@ final class BuildPlan {
             }
         }
         steps.add(Progress.step("Sound and finishing", "waiting", "the clips' sound, the voices, music and background music mixed in; the file made ready to post"));
-        for (Map<String, Object> v : Model.versions(project)) steps.add(Progress.step(U.str(v, "name") + " version", "waiting", "the same video in that shape, from the originals"));
+        for (Map<String, Object> v : Model.versions(project)) steps.add(Progress.step(U.str(v, Keys.NAME) + " version", "waiting", "the same video in that shape, from the originals"));
         return steps;
     }
 
@@ -71,12 +73,12 @@ final class BuildPlan {
     static String signature(Map<String, Object> reel) {
         Map<String, Object> project = Records.project(reel);
         List<Object> clips = new ArrayList<>();
-        for (Map<String, Object> c : U.maps(reel.get("clips")))
-            clips.add(U.obj("id", c.get("id"), "status", c.get("status"), "original", c.get("original"), "duration", c.get("duration"), "edit", c.get("edit"),
-                    "crop", c.get("crop"), "brand", c.get("brand"), "voice", U.map(c.get("voice")).get("file"), "sfx", c.get("sfx_times")));
-        Map<String, Object> s = U.obj("clips", clips, "crop", reel.get("crop"), "brand", reel.get("brand"), "audio", reel.get("audio"), "background_music", reel.get("background_music"),
-                "p_crop", project.get("crop"), "p_crops", project.get("crops"), "p_brand", project.get("brand"), "p_format", project.get("format"), "p_audio", project.get("audio"),
-                "voice_volume", Records.effective(project, reel).get("voice_volume"), "loudness", Records.effective(project, reel).get("loudness"));   // (2026-12-02)
+        for (Map<String, Object> c : U.maps(reel.get(Keys.CLIPS)))
+            clips.add(U.obj(Keys.ID, c.get(Keys.ID), Keys.STATUS, c.get(Keys.STATUS), Keys.ORIGINAL, c.get(Keys.ORIGINAL), Keys.DURATION, c.get(Keys.DURATION), Keys.EDIT, c.get(Keys.EDIT),
+                    Keys.CROP, c.get(Keys.CROP), Keys.BRAND, c.get(Keys.BRAND), Keys.VOICE, U.map(c.get(Keys.VOICE)).get(Keys.FILE), Keys.SFX, c.get(Keys.SFX_TIMES)));
+        Map<String, Object> s = U.obj(Keys.CLIPS, clips, Keys.CROP, reel.get(Keys.CROP), Keys.BRAND, reel.get(Keys.BRAND), Keys.AUDIO, reel.get(Keys.AUDIO), Keys.BACKGROUND_MUSIC, reel.get(Keys.BACKGROUND_MUSIC),
+                VideoKeys.P_CROP, project.get(Keys.CROP), VideoKeys.P_CROPS, project.get(Keys.CROPS), VideoKeys.P_BRAND, project.get(Keys.BRAND), VideoKeys.P_FORMAT, project.get(Keys.FORMAT), VideoKeys.P_AUDIO, project.get(Keys.AUDIO),
+                Keys.VOICE_VOLUME, Records.effective(project, reel).get(Keys.VOICE_VOLUME), Keys.LOUDNESS, Records.effective(project, reel).get(Keys.LOUDNESS));   // (2026-12-02)
         return Json.write(s);
     }
 

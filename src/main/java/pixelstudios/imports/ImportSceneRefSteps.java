@@ -1,5 +1,6 @@
 package pixelstudios.imports;
 
+import pixelstudios.util.Keys;
 import pixelstudios.videos.VideoBuild;
 import pixelstudios.videos.Model;
 import pixelstudios.catalog.Brand;
@@ -20,10 +21,10 @@ final class ImportSceneRefSteps {
     /** Who and what is in it: the video's or project's images by name (or names listed as characters, places,
      *  things); one that isn't there is added (no picture yet) unless the owner leaves it out. */
     static void sceneRefs(ImportRun.Run imp, Map<String, Object> s, Map<String, Object> b, String where, String label) {
-        if (!(s.containsKey("image_refs") || s.containsKey("characters") || s.containsKey("places") || s.containsKey("things") && !(s.get("things") instanceof Map))) return;
+        if (!(s.containsKey(Keys.IMAGE_REFS) || s.containsKey(Keys.CHARACTERS) || s.containsKey(Keys.PLACES) || s.containsKey(Keys.THINGS) && !(s.get(Keys.THINGS) instanceof Map))) return;
         List<Object> refs = new ArrayList<>();
         List<String[]> wanted = new ArrayList<>();
-        for (Object n : Scenes.namesOf(s.get("image_refs"))) wanted.add(new String[]{String.valueOf(n), "character"});
+        for (Object n : Scenes.namesOf(s.get(Keys.IMAGE_REFS))) wanted.add(new String[]{String.valueOf(n), "character"});
         for (String[] kv : new String[][]{{"characters", "character"}, {"places", "place"}, {"things", "thing"}})
             if (!(s.get(kv[0]) instanceof Map)) for (Object n : Scenes.namesOf(s.get(kv[0]))) wanted.add(new String[]{String.valueOf(n), kv[1]});
         int j = 0;
@@ -37,15 +38,15 @@ final class ImportSceneRefSteps {
             if (id != null && !refs.contains(id)) refs.add(id);
             j++;
         }
-        if (imp.apply) b.put("image_refs", refs);
+        if (imp.apply) b.put(Keys.IMAGE_REFS, refs);
     }
 
     /** A card a scene names that isn't there: added to the video (importing) or noted as to be added (checking). Its id, or null. */
     static String addCard(ImportRun.Run imp, String name, String kind) {
         String id = null;
         if (imp.apply) {
-            Map<String, Object> got = ImportRun.Run.answer(imp.call("POST", U.obj("kind", kind, "name", name.length() > 60 ? U.head(name, 60) : name, "notes", ""), "reels", imp.rid, "images"));
-            if (got != null) { id = U.str(got, "id"); imp.itemIds.put(name.toLowerCase(Locale.ROOT), id); }
+            Map<String, Object> got = ImportRun.Run.answer(imp.call("POST", U.obj(Keys.KIND, kind, Keys.NAME, name.length() > 60 ? U.head(name, 60) : name, Keys.NOTES, ""), "reels", imp.rid, "images"));
+            if (got != null) { id = U.str(got, Keys.ID); imp.itemIds.put(name.toLowerCase(Locale.ROOT), id); }
         } else { id = "new:" + name; imp.itemIds.put(name.toLowerCase(Locale.ROOT), id); }
         return id;
     }
@@ -53,27 +54,27 @@ final class ImportSceneRefSteps {
     /** Its own pictures: your images (by name or id, or a video's or project's image by name), with their layers,
      *  morphs and thing sizes. */
     static void scenePictures(ImportRun.Run imp, Map<String, Object> s, Map<String, Object> b, String where, String label) {
-        if (!(s.get("images") != null || s.containsKey("images"))) return;
-        Object v = s.get("images");
-        if (v == null) { b.put("images", new LinkedHashMap<>()); return; }
+        if (!(s.get(Keys.IMAGES) != null || s.containsKey(Keys.IMAGES))) return;
+        Object v = s.get(Keys.IMAGES);
+        if (v == null) { b.put(Keys.IMAGES, new LinkedHashMap<>()); return; }
         if (!(v instanceof Map)) { imp.note(where + ".images", label + " → images", "images must be {place, characters, things, thing_sizes}: left out."); return; }
         Map<String, Object> m = U.map(v), out = new LinkedHashMap<>();
         for (String k : m.keySet()) if (!List.of("place", "characters", "things", "thing_sizes", "morphs", "layers", "variants").contains(k)) imp.note(where + ".images." + k, label + " → images → " + k, "Not a part of a scene's images (place, characters, things, thing_sizes, morphs, layers, variants): left out.");
-        if (m.get("layers") != null) {   // where each picture ends up (its Layers): checked; bad ones are left out
-            String bad = TemplateLayerChecks.layersError(m.get("layers"));
+        if (m.get(Keys.LAYERS) != null) {   // where each picture ends up (its Layers): checked; bad ones are left out
+            String bad = TemplateLayerChecks.layersError(m.get(Keys.LAYERS));
             if (bad != null) imp.note(where + ".images.layers", label + " → layers", "Layers: " + bad + ": left out.");
-            else out.put("layers", m.get("layers"));
+            else out.put(Keys.LAYERS, m.get(Keys.LAYERS));
         }
-        if (m.get("morphs") != null) {   // each picture's morph: checked; a bad one is left out
-            String bad = TemplateLayerChecks.morphsError(m.get("morphs"));
+        if (m.get(Keys.MORPHS) != null) {   // each picture's morph: checked; a bad one is left out
+            String bad = TemplateLayerChecks.morphsError(m.get(Keys.MORPHS));
             if (bad != null) imp.note(where + ".images.morphs", label + " → morphs", "Morphs: " + bad + ": left out.");
-            else out.put("morphs", m.get("morphs"));
+            else out.put(Keys.MORPHS, m.get(Keys.MORPHS));
         }
         scenePictureRefs(imp, m, out, where, label);
         ImportPictureSteps.sceneVariants(imp, m, out, where, label);
-        if (m.get("thing_sizes") != null) {
+        if (m.get(Keys.THING_SIZES) != null) {
             // (code review 2026-12-02 #20e) compared as numbers (100 and 100.0 are the same size), at most MAX_THINGS (was 10)
-            List<Object> given = U.list(m.get("thing_sizes")), sz = new ArrayList<>();
+            List<Object> given = U.list(m.get(Keys.THING_SIZES)), sz = new ArrayList<>();
             boolean changed = given.size() > Cards.MAX_THINGS;
             for (Object o : given.subList(0, Math.min(given.size(), Cards.MAX_THINGS))) {
                 double size = o instanceof Number n ? Math.max(50, Math.min(200, n.doubleValue())) : 100.0;
@@ -81,20 +82,20 @@ final class ImportSceneRefSteps {
                 sz.add(size);
             }
             if (changed) imp.note(where + ".images.thing_sizes", label + " → thing_sizes", "Thing sizes are 50 to 200 (%), at most " + Cards.MAX_THINGS + ": changed to fit.");
-            out.put("thing_sizes", sz);
+            out.put(Keys.THING_SIZES, sz);
         }
         Map<String, Object> chk = new LinkedHashMap<>(out);   // a card this import adds isn't there yet while checking
-        chk.remove("variants");   // (checked as they were made from names: a pending card would shift the places)
-        if (U.truthy(chk, "place") && pendingPic(imp, chk.get("place"))) chk.remove("place");   // (a card this import adds isn't there yet)
+        chk.remove(Keys.VARIANTS);   // (checked as they were made from names: a pending card would shift the places)
+        if (U.truthy(chk, Keys.PLACE) && pendingPic(imp, chk.get(Keys.PLACE))) chk.remove(Keys.PLACE);   // (a card this import adds isn't there yet)
         for (String k : List.of("characters", "things")) if (chk.get(k) != null) chk.put(k, new ArrayList<>(U.list(chk.get(k)).stream().filter(o -> !pendingPic(imp, o)).toList()));
         String bad = TemplateLayerChecks.picturesError(chk, imp.reel);
         if (bad != null) imp.note(where + ".images.check", label + " → images", "Images: " + bad + ": left out.");
-        else b.put("images", out);
+        else b.put(Keys.IMAGES, out);
     }
 
     /** A scene's place, characters and things (at most Templates.MAX_CHARS / MAX_THINGS), each a card or one of your images. */
     static void scenePictureRefs(ImportRun.Run imp, Map<String, Object> m, Map<String, Object> out, String where, String label) {
-        if (U.truthy(m, "place")) { String p = ImportSoundSteps.scenePic(imp, String.valueOf(m.get("place")), where + ".images.place", label + " → place"); if (p != null && !p.equals("none") && !p.equals("skip-item") && ownOrAdd(imp, p, where + ".images.place", label + " → place")) { out.put("place", p); ImportSoundSteps.want(imp, p, "place"); } }
+        if (U.truthy(m, Keys.PLACE)) { String p = ImportSoundSteps.scenePic(imp, String.valueOf(m.get(Keys.PLACE)), where + ".images.place", label + " → place"); if (p != null && !p.equals("none") && !p.equals("skip-item") && ownOrAdd(imp, p, where + ".images.place", label + " → place")) { out.put(Keys.PLACE, p); ImportSoundSteps.want(imp, p, "place"); } }
         for (String[] part : new String[][]{{"characters", String.valueOf(Cards.MAX_CHARS), "character"}, {"things", String.valueOf(Cards.MAX_THINGS), "thing"}}) {
             if (m.get(part[0]) == null) continue;
             List<Object> ids = new ArrayList<>();
@@ -117,7 +118,7 @@ final class ImportSceneRefSteps {
      *  default) or leave out of the scene. True to keep it. */
     static boolean ownOrAdd(ImportRun.Run imp, String p, String id, String where) {
         if (!Store.IMAGES.containsKey(p) || Cards.ownPicture(imp.view, imp.project, p) || imp.linked.contains(p) || imp.toLink.containsKey(p)) return true;
-        String name = U.str(Store.IMAGES.get(p), "name");
+        String name = U.str(Store.IMAGES.get(p), Keys.NAME);
         return imp.issue(id + ".own", where, "“" + name + "” is one of your images (Catalog → Images), not this video's or its project's: a scene only shows the video's and project's own images.", "add",
                 "add", "Add it to this video's images", "skip", "Leave it out of this scene").equals("add");
     }
@@ -125,41 +126,41 @@ final class ImportSceneRefSteps {
 
     /** Its background besides the place: a video (a card, or by name or id from Catalog → Videos), start, motion. */
     static void sceneBg(ImportRun.Run imp, Map<String, Object> s, Map<String, Object> b, String where, String label) {
-        if (!s.containsKey("bg")) return;
-        Object v = s.get("bg");
-        if (v == null) { b.put("bg", new LinkedHashMap<>()); return; }
+        if (!s.containsKey(Keys.BG)) return;
+        Object v = s.get(Keys.BG);
+        if (v == null) { b.put(Keys.BG, new LinkedHashMap<>()); return; }
         if (!(v instanceof Map)) { imp.note(where + ".bg", label + " → bg", "bg must be {video, start, motion}: left out."); return; }
         Map<String, Object> m = new LinkedHashMap<>(U.map(v));
-        String card = U.truthy(m, "video") ? imp.videoCardId(String.valueOf(m.get("video"))) : null;
-        if (card != null) m.put("video", card);   // a video card: the document's, the video's or its project's
-        else if (U.truthy(m, "video")) {
-            String id = ImportRefs.videoId(m.get("video"));
-            if (id == null) { imp.note(where + ".bg.video", label + " → bg → video", "No video called “" + m.get("video") + "” in Catalog → Videos: the background stays a picture."); m.remove("video"); m.remove("start"); }
-            else if (Cards.ownVideo(imp.view, imp.project, id) || imp.vidsToAdd.contains(id) || imp.vidsAdded.contains(id)) m.put("video", id);
-            else if (imp.issue(where + ".bg.video.own", label + " → bg → video", "“" + U.str(Store.VIDEOS.get(id), "name") + "” is one of your videos (Catalog → Videos), not this video's or its project's: a scene only shows the video's and project's own videos.", "add",
-                    "add", "Add it to this video's videos", "skip", "Leave it out (the background stays a picture)").equals("add")) { m.put("video", id); imp.vidsToAdd.add(id); }
-            else { m.remove("video"); m.remove("start"); }
+        String card = U.truthy(m, Keys.VIDEO) ? imp.videoCardId(String.valueOf(m.get(Keys.VIDEO))) : null;
+        if (card != null) m.put(Keys.VIDEO, card);   // a video card: the document's, the video's or its project's
+        else if (U.truthy(m, Keys.VIDEO)) {
+            String id = ImportRefs.videoId(m.get(Keys.VIDEO));
+            if (id == null) { imp.note(where + ".bg.video", label + " → bg → video", "No video called “" + m.get(Keys.VIDEO) + "” in Catalog → Videos: the background stays a picture."); m.remove(Keys.VIDEO); m.remove(Keys.START); }
+            else if (Cards.ownVideo(imp.view, imp.project, id) || imp.vidsToAdd.contains(id) || imp.vidsAdded.contains(id)) m.put(Keys.VIDEO, id);
+            else if (imp.issue(where + ".bg.video.own", label + " → bg → video", "“" + U.str(Store.VIDEOS.get(id), Keys.NAME) + "” is one of your videos (Catalog → Videos), not this video's or its project's: a scene only shows the video's and project's own videos.", "add",
+                    "add", "Add it to this video's videos", "skip", "Leave it out (the background stays a picture)").equals("add")) { m.put(Keys.VIDEO, id); imp.vidsToAdd.add(id); }
+            else { m.remove(Keys.VIDEO); m.remove(Keys.START); }
         }
         Map<String, Object> chk = new LinkedHashMap<>(m);
-        if (U.str(chk, "video").startsWith("new:") || imp.vidsToAdd.contains(U.str(chk, "video")) || (imp.vidsAdded.contains(U.str(chk, "video")) && !Cards.ownVideo(imp.view, imp.project, U.str(chk, "video")))) chk.remove("video");
+        if (U.str(chk, Keys.VIDEO).startsWith("new:") || imp.vidsToAdd.contains(U.str(chk, Keys.VIDEO)) || (imp.vidsAdded.contains(U.str(chk, Keys.VIDEO)) && !Cards.ownVideo(imp.view, imp.project, U.str(chk, Keys.VIDEO)))) chk.remove(Keys.VIDEO);
         String bad = Videos.bgError(chk, imp.reel);
         if (bad != null) imp.note(where + ".bg", label + " → bg", "BG: " + bad + ": left out.");
-        else b.put("bg", Videos.cleanBg(m));
+        else b.put(Keys.BG, Videos.cleanBg(m));
     }
 
     /** Its trim (edit), crop and watermark. */
     static void sceneLooks(ImportRun.Run imp, Map<String, Object> s, Map<String, Object> b, String where, String label) {
-        if (s.containsKey("edit")) {
-            String bad = VideoBuild.editError(s.get("edit"));
-            if (bad != null) imp.note(where + ".edit", label + " → edit", "Its trim: " + bad + ": left out."); else b.put("edit", s.get("edit"));
+        if (s.containsKey(Keys.EDIT)) {
+            String bad = VideoBuild.editError(s.get(Keys.EDIT));
+            if (bad != null) imp.note(where + ".edit", label + " → edit", "Its trim: " + bad + ": left out."); else b.put(Keys.EDIT, s.get(Keys.EDIT));
         }
-        if (s.containsKey("crop")) {
-            String bad = s.get("crop") == null ? null : s.get("crop") instanceof Map ? Model.cropError(U.map(s.get("crop"))) : "crop must be an object";
-            if (bad != null) imp.note(where + ".crop", label + " → crop", "Crop: " + bad + ": left out."); else b.put("crop", s.get("crop"));
+        if (s.containsKey(Keys.CROP)) {
+            String bad = s.get(Keys.CROP) == null ? null : s.get(Keys.CROP) instanceof Map ? Model.cropError(U.map(s.get(Keys.CROP))) : "crop must be an object";
+            if (bad != null) imp.note(where + ".crop", label + " → crop", "Crop: " + bad + ": left out."); else b.put(Keys.CROP, s.get(Keys.CROP));
         }
-        if (s.containsKey("brand")) {
-            String bad = Brand.error(s.get("brand"));
-            if (bad != null) imp.note(where + ".brand", label + " → brand", "Watermark: " + bad + ": left out."); else b.put("brand", s.get("brand"));
+        if (s.containsKey(Keys.BRAND)) {
+            String bad = Brand.error(s.get(Keys.BRAND));
+            if (bad != null) imp.note(where + ".brand", label + " → brand", "Watermark: " + bad + ": left out."); else b.put(Keys.BRAND, s.get(Keys.BRAND));
         }
     }
 }

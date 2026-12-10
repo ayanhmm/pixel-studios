@@ -1,5 +1,6 @@
 package pixelstudios.store;
 
+import pixelstudios.util.Keys;
 import pixelstudios.config.Config;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
@@ -48,7 +49,7 @@ public final class Layout {
         for (String n : List.of("library", "watermarks", "watermark-folders.json")) PLACES.put(n, "branding/" + n);
         for (String n : List.of("audio", "image-library", "images", "videos")) PLACES.put(n, "media/" + n);
         for (String n : CONNECTIONS) PLACES.put(n, "connections/" + n);
-        PLACES.put("templates", "catalog");
+        PLACES.put(Keys.TEMPLATES, "catalog");
     }
     /** Layout 2 → 3 for paths inside a folder: a video's and a project's story pictures are their Images. */
     private static final List<String[]> INNER = List.of(
@@ -183,13 +184,13 @@ public final class Layout {
             case "project", "script" -> changed = rename(x, "story_items", "images");
             case "reel" -> {
                 changed = rename(x, "story_items", "images");
-                if (x.remove("story") != null) changed = true;   // every video is a story now
-                for (Object c : U.list(x.get("clips"))) if (c instanceof Map<?, ?> cm) changed |= renameKeys(U.map(cm), "clip");
+                if (x.remove(Keys.STORY) != null) changed = true;   // every video is a story now
+                for (Object c : U.list(x.get(Keys.CLIPS))) if (c instanceof Map<?, ?> cm) changed |= renameKeys(U.map(cm), "clip");
             }
             case "clip" -> { changed = rename(x, "pictures", "images"); changed |= rename(x, "story_refs", "image_refs"); }
             case "site" -> {
-                String k = U.str(x, "kind"), now = Config.normKind(k);
-                if (x.containsKey("kind") && !now.equals(k)) { x.put("kind", now); changed = true; }
+                String k = U.str(x, Keys.KIND), now = Config.normKind(k);
+                if (x.containsKey(Keys.KIND) && !now.equals(k)) { x.put(Keys.KIND, now); changed = true; }
             }
             default -> { }
         }

@@ -1,5 +1,7 @@
 package pixelstudios.addons.openapis.openverse.sounds;
 
+import pixelstudios.addons.openapis.api.OpenApiKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.util.Probe;
 import pixelstudios.http.Resp;
@@ -47,28 +49,28 @@ final class OpenverseSounds {
 
     /** One result as the page sees it. */
     static Map<String, Object> out(Map<String, Object> x) {
-        String lic = U.str(x, "license");
-        return U.obj("id", U.str(x, "id"), "title", U.str(x, "title").isBlank() ? "Untitled" : U.str(x, "title"), "creator", U.str(x, "creator"),
-                "creator_url", U.webUrl(x.get("creator_url")), "license", lic, "license_version", U.str(x, "license_version"), "license_url", U.webUrl(x.get("license_url")),
-                "landing", U.webUrl(x.get("foreign_landing_url")), "preview", U.str(x, "url"), "filetype", U.str(x, "filetype"),
-                "duration", U.num(x, "duration") / 1000.0, "category", U.str(x, "category"), "source", U.str(x, "source"),
-                "attribution", U.str(x, "attribution"), "safe", Openverse.safe(lic), "warning", Openverse.warning(lic),
-                "tags", Openverse.tagsOf(x), "genres", x.get("genres") instanceof List<?> g ? g : List.of(), "bit_rate", x.get("bit_rate"));
+        String lic = U.str(x, OpenApiKeys.LICENSE);
+        return U.obj(Keys.ID, U.str(x, Keys.ID), Keys.TITLE, U.str(x, Keys.TITLE).isBlank() ? "Untitled" : U.str(x, Keys.TITLE), OpenApiKeys.CREATOR, U.str(x, OpenApiKeys.CREATOR),
+                OpenApiKeys.CREATOR_URL, U.webUrl(x.get(OpenApiKeys.CREATOR_URL)), OpenApiKeys.LICENSE, lic, OpenApiKeys.LICENSE_VERSION, U.str(x, OpenApiKeys.LICENSE_VERSION), OpenApiKeys.LICENSE_URL, U.webUrl(x.get(OpenApiKeys.LICENSE_URL)),
+                OpenApiKeys.LANDING, U.webUrl(x.get(OpenApiKeys.FOREIGN_LANDING_URL)), Keys.PREVIEW, U.str(x, Keys.URL), OpenApiKeys.FILETYPE, U.str(x, OpenApiKeys.FILETYPE),
+                Keys.DURATION, U.num(x, Keys.DURATION) / 1000.0, Keys.CATEGORY, U.str(x, Keys.CATEGORY), Keys.SOURCE, U.str(x, Keys.SOURCE),
+                OpenApiKeys.ATTRIBUTION, U.str(x, OpenApiKeys.ATTRIBUTION), OpenApiKeys.SAFE, Openverse.safe(lic), Keys.WARNING, Openverse.warning(lic),
+                Keys.TAGS, Openverse.tagsOf(x), OpenApiKeys.GENRES, x.get(OpenApiKeys.GENRES) instanceof List<?> g ? g : List.of(), OpenApiKeys.BIT_RATE, x.get(OpenApiKeys.BIT_RATE));
     }
 
     static Resp search(Map<String, String> q) {
-        String words = q.getOrDefault("q", "").strip();
+        String words = q.getOrDefault(Keys.Q, "").strip();
         if (words.isEmpty() || words.length() > 200) return Resp.err(400, "Type what to search for.");
         if (Openverse.api().isEmpty()) return Resp.err(400, "openverseApi isn't set in settings.txt.");
         StringBuilder url = new StringBuilder(Openverse.api()).append("/audio/?q=").append(Net.enc(words)).append("&page_size=20&mature=false");
-        if (!"1".equals(q.get("all"))) url.append("&license=cc0,pdm,by");
+        if (!"1".equals(q.get(Keys.ALL))) url.append("&license=cc0,pdm,by");
         // Freesound's sounds carry no category on Openverse, so "sound effects from Freesound" is Freesound alone
-        boolean onlyFreesound = q.getOrDefault("source", "").strip().equalsIgnoreCase("freesound");
-        if (List.of("music", "sound_effect", "podcast").contains(q.getOrDefault("category", "")) && !(onlyFreesound && "sound_effect".equals(q.get("category")))) url.append("&category=").append(q.get("category"));
+        boolean onlyFreesound = q.getOrDefault(Keys.SOURCE, "").strip().equalsIgnoreCase("freesound");
+        if (List.of("music", "sound_effect", "podcast").contains(q.getOrDefault(Keys.CATEGORY, "")) && !(onlyFreesound && "sound_effect".equals(q.get(Keys.CATEGORY)))) url.append("&category=").append(q.get(Keys.CATEGORY));
         // the studio's lengths (short: under 30 s, medium: 30 s–2 min, long: over 2 min) in Openverse's own groups, which are
         // cut differently (shortest < 30 s, short 30 s–2 min, medium 2–10 min, long > 10 min); sent as they were, "short"
         // gave 30 s–2 min sounds (2026-12-01)
-        String len = Map.of("short", "shortest", "medium", "short", "long", "medium,long").get(q.getOrDefault("length", ""));
+        String len = Map.of("short", "shortest", "medium", "short", "long", "medium,long").get(q.getOrDefault(Keys.LENGTH, ""));
         if (len != null) url.append("&length=").append(len);
         String bad = Openverse.common(q, url);
         if (bad != null) return Resp.err(400, bad);
@@ -77,29 +79,29 @@ final class OpenverseSounds {
         try {
             Map<String, Object> d = Openverse.getJson(url.toString());
             List<Object> res = new ArrayList<>();
-            for (Map<String, Object> x : U.maps(d.get("results"))) res.add(out(x));
-            return Resp.ok(U.obj("results", res, "count", d.get("result_count"), "page", (long) page, "pages", d.get("page_count")));
+            for (Map<String, Object> x : U.maps(d.get(Keys.RESULTS))) res.add(out(x));
+            return Resp.ok(U.obj(Keys.RESULTS, res, Keys.COUNT, d.get(OpenApiKeys.RESULT_COUNT), OpenApiKeys.PAGE, (long) page, OpenApiKeys.PAGES, d.get(OpenApiKeys.PAGE_COUNT)));
         } catch (Net.PubError | RuntimeException e) {
             return Resp.err(502, "Couldn't search Openverse: " + e.getMessage());
         }
     }
 
     static Resp save(Map<String, Object> body) {
-        String id = U.str(body, "id");
+        String id = U.str(body, Keys.ID);
         if (!id.matches("[0-9a-fA-F-]{8,64}")) return Resp.err(400, "Pick a result to save.");
         synchronized (Store.LOCK) {   // saved before: the same entry
             for (Map<String, Object> a : Store.AUDIO.values())
-                if (U.str(a, "openverse_id").equals(id)) return Resp.ok(U.obj("audio", Library.audioOut(a), "existing", true));
+                if (U.str(a, OpenApiKeys.OPENVERSE_ID).equals(id)) return Resp.ok(U.obj(Keys.AUDIO, Library.audioOut(a), OpenApiKeys.EXISTING, true));
         }
         Path tmp = null;
         try {
             Map<String, Object> x = Openverse.getJson(Openverse.api() + "/audio/" + id + "/");   // its details from Openverse itself, not from the page
             Map<String, Object> o = out(x);
-            if (!U.truthy(o, "safe") && !U.truthy(body, "allow"))
-                return Resp.err(400, "Its licence (" + U.str(o, "license").toUpperCase(Locale.ROOT) + ") has limits: " + U.str(o, "warning") + " Save it anyway only if you've checked it's fine for this use.");
-            String src = U.str(o, "preview");
+            if (!U.truthy(o, OpenApiKeys.SAFE) && !U.truthy(body, Keys.ALLOW))
+                return Resp.err(400, "Its licence (" + U.str(o, OpenApiKeys.LICENSE).toUpperCase(Locale.ROOT) + ") has limits: " + U.str(o, Keys.WARNING) + " Save it anyway only if you've checked it's fine for this use.");
+            String src = U.str(o, Keys.PREVIEW);
             if (!src.startsWith("https://") && !src.startsWith("http://")) return Resp.err(400, "Openverse has no file for this one.");
-            String ext = fileExt(U.str(o, "filetype"), src);   // Openverse's own names ("mp32", "mpeg", "x-wav"…) as a file ending
+            String ext = fileExt(U.str(o, OpenApiKeys.FILETYPE), src);   // Openverse's own names ("mp32", "mpeg", "x-wav"…) as a file ending
             Files.createDirectories(Library.audioDir().resolve("files"));
             tmp = Library.audioDir().resolve("files").resolve(".openverse-" + U.hex(4) + ".part");
             HttpResponse<InputStream> r = Net.fetchFile(src, Openverse.api(), Map.of("User-Agent", "PixelStudios/1 (local app)"), Duration.ofSeconds(180));   // (code review 2026-12-08 #47) https, no redirect to this Mac
@@ -115,19 +117,19 @@ final class OpenverseSounds {
                 if (c.code() != 0 || Probe.duration(mp3) <= 0) return Resp.err(400, "Its file (" + ext + ") couldn't be turned into an MP3.");
                 ext = ".mp3";
             }
-            String kind = List.of("music", "effect", "voice").contains(U.str(body, "kind")) ? U.str(body, "kind")
-                    : U.str(o, "category").equals("sound_effect") ? "effect" : "music";
+            String kind = List.of("music", "effect", "voice").contains(U.str(body, Keys.KIND)) ? U.str(body, Keys.KIND)
+                    : U.str(o, Keys.CATEGORY).equals("sound_effect") ? "effect" : "music";
             synchronized (Store.LOCK) {
-                Path dst = MediaStore.freeFile(Library.audioDir().resolve("files"), U.str(o, "title"), ext);
+                Path dst = MediaStore.freeFile(Library.audioDir().resolve("files"), U.str(o, Keys.TITLE), ext);
                 Files.move(tmp, dst);
                 tmp = null;
-                Map<String, Object> a = U.obj("id", U.newId("aud"), "name", U.str(o, "title"), "kind", kind, "file", UserData.relative(dst), "duration", d,
-                        "created", U.stamp(), "note", "", "source", "openverse", "openverse_id", id, "license", U.str(o, "license"),
-                        "license_version", U.str(o, "license_version"), "license_url", U.str(o, "license_url"), "creator", U.str(o, "creator"),
-                        "creator_url", U.str(o, "creator_url"), "landing", U.str(o, "landing"), "credit", U.str(o, "attribution"), "license_warning", U.str(o, "warning"), "tags", new ArrayList<Object>());   // where it came from is its source
-                Store.AUDIO.put(U.str(a, "id"), a);
+                Map<String, Object> a = U.obj(Keys.ID, U.newId("aud"), Keys.NAME, U.str(o, Keys.TITLE), Keys.KIND, kind, Keys.FILE, UserData.relative(dst), Keys.DURATION, d,
+                        Keys.CREATED, U.stamp(), Keys.NOTE, "", Keys.SOURCE, "openverse", OpenApiKeys.OPENVERSE_ID, id, OpenApiKeys.LICENSE, U.str(o, OpenApiKeys.LICENSE),
+                        OpenApiKeys.LICENSE_VERSION, U.str(o, OpenApiKeys.LICENSE_VERSION), OpenApiKeys.LICENSE_URL, U.str(o, OpenApiKeys.LICENSE_URL), OpenApiKeys.CREATOR, U.str(o, OpenApiKeys.CREATOR),
+                        OpenApiKeys.CREATOR_URL, U.str(o, OpenApiKeys.CREATOR_URL), OpenApiKeys.LANDING, U.str(o, OpenApiKeys.LANDING), Keys.CREDIT, U.str(o, OpenApiKeys.ATTRIBUTION), OpenApiKeys.LICENSE_WARNING, U.str(o, Keys.WARNING), Keys.TAGS, new ArrayList<Object>());   // where it came from is its source
+                Store.AUDIO.put(U.str(a, Keys.ID), a);
                 MediaStore.saveAudio(a);
-                return Resp.ok(U.obj("audio", Library.audioOut(a), "existing", false));
+                return Resp.ok(U.obj(Keys.AUDIO, Library.audioOut(a), OpenApiKeys.EXISTING, false));
             }
         } catch (Net.PubError | IOException | InterruptedException | RuntimeException e) {
             return Resp.saveFailed(e, "Openverse");

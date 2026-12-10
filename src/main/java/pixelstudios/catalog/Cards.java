@@ -1,5 +1,6 @@
 package pixelstudios.catalog;
 
+import pixelstudios.util.Keys;
 import pixelstudios.store.Records;
 import pixelstudios.catalog.Story;
 import pixelstudios.store.Store;
@@ -35,9 +36,9 @@ public final class Cards {
      *  "" when the card has no picture yet), card?: true}; null when it's neither. */
     public static Map<String, Object> picture(Map<String, Object> reel, String id) {
         Map<String, Object> card = reel == null ? null : Story.item(reel, id);
-        if (card != null) return U.obj("name", U.str(card, "name"), "file", U.str(card, "image"), "card", true, "kind", U.str(card, "kind"));
+        if (card != null) return U.obj(Keys.NAME, U.str(card, Keys.NAME), Keys.FILE, U.str(card, Keys.IMAGE), Keys.CARD, true, Keys.KIND, U.str(card, Keys.KIND));
         Map<String, Object> img = Store.IMAGES.get(id);
-        return img == null ? null : U.obj("name", U.str(img, "name"), "file", U.str(img, "file"));
+        return img == null ? null : U.obj(Keys.NAME, U.str(img, Keys.NAME), Keys.FILE, U.str(img, Keys.FILE));
     }
 
     // ------------------------------------------------------------ only the video's and its project's own (2026-12-01)
@@ -50,7 +51,7 @@ public final class Cards {
         if (reel == null || id == null || id.isEmpty()) return false;
         if (Story.item(reel, id) != null) return true;
         for (Map<String, Object> o : java.util.Arrays.asList(reel, project))
-            if (o != null) for (Map<String, Object> c : U.maps(o.get("images"))) if (id.equals(U.str(c, "library"))) return true;
+            if (o != null) for (Map<String, Object> c : U.maps(o.get(Keys.IMAGES))) if (id.equals(U.str(c, Keys.LIBRARY))) return true;
         return false;
     }
     /** A video card of the video or its project by its id, or a Catalog video one of them uses. */
@@ -59,7 +60,7 @@ public final class Cards {
         if (reel == null || id == null || id.isEmpty()) return false;
         if (videoCard(reel, project, id) != null) return true;
         for (Map<String, Object> o : java.util.Arrays.asList(reel, project))
-            if (o != null) for (Map<String, Object> c : videos(o)) if (id.equals(U.str(c, "video"))) return true;
+            if (o != null) for (Map<String, Object> c : videos(o)) if (id.equals(U.str(c, Keys.VIDEO))) return true;
         return false;
     }
 
@@ -68,7 +69,7 @@ public final class Cards {
     public static Map<String, Object> videoCard(Map<String, Object> reel, Map<String, Object> project, String id) {
         for (Map<String, Object> o : java.util.Arrays.asList(reel, project)) {
             if (o == null) continue;
-            for (Map<String, Object> c : videos(o)) if (U.str(c, "id").equals(id)) return c;
+            for (Map<String, Object> c : videos(o)) if (U.str(c, Keys.ID).equals(id)) return c;
         }
         return null;
     }
@@ -76,41 +77,41 @@ public final class Cards {
     // ------------------------------------------------------------ video cards
     /** A project's or video's video cards (an older list of Catalog ids turned into cards, kept so). */
     public static List<Map<String, Object>> videos(Map<String, Object> owner) {
-        List<Object> raw = U.list(owner.get("videos"));
+        List<Object> raw = U.list(owner.get(Keys.VIDEOS));
         boolean old = raw.stream().anyMatch(o -> !(o instanceof Map));
         if (!old) return U.maps(raw);
         List<Object> out = new ArrayList<>();
         for (Object o : raw) out.add(o instanceof Map ? o : card(String.valueOf(o)));
-        owner.put("videos", out);
+        owner.put(Keys.VIDEOS, out);
         return U.maps(out);
     }
 
     public static Map<String, Object> card(String videoId) {
         Map<String, Object> v = Store.VIDEOS.get(videoId);
-        return U.obj("id", U.newId("v"), "name", v == null ? "Video" : U.str(v, "name"), "notes", "", "video", v == null ? "" : videoId, "created", U.stamp());
+        return U.obj(Keys.ID, U.newId("v"), Keys.NAME, v == null ? "Video" : U.str(v, Keys.NAME), Keys.NOTES, "", Keys.VIDEO, v == null ? "" : videoId, Keys.CREATED, U.stamp());
     }
 
     /** A project or video as shown: each card with generate settings says whether it still needs making (gen_due). */
     public static Map<String, Object> decorate(Map<String, Object> owner) {
         Map<String, Object> o = new LinkedHashMap<>(owner);
         List<Object> imgs = new ArrayList<>(), vids = new ArrayList<>();
-        for (Map<String, Object> x : U.maps(owner.get("images"))) imgs.add(Story.out(x));
+        for (Map<String, Object> x : U.maps(owner.get(Keys.IMAGES))) imgs.add(Story.out(x));
         for (Map<String, Object> x : videos(owner)) vids.add(out(x));
-        if (owner.containsKey("images")) o.put("images", imgs);
-        if (owner.containsKey("videos")) o.put("videos", vids);
+        if (owner.containsKey(Keys.IMAGES)) o.put(Keys.IMAGES, imgs);
+        if (owner.containsKey(Keys.VIDEOS)) o.put(Keys.VIDEOS, vids);
         return o;
     }
 
     public static Map<String, Object> out(Map<String, Object> c) {
         Map<String, Object> o = new LinkedHashMap<>(c);
-        if (c.get("gen") instanceof Map) o.put("gen_due", CatalogNeeds.generation.cardDue(c, "video"));
+        if (c.get(Keys.GEN) instanceof Map) o.put(Keys.GEN_DUE, CatalogNeeds.generation.cardDue(c, "video"));
         return o;
     }
 
     /** Turns every project's and video's older list of Catalog ids into cards, once (on start). Under the lock. */
     public static void migrate() {
-        for (Map<String, Object> p : Store.PROJECTS.values()) if (U.list(p.get("videos")).stream().anyMatch(o -> !(o instanceof Map))) { videos(p); StoreSaves.saveProject(p); }
-        for (Map<String, Object> r : Store.REELS.values()) if (U.list(r.get("videos")).stream().anyMatch(o -> !(o instanceof Map))) { videos(r); StoreSaves.saveReel(r); }
+        for (Map<String, Object> p : Store.PROJECTS.values()) if (U.list(p.get(Keys.VIDEOS)).stream().anyMatch(o -> !(o instanceof Map))) { videos(p); StoreSaves.saveProject(p); }
+        for (Map<String, Object> r : Store.REELS.values()) if (U.list(r.get(Keys.VIDEOS)).stream().anyMatch(o -> !(o instanceof Map))) { videos(r); StoreSaves.saveReel(r); }
     }
 
     public static void save(Map<String, Object> owner, boolean reel) { if (reel) StoreSaves.saveReel(owner); else StoreSaves.saveProject(owner); }

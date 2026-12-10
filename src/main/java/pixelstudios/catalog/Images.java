@@ -1,5 +1,7 @@
 package pixelstudios.catalog;
 
+import pixelstudios.catalog.api.CatalogKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.store.dao.VideoDao;
@@ -66,24 +68,24 @@ public final class Images {
      *  afresh), the one before kept in media/images/originals/ (edited {previous, at, times}: undo puts it back), its
      *  old file gone, its measurements and crop dropped (it's measured again). */
     public static void replaceSvg(Map<String, Object> e, String svg) throws IOException {
-        Path lib = CatalogDao.libraryPictures(), old = Config.UD.resolve(U.str(e, "file"));
-        String saved = saveSvg(lib, svg, U.str(e, "name"));   // checked and cleaned like any SVG code
+        Path lib = CatalogDao.libraryPictures(), old = Config.UD.resolve(U.str(e, Keys.FILE));
+        String saved = saveSvg(lib, svg, U.str(e, Keys.NAME));   // checked and cleaned like any SVG code
         String stem = old.getFileName().toString().replaceFirst("(?i)\\.svg$", "");
         if (stem.length() > 40) stem = U.head(stem, 40).strip();   // (a file name is at most 60: the date must fit)
         Path keep = MediaStore.freeFile(CatalogDao.originals(), stem + " (before " + U.stamp().replaceAll("[^0-9]", "").substring(0, 12) + ")", ".svg");
         if (Files.exists(old)) Files.move(old, keep);
-        Map<String, Object> was = U.map(e.get("edited"));
-        e.put("file", saved);
-        e.put("edited", U.obj("previous", UserData.relative(keep), "at", U.stamp(), "times", (long) U.num(was, "times") + 1));
-        e.remove("fit");
-        e.remove("cropped");
+        Map<String, Object> was = U.map(e.get(Keys.EDITED));
+        e.put(Keys.FILE, saved);
+        e.put(Keys.EDITED, U.obj(CatalogKeys.PREVIOUS, UserData.relative(keep), Keys.AT, U.stamp(), Keys.TIMES, (long) U.num(was, Keys.TIMES) + 1));
+        e.remove(Keys.FIT);
+        e.remove(Keys.CROPPED);
     }
 
     public static void crop(Map<String, Object> e, double x, double y, double w, double h) throws IOException {
-        Path file = Config.UD.resolve(U.str(e, "file")), keep = CatalogDao.originals().resolve(file.getFileName());
+        Path file = Config.UD.resolve(U.str(e, Keys.FILE)), keep = CatalogDao.originals().resolve(file.getFileName());
         Files.createDirectories(keep.getParent());
         if (!Files.exists(keep)) Files.copy(file, keep);
-        if (U.str(e, "file").toLowerCase(Locale.ROOT).endsWith(".png")) {
+        if (U.str(e, Keys.FILE).toLowerCase(Locale.ROOT).endsWith(".png")) {
             java.awt.image.BufferedImage img = javax.imageio.ImageIO.read(file.toFile());
             if (img == null) throw new IllegalArgumentException("it isn't a PNG that can be read");
             int W = img.getWidth(), H = img.getHeight(), px = (int) Math.floor(x * W), py = (int) Math.floor(y * H);
@@ -108,9 +110,9 @@ public final class Images {
             t2 = t2.replaceFirst("(?i)^<svg", "<svg" + java.util.regex.Matcher.quoteReplacement(add));
             Files.writeString(file, svg.substring(0, root.start()) + t2 + svg.substring(root.end()));
         }
-        Map<String, Object> was = U.map(e.get("cropped"));
-        e.put("cropped", U.obj("original", UserData.relative(keep), "box", U.obj("x", Library.r4(x), "y", Library.r4(y), "w", Library.r4(w), "h", Library.r4(h)), "at", U.stamp(), "times", (long) U.num(was, "times") + 1));
-        e.remove("fit");
+        Map<String, Object> was = U.map(e.get(Keys.CROPPED));
+        e.put(Keys.CROPPED, U.obj(Keys.ORIGINAL, UserData.relative(keep), Keys.BOX, U.obj(Keys.X, Library.r4(x), Keys.Y, Library.r4(y), Keys.W, Library.r4(w), Keys.H, Library.r4(h)), Keys.AT, U.stamp(), Keys.TIMES, (long) U.num(was, Keys.TIMES) + 1));
+        e.remove(Keys.FIT);
     }
     private static String n4(double v) { String s = String.format(Locale.ROOT, "%.4f", v).replaceAll("0+$", "").replaceAll("\\.$", ""); return s.equals("-0") ? "0" : s; }
     /** An SVG's viewBox [x, y, w, h], from its viewBox or its width and height (plain numbers or px); null when neither. */
@@ -162,7 +164,7 @@ public final class Images {
     /** Reads a saved SVG drawing's named parts into the record's rig (none: no rig). */
     public static void noteRig(Map<String, Object> e, Path svg) throws IOException {
         List<String> rig = rigParts(Files.readString(svg));
-        if (rig.isEmpty()) e.remove("rig"); else e.put("rig", rig);
+        if (rig.isEmpty()) e.remove(Keys.RIG); else e.put(Keys.RIG, rig);
     }
 
     /** The parts of a rigged SVG character (ids ps-head, ps-mouth-open, ps-arm-l…), or none. */
@@ -189,7 +191,7 @@ public final class Images {
     /** A picture this app saved, moved into Recently deleted (code review 2026-12-02 #8). */
     public static void toBin(String udPath, String label) {
         Path p = owned(udPath);
-        if (p != null) Bin.put("file", label, List.of(p), U.obj());
+        if (p != null) Bin.put(Keys.FILE, label, List.of(p), U.obj());
     }
 
     public static void delete(String udPath) {

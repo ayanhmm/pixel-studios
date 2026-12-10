@@ -1,5 +1,7 @@
 package pixelstudios.addons.autopilot.drafts;
 
+import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.autopilot.ApChat;
 import pixelstudios.addons.autopilot.ApTools;
@@ -24,9 +26,9 @@ public final class ApDraftTools implements AddOns.Server, ApTools.Part {
     @Override public List<ApTools.Tool> tools() { return TOOLS; }
 
     @Override public String summary(String name, Map<String, Object> a) {
-        String d = U.str(a, "draft_id");
+        String d = U.str(a, AutopilotKeys.DRAFT_ID);
         return switch (name) {
-            case "write_video_document" -> d.isEmpty() ? "Wrote a video document for project " + U.str(a, "project_id") : "Changed draft " + d;
+            case "write_video_document" -> d.isEmpty() ? "Wrote a video document for project " + U.str(a, Keys.PROJECT_ID) : "Changed draft " + d;
             case "check_video_document" -> "Checked draft " + d;
             case "show_draft" -> "Read draft " + d;
             default -> null;
@@ -38,18 +40,18 @@ public final class ApDraftTools implements AddOns.Server, ApTools.Part {
             case "write_video_document" -> ctx.writeDocument(a);
             case "check_video_document" -> check(ctx, a);
             case "show_draft" -> {
-                Map<String, Object> d = ctx.draft(U.str(a, "draft_id"));
-                yield d == null ? ApTools.Out.err("No draft " + U.str(a, "draft_id") + " in this chat.") : ApTools.Out.ok(ApTools.part(Json.pretty(d), a));
+                Map<String, Object> d = ctx.draft(U.str(a, AutopilotKeys.DRAFT_ID));
+                yield d == null ? ApTools.Out.err("No draft " + U.str(a, AutopilotKeys.DRAFT_ID) + " in this chat.") : ApTools.Out.ok(ApTools.part(Json.pretty(d), a));
             }
             default -> ApTools.Out.err("No tool " + name);
         };
     }
 
     private static ApTools.Out check(ApChat.Ctx ctx, Map<String, Object> a) throws IOException {
-        Map<String, Object> d = ctx.draft(U.str(a, "draft_id"));
-        if (d == null) return ApTools.Out.err("No draft " + U.str(a, "draft_id") + " in this chat.");
-        Resp r = !U.str(a, "video_id").isBlank() ? ApTools.api("POST", U.obj("doc", d), "reels", U.str(a, "video_id"), "import")
-                : ApTools.api("POST", U.obj("project_id", U.str(a, "project_id"), "doc", d), "reels", "import");
+        Map<String, Object> d = ctx.draft(U.str(a, AutopilotKeys.DRAFT_ID));
+        if (d == null) return ApTools.Out.err("No draft " + U.str(a, AutopilotKeys.DRAFT_ID) + " in this chat.");
+        Resp r = !U.str(a, Keys.VIDEO_ID).isBlank() ? ApTools.api("POST", U.obj(Keys.DOC, d), "reels", U.str(a, Keys.VIDEO_ID), "import")
+                : ApTools.api("POST", U.obj(Keys.PROJECT_ID, U.str(a, Keys.PROJECT_ID), Keys.DOC, d), "reels", "import");
         return r.status() == 200 ? ApTools.Out.ok(ApResources.issues(U.map(r.body()))) : ApTools.Out.err(ApTools.bad(r));
     }
 }

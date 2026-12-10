@@ -1,5 +1,6 @@
 package pixelstudios.ai;
 
+import pixelstudios.util.Keys;
 import pixelstudios.catalog.Images;
 import pixelstudios.catalog.MediaStore;
 import pixelstudios.catalog.Variants;
@@ -44,33 +45,33 @@ public final class Cutout {
     /** Keeps a cut-out of parent (from file) as its variant "No background" (2026-12-03; before, a hidden picture
      *  beside it). Returns {id: the picture's, variant: the new variant's id, name, file}. Under the lock. */
     public static Map<String, Object> keep(Map<String, Object> parent, Path file, String filename, String via) throws IOException {
-        String name = U.str(parent, "name");
+        String name = U.str(parent, Keys.NAME);
         String saved = Images.save(file, filename, "library", name + " (no background)", 2048);
         String by = removerName(via);
         Map<String, Object> v = Variants.add(parent, Variants.freeName(parent, Variants.NO_BG), saved, by.isBlank() ? "background removal" : "background removal: " + by);   // who made it is its source
-        v.put("transparent", true);
-        v.put("cutout_by", via);
-        parent.remove("cutout_wait");
+        v.put(Keys.TRANSPARENT, true);
+        v.put(Keys.CUTOUT_BY, via);
+        parent.remove(Keys.CUTOUT_WAIT);
         Variants.save(parent);
-        return U.obj("id", U.str(parent, "id"), "variant", U.str(v, "id"), "name", name, "file", saved);
+        return U.obj(Keys.ID, U.str(parent, Keys.ID), Keys.VARIANT, U.str(v, Keys.ID), Keys.NAME, name, Keys.FILE, saved);
     }
 
     static String removerName(String via) {
         Map<String, Object> site = SiteData.allSites().get(via);
-        return site != null ? U.str(site, "name") : ModelRunner.entry(via) != null ? U.str(ModelRunner.entry(via), "name") : "";
+        return site != null ? U.str(site, Keys.NAME) : ModelRunner.entry(via) != null ? U.str(ModelRunner.entry(via), Keys.NAME) : "";
     }
 
     /** Cut-outs made before 2026-11-29 (evening) carried the remover's name as a tag: it's their source now. Once, on load. */
     public static void dropRemoverTags() {
         for (Map<String, Object> x : Store.IMAGES.values()) {
-            if (!U.truthy(x, "parent")) continue;
-            List<Object> tags = new ArrayList<>(U.list(x.get("tags")));
+            if (!U.truthy(x, Keys.PARENT)) continue;
+            List<Object> tags = new ArrayList<>(U.list(x.get(Keys.TAGS)));
             if (tags.size() < 2 || !tags.contains(TAG)) continue;
-            String by = removerName(U.str(x, "cutout_by"));
+            String by = removerName(U.str(x, Keys.CUTOUT_BY));
             boolean changed = tags.removeIf(t -> !TAG.equals(t) && (String.valueOf(t).contains("background remov") || (!by.isBlank() && by.toLowerCase(Locale.ROOT).startsWith(String.valueOf(t)))));
             if (!changed) continue;
-            x.put("tags", tags);
-            if (!U.str(x, "source").contains(":") && !by.isBlank()) x.put("source", "background removal: " + by);
+            x.put(Keys.TAGS, tags);
+            if (!U.str(x, Keys.SOURCE).contains(":") && !by.isBlank()) x.put(Keys.SOURCE, "background removal: " + by);
             MediaStore.saveImage(x);
         }
     }
@@ -80,7 +81,7 @@ public final class Cutout {
         Map<String, Object> img = Store.IMAGES.get(parentId), best = null;
         if (img == null) return null;
         for (Map<String, Object> v : Variants.list(img))
-            if (U.truthy(v, "cutout_by") && (best == null || U.str(v, "created").compareTo(U.str(best, "created")) > 0)) best = v;
+            if (U.truthy(v, Keys.CUTOUT_BY) && (best == null || U.str(v, Keys.CREATED).compareTo(U.str(best, Keys.CREATED)) > 0)) best = v;
         return best;
     }
 }

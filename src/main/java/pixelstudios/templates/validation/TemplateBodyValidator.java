@@ -1,5 +1,7 @@
 package pixelstudios.templates.validation;
 
+import pixelstudios.templates.api.TemplateKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.catalog.Videos;
 import pixelstudios.templates.TemplateElements;
 import pixelstudios.templates.TemplateNeeds;
@@ -21,14 +23,14 @@ public final class TemplateBodyValidator {
         if (name.isEmpty() || name.length() > 60) return "Give the template a name of at most 60 characters.";
         for (Object o : Templates.allTemplates()) {
             Map<String, Object> other = U.map(o);
-            if (U.str(other, "name").equalsIgnoreCase(name) && !U.str(other, "id").equals(id)) return "There's already a template called “" + name + "”.";
+            if (U.str(other, Keys.NAME).equalsIgnoreCase(name) && !U.str(other, Keys.ID).equals(id)) return "There's already a template called “" + name + "”.";
         }
         return null;
     }
 
     /** Every slot sent names a block of that slot. */
     public static String slotsError(Map<String, Object> body) {
-        if (body.get("slots") != null) for (Map.Entry<String, Object> e : U.map(body.get("slots")).entrySet()) {
+        if (body.get(Keys.SLOTS) != null) for (Map.Entry<String, Object> e : U.map(body.get(Keys.SLOTS)).entrySet()) {
             String bid = Templates.SLOTS.contains(e.getKey()) ? TemplateNeeds.resolveBlock(e.getKey(), e.getValue()) : null;
             if (bid == null) return "slot " + e.getKey() + ": no such " + e.getKey().replace('_', ' ') + " block “" + e.getValue() + "”";
         }
@@ -38,26 +40,26 @@ public final class TemplateBodyValidator {
     /** The template's note and its own parts, as far as they're sent. note: the one the template would get. */
     public static String partsError(Map<String, Object> body, String note) {
         if (note.length() > 300) return "The note is at most 300 characters.";
-        if (body.containsKey("instructions_own")) {
-            String io = body.get("instructions_own") == null ? "" : U.str(body, "instructions_own").strip();
+        if (body.containsKey(TemplateKeys.INSTRUCTIONS_OWN)) {
+            String io = body.get(TemplateKeys.INSTRUCTIONS_OWN) == null ? "" : U.str(body, TemplateKeys.INSTRUCTIONS_OWN).strip();
             if (io.length() > 6000) return "Its instructions are at most 6,000 characters.";
         }
-        if (body.containsKey("cast")) {
-            String badCast = TemplateNeeds.castError(body.get("cast"));
+        if (body.containsKey(Keys.CAST)) {
+            String badCast = TemplateNeeds.castError(body.get(Keys.CAST));
             if (badCast != null) return badCast;
         }
-        if (body.containsKey("sfx")) {
-            String badSfx = TemplateElements.sfxError(body.get("sfx"));
+        if (body.containsKey(Keys.SFX)) {
+            String badSfx = TemplateElements.sfxError(body.get(Keys.SFX));
             if (badSfx != null) return badSfx;
         }
-        if (body.containsKey("elements")) {
-            String badEl = TemplateElements.elementsError(body.get("elements"));
+        if (body.containsKey(Keys.ELEMENTS)) {
+            String badEl = TemplateElements.elementsError(body.get(Keys.ELEMENTS));
             if (badEl != null) return badEl;
         }
-        if (body.containsKey("bg_motion") && Videos.motions(body.get("bg_motion")) == null)
+        if (body.containsKey(TemplateKeys.BG_MOTION) && Videos.motions(body.get(TemplateKeys.BG_MOTION)) == null)
             return "bg_motion is a list of at most 6 of " + String.join(", ", Videos.MOTIONS);
-        if (body.containsKey("needs_own")) {
-            String badNeeds = TemplateNeeds.needsOwnError(body.get("needs_own"));
+        if (body.containsKey(TemplateKeys.NEEDS_OWN)) {
+            String badNeeds = TemplateNeeds.needsOwnError(body.get(TemplateKeys.NEEDS_OWN));
             if (badNeeds != null) return badNeeds;
         }
         return null;

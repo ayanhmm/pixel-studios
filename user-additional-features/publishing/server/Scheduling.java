@@ -1,5 +1,7 @@
 package pixelstudios.addons.publishing;
 
+import pixelstudios.addons.publishing.api.PublishingKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.http.Resp;
 import pixelstudios.store.Accounts;
 import pixelstudios.connections.Posts;
@@ -25,32 +27,32 @@ final class Scheduling {
     static Resp schedule(Map<String, Object> reel, String platform, String account, Map<String, Object> body) {
         Publish.Channel channel = Publish.channel(platform);
         Map<String, Object> rec = Posts.rec(reel, platform, account);
-        if (U.truthy(body, "cancel")) {
-            Map<String, Object> s = U.map(rec.get("schedule"));
-            if (!U.str(s, "mode").equals("studio") && !U.str(s, "mode").isEmpty() && U.truthy(rec, channel.idKey()))
+        if (U.truthy(body, PublishingKeys.CANCEL)) {
+            Map<String, Object> s = U.map(rec.get(Keys.SCHEDULE));
+            if (!U.str(s, Keys.MODE).equals("studio") && !U.str(s, Keys.MODE).isEmpty() && U.truthy(rec, channel.idKey()))
                 return Resp.err(400, channel.cantCancel());
-            rec.remove("schedule");
+            rec.remove(Keys.SCHEDULE);
             StoreSaves.savePublish(reel, platform, account);
             return Resp.ok(Model.reelOut(reel));
         }
-        OffsetDateTime at = Posts.parseAt(U.str(body, "at"));
+        OffsetDateTime at = Posts.parseAt(U.str(body, Keys.AT));
         if (at == null) return Resp.err(400, "at must be a date and time like 2026-12-01T18:30:00+05:30.");
         if (at.toEpochSecond() < U.now() + (Posts.FAST ? 2 : 60)) return Resp.err(400, "Pick a time at least a minute from now.");
         if (at.toEpochSecond() > U.now() + 180L * 24 * 3600) return Resp.err(400, "Pick a time within the next 6 months.");
-        String mode = U.truthy(body, "mode") ? U.str(body, "mode") : "studio";
+        String mode = U.truthy(body, Keys.MODE) ? U.str(body, Keys.MODE) : "studio";
         String own = channel.publishAtMode();   // the platform's own scheduling, or null
         if (!mode.equals("studio") && !mode.equals(own))
             return Resp.err(400, "mode must be 'studio'" + (own != null ? " or '" + own + "'" : "") + ".");
         String state = Model.platformState(reel, platform, account);
         if (state.equals("posted") || state.equals("uploading")) return Resp.err(400, "It's already " + state + " there.");
         if (state.equals("not linked")) return Resp.err(400, "This video's project isn't linked to " + Accounts.label(platform, account) + ".");
-        rec.put("schedule", U.obj("at", at.toString(), "mode", mode, "set", U.stamp()));
+        rec.put(Keys.SCHEDULE, U.obj(Keys.AT, at.toString(), Keys.MODE, mode, Keys.SET, U.stamp()));
         if (!mode.equals("studio")) {   // upload now, private until then
             Resp r = Publish.start(reel, platform, account);
-            if (r.status() != 200) { rec.remove("schedule"); StoreSaves.savePublish(reel, platform, account); }
+            if (r.status() != 200) { rec.remove(Keys.SCHEDULE); StoreSaves.savePublish(reel, platform, account); }
             return r;
         }
-        if (rec.get("status") != null && U.str(rec, "status").equals("error")) { rec.put("status", ""); rec.put("error", ""); }
+        if (rec.get(Keys.STATUS) != null && U.str(rec, Keys.STATUS).equals("error")) { rec.put(Keys.STATUS, ""); rec.put(Keys.ERROR, ""); }
         StoreSaves.savePublish(reel, platform, account);
         return Resp.ok(Model.reelOut(reel));
     }
@@ -61,14 +63,14 @@ final class Scheduling {
         String state = Model.platformState(reel, platform, accountId);
         if (state.equals("posted") || state.equals("uploading")) return;   // (code review 2026-12-08 #28) already there: its record stays as it is
         if (now - at.toEpochSecond() > LATE_SECONDS) {
-            rec.put("status", "error");
-            rec.put("error", "Scheduled for " + Posts.when(at) + ", but Pixel Studios wasn't running then, so nothing was posted. Upload it now or schedule it again.");
+            rec.put(Keys.STATUS, "error");
+            rec.put(Keys.ERROR, "Scheduled for " + Posts.when(at) + ", but Pixel Studios wasn't running then, so nothing was posted. Upload it now or schedule it again.");
             return;
         }
         Resp r = Publish.start(reel, platform, accountId);
         if (r.status() != 200) {
-            rec.put("status", "error");
-            rec.put("error", "Scheduled for " + Posts.when(at) + ", but it couldn't be posted: " + U.str(U.map(r.body()), "error"));
+            rec.put(Keys.STATUS, "error");
+            rec.put(Keys.ERROR, "Scheduled for " + Posts.when(at) + ", but it couldn't be posted: " + U.str(U.map(r.body()), Keys.ERROR));
         }
     }
 }

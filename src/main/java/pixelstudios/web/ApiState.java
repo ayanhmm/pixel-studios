@@ -1,5 +1,6 @@
 package pixelstudios.web;
 
+import pixelstudios.util.Keys;
 import pixelstudios.store.dao.VideoDao;
 import pixelstudios.projects.ProjectFolders;
 import pixelstudios.addons.AddOnData;
@@ -51,14 +52,14 @@ public final class ApiState {
         Map<String, Object> st = baseState();
         List<Object> reelsOut = new ArrayList<>();
         for (Map<String, Object> r : reelsNewestFirst()) reelsOut.add(Model.reelOut(r));
-        st.put("reels", reelsOut);
-        st.put("ideas", Ideas.list());
+        st.put(Keys.REELS, reelsOut);
+        st.put(Keys.IDEAS, Ideas.list());
         return st;
     }
 
     private static List<Map<String, Object>> reelsNewestFirst() {
         List<Map<String, Object>> reels = new ArrayList<>(Store.REELS.values());
-        reels.sort(Comparator.comparing((Map<String, Object> x) -> U.str(x, "created")).reversed());
+        reels.sort(Comparator.comparing((Map<String, Object> x) -> U.str(x, Keys.CREATED)).reversed());
         return reels;
     }
 
@@ -80,73 +81,73 @@ public final class ApiState {
         List<Object> sites = new ArrayList<>();
         for (Map<String, Object> x : SiteData.allSites().values()) {
             Map<String, Object> o = new LinkedHashMap<>(x);
-            o.put("match_domains", Config.sortedDomains(x));
-            if (Config.BY_MEDIA.contains(Config.siteKind(x))) o.put("media", Config.siteMedia(x));   // what a scorer or remover works on
+            o.put(Keys.MATCH_DOMAINS, Config.sortedDomains(x));
+            if (Config.BY_MEDIA.contains(Config.siteKind(x))) o.put(Keys.MEDIA, Config.siteMedia(x));   // what a scorer or remover works on
             // where its watermark is: the owner's own areas, else the researched default (with a note on how sure it is)
-            String sid = U.str(x, "id");
+            String sid = U.str(x, Keys.ID);
             Map<String, Object> dflt = U.map(SiteData.watermarkDefaults().get(sid));
-            o.put("watermarks", SiteData.siteAreas(sid));
-            o.put("watermarks_own", Store.SITE_MARKS.containsKey(sid));
-            o.put("watermarks_default", U.list(dflt.get("areas")));
-            o.put("watermarks_note", U.str(dflt, "note"));
-            o.put("watermarks_by_shape", Store.SITE_SHAPE_MARKS.getOrDefault(sid, Map.of()));   // its own areas for one shape of video
+            o.put(Keys.WATERMARKS, SiteData.siteAreas(sid));
+            o.put(Keys.WATERMARKS_OWN, Store.SITE_MARKS.containsKey(sid));
+            o.put(Keys.WATERMARKS_DEFAULT, U.list(dflt.get(Keys.AREAS)));
+            o.put(Keys.WATERMARKS_NOTE, U.str(dflt, Keys.NOTE));
+            o.put(Keys.WATERMARKS_BY_SHAPE, Store.SITE_SHAPE_MARKS.getOrDefault(sid, Map.of()));   // its own areas for one shape of video
             double[] tr = SiteData.siteTrim(sid);
-            o.put("trim_start", tr[0]);
-            o.put("trim_end", tr[1]);
-            o.put("times", SiteData.siteTimes(sid));   // the parts of its videos with a mark on the whole picture
-            o.put("times_note", U.str(dflt, "times_note"));
-            o.put("trim_own", Store.SITE_TRIMS.containsKey(sid));
+            o.put(Keys.TRIM_START, tr[0]);
+            o.put(Keys.TRIM_END, tr[1]);
+            o.put(Keys.TIMES, SiteData.siteTimes(sid));   // the parts of its videos with a mark on the whole picture
+            o.put(Keys.TIMES_NOTE, U.str(dflt, Keys.TIMES_NOTE));
+            o.put(Keys.TRIM_OWN, Store.SITE_TRIMS.containsKey(sid));
             Sites.addOut(sid, o);   // its limit, how much of it is used, its icon
             sites.add(o);
         }
         List<Map<String, Object>> projects = new ArrayList<>(Store.PROJECTS.values());
-        List<Object> order = U.list(Store.LAYOUT.get("order"));   // the owner's order (drag and drop); new ones go last, oldest first
-        projects.sort(Comparator.comparing((Map<String, Object> p) -> { int i = order.indexOf(U.str(p, "id")); return i < 0 ? Integer.MAX_VALUE : i; })
-                .thenComparing(p -> U.str(p, "created")));
+        List<Object> order = U.list(Store.LAYOUT.get(Keys.ORDER));   // the owner's order (drag and drop); new ones go last, oldest first
+        projects.sort(Comparator.comparing((Map<String, Object> p) -> { int i = order.indexOf(U.str(p, Keys.ID)); return i < 0 ? Integer.MAX_VALUE : i; })
+                .thenComparing(p -> U.str(p, Keys.CREATED)));
         Map<String, Object> st = new LinkedHashMap<>();
-        st.put("sites", sites);
+        st.put(Keys.SITES, sites);
         List<Object> projOut = new ArrayList<>();
         for (Map<String, Object> p : projects) projOut.add(Cards.decorate(p));   // its cards say whether they need generating
-        st.put("projects", projOut);
-        st.put("folders", ProjectFolders.all());
+        st.put(Keys.PROJECTS, projOut);
+        st.put(Keys.FOLDERS, ProjectFolders.all());
         List<Object> marks = new ArrayList<>();
         for (Object w : Brand.all()) marks.add(Brand.out(U.map(w)));
-        st.put("watermarks", marks);   // the saved ones; making and stamping them is the watermarks add-on's
-        st.put("watermark_folders", AddOns.watermarks() == null ? List.of() : AddOns.watermarks().folders());
-        st.put("watermark_fonts", Fonts.out());   // templates' font settings too
-        st.put("render_options", Scenes.options());
-        st.put("addons", AddOnData.out());   // (2026-12-03) the add-ons installed (user-additional-features/)
-        st.put("voice_emotions", Voice.DEFAULT_EMOTIONS);   // the emotion table every project starts with
-        st.put("templates", Templates.out());
-        st.put("local_models", LocalModels.list());
-        st.put("instructions", Instructions.list());   // Concepts → User's instructions
-        st.put("instruction_topics", Instructions.topics());
-        st.put("styles", Styles.list());   // User's instructions → Creation style
-        st.put("guides", Guides.list());   // User's instructions → Guides (2026-12-01)
-        st.put("guide_topics", Guides.topics());
-        st.put("style_headers", Styles.headers());   // blocks and templates (Resources → Templates)
-        st.put("library", Extras.library());
+        st.put(Keys.WATERMARKS, marks);   // the saved ones; making and stamping them is the watermarks add-on's
+        st.put(Keys.WATERMARK_FOLDERS, AddOns.watermarks() == null ? List.of() : AddOns.watermarks().folders());
+        st.put(Keys.WATERMARK_FONTS, Fonts.out());   // templates' font settings too
+        st.put(Keys.RENDER_OPTIONS, Scenes.options());
+        st.put(Keys.ADDONS, AddOnData.out());   // (2026-12-03) the add-ons installed (user-additional-features/)
+        st.put(Keys.VOICE_EMOTIONS, Voice.DEFAULT_EMOTIONS);   // the emotion table every project starts with
+        st.put(Keys.TEMPLATES, Templates.out());
+        st.put(Keys.LOCAL_MODELS, LocalModels.list());
+        st.put(Keys.INSTRUCTIONS, Instructions.list());   // Concepts → User's instructions
+        st.put(Keys.INSTRUCTION_TOPICS, Instructions.topics());
+        st.put(Keys.STYLES, Styles.list());   // User's instructions → Creation style
+        st.put(Keys.GUIDES, Guides.list());   // User's instructions → Guides (2026-12-01)
+        st.put(Keys.GUIDE_TOPICS, Guides.topics());
+        st.put(Keys.STYLE_HEADERS, Styles.headers());   // blocks and templates (Resources → Templates)
+        st.put(Keys.LIBRARY, Extras.library());
         List<Object> aud = new ArrayList<>(), imgs = new ArrayList<>();
         for (Object a : Library.list(Store.AUDIO)) aud.add(Library.audioOut(U.map(a)));
         for (Object a : Library.list(Store.IMAGES)) imgs.add(Library.imageOut(U.map(a)));
-        st.put("audio", aud);
-        st.put("images", imgs);
-        st.put("image_tabs", MediaDetails.mediaTabs("images"));   // Catalog → Images, Audios, Videos: the owner's tabs beside "All …"
-        st.put("audio_tabs", MediaDetails.mediaTabs("audio"));
-        st.put("video_tabs", MediaDetails.mediaTabs("videos"));
-        st.put("movements", Movements.list());   // Catalog → Templates → Movements
-        st.put("poses", Poses.list());   // Catalog → Templates → Poses (2026-12-09)
-        st.put("aspects", Aspects.list());   // Catalog → Templates → Movable aspects
-        st.put("videos", Videos.all());   // Catalog → Videos
-        st.put("generators", Generate.generators());   // what can get a scene's picture or video from a prompt (BG / Images → Generate)
-        st.put("video_qualities", Videos.QUALITIES);
-        st.put("accounts", Accounts.allOut());
+        st.put(Keys.AUDIO, aud);
+        st.put(Keys.IMAGES, imgs);
+        st.put(Keys.IMAGE_TABS, MediaDetails.mediaTabs("images"));   // Catalog → Images, Audios, Videos: the owner's tabs beside "All …"
+        st.put(Keys.AUDIO_TABS, MediaDetails.mediaTabs("audio"));
+        st.put(Keys.VIDEO_TABS, MediaDetails.mediaTabs("videos"));
+        st.put(Keys.MOVEMENTS, Movements.list());   // Catalog → Templates → Movements
+        st.put(Keys.POSES, Poses.list());   // Catalog → Templates → Poses (2026-12-09)
+        st.put(Keys.ASPECTS, Aspects.list());   // Catalog → Templates → Movable aspects
+        st.put(Keys.VIDEOS, Videos.all());   // Catalog → Videos
+        st.put(Keys.GENERATORS, Generate.generators());   // what can get a scene's picture or video from a prompt (BG / Images → Generate)
+        st.put(Keys.VIDEO_QUALITIES, Videos.QUALITIES);
+        st.put(Keys.ACCOUNTS, Accounts.allOut());
         for (AddOns.Platform p : AddOns.platforms()) st.putAll(p.state());   // (YouTube: its Google app)
-        st.put("config", U.obj("watch_folders", s.get("watch_folders"), "ffmpeg_threads", s.get("ffmpeg_threads"),
-                "accept_unknown_source", s.getOrDefault("accept_unknown_source", true), "autosave", s.get("autosave"),
-                "custom_sizes", U.list(s.get("custom_sizes")), "unsaved", (long) StoreChanges.unsaved(), "saved_at", StoreChanges.savedAt(),
-                "inbox", VideoDao.downloads(null).toString(), "user_data", Config.UD.toString(), "app_dir", Config.APP.toString(), "page_version", pageVersion()));
-        U.map(st.get("config")).putAll(AddOnData.config());   // what add-ons add (the script inbox's count)
+        st.put(Keys.CONFIG, U.obj(Keys.WATCH_FOLDERS, s.get(Keys.WATCH_FOLDERS), Keys.FFMPEG_THREADS, s.get(Keys.FFMPEG_THREADS),
+                Keys.ACCEPT_UNKNOWN_SOURCE, s.getOrDefault(Keys.ACCEPT_UNKNOWN_SOURCE, true), Keys.AUTOSAVE, s.get(Keys.AUTOSAVE),
+                Keys.CUSTOM_SIZES, U.list(s.get(Keys.CUSTOM_SIZES)), Keys.UNSAVED, (long) StoreChanges.unsaved(), Keys.SAVED_AT, StoreChanges.savedAt(),
+                Keys.INBOX, VideoDao.downloads(null).toString(), Keys.USER_DATA, Config.UD.toString(), Keys.APP_DIR, Config.APP.toString(), Keys.PAGE_VERSION, pageVersion()));
+        U.map(st.get(Keys.CONFIG)).putAll(AddOnData.config());   // what add-ons add (the script inbox's count)
         return st;
     }
 
@@ -158,31 +159,31 @@ public final class ApiState {
     static Map<String, Object> outline(String sinceText) {
         long rev = StoreChanges.REV.get(), since;
         try { since = sinceText == null ? 0 : Long.parseLong(sinceText); } catch (NumberFormatException e) { since = 0; }
-        if (since == rev) return U.obj("same", true, "rev", rev);
+        if (since == rev) return U.obj(Keys.SAME, true, Keys.REV, rev);
         boolean full = since < StoreChanges.START || since > rev || since < StoreChanges.globalRev();
         Map<String, Object> st = baseState();
         List<Object> ids = new ArrayList<>(), out = new ArrayList<>();
         for (Map<String, Object> r : reelsNewestFirst()) {
-            ids.add(r.get("id"));
+            ids.add(r.get(Keys.ID));
             if (full || StoreChanges.reelRev(r) > since) out.add(Model.reelLight(r));
         }
-        st.put("rev", rev);
-        st.put("full", full);
-        st.put("reel_ids", ids);
-        st.put("reels", out);
-        st.put("ideas", Ideas.light());
+        st.put(Keys.REV, rev);
+        st.put(Keys.FULL, full);
+        st.put(Keys.REEL_IDS, ids);
+        st.put(Keys.REELS, out);
+        st.put(Keys.IDEAS, Ideas.light());
         return st;
     }
 
     /** A file saved from a search keeps the words searched (body.q) as an alias, so searching them again finds it. */
     public static Resp withAlias(Resp r, String key, Map<String, Map<String, Object>> all, Map<String, Object> body) {
-        if (r == null || r.status() != 200 || U.str(body, "q").isBlank()) return r;
+        if (r == null || r.status() != 200 || U.str(body, Keys.Q).isBlank()) return r;
         Map<String, Object> out = U.map(U.map(r.body()).get(key));
         synchronized (Store.LOCK) {
-            Map<String, Object> e = all.get(U.str(out, "id"));
-            if (e == null || !MediaDetails.addAlias(e, U.str(body, "q"))) return r;
+            Map<String, Object> e = all.get(U.str(out, Keys.ID));
+            if (e == null || !MediaDetails.addAlias(e, U.str(body, Keys.Q))) return r;
             if (key.equals("image")) MediaStore.saveImageAndIndex(e); else if (key.equals("audio")) MediaStore.saveAudio(e); else Videos.save(e);
-            out.put("aliases", e.get("aliases"));
+            out.put(Keys.ALIASES, e.get(Keys.ALIASES));
         }
         return r;
     }

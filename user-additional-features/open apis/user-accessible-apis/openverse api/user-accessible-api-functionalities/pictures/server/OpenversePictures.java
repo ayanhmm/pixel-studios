@@ -1,5 +1,7 @@
 package pixelstudios.addons.openapis.openverse.pictures;
 
+import pixelstudios.addons.openapis.api.OpenApiKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.openapis.openverse.Openverse;
@@ -32,23 +34,23 @@ final class OpenversePictures {
 
     /** One picture result as the page sees it. */
     static Map<String, Object> imageOut(Map<String, Object> x) {
-        String lic = U.str(x, "license");
-        return U.obj("id", U.str(x, "id"), "title", U.str(x, "title").isBlank() ? "Untitled" : U.str(x, "title"), "creator", U.str(x, "creator"),
-                "creator_url", U.webUrl(x.get("creator_url")), "license", lic, "license_version", U.str(x, "license_version"), "license_url", U.webUrl(x.get("license_url")),
-                "landing", U.webUrl(x.get("foreign_landing_url")), "url", U.str(x, "url"), "thumb", U.str(x, "thumbnail").isBlank() ? U.str(x, "url") : U.str(x, "thumbnail"),
-                "width", U.number(x.get("width")), "height", U.number(x.get("height")), "filetype", U.str(x, "filetype"), "category", U.str(x, "category"), "source", U.str(x, "source"),
-                "attribution", U.str(x, "attribution"), "tags", Openverse.tagsOf(x), "safe", Openverse.safe(lic), "warning", Openverse.warning(lic));
+        String lic = U.str(x, OpenApiKeys.LICENSE);
+        return U.obj(Keys.ID, U.str(x, Keys.ID), Keys.TITLE, U.str(x, Keys.TITLE).isBlank() ? "Untitled" : U.str(x, Keys.TITLE), OpenApiKeys.CREATOR, U.str(x, OpenApiKeys.CREATOR),
+                OpenApiKeys.CREATOR_URL, U.webUrl(x.get(OpenApiKeys.CREATOR_URL)), OpenApiKeys.LICENSE, lic, OpenApiKeys.LICENSE_VERSION, U.str(x, OpenApiKeys.LICENSE_VERSION), OpenApiKeys.LICENSE_URL, U.webUrl(x.get(OpenApiKeys.LICENSE_URL)),
+                OpenApiKeys.LANDING, U.webUrl(x.get(OpenApiKeys.FOREIGN_LANDING_URL)), Keys.URL, U.str(x, Keys.URL), Keys.THUMB, U.str(x, Keys.THUMBNAIL).isBlank() ? U.str(x, Keys.URL) : U.str(x, Keys.THUMBNAIL),
+                Keys.WIDTH, U.number(x.get(Keys.WIDTH)), Keys.HEIGHT, U.number(x.get(Keys.HEIGHT)), OpenApiKeys.FILETYPE, U.str(x, OpenApiKeys.FILETYPE), Keys.CATEGORY, U.str(x, Keys.CATEGORY), Keys.SOURCE, U.str(x, Keys.SOURCE),
+                OpenApiKeys.ATTRIBUTION, U.str(x, OpenApiKeys.ATTRIBUTION), Keys.TAGS, Openverse.tagsOf(x), OpenApiKeys.SAFE, Openverse.safe(lic), Keys.WARNING, Openverse.warning(lic));
     }
 
     static Resp imageSearch(Map<String, String> q) {
-        String words = q.getOrDefault("q", "").strip();
+        String words = q.getOrDefault(Keys.Q, "").strip();
         if (words.isEmpty() || words.length() > 200) return Resp.err(400, "Type what to search for.");
         if (Openverse.api().isEmpty()) return Resp.err(400, "openverseApi isn't set in settings.txt.");
         StringBuilder url = new StringBuilder(Openverse.api()).append("/images/?q=").append(Net.enc(words)).append("&page_size=20&mature=false");
-        if (!"1".equals(q.get("all"))) url.append("&license=cc0,pdm,by");
-        if (List.of("photograph", "illustration", "digitized_artwork").contains(q.getOrDefault("category", ""))) url.append("&category=").append(q.get("category"));
-        if (List.of("tall", "wide", "square").contains(q.getOrDefault("aspect_ratio", ""))) url.append("&aspect_ratio=").append(q.get("aspect_ratio"));
-        if (List.of("small", "medium", "large").contains(q.getOrDefault("size", ""))) url.append("&size=").append(q.get("size"));
+        if (!"1".equals(q.get(Keys.ALL))) url.append("&license=cc0,pdm,by");
+        if (List.of("photograph", "illustration", "digitized_artwork").contains(q.getOrDefault(Keys.CATEGORY, ""))) url.append("&category=").append(q.get(Keys.CATEGORY));
+        if (List.of("tall", "wide", "square").contains(q.getOrDefault(OpenApiKeys.ASPECT_RATIO, ""))) url.append("&aspect_ratio=").append(q.get(OpenApiKeys.ASPECT_RATIO));
+        if (List.of("small", "medium", "large").contains(q.getOrDefault(Keys.SIZE, ""))) url.append("&size=").append(q.get(Keys.SIZE));
         String bad = Openverse.common(q, url);
         if (bad != null) return Resp.err(400, bad);
         int page = Openverse.page(q);
@@ -56,13 +58,13 @@ final class OpenversePictures {
         try {
             Map<String, Object> d = Openverse.getJson(url.toString());
             List<Object> res = new ArrayList<>();
-            for (Map<String, Object> x : U.maps(d.get("results"))) res.add(imageOut(x));
+            for (Map<String, Object> x : U.maps(d.get(Keys.RESULTS))) res.add(imageOut(x));
             // no background (for props): marked from the file type and the checks kept; transparent=1 looks at the rest and keeps only those
-            boolean bare = "1".equals(q.get("transparent"));
-            Transparency.mark(res, (x) -> new Transparency.Item("openverse:" + U.str(x, "id"), U.truthy(x, "filetype") ? U.str(x, "filetype") : U.str(x, "url").replaceAll("^.*\\.", ""), U.str(x, "thumb"), U.str(x, "url")), bare);
+            boolean bare = "1".equals(q.get(Keys.TRANSPARENT));
+            Transparency.mark(res, (x) -> new Transparency.Item("openverse:" + U.str(x, Keys.ID), U.truthy(x, OpenApiKeys.FILETYPE) ? U.str(x, OpenApiKeys.FILETYPE) : U.str(x, Keys.URL).replaceAll("^.*\\.", ""), U.str(x, Keys.THUMB), U.str(x, Keys.URL)), bare);
             int left = 0;
-            if (bare) { int before = res.size(); res.removeIf((o) -> !Boolean.TRUE.equals(U.map(o).get("transparent"))); left = before - res.size(); }
-            return Resp.ok(U.obj("results", res, "count", d.get("result_count"), "page", (long) page, "pages", d.get("page_count"), "hidden", (long) left));
+            if (bare) { int before = res.size(); res.removeIf((o) -> !Boolean.TRUE.equals(U.map(o).get(Keys.TRANSPARENT))); left = before - res.size(); }
+            return Resp.ok(U.obj(Keys.RESULTS, res, Keys.COUNT, d.get(OpenApiKeys.RESULT_COUNT), OpenApiKeys.PAGE, (long) page, OpenApiKeys.PAGES, d.get(OpenApiKeys.PAGE_COUNT), Keys.HIDDEN, (long) left));
         } catch (Net.PubError | RuntimeException e) {
             return Resp.err(502, "Couldn't search Openverse: " + e.getMessage());
         }
@@ -70,22 +72,22 @@ final class OpenversePictures {
 
     /** Saves a picture into Catalog → Images with its licence, creator and credit, tagged openverse. */
     static Resp imageSave(Map<String, Object> body) {
-        String id = U.str(body, "id");
+        String id = U.str(body, Keys.ID);
         if (!id.matches("[0-9a-fA-F-]{8,64}")) return Resp.err(400, "Pick a result to save.");
-        List<Object> tags = MediaDetails.tags(body.get("tags"));
+        List<Object> tags = MediaDetails.tags(body.get(Keys.TAGS));
         if (tags == null) return Resp.err(400, MediaDetails.TAGS_ERROR);
         synchronized (Store.LOCK) {
             for (Map<String, Object> x : Store.IMAGES.values())
-                if (U.str(x, "openverse_id").equals(id)) return Resp.ok(U.obj("image", Library.imageOut(x), "existing", true));
+                if (U.str(x, OpenApiKeys.OPENVERSE_ID).equals(id)) return Resp.ok(U.obj(Keys.IMAGE, Library.imageOut(x), OpenApiKeys.EXISTING, true));
         }
         Path tmp = null;
         try {
             Map<String, Object> o = imageOut(Openverse.getJson(Openverse.api() + "/images/" + id + "/"));   // its details from Openverse itself
-            if (!U.truthy(o, "safe") && !U.truthy(body, "allow"))
-                return Resp.err(400, "Its licence (" + U.str(o, "license").toUpperCase(Locale.ROOT) + ") has limits: " + U.str(o, "warning") + " Save it anyway only if you've checked it's fine for this use.");
-            String src = U.str(o, "url");
+            if (!U.truthy(o, OpenApiKeys.SAFE) && !U.truthy(body, Keys.ALLOW))
+                return Resp.err(400, "Its licence (" + U.str(o, OpenApiKeys.LICENSE).toUpperCase(Locale.ROOT) + ") has limits: " + U.str(o, Keys.WARNING) + " Save it anyway only if you've checked it's fine for this use.");
+            String src = U.str(o, Keys.URL);
             if (!src.startsWith("https://") && !src.startsWith("http://")) return Resp.err(400, "Openverse has no file for this one.");
-            String ft = U.str(o, "filetype").toLowerCase(Locale.ROOT);
+            String ft = U.str(o, OpenApiKeys.FILETYPE).toLowerCase(Locale.ROOT);
             if (ft.isEmpty()) ft = src.replaceFirst("[?#].*", "").replaceFirst(".*\\.", "").toLowerCase(Locale.ROOT);
             boolean svg = ft.equals("svg");
             String ext = svg ? ".svg" : switch (ft) { case "png" -> ".png"; case "jpg", "jpeg" -> ".jpg"; case "webp" -> ".webp"; case "gif" -> ".gif"; default -> ""; };
@@ -96,16 +98,16 @@ final class OpenversePictures {
             long limit = svg ? Images.SVG_MAX : 25L * 1024 * 1024;
             Net.copyCapped(r.body(), tmp, limit, "over " + (limit / 1_000_000) + " MB");
             synchronized (Store.LOCK) {
-                String name = U.str(o, "title").length() > 80 ? U.str(o, "title").substring(0, 80) : U.str(o, "title");
+                String name = U.str(o, Keys.TITLE).length() > 80 ? U.str(o, Keys.TITLE).substring(0, 80) : U.str(o, Keys.TITLE);
                 String saved = svg ? Images.saveSvg(CatalogDao.libraryPictures(), Files.readString(tmp), name) : Images.save(tmp, "x" + ext, "library", name, 2048);
                 Map<String, Object> img = MediaStore.addImage(name, saved, "openverse", tags);
                 for (String k : List.of("license", "license_url", "creator", "landing")) img.put(k, o.get(k));
-                img.put("license_name", U.str(o, "license").toUpperCase(Locale.ROOT) + (U.str(o, "license_version").isEmpty() ? "" : " " + U.str(o, "license_version")));
-                img.put("credit", U.str(o, "attribution"));
-                img.put("openverse_id", id);
-                if (!U.truthy(o, "safe")) img.put("license_warning", U.str(o, "warning"));
+                img.put(OpenApiKeys.LICENSE_NAME, U.str(o, OpenApiKeys.LICENSE).toUpperCase(Locale.ROOT) + (U.str(o, OpenApiKeys.LICENSE_VERSION).isEmpty() ? "" : " " + U.str(o, OpenApiKeys.LICENSE_VERSION)));
+                img.put(Keys.CREDIT, U.str(o, OpenApiKeys.ATTRIBUTION));
+                img.put(OpenApiKeys.OPENVERSE_ID, id);
+                if (!U.truthy(o, OpenApiKeys.SAFE)) img.put(OpenApiKeys.LICENSE_WARNING, U.str(o, Keys.WARNING));
                 MediaStore.saveImageAndIndex(img);
-                return Resp.ok(U.obj("image", Library.imageOut(img), "existing", false));
+                return Resp.ok(U.obj(Keys.IMAGE, Library.imageOut(img), OpenApiKeys.EXISTING, false));
             }
         } catch (Net.PubError | IOException | InterruptedException | RuntimeException e) {
             return Resp.saveFailed(e, "Openverse");

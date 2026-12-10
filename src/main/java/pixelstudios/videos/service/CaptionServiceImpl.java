@@ -1,5 +1,6 @@
 package pixelstudios.videos.service;
 
+import pixelstudios.util.Keys;
 import pixelstudios.store.SiteData;
 import pixelstudios.util.FileTypes;
 import pixelstudios.http.Resp;
@@ -19,37 +20,37 @@ import pixelstudios.videos.api.CaptionService;
 public final class CaptionServiceImpl implements CaptionService {
     /** (code review 2026-12-02 #8) into Recently deleted. */
     @Override public Resp remove(Map<String, Object> reel) {
-        Map<String, Object> cap = U.map(reel.get("captioned"));
-        if (U.truthy(cap, "file")) Bin.put("file", "Captioned version of “" + U.str(reel, "title") + "”", List.of(Config.UD.resolve(U.str(cap, "file"))), U.obj("reel", U.str(reel, "id")));
-        reel.remove("captioned");
+        Map<String, Object> cap = U.map(reel.get(Keys.CAPTIONED));
+        if (U.truthy(cap, Keys.FILE)) Bin.put(Keys.FILE, "Captioned version of “" + U.str(reel, Keys.TITLE) + "”", List.of(Config.UD.resolve(U.str(cap, Keys.FILE))), U.obj(Keys.REEL, U.str(reel, Keys.ID)));
+        reel.remove(Keys.CAPTIONED);
         StoreSaves.saveReel(reel);
         return Resp.ok(Model.reelOut(reel));
     }
 
     @Override public Resp upload(Map<String, Object> reel, Path upload, String filename) throws IOException {
-        Map<String, Object> cap = U.map(reel.get("captioned"));
+        Map<String, Object> cap = U.map(reel.get(Keys.CAPTIONED));
         String ext = FileTypes.ext(Path.of(filename));
         if (upload == null || !FileTypes.VIDEO_EXT.contains(ext)) return Resp.err(400, "Choose a video file.");
-        Captions.attachCaptioned(reel, upload, U.str(cap, "site"), ext);
+        Captions.attachCaptioned(reel, upload, U.str(cap, Keys.SITE), ext);
         return Resp.ok(Model.reelOut(reel));
     }
 
     @Override public Resp set(Map<String, Object> reel, Map<String, Object> body) {
-        Map<String, Object> cap = U.map(reel.get("captioned"));
-        if (body.containsKey("use")) {
-            if (!U.truthy(cap, "file")) return Resp.err(400, "There's no captioned version yet.");
-            cap.put("use", U.truthy(body, "use"));
+        Map<String, Object> cap = U.map(reel.get(Keys.CAPTIONED));
+        if (body.containsKey(Keys.USE)) {
+            if (!U.truthy(cap, Keys.FILE)) return Resp.err(400, "There's no captioned version yet.");
+            cap.put(Keys.USE, U.truthy(body, Keys.USE));
         } else {
-            String site = U.str(body, "site");
+            String site = U.str(body, Keys.SITE);
             if (Captions.captionsOff(reel)) return Resp.err(400, "This video is set to no captions. Choose a caption site for it first.");
             Map<String, Object> s = SiteData.allSites().get(site);
             if (s == null || !Config.siteKind(s).equals("captions")) return Resp.err(400, "Pick a site from Connections → Captions.");
-            if (!U.truthy(reel, "final")) return Resp.err(400, "Build the video first: the caption site needs the finished video.");
-            cap.put("site", site);
-            cap.put("status", "waiting");
-            cap.put("since", U.now());
+            if (!U.truthy(reel, Keys.FINAL)) return Resp.err(400, "Build the video first: the caption site needs the finished video.");
+            cap.put(Keys.SITE, site);
+            cap.put(Keys.STATUS, "waiting");
+            cap.put(Keys.SINCE, U.now());
         }
-        reel.put("captioned", cap);
+        reel.put(Keys.CAPTIONED, cap);
         StoreSaves.saveReel(reel);
         return Resp.ok(Model.reelOut(reel));
     }

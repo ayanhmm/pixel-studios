@@ -1,5 +1,7 @@
 package pixelstudios.imports;
 
+import pixelstudios.imports.api.ImportKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.scenes.Overlaps;
 import pixelstudios.scenes.Scenes;
 import pixelstudios.store.Store;
@@ -20,10 +22,10 @@ final class ImportSceneSteps {
     // ---- the scenes
 
     static void scenes(ImportRun.Run imp) {
-        if (imp.doc.get("scenes") == null) { imp.summary.put("scenes_new", 0L); imp.summary.put("scenes_updated", 0L); return; }
-        if (!(imp.doc.get("scenes") instanceof List)) { imp.note("scenes", "scenes", "scenes must be a list: left out."); return; }
-        List<Object> list = new ArrayList<>(U.list(imp.doc.get("scenes")));
-        List<Map<String, Object>> have = new ArrayList<>(U.maps(imp.reel.get("clips")));
+        if (imp.doc.get(Keys.SCENES) == null) { imp.summary.put(ImportKeys.SCENES_NEW, 0L); imp.summary.put(ImportKeys.SCENES_UPDATED, 0L); return; }
+        if (!(imp.doc.get(Keys.SCENES) instanceof List)) { imp.note("scenes", "scenes", "scenes must be a list: left out."); return; }
+        List<Object> list = new ArrayList<>(U.list(imp.doc.get(Keys.SCENES)));
+        List<Map<String, Object>> have = new ArrayList<>(U.maps(imp.reel.get(Keys.CLIPS)));
         // (code review 2026-12-02 #20h) at most MAX_SCENES in the video: appending counts the scenes it has; a list cut
         // short never removes the video's scenes past it
         int room = imp.mode.equals("update") ? Scenes.MAX_SCENES : Math.max(0, Scenes.MAX_SCENES - have.size());
@@ -33,43 +35,43 @@ final class ImportSceneSteps {
             imp.removeExtra = false;
         }
         Set<String> haveIds = new HashSet<>(), named = new HashSet<>();
-        for (Map<String, Object> c : have) haveIds.add(U.str(c, "id"));
-        for (Object o : list) if (o instanceof Map<?, ?> m && haveIds.contains(String.valueOf(m.get("id")))) named.add(String.valueOf(m.get("id")));
+        for (Map<String, Object> c : have) haveIds.add(U.str(c, Keys.ID));
+        for (Object o : list) if (o instanceof Map<?, ?> m && haveIds.contains(String.valueOf(m.get(Keys.ID)))) named.add(String.valueOf(m.get(Keys.ID)));
         List<Map<String, Object>> pool = new ArrayList<>();   // the video's scenes no scene of the document names, in order
-        if (imp.mode.equals("update")) for (Map<String, Object> c : have) if (!named.contains(U.str(c, "id"))) pool.add(c);
+        if (imp.mode.equals("update")) for (Map<String, Object> c : have) if (!named.contains(U.str(c, Keys.ID))) pool.add(c);
         List<String> order = new ArrayList<>();
         Set<String> used = new HashSet<>();   // (code review 2026-12-02 #20a) a video scene named by two of the file's scenes
         int fresh = 0, updated = 0;
         for (int i = 0; i < list.size(); i++) {
             String where = "scenes[" + i + "]", label = "scene " + (i + 1);
             Object o = list.get(i);
-            Map<String, Object> s = o instanceof String str ? U.obj("prompt", str) : o instanceof Map<?, ?> m ? new LinkedHashMap<>(U.map(m)) : null;
+            Map<String, Object> s = o instanceof String str ? U.obj(Keys.PROMPT, str) : o instanceof Map<?, ?> m ? new LinkedHashMap<>(U.map(m)) : null;
             if (s == null) { imp.note(where, label, "A scene must be an object (or the idea as text): left out."); continue; }
             for (var a : Import.SCENE_ALIASES.entrySet()) if (s.containsKey(a.getKey()) && !s.containsKey(a.getValue())) s.put(a.getValue(), s.remove(a.getKey()));
-            if (imp.mode.equals("update") && U.truthy(s, "id") && !used.add(U.str(s, "id"))) {
-                imp.note(where + ".id", label, "Scene “" + U.str(s, "id") + "” is named twice in this file: this one is put in the next scene in order (or added).");
-                s.remove("id");
+            if (imp.mode.equals("update") && U.truthy(s, Keys.ID) && !used.add(U.str(s, Keys.ID))) {
+                imp.note(where + ".id", label, "Scene “" + U.str(s, Keys.ID) + "” is named twice in this file: this one is put in the next scene in order (or added).");
+                s.remove(Keys.ID);
             }
             Map<String, Object> target = sceneTarget(imp, s, where, label, have, haveIds, pool);
-            if (target != null) used.add(U.str(target, "id"));
+            if (target != null) used.add(U.str(target, Keys.ID));
             Map<String, Object> body = sceneBody(imp, s, where, label, target);
             String cid;
-            if (target != null) { cid = U.str(target, "id"); updated++; }
+            if (target != null) { cid = U.str(target, Keys.ID); updated++; }
             else {
                 fresh++;
                 if (!imp.apply) { order.add("new"); continue; }
                 Map<String, Object> made = ImportRun.Run.answer(imp.call("POST", new LinkedHashMap<>(), "reels", imp.rid, "clips"));
                 if (made == null) continue;
-                cid = U.str(made, "id");
+                cid = U.str(made, Keys.ID);
             }
             order.add(cid);
             if (imp.apply) { ImportFileSteps.linkImages(imp); ImportSoundSteps.linkOthers(imp); if (!body.isEmpty()) imp.call("POST", body, "reels", imp.rid, "clips", cid); }
         }
         if (!imp.apply) { ImportFileSteps.linkImages(imp); ImportSoundSteps.linkOthers(imp); }
         List<String> extra = new ArrayList<>();
-        if (imp.mode.equals("update")) for (Map<String, Object> c : pool) extra.add(U.str(c, "id"));
-        imp.summary.put("scenes_new", (long) fresh);
-        imp.summary.put("scenes_updated", (long) updated);
+        if (imp.mode.equals("update")) for (Map<String, Object> c : pool) extra.add(U.str(c, Keys.ID));
+        imp.summary.put(ImportKeys.SCENES_NEW, (long) fresh);
+        imp.summary.put(ImportKeys.SCENES_UPDATED, (long) updated);
         imp.summary.put(imp.removeExtra ? "scenes_removed" : "scenes_kept", (long) extra.size());
         if (imp.apply) finishScenes(imp, order, extra);
     }
@@ -78,11 +80,11 @@ final class ImportSceneSteps {
      *  names; null for a new scene. Appending, its id is dropped. */
     static Map<String, Object> sceneTarget(ImportRun.Run imp, Map<String, Object> s, String where, String label, List<Map<String, Object>> have, Set<String> haveIds, List<Map<String, Object>> pool) {
         if (!imp.mode.equals("update")) {
-            if (U.truthy(s, "id")) s.remove("id");
+            if (U.truthy(s, Keys.ID)) s.remove(Keys.ID);
             return null;
         }
-        String id = U.str(s, "id");
-        if (!id.isEmpty() && haveIds.contains(id)) return have.stream().filter(c -> U.str(c, "id").equals(id)).findFirst().orElse(null);
+        String id = U.str(s, Keys.ID);
+        if (!id.isEmpty() && haveIds.contains(id)) return have.stream().filter(c -> U.str(c, Keys.ID).equals(id)).findFirst().orElse(null);
         if (!id.isEmpty()) imp.note(where + ".id", label, "No scene “" + id + "” in this video: it's put in the next scene in order (or added).");
         return pool.isEmpty() ? null : pool.remove(0);
     }
@@ -94,9 +96,9 @@ final class ImportSceneSteps {
         if (imp.mode.equals("update")) {
             List<String> o = new ArrayList<>(order);
             if (!imp.removeExtra) o.addAll(extra);
-            for (Map<String, Object> c : U.maps(imp.reel.get("clips"))) if (!o.contains(U.str(c, "id"))) o.add(U.str(c, "id"));
-            o.removeIf(id -> U.maps(imp.reel.get("clips")).stream().noneMatch(c -> U.str(c, "id").equals(id)));
-            imp.call("POST", U.obj("clip_ids", new ArrayList<Object>(o)), "reels", imp.rid, "order");
+            for (Map<String, Object> c : U.maps(imp.reel.get(Keys.CLIPS))) if (!o.contains(U.str(c, Keys.ID))) o.add(U.str(c, Keys.ID));
+            o.removeIf(id -> U.maps(imp.reel.get(Keys.CLIPS)).stream().noneMatch(c -> U.str(c, Keys.ID).equals(id)));
+            imp.call("POST", U.obj(Keys.CLIP_IDS, new ArrayList<Object>(o)), "reels", imp.rid, "order");
         }
     }
 
@@ -121,47 +123,47 @@ final class ImportSceneSteps {
     /** Characters (and things placed by hand) that would overlap (2026-12-01, Overlaps): an issue each, to move them
      *  apart (the default), make both smaller, or keep as is. The fix goes into the scene's own layers. */
     static void sceneOverlaps(ImportRun.Run imp, Map<String, Object> b, String where, String label, Map<String, Object> target) {
-        Map<String, Object> images = b.get("images") instanceof Map ? U.map(b.get("images")) : target != null ? U.map(target.get("images")) : U.obj();
-        if (U.list(images.get("characters")).size() + U.list(images.get("things")).size() < 2) return;
-        String tid = b.containsKey("template") ? U.str(b, "template") : target != null && U.truthy(target, "template") ? U.str(target, "template") : U.truthy(imp.reel, "template") ? U.str(imp.reel, "template") : U.str(imp.project, "template");
+        Map<String, Object> images = b.get(Keys.IMAGES) instanceof Map ? U.map(b.get(Keys.IMAGES)) : target != null ? U.map(target.get(Keys.IMAGES)) : U.obj();
+        if (U.list(images.get(Keys.CHARACTERS)).size() + U.list(images.get(Keys.THINGS)).size() < 2) return;
+        String tid = b.containsKey(Keys.TEMPLATE) ? U.str(b, Keys.TEMPLATE) : target != null && U.truthy(target, Keys.TEMPLATE) ? U.str(target, Keys.TEMPLATE) : U.truthy(imp.reel, Keys.TEMPLATE) ? U.str(imp.reel, Keys.TEMPLATE) : U.str(imp.project, Keys.TEMPLATE);
         Map<String, Object> t0 = Templates.rawTemplate(TemplateNeeds.resolve(tid) == null ? tid : TemplateNeeds.resolve(tid));
         if (t0 == null) return;
-        Map<String, Object> tpl = new LinkedHashMap<>(t0), slots = new LinkedHashMap<>(U.map(t0.get("slots")));
-        Map<String, Object> ov = b.containsKey("overrides") ? U.map(b.get("overrides")) : target != null ? U.map(target.get("overrides")) : U.obj();
+        Map<String, Object> tpl = new LinkedHashMap<>(t0), slots = new LinkedHashMap<>(U.map(t0.get(Keys.SLOTS)));
+        Map<String, Object> ov = b.containsKey(Keys.OVERRIDES) ? U.map(b.get(Keys.OVERRIDES)) : target != null ? U.map(target.get(Keys.OVERRIDES)) : U.obj();
         slots.putAll(ov);
-        tpl.put("slots", slots);
-        Object cast = b.containsKey("cast") ? b.get("cast") : target != null ? target.get("cast") : null;
+        tpl.put(Keys.SLOTS, slots);
+        Object cast = b.containsKey(Keys.CAST) ? b.get(Keys.CAST) : target != null ? target.get(Keys.CAST) : null;
         List<Map<String, Object>> found = Overlaps.check(imp.reel, tpl, cast instanceof Map ? U.map(cast) : null, images, imp.newPics);
         int k = 0;
         for (Map<String, Object> o : found) {
-            String a = U.str(o, "a"), c = U.str(o, "b");
-            Map<String, Object> apart = U.map(o.get("apart")), smaller = U.map(o.get("smaller"));
+            String a = U.str(o, Keys.A), c = U.str(o, Keys.B);
+            Map<String, Object> apart = U.map(o.get(Keys.APART)), smaller = U.map(o.get(Keys.SMALLER));
             String chosen = imp.issue(where + ".overlap[" + k++ + "]", label + " → " + a + " and " + c,
-                    a + " (" + U.str(o, "a_name") + ") overlaps " + c + " (" + U.str(o, "b_name") + ") by " + o.get("across") + "% of the frame's width"
+                    a + " (" + U.str(o, Keys.A_NAME) + ") overlaps " + c + " (" + U.str(o, Keys.B_NAME) + ") by " + o.get(Keys.ACROSS) + "% of the frame's width"
                             + " (estimated from where the template and layers put them and how much of each picture is drawn; a rigged one as far as its moving parts reach)."
                             + " If it's meant (a crowd, a thing held), keep it and mark it overlap_ok on its cast member or layer.",
                     apart.isEmpty() ? "smaller" : "apart",
                     "apart", apart.isEmpty() ? "Move them apart (no room in the frame: both would stand partly outside it, so it does nothing)" : "Move them apart (" + a + " to x " + apart.get(a) + ", " + c + " to x " + apart.get(c) + ")",
                     "smaller", "Make both smaller (size " + smaller.get(a) + " and " + smaller.get(c) + ")", "keep", "Keep as is");
             if (chosen.equals("keep") || chosen.equals("apart") && apart.isEmpty()) continue;
-            Map<String, Object> img = b.get("images") instanceof Map ? U.map(b.get("images")) : new LinkedHashMap<>(images);
-            Map<String, Object> layers = new LinkedHashMap<>(U.map(img.get("layers")));
+            Map<String, Object> img = b.get(Keys.IMAGES) instanceof Map ? U.map(b.get(Keys.IMAGES)) : new LinkedHashMap<>(images);
+            Map<String, Object> layers = new LinkedHashMap<>(U.map(img.get(Keys.LAYERS)));
             for (String key : List.of(a, c)) {
                 Map<String, Object> l = new LinkedHashMap<>(U.map(layers.get(key)));
-                if (chosen.equals("apart")) l.put("x", apart.get(key)); else l.put("size", smaller.get(key));
+                if (chosen.equals("apart")) l.put(Keys.X, apart.get(key)); else l.put(Keys.SIZE, smaller.get(key));
                 layers.put(key, l);
             }
-            img.put("layers", layers);
-            b.put("images", img);
+            img.put(Keys.LAYERS, layers);
+            b.put(Keys.IMAGES, img);
         }
     }
 
     /** Its name, prompt and description (cut to fit), and its narration, length and the other scene settings. */
     static void sceneTexts(ImportRun.Run imp, Map<String, Object> s, Map<String, Object> b, String where, String label) {
-        if (s.containsKey("name")) {
-            String n = U.str(s, "name").strip();
+        if (s.containsKey(Keys.NAME)) {
+            String n = U.str(s, Keys.NAME).strip();
             if (n.length() > Scenes.MAX_NAME) imp.note(where + ".name", label, "A scene's name is at most " + Scenes.MAX_NAME + " characters: cut to " + Scenes.MAX_NAME + ".");
-            b.put("name", n.length() > Scenes.MAX_NAME ? U.head(n, Scenes.MAX_NAME) : n);
+            b.put(Keys.NAME, n.length() > Scenes.MAX_NAME ? U.head(n, Scenes.MAX_NAME) : n);
         }
         for (String[] t : new String[][]{{"prompt", "" + Scenes.MAX_PROMPT}, {"description", "" + Scenes.MAX_DESCRIPTION}}) if (s.containsKey(t[0])) {
             Object v = s.get(t[0]);
@@ -180,31 +182,31 @@ final class ImportSceneSteps {
 
     /** Its template (a near name to choose), its slots' blocks (overrides) and its template settings. */
     static void sceneTemplate(ImportRun.Run imp, Map<String, Object> s, Map<String, Object> b, String where, String label, Map<String, Object> target) {
-        if (s.containsKey("template")) {
-            Object v = s.get("template");
+        if (s.containsKey(Keys.TEMPLATE)) {
+            Object v = s.get(Keys.TEMPLATE);
             if (v != null && !"".equals(v) && TemplateNeeds.resolve(v) == null) {
                 String c = imp.templateIssue(where + ".template", label + " → template", "No template called “" + v + "”.", String.valueOf(v), "Leave it out (the video's template)");
-                if (c.startsWith("use:")) b.put("template", c.substring(4));
-            } else b.put("template", v);
+                if (c.startsWith("use:")) b.put(Keys.TEMPLATE, c.substring(4));
+            } else b.put(Keys.TEMPLATE, v);
         }
-        if (s.containsKey("overrides")) {
-            Object v = s.get("overrides");
+        if (s.containsKey(Keys.OVERRIDES)) {
+            Object v = s.get(Keys.OVERRIDES);
             if (v != null && !(v instanceof Map)) imp.note(where + ".overrides", label + " → overrides", "overrides must be {slot: block}: left out.");
             else {
                 Map<String, Object> o = new LinkedHashMap<>();
                 for (var e : U.map(v).entrySet()) {
-                    String bad = TemplateScene.sceneError(U.obj("overrides", U.obj(e.getKey(), e.getValue())));
+                    String bad = TemplateScene.sceneError(U.obj(Keys.OVERRIDES, U.obj(e.getKey(), e.getValue())));
                     if (bad != null) imp.note(where + ".overrides." + e.getKey(), label + " → " + e.getKey(), bad + ": left out.");
                     else o.put(e.getKey(), e.getValue());
                 }
-                b.put("overrides", v == null ? null : o);
+                b.put(Keys.OVERRIDES, v == null ? null : o);
             }
         }
-        if (s.containsKey("template_settings")) {
+        if (s.containsKey(Keys.TEMPLATE_SETTINGS)) {
             // (code review 2026-12-02 #21) a picture setting that isn't the video's or project's own: add it, or leave the
             // setting out; one being added is left out of the check (it's the video's by the time the scene is saved)
             Map<String, Object> ts = new LinkedHashMap<>(), chk = new LinkedHashMap<>();
-            for (var e : U.map(s.get("template_settings")).entrySet()) {
+            for (var e : U.map(s.get(Keys.TEMPLATE_SETTINGS)).entrySet()) {
                 Map<String, Object> vals = new LinkedHashMap<>(U.map(e.getValue())), cv = new LinkedHashMap<>(vals);
                 for (String k : new ArrayList<>(vals.keySet())) {
                     String pic = String.valueOf(vals.get(k));
@@ -218,12 +220,12 @@ final class ImportSceneSteps {
                 ts.put(e.getKey(), vals);
                 chk.put(e.getKey(), cv);
             }
-            if (s.get("template_settings") instanceof Map) s.put("template_settings", ts);
+            if (s.get(Keys.TEMPLATE_SETTINGS) instanceof Map) s.put(Keys.TEMPLATE_SETTINGS, ts);
             Map<String, Object> probe = new LinkedHashMap<>(b);
-            probe.put("template_settings", s.get("template_settings") instanceof Map ? chk : s.get("template_settings"));
+            probe.put(Keys.TEMPLATE_SETTINGS, s.get(Keys.TEMPLATE_SETTINGS) instanceof Map ? chk : s.get(Keys.TEMPLATE_SETTINGS));
             String bad = TemplateLayerChecks.tweaksError(imp.view, target == null ? new LinkedHashMap<>() : target, probe);
             if (bad != null) imp.note(where + ".template_settings", label + " → template_settings", bad + ": left out.");
-            else b.put("template_settings", s.get("template_settings"));
+            else b.put(Keys.TEMPLATE_SETTINGS, s.get(Keys.TEMPLATE_SETTINGS));
         }
     }
 }

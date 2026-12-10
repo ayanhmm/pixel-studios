@@ -1,5 +1,8 @@
 package pixelstudios.videos;
 
+import pixelstudios.store.StudioSettings;
+import pixelstudios.util.Keys;
+import pixelstudios.videos.api.VideoKeys;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.store.dao.VideoDao;
 import pixelstudios.util.Probe;
@@ -7,7 +10,6 @@ import pixelstudios.store.SiteData;
 import pixelstudios.store.Records;
 import pixelstudios.store.Bin;
 import pixelstudios.store.Store;
-import pixelstudios.store.StoreLoader;
 import pixelstudios.store.StoreSaves;
 import pixelstudios.config.Config;
 import pixelstudios.util.U;
@@ -37,16 +39,16 @@ public final class Media {
     // ------------------------------------------------------------ ffmpeg
     /** The crop that applies to a clip: its own, else its video's ("the same size for every clip"), else the project's. */
     public static Map<String, Object> crop(Map<String, Object> project, Map<String, Object> reel, Map<String, Object> clip) {
-        if (clip != null && U.truthy(clip, "crop")) return U.map(clip.get("crop"));
-        if (reel != null && U.truthy(reel, "crop")) return U.map(reel.get("crop"));
-        return U.map(project == null ? null : project.get("crop"));
+        if (clip != null && U.truthy(clip, Keys.CROP)) return U.map(clip.get(Keys.CROP));
+        if (reel != null && U.truthy(reel, Keys.CROP)) return U.map(reel.get(Keys.CROP));
+        return U.map(project == null ? null : project.get(Keys.CROP));
     }
 
     /** Quoted for an ffmpeg filter option: '…' keeps spaces and colons; a ' inside is closed, escaped and reopened. */
     public static String q(String s) { return "'" + s.replace("'", "'\\''") + "'"; }
 
     static String cropFilter(Map<String, Object> crop, int[] wh) {
-        double t = U.num(crop, "top"), b = U.num(crop, "bottom"), l = U.num(crop, "left"), r = U.num(crop, "right");
+        double t = U.num(crop, Keys.TOP), b = U.num(crop, Keys.BOTTOM), l = U.num(crop, Keys.LEFT), r = U.num(crop, Keys.RIGHT);
         return String.format(Locale.ROOT, "crop=iw*%.4f:ih*%.4f:iw*%.4f:ih*%.4f,", (100 - l - r) / 100, (100 - t - b) / 100, l / 100, t / 100)
                 + "scale=" + wh[0] + ":" + wh[1] + ":force_original_aspect_ratio=increase,crop=" + wh[0] + ":" + wh[1]
                 + ",setsar=1,fps=30,format=yuv420p";
@@ -57,7 +59,7 @@ public final class Media {
     public static List<String> encode() {
         return List.of("-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-maxrate", "20M", "-bufsize", "40M",
                 "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2", "-movflags", "+faststart", "-use_editlist", "0",
-                "-threads", String.valueOf((long) U.num(StoreLoader.loadSettings(), "ffmpeg_threads")));
+                "-threads", String.valueOf(StudioSettings.load().ffmpegThreads()));
     }
 
     /** Cut the watermark strip and fit the clip to the project's shape (1080x1920 or 1920x1080). */
@@ -131,7 +133,7 @@ public final class Media {
     public static void attachFile(Map<String, Object> reel, Map<String, Object> clip, Path src, boolean move) throws IOException {
         Path destDir = VideoDao.downloads(reel);
         Files.createDirectories(destDir);
-        String base = U.truthy(clip, "source_name") ? U.str(clip, "source_name") : src.getFileName().toString();
+        String base = U.truthy(clip, Keys.SOURCE_NAME) ? U.str(clip, Keys.SOURCE_NAME) : src.getFileName().toString();
         String name = base.replaceAll("[^\\p{L}\\p{M}\\p{N}_.\\- ]+", "_");   // \p{M}: Devanagari vowel signs stay (code review 2026-12-02 #33)
         if (name.length() > 80) name = U.head(name, 80);
         // (code review 2026-12-02 #8) the new video is brought in first (a failed copy loses nothing), then a video it
@@ -139,49 +141,49 @@ public final class Media {
         Path incoming = destDir.resolve(".incoming-" + U.hex(6) + ".part");
         if (move) Files.move(src, incoming, StandardCopyOption.REPLACE_EXISTING);
         else Files.copy(src, incoming, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
-        if (U.truthy(clip, "original")) {   // a new video for this clip replaces its old one
-            Path old = Config.UD.resolve(U.str(clip, "original"));
+        if (U.truthy(clip, Keys.ORIGINAL)) {   // a new video for this clip replaces its old one
+            Path old = Config.UD.resolve(U.str(clip, Keys.ORIGINAL));
             if (Files.exists(old) && !old.toAbsolutePath().normalize().equals(src.toAbsolutePath().normalize()))
-                Bin.put("file", "A replaced video of “" + U.str(reel, "title") + "”", List.of(old), U.obj("reel", U.str(reel, "id"), "clip", U.str(clip, "id")));
+                Bin.put(Keys.FILE, "A replaced video of “" + U.str(reel, Keys.TITLE) + "”", List.of(old), U.obj(Keys.REEL, U.str(reel, Keys.ID), Keys.CLIP, U.str(clip, Keys.ID)));
         }
         Path dest = destDir.resolve(readableName(reel, clip, name));
         for (int n = 2; Files.exists(dest); n++)   // another clip already has this name (clips were reordered): add a number
             dest = destDir.resolve(readableName(reel, clip, name).replaceFirst("(\\.[^.]*)?$", " (" + n + ")$1"));
         Files.move(incoming, dest);
-        clip.put("original", UserData.relative(dest));
-        clip.put("status", "processing");
-        clip.put("error", "");
-        clip.put("source_name", name);
-        clip.remove("waiting_since");
+        clip.put(Keys.ORIGINAL, UserData.relative(dest));
+        clip.put(Keys.STATUS, "processing");
+        clip.put(Keys.ERROR, "");
+        clip.put(Keys.SOURCE_NAME, name);
+        clip.remove(Keys.WAITING_SINCE);
         StoreSaves.saveClip(reel, clip);
-        String rid = U.str(reel, "id"), cid = U.str(clip, "id");
+        String rid = U.str(reel, Keys.ID), cid = U.str(clip, Keys.ID);
         U.daemon(() -> processWorker(rid, cid));
     }
 
     /** "Snow leopard at dawn - clip 2.mp4": the video's title (made safe for a file name) and the clip's place in it. */
     static String readableName(Map<String, Object> reel, Map<String, Object> clip, String sourceName) {
-        String title = U.str(reel, "title").replaceAll("[/\\\\:*?\"<>|\\p{Cntrl}]+", " ").replaceAll("\\s+", " ").strip();
+        String title = U.str(reel, Keys.TITLE).replaceAll("[/\\\\:*?\"<>|\\p{Cntrl}]+", " ").replaceAll("\\s+", " ").strip();
         if (title.startsWith(".")) title = title.substring(1).strip();
         if (title.length() > 60) title = U.head(title, 60).strip();
         if (title.isEmpty()) title = "Video";
-        int pos = U.maps(reel.get("clips")).indexOf(clip) + 1;
+        int pos = U.maps(reel.get(Keys.CLIPS)).indexOf(clip) + 1;
         String ext = sourceName.contains(".") ? sourceName.substring(sourceName.lastIndexOf('.')).toLowerCase(java.util.Locale.ROOT) : ".mp4";
         if (!ext.matches("\\.[a-z0-9]{1,5}")) ext = ".mp4";
         return title + " - clip " + (pos > 0 ? pos : 1) + ext;
     }
 
     public static void reprocess(Map<String, Object> reel, Map<String, Object> clip) {
-        clip.put("status", "processing");
+        clip.put(Keys.STATUS, "processing");
         StoreSaves.saveClip(reel, clip);
-        String rid = U.str(reel, "id"), cid = U.str(clip, "id");
+        String rid = U.str(reel, Keys.ID), cid = U.str(clip, Keys.ID);
         U.daemon(() -> processWorker(rid, cid));
     }
 
     /** Clips whose video's length or size isn't known yet (older records): read them now. Call under the lock. */
     public static void ensureProbed(Map<String, Object> reel) {
-        for (Map<String, Object> c : U.maps(reel.get("clips")))
-            if (U.truthy(c, "original") && U.str(c, "status").equals("ready")
-                    && (U.num(c, "duration") <= 0 || U.num(c, "width") <= 0 || U.num(U.map(c.get("edit")), "end") <= 0)) reprocess(reel, c);
+        for (Map<String, Object> c : U.maps(reel.get(Keys.CLIPS)))
+            if (U.truthy(c, Keys.ORIGINAL) && U.str(c, Keys.STATUS).equals("ready")
+                    && (U.num(c, Keys.DURATION) <= 0 || U.num(c, Keys.WIDTH) <= 0 || U.num(U.map(c.get(Keys.EDIT)), Keys.END) <= 0)) reprocess(reel, c);
     }
 
     /** A clip's video arrived: note its length and size. Nothing is cropped or copied here (that happens at Build). */
@@ -191,8 +193,8 @@ public final class Media {
         synchronized (Store.LOCK) {
             reel = Store.REELS.get(rid);
             clip = reel == null ? null : Records.findClip(reel, cid);
-            if (clip == null || !U.truthy(clip, "original")) return;
-            src = Config.UD.resolve(U.str(clip, "original"));
+            if (clip == null || !U.truthy(clip, Keys.ORIGINAL)) return;
+            src = Config.UD.resolve(U.str(clip, Keys.ORIGINAL));
         }
         double d = Probe.duration(src);
         int[] wh = dims(src);
@@ -201,52 +203,52 @@ public final class Media {
             if (clip == null) return;
             reel = Store.REELS.get(rid);
             if (d <= 0 || wh[0] == 0) {
-                clip.put("status", "error");
-                clip.put("error", "This file couldn't be read as a video.");
+                clip.put(Keys.STATUS, "error");
+                clip.put(Keys.ERROR, "This file couldn't be read as a video.");
             } else {
-                double was = U.num(clip, "duration");   // the length of the video it replaces (0 for its first)
-                clip.put("duration", d);
+                double was = U.num(clip, Keys.DURATION);   // the length of the video it replaces (0 for its first)
+                clip.put(Keys.DURATION, d);
                 // the site puts a mark at the start or end (a logo, an end card): trim it off by default; the owner can change it
                 Map<String, Object> proj = Records.project(reel);
-                String site = U.truthy(clip, "source_site") ? U.str(clip, "source_site") : U.str(proj, "site");
+                String site = U.truthy(clip, Keys.SOURCE_SITE) ? U.str(clip, Keys.SOURCE_SITE) : U.str(proj, Keys.SITE);
                 // the parts with a mark (an intro logo, an end card, a flash in the middle): the project's, set from its site
-                List<Object> times = site.equals(U.str(proj, "site")) ? SiteData.projectTimes(proj) : SiteData.siteTimes(site);
-                Map<String, Object> e = U.map(clip.get("edit"));
-                if (!clip.containsKey("edit") && !times.isEmpty()) {
+                List<Object> times = site.equals(U.str(proj, Keys.SITE)) ? SiteData.projectTimes(proj) : SiteData.siteTimes(site);
+                Map<String, Object> e = U.map(clip.get(Keys.EDIT));
+                if (!clip.containsKey(Keys.EDIT) && !times.isEmpty()) {
                     double st = 0, en = d;
                     List<Object> cuts = new ArrayList<>();
                     for (Object o : times) {
                         Map<String, Object> t = U.map(o);
-                        double a = U.truthy(t, "end") ? d - U.num(t, "from") : U.num(t, "from"), b = U.truthy(t, "end") ? d - U.num(t, "to") : U.num(t, "to");
+                        double a = U.truthy(t, Keys.END) ? d - U.num(t, Keys.FROM) : U.num(t, Keys.FROM), b = U.truthy(t, Keys.END) ? d - U.num(t, Keys.TO) : U.num(t, Keys.TO);
                         a = Math.max(0, Math.min(d, a)); b = Math.max(0, Math.min(d, b));
                         if (b - a < 0.05) continue;
                         if (a <= 0.05) st = Math.max(st, b);
                         else if (b >= d - 0.05) en = Math.min(en, a);
-                        else cuts.add(U.obj("from", U.round3(a), "to", U.round3(b)));
+                        else cuts.add(U.obj(Keys.FROM, U.round3(a), Keys.TO, U.round3(b)));
                     }
                     if (en - st >= 0.5) {
-                        e.put("start", U.round3(st));
-                        e.put("end", U.round3(en));
-                        if (!cuts.isEmpty()) e.put("cuts", cuts);
-                        e.put("from_site", true);
+                        e.put(Keys.START, U.round3(st));
+                        e.put(Keys.END, U.round3(en));
+                        if (!cuts.isEmpty()) e.put(VideoKeys.CUTS, cuts);
+                        e.put(VideoKeys.FROM_SITE, true);
                     }
                 }
                 // the end of the clip is its length unless trimmed: kept in the record, so it's there before anything is played.
                 // A new video (made again, or downloaded again): an end that was the old video's whole length wasn't a trim,
                 // so it follows the new length; a trim the owner chose stays.
-                if (was > 0 && Math.abs(U.num(e, "end") - was) < 0.05 && Math.abs(d - was) >= 0.05) e.put("end", U.round3(d));
-                if (U.num(e, "end") <= U.num(e, "start") || U.num(e, "end") > d) e.put("end", U.round3(d));
-                if (!e.containsKey("start")) e.put("start", 0.0);
-                if (!clip.containsKey("edit") && "music".equals(U.str(U.map(proj.get("audio")), "mode"))) e.put("mute", true);   // music instead of the clips' sound
-                clip.put("edit", e);
-                clip.put("width", (long) wh[0]);
-                clip.put("height", (long) wh[1]);
-                clip.put("status", "ready");
-                clip.put("error", "");
+                if (was > 0 && Math.abs(U.num(e, Keys.END) - was) < 0.05 && Math.abs(d - was) >= 0.05) e.put(Keys.END, U.round3(d));
+                if (U.num(e, Keys.END) <= U.num(e, Keys.START) || U.num(e, Keys.END) > d) e.put(Keys.END, U.round3(d));
+                if (!e.containsKey(Keys.START)) e.put(Keys.START, 0.0);
+                if (!clip.containsKey(Keys.EDIT) && "music".equals(U.str(U.map(proj.get(Keys.AUDIO)), Keys.MODE))) e.put(Keys.MUTE, true);   // music instead of the clips' sound
+                clip.put(Keys.EDIT, e);
+                clip.put(Keys.WIDTH, (long) wh[0]);
+                clip.put(Keys.HEIGHT, (long) wh[1]);
+                clip.put(Keys.STATUS, "ready");
+                clip.put(Keys.ERROR, "");
             }
             StoreSaves.saveClip(reel, clip);
-            if (U.truthy(reel, "final")) {
-                reel.put("final_stale", true);
+            if (U.truthy(reel, Keys.FINAL)) {
+                reel.put(Keys.FINAL_STALE, true);
                 StoreSaves.saveReel(reel);
             }
         }
@@ -259,8 +261,8 @@ public final class Media {
     public static void dropCroppedCopies() {
         for (Map<String, Object> reel : Store.REELS.values()) {
             boolean changed = false;
-            for (Map<String, Object> c : U.maps(reel.get("clips"))) {
-                if (c.remove("cropped") != null | c.remove("cropped_format") != null | c.remove("versions") != null) {
+            for (Map<String, Object> c : U.maps(reel.get(Keys.CLIPS))) {
+                if (c.remove(Keys.CROPPED) != null | c.remove(VideoKeys.CROPPED_FORMAT) != null | c.remove(VideoKeys.VERSIONS) != null) {
                     StoreSaves.saveClip(reel, c);
                     changed = true;
                 }

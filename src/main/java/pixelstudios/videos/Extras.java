@@ -1,5 +1,7 @@
 package pixelstudios.videos;
 
+import pixelstudios.util.Keys;
+import pixelstudios.videos.api.VideoKeys;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.store.Records;
@@ -40,46 +42,46 @@ public final class Extras {
     /** A new picture for the video's thumbnail (a new file each time; nothing is renamed). The old one goes to Recently
      *  deleted (code review 2026-12-08 #7, #8: it may be the owner's upload); returns that item's id, or null. */
     public static String setThumb(Map<String, Object> reel, String file, String kind, Object at) {
-        Map<String, Object> t = U.obj("file", file, "kind", kind, "made", U.stamp());
-        if (at != null) t.put("at", at);
+        Map<String, Object> t = U.obj(Keys.FILE, file, Keys.KIND, kind, Keys.MADE, U.stamp());
+        if (at != null) t.put(Keys.AT, at);
         return setThumb(reel, t);
     }
 
     public static String setThumb(Map<String, Object> reel, Map<String, Object> t) {
-        Map<String, Object> old = U.map(reel.get("thumb"));
+        Map<String, Object> old = U.map(reel.get(Keys.THUMB));
         String binned = null;
-        if (U.truthy(old, "file") && !U.str(old, "file").equals(U.str(t, "file")) && Images.owned(U.str(old, "file")) != null)
-            binned = Bin.put("thumbnail", "Thumbnail of “" + U.str(reel, "title") + "”", List.of(Images.owned(U.str(old, "file"))), U.obj("reel", U.str(reel, "id"), "thumb", new java.util.LinkedHashMap<>(old)));
-        reel.put("thumb", t);
+        if (U.truthy(old, Keys.FILE) && !U.str(old, Keys.FILE).equals(U.str(t, Keys.FILE)) && Images.owned(U.str(old, Keys.FILE)) != null)
+            binned = Bin.put(Keys.THUMBNAIL, "Thumbnail of “" + U.str(reel, Keys.TITLE) + "”", List.of(Images.owned(U.str(old, Keys.FILE))), U.obj(Keys.REEL, U.str(reel, Keys.ID), Keys.THUMB, new java.util.LinkedHashMap<>(old)));
+        reel.put(Keys.THUMB, t);
         StoreSaves.saveReel(reel);
         return binned;
     }
 
     static Path newThumbPath(Map<String, Object> reel) throws IOException {
         Files.createDirectories(thumbDir());
-        return thumbDir().resolve(U.slug(U.str(reel, "title"), "video") + "-" + U.hex(3) + ".jpg");
+        return thumbDir().resolve(U.slug(U.str(reel, Keys.TITLE), "video") + "-" + U.hex(3) + ".jpg");
     }
 
     /** One frame of the finished video, at `t` seconds, as a picture at most 1280 px on its longest side. */
     public static String frame(Map<String, Object> reel, double t) throws IOException {
         Path out = newThumbPath(reel);
         U.Run r = U.run(List.of("ffmpeg", "-y", "-v", "error", "-ss", String.format(Locale.ROOT, "%.2f", Math.max(0, t)), "-i",
-                Config.UD.resolve(U.str(reel, "final")).toString(), "-frames:v", "1", "-vf", "scale='if(gt(iw,ih),1280,-2)':'if(gt(iw,ih),-2,1280)'", "-q:v", "3", out.toString()), null);   // longest side 1280 px (YouTube's limit is 2 MB)
+                Config.UD.resolve(U.str(reel, Keys.FINAL)).toString(), "-frames:v", "1", "-vf", "scale='if(gt(iw,ih),1280,-2)':'if(gt(iw,ih),-2,1280)'", "-q:v", "3", out.toString()), null);   // longest side 1280 px (YouTube's limit is 2 MB)
         if (r.code() != 0 || !Files.exists(out)) throw new IOException(r.err().isEmpty() ? "couldn't take that frame" : U.tail(r.err(), 300));
         return UserData.relative(out);
     }
 
     /** The project's thumbnail template with this video's title written over it (1280x720). */
     public static String fromTemplate(Map<String, Object> reel, Map<String, Object> project) throws IOException {
-        Map<String, Object> tpl = U.map(project.get("yt_thumb"));
-        Path img = Config.UD.resolve(U.str(tpl, "image"));
-        if (!U.truthy(tpl, "image") || !Files.isRegularFile(img)) throw new IOException("This project has no thumbnail template yet.");
+        Map<String, Object> tpl = U.map(project.get(Keys.YT_THUMB));
+        Path img = Config.UD.resolve(U.str(tpl, Keys.IMAGE));
+        if (!U.truthy(tpl, Keys.IMAGE) || !Files.isRegularFile(img)) throw new IOException("This project has no thumbnail template yet.");
         Path out = newThumbPath(reel);
         Path text = Files.createTempFile("pixelstudios-title", ".txt");
         try {
-            Files.writeString(text, wrap(U.str(reel, "title"), 22));
-            String color = U.str(tpl, "color").matches("#[0-9a-fA-F]{6}") ? "0x" + U.str(tpl, "color").substring(1) : "white";
-            String place = U.str(tpl, "place");
+            Files.writeString(text, wrap(U.str(reel, Keys.TITLE), 22));
+            String color = U.str(tpl, Keys.COLOR).matches("#[0-9a-fA-F]{6}") ? "0x" + U.str(tpl, Keys.COLOR).substring(1) : "white";
+            String place = U.str(tpl, Keys.PLACE);
             String y = place.equals("top") ? "60" : place.equals("middle") ? "(h-text_h)/2" : "h-text_h-60";
             String vf = "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,drawtext=fontfile=" + Media.q(Fonts.fallback())
                     + ":textfile=" + Media.q(text.toString()) + ":expansion=none:fontsize=84:line_spacing=12:fontcolor=" + color
@@ -112,28 +114,28 @@ public final class Extras {
      * box off while on the template (or with no thumb_mode) read as "none", as they worked before.
      */
     public static String thumbMode(Map<String, Object> project) {
-        String mode = U.str(project, "thumb_mode");
+        String mode = U.str(project, Keys.THUMB_MODE);
         if (mode.equals("pool") || mode.equals("none")) return mode;
-        return "false".equals(String.valueOf(U.map(project.get("yt_thumb")).get("auto"))) ? "none" : "template";
+        return "false".equals(String.valueOf(U.map(project.get(Keys.YT_THUMB)).get(Keys.AUTO))) ? "none" : "template";
     }
 
     /** The picture to send with a YouTube upload: the video's own, else as the project's thumb_mode says (thumbMode). */
     public static Path thumbFor(Map<String, Object> reel) {
-        Map<String, Object> t = U.map(reel.get("thumb"));
-        if (U.truthy(t, "file") && Files.isRegularFile(Config.UD.resolve(U.str(t, "file")))) return Config.UD.resolve(U.str(t, "file"));
+        Map<String, Object> t = U.map(reel.get(Keys.THUMB));
+        if (U.truthy(t, Keys.FILE) && Files.isRegularFile(Config.UD.resolve(U.str(t, Keys.FILE)))) return Config.UD.resolve(U.str(t, Keys.FILE));
         Map<String, Object> project = Records.project(reel);
         String mode = thumbMode(project);
         if (mode.equals("none")) return null;
         if (mode.equals("pool")) {   // the picture this video was given from the project's pool
-            Map<String, Object> img = Store.IMAGES.get(U.str(reel, "thumb_pick"));
+            Map<String, Object> img = Store.IMAGES.get(U.str(reel, VideoKeys.THUMB_PICK));
             if (img == null) return null;
             try {
-                setThumb(reel, Images.save(Config.UD.resolve(U.str(img, "file")), U.str(img, "file"), "thumbs", U.str(reel, "title"), 1280), "pool", null);
-                return Config.UD.resolve(U.str(U.map(reel.get("thumb")), "file"));
+                setThumb(reel, Images.save(Config.UD.resolve(U.str(img, Keys.FILE)), U.str(img, Keys.FILE), "thumbs", U.str(reel, Keys.TITLE), 1280), "pool", null);
+                return Config.UD.resolve(U.str(U.map(reel.get(Keys.THUMB)), Keys.FILE));
             } catch (IOException | RuntimeException e) { return null; }
         }
-        Map<String, Object> tpl = U.map(project.get("yt_thumb"));
-        if (!U.truthy(tpl, "image")) return null;
+        Map<String, Object> tpl = U.map(project.get(Keys.YT_THUMB));
+        if (!U.truthy(tpl, Keys.IMAGE)) return null;
         try {
             String f = fromTemplate(reel, project);
             setThumb(reel, f, "project", null);
@@ -147,18 +149,18 @@ public final class Extras {
     public static Resp projectThumb(Req q, Map<String, Object> p) throws IOException {
         Map<String, Object> before = Json.copy(p);   // its existing videos keep the template they had
         boolean keepOld = Model.hasVideos(p);
-        Map<String, Object> tpl = U.map(p.get("yt_thumb"));
+        Map<String, Object> tpl = U.map(p.get(Keys.YT_THUMB));
         if (q.method().equals("DELETE")) {
-            if (!keepOld) Images.delete(U.str(tpl, "image"));
-            tpl.remove("image");
+            if (!keepOld) Images.delete(U.str(tpl, Keys.IMAGE));
+            tpl.remove(Keys.IMAGE);
         } else {
             if (q.upload() == null || !Images.EXT.contains(FileTypes.ext(Path.of(q.filename())))) return Resp.err(400, "Choose a picture.");
-            String saved = Images.save(q.upload(), q.filename(), "thumbs", U.str(p, "name") + " template", 1920);
-            if (!keepOld) Images.delete(U.str(tpl, "image"));
-            tpl.put("image", saved);
-            if (!tpl.containsKey("auto")) tpl.put("auto", true);
+            String saved = Images.save(q.upload(), q.filename(), "thumbs", U.str(p, Keys.NAME) + " template", 1920);
+            if (!keepOld) Images.delete(U.str(tpl, Keys.IMAGE));
+            tpl.put(Keys.IMAGE, saved);
+            if (!tpl.containsKey(Keys.AUTO)) tpl.put(Keys.AUTO, true);
         }
-        p.put("yt_thumb", tpl);
+        p.put(Keys.YT_THUMB, tpl);
         StoreSaves.saveProject(p);
         Model.freezeForVideos(before, p);
         return Resp.ok(p);
@@ -169,7 +171,7 @@ public final class Extras {
 
     public static List<Object> library() {
         List<Object> out = new ArrayList<>(Store.LIBRARY.values());
-        out.sort((a, b) -> U.str(U.map(a), "name").compareToIgnoreCase(U.str(U.map(b), "name")));
+        out.sort((a, b) -> U.str(U.map(a), Keys.NAME).compareToIgnoreCase(U.str(U.map(b), Keys.NAME)));
         return out;
     }
 

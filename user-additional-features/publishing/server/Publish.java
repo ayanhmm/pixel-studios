@@ -1,5 +1,7 @@
 package pixelstudios.addons.publishing;
 
+import pixelstudios.addons.publishing.api.PublishingKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.store.dao.VideoDao;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.AddOns;
@@ -54,9 +56,9 @@ public final class Publish {
         default String cantCancel() { return ""; }
 
         @Override default void account(Map<String, Object> account, Map<String, Object> out) {
-            out.put("connected", connected(account));
-            out.put("checked", U.str(account, "checked"));
-            out.put("problem", account.get("problem"));
+            out.put(PublishingKeys.CONNECTED, connected(account));
+            out.put(PublishingKeys.CHECKED, U.str(account, PublishingKeys.CHECKED));
+            out.put(Keys.PROBLEM, account.get(Keys.PROBLEM));
         }
     }
 
@@ -83,10 +85,10 @@ public final class Publish {
         if (Connections.problemOf(platform, accountId) != null)
             return Resp.err(409, who + " needs reconnecting first. " + channel.advice());
         Map<String, Object> rec = Posts.rec(reel, platform, accountId);
-        rec.put("status", "queued");
-        rec.put("error", "");
+        rec.put(Keys.STATUS, "queued");
+        rec.put(Keys.ERROR, "");
         StoreSaves.savePublish(reel, platform, accountId);
-        String rid = U.str(reel, "id");
+        String rid = U.str(reel, Keys.ID);
         U.daemon(() -> worker(rid, channel, accountId));
         return Resp.ok(Model.reelOut(reel));
     }
@@ -99,43 +101,43 @@ public final class Publish {
             if (reel == null) return;
             details = channel.details(reel, accountId);
             rec = Posts.rec(reel, platform, accountId);
-            Map<String, Object> sched = U.map(rec.get("schedule"));
-            if (U.str(sched, "mode").equals(channel.publishAtMode())) details.put("publish_at", U.str(sched, "at"));   // the platform makes it public then
+            Map<String, Object> sched = U.map(rec.get(Keys.SCHEDULE));
+            if (U.str(sched, Keys.MODE).equals(channel.publishAtMode())) details.put(PublishingKeys.PUBLISH_AT, U.str(sched, Keys.AT));   // the platform makes it public then
         }
         Object prepared = channel.prepare(reel);
         Map<String, Object> r = reel;
         try {
             Map<String, Object> result = channel.upload(accountId, reel, details, s -> {
                 synchronized (Store.LOCK) {
-                    rec.put("status", s);
+                    rec.put(Keys.STATUS, s);
                     save(r, platform, accountId, rid);
                 }
             });
             Connections.ok(platform, accountId);
             String after = channel.afterUpload(accountId, result, prepared);   // (YouTube: the thumbnail)
             synchronized (Store.LOCK) {
-                rec.put("thumbnail_error", after);
+                rec.put(PublishingKeys.THUMBNAIL_ERROR, after);
                 rec.putAll(result);
-                rec.put("status", "posted");
-                rec.put("posted_at", U.stamp());
-                rec.put("error", "");
-                rec.put("sent", details);
+                rec.put(Keys.STATUS, "posted");
+                rec.put(Keys.POSTED_AT, U.stamp());
+                rec.put(Keys.ERROR, "");
+                rec.put(Keys.SENT, details);
                 save(reel, platform, accountId, rid);
             }
         } catch (Exception e) {
             if (e instanceof Net.PubError pe) Connections.problem(platform, accountId, pe);
             synchronized (Store.LOCK) {
-                rec.put("status", "error");
-                rec.put("error", e instanceof Net.PubError pe && pe.auth
+                rec.put(Keys.STATUS, "error");
+                rec.put(Keys.ERROR, e instanceof Net.PubError pe && pe.auth
                         ? Accounts.label(platform, accountId) + " sign-in expired: nothing was posted. Reconnect it, then try again. ("
                           + e.getMessage() + ")"
                         : String.valueOf(e.getMessage()));
                 // (code review 2026-12-08 #30) "the platform makes it public later" failed: its time is cleared, so a retry
                 // doesn't send a time that may have passed
-                Map<String, Object> sched = U.map(rec.get("schedule"));
-                if (channel.publishAtMode() != null && U.str(sched, "mode").equals(channel.publishAtMode())) {
-                    rec.remove("schedule");
-                    rec.put("error", U.str(rec, "error") + " (Its public time, " + U.str(sched, "at").replace('T', ' ') + ", was cleared: upload it again to post it now, or schedule it again.)");
+                Map<String, Object> sched = U.map(rec.get(Keys.SCHEDULE));
+                if (channel.publishAtMode() != null && U.str(sched, Keys.MODE).equals(channel.publishAtMode())) {
+                    rec.remove(Keys.SCHEDULE);
+                    rec.put(Keys.ERROR, U.str(rec, Keys.ERROR) + " (Its public time, " + U.str(sched, Keys.AT).replace('T', ' ') + ", was cleared: upload it again to post it now, or schedule it again.)");
                 }
                 save(reel, platform, accountId, rid);
             }
@@ -148,7 +150,7 @@ public final class Publish {
     static void save(Map<String, Object> reel, String platform, String accountId, String rid) {
         if (Store.REELS.get(rid) == reel) { StoreSaves.savePublish(reel, platform, accountId); return; }
         Path in = Bin.binned(VideoDao.publishFile(reel, platform, accountId));
-        if (in != null) StoreFiles.writeJson(in, U.map(U.map(U.map(reel.get("publish")).get(platform)).get(accountId)));
+        if (in != null) StoreFiles.writeJson(in, U.map(U.map(U.map(reel.get(Keys.PUBLISH)).get(platform)).get(accountId)));
     }
 
     /** Fetch stats for posted videos: one account (or all accounts when accountId is null), optionally only some videos.
@@ -161,12 +163,12 @@ public final class Publish {
         String lastError = null;
         boolean authProblem = false;
         for (Map<String, Object> acc : Accounts.list(platform)) {
-            String aid = U.str(acc, "id");
+            String aid = U.str(acc, Keys.ID);
             if (accountId != null && !accountId.equals(aid)) continue;
             Map<String, Map<String, Object>> recs = new LinkedHashMap<>();
             synchronized (Store.LOCK) {
                 for (var e : Store.REELS.entrySet()) {
-                    Map<String, Object> rec = U.map(U.map(U.map(e.getValue().get("publish")).get(platform)).get(aid));
+                    Map<String, Object> rec = U.map(U.map(U.map(e.getValue().get(Keys.PUBLISH)).get(platform)).get(aid));
                     if (U.truthy(rec, key) && (reelIds == null || reelIds.contains(e.getKey()))) recs.put(e.getKey(), new LinkedHashMap<>(rec));
                 }
             }
@@ -186,25 +188,25 @@ public final class Publish {
                 for (var e : stats.entrySet()) {
                     Map<String, Object> reel = Store.REELS.get(e.getKey());
                     if (reel == null) continue;
-                    Posts.rec(reel, platform, aid).put("stats", e.getValue());
+                    Posts.rec(reel, platform, aid).put(Keys.STATS, e.getValue());
                     StoreSaves.savePublish(reel, platform, aid);
                 }
             }
             updated += stats.size();
         }
         if (updated == 0) return Resp.err(authProblem ? 409 : 400, lastError != null ? lastError : "Nothing posted there yet.");
-        return Resp.ok(U.obj("updated", (long) updated, "errors", lastError == null ? List.of() : List.of(lastError)));
+        return Resp.ok(U.obj(Keys.UPDATED, (long) updated, Keys.ERRORS, lastError == null ? List.of() : List.of(lastError)));
     }
 
     // ------------------------------------------------------------ which projects an account is linked to
     /** A new account is linked to every project that isn't linked to any account of that platform yet. Call under the lock. */
     public static void linkToUnlinkedProjects(String platform, String id) {
         for (Map<String, Object> p : Store.PROJECTS.values()) {
-            Map<String, Object> links = U.map(p.get("accounts"));
+            Map<String, Object> links = U.map(p.get(Keys.ACCOUNTS));
             if (U.list(links.get(platform)).isEmpty()) {
                 List<Object> l = new ArrayList<>(List.of(id));
                 links.put(platform, l);
-                p.put("accounts", links);
+                p.put(Keys.ACCOUNTS, links);
                 StoreSaves.saveProject(p);
             }
         }
@@ -213,10 +215,10 @@ public final class Publish {
     /** Remove an account from every project's links. Call under the lock. */
     static void unlinkEverywhere(String platform, String id) {
         for (Map<String, Object> p : Store.PROJECTS.values()) {
-            Map<String, Object> links = U.map(p.get("accounts"));
+            Map<String, Object> links = U.map(p.get(Keys.ACCOUNTS));
             List<Object> l = U.list(links.get(platform));
             if (l.remove(id)) {
-                p.put("accounts", links);
+                p.put(Keys.ACCOUNTS, links);
                 StoreSaves.saveProject(p);
             }
         }
@@ -233,16 +235,16 @@ public final class Publish {
             if (v instanceof Map) obj = U.map(v);
         } catch (IllegalArgumentException ignored) { /* not JSON */ }
         if (r.status() >= 200 && r.status() < 300) return obj;
-        Object err = obj.get("error");
+        Object err = obj.get(Keys.ERROR);
         String msg;
         boolean auth = r.status() == 401 || signedOut.test(err);
         if (err instanceof Map<?, ?>) {
             Map<String, Object> e = U.map(err);
-            msg = U.truthy(e, "message") ? U.str(e, "message") : Json.write(e);
-            Object code = e.get("code");
+            msg = U.truthy(e, Keys.MESSAGE) ? U.str(e, Keys.MESSAGE) : Json.write(e);
+            Object code = e.get(PublishingKeys.CODE);
             if (code != null && !(code instanceof Number n && n.longValue() == r.status())) msg = "(code " + code + ") " + msg;   // e.g. 190 = bad token
-        } else if (U.truthy(obj, "error_description")) {
-            msg = U.str(obj, "error_description");
+        } else if (U.truthy(obj, PublishingKeys.ERROR_DESCRIPTION)) {
+            msg = U.str(obj, PublishingKeys.ERROR_DESCRIPTION);
         } else if (err != null) {
             msg = err.toString();
         } else {

@@ -1,5 +1,7 @@
 package pixelstudios.app;
 
+import pixelstudios.store.StudioSettings;
+import pixelstudios.util.Keys;
 import pixelstudios.store.dao.VideoDao;
 import pixelstudios.store.SiteData;
 import pixelstudios.util.FileTypes;
@@ -9,7 +11,6 @@ import pixelstudios.ai.Cutout;
 import pixelstudios.catalog.Images;
 import pixelstudios.connections.Sites;
 import pixelstudios.store.Store;
-import pixelstudios.store.StoreLoader;
 import pixelstudios.videos.Captions;
 import pixelstudios.videos.Media;
 import pixelstudios.config.Config;
@@ -44,7 +45,7 @@ final class Watcher {
     /** The inbox user-data/downloads/ plus any folders listed in settings. */
     static List<Path> watchedFolders() {
         List<Path> folders = new ArrayList<>(List.of(VideoDao.downloads(null)));
-        for (Object f : U.list(StoreLoader.loadSettings().get("watch_folders"))) {
+        for (Object f : StudioSettings.load().watchFolders()) {
             String s = String.valueOf(f);
             if (s.startsWith("~")) s = System.getProperty("user.home") + s.substring(1);
             Path p = Path.of(s);
@@ -97,12 +98,12 @@ final class Watcher {
                 if (site == null) continue;
                 Set<String> both = new HashSet<>(Config.siteDomains(site));
                 both.retainAll(domains);
-                if (!both.isEmpty()) return new Hit(w.reel(), w.clip(), U.str(site, "id"));
+                if (!both.isEmpty()) return new Hit(w.reel(), w.clip(), U.str(site, Keys.ID));
             }
             return null;
         }
-        Object accept = StoreLoader.loadSettings().getOrDefault("accept_unknown_source", true);
-        if (U.truthy(accept) && !waiting.isEmpty()) return new Hit(waiting.get(0).reel(), waiting.get(0).clip(), "");
+        boolean accept = StudioSettings.load().acceptUnknownSource();
+        if (accept && !waiting.isEmpty()) return new Hit(waiting.get(0).reel(), waiting.get(0).clip(), "");
         return null;
     }
 
@@ -166,26 +167,26 @@ final class Watcher {
     private static Waits waits() {
         List<Waiting> waiting = new ArrayList<>();
         for (Map<String, Object> r : Store.REELS.values())
-            for (Map<String, Object> c : U.maps(r.get("clips")))
-                if (U.str(c, "status").equals("waiting")) waiting.add(new Waiting(r, c));
+            for (Map<String, Object> c : U.maps(r.get(Keys.CLIPS)))
+                if (U.str(c, Keys.STATUS).equals("waiting")) waiting.add(new Waiting(r, c));
         List<Map<String, Object>> capWait = new ArrayList<>();   // videos waiting for their captioned version from a caption site
         for (Map<String, Object> r : Store.REELS.values())
-            if (U.str(U.map(r.get("captioned")), "status").equals("waiting")) capWait.add(r);
+            if (U.str(U.map(r.get(Keys.CAPTIONED)), Keys.STATUS).equals("waiting")) capWait.add(r);
         // pictures waited for from an image site: a story's character or place, or a watermark being made
         List<PicWait> picWait = new ArrayList<>();
         for (Map<String, Object> r : Store.REELS.values())
-            for (Map<String, Object> x : U.maps(r.get("images")))
-                if (x.get("waiting") instanceof Map) picWait.add(new PicWait(new Story.Owner(r, null), x, null));
+            for (Map<String, Object> x : U.maps(r.get(Keys.IMAGES)))
+                if (x.get(Keys.WAITING) instanceof Map) picWait.add(new PicWait(new Story.Owner(r, null), x, null));
         for (Map<String, Object> p : Store.PROJECTS.values())   // a project's common characters and places
-            for (Map<String, Object> x : U.maps(p.get("images")))
-                if (x.get("waiting") instanceof Map) picWait.add(new PicWait(new Story.Owner(null, p), x, null));
+            for (Map<String, Object> x : U.maps(p.get(Keys.IMAGES)))
+                if (x.get(Keys.WAITING) instanceof Map) picWait.add(new PicWait(new Story.Owner(null, p), x, null));
         if (AddOns.watermarks() != null)   // without the add-on a watermark waiting for a picture stays waiting
-            for (Map<String, Object> w : Store.WATERMARKS.values()) if (w.get("waiting") instanceof Map) picWait.add(new PicWait(null, null, w));
-        for (Map<String, Object> im : Store.IMAGES.values()) if (im.get("cutout_wait") instanceof Map) picWait.add(new PicWait(null, im, null, true));   // Remove background on a website
+            for (Map<String, Object> w : Store.WATERMARKS.values()) if (w.get(Keys.WAITING) instanceof Map) picWait.add(new PicWait(null, null, w));
+        for (Map<String, Object> im : Store.IMAGES.values()) if (im.get(Keys.CUTOUT_WAIT) instanceof Map) picWait.add(new PicWait(null, im, null, true));   // Remove background on a website
         picWait.sort(Comparator.comparingDouble(PicWait::since));
-        waiting.sort(Comparator.comparingDouble(w -> U.num(w.clip(), "waiting_since")));
-        double oldest = waiting.isEmpty() ? Double.MAX_VALUE : U.num(waiting.get(0).clip(), "waiting_since");
-        for (Map<String, Object> r : capWait) oldest = Math.min(oldest, U.num(U.map(r.get("captioned")), "since"));
+        waiting.sort(Comparator.comparingDouble(w -> U.num(w.clip(), Keys.WAITING_SINCE)));
+        double oldest = waiting.isEmpty() ? Double.MAX_VALUE : U.num(waiting.get(0).clip(), Keys.WAITING_SINCE);
+        for (Map<String, Object> r : capWait) oldest = Math.min(oldest, U.num(U.map(r.get(Keys.CAPTIONED)), Keys.SINCE));
         if (!picWait.isEmpty()) oldest = Math.min(oldest, picWait.get(0).since());
         return new Waits(waiting, capWait, picWait, oldest);
     }
@@ -219,7 +220,7 @@ final class Watcher {
             Map<String, Object> capReel = null;   // from the caption site a video is waiting on?
             Set<String> fromDomains = urlDomains(urls);
             for (Map<String, Object> r : capWait) {
-                Map<String, Object> site = SiteData.allSites().get(U.str(U.map(r.get("captioned")), "site"));
+                Map<String, Object> site = SiteData.allSites().get(U.str(U.map(r.get(Keys.CAPTIONED)), Keys.SITE));
                 if (site == null) continue;
                 Set<String> both = new HashSet<>(Config.siteDomains(site));
                 both.retainAll(fromDomains);
@@ -228,8 +229,8 @@ final class Watcher {
             if (capReel != null) {
                 capWait.remove(capReel);
                 sizes.remove(f);
-                Sites.record(U.str(U.map(capReel.get("captioned")), "site"), 1);
-                Captions.attachCaptioned(capReel, f, U.str(U.map(capReel.get("captioned")), "site"), FileTypes.ext(f));
+                Sites.record(U.str(U.map(capReel.get(Keys.CAPTIONED)), Keys.SITE), 1);
+                Captions.attachCaptioned(capReel, f, U.str(U.map(capReel.get(Keys.CAPTIONED)), Keys.SITE), FileTypes.ext(f));
                 continue;
             }
             if (waiting.isEmpty()) { skipped.add(f + "@" + mtimes.get(f)); continue; }
@@ -241,11 +242,11 @@ final class Watcher {
             waiting.removeIf(w -> w.clip() == hit.clip());
             sizes.remove(f);
             Map<String, Object> clip = hit.clip();
-            clip.put("source_name", f.getFileName().toString());
-            clip.put("source_site", hit.siteId());
-            clip.put("source_manual", false);
-            clip.put("source_url", urls.isEmpty() ? "" : urls.get(0));
-            clip.put("source_page", urls.size() > 1 ? urls.get(1) : "");
+            clip.put(Keys.SOURCE_NAME, f.getFileName().toString());
+            clip.put(Keys.SOURCE_SITE, hit.siteId());
+            clip.put(Keys.SOURCE_MANUAL, false);
+            clip.put(Keys.SOURCE_URL, urls.isEmpty() ? "" : urls.get(0));
+            clip.put(Keys.SOURCE_PAGE, urls.size() > 1 ? urls.get(1) : "");
             Sites.record(hit.siteId(), 1);   // counts towards the site's limit
             Media.attachFile(hit.reel(), clip, f, true);
         }
@@ -255,8 +256,8 @@ final class Watcher {
     record PicWait(Story.Owner owner, Map<String, Object> item, Map<String, Object> mark, boolean cutout) {
         PicWait(Story.Owner owner, Map<String, Object> item, Map<String, Object> mark) { this(owner, item, mark, false); }
         private Map<String, Object> w() { return U.map((item != null ? item : mark).get(cutout ? "cutout_wait" : "waiting")); }
-        double since() { return U.num(w(), "since"); }
-        String site() { return U.str(w(), "site"); }
+        double since() { return U.num(w(), Keys.SINCE); }
+        String site() { return U.str(w(), Keys.SITE); }
     }
 
     /** The oldest wait whose site the picture came from; with no source recorded, the oldest wait (if allowed). */
@@ -272,7 +273,7 @@ final class Watcher {
             }
             return null;
         }
-        Object accept = StoreLoader.loadSettings().getOrDefault("accept_unknown_source", true);
-        return U.truthy(accept) && !waits.isEmpty() ? waits.get(0) : null;
+        boolean accept = StudioSettings.load().acceptUnknownSource();
+        return accept && !waits.isEmpty() ? waits.get(0) : null;
     }
 }

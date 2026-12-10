@@ -1,5 +1,7 @@
 package pixelstudios.addons.autopilot.reading;
 
+import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.store.SiteData;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.autopilot.ApChat;
@@ -39,13 +41,13 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
     @Override public String summary(String name, Map<String, Object> a) {
         return switch (name) {
             case "studio_overview" -> "Looked at the studio";
-            case "open_video" -> "Opened video " + U.str(a, "video_id");
-            case "open_project" -> "Opened project " + U.str(a, "project_id");
-            case "search_catalog" -> "Searched the Catalog for “" + U.cut(U.str(a, "query"), 60) + "”";
-            case "build_status" -> "Checked the build of " + U.str(a, "video_id");
+            case "open_video" -> "Opened video " + U.str(a, Keys.VIDEO_ID);
+            case "open_project" -> "Opened project " + U.str(a, Keys.PROJECT_ID);
+            case "search_catalog" -> "Searched the Catalog for “" + U.cut(U.str(a, Keys.QUERY), 60) + "”";
+            case "build_status" -> "Checked the build of " + U.str(a, Keys.VIDEO_ID);
             case "studio_resources" -> "Read the studio's resources";
             case "list_scorers" -> "Read the scorers";
-            case "accuracy_scores" -> "Read the scores of " + U.str(a, "id");
+            case "accuracy_scores" -> "Read the scores of " + U.str(a, Keys.ID);
             case "wait_for_page_jobs" -> "Waited for the page jobs";
             default -> null;
         };
@@ -55,17 +57,17 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
         return switch (name) {
             case "studio_overview" -> overview();
             case "list_scorers" -> scorers();
-            case "accuracy_scores" -> scores(U.str(a, "kind"), U.str(a, "id"));
+            case "accuracy_scores" -> scores(U.str(a, Keys.KIND), U.str(a, Keys.ID));
             case "wait_for_page_jobs" -> waitJobs(ctx);
-            case "studio_resources" -> ApTools.Out.ok(ApTools.part(ApResources.studioResources(U.str(a, "project_id")), a));
+            case "studio_resources" -> ApTools.Out.ok(ApTools.part(ApResources.studioResources(U.str(a, Keys.PROJECT_ID)), a));
             case "open_video" -> {
-                Resp r = ApTools.api("GET", null, "reels", U.str(a, "video_id"), "export");
+                Resp r = ApTools.api("GET", null, "reels", U.str(a, Keys.VIDEO_ID), "export");
                 yield r.status() == 200 ? ApTools.Out.ok(ApTools.part(ApTools.json(r.body()), a)) : ApTools.Out.err(ApTools.bad(r));
             }
-            case "open_project" -> openProject(U.str(a, "project_id"));
-            case "search_catalog" -> search(U.str(a, "query"), U.str(a, "kind"));
+            case "open_project" -> openProject(U.str(a, Keys.PROJECT_ID));
+            case "search_catalog" -> search(U.str(a, Keys.QUERY), U.str(a, Keys.KIND));
             case "build_status" -> {
-                Resp r = ApTools.api("GET", null, "reels", U.str(a, "video_id"), "progress");
+                Resp r = ApTools.api("GET", null, "reels", U.str(a, Keys.VIDEO_ID), "progress");
                 yield r.status() == 200 ? ApTools.Out.ok(ApTools.json(r.body())) : ApTools.Out.err(ApTools.bad(r));
             }
             default -> ApTools.Out.err("No tool " + name);
@@ -73,17 +75,17 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
     }
 
     private static Map<String, Object> brief(Map<String, Object> e) {
-        return U.clean(U.obj("score", e.get("score"), "scale", e.get("scale"), "by", U.str(e, "by_name"), "at", U.str(e, "at")));
+        return U.clean(U.obj(Keys.SCORE, e.get(Keys.SCORE), Keys.SCALE, e.get(Keys.SCALE), Keys.BY, U.str(e, Keys.BY_NAME), Keys.AT, U.str(e, Keys.AT)));
     }
 
     private static ApTools.Out scores(String kind, String id) throws IOException {
         if (!List.of("images", "audio", "videos").contains(kind)) return ApTools.Out.err("kind is images, audio or videos.");
-        for (Map<String, Object> x : U.maps(U.map(ApTools.api("GET", null, "state").body()).get(kind))) if (U.str(x, "id").equals(id)) {
-            List<Map<String, Object>> all = U.maps(x.get("accuracy"));
-            if (all.isEmpty()) return ApTools.Out.ok("“" + U.str(x, "name") + "” has no score yet.");
+        for (Map<String, Object> x : U.maps(U.map(ApTools.api("GET", null, "state").body()).get(kind))) if (U.str(x, Keys.ID).equals(id)) {
+            List<Map<String, Object>> all = U.maps(x.get(Keys.ACCURACY));
+            if (all.isEmpty()) return ApTools.Out.ok("“" + U.str(x, Keys.NAME) + "” has no score yet.");
             List<Object> out = new ArrayList<>();
-            for (Map<String, Object> e : all) { Map<String, Object> b = new LinkedHashMap<>(brief(e)); b.put("answer", U.cut(U.str(e, "output"), 300)); out.add(b); }
-            return ApTools.Out.ok(ApTools.json(U.obj("name", U.str(x, "name"), "accuracy", out)));
+            for (Map<String, Object> e : all) { Map<String, Object> b = new LinkedHashMap<>(brief(e)); b.put(AutopilotKeys.ANSWER, U.cut(U.str(e, Keys.OUTPUT), 300)); out.add(b); }
+            return ApTools.Out.ok(ApTools.json(U.obj(Keys.NAME, U.str(x, Keys.NAME), Keys.ACCURACY, out)));
         }
         return ApTools.Out.err("No " + kind + " item " + id + ". search_catalog finds them.");
     }
@@ -91,9 +93,9 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
     private static ApTools.Out scorers() throws IOException {
         Map<String, Object> st = U.map(ApTools.api("GET", null, "state").body());
         List<Object> mac = new ArrayList<>(), web = new ArrayList<>();
-        for (Map<String, Object> m : U.maps(st.get("local_models"))) if (U.str(m, "role").equals("score")) mac.add(U.clean(U.obj("via", U.str(m, "id"), "name", U.str(m, "name"))));
-        for (var e : SiteData.allSites().entrySet()) if ("scoring".equals(Config.siteKind(e.getValue()))) web.add(U.obj("via", e.getKey(), "name", U.str(e.getValue(), "name"), "scores", Config.siteMedia(e.getValue())));
-        return ApTools.Out.ok(ApTools.part(ApTools.json(U.obj("on_this_mac", mac, "websites_the_owner_runs", web)), Map.of()));
+        for (Map<String, Object> m : U.maps(st.get(Keys.LOCAL_MODELS))) if (U.str(m, Keys.ROLE).equals("score")) mac.add(U.clean(U.obj(Keys.VIA, U.str(m, Keys.ID), Keys.NAME, U.str(m, Keys.NAME))));
+        for (var e : SiteData.allSites().entrySet()) if ("scoring".equals(Config.siteKind(e.getValue()))) web.add(U.obj(Keys.VIA, e.getKey(), Keys.NAME, U.str(e.getValue(), Keys.NAME), AutopilotKeys.SCORES, Config.siteMedia(e.getValue())));
+        return ApTools.Out.ok(ApTools.part(ApTools.json(U.obj(AutopilotKeys.ON_THIS_MAC, mac, AutopilotKeys.WEBSITES_THE_OWNER_RUNS, web)), Map.of()));
     }
 
     /** (2026-12-09, found testing: a model couldn't see the 3D character it had asked to save, so it guessed ids) */
@@ -104,19 +106,19 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
             List<Object> jobs = new ArrayList<>();
             boolean open = false;
             synchronized (ApData.LOCK) {
-                for (Map<String, Object> j : U.maps(ctx.c.get("page_jobs"))) {
-                    String st = U.str(j, "state");
+                for (Map<String, Object> j : U.maps(ctx.c.get(AutopilotKeys.PAGE_JOBS))) {
+                    String st = U.str(j, Keys.STATE);
                     if (!List.of("done", "failed").contains(st)) open = true;
-                    jobs.add(U.clean(U.obj("title", U.str(j, "title"), "kind", U.str(j, "kind"), "state", st.isBlank() ? "waiting" : st,
-                            "picture", U.str(U.map(j.get("report")), "image"), "failed", U.map(j.get("report")).get("failed"))));
+                    jobs.add(U.clean(U.obj(Keys.TITLE, U.str(j, Keys.TITLE), Keys.KIND, U.str(j, Keys.KIND), Keys.STATE, st.isBlank() ? "waiting" : st,
+                            Keys.PICTURE, U.str(U.map(j.get(AutopilotKeys.REPORT)), Keys.IMAGE), Keys.FAILED, U.map(j.get(AutopilotKeys.REPORT)).get(Keys.FAILED))));
                 }
             }
             if (jobs.isEmpty()) return ApTools.Out.ok("This chat has no page jobs.");
             java.util.Collections.reverse(jobs);   // newest first (found testing: an old failed build led the list)
-            boolean c3 = jobs.stream().anyMatch(j -> "character3d".equals(U.str(U.map(j), "kind")));
-            if (!open) return ApTools.Out.ok(ApTools.json(U.obj("jobs", jobs)) + (c3 ? "\nA saved 3D character's picture (its poster) can be looked at with look_at_picture." : "\nbuild_status says how a build went, scene by scene."));
+            boolean c3 = jobs.stream().anyMatch(j -> "character3d".equals(U.str(U.map(j), Keys.KIND)));
+            if (!open) return ApTools.Out.ok(ApTools.json(U.obj(Keys.JOBS, jobs)) + (c3 ? "\nA saved 3D character's picture (its poster) can be looked at with look_at_picture." : "\nbuild_status says how a build went, scene by scene."));
             if (System.currentTimeMillis() > until || ApSpending.stopping(ctx.c))
-                return ApTools.Out.ok(ApTools.json(U.obj("jobs", jobs)) + "\nStill going after five minutes; call again to wait longer.");
+                return ApTools.Out.ok(ApTools.json(U.obj(Keys.JOBS, jobs)) + "\nStill going after five minutes; call again to wait longer.");
             try { Thread.sleep(2000); } catch (InterruptedException e) { Thread.currentThread().interrupt(); return ApTools.Out.err("Interrupted."); }
         }
     }
@@ -124,27 +126,27 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
     private static ApTools.Out overview() throws IOException {
         Map<String, Object> st = U.map(ApTools.api("GET", null, "state").body());
         List<Object> projects = new ArrayList<>();
-        for (Map<String, Object> p : U.maps(st.get("projects"))) {
+        for (Map<String, Object> p : U.maps(st.get(Keys.PROJECTS))) {
             List<Object> vids = new ArrayList<>();
-            for (Map<String, Object> r : U.maps(st.get("reels"))) if (U.str(r, "project_id").equals(U.str(p, "id")))
-                vids.add(U.obj("id", U.str(r, "id"), "title", U.str(r, "title"), "stage", U.str(r, "stage"), "scenes", (long) U.list(r.get("clips")).size(), "built", U.truthy(r, "final")));
+            for (Map<String, Object> r : U.maps(st.get(Keys.REELS))) if (U.str(r, Keys.PROJECT_ID).equals(U.str(p, Keys.ID)))
+                vids.add(U.obj(Keys.ID, U.str(r, Keys.ID), Keys.TITLE, U.str(r, Keys.TITLE), Keys.STAGE, U.str(r, Keys.STAGE), Keys.SCENES, (long) U.list(r.get(Keys.CLIPS)).size(), Keys.BUILT, U.truthy(r, Keys.FINAL)));
             List<Object> voices = new ArrayList<>();
-            for (Map<String, Object> v : U.maps(p.get("voices"))) voices.add(U.str(v, "name"));
-            projects.add(U.clean(U.obj("id", U.str(p, "id"), "name", U.str(p, "name"), "topic", U.cut(U.str(p, "topic"), 200), "site", U.str(p, "site"), "voices", voices, "videos", vids)));
+            for (Map<String, Object> v : U.maps(p.get(Keys.VOICES))) voices.add(U.str(v, Keys.NAME));
+            projects.add(U.clean(U.obj(Keys.ID, U.str(p, Keys.ID), Keys.NAME, U.str(p, Keys.NAME), AutopilotKeys.TOPIC, U.cut(U.str(p, AutopilotKeys.TOPIC), 200), Keys.SITE, U.str(p, Keys.SITE), Keys.VOICES, voices, Keys.VIDEOS, vids)));
         }
-        Map<String, Object> out = U.obj("projects", projects, "catalog", U.obj("images", (long) U.list(st.get("images")).size(), "audio", (long) U.list(st.get("audio")).size(), "videos", (long) U.list(st.get("videos")).size()));
+        Map<String, Object> out = U.obj(Keys.PROJECTS, projects, Keys.CATALOG, U.obj(Keys.IMAGES, (long) U.list(st.get(Keys.IMAGES)).size(), Keys.AUDIO, (long) U.list(st.get(Keys.AUDIO)).size(), Keys.VIDEOS, (long) U.list(st.get(Keys.VIDEOS)).size()));
         return ApTools.Out.ok(ApTools.part(ApTools.json(out), Map.of()));
     }
 
     private static ApTools.Out openProject(String pid) throws IOException {
         Map<String, Object> st = U.map(ApTools.api("GET", null, "state").body());
-        for (Map<String, Object> p : U.maps(st.get("projects"))) if (U.str(p, "id").equals(pid)) {
+        for (Map<String, Object> p : U.maps(st.get(Keys.PROJECTS))) if (U.str(p, Keys.ID).equals(pid)) {
             Map<String, Object> o = new LinkedHashMap<>(p);
             List<Object> vids = new ArrayList<>();
-            for (Map<String, Object> r : U.maps(st.get("reels"))) if (U.str(r, "project_id").equals(pid)) vids.add(U.obj("id", U.str(r, "id"), "title", U.str(r, "title"), "stage", U.str(r, "stage")));
-            o.put("videos", vids);
+            for (Map<String, Object> r : U.maps(st.get(Keys.REELS))) if (U.str(r, Keys.PROJECT_ID).equals(pid)) vids.add(U.obj(Keys.ID, U.str(r, Keys.ID), Keys.TITLE, U.str(r, Keys.TITLE), Keys.STAGE, U.str(r, Keys.STAGE)));
+            o.put(Keys.VIDEOS, vids);
             String own = ApResources.projectInstructions(pid);   // (2026-12-09, Ayan) its own rules and style picks: follow them for this project
-            if (!own.isBlank()) o.put("project_instructions", own);
+            if (!own.isBlank()) o.put(AutopilotKeys.PROJECT_INSTRUCTIONS, own);
             return ApTools.Out.ok(ApTools.part(ApTools.json(o), Map.of()));
         }
         return ApTools.Out.err("No project " + pid + ". studio_overview lists them.");
@@ -153,10 +155,10 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
     /** (2026-12-09, found testing: "hanuman bheem bhima" found nothing, so the model searched ten times) any word counts;
      *  a word in the name counts twice; best first. */
     private static int score(Map<String, Object> x, List<String> words) {
-        String name = U.str(x, "name").toLowerCase(Locale.ROOT);
+        String name = U.str(x, Keys.NAME).toLowerCase(Locale.ROOT);
         StringBuilder vs = new StringBuilder();
-        for (Map<String, Object> v : U.maps(x.get("variants"))) vs.append(' ').append(U.str(v, "name"));
-        String hay = (U.str(x, "description") + " " + U.str(x, "tags") + " " + U.str(x, "aliases") + " " + U.str(x, "variant_name") + vs).toLowerCase(Locale.ROOT);
+        for (Map<String, Object> v : U.maps(x.get(Keys.VARIANTS))) vs.append(' ').append(U.str(v, Keys.NAME));
+        String hay = (U.str(x, Keys.DESCRIPTION) + " " + U.str(x, Keys.TAGS) + " " + U.str(x, Keys.ALIASES) + " " + U.str(x, Keys.VARIANT_NAME) + vs).toLowerCase(Locale.ROOT);
         int n = 0;
         for (String w : words) n += name.contains(w) ? 2 : hay.contains(w) ? 1 : 0;
         return n;
@@ -171,21 +173,21 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
             if (!kind.isBlank() && !kind.equals(k) && !(kind.equals("image") && k.equals("images"))) continue;
             List<Object> hits = new ArrayList<>();
             List<Map<String, Object>> ranked = new ArrayList<>();
-            for (Map<String, Object> x : U.maps(st.get(k))) if (!U.truthy(x, "hidden") && (words.isEmpty() || score(x, words) > 0)) ranked.add(x);
+            for (Map<String, Object> x : U.maps(st.get(k))) if (!U.truthy(x, Keys.HIDDEN) && (words.isEmpty() || score(x, words) > 0)) ranked.add(x);
             ranked.sort((p, q) -> score(q, words) - score(p, words));
             for (Map<String, Object> x : ranked) {
                 // (2026-12-09, found testing) the movable parts themselves (what movements can move), 3D models marked; no empty fields
-                Map<String, Object> h = new java.util.LinkedHashMap<>(U.obj("id", U.str(x, "id"), "name", U.str(x, "name")));
-                if (!U.str(x, "description").isBlank()) h.put("description", U.cut(U.str(x, "description"), 200));
-                if (!U.list(x.get("tags")).isEmpty()) h.put("tags", x.get("tags"));
-                if (!U.list(x.get("rig")).isEmpty()) h.put("movable_parts", x.get("rig"));
-                if (U.truthy(x, "model")) h.put("3d", true);
-                if (k.equals("images") && ApDocFixes.icon(x)) h.put("icon", "emoji-like: the owner doesn't want these in videos");
-                if (x.get("duration") != null) h.put("duration", x.get("duration"));
-                if (!U.maps(x.get("accuracy")).isEmpty()) h.put("accuracy", brief(U.maps(x.get("accuracy")).get(0)));   // (2026-12-10, Ayan) its latest score
+                Map<String, Object> h = new java.util.LinkedHashMap<>(U.obj(Keys.ID, U.str(x, Keys.ID), Keys.NAME, U.str(x, Keys.NAME)));
+                if (!U.str(x, Keys.DESCRIPTION).isBlank()) h.put(Keys.DESCRIPTION, U.cut(U.str(x, Keys.DESCRIPTION), 200));
+                if (!U.list(x.get(Keys.TAGS)).isEmpty()) h.put(Keys.TAGS, x.get(Keys.TAGS));
+                if (!U.list(x.get(Keys.RIG)).isEmpty()) h.put(AutopilotKeys.MOVABLE_PARTS, x.get(Keys.RIG));
+                if (U.truthy(x, Keys.MODEL)) h.put("3d", true);
+                if (k.equals("images") && ApDocFixes.icon(x)) h.put(Keys.ICON, "emoji-like: the owner doesn't want these in videos");
+                if (x.get(Keys.DURATION) != null) h.put(Keys.DURATION, x.get(Keys.DURATION));
+                if (!U.maps(x.get(Keys.ACCURACY)).isEmpty()) h.put(Keys.ACCURACY, brief(U.maps(x.get(Keys.ACCURACY)).get(0)));   // (2026-12-10, Ayan) its latest score
                 List<Object> vs = new ArrayList<>();
-                for (Map<String, Object> v : U.maps(x.get("variants"))) vs.add(U.str(v, "name"));
-                if (!vs.isEmpty()) h.put("variants", vs);
+                for (Map<String, Object> v : U.maps(x.get(Keys.VARIANTS))) vs.add(U.str(v, Keys.NAME));
+                if (!vs.isEmpty()) h.put(Keys.VARIANTS, vs);
                 hits.add(h);
                 if (hits.size() >= 25) break;
             }

@@ -1,5 +1,7 @@
 package pixelstudios.imports.service;
 
+import pixelstudios.imports.api.ImportKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.http.Internal;
 import pixelstudios.http.Resp;
 import pixelstudios.projects.validation.ProjectValidator;
@@ -24,52 +26,52 @@ public final class ImportServiceImpl implements ImportService {
     }
 
     @Override public Resp intoVideo(Map<String, Object> reel, Map<String, Object> body) throws IOException {
-        ImportDocValidator.Pasted pasted = ImportDocValidator.video(body.get("doc"));
+        ImportDocValidator.Pasted pasted = ImportDocValidator.video(body.get(Keys.DOC));
         if (pasted.error() != null) return pasted.error();
-        String mode = U.truthy(body, "mode") ? U.str(body, "mode") : "update";
+        String mode = U.truthy(body, Keys.MODE) ? U.str(body, Keys.MODE) : "update";
         if (!List.of("update", "append").contains(mode)) return Resp.err(400, "mode must be update or append");
-        ImportRun.Run run = new ImportRun.Run(reel, pasted.doc(), U.map(body.get("choices")), Boolean.TRUE.equals(body.get("apply")), mode, Boolean.TRUE.equals(body.get("remove_extra")));
+        ImportRun.Run run = new ImportRun.Run(reel, pasted.doc(), U.map(body.get(Keys.CHOICES)), Boolean.TRUE.equals(body.get(Keys.APPLY)), mode, Boolean.TRUE.equals(body.get(Keys.REMOVE_EXTRA)));
         run.go();
-        Map<String, Object> out = U.obj("ok", true, "applied", run.apply, "summary", run.summary, "issues", run.issues);
-        if (run.apply) out.put("reel", Model.reelOut(reel));
+        Map<String, Object> out = U.obj(Keys.OK, true, ImportKeys.APPLIED, run.apply, Keys.SUMMARY, run.summary, Keys.ISSUES, run.issues);
+        if (run.apply) out.put(Keys.REEL, Model.reelOut(reel));
         return Resp.ok(out);
     }
 
     @Override public Resp newVideo(Map<String, Object> body) {
-        Map<String, Object> project = Store.PROJECTS.get(U.str(body, "project_id"));
+        Map<String, Object> project = Store.PROJECTS.get(U.str(body, Keys.PROJECT_ID));
         if (project == null) return Resp.err(400, "Pick the project it goes in (project_id).");
-        ImportDocValidator.Pasted pasted = ImportDocValidator.video(body.get("doc"));
+        ImportDocValidator.Pasted pasted = ImportDocValidator.video(body.get(Keys.DOC));
         if (pasted.error() != null) return pasted.error();
         Map<String, Object> vd = pasted.doc();
-        if (ProjectImport.FORMAT.equals(vd.get("format"))) return Resp.err(400, "That's a whole project, not a video: use New project → Import from JSON.");
-        Map<String, Object> choices = U.map(body.get("choices"));
-        String pid = U.str(project, "id");
-        if (!Boolean.TRUE.equals(body.get("apply"))) {   // check it in a stand-in video of this project that's never kept
-            Map<String, Object> stub = U.obj("id", "new-video", "title", "", "clips", new ArrayList<Object>(), "images", new ArrayList<Object>(), "project", pid);
+        if (ProjectImport.FORMAT.equals(vd.get(Keys.FORMAT))) return Resp.err(400, "That's a whole project, not a video: use New project → Import from JSON.");
+        Map<String, Object> choices = U.map(body.get(Keys.CHOICES));
+        String pid = U.str(project, Keys.ID);
+        if (!Boolean.TRUE.equals(body.get(Keys.APPLY))) {   // check it in a stand-in video of this project that's never kept
+            Map<String, Object> stub = U.obj(Keys.ID, "new-video", Keys.TITLE, "", Keys.CLIPS, new ArrayList<Object>(), Keys.IMAGES, new ArrayList<Object>(), Keys.PROJECT, pid);
             ImportRun.Run r = new ImportRun.Run(stub, vd, choices, false, "append", false);
             r.go();
             Map<String, Object> sum = new LinkedHashMap<>(r.summary);
-            sum.put("video", U.truthy(vd, "title") ? U.str(vd, "title") : "Untitled video");
-            return Resp.ok(U.obj("ok", true, "applied", false, "summary", sum, "issues", r.issues));
+            sum.put(Keys.VIDEO, U.truthy(vd, Keys.TITLE) ? U.str(vd, Keys.TITLE) : "Untitled video");
+            return Resp.ok(U.obj(Keys.OK, true, ImportKeys.APPLIED, false, Keys.SUMMARY, sum, Keys.ISSUES, r.issues));
         }
         try {
-            String title = U.truthy(vd, "title") && U.str(vd, "title").length() <= ProjectValidator.MAX_TITLE ? U.str(vd, "title").strip() : "Untitled video";
-            String stage = "script".equals(vd.get("stage")) ? "script" : "making";
-            Resp nr = Internal.call("POST", U.obj("project_id", pid, "title", title, "stage", stage, "prompts", new ArrayList<Object>()), "reels");
+            String title = U.truthy(vd, Keys.TITLE) && U.str(vd, Keys.TITLE).length() <= ProjectValidator.MAX_TITLE ? U.str(vd, Keys.TITLE).strip() : "Untitled video";
+            String stage = "script".equals(vd.get(Keys.STAGE)) ? "script" : "making";
+            Resp nr = Internal.call("POST", U.obj(Keys.PROJECT_ID, pid, Keys.TITLE, title, Keys.STAGE, stage, Keys.PROMPTS, new ArrayList<Object>()), "reels");
             if (nr == null || nr.status() != 200) return nr == null ? Resp.err(500, "The video couldn't be made.") : nr;
-            Map<String, Object> reel = Store.REELS.get(U.str(U.map(nr.body()), "id"));
+            Map<String, Object> reel = Store.REELS.get(U.str(U.map(nr.body()), Keys.ID));
             ImportRun.Run r = new ImportRun.Run(reel, vd, choices, true, "append", false);
             r.go();
             List<Object> left = new ArrayList<>();
-            for (Object o : r.issues) if (U.str(U.map(o), "id").startsWith("apply:")) left.add(o);
-            return Resp.ok(U.obj("ok", true, "applied", true, "summary", r.summary, "issues", left, "reel", Model.reelOut(reel)));
+            for (Object o : r.issues) if (U.str(U.map(o), Keys.ID).startsWith("apply:")) left.add(o);
+            return Resp.ok(U.obj(Keys.OK, true, ImportKeys.APPLIED, true, Keys.SUMMARY, r.summary, Keys.ISSUES, left, Keys.REEL, Model.reelOut(reel)));
         } catch (IOException e) { return Resp.err(500, "The video couldn't be made: " + e.getMessage()); }
     }
 
     @Override public Resp newProject(Map<String, Object> body) {
-        ImportDocValidator.Pasted pasted = ImportDocValidator.project(body.get("doc"));
+        ImportDocValidator.Pasted pasted = ImportDocValidator.project(body.get(Keys.DOC));
         if (pasted.error() != null) return pasted.error();
-        try { return new ProjectImport.Run(pasted.doc(), U.map(body.get("choices")), Boolean.TRUE.equals(body.get("apply"))).go(); }
+        try { return new ProjectImport.Run(pasted.doc(), U.map(body.get(Keys.CHOICES)), Boolean.TRUE.equals(body.get(Keys.APPLY))).go(); }
         catch (IOException e) { return Resp.err(500, "The project couldn't be made: " + e.getMessage()); }
     }
 }

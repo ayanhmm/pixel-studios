@@ -1,5 +1,6 @@
 package pixelstudios.web;
 
+import pixelstudios.util.Keys;
 import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.store.dao.VideoDao;
 import pixelstudios.addons.AddOnData;
@@ -34,7 +35,7 @@ final class FileServing {
     static void get(HttpExchange ex, String path) throws IOException {
         if (path.startsWith("/user-data/")) {
             // only videos inside reels/ and downloads/, and pictures in the picture folders (Images.pictureRoots), are ever served; never JSON, settings or tokens
-            if (!HttpDoor.localOnly(ex)) { HttpDoor.sendJson(ex, 403, U.obj("error", "Local use only.")); return; }
+            if (!HttpDoor.localOnly(ex)) { HttpDoor.sendJson(ex, 403, U.obj(Keys.ERROR, "Local use only.")); return; }
             Path target = Config.UD.resolve(path.substring("/user-data/".length()));
             Path own = AddOnData.served(FileTypes.ext(target));   // (2026-12-08) inside an add-on's own folder (the film editor's files): its kinds only
             if (own != null && target.toAbsolutePath().normalize().startsWith(own.toAbsolutePath().normalize())) file(ex, target, List.of(own));
@@ -44,16 +45,16 @@ final class FileServing {
             else if (SavedAnimations.served(target)) file(ex, target, List.of(SavedAnimations.dir()));   // saved LottieFiles animations (their JSON, nothing else)
             else if (Library.AUDIO_EXT.contains(FileTypes.ext(target))) file(ex, target, List.of(CatalogDao.audioFiles(), LocalModels.testsDir()));
             else if (AddOnData.served(FileTypes.ext(target)) != null) file(ex, target, List.of(AddOnData.served(FileTypes.ext(target))));   // an add-on's files (the 3D player's models)
-            else HttpDoor.sendJson(ex, 403, U.obj("error", "Forbidden"));
+            else HttpDoor.sendJson(ex, 403, U.obj(Keys.ERROR, "Forbidden"));
             return;
         }
         // clean addresses: /intro is the intro page, /index.html and /intro.html move to them, and every other
         // address without a file extension (/home, /inbox, /<project>/<video>) is a page of the app itself
         if (path.startsWith("/addons/")) {   // (2026-12-03) an add-on's page files, from its own folder
-            if (!HttpDoor.localOnly(ex)) { HttpDoor.sendJson(ex, 403, U.obj("error", "Local use only.")); return; }
+            if (!HttpDoor.localOnly(ex)) { HttpDoor.sendJson(ex, 403, U.obj(Keys.ERROR, "Local use only.")); return; }
             String rest = path.substring("/addons/".length()), id = rest.contains("/") ? rest.substring(0, rest.indexOf('/')) : rest;
             Path f = AddOnData.file(id, rest.contains("/") ? HttpDoor.decode(rest.substring(rest.indexOf('/') + 1)) : "");
-            if (f == null) { HttpDoor.sendJson(ex, 404, U.obj("error", "Not found")); return; }
+            if (f == null) { HttpDoor.sendJson(ex, 404, U.obj(Keys.ERROR, "Not found")); return; }
             file(ex, f, List.of(f.getParent()));
             return;
         }
@@ -69,8 +70,8 @@ final class FileServing {
         Path t = target.toAbsolutePath().normalize();
         boolean inside = false;
         for (Path b : bases) if (t.startsWith(b.toAbsolutePath().normalize())) inside = true;
-        if (!inside) { HttpDoor.sendJson(ex, 403, U.obj("error", "Forbidden")); return; }
-        if (!Files.isRegularFile(t)) { HttpDoor.sendJson(ex, 404, U.obj("error", "Not found")); return; }
+        if (!inside) { HttpDoor.sendJson(ex, 403, U.obj(Keys.ERROR, "Forbidden")); return; }
+        if (!Files.isRegularFile(t)) { HttpDoor.sendJson(ex, 404, U.obj(Keys.ERROR, "Not found")); return; }
         long size = Files.size(t), start = 0, end = size - 1;
         String range = ex.getRequestHeaders().getFirst("Range");
         int status = 200;

@@ -1,5 +1,6 @@
 package pixelstudios.imports;
 
+import pixelstudios.util.Keys;
 import pixelstudios.scenes.validation.SceneListsValidator;
 import pixelstudios.videos.Model;
 import pixelstudios.ai.Generate;
@@ -35,22 +36,22 @@ final class ImportVideoSteps {
         videoLooks(imp, b, changed);
         backgroundMusic(imp, b, changed);
         videoAudio(imp, b, changed);
-        imp.summary.put("settings", changed);
+        imp.summary.put(Keys.SETTINGS, changed);
         if (imp.apply && !b.isEmpty()) imp.call("POST", b, "reels", imp.rid);
         if (!imp.apply && !b.isEmpty()) { imp.view = Json.copy(imp.reel); Scenes.applyVideo(imp.view, b); SceneElementFields.applyLists(imp.view, b, true); }
     }
 
     /** Its title and script. */
     static void videoText(ImportRun.Run imp, Map<String, Object> b, List<String> changed) {
-        if (imp.doc.containsKey("title")) {
-            String bad = ProjectValidator.reelTextError(U.obj("title", imp.doc.get("title")), false);
+        if (imp.doc.containsKey(Keys.TITLE)) {
+            String bad = ProjectValidator.reelTextError(U.obj(Keys.TITLE, imp.doc.get(Keys.TITLE)), false);
             if (bad != null) imp.note("title", "title", bad + ": the video keeps its own.");
-            else { b.put("title", U.str(imp.doc, "title").strip()); changed.add("title"); }
+            else { b.put(Keys.TITLE, U.str(imp.doc, Keys.TITLE).strip()); changed.add("title"); }
         }
-        if (imp.doc.containsKey("script")) {
-            String bad = ProjectValidator.reelTextError(U.obj("script", imp.doc.get("script")), false);
+        if (imp.doc.containsKey(Keys.SCRIPT)) {
+            String bad = ProjectValidator.reelTextError(U.obj(Keys.SCRIPT, imp.doc.get(Keys.SCRIPT)), false);
             if (bad != null) imp.note("script", "script", bad + ": left out.");
-            else { b.put("script", imp.doc.get("script")); changed.add("script"); }
+            else { b.put(Keys.SCRIPT, imp.doc.get(Keys.SCRIPT)); changed.add("script"); }
         }
     }
 
@@ -58,22 +59,22 @@ final class ImportVideoSteps {
     static void videoSetup(ImportRun.Run imp, Map<String, Object> b, List<String> changed) {
         Map<String, Object> setup = new LinkedHashMap<>();
         for (String k : Import.SETUP) if (imp.doc.containsKey(k)) setup.put(k, imp.doc.get(k));   // also accepted at the top (an agent's script)
-        if (imp.doc.get("setup") != null) {
-            if (!(imp.doc.get("setup") instanceof Map)) imp.note("setup", "setup", "setup must be an object: left out.");
-            else for (var e : U.map(imp.doc.get("setup")).entrySet()) {
+        if (imp.doc.get(Keys.SETUP) != null) {
+            if (!(imp.doc.get(Keys.SETUP) instanceof Map)) imp.note("setup", "setup", "setup must be an object: left out.");
+            else for (var e : U.map(imp.doc.get(Keys.SETUP)).entrySet()) {
                 if (!Import.SETUP.contains(e.getKey())) imp.note("setup." + e.getKey(), "setup → " + e.getKey(), "Not a setting of a video (" + String.join(", ", Import.SETUP) + "): left out.");
                 else setup.put(e.getKey(), e.getValue());
             }
         }
         for (var e : setup.entrySet()) {
-            String k = e.getKey(), bad = k.equals("sound") ? SceneListsValidator.error(U.obj("sound", e.getValue()), true) : Scenes.videoError(U.obj(k, e.getValue()));
+            String k = e.getKey(), bad = k.equals("sound") ? SceneListsValidator.error(U.obj(Keys.SOUND, e.getValue()), true) : Scenes.videoError(U.obj(k, e.getValue()));
             Object v = e.getValue();
             if (bad != null && k.equals("subtitles") && v instanceof String s && List.of("on", "off", "true", "false").contains(s.toLowerCase(Locale.ROOT))) {
                 v = s.equalsIgnoreCase("on") || s.equalsIgnoreCase("true"); bad = null;
             }
             if (bad != null && k.equals("template")) {
                 String c = imp.templateIssue("setup.template", "setup → template", bad + ".", String.valueOf(v), "Leave it out (the project's template)");
-                if (c.startsWith("use:")) { b.put("template", c.substring(4)); changed.add("template"); }
+                if (c.startsWith("use:")) { b.put(Keys.TEMPLATE, c.substring(4)); changed.add("template"); }
                 continue;
             }
             if (bad != null) { imp.note("setup." + k, "setup → " + k, bad + ": left out."); continue; }
@@ -84,46 +85,46 @@ final class ImportVideoSteps {
 
     /** The templates it uses, by name (a near name to choose when one isn't a template). */
     static void videoTemplates(ImportRun.Run imp, Map<String, Object> b, List<String> changed) {
-        if (!imp.doc.containsKey("templates")) return;
-        if (imp.doc.get("templates") != null && !(imp.doc.get("templates") instanceof List)) { imp.note("templates", "templates", "templates must be a list of template names: left out."); return; }
-        b.put("templates", imp.templateIds(imp.doc.get("templates"), "templates", "templates → "));
+        if (!imp.doc.containsKey(Keys.TEMPLATES)) return;
+        if (imp.doc.get(Keys.TEMPLATES) != null && !(imp.doc.get(Keys.TEMPLATES) instanceof List)) { imp.note("templates", "templates", "templates must be a list of template names: left out."); return; }
+        b.put(Keys.TEMPLATES, imp.templateIds(imp.doc.get(Keys.TEMPLATES), "templates", "templates → "));
         changed.add("templates");
     }
 
     /** Components → Elements: the video's own ready background elements, each with a name (its scenes pick from them). */
     static void videoElements(ImportRun.Run imp, Map<String, Object> b, List<String> changed) {
-        if (!imp.doc.containsKey("elements")) return;
-        if (imp.doc.get("elements") == null) { b.put("elements", null); changed.add("elements"); return; }
+        if (!imp.doc.containsKey(Keys.ELEMENTS)) return;
+        if (imp.doc.get(Keys.ELEMENTS) == null) { b.put(Keys.ELEMENTS, null); changed.add("elements"); return; }
         List<String> bad = new ArrayList<>();
-        List<Object> els = ImportRefs.elementsIn(imp.doc.get("elements"), true, SceneElementFields.MAX_COMPONENT_ELEMENTS, bad);
+        List<Object> els = ImportRefs.elementsIn(imp.doc.get(Keys.ELEMENTS), true, SceneElementFields.MAX_COMPONENT_ELEMENTS, bad);
         for (String x : bad) imp.note("elements", "elements", x + ".");
         if (els == null) return;
-        b.put("elements", els);
+        b.put(Keys.ELEMENTS, els);
         changed.add("elements");
     }
 
     /** (2026-12-02) Setup → Voice: the video's own voice cards (name, model, voice, style, speed, language, default, note,
      *  effects: the voice studio's settings put on each voice made with it). Its scenes' voice_pick may name them. */
     static void videoVoices(ImportRun.Run imp, Map<String, Object> b, List<String> changed) {
-        if (!imp.doc.containsKey("voices")) return;
-        if (imp.doc.get("voices") == null) { b.put("voices", List.of()); changed.add("voices"); return; }
-        String bad = ProjectVoices.voicesError(imp.doc.get("voices"));
+        if (!imp.doc.containsKey(Keys.VOICES)) return;
+        if (imp.doc.get(Keys.VOICES) == null) { b.put(Keys.VOICES, List.of()); changed.add("voices"); return; }
+        String bad = ProjectVoices.voicesError(imp.doc.get(Keys.VOICES));
         if (bad != null) { imp.note("voices", "voices", "Voices: " + bad + ": left out."); return; }
-        b.put("voices", docVoices(imp));
+        b.put(Keys.VOICES, docVoices(imp));
         changed.add("voices");
     }
     static List<Object> docVoices(ImportRun.Run imp) {
-        if (imp.docVoicesKept == null) imp.docVoicesKept = imp.doc.get("voices") instanceof List && ProjectVoices.voicesError(imp.doc.get("voices")) == null ? ProjectVoices.cleanVoices(imp.doc.get("voices")) : null;
+        if (imp.docVoicesKept == null) imp.docVoicesKept = imp.doc.get(Keys.VOICES) instanceof List && ProjectVoices.voicesError(imp.doc.get(Keys.VOICES)) == null ? ProjectVoices.cleanVoices(imp.doc.get(Keys.VOICES)) : null;
         return imp.docVoicesKept;
     }
 
     /** Components → Videos: video cards, or videos from Catalog → Videos by name or id. */
     static void videoCardsList(ImportRun.Run imp, Map<String, Object> b, List<String> changed) {
-        if (!imp.doc.containsKey("videos")) return;
-        if (imp.doc.get("videos") != null && !(imp.doc.get("videos") instanceof List)) { imp.note("videos", "videos", "videos must be a list of names from Catalog → Videos: left out."); return; }
+        if (!imp.doc.containsKey(Keys.VIDEOS)) return;
+        if (imp.doc.get(Keys.VIDEOS) != null && !(imp.doc.get(Keys.VIDEOS) instanceof List)) { imp.note("videos", "videos", "videos must be a list of names from Catalog → Videos: left out."); return; }
         List<Object> ids = new ArrayList<>();
         int i = 0;
-        for (Object o : U.list(imp.doc.get("videos"))) {
+        for (Object o : U.list(imp.doc.get(Keys.VIDEOS))) {
             if (ids.size() >= Cards.MAX_VIDEOS) {   // (code review 2026-12-08 #26) the rest would make the whole settings save fail
                 imp.note("videos.max", "videos", "A video has at most " + Cards.MAX_VIDEOS + " video cards: the ones after the " + Cards.MAX_VIDEOS + "th are left out.");
                 break;
@@ -139,98 +140,98 @@ final class ImportVideoSteps {
             else if (!ids.contains(id)) ids.add(id);
             i++;
         }
-        b.put("videos", ids);
+        b.put(Keys.VIDEOS, ids);
         changed.add("videos");
     }
 
     /** A video card {name, notes?, video?: a Catalog video's name or id, gen?}: as saved, or null (with a note) when it has no name. */
     static Map<String, Object> videoCard(ImportRun.Run imp, Map<String, Object> x, int i) {
-        Map<String, Object> card = U.obj("name", U.str(x, "name"), "notes", U.str(x, "notes"), "video", "");
-        for (Map<String, Object> h : Cards.videos(imp.reel)) if (U.str(h, "name").equalsIgnoreCase(U.str(x, "name").strip())) card.put("id", U.str(h, "id"));   // the same card again
-        if (x.get("gen") != null) {   // got from a prompt at Compile (Generate)
-            String bad = Generate.specError(x.get("gen"), "video", "");
-            if (bad != null) imp.note("videos[" + i + "].gen", "videos → " + U.str(x, "name"), bad + ": kept without it.");
-            else card.put("gen", x.get("gen"));
+        Map<String, Object> card = U.obj(Keys.NAME, U.str(x, Keys.NAME), Keys.NOTES, U.str(x, Keys.NOTES), Keys.VIDEO, "");
+        for (Map<String, Object> h : Cards.videos(imp.reel)) if (U.str(h, Keys.NAME).equalsIgnoreCase(U.str(x, Keys.NAME).strip())) card.put(Keys.ID, U.str(h, Keys.ID));   // the same card again
+        if (x.get(Keys.GEN) != null) {   // got from a prompt at Compile (Generate)
+            String bad = Generate.specError(x.get(Keys.GEN), "video", "");
+            if (bad != null) imp.note("videos[" + i + "].gen", "videos → " + U.str(x, Keys.NAME), bad + ": kept without it.");
+            else card.put(Keys.GEN, x.get(Keys.GEN));
         }
-        if (U.truthy(x, "video")) {
-            String id = ImportRefs.videoId(x.get("video"));
-            if (id == null) imp.note("videos[" + i + "].video", "videos → " + U.str(x, "name"), "No video called “" + x.get("video") + "” in Catalog → Videos: the card is kept without one (generate it, or link one later).");
-            else card.put("video", id);
+        if (U.truthy(x, Keys.VIDEO)) {
+            String id = ImportRefs.videoId(x.get(Keys.VIDEO));
+            if (id == null) imp.note("videos[" + i + "].video", "videos → " + U.str(x, Keys.NAME), "No video called “" + x.get(Keys.VIDEO) + "” in Catalog → Videos: the card is kept without one (generate it, or link one later).");
+            else card.put(Keys.VIDEO, id);
         }
-        if (!U.truthy(card, "name") && U.truthy(card, "video")) card.put("name", U.str(Store.VIDEOS.get(U.str(card, "video")), "name"));   // no name and no video: left out below (was a 500)
+        if (!U.truthy(card, Keys.NAME) && U.truthy(card, Keys.VIDEO)) card.put(Keys.NAME, U.str(Store.VIDEOS.get(U.str(card, Keys.VIDEO)), Keys.NAME));   // no name and no video: left out below (was a 500)
         // (code review 2026-12-02 #20d) the same name twice in one file would give two cards one id: the second is left out
-        if (U.truthy(card, "name") && !imp.videoCardNames.add(U.str(card, "name").strip().toLowerCase(java.util.Locale.ROOT))) {
-            imp.note("videos[" + i + "]", "videos → " + U.str(card, "name"), "A second video card called “" + U.str(card, "name") + "”: left out (give it another name).");
+        if (U.truthy(card, Keys.NAME) && !imp.videoCardNames.add(U.str(card, Keys.NAME).strip().toLowerCase(java.util.Locale.ROOT))) {
+            imp.note("videos[" + i + "]", "videos → " + U.str(card, Keys.NAME), "A second video card called “" + U.str(card, Keys.NAME) + "”: left out (give it another name).");
             return null;
         }
-        if (U.str(card, "name").length() > 60 || U.str(card, "notes").length() > 1000) {
-            imp.note("videos[" + i + "]", "videos → " + U.cut(U.str(card, "name"), 40), "A video card's name is at most 60 characters and its notes 1,000: cut to fit.");
-            card.put("name", U.head(U.str(card, "name"), 60).strip());
-            card.put("notes", U.head(U.str(card, "notes"), 1000));
+        if (U.str(card, Keys.NAME).length() > 60 || U.str(card, Keys.NOTES).length() > 1000) {
+            imp.note("videos[" + i + "]", "videos → " + U.cut(U.str(card, Keys.NAME), 40), "A video card's name is at most 60 characters and its notes 1,000: cut to fit.");
+            card.put(Keys.NAME, U.head(U.str(card, Keys.NAME), 60).strip());
+            card.put(Keys.NOTES, U.head(U.str(card, Keys.NOTES), 1000));
         }
-        if (U.truthy(card, "name")) return card;
+        if (U.truthy(card, Keys.NAME)) return card;
         imp.note("videos[" + i + "]", "videos", "A video card needs a name: left out.");
         return null;
     }
 
     /** Its captions, crop and watermark. */
     static void videoLooks(ImportRun.Run imp, Map<String, Object> b, List<String> changed) {
-        if (imp.doc.containsKey("captions")) {
-            Object c = imp.doc.get("captions");
+        if (imp.doc.containsKey(Keys.CAPTIONS)) {
+            Object c = imp.doc.get(Keys.CAPTIONS);
             if (c != null && !List.of("none", "site").contains(String.valueOf(c))) imp.note("captions", "captions", "captions must be \"none\", \"site\" or null: left out.");
-            else { b.put("captions", c); changed.add("captions"); }
+            else { b.put(Keys.CAPTIONS, c); changed.add("captions"); }
         }
-        if (imp.doc.containsKey("crop")) {
-            String bad = imp.doc.get("crop") == null ? null : imp.doc.get("crop") instanceof Map ? Model.cropError(U.map(imp.doc.get("crop"))) : "crop must be an object";
-            if (bad != null) imp.note("crop", "crop", "Crop: " + bad + ": left out (the project's crop)."); else { b.put("crop", imp.doc.get("crop")); changed.add("crop"); }
+        if (imp.doc.containsKey(Keys.CROP)) {
+            String bad = imp.doc.get(Keys.CROP) == null ? null : imp.doc.get(Keys.CROP) instanceof Map ? Model.cropError(U.map(imp.doc.get(Keys.CROP))) : "crop must be an object";
+            if (bad != null) imp.note("crop", "crop", "Crop: " + bad + ": left out (the project's crop)."); else { b.put(Keys.CROP, imp.doc.get(Keys.CROP)); changed.add("crop"); }
         }
-        if (imp.doc.containsKey("brand")) {
-            String bad = Brand.error(imp.doc.get("brand"));
-            if (bad != null) imp.note("brand", "brand", "Watermark: " + bad + ": left out (the project's watermark)."); else { b.put("brand", imp.doc.get("brand")); changed.add("watermark"); }
+        if (imp.doc.containsKey(Keys.BRAND)) {
+            String bad = Brand.error(imp.doc.get(Keys.BRAND));
+            if (bad != null) imp.note("brand", "brand", "Watermark: " + bad + ": left out (the project's watermark)."); else { b.put(Keys.BRAND, imp.doc.get(Keys.BRAND)); changed.add("watermark"); }
         }
     }
 
     /** Its background music: a track from your audio by name or id, with its volume and fades. */
     static void backgroundMusic(ImportRun.Run imp, Map<String, Object> b, List<String> changed) {
-        if (!imp.doc.containsKey("background_music")) return;
-        Object o = imp.doc.get("background_music");
-        if (o == null) { b.put("background_music", null); changed.add("background music"); }
+        if (!imp.doc.containsKey(Keys.BACKGROUND_MUSIC)) return;
+        Object o = imp.doc.get(Keys.BACKGROUND_MUSIC);
+        if (o == null) { b.put(Keys.BACKGROUND_MUSIC, null); changed.add("background music"); }
         else if (!(o instanceof Map)) imp.note("background_music", "background_music", "background_music must be {track, volume, fade_in, fade_out}: left out.");
         else {
             Map<String, Object> m = new LinkedHashMap<>(U.map(o));
-            String id = ImportFileSteps.audio(imp, String.valueOf(m.containsKey("track") ? m.get("track") : m.get("id")), "background_music", "background music", "music");
+            String id = ImportFileSteps.audio(imp, String.valueOf(m.containsKey(Keys.TRACK) ? m.get(Keys.TRACK) : m.get(Keys.ID)), "background_music", "background music", "music");
             if (id != null) {
-                m.remove("track"); m.put("id", id);
+                m.remove(Keys.TRACK); m.put(Keys.ID, id);
                 String bad = AudioMix.backgroundError(m);
                 if (bad != null) imp.note("background_music.check", "background_music", "Background music: " + bad + ": left out.");
-                else { b.put("background_music", m); changed.add("background music"); }
+                else { b.put(Keys.BACKGROUND_MUSIC, m); changed.add("background music"); }
             }
         }
     }
 
     /** Its audio: the clips' volume and up to 8 sounds from your audio. */
     static void videoAudio(ImportRun.Run imp, Map<String, Object> b, List<String> changed) {
-        if (!imp.doc.containsKey("audio")) return;
-        Object o = imp.doc.get("audio");
-        if (o == null) { b.put("audio", null); changed.add("audio"); }
+        if (!imp.doc.containsKey(Keys.AUDIO)) return;
+        Object o = imp.doc.get(Keys.AUDIO);
+        if (o == null) { b.put(Keys.AUDIO, null); changed.add("audio"); }
         else if (!(o instanceof Map)) imp.note("audio", "audio", "audio must be {clip_volume, tracks}: left out.");
         else {
             Map<String, Object> m = new LinkedHashMap<>(U.map(o));
             List<Object> ts = new ArrayList<>();
             int i = 0;
-            for (Map<String, Object> t : U.maps(m.get("tracks"))) {
+            for (Map<String, Object> t : U.maps(m.get(Keys.TRACKS))) {
                 if (ts.size() >= 8) { imp.note("audio.tracks.max", "audio → tracks", "A video has at most 8 sounds: the ones after the 8th are left out."); break; }
                 Map<String, Object> x = new LinkedHashMap<>(t);
-                String id = ImportFileSteps.audio(imp, String.valueOf(x.containsKey("track") ? x.get("track") : x.get("id")), "audio.tracks[" + i + "]", "audio → sound " + (i + 1), "");
+                String id = ImportFileSteps.audio(imp, String.valueOf(x.containsKey(Keys.TRACK) ? x.get(Keys.TRACK) : x.get(Keys.ID)), "audio.tracks[" + i + "]", "audio → sound " + (i + 1), "");
                 i++;
                 if (id == null) continue;
-                x.remove("track"); x.put("id", id);
+                x.remove(Keys.TRACK); x.put(Keys.ID, id);
                 ts.add(x);
             }
-            m.put("tracks", ts);
+            m.put(Keys.TRACKS, ts);
             String bad = AudioMix.audioError(m);
             if (bad != null) imp.note("audio.check", "audio", "Audio: " + bad + ": left out.");
-            else { b.put("audio", m); changed.add("audio"); }
+            else { b.put(Keys.AUDIO, m); changed.add("audio"); }
         }
     }
 }

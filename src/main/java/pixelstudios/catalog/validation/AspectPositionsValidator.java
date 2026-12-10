@@ -1,5 +1,6 @@
 package pixelstudios.catalog.validation;
 
+import pixelstudios.util.Keys;
 import pixelstudios.util.U;
 import java.util.List;
 import java.util.Map;
@@ -13,9 +14,9 @@ public final class AspectPositionsValidator {
         if (ps != null && (!(ps instanceof List) || U.list(ps).size() > 12)) return "positions are a list of at most 12 {id, name, note?}";
         for (Object o : U.list(ps)) {
             Map<String, Object> x = U.map(o);
-            if (!U.str(x, "id").matches("[a-z][a-z0-9]{0,15}") || U.str(x, "name").isBlank() || U.str(x, "name").length() > 30 || U.str(x, "note").length() > 120)
+            if (!U.str(x, Keys.ID).matches("[a-z][a-z0-9]{0,15}") || U.str(x, Keys.NAME).isBlank() || U.str(x, Keys.NAME).length() > 30 || U.str(x, Keys.NOTE).length() > 120)
                 return "Each position has an id (lower-case letters), a name of at most 30 characters and an optional note.";
-            clean.add(U.obj("id", U.str(x, "id"), "name", U.str(x, "name").strip(), "note", U.str(x, "note").strip()));
+            clean.add(U.obj(Keys.ID, U.str(x, Keys.ID), Keys.NAME, U.str(x, Keys.NAME).strip(), Keys.NOTE, U.str(x, Keys.NOTE).strip()));
         }
         if (clean.size() == 1) return "Positions come at least in twos (open and closed), or none.";
         return null;

@@ -1,5 +1,6 @@
 package pixelstudios.scenes;
 
+import pixelstudios.util.Keys;
 import pixelstudios.templates.TemplateElements;
 import pixelstudios.voices.ProjectVoices;
 import pixelstudios.templates.TemplateNeeds;
@@ -16,22 +17,22 @@ public final class SceneElementFields {
     // ------------------------------------------------------------ project, video and scene fields
     public static void applyLists(Map<String, Object> target, Map<String, Object> body, boolean video) {
         Videos.applyList(target, body);
-        if (body.containsKey("voices")) { List<Object> vs = ProjectVoices.cleanVoices(body.get("voices")); if (vs.isEmpty()) target.remove("voices"); else target.put("voices", vs); }
-        if (!video && body.containsKey("styles")) { Map<String, Object> st = Styles.cleanPicks(body.get("styles")); if (st.isEmpty()) target.remove("styles"); else target.put("styles", st); Instructions.writeText(); }   // its instructions file (agents read its picks there)
-        if (body.containsKey("elements")) { List<Object> els = body.get("elements") == null ? List.of() : TemplateElements.elementsClean(body.get("elements")); if (els.isEmpty()) target.remove("elements"); else target.put("elements", els); }   // Components → Elements
-        if (body.containsKey("audios")) {
+        if (body.containsKey(Keys.VOICES)) { List<Object> vs = ProjectVoices.cleanVoices(body.get(Keys.VOICES)); if (vs.isEmpty()) target.remove(Keys.VOICES); else target.put(Keys.VOICES, vs); }
+        if (!video && body.containsKey(Keys.STYLES)) { Map<String, Object> st = Styles.cleanPicks(body.get(Keys.STYLES)); if (st.isEmpty()) target.remove(Keys.STYLES); else target.put(Keys.STYLES, st); Instructions.writeText(); }   // its instructions file (agents read its picks there)
+        if (body.containsKey(Keys.ELEMENTS)) { List<Object> els = body.get(Keys.ELEMENTS) == null ? List.of() : TemplateElements.elementsClean(body.get(Keys.ELEMENTS)); if (els.isEmpty()) target.remove(Keys.ELEMENTS); else target.put(Keys.ELEMENTS, els); }   // Components → Elements
+        if (body.containsKey(Keys.AUDIOS)) {
             List<Object> ids = new ArrayList<>();
-            for (Object o : U.list(body.get("audios"))) if (!ids.contains(String.valueOf(o))) ids.add(String.valueOf(o));
-            if (ids.isEmpty()) target.remove("audios"); else target.put("audios", ids);
+            for (Object o : U.list(body.get(Keys.AUDIOS))) if (!ids.contains(String.valueOf(o))) ids.add(String.valueOf(o));
+            if (ids.isEmpty()) target.remove(Keys.AUDIOS); else target.put(Keys.AUDIOS, ids);
         }
-        if (body.containsKey("templates")) {
+        if (body.containsKey(Keys.TEMPLATES)) {
             List<Object> ids = new ArrayList<>();
-            for (Object o : U.list(body.get("templates"))) { String id = TemplateNeeds.resolve(o); if (id != null && !ids.contains(id)) ids.add(id); }
-            if (ids.isEmpty()) target.remove("templates"); else target.put("templates", ids);
+            for (Object o : U.list(body.get(Keys.TEMPLATES))) { String id = TemplateNeeds.resolve(o); if (id != null && !ids.contains(id)) ids.add(id); }
+            if (ids.isEmpty()) target.remove(Keys.TEMPLATES); else target.put(Keys.TEMPLATES, ids);
         }
-        if (video && body.containsKey("sound")) {
-            String id = TemplateNeeds.resolveBlock("sound", body.get("sound"));
-            if (id == null) target.remove("sound"); else target.put("sound", id);
+        if (video && body.containsKey(Keys.SOUND)) {
+            String id = TemplateNeeds.resolveBlock("sound", body.get(Keys.SOUND));
+            if (id == null) target.remove(Keys.SOUND); else target.put(Keys.SOUND, id);
         }
     }
 

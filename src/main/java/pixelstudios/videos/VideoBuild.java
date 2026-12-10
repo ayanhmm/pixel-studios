@@ -1,5 +1,7 @@
 package pixelstudios.videos;
 
+import pixelstudios.util.Keys;
+import pixelstudios.videos.api.VideoKeys;
 import pixelstudios.util.U;
 import pixelstudios.util.Probe;
 import pixelstudios.addons.AddOns;
@@ -20,15 +22,15 @@ public final class VideoBuild {
     /** One clip for {@link #build}: its original file, the crop to cut, and its length. */
     public record Part(Path src, Map<String, Object> crop, double duration, List<Map<String, Object>> brand, Map<String, Object> edit) {
         /** Where the clip starts and ends (seconds into the original), and how fast it plays. */
-        public double start() { return Math.max(0, U.num(edit, "start")); }
-        double end(double full) { double e = U.num(edit, "end"); return e > start() + 0.1 && e < full ? e : full; }
-        public double speed() { double s = U.num(edit, "speed"); return s >= 0.5 && s <= 2 ? s : 1; }
-        boolean mute() { return U.truthy(edit, "mute"); }
+        public double start() { return Math.max(0, U.num(edit, Keys.START)); }
+        double end(double full) { double e = U.num(edit, Keys.END); return e > start() + 0.1 && e < full ? e : full; }
+        public double speed() { double s = U.num(edit, Keys.SPEED); return s >= 0.5 && s <= 2 ? s : 1; }
+        boolean mute() { return U.truthy(edit, Keys.MUTE); }
         /** The parts of the original that are kept: start to end, without the cuts. */
         List<double[]> keep(double full) {
             List<double[]> out = new ArrayList<>(List.of(new double[]{Math.min(start(), Math.max(0, full - 0.3)), end(full)}));
-            for (Map<String, Object> c : U.maps(edit == null ? null : edit.get("cuts"))) {
-                double a = U.num(c, "from"), b = U.num(c, "to");
+            for (Map<String, Object> c : U.maps(edit == null ? null : edit.get(VideoKeys.CUTS))) {
+                double a = U.num(c, Keys.FROM), b = U.num(c, Keys.TO);
                 List<double[]> next = new ArrayList<>();
                 for (double[] k : out) {
                     if (b <= k[0] || a >= k[1]) { next.add(k); continue; }
@@ -42,7 +44,7 @@ public final class VideoBuild {
         }
         /** Its length in the finished video. */
         public double length(double full) { double t = 0; for (double[] k : keep(full)) t += k[1] - k[0]; return Math.max(0.1, t / speed()); }
-        boolean hasCuts() { return !U.maps(edit == null ? null : edit.get("cuts")).isEmpty(); }
+        boolean hasCuts() { return !U.maps(edit == null ? null : edit.get(VideoKeys.CUTS)).isEmpty(); }
     }
     /** Why a clip edit {start, end, speed, mute, skip} can't be used, or null. end 0 = to the end. */
     public static String editError(Object o) {
@@ -50,13 +52,13 @@ public final class VideoBuild {
         if (!(o instanceof Map)) return "an edit must be an object";
         Map<String, Object> e = U.map(o);
         for (String k : List.of("start", "end", "speed")) if (e.get(k) != null && !(e.get(k) instanceof Number)) return k + " must be a number";
-        if (U.num(e, "start") < 0 || U.num(e, "end") < 0) return "start and end can't be negative";
-        if (U.num(e, "end") > 0 && U.num(e, "end") < U.num(e, "start") + 0.3) return "the end must be at least 0.3 s after the start";
-        if (e.get("speed") != null && (U.num(e, "speed") < 0.5 || U.num(e, "speed") > 2)) return "speed must be 0.5 to 2";
-        List<Map<String, Object>> cuts = U.maps(e.get("cuts"));
+        if (U.num(e, Keys.START) < 0 || U.num(e, Keys.END) < 0) return "start and end can't be negative";
+        if (U.num(e, Keys.END) > 0 && U.num(e, Keys.END) < U.num(e, Keys.START) + 0.3) return "the end must be at least 0.3 s after the start";
+        if (e.get(Keys.SPEED) != null && (U.num(e, Keys.SPEED) < 0.5 || U.num(e, Keys.SPEED) > 2)) return "speed must be 0.5 to 2";
+        List<Map<String, Object>> cuts = U.maps(e.get(VideoKeys.CUTS));
         if (cuts.size() > 20) return "at most 20 cuts";
         for (Map<String, Object> c : cuts)
-            if (U.num(c, "from") < 0 || U.num(c, "to") < U.num(c, "from") + 0.1) return "each cut needs a start and an end at least 0.1 s later";
+            if (U.num(c, Keys.FROM) < 0 || U.num(c, Keys.TO) < U.num(c, Keys.FROM) + 0.1) return "each cut needs a start and an end at least 0.1 s later";
         return null;
     }
     /**

@@ -1,5 +1,6 @@
 package pixelstudios.catalog.service;
 
+import pixelstudios.util.Keys;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.catalog.Images;
 import pixelstudios.catalog.Library;
@@ -27,22 +28,22 @@ public final class VariantEditServiceImpl implements VariantEditService {
         Map<String, Object> v = isDefault ? null : Variants.byId(img, vid);
         String bad = VariantEditValidator.error(img, v, vid, body);
         if (bad != null) return Resp.err(400, bad);
-        if (body.containsKey("svg")) {   // its drawing changed on the desk
-            Resp refused = changeDrawing(img, v, U.str(body, "svg"));
+        if (body.containsKey(Keys.SVG)) {   // its drawing changed on the desk
+            Resp refused = changeDrawing(img, v, U.str(body, Keys.SVG));
             if (refused != null) return refused;
         }
         Variants.applyDetails(isDefault ? img : v, body, isDefault ? "variant_description" : "description", isDefault ? "variant_tags" : "tags");
         if (isDefault) {
-            if (body.containsKey("name")) img.put("variant_name", U.str(body, "name").strip());
-            if (body.containsKey("moves")) {
-                if (body.get("moves") == null) img.remove("moves"); else img.put("moves", U.clean(U.map(body.get("moves"))));
+            if (body.containsKey(Keys.NAME)) img.put(Keys.VARIANT_NAME, U.str(body, Keys.NAME).strip());
+            if (body.containsKey(Keys.MOVES)) {
+                if (body.get(Keys.MOVES) == null) img.remove(Keys.MOVES); else img.put(Keys.MOVES, U.clean(U.map(body.get(Keys.MOVES))));
             }
         } else {
-            if (body.containsKey("name")) v.put("name", U.str(body, "name").strip());
-            if (body.containsKey("moves")) {   // its own movements (null: it plays the image's again)
-                Map<String, Object> mv = U.map(body.get("moves"));
-                if (body.get("moves") == null || (U.map(mv.get("moves")).isEmpty() && U.list(mv.get("custom")).isEmpty() && mv.get("pose") == null)) v.remove("moves");   // (a pose alone is kept, 2026-12-09)
-                else v.put("moves", U.clean(mv));
+            if (body.containsKey(Keys.NAME)) v.put(Keys.NAME, U.str(body, Keys.NAME).strip());
+            if (body.containsKey(Keys.MOVES)) {   // its own movements (null: it plays the image's again)
+                Map<String, Object> mv = U.map(body.get(Keys.MOVES));
+                if (body.get(Keys.MOVES) == null || (U.map(mv.get(Keys.MOVES)).isEmpty() && U.list(mv.get(Keys.CUSTOM)).isEmpty() && mv.get(Keys.POSE) == null)) v.remove(Keys.MOVES);   // (a pose alone is kept, 2026-12-09)
+                else v.put(Keys.MOVES, U.clean(mv));
             }
         }
         Variants.defaultId(img);
@@ -54,7 +55,7 @@ public final class VariantEditServiceImpl implements VariantEditService {
     private static Resp changeDrawing(Map<String, Object> img, Map<String, Object> v, String svg) throws IOException {
         boolean isDefault = v == null;
         Map<String, Object> target = isDefault ? img : v;
-        if (!U.str(target, "file").toLowerCase(Locale.ROOT).endsWith(".svg") || !U.str(target, "file").startsWith("media/images/library/"))
+        if (!U.str(target, Keys.FILE).toLowerCase(Locale.ROOT).endsWith(".svg") || !U.str(target, Keys.FILE).startsWith("media/images/library/"))
             return Resp.err(400, "Only an SVG variant can be changed on the drawing desk.");
         if (!isDefault) {   // checked before it replaces the old drawing
             Path tmp = Files.createTempFile(CatalogDao.libraryPictures(), "variant-check-", ".svg");
@@ -66,9 +67,9 @@ public final class VariantEditServiceImpl implements VariantEditService {
         }
         try { Images.replaceSvg(target, svg); }
         catch (IllegalArgumentException x) { return Resp.err(400, x.getMessage()); }
-        Images.noteRig(target, Config.UD.resolve(U.str(target, "file")));
+        Images.noteRig(target, Config.UD.resolve(U.str(target, Keys.FILE)));
         if (isDefault) LibraryRigs.syncRig(img);
-        Transparency.note(target, Config.UD.resolve(U.str(target, "file")));
+        Transparency.note(target, Config.UD.resolve(U.str(target, Keys.FILE)));
         return null;
     }
 }

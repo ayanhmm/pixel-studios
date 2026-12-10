@@ -1,5 +1,7 @@
 package pixelstudios.addons.autopilot.characters3d;
 
+import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.autopilot.ApChat;
 import pixelstudios.addons.autopilot.ApTools;
@@ -27,7 +29,7 @@ public final class ApCharacter3dTools extends ApTools.RoutePart {
     @Override public List<ApTools.RouteTool> routes() { return ROUTES; }
     @Override public List<ApTools.Tool> tools() { List<ApTools.Tool> l = new ArrayList<>(super.tools()); l.add(SAVE); return l; }
 
-    @Override public String summary(String name, Map<String, Object> a) { return name.equals("save_3d_character") ? "Asked to save the 3D character " + U.cut(U.str(a, "name"), 60) : super.summary(name, a); }
+    @Override public String summary(String name, Map<String, Object> a) { return name.equals("save_3d_character") ? "Asked to save the 3D character " + U.cut(U.str(a, Keys.NAME), 60) : super.summary(name, a); }
 
     /**
      * (2026-12-09, found testing: asked for a grandmother in a saree, a model sent {head_age: "incr", saree: true…}, which the
@@ -56,24 +58,24 @@ public final class ApCharacter3dTools extends ApTools.RoutePart {
         if (!bad.isEmpty()) return "The builder doesn't know " + bad + ". " + SPEC_HELP;
         for (String k : List.of("colors", "tints")) for (var e : U.map(spec.get(k)).entrySet())
             if (!String.valueOf(e.getValue()).matches("#[0-9a-fA-F]{6}")) bad.add(k + "." + e.getKey() + " must be a colour like #a1b2c3");
-        for (var e : U.map(spec.get("sliders")).entrySet()) if (!(e.getValue() instanceof Number)) bad.add("sliders." + e.getKey() + " must be a number");
+        for (var e : U.map(spec.get(AutopilotKeys.SLIDERS)).entrySet()) if (!(e.getValue() instanceof Number)) bad.add("sliders." + e.getKey() + " must be a number");
         if (!bad.isEmpty()) return "Fix: " + bad + ".";
         Resp r = ApTools.api("GET", null, "3d-characters", "catalog");
         if (r.status() != 200) return null;
         Map<String, Object> cat = U.map(r.body());
         java.util.Set<String> details = new java.util.HashSet<>(List.of("gender", "age", "height", "weight", "muscle", "proportions", "african", "asian", "caucasian"));
-        for (Map<String, Object> d : U.maps(cat.get("details"))) details.add(U.str(d, "key"));
-        for (String k : U.map(spec.get("sliders")).keySet()) if (!details.contains(k)) bad.add("sliders." + k);
+        for (Map<String, Object> d : U.maps(cat.get(Keys.DETAILS))) details.add(U.str(d, Keys.KEY));
+        for (String k : U.map(spec.get(AutopilotKeys.SLIDERS)).keySet()) if (!details.contains(k)) bad.add("sliders." + k);
         java.util.Set<String> clothes = new java.util.HashSet<>();
-        for (Map<String, Object> c : U.maps(cat.get("clothes"))) clothes.add(U.str(c, "id"));
-        for (Object c : U.list(spec.get("clothes"))) if (!clothes.contains(String.valueOf(c))) bad.add("clothes " + c + " (clothes ids are only: " + String.join(", ", clothes.stream().sorted().toList()) + ")");
+        for (Map<String, Object> c : U.maps(cat.get(AutopilotKeys.CLOTHES))) clothes.add(U.str(c, Keys.ID));
+        for (Object c : U.list(spec.get(AutopilotKeys.CLOTHES))) if (!clothes.contains(String.valueOf(c))) bad.add("clothes " + c + " (clothes ids are only: " + String.join(", ", clothes.stream().sorted().toList()) + ")");
         for (String k : List.of("hair", "eyebrows", "eyes", "body")) {
             String key = k.equals("body") ? "bodies" : k;
             if (spec.get(k) != null && !U.list(cat.get(key)).contains(String.valueOf(spec.get(k))))
                 bad.add(k + " " + spec.get(k) + " (" + key + " are only: " + String.join(", ", U.list(cat.get(key)).stream().map(String::valueOf).toList()) + ")");
         }
-        if (spec.get("skin") != null && !"auto".equals(spec.get("skin")) && !U.list(cat.get("skins")).contains(String.valueOf(spec.get("skin")))) bad.add("skin " + spec.get("skin"));
-        for (Map<String, Object> p : U.maps(spec.get("pieces"))) if (!U.list(cat.get("pieces")).contains(U.str(p, "piece"))) bad.add("piece " + U.str(p, "piece"));
+        if (spec.get(AutopilotKeys.SKIN) != null && !"auto".equals(spec.get(AutopilotKeys.SKIN)) && !U.list(cat.get(AutopilotKeys.SKINS)).contains(String.valueOf(spec.get(AutopilotKeys.SKIN)))) bad.add("skin " + spec.get(AutopilotKeys.SKIN));
+        for (Map<String, Object> p : U.maps(spec.get(Keys.PIECES))) if (!U.list(cat.get(Keys.PIECES)).contains(U.str(p, Keys.PIECE))) bad.add("piece " + U.str(p, Keys.PIECE));
         return bad.isEmpty() ? null : "Not in the builder's parts: " + bad + ". Use only what character_parts lists.";
     }
 
@@ -86,32 +88,32 @@ public final class ApCharacter3dTools extends ApTools.RoutePart {
             Map<String, Object> cat = U.map(r.body());
             StringBuilder t = new StringBuilder(SPEC_HELP).append("\nThe parts (ids to use):\n");
             List<String> cl = new ArrayList<>();
-            for (Map<String, Object> c : U.maps(cat.get("clothes"))) cl.add(U.str(c, "id") + " (" + U.str(c, "covers") + ")");
+            for (Map<String, Object> c : U.maps(cat.get(AutopilotKeys.CLOTHES))) cl.add(U.str(c, Keys.ID) + " (" + U.str(c, AutopilotKeys.COVERS) + ")");
             t.append("- clothes: ").append(String.join(", ", cl)).append('\n');
             for (String k : List.of("hair", "eyebrows", "eyes", "skins", "bodies", "pieces")) t.append("- ").append(k).append(": ").append(String.join(", ", U.list(cat.get(k)).stream().map(String::valueOf).toList())).append('\n');
             t.append("- detail sliders (key: -1 … 1 for a range \"a|b\", 0 … 1 otherwise), by group:\n");
             Map<String, List<String>> groups = new java.util.LinkedHashMap<>();
-            for (Map<String, Object> d : U.maps(cat.get("details"))) groups.computeIfAbsent(U.str(d, "group"), g -> new ArrayList<>()).add(U.str(d, "key"));
+            for (Map<String, Object> d : U.maps(cat.get(Keys.DETAILS))) groups.computeIfAbsent(U.str(d, Keys.GROUP), g -> new ArrayList<>()).add(U.str(d, Keys.KEY));
             for (var e : groups.entrySet()) t.append("  ").append(e.getKey()).append(": ").append(String.join(", ", e.getValue())).append('\n');
             return ApTools.Out.ok(ApTools.part(t.toString(), a));
         }
-        if (name.equals("try_3d_character") && a.get("spec") instanceof Map<?, ?> sp) {
+        if (name.equals("try_3d_character") && a.get(Keys.SPEC) instanceof Map<?, ?> sp) {
             String bad = specProblem(U.map(sp));
             if (bad != null) return ApTools.Out.err(bad);
         }
         if (!name.equals("save_3d_character")) return super.run(ctx, name, a);
-        String nm = U.str(a, "name").strip();
+        String nm = U.str(a, Keys.NAME).strip();
         if (nm.isEmpty() || nm.length() > 80) return ApTools.Out.err("Give it a name of at most 80 characters.");
-        if (!(a.get("spec") instanceof Map<?, ?> spec)) return ApTools.Out.err("Send spec (an object).");
+        if (!(a.get(Keys.SPEC) instanceof Map<?, ?> spec)) return ApTools.Out.err("Send spec (an object).");
         String bad = specProblem(U.map(spec));
         if (bad != null) return ApTools.Out.err(bad);
         String lacking = ApRouteTools.detailsProblem("save_3d_character", a);
         if (lacking != null) return ApTools.Out.err(lacking);
-        Resp r = ApTools.api("POST", U.obj("spec", spec), "3d-characters", "build");
+        Resp r = ApTools.api("POST", U.obj(Keys.SPEC, spec), "3d-characters", "build");
         if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
-        String id = U.str(a, "image_id");
+        String id = U.str(a, Keys.IMAGE_ID);
         return new ApTools.Out("The body builds. An Auto-pilot page saves it to Catalog → Images (the studio opens a hidden one itself when none is open); "
                 + "call wait_for_page_jobs to get its picture id, then look at it.", false, null,
-                U.clean(U.obj("kind", "character3d", "title", nm, "spec", spec, "image", id, "description", U.str(a, "description").strip(), "tags", a.get("tags"), "aliases", a.get("aliases"))));
+                U.clean(U.obj(Keys.KIND, "character3d", Keys.TITLE, nm, Keys.SPEC, spec, Keys.IMAGE, id, Keys.DESCRIPTION, U.str(a, Keys.DESCRIPTION).strip(), Keys.TAGS, a.get(Keys.TAGS), Keys.ALIASES, a.get(Keys.ALIASES))));
     }
 }

@@ -1,5 +1,6 @@
 package pixelstudios.addons;
 
+import pixelstudios.util.Keys;
 import pixelstudios.util.U;
 import pixelstudios.config.Config;
 import pixelstudios.config.AddOnFolders;
@@ -99,10 +100,10 @@ public final class AddOnData {
         List<Object> out = new ArrayList<>();
         for (AddOns.AddOn a : AddOns.ON.values()) {
             List<Object> scripts = new ArrayList<>(), styles = new ArrayList<>();
-            for (Object s : U.list(a.manifest().get("scripts"))) scripts.add("/addons/" + a.id() + "/" + s);
-            for (Object s : U.list(a.manifest().get("styles"))) styles.add("/addons/" + a.id() + "/" + s);
-            Map<String, Object> o = U.obj("id", a.id(), "name", a.name(), "folder", AddOnFolders.dir().relativize(a.folder()).toString(), "what", U.str(a.manifest(), "what"), "scripts", scripts, "styles", styles);
-            if (a.problem() != null) o.put("problem", a.problem());
+            for (Object s : U.list(a.manifest().get(Keys.SCRIPTS))) scripts.add("/addons/" + a.id() + "/" + s);
+            for (Object s : U.list(a.manifest().get(Keys.STYLES))) styles.add("/addons/" + a.id() + "/" + s);
+            Map<String, Object> o = U.obj(Keys.ID, a.id(), Keys.NAME, a.name(), Keys.FOLDER, AddOnFolders.dir().relativize(a.folder()).toString(), Keys.WHAT, U.str(a.manifest(), Keys.WHAT), Keys.SCRIPTS, scripts, Keys.STYLES, styles);
+            if (a.problem() != null) o.put(Keys.PROBLEM, a.problem());
             out.add(o);
         }
         return out;

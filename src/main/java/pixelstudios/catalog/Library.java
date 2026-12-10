@@ -1,5 +1,7 @@
 package pixelstudios.catalog;
 
+import pixelstudios.catalog.api.CatalogKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.util.U;
 import java.nio.file.Path;
@@ -32,23 +34,23 @@ public final class Library {
 
     public static List<Object> list(Map<String, Map<String, Object>> m) {
         List<Object> out = new ArrayList<>(m.values());
-        out.sort((a, b) -> U.str(U.map(b), "created").compareTo(U.str(U.map(a), "created")));   // newest first
+        out.sort((a, b) -> U.str(U.map(b), Keys.CREATED).compareTo(U.str(U.map(a), Keys.CREATED)));   // newest first
         return out;
     }
 
     public static Map<String, Object> audioOut(Map<String, Object> a) {
         Map<String, Object> o = new java.util.LinkedHashMap<>(a);
-        o.put("url", "user-data/" + U.str(a, "file"));
+        o.put(Keys.URL, "user-data/" + U.str(a, Keys.FILE));
         return o;
     }
 
     public static Map<String, Object> imageOut(Map<String, Object> a) {
         Map<String, Object> o = new java.util.LinkedHashMap<>(a);
-        o.put("url", "user-data/" + U.str(a, "file"));
-        o.put("kind", !U.str(a, "lottie").isEmpty() ? "lottie" : U.str(a, "file").toLowerCase(Locale.ROOT).endsWith(".svg") ? "svg" : "picture");   // an animation (its picture is its still), drawn in code, or a picture
-        if (!U.str(a, "lottie").isEmpty()) o.put("lottie_url", "user-data/" + U.str(a, "lottie"));
-        if (!o.containsKey("tags")) o.put("tags", List.of());
-        if (!Variants.list(a).isEmpty()) o.put("variants", Variants.out(a));   // (2026-12-03) its other versions, each with its url
+        o.put(Keys.URL, "user-data/" + U.str(a, Keys.FILE));
+        o.put(Keys.KIND, !U.str(a, Keys.LOTTIE).isEmpty() ? "lottie" : U.str(a, Keys.FILE).toLowerCase(Locale.ROOT).endsWith(".svg") ? "svg" : "picture");   // an animation (its picture is its still), drawn in code, or a picture
+        if (!U.str(a, Keys.LOTTIE).isEmpty()) o.put(CatalogKeys.LOTTIE_URL, "user-data/" + U.str(a, Keys.LOTTIE));
+        if (!o.containsKey(Keys.TAGS)) o.put(Keys.TAGS, List.of());
+        if (!Variants.list(a).isEmpty()) o.put(Keys.VARIANTS, Variants.out(a));   // (2026-12-03) its other versions, each with its url
         return o;
     }
 

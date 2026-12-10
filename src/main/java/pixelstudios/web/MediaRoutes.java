@@ -1,5 +1,6 @@
 package pixelstudios.web;
 
+import pixelstudios.util.Keys;
 import pixelstudios.catalog.api.AudioService;
 import pixelstudios.catalog.api.ImageDetailsService;
 import pixelstudios.catalog.api.ImageDrawingService;
@@ -24,7 +25,7 @@ public final class MediaRoutes {
         List<String> parts = q.parts();
         if (parts.isEmpty()) return null;
         if (parts.size() == 2 && parts.get(1).equals("tabs") && q.method().equals("POST") && tabs.hasTabs(parts.get(0)))   // the owner's tabs beside "All …"
-            return tabs.save(parts.get(0), q.body().get("tabs"));
+            return tabs.save(parts.get(0), q.body().get(Keys.TABS));
         if (parts.get(0).equals("audio")) return audioRoute(q);
         if (parts.get(0).equals("images")) return imageRoute(q);
         return null;

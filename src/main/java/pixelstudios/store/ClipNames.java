@@ -1,5 +1,6 @@
 package pixelstudios.store;
 
+import pixelstudios.util.Keys;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreSaves;
 import pixelstudios.config.Config;
@@ -20,11 +21,11 @@ public final class ClipNames {
 
     /** Names the unnamed clips of a video; the clips it named (to save). Under Store.LOCK. */
     public static List<Map<String, Object>> fill(Map<String, Object> reel) {
-        List<Map<String, Object>> clips = U.maps(reel.get("clips")), named = new java.util.ArrayList<>();
+        List<Map<String, Object>> clips = U.maps(reel.get(Keys.CLIPS)), named = new java.util.ArrayList<>();
         Set<String> taken = new HashSet<>();
         int max = 0;
         for (Map<String, Object> c : clips) {
-            String n = U.str(c, "name").strip();
+            String n = U.str(c, Keys.NAME).strip();
             if (n.isEmpty()) continue;
             taken.add(n.toLowerCase(java.util.Locale.ROOT));
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?i)clip (\\d{1,6})").matcher(n);
@@ -32,13 +33,13 @@ public final class ClipNames {
         }
         for (int i = 0; i < clips.size(); i++) {
             Map<String, Object> c = clips.get(i);
-            if (!U.str(c, "name").isBlank()) continue;
+            if (!U.str(c, Keys.NAME).isBlank()) continue;
             String n = "Clip " + (i + 1);
             if (taken.contains(n.toLowerCase(java.util.Locale.ROOT))) n = "Clip " + (max + 1);
             while (taken.contains(n.toLowerCase(java.util.Locale.ROOT))) n = "Clip " + (++max + 1);
             taken.add(n.toLowerCase(java.util.Locale.ROOT));
             max = Math.max(max, Integer.parseInt(n.substring(5)));
-            c.put("name", n);
+            c.put(Keys.NAME, n);
             named.add(c);
         }
         return named;

@@ -1,5 +1,7 @@
 package pixelstudios.addons.player3d.propmaker;
 
+import pixelstudios.addons.player3d.api.Player3dKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.AddOns;
@@ -30,9 +32,9 @@ public final class PropMakerAddOn implements AddOns.Server {
         if (q.is("GET", "prop-maker", "recipes")) {
             List<Object> all = recipes(AddOns.folder("prop-maker").resolve("recipes"));
             all.addAll(recipes(own()));
-            return Resp.ok(U.obj("recipes", all));
+            return Resp.ok(U.obj(Keys.RECIPES, all));
         }
-        if (q.is("POST", "prop-maker", "recipes")) return keep(U.map(q.body().get("recipe")));
+        if (q.is("POST", "prop-maker", "recipes")) return keep(U.map(q.body().get(Keys.RECIPE)));
         return null;
     }
 
@@ -41,18 +43,18 @@ public final class PropMakerAddOn implements AddOns.Server {
 
     private static synchronized Resp keep(Map<String, Object> r) {
         try {
-            String base = U.str(r, "name").toLowerCase().replaceAll("[^a-z0-9]+", "-").replaceAll("^-+|-+$", "");
+            String base = U.str(r, Keys.NAME).toLowerCase().replaceAll("[^a-z0-9]+", "-").replaceAll("^-+|-+$", "");
             base = "my-" + (base.length() > 20 ? base.substring(0, 20) : base);
             Path dir = own();
             Files.createDirectories(dir);
             String id = base;
             for (int n = 2; Files.exists(dir.resolve(id + ".json")); n++) id = base + "-" + n;
-            r.put("id", id);
+            r.put(Keys.ID, id);
             String bad = recipeError(r), text = Json.write(r);
             if (bad == null && text.length() > MAX_RECIPE) bad = "it is too big";
             if (bad != null) return Resp.err(400, "That recipe can't be kept: " + bad + ".");
             Files.writeString(dir.resolve(id + ".json"), text);
-            return Resp.ok(U.obj("recipe", r));
+            return Resp.ok(U.obj(Keys.RECIPE, r));
         } catch (IOException e) { return Resp.err(500, "The recipe couldn't be saved: " + e.getMessage()); }
     }
 
@@ -78,19 +80,19 @@ public final class PropMakerAddOn implements AddOns.Server {
 
     /** What is wrong with a recipe's outer shape (null: fine); its parts and expressions are checked when it is built. */
     static String recipeError(Map<String, Object> r) {
-        if (!U.str(r, "id").matches("[a-z][a-z0-9-]{0,30}")) return "its id must be lower-case letters, digits and -";
-        if (U.str(r, "name").isBlank() || U.str(r, "name").length() > 40) return "it needs a name of up to 40 characters";
-        if (!(r.get("params") instanceof List<?> ps) || ps.size() > 16) return "params is a list of up to 16 sliders";
+        if (!U.str(r, Keys.ID).matches("[a-z][a-z0-9-]{0,30}")) return "its id must be lower-case letters, digits and -";
+        if (U.str(r, Keys.NAME).isBlank() || U.str(r, Keys.NAME).length() > 40) return "it needs a name of up to 40 characters";
+        if (!(r.get(Keys.PARAMS) instanceof List<?> ps) || ps.size() > 16) return "params is a list of up to 16 sliders";
         for (Object o : ps) {
             Map<String, Object> p = U.map(o);
-            String type = U.str(p, "type");
-            if (!U.str(p, "key").matches("[a-z][a-zA-Z0-9]{0,20}") || U.str(p, "label").isBlank()) return "each slider has a key and a label";
+            String type = U.str(p, Keys.TYPE);
+            if (!U.str(p, Keys.KEY).matches("[a-z][a-zA-Z0-9]{0,20}") || U.str(p, Keys.LABEL).isBlank()) return "each slider has a key and a label";
             if (type.equals("number")) { for (String k : List.of("min", "max", "step", "def")) if (!(p.get(k) instanceof Number)) return "a number slider has min, max, step and def"; }
-            else if (type.equals("choice")) { if (!(p.get("options") instanceof List<?> op) || op.isEmpty() || !op.contains(p.get("def"))) return "a choice has options and a def among them"; }
-            else if (type.equals("color")) { if (!U.str(p, "def").matches("#[0-9a-fA-F]{6}")) return "a colour's def is #rrggbb"; }
+            else if (type.equals("choice")) { if (!(p.get(Keys.OPTIONS) instanceof List<?> op) || op.isEmpty() || !op.contains(p.get(Player3dKeys.DEF))) return "a choice has options and a def among them"; }
+            else if (type.equals("color")) { if (!U.str(p, Player3dKeys.DEF).matches("#[0-9a-fA-F]{6}")) return "a colour's def is #rrggbb"; }
             else return "a slider's type is number, choice or color";
         }
-        if (!(r.get("parts") instanceof List<?> pa) || pa.isEmpty() || pa.size() > 80) return "parts is a list of 1 to 80 shapes";
+        if (!(r.get(Keys.PARTS) instanceof List<?> pa) || pa.isEmpty() || pa.size() > 80) return "parts is a list of 1 to 80 shapes";
         return null;
     }
 }

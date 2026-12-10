@@ -1,5 +1,6 @@
 package pixelstudios.addons.autopilot.building;
 
+import pixelstudios.util.Keys;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.autopilot.ApChat;
 import pixelstudios.addons.autopilot.ApTools;
@@ -27,15 +28,15 @@ public final class ApBuildTools extends ApTools.RoutePart {
     @Override public List<ApTools.RouteTool> routes() { return ROUTES; }
     @Override public List<ApTools.Tool> tools() { List<ApTools.Tool> l = new ArrayList<>(List.of(BUILD)); l.addAll(super.tools()); return l; }
 
-    @Override public String summary(String name, Map<String, Object> a) { return name.equals("build_video") ? "Asked to build video " + U.str(a, "video_id") : super.summary(name, a); }
+    @Override public String summary(String name, Map<String, Object> a) { return name.equals("build_video") ? "Asked to build video " + U.str(a, Keys.VIDEO_ID) : super.summary(name, a); }
 
     @Override public ApTools.Out run(ApChat.Ctx ctx, String name, Map<String, Object> a) throws IOException {
         if (!name.equals("build_video")) return super.run(ctx, name, a);
-        String rid = U.str(a, "video_id");
+        String rid = U.str(a, Keys.VIDEO_ID);
         Resp r = ApTools.api("GET", null, "reels", rid);
         if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
         return new ApTools.Out("Asked for. An Auto-pilot page makes the scenes (voices, generated cards) and compiles the video; "
                 + "when none is open the studio opens a hidden one by itself. Check build_status in a while.", false, null,
-                U.obj("kind", "build", "video", rid, "title", U.str(U.map(r.body()), "title")));
+                U.obj(Keys.KIND, "build", Keys.VIDEO, rid, Keys.TITLE, U.str(U.map(r.body()), Keys.TITLE)));
     }
 }

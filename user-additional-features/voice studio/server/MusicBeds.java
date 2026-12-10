@@ -1,5 +1,7 @@
 package pixelstudios.addons.voicestudio;
 
+import pixelstudios.addons.voicestudio.api.VoiceStudioKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.util.Probe;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
@@ -71,37 +73,37 @@ final class MusicBeds {
         for (String k : in.keySet()) if (!List.of("mood", "key", "tempo", "length", "instruments", "seed", "abc", "melody").contains(k)) throw new IllegalArgumentException("A music bed has mood, key, tempo, length, instruments, seed, abc and melody, not “" + k + "”.");
         AbcNotation.Tune tune = null;
         String abc = null, melody = "flute";
-        if (in.get("abc") != null) {   // (2026-12-09) a tune written in ABC notation: it is the melody, its chord symbols the chords
-            if (!(in.get("abc") instanceof String a)) throw new IllegalArgumentException("abc is the tune written as text (ABC notation)");
+        if (in.get(VoiceStudioKeys.ABC) != null) {   // (2026-12-09) a tune written in ABC notation: it is the melody, its chord symbols the chords
+            if (!(in.get(VoiceStudioKeys.ABC) instanceof String a)) throw new IllegalArgumentException("abc is the tune written as text (ABC notation)");
             tune = AbcNotation.parse(a);
             abc = a;
-            if (in.get("melody") != null) melody = String.valueOf(in.get("melody"));
+            if (in.get(VoiceStudioKeys.MELODY) != null) melody = String.valueOf(in.get(VoiceStudioKeys.MELODY));
             if (!List.of("flute", "piano").contains(melody)) throw new IllegalArgumentException("melody is flute or piano");
-        } else if (in.get("melody") != null) throw new IllegalArgumentException("melody goes with an abc tune");
-        String mood = in.get("mood") == null ? "calm" : String.valueOf(in.get("mood"));
+        } else if (in.get(VoiceStudioKeys.MELODY) != null) throw new IllegalArgumentException("melody goes with an abc tune");
+        String mood = in.get(VoiceStudioKeys.MOOD) == null ? "calm" : String.valueOf(in.get(VoiceStudioKeys.MOOD));
         Mood m = MOODS.get(mood);
         if (m == null) throw new IllegalArgumentException("mood is " + String.join(", ", MOOD_IDS));
-        String key = in.get("key") == null ? KEYS.get(tune != null ? tune.tonic() : m.key()) : String.valueOf(in.get("key"));
+        String key = in.get(Keys.KEY) == null ? KEYS.get(tune != null ? tune.tonic() : m.key()) : String.valueOf(in.get(Keys.KEY));
         if (!KEYS.contains(key)) throw new IllegalArgumentException("key is " + String.join(", ", KEYS));
         double dflt = tune != null && tune.quarterBpm() > 0 ? tune.quarterBpm() : m.tempo();
-        if (in.get("tempo") == null && (dflt < 40 || dflt > 160)) throw new IllegalArgumentException("the tune's Q: tempo is " + Math.round(dflt) + " quarter notes a minute; a music bed is 40 to 160 (change Q:)");
+        if (in.get(VoiceStudioKeys.TEMPO) == null && (dflt < 40 || dflt > 160)) throw new IllegalArgumentException("the tune's Q: tempo is " + Math.round(dflt) + " quarter notes a minute; a music bed is 40 to 160 (change Q:)");
         double tempo = VoiceStudio.num(in, "tempo", 40, 160, dflt);
         double tuneSecs = tune == null ? 0 : tune.length() * 240 / Math.round(tempo);
         double length = VoiceStudio.num(in, "length", MIN_SECONDS, MAX_SECONDS, tune == null ? 30 : Math.max(MIN_SECONDS, Math.min(MAX_SECONDS, Math.ceil(tuneSecs) + 2)));
         List<Object> ins = new ArrayList<>();
-        if (in.get("instruments") == null) { ins.addAll(m.instruments()); if (tune != null) { ins.remove("flute"); ins.remove("piano"); } }
+        if (in.get(VoiceStudioKeys.INSTRUMENTS) == null) { ins.addAll(m.instruments()); if (tune != null) { ins.remove(VoiceStudioKeys.FLUTE); ins.remove(VoiceStudioKeys.PIANO); } }
         else {
-            if (!(in.get("instruments") instanceof List<?> l) || (l.isEmpty() && tune == null)) throw new IllegalArgumentException("instruments is a list of at least one of " + String.join(", ", INSTRUMENTS));
+            if (!(in.get(VoiceStudioKeys.INSTRUMENTS) instanceof List<?> l) || (l.isEmpty() && tune == null)) throw new IllegalArgumentException("instruments is a list of at least one of " + String.join(", ", INSTRUMENTS));
             for (Object o : l) { String s = String.valueOf(o); if (!INSTRUMENTS.contains(s)) throw new IllegalArgumentException("an instrument is one of " + String.join(", ", INSTRUMENTS)); if (!ins.contains(s) && !(tune != null && (s.equals("flute") || s.equals("piano")))) ins.add(s); }   // (with an abc tune the melody instrument plays the tune)
         }
         long seed;
-        if (in.get("seed") == null) seed = new Random().nextInt(Integer.MAX_VALUE);
+        if (in.get(VoiceStudioKeys.SEED) == null) seed = new Random().nextInt(Integer.MAX_VALUE);
         else {
-            if (!(in.get("seed") instanceof Number n) || n.doubleValue() < 0 || n.doubleValue() > Integer.MAX_VALUE || n.doubleValue() != Math.rint(n.doubleValue())) throw new IllegalArgumentException("seed is a whole number, 0 to 2147483647");
+            if (!(in.get(VoiceStudioKeys.SEED) instanceof Number n) || n.doubleValue() < 0 || n.doubleValue() > Integer.MAX_VALUE || n.doubleValue() != Math.rint(n.doubleValue())) throw new IllegalArgumentException("seed is a whole number, 0 to 2147483647");
             seed = n.longValue();
         }
-        Map<String, Object> out = U.obj("mood", mood, "key", key, "tempo", Math.round(tempo), "length", Math.round(length), "instruments", ins, "seed", seed);
-        if (tune != null) { out.put("abc", abc); out.put("melody", melody); }
+        Map<String, Object> out = U.obj(VoiceStudioKeys.MOOD, mood, Keys.KEY, key, VoiceStudioKeys.TEMPO, Math.round(tempo), Keys.LENGTH, Math.round(length), VoiceStudioKeys.INSTRUMENTS, ins, VoiceStudioKeys.SEED, seed);
+        if (tune != null) { out.put(VoiceStudioKeys.ABC, abc); out.put(VoiceStudioKeys.MELODY, melody); }
         return out;
     }
 
@@ -115,29 +117,29 @@ final class MusicBeds {
             if (!q.method().equals("POST")) return null;
             switch (p.get(2)) {
                 case "abc": {   // (2026-12-09) read a tune's ABC text and say what is in it
-                    if (!(q.body().get("abc") instanceof String a)) throw new IllegalArgumentException("abc is the tune written as text (ABC notation)");
+                    if (!(q.body().get(VoiceStudioKeys.ABC) instanceof String a)) throw new IllegalArgumentException("abc is the tune written as text (ABC notation)");
                     AbcNotation.Tune t = AbcNotation.parse(a);
-                    return Resp.ok(U.obj("title", t.title(), "key", t.key(), "tonic", KEYS.get(t.tonic()), "tempo", Math.round(t.quarterBpm()), "notes", t.noteCount(), "voices", t.voices().size(), "chords", t.chords().size(), "beats", Math.round(t.length() * 4 * 100) / 100.0));
+                    return Resp.ok(U.obj(Keys.TITLE, t.title(), Keys.KEY, t.key(), VoiceStudioKeys.TONIC, KEYS.get(t.tonic()), VoiceStudioKeys.TEMPO, Math.round(t.quarterBpm()), Keys.NOTES, t.noteCount(), Keys.VOICES, t.voices().size(), VoiceStudioKeys.CHORDS, t.chords().size(), VoiceStudioKeys.BEATS, Math.round(t.length() * 4 * 100) / 100.0));
                 }
                 case "render": {
-                    Map<String, Object> s = settings(U.map(q.body().get("settings")));
+                    Map<String, Object> s = settings(U.map(q.body().get(Keys.SETTINGS)));
                     Path out = render(s);
-                    return Resp.ok(U.obj("url", VoiceStudio.url(out), "duration", Probe.duration(out), "settings", s));
+                    return Resp.ok(U.obj(Keys.URL, VoiceStudio.url(out), Keys.DURATION, Probe.duration(out), Keys.SETTINGS, s));
                 }
                 case "save": {
-                    String name = U.str(q.body(), "name").strip();
+                    String name = U.str(q.body(), Keys.NAME).strip();
                     if (name.isEmpty() || name.length() > 80) return Resp.err(400, "Give it a name of at most 80 characters.");
-                    List<Object> tags = MediaDetails.tags(q.body().get("tags"));
+                    List<Object> tags = MediaDetails.tags(q.body().get(Keys.TAGS));
                     if (tags == null) return Resp.err(400, MediaDetails.TAGS_ERROR);
-                    Map<String, Object> s = settings(U.map(q.body().get("settings")));
-                    List<Object> all = new ArrayList<>(List.of("music bed", String.valueOf(s.get("mood"))));
+                    Map<String, Object> s = settings(U.map(q.body().get(Keys.SETTINGS)));
+                    List<Object> all = new ArrayList<>(List.of("music bed", String.valueOf(s.get(VoiceStudioKeys.MOOD))));
                     for (Object t : tags) if (!all.contains(t) && all.size() < 12) all.add(t);
                     Path out = render(s);
                     synchronized (Store.LOCK) {
-                        Map<String, Object> a = MediaStore.keepAudio(out, name, "music", all, "Made in the voice studio: a " + s.get("mood") + " music bed in " + s.get("key") + " at " + s.get("tempo") + " bpm");
-                        a.put("music", s);
+                        Map<String, Object> a = MediaStore.keepAudio(out, name, "music", all, "Made in the voice studio: a " + s.get(VoiceStudioKeys.MOOD) + " music bed in " + s.get(Keys.KEY) + " at " + s.get(VoiceStudioKeys.TEMPO) + " bpm");
+                        a.put(VoiceStudioKeys.MUSIC, s);
                         MediaStore.saveAudio(a);
-                        return Resp.ok(U.obj("audio", Library.audioOut(a)));
+                        return Resp.ok(U.obj(Keys.AUDIO, Library.audioOut(a)));
                     }
                 }
                 default: return null;
@@ -148,9 +150,9 @@ final class MusicBeds {
 
     static Map<String, Object> catalog() {
         List<Object> moods = new ArrayList<>();
-        for (Mood m : MOODS.values()) moods.add(U.obj("id", m.id(), "name", m.name(), "about", m.about(), "key", KEYS.get(m.key()), "tempo", m.tempo(), "instruments", new ArrayList<Object>(m.instruments())));
-        return U.obj("moods", moods, "keys", new ArrayList<Object>(KEYS), "instruments", new ArrayList<Object>(INSTRUMENTS),
-                "limits", U.obj("tempo", List.of(40, 160), "length", List.of(MIN_SECONDS, MAX_SECONDS)));
+        for (Mood m : MOODS.values()) moods.add(U.obj(Keys.ID, m.id(), Keys.NAME, m.name(), VoiceStudioKeys.ABOUT, m.about(), Keys.KEY, KEYS.get(m.key()), VoiceStudioKeys.TEMPO, m.tempo(), VoiceStudioKeys.INSTRUMENTS, new ArrayList<Object>(m.instruments())));
+        return U.obj(VoiceStudioKeys.MOODS, moods, Keys.KEYS, new ArrayList<Object>(KEYS), VoiceStudioKeys.INSTRUMENTS, new ArrayList<Object>(INSTRUMENTS),
+                VoiceStudioKeys.LIMITS, U.obj(VoiceStudioKeys.TEMPO, List.of(40, 160), Keys.LENGTH, List.of(MIN_SECONDS, MAX_SECONDS)));
     }
 
     // ------------------------------------------------------------ the sound
@@ -203,18 +205,18 @@ final class MusicBeds {
 
     /** The settings rendered into a new 48 kHz mono WAV in the studio's working folder (16 bit, its peak at -3 dB). */
     static Path render(Map<String, Object> s) throws IOException {
-        Mood m = MOODS.get(String.valueOf(s.get("mood")));
-        int key = KEYS.indexOf(String.valueOf(s.get("key")));
-        double tempo = ((Number) s.get("tempo")).doubleValue(), secs = ((Number) s.get("length")).doubleValue();
-        long seed = ((Number) s.get("seed")).longValue();
-        List<?> ins = (List<?>) s.get("instruments");
-        AbcNotation.Tune tune = s.get("abc") == null ? null : AbcNotation.parse(String.valueOf(s.get("abc")));
+        Mood m = MOODS.get(String.valueOf(s.get(VoiceStudioKeys.MOOD)));
+        int key = KEYS.indexOf(String.valueOf(s.get(Keys.KEY)));
+        double tempo = ((Number) s.get(VoiceStudioKeys.TEMPO)).doubleValue(), secs = ((Number) s.get(Keys.LENGTH)).doubleValue();
+        long seed = ((Number) s.get(VoiceStudioKeys.SEED)).longValue();
+        List<?> ins = (List<?>) s.get(VoiceStudioKeys.INSTRUMENTS);
+        AbcNotation.Tune tune = s.get(VoiceStudioKeys.ABC) == null ? null : AbcNotation.parse(String.valueOf(s.get(VoiceStudioKeys.ABC)));
         float[] mix = new float[(int) Math.round(secs * SR)];
         // each instrument its own random stream, so adding one never changes another's notes
         if (ins.contains("tanpura")) BedInstruments.tanpura(mix, key, tempo, secs, new Random(seed * 31 + 1));
         if (tune != null) {
             BedTunes.abcChords(mix, tune, ins.contains("pad"), ins.contains("bass"), tempo, secs);
-            BedTunes.abcMelody(mix, tune, "piano".equals(s.get("melody")), tempo, secs, new Random(seed * 31 + 3));
+            BedTunes.abcMelody(mix, tune, "piano".equals(s.get(VoiceStudioKeys.MELODY)), tempo, secs, new Random(seed * 31 + 3));
         } else {
             if (ins.contains("pad")) BedInstruments.pad(mix, m, key, tempo, secs);
             if (ins.contains("bass")) BedInstruments.bass(mix, m, key, tempo, secs);

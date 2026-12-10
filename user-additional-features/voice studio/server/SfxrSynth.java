@@ -1,5 +1,6 @@
 package pixelstudios.addons.voicestudio;
 
+import pixelstudios.addons.voicestudio.api.VoiceStudioKeys;
 import java.util.Random;
 import java.util.Map;
 
@@ -10,7 +11,7 @@ public final class SfxrSynth {
     private static double v(Map<String, Object> m, String k) { return ((Number) m.get(k)).doubleValue(); }
     /** The sound as float samples at 44.1 kHz (at most about 7 seconds), peak 1. */
     static float[] synth(Map<String, Object> ps) {
-        int wave = ((Number) ps.get("wave_type")).intValue();
+        int wave = ((Number) ps.get(VoiceStudioKeys.WAVE_TYPE)).intValue();
         Random noiseRnd = new Random(12345);
         double[] noise = new double[32];
         for (int i = 0; i < 32; i++) noise[i] = noiseRnd.nextDouble() * 2 - 1;

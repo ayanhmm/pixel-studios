@@ -1,5 +1,7 @@
 package pixelstudios.addons.autopilot;
 
+import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.store.dao.AddOnDao;
 import pixelstudios.http.Internal;
 import pixelstudios.store.Records;
@@ -70,14 +72,14 @@ public final class AgentScripts {
     /** One file as the page sees it: the cleaned script, or an error the owner can read. */
     static Map<String, Object> read(Path f) {
         String name = f.getFileName().toString();
-        Map<String, Object> out = U.obj("name", name);
+        Map<String, Object> out = U.obj(Keys.NAME, name);
         try {
-            out.put("modified", U.stamp(Files.getLastModifiedTime(f).toMillis()));
+            out.put(AutopilotKeys.MODIFIED, U.stamp(Files.getLastModifiedTime(f).toMillis()));
             if (Files.size(f) > MAX_BYTES) return err(out, "This file is too big (over 512 KB) to be a script.");
             Object v = Json.parse(Files.readString(f));
             if (!(v instanceof Map)) return err(out, "This file isn't a script: it should hold one JSON object {\"title\": …}.");
             out.putAll(clean(U.map(v)));
-            out.put("ok", true);
+            out.put(Keys.OK, true);
         } catch (IllegalArgumentException e) {
             return err(out, "This file isn't valid JSON: " + e.getMessage());
         } catch (IOException e) {
@@ -87,8 +89,8 @@ public final class AgentScripts {
     }
 
     private static Map<String, Object> err(Map<String, Object> out, String message) {
-        out.put("ok", false);
-        out.put("error", message);
+        out.put(Keys.OK, false);
+        out.put(Keys.ERROR, message);
         return out;
     }
 
@@ -96,32 +98,32 @@ public final class AgentScripts {
     static Map<String, Object> clean(Map<String, Object> in) {
         Map<String, Object> out = new LinkedHashMap<>();
         for (String k : TEXT_FIELDS) out.put(k, in.get(k) == null ? "" : String.valueOf(in.get(k)).strip());
-        if (in.get("youtube_tags") instanceof List<?> tags) {   // a list is fine too
+        if (in.get(AutopilotKeys.YOUTUBE_TAGS) instanceof List<?> tags) {   // a list is fine too
             List<String> t = new ArrayList<>();
             for (Object o : tags) t.add(String.valueOf(o).strip());
-            out.put("youtube_tags", String.join(", ", t));
+            out.put(AutopilotKeys.YOUTUBE_TAGS, String.join(", ", t));
         }
         List<Object> prompts = new ArrayList<>();
-        Object raw = in.get(in.containsKey("prompts") ? "prompts" : "scenes");
+        Object raw = in.get(in.containsKey(Keys.PROMPTS) ? "prompts" : "scenes");
         if (raw instanceof String s) raw = List.of((Object[]) s.split("\n"));
         for (Object o : U.list(raw)) {
             Object sc = Scenes.cleanScene(o);
             if (sc != null) prompts.add(sc);
         }
-        out.put("prompts", prompts);
+        out.put(Keys.PROMPTS, prompts);
         for (String k : Records.VIDEO_KEYS)   // the video's settings: only ones that are fine (the rest come from the project)
             if (in.get(k) != null && !"".equals(in.get(k)) && Scenes.videoError(U.obj(k, in.get(k))) == null)
                 out.put(k, k.equals("template") ? TemplateNeeds.resolve(in.get(k)) : in.get(k) instanceof String s ? s.strip() : in.get(k));
         List<Object> items = new ArrayList<>();
-        for (Object o : U.list(in.get(in.containsKey("images") ? "images" : "story_items"))) {   // story_items: the older name
+        for (Object o : U.list(in.get(in.containsKey(Keys.IMAGES) ? "images" : "story_items"))) {   // story_items: the older name
             Map<String, Object> x = U.map(o);
-            if (U.str(x, "name").isBlank()) continue;
-            items.add(U.obj("kind", Story.KINDS.contains(U.str(x, "kind")) ? U.str(x, "kind") : "character", "name", U.str(x, "name").strip(), "notes", U.str(x, "notes").strip()));
+            if (U.str(x, Keys.NAME).isBlank()) continue;
+            items.add(U.obj(Keys.KIND, Story.KINDS.contains(U.str(x, Keys.KIND)) ? U.str(x, Keys.KIND) : "character", Keys.NAME, U.str(x, Keys.NAME).strip(), Keys.NOTES, U.str(x, Keys.NOTES).strip()));
         }
-        if (!items.isEmpty()) out.put("images", items);
-        if (!Store.PROJECTS.containsKey(U.str(out, "project"))) {
-            if (!U.str(out, "project").isEmpty()) out.put("project_unknown", U.str(out, "project"));
-            out.put("project", "");
+        if (!items.isEmpty()) out.put(Keys.IMAGES, items);
+        if (!Store.PROJECTS.containsKey(U.str(out, Keys.PROJECT))) {
+            if (!U.str(out, Keys.PROJECT).isEmpty()) out.put(AutopilotKeys.PROJECT_UNKNOWN, U.str(out, Keys.PROJECT));
+            out.put(Keys.PROJECT, "");
         }
         return out;
     }
@@ -152,7 +154,7 @@ public final class AgentScripts {
     private static Resp list() {
         List<Object> out = new ArrayList<>();
         for (Path f : files()) out.add(read(f));
-        return Resp.ok(U.obj("scripts", out, "folder", dir().toString()));
+        return Resp.ok(U.obj(Keys.SCRIPTS, out, Keys.FOLDER, dir().toString()));
     }
 
     /** /api/agent-scripts routes (called under Store.LOCK). */
@@ -164,12 +166,12 @@ public final class AgentScripts {
         if (p.size() == 1 && m.equals("GET")) return list();
         if (p.size() == 1 && m.equals("POST")) {   // an agent hands in a script through the API
             Map<String, Object> s = clean(body);
-            if (U.str(s, "title").isEmpty() && U.str(s, "script").isEmpty() && U.list(s.get("prompts")).isEmpty())
+            if (U.str(s, Keys.TITLE).isEmpty() && U.str(s, Keys.SCRIPT).isEmpty() && U.list(s.get(Keys.PROMPTS)).isEmpty())
                 return Resp.err(400, "A script needs at least a title, a script or clip ideas.");
-            if (!U.str(body, "project").isEmpty() && U.str(s, "project").isEmpty())
-                s.put("project", U.str(body, "project"));   // kept as written; the owner picks a project if it's unknown
-            s.remove("project_unknown");
-            String name = U.slug(U.str(s, "title"), "script") + "-" + U.hex(2) + ".json";
+            if (!U.str(body, Keys.PROJECT).isEmpty() && U.str(s, Keys.PROJECT).isEmpty())
+                s.put(Keys.PROJECT, U.str(body, Keys.PROJECT));   // kept as written; the owner picks a project if it's unknown
+            s.remove(AutopilotKeys.PROJECT_UNKNOWN);
+            String name = U.slug(U.str(s, Keys.TITLE), "script") + "-" + U.hex(2) + ".json";
             StoreFiles.writeJson(dir().resolve(name), s);
             return Resp.ok(read(dir().resolve(name)));
         }
@@ -182,47 +184,47 @@ public final class AgentScripts {
             Map<String, Object> was = StoreFiles.readJson(f, new LinkedHashMap<>());
             Map<String, Object> merged = new LinkedHashMap<>(U.clean(was));
             for (String k : TEXT_FIELDS) if (body.containsKey(k)) merged.put(k, body.get(k));
-            if (body.containsKey("prompts")) merged.put("prompts", body.get("prompts"));
+            if (body.containsKey(Keys.PROMPTS)) merged.put(Keys.PROMPTS, body.get(Keys.PROMPTS));
             for (String k : Records.VIDEO_KEYS) if (body.containsKey(k)) merged.put(k, body.get(k));
-            if (body.containsKey("images")) merged.put("images", body.get("images"));
+            if (body.containsKey(Keys.IMAGES)) merged.put(Keys.IMAGES, body.get(Keys.IMAGES));
             Map<String, Object> s = clean(merged);
-            s.remove("project_unknown");
-            if (U.str(s, "project").isEmpty() && !body.containsKey("project")) s.put("project", U.str(was, "project"));
+            s.remove(AutopilotKeys.PROJECT_UNKNOWN);
+            if (U.str(s, Keys.PROJECT).isEmpty() && !body.containsKey(Keys.PROJECT)) s.put(Keys.PROJECT, U.str(was, Keys.PROJECT));
             StoreFiles.writeJson(f, s);
             return Resp.ok(read(f));
         }
         if (p.size() == 2 && m.equals("DELETE")) {   // set aside, not deleted
             moveTo(f, "discarded", null);
-            return Resp.ok(U.obj("ok", true));
+            return Resp.ok(U.obj(Keys.OK, true));
         }
         if (p.size() == 3 && p.get(2).equals("create") && m.equals("POST")) {
             Map<String, Object> s = read(f);
-            if (!Boolean.TRUE.equals(s.get("ok"))) return Resp.err(400, U.str(s, "error"));
+            if (!Boolean.TRUE.equals(s.get(Keys.OK))) return Resp.err(400, U.str(s, Keys.ERROR));
             for (String k : TEXT_FIELDS) if (body.containsKey(k)) s.put(k, U.str(body, k).strip());
-            if (body.containsKey("prompts")) s.put("prompts", clean(U.obj("prompts", body.get("prompts"))).get("prompts"));
+            if (body.containsKey(Keys.PROMPTS)) s.put(Keys.PROMPTS, clean(U.obj(Keys.PROMPTS, body.get(Keys.PROMPTS))).get(Keys.PROMPTS));
             Map<String, Object> changed = clean(body);   // the owner's own choices on the page win over the agent's
             for (String k : Records.VIDEO_KEYS) if (body.containsKey(k)) { if (changed.containsKey(k)) s.put(k, changed.get(k)); else s.remove(k); }
-            if (body.containsKey("images")) s.put("images", changed.get("images"));
-            String pid = U.truthy(body, "project_id") ? U.str(body, "project_id") : U.str(s, "project");
+            if (body.containsKey(Keys.IMAGES)) s.put(Keys.IMAGES, changed.get(Keys.IMAGES));
+            String pid = U.truthy(body, Keys.PROJECT_ID) ? U.str(body, Keys.PROJECT_ID) : U.str(s, Keys.PROJECT);
             if (!Store.PROJECTS.containsKey(pid)) return Resp.err(400, "Pick a project for this video.");
-            String stage = body.containsKey("stage") ? U.str(body, "stage") : "script";
-            Map<String, Object> make = U.obj("project_id", pid, "title", s.get("title"), "script", s.get("script"), "prompts", s.get("prompts"), "stage", stage);
+            String stage = body.containsKey(Keys.STAGE) ? U.str(body, Keys.STAGE) : "script";
+            Map<String, Object> make = U.obj(Keys.PROJECT_ID, pid, Keys.TITLE, s.get(Keys.TITLE), Keys.SCRIPT, s.get(Keys.SCRIPT), Keys.PROMPTS, s.get(Keys.PROMPTS), Keys.STAGE, stage);
             for (String k : Records.VIDEO_KEYS) if (s.containsKey(k)) make.put(k, s.get(k));
-            if (s.containsKey("images")) make.put("images", s.get("images"));
+            if (s.containsKey(Keys.IMAGES)) make.put(Keys.IMAGES, s.get(Keys.IMAGES));
             Resp r = Internal.call("POST", make, "reels");
             if (r == null || r.status() != 200) return r;
-            String rid = U.str(U.map(r.body()), "id");
+            String rid = U.str(U.map(r.body()), Keys.ID);
             Map<String, Object> reel = Store.REELS.get(rid);
             // the agent's caption and YouTube text go to every account the project posts to (kept in the video's records,
             // whether or not the publishing add-on is there to send them)
             Map<String, Object> ig = new LinkedHashMap<>(), yt = new LinkedHashMap<>();
-            if (!U.str(s, "caption").isEmpty()) ig.put("caption", s.get("caption"));
-            if (!U.str(s, "youtube_title").isEmpty()) yt.put("title", U.str(s, "youtube_title"));
-            if (!U.str(s, "youtube_description").isEmpty()) yt.put("description", U.str(s, "youtube_description"));
-            if (!U.str(s, "youtube_tags").isEmpty()) yt.put("tags", U.str(s, "youtube_tags"));
+            if (!U.str(s, Keys.CAPTION).isEmpty()) ig.put(Keys.CAPTION, s.get(Keys.CAPTION));
+            if (!U.str(s, AutopilotKeys.YOUTUBE_TITLE).isEmpty()) yt.put(Keys.TITLE, U.str(s, AutopilotKeys.YOUTUBE_TITLE));
+            if (!U.str(s, AutopilotKeys.YOUTUBE_DESCRIPTION).isEmpty()) yt.put(Keys.DESCRIPTION, U.str(s, AutopilotKeys.YOUTUBE_DESCRIPTION));
+            if (!U.str(s, AutopilotKeys.YOUTUBE_TAGS).isEmpty()) yt.put(Keys.TAGS, U.str(s, AutopilotKeys.YOUTUBE_TAGS));
             keepText(reel, "instagram", ig);
             keepText(reel, "youtube", yt);
-            moveTo(f, "done", U.obj("video", rid, "made", U.stamp()));
+            moveTo(f, "done", U.obj(Keys.VIDEO, rid, Keys.MADE, U.stamp()));
             return Resp.ok(Model.reelOut(reel));
         }
         return null;

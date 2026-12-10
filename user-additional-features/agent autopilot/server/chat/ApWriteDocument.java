@@ -1,5 +1,7 @@
 package pixelstudios.addons.autopilot.chat;
 
+import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.autopilot.ApChat;
 import pixelstudios.addons.autopilot.ApData;
@@ -36,7 +38,7 @@ public final class ApWriteDocument {
 
     public static ApTools.Out write(ApChat.Ctx ctx, Map<String, Object> a) throws IOException {
         Map<String, Object> c = ctx.c;
-        String pid = U.str(a, "project_id"), rid = U.str(a, "video_id"), did = U.str(a, "draft_id");
+        String pid = U.str(a, Keys.PROJECT_ID), rid = U.str(a, Keys.VIDEO_ID), did = U.str(a, AutopilotKeys.DRAFT_ID);
         Map<String, Object> start = null;
         if (!did.isBlank()) { start = ctx.draft(did); if (start == null) return ApTools.Out.err("No draft " + did + " in this chat."); }
         else if (!rid.isBlank()) {
@@ -51,24 +53,24 @@ public final class ApWriteDocument {
         if (!ApData.rules().isBlank()) owner += "\n\n# The owner's rules for Auto-pilot\n\n" + U.cut(ApData.rules(), 20_000);
         // (2026-12-09, Ayan) the project's own instructions and creation style picks (a video given alone: its project's)
         String forPid = pid;
-        if (forPid.isBlank() && !rid.isBlank()) { Resp rr = ApTools.api("GET", null, "reels", rid); if (rr.status() == 200) forPid = U.str(U.map(rr.body()), "project_id"); }
+        if (forPid.isBlank() && !rid.isBlank()) { Resp rr = ApTools.api("GET", null, "reels", rid); if (rr.status() == 200) forPid = U.str(U.map(rr.body()), Keys.PROJECT_ID); }
         String projectOwn = ApResources.projectInstructions(forPid);
         if (!projectOwn.isBlank()) owner += "\n\n" + U.cut(projectOwn, 30_000);
         String index = ApResources.guideIndex();
         String resources = "";
         try { resources = ApResources.studioResources(forPid); } catch (IOException | RuntimeException e) { resources = "(The studio's resources couldn't be read: " + e.getMessage() + ")"; }
-        StringBuilder user = new StringBuilder("Write one Pixel Studios video document (JSON) for this brief.\n\nBrief: ").append(U.str(a, "brief")).append("\n");
+        StringBuilder user = new StringBuilder("Write one Pixel Studios video document (JSON) for this brief.\n\nBrief: ").append(U.str(a, AutopilotKeys.BRIEF)).append("\n");
         if (!pid.isBlank()) {
             Resp st = ApTools.api("GET", null, "state");
-            for (Map<String, Object> p : U.maps(U.map(st.body()).get("projects"))) if (U.str(p, "id").equals(pid)) {
+            for (Map<String, Object> p : U.maps(U.map(st.body()).get(Keys.PROJECTS))) if (U.str(p, Keys.ID).equals(pid)) {
                 List<Object> voices = new ArrayList<>(), images = new ArrayList<>();
-                for (Map<String, Object> v : U.maps(p.get("voices"))) voices.add(U.str(v, "name"));
-                for (Map<String, Object> i : U.maps(p.get("images"))) images.add(U.str(i, "name") + " (" + U.str(i, "kind") + ")");
-                user.append("\nProject: ").append(U.str(p, "name")).append(" — ").append(U.cut(U.str(p, "topic"), 400)).append("\nIts voices: ").append(voices).append("\nIts images (cards): ").append(images).append("\n");
+                for (Map<String, Object> v : U.maps(p.get(Keys.VOICES))) voices.add(U.str(v, Keys.NAME));
+                for (Map<String, Object> i : U.maps(p.get(Keys.IMAGES))) images.add(U.str(i, Keys.NAME) + " (" + U.str(i, Keys.KIND) + ")");
+                user.append("\nProject: ").append(U.str(p, Keys.NAME)).append(" — ").append(U.cut(U.str(p, AutopilotKeys.TOPIC), 400)).append("\nIts voices: ").append(voices).append("\nIts images (cards): ").append(images).append("\n");
             }
         }
         if (start != null) user.append("\nStart from this document and keep what the brief doesn't change:\n").append(U.cut(Json.write(start), 60_000)).append("\n");
-        if (!U.str(a, "fix").isBlank()) user.append("\nChange this: ").append(U.str(a, "fix")).append("\n");
+        if (!U.str(a, AutopilotKeys.FIX).isBlank()) user.append("\nChange this: ").append(U.str(a, AutopilotKeys.FIX)).append("\n");
         user.append("\nReply with only the JSON document, nothing before or after it.");
         String sys = "You write Pixel Studios video documents exactly in the format below, following the owner's instructions.\n\n# The owner's instructions\n\n" + owner + "\n\n# The format\n" + U.cut(guide.toString(), 120_000)
                 + "\n\n# Use the whole studio (2026-12-09, the owner)\n\nWrite a complete video, not a bare outline: for every scene pick the template that fits it best (and change its settings where the scene needs it), "
@@ -92,35 +94,35 @@ public final class ApWriteDocument {
                 + "Reply first with only {\"need_guides\": [names or gd- ids]} (at most 5) when you need one to use a resource well; you'll be given them, then write the document.";
         if (!index.isBlank()) sys += "\n\n# The owner's guides (index only)\n\nHow-tos and skills the owner wrote. If any fits this brief (its \"when\"), for example a Story writing guide for a short, "
                 + "ask for it the same way ({\"need_guides\": [\"gd-…\"]}). If none is needed, write the document straight away.\n\n" + U.cut(index, 20_000);
-        List<Map<String, Object>> msgs = new ArrayList<>(List.of(U.obj("role", "user", "text", user.toString())));
+        List<Map<String, Object>> msgs = new ArrayList<>(List.of(U.obj(Keys.ROLE, "user", Keys.TEXT, user.toString())));
         ApLlm.Answer ans = ctx.llm("writing", a2 -> jsonIn(a2.text()) == null ? "it didn't give a JSON document" : null, new ApLlm.Ask(sys, msgs, List.of(), 16_000));
         Map<String, Object> doc = jsonIn(ans.text());
         List<String> read = new ArrayList<>();
-        if (doc != null && doc.containsKey("need_guides") && !doc.containsKey("scenes") && !doc.containsKey("clips")) {   // it asked for guides: give them, once
+        if (doc != null && doc.containsKey(AutopilotKeys.NEED_GUIDES) && !doc.containsKey(Keys.SCENES) && !doc.containsKey(Keys.CLIPS)) {   // it asked for guides: give them, once
             StringBuilder given = new StringBuilder("Here are the guides you asked for. Now write the document; reply with only the JSON document.\n");
-            for (Object g : U.list(doc.get("need_guides"))) {
+            for (Object g : U.list(doc.get(AutopilotKeys.NEED_GUIDES))) {
                 String gid = String.valueOf(g).strip();
                 if (read.size() >= 5 || !(gid.matches("gd-[a-z0-9]{4,12}") || ApResources.FORMAT_GUIDES.contains(gid))) continue;
                 String t = ApResources.guideText(gid);
                 if (t != null) { read.add(gid); given.append("\n=== ").append(gid).append(" ===\n\n").append(U.cut(t, 30_000)).append("\n"); }
             }
             if (read.isEmpty()) given.append("\n(None of those guides exist.)\n");
-            msgs.add(U.obj("role", "assistant", "text", ans.text()));
-            msgs.add(U.obj("role", "user", "text", given.toString()));
-            ans = ctx.llm("writing", a2 -> { Map<String, Object> d2 = jsonIn(a2.text()); return d2 == null || d2.containsKey("need_guides") ? "it didn't give a JSON document" : null; }, new ApLlm.Ask(sys, msgs, List.of(), 16_000));
+            msgs.add(U.obj(Keys.ROLE, "assistant", Keys.TEXT, ans.text()));
+            msgs.add(U.obj(Keys.ROLE, "user", Keys.TEXT, given.toString()));
+            ans = ctx.llm("writing", a2 -> { Map<String, Object> d2 = jsonIn(a2.text()); return d2 == null || d2.containsKey(AutopilotKeys.NEED_GUIDES) ? "it didn't give a JSON document" : null; }, new ApLlm.Ask(sys, msgs, List.of(), 16_000));
             doc = jsonIn(ans.text());
-            if (doc != null && doc.containsKey("need_guides")) doc = null;
+            if (doc != null && doc.containsKey(AutopilotKeys.NEED_GUIDES)) doc = null;
         }
         if (doc == null) return ApTools.Out.err("The writing model didn't give a JSON document. Its answer began: " + U.cut(ans.text(), 400));
         String voiceFix = ApDocFixes.cleanCasts(doc) + ApDocFixes.fixVoiceModels(doc) + ApDocFixes.stillCharacters(doc) + ApDocFixes.coverNote(doc);
         List<String> icons = ApDocFixes.iconsIn(doc);
         if (!icons.isEmpty()) {   // (2026-12-09) the owner dislikes emoji-like icon props: one rewrite without them
-            msgs.add(U.obj("role", "assistant", "text", ans.text()));
-            msgs.add(U.obj("role", "user", "text", "These pictures are emoji-like icons the owner doesn't want: " + String.join(", ", icons)
+            msgs.add(U.obj(Keys.ROLE, "assistant", Keys.TEXT, ans.text()));
+            msgs.add(U.obj(Keys.ROLE, "user", Keys.TEXT, "These pictures are emoji-like icons the owner doesn't want: " + String.join(", ", icons)
                     + ". Write the whole document again without them: show those ideas with the characters acting, the place, or a prop drawn in the video's style (a card with Generate settings). Reply with only the JSON document."));
             ApLlm.Answer again = ctx.llm("writing", a2 -> jsonIn(a2.text()) == null ? "it didn't give a JSON document" : null, new ApLlm.Ask(sys, msgs, List.of(), 16_000));
             Map<String, Object> d2 = jsonIn(again.text());
-            if (d2 != null && !d2.containsKey("need_guides")) { doc = d2; voiceFix = ApDocFixes.cleanCasts(doc) + ApDocFixes.fixVoiceModels(doc) + ApDocFixes.stillCharacters(doc) + ApDocFixes.coverNote(doc); icons = ApDocFixes.iconsIn(doc); }
+            if (d2 != null && !d2.containsKey(AutopilotKeys.NEED_GUIDES)) { doc = d2; voiceFix = ApDocFixes.cleanCasts(doc) + ApDocFixes.fixVoiceModels(doc) + ApDocFixes.stillCharacters(doc) + ApDocFixes.coverNote(doc); icons = ApDocFixes.iconsIn(doc); }
         }
         String id = did.isBlank() ? "dr-" + U.hex(3) : did;
         // (2026-12-09, found testing: a cast written with "name" keys was left out of every scene, and the video was made
@@ -129,12 +131,12 @@ public final class ApWriteDocument {
         String again = "";
         List<String> lossy = r != null && r.status() == 200 ? ApDocFixes.lossy(U.map(r.body())) : List.of();
         if (!lossy.isEmpty()) {
-            msgs.add(U.obj("role", "assistant", "text", Json.write(doc)));
-            msgs.add(U.obj("role", "user", "text", "The studio's check would leave these out of the video: " + String.join(" | ", lossy)
+            msgs.add(U.obj(Keys.ROLE, "assistant", Keys.TEXT, Json.write(doc)));
+            msgs.add(U.obj(Keys.ROLE, "user", Keys.TEXT, "The studio's check would leave these out of the video: " + String.join(" | ", lossy)
                     + ". Write the whole document again with them fixed, keeping everything else. Reply with only the JSON document."));
             ApLlm.Answer fixAns = ctx.llm("writing", a2 -> jsonIn(a2.text()) == null ? "it didn't give a JSON document" : null, new ApLlm.Ask(sys, msgs, List.of(), 16_000));
             Map<String, Object> d3 = jsonIn(fixAns.text());
-            if (d3 != null && !d3.containsKey("need_guides")) {
+            if (d3 != null && !d3.containsKey(AutopilotKeys.NEED_GUIDES)) {
                 String vf3 = ApDocFixes.cleanCasts(d3) + ApDocFixes.fixVoiceModels(d3) + ApDocFixes.stillCharacters(d3) + ApDocFixes.coverNote(d3);
                 Resp r3 = checkDoc(pid, rid, did, d3);
                 List<String> lossy3 = r3.status() == 200 ? ApDocFixes.lossy(U.map(r3.body())) : lossy;
@@ -145,12 +147,12 @@ public final class ApWriteDocument {
             }
         }
         synchronized (ApData.LOCK) {
-            Map<String, Object> drafts = U.map(c.get("drafts"));
+            Map<String, Object> drafts = U.map(c.get(AutopilotKeys.DRAFTS));
             drafts.put(id, doc);
-            c.put("drafts", drafts);
+            c.put(AutopilotKeys.DRAFTS, drafts);
             save(c);
         }
-        String head = "Draft " + id + ": “" + U.str(doc, "title") + "”, " + Math.max(U.list(doc.get("scenes")).size(), U.list(doc.get("clips")).size()) + " scenes."
+        String head = "Draft " + id + ": “" + U.str(doc, Keys.TITLE) + "”, " + Math.max(U.list(doc.get(Keys.SCENES)).size(), U.list(doc.get(Keys.CLIPS)).size()) + " scenes."
                 + (read.isEmpty() ? "" : " The writing model read the guides " + String.join(", ", read) + ".")
                 + (projectOwn.isBlank() ? "" : " It followed the project's own instructions.")
                 + voiceFix + again
@@ -160,7 +162,7 @@ public final class ApWriteDocument {
     }
 
     static Resp checkDoc(String pid, String rid, String did, Map<String, Object> doc) throws IOException {
-        return !rid.isBlank() && did.isBlank() ? ApTools.api("POST", U.obj("doc", doc), "reels", rid, "import") : ApTools.api("POST", U.obj("project_id", pid, "doc", doc), "reels", "import");
+        return !rid.isBlank() && did.isBlank() ? ApTools.api("POST", U.obj(Keys.DOC, doc), "reels", rid, "import") : ApTools.api("POST", U.obj(Keys.PROJECT_ID, pid, Keys.DOC, doc), "reels", "import");
     }
 
     /** The first JSON object in a model's answer (```json fences and words around it allowed), or null. */

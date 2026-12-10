@@ -1,5 +1,6 @@
 package pixelstudios.videos.service;
 
+import pixelstudios.util.Keys;
 import pixelstudios.http.Resp;
 import pixelstudios.util.U;
 import pixelstudios.videos.Builds;
@@ -12,7 +13,7 @@ public final class BuildQueueServiceImpl implements BuildQueueService {
 
     @Override public Resp forgetFailure(String rid) {
         Progress.forget(rid);
-        return Resp.ok(U.obj("ok", true));
+        return Resp.ok(U.obj(Keys.OK, true));
     }
 
     @Override public Resp cancel(String rid) { return Builds.cancel(rid); }

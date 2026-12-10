@@ -1,5 +1,6 @@
 package pixelstudios.instructions;
 
+import pixelstudios.util.Keys;
 import pixelstudios.catalog.CardLibrary;
 import pixelstudios.store.Store;
 import pixelstudios.util.U;
@@ -26,13 +27,13 @@ public final class Instructions {
 
     static final List<String> GROUPS = List.of("Language & voice", "Tools & models", "Pictures & media", "Scripts & style", "Projects & videos", "Posting & safety", "Other");
     public static final CardLibrary LIB = new CardLibrary("instructions", "ui", "group", "topics", "topic", GROUPS, List.of("title", "text", "group", "by"),
-            0, "the instruction", true, "instruction", "sample-user-instructions.md", U.obj("enabled", true, "group", "Other", "by", "you"));
+            0, "the instruction", true, "instruction", "sample-user-instructions.md", U.obj(Keys.ENABLED, true, Keys.GROUP, "Other", Keys.BY, "you"));
     static {
         LIB.changed = Instructions::writeText;
         LIB.extra = (body, x) -> {   // on or off, and a project's own card
-            if (body.containsKey("project")) { if (U.str(body, "project").isBlank()) x.remove("project"); else x.put("project", U.str(body, "project").strip()); }
-            if (body.containsKey("enabled")) x.put("enabled", U.truthy(body, "enabled"));
-            return !U.str(x, "project").isEmpty() && !Store.PROJECTS.containsKey(U.str(x, "project")) ? "No such project." : null;
+            if (body.containsKey(Keys.PROJECT)) { if (U.str(body, Keys.PROJECT).isBlank()) x.remove(Keys.PROJECT); else x.put(Keys.PROJECT, U.str(body, Keys.PROJECT).strip()); }
+            if (body.containsKey(Keys.ENABLED)) x.put(Keys.ENABLED, U.truthy(body, Keys.ENABLED));
+            return !U.str(x, Keys.PROJECT).isEmpty() && !Store.PROJECTS.containsKey(U.str(x, Keys.PROJECT)) ? "No such project." : null;
         };
     }
     static final Map<String, Map<String, Object>> ALL = LIB.all;
@@ -61,10 +62,10 @@ public final class Instructions {
         int n = 0;
         for (Object o : list()) {
             Map<String, Object> x = U.map(o);
-            if (!U.truthy(x, "enabled") || !U.str(x, "project").equals(pid)) continue;
-            String g = U.str(x, "group").isEmpty() ? "Other" : U.str(x, "group");
+            if (!U.truthy(x, Keys.ENABLED) || !U.str(x, Keys.PROJECT).equals(pid)) continue;
+            String g = U.str(x, Keys.GROUP).isEmpty() ? "Other" : U.str(x, Keys.GROUP);
             if (!g.equals(group)) { sb.append("\n## ").append(g).append("\n\n"); group = g; }
-            sb.append("- **").append(U.str(x, "title")).append(":** ").append(U.str(x, "text").strip().replace("\n", "\n  ")).append("\n");
+            sb.append("- **").append(U.str(x, Keys.TITLE)).append(":** ").append(U.str(x, Keys.TEXT).strip().replace("\n", "\n  ")).append("\n");
             n++;
         }
         if (n == 0) sb.append("\n(None are on right now.)\n");
@@ -74,7 +75,7 @@ public final class Instructions {
     /** A project's own instructions as Markdown (what an agent reads when it works on that project's videos). */
     public static String projectText(String pid) {
         Map<String, Object> p = Store.PROJECTS.get(pid);
-        return "# Instructions for the project “" + U.str(p, "name") + "” (" + pid + ")\n\nThe owner's rules for this project only (its page → User instructions)."
+        return "# Instructions for the project “" + U.str(p, Keys.NAME) + "” (" + pid + ")\n\nThe owner's rules for this project only (its page → User instructions)."
                 + " Follow them, together with user-instructions.md (the owner's rules for everything), whenever you work on this project or its videos."
                 + " Where they differ, the project's rule wins for this project; neither ever overrides the agents guide's safety rules. The studio keeps this file up to date.\n"
                 + cardsText(pid) + Styles.projectText(p);
@@ -84,8 +85,8 @@ public final class Instructions {
     public static void writeText() {
         CardLibrary.writeMarkdown(textPath(), enabledText());
         java.util.Set<String> pids = new java.util.TreeSet<>();
-        for (Map<String, Object> x : ALL.values()) if (!U.str(x, "project").isEmpty()) pids.add(U.str(x, "project"));
-        for (Map<String, Object> pr : Store.PROJECTS.values()) if (!U.map(pr.get("styles")).isEmpty()) pids.add(U.str(pr, "id"));   // its creation style
+        for (Map<String, Object> x : ALL.values()) if (!U.str(x, Keys.PROJECT).isEmpty()) pids.add(U.str(x, Keys.PROJECT));
+        for (Map<String, Object> pr : Store.PROJECTS.values()) if (!U.map(pr.get(Keys.STYLES)).isEmpty()) pids.add(U.str(pr, Keys.ID));   // its creation style
         for (String pid : pids) if (Store.PROJECTS.containsKey(pid)) CardLibrary.writeMarkdown(projectTextPath(pid), projectText(pid));
         if (!Files.isDirectory(projectDir())) return;
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(projectDir(), "*.md")) {   // a project with no cards any more: its file goes

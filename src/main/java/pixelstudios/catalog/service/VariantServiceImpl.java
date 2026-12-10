@@ -1,5 +1,7 @@
 package pixelstudios.catalog.service;
 
+import pixelstudios.catalog.api.CatalogKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.catalog.Library;
 import pixelstudios.catalog.LibraryRigs;
 import pixelstudios.catalog.MediaStore;
@@ -21,19 +23,19 @@ public final class VariantServiceImpl implements VariantService {
     @Override public Resp pictureRefusal(String imageId) {
         Map<String, Object> img = Store.IMAGES.get(imageId);
         if (img == null) return Resp.err(404, "No such picture.");
-        if (U.truthy(img, "lottie")) return Resp.err(400, "An animation has no variants: add each look as a picture of its own.");
+        if (U.truthy(img, Keys.LOTTIE)) return Resp.err(400, "An animation has no variants: add each look as a picture of its own.");
         return null;
     }
 
     @Override public Resp variantRefusal(String imageId, String variantId) {
         Map<String, Object> img = Store.IMAGES.get(imageId);
-        if (!isDefault(img, variantId) && Variants.byId(img, variantId) == null) return Resp.err(404, "No such variant of “" + U.str(img, "name") + "”.");
+        if (!isDefault(img, variantId) && Variants.byId(img, variantId) == null) return Resp.err(404, "No such variant of “" + U.str(img, Keys.NAME) + "”.");
         return null;
     }
 
     /** Whether the id means the picture's default variant. */
     static boolean isDefault(Map<String, Object> img, String vid) {
-        return vid.equals(U.str(img, "variant_id")) || vid.equals("default");   // (the page names the default "default" before it has an id)
+        return vid.equals(U.str(img, Keys.VARIANT_ID)) || vid.equals("default");   // (the page names the default "default" before it has an id)
     }
 
     @Override public Resp makeDefault(String imageId, String variantId) {
@@ -46,14 +48,14 @@ public final class VariantServiceImpl implements VariantService {
         boolean isDefault = isDefault(img, vid);
         Map<String, Object> v = isDefault ? null : Variants.byId(img, vid);
         if (isDefault) return Resp.err(400, "The default variant is the picture itself: make another one the default first, or delete the whole picture.");
-        List<String> users = MediaStore.usesOf(vid, U.str(img, "id"), false);   // (code review 2026-12-08 #10) not while a scene or template switches to it
+        List<String> users = MediaStore.usesOf(vid, U.str(img, Keys.ID), false);   // (code review 2026-12-08 #10) not while a scene or template switches to it
         if (!users.isEmpty()) return Resp.err(400, MediaStore.inUse(users));
-        List<Object> vs = new ArrayList<>(U.list(img.get("variants")));
-        vs.removeIf(o -> U.str(U.map(o), "id").equals(vid));
-        if (vs.isEmpty()) img.remove("variants"); else img.put("variants", vs);
-        List<Path> gone = new ArrayList<>(List.of(Config.UD.resolve(U.str(v, "file"))));
-        if (U.truthy(v, "model")) gone.add(Config.UD.resolve(U.str(v, "model")));
-        Bin.put("variant", U.str(img, "name") + " – " + U.str(v, "name"), gone, U.obj("image", U.str(img, "id"), "variant", new LinkedHashMap<>(v)));
+        List<Object> vs = new ArrayList<>(U.list(img.get(Keys.VARIANTS)));
+        vs.removeIf(o -> U.str(U.map(o), Keys.ID).equals(vid));
+        if (vs.isEmpty()) img.remove(Keys.VARIANTS); else img.put(Keys.VARIANTS, vs);
+        List<Path> gone = new ArrayList<>(List.of(Config.UD.resolve(U.str(v, Keys.FILE))));
+        if (U.truthy(v, Keys.MODEL)) gone.add(Config.UD.resolve(U.str(v, Keys.MODEL)));
+        Bin.put(Keys.VARIANT, U.str(img, Keys.NAME) + " – " + U.str(v, Keys.NAME), gone, U.obj(Keys.IMAGE, U.str(img, Keys.ID), Keys.VARIANT, new LinkedHashMap<>(v)));
         Variants.save(img);
         return Resp.ok(Library.imageOut(img));
     }
@@ -62,42 +64,42 @@ public final class VariantServiceImpl implements VariantService {
      *  variant's own movements become the image's, and the old default keeps the ones it played. */
     private static Resp swapDefault(Map<String, Object> img, Map<String, Object> v) {
         if (v == null) return Resp.ok(Library.imageOut(img));   // already the default
-        if (!U.list(img.get("rig")).isEmpty() || !U.list(v.get("rig")).isEmpty()) {   // a rigged one: every other variant must keep the new default's parts
-            List<Object> need = U.list(v.get("rig"));
+        if (!U.list(img.get(Keys.RIG)).isEmpty() || !U.list(v.get(Keys.RIG)).isEmpty()) {   // a rigged one: every other variant must keep the new default's parts
+            List<Object> need = U.list(v.get(Keys.RIG));
             List<String> lacking = new ArrayList<>();
             List<Map<String, Object>> others = new ArrayList<>();
-            others.add(U.obj("name", Variants.defaultName(img), "rig", img.get("rig")));
+            others.add(U.obj(Keys.NAME, Variants.defaultName(img), Keys.RIG, img.get(Keys.RIG)));
             for (Map<String, Object> x : Variants.list(img)) if (x != v) others.add(x);
-            for (Map<String, Object> x : others) for (Object part : need) if (!U.list(x.get("rig")).contains(part)) { lacking.add("“" + U.str(x, "name") + "”"); break; }
-            if (!lacking.isEmpty()) return Resp.err(400, "“" + U.str(v, "name") + "” has parts that " + String.join(", ", lacking) + " lack, so it can't be the default: the default's parts must be in every variant. Add those parts to them on the desk first.");
+            for (Map<String, Object> x : others) for (Object part : need) if (!U.list(x.get(Keys.RIG)).contains(part)) { lacking.add("“" + U.str(x, Keys.NAME) + "”"); break; }
+            if (!lacking.isEmpty()) return Resp.err(400, "“" + U.str(v, Keys.NAME) + "” has parts that " + String.join(", ", lacking) + " lack, so it can't be the default: the default's parts must be in every variant. Add those parts to them on the desk first.");
         }
         Map<String, Object> was = new LinkedHashMap<>();
         for (String k : Variants.OWN) { if (img.get(k) != null) was.put(k, img.get(k)); img.remove(k); }
         for (String k : Variants.OWN) if (v.get(k) != null) img.put(k, v.get(k));
-        Object source = v.get("source");
-        if (U.truthy(v, "model") && source != null) img.put("source", source);   // a 3D version says where it came from itself
-        Object shared = img.get("moves");
-        if (v.get("moves") != null) {   // its own movements are the image's now; the old default keeps what it played
-            img.put("moves", v.get("moves"));
-            if (shared != null) was.put("moves", shared);
+        Object source = v.get(Keys.SOURCE);
+        if (U.truthy(v, Keys.MODEL) && source != null) img.put(Keys.SOURCE, source);   // a 3D version says where it came from itself
+        Object shared = img.get(Keys.MOVES);
+        if (v.get(Keys.MOVES) != null) {   // its own movements are the image's now; the old default keeps what it played
+            img.put(Keys.MOVES, v.get(Keys.MOVES));
+            if (shared != null) was.put(Keys.MOVES, shared);
         }
         String oldId = Variants.defaultId(img), oldName = Variants.defaultName(img);
-        Object oldDesc = img.remove("variant_description"), oldTags = img.remove("variant_tags");
-        img.put("variant_id", U.str(v, "id"));
-        img.put("variant_name", U.str(v, "name"));
-        if (U.truthy(v, "description")) img.put("variant_description", v.get("description"));
-        if (!U.list(v.get("tags")).isEmpty()) img.put("variant_tags", v.get("tags"));
+        Object oldDesc = img.remove(CatalogKeys.VARIANT_DESCRIPTION), oldTags = img.remove(CatalogKeys.VARIANT_TAGS);
+        img.put(Keys.VARIANT_ID, U.str(v, Keys.ID));
+        img.put(Keys.VARIANT_NAME, U.str(v, Keys.NAME));
+        if (U.truthy(v, Keys.DESCRIPTION)) img.put(CatalogKeys.VARIANT_DESCRIPTION, v.get(Keys.DESCRIPTION));
+        if (!U.list(v.get(Keys.TAGS)).isEmpty()) img.put(CatalogKeys.VARIANT_TAGS, v.get(Keys.TAGS));
         Map<String, Object> nv = new LinkedHashMap<>();
-        nv.put("id", oldId);
-        nv.put("name", oldName);
-        if (oldDesc != null) nv.put("description", oldDesc);
-        if (oldTags != null) nv.put("tags", oldTags);
+        nv.put(Keys.ID, oldId);
+        nv.put(Keys.NAME, oldName);
+        if (oldDesc != null) nv.put(Keys.DESCRIPTION, oldDesc);
+        if (oldTags != null) nv.put(Keys.TAGS, oldTags);
         nv.putAll(was);
-        nv.put("source", U.truthy(img, "source") ? U.str(img, "source") : "the picture's own");
-        nv.put("created", U.truthy(img, "created") ? U.str(img, "created") : U.stamp());
+        nv.put(Keys.SOURCE, U.truthy(img, Keys.SOURCE) ? U.str(img, Keys.SOURCE) : "the picture's own");
+        nv.put(Keys.CREATED, U.truthy(img, Keys.CREATED) ? U.str(img, Keys.CREATED) : U.stamp());
         List<Object> vs = new ArrayList<>();
         for (Map<String, Object> x : Variants.list(img)) vs.add(x == v ? nv : x);
-        img.put("variants", vs);
+        img.put(Keys.VARIANTS, vs);
         LibraryRigs.syncRig(img);
         Variants.save(img);
         return Resp.ok(Library.imageOut(img));

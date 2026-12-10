@@ -1,5 +1,7 @@
 package pixelstudios.catalog;
 
+import pixelstudios.catalog.api.CatalogKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.addons.AddOnData;
 import pixelstudios.store.StoreLoader;
 import pixelstudios.config.Config;
@@ -32,11 +34,11 @@ public final class Aspects {
     public static Path dir() { return Config.UD.resolve("catalog").resolve("aspects"); }
 
     private static Map<String, Object> a(String id, String name, String description, List<Object> tags, String pivot, List<Object> positions) {
-        Map<String, Object> m = U.obj("id", id, "name", name, "description", description, "tags", tags, "pivot", pivot, "builtin", true);
-        if (positions != null) m.put("positions", positions);
+        Map<String, Object> m = U.obj(Keys.ID, id, Keys.NAME, name, Keys.DESCRIPTION, description, Keys.TAGS, tags, Keys.PIVOT, pivot, Keys.BUILTIN, true);
+        if (positions != null) m.put(CatalogKeys.POSITIONS, positions);
         return m;
     }
-    private static Map<String, Object> pos(String id, String name, String note) { return U.obj("id", id, "name", name, "note", note); }
+    private static Map<String, Object> pos(String id, String name, String note) { return U.obj(Keys.ID, id, Keys.NAME, name, Keys.NOTE, note); }
 
     static final List<Map<String, Object>> BUILTIN = List.of(
         a("head", "Head", "The head (with hair and face). Nods and tilts while talking; turns at its bottom (the neck).", List.of("character"), "bottom", null),
@@ -75,22 +77,22 @@ public final class Aspects {
         out.addAll(AddOnData.aspects());
         return out;
     }
-    public static Map<String, Object> builtin(String id) { for (Map<String, Object> b : builtins()) if (U.str(b, "id").equals(id)) return b; return null; }
-    private static Map<String, Object> typed(Map<String, Object> m) { Map<String, Object> o = new LinkedHashMap<>(m); o.put("type", Movements.typeOf(m)); return o; }
+    public static Map<String, Object> builtin(String id) { for (Map<String, Object> b : builtins()) if (U.str(b, Keys.ID).equals(id)) return b; return null; }
+    private static Map<String, Object> typed(Map<String, Object> m) { Map<String, Object> o = new LinkedHashMap<>(m); o.put(Keys.TYPE, Movements.typeOf(m)); return o; }
 
     /** A part as it is now: a built-in one as the owner changed it (kept in a file of its id), else as built. */
     public static Map<String, Object> get(String id) {
         Map<String, Object> b = builtin(id), m = MINE.get(id);
-        if (b != null && m != null) { Map<String, Object> o = typed(m); o.put("builtin", true); o.put("edited", true); return o; }
+        if (b != null && m != null) { Map<String, Object> o = typed(m); o.put(Keys.BUILTIN, true); o.put(Keys.EDITED, true); return o; }
         if (b != null) return typed(b);
         if (m == null) return null;
-        Map<String, Object> o = typed(m); o.put("builtin", false); return o;
+        Map<String, Object> o = typed(m); o.put(Keys.BUILTIN, false); return o;
     }
 
     public static List<Object> list() {
         List<Object> out = new ArrayList<>();
         for (String id : MINE.keySet()) if (builtin(id) == null) out.add(get(id));
-        for (Map<String, Object> b : builtins()) out.add(get(U.str(b, "id")));
+        for (Map<String, Object> b : builtins()) out.add(get(U.str(b, Keys.ID)));
         return out;
     }
 

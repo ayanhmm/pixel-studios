@@ -1,5 +1,7 @@
 package pixelstudios.catalog.service;
 
+import pixelstudios.catalog.api.CatalogKeys;
+import pixelstudios.util.Keys;
 import pixelstudios.catalog.Images;
 import pixelstudios.catalog.Library;
 import pixelstudios.catalog.LibraryRigs;
@@ -22,20 +24,20 @@ public final class ImageDrawingServiceImpl implements ImageDrawingService {
     @Override public Resp changeSvg(String id, Map<String, Object> body) throws IOException {
         Map<String, Object> e = Store.IMAGES.get(id);
         if (e == null) return Resp.err(404, "No such picture.");
-        if (!U.str(e, "file").startsWith("media/images/library/") || !U.str(e, "file").toLowerCase(Locale.ROOT).endsWith(".svg") || U.truthy(e, "lottie"))
+        if (!U.str(e, Keys.FILE).startsWith("media/images/library/") || !U.str(e, Keys.FILE).toLowerCase(Locale.ROOT).endsWith(".svg") || U.truthy(e, Keys.LOTTIE))
             return Resp.err(400, "Only an SVG in Catalog → Images can be changed on the drawing desk.");
         String svg;
-        if (Boolean.TRUE.equals(body.get("undo"))) {   // back to the drawing before the last change
-            String prev = U.str(U.map(e.get("edited")), "previous");
+        if (Boolean.TRUE.equals(body.get(CatalogKeys.UNDO))) {   // back to the drawing before the last change
+            String prev = U.str(U.map(e.get(Keys.EDITED)), CatalogKeys.PREVIOUS);
             if (prev.isEmpty() || !Files.exists(Config.UD.resolve(prev))) return Resp.err(400, "There's no earlier drawing to go back to.");
             svg = Files.readString(Config.UD.resolve(prev));
-        } else svg = U.str(body, "svg");
+        } else svg = U.str(body, Keys.SVG);
         try { Images.replaceSvg(e, svg); }
         catch (IllegalArgumentException x) { return Resp.err(400, x.getMessage()); }
-        Images.noteRig(e, Config.UD.resolve(U.str(e, "file")));
+        Images.noteRig(e, Config.UD.resolve(U.str(e, Keys.FILE)));
         LibraryRigs.syncRig(e);
-        Transparency.note(e, Config.UD.resolve(U.str(e, "file")));
-        e.put("updated", U.stamp());
+        Transparency.note(e, Config.UD.resolve(U.str(e, Keys.FILE)));
+        e.put(Keys.UPDATED, U.stamp());
         MediaStore.saveImageAndIndex(e);
         return Resp.ok(Library.imageOut(e));
     }
