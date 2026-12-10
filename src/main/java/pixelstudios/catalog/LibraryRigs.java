@@ -12,11 +12,11 @@ import java.util.Locale;
 import java.util.Map;
 
 /** Rigged pictures and their movements. */
-final class LibraryRigs {
+public final class LibraryRigs {
     // ------------------------------------------------------------ rigged pictures (2026-11-30)
     /** When a picture is added: an SVG drawing with named parts (ps-head, ps-arm-l…) is rigged, and tagged "rigged", so
      *  a filter or an agent finds it. (A tag added by hand later is checked in POST /images/<id>.) True when it changed. */
-    static boolean syncRig(Map<String, Object> e) {
+    public static boolean syncRig(Map<String, Object> e) {
         boolean changed = false;
         if (U.str(e, "file").toLowerCase(Locale.ROOT).endsWith(".svg") && U.str(e, "lottie").isEmpty()) {
             List<String> rig;
@@ -40,7 +40,7 @@ final class LibraryRigs {
 
     /** Can it be cropped to {x, y, w, h} (parts of 1)? Pictures in Catalog → Images only, see-through SVG or PNG,
      *  not rigged (its parts' pivots would move), not a place or background (they fill the frame). */
-    static String cropError(Map<String, Object> e, Map<String, Object> body) {
+    public static String cropError(Map<String, Object> e, Map<String, Object> body) {
         double x = U.num(body, "x"), y = U.num(body, "y"), w = U.num(body, "w"), h = U.num(body, "h");
         if (!(body.get("w") instanceof Number) || !(body.get("h") instanceof Number) || x < 0 || y < 0 || w < 0.02 || h < 0.02 || x + w > 1.0001 || y + h > 1.0001) return "the box is {x, y, w, h} in parts of the picture";
         String file = U.str(e, "file").toLowerCase(Locale.ROOT);
@@ -54,7 +54,7 @@ final class LibraryRigs {
     }
 
     /** Why these Movements can't be a picture's of this type (Movements.pictureType), or null. */
-    static String movesError(Object v, String pictureType) {
+    public static String movesError(Object v, String pictureType) {
         String bad = movesError(v);
         if (bad != null || v == null) return bad;
         Map<String, Object> m = U.map(v);
@@ -73,7 +73,7 @@ final class LibraryRigs {
         return null;
     }
 
-    static String movesError(Object v) {
+    public static String movesError(Object v) {
         if (v == null) return null;
         if (!(v instanceof Map)) return "moves must be {moves: {action: {…}}, custom: [...]}";
         Map<String, Object> m = U.map(v);
@@ -145,6 +145,6 @@ final class LibraryRigs {
 
     /** The owner's tabs of Catalog → Images, Audios or Videos (beside "All …"): [{id, name, tags?, any?, q?, kind?}], each
      *  a filter on top of all of them. Kept in user-data/media/image-tabs.json, audio-tabs.json and video-tabs.json. */
-    static final Map<String, String> TAB_FILES = Map.of("images", "image-tabs.json", "audio", "audio-tabs.json", "videos", "video-tabs.json");
+    public static final Map<String, String> TAB_FILES = Map.of("images", "image-tabs.json", "audio", "audio-tabs.json", "videos", "video-tabs.json");
     static final Map<String, List<String>> TAB_KINDS = Map.of("images", List.of("picture", "svg", "lottie"), "audio", List.of("music", "effect", "voice"), "videos", List.of());
 }

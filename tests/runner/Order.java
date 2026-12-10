@@ -23,5 +23,5 @@ public final class Order {
             "watermarks_addon", "addons_3d", "movement_types", "tool_only", "bin_sites_and_voices", "bin_thumbnail", "bin_video_card", "delete_in_use", "delete_while_processing", "refused_video_edit", "film_freeze_frame", "film_square_corners", "rotated_video_crop",
             "film_remade_scene", "voice_followers", "voice_piece_removed", "import_own_settings", "import_hindi_names", "import_many_video_cards", "template_copy", "upload_while_scheduled", "delete_while_uploading", "failed_youtube_schedule", "deleted_instagram_post", "no_outside_markup", "model_queue_threads", "lost_post_answer", "cancel_requeued_build", "film_stills", "reprocess_and_thumbnail",
             "addon_start_scripts", "idea_bin_name", "bin_replaced_files", "builder_preview_cleanup", "intro_reduced_motion", "turn_axis", "video_reviews", "cover_field", "one_file", "poses",
-            "cover_maker", "movement_maker", "prop_maker", "sculta_prop_maker", "autopilot", "autopilot_missing_group", "test_map");
+            "cover_maker", "movement_maker", "prop_maker", "sculta_prop_maker", "autopilot", "autopilot_missing_group", "layout_guard", "test_map");
 }

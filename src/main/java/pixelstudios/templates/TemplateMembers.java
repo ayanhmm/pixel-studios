@@ -40,7 +40,7 @@ public final class TemplateMembers {
     }
 
     /** A template's or scene's own cast actions, sounds and camera: what names a missing one starts at the start. */
-    static int unpointAll(Map<String, Object> cast, Map<String, Object> ownCast, Object sfx, Map<String, Object> camera) {
+    public static int unpointAll(Map<String, Object> cast, Map<String, Object> ownCast, Object sfx, Map<String, Object> camera) {
         int n = 0;
         if (ownCast != null) {
             if (ownCast.get("characters") instanceof List) for (Map<String, Object> c : U.maps(ownCast.get("characters"))) n += unpoint(cast, c.get("actions"), "when");

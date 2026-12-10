@@ -1,3 +1,3 @@
 # Sites outside the studio.
 
-`Posts`, `Sites`, `SiteRoutes`.
+`Posts`, `Sites`.

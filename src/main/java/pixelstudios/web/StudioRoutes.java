@@ -1,7 +1,5 @@
-package pixelstudios.app;
+package pixelstudios.web;
 
-import pixelstudios.catalog.VariantRoutes;
-import pixelstudios.catalog.MovementRoutes;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.ai.Ideas;
@@ -10,19 +8,14 @@ import pixelstudios.ai.Reviews;
 import pixelstudios.catalog.Story;
 import pixelstudios.catalog.Aspects;
 import pixelstudios.catalog.Cards;
-import pixelstudios.catalog.MediaRoutes;
 import pixelstudios.catalog.Poses;
-import pixelstudios.connections.SiteRoutes;
 import pixelstudios.connections.Sites;
-import pixelstudios.app.ProjectRoutes;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.store.StoreLoader;
-import pixelstudios.templates.TemplateRoutes;
 import pixelstudios.videos.Extras;
 import pixelstudios.videos.Media;
 import pixelstudios.videos.Model;
-import pixelstudios.app.ReelRoutes;
 import pixelstudios.catalog.Videos;
 import pixelstudios.config.Config;
 import pixelstudios.instructions.Guides;
@@ -40,7 +33,7 @@ import java.util.Map;
 /** Routes that need no network. */
 public final class StudioRoutes {
     // ------------------------------------------------------------ routes that need no network
-    static Resp locked(Req q) throws IOException {
+    public static Resp locked(Req q) throws IOException {
         Map<String, Object> body = q.body();
         if (q.is("GET", "state")) return Resp.ok(ApiState.publicState());
         if (q.is("GET", "outline")) return Resp.ok(ApiState.outline(q.query().get("since")));

@@ -1,4 +1,4 @@
-package pixelstudios.app;
+package pixelstudios.web;
 
 import pixelstudios.videos.Extras;
 import pixelstudios.util.U;

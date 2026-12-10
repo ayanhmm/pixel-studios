@@ -195,7 +195,7 @@ public final class TemplateNeeds {
     }
 
     /** needs_own: {characters?: 0–3, place?, text?: required | optional | none}; null when fine. */
-    static String needsOwnError(Object v) {
+    public static String needsOwnError(Object v) {
         if (v == null) return null;
         if (!(v instanceof Map)) return "needs_own must be {characters, place, text}";
         Map<String, Object> m = U.map(v);

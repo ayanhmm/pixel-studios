@@ -43,7 +43,7 @@ public final class Templates {
     static final Map<String, String> SLOT_DEFAULTS = Map.of("things", "things-corners");
 
     static Path dir() { return Layout.dir("templates"); }   // user-data/catalog/ (Catalog)
-    static Path blockPath(String kind, String id) { return dir().resolve("blocks").resolve(kind).resolve(id + ".json"); }
+    public static Path blockPath(String kind, String id) { return dir().resolve("blocks").resolve(kind).resolve(id + ".json"); }
     public static Path templatePath(String id) { return dir().resolve("templates").resolve(id + ".json"); }
 
     private static Map<String, Object> readApp(String name) {
@@ -75,8 +75,8 @@ public final class Templates {
     // ------------------------------------------------------------ the owner's tags on templates and blocks (built-in ones too)
     // user-data/templates/tags.json = {template or block id: [tag, ...]}, filtered by in Catalog → Templates / Motion Instructions.
     private static Map<String, Object> TAGS = null;
-    static Path tagsPath() { return dir().resolve("tags.json"); }
-    static synchronized Map<String, Object> tagsMap() {
+    public static Path tagsPath() { return dir().resolve("tags.json"); }
+    public static synchronized Map<String, Object> tagsMap() {
         if (TAGS == null) TAGS = new LinkedHashMap<>(StoreFiles.readJson(tagsPath(), U.obj()));
         return TAGS;
     }
@@ -86,7 +86,7 @@ public final class Templates {
     static List<Map<String, Object>> builtinBlocks() { load(); return U.maps(builtinFile.get("blocks")); }
     static List<Map<String, Object>> builtinTemplates() { load(); return U.maps(builtinTemplatesFile.get("templates")); }
 
-    static Map<String, Object> builtinBlock(String id) {
+    public static Map<String, Object> builtinBlock(String id) {
         for (Map<String, Object> b : builtinBlocks()) if (U.str(b, "id").equals(id)) return b;
         return null;
     }
@@ -123,7 +123,7 @@ public final class Templates {
 
     /** Kinds of block that can have a movement of their own, and what it may animate. */
     static final List<String> CUSTOM_KINDS = List.of("background", "character", "things", "big_text", "camera", "transition");
-    static String customError(String kind, Object v) {
+    public static String customError(String kind, Object v) {
         if (v == null) return null;
         if (!CUSTOM_KINDS.contains(kind)) return "A " + kind.replace('_', ' ') + " block can't have a movement of its own.";
         if (!(v instanceof Map)) return "custom must be {keyframes, duration, delay?, easing?, loop?, at?}";
@@ -159,10 +159,10 @@ public final class Templates {
         return TemplateData.MY_TEMPLATES.get(id);
     }
 
-    static boolean isBuiltinTemplate(String id) { return builtinTemplates().stream().anyMatch(t -> U.str(t, "id").equals(id)); }
+    public static boolean isBuiltinTemplate(String id) { return builtinTemplates().stream().anyMatch(t -> U.str(t, "id").equals(id)); }
 
     /** A template as the page sees it, with what it needs and whose it is. */
-    static Map<String, Object> template(String id) {
+    public static Map<String, Object> template(String id) {
         Map<String, Object> t = rawTemplate(id);
         if (t == null) return null;
         Map<String, Object> o = new LinkedHashMap<>(t);

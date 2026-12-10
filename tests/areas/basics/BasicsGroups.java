@@ -24,6 +24,7 @@ public final class BasicsGroups {
         groups.put("tool_only", ExamplesKeptTests::toolOnly);
         groups.put("one_file", OneFileTests::oneFile);
         groups.put("test_map", MapTests::testMap);
+        groups.put("layout_guard", LayoutGuardTests::layoutGuard);
         groups.put("web_safety", WebSafetyTests::webSafety);
         groups.put("deep_json", WebSafetyTests::deepJson);
         groups.put("no_outside_markup", WebSafetyTests::noOutsideMarkup);

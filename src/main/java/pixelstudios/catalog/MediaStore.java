@@ -75,7 +75,7 @@ public final class MediaStore {
     /** (code review 2026-12-08 #10) Where a Catalog id (a sound, picture or variant) is named: your templates and blocks,
      *  projects, videos and their scenes, other pictures' movements (not skipImage) and your movements. sceneVoice: false
      *  leaves out a scene's own voice. */
-    static List<String> usesOf(String id, String skipImage, boolean noSceneVoice) {
+    public static List<String> usesOf(String id, String skipImage, boolean noSceneVoice) {
         List<String> out = new ArrayList<>();
         for (Map<String, Object> t : TemplateData.MY_TEMPLATES.values()) if (names(t, id)) out.add("template “" + U.str(t, "name") + "”");
         for (Map<String, Object> b : TemplateData.MY_BLOCKS.values()) if (names(b, id)) out.add("block “" + U.str(b, "name") + "”");
@@ -97,7 +97,7 @@ public final class MediaStore {
         return out;
     }
 
-    static String inUse(List<String> users) {
+    public static String inUse(List<String> users) {
         return "It's used by " + String.join(", ", users.subList(0, Math.min(5, users.size()))) + (users.size() > 5 ? " and " + (users.size() - 5) + " more" : "") + ". Take it off them first.";
     }
 

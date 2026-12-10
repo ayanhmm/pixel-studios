@@ -1,5 +1,13 @@
-package pixelstudios.catalog;
+package pixelstudios.web;
 
+import pixelstudios.catalog.Images;
+import pixelstudios.catalog.Library;
+import pixelstudios.catalog.LibraryRigs;
+import pixelstudios.catalog.MediaDetails;
+import pixelstudios.catalog.MediaStore;
+import pixelstudios.catalog.Movements;
+import pixelstudios.catalog.SavedAnimations;
+import pixelstudios.catalog.Variants;
 import pixelstudios.util.Probe;
 import pixelstudios.util.FileTypes;
 import pixelstudios.http.Req;

@@ -1,5 +1,10 @@
-package pixelstudios.templates;
+package pixelstudios.web;
 
+import pixelstudios.templates.TemplateElements;
+import pixelstudios.templates.TemplateMembers;
+import pixelstudios.templates.TemplateNeeds;
+import pixelstudios.templates.TemplateSettingsChecks;
+import pixelstudios.templates.Templates;
 import pixelstudios.store.TemplateData;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;

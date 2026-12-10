@@ -12,9 +12,9 @@ import java.util.Map;
 
 /** Tabs, descriptions and edits of media. */
 public final class MediaDetails {
-    static Path tabsPath(String kind) { return Layout.dir("images").getParent().resolve(LibraryRigs.TAB_FILES.get(kind)); }
+    public static Path tabsPath(String kind) { return Layout.dir("images").getParent().resolve(LibraryRigs.TAB_FILES.get(kind)); }
     public static List<Object> mediaTabs(String kind) { return U.list(U.map(StoreFiles.readJson(tabsPath(kind))).get("tabs")); }
-    static String tabsError(Object v, String media) {
+    public static String tabsError(Object v, String media) {
         if (!(v instanceof List)) return "tabs must be a list";
         if (U.list(v).size() > 30) return "at most 30 tabs";
         for (Object o : U.list(v)) {

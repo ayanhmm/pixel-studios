@@ -1,0 +1,52 @@
+package pixelstudios.web;
+
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import java.io.IOException;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+/** The one way a request reaches the API: input checks, timing, and the same reply when something goes wrong. */
+public final class RequestExecutor {
+    private RequestExecutor() {}
+
+    /** A check of a request before it is answered: null lets it through, a reply refuses it. */
+    @FunctionalInterface
+    public interface Check {
+        Resp check(Req q) throws IOException;
+    }
+
+    private static final List<Check> CHECKS = new CopyOnWriteArrayList<>();
+    /** A request that takes longer than this is noted in the log. */
+    private static final long SLOW_MS = 30_000;
+
+    public static void addCheck(Check check) { CHECKS.add(check); }
+
+    /** Answers a request from the browser; a failure becomes a 500 reply with its message, and is logged. */
+    static Resp run(Req q) {
+        long started = System.nanoTime();
+        try {
+            return call(q);
+        } catch (Exception e) {
+            System.err.println(name(q) + " failed after " + since(started) + " ms");
+            e.printStackTrace();
+            return Resp.err(500, String.valueOf(e.getMessage()));
+        } finally {
+            long ms = since(started);
+            if (ms > SLOW_MS) System.out.println(name(q) + " took " + ms + " ms");
+        }
+    }
+
+    /** The same checks and routes, for a request made inside the studio (an add-on's): a failure is thrown to the caller. */
+    public static Resp call(Req q) throws IOException {
+        for (Check c : CHECKS) {
+            Resp refused = c.check(q);
+            if (refused != null) return refused;
+        }
+        return Api.handle(q);
+    }
+
+    private static String name(Req q) { return q.method() + " /api/" + String.join("/", q.parts()); }
+
+    private static long since(long started) { return (System.nanoTime() - started) / 1_000_000; }
+}

@@ -4,7 +4,8 @@ One package per use; the folder and the package name match. `app/Main` starts it
 
 | Package | What is in it |
 |---|---|
-| `app` | Starting the studio and answering the page. |
+| `app` | Starting the studio. |
+| `web` | Requests in, answers out: the routes. |
 | `http` | A request and its answer. |
 | `store` | The files on disk. |
 | `projects` | Projects. |

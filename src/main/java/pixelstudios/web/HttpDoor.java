@@ -1,4 +1,4 @@
-package pixelstudios.app;
+package pixelstudios.web;
 
 import pixelstudios.util.U;
 import pixelstudios.util.Json;
@@ -9,6 +9,7 @@ import pixelstudios.addons.AddOns;
 import pixelstudios.addons.AddOnData;
 import java.util.Map;
 import java.util.List;
+import java.util.Locale;
 import java.util.LinkedHashMap;
 import java.util.ArrayList;
 import java.nio.file.StandardCopyOption;
@@ -26,6 +27,24 @@ import com.sun.net.httpserver.HttpExchange;
 public final class HttpDoor {
     private HttpDoor() {}
 
+    /** One request from the browser: the API, or a file. */
+    public static void handle(HttpExchange ex) {
+        try (ex) {
+            String method = ex.getRequestMethod().toUpperCase(Locale.ROOT);
+            URI uri = ex.getRequestURI();
+            String rawPath = uri.getRawPath() == null ? "/" : uri.getRawPath();
+            String path = decode(rawPath);
+            if (!knownHost(ex)) { sendJson(ex, 403, U.obj("error", "Open Pixel Studios at " + Config.siteUrl())); return; }   // DNS-rebinding guard
+            if (path.startsWith("/api/")) { api(ex, method, rawPath); return; }
+            if (!method.equals("GET") && !method.equals("HEAD")) { sendJson(ex, 404, U.obj("error", "Not found")); return; }
+            Map<String, String> query = query(uri.getRawQuery());
+            if (path.equals("/") && query.containsKey("state")) { signInReturn(ex, query); return; }   // back from Google sign-in
+            FileServing.get(ex, path);
+        } catch (Exception e) {
+            e.printStackTrace();
+            try { sendJson(ex, 500, U.obj("error", String.valueOf(e.getMessage()))); } catch (IOException ignored) { /* client gone */ }
+        }
+    }
     static void api(HttpExchange ex, String method, String rawPath) throws IOException {
         if (!localOnly(ex)) { sendJson(ex, 403, U.obj("error", "Local use only.")); return; }
         List<String> parts = new ArrayList<>();
@@ -54,7 +73,7 @@ public final class HttpDoor {
                 || (parts.size() == 6 && parts.get(0).equals("reels") && parts.get(4).equals("voice") && last.equals("upload"))  // a scene's voice from the Mac (2026-12-02)
                 || (parts.size() == 5 && List.of("reels", "projects").contains(parts.get(0)) && List.of("images", "story").contains(parts.get(2)) && last.equals("image")));   // a character, place or thing's picture
         if (isUpload) {   // stream files straight to disk instead of into memory
-            Path dir = Main.uploadsDir();
+            Path dir = Uploads.dir();
             Files.createDirectories(dir);
             upload = dir.resolve(".incoming-" + U.hex(6) + ".part");
             try (InputStream in = ex.getRequestBody()) { Files.copy(in, upload, StandardCopyOption.REPLACE_EXISTING); }
@@ -76,7 +95,7 @@ public final class HttpDoor {
             }
         }
         try {
-            Resp r = Api.handle(new Req(method, parts, body, raw, upload, filename, query(ex.getRequestURI().getRawQuery()),
+            Resp r = RequestExecutor.run(new Req(method, parts, body, raw, upload, filename, query(ex.getRequestURI().getRawQuery()),
                     "1".equals(ex.getRequestHeaders().getFirst("X-Defer"))));
             sendJson(ex, r.status(), r.body());
         } finally {

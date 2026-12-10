@@ -64,7 +64,7 @@ public final class Images {
     /** Its drawing replaced (2026-12-01, the drawing desk): the new one saved as a file of its own (so pages load it
      *  afresh), the one before kept in media/images/originals/ (edited {previous, at, times}: undo puts it back), its
      *  old file gone, its measurements and crop dropped (it's measured again). */
-    static void replaceSvg(Map<String, Object> e, String svg) throws IOException {
+    public static void replaceSvg(Map<String, Object> e, String svg) throws IOException {
         Path lib = Layout.dir("images").resolve("library"), old = Config.UD.resolve(U.str(e, "file"));
         String saved = saveSvg(lib, svg, U.str(e, "name"));   // checked and cleaned like any SVG code
         String stem = old.getFileName().toString().replaceFirst("(?i)\\.svg$", "");
@@ -78,7 +78,7 @@ public final class Images {
         e.remove("cropped");
     }
 
-    static void crop(Map<String, Object> e, double x, double y, double w, double h) throws IOException {
+    public static void crop(Map<String, Object> e, double x, double y, double w, double h) throws IOException {
         Path file = Config.UD.resolve(U.str(e, "file")), keep = Layout.dir("images").resolve("originals").resolve(file.getFileName());
         Files.createDirectories(keep.getParent());
         if (!Files.exists(keep)) Files.copy(file, keep);
@@ -159,13 +159,13 @@ public final class Images {
     }
 
     /** Reads a saved SVG drawing's named parts into the record's rig (none: no rig). */
-    static void noteRig(Map<String, Object> e, Path svg) throws IOException {
+    public static void noteRig(Map<String, Object> e, Path svg) throws IOException {
         List<String> rig = rigParts(Files.readString(svg));
         if (rig.isEmpty()) e.remove("rig"); else e.put("rig", rig);
     }
 
     /** The parts of a rigged SVG character (ids ps-head, ps-mouth-open, ps-arm-l…), or none. */
-    static List<String> rigParts(String svg) {
+    public static List<String> rigParts(String svg) {
         List<String> out = new java.util.ArrayList<>();
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("id\\s*=\\s*[\"']ps-([a-z][a-z0-9-]*)[\"']").matcher(svg);
         while (m.find()) if (!out.contains(m.group(1))) out.add(m.group(1));

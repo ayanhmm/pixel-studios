@@ -1,4 +1,4 @@
-package pixelstudios.connections;
+package pixelstudios.web;
 
 import pixelstudios.store.SiteData;
 import pixelstudios.http.Req;

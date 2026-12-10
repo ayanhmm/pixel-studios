@@ -39,7 +39,7 @@ public final class Variants {
 
     public static final int MAX = 12;
     /** What is a version's own and moves with it when it becomes the default (model…: a 3D picture's, 2026-12-03). */
-    static final List<String> OWN = List.of("file", "rig", "transparent", "fit", "cropped", "edited", "model", "model_meta", "character_spec");
+    public static final List<String> OWN = List.of("file", "rig", "transparent", "fit", "cropped", "edited", "model", "model_meta", "character_spec");
     public static final String NO_BG = "No background";
 
     public static List<Map<String, Object>> list(Map<String, Object> img) { return U.maps(img.get("variants")); }
@@ -100,14 +100,14 @@ public final class Variants {
     }
 
     /** Why a variant's description or tags can't be kept, or null (2026-12-03). */
-    static String detailsError(Map<String, Object> body) {
+    public static String detailsError(Map<String, Object> body) {
         if (body.containsKey("description") && (!(body.get("description") == null || body.get("description") instanceof String) || U.str(body, "description").length() > 1000))
             return "A variant's description is text of at most 1000 characters (what's different about it: the outfit, the light…).";
         if (body.containsKey("tags") && MediaDetails.tags(body.get("tags")) == null) return MediaDetails.TAGS_ERROR;
         return null;
     }
     /** Its description and tags as given (blank ones left out). */
-    static void applyDetails(Map<String, Object> to, Map<String, Object> body, String dk, String tk) {
+    public static void applyDetails(Map<String, Object> to, Map<String, Object> body, String dk, String tk) {
         if (body.containsKey("description")) { String d = U.str(body, "description").strip(); if (d.isEmpty()) to.remove(dk); else to.put(dk, d); }
         if (body.containsKey("tags")) { List<Object> t = MediaDetails.tags(body.get("tags")); if (t == null || t.isEmpty()) to.remove(tk); else to.put(tk, t); }
     }
@@ -126,7 +126,7 @@ public final class Variants {
     }
 
     /** Why this drawing can't be a variant of a rigged image (it lacks parts), or null. */
-    static String rigError(Map<String, Object> img, String file) {
+    public static String rigError(Map<String, Object> img, String file) {
         if (U.list(img.get("rig")).isEmpty()) return null;
         if (!file.toLowerCase(Locale.ROOT).endsWith(".svg"))
             return "“" + U.str(img, "name") + "” is rigged (its parts move), so a variant must be an SVG drawing with the same parts (" + String.join(", ", missing(img, List.of())) + "), so its movements work on it too.";

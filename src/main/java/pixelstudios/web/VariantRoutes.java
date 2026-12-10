@@ -1,5 +1,12 @@
-package pixelstudios.catalog;
+package pixelstudios.web;
 
+import pixelstudios.catalog.Images;
+import pixelstudios.catalog.Library;
+import pixelstudios.catalog.LibraryRigs;
+import pixelstudios.catalog.MediaStore;
+import pixelstudios.catalog.Movements;
+import pixelstudios.catalog.Transparency;
+import pixelstudios.catalog.Variants;
 import pixelstudios.util.U;
 import pixelstudios.util.FileTypes;
 import pixelstudios.store.Store;

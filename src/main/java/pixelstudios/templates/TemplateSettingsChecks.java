@@ -48,7 +48,7 @@ public final class TemplateSettingsChecks {
     }
 
     /** A template's slots and settings: every slot a block of its kind, settings only for keys those blocks have. */
-    static String templateError(Map<String, Object> slots, Map<String, Object> settings) {
+    public static String templateError(Map<String, Object> slots, Map<String, Object> settings) {
         for (String k : Templates.SLOTS) {
             Map<String, Object> b = Templates.block(U.str(slots, k));
             if (b == null || !U.str(b, "kind").equals(k)) return "slot " + k + " needs a " + k.replace('_', ' ') + " block";
@@ -62,7 +62,7 @@ public final class TemplateSettingsChecks {
     }
 
     /** Where a template is used (projects, videos, scenes), for a refusal to delete it. */
-    static List<String> usesOfTemplate(String id) {
+    public static List<String> usesOfTemplate(String id) {
         List<String> out = new ArrayList<>();
         for (Map<String, Object> p : Store.PROJECTS.values())
             if (U.str(p, "template").equals(id) || U.list(p.get("templates")).contains(id)) out.add("project “" + U.str(p, "name") + "”");
@@ -73,7 +73,7 @@ public final class TemplateSettingsChecks {
         return out;
     }
 
-    static List<String> usesOfBlock(String id) {
+    public static List<String> usesOfBlock(String id) {
         List<String> out = new ArrayList<>();
         for (String tid : TemplateData.MY_TEMPLATES.keySet()) if (U.map(TemplateData.MY_TEMPLATES.get(tid).get("slots")).containsValue(id) || usesElement(TemplateData.MY_TEMPLATES.get(tid), id) || castBlock(TemplateData.MY_TEMPLATES.get(tid), id)) out.add("template “" + U.str(TemplateData.MY_TEMPLATES.get(tid), "name") + "”");
         for (Map<String, Object> p : Store.PROJECTS.values()) if (usesElement(p, id)) out.add("project “" + U.str(p, "name") + "” (Components → Elements)");

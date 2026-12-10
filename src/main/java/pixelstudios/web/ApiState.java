@@ -1,4 +1,4 @@
-package pixelstudios.app;
+package pixelstudios.web;
 
 import pixelstudios.addons.AddOnData;
 import pixelstudios.store.SiteData;

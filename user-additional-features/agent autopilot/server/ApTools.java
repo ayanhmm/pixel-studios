@@ -4,7 +4,7 @@ import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.autopilot.tools.ApRouteTools;
 import pixelstudios.addons.AddOns;
-import pixelstudios.app.Api;
+import pixelstudios.web.RequestExecutor;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
 import static pixelstudios.addons.autopilot.ApChat.*;
@@ -26,7 +26,7 @@ import java.util.Map;
 
 /**
  * Auto-pilot's tools (2026-12-08): a small, fixed list, not "call any route". Each runs through the studio's own API
- * (Api.handle), so it is checked and saved exactly as the page's own request is. Tools are grouped; the owner sets each
+ * (RequestExecutor.call), so it is checked and saved exactly as the page's own request is. Tools are grouped; the owner sets each
  * group (or one tool) to allowed, ask or never on the Auto-pilot page. A tool set to never isn't offered to the model at all.
  *
  * <p>(2026-12-09, Ayan) Each group's tools live in a folder of their own, under this add-on's
@@ -147,7 +147,7 @@ public final class ApTools {
     }
     /** With a query (?wait=1, ?q=…), as the page sends it (2026-12-09). */
     public static Resp api(String method, Map<String, Object> body, Map<String, String> query, String... parts) throws IOException {
-        return Api.handle(new Req(method, List.of(parts), body == null ? new LinkedHashMap<>() : body, new byte[0], null, "", query, false));
+        return RequestExecutor.call(new Req(method, List.of(parts), body == null ? new LinkedHashMap<>() : body, new byte[0], null, "", query, false));
     }
 
     static final int PART = 12_000;   // a tool's answer is cut into parts of this many characters

@@ -55,7 +55,8 @@ public final class Choose {
             System.out.println("So everything runs.");
             return all;
         }
-        List<String> groups = all.stream().filter(p.groups()::contains).toList();
+        // the layout guard takes no time and any added or moved file can break it, so it always runs
+        List<String> groups = all.stream().filter(g -> p.groups().contains(g) || g.equals("layout_guard")).toList();
         System.out.println("So " + groups.size() + " of " + all.size() + " groups run: " + (groups.isEmpty() ? "(none)" : String.join(" ", groups)));
         if (!p.byHand().isEmpty()) System.out.println("No test reaches " + String.join(", ", p.byHand()) + ": check those by hand.");
         return groups;

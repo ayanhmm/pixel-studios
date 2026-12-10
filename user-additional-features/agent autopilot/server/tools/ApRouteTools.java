@@ -3,7 +3,7 @@ package pixelstudios.addons.autopilot.tools;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.autopilot.ApChat;
-import pixelstudios.app.Api;
+import pixelstudios.web.RequestExecutor;
 import pixelstudios.store.Store;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
@@ -113,7 +113,7 @@ public final class ApRouteTools {
             Path tmp = Files.createTempFile("ap-upload-", ".part");
             try {
                 Files.copy(src, tmp, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                res = Api.handle(new Req(r.method(), parts, body, new byte[0], tmp, src.getFileName().toString(), query, false));
+                res = RequestExecutor.call(new Req(r.method(), parts, body, new byte[0], tmp, src.getFileName().toString(), query, false));
             } finally { Files.deleteIfExists(tmp); }
         } else res = api(r.method(), r.method().equals("GET") ? null : body, query, parts.toArray(String[]::new));
         if (res.status() != 200) return Out.err(bad(res));

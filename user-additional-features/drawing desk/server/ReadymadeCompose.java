@@ -3,7 +3,7 @@ package pixelstudios.addons.drawingdesk;
 import pixelstudios.util.U;
 import pixelstudios.http.Resp;
 import pixelstudios.http.Req;
-import pixelstudios.app.Api;
+import pixelstudios.web.RequestExecutor;
 import java.util.Map;
 import java.util.List;
 import java.util.ArrayList;
@@ -66,8 +66,8 @@ public final class ReadymadeCompose {
         if (!tags.contains(first)) tags.add(0, first);
         String redo = U.str(b, "image_id");   // (2026-12-09) put together again over a drawing of the Catalog (its id stays)
         if (!redo.isBlank() && !redo.matches("[A-Za-z0-9_.:-]{1,100}")) return Resp.err(400, "image_id must be an id.");
-        Resp r = redo.isBlank() ? Api.handle(new Req("POST", List.of("images", "code"), U.obj("name", name, "svg", svg, "tags", tags), new byte[0], null, "", Map.of(), false))
-                : Api.handle(new Req("POST", List.of("images", redo, "svg"), U.obj("svg", svg), new byte[0], null, "", Map.of(), false));
+        Resp r = redo.isBlank() ? RequestExecutor.call(new Req("POST", List.of("images", "code"), U.obj("name", name, "svg", svg, "tags", tags), new byte[0], null, "", Map.of(), false))
+                : RequestExecutor.call(new Req("POST", List.of("images", redo, "svg"), U.obj("svg", svg), new byte[0], null, "", Map.of(), false));
         if (r.status() == 200 && !missing.isEmpty() && r.body() instanceof Map<?, ?> m) { Map<String, Object> o = new java.util.LinkedHashMap<>(U.map(m)); o.put("missing", missing); return Resp.ok(o); }
         return r;
     }

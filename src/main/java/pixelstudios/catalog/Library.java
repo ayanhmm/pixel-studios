@@ -52,5 +52,5 @@ public final class Library {
         return o;
     }
 
-    static double r4(double v) { return Math.round(v * 10000) / 10000.0; }
+    public static double r4(double v) { return Math.round(v * 10000) / 10000.0; }
 }

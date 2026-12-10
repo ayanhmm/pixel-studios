@@ -1,5 +1,8 @@
-package pixelstudios.catalog;
+package pixelstudios.web;
 
+import pixelstudios.catalog.MediaDetails;
+import pixelstudios.catalog.Movements;
+import pixelstudios.catalog.Variants;
 import pixelstudios.util.U;
 import pixelstudios.store.TemplateData;
 import pixelstudios.store.StoreFiles;

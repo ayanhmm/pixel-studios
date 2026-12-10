@@ -30,17 +30,17 @@ public final class Movements {
     static final List<String> ACTIONS = List.of("talk", "blink", "nod", "wave", "walk", "idle");
     /** What a movement (or a movable aspect) is for (2026-12-03, Ayan): drawn pictures with named parts, or 3D models. A
      *  picture is offered, and takes, only those of its own type; the built-in actions are done each type's own way. */
-    static final List<String> TYPES = List.of("rigged-2d", "3d");
-    static String typeOf(Map<String, Object> m) { return U.truthy(m, "type") ? U.str(m, "type") : "rigged-2d"; }
+    public static final List<String> TYPES = List.of("rigged-2d", "3d");
+    public static String typeOf(Map<String, Object> m) { return U.truthy(m, "type") ? U.str(m, "type") : "rigged-2d"; }
     /** A picture's type: "3d" with a model, "rigged-2d" with named parts, "" for any other: it does no movements. */
-    static String pictureType(Map<String, Object> picture) { return U.truthy(picture, "model") ? "3d" : !U.list(picture.get("rig")).isEmpty() ? "rigged-2d" : ""; }
+    public static String pictureType(Map<String, Object> picture) { return U.truthy(picture, "model") ? "3d" : !U.list(picture.get("rig")).isEmpty() ? "rigged-2d" : ""; }
     private static String typeName(String type) { return type.equals("3d") ? "3D objects" : "drawn (2D) pictures"; }
     /** Why this movement can't be on a picture of this type, or null. */
     static String typeError(Map<String, Object> movement, String pictureType) {
         if (pictureType.isEmpty()) return "this picture isn't rigged (it has no named parts), so it does no movements";
         return typeOf(movement).equals(pictureType) ? null : "“" + U.str(movement, "name") + "” is a movement for " + typeName(typeOf(movement)) + ", and this picture is one of the " + typeName(pictureType);
     }
-    static Map<String, Object> typed(Map<String, Object> m) {
+    public static Map<String, Object> typed(Map<String, Object> m) {
         Map<String, Object> o = new LinkedHashMap<>(m);
         o.put("type", typeOf(m));
         return o;
@@ -106,7 +106,7 @@ public final class Movements {
         }
         return null;
     }
-    static final List<String> WHEN = List.of("always", "talking", "still");
+    public static final List<String> WHEN = List.of("always", "talking", "still");
     /** A part's name in drawings (its ps-… class): lower-case letters, numbers and -, e.g. head, tail, arm-l. */
     public static final String PART_RE = "[a-z][a-z0-9-]{0,30}";
 
@@ -116,14 +116,14 @@ public final class Movements {
         if (x.get("amount") != null && (!(x.get("amount") instanceof Number n) || n.doubleValue() < 0 || n.doubleValue() > 3)) return "amount is 0 to 3" + hint;
         return null;
     }
-    static final Map<String, Map<String, Object>> MINE = new LinkedHashMap<>();
+    public static final Map<String, Map<String, Object>> MINE = new LinkedHashMap<>();
 
-    static Path dir() { return Config.UD.resolve("catalog").resolve("movements"); }
+    public static Path dir() { return Config.UD.resolve("catalog").resolve("movements"); }
 
 
 
     /** The studio's own ready ones, and the installed add-ons' (2026-12-03: the 3D player's). */
-    static List<Map<String, Object>> builtins() {
+    public static List<Map<String, Object>> builtins() {
         List<Map<String, Object>> out = new ArrayList<>(BuiltinMovements.BUILTIN);
         out.addAll(AddOnData.movements());
         return out;
@@ -142,7 +142,7 @@ public final class Movements {
         o.put("variants", ov.get("variants"));
         return o;
     }
-    static boolean overlay(Map<String, Object> m) { return U.truthy(m, "overlay"); }
+    public static boolean overlay(Map<String, Object> m) { return U.truthy(m, "overlay"); }
 
     public static Map<String, Object> get(String id) {
         for (Map<String, Object> b : builtins()) if (U.str(b, "id").equals(id)) return withOverlay(b);
@@ -151,7 +151,7 @@ public final class Movements {
     }
 
     /** Ways for kinds of picture: [{tags: [1–6], steps, when?}]: a picture tagged with all of a way's tags moves its way. */
-    static String variantsError(Object v) {
+    public static String variantsError(Object v) {
         if (v == null) return null;
         if (!(v instanceof List) || U.list(v).size() > 8) return "variants must be a list of at most 8 {tags, steps, when?}";
         for (Object o : U.list(v)) {
@@ -165,7 +165,7 @@ public final class Movements {
         }
         return null;
     }
-    static List<Object> cleanVariants(Object v) {
+    public static List<Object> cleanVariants(Object v) {
         List<Object> out = new ArrayList<>();
         for (Object o : U.list(v)) {
             Map<String, Object> x = U.map(o), c = U.obj("tags", MediaDetails.tags(x.get("tags")));
@@ -228,7 +228,7 @@ public final class Movements {
         return null;
     }
     /** A drawn (2D) movement can't tip forward or back: it has no depth. */
-    static String typeTurnError(Object steps, String type) {
+    public static String typeTurnError(Object steps, String type) {
         if (!"rigged-2d".equals(type) || !(steps instanceof List)) return null;
         for (Object o : U.list(steps)) if (o instanceof Map && "forward".equals(U.str(U.map(o), "axis"))) return "a drawn (2D) picture can't tip forward or back: use round (a coin turn) or sideways";
         return null;
@@ -236,7 +236,7 @@ public final class Movements {
 
     /** Whether this part of a template, cast or element list names the movement: a character's moves, an action's move,
      *  an element's moves. */
-    static boolean names(Object o, String id) {
+    public static boolean names(Object o, String id) {
         if (o instanceof Map<?, ?> m) {
             Map<String, Object> x = U.map(m);
             if (id.equals(x.get("movement")) || id.equals(x.get("move"))) return true;

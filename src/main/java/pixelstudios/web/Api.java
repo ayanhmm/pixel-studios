@@ -1,4 +1,4 @@
-package pixelstudios.app;
+package pixelstudios.web;
 
 import pixelstudios.videos.ClipExport;
 import pixelstudios.http.Req;
@@ -21,10 +21,14 @@ import pixelstudios.util.U;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import java.util.function.LongSupplier;
 
 /** The /api routes. Everything that changes the model runs under Store.LOCK; network calls run outside it. */
 public final class Api {
     private Api() {}
+
+    /** How many scans of the download folders have finished; app.Main connects it to the watcher. */
+    public static LongSupplier watcherScans = () -> 0L;
 
     public static Resp handle(Req q) throws IOException {
         boolean change = !q.method().equals("GET");
@@ -100,7 +104,7 @@ public final class Api {
     /** Calls that go over the network: outside the lock, so the page stays responsive. (The add-ons' routes, the publishing
      *  ones among them, are asked from here too: LocalModels.network.) */
     private static Resp network(Req q) {
-        if (q.is("GET", "watcher")) return Resp.ok(U.obj("scans", Watcher.SCANS.get()));   // download-folder scans finished (for tests)
+        if (q.is("GET", "watcher")) return Resp.ok(U.obj("scans", watcherScans.getAsLong()));   // download-folder scans finished (for tests)
         return SceneRenderer.network(q);   // starting, stopping and testing local models: outside the lock
     }
 
