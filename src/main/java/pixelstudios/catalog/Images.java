@@ -1,5 +1,6 @@
 package pixelstudios.catalog;
 
+import pixelstudios.store.dao.UserData;
 import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.store.dao.VideoDao;
 import pixelstudios.store.SiteData;
@@ -7,7 +8,6 @@ import java.util.ArrayList;
 import pixelstudios.util.FileTypes;
 import pixelstudios.catalog.Transparency;
 import pixelstudios.store.Bin;
-import pixelstudios.store.Store;
 import pixelstudios.catalog.Videos;
 import pixelstudios.config.Config;
 import pixelstudios.util.U;
@@ -55,7 +55,7 @@ public final class Images {
             Files.deleteIfExists(out);
             throw new IllegalArgumentException("That file couldn't be read as a picture.");
         }
-        return Store.udRel(out);
+        return UserData.relative(out);
     }
 
     /** SVG code (uploaded or pasted) saved as &lt;name&gt;-&lt;random&gt;.svg after {@link #cleanSvg}; its path inside user-data/. */
@@ -74,7 +74,7 @@ public final class Images {
         if (Files.exists(old)) Files.move(old, keep);
         Map<String, Object> was = U.map(e.get("edited"));
         e.put("file", saved);
-        e.put("edited", U.obj("previous", Store.udRel(keep), "at", U.stamp(), "times", (long) U.num(was, "times") + 1));
+        e.put("edited", U.obj("previous", UserData.relative(keep), "at", U.stamp(), "times", (long) U.num(was, "times") + 1));
         e.remove("fit");
         e.remove("cropped");
     }
@@ -109,7 +109,7 @@ public final class Images {
             Files.writeString(file, svg.substring(0, root.start()) + t2 + svg.substring(root.end()));
         }
         Map<String, Object> was = U.map(e.get("cropped"));
-        e.put("cropped", U.obj("original", Store.udRel(keep), "box", U.obj("x", Library.r4(x), "y", Library.r4(y), "w", Library.r4(w), "h", Library.r4(h)), "at", U.stamp(), "times", (long) U.num(was, "times") + 1));
+        e.put("cropped", U.obj("original", UserData.relative(keep), "box", U.obj("x", Library.r4(x), "y", Library.r4(y), "w", Library.r4(w), "h", Library.r4(h)), "at", U.stamp(), "times", (long) U.num(was, "times") + 1));
         e.remove("fit");
     }
     private static String n4(double v) { String s = String.format(Locale.ROOT, "%.4f", v).replaceAll("0+$", "").replaceAll("\\.$", ""); return s.equals("-0") ? "0" : s; }
@@ -130,7 +130,7 @@ public final class Images {
         Files.createDirectories(dir);
         Path out = dir.resolve(U.slug(name, "picture") + "-" + U.hex(3) + ".svg");
         Files.writeString(out, clean);
-        return Store.udRel(out);
+        return UserData.relative(out);
     }
 
     /** An SVG with nothing in it that could run or reach outside: no scripts, event handlers, javascript: or outside

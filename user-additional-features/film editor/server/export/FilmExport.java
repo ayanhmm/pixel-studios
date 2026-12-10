@@ -1,5 +1,6 @@
 package pixelstudios.addons.filmeditor.export;
 
+import pixelstudios.store.dao.UserData;
 import pixelstudios.store.dao.VideoDao;
 import pixelstudios.util.Probe;
 import pixelstudios.store.Records;
@@ -135,14 +136,14 @@ public final class FilmExport {
             Files.move(tmp, out, StandardCopyOption.REPLACE_EXISTING);
             if (saveName != null) {   // a version of its own: the Final video stays as it is
                 List<Object> list = new ArrayList<>(U.list(reel.get("post_saves")));
-                Map<String, Object> v = U.obj("id", "ps-" + U.hex(3), "name", saveName.isEmpty() ? "Version " + (list.size() + 1) : saveName, "file", Store.udRel(out),
+                Map<String, Object> v = U.obj("id", "ps-" + U.hex(3), "name", saveName.isEmpty() ? "Version " + (list.size() + 1) : saveName, "file", UserData.relative(out),
                         "duration", Probe.duration(out), "built", U.stamp());
                 list.add(0, v);
                 reel.put("post_saves", list);
                 StoreSaves.saveReel(reel);
                 return Resp.ok(FilmProjects.warned(U.obj("save", v, "reel", Model.reelOut(reel)), FilmExportJob.leftOut(doc, srcs)));
             }
-            reel.put("post", U.obj("file", Store.udRel(out), "duration", Probe.duration(out), "built", U.stamp(), "use", true));
+            reel.put("post", U.obj("file", UserData.relative(out), "duration", Probe.duration(out), "built", U.stamp(), "use", true));
             useEdited(reel);
             StoreSaves.saveReel(reel);
             return Resp.ok(FilmProjects.warned(U.obj("post", reel.get("post"), "reel", Model.reelOut(reel)), FilmExportJob.leftOut(doc, srcs)));

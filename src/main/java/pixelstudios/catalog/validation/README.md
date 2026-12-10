@@ -10,6 +10,9 @@ Whether what a request sends can be kept; each gives the problem as the reply sa
 - `ImageFitValidator`: whether a picture's fit can be kept.
 - `VariantEditValidator`: whether a variant's new name, movements and details can be kept.
 - `MovementValidator`: whether what is sent for a movement can be kept.
+- `CardValidator`: whether a story's character, place or thing can be kept.
+- `PoseJointsValidator`: whether a pose's joints can be kept.
+- `AspectPositionsValidator`: whether a movable aspect's positions can be kept.
 
 ## Depends on
 

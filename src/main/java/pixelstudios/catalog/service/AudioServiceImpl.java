@@ -1,5 +1,6 @@
 package pixelstudios.catalog.service;
 
+import pixelstudios.store.dao.UserData;
 import pixelstudios.catalog.Library;
 import pixelstudios.catalog.MediaDetails;
 import pixelstudios.catalog.MediaStore;
@@ -30,7 +31,7 @@ public final class AudioServiceImpl implements AudioService {
         Files.move(upload, dst, StandardCopyOption.REPLACE_EXISTING);
         double d = Probe.duration(dst);
         if (d <= 0) { Files.deleteIfExists(dst); return Resp.err(400, "That file couldn't be read as audio."); }
-        Map<String, Object> a = U.obj("id", U.newId("aud"), "name", title, "kind", kind, "file", Store.udRel(dst), "duration", d,
+        Map<String, Object> a = U.obj("id", U.newId("aud"), "name", title, "kind", kind, "file", UserData.relative(dst), "duration", d,
                 "created", U.stamp(), "note", "");
         List<Object> tg = MediaDetails.tags(List.of(query.getOrDefault("tags", "").split(",")).stream().map(String::strip).filter(x -> !x.isEmpty()).map(x -> (Object) x).toList());
         if (tg != null && !tg.isEmpty()) a.put("tags", tg);   // (2026-12-02) e.g. "uploaded voice"

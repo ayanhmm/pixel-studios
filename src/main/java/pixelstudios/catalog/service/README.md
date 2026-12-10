@@ -1,6 +1,6 @@
 # The Catalog's services
 
-The work behind the Catalog's pictures, sounds, variants and movements: what each request to change them does.
+The work behind the Catalog's pictures, sounds, videos, variants, movements, poses, movable aspects and cards: what each request to change them does.
 
 ## Classes
 
@@ -13,6 +13,12 @@ The work behind the Catalog's pictures, sounds, variants and movements: what eac
 - `VariantAddServiceImpl`: a new variant, from SVG code or a file.
 - `VariantEditServiceImpl`: changing a variant.
 - `MovementServiceImpl`: listing, saving and deleting movements.
+- `StoryServiceImpl`: a story's characters, places and things, and their pictures.
+- `VideoCardServiceImpl`: adding, changing and deleting video cards.
+- `CatalogVideoServiceImpl`: uploading, changing and deleting videos.
+- `PoseServiceImpl`: listing, saving and deleting poses.
+- `AspectServiceImpl`: listing, saving and deleting movable aspects.
+- `CardLibraryServiceImpl`: one library's cards and folders (one is made for each of the three libraries of User's instructions).
 
 ## Depends on
 
@@ -20,8 +26,7 @@ The work behind the Catalog's pictures, sounds, variants and movements: what eac
 
 ## Used by
 
-`app.Main`, which hands them to `web.MediaRoutes`, `web.VariantRoutes` and `web.MovementRoutes` (they know only the
-interfaces in `catalog.api`).
+`app.Main`, which hands them to the routes in `web` (they know only the interfaces in `catalog.api`).
 
 ## Tests
 

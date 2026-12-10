@@ -1,5 +1,6 @@
 package pixelstudios.addons.voicestudio;
 
+import pixelstudios.store.dao.UserData;
 import pixelstudios.util.Probe;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
@@ -125,7 +126,7 @@ public final class VoiceStudio {
         }
     }
 
-    static String url(Path f) { return "user-data/" + Store.udRel(f); }
+    static String url(Path f) { return "user-data/" + UserData.relative(f); }
 
     /** A take or a file, made 48 kHz mono WAV. */
     static Resp piece(Req q) throws IOException, InterruptedException {

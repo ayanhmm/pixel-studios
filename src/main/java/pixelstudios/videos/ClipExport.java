@@ -1,5 +1,6 @@
 package pixelstudios.videos;
 
+import pixelstudios.store.dao.UserData;
 import pixelstudios.store.dao.VideoDao;
 import pixelstudios.util.U;
 import pixelstudios.store.Store;
@@ -87,7 +88,7 @@ public final class ClipExport {
             if (made != null) U.deleteQuietly(made);
         }
         if (!U.truthy(body, "quiet")) U.run("open", "-R", dst.toString());
-        Map<String, Object> out = U.obj("file", Store.udRel(dst), "name", dst.getFileName().toString());
+        Map<String, Object> out = U.obj("file", UserData.relative(dst), "name", dst.getFileName().toString());
         if (warning != null) out.put("warning", warning);
         return Resp.ok(out);
     }

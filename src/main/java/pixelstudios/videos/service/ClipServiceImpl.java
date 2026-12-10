@@ -1,0 +1,102 @@
+package pixelstudios.videos.service;
+
+import pixelstudios.store.dao.VideoDao;
+import pixelstudios.store.Records;
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.scenes.Scenes;
+import pixelstudios.store.StoreSaves;
+import pixelstudios.config.Config;
+import pixelstudios.util.U;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import pixelstudios.videos.Builds;
+import pixelstudios.videos.ClipCopies;
+import pixelstudios.videos.Model;
+import pixelstudios.videos.api.ClipService;
+import pixelstudios.videos.validation.SfxTimesValidator;
+
+/** A video's list of clips: adding, ordering, sound times, building, showing its files. */
+public final class ClipServiceImpl implements ClipService {
+    @Override public Resp add(Map<String, Object> reel, Map<String, Object> body) {
+        if (U.list(reel.get("clips")).size() >= Scenes.MAX_SCENES) return Resp.err(400, "A video has at most " + Scenes.MAX_SCENES + " scenes.");   // (2026-12-02 #20h)
+        String bad = Scenes.sceneError(body);
+        if (bad != null) return Resp.err(400, bad);
+        Map<String, Object> clip = Scenes.clipFrom(body);
+        U.list(reel.get("clips")).add(clip);
+        if (clip.containsKey("_names")) { Scenes.linkStory(reel, null); StoreSaves.saveReel(reel); }
+        StoreSaves.saveClip(reel, clip);
+        StoreSaves.saveReel(reel);
+        return Resp.ok(Model.clipOut(reel, clip));
+    }
+
+    @Override public Resp sfxTimes(Map<String, Object> reel, Map<String, Object> body) {
+        String refused = SfxTimesValidator.error(reel, body);
+        if (refused != null) return Resp.err(400, refused);
+        Map<String, Object> by = U.map(body.get("clips"));
+        Map<String, Object> notes = U.map(body.get("camera_notes"));
+        for (var e : by.entrySet()) {
+            Map<String, Object> c = Records.findClip(reel, e.getKey());
+            List<Object> ts = new ArrayList<>(U.list(e.getValue()));
+            if (ts.isEmpty()) c.remove("sfx_times"); else c.put("sfx_times", ts);
+            StoreSaves.saveClip(reel, c);
+        }
+        for (var e : notes.entrySet()) {
+            Map<String, Object> c = Records.findClip(reel, e.getKey());
+            if (U.str(notes, e.getKey()).isBlank()) c.remove("camera_note"); else c.put("camera_note", U.str(notes, e.getKey()));
+            StoreSaves.saveClip(reel, c);
+        }
+        for (var e : U.map(body.get("voices")).entrySet()) {
+            Map<String, Object> c = Records.findClip(reel, e.getKey());
+            List<Object> ts = new ArrayList<>(U.list(e.getValue()));
+            if (ts.isEmpty()) c.remove("voice_times"); else c.put("voice_times", ts);
+            StoreSaves.saveClip(reel, c);
+        }
+        return Resp.ok(U.obj("ok", true, "clips", by.size()));
+    }
+
+    @Override public Resp order(Map<String, Object> reel, Map<String, Object> body) {
+        List<Map<String, Object>> clips = U.maps(reel.get("clips"));
+        List<String> order = new ArrayList<>();
+        for (Object o : U.list(body.get("clip_ids"))) order.add(String.valueOf(o));
+        List<String> have = new ArrayList<>();
+        for (Map<String, Object> c : clips) have.add(U.str(c, "id"));
+        List<String> a = new ArrayList<>(order), b = new ArrayList<>(have);
+        a.sort(null);
+        b.sort(null);
+        if (!a.equals(b)) return Resp.err(400, "clip_ids must list every clip exactly once");
+        U.list(reel.get("clips")).sort((x, y) -> order.indexOf(U.str(U.map(x), "id")) - order.indexOf(U.str(U.map(y), "id")));
+        reel.put("final_stale", U.truthy(reel, "final"));
+        StoreSaves.saveReel(reel);
+        return Resp.ok(Model.reelOut(reel));
+    }
+
+    @Override public Resp build(Map<String, Object> reel, Map<String, Object> body) {
+        return Builds.request(reel, U.str(body, "run"));
+    }
+
+    // ---- a copy to keep or share without posting: the finished video, one of its formats, or one clip cropped,
+    // saved in user-data/work/exports/ under a readable name and shown in Finder
+    @Override public Resp reveal(Map<String, Object> reel, Map<String, Object> body) throws IOException {
+        String which = body.containsKey("what") ? U.str(body, "what") : "final";
+        Path target = switch (which) {
+            case "final" -> U.truthy(reel, "final") ? Config.UD.resolve(U.str(reel, "final")) : VideoDao.dir(reel);
+            case "downloads" -> VideoDao.downloads(reel);
+            default -> VideoDao.dir(reel);
+        };
+        if (which.equals("downloads")) Files.createDirectories(target);
+        if (Files.exists(target)) {
+            if (Files.isRegularFile(target)) U.run("open", "-R", target.toString());
+            else U.run("open", target.toString());
+        }
+        return Resp.ok(U.obj("ok", true));
+    }
+
+    @Override public Resp markPublished(Req q, Map<String, Object> reel, String platform, String account) {
+        return ClipCopies.mark(q, reel, platform, account);
+    }
+}

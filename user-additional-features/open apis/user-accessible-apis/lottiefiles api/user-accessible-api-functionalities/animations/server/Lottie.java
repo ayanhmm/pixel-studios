@@ -1,5 +1,6 @@
 package pixelstudios.addons.openapis.lottiefiles.animations;
 
+import pixelstudios.store.dao.UserData;
 import pixelstudios.http.Resp;
 import pixelstudios.catalog.Images;
 import pixelstudios.catalog.Library;
@@ -201,7 +202,7 @@ final class Lottie {
                 String saved = Images.save(poster, "x.png", "library", name, 1024);
                 Map<String, Object> img = MediaStore.addImage(name, saved, "lottiefiles", tags);
                 for (String k : List.of("license", "license_name", "license_url", "creator", "credit", "landing")) img.put(k, o.get(k));
-                img.put("lottie", Store.udRel(f));
+                img.put("lottie", UserData.relative(f));
                 img.put("lottie_id", id);
                 img.put("lottie_info", U.obj("width", (long) U.num(am, "w"), "height", (long) U.num(am, "h"), "fps", U.num(am, "fr"),
                         "seconds", Math.round((U.num(am, "op") - U.num(am, "ip")) / U.num(am, "fr") * 10) / 10.0));

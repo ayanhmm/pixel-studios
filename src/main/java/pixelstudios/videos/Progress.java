@@ -202,7 +202,7 @@ public final class Progress {
     }
 
     /** Forget a failure (the Compiling page's ✕). */
-    static synchronized void forget(String rid) { if ("failed".equals(U.str(NOW.get(rid), "state"))) NOW.remove(rid); }
+    public static synchronized void forget(String rid) { if ("failed".equals(U.str(NOW.get(rid), "state"))) NOW.remove(rid); }
 
     /** Cancelled (taken out of line, or stopped while building): the old video stays. */
     public static synchronized void cancel(String rid) {

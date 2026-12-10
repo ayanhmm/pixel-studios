@@ -1,5 +1,6 @@
 package pixelstudios.addons.filmeditor;
 
+import pixelstudios.store.dao.UserData;
 import pixelstudios.store.dao.VideoDao;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
@@ -7,7 +8,6 @@ import pixelstudios.addons.filmeditor.export.FilmExport;
 import pixelstudios.addons.filmeditor.projects.FilmFiles;
 import pixelstudios.addons.filmeditor.projects.FilmProjects;
 import pixelstudios.addons.filmeditor.reel.FilmReelOpenSave;
-import pixelstudios.store.Store;
 import pixelstudios.config.Config;
 import pixelstudios.util.U;
 import java.nio.file.Path;
@@ -65,7 +65,7 @@ public final class FilmEditor {
     public static Path space(String key) { return home().resolve(key); }   // a project's folder, or "video-<rid>" for a studio video's files
     public static Path reelDoc(Map<String, Object> reel) { return VideoDao.dir(reel).resolve("post-production.json"); }
     public static Path reelPieces(Map<String, Object> reel) { return VideoDao.dir(reel).resolve("post-production"); }
-    public static String url(Path f) { return "user-data/" + Store.udRel(f); }
+    public static String url(Path f) { return "user-data/" + UserData.relative(f); }
 
     // ------------------------------------------------------------ routes
     static Resp route(Req q) throws Exception {

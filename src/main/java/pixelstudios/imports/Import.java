@@ -1,13 +1,7 @@
 package pixelstudios.imports;
 
 import pixelstudios.store.Records;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
 import pixelstudios.scenes.Scenes;
-import pixelstudios.videos.Model;
-import pixelstudios.util.Json;
-import pixelstudios.util.U;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -45,32 +39,4 @@ public final class Import {
     /** Other names a scene's fields may come under (an agent's script, the editor's words). */
     static final Map<String, String> SCENE_ALIASES = Map.of("visual", "prompt", "idea", "prompt", "note", "description", "in_scene", "image_refs",
             "pictures", "images", "story_refs", "image_refs");
-
-    /** A video document as sent: the object (doc), or what's wrong with it (error). */
-    record Pasted(Map<String, Object> doc, Resp error) {}
-
-    /** body.doc, which is the document itself or its text as pasted. */
-    static Pasted pasted(Object doc) {
-        if (doc instanceof String s) {   // the text as pasted
-            if (s.length() > MAX_CHARS) return new Pasted(null, Resp.err(400, "That's too long to be a video (over 2 MB)."));
-            try { doc = Json.parse(s); } catch (RuntimeException e) { return new Pasted(null, Resp.err(400, "That isn't JSON: " + e.getMessage())); }
-        }
-        if (!(doc instanceof Map<?, ?> dm)) return new Pasted(null, Resp.err(400, "doc must be a JSON object: a video (see the format: /video-format.json)"));
-        return new Pasted(U.map(dm), null);
-    }
-
-    public static Resp route(Req q, Map<String, Object> reel, List<String> sub) throws IOException {
-        if (sub.equals(List.of("export")) && q.method().equals("GET")) return Resp.ok(ImportExport.export(reel));
-        if (!sub.equals(List.of("import")) || !q.method().equals("POST")) return null;
-        Map<String, Object> body = q.body();
-        Pasted pasted = pasted(body.get("doc"));
-        if (pasted.error() != null) return pasted.error();
-        String mode = U.truthy(body, "mode") ? U.str(body, "mode") : "update";
-        if (!List.of("update", "append").contains(mode)) return Resp.err(400, "mode must be update or append");
-        ImportRun.Run run = new ImportRun.Run(reel, pasted.doc(), U.map(body.get("choices")), Boolean.TRUE.equals(body.get("apply")), mode, Boolean.TRUE.equals(body.get("remove_extra")));
-        run.go();
-        Map<String, Object> out = U.obj("ok", true, "applied", run.apply, "summary", run.summary, "issues", run.issues);
-        if (run.apply) out.put("reel", Model.reelOut(reel));
-        return Resp.ok(out);
-    }
 }

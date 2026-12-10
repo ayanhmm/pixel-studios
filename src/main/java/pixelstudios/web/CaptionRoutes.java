@@ -1,0 +1,25 @@
+package pixelstudios.web;
+
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.videos.api.CaptionService;
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+
+/** A video's captioned version. */
+public final class CaptionRoutes {
+    /** Set by app.Main. */
+    public static CaptionService service;
+
+    /** /reels/&lt;id&gt;/captions: POST {site} (waiting for it from that site) or {use}; POST …/captions/upload; DELETE. Under the lock. */
+    public static Resp route(Req q, Map<String, Object> reel, List<String> sub) throws IOException {
+        if (sub.isEmpty() || !sub.get(0).equals("captions")) return null;
+        Map<String, Object> body = q.body();
+        if (q.method().equals("DELETE") && sub.size() == 1) return service.remove(reel);
+        if (!q.method().equals("POST")) return null;
+        if (sub.size() == 2 && sub.get(1).equals("upload")) return service.upload(reel, q.upload(), q.filename());
+        if (sub.size() != 1) return null;
+        return service.set(reel, body);
+    }
+}

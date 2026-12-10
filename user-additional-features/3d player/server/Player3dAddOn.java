@@ -1,5 +1,6 @@
 package pixelstudios.addons.player3d;
 
+import pixelstudios.store.dao.UserData;
 import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.util.FileTypes;
 import pixelstudios.http.Req;
@@ -98,7 +99,7 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
                 Files.createDirectories(modelsDir());
                 Path dst = modelsDir().resolve(U.slug(name, "model") + "-" + U.hex(3) + ext);
                 Files.move(q.upload(), dst, StandardCopyOption.REPLACE_EXISTING);
-                Map<String, Object> ok = U.obj("file", Store.udRel(dst), "bytes", Files.size(dst));
+                Map<String, Object> ok = U.obj("file", UserData.relative(dst), "bytes", Files.size(dst));
                 long packed = b64(dst).length();   // (code review 2026-12-08 #35) as it goes inside a scene to render
                 if (packed > RENDER_MAX * 3 / 4)
                     ok.put("warning", "This model is " + mb(packed) + " MB packed for rendering, and a scene's renderer takes " + mb(RENDER_MAX)
@@ -114,7 +115,7 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
             if (glb.startsWith(modelsDir().resolve("previews").normalize())) {   // (code review 2026-12-08 #48) a builder's preview is removed after a day: the model gets its own copy
                 Path own = modelsDir().resolve(U.slug(title, "model") + "-" + U.hex(3) + ".glb");
                 Files.copy(glb, own);
-                glb = own; file = Store.udRel(own);
+                glb = own; file = UserData.relative(own);
             }
             if (title.isEmpty() || title.length() > 80) return Resp.err(400, "Give it a name of at most 80 characters.");
             String pre = "data:image/png;base64,";
@@ -140,12 +141,12 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
                         if (bad == null && Variants.list(old).size() >= Variants.MAX) bad = "At most " + Variants.MAX + " variants a picture.";
                         // (code review 2026-12-08 #7) the request's .glb only when nothing uses it (an API call can name another picture's model)
                         if (bad != null) { Files.deleteIfExists(out); if (!modelInUse(file)) Files.deleteIfExists(glb); return Resp.err(400, bad); }
-                        v = Variants.add(old, title, Store.udRel(out), "3d model");
+                        v = Variants.add(old, title, UserData.relative(out), "3d model");
                     } else {
                         v = Variants.byId(old, variant);
                         if (v == null) { Files.deleteIfExists(out); return refused(glb, file, 404, "No such variant of that model."); }
                         Path oldPoster = Config.UD.resolve(U.str(v, "file")).normalize(), oldGlb = Config.UD.resolve(U.str(v, "model")).normalize();
-                        v.put("file", Store.udRel(out));
+                        v.put("file", UserData.relative(out));
                         v.put("model", file);
                         if (b.get("meta") instanceof Map<?, ?> m) v.put("model_meta", U.map(m));
                         Variants.save(old);
@@ -159,7 +160,7 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
                 }
                 if (old != null) {
                     Path oldPoster = Config.UD.resolve(U.str(old, "file")).normalize(), oldGlb = Config.UD.resolve(U.str(old, "model")).normalize();
-                    old.put("file", Store.udRel(out)); old.put("model", file); old.remove("fit"); old.remove("transparent");
+                    old.put("file", UserData.relative(out)); old.put("model", file); old.remove("fit"); old.remove("transparent");
                     Transparency.note(old, out);
                     if (Boolean.TRUE.equals(b.get("rename"))) old.put("name", title);
                     if (b.get("meta") instanceof Map<?, ?> m) old.put("model_meta", U.map(m));
@@ -167,7 +168,7 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
                     dropReplaced(oldPoster, oldGlb, glb, U.str(old, "name"));   // (code review 2026-12-08 #7) after the new record is saved
                     return Resp.ok(Library.imageOut(old));
                 }
-                e = MediaStore.addImage(title, Store.udRel(out), "3d model", tags);
+                e = MediaStore.addImage(title, UserData.relative(out), "3d model", tags);
                 e.put("model", file);
                 if (b.get("meta") instanceof Map<?, ?> m) e.put("model_meta", U.map(m));
                 MediaStore.saveImageAndIndex(e);
@@ -186,8 +187,8 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
      *  in their own folders, never the new .glb, nor one another picture or variant still uses). */
     private static void dropReplaced(Path oldPoster, Path oldGlb, Path glb, String name) {
         List<Path> out = new ArrayList<>();
-        if (oldPoster.startsWith(CatalogDao.libraryPictures().normalize()) && !modelInUse(Store.udRel(oldPoster))) out.add(oldPoster);
-        if (oldGlb.startsWith(modelsDir().normalize()) && !oldGlb.equals(glb) && !modelInUse(Store.udRel(oldGlb))) out.add(oldGlb);
+        if (oldPoster.startsWith(CatalogDao.libraryPictures().normalize()) && !modelInUse(UserData.relative(oldPoster))) out.add(oldPoster);
+        if (oldGlb.startsWith(modelsDir().normalize()) && !oldGlb.equals(glb) && !modelInUse(UserData.relative(oldGlb))) out.add(oldGlb);
         if (!out.isEmpty()) Bin.put("file", "Earlier 3D model of “" + name + "”", out, U.obj());
     }
 

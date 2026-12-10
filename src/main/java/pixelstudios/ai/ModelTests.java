@@ -1,9 +1,9 @@
 package pixelstudios.ai;
 
+import pixelstudios.store.dao.UserData;
 import pixelstudios.util.Probe;
 import pixelstudios.http.Resp;
 import pixelstudios.catalog.Transparency;
-import pixelstudios.store.Store;
 import pixelstudios.config.Config;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
@@ -111,7 +111,7 @@ public final class ModelTests {
         Files.write(f, r.body());
         double d = Probe.duration(f);
         if (d <= 0) return U.obj("ok", false, "message", "/speak sent something that isn't audio (" + r.body().length + " bytes, " + ct + ").");
-        return U.obj("ok", true, "kind", "audio", "file", Store.udRel(f), "duration", U.round3(d), "text", text, "language", lang, "voice", voice,
+        return U.obj("ok", true, "kind", "audio", "file", UserData.relative(f), "duration", U.round3(d), "text", text, "language", lang, "voice", voice,
                 "message", "Spoke " + U.round3(d) + " s of " + lang + (voice.isEmpty() ? "" : " with " + voice) + ".");
     }
 
@@ -136,8 +136,8 @@ public final class ModelTests {
         Path f = LocalModels.testsDir().resolve(U.str(e, "id") + "-cutout.png");
         Files.write(f, r.body());
         Boolean bare = Transparency.ofBytes(r.body());
-        if (!Boolean.TRUE.equals(bare)) return U.obj("ok", false, "kind", "image", "file", Store.udRel(f), "message", "/cutout answered, but what came back " + (bare == null ? "isn't a picture" : "still has its background") + ".");
-        return U.obj("ok", true, "kind", "image", "file", Store.udRel(f), "message", "Cut the sample apple out of its background (a see-through PNG).");
+        if (!Boolean.TRUE.equals(bare)) return U.obj("ok", false, "kind", "image", "file", UserData.relative(f), "message", "/cutout answered, but what came back " + (bare == null ? "isn't a picture" : "still has its background") + ".");
+        return U.obj("ok", true, "kind", "image", "file", UserData.relative(f), "message", "Cut the sample apple out of its background (a see-through PNG).");
     }
 
     static Map<String, Object> testRender(Map<String, Object> e) throws IOException, InterruptedException {
@@ -149,6 +149,6 @@ public final class ModelTests {
         Files.write(f, r.body());
         double d = Probe.duration(f);
         if (d <= 0) return U.obj("ok", false, "message", "/render sent something that isn't a video (" + r.body().length + " bytes).");
-        return U.obj("ok", true, "kind", "video", "file", Store.udRel(f), "duration", U.round3(d), "message", "Rendered a " + U.round3(d) + " s sample scene.");
+        return U.obj("ok", true, "kind", "video", "file", UserData.relative(f), "duration", U.round3(d), "message", "Rendered a " + U.round3(d) + " s sample scene.");
     }
 }

@@ -2,16 +2,12 @@ package pixelstudios.ai;
 
 import pixelstudios.store.SiteData;
 import pixelstudios.store.Records;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
 import pixelstudios.addons.AddOns;
 import pixelstudios.catalog.Cards;
 import pixelstudios.store.Store;
 import pixelstudios.config.Config;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
-import java.io.IOException;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -100,7 +96,7 @@ public final class Generate {
 
     // ------------------------------------------------------------ checking and keeping a card's settings
     /** The slot word the search and the tags go by, for a card: place, characters.0, things.0, or bg_video (a video). */
-    static String keyOf(String medium, String kind) {
+    public static String keyOf(String medium, String kind) {
         return medium.equals("video") ? "bg_video" : kind.equals("place") ? "place" : kind.equals("thing") ? "things.0" : "characters.0";
     }
 
@@ -185,41 +181,4 @@ public final class Generate {
         }
         return out;
     }
-
-    // ------------------------------------------------------------ making one
-
-    public static Resp route(Req q) {
-        List<String> p = q.parts();
-        if (p.size() != 5 || !List.of("reels", "projects").contains(p.get(0)) || !List.of("images", "videos").contains(p.get(2)) || !p.get(4).equals("generate") || !q.method().equals("POST")) return null;
-        boolean isReel = p.get(0).equals("reels"), video = p.get(2).equals("videos");
-        Map<String, Object> owner, card, spec;
-        synchronized (Store.LOCK) {
-            owner = isReel ? Store.REELS.get(p.get(1)) : Store.PROJECTS.get(p.get(1));
-            if (owner == null) return Resp.err(404, isReel ? "Reel not found" : "No such project.");
-            card = null;
-            for (Map<String, Object> x : video ? Cards.videos(owner) : U.maps(owner.get("images"))) if (U.str(x, "id").equals(p.get(3))) card = x;
-            if (card == null) return Resp.err(404, "No such card.");
-            spec = U.map(card.get("gen"));
-            if (spec.isEmpty()) return Resp.err(400, "“" + U.str(card, "name") + "” has nothing to generate: give it a prompt first.");
-            spec = new LinkedHashMap<>(spec);
-        }
-        List<Path> temps = new ArrayList<>();
-        try {
-            return GenerateRun.run(owner, isReel, card, video ? "bg_video" : keyOf("image", U.str(card, "kind")), spec, temps);
-        } catch (IOException | RuntimeException e) {
-            return Resp.err(502, "Generating “" + U.str(card, "name") + "” didn't work: " + (e.getMessage() == null ? e.toString() : e.getMessage()));
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return Resp.err(500, "Interrupted");
-        } finally {
-            for (Path t : temps) U.deleteQuietly(t);
-        }
-    }
-
-
-
-
-
-
-
 }

@@ -26,10 +26,10 @@ public final class ImportRun {
      *  its scenes ({@link #scenes()}, each scene's fields checked by {@link #sceneBody}). */
     public static final class Run extends ImportIssues {
         final Map<String, Object> reel, doc;
-        final boolean apply;
+        public final boolean apply;
         boolean removeExtra;   // (2026-12-02) off when the file's scene list was cut short
         final String mode, rid;
-        final Map<String, Object> summary = new LinkedHashMap<>();
+        public final Map<String, Object> summary = new LinkedHashMap<>();
         /** The video's and project's images by name (lower case) → item id ("new:<name>" for one added by this import while checking). */
         final Map<String, String> itemIds = new LinkedHashMap<>();
         /** Catalog images used by scenes that need adding to the video's images: library id → kind. */
@@ -55,7 +55,7 @@ public final class ImportRun {
          *  importing, the video itself (they're on it by then). */
         Map<String, Object> view;
 
-        Run(Map<String, Object> reel, Map<String, Object> doc, Map<String, Object> choices, boolean apply, String mode, boolean removeExtra) {
+        public Run(Map<String, Object> reel, Map<String, Object> doc, Map<String, Object> choices, boolean apply, String mode, boolean removeExtra) {
             super(choices);
             this.reel = reel; this.doc = doc; this.apply = apply; this.mode = mode; this.removeExtra = removeExtra; this.view = reel;
             this.rid = U.str(reel, "id");
@@ -103,7 +103,7 @@ public final class ImportRun {
             return r == null || r.status() != 200 || !(r.body() instanceof Map<?, ?> m) ? null : U.map(m);
         }
 
-        void go() {
+        public void go() {
             checkHeader();
             readNames();
             readVideoCards();

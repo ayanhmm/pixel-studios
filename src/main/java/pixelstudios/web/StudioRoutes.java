@@ -4,25 +4,12 @@ import pixelstudios.store.dao.SettingsDao;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.ai.Ideas;
-import pixelstudios.ai.LocalModels;
-import pixelstudios.ai.Reviews;
-import pixelstudios.catalog.Story;
-import pixelstudios.catalog.Aspects;
-import pixelstudios.catalog.Cards;
-import pixelstudios.catalog.Poses;
-import pixelstudios.connections.Sites;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.store.StoreLoader;
-import pixelstudios.videos.Extras;
 import pixelstudios.videos.Media;
 import pixelstudios.videos.Model;
-import pixelstudios.catalog.Videos;
 import pixelstudios.config.Config;
-import pixelstudios.instructions.Guides;
-import pixelstudios.instructions.Instructions;
-import pixelstudios.instructions.Styles;
-import pixelstudios.store.backup.Backup;
 import pixelstudios.util.U;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -98,28 +85,28 @@ public final class StudioRoutes {
             return Resp.ok(U.obj("ok", true));
         }
 
-        Resp r = Sites.route(q);
+        Resp r = SiteExtraRoutes.route(q);
         if (r == null) r = SiteRoutes.sites(q);
-        if (r == null) r = Story.projectRoute(q);   // a project's common characters and places
+        if (r == null) r = StoryRoutes.project(q);   // a project's common characters and places
         if (r == null) r = ProjectRoutes.projects(q);
-        if (r == null) r = Reviews.route(q);   // (2026-12-09) a video's reviews: comments pinned to a time
+        if (r == null) r = ReviewRoutes.route(q);   // (2026-12-09) a video's reviews: comments pinned to a time
         if (r == null) r = ReelRoutes.reels(q);
-        if (r == null) r = Ideas.route(q);
-        if (r == null) r = Extras.libraryRoute(q);
-        if (r == null) r = Cards.route(q);   // a project's and a video's video cards
+        if (r == null) r = IdeaRoutes.route(q);
+        if (r == null) r = CaptionLibraryRoutes.route(q);
+        if (r == null) r = CardRoutes.route(q);   // a project's and a video's video cards
         if (r == null) r = VariantRoutes.route(q);   // (2026-12-03) an image's variants
         if (r == null) r = MediaRoutes.route(q);
-        if (r == null) r = Videos.route(q);   // Catalog → Videos: rename, tags, delete
+        if (r == null) r = CatalogVideoRoutes.route(q);   // Catalog → Videos: rename, tags, delete
         if (r == null) r = TemplateRoutes.route(q);
-        if (r == null) r = Instructions.route(q);   // the owner's own rules for AI agents (Concepts → User's instructions)
-        if (r == null) r = Styles.route(q);   // User's instructions → Creation style
-        if (r == null) r = Guides.route(q);   // User's instructions → Guides
+        if (r == null) r = InstructionRoutes.instructions(q);   // the owner's own rules for AI agents (Concepts → User's instructions)
+        if (r == null) r = InstructionRoutes.styles(q);   // User's instructions → Creation style
+        if (r == null) r = InstructionRoutes.guides(q);   // User's instructions → Guides
         if (r == null) r = MovementRoutes.route(q);   // Catalog → Templates → Movements
-        if (r == null) r = Poses.route(q);   // Catalog → Templates → Poses
-        if (r == null) r = Aspects.route(q);   // Catalog → Templates → Movable aspects
+        if (r == null) r = PoseRoutes.route(q);   // Catalog → Templates → Poses
+        if (r == null) r = AspectRoutes.route(q);   // Catalog → Templates → Movable aspects
         if (r == null) r = BinRoutes.route(q);   // Settings → Recently deleted
-        if (r == null) r = LocalModels.route(q);   // locally hosted tools and models (Connections → Locally hosted)
-        if (r == null) r = Backup.route(q);
+        if (r == null) r = LocalModelRoutes.route(q);   // locally hosted tools and models (Connections → Locally hosted)
+        if (r == null) r = BackupRoutes.route(q);
         return r;
     }
 }

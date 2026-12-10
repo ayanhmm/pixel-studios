@@ -59,6 +59,8 @@ final class LayoutGuardTests {
                     problems.add("the packages " + a + " and " + b + " use each other; dependencies go one way");
         for (String path : Sources.reachingIntoStorage())
             problems.add(path + " works out a path under user-data/ itself; ask a class in store.dao");
+        for (String path : Sources.routingOutsideWeb())
+            problems.add(path + " routes requests; a request is matched in web and handled by a service");
         Sources.live().forEach((path, lines) -> {
             if (lines > MOST_LINES) problems.add(path + " is " + lines + " lines; split it (at most " + MOST_LINES + ")");
         });

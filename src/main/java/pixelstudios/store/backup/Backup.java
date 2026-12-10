@@ -1,13 +1,9 @@
 package pixelstudios.store.backup;
 
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
 import pixelstudios.store.Layout;
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
 import java.util.Set;
 
 /**
@@ -23,7 +19,7 @@ import java.util.Set;
  *                      (key from the owner's passphrase, PBKDF2-HMAC-SHA256). Their bytes are copied, never read.
  * </pre>
  */
-public final class Backup {
+final class Backup {
     private Backup() {}
 
     static final int ITERATIONS = 210_000;
@@ -42,15 +38,4 @@ public final class Backup {
 
     static Path incomingDir() { return exportsDir().resolve(".incoming"); }
 
-    public static Resp route(Req q) throws IOException {
-        List<String> p = q.parts();
-        if (p.size() != 2 || !p.get(0).equals("backup") || !q.method().equals("POST")) return null;
-        BackupInspect.cleanIncoming();
-        return switch (p.get(1)) {
-            case "export" -> BackupExport.export(q.body());
-            case "inspect" -> BackupInspect.inspect(q);
-            case "import" -> BackupRestore.restore(q.body());
-            default -> null;
-        };
-    }
 }

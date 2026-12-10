@@ -6,19 +6,12 @@ import pixelstudios.videos.ClipExport;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.AddOns;
-import pixelstudios.ai.Generate;
-import pixelstudios.ai.Scores;
-import pixelstudios.ai.Cutout;
-import pixelstudios.connections.Sites;
-import pixelstudios.videos.SceneRenderer;
 import pixelstudios.store.Layout;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreChanges;
 import pixelstudios.videos.Builds;
 import pixelstudios.videos.Model;
 import pixelstudios.videos.Progress;
-import pixelstudios.catalog.Videos;
-import pixelstudios.store.backup.Backup;
 import pixelstudios.util.U;
 import java.io.IOException;
 import java.util.List;
@@ -40,7 +33,7 @@ public final class Api {
         try {
             Resp r;
             Layout.aliasBody(q.parts(), q.body());   // older field names (story_items, story_refs, pictures) still work
-            Resp t = Sites.test(q);   // an open API's Test: asked outside the lock, so a slow answer never holds up the studio
+            Resp t = SiteExtraRoutes.test(q);   // an open API's Test: asked outside the lock, so a slow answer never holds up the studio
             if (t != null) return t;
             List<String> pp = q.parts();   // how a Compile is going: answered while the build holds the lock
             if (q.method().equals("GET") && pp.size() == 3 && pp.get(0).equals("reels") && pp.get(2).equals("progress")) return Resp.ok(Progress.get(pp.get(1)));
@@ -57,17 +50,17 @@ public final class Api {
                 else Progress.failed(video, report.error(), report.steps());
                 return Resp.ok(Progress.get(pp.get(1)));
             }
-            Resp bq = Builds.route(q);   // the build queue: answered while a build runs
+            Resp bq = BuildRoutes.route(q);   // the build queue: answered while a build runs
             if (bq != null) return bq;
             // the installed open APIs (free online libraries): searches and saves wait on the site, so outside the lock
             Resp oa = AddOns.openApi(q);
             if (oa != null) return oa;
-            if (q.is("POST", "videos", "upload")) return Videos.upload(q);   // Catalog → Videos: converting takes a while, so outside the lock
-            Resp cut = Cutout.route(q);   // Remove background (a local model takes a moment; a site is waited for): outside the lock
+            if (q.is("POST", "videos", "upload")) return CatalogVideoRoutes.upload(q);   // Catalog → Videos: converting takes a while, so outside the lock
+            Resp cut = CutoutRoutes.route(q);   // Remove background (a local model takes a moment; a site is waited for): outside the lock
             if (cut != null) return cut;
-            Resp sc = Scores.route(q);   // Accuracy score: outside the lock
+            Resp sc = ScoreRoutes.route(q);   // Accuracy score: outside the lock
             if (sc != null) return sc;
-            Resp gn = Generate.route(q);   // a card's file got from a prompt (searching, downloading, scoring): outside the lock
+            Resp gn = GenerateRoutes.route(q);   // a card's file got from a prompt (searching, downloading, scoring): outside the lock
             if (gn != null) return gn;
             if (q.method().equals("POST") && pp.size() == 3 && pp.get(0).equals("reels") && pp.get(2).equals("build") && "1".equals(q.query().get("wait"))) {
                 synchronized (Store.LOCK) { r = StudioRoutes.locked(q); }   // put in line (or refused at once)
@@ -82,7 +75,7 @@ public final class Api {
             }
             // (code review 2026-12-02 #7) slow work that takes the lock only for what it reads or changes
             if (q.method().equals("POST") && pp.size() == 3 && pp.get(0).equals("reels") && pp.get(2).equals("export")) return ClipExport.export(pp.get(1), q.body());
-            if (q.is("POST", "backup", "export") || q.is("POST", "backup", "inspect")) return Backup.route(q);
+            if (q.is("POST", "backup", "export") || q.is("POST", "backup", "inspect")) return BackupRoutes.route(q);
             synchronized (Store.LOCK) { r = StudioRoutes.locked(q); }
             if (r != null) return r;
             r = network(q);
@@ -106,10 +99,10 @@ public final class Api {
     }
 
     /** Calls that go over the network: outside the lock, so the page stays responsive. (The add-ons' routes, the publishing
-     *  ones among them, are asked from here too: LocalModels.network.) */
+     *  ones among them, are asked from here too: NetworkRoutes.network.) */
     private static Resp network(Req q) {
         if (q.is("GET", "watcher")) return Resp.ok(U.obj("scans", watcherScans.getAsLong()));   // download-folder scans finished (for tests)
-        return SceneRenderer.network(q);   // starting, stopping and testing local models: outside the lock
+        return NetworkRoutes.network(q);   // starting, stopping and testing local models: outside the lock
     }
 
     /** A publishing route whose add-on, or platform, isn't installed (nothing answered it). */

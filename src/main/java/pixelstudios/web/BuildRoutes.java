@@ -1,0 +1,22 @@
+package pixelstudios.web;
+
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.videos.api.BuildQueueService;
+import java.util.List;
+
+/** The build queue. Runs outside Store.LOCK. */
+public final class BuildRoutes {
+    /** Set by app.Main. */
+    public static BuildQueueService service;
+
+    /** GET /builds → {jobs}; DELETE /builds/&lt;id&gt; cancels one (waiting: taken out of line; building: stopped, the old video kept). */
+    public static Resp route(Req q) {
+        List<String> p = q.parts();
+        if (p.isEmpty() || !p.get(0).equals("builds")) return null;
+        if (p.size() == 1 && q.method().equals("GET")) return service.list();
+        if (p.size() == 3 && p.get(1).equals("failed") && q.method().equals("DELETE")) return service.forgetFailure(p.get(2));   // forget a failure
+        if (p.size() == 2 && q.method().equals("DELETE")) return service.cancel(p.get(1));
+        return null;
+    }
+}

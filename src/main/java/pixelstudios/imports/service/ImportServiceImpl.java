@@ -1,7 +1,6 @@
-package pixelstudios.imports;
+package pixelstudios.imports.service;
 
 import pixelstudios.http.Internal;
-import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.projects.validation.ProjectValidator;
 import pixelstudios.store.Store;
@@ -12,20 +11,34 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import pixelstudios.imports.ImportExport;
+import pixelstudios.imports.ImportRun;
+import pixelstudios.imports.ProjectImport;
+import pixelstudios.imports.api.ImportService;
+import pixelstudios.imports.validation.ImportDocValidator;
 
-/** Fetching pictures and audio; a whole new video. */
-public final class ImportFiles {
-    // ------------------------------------------------------------ a whole new video (New video → Import from JSON)
+/** Carries out each request of {@link ImportService}. */
+public final class ImportServiceImpl implements ImportService {
+    @Override public Resp export(Map<String, Object> reel) {
+        return Resp.ok(ImportExport.export(reel));
+    }
 
-    /** POST /reels/import {project_id, doc, apply?, choices?}: a new video in a project from one video document (the
-     *  video format), checked against that project first (every problem an issue with a fix), then made with its
-     *  scenes. {stage: "script"} in the document parks it as a script. */
-    public static Resp videoRoute(Req q) {
-        if (!q.is("POST", "reels", "import")) return null;
-        Map<String, Object> body = q.body();
+    @Override public Resp intoVideo(Map<String, Object> reel, Map<String, Object> body) throws IOException {
+        ImportDocValidator.Pasted pasted = ImportDocValidator.video(body.get("doc"));
+        if (pasted.error() != null) return pasted.error();
+        String mode = U.truthy(body, "mode") ? U.str(body, "mode") : "update";
+        if (!List.of("update", "append").contains(mode)) return Resp.err(400, "mode must be update or append");
+        ImportRun.Run run = new ImportRun.Run(reel, pasted.doc(), U.map(body.get("choices")), Boolean.TRUE.equals(body.get("apply")), mode, Boolean.TRUE.equals(body.get("remove_extra")));
+        run.go();
+        Map<String, Object> out = U.obj("ok", true, "applied", run.apply, "summary", run.summary, "issues", run.issues);
+        if (run.apply) out.put("reel", Model.reelOut(reel));
+        return Resp.ok(out);
+    }
+
+    @Override public Resp newVideo(Map<String, Object> body) {
         Map<String, Object> project = Store.PROJECTS.get(U.str(body, "project_id"));
         if (project == null) return Resp.err(400, "Pick the project it goes in (project_id).");
-        Import.Pasted pasted = Import.pasted(body.get("doc"));
+        ImportDocValidator.Pasted pasted = ImportDocValidator.video(body.get("doc"));
         if (pasted.error() != null) return pasted.error();
         Map<String, Object> vd = pasted.doc();
         if (ProjectImport.FORMAT.equals(vd.get("format"))) return Resp.err(400, "That's a whole project, not a video: use New project → Import from JSON.");
@@ -51,5 +64,12 @@ public final class ImportFiles {
             for (Object o : r.issues) if (U.str(U.map(o), "id").startsWith("apply:")) left.add(o);
             return Resp.ok(U.obj("ok", true, "applied", true, "summary", r.summary, "issues", left, "reel", Model.reelOut(reel)));
         } catch (IOException e) { return Resp.err(500, "The video couldn't be made: " + e.getMessage()); }
+    }
+
+    @Override public Resp newProject(Map<String, Object> body) {
+        ImportDocValidator.Pasted pasted = ImportDocValidator.project(body.get("doc"));
+        if (pasted.error() != null) return pasted.error();
+        try { return new ProjectImport.Run(pasted.doc(), U.map(body.get("choices")), Boolean.TRUE.equals(body.get("apply"))).go(); }
+        catch (IOException e) { return Resp.err(500, "The project couldn't be made: " + e.getMessage()); }
     }
 }

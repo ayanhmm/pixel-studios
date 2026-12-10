@@ -72,7 +72,7 @@ function splitScript(r) {
   box.oninput = cnt; cnt();
 }
 // A copy of a scene right after it: everything that says what it shows (not its video, crop or trims).
-// (2026-12-08) the server copies every field that says what it shows (Clips.NOT_COPIED lists what it leaves out)
+// (2026-12-08) the server copies every field that says what it shows (ClipCopies.NOT_COPIED lists what it leaves out)
 function duplicateClip(r, c, i) {
   let nid = "";
   act(`Duplicated ${clipLabel(c, i)} of “${short(r.title)}”`, async () => {

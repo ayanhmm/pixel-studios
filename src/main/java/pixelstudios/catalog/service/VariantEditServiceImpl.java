@@ -1,5 +1,6 @@
 package pixelstudios.catalog.service;
 
+import pixelstudios.store.dao.UserData;
 import pixelstudios.catalog.Images;
 import pixelstudios.catalog.Library;
 import pixelstudios.catalog.LibraryRigs;
@@ -59,7 +60,7 @@ public final class VariantEditServiceImpl implements VariantEditService {
             Path tmp = Files.createTempFile(CatalogDao.libraryPictures(), "variant-check-", ".svg");
             try {
                 Files.writeString(tmp, svg);
-                String rb = Variants.rigError(img, Store.udRel(tmp));
+                String rb = Variants.rigError(img, UserData.relative(tmp));
                 if (rb != null) return Resp.err(400, rb);
             } finally { U.deleteQuietly(tmp); }
         }

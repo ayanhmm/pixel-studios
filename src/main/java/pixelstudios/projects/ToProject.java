@@ -1,14 +1,8 @@
 package pixelstudios.projects;
 
 import pixelstudios.store.dao.VideoDao;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
 import pixelstudios.catalog.Story;
-import pixelstudios.catalog.Cards;
 import pixelstudios.catalog.Images;
-import pixelstudios.store.Bin;
-import pixelstudios.store.Store;
-import pixelstudios.store.StoreSaves;
 import pixelstudios.templates.TemplateNeeds;
 import pixelstudios.templates.Templates;
 import pixelstudios.config.Config;
@@ -33,65 +27,17 @@ import java.util.Map;
 public final class ToProject {
     private ToProject() {}
 
-    static final List<String> KINDS = List.of("images", "videos", "elements");
-    static final int MAX_ELEMENTS = 40;   // Components → BG Elements (the page's MAX_COMP_ELEMENTS)
+    public static final List<String> KINDS = List.of("images", "videos", "elements");
+    public static final int MAX_ELEMENTS = 40;   // Components → BG Elements (the page's MAX_COMP_ELEMENTS)
 
-    public static Resp route(Req q, Map<String, Object> reel, List<String> sub) throws IOException {
-        if (sub.size() != 1 || !sub.get(0).equals("to-project") || !q.method().equals("POST")) return null;
-        Map<String, Object> body = q.body();
-        String kind = U.str(body, "kind"), clash = U.str(body, "clash");
-        if (!KINDS.contains(kind)) return Resp.err(400, "kind must be one of " + KINDS + ".");
-        if (!clash.isEmpty() && !List.of("use", "both").contains(clash)) return Resp.err(400, "clash is \"use\" (the project's card) or \"both\" (keep both).");
-        Map<String, Object> p = Store.PROJECTS.get(U.str(reel, "project"));
-        if (p == null) return Resp.err(400, "This video isn't in a project.");
-        if (U.map(reel.get("frozen")).containsKey(kind)) return Resp.err(400, "This video keeps its own copy of the project's " + kind + " (frozen), so a card added to the project wouldn't show in it.");
-        List<Object> mine = new ArrayList<>(kind.equals("videos") ? Cards.videos(reel) : U.list(reel.get(kind)));
-        List<Object> theirs = new ArrayList<>(kind.equals("videos") ? Cards.videos(p) : U.list(p.get(kind)));
-        int at = -1;
-        if (kind.equals("elements")) {
-            at = body.get("index") instanceof Number n ? n.intValue() : -1;
-            if (at < 0 || at >= mine.size()) return Resp.err(404, "No such element in this video.");
-        } else for (int i = 0; i < mine.size(); i++) if (U.str(U.map(mine.get(i)), "id").equals(U.str(body, "id"))) at = i;
-        if (at < 0) return Resp.err(404, "No such card in this video.");
-        Map<String, Object> card = new LinkedHashMap<>(U.map(mine.get(at)));
-        String name = nameOf(card, kind);
-        Map<String, Object> same = null;
-        for (Object o : theirs) if (nameOf(U.map(o), kind).equalsIgnoreCase(name)) same = U.map(o);
-        if (same != null && clash.isEmpty())
-            return new Resp(409, U.obj("error", "The project already has “" + name + "”.", "clash", true, "name", name, "project_card", kind.equals("elements") ? "" : U.str(same, "id")));
-        int max = kind.equals("images") ? Story.MAX : kind.equals("videos") ? Cards.MAX_VIDEOS : MAX_ELEMENTS;
-        boolean adding = same == null || clash.equals("both");
-        if (adding && theirs.size() >= max) return Resp.err(400, "The project has " + max + " already, the most it can keep.");
-        mine.remove(at);
-        String rid = U.str(reel, "id");
-        if (!adding) {   // "use": this video's scenes switch to the project's card; the video's goes
-            for (Map<String, Object> c : U.maps(reel.get("clips"))) if (swap(c, kind, card, same)) StoreSaves.saveClip(reel, c);
-            if (kind.equals("images")) {
-                Path pic = Images.owned(U.str(card, "image"));
-                if (pic != null && !pic.startsWith(VideoDao.dir(reel).toAbsolutePath().normalize())) pic = null;   // only its own picture
-                Bin.put("card", name, pic == null ? List.of() : List.of(pic), U.obj("owner", "reel", "owner_id", rid, "card", new LinkedHashMap<>(card)));
-            } else if (kind.equals("videos")) Bin.put("video-card", name, List.of(), U.obj("owner", "reel", "owner_id", rid, "card", new LinkedHashMap<>(card)));
-        } else {
-            if (same != null) card.put("name", free(theirs, kind, name));
-            if (!kind.equals("elements")) for (Object o : theirs) if (U.str(U.map(o), "id").equals(U.str(card, "id"))) card.put("id", U.newId(kind.equals("images") ? "s" : "v"));   // never two of one id
-            if (kind.equals("images")) movePicture(reel, p, card);
-            theirs.add(card);
-            p.put(kind, theirs);
-            StoreSaves.saveProject(p);
-        }
-        reel.put(kind, mine);
-        StoreSaves.saveReel(reel);
-        return Resp.ok(U.obj("ok", true, "kind", kind, "name", nameOf(card, kind), "used", adding ? "" : nameOf(same, kind)));
-    }
-
-    static String nameOf(Map<String, Object> x, String kind) {
+    public static String nameOf(Map<String, Object> x, String kind) {
         String n = U.str(x, "name").strip();
         if (n.isEmpty() && kind.equals("elements")) n = U.str(x, "element");
         return n;
     }
 
     /** "Name (2)", "Name (3)"… not taken in the project (at most 60 characters). */
-    static String free(List<Object> theirs, String kind, String name) {
+    public static String free(List<Object> theirs, String kind, String name) {
         java.util.Set<String> taken = new java.util.HashSet<>();
         for (Object o : theirs) taken.add(nameOf(U.map(o), kind).toLowerCase(Locale.ROOT));
         for (int k = 2; ; k++) {
@@ -101,7 +47,7 @@ public final class ToProject {
     }
 
     /** One scene: what named the video's card names the project's instead. True when it changed. */
-    static boolean swap(Map<String, Object> c, String kind, Map<String, Object> from, Map<String, Object> to) {
+    public static boolean swap(Map<String, Object> c, String kind, Map<String, Object> from, Map<String, Object> to) {
         boolean changed = false;
         if (kind.equals("images")) {
             String a = U.str(from, "id"), b = U.str(to, "id");
@@ -138,7 +84,7 @@ public final class ToProject {
     }
 
     /** An image card's own picture, kept in the video's folder, moves to the project's (a Catalog picture stays). */
-    static void movePicture(Map<String, Object> reel, Map<String, Object> p, Map<String, Object> card) throws IOException {
+    public static void movePicture(Map<String, Object> reel, Map<String, Object> p, Map<String, Object> card) throws IOException {
         Path pic = Images.owned(U.str(card, "image"));
         if (pic == null || !Files.isRegularFile(pic) || !pic.startsWith(VideoDao.dir(reel).toAbsolutePath().normalize())) return;
         Path dir = new Story.Owner(null, p).dir();

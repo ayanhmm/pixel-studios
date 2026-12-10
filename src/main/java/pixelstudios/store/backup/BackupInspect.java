@@ -1,6 +1,5 @@
 package pixelstudios.store.backup;
 
-import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.store.Store;
 import pixelstudios.util.Json;
@@ -28,14 +27,14 @@ import java.util.zip.ZipFile;
  *   connections.enc    only when asked: accounts
 
 /** Looking at a backup before importing it. */
-final class BackupInspect {
+public final class BackupInspect {
     // ------------------------------------------------------------ inspect: the zip arrives, nothing changes yet
-    static Resp inspect(Req q) throws IOException {
-        if (q.upload() == null) return Resp.err(400, "Send the backup file's bytes.");
+    public static Resp inspect(Path upload) throws IOException {
+        if (upload == null) return Resp.err(400, "Send the backup file's bytes.");
         Files.createDirectories(Backup.incomingDir());
         String token = U.hex(8);
         Path kept = Backup.incomingDir().resolve(token + ".zip");
-        Files.move(q.upload(), kept, StandardCopyOption.REPLACE_EXISTING);
+        Files.move(upload, kept, StandardCopyOption.REPLACE_EXISTING);
         Map<String, Object> man;
         try (ZipFile zip = new ZipFile(kept.toFile())) {
             man = manifest(zip);
@@ -73,7 +72,7 @@ final class BackupInspect {
     }
 
     /** Waiting backups are kept for an hour. */
-    static void cleanIncoming() {
+    public static void cleanIncoming() {
         long old = System.currentTimeMillis() - 3600_000L;
         try (Stream<Path> s = Files.list(Backup.incomingDir())) {
             for (Path f : s.toList()) if (Files.getLastModifiedTime(f).toMillis() < old) Files.deleteIfExists(f);

@@ -20,7 +20,7 @@ import java.util.Map;
  */
 abstract class ImportIssues {
     final Map<String, Object> choices;
-    final List<Object> issues = new ArrayList<>();
+    public final List<Object> issues = new ArrayList<>();
     /** What this check's issue ids and places start with. */
     String prefix = "", wherePrefix = "";
 

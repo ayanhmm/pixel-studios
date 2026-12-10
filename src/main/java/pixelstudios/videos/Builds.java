@@ -1,7 +1,6 @@
 package pixelstudios.videos;
 
 import pixelstudios.store.dao.VideoDao;
-import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.store.Store;
 import pixelstudios.config.Config;
@@ -104,7 +103,7 @@ public final class Builds {
     /** POST /reels/&lt;id&gt;/build: checked now (a refusal is said at once), then put in line. */
     static Resp request(Map<String, Object> reel) { return request(reel, ""); }
     /** run: the page's Compile run (2026-12-01): one cancelled while it was getting ready can't join the line after. */
-    static Resp request(Map<String, Object> reel, String run) {
+    public static Resp request(Map<String, Object> reel, String run) {
         String rid = U.str(reel, "id");
         if (!run.isEmpty() && Progress.wasCancelled(rid, run)) return Resp.err(409, "Cancelled while getting ready: it isn't compiled.");
         String bad = check(reel);
@@ -179,28 +178,25 @@ public final class Builds {
         for (Map<String, Object> j : jobs()) if (j.get("state").equals("queued") && !"scene".equals(j.get("kind")) && !current.equals(U.str(j, "video"))) Progress.queued(U.str(j, "video"), (int) U.num(j, "position"));
     }
 
-    /** GET /builds → {jobs}; DELETE /builds/&lt;id&gt; cancels one (waiting: taken out of line; building: stopped, the old video kept). */
-    public static Resp route(Req q) {
-        List<String> p = q.parts();
-        if (p.isEmpty() || !p.get(0).equals("builds")) return null;
-        if (p.size() == 1 && q.method().equals("GET")) return Resp.ok(U.obj("jobs", new ArrayList<Object>(jobs()), "building", current, "failed", Progress.failures()));
-        if (p.size() == 3 && p.get(1).equals("failed") && q.method().equals("DELETE")) { Progress.forget(p.get(2)); return Resp.ok(U.obj("ok", true)); }   // forget a failure
-        if (p.size() == 2 && q.method().equals("DELETE")) {
-            String rid = p.get(1);
-            boolean was;
-            synchronized (Builds.class) {
-                if (current.equals(rid) && currentScene) { STOP_SCENE.add(rid); return Resp.ok(U.obj("ok", true, "was", "scene-making")); }   // (2026-12-08) stopped midway: nothing is saved
-                was = U.deleteQuietly(queued().resolve(rid + ".json"));
-                if (was && TURNS.containsKey(rid)) { positions(); return Resp.ok(U.obj("ok", true, "was", "scene")); }   // its request sees it's gone
-                if (current.equals(rid)) { cancelled = true; Process pr = process; if (pr != null) pr.destroy(); was = true; }   // (code review 2026-12-08 #48) building and queued again: both stop
-            }
-            if (!was && Progress.preparingIds().contains(rid)) { Progress.cancel(rid); return Resp.ok(U.obj("ok", true, "was", "preparing")); }   // getting ready (or stalled): its page stops at its next word
-            if (!was) return Resp.err(404, "That video isn't in the build queue.");
-            if (!current.equals(rid)) Progress.cancel(rid);
-            positions();
-            return Resp.ok(U.obj("ok", true));
+    /** The line as the page is told about it: {jobs, building, failed}. */
+    public static Map<String, Object> line() {
+        return U.obj("jobs", new ArrayList<Object>(jobs()), "building", current, "failed", Progress.failures());
+    }
+
+    /** Cancels one video's build (waiting: taken out of line; building: stopped, the old video kept). */
+    public static Resp cancel(String rid) {
+        boolean was;
+        synchronized (Builds.class) {
+            if (current.equals(rid) && currentScene) { STOP_SCENE.add(rid); return Resp.ok(U.obj("ok", true, "was", "scene-making")); }   // (2026-12-08) stopped midway: nothing is saved
+            was = U.deleteQuietly(queued().resolve(rid + ".json"));
+            if (was && TURNS.containsKey(rid)) { positions(); return Resp.ok(U.obj("ok", true, "was", "scene")); }   // its request sees it's gone
+            if (current.equals(rid)) { cancelled = true; Process pr = process; if (pr != null) pr.destroy(); was = true; }   // (code review 2026-12-08 #48) building and queued again: both stop
         }
-        return null;
+        if (!was && Progress.preparingIds().contains(rid)) { Progress.cancel(rid); return Resp.ok(U.obj("ok", true, "was", "preparing")); }   // getting ready (or stalled): its page stops at its next word
+        if (!was) return Resp.err(404, "That video isn't in the build queue.");
+        if (!current.equals(rid)) Progress.cancel(rid);
+        positions();
+        return Resp.ok(U.obj("ok", true));
     }
 
     /** Waits (outside the lock) until this video's build is no longer in line: POST …/build?wait=1. */

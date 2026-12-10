@@ -60,7 +60,7 @@ public final class Sources {
 
     /** Storage paths worked out in code: Layout.dir and Store's path methods, which only store may call. */
     private static final Pattern STORAGE = Pattern.compile("\\bLayout\\.dir\\(|\\bStore\\.(settingsPath|projectPath|layoutPath|customSitePath|siteMarksPath|"
-            + "reelDir|downloadsDir|clipPath|publishPath)\\(");
+            + "reelDir|downloadsDir|clipPath|publishPath|udRel|ud)\\(|\\bStore::udRel\\b");
 
     /** The files outside store (and its sub-packages) that do, the add-ons' included. */
     public static List<String> reachingIntoStorage() throws IOException {
@@ -68,6 +68,19 @@ public final class Sources {
         for (String path : live().keySet()) {
             if (!path.endsWith(".java") || path.startsWith("src/test/") || path.contains("/test/") || path.startsWith("src/main/java/pixelstudios/store/")) continue;
             if (STORAGE.matcher(NOT_CODE.matcher(Files.readString(Env.ROOT.resolve(path))).replaceAll(" ")).find()) out.add(path);
+        }
+        return out;
+    }
+
+    /** A method that routes a request: it takes a Req and is called route, network, or …Route. */
+    private static final Pattern ROUTE = Pattern.compile("\\bResp\\s+(route|network|\\w+Route)\\s*\\(\\s*Req\\b");
+
+    /** Core files outside web that route requests. Add-ons plug their own routes in through the addons package. */
+    public static List<String> routingOutsideWeb() throws IOException {
+        List<String> out = new ArrayList<>();
+        for (Source s : core()) {
+            if (s.folder().equals("web") || s.folder().equals("addons")) continue;
+            if (ROUTE.matcher(NOT_CODE.matcher(Files.readString(Env.ROOT.resolve(s.path()))).replaceAll(" ")).find()) out.add(s.path());
         }
         return out;
     }

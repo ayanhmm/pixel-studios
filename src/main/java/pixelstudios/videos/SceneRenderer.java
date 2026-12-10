@@ -4,7 +4,6 @@ import pixelstudios.scenes.Scenes;
 import pixelstudios.util.Probe;
 import pixelstudios.store.Records;
 import pixelstudios.util.FileTypes;
-import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.AddOns;
 import pixelstudios.ai.LocalModels;
@@ -17,9 +16,6 @@ import pixelstudios.videos.Builds;
 import pixelstudios.videos.Media;
 import pixelstudios.videos.Model;
 import pixelstudios.catalog.Videos;
-import pixelstudios.voices.VoiceMaker;
-import pixelstudios.voices.VoiceMore;
-import pixelstudios.voices.VoiceRetime;
 import pixelstudios.config.Config;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
@@ -58,7 +54,7 @@ public final class SceneRenderer {
      *  project's frame size, and the MP4 it gives back becomes the clip's video (cropped and probed like any other).
      *  Pictures it points at inside the studio (/user-data/…, /template-samples/…) are put inside the HTML first, so a
      *  renderer never needs to reach the studio. One heavy job at a time. */
-    static Resp renderClip(String rid, String cid, Map<String, Object> body) {
+    public static Resp renderClip(String rid, String cid, Map<String, Object> body) {
         Map<String, Object> reel, clip, e;
         long w, h;
         synchronized (Store.LOCK) {
@@ -206,59 +202,5 @@ public final class SceneRenderer {
         }
         m.appendTail(out);
         return out.toString();
-    }
-
-    /** The network routes: POST /local-models/&lt;id&gt;/start | stop | check | test {text?, language?, voice?}. */
-    public static Resp network(Req q) {
-        List<String> p = q.parts();
-        if (p.size() == 2 && p.get(0).equals("local-models") && p.get(1).equals("pick-folder") && q.method().equals("POST")) return LocalModels.pickFolder(q.body());
-        if (p.size() == 5 && p.get(0).equals("reels") && p.get(2).equals("clips") && p.get(4).equals("render") && q.method().equals("POST"))
-            return renderClip(p.get(1), p.get(3), q.body());
-        if (p.size() == 5 && p.get(0).equals("reels") && p.get(2).equals("clips") && p.get(4).equals("voice") && q.method().equals("POST"))
-            return VoiceMaker.make(p.get(1), p.get(3), q.body());   // the scene's voice, plain or expressive
-        if (p.size() == 6 && p.get(0).equals("reels") && p.get(2).equals("clips") && p.get(4).equals("voice") && p.get(5).equals("upload") && q.method().equals("POST")) {
-            try { return VoiceRetime.upload(p.get(1), p.get(3), q); }   // (2026-12-02) a voice from the Mac
-            catch (IOException e) { return Resp.err(502, "The voice couldn't be read: " + e.getMessage()); }
-            catch (InterruptedException e) { Thread.currentThread().interrupt(); return Resp.err(500, "Interrupted"); }
-        }
-        if (p.size() == 5 && p.get(0).equals("reels") && p.get(2).equals("clips") && p.get(4).equals("voice-more") && q.method().equals("POST")) {
-            try { return VoiceMore.set(p.get(1), p.get(3), q.body()); }   // (2026-12-08) its voice pieces after the first
-            catch (IOException e) { return Resp.err(502, "Its words couldn't be timed: " + e.getMessage()); }
-            catch (InterruptedException e) { Thread.currentThread().interrupt(); return Resp.err(500, "Interrupted"); }
-        }
-        if (p.size() == 6 && p.get(0).equals("reels") && p.get(2).equals("clips") && p.get(4).equals("voice-more") && p.get(5).equals("speak") && q.method().equals("POST")) {
-            try { return VoiceMore.speak(p.get(1), p.get(3), q.body()); }   // (2026-12-08) a voice piece's words, spoken
-            catch (IOException e) { return Resp.err(502, "Making the voice didn't work: " + e.getMessage()); }
-            catch (InterruptedException e) { Thread.currentThread().interrupt(); return Resp.err(500, "Interrupted"); }
-        }
-        if (p.size() == 6 && p.get(0).equals("reels") && p.get(2).equals("clips") && p.get(4).equals("voice") && p.get(5).equals("use-heard") && q.method().equals("POST"))
-            return VoiceRetime.useHeard(p.get(1), p.get(3), q.body());   // (2026-12-02) the narration made what its voice says
-        if (p.size() == 6 && p.get(0).equals("reels") && p.get(2).equals("clips") && p.get(4).equals("voice") && p.get(5).equals("retime") && q.method().equals("POST")) {
-            try { return VoiceRetime.retime(p.get(1), p.get(3)); }   // (2026-12-02) its words timed again
-            catch (IOException e) { return Resp.err(502, "Timing didn't work: " + e.getMessage()); }
-            catch (InterruptedException e) { Thread.currentThread().interrupt(); return Resp.err(500, "Interrupted"); }
-        }
-        try {   // (2026-12-03) the add-ons' routes (the voice studio: voice-studio/…), when they're installed
-            Resp ar = AddOns.route(q);
-            if (ar != null) return ar;
-        } catch (Exception e) { return Resp.err(500, "An add-on failed: " + e.getMessage()); }
-        if (q.parts().size() >= 1 && q.parts().get(0).equals("voice-studio") && !AddOns.has("voice-studio"))
-            return Resp.err(404, "The voice studio isn't installed. Contact the app administrator to get it.");
-        if (p.size() != 3 || !p.get(0).equals("local-models") || !q.method().equals("POST")) return null;
-        String id = p.get(1);
-        if (ModelRunner.entry(id) == null) return Resp.err(404, "No such entry.");
-        return switch (p.get(2)) {
-            case "start" -> { String bad = ModelRunner.ensure(id); yield bad == null ? Resp.ok(LocalModels.out(ModelRunner.entry(id))) : Resp.err(502, bad); }
-            case "stop" -> { String bad = ModelRunner.stop(id); yield bad == null ? Resp.ok(LocalModels.out(ModelRunner.entry(id))) : Resp.err(400, bad); }
-            case "check" -> {
-                Map<String, Object> e = ModelRunner.entry(id);
-                boolean up = ModelRunner.healthy(e);
-                if (up) { LocalModels.RUNNING.putIfAbsent(id, new LocalModels.Run(null, System.currentTimeMillis(), new long[]{System.currentTimeMillis()})); ModelRunner.setStatus(id, "running", null); }
-                else if (LocalModels.RUNNING.get(id) == null || LocalModels.RUNNING.get(id).process() == null) { LocalModels.RUNNING.remove(id); ModelRunner.setStatus(id, "stopped", null); }
-                yield Resp.ok(LocalModels.out(e));
-            }
-            case "test" -> ModelTests.test(id, q.body());
-            default -> null;
-        };
     }
 }

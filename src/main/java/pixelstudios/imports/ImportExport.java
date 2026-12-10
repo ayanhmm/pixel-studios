@@ -14,10 +14,10 @@ import java.util.List;
 import java.util.Map;
 
 /** A video as one JSON document. */
-final class ImportExport {
+public final class ImportExport {
     // ------------------------------------------------------------ export
 
-    static Map<String, Object> export(Map<String, Object> reel) {
+    public static Map<String, Object> export(Map<String, Object> reel) {
         Map<String, Object> d = U.obj("format", Import.FORMAT, "version", (long) Import.VERSION, "exported", U.stamp(), "title", U.str(reel, "title"), "script", U.str(reel, "script"));
         Map<String, Object> setup = new LinkedHashMap<>();
         for (String k : Import.SETUP) if (reel.get(k) != null && !"".equals(reel.get(k)))

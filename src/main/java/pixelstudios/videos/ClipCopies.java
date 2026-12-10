@@ -17,7 +17,7 @@ public final class ClipCopies {
 
     /** Marked by hand: {posted: true, url?} (it was posted another way) or {posted: false} (it isn't up). Needs no add-on;
      *  uploading, scheduling and the rest of publishing are the publishing add-on's routes. */
-    static Resp mark(Req q, Map<String, Object> reel, String platform, String account) {
+    public static Resp mark(Req q, Map<String, Object> reel, String platform, String account) {
         Map<String, Object> body = q.body();
         if (Accounts.get(platform, account) == null) return Resp.err(404, "No such " + Accounts.name(platform) + " account.");
         if (!(body.get("posted") instanceof Boolean on)) return Resp.err(400, "posted is true or false");
@@ -38,7 +38,7 @@ public final class ClipCopies {
      *  layers, morphs, variants, SFX, elements, background, voice pick, words, watermark choice. */
     static final List<String> NOT_COPIED = List.of("id", "status", "original", "error", "source_name", "source_site", "rendered", "rendering",
             "duration", "width", "height", "edit", "crop", "voice", "voice_remake", "voice_missing", "sfx_times", "voice_times", "camera_note", "waiting_since", "_v", "_at");
-    static Map<String, Object> duplicate(Map<String, Object> clip) {
+    public static Map<String, Object> duplicate(Map<String, Object> clip) {
         @SuppressWarnings("unchecked") Map<String, Object> copy = (Map<String, Object>) Json.parse(Json.write(clip));
         NOT_COPIED.forEach(copy::remove);
         Map<String, Object> out = Scenes.newClip(U.str(copy, "prompt"));
@@ -47,7 +47,7 @@ public final class ClipCopies {
         out.put("name", n.isBlank() ? "" : U.head(n + " (copy)", Scenes.MAX_NAME));
         return out;
     }
-    static void markManual(Map<String, Object> clip, String name) {
+    public static void markManual(Map<String, Object> clip, String name) {
         clip.put("source_name", name);
         clip.put("source_site", "");
         clip.put("source_url", "");

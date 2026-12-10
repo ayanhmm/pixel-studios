@@ -37,7 +37,7 @@ public final class GenerateRun {
     static final String UA = "PixelStudios/1.0 (local video studio app)";
     private static final HttpClient CLIENT = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).connectTimeout(Duration.ofSeconds(20)).build();
     record Cand(String name, Path file, Map<String, Object> ref) {}
-    static Resp run(Map<String, Object> owner, boolean isReel, Map<String, Object> card, String key, Map<String, Object> spec, List<Path> temps) throws IOException, InterruptedException {
+    public static Resp run(Map<String, Object> owner, boolean isReel, Map<String, Object> card, String key, Map<String, Object> spec, List<Path> temps) throws IOException, InterruptedException {
         String usedSig = Generate.sig(spec);   // (code review 2026-12-02 #14) what it's made from: these settings, even if the card changes meanwhile
         String prompt = U.str(spec, "prompt"), via = U.str(spec, "via"), med = Generate.medium(key);
         Map<String, Object> gen = Generate.generator(via);

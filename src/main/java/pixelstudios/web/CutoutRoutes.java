@@ -1,0 +1,26 @@
+package pixelstudios.web;
+
+import pixelstudios.ai.api.CutoutService;
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.util.U;
+import java.io.IOException;
+import java.util.List;
+
+/** Remove background: {@code POST /images/<id>/cutout[/upload|/cancel]}. Outside the lock. */
+public final class CutoutRoutes {
+    /** Set by app.Main. */
+    public static CutoutService service;
+
+    static Resp route(Req q) throws IOException {
+        List<String> p = q.parts();
+        if (p.size() < 3 || p.size() > 4 || !p.get(0).equals("images") || !p.get(2).equals("cutout") || !q.method().equals("POST")) return null;
+        String id = p.get(1), action = p.size() == 4 ? p.get(3) : "";
+        return switch (action) {
+            case "cancel" -> service.cancel(id);
+            case "upload" -> service.upload(id, q.upload(), q.filename(), q.query().get("via"));
+            case "" -> service.remove(id, U.str(q.body(), "via"));
+            default -> service.refusal(id);   // a missing picture is said so; anything else isn't a route here
+        };
+    }
+}

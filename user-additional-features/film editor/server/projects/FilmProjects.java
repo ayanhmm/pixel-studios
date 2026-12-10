@@ -1,5 +1,6 @@
 package pixelstudios.addons.filmeditor.projects;
 
+import pixelstudios.store.dao.UserData;
 import pixelstudios.util.Probe;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.filmeditor.FilmEditor;
@@ -118,7 +119,7 @@ public final class FilmProjects {
         finally { FilmEditor.PROGRESS.remove(key); }
         Files.move(tmp, out, StandardCopyOption.REPLACE_EXISTING);
         if (U.truthy(body, "reveal")) U.run("open", "-R", out.toString());
-        return Resp.ok(warned(U.obj("file", Store.udRel(out), "url", FilmEditor.url(out), "duration", Probe.duration(out)), FilmExportJob.leftOut(doc, srcs)));
+        return Resp.ok(warned(U.obj("file", UserData.relative(out), "url", FilmEditor.url(out), "duration", Probe.duration(out)), FilmExportJob.leftOut(doc, srcs)));
     }
 
     public static Map<String, Object> warned(Map<String, Object> answer, String warning) { if (warning != null) answer.put("warning", warning); return answer; }

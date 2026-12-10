@@ -1,5 +1,6 @@
 package pixelstudios.addons.autopilot.tools;
 
+import pixelstudios.store.dao.UserData;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.autopilot.ApChat;
@@ -107,9 +108,9 @@ public final class ApRouteTools {
             synchronized (Store.LOCK) {
                 Map<String, Object> im = Store.IMAGES.get(fileOf);
                 if (im == null) return Out.err("No Catalog picture " + U.cut(fileOf, 40) + ".");
-                src = Store.ud().resolve(U.str(im, "file")).normalize();
+                src = UserData.root().resolve(U.str(im, "file")).normalize();
             }
-            if (!src.startsWith(Store.ud()) || !Files.isRegularFile(src)) return Out.err("That picture's file is missing.");
+            if (!src.startsWith(UserData.root()) || !Files.isRegularFile(src)) return Out.err("That picture's file is missing.");
             Path tmp = Files.createTempFile("ap-upload-", ".part");
             try {
                 Files.copy(src, tmp, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
@@ -176,8 +177,8 @@ public final class ApRouteTools {
             }
         }
         if (!file.toLowerCase(java.util.Locale.ROOT).endsWith(".svg")) return Out.err("“" + name + "” isn't an SVG drawing.");
-        Path f = Store.ud().resolve(file).normalize();
-        if (!f.startsWith(Store.ud()) || !Files.isRegularFile(f)) return Out.err("Its file is missing.");
+        Path f = UserData.root().resolve(file).normalize();
+        if (!f.startsWith(UserData.root()) || !Files.isRegularFile(f)) return Out.err("Its file is missing.");
         return Out.ok(part(Files.readString(f), a));
     }
 

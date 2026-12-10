@@ -12,6 +12,7 @@ Only these classes (and `store` itself) know the folders and file names under `u
 - `IdeaDao`: ideas.
 - `ModelDao`: models on this Mac.
 - `SettingsDao`: the studio's settings.
+- `UserData`: the user-data folder, and paths written from it.
 - `AddOnDao`: an add-on's own folder.
 - `BinDao`: what is in Recently deleted, and where it goes back to.
 

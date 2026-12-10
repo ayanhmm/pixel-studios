@@ -1,5 +1,6 @@
 package pixelstudios.videos;
 
+import pixelstudios.store.dao.UserData;
 import pixelstudios.store.dao.VideoDao;
 import pixelstudios.util.Probe;
 import pixelstudios.addons.AddOns;
@@ -188,11 +189,11 @@ public final class Builder {
                 for (var e : fv.entrySet()) {
                     Path dst = plan.dir().resolve("final--" + e.getKey() + ".mp4");
                     Files.move((Path) e.getValue(), dst, StandardCopyOption.REPLACE_EXISTING);
-                    versions.put(e.getKey(), U.obj("file", Store.udRel(dst), "built", U.stamp(), "duration", Probe.duration(dst)));
+                    versions.put(e.getKey(), U.obj("file", UserData.relative(dst), "built", U.stamp(), "duration", Probe.duration(dst)));
                 }
                 for (String old : U.map(reel.get("final_versions")).keySet())   // formats removed from the project: their files go
                     if (!versions.containsKey(old)) Files.deleteIfExists(plan.dir().resolve("final--" + old + ".mp4"));
-                reel.put("final", Store.udRel(fin));
+                reel.put("final", UserData.relative(fin));
                 reel.put("final_duration", Probe.duration(fin));
                 reel.put("final_built", U.stamp());
                 reel.put("final_stale", changed);   // edited while it built: this build is out of date

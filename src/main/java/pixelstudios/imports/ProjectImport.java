@@ -1,13 +1,11 @@
 package pixelstudios.imports;
 
 import pixelstudios.http.Internal;
-import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.ai.Generate;
 import pixelstudios.catalog.Story;
 import pixelstudios.projects.validation.ProjectValidator;
 import pixelstudios.store.Store;
-import pixelstudios.util.Json;
 import pixelstudios.util.U;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -27,27 +25,13 @@ import java.util.Map;
 public final class ProjectImport {
     private ProjectImport() {}
 
-    static final String FORMAT = "pixel-studios-project";
+    public static final String FORMAT = "pixel-studios-project";
     static final List<String> TOP = List.of("format", "version", "exported", "project", "images", "videos");
-
-    /** POST /projects/import: the check (or the import) of one document; null for any other request. */
-    public static Resp route(Req q) {
-        if (!q.is("POST", "projects", "import")) return null;
-        Map<String, Object> body = q.body();
-        Object doc = body.get("doc");
-        if (doc instanceof String str) {
-            if (str.length() > Import.MAX_CHARS * 4) return Resp.err(400, "That's too long to be a project (over 8 MB).");
-            try { doc = Json.parse(str); } catch (RuntimeException e) { return Resp.err(400, "That isn't JSON: " + e.getMessage()); }
-        }
-        if (!(doc instanceof Map<?, ?> dm)) return Resp.err(400, "doc must be a JSON object: a project (see the format: /project-format.json)");
-        try { return new Run(U.map(dm), U.map(body.get("choices")), Boolean.TRUE.equals(body.get("apply"))).go(); }
-        catch (IOException e) { return Resp.err(500, "The project couldn't be made: " + e.getMessage()); }
-    }
 
     /** One check (and, with apply, one import) of a project document. {@link #go()}: the header, the project's
      *  settings ({@link #projectBody}), its common images, its videos (each checked by an {@link Import.Run} against
      *  the project-to-be), then (importing) {@link #make}. */
-    static final class Run extends ImportIssues {
+    public static final class Run extends ImportIssues {
         final Map<String, Object> doc;
         final boolean apply;
         final Map<String, Object> summary = new LinkedHashMap<>();
@@ -58,9 +42,9 @@ public final class ProjectImport {
         /** (code review 2026-12-08 #48) each kept video's place in the document's list (a left-out entry shifts nothing). */
         final List<Integer> videoAt = new ArrayList<>();
 
-        Run(Map<String, Object> doc, Map<String, Object> choices, boolean apply) { super(choices); this.doc = doc; this.apply = apply; }
+        public Run(Map<String, Object> doc, Map<String, Object> choices, boolean apply) { super(choices); this.doc = doc; this.apply = apply; }
 
-        Resp go() throws IOException {
+        public Resp go() throws IOException {
             Resp wrong = checkHeader();
             if (wrong != null) return wrong;
             Map<String, Object> pin = doc.get("project") instanceof Map<?, ?> m ? U.map(m) : null;

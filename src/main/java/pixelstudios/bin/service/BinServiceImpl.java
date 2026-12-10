@@ -1,5 +1,6 @@
 package pixelstudios.bin.service;
 
+import pixelstudios.store.dao.UserData;
 import pixelstudios.bin.api.BinService;
 import pixelstudios.config.Config;
 import pixelstudios.http.Resp;
@@ -20,7 +21,7 @@ import java.util.Map;
 public final class BinServiceImpl implements BinService {
     @Override public Resp list() {
         List<Map<String, Object>> xs = Bin.items();
-        return Resp.ok(U.obj("items", new ArrayList<Object>(xs), "bytes", xs.stream().mapToLong(x -> (long) U.num(x, "bytes")).sum(), "folder", Store.udRel(Bin.dir())));
+        return Resp.ok(U.obj("items", new ArrayList<Object>(xs), "bytes", xs.stream().mapToLong(x -> (long) U.num(x, "bytes")).sum(), "folder", UserData.relative(Bin.dir())));
     }
 
     @Override public Resp restore(List<Object> ids) { return each(ids, true); }

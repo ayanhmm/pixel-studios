@@ -1,11 +1,8 @@
 package pixelstudios.ai;
 
 import pixelstudios.store.dao.ModelDao;
-import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
-import pixelstudios.store.Bin;
 import pixelstudios.store.Store;
-import pixelstudios.store.StoreChanges;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.store.StoreLoader;
 import pixelstudios.config.Config;
@@ -59,7 +56,7 @@ public final class LocalModels {
 
     static Path dir() { return ModelDao.dir(); }
     static Path modelsDir() { return Config.UD.resolve("models"); }
-    static Path path(String id) { return dir().resolve(id + ".json"); }
+    public static Path path(String id) { return dir().resolve(id + ".json"); }
     static Path logPath(String id) { return dir().resolve("logs").resolve(id + ".log"); }
     public static Path testsDir() { return dir().resolve("tests"); }
 
@@ -106,7 +103,7 @@ public final class LocalModels {
 
     // ------------------------------------------------------------ pixel-host.json
     /** A model folder's pixel-host.json, as the fields of an entry (to fill the Add form). */
-    static Resp readFolder(Map<String, Object> body) {
+    public static Resp readFolder(Map<String, Object> body) {
         Path f = folderOf(U.str(body, "folder"));
         if (f == null) return Resp.err(400, "Say which folder.");
         if (!Files.isDirectory(f)) return Resp.err(400, "There's no folder at " + f + ".");
@@ -119,7 +116,7 @@ public final class LocalModels {
     }
 
     // ------------------------------------------------------------ saving
-    static String error(Map<String, Object> e, String id) {
+    public static String error(Map<String, Object> e, String id) {
         String name = U.str(e, "name").strip();
         if (name.isEmpty() || name.length() > 60) return "Give it a name of at most 60 characters.";
         if (!ROLES.contains(U.str(e, "role"))) return "role must be one of " + ROLES + ".";
@@ -138,58 +135,6 @@ public final class LocalModels {
         if (U.num(e, "idle_minutes") < 0 || U.num(e, "idle_minutes") > 1440) return "idle_minutes is 0 (never) to 1440.";
         if (U.num(e, "start_timeout") < 5 || U.num(e, "start_timeout") > 900) return "start_timeout is 5 to 900 seconds.";
         if (U.str(e, "note").length() > 500) return "The note is at most 500 characters.";
-        return null;
-    }
-
-    /** POST /local-models {id?, name, role, type, folder?, port, start?, health?, page_path?, idle_minutes?,
-     *  start_timeout?, languages?, voices?, note?}; DELETE /local-models/&lt;id&gt;; POST /local-models/read-folder {folder}. */
-    public static Resp route(Req q) {
-        List<String> p = q.parts();
-        if (p.isEmpty() || !p.get(0).equals("local-models")) return null;
-        Map<String, Object> body = q.body();
-        if (q.is("POST", "local-models", "read-folder")) return readFolder(body);
-        if (p.size() == 3 && p.get(2).equals("log") && q.method().equals("GET")) {   // the last lines its host printed
-            if (!ALL.containsKey(p.get(1))) return Resp.err(404, "No such entry.");
-            return Resp.ok(U.obj("log", ModelRunner.logTail(p.get(1), 200)));
-        }
-        if (p.size() == 1 && q.method().equals("POST")) {
-            String id = U.str(body, "id");
-            Map<String, Object> was = id.isEmpty() ? null : ALL.get(id);
-            if (!id.isEmpty() && was == null) return Resp.err(404, "No such entry.");
-            Map<String, Object> e = new LinkedHashMap<>(was == null ? U.obj("type", "service", "health", "/health", "page_path", "/", "idle_minutes", 10L, "start_timeout", 120L,
-                    "folder", "", "start", "", "note", "", "languages", List.of(), "voices", List.of()) : was);
-            for (String k : List.of("name", "role", "type", "folder", "port", "start", "health", "page_path", "idle_minutes", "start_timeout", "note"))
-                if (body.containsKey(k)) e.put(k, body.get(k) instanceof String s ? s.strip() : body.get(k));
-            if (body.containsKey("media")) {   // a scorer or remover: which media it works on (pictures when not said)
-                List<Object> media = Config.mediaList(body.get("media"));
-                if (media == null) return Resp.err(400, "media must be image, video or audio (or a list of them).");
-                if (media.isEmpty()) e.remove("media"); else e.put("media", media);
-            }
-            for (String k : List.of("languages", "voices")) if (body.containsKey(k)) {
-                List<Object> xs = new ArrayList<>();
-                for (Object o : body.get(k) instanceof String s ? List.of((Object[]) s.split(",")) : U.list(body.get(k))) { String v = String.valueOf(o).strip(); if (!v.isEmpty()) xs.add(v); }
-                e.put(k, xs);
-            }
-            e.put("show_in", defaultSection(U.str(e, "role")));   // the role decides Connections section
-            if (was != null && !U.str(was, "role").equals(U.str(e, "role")) && usedBy(id) != null)
-                return Resp.err(400, "The project “" + usedBy(id) + "” makes its videos with this, so its role can't change. Change that project's site first.");
-            String bad = error(e, id);
-            if (bad != null) return Resp.err(400, bad);
-            if (was == null) { e.put("id", U.newId("lm")); e.put("created", U.stamp()); }
-            ALL.put(U.str(e, "id"), e);
-            StoreFiles.writeJson(path(U.str(e, "id")), e);
-            return Resp.ok(out(e));
-        }
-        if (p.size() == 2 && q.method().equals("DELETE")) {
-            Map<String, Object> e = ALL.get(p.get(1));
-            if (e == null) return Resp.err(404, "No such entry.");
-            if (usedBy(p.get(1)) != null) return Resp.err(400, "The project “" + usedBy(p.get(1)) + "” makes its videos with this. Change that project's site first.");
-            ModelRunner.stop(p.get(1));
-            ALL.remove(p.get(1));
-            Bin.put("local-model", U.str(e, "name"), List.of(path(p.get(1))), U.obj("id", p.get(1)));   // into Recently deleted (2026-12-02)
-            StoreChanges.touch(path(p.get(1)));
-            return Resp.ok(U.obj("ok", true));   // its model folder is the owner's: left as it is
-        }
         return null;
     }
 
@@ -213,7 +158,7 @@ public final class LocalModels {
     }
 
     /** The project that uses this entry as its site, if any. */
-    static String usedBy(String id) {
+    public static String usedBy(String id) {
         for (Map<String, Object> p : Store.PROJECTS.values()) if (U.str(p, "site").equals(id)) return U.str(p, "name");
         return null;
     }
@@ -245,7 +190,7 @@ public final class LocalModels {
     }
 
     /** Connections section a role is shown in: voices and music in Audio, word timing in Captions, image makers in Images, scorers in Scoring, the rest in Video. */
-    static String defaultSection(String role) {
+    public static String defaultSection(String role) {
         return switch (role) { case "voice", "music" -> "audio"; case "timing" -> "captions"; case "image" -> "images"; case "score" -> "scoring"; case "cutout" -> "background-removal"; case "render" -> "render"; default -> "video"; };
     }
 }

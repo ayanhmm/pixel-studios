@@ -1,7 +1,5 @@
 package pixelstudios.instructions;
 
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
 import pixelstudios.catalog.CardLibrary;
 import pixelstudios.store.Store;
 import pixelstudios.util.U;
@@ -42,14 +40,14 @@ public final class Instructions {
     public static Path textPath() { return LIB.dir().getParent().resolve("user-instructions.md"); }
     /** A project's own instructions (cards with project = its id), as Markdown beside the owner's: work/project-instructions/<id>.md. */
     static Path projectDir() { return LIB.dir().getParent().resolve("project-instructions"); }
-    static Path projectTextPath(String pid) { return projectDir().resolve(pid + ".md"); }
+    public static Path projectTextPath(String pid) { return projectDir().resolve(pid + ".md"); }
 
     public static void load() { LIB.load(); }
     public static List<String> topics() { return LIB.folders(); }
     public static List<Object> list() { return LIB.list(); }
 
     /** The cards that are on, as Markdown (what an agent reads). */
-    static String enabledText() {
+    public static String enabledText() {
         StringBuilder sb = new StringBuilder("# User's instructions\n\nThe owner's own rules for AI agents working with Pixel Studios (Concepts → User's instructions). Follow every one below")
                 .append(" when you write scripts, set up projects or make videos. They come before the defaults in the agents guide (user-additional-features/agent autopilot/agents/main.md), but never above its safety rules (credentials, posting, deleting, git). Only the cards that are on are listed; the studio keeps this file up to date.")
                 .append(" A project can have rules of its own too: when you work on a project or its videos, also read project-instructions/<project id>.md beside this file (if it's there); for that project it wins where the two differ.\n");
@@ -95,19 +93,4 @@ public final class Instructions {
         } catch (IOException e) { System.err.println("Couldn't tidy project-instructions/: " + e.getMessage()); }
     }
 
-    public static Resp route(Req q) {
-        List<String> p = q.parts();
-        if (p.isEmpty() || !p.get(0).equals("instructions")) return null;
-        if (p.size() == 1 && q.method().equals("GET")) {
-            String pid = q.query().getOrDefault("project", "");   // ?project=<id>: that project's own, as an agent reads them
-            if (!pid.isEmpty()) {
-                if (!Store.PROJECTS.containsKey(pid)) return Resp.err(404, "No such project.");
-                List<Object> mine = new java.util.ArrayList<>();
-                for (Object o : list()) if (U.str(U.map(o), "project").equals(pid)) mine.add(o);
-                return Resp.ok(U.obj("instructions", mine, "enabled_text", projectText(pid), "file", Store.udRel(projectTextPath(pid)), "owner_file", Store.udRel(textPath())));
-            }
-            return Resp.ok(U.obj("instructions", list(), "topics", topics(), "enabled_text", enabledText(), "file", Store.udRel(textPath())));
-        }
-        return LIB.route(q);
-    }
 }

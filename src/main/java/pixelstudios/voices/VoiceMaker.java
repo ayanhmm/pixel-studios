@@ -1,5 +1,6 @@
 package pixelstudios.voices;
 
+import pixelstudios.store.dao.UserData;
 import pixelstudios.util.Probe;
 import pixelstudios.store.Records;
 import pixelstudios.http.Resp;
@@ -142,12 +143,12 @@ public final class VoiceMaker {
                 String name = VoiceLines.cut(title, 50) + " · scene " + index + " voice";
                 Path dst = MediaStore.freeFile(Library.audioDir().resolve("files"), name, ".wav");
                 Files.move(joined, dst);
-                Map<String, Object> a = U.obj("id", U.newId("aud"), "name", name, "kind", "voice", "file", Store.udRel(dst), "duration", dur,
+                Map<String, Object> a = U.obj("id", U.newId("aud"), "name", name, "kind", "voice", "file", UserData.relative(dst), "duration", dur,
                         "created", U.stamp(), "note", (expressive ? "Expressive voice" : "Voice") + " made by " + U.str(e, "name") + (voice.isBlank() ? "" : " (" + voice + ")"),
                         "reel", rid, "clip", cid, "scene", (long) index, "tags", new ArrayList<Object>(List.of("generated voice")));
                 Store.AUDIO.put(U.str(a, "id"), a);
                 MediaStore.saveAudio(a);
-                Map<String, Object> v = U.obj("audio", U.str(a, "id"), "file", Store.udRel(dst), "duration", dur, "style", expressive ? "expressive" : "plain",
+                Map<String, Object> v = U.obj("audio", U.str(a, "id"), "file", UserData.relative(dst), "duration", dur, "style", expressive ? "expressive" : "plain",
                         "model", U.str(e, "id"), "voice", voice, "language", lang, "lines", (long) pcs.size(), "made", U.stamp(), "voice_name", U.str(body, "_voice_name"));
                 if (words != null && !words.isEmpty()) v.put("words", words);
                 v.put("said", saidThen);   // what it said, so Compile can tell when the scene's words changed since

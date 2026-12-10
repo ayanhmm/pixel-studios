@@ -1,18 +1,14 @@
 package pixelstudios.videos;
 
+import pixelstudios.store.dao.UserData;
 import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.store.Records;
 import pixelstudios.util.FileTypes;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.catalog.Images;
-import pixelstudios.catalog.Library;
-import pixelstudios.catalog.MediaDetails;
-import pixelstudios.catalog.MediaStore;
 import pixelstudios.store.Bin;
 import pixelstudios.store.Store;
-import pixelstudios.store.StoreChanges;
-import pixelstudios.store.StoreFiles;
 import pixelstudios.store.StoreSaves;
 import pixelstudios.config.Config;
 import pixelstudios.util.Fonts;
@@ -43,7 +39,7 @@ public final class Extras {
 
     /** A new picture for the video's thumbnail (a new file each time; nothing is renamed). The old one goes to Recently
      *  deleted (code review 2026-12-08 #7, #8: it may be the owner's upload); returns that item's id, or null. */
-    static String setThumb(Map<String, Object> reel, String file, String kind, Object at) {
+    public static String setThumb(Map<String, Object> reel, String file, String kind, Object at) {
         Map<String, Object> t = U.obj("file", file, "kind", kind, "made", U.stamp());
         if (at != null) t.put("at", at);
         return setThumb(reel, t);
@@ -65,16 +61,16 @@ public final class Extras {
     }
 
     /** One frame of the finished video, at `t` seconds, as a picture at most 1280 px on its longest side. */
-    static String frame(Map<String, Object> reel, double t) throws IOException {
+    public static String frame(Map<String, Object> reel, double t) throws IOException {
         Path out = newThumbPath(reel);
         U.Run r = U.run(List.of("ffmpeg", "-y", "-v", "error", "-ss", String.format(Locale.ROOT, "%.2f", Math.max(0, t)), "-i",
                 Config.UD.resolve(U.str(reel, "final")).toString(), "-frames:v", "1", "-vf", "scale='if(gt(iw,ih),1280,-2)':'if(gt(iw,ih),-2,1280)'", "-q:v", "3", out.toString()), null);   // longest side 1280 px (YouTube's limit is 2 MB)
         if (r.code() != 0 || !Files.exists(out)) throw new IOException(r.err().isEmpty() ? "couldn't take that frame" : U.tail(r.err(), 300));
-        return Store.udRel(out);
+        return UserData.relative(out);
     }
 
     /** The project's thumbnail template with this video's title written over it (1280x720). */
-    static String fromTemplate(Map<String, Object> reel, Map<String, Object> project) throws IOException {
+    public static String fromTemplate(Map<String, Object> reel, Map<String, Object> project) throws IOException {
         Map<String, Object> tpl = U.map(project.get("yt_thumb"));
         Path img = Config.UD.resolve(U.str(tpl, "image"));
         if (!U.truthy(tpl, "image") || !Files.isRegularFile(img)) throw new IOException("This project has no thumbnail template yet.");
@@ -93,7 +89,7 @@ public final class Extras {
         } finally {
             Files.deleteIfExists(text);
         }
-        return Store.udRel(out);
+        return UserData.relative(out);
     }
 
     /** Break a title into lines of about `width` characters (at most 3 lines). */
@@ -147,55 +143,6 @@ public final class Extras {
         }
     }
 
-    /** /reels/&lt;id&gt;/thumbnail: POST {frame: seconds} or {project: true}; POST …/thumbnail/upload (raw picture); DELETE. Under the lock. */
-    public static Resp thumbRoute(Req q, Map<String, Object> reel, List<String> sub) throws IOException {
-        if (sub.isEmpty() || !sub.get(0).equals("thumbnail")) return null;
-        Map<String, Object> body = q.body();
-        if (q.method().equals("DELETE") && sub.size() == 1) {
-            Images.delete(U.str(U.map(reel.get("thumb")), "file"));
-            reel.remove("thumb");
-            StoreSaves.saveReel(reel);
-            return Resp.ok(Model.reelOut(reel));
-        }
-        if (!q.method().equals("POST")) return null;
-        if (sub.size() == 2 && sub.get(1).equals("upload")) {
-            if (q.upload() == null || !Images.EXT.contains(FileTypes.ext(Path.of(q.filename())))) return Resp.err(400, "Choose a picture (JPEG or PNG).");
-            String was = setThumb(reel, Images.save(q.upload(), q.filename(), "thumbs", U.str(reel, "title"), 1280), "upload", null);
-            return Resp.ok(thumbOut(reel, was));
-        }
-        if (sub.size() == 2 && sub.get(1).equals("keep")) {   // keep the thumbnail in Catalog → Images for later
-            Map<String, Object> t = U.map(reel.get("thumb"));
-            if (!U.truthy(t, "file")) return Resp.err(400, "There's no thumbnail to keep.");
-            Map<String, Object> e = MediaStore.keepImage(Config.UD.resolve(U.str(t, "file")), "Thumbnail: " + U.str(reel, "title"), "thumbnail");
-            return Resp.ok(Library.imageOut(e));
-        }
-        if (sub.size() != 1) return null;
-        String was;
-        try {
-            if (U.truthy(body, "image")) {   // a picture from Catalog → Images (a copy, sized for YouTube)
-                Map<String, Object> img = Store.IMAGES.get(U.str(body, "image"));
-                if (img == null) return Resp.err(404, "That picture isn't in Catalog → Images.");
-                was = setThumb(reel, Images.save(Config.UD.resolve(U.str(img, "file")), U.str(img, "file"), "thumbs", U.str(reel, "title"), 1280), "image", null);
-            }
-            else if (U.truthy(body, "project")) was = setThumb(reel, fromTemplate(reel, Records.project(reel)), "project", null);
-            else if (body.get("frame") instanceof Number) {
-                if (!U.truthy(reel, "final")) return Resp.err(400, "Build the video first, then pick a frame from it.");
-                double t = Math.min(U.num(body, "frame"), Math.max(0, U.num(reel, "final_duration") - 0.05));
-                was = setThumb(reel, frame(reel, t), "frame", U.round3(t));
-            } else return Resp.err(400, "Send {frame: seconds} or {project: true}.");
-        } catch (IOException e) {
-            return Resp.err(400, e.getMessage());
-        }
-        return Resp.ok(thumbOut(reel, was));
-    }
-
-    /** The video, and (code review 2026-12-08 #8) the Recently deleted item holding the thumbnail it replaced, for undo. */
-    private static Map<String, Object> thumbOut(Map<String, Object> reel, String was) {
-        Map<String, Object> o = new java.util.LinkedHashMap<>(Model.reelOut(reel));
-        if (was != null) o.put("thumb_was", was);
-        return o;
-    }
-
     /** /projects/&lt;id&gt;/thumbnail: POST raw picture (the template), DELETE. Under the lock. */
     public static Resp projectThumb(Req q, Map<String, Object> p) throws IOException {
         Map<String, Object> before = Json.copy(p);   // its existing videos keep the template they had
@@ -226,38 +173,4 @@ public final class Extras {
         return out;
     }
 
-    public static Resp libraryRoute(Req q) throws IOException {
-        List<String> parts = q.parts();
-        if (parts.isEmpty() || !parts.get(0).equals("library")) return null;
-        Map<String, Object> body = q.body();
-        if (q.is("POST", "library")) {
-            String id = U.str(body, "id");
-            Map<String, Object> x = id.isEmpty() ? null : Store.LIBRARY.get(id);
-            String kind = body.containsKey("kind") ? U.str(body, "kind") : x == null ? "caption" : U.str(x, "kind");
-            if (!List.of("caption", "hashtags").contains(kind)) return Resp.err(400, "kind must be 'caption' or 'hashtags'.");
-            String name = body.containsKey("name") ? U.str(body, "name").strip() : U.str(x, "name");
-            String text = body.containsKey("text") ? U.str(body, "text").strip() : U.str(x, "text");
-            if (name.isEmpty() || name.length() > 60) return Resp.err(400, "Give it a name (at most 60 characters).");
-            if (text.isEmpty() || text.length() > 2200) return Resp.err(400, "Its text must be 1 to 2,200 characters (Instagram's caption limit).");
-            List<Object> tags = body.containsKey("tags") ? MediaDetails.tags(body.get("tags")) : new ArrayList<>(U.list(x == null ? null : x.get("tags")));   // (2026-12-01) like other cards
-            if (tags == null) return Resp.err(400, "At most " + MediaDetails.MAX_TAGS + " tags, each at most " + MediaDetails.MAX_TAG_LEN + " characters.");
-            if (x == null) x = U.obj("id", U.newId("lib"), "created", U.stamp());
-            if (tags.isEmpty()) x.remove("tags"); else x.put("tags", tags);
-            x.put("kind", kind);
-            x.put("name", name);
-            x.put("text", text);
-            if (body.containsKey("demo")) { if (U.truthy(body, "demo")) x.put("demo", true); else x.remove("demo"); }   // an example the studio started with
-            Store.LIBRARY.put(U.str(x, "id"), x);
-            StoreFiles.writeJson(libDir().resolve(U.str(x, "id") + ".json"), x);
-            return Resp.ok(x);
-        }
-        if (q.method().equals("DELETE") && parts.size() == 2) {
-            Map<String, Object> x = Store.LIBRARY.remove(parts.get(1));
-            if (x == null) return Resp.err(404, "Not in the library.");
-            Bin.put("library", U.str(x, "name"), List.of(libDir().resolve(parts.get(1) + ".json")), U.obj("id", parts.get(1)));   // into Recently deleted (2026-12-02)
-            StoreChanges.touch(libDir().resolve(parts.get(1) + ".json"));
-            return Resp.ok(U.obj("ok", true));
-        }
-        return null;
-    }
 }

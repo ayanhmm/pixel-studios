@@ -49,9 +49,9 @@ import javax.crypto.Cipher;
  *   connections.enc    only when asked: accounts
 
 /** Importing a backup. */
-final class BackupRestore {
+public final class BackupRestore {
     // ------------------------------------------------------------ import: add what isn't here, never replace anything
-    static Resp restore(Map<String, Object> body) throws IOException {
+    public static Resp restore(Map<String, Object> body) throws IOException {
         String token = U.str(body, "token");
         Path kept = Backup.incomingDir().resolve(token + ".zip");
         if (!token.matches("[0-9a-f]{16}") || !Files.isRegularFile(kept))

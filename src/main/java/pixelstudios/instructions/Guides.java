@@ -1,9 +1,6 @@
 package pixelstudios.instructions;
 
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
 import pixelstudios.catalog.CardLibrary;
-import pixelstudios.store.Store;
 import pixelstudios.util.U;
 import java.nio.file.Path;
 import java.util.List;
@@ -24,7 +21,7 @@ public final class Guides {
     private Guides() {}
 
     static final List<String> GROUPS = List.of("Characters & rigs", "Animals & things", "Places & scenes", "Movement & timing", "Other");
-    static final CardLibrary LIB = new CardLibrary("guides", "gd", "group", "topics", "topic", GROUPS, List.of("title", "text", "group", "when", "by"),
+    public static final CardLibrary LIB = new CardLibrary("guides", "gd", "group", "topics", "topic", GROUPS, List.of("title", "text", "group", "when", "by"),
             0, "the guide", true, "guide", "sample-guides.md", U.obj("group", "Other", "by", "you"));
     static {
         LIB.changed = Guides::writeText;
@@ -32,7 +29,7 @@ public final class Guides {
     }
     static final Map<String, Map<String, Object>> ALL = LIB.all;
 
-    static Path textPath() { return LIB.dir().getParent().resolve("guides.md"); }
+    public static Path textPath() { return LIB.dir().getParent().resolve("guides.md"); }
     public static void load() { LIB.load(); }
     public static List<String> topics() { return LIB.folders(); }
     public static List<Object> list() { return LIB.list(); }
@@ -67,10 +64,4 @@ public final class Guides {
         Instructions.writeText();   // its list is in user-instructions.md
     }
 
-    public static Resp route(Req q) {
-        List<String> p = q.parts();
-        if (p.isEmpty() || !p.get(0).equals("guides")) return null;
-        if (p.size() == 1 && q.method().equals("GET")) return Resp.ok(U.obj("guides", list(), "topics", topics(), "file", Store.udRel(textPath())));
-        return LIB.route(q);
-    }
 }

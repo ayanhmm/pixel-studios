@@ -44,9 +44,9 @@ import javax.crypto.Cipher;
  *   connections.enc    only when asked: accounts
 
 /** Writing a backup zip. */
-final class BackupExport {
+public final class BackupExport {
     // ------------------------------------------------------------ export
-    static Resp export(Map<String, Object> body) throws IOException {
+    public static Resp export(Map<String, Object> body) throws IOException {
         boolean media = !Boolean.FALSE.equals(body.get("media")), extras = !Boolean.FALSE.equals(body.get("extras"));
         boolean conns = Boolean.TRUE.equals(body.get("connections"));
         String pass = U.str(body, "passphrase");

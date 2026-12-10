@@ -15,6 +15,12 @@ What can be asked of the Catalog, and what is sent to change it.
 - `VariantAddService`: adding a variant.
 - `VariantEditService`: changing a variant.
 - `MovementService`: the movements.
+- `StoryService`: a story's characters, places and things.
+- `VideoCardService`: a project's and a video's video cards.
+- `CatalogVideoService`: the videos.
+- `PoseService`: the poses.
+- `AspectService`: the movable aspects.
+- `CardLibraryService`: one library of cards in folders.
 
 ## Depends on
 
@@ -22,8 +28,7 @@ Only `util` and `http` (the layout guard test checks this).
 
 ## Used by
 
-`catalog.service` (which does the work), `catalog.validation`, `web.MediaRoutes`, `web.VariantRoutes` and
-`web.MovementRoutes`.
+`catalog.service` (which does the work), `catalog.validation`, and the Catalog's routes in `web`.
 
 ## Tests
 

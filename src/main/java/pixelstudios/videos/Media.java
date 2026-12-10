@@ -1,5 +1,6 @@
 package pixelstudios.videos;
 
+import pixelstudios.store.dao.UserData;
 import pixelstudios.store.dao.VideoDao;
 import pixelstudios.util.Probe;
 import pixelstudios.store.SiteData;
@@ -147,7 +148,7 @@ public final class Media {
         for (int n = 2; Files.exists(dest); n++)   // another clip already has this name (clips were reordered): add a number
             dest = destDir.resolve(readableName(reel, clip, name).replaceFirst("(\\.[^.]*)?$", " (" + n + ")$1"));
         Files.move(incoming, dest);
-        clip.put("original", Store.udRel(dest));
+        clip.put("original", UserData.relative(dest));
         clip.put("status", "processing");
         clip.put("error", "");
         clip.put("source_name", name);

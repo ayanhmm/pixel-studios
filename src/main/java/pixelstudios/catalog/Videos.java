@@ -1,15 +1,11 @@
 package pixelstudios.catalog;
 
+import pixelstudios.store.dao.UserData;
 import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.util.Probe;
-import pixelstudios.util.FileTypes;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
 import pixelstudios.catalog.Cards;
 import pixelstudios.catalog.Library;
-import pixelstudios.catalog.MediaDetails;
 import pixelstudios.catalog.MediaStore;
-import pixelstudios.store.Bin;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.store.StoreLoader;
@@ -36,6 +32,7 @@ import java.util.Map;
  * POST /api/videos/commons {title, quality?, start?, length?, tags?, allow?}, POST /api/videos/&lt;id&gt; {name?, tags?},
  * DELETE /api/videos/&lt;id&gt; (to Recently deleted). The two that bring a video in run outside the lock (downloading
  * and converting take a while). Search: GET /api/commons/search?type=video&amp;q=…
+ * The routes are in web.CatalogVideoRoutes; what they do is in catalog.service.CatalogVideoServiceImpl.
  */
 public final class Videos {
     private Videos() {}
@@ -104,8 +101,8 @@ public final class Videos {
         }
         U.run(List.of("ffmpeg", "-y", "-v", "error", "-ss", String.format(Locale.ROOT, "%.2f", Math.min(1, d / 3)), "-i", dst.toString(), "-frames:v", "1", "-vf", "scale='min(640,iw)':-2", still.toString()), null);
         String[] wh = Probe.probe(dst, "stream=width,height", "v:0").split(",");
-        Map<String, Object> v = U.obj("file", Store.udRel(dst), "duration", d, "quality", quality, "size", Files.size(dst));
-        if (Files.isRegularFile(still)) v.put("poster", Store.udRel(still));
+        Map<String, Object> v = U.obj("file", UserData.relative(dst), "duration", d, "quality", quality, "size", Files.size(dst));
+        if (Files.isRegularFile(still)) v.put("poster", UserData.relative(still));
         try { v.put("width", Long.parseLong(wh[0].strip())); v.put("height", Long.parseLong(wh[1].strip())); } catch (RuntimeException ignored) { /* unknown size */ }
         return v;
     }
@@ -122,56 +119,9 @@ public final class Videos {
     /** Writes a Catalog video's record. */
     public static void save(Map<String, Object> v) { StoreFiles.writeJson(dir().resolve(U.str(v, "id") + ".json"), v); }
 
-    // ------------------------------------------------------------ bringing videos in (outside the lock)
-    public static Resp upload(Req q) {
-        Path up = q.upload();
-        try {
-            if (up == null || !FileTypes.VIDEO_EXT.contains(FileTypes.ext(Path.of(q.filename())))) return Resp.err(400, "Choose a video file (MP4, MOV, WebM or M4V).");
-            String quality = quality(q.query().get("quality"));
-            if (quality == null) return Resp.err(400, "quality is original, 1080, 720, 480 or 360.");
-            double[] sp = span(q.query().get("start"), q.query().get("length"));
-            if (sp == null) return Resp.err(400, "start and length are seconds (length at most " + (long) MAX_LENGTH + ").");
-            String title = q.query().getOrDefault("name", "").strip();
-            if (title.isEmpty()) title = U.stem(Path.of(q.filename()).getFileName().toString());
-            if (title.length() > 80) title = U.head(title, 80).strip();
-            List<Object> tags = MediaDetails.tags(q.query().get("tags"));
-            if (tags == null) return Resp.err(400, MediaDetails.TAGS_ERROR);
-            Map<String, Object> made = convert(up, title, quality, sp[0], sp[1]);
-            synchronized (Store.LOCK) { return Resp.ok(out(add(title, made, "upload", tags))); }
-        } catch (IllegalArgumentException e) {
-            return Resp.err(400, e.getMessage());
-        } catch (IOException e) {
-            return Resp.err(500, "Couldn't keep it: " + e.getMessage());
-        } finally {
-            U.deleteQuietly(up);
-        }
-    }
-
-    // ------------------------------------------------------------ renaming, tags, deleting (under the lock)
-    public static Resp route(Req q) {
-        List<String> parts = q.parts();
-        if (parts.size() != 2 || !parts.get(0).equals("videos") || List.of("upload", "commons").contains(parts.get(1))) return null;
-        Map<String, Object> e = Store.VIDEOS.get(parts.get(1)), body = q.body();
-        if (e == null) return Resp.err(404, "No such video.");
-        if (q.method().equals("POST")) {
-            String bad = MediaDetails.editError(body);
-            if (bad != null) return Resp.err(400, bad);
-            MediaDetails.applyEdit(e, body, true);
-            save(e);
-            return Resp.ok(out(e));
-        }
-        if (q.method().equals("DELETE")) {
-            List<String> users = usedBy(U.str(e, "id"));
-            if (!users.isEmpty() && !"1".equals(q.query().get("force")))
-                return Resp.err(409, "It's used by " + String.join(", ", users.subList(0, Math.min(3, users.size()))) + (users.size() > 3 ? " and more" : "") + ". Delete it anyway?");
-            MediaDetails.toBin(Store.VIDEOS, "catalog-video", e, dir().resolve(U.str(e, "id") + ".json"), Bin.ud(U.str(e, "file")), Bin.ud(U.str(e, "poster")));
-            return Resp.ok(U.obj("ok", true));
-        }
-        return null;
-    }
-
+    // ------------------------------------------------------------ who uses a video
     /** Projects, videos and scenes that use a video (in their Videos list or as a scene's background). */
-    static List<String> usedBy(String id) {
+    public static List<String> usedBy(String id) {
         List<String> out = new ArrayList<>();
         for (Map<String, Object> p : Store.PROJECTS.values()) if (Cards.videos(p).stream().anyMatch(c -> U.str(c, "video").equals(id))) out.add("project “" + U.str(p, "name") + "”");
         for (Map<String, Object> r : Store.REELS.values()) {

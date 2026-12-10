@@ -1,10 +1,7 @@
 package pixelstudios.catalog;
 
 import pixelstudios.store.dao.CatalogDao;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
 import pixelstudios.addons.AddOns;
-import pixelstudios.store.Bin;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.store.StoreLoader;
 import pixelstudios.util.U;
@@ -20,22 +17,24 @@ import java.util.Map;
  * Cards in named folders, kept as one JSON file each, with a list of the owner's own folders after the built-in ones, a
  * samples file to start from, and a Markdown copy for agents (2026-12-01). Two libraries use it: User's instructions →
  * Global Instructions ({@link Instructions}: folders are "topics") and → Creation style ({@link Styles}: folders are
- * "headers"). What differs between them is set here, once; the routes, checks, loading and Recently deleted are shared.
+ * "headers"). What differs between them is set here, once; the routes, checks, loading and Recently deleted are shared
+ * (the routes in web.CardLibraryRoutes, what they do in catalog.service.CardLibraryServiceImpl).
  *
  * <p>Routes, under /&lt;api&gt;: GET /samples; POST /&lt;folders&gt; {name} | /&lt;folders&gt;/rename {from, to} |
  * /&lt;folders&gt;/remove {name}; POST (new) or POST /&lt;id&gt; (change) {…fields}; DELETE /&lt;id&gt;. The GET of the
  * whole library stays with its class (each answers with its own extras).
  */
 public final class CardLibrary {
-    final String api, idPrefix, key, foldersKey, folder, textWhat, binKind, samplesFile;
-    final List<String> builtin, fields;
+    public final String api, idPrefix, key, foldersKey, folder, binKind;
+    final String textWhat, samplesFile;
+    public final List<String> builtin, fields;
     final int textMax;   // 0: no limit (both libraries since 2026-12-01: the owner wants cards as long as they need)
     /** true: removing a folder moves its cards to "Other"; false: a folder is removed only when it's empty. */
-    final boolean moveOnRemove;
+    public final boolean moveOnRemove;
     public final Map<String, Map<String, Object>> all = new LinkedHashMap<>();
-    final List<String> own = new ArrayList<>();
+    public final List<String> own = new ArrayList<>();
     /** What a new card starts as. */
-    final Map<String, Object> fresh;
+    public final Map<String, Object> fresh;
     /** After any change: write the Markdown copies again. */
     public Runnable changed = () -> {};
     /** Extra checks and changes for a card (body, card-so-far → problem or null); see the two classes. */
@@ -99,11 +98,11 @@ public final class CardLibrary {
         return null;
     }
 
-    void saveFolders() { StoreFiles.writeJson(foldersPath(), U.obj(foldersKey, new ArrayList<Object>(own))); }
-    void save(Map<String, Object> x) { StoreFiles.writeJson(dir().resolve(U.str(x, "id") + ".json"), x); }
+    public void saveFolders() { StoreFiles.writeJson(foldersPath(), U.obj(foldersKey, new ArrayList<Object>(own))); }
+    public void save(Map<String, Object> x) { StoreFiles.writeJson(dir().resolve(U.str(x, "id") + ".json"), x); }
 
     /** The samples file ("## Folder" then "- **Title:** text"), each with have: true when you have one with that title (there). */
-    List<Object> samples() {
+    public List<Object> samples() {
         List<Object> out = new ArrayList<>();
         String g = builtin.get(0);
         java.util.regex.Pattern line = java.util.regex.Pattern.compile("^- \\*\\*(.+?):\\*\\* (.+)$");
@@ -122,72 +121,8 @@ public final class CardLibrary {
         return out;
     }
 
-    /** The shared routes (see the class); null when it isn't one of them. */
-    public Resp route(Req q) {
-        List<String> p = q.parts();
-        if (p.isEmpty() || !p.get(0).equals(api)) return null;
-        Map<String, Object> body = q.body();
-        if (p.size() == 2 && p.get(1).equals("samples") && q.method().equals("GET")) return Resp.ok(U.obj("samples", samples()));
-        if (p.size() >= 2 && p.get(1).equals(foldersKey) && q.method().equals("POST")) return folderRoute(p.size() > 2 ? p.get(2) : "", body);
-        String id = p.size() == 2 ? p.get(1) : U.str(body, "id");
-        if ((p.size() == 1 || p.size() == 2) && q.method().equals("POST")) {
-            Map<String, Object> was = id.isEmpty() ? null : all.get(id);
-            if (!id.isEmpty() && was == null) return Resp.err(404, "No such " + noun() + ".");
-            Map<String, Object> x = new LinkedHashMap<>(was == null ? fresh : was);
-            for (String k : fields) if (body.containsKey(k)) x.put(k, U.str(body, k).strip());
-            String bad = error(x);
-            if (bad == null) bad = extra.apply(body, x);
-            if (bad == null && was != null && !U.str(was, key).equals(U.str(x, key))) bad = moveError(was);
-            if (bad != null) return Resp.err(400, bad);
-            if (was == null) { x.put("id", U.newId(idPrefix)); x.put("created", U.stamp()); }
-            x.put("updated", U.stamp());
-            all.put(U.str(x, "id"), x);
-            save(x);
-            changed.run();
-            return Resp.ok(x);
-        }
-        if (p.size() == 2 && q.method().equals("DELETE")) {
-            Map<String, Object> gone = all.remove(id);
-            if (gone == null) return Resp.err(404, "No such " + noun() + ".");
-            cardGone.accept(id, null);
-            Bin.put(binKind, U.str(gone, "title"), List.of(dir().resolve(id + ".json")), U.obj("id", id));   // into Recently deleted
-            changed.run();
-            return Resp.ok(U.obj("ok", true));
-        }
-        return null;
-    }
-    private String noun() { return api.equals("instructions") ? "instruction" : "style"; }
     /** Whether a card may move to another folder (a style a project picked under its header may not); null when it may. */
     public java.util.function.Function<Map<String, Object>, String> moveCheck = (x) -> null;
-    private String moveError(Map<String, Object> was) { return moveCheck.apply(was); }
-
-    /** Folders: add one (""), rename it (cards follow), or remove it (cards move to Other, or refused while it has cards). */
-    private Resp folderRoute(String action, Map<String, Object> body) {
-        if (action.isEmpty()) {
-            String t = U.str(body, "name").strip(), bad = folderError(t);
-            if (bad != null) return Resp.err(400, bad);
-            if (folders().contains(t)) return Resp.err(400, "There's already a " + folder + " called “" + t + "”.");
-            own.add(t); saveFolders();
-            return Resp.ok(U.obj(foldersKey, folders()));
-        }
-        if (!action.equals("rename") && !action.equals("remove")) return null;
-        String from = U.str(body, action.equals("rename") ? "from" : "name").strip();
-        if (builtin.contains(from)) return Resp.err(400, "The built-in " + folder + "s can't be renamed or removed.");
-        if (!folders().contains(from)) return Resp.err(404, "No such " + folder + ".");
-        String to = action.equals("rename") ? U.str(body, "to").strip() : "Other";
-        if (action.equals("rename")) {
-            String bad = folderError(to);
-            if (bad != null) return Resp.err(400, bad);
-            if (!to.equals(from) && folders().contains(to)) return Resp.err(400, "There's already a " + folder + " called “" + to + "”.");
-        } else if (!moveOnRemove && all.values().stream().anyMatch(x -> U.str(x, key).equals(from))) return Resp.err(400, "Move or delete its " + noun() + "s first.");
-        for (Map<String, Object> x : all.values())
-            if (U.str(x, key).equals(from)) { x.put(key, to); x.put("updated", U.stamp()); save(x); }
-        if (action.equals("rename")) folderRenamed.accept(from, to);
-        int at = own.indexOf(from);
-        if (action.equals("rename")) { if (at >= 0) own.set(at, to); else own.add(to); } else own.remove(from);
-        saveFolders(); changed.run();
-        return Resp.ok(U.obj(foldersKey, folders()));
-    }
 
     /** A Markdown file written whole (the copy agents read). */
     public static void writeMarkdown(Path p, String text) {

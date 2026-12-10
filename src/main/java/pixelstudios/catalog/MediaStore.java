@@ -1,5 +1,6 @@
 package pixelstudios.catalog;
 
+import pixelstudios.store.dao.UserData;
 import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.store.TemplateData;
 import pixelstudios.util.Probe;
@@ -115,7 +116,7 @@ public final class MediaStore {
     public static Map<String, Object> keepAudio(Path wav, String name, String kind, List<Object> tags, String note) throws IOException {
         Path dst = freeFile(Library.audioDir().resolve("files"), name, ".wav");
         Files.move(wav, dst, StandardCopyOption.REPLACE_EXISTING);
-        Map<String, Object> a = U.obj("id", U.newId("aud"), "name", name, "kind", kind, "file", Store.udRel(dst), "duration", Probe.duration(dst),
+        Map<String, Object> a = U.obj("id", U.newId("aud"), "name", name, "kind", kind, "file", UserData.relative(dst), "duration", Probe.duration(dst),
                 "created", U.stamp(), "note", note, "tags", new ArrayList<>(tags));
         Store.AUDIO.put(U.str(a, "id"), a);
         saveAudio(a);
@@ -144,7 +145,7 @@ public final class MediaStore {
         String ext = src.toString().toLowerCase(Locale.ROOT).endsWith(".png") ? ".png" : ".jpg";
         Path dst = freeFile(CatalogDao.libraryPictures(), name, ext);
         Files.copy(src, dst);
-        Map<String, Object> e = U.obj("id", U.newId("img"), "name", name, "file", Store.udRel(dst), "source", source, "created", U.stamp());
+        Map<String, Object> e = U.obj("id", U.newId("img"), "name", name, "file", UserData.relative(dst), "source", source, "created", U.stamp());
         Transparency.note(e, dst);
         Store.IMAGES.put(U.str(e, "id"), e);
         saveImageAndIndex(e);

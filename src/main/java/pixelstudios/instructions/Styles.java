@@ -1,7 +1,5 @@
 package pixelstudios.instructions;
 
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
 import pixelstudios.catalog.CardLibrary;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreSaves;
@@ -29,7 +27,7 @@ public final class Styles {
 
     static final List<String> HEADERS = List.of("Visual style", "Character design", "Colour & light", "Places & backgrounds", "Camera & framing",
             "Animation & motion", "Narration & tone", "Story & script", "Music & sound", "Pacing & editing", "Text & captions", "Thumbnails & covers");
-    static final CardLibrary LIB = new CardLibrary("styles", "cs", "header", "headers", "header", HEADERS, List.of("header", "title", "text", "by"),
+    public static final CardLibrary LIB = new CardLibrary("styles", "cs", "header", "headers", "header", HEADERS, List.of("header", "title", "text", "by"),
             0, "how it's done", false, "style", "sample-creation-styles.md", U.obj("by", "you"));
     static {
         LIB.changed = Styles::writeText;
@@ -51,7 +49,7 @@ public final class Styles {
     }
     public static final Map<String, Map<String, Object>> ALL = LIB.all;
 
-    static Path textPath() { return LIB.dir().getParent().resolve("creation-styles.md"); }
+    public static Path textPath() { return LIB.dir().getParent().resolve("creation-styles.md"); }
     public static void load() { LIB.load(); }
     public static List<String> headers() { return LIB.folders(); }
     public static List<Object> list() { return LIB.list(); }
@@ -109,10 +107,4 @@ public final class Styles {
         return out;
     }
 
-    public static Resp route(Req q) {
-        List<String> p = q.parts();
-        if (p.isEmpty() || !p.get(0).equals("styles")) return null;
-        if (p.size() == 1 && q.method().equals("GET")) return Resp.ok(U.obj("styles", list(), "headers", headers(), "file", Store.udRel(textPath())));
-        return LIB.route(q);
-    }
 }

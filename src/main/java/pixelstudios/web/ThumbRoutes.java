@@ -1,0 +1,26 @@
+package pixelstudios.web;
+
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.videos.api.ThumbnailService;
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+
+/** A video's thumbnail. */
+public final class ThumbRoutes {
+    /** Set by app.Main. */
+    public static ThumbnailService service;
+
+    /** /reels/&lt;id&gt;/thumbnail: POST {frame: seconds} or {project: true}; POST …/thumbnail/upload (raw picture); DELETE. Under the lock. */
+    public static Resp route(Req q, Map<String, Object> reel, List<String> sub) throws IOException {
+        if (sub.isEmpty() || !sub.get(0).equals("thumbnail")) return null;
+        Map<String, Object> body = q.body();
+        if (q.method().equals("DELETE") && sub.size() == 1) return service.remove(reel);
+        if (!q.method().equals("POST")) return null;
+        if (sub.size() == 2 && sub.get(1).equals("upload")) return service.upload(reel, q.upload(), q.filename());
+        if (sub.size() == 2 && sub.get(1).equals("keep")) return service.keep(reel);   // keep the thumbnail in Catalog → Images for later
+        if (sub.size() != 1) return null;
+        return service.choose(reel, body);
+    }
+}

@@ -1,0 +1,34 @@
+package pixelstudios.catalog.validation;
+
+import pixelstudios.catalog.Movements;
+import pixelstudios.util.Ranges;
+import pixelstudios.util.U;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/** Whether a pose's joints can be kept. */
+public final class PoseJointsValidator {
+    private PoseJointsValidator() {}
+
+    private static final int MAX_JOINTS = 40;
+    private static final List<String> ANGLES = List.of("deg", "swing", "twist"), MOVES = List.of("x", "y");
+
+    /** type: what the pose is for. Gives the problem, or null. */
+    public static String error(Object v, String type) {
+        if (!(v instanceof List) || U.list(v).isEmpty() || U.list(v).size() > MAX_JOINTS) return "joints is a list of 1 to " + MAX_JOINTS + " {part, deg?, swing?, twist?, x?, y?}";
+        Set<String> seen = new HashSet<>();
+        for (Object o : U.list(v)) {
+            if (!(o instanceof Map)) return "each joint is {part, deg?, swing?, twist?, x?, y?}";
+            Map<String, Object> j = U.map(o);
+            for (String k : j.keySet()) if (!List.of("part", "deg", "swing", "twist", "x", "y").contains(k)) return "a joint has part, deg, swing, twist, x and y";
+            if (!U.str(j, "part").matches(Movements.PART_RE)) return "a joint names one of the drawing's parts (e.g. arm-l, forearm-r, head; whole = the whole picture)";
+            if (!seen.add(U.str(j, "part"))) return "the part " + U.str(j, "part") + " is held twice: one joint per part";
+            for (String f : ANGLES) if (j.get(f) != null && (!(j.get(f) instanceof Number) || !Ranges.inRange(j.get(f), -360, 360))) return "a joint's " + f + " is -360 to 360";
+            for (String f : MOVES) if (j.get(f) != null && (!(j.get(f) instanceof Number) || !Ranges.inRange(j.get(f), -100, 100))) return "a joint's " + f + " is -100 to 100 (% of the part)";
+            if (!type.equals("3d") && (j.get("swing") != null || j.get("twist") != null)) return "swing and twist are for 3D objects' poses; a drawn picture's parts only turn (deg) and move (x, y)";
+        }
+        return null;
+    }
+}

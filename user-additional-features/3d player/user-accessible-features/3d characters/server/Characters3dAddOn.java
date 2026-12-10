@@ -1,5 +1,6 @@
 package pixelstudios.addons.player3d.characters;
 
+import pixelstudios.store.dao.UserData;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.player3d.Player3dAddOn;
@@ -121,7 +122,7 @@ public final class Characters3dAddOn implements AddOns.Server {
                 dropOldPreviews();
             }
             Files.setLastModifiedTime(out, FileTime.from(Instant.now()));
-            return Resp.ok(U.obj("file", Store.udRel(out), "bytes", Files.size(out)));
+            return Resp.ok(U.obj("file", UserData.relative(out), "bytes", Files.size(out)));
         }
         if (q.method().equals("POST") && path.equals("spec")) {
             synchronized (Store.LOCK) {

@@ -85,7 +85,7 @@ public final class ModelRunner {
         }
     }
 
-    static String logTail(String id, int n) {
+    public static String logTail(String id, int n) {
         try { List<String> lines = Files.readAllLines(LocalModels.logPath(id)); return String.join("\n", lines.subList(Math.max(0, lines.size() - n), lines.size())); }
         catch (IOException e) { return ""; }
     }

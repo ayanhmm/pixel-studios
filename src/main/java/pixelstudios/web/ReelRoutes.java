@@ -1,14 +1,8 @@
 package pixelstudios.web;
 
-import pixelstudios.videos.Captions;
-import pixelstudios.videos.Clips;
-import pixelstudios.videos.Extras;
 import pixelstudios.videos.api.VideoService;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
-import pixelstudios.catalog.Story;
-import pixelstudios.imports.Import;
-import pixelstudios.projects.ToProject;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -29,14 +23,14 @@ public final class ReelRoutes {
         Map<String, Object> reel = service.find(parts.get(1));
         if (reel == null) return Resp.err(404, "Reel not found");
         List<String> sub = parts.subList(2, parts.size());
-        Resp thumb = Extras.thumbRoute(q, reel, sub);
-        if (thumb == null) thumb = Captions.captionRoute(q, reel, sub);
-        if (thumb == null) thumb = Story.route(q, reel, sub);
-        if (thumb == null) thumb = ToProject.route(q, reel, sub);   // (2026-12-08) a video's card moved to its project
-        if (thumb == null) thumb = Import.route(q, reel, sub);   // the whole video as one JSON document (⤓ Import, ⤒ Export)
+        Resp thumb = ThumbRoutes.route(q, reel, sub);
+        if (thumb == null) thumb = CaptionRoutes.route(q, reel, sub);
+        if (thumb == null) thumb = StoryRoutes.reel(q, reel, sub);
+        if (thumb == null) thumb = ToProjectRoutes.route(q, reel, sub);   // (2026-12-08) a video's card moved to its project
+        if (thumb == null) thumb = ImportRoutes.reel(q, reel, sub);   // the whole video as one JSON document (⤓ Import, ⤒ Export)
         if (thumb != null) return thumb;
         if (sub.isEmpty() && q.method().equals("POST")) return service.update(reel, body);
         if (sub.isEmpty() && q.method().equals("DELETE")) return service.delete(reel);
-        return Clips.route(q, reel, sub);
+        return ClipRoutes.route(q, reel, sub);
     }
 }
