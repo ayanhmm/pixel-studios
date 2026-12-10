@@ -1022,7 +1022,7 @@ function renderSidebar() {
 const PLATFORMS = () => Object.keys(PLAT);
 
 // ------------------------------------------------------------ The picture behind a video that isn't loaded yet
-// Six versions (style.css, data-art 0–5). Each video gets one from a hash of what it shows, so cards next to each other
+// Six versions (static/styles/, data-art 0–5). Each video gets one from a hash of what it shows, so cards next to each other
 // differ and a card keeps its look when the page is drawn again.
 const ART_SEL = ".video-slot, .tp-pv, .vcard-pic, .rb-thumb, video[preload=none]";
 function artFor(el) {

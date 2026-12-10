@@ -1,0 +1,215 @@
+/* Recently deleted (⚙ ▾) */
+.bin-bar { gap: 8px; flex-wrap: wrap; margin: 12px 0 8px; align-items: center; }
+.bin-bar .bin-q { flex: 1; min-width: 160px; margin: 0; }
+.bin-bar select { width: auto; margin: 0; }
+.bin-bar .bin-n { font-size: 12px; margin-left: auto; }
+.bin-ic { font-size: 20px; width: 26px; text-align: center; }
+.bin-list .empty { padding: 16px; }
+
+/* Your images in pages of 20 */
+.im-pager { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 10px 0; padding: 8px 10px; flex-wrap: wrap;
+  background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; font-size: 13px; }
+.im-pager .pg-prev:disabled, .im-pager .pg-next:disabled { opacity: .35; cursor: default; }
+.im-pager .pg-mid { display: inline-flex; align-items: center; gap: 6px; }
+.im-pager .pg-in { width: 58px; text-align: center; padding: 3px 4px; }
+.pg-info { font-size: 12px; }
+/* Templates and Motion Instructions: cards on the left, one play area on the right */
+.tp-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
+.tp-play { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.tp-play .tp-play-pv { width: 100%; aspect-ratio: 9/16; }
+.tp-play .tp-play-pv:not(.on) .tp-pv-note { top: 50%; bottom: auto; transform: translateY(-50%); padding: 0 16px; }
+.tp-play-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tp-card-play { flex: none; width: 26px; height: 26px; border-radius: 50%; font-size: 10px; display: grid; place-items: center; background: var(--accent); color: #fff; }
+.tp-card.playing { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+@media (max-width: 900px) { .tp-layout { grid-template-columns: 1fr; } .tp-play { order: -1; position: sticky; top: 53px; z-index: 3; } .tp-play .tp-play-pv { aspect-ratio: 9/16; height: 32vh; width: auto; align-self: center; } .tp-play .tp-play-note { display: none; } }
+
+/* Your images: the tag filter folds into a dropdown */
+.im-filter { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); }
+.im-filter > summary { cursor: pointer; padding: 7px 10px; display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.im-filter > summary .im-filter-clear { margin-left: auto; }
+.im-filter .im-tagbar { margin: 0; padding: 0 10px 10px; max-height: 220px; overflow-y: auto; }
+
+/* A scene's things: the picture and its own size side by side */
+.sp-thing { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.sp-thing .sp-pick { flex: 1; min-width: 0; }
+.sp-thing .sp-size { width: auto; flex: none; padding: 3px 4px; font-size: 12px; }
+.th { overflow: visible; }
+
+/* Expressive voices: the project's emotion table */
+.emo-wrap { overflow-x: auto; margin-top: 6px; }
+.emo { border-collapse: collapse; font-size: 12px; }
+.emo th { text-align: left; font-weight: 600; color: var(--muted); padding: 2px 4px; white-space: nowrap; }
+.emo td { padding: 2px 4px; }
+.emo input { width: 72px; padding: 2px 4px; font-size: 12px; }
+.emo .emo-name { width: 100px; }
+.vo-lines { width: 100%; font-family: inherit; }
+
+/* ===== Video cards with a player beside them (a project's videos, All generations), 2026-11-28 ===== */
+.vcard { position: relative; }
+.vcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.vcard.playing { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.vcard-pic img { width: 100%; height: 100%; object-fit: cover; }
+.vcard-grid .vcard-pic:not(:has(video, img)) { aspect-ratio: 9/12; }
+.vcard-grid .vcard-pic.wide:not(:has(video, img)) { aspect-ratio: 16/10; }
+.vcard-play { position: absolute; right: 8px; bottom: 8px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 11px;
+  background: rgba(0,0,0,.55); color: #fff; opacity: 0; transition: opacity .12s; pointer-events: none; }
+.vcard:hover .vcard-play, .vcard.playing .vcard-play { opacity: 1; }
+.vcard.playing .vcard-play { font-size: 0; }
+.vcard.playing .vcard-play::before { content: "⏹"; font-size: 11px; }
+.vcard-head { display: flex; align-items: flex-start; gap: 2px; padding-right: 4px; }
+.vcard-head .vcard-title { flex: 1; min-width: 0; padding-top: 2px; }
+.vcard-head .kebab .kb-menu { right: 0; left: auto; }
+.vp-pv { display: grid; place-items: center; }
+.vp-pv .vp-video { width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
+.vp-pv.on .tp-pv-note { display: none; }
+.vp-pv:not(.on) .tp-pv-note { position: static; padding: 0 16px; font-size: 12px; color: #bbb; }
+.vp-pv.none .tp-pv-note { color: #fff; font-weight: 600; }
+.vp-area .tp-play-pv { max-height: 70vh; }
+
+/* ===== Recently deleted as cards ===== */
+.bin-list { max-height: min(56vh, 520px); overflow: auto; border: 0; border-radius: 10px; padding: 2px; }
+.bin-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.bin-card { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); cursor: pointer; user-select: none; min-height: 118px; }
+.bin-card:hover { border-color: var(--accent); }
+.bin-card.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel2)); }
+.bin-top { display: flex; align-items: center; gap: 6px; }
+.bin-top input { margin: 0; width: auto; }
+.bin-card .bin-ic { font-size: 22px; width: auto; }
+.bin-title { font-size: 13px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+.bin-meta { font-size: 11px; margin-top: auto; }
+.bin-list .im-pager { margin: 6px 0; }
+
+/* ===== Search boxes above lists in pages ===== */
+
+/* ===== The clip editor's sections ===== */
+.re-body > .re-sec > .pd-sec:first-of-type, .re-body .re-sec > .row + .pd-sec { margin-top: 8px; }
+.re-body .pd-sec .ss-grid { margin-top: 8px; }
+.re-body .pd-sec > .re-sec { padding: 4px 0 0; border: 0; }
+.re-body .pd-sec.clip-edit { border-left: 3px solid var(--accent); padding: 0; }
+.re-body .pd-sec > textarea:first-of-type { margin-top: 8px; }
+.vcard-grid .vcard { overflow: visible; }   /* its ⋮ menu may hang below */
+.vcard-grid .vcard-pic { border-radius: 9px 9px 0 0; }
+
+.tp-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 2px; }
+.tp-search { margin: 2px 0 8px; justify-content: flex-end; align-items: center; gap: 8px; }
+#modal.src-pop #modal-body > .card { margin: 0; border: 0; padding: 0; background: transparent; box-shadow: none; }
+
+/* a video card's two buttons: 📁 open its project, ✎ edit it (2026-11-28) */
+.vcard-acts { display: flex; gap: 2px; flex: none; padding-top: 2px; }
+.vc-act { font-size: 13px; }
+
+/* ===== Video editor: monitor + the picked clip on top, the video's tabs below (2026-11-28) ===== */
+.reel-ed .re-grid { grid-template-columns: minmax(280px, 1fr) minmax(340px, 460px); }
+.re-insp-h { padding: 9px 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--panel2); }
+.reel-ed .re-board { padding: 0; overflow: hidden; }
+.re-btabs { border-radius: 12px 12px 0 0; }
+.re-bpane { padding: 10px 12px 12px; }
+.re-script { display: flex; flex-direction: column; gap: 6px; }
+.re-script .re-paper { min-height: 30vh; }
+.re-board .re-vbody { max-height: none; overflow: visible; }
+@media (max-width: 860px) { .reel-ed .re-grid { grid-template-columns: 1fr; } }
+
+/* ===== The player's buttons and trim panel; the script full screen (2026-11-28) ===== */
+.re-stage .re-trim { width: 100%; max-width: 560px; margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--panel); color: var(--text); border: 1px solid var(--line); }
+.re-trim-btn.on { background: var(--accent); color: var(--on-accent, #fff); border-color: var(--accent); }
+.re-mon-bar { margin-top: 8px; }
+#modal.script-pop { width: min(1100px, 96vw); max-width: none; height: 92vh; max-height: 92vh; }
+#modal.script-pop #modal-body { display: flex; flex-direction: column; height: 100%; }
+
+/* ===== Setup's "＋ Add custom template…" pop-up; Components → Background music (2026-11-28) ===== */
+.tp-pick-q { width: 100%; margin: 8px 0 10px; }
+.tp-pick-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); max-height: 60vh; overflow: auto; padding: 2px; }
+.tp-pick { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 10px 12px; font: inherit; font-weight: 400; color: var(--text);
+  background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.tp-pick:hover { border-color: var(--accent); filter: none; }
+.tp-pick .muted { font-size: 12px; line-height: 1.35; }
+.bgm .ss-grid { align-items: center; }
+
+/* ===== ⚙ Site Settings pop-up (2026-11-28) ===== */
+.ss-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.ss-row:last-of-type { border-bottom: 0; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg-b { background: transparent; color: var(--text); border: 0; border-right: 1px solid var(--line); border-radius: 0; padding: 7px 12px; font-weight: 500; }
+.seg-b:last-child { border-right: 0; }
+.seg-b.on { background: var(--accent); color: var(--on-accent, #fff); }
+
+/* ===== The clip's panel as tabs (2026-11-28) ===== */
+.cs-tabs { margin: 8px -12px 0; padding: 4px 8px 0; background: transparent; }
+.cs-pane { padding-top: 10px; }
+.cs-help { float: right; }
+.cs-pane .ss-grid { margin-top: 0; }
+
+/* ===== The writing desk (2026-11-28) ===== */
+.wd-head { display: flex; align-items: baseline; gap: 12px; margin-right: 36px; }
+.wd-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); }
+.wd-bar select { width: auto; margin: 0; }
+.wd-spell.on { color: var(--accent); }
+.wd-find { display: flex; gap: 6px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+.wd-find input { width: 180px; margin: 0; }
+.wd-main { flex: 1; display: grid; grid-template-columns: 210px 1fr; gap: 10px; margin-top: 10px; min-height: 0; }
+.wd-outline { border: 1px solid var(--line); border-radius: 10px; padding: 8px; overflow: auto; background: var(--panel2); }
+.wd-ol-h { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 6px; }
+.wd-ol-i { display: flex; flex-direction: column; align-items: flex-start; width: 100%; text-align: left; padding: 6px 8px; margin-bottom: 4px; background: transparent; color: var(--text); border: 1px solid transparent; border-radius: 8px; font-weight: 400; }
+.wd-ol-i:hover { border-color: var(--accent); filter: none; }
+.wd-ol-i .muted { font-size: 11px; }
+@media (max-width: 760px) { .wd-main { grid-template-columns: 1fr; } .wd-outline { max-height: 120px; } }
+
+/* ===== Local models as cards; the full card in a pop-up (2026-11-28) ===== */
+.lm-tile .lm-tile-ic { font-size: 34px; line-height: 1; margin: 4px 0 2px; }
+.lm-tile .st-used.err { color: var(--bad); }
+.lm-pop .lm-card { border: 0; padding: 0; background: transparent; }
+
+/* ===== The project page as tabs (2026-11-28) ===== */
+.pj-tabs { border: 1px solid var(--line); border-radius: 12px 12px 0 0; margin-bottom: -1px; }
+
+/* ===== The writing desk: a page with its parts in colour (2026-11-28) ===== */
+.wd-editor { position: relative; height: 100%; min-height: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: auto; }
+:root[data-theme="light"] .wd-editor { background: #fffdf8; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .wd-editor { background: #fffdf8; } }
+.wd-emoji-wrap { position: relative; }
+.wd-emoji { position: absolute; z-index: 20; top: 110%; left: 0; width: 300px; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.wd-eg { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-bottom: 4px; }
+.wd-eg .muted { width: 100%; font-size: 11px; }
+.wd-eg button { background: transparent; border: 0; padding: 3px; font-size: 18px; line-height: 1; border-radius: 6px; }
+.wd-eg button:hover { background: var(--panel2); filter: none; }
+
+/* ===== A project's templates: the chosen ones, and a pop-up to add (2026-11-28) ===== */
+.tpl-chosen { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.tpl-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 4px 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel2); font-size: 13px; }
+.tp-tick { cursor: pointer; }
+.tp-tick input { margin: 0; width: auto; }
+
+/* ===== The local model pop-up: a header and tabs (2026-11-28) ===== */
+.lm-pop .lm-head { padding-right: 36px; }
+.lm-tabs { margin: 12px 0 10px; border-radius: 10px 10px 0 0; }
+
+/* ===== The writing desk's page: each part in its own style (2026-11-28) ===== */
+.wd-sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 2px; }
+.wd-doc { min-height: 100%; padding: 26px 36px 40vh; outline: none; white-space: pre-wrap; overflow-wrap: break-word; caret-color: var(--accent);
+  font-family: -apple-system, "SF Pro Text", "Kohinoor Devanagari", "Devanagari Sangam MN", system-ui, sans-serif; font-size: 1em; line-height: 1.75; color: var(--text); }
+.wd-doc.empty::before { content: attr(data-ph); color: var(--muted); position: absolute; pointer-events: none; }
+.wd-doc .dl { min-height: 1.75em; }
+.wd-doc .dl-scene { font-family: "Avenir Next", "Avenir", "Kohinoor Devanagari", -apple-system, sans-serif; font-weight: 700; font-size: 1.15em; letter-spacing: .01em;
+  color: var(--accent); margin-top: 1.1em; padding-bottom: 3px; border-bottom: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); }
+.wd-doc .dl-scene:first-child { margin-top: 0; }
+.wd-doc .dl-os { font-family: "Avenir Next Condensed", "Avenir Next", "Kohinoor Devanagari", -apple-system, sans-serif; font-weight: 700; font-size: 1.05em; }
+.wd-doc .tk { display: inline-block; line-height: 1.45; border-radius: 6px; padding: 0 7px; margin-right: 3px; font-family: -apple-system, system-ui, sans-serif; vertical-align: baseline; }
+.wd-doc .tk-vo, .wd-doc .tk-os, .wd-doc .tk-vis { font-size: .68em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; position: relative; top: -.12em; }
+.wd-doc .tk-vo { background: color-mix(in srgb, #2fa36b 18%, transparent); color: #2fa36b; }
+.wd-doc .tk-os { background: color-mix(in srgb, #d08a1c 20%, transparent); color: #d08a1c; }
+.wd-doc .tk-emo { font-family: "Iowan Old Style", Georgia, serif; font-style: italic; font-size: .9em; color: #b066d6; background: color-mix(in srgb, #b066d6 12%, transparent); }
+.wd-doc .tk-pause { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .78em; color: var(--muted); background: color-mix(in srgb, var(--muted) 14%, transparent); }
+.wd-doc .dl-split { color: var(--muted); text-align: center; letter-spacing: .5em; font-size: .85em;
+  background: linear-gradient(transparent calc(50% - 1px), color-mix(in srgb, var(--muted) 45%, transparent) calc(50% - 1px), color-mix(in srgb, var(--muted) 45%, transparent) calc(50% + 1px), transparent calc(50% + 1px)); }
+.wd-doc.empty::before { top: 26px; left: 36px; }
+
+.tag-chip.muted-chip { opacity: .7; }
+#modal.src-pop #modal-body > .card > .row.between:first-child { padding-right: 34px; }   /* clear of the pop-up's × */
+
+/* ===== The project card's details as a list; the pop-ups' × in a band of its own (2026-11-28) ===== */
+.pj-facts { display: grid; grid-template-columns: max-content 1fr; gap: 10px 18px; margin: 14px 0 2px; align-items: baseline; }
+.pj-facts dt { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.pj-facts dd { margin: 0; font-size: 14px; min-width: 0; }
+.pj-facts .pj-note { font-size: 12px; margin-top: 2px; }
+.pj-facts .muted { font-size: 12px; }
+.pj-prompt { display: inline-block; padding: 6px 10px; border-radius: 8px; background: var(--panel2); font-size: 13px; }
