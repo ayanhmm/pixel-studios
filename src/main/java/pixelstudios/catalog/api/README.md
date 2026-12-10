@@ -27,4 +27,4 @@ Only `util` and `http` (the layout guard test checks this).
 
 ## Tests
 
-`tests/areas/catalog/`.
+`src/test/java/pixelstudios/web/catalog/`.

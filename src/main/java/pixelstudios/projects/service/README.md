@@ -17,4 +17,4 @@ New and edit, delete, the left menu's layout, and a project's pictures.
 
 ## Tests
 
-`tests/areas/projects/`.
+`src/test/java/pixelstudios/web/projects/`.

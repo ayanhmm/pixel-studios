@@ -18,4 +18,4 @@ One validator per request record.
 
 ## Tests
 
-`tests/areas/connections/`.
+`src/test/java/pixelstudios/web/connections/`.

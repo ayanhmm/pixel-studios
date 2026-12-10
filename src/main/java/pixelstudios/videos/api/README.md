@@ -18,4 +18,4 @@ Only `util` and `http` (the layout guard test checks this).
 
 ## Tests
 
-`tests/areas/voices/` and `tests/areas/builds/`.
+`src/test/java/pixelstudios/web/voices/` and `src/test/java/pixelstudios/web/builds/`.

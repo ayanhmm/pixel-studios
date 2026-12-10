@@ -1,0 +1,78 @@
+package addontests.drawingdesk;
+
+import pixelstudios.web.addons.Support;
+import testsupport.helpers.Env;
+import testsupport.helpers.Http;
+import testsupport.helpers.J;
+import testsupport.helpers.Text;
+
+import java.nio.file.Files;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static testsupport.helpers.Check.check;
+import static testsupport.helpers.Check.eq;
+
+/** Part of the addons group: the drawing desk's ready-made shapes. */
+public final class DrawingDeskChecks {
+    private DrawingDeskChecks() {}
+
+    private static List<String> cats(Map<String, J> byFile, String f) { return byFile.get(f).get("categories").map(c -> c.str("name")); }
+
+    private static J piece(String pack, String category, String shape) { return J.obj("pack", pack, "category", category, "shape", shape); }
+
+    /** Its ready-made shapes: packs in its folder (user-readymade-shapes/<pack>.json), read each time the desk opens. */
+    public static void readyShapes() {
+        J pk = Support.get("/api/drawing-desk/packs").json();
+        check(!pk.truthy("problems"), pk.get("problems"));
+        Map<String, J> byFile = Support.by(pk.get("packs"), "file");   // one file per pack (Ayan, 2026-12-03)
+        check(byFile.keySet().containsAll(Set.of("characters.json", "backgrounds.json", "objects.json", "animals.json")), byFile.keySet());
+        check(cats(byFile, "backgrounds.json").contains("Skies") && cats(byFile, "backgrounds.json").contains("Ground and water") && cats(byFile, "characters.json").contains("Expressions"),
+                cats(byFile, "backgrounds.json"), cats(byFile, "characters.json"));
+        check(byFile.get("animals.json").get("for").is(List.of("character", "object")) && byFile.get("backgrounds.json").get("for").is(List.of("scene")));
+        J sh = byFile.get("characters.json").get("categories").get(0).get("shapes").get(0);
+        check(sh.str("svg").startsWith("<svg") && sh.str("svg").contains("data-desk-layer"), sh);
+        int shapes = 0;
+        for (J p : pk.get("packs")) for (J c : p.get("categories")) shapes += c.get("shapes").size();
+        check(shapes >= 160);
+        // (2026-12-09, Ayan: "add index files with each pack") an index per pack, kept beside it, not itself a pack; shapes by
+        // name; a character put together from pieces on the rig, jointed, recoloured, face under the hair
+        J ix = Support.get("/api/drawing-desk/packs/index").json().get("packs");   // every pack, names only: one short answer
+        check(Set.copyOf(ix.map(p -> p.str("pack") + ".json")).equals(byFile.keySet()) && Support.asciiLength(ix) < 12000, ix.strs("pack"));
+        check(ix.find(p -> p.str("pack").equals("characters")).get("categories").find(c -> c.str("name").equals("Hair")).get("shapes").contains("Bun"));
+        J one = Support.get("/api/drawing-desk/packs/index?pack=characters").json();   // one pack: layers and colours
+        J hair = one.get("categories").find(c -> c.str("name").equals("Hair"));
+        check(hair.get("shapes").any(s -> s.str("name").equals("Bun") && s.truthy("layers") && s.truthy("colors")), hair);
+        check(Support.status("/api/drawing-desk/packs/index?pack=nope") == 404);
+        check(Files.isRegularFile(Env.ROOT.resolve("user-additional-features/drawing desk/user-readymade-shapes/characters.index.json")));
+        check(!Support.get("/api/drawing-desk/packs").json().get("packs").strs("file").contains("characters.index.json"), "an index isn't a pack");
+        J got = Support.get("/api/drawing-desk/shapes?pack=characters&category=Hair&names=" + Text.quote("Bun|Nope")).json();
+        check(got.get("shapes").strs("name").equals(List.of("Bun")) && got.get("missing").is(List.of("Nope")) && got.get("shapes").get(0).str("svg").contains("<svg"), got);
+        Http.Res bad = Support.get("/api/drawing-desk/shapes?pack=characters&category=Hair&names=Nope");
+        check(bad.status() == 404 && bad.json().toString().contains("Ponytail"), "a wrong name gets the real names");
+        compose();
+    }
+
+    private static void compose() {
+        String[][] wanted = {{"Hair", "Bun"}, {"Faces", "Round"}, {"Eyes", "Shiny"}, {"Mouths (closed)", "Smile"}, {"Mouths (open, talking)", "Open"}, {"Bodies", "Kurta"},
+                {"Arms (both)", "Long sleeves"}, {"Legs (both)", "Trousers"}, {"Held items (right hand)", "Book"}};
+        J pcs = J.arr();
+        for (String[] w : wanted) pcs.add(piece("characters", w[0], w[1]));
+        pcs.get(0).put("colors", J.obj("#b9b9b9", "#b8b8b8"));
+        J cm = Support.post("/api/drawing-desk/compose", J.obj("kind", "character", "name", "x", "jointed", true, "save", false, "pieces", pcs)).json();
+        String svg = cm.str("svg");
+        for (String part : List.of("ps-head", "ps-eyes", "ps-mouth-closed", "ps-mouth-open", "ps-arm-l", "ps-forearm-l", "ps-arm-r", "ps-forearm-r", "ps-held", "ps-leg-l", "ps-shin-l", "ps-leg-r", "ps-shin-r"))
+            check(svg.contains("id=\"" + part + "\""), part);
+        check(svg.contains("#b8b8b8") && svg.indexOf("fill=\"#e3ad78\"") >= 0 && svg.indexOf("fill=\"#e3ad78\"") < svg.indexOf("#b8b8b8"), "recoloured, the face under the hair");
+        int arm = svg.indexOf("id=\"ps-forearm-r\""), held = svg.indexOf("id=\"ps-held\""), head = svg.indexOf("id=\"ps-head\"");
+        check(arm >= 0 && arm < held && held < head, "the held item rides on the forearm");
+        eq(Support.status("POST", "/api/drawing-desk/compose", J.obj("kind", "character", "pieces", J.arr(piece("characters", "Hair", "Nope")))), 400);
+        Http.Res half = Support.post("/api/drawing-desk/compose", J.obj("kind", "character", "pieces", J.arr(pcs.get(0), pcs.get(1), piece("characters", "Hair", "Nope"))));
+        check(half.status() == 400 && half.json().toString().contains("Nothing saved"), "a wrong piece isn't left out quietly");
+        Http.Res sc = Support.post("/api/drawing-desk/compose", J.obj("kind", "scene", "name", "AP compose place",
+                "pieces", J.arr(piece("backgrounds", "Skies", "Day sky"), piece("backgrounds", "Ground and water", "Grass"))));
+        check(sc.status() == 200 && sc.json().str("id").startsWith("img-") && sc.json().get("tags").contains("place"), sc);
+        Http.call("DELETE", "/api/images/" + sc.json().str("id"));
+    }
+}

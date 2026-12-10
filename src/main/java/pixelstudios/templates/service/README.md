@@ -17,4 +17,4 @@ Saving, tagging and removing the owner's templates and blocks, behind the interf
 
 ## Tests
 
-`tests/areas/`: the template groups.
+`src/test/java/pixelstudios/web/`: the template groups.

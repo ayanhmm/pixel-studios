@@ -17,4 +17,4 @@ One validator per request.
 
 ## Tests
 
-`tests/areas/builds/`.
+`src/test/java/pixelstudios/web/builds/`.

@@ -16,4 +16,4 @@ Making, changing and removing videos, behind the interface in `videos.api`.
 
 ## Tests
 
-`tests/areas/`: the groups that make, edit and delete videos.
+`src/test/java/pixelstudios/web/`: the groups that make, edit and delete videos.

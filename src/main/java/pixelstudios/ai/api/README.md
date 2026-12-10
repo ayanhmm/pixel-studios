@@ -16,4 +16,4 @@ Only `util` and `http` (the layout guard test checks this).
 
 ## Tests
 
-`tests/areas/catalog/` (the generate groups).
+`src/test/java/pixelstudios/web/catalog/` (the generate groups).

@@ -16,4 +16,4 @@ Only `util` and `http` (the layout guard test checks this).
 
 ## Tests
 
-`tests/areas/`: the `bin` group.
+`src/test/java/pixelstudios/web/`: the `bin` group.

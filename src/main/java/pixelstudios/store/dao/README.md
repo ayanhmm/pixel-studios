@@ -25,4 +25,4 @@ Every package that reads or writes a file in `user-data/`, and add-ons. The `lay
 
 ## Tests
 
-`tests/areas/basics/` (the layout groups).
+`src/test/java/pixelstudios/web/basics/` (the layout groups).

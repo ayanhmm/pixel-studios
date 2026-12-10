@@ -16,4 +16,4 @@ Only `util` and `http` (the layout guard test checks this).
 
 ## Tests
 
-`tests/areas/projects/`.
+`src/test/java/pixelstudios/web/projects/`.

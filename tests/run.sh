@@ -13,7 +13,9 @@ JAVA="${JAVA_HOME:+$JAVA_HOME/bin/}java"
 
 OUT="$(mktemp -d "${TMPDIR:-/tmp}/pixelstudios-testcode-XXXXXX")"
 trap 'rm -rf "$OUT"' EXIT
-find tests/runner tests/helpers tests/areas -name '*.java' -print0 | xargs -0 "$JAVAC" --release 21 -encoding UTF-8 -d "$OUT"
+# The test code: src/test/java, and each add-on's test/ folder; with the studio's own sources, for the unit tests.
+{ find src/main/java src/test/java -name '*.java' -print0
+  find user-additional-features -name '*.java' -path '*/test/*' -not -path '*/user-data/*' -print0; } | xargs -0 "$JAVAC" --release 21 -encoding UTF-8 -d "$OUT"
 [ "$1" = "--build-only" ] && exit 0
 
-"$JAVA" -Djdk.httpclient.allowRestrictedHeaders=host -Dps.root="$PWD" -Xmx384m -cp "$OUT" runner.Main "$@"
+"$JAVA" -Djdk.httpclient.allowRestrictedHeaders=host -Dps.root="$PWD" -Xmx384m -cp "$OUT" testsupport.runner.Main "$@"

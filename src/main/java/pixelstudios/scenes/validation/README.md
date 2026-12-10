@@ -16,4 +16,4 @@ Videos, voices, styles, elements, sounds and templates.
 
 ## Tests
 
-`tests/areas/scenes/` and `tests/areas/imports/`.
+`src/test/java/pixelstudios/web/scenes/` and `src/test/java/pixelstudios/web/imports/`.

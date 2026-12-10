@@ -16,4 +16,4 @@ The checks of a template's request body. The checks of its settings, blocks and 
 
 ## Tests
 
-`tests/areas/`: the template groups.
+`src/test/java/pixelstudios/web/`: the template groups.

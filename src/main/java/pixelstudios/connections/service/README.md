@@ -16,4 +16,4 @@ Adding, changing and removing the user's own sites, and saving where a site puts
 
 ## Tests
 
-`tests/areas/connections/`.
+`src/test/java/pixelstudios/web/connections/`.

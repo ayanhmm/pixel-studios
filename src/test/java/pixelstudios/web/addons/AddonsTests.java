@@ -1,0 +1,91 @@
+package pixelstudios.web.addons;
+
+import addontests.drawingdesk.DrawingDeskChecks;
+import addontests.openapis.OpenApiAloneChecks;
+import testsupport.helpers.Api;
+import testsupport.helpers.Ctx;
+import testsupport.helpers.Env;
+import testsupport.helpers.Http;
+import testsupport.helpers.J;
+import testsupport.helpers.Text;
+
+import java.nio.file.Path;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static testsupport.helpers.Api.state;
+import static testsupport.helpers.Check.check;
+import static testsupport.helpers.Check.eq;
+
+/** Test group: addons. */
+final class AddonsTests {
+    private AddonsTests() {}
+
+    /**
+     * 2026-12-03 (Ayan): bigger tools are add-ons in user-additional-features/ (the voice studio). Installed: listed in
+     * the state, its page files served (never its server code). Absent: its routes say how to get it, voice cards keep
+     * their effects (checked, not applied), and the studio works.
+     */
+    static void addons(Ctx ctx) {
+        J st = state();
+        J all = st.opt("addons").isNull() ? J.arr() : st.get("addons");
+        Map<String, J> apis = Support.by(J.of(all.filter(a -> a.str("folder").equals("open apis") || a.str("folder").startsWith("open apis/"))), "id");
+        check(apis.keySet().equals(Set.of("open-apis-search", "wikimedia-commons-api", "wikimedia-commons-pictures", "wikimedia-commons-videos", "openverse-api", "openverse-pictures", "openverse-sounds",
+                "lottiefiles-api", "lottiefiles-animations", "huggingface-spaces-api", "huggingface-spaces-scoring", "huggingface-spaces-picture-removal", "huggingface-spaces-video-removal", "renderer-apis"))
+                && apis.values().stream().noneMatch(a -> a.truthy("problem")), all);
+        eq(apis.get("openverse-sounds").str("folder"), "open apis/user-accessible-apis/openverse api/user-accessible-api-functionalities/sounds", apis.get("openverse-sounds").str("folder"));
+        for (String bad : List.of("open-apis-search/user-accessible-apis/openverse api/server/Openverse.java", "openverse-api/user-accessible-api-functionalities/sounds/server/OpenverseSounds.java"))
+            Support.notServed("/addons/" + Text.quote(bad), "served it");   // (an inner add-on's server code, asked through an outer one)
+        Map<String, J> sites = Support.by(st.get("sites"), "id");
+        for (String i : List.of("wikimedia-commons", "wikimedia-commons-videos", "openverse", "openverse-images", "lottiefiles")) {
+            String icon = sites.get(i).str("icon");
+            check(icon.startsWith("/addons/") && Support.status(icon) == 200, i, icon);
+        }
+        String settings = Text.read(Env.ROOT.resolve("settings.txt"));
+        check(List.of("commonsApi", "openverseApi", "lottieApi", "wikidataApi", "Openverse |", "LottieFiles |").stream().noneMatch(settings::contains), "an open API's line is back in settings.txt");
+        // (2026-12-10, Ayan: "make sure all open apis codes are only saved there") no built-in open API is listed outside the add-on
+        check(Text.search("(?mU)^\\w*api\\s*=", settings) == null, "an open API's line is back in settings.txt");
+        Map<String, J> byName = Support.by(st.get("sites"), "name");
+        String[][] kinds = {{"Hugging Face Spaces API", "scoring"}, {"RemBG", "background-removal"}, {"MatAnyone", "background-removal"}, {"Shotstack API", "render"}};
+        for (String[] k : kinds) check(byName.get(k[0]).str("kind").equals(k[1]) && byName.get(k[0]).str("type").equals("api"), k[0], byName.get(k[0]));
+        OpenApiAloneChecks.oneOpenApiAlone(ctx);
+        eq(st.get("generators").filter(g -> g.str("kind").equals("search")).stream().map(g -> g.str("id")).toList(),
+                List.of("wikimedia-commons", "openverse-images", "lottiefiles", "wikimedia-commons-videos"), st.get("generators"));
+        J vs = all.findOrNull(a -> a.str("id").equals("voice-studio"));
+        check(vs.truthy() && vs.get("scripts").get(0).str().equals("/addons/voice-studio/page/studio/open.js") && !vs.truthy("problem"), all);
+        check(Support.status(vs.get("scripts").get(0).str()) == 200);
+        for (String bad : List.of("/addons/voice-studio/server/VoiceStudio.java", "/addons/voice-studio/../../run.sh", "/addons/nope/page/x.js")) {
+            int code = Support.status(bad);
+            check(code == 404, bad, code);
+        }
+        J dd = all.findOrNull(a -> a.str("id").equals("drawing-desk"));   // the drawing desk: page only
+        check(dd.truthy() && dd.get("scripts").get(0).str().equals("/addons/drawing-desk/page/character-builder/parts.js") && !dd.truthy("problem"), all);
+        Http.Res first = Support.get(dd.get("scripts").get(0).str());
+        check(first.status() == 200 && !Support.get("/").text().contains("desk-parts"));
+        DrawingDeskChecks.readyShapes();
+        pageNames();
+        NoAddonsChecks.withoutAddons(ctx);
+    }
+
+    /** The names a script declares at its top level. */
+    private static Set<String> top(String script) {
+        return new LinkedHashSet<>(Text.findAll("(?mU)^(?:const|let|var|function|async function|class)\\s+([A-Za-z_$][\\w$]*)", script));
+    }
+
+    /** An add-on's page script declares nothing the studio's page already does (one page, one global scope). */
+    private static void pageNames() {
+        Set<String> core = top(Api.pageSource());
+        List<Path> pages = Support.filesUnder(Env.ROOT.resolve("user-additional-features")).stream()
+                .filter(f -> f.getFileName().toString().endsWith(".js") && f.getParent().getFileName().toString().equals("page")).toList();
+        List<String> names = pages.stream().map(f -> f.getFileName().toString()).toList();
+        check(names.contains("ai-scripts.js"));
+        check(names.containsAll(List.of("search.js", "openverse-sounds.js", "openverse-pictures.js", "lottiefiles-animations.js", "commons-pictures.js", "commons-videos.js", "commons-shared.js")));
+        for (Path f : pages) {
+            Set<String> both = top(Text.read(f));
+            both.retainAll(core);
+            check(both.isEmpty(), f.getFileName(), both);
+        }
+    }
+}

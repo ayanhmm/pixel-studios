@@ -18,4 +18,4 @@ Whether the fields sent for a project or video can be kept.
 
 ## Tests
 
-`tests/areas/projects/`.
+`src/test/java/pixelstudios/web/projects/`.

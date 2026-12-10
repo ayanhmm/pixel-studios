@@ -1,0 +1,27 @@
+package testsupport.runner;
+
+import java.util.List;
+
+/** Every test group, in the order the whole suite runs them (some rely on what earlier ones made). A new group is added here
+ *  and registered in its area's ...Groups class. */
+public final class Order {
+    private Order() {}
+
+    public static final List<String> GROUPS = List.of(
+            "clip_names_and_duplicate", "to_project", "step_names", "member_delete", "voice_more", "basics", "migration", "security", "projects", "sites",
+            "pictures", "ideas", "settings", "reels", "watcher", "accounts", "instagram", "youtube", "expiry", "saving", "outline", "inbox",
+            "youtube-add", "clipping", "layout", "versions", "brand", "editing", "schedule", "media", "defaults", "cuts", "limits", "story", "backup",
+            "video_options", "site_usage", "scenes", "templates", "openverse", "local_models", "template_spec", "svg_images", "import", "queue",
+            "project_import", "morphs", "video_import", "transparency", "videos", "commons", "lottie", "instructions", "bin", "media_details",
+            "generate", "import_gen", "rigged_pictures", "movements_catalog", "cast_and_aspects", "cast_settings", "named_voices", "styles_and_layers", "cast_layers",
+            "import_cast_and_style", "scene_sfx", "cleanup", "failed_builds", "route_limits", "golden_f2", "import_fixes", "fit_fields", "move_sfx_elements",
+            "card_lengths", "elements_components", "keys_actions", "compile_stall", "overlaps_crop", "compile_stuck", "faces", "moving_faces", "desk_edit", "carry",
+            "camera_when", "library_tags", "scene_elements", "element_carry", "own_only", "off_screen", "cast_hide", "guides", "refused_saves",
+            "examples_kept", "web_safety", "damaged_scene", "import_rules", "deep_json", "page_checks", "video_voice_and_layout",
+            "voice_studio", "voice_studio_own_voices", "music_beds", "sound_recipes", "sfxr_text", "abc_tunes", "film_editor", "film_editor_review",
+            "film_editor_tracks", "video_doc_voices", "variants", "variants_migrate", "faces_migrate", "addons", "publishing_addon",
+            "watermarks_addon", "addons_3d", "movement_types", "tool_only", "bin_sites_and_voices", "bin_thumbnail", "bin_video_card", "delete_in_use", "delete_while_processing", "refused_video_edit", "film_freeze_frame", "film_square_corners", "rotated_video_crop",
+            "film_remade_scene", "voice_followers", "voice_piece_removed", "import_own_settings", "import_hindi_names", "import_many_video_cards", "template_copy", "upload_while_scheduled", "delete_while_uploading", "failed_youtube_schedule", "deleted_instagram_post", "no_outside_markup", "model_queue_threads", "lost_post_answer", "cancel_requeued_build", "film_stills", "reprocess_and_thumbnail",
+            "addon_start_scripts", "idea_bin_name", "bin_replaced_files", "builder_preview_cleanup", "intro_reduced_motion", "turn_axis", "video_reviews", "cover_field", "one_file", "poses",
+            "cover_maker", "movement_maker", "prop_maker", "sculta_prop_maker", "autopilot", "autopilot_missing_group", "unit", "layout_guard", "test_map");
+}

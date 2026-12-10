@@ -36,7 +36,7 @@ sources() {
 }
 LIST="$(sources | sort)"
 if [ ! -f "$STAMP" ] || [ "$LIST" != "$(cat "$CLASSES/.sources" 2>/dev/null)" ] \
-   || [ -n "$(find src -name '*.java' -newer "$STAMP" 2>/dev/null)" ] \
+   || [ -n "$(find src/main -name '*.java' -newer "$STAMP" 2>/dev/null)" ] \
    || { [ -d "$ADDONS_DIR" ] && [ -n "$(find "$ADDONS_DIR" -path '*/server/*.java' -newer "$STAMP" 2>/dev/null)" ]; }; then
   echo "Building Pixel Studios…"
   NEW="$CLASSES.new-$$"

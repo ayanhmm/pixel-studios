@@ -17,4 +17,4 @@ Restoring and deleting for good, behind the interface in `bin.api`.
 
 ## Tests
 
-`tests/areas/`: the `bin` group.
+`src/test/java/pixelstudios/web/`: the `bin` group.

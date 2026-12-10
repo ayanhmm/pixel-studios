@@ -21,4 +21,4 @@ Whether what a request sends can be kept; each gives the problem as the reply sa
 
 ## Tests
 
-`tests/areas/catalog/`.
+`src/test/java/pixelstudios/web/catalog/`.

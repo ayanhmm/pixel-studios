@@ -25,4 +25,4 @@ interfaces in `catalog.api`).
 
 ## Tests
 
-`tests/areas/catalog/`.
+`src/test/java/pixelstudios/web/catalog/`.
