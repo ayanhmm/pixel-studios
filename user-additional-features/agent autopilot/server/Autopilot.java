@@ -54,10 +54,10 @@ final class Autopilot {
         List<Object> providers = new ArrayList<>();
         for (Map<String, Object> p : ApData.providers()) providers.add(providerOut(p));
         List<Object> tools = new ArrayList<>();
-        for (ApTools.Tool t : ApTools.tools()) tools.add(U.obj("name", t.name(), "group", t.group(), "description", t.description(), "mode", ApTools.mode(s, t)));
+        for (ApTools.Tool t : ApToolOffering.tools()) tools.add(U.obj("name", t.name(), "group", t.group(), "description", t.description(), "mode", ApToolOffering.mode(s, t)));
         // (2026-12-09) every group, and whether its folder (user-accessible-functionalities/…) is installed
         List<Object> groups = new ArrayList<>();
-        java.util.Set<String> have = ApTools.installed();
+        java.util.Set<String> have = ApToolOffering.installed();
         for (ApTools.Group g : ApTools.GROUPS) groups.add(U.obj("id", g.id(), "name", g.name(), "default", g.mode(), "what", g.what(), "installed", have.contains(g.id())));
         List<Object> jobs = new ArrayList<>();
         ApData.JOB_NAMES.forEach((k, v) -> jobs.add(U.obj("id", k, "name", v)));
@@ -65,7 +65,7 @@ final class Autopilot {
         for (ApRouter.Pick p : ApRouter.allPicks()) models.add(U.obj("pm", p.pm(), "label", ApRouter.label(p), "paid", p.paid(), "local", ApData.local(p.provider()),
                 "vision", U.truthy(p.model(), "vision"), "tools", !p.model().containsKey("tools") || U.truthy(p.model(), "tools"), "ready", ApData.local(p.provider()) || ApData.hasKey(U.str(p.provider(), "id"))));
         return U.obj("settings", s, "providers", providers, "presets", presets(), "tools", tools, "groups", groups, "jobs", jobs, "hidden_page", ApPageRunner.status(), "models", models,
-                "chats", ApChat.list(), "running", ApChat.running, "page_jobs", ApChat.waitingJobs(),
+                "chats", ApChat.list(), "running", ApChat.running, "page_jobs", ApPageJobs.waitingJobs(),
                 "today", U.obj("tokens", ApData.tokensToday(), "cost", ApData.spentToday()), "data", ApData.dir().toString(), "rules", ApData.rules());
     }
 
@@ -96,7 +96,7 @@ final class Autopilot {
         if (what.equals("providers")) return providers(q, p, b);
         if (what.equals("settings") && p.size() == 2 && m.equals("POST")) { saveSettings(b); return Api.Resp.ok(state()); }
         if (what.equals("usage") && p.size() == 2 && m.equals("GET")) return Api.Resp.ok(U.obj("today", ApData.usageToday(), "outlook", ApRouter.outlook(), "days", U.map(ApData.read("usage.json").get("days")), "currency", U.str(ApData.settings(), "currency")));
-        if (what.equals("jobs") && p.size() == 2 && m.equals("GET")) { if ("1".equals(q.query().get("runner"))) ApPageRunner.polled(); return Api.Resp.ok(U.obj("jobs", ApChat.waitingJobs())); }
+        if (what.equals("jobs") && p.size() == 2 && m.equals("GET")) { if ("1".equals(q.query().get("runner"))) ApPageRunner.polled(); return Api.Resp.ok(U.obj("jobs", ApPageJobs.waitingJobs())); }
         if (what.equals("chats")) return chats(q, p, b);
         return Api.Resp.err(404, "No route " + m + " /api/" + String.join("/", p));
     }
@@ -209,7 +209,7 @@ final class Autopilot {
             Map<String, Object> perm = new LinkedHashMap<>();
             for (Map.Entry<String, Object> e : U.map(b.get("permissions")).entrySet()) {
                 String k = e.getKey(), v = String.valueOf(e.getValue());
-                boolean known = ApTools.GROUP_DEFAULTS.containsKey(k) || (k.startsWith("tool:") && ApTools.tool(k.substring(5)) != null);
+                boolean known = ApTools.GROUP_DEFAULTS.containsKey(k) || (k.startsWith("tool:") && ApToolOffering.tool(k.substring(5)) != null);
                 if (!known) throw new IllegalArgumentException("No permission group or tool " + k);
                 if (k.startsWith("tool:") && v.isEmpty()) continue;   // "" = as its group
                 if (!List.of("allowed", "ask", "never").contains(v)) throw new IllegalArgumentException(k + " must be allowed, ask or never");
@@ -261,21 +261,21 @@ final class Autopilot {
     private static Api.Resp chats(Api.Req q, List<String> p, Map<String, Object> b) throws IOException {
         String m = q.method();
         if (p.size() == 2 && m.equals("GET")) return Api.Resp.ok(U.obj("chats", ApChat.list(U.cut(String.valueOf(q.query().getOrDefault("q", "")), 200))));
-        if (p.size() == 2 && m.equals("POST")) { ApChat.start(); return Api.Resp.ok(ApChat.out(ApChat.create(U.str(b, "text")), 0)); }
+        if (p.size() == 2 && m.equals("POST")) { ApChat.start(); return Api.Resp.ok(ApChat.out(ApOwnerActions.create(U.str(b, "text")), 0)); }
         Map<String, Object> c = ApChat.chat(p.get(2));
         if (c == null) return Api.Resp.err(404, "No chat " + p.get(2));
         ApChat.start();
         if (p.size() == 3 && m.equals("GET")) return Api.Resp.ok(ApChat.out(c, (long) parse(q.query().get("since"))));
         if (p.size() == 3 && m.equals("DELETE")) {
             if (U.str(c, "state").equals("working")) throw new IllegalStateException("Stop it first.");
-            ApChat.delete(c);
+            ApPageJobs.delete(c);
             return Api.Resp.ok(U.obj("chats", ApChat.list()));
         }
         if (p.size() == 4) switch (p.get(3)) {
-            case "message" -> { ApChat.send(c, U.str(b, "text")); return Api.Resp.ok(ApChat.out(c, (long) U.num(b, "since"))); }
-            case "stop" -> { ApChat.stop(c); return Api.Resp.ok(ApChat.out(c, (long) U.num(b, "since"))); }
-            case "continue" -> { ApChat.cont(c); return Api.Resp.ok(ApChat.out(c, (long) U.num(b, "since"))); }
-            case "answer" -> { ApChat.answer(c, U.str(b, "approval"), U.str(b, "how"), b.get("args"), U.str(b, "reason")); return Api.Resp.ok(ApChat.out(c, (long) U.num(b, "since"))); }
+            case "message" -> { ApOwnerActions.send(c, U.str(b, "text")); return Api.Resp.ok(ApChat.out(c, (long) U.num(b, "since"))); }
+            case "stop" -> { ApOwnerActions.stop(c); return Api.Resp.ok(ApChat.out(c, (long) U.num(b, "since"))); }
+            case "continue" -> { ApOwnerActions.cont(c); return Api.Resp.ok(ApChat.out(c, (long) U.num(b, "since"))); }
+            case "answer" -> { ApOwnerActions.answer(c, U.str(b, "approval"), U.str(b, "how"), b.get("args"), U.str(b, "reason")); return Api.Resp.ok(ApChat.out(c, (long) U.num(b, "since"))); }
             case "pin" -> { c.put("pinned", U.truthy(b, "pinned")); ApChat.save(c); return Api.Resp.ok(U.obj("chats", ApChat.list())); }   // (2026-12-09) pinned: top of the list, can't be deleted
             case "rename" -> {
                 String t = U.str(b, "title").strip();
@@ -285,11 +285,11 @@ final class Autopilot {
             }
             case "revert" -> {
                 if (U.str(c, "state").equals("working")) throw new IllegalStateException("Stop it first.");
-                return Api.Resp.ok(U.obj("report", ApChat.revert(c), "chat", ApChat.out(c, (long) U.num(b, "since"))));
+                return Api.Resp.ok(U.obj("report", ApPageJobs.revert(c), "chat", ApChat.out(c, (long) U.num(b, "since"))));
             }
             default -> { /* below */ }
         }
-        if (p.size() == 5 && p.get(3).equals("jobs") && m.equals("POST")) return Api.Resp.ok(U.obj("job", ApChat.pageJob(c, p.get(4), b)));
+        if (p.size() == 5 && p.get(3).equals("jobs") && m.equals("POST")) return Api.Resp.ok(U.obj("job", ApPageJobs.pageJob(c, p.get(4), b)));
         return Api.Resp.err(404, "No such route");
     }
 

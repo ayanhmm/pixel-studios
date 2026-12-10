@@ -1,0 +1,170 @@
+package pixelstudios;
+
+import pixelstudios.instructions.Instructions;
+import pixelstudios.util.Json;
+import pixelstudios.util.U;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.LinkedBlockingQueue;
+import pixelstudios.ApTools.*;
+import pixelstudios.ApChat.*;
+import static pixelstudios.ApTools.*;
+import static pixelstudios.ApChat.*;
+import static pixelstudios.ApRouteTools.*;
+import static pixelstudios.ApToolOffering.*;
+import static pixelstudios.ApResources.*;
+import static pixelstudios.ApDocFixes.*;
+import static pixelstudios.ApOwnerActions.*;
+import static pixelstudios.ApPrompt.*;
+import static pixelstudios.ApSpending.*;
+import static pixelstudios.ApTurn.*;
+import static pixelstudios.ApPageJobs.*;
+
+/** Auto-pilot: writing a whole video document with the writing model, then checking it. */
+final class ApWriteDocument {
+    private ApWriteDocument() {}
+
+    static ApTools.Out write(ApChat.Ctx ctx, Map<String, Object> a) throws IOException {
+        Map<String, Object> c = ctx.c;
+        String pid = U.str(a, "project_id"), rid = U.str(a, "video_id"), did = U.str(a, "draft_id");
+        Map<String, Object> start = null;
+        if (!did.isBlank()) { start = ctx.draft(did); if (start == null) return ApTools.Out.err("No draft " + did + " in this chat."); }
+        else if (!rid.isBlank()) {
+            Api.Resp r = ApTools.api("GET", null, "reels", rid, "export");
+            if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
+            start = U.map(r.body());
+        }
+        StringBuilder guide = new StringBuilder();
+        for (String f : List.of("video-json.md", "rules.md")) { String t = ApResources.guideText(f); if (t != null) guide.append("\n\n=== ").append(f).append(" ===\n\n").append(t); }
+        String owner = "";
+        try { Path ui = Instructions.textPath(); if (Files.isRegularFile(ui)) owner = U.cut(Files.readString(ui), 40_000); } catch (IOException ignored) { /* none */ }
+        if (!ApData.rules().isBlank()) owner += "\n\n# The owner's rules for Auto-pilot\n\n" + U.cut(ApData.rules(), 20_000);
+        // (2026-12-09, Ayan) the project's own instructions and creation style picks (a video given alone: its project's)
+        String forPid = pid;
+        if (forPid.isBlank() && !rid.isBlank()) { Api.Resp rr = ApTools.api("GET", null, "reels", rid); if (rr.status() == 200) forPid = U.str(U.map(rr.body()), "project_id"); }
+        String projectOwn = ApResources.projectInstructions(forPid);
+        if (!projectOwn.isBlank()) owner += "\n\n" + U.cut(projectOwn, 30_000);
+        String index = ApResources.guideIndex();
+        String resources = "";
+        try { resources = ApResources.studioResources(forPid); } catch (IOException | RuntimeException e) { resources = "(The studio's resources couldn't be read: " + e.getMessage() + ")"; }
+        StringBuilder user = new StringBuilder("Write one Pixel Studios video document (JSON) for this brief.\n\nBrief: ").append(U.str(a, "brief")).append("\n");
+        if (!pid.isBlank()) {
+            Api.Resp st = ApTools.api("GET", null, "state");
+            for (Map<String, Object> p : U.maps(U.map(st.body()).get("projects"))) if (U.str(p, "id").equals(pid)) {
+                List<Object> voices = new ArrayList<>(), images = new ArrayList<>();
+                for (Map<String, Object> v : U.maps(p.get("voices"))) voices.add(U.str(v, "name"));
+                for (Map<String, Object> i : U.maps(p.get("images"))) images.add(U.str(i, "name") + " (" + U.str(i, "kind") + ")");
+                user.append("\nProject: ").append(U.str(p, "name")).append(" — ").append(U.cut(U.str(p, "topic"), 400)).append("\nIts voices: ").append(voices).append("\nIts images (cards): ").append(images).append("\n");
+            }
+        }
+        if (start != null) user.append("\nStart from this document and keep what the brief doesn't change:\n").append(U.cut(Json.write(start), 60_000)).append("\n");
+        if (!U.str(a, "fix").isBlank()) user.append("\nChange this: ").append(U.str(a, "fix")).append("\n");
+        user.append("\nReply with only the JSON document, nothing before or after it.");
+        String sys = "You write Pixel Studios video documents exactly in the format below, following the owner's instructions.\n\n# The owner's instructions\n\n" + owner + "\n\n# The format\n" + U.cut(guide.toString(), 120_000)
+                + "\n\n# Use the whole studio (2026-12-09, the owner)\n\nWrite a complete video, not a bare outline: for every scene pick the template that fits it best (and change its settings where the scene needs it), "
+                + "give it its pictures (cards or Catalog images, with variants, layers and morphs), its cast and movements, its voice (emotion, intensity, speed, pause_after, voice_pick from this project's voice cards), "
+                + "sound effects and music from the Catalog, background elements or a background video, on-screen text and captions, camera and transitions, and the brand (watermarks) when the project has one. "
+                + "Name only ids from the lists below; a picture that's missing becomes a card with Generate settings (gen.via from the generators). Follow the project's creation style.\n\n"
+                + "Characters act (2026-12-09, found testing: six scenes of three characters with no movement at all): every scene that shows a character gives each one a cast.characters entry, "
+                + "the one speaking with a talking movement and the others reacting (a pose, a nod, breathe, a gesture), of the picture's type (rigged-2d for drawings, 3d for 3D characters). "
+                + "A scene's cast is {\"characters\": [one entry per images.characters, in the same order, with no id or name], \"things\": {\"items\": [...]}}; a character entry has only "
+                + "x (0–100, its centre), size, lift, faces (left/right), talks (true for the one speaking), moves (ids from the list Movements for a cast member's moves, of the picture's type; talk, nod, blink, idle are actions, never moves), pose (a pose id), enter/exit ({style, duration}), delay, z. "
+                + "Several characters together: two-characters for two; for three or more give each cast character x, size and lift so they stand side by side without overlapping (three at x 18, 50, 82, size about 30), facing each other. "
+                + "Characters the owner names to be together appear together in at least one scene. "
+                + "A voices entry's model is the id (lm-…) of a voice model listed under Models on this Mac, never a made-up name; leave voices out to use the project's own. "
+                + "No emoji-like pictures (2026-12-09, the owner): the Catalog pictures marked [icon] (the \"(bold)\" glow props: balance scale, lotus, brain, clock…) look like emojis; never put them in a scene unless the owner names one. "
+                + (guide.indexOf("\"cover\"") >= 0 ? "Covers (2026-12-09, the owner: write covers too): every video gets a cover (the video's cover design) and one or two more in covers. "
+                + "A cover is {way: \"layout\", template: a cover template id (cv-big-title, cv-hero, cv-face-off, cv-band or cv-trio), size: {w, h, preset}, layout: {bg: \"frame\" or \"place\", dim: 20–40, title: {x, y, w, size, color, outline, caps}, chars: [{x, y, h, pic: a picture of this video by name, rot?: a turn of -180 to 180 degrees (clockwise; leave it out unless a tilt helps the look)}]}, title: the hook in at most 6 words, frame: a second where the story shows}. "
+                + "Sizes: cover = the video's own shape (vertical: 1080×1920 yt-shorts; landscape: 1280×720 yt-thumb); covers = 1–2 others with a name each (at most 40 characters: \"YouTube thumbnail\" 1280×720 yt-thumb, \"Instagram post\" 1080×1080 ig-post). "
+                + "Put the video's main character(s), at most three, in chars by picture name, side by side without overlapping (one: x 70; two: x 30 and 70; three: x 20, 50, 80; y 95, h about 60–80); a light title colour with a dark outline over a dimmed background, never covering the faces. " : "")
+                + "Tell the story with characters acting it (2D rigged characters or 3D objects from the Catalog, with movements), places, and props drawn in the video's style (a card with Generate settings, or a Catalog drawing that isn't an icon).\n\n# The studio's resources\n\n" + U.cut(resources, 60_000)
+                + "\n\n# More format guides\n\nThe format guides " + ApResources.FORMAT_GUIDES + " explain templates and their settings, cast, slots, sfx and elements (templates.md), pictures, rigged parts, movements, variants and 3D (media.md), voices and the voice studio (local-models.md). "
+                + "Reply first with only {\"need_guides\": [names or gd- ids]} (at most 5) when you need one to use a resource well; you'll be given them, then write the document.";
+        if (!index.isBlank()) sys += "\n\n# The owner's guides (index only)\n\nHow-tos and skills the owner wrote. If any fits this brief (its \"when\"), for example a Story writing guide for a short, "
+                + "ask for it the same way ({\"need_guides\": [\"gd-…\"]}). If none is needed, write the document straight away.\n\n" + U.cut(index, 20_000);
+        List<Map<String, Object>> msgs = new ArrayList<>(List.of(U.obj("role", "user", "text", user.toString())));
+        ApLlm.Answer ans = ctx.llm("writing", a2 -> jsonIn(a2.text()) == null ? "it didn't give a JSON document" : null, new ApLlm.Ask(sys, msgs, List.of(), 16_000));
+        Map<String, Object> doc = jsonIn(ans.text());
+        List<String> read = new ArrayList<>();
+        if (doc != null && doc.containsKey("need_guides") && !doc.containsKey("scenes") && !doc.containsKey("clips")) {   // it asked for guides: give them, once
+            StringBuilder given = new StringBuilder("Here are the guides you asked for. Now write the document; reply with only the JSON document.\n");
+            for (Object g : U.list(doc.get("need_guides"))) {
+                String gid = String.valueOf(g).strip();
+                if (read.size() >= 5 || !(gid.matches("gd-[a-z0-9]{4,12}") || ApResources.FORMAT_GUIDES.contains(gid))) continue;
+                String t = ApResources.guideText(gid);
+                if (t != null) { read.add(gid); given.append("\n=== ").append(gid).append(" ===\n\n").append(U.cut(t, 30_000)).append("\n"); }
+            }
+            if (read.isEmpty()) given.append("\n(None of those guides exist.)\n");
+            msgs.add(U.obj("role", "assistant", "text", ans.text()));
+            msgs.add(U.obj("role", "user", "text", given.toString()));
+            ans = ctx.llm("writing", a2 -> { Map<String, Object> d2 = jsonIn(a2.text()); return d2 == null || d2.containsKey("need_guides") ? "it didn't give a JSON document" : null; }, new ApLlm.Ask(sys, msgs, List.of(), 16_000));
+            doc = jsonIn(ans.text());
+            if (doc != null && doc.containsKey("need_guides")) doc = null;
+        }
+        if (doc == null) return ApTools.Out.err("The writing model didn't give a JSON document. Its answer began: " + U.cut(ans.text(), 400));
+        String voiceFix = ApDocFixes.cleanCasts(doc) + ApDocFixes.fixVoiceModels(doc) + ApDocFixes.stillCharacters(doc) + ApDocFixes.coverNote(doc);
+        List<String> icons = ApDocFixes.iconsIn(doc);
+        if (!icons.isEmpty()) {   // (2026-12-09) the owner dislikes emoji-like icon props: one rewrite without them
+            msgs.add(U.obj("role", "assistant", "text", ans.text()));
+            msgs.add(U.obj("role", "user", "text", "These pictures are emoji-like icons the owner doesn't want: " + String.join(", ", icons)
+                    + ". Write the whole document again without them: show those ideas with the characters acting, the place, or a prop drawn in the video's style (a card with Generate settings). Reply with only the JSON document."));
+            ApLlm.Answer again = ctx.llm("writing", a2 -> jsonIn(a2.text()) == null ? "it didn't give a JSON document" : null, new ApLlm.Ask(sys, msgs, List.of(), 16_000));
+            Map<String, Object> d2 = jsonIn(again.text());
+            if (d2 != null && !d2.containsKey("need_guides")) { doc = d2; voiceFix = ApDocFixes.cleanCasts(doc) + ApDocFixes.fixVoiceModels(doc) + ApDocFixes.stillCharacters(doc) + ApDocFixes.coverNote(doc); icons = ApDocFixes.iconsIn(doc); }
+        }
+        String id = did.isBlank() ? "dr-" + U.hex(3) : did;
+        // (2026-12-09, found testing: a cast written with "name" keys was left out of every scene, and the video was made
+        // without any movement) what the studio's check would leave out goes back to the writing model once
+        Api.Resp r = pid.isBlank() && rid.isBlank() ? null : checkDoc(pid, rid, did, doc);
+        String again = "";
+        List<String> lossy = r != null && r.status() == 200 ? ApDocFixes.lossy(U.map(r.body())) : List.of();
+        if (!lossy.isEmpty()) {
+            msgs.add(U.obj("role", "assistant", "text", Json.write(doc)));
+            msgs.add(U.obj("role", "user", "text", "The studio's check would leave these out of the video: " + String.join(" | ", lossy)
+                    + ". Write the whole document again with them fixed, keeping everything else. Reply with only the JSON document."));
+            ApLlm.Answer fixAns = ctx.llm("writing", a2 -> jsonIn(a2.text()) == null ? "it didn't give a JSON document" : null, new ApLlm.Ask(sys, msgs, List.of(), 16_000));
+            Map<String, Object> d3 = jsonIn(fixAns.text());
+            if (d3 != null && !d3.containsKey("need_guides")) {
+                String vf3 = ApDocFixes.cleanCasts(d3) + ApDocFixes.fixVoiceModels(d3) + ApDocFixes.stillCharacters(d3) + ApDocFixes.coverNote(d3);
+                Api.Resp r3 = checkDoc(pid, rid, did, d3);
+                List<String> lossy3 = r3.status() == 200 ? ApDocFixes.lossy(U.map(r3.body())) : lossy;
+                if (lossy3.size() < lossy.size()) {
+                    doc = d3; r = r3; voiceFix = vf3; icons = ApDocFixes.iconsIn(doc);
+                    again = " It was written again once to fix " + (lossy.size() - lossy3.size()) + " thing(s) the check would have left out.";
+                }
+            }
+        }
+        synchronized (ApData.LOCK) {
+            Map<String, Object> drafts = U.map(c.get("drafts"));
+            drafts.put(id, doc);
+            c.put("drafts", drafts);
+            save(c);
+        }
+        String head = "Draft " + id + ": “" + U.str(doc, "title") + "”, " + Math.max(U.list(doc.get("scenes")).size(), U.list(doc.get("clips")).size()) + " scenes."
+                + (read.isEmpty() ? "" : " The writing model read the guides " + String.join(", ", read) + ".")
+                + (projectOwn.isBlank() ? "" : " It followed the project's own instructions.")
+                + voiceFix + again
+                + (icons.isEmpty() ? "" : " It still uses emoji-like icon pictures the owner dislikes (" + String.join(", ", icons) + "): give a fix to replace them.");
+        if (r == null) return ApTools.Out.ok(head + " Not checked (no project or video given): use check_video_document.");
+        return ApTools.Out.ok(head + " Check: " + (r.status() == 200 ? ApResources.issues(U.map(r.body())) : ApTools.bad(r)));
+    }
+
+    static Api.Resp checkDoc(String pid, String rid, String did, Map<String, Object> doc) throws IOException {
+        return !rid.isBlank() && did.isBlank() ? ApTools.api("POST", U.obj("doc", doc), "reels", rid, "import") : ApTools.api("POST", U.obj("project_id", pid, "doc", doc), "reels", "import");
+    }
+
+    /** The first JSON object in a model's answer (```json fences and words around it allowed), or null. */
+    static Map<String, Object> jsonIn(String text) {
+        String t = text.strip().replaceAll("(?s)^```(?:json)?\\s*", "").replaceAll("(?s)\\s*```$", "");
+        int a = t.indexOf('{'), b = t.lastIndexOf('}');
+        if (a < 0 || b <= a) return null;
+        try { Object o = Json.parse(t.substring(a, b + 1)); return o instanceof Map<?, ?> ? U.map(o) : null; } catch (RuntimeException e) { return null; }
+    }
+}

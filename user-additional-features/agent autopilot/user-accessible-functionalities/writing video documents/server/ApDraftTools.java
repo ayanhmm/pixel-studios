@@ -45,6 +45,6 @@ public final class ApDraftTools implements AddOns.Server, ApTools.Part {
         if (d == null) return ApTools.Out.err("No draft " + U.str(a, "draft_id") + " in this chat.");
         Api.Resp r = !U.str(a, "video_id").isBlank() ? ApTools.api("POST", U.obj("doc", d), "reels", U.str(a, "video_id"), "import")
                 : ApTools.api("POST", U.obj("project_id", U.str(a, "project_id"), "doc", d), "reels", "import");
-        return r.status() == 200 ? ApTools.Out.ok(ApTools.issues(U.map(r.body()))) : ApTools.Out.err(ApTools.bad(r));
+        return r.status() == 200 ? ApTools.Out.ok(ApResources.issues(U.map(r.body()))) : ApTools.Out.err(ApTools.bad(r));
     }
 }

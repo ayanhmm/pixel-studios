@@ -5,7 +5,14 @@
   "server": "pixelstudios.AgentAutopilotAddOn",
   "scripts": [
     "page/ai-scripts.js",
-    "page/autopilot.js"
+    "page/chat.js",
+    "page/page.js",
+    "page/chat-list.js",
+    "page/saved-prompts.js",
+    "page/side-panel.js",
+    "page/page-jobs.js",
+    "page/connections.js",
+    "page/pinned-chat.js"
   ],
   "styles": [
     "page/ai-scripts.css",

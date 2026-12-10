@@ -1,0 +1,68 @@
+// Auto-pilot (2026-12-08, Ayan): chat with an AI model you connect (Connections → AI agents) and it makes things in the
+// studio with the tools you allow. The page part of the agent autopilot add-on; the server part is server/Autopilot.java
+// (routes under /api/autopilot). Split into the files addon.json lists, which share the page's one scope (see README.md here);
+// what the studio calls is put on ADDONS["agent-autopilot"] (autopilot, agentsPage, providers). The page, its left-menu
+// entry and Connections → AI agents are added from here (addOnPage, addOnConnGroup: 2026-12-09), so none of it is in app.js.
+  const AP_ICON = "/addons/agent-autopilot/page/icons/autopilot.svg";   // (the add-on's own picture)
+  const AP = { st: null, loading: null, cid: prefs.apChat || "", chat: null, log: [], since: 0, side: ["chat", "usage"].includes(prefs.apSide) ? prefs.apSide : "chat", set: prefs.apSet || "jobs", timer: 0, listTimer: 0,
+    runner: false, jobBusy: "", lastState: {}, draft: "", openSteps: new Set(), permOpen: new Set(), rulesOpen: new Set(), edits: {}, reasons: {} };
+  const api = (method, path, body) => fetch("/api/autopilot" + path, { method, headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined })
+    .then(async (r) => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || d.message || `failed (${r.status})`); return d; });
+  // the Auto-pilot page: /autopilot[/<chat>], or /addon/agent-autopilot (how it opens on its own: start.sh)
+  const onPage = () => view.page === "autopilot" || (view.page === "addon" && view.reelId === "agent-autopilot");
+  const urlChat = () => view.page === "autopilot" ? view.reelId : "";
+  const money = (v) => `${AP.st?.settings?.currency || "$"}${(+v || 0).toFixed(v && v < 0.01 ? 4 : 2)}`;
+  const apNum = (n) => (+n || 0).toLocaleString();
+  const MODES = [["allowed", "Allowed"], ["ask", "Ask me"], ["never", "Never"]];
+  const SIDE = [["chat", "This chat"], ["usage", "Usage"]];
+  // (2026-12-09, Ayan) what every chat shares is in ⚙ Settings (a pop-up from the page's header), not the side panel
+  const SETS = [["jobs", "Jobs"], ["perm", "Permissions"], ["rules", "Rules & prompts"], ["limits", "Caps"]];
+
+  // (one load at a time: a second call waits for the one under way instead of returning at once)
+  function loadState(redraw = true) {
+    AP.loading ||= api("GET", "").then((st) => { AP.st = st; }, (e) => { AP.st = AP.st || { error: e.message }; }).finally(() => { AP.loading = null; });
+    return AP.loading.then(() => { if (redraw && onPage() && !typing()) apPage(); });
+  }
+
+  // ---------------------------------------------------------------- the chat on screen
+  // (2026-12-09) what's typed and not sent yet is kept per chat (in this browser), so switching chats loses nothing
+  const draftKey = () => AP.cid || "new";
+  function setDraft(v) {
+    const d = { ...drafts() };
+    if (v && v.trim()) d[draftKey()] = v.slice(0, 20000); else delete d[draftKey()];
+    prefs.apDrafts = d;
+    clearTimeout(AP.draftTimer); AP.draftTimer = setTimeout(savePrefs, 400);
+  }
+  async function openChat(cid) {
+    AP.cid = cid; prefs.apChat = cid; savePrefs();
+    AP.draft = drafts()[cid] || ""; const inp = $("#ap-input"); if (inp) inp.value = AP.draft;
+    if (view.page === "autopilot" && location.pathname !== addr("autopilot", cid)) { history.replaceState(null, "", addr("autopilot", cid)); view = parseHash(); }   // each chat has its own address: /autopilot/<chat> (and the page's view follows it, 2026-12-09: else the 15-second refresh went back to the chat the page was opened on)
+    AP.chat = null; AP.log = []; AP.since = 0; AP.openSteps.clear();
+    if (cid) await pollChat();
+    apDraw();
+  }
+  async function pollChat() {
+    clearTimeout(AP.timer);
+    if (!AP.cid || !onPage() && !AP.runner && !dockShown()) return;
+    try {
+      const want = AP.cid, c = await api("GET", `/chats/${encodeURIComponent(want)}?since=${AP.since}`);
+      if (want !== AP.cid) return;   // another chat was opened meanwhile
+      if (c.log_n < AP.since) { AP.log = []; AP.since = 0; return pollChat(); }   // (a chat started over)
+      const fresh = c.log.filter((l) => l.n > AP.since);   // (2026-12-09) two polls at once (opening a chat while one runs) used to add the same entries twice
+      AP.log.push(...fresh); AP.since = Math.max(AP.since, c.log_n);
+      const was = AP.lastState[c.id];
+      AP.chat = c; AP.lastState[c.id] = c.state;
+      if (was && was !== c.state && c.state === "waiting") notify(`“${c.title}” needs your answer`);
+      if (was === "working" && ["done", "failed", "stopped"].includes(c.state)) { notify(`“${c.title}”: ${c.status || c.state}`); loadState(false); }
+      if (fresh.length || was !== c.state) { drawChat(); drawDock(); }
+    } catch (e) { if (/No such chat/i.test(e.message)) { AP.cid = ""; AP.chat = null; apDraw(); return; } }
+    const busy = AP.chat && (AP.chat.state === "working" || AP.chat.queued || AP.chat.running);
+    clearTimeout(AP.timer);   // (one timer, however many polls ran)
+    AP.timer = setTimeout(pollChat, busy ? 1000 : 5000);
+  }
+  // Desktop notice when a chat waits for you or ends while this tab is in the background (only if you allowed notices).
+  function notify(text) {
+    if (!document.hidden || !("Notification" in window) || Notification.permission !== "granted") return;
+    try { new Notification("Auto-pilot", { body: text, icon: AP_ICON }); } catch { /* not allowed here */ }
+  }
+  function askNotices() { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {}); }

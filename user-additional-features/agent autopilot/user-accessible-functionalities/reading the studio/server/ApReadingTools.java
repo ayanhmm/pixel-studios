@@ -48,7 +48,7 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
             case "list_scorers" -> scorers();
             case "accuracy_scores" -> scores(U.str(a, "kind"), U.str(a, "id"));
             case "wait_for_page_jobs" -> waitJobs(ctx);
-            case "studio_resources" -> ApTools.Out.ok(ApTools.part(ApTools.studioResources(U.str(a, "project_id")), a));
+            case "studio_resources" -> ApTools.Out.ok(ApTools.part(ApResources.studioResources(U.str(a, "project_id")), a));
             case "open_video" -> {
                 Api.Resp r = ApTools.api("GET", null, "reels", U.str(a, "video_id"), "export");
                 yield r.status() == 200 ? ApTools.Out.ok(ApTools.part(ApTools.json(r.body()), a)) : ApTools.Out.err(ApTools.bad(r));
@@ -106,7 +106,7 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
             java.util.Collections.reverse(jobs);   // newest first (found testing: an old failed build led the list)
             boolean c3 = jobs.stream().anyMatch(j -> "character3d".equals(U.str(U.map(j), "kind")));
             if (!open) return ApTools.Out.ok(ApTools.json(U.obj("jobs", jobs)) + (c3 ? "\nA saved 3D character's picture (its poster) can be looked at with look_at_picture." : "\nbuild_status says how a build went, scene by scene."));
-            if (System.currentTimeMillis() > until || ApChat.stopping(ctx.c))
+            if (System.currentTimeMillis() > until || ApSpending.stopping(ctx.c))
                 return ApTools.Out.ok(ApTools.json(U.obj("jobs", jobs)) + "\nStill going after five minutes; call again to wait longer.");
             try { Thread.sleep(2000); } catch (InterruptedException e) { Thread.currentThread().interrupt(); return ApTools.Out.err("Interrupted."); }
         }
@@ -134,7 +134,7 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
             List<Object> vids = new ArrayList<>();
             for (Map<String, Object> r : U.maps(st.get("reels"))) if (U.str(r, "project_id").equals(pid)) vids.add(U.obj("id", U.str(r, "id"), "title", U.str(r, "title"), "stage", U.str(r, "stage")));
             o.put("videos", vids);
-            String own = ApTools.projectInstructions(pid);   // (2026-12-09, Ayan) its own rules and style picks: follow them for this project
+            String own = ApResources.projectInstructions(pid);   // (2026-12-09, Ayan) its own rules and style picks: follow them for this project
             if (!own.isBlank()) o.put("project_instructions", own);
             return ApTools.Out.ok(ApTools.part(ApTools.json(o), Map.of()));
         }
@@ -171,7 +171,7 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
                 if (!U.list(x.get("tags")).isEmpty()) h.put("tags", x.get("tags"));
                 if (!U.list(x.get("rig")).isEmpty()) h.put("movable_parts", x.get("rig"));
                 if (U.truthy(x, "model")) h.put("3d", true);
-                if (k.equals("images") && ApTools.icon(x)) h.put("icon", "emoji-like: the owner doesn't want these in videos");
+                if (k.equals("images") && ApDocFixes.icon(x)) h.put("icon", "emoji-like: the owner doesn't want these in videos");
                 if (x.get("duration") != null) h.put("duration", x.get("duration"));
                 if (!U.maps(x.get("accuracy")).isEmpty()) h.put("accuracy", brief(U.maps(x.get("accuracy")).get(0)));   // (2026-12-10, Ayan) its latest score
                 List<Object> vs = new ArrayList<>();

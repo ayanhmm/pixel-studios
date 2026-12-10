@@ -32,7 +32,7 @@ public final class ApGuideTools implements AddOns.Server, ApTools.Part {
     @Override public ApTools.Out run(ApChat.Ctx ctx, String name, Map<String, Object> a) throws IOException {
         return switch (name) {
             case "list_guides" -> listGuides();
-            case "read_guide" -> { String t = ApTools.guideText(U.str(a, "name")); yield t == null ? ApTools.Out.err("No guide " + U.str(a, "name") + ". list_guides lists them.") : ApTools.Out.ok(ApTools.part(t, a)); }
+            case "read_guide" -> { String t = ApResources.guideText(U.str(a, "name")); yield t == null ? ApTools.Out.err("No guide " + U.str(a, "name") + ". list_guides lists them.") : ApTools.Out.ok(ApTools.part(t, a)); }
             case "ask_guides" -> ctx.askGuides(U.str(a, "question"), U.list(a.get("files")));
             default -> ApTools.Out.err("No tool " + name);
         };

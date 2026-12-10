@@ -101,7 +101,7 @@ public final class ApCharacter3dTools extends ApTools.RoutePart {
         if (!(a.get("spec") instanceof Map<?, ?> spec)) return ApTools.Out.err("Send spec (an object).");
         String bad = specProblem(U.map(spec));
         if (bad != null) return ApTools.Out.err(bad);
-        String lacking = ApTools.detailsProblem("save_3d_character", a);
+        String lacking = ApRouteTools.detailsProblem("save_3d_character", a);
         if (lacking != null) return ApTools.Out.err(lacking);
         Api.Resp r = ApTools.api("POST", U.obj("spec", spec), "3d-characters", "build");
         if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));

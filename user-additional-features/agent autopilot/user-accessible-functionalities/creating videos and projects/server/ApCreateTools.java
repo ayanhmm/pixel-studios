@@ -45,12 +45,12 @@ public final class ApCreateTools implements AddOns.Server, ApTools.Part {
      */
     static String notYet(Map<String, Object> d, Map<String, Object> a, Map<String, Object> check, boolean isNew) {
         if (U.truthy(a, "as_is")) return null;
-        String noCover = isNew ? ApTools.coverNote(d) : "";
-        String still = ApTools.stillCharacters(d);
-        List<String> icons = ApTools.iconsIn(d);
+        String noCover = isNew ? ApDocFixes.coverNote(d) : "";
+        String still = ApDocFixes.stillCharacters(d);
+        List<String> icons = ApDocFixes.iconsIn(d);
         // (2026-12-09, found testing: casts with "talk"/"idle" in moves were left out of every scene and the video made anyway)
         List<String> casts = new ArrayList<>();
-        for (String l : ApTools.lossy(check)) if (l.contains("cast")) casts.add(l);
+        for (String l : ApDocFixes.lossy(check)) if (l.contains("cast")) casts.add(l);
         if (still.isEmpty() && icons.isEmpty() && casts.isEmpty() && noCover.isEmpty()) return null;
         return "Not made yet:" + still + noCover + (casts.isEmpty() ? "" : " The check would leave out these casts (the characters wouldn't move): " + String.join(" | ", casts) + ".") + (icons.isEmpty() ? "" : " It uses emoji-like icon pictures the owner doesn't want: " + String.join(", ", icons) + ".")
                 + " Fix the draft with write_video_document (draft_id + fix), then try again. Only if the owner asked for this, pass as_is: true.";
@@ -62,10 +62,10 @@ public final class ApCreateTools implements AddOns.Server, ApTools.Part {
         Api.Resp dry = ApTools.api("POST", U.obj("project_id", U.str(a, "project_id"), "doc", d), "reels", "import");
         String notYet = notYet(d, a, dry.status() == 200 ? U.map(dry.body()) : Map.of(), true);
         if (notYet != null) return ApTools.Out.err(notYet);
-        Api.Resp r = ApTools.api("POST", U.obj("project_id", U.str(a, "project_id"), "doc", d, "apply", true, "choices", ApTools.choices(a)), "reels", "import");
+        Api.Resp r = ApTools.api("POST", U.obj("project_id", U.str(a, "project_id"), "doc", d, "apply", true, "choices", ApResources.choices(a)), "reels", "import");
         if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
         Map<String, Object> reel = U.map(U.map(r.body()).get("reel"));
-        return new ApTools.Out("Made video " + U.str(reel, "id") + " (“" + U.str(reel, "title") + "”). " + ApTools.issues(U.map(r.body())), false,
+        return new ApTools.Out("Made video " + U.str(reel, "id") + " (“" + U.str(reel, "title") + "”). " + ApResources.issues(U.map(r.body())), false,
                 U.obj("kind", "video", "id", U.str(reel, "id"), "name", U.str(reel, "title"), "project", U.str(reel, "project_id"), "action", "created"), null);
     }
 
@@ -79,9 +79,9 @@ public final class ApCreateTools implements AddOns.Server, ApTools.Part {
         String notYet = notYet(d, a, dry.status() == 200 ? U.map(dry.body()) : Map.of(), false);
         if (notYet != null) return ApTools.Out.err(notYet);
         String snap = ctx.keepSnapshot(rid, U.map(before.body()));
-        Api.Resp r = ApTools.api("POST", U.obj("doc", d, "apply", true, "mode", mode, "choices", ApTools.choices(a)), "reels", rid, "import");
+        Api.Resp r = ApTools.api("POST", U.obj("doc", d, "apply", true, "mode", mode, "choices", ApResources.choices(a)), "reels", rid, "import");
         if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
-        return new ApTools.Out("Imported into video " + rid + ". " + ApTools.issues(U.map(r.body())), false,
+        return new ApTools.Out("Imported into video " + rid + ". " + ApResources.issues(U.map(r.body())), false,
                 U.obj("kind", "video", "id", rid, "name", U.str(U.map(before.body()), "title"), "action", "changed", "snapshot", snap), null);
     }
 
@@ -91,10 +91,10 @@ public final class ApCreateTools implements AddOns.Server, ApTools.Part {
         boolean apply = !a.containsKey("apply") || U.truthy(a, "apply");
         Api.Resp check = ApTools.api("POST", U.obj("doc", doc), "projects", "import");
         if (check.status() != 200) return ApTools.Out.err(ApTools.bad(check));
-        if (!apply || U.truthy(U.map(check.body()), "blocked")) return ApTools.Out.ok((apply ? "Not made: it is blocked. " : "") + ApTools.issues(U.map(check.body())));
+        if (!apply || U.truthy(U.map(check.body()), "blocked")) return ApTools.Out.ok((apply ? "Not made: it is blocked. " : "") + ApResources.issues(U.map(check.body())));
         Api.Resp r = ApTools.api("POST", U.obj("doc", doc, "apply", true), "projects", "import");
         if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
         Map<String, Object> p = U.map(U.map(r.body()).get("project"));
-        return new ApTools.Out("Made project " + U.str(p, "id") + ". " + ApTools.issues(U.map(r.body())), false, U.obj("kind", "project", "id", U.str(p, "id"), "name", U.str(p, "name"), "action", "created"), null);
+        return new ApTools.Out("Made project " + U.str(p, "id") + ". " + ApResources.issues(U.map(r.body())), false, U.obj("kind", "project", "id", U.str(p, "id"), "name", U.str(p, "name"), "action", "created"), null);
     }
 }

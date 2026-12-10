@@ -79,7 +79,7 @@ public final class ApProp3dTools implements AddOns.Server, ApTools.Part {
             if (shapes.size() > 30) return ApTools.Out.err("A drawing holds at most 30 shapes.");
             for (Map<String, Object> s : shapes) if (!SHAPES.contains(U.str(s, "shape"))) return ApTools.Out.err("A shape is one of " + SHAPES + ".");
             if (!recipe.isBlank() && U.maps(U.map(r.body()).get("recipes")).stream().noneMatch(x -> U.str(x, "id").equals(recipe))) return ApTools.Out.err("No recipe " + recipe + ". list_prop_recipes shows them.");
-            String lacking = ApTools.detailsProblem("make_3d_prop", a);
+            String lacking = ApRouteTools.detailsProblem("make_3d_prop", a);
             if (lacking != null) return ApTools.Out.err(lacking);
             return job("prop3d", nm, "The prop waits for an Auto-pilot page to build it", U.clean(U.obj("engine", engine, "recipe", recipe, "values", a.get("values"), "shapes", shapes.isEmpty() ? null : a.get("shapes"), "save_recipe", U.truthy(a, "save_recipe"))), a);
         }

@@ -42,7 +42,7 @@ final class ApPageRunner {
     }
 
     private static boolean jobsWaiting() {
-        for (Object o : ApChat.waitingJobs()) if (o != null) return true;
+        for (Object o : ApPageJobs.waitingJobs()) if (o != null) return true;
         return false;
     }
 

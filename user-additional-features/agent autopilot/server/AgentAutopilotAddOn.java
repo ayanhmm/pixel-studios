@@ -14,7 +14,7 @@ public final class AgentAutopilotAddOn implements AddOns.Server {
     }
 
     /** Auto-pilot's worker starts with the studio (a chat that was working when it stopped is marked stopped). */
-    @Override public void start() { ApChat.start(); if (!ApChat.waitingJobs().isEmpty()) ApPageRunner.wake(); }
+    @Override public void start() { ApChat.start(); if (!ApPageJobs.waitingJobs().isEmpty()) ApPageRunner.wake(); }
 
     /** How many scripts wait for review (the left menu's count). */
     @Override public Map<String, Object> config() { return U.obj("agent_scripts", (long) AgentScripts.count()); }
