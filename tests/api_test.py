@@ -502,6 +502,16 @@ def check_spec(path, w, h):
     assert v[1].startswith("aac"), v
 
 
+def page_scripts():
+    """The studio page's own scripts, in the order static/index.html loads them (2026-12-10: tests ask for "the page's
+    code", never for one file by name)."""
+    return re.findall(r'<script src="(/[^"]+\.js)"></script>', (ROOT / "static" / "index.html").read_text())
+
+
+def page_source():
+    return "\n".join((ROOT / "static" / p.lstrip("/")).read_text() for p in page_scripts())
+
+
 # ================================================================ test groups
 
 def t_basics(ctx):
@@ -516,8 +526,8 @@ def t_basics(ctx):
     assert kling["match_domains"] == ["klingai.com"] and kling["plan"] == "free + paid" and kling["custom"] is False
     st, html = call("GET", "/")
     assert st == 200 and b"Pixel Studios" in html
-    st, js = call("GET", "/app.js")
-    assert st == 200 and b"function render" in js
+    scripts = [call("GET", p) for p in page_scripts()]
+    assert scripts and all(st == 200 for st, _ in scripts) and any(b"function render" in js for _, js in scripts)
     assert (ctx["data"] / "work" / "projects" / "cinematic-nature.json").exists() and (ctx["data"] / "settings" / "settings.json").exists()
     f = json.loads((ctx["data"] / "settings" / "settings.json").read_text())
     assert f["_v"] == 1 and "_at" in f and f["watch_folders"] == []
@@ -547,7 +557,7 @@ def t_security(ctx):
     assert st == 200 and b"<title>Pixel Studios</title>" in page
     for path in ("/home", "/cinematic-nature/r-123456", "/help-instagram"):
         st, page = call("GET", path)
-        assert st == 200 and b'src="/app.js"' in page, path
+        assert st == 200 and all(f'src="{p}"'.encode() in page for p in page_scripts()), path
     st, page = call("GET", "/intro")
     assert st == 200 and b"Start creating" in page
     for old, new in (("/intro.html", "/intro"), ("/index.html", "/")):
@@ -6276,7 +6286,7 @@ def t_addons(ctx):
     call("DELETE", f"/api/images/{sc[1]['id']}")
     # an add-on's page script declares nothing the studio's page already does (one page, one global scope)
     top = lambda t: set(re.findall(r"^(?:const|let|var|function|async function|class)\s+([A-Za-z_$][\w$]*)", t, re.M))
-    core = top((ROOT / "static" / "app.js").read_text())
+    core = top(page_source())
     pages = list((ROOT / "user-additional-features").glob("**/page/*.js"))
     assert "ai-scripts.js" in {f.name for f in pages}
     assert {"search.js", "openverse-sounds.js", "openverse-pictures.js", "lottiefiles-animations.js", "commons-pictures.js", "commons-videos.js", "commons-shared.js"} <= {f.name for f in pages}
@@ -7331,7 +7341,7 @@ def t_music_beds(ctx):
     vs = (ROOT / "user-additional-features" / "voice studio" / "page" / "voice-studio.js").read_text()
     for part in ("async function musicBed(", "voice-studio/music/render", "voice-studio/music/save", "mb-hear", "vsp-music", "music: musicBed"):
         assert part in vs, part
-    app = (ROOT / "static" / "app.js").read_text()
+    app = page_source()
     assert '["music", "🎼 Music bed"]' in app and "au-bed" in app
     assert "MusicBeds" in (ROOT / "user-additional-features" / "voice studio" / "server" / "VoiceStudio.java").read_text()
 
@@ -7382,7 +7392,7 @@ def t_sound_recipes(ctx):
     vs = (ROOT / "user-additional-features" / "voice studio" / "page" / "voice-studio.js").read_text()
     for part in ("async function soundMaker(", "voice-studio/sfx/render", "voice-studio/sfx/save", "sx-hear", "vsp-sfx", "sfx: soundMaker"):
         assert part in vs, part
-    app = (ROOT / "static" / "app.js").read_text()
+    app = page_source()
     assert '["sfx", "🔊 Sound effect"]' in app and "au-recipe" in app
     assert "SoundRecipes" in (ROOT / "user-additional-features" / "voice studio" / "server" / "VoiceStudio.java").read_text()
 
@@ -7488,7 +7498,7 @@ def t_sfxr_text(ctx):
     vs = (ROOT / "user-additional-features" / "voice studio" / "page" / "voice-studio.js").read_text()
     for part in ("async function sfxrMaker(", "voice-studio/sfxr/render", "voice-studio/sfxr/save", "sf-hear", "vsp-sfxr", "sfxr: sfxrMaker"):
         assert part in vs, part
-    assert "au-sfxr" in (ROOT / "static" / "app.js").read_text()
+    assert "au-sfxr" in page_source()
     assert "SfxrSounds" in (ROOT / "user-additional-features" / "voice studio" / "server" / "VoiceStudio.java").read_text()
 
 
@@ -9508,7 +9518,7 @@ def t_cover_maker(ctx):
     st_, js = call("GET", "/addons/cover-maker/page/cover-maker.js")
     assert st_ == 200 and 'ADDONS["cover-maker"]' in (js if isinstance(js, str) else js.decode()), st_
     assert any(a["id"] == "cover-maker" for a in state()["addons"])
-    app = (ROOT / "static" / "app.js").read_text()
+    app = page_source()
     assert 'id="th-cover"' in app and 'needAddOn("cover-maker")?.open(r)' in app and '"cover-maker": { name: "Cover maker"' in app
     cmjs = (ROOT / "user-additional-features" / "cover maker" / "page" / "cover-maker.js").read_text()   # (2026-12-09, "allow both") the second way: a still of a scene, drawn by sceneDoc
     for part in ("const segBar =", 'data-pane="tpl"', 'data-pane="chars"', 'data-pane="title"', 'data-pane="bg"', "styleTitle(st.layout)", "restyle(root, st.layout)"):   # (2026-12-09) the pop-ups in tabs and cards
@@ -9602,7 +9612,7 @@ def t_cover_field(ctx):
     agents = ROOT / "user-additional-features" / "agent autopilot" / "agents"
     assert "cover" in (agents / "video-json.md").read_text() and "cover?" in (agents / "api.md").read_text()
     # Branding → Thumbnails: the tab, its icon, ADDON_ASK without the add-on; the page's sizes, drag, variant and pose
-    app = (ROOT / "static" / "app.js").read_text()
+    app = page_source()
     assert '["thumbnails", "Thumbnails", "thumbnails"' in app and "function renderThumbnails()" in app and "ADDON_ASK" in app.split("function renderThumbnails()")[1][:900]
     assert (ROOT / "static" / "icons" / "thumbnails.svg").is_file()
     cmjs = (ROOT / "user-additional-features" / "cover maker" / "page" / "cover-maker.js").read_text()
@@ -9651,7 +9661,7 @@ def t_turn_axis(ctx):
     d = ok(f"/api/images/{rigged['id']}", {"moves": {"custom": [{"movement": good["id"], "steps": [{"part": "whole", "kind": "spin", "axis": "round", "once": True}]}]}})
     assert d["moves"]["custom"][0]["steps"][0]["axis"] == "round", d.get("moves")
     # both players and the form know it
-    app, p3 = (ROOT / "static" / "app.js").read_text(), (ROOT / "user-additional-features" / "3d player" / "page" / "ps3d.js").read_text()
+    app, p3 = page_source(), (ROOT / "user-additional-features" / "3d player" / "page" / "ps3d.js").read_text()
     assert "function coinFrames(" in app and 'class="mf-axis"' in app and "keyValAt(st.keys, u, \"deg\", st.hold)" in app, "page"
     assert 'st.axis === "sideways") roll += turnBy' in p3 and "mover.rotation.z = -roll" in p3 and "keyAt(st.keys, p, \"deg\", st.hold)" in p3, "3D player"
     ok(f"/api/images/{rigged['id']}?force=1", method="DELETE")

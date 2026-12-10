@@ -136,9 +136,16 @@ public final class Api {
         return reels;
     }
 
-    /** When the page's code last changed (static/app.js): an open page that loaded older code offers to reload. */
+    /** When the page's code last changed (static/app.js and static/js/): an open page that loaded older code offers to reload. */
     static long pageVersion() {
-        try { return Files.getLastModifiedTime(Config.STATIC.resolve("app.js")).toMillis(); } catch (IOException e) { return 0; }
+        long newest = 0;
+        for (Path root : List.of(Config.STATIC.resolve("app.js"), Config.STATIC.resolve("js"))) {
+            if (!Files.exists(root)) continue;
+            try (var files = Files.walk(root)) {
+                for (Path f : files.filter(Files::isRegularFile).toList()) newest = Math.max(newest, Files.getLastModifiedTime(f).toMillis());
+            } catch (IOException e) { /* a file being replaced: the next look sees it */ }
+        }
+        return newest;
     }
 
     /** Sites, projects, accounts and settings: small, so always sent whole. */
